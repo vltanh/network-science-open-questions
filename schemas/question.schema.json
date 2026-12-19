@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "question",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "paper",
+            "location",
+            "part",
+            "quote"
+          ],
+          "properties": {
+            "paper": {
+              "$ref": "#/$defs/id"
+            },
+            "location": {
+              "$ref": "#/$defs/text"
+            },
+            "part": {
+              "enum": [
+                "open_problem",
+                "further_work"
+              ]
+            },
+            "quote": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "citation",
+            "location",
+            "part",
+            "quote"
+          ],
+          "properties": {
+            "citation": {
+              "$ref": "#/$defs/citation"
+            },
+            "location": {
+              "$ref": "#/$defs/text"
+            },
+            "part": {
+              "enum": [
+                "open_problem",
+                "further_work"
+              ]
+            },
+            "quote": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "original"
+          ],
+          "properties": {
+            "original": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "authors",
+                "date",
+                "context"
+              ],
+              "properties": {
+                "authors": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 1
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "context": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "statement": {
+      "$ref": "#/$defs/text"
+    },
+    "kind": {
+      "enum": [
+        "theoretical",
+        "experimental"
+      ]
+    },
+    "hub": {
+      "$ref": "#/$defs/id"
+    },
+    "family": {
+      "$ref": "#/$defs/text"
+    },
+    "related_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "relation"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "relation": {
+            "enum": [
+              "same_question",
+              "related"
+            ]
+          }
+        }
+      }
+    },
+    "known": {
+      "$ref": "#/$defs/text"
+    },
+    "credits": {
+      "$ref": "#/$defs/credits"
+    }
+  },
+  "required": [
+    "id",
+    "source",
+    "statement",
+    "kind",
+    "related_questions",
+    "credits"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "credits": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contributor",
+          "role"
+        ],
+        "properties": {
+          "contributor": {
+            "$ref": "#/$defs/id"
+          },
+          "role": {
+            "enum": [
+              "author",
+              "director",
+              "formalizer",
+              "claimant",
+              "curator"
+            ]
+          }
+        }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "authors": {
+          "$ref": "#/$defs/text"
+        },
+        "year": {
+          "type": "integer"
+        },
+        "venue": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  }
+}

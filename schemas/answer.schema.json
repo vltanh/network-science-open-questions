@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "answer",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "statement": {
+      "$ref": "#/$defs/text"
+    },
+    "publication": {
+      "enum": [
+        "draft",
+        "published"
+      ]
+    },
+    "standing": {
+      "enum": [
+        "current",
+        "disputed",
+        "withdrawn",
+        "superseded"
+      ]
+    },
+    "superseded_by": {
+      "$ref": "#/$defs/id"
+    },
+    "package": {
+      "$ref": "#/$defs/text"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "paper"
+            ]
+          },
+          {
+            "required": [
+              "citation"
+            ]
+          }
+        ],
+        "properties": {
+          "paper": {
+            "$ref": "#/$defs/id"
+          },
+          "citation": {
+            "$ref": "#/$defs/citation"
+          },
+          "location": {
+            "$ref": "#/$defs/text"
+          },
+          "shows": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "credits": {
+      "$ref": "#/$defs/credits"
+    },
+    "attribution_note": {
+      "$ref": "#/$defs/text"
+    },
+    "dependencies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "references": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "statement",
+    "publication",
+    "standing",
+    "sources",
+    "credits",
+    "attribution_note",
+    "dependencies",
+    "references"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "credits": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contributor",
+          "role"
+        ],
+        "properties": {
+          "contributor": {
+            "$ref": "#/$defs/id"
+          },
+          "role": {
+            "enum": [
+              "author",
+              "director",
+              "formalizer",
+              "claimant",
+              "curator"
+            ]
+          }
+        }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "authors": {
+          "$ref": "#/$defs/text"
+        },
+        "year": {
+          "type": "integer"
+        },
+        "venue": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assessment",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "type": {
+      "enum": [
+        "mathematical_review",
+        "answer_fidelity",
+        "question_statement_fidelity",
+        "answer_statement_fidelity",
+        "proof_fidelity",
+        "statement_elaboration",
+        "kernel_verification"
+      ]
+    },
+    "target_id": {
+      "$ref": "#/$defs/id"
+    },
+    "verifier_id": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_sha256",
+        "source_commit"
+      ],
+      "properties": {
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "passed",
+        "minor_discrepancy",
+        "substantive_discrepancy",
+        "failed"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "note": {
+      "$ref": "#/$defs/text"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "target_id",
+    "verifier_id",
+    "revision",
+    "outcome",
+    "date",
+    "note",
+    "evidence"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
