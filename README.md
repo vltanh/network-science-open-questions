@@ -1,6 +1,6 @@
 # Theoretical open questions in network science
 
-This repository records the open questions that papers in network science pose, what has become of them since (published results and the drafts of this repository) and the Lean formalizations of both. Browse them on the [Formal Network Science site](https://formal-network-science.github.io/#questions), which reads them from here.
+This repository records the open questions that papers in network science pose, what has become of them since (published results and the drafts of this repository) and the Lean formalizations of both. Browse them on the [Formal Network Science site](https://formal-network-science.vltanh.me/#questions), which reads them from here.
 
 - [Questions](questions/CATALOGUE.md), [answers](answers/CATALOGUE.md), [relationships](relationships/CATALOGUE.md), [formalizations](formalizations/CATALOGUE.md), [assessments](assessments/CATALOGUE.md) and [contributors](contributors/CATALOGUE.md)
 - The [catalogue specification](docs/CATALOGUE.md) and the [contribution guide](CONTRIBUTING.md)

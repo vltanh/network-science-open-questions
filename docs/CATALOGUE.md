@@ -104,7 +104,7 @@ The index adds each question's status and links, the questions that each paper p
 
 ## The site
 
-The [Formal Network Science site](https://formal-network-science.github.io/#questions) reads `site/questions/` from GitHub: `<hub>.json` gives each paper of a hub its questions, with their status, what is known now, their Lean formalizations, and the answers that settle or advance them: the works each rests on, who made it, its Lean formalizations with who made them, and the checks of each stage with the checker's name and kind; `answered.json` gives each paper the questions of other papers that it answers. These files are generated. Pull requests leave them alone, and the maintainer regenerates them after merging:
+The [Formal Network Science site](https://formal-network-science.vltanh.me/#questions) reads `site/questions/` from GitHub: `<hub>.json` gives each paper of a hub its questions, with their status, what is known now, their Lean formalizations, and the answers that settle or advance them: the works each rests on, who made it, its Lean formalizations with who made them, and the checks of each stage with the checker's name and kind; `answered.json` gives each paper the questions of other papers that it answers. These files are generated. Pull requests leave them alone, and the maintainer regenerates them after merging:
 
 ```sh
 python tools/catalogue/site.py                                     # write site/questions/
