@@ -10,7 +10,7 @@ open Finset
 variable {V : Type*} [DecidableEq V] {d : V → ℕ} {S A B : Finset V}
   {g f : Net V} {x y : V} {b p k m : ℕ}
 
-private theorem lower (h : Layer d S m) (few : FewSingles d S k) :
+private theorem leaf_lower (h : Layer d S m) (few : FewSingles d S k) :
     floorCount d S m ≤ k := by
   obtain ⟨a,b,c,i,j,t,r,s,u,tk,eq⟩ := layers.mp few
   have total : 2*i + 3*j + t = m := by
@@ -140,7 +140,7 @@ private theorem split_degrees (h : Layer d S m) (pos : ∀ x ∈ S, 0 < d x)
 theorem singleton_bounds (h : Layer d S m) (pos : ∀ x ∈ S, 0 < d x) :
     FewSingles d S (floorCount d S m + 3) ∧
       ∀ t, FewSingles d S t → floorCount d S m ≤ t := by
-  refine ⟨?_,fun _ a ↦ lower h a⟩
+  refine ⟨?_,fun _ a ↦ leaf_lower h a⟩
   by_cases any : ∃ x ∈ S, 2 ≤ d x
   · obtain ⟨v,hv,u⟩ := any
     obtain ⟨x,hx,cap⟩ := S.exists_max_image d ⟨v,hv⟩

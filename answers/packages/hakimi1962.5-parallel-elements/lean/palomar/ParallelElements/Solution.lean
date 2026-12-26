@@ -1,6 +1,6 @@
 module
 
-public import ParallelElements.Matching
+public import ParallelElements.Intervals
 
 public section
 
@@ -52,5 +52,15 @@ theorem padded {T W : Finset ℕ} {q : ℕ} (sub : T ⊆ W) (pos : ∀ x ∈ T, 
     FewParallels (fun x ↦ W.card - 1 + if x ∈ T then x else 0) W (m+2*q) ↔
       Paired T q := by
   exact ParallelElements.padded sub pos size sum
+
+omit [DecidableEq V] in
+/-- An interval test for the residual degrees after assigning single units. -/
+theorem intervals {i j : ℕ} (sum : (∑ x ∈ S, d x) = 2*(2*i+3*j)) :
+    (∃ a b, Layer a S i ∧ Layer b S j ∧ ∀ x ∈ S, d x = 2*a x + 3*b x) ↔
+      (∀ x ∈ S, 3*(d x%2) ≤ d x ∧ d x%2 ≤ j ∧
+        lower (d x) i ≤ upper (d x) j) ∧
+      (∑ x ∈ S, (d x%2 + 2*lower (d x) i)) ≤ 2*j ∧
+      2*j ≤ ∑ x ∈ S, (d x%2 + 2*upper (d x) j) := by
+  exact ParallelElements.intervals sum
 
 end ParallelElementsChallenge
