@@ -1,0 +1,207 @@
+version: v0.4
+project:
+  name: Counting redundant walks by marking interior vertices
+  description: The matrix of redundant walks of length N follows from the same weight matrix and its earlier
+    redundancy matrices. Requiring designated vertices in a simple tail gives the double repetition term.
+    After the endpoints are removed, at most floor((N−1)/2) required vertices need to be stored. Suppressing
+    the largest masks at a specified length on a complete digraph gives an exact, nonzero signed error.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.SI
+  msc2020:
+  - 05C38
+  - 05C30
+  - 05C50
+sources:
+- title: Counting redundant walks by marking interior vertices
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: A method of matrix analysis of group structure
+  authors:
+  - R. Duncan Luce
+  - Albert D. Perry
+  id: https://doi.org/10.1007/BF02289146
+  location: Sections 2.04, 2.06–2.08, 3.06 and 5.09, pp. 96–97, 100 and 112–114
+  relationship: background
+  note: The walk convention, the double repetition class and the question of determining the redundancy
+    matrix.
+- title: On the determination of redundancies in sociometric chains
+  authors:
+  - Ian C. Ross
+  - Frank Harary
+  id: https://doi.org/10.1007/BF02288782
+  location: Equation (7) and Section 7, pp. 206–208
+  relationship: background
+  note: Distinct endpoints and the request for a recurrence using earlier redundancy matrices.
+- title: Enumeration of Paths in Digraphs
+  authors:
+  - K. R. Parthasarathy
+  id: https://doi.org/10.1007/BF02289697
+  location: Abstract, p. 153
+  relationship: background
+  note: The vertex-deletion variant computes path matrices on subgraphs.
+- title: A generalized Goulden–Jackson cluster method and lattice path enumeration
+  authors:
+  - Yan Zhuang
+  id: https://doi.org/10.1016/j.disc.2017.09.004
+  location: Theorem 4 and the zero specialization on p. 9 of arXiv:1508.02793v3
+  relationship: background
+  note: The published cluster identity yields a separate recurrence by forbidding rooted simple directed
+    cycles.
+- title: Counting Paths and Packings in Halves
+  authors:
+  - Andreas Björklund
+  - Thore Husfeldt
+  - Petteri Kaski
+  - Mikko Koivisto
+  id: https://doi.org/10.1007/978-3-642-04128-0_52
+  location: Theorem 2, p. 5 of arXiv:0904.3093
+  relationship: background
+  note: A comparison for the use of subsets of half the target length.
+related_formalizations: []
+status:
+  scope: The recurrence uses finite vertex types and ordered products in arbitrary rings with identity.
+    It includes directed loops and the zero-length initial condition. Complete digraphs with integer entries
+    witness the signed loss for the prescribed truncation. This concerns the stated recurrence only.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about 30 minutes
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - The published cluster identity, the operation count and the numerical examples are outside the formal
+    statements. The comparator covers the marked recurrence, the isolated-vertex variant and the exact
+    truncation error.
+  - The complete digraph calculation uses a double count of an additional mark. The loss proof propagates
+    a layer difference through the recurrence. These prove the same formulas as the choice and prefix
+    counts in the manuscript.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The finite-word definitions, table lookups and signed loss are compared to the manuscript in
+    docs/REPORT.md. The independent computation uses equal-position pairs, cluster markings and noncommuting
+    polynomials. The local kernel checks concern the exported proofs.
+alignment:
+  namespace: MarkedPathsChallenge
+  statements:
+  - source: Lemma 1
+    lean: MarkedPathsChallenge.complement
+    module: MarkedPaths.Solution
+    status: proved
+    note: Simple and redundant words partition the weighted walks.
+  - source: Lemma 1
+    lean: MarkedPathsChallenge.diagonal
+    module: MarkedPaths.Solution
+    status: proved
+    note: All positive-length diagonal walks repeat a vertex.
+  - source: Lemma 1
+    lean: MarkedPathsChallenge.saturation
+    module: MarkedPaths.Solution
+    status: proved
+    note: More positions than vertices forces repetition.
+  - source: Lemma 2
+    lean: MarkedPathsChallenge.left_step
+    module: MarkedPaths.Solution
+    status: proved
+    note: Prepending the first arc gives equation (3).
+  - source: Lemma 2
+    lean: MarkedPathsChallenge.right_step
+    module: MarkedPaths.Solution
+    status: proved
+    note: Appending the last arc gives equation (4).
+  - source: Lemma 2
+    lean: MarkedPathsChallenge.one_sided
+    module: MarkedPaths.Solution
+    status: proved
+    note: Equation (5) splits on whether the tail repeats a vertex.
+  - source: Lemma 3
+    lean: MarkedPathsChallenge.drop_ends
+    module: MarkedPaths.Solution
+    status: proved
+    note: Remove the endpoints from the required set.
+  - source: Lemma 3
+    lean: MarkedPathsChallenge.overfull
+    module: MarkedPaths.Solution
+    status: proved
+    note: A path of length t+1 has at most t interior marks. The diagonal case follows from paths_diag.
+  - source: Theorem 4
+    lean: MarkedPathsChallenge.lookup_correct
+    module: MarkedPaths.Solution
+    status: proved
+    note: Induction on the remaining length reconstructs all queries within the mark budget.
+  - source: Theorem 4
+    lean: MarkedPathsChallenge.mask_bound
+    module: MarkedPaths.Solution
+    status: proved
+    note: Every stored mask beyond the half-length bound has value zero.
+  - source: Theorem 4
+    lean: MarkedPathsChallenge.prediction
+    module: MarkedPaths.Solution
+    status: proved
+    note: For N=n+1 the prediction reads H only through n.
+  - source: Theorem 5
+    lean: MarkedPathsChallenge.double_eq
+    module: MarkedPaths.Solution
+    status: proved
+    note: Direct interior words and a two-mark matrix product give the same double repetition sum.
+  - source: Theorem 5
+    lean: MarkedPathsChallenge.correction_eq
+    module: MarkedPaths.Solution
+    status: proved
+    note: For N=t+2 the table through t recovers the double repetition sum.
+  - source: Theorem 5
+    lean: MarkedPathsChallenge.full_formula
+    module: MarkedPaths.Solution
+    status: proved
+    note: The two-sided recurrence for distinct endpoints and the direct diagonal rule use history through
+      t+1.
+  - source: Proposition 6
+    lean: MarkedPathsChallenge.isolate_eq
+    module: MarkedPaths.Solution
+    status: proved
+    note: Positive-length simple paths avoiding a vertex survive its isolation.
+  - source: Proposition 6
+    lean: MarkedPathsChallenge.deletion_formula
+    module: MarkedPaths.Solution
+    status: proved
+    note: For s=t+1 a subgraph recurrence follows from isolating the first vertex.
+  - source: Lemma 7
+    lean: MarkedPathsChallenge.complete_entry
+    module: MarkedPaths.Solution
+    status: proved
+    note: Integer path sums on complete digraphs give the factorial and binomial product.
+  - source: Theorem 8
+    lean: MarkedPathsChallenge.sharp_loss
+    module: MarkedPaths.Solution
+    status: proved
+    note: For N=t+r this is the signed difference of the redundant and pruned matrices at distinct endpoints.
+  - source: Theorem 8
+    lean: MarkedPathsChallenge.sharp_ne
+    module: MarkedPaths.Solution
+    status: proved
+    note: The signed product is nonzero for q at least N+1.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
