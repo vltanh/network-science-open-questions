@@ -1,0 +1,996 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\op}{o_{\mathbb P}}
+\newcommand{\Op}{O_{\mathbb P}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\tcl}{\operatorname{tcl}}
+\newcommand{\wh}{\widehat}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\fall}[2]{(#1)_{#2}}
+\raggedbottom
+
+\begin{document}
+\paper{Clique subdivisions just above the random graph transition}{%
+For $k>4$, the first subdivision of $K_k$ typically occurs on the very
+step at which the $2$-core acquires its $k$th vertex of degree at least
+$k-1$. At excess mean degree $t n^{-1/(k-1)}$ the limiting probability
+of occurrence is the upper tail at $k$ of a Poisson variable of mean
+$(2t)^{k-1}/(k-1)!$, for $t>0$. The counts have independent Poisson
+limits on the different degree scales. Throughout the barely
+supercritical regime a comparison of sorted degrees in the core and the target decides
+which small graphs of minimum degree two have subdivisions. The paths can all
+be taken on the scale of a typical distance. This gives a uniform
+law for the largest topological clique, including growing orders.}
+
+\section{Thresholds and statements}
+
+A subdivision of a simple graph $H$ replaces its edges by paths
+with pairwise disjoint interiors avoiding the images of $V(H)$.
+Write $\tcl(G)$ for the largest order of a complete graph with a
+subdivision in $G$. Write $C=C(G)$ for the full $2$-core, the largest
+induced subgraph of minimum degree at least two, possibly empty. Put
+\[
+ N_d=N_d(G)=\#\{v\in C:\deg_C v\ge d\},\qquad
+ h_d(H)=\#\{v\in H:\deg_H v\ge d\}.
+\]
+All host graphs are labelled. In $G(n,p)$ edges are independent,
+in $G(n,m)$ the edge set is a uniform $m$-subset, and in the process
+$(G_m)$ the edges arrive in a uniformly random order. High probability
+means probability tending to one as $n\to\infty$. All logs are natural.
+
+Erd\H os and R\'enyi~\cite[p.~60]{er} ask for the threshold for
+$K_k$ when $k>4$. The leading threshold of $n/2$ edges follows
+from their subcritical Theorem~5e and the supercritical theorem
+of Ajtai, Koml\'os and Szemer\'edi~\cite[pp.~293–294]{aks}.
+See also Gundert and Wagner~\cite[Introduction]{gw}. For
+$(n-1)p\ge 1+\delta$ with fixed $\delta>0$ and $np=o(\sqrt n)$,
+the latter supercritical result gives $\tcl(G)$ asymptotic to
+the maximum degree in probability. Its fixed margin matters here.
+Fountoulakis, K\"uhn and Osthus~\cite[Section~1.2]{fko} explicitly
+raise the question near $1/n$. Topological cliques have a different
+obstruction from contraction minors. Even vertices of large degree
+in the ambient graph may lose almost all of that degree in the core.
+For results at greater densities see Im et al.~\cite[Section~1.4]{crux}.
+
+Use the following regime.
+\begin{equation}\label{eq:regime}
+ p=(1+\eps)/n\quad\text{or}\quad 2m/n=1+\eps,\qquad
+ \eps>0,\quad \eps\to0,\qquad g=n\eps^3\longrightarrow\infty .
+\end{equation}
+Let $\mu<1$ solve $\mu e^{-\mu}=(1+\eps)e^{-(1+\eps)}$ with $\mu>0$.
+Set
+\[
+ \zeta=1+\eps-\mu\sim2\eps,\quad
+ \Lambda_d=n\Pp\{\Pois(\zeta)\ge d\},\qquad
+ r=\eps^{-1}\log g .
+\]
+The equivalence follows by Taylor expansion at one. Retain the
+exact $\zeta$ when $d$ grows.
+
+\begin{theorem}[Degree test and clique law]\label{thm:uniform}
+Under~\eqref{eq:regime}, let $b_n=g^{o(1)}$ be a positive integer.
+With high probability, simultaneously for every simple $H$ on at
+most $b_n$ vertices of minimum degree at least two,
+\begin{equation}\label{eq:test}
+ H\text{ has a subdivision in }G
+ \quad\Longleftrightarrow\quad h_d(H)\le N_d(G)\quad(d\ge2).
+\end{equation}
+For every fixed $\eta>0$, the subdivisions can be required to have
+each path of length at most $(1+\eta)r$. Different targets can use
+the same host vertices. For any integer sequence $d\ge3$ with
+$\Lambda_d=O(d+1)$, with high probability every path in any such
+subdivision representing an edge between vertices of target
+degree at least $d$ has length at least $(1-\eta)r$.
+With high probability
+\begin{equation}\label{eq:max}
+ \tcl(G)=\max\{k\ge4:N_{k-1}\ge k\}.
+\end{equation}
+Uniformly in integers $d\ge3$,
+\begin{equation}\label{eq:uniform}
+ \Pp\{\tcl(G)\ge d+1\}=\Pp\{\Pois(\Lambda_d)\ge d+1\}+o(1).
+\end{equation}
+\end{theorem}
+
+For example, put
+\[
+ a=\min\{d\ge4:\Lambda_d/(d+1)\le\zeta^{-1/2}\}.
+\]
+The law of $\tcl(G)$ has total variation distance $o(1)$ from the law
+of $a$ plus a Bernoulli variable of parameter
+$\Pp\{\Pois(\Lambda_a)\ge a+1\}$. Indeed
+$\Lambda_{d+1}/\Lambda_d\le\zeta/(d+1)$ and
+$\Lambda_3\sim4g/3$. Thus the tails in~\eqref{eq:uniform}
+at $d=a-1,a+1$ tend to one and zero respectively. If $d\to\infty$
+and $(\Lambda_d-d-1)/\sqrt{d+1}\to x\in\mathbb R$, the probability
+in~\eqref{eq:uniform} tends to the standard normal distribution
+function $\Phi(x)$.
+
+For fixed $D\ge4$ and real $t$ put
+\[
+ m_D(t)=\left\lfloor n/2+(t/2)n^{1-1/D}\right\rfloor,\qquad
+ \lambda_D(t)=\frac{(2\max(t,0))^D}{D!}.
+\]
+Write $\sigma_{D,b}$ for the first time $N_D(G_m)\ge b$ and
+$\tau_H$ for the first time $G_m$ has an $H$-subdivision.
+These times are finite for fixed positive $b$ and fixed $H$ once
+$n$ is large enough.
+
+\begin{theorem}[Arrivals and hitting times]\label{thm:hit}
+The processes $(N_D(G_{m_D(t)}))_t$, jointly over any fixed finite
+set of degrees $D\ge4$, converge in finite-dimensional distributions
+to independent Poisson processes with cumulative means $\lambda_D(t)$.
+For any fixed finite family of simple graphs $H$ of minimum degree
+at least two and maximum degree $D=D(H)\ge4$, with high probability
+\[
+ \tau_H=\sigma_{D,h_D(H)}
+\]
+simultaneously. In particular the limiting joint law of
+$(2\tau_H-n)/n^{1-1/D}$ has coordinates
+\[
+ \frac12\left(D!\,\Gamma_{D,h_D(H)}\right)^{1/D},
+\]
+where $\Gamma_{D,b}$ is the sum of the first $b$ independent
+mean-one exponentials in an independent sequence for each $D$.
+At the step $\tau_H$ one may require the upper path bound of
+Theorem~\ref{thm:uniform} with $\eps=2\tau_H/n-1$.
+For every fixed $\eta>0$, with high probability every path
+representing an edge between degree-$D$ vertices in \emph{any}
+such subdivision has length at least $(1-\eta)r$ at that step.
+For cliques this applies to all the paths. The same lower bound holds
+at deterministic $m_D(t)$ for $K_{D+1}$ and fixed $t>0$.
+\end{theorem}
+
+\begin{corollary}[Sharp threshold distribution]\label{cor:er}
+For every fixed $k>4$, put $D=k-1$. For every sequence of admissible
+$m$ with $(2m-n)/n^{1-1/D}\to t\in[-\infty,\infty]$,
+\begin{equation}\label{eq:er}
+ \lim_{n\to\infty}\Pp\{\tcl(G_m)\ge k\}
+ =1-e^{-\lambda_D(t)}\sum_{j=0}^{k-1}\frac{\lambda_D(t)^j}{j!}
+\end{equation}
+with endpoint values zero and one. The same formula holds in
+$G(n,p)$ with $(np-1)n^{1/D}\to t$.
+\end{corollary}
+
+At each fixed positive $t$ the corollary follows immediately from
+Theorem~\ref{thm:uniform}. Squeezing between such times gives the
+other cases by continuity and monotonicity. This is a threshold
+distribution in the sense of~\cite[eqs.~(3) to (5)]{er}, on an
+additive scale smaller than $n$. The cubic transition $D=3$ at
+bounded $g$ is outside these assertions.
+
+For example, for $K_5$ at $m=\lfloor n/2+t n^{3/4}/2\rfloor$
+and $t>0$ the limiting Poisson mean is $2t^4/3$. The limiting
+probabilities at $t=1,3/2,2$ are approximately
+$0.000633,0.251183,0.981115$. In general the first $m$ at which
+the occurrence probability is at least a given $q\in(0,1)$ is
+\[
+ \frac n2+\frac{(D!\,z_q)^{1/D}}4\,n^{1-1/D}+o(n^{1-1/D}),
+ \qquad \Pp\{\Pois(z_q)\ge k\}=q .
+\]
+Indeed the positive part of the limiting curve is continuous
+and strictly increasing.
+
+The proofs use the description of the young giant by Ding, Kim,
+Lubetzky and Peres~\cite{dklp} for events with probability tending to
+one. The nondegenerate probabilities will come from the exact
+conditional law of the core. Distances between uniformly sampled
+kernel vertices are studied in~\cite[Corollary~2]{dklp}. Here the
+endpoints can be the rarest high-degree vertices and multiple paths
+have to use different incident edges. At a hitting time the graph
+also has a bias toward edges pivotal for the degree test.
+
+\section{What is needed from the young giant}
+
+Let $n_j$ be the number of core vertices of degree $j$. Put
+\[
+ S=|C|,\quad T=\sum_{j\ge3}(j-2)n_j,\quad
+ K=\sum_{j\ge3}j n_j,\quad M=K/2,\qquad
+ Q=\sum_{j\ge3}j(j-2)n_j .
+\]
+Here $K$ counts branch half-edges. Write $\Delta_C$ for the largest
+core degree, taking zero in the empty case. All these quantities and
+the $N_d$ are nondecreasing on adding edges, by the union property
+of induced subgraphs of minimum degree two. In addition,
+\[
+ T/2=|E(G)|-n+\#\{\text{tree components of }G\},
+\]
+since removing a leaf preserves the difference of edges and
+vertices and each tree eventually loses its last vertex. Adding an
+isolated vertex preserves $T$, and adding an edge increases it by
+at most two.
+
+For $P\sim\Pois(\zeta)$ put $s_0=n\Pp(P\ge2)$ and
+$u_0=n\E[(P-2)_+]$. As $\eps\to0$ these are asymptotic to
+$2n\eps^2$ and $4g/3$ respectively.
+
+\begin{lemma}[Profiles]\label{lem:profile}
+In~\eqref{eq:regime}, with high probability,
+\begin{align}
+ S&=s_0(1+O(g^{-1/4})),&
+ T&=u_0(1+O(g^{-1/4})),\label{eq:precise}\\
+ K&\sim4g,\quad Q\sim4g,&
+ N_3&\sim 4g/3,\qquad \Delta_C=O(\log g).\label{eq:coarse}
+\end{align}
+For any sequence $d\ge3$, if $\Lambda_d/(d+1)$ tends to zero
+or infinity, $\Pp(N_d\ge d+1)$ tends respectively to zero or one.
+If $d$ is fixed and $\Lambda_d\to\infty$ then $N_d\to\infty$ in
+probability. In the independent-edge case the largest component has
+size $(2+\op(1))n\eps$, the second largest has size $\op(n\eps)$,
+and the total size of other components containing cycles is $\op(n\eps)$.
+\end{lemma}
+
+\begin{proof}
+First take independent edges. Use Theorem~2 of~\cite{dklp} in its
+stated direction, transferring events of vanishing probability from
+the model to the largest component. In that model the Poisson mean
+$Z$ before truncation is normal with mean $\zeta$ and variance
+$1/(n\eps)$, so with high probability $Z/\zeta=1+O(g^{-1/3})$.
+It suffices to work on this positive range. In independent draws
+$P_i$ of mean $Z$ the sum of $P_i\ind_{\{P_i\ge3\}}$ is even with
+probability $(1+(1-2q)^n)/2$, where $q=\Pp(P_i\ge3,\ P_i\text{
+odd})\asymp\eps^3$. Conditioning on this parity preserves
+high-probability estimates.
+
+The retained values at least three are the branch degrees.
+For each of $K,Q,N_3,T$ the summands have second moment
+$O(\eps^3)$ and the mean changes by relative $O(g^{-1/3})$ on the
+stated range of $Z$. This follows by summing the Poisson series
+beginning with degree three. Chebyshev's inequality gives relative
+errors $O(g^{-1/4})$ around the expectations at $\zeta$. A union
+bound gives $\Delta_C=O(\log g)$ in the model since for $j\ge3$
+the expected number of draws at least $j$ is at most
+$O(g)(3\eps)^{j-3}$. For $d=O(\log g)$ the tail at $Z$ differs
+from that at $\zeta$ by a factor $1+o(1)$, by the leading term and
+$d g^{-1/3}=o(1)$. Thus the extreme cases for $N_d$ follow by
+Markov's inequality or binomial concentration before parity
+conditioning. Larger $d$ can be discarded using the maximum bound
+and the same deterministic Poisson estimate.
+
+Each edge of the model kernel is replaced by a path of independent
+geometric length on $\{1,2,\ldots\}$ of parameter $1-\mu\sim\eps$.
+The number of additional vertices has conditional mean
+$M\mu/(1-\mu)$ and variance $O(M/\eps^2)$. Its leading contribution
+at the exact Poisson parameter is $n\Pp(P=2)$ by
+\[
+ \frac{\mu}{1-\mu}\,\zeta[1-(1+\zeta)e^{-\zeta}]
+     =\zeta^2e^{-\zeta},
+ \qquad \mu=(1+\eps)e^{-\zeta}.
+\]
+Adding $N_3$ gives~\eqref{eq:precise} for the model core.
+Each core vertex is the root of an independent Poisson$(\mu)$
+Galton–Watson tree. Its total size including the root has mean
+$(1-\mu)^{-1}$ and variance $\mu/(1-\mu)^3$, by conditioning on
+the first generation. The relative variance for their sum given
+the core is $O(1/g)$ on the profiles above. This proves the
+largest-component size estimate and the stated core estimates
+within that component by contiguity.
+
+To include the rest of the graph, condition on the vertex set of
+the largest component, using a fixed label rule for ties. On its
+typical size range the remaining graph has the independent-edge law
+on $n'$ vertices with $n'p\le1-\eps/2$, conditioned to have no
+component outranking the specified one. This conditioning costs a
+factor $1+o(1)$. Indeed the mean size of the component of a specified
+vertex is at most $2/\eps$ by counting simple paths, so the chance
+of any component of size at least $\alpha n\eps$ is at most
+$2/(\alpha^2g)$ for each fixed $\alpha>0$, by summing squared
+component sizes. The expected sum of the lengths of all cycles
+is $O(1/\eps)$ by summing $(n'p)^j$ over lengths. Appending paths
+from a cycle vertex bounds the expected total number of vertices
+in cyclic components by $O(1/\eps^2)$.
+
+A component with more than one cycle contains either three
+internally disjoint paths between two vertices, or two cycles
+joined by a path, allowing a shared endpoint and connector length
+zero. This follows by adjoining a second cycle to the first and,
+if necessary, a shortest connector. Each shape has at most three
+free lengths and $e-1$ vertices for $e$ edges, so summing its
+expected number of labelled copies costs at most
+$O(1/(n'\eps^3))$. With high probability the extra core thus
+consists of cycles only, of total size $\Op(1/\eps)$. This is
+negligible even on the error scale in~\eqref{eq:precise}.
+The size claims follow as well.
+
+For fixed $m$ use uniform edge labels and sandwich $G_m$ between
+independent-edge graphs of parameters
+$(1+\eps(1\pm g^{-1/4}))/n$. The displacement in expected edge
+counts dominates $\sqrt n$, so the sandwich holds with high
+probability. Changing $\eps$ this way changes $\zeta,s_0,u_0$
+by relative $O(g^{-1/4})$. Indeed $\zeta/(1+\eps)=1-e^{-\zeta}$
+gives $1+\eps=\zeta/(1-e^{-\zeta})=1+\zeta/2+O(\zeta^2)$ with
+analytic inverse at $\eps=0$. The same comparison of tails applies
+up to $O(\log g)$, and monotonicity gives the assertions.
+\end{proof}
+
+\section{Conditional degrees}
+
+\begin{lemma}[Exact core law]\label{lem:law}
+Given a feasible core vertex set of size $s$ and $T=u$
+(necessarily an even nonnegative integer), in either model
+the core is uniform among simple graphs on those vertices of
+minimum degree at least two with $s+u/2$ edges. Equivalently put
+\[
+ b_j=\frac{2}{(j+2)!},\quad B(z)=\sum_{j\ge0}b_j z^j,\qquad
+ Z(s,u)=[z^u]B(z)^s .
+\]
+Choose $x=(x_1,\ldots,x_s)$ of sum $u$ with probability
+$\prod_i b_{x_i}/Z(s,u)$, give vertex $i$ degree $2+x_i$, and
+pair all half-edges uniformly. Condition the entire experiment
+on simplicity.
+For $s\to\infty$, $u=o(s)$, the likelihood ratio on degrees after
+this conditioning is uniformly bounded above by $1+o(1)$ and
+the two degree laws are at total variation distance $o(1)$.
+\end{lemma}
+
+\begin{proof}
+One may replace all internal edges of the core by any eligible
+set. The new core contains the given vertices. If it contained
+additional vertices, the union would still have minimum degree
+at least two on restoring the original internal edges. This
+contradicts maximality. Replacement preserves probability.
+Each simple realization of the prescribed degrees corresponds
+to $\prod_i(2+x_i)!$ pairings, cancelling the degree weights.
+
+For the upper comparison, the number $s_2$ of degree-two
+vertices satisfies $s-u\le s_2\le s$, and the total half-edge
+count $A=2s+u\sim2s$. In a uniform pairing the loop count among
+these vertices and the count of double edges between them tend
+jointly to independent Poisson variables of means $1/2$ and
+$1/4$. In fact the mixed falling factorial moment of orders
+$a,b$ is
+\[
+ \frac{\fall{s_2}{a+2b}}{\prod_{j=1}^{a+2b}(A-2j+1)}
+ \longrightarrow (1/2)^a(1/4)^b ,
+\]
+where $\fall{x}{j}=x(x-1)\cdots(x-j+1)$. Distinct compatible
+patterns must be vertex-disjoint, and the two possible pairings
+for a double edge cancel the ordering of its two vertices. Hence
+the simplicity probability is uniformly at most $e^{-3/4}+o(1)$.
+If $\sum_{x_i>0}(2+x_i)^2=o(s)$, expected loops at those vertices
+and expected double edges incident with them are $o(1)$, by the
+same pairing denominators. Thus the comparison is exact up to
+$o(1)$ on such sequences.
+
+For the weighted degrees before conditioning, changing a zero
+to a one multiplies a term by $1/3$. A vector of sum $v-1$
+has at least $s-v+1$ available zeros, and a vector of sum $v$
+has at most $v$ preimages with a specified change recorded by
+its coordinate. Counting all such changes gives
+\begin{equation}\label{eq:ratio}
+ (s-v+1)Z(s,v-1)\le3v Z(s,v)\qquad(1\le v\le s).
+\end{equation}
+Forcing $a$ specified coordinates to values $j_1,\ldots,j_a$,
+padding the rest by zeros, and iterating~\eqref{eq:ratio} gives
+\begin{equation}\label{eq:dom}
+ \Pp\{x_i=j_i,\ 1\le i\le a\}\le
+ \prod_{i=1}^a b_{j_i}\left(\frac{3u}{s-u}\right)^{j_i}
+ \qquad (u<s).
+\end{equation}
+In particular the expected sum of the squared degrees above
+two is $O(u)$. The average simplicity probability is
+$e^{-3/4}+o(1)$, proving the likelihood ratio bound and hence
+the total variation assertion. This argument also gives a
+uniform positive lower bound on simplicity for prescribed
+degrees with the indicated small squared sum.
+\end{proof}
+
+\begin{lemma}[Uniform degree tail]\label{lem:tail}
+Under~\eqref{eq:regime},
+\[
+ \sup_{d\ge3}\left|
+ \Pp(N_d\ge d+1)-\Pp\{\Pois(\Lambda_d)\ge d+1\}
+ \right|\longrightarrow0 .
+\]
+For fixed $D\ge4$ and $\eps n^{1/D}\to t>0$,
+$N_D\Rightarrow\Pois(\lambda_D(t))$ and $N_{D+1}=0$ with
+high probability. If $\Lambda_d=O(d+1)$ for a sequence $d\ge3$,
+then $N_d\le(\log g)^2$ with high probability.
+\end{lemma}
+
+\begin{proof}
+It suffices to work along arbitrary sequences $d=d(n)$ and take
+subsequences such that $\Lambda_d/(d+1)$ has a limit in
+$[0,\infty]$. Zero and infinity follow from Lemma~\ref{lem:profile}
+and elementary Poisson bounds. In the remaining case $d\ge4$
+eventually, $d=O(\log g)$ and $g\ge c n^{1/4}$ for some $c>0$.
+Indeed $\Lambda_4=O(n\eps^4)$ must be bounded below, and larger
+degrees are bounded by the Poisson estimate in that lemma.
+
+Fix $s,u$ in~\eqref{eq:precise}. Work first with the weighted
+degrees of Lemma~\ref{lem:law} before requiring simplicity.
+For $z>0$ take independent variables
+$\Pp(X_i=j)=b_j z^j/B(z)$. Conditioning on $\sum_{i\le s}X_i=u$
+gives exactly the weighted vector. Choose $z$ with
+\[
+ \nu(z)=z B'(z)/B(z)=u/s .
+\]
+Here $\nu(z)=z/3+O(z^2)$ and
+$\sigma^2=z\nu'(z)=\Var X_i\sim z/3$. Thus the solution is
+unique and small. Since $\nu(\zeta)=u_0/s_0$,
+$z/\zeta=1+O(g^{-1/4})$. For $q_d=\Pp(X_i\ge d-2)$ this gives
+\begin{equation}\label{eq:tilt}
+ s q_d=\Lambda_d\bigl(1+O(dg^{-1/4})\bigr).
+\end{equation}
+Indeed $X_i+2$ has the Poisson law of mean $z$ restricted to
+values at least two. The logarithmic derivative of
+$\Pp(\Pois(z')\ge d)$ with respect to $\log z'$ lies between
+zero and $d$ by differentiation.
+
+For fixed $a\ge0$ and $l=s-a$, uniformly in $h$ such that
+$j=l\nu(z)+h$ is an integer,
+\begin{equation}\label{eq:local}
+ \sqrt{2\pi l\sigma^2}\ \Pp\left(\sum_{i=1}^l X_i=j\right)
+       =1+O\bigl((1+|h|)/\sqrt u\bigr).
+\end{equation}
+To see this, the centered characteristic function $\phi(v)$ has
+$|\phi(v)|\le e^{-c_1 z v^2}$ on $[-\pi,\pi]$ by the masses
+at zero and one, using two independent copies. In a fixed
+neighborhood of zero
+$\log\phi(v)=-\sigma^2v^2/2+O(z|v|^3)$ since the third absolute
+centered moment is $O(z)$. There the error against the Gaussian
+integrand after the $l$th power is at most
+$O(u|v|^3)e^{-c_2 u v^2}$ by interpolation of the exponents.
+Outside the neighborhood both integrals have exponentially small
+tails. The factor $e^{-ivh}$ costs at most $|vh|$ in absolute
+error. Fourier inversion and integration give~\eqref{eq:local}.
+
+Conditional on exceeding $d-3$, each $X_i$ has mean $O(d)$ by
+the ratio of consecutive probabilities. Apply~\eqref{eq:local}
+to the remaining $s-a$ variables given the first $a$ exceedances,
+averaging over their values, and divide by~\eqref{eq:local} with
+$a=h=0$. Together with~\eqref{eq:tilt} this gives
+\begin{equation}\label{eq:fm}
+ \E\fall{N_d}{a}=\Lambda_d^a\bigl(1+O_a(n^{-1/20})\bigr).
+\end{equation}
+In detail the relative errors are
+$O_a(1/s+d g^{-1/4}+d/\sqrt u)$.
+
+For bounded $d$ pass to a constant subsequence and use Poisson
+moment convergence. When $d\to\infty$,
+$\Lambda_d\asymp d=O(\log n)$. Expanding each fixed centered
+moment in falling factorials, the errors from~\eqref{eq:fm}
+are bounded by $n^{-1/20}$ times a polynomial in $\log n$.
+Hence $(N_d-\Lambda_d)/\sqrt{\Lambda_d}$ has the same limiting
+moments as the corresponding standardized Poisson variable,
+namely the normal moments, by expanding its moment generating
+function. Both limits are moment determinate. The normal limit
+is continuous, so moving thresholds are allowed, including
+thresholds escaping to infinity by tightness. For the Poisson
+limit use half-integer thresholds. These arguments hold along
+every typical sequence of $s,u$. Total variation in
+Lemma~\ref{lem:law} transfers the distributional conclusions to
+the simple graph. Finally at $\eps n^{1/D}\to t>0$,
+$\Lambda_D\to(2t)^D/D!$ and $\Lambda_{D+1}\to0$. For the latter
+degree Markov's bound in the proof of Lemma~\ref{lem:profile}
+gives absence, also by the fixed-edge sandwich. The same Markov
+estimate for $\Lambda_d=O(d+1)$ and $d=O(\log g)$ gives
+the asserted bound on $N_d$. Larger $d$ are covered by the
+maximum degree estimate.
+\end{proof}
+
+\section{Routing through the kernel}
+
+Conditional on the exact degrees in a typical core, consider the
+uniform pairing of its $A=2S+T$ half-edges. Write $s=S$.
+Its branch vertices are the vertices of degree at least three.
+Trace from each branch half-edge through vertices of degree two
+until reaching a branch half-edge. This pairs the $K$ branch
+half-edges in the kernel, with loops and parallel edges allowed.
+The unused degree-two vertices form isolated cycles.
+
+\begin{lemma}[Lengths]\label{lem:lengths}
+The kernel pairing is uniform. Conditional on it and the number
+$l$ of degree-two vertices used on kernel edges, their counts
+on the $M$ edges are a uniform weak composition of $l$. This can
+be generated by assigning independent mean-one exponentials $X_e$
+to those edges, then allocating $l$ independent choices with
+probabilities $X_e/\sum_f X_f$.
+\end{lemma}
+\begin{proof}
+Permutation symmetry gives a uniform pairing even given $l$.
+Order the pairs canonically, orient them by their half-edge
+labels, and list the $l$ vertex labels in order. For each
+composition the choices of this list, of entrance half-edges
+at its vertices, and of the pairing on the unused degree-two
+vertices give the same count. For the allocation description
+the normalized exponentials have constant density $(M-1)!$
+on the simplex by changing variables to their sum and proportions.
+Integrating the multinomial mass of $(j_e)$ gives
+$l!(M-1)!/(l+M-1)!$ by repeated beta integration.
+\end{proof}
+
+\begin{lemma}[Short disjoint routes]\label{lem:route}
+Consider any degree sequence satisfying the asymptotics of
+\eqref{eq:precise} and~\eqref{eq:coarse}. Fix $b=g^{o(1)}$
+branch vertices before the pairing. Regard each incident
+half-edge there as a separate arm. With high probability one
+can choose a path for every pair of arms at distinct roots,
+avoiding other roots, such that paths using disjoint pairs
+of arms have disjoint interiors. Each path has length at most
+$(1+\eta)r$ for any prescribed fixed $\eta>0$. In fact the
+interior vertices can be labelled by arms so that each path
+uses only its two labels. This holds both before and after
+conditioning on simplicity.
+\end{lemma}
+
+\begin{proof}
+Take fixed $0<\delta<1/10$, to be chosen small in terms of $\eta$.
+There are $A_0\le b\Delta_C=g^{o(1)}$ arms. First construct paths
+in the kernel with exponential weights. Put
+$L=\lceil g^{1/2+\delta}\rceil$.
+
+For each arm use an ideal binary tree, starting with one pending
+edge born at time zero. Give each new edge an independent mean-one
+exponential duration. At its finishing time it is replaced by
+two new pending edges. Stop when $L$ are pending. The stopping
+time is a sum of independent exponentials of rates
+$1,2,\ldots,L-1$ by memorylessness. Its exponential moment at
+$1/2$ is $\prod_{j<L}(1-1/(2j))^{-1}=O(\sqrt L)$, with the
+product starting at one. Thus with high probability all trees
+stop by $t_*=\log L+\delta\log g$. The maximum depth born by
+then is $O(\log g)$ with high probability. Indeed the expected
+number of completed lines of $h$ edges by $t_*$ is at most
+$2^h t_*^h/h!$, negligible even after summing over arms for
+$h=\lceil20\log g\rceil$. Among the $2L-1$ durations drawn in
+each tree the expected number exceeding $\delta\log g$ is
+$(2L-1)g^{-\delta}$. By Markov's inequality and a union bound
+each tree loses at most $L/8$ pending edges by discarding these
+long final edges, with high probability.
+
+Realize the trees in a sequential exposure of the kernel matching.
+Declare all roots touched initially. Process one tree at a time
+and expose partners at birth, in a fixed order for siblings.
+A live birth uses its designated free half-edge and a uniform
+partner. If the partner is at any touched vertex discard that
+line of descent. Otherwise mark the new vertex touched and reserve
+two other half-edges there for the potential children, by a fixed
+ordering. If a reserved half-edge, including an initial arm, has
+already been taken as a partner by its turn, discard that line
+as well. Descendants of discarded lines run only in the ideal tree.
+At a final live pending edge use one of its reserved half-edges
+as a candidate for a connection, provided it remains free.
+
+For clarity about the coupling, the decision to use a real edge
+is made before reading its duration, and a real pair receives that
+independent exponential even when its endpoint is rejected. Assign
+independent durations to dummy births and to all pairs left over.
+Thus the matching and weights have the required law, as is seen
+by drawing a uniform matching with independent edge weights first
+and revealing it adaptively. Equivalently one can draw all ideal
+schedules in advance independently of a uniform matching, and
+then expose that matching as prescribed. Conditional on the
+schedules, every fresh partner in this version is still uniform.
+
+There are at most $2A_0 L$ attempts. At each, the chance of a
+partner at a touched vertex is $O(\Delta_C A_0 L/K)$. Given the
+reservation of a particular half-edge, the chance it is taken
+as a partner before its use, or by the end for a final candidate,
+is $O(A_0 L/K)$ by a union bound over later attempts. For a fixed
+pending edge in a schedule of the stated depth the probability
+of losing its line or its candidate is therefore
+\[
+ O\left((\log g)\Delta_C A_0 L/K\right).
+\]
+This bound controls whole lost subtrees without any independence
+assumption on their leaves. Markov's inequality and a union
+bound over the arms show that at least $L/2$ candidates per arm
+remain with high probability, including the duration restriction.
+
+The unexposed matching is still uniform. For any two different
+arms the probability of no direct pair of candidates of weight
+at most one is at most $\exp(-c_3 L^2/K)$. To see this, expose
+$\lfloor L/8\rfloor$ free candidates on the first side, one at a
+time. There are always enough left, and the other side retains at
+least $L/4$ options. Each success probability is at least
+$(1-e^{-1})L/(4K)$. This calculation tests a given pair of arms
+against the same remaining random matching. The union bound over
+all pairs tends to zero. Choose one such connection per desired
+pair. Every kernel path so obtained has $O(\log g)$ edges and
+total exponential weight at most
+\[
+ 2(t_*+\delta\log g)+1\le (1+6\delta+o(1))\log g .
+\]
+For the last edge of a tree this uses its entire duration,
+including any time still to run. Distinct arms occupy disjoint
+trees except at common roots. A connection edge cannot serve
+different unordered pairs of arms, so even its interior after
+expansion can be assigned one of those two labels.
+
+Finally choose the paths before the multinomial allocation of
+Lemma~\ref{lem:lengths}. With high probability $\sum_e X_e\sim M$
+and $l/M\le s/M=(1+o(1))/\eps$. Thus on each selected path
+the number of added vertices is binomial with conditional mean
+at most $(1+6\delta+o(1))r$. Choose $6\delta<\eta/2$. The
+$O(\log g)$ kernel edges contribute $o(r)$. A Chernoff bound
+and the union bound over $g^{o(1)}$ paths give the length assertion.
+The squared degree sum over branches is $Q+2K=O(g)=o(s)$, so
+the uniform simplicity lower bound in Lemma~\ref{lem:law}
+transfers this high-probability result.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform} apart from the lower length bound]
+Every subdivision of the specified kind lies in the core since it
+has minimum degree at least two. The images of target vertices have
+at least their prescribed degrees, proving necessity. Order the
+branch vertices by decreasing core degree, breaking ties by labels.
+By Lemma~\ref{lem:profile} there are more than $b_n$ of them with
+high probability. Take the first $b_n$ for Lemma~\ref{lem:route}.
+The inequalities in~\eqref{eq:test} say exactly that the $i$th
+largest degree of the target is at most the $i$th largest core
+degree for every target rank $i$. Assign vertices accordingly
+and inject the edges at each vertex into its arms. The corresponding
+paths give the asserted subdivision. This construction works for
+all targets at once, including ones with degree-two vertices.
+
+Take $b_n=\lceil(\log g)^2\rceil$. The maximum degree bound in
+Lemma~\ref{lem:profile} excludes any larger clique subdivision and
+$N_3\to\infty$ supplies a $K_4$. This proves~\eqref{eq:max}.
+The events $N_d\ge d+1$ are nested in $d$, so
+Lemma~\ref{lem:tail} proves~\eqref{eq:uniform}.
+\end{proof}
+
+\begin{lemma}[Lower bound on distances]\label{lem:far}
+Suppose~\eqref{eq:precise} and~\eqref{eq:coarse} hold with
+$N_d\le(\log g)^2$ for a sequence $d\ge3$.
+For each fixed $0<\eta<1$, conditional on these exact degrees
+the probability of a pair of distinct vertices of core degree
+at least $d$ within distance $(1-\eta)r$ tends to zero.
+\end{lemma}
+\begin{proof}
+Any simple path joining core vertices lies in the core, by taking
+its union with the core. Before conditioning the pairing on
+simplicity, count simple paths of $j$ edges between a specified
+pair, with $1\le j\le J=\lfloor(1-\eta)r\rfloor$. A starting
+half-edge has at most $\Delta_C$ choices. At an internal vertex of
+degree $d_i$ the entrance and departure together have $d_i(d_i-1)$
+choices. After $a$ internal vertices their available sum is at most
+$A+Q-2a$, since each used vertex removes at least two. The pairing
+denominator is $A-2a-1$. Hence the expected path count is at most
+\[
+ \frac{\Delta_C^2}{A-2J-1}
+ \left(1+\frac{Q+1}{A-2J-1}\right)^{j-1}.
+\]
+Here $Q/A\sim\eps$, $1/A=o(\eps)$ and
+$J/A=O(\log g/g)$. Summing the geometric series costs at most
+$O(g^{1-\eta+o(1)}/(A\eps))=o(1)$. Union over the possible choices
+of pairs, at most $(\log g)^4$, and condition on simplicity as before.
+\end{proof}
+
+Lemmas~\ref{lem:tail} and~\ref{lem:far} prove the remaining lower
+bound in Theorem~\ref{thm:uniform}, since every image of a target
+vertex of degree at least $d$ has at least that degree in the core.
+
+\section{Joint arrivals on different scales}
+
+\begin{lemma}[Joint degree process]\label{lem:joint}
+The finite-dimensional convergence of counts asserted in
+Theorem~\ref{thm:hit} holds. It also holds with all edges labelled
+independently uniformly on $[0,1]$, observing $G(n,p)$ at
+$p=p_D(t)=(1+t n^{-1/D})/n$.
+\end{lemma}
+
+\begin{proof}
+First use the independent labels. It suffices by monotonicity
+and Lemma~\ref{lem:tail} to take positive times. The argument
+allows sequences converging to the prescribed strictly positive
+times, with distinct limiting times within each degree. Repeated
+times can be handled by squeezing. Proceed by induction on the
+number of observed degrees, treating the largest $D$ last.
+Write $0<t_1<\cdots<t_f$ for its observation times, and
+$p_i=p_D(t_i)$, $\eps_i=t_i n^{-1/D}$. Let
+$X_i=N_D(p_i)-N_D(p_{i-1})$, interpreting the subtracted count
+as zero at $i=1$. Write $\lambda_i=\lambda_D(t_i)$ using the
+limiting time if the times vary, and $\lambda_0=0$.
+
+For the last observation put $\eps=\eps_f$, $g=n\eps^3$,
+$\rho=g^{-1/8}+\sqrt\eps$ and use the event
+\begin{equation}\label{eq:gate}
+ B_*=\{S\ge(2-\rho)n\eps^2,\quad T\le(4/3+\rho)n\eps^3\}.
+\end{equation}
+The deterministic relative errors in the leading equivalents
+are $O(\eps)=o(\rho)$, so $\Pp(B_*)\to1$ by
+Lemma~\ref{lem:profile}.
+For each fixed nonnegative integer $a$,
+\begin{equation}\label{eq:up}
+ \E\left[\ind_{B_*}\fall{N_D(p_f)}a\right]\le\lambda_f^a+o(1).
+\end{equation}
+Indeed on $B_*$, condition on $s=S,u=T$ at that time and
+use Lemma~\ref{lem:law} and~\eqref{eq:dom}. The conditional
+factorial moment is at most
+\[
+ (1+o(1))\left[
+   s\sum_{j\ge D-2} b_j (3u/(s-u))^j\right]^a
+ \le(1+o(1))\left[s b_{D-2}(3u/s)^{D-2}\right]^a .
+\]
+This is uniform since $u/s=O(\eps)$. The last expression is
+maximized by the lower bound on $s$ and the upper bound on $u$
+in~\eqref{eq:gate}, giving~\eqref{eq:up}.
+
+Fix an event $E$ specifying a set of count vectors at the
+smaller observed degrees, or the sure event if there are none.
+Write $\pi(E)$ for its limiting probability by induction. Fix
+nonnegative integers $a_1,\ldots,a_f$ of sum $a$. The lower bound
+needed is
+\begin{equation}\label{eq:low}
+ \liminf_n\E\left[\ind_{B_*}\ind_E
+                 \prod_{i=1}^f\fall{X_i}{a_i}\right]
+ \ \ge\ \pi(E)\prod_{i=1}^f(\lambda_i-\lambda_{i-1})^{a_i}.
+\end{equation}
+
+\paragraph{A witness for a marked vertex.}
+Remove an ordered list of $a$ distinct vertices, called marks,
+assigning $a_i$ of the positions to time $i$. Expose the label
+process on the remaining $n-a$ vertices. Its effective excess
+at each observation of degree $D'$ is
+$(n-a)p_{D'}(t)-1=t n^{-1/D'}+O(1/n)$,
+so induction and Lemma~\ref{lem:profile} apply. With high
+probability at each observation of excess $\eps'$ the largest
+component has size $(2+o(1))n\eps'$, every other component
+has size $o(n\eps')$, and the total size of all other cyclic
+components is $o(n\eps')$. For the observations of $D$ the
+largest components $U_1,\ldots,U_f$ are nested since their sizes
+are comparable, every later second component being smaller than
+the earlier largest. All these estimates can be imposed with
+deterministic relative errors tending to zero, by a diagonal
+choice. At the last time take the bounds of~\eqref{eq:gate} for
+the remaining graph with $\rho/2$ in place of $\rho$.
+These hold with high probability as well.
+
+For a mark assigned to $i$, require exactly $D$ edges to $U_f$
+by time $p_f$. All $D$ must already go to $U_i$ by time $p_i$,
+but for $i>1$ they must not all go to $U_{i-1}$ by $p_{i-1}$.
+Conditionally on the exposed graph, the probability is
+\begin{equation}\label{eq:witness}
+ (1-p_f)^{|U_f|-D}
+ \left[\binom{|U_i|}{D}p_i^D-
+       \binom{|U_{i-1}|}{D}p_{i-1}^D\right]
+ =\frac{\lambda_i-\lambda_{i-1}+o(1)}{n},
+\end{equation}
+with second term zero at $i=1$. The estimates are uniform on
+the restrictions above. These events are independent for
+different marks. Require also no edges between marks by $p_f$,
+at extra cost a factor $1-o(1)$.
+
+\paragraph{Why the marks give the increments.}
+Condition on all the witnesses. The edges to the complement of
+$U_f$ in the remainder are still independent of the witnesses,
+with total count by $p_f$ bounded in probability. This count
+is below $\log n$ with conditional probability $1-o(1)$.
+With high conditional probability at each observation all hits
+outside its largest component are in distinct tree components,
+even across marks. At any observation of a smaller degree there
+are in addition no hits at all in its largest component with
+high conditional probability.
+
+Here are details of these probability bounds. Order the $D$
+witness endpoints of each mark at random. Before the exclusion
+of $i-1$ they form a uniform sample without replacement from
+$U_i$, and the exclusion costs a bounded factor since
+$t_{i-1}<t_i$ in the limit. Thus probabilities at any specified
+vertex and any specified pair of distinct sample positions are
+bounded by $O(1/(n\eps))$ and $O(1/(n\eps)^2)$ respectively
+for specified endpoints. Repeated endpoints across marks obey
+the same pair bound. For any observation, the probability of
+hitting an outside cyclic component is bounded by a constant
+times its total vertex mass divided by $n\eps$. For coincident
+components, sum over possible first endpoints in the union of
+the $U_i$, of size $O(n\eps)$, then over at most $o(n\eps)$
+choices for the second in that outside component. For unrestricted
+hits off $U_f$, the corresponding bounds follow by summing their
+probabilities $p_f=O(1/n)$, or $p_f^2$ for distinct edges, using
+the same maximum component size for the second hit. This includes
+pairs consisting of a witness and an unrestricted hit. At a
+smaller degree $D'<D$ the largest component itself has size
+$O(n^{1-1/D'})=o(n\eps)$, giving the additional assertion.
+
+Consequently the marks and their attached trees leave the cores
+at the smaller degrees unchanged, so the event $E$ there is the
+event on the remaining graph. At each $D$ observation a mark
+cannot have core degree $D$ unless all $D$ hits are in the
+current largest component, since each other incident edge goes
+to a singly attached tree. Conversely $D$ distinct hits in
+that component suffice. Join their endpoints by a minimal
+subtree and adjoin the mark and the $D$ edges. All leaves of
+the subtree are hit, giving minimum degree two in the union.
+Thus each mark first qualifies at its assigned observation.
+At the final time $S$ cannot decrease on reintroducing the marks
+and $T$ rises by at most twice the number of new edges. The
+margin in~\eqref{eq:gate} dominates $O(\log n)$. This proves
+the event $B_*$ as well.
+
+Summing over the $\fall n a$ ordered mark lists proves~\eqref{eq:low}
+using~\eqref{eq:witness} and induction on the remainder.
+The same lower bound holds with $E$ replaced by its complement.
+Sum both sets of bounds over $a_1+\cdots+a_f=a$ with the
+multinomial coefficients. The left hand expectations sum to
+the quantity in~\eqref{eq:up} before taking limits, and the
+right hand bounds sum to $\lambda_f^a$. Hence equality holds
+in every limiting moment. Equivalently set all $X_i$ to zero
+off $B_*$. For every $E$ with $\pi(E)>0$ their conditional mixed
+factorial moments given $E$ converge to those of independent
+Poisson variables of means $\lambda_i-\lambda_{i-1}$.
+The zeroth moment is automatic. The limiting law has a moment
+generating function near zero, so the method of moments applies.
+Removing the restriction of probability $1-o(1)$ gives the
+asserted joint independence. This completes the induction.
+
+Finally, for fixed edge counts use the same uniform labels to
+sandwich each time between independent-edge observations with
+$t$ displaced by $\pm n^{-1/8}$. The expected displacements in
+edge count dominate $\sqrt n$ for every $D\ge4$. The high
+probability sandwich holds simultaneously, and the upper and
+lower vectors have the same limit. Coordinatewise monotonicity,
+tested on lower orthants, proves the fixed-edge result.
+\end{proof}
+
+\section{The exact step}
+
+A property holding with high probability at each deterministic
+time need not hold at a first success. Here the number of
+potentially pivotal edges controls this bias.
+
+\begin{lemma}[Pivotal edges]\label{lem:pivot}
+Fix $D\ge4$ and $b\ge1$. Call an edge pivotal if deleting it
+changes the truth of $N_D\ge b$. Given core degrees satisfying
+\eqref{eq:precise} and~\eqref{eq:coarse} with
+$\Delta_C\le D,\ N_D\le C_0$ for a fixed constant $C_0$, the
+conditional second moment of the number of pivotal edges in
+$G(n,m)$ is $O_{C_0,D}(\eps^{-2})$.
+\end{lemma}
+\begin{proof}
+Edges outside the core or on isolated cycles of degree-two
+vertices cannot be pivotal. Deleting any edge on the chain of a
+kernel edge between different branch vertices removes one incidence
+at each end after peeling the broken chain. Both ends retain
+degree at least two, so no further change is possible. On a loop
+the vertex loses two incidences. If it had degree three, it
+disappears together with the chain of its only other incident
+edge, whose other endpoint loses one and retains at least two.
+If it had degree at least four, it remains. These statements
+follow by keeping the unaffected core subgraph of minimum degree
+two and observing that any broken tails must peel.
+
+Thus it suffices to count the full lengths of chains incident
+to a degree-$D$ vertex and of loops at cubic neighbors of such
+a vertex. These at most $2DC_0$ kernel edges are specified by
+the kernel alone. In the unconditioned pairing each chain
+length $1+J$ given the kernel and $l$ in Lemma~\ref{lem:lengths}
+satisfies
+\[
+ \E J=l/M,\qquad \E[J(J-1)]=2l(l-1)/(M(M+1)).
+\]
+These follow by integrating the binomial moments against the
+simplex law. Hence the sum over the specified chains has second
+moment $O_{C_0,D}((1+s/M)^2)=O_{C_0,D}(\eps^{-2})$ by
+Cauchy–Schwarz. Conditioning on simplicity costs a bounded
+factor by Lemma~\ref{lem:law}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hit}]
+Lemma~\ref{lem:joint} gives the count processes. The inequalities
+$\sigma_{D,b}\le m_D(t)$ and $N_D(G_{m_D(t)})\ge b$ are equivalent.
+The time change $t\mapsto\lambda_D(t)$ on the positive axis
+therefore gives the asserted joint hitting law for the counts.
+
+Fix one target $H$ and put $b=h_D(H)>0$. Necessity in
+\eqref{eq:test} gives $\tau_H\ge\sigma_{D,b}$ deterministically.
+Given an arbitrarily small $\alpha>0$, restrict to times
+\[
+ m_D(t_-)\le m\le m_D(t_+),\qquad 0<t_-<t_+<\infty,
+\]
+so the probability of missing $\sigma_{D,b}$ is at most
+$\alpha+o(1)$, by its limit law. Take $C_0$ sufficiently large
+that $N_D\le C_0$ at the right endpoint with probability at least
+$1-\alpha-o(1)$. There $\Delta_C\le D$ with high probability.
+At the left endpoint $N_{D-1}\ge |V(H)|$ with high probability
+by Lemma~\ref{lem:profile}. All these bounds persist throughout
+the interval in the required direction.
+
+Uniformly on this interval the relative asymptotics
+$S\sim2n\eps^2,\ T\sim4g/3,\ K\sim Q\sim4g,\ N_3\sim4g/3$
+hold with high probability, with $\eps=2m/n-1$ at the current
+step. Indeed all quantities are monotone and one may use
+Lemma~\ref{lem:profile} on a fixed finite grid in $[t_-,t_+]$,
+then let the mesh go to zero. A diagonal choice gives
+deterministic relative errors tending to zero. Use these bounds
+and the preceding degree bounds as the good profiles at each $m$.
+The routing, distance and pivotal estimates require only these
+relative asymptotics, as their proofs show.
+
+For each $m$ let $B_m$ be failure of routing on the first $|V(H)|$
+branch vertices or of the distance lower bound between degree-$D$
+vertices. These events can be defined on the core alone by the
+existence of the specified paths and labels and by the distance
+test. Conditional on any good profile, including the actual
+degree list, their union has probability $o(1)$ uniformly by
+Lemmas~\ref{lem:route} and~\ref{lem:far}. Uniformity follows
+since the estimates apply along every sequence of good profiles.
+Given $G_m$, the last edge added is uniform among its $m$ edges.
+Writing $P_m$ for the pivotal count, Lemma~\ref{lem:pivot} gives
+\begin{align*}
+ &\Pp\{\sigma_{D,b}=m,\ B_m,\ \text{good profile at }m\}\\
+ &\qquad=\frac1m \E\left[P_m\ind_{B_m}\ind_{\{\text{good profile at }m\}}\right]
+       =o\bigl(1/(m\eps)\bigr)
+\end{align*}
+by conditional Cauchy–Schwarz. There are $O(n^{1-1/D})$ steps
+in this interval, and $m\eps$ is of that same order uniformly.
+The total error tends to zero. Sending $\alpha$ to zero removes
+the restrictions.
+
+At $\sigma_{D,b}$ every tail constraint for $H$ is thus met and
+the required short disjoint paths exist, proving equality of
+the hitting times. Any edge between degree-$D$ vertices must be represented by
+a path between distinct degree-$D$ vertices of the core, giving
+the lower bound.
+At deterministic $m_D(t)$ the lower bound follows directly
+from Lemmas~\ref{lem:tail} and~\ref{lem:far} by tightness of
+$N_D$. A union bound handles any fixed finite family.
+\end{proof}
+
+\section*{Proof scope}
+The companion Lean development treats the finite degree test,
+the uniform core replacement bijection, a binomial moment bound
+for the degree weights, and the bias at a first success under a
+uniform edge order. It derives limiting clique probabilities
+from binomial moments and routing under explicit hypotheses. The profile estimates, the
+construction in the random pairing, the count process and the
+pivotal argument are mathematical proofs in this manuscript.
+The correspondence report specifies the interfaces.
+
+\begin{thebibliography}{9}
+\bibitem{aks}
+M. Ajtai, J. Koml\'os and E. Szemer\'edi.
+Topological complete subgraphs in random graphs.
+\emph{Studia Sci. Math. Hungar.} \textbf{14} (1979), 293–297.
+\href{https://doi.org/10.7282/t3-wpp4-ww63}{Rutgers repository}.
+\bibitem{dklp}
+J. Ding, J. H. Kim, E. Lubetzky and Y. Peres.
+Anatomy of a young giant component in the random graph.
+\emph{Random Structures Algorithms} \textbf{39} (2011), 139–178.
+\doi{10.1002/rsa.20342}.
+\href{https://arxiv.org/abs/0906.1839}{arXiv:0906.1839}.
+\bibitem{er}
+P. Erd\H os and A. R\'enyi.
+On the evolution of random graphs.
+\emph{Publ. Math. Inst. Hungar. Acad. Sci.} \textbf{5} (1960), 17–61.
+\href{https://static.renyi.hu/~p_erdos/1960-10.pdf}{Article}.
+\bibitem{fko}
+N. Fountoulakis, D. K\"uhn and D. Osthus.
+The order of the largest complete minor in a random graph.
+\emph{Random Structures Algorithms} \textbf{33} (2008), 127–141.
+\doi{10.1002/rsa.20215}.
+\href{https://arxiv.org/abs/0705.0325}{arXiv:0705.0325}.
+\bibitem{gw}
+A. Gundert and U. Wagner.
+On topological minors in random simplicial complexes.
+\emph{Proc. Amer. Math. Soc.} \textbf{144} (2016), 1815–1828.
+\doi{10.1090/proc/12824}.
+\href{https://arxiv.org/abs/1404.2106}{arXiv:1404.2106}.
+\bibitem{crux}
+S. Im, J. Kim, Y. Kim and H. Liu.
+Crux, space constraints and subdivisions.
+\emph{J. Combin. Theory Ser. B} \textbf{170} (2024), 82–127.
+\doi{10.1016/j.jctb.2024.08.005}.
+\href{https://arxiv.org/abs/2207.06653}{arXiv:2207.06653}.
+\end{thebibliography}
+\end{document}
