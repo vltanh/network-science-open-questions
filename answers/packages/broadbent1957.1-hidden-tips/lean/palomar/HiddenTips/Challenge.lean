@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Card
@@ -68,6 +70,42 @@ Zero coefficients below n are implicit. -/
 def scaled (F : ℕ → ℕ) (m n a b : ℕ) : ℕ :=
   ∑ i ∈ Finset.range (m+1), F (n+i) * a^i * b^(m-i)
 
+/-- Every simple cycle has length at least twice the radius under study. -/
+def LongCycles {V : Type*} (G : SimpleGraph V) (n : ℕ) : Prop :=
+  ∀ v (w : G.Walk v v), w.IsCycle → 2*n ≤ w.length
+
+/-- Successful states with exactly n open edges. -/
+abbrev Good {V : Type*} (G : SimpleGraph V) (x : V) (n : ℕ) :=
+  {E : Finset (Sym2 V) // E.card = n ∧
+    ∃ y, G.dist x y = n ∧ ∃ p : G.Walk x y, ∀ e ∈ p.edges, e ∈ E}
+
+abbrev Paths {V : Type*} (G : SimpleGraph V) (x : V) (n : ℕ) :=
+  {t : Σ y, G.Walk x y // t.2.IsPath ∧ t.2.length = n}
+
+def leaves (d : Bool) : ℕ × ℕ := if d then (0,3) else (1,1)
+
+/-- Failure to reach layer k within the pendant branches alone. -/
+def localMiss (p : ℚ) (d : Bool) (k : ℕ) : ℚ :=
+  let q := 1-p
+  match k with
+  | 0 => 0
+  | 1 => q^2
+  | 2 => (q + p*q^(leaves d).1) * (q + p*q^(leaves d).2)
+  | _+3 => 1
+
+/-- Failure to reach layer k on a ray with pendant branches. -/
+def rayMiss (p : ℚ) (c : ℤ → Bool) (s : ℤ) : ℕ → ℤ → ℚ
+  | 0, _ => 0
+  | k+1, r => localMiss p (c r) (k+1) * (1-p + p*rayMiss p c s k (r+s))
+
+/-- Failure to reach layer k from a spine base, with both rays available. -/
+def treeMiss (p : ℚ) (c : ℤ → Bool) (r : ℤ) : ℕ → ℚ
+  | 0 => 0
+  | k+1 => localMiss p (c r) (k+1) * (1-p + p*rayMiss p c (-1) k (r-1)) *
+    (1-p + p*rayMiss p c 1 k (r+1))
+
+def secondLayer (d : Bool) : ℕ := 2*3 + (leaves d).1 + (leaves d).2
+
 end HiddenTips
 
 open HiddenTips
@@ -92,11 +130,22 @@ theorem finite_walks (L n : ℕ) (C : ℤ → Prop) (r : ℤ) : Finite (Walks L 
 at two bases in a single graph. -/
 theorem separation (hL : 0 < L) (s : ℤ) (off : ¬C r) (on : C (r+s)) :
     (∀ (U : Atom L → Atom L → Prop) (n : ℕ), Hits C U (r+s) n ↔ Hits C (pull s U) r n) ∧
-    Nat.card (Walks L (L+1) C r) < Nat.card (Walks L (L+1) C (r+s)) := by sorry
+    (∀ n ≤ L, Nat.card (Walks L n C (r+s)) = Nat.card (Walks L n C r)) ∧
+    Nat.card (Walks L (L+1) C (r+s)) = Nat.card (Walks L (L+1) C r) + 2 := by sorry
+
+/-- Self-avoiding walks correspond to the smallest successful open sets. -/
+theorem leading {V : Type*} {G : SimpleGraph V} {k : ℕ}
+    (hg : LongCycles G n) (x : V) (hk : k ≤ n) :
+    Nonempty (Paths G x k ≃ Good G x k) := by sorry
 
 /-- The leading coefficients agree modulo the reduced numerator of p. -/
 theorem recover {F G : ℕ → ℕ} {m n a b : ℕ} (co : Nat.Coprime a b)
     (eq : scaled F m n a b = scaled G m n a b) :
     F n ≡ G n [MOD a] ∧ (F n < a → G n < a → F n = G n) := by sorry
+
+/-- At p=1/2 the failure recursions coincide although layer sizes differ. -/
+theorem half (c : ℤ → Bool) (r t : ℤ) (hr : c r = true) (ht : c t = false) :
+    (∀ k, treeMiss (1/2) c r k = treeMiss (1/2) c t k) ∧
+    secondLayer (c r) = secondLayer (c t) + 1 := by sorry
 
 end HiddenTipsChallenge

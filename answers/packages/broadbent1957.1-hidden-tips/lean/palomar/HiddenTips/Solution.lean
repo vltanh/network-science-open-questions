@@ -31,13 +31,26 @@ theorem finite_walks (L n : ℕ) (C : ℤ → Prop) (r : ℤ) : Finite (Walks L 
 at two bases in a single graph. -/
 theorem separation (hL : 0 < L) (s : ℤ) (off : ¬C r) (on : C (r+s)) :
     (∀ (U : Atom L → Atom L → Prop) (n : ℕ), Hits C U (r+s) n ↔ Hits C (pull s U) r n) ∧
-    Nat.card (Walks L (L+1) C r) < Nat.card (Walks L (L+1) C (r+s)) := by
+    (∀ n ≤ L, Nat.card (Walks L n C (r+s)) = Nat.card (Walks L n C r)) ∧
+    Nat.card (Walks L (L+1) C (r+s)) = Nat.card (Walks L (L+1) C r) + 2 := by
   exact HiddenTips.separation hL s off on
+
+/-- Self-avoiding walks correspond to the smallest successful open sets. -/
+theorem leading {V : Type*} {G : SimpleGraph V} {k : ℕ}
+    (hg : LongCycles G n) (x : V) (hk : k ≤ n) :
+    Nonempty (Paths G x k ≃ Good G x k) := by
+  exact HiddenTips.leading hg x hk
 
 /-- The leading coefficients agree modulo the reduced numerator of p. -/
 theorem recover {F G : ℕ → ℕ} {m n a b : ℕ} (co : Nat.Coprime a b)
     (eq : scaled F m n a b = scaled G m n a b) :
     F n ≡ G n [MOD a] ∧ (F n < a → G n < a → F n = G n) := by
   exact HiddenTips.recover co eq
+
+/-- At p=1/2 the failure recursions coincide although layer sizes differ. -/
+theorem half (c : ℤ → Bool) (r t : ℤ) (hr : c r = true) (ht : c t = false) :
+    (∀ k, treeMiss (1/2) c r k = treeMiss (1/2) c t k) ∧
+    secondLayer (c r) = secondLayer (c t) + 1 := by
+  exact HiddenTips.half c r t hr ht
 
 end HiddenTipsChallenge

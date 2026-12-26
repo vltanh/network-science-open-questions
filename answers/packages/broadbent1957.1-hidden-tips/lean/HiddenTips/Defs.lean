@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Card
@@ -67,5 +69,41 @@ def pull (s : ℤ) (U : Atom L → Atom L → Prop) (x y : Atom L) : Prop :=
 Zero coefficients below n are implicit. -/
 def scaled (F : ℕ → ℕ) (m n a b : ℕ) : ℕ :=
   ∑ i ∈ Finset.range (m+1), F (n+i) * a^i * b^(m-i)
+
+/-- Every simple cycle has length at least twice the radius under study. -/
+def LongCycles {V : Type*} (G : SimpleGraph V) (n : ℕ) : Prop :=
+  ∀ v (w : G.Walk v v), w.IsCycle → 2*n ≤ w.length
+
+/-- Successful states with exactly n open edges. -/
+abbrev Good {V : Type*} (G : SimpleGraph V) (x : V) (n : ℕ) :=
+  {E : Finset (Sym2 V) // E.card = n ∧
+    ∃ y, G.dist x y = n ∧ ∃ p : G.Walk x y, ∀ e ∈ p.edges, e ∈ E}
+
+abbrev Paths {V : Type*} (G : SimpleGraph V) (x : V) (n : ℕ) :=
+  {t : Σ y, G.Walk x y // t.2.IsPath ∧ t.2.length = n}
+
+def leaves (d : Bool) : ℕ × ℕ := if d then (0,3) else (1,1)
+
+/-- Failure to reach layer k within the pendant branches alone. -/
+def localMiss (p : ℚ) (d : Bool) (k : ℕ) : ℚ :=
+  let q := 1-p
+  match k with
+  | 0 => 0
+  | 1 => q^2
+  | 2 => (q + p*q^(leaves d).1) * (q + p*q^(leaves d).2)
+  | _+3 => 1
+
+/-- Failure to reach layer k on a ray with pendant branches. -/
+def rayMiss (p : ℚ) (c : ℤ → Bool) (s : ℤ) : ℕ → ℤ → ℚ
+  | 0, _ => 0
+  | k+1, r => localMiss p (c r) (k+1) * (1-p + p*rayMiss p c s k (r+s))
+
+/-- Failure to reach layer k from a spine base, with both rays available. -/
+def treeMiss (p : ℚ) (c : ℤ → Bool) (r : ℤ) : ℕ → ℚ
+  | 0 => 0
+  | k+1 => localMiss p (c r) (k+1) * (1-p + p*rayMiss p c (-1) k (r-1)) *
+    (1-p + p*rayMiss p c 1 k (r+1))
+
+def secondLayer (d : Bool) : ℕ := 2*3 + (leaves d).1 + (leaves d).2
 
 end HiddenTips

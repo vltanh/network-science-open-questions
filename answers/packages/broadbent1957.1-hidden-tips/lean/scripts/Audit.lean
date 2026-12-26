@@ -4,6 +4,8 @@ public meta import Lean.Elab.Command
 import all HiddenTips.Defs
 import all HiddenTips.Digit
 import all HiddenTips.Distance
+import all HiddenTips.Fixed
+import all HiddenTips.Girth
 import all HiddenTips.Paths
 import all HiddenTips.Radius
 import all HiddenTips.Translation
@@ -20,7 +22,9 @@ elab "#audit_package" : command => do
     `HiddenTipsChallenge.invisible,
     `HiddenTipsChallenge.finite_walks,
     `HiddenTipsChallenge.separation,
-    `HiddenTipsChallenge.recover]
+    `HiddenTipsChallenge.leading,
+    `HiddenTipsChallenge.recover,
+    `HiddenTipsChallenge.half]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do

@@ -2,7 +2,9 @@ module
 
 public import HiddenTips.Paths
 public import HiddenTips.Radius
+public import HiddenTips.Fixed
 public import HiddenTips.Digit
+public import HiddenTips.Girth
 
 public section
 
@@ -59,14 +61,13 @@ private def same_walks (s : ℤ) :
 
 theorem separation (hL : 0 < L) (s : ℤ) (off : ¬C r) (on : C (r+s)) :
     (∀ (U : Atom L → Atom L → Prop) (n : ℕ), Hits C U (r+s) n ↔ Hits C (pull s U) r n) ∧
-    Nat.card (Walks L (L+1) C r) < Nat.card (Walks L (L+1) C (r+s)) := by
-  refine ⟨fun U n ↦ (translate s).trans (invisible _ _ _ _ _), ?_⟩
-  let D := fun i ↦ C (i+s)
-  let _ := finite_walks L (L+1) C r
-  let _ := finite_walks L (L+1) D r
-  let _ := Fintype.ofFinite (Walks L (L+1) C r)
-  let _ := Fintype.ofFinite (Walks L (L+1) D r)
-  rw [← Nat.card_congr (same_walks s), Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact more_walks (D := D) hL off on
+    (∀ n ≤ L, Nat.card (Walks L n C (r+s)) = Nat.card (Walks L n C r)) ∧
+    Nat.card (Walks L (L+1) C (r+s)) = Nat.card (Walks L (L+1) C r) + 2 := by
+  refine ⟨fun U n ↦ (translate s).trans (invisible _ _ _ _ _), ?_, ?_⟩
+  · intro n hn
+    rw [← Nat.card_congr (same_walks s)]
+    exact short_count _ _ _ hn
+  · rw [← Nat.card_congr (same_walks s)]
+    exact extra (D := fun i ↦ C (i+s)) hL off on
 
 end HiddenTips

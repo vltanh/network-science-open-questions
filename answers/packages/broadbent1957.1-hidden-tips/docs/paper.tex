@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+\linespread{0.98}
+
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\sa}{\operatorname{SAW}}
+\newcommand{\hub}[1]{%
+  \put(#1,4){\line(0,1){72}}%
+  \multiput(#1,4)(0,18){5}{\circle*{4.5}}}
+\newcommand{\caparc}[1]{%
+  \put(#1,40){\color{teal}\thicklines\qbezier(0,36)(56,0)(0,-36)}}
+\begin{document}
+\paper{Self-avoiding walks invisible to percolation on spheres}{%
+Broadbent and Hammersley asked whether inlike atoms are outlike in reverse.
+For every $n\ge2$, a simple undirected periodic crystal has two atoms with
+identical wetting probabilities at every radius and every opening probability,
+yet different counts of $n$-step self-avoiding walks. Its girth is $2n-1$.
+Girth at least $2n$ suffices for recovery through length $n$. At one fixed
+opening probability even trees can fail, with a constraint on the discrepancy
+at rational probabilities.}
+
+\section{What a sphere detects}
+Bonds are independently open with probability $p$. Distance uses all bonds,
+including closed ones. In the terminology of \cite[pp.~631--632, 635--637]{bh},
+$w(A,k,p)$ is the chance that $A$ is wet with all atoms at directed distance
+$k$ \emph{to} $A$ as sources. Reverse every bond, keeping its state. Equivalently,
+the open cluster from $A$ in reverse hits the sphere of radius $k$. A walk
+cannot leave the ball without visiting the sphere. First contact is therefore
+a finite event, by finite outdegree in reverse.
+
+Atoms are \emph{inlike} when these probabilities agree at every positive radius.
+Atoms are \emph{outlike} when their counts of self-avoiding walks agree at
+every length. Self-avoiding walks distinguish bonds and never repeat a vertex.
+The question on p.~637 asks for outlikeness in reverse.
+
+\section{A bond between tips}
+Use an integer line for the spine. At each integer $i$, attach two disjoint
+arms of length $L\ge1$. Label the base $(i,0)$ and the remaining vertices
+$(i,j)$ for $1\le |j|\le L$, with $j$ increasing by one along the column.
+For a set $C\subseteq\mathbb Z$, join $(i,-L)$ to $(i,L)$ precisely when
+$i\in C$. Write $G_C$ for this graph.
+
+\begin{center}
+\setlength{\unitlength}{0.9pt}
+\begin{picture}(370,105)(0,-19)
+\color{ink}
+\put(6,40){\line(1,0){358}}
+\hub{45}\hub{135}\hub{225}\hub{315}
+\caparc{135}\caparc{315}
+\put(45,-12){\makebox(0,0){\small $0$}}
+\put(135,-12){\makebox(0,0){\small $1$}}
+\put(225,-12){\makebox(0,0){\small $2$}}
+\put(315,-12){\makebox(0,0){\small $3$}}
+\end{picture}
+
+{\small The case $L=2$. Each curved edge is a single bond between tips.}
+\end{center}
+
+\begin{lemma}\label{lem:tips}
+Fix a base $(r,0)$. For every choice of open spine and arm bonds, the
+spheres hit from that base are independent of which tip bonds are present
+and of their states.
+\end{lemma}
+\begin{proof}
+The radius $|i-r|+|j|$ is attained along the spine and one arm, and
+a step increases it by at most one. Take a simple open path from the base.
+If it uses a tip bond in column $i$, it cannot leave that column, since
+it has visited the base there. Before the first crossing it has reached
+radius $|i-r|+L$, hence every radius it can hit.
+\end{proof}
+
+\newpage
+\begin{theorem}\label{thm:main}
+With $C$ the odd integers, the bases $0$ and $1$ are inlike. Their
+self-avoiding walk counts agree through length $L$. At length $L+1$ the
+count at $1$ exceeds the count at $0$ by two.
+\end{theorem}
+\begin{proof}
+The graph is infinite, connected and locally finite. Translation by two
+has finitely many vertex orbits, so the partition into outlike classes
+is finite. Every nonempty proper subset has an outgoing bond, since the
+graph is undirected and connected. These facts verify P1--P3 of
+\cite[p.~632]{bh} and also apply to the reverse.
+
+By Lemma~\ref{lem:tips}, delete all tip bonds. Translation by one then
+carries one base to the other and preserves the product law on the
+remaining bonds. This gives equality of the sphere probabilities.
+In fact the same translation couples the whole sequence of hit
+indicators. For walks, a first tip crossing takes at least $L+1$ steps.
+Equality forces the walk to start up its own column and go straight to a
+tip. At $1$ either tip permits the crossing, and these are the only extra
+walks.
+\end{proof}
+
+In fact, let $\Delta_m$ be the count at $1$ minus the count at $0$. Then
+\[
+ \Delta_m=2\mathbf 1_{\{L<m\le 2L\}}+
+ 4\sum_{d=\max(1,m-2L)}^{m-L-1}(-1)^d
+\]
+with empty sums zero. A simple walk follows the spine for $d$ steps and
+can use only the column where it leaves the spine. A tip bond permits
+$m-d$ to be any of $L+1,\ldots,2L$ in either direction around the cycle.
+For $d>0$ either spine direction is possible. Thus for $m>2L$ the
+difference vanishes for even $L$ and equals $4(-1)^m$ for odd $L$.
+
+The number of wet atoms is a different measurement. For exactly $L$
+other wet atoms, the probability at $0$ exceeds that at $1$ by
+$2p^{L+1}(1-p)^3$. Indeed, deleting all tip bonds can change a cluster
+only if the remaining cluster reaches a tip. This takes at least $L+1$
+atoms including the base. Equality forces one complete arm at the source,
+the other arm blocked at its first bond and both spine exits closed. An
+open tip bond then enlarges the cluster, possible only at the odd base.
+Smaller cluster sizes have equal probabilities.
+
+\section{The recovery boundary}
+Let $g_k(A)$ count shortest walks of length $k$ from $A$ in the reverse
+crystal. For fixed $k\ge1$, expose only bonds needed up to first contact.
+Let $M$ be their number and let $F_j$ count successful sets of $j$ open
+bonds. Then
+\begin{equation}\label{eq:coeff}
+ w(A,k,p)=\sum_{j=k}^M F_jp^j(1-p)^{M-j},
+ \qquad [p^k]w(A,k,p)=F_k=g_k(A).
+\end{equation}
+Indeed, any successful set contains an open path and any successful set
+of size $k$ consists precisely of a shortest path. Its steps are ordered
+by increasing distance, so the set determines the walk. This is the
+shortest-path coefficient in network reliability
+\cite[pp.~187--188]{bc}, with the boundary wired to one terminal, keeping
+parallel bonds distinct. The argument also applies to directed bonds.
+
+\begin{theorem}\label{thm:girth}
+In locally finite simple undirected graphs of girth at least $2n$, equal sphere
+probabilities as functions of $p$ through radius $n$ imply equal
+self-avoiding walk counts through length $n$. The map from a $k$-step
+self-avoiding walk to its edge set bijects these walks with the successful
+states of size $k$, for $1\le k\le n$. The girth bound is sharp for $n\ge2$.
+\end{theorem}
+\begin{proof}
+A simple walk of length $k\le n$ and a shorter path to the same endpoint
+would contain a cycle of length at most $2k-1$. Hence every such walk
+is geodesic and \eqref{eq:coeff} gives its count. In
+Theorem~\ref{thm:main} with $L=n-1$, each cycle has length $2n-1$.
+\end{proof}
+
+More generally, \eqref{eq:coeff} is enough whenever all the reverse
+self-avoiding walks in question are geodesic. This includes graded
+networks with every step increasing the grade by one. For trees it
+gives recovery at every length. In these conclusions, equality on any
+infinite set of opening probabilities suffices by polynomial identity.
+
+\section{A single probability}
+\begin{theorem}\label{thm:mod}
+Suppose $w(A,k,p)=w(B,k,p)$ at $p=a/(a+b)$ with $a,b$ relatively
+prime positive integers. Then $g_k(A)\equiv g_k(B)\pmod a$. In
+particular counts smaller than $a$ are recovered exactly.
+\end{theorem}
+\begin{proof}
+Use a common $M$ in \eqref{eq:coeff}, adding dummy bonds to either
+experiment if necessary. Multiply by $(a+b)^M/a^k$ and reduce modulo $a$.
+Only the term $F_k b^{M-k}$ survives. Cancel $b^{M-k}$.
+\end{proof}
+
+In the girth regime of Theorem~\ref{thm:girth}, for maximum degree
+$\Delta\ge2$ it suffices that $a>\Delta(\Delta-1)^{n-1}$. A single
+transcendental $p$ works at all radii, since the polynomials have integer
+coefficients. A rational value need not do so, even for a tree.
+
+\begin{theorem}\label{thm:half}
+A periodic tree has bases whose sphere probabilities agree at $p=1/2$
+for all radii, and whose counts of two-step walks without repetitions
+differ by one.
+\end{theorem}
+\begin{proof}
+At every integer on a line attach two children. Give them respectively
+$0,3$ leaves at even integers and $1,1$ leaves at odd integers. Translation
+by two and connectivity give the crystal conditions as before. The
+maximum height reached from a base inside its attached tree has the
+same law in both cases. Failure to reach height one has probability
+$q^2$. Failure to reach height two has probability
+\[
+ (q+p q^0)(q+p q^3) = 9/16 = (q+p q)^2 \quad (p=q=1/2).
+\]
+Write $f_i(k)$ for the local failure probability at base $i$, taking
+$f_i(0)=0$ and $f_i(k)=1$ for $k>2$. In direction $s=\pm1$ the ray
+failure probabilities satisfy
+\[
+ R_i^s(0)=0,\qquad R_i^s(k+1)=f_i(k+1)(q+p R_{i+s}^s(k))
+\]
+by independence. For the full tree use both factors, one per direction,
+times $f_i(k+1)$. Induction gives the same failure probabilities at all
+bases, even for an arbitrary assignment of the two decorations. The even base has one extra grandchild. Every two-step walk
+starting along the spine has the same choices in both cases.
+\end{proof}
+
+A different sufficient condition at one $0<p<1$ is spherical symmetry
+of each rooted tree. At fixed radius $k$, once the earlier branching
+numbers are known, the probability of reaching layer $k$ increases
+strictly with the common number of children at layer $k-1$. Open one
+prescribed path to that layer, close all original exits to layer $k$,
+and open one new exit. This finite event has positive probability.
+Induction recovers every branching number and hence the rooted tree.
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{bh} S.~R. Broadbent and J.~M. Hammersley.
+Percolation processes. I. Crystals and mazes.
+\emph{Proc. Cambridge Philos. Soc.} 53 (1957), 629--641.
+\doi{10.1017/S0305004100032680}.
+\bibitem{bc} T.~B. Brecht and C.~J. Colbourn.
+Lower bounds on two-terminal network reliability.
+\emph{Discrete Appl. Math.} 21 (1988), 185--198.
+\doi{10.1016/0166-218X(88)90065-0}.
+\end{thebibliography}
+\end{document}

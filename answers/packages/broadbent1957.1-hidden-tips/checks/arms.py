@@ -2,6 +2,7 @@
 
 from collections import Counter, defaultdict, deque
 from fractions import Fraction
+from math import comb
 
 
 def arms(length, phase, span):
@@ -95,18 +96,21 @@ def tips(length, horizon):
     assert da == db
     states = {e: i for i, e in enumerate(sorted(ea | eb))}
     a, b = encode(ea, da, states), encode(eb, db, states)
-    one_extra = [0, 0]
+    difference = Counter()
     good = Counter()
     for mask in range(1 << len(states)):
         ra, sa = cluster(mask, a)
         rb, sb = cluster(mask, b)
         assert ra == rb
-        one_extra[0] += sa == 2
-        one_extra[1] += sb == 2
+        assert sa == sb or min(sa, sb) >= length + 1
+        difference[mask.bit_count()] += (sa == length + 1) - (sb == length + 1)
         if ra == horizon:
             good[mask.bit_count()] += 1
-    if length == 1 and horizon >= 2:
-        assert one_extra[0] > one_extra[1]
+    assert horizon >= length + 1
+    for k in range(len(states) + 1):
+        more = k - length - 1
+        expected = 2 * comb(len(states) - length - 4, more) if more >= 0 else 0
+        assert difference[k] == expected
     assert min(good) == horizon
     assert good[horizon] == sum(d == horizon for d in da.values())
     for a, b in [(13, 4), (37, 5)]:
@@ -126,10 +130,11 @@ def half(phase):
 
 def main():
     for length in range(1, 13):
-        a, b = [adjacency(arms(length, phase, length + 1)) for phase in (1, 0)]
-        for k in range(length + 1):
-            assert walks(a, k) == walks(b, k)
-        assert walks(b, length + 1) == walks(a, length + 1) + 2
+        a, b = [adjacency(arms(length, phase, 4 * length)) for phase in (1, 0)]
+        for k in range(4 * length + 1):
+            delta = 2 * (length < k <= 2 * length) + 4 * sum(
+                (-1) ** d for d in range(max(1, k - 2 * length), k - length))
+            assert walks(b, k) - walks(a, k) == delta
     tips(1, 2)
     tips(2, 3)
     assert half(0) == half(1)
