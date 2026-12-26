@@ -1,0 +1,147 @@
+version: v0.4
+project:
+  name: Component counts for prescribed multigraph degrees
+  description: For a finite loopless multigraph with prescribed positive degrees, the possible component
+    counts range from the larger of one and the vertex count minus the edge count up to the largest number
+    of balanced parts. A part is balanced if its sum is even and no entry exceeds half the sum. Inequalities
+    using the degree values of odd multiplicity give the exact upper endpoint when the largest degree
+    is at most twice the smallest plus one. Equality in the component bound for distinct degrees with
+    prescribed parity characterizes a numerical matching problem.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C07
+  - 05C40
+  - 05C85
+  - 68Q17
+sources:
+- title: Component counts for prescribed multigraph degrees
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: On Realizability of a Set of Integers as Degrees of the Vertices of a Linear Graph. I
+  authors:
+  - S. L. Hakimi
+  id: https://doi.org/10.1137/0110037
+  location: Theorem 1, Lemma 1, Theorem 2, Section 7 and Appendix, pp. 496, 498–499 and 504–505
+  relationship: background
+  note: The question, the realization criteria and the component reduction switch.
+- title: 'Connectedness matters: construction and exact random sampling of connected networks'
+  authors:
+  - Sz. Horvát
+  - C. D. Modes
+  id: https://doi.org/10.1088/2632-072X/abced5
+  location: Theorem 7 in arXiv:2009.03747
+  relationship: background
+  note: The connected construction joins a smallest positive degree to a largest degree at a different
+    vertex.
+- title: 'Multigraph realizations of degree sequences: Maximization is easy, minimization is hard'
+  authors:
+  - H. Hulett
+  - T. G. Will
+  - G. J. Woeginger
+  id: https://doi.org/10.1016/j.orl.2008.05.004
+  location: Sections 2 and 3, Lemma 6 and Corollary 8 of the accepted manuscript
+  relationship: background
+  note: The related support objective, distinct degree argument and strong NP-hardness of Numerical Matching
+    with Target Sums.
+related_formalizations: []
+status:
+  scope: Finite lists of unordered edges represented by ordered pairs with repetitions. The proofs cover
+    the connected realization criterion, the interval, the balanced partition recurrence, exchange, the
+    sharp small-range criterion and the tight numerical matching case. The running times, reduction of
+    the number of exceptional degrees and complexity classification are argued in the manuscript.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about 35 minutes
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences: Finite sets of labels distinguish repeated entries. Minimal nonempty closed sets are components.
+    The number of edges is the degree sum divided by two, with evenness checked separately. With r odd-multiplicity
+    values, o odd ones among them and n labels, the parity theorem uses the equivalent inequalities 6k+r
+    ≤ 3n and 4k+o ≤ 2n. The matching statement takes distinct degrees as labels. The general spectrum
+    allows an empty label set with zero components.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The graph model and source locations were checked against Hakimi. The proof statements and mathematical
+    arguments received a separate automated review. Independent enumeration tests the component and numerical
+    matching criteria. The draft has not undergone human peer review.
+alignment:
+  namespace: ComponentRangeChallenge
+  statements:
+  - source: Hakimi, Theorem 2
+    lean: ComponentRangeChallenge.connected_iff
+    module: ComponentRange.Solution
+    status: proved
+    note: Equivalence of connected realizability and fullness.
+  - source: Theorem 1, exact count
+    lean: ComponentRangeChallenge.spectrum
+    module: ComponentRange.Solution
+    status: proved
+    note: A balanced partition and the lower edge bound characterize attainment.
+  - source: Theorem 1, interval
+    lean: ComponentRangeChallenge.interval
+    module: ComponentRange.Solution
+    status: proved
+    note: Every intermediate count above the lower endpoint is attained.
+  - source: Theorem 1, partition lower bound
+    lean: ComponentRangeChallenge.at_least
+    module: ComponentRange.Solution
+    status: proved
+    note: A partition into k balanced blocks characterizes attainment of at least k components for k positive.
+  - source: Theorem 1, endpoints
+    lean: ComponentRangeChallenge.extrema
+    module: ComponentRange.Solution
+    status: proved
+    note: There is a largest balanced partition and its size is the upper endpoint.
+  - source: Section 1, recurrence
+    lean: ComponentRangeChallenge.peel
+    module: ComponentRange.Solution
+    status: proved
+    note: Take the block of any chosen label first.
+  - source: Lemma 2
+    lean: ComponentRangeChallenge.exchange
+    module: ComponentRange.Solution
+    status: proved
+    note: Exchange equal degrees and unite the remainders of disjoint balanced blocks.
+  - source: Lemma 4
+    lean: ComponentRangeChallenge.matching
+    module: ComponentRange.Solution
+    status: proved
+    note: Distinct degrees and the tight parity and mass conditions force additive triples.
+  - source: Theorem 3, upper bound
+    lean: ComponentRangeChallenge.parity_bound
+    module: ComponentRange.Solution
+    status: proved
+    note: All attainable counts satisfy the residual cardinality inequalities.
+  - source: Theorem 3, equality range
+    lean: ComponentRangeChallenge.narrow
+    module: ComponentRange.Solution
+    status: proved
+    note: The inequalities and forest bound give the exact spectrum under the degree range condition.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
