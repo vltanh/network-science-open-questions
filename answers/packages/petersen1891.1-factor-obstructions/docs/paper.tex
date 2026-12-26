@@ -1,0 +1,953 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{tikz}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\definecolor{wine}{RGB}{142,53,31}
+\tikzset{graph/.style={draw=ink,line width=.85pt,font=\small},
+ leaf/.style={circle,fill=teal!9,draw=teal,inner sep=1.5pt,minimum size=10pt},
+ block/.style={circle,fill=ink,draw=ink,inner sep=0pt,minimum size=6.5pt},
+ port/.style={circle,fill=white,draw=teal,inner sep=0pt,minimum size=6pt},
+ special/.style={draw=wine,line width=1.3pt}}
+\linespread{1.025}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Leaves and cycle packings in Petersen's primitive graphs}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\fl}[1]{\lfloor#1\rfloor}
+\newcommand{\Def}{D}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\W}{W_0}
+\newcommand{\opt}{M_w}
+\newcommand{\Lp}{L_h(B)}
+\newcommand{\dist}{R}
+\newcommand{\loss}{\mu}
+\newcommand{\thetaF}{\eta}
+\newcommand{\captiontext}[1]{\par\vspace{2pt}
+  \begin{minipage}{.92\linewidth}\small\color{ink}#1\end{minipage}}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\Large\bfseries\color{ink}
+Leaves and cycle packings\\in Petersen's primitive graphs\par}
+\vspace{9pt}
+\noindent
+An odd regular graph is primitive if it cannot split into spanning
+regular graphs of smaller positive degrees. At degrees above one it is
+primitive exactly when every packing of disjoint cycles misses a vertex.
+How many vertices must it miss? We determine which losses are possible
+for a given order or leaf count and give a joint test. Even fixing the
+leaves, bridges and their endpoints can leave the whole range of losses
+open. Inside a bridgeless piece, cut sizes sharpen the factor test
+and control the error of fractional estimates for arbitrary edge costs.
+
+\head{Order and leaves}
+Graphs are finite, undirected and loopless. Parallel edges have distinct
+labels and a pair forms a cycle. A packing consists of vertex-disjoint
+cycles. Its size equals both its edge count and the number of vertices it
+covers. Let $\loss(G)$ be the fewest vertices a packing misses. A
+$2$-factor is a spanning packing.
+
+Delete the bridges of a connected graph. Call the components
+\emph{pieces}, including single vertices. The bridges join the pieces
+in a tree. The \emph{leaves} are the pieces of tree degree one.
+They are the inclusion-minimal vertex sets with a one-edge boundary.
+
+\begin{theorem}\label{thm:summary}
+Fix an odd degree $d\ge5$. Use $p=3$ for multigraphs and $p=d+2$
+for simple graphs. Let $G$ be connected and $d$-regular, of order
+$n$, with bridges, $L$ leaves and loss $q=\loss(G)$. Then
+\begin{equation}\label{eq:first}
+ L\ge 2+(d-2)q,\qquad n\ge pL+q.
+\end{equation}
+At fixed $L\ge2$, every integer $q\ge0$ satisfying the first bound
+occurs. At fixed even $n$ the possible losses with bridges are exactly
+\[
+ 0\le q\le \fl{\frac{n-2p}{1+p(d-2)}}.
+\]
+Equality in $n\ge 2p+[1+p(d-2)]q$ holds precisely when all leaves
+have order $p$ and all other pieces are single vertices.
+\end{theorem}
+
+In particular the minimum primitive order is $3d+1$ or $(d+1)^2$
+respectively, the sharp values of Fan, Liu and Liu \cite{fan}.
+The simple-graph upper bound on $q$ is due to Sivashankar
+\cite{near}. The joint test below distinguishes some triples that
+satisfy both bounds in \eqref{eq:first}.
+
+\newpage
+\head{The recognition problem}
+Petersen represents $x_i-x_j$ by an edge and repeated factors by
+parallel edges \cite[\S\S2–3]{pet}. His even-degree theorem
+\cite[\S9]{pet} gives a $2$-factor inside any positive even regular
+graph. In a split of an odd regular graph one summand has even degree.
+Conversely a $2$-factor splits off when $d\ge3$. Thus primitivity is
+equivalent to $\loss>0$. A packing never uses a bridge, so
+\[
+ \loss(G)=\sum_{H\text{ a piece}}\loss(H).
+\]
+
+Petersen's star has $d=2k+1$ triangular leaves
+\cite[\S13]{pet}. In each triangle the root has $k$ edges to each
+other vertex, and the opposite side has multiplicity $k+1$. Join
+every root to a common new vertex. The middle vertex cannot lie on a
+cycle, so $q=1$. His leaf question in \S14 and construction problem
+in \S23 concern how to recognize and generate the primitive graphs.
+
+\topic{Published results.}
+Fan, Liu and Liu \cite[Theorem 4.1]{fan} locate failure at a piece
+meeting at least $d$ bridges. Van den Heuvel and Toft
+\cite[Theorems 7–9 and 14]{ht} prove the independent-set test below,
+classify maximal graphs without a $2$-factor, give the leaf threshold
+$d$ and describe equality. Their maximal class allows a loop per
+vertex and at most two edges per pair. Capping multiplicities at two
+preserves the existence of a $2$-factor. A capped graph without one
+extends on its vertex set to a maximal example. Therefore one may
+generate all primitive graphs by taking spanning subgraphs of their
+class, removing loops and increasing multiplicities at doubled pairs,
+retaining the required regular graphs. The bridge thresholds and
+their equality cases for more general even factors are studied in
+\cite{kt}.
+
+\topic{Packing bounds.}
+For a piece $H$ and a degree cap $d$ write
+\[
+ \Def_X=\sum_{v\in X}(d-\deg_H v),\qquad
+ \Def=\Def_{V(H)}=d\abs{V(H)}-2\abs{E(H)}.
+\]
+In a regular graph $\Def$ counts the bridges incident with $H$.
+Sivashankar \cite[Lemma 4.2]{near} proves $d\loss(H)\le\Def$ for
+odd $d\ge3$, extending the cubic estimate of Choi et al.~\cite{choi}.
+His proof uses Edmonds' inequalities with loops to represent missed
+vertices. We use the same uniform fractional point. We study its
+sharp interpolation with relaxations keeping only small cuts, its
+equality cases and its stability. For a piece of edge-connectivity
+$h\ge3$ the first obstruction without an independent majority has
+$\Def\ge d+h-2$. We describe its shape at equality and realize it by
+simple graphs.
+
+\newpage
+\head{An obstruction and its exact cost}
+For disjoint vertex sets $A,B$ of $H$ let $A$ be independent. Partition
+the remaining vertices into nonempty regions $C_i$ with no edges between
+regions. Write $a_i=e(A,C_i)$, $b_i=e(B,C_i)$, $c_i=a_i+b_i$ and
+\[
+ \sigma=\abs A-\abs B-\sum_i\fl{a_i/2}.
+\]
+Splitting a region into components can only increase $\sigma$.
+
+\begin{lemma}[{\cite[Theorem 7]{ht}}]\label{lem:test}
+$H$ lacks a $2$-factor if and only if some such partition has
+$\sigma\ge1$.
+\end{lemma}
+\begin{proof}
+In any positive even $k$-factor $F$, the difference
+$e_F(A,C_i)-e_F(B,C_i)$ is even by cut parity and at most $a_i$.
+Summing gives $k(\abs A-\abs B)\le2\sum_i\fl{a_i/2}$.
+
+For the converse use the following version of the matching reduction.
+Give every vertex two slots. Make a pair of adjacent ports for each
+edge, one at each end, and join each port to both slots of its owner.
+A perfect matching uses either the port pair or one slot at each end.
+The latter edges of $H$ form a $2$-factor, and any such factor gives a
+matching by assigning its incident edges to the slots.
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \x/\l in {0/u,4.6/v}{
+  \node[block] (\l t) at (\x,.38) {};
+  \node[block] (\l b) at (\x,-.38) {};
+}
+\node[port] (p) at (1.4,0) {};
+\node[port] (q) at (3.2,0) {};
+\draw (ut) -- (p) -- (ub) (vt) -- (q) -- (vb);
+\draw[draw=teal] (p) -- (q);
+\node[left=3pt] at (0,0) {slots of $u$};
+\node[right=3pt] at (4.6,0) {slots of $v$};
+\node[above=3pt,teal] at (2.3,0) {ports of $uv$};
+\end{tikzpicture}
+\end{center}
+
+If no perfect matching exists, choose a smallest set $U$ whose deletion
+leaves more odd components than $\abs U$, by Tutte's theorem
+\cite{tutte}. Every deleted node touches at least three remaining
+components. With at most two, restoring it loses at most one odd
+component. The slots of a vertex are twins, so both are deleted or
+neither. Put the former vertices in $B$. A deleted port has exactly
+three neighbors, all retained and in distinct components. Thus its
+owner has separated slots. Call the vertices with separated retained
+slots $A$. All their ports must be deleted and the opposite ports
+retained, making $A$ independent.
+
+Group all other vertices by their slots' component. These groups are
+the $C_i$. Retained port pairs contribute even numbers within
+components. Each $C_i$ has $a_i$ additional single ports and even
+slot count. The only other odd contributions are the $2\abs A$
+isolated slots and $e(A,B)$ isolated ports. Hence
+\[
+ 2\abs A+e(A,B)+\sum_i(a_i\bmod2)>
+ \abs U=2\abs B+e(A,B)+\sum_i a_i,
+\]
+as required.
+\end{proof}
+
+\newpage
+\head{The first obstruction at large edge-connectivity}
+Write $e(B)$ for the number of edges inside $B$. Comparing the sums
+of degrees on $A$ and $B$ gives the identity
+\begin{align}
+ \Def &= d\sigma +2\Def_B +\sum_i \Def_{C_i}+2e(B)
+          +\sum_i P_i,\label{eq:budget}\\
+ P_i &=(d-4)\fl{a_i/2}+c_i-2(a_i\bmod2).\notag
+\end{align}
+Indeed $d(\abs A-\abs B)=\Def_A-\Def_B-2e(B)+\sum_i(a_i-b_i)$.
+When $d\ge5$ and every nontrivial cut has size at least $h\ge2$,
+each region in an obstruction contributes $P_i\ge h-2$. Equality
+requires and suffices that $a_i=1$ and $c_i=h$.
+
+\begin{theorem}\label{thm:class}
+Let $H$ be connected, of maximum degree at most $d\ge5$, with all
+nontrivial cuts of size at least $h\ge2$. The following tests decide
+absence of a $2$-factor.
+\begin{itemize}
+\item If $h=2$ and $\Def=d$, the test is existence of a partition
+as in Lemma~\ref{lem:test}, with $\abs A=\abs B+1$, $B$ independent,
+all vertices outside $A$ of degree $d$, and $a_i=b_i=1$ for all $i$.
+The list of regions may be empty.
+\item If $h\ge3$ and $\Def\le d+h-2$, the test is either an independent
+set of more than half the vertices, or $\Def=d+h-2$ with the following
+partition. There are independent sets $A,B$ with $\abs A=\abs B+1$
+and one nonempty remaining set $C$. All vertices outside $A$ have
+degree $d$, and $e(A,C)=1$, $e(B,C)=h-1$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+Take an obstruction. If $h=2$, equality in \eqref{eq:budget} forces
+$\sigma=1$ and every further term to vanish. For $h\ge3$, no remaining
+region means $\abs A>\abs B$, an independent majority. With any region
+present the lower bound on $\Def$ is $d+h-2$, forcing equality, a single
+region, $\sigma=1$ and all the stated conditions. Each description in
+turn gives $\sigma\ge1$, taking $B$ to be the complement in the majority
+case.
+\end{proof}
+
+An independent majority can be tested here by bipartite matching.
+Indeed if $I$ is independent and $\abs I>\abs{N(I)}$, use
+$A=I$, $B=N(I)$ with $N(I)$ the neighbor set. Any remaining region
+would have $a_i=0$, hence $P_i\ge h$, impossible for
+$\Def\le d+h-2$. Thus $I$ is a majority. The matching test appears
+in Corollary~\ref{cor:loss} below.
+\newpage
+\head{Sharpness without an independent majority}
+\begin{proposition}\label{prop:thin}
+For odd $d\ge5$ and $3\le h\le d-1$ there are simple graphs in the
+second case of Theorem~\ref{thm:class} with edge-connectivity $h$,
+$\Def=d+h-2$, loss one and no independent majority.
+\end{proposition}
+\begin{proof}
+Take disjoint sets $A',B$ of size $m=d+h-3$, each indexed modulo $m$.
+Join $i\in A'$ to $i+j\in B$ for $0\le j\le d-2$. Successive pairs
+of shifts give $(d-1)/2$ edge-disjoint Hamiltonian cycles because the
+indices advance by one after two steps. Add a vertex $u$ to $A'$,
+making $A$, and join it to $d-2$ vertices of $B$.
+
+For even $h$, form $C$ from $K_{d+1}$ by removing a matching of
+size $h/2$. For odd $h$, start from $K_{d+2}$ and remove an $h$-cycle
+and a perfect matching on the remaining vertices. In either case
+$h$ vertices have degree $d-1$ and the rest degree $d$. Join one of
+the former, say $v$, to $u$, and the others bijectively to the
+$h-1$ vertices of $B$ still of degree $d-1$.
+\begin{center}
+\begin{tikzpicture}[graph]
+\draw[fill=ink!4,rounded corners=6pt] (-1.05,-.17) rectangle (1.05,2.13);
+\draw[fill=ink!4,rounded corners=6pt] (3.15,-.17) rectangle (5.25,2.13);
+\draw[fill=teal!6,draw=teal,rounded corners=8pt] (7.35,-.17) rectangle (9.65,2.13);
+\node at (0,1) {$A'$};
+\node at (4.2,1) {$B$};
+\node[teal] at (8.5,1) {$C$};
+\foreach \y in {.22,.65,1.37,1.8}{\draw (1.05,\y) -- (3.15,\y);}
+\node at (2.1,1) {$d-1$};
+\draw[draw=teal] (5.25,.22) -- (7.35,.22) (5.25,1.8) -- (7.35,1.8);
+\node[teal] at (6.3,1.3) {$h-1$};
+\node[teal] at (6.3,.76) {$\vdots$};
+\node[block,label=below:$u$] (u) at (2.1,-1.15) {};
+\draw (u) -- (3.7,-.17) (u) -- (4.7,-.17);
+\node[left=2pt] at (2.8,-.53) {$d-2$};
+\node[port,label=right:$v$] (v) at (8.5,-.17) {};
+\draw[special] (u) -| (v);
+\end{tikzpicture}
+\captiontext{The unique edge from $A$ to $C$ cannot supply the two
+extra incidences that $A$ needs in a factor. Line groups indicate
+shifts or attachment edges.}
+\end{center}
+
+Every vertex of $A$ has degree $d-1$ and all others degree $d$.
+Splitting $A'\cup B$ costs at least $d-1$ edges by the cycles. In
+$C$ a smaller side of size $t\le(d+1)/2$ costs at least
+$t(d-t)\ge d-1$. Contracting the two subgraphs leaves a triangle
+with multiplicities $d-2,1,h-1$, of minimum cut $h$.
+
+Both $C$ and $C-v$ are Hamiltonian. Each has minimum degree at least
+half its order, since $d-2\ge(d+1)/2$. To see the criterion, take
+a longest path. The first vertex's neighbors and the successors on the
+path of the last vertex's neighbors must intersect, closing the path
+into a cycle. Connectivity makes it spanning. A packing of $A'\cup B$
+and $C$ misses only $u$. Theorem~\ref{thm:class} forces this loss.
+Replacing $C$ by $C-v$ and counting $uv$ twice gives a spanning
+union of cycles and a doubled edge. Every independent set therefore
+has at least as many neighbors as members.
+\end{proof}
+\newpage
+\head{Which cut inequalities matter most?}
+Let $H$ be bridgeless with maximum degree at most $d\ge3$, possibly
+disconnected. Write $\delta(S)$ for a cut, $\delta(v)$ for a vertex
+star and $y(T)=\sum_{e\in T} y_e$. Give each edge an arbitrary real
+cost $w_e$. We seek the maximum packing score $\opt=\max_F\sum_{e\in F}w_e$.
+Scores on covered vertices are included by averaging endpoint costs.
+
+For $h\ge3$ integral and $1\le B\le2$ define $\Lp$ as the maximum
+of $w\cdot y$ with $0\le y_e\le B$, $y(\delta(v))\le2$ and
+\begin{equation}\label{eq:odd}
+ \Phi_y(S,J):=y(\delta(S)\setminus J)
+            +\sum_{e\in J}(1-y_e)\ \ge 1
+\end{equation}
+for cuts of size less than $h$ and all odd-cardinality
+$J\subseteq\delta(S)$. An integral packing satisfies every such
+inequality since its cut edges cannot equal $J$. Conversely the unit
+box, vertex bounds and \emph{all} cuts describe the convex hull of
+packings. This is the factor form of Edmonds' theorem
+\cite{edmonds,ko} with a loop of value $1-y(\delta(v))/2$ added
+at each vertex \cite[Lemma 4.3]{near}. A direct proof from Tutte's
+theorem appears below.
+
+The uniform point $x^0_e=2/d$ has score
+$\W=(2/d)\sum_e w_e$. For $c=\abs{\delta(S)}$ and $a=\abs J$,
+\begin{equation}\label{eq:uniform}
+ d(\Phi_{x^0}-1)=2(c-2)+(d-4)(a-1).
+\end{equation}
+This is nonnegative for $c\ge2$, $1\le a\le c$ odd. Indeed for $d<4$
+one can use $d=3$, taking $a=1$ for $c=2$ and $a\le c$ otherwise.
+Hence $\W\le\opt\le\Lp$.
+
+\begin{theorem}\label{thm:interp}
+If $h>d$, replace $B$ by $1$, which preserves $\Lp$. With this
+convention let $m$ be the largest odd integer at most $h$ and set
+\[
+ s=\min\left\{\frac{2(h-2)}B,\,
+ \frac{2(h-2)+(d-4)(m-1)}{1+m(B-1)}\right\}.
+\]
+Then
+\[
+ \boxed{\displaystyle\quad \opt\ \ge\
+   \W+\frac{s}{d+s}\bigl(\Lp-\W\bigr).\quad}
+\]
+For each integer $d\ge3$ the coefficient $s/(d+s)$ is best possible
+even on connected simple graphs.
+\end{theorem}
+
+The first term gives $s$ exactly when
+$2(h-2)(B-1)\le(d-4)B$. For $B=1$ and $d\ge4$ this gives
+$s=2(h-2)$, regardless of how far $h$ exceeds $d$.
+\newpage
+\head{Proof of Theorem~\ref{thm:interp}}
+If $h>d$, the star at either endpoint of an edge $e$ is tested
+with $J=\{e\}$. Thus $2y_e\le y(\delta(v))\le2$, justifying the
+unit box. Set $t=B-1$, so $0\le t\le1$ and $t=0$ or $h\le d$.
+
+\topic{The two limiting cuts.}
+For every $c\ge h$ and odd $1\le a\le c$ we claim
+\begin{equation}\label{eq:slope}
+ s(1+at)\le 2(c-2)+(d-4)(a-1).
+\end{equation}
+At $c=h$ this follows by affinity in $a$ from the endpoints $1,m$.
+This also settles $a\le m$ at larger $c$. To allow $a>m$, note first
+that $st\le d-2$. For odd $h=m$, the second bound on $s$ has numerator
+$(d-2)h-d$, so this follows immediately. Increasing $a$ beyond $m$
+forces $c-h\ge a-m$, paying at least $(d-2)(a-m)$ on the right.
+
+For even $h=m+1$ we have the stronger $st\le d-3$. Indeed the second
+bound has numerator $(d-2)(h-2)$ and
+\[
+ (d-3)(1+(h-1)t)-(d-2)(h-2)t
+ =d-3+(d-1-h)t\ge0
+\]
+since $t=0$ or $4\le h\le d$. Here $a-m\ge2$ implies
+$2(c-h)\ge 2(a-m-1)\ge a-m$. The right side increases by at least
+$(d-3)(a-m)$, proving \eqref{eq:slope} in this case too.
+
+\topic{Interpolation.}
+Choose $y$ optimal for $\Lp$ and put
+\[
+ x_e=\frac{2+s y_e}{d+s}.
+\]
+The vertex inequalities are preserved by convexity, and $st\le d-2$
+gives $x_e\le1$. Every tested cut satisfies \eqref{eq:odd} for $x$.
+At an untested cut we have $\Phi_y-1\ge-(1+at)$. Consequently
+\[
+ (d+s)(\Phi_x-1)
+   =d(\Phi_{x^0}-1)+s(\Phi_y-1)\ge0
+\]
+by \eqref{eq:uniform} and \eqref{eq:slope}. The full inequalities give
+a packing of score at least $w\cdot x$, the stated bound.
+
+Equivalently any $0\le s'\le s$ can replace $s$. For example with
+$d\ge4$ and $B\ge1$ one can take $s'=k/B$ if $0\le k\le2(h-2)$ and
+$k(B-1)\le(d-4)B$. Directly in \eqref{eq:slope}, the first condition
+handles $a=1$ and the second bounds the slope in $a$. The vertex
+bounds let one restrict $B$ to at most two.
+\newpage
+\head{Sharpness of the weighted estimate}
+Use an $h$-edge matching between two disjoint graphs. Give $a$ of
+these edges cost $+1$ and the rest cost $-1$, where $a=1$ or $a=m$.
+All remaining costs are zero. The cut has odd positive part, hence any
+packing either misses a positive edge or uses a negative one.
+
+\topic{For $h\le d$.}
+Use two copies of $K_d$. The edge-connectivity is $h$. A cut splitting
+a clique costs at least $d-1$ there, and if $h=d$ the perfect matching
+adds at least one edge unless both cliques split. The assignment of
+$B$ to the positive edges and zero elsewhere is feasible for $\Lp$.
+Pair any $a-1$ positive matching edges and close each pair into a
+square via the cliques.
+
+\topic{For $h>d$.}
+Use two $h$-cycles with corresponding vertices matched. Take the
+$a$ positive edges consecutively. A packing using $a-1$ of them is
+obtained by pairing adjacent positive edges. In the unit box set $y=1$
+on the positive edges, $0$ on the negative edges and $1/2$ on the
+cycles. A cut splitting a cycle carries at least two edges of weight $1/2$, enough for \eqref{eq:odd}. The only nonempty
+cut splitting neither cycle has size $h$.
+\begin{center}
+\begin{tikzpicture}[graph,scale=.94]
+\foreach \i in {0,...,5}{
+  \node[port] (u\i) at ({.85*\i-2.12},.86) {};
+  \node[port] (v\i) at ({.85*\i-2.12},-.86) {};
+}
+\foreach \a/\b in {0/1,1/2,2/3,3/4,4/5}{
+  \draw[draw=teal] (u\a) -- (u\b) (v\a) -- (v\b);
+}
+\draw[draw=teal] (u0) to[bend left=27] (u5) (v0) to[bend right=27] (v5);
+\draw[densely dashed] (u0) -- (v0);
+\foreach \i in {1,...,5}{\draw[special] (u\i) -- (v\i);}
+\draw[special] (3.4,.65) -- (4.2,.65) node[right,ink] {$+1,\ y=1$};
+\draw[densely dashed] (3.4,0) -- (4.2,0) node[right,ink] {$-1,\ y=0$};
+\draw[draw=teal] (3.4,-.65) -- (4.2,-.65) node[right,ink] {$0,\ y=1/2$};
+\end{tikzpicture}
+\captiontext{An untested cut of size six with five positive edges.
+Each label gives the cost and fractional value.}
+\end{center}
+In both constructions the respective optima and baseline are
+\[
+ \Lp=aB,\qquad \opt=a-1,\qquad \W=2(2a-h)/d.
+\]
+Thus $\Lp>\opt$, and
+\[
+ \frac{d(\opt-\W)}{\Lp-\opt}
+   =\frac{2(h-2)+(d-4)(a-1)}{1+a(B-1)}.
+\]
+Choosing the endpoint minimizing this ratio proves sharpness, including
+the zero coefficient at $d=h=3$. This finishes the theorem.
+\hfill$\square$
+\newpage
+\head{Vertex losses and independent sets}
+Define the independent-set deficiency by
+\[
+ \thetaF=\max\{\abs I-\abs{N(I)}: I\text{ independent in }H\}.
+\]
+An empty set is allowed. Every packing misses at least $\thetaF$
+vertices since each covered vertex in $I$ must send two edges into
+$N(I)$.
+
+\begin{corollary}\label{cor:loss}
+If $H$ is bridgeless and of maximum degree at most $d\ge3$, then
+$d\loss(H)\le\Def$. If $3\le h\le d-2$ and every nonempty cut has size at least $h$,
+then
+\begin{equation}\label{eq:loss}
+ (d+h-2)\loss(H)\le \Def+(h-2)\thetaF .
+\end{equation}
+For odd $d\ge5$ both coefficients in this refinement are sharp.
+\end{corollary}
+\begin{proof}
+Write $n=\abs{V(H)}$. Unit costs give $\opt=n-\loss$ and
+$\W=n-\Def/d$, proving the first claim.
+
+With no nonempty cuts below $h$ we have $L_h(2)=n-\thetaF$.
+Indeed in the bipartite double cover the largest deficit
+$\abs X-\abs{N(X)}$ over arbitrary sets of left vertices equals
+$\thetaF$. Under the identification of both parts with $V(H)$ the
+set $I=X\setminus N(X)$ is independent, with
+$N(I)\subseteq N(X)\setminus X$, so its deficit is at least as large.
+Add $\thetaF$ right vertices adjacent to all left vertices and apply
+Hall's theorem. Removing those vertices leaves a matching of size
+at least $n-\thetaF$. Count each matched arc on its underlying edge
+of $H$, choosing any available label. No row sum exceeds two and
+no edge gets more than two. Conversely for any feasible $y$, the sum
+of the rows at $I$ is at most that at $N(I)$, at most $2\abs{N(I)}$.
+Thus $y(E)\le n-\abs I+\abs{N(I)}$. This proves the formula and gives
+a matching test for $\thetaF=0$.
+
+Here $s=h-2$ by Theorem~\ref{thm:interp}. Substituting the values of
+$\opt,\W,L_h(2)$ gives \eqref{eq:loss}. Proposition~\ref{prop:thin}
+attains equality with $\thetaF=0$, and $K_{d,d-1}$ has
+$\Def=d$, $\thetaF=\loss=1$ and edge-connectivity $d-1$.
+\end{proof}
+
+Unit costs suffice for sharpness throughout the first branch of
+Theorem~\ref{thm:interp} when $d$ is odd, $d\ge5$, $3\le h\le d-1$.
+Write $\beta$ for the box bound. In Proposition~\ref{prop:thin},
+use a spanning cycle on $A'\cup B$, give $uv$ weight $\beta$, and
+mix a cycle on $C-v$ in proportion $\beta/2$ with a cycle on $C$ in
+proportion $1-\beta/2$. The resulting score $n-1+\beta/2$ gives
+equality for $s=2(h-2)/\beta$.
+\newpage
+\head{How close to equality?}
+Assume $H$ is bridgeless and $d\ge4$. The constraints on a two-edge
+cut simply equate the two coordinates. Call the equivalence classes
+generated by these pairs the \emph{series classes}. Write $K$ for
+a class. A vertex is full if its degree is $d$. For prices
+$p_v\ge0$ vanishing outside the full vertices let
+\[
+ \dist(p)=\sum_K\left|\sum_{uv\in K}(w_{uv}-p_u-p_v)\right|,
+ \qquad \dist=\min_p\dist(p).
+\]
+All sums use edge labels. The minimum exists. A bound on $\dist(p)$
+bounds the sum of the endpoint prices and hence each price.
+
+\begin{theorem}\label{thm:stability}
+Choose $0<r\le2$ so that $r k\le2(d-k)$ for each degree $k<d$
+and $rc\le2(c-2)$ for each cut size $c\ge3$. Then
+\[
+ \frac r d\,\dist\ \le\ \opt-\W\ \le\ \frac{d-2}d\,\dist .
+\]
+For integer $d\ge4$ one may always take $r=2/(d-1)$.
+Both resulting constants are best possible on simple graphs.
+\end{theorem}
+
+\topic{A dual expression.}
+A direction $z$ is constant on series classes and satisfies
+$\sum_{e\in\delta(v)}z_e\le0$ at every full vertex. Then
+\begin{equation}\label{eq:distance}
+ \dist=\max\{w\cdot z:z\text{ a direction},\ |z_e|\le1\}.
+\end{equation}
+The upper bound follows by subtracting any prices. For the reverse
+one can use linear programming duality with a coordinate per class.
+Here is a direct elimination proof. Let $T$ be the displayed maximum.
+Drop the full rows one by one, modifying the costs to preserve the
+upper bound $T$. To discard a row $f(z)\le0$, compare points $x,y$
+of the remaining domain with $f(x)>0>f(y)$. Mixing at row value zero
+gives
+\[
+ \frac{w\cdot x-T}{f(x)}\ \le\ \frac{w\cdot y-T}{f(y)}.
+\]
+The right side is nonnegative and such a $y$ exists, for example
+the constant $-1$. Choose as price the supremum of zero and all
+the left sides. Subtract this price on the row. The bound holds
+for positive and negative row sums by construction, and is unchanged
+for zero. When no rows remain, take the sign of each residual class
+total as its coordinate. The score is $\dist(p)$, proving
+\eqref{eq:distance}.
+\newpage
+\head{Proof and equality cases}
+\begin{proof}[Proof of Theorem~\ref{thm:stability}]
+Let $z$ attain \eqref{eq:distance}. Set $x_e=(2+r z_e)/d$. This
+respects the unit box since $d\ge4$. The full vertex rows follow
+from the direction constraint and all others from $rk\le2(d-k)$.
+Two-edge cuts have equal coordinates. On larger cuts
+$d\Phi_x$ drops by at most $rc$ from the value at $x^0$, so
+\eqref{eq:uniform} gives all cut inequalities. This proves the lower
+bound. Conversely any packing $F$ gives a direction
+$(d\mathbf 1_F-2)/(d-2)$ in the unit box, proving the upper bound.
+
+For integral $d$ the largest deficient degree is at most $d-1$ and
+$2/(d-1)\le2/3$, giving the uniform choice of $r$. Take $K_d$,
+where there are no full vertices or two-edge cuts. With all costs
+one, $\dist=\binom d2$ and the gain over $\W$ is one. With a single
+edge of cost one and all others zero, $\dist=1$ and the gain is
+$(d-2)/d$.
+\end{proof}
+The cut term can be decisive even when all vertices are full.
+For odd $d\ge5$ and $3\le h\le d-1$, take two copies of the graph $C$
+in Proposition~\ref{prop:thin} and match corresponding deficient
+vertices. The resulting graph is $d$-regular with minimum
+cut $h$. Assign cost $+1$ to one matching edge and $-1$ to the rest,
+zero internally. A direction equal to these costs on the matching
+and $-1$ internally proves $\dist=h$. Thus the gain $2(h-2)/d$
+attains the cut bound $r=2(h-2)/h$.
+
+\begin{corollary}\label{cor:eq}
+$\opt=\W$ exactly when every class total equals the sum of the endpoint
+prices on the class for some admissible prices. Equivalently
+$L_3(1)=\W$. For unit costs, if $H$ is connected with a deficient
+vertex and has no two-edge cut, equality holds precisely when $H$
+is bipartite with every deficient vertex on one side.
+\end{corollary}
+\begin{proof}
+Use Theorems~\ref{thm:stability} and~\ref{thm:interp}, the latter
+with positive coefficient. For singleton classes and unit costs,
+$p_u+p_v=1$ on every edge. Starting with zero at a deficient vertex
+forces alternating zeros and ones. Conversely those prices work.
+\end{proof}
+
+The restriction on two-edge cuts matters. Join two vertices by $d$
+internally disjoint paths with $t\ge1$ internal vertices each. A
+packing can use only two paths. Thus $\loss=(d-2)t=\Def/d$, although
+for $t\ge2$ some deficient vertices are adjacent.
+\newpage
+\head{From pieces to the bridge tree}
+Return to connected $d$-regular $G$ with bridges and odd $d\ge5$.
+For each piece write $c$ for its tree degree, $a$ for its order,
+$u$ for its loss. Then $\Def=c$, so $du\le c$ by
+Corollary~\ref{cor:loss}. In particular a leaf or piece of tree degree
+two has a $2$-factor. Call a piece of degree at least three a branch
+and a nonleaf piece of order at least two an inner piece. Let $t$ be
+the number of inner pieces.
+
+\begin{theorem}\label{thm:leaves}
+We have
+\begin{align}
+ L-2&\ge(d-2)q,\label{eq:leaves}\\
+ pL+q+2t&\le n,\label{eq:firstallow}\\
+ [1+(d-2)p]L+2t&\le2+(d-2)n.\label{eq:secondallow}
+\end{align}
+Equality in \eqref{eq:leaves} holds precisely when every branch
+has $c=d$ and $u=1$. Its internal form is then given by the
+$h=2$ test of Theorem~\ref{thm:class}.
+\end{theorem}
+
+\begin{proof}
+At each branch,
+\[
+ c-2-(d-2)u=(c-du)+2(u-1).
+\]
+This is positive for $u=0$ by the left side, nonnegative for $u\ge1$
+by the right. It vanishes exactly as stated. Sum using the tree
+identity $L-2=\sum_{c\ge3}(c-2)$.
+
+Every leaf has odd order since $da-1$ is even. It cannot be a
+singleton, and in a simple leaf a vertex away from the bridge has $d$
+distinct neighbors inside. Thus $a\ge p$. A nonleaf singleton has
+$u=1$, $c=d$. Each inner piece contains a cycle and so has
+$a\ge u+2$. Summing gives \eqref{eq:firstallow}. In an inner piece
+each internal degree is at least two, hence $c-2\le(d-2)a-2$.
+The corresponding singleton relation is $c-2=(d-2)a$.
+Sum over nonleaves to get \eqref{eq:secondallow}.
+\end{proof}
+
+This proves the bounds of Theorem~\ref{thm:summary}. Equality in the
+order bound forces $t=0$ and all leaves minimum. Conversely these
+conditions force every nonleaf to be a singleton and both inequalities
+in \eqref{eq:first} to be equalities. More generally the excess over
+minimum order is at least $2t+p[L-2-(d-2)q]$.
+\newpage
+\head{Attainable losses}
+\topic{Pieces with prescribed degrees.}
+For odd $a\ge p$, there is a Hamiltonian leaf of order $a$. With
+parallel edges take $(d-1)/2$ copies of an $a$-cycle and add a
+matching covering all but one vertex. For simple graphs take the
+circulant with steps $\pm1,\ldots,\pm(d-1)/2$. Add a matching
+covering all but one vertex along the cycle of step $(a-1)/2$.
+That step is coprime to $a$ and was unused. The uncovered vertex
+has degree $d-1$ and takes the bridge.
+
+For $a\ge2$ in multigraphs, or $a\ge d+1$ in simple graphs, there
+is a Hamiltonian piece of any deficit $c$ satisfying
+\begin{equation}\label{eq:util}
+ 0\le c\le(d-2)a,\qquad c\equiv a\pmod2.
+\end{equation}
+At odd $a$ the preceding construction gives deficit one. At even $a$
+add a perfect matching instead, using the opposite pairs for the
+simple case. At $a=2$ use $d$ parallel edges, retaining two as a
+cycle. Deleting edges outside a designated spanning cycle in any
+order gives \eqref{eq:util}. In the simple case $3\le a\le d$ the
+same procedure starting with $K_a$ gives all deficits in
+\eqref{eq:util} with $c\ge a(d+1-a)$.
+
+\topic{Realizing a tree.}
+List the desired nonleaf pieces with their positive deficits $c\ge2$.
+Join their nodes along a path, filling each degree to $c$ by leaves.
+With a single nonleaf the path has no edges. With none, join two
+leaves. The required leaf count is $2+\sum(c-2)$. At a piece assign
+the incident bridges in any order to vertices, giving each vertex
+one end per missing degree. Distinct pieces are joined at most once
+so simplicity is preserved. No internal edge becomes a bridge.
+
+\topic{Proof of Theorem~\ref{thm:summary}, attainability.}
+Use $q$ singleton nonleaves of tree degree $d$ and
+$L_0=2+(d-2)q$ leaves of minimum order. This is the tree construction
+used for the simple extremal examples of O and West \cite{ow} and
+Sivashankar \cite{near}. At fixed even $n$ the excess over
+$pL_0+q$ is even and can be absorbed by one leaf. If bridges are
+optional, zero loss is possible at every admissible even order
+($n\ge2$ or $n\ge d+1$) by the regular constructions above.
+At fixed $L>L_0$ include a Hamiltonian nonleaf of deficit
+$L-L_0+2$, choosing its order large enough and of the right parity.
+By additivity only the singletons contribute. \hfill$\square$
+\newpage
+\head{The joint spectrum}
+For $L\ge2$, $q\ge0$ and $n$ even, all integers, write
+\[
+ r=L-2-(d-2)q,\qquad s=n-pL-q.
+\]
+Here $s$ counts excess leaf vertices and vertices covered in nonleaf
+pieces. The parameters satisfy $r\equiv s\pmod2$.
+
+\begin{theorem}\label{thm:joint}
+For multigraphs the triple $(n,L,q)$ occurs if and only if
+$r,s\ge0$ and
+\begin{equation}\label{eq:joint}
+ r=0\quad\text{or}\quad s\ge2\ \text{ and }\ (d-2)s\ge r+2 .
+\end{equation}
+For simple graphs the same conditions are necessary and suffice
+when $r=0$ or $s\ge d+1$. In the remaining range $r>0$, $s\le d$,
+the following finite test is exact.
+
+Use a multiset of nontrivial connected simple bridgeless graphs $H_i$
+of maximum degree at most $d$. For each let $a_i$ be its order,
+$c_i$ its deficit, $u_i$ its loss and
+$r_i=c_i-2-(d-2)u_i$. Require
+\[
+ c_i\ge2,\qquad
+ \sum_i r_i=r,\qquad
+ \sum_i u_i\le q,\qquad
+ s-\sum_i(a_i-u_i)\in 2\mathbb Z_{\ge0}.
+\]
+Accept exactly when such a multiset exists. It suffices to try total
+order at most $(3s+r)/2$, bounded in terms of $d$ alone.
+\end{theorem}
+
+\begin{proof}
+If $r>0$, some nonleaf is not a singleton. Thus $t\ge1$ and
+\eqref{eq:firstallow} and \eqref{eq:secondallow} imply
+\eqref{eq:joint}. For $r=0$ use the fixed-order construction.
+Otherwise take $q$ singletons and one Hamiltonian nonleaf of
+order $s$ and deficit $r+2$ when \eqref{eq:util} applies.
+
+For the remaining simple case take all inner pieces. They meet
+the displayed tests since the unused excess lies in the odd-order
+leaves. Also $r_i\ge2(u_i-1)$ and $a_i-u_i\ge2$, so
+\[
+ \sum_i a_i\le s+r/2+t\le (3s+r)/2.
+\]
+Conversely, append $q-\sum_i u_i$ singletons to a successful multiset.
+The deficits give exactly the specified leaf count in the tree
+construction. Enlarge one minimum leaf by the remaining even excess
+to reach $n$. All losses add as prescribed.
+\end{proof}
+\newpage
+\head{What the leaves cannot tell us}
+Small $s$ can matter. At $d=5$, $r=s=2$ satisfies
+\eqref{eq:joint}, yet a nontrivial simple piece must cover at least
+three vertices. At $r=s=4$ a Hamiltonian piece of order four cannot
+have deficit six. But $K_{5,2}$ has order seven, deficit fifteen,
+loss three and contribution four to $r$. Thus the triple occurs
+for $q\ge3$, for example $(n,L,q)=(112,15,3)$.
+
+Even knowing the tree and the attachments of the individual bridges
+does not decide the loss.
+
+\begin{proposition}\label{prop:switch}
+Let $T$ be a tree with $j\ge1$ internal nodes all of degree $d$.
+There are connected simple $d$-regular graphs realizing $T$ on one
+labelled vertex set, with identical leaves, bridge edges, pieces
+as vertex sets and internal degree sequences, whose losses run through
+every integer from $0$ to $j$.
+\end{proposition}
+\begin{proof}
+At each internal node take a copy of $K_{d,d-1}$ with sides
+$A_1,\ldots,A_d$ and $B_1,\ldots,B_{d-1}$, assigning the bridge
+ends bijectively to the $A$ vertices. It misses one vertex by
+imbalance and a cycle through equal subparts. Independently at
+any node, replace $A_1B_1,A_2B_2$ by $A_1A_2,B_1B_2$. The new piece
+has a spanning cycle
+\[
+ A_1,B_2,(A_i,B_i)_{i=3}^{d-1},A_d,B_1,A_2,A_1 .
+\]
+In either piece a smaller side of a cut has size $1\le t\le d-1$.
+Minimum degree $d-1$ gives cut size at least $t(d-t)\ge d-1$.
+So the pieces remain bridgeless. Use the same minimum leaves throughout.
+Exactly the unswitched nodes contribute to the loss.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[graph,scale=.9]
+\foreach \x in {0,3,6}{
+ \node[block] (v\x) at (\x,0) {};
+ \foreach \a in {60,120,270}{
+   \node[leaf] (w\x\a) at ({\x+1.05*cos(\a)},{1.05*sin(\a)}) {};
+   \draw (v\x) -- (w\x\a);
+ }
+}
+\node[leaf] (a) at (-1.1,0) {};
+\node[leaf] (b) at (7.1,0) {};
+\draw (a) -- (v0) -- (v3) -- (v6) -- (b);
+\end{tikzpicture}
+\captiontext{At degree five this bridge tree fixes eleven leaves and
+allows loss $0,1,2$ or $3$. Only edges inside the dark pieces change.}
+\end{center}
+\newpage
+\head{Rounding with all cuts}
+For completeness, here is a derivation of the packing inequality
+used in Theorem~\ref{thm:interp}. It follows the perfect matching
+method of Edmonds \cite{edmonds}. A fractional perfect matching
+has nonnegative entries summing to one at each vertex, and weight
+at least one on the boundary of every odd set.
+
+\begin{lemma}\label{lem:round}
+For any real costs a fractional perfect matching has a perfect
+matching in its positive support worth at least as much.
+\end{lemma}
+\begin{proof}
+The order is even by the whole-set constraint. Use induction on order
+plus support size. The support contains a perfect matching by Tutte's
+theorem. Indeed after deletion of a vertex set $U$, each odd component
+sends weight at least one to $U$ and their total is at most $\abs U$.
+
+If a tight odd cut has both sides of order greater than one, contract
+each side in turn to a vertex, discarding internal edges of the
+contracted side. Both fractional matchings have the required properties.
+The new degree is one by tightness, and odd cuts lift by oddness of
+the contracted set. For each positive crossing edge $e$ let $p_e$ be
+the best score of a supported matching in the first contraction using
+$e$. Such a matching exists by induction applied with cost one on $e$
+and zero elsewhere. Each matching uses exactly one crossing edge.
+
+In the first contraction subtract $p_e$ from the cost $w_e$ on
+crossing edges. Every supported matching then has score at most zero,
+so the fractional score is nonpositive by induction. In the other
+contraction replace crossing costs by $p_e$. The two fractional
+scores sum to the original one. Round the second by induction and
+attach to its chosen crossing edge a maximizing matching from the
+first. Counting the common edge once gives the rounded second score.
+
+Otherwise let $x$ be the fractional vector and $M$ a supported
+perfect matching. If its score is too small, replace $x$ by
+\[
+ \frac{x-\alpha\mathbf1_M}{1-\alpha},
+ \quad
+ \alpha=\min\left(\{x_e:e\in M\}\ \cup\
+ \left\{\frac{x(C)-1}{\abs{M\cap C}-1}:
+ C\text{ an odd cut},\ \abs{M\cap C}>1\right\}\right).
+\]
+Here $0<\alpha<1$ by absence of nontrivial tight cuts and $x\ne
+\mathbf1_M$. The new vector satisfies every constraint and has
+higher score. Either its support shrinks or a nontrivial tight cut
+appears. Use induction or the contraction argument respectively.
+\end{proof}
+\newpage
+\head{Projection to cycle packings}
+\begin{lemma}\label{lem:project}
+Let $x$ satisfy the vertex bounds, $0\le x_e\le1$ and
+\eqref{eq:odd} on all cuts. Some packing has score at least $w\cdot x$.
+\end{lemma}
+\begin{proof}
+In the matching graph of Lemma~\ref{lem:test} add an edge between
+the two slots of each vertex $v$. Using it leaves $v$ uncovered.
+The matching and packing correspondence extends to all packings.
+For a fractional lift assign the following weights.
+\[
+\begin{array}{@{}ll@{}}
+ \text{Paired ports of }e&1-x_e\\
+ \text{Each slot connection to a port of }e&x_e/2\\
+ \text{Paired slots of }v&1-x(\delta(v))/2
+\end{array}
+\]
+These are nonnegative and sum to one at each node. A cut separating
+a slot pair has weight at least one. The pair edge crosses, and
+each incident port contributes one crossing connection.
+
+Take any odd set splitting no slot pair. The vertices with slots
+inside define $S$. An odd number of edges have split port pairs.
+If any of these edges has both owners on the same side, its port
+pair and misplaced port's connections contribute $1-x_e+x_e=1$.
+Otherwise the split pairs define an odd subset $J$ of $\delta(S)$.
+Each contributes at least $1-x_e$. Every remaining edge of
+$\delta(S)$ contributes at least $x_e$ in slot connections.
+Thus \eqref{eq:odd} gives the odd-set bound.
+
+Assign cost $w_e/2$ to each connection at a port of $e$ and zero
+elsewhere. The fractional matching has score $w\cdot x$ and any
+integral matching has the score of its projected packing.
+Apply Lemma~\ref{lem:round}.
+\end{proof}
+
+\topic{Recognition and proof scope.}
+A maximum-weight perfect matching in the lifted graph computes
+$\opt$. For primitivity one can simply test for a perfect matching
+without slot pairs, restricting attention to pieces of tree degree
+at least $d$. The independent-set obstruction is a certificate of
+failure verifiable by counting edges.
+
+The Lean development derives the factor criterion and weighted
+rounding from Tutte's theorem. It proves the deficit identity,
+structural tests, interpolation and stability bounds, equality
+certificates, loss estimates, additivity, leaf and order bounds with
+equality cases, and the necessary joint inequalities. The sharpness
+examples, realizations, finite sufficiency test and algorithmic
+observations are manuscript arguments.
+\newpage
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{6pt}
+\bibitem{choi}
+I. Choi, R. Kim, A. V. Kostochka, B. Park and D. B. West.
+Largest 2-regular subgraphs in 3-regular graphs.
+\emph{Graphs Combin.} 35 (2019), 805–813.
+\doi{10.1007/s00373-019-02021-6}.
+
+\bibitem{edmonds}
+J. Edmonds. Maximum matching and a polyhedron with 0, 1-vertices.
+\emph{J. Res. Nat. Bur. Standards Sect. B} 69B (1965), 125–130.
+\doi{10.6028/jres.069B.013}.
+
+\bibitem{fan}
+H. Fan, G. Liu and J. Liu. Minimal regular 2-graphs and applications.
+\emph{Sci. China Ser. A} 49 (2006), 158–172.
+\doi{10.1007/s11425-004-5192-y}.
+
+\bibitem{ht}
+J. van den Heuvel and B. Toft. 2-Factors in Graphs.
+\emph{Electron. J. Combin.} 33 (2026), P2.40.
+\doi{10.37236/14739}.
+
+\bibitem{ko}
+Y. Kobayashi. Weighted triangle-free 2-matching problem with
+edge-disjoint forbidden triangles. \emph{Math. Program.} 192 (2022),
+675–702. \doi{10.1007/s10107-021-01661-y}.
+
+\bibitem{kt}
+A. V. Kostochka, A. Raspaud, B. Toft, D. B. West and D. Zirlin.
+Cut-edges and regular factors in regular graphs of odd degree.
+\emph{Graphs Combin.} 37 (2021), 199–207.
+\doi{10.1007/s00373-020-02242-0}.
+
+\bibitem{ow}
+S. O and D. B. West. Balloons, cut-edges, matchings, and total
+domination in regular graphs of odd degree.
+\emph{J. Graph Theory} 64 (2010), 116–131.
+\doi{10.1002/jgt.20443}.
+
+\bibitem{pet}
+J. Petersen. Die Theorie der regulären graphs.
+\emph{Acta Math.} 15 (1891), 193–220.
+\doi{10.1007/BF02392606}.
+
+\bibitem{near}
+V. Sivashankar. Nearly Spanning Regular Subgraphs.
+Preprint (2026). \href{https://arxiv.org/abs/2609.19777v1}{arXiv:2609.19777v1}.
+
+\bibitem{tutte}
+W. T. Tutte. The factorization of linear graphs.
+\emph{J. London Math. Soc.} 22 (1947), 107–111.
+\doi{10.1112/jlms/s1-22.2.107}.
+\end{thebibliography}
+\end{document}
