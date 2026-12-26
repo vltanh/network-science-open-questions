@@ -1,0 +1,455 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{RGB}{18,53,72}
+\definecolor{teal}{RGB}{0,105,101}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Counting redundant walks by marking interior vertices}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\diag}{\operatorname{Diag}}
+\newcommand{\fall}[2]{(#1)_{\underline{#2}}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\Large\bfseries\color{ink}Counting redundant walks by marking interior vertices\par}
+\vspace{8pt}
+\noindent
+How can a matrix of walk counts remember that a particular vertex has
+already occurred? A recurrence for redundant walks needs only sets of
+required vertices in the interior of a shorter simple path. For a target
+of $N$ steps, these sets have size at most $\lfloor(N-1)/2\rfloor$.
+For complete digraphs the signed error from suppressing the largest sets
+at a given length has a closed formula. The recurrence works for ordered products
+of edge weights in any ring with identity.
+
+\head{The question and the endpoints}
+Luce and Perry~\cite[\S\S2.04, 2.06–2.08, 5.03–5.04]{lp} consider a
+zero-diagonal 0-1 matrix $X$ on a finite set $V$. A walk of $n$ steps
+is a word $v_0\ldots v_n$ whose successive pairs are arcs. A walk is
+\emph{redundant} if any vertex appears more than once. Let $R_n(i,j)$
+count redundant walks from $i$ to $j$, and let $P_n(i,j)$ count
+walks from $i$ to $j$ with all vertices distinct. Thus
+\[
+ R_0=0,\qquad P_0=I,\qquad P_n=X^n-R_n.
+\]
+In particular, a simple directed cycle contributes to $R_n$, even if its
+only repeated vertex is its start. Luce and Perry ask in \S5.09 for
+$R_n$ from $X$ and the earlier $R_k$ on that same matrix. Ross and Harary
+repeat this request~\cite[\S7]{rh}.
+
+\topic{A published route.}
+Apply the matrix cluster theorem of Zhuang~\cite[Theorem 4]{zhuang}
+to the words of simple directed cycles. The resulting recurrence uses $X$ and earlier redundancy matrices on $X$.
+The marked-vertex construction below gives a different evaluation,
+with a bound on the required sets and a formula for the term $D_n$
+singled out by Luce and Perry.
+
+\topic{Why the diagonal needs care.}
+An equal pair is a pair of positions $a<b$ with $v_a=v_b$.
+The class $D_n$ on p.~112 of~\cite{lp} requires exactly two equal pairs,
+one joining the first position to an interior position and one joining
+an interior position to the last. Consider the walk
+\[
+                     i,\ a,\ i,\ b,\ i
+\]
+with $i,a,b$ distinct. Its interior is simple, yet it has the equal pairs
+$(0,2),(2,4),(0,4)$. It belongs to none of the classes listed there.
+The diagonal has a direct rule, $R_n(i,i)=(X^n)_{ii}$ for $n>0$.
+Ross and Harary~\cite[p.~206, equation (7)]{rh} likewise clear the
+diagonal when forming the matrix of simple paths.
+
+\newpage
+\head{A recurrence from forbidden words}
+Label each arc by its own letter. The resulting digraph is a monoid
+network in the sense of Zhuang~\cite[\S3.1]{zhuang}, since the letters of
+a nonempty walk determine all its arcs. The empty word supplies one
+walk at each vertex. Take as forbidden words the arc lists of every
+rooted simple directed cycle, including every choice of its starting
+vertex. This is a finite list and its words have length at least two.
+A shortest interval between equal vertices in a walk traces such a
+cycle. Conversely, every occurrence of a forbidden word repeats a vertex.
+
+\topic{The signed cluster matrix.}
+For $m\ge2$, mark a set $F$ of occurrences of forbidden words in an
+$m$-arc walk. A mark crosses a cut between two consecutive arcs when
+it contains arcs on both sides. A cluster crosses every internal cut.
+Let $C_m(i,j)$ sum $(-1)^{|F|}$ over all these clusters from $i$ to $j$.
+Its inputs are the arcs of $X$ alone. In particular the marks are
+occurrences, so a walk may contribute for more than one choice of $F$.
+
+Setting the occurrence variables to zero in the network version of
+the Goulden–Jackson identity~\cite{gj,zhuang} and each arc letter to
+$z$ gives the formal matrix identity
+\begin{equation}\label{eq:series}
+  \sum_{n\ge0}P_n z^n=\left(I-zX-\sum_{m\ge2} C_m z^m\right)^{-1}.
+\end{equation}
+Indeed, the sum of signs over all subsets of the forbidden occurrences
+of a walk is one if there are no such occurrences and zero otherwise.
+Cut a marked walk at every cut crossed by no mark. Its pieces are
+single unmarked letters or clusters. Conversely these pieces concatenate
+uniquely, with endpoints matched by matrix multiplication. Summing over
+all lengths of sequences of pieces gives~\eqref{eq:series}.
+
+Multiplying on the left by the denominator and taking coefficients yields
+\[
+ P_n=XP_{n-1}+\sum_{m=2}^n C_mP_{n-m}\qquad(n\ge1).
+\]
+Subtraction from $X^n$ gives the requested recurrence
+\begin{equation}\label{eq:cluster}
+ \boxed{\displaystyle R_n=XR_{n-1}-
+           \sum_{m=2}^n C_m(X^{n-m}-R_{n-m}).}
+\end{equation}
+The term $m=n$ multiplies $C_n$ by $P_0=I$.
+
+\topic{An overlap.}
+On the digraph consisting of $a\to b$ and $b\to a$, one has
+$C_2=-I$. The walk $a,b,a,b$ has two occurrences of length two. Both
+must be marked to cross both cuts, so the sign is positive and $C_3=X$.
+Equation~\eqref{eq:cluster} gives $R_3=X$ as required.
+
+\topic{Other constructions.}
+Cartwright and Gleason~\cite{cg} count cycles on the diagonal of
+their simple-sequence matrix. Giscard and Rochet~\cite[Proposition 1
+and Theorem 1]{gr} separate open paths from cycles and use powers of
+restricted matrices. The recurrence below keeps the original $X$
+throughout.
+
+\newpage
+\head{Required vertices on a simple path}
+Allow an arbitrary matrix $X$ over a ring with identity, including
+nonzero diagonal entries. A word has weight
+$X_{v_0v_1}\cdots X_{v_{n-1}v_n}$, with empty product one.
+All sums are over words, so a missing arc may be represented by zero.
+The order of the factors matters. Write $q=|V|$. For $S\subseteq V$,
+let $M_t(S)_{ij}$ be the sum of the weights of simple paths of $t$
+steps from $i$ to $j$ visiting every vertex of $S$.
+
+\begin{lemma}\label{lem:partition}
+$M_t(\varnothing)=P_t=X^t-R_t$. For $t>0$, $R_t(i,i)=(X^t)_{ii}$.
+If $t\ge q$, then $R_t=X^t$.
+\end{lemma}
+\begin{proof}
+Matrix multiplication sums the ordered products for all words. Partition
+them according to whether a vertex repeats. A closed walk of positive
+length repeats its initial vertex, and $t+1>q$ forces a repetition.
+\end{proof}
+
+\begin{lemma}\label{lem:extend}
+For $t\ge0$ a marked path extends at either end by
+\begin{align}
+ M_{t+1}(S)_{ij}
+   &= [X(M_t(S\setminus\{i\})-M_t(S\cup\{i\}))]_{ij},\label{eq:left}\\
+ M_{t+1}(S)_{ij}
+   &= [(M_t(S\setminus\{j\})-M_t(S\cup\{j\}))X]_{ij}.\label{eq:right}
+\end{align}
+In particular
+\begin{equation}\label{eq:one}
+ R_{t+1}(i,j)=[XR_t+XM_t(\{i\})]_{ij}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+After the first arc $i\to u$, the tail must meet $S\setminus\{i\}$.
+Among these simple tails the forbidden ones contain $i$, so they
+meet $S\cup\{i\}$. Subtract them and multiply on the left by $X_{iu}$.
+Summing over $u$ proves~\eqref{eq:left}. Removing the last arc gives
+\eqref{eq:right} with multiplication on the right. Apply~\eqref{eq:left}
+at $S=\varnothing$ and use Lemma~\ref{lem:partition}.
+\end{proof}
+
+\begin{lemma}\label{lem:room}
+Write $S^{ij}=S\setminus\{i,j\}$. Then
+$M_t(S)_{ij}=M_t(S^{ij})_{ij}$. For $t>0$ the entry vanishes if
+$i=j$ or $|S^{ij}|>t-1$.
+\end{lemma}
+\begin{proof}
+Both endpoints are present. With distinct endpoints there are exactly
+$t-1$ positions left for interior marks.
+\end{proof}
+
+\topic{A typical lookup.}
+For a tail from $b$ to $c$ required to visit $a,b,c$, only $a$ needs
+to be recorded. If the first arc of that tail leads to $a$, the next
+lookup has endpoints $a,c$. The positive term in~\eqref{eq:left} then
+has no remaining requirement and reads $P_{t-1}$ for a tail of length
+$t$. The negative term requires a visit to $b$.
+
+\topic{From the correction to the clusters.}
+In the loopless setting put $B_n(i,j)=[XM_{n-1}(\{i\})]_{ij}$.
+Comparing~\eqref{eq:one} and~\eqref{eq:cluster} gives
+$C_n=-B_n-\sum_{m=2}^{n-1}C_mP_{n-m}$ for $n\ge2$. This computes
+the signed cluster matrices without listing cycle words.
+
+\newpage
+\head{Computing a target from its history}
+Fix a target $N\ge1$ and supplied matrices $H_k$ for $k<N$. Define a
+table $T_t(S)$ for $0\le t<N$. A lookup strips off its two endpoints,
+\[
+ L_t(S)_{ij}=T_t(S^{ij})_{ij}.
+\]
+Initialize $T_0(\varnothing)=I$ and $T_0(S)=0$ for nonempty $S$.
+At length $t>0$ set $T_t(\varnothing)=X^t-H_t$. For nonempty $S$,
+store an entry only when
+\begin{equation}\label{eq:band}
+ i\ne j,\quad i,j\notin S,\quad |S|\le \min(t-1,N-t).
+\end{equation}
+Other nonempty entries are zero. The rule for a stored entry is
+\begin{equation}\label{eq:table}
+ T_t(S)_{ij}=\sum_u X_{iu}
+       \big(L_{t-1}(S)_{uj}-L_{t-1}(S\cup\{i\})_{uj}\big).
+\end{equation}
+In particular a call that loses its last mark reads a supplied matrix
+on $X$. No recurrence on an altered graph is needed.
+
+\begin{theorem}\label{thm:table}
+If $H_k=R_k$ for $k\le t<N$, then $L_t(S)=M_t(S)$ whenever
+$|S|+t\le N$. With correct history through $N-1$,
+\begin{equation}\label{eq:answer}
+ \boxed{R_N(i,j)=[XH_{N-1}+XL_{N-1}(\{i\})]_{ij}.}
+\end{equation}
+Every stored nonempty set has size at most $\lfloor(N-1)/2\rfloor$.
+\end{theorem}
+\begin{proof}
+For $t=0$, the endpoints coincide on a contributing word and the
+lookup must leave no mark. For the induction step first drop the
+endpoints by Lemma~\ref{lem:room}. The empty set uses
+Lemma~\ref{lem:partition}. Among normalized nonempty sets satisfying
+$|S|+t\le N$, Lemma~\ref{lem:room} justifies every zero.
+In~\eqref{eq:table} each child has at most $|S|+1$ marks at length
+$t-1$, so induction applies to both. Equation~\eqref{eq:left} gives
+the claimed value. Equation~\eqref{eq:one} proves~\eqref{eq:answer}.
+Adding the size inequalities in~\eqref{eq:band} gives $2|S|\le N-1$.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Tail length $t$ for $N=9$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+Largest mark set & 0 & 1 & 2 & 3 & \textbf{\color{teal}4} & 3 & 2 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Space and arithmetic.}
+For $N<q$ put $b=\sum_{s=0}^{\lfloor(N-1)/2\rfloor}\binom{q-2}{s}$.
+There are at most $b$ sets per distinct pair of endpoints in a layer.
+With indexed subsets and streaming history, adjacent layers suffice.
+This uses $O(q^2 b)$ ring elements and $O(Nq^3b)$ ring operations,
+including successive powers of $X$. The counts exclude subset indexing
+and the cost of obtaining the input history. For $N\ge q$ use
+Lemma~\ref{lem:partition}. Half-length subsets also occur in the
+meet-in-the-middle algorithm of Björklund et al.~\cite[Theorem 2]{half}
+for counting paths. Here the sets specify required visits in a single
+tail with fixed endpoints.
+
+\newpage
+\head{The double repetition term}
+In a walk of length $t+2$, the interior contains $t+1$ vertices and
+has $t$ arcs. Let $D_{t+2}$ sum the ordered products over the class
+defined on the first page.
+
+\begin{theorem}\label{thm:double}
+For $N=t+2$ the double repetition term is
+\begin{equation}\label{eq:double}
+ D_N(i,j)=
+ \begin{cases}
+  0 & i=j,\\
+  [XM_t(\{i,j\})X]_{ij} & i\ne j .
+ \end{cases}
+\end{equation}
+Here $M_t$ may be replaced by $L_t$ from history through $t$.
+For distinct endpoints,
+\begin{equation}\label{eq:lp}
+ R_N(i,j)=[XR_{N-1}+R_{N-1}X-XR_{N-2}X-D_N]_{ij}.
+\end{equation}
+For equal endpoints $R_N(i,i)=(X^N)_{ii}$.
+\end{theorem}
+\begin{proof}
+With distinct endpoints, the prescribed equal pairs force a simple
+interior containing each endpoint exactly once. Conversely that interior
+gives precisely those pairs. The outer factors insert the first and
+last arcs. If the endpoints coincide, their own pair prevents membership
+in $D_N$. Theorem~\ref{thm:table} applies since $t+2=N$.
+
+For $i\ne j$, apply~\eqref{eq:right} to the second term
+of~\eqref{eq:one} to obtain
+\[
+ [XM_{t+1}(\{i\})]_{ij}
+ = [XM_t(\{i\})X]_{ij}-D_N(i,j).
+\]
+In row $i$,~\eqref{eq:one} identifies $XM_t(\{i\})$ with
+$R_{t+1}-XR_t$. Substitution gives~\eqref{eq:lp}. The diagonal follows
+from Lemma~\ref{lem:partition}.
+\end{proof}
+
+\topic{A numerical check.}
+On the bidirected star with centre $i$ and leaves $a,b$, all four
+closed walks of length four from $i$ are redundant. Two have equal
+leaves and two have distinct leaves. The latter are the walks missed
+by the partition on p.~112 of~\cite{lp}. In the diagonal entry the
+terms $XR_3$ and $R_3X$ each give four, $XR_2X$ gives two, and $D_4$
+gives zero. Inserting $E_4=\diag(X^4-XR_2X-D_4)$ as on p.~114 would
+give eight. The diagonal rule gives four.
+
+\begin{proposition}\label{prop:delete}
+Form $Y_i$ by zeroing row and column $i$ of $X$. For $s\ge1$,
+\[
+ M_s(\varnothing)-M_s(\{i\})=P_s(Y_i),\qquad
+ R_{s+1}(i,j)=[X^{s+1}-X(Y_i^s-R_s(Y_i))]_{ij}.
+\]
+\end{proposition}
+\begin{proof}
+At positive length, every visit to $i$ touches an arc of weight zero
+in $Y_i$. Apply~\eqref{eq:left} with empty marks.
+\end{proof}
+This is the vertex-deletion approach of Parthasarathy~\cite{par}
+with a fixed index set. Blommestein and Koper~\cite[\S4, Appendix B]{bk}
+restrict the vertices available at successive steps.
+
+\newpage
+\head{How much does a missing layer cost?}
+Let $X$ be the integer adjacency matrix of the complete loopless
+digraph on $q$ vertices. Write $\fall{a}{r}=a(a-1)\cdots(a-r+1)$.
+
+\begin{lemma}\label{lem:complete}
+Suppose $1\le t<q$, $u\ne j$ and $S$ avoids $u,j$.
+If $r=|S|<t$, then
+\begin{equation}\label{eq:entry}
+ M_t(S)_{uj}=(t-1)!\binom{q-2-r}{t-1-r}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose the unmarked interior vertices from outside $S\cup\{u,j\}$.
+Order the whole interior arbitrarily. Each order gives exactly one path.
+\end{proof}
+
+For $N=t+r$ and $1\le r<t$, compute~\eqref{eq:answer} with correct
+input history except that every cell with $r$ marks in layer $t$ is
+replaced by zero. Continue applying~\eqref{eq:table} at greater lengths
+with the same supplied $H_k$. Denote the result by $\widetilde R_N$.
+
+\begin{theorem}\label{thm:sharp}
+If $q\ge N+1$ and $i\ne j$, the signed error is
+\begin{equation}\label{eq:loss}
+ R_N(i,j)-\widetilde R_N(i,j)
+ = (-1)^{r-1}\fall{q-2}{r}(t-1)!\binom{q-2-r}{t-1-r}\ne0.
+\end{equation}
+In particular at $r=\lfloor(N-1)/2\rfloor$ for $N\ge3$ the largest
+allowed marks can affect the output.
+\end{theorem}
+\begin{proof}
+Expand~\eqref{eq:answer} down to length $t$. The first step marks
+$i$ with positive sign. Each further step can add at most one mark.
+Reaching $r$ marks after exactly $r$ steps forces the negative branch
+at each of the remaining $r-1$ steps, with no losses when normalizing.
+Thus the prefix $i=v_0,v_1,\ldots,v_r=u$ must have distinct vertices
+and avoid $j$. Conversely, every such prefix reaches the cell
+with endpoints $u,j$ and marks $\{v_0,\ldots,v_{r-1}\}$. At depth
+$a\le r$ its size $a$ satisfies~\eqref{eq:band} since $2r<N$.
+No empty-set history entry is encountered on these branches.
+
+The $r$ vertices after $i$ can be chosen in $\fall{q-2}{r}$ ways.
+All contributions have sign $(-1)^{r-1}$ and the common magnitude
+in~\eqref{eq:entry}. Every other branch reads the same value in both
+computations. This gives~\eqref{eq:loss}, whose factors are nonzero
+under the stated hypotheses.
+\end{proof}
+
+\topic{An example.}
+For $q=6$, $N=5$, $r=2$ and $t=3$, every ordered pair of distinct
+vertices has $521$ five-step walks and $4!=24$ simple ones. Suppressing
+the double marks at length three gives $521$ in place of the correct
+$497$. The error $-24$ agrees with~\eqref{eq:loss}.
+
+\topic{Scope of sharpness.}
+The test concerns setting cells to zero in this recurrence. The size
+bound is a bound on the sets retained in a layer. It gives no lower
+bound for algorithms that encode path information differently.
+
+\newpage
+\head{Verification}
+The Lean development sums over functions from the step
+positions to the vertices. It proves the marked-path results for these sums. In Theorem~\ref{thm:sharp}, the formal argument propagates
+the error one layer at a time. If the error equals $z$ at the largest
+masks of size $k+1$ and is zero below them, then the error on the next
+largest masks of size $k$ is $-(q-2-k)z$. Each eligible next vertex
+lies outside the mask and both endpoints. The final assembly contributes
+a positive factor $q-2$.
+
+The accompanying computation enumerates equal pairs directly, evaluates
+signed clusters by subsets of cycle occurrences and checks the marked
+recurrence. It uses binary and signed matrices and a polynomial ring in
+noncommuting letters. It checks the signed error by deliberately
+suppressing the specified cells on complete digraphs. The published
+cluster identity is background for the comparison and is independent
+of the formal proof of the recurrence.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{5pt}
+\bibitem{half}
+A. Björklund, T. Husfeldt, P. Kaski and M. Koivisto.
+Counting paths and packings in halves.
+\emph{Algorithms, ESA 2009}, LNCS 5757, 578–586, 2009.
+\doi{10.1007/978-3-642-04128-0_52}. \arxiv{0904.3093}.
+
+\bibitem{bk}
+H. J. Blommestein and N. A. M. Koper.
+Recursive algorithms for the elimination of redundant paths in spatial lag operators.
+\emph{Journal of Regional Science} 32, 91–111, 1992.
+\doi{10.1111/j.1467-9787.1992.tb00170.x}.
+
+\bibitem{cg}
+D. Cartwright and T. C. Gleason.
+The number of paths and cycles in a digraph.
+\emph{Psychometrika} 31, 179–199, 1966.
+\doi{10.1007/BF02289506}.
+
+\bibitem{gr}
+P.-L. Giscard and P. Rochet.
+Enumerating simple paths from connected induced subgraphs.
+\emph{Graphs and Combinatorics} 34, 1197–1202, 2018.
+\doi{10.1007/s00373-018-1966-9}. \arxiv{1606.00289v2}.
+
+\bibitem{gj}
+I. P. Goulden and D. M. Jackson.
+An inversion theorem for cluster decompositions of sequences with distinguished subsequences.
+\emph{Journal of the London Mathematical Society} 20, 567–576, 1979.
+\doi{10.1112/jlms/s2-20.3.567}.
+
+\bibitem{lp}
+R. D. Luce and A. D. Perry.
+A method of matrix analysis of group structure.
+\emph{Psychometrika} 14, 95–116, 1949.
+\doi{10.1007/BF02289146}.
+
+\bibitem{par}
+K. R. Parthasarathy.
+Enumeration of paths in digraphs.
+\emph{Psychometrika} 29, 153–165, 1964.
+\doi{10.1007/BF02289697}.
+
+\bibitem{rh}
+I. C. Ross and F. Harary.
+On the determination of redundancies in sociometric chains.
+\emph{Psychometrika} 17, 195–208, 1952.
+\doi{10.1007/BF02288782}.
+
+\bibitem{zhuang}
+Y. Zhuang.
+A generalized Goulden–Jackson cluster method and lattice path enumeration.
+\emph{Discrete Mathematics} 341, 358–379, 2018.
+\doi{10.1016/j.disc.2017.09.004}. \arxiv{1508.02793v3}.
+\end{thebibliography}
+\endgroup
+\end{document}

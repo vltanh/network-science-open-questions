@@ -1571,13 +1571,29 @@
    "text": "Find a formula for the matrix $R^{(n)}$ of redundant $n$-chains when $n > 3$, in terms of the 0-1 matrix $X$ of a relation on a group and of the matrices $R^{(k)}$ with $k < n$. The $i,j$ entry of $R^{(n)}$ is the number of walks of $n$ steps from $i$ to $j$ in which some element occurs more than once, so that $X^n - R^{(n)}$ counts the walks without repetition. The paper finds $R^{(2)}$ and $R^{(3)}$, and for general $n$ a recurrence in which one term is left undetermined: the matrix $D^{(n)}$ of the walks whose only repetitions are one of the first element and one of the last.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "solved",
    "at": "Section 5.09 (Redundancies), p. 114; also Section 3.06, p. 100",
-   "answer": "Ross and Harary (1952) give formulas for $R^{(4)}$, $R^{(5)}$ and $R^{(6)}$ in terms of $X$, and a procedure for every $n$ by inclusion and exclusion over partitions. Giscard and Rochet (2018) express the walks without repetition of every length through the powers of the principal submatrices of $X$. A formula for $R^{(n)}$ in terms of the matrices $R^{(k)}$ with $k<n$, which Ross and Harary leave as desirable, is not known.",
+   "answer": "A specialization of Zhuang’s matrix version of the Goulden–Jackson cluster method (2018, Theorem 4) gives a recurrence on $X$ and the earlier $R^{(k)}$ on the same graph. Label each arc separately and forbid the arc words of simple directed cycles. Avoiding them is equivalent to visiting each vertex at most once. Ross and Harary (1952) use inclusion and exclusion over repeated positions, Parthasarathy (1964) recurses on vertex deletions and Giscard and Rochet (2018) use powers of principal submatrices. A draft on GitHub gives a recurrence using sets of at most $\\lfloor(n-1)/2\\rfloor$ required interior vertices, with a formula for $D^{(n)}$ over any ring with identity. A signed error calculation on complete digraphs shows the size bound is sharp for this recurrence.",
    "by": [
     {
+     "relation": "resolution",
+     "scope": "Each repetition contains a shortest interval with equal ends, hence a simple directed cycle. Every such cycle entails a repetition, including when it occupies the entire walk. The forbidden words have length at least two since $X$ is loopless. The matrices $C_m$ depend on $X$ alone, and their products use earlier $R^{(k)}$ on that same graph. The constant term $P_0=I$ retains the contribution of $C_n$. For positive length the diagonal of $P_n$ vanishes.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "A generalized Goulden–Jackson cluster method and lattice path enumeration",
+       "url": "https://doi.org/10.1016/j.disc.2017.09.004",
+       "authors": "Yan Zhuang",
+       "year": "2018",
+       "shows": "The series for walks between prescribed vertices avoiding words of length at least two is the inverse of the identity minus the letter matrix minus the signed cluster matrix."
+      }
+     ],
+     "stages": {}
+    },
+    {
      "relation": "partial_answer",
-     "scope": "Gives $X^n-R^{(n)}$, hence $R^{(n)}$, for every $n$ by one formula, but in terms of the powers of the principal submatrices of $X$, one for each set of members that induces a connected subgraph, and not in terms of $X$ and of the matrices $R^{(k)}$ with $k<n$ as the question asks.",
+     "scope": "Gives $X^n-R^{(n)}$ for every positive length from powers of restricted matrices. The earlier $R^{(k)}$ on $X$ do not enter the computation.",
      "publication": "published",
      "check": "unchecked",
      "works": [
@@ -1586,14 +1602,53 @@
        "url": "https://doi.org/10.1007/s00373-018-1966-9",
        "authors": "Pierre-Louis Giscard, Paul Rochet",
        "year": "2018",
-       "shows": "The generating series of the simple paths between any two vertices as a sum over induced subgraphs, reduced to the weakly connected ones."
+       "shows": "The generating series for open simple paths can be summed over all nonempty vertex sets or over weakly connected sets with an exponent given by the exterior neighborhood. Part (ii) of each result treats simple cycles separately."
       }
      ],
      "stages": {}
     },
     {
      "relation": "partial_answer",
-     "scope": "Gives $R^{(4)}$, $R^{(5)}$ and $R^{(6)}$ explicitly and a procedure for every $n$, whose number of terms grows with the partitions to be considered. It gives no formula for $R^{(n)}$ in terms of the matrices $R^{(k)}$ with $k<n$: the work calls such a recursion desirable and leaves it.",
+     "scope": "Supplies path counts for all lengths through a derived digraph. The cycle entries must be excluded from the simple paths. This construction does not by itself give a recurrence in the original $R^{(k)}$.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "The Number of Paths and Cycles in a Digraph",
+       "url": "https://doi.org/10.1007/BF02289506",
+       "authors": "Dorwin Cartwright, Terry C. Gleason",
+       "year": "1966",
+       "shows": "An algorithm based on line digraphs and its extension to valued networks. The diagonal of the simple-sequence matrix counts cycles."
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Computes $X^n-R^{(n)}$ recursively. The shorter paths live on vertex-deleted graphs, whereas the question asks for the earlier redundancy matrices on the original vertex set.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Enumeration of Paths in Digraphs",
+       "url": "https://doi.org/10.1007/BF02289697",
+       "authors": "K. R. Parthasarathy",
+       "year": "1964",
+       "shows": "A recurrence for the matrix of paths of length $n$ in terms of path matrices of length $n-1$ on first-order subgraphs."
+      },
+      {
+       "title": "Recursive algorithms for the elimination of redundant paths in spatial lag operators",
+       "url": "https://doi.org/10.1111/j.1467-9787.1992.tb00170.x",
+       "authors": "Hans J. Blommestein, Nick A. M. Koper",
+       "year": "1992",
+       "shows": "Weighted path sums with distinct indices. The recursive procedure excludes visited vertices by maintaining their availability."
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Gives the entries for distinct endpoints and the required diagonal convention. The procedure for each length starts with the possible pairs of equal positions. Section 7 leaves open a recurrence in the earlier $R^{(k)}$.",
      "publication": "published",
      "check": "unchecked",
      "works": [
@@ -1602,7 +1657,56 @@
        "url": "https://doi.org/10.1007/BF02288782",
        "authors": "Ian C. Ross, Frank Harary",
        "year": "1952",
-       "shows": "Formulas for the numbers of redundant paths of four, five and six steps between each pair of members, and a procedure for any given length. A formula for four steps is credited to Katz."
+       "shows": "The formulas count redundancies for distinct endpoints. Equation (7) on p. 206 clears the diagonal of the matrix of pure paths. Section 7 asks for a recursion using earlier redundancy matrices. The authors credit Katz for a formula for four steps."
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "extension",
+     "scope": "Computes $R^{(n)}$ from $X$ and the supplied earlier redundancy matrices on $X$ for ordered ring weights. The marked recurrence gives the missing term on distinct endpoints and sets $D^{(n)}_{ii}=0$. It handles $R^{(n)}_{ii}=(X^n)_{ii}$ separately, including walks that visit the initial vertex at an interior position and at the end.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Counting redundant walks by marking interior vertices",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/luce1949.3-marked-paths",
+       "shows": "For a finite matrix $X$ over any ring with identity, let $M_t(S)$ sum ordered weights of simple paths of length $t$ visiting every vertex of $S$. The empty mark reads $X^t-R^{(t)}$. The recurrence $M_{t+1}(S)_{ij}=[X(M_t(S\\setminus\\{i\\})-M_t(S\\cup\\{i\\}))]_{ij}$ gives $R^{(n)}_{ij}=[XR^{(n-1)}+XM_{n-1}(\\{i\\})]_{ij}$. For $i\\ne j$ and $n\\ge2$, $D^{(n)}_{ij}=[XM_{n-2}(\\{i,j\\})X]_{ij}$. Endpoints can be dropped from every mark set. Length $n\\ge1$ needs at most $\\lfloor(n-1)/2\\rfloor$ remaining marks. Loops are allowed and all closed walks of positive length are redundant. For integer counts on a complete loopless digraph with $q\\ge n+1$ vertices, setting all $r$-mark cells at length $t=n-r$ to zero for $1\\le r<t$ changes every off-diagonal prediction. The exact value minus the truncated prediction is $(-1)^{r-1}\\frac{(q-2)!}{(q-2-r)!}(t-1)!\\binom{q-2-r}{t-1-r}$.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "MarkedPaths",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/luce1949.3-marked-paths/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean kernel and Comparator",
+          "type": "machine",
+          "date": "2026-12-26",
+          "note": "A fresh build from the extracted archive passed with the pinned toolchain and dependency revisions. The axiom audit of the library and Solution permits only propext, Classical.choice and Quot.sound. Comparator accepted fresh local exports with Lean, Nanoda and verified Con-Ron. The statement placeholders belong to the separate Challenge. Archive SHA-256 c82fa4fd2bf0aee6b72159202887e72e2d1d54e64201ce9fc66d08e1edc171f8.",
+          "evidence": ["https://github.com/vltanh/network-science-open-questions/pull/6", "https://github.com/vltanh/network-science-open-questions/blob/ec0414833f3be347210c8a306fc4d3738f19f1a1/answers/packages/luce1949.3-marked-paths/lean/lean-toolchain", "https://github.com/vltanh/network-science-open-questions/blob/ec0414833f3be347210c8a306fc4d3738f19f1a1/answers/packages/luce1949.3-marked-paths/lean/lake-manifest.json", "https://github.com/vltanh/network-science-open-questions/blob/ec0414833f3be347210c8a306fc4d3738f19f1a1/answers/packages/luce1949.3-marked-paths/lean/scripts/Audit.lean", "https://github.com/vltanh/network-science-open-questions/blob/ec0414833f3be347210c8a306fc4d3738f19f1a1/answers/packages/luce1949.3-marked-paths/lean/palomar/MarkedPaths/comparator.json", "https://github.com/vltanh/network-science-open-questions/blob/ec0414833f3be347210c8a306fc4d3738f19f1a1/answers/packages/luce1949.3-marked-paths/lean/palomar/MarkedPaths/Solution.lean", "https://github.com/vltanh/network-science-open-questions/blob/ec0414833f3be347210c8a306fc4d3738f19f1a1/answers/packages/luce1949.3-marked-paths/checks/replay.py", "https://github.com/vltanh/network-science-open-questions/blob/ec0414833f3be347210c8a306fc4d3738f19f1a1/answers/packages/luce1949.3-marked-paths/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
       }
      ],
      "stages": {}
