@@ -1,0 +1,413 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{bytype}{Algorithm on degree values}
+\newtheorem*{byslack}{Algorithm for sparse exceptional values}
+\newtheorem*{complexity}{Complexity consequence}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\begin{document}
+\paper{Component counts for prescribed multigraph degrees}{%
+For a loopless multigraph with prescribed positive degrees, the possible
+component counts form an interval. Its lower endpoint follows from a
+switch of Hakimi. Its upper endpoint is the largest number of blocks in
+a partition where each block has even sum and no entry exceeds the sum of
+the others. An exchange of equal degrees yields an exact algorithm in
+$O^*(3^t)$ time for $t$ distinct degree values. A closed formula applies
+when the largest degree $\Delta$ is at most $2\delta+1$, where $\delta$
+is the smallest degree. More generally, the problem is fixed-parameter
+tractable in $\max(0,\Delta-2\delta)$. For every fixed $\varepsilon>0$
+the decision problem for the upper endpoint is strongly NP-complete even
+for distinct degrees with $\Delta/\delta\le 2+\varepsilon$.}
+
+\section{Which realizations are extremal?}
+Hakimi asks which realizations have the most and the fewest
+“maximally connected parts”~\cite[§7, pp.~504–505]{hak}.
+These are the components of §3. The vertices carry prescribed positive
+integer degrees. Edges join distinct vertices, and an unordered pair
+may carry any number of edges~\cite[pp.~496, 498–499, 502, 505]{hak}.
+
+Let $V$ be a nonempty set of $n$ vertex labels and let $d_v>0$ for
+$v\in V$. For $A\subseteq V$ write $s(A)=\sum_{v\in A}d_v$.
+Call $A$ \emph{balanced} if
+\[
+ A\ne\varnothing,\qquad s(A)\equiv0\pmod 2,\qquad
+ 2d_v\le s(A)\quad(v\in A).
+\]
+A balanced block is \emph{full} if $s(A)\ge 2(\size{A}-1)$.
+Hakimi's Theorems 1 and 2 say that balance is equivalent to realizability
+on the block, and fullness is equivalent to connected realizability.
+Assume $V$ is balanced and put $m=s(V)/2$. Denote by $M$ the maximum
+number of blocks in a partition of $V$ into balanced blocks.
+
+\begin{theorem}\label{range}
+A realization with $k$ components exists exactly when $V$ has a partition
+into $k$ balanced blocks and $n\le m+k$. Thus the attainable counts are
+\[
+                 \max\{1,n-m\},\ \ldots,\ M .
+\]
+\end{theorem}
+
+\begin{proof}
+Each component has a balanced vertex set. Conversely, take any balanced
+partition and realize the blocks separately. There are at least as many
+components as blocks. On an optimal partition no block can split further
+in any realization, since its components would refine the partition.
+Thus the maximizers are precisely the disjoint unions of
+arbitrary realizations on optimal balanced partitions.
+
+Every realization with $k$ components has $m\ge n-k$, with equality
+exactly for forests. Parallel edges form a cycle of length two. If
+$k>\max\{1,n-m\}$, some component contains a cycle. Switch an edge $ab$
+of this cycle with an edge $uv$ of another component, replacing them by
+$au,bv$. Positivity supplies the other edge. Removing $ab$ leaves its
+component connected and each piece left by removing $uv$ meets $u$ or
+$v$. The switch preserves degrees and reduces the component count by
+one. This is Hakimi's Lemma 1~\cite[p.~499]{hak}, which gives the lower
+endpoint and every intermediate count. A partition with $k$ blocks
+gives at least $k$ components, so we may stop at $k$ if $n\le m+k$.
+\end{proof}
+
+The minimizers are precisely the connected realizations if $m\ge n-1$
+and the forests if $m<n-1$.
+If zero degrees are admitted, delete them and shift both endpoints by
+the number deleted. An all-zero list has just the edgeless realization,
+including the empty graph when the list is empty.
+
+\paragraph{Computing the endpoints.}
+Write $F(A)$ for the maximum number of balanced blocks covering $A$
+disjointly, with $F(\varnothing)=0$ and value $-\infty$ for an
+impossible partition. Pick any $x\in A$ when $A$ is nonempty. Then
+\[
+ F(A)=1+\max_{x\in B\subseteq A,\ B\ \mathrm{balanced}} F(A\setminus B),
+ \qquad M=F(V).
+\]
+Every partition selects a block of $x$ and partitions the remaining
+labels. Following all maximizing choices recovers all optimal partitions.
+Across the subsets $A$, the recurrence considers at most $3^n$ pairs
+$(A,B)$ since a label may belong to $B$, to $A\setminus B$ or to neither.
+Here $O^*$ suppresses factors polynomial in the bit length of the input.
+
+To realize a balanced block of sum $2h$, lay out consecutive runs of
+$d_v$ positions in any vertex order. Match position $i$ to $i+h$ for
+$1\le i\le h$. No run is longer than $h$, so there are no loops.
+Intersecting the run boundaries of the two halves computes the
+multiplicities with only linearly many intervals, even for large binary
+degrees. This constructs a maximizer from an optimal partition.
+For a minimizer use the construction on $V$ and apply the switch
+until reaching the lower endpoint. Switches require at most $n-1$ steps.
+A maximizer can be brought to any intermediate count in the same way.
+
+\paragraph{Example.}
+For $(1,1,1,1,2,2)$, $n=6$ and $m=4$. The equal pairs form a maximizer
+with three components. Switching one edge of the double edge with a
+single edge yields a path on four vertices and a separate edge, a
+minimum forest. The list $(1,1,1,1,4)$ forces a star.
+
+\section{An algorithm on distinct degree values}
+Suppose $f_v$ copies of each degree value $v$ are present. Write
+$D=\{v:f_v>0\}$, $t=\size{D}$, and
+\[
+ P=\sum_{v\in D}\floor{f_v/2},\qquad
+ R=\{v\in D:f_v\text{ is odd}\},\qquad r=\size R.
+\]
+A balanced pair must consist of equal values. Call a block of size at
+least three a large block.
+
+\begin{lemma}\label{exchange}
+Let $A,B$ be disjoint balanced blocks containing $x,y$, respectively,
+with $d_x=d_y=v$. Both $\{x,y\}$ and $(A\setminus\{x\})\cup
+(B\setminus\{y\})$ are balanced.
+\end{lemma}
+\begin{proof}
+The pair has equal entries. The remaining set has even sum and half-sum
+\[
+              s(A)/2+s(B)/2-v\ \ge\ \max\{s(A)/2,s(B)/2\}.
+\]
+It is nonempty since each original block had at least two vertices.
+\end{proof}
+
+Apply the exchange whenever two large blocks share a degree value.
+It preserves the block count and reduces the number of large blocks.
+Thus some optimum has disjoint sets of values in its large blocks.
+
+\begin{bytype}
+The maximum can be computed in $O^*(3^t)$ time and $O^*(2^t)$ space,
+including when the multiplicities $f_v$ are given in binary.
+\end{bytype}
+\begin{proof}
+Charge each block relative to the baseline $P$. After the exchanges of
+Lemma~\ref{exchange}, a large block with support $U\subseteq D$
+uses a positive number $b_v\equiv f_v\pmod2$ of each $v\in U$, since
+the copies outside the block form equal pairs. Its gain is
+\[
+                 1-\sum_{v\in U}\floor{b_v/2}.
+\]
+Every $v\in R$ must occur in some such support. Supports disjoint from
+$R$ can be replaced entirely by pairs with at least the same block count.
+
+For each nonempty $U$, start with one copy of each odd-multiplicity
+value and two of each even-multiplicity value. If the sum is odd the
+support is impossible. Otherwise add available pairs within $U$ in
+decreasing order of degree until the sum reaches $2\max U$. For any
+fixed number of added pairs this order supplies the largest possible
+sum. Thus the first feasible choice maximizes the gain $g(U)$. Give
+$g(U)$ value $-\infty$ if the supply is insufficient. Use integer
+division to take pairs in batches. A resulting block of size two is
+itself an allowed pair with gain zero.
+
+For $H\subseteq D$, put $G(H)=0$ if $H\cap R=\varnothing$.
+Otherwise choose $v\in H\cap R$ and put
+\[
+               G(H)=\max_{v\in U\subseteq H}
+                         \bigl(g(U)+G(H\setminus U)\bigr).
+\]
+Each sequence of choices constructs a partition by leaving unused
+copies in pairs. Conversely an optimal partition given by the lemma
+admits these disjoint supports, and improving each support separately
+cannot reduce its value. Thus $M=P+G(D)$. The state and transition
+bounds follow as for the label recurrence.
+\end{proof}
+
+\section{The range near a degree ratio of two}
+Write $e=\size{\{v\in R:v\text{ is even}\}}$, $\delta=\min D$ and
+$\Delta=\max D$. The number $r-e$ of remaining odd values is even.
+
+\begin{theorem}\label{formula}
+Every realizable positive list satisfies
+\[
+ M\le P+K,\qquad K=\min\{\floor{r/3},\floor{(r+e)/4}\}.
+\]
+Equality holds if $\Delta\le2\delta+1$. Equivalently, under this
+degree bound a positive integer $k$ is attainable exactly when
+\[
+    n\le m+k,\qquad 6k+r\le3n,\qquad 4k+(r-e)\le2n.
+\]
+\end{theorem}
+\begin{proof}
+Suppose a partition uses $P-s$ pairs and $b$ large blocks. The large
+blocks contain $r+2s$ entries of which at most $e+2s$ are even. Each
+contains at least three entries and has weight at least four if even
+entries count twice, since an even-sum triple needs an even entry.
+Hence
+\[
+      3b\le r+2s,\qquad 4b\le r+e+4s.
+\]
+This gives $b-s\le K$.
+
+Under the stated degree bound, any even-sum block of size at least
+three is balanced. Indeed, a largest entry exceeding the sum of the
+rest would exceed it by at least two, forcing $\Delta\ge2\delta+2$.
+
+Form all $P$ pairs. If $r=0$, the construction is complete. If
+$r=1$ or $2$, release one pair and join it to the residual entries
+to obtain an even-sum large block. A pair is available, as a singleton
+or two distinct entries alone cannot be balanced.
+
+For $r\ge3$ use only the residual entries. If $3e\ge r$, then
+$K=\floor{r/3}$. Give each of $K$ blocks one even entry. Fill the
+next two places in each block with two odds while available and then
+with two evens. The number of odds is even and there are at least
+$2K$ remaining entries, so the procedure succeeds.
+If $3e<r$, then $K=\floor{(r+e)/4}\ge e$. Form $e$ triples each
+consisting of one even and two odds, and $K-e$ quadruples of odds.
+The required $4K-2e$ odds are available since $4K\le r+e$.
+In either case add leftover entries to a single block. Their sum is even.
+
+Substituting $n=2P+r$ converts $k\le P+K$ into the last two
+inequalities. Theorem~\ref{range} gives the first.
+\end{proof}
+
+The cutoff for this formula is sharp. For every $\delta\ge1$ the
+list $(\delta,\delta,\delta,\delta,2\delta+2)$ is
+balanced and has $P+K=2$. A split would require an equal pair and a
+triple, yet the remaining triple is unbalanced. Thus $M=1$.
+
+\begin{byslack}
+Let $C=\max\{0,\Delta-2\delta\}$. Call values in
+$[\delta,\delta+C)\cup(2\delta,\Delta]$ exceptional and the rest ordinary.
+Let $E$ be the number of distinct exceptional values present.
+The maximum can be computed in $2^{O(E)}$ times a polynomial in the
+input length, including binary multiplicities. In particular $E\le2C$.
+\end{byslack}
+\begin{proof}
+Use Theorem~\ref{formula} when $C\le1$. If $\delta<C$ then
+$\delta+C>2\delta$, so all values are exceptional. Apply the
+algorithm on degree values. Assume $\delta\ge C\ge2$. Every even-sum
+block of size at least four is balanced since $\Delta\le3\delta$.
+A triple $x\le y\le z$ with $z>x+y$ has $z>2\delta$
+and $y<\delta+C$, so all its entries are exceptional.
+
+Let $a\le E$ count the exceptional values in $R$. Suppose $r\ge3$ and
+$r>9a$. Use the parity construction of Theorem~\ref{formula}.
+If $3e\ge r$ choose even as the donor parity. Otherwise choose odd.
+At least $r/3$ residual entries have that parity and every triple
+contains one of them. If a triple is unbalanced, exchange such an entry
+in it for an ordinary one of the same parity from either a block of
+size at least four or a triple containing only ordinary entries.
+A donor exists because at most $a$ entries are exceptional and at most
+$2a$ ordinary entries lie in triples containing an exceptional entry.
+The repaired triple has an ordinary entry, and the donor block remains
+balanced. Each exchange therefore decreases the number of bad triples.
+This attains $P+K$.
+
+In the remaining case $r\le\max\{2,9a\}=O(E)$. First observe that
+$M\ge P-1$. When $r>0$, release up to two pairs, stopping as soon as
+the residual block has size at least four. Its sum is even, and if all
+pairs have been used the original list is balanced. When $r=0$ use
+all pairs. In an optimal partition with $P-s$ pairs and $b$ large
+blocks we have
+\[
+                  s-1\le b,\qquad 3b\le r+2s,
+                  \qquad\text{hence }s\le r+3.
+\]
+Keep all exceptional entries and one copy of each ordinary value of
+odd multiplicity. From the remaining ordinary pairs keep at most
+$r+3$ pairs of each parity, taking that many if available. Set the
+other pairs aside. This leaves $O(E)$ distinct values.
+
+An optimum uses at most $r+3$ pairs' worth of entries beyond the
+single residual copies in its large blocks. We may label identical
+copies so that each required residual copy is among them. Replace
+any other ordinary entries in these blocks by entries of the same
+parity from the retained supply, allocating the extra copies in pairs
+of equal values. Such a pair can occupy positions in different blocks.
+Every affected triple still contains an ordinary entry, and all larger
+blocks still have even sum. Unused pairs remain available as blocks.
+Thus an optimum can set aside the discarded pairs. Conversely, any
+partition of the retained instance extends by those pairs.
+Apply the algorithm on degree values to the retained instance and add back
+the number of discarded pairs.
+\end{proof}
+
+\section{Hardness with distinct degrees}
+Hulett, Will and Woeginger~\cite[Theorem 2 and Lemma 6 in the
+accepted manuscript]{hww} study
+minimization of the number of edges in the underlying simple support.
+Their edge budget forces each component to be a path on three vertices
+in the support. A bound on the number of components alone permits
+triangles. For example, $(3,4,5)$ attains the distinct-degree bound
+of one component per three vertices, but all three vertex pairs
+must be present. The next lemma forces paths using parity and total
+degree.
+
+\begin{lemma}\label{matching}
+Let $3q$ distinct positive degrees include exactly $q$ even entries,
+whose sum is half of the total. There is a realization with at least
+$q$ components if and only if the degrees partition into triples
+$\{i,j,i+j\}$ with $i,j$ odd.
+\end{lemma}
+\begin{proof}
+There are no singletons or equal pairs. At least $q$ components
+therefore require $q$ triples. Every triple has at least one even
+entry, so each has exactly one. Balance bounds that even entry by
+the sum of the two odds. Summing the inequalities forces equality
+in each. Conversely, in each displayed triple take $i$ and $j$
+parallel edges from the respective odd vertices to the even vertex.
+\end{proof}
+
+\begin{complexity}
+For every fixed rational $\varepsilon>0$, deciding whether there
+is a realization with at least $k$ components is strongly NP-complete
+even on lists of distinct positive degrees admitting a connected
+realization, with $\Delta/\delta\le2+\varepsilon$ and $k=n/3$.
+\end{complexity}
+\begin{proof}
+A partition into $k$ balanced blocks certifies a yes instance by
+separate realizations. If there are more than $k$ components, group
+their vertex sets into $k$ nonempty blocks. This gives membership
+in NP for explicitly listed degrees and $k\ge1$.
+
+Use Numerical Matching with Target Sums with pairwise distinct
+integers, strongly NP-hard by Hulett, Will and Woeginger
+\cite[§3, Corollary 8 in the accepted manuscript]{hww}. There are lists $X,Y,Z$ of $q\ge1$
+positive integers each, satisfying $\sum X+\sum Y=\sum Z$.
+The task is to match each $x\in X$ to a $y\in Y$ so their sums
+use $Z$ exactly once. Let $B=\max(X\cup Y\cup Z)$ and
+$L=\lceil(B+1)/\varepsilon\rceil$. Encode the degrees as
+\[
+     4(L+x)+1,\qquad 4(L+y)+3,\qquad 4(2L+z)+4.
+\]
+The residue classes distinguish the lists. The targets are the even
+entries, and their sum equals the sum of the other entries. Every
+entry is bounded by this common sum, which is at least $3q-1$.
+Hakimi's connected criterion applies. Moreover
+\[
+       \Delta/\delta\le (8L+4B+4)/(4L)\le 2+\varepsilon .
+\]
+By Lemma~\ref{matching}, attaining $q$ components requires representing
+each target as the sum of two odd entries. Modulo four, exactly one
+summand must come from each of $X,Y$, and equality then reduces to
+$x+y=z$. Conversely every matching gives the required components.
+For fixed $\varepsilon$ the encoded degrees are $O(B)$, preserving
+strong NP-hardness.
+\end{proof}
+
+Thus the multiplicative threshold is two. The additive parameter in
+the sparse algorithm can still grow with $\delta$ under a fixed
+ratio bound larger than two.
+
+\paragraph{Related settings and verification.}
+The extremum of Delen and Cangul~\cite{dc} allows loops.
+Demirci and Cangul~\cite[eq.~(2) and Figs.~1–2]{trib} describe
+the construction with one vertex for every even entry and a vertex
+pair for every two odd entries. For example, with loops the degrees
+$(2,2)$ allow two components, whereas the loopless maximum is one.
+
+The Lean development verifies the connected criterion, the spectrum
+and endpoint characterization, the pivot recurrence, the exchange
+of Lemma~\ref{exchange}, the inequalities of Theorem~\ref{formula}
+and the matching criterion of Lemma~\ref{matching}. Its connected construction joins a smallest
+positive degree to a largest remaining degree at another vertex,
+as in Horvát and Modes~\cite[Theorem 7 in the preprint]{hm}.
+The proofs of running times, the reduction to exceptional values
+and the encoding for strong NP-completeness are given here in prose.
+The accompanying code compares the algorithms to independent
+enumeration on small inputs.
+
+\begin{thebibliography}{9}
+\bibitem{hak} S. L. Hakimi.
+On realizability of a set of integers as degrees of the vertices of a
+linear graph. I.
+\emph{Journal of the Society for Industrial and Applied Mathematics}
+\textbf{10} (1962), 496–506. \doi{10.1137/0110037}.
+
+\bibitem{hww} H. Hulett, T. G. Will and G. J. Woeginger.
+Multigraph realizations of degree sequences: Maximization is easy,
+minimization is hard.
+\emph{Operations Research Letters} \textbf{36} (2008), 594–596.
+\doi{10.1016/j.orl.2008.05.004}.
+\href{https://cedric.cnam.fr/\string~bentzc/INITREC/Files/CP7.pdf}{Accepted manuscript},
+§§2–3.
+
+\bibitem{dc} S. Delen and I. N. Cangul.
+Extremal problems on components and loops in graphs.
+\emph{Acta Mathematica Sinica, English Series} \textbf{35} (2019),
+161–171. \doi{10.1007/s10114-018-8086-6}.
+
+\bibitem{trib} M. Demirci and I. N. Cangul. Tribonacci graphs.
+\emph{ITM Web of Conferences} \textbf{34} (2020), 01002.
+\doi{10.1051/itmconf/20203401002}.
+
+\bibitem{hm} Sz. Horvát and C. D. Modes.
+Connectedness matters: construction and exact random sampling of
+connected networks.
+\emph{Journal of Physics: Complexity} \textbf{2} (2021), 015008.
+\doi{10.1088/2632-072X/abced5}.
+\href{https://arxiv.org/abs/2009.03747}{arXiv:2009.03747}.
+\end{thebibliography}
+\end{document}
