@@ -5,13 +5,43 @@
    "text": "Find the weak connectivity of a random net exactly, using the probability distribution of the number of points reached within $t$ steps in place of its expected value alone. A random net has $N$ points, each sending $a$ directed lines to points chosen uniformly at random, and its weak connectivity is the expected fraction of points reachable by a directed path from a given point.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "solved",
    "at": "The axone-tracing procedure (the paper has no numbered sections), p. 4",
-   "answer": "Carayol and Nicaud (2012) determine the limit law of the number of points reachable from a given point when every point sends the same integer number $a\\ge 2$ of lines: it is Gaussian, with mean asymptotic to $\\gamma N$, $\\gamma=1-e^{-a\\gamma}$.",
+   "answer": "Solomonoff (1952), equations (3)–(9), gives the exact finite law by tracking consecutive totals of reached points. The total at step $N-1$ gives the final count. The pair can need one further step to become diagonal. Carayol and Nicaud (2012), equation (1), give the final law by counting accessible automata for $a\\ge 2$. A draft on GitHub gives the next-layer law for unequal degrees and sharp bounds on weak connectivity when a fixed list of degrees is assigned uniformly at random.",
    "by": [
     {
+     "relation": "resolution",
+     "scope": "This gives the entire distribution at each finite step and hence the exact weak connectivity in the constant integer outdegree model. Independent uniform draws allow loops and repeated targets, as in Solomonoff and Rapoport (1951), equations (4), (5) and (14). An average outdegree alone does not specify the law.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "An exact method for the computation of the connectivity of random nets",
+       "url": "https://doi.org/10.1007/BF02477714",
+       "authors": "R. Solomonoff",
+       "year": "1952",
+       "shows": "Equation (8) gives the transition between consecutive totals. The initial pair $(0,1)$ has index $1$ on p. 155. For the diagonal sum in (9), use index $N+1$ with this convention. At index $N$, a net whose shortest path to the last point has length $N-1$ still gives the pair $(N-1,N)$. Summing by the second coordinate at index $N$ includes this event."
+      },
+      {
+       "title": "The probability distribution of distinct hits on closely packed targets",
+       "url": "https://doi.org/10.1007/BF02478359",
+       "authors": "Anatol Rapoport",
+       "year": "1951",
+       "shows": "The distribution of the number of new targets among a fixed number of draws supplies the transition probabilities."
+      },
+      {
+       "title": "Distribution of the number of accessible states in a random deterministic automaton",
+       "url": "https://doi.org/10.4230/LIPIcs.STACS.2012.194",
+       "authors": "Arnaud Carayol, Cyril Nicaud",
+       "year": "2012",
+       "shows": "For $a\\ge 2$, the final probability at $i$ equals $\\binom{N-1}{i-1}|\\mathcal A_{i,a}|/N^{ai}$, where $\\mathcal A_{i,a}$ consists of labelled complete deterministic automata on $i$ states with a fixed initial state reaching every state. The authors credit Liskovets [16] for this formula."
+      }
+     ],
+     "stages": {}
+    },
+    {
      "relation": "partial_answer",
-     "scope": "For an integer number $a\\ge 2$ of lines at every point, the law of the number of points reached is determined as $N\\to\\infty$. The exact weak connectivity for a finite number $N$ of points is not given.",
+     "scope": "For fixed integer $a\\ge 2$, Theorem 3 describes the reachable count as $N\\to\\infty$. Equation (1) of the same paper gives its exact final law. The distribution at intermediate distances requires a separate argument.",
      "publication": "published",
      "check": "unchecked",
      "works": [
@@ -21,6 +51,55 @@
        "authors": "Arnaud Carayol, Cyril Nicaud",
        "year": "2012",
        "shows": "The limit distribution of the number of accessible states, with mean asymptotic to $v_kn$."
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "extension",
+     "scope": "An average outdegree does not specify a unique finite model. The draft treats a uniformly assigned list with a fixed total and permits nonuniform destinations and dependence within a draw. For constant outdegree and uniform singletons, the frontier formula specializes to Solomonoff’s transition. For a single seed, time $N-1$ yields the final weak connectivity.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Balancing outdegrees in finite random nets",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/solomonoff1951.1-balanced-nets",
+       "shows": "Uniformly permute a list of nonnegative integer outdegrees among $N\\ge 2$ points. Each draw independently returns a set of destinations with a common law. At every horizon, balancing $(a+1,b)$ to $(a,b+1)$ for $a\\ge b$ increases or preserves the probability of reaching a target set $T$ from a seed set $S$. For disjoint sets and positive time the gain is at least $|S||T|q^{m+b}(1-q)(1-q^{a-b})/(N(N-1))$, where $m$ is the sum of the other degrees and $q$ is the probability that one draw misses $T$. Equality holds when the only non-seed is the sole target. For ordinary uniform lines, $0<|S|<N$ and positive time, the expected reached fraction at fixed total degree is maximized exactly by lists whose entries differ by at most one and minimized exactly by concentrating all lines at one label. A conditional formula gives the full law of the next set of vertices reached at each step for any fixed degree assignment.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "BalancedNets",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/solomonoff1951.1-balanced-nets/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean kernel and Comparator",
+          "type": "machine",
+          "date": "2026-12-26",
+          "note": "A fresh build from the extracted archive passed with the pinned toolchain and dependency revisions. The axiom audit of the library and Solution permits only propext, Classical.choice and Quot.sound. Comparator accepted fresh local exports with Lean, Nanoda and verified Con-Ron. The statement placeholders belong to the separate Challenge. Archive SHA-256 e3e9c14addbbe07775788ed0d234af0858e3e1b7aa3985451bdab34b11aceace.",
+          "evidence": ["https://github.com/vltanh/network-science-open-questions/pull/3", "https://github.com/vltanh/network-science-open-questions/blob/3fce77b7f6b894f86b2cc377b5cbd8d38afb3bb5/answers/packages/solomonoff1951.1-balanced-nets/lean/lean-toolchain", "https://github.com/vltanh/network-science-open-questions/blob/3fce77b7f6b894f86b2cc377b5cbd8d38afb3bb5/answers/packages/solomonoff1951.1-balanced-nets/lean/lake-manifest.json", "https://github.com/vltanh/network-science-open-questions/blob/3fce77b7f6b894f86b2cc377b5cbd8d38afb3bb5/answers/packages/solomonoff1951.1-balanced-nets/lean/scripts/Audit.lean", "https://github.com/vltanh/network-science-open-questions/blob/3fce77b7f6b894f86b2cc377b5cbd8d38afb3bb5/answers/packages/solomonoff1951.1-balanced-nets/lean/palomar/BalancedNets/comparator.json", "https://github.com/vltanh/network-science-open-questions/blob/3fce77b7f6b894f86b2cc377b5cbd8d38afb3bb5/answers/packages/solomonoff1951.1-balanced-nets/lean/palomar/BalancedNets/Solution.lean", "https://github.com/vltanh/network-science-open-questions/blob/3fce77b7f6b894f86b2cc377b5cbd8d38afb3bb5/answers/packages/solomonoff1951.1-balanced-nets/checks/replay.py", "https://github.com/vltanh/network-science-open-questions/blob/3fce77b7f6b894f86b2cc377b5cbd8d38afb3bb5/answers/packages/solomonoff1951.1-balanced-nets/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
       }
      ],
      "stages": {}

@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\gain}{G_{a,b}}
+\raggedbottom
+
+\begin{document}
+\paper{Balancing outdegrees in finite random nets}{%
+A net has a fixed budget of directed lines. Distribute the budget among labels,
+then assign the labels uniformly to vertices. For every time limit, moving one
+line from a larger allocation to a smaller one increases or preserves the
+probability of reaching a specified target set from a specified seed set.
+The increase has a sharp lower bound. The result allows a draw to return a
+random set of destinations, with arbitrary dependence inside that set.
+For uniform lines, the most even allocation maximizes weak connectivity and
+concentrating all lines at one label minimizes it.}
+
+\section{What an average outdegree leaves unspecified}
+
+Solomonoff and Rapoport~\cite[eq.~(4)]{sr} ask for the expected fraction
+of points reachable from a fixed seed by following directed lines. Their
+term is \emph{weak connectivity}. The seed counts. When each of $N$ points
+sends $r$ lines to independent uniform targets, loops and repeated targets
+are allowed. For integer $r$, Solomonoff~\cite[eqs.~(3)–(9)]{s} gives
+an exact finite solution.
+
+Write $X_t$ for the number reached by time $t$. Start the chain of consecutive
+totals at $(X_{-1},X_0)=(0,1)$. At $(i,j)$ exactly $j-i$ new rows are ready
+for exposure. A transition to $(j,j+k)$ has probability
+\begin{equation}\label{trace}
+ \binom{N-j}{k}\sum_{h=0}^k(-1)^{k-h}\binom{k}{h}
+ \left(\frac{j+h}{N}\right)^{r(j-i)} .
+\end{equation}
+Choose the $k$ new points and apply inclusion and exclusion to require each
+to occur. This is Rapoport's occupancy law~\cite{r}. Every reachable point
+has a simple path from the seed, so the answer is $\E X_{N-1}/N$.
+With the initial pair indexed $1$ as on p.~155 of~\cite{s}, the pair at
+index $N$ can still be $(N-1,N)$ on a directed chain. Use its second
+coordinate, or take one more transition before summing the diagonal in
+equation~(9) of~\cite{s}.
+
+The 1951 paper also interprets the density as an average, possibly
+nonintegral. Fixing a total of $M$ lines makes the density $M/N$ but
+leaves the allocation unspecified. How far apart can the resulting
+connectivities be if the allocation treats vertices symmetrically?
+
+\section{The finite model}
+
+Let $V$ have size $N\ge 1$. A list $d=(d_i)_{i\in V}$ of nonnegative
+integers has sum $M$. Choose a uniform permutation $\sigma$ of $V$ and
+give vertex $\sigma(i)$ exactly $d_i$ draws. Each draw returns a random
+set $B\subseteq V$ with the same law, independently of the other draws and
+of $\sigma$. The outgoing row at a vertex is the union of its draws. Put
+\[
+ c(U)=\Pr(B\subseteq U).
+\]
+A row with $r$ draws lies in $U$ with probability $c(U)^r$, including
+$0^0=1$. Ordinary uniform lines have $B$ a uniform singleton and
+$c(U)=|U|/N$. The common law can also give different probabilities to
+different destinations.
+
+For $S,T\subseteq V$ and an integer $t\ge 0$, let $R_t(S)$ consist of the
+vertices at directed distance at most $t$ from $S$. Write
+\[
+ H_t(d)=\Pr(R_t(S)\cap T\ne\varnothing),\qquad
+ F_t(d)=\frac{\E|R_t(S)|}{N}.
+\]
+The sets $S,T$ remain fixed as the list varies. The quantity $F_t$ is
+the average of $H_t$ over singleton targets. For a single seed,
+$F_{N-1}$ is the weak connectivity in question.
+
+\begin{theorem}\label{transfer}
+Suppose $N\ge 2$. Replace two entries $(a+1,b)$ by $(a,b+1)$,
+where $a\ge b$, obtaining $d'$. Then $H_t(d')\ge H_t(d)$.
+If $t\ge1$ and $S\cap T=\varnothing$, put
+$m=M-a-b-1$ and $q=c(V\setminus T)$. Then
+\begin{equation}\label{floor}
+ H_t(d')-H_t(d)\ \ge\
+ \frac{|S|\,|T|}{N(N-1)}\, q^{m+b}(1-q)(1-q^{a-b}).
+\end{equation}
+The increase is strict for $a>b$, nonempty $S,T$ and $0<q<1$ under
+these conditions.
+\end{theorem}
+
+\begin{proof}
+Pair permutations that exchange the chosen labels. Fix their unordered
+pair of positions and the remaining assignments, then expose all rows
+except those at these positions, named $u,v$. Let $g$ denote the exposed
+net with those rows empty. A hit in $g$ persists in both allocations.
+For the rest of the argument suppose there is no such hit.
+
+\paragraph{Routes through the two positions.}
+Let $k$ and $l$ be the times remaining at the earliest arrivals from $S$
+at $u$ and $v$ in $g$, respectively. Set the remaining time to zero if the
+vertex cannot be reached by time $t$. Name the positions so $k\ge l$.
+For $i\ge0$ put
+\[
+ P_i=\{x:\dist_g(x,T)\ge i\},\qquad
+ Q_i=\{x:\dist_g(x,v)\ge k-i\}\quad(0\le i\le k),
+\]
+with infinite distance for inaccessible destinations.
+The sets $P_i$ decrease and the sets $Q_i$ increase. Let $A,C$ be the
+new rows at $u,v$. Failure to hit $T$ through time $t$ is precisely the
+event
+\begin{equation}\label{events}
+ A\subseteq P_k,\quad C\subseteq P_l,\quad
+ \forall i\in\{0,\dots,k\},\quad A\subseteq Q_i\ \text{or}\ C\subseteq P_i .
+\end{equation}
+Indeed, a direct departure from $u$ has to leave enough time after
+using one edge. A destination of distance strictly less than $k$ from $T$
+suffices, and similarly at $v$. Adding the row at $v$ cannot improve the
+earliest arrival at $u$, since $v$ has no more remaining time than $u$.
+A path using both new rows can therefore be taken to leave $u$ first.
+Repetitions can be erased. If it reaches $v$ with $i$ steps left, the
+destination of the departure from $u$ has distance less than $k-i$ from
+$v$, and the departure from $v$ reaches a point of distance less than
+$i$ from $T$. Conversely, such destinations concatenate into a walk
+within budget. This proves~\eqref{events} even for tied arrival times.
+
+\paragraph{Rectangles.}
+For sets $U,W$ write $[U,W]$ for the event $A\subseteq U$, $C\subseteq W$.
+For any event $E$ of the two rows define
+\[
+ D(E)=\Pr_{a+1,b}(E)+\Pr_{b,a+1}(E)
+       -\Pr_{a,b+1}(E)-\Pr_{b+1,a}(E),
+\]
+where subscripts give the respective draw counts. The conditional gain
+in hit probability averaged over the paired assignments is $D(E)/2$
+for the failure event $E$.
+For a rectangle, independence and a factorization give
+\begin{align}
+ D([U,W])&=\gain(c(U),c(W)),\label{rect}\\
+ \gain(x,y)&=x^b y^b(y-x)(y^{a-b}-x^{a-b}).\notag
+\end{align}
+For $y\ge x\ge0$, every factor is nonnegative and nondecreasing in $y$.
+
+Write $E_l$ for~\eqref{events}, varying $l$ with $k$ fixed. Then
+$E_k=[P_k,P_k]$ and $D(E_k)=0$. For $l<k$, put
+$U=P_k\cap Q_{l+1}$. The event $E_l\setminus E_{l+1}$ is
+\[
+ [U,P_l]\setminus[U,P_{l+1}].
+\]
+Indeed, if the row at $v$ lies in $P_l$ but leaves $P_{l+1}$, the
+condition at $i=l+1$ forces $A\subseteq Q_{l+1}$. This suffices at
+all larger indices by nesting. Hence
+\[
+ D(E_l)-D(E_{l+1})
+ =\gain(c(U),c(P_l))-\gain(c(U),c(P_{l+1}))\ge0
+\]
+because $U\subseteq P_{l+1}\subseteq P_l$. Descending induction proves
+the conditional gain is nonnegative for every exposed net.
+
+\paragraph{A uniform contribution.}
+Suppose the paired positions consist of a seed and a target, and all
+$m$ other draws avoid $T$. Only the row at the seed can give a first
+hit. A direct hit suffices at every positive horizon. The gain for this
+pair is $\gain(q,1)/2$. The placement probability is
+$2|S|\,|T|/(N(N-1))$, and the independent avoidance event has probability
+$q^m$. Keeping just this contribution proves~\eqref{floor}.
+\end{proof}
+
+\begin{theorem}\label{sharp}
+If $T=\{z\}$ and $S=V\setminus\{z\}$, then for $t\ge1$,
+\[
+ 1-H_t(d)=\frac1N\sum_i q^{M-d_i}.
+\]
+In particular, equality holds in~\eqref{floor} for every transfer.
+\end{theorem}
+\begin{proof}
+The first hit at $z$ must come from a seed. If label $i$ is assigned to
+$z$, failure means exactly that the $M-d_i$ draws at other vertices avoid
+$z$. Average over $i$. The two affected terms give a gain of
+$q^m\gain(q,1)/N$ after division by $N$.
+\end{proof}
+
+\section{Optimal allocations}
+
+A list is \emph{balanced} if its entries differ by at most one. Such
+a list assigns $\lfloor M/N\rfloor$ to every label and one extra draw
+to each of $M\bmod N$ labels. A list is \emph{concentrated} if all
+draws belong to one label.
+
+\begin{theorem}\label{extrema}
+At a fixed total $M$, every balanced list maximizes $H_t$ and $F_t$, and
+every concentrated list minimizes them. For $H_t$ these are exactly the
+maximizers and minimizers when $t\ge1$, the sets $S,T$ are nonempty
+and disjoint and $0<q<1$. For $F_t$ the same characterization holds
+when $t\ge1$, $S$ is nonempty and some $x\notin S$ satisfies
+$0<\Pr(x\in B)<1$.
+\end{theorem}
+\begin{proof}
+Fix a balanced list $e$. If $d\ne e$, choose $i,j$ with $d_i>e_i$ and
+$d_j<e_j$. Then $d_i>d_j$ by balance of $e$. Move one draw from $i$
+to $j$. Theorem~\ref{transfer} applies even when the entries merely
+exchange places, and the total surplus over $e$ drops by one.
+Iteration proves maximality. For minimality choose a largest entry
+and move all other draws to it one at a time, reversing the transfers
+of Theorem~\ref{transfer}. Uniform assignment makes the choice of label
+immaterial.
+
+Under the strict hypotheses, every unbalanced list admits a strict
+improvement. Every list with positive entries at distinct labels admits
+a strict decrease by moving a draw to a largest entry from another
+positive entry.
+This proves the characterization for $H_t$. Average over singleton
+targets for $F_t$. One strictly improving target suffices.
+\end{proof}
+
+\begin{corollary}\label{minimum}
+Let $t\ge1$ and $s=|S|$. For $S\cap T=\varnothing$ the minimum hit
+probability is $s(1-q^M)/N$. For ordinary uniform lines the minimum
+expected reached fraction is
+\[
+ \frac{s}{N}+\frac{s(N-s)}{N^2}
+ \left(1-\left(\frac{N-1}{N}\right)^M\right).
+\]
+For $0<s<N$ the strict characterization for $F_t$ holds.
+\end{corollary}
+\begin{proof}
+With all draws at one label a hit requires that label to be assigned to
+a seed and one of its draws to meet $T$. For a singleton target outside
+$S$, uniform lines give $q=(N-1)/N$. All seeds contribute with probability
+one. Summation and division by $N$ give the formula.
+\end{proof}
+
+\section{The exact law of the next layer}
+
+The allocation attaining the maximum need not be constant. Its finite
+law can still be computed by exposing just the rows at the current
+frontier. Condition on a fixed assignment, writing $d_x$ for the number
+of draws at vertex $x$. Here $d$ may be arbitrary.
+
+\begin{theorem}\label{layers}
+Prescribe reached sets $R_0,\ldots,R_n$ and write $E$ for the event that
+these are the successive sets reached from $S$. Put $R_{-1}=\varnothing$,
+$F=R_n\setminus R_{n-1}$ and $w=\sum_{x\in F}d_x$. For any $J\subseteq V$,
+\begin{equation}\label{next}
+ \Pr\big(E,\ R_{n+1}(S)\setminus R_n(S)=J\big)
+   =\Pr(E)\sum_{K\subseteq J}(-1)^{|K|}
+         c\big(R_n\cup(J\setminus K)\big)^w .
+\end{equation}
+For uniform lines and a history of positive probability the conditional
+probability of $k$ new points is the expression in~\eqref{trace} with
+$j=|R_n|$ and exponent $w$.
+\end{theorem}
+\begin{proof}
+For a possible history, changing the rows of $F$ cannot change $E$.
+Indeed, a change in the set reached through time $i+1\le n$ would require
+a changed row at a point reached by time $i$, outside $F$. Conversely,
+a net outside $E$ cannot be brought into $E$ by changing only those
+rows, by the same argument in reverse. Thus $E$ is independent of
+the rows at $F$. Any earlier row already has all its destinations in
+$R_n$. These facts remain sufficient for the joint formula when
+$\Pr(E)=0$.
+
+The probability that all $w$ draws land inside $R_n\cup J$ is
+$c(R_n\cup J)^w$. Exclude the possibility that points of $J$ are missing
+from the new layer by inclusion and exclusion. For $J$ disjoint from
+$R_n$ this gives~\eqref{next}. If $J$ meets $R_n$, toggling any point of
+the intersection in $K$ cancels opposite terms. For uniform lines,
+group by $|K|$ and sum over the $\binom{N-j}{k}$ admissible sets $J$.
+With $r$ draws at every point, $w=r|F|$ recovers~\eqref{trace}.
+\end{proof}
+
+For a random assignment, one can average over permutations. Equivalently,
+keep the labels still unassigned, sample $|F|$ of them uniformly without
+replacement when exposing $F$, and use their sum of degrees for $w$.
+Exposing a row gives no information about the relative placement of the
+remaining labels.
+
+\paragraph{Scope of the comparison.}
+Theorem~\ref{transfer} compares hits of fixed sets. On $N=4$ points
+with a single seed and uniform lines, the list $(2,0,0,0)$ reaches
+at least three points with probability $(1/4)(3/4)(2/4)=3/32$.
+The balanced list $(1,1,0,0)$ needs a directed chain and succeeds with
+probability $(1/2)(3/4)(1/3)(2/4)=1/16$.
+Thus a larger expected reached fraction can accompany a smaller tail
+probability.
+
+\section{Related comparisons}
+
+Carayol and Nicaud~\cite[eq.~(1)]{cn} count the final reachable states
+for fixed outdegree via accessible automata. Penrose~\cite[\S1]{pen}
+studies a related random digraph with independent outdegrees.
+Kuulasmaa's comparison by probabilities of missing sets of outgoing edges
+\cite[Thm.~2.1]{ku}, in the finite formulation of Ball, Sirl and
+Trapman~\cite[Appendix E, Thm.~6]{bst}, concerns independent rows.
+Miller~\cite[Lemma~2]{mil} exposes other rows to compare paths under a
+change in one row. Lefèvre and Picard~\cite{lp} compare infection
+intensities by an order on descending factorial moments.
+Tong~\cite{tong} studies majorization of the contact vector of a given
+susceptible individual. In the present problem the random permutation
+couples the degrees of distinct rows. Conditioning on a paired assignment
+isolates their dependence, while~\eqref{events} controls the effect of
+both rows on the same path.
+
+\begin{thebibliography}{99}\small
+\bibitem{sr} R. Solomonoff and A. Rapoport. Connectivity of random nets.
+\emph{Bulletin of Mathematical Biophysics} 13 (1951), 107–117.
+\doi{10.1007/BF02478357}.
+\bibitem{s} R. Solomonoff. An exact method for the computation of the
+connectivity of random nets. \emph{Bulletin of Mathematical Biophysics}
+14 (1952), 153–157. \doi{10.1007/BF02477714}.
+\bibitem{r} A. Rapoport. The probability distribution of distinct hits on
+closely packed targets. \emph{Bulletin of Mathematical Biophysics}
+13 (1951), 133–138. \doi{10.1007/BF02478359}.
+\bibitem{cn} A. Carayol and C. Nicaud. Distribution of the number of
+accessible states in a random deterministic automaton. \emph{STACS 2012},
+LIPIcs 14 (2012), 194–205. \doi{10.4230/LIPIcs.STACS.2012.194}.
+\bibitem{pen} M. D. Penrose. The strong giant in a random digraph.
+\emph{Journal of Applied Probability} 53 (2016), 57–70.
+\doi{10.1017/jpr.2015.8}.
+\bibitem{ku} K. Kuulasmaa. The spatial general epidemic and locally dependent
+random graphs. \emph{Journal of Applied Probability} 19 (1982), 745–758.
+\doi{10.2307/3213827}.
+\bibitem{bst} F. Ball, D. Sirl and P. Trapman. Analysis of a stochastic SIR
+epidemic on a random network incorporating household structure.
+\emph{Mathematical Biosciences} 224 (2010), 53–73.
+\doi{10.1016/j.mbs.2009.12.003}.
+\bibitem{mil} J. C. Miller. Bounding the size and probability of epidemics
+on networks. \emph{Journal of Applied Probability} 45 (2008), 498–512.
+\doi{10.1239/jap/1214950363}.
+\bibitem{lp} C. Lefèvre and P. Picard. An unusual stochastic order relation
+with some applications in sampling and epidemic theory.
+\emph{Advances in Applied Probability} 25 (1993), 63–81.
+\doi{10.2307/1427496}.
+\bibitem{tong} Y. L. Tong. Some majorization orderings of heterogeneity
+in a class of epidemics. \emph{Journal of Applied Probability}
+34 (1997), 84–93. \doi{10.2307/3215177}.
+\end{thebibliography}
+\end{document}
