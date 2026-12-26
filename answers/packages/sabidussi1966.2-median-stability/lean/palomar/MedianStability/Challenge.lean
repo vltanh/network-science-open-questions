@@ -49,7 +49,18 @@ variable {V : Type*} {G H : SimpleGraph V} {x z w : V}
 theorem switch_improves (hc : G.Connected) (hxz : x ≠ z) (hw : G.dist x w ≤ G.dist x z) :
     Improves G (switch G x z w) x := by sorry
 
+/-- A single insertion from a batch realizes the worst comparison against y pointwise. -/
+theorem single_edge (hc : G.Connected) (sub : G ≤ H) (h : Improves G H x) (y : V) :
+    ∃ z, edge x z ≤ H ∧ ∀ v,
+      ((G ⊔ edge x z).dist y v : ℤ) - (G ⊔ edge x z).dist x v ≤
+        (H.dist y v : ℤ) - H.dist x v := by sorry
+
 variable [Fintype V]
+
+/-- Testing one insertion at a time characterizes safety for all batches. -/
+theorem all_insertions_iff (hc : G.Connected) (x : V) :
+    (∀ H : SimpleGraph V, G ≤ H → Improves G H x → Median H x) ↔
+      ∀ z, Median (G ⊔ edge x z) x := by sorry
 
 /-- A lower bound for every competitor, including competitors other than the new neighbor. -/
 theorem margin_bound (hc : G.Connected) (h : Improves G H x) (y : V) :
@@ -68,14 +79,29 @@ theorem endpoint_gap (hc : G.Connected) (x y : V) :
 theorem stable_iff (hc : G.Connected) (hx : Median G x) (hr : ∀ v, G.dist x v ≤ 2) :
     (∀ H : SimpleGraph V, Improves G H x → Median H x) ↔ Unbeaten G x := by sorry
 
-/-- An initially unique median can lose to the pivot by an arbitrarily large margin. -/
+/-- Quantitative loss under every allowed improvement, including batches of insertions. -/
+theorem loss_bound {y : V} (hc : G.Connected) (hr : ∀ v, G.dist x v ≤ 2)
+    (hx : ∀ v, v ≠ x → total G x < total G v) (h : Improves G H x)
+    (lose : total H y < total H x) :
+    3 * (total H x - total H y) + 7 ≤ (Fintype.card V : ℤ) := by sorry
+
+/-- The switch costs the pivot an additional unit compared with direct insertion. -/
+theorem switch_bound {y : V} (hc : G.Connected) (hr : ∀ v, G.dist x v ≤ 2)
+    (hx : ∀ v, v ≠ x → total G x < total G v)
+    (hne : x ≠ z) (zw : G.Adj z w) (fresh : ¬ G.Adj x z)
+    (lose : total (switch G x z w) y < total (switch G x z w) x) :
+    y = z ∧ 3 * (total (switch G x z w) x - total (switch G x z w) y) + 10 ≤
+      (Fintype.card V : ℤ) := by sorry
+
+/-- Joint equality in the insertion and switch bounds. -/
 theorem switch_loss (m : ℕ) :
     ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V) (x z w : V),
-      G.Connected ∧ x ≠ z ∧ G.Adj z w ∧ ¬ G.Adj x z ∧ G.dist x w < G.dist x z ∧
+      Fintype.card V = 3 * m + 10 ∧ G.Connected ∧ x ≠ z ∧ G.Adj x w ∧ G.Adj z w ∧
+      ¬ G.Adj x z ∧ G.dist x w < G.dist x z ∧
       (∀ v, G.dist x v ≤ 2) ∧ (∀ v, v ≠ x → total G x < total G v) ∧
       (switch G x z w).Connected ∧ total (switch G x z w) x < total G x ∧
-      total (switch G x z w) z + m < total (switch G x z w) x ∧
-      total (G ⊔ edge x z) z + m < total (G ⊔ edge x z) x := by sorry
+      total (switch G x z w) z + m = total (switch G x z w) x ∧
+      total (G ⊔ edge x z) z + m + 1 = total (G ⊔ edge x z) x := by sorry
 
 /-- At eccentricity three even a strict majority against every rival can fail. -/
 theorem majority_loss :
