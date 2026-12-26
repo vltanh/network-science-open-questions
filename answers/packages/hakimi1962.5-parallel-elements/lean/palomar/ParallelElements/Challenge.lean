@@ -67,6 +67,10 @@ def Paired (T : Finset ℕ) (q : ℕ) : Prop :=
     ∃ f : ℕ → ℕ, (∀ x ∈ L, f x ∈ C) ∧ ∀ z ∈ C,
       (L.filter fun x ↦ f x = z).card = 2 ∧ (∑ x ∈ L.filter (fun x ↦ f x = z), x) = z
 
+def lower (x i : ℕ) : ℕ := (x - 3*(x%2) - 2*i + 5)/6
+
+def upper (x j : ℕ) : ℕ := min ((x - 3*(x%2))/6) ((j - x%2)/2)
+
 end ParallelElements
 
 open ParallelElements
@@ -110,5 +114,14 @@ theorem padded {T W : Finset ℕ} {q : ℕ} (sub : T ⊆ W) (pos : ∀ x ∈ T, 
     (size : T.card = 3*q) (sum : (∑ x ∈ T, x) = 2*m) :
     FewParallels (fun x ↦ W.card - 1 + if x ∈ T then x else 0) W (m+2*q) ↔
       Paired T q := by sorry
+
+omit [DecidableEq V] in
+/-- An interval test for the residual degrees after assigning single units. -/
+theorem intervals {i j : ℕ} (sum : (∑ x ∈ S, d x) = 2*(2*i+3*j)) :
+    (∃ a b, Layer a S i ∧ Layer b S j ∧ ∀ x ∈ S, d x = 2*a x + 3*b x) ↔
+      (∀ x ∈ S, 3*(d x%2) ≤ d x ∧ d x%2 ≤ j ∧
+        lower (d x) i ≤ upper (d x) j) ∧
+      (∑ x ∈ S, (d x%2 + 2*lower (d x) i)) ≤ 2*j ∧
+      2*j ≤ ∑ x ∈ S, (d x%2 + 2*upper (d x) j) := by sorry
 
 end ParallelElementsChallenge

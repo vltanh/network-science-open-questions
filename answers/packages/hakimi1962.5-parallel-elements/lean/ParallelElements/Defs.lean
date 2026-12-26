@@ -67,4 +67,8 @@ def Paired (T : Finset ℕ) (q : ℕ) : Prop :=
     ∃ f : ℕ → ℕ, (∀ x ∈ L, f x ∈ C) ∧ ∀ z ∈ C,
       (L.filter fun x ↦ f x = z).card = 2 ∧ (∑ x ∈ L.filter (fun x ↦ f x = z), x) = z
 
+def lower (x i : ℕ) : ℕ := (x - 3*(x%2) - 2*i + 5)/6
+
+def upper (x j : ℕ) : ℕ := min ((x - 3*(x%2))/6) ((j - x%2)/2)
+
 end ParallelElements
