@@ -1,0 +1,495 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{complexity}{Complexity consequence}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\begin{document}
+\paper{Bridge counts for prescribed multigraph degrees}{%
+Among loopless multigraphs with given positive degrees, the minimum
+number of bridges is $\max\{\lceil\ell/2\rceil,D+\ell-m\}$, where $\ell$
+counts the leaves, $D$ is the largest degree of a nonleaf or zero if
+none exists, and $m$ is the number of edges. A partition test gives
+the maximum, the whole spectrum and a construction of the extremizers.
+An exact algorithm runs in $O^*(2^n)$ time on $n$ vertices, or
+$O^*(4^k)$ for the threshold $n-1-k$.
+Deciding whether any bridge is possible is weakly NP-complete, even
+on inputs with maximum zero or one. The general threshold is strongly
+NP-complete even with pairwise distinct degrees.}
+
+\section{The question and the connected case}
+
+Hakimi asks which realizations have the most and the fewest
+“noncircuit elements”~\cite[§7, pp.~504–505]{hak}.
+His graph has distinct endpoints on each edge, with parallel edges
+allowed~\cite[§5 and Appendix]{hak}. A pair of parallel edges forms
+a circuit. An edge lies on a circuit precisely when its endpoints remain
+connected after deleting that copy. A noncircuit element is therefore
+a \emph{bridge}, equivalently the sole edge across some cut.
+
+Write $V$ for a set of $n$ labels with positive integer degrees $d_v$,
+and $s(A)=\sum_{v\in A}d_v$ for $A\subseteq V$. Let $\ell$ count the
+vertices of degree one. For optimization assume that
+$s(V)=2m$ and $\Delta=\max_{v\in V}d_v\le m$. These are exactly the
+realizability conditions~\cite[Theorem~1]{hak}. The question allows
+disconnected graphs. For example, $(1,1,2,2)$ admits one bridge by
+pairing the leaves and doubling the edge on the other two vertices.
+A path has three bridges. Two bridges are impossible, since the
+remaining edge could not form a circuit on its own.
+
+A connected realization exists precisely when $m\ge n-1$ by Hakimi's
+Theorem~2. At equality all connected realizations are trees. For
+$m\ge n$ the connected minimum is $\ell$. If leaves occur, a connected
+realization exists in which every minimum cut isolates a leaf, by
+Cao, Tian and Meng~\cite[Theorem~2.4]{ctm}. The minimum cut then has
+size one. The leaf edges are distinct, and every bridge is one of
+them. With no leaves a bridgeless connected realization follows from
+Dankelmann and Oellermann~\cite[Theorem~1]{do} or
+\cite[Lemma~2.3]{ctm}. For two vertices it suffices to use parallel
+edges.
+
+\paragraph{When a forest is possible.}
+If $m\le n-1$, the maximum is $m$, attained exactly by forests.
+Indeed, a circuit forces more than $n-m$ components, since a connected
+component on $h$ vertices uses at least $h-1$ edges, and one with a
+circuit uses at least $h$. Hakimi's switch~\cite[Lemma~1]{hak}
+combines a component containing a circuit with another component.
+Positivity supplies an edge in the other component. Repeating the
+switch must end at a forest.
+
+\section{Partitions after deleting bridges}
+
+A connected bridgeless graph has at least two edges across each
+nontrivial cut. The following construction gives the part of the
+connectivity results above needed for the partition test. It uses
+binary edge multiplicities.
+
+\begin{lemma}\label{core}
+On at least two labels, degrees with sum $2e$ admit a connected
+bridgeless realization exactly when every degree is between $2$ and
+$e$.
+\end{lemma}
+\begin{proof}
+Necessity follows from singleton cuts and the absence of loops.
+For sufficiency, if a vertex has degree $e$, join it to each other
+vertex with the multiplicity prescribed there. No edge is a bridge.
+
+Otherwise a vertex of degree two, if present, can be removed. The
+other degrees still lie between $2$ and the new half-sum $e-1$.
+At least two vertices remain, since on two labels the degrees would
+both equal $e$. Realize the smaller instance and subdivide one edge
+through the removed vertex. The subdivided edge belongs to a circuit,
+so both new edges belong to a circuit as well.
+
+In the remaining case let $a\ge b\ge c$ be the three largest entries.
+Subtract $t=\min\{b-2,e-c\}>0$ from the first two. All entries lie
+between $2$ and $e-t$. Recursively realize the reduced list, then add
+$t$ edges between the two selected labels. This preserves connectivity
+and every lower bound on cut size.
+Each such reduction creates a degree two or an entry equal to the
+new half-sum. Thus only linearly many reductions are needed, even for
+degrees given in binary.
+\end{proof}
+
+For a nonempty block $A$ put $h=\size{A}$, $s=s(A)$ and
+$M=\max_{v\in A}d_v$. Give $A$ a nonnegative integer weight $b_A$
+counting the ends of bridges at that block. On a singleton $\{v\}$
+require $b_A=d_v$. On a larger block require every degree at least
+two and an integer $e$ satisfying
+\begin{equation}\label{local}
+  s=2e+b_A,\qquad h\le e,\qquad M\le e+b_A.
+\end{equation}
+Equivalently $h\le e\le \min\{\lfloor s/2\rfloor,s-M\}$.
+Call a block with an allowed weight \emph{admissible}.
+
+\begin{theorem}\label{spectrum}
+For any finite set $V$ with nonnegative integer degrees, a realization
+with exactly $B$ bridges exists if and only if $V$ has
+a partition into admissible blocks with
+\[
+  \sum_A b_A=2B,\qquad
+  p=\size{\{A:b_A>0\}}\ \ge\ B+\ind{B>0}.
+\]
+\end{theorem}
+\begin{proof}
+Delete all bridges. Every remaining edge still lies on a circuit,
+since circuits use no bridges. On contracting the resulting connected
+components the deleted edges form a forest. Indeed, a cycle in the
+quotient would give an alternate route around any of its edges.
+Each nonsingleton component has internal degrees at least two, hence
+$e\ge h$ internal edges. No label can use more than $e$ of those or
+more than $b_A$ bridge ends. This proves~\eqref{local}. A nonempty
+forest on its $p$ positive-degree vertices has at most $p-1$ edges.
+
+Conversely, on a nonsingleton block choose internal degrees
+\[
+  2\le r_v\le \min\{d_v,e\},\qquad \sum_{v\in A}r_v=2e.
+\]
+The lower bounds sum to at most $2e$. For the upper bounds, two
+entries at least $e$ suffice. If just one reaches $e$, the rest sum
+to $s-M\ge e$. If none reaches $e$, the upper bounds sum to $s$.
+Starting each $r_v$ at two and filling to its cap in any order
+therefore works. Lemma~\ref{core} gives the required graph, leaving
+exactly $b_A$ unused ends in the block.
+
+To build the forest, discard weights zero for the moment. When
+$B>0$, some weight is one, since $2B<2p$. Pair this leaf with a
+largest other weight, reduce both weights by one and drop resulting
+zeros. If the partner had weight at least two, $p$ drops by one.
+Otherwise all weights were one, so $p=2B$ and the remaining weights
+come in pairs. This proves the forest condition by induction. Assign
+its incident edges at each block to the unused ends in any order.
+The added edges are bridges because the quotient is a forest.
+\end{proof}
+
+The two directions describe all realizations at any fixed $B$.
+Choose an admissible partition, internal degrees meeting the stated
+bounds, a connected bridgeless realization on each nonsingleton
+block, a forest with those block weights, and an assignment of its
+edges to the remaining degrees. At the largest feasible $B$ these
+choices give precisely the maximizing realizations.
+
+\paragraph{Connected maximizers.}
+If $m\ge n-1$ and the maximum is positive, every maximizer is
+connected. Suppose a disconnected realization has a bridge. There
+is a component with a circuit. A bridge and a circuit edge can be
+chosen in different components, since any component without a circuit
+has an edge and all its edges are bridges. Switch the chosen edges
+crosswise as in~\cite[Lemma~1]{hak}. The two pieces separated by
+the chosen bridge attach by distinct new bridges to the component
+that contained the circuit. All other bridges persist, since those
+pieces each attach at only one point and the component that lost a
+circuit edge remains connected. The bridge count strictly increases.
+If the maximum is zero, every realization is a maximizer.
+
+\section{The minimum without a connectivity assumption}
+
+Let $L=\{v:d_v=1\}$, $\ell=\size L$, $H=V\setminus L$ and
+$D=\max(\{d_v:v\in H\}\cup\{0\})$.
+
+\begin{theorem}\label{minimum}
+The minimum number of bridges is
+\[
+     B_0=\max\left\{\ceil{\ell/2},D+\ell-m\right\}.
+\]
+\end{theorem}
+\begin{proof}
+Let $a$ be the number of edges between $L$ and $H$. Every leaf edge
+is a bridge, so $B\ge(\ell+a)/2$. In particular $2B\ge\ell$.
+The $D$ ends at a largest nonleaf can meet at most $s(H)-D$
+other ends inside $H$. Thus $a\ge 2D-s(H)$, also valid for empty
+$H$. Substitution gives $B\ge D+\ell-m$.
+
+Give each leaf its own block. If $H$ is empty, pair the leaves.
+If $H$ has one vertex, join it to $D$ leaves and pair the rest.
+Here $D\le\ell$ by realizability and the count is $m=B_0$.
+For $\size H=h\ge2$ take the entire set $H$ as a block, with
+\[
+  e=m-B_0=\min\{\floor{s(H)/2},s(H)-D\},
+  \qquad b_H=2B_0-\ell.
+\]
+Both arguments of the minimum are at least $h$, since the smaller
+$h-1$ degrees sum to at least $2(h-1)$. Equation~\eqref{local}
+holds. From $D\le m$ we have $0\le b_H\le\ell$.
+Attach $b_H$ leaves to the block and pair the remaining even number
+of leaves. The construction of Theorem~\ref{spectrum} gives exactly
+$B_0$ bridges, with polynomially many arithmetic operations on
+integers of $O(\log(m+1))$ bits.
+\end{proof}
+
+Thus a minimizing realization can be constructed in polynomial time
+with binary edge multiplicities. Theorem~\ref{spectrum} at $B=B_0$
+describes all the minimizers.
+
+\section{Computing the maximum and the spectrum}
+
+Write $O^*$ to suppress polynomial factors in the binary input size.
+For each nonempty $A\subseteq V$ form
+\[
+  F_A(X,Y,Z)=\sum_b X^{\size A}Y^b Z^{\ind{b>0}},
+\]
+using the admissible weights $b\le n-1$. Larger weights are impossible
+in a forest. For $U\subseteq V$, set $P_U=\sum_{\varnothing\ne A\subseteq U}F_A$.
+The subset zeta transform computes all $P_U$ together. The
+inclusion-exclusion method of Björklund, Husfeldt and
+Koivisto~\cite[Lemma~4 and Theorem~2, p.~552]{bhk} gives the table
+\[
+  Q_S=\sum_{U\subseteq S}(-1)^{\size S-\size U}
+                  \sum_{j=0}^n P_U^j,\qquad S\subseteq V.
+\]
+For fixed $j$, only ordered covers of $S$ survive. At degree $\size S$
+in $X$, a cover has no overlap. The coefficient of
+$X^{\size S}Y^w Z^p$ therefore counts ordered admissible partitions
+of $S$ with weight $w$ and $p$ positive blocks.
+
+Truncate the degrees at $(n,2n-2,n)$ throughout. Each retained
+polynomial has polynomially many coefficients. Their bit lengths,
+including those of intermediate sums, are polynomial since an ordered
+cover consists of at most $n$ weighted subsets, each specified in
+$O(n+\log n)$ bits.
+An inverse subset transform computes all $Q_S$ in $O^*(2^n)$ total
+time. For each $S,w$ retain the largest $p$ with a positive
+coefficient. At $S=V$ and $w=2B$, Theorem~\ref{spectrum} tests $B$.
+Recover a partition by choosing a block with its weight whose
+complement attains the required remaining maximum $p$. Trying
+all blocks at each of at most $n$ stages stays within the time bound.
+
+\paragraph{Repeated degrees.}
+If $c_i$ are the multiplicities of distinct degree values, the time
+and space bound improves to $O^*(\prod_i(1+c_i))$. Index the tables by
+vectors of multiplicities. A vector $u$ has $\prod_i\binom{u_i}{a_i}$
+labeled subsets of type $a\le u$. Thus the forward transform acts
+one coordinate at a time by the matrix $\binom{t}{s}$ for $s\le t$.
+Its inverse has entries $(-1)^{t-s}\binom{t}{s}$ by the binomial
+theorem. Any available labels of the required types work for recovery.
+In particular, the algorithm is polynomial for a fixed number of
+distinct degrees.
+
+\begin{lemma}\label{exchange}
+For nonnegative degrees let $A$ be admissible of weight $b$,
+$x\in A$, $y\notin A$, and
+$d_x\le d_y$. Replacing $x$ by $y$ gives an admissible block of
+weight $b+d_y-d_x$.
+\end{lemma}
+\begin{proof}
+The singleton rule gives the result for $\size A=1$. Otherwise
+keep $e$ unchanged in~\eqref{local}. Both $s$ and $b$ increase
+by $d_y-d_x$, and $M$ increases by at most that amount.
+\end{proof}
+
+\paragraph{Large bridge counts.}
+Fix $0\le k\le n-1$ and ask for counts $B\ge n-1-k$.
+Every feasible partition has at least $B+1$ blocks, including the
+case $B=0$ since $V$ is nonempty. Hence
+\[
+  \sum_A(\size A-1)\le k.
+\]
+Nonsingleton blocks together use at most $2k$ labels. They can
+all be confined to any chosen $\min(n,2k)$ largest entries. Indeed,
+exchange a label outside that set with a larger or equal singleton
+inside it by Lemma~\ref{exchange}. The singleton stays positive, the
+total weight does not change and $p$ cannot decrease. The global
+conditions still hold, so the forest construction guarantees every
+new weight is at most $n-1$. Repetition leaves only forced singletons
+outside the selected set. Keep the original $n$ in the weight bound
+$n-1$ and the degree truncations, since a block can still meet the
+forced singletons. Add their weights and positive count to $w$ and
+$p$ when reading the restricted table. This gives all counts
+in the specified range and a witness for each in $O^*(4^k)$ time.
+
+\section{Can a bridge occur?}
+
+\begin{theorem}\label{cut}
+For any positive degrees, some realization has a bridge if and only
+if $V$ has a partition into two sets such that each set $A$ has odd sum $s(A)=2r+1$ and
+$\max_{v\in A} d_v\le r+1$.
+\end{theorem}
+\begin{proof}
+A cut crossed by just one edge gives the two sets. There are $r$
+edges inside a side of sum $2r+1$, so no vertex on that side has
+degree above $r+1$.
+Conversely, on either side decrement a largest entry by one.
+At most one entry could exceed $r$, and the remaining sum is $2r$.
+Discarding any zeros, Hakimi's Theorem~1 realizes the remaining
+degrees internally. Restore the isolated labels and join the two
+decremented labels by an edge. That edge alone crosses the cut.
+\end{proof}
+
+\paragraph{A pseudopolynomial test.}
+Reserve a label of degree $\Delta$ for one side. The sum on the
+opposite side must be odd and at most $C=2(m-\Delta)+1$, which is
+exactly what is needed for the reserved side. Process the remaining
+degrees in nondecreasing order. Maintain the subset sums up to $C$
+of those processed, starting at $\{0\}$. Before adding an entry $a$,
+test whether some reachable $s$ satisfies
+\[
+          a-1\le s\le C-a,\qquad a+s\equiv1\pmod 2.
+\]
+This tests exactly the opposite sides whose last chosen entry is
+$a$. The algorithm takes $O(n(m-\Delta+1))$ word operations after
+sorting and $O(m-\Delta+1)$ words. Entries larger than $(C+1)/2$
+can be skipped.
+
+\begin{lemma}\label{partition}
+Take two labeled vertices of degree $2K+1$ and other vertices of
+positive even degrees summing to $4K$, for $K\ge0$. Every realization
+has at most one bridge. One is attainable exactly when some subset
+of the even degrees sums to $2K$.
+\end{lemma}
+\begin{proof}
+The odd sums of Theorem~\ref{cut} separate the two odd vertices.
+Each side needs sum at least $4K+1$, hence exactly that amount.
+This gives the subset. Conversely, for such a split join each even
+vertex to the odd vertex on its side with its prescribed multiplicity
+and join the odd vertices by a single edge.
+
+For uniqueness within any realization containing a bridge, consider
+the same cut. Each side has $2K$ internal edges. Its odd vertex must
+use the bridge and be incident to every internal edge to attain
+$2K+1$. Each even vertex thus has at least two parallel edges to that
+odd vertex. No further bridge exists.
+\end{proof}
+
+\begin{complexity}
+Testing whether the maximum is positive is weakly NP-complete.
+Unless $\mathrm{P}=\mathrm{NP}$, no polynomial algorithm always
+returns a realization attaining a positive fraction of the optimum
+when the optimum is positive.
+\end{complexity}
+\begin{proof}
+Reduce \textsc{Partition}~\cite[problem 20, p.~97]{karp}. Taking
+absolute values and discarding zeros preserves the existence of
+signs making the sum zero. Double the positive values to obtain a
+list $a_i$ of even total $2K$. Use even degrees $2a_i$ in
+Lemma~\ref{partition}. All degrees are at most the half-sum $4K+1$.
+By the lemma, the maximum is exactly zero or one according as the
+instance is negative or positive. The two sides of Theorem~\ref{cut}
+certify a positive answer, and its algorithm is pseudopolynomial.
+Any positive approximation guarantee would distinguish the cases
+by testing the returned graph for a bridge.
+\end{proof}
+
+\section{Strong hardness of the general threshold}
+
+The preceding reduction uses the size of the numbers. For the
+general threshold, strong hardness holds even with large minimum
+degree and without repetitions.
+
+\begin{lemma}\label{matching}
+Let $q\ge1$. Use one center of degree $q$ and a set $T$ of $3q$
+degree values, all above $8q$ with pairwise differences in absolute
+value above $8q$. Let $Z$ consist of the odd values in $T$. Suppose
+\[
+      \size Z=q,\qquad \sum_{v\in T}v+q=2\sum_{z\in Z}z.
+\]
+Some realization of these degrees has at least $q$ bridges
+if and only if $T$ partitions into triples $\{a,b,a+b+1\}$ with
+$a,b$ even.
+\end{lemma}
+\begin{proof}
+Take a feasible partition for $B\ge q$. Since $n=3q+1$, we have
+$B\le3q$ and each weight is at most $6q$ by the sum alone. A block
+outside the center's block must use at least three labels. Indeed,
+a singleton weight is too large, and on two vertices all internal
+edges are parallel, so their degree difference is bounded by the
+block weight.
+
+There are at least $q+1$ positive blocks. This forces the center to
+be a singleton, with $q$ triples accounting for all remaining
+labels. Thus $B=q$. The center takes weight $q$, so every triple
+has weight one. Each triple has odd sum and hence contains an odd
+target. Since $\size Z=q$, each contains exactly one. In a triple
+$\{a,b,z\}$ the target obeys $z\le a+b+1$ by~\eqref{local}.
+Summing gives equality by the total in the hypothesis. Each inequality
+must therefore be tight.
+
+Conversely, join each target $a+b+1$ to the vertices of degrees
+$a,b$ with multiplicities $a,b$, and to the center by one edge.
+Exactly the $q$ center edges are bridges.
+\end{proof}
+
+\begin{complexity}
+Deciding whether a realization has at least a specified number of
+bridges is strongly NP-complete, even for distinct degrees of
+minimum $(n-1)/3$. The same hardness holds for connected realizations.
+\end{complexity}
+\begin{proof}
+A block index per label and a weight at most $n-1$ per block give
+a polynomial certificate by Theorem~\ref{spectrum}. For a connected
+realization the forest must be a tree, so a partition with total
+$2B$ must have exactly $B+1$ blocks, all positive if $B>0$.
+The forest construction then automatically gives a tree.
+
+Hulett, Will and Woeginger~\cite[Corollary~8 in the accepted
+manuscript]{hww} prove strong NP-hardness of \textsc{Numerical
+Matching with Target Sums} for three lists of $q$ positive integers
+$x_i,y_i,z_i$, all $3q$ pairwise distinct, satisfying
+$\sum_i(x_i+y_i)=\sum_i z_i$. Their graph optimization concerns
+the number of distinct adjacent pairs, which counts a pair once at
+any positive multiplicity.
+
+Put $n=3q+1$, $F=10n$. In addition to the center of degree $q$,
+take the degrees
+\[
+   F(4x_i+1),\qquad F(4y_i+3),\qquad F(4z_i+4)+1.
+\]
+The three classes use distinct residues before scaling, so the
+gaps are at least $F-1$. The targets are the odd entries and their
+sum equals the sum of the even entries plus $q$. All entries,
+including the center, are at most the target sum, which is the
+half-sum of the full list. Thus these are realizable instances.
+
+In the triples of Lemma~\ref{matching}, subtract one from the target
+and divide the equality by $F$. Each summand has residue one or
+three modulo four, and their sum is divisible by four. Hence the
+summands are from different classes. The equality is equivalent
+to $x_i+y_j=z_k$. A matching gives the connected realization in the
+lemma. All new numbers are polynomially bounded whenever the original
+ones are, proving strong NP-hardness.
+\end{proof}
+
+\section*{Verification scope}
+The Lean development proves the numbered statements using edge lists
+with multiplicity. It tests cuts by Boolean colorings. Lemma~\ref{core}
+uses one edge at a time in the large-degree reduction in Lean. The
+running times, complexity reductions, attribution to prior work and
+observation on connected maximizers are arguments in the manuscript.
+The accompanying computations compare the partition test with
+exhaustive edge-multiplicity enumeration and check reconstructed
+realizations by deleting individual edge copies.
+
+\begin{thebibliography}{9}
+\bibitem{hak} S. L. Hakimi.
+On realizability of a set of integers as degrees of the vertices of a
+linear graph. I.
+\emph{Journal of the Society for Industrial and Applied Mathematics}
+\textbf{10} (1962), 496–506. \doi{10.1137/0110037}.
+
+\bibitem{ctm} X. Cao, Y. Tian and J. Meng.
+\href{https://combinatorialpress.com/article/ars/Volume\%20127/volume-127-paper-1.pdf}{Construction
+of super edge-connected multigraphs with prescribed degrees}.
+\emph{Ars Combinatoria} \textbf{127} (2016), 3–13.
+Lemma~2.3 and Theorem~2.4, p.~6.
+
+\bibitem{do} P. Dankelmann and O. Oellermann.
+\href{https://combinatorialpress.com/article/ars/Volume\%20077/volume-77-paper-14.pdf}{Degree
+sequences of optimally edge-connected multigraphs}.
+\emph{Ars Combinatoria} \textbf{77} (2005), 161–168.
+Definition (2), p.~162 and Theorem~1, p.~163.
+
+\bibitem{bhk} A. Björklund, T. Husfeldt and M. Koivisto.
+Set partitioning via inclusion-exclusion.
+\emph{SIAM Journal on Computing} \textbf{39} (2009), 546–563.
+\doi{10.1137/070683933}.
+
+\bibitem{karp} R. M. Karp.
+Reducibility among combinatorial problems.
+In R. E. Miller and J. W. Thatcher (eds.),
+\emph{Complexity of Computer Computations}, Plenum Press, 1972,
+85–103. \doi{10.1007/978-1-4684-2001-2_9}.
+
+\bibitem{hww} H. Hulett, T. G. Will and G. J. Woeginger.
+Multigraph realizations of degree sequences: Maximization is easy,
+minimization is hard.
+\emph{Operations Research Letters} \textbf{36} (2008), 594–596.
+\doi{10.1016/j.orl.2008.05.004}.
+\href{https://cedric.cnam.fr/\string~bentzc/INITREC/Files/CP7.pdf}{Accepted manuscript},
+§3, Corollary~8.
+\end{thebibliography}
+\end{document}
