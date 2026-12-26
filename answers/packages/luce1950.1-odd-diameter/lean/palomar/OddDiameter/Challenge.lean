@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
@@ -69,6 +70,27 @@ def excess (G : V → Finset V) : ℕ := ∑ v, load G v
 
 noncomputable def branches (G : V → Finset V) := univ.filter (Branch G)
 
+/-- The flower size with the saving at a subdivided triangle. -/
+def oddMinimum (k m : ℕ) :=
+  m + (m-3)/k - if k%3 = 0 ∧ m = 4*k+3 then 1 else 0
+
+namespace Triangle
+
+abbrev Edge := {e : Fin 3 × Fin 3 // e.1 ≠ e.2}
+
+abbrev Vertex (s : ℕ) := Fin 3 ⊕ (Edge × Fin s)
+
+def exits (v : Fin 3) : Finset Edge := univ.filter (fun e => e.val.1 = v)
+
+def point (s : ℕ) (e : Edge) (i : ℕ) : Vertex s :=
+  if h : i < s then .inr (e, ⟨i, h⟩) else .inl e.val.2
+
+def graph (s : ℕ) : Vertex s → Finset (Vertex s) :=
+  Sum.elim (fun v => (exits v).image fun e => point s e 0)
+    (fun p => {point s p.1 (p.2.val+1)})
+
+end Triangle
+
 end OddDiameter
 
 open OddDiameter
@@ -79,8 +101,20 @@ variable {m n k : ℕ}
 
 theorem attain (hk : 2 ≤ k) (hm : 2*k+1 < m) :
     ∃ (W : Type) (_ : Fintype W) (A : W → Finset W),
-      Fintype.card W = m ∧ (∀ a, a ∉ A a) ∧ Within A (2*k+1) ∧
+      Fintype.card W = m ∧ (∀ a, a ∉ A a) ∧ Within A (2*k+1) ∧ ¬ Ordinary A (2*k) ∧
       size A = m + (m-3)/k ∧ HasRun A k := by sorry
+
+theorem triangle_attains (hk : 2 ≤ k) (he : k%3 = 0) :
+    let s := 2*k/3
+    Fintype.card (Triangle.Vertex s) = 4*k+3 ∧
+      (∀ v, v ∉ Triangle.graph s v) ∧ Within (Triangle.graph s) (2*k+1) ∧
+      ¬ Ordinary (Triangle.graph s) (2*k) ∧
+      size (Triangle.graph s) = oddMinimum k (4*k+3) := by sorry
+
+theorem minimum_attained (hk : 2 ≤ k) (hm : 2*k+1 < m) :
+    ∃ (W : Type) (_ : Fintype W) (A : W → Finset W),
+      Fintype.card W = m ∧ (∀ a, a ∉ A a) ∧ Within A (2*k+1) ∧
+      ¬ Ordinary A (2*k) ∧ size A = oddMinimum k m := by sorry
 
 variable {V : Type*} [Fintype V] {G : V → Finset V} {x y b c w : V}
 
@@ -134,5 +168,23 @@ theorem optimal_runs (hk : 2 ≤ k) (h : Budget G (2*k+1))
     (hb : 2*k*(2*k+2)*moore (2*k+2) (2*k+1) ≤ Fintype.card V)
     (hp : size G ≤ Fintype.card V + (Fintype.card V - 3)/k) :
     (HasRun G k ∨ HasRun (rev G) k) ∧ ¬ HasRun G (k+2) ∧ ¬ HasRun (rev G) (k+2) := by sorry
+
+theorem below_flower (hk : 2 ≤ k) (h : Budget G (2*k+1)) (hm : 2*k+1 < Fintype.card V)
+    (hp : size G < Fintype.card V + (Fintype.card V - 3)/k) :
+    k%3 = 0 ∧ Fintype.card V = 4*k+3 ∧ size G = Fintype.card V+3 := by sorry
+
+theorem minimum_lower (hk : 2 ≤ k) (h : Budget G (2*k+1)) (hm : 2*k+1 < Fintype.card V) :
+    oddMinimum k (Fintype.card V) ≤ size G := by sorry
+
+theorem below_flower_unique (hk : 2 ≤ k) (h : Budget G (2*k+1)) (hm : 2*k+1 < Fintype.card V)
+    (hp : size G < Fintype.card V + (Fintype.card V - 3)/k) :
+    ∃ f : Triangle.Vertex (2*k/3) ≃ V,
+      ∀ u v, v ∈ Triangle.graph (2*k/3) u ↔ f v ∈ G (f u) := by sorry
+
+theorem exceptional_unique (hk : 2 ≤ k) (h : Budget G (2*k+1))
+    (he : k%3 = 0) (hm : Fintype.card V = 4*k+3)
+    (hp : size G = oddMinimum k (Fintype.card V)) :
+    ∃ f : Triangle.Vertex (2*k/3) ≃ V,
+      ∀ u v, v ∈ Triangle.graph (2*k/3) u ↔ f v ∈ G (f u) := by sorry
 
 end OddDiameterChallenge

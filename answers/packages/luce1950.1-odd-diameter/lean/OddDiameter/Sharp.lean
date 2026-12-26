@@ -1,6 +1,6 @@
 module
 
-public import OddDiameter.Flower
+public import OddDiameter.Distances
 
 @[expose] public section
 
@@ -26,7 +26,7 @@ end Flower
 
 theorem attain (hk : 2 ≤ k) (hm : 2*k+1 < m) :
     ∃ (W : Type) (_ : Fintype W) (A : W → Finset W),
-      Fintype.card W = m ∧ (∀ a, a ∉ A a) ∧ Within A (2*k+1) ∧
+      Fintype.card W = m ∧ (∀ a, a ∉ A a) ∧ Within A (2*k+1) ∧ ¬ Ordinary A (2*k) ∧
       size A = m + (m-3)/k ∧ HasRun A k := by
   let q := (m-3)/k - 1
   let a := (m-3)%k + 1
@@ -48,7 +48,17 @@ theorem attain (hk : 2 ≤ k) (hm : 2*k+1 < m) :
     unfold a
     omega
   refine ⟨Flower.Vertex D, inferInstance, Flower.graph D, (Flower.order D).trans hm',
-    Flower.simple hp, Flower.within (by omega) none hd hu, ?_, ?_⟩
+    Flower.simple hp, Flower.within (by omega) none hd hu, ?_, ?_, ?_⟩
+  · by_cases hq : q = 0
+    · have h₁ : a = k := by
+        have h₂ := Flower.total q k a
+        change (∑ i, Flower.lengths q k a i) + 1 = m at hm'
+        rw [h₂, hq, zero_mul] at hm'
+        omega
+      exact Flower.exact_distance (D := D) (d := none) (a := some none)
+        (by omega : 1 ≤ k) hd h₁ (by simp)
+    exact Flower.exact_distance (D := D) (d := none) (a := some (some ⟨0, by omega⟩))
+      (by omega : 1 ≤ k) hd rfl (by simp)
   · rw [Flower.arc_count hp, Fintype.card_option, Fintype.card_option, Fintype.card_fin]
     omega
   · exact ⟨_, _, Flower.follow D none (s := 0) (t := k) (by omega)⟩

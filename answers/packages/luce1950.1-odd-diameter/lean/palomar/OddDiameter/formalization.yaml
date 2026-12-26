@@ -1,10 +1,11 @@
 version: v0.4
 project:
   name: Minimum size of digraphs with odd diameter
-  description: For a positive diameter budget 2k+1 with k ≥ 2 on m > 2k+1 vertices, a flower has m+floor((m−3)/k)
-    arcs. A k-run in either orientation forces this lower bound. It also holds at diameter five without
-    a run hypothesis and at sufficiently large orders for fixed k. Quantitative stability takes the form
-    of a packing of disjoint runs. The ordinary results apply for m > 2k+2.
+  description: At positive diameter 2k+1 with k ≥ 2 on m > 2k+1 vertices, the minimum size is m+floor((m−3)/k),
+    with a saving of one arc exactly when m = 4k+3 and k is divisible by three. The unique exceptional
+    minimizer up to isomorphism is a uniformly subdivided bidirected triangle. The same result holds for
+    ordinary diameter when m > 2k+2, and for both upper budgets. A packing of disjoint runs gives quantitative
+    stability.
   authors:
   - Formal Network Science
   license: Apache-2.0
@@ -63,10 +64,9 @@ sources:
   note: Proposed optimality of the stated bound with a bounded additive term.
 related_formalizations: []
 status:
-  scope: The targets cover positive and ordinary budgets in the ranges on page 1. They include flower
-    attainment, the lower bound under a k-run in either orientation, a branch imbalance bound and the
-    full diameter-five minimum, the packing estimate and the exact large-order minimum. For shorter runs
-    at general orders, the manuscript gives the sharp lower bound and characterizes the exceptional graph.
+  scope: The targets cover the sharp minimum for positive and ordinary budgets in the ranges on page 1,
+    attainment at exact diameter, and the unique isomorphism class at the exceptional orders. They include
+    the run bound, a branch imbalance inequality for diameter five and the quantitative packing estimate.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -78,7 +78,7 @@ automation:
     tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
       review. See CREDITS.md in the answer package.
     cost:
-      wall_time: about an hour
+      wall_time: about two hours
       spend_usd: not tracked
       hardware: local machine
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
@@ -88,9 +88,13 @@ automation:
     The project name denotes the collection.
 fidelity:
   divergences:
-  - The budget is either positive or ordinary with m > n+1. Lower bounds that assume m > n state this
-    explicitly. Budgets permit smaller diameters. In the existence theorem attainment is formulated with
-    an upper budget. The precise diameter of the flower follows from the two largest petals in the manuscript.
+  - Within requires positive walks on the diagonal. Ordinary permits empty walks. Budget allows either
+    Within or Ordinary with m > n+1. The main lower bound requires m > n and allows loops. The loopless
+    constructions meet the positive budget n and fail the ordinary budget n−1, giving equality under both
+    conventions.
+  - The short-run proof doubles costs and isolates a terminal of outdegree two with both successors of
+    outdegree one. A direct subtree count there gives excess three. The isomorphism target uses a bijection
+    preserving adjacency in both directions.
   - Runs are measured by steps out of univalent vertices. A packing is indexed by the last vertex of outdegree
     one on each chosen run. The terminal reached one step later may be shared. The stability target constructs
     a packing and clears the denominator T. It applies under the budget convention on page 1.
@@ -107,7 +111,18 @@ alignment:
     lean: OddDiameterChallenge.attain
     module: OddDiameter.Solution
     status: proved
-    note: A loopless flower of the required order and size meets the positive budget and has a k-run.
+    note: A loopless flower of the required order and size has a k-run and exact diameter under both conventions.
+  - source: Theorem 1, triangle
+    lean: OddDiameterChallenge.triangle_attains
+    module: OddDiameter.Solution
+    status: proved
+    note: The uniformly subdivided bidirected triangle attains the exceptional minimum with exact diameter.
+  - source: Theorem 1, attainment
+    lean: OddDiameterChallenge.minimum_attained
+    module: OddDiameter.Solution
+    status: proved
+    note: For every order in the stated range a loopless graph attains the indicated minimum at exact
+      diameter under both conventions.
   - source: Equation (2)
     lean: OddDiameterChallenge.run_bound
     module: OddDiameter.Solution
@@ -155,7 +170,7 @@ alignment:
     module: OddDiameter.Solution
     status: proved
     note: The large-order lower bound follows from the packing estimate and the k-run case.
-  - source: Theorem 1, minimum
+  - source: Theorem 1, special ranges
     lean: OddDiameterChallenge.optimum
     module: OddDiameter.Solution
     status: proved
@@ -166,5 +181,25 @@ alignment:
     status: proved
     note: At large orders flower size or less forces a k-run in some orientation and excludes (k+2)-runs
       in both.
+  - source: Theorem 1, exceptional parameters
+    lean: OddDiameterChallenge.below_flower
+    module: OddDiameter.Solution
+    status: proved
+    note: Beating the flower forces the exceptional order and congruence and gives excess three.
+  - source: Theorem 1, minimum
+    lean: OddDiameterChallenge.minimum_lower
+    module: OddDiameter.Solution
+    status: proved
+    note: The minimum formula is a lower bound for every graph within the budget.
+  - source: Theorem 1, structure
+    lean: OddDiameterChallenge.below_flower_unique
+    module: OddDiameter.Solution
+    status: proved
+    note: Every graph beating the flower is isomorphic to the uniformly subdivided bidirected triangle.
+  - source: Theorem 1, uniqueness
+    lean: OddDiameterChallenge.exceptional_unique
+    module: OddDiameter.Solution
+    status: proved
+    note: At an exceptional order every minimizer is isomorphic to the triangle.
 acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
   background results.

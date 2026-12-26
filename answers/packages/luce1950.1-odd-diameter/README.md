@@ -40,6 +40,6 @@ python3 -B checks/verify.py
 python3 -B checks/replay.py
 ```
 
-The [Lean project](lean) checks flower attainment, the lower bound with a $k$-run in either orientation, the diameter-five result, quantitative stability and the large-order minimum. The [report](docs/REPORT.md) separates those targets from the shorter-run and exceptional arguments in the manuscript.
+The [Lean project](lean) proves the sharp minimum in both ranges. It constructs loopless minimizers at exact diameter and gives an adjacency-preserving bijection for the exceptional case. The lower bound allows loops. The [report](docs/REPORT.md) maps the manuscript to the formal proof, including the quantitative packing estimate and the degree correction at diameter five.
 
 The [archive](submission.zip) contains the project at its root. Extract it into an empty directory. [Solution](lean/palomar/OddDiameter/Solution.lean) imports the proof library independently of the statement placeholders. [Replay](checks/replay.py) assumes a trusted build, audits axiom use and compares fresh Challenge and Solution exports with Lean, Nanoda and verified Con-Ron. See [credits](CREDITS.md) for roles.

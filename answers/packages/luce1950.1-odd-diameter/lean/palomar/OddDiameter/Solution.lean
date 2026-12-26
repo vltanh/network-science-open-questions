@@ -1,6 +1,6 @@
 module
 
-public import OddDiameter.Sharp
+public import OddDiameter.Main
 
 public section
 
@@ -13,9 +13,23 @@ variable {m n k : ℕ}
 
 theorem attain (hk : 2 ≤ k) (hm : 2*k+1 < m) :
     ∃ (W : Type) (_ : Fintype W) (A : W → Finset W),
-      Fintype.card W = m ∧ (∀ a, a ∉ A a) ∧ Within A (2*k+1) ∧
+      Fintype.card W = m ∧ (∀ a, a ∉ A a) ∧ Within A (2*k+1) ∧ ¬ Ordinary A (2*k) ∧
       size A = m + (m-3)/k ∧ HasRun A k := by
   exact OddDiameter.attain hk hm
+
+theorem triangle_attains (hk : 2 ≤ k) (he : k%3 = 0) :
+    let s := 2*k/3
+    Fintype.card (Triangle.Vertex s) = 4*k+3 ∧
+      (∀ v, v ∉ Triangle.graph s v) ∧ Within (Triangle.graph s) (2*k+1) ∧
+      ¬ Ordinary (Triangle.graph s) (2*k) ∧
+      size (Triangle.graph s) = oddMinimum k (4*k+3) := by
+  exact OddDiameter.triangle_attains hk he
+
+theorem minimum_attained (hk : 2 ≤ k) (hm : 2*k+1 < m) :
+    ∃ (W : Type) (_ : Fintype W) (A : W → Finset W),
+      Fintype.card W = m ∧ (∀ a, a ∉ A a) ∧ Within A (2*k+1) ∧
+      ¬ Ordinary A (2*k) ∧ size A = oddMinimum k m := by
+  exact OddDiameter.minimum_attained hk hm
 
 variable {V : Type*} [Fintype V] {G : V → Finset V} {x y b c w : V}
 
@@ -80,5 +94,27 @@ theorem optimal_runs (hk : 2 ≤ k) (h : Budget G (2*k+1))
     (hp : size G ≤ Fintype.card V + (Fintype.card V - 3)/k) :
     (HasRun G k ∨ HasRun (rev G) k) ∧ ¬ HasRun G (k+2) ∧ ¬ HasRun (rev G) (k+2) := by
   exact OddDiameter.optimal_runs hk h hb hp
+
+theorem below_flower (hk : 2 ≤ k) (h : Budget G (2*k+1)) (hm : 2*k+1 < Fintype.card V)
+    (hp : size G < Fintype.card V + (Fintype.card V - 3)/k) :
+    k%3 = 0 ∧ Fintype.card V = 4*k+3 ∧ size G = Fintype.card V+3 := by
+  exact OddDiameter.below_flower hk h hm hp
+
+theorem minimum_lower (hk : 2 ≤ k) (h : Budget G (2*k+1)) (hm : 2*k+1 < Fintype.card V) :
+    oddMinimum k (Fintype.card V) ≤ size G := by
+  exact OddDiameter.minimum_lower hk h hm
+
+theorem below_flower_unique (hk : 2 ≤ k) (h : Budget G (2*k+1)) (hm : 2*k+1 < Fintype.card V)
+    (hp : size G < Fintype.card V + (Fintype.card V - 3)/k) :
+    ∃ f : Triangle.Vertex (2*k/3) ≃ V,
+      ∀ u v, v ∈ Triangle.graph (2*k/3) u ↔ f v ∈ G (f u) := by
+  exact OddDiameter.below_flower_unique hk h hm hp
+
+theorem exceptional_unique (hk : 2 ≤ k) (h : Budget G (2*k+1))
+    (he : k%3 = 0) (hm : Fintype.card V = 4*k+3)
+    (hp : size G = oddMinimum k (Fintype.card V)) :
+    ∃ f : Triangle.Vertex (2*k/3) ≃ V,
+      ∀ u v, v ∈ Triangle.graph (2*k/3) u ↔ f v ∈ G (f u) := by
+  exact OddDiameter.exceptional_unique hk h he hm hp
 
 end OddDiameterChallenge
