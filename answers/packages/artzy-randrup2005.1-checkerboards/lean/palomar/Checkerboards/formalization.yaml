@@ -1,0 +1,146 @@
+version: v0.4
+project:
+  name: Checkerboard switches with forbidden cells
+  description: The number of checkerboard switches in a binary matrix is the number of directed four-cycles
+    in its bipartite tournament. A bound using the column margins and row disagreements applies to arbitrary
+    sets of allowed cells. It gives an edit estimate in the unrestricted case. On an N by N board with
+    forbidden diagonal the maximum is floor(N²/4) times floor((N−2)²/4). Balanced divisions attain it.
+    A mixed pair forces a quantitative deficit for N at least six.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.SI
+  msc2020:
+  - 05C35
+  - 05B20
+  - 05C20
+  - 60J10
+sources:
+- title: Checkerboard switches with forbidden cells
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: Generating uniformly distributed random networks
+  authors:
+  - Y. Artzy-Randrup
+  - L. Stone
+  id: https://doi.org/10.1103/PhysRevE.72.056708
+  location: Sections III and IV, equation (6), note [24], pp. 056708-2, 056708-4 and 056708-7
+  relationship: background
+  note: Checkerboard units, the square conjecture, holding probabilities and the proposal restriction
+    for networks without self-loops.
+- title: On the Distribution of 4-Cycles in Random Bipartite Tournaments
+  authors:
+  - J. W. Moon
+  - L. Moser
+  id: https://doi.org/10.4153/CMB-1962-002-0
+  location: Theorem 1, pp. 5–7
+  relationship: background
+  note: The published sharp rectangular maximum, including odd dimensions.
+- title: Unbiased degree-preserving randomization of directed binary networks
+  authors:
+  - E. S. Roberts
+  - A. C. C. Coolen
+  id: https://doi.org/10.1103/PhysRevE.85.046103
+  location: Section II.C, equations (8)–(10)
+  relationship: background
+  note: The square and triangle mobilities of a directed network.
+related_formalizations: []
+status:
+  scope: Arbitrary finite rectangular binary matrices with a Boolean mask. The unrestricted maximum, equality,
+    quantitative estimate, and edit bound apply to the dimensions in the individual targets. The loopless
+    maximum applies from order four and the mixed-pair estimate from order five. Lean proves the loopless
+    equality condition from order six. The unrestricted second maximum, small-order equality cases, description
+    by minority sets and spectral consequences are arguments in the manuscript.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about 20 minutes
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences: The mask selects legal cells. Row and column labels are distinct types for general matrices.
+    For a forbidden diagonal the labels come from the same finite index set. The diagonal values are ignored,
+    so they can be fixed at zero. The checkerboard count uses one orientation per selected column and
+    an unordered row pair, counting a switch only once. The unrestricted threshold has the odd correction
+    of Moon and Moser.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The source question and bipartite tournament theorem were checked against the articles. A separate
+    automated review considered the statements and arguments. Enumeration of legal rectangles tests the
+    constructions and small orders independently. The draft has not undergone human peer review.
+alignment:
+  namespace: CheckerboardsChallenge
+  statements:
+  - source: Section 1, integer bound
+    lean: CheckerboardsChallenge.floor_formula
+    module: Checkerboards.Solution
+    status: proved
+    note: The product of the two balanced class sizes is the floor of the squared order divided by four.
+  - source: Theorem 1
+    lean: CheckerboardsChallenge.masked
+    module: Checkerboards.Solution
+    status: proved
+    note: The column margin controls the count and the weighted variation in row-pair disagreements.
+  - source: Theorem 2, upper bound
+    lean: CheckerboardsChallenge.rectangle
+    module: Checkerboards.Solution
+    status: proved
+    note: Sharp upper bound on the count for any dimensions.
+  - source: Theorem 2, construction
+    lean: CheckerboardsChallenge.rectangle_attained
+    module: Checkerboards.Solution
+    status: proved
+    note: The balanced block construction attains the bound.
+  - source: Theorem 2, equality
+    lean: CheckerboardsChallenge.rectangle_equality
+    module: Checkerboards.Solution
+    status: proved
+    note: For both dimensions at least two, equality is equivalent to the split property.
+  - source: Theorem 3
+    lean: CheckerboardsChallenge.stability
+    module: Checkerboards.Solution
+    status: proved
+    note: The edit cost to an XOR of row and column bits is bounded by the checkerboard deficit.
+  - source: Theorem 5, upper bound
+    lean: CheckerboardsChallenge.loopless
+    module: Checkerboards.Solution
+    status: proved
+    note: The upper bound excludes diagonal cells and permits opposite arcs.
+  - source: Theorem 5, construction
+    lean: CheckerboardsChallenge.loopless_attained
+    module: Checkerboards.Solution
+    status: proved
+    note: Using the same division for rows and columns gives the sharp number of legal switches.
+  - source: Lemma 4
+    lean: CheckerboardsChallenge.loopless_gap
+    module: Checkerboards.Solution
+    status: proved
+    note: A mixed pair gives the quantitative loss from the column bound.
+  - source: Theorem 5, equality
+    lean: CheckerboardsChallenge.loopless_equality
+    module: Checkerboards.Solution
+    status: proved
+    note: For order at least six the mixed-pair loss forces a split at equality.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
