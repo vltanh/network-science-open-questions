@@ -1,0 +1,388 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.98in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+\newtheorem*{runnerup}{Second maximum}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\all}{\mathrm{all}}
+\newcommand{\off}{\mathrm{off}}
+\newcommand{\xor}{\oplus}
+\begin{document}
+\paper{Checkerboard switches with forbidden cells}{%
+The unrestricted maximum number of checkerboards in a binary matrix
+is the directed four-cycle bound of Moon and Moser. Which switches
+remain possible when a network forbids loops? For an $N\times N$
+matrix with forbidden diagonal, the sharp maximum is
+$\floor{N^2/4}\floor{(N-2)^2/4}$. The proof gives a quantitative gap
+for matrices without a complementary row structure. A bound for
+arbitrary sets of forbidden cells controls both the column margins
+and the variation in pairs of rows. For unrestricted matrices it
+gives an edit estimate and the second-largest count.}
+
+\section{The switching question}
+A checkerboard occupies an unordered pair of rows and an unordered
+pair of columns. It has one of the patterns
+\[
+ \begin{pmatrix}1&0\\0&1\end{pmatrix}
+ \qquad\text{or}\qquad
+ \begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+Switching between them preserves every row and column sum. Distinct
+rectangles change distinct sets of entries, so the count equals the
+number of neighbors under one switch. A set of forbidden cells is
+fixed throughout. A legal switch uses only allowed cells.
+
+Artzy-Randrup and Stone~\cite[§IV, p.~056708-4]{ars} conjecture
+$(N/2)^4$ as the unrestricted maximum for square matrices. The
+display has no restriction to even orders. Orient the complete
+bipartite graph on the row and column labels from row to column at
+a one and from column to row at a zero. Its directed four-cycles are
+exactly the checkerboards. Write
+\[
+ h_t=\floor{t/2},\qquad f(t)=h_t(t-h_t)=\floor{t^2/4}.
+\]
+Moon and Moser~\cite[Theorem 1, p.~7]{mm} give the sharp bound
+$f(m)f(n)$ for an $m\times n$ bipartite tournament, including the
+adjustments for odd dimensions. This settles the conjecture for even
+$N$ and gives $(N^2-1)^2/16$ for odd $N$.
+
+Note~[24] of~\cite{ars} restricts the proposals for networks without
+self-loops. If the row and column labels are the same vertices, both
+chosen rows must be distinct from both chosen columns. Equivalently
+the diagonal is forbidden. Roberts and Coolen~\cite[§II.C, eqs.~(8)–(10)]{rc}
+count these square swaps in a given network and consider mobility
+including triangle swaps. The extremum here concerns the square
+swaps alone, with arbitrary off-diagonal binary entries. Opposite
+arcs are allowed. The extrema range over the possible margins.
+
+\section{A bound for arbitrary forbidden cells}
+Let $G$ be the set of allowed cells of an $m\times n$ matrix $M$.
+Write $C_G$ for its legal checkerboard count. For rows $i\ne j$ use
+only columns allowed in both rows. Let $a_{ij}$ count the columns
+displaying $(1,0)$ in that order and let
+$d_{ij}=a_{ij}+a_{ji}$. For each column $c$, write $s_c,t_c$ for
+the numbers of allowed ones and zeros. Suppose each pair of rows
+has at most $q$ common allowed columns. Define
+\[
+ B=\sum_c s_ct_c,\qquad
+ D_q=\sum_{i<j}d_{ij}(q-d_{ij}).
+\]
+
+\begin{theorem}\label{mask}
+For every such mask and matrix,
+\[
+             4q C_G+(q-1)D_q\le 4f(q)B.
+\]
+\end{theorem}
+\begin{proof}
+A checkerboard on $i,j$ uses one column of each orientation, and
+$\sum_{i<j} d_{ij}=B$ by counting disagreements column by column.
+Fix a pair, put $a=a_{ij}$, $b=a_{ji}$, $d=a+b$. It suffices to show
+\begin{equation}\label{loss}
+       4 f(q)d-4qab\ \ge\ (q-1)d(q-d).
+\end{equation}
+At $d=q$ use $ab\le f(q)$. At $d<q$, the inequalities
+$4ab\le d^2$ and $4f(q)\ge q^2-1$ give a lower bound of
+$qd(q-d)-d$ on the left. Since $q-d\ge1$, this proves~\eqref{loss}.
+Sum over the pairs.
+\end{proof}
+
+In particular, when $q>1$ a pair with $0<d_{ij}<q$ contributes at
+least $(q-1)^2$ to the loss in Theorem~\ref{mask}. Call such a pair
+\emph{mixed}. When all pairs have exactly $q$ common allowed columns,
+a pair that is not mixed agrees everywhere on those columns or
+disagrees everywhere.
+
+\section{The unrestricted case}
+A \emph{split} for a given mask and $q$ is a division of the rows into
+two classes whose sizes differ by at most one. Within a class, rows
+agree on every common allowed column. Across classes, rows are
+complementary on every common allowed column and
+$a_{ij}a_{ji}=f(q)$.
+
+\begin{theorem}\label{free}
+The unrestricted count $C_\all$ satisfies $C_\all\le f(m)f(n)$.
+Balanced row and column divisions, with ones where the class bits
+differ, attain equality. For $m,n\ge2$, equality holds exactly for
+a split with $q=n$.
+\end{theorem}
+\begin{proof}
+A zero dimension gives zero switches. Otherwise take $q=n$ in
+Theorem~\ref{mask} and use $s_ct_c\le f(m)$. A matrix of the stated
+form has $f(m)$ crossing row pairs, each with weight
+$a_{ij}a_{ji}=f(n)$.
+
+At equality for $m,n\ge2$, no row pair is mixed. All rows are copies
+or complements of the first. If $x$ rows are copies and the first
+row has $y$ ones, the count is $x(m-x)y(n-y)$. Both factors must be
+maximal, giving the split. Conversely the split has the required
+number of checkerboards.
+\end{proof}
+
+\begin{theorem}\label{edit}
+For $m\ge1$ and $n\ge2$, put $L=f(m)f(n)-C_\all$.
+There exist row bits $r_i$ and column bits $c_j$ such that the
+number $E$ of entries differing from $r_i\xor c_j$ satisfies
+\[
+                         m(n-1)E\le16L .
+\]
+Here $\xor$ denotes addition modulo two.
+\end{theorem}
+\begin{proof}
+Fix a row $i$ as a template and replace each row by the nearer of
+that template and its complement. The number of changes in row
+$j$ is $\min(d_{ij},n-d_{ij})$, taking $d_{ii}=0$. Multiplying this
+quantity by $n$ gives at most $2d_{ij}(n-d_{ij})$. Summing over
+ordered pairs and choosing the best template gives $nmE\le4D_n$.
+Theorem~\ref{mask} yields $(n-1)D_n\le4nL$.
+\end{proof}
+
+The scale in Theorem~\ref{edit} cannot improve in general.
+Changing one cell in a balanced block matrix of even dimensions
+loses $mn/4$ checkerboards and requires one edit to restore the form
+$r_i\xor c_j$. Indeed all rectangles in such a matrix have even
+parity, so those meeting the changed cell have odd parity afterwards.
+
+\subsection*{The first gap}
+\begin{runnerup}
+For $m,n\ge2$, let $\lambda_t=1$ for even $t$ and $2$ for odd $t$.
+The largest count strictly below $f(m)f(n)$ is
+\[
+       f(m)f(n)-\min\{h_m h_n,\ \lambda_m f(n),\ \lambda_n f(m)\}.
+\]
+In particular the gap for a square matrix is $\floor{N/2}^2$.
+\end{runnerup}
+\begin{proof}
+For a matrix of the form $r_i\xor c_j$, the formula
+$x(m-x)y(n-y)$ in Theorem~\ref{free} gives the last two candidate
+losses by unbalancing a single division by one step. Among the other
+matrices a loss of $h_m h_n$ is attained by flipping a cell at the
+intersection of a largest row class and a largest column class in an
+optimal matrix. The lost checkerboards used any opposite row and
+opposite column. No new checkerboard appears because of parity.
+
+To prove optimality, group rows that are identical up to
+complementation. The mixed pairs run between groups. Suppose first
+that one group contains $m-1$ rows, of which $x$ equal a template
+and $y=m-1-x$ equal its complement. Choose the template so $x\ge y$.
+If the exceptional row differs from it in $d$ entries, $1\le d<n$,
+the total count is at most
+\[
+ xy f(n)+x f(d)+y f(n-d)
+ \le x(m-x)f(n)-x h_n .
+\]
+Indeed, $f(t)-f(t-1)=h_t$ is nondecreasing, so
+$f(d)+f(n-d)\le f(n-1)$. Since $x\ge h_m$ this proves the required
+loss.
+
+Otherwise there are at least $2(m-2)$ mixed pairs. A group of size
+$s$ between $2$ and $m-2$ has $s(m-s)$ pairs leaving it, and if
+every group is a singleton the count is $\binom m2$.
+For odd $n$, each mixed pair contributes at least
+$(n-1)^2/(4n)$ to $L$ by~\eqref{loss}. Thus
+\[
+ L\ge (m-2)h_n(1-1/n)>(m-2)(h_n-1/2)\ge h_m h_n-1.
+\]
+Here $m\ge3$, and the last inequality uses $h_n\ge1$ and
+$2h_m\le m$. Integrality gives the claim.
+For even $n$ the left side of~\eqref{loss} equals
+$n[d(n-d)+(a-b)^2]$. The bracket is at least $n$ for a mixed pair.
+For odd $d$ the square contributes at least one, and for even $d$
+use $d(n-d)\ge2(n-2)\ge n$. Each mixed pair costs at least $n/4$,
+so $L\ge(m-2)h_n\ge h_m h_n$.
+\end{proof}
+
+\section{The forbidden diagonal}
+Write $C_\off$ for the count when the row and column labels are both
+$\{1,\ldots,N\}$ and $(i,i)$ is forbidden for every $i$. The diagonal
+entries themselves play no role. Set $q=N-2$. Every pair of rows then
+has exactly $q$ common allowed columns.
+
+\begin{lemma}\label{gap}
+If $N\ge5$ and some row pair is mixed, then
+\[
+       4q C_\off + q(q-1)^2\le 4N f(N-1) f(q).
+\]
+\end{lemma}
+\begin{proof}
+Make a graph on the rows by joining mixed pairs. Fix an edge $ij$.
+At most one vertex is adjacent to neither endpoint. Indeed, suppose
+$u,v$ are distinct such vertices. Choose a column $c$ outside
+$\{i,j,u,v\}$. For each $k\notin\{i,j\}$ take one of $u,v$ distinct
+from $k$. This row agrees with row $i$ at both $c,k$ or differs at
+both, and the same holds for comparison with row $j$. Thus $i,j$
+agree at $k$ exactly when they agree at $c$. This contradicts
+mixedness.
+
+The sum of the degrees at $i,j$ is at least $N-1$. Only the edge
+$ij$ was counted twice, so there are at least $N-2=q$ mixed pairs.
+Each contributes at least $q-1$ to $D_q$. Each column contributes
+at most $f(N-1)$ to $B$. Apply Theorem~\ref{mask}.
+\end{proof}
+
+\begin{theorem}\label{legal}
+For $N\ge4$ the maximum of $C_\off$ is $f(N)f(N-2)$. It is attained
+by using the same balanced division for rows and columns, with ones
+across the division. For $N\ge6$, equality holds exactly for a split
+with $q=N-2$.
+\end{theorem}
+\begin{proof}
+In the stated construction each crossing row pair omits one column
+of each class, leaving two classes as equal as possible. This gives
+$f(q)$ checkerboards per crossing pair.
+
+Suppose first that no pair is mixed. Compare every row to a fixed
+pivot row on their common columns. Color the rows by whether they
+agree or disagree with the pivot, giving the pivot the agreement
+color. Any three rows share an allowed column since $N\ge4$. On
+such a column two rows agree exactly when their colors agree. The
+same rule holds on every column available to the two rows since they
+are not mixed. There are at most $f(N)$ crossing pairs, and each
+contributes at most $f(q)$. Thus the bound holds, with equality
+exactly for a split.
+
+If $N$ is even, $N f(N-1)=q f(N)$. Theorem~\ref{mask} gives the
+bound directly and makes it strict when any pair is mixed. For odd
+$N=2h+1$, the identity becomes
+\[
+                  N f(N-1)-q f(N)=h .
+\]
+If a pair is mixed, Lemma~\ref{gap} therefore gives
+\[
+ 4q\bigl(f(N)f(q)-C_\off\bigr)
+ \ \ge\ q(q-1)^2-4h f(q)=4(h-1)(h^2-3h+1).
+\]
+This is positive for $h\ge3$. For $h=2$ the right side is $-4$ and
+$4q=12$, so integrality still gives the upper bound.
+\end{proof}
+
+\paragraph{The small orders.}
+The same split criterion holds at $N=4$ by the even case.
+At $N=5$ assume a mixed pair and equality, so $C_\off=12$. There are
+at least three mixed pairs by the proof of Lemma~\ref{gap}. Their
+contributions force $8B\ge 4\cdot3\cdot12+12=156$, so $B=20$.
+Each column thus has two allowed ones. A mixed row pair exhibits an
+allowed rectangle with one agreeing and one disagreeing column. Its
+four entries have odd sum, so its columns also give a mixed pair in
+the transpose. Consequently every row has two allowed ones as well.
+
+Let $b_d$ count pairs of rows differing in $d$ common positions.
+The two forward counts differ by at most one because the rows have
+equal sums and each loses one more entry on restriction to the
+common columns. Hence
+\[
+             b_1+2b_2+3b_3=20,\qquad b_2+2b_3=12 .
+\]
+Together with $b_1+b_2\ge3$ this leaves
+$(b_1,b_2,b_3)=(0,4,4)$ or $(1,2,5)$.
+
+Regard off-diagonal ones as directed edges. Retain only the arcs
+whose reverses are absent. The resulting digraph has equal in- and
+outdegrees at every vertex. It has $b_1+b_3$ arcs, since a pair
+differs in an odd number of common positions exactly when its two
+opposite entries differ. Of these arcs, exactly $b_1$ have endpoints
+with a common outneighbor in the original digraph. Indeed at an
+asymmetric pair the restricted row sums are one and two, and their
+disagreement count is one precisely when the supports intersect.
+
+With four asymmetric arcs there is a directed four-cycle and an
+isolated vertex. The latter has reciprocal links to two vertices
+of the cycle. If consecutive, they share this outneighbor. If
+opposite, the two remaining cycle vertices must have a reciprocal
+link. A directed path of length two between these remaining vertices
+then has a first arc whose ends share its last vertex as an
+outneighbor. Both alternatives contradict $b_1=0$.
+
+Six asymmetric arcs decompose into directed cycles of length at least
+three. On five vertices these must be two triangles meeting in one
+vertex. The other four vertices each have a single reciprocal partner,
+forming a matching. The shared vertex has two outneighbors with
+distinct reciprocal partners. Each partner and the shared vertex
+have a common outneighbor, giving at least two arcs of the first
+kind and contradicting $b_1=1$. This excludes mixed maximizers.
+
+\paragraph{Explicit form of the splits.}
+A split has the form $M_{ij}=r_i\xor c_j$ for $i\ne j$, since the
+row class determines agreement at every allowed column. The row
+classes are balanced. For each crossing row pair, deleting its
+labels leaves balanced column classes. The column classes themselves
+are balanced by applying the upper bound of $f(q)$ per crossing
+column pair to the transpose.
+
+For even $N$ every crossing row pair must delete one column of each
+class. The two divisions coincide up to swapping class names.
+For odd $N$ a crossing row pair may not delete two minority columns.
+The column minority set is therefore contained in a single row
+class. It either equals the row minority set or is disjoint from it.
+Conversely either choice makes every crossing pair attain $f(q)$.
+The off-diagonal complement preserves all these counts.
+
+\section{Holding probabilities}
+Let $Q$ be the number of allowed proposals and $H$ the maximum
+checkerboard count in the relevant model. A uniformly chosen
+proposal holds with probability $1-C_G/Q$ by~\cite[eq.~(6)]{ars}.
+The sharp lower bound is $1-H/Q$. For square matrices the parameters are
+\[
+\begin{array}{lcc}
+\toprule
+ \text{Cells}&Q&H\\
+\midrule
+ \text{All},\ N\ge2& \binom N2^2& f(N)^2\\[2pt]
+ \text{Off diagonal},\ N\ge4 & \binom N2\binom{N-2}2 & f(N)f(N-2)\\
+\bottomrule
+\end{array}
+\]
+Both minimum holding probabilities tend to $3/4$. The unrestricted
+case at $N=12$ gives $H=1296$ and a minimum holding probability
+$85/121$, matching the rounded value in~\cite{ars}.
+
+On a fixed set of margins let $L$ be the graph Laplacian of the
+allowed switches. The transition matrix is $I-L/Q$. Among chains
+of the form $I-\alpha L$, the largest $\alpha$ guaranteeing a
+holding probability of at least one half uniformly over all margins
+is $1/(2H)$, since some state attains $H$. On every nontrivial
+connected component this multiplies the spectral gap by $Q/(2H)$,
+by scaling the positive eigenvalues of $L$. This factor exceeds one
+for unrestricted $N\ge3$ and for the forbidden diagonal at $N\ge5$.
+The comparison is componentwise. For a forbidden diagonal, square
+switches alone need not connect all matrices with the same margins.
+
+\paragraph{Verification.}
+The Lean development proves Theorems~\ref{mask}, \ref{free},
+\ref{edit} and \ref{legal} and Lemma~\ref{gap}. The second maximum,
+the small-order equality argument, the description by minority sets
+and the holding consequences are derived in prose. The accompanying
+computation enumerates legal rectangles independently and tests the
+small orders, the gaps and the constructions.
+
+\begin{thebibliography}{9}
+\bibitem{ars} Y. Artzy-Randrup and L. Stone.
+Generating uniformly distributed random networks.
+\emph{Physical Review E} \textbf{72} (2005), 056708.
+\doi{10.1103/PhysRevE.72.056708}.
+
+\bibitem{mm} J. W. Moon and L. Moser.
+On the distribution of 4-cycles in random bipartite tournaments.
+\emph{Canadian Mathematical Bulletin} \textbf{5} (1962), 5–12.
+\doi{10.4153/CMB-1962-002-0}.
+
+\bibitem{rc} E. S. Roberts and A. C. C. Coolen.
+Unbiased degree-preserving randomization of directed binary networks.
+\emph{Physical Review E} \textbf{85} (2012), 046103.
+\doi{10.1103/PhysRevE.85.046103}.
+\end{thebibliography}
+\end{document}
