@@ -1,0 +1,1096 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\inj}{t_{\rm inj}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\la}{\lambda}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\bydef}{\mathrel{:=}}
+\begin{document}
+
+\paper{Star integrals for hard rods at large order}{%
+The integral of a graph can differ by a fixed factor from that of
+another graph with the same numbers of vertices and edges, even near
+the complete graph. For every graph sequence a sum of local order
+counts gives a relative equivalent. Its cutoff has a sharp leading
+constant and an explicit transition on complete graphs.
+For sparse graphs a cube section gives a spanning-tree formula with
+an exponential correction, valid also for growing cycle rank.
+At fixed cycle rank the limit for a uniform labelled star has a
+fourth-moment threshold.
+At positive edge density the least possible leading constant is
+Euler's partition product evaluated at the missing-edge density.
+An expansion in Ferrers graphs gives the equality case and Gaussian
+fluctuations for the fixed-edge model.}
+
+\section{Which integral is being estimated?}
+
+Let $G$ be a connected simple graph on $[n]$ with $k$ edges, $n\ge2$.
+A star in the terminology of Riddell and Uhlenbeck~\cite{ru} has no
+articulation vertex. For $n\ge3$ this means 2-connected.
+In equation (13), $\mathfrak I_s^{(i)}(n,k)$ is the integral for
+the topological type $i$. The multiplicity $s_i(n,k)$ counts its labellings.
+For example, Table I on p.~2063 gives $49/6$ and $8$ for different
+types at $(n,k)=(5,6)$ in units of the fourth power of the rod length.
+Their question in Section VI.2 concerns these individual integrals.
+A labelled mean weights each type by $s_i(n,k)$.
+
+For rods of length $b>0$ the Mayer function is
+$-\ind_{\{|x-y|<b\}}$. Define
+\begin{equation}\label{eq:volume}
+ P_G=\{x_o=0,\ |x_i-x_j|<1\text{ for }ij\in E(G)\},\qquad
+ Z(G)=\int_{P_G}dx_{-o},
+\end{equation}
+where $o$ is any vertex and $dx_{-o}$ omits this coordinate.
+Changing the pinned vertex by translating all coordinates has unit
+absolute Jacobian. With the center coordinates ranging over an
+interval of length $L$, write $S(x)=\max_i x_i-\min_i x_i$.
+Integration over translations gives the signed integral and its bulk
+value per unit length,
+\begin{equation}\label{eq:raw}
+ I_G(L)=(-1)^k b^{n-1}\int_{P_G}(L-b S(x))_+\,dx_{-o},
+ \qquad
+ \lim_{L\to\infty} I_G(L)/L=(-1)^k b^{n-1} Z(G).
+\end{equation}
+The span is at most $n-1$ by connectivity. Replacing $I_G(L)/L$
+by the limit costs at most $b(n-1)/L$ relative to the bulk value.
+Section~\ref{sec:mesh} also treats $L/b$ varying arbitrarily with $n$.
+
+\paragraph{Published evaluations.}
+For an early study of exact one-dimensional irreducible integrals
+see~\cite{lp}. Labelle, Leroux and Ducharme~\cite[Propositions 23--25]{lld}
+give $Z=\nu/(n-1)!$ for every connected graph.
+Use $x_i=h_i+u_i$ with $u_i\in(0,1]$, $h_o=-1$, $u_o=1$.
+The integer $\nu$ counts pairs of heights and fractional ranks $\pi$
+with $\pi(o)=n$ and
+\begin{equation}\label{eq:chamber}
+ \pi(i)<\pi(j),\ ij\in E(G)
+ \quad\Longrightarrow\quad h_i-h_j\in\{0,1\}.
+\end{equation}
+The inequalities are constant on each open simplex of the fractional
+coordinates and the omitted boundaries have measure zero. Heights are
+within $n-1$ of $h_o$. This solves the finite evaluation in the bulk.
+For examples and computations see~\cite{kl,ka,orden}.
+The complete graph has $Z(K_n)=n$ and
+$Z(C_n)\sim 2^n\sqrt{3/(2\pi n)}$ for a cycle.
+The signed sum over labelled stars of order $n$, including all edge
+counts, is $-n(n-2)!$~\cite[Propositions 15, 19 and 20, Corollary 21]{lld}.
+See Tate~\cite{tate} for the combinatorial explanation of that total.
+
+\paragraph{Why a graph parameter is necessary.}
+Let $5\le r\le n-3$. Delete $r$ edges from $K_n$, either a star of
+edges with one common endpoint, giving $A$, or the edges of an
+$r$-cycle, giving $B$. By~\cite[Proposition 24]{kl}
+and~\cite[Proposition 19]{ka},
+\begin{align*}
+ Z(A)&=n+2\sum_{j=1}^r\binom rj\Big/\binom{n-1}j
+      =n+\frac{2r}{n-r},\\
+ Z(B)&=n+\frac{2r}{n-1}+\frac{4r}{(n-1)(n-2)}
+                 +\frac{2r}{(n-1)(n-2)(n-3)}.
+\end{align*}
+For the sum, write the ratio as
+$\binom{n-1-j}{n-1-r}/\binom{n-1}{n-1-r}$ and sum down the column.
+Both graphs are 2-connected. The exceptional vertex in $A$ has at
+least two neighbours in a clique, and $B$ has at least three universal
+vertices. For $r=n-3$, $Z(A)/n\to5/3$ and $Z(B)/n\to1$.
+There is no common equivalent depending only on $n,k$.
+Adding an edge to a connected graph strictly decreases $Z$.
+Indeed a multiple in $(1/2,1)$ of distance from one endpoint,
+translated to pin $o$, violates the new constraint strictly and
+satisfies the others strictly. A neighbourhood is lost.
+Comparison with a tree and the clique gives
+$n\le Z(G)\le 2^{n-1}$.
+
+\section{A uniform equivalent by local order counts}\label{sec:mesh}
+
+A free anchor $0\le x_o<1$ in place of $x_o=0$ leaves $Z$ unchanged
+by translation. Take fractional parts in $[0,1)$. Formula
+\eqref{eq:chamber} then counts $n!\,Z$ pairs with $h_o=0$ and
+arbitrary anchor rank. This form of the count also appears
+in~\cite[Method A]{orden}.
+
+Fix an integer $M\ge1$. Consider all integer assignments $a$ satisfying
+\begin{equation}\label{eq:mesh}
+ 0\le a_o<M,\qquad |a_i-a_j|\le M\quad(ij\in E(G)).
+\end{equation}
+Orient the edges at equality from the larger to the smaller value.
+Let $\mathcal D(a)$ be the weak components of this acyclic directed
+graph, including isolated vertices. For $D\in\mathcal D(a)$ let
+$e(D)$ count the orders placing the tail of each arrow before its head.
+Define
+\begin{equation}\label{eq:approx}
+ A_{M,r}(G)=\frac1{M^n}
+ \sum_{\substack{a\text{ satisfying }\eqref{eq:mesh}\\
+                  |D|\le r\text{ for all }D\in\mathcal D(a)}}
+ \prod_{D\in\mathcal D(a)} \frac{e(D)}{|D|!}.
+\end{equation}
+
+\begin{theorem}[Arbitrary graphs]\label{thm:uniform}
+Let $N_1,\ldots,N_M$ count the occupancies of $n$ independent uniform
+choices of a bin among $M$. For every connected $G$,
+\begin{equation}\label{eq:basic}
+ A_{M,n}=Z,\qquad
+ 0\le 1-\frac{A_{M,r}}Z\le \Prob(\max_j N_j>r).
+\end{equation}
+If $18M\log M\le n$, the cutoff
+\begin{equation}\label{eq:r}
+ r=\left\lceil \left(1+\sqrt{18M\log M/n}\right)n/M\right\rceil
+\end{equation}
+makes the loss at most $M^{-2}$.
+Thus for $M\to\infty$, $M\log M=o(n)$, the sum is a relative
+equivalent for every graph sequence and $r\sim n/M$.
+\end{theorem}
+
+\begin{proof}
+Write $Mx_i=a_i+v_i$, $0\le v_i<1$. Inside a cell the only
+constraints beyond~\eqref{eq:mesh} are $v_i<v_j$ along the arrows.
+Independent continuous uniforms have a uniform relative order
+on each component and the component orders are independent.
+This gives~\eqref{eq:approx} when all cells are included.
+
+Under normalized volume, conditional on any admissible unit height
+and rank pair, the ordered fractional parts have the law of the order
+statistics of $n$ independent uniforms. The histogram of
+$a_i\bmod M=\lfloor M\{x_i\}\rfloor$ therefore has the stated occupancy
+law even after averaging over such pairs. Each equality component
+lies in one bin. This proves~\eqref{eq:basic}.
+In fact, restricting the \emph{full} sum to a particular histogram
+$(m_1,\ldots,m_M)$ gives exactly
+$Z\,n!/(M^n\prod_j m_j!)$.
+
+For $0\le x\le1$ and $r\ge(1+x)n/M$, exponential weighting with
+$t=x/2$ gives
+\[
+ \Prob(\max N_j>r)
+ \le M\frac{(1+t/M)^n}{(1+t)^r}
+ \le M\exp(-x^2 n/(6M)).
+\]
+Use $\log(1+t)\ge t/(1+t)$ and $\log(1+t/M)\le t/M$.
+Substitution gives the result.
+\end{proof}
+
+At fixed $n,k$ every integral has the same sign. The relative error
+bound therefore passes term by term to any nonzero sum with nonnegative
+multiplicities, including averages over labels or over types. This
+gives no relative guarantee after cancellation across edge counts.
+
+One may enumerate from the anchor along a spanning tree, with at most
+$M(2M+1)^{n-1}$ candidate assignments. The count $e(D)$ is obtained
+by removing each possible first vertex and summing the resulting counts,
+starting with one for the empty order. Subset recursion uses at most
+$2^r$ states per component, each with polynomial work. For instance,
+$M=\lfloor n/(\log n)^2\rfloor$ allows $r\sim(\log n)^2$.
+The number of assignments can still be exponential or larger.
+The histogram identity also allows exact evaluation by selecting a
+balanced histogram and dividing by its known mass. The cutoff below
+concerns the unrenormalized sum~\eqref{eq:approx}.
+
+\begin{proposition}[Sharpness]\label{thm:sharp}
+For $r\ge1$, put $f_r(m)=m$ for $m\le r$ and $f_r(m)=1$ for $m>r$.
+Then
+\begin{equation}\label{eq:kn}
+ A_{M,r}(K_n)=\E\sum_{j=1}^M f_r(N_j)\le Mr .
+\end{equation}
+For $M\ge2$, $n/M\to\infty$, and
+$r=n/M+(s+o(1))\sqrt{(n/M)(1-1/M)}$, the retained fraction
+tends to the standard normal distribution function $\Phi(s)$.
+\end{proposition}
+
+\begin{proof}
+Fix the order of the $v_i$ and list the residues in that order.
+Sorting this word by residue with ties kept in their initial order
+gives the unit fractional order. In a clique the heights along that
+order are nonincreasing and span at most one. There are $n$ cuts,
+specified by the last vertex at the higher level, with the terminal
+cut representing equal heights. Each fixes the heights by the anchor.
+If the cut splits a bin, exactly the pairs across that split within
+the bin are equality edges, forming a complete bipartite graph.
+At a bin boundary there are none. A bin of size $m>r$ keeps only
+its final cut. Each word has the same number of choices of the initial
+order. This proves~\eqref{eq:kn}. Moreover,
+\[
+ A_{M,r}(K_n)/n =
+ \Prob(1+\Bin(n-1,1/M)\le r)+(M/n)\Prob(N_1>r).
+\]
+The first term counts the bin containing a specified choice.
+The binomial central limit theorem applies because the variance
+diverges. The same identity gives a limit of zero below
+$(1-\epsilon)n/M$ for fixed $\epsilon>0$.
+\end{proof}
+
+\paragraph{Finite vessels.}
+An exact expression for $I_G(L)$ at arbitrary $L$ uses the same
+orders. Put $W=L/b=m+d$ with $m=\lfloor W\rfloor$.
+Partition $[0,W)$ into unit heights $h=0,\ldots,m$ and split
+each fractional interval at $d$. Use parts $[0,d)$ and $[d,1)$
+of respective widths $d,1-d$, discarding empty intervals and the
+second part at height $m$. Assign every vertex a height, part and
+one of $M$ equal subintervals within that part.
+Discard choices with height gap at least two on any edge.
+At gap one the higher endpoint must precede the lower in the
+lexicographic order of part and subinterval, or have the same
+indices. Discard violations and draw an arrow from higher to lower
+in the tie case. At gap zero there is no test. Sum
+\[
+ (-1)^k b^n M^{-n}\left(\prod_i \text{width of part at }i\right)
+ \prod_D \frac{e(D)}{|D|!}
+\]
+over the surviving assignments. This is the signed raw integral by
+the cell argument. Dropping cells containing a component above $r$ incurs the same
+relative bound as~\eqref{eq:basic}, uniformly in $L,b>0$.
+Indeed conditional on heights, parts and the within-part orders,
+the normalized fractional positions in each part have independent
+order-statistic laws across parts. Pooling the subinterval indices,
+ignoring the part, gives the occupancy law of $n$ independent
+choices. Equality components cannot cross an index.
+
+\section{A spanning-tree formula with a growing number of cycles}
+\label{sec:cube}
+
+Write $g=k-n+1$ for cycle rank and $\tau$ for the number of spanning
+trees. For each edge $e$ define
+\[
+ h_e=\tau(G-e)/\tau(G),\qquad S_j=\sum_e h_e^j .
+\]
+Here $h_e$ is the probability of omission from a uniform spanning tree.
+In particular $S_1=g$.
+The Gaussian model has a classical determinant evaluation
+\cite[Section 2]{lld}. Riddell and Uhlenbeck~\cite[Section VI.4]{ru}
+apply Gaussian chain approximations to rings and to graphs with
+parallel chains. The following condition for hard rods uses the
+individual omission probabilities. The subspaces in the proof are
+deterministic cycle and cut spaces. For limit theorems on random
+sections of fixed codimension see~\cite{aps}.
+
+\begin{theorem}[Dispersed cycles]\label{thm:cube}
+Uniformly as $S_3\to0$,
+\begin{equation}\label{eq:asym}
+ Z(G)=\frac{2^k}{\sqrt{\tau}}
+       \left(\frac{3}{2\pi}\right)^{g/2}
+       \exp\left(-\frac{3}{20}S_2\right)\bigl(1+O(S_3)\bigr).
+\end{equation}
+There is no separate restriction on $g$.
+The exponential factor can change the leading term even on stars.
+When $S_3$ stays of constant order the displayed approximation
+without its error term need not be a relative equivalent.
+\end{theorem}
+
+\paragraph{Cube section.}
+Orient the edges arbitrarily. Let $D$ be the $k$ by $n-1$ incidence
+matrix with the column of $o$ removed. Let $A$ be a $g$ by $k$
+matrix with orthonormal rows spanning $\ker D^{\mathsf T}$,
+and write $a_e$ for its columns. The matrix-tree theorem gives
+$\det(D^{\mathsf T}D)=\tau$. Deleting a row and applying the
+rank-one determinant identity gives
+\[
+ h_e=1-\bigl[D(D^{\mathsf T}D)^{-1}D^{\mathsf T}\bigr]_{ee}
+     =\norm{a_e}^2,\qquad \sum_e a_e a_e^{\mathsf T}=I_g .
+\]
+The map $x\mapsto Dx$ identifies~\eqref{eq:volume} with a cube
+section with volume multiplier $\sqrt{\tau}$. For independent
+uniform $X_e$ on $[-1,1]$ and $g>0$,
+\begin{equation}\label{eq:section}
+ Z=\frac{2^{n-1}}{\sqrt\tau}
+ \vol_{n-1}\bigl([-\tfrac12,\tfrac12]^k\cap\ker A\bigr)
+ =\frac{2^k}{\sqrt\tau} f_{AX}(0).
+\end{equation}
+Orthogonal disintegration gives the density identity. The section
+volume is continuous at the origin by dominated convergence on
+$\ker A$, since its intersection with the boundary is null.
+Vaaler's lower bound and Ball's upper bound on central sections
+\cite{vaaler,ball,nt} give for every connected $G$
+\begin{equation}\label{eq:rough}
+ \frac{2^{n-1}}{\sqrt\tau}\le Z\le
+ \frac{2^{n-1}2^{g/2}}{\sqrt\tau}.
+\end{equation}
+For a tree the coordinates along the edges are unrestricted in the
+cube and~\eqref{eq:asym} is exact.
+
+\begin{proof}[Proof of the estimate in Theorem~\ref{thm:cube}]
+Omit zero columns. With $\sinc x=\sin(x)/x$, extended by continuity,
+let $F(t)=\prod_e\sinc(a_e^{\mathsf T}t)$.
+Apply the geometric Brascamp--Lieb inequality in Ball's form
+\cite{ball,nt} to the unit vectors $a_e/\sqrt{h_e}$ with weights $h_e$.
+It bounds the integral of the absolute characteristic function by
+\[
+ \int_{\R^g}|F(t)|\,dt\le\prod_e J(h_e)^{h_e},\qquad
+ J(h)=\int_\R |\sinc(\sqrt h\,s)|^{1/h}\,ds .
+\]
+In particular Fourier inversion at zero is valid for $\max_e h_e<1$.
+As $h\downarrow0$,
+\begin{equation}\label{eq:oned}
+ \frac{J(h)}{\sqrt{6\pi}}
+ =1-\frac{3h}{20}-\frac{13h^2}{1120}+O(h^3).
+\end{equation}
+Indeed on $|s|\le h^{-1/8}$ use
+\[
+ h^{-1}\log\sinc(\sqrt h\,s)=
+ -s^2/6-hs^4/180-h^2s^6/2835+O(h^3s^8).
+\]
+Exponentiating and integrating against the centered normal law of
+variance $3$ gives the coefficients from the fourth, sixth and eighth
+moments. The integrated remainder is $O(h^3)$ by the Gaussian
+moment bounds. Up to $|s|=h^{-1/2}$ the integrand is bounded by
+$\exp(-c s^2)$ for some $c>0$. Beyond this point use
+$\rho^{1/h-2}|\sinc(\sqrt h\,s)|^2$ with
+$\rho=\sup_{|x|\ge1}|\sinc x|<1$. These estimates apply also to
+signed integer powers. In that case the coefficients occur in the
+cycle formula~\cite[Corollary 21]{lld}.
+Consequently
+\begin{equation}\label{eq:abs}
+ (6\pi)^{-g/2}\int |F|\le\exp(-3S_2/20+O(S_3)).
+\end{equation}
+
+For the lower bound let $T\sim \mathcal N(0,3I_g)$ and
+$B=\{t:|a_e^{\mathsf T}t|\le1\ \forall e\}$.
+The union bound and sixth moments give $\Prob(T\notin B)=O(S_3)$.
+For each $e$, conditioning on $T\in B$ can only decrease the
+absolute moments of $a_e^{\mathsf T}T$. Indeed the conditional
+probability of $B$ given this projection is even and log-concave as
+a function of the projection by Pr\'ekopa's theorem~\cite[Theorem 6]{pre}.
+It is nonincreasing in the absolute projection and has nonpositive
+covariance with any increasing function of that absolute value.
+On $|x|\le1$,
+$\log\sinc x\ge -x^2/6-x^4/180-Cx^6$
+for an absolute constant $C$. Since $\sum_e(a_e^{\mathsf T}t)^2=\norm t^2$,
+conditional Jensen gives
+\[
+ \frac{\int_B F}{(6\pi)^{g/2}}
+ \ \ge\ \Prob(T\in B)\,
+ \exp\left(-\frac{27}{180} S_2-405C S_3\right).
+\]
+This comparison retains relative accuracy even if $S_2$ diverges.
+Use $\int F\ge2\int_B F-\int|F|$ and~\eqref{eq:abs}.
+Fourier inversion multiplies by $(2\pi)^{-g}$, which gives
+\eqref{eq:asym} by~\eqref{eq:section}.
+\end{proof}
+
+\paragraph{Sharpness on parallel paths.}
+Let $G$ have $d\ge2$ internally disjoint paths of length $a\ge2$
+between a pair of endpoints. It is a star, $k=ad$, $g=d-1$,
+$\tau=d a^{d-1}$, and by symmetry $h_e=(d-1)/(ad)$.
+A tree keeps one path intact and breaks each other path once.
+Let $p_a$ be the density of the sum of $a$ independent uniforms on
+$[-1,1]$. Integrating the internal vertices first gives
+\begin{equation}\label{eq:theta}
+ 2^{-ad}Z=\int_\R p_a(x)^d\,dx
+  = p_a(0)^d\sqrt{\frac{2\pi a}{3d}}(1+o(1))
+  \qquad(a,d\to\infty).
+\end{equation}
+For the last equality rescale the sum to variance one. Its density
+and first two derivatives converge uniformly to the normal density
+and derivatives. Fourier inversion proves this using the Gaussian
+bound from~\eqref{eq:oned} near the origin and exponential decay
+of the integrated tail, also after multiplication by $1+t^2$.
+For the latter bound retain a fourth power of $\sinc$ instead of a
+square. Thus the log of the density divided by its central value
+is $-(1+o(1))x^2/2$ in standardized coordinates as $a\to\infty$,
+$x\to0$. It is at most $-c x^2$ on a fixed neighbourhood.
+Outside the neighbourhood the ratio is uniformly less than one by
+a fixed margin. Keep one power for integrability there and apply
+dominated convergence on the scale $d^{-1/2}$ inside.
+
+The signed version of~\eqref{eq:oned} gives
+\[
+ \log p_a(0)=\tfrac12\log\frac3{2\pi a}
+             -\frac{3}{20a}-\frac{4}{175a^2}+O(a^{-3}).
+\]
+If $d/a\to c>0$, the exponential correction in~\eqref{eq:asym}
+tends to $e^{-3c/20}$. If $d/a^2\to c>0$, then $S_3\to c$,
+$S_2=d/a+O(1/a)$ and the ratio to the corrected leading expression
+tends to $e^{-4c/175}$. This proves the sharpness assertions.
+
+\section{Subdivisions and fixed cycle rank}\label{sec:fixed}
+
+For a star of rank $g\ge2$ suppress all degree-two vertices.
+The resulting kernel $H$ is a connected loopless multigraph with
+minimum degree at least three, no bridges and no cut vertex.
+A loop after suppression would leave a cycle attached at a cut vertex.
+Parallel edges are allowed. If $v,m$ are its vertex and edge counts,
+\[
+ m=v+g-1,\qquad v\le2g-2,\qquad m\le3g-3.
+\]
+Conversely replace each edge $e$ by a path of length $\ell_e\ge1$,
+with $\sum_e\ell_e=k$. At most one length in a parallel class may
+be one. The result is a simple star, since deletion of a branch vertex
+leaves the other branch vertices connected and deletion inside a
+path leaves a route around it.
+
+\begin{proposition}[Arbitrary path lengths]\label{thm:mixed}
+For the subdivision of $H$,
+\begin{align}
+ \tau(G)&=P_H(\ell),\qquad
+ P_H(y)=\sum_{T\ {\rm tree\ of}\ H}\prod_{e\notin T} y_e ,
+ \label{eq:tree}\\
+ 2^{-k}Z(G)&=\int_{\R^{v-1}}\prod_{e=ij\in H}
+      p_{\ell_e}(x_i-x_j)\,dx_{-o},\qquad x_o=0 .
+ \label{eq:mixed}
+\end{align}
+In~\eqref{eq:mixed}, for any set $J$ of paths of sufficiently large
+length, replace $p_{\ell_e}$ on $J$ by a centered Gaussian density
+of variance $\ell_e/3$. The absolute change in the log of the integral
+is at most $C\sum_{e\in J}\ell_e^{-1}$ with $C$ absolute.
+In particular for fixed $g$ one may leave all paths shorter than
+$\sqrt n$ unchanged and obtain a relative $O_g(n^{-1/2})$ error.
+\end{proposition}
+
+\begin{proof}
+The paths kept intact by a spanning tree form a spanning tree of
+$H$. Each other path has one missing edge. This proves~\eqref{eq:tree}.
+Equation~\eqref{eq:mixed} follows by convolution, with $o$ a branch
+vertex.
+
+Let $d_a$ be the standardized density used in~\eqref{eq:theta},
+and $\phi$ the standard normal density. Uniformly over $z>0$,
+\begin{equation}\label{eq:interval}
+ \left|\int_{-z}^z(d_a-\phi)\right|\le (C/a)\min(z,1).
+\end{equation}
+In fact the characteristic function difference
+$D(t)=\sinc(\sqrt{3/a}\,t)^a-e^{-t^2/2}$ satisfies
+$\int |D(t)|(1+|t|^{-1})\,dt=O(1/a)$.
+For $|t|\le a^{1/8}$ the difference is bounded by
+$C a^{-1}t^4 e^{-t^2/2}$ by the log expansion. The other ranges
+use the tail bounds in~\eqref{eq:oned}. Inversion over the interval
+uses $2\sin(zt)/t$, proving~\eqref{eq:interval}. The normal mass is
+bounded below by a positive constant times $\min(z,1)$.
+
+Replace the factors one at a time. For one edge fix the endpoint
+displacement and integrate all the other variables in the remaining
+product. Deleting the edge leaves a connected graph. The product
+is integrable by retaining a spanning tree and bounding the other
+factors by their suprema. The resulting function of displacement
+is even and log-concave by convolution and marginalization
+\cite{pre}. Its superlevel sets are centered intervals.
+Integrating their masses in the level parameter transfers the
+relative $O(1/\ell_e)$ bound to this replacement, uniformly over
+the other factors. Taking logs proves the assertion.
+\end{proof}
+
+For fixed $g$,~\eqref{eq:rough} yields $Z\asymp_g 2^k/\sqrt{P_H(\ell)}$.
+Every edge of $H$ can be omitted by some tree, so
+$k/m\le\max\ell_e\le P_H(\ell)\le\binom{k}{g}$.
+Lengths differing by at most one give $Z\asymp_g 2^k k^{-g/2}$.
+One long path and all remaining lengths equal to two give
+$Z\asymp_g 2^k k^{-1/2}$. Thus even at fixed excess the spread at
+a common $n,k$ can be polynomial. For $g=1$ a star is a cycle.
+
+\subsection{A uniform labelled star}
+
+For $g\ge2$ fixed, choose a simple labelled star uniformly at
+$k=n+g-1$. Let $\mathcal H_g$ consist of the cubic kernels just
+described, up to isomorphism. Write $\Gamma_H$ for the group of
+incidence-preserving permutations of vertices and edges, including
+permutations of parallel edges. Choose $H\in\mathcal H_g$ with
+probabilities proportional to $1/|\Gamma_H|$. Given $H$, choose $Y$
+uniformly on its edge simplex $\sum Y_e=1$, $Y_e>0$.
+This is a Dirichlet vector with parameters all one.
+For related enumeration and kernel laws see~\cite{wright,abg}.
+
+\begin{theorem}[Moment threshold]\label{thm:rank}
+For this fixed-rank model,
+\[
+ U_n=k^{g/2}2^{-k} Z(G)
+ \ \xrightarrow{\ \rm law\ }\
+ U=\left(\frac{3}{2\pi}\right)^{g/2}P_H(Y)^{-1/2}.
+\]
+For $0<s<4$, $\E U_n^s\to\E U^s<\infty$. For higher moments,
+\[
+ \E U_n^4\asymp_g(\log k)^{g-1},\qquad
+ \E U_n^s\asymp_{g,s} k^{(g-1)(s/2-2)}\quad(s>4).
+\]
+\end{theorem}
+
+\begin{proof}
+For a fixed kernel, orient each abstract edge for listing its internal
+vertices. For each admissible length vector the labelled branch
+vertices and the ordered internal lists have $n!$ choices.
+Each resulting graph has $|\Gamma_H|$ representations among all
+lengths and listings, by the isomorphisms from $H$ to its suppressed
+graph. This accounts for reversed lists when endpoints are interchanged.
+The number of compositions is
+$\binom{k-1}{m-1}+O_g(k^{m-2})$, since violating simplicity fixes
+a pair of lengths. The largest $m$ occurs precisely in cubic kernels.
+The limiting kernel and normalized lengths therefore have the stated
+law by Riemann sums.
+
+On compact subsets of the open simplex, each length is of order $k$.
+Edges along a path $j$ have equal omission probability since each
+possible break on it has equal multiplicity. Thus $h_e\le1/\ell_j$
+for each edge $e$ of that path. Both $S_2,S_3$ tend uniformly to zero
+there. Equation~\eqref{eq:asym} gives the asserted limit on compact
+subsets and hence in distribution, since the boundary has limiting
+measure zero.
+
+For the moment bounds let
+\[
+ D=3g-3-m=\sum_{u\in V(H)}(\deg_H u-3).
+\]
+The probability of each admissible vector for a fixed $H$ is
+$O_g(k^{-(m-1)-D})$ in the weighted representation above.
+Sort $y_i=\ell_i/k$ in nondecreasing order, breaking ties arbitrarily.
+Let $r_j$ be the cycle rank of the first $j$ edges, summing ranks over
+components. Greedily accepting edges which create no cycle produces
+a tree. Its rejected indices are those with $r_i-r_{i-1}=1$.
+For $1\le j<m$,
+\begin{equation}\label{eq:prefix}
+ r_j\le g-1,\qquad j+D\ge 2r_j .
+\end{equation}
+For the first bound at least one nonbridge of $H$ is missing.
+For the second, a cyclic component on $b$ vertices with $a$ edges
+has $2a\le3b+D'-2$, where $D'$ sums the degree excess over those
+vertices. Indeed a proper vertex set has at least two outgoing
+half-edges by bridgelessness, and on the full vertex set an omitted
+edge costs two half-edges. Thus $a+D'\ge 3(a-b+1)-1\ge 2(a-b+1)$.
+Sum over cyclic components.
+
+Put $t_i=\lfloor\log_2(1/y_i)\rfloor$,
+$L=\lfloor\log_2 k\rfloor$, and $d_j=t_j-t_{j+1}\ge0$.
+Then $t_m=O_g(1)$ and $\sum_{j<m}d_j\le L$.
+The mass of each dyadic box is at most
+$C_g k^{-D}\prod_{i<m}2^{-t_i}$ because the last coordinate is
+determined. From~\eqref{eq:tree} the product of the rejected $y_i$
+is a lower bound on $P_H(y)$. Together with~\eqref{eq:rough} and
+$k^{-D}\le 2^{-D t_1}$ this bounds the contribution to moment $s$
+by
+\begin{equation}\label{eq:dyad}
+ C_{g,s}\,2^{-\sum_{j<m} (j+D-(s/2)r_j)d_j}.
+\end{equation}
+Only boundedly many orders and $t_m$ are possible at fixed $g$.
+For $s<4$ the coefficients in the sum are strictly positive
+by~\eqref{eq:prefix}. Summability for a slightly larger exponent
+gives uniform integrability. At $s=4$ at most $g-1$ coefficients
+are zero, since each positive prefix rank can give equality at
+only one $j$. This gives the logarithmic upper bound. For $s>4$
+each coefficient is at least $-B$, $B=(g-1)(s/2-2)>0$,
+with equality possible at only one index. Factor out $2^{BL}$.
+The remaining sum decays geometrically in $L-\sum d_j$ and in
+every $d_j$ except possibly one. That last coordinate is determined
+by the others and the slack, giving the stated upper bound.
+
+For sharpness put $a=g-1$ and arrange $a$ disjoint vertex pairs
+cyclically. Join each pair internally by a double edge and link
+successive pairs by single edges so all vertices have degree three.
+For $a=1$ this is a triple edge. These are admissible kernels.
+Let each double pair have total length $m_i$ between $4$ and
+$k/(4a)$, with both lengths at least two. There are
+$\asymp_g k^{a-1}\prod_i m_i$ choices including the linking paths,
+which can all have length of order $k$.
+Each tree omits at least one edge from each pair, so
+$P_H(\ell)\le C_g k\prod_i m_i$. By~\eqref{eq:rough},
+$U_n^s\ge c_{g,s} k^{as/2}\prod_i m_i^{-s/2}$.
+The cubic kernel has $3a$ edges. Dividing by a constant times
+$k^{3a-1}$ and summing gives a lower bound proportional to
+\[
+ k^{a(s/2-2)}
+ \left(\sum_{4\le j\le k/(4a)} j^{1-s/2}\right)^a .
+\]
+This proves both lower bounds. The same integral on the limiting
+simplex diverges for $s\ge4$.
+\end{proof}
+
+\section{The dense minimum and its equality case}\label{sec:dense}
+
+For a finite simple graph $F$, let $\inj(F,B)$ be the probability
+that a uniform injection into $B$ takes every edge of $F$ to an edge.
+Write $t(F,B)$ for the probability using independent uniform images
+instead. The empty graph has density one.
+For an integer partition $\lambda$ with $t$ positive parts and
+largest part $a$, let $F_\lambda$ be the bipartite Ferrers graph
+with $t$ rows and $a$ columns, row $i$ adjacent to the first
+$\lambda_i$ columns. Put $v(\lambda)=a+t$ and $m(\lambda)=|\lambda|$,
+both zero for the empty partition. Define
+\[
+ C(q)=\sum_\lambda q^{|\lambda|}=\prod_{j\ge1}(1-q^j)^{-1},
+ \qquad 0\le q<1 ,
+\]
+where the empty term is one. The product follows by summing over
+multiplicities of each part and converges in this range.
+For $G$ on $n$ vertices write
+\[
+ B(G)=\sum_{v(\lambda)\le n} \inj(F_\lambda,\overline G).
+\]
+
+\begin{lemma}[Ferrers expansion]\label{lem:ferrers}
+The part of $Z(G)$ with span less than two is $nB(G)$.
+In particular $Z(G)=nB(G)$ when the diameter is at most two.
+\end{lemma}
+
+\begin{proof}
+Translate the minimum coordinate to zero and sum over its possible
+labels. This uses the same unit Jacobian as in~\eqref{eq:volume}.
+Order the fractional parts with the minimum first. A particular
+permutation and height word consistent with the edges contributes
+$1/(n-1)!$. In the range in question the word consists of zeros and
+ones starting with zero. A one forbids adjacency to every earlier
+zero. List for each one the number of earlier zeros. These positive
+numbers are nondecreasing. Reversed they give a partition $\lambda$
+with $v(\lambda)\le n$. Conversely the counts determine the word,
+including the trailing zeros. Its required nonedges form
+$F_\lambda$ with other vertices isolated. Averaging over the
+permutation gives exactly the injective density and proves the claim.
+\end{proof}
+
+Write $e_G(A,B)$ for the number of ordered adjacent pairs with
+first vertex in $A$ and second in $B$, allowing overlap.
+Call a sequence $p$-quasirandom if
+$\max_{A,B}\left|e_G(A,B)-p\,|A|\,|B|\right|=o(n^2)$.
+
+\begin{theorem}[Dense extremum]\label{thm:dense}
+Suppose $k/\binom n2\to p>0$ and put $q=1-p$. For every sequence
+of connected graphs
+\begin{equation}\label{eq:lower}
+ \liminf Z(G)/n\ge C(q).
+\end{equation}
+Convergence to $C(q)$ implies $p$-quasirandomness. Conversely
+$p$-quasirandomness with minimum degree at least $\alpha n$ for
+some $\alpha>0$ gives convergence to $C(q)$.
+For stars with any prescribed edge counts in this regime the
+minimum of $Z/n$ tends to $C(q)$.
+\end{theorem}
+
+\begin{proof}[Lower bound and necessity]
+Every nonempty Ferrers graph has a row adjacent to all columns.
+The Sidorenko inequality for this class~\cite[Theorem 1.2]{cfs}
+implies $t(F_\lambda,\overline G)\ge
+t(K_2,\overline G)^{|\lambda|}$.
+For each fixed shape, passage to injections changes the density by
+$o(1)$ by the collision bound. Sum first over a finite set and then
+exhaust the partitions, using Lemma~\ref{lem:ferrers}.
+If $Z/n\to C(q)$, every fixed term must attain its limiting lower
+bound, since any excess on a subsequence would persist in a large
+enough finite sum. In particular $\lambda=(2,2)$ gives
+$t(C_4,\overline G)\to q^4$.
+The four-cycle criterion~\cite{cgw} gives quasirandomness.
+Indeed, the adjacency matrix of $\overline G$ divided by $n$ has
+fourth trace moment tending to $q^4$, while its Rayleigh quotient
+at the normalized constant vector tends to $q$. When $q>0$, the
+top eigenvalue tends to $q$, all others are $o(1)$ in modulus,
+and the constant vector has squared projection $1-o(1)$ onto
+the top eigenspace. When $q=0$ the operator norm is $o(1)$.
+Testing the resulting rank-one approximation on indicators gives
+the cut discrepancy bound.
+\end{proof}
+
+For the converse and for uniform control of exceptional graphs a
+finite-cut version is useful.
+
+\begin{lemma}[Dense tail bound]\label{lem:tail}
+For every $0<\alpha<1$ there are $\epsilon,c>0$ such that the
+following holds for any fixed $0<\eta\le1$. Suppose
+\begin{equation}\label{eq:cuts}
+ \delta(G)\ge\alpha n,\qquad
+ e_G(A,B)\ge\eta |A|\,|B|\quad\text{whenever }
+                 |A|,|B|\ge\epsilon n .
+\end{equation}
+Then for $1\le v\le n$
+\[
+ \sum_{v(\lambda)=v}\inj(F_\lambda,\overline G)
+ \le C_{\alpha,\eta} e^{-cv},\qquad
+ 0\le Z(G)/n-B(G)\le C_{\alpha,\eta} e^{-cn}.
+\]
+\end{lemma}
+
+\begin{proof}
+First derive a bound for the sum at $v$, with decay rate $c_0$
+independent of $\eta$. Every nonempty Ferrers graph is connected.
+Expose a uniform injection along a spanning tree. During the first
+$\lfloor\alpha n/2\rfloor$ steps, each new vertex after the first
+must land at a nonneighbour of its parent in $G$, with conditional
+probability at most $(1-\alpha)/(1-\alpha/2)<1$.
+Thus every term is at most $C e^{-b v}$ for some $b=b(\alpha)>0$,
+using $v\le n$.
+
+Let $h$ be the side of the largest square in the Ferrers diagram.
+For $h\le\gamma v$ the first $h$ rows and first $h$ columns
+determine the diagram. For a given $h$ the count is at most
+$\binom{v+h}h^2$ by weak monotonicity. Choose $\gamma>0$ small
+enough that the sum over these $h$ is at most $C e^{bv/2}$, using
+$\binom{v+h}h\le(e(v+h)/h)^h$. This controls the small squares.
+
+For the other terms $F_\lambda$ contains $K_{h,h}$.
+Fix $0<\epsilon<\min(\alpha/2,1/2)$, to be made sufficiently
+small in terms of $\alpha,\gamma$. For each large fixed $R$,
+\begin{equation}\label{eq:biclique}
+ t(K_{R,R},\overline G)\le (2\epsilon)^R
+\end{equation}
+provided $R$ is large enough in terms of $\epsilon,\eta$.
+To see this, sample $R$ row vertices independently and maintain
+their common neighbourhood in $\overline G$. While its size is
+at least $\epsilon n$, the probability that the next row fails
+to shrink it by a factor at most $1-\eta/2$ is at most $\epsilon$.
+Otherwise the set of such rows and this neighbourhood would violate
+\eqref{eq:cuts}. Choose a fixed $L$ with $(1-\eta/2)^L<\epsilon$.
+The chance of finishing with size at least $\epsilon n$ is at most
+$\sum_{j<L}\binom Rj\epsilon^{R-j}$. Otherwise the chance of
+accommodating all $R$ columns is at most $\epsilon^R$. This proves
+\eqref{eq:biclique}.
+
+Inside the square expose $\lfloor h/(2R)\rfloor$ disjoint copies of
+$K_{R,R}$. At all these exposures at least $n/2$ choices remain
+per vertex before imposing edges, since $2h\le v\le n$.
+The probability per copy conditional on earlier choices is at most
+$2^{2R} t(K_{R,R},\overline G)$, by counting all maps before
+restricting to unused labels. Thus a term is bounded by
+$(8\epsilon)^{R\lfloor h/(2R)\rfloor}$.
+At given $v$ the diagrams number at most $2^v$ by the binary word
+encoding. Choose $\epsilon$ small enough that
+$2(8\epsilon)^{\gamma/2}<e^{-b/2}$. This proves the first bound
+with $c_0=b/2$ and a prefactor allowed to depend on $R$.
+
+The diameter is at most three by applying~\eqref{eq:cuts} to
+neighbourhoods. In a word of span at least two there are therefore
+levels zero, one and two. Level zero contains the minimum and
+its neighbours, so has at least $\alpha n$ vertices.
+All edges between zero and two are forbidden. Level two therefore
+has fewer than $\epsilon n$ vertices. By the degree of any level-two
+vertex, level one has at least $(\alpha-\epsilon)n$ vertices.
+Delete the level-two positions and retain only the nonedge tests
+from the binary word. Its Ferrers graph has $v\ge\alpha n/2$,
+and the labels at its positions are still sampled by injection from
+all $n$ vertices. The first bound gives an exponentially small sum
+at each fixed choice of deleted positions. The number of such choices
+is at most $(n+1)(e/\epsilon)^{\epsilon n}$.
+By decreasing $\epsilon$ at the outset so that
+$\epsilon\log(e/\epsilon)<c_0\alpha/4$, the product is exponentially
+small. Decreasing the final rate $c$ gives both assertions.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:dense}]
+Quasirandomness with linear minimum degree implies~\eqref{eq:cuts}
+for $\eta=p/2$ and large $n$. For each fixed $\lambda$,
+$\inj(F_\lambda,\overline G)\to q^{|\lambda|}$. Indeed replace
+each adjacency factor in the homomorphism sum in turn by $q$ and
+fix all coordinates other than its two endpoints. The remaining
+weights factor into functions of the individual endpoints bounded
+between zero and one. Writing them as integrals of indicators
+bounds each normalized difference by the cut discrepancy divided
+by $n^2$, up to the negligible diagonal term. Passing to injections
+costs $o(1)$.
+The summable bound of Lemma~\ref{lem:tail} proves the converse.
+Uniform graphs with the prescribed edge count are quasirandom
+with linear minimum degree and 2-connected with probability
+tending to one, as shown below. This proves attainability.
+The example $A$ in Section 1 shows that the degree hypothesis
+cannot simply be dropped.
+\end{proof}
+
+\section{Fluctuations of dense labelled stars}\label{sec:random}
+
+Set $N=\binom n2$, $p_n=k/N$ and $q_n=1-p_n$. For a graph $F$
+put $w(F)=\sum_v\binom{\deg_F v}{2}$, the number of unordered
+pairs of incident edges. For $0<q<1$ put
+\[
+ D(q)=\sum_{\lambda:\,|\lambda|\ge2} w(F_\lambda)q^{|\lambda|-2}
+      =2C(q)\sum_{j\ge2}\binom j2\,\frac{q^{j-2}}{1-q^j}.
+\]
+To obtain the second expression, count the wedges centered at rows
+by the multiplicities of the parts. Conjugation of partitions
+gives the equal column contribution.
+
+\begin{theorem}[Fixed edge count]\label{thm:clt}
+Suppose $p_n\to p\in(0,1)$ and let $G$ be a uniform labelled star
+at $n,k$. Put $q=1-p$ and $V_n=Z(G)/n$. Then
+\begin{align}
+ \E V_n&= C(q_n)-\frac{p_n q_n}{2N}C''(q_n)+O(N^{-2}),
+ \label{eq:mean}\\
+ n^{3/2}(V_n-C(q_n))&\ \xrightarrow{\ \rm law\ }\
+     \mathcal N(0,2p^2q^2D(q)^2),\qquad
+ n^3\Var V_n\to 2p^2q^2D(q)^2 .\label{eq:clt}
+\end{align}
+All fixed positive moments of $V_n$ converge to the corresponding
+powers of $C(q)$. The constant in the deterministic error
+in~\eqref{eq:mean} can depend on $p$.
+\end{theorem}
+
+For a fixed graph the leading role of paths of length two and
+triangles in the fixed-edge model is classical. See
+Janson~\cite{janson} and the quantitative estimates
+of Goldschmidt, Griffiths and Scott~\cite[Theorem 1.6]{ggs}.
+Only paths of length two occur here because the diagrams are bipartite.
+The proof includes the summability needed for an unbounded set of
+diagrams.
+
+\begin{proof}
+\emph{Reduction to Ferrers counts.}
+First sample $G$ uniformly from all labelled graphs at $n,k$.
+The following concentration argument also works for $p_n\to1$.
+Independent Bernoulli edges of mean $p_n$ conditioned on their
+total being $k$ have this distribution. Conditioning costs at most
+$N+1$ in upper bounds on probabilities, since $k$ is a mode.
+For each fixed cut discrepancy threshold $\zeta n^2$, Hoeffding's
+inequality for independent variables bounded by two gives an
+exception probability at most $\exp(-c_\zeta n^2)$ after a union
+bound over all pairs of sets and conditioning. The difference due
+to the diagonal is $O(n)$. In particular the cut inequality
+in~\eqref{eq:cuts} holds outside such an event for any fixed
+$\epsilon>0$ with $\eta=p/2$.
+
+Choose $0<\alpha<p/4$. For fixed $J\ge1$ the chance of at least
+$J$ vertices of degree below $\alpha n$ is at most $\exp(-c_p Jn)$
+for all sufficiently large $n$ depending on $J$. Indeed the cut
+from such a set of $J$ vertices to its complement has at most
+$\alpha nJ$ edges. Its independent-edge mean is $p_n J(n-J)$.
+An exponential binomial tail absorbs both $\binom nJ$ and the
+conditioning cost. With $J=1$ these estimates give the required
+minimum degree. With $\epsilon<\alpha/2$ they also give 2-connectivity,
+since after removing at most one vertex all components have size
+at least $\alpha n-1$ and large disjoint sets cannot lack edges.
+
+On the good event with $J=1$, Lemma~\ref{lem:tail} gives an
+exponentially small difference between $V_n$ and $B(G)$.
+For each fixed $s\ge1$ choose $J$ so large that
+$\exp(-c_p Jn)2^{sn}$ is exponentially small.
+On the event with fewer than $J$ exceptional vertices, delete them
+to leave a core of minimum degree at least $\alpha n/2$ for large $n$.
+Use the cut bound with a sufficiently small fixed $\epsilon$ for
+the core as well. Lemma~\ref{lem:tail} gives $Z(\text{core})=O(n)$.
+Whenever $G$ is connected, adding the deleted vertices back along
+a forest rooted in the core costs at most $2^J$ in volume, by
+discarding other constraints. For the remaining exceptional events
+use $Z(G)\le2^{n-1}$ on connected graphs and $B(G)\le2^n$
+on all graphs by the binary word encoding.
+
+For clarity, the Ferrers sum also has uniformly bounded moments
+of each fixed order on the unconditioned model. For any shape of
+size $a=|\lambda|$, writing $(x)_a=x(x-1)\cdots(x-a+1)$, its
+expected density is
+\[
+ H_a=\frac{(N-k)_a}{(N)_a}\le q_n^a .
+\]
+A density lies in $[0,1]$, so its $L^s$ norm is at most $q_n^{a/s}$.
+The sum of these bounds is uniformly finite by the partition product.
+Thus even on the event of failing 2-connectivity its contribution
+to a fixed moment is exponentially small by Cauchy--Schwarz.
+It follows that for the mean and variance it suffices, up to
+exponentially small errors, to use $B(G)$ on the unconditioned
+model. The same replacement is valid in distribution at any
+polynomial scale. The moment bounds give uniform integrability of
+every fixed positive power.
+
+\emph{Expectation.}
+Henceforth $p_n,q_n$ are bounded away from zero.
+For $a\le2 n^{1/3}$, expansion of the factors gives
+\begin{equation}\label{eq:Ha}
+ H_a=q_n^a\left(1-\frac{p_n}{q_n N}\binom a2+
+                    O(a^4/N^2)\right).
+\end{equation}
+Indeed expand $\log(1-j/(Nq_n))-\log(1-j/N)$ through its
+linear term for $0\le j<a$ and then exponentiate.
+If $a\le n^{1/3}$ every partition of $a$ has $v\le n$.
+The omitted tails with polynomial weights are exponentially small in
+$n^{1/3}$ by comparison with the series at a fixed larger argument
+strictly below one. Summation of~\eqref{eq:Ha} gives~\eqref{eq:mean}.
+
+\emph{Uniform variance control.}
+Use $T_F=\inj(F,\overline G)$. For $a\ge1$ edges,
+\begin{equation}\label{eq:uniformvar}
+ \Var T_F\le C_p n^{-3} a^9 q_n^a.
+\end{equation}
+For $a> n^{1/3}$ this follows from the first moment. Otherwise
+let $b$ count common image edges of two independent uniform
+injections. Then $\E b=a^2/N$ and
+$\Prob(b\ge2)\le C a^4/n^3$, by matching two distinct edges,
+whose endpoints use at least three vertices.
+Conditional on the injections, the joint success probability is
+$H_{2a-b}$. Replacing it by $H_{2a}+b(H_{2a-1}-H_{2a})$
+costs at most $(2+a) q_n^a$ on $b\ge2$ and zero otherwise.
+By~\eqref{eq:Ha},
+\[
+ H_{2a}-H_a^2+\frac{a^2}N(H_{2a-1}-H_{2a})
+      =O(a^4 q_n^{2a}/N^2).
+\]
+The first-order terms cancel. This proves~\eqref{eq:uniformvar}.
+By the triangle inequality in $L^2$, the centered Ferrers sum over
+$a>A$, multiplied by $n^{3/2}$, has norm tending uniformly to zero
+as $A\to\infty$. Indeed the square roots of the bounds after scaling
+are summable by the partition product.
+
+\emph{Fixed diagrams.}
+For each potential edge let $X_e$ indicate its presence in
+$\overline G$ and put $Y_e=X_e-q_n$. Then $\sum_e Y_e=0$ and
+$Y_e^2=(1-2q_n)Y_e+p_n q_n$.
+For distinct edges the moment $m_r=\E\prod_{i=1}^r Y_{e_i}$
+has $m_0=1$, $m_1=0$ and
+\[
+ (N-r+1)m_r=-(r-1)\big((1-2q_n)m_{r-1}+p_n q_n m_{r-2}\big).
+\]
+Multiply the zero sum by the first $r-1$ factors to see this.
+Hence $m_r=O_r(N^{-\lceil r/2\rceil})$. In any fixed product
+having $s$ edges of multiplicity one and all others repeated the
+expectation is $O(N^{-\lceil s/2\rceil})$, by reducing the higher
+powers to affine functions.
+
+Expand each fixed $T_F$ using $X_e=q_n+Y_e$.
+A linear term vanishes. For an edge subset with $d$ edges spanning
+$h$ vertices the average of its product of $Y$'s has second moment
+$O_F(n^{-h})$. Indeed two injections identifying $u$ vertices and
+sharing $b$ edges cost $O_F(n^{-u})$ in probability. The singleton
+moment bound costs another $O_F(n^{-2(d-b)})$, and
+$2(d-b)\ge h-u$ because all unshared vertices need incident edges.
+With $F$ bipartite, subsets spanning three vertices are exactly
+wedges. Writing $M_2=n\binom{n-1}2$ and taking unordered pairs, put
+\[
+ W=\frac1{M_2}\sum_{e\sim f}Y_eY_f ,
+\]
+where $e\sim f$ means distinct edges sharing a vertex.
+For fixed $F$ with $a\ge2$,
+$\|T_F-q_n^a-w(F)q_n^{a-2}W\|_2=O_F(n^{-2})$.
+
+\emph{The wedge limit.}
+In the $r$th moment of $M_2 W$ consider the union of an ordered
+list of $r$ wedges. Write $u,d,c,s$ for its vertex count, number
+of distinct edges, number of components and number of singleton
+edges. A fixed pattern contributes $O_r(n^{u-s})$.
+Since every component has at least two edges,
+\[
+ u-s\le d+c-s\le \tfrac32 d-s
+      \le\tfrac32 r-s/4 .
+\]
+Equality at $3r/2$ requires no singletons, exactly $r$ distinct
+edges used twice each, and disjoint components consisting of
+single wedges. These are pairings of the list. For even $r$ each
+pairing gives $(1+o(1))M_2^{r/2}$ choices with product expectation
+tending to $(pq)^r$, by the joint limit of a fixed set of edge
+indicators. For odd $r$ there is no leading pattern.
+Thus $\sqrt{M_2}W$ converges in moments and law to $\mathcal N(0,p^2q^2)$
+by normal moment determinacy. Since $M_2\sim n^3/2$, the fixed
+diagram expansion, the uniform tail estimate and
+\eqref{eq:mean} give~\eqref{eq:clt}, including convergence of
+the scaled variance. This proves the theorem.
+\end{proof}
+
+\section*{Scope of the formalization}
+
+The companion Lean development starts at the published pinned
+height and rank count. It relates this count to the free-anchor
+normalization, factors the orders over weak components, and proves
+Theorem~\ref{thm:uniform} and the exact formula and inequality
+\eqref{eq:kn}. The geometric interpretation of chambers, the
+normal transition, the finite-vessel extension and the results from
+Section~\ref{sec:cube} onward have mathematical proofs here.
+The relative equivalent in Theorem~\ref{thm:uniform} applies to
+individual graphs without a distributional hypothesis. The laws in
+Theorems~\ref{thm:rank} and~\ref{thm:clt} require uniform labelled
+sampling in the indicated regimes.
+
+\begin{thebibliography}{99}\small
+\bibitem{ru} R.~J. Riddell Jr. and G.~E. Uhlenbeck.
+On the theory of the virial development of the equation of state of
+monoatomic gases.
+\emph{J. Chem. Phys.} 21 (1953), 2056--2064.
+\doi{10.1063/1.1698742}.
+
+\bibitem{lp} A.~J. Liebman and J.-Y. Parlange.
+Exact calculation of one-dimensional irreducible integrals.
+\emph{J. Stat. Phys.} 11 (1974), 71--81.
+\doi{10.1007/BF01019478}.
+
+\bibitem{lld} G. Labelle, P. Leroux and M.~G. Ducharme.
+\href{https://www.mat.univie.ac.at/~slc/s/s54leroux.pdf}{Graph weights
+arising from Mayer's theory of cluster integrals}.
+\emph{S\'em. Lothar. Combin.} 54 (2007), B54m.
+
+\bibitem{tate} S.~J. Tate.
+A solution to the combinatorial puzzle of Mayer's virial expansion.
+\emph{Ann. Inst. Henri Poincar\'e Comb. Phys. Interact.} 2 (2015), 229--262.
+\doi{10.4171/AIHPD/18}.
+
+\bibitem{kl} A. Kaouche and P. Leroux.
+\href{https://www.mat.univie.ac.at/~slc/s/s61Akaouchler.pdf}{Mayer
+and Ree--Hoover weights of infinite families of 2-connected graphs}.
+\emph{S\'em. Lothar. Combin.} 61A (2009), B61Af.
+
+\bibitem{ka} A. Kaouche.
+\href{https://www.mat.univie.ac.at/~slc/wpapers/s79kaouche.pdf}{Graph
+weights arising from statistical mechanics}.
+\emph{S\'em. Lothar. Combin.} 79 (2020), B79e.
+
+\bibitem{orden} T.~S. Orden.
+Exact virial coefficients B8, B9 and B10 of parallel hard squares
+and cubes: certificate tables and code.
+Zenodo, version 2 (2026), computational deposit.
+\doi{10.5281/zenodo.25075954}.
+
+\bibitem{vaaler} J.~D. Vaaler.
+A geometric inequality with applications to linear forms.
+\emph{Pacific J. Math.} 83 (1979), 543--553.
+\doi{10.2140/pjm.1979.83.543}.
+
+\bibitem{ball} K. Ball.
+Volumes of sections of cubes and related problems.
+\emph{Geometric Aspects of Functional Analysis}, Lecture Notes in
+Mathematics 1376 (1989), 251--260.
+\doi{10.1007/BFb0090058}.
+
+\bibitem{nt} P. Nayar and T. Tkocz.
+Extremal sections and projections of certain convex bodies: a survey.
+\arx{2210.00885}, Theorems 5 and 7 and the discussion of Ball's
+argument.
+
+\bibitem{aps} R. Adamczak, P. Pivovarov and P. Simanjuntak.
+Limit theorems for the volumes of small codimensional random
+sections of $\ell_p^n$-balls.
+\emph{Ann. Probab.} 52 (2024), 93--126.
+\doi{10.1214/23-AOP1646}.
+
+\bibitem{pre} A. Pr\'ekopa.
+\href{https://rutcor.rutgers.edu/Prekopa/pdf/SCIENT2.pdf}{On logarithmic
+concave measures and functions}.
+\emph{Acta Sci. Math. (Szeged)} 34 (1973), 335--343.
+
+\bibitem{wright} E.~M. Wright.
+The number of connected sparsely edged graphs. II. Smooth graphs
+and blocks. \emph{J. Graph Theory} 2 (1978), 299--305.
+\doi{10.1002/jgt.3190020403}.
+
+\bibitem{abg} L. Addario-Berry, N. Broutin and C. Goldschmidt.
+Critical random graphs: limiting constructions and distributional
+properties. \emph{Electron. J. Probab.} 15 (2010), 741--775.
+\doi{10.1214/EJP.v15-772}.
+
+\bibitem{cfs} D. Conlon, J. Fox and B. Sudakov.
+An approximate version of Sidorenko's conjecture.
+\emph{Geom. Funct. Anal.} 20 (2010), 1354--1366.
+\doi{10.1007/s00039-010-0097-0}, \arx{1004.4236}.
+
+\bibitem{cgw} F.~R.~K. Chung, R.~L. Graham and R.~M. Wilson.
+Quasi-random graphs. \emph{Combinatorica} 9 (1989), 345--362.
+\doi{10.1007/BF02125347}.
+
+\bibitem{janson} S. Janson.
+Orthogonal decompositions and functional limit theorems for random
+graph statistics.
+\emph{Mem. Amer. Math. Soc.} 111 (1994), no. 534.
+\doi{10.1090/memo/0534}.
+
+\bibitem{ggs} C. Goldschmidt, S. Griffiths and A. Scott.
+Moderate deviations of subgraph counts in the Erd\H os--R\'enyi
+random graphs $G(n,m)$ and $G(n,p)$.
+\emph{Trans. Amer. Math. Soc.} 373 (2020), 5517--5585.
+\doi{10.1090/tran/8117}, \arx{1902.06830}.
+\end{thebibliography}
+\end{document}
