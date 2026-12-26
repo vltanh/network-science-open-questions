@@ -1,0 +1,1056 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\op}{o_{\mathbb P}}
+\newcommand{\Op}{O_{\mathbb P}}
+\newcommand{\bin}[1]{\binom{#1}{2}}
+\newcommand{\ph}{\varphi}
+\newcommand{\lis}{\mathcal L}
+\raggedbottom
+
+\begin{document}
+\paper{Component profiles at every edge density}{%
+Choose $m$ of the possible edges on $n$ labels uniformly. A single asymptotic
+formula gives the joint counts of components of each order and edge count,
+uniformly over $m$, with vanishing total variation error. It uses only tree
+and cycle counts, Wright's constants and the large-excess enumeration of
+connected graphs. Explicit laws for the largest orders and the total count
+retain their integer fluctuations. In the critical window the rounded
+excursion sizes and their surpluses decouple from a Poisson count. Above
+the window a Gaussian giant coexists with an independent contribution from
+unicyclic components. At diverging mean degree the entire forest outside
+the giant has asymptotically independent Poisson counts.}
+
+\section{The component question}
+Erdős and Rényi~\cite[p.~297]{er59} ask about the greatest component, the
+number of components and the typical structure of a uniform graph with a
+general edge count. Write $G(n,m)$ for their simple labelled graph. Isolates
+count as components. Put
+\[
+ N=\bin n,\qquad d=2m/n,\qquad w=n^{1/3}(d-1),\qquad a=n^{2/3}.
+\]
+Assume $n\ge1$ and $0\le m\le N$. Write $K$ for the number of components,
+$L_i$ for their orders in decreasing order, and $\ell_i$ for the corresponding
+\emph{surpluses}. A component of order $k$ with $e$ edges has surplus
+$\ell=e-k+1$ and \emph{excess} $e-k$. Break ties by decreasing surplus
+and pad with zeros. Trees have surplus zero, unicyclic components have
+surplus one and complex components have surplus at least two. Thus
+\begin{equation}\label{eq:surplus}
+ S:=\sum_i\ell_i=m-n+K.
+\end{equation}
+The profile records the multiplicity $z_{k,e}$ of every pair $(k,e)$.
+
+The evolution paper~\cite{er60} gives the structural picture on either
+side of the transition. For fluctuating densities the tree tail uses
+$d-1-\log d$ at the actual density, as in the formulation
+of~\cite[Theorems 7a and 7b]{erformal}. Łuczak~\cite{luczak} treats the
+neighborhood of the transition. In the window, tightness estimates
+of Łuczak, Pittel and Wierman~\cite{lpw}, Aldous's excursion
+limit~\cite{aldous} and the point process results of Janson and
+Spencer~\cite{js} give much more detail. The local limit in~\cite{vhm}
+concerns the joint law of a fixed list of the largest orders in the
+independent-edge model.
+Noy et al.~\cite[Theorem 1.1]{noy} study counts of unicyclic components
+below and inside the window. At fixed mean degree, Pittel~\cite{pittel}
+gives Gaussian tree count fluctuations and, above one, a Gaussian giant.
+For a bounded supercritical mean,
+Pittel and Wormald~\cite[Theorem 6]{pw} give joint normal fluctuations
+of the core, mantle and excess. Their fixed-edge local formula conditions
+on a typical giant event. For independent edges and $d\to\infty$ with
+$\log n-d\to\infty$, Bollobás and Riordan~\cite[Theorem 1.5]{br} give
+a joint local limit for the order and edge count of the largest component.
+
+Here all approximations to discrete laws are in total variation,
+$\TV(P,Q)=\sup_E |P(E)-Q(E)|$. This allows arbitrary moving integer
+thresholds, atoms, and events involving both $K$ and $L_1$. For instance,
+in the critical window an error of one unit on the scale of $L_1$ can
+matter to a test of its parity. The profile formula below applies without
+deciding which regime an edge sequence belongs to. Sections~\ref{sec:sub}
+to~\ref{sec:dense} describe simpler probability laws in the separate regimes.
+
+All comparison variables live on the ambient integer lattices, allowing
+a finite or countable list of orders or counts. Some draws of an auxiliary
+Poisson or rounded Gaussian law can violate the graph constraints. The
+distance bound applied to the complement of the graph support makes their
+total probability $o(1)$. They can be resampled at this cost.
+The profile formulas themselves use only feasible pairs and totals.
+
+\subsection*{Exact atoms}
+Let $C(k,e)$ count connected graphs on a prescribed set of $k$ labels with
+$e$ edges. Feasible pairs have $k\ge1$ and $k-1\le e\le\bin k$.
+A profile is feasible if its entries are nonnegative integers on feasible
+pairs and $\sum k z_{k,e}=n$, $\sum e z_{k,e}=m$. Its probability is
+\begin{equation}\label{eq:profile}
+ P_{n,m}(z)=\frac{n!}{\binom Nm}
+ \prod_{k,e}\frac{(C(k,e)/k!)^{z_{k,e}}}{z_{k,e}!}.
+\end{equation}
+Indeed, arrange the labels into blocks, dividing by the permutations
+inside each block and of blocks with the same pair. Choose a connected
+graph in each block. Given the profile, the partition into such blocks
+is uniform and the internal connected graphs are independently uniform.
+For exact evaluation use $C(1,0)=1$ and
+\[
+ C(n,m)=\binom Nm-
+ \sum_{k=1}^{n-1}\sum_{e=k-1}^{\bin k}
+ \binom{n-1}{k-1}C(k,e)\binom{\bin{n-k}}{m-e}.
+\]
+The sum chooses the component of a distinguished label. Binomial
+coefficients outside their range are zero. The joint probability
+$\Pp(L_1\le b,K=j)$ is the sum of~\eqref{eq:profile} over
+$\sum z_{k,e}=j$ with no occupied pair of order greater than $b$.
+
+\subsection*{A uniform asymptotic law}
+Take integer cutoffs
+\[
+ k_0\longrightarrow\infty,\quad k_0=o(n^{2/3}),\qquad
+ H\longrightarrow\infty,\quad H=o(k_0^{1/3}).
+\]
+For example take $\lceil\sqrt n\rceil$ and $\lceil\log n\rceil$.
+Retain profiles if every complex component has order at least $k_0$
+and, whenever there is more than one complex component, their total
+excess is at most $H$. On retained profiles use~\eqref{eq:profile}
+with $C(k,e)$ replaced by
+\begin{equation}\label{eq:weights}
+ \widehat C(k,e)=
+ \begin{cases}
+ k^{k-2}, & e=k-1,\\[2pt]
+ \displaystyle\frac{k!}{2k}\sum_{i=0}^{k-3}\frac{k^i}{i!}, & e=k,\\[5pt]
+ c_{h+1}\, k^{k+3h/2-1/2}, & 1\le h=e-k\le H,\\[2pt]
+ \displaystyle\binom{\bin k}e\,G(2e/k)\exp\{-kF(2e/k)\}, & e-k>H .
+ \end{cases}
+\end{equation}
+Give every omitted profile weight zero. Write $\widehat P_{n,m}$ for these
+weights before normalization. No connected-graph recurrence occurs in them.
+
+The constants $c_\ell$ are the moments of standard Brownian excursion
+area divided by $\ell!$~\cite[(3.1) and (3.2)]{js}. They can be computed
+from~\cite[(6) and (7)]{airy} by
+\[
+ r_0=-\tfrac12,\qquad
+ r_j=\tfrac{3j-4}{4}r_{j-1}+\sum_{i=1}^{j-1}r_i r_{j-i},\qquad
+ c_j=\frac{4\sqrt\pi\,2^{-j/2}r_j}{\Gamma((3j-1)/2)}.
+\]
+For $D>2$ let $\xi\in(0,1)$ solve
+$D=-(1+\xi)\log\xi/(1-\xi)$. Set
+\begin{align}
+ F(D)&=\frac D2\log\frac{1-\xi}{1+\xi}
+       -\frac{\xi\log\xi}{1-\xi}-\log(1-\xi),\label{eq:F}\\
+ G(D)&=\frac{1+\xi-D\xi}{\sqrt{(1+\xi)^2-2D\xi}}
+    \exp\left(\frac{2D\xi+D^2\xi}{2(1+\xi)}\right).\label{eq:G}
+\end{align}
+These are the graph case of Bollobás and Riordan~\cite[Theorem 1.4]{br},
+equivalent to the large-excess enumeration in~\cite{bcm}.
+The substitutions with $e-k>H$ have relative error $o(1)$ uniformly
+over feasible pairs, since the theorem applies along every sequence
+with $e-k\to\infty$. For $1\le h\le H$ and $k\ge k_0$, Wright's estimate
+\cite{wright}, in the form~\cite[(2.4)]{lpw}, gives relative error
+$O(h^{3/2}k^{-1/2})$.
+
+\begin{theorem}\label{th:uniform}
+Uniformly for $0\le m\le N$, the retained profiles have probability
+$1-o(1)$ and on them $\widehat P_{n,m}/P_{n,m}=1+o(1)$ uniformly.
+Consequently
+\[
+ \sup_{0\le m\le N}\ \sum_z |\widehat P_{n,m}(z)-P_{n,m}(z)|=o(1).
+\]
+Normalizing the weights gives a probability law within $o(1)$ in total
+variation of the full profile, hence of every joint statistic of the
+orders and surpluses.
+\end{theorem}
+
+For the relative error, let $r_i$ be the ratio of the proposed to the
+exact count for component $i$. Trees and unicyclic components have
+$r_i=1$ by the counts derived below. For positive excess $h\le H$
+the error $|1-r_i|$ is at most $\alpha h$ for
+$\alpha=C\sqrt{H/k_0}$ with an absolute constant $C$. Write $\delta=o(1)$
+for the supremum of the ratio errors at excess $>H$. A component in the
+latter range must be the only complex component. On retained profiles,
+\[
+ \left|1-\prod_i r_i\right|
+ \le\prod_i(1+|1-r_i|)-1
+ \le\exp\left(\sum_i|1-r_i|\right)-1
+ \le\exp(\alpha H+\delta)-1=o(1).
+\]
+The first inequality expands the product around one. This estimate controls
+the error even when the number of factors grows. The high probability
+assertion is proved in Section~\ref{sec:conclude}.
+
+A useful normalization bound is the following. Give a graph sampled from
+$P$ nonnegative weight $v$ with $0<\E_P v<\infty$ and write $Q$ for the
+normalized law. Then
+\[
+ |Q(E)-P(E)|=\left|\E_P[(Q(E)-{\bf1}_E)(1-v)]\right|
+ \le\E_P|1-v|.
+\]
+Use the profile ratio as $v$ and zero on omitted profiles. This bound
+adds the omission probability to the uniform relative error.
+
+\subsection*{Notation for the probability laws}
+For $u\in(0,1)$ write
+\[
+ h(u)=u/2+u^2/4,\qquad
+ U(u)=\sum_{j\ge3}\frac{u^j}{2j}=-\tfrac12\log(1-u)-h(u).
+\]
+Use the same polynomial $h$ on the whole real line. Define
+\[
+ \nu_k(s,u)=\frac{s k^{k-2}}{k!}u^{k-1}e^{-uk},\qquad
+ \eta_k(u)=\frac{C(k,k)}{k!}(u e^{-u})^k.
+\]
+Write $\mathcal T_j(s,u)$ for the largest $j$ orders in the multiset
+with independent $\Pois(\nu_k(s,u))$ copies of each $k\ge1$, padding
+with zeros. This definition allows real $s>0$ and $u>0$. The analogous
+vector of independent unicyclic counts with means $\eta_k(u)$ is denoted
+by $\mathcal U(u)$ for $0<u<1$.
+
+\section{Below the window}\label{sec:sub}
+
+\begin{theorem}\label{th:sub}
+Suppose $w\to-\infty$. With probability tending to one every component is
+a tree or unicyclic.
+\begin{itemize}
+\item If $m^2/n\to0$ the graph is a matching with isolates with probability
+tending to one. Its profile then consists of $m$ edges and $n-2m$ isolates.
+\item If $m\to\infty$, for every fixed $j\ge1$, the joint law of the largest
+$j$ orders and the vector of counts of unicyclic components by order is
+within $o(1)$ in total variation of the independent pair
+$\mathcal T_j(n,d),\mathcal U(d)$. Those largest components are trees
+with probability tending to one. In particular use an independent
+$\Pois(U(d))$ for $S$ in~\eqref{eq:surplus}.
+\end{itemize}
+The alternatives cover arbitrary $m$ below the window by using the
+matching when $m\le n^{1/3}$ and the second rule otherwise.
+\end{theorem}
+
+For a set of $k$ specified edges the probability of inclusion is at most
+$(m/N)^k$, by sampling without replacement. The probability of incident
+edges is at most $n^3(m/N)^2$ by counting ordered triples. This proves
+the matching assertion. The same argument with cyclic words gives, for
+$b=nm/N<1$,
+\[
+ \Pp(K\ne n-m)\le \Pp(\text{some cycle})
+ \le \sum_{k\ge3} b^k = b^3/(1-b).
+\]
+In particular the deterministic count applies throughout $m=o(n)$.
+
+\subsection*{Conditioned trees}
+Assume $m\to\infty$. Write $\epsilon=1-d$, $\beta=1-d/2$,
+$t=n-m=n\beta$ and $z=d e^{-d}$. The exponential generating functions
+of rooted and unrooted labelled trees satisfy
+\[
+ R(z)=ze^{R(z)}=d,\qquad T(z)=R(z)-R(z)^2/2=d\beta .
+\]
+The root sees a set of rooted trees, and $zT'(z)=R(z)$. Coefficient
+extraction gives Cayley's tree counts, including $1$ for an isolate.
+A cycle of rooted trees of length at least three, with rotations and
+reversals divided out, gives the unicyclic series $V(z)=U(R(z))$.
+Lagrange inversion gives
+\[
+ [z^k]V(z)
+ =\frac1{2k}[x^{k-3}]\frac{e^{kx}}{1-x}
+ =\frac1{2k}\sum_{i=0}^{k-3}\frac{k^i}{i!}.
+\]
+Hence $\sum_k\eta_k(d)=U(d)$.
+
+Use independent random variables $Y_1,\ldots,Y_t$ with common law
+\[
+ \Pp(Y=k)=\frac{k^{k-2}z^k}{k!T(z)},\qquad
+ t\Pp(Y=k)=\nu_k(n,d).
+\]
+Independently take unicyclic counts with law $\mathcal U(d)$, whose total
+number of vertices is $W$. Write $M_t=Y_1+\cdots+Y_t$.
+Given $M_t+W=n$, the resulting profile is exactly the profile of
+$G(n,m)$ conditioned on having no complex components. Indeed every such
+graph has exactly $t$ trees. The multinomial probabilities for their
+orders and the Poisson masses for the other orders give~\eqref{eq:profile}
+up to a common factor. The probability of no complex components is
+\begin{equation}\label{eq:nocomplex}
+ \Pp(M_t+W=n)
+ \frac{n!T(z)^t\exp(V(z))}{t!z^n\binom Nm}.
+\end{equation}
+
+Applying $z\,d/dz$ to $T,V$ gives
+\[
+ \mu:=\E Y=\frac1\beta,\quad
+ \sigma^2:=t\operatorname{Var}Y=\frac{nd}{2\epsilon\beta},\quad
+ \E Y^3=\frac1{\beta\epsilon^3},\quad
+ \E W=\frac{d^3}{2\epsilon^2}=o(\sigma).
+\]
+Since $Y\ge1$, $\E |Y-\mu|^3=O(d/\epsilon^3)$, by centering first at
+one and using $\E Y^3-1$. It follows that
+\begin{equation}\label{eq:lyap}
+ t\E |Y-\mu|^3/\sigma^3=O((nd\epsilon^3)^{-1/2})=o(1).
+\end{equation}
+
+\begin{lemma}\label{lem:llt}
+For the standard normal density $\ph$,
+\[
+ \sup_{l\in\mathbb Z}\left|\sigma\Pp(M_t=l)-\ph((l-n)/\sigma)\right|=o(1).
+\]
+The same approximation uses the corresponding mean and standard
+deviation if the sample size is $\lfloor t/2\rfloor$ or $\lceil t/2\rceil$.
+\end{lemma}
+
+\begin{proof}
+Let $\psi$ be the characteristic function of $Y$. Subtract an independent
+copy and retain the terms with one copy equal to one. Since
+$\Pp(Y=1)$ is bounded away from zero,
+\[
+ 1-|\psi(\theta)|^2
+ \ge c\sum_{k\ge2}\Pp(Y=k)(1-\cos((k-1)\theta)),\qquad |\theta|\le\pi.
+\]
+Positive constants $c,C$ in estimates may change from line to line.
+For $d\le1/2$, the term $k=2$ gives at least $cd\theta^2$.
+For $d>1/2$, Stirling's formula gives
+$\Pp(Y=k)\asymp k^{-5/2}\exp(-k(d-1-\log d))$, where
+$d-1-\log d\asymp\epsilon^2$. Summing up to the smaller of
+$\epsilon^{-2}$ and $1/|\theta|$ gives the lower bound
+\begin{equation}\label{eq:envelope}
+ c\min(\theta^2/\epsilon,|\theta|^{3/2}).
+\end{equation}
+Indeed on this range the cosine difference is at least
+$c(k-1)^2\theta^2$, and $\sum_{k=2}^r k^{-1/2}\asymp\sqrt r$ for
+$r\ge2$. The term $k=2$ suffices for larger angles.
+
+At $\theta=u/\sigma$, the modulus of the characteristic function of
+the standardized sum is bounded throughout the inversion interval by
+$\exp(-c\min(u^2,|u|^{3/2}))$. Here $t/\sigma^{3/2}$ is bounded below
+when $d>1/2$, since $n\epsilon^3\to\infty$. Lyapunov convergence
+by~\eqref{eq:lyap} and dominated convergence give $L^1$ convergence of
+the transforms, extended by zero outside the inversion interval.
+Fourier inversion proves the uniform estimate. The proof is unchanged
+for the indicated sample sizes.
+\end{proof}
+
+Thus $\Pp(M_t+W=n)\sim1/(\sqrt{2\pi}\sigma)$. For later use, for
+$s\to\infty$, $b\to\infty$, $u=2b/s=O(\log s)$ the falling factorial
+expansion gives
+\begin{equation}\label{eq:falling}
+ \binom{\bin s}b=\frac{s^{2b}}{2^b b!}
+ \exp\{-h(u)+O((u+u^2+u^3)/s)\}.
+\end{equation}
+In fact $b\log(1-1/s)$ contributes $-u/2+O(u/s)$ and the logarithms
+of the remaining factors $1-i/\bin s$, $0\le i<b$, contribute
+$-u^2/4+O((u+u^2+u^3)/s)$. In~\eqref{eq:nocomplex} Stirling's formula
+and~\eqref{eq:falling} give a multiplier of
+\[
+ (1+o(1))\sqrt{2\pi n m/t}\ e^{U(d)+h(d)}
+ \sim\sqrt{2\pi}\sigma .
+\]
+Here $t=n\beta$, $2m=nd$ and $z=d e^{-d}$ cancel the exponential terms.
+This proves the structural assertion of Theorem~\ref{th:sub}.
+
+\subsection*{Large trees and the effect of conditioning}
+Fix $A>1$ and take the least $B$ with $t\Pp(Y\ge B)\le A$.
+Eventually $B\ge3$, since $t\Pp(Y=2)$ has order $m$. When $d$ stays
+away from zero, $B\to\infty$. If $d\to1$, then $B\epsilon^2\to\infty$,
+because for every fixed $C>0$ the expected number of orders between
+$C/\epsilon^2$ and $2C/\epsilon^2$ is at least $c_C n\epsilon^3$.
+
+Lemma~\ref{lem:llt} holds for sums of $t-r$ copies of $Y$ conditioned to
+be $<B$, for any bounded $r\ge0$, with the original centering $n$ and
+scale $\sigma$. To see this, for $i=1,2$ apply Hölder's inequality to get
+\[
+ \frac{t\E[|Y-\mu|^i{\bf1}_{Y\ge B}]}{\sigma^i}
+ \le\left(\frac{t\E|Y-\mu|^3}{\sigma^3}\right)^{i/3} A^{1-i/3}=o(1).
+\]
+The change of mean is $o(\sigma)$ for the sum and the variance ratio
+tends to one. The third moment condition persists. The Fourier bounds
+use only retained terms, since the orders up to $\epsilon^{-2}$ are
+retained when $d\to1$ and otherwise the term $k=2$ suffices with a
+constant depending on the distance from one.
+
+Expose all unicyclic counts and all tree orders at least $B$. There are
+$\Op(1)$ such trees and their combined order is $\op(\sigma)$ by the
+moment bound. Also $W=\op(\sigma)$. Given the exposure, the remaining
+orders have the truncated independent law, up to a random permutation.
+The conditional probability of hitting total $n$ divided by its
+unconditional probability consequently tends to one in probability.
+This likelihood ratio has mean one, so it tends to one in $L^1$ by
+bounded convergence of its negative deviation from one. The exposure
+therefore changes by $o(1)$ in total variation under conditioning.
+Its tree counts can be replaced by independent Poisson counts of the
+same means at cost $O(A^2/t)$, by the binomial to Poisson bound for
+their sum and identical conditional allocation.
+
+Unicyclic components have order $<B-1$ with probability tending to one.
+Before conditioning this follows from $\E W$, the bound on $B$ and
+$U(d)\to0$ when $d\to0$. The exposure comparison transfers it.
+With probability tending to one as $A\to\infty$ after $n\to\infty$
+there are at least $j$ tree orders $\ge B-1$. Indeed the independent
+Poisson model has mean greater than $A$ there. For the conditioned
+trees, use only the first half of the sample. Its unconditioned count
+is binomial of mean at least $A/3$, and conditioning increases the
+probability of a shortfall by at most a constant factor by the uniform
+local bound on the other half and the denominator in~\eqref{eq:nocomplex}.
+Thus one can fill any missing places among the first $j$ orders with
+$B-1$ in both models. This proves Theorem~\ref{th:sub} by letting
+$A\to\infty$.
+
+One consequence for $d$ bounded away from zero is
+\begin{equation}\label{eq:subtail}
+ L_1=\Op\big(\epsilon^{-2}\log(n\epsilon^3)\big).
+\end{equation}
+Indeed for $k\ge \epsilon^{-2}$ the Poisson tail mean is at most
+$C n\epsilon^3\exp(-c\epsilon^2 k)$ by Stirling's formula and the sum
+of $i^{-5/2}$ over $i\ge k$.
+
+\section{The critical window}\label{sec:critical}
+
+Let $B(t)$ be standard Brownian motion. Reflect $B(t)+wt-t^2/2$ above its
+running minimum, list the excursion lengths $\xi_i$ in decreasing order
+and attach marks $J_i$ by counting points of an independent unit rate
+planar Poisson process under each excursion.
+
+\begin{theorem}\label{th:critical}
+Uniformly for $w$ in compact sets, for every fixed $j\ge1$,
+\[
+ \TV\!\left(\lis\big((L_i,\ell_i)_{i\le j},S\big),
+    \lis\big((\lfloor a\xi_i\rfloor,J_i)_{i\le j},Z\big)\right)=o(1),
+\]
+where $Z\sim\Pois((\log n)/6)$ is independent of the marked excursions. The total number of
+vertices in components containing cycles is $\Op(a)$. The total positive
+excess $X=\sum_i(\ell_i-1)_+$ is tight. With probability tending to one
+no complex component has order below $k_0=o(a)$.
+\end{theorem}
+
+The tightness of $L_1/a$, the bound on vertices in components containing
+cycles and tightness of $X$ follow from~\cite[Lemma 2.2, Corollary 1,
+Theorem 1 and Corollary 3]{lpw}. The latter two results bound the maximum
+excess and the number of complex components. These estimates hold in
+both the fixed-edge and independent-edge models. Uniformity for bounded
+$w$ follows by monotonicity under edge addition of $L_1$, the total order
+of components containing cycles and $X$.
+
+\subsection*{Factorial probabilities}
+For $r$ ordered distinct components prescribe orders $k_i$ and surpluses
+$\ell_i$. Write $k=\sum k_i$, $b=\sum (k_i-1+\ell_i)$ and
+$N'=\bin{n-k}$. The expected number of such tuples equals
+\begin{equation}\label{eq:fac}
+ (n)_k\frac{\binom{N'}{m-b}}{\binom Nm}
+ \prod_{i=1}^r\frac{C(k_i,k_i-1+\ell_i)}{k_i!},
+\end{equation}
+where $(n)_k$ is the falling factorial. The untouched graph in this count
+is uniform with $n-k$ labels and $m-b$ edges. In the independent-edge
+model with edge probability $p=m/N$, replace the binomial ratio by
+$p^b(1-p)^{N-N'-b}$.
+
+For $k=O(a)$ and $b-k=O(1)$ the ratio of the fixed-edge and
+independent-edge factors tends uniformly to one. Indeed it equals
+\[
+ \frac{\Pp(\operatorname{Bin}(N',p)=m-b)}
+      {\Pp(\operatorname{Bin}(N,p)=m)} .
+\]
+Both variances are asymptotic to $n/2$, and
+$(N-N')p-b=O(n^{1/3})=o(\sqrt n)$, so Stirling's formula applies at
+the centers. Put
+\[
+ D(x,w)=x^3/6-wx^2/2+w^2x/2 .
+\]
+On the same ranges,
+\begin{equation}\label{eq:facexpand}
+ (n)_k p^b(1-p)^{N-N'-b}
+ = n^{k-b}\exp\{-k-D(k/a,w)+o(1)\}.
+\end{equation}
+In the logarithm after removing $(k-b)\log n$ the terms are
+\[
+ -\frac{k^2}{2n}-\frac{k^3}{6n^2}
+ +k\log d-dk+\frac{dk^2}{2n}+o(1).
+\]
+The error is uniform since $k^4/n^3+k/n=o(1)$ and
+$\log d=w n^{-1/3}-w^2 n^{-2/3}/2+O(n^{-1})$.
+
+For a fixed surplus $\ell$ the expected number of components of order
+$k\le A a$ is therefore at most $C_{A,\ell} n^{1-\ell}k^{3\ell/2-5/2}$
+by~\eqref{eq:weights} and Stirling's formula. Summing for $\ell\ge2$
+fixed and $k<k_0=o(a)$ gives $o(1)$. Tightness of $X$ allows the surplus
+cutoff to increase after taking the limit. This proves the assertion
+about the smallest complex component.
+
+For $x_i=k_i/a\in[\delta,A]$, $0<\delta<A<\infty$, and the surpluses
+in any fixed finite set,~\eqref{eq:fac} is
+$a^{-r}(f_r(\mathbf x,\boldsymbol\ell,w)+o(1))$ uniformly, with
+\begin{equation}\label{eq:intensity}
+ f_r(\mathbf x,\boldsymbol\ell,w)=
+ e^{-D(\sum_i x_i,w)}
+ \prod_{i=1}^r\frac{c_{\ell_i}}{\sqrt{2\pi}}
+ x_i^{3\ell_i/2-5/2}.
+\end{equation}
+Indeed the factors $e^{k_i}$ from the factorials cancel $e^{-k}$,
+and the power of $n$ per component is
+$1-\ell_i+(2/3)(3\ell_i/2-5/2)=-2/3$.
+
+\subsection*{A local limit at the critical tree parameter}
+At $z=e^{-1}$ let $Y$ have probabilities
+$2k^{k-2}e^{-k}/k!$, $k\ge1$. Its mean is two by the tree identities.
+Write $M_t$ for the sum of $t$ independent copies.
+
+\begin{lemma}\label{lem:stable}
+There is a bounded continuous density $g$, strictly positive on
+$\mathbb R$, such that
+\[
+ \sup_{l\in\mathbb Z}
+ \left|t^{2/3}\Pp(M_t=l)-g((l-2t)/t^{2/3})\right|\longrightarrow0 .
+\]
+\end{lemma}
+\begin{proof}
+Stirling's formula gives $\Pp(Y=k)\sim c k^{-5/2}$ with
+$c=2/\sqrt{2\pi}$. For fixed $u$, the logarithm of the characteristic
+function of $(M_t-2t)/t^{2/3}$ tends to
+\[
+ \Lambda(u)=c\int_0^\infty(e^{iux}-1-iux)x^{-5/2}\,dx .
+\]
+Indeed the centered remainder multiplied by $t$ is a Riemann sum at
+mesh $t^{-2/3}$. The contributions below $\delta$ and above $A$
+are $O_u(\sqrt\delta)$ and $O_u(A^{-1/2})$, respectively, by the
+quadratic and linear bounds on the remainder. The logarithm contributes
+a further error $O_u(t^{-1/3})$ since the uncentered transform differs
+from one by $O_u(t^{-2/3})$.
+The proof of~\eqref{eq:envelope} at $d=1$, with only the cutoff
+$1/|\theta|$, bounds the scaled transforms by
+$\exp(-c'|u|^{3/2})$ on their inversion intervals.
+Fourier inversion and dominated convergence give the uniform assertion
+and a density $g$ of the limiting law. The bound implies that $g$ is
+real analytic, so it is strictly positive except possibly at isolated
+points. Hence $g*g$ is everywhere positive. Since
+$2\Lambda(u)=\Lambda(2^{2/3}u)$, this convolution is a rescaling of $g$.
+\end{proof}
+
+\subsection*{A Poisson approximation to the count}
+Let $b_n=\lfloor a/(\log n)^2\rfloor$. Reveal all complex components and
+all unicyclic components of order $>b_n$. Their total order $R$ is
+$\Op(a)$, and the number of revealed unicyclic components is
+$\Op(\log\log n)$. For the latter assertion, restrict first to
+$L_1\le A a$ and sum the expectation bound $C_A/k$ above for
+$\ell=1$ and $b_n<k\le Aa$. Then let $A$ grow.
+
+After revealing these components there must be $t=n-m+X$ trees on
+the remaining labels, along with unicyclic components of order at
+most $b_n$. Exactly as in~\eqref{eq:nocomplex}, take the independent
+critical tree orders of Lemma~\ref{lem:stable} and independent Poisson
+unicyclic counts of means $\eta_k(1)$ for $k\le b_n$. Condition on
+$M_t+W=n-R$, with $W$ the order contributed by the Poisson variables.
+Here
+\[
+ \eta_k(1)=\frac1{2k}\Pp(\Pois(k)\le k-3)
+          =\frac1{4k}+O(k^{-3/2})
+\]
+by the Berry–Esseen bound for the sum of $k$ independent unit Poisson
+variables. Consequently $\E W=O(b_n)=o(a)$ and the sum of the Poisson
+means is
+$\tfrac14\log b_n+O(1)=(\log n)/6+O(\log\log n)$.
+
+On $R\le A a$, $X\le A$ the argument $(n-R-2t)/t^{2/3}$ stays in a
+compact interval. By Lemma~\ref{lem:stable} and $\E W=o(a)$,
+\[
+ \frac{\Pp(M_t=n-R-W\mid W)}{\Pp(M_t+W=n-R)}
+ \longrightarrow 1
+\]
+in probability uniformly on this range of revealed data. The denominator
+times $t^{2/3}$ stays bounded away from zero by positivity and continuity
+of $g$. The likelihood ratio argument of Section~\ref{sec:sub} removes
+the conditioning on the Poisson counts in total variation, with an
+$o(1)$ error after averaging over the revealed data.
+
+The revealed contribution to $S$ is $\Op(\log\log n)$ since the complex
+contribution is at most $2X$. For a Poisson variable of mean $\mu\to\infty$
+the distance to its translate by one is its largest point mass,
+$O(1/\sqrt\mu)$, by unimodality. Iterate the bound for integer shifts
+and use an independent Poisson increment for a change in mean. Since
+$\log\log n=o(\sqrt{\log n})$, this proves
+\begin{equation}\label{eq:countpois}
+ \TV\big(\lis(S),\Pois((\log n)/6)\big)=o(1)
+\end{equation}
+uniformly for bounded $w$.
+
+\subsection*{Joint laws on the integer lattice}
+Restrict attention to the window
+$\mathcal W=[\delta,A]\times\{0,\ldots,B\}$ of scaled orders and marks,
+for fixed $0<\delta<A<\infty$ and finite $B$. In~\eqref{eq:fac} the
+untouched graph has parameter
+\[
+ (2(m-b)-(n-k))/(n-k)^{2/3}=w-\sum_i x_i+o(1).
+\]
+It stays in a compact set for fixed $r$. Apply~\eqref{eq:countpois}
+to this graph and add the bounded shift $\sum_i\ell_i$ from the tuple.
+Thus its factorial measure, with the total $S$ recorded, equals the
+product of the lattice masses $a^{-r} f_r$ and the common Poisson law
+up to $o(1)$ in summed absolute error. This follows by summing uniform
+errors over $O(a^r)$ cells and using
+$\log(n-k)-\log n=o(1)$. It gives joint information even for tree orders,
+which were not revealed in the preceding argument.
+
+Here are details of the passage from factorial measures to the law of
+the configuration. Give the points in $\mathcal W$ a uniformly random
+ordering. Its measure at length $r$ is obtained from the ordered factorial
+measures by integrating out $h$ further points in $\mathcal W$ and summing
+with coefficients $(-1)^h/(r!h!)$ for $h\ge0$. Indeed for an actual
+configuration of size $l\ge r$ the correction to each ordered $r$-tuple,
+apart from $1/r!$, is $\sum_h(-1)^h\binom{l-r}h$.
+Bonferroni's inequalities bound the summed absolute error when stopping
+before $h$ by the total $(r+h)$th factorial mass divided by $r!h!$.
+The same bound holds with $S$ recorded. The limiting factorial integrals
+in~\eqref{eq:intensity} are at most $C^l e^{-c l^3}$ for large $l$,
+since $\sum_i x_i\ge l\delta$ and $w$ stays bounded. The limiting
+remainder therefore vanishes as $h\to\infty$. The tail in $r$ is
+uniformly small by the first moment.
+
+For each fixed term the densities in~\eqref{eq:intensity} are continuous
+in the orders and $w$ on compact sets. Integrating over mesh cells
+$[k/a,(k+1)/a)$ instead of using the value at their left endpoints
+changes the summed absolute error by $o(1)$, including the boundary
+cells. The same argument without $S$ applies to the independent-edge
+graph, with the same limiting densities. For each fixed window parameter
+$w$, Aldous~\cite[Corollary 2]{aldous} identifies its limiting marked
+configuration with the excursions above. One may use $p=1/n+w n^{-4/3}$
+directly in~\eqref{eq:facexpand}. The boundary has zero limiting mass
+by the continuous intensity~\cite[Theorem 4.1]{js}. Thus the alternating
+integrals describe exactly the excursion law on $\mathcal W$. The uniform
+bounds and continuity give the cell approximation also at varying bounded
+$w$.
+
+Finally the excursion process has at least $j$ positive lengths almost
+surely~\cite[Theorem 1.1]{js}. The chance of losing a required point
+through a cutoff tends to zero as $A,B$ grow and $\delta$ decreases.
+For clarity, the probabilities of at least $j$ points in nested expanding
+windows are continuous in $w$ by the factorial expansion and increase
+to one, hence converge uniformly on compact sets. For points above the
+upper order or mark cutoffs use the graph tightness estimates, which
+transfer to the excursion laws by the fixed-parameter convergence.
+The pair density gives zero probability of equal lengths and a uniformly
+vanishing probability of rounded ties in a fixed window. Sorting, rounding
+and removing the cutoffs proves Theorem~\ref{th:critical}.
+
+\section{A bounded mean above the window}\label{sec:super}
+
+For $d>1$ put
+\begin{equation}\label{eq:saddle}
+ q=e^{-d(1-q)}\in(0,1),\qquad p=1-q,\qquad t=dq,\qquad
+ u=1+q-2t,\qquad v_0=\tfrac d2(1-q^2)-p.
+\end{equation}
+The function $\log q+d(1-q)$ is strictly concave with roots at one and
+a unique point of $(0,1/d)$. In particular $t<1$. The inequalities
+\[
+ q^2-1-2q\log q<0,\qquad (1+q)\log q+2(1-q)<0
+\]
+follow by differentiation on $(0,1)$ using $\log x<x-1$ for
+$x=q,1/q$. They give $u>0$ and $d(1+q)>2$, so $v_0>0$.
+
+\begin{theorem}\label{th:super}
+Suppose $w\to+\infty$ and $d$ is bounded. With probability tending to
+one the largest component is unique, is complex, and all others are
+trees or unicyclic. Write $X_1=\ell_1-1$ for its excess.
+Draw a normal pair of mean $n(p,v_0)$ and covariance $n\Sigma$ where
+\begin{equation}\label{eq:cov}
+ \Sigma=qp
+ \begin{pmatrix}
+ \dfrac{1-2tp}{(1-t)^2} & \dfrac{t(1+p)-1}{1-t}\\[6pt]
+ \dfrac{t(1+p)-1}{1-t} & \dfrac{2-t(2+p)}2
+ \end{pmatrix}.
+\end{equation}
+Round down each coordinate to obtain $(L^*,X^*)$. Take the normal pair,
+$\mathcal T_j(nq,t)$ and $Z\sim\Pois(U(t))$ mutually independent.
+For every fixed $j\ge1$,
+\[
+ \TV\!\left(\lis\big(L_1,X_1,(L_i)_{2\le i\le j+1},S\big),
+   \lis\big(L^*,X^*,\mathcal T_j(nq,t),1+X^*+Z\big)\right)=o(1).
+\]
+ The top $j$ orders outside the giant are tree
+orders with probability tending to one. One may include the whole
+vector of outside unicyclic counts by using $\mathcal U(t)$ with $Z$
+its sum.
+\end{theorem}
+
+When $d\downarrow1$, the scale of $X^*$ is governed by $n(d-1)^3$.
+The mean $U(t)$ can be large relative even to that quantity. Retaining
+the unicyclic contribution thus matters for the law of $K$ arbitrarily
+close to the window.
+
+\subsection*{The connected-graph rate}
+The map $\xi\mapsto D$ in~\eqref{eq:F} decreases from infinity to two.
+Indeed its derivative is
+$-((1+\xi)^2-2D\xi)/(\xi(1-\xi)(1+\xi))<0$ by the first logarithmic
+inequality above. Differentiation at fixed $D$ of the right side of
+\eqref{eq:F} with respect to $\xi$ gives zero at this root, whence
+\begin{equation}\label{eq:deriv}
+ F'(D)=\tfrac12\log\frac{1-\xi}{1+\xi},\qquad
+ F''(D)=\frac{\xi}{(1+\xi)^2-2D\xi}.
+\end{equation}
+At $D=d(1+q)$ the auxiliary root is $q$. Conversely, for any $D>2$
+set $d=-\log\xi/(1-\xi)>1$ and $q=\xi$. Then
+$1+\xi-D\xi=(1+q)(1-t)>0$, so all factors in the retained weights
+are strictly positive.
+As $D\downarrow2$, expansion of $-\log\xi$ at one gives
+$D-2\sim(1-\xi)^2/6$, $F''(D)\sim 1/(4(D-2))$, and $G$ has a finite
+positive limit. As $D\to\infty$, $\xi\sim e^{-D}$,
+$F(D)\sim e^{-D}$ and $G(D)\to1$, by~\eqref{eq:F} and~\eqref{eq:G}.
+For the rate, the two terms of size $D\xi$ cancel by the root equation.
+
+\subsection*{Local probabilities at the giant}
+Write $\epsilon=d-1$ and $z=d/2$. For a candidate component of order
+$L=nx$ and edge count $E=ny$, put $v=y-x$, $A=2y/x$,
+$B=2(z-y)/(1-x)$. Work in any fixed central rectangle
+\begin{equation}\label{eq:box}
+ |L-np|\le C\sqrt{n/\epsilon},\qquad
+ |E-L-nv_0|\le C\sqrt{n\epsilon^3}.
+\end{equation}
+The expected number of such components at the given lattice point is
+\begin{equation}\label{eq:giant}
+ \binom nL C(L,E)\frac{\binom{\bin{n-L}}{m-E}}{\binom Nm}
+ \sim\frac{e^{nH(x,y)}}{2\pi n}
+ \sqrt{\frac z{x(1-x)y(z-y)}}\,G(A)e^{h(d)-h(A)-h(B)}
+\end{equation}
+where
+\begin{align*}
+ H(x,y)={}&-x\log x-(1-x)\log(1-x)+z\log z-y\log y\\
+          &-(z-y)\log(z-y)+2y\log x+2(z-y)\log(1-x)-xF(A).
+\end{align*}
+For this estimate use the large-excess formula of~\cite{br},
+\eqref{eq:falling} and Stirling's formula. Indeed $E-L\to\infty$,
+$L,n-L,m-E\to\infty$ uniformly on these rectangles. For $\epsilon\to0$
+this follows by inverting
+$d=-\log(1-p)/p=1+p/2+p^2/3+O(p^3)$, giving
+\begin{equation}\label{eq:near}
+ p=2\epsilon-\tfrac83\epsilon^2+O(\epsilon^3),\qquad
+ v_0\sim\tfrac23\epsilon^3,\qquad
+ A-2\sim\tfrac23\epsilon^2,\qquad 1-B\sim\epsilon.
+\end{equation}
+In fact $x=p+O(1/\sqrt{n\epsilon})=p+o(\epsilon)$ and
+$v=v_0+O(\sqrt{\epsilon^3/n})=v_0+o(\epsilon^3)$ there,
+so $A=2+2v/x$ and $B=t+o(\epsilon)$ give the last two relations.
+Away from one all central proportions are in their interiors.
+
+At $x=p$, $y=z(1-q^2)$, one has $H=0$ and
+\[
+ H_x=\log\frac{1-x}x+A-B-F(A)+AF'(A)=0,\qquad
+ H_y=\log\frac{z-y}y+2\log\frac{x}{1-x}-2F'(A)=0
+\]
+by $\log q=-dp$. To expand in $(x,v)$, set $f=F''(A)$. The negative
+Hessian of $H(x,x+v)$ is
+\begin{equation}\label{eq:J}
+ \begin{aligned}
+ J_{11}&=\frac{A-3+2/A+(A-2)^2 f}x+\frac{B-3+2/B}{1-x},\\
+ J_{12}&=\frac{-2+2/A+(4-2A)f}x+\frac{-2+2/B}{1-x},\\
+ J_{22}&=\frac{2/A+4f}x+\frac{2}{B(1-x)} .
+ \end{aligned}
+\end{equation}
+At the center, denoting $J$ there by $J_0$, substitute $A=d(1+q)$,
+$B=t$, $f=q/((1+q)u)$. Direct multiplication gives
+\[
+ \det J_0=\frac{2(1-t)^2}{d p^2 q^3 u},\qquad J_0^{-1}=\Sigma .
+\]
+In particular $J_0$ is positive definite by $J_{22}>0$. The multiplier
+of $e^{nH}/(2\pi n)$ in~\eqref{eq:giant} at the center is
+$\sqrt{\det J_0}$. Indeed $h(A)+h(t)-h(d)=(2Aq+A^2q)/(2(1+q))$
+cancels the exponential part of $G(A)$ and the rational factors give
+the stated square. The multiplier varies by a ratio $1+o(1)$
+throughout~\eqref{eq:box} by continuity and~\eqref{eq:near}.
+
+Put $D_\epsilon=\operatorname{diag}(\epsilon^{-1/2},\epsilon^{3/2})$.
+On the central rectangles, if $\epsilon\to0$,~\eqref{eq:deriv} and
+\eqref{eq:near} give $f\sim3/(8\epsilon^2)$ and, uniformly,
+\[
+ D_\epsilon J D_\epsilon\longrightarrow
+ \begin{pmatrix}5/4&-3/4\\-3/4&3/4\end{pmatrix}.
+\]
+For example in $J_{11}$ the first term is asymptotic to
+$\epsilon/4$ and the second to $\epsilon$. Away from one, ordinary
+continuity gives $D_\epsilon(J-J_0)D_\epsilon=o(1)$ as well. Taylor's
+formula along the segment from the center, with
+$\Delta=(L-np,E-L-nv_0)^{\mathsf T}$, yields
+\[
+ nH=-\Delta^{\mathsf T}J_0\Delta/(2n)+o(1).
+\]
+The scaled Hessians at the center are uniformly bounded and uniformly
+positive definite in the bounded range of $d$. Thus~\eqref{eq:giant}
+agrees up to a uniform factor $1+o(1)$ with the normal cell mass in
+Theorem~\ref{th:super}. Both mesh widths vanish in the scaled coordinates,
+by $n\epsilon^3\to\infty$.
+
+\subsection*{The graph outside the giant}
+In~\eqref{eq:giant} the remainder is a uniform $G(s,m-E)$ with
+$s=n-L$ and mean degree $B$. Throughout~\eqref{eq:box},
+\[
+ s=nq+O(\sqrt{n/\epsilon}),\qquad
+ B=t+O(1/\sqrt{n\epsilon}),\qquad
+ 1-t\asymp\epsilon,\qquad s(1-B)^3\longrightarrow\infty .
+\]
+Theorem~\ref{th:sub} and~\eqref{eq:subtail} give largest remaining
+order $\Op(\epsilon^{-2}\log(n\epsilon^3))=\op(n\epsilon)$.
+All estimates are uniform on the rectangles, by applying the theorem
+to any sequence of points in them. Requiring every remaining order to
+be less than $L$ changes the weight by a factor $1-o(1)$ and the
+conditional remainder law by $o(1)$ in total variation.
+The events counting a unique largest component at different lattice
+points are disjoint. The normal mass of the rectangles tends uniformly
+to one as $C\to\infty$ after $n\to\infty$. Summing proves the total
+variation assertion for the giant and the claimed structure.
+
+It remains to remove the dependence of the outside parameters on
+$(L,E)$. The sum of absolute changes of the unicyclic means is exactly
+$|U(B)-U(t)|=O(1/\sqrt{n\epsilon^3})$, since $u e^{-u}$ increases below
+one. For tree orders consider the tail above the cutoff $B_0-1$,
+where $B_0$ is the least order for which
+$\sum_{k\ge B_0}\nu_k(nq,t)\le A_0$, with $A_0$ a large fixed constant.
+The mean above or at $B_0-1$ lies between $A_0$ and $C' A_0$
+because the successive ratios are bounded below when $t$ is bounded
+away from zero. For $k\le C''\epsilon^{-2}\log(n\epsilon^3)$,
+\begin{align*}
+ \log\frac{\nu_k(s,B)}{\nu_k(nq,t)}
+ &=\log\frac{s}{nq}+\log\frac tB+
+       k\big(\log(B/t)-(B-t)\big)\\
+ &=O\left(\frac{1+\log(n\epsilon^3)}{\sqrt{n\epsilon^3}}\right)=o(1).
+\end{align*}
+Here $\log(B/t)-(B-t)=O(\epsilon|B-t|+|B-t|^2)$.
+Beyond this upper cutoff both tail means are $o(1)$ for a sufficiently
+large $C''$ by the estimate following~\eqref{eq:subtail}.
+Poisson coupling by adding independent increments bounds the probability
+of any discrepancy on the retained tail by the sum of the absolute
+changes of means. The probability of needing any smaller order tends
+to zero as $A_0$ grows. This replaces the outside variables by the
+independent draws in Theorem~\ref{th:super}, proving it.
+
+\section{Diverging mean degree}\label{sec:dense}
+
+\begin{theorem}\label{th:dense}
+For $d\to\infty$ there is with probability tending to one a unique component
+of order greater than $n/2$, and every other component is a tree. The entire
+vector of tree counts outside that component is within $o(1)$ in total
+variation of independent $Z_k\sim\Pois(\nu_k(n,d))$, $k\ge1$.
+In particular use the joint approximation
+\[
+ (n-L_1,K-1)\ \simeq\
+ \left(\sum_{k\ge1} k Z_k,\ \sum_{k\ge1} Z_k\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Define $q,p,t$ as in~\eqref{eq:saddle}. Then $q\sim e^{-d}$,
+$t e^{-t}=d e^{-d}$ and $R(d e^{-d})=t$. Under the independent Poisson
+law let $r=\sum kZ_k$ and $b=\sum(k-1)Z_k$. The tree identities give
+\[
+ r_0:=\E r=nq,\quad b_0:=\E b=m q^2,\quad
+ \operatorname{Var}b\le\operatorname{Var}r=\frac{nq}{1-dq}.
+\]
+Indeed the intensities are $n/d$ times the tree series coefficients
+evaluated at $d e^{-d}$, and differentiating the rooted series gives
+the variance. For $d>2\log n$ the independent vector is zero with
+probability tending to one, and~\eqref{eq:F},~\eqref{eq:G} and
+\cite[Theorem 1.4]{br} give connectivity with probability tending to
+one since $nF(d)\to0$.
+
+Suppose $d\le2\log n$. On $r<n/2$, the ratio of the graph probability
+of precisely the specified outside forest counts to the independent
+Poisson probability is
+\begin{equation}\label{eq:likelihood}
+ D_*=(n)_r n^{b-r} d^{-b}e^{dr+r_0-b_0}
+       \frac{C(n-r,m-b)}{\binom Nm}.
+\end{equation}
+This follows from~\eqref{eq:profile} since the number of outside
+components is $r-b$. Set the ratio to zero elsewhere. Its expectation
+is at most one, since the large component is unique on these events.
+
+Write $s=n-r$, $j=m-b$, $x=s/n$, $y=j/m$ and $A=2j/s$.
+The mean bounds imply $x,y\to1$, $A/d\to1$ and $j-s\to\infty$ in
+probability.
+Using~\eqref{eq:falling},~\cite[Theorem 1.4]{br} and Stirling's formula,
+\[
+ \log D_*=\Phi(r,b)-\tfrac12\log(xy)+h(d)-h(A)+\log G(A)+\op(1),
+\]
+where
+\[
+ \Phi(r,b)=-s\log x-r-j\log y-b+2j\log x+
+                 dr+r_0-b_0-sF(A).
+\]
+Indeed the factorial ratios give the factors $x^{-1/2}$ and $y^{-1/2}$
+and the powers of $n,d$ cancel using $2m=nd$.
+The terms outside $\Phi$ are $\op(1)$ since
+$d|A-d|=O_{\mathbb P}(d^2(r/n+b/m))=\op(1)$ by the mean bounds.
+
+At $(r_0,b_0)$ we have $x=p$, $y=1-q^2$ and $A=d(1+q)$.
+The value of $\Phi$ is zero there by~\eqref{eq:F} and $\log q=-dp$.
+Its first derivatives
+\[
+ \log x-A+d+F(A)-AF'(A),\qquad
+ \log y-2\log x+2F'(A)
+\]
+vanish there as well. For $x,y\ge1/2$ on the segment to $(r,b)$
+the second derivatives are $O(d^2/n)$ by~\eqref{eq:deriv}, since
+$A\asymp d$, $A_r=A/s$ and $A_b=-2/s$.
+The squared displacement has expectation $O(nq)$, so Taylor's formula
+and $d^2q\to0$ give $\Phi(r,b)=\op(1)$.
+
+Thus $D_*\to1$ in probability. Since $\E D_*\le1$,
+$\E|D_*-1|\le2\E(1-D_*)_+\to0$. The missing mass tends to zero as
+well. This proves the full vector comparison, including when the
+expected number of vertices outside the giant diverges.
+\end{proof}
+
+\section{Uniformity and the type A question}\label{sec:conclude}
+
+To finish Theorem~\ref{th:uniform}, suppose the omission probability stays
+bounded away from zero along some sequence. Pass to a subsequence on which
+$w$ has a limit in the extended real line. For $w\to-\infty$,
+Theorem~\ref{th:sub} excludes complex components with high probability.
+For bounded $w$, Theorem~\ref{th:critical} excludes a small complex
+component and gives tight total positive excess. For $w\to+\infty$
+pass further to bounded $d$ or $d\to\infty$. In the former case the
+sole complex component has order much greater than $n^{2/3}$ with
+probability tending to one by Theorem~\ref{th:super}. In the latter,
+Theorem~\ref{th:dense} gives an outside forest and order greater than
+$n/2$ for the giant. Each case contradicts the assumed omission probability.
+This proves the uniform assertion including oscillating edge sequences.
+
+As a structural consequence, consider the type A event of~\cite[p.~292]{er59},
+one nontrivial component with all remaining vertices isolated.
+\begin{corollary}\label{cor:A}
+Uniformly along $m\to\infty$,
+\[
+ \Pp(\text{type A})=\exp\{-m e^{-2d}\}+o(1).
+\]
+In particular at $2d=\log n+\log\log n+c+o(1)$ with fixed $c$
+the limit is $\exp(-e^{-c}/4)$. At $d=\log n+c+o(1)$ the graph is
+of type A with high probability and the number of isolates converges
+to $\Pois(e^{-c})$.
+\end{corollary}
+
+\begin{proof}
+If $d\to\infty$, use Theorem~\ref{th:dense}. Type A requires the
+outside counts for $k\ge2$ to vanish. Their summed mean is
+\[
+ \nu_2(n,d)(1+O(d e^{-d}))=m e^{-2d}(1+O(d e^{-d})),
+\]
+by the successive ratios of the tree weights. The relative error in
+this mean gives an $o(1)$ absolute error in the zero probability over
+the whole range. The isolate mean is $n e^{-d}$.
+
+For bounded $d$ and $m\to\infty$ the number $I$ of isolated edges has
+$\E I\sim m e^{-2d}$ and $\E[I(I-1)]\sim (m e^{-2d})^2$.
+Indeed, for $i=1,2$, choose an ordered list of $i$ disjoint pairs in
+$(n)_{2i}/2^i$ ways, include them with probability $(m)_i/(N)_i$,
+and avoid the other $2in+O(1)$ incident edges. This avoidance has
+conditional probability $e^{-2id+o(1)}$ by multiplying the successive
+avoidance probabilities in the remaining $m-i$ draws. Hence $I\to\infty$
+in probability, excluding type A. Subsequence extraction combines the
+ranges. Substituting the displayed densities proves the limits.
+\end{proof}
+
+For each fixed tree order $k$, the Poisson law at its disappearance
+threshold is classical~\cite[Theorem 2c]{er60}. Indeed at
+$kd=\log n+(k-1)\log\log n+c+o(1)$ we have
+$\nu_k(n,d)\to e^{-c}/(k\,k!)$. In particular $k=2$ gives the isolated
+edge count in the first window of Corollary~\ref{cor:A}. Theorem~\ref{th:dense}
+controls the joint forest law, including all larger and smaller orders.
+
+\section*{Proof scope}
+The Lean project proves~\eqref{eq:profile} for simple graphs and the
+component identities, the finite sampling, cycle and matching bounds
+with the resulting sparse limits, the product error for retained profiles
+and the normalization inequality with its convergence implication. It proves existence and uniqueness
+in~\eqref{eq:saddle}, the sign inequalities, the central rate and
+stationarity identities, and the algebra from~\eqref{eq:J} to the
+covariance, positivity and normalizing factor. The probabilistic limit
+arguments in the other regimes and the uniform application of the
+enumeration estimates are mathematical proofs in this draft.
+
+\begin{thebibliography}{99}
+\bibitem{er59} P. Erdős and A. Rényi.
+On random graphs. I.
+\emph{Publ. Math. Debrecen} \textbf{6} (1959), 290–297.
+\doi{10.5486/pmd.1959.6.3-4.12}.
+
+\bibitem{er60} P. Erdős and A. Rényi.
+\href{https://static.renyi.hu/~p_erdos/1960-10.pdf}{On the evolution of random graphs}.
+\emph{Publ. Math. Inst. Hungar. Acad. Sci.} \textbf{5} (1960), 17–61.
+
+\bibitem{erformal} T.-A. Vu-Le.
+\href{https://github.com/formal-network-science/lean4-erdos1960/tree/0d5b74b3ee5146700ccdf29cd1970a5502bbcda9}{Erdos and Renyi 1960, the evolution of random graphs}.
+Palomar formalization PALOMAR-2026-12-25-000125, version 1 (2026),
+README E13 and Theorems 7a and 7b.
+
+\bibitem{luczak} T. Łuczak.
+Component behavior near the critical point of the random graph process.
+\emph{Random Structures Algorithms} \textbf{1} (1990), 287–310.
+\doi{10.1002/rsa.3240010305}.
+
+\bibitem{lpw} T. Łuczak, B. Pittel and J. C. Wierman.
+The structure of a random graph at the point of the phase transition.
+\emph{Trans. Amer. Math. Soc.} \textbf{341} (1994), 721–748.
+\doi{10.1090/S0002-9947-1994-1138950-5}.
+
+\bibitem{aldous} D. Aldous.
+Brownian excursions, critical random graphs and the multiplicative coalescent.
+\emph{Ann. Probab.} \textbf{25} (1997), 812–854.
+\doi{10.1214/aop/1024404421}.
+
+\bibitem{js} S. Janson and J. Spencer.
+A point process describing the component sizes in the critical window
+of the random graph evolution.
+\emph{Combin. Probab. Comput.} \textbf{16} (2007), 631–658.
+\doi{10.1017/S0963548306008327}.
+Numbering follows \href{https://arxiv.org/abs/math/0505529}{arXiv:math/0505529}.
+
+\bibitem{vhm} R. van der Hofstad, W. Kager and T. Müller.
+A local limit theorem for the critical random graph.
+\emph{Electron. Commun. Probab.} \textbf{14} (2009), 122–131.
+\doi{10.1214/ECP.v14-1451}.
+
+\bibitem{noy} M. Noy, V. Rasendrahasina, V. Ravelomanana and J. Rué.
+Cycles of given lengths in unicyclic components in sparse random graphs.
+\emph{Adv. Appl. Math.} \textbf{125} (2021), 102162.
+\doi{10.1016/j.aam.2020.102162}.
+
+\bibitem{pittel} B. Pittel.
+On tree census and the giant component in sparse random graphs.
+\emph{Random Structures Algorithms} \textbf{1} (1990), 311–342.
+\doi{10.1002/rsa.3240010306}.
+
+\bibitem{pw} B. Pittel and N. C. Wormald.
+Counting connected graphs inside-out.
+\emph{J. Combin. Theory Ser. B} \textbf{93} (2005), 127–172.
+\doi{10.1016/j.jctb.2004.09.005}.
+Corrigendum, \textbf{98} (2008), 835–837.
+\doi{10.1016/j.jctb.2007.10.005}.
+Theorem numbering follows the
+\href{https://users.monash.edu/~nwormald/papers/insideout.pdf}{authors' version}.
+
+\bibitem{airy} S. Janson.
+Brownian excursion area, Wright's constants in graph enumeration, and
+other Brownian areas. \emph{Probab. Surv.} \textbf{4} (2007), 80–145.
+\doi{10.1214/07-PS104}.
+
+\bibitem{wright} E. M. Wright.
+The number of connected sparsely edged graphs. III. Asymptotic results.
+\emph{J. Graph Theory} \textbf{4} (1980), 393–407.
+\doi{10.1002/jgt.3190040409}.
+
+\bibitem{bcm} E. A. Bender, E. R. Canfield and B. D. McKay.
+The asymptotic number of labeled connected graphs with a given number
+of vertices and edges.
+\emph{Random Structures Algorithms} \textbf{1} (1990), 127–169.
+\doi{10.1002/rsa.3240010202}.
+
+\bibitem{br} B. Bollobás and O. Riordan.
+Counting dense connected hypergraphs via the probabilistic method.
+\emph{Random Structures Algorithms} \textbf{53} (2018), 185–220.
+\doi{10.1002/rsa.20762}.
+Numbering follows \href{https://arxiv.org/abs/1511.04739v2}{arXiv:1511.04739v2}.
+\end{thebibliography}
+\end{document}
