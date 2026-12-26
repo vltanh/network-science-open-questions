@@ -35,6 +35,22 @@ assert cliques(B, 3) == {(0, 1, 2)}
 
 The example function enumerates subsets. For a single candidate, use `grid_state(B, p)` to get a numerator matrix $M$ and denominator $D$. Compare `block(M, C)` with $D(m(m-1)-1)$ for the candidate and apply the same rule to each extension with its own size. Listing the entire family can require exponential output.
 
+## When only the principal blocks are visible
+
+[Theorem 8](docs/paper.pdf#page=9) gives a local test when a candidate $C$ omits at most three labels. [The function `local_status`](checks/locality.py) takes the principal blocks of $S^2$ and $S^3$ on $C$ and the number of omitted labels. It uses $O(|C|^2)$ operations. The return value `None` identifies the only ambiguity. A triangle component and an independent triple attached to an outside triangle by all pairs except a perfect matching can give the same blocks on six labels. In that case the degree of any outside label resolves the ambiguity.
+
+```python
+from checks.locality import local_status
+
+B = [[2, 3, 3], [3, 2, 3], [3, 3, 2]]
+square = [[2, 1, 1], [1, 2, 1], [1, 1, 2]]
+assert local_status(square, B, omitted=3) is None
+assert local_status(square, B, omitted=3, outside_degree=2)
+assert not local_status(square, B, omitted=3, outside_degree=4)
+```
+
+With at least four omissions, for each candidate size at least three there are examples where even the full diagonals of both powers fail to decide the question.
+
 ## Reproduce the checks
 
 From this directory use Python 3.11 or later and the toolchain in [lean-toolchain](lean/lean-toolchain).
@@ -42,6 +58,7 @@ From this directory use Python 3.11 or later and the toolchain in [lean-toolchai
 ```sh
 sha256sum -c MANIFEST.sha256
 python3 checks/cliques.py
+python3 checks/locality.py
 (cd lean && lake build)
 python3 checks/replay.py
 ```

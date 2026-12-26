@@ -190,6 +190,20 @@ def verify_small():
         assert all(A[i][j] == B[i][j] for i in C for j in C)
     verify_grid(X, 3)
     verify_grid(Y, 3)
+    for extra in (1, 3, 9):
+        def joined(G, count):
+            return matrix(len(G) + count, lambda i, j:
+                          G[i][j] if max(i, j) < len(G) else int(i != j))
+
+        left, right = joined(X, extra), joined(Y, extra)
+        labels = C + tuple(range(7, 7 + extra))
+        assert all(left[i][j] for i, j in combinations(labels, 2))
+        assert all(any(not left[i][j] for j in labels) for i in range(3, 7))
+        assert not right[1][2]
+        for k in (2, 3):
+            A, B = power(left, k), power(right, k)
+            assert all(A[i][i] == B[i][i] for i in range(7 + extra))
+            assert all(A[i][j] == B[i][j] for i in labels for j in labels)
 
 
 def verify_local(extra):

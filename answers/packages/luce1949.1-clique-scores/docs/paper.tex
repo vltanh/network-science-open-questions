@@ -162,8 +162,10 @@ absolute row sum of $S$. Define
  H_j&=I+(I-Z_j)/p,\qquad &
  (Y_{j+1},Z_{j+1})&=(Y_j H_j,Z_j H_j^p).\label{eq:update}
 \end{align}
-This is a coupled form of the inverse-root Newton polynomial
-\cite[eq. (1.4)]{gh}. In exact arithmetic, setting $X_0=R^{-d}I$ and
+The coupled inverse-root iteration in Laki\'c's family \cite{la} appears
+in Iannazzo \cite[eq. (3.20)]{ia} and, with scaling, in Guo and Higham
+\cite[eq. (3.2)]{gh}. Here its input is $B^d$, and the first component
+is multiplied by $B$. In exact arithmetic, setting $X_0=R^{-d}I$ and
 $X_{j+1}=X_j(I+(I-B^d X_j^p)/p)$ gives
 $Y_j=BX_j$, $Z_j=B^dX_j^p$. The matrices commute since they are
 polynomials in $B$. The bounds below concern the products in
@@ -376,11 +378,129 @@ the swap, as do the full diagonals and each row's multiset of entries
 for every power.
 
 \newpage
-\head{Verification}
+\head{A sharp limit on omitted labels}
+\begin{theorem}\label{thm:local}
+For $|C|\ge3$ and at most three labels outside $C$, the principal
+square and cube determine whether $C$ is a clique, with one exception.
+For $|C|=3$ and three outside labels the same blocks occur in
+both cases below.
+\begin{itemize}
+\item a triangle component on $C$ and any graph on the outside labels,
+\item an independent $C$ and an outside triangle, joined across the
+parts by all pairs except a perfect matching.
+\end{itemize}
+Up to labels, these are all ambiguities for at most three omissions. One outside degree distinguishes
+the cases. With four or more omitted labels, ambiguity is possible for
+every $|C|\ge3$ even with both full diagonals.
+\end{theorem}
+
+\noindent\textit{Proof with finite enumeration.}
+Pad to three outside labels with isolated vertices. If $C$ is complete
+in both graphs, the principal square gives the sizes and pairwise
+intersections of its outside neighbor sets. These determine the sets up
+to an outside permutation. Indeed a singleton or a pair singles out a
+label by inclusion or omission, and intersections tell whether two
+singled-out labels are equal. Thus maximality agrees.
+
+This gives a test. Assume $A=J-I$ on $C$. Subtract $A^2$ from
+the square block to find the proposed outside incidence Gram matrix
+$G=XX^T$. Reconstruct $X$ by the preceding rule, rejecting impossible
+data. Test the cube block against
+$A^3+AG+GA+XDX^T$ for every outside graph $D$. With a match,
+maximality amounts to no all-ones column in $X$, subject to the
+exception above. This takes $O(|C|^2)$ operations since multiplying by
+$J$ uses row or column sums.
+
+Suppose $C$ is complete in the first graph and has a nonempty graph
+of missing edges in the second. Write $E_i$ for the missing neighbors
+of $i$, and $X_i,Y_i$ for its respective outside neighbor sets. Equality
+of degrees gives $|Y_i|=|X_i|+|E_i|$. The principal square gives the
+same size for the union of the neighborhoods of $i,j$ in either graph.
+Within $C$ the union loses $|E_i\cap E_j|$ labels and loses $i,j$
+themselves on a missing edge. Hence for $i\ne j$,
+\begin{equation}\label{eq:union}
+ |Y_i\cup Y_j|=|X_i\cup X_j|+|E_i\cap E_j|+2[j\in E_i].
+\end{equation}
+
+Call a label active if $E_i\ne\varnothing$. On an active label
+$|X_i|\le1$ by \eqref{eq:union}. For active labels at distance greater
+than two in the missing graph, including disconnected pairs, the
+right side is at most two. Thus both $X$ sets are distinct singletons,
+both missing degrees are one and the $Y$ sets are identical pairs.
+Consequently the active graph is connected. Otherwise it is a matching,
+and comparison with a different component gives equal $Y$ pairs on
+an edge, contrary to \eqref{eq:union}.
+
+\newpage
+\head{Reducing the comparison to finite cases}
+At most five labels are active. For maximum missing degree at most
+two, the active graph is a path or cycle. A path with five or more
+labels or a cycle with six or more would have a label of degree two
+at distance three from another label. Otherwise take $i$ with
+$|E_i|=3$. For $j\in E_i$, equation \eqref{eq:union} gives
+$|X_j|+|E_i\cap E_j|=1$, since $Y_i$ is full and $X_i$ empty.
+Thus $j$ has at most one missing neighbor outside
+$\{i\}\cup E_i$. Every other active label $h$ needs at least two
+neighbors in $E_i$, since $3=|X_h|+|E_i\cap E_h|$. There is room for
+at most one such $h$.
+
+Deleting an inactive label $u$ preserves equality of both blocks on
+the remaining candidate. The square loses one in each entry. The cube
+loses $(S^2)_{iu}+(S^2)_{uj}$ at $i,j$, counting walks through $u$
+at either interior position. There are no loops. For initial size at
+least four, delete down to size four or to five active labels.
+
+For each remaining size $m$ the calculation in
+\texttt{checks/locality.py} enumerates the nonempty missing graphs on
+$m$ labels. Extend the rows in order by all pairs $X_i,Y_i$ satisfying
+the degree condition and \eqref{eq:union} with every earlier label.
+For each surviving pair of tables try every pair of outside graphs,
+counting length-three walks by summing common-neighbor counts over
+neighbors of the last vertex. The labeled cases are
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Candidate & Equal squares & Both blocks equal\\
+\midrule
+$m=3$ & 906 & 48\\
+$m=4$ & 6756 & 0\\
+$m=5$, all active & 30 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first column of counts precedes the choice of outside edges.
+The final matches are precisely the displayed exception, with $3!$
+matchings and $2^3$ outside graphs. The outside degrees are at most
+two versus four, ruling out padding.
+
+For four omissions use Proposition~\ref{prop:local} and add as many
+universal labels to $C$ as desired. The degrees agree everywhere and
+the sums of neighbor degrees on $C$ are $(20,13,13)$ in both graphs.
+Thus the square row sums on $C$ agree. Extra isolated labels allow further omissions.
+\newpage
+\head{Universal labels and verification}
+For the last construction let $P=\left(\begin{smallmatrix}S&J\\J&K\end{smallmatrix}\right)$
+where $K$ is the adjacency matrix of the added complete graph and
+each $J$ is an all-ones block of the required size. Put $r$ for the
+number of added labels, $n$ for the original order and $d=S\one$.
+Then
+\[
+ P^2=\begin{pmatrix}
+ S^2+rJ & d\one^T+(r-1)J\\
+ \one d^T+(r-1)J & nJ+K^2
+ \end{pmatrix}.
+\]
+In $P^3$ the original block adds to $S^3$ a term determined by $r,d$.
+The mixed block uses $S^2\one$ on the original candidate and terms
+determined by $n,r,d$. The added block uses only $n,r$ and the total
+degree. Thus both principal blocks and both full diagonals agree. \hfill$\square$
+
+\topic{Verification.}
 The Lean development proves the score test, the scalar and spectral
 estimates, the dyadic guarantee and the observation threshold. The
 matching example is checked on five labels, and
-Proposition~\ref{prop:local} uses the displayed graphs. The independent
+Proposition~\ref{prop:local} uses the displayed graphs.
+Theorem~\ref{thm:local} uses a separate finite calculation. The independent
 integer calculation compares the selected sets with all inclusion-maximal
 complete sets on small graphs. For an eigenvalue $\lambda$ of multiplicity $m$, the computation uses
 the coefficient identity
@@ -395,7 +515,7 @@ The numerator of $P_{H_C}/P_B$ vanishes to order at least $m-1$.
 \begingroup
 \renewcommand{\refname}{\color{ink}References}
 \begin{thebibliography}{9}
-\setlength{\itemsep}{0.65em}
+\small\setlength{\itemsep}{0.23em}
 \bibitem{lp} R. D. Luce and A. D. Perry.
 A method of matrix analysis of group structure.
 \emph{Psychometrika} 14 (1949), 95--116.
@@ -412,6 +532,13 @@ Controllable subsets in graphs.
 Eigenvectors from eigenvalues: A survey of a basic identity in linear
 algebra. \emph{Bulletin of the American Mathematical Society} 59
 (2022), 31--58. \doi{10.1090/bull/1722}.
+\bibitem{la} S. Laki\'c.
+\href{https://doi.org/10.1002/%28SICI%291521-4001%28199803%2978%3A3%3C167%3A%3AAID-ZAMM167%3E3.0.CO%3B2-R}{On the computation of the matrix $k$-th root}.
+\emph{ZAMM} 78 (1998), 167--172.
+\bibitem{ia} B. Iannazzo.
+On the Newton method for the matrix $p$th root.
+\emph{SIAM Journal on Matrix Analysis and Applications} 28
+(2006), 503--523. \doi{10.1137/050624790}.
 \bibitem{gh} C.-H. Guo and N. J. Higham.
 A Schur--Newton method for the matrix $p$th root and its inverse.
 \emph{SIAM Journal on Matrix Analysis and Applications} 28
