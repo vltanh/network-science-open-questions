@@ -83,4 +83,59 @@ theorem old_identity {α : Type} [DecidableEq α] (A : Finset α) (F : List (Fin
     have hc := card_union_add_card_inter A B
     omega
 
+theorem first_pairs_quad {α : Type} [DecidableEq α] (K : Finset α) (L : ℕ)
+    (labels : Finset (Finset α)) (rank : Finset α → ℕ) (hr : Set.InjOn rank labels)
+    (h : ∀ e ∈ labels, #e = 2 ∧ ∃ S ⊆ K, #(K \ S) ≤ L ∧ e ⊆ S ∧
+      ∀ f ∈ labels, f ⊆ S → rank e ≤ rank f) :
+    #labels ≤ L*(L+1)+1 := by
+  have miss : ∀ A ⊆ labels, A.Nonempty →
+      ∃ e ∈ A, ∃ S : Finset α, #(K \ S) ≤ L ∧ e ⊆ S ∧
+        ∀ f ∈ A, f ≠ e → ∃ y ∈ K \ S, y ∈ f := by
+    intro A hA hne
+    obtain ⟨e,he,last⟩ := exists_max_image A rank hne
+    obtain ⟨_,S,_,hd,heS,hmin⟩ := h e (hA he)
+    refine ⟨e,he,S,hd,heS,?_⟩
+    intro f hf hne'
+    have hn : ¬ f ⊆ S := fun hs =>
+      hne' (hr (hA hf) (hA he) (le_antisymm (last f hf) (hmin f (hA hf) hs)))
+    obtain ⟨y,hy,hn'⟩ := not_subset.mp hn
+    obtain ⟨_,U,hu,_,hfu,_⟩ := h f (hA hf)
+    exact ⟨y,mem_sdiff.mpr ⟨hu (hfu hy),hn'⟩,hy⟩
+  let incident (x : α) := labels.filter fun e => x ∈ e
+  have deg : ∀ x, #(incident x) ≤ L+1 := by
+    intro x
+    rcases (incident x).eq_empty_or_nonempty with he | hne
+    · simp [he]
+    obtain ⟨e,he,S,hd,heS,hmiss⟩ := miss (incident x) (filter_subset _ _) hne
+    let star := (K \ S).image fun y => ({x,y} : Finset α)
+    have sub : incident x ⊆ insert e star := by
+      intro f hf
+      rcases eq_or_ne f e with rfl | hne'
+      · exact mem_insert_self _ _
+      obtain ⟨y,hy,hyf⟩ := hmiss f hf hne'
+      obtain ⟨hf',hxf⟩ := mem_filter.mp hf
+      have hxy : x ≠ y := by
+        rintro rfl
+        exact (mem_sdiff.mp hy).2 (heS (mem_filter.mp he).2)
+      have hsub : ({x,y} : Finset α) ⊆ f :=
+        insert_subset_iff.mpr ⟨hxf,singleton_subset_iff.mpr hyf⟩
+      have heq := eq_of_subset_of_card_le hsub (by rw [(h f hf').1,card_pair hxy])
+      exact mem_insert.mpr (.inr (mem_image.mpr ⟨y,hy,heq⟩))
+    exact (card_le_card sub).trans ((card_insert_le e star).trans
+      (Nat.add_le_add_right (card_image_le.trans hd) _))
+  rcases labels.eq_empty_or_nonempty with rfl | hne
+  · simp
+  obtain ⟨e,_,S,hd,_,hmiss⟩ := miss labels Subset.rfl hne
+  have sub : labels ⊆ insert e ((K \ S).biUnion incident) := by
+    intro f hf
+    by_cases heq : f = e
+    · exact mem_insert.mpr (.inl heq)
+    obtain ⟨y,hy,hyf⟩ := hmiss f hf heq
+    exact mem_insert.mpr (.inr (mem_biUnion.mpr ⟨y,hy,mem_filter.mpr ⟨hf,hyf⟩⟩))
+  have sum := sum_le_card_nsmul (K \ S) (fun x => #(incident x)) (L+1)
+    (fun x _ => deg x)
+  rw [smul_eq_mul] at sum
+  exact (card_le_card sub).trans ((card_insert_le _ _).trans (Nat.add_le_add_right
+    (card_biUnion_le.trans (sum.trans (Nat.mul_le_mul_right (L+1) hd))) _))
+
 end RamseyScan

@@ -28,17 +28,18 @@
 \paper{A random scan for diagonal Ramsey lower bounds}{%
 Give each edge of a complete graph a random colour and a random
 time. At its time change the colour only if doing so destroys
-a forbidden monochromatic clique and creates none. For every fixed
-$C$, this procedure yields
+a forbidden monochromatic clique and creates none. Writing
+$\log_j$ for the $j$-fold iterated natural logarithm, the resulting
+lower bound is
 \[
- R(k,k)>\frac{\sqrt2}{e}\,2^{k/2}\bigl(k+\tfrac12\log k+C\bigr)
+ R(k,k)>\frac{\sqrt2}{e}\,2^{k/2}
+   \bigl(k+\tfrac12\log k+\log_4 k+\tfrac12\log(2\pi)-2-o(1)\bigr).
 \]
-for all sufficiently large $k$. The bound extends to bounded
-differences of the clique orders. The proof separates tests at
-bounded times from dependencies at later times. At bounded times
-a local calculation on a random tree has a blocking probability
-independent of the observation time. Counting the late dependencies
-requires accounting for cliques that share almost all their vertices.}
+It extends to bounded differences of the clique orders.
+In the early part of the scan a local calculation on a random
+tree gives a blocking probability independent of the observation
+time. The later part uses a count of dependencies that allows
+cliques to share almost all their vertices.}
 
 \section{The lower bound}
 
@@ -57,12 +58,27 @@ For every fixed integer $a\ge0$,
 \]
 \end{theorem}
 
+The following quantitative form uses $\log_1 x=\log x$ and
+$\log_{j+1}x=\log(\log_j x)$ for large $x$. Put
+\[
+ C_a=\tfrac12\log(2\pi)-2+\tfrac a2
+           -\left(\tfrac a2\right)^2\frac{\log2\,(2-\log2)}4 .
+\]
+\begin{theorem}\label{growth}
+For every fixed integer $a\ge0$ and all sufficiently large $k$,
+\[
+ R(k,k+a)>\frac{\sqrt2}{e}\,2^{(k+a/2)/2}
+  \bigl(k+\tfrac12\log k+\log(\log_3 k-3\log_4 k)+C_a\bigr).
+\]
+In particular $\log(\log_3 k-3\log_4 k)=\log_4 k+o(1)$.
+\end{theorem}
+
 On the diagonal, Erdős~\cite{erdos} counted monochromatic
 cliques in a random colouring. Spencer~\cite[Corollary 2]{spencer}
 used the local lemma to double the leading constant to $\sqrt2/e$
 in front of $k2^{k/2}$. Gu's preprint~\cite[Theorem 1.1]{gu}
-gives the expression in the abstract with
-$C=\frac12\log(2\pi)-3-\varepsilon$ for any fixed $\varepsilon>0$.
+gives the expression in the abstract with $-1-\varepsilon$
+in place of $\log_4 k-o(1)$ for any fixed $\varepsilon>0$.
 The gain here is unbounded on the scale $2^{k/2}$. The leading
 constant and the exponential base are unchanged. For fixed positive
 $a$, the local lemma comparison appears in Bradač~\cite[(5)]{bradac}.
@@ -157,6 +173,8 @@ and Gu~\cite[§2]{gu}. Here the test against creating a new
 forbidden clique makes survival up to time $T$ necessary for
 every late cause. Taking $T$ large offsets any fixed intensity
 $y$. The count uses the original product measure throughout.
+Section~\ref{vary} proves Theorem~\ref{growth} by making the
+estimates uniform in a growing intensity.
 
 
 \section{The late dependencies}\label{late}
@@ -342,6 +360,15 @@ At most $2^{L+1}-1$ distinct pairs can be first in that order
 on some $k_i$-subset. Indeed, any subset missing the first
 pair omits one of its endpoints. Branch on which one it omits,
 and induct on the number of permitted vertex omissions.
+
+A bound useful when $L$ grows is $L(L+1)+1$. In the graph of
+all possible first pairs, take the last such pair incident
+with a given vertex $x$. A subset witnessing that pair as first
+contains $x$, so it omits the other endpoint of every earlier
+such pair at $x$. The degree of $x$ is at most $L+1$. The
+omissions witnessing the last possible first pair in the whole
+order cover every earlier pair, proving the bound.
+
 For $\R$ nodes order the pairs changed from $c$ by visit time,
 before all others. Every nonroot $\R$ label is a first pair.
 For $\B$ nodes put the initially $c$ pairs that never change
@@ -443,7 +470,7 @@ separately.
 Take $h=\lceil Hk\rceil$ with $H$ fixed.
 Use any parent-before-child order on the tree to evaluate
 $J,g$ on its skeleton. First, if $l=0$ there are no nonroot
-nodes with $b_j<m_i/2$. More generally their number is
+nodes with $b_j<m_i/2$. More generally the number of such nodes is
 $O(l)$, uniformly for large $k$. Indeed,
 \[
  \sum_j(m_{i(j)}-b_j)
@@ -1120,15 +1147,32 @@ since repeated requests have labels in the retained set
 whenever the parent is required to keep all its children.
 
 Conversely the upper count of §§\ref{geometry}–\ref{sum}
-applies to \emph{all} fragments passing these tests. Take
-every allowed parent link, directing it towards the earlier
-label. Every node is reachable from the root, as is seen by
-following possible parents to strictly later cutoffs until
-the root is reached. Depth-first search therefore gives the
-same bound on $\B$ leaves. Within each type use the order
-putting its labels first in time order to apply the
-multiplicity estimate. Summing trees can overcount a
-fragment, but cannot miss one. Thus for $h=Hk$, $H$ integral,
+applies to \emph{all} fragments passing these tests.
+Make a directed graph using every allowed link from a
+parent to a node of the opposite type with earlier label
+in the parent's clique. Cutoffs decrease strictly along
+the arcs. Following possible parents in reverse reaches
+the root from every node, so a depth-first search from the
+root spans the graph. Each nonroot $\B$ has an outgoing arc
+to the earlier $\R$ label required by its test. If it is
+a leaf of the search tree, this other label was already
+seen, as required for \eqref{flags}. Within each type
+order its labels first in time order, then the remaining
+pairs. The least-time condition makes the label the first
+pair of its clique. The multiplicity bound follows even
+when the fragment is not a trace of the scan.
+
+The probe exclusions need only the tests as well.
+Having colour $c$ initially and at $T$ forces every
+$\R$ pair to stay $c$ throughout the early interval,
+since it can change at most once. Every $\B$ has a
+permanent pair of colour $\bar c$ and two distinct
+pairs fixed in colour $c$ through $T$. Thus no $\B$
+can influence its other pairs in that interval or
+block a queried $\R$ pair at an early test. This holds
+also at a truncated root. Summing the labelled trees with
+the stated ordering factors can overcount a fragment,
+but cannot miss one. Thus for $h=Hk$, $H$ integral,
 the weighted average is bounded by
 \begin{equation}\label{enumeration}
  o(1)+O(M)\left(
@@ -1160,6 +1204,238 @@ absorbing the bounded difference in $C$. The estimates
 of the intensities, the geometry and summation of the
 exploration histories used to establish
 \eqref{enumeration} rely on the written proof.
+
+\section{Growing intensity}\label{vary}
+
+Here are parameter choices and uniform error estimates for
+Theorem~\ref{growth}. All implicit constants in this section may
+depend on $a$. Set
+\[
+ Y=\log_3 k-3\log_4 k,\qquad
+ \rho=e^Y=\frac{\log_2 k}{(\log_3 k)^3}.
+\]
+Use the floor of the right side of Theorem~\ref{growth} as
+$n$, and the same $\pi_i$ as in the proof of
+Theorem~\ref{main}. In the expansion there, the choice of
+$n$ corresponds to
+\[
+ C=\log Y+C_a-a/2+O(1/k).
+\]
+The error in $\log y_i$ after the constant term is
+$O((\log k)^2/k)$. Indeed, the quadratic error from
+expanding $\log(K+\tfrac12\log K+C)$ is
+$O((\log k)^2/k^2)$ before multiplication by $k_i-2$,
+and the other remainders are smaller. Consequently
+\begin{equation}\label{ys}
+ y_i=Y\left(1+O((\log k)^2/k)\right).
+\end{equation}
+
+Use the choices
+\[
+\begin{aligned}
+ \alpha&=1/(2\rho),& \eta&=\rho^{-2},&
+ \sigma&=1/(8\rho),& D&=10(Y+1),\\
+ Q&=64\rho,& H&=\lceil512\rho\rceil,&
+ \xi&=\rho^{-4},& A&=\rho^3,\\
+ T&=256(Y+1)\rho,& P&=T+Qk,& h&=Hk .
+\end{aligned}
+\]
+In particular $Y\to\infty$, $T=o(\log_2 k)$,
+$\eta=o(\min(\alpha,1/T))$, and $P<m$ for large $k$.
+We claim that the finite weighted average $Z_k$ of §\ref{formal} satisfies
+\begin{equation}\label{growenum}
+ Z_k\le o(1)+ e^{2k}
+ \left(e^{-\sigma P+Qk V_{2h}}+
+  2^{1-h}e^{2P}\big(e^{Qk V_{2h}}+e^{U_{2h}}\big)\right).
+\end{equation}
+Here the series \eqref{seriesR}–\eqref{seriesB} uses the
+displayed parameters, and the geometric thresholds below
+can depend on $k$. We check the changes of scale in
+§§\ref{geometry}–\ref{sum} in detail.
+
+\subsection*{The event and the exploration sizes}
+The expansions used in \eqref{possible} give
+\[
+ \log(d_i q_i(P)^{m_i-1})
+   = Qk+O(T+Q^2+Q+\log Y),\qquad
+ \lambda_i=Y e^T\big(1+O((\log k)^2/k)\big).
+\]
+In the second equality we used
+$(m_i-1)\log(q_i(T)/\pi_i)=T+O(T/k+T^2/k^2)$. We have $\log q_i(P)=-\log2+O(Q/k)$.
+The intersection exponents in the proof of $\EX$ hold with
+an absolute $c_0>0$, reduced by a fixed factor if needed.
+For example, in the case $j>k_i/2$ the error from this
+change in the logarithm is $O(Qr)=o(kr)$ for $r>0$.
+Choose $L_0$ a sufficiently large constant multiple of
+$Q$, rounded up. The probability bound for one outside
+vertex of an enlarged class has logarithm
+$-(\log2)k+O(L_0\log k+Q)$. Hence $L$ can be chosen
+as a sufficiently large constant multiple of $Q$, rounded
+up. Given a possible clique, the mean number of early pairs in
+a fixed enlargement is $O(T)$, and the tail at $D_0 k/\log k$
+is at most $\exp(-(1-o(1))D_0 k)$ by the binomial bound.
+Taking $D_0$ a sufficiently large constant multiple of
+$Q+L$ proves $\Prob(\EX^c)=o(1)$.
+
+Use depth cap $d=\lceil e^{2T}\rceil$ and list cap
+$D_p=\lceil e^{4T}\rceil$ in the early explorations, with
+$D_p$ applying both to the number of cliques and to the
+number of early pairs per clique. Per probe the number of
+query and clique positions is bounded by
+$B_0=(D_p+1)^{2d+4}$. Consequently
+\[
+ \log B_0=O(Te^{2T})=(\log k)^{o(1)},\qquad
+ B_0=k^{o(1)}.
+\]
+With the cap of $\lceil A k\log k\rceil$ initial probes
+of each kind, all lists in the proof have $k^{1+o(1)}$
+or fewer cliques and queries and at most $k^{2+o(1)}$
+vertices. In \eqref{absent} the means are $k^{o(1)}$,
+the number of queries and excluded vertices is polynomial,
+and $T/m=k^{-2+o(1)}$. In particular all overlap estimates
+there retain an exponential saving in $k$, and the error
+in the exponent remains $o(1)$.
+
+\subsection*{Comparison of the early probes}
+Use a symmetric tree with the parameters $Y,T$ at the given
+$k$. Its offspring means are $Y e^T$ and $2T$, and it uses
+fair colours. The symmetry calculation \eqref{blocking}
+is exact with $Y$ in place of $y$. To see that it gives
+the needed bounds uniformly, couple each finite offspring
+list to this symmetric tree. The discrepancy probability
+for the Poisson number of cliques per type is at most
+$|\lambda_i-Y e^T|=k^{-1+o(1)}$, by adding an independent
+Poisson variable to the smaller mean. For the number of
+early pairs use a binomial with parameters $m_i-1,\beta_i$.
+Its distance in total variation to a Poisson variable of
+mean $2T$ is bounded by
+\[
+ (m_i-1)\beta_i^2+|(m_i-1)\beta_i-2T|
+     = O(T^2/k^2+T/k).
+\]
+Indeed a Bernoulli variable of parameter $b$ and a Poisson
+variable of mean $b$ have total variation distance
+$b(1-e^{-b})\le b^2$, so one may couple the summands
+separately. Couple the times identically and each early
+colour with discrepancy $O(1/k)$. Below the caps the clique
+contains a pair fixed at its target colour, as $D_p<m_i-1$.
+The total discrepancy before a cap is at most
+$k^{-1+o(1)}=o(\eta)$ by the position bound, uniformly
+in the initial query time and colour.
+
+The intensity in the depth bound is $O(Y e^T)$ in both
+experiments. The bound for reaching depth $d$ is therefore
+$(O(TYe^T)/d)^d=o(\eta)$. For a capped list use
+$(\lambda_0+\lambda_1)^{D_p}/D_p!$, which has logarithm
+at most $-(3-o(1))TD_p$. The early-pair tail is at most
+$(O(T)/D_p)^{D_p}$. Both costs are $o(\eta/B_0)$.
+These estimates justify the factors $1-\alpha$ and
+\eqref{w} for every uninterrupted probe, including the
+allowance for stopped computations. The bias $O(1/k)$
+in the input law for \eqref{w} is $o(\eta)$.
+
+\subsection*{Intersections and interruptions}
+The polynomial first-pair bound in §\ref{geometry} permits
+$C_1=O(\rho^2)$ for the skeleton and initial $\R$
+interruptions together. Since $h=o(k^2)$, the bound for
+nodes with $b_j<m_i/2$ still gives $O((1+C_1)l)$.
+For the $\B$ leaves the change of order costs at most
+$2(L_0+a)(C_1+1)l$ in the old-vertex count. We can thus
+use $C_2=O(\rho^3)$ in \eqref{flags}.
+
+For a new class with more than $k_i/2$ extra old vertices,
+the old pairs are bounded in number by
+$k^{1+o(1)}\binom{L_0}2=o(k^2)$. At an enlargement
+before $l$ reaches $\sqrt k$, the number of old pairs
+from the vertex newly in the class to its first clique
+is $O((1+C_1)(1+L_0)\sqrt k)=o(k)$. In the other
+intersection estimates only polynomial sets of old vertices
+are used. Thus one can use a fixed $\gamma>0$ in the
+geometric savings, paying $k^{O(1+L_0)}$ per nonfresh
+step for the choices of positions, overlap data and
+vertices in the old set. Up to $l<\sqrt k$ the resulting
+overhead has logarithm at most
+$O((1+C_1)(1+L_0)l\log k)=o(k)l$.
+
+For each interrupted probe, specifying positive lists and
+links and restoring the factors $\lambda_i$ costs at most
+\[
+ \big(k^{O(1)}(1+\lambda_0+\lambda_1)\big)^{O(B_0)}
+       =\exp(k^{o(1)})
+\]
+apart from the geometric factors. This includes the choices
+of positions within a probe. There are $O((1+C_1)l)$
+interruptions and no more skipped initial $\R$ probes
+than this. The skipped $\B$ probes are at most
+$O((1+C_1)D_0 l k/\log k)$ by the fourth property of
+$\EX$. Choosing their positions among $O(A k\log k)$
+probes and dropping their factors costs at most
+\[
+ \exp\left(O\left((1+C_1)D_0\, l k
+       \frac{\log_2 k+\log(2/\eta)}{\log k}\right)\right)
+       =\exp(o(k)l)
+\]
+by the binomial sum bound in §\ref{probes}. The same
+backwards summation for histories therefore gives
+$\exp(-\gamma kl/2)$ in the range $1\le l<\sqrt k$.
+For $l\ge\sqrt k$ the geometric saving in the prefix
+is $\exp(-\Omega(k^{3/2}))$. Even charging
+$k^{O(1+L_0)}(1+\lambda_0+\lambda_1)$ and the loss
+$2/\eta$ at every position on the full list gives only
+$\exp(k^{1+o(1)})$ overhead.
+
+\subsection*{The sum}
+In \eqref{cross} the number of pairs reassigned to a
+different type is
+$O(s+(1+C_1)l s(1+L_0)^2)$. The label corrections together
+with the changes in baseline therefore cost
+$\exp(O(H+(1+C_1)lH(1+L_0)^2))=\exp(o(k)(1+l))$.
+The part $\exp(o(k))$ independent of $l$ fits into the
+root prefactor $e^{2k}$ in \eqref{growenum}, since
+$\log M=(\log2+o(1))k$. The rest is absorbed by the
+geometric savings. We have $\xi=\rho^{-4}\le
+\gamma/(8(1+C_2))$ for large $k$, justifying each charge
+$e^{-\xi k}$.
+
+For the crude count the logarithm is $O(Hk\log k)$,
+using $s<2Hk$, $T=o(\log k)$, $\log P=O(\log k)$
+and $\log(1+Y)=o(\log k)$. The early $\B$ mean in that
+count is $O(HTk)$ and the tail at $A k\log k$ costs
+$\exp(-\Omega(Ak\log k\log_2 k))$, since
+$\log(A\log k/(HT))=(1+o(1))\log_2 k$. For excess
+$\R$ probes we have $\alpha A=\rho^2/2$ and
+$H=o(\alpha A)$. This proves that the discarded
+contributions are $o(1)$. For the remaining $\B$ nodes
+the aggregated excess from \eqref{w} per node is at
+most $\exp(O(T(\eta+1/k)))\le e$, so $D=10(Y+1)$
+suffices by \eqref{ys}. The same plane tree sum proves
+\eqref{growenum}.
+
+Finally use $v=\rho^{-6}$ and $u=\rho^{-7}$.
+For large $k$ we have $v\le\sigma/2$, $Qv\le\xi/2$,
+\[
+ \frac{4D}\sigma e^{-\sigma T/2}
+    =320(Y+1)\rho\,e^{-16(Y+1)}=o(u),\qquad
+ 2D(e^u-1)=o(v).
+\]
+Since $\rho=k^{o(1)}$, the terms involving $e^{-\xi k/2}$
+are smaller than any fixed inverse power of $k$. Hence
+$U_j\le u,\ V_j\le v$ at every depth. We have
+$\sigma Q/2=4$ and $H\log2-3Q\ge64\rho$.
+The right side of \eqref{growenum} tends to zero.
+The finite criterion of §\ref{formal} proves
+Theorem~\ref{growth}.
+
+The Lean theorem \texttt{growing\_offset} gives the
+normalized lower bound with $\log_4 k+C_a-\varepsilon$
+for every fixed $\varepsilon>0$, conditional on
+\texttt{GrowthEnumeration}, the estimate
+\eqref{growenum}. The formal proof covers the limits of
+$Y$, $\log Y-\log_4 k$ and $T/\log_2 k$, the polynomial
+first-pair estimate, the recurrence bounds for the displayed
+parameters and the deduction from the finite count.
+The uniform comparison and enumeration above are
+mathematical arguments in the manuscript.
 
 \begin{thebibliography}{9}
 \bibitem{bradac}

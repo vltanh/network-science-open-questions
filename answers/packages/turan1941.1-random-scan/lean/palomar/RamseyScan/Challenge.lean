@@ -221,6 +221,35 @@ def Enumeration (a : ℕ) (C D σ : ℝ) : Prop :=
           (bias a k) (T/pairCount k) (Q*k/pairCount k) ≤
           δ k + B * exp (2*k) * rootTerms D σ ξ T Q k (H*k)
 
+/-- Iterated natural logarithms in the quantitative estimate. -/
+def log₂ (k : ℕ) : ℝ := Real.log (Real.log k)
+def log₃ (k : ℕ) : ℝ := Real.log (log₂ k)
+def log₄ (k : ℕ) : ℝ := Real.log (log₃ k)
+
+def loadRate (k : ℕ) : ℝ := log₃ k - 3 * log₄ k
+def scale (k : ℕ) : ℝ := exp (loadRate k)
+def gCut (k : ℕ) : ℝ := 256 * (loadRate k + 1) * scale k
+def gH (k : ℕ) : ℕ := ⌈512 * scale k⌉₊
+
+def offset (a : ℕ) : ℝ :=
+  Real.log (2 * Real.pi) / 2 - 2 + a/2 -
+    ((a:ℝ)/2)^2 * (Real.log 2 * (2 - Real.log 2) / 4)
+
+def gSize (a k : ℕ) : ℕ := size a k (Real.log (loadRate k) + offset a)
+
+def gTerms (k : ℕ) : ℝ :=
+  exp (2*k) * rootTerms (10*(loadRate k+1)) (1/(8*scale k)) (1/scale k^4)
+    (gCut k) (64*scale k) k (gH k*k)
+
+/-- Finite enumeration estimate with varying intensity. The test thresholds
+depend on the clique order. The scan parameters and majorant are explicit. -/
+def GrowthEnumeration (a : ℕ) : Prop :=
+  ∃ (L₀ L r : ℕ → ℕ) (δ : ℕ → ℝ), Tendsto δ atTop (nhds 0) ∧
+    ∀ᶠ k : ℕ in atTop,
+      average (gSize a k) k a (gH k*k) (L₀ k) (L k) (r k)
+        (bias a k) (gCut k / pairCount k) (64*scale k*k / pairCount k) ≤
+        δ k + gTerms k
+
 end RamseyScan
 end
 
@@ -307,5 +336,32 @@ theorem diverges (a : ℕ) (R : ℕ → ℕ) (hR : ∀ k, ¬ Avoids (R k) k a)
     (hen : ∀ C : ℝ, ∃ D > (0:ℝ), ∃ σ > (0:ℝ), Enumeration a C D σ) :
     Tendsto (fun k : ℕ => exp 1 * R k / (Real.sqrt 2 * (2:ℝ)^(((k:ℝ)+a/2)/2)) -
       k - Real.log k/2) atTop atTop := by sorry
+
+/-- A polynomial bound for the first pairs when L can grow. -/
+theorem first_pairs_quad {α : Type} [DecidableEq α] (K : Finset α) (L : ℕ)
+    (labels : Finset (Finset α)) (rank : Finset α → ℕ) (hr : Set.InjOn rank labels)
+    (h : ∀ e ∈ labels, #e = 2 ∧ ∃ S ⊆ K, #(K \ S) ≤ L ∧ e ⊆ S ∧
+      ∀ f ∈ labels, f ⊆ S → rank e ≤ rank f) :
+    #labels ≤ L*(L+1)+1 := by sorry
+
+/-- Growth rates of the intensity, the additive term and the early cutoff. -/
+theorem growth_limits :
+    Tendsto loadRate atTop atTop ∧
+    Tendsto (fun k => Real.log (loadRate k) - log₄ k) atTop (nhds 0) ∧
+    Tendsto (fun k => gCut k / log₂ k) atTop (nhds 0) := by sorry
+
+/-- The tree sum tends to zero for the explicit varying parameters. -/
+theorem growth_decay : Tendsto gTerms atTop (nhds 0) := by sorry
+
+/-- The conditional avoidance result for a growing intensity. -/
+theorem growing_bound (a : ℕ) (hen : GrowthEnumeration a) :
+    ∀ᶠ k : ℕ in atTop, Avoids (gSize a k) k a := by sorry
+
+/-- At every fixed gap in the clique orders the extra term is at least
+the fourth iterated logarithm plus a constant, up to any fixed loss. -/
+theorem growing_offset (a : ℕ) (R : ℕ → ℕ) (hR : ∀ k, ¬ Avoids (R k) k a)
+    (hen : GrowthEnumeration a) (ε : ℝ) (he : 0 < ε) :
+    ∀ᶠ k : ℕ in atTop, log₄ k + offset a - ε <
+      exp 1 * R k / (Real.sqrt 2 * (2:ℝ)^(((k:ℝ)+a/2)/2)) - k - Real.log k/2 := by sorry
 
 end RamseyScanChallenge

@@ -133,5 +133,34 @@ def Enumeration (a : ℕ) (C D σ : ℝ) : Prop :=
           (bias a k) (T/pairCount k) (Q*k/pairCount k) ≤
           δ k + B * exp (2*k) * rootTerms D σ ξ T Q k (H*k)
 
+/-- Iterated natural logarithms in the quantitative estimate. -/
+def log₂ (k : ℕ) : ℝ := Real.log (Real.log k)
+def log₃ (k : ℕ) : ℝ := Real.log (log₂ k)
+def log₄ (k : ℕ) : ℝ := Real.log (log₃ k)
+
+def loadRate (k : ℕ) : ℝ := log₃ k - 3 * log₄ k
+def scale (k : ℕ) : ℝ := exp (loadRate k)
+def gCut (k : ℕ) : ℝ := 256 * (loadRate k + 1) * scale k
+def gH (k : ℕ) : ℕ := ⌈512 * scale k⌉₊
+
+def offset (a : ℕ) : ℝ :=
+  Real.log (2 * Real.pi) / 2 - 2 + a/2 -
+    ((a:ℝ)/2)^2 * (Real.log 2 * (2 - Real.log 2) / 4)
+
+def gSize (a k : ℕ) : ℕ := size a k (Real.log (loadRate k) + offset a)
+
+def gTerms (k : ℕ) : ℝ :=
+  exp (2*k) * rootTerms (10*(loadRate k+1)) (1/(8*scale k)) (1/scale k^4)
+    (gCut k) (64*scale k) k (gH k*k)
+
+/-- Finite enumeration estimate with varying intensity. The test thresholds
+depend on the clique order. The scan parameters and majorant are explicit. -/
+def GrowthEnumeration (a : ℕ) : Prop :=
+  ∃ (L₀ L r : ℕ → ℕ) (δ : ℕ → ℝ), Tendsto δ atTop (nhds 0) ∧
+    ∀ᶠ k : ℕ in atTop,
+      average (gSize a k) k a (gH k*k) (L₀ k) (L k) (r k)
+        (bias a k) (gCut k / pairCount k) (64*scale k*k / pairCount k) ≤
+        δ k + gTerms k
+
 end RamseyScan
 end

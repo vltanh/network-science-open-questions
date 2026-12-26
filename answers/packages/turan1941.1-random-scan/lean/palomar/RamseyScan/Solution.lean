@@ -1,6 +1,6 @@
 module
 
-public import RamseyScan.Lower
+public import RamseyScan.Growth
 
 public section
 
@@ -99,5 +99,37 @@ theorem diverges (a : ℕ) (R : ℕ → ℕ) (hR : ∀ k, ¬ Avoids (R k) k a)
     Tendsto (fun k : ℕ => exp 1 * R k / (Real.sqrt 2 * (2:ℝ)^(((k:ℝ)+a/2)/2)) -
       k - Real.log k/2) atTop atTop := by
   exact RamseyScan.diverges a R hR hen
+
+/-- A polynomial bound for the first pairs when L can grow. -/
+theorem first_pairs_quad {α : Type} [DecidableEq α] (K : Finset α) (L : ℕ)
+    (labels : Finset (Finset α)) (rank : Finset α → ℕ) (hr : Set.InjOn rank labels)
+    (h : ∀ e ∈ labels, #e = 2 ∧ ∃ S ⊆ K, #(K \ S) ≤ L ∧ e ⊆ S ∧
+      ∀ f ∈ labels, f ⊆ S → rank e ≤ rank f) :
+    #labels ≤ L*(L+1)+1 := by
+  exact RamseyScan.first_pairs_quad K L labels rank hr h
+
+/-- Growth rates of the intensity, the additive term and the early cutoff. -/
+theorem growth_limits :
+    Tendsto loadRate atTop atTop ∧
+    Tendsto (fun k => Real.log (loadRate k) - log₄ k) atTop (nhds 0) ∧
+    Tendsto (fun k => gCut k / log₂ k) atTop (nhds 0) := by
+  exact RamseyScan.growth_limits
+
+/-- The tree sum tends to zero for the explicit varying parameters. -/
+theorem growth_decay : Tendsto gTerms atTop (nhds 0) := by
+  exact RamseyScan.growth_decay
+
+/-- The conditional avoidance result for a growing intensity. -/
+theorem growing_bound (a : ℕ) (hen : GrowthEnumeration a) :
+    ∀ᶠ k : ℕ in atTop, Avoids (gSize a k) k a := by
+  exact RamseyScan.growing_bound a hen
+
+/-- At every fixed gap in the clique orders the extra term is at least
+the fourth iterated logarithm plus a constant, up to any fixed loss. -/
+theorem growing_offset (a : ℕ) (R : ℕ → ℕ) (hR : ∀ k, ¬ Avoids (R k) k a)
+    (hen : GrowthEnumeration a) (ε : ℝ) (he : 0 < ε) :
+    ∀ᶠ k : ℕ in atTop, log₄ k + offset a - ε <
+      exp 1 * R k / (Real.sqrt 2 * (2:ℝ)^(((k:ℝ)+a/2)/2)) - k - Real.log k/2 := by
+  exact RamseyScan.growing_offset a R hR hen ε he
 
 end RamseyScanChallenge

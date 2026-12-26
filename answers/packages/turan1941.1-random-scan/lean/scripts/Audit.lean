@@ -6,6 +6,7 @@ import all RamseyScan.Bounds
 import all RamseyScan.Defs
 import all RamseyScan.Finite
 import all RamseyScan.Geometry
+import all RamseyScan.Growth
 import all RamseyScan.Lower
 import all RamseyScan.Moments
 import all RamseyScan.Scan
@@ -31,7 +32,12 @@ elab "#audit_package" : command => do
     `RamseyScanChallenge.moment_bound,
     `RamseyScanChallenge.root_decay,
     `RamseyScanChallenge.lower_bound,
-    `RamseyScanChallenge.diverges]
+    `RamseyScanChallenge.diverges,
+    `RamseyScanChallenge.first_pairs_quad,
+    `RamseyScanChallenge.growth_limits,
+    `RamseyScanChallenge.growth_decay,
+    `RamseyScanChallenge.growing_bound,
+    `RamseyScanChallenge.growing_offset]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
