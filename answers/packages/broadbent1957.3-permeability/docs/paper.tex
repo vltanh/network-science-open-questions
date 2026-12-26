@@ -1,0 +1,995 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ds}{\mathop{\rm dist}}
+\newcommand{\SAW}{\mathop{\rm SAW}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1.}\quad}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cP}{\mathcal P}
+\begin{document}
+\paper{What permeability reveals about self-avoiding walks}{%
+Individual percolation measurements at every vertex can agree on crystals
+with different exponential rates of walk growth. This holds at arbitrarily
+high vertex connectivity. A separate construction gives cubic examples
+of arbitrarily large girth without a cut vertex. Joint observations at
+radius one recover all edge multiplicities. On finite simple graphs of
+maximum degree at most $D$, the sharp order of the sample size for this
+recovery also applies to counting walks of length six, even given the
+exact individual measurements.}
+
+\section{Which observations?}
+
+A bond is independently open with probability $p$. Write $c_j(x)$ for
+the number of $j$-step walks starting at $x$ with no repeated vertex.
+The bond sequence distinguishes walks. Broadbent and Hammersley
+\cite[pp.~631--632, 635--641]{bh} use these numbers for connectivity.
+Their measurements are
+\begin{align*}
+ d(x,p)&=\Prb(\text{only finitely many vertices are reachable from }x),\\
+ w(x,j,p)&=\Prb(\text{some vertex at incoming distance }j
+                  \text{ reaches }x).
+\end{align*}
+Distances use the full graph. Reachability uses open bonds. At the end
+of p.~641, after Theorem 8, they ask about knowing both functions.
+
+Here the counterexamples are simple, connected, locally finite,
+undirected and infinite, with finitely many orbits of vertices. Thus
+they meet the crystal postulates. Orbits give finitely many walk-count
+sequences. Every nonempty proper subset has a bond leaving it. Reversal
+leaves the graph unchanged. In particular Theorem 5 of \cite{bh} reads
+\[
+ d(x,p)=1-\lim_{j\to\infty}w(x,j,p).
+\]
+Indeed an open path to distance at least $j$ meets the sphere of radius
+$j$, and finite balls exhaust the graph. Throughout, \emph{matching
+individual measurements} means that a single vertex bijection preserves
+both functions at every argument. The probability space used to compare
+outcomes at one source may depend on that source.
+
+\head{The answer for one source}
+In \cite[Theorem 2]{tips} a periodic line has finite arms and selected
+bonds joining their tips. Different bases have the same sphere events
+in a coupling and different walk counts. Finiteness then agrees by the
+displayed identity. This already gives a negative answer at one vertex.
+Conversely the leading term of the sphere reliability polynomial counts
+shortest paths \cite[pp.~187--188]{bc}, by identifying the sphere to a
+terminal and retaining distinct bonds. On a tree these are all the
+self-avoiding walks of the given length.
+
+\newpage
+\section{Edges in a terminal layer}
+
+\begin{lemma}\label{lem:hidden}
+A finite graph meets the rest of the graph only at $v$. Give its
+vertices levels equal to distance from $v$. Edges inside the last
+level can be chosen arbitrarily without changing any sphere event
+or finiteness of the wet set as seen from outside, including from $v$.
+\end{lemma}
+\begin{proof}
+Delete the variable edges and keep the states of all remaining bonds
+fixed. Distances from an exterior vertex $x$ into the attached graph
+are distance to $v$ plus level. These distances cannot decrease since
+a new edge keeps the same level. The first new edge in a path is
+already preceded by a visit to the maximum distance in the attached
+graph. All smaller radii have been met. Excursions that leave the
+attachment return to $v$ and can be omitted. Finiteness follows since
+only vertices in this finite piece can have gained access from $x$.
+\end{proof}
+
+The same proof works for many attachments, one per base, leaving
+the attachment containing an interior observer untouched. Each extra
+wet vertex belongs to a finite cell at an already wet base. A finite wet
+set reaches only finitely many bases.
+
+\head{A finite example}
+From $0$ take the edge $01$, then binary branching through $2,3$ to
+the last level $4,5,6,7$, in that order. Compare the terminal cycles
+$(4,6,5,7)$ and $(4,5,6,7)$.
+\begin{center}
+\begin{tikzpicture}[scale=.87,every node/.style={font=\small}]
+\foreach \a/\x in {0/0,1/6.45}{
+\begin{scope}[shift={(\x,0)}]
+\foreach \i/\s/\t in {0/0/2.65,1/0/1.9,2/-1.25/1,3/1.25/1,4/-1.9/0,5/-.6/0,6/.6/0,7/1.9/0}
+  {\coordinate (v\i) at (\s,\t);}
+\foreach \i/\j in {0/1,1/2,1/3,2/4,2/5,3/6,3/7}
+  {\draw[ink,thick] (v\i) to (v\j);}
+\draw[teal,very thick] (v5) to (v6) (v4) to[bend right=52] (v7);
+\ifnum\a=0
+\draw[teal,very thick] (v4) to[bend right=34] (v6) (v5) to[bend right=34] (v7);
+\else
+\draw[teal,very thick] (v4) to (v5) (v6) to (v7);
+\fi
+\foreach \i in {0,...,7}
+  {\node[circle,draw=ink,fill=white,inner sep=1.6pt] at (v\i) {\i};}
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+The counts starting at $0$ for lengths one through four are
+$1,2,4,8$ in either case. At five the counts are $16$ and $12$.
+After the first step a walk avoiding immediate reversal has two choices
+at each step. The only failures by step five are the two orientations
+of a triangle at a sibling pair in the last level.
+
+The distinction will be used both on an infinite tree and as a test
+for the identity of a missing edge in a finite graph. In either use, a
+walk that enters an attachment from outside must end in it, since the
+walk cannot revisit its base.
+\newpage
+\section{Reading a periodic word from one vertex}
+
+\begin{theorem}\label{thm:decode}
+For arbitrarily large odd $g$ there is a family of cubic crystals of
+girth $g$ and bond threshold $1/\sqrt2$, indexed by nonconstant periodic
+binary words. Their individual measurements match. A walk sequence at
+a specified midpoint recovers the whole word centered there. If a
+period $P\ge3$ is given, the exact worst-case length needed is
+$N+2\lfloor P/2\rfloor$, with $N$ specified below.
+\end{theorem}
+
+\head{Completing the leaves}
+Here is the switching argument used in this section and the next.
+It follows the proof of Erd\H{o}s and Sachs \cite[pp.~252--254]{es}.
+Fix an integer $G\ge3$. In a graph of maximum degree three,
+choose a finite set of vertices with free slots. The aim is to bring
+their degrees up to three by adding edges within the set. Assume the total deficit there is even. There is also a bipartite
+version, with vacancies on two sides, equal total deficits and new
+edges restricted to opposite sides. If the set (each side in the
+bipartite version) is sufficiently large in terms of $G$, this is
+possible without creating any new cycle shorter than $G$. Edges in
+the initial graph are protected.
+
+Maximize the number of added edges subject to the degree upper bounds,
+the endpoint restrictions and the prohibition of new short cycles.
+If slots remain, take two, at $x,y$, on opposite sides when appropriate.
+They may be at the same vertex in the unrestricted case. Every
+unsaturated vertex on the partner side must lie within distance $G-2$ of $x$,
+or one could add an edge. Choose a vertex $v$ on the partner side
+outside the balls of radius $G$ about $x,y$. Having more than
+$2(1+3(2^G-1))$ vertices on that side suffices. It is saturated, so
+it lies on a new edge $uv$. Replace $uv$ by $xv,uy$.
+A cycle using one new edge is long enough by the distances.
+A cycle using both either has a long cross connection or uses an
+old path from $u$ to $v$ avoiding $uv$. Such a path has length at
+least $G-1$ since $uv$ was a new edge. This contradiction proves
+the assertion. The proof allows any initial cycles, including
+protected ones.
+
+\head{The cells}
+Take $g=2a+1$, $a\ge1$. Attach by one edge a full binary tree with
+leaves at level $L$ from the base, where $L>a$ is sufficiently large.
+There are $2^{L-1}$ leaves. For type zero, complete the leaf degrees
+with $G=g+1$. For type one, first protect an edge joining leaves
+whose lowest common ancestor is at level $L-a$, then use the same
+completion rule. The only cycle of length below $G$ is the protected
+$g$-cycle in type one.
+
+\newpage
+Let $A_i(z)$ count positive-length self-avoiding walks from the base
+entering a cell of type $i$, by length. Then
+\begin{equation}\label{eq:gap}
+ N=L+a+1,\qquad A_1(z)-A_0(z)=-2z^N+O(z^{N+1}).
+\end{equation}
+Indeed a nonbacktracking walk first goes straight down to level $L$,
+then makes a horizontal step. If its first repeat at time $j$ is of
+the vertex at time $i$, then $j-i\ge2a+1$ and $i+j\ge2L+1$.
+For the latter, returning to level at most $i$ after time $L+1$
+takes at least $L-i$ steps. Hence $j\ge N$. Equality requires
+$i=L-a$, a descent followed by one horizontal step and $a$ steps up.
+The two orientations of the protected cycle are exactly these failures.
+Before the repeat, apart from the prescribed first edge, every step
+has two choices if only immediate reversals are forbidden.
+
+\head{The underlying tree}
+Choose an end of the trivalent tree. Heights are integers, falling by
+one towards that end. Each vertex has one parent and two children.
+Insert a midpoint in every edge and give it the height of the child.
+At a midpoint of height $h$ attach the cell of type $s(h)$.
+Here $s:\mathbb Z\to\{0,1\}$ is periodic. Automorphisms preserving
+the end and shifting heights by multiples of a period lift to the
+decorated tree. They act transitively on tree vertices with a given
+residue, by matching the paths towards the end and their hanging
+subtrees. There are finitely many vertex orbits.
+
+Lemma~\ref{lem:hidden} compares every pair of midpoints, and every pair
+of original tree vertices, by first matching the undecorated trees.
+Match interiors of cells bijectively by type and position, possible
+because each type occurs infinitely often. For each such observer
+match its base by a tree automorphism and keep that cell fixed.
+The lemma applies to all remaining cells. The different comparisons
+need not give the same coupling at different vertices.
+
+\head{The threshold identifies the midpoints}
+Finite attachments do not change survival on the subdivided tree.
+Traversing an original edge requires both bonds to be open. The failure
+probability down one branch is the least solution of
+$t=1-p^2+p^2t^2$, by iteration from zero, testing finite depths.
+Thus $t=\min(1,(1-p^2)/p^2)$ for $p>0$. At original vertices
+$d=t^3$ and at midpoints $d=(1-p+pt^2)^2$. These vanish respectively
+to orders three and two at one. In a cell interior $d\ge1-p$ since
+the stem can close. Thus any matching of the measurements must
+send midpoints to midpoints.
+
+\newpage
+\head{Shell counts}
+Choose a midpoint at height zero, translating the word as needed.
+Let $S_k$ be the number of type-one midpoints at distance $2k$ from
+it. Then $S_0=s(0)$ and, for $k\ge1$,
+\begin{equation}\label{eq:shell}
+ S_k=2^ks(k)+s(-k)+\sum_{j=0}^{k-1}2^{k-1-j}s(k-1-2j).
+\end{equation}
+The all-down paths give the first term, the all-up path the second.
+The remaining paths take $j$ upward steps between midpoints, choose
+the sibling edge, then descend $k-1-j$ times. The index in the sum
+is strictly between $-k$ and $k$.
+
+Write $C_s(z)=\sum_{j\ge0}c_j(x)z^j$ at this midpoint, and use
+$C_0$ for the tree with only type-zero cells. Each midpoint has a
+unique path to it along the tree. A self-avoiding walk using an
+attachment must end there. Consequently
+\begin{equation}\label{eq:tri}
+ C_s(z)=C_0(z)+(A_1(z)-A_0(z))\sum_{k\ge0}S_k z^{2k}.
+\end{equation}
+The coefficient at $N+2k$ determines $S_k$ once the preceding shell
+counts are known, by \eqref{eq:gap}. Subtract the interior sum in
+\eqref{eq:shell}. The remainder determines both new bits because
+$2^k\ge2$. Conversely, matching on $[-k,k]$ gives identical
+coefficients up through $N+2k+1$.
+
+For a common period $P$ the centered interval of radius
+$\lfloor P/2\rfloor$ covers all residues. To see sharpness, prescribe
+ones only on residue zero in one word, and on zero and
+$\lfloor P/2\rfloor$ in another, modulo $P$. For $P\ge3$ both are
+nonconstant, with the given period, which need not be the least.
+They agree on the preceding centered interval. This proves
+Theorem~\ref{thm:decode}. In particular words outside the same shift
+class cannot have any bijection preserving both permeability and
+walk counts.
+
+\head{Why growth needs another construction}
+These cells have bounded size and can be visited only at the ends
+of a self-avoiding walk. Thus the exponential rate
+$\mu=\lim_j c_j(x)^{1/j}$ in this family is $\sqrt2$.
+Section~\ref{sec:growth} uses cells that can be traversed and
+compares the rates themselves.
+\newpage
+\section{Cubic crystals without cut vertices}
+
+\begin{theorem}\label{thm:cubic}
+For every odd $g\ge3$ there are simple cubic crystals of girth $g$,
+without a cut vertex, with a common bond threshold strictly between
+zero and one. Their individual measurements match, but no matching
+of these measurements preserves all their walk counts.
+\end{theorem}
+
+\head{Two ports}
+Consider an edge $AB$ and a finite piece attached to the rest of
+the graph at $A,B$. From each port, one stem goes to level one.
+From there, two binary branches descend to level $L$. Pair the
+branches on opposite sides. In each pair identify the leaves by a
+bijection, so every leaf is at distance $L$ from each port.
+A matching of the shared leaves within each pair of branches completes
+the degrees. At $A$ and $B$ reserve one incident edge to the exterior.
+
+For a vertex $x$ outside this cell,
+\[
+ M=\min(\ds(x,A),\ds(x,B))+L
+\]
+is the distance to every leaf. The ports are adjacent, so every
+nonleaf of the cell is at distance at most $M$. Distances are
+independent of the horizontal matching. Indeed without these edges
+the displayed distances hold, and matching edges have constant level.
+
+Suppose two choices of matching give the same probability of open
+connection from $A$ to $B$ inside the cell, including $AB$.
+For any states of the external edges, the sphere probabilities
+from $x$ are then equal. For a radius at most $M$, one may delete the
+matching edges. Any use of one of them is preceded by a visit to radius
+$M$. For a larger radius, all targets lie outside. Every passage
+through the cell can be replaced by transfer between its ports, so
+the connection indicator is sufficient. This proof allows different
+couplings for different radii. Multiple replacements follow one at
+a time. Only the full ball up to the radius matters, as a path may
+be stopped at its first hit.
+
+\head{Prescribing the asymmetry}
+Write $g=2a+1$, $G=g+3$, and choose $L$ sufficiently large in terms
+of $g$. In a pair of branches, start with the two trees down to
+level $L-1$. Use the bipartite completion of Section~3 between their
+last levels, requiring girth at least $G+2a$. Subdivide each new
+edge once. The new vertices are the shared leaves. Each vertex at
+level $L-1$ has two such children. This construction starts on disjoint
+trees, before joining the branches to the common stems.
+
+\newpage
+Use copies of this pair, reflected one from the other, on the two
+branches of the stems. A cycle using more than one pair, or the
+external connection $AB$ and the stems, must cross between the sides.
+Within a branch pair the path from level one on one side to level one
+on the other has length at least $2(L-1)$, since it must reach a
+shared leaf. Take $2(L-1)\ge G+2a$.
+
+In the first pair of branches protect an edge between leaves whose
+ancestor on the $A$ side has level $L-a$. The tree path of length $2a$
+between them is the only path of length less than $G$ between them
+before this insertion. Another such path would give a cycle of
+length less than $G+2a$. Complete the remaining leaf vacancies by
+a matching with the rule at $G$. In the other pair just complete at
+$G$. The unique short cycle has length $g$ and lies on the $A$ side.
+Call $A$ the marked port. Reflecting the cell interchanges ports,
+preserves the vertical scaffold and changes only horizontal edges.
+Undirected transfer has the same law after reflection.
+
+\head{The infinite graph}
+Let $N=L+a+1$ and $k>N+2$. Take a $k$-regular tree with an edge
+coloring by $0,\ldots,k-1$ using every color at each vertex. Make
+a ring of $2k$ vertices at each tree vertex, indexed modulo $2k$.
+For an edge of color $i$ join corresponding positions $i$ and $i+k$
+to their counterparts on the neighboring ring by two separate edges.
+Call these edges spokes. For each edge of each ring, replace it by
+the path $u,A,B,v$ with its own cell between $A,B$. The vertices
+of the rings before replacement will be called original vertices.
+
+Before replacement, any simple cycle using spokes projects to a finite
+subtree with at least one edge. At a leaf of the subtree both spokes
+to its neighbor must be used. The portion along that ring joins
+antipodes and has length at least $k$. Cycles confined to a ring
+have length $2k$. Replacement preserves these lower bounds on cycles
+outside the cells, since a simple cycle using the exterior can be
+projected by contracting its passages through cells. All edges are
+on cycles. For a spoke use the opposite spoke and the two ring paths.
+In a cell each tree edge lies on a path through a shared leaf, closed
+using $AB$, and the matching edges join already connected vertices.
+An articulation in a connected cubic graph would have a component
+joined to it by a single edge, which would be a bridge.
+
+\newpage
+Compare the orientation marking the same end clockwise on each ring
+edge with that marking the end at the even position on every edge.
+Both graphs have finitely many vertex orbits. A color-preserving tree
+automorphism can map any chosen ring to any other, by recursively
+matching neighbors of the same color. The unmarked graph also allows
+every dihedral symmetry applied simultaneously to all rings with the
+induced permutation of edge colors modulo $k$. In particular one can
+reverse any specified ring edge by a reflection. Match original
+vertices by identity, and match each cell to its counterpart with
+marked ports corresponding. For an observer in the cell, first align
+that cell by an unmarked symmetry, then apply the exterior comparison
+to all other cells. Original vertices use just the exterior comparison.
+This proves matching of the measurements.
+
+\head{Identifying the original vertices}
+Write $q=1-p$. Inside a cell both leads to the outside can close, so
+$d\ge q^2$. At an original vertex $u$, take its own spoke and the
+paths to each of its two ring neighbors followed by their spokes.
+These routes enter disjoint forward subtrees. At each arrival, take
+the two neighboring positions and their spokes to continue. The
+neighbors use colors distinct from one another and from the arrival
+color. This embeds disjoint binary trees of paths of length four,
+using the direct edges $AB$. Failure along a branching direction
+is $O(q)$ by the fixed point calculation in Section~3 with $p^4$
+in place of $p^2$. Thus $d(u,p)=O(q^3)$. This also bounds the
+threshold away from one. Bounded degree bounds it away from zero
+by counting open paths. Consequently the original vertices must
+match original vertices.
+
+\head{Counting the first collisions}
+From $u$ every shared leaf is at distance at least $L+1$.
+A first repeat at time $j$ of the vertex at time $i$, on a cycle
+of length at least $G$ meeting a shared leaf, gives
+$i+j\ge2(L+1)$ and $j-i\ge G$. Thus $j\ge N+2$. Every cycle
+within a cell meets a leaf. The other cycles outside have length
+greater than $N+1$. The nearest possible point of a protected
+cycle is its ancestor at distance $1+L-a$, reached uniquely in
+that many steps precisely when the marked port is incident to $u$
+by a lead. Approaching from the other side costs at least one extra
+step, through $AB$ or via a leaf. Hence
+\[
+ c_{N+1}(u)=3\cdot2^N-2\,\#\{\text{marked ports joined to }u\}.
+\]
+The subtracted term is two in the clockwise arrangement and is
+zero or four in the other. This proves Theorem~\ref{thm:cubic}.
+\newpage
+\section{Different exponential rates at high connectivity}\label{sec:growth}
+
+\begin{theorem}\label{thm:rate}
+For every $s\ge1$ there is a family of simple crystals of vertex
+connectivity $s$ with matching individual measurements and a common
+bond threshold in $(0,1)$. Their walk growth rates $\mu$ include a
+strictly increasing family indexed by the dyadic rationals in $(0,1)$.
+The joint observations at all vertices of the underlying core, at
+every radius for a fixed $p$, also have a common law.
+\end{theorem}
+
+\head{A published graph pair}
+Use Figure 5 of Aliste-Prieto, Crew, Spirkl and Zamora
+\cite{acsz}. Label the graphs $H_0,H_1$, respectively from the
+left and right of that figure. On vertices $1,\ldots,8$ take
+\[
+ 12,\ 23,\ 34,\ 45,\ 48,\ 58,\ 26,\ 36,\ 37,\ 57,\ 67
+\]
+and add $17,47$ for $H_0$ or $16,46$ for $H_1$. Here $ij$ means
+the undirected edge with endpoints $i,j$.
+
+Their deletion and contraction argument gives a coupling for every
+$p$. Use the same state on $67$. When closed, the permutation with
+images $(7,5,4,6,2,8,3,1)$ identifies the remaining edges, so copy
+their independent states by this permutation. When open, keep the
+common edges and send $17,47$ to $16,46$. After contracting $67$
+the edge lists agree, with multiplicity. Thus the component partitions
+of the open graphs correspond via the permutation in the first case
+and the identity in the second. Conditional on the switch edge,
+the other states are independent with the same parameter, as required.
+
+\head{What simple paths see}
+Write $D_i(h,j)$ for the number of ordered lists of $j$ nonempty
+vertex-disjoint oriented simple paths of $H_i$, with $h$ vertices in
+total. Allow singletons, with one orientation. The nonzero differences
+are
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+$(h,j)$ & $(7,1)$ & $(7,2)$ & $(8,1)$ & $(8,2)$ & $(8,3)$\\
+\midrule
+$D_0(h,j)$ & 192 & 3432 & 76 & 1640 & 13104\\
+$D_1(h,j)$ & 200 & 3448 & 86 & 1680 & 13152\\
+\bottomrule
+\end{tabular}
+\end{center}
+For verification, enumerate each word of $h$ distinct labels. If $e$
+successive pairs are edges it contributes $\binom{e}{h-j}$, since
+those are exactly the possible choices of continuations within paths.
+
+\newpage
+An integer recurrence gives another certificate for the table. At an
+empty word set $u=*$, otherwise let $u$ be the final letter, and
+let $S$ be the used set. With $b=2^{24}$ use
+\[
+ T_i(u,S)=1+b^9\sum_{v\notin S}
+      (b+\ind_{\{uv\in H_i\}})\ T_i(v,S\cup\{v\}),
+\]
+where $*$ has no neighbors. The term one ends the word. A factor $b$
+starts a path, and a term from the indicator continues one.
+The digit at $9h+j$ in $T_i(*,\varnothing)$ is $D_i(h,j)$, with
+the empty case equal to one. The slots do not overlap since $j\le8$.
+Each digit is bounded by $8!\,2^7<b$. The difference of the integers,
+checked by reduction in Lean, is
+$8b^{64}+16b^{65}+10b^{73}+40b^{74}+48b^{75}$.
+Both adding this difference and reading its coefficients are carry-free.
+
+\head{The crystals}
+Start with the trivalent tree oriented towards an end as in Section~3.
+Replace each vertex by a clique of order $s$ and put in all edges
+between cliques of neighboring vertices. This is the core. For each
+tree edge, insert a separate copy of a graph $H_i$, called a panel,
+and join each of its vertices to every member of the two endpoint
+cliques. Choose $i$ from a nonconstant periodic binary word at the
+height of the child. The maximum degree is $4s+23$. Deleting fewer
+than $s$ vertices leaves every clique represented and every remaining
+panel vertex connected to the core. Removing one whole clique
+disconnects the graph. The symmetries of the oriented tree preserving
+the height residues lift as before.
+
+\head{Observations}
+For fixed $p$ couple panel states by the preceding deletion and
+contraction construction, independently between panels. Copy all
+edges from the panel to the core by the same vertex permutation as
+for the open component partition of that panel. These edges are fresh
+independent trials even conditional on the panel states. Keep the core
+states identical. This random permutation preserves open reachability
+throughout, since it identifies every connected piece of each open panel
+and respects all edges to the core. From any core observer, full
+distances are preserved. Indeed going through a panel never shortens
+a core path and the distance to each vertex of a panel is one plus the
+least distance to its endpoint cliques. Hence all observations on the
+core agree in the coupling.
+
+\newpage
+To match the individual observations everywhere, fix the core and
+pair panels by type and vertex label, using that both types occur
+infinitely often. For any observer inside a panel first align the
+two matched copies by an isomorphism of the cores taking the relevant
+tree edge to the other one. This is possible on the underlying
+unoriented tree. Use identical states at the aligned panel, so full
+distances from the observer into the core and that panel agree.
+Use the preceding coupling elsewhere. This proves the assertion for
+individual observations. The common bond threshold is positive by
+bounded degree, and at most $1/2$ since the core contains a trivalent
+tree.
+
+\head{Strict comparison}
+Compare periodic assignments $f\le f'$ that differ somewhere.
+Retain only the walks from a fixed core vertex ending in the core,
+and give a walk of length $l$ weight $z^l$ for $z>0$. Their series
+has radius $1/\mu$ by \cite[Theorem 1 and Corollary 1]{bh}. Indeed a general walk
+can have its terminal run inside a panel removed, and this run has
+at most eight vertices with a uniformly bounded number of choices.
+The rate in \cite{bh} is written $\log\mu$.
+
+Deleting every panel vertex from a walk leaves a simple ordered
+sequence $W$ of core vertices. Consecutive vertices are distinct and
+adjacent in the core. In each gap one can either use the direct edge
+or visit one panel incident with both endpoints. For gaps between
+different cliques this panel is unique. For gaps inside a clique it is
+one of the incident panels. With the gaps assigned, the contribution
+of a panel of type $i$ used in $j$ gaps is
+\[
+ F_i(j;z)=\sum_{h=0}^8 D_i(h,j)z^h,\qquad F_i(0;z)=1.
+\]
+The gaps order the paths. Their disjointness within a panel is exactly
+the remaining condition for simplicity. Thus one sums products of
+these factors and multiplies by $z^{|W|-1}$.
+
+All factors are nondecreasing under a change $0\to1$ and the factor
+for $j=1$ strictly increases. Suppose $W$ crosses a changed tree edge.
+Hold the choices of gaps assigned to all other panels fixed.
+The remaining eligible gaps for this panel include the crossing gap,
+which could only have been assigned here or left direct. Their
+number $r$ satisfies $1\le r\le2s-1$, by simplicity on the two cliques.
+Summing over subsets of these gaps replaces the local factor by
+\[
+ U_i(r;z)=\sum_{j=0}^r\binom rj F_i(j;z).
+\]
+The ratio $U_1/U_0$ is strictly greater than one throughout this
+finite range.
+
+\newpage
+Let $\lambda(z)>1$ be the minimum of these ratios. Replacing one
+panel at a time shows that the weight for a fixed $W$ increases by
+a factor at least $\lambda(z)^t$ when $W$ crosses $t$ distinct changed
+tree edges. It is important here to sum over all gaps available to
+the chosen panel. A prescribed use in many gaps could have identical
+weight for both types.
+
+Deleting the changed edges in the tree leaves components of uniformly
+bounded size $K$. Indeed at least one entire height residue of a
+common period is cut, so every remaining subtree has bounded depth.
+Thus $W$ visits at most $K(t+1)$ cliques. The length of every walk
+with this core sequence is at most $9sK(t+1)$ since each gap adds at
+most eight vertices to the core sequence.
+
+Write $R$ for the radius under $f$. Choose $0<z'<R<z$ sufficiently
+close to $R$ that
+\[
+ \lambda(z)(z'/z)^{9sK}>1.
+\]
+This is possible by continuity and $0<R<\infty$. For each $W$ its
+weight under $f'$ at $z'$ is at least
+$(z'/z)^{9sK}\lambda(z)^t(z'/z)^{9sKt}$ times its weight under $f$
+at $z$. The latter series diverges. Thus the radius under $f'$ is
+at most $z'<R$. This proves strict increase of $\mu$.
+
+For a dyadic fraction $u\in(0,1)$ with $2^d u$ integral, reverse the
+$d$ binary digits of the least nonnegative height residue modulo $2^d$,
+allowing leading zeros. Assign type one when the resulting integer is
+less than $2^du$. Refining to $d+1$ doubles the reversed integer and
+adds zero or one, so the assignment is well-defined. These periodic
+sets of heights are strictly nested. This proves Theorem~\ref{thm:rate}.
+
+\head{An explicit value when $s=1$}
+Write $P_i(z)=z+\sum_{h=1}^8 D_i(h,1)z^{h+1}$. For a word of
+density $u$ of ones, $1/\mu$ is the unique positive root of
+\[
+ 2P_0(z)^{1-u}P_1(z)^u=1 .
+\]
+In this case the core sequence is a tree path. It turns at most once
+between ascent and descent, so the number of panels of type one on a
+path of length $k$ differs from $uk$ by at most twice the period.
+There are $3\cdot2^{k-1}$ such paths for $k\ge1$. Their contributions
+therefore have a geometric convergence test, giving the formula.
+As $u$ runs through the rational densities in $(0,1)$, the rates
+are dense in a nondegenerate interval.
+\newpage
+\section{Recovery from pairs at radius one}
+
+At a fixed known $0<p<1$, let $q=1-p$. Call $x$ dry if no open
+bond reaches it from distance one. Measure the probabilities
+$\theta_x$ of dryness and $\theta_{xy}$ of simultaneous dryness in
+the same realization. In an undirected loopless multigraph, let
+$E_x$ be the bonds incident with $x$. Then
+\begin{equation}\label{eq:dry}
+ \theta_x=q^{|E_x|},\qquad
+ \theta_{xy}=q^{|E_x\cup E_y|},\qquad
+ \frac{\theta_x\theta_y}{\theta_{xy}}=q^{|E_x\cap E_y|}.
+\end{equation}
+For distinct $x,y$ this determines the multiplicity of the edge $xy$,
+hence the graph and all the walk counts. This works at arbitrary
+order for finite degrees. In a directed graph use outgoing dryness at
+$x$ and incoming dryness at $y$ to count bonds usable from $x$ to $y$.
+If undirected bonds coexist with directed ones, taking both indicators
+incoming counts the shared undirected bonds. The required inputs in
+the directed case thus include the measurement in the reverse graph.
+
+The wet vector is a Boolean OR of the open-edge indicators incident
+at each coordinate. Formula~\eqref{eq:dry} is a specialization of
+the negative moments of a noisy-OR network
+\cite[eq.~(3)]{hs}. See also \cite{nz} on independent OR mixtures.
+Deyo \cite{deyo} studies an inverse problem where observations specify
+the passage of current between pairs of nodes. Here no source of an
+open route is reported.
+
+\begin{theorem}\label{thm:samples}
+Consider connected simple graphs on $n$ labels of maximum degree at
+most $D$. In each trial the observer chooses a common opening
+probability $p$ for all bonds and sees only the vector of dry
+indicators in a fresh independent realization. The choice may use all
+earlier observations. For sufficiently large $n$, $3\le D\le n-1$
+and $0<\delta\le1/4$, the least worst-case trial budget for exact
+recovery with error probability at most $\delta$ is of order
+\[
+                      D^2\log(n/\delta).
+\]
+This holds for recovering the graph and even for recovering just
+$(c_6(x))_{x=1}^n$. The lower bound holds if all the individual
+functions $w(x,j,p)$ and $d(x,p)$ are supplied exactly in advance.
+\end{theorem}
+
+For the finite experiment use the same sphere definitions, with empty
+spheres permitted. In particular the finiteness probability is one.
+The graph is fixed between trials. The error bound is required at
+every graph, and the constants are absolute.
+
+\newpage
+\head{Upper bound}
+Take $p=1/(2D)$. The covariance $\theta_{xy}-\theta_x\theta_y$
+is zero off the edges. On an edge it is $p\theta_{xy}\ge1/(8D)$
+because $q^{2D}\ge1/4$ by Bernoulli's inequality.
+Estimate all single and pair probabilities by sample averages. If
+all errors are at most $e=1/(64D)$, then each covariance has error
+at most $3e$ since all estimates lie in $[0,1]$. Threshold at
+$4e=1/(16D)$. Hoeffding's bound \cite[Theorem 1]{hoeffding}
+and a union bound give failure probability at most
+$2n^2\exp(-2Te^2)$ in $T$ trials. This gives the upper bound, also
+for disconnected graphs.
+
+\section{Why exact individual functions do not reduce the order}
+
+\head{The graph family}
+Start with a group of $m$ core vertices. Designate $b$ disjoint
+blocks of four, each written $a,b',c,d$. In a complete graph delete
+a matching in each block according to its bit,
+\[
+ \begin{array}{c|c}
+ 0 & ab',\ cd\\
+ 1 & ac,\ b'd .
+ \end{array}
+\]
+Attach a copy of the cell of Section~2 at every designated vertex.
+In each block, only its vertex $a$ gets the second kind, with fewer
+walks at length five.
+The graph uses $m+28b$ vertices per group. Use one ordinary vertex
+per group as a connector. Join successive connectors in a path and
+extend at the last connector by a path of any remaining vertices.
+The maximum degree is at most $m+1$.
+
+Take $m=\min(D-1,\lfloor n/2\rfloor)$ when this is larger than a
+sufficiently large absolute constant. Set $b=1$ for $m\le\sqrt n$
+and $b=\lfloor m^{1/4}\rfloor$ otherwise. Take as many whole groups
+as fit, with independent choices of the bits. Then $m$ is comparable
+to $D$. There is room for the ordinary connector, and the number
+$B$ of bits is at least a constant times $n^{1/8}$ for large $n$.
+In the first regime this follows from the number of groups, in the
+second from $b$ alone.
+
+\head{What a bit changes}
+Any flip can be achieved on the cores by transposing $b',c$ or by
+transposing $a,d$. Thus, for each observer one can fix its own
+attachment base and ignore the other terminal choices by
+Lemma~\ref{lem:hidden}. Every individual measurement at every label
+is the same under all assignments.
+
+\newpage
+With all cells of the first kind, the same permutations show that
+$c_6(b')$ is independent of the bits. Reinstating the second kind can
+affect this count only in a cell reached in at most one step, since
+the internal counts agree through length four. The vertex $b'_i$ in block $i$ itself has a
+first-kind cell. It is adjacent to all $b-1$ other marked bases
+$a_j$ of its group, and to its own $a_i$ exactly when bit $\eta_i$
+is one. Writing $c_6^0$ for the all-first-kind count gives
+\[
+                c_6(b'_i)=c_6^0(b'_i)-4(b-1+\eta_i).
+\]
+Recovering the indicated counts recovers all bits.
+
+It is enough to lower-bound recovery from the vector of active
+vertices in each core group, where active means incident to at least
+one open edge of that group. The original observations can be
+simulated by adding the independent states of the other edges,
+whose locations are common to all hypotheses. This simulation works
+trial by trial under adaptive selection of $p$.
+
+\head{A uniform estimate for one trial}
+Fix the bits. Denote the law of the observed active set in one group
+by $P$, and the law after flipping bit $i$ by $P_i$. The supports
+can differ. For example, a set of just two labels can be active only
+if they form an edge. The next construction discards a small mass
+where ratios can be singular or large.
+
+\begin{lemma}\label{lem:score}
+For every $p\in[0,1]$ there are nonnegative functions $Z_i$ of the
+observation such that $P(S)Z_i(S)\le P_i(S)$ for each set $S$,
+and, uniformly in the bits,
+\begin{align}
+ 1-C/m^2\le \E_P Z_i&\le1,& \E_P (Z_i-1)^2&\le C/m^2,\label{eq:one}\\
+ \left|\E_P[(Z_i-1)(Z_j-1)]\right|&\le C/m^{5/2}
+    &&(i\ne j).\label{eq:cross}
+\end{align}
+Here and below $C$ denotes an absolute constant which may increase
+between bounds.
+\end{lemma}
+
+\begin{proof}
+Write $r=|S|$. Say block $i$ is triggered when precisely two of its
+vertices are in $S$ and those two form a deleted pair in one of the
+two alternatives. Off this event the probabilities $P(S)$ and
+$P_i(S)$ agree. In fact, for any bit pattern the probability is
+$q$ to the power of the number of edges not internal to $S$, times
+the probability of no isolates inside $S$. The induced graph is a
+clique minus a matching and its type is determined by the number of
+internal missing pairs. This number is unchanged off the trigger.
+
+For $p>10\log(m)/m$ put $Z_i=0$ on the trigger and $1$ elsewhere.
+A trigger implies an inactive label in that block and hence has
+probability at most $4q^{m-2}$ under either law. This proves the bounds
+in this range. At $p=0$ use $Z_i=1$.
+
+\newpage
+\head{Condition on a complete group}
+Assume $0<p\le10\log(m)/m$. Under the complete graph law $P_*$,
+conditional on $r$ the set $S$ is uniform. Given $S$, the internal
+edges have their independent law conditioned on no isolates. For
+$r\ge2$ let $\alpha_r$ be the conditional probability a specified
+internal edge is open. Then
+\begin{equation}\label{eq:alpha}
+                   p\le\alpha_r\le p+\frac{2}{r-1}.
+\end{equation}
+Indeed, given the other internal edges, the edge is either forced
+or has probability $p$. In a graph without isolates, a forced edge
+is incident to a vertex of degree one. There are at most $r$ such
+edges. Use symmetry over $\binom r2$ possible edges.
+Conditional on the first edge being open, a disjoint specified edge
+has probability at most $p+2/(r-3)$ by the same argument on the
+remaining $r-2$ labels. In particular the probability that both
+edges are open is $O(h^2)$ where $h=p+1/r$.
+
+Let $J$ be the matching of $2b$ forbidden edges. The ratio of the
+observed probabilities is
+\begin{equation}\label{eq:ratio}
+ L_J(S)=\frac{P(S)}{P_*(S)}
+       =q^{-2b}\Prb_*(\text{all edges of }J\text{ closed}\mid S).
+\end{equation}
+This follows by conditioning on the absent edges before taking the
+observation. The factor $q^{-2b}=1+O(bp)$ is at most two for large
+$m$. Statements about ratios under $P_*$ only require its support.
+
+\head{Large sets}
+For $r>64b$ a union bound gives $L_J=1+O(bh)$ and $L_J\ge1/2$
+by \eqref{eq:alpha}. Use $Z_i=P_i/P$. On a trigger exactly one
+internal forbidden edge is added or removed, and all other internal
+forbidden edges are common. Write $\sigma_i=1$ for removal, $-1$
+for addition and zero off the trigger. For the changed edge the
+conditional probability of being open with all the common forbidden
+edges closed is $\alpha_r+O(bh^2)$, by the disjoint-edge bound.
+Thus
+\begin{equation}\label{eq:expansion}
+ Z_i-1=\sigma_i\alpha_r+O(bh^2)\,\ind_{\{\sigma_i\ne0\}},
+ \qquad |Z_i-1|\le Ch\,\ind_{\{\sigma_i\ne0\}}.
+\end{equation}
+For the second moment use the trigger probability bound
+$C(r/m)^2$ under $P_*$ given $r$, for the $r^{-2}$ term.
+For the $p^2$ term use $4q^{m-2}$ under $P$ and
+$p^2q^{m-2}\le C/m^2$. This gives the large-set contribution
+to \eqref{eq:one}.
+
+\newpage
+For distinct blocks, $\E_*[\sigma_i\sigma_j\mid r]=0$. Swapping
+$b',c$ in block $i$ reverses the first sign and fixes the second.
+Multiplying the product in \eqref{eq:expansion} by $L_J$ therefore
+leaves, in conditional expectation under $P_*$, an error bounded by
+\[
+ C b h^3\Prb_*(i,j\text{ triggered}\mid r)
+ \le C b h^3(r/m)^4
+ \le C b(1+\log^3 m)/m^3.
+\]
+The middle inequality needs four specified active vertices, up to
+a bounded number of choices. Since $b\le m^{1/4}$, this is
+$O(m^{-5/2})$.
+
+\head{Small sets}
+For $r\le64b$ use $Z_i=1$ off the trigger. On the trigger set
+$Z_i=0$ if $r\le16$ or any other block contains at least two active
+labels. Otherwise use $P_i/P$. Under either law the discarded
+observations have probability at most
+\[
+                  C/m^2+C b(64b/m)^4=O(m^{-2})
+\]
+by uniformity given $r$ under $P_*$ and $L_J\le2$.
+In the retained trigger case at most one forbidden edge is internal.
+Thus the ratio is $1-\alpha_r$ or its reciprocal, giving
+$|Z_i-1|\le Ch$ since $\alpha_r<1/2$ for large $m$. In particular
+every retained trigger having positive $P_i$ mass has positive $P$
+mass. This gives the mean estimate, including the possible support
+loss, and the preceding second moment argument applies. On a joint
+trigger the scores are both zero, so its contribution to the cross
+bound is at most $C(64b/m)^4=O(m^{-3})$. This proves the lemma.
+\end{proof}
+
+\head{From one trial to adaptive experiments}
+Fix a deterministic rule, allowing arbitrary choices from the past.
+It suffices to establish the lower bounds uniformly over such rules,
+since the relevant success and testing bounds average over the
+independent random seed of a randomized rule. Write $P_\eta$ for the
+law of the full transcript under bit vector $\eta$, and $\eta^i$ for
+its flip at $i$. For each trial form the score $Z_i$ of its group,
+divided by its conditional mean under the true vector $\eta$ given
+the past. Across different groups these normalized scores are
+conditionally independent. Let $W_i$ be the product over $T$ trials.
+The one-step bounds hold for every possible history and choice of $p$.
+
+\newpage
+On a positive-mass transcript $y$, for sufficiently large $m$,
+\begin{equation}\label{eq:moment}
+ P_{\eta^i}(y)\ge A P_\eta(y) W_i(y),\qquad
+ A=e^{-CT/m^2},\quad
+ \E_\eta W_i=1,\quad
+ \E_\eta W_i^2\le V=e^{CT/m^2}.
+\end{equation}
+Indeed, multiplying the truncated ratios gives the inequality,
+since each normalizer is at least $1-C/m^2$. Conditioning on successive
+histories gives the moment bounds. For $i\ne j$, the conditional
+covariance of the normalized factors is $O(m^{-5/2})$ within one
+group by \eqref{eq:one} and \eqref{eq:cross}, and zero across groups.
+Hence $\E_\eta W_iW_j\le U$, where
+\[
+ U=1\quad(m\le\sqrt n), \qquad
+ U=\exp(CT/m^{5/2})\quad(m>\sqrt n).
+\]
+The first range uses only one block per group.
+
+Set $S_\eta=\sum_i W_i$. Then
+$\E_\eta(S_\eta-B)^2\le BV+B^2(U-1)$. For any decoder $f$,
+\begin{equation}\label{eq:decision}
+ 2^{-B}\sum_\eta P_\eta(f=\eta)
+ \le 4(V/B+U-1)+2/(AB).
+\end{equation}
+Indeed the event $S_\eta<B/2$ has probability at most the first
+term on the right. For a transcript with $f(y)=\eta$ and
+$S_\eta(y)\ge B/2$, the sum of the probabilities of $y$ under the
+distinct neighboring hypotheses is at least $ABP_\eta(y)/2$.
+Sum over transcripts and bound each neighbor sum by the sum over
+all hypotheses. This proves \eqref{eq:decision}.
+
+Take $T\le c m^2\log n$ for a sufficiently small absolute $c$.
+Then $V$ and $1/A$ are at most $n^{1/16}$, while $U=1+o(1)$
+uniformly. The right side of \eqref{eq:decision} tends to zero.
+Thus recovery with error at most $1/4$ needs order $m^2\log n$
+trials.
+
+\head{Small error}
+For a pair of adjacent hypotheses use the affinity
+$\sum_y\sqrt{P(y)Q(y)}$. In one trial it is bounded below by
+$\E_P\sqrt{Z_i}\ge1-C/m^2$. To see this use
+$(\sqrt{Z_i}-1)^2\le(Z_i-1)^2$ and \eqref{eq:one}.
+Iterating the uniform bound conditionally gives transcript affinity
+at least $\exp(-CT/m^2)$. Randomization can be included in the
+transcript by averaging conditional affinities over the common seed.
+
+\newpage
+If both errors are at most $\delta$, splitting at the event of
+deciding for the first hypothesis and using Cauchy--Schwarz gives
+affinity at most $2\sqrt\delta$. Together with the bound for constant
+error this gives $\Omega(m^2\log(n/\delta))$.
+
+\head{Bounded degree, including three}
+For the remaining bounded $D\ge3$, use a group on four labels
+with one bit as before. Subdivide the common edge $ad$ once,
+attach the same cells and join the subdivision vertex to a private
+vertex of a connecting path. Extend the path to reach order $n$.
+The maximum degree is three. Either transposition still fixes the
+subdivision vertex and preserves the subdivided edge as a set of
+two bonds. Hence the individual observations match as before,
+and $c_6(b')$ still distinguishes the bit.
+
+Retain as the observation in each group just the active set for its
+three unsubdivided core edges, a path on four labels. All other
+bonds are common and can be simulated independently. Both the empty
+and the full active set have probabilities independent of the bit,
+$q^3$ and $p^2$, respectively. Their union has probability at least
+$1/8$ for every $p$. Use its indicator as $Z_i$. Then the normalized
+products have mean one, second moment at most $8^T$ and pair moments
+one, with $A=8^{-T}$. The affinity per trial is at least $1/8$.
+There is a linear number of bits, so the same decision and testing
+arguments give $\Omega(\log(n/\delta))$. Since the excluded range of
+$D$ is bounded by an absolute constant, this completes the proof of
+Theorem~\ref{thm:samples}.
+
+\head{Scope of the checks}
+The Lean statements treat the deterministic observation comparisons,
+walk coefficients and decoding, the panel permutations and packed
+integer, the covariance test and the finite decision inequalities.
+The geometric constructions, growth argument and derivation of the
+one-trial likelihood bounds use the proofs here. The companion
+\texttt{checks/permeability.py} independently enumerates the panel
+states and path lists, tests the switches and girth in finite cells,
+and checks the active-set laws by inversion on subsets.
+\newpage
+\begin{thebibliography}{9}
+\bibitem{bh}
+S.~R. Broadbent and J.~M. Hammersley.
+Percolation processes. I. Crystals and mazes.
+\emph{Proceedings of the Cambridge Philosophical Society}
+53 (1957), 629--641. \doi{10.1017/S0305004100032680}.
+
+\bibitem{tips}
+\emph{Self-avoiding walks invisible to percolation on spheres}.
+\href{https://github.com/vltanh/network-science-open-questions/blob/8392c9687f72978accd57628c78510c42273e339/answers/packages/broadbent1957.1-hidden-tips/docs/paper.pdf}{Research draft},
+Theorems 2 and 3.
+
+\bibitem{bc}
+T.~B. Brecht and C.~J. Colbourn.
+Lower bounds on two-terminal network reliability.
+\emph{Discrete Applied Mathematics} 21 (1988), 185--198.
+\doi{10.1016/0166-218X(88)90065-0}.
+
+\bibitem{es}
+P. Erd\H{o}s and H. Sachs.
+\href{https://www.renyi.hu/~p_erdos/1963-16.pdf}{Regul\"are Graphen
+gegebener Taillenweite mit minimaler Knotenzahl}.
+\emph{Wissenschaftliche Zeitschrift der Martin-Luther-Universit\"at
+Halle-Wittenberg, Mathematisch-Naturwissenschaftliche Reihe}
+12 (1963), 251--257.
+
+\bibitem{acsz}
+J. Aliste-Prieto, L. Crew, S. Spirkl and J. Zamora.
+A vertex-weighted Tutte symmetric function, and constructing graphs
+with equal chromatic symmetric function.
+\emph{Electronic Journal of Combinatorics} 28 (2021), P2.1,
+Figure 5 and its proof.
+\doi{10.37236/10018}.
+
+\bibitem{hs}
+Y. Halpern and D. Sontag.
+\href{https://people.csail.mit.edu/dsontag/papers/HalpernSontag_uai13.pdf}{Unsupervised learning of noisy-OR Bayesian networks}.
+\emph{Uncertainty in Artificial Intelligence} (2013), equation (3).
+
+\bibitem{nz}
+H. Nguyen and R. Zheng.
+Binary independent component analysis with OR mixtures.
+\emph{IEEE Transactions on Signal Processing} 59 (2011), 3168--3181.
+\doi{10.1109/TSP.2011.2144975}.
+
+\bibitem{deyo}
+S. Deyo.
+Solving a directed-percolation inverse problem.
+\emph{Physical Review E} 106 (2022), 014305.
+\doi{10.1103/PhysRevE.106.014305}.
+
+\bibitem{hoeffding}
+W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963),
+13--30. \doi{10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}
