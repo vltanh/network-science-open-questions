@@ -1,0 +1,904 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\prop}[1]{\par\medskip\noindent{\bfseries\color{ink}#1.}\enspace}
+\raggedbottom
+\begin{document}
+\paper{The error in the random-net approximation}{%
+Solomonoff and Rapoport approximate the expected fraction reachable from
+one point by iterating a scalar function of the average outdegree.
+For a uniformly permuted list of degrees this iteration gives an upper
+bound at every depth. At a fixed limiting density $a>1$, the possible
+limiting means fill $[0,\rho]$, where $\rho$ is the positive solution of
+$\rho=1-e^{-a\rho}$. This range persists if every point sends at least
+one line. Under that restriction a cap of order $o(\sqrt N)$ forces
+the upper endpoint. The transition at scale $\sqrt N$ has an explicit
+law. For bounded positive degrees an expansion gives the error
+to first order in $1/N$. Its leading coefficient yields a sharp
+asymptotic bound even without a degree cap.}
+
+\section{What is fixed by the density?}
+
+Take $N\ge2$ vertices and a fixed starting vertex. An outgoing line
+chooses a vertex uniformly, independently of all other lines. Loops
+and repetitions are allowed. Write $X_t$ for the number reached in at
+most $t$ steps, including the start, and $T=X_{N-1}$. Solomonoff and
+Rapoport~\cite[eq.~(4)]{sr} call $\gamma_N=\E T/N$ the weak
+connectivity. This counts directed paths. Their question on p.~10 of
+the author copy concerns the accuracy of their method when the
+density exceeds one.
+
+On p.~4 the number of lines per vertex is called constant and may
+also be interpreted as a nonintegral average. A constant count must
+be an integer. For the average interpretation let
+$d_1,\ldots,d_N$ be nonnegative integers of sum $M$ and mean
+$a_N=M/N$. Assign this list uniformly without replacement to the
+vertices, independently of the targets. Equivalently, label the
+vertices in advance and take a uniform starting vertex. Conditioning
+an exchangeable degree vector on its multiset gives this model.
+A separate convention, independent degrees of mean $a_N$, allows
+the total itself to be random. Section~\ref{sec:seed} treats a fixed
+assignment with a specified starting vertex, where even the limiting
+upper bound can change.
+
+\prop{The prediction}
+Set $q_N=1-1/N$. Equations (7) and (13)--(17) of~\cite{sr} give the
+iteration
+\[
+ z_0=1,\qquad z_{t+1}=U_N(z_t),\qquad
+ U_N(z)=N-(N-1)q_N^{a_N z}.
+\]
+Indeed the factors in $N-z_t$ telescope. Denote the predicted
+limiting fraction at fixed $N$ by $\widehat r_N$, so
+\begin{equation}\label{eq:pred}
+ 1-\widehat r_N=q_N^{1+a_N N\widehat r_N}.
+\end{equation}
+The update is nondecreasing, takes $[1,N]$ into itself and satisfies
+$U_N(1)\ge1$. The iterates increase to a fixed point. It is unique
+there because $U_N(z)/z$ is strictly decreasing for $z>0$, by
+concavity and $U_N(0)=1$.
+
+For $a_N\to a>1$, let $\rho=\rho(a)$ be the positive solution of
+\begin{equation}\label{eq:rho}
+                \rho=1-e^{-a\rho}.
+\end{equation}
+There is exactly one such solution. The right side starts with
+slope $a$, is strictly concave, and is below one at one. For any
+$0<x<\rho<y<1$, $U_N(Nx)/N>x$ and $U_N(Ny)/N<y$ eventually,
+by convergence at the fixed arguments. Thus $\widehat r_N\to\rho$.
+
+\prop{Published cases}
+For constant integer outdegree at least two, Carayol and
+Nicaud~\cite[Theorem 3]{cn} give the asymptotic mean and Gaussian
+fluctuations. For independent degrees with fixed law $F$ of finite
+mean $a>1$, Comets, Delarue and Schott~\cite[Theorem 2.2]{cds} give
+\begin{equation}\label{eq:iid}
+ T/N\ \xrightarrow{\ \mathrm{law}\ }\ \rho B,\qquad
+ \Prob(B=1)=s(F)=1-\min\{z\in[0,1]:\E_F z^D=z\},
+\end{equation}
+where $B$ is Bernoulli. A vertex's transmission budget is its
+outdegree. Sampling its targets before the process begins gives
+the same reachable set. See also Penrose~\cite[Theorem 4,
+fixed law case of (7)]{pen}. Boundedness gives the mean limit
+$\rho s(F)$. The prediction is exact in the limit precisely when
+$F(0)=0$, where $F(0)$ denotes the mass at zero.
+For independent rounding to adjacent integers with mean $a$ the
+limit is $\rho$. For Poisson outdegrees of mean $a$ it is $\rho^2$.
+
+For finitely many fixed positive degrees in fixed positive proportions
+the limit $\rho$ follows from Bertacchi et al.~\cite[eq.~(15)
+and Theorem 5.1]{bksz}. Use uniform susceptibility and deterministic
+capacities. The type mean matrix has entries $d_i\pi_j$ for
+proportions $\pi_j$, hence spectral radius $a$, and extinction of
+the offspring process is impossible. The fixed proportions restrict
+the admissible $N$. The bounds below require no convergence of the
+degree frequencies.
+
+\section{A finite upper bound}\label{sec:upper}
+
+\begin{theorem}\label{thm:finite}
+For the uniformly assigned degree list, at every depth $t\ge0$,
+\[
+ \E X_{t+1}\le U_N(\E X_t),\qquad
+ \E X_t\le z_t\le N\widehat r_N.
+\]
+The first inequality is strict for $t\ge1$ and $M>0$. In particular,
+$\gamma_N<\widehat r_N$ whenever $M>0$.
+\end{theorem}
+
+\begin{proof}
+Use a breadth-first queue. Read the degrees $D_1,\ldots,D_N$
+in discovery order, starting at the seed. They form a uniform
+permutation independent of an infinite sequence of independent
+uniform targets. This construction follows by revealing the next
+degree only upon discovering a new vertex. Fill in any unused tail
+of the permutation uniformly. Let $Z_b$ count distinct nonseeds in
+the first $b$ draws and set $A_j=\sum_{i=1}^j D_i$, $A_0=0$. Then
+\begin{equation}\label{eq:queue}
+             X_0=1,\qquad X_{t+1}=1+Z_{A_{X_t}}.
+\end{equation}
+All draws through the current layer occupy this initial segment of
+the target sequence.
+
+\prop{Delete a target}
+Omit one nonseed and draw uniformly among the $N-1$ remaining
+vertices. Use the same degree list in discovery order, ignoring the
+last unused entry. Denote the reduced counts by $X_t^-$. Then
+\begin{equation}\label{eq:delete}
+ N-\E X_{t+1}=(N-1)\E q_N^{A_{X_t^-}} .
+\end{equation}
+Indeed, independently mark each reduced draw with probability $1/N$.
+Replacing marked targets by the omitted vertex gives full uniform
+draws. That vertex is missed through depth $t+1$ precisely when no
+mark occurs in the first $A_{X_t^-}$ positions. All nonseeds have
+the same probability of being missed.
+
+Equivalently, for a test function $H$ of the counts through draw $b$,
+\[
+ \E[(N-1-Z_b)H(Z)]=(N-1)q_N^b\E H(Z^-).
+\]
+Sum the fixed-time identity over the events $A_{X_t}=b$ to get
+\eqref{eq:delete}. These events depend on the prefix through draw $b$
+because the successive budgets are nondecreasing.
+
+\prop{Compare population sizes}
+Use independent common uniform tickets to update the discovery counts.
+At $k$ nonseeds the chance of a new discovery is
+$1-(k+1)/N$ in the full net and $1-(k+1)/(N-1)$ in the reduced net
+when that state is possible. The latter probability is smaller.
+The counts increase by at most one, so the full process stays ahead
+or tied. Equation~\eqref{eq:queue} gives $X_t^-\le X_t$. When $M>0$
+there is positive probability that the seed degree is positive and
+every ticket among the first $M$ lies between the discovery thresholds
+at zero. Then $X_t^-=1<X_t$ for all $t\ge1$.
+
+\prop{Account for sampling without replacement}
+For each fixed ticket sequence, the indicator $I_j=\1_{\{j\le X_t^-\}}$
+is nondecreasing in the degrees at positions strictly before $j$ and
+independent of the values at positions $j$ and later in the sense
+that changing those entries has no effect. This follows by iterating
+\eqref{eq:queue} with counts capped at $j$. For each $i$,
+\[
+                     \E[(D_j-D_i)I_j]\le0 .
+\]
+Pair each permutation with its swap of positions $i,j$. If $i<j$,
+the permutation with the larger degree at $i$ has the larger or equal
+indicator. When $i\ge j$ the indicator agrees in the pair.
+Average over $i$ and sum over $j$ to get
+$\E A_{X_t^-}\le a_N\E X_t^-$. By Jensen's inequality and monotonicity,
+\[
+  \E q_N^{A_{X_t^-}}
+      \ge q_N^{\E A_{X_t^-}}\ge q_N^{a_N\E X_t^-}
+      \ge q_N^{a_N\E X_t}.
+\]
+The last step is strict when $t\ge1$ and $M>0$. Apply
+\eqref{eq:delete}, iterate, and use $X_N=T$.
+\end{proof}
+
+For independent identically distributed degrees of finite mean $a_N$
+the same proof gives the upper bound and strictness. In this case
+$\E[D_j I_j]=a_N \E I_j$ directly. For strictness it suffices to
+condition on a fixed finite list of positive total, an event of
+positive probability for some list if $a_N>0$.
+
+\section{The birthday scale}\label{sec:birthday}
+
+\begin{theorem}\label{thm:limits}
+For any prescribed arrays with $a_N\to a>1$,
+\[
+                  \limsup_N\gamma_N\le\rho(a).
+\]
+If every degree is positive and $\max_i d_i=o(\sqrt N)$ then
+$\gamma_N\to\rho(a)$. In the opposite direction write
+$H=\#\{i:d_i>1\}$. Without any bound on the degrees,
+\begin{equation}\label{eq:sparse}
+        (\E X_t)^2\le 2N(1+H)^2 .
+\end{equation}
+In particular $H=o(\sqrt N)$ forces $\gamma_N\to0$.
+\end{theorem}
+
+The upper limit follows from Theorem~\ref{thm:finite}. For
+\eqref{eq:sparse}, let $J$ be the number of vertices in the chain
+starting at the seed and following one uniform line per vertex
+until the first repeated target. Count the seed and exclude the
+repeated visit. Think of this chain as using the target sequence
+of~\eqref{eq:queue} even if the actual exploration stops earlier.
+Independently, the chance of a degree greater than one among the
+first $J$ positions, given $J$, is at most $HJ/N$. Otherwise $T\le J$.
+Thus $\E T\le(1+H)\E J$. Write
+\[
+ p_j=\Prob(J>j)=\prod_{i=1}^j(1-i/N),\qquad
+ \sum_{j=0}^{N-1}(j+1)p_j=N\sum_{j=0}^{N-1}(p_j-p_{j+1})=N .
+\]
+The square of $\sum_j p_j$ is at most $2\sum_j(j+1)p_j$, by bounding
+each product by the factor with the later index. This proves
+\eqref{eq:sparse}.
+
+\subsection{A lower bound from a range of prefix lengths}
+
+Put $m_b=(N-1)(1-q_N^b)$, the mean of $Z_b$. For integers
+$2\le K$, $2K\le R\le N-1$ and $0<\delta\le1$, suppose that
+\begin{equation}\label{eq:margin}
+ m_b\ge(1+2\delta)j\quad
+ \text{whenever } K\le j\le R,\quad b\ge(a_N-\delta)j .
+\end{equation}
+Here $j,b$ are integers and $b\ge0$. For a cap $B\ge\max_i d_i$ the
+following estimate allows zeros.
+\begin{equation}\label{eq:block}
+ \Prob(2K\le T\le R)\le
+ \frac{2(B+1)a_N}{\delta^3(K-1)} .
+\end{equation}
+
+To prove it, set
+\[
+ Q_j=(A_j-ja_N)^2+(Z_{A_j}-m_{A_j})^2,\qquad
+ W=\sum_{j=K}^R\frac{2Q_j}{\delta^3 j^3}.
+\]
+Distinct permutation entries have nonpositive covariance. Indeed,
+all off-diagonal covariances in a row agree and their sum is the
+negative of the diagonal variance, since the total is fixed.
+As $D_i^2\le BD_i$, $\Var A_j\le jBa_N$.
+The occupancy count has variance at most $b$ at draw $b$. Given its
+current value, the next count has conditional mean
+$q_N Z_b+q_N$ and conditional variance at most one, so induction
+gives the bound. Independence of the degree order gives
+$\E Q_j\le j(B+1)a_N$. Thus $\E W$ is at most the right side of
+\eqref{eq:block}, using $\sum_{j=K}^\infty j^{-2}\le1/(K-1)$.
+
+If $T=L\in[2K,R]$, then $1+Z_{A_L}=L$ by saturation of
+\eqref{eq:queue}. For $L-\lfloor\delta L/2\rfloor\le j\le L$,
+\[
+                 Z_{A_j}\le L\le(1+\delta)j.
+\]
+The last inequality uses $0<\delta\le1$. Either $A_j<(a_N-\delta)j$
+or \eqref{eq:margin} gives $m_{A_j}\ge(1+2\delta)j$. Hence
+$Q_j\ge\delta^2j^2$. Each such index contributes at least
+$2/(\delta L)$ to $W$. There are more than $\delta L/2$ of them,
+so $W\ge1$. This proves \eqref{eq:block}.
+
+When every degree is positive, no repeat in the first $2K$ draws
+ensures $T>2K$. The union bound for a repeat, including the seed,
+therefore gives the finite estimate
+\begin{equation}\label{eq:lower}
+ \frac{\E T}{N}\ \ge\
+ \frac{R}{N}\left(1-\frac{2K(2K+1)}{2N}
+                   -\frac{2(B+1)a_N}{\delta^3(K-1)}\right).
+\end{equation}
+In fact the parenthesis bounds $\Prob(T>R)$ from below.
+
+\prop{Checking the margin}
+Fix $0<x<\rho(a)$ and $R=\lfloor Nx\rfloor$. By strict concavity,
+$1-e^{-ax}>x$, so for some $0<\delta<1$ and all large $N$,
+\[
+     q_N(1-e^{-(a_N-\delta)x})\ge(1+2\delta)x,\qquad a_N>\delta.
+\]
+The same comparison holds at $j/N\le x$ by concavity.
+Since $q_N^b\le e^{-b/N}$, this implies \eqref{eq:margin}.
+When $B=o(\sqrt N)$ choose $B+1\ll K\ll \sqrt N$ with both ratios
+tending to zero. Equation~\eqref{eq:lower} gives $\liminf\gamma_N\ge x$.
+Equivalently, first set $K=c(B+1)+1$ with a fixed positive integer
+$c$, take the lower limit, then send $c$ to infinity.
+Let $x\uparrow\rho(a)$ to finish Theorem~\ref{thm:limits}.
+
+\section{The survival factor for varying degrees}\label{sec:survival}
+
+Consider either a prescribed list with empirical law $F_N$ or
+independent degrees of common law $F_N$. Suppose the degrees are
+bounded by $B_N=o(N)$ and $a_N=\E_{F_N}D\to a>1$. The estimates
+\eqref{eq:block} and \eqref{eq:lower} hold in the independent case
+as well, since then $\Var A_j=j\Var D_1\le jB_N a_N$.
+
+\begin{theorem}\label{thm:survival}
+If $B_N/K_N\to0$ and $K_N/N\to0$ for positive integers $K_N$, then
+\begin{equation}\label{eq:dichotomy}
+ \frac{T}{N}-\rho(a)\1_{\{T\ge2K_N\}}\longrightarrow0
+             \quad\text{in }L^1 .
+\end{equation}
+If in addition $F_N$ converges weakly to a law $F\ne\delta_1$, then
+\[
+ \Prob(T\ge2K_N)\longrightarrow s(F),\qquad
+ \gamma_N\longrightarrow\rho(a)s(F).
+\]
+Here $s(F)$ is given by \eqref{eq:iid}, even when the mean of $F$
+is smaller than $a$.
+\end{theorem}
+
+\begin{proof}
+Equation~\eqref{eq:block} rules out stopping between $2K_N$ and
+$Nx$ with probability bounded away from zero for any $0<x<\rho(a)$.
+For $\rho(a)<y<1$, take $j=\lfloor Ny\rfloor$. Having $T>j$ requires
+$1+Z_{A_j}>j$, since otherwise \eqref{eq:queue} stays at or below
+$j$. But $\E Q_j=o(N^2)$ gives $A_j/N\to ay$ and
+$Z_{A_j}/N\to1-e^{-ay}<y$ in probability. This proves convergence
+in probability in \eqref{eq:dichotomy}, hence in $L^1$ by boundedness.
+
+To identify the probability of reaching $2K_N$, consider the first
+$L$ vertices for fixed $L$. Their degrees converge jointly to
+independent samples from $F$. Sampling list positions with replacement
+can differ from sampling without replacement with probability at most
+$\binom L2/N$ under the coupling that agrees until a repeated index.
+The total $A_L$ is tight, so a target repeat among those draws or
+a hit on the seed has probability tending to zero. In the absence
+of these collisions the queue through the first $L$ processed
+vertices is the one for a branching process. Thus $\Prob(T>L)$
+converges to the probability that a Galton--Watson tree with offspring
+law $F$ has more than $L$ vertices. Letting $L\to\infty$ bounds the
+upper limit of $\Prob(T\ge2K_N)$ by $s(F)$.
+
+If $s(F)>0$ and $F\ne\delta_1$, the generating function gives
+$\E_F D>1$. Choose a fixed truncation $b$ with
+$a_b=\E_F(D\wedge b)>1$. Replace every degree by $D_i\wedge b$ in
+the same discovery order, and use the same targets. By monotonicity
+of \eqref{eq:queue} the resulting size $T_b$ is at most $T$.
+Its mean degree tends to $a_b$. For fixed $0<x<\rho(a_b)$ and large
+$N$, \eqref{eq:block} with cap $b$ gives
+\[
+ \Prob(T\ge2K_N)\ge \Prob(T_b\ge2K)-O_b(1/(K-1))
+\]
+for each fixed $K\ge2$, since eventually $2K_N\le\lfloor Nx\rfloor$.
+First send $N$ and then $K$ to infinity. This gives the survival
+probability for the truncated law as a lower bound. Its extinction
+root decreases with $b$ and stays bounded away from one. The generating
+functions converge uniformly on $[0,1]$ by the tail bound $\Prob_F(D>b)$,
+so the limiting root is the unique root below one for $F$.
+\end{proof}
+
+\prop{A fixed total with independent sources}
+Another convention chooses the source as well as the destination
+of each of the $M$ lines independently and uniformly. It yields
+$\gamma_N\to\rho(a)^2$. Indeed, take a common infinite sequence of
+lines. For $0<\epsilon<a-1$ compare the fixed total with independent
+Poisson totals of means $(a\pm\epsilon)N$. The fixed total lies
+between them with probability tending to one. Each Poisson total
+gives independent Poisson outdegrees by splitting. Monotonicity in
+the number of lines and \eqref{eq:iid} squeeze the mean as
+$\epsilon\downarrow0$, by continuity of the positive root.
+
+\section{Sharp ranges at fixed total}\label{sec:range}
+
+Fix integer totals $M=M_N$ with $M_N/N\to a>1$.
+For positive degrees write $\Delta_N$ for a positive integer cap on
+the \emph{excess} $d_i-1$, and assume that the total is feasible.
+For $c>0$ set
+\[
+ \Phi(c)=\int_0^\infty c\,e^{-cy-y^2/2}\,dy,\qquad
+ \Phi(0)=0,\qquad\Phi(\infty)=1.
+\]
+
+\begin{theorem}\label{thm:range}
+If $\Delta_N/\sqrt N\to s\in[0,\infty]$, the possible limits of
+$\gamma_N$ for prescribed lists with $1\le d_i\le1+\Delta_N$ form
+exactly the interval
+\begin{equation}\label{eq:interval}
+ \left[\rho(a)\Phi\left(\frac{a-1}{s}\right),\ \rho(a)\right].
+\end{equation}
+Use $(a-1)/0=\infty$ and $(a-1)/\infty=0$. In particular the whole
+interval $[0,\rho(a)]$ is attainable at each limiting density even
+if every vertex sends a line, when there is no extra cap.
+\end{theorem}
+
+\begin{proof}
+At each $N$ the comparison by transfers in~\cite{balance} maximizes
+$\E T$ at the list rounded to the adjacent integers bracketing
+$M_N/N$. This list attains the upper limit by
+Theorem~\ref{thm:limits}. For the minimum put
+\[
+       h=\left\lfloor\frac{M_N-N}{\Delta_N}\right\rfloor
+\]
+entries at $1+\Delta_N$, put any remaining excess on one further
+entry, and use ones elsewhere. Indeed, whenever two entries are
+strictly between the bounds, moving a unit from the smaller to the
+larger, breaking ties arbitrarily, reverses a balancing transfer.
+The reversal decreases the expected size strictly by
+\cite[Theorem 1]{balance} applied to singleton nonseed targets,
+since the gap after the move is at least two and a uniform line
+has probability $1/N$ of hitting a given target. It increases the
+sum of squares.
+The procedure terminates at the stated list up to permutation.
+
+If $s=0$, Theorem~\ref{thm:limits} gives the upper endpoint for
+every list. If $s=\infty$, the minimizing list has
+$H\le h+1=o(\sqrt N)$, giving limit zero by \eqref{eq:sparse}.
+It remains to analyze the minimizing list when $0<s<\infty$.
+Then $h/\sqrt N\to c=(a-1)/s$.
+
+\prop{First repeat or first large degree}
+Let $I$ be the index of the first vertex of degree $1+\Delta_N$ in
+discovery order and use $J$ from Section~\ref{sec:birthday}.
+For $j=\lfloor y\sqrt N\rfloor$ with fixed $y\ge0$,
+\[
+ \Prob(I>j)=\prod_{i=0}^{j-1}\left(1-\frac h{N-i}\right)\to e^{-cy},
+ \qquad \Prob(J>j)\to e^{-y^2/2}.
+\]
+Both limits follow by expanding the logarithms. The degree order and
+targets are independent, so
+\[
+ \Prob(I\le J)\to\Prob(E_c\le Y)=\Phi(c)
+\]
+for independent $E_c$ exponential of rate $c$ and $Y$ with tail
+$e^{-y^2/2}$. Equality at an index matters because a vertex reached
+just before a repeated draw can supply new lines.
+
+\prop{Continuing after a large degree}
+It is convenient to count failures between discoveries. After $j$
+vertices have been seen including the seed, let $G_j$ count unsuccessful
+draws before the next discovery in the infinite target sequence.
+These variables are mutually independent and independent of the degree
+order, with $\Prob(G_j\ge k)=(j/N)^k$ for integers $k\ge0$, $j<N$.
+This follows by conditioning on the sequence up to each discovery,
+since only the size of the seen set matters. Put
+\begin{equation}\label{eq:stop}
+ L_j=\sum_{i=1}^jG_i,\quad S_j=A_j-j,\qquad
+ T=\min\big(\{j<N:L_j>S_j,\ j\ge1\}\cup\{N\}\big).
+\end{equation}
+Indeed the $(j+1)$st vertex requires $j+L_j$ draws, which must
+fit within the first $j$ degrees.
+
+Set $K_N=\lceil N^{2/3}\rceil$. With probability tending to one,
+$J<2K_N$, any exceptional remainder entry lies beyond $2K_N$ and
+$L_{2K_N}<\Delta_N$. The last assertion follows from
+\[
+ \E L_{2K_N}=\sum_{j\le2K_N}\frac{j}{N-j}
+                  =O(K_N^2/N)=o(\sqrt N).
+\]
+On that event $I>J$ implies $T=J$, whereas $I\le J$ implies
+$T>2K_N$. In the latter case $L_j=0$ before $I$ and $S_j\ge\Delta_N$
+from $I$ on. By \eqref{eq:dichotomy} the minimizing list gives
+$T/N$ converging in law to $\rho(a)$ times a Bernoulli variable of
+parameter $\Phi(c)$. Its mean fraction tends to the lower endpoint.
+
+Finally $\Phi(c)=\E[1-e^{-cY}]$ is continuous and increasing from
+zero to one. For $0<s'<s$, minimize with the smaller cap
+$\lfloor s'\sqrt N\rfloor$, which is feasible eventually.
+This gives every intermediate value. With no extra cap, take for
+example $\Delta_N=M_N$.
+\end{proof}
+
+\prop{Allowing zeros}
+For a fixed integer cap $B$ on $d_i$ with $B\ge a$ and feasible
+totals, the minimum limit is $\rho(a)s(F_B)$, where
+$F_B$ puts probability $a/B$ at $B$ and the rest at zero.
+The same transfers fill entries to $B$ with at most one remainder.
+Apply Theorem~\ref{thm:survival}. The upper endpoint $\rho(a)$ is
+unchanged. Every intermediate value is possible. For a proportion
+$\lambda\in[0,1]$, assign $\lfloor\lambda N\rfloor$ vertices a total
+of $\lfloor \lfloor\lambda N\rfloor a_N\rfloor$ lines in balanced
+fashion and concentrate the rest under cap $B$ on the other vertices.
+Both parts are feasible since $B$ is integral. The limiting law
+interpolates linearly between $F_B$ and the adjacent-integer law,
+all of mean $a$. The extinction root varies continuously along this
+segment, by uniqueness below one and a uniform bound away from one
+from the common derivative $a>1$ and bounded second derivatives.
+If $B_N\to\infty$ instead, the minimizing seed has positive degree
+with probability at most $a_N/B_N+1/N$, so the lower limit is zero.
+The fixed caps already attain all means strictly between zero and
+$\rho(a)$ as $B$ ranges upward, since $s(F_B)\le a/B$.
+
+\subsection{The exceptional weak limit at degree one}\label{sec:exception}
+
+In the independent model, fix $a>1$ and let
+$\Delta_N\to\infty$ with $\Delta_N=o(N)$ and $\Delta_N\ge a-1$.
+Use the law
+\begin{equation}\label{eq:rare}
+ \Prob(D=1+\Delta_N)=\frac{a-1}{\Delta_N}=p_N,\qquad
+ \Prob(D=1)=1-p_N .
+\end{equation}
+It has mean $a$ and weak limit $\delta_1$. If
+$\Delta_N/\sqrt N\to s$ then
+\[
+ \gamma_N\longrightarrow \rho(a)\Phi((a-1)/s).
+\]
+For $0<s<\infty$ the preceding proof applies with
+$\Prob(I>j)=(1-p_N)^j$ and no remainder entry. For $s=0$ use
+\eqref{eq:lower} in the independent model and the finite upper
+bound. For $s=\infty$ condition on the list, apply
+\eqref{eq:sparse} and average to obtain
+$\gamma_N\le\sqrt{2/N}(1+Np_N)\to0$.
+
+In \emph{arXiv:1409.4371v3}~\cite{pen}, Theorem 4, equation (7)
+allows laws varying with $N$ on supports bounded by $o(N)$.
+Its parameter
+$\sigma(F)$ on p.~3 is one minus the smallest generating-function
+fixed point. Thus $\sigma(\delta_1)=1$. Taking $\Delta_N$ of order
+$N^{3/4}$ gives zero in place of the predicted $\rho(a)$. Taking
+$\Delta_N$ of order $N^{1/4}$ gives $\rho(a)$ with the same limiting
+law and limiting means. No choice of a survival parameter depending
+only on the limiting law can cover both. The argument on p.~10 for
+(19) uses a limiting offspring mean greater than one, whereas here
+the mean of the weak limit is one. Thus the example is an exception
+to the multigraph assertion (7) in this preprint version. The
+fixed-law formula \eqref{eq:iid} applies under its stated hypotheses.
+
+\prop{Extrema under independent sampling}
+For independent degrees in an integer interval with a prescribed mean,
+rounding to adjacent integers maximizes the mean reached count.
+With a finite interval, sampling just its endpoints minimizes it.
+To see this, hold all rows except one fixed and consider a particular
+target at a fixed depth. If reachable without that row, success is
+certain. Otherwise success requires a draw from that row into a
+particular set of vertices determined by the other rows. Indeed a
+shortest successful path uses the row once, so a head is admissible
+if the shortest prefix to the row and suffix from the head, both
+avoiding that row's lines, fit the remaining time. Thus the conditional
+hit probability as a function of the row degree $k$ is $1-p^k$ for
+some $p\in[0,1]$, with $0^0=1$. Its piecewise linear interpolation
+is concave. Use Jensen's inequality for the maximum and the chord
+between endpoints for the minimum. Replace the degree laws one row
+at a time and sum over targets.
+
+In particular \eqref{eq:interval} holds for independent positive
+degrees with means $a_N\to a>1$ under the same excess caps, with
+no requirement that $Na_N$ be integral. The upper endpoint follows
+from the independent form of \eqref{eq:lower}. The lower endpoint
+uses \eqref{eq:rare} with $a_N$ in place of $a$, whose proof works
+unchanged when the caps diverge. For $s=0$, \eqref{eq:lower} applies
+even to bounded caps. Smaller caps give the intermediate values.
+
+\subsection{A specified seed in a fixed assignment}\label{sec:seed}
+
+Fix both the assignment and the starting vertex. Write $b_N$ for
+its degree and $a'_N=(M_N-b_N)/(N-1)$ for the mean elsewhere.
+Randomly relabeling the nonseeds preserves the law of the size
+reached and gives a uniform assignment on the nonseeds independent
+of the targets. Their degrees in discovery order thus form a uniform
+permutation.
+For $0\le\beta\le a$ let $R(\beta)$ be the largest root in $[0,1]$ of
+\[
+                  x=1-\exp(-\beta-(a-\beta)x).
+\]
+This function is continuous and increasing from $R(0)=\rho(a)$
+to $R(a)=1-e^{-a}$. Indeed the right side increases with $\beta$
+at every $x<1$ and has a unique positive crossing whose slope
+is strictly below one.
+
+\begin{theorem}\label{thm:seed}
+For specified seeds and fixed assignments with positive degrees,
+suppose $\Delta_N/\sqrt N\to s$ and $\Delta_N/N\to b$ in
+$[0,\infty]$, with feasible totals as in Theorem~\ref{thm:range}.
+The exact interval of possible limits becomes
+\[
+ \left[\rho(a)\Phi((a-1)/s),\ R\big(\min(b,a-1)\big)\right].
+\]
+Thus with no cap the interval is $[0,R(a-1)]$.
+With no cap and zeros allowed it is $[0,1-e^{-a}]$.
+\end{theorem}
+
+\begin{proof}
+The deletion formula still holds. The swap argument for positions
+after the seed gives
+$\E A_{X_t^-}\le b_N+a'_N(\E X_t^--1)$, so at saturation
+\[
+        1-\gamma_N\ge q_N^{1+b_N+a'_N(N\gamma_N-1)} .
+\]
+Along any subsequence with $b_N/N\to\beta$ every limit of $\gamma_N$
+is therefore at most $R(\beta)$. With positive degrees
+$\beta\le\min(b,a-1)$, and in general $\beta\le a$.
+
+For $\beta>0$ up to the relevant bound, take a seed degree of
+asymptotic size $\beta N$ and round the remaining degrees to adjacent
+integers. For positive degrees, cap the seed at the smaller of
+$1+\Delta_N$ and $M_N-N+1$, which preserves the chosen limit.
+The other degrees are bounded. Uniformly over $1\le j\le N$,
+\[
+ \frac{A_j}N=\beta+(a-\beta)\frac jN+o_{\Prob}(1),
+ \qquad \frac{Z_{A_j}}N=1-\exp(-A_j/N)+o_{\Prob}(1).
+\]
+For the first estimate use the variance bound on the permutation
+after the seed, and for the second use $\Var Z_k\le k$ for
+$0\le k\le M_N$. Each estimate follows first on a fixed finite mesh
+and then uniformly by monotonicity and continuity of the limiting
+curves. By $T=1+Z_{A_T}$ and uniqueness of the root for $\beta>0$,
+$T/N\to R(\beta)$ in probability.
+
+For the lower endpoint in the positive case, if $s=0$ the estimate
+\eqref{eq:block} still has order $O((B_N+1)/K)$ for $K\ge B_N$,
+where $B_N=1+\Delta_N$. In fact
+$|\E A_j-a_Nj|\le B_N$ and $\Var A_j\le(j-1)B_Na'_N$.
+The squared bias $B_N^2$ is at most $jB_N$ for $j\ge K$.
+The same summation and no-repeat argument as before gives the limit
+$\rho(a)$.
+
+For $s>0$, consider first the finite extrema. At a given seed
+degree the least expected size occurs when the remaining excess is
+concentrated up to the cap on the nonseeds, and the largest when
+it is balanced among them. Condition on the targets of the seed.
+Use the new vertices as seeds in the remaining graph and discard
+lines back to the original seed. Each draw is then either empty or
+a singleton, independently with a common law. The transfer comparison
+of~\cite{balance} applies to the uniform assignment of the remaining
+list. With only one nonseed there is no allocation choice.
+
+To compare different seed degrees, leave the total fixed and sort
+the nonseed entries of each extremizing list in decreasing order.
+For either rule, as the seed degree increases, each nonseed entry
+only decreases or stays the same. Couple the permutations of their
+positions and use a common target sequence. Every discovery prefix
+budget is nondecreasing, since the gain at the seed equals the entire
+loss elsewhere. Hence the minimum occurs at the smallest feasible
+seed degree and the maximum at the largest. The minimum seed degree
+is one for large $N$ because $\Delta_N\to\infty$.
+
+The previous analysis of the saturated list gives the same limiting
+lower endpoint. Indeed conditioning its seed degree to be one changes
+the normalized expectation by at most the probability that the
+unconditioned seed had degree above one, which is $O(1/\Delta_N+1/N)$.
+Smaller caps give all intermediate values up to $\rho(a)$, attained
+itself by balanced lists and the $s=0$ argument. Values above
+$\rho(a)$ follow by varying $\beta$. For the uncapped case allowing
+zeros, positive lists supply all values up to $\rho(a)$ and
+$0<\beta\le a$ supplies the rest.
+\end{proof}
+
+\section{The first error term for bounded positive degrees}\label{sec:bias}
+
+Return to uniform assignment or independent degrees.
+For a fixed integer outdegree as in~\cite{sr}, the limiting root
+is correct. The next question is the
+size of the error at finite $N$. There are two natural comparisons,
+with the finite prediction \eqref{eq:pred} and with the positive
+root \eqref{eq:rho} evaluated at the actual mean degree.
+
+In this section assume $1\le D_i\le B$ for a fixed $B$, and
+$a_N\to a_*>1$. Write $a=a_N$ locally. Use the empirical law in
+the prescribed model and the common law in the independent model.
+Define, at each $N$ large enough to have $a>1$,
+\[
+ \begin{gathered}
+ r=\rho(a),\qquad q=1-r,\qquad d=1/q-a,\qquad
+ v=\Var D_1,\qquad u=\Prob(D_1=1),\\
+ \eta=\begin{cases}
+  1 &\text{for prescribed degrees},\\
+  0 &\text{for independent degrees},
+ \end{cases}
+ \quad
+ \lambda=1-\eta r,\qquad \alpha=\frac{u}{(1-u)^2}.
+ \end{gathered}
+\]
+The slope at the positive fixed point gives $0<aq<1$. Thus $d>0$,
+and $u$ stays bounded away from one since $a-1\le(B-1)(1-u)$.
+
+\begin{theorem}\label{thm:bias}
+Under these assumptions,
+\begin{align}
+ N(r-\gamma_N)
+   &=\frac{a(1+q)-2}{2qd^2}
+     +\frac{r\lambda v}{2q^2d^3}
+     +\frac{\eta rv}{d^2}+r\alpha+o(1),\label{eq:rootbias}\\
+ N(\widehat r_N-\gamma_N)
+   &=\frac r2\left[\frac{1}{(qd)^2}-1+
+      \frac{\lambda v}{q^2d^3}+\frac{2\eta v}{d^2}
+      +2\alpha\right]+o(1).\label{eq:bias}
+\end{align}
+The same expansion as in \eqref{eq:bias} holds for $z_N/N$ in
+place of $\widehat r_N$. Each leading coefficient is positive.
+\end{theorem}
+
+The positivity in \eqref{eq:rootbias} follows from
+$-\log q>2(1-q)/(1+q)$, by strict convexity of $x\mapsto1/x$
+on $[q,1]$, and $a=-\log q/(1-q)$. In \eqref{eq:bias} use
+$0<qd<1$. Consequently both approximations err by order $1/N$.
+The coefficient need not converge if the degree frequencies vary.
+For constant integer outdegree $a$ the second coefficient reduces
+to $r((1-aq)^{-2}-1)/2$. For example at $a=2$ it is about $0.7322$.
+For some small sizes the limiting root can underestimate the true
+fraction. At $N=2$ and outdegree two the exact fraction is $7/8$,
+larger than $\rho(2)$.
+
+\begin{proof}
+Use the representation \eqref{eq:stop}. For $j<N$ define
+\[
+ Y_j=A_j-aj,\qquad W_j=L_j-\E L_j,\qquad
+ M_j=\frac{Y_j}{1-\eta j/N}.
+\]
+Start these processes at zero and reveal $(D_j,G_j)$ successively.
+Both $M$ and $W$ are martingales and the processes are independent.
+Indeed the conditional mean of the next centered degree is
+$-\eta Y_j/(N-j)$, by the remaining total in the prescribed case.
+
+\prop{Localization}
+Fix $\rho(a_*)<\theta<1$ and $h=\lfloor\theta N\rfloor$. Uniformly
+for $1\le j\le h$ and $x=j/N$, the trapezoidal rule gives
+\[
+ \E L_j=\sum_{i=1}^j\frac{i}{N-i}
+       =N(-x-\log(1-x))+g(x)+O(N^{-1}),\qquad
+             g(x)=\frac{x}{2(1-x)}.
+\]
+In particular, for $f(x)=ax+\log(1-x)$,
+\begin{equation}\label{eq:residual}
+ S_j-L_j=N f(x)+Y_j-W_j-g(x)+O(N^{-1}).
+\end{equation}
+The increments of $M$ up to $h$ are uniformly bounded and those
+of $W$ have uniformly bounded exponential moments of their absolute
+values at a fixed positive argument. For either martingale the
+conditional exponential moment of an increment at $t$ is at most
+$e^{C t^2}$ for $|t|\le t_0$ by Taylor's formula and conditional
+centering. Iterating and optimizing the exponential bound gives
+\[
+ \Prob(|M_j|+|W_j|>b)\le
+                C\exp\{-c\min(b^2/j,b)\},\qquad b>0 .
+\]
+In particular both fourth moments are $O(N^2)$.
+
+Let $\ell=\lceil\log^2 N\rceil$, $w=\sqrt N\log N$, and write
+$\mathcal E=\{T\le\ell\}$ and $\mathcal C=\{|T-Nr|\le w\}$.
+For each fixed $A>0$,
+\begin{equation}\label{eq:local}
+            \Prob((\mathcal E\cup\mathcal C)^c)=O(N^{-A}).
+\end{equation}
+Indeed $f(x)\ge x(r-x)/2$ for $0\le x\le r$ by $f''\le-1$.
+For $\ell<j<Nr-w$, stopping at $j$ requires a deviation of order
+at least $j$ if $j\le Nr/2$, and at least $w$ otherwise. Sum the
+exponential bounds over these indices. For $T>Nr+w$, the process
+must pass $j=\lfloor Nr+w\rfloor$. Use $f(x)\le-d(x-r)$ there
+to obtain the same conclusion.
+
+\prop{Early stopping}
+The chance of at least two failures among the first $\ell$ stages
+is $O(\ell^4/N^2)$ by the second factorial moment of $L_\ell$.
+With exactly one failure, at stage $i$, there is an early stop if
+and only if all of $D_1,\ldots,D_i$ equal one. This uses $S_j$
+nondecreasing. The probability of that pattern of failures is
+$(i/N)\prod_{j=1}^\ell(1-j/N)$, independently of the degree order.
+The probability of the degree pattern is $u^i+O(i^2/N)$ by coupling
+to sampling with replacement. Thus
+\begin{equation}\label{eq:early}
+ \Prob(\mathcal E)=\frac1N\sum_{i=1}^\ell i u^i+
+                      O(\ell^4/N^2)=\frac{\alpha}{N}+o(N^{-1}).
+\end{equation}
+This small probability contributes to the order-one correction
+in the expected number reached.
+
+\prop{The stopped residual}
+Set $J'=T\wedge h$, $X=J'/N$, and on $T\le h$ let
+$O=L_T-S_T$ be the overshoot. Set $O=0$ otherwise. Conditional
+on reaching stage $j$, the previous draws and the current degree,
+the threshold $S_j-L_{j-1}$ is nonnegative. Given a stop at this
+stage, memorylessness of $G_j$ makes the overshoot distributed
+as $1+G_j$ with a fresh geometric variable. By
+\eqref{eq:local} and \eqref{eq:early},
+\[
+       \E O=\E\left[\frac{\1_{\{T\le h\}}}{1-X}\right]
+                =1/q+o(1),\qquad \E O^2=O(1).
+\]
+On $T>h$, the residual lies in $[0,BN]$. Applying \eqref{eq:residual}
+at $J'$ and bounded optional stopping, $\E M_{J'}=\E W_{J'}=0$, gives
+\begin{equation}\label{eq:stopped}
+              \E[N f(X)]=g(r)-1/q-\E Y_{J'}+o(1).
+\end{equation}
+
+\prop{Central fluctuations}
+At $m=\lfloor Nr\rfloor$,
+\begin{align*}
+ \E Y_m^2 &= Nr\lambda v+O(1),\\
+ \E W_m^2 &=\sum_{j=1}^m \frac{j/N}{(1-j/N)^2}
+           = N\int_0^r\frac{x\,dx}{(1-x)^2}+O(1)
+           = Nr d+O(1).
+\end{align*}
+For the first line the covariance of distinct degrees is
+$-\eta v/(N-1)$. For the last equality use $\log q=-ar$.
+In $L^2$ one has
+\begin{equation}\label{eq:linear}
+ \1_{\mathcal C}\sqrt N(X-r)
+     =\frac{Y_m-W_m}{d\sqrt N}+o_{L^2}(1).
+\end{equation}
+To see this, on $\mathcal C$ expand $N f(X)$ at $r$ in
+\eqref{eq:residual}. The linear term is $-Nd(X-r)$ and the
+remainder is $O(\log^2 N)$. Both $g$ and the overshoot have bounded
+$L^2$ norm. On the deterministic interval of indices within $2w$
+of $m$, the $L^2$ norm of the maximum change in either martingale
+from its value at $m$ is $O(\sqrt w)$. This follows from Doob's
+maximal inequality applied to increments starting at the left
+endpoint and the bounded increment variances. For $Y_j$ the
+changing factor $1-\eta j/N$ adds $O(w/\sqrt N)$ in $L^2$.
+These errors are $o(\sqrt N)$. Finally, the fourth moment bounds
+and $\Prob(\mathcal C^c)\to0$ allow removal of the indicator from
+the right side of \eqref{eq:linear}.
+
+Writing $V=r(d+\lambda v)$, it follows that
+\begin{align}
+  \E[\1_{\mathcal C}N(X-r)^2]&=V/d^2+o(1),\label{eq:variance}\\
+  \E Y_{J'}=-\eta\E[(X-r)M_{J'}]&=-\eta rv/d+o(1).
+                                                        \label{eq:cov}
+\end{align}
+For the second line use $\E M_{J'}=0$ and replace $M_{J'}/\sqrt N$
+on $\mathcal C$ by $M_m/\sqrt N$ as above. Its product with the
+right side of \eqref{eq:linear} has mean
+$\E Y_m^2/(dN(1-\eta m/N))=rv/d+o(1)$ by independence. The early
+event contributes $O(\ell/N)$ since $|M_{J'}|=O(\ell)$ there,
+and \eqref{eq:local} controls the rest.
+
+\prop{Taking expectations}
+On $\mathcal C$ the cubic remainder of the Taylor expansion of
+$Nf(X)$ at $r$ is $O(N(w/N)^3)=o(1)$. On $\mathcal E$ the function
+$N f(X)$ is $O(\ell)$, while the omitted term $N(X-r)$ contributes
+$-r\alpha+o(1)$ in expectation there. Since
+$\E J'=\E T+o(1)$, equations \eqref{eq:local}, \eqref{eq:early}
+and \eqref{eq:variance} give
+\[
+ \E[N f(X)]=-d(\E T-Nr+r\alpha)-\frac{V}{2q^2d^2}+o(1).
+\]
+Compare with \eqref{eq:stopped} and \eqref{eq:cov} to obtain
+\eqref{eq:rootbias}. For the finite prediction, taking logarithms
+of \eqref{eq:pred} yields
+\[
+ f(\widehat r_N)=-\frac{1+a\widehat r_N/2}{N}+O(N^{-2}),
+ \qquad N(\widehat r_N-r)=\frac{1+ar/2}{d}+o(1).
+\]
+Here $\widehat r_N-r\to0$ and $d$ stays bounded away from zero.
+Adding the two differences gives \eqref{eq:bias}.
+
+Finally the normalized update is $x\mapsto1-q_N e^{-c_N x}$ with
+$c_N=-N a\log q_N\to a_*$. Its derivative near zero is uniformly
+greater than one, so the iteration from $1/N$ reaches a fixed
+small positive level in $O(\log N)$ steps. The limiting update has
+positive drift on compact subintervals of $(0,\rho(a_*))$, and
+derivative strictly below one near $\rho(a_*)$. Uniform convergence
+of the maps and derivatives therefore takes the iterates into
+a common contraction interval about the fixed points in $O(\log N)$
+steps. The remaining steps give $|z_N/N-\widehat r_N|$ exponentially
+small in $N$.
+\end{proof}
+
+\prop{A sharp bound without degree restrictions}
+Let $C_\eta(a)$ be the leading coefficient of \eqref{eq:rootbias}
+evaluated at the limiting mean $a>1$ and its adjacent-integer law,
+so $u=\max(2-a,0)$ and $v=\{a\}(1-\{a\})$ with $\{a\}$ the fractional
+part. For any prescribed lists under uniform assignment, or any
+independent common laws, with $a_N\to a>1$,
+\[
+          \liminf_N N\big(\rho(a_N)-\gamma_N\big)
+                               \ \ge\ C_\eta(a)>0 .
+\]
+The corresponding sharp bound for the finite prediction uses the
+coefficient of \eqref{eq:bias}. Indeed balancing the prescribed
+totals or rounding the independent law maximizes the mean for
+each $N$. These maximizing degrees are eventually positive and
+bounded. Their parameters converge even at integer $a$, so
+Theorem~\ref{thm:bias} gives both bounds and equality for the
+maximizers. The comparisons allow zeros and arbitrarily large
+degrees in the original lists or laws.
+
+\begin{thebibliography}{99}\small
+\bibitem{sr} R. Solomonoff and A. Rapoport. Connectivity of random nets.
+\emph{Bulletin of Mathematical Biophysics} 13 (1951), 107–117.
+\doi{10.1007/BF02478357}.
+\bibitem{cn} A. Carayol and C. Nicaud. Distribution of the number of
+accessible states in a random deterministic automaton. \emph{STACS 2012},
+LIPIcs 14 (2012), 194–205. \doi{10.4230/LIPIcs.STACS.2012.194}.
+\bibitem{cds} F. Comets, F. Delarue and R. Schott.
+Information transmission under random emission constraints.
+\emph{Combinatorics, Probability and Computing} 23 (2014), 973–1009.
+\doi{10.1017/S096354831400039X}.
+\href{https://arxiv.org/abs/1309.0624}{arXiv:1309.0624}.
+\bibitem{pen} M. D. Penrose. The strong giant in a random digraph.
+\emph{Journal of Applied Probability} 53 (2016), 57–70.
+\doi{10.1017/jpr.2015.8}. Preprint numbering and statements refer to
+\href{https://arxiv.org/abs/1409.4371v3}{arXiv:1409.4371v3}.
+\bibitem{bksz} D. Bertacchi, J. Kampf, E. Sava-Huss and F. Zucca.
+An epidemic model in inhomogeneous environment.
+\href{https://math-mprf.org/journal/articles/id1645/}{\emph{Markov
+Processes and Related Fields} 28 (2022), 399–442}.
+\href{https://arxiv.org/abs/2110.05950}{arXiv:2110.05950}.
+\bibitem{balance} \emph{Balancing outdegrees in finite random nets}.
+Research draft, Theorem 1 and its fixed-budget consequences.
+\href{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/solomonoff1951.1-balanced-nets}{Catalogue
+package \texttt{solomonoff1951.1-balanced-nets}}.
+\end{thebibliography}
+\end{document}
