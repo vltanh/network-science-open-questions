@@ -1,0 +1,163 @@
+version: v0.4
+project:
+  name: Bridge counts for prescribed multigraph degrees
+  description: The attainable bridge counts of finite loopless multigraphs are determined by a partition
+    into blocks equipped with weights that count the ends of bridges. The minimum has a closed formula
+    in the largest nonleaf degree, leaf count and edge count. The existence of a bridge is equivalent
+    to a split into two nearly balanced sides of odd sum. Separated degrees encode exact numerical matching
+    at a high bridge threshold.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C07
+  - 05C40
+  - 05C85
+  - 68Q17
+sources:
+- title: Bridge counts for prescribed multigraph degrees
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: On Realizability of a Set of Integers as Degrees of the Vertices of a Linear Graph. I
+  authors:
+  - S. L. Hakimi
+  id: https://doi.org/10.1137/0110037
+  location: Theorem 1, Lemma 1, Theorem 2, Section 7 and Appendix, pp. 496, 498–499 and 504–505
+  relationship: background
+  note: The noncircuit question, the graph model and the component switch.
+- title: Construction of super edge-connected multigraphs with prescribed degrees
+  authors:
+  - X. Cao
+  - Y. Tian
+  - J. Meng
+  id: https://combinatorialpress.com/article/ars/Volume%20127/volume-127-paper-1.pdf
+  location: Lemma 2.3 and Theorem 2.4, p. 6
+  relationship: background
+  note: Connectivity results yielding the connected minimum, including degrees equal to one.
+- title: Degree Sequences of Optimally Edge-Connected Multigraphs
+  authors:
+  - P. Dankelmann
+  - O. Oellermann
+  id: https://combinatorialpress.com/article/ars/Volume%20077/volume-77-paper-14.pdf
+  location: Definition (2) on p. 162 and Theorem 1 on p. 163
+  relationship: background
+  note: Optimal local edge connectivity for realizable degrees of minimum at least two.
+- title: Set Partitioning via Inclusion-Exclusion
+  authors:
+  - A. Björklund
+  - T. Husfeldt
+  - M. Koivisto
+  id: https://doi.org/10.1137/070683933
+  location: Lemma 4 and Theorem 2, p. 552
+  relationship: background
+  note: Subset transform for counting partitions.
+- title: Reducibility among Combinatorial Problems
+  authors:
+  - R. M. Karp
+  id: https://doi.org/10.1007/978-1-4684-2001-2_9
+  location: Problem 20, p. 97
+  relationship: background
+  note: The Partition decision problem.
+- title: 'Multigraph realizations of degree sequences: Maximization is easy, minimization is hard'
+  authors:
+  - H. Hulett
+  - T. G. Will
+  - G. J. Woeginger
+  id: https://doi.org/10.1016/j.orl.2008.05.004
+  location: Section 3, Corollary 8 of the accepted manuscript
+  relationship: background
+  note: Strong NP-hardness of Numerical Matching with Target Sums for pairwise distinct entries.
+related_formalizations:
+- id: https://github.com/vltanh/network-science-open-questions/tree/2c62d05e9dbdd115d0274fa7522143d0393bd71d/answers/packages/hakimi1962.7-component-range/lean
+  relationship: Shared edge-list model and elementary degree identities. The numerical matching argument
+    uses a related sum and parity constraint.
+status:
+  scope: The numbered statements of the manuscript concern finite loopless edge lists with repetitions.
+    The numerical partition test includes nonnegative degree functions on arbitrary finite label sets.
+    The minimum assumes realizable positive degrees. The manuscript gives the time bounds, complexity
+    reductions and discussion of connected maximizers.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about 35 minutes
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences: The Lean proof splits recursively across cuts of size zero or one and joins partial realizations
+    according to residual weights. It uses single edges in the large-degree induction. The manuscript
+    batches those steps for compact realizations. The formal statements for the reductions concern exact
+    bridge thresholds on the constructed degree lists.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The formal statements and mathematical arguments received separate automated review. Exhaustive
+    edge-multiplicity enumeration checks the profile computations at small orders. The draft has not undergone
+    human peer review.
+alignment:
+  namespace: BridgeRangeChallenge
+  statements:
+  - source: Lemma 1, bridgeless realization
+    lean: BridgeRangeChallenge.bridgeless_iff
+    module: BridgeRange.Solution
+    status: proved
+    note: Every nontrivial Boolean cut has at least two crossing occurrences exactly for connected bridgeless
+      graphs. Realizability under this condition requires minimum two and balance.
+  - source: Theorem 2, bridge spectrum
+    lean: BridgeRangeChallenge.spectrum
+    module: BridgeRange.Solution
+    status: proved
+    note: The blocks remaining after all bridges are removed admit internal realizations exactly at the
+      stated weights. A forest realizes the weights when their positive count suffices.
+  - source: Theorem 3, unrestricted minimum
+    lean: BridgeRangeChallenge.minimum_count
+    module: BridgeRange.Solution
+    status: proved
+    note: The formula is attained and is no larger than every attainable count. The largest nonleaf degree
+      defaults to zero.
+  - source: Lemma 4, exchange
+    lean: BridgeRangeChallenge.exchange
+    module: BridgeRange.Solution
+    status: proved
+    note: Replacing a block member by a larger outside degree preserves admissibility upon increasing
+      the weight by the difference.
+  - source: Theorem 5, two sides of a bridge
+    lean: BridgeRangeChallenge.some_bridge
+    module: BridgeRange.Solution
+    status: proved
+    note: A positive attainable count exists exactly when the labels split into sides with odd sum and
+      the one-unit relaxation of balance.
+  - source: Lemma 6, binary partition gap
+    lean: BridgeRangeChallenge.partition_gap
+    module: BridgeRange.Solution
+    status: proved
+    note: With two odd hubs every count is at most one. Attaining one is equivalent to an equal-sum split
+      of the even degrees.
+  - source: Lemma 7, distinct numerical matching
+    lean: BridgeRangeChallenge.matching
+    module: BridgeRange.Solution
+    status: proved
+    note: Separated degree values serve as labels. A realization reaching the bridge threshold exists
+      exactly when the high degrees partition into the specified triples.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
