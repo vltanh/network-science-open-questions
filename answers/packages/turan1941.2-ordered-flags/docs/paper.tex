@@ -1,0 +1,538 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\F}{\mathbb F}
+\newcommand{\pot}{\mathcal P}
+\newcommand{\pg}{\mathrm{PG}}
+\newcommand{\Span}{\operatorname{span}}
+\raggedbottom
+\begin{document}
+\paper{Uniform Ramsey bounds from ordered flags}{%
+In a graph on $n$ vertices, how large a clique is forced if every
+$d$ vertices span an edge? A construction with ordered flags gives
+an explicit upper bound on this guarantee for varying $d$. In Ramsey
+notation, for $D=d-1\ge2$ and $t\ge2D$ the lower bound is
+$t^D/[2^{8D}(32D\log_2^2(t/D))^{D-1}]$.
+The proof counts sequences in an affine part of Bradač's incident
+flag construction. A product of weighted rank sums controls the
+number of choices at each position. A separate argument for distinct
+flags gives independence number $O(Dq^D)$ for \emph{every} ordering
+of the point and hyperplane flags of $\pg(D,q)$. In $\pg(4,q)$ the
+bound is less than $37q^4$.}
+
+\section{The finite question}
+
+Turán \cite[\S I, p.~440]{turan} asks for the largest guaranteed clique
+order $F(n,d)$ in a graph $C$ as above, with $0<d<n$. For $d=1$
+there is no admissible graph and for $d=2$ the answer is $n$.
+For $d\ge2$, taking $G=\overline C$ gives
+\[
+ F(n,d)=\max\{t:R(d,t)\le n\},
+\]
+where $R(d,t)$ is the least order forcing a $d$-clique or an
+independent $t$-set in $G$. Turán gives the lower bound
+$\max\{s:s(s+1)/2\le n\}$ for $F(n,3)$. The general determination
+is open. Even $F(40,3)$ distinguishes $R(3,10)=40$ from
+$R(3,10)=41$ \cite[Table Ia]{small}.
+
+\begin{theorem}\label{main}
+For integers $D\ge2$ and $t\ge1$, put
+$L=\floor{\log_2(\max\{2,t/D\})}$. Then
+\begin{equation}\label{ratio}
+ R(D+1,t)>\frac{t^D}{2^{8D}(32D L^2)^{D-1}}.
+\end{equation}
+More precisely, for every nonnegative integer $n$ at most the
+right hand side, there is a graph on $n$ vertices with neither an
+independent $(D+1)$-set nor a $t$-clique.
+\end{theorem}
+
+Write $u=t/D$. For $u\ge2$, \eqref{ratio} and the binomial bound
+of Erdős and Szekeres \cite[(1)]{bradac} yield, with absolute
+constants and natural logarithms,
+\begin{equation}\label{growth}
+ D\log u+\log D-2(D-1)\log\log u-O(D)
+ \le \log R(D+1,t) \le D\log u+O(D).
+\end{equation}
+Indeed $\binom{D+t-1}{D}\le(e(1+u))^D$. In particular the coefficient
+of $\log u$ on the left is $D$ even if $D$ grows slowly with $u$.
+
+\begin{corollary}\label{inverse}
+If $d=D+1<n$, $D\ge2$, $X=n^{1/D}\ge8$ and $H=\log_2 X$, then
+\[
+ \floor{D X/8}\ \le\ F(n,d)\ <\
+ \ceil{2^{24}D X H^{\,2-2/D}} .
+\]
+\end{corollary}
+\begin{proof}
+For the lower bound take $t=\floor{D X/8}$ in the binomial estimate,
+using $e(1+X/8)\le 3X/4$. For the upper bound take $t$ equal to
+the ceiling in the statement. Then
+$L\le 25+H+2\log_2 H\le 28H$.
+Since $2^8\cdot32\cdot28^2<2^{23}$, the right hand side of
+\eqref{ratio} exceeds $X^D=n$.
+\end{proof}
+
+\paragraph{Comparison with earlier bounds.}
+In a preprint, Bradač \cite[Theorems 1.1 and 1.3]{bradac} gives
+$\Omega_D(t^D/(\log t)^{2D-2})$ and proves that for each
+$\delta>0$ and $s,t/s$ sufficiently large,
+$R(s,t)\ge(t/s)^{(1-\delta)s}$. The first bound uses incident
+projective flags. The second uses nonincident pairs and forbids a
+clique one vertex larger at a given dimension.
+Equation \eqref{ratio} gives the full power $t^D$ with the
+explicit dependence on $D$ needed for \eqref{growth}. Section~\ref{count}
+explains how to obtain this dependence by counting incident flags
+with weights.
+
+For a more quantitative comparison, in the nonincident construction
+of \cite[\S2.4, Lemma 2.9]{bradac} take projective dimension $D-1\ge2$.
+The underlying graph has degree $k\asymp q^{D-2}$ and the squared
+nonprincipal eigenvalues are at most $4k$. The number of nonincident
+pairs is at least half the square of the graph order for large $q$.
+Thus the probability that a uniform independent sample of $t$ such
+pairs, with replacement, has no forward arc is at most
+$64^t k^{-(t-w)}$ for $t\ge w=32(D-1)q\log q$.
+With $q\asymp u/(\log u)^2$ a power of two and $u$ sufficiently
+large, $k^{w/t}\le e^{O(D)}$. The union bound over $t$-subsets
+then certifies an order of
+\[
+ e^{-O(D)}\,t\left(\frac{u}{(\log u)^2}\right)^{D-2}.
+\]
+The power in \eqref{ratio} is $D-1$ in this normalization. This
+comparison concerns the indicated estimates in \cite{bradac}.
+It places no restriction on other ways of analyzing the constructions.
+
+For fixed $d$, sharper logarithmic factors are available. Morris
+\cite[Theorems 1.2 to 1.4]{morris} surveys the published bounds,
+including order $t^2/\log t$ at $d=3$. Recent preprints claim the
+order $t^3/(\log t)^2$ for $d=4$ \cite{shangguan,chen} and the
+exponent $d-2+o(1)$ of $\log t$ in the denominator for fixed
+$d\ge5$ \cite{fixed5,fixed6}. Online notes \cite[(1)]{davis}
+give a lower bound of order
+$t^{d-1}/(\log t\log\log t)^{d-2}$ for fixed $d\ge4$.
+The preprint of Ma and Yang \cite[Theorem 1.1]{ma} gives an upper
+bound of $(1/(d-2)!+o_d(1))t^{d-1}/(\log t)^{d-2}$ for fixed
+$d\ge3$. The uniform estimate here addresses the dependence on
+the clique size.
+
+\section{Flags and incidences}\label{flags}
+
+Fix a vector space $V$ of dimension $D\ge2$ over $\F_q$, where
+$q$ is any prime power. An affine flag is a column $b\in V$ and
+a row $a\in V^*$ with $a(b)=1$. There are
+$N=(q^D-1)q^{D-1}$ such flags. Given a sequence $(b_i,a_i)$,
+possibly with repetitions, put an edge of $G$ between positions
+$i<j$ if
+\begin{equation}\label{arc}
+ a_i(b_j)=1 \quad\text{and}\quad a_j(b_i)\ne1 .
+\end{equation}
+This is an affine part of the ordered graph on incident flags
+in \cite[\S2.5]{bradac}. In $V\oplus\F_q$ use the point
+$[(b,1)]$ and the hyperplane with equation $a(v)-z=0$
+in coordinates $(v,z)$. A sequence is \emph{consistent} if it has
+no edge \eqref{arc}. Independent sets in $G$ are precisely the
+consistent subsequences, in their given order.
+
+\begin{lemma}\label{clique}
+Every clique has size at most $D$.
+\end{lemma}
+\begin{proof}
+Restrict to a clique and relabel in order. Its columns are linearly
+independent. In a nontrivial linear relation let $i$ be the first
+index with a nonzero coefficient. Unless $i$ is last, $a_i-a_{i+1}$
+vanishes on all later columns and is nonzero on $b_i$, a
+contradiction. At the last index use $a_i$ alone.
+\end{proof}
+
+If $B\subseteq V$ has span of dimension $r$, the rows taking value
+one on all of $B$ form either the empty set or a translate of
+the annihilator of $\Span B$, of size $q^{D-r}$. In particular
+each nonzero column is incident with $q^{D-1}$ rows. Distinct columns
+share at most $q^{D-2}$ rows, since distinct proportional columns
+cannot both receive value one.
+
+\begin{lemma}\label{var}
+Let $0\le w_y\le W$ be weights on $V$, let $M=\sum_y w_y$ and
+put $N_a=\sum_{y:\,a(y)=1}w_y$. Then
+\begin{equation}\label{variance}
+ \sum_{a\in V^*}(qN_a-M)^2\le q^{D+1}WM+2q^D w_0 M.
+\end{equation}
+If $M>0$, at most $8q^{D+1}W/M$ rows have $2qN_a\le M$.
+\end{lemma}
+\begin{proof}
+The incidence counts give
+\[
+ q\sum_a N_a=q^D(M-w_0),\qquad
+ q^2\sum_a N_a^2\le q^D M^2+q^{D+1}WM
+\]
+by separating the diagonal terms and using $\sum_y w_y^2\le WM$.
+Expansion proves \eqref{variance}. Its right hand side is at most
+$2q^{D+1}WM$ since $q\ge2$. Each indicated row contributes at
+least $M^2/4$.
+\end{proof}
+
+\section{A product over rank thresholds}\label{count}
+
+Fix an integer $m$ with $q\le2^m$. Write
+\[
+ A=(2^Dq^D)^{8qmD},\qquad B=8\cdot 2^D(D+1)^2q^D.
+\]
+\begin{theorem}\label{streams}
+The number of consistent affine flag sequences of length $t$ is at
+most $AB^t$. In particular, the inequality
+\begin{equation}\label{finite}
+ \binom nt AB^t<N^t
+\end{equation}
+implies $R(D+1,t)>n$.
+\end{theorem}
+
+The counting problem is that of \cite[Lemma 2.12 and Claim 2.13]{bradac}.
+That argument keeps track of the ranks of constraints on each future
+column. At a given rank it selects a largest rank class below or at
+that rank to detect a decrease in one cumulative class size.
+Here each extension is tested at successive rank thresholds, with a
+weight that halves whenever the rank rises. An extension passing
+$\ell$ consecutive tests can cost a factor $q^\ell$ more choices,
+paid for by a decrease in a product over the thresholds.
+
+\begin{proof}
+For a consistent prefix and each $y\in V$, put
+\[
+ B_y=\{b_i:a_i(y)=1\},\qquad U_y=\Span B_y,\qquad r_y=\dim U_y .
+\]
+Call $y$ live if a row $c$ takes value one on $B_y$. In that case
+define $S_y=\{b\in U_y:c(b)=1\}$, which is independent of the
+choice of $c$, since all such rows agree on $U_y$. Otherwise take
+$S_y=\varnothing$. Then $q\size{S_y}\le q^{r_y}$, including the
+case $r_y=0$. A flag $(b,a)$ extends the prefix precisely if
+$a$ takes value one on $B_b$. In particular $b$ is live.
+
+For $0\le j<D$ set
+\[
+ w_j(y)=
+ \begin{cases}
+  2^{D-r_y}&\text{if $y$ is live and $r_y\le j$,}\\
+  0&\text{otherwise},
+ \end{cases}
+ \qquad M_j=\sum_y w_j(y),\qquad
+ \pot=\prod_{j=0}^{D-1} M_j^{8qm}.
+\]
+The zero column has $B_0=\varnothing$, so $M_j\ge2^D$ at all
+times. In particular $\pot\ge1$. The empty prefix has $\pot=A$.
+
+Write primes for values after appending $(b,a)$. The weights never
+increase. If $a(y)=1$ and $b\notin S_y$, then $2w'_j(y)\le w_j(y)$.
+Indeed $b$ enters $B_y$, so the rank rises if $b\notin U_y$.
+If $b\in U_y\setminus S_y$ and $y$ is live, every witness takes
+a value other than one on $b$, so $y$ ceases to be live.
+
+At threshold $j$ call a row $a$ poor and a column $b$ popular
+according to the respective tests
+\[
+ \sum_{y:\,a(y)=1}w_j(y)\le\frac{M_j}{2q},
+ \qquad
+ \sum_{y:\,b\in S_y}w_j(y)\ge\frac{M_j}{4q}.
+\]
+There are at most $8q^{D+1}2^D/M_j$ poor rows by Lemma~\ref{var}.
+There are at most $4q^j$ popular columns by summing the second
+test over columns and using $q\size{S_y}\le q^j$ on the support
+of the weights.
+
+An extension passes at $j$ if its row is not poor and its column
+is not popular. Weight greater than $M_j/(4q)$ then at least halves,
+so
+\[
+ M'_j\le(1-1/(8q))M_j,\qquad
+ q(M'_j)^{8qm}\le M_j^{8qm}.
+\]
+The second inequality follows from $(1+1/(8q))^{8q}\ge2$.
+
+Group the extensions by $r=r_b$ before appending, and by the first
+failure $j$ among $r,r+1,\ldots,D-1$. Put $j=D$ if there is none,
+including when $r=D$. For this group,
+\begin{equation}\label{payment}
+ q^{j-r}\pot'\le\pot .
+\end{equation}
+To bound its size when $j<D$, note that each eligible $b$ has
+$w_j(b)\ge1$. A poor row has at most $M_j/(2q)$ such columns
+incident with it, giving at most $4\cdot2^D q^D$ extensions.
+A popular column has at most $q^{D-r}$ admissible rows by the
+constraints on $B_b$, giving at most $4 q^D q^{j-r}$ extensions.
+For $j=D$ all $q^D$ columns with at most $q^{D-r}$ rows each
+suffice as a bound. In every case the group has size at most
+$8\cdot 2^D q^D q^{j-r}$. Thus \eqref{payment} gives
+\[
+ \sum_{\text{extensions}}\pot'\le B\pot .
+\]
+Iterating from the empty prefix and using $\pot\ge1$ proves the count.
+
+Finally sample $n$ independent uniform flags with replacement.
+Each fixed $t$-set of positions, read in order, is independent in
+$G$ with probability at most $AB^t/N^t$. Under \eqref{finite}
+some sample avoids all such sets. Lemma~\ref{clique} excludes a
+$(D+1)$-clique, so $C=\overline G$ witnesses the claim.
+\end{proof}
+
+\section{Simultaneous choice of field size and dimension}
+
+\begin{lemma}\label{uniform}
+Let $q=2^m$, $m\ge1$. If $16qm^2D\le t$ and
+$2^{8D}n\le t q^{D-1}$, then $R(D+1,t)>n$.
+\end{lemma}
+\begin{proof}
+The first condition gives
+\[
+ \log_2 A=8qmD^2(m+1)\le Dt .
+\]
+Also $B\le 2^{5D}q^D$ by $D+1\le 2^D$ and $8\le2^{2D}$.
+The bound $\binom nt t^t\le(4n)^t$ follows by induction from
+$k^k\le 4^k k!$. For the induction step with $k\ge1$ use
+$(2k)^k\le2(2k-1)^k$ by Bernoulli's inequality and
+$(k+1)(2k-1)^2\le k(2k)^2$, whence $(k+1)^k\le4 k^k$.
+As $D\ge2$,
+\[
+ 4n\cdot 2^{6D}q^D\le 2^{2-2D}tq^{2D-1}
+ <tq^{2D-1}/2\le tN .
+\]
+These inequalities imply \eqref{finite}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Put $J=16DL^2$. The hypothesis on $n$ reads
+$2^{8D}n(2J)^{D-1}\le t^D$. If $t<2J$ then $2^{8D}n\le t$
+and $n<t$, so take $C$ complete. Otherwise choose
+$m=\floor{\log_2(t/J)}$ and $q=2^m$. Then $1\le m\le L$ and
+$qJ\le t<2qJ$. Consequently $16qm^2D\le t$ and
+$2^{8D}n\le t q^{D-1}$. Apply Lemma~\ref{uniform}.
+\end{proof}
+
+For specific parameters one can use \eqref{finite} directly.
+Take $D=8$, $m=27$, $q=2^{27}$, $t=2^{42}$ and $n=2^{199}$.
+Then $\log_2 A=8qmD^2(m+1)\le12t$ and
+$4n\cdot 2^{12} B<tN$. Thus $R(9,2^{42})>2^{199}$.
+
+\section{Distinct flags in arbitrary order}\label{distinct}
+
+For distinct flags it is possible to bound the length of
+\emph{any} consistent sequence. Write $Q=q^D$.
+\begin{theorem}\label{distinctthm}
+Every consistent sequence of $n$ distinct affine flags satisfies
+\begin{equation}\label{affine}
+ 18n\le(65D-94)Q .
+\end{equation}
+Every sequence containing all affine flags has an independent set of
+size $(q-1)q^{D-1}$.
+\end{theorem}
+
+\begin{proof}
+For the lower bound choose one position for each flag whose column
+is a nonzero multiple of a fixed nonzero column. Two such flags
+with equal columns satisfy mutual incidence, and with different
+columns neither incidence holds. In both cases there is no edge.
+
+For the upper bound use the rank
+\[
+ r(i)=\dim\Span\{b_h:h\le i,\ a_h(b_i)=1\}.
+\]
+The set includes $b_i$ and lies in the hyperplane $a_i=1$ by
+consistency. Thus $1\le r(i)\le D$. Fix one class of rank $r$.
+Within it the multiplicities satisfy
+\begin{equation}\label{multiplicities}
+ \#\{i:a_i=a\}\le q^{r-1},\qquad
+ \#\{i:b_i=b\}\le q^{D-r}.
+\end{equation}
+Indeed at the last occurrence of row $a$ in this class all columns
+of its occurrences are in the defining span, and they are distinct
+points of its slice $a=1$. At the first occurrence of column $b$
+in the class, all rows of its occurrences take value one on the
+defining set, and these rows are distinct. This proves both bounds.
+In particular the classes at ranks $1,D$ each have size at most $Q$.
+
+For a position $j$ in the class, at most $q^{D-1}-1$ earlier
+positions $i$ in the class can have $a_i(b_j)=1$. Indeed including
+$j$ their columns lie in a slice of size $q^{r-1}$, each with
+multiplicity at most $q^{D-r}$. Splitting the class into an initial
+part of size $P$ and a final part of positive size $M$, let $w_y$
+be the multiplicity of column $y$ in the final part. For each
+initial position $i$ put $u_i=qN_{a_i}$ as in Lemma~\ref{var}.
+Summing over final positions gives
+\[
+ \sum_i u_i\le (Q-q)M .
+\]
+Here $w_0=0$. By the row and column multiplicity bounds
+\eqref{multiplicities} and \eqref{variance},
+\[
+ \sum_i (u_i-M)^2\le q^{r-1}q^{D+1}q^{D-r}M=Q^2 M .
+\]
+Since $21M^2\le25(u-M)^2+30Mu$ by $(5u-2M)^2\ge0$, summing and
+dividing by $M$ gives
+\begin{equation}\label{cut}
+ 21PM+30qM\le25 Q^2+30QM.
+\end{equation}
+If the class has more than $\floor{5Q/2}$ members, take
+$P=\floor{5Q/2}$. Using $2P\ge5Q-1$ and $q\ge2$ in \eqref{cut}
+gives $9M\le10Q$. Thus every class has size at most
+$(5/2+10/9)Q=65Q/18$. Use this for the $D-2$ interior ranks
+and the sharper bound $Q$ at the endpoints to obtain \eqref{affine}.
+\end{proof}
+
+\section{Projective flags}
+
+A flag of $\pg(D,q)$ is represented by nonzero $b\in U$,
+$a\in U^*$ with $a(b)=0$, where $\dim U=D+1$. Quotient by
+independent nonzero scalings of $b$ and $a$. In the ordered graph
+use \eqref{arc} with zero in place of one. Its clique number is at
+most $D$ by \cite[Lemma 2.11]{bradac}. Indeed in a clique each
+$b_i$ except the last is outside the span of the later columns,
+as witnessed by $a_{i+1}$. All columns lie in $\ker a_1$.
+
+\begin{theorem}\label{projective}
+An independent set of size $n$ in any ordering of distinct
+projective flags satisfies
+\begin{equation}\label{proj}
+ 18n(q-1)^2\le (65D-94)(q^{D+1}-1)q .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use charts indexed by $x\in U$ and $h\in U^*$ with $h(x)=1$.
+Keep the flags with $a(x)\ne0$ and $h(b)\ne0$, in order, and send
+each to the affine flag in $V=\ker h$ given by
+\[
+ \left(x-\frac{b}{h(b)},\ \frac{a|_{\ker h}}{a(x)}\right).
+\]
+An affine incidence between two images holds exactly when
+$a_i(b_j)=0$. Equality of images gives proportional columns, and
+the normalized rows agree both on $x$ and on $\ker h$, hence on
+$U$. Thus the retained independent set has distinct consistent
+images and satisfies \eqref{affine}.
+
+There are $(q^{D+1}-1)q^D$ charts. For each flag there are
+$(q-1)q^D$ choices of $x$ with $a(x)\ne0$. For each such $x$,
+at most $q^{D-1}$ of the $q^D$ choices of $h$ vanish on $b$, since
+$x,b$ are independent. Summing \eqref{affine} over charts gives
+\[
+ 18 n (q-1)q^D(q^D-q^{D-1})
+ \le (q^{D+1}-1)q^D(65D-94)q^D,
+\]
+which reduces to \eqref{proj}.
+\end{proof}
+
+For the full flag set this is sharp in order for each fixed $D$.
+Fix a projective line. For each of its $q+1$ points take the
+$q^{D-1}$ hyperplanes through that point meeting the line only
+there. All these flags are independent in every order. This is
+the line argument of \cite[\S1]{line} and is the projective version
+of the lower bound in Theorem~\ref{distinctthm}.
+
+For $D=4$ the full graph on $(q^4+q^3+q^2+q+1)(q^3+q^2+q+1)$
+flags is $K_5$-free and satisfies
+\[
+ \alpha(G)<\frac{83}{9}\left(\frac q{q-1}\right)^2q^4
+ \le\frac{332}{9}q^4<37q^4.
+\]
+Kandasamy, Zhou and Segal \cite[Definition 2.1 and Theorem 2.9]{kzs}
+use this flag set with the order grouped by point, breaking ties
+arbitrarily. They prove an explicit bound below $600q^4$ whose
+expression includes the term $96(q+1)^2(q^2+q+1)$.
+Theorem~\ref{projective} improves that estimate and drops the
+grouping hypothesis. Both yield the constructive exponent $7/4$
+for $R(5,t)$ by choosing a power of two $q$ of order $t^{1/4}$.
+Their Lemmas 2.4 to 2.8 exploit incidence constraints on groups
+with a common point. The first and last occurrence arguments in
+\eqref{multiplicities} allow the groups to interleave.
+Other explicit constructions, including polynomial families of
+flags, are studied in \cite{verbeken}.
+
+\paragraph{Verification.}
+The Lean targets in \texttt{palomar/OrderedFlags/Challenge.lean}
+cover Lemma~\ref{clique}, Theorem~\ref{streams}, Lemma~\ref{uniform},
+the integer graph assertion of Theorem~\ref{main}, both assertions of
+Theorem~\ref{distinctthm} and the independent sequence inequality
+\eqref{proj}. They use the original orientation for the graph
+counterexamples. The inversion, asymptotic and numerical comparisons,
+and projective clique argument are mathematical deductions in this
+paper.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{bradac}
+D. Bradač, \emph{Off-diagonal Ramsey numbers},
+preprint, \ax{2605.28793v3} (2026).
+
+\bibitem{chen}
+K. Chen, \emph{On the Ramsey number $r(4,t)$},
+preprint, \ax{2612.25670v1} (2026).
+
+\bibitem{davis}
+C. Davis (curator),
+\href{https://itsdavis.com/solved-conjectures/results/off-diagonal-ramsey-order/proof/}
+{\emph{Ramsey lower bounds and the order of independence for long flag streams}},
+online notes, partial theorem of 12 December 2026.
+
+\bibitem{line}
+C. Davis (curator),
+\href{https://itsdavis.com/solved-conjectures/results/off-diagonal-ramsey-order/flag-obstruction/}
+{\emph{A large independent set in every sufficiently long ordered flag stream}},
+online notes, 2026.
+
+\bibitem{kzs}
+A. Kandasamy, L. Zhou and L. Segal,
+\emph{An improved constructive lower bound for $r(5,t)$},
+preprint, \ax{2610.06969v2} (2026).
+
+\bibitem{ma}
+J. Ma and F. Yang, \emph{Improved upper bounds on off-diagonal Ramsey numbers},
+preprint, \ax{2612.22250v1} (2026).
+
+\bibitem{morris}
+R. Morris, \emph{Some recent results in Ramsey theory},
+Proceedings of the International Congress of Mathematicians 2026,
+Vol.~2, \doi{10.1137/25M1833369}.
+
+\bibitem{fixed5}
+\href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Sharp-Logarithmic-Exponent-of-r-5-t-September-24-2026/paper.pdf}
+{\emph{The sharp logarithmic exponent of $r(5,t)$}},
+Math Release preprint, 24 September 2026, Theorem~1.1.
+
+\bibitem{fixed6}
+\href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Sharp-Logarithmic-Exponents-for-Fixed-Off-Diagonal-Ramsey-Numbers-September-24-2026/paper.pdf}
+{\emph{Sharp logarithmic exponents for fixed off-diagonal Ramsey numbers}},
+Math Release preprint, 24 September 2026, Theorem~1.1.
+
+\bibitem{small}
+S. P. Radziszowski, \emph{Small Ramsey numbers},
+Electronic Journal of Combinatorics, Dynamic Survey DS1,
+\href{https://www.cs.rit.edu/~spr/ElJC/ejcram18.pdf}{revision 18} (2026).
+
+\bibitem{shangguan}
+C. Shangguan, \emph{A tight lower bound for the Ramsey number $r(4,t)$},
+preprint, \ax{2612.25127v1} (2026).
+
+\bibitem{turan}
+P. Turán, \emph{Egy gráfelméleti szélsőértékfeladatról},
+\href{https://real-j.mtak.hu/7297/}{Matematikai és Fizikai Lapok}
+\textbf{48} (1941), 436--452.
+
+\bibitem{verbeken}
+B. Verbeken, \emph{Polynomial families of incident flags and
+explicit off-diagonal Ramsey graphs}, preprint, \ax{2610.06081v2} (2026).
+\end{thebibliography}
+\end{document}
