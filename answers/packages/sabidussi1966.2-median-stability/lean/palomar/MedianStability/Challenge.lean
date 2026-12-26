@@ -75,8 +75,8 @@ theorem preserves (hc : G.Connected) (h : Improves G H x)
 theorem endpoint_gap (hc : G.Connected) (x y : V) :
     total (G ⊔ edge x y) y - total (G ⊔ edge x y) x = margin G x y 1 := by sorry
 
-/-- For a median of eccentricity at most two the majority condition is exact. -/
-theorem stable_iff (hc : G.Connected) (hx : Median G x) (hr : ∀ v, G.dist x v ≤ 2) :
+/-- At eccentricity at most two the majority condition is exact. -/
+theorem stable_iff (hc : G.Connected) (hr : ∀ v, G.dist x v ≤ 2) :
     (∀ H : SimpleGraph V, Improves G H x → Median H x) ↔ Unbeaten G x := by sorry
 
 /-- Quantitative loss under every allowed improvement, including batches of insertions. -/

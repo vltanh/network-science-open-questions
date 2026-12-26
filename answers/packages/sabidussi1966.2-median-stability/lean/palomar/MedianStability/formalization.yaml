@@ -1,0 +1,163 @@
+version: v0.4
+project:
+  name: When does a graph median survive an edge change?
+  description: An improvement adds edges only at x, preserves connectivity and increases no distance from
+    x. Capped distance differences bound every rival’s advantage. At eccentricity at most two, being a
+    median under all improvements including the original graph is equivalent to losing no pairwise majority
+    vote. If that median is unique and a rival wins by L > 0 units, an insertion requires at least 3L
+    + 7 vertices and a switch requires 3L + 10. Both bounds are attained. Strict majority can fail at
+    eccentricity three. A failure under any batch of incident insertions has a single insertion witness.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.SI
+  msc2020:
+  - 05C12
+  - 05C82
+sources:
+- title: When does a graph median survive an edge change?
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: The centrality index of a graph
+  authors:
+  - Gert Sabidussi
+  id: https://doi.org/10.1007/BF02289527
+  location: Section 4, pp. 592–594 and 598
+  relationship: background
+  note: Axiom A5 and the admissible switch.
+- title: On centrality functions of a graph
+  authors:
+  - G. Kishi
+  id: https://doi.org/10.1007/3-540-10704-5_5
+  location: Section 4, Figs. 1 and 2
+  relationship: background
+  note: Published insertion counterexamples and their attribution.
+- title: Closeness centrality via the Condorcet principle
+  authors:
+  - Oskar Skibski
+  id: https://doi.org/10.1016/j.socnet.2023.01.005
+  location: Adjacent comparisons
+  relationship: background
+  note: Pairwise votes by distance.
+- title: Distance in graphs
+  authors:
+  - R. C. Entringer
+  - D. E. Jackson
+  - D. A. Snyder
+  id: https://doi.org/10.21136/cmj.1976.101401
+  location: Property 2.2, p. 284
+  relationship: background
+  note: The difference of distance sums at adjacent vertices.
+- title: Score and rank semi-monotonicity for closeness, betweenness and harmonic centrality
+  authors:
+  - Paolo Boldi
+  - Davide D’Ascenzo
+  - Flavio Furia
+  - Sebastiano Vigna
+  id: https://doi.org/10.1007/978-3-031-53472-0_9
+  location: Lemma 2
+  relationship: background
+  note: The endpoint gap identity is background, proved directly here.
+related_formalizations: []
+status:
+  scope: Undirected simple graphs with usual unweighted distances. Distance sums and votes use finite
+    vertex types. The switch contraction and pointwise reduction also apply to infinite graphs. The witnesses
+    use finite vertex types in the first universe. The results concern preservation and loss, without
+    asserting all of Sabidussi’s axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about 35 minutes
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences: The verbal admissibility condition on p. 592 is d(x,w) ≤ d(x,z) for pivot z and recipient
+    x. The display compares d(x,w) to d(w,z). The switch example has d(x,w) = 1 and satisfies both. The
+    contraction lemma allows redundant operations.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The definitions and hypotheses were compared with the source. Explicit shortest paths are checked
+    independently from the proof tables. This is a research draft without a claim of human peer review.
+alignment:
+  namespace: MedianStabilityChallenge
+  statements:
+  - source: Lemma 1
+    lean: MedianStabilityChallenge.switch_improves
+    module: MedianStability.Solution
+    status: proved
+    note: The new graph is connected and distances from x are nonincreasing.
+  - source: Theorem 2
+    lean: MedianStabilityChallenge.margin_bound
+    module: MedianStability.Solution
+    status: proved
+    note: The cap equals the distance to the rival after the change.
+  - source: Corollary 3
+    lean: MedianStabilityChallenge.preserves
+    module: MedianStability.Solution
+    status: proved
+    note: Nonnegative margins at every possible integer cap suffice.
+  - source: Lemma 4
+    lean: MedianStabilityChallenge.endpoint_gap
+    module: MedianStability.Solution
+    status: proved
+    note: A direct insertion realizes the unit cap, including redundant insertions.
+  - source: Theorem 5
+    lean: MedianStabilityChallenge.stable_iff
+    module: MedianStability.Solution
+    status: proved
+    note: The vote counts strict preferences with tied voters abstaining. Initial minimality follows from
+      the condition.
+  - source: Theorem 6
+    lean: MedianStabilityChallenge.loss_bound
+    module: MedianStability.Solution
+    status: proved
+    note: The bound applies to every improvement in the statement.
+  - source: Theorem 7
+    lean: MedianStabilityChallenge.switch_bound
+    module: MedianStability.Solution
+    status: proved
+    note: The winning rival must be the pivot. For a missing edge, eccentricity at most two implies the
+      verbal admissibility criterion.
+  - source: Theorem 8
+    lean: MedianStabilityChallenge.switch_loss
+    module: MedianStability.Solution
+    status: proved
+    note: The same graph realizes advantage m after a switch and m + 1 after insertion.
+  - source: Theorem 9
+    lean: MedianStabilityChallenge.majority_loss
+    module: MedianStability.Solution
+    status: proved
+    note: The median wins strictly against every rival but loses to a third vertex.
+  - source: Theorem 10
+    lean: MedianStabilityChallenge.single_edge
+    module: MedianStability.Solution
+    status: proved
+    note: The single edge may be empty or already present. It works for every voter for a fixed rival.
+  - source: Corollary 11
+    lean: MedianStabilityChallenge.all_insertions_iff
+    module: MedianStability.Solution
+    status: proved
+    note: The order relation on graphs precludes deletions.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
