@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+\newcommand{\trans}{s}
+\begin{document}
+\paper{A leaf switch can lower the Beauchamp index}{%
+Moving a leaf to the unique median of a tree can lower the sum of
+reciprocal transmissions, even when the median remains unique and the
+attachment points are adjacent. Both trees can have diameter four. In
+contrast, every admissible switch to a median strictly increases this sum
+through diameter three. A local degree condition gives a positive result
+without a diameter bound. A separate calculation with exact integers
+places the first failures at order 20 for a median and 27 for a unique
+median.}
+
+\section{The question}
+For a finite connected simple undirected graph $G$ of order $n\ge2$, write
+\[
+ s_G(v)=\sum_{u\in V(G)}d_G(v,u), \qquad
+ \beta(G)=\sum_{v\in V(G)}\frac1{s_G(v)}.
+\]
+The minimizers of the transmission $s_G$ are the medians. The mean
+normalized closeness of~\cite{britz} is $(n-1)\beta(G)/n$.
+Sabidussi~\cite[pp.~597–600]{sab} calls $\beta$ the Beauchamp index.
+He identifies a problem with the proof in~\cite[p.~162]{beauchamp}
+and asks whether $\beta$ strictly increases under a switch to a median
+in a tree. His Proposition~13 proves the corresponding assertion for
+dispersion. A reduction of the sum of transmissions alone does not
+control their reciprocal sum.
+
+The switch deletes $zw$ and adds a missing edge $zx$ between distinct
+vertices, with recipient $x$ and pivot $z$. Admissibility in the verbal
+definition on p.~592 of~\cite{sab} means $z$ is not between $x$ and $w$,
+equivalently $d_G(x,w)\le d_G(x,z)$. On a tree this means $x$ lies on
+the $w$ side of the deleted edge. The displayed inequality on that page
+compares $d_G(x,w)$ with $d_G(w,z)$. Every counterexample here has
+$d_G(x,w)=d_G(w,z)=1<d_G(x,z)=2$.
+
+\begin{lemma}\label{leaf}
+Let $z$ be a leaf at $w$ in any connected graph. For $x\ne z$ let
+$H=(G-zw)+zx$. Then $H$ is connected, $z$ is a leaf at $x$, and
+\begin{align*}
+ s_H(v)&=s_G(v)+d_G(v,x)-d_G(v,w) &&(v\ne z),\\
+ s_H(z)&=s_G(x)+n-2-d_G(x,w).
+\end{align*}
+\end{lemma}
+\begin{proof}
+Deleting a leaf leaves distances among the other vertices unchanged.
+Only the distance to the leaf changes in the sum at $v\ne z$.
+A leaf at $u$ has transmission $s(u)+n-2$, by taking one extra step
+to every vertex except itself. Apply this to $H$ at $x$ and use
+$d_G(x,z)=1+d_G(x,w)$.
+\end{proof}
+
+\newpage
+\section{A local test and a diameter cutoff}
+\begin{theorem}\label{local}
+Suppose $xw$ is an edge in a connected graph and every neighbor of $w$
+other than $x$ is a leaf. Put $X=s_G(x)$, $W=s_G(w)$, $g=W-X$.
+If
+\[
+ g\ge0 \qquad\text{and}\qquad \deg(w)\le\deg(x)+g+2 ,
+\]
+then moving any leaf $z\ne x$ from $w$ to $x$ strictly increases $\beta$.
+\end{theorem}
+\begin{proof}
+Set $T=W+n-2$ and $\kappa=1/(T(T+1))$. Lemma~\ref{leaf} changes
+the transmissions of $x,w$ to $X-1,W+1$. Their joint contribution
+strictly increases since
+\[
+ \frac1{X(X-1)}>\frac1{W(W+1)} .
+\]
+The leaf $z$ drops from $T$ to $T-g-1$, gaining at least
+$(g+1)\kappa$ in reciprocal transmission. Each remaining leaf at $w$
+loses $\kappa$. From every vertex outside $w$ and its leaves, a shortest
+path to $w$ goes through $x$. Thus every such vertex drops one unit.
+In particular each neighbor $v\ne w$ of $x$ has
+$s_G(v)\le X+n-2\le T$ by the triangle inequality with the self-term
+accounted for. It gains at least $\kappa$. Summing these estimates gives
+\[
+ \beta(H)-\beta(G)>
+ \big((g+1)+(\deg(x)-1)-(\deg(w)-2)\big)\kappa\ge0.
+\]
+\end{proof}
+
+\begin{theorem}\label{short}
+On a tree of diameter at most three, any admissible switch to a median
+strictly increases the Beauchamp index.
+\end{theorem}
+\begin{proof}
+The operation requires at least three vertices, so a median $x$ cannot
+be a leaf by the leaf transmission formula. The path from $x$ to $z$
+passes through $w$. Extending it at $x$ by a different incident edge
+shows that $x,w$ must be adjacent. Otherwise the extended path has
+length at least four.
+
+Fix a neighbor $a$ of $x$ distinct from $w$. If some neighbor
+$v\ne x$ of $w$ were not a leaf, the path $a,x,w,v$ could be extended
+at $v$, again giving length four. The same argument on the other side
+uses $z,w,x$ to show that every neighbor of $x$ other than $w$ is a
+leaf. Connectivity gives a double star. Counting the vertices on the
+two sides yields
+\[
+ s_G(w)-s_G(x)=\deg(x)-\deg(w)\ge0 .
+\]
+Theorem~\ref{local} applies.
+\end{proof}
+
+The local test uses neither acyclicity nor global minimality. Arbitrary
+cycles may occur on the $x$ side. The next example shows that increasing
+the allowed diameter by one changes the answer even for trees.
+
+\newpage
+\section{A family at diameter four}
+\begin{theorem}\label{family}
+For each integer $m\ge0$ there is a tree of order $8m+41$ and a leaf
+switch between adjacent attachment points that strictly decreases
+$\beta$. Both trees have diameter four and the recipient is the unique
+median of both.
+\end{theorem}
+\begin{proof}
+Write $r=m+4$. Join $x$ to $w$ and to four vertices $u_i$. Attach
+$r$ leaves to each $u_i$ and $4r+3$ leaves to $w$, including $z$.
+Move $z$ to $x$. Every vertex is within distance two of $x$, and leaves
+on distinct $u_i$ branches remain four apart.
+
+The transmissions are as follows. For adjacent vertices in a tree,
+stepping into a component of order $b$ across their edge changes the
+transmission by $n-2b$, since $b$ distances decrease and $n-b$ increase.
+This gives the first column of scores from $X=2(n-1)-5$.
+Lemma~\ref{leaf} gives the second.
+\[
+\begin{array}{lrrl}
+\toprule
+\text{Vertex}&\text{Multiplicity}&s_G&s_H\\
+\midrule
+x&1&X=16r+11&X-1\\
+w&1&W=X+1&W+1\\
+z&1&T=24r+19&T-2\\
+\text{Other leaves at }w&4r+2&T&T+1\\
+u_i&4&U=22r+18&U-1\\
+\text{Leaves at the }u_i&4r&A=30r+25&A-1\\
+\bottomrule
+\end{array}
+\]
+In particular $x$ is strictly best in each graph. In units of
+$\kappa=1/(T(T+1))$ the loss at the stationary leaves of $w$ is
+$4r+2$. The combined gain elsewhere in the same units is
+\[
+ \frac{T(T+1)(4X+2)}{(X-1)X(X+1)(X+2)}
+ +\frac{2(T+1)}{T-2}
+ +\frac{4T(T+1)}{U(U-1)}
+ +\frac{4rT(T+1)}{A(A-1)} .
+\]
+The first term is less than $1/4$ since $T/(X-1)<2$,
+$(T+1)/X<2$ and $(4X+2)/((X+1)(X+2))<4/(X+1)$ with $X\ge75$.
+The second is at most $21/10$. The ratios $T/(U-1)$ and $(T+1)/U$
+are at most $11/10$, while $T/(A-1)$ and $(T+1)/A$ are at most $4/5$.
+Thus the gain is bounded by
+\[
+ \frac14+\frac{21}{10}+4\left(\frac{11}{10}\right)^2
+       +4r\left(\frac45\right)^2 < 4r+2 \qquad(r\ge4).
+\]
+\end{proof}
+
+At $r=4$ the exact change is $-11764075231/194611592567700$.
+The small improvements at distant leaves do not compensate for the
+losses at the leaves close to $w$.
+
+\newpage
+\section{First failures by order}
+Use a path with vertices $0,\ldots,a-1$. Adjoin a vertex $w$ to
+the path vertex $x$, and attach $\ell$ leaves to $w$, including $z$.
+Move $z$ to $x$.
+
+\begin{theorem}\label{small}
+At $(a,\ell,x)=(10,9,4)$ the vertices $x,w$ are medians and the
+switch strictly decreases $\beta$. The order is $20$.
+\end{theorem}
+\begin{theorem}\label{unique}
+At $(a,\ell,x)=(14,12,6)$ the vertex $x$ is the unique median and
+the switch strictly decreases $\beta$. The order is $27$.
+\end{theorem}
+\begin{proof}[Proof of Theorems \ref{small} and \ref{unique}]
+The path scores, including the effect of the star, are
+\[
+ P_i=\binom{i+1}{2}+\binom{a-i}{2}
+        +(\ell+1)|i-x|+2\ell+1.
+\]
+These are minimized exactly at $x$. Write $W=P_x+a-\ell-1$ and
+$T=W+n-2$. The triples $(P_x,W,T)$ are $(44,44,62)$ and $(74,75,100)$,
+respectively, so the stated median conditions hold. Put $g=W-P_x$.
+By Lemma~\ref{leaf} the change of index is
+\[
+ \sum_{i=0}^{a-1}\frac1{P_i(P_i-1)}
+ -\frac1{W(W+1)}-\frac{\ell-1}{T(T+1)}
+ +\frac{g+1}{T(T-g-1)} .
+\]
+Substitution gives a value between $-71$ and $-70$ millionths in
+the first case and between $-36$ and $-35$ millionths in the second.
+\end{proof}
+
+\paragraph{Why smaller orders can be checked locally.}
+In a tree, deleting $zw$ separates a component $C$ of order $k$
+containing $z$. Reattach $C$ one edge at a time along the path from
+$w$ to the median. At any such step denote the current donor by $w$
+and the next recipient by $x$. Removing $xw$ and $wz$ gives the
+recipient side $A$, the stationary donor side $B$ and $C$, with
+orders $a,b,k$. The vertices on the donor side of $xw$, including $C$,
+are exactly the original vertices on that side, since $C$ has not yet
+crossed this edge. They lie in a single branch at the original median.
+Every such branch has size at most $n/2$ by the adjacent transmission
+formula, strictly less for a unique median. Consequently
+\[
+ g=s(w)-s(x)=n-2(b+k)=a-b-k\ge0 ,
+\]
+with $g>0$ for the unique case. This reasoning does not require the
+intermediate recipients to be medians.
+
+\newpage
+\section{An exact finite certificate}
+A step lowers the scores on $A$ by $k$, raises those on $B$ by $k$,
+and lowers those on $C$ by $a-b=g+k$. Indeed each vertex of $C$ moves
+one step closer to every vertex of $A$ and one step farther from every
+vertex of $B$. The score of the root $z$ before this step is
+$s(w)+n-2k$.
+
+The supplemental calculation in \texttt{checks/orders.py} checks
+positivity for $4\le n\le19$ and, when $g>0$, through $n=26$.
+No admissible switch to a median is possible at smaller orders than
+four. The calculation is independent of the Lean proofs of the examples.
+Here is a full description of the test.
+
+Fix $n$. Every transmission belongs to
+$I=[n-1,n(n-1)/2]\cap\mathbb Z$. In increasing order, the $i$th
+non-self distance is at most $i$, since any shortest path passes through
+all smaller distances. For a component of order $u$ rooted at a vertex
+of ambient transmission $t$, let $F(u,t,h)$ be a lower bound on the
+change contributed by the component when every transmission in it
+drops by $h$ (possibly negative). Treat values with $t$ or $t-h$
+outside $I$ as infeasible. Use
+\begin{align*}
+ F(1,t,h)&=\frac1{t-h}-\frac1t,\\
+ F(u,t,h)&=\min_{1\le j<u}
+ \big(F(j,t+n-2j,h)+F(u-j,t,h)\big) \qquad(u>1).
+\end{align*}
+Skip infeasible candidates and mark a minimum with no candidates
+infeasible. To verify the bound, split off a branch of order $j$
+at the component root. Its root has ambient score $t+n-2j$.
+The remaining root retains its ambient score $t$. All child-subtree
+orders within the remaining rooted tree stay the same. This proves the
+bound by induction for rooted fragments whose descendant branches are
+intact. A minimizing split need not actually realize the prescribed root
+score. Allowing extra splits can only lower the minimum.
+
+For each positive $a,b,k$ of sum $n$ in the stated range with
+$g=a-b-k\ge0$ (strict when $n\ge20$), and each $t\in I$, the test
+verifies that every feasible expression
+\[
+ F(a,t,k)+F(b,t+g,-k)+F(k,t+g+n-2k,g+k)
+\]
+is positive. Multiplication by $\operatorname{lcm}(1,\ldots,n(n-1)/2)$
+makes the entire computation integral. Each real step is feasible,
+so the index rises along the whole path. Together with the examples
+this gives the stated minimum orders. The order check uses the verbal
+admissibility criterion, and both examples meet the printed one as well.
+
+\newpage
+\section{Moving every branch at the donor}
+\begin{theorem}\label{pair}
+Let $G,H$ be finite graphs on the same nontrivial vertex set, with
+$H$ connected. For a permutation $p$, compare the pair of scores at
+$v,p(v)$ in the two graphs. If neither the pair minimum nor its sum
+increases for any $v$, and some pair sum strictly decreases, then
+$\beta(H)>\beta(G)$.
+\end{theorem}
+\begin{proof}
+For old scores $a,b$ let the smaller new score be $c\le\min(a,b)$.
+All are positive. Since $(a-c)(b-c)\ge0$,
+$c(a+b-c)\le ab$. Thus
+\[
+ \frac1a+\frac1b\le\frac1c+\frac1{a+b-c}.
+\]
+The other new score is at most $a+b-c$, giving the desired comparison
+with strict inequality whenever the sum falls. Sum over $v$. Each
+vertex occurs twice by bijectivity. In this algebraic test only positivity
+of the new scores is needed. For disconnected $G$ the formal convention
+sets unreachable distances to zero. The applications use connected $G$.
+\end{proof}
+
+\paragraph{Application to a generalized graph shift.}
+Take a path $p_0=x,\ldots,p_h=w$ of length $h\ge1$. Attach a connected
+graph at each end by identifying a distinguished vertex with that end.
+There are no other identifications or edges. Let $A,K$ be the positive
+orders of the left and right attachments excluding the path vertices.
+Reattach the entire right graph at $x$, retaining the path. This is
+the proper generalized tree shift of Csikvári~\cite[Definition~2.1]{cs}
+for trees, and an instance of Nagar's graph shift~\cite[Definition~3]{nagar}.
+For a single edge out of $w$ into the attachment, this is exactly the
+switch under study. No median hypothesis is needed.
+
+Each distance between opposite attachments drops by $h$. Within an
+attachment distances stay fixed, and sums to the path stay fixed by
+reflection. Thus every off-path score strictly decreases. At vertex
+$p_i$, the old and new scores are
+\[
+ B_i + A i + K(h-i),\qquad B_i + (A+K)i,
+\]
+where $B_i=B_{h-i}$ includes path distances and the distances within
+each attachment from its distinguished vertex. Reflect the path and
+fix all other vertices. Each reflected pair has the same total and its
+absolute difference grows from $|A-K||h-2i|$ to $(A+K)|h-2i|$.
+Theorem~\ref{pair} proves strict increase.
+
+Frias et al.~\cite[Fig.~1 and Lemmas~3–4]{frias} study the reverse
+operation for pendant paths. In Theorem~\ref{family}, $w$ retains
+other branches. It is this distinction that permits a decrease.
+
+\newpage
+\section*{Scope of the checks}
+The separate Lean project checks the numbered statements with exact
+rational scores. In Theorem~\ref{family} its proof clears denominators
+and checks positivity of the resulting polynomial in $m$. A distance
+certificate on classes of interchangeable vertices connects the displayed
+scores to shortest paths in simple graphs. The order computation and the
+application of the pair test to a graph shift are separate arguments.
+The accompanying programs reconstruct the counterexamples from their
+edge lists and evaluate the order certificate with integers.
+
+\begin{thebibliography}{9}\small
+\bibitem{beauchamp} M. A. Beauchamp. An improved index of centrality.
+\emph{Behavioral Science} 10 (1965), 161–163.
+\doi{10.1002/bs.3830100205}.
+\bibitem{sab} G. Sabidussi. The centrality index of a graph.
+\emph{Psychometrika} 31 (1966), 581–603. \doi{10.1007/BF02289527}.
+\bibitem{britz} T. Britz, X. Hu, A. Islam and H. C. Tang.
+Bounds on the closeness centrality of a graph.
+\emph{Bulletin of the Malaysian Mathematical Sciences Society} 48 (2025), article 135.
+\doi{10.1007/s40840-025-01921-6}.
+\bibitem{cs} P. Csikvári. On a poset of trees.
+\emph{Combinatorica} 30 (2010), 125–137.
+\doi{10.1007/s00493-010-2516-0}.
+\bibitem{nagar} M. K. Nagar. Laplacian immanantal polynomials of a
+bipartite graph and graph shift operation (2023).
+\href{https://arxiv.org/abs/2307.15979}{arXiv:2307.15979}.
+\bibitem{frias} S. Frias, A. Galindo Silva, B. Romero and D. A. Narayan.
+Asymptotics of closeness centralities of graphs. \emph{Mathematics}
+13 (2025), article 3812. \doi{10.3390/math13233812}.
+\end{thebibliography}
+\end{document}
