@@ -79,4 +79,8 @@ def Groups : Finset ℕ → ℕ → Prop
   | S, 0 => S = ∅
   | S, k + 1 => ∃ A B, S = A ∪ B ∧ Disjoint A B ∧ Triple A ∧ Groups B k
 
+/-- An odd degree sum that becomes realizable on reducing a largest degree by one. -/
+def Side (d : V → ℕ) (S : Finset V) : Prop :=
+  ∃ r, (∑ x ∈ S, d x) = 2*r+1 ∧ ∀ x ∈ S, d x ≤ r+1
+
 end BridgeRange
