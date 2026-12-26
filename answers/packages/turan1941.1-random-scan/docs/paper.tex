@@ -1,0 +1,1199 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,mathtools}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathsf R}
+\newcommand{\B}{\mathsf B}
+\newcommand{\EX}{\mathcal E}
+\newcommand{\bone}{\mathbf1}
+\raggedbottom
+\begin{document}
+\paper{A random scan for diagonal Ramsey lower bounds}{%
+Give each edge of a complete graph a random colour and a random
+time. At its time change the colour only if doing so destroys
+a forbidden monochromatic clique and creates none. For every fixed
+$C$, this procedure yields
+\[
+ R(k,k)>\frac{\sqrt2}{e}\,2^{k/2}\bigl(k+\tfrac12\log k+C\bigr)
+\]
+for all sufficiently large $k$. The bound extends to bounded
+differences of the clique orders. The proof separates tests at
+bounded times from dependencies at later times. At bounded times
+a local calculation on a random tree has a blocking probability
+independent of the observation time. Counting the late dependencies
+requires accounting for cliques that share almost all their vertices.}
+
+\section{The lower bound}
+
+Write $R(s,t)$ for the least order forcing a red $K_s$ or a blue
+$K_t$ under every red and blue colouring of the pairs. The largest
+size guaranteed in a graph of order $n$ or its complement, in the
+problem of Grünwald recorded by Turán~\cite[§I, p.~439]{turan}, is
+$\max\{k:R(k,k)\le n\}$. All logarithms are natural.
+
+\begin{theorem}\label{main}
+For every fixed integer $a\ge0$,
+\[
+ \lim_{k\to\infty}
+ \left(\frac{e\,R(k,k+a)}{\sqrt2\,2^{(k+a/2)/2}}
+           -k-\tfrac12\log k\right)=+\infty .
+\]
+\end{theorem}
+
+On the diagonal, Erdős~\cite{erdos} counted monochromatic
+cliques in a random colouring. Spencer~\cite[Corollary 2]{spencer}
+used the local lemma to double the leading constant to $\sqrt2/e$
+in front of $k2^{k/2}$. Gu's preprint~\cite[Theorem 1.1]{gu}
+gives the expression in the abstract with
+$C=\frac12\log(2\pi)-3-\varepsilon$ for any fixed $\varepsilon>0$.
+The gain here is unbounded on the scale $2^{k/2}$. The leading
+constant and the exponential base are unchanged. For fixed positive
+$a$, the local lemma comparison appears in Bradač~\cite[(5)]{bradac}.
+His Theorem 1.5 gives a larger leading factor than the one here
+for $a\ge5$. The exact thresholds and even the existence of
+$\lim R(k,k)^{1/k}$ remain open.
+
+\subsection*{A probabilistic formulation}
+For $i=0,1$ let $k_0=k$ and $k_1=k+a$. Put
+\[
+ m_i=\binom{k_i}{2},\qquad m=m_0,\qquad
+ d_i=\binom{n-2}{k_i-2},\qquad M=\binom n2.
+\]
+A clique of type $i$ means a $k_i$-set with target colour $i$.
+It is forbidden if all of its pairs have that colour.
+Choose initial probabilities $\pi_0,\pi_1>0$ summing to one.
+The assumptions on $n,\pi_i$ are
+\begin{equation}\label{parameters}
+ n=\Theta(k2^{k/2}),\qquad \pi_i=\tfrac12+O(1/k),\qquad
+ y_i=d_i\pi_i^{m_i-1}\longrightarrow y\in(0,\infty)
+ \quad(i=0,1).
+\end{equation}
+For each pair $v$ take an independent initial colour of law $\pi$
+and an independent uniform time $\theta_v\in[0,m]$. Visit the pairs
+in increasing order of time up to a cutoff $P$. Times are distinct
+with probability one. Change a pair of colour $i$ to $1-i$ if
+\begin{enumerate}
+ \item it lies in a forbidden clique at that time, and
+ \item no clique of type $1-i$ through it has every other pair
+ of colour $1-i$.
+\end{enumerate}
+A clique in the second test is called a \emph{blocker}.
+No new forbidden clique can appear. In particular, a forbidden
+clique at any time was initially forbidden and none of its pairs
+has changed. A pair that passes its visit unchanged keeps its
+initial colour for the rest of the scan.
+
+\begin{proposition}\label{scan}
+Under \eqref{parameters} there are fixed $Q,T>0$ such that, for
+$P=T+Qk$, the scan leaves no forbidden clique with probability
+tending to one.
+\end{proposition}
+
+\begin{proof}[Deduction of Theorem~\ref{main}]
+Write $K=k+a/2$, $u=a/2$, and fix any real $C$. Take
+\[
+ n=\left\lfloor \frac{\sqrt2}{e}\,2^{K/2}
+      (K+\tfrac12\log K+C)\right\rfloor,\qquad
+ \pi_1=\frac{1+\delta}{2},\qquad
+ \delta=\frac{u\log2+2u/K}{K+1}.
+\]
+For $s=k_i=K\pm u$, Stirling's formula gives
+\[
+ \frac{\log((s-2)!)}{s-2}
+ =\log s-1+\frac{\tfrac12\log(2\pi s)-2}{s}
+      +O\left(\frac{\log s}{s^2}\right).
+\]
+Use $\log d_i=(s-2)\log n-\log((s-2)!)+O(k^2/n)$
+and $(m_i-1)/(s-2)=(s+1)/2$. Expanding
+$\log\pi_i=-\log2\pm\delta-\delta^2/2+O(k^{-3})$ yields
+\[
+ \log y_i=C+2-\tfrac12\log(2\pi)
+         +u^2\,\frac{\log2\,(2-\log2)}4+o(1)
+\]
+for either sign. Proposition~\ref{scan} gives $R(k,k+a)\ge n+1$.
+The constant $C$ is arbitrary.
+\end{proof}
+
+\subsection*{Plan of the proof}
+Call times through $T$ early. A test for a blocker at an early
+time can be explored by revealing incident cliques and following
+pairs of smaller times. On a tree, a potential blocker containing
+an unvisited pair of one colour and a permanent pair of the other
+cannot influence its other pairs. Their early colours have a
+symmetric limiting law. A Poisson calculation gives a limiting
+probability $e^{-y}$ of finding no blocker, uniformly in the
+test time. The calculation will be used simultaneously at many
+places.
+
+Suppose a clique remains forbidden at $P$. Each of its visits
+after $T$ was blocked. If the pair had no blocker at $T$, some
+later change produced a blocker. Each such change requires another
+initially forbidden clique that survived until after $T$.
+This gives a directed acyclic graph of causes. Its spanning
+tree can miss repeated causes, and early explorations can meet
+one another. Sections~\ref{geometry} and~\ref{probes} bound
+these effects before the tree sum in §\ref{sum}.
+
+The idea of assigning random weights and tracing recolourings
+to earlier cliques occurs in Kozik and Shabanov~\cite{ks}
+and Gu~\cite[§2]{gu}. Here the test against creating a new
+forbidden clique makes survival up to time $T$ necessary for
+every late cause. Taking $T$ large offsets any fixed intensity
+$y$. The count uses the original product measure throughout.
+
+
+\section{The late dependencies}\label{late}
+
+Throughout the proof of Proposition~\ref{scan}, fix a possible
+surviving colour $c$. Write $\bar c=1-c$. A pair is
+\emph{permanent} if its time exceeds $P$. A clique is
+\emph{possible} if all its permanent pairs have its target
+colour. We work on an event on which every clique has more
+than half its pairs permanent. This and the other restrictions
+on possible cliques will have probability $1-o(1)$.
+
+\subsection*{Tracing the visits}
+A surviving clique of type $c$ is a root. Use the following
+nodes, with a pair as label at every node except the root.
+Fix an arbitrary order to resolve every choice of a cause, so
+the cause is the same each time a given visit occurs in the trace.
+
+\begin{description}
+\item[$\R$ (type $c$).]
+The root has cutoff $t=P$. At any other node the label $v$ is
+a pair changed from $c$ to $\bar c$ at a time $t=\theta_v>T$.
+The clique at the node is a forbidden clique causing that
+change. It was monochromatic in $c$ through time $T$ and
+up to the visit at $t$. For each of its pairs $w$ with
+$T<\theta_w<t$ the scan found a blocker. If $w$ already had
+a blocker at $T$, request no child for it. Otherwise request a
+$\B$ child labelled by $w$. A blocker at $T$ need not be the one
+present at the visit.
+\item[$\B$ (type $\bar c$).]
+Choose a blocking clique through $w$ at its visit. Every pair
+other than $w$ that had colour $c$ at $T$ changed to $\bar c$
+strictly between $T$ and $\theta_w$. Request an $\R$ child
+for each such change. There is at least one, since $w$ had no
+blocker at $T$. Throughout the early interval the clique contains
+both the unvisited $w$ of colour $c$ and a permanent pair of
+colour $\bar c$.
+\end{description}
+
+The visits strictly decrease in time along the arcs, including
+at the root almost surely. Identifying repeated requests gives
+a finite directed acyclic graph. A changed pair labels only
+its chosen cause, and a blocked pair labels only its chosen
+blocker. No two nodes have the same label. No two nodes have
+the same clique either. A cause of type $\R$ ceases to be
+forbidden at its first change, whereas the label of a $\B$ node
+is the unique pair in that clique initially of colour $c$ that
+never changes. The opposite permanent colours distinguish the
+two types even when $a=0$.
+
+\subsection*{Truncation and repeated requests}
+Choose an integer $h\ge2$. The closure of a node consists of
+itself and all its descendants. If there are fewer than $h$
+nodes, keep the whole graph and call the root \emph{final}.
+Otherwise take a node with closure of size at least $h$ that
+has no child with such a closure. Use it as root and include
+whole child closures one by one until the union, with the root,
+has size at least $h$. This produces fewer than $2h$ nodes.
+Call the root \emph{truncated}, erase its label, and retain
+only the selected child requests there. Every other retained
+node still has all its original requests in the graph.
+
+Explore the retained graph by depth-first search along the arcs,
+making a tree arc on the first encounter with each nonroot node.
+Thus children in the tree are a subset of the requests. The
+label of each child is a pair in its parent's clique, and
+the two types alternate. A nonroot $\B$ with no tree child
+has at least one request to an already encountered $\R$.
+When that $\B$ is first encountered, at least three of its
+underlying vertices have therefore been seen. They include
+the endpoints of its own label and of a different, previously
+encountered label.
+
+For a fixed such tree and its cliques let the \emph{skeleton}
+be their union. Assign each label pair to its own node. Assign
+every remaining pair of the skeleton to one containing node,
+preferring the final root, then any $\R$ node, and using a
+fixed rule to break ties. For counts, the assignments are
+determined by the labelled cliques. Write $b_j$ for the number
+of pairs assigned to node $j$, including its label if present.
+Every assigned nonlabel pair $v$ must pass the corresponding
+test below.
+\begin{center}
+\begin{tabular}{@{}p{.23\linewidth}p{.7\linewidth}@{}}
+\toprule
+Node & Necessary test on $v$\\
+\midrule
+$\R$ with cutoff $t$, including a final root
+ & Initially $c$. If $\theta_v<t$, a blocker through $v$
+ exists at $\min(T,\theta_v)$ just before any visit there.\\[3pt]
+Nonroot $\B$ & Colour $\bar c$ at $T$.\\[3pt]
+Truncated root & Target colour initially or $\theta_v\le P$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed, any late request at a nonroot or final node that is
+absent from its tree children still uses a label assigned
+elsewhere. Every nonroot label has initial colour $c$ and
+time in $(T,P]$. A child label of an $\R$ of cutoff $t$ has
+time below $t$. We can drop the opposite time inequalities at
+$\B$ parents when taking upper bounds.
+
+\section{Geometry of possible cliques}\label{geometry}
+
+In the estimates that follow, $Q$ is fixed first, $T$ can be
+any fixed constant, and $k$ tends to infinity. Constants in
+exponential savings of the form $e^{-\gamma k}$ will be chosen
+independently of $T$. A pair means an edge variable, whereas
+a vertex means one of the $n$ points on which those pairs are
+formed. Write
+\[
+ q_i(U)=\pi_i+(1-\pi_i)U/m.
+\]
+For a given type-$i$ clique the probability of being possible
+is $q_i(P)^{m_i}$. In particular
+\begin{equation}\label{possible}
+ d_i q_i(P)^{m_i-1}=\exp(Qk+o(k)),\qquad
+ d_i q_i(T)^{m_i-1}\longrightarrow y e^T .
+\end{equation}
+
+\subsection*{The event used in the count}
+There are integers $L_0,L$ depending on $Q$ and $a$ and a constant
+$D_0$ such that the following hold simultaneously with probability
+$1-o(1)$.
+\begin{enumerate}
+\item Every clique has more than half its pairs permanent.
+\item Two distinct possible cliques either have at most $L_0$
+common vertices or have the same type and differ by at most
+$L_0$ vertices on each side. Call the latter relation
+\emph{close}.
+\item Closeness, including equality, partitions the possible
+cliques into classes. The union of the vertex sets of each
+class of type $i$ has at most $k_i+L$ vertices.
+\item Any set obtained by enlarging a possible clique by at most
+$L$ vertices contains at most $D_0 k/\log k$ pairs of time at
+most $T$.
+\end{enumerate}
+Denote this event by $\EX$.
+
+For the first assertion, a union bound gives
+$\sum_i\binom n{k_i}2^{m_i}(P/m)^{m_i/2}=o(1)$.
+The expected number of possible cliques of either type is at
+most $\exp((\log2+Q+o(1))k)$ by \eqref{possible}.
+Given the marks on a first clique, the expected number of
+possible second cliques of type $i$ meeting it in $j$ vertices
+is at most
+\[
+ \binom{k+a}j\binom n{k_i-j} q_i(P)^{m_i-\binom j2}.
+\]
+For $j\le k_i/2$, divide the second binomial by $d_i$
+and use $\binom n{k_i-j}/d_i\le2(2k_i/n)^{j-2}$
+for $j\ge2$ and large $k$. Since
+$\log n=(\log2)k/2+O(\log k)$ and
+$\log q_i(P)=-\log2+O(1/k)$, the display is at most
+$\exp(Qk+o(k)-c_0 k(j-2))$ with an absolute $c_0>0$.
+For $j>k_i/2$ use $r=k_i-j$ and
+$m_i-\binom j2=r(k_i+j-1)/2$. The bound is then at most
+$\exp(-c_0 kr+O(a\log k))$, decreasing $c_0$ if necessary.
+Taking $L_0$ large proves the claimed alternative except
+possibly different types with $r\le L_0$. In that case all
+common pairs would have to be nonpermanent, contrary to the
+first assertion. Transitivity follows since cliques close to
+a common clique share at least $k_i-2L_0>L_0$ vertices.
+
+If a vertex outside a possible clique belongs to a close
+clique, at least $k_i-L_0$ pairs from it to the first clique
+must have its target colour or time at most $P$. The probability
+for a given outside vertex is at most
+$\exp(-(\log2) k+O(\log k))$, independently at different
+outside vertices and independently of the first clique.
+Multiplying by $n$ and taking $L$ large proves the class bound.
+For the last assertion, condition on the first clique being
+possible. Its pairs independently have time at most $T$
+with probability $T/(m q_i(P))$, and the extra pairs have
+probability $T/m$. The mean is bounded in terms of $T$.
+A binomial tail bound at $D_0 k/\log k$ costs
+$\exp(-(D_0+o(1))k)$. The expected number of possible cliques
+times $O(n^L)$ is only exponential in $k$, proving the assertion.
+
+\subsection*{Multiplicity inside a class}
+Fix an order of the pairs of a set of at most $k_i+L$ vertices.
+At most $2^{L+1}-1$ distinct pairs can be first in that order
+on some $k_i$-subset. Indeed, any subset missing the first
+pair omits one of its endpoints. Branch on which one it omits,
+and induct on the number of permitted vertex omissions.
+For $\R$ nodes order the pairs changed from $c$ by visit time,
+before all others. Every nonroot $\R$ label is a first pair.
+For $\B$ nodes put the initially $c$ pairs that never change
+first. Each $\B$ label is again first. Thus the number of
+skeleton cliques per class is bounded by a constant depending
+only on $L$, with an extra allowance for the root.
+
+
+\subsection*{Cost of extra intersections}
+We record the counting estimate also for lists extended by local
+exploration. Start at a possible clique, and expose distinct possible
+cliques in an order such that each further clique contains a specified
+pair already exposed. A list has length at most $C_0 k\log k$,
+where $C_0$ can be any fixed constant. A new clique is
+\emph{fresh} if only the two endpoints of the specified pair
+have been seen. For every first encounter with a new class,
+apart from the starting clique, let $r$ be the number of old
+vertices in addition to those two. Put
+\[
+ J=\sum_{\text{new classes}}r,\qquad
+ l=J+g ,
+\]
+where $g$ counts additions to existing classes enlarging
+their vertex unions. An addition inside an existing class without enlargement will
+be called internal to the class. We only use lists with at most
+$C_1$ internal additions per class, for fixed $C_1$ depending on
+$L$. Thus the number of steps other than the start that are not
+fresh is at most $(C_1+1)l$. Each class with an internal addition
+must first have enlarged, since it starts at exactly $k_i$
+vertices.
+
+For a step of type $i$, let $f$ be the number of pairs introduced
+at that step. The geometric weight for a given choice of its
+clique is
+\begin{equation}\label{geo}
+ \frac{\pi_i^f}{d_i\pi_i^{m_i-1}} .
+\end{equation}
+The total weight for a fresh step is at most one. In early
+explorations the same estimates apply with $\pi_i$ replaced
+by $q_i(T)$. In that case a fresh step, including its
+normalization $d_iq_i(T)^{m_i-1}$, costs a bounded amount.
+The following bounds apply uniformly in the already exposed
+data. Polynomial factors may depend on the fixed parameters.
+
+\begin{enumerate}
+\item For $r\ge1$ in a new class the sum of \eqref{geo} is at
+most $\exp(-\gamma k r)$ for some absolute $\gamma>0$. In
+fact, at most $W=O(k^2\log k)$ vertices have been seen.
+The number of choices divided by $d_i$ is at most
+$\binom Wr(2k_i/n)^r$. If $r\le k_i/2$, the loss from old
+pairs is at most $\pi_i^{1-\binom{r+2}2}$.
+If $r>k_i/2$, the new clique meets each earlier clique
+in at most $L_0$ vertices, so there are only
+$O(k\log k)$ old pairs. In each case the factor
+$n^{-r}$ gives the stated estimate after these losses.
+\item In a previously encountered class the total weight is
+at most a polynomial in $k$. Indeed, select an earlier member
+and replace at most $L_0$ vertices. If $u$ of the replacement
+vertices are new to the whole list, this gives at most
+$k^{O(1)} n^u$ choices. There are at least $u(k_i-L_0)$
+new pairs. When $u\ge1$ the resulting weight is at most
+$\exp(-\gamma k)$, by decreasing $\gamma$ if necessary.
+\item Every enlargement, including one with $u=0$, has total
+weight at most $\exp(-\gamma k)$ as long as the preceding
+value of $l$ is less than $\sqrt{k}$. For $u=0$, consider a
+vertex $x$ newly incorporated into this class and the first
+clique $A$ of the class. At least $k_i-L_0$ vertices of $A$
+belong to the new clique. Only $O(\sqrt{k})$ of the pairs from
+$x$ to $A$ can have been exposed. To see this, a step outside
+the class that is not fresh contains at most $L_0$ vertices
+of $A$, and there are $O(\sqrt{k})$ such steps. The starting
+clique outside the class obeys the same intersection bound.
+The step first introducing $x$ accounts for at most $L_0$
+vertices of $A$. At most $2+J$ vertices of $A$ were seen
+before $A$ itself. Every other vertex of $A$ was introduced
+in $A$, without $x$. A fresh step cannot introduce a pair
+of old vertices, since its only such pair is the specified
+old pair. This proves the assertion, as no earlier member
+of the class contains $x$. Hence at least $k_i-O(\sqrt k)$
+new pairs are required.
+\end{enumerate}
+
+Consequently for $1\le l<\sqrt k$ the cost of the steps
+that are not fresh is at most
+\begin{equation}\label{cost}
+ \exp(-\gamma k l+O(l\log k)),
+\end{equation}
+allowing polynomial choices of positions, types, and
+intersection sizes per such step. For $l\ge\sqrt{k}$ the
+prefix first reaching this value has already gained
+$\exp(-\gamma k^{3/2})$ up to polynomial factors per step.
+Even paying $k^{O(1)}$ per remaining step costs at most
+$\exp(O(k\log^2 k))$. These are estimates for sums over
+choices of cliques at specified links. Independent marks and
+the factors for specifying the links themselves will be counted
+separately.
+
+\subsection*{Two properties of the skeleton}
+Take $h=\lceil Hk\rceil$ with $H$ fixed.
+Use any parent-before-child order on the tree to evaluate
+$J,g$ on its skeleton. First, if $l=0$ there are no nonroot
+nodes with $b_j<m_i/2$. More generally their number is
+$O(l)$, uniformly for large $k$. Indeed,
+\[
+ \sum_j(m_{i(j)}-b_j)
+ = \sum_{j\ne\mathrm{root}} (m_{i(j)}-f_j)
+ \le 2h+O(l)\max_i m_i .
+\]
+For a final root $b_{\mathrm{root}}\ge m_c-2h$ by the
+assignment rule.
+
+Second, the number of nonroot $\B$ leaves is $O(l)$, even if
+the summation order differs from the depth-first order used
+to obtain the tree. Let $b$ be the number of additions in
+previously encountered classes. This is the number of cliques
+minus the number of classes, independent of the order. The
+total number of old vertices beyond the link endpoints, summed
+over noninitial steps, is also invariant, since it equals
+\[
+ \sum_j k_{i(j)}-\left|\bigcup_j F_j\right|-2(s-1)
+\]
+for $s$ nodes with underlying vertex sets $F_j$.
+The contribution to this excess from each of the $b$ additions
+in old classes differs from $k-2$ by at most $L_0+a$.
+Thus the depth-first value of $J$ is at most $J+2(L_0+a)b$.
+The assertion follows from the lost requests described in
+§\ref{late} and $b\le (C_1+1)g$.
+In particular, writing $j_*$ for the number of nonroot $\R$
+nodes with small $b_j$ plus the number of nonroot $\B$ leaves,
+\begin{equation}\label{flags}
+ j_*\le C_2 l
+\end{equation}
+for some $C_2$ depending only on $L,L_0,a$. This still holds
+if the list is extended after the skeleton, as $l$ cannot decrease.
+
+
+\section{Blockers at bounded times}\label{probes}
+
+A \emph{probe} is an early computation at a specified pair
+of the skeleton. The required probes are of the following forms.
+\begin{enumerate}
+\item At a nonlabel $\R$ pair $v$ with $\theta_v<t$, test for
+a blocker of type $\bar c$ just before $s=\min(T,\theta_v)$.
+\item At a nonlabel $\B$ pair $v$ with $\theta_v\le T$, test
+whether its colour after the visit is $\bar c$.
+\end{enumerate}
+Here and below the test belongs to the node to which the pair
+is assigned. A truncated root has no probes. We can request
+any subset of the required probes, chosen from the skeleton
+data. We will bound the probability of these necessary tests
+together with the conditions of the witness. In particular all
+skeleton cliques of type $\R$, including a truncated one, stay
+in colour $c$ throughout the early interval.
+
+\subsection*{Queries and a comparison experiment}
+
+At an unvisited pair $v$, consider a candidate clique of type
+$i$ through $v$ if every other pair has initial colour $i$
+or time at most $T$. For an ordinary query about changing $v$
+at its visit, consider both types. At the start of the first
+kind of probe consider only type $\bar c$, and omit any clique
+containing another pair of the union of all skeleton $\R$ nodes.
+Such a clique cannot block the visit. The skeleton cliques may
+be omitted throughout this initial query. An $\R$ is excluded
+by its colour and a $\B$ has another unvisited pair of colour
+$c$. In fact each $\B$ contains both its blocked pair and at
+least one different pair changed after $T$ but before that
+blocked visit, initially of colour $c$. At a truncated $\B$
+root erasing the label leaves this property of the underlying
+clique intact.
+An initial query of the second kind is ordinary. Its pair
+belongs to no skeleton $\R$, and each incident skeleton $\B$
+has opposite colours fixed throughout the early interval. Omit
+these inert cliques too.
+
+In each candidate reached by a query with time $s$, query the
+other pairs with times strictly below $s$, at their own times.
+At these further queries omit the incident clique already
+being explored. Keep it in the data for the visit decisions.
+For an exploration in which each newly found clique meets the
+earlier pairs only in its link, this computes the required
+answer. Indeed, to decide a change one needs only cliques
+meeting the candidate condition. Earlier visits on each of
+them are included. The omitted parent clique at a recursive
+query has all its earlier visits included in its own list.
+Thus chronological evaluation computes the decisions, including
+any influence of that clique on the visits. In a blocker test
+at the top, the first incident cliques found are inert until
+$s$, since $v$ still has colour $c$ and each of them has a
+permanent pair of colour $\bar c$ on $\EX$.
+
+For comparison, use a random tree of queries. At each query,
+for each type under consideration, take independently a Poisson
+number of cliques of mean
+\[
+ \lambda_i=d_i q_i(T)^{m_i-1}.
+\]
+For each such clique use $m_i-1$ new independent pairs with
+marks conditioned to have colour $i$ initially or time at most
+$T$. Each is early with probability
+$\beta_i=T/(m q_i(T))$. Given that it is early, its initial
+colour has law $\pi$ and its time is uniform on $[0,T]$.
+All others have fixed colour $i$ during the computation.
+Recursion uses independent copies at new queries. Evaluate
+the ordinary visits chronologically as described above.
+For a top blocker test treat each first incident clique as
+inert until $s$ and test its other pairs at $s$.
+
+For bounded-size computations this experiment has a symmetric
+limit. The means $\lambda_i$ tend to $ye^T$, and the count of
+early pairs in a new clique converges to a Poisson variable of
+mean $2T$. The remaining pairs of that clique are represented
+by a permanent colour $i$. Early pairs have fair initial colours.
+Convergence for any fixed bounds on depths and list sizes is
+uniform in the input colour and time. Indeed the discrete
+offspring and colour laws converge in total variation, and the
+conditional uniform times can be coupled identically. The
+chance of all pairs of a new clique being early tends to zero.
+Only the presence of the fixed colour matters in a visit
+decision.
+
+For both the limit and all large $k$, the expected number
+of queries in generation $d$ from a starting query of time
+$s$ is at most $(C_T s)^d/d!$, where $C_T$ depends on $T,y$.
+To see this, the expected intensity of times below $s$ in the
+new cliques is bounded by
+$\sum_i\lambda_i(m_i-1)/(m q_i(T))$. Integrate successively
+over strictly decreasing times. In particular the limiting
+experiment terminates almost surely and the probability of
+reaching depth $d$ tends to zero uniformly as $d$ tends to
+infinity.
+
+In the symmetric limit a pair of fair initial colour at any
+specified early visit time has fair colour after the ordinary
+computation, by exchange of the colours. In a top blocker
+test all the early pairs of a first incident clique have this
+fair law at the observation time, including those still
+unvisited. They are independent because the first clique is
+inert and their further trees are independent. A Poisson
+number of mean $2T$ of such pairs all have the required
+colour with probability $e^{-T}$. Thus the probability of a
+blocker in this experiment is exactly
+\begin{equation}\label{blocking}
+ 1-\exp(-ye^T e^{-T})=1-e^{-y}.
+\end{equation}
+This computation takes no independence of the actual graph
+probes for granted.
+
+\subsection*{Absence of further candidates}
+
+Here is the estimate needed to use the Poisson factors
+simultaneously. Prescribe a list of distinct query pairs and
+requested types, with at most $C_0 k\log k$ queries. For a
+query of both types include each once. Condition on the marks
+on a collection of cliques on $O(k^2\log k)$ vertices including
+all queried pairs. For every request $(v,i)$ consider the
+candidate cliques through $v$ of type $i$ all of whose
+$k_i-2$ other vertices are outside this vertex set. The
+probability of having none of these candidates for any request
+is at most
+\begin{equation}\label{absent}
+ \exp\left(-\sum_{(v,i)}\lambda_i+o(1)\right).
+\end{equation}
+The error is uniform. Only ordinary independent marks outside
+the conditioned collection are used.
+
+For a proof, index the individual candidate events by $j$,
+write $p_j$ for their probabilities, and join two events if
+they use a common outside vertex. Disjoint groups with no
+joining edges depend on disjoint marks. We have
+$\sum_j p_j=\sum_{(v,i)}\lambda_i+o(1)$ since the polynomial
+number of removed vertices changes each binomial coefficient
+by a relative $2^{-\Omega(k)}$. The sum of $p_j$ over
+neighbours of any event is $2^{-\Omega(k)}$ by the same
+estimate.
+
+Also, given any one event, the expected number of other
+neighbouring events is $2^{-\Omega(k)}$. To check this for
+a second request of type $i$, suppose the events share $r\ge1$
+outside vertices. At most $\binom{r+2}2-1$ of the conditions
+on pairs for the second event are shared. For
+$r\le k_i/2$, division by $\lambda_i$ gives the upper bound
+\[
+ \binom{k+a}r (2k_i/n)^r q_i(T)^{1-\binom{r+2}2}
+       \le \exp(-\gamma kr).
+\]
+For $r>k_i/2$ put $u=k_i-2-r$. When $u\ge1$, the factor for
+the choices is at most $k^{O(a+u)} n^u$ and at least
+$u(k_i+r+1)/2$ conditions are new. This costs
+$\exp(-\gamma ku+O(a\log k))$. At $u=0$, different initial
+links require at least $k_i-2$ new conditions, as the outside
+vertices exclude all initial link endpoints. Equal links and
+equal types would duplicate the event. With equal links and
+different types the common pairs must all be early, giving a
+conditional factor at most $(O(T/m))^{\Omega(k^2)}$.
+These arguments permit reducing the absolute $\gamma>0$.
+Summing over requests still gives an exponential saving.
+
+For clarity, the elementary probability inequality used here
+does not require the two colours to be ordered. For events
+$A_j$ on independent coordinates with the indicated dependency
+graph, assume $\max_j p_j\le1/8$ and each neighbour sum is
+at most $1/8$. For any set $S$ omitting $j$ write
+$D_S=\bigcap_{r\in S}\overline{A_r}$. Then
+$\Prob(A_j\mid D_S)\le2p_j$ by induction on $|S|$.
+Indeed, retain only the nonneighbours in $S$, obtaining
+$S'$. If neighbours were removed, the induction hypothesis
+and a union bound give
+$\Prob(D_S\mid D_{S'})\ge 1-2/8$, while
+$A_j$ is independent of $D_{S'}$. This induction also gives
+positivity of the conditioning events. The same argument
+for $A_j\cap A_r$, using the union of the neighbourhoods,
+gives the factor $2$ when conditioning on events avoiding
+both indices. Therefore
+\[
+ \Prob(A_j\mid D_S)
+ \ge p_j-2\sum_{r\in S\setminus S'}\Prob(A_j\cap A_r),
+\]
+by subtracting the neighbours under conditioning on $D_{S'}$
+and bounding the denominator by one. Multiply the conditional
+avoidance probabilities in any order and use $1-x\le e^{-x}$.
+The sum of the intersection terms is $o(1)$ by the preceding
+estimates, proving \eqref{absent}.
+
+
+\subsection*{A uniform bound for the probe tests}
+
+Set $\alpha=e^{-y}/2$. Fix any $\eta>0$ smaller than
+$\min(\alpha,1/(20T))$. Use a factor $1-\alpha$ for each
+requested $\R$ probe. For a requested $\B$ probe use a factor
+$w(\theta_v,\chi_v)$ in $[\eta/2,1]$, with $\chi_v$ its initial
+colour, such that
+\begin{equation}\label{w}
+ \sum_i\pi_i w(s,i)\le\tfrac12+\eta
+ \qquad (0\le s\le T).
+\end{equation}
+For instance take the probability in the limiting ordinary
+experiment of ending in $\bar c$ given input $(s,i)$, add
+$3\eta/4$, and truncate at one.
+This satisfies \eqref{w} for all large $k$ by symmetry. Write $W$ for the product of
+the requested factors.
+
+Here is the precise use of the comparison. Fix a labelled
+skeleton tree with $s<2h$ nodes, a choice of colour and root
+type, and the marks on its union. The cliques themselves will
+be summed over with the weights \eqref{geo}. Request at most
+$C_3 k\log k$ probes in a fixed order determined by the skeleton
+data, with $C_3$ fixed. The necessary probe conditions on
+$\EX$ can be covered by lists of further cliques extending the
+skeleton as follows.
+\begin{itemize}
+\item The fresh parts of ordinary, uninterrupted explorations
+contribute at most $W\,e^{o(1)}$, with a single uniform $o(1)$
+for the entire list.
+\item With $l$ computed on the extended list, exceptional
+explorations cost an additional factor at most
+$\exp(o(k)l)$ for $1\le l<\sqrt k$ before the geometric
+savings on the steps that are not fresh. At $l=0$ there are
+no exceptions. At $l\ge\sqrt k$ an upper bound of
+$\exp(O(k\log^2 k))$ suffices for all factors here.
+\end{itemize}
+In particular, after summation over the geometric choices
+in the skeleton and its extensions, the cost for a specified
+$l$ in $1\le l<\sqrt k$ is at most
+$W\exp(-\gamma k l/2)$ for large $k$, and the total cost at
+$l\ge\sqrt k$ is at most $\exp(-\Omega(k^{3/2}))$. The factors
+for the starting clique, labels and marks on the skeleton
+are separate. More explicitly, when those marks vary over
+different embeddings, the stated factors hold inside the
+integrals over their specified values. They will be integrated
+using uniform bounds in §\ref{sum}.
+
+We give the details of the cover, including how to use the
+last statement when a clique intersects the preceding data.
+
+\paragraph{Bounded explorations.}
+Fix a depth cap $d$ and a list cap $D$. Accept a test without
+further checks if it reaches depth $d$, a query finds at least
+$D$ cliques, or a new clique has at least $D$ early pairs
+other than the link. With these conventions a probe uses at
+most a fixed number $B_0$ of queries and cliques. When
+discovering a new clique require freshness relative to the
+entire list, including other probes. If a step is not fresh,
+interrupt the probe as detailed below.
+
+At each completed query with fewer than $D$ cliques, record
+all its responses. A list of $b$ fresh cliques of type $i$
+has at most $d_i^b/b!$ choices, using a fixed order to list
+them. Its probability on the fresh pairs is $q_i(T)^{b(m_i-1)}$,
+with exactly the conditional distribution of marks of the
+comparison experiment. Require also the absence of all
+external candidates at that query in the sense of
+\eqref{absent}, using the vertices of the \emph{entire}
+revealed list for the exclusion. This is necessary even if
+later choices depend on the answer. To see the probability
+bound, fix all choices first, condition on the marks that
+they expose, then apply \eqref{absent}. Each checked query
+uses a distinct link. A recursive request uses a fresh pair
+in its parent, and the initial request pairs are distinct.
+The signs contemplated at the initial $\R$ queries allow
+all the external candidates.
+
+Thus the contribution to the sum over positive lists, with
+their external absence tests, is bounded by the Poisson
+weights $\exp(-\lambda_i)\lambda_i^b/b!$ at every completed
+query, up to the single factor $e^{o(1)}$. At the list cap
+one may record just $D$ positive cliques and impose no
+absence there, at cost at most $(\lambda_0+\lambda_1)^D/D!$.
+If the cap for early pairs is reached in a list of fewer
+than $D$ cliques, record the entire list with its absence
+test before stopping.
+
+Choose $d$ large enough that reaching depth $d$ in the
+comparison costs less than $\eta/16$ by the factorial bound.
+Then choose $D$ large. The number of possible query positions
+at this fixed depth bound is polynomial in $D$. The cost
+at the list cap and the tail for $D$ early pairs in a new
+clique, whose mean is bounded, both decay faster than any
+inverse polynomial in $D$. In the comparison the costs of
+all preceding completed responses sum to at most one before
+a cap is hit. Hence the aggregate of these extra terms can
+be made less than $\eta/16$. By the uniform convergence
+of bounded explorations, the weights for an uninterrupted
+test, including acceptances at the caps, are bounded above
+by its specified factor for large $k$. This proves the first
+part of the comparison on using independent new marks in
+the sum and applying \eqref{absent} once. The same estimate
+applies to any collection of uninterrupted tests interspersed
+with exceptional ones. Restrictions on the choices of fresh
+vertices can always be dropped for this upper bound.
+
+\paragraph{Interruptions.}
+A collision with an additional old vertex is charged at its
+first occurrence in a probe. All cliques discovered up to it
+in the probe can be recorded as positive candidates only,
+with no absence requirements. At a query with many responses
+one can stop on finding $D$ fresh responses, or stop at the
+first collision before that. In particular, one need never
+record an unbounded list at a single query. Use the following
+rules.
+\begin{enumerate}
+\item At a recursive query the queried pair has a new endpoint
+from the clique in which it was discovered. No other earlier
+clique except that parent contains the pair, since within the
+probe all preceding steps were fresh and the pair has not
+been queried. A distinct candidate that is not fresh is
+recorded and ends the probe.
+\item At an initial $\B$ query one can skip the test if its
+pair is contained in an earlier collision clique, or if both
+endpoints belong to the vertex union of any earlier class
+of size at least two. A new candidate contained in an
+existing class union could only arise in this situation.
+At an initial $\R$ query one can skip the test if an earlier
+collision clique contains its pair and no other pair of the
+union of the skeleton $\R$ nodes.
+\item Otherwise, at an initial query record a distinct new
+candidate on a collision and end the probe. A previously
+listed candidate cannot intervene. Skeleton cliques were
+excluded for the reasons above, previous fresh responses
+meet the skeleton in at most their queried pair, and any
+relevant earlier collision clique was covered by the
+skipping rules.
+\end{enumerate}
+
+Every candidate link has time at most $P$. It is either a
+pair tested at a skeleton node or an earlier pair reached by
+recursion. Hence every recorded candidate is possible on $\EX$. The bound
+on internal additions required for \eqref{cost} holds for
+these extended lists. An internal addition at a recursive
+query would need a previously formed class containing the
+new endpoint from this probe. Any class formed inside the
+probe up to the first collision is a singleton, with no
+room for a distinct internal addition. The rule for an
+initial $\B$ query excludes internal additions there. At an
+initial $\R$ query the recorded clique has exactly one pair
+from the union of the skeleton $\R$ nodes. This pair is
+therefore first for an ordering putting all those pairs
+before the others. These initial query pairs are distinct,
+so the first-pair bound in §\ref{geometry} applies within
+each class. Together with the skeleton bound this supplies
+$C_1$ independent of $T$ and the caps.
+
+For completeness, an interrupted probe with a recorded
+collision has only $k^{O(1)}$ overhead apart from the cost
+of that collision. It has boundedly many positive fresh
+responses, each costing at most $\max_i\lambda_i$ after
+summing over cliques. One may specify recursive links by
+positions among at most $\max_i m_i$ pairs. For the collision
+itself require only the candidate condition on the $f$ new
+pairs, at cost $q_i(T)^f$. This is exactly \eqref{geo} with
+$q_i(T)$ and the bounded normalization restored. All
+restrictions on old marks from that step may be dropped.
+The missing test factor costs at most $2/\eta$.
+There are $O(l)$ such probes, and at most one initial $\R$
+test skipped per earlier collision clique. Each class with
+at least two members has had an enlargement. Charge skipped
+initial $\B$ tests to the unions of these classes and to
+individual earlier collision cliques, including singleton
+classes. By part 4 of $\EX$ the total number skipped is at
+most $O(lk/\log k)$, as their input pairs are early.
+They cost at most $(2/\eta)^{O(lk/\log k)}$. Even choosing
+these skipped positions arbitrarily among $O(k\log k)$
+requests costs only $\exp(o(k)l)$ for $l\ge1$. Indeed, for
+$r=O(k\log k)$ and $b=O(lk/\log k)$ the binomial sum up
+to $b$ is bounded by
+$\exp(O(lk\log\log k/\log k))$, using $2^r$ if $b>r/2$.
+
+Here is a way to organize the sums. Fix the labelled tree,
+the skeleton placements and their marks. Prescribe the
+exceptional positions among the requested probes and the
+kinds of their collisions. For each complete history factor
+out the single $e^{o(1)}$ from \eqref{absent} and attach its
+remaining Poisson exponentials to the completed queries.
+All remaining summands are nonnegative products of factors
+on successively introduced marks. Induct backwards over the
+probes. Given any preceding history, bound the sum over
+continuations by the product of their prescribed bounds.
+For the next probe this leaves a sum over fresh choices with
+their conditional mark laws and the specified answer at its
+fixed input time. For an interruption use the uniform
+collision bound regardless of old marks. The empty continuation
+costs one. Only continuations admitting the prescribed
+intersection pattern need be included, and restrictions on
+fresh choices can be dropped after bounding their continuations.
+This induction concerns sums of positive records with the
+absence factors attached. It never conditions future fresh
+marks on past absence events. The sizes of the partial lists
+are at most $C_0 k\log k$ for fixed $C_0$. The remaining
+geometric sums obey \eqref{cost}, proving the comparison.
+
+
+\section{Summing the late witnesses}\label{sum}
+
+We bound the probability that a retained witness exists
+on $\EX$. In this section constants implicit in $O(\cdot)$
+may depend on the fixed parameters. We give the order in which
+the parameters are chosen at the end.
+
+\subsection*{Tree and placement factors}
+Use plane rooted trees with a factor $1/r!$ at a node with
+$r$ children. This counts all the orders of the distinct
+children with total weight one. The depth-first order used
+to extract the tree need not agree with this plane order.
+The invariant estimate \eqref{flags} permits every ordering.
+At the root of type $i$, the choice of a clique and the baseline
+probability for its pairs give
+\[
+ \binom n{k_i}\pi_i^{m_i}= \frac{M\pi_i y_i}{m_i}.
+\]
+For each link, choose one of at most $\max_i m_i$ pairs in
+the parent. If the child of type $i$ introduces $f$ new
+pairs, the corresponding baseline is $\pi_i^f$. Sum this
+using \eqref{geo}, with normalization $y_i$. Independently
+there is integration $dt/m$ for its label time $t\in(T,P]$.
+The ratio $\max_i m_i/m$ is bounded.
+
+To justify the baselines, give each distinct exposed skeleton
+pair the initial-colour factor $\pi_i$ of the first clique in
+which it occurs. In the actual tests use the type of its
+assigned node, and use $\pi_c$ on every label. Changing these
+factors costs at most
+\[
+ (1+O(1/k))^{\,O(s+l\max_i m_i)} .
+\]
+For a sharper bound needed when a large intersection occurs,
+note that pairs reassigned within a class have identical
+target colour. A reassignment to a different type can only
+use a pair in the intersection of different classes.
+The total number of such pairs is at most
+\begin{equation}\label{cross}
+ O(s)+O(l s).
+\end{equation}
+Indeed, at a fresh addition the only old pair is its link.
+Every other addition meets the earlier members of different
+classes in at most $\binom{L_0}2$ pairs per member. Label
+factors themselves affect at most $s$ pairs.
+Since $s<2h=O(k)$ the ratio is at most $\exp(O(1+l))$,
+absorbed by a constant at the root and by \eqref{cost}.
+
+A truncated root has at most the additional factor
+$(q_i(P)/\pi_i)^{m_i}\le e^{2P}$ for large $k$. For an
+assigned nonlabel $\R$ pair at cutoff $t$, choosing its time
+and including the blocker probe costs at most
+\[
+ 1-\alpha t/m
+\]
+relative to its baseline. For an assigned nonlabel $\B$
+pair, if early, use \eqref{w} averaged over its initial
+colour. Including later pairs the factor relative to
+$\pi_{\bar c}$ is at most
+\[
+ 1-T/m+\frac{T}{m}\frac{1/2+\eta}{\pi_{\bar c}} .
+\]
+Over $m_{\bar c}$ such pairs this costs at most $e$ for all
+large $k$. Here the actual tests at $\B$ pairs of time
+larger than $T$ require the initial colour $\bar c$.
+The probability bounds at $\R$ and $\B$ use disjoint
+assigned marks. The probe comparison justifies their product
+inside the sum uniformly in the fixed marks, even though the
+actual probe events may depend on the same outside marks.
+
+\subsection*{Why the cap on the number of probes suffices}
+First make a crude count with no early probes. Retain the
+required colour for each $\R$ pair and allow either initial
+colour at early $\B$ pairs. The latter costs at most
+$\exp(O(T))$ per node relative to baseline. Bound each
+label time integral by $P$. There are at most $4^s$ plane
+trees of size $s$ by their traversal words, and all other
+factors, including choices of node types and size, give
+a total upper bound $\exp(O(k\log k))$ using
+§\ref{geometry}. The same estimate applies with the
+probe comparison and its factors at most one. The contribution
+of $l\ge\sqrt k$ is negligible even with the crude count,
+as $k\log^2 k=o(k^{3/2})$.
+
+If at least $A k\log k$ initial $\B$ queries are required,
+use the crude count and the tail for the number of early
+$\B$ pairs. Under its relative weights an assigned nonlabel
+$\B$ pair is early with probability
+$(T/m)/q_{\bar c}(T)=O(1/m)$, independently in this count.
+The mean is $O(k)$, and the tail above $A k\log k$ costs
+$\exp(-\Omega(k\log k\log\log k))$. For more than
+$A k\log k$ initial $\R$ probes retain just the first
+$\lceil A k\log k\rceil$ in a fixed order, using no $\B$
+probes. The factor $(1-\alpha)^{\lceil A k\log k\rceil}$
+beats the crude bound if $A$ is large enough. The coefficient
+of $k\log k$ in the crude count can be chosen independently
+of $A$, since the time ranges give $P^{s-1}$ and the
+small-$l$ geometric cost after the probe comparison is summable
+for every fixed $A$. In all other cases request all probes
+with $C_3=2A+2$. The choice of a subset in this argument
+depends only on the skeleton marks. Any resulting restrictions
+on those marks may be dropped after applying the common
+upper factors.
+
+\subsection*{The resulting weights}
+Set $\sigma=\alpha/4$. If $b_j\ge m_i/2$ at a nonroot
+$\R$, then for large $k$ the assigned nonlabel factors give
+\[
+ (1-\alpha t/m)^{b_j-1}\le e^{-\sigma t}.
+\]
+The same bound at $t=P$ holds for a final root, since it
+has at least $m_c-2h$ assigned pairs. At a nonroot $\R$
+with $b_j<m_i/2$ use the bound one instead. A nonroot
+$\B$ must have at least one child unless counted in $j_*$
+in \eqref{flags}. There is a constant $\xi>0$ depending
+only on $L,L_0,a$ such that each of these exceptional nodes
+can be charged a factor $e^{-\xi k}$. To see this, fix
+their positions in the tree. For $l=0$ none are possible,
+and otherwise use
+\[
+ \sum_{\substack{1\le l<\sqrt k\\ C_2 l\ge j_*}}
+ \exp(-\gamma k l/2+O(1+l))
+ \ \le\ O(1)\, e^{-\xi k j_*}
+\]
+with, for example, $\xi=\gamma/(8(1+C_2))$. This also
+accounts for \eqref{cross}. The small-$l$ estimates are
+uniform in all other choices. In applying them one may
+first prescribe the positions and sizes of the nonfresh
+steps (polynomially many choices per step), bound their
+geometric sums, and integrate the assigned marks with the
+same bounds at every remaining embedding. The positions of
+the exceptional nodes themselves will be summed by allowing
+the alternative weights below.
+
+Thus, apart from a fixed factor and $M$ at the root,
+let $D$ be a fixed constant large enough to include $y_i$,
+the label-choice ratio and the factor $e$ at $\B$ nodes.
+It can be taken to be $10(1+y)$. Use the following weights
+for nonroot nodes, always with a further factor $1/r!$ for
+$r$ ordered children.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Node & Weight & Child restrictions\\
+\midrule
+$\R$ & $D(e^{-\sigma t}+e^{-\xi k})\,dt$
+    & $\B$ children have times in $(T,t)$\\
+$\B$ & $D\,dt$ & at least one $\R$ child\\
+$\B$ leaf & $D e^{-\xi k}\,dt$ & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+All times are in $(T,P]$. For an $\R$ child of a $\B$
+we have dropped the time inequality. The inequalities retained
+in the table use the actual parent and child labels.
+
+\subsection*{An exponential moment}
+Give each nonroot node an additional factor two. Let $U_j$
+bound the sum at an $\R$ child with at most $j$ levels
+including that child, integrating its time. Let $V_j$ bound
+the density with respect to time at a $\B$ child with at
+most $j$ levels. Starting at $U_0=V_0=0$, it suffices to use
+\begin{align}
+ U_{j+1}
+ &=2D\int_T^P
+       \bigl(e^{-\sigma t}+e^{-\xi k}\bigr)
+          \exp\bigl((t-T)V_j\bigr)\,dt, \label{seriesR}\\
+ V_{j+1}
+ &=2D\bigl(\exp(U_j)-1+e^{-\xi k}\bigr).\label{seriesB}
+\end{align}
+Indeed $\sum_{r\ge0}x^r/r!=e^x$ accounts for the ordered
+children, with the empty choice separated at a $\B$.
+The finite trees under consideration need depth at most $2h$.
+
+Choose $Q>1$ with $\sigma Q/2>\log2$, then choose $H$
+so that $H\log2>\log2+3Q$. The class and intersection
+estimates fix $\xi$ independently of $T$. Choose
+\[
+ 0<v<\min(\sigma/2,\xi/(2Q),1),\qquad
+ u>0\quad\text{with}\quad 2D(e^u-1)<v/2 .
+\]
+Choose $T$ large enough that
+$(4D/\sigma)e^{-\sigma T/2}<u/2$. All early-exploration
+parameters can be fixed after $T$. For large $k$ induction
+gives $U_j\le u$ and $V_j\le v$ for all $j$. The bound for
+\eqref{seriesB} follows directly. For \eqref{seriesR} use
+\[
+ U_{j+1}\le (4D/\sigma)e^{-\sigma T/2}
+                      +2D Qk\,e^{-\xi k/2}\le u .
+\]
+The cutoff $P=T+Qk$ is below $m$ for large $k$.
+
+For the final root the total contribution is therefore at most
+\[
+ O(M)\,e^{-\sigma P}\exp(Qk v)=o(1)
+\]
+since $\log M=(\log2+o(1))k$. For a truncated root the
+children have total weight at most $\exp(Qk v)$ at type
+$\R$ and $\exp(u)$ at type $\B$. There are at least
+$h-1$ nonroot nodes, so undoing the exponential moment gives
+at most
+\[
+ O(M)\,2^{1-h} e^{2P}\bigl(e^{Qk v}+e^u\bigr)=o(1).
+\]
+Adding the negligible contributions discarded in the crude
+count and the probability of $\EX^c$ proves
+Proposition~\ref{scan} for either surviving colour.
+
+
+\section{Finite counting and the formal statements}\label{formal}
+
+One can express the probability estimate as a bound on a finite
+sum without making any late visits. For $n,k,a$ as in the proof
+of Theorem~\ref{main}, a sample consists of the initial colours,
+a division of the pairs into the intervals $[0,T)$, $[T,P)$,
+$[P,m]$, and a permutation of the pairs. In each interval
+use the order induced by this permutation. Use the product of
+the colour probabilities and interval probabilities as weights
+and divide by the sum of weights. This is the law of the data
+needed here. Indeed, conditional on the interval assignments,
+the induced orders are independent and uniform, as seen by
+interleaving fixed orders in all possible ways. Comparisons
+with endpoints of intervals are immaterial under the continuous
+law. Integer ranks use strict cutoffs, with the first rank of
+each interval included in that interval.
+
+Count a sample outside $\EX$ once. Inside $\EX$ count the
+following fragments, summed over the two choices of $c$.
+Each fragment specifies a final or truncated root, distinct
+nonroot labels, their cliques and the types of the nodes. Use
+the size conditions of §\ref{late} and require distinct
+possible cliques. Each label belongs to its own clique, has
+initial colour $c$ and lies in the late interval. It must
+have the least time among the labels of the same type in
+that clique. For each nonroot node there must be a possible
+parent of the opposite type containing its label with strictly
+larger cutoff, taking the root cutoff to be $P$. Each nonroot
+$\B$ must contain an earlier $\R$ label. Require every $\R$
+to have colour $c$ initially and at $T$, and every $\B$ to
+have distinct late pairs initially of colour $c$ as in
+§\ref{probes}. For each pair that is not a label, apply the
+table of §\ref{late} wherever the pair occurs. These tests use
+the early scan alone. The deterministic trace passes them,
+since repeated requests have labels in the retained set
+whenever the parent is required to keep all its children.
+
+Conversely the upper count of §§\ref{geometry}–\ref{sum}
+applies to \emph{all} fragments passing these tests. Take
+every allowed parent link, directing it towards the earlier
+label. Every node is reachable from the root, as is seen by
+following possible parents to strictly later cutoffs until
+the root is reached. Depth-first search therefore gives the
+same bound on $\B$ leaves. Within each type use the order
+putting its labels first in time order to apply the
+multiplicity estimate. Summing trees can overcount a
+fragment, but cannot miss one. Thus for $h=Hk$, $H$ integral,
+the weighted average is bounded by
+\begin{equation}\label{enumeration}
+ o(1)+O(M)\left(
+  e^{-\sigma P+Qk V_{2h}}+
+  2^{1-h}e^{2P}\big(e^{Qk V_{2h}}+e^{U_{2h}}\big)\right).
+\end{equation}
+This estimate precedes any choice of $T$ large enough to
+make the series subcritical. It holds for every fixed $T>0$
+with the same $D,\sigma,\xi$, with $L_0,L,D_0$ as in $\EX$
+and rounding the early-pair cap upwards. It also holds for
+every fixed $Q,H$ satisfying the displayed lower bounds on
+them. For $Q$ or $H$ enlarged, choose the geometric constants
+before choosing $T$.
+
+The accompanying Lean project proves the visit rule,
+preservation of initially absent cliques, extraction and
+truncation of a passing fragment, and the finite criterion
+that an average below one gives an avoiding colouring.
+It verifies the first-pair bound, the old-vertex identity,
+the local avoidance inequality, the Poisson generating
+function calculation, and the bounds on the integral
+recursion. The formal limit theorem for every sequence of
+forcing orders has \texttt{Enumeration} as an explicit
+hypothesis. This is \eqref{enumeration} with $e^{2k}$ in
+place of $M$, and $2$ in place of $\log 2$ in the lower
+bounds on $\sigma Q/2$ and $H\log2-3Q$. It uses $k$ in
+place of $K$ in the additive factor in the floor for $n$,
+absorbing the bounded difference in $C$. The estimates
+of the intensities, the geometry and summation of the
+exploration histories used to establish
+\eqref{enumeration} rely on the written proof.
+
+\begin{thebibliography}{9}
+\bibitem{bradac}
+D.~Bradač.
+Off-diagonal Ramsey numbers.
+Preprint, 2026. \arxiv{2605.28793v3}.
+
+\bibitem{erdos}
+P.~Erdős.
+Some remarks on the theory of graphs.
+\emph{Bulletin of the American Mathematical Society} 53 (1947), 292–294.
+\doi{10.1090/S0002-9904-1947-08785-1}.
+
+\bibitem{gu}
+Q.~Gu.
+Upper and lower bounds for diagonal Ramsey numbers.
+Preprint, 2026. \doi{10.5281/zenodo.25225793}.
+
+\bibitem{ks}
+J.~Kozik and D.~Shabanov.
+Improved algorithms for colorings of simple hypergraphs and applications.
+\emph{Journal of Combinatorial Theory, Series B} 116 (2016), 312–332.
+\doi{10.1016/j.jctb.2015.09.004}.
+
+\bibitem{spencer}
+J.~Spencer.
+Ramsey's theorem: A new lower bound.
+\emph{Journal of Combinatorial Theory, Series A} 18 (1975), 108–115.
+\doi{10.1016/0097-3165(75)90071-0}.
+
+\bibitem{turan}
+P.~Turán.
+Egy gráfelméleti szélsőértékfeladatról.
+\emph{Matematikai és Fizikai Lapok} 48 (1941), 436–452.
+\href{https://real-j.mtak.hu/7297/}{Journal archive}.
+\end{thebibliography}
+\end{document}
