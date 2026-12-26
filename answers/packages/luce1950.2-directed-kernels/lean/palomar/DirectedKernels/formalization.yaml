@@ -1,0 +1,221 @@
+version: v0.4
+project:
+  name: Sparse directed networks with short positive returns
+  description: Luce requires a positive walk for every ordered pair, including each return. In the expansion
+    of a strongly connected directed multigraph of positive excess r, a diameter budget s below the order
+    can be tested after capping every link length at s+1 for s positive. The same tests decide exact diameter
+    with cutoff s+2. When every link has length at least a ≥ 2, the diameter is at most L−(r−1)a−2 for
+    total length L. Every m-vertex digraph of positive diameter at most three has at least 2m−3 arcs.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.SI
+  msc2020:
+  - 05C20
+  - 05C12
+  - 05C35
+  - 05C30
+sources:
+- title: Sparse directed networks with short positive returns
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: Connectivity and generalized cliques in sociometric group structure
+  authors:
+  - R. Duncan Luce
+  id: https://doi.org/10.1007/BF02289199
+  location: Section 2, pp. 172–175, and Section 6, Lemmas 3, 4 and 9
+  relationship: background
+  note: Positive self distances, the prescribed arc count and questions on the structure of the networks.
+- title: Asymptotic enumeration of strongly connected digraphs by vertices and edges
+  authors:
+  - Xavier Pérez-Giménez
+  - Nicholas Wormald
+  id: https://doi.org/10.1002/rsa.20416
+  location: Section 5, pp. 19–20 of arXiv:1005.1285v3
+  relationship: background
+  note: Suppressing vertices of indegree and outdegree one and bounding the size of the heart.
+- title: On the Aα spectral radius of strongly connected digraphs
+  authors:
+  - Weige Xi
+  - Ligong Wang
+  id: https://doi.org/10.7153/oam-2022-16-67
+  location: Section 1, p. 1006
+  relationship: background
+  note: The infinity and theta forms of excess one.
+- title: On the diameter of a strongly connected graph
+  authors:
+  - M. K. Gol’dberg
+  id: https://www.mathnet.ru/eng/dan32591
+  location: Equation (2), p. 767, and Figure 1, p. 768
+  relationship: background
+  note: Ordinary diameter inequality and a flower meeting the positive return constraint with fewer arcs
+    than the proposed minimum.
+- title: Upper and lower bounds for graph-diameter problems with application to record allocation
+  authors:
+  - D. S. Hirschberg
+  - C. K. Wong
+  id: https://doi.org/10.1016/0095-8956(79)90042-X
+  location: Theorems 1 and 2 and Corollary 3
+  relationship: background
+  note: The ordinary diameter problem and flower bounds.
+related_formalizations: []
+status:
+  scope: The proofs establish the positive walk tests on expansions, order and size identities, the omitted-link
+    argument, truncation, monotonicity, the uniform long-link bound, the exact-diameter tests and the
+    diameter-three lower bound. The manuscript supplies suppression of an arbitrary strong digraph, sharp
+    examples, the classification of equality at three, minimization criteria and the counting arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about an hour
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - The general test starts from endpoint maps and integral lengths of a heart. Valid points are branches
+    and strict interior positions. Legality prevents loops and repeated arcs in the expansion. The walk
+    results require only positive lengths, and the size bound uses the total degree hypothesis.
+  - The diameter-three result uses outgoing neighbor sets directly. The proof allows loops. The manuscript
+    describes the loopless equality cases.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The Solution and its helper declarations use the standard Lean axioms. The proof audit and export
+    replay with Lean, Nanoda and verified Con-Ron check the formal targets. Independent Python programs
+    use positive-distance searches and Boolean reachability on small digraphs. The manuscript and theorem
+    correspondence remain subject to mathematical review.
+alignment:
+  namespace: DirectedKernelsChallenge
+  statements:
+  - source: Lemma 1, decomposition
+    lean: DirectedKernelsChallenge.decompose
+    module: DirectedKernels.Solution
+    status: proved
+    note: Every walk is a direct interior segment or splits at branches into an initial segment, a route
+      and a final segment.
+  - source: Theorem 2, choice of route
+    lean: DirectedKernelsChallenge.simplify
+    module: DirectedKernels.Solution
+    status: proved
+    note: Erasing repetitions of a branch gives a route of no greater cost.
+  - source: Theorem 2, legality
+    lean: DirectedKernelsChallenge.cap_legal
+    module: DirectedKernels.Solution
+    status: proved
+    note: Truncating at a positive saving plus one preserves the unit links.
+  - source: Lemma 1
+    lean: DirectedKernelsChallenge.metric
+    module: DirectedKernels.Solution
+    status: proved
+    note: For positive lengths the tests are equivalent to positive walks under the stated bound.
+  - source: Theorem 2, omitted sum
+    lean: DirectedKernelsChallenge.capped_sum
+    module: DirectedKernels.Solution
+    status: proved
+    note: The required sum plus credit persists under capping at s+1.
+  - source: Equation (1), order
+    lean: DirectedKernelsChallenge.parameters
+    module: DirectedKernels.Solution
+    status: proved
+    note: The sum of link lengths equals the order plus the excess.
+  - source: Equation (1), sizes
+    lean: DirectedKernelsChallenge.heart_size
+    module: DirectedKernels.Solution
+    status: proved
+    note: Counting incidences bounds the number of branches by 2r and links by 3r.
+  - source: Theorem 2, template size
+    lean: DirectedKernelsChallenge.cap_size
+    module: DirectedKernels.Solution
+    status: proved
+    note: At most 3r(s+1) arcs occur after capping.
+  - source: Equation (2)
+    lean: DirectedKernelsChallenge.omitted
+    module: DirectedKernels.Solution
+    status: proved
+    note: A simple route avoids forced links. The remaining complement gives the length partition and
+      cardinality bound.
+  - source: Theorem 2, stretching
+    lean: DirectedKernelsChallenge.monotone
+    module: DirectedKernels.Solution
+    status: proved
+    note: Lengthening with all unit links preserved maintains the diameter criterion at the corresponding
+      order.
+  - source: Theorem 2, truncation
+    lean: DirectedKernelsChallenge.truncation
+    module: DirectedKernels.Solution
+    status: proved
+    note: With positive saving s, capping at s+1 preserves the criterion in both directions.
+  - source: Proposition 4, bound
+    lean: DirectedKernelsChallenge.long_bound
+    module: DirectedKernels.Solution
+    status: proved
+    note: For positive excess, minimum length a at least two gives a reserve of (r−1)a+2.
+  - source: Proposition 4, prescribed count
+    lean: DirectedKernelsChallenge.all_long
+    module: DirectedKernels.Solution
+    status: proved
+    note: When every link is long, the diameter plus twice the excess fits within the total length.
+  - source: Theorem 8, obstruction
+    lean: DirectedKernelsChallenge.failure
+    module: DirectedKernels.Solution
+    status: proved
+    note: Failure gives an omitted sum and credit below the threshold, with a lower bound on their cardinality
+      expression.
+  - source: Positive diameter, p. 1
+    lean: DirectedKernelsChallenge.ceiling
+    module: DirectedKernels.Solution
+    status: proved
+    note: Every strong expansion admits positive walks bounded by its order.
+  - source: Theorem 2
+    lean: DirectedKernelsChallenge.classification
+    module: DirectedKernels.Solution
+    status: proved
+    note: At order n+s the positive walk bound n is equivalent to tests on the capped heart.
+  - source: Exact diameter, p. 4
+    lean: DirectedKernelsChallenge.exact_classification
+    module: DirectedKernels.Solution
+    status: proved
+    note: For a positive saving, combine acceptance at s and failure at s+1.
+  - source: Exact diameter at s=0, p. 4
+    lean: DirectedKernelsChallenge.exact_ceiling
+    module: DirectedKernels.Solution
+    status: proved
+    note: For a strong heart at zero saving the first test is automatic and the second uses cutoff two.
+  - source: Lemma 10
+    lean: DirectedKernelsChallenge.three_neighbors
+    module: DirectedKernels.Solution
+    status: proved
+    note: Under the contradictory size hypothesis every center has at least three high outdegree neighbors
+      if there are at least two centers.
+  - source: Theorem 6, rectangle on p. 8
+    lean: DirectedKernelsChallenge.rectangle
+    module: DirectedKernels.Solution
+    status: proved
+    note: The center rectangle is covered by arcs, coincidences and paired arcs in the reverse direction.
+  - source: Theorem 6, lower bound and p. 15
+    lean: DirectedKernelsChallenge.lower
+    module: DirectedKernels.Solution
+    status: proved
+    note: A directed neighbor relation reaching all pairs in one through three steps satisfies 2m ≤ p+3.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
