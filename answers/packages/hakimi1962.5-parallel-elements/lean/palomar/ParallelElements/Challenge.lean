@@ -74,6 +74,7 @@ namespace ParallelElementsChallenge
 
 variable {V : Type*} [DecidableEq V] {d : V → ℕ} {S : Finset V} {m t : ℕ}
 
+omit [DecidableEq V] in
 /-- Every edge contributes to exactly one of the two incidence counts. -/
 theorem counts {g : Net V} (h : Realizes d S g) :
     singles S g + parallels S g = ∑ x ∈ S, d x := by sorry
@@ -89,6 +90,7 @@ theorem singleton_bounds (h : Layer d S m) (pos : ∀ x ∈ S, 0 < d x) :
     FewSingles d S (floorCount d S m + 3) ∧
       ∀ t, FewSingles d S t → floorCount d S m ≤ t := by sorry
 
+omit [DecidableEq V] in
 /-- A linear cost on reserved pairs suffices for minimizing all parallel copies. -/
 theorem minimum_test :
     FewParallels d S t ↔ ∃ (H : V → V → Bool) (g : Net V),
