@@ -1,0 +1,190 @@
+version: v0.4
+project:
+  name: Clique subdivisions just above the random graph transition
+  description: In barely supercritical random graphs the core degree tail controls clique subdivisions.
+    The formal proofs give finite graph tests, conditional uniformity, weighted counts, Poisson transfer
+    from binomial moments and the reverse-step bias identity.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - math.PR
+  - cs.SI
+  msc2020:
+  - 05C80
+  - 05C83
+  - 60C05
+sources:
+- title: Clique subdivisions just above the random graph transition
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: On the evolution of random graphs
+  authors:
+  - Paul Erdős
+  - Alfréd Rényi
+  id: https://static.renyi.hu/~p_erdos/1960-10.pdf
+  location: Introduction, equations (3) to (5), Theorem 5e and Section 10, p. 60
+  relationship: background
+  note: Threshold distributions, subcritical obstruction and the question for clique order greater than
+    four.
+- title: Topological complete subgraphs in random graphs
+  authors:
+  - Miklós Ajtai
+  - János Komlós
+  - Endre Szemerédi
+  id: https://doi.org/10.7282/t3-wpp4-ww63
+  location: Pages 293 and 294
+  relationship: background
+  note: The supercritical result with expected degree above one by a fixed margin.
+- title: The order of the largest complete minor in a random graph
+  authors:
+  - Nikolaos Fountoulakis
+  - Daniela Kühn
+  - Deryk Osthus
+  id: https://doi.org/10.1002/rsa.20215
+  location: Section 1.2 of arXiv:0705.0325
+  relationship: background
+  note: The question about the likely order of the largest topological clique near the transition.
+- title: Anatomy of a young giant component in the random graph
+  authors:
+  - Jian Ding
+  - Jeong Han Kim
+  - Eyal Lubetzky
+  - Yuval Peres
+  id: https://doi.org/10.1002/rsa.20342
+  location: Theorem 2 and Corollary 2 of arXiv:0906.1839
+  relationship: background
+  note: One-sided contiguity for the profile estimates and typical distances of random branch vertices.
+related_formalizations: []
+status:
+  scope: The Lean proofs cover the deterministic routing implication and necessary degree tests, first-hit
+    reductions, the exact multiplicity of fixed-edge core realizations, the weighted binomial-moment upper
+    bound, a conditional Poisson transfer and the first-hit bias inequalities. The probabilistic inputs
+    are proved in the manuscript.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about 45 minutes
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences: Target vertices are ordered by decreasing degree for the sufficiency implication. A router
+    is a certificate assumed in that implication. Finite profiles have a coordinate cutoff that may exceed
+    every feasible surplus. The clique limit assumes the convergence of restricted binomial moments and
+    availability of the router. The external contiguity input, local limit estimates, random construction
+    of the router, arrival process, sharp path lengths and pivotal second-moment estimates are outside
+    the Lean proofs.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The statement correspondence identifies the hypotheses and the role of each result in the manuscript.
+    The finite checks enumerate labelled simple graphs and pairings, test weighted counts and compare
+    forward and reverse hitting probabilities.
+alignment:
+  namespace: CliqueSubdivisionsChallenge
+  statements:
+  - source: Section 3, Lemma 5
+    lean: CliqueSubdivisionsChallenge.core_replacement
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Replacing internal edges subject to minimum degree two preserves the core vertex set.
+  - source: Section 3, Lemma 5
+    lean: CliqueSubdivisionsChallenge.uniform_core
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: For a fixed edge count all eligible core graphs on the same vertex set have equal multiplicities
+      at fixed internal edge count.
+  - source: Theorem 1, necessity
+    lean: CliqueSubdivisionsChallenge.necessary
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Tail inequalities forced by path disjointness and minimum target degree two.
+  - source: Theorem 1, degree test
+    lean: CliqueSubdivisionsChallenge.degree_test
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Necessary and sufficient inequalities for an ordered target under the routing certificate.
+  - source: Theorem 1, clique law
+    lean: CliqueSubdivisionsChallenge.clique_test
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: For a clique the certificate reduces the test to its branch degree.
+  - source: Theorem 2, target hit
+    lean: CliqueSubdivisionsChallenge.first_target
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Lower degree supplies and routing at the first sufficient top-degree count give the exact first
+      occurrence.
+  - source: Theorem 2, clique hit
+    lean: CliqueSubdivisionsChallenge.first_clique
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: For a clique it suffices to have routing at the first sufficient count.
+  - source: Lemma 5, degree weights
+    lean: CliqueSubdivisionsChallenge.weight_ratio
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Count increments from surplus zero to one across a degree profile.
+  - source: Lemma 5, iteration
+    lean: CliqueSubdivisionsChallenge.weight_iteration
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Iterate the comparison for a difference in total surplus.
+  - source: Lemma 10, restricted degrees
+    lean: CliqueSubdivisionsChallenge.restriction_bound
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Upper bound on the weight with specified coordinates above a cutoff.
+  - source: Lemma 10, factorial moment upper bound
+    lean: CliqueSubdivisionsChallenge.weighted_moment
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Unnormalized binomial moments of the high-degree count before conditioning on simplicity.
+  - source: Lemma 10, univariate moment inversion
+    lean: CliqueSubdivisionsChallenge.moment_error
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Truncated inclusion-exclusion for binomial moments on an event, with the first omitted term
+      as error.
+  - source: Lemma 10, marginal Poisson limit
+    lean: CliqueSubdivisionsChallenge.restricted_tail
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Poisson limits of upper tails from convergence of restricted binomial moments.
+  - source: Corollary 3, conditional transfer
+    lean: CliqueSubdivisionsChallenge.clique_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: A Poisson clique law for any sequence of finite graph experiments with the indicated moments
+      and high-probability routing.
+  - source: Section 6, last-edge identity
+    lean: CliqueSubdivisionsChallenge.reverse_sum
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Exact first-hit counts weighted by the revealed set in a uniformly ordered ground set.
+  - source: Section 6, Cauchy–Schwarz bound
+    lean: CliqueSubdivisionsChallenge.reverse_bound
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Second-moment estimate for restricted first-hit counts under pivotal bias.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
