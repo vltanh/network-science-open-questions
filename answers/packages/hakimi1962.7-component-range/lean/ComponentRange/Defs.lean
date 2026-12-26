@@ -57,4 +57,12 @@ def Packed (P : Finset V → Prop) : Finset V → ℕ → Prop
 def SumTriple (A : Finset ℕ) : Prop :=
   ∃ i j : ℕ, i % 2 = 1 ∧ j % 2 = 1 ∧ i ≠ j ∧ A = {i,j,i+j}
 
+/-- Degree values whose multiplicity in S is odd. -/
+def residual (d : V → ℕ) (S : Finset V) : Finset ℕ :=
+  (S.image d).filter fun v ↦ (S.filter fun x ↦ d x = v).card % 2 = 1
+
+/-- Odd degree values whose multiplicity in S is odd. -/
+def residualOdd (d : V → ℕ) (S : Finset V) : Finset ℕ :=
+  (residual d S).filter fun v ↦ v % 2 = 1
+
 end ComponentRange

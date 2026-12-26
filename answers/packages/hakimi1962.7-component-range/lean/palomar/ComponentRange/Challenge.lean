@@ -57,6 +57,14 @@ def Packed (P : Finset V → Prop) : Finset V → ℕ → Prop
 def SumTriple (A : Finset ℕ) : Prop :=
   ∃ i j : ℕ, i % 2 = 1 ∧ j % 2 = 1 ∧ i ≠ j ∧ A = {i,j,i+j}
 
+/-- Degree values whose multiplicity in S is odd. -/
+def residual (d : V → ℕ) (S : Finset V) : Finset ℕ :=
+  (S.image d).filter fun v ↦ (S.filter fun x ↦ d x = v).card % 2 = 1
+
+/-- Odd degree values whose multiplicity in S is odd. -/
+def residualOdd (d : V → ℕ) (S : Finset V) : Finset ℕ :=
+  (residual d S).filter fun v ↦ v % 2 = 1
+
 end ComponentRange
 
 open ComponentRange
@@ -100,5 +108,16 @@ theorem matching {T : Finset ℕ} (pos : ∀ x ∈ T, 0 < x) (cnt : T.card = 3*k
     (targets : (T.filter fun x ↦ x % 2 = 0).card = k)
     (sum : (∑ x ∈ T, x) = 2 * ∑ x ∈ T.filter (fun x ↦ x % 2 = 0), x) :
     (∃ t, k ≤ t ∧ Attains id T t) ↔ Packed SumTriple T k := by sorry
+
+/-- Every attainable count obeys the cardinality and parity inequalities. -/
+theorem parity_bound (pos : ∀ x ∈ S, 0 < d x) (a : Attains d S k) :
+    6*k + (residual d S).card ≤ 3*S.card ∧
+    4*k + (residualOdd d S).card ≤ 2*S.card := by sorry
+
+/-- For a small degree range the inequalities give the exact spectrum. -/
+theorem narrow (bal : Balanced d S) (range : ∀ x ∈ S, ∀ y ∈ S, d x ≤ 2*d y + 1) :
+    Attains d S k ↔ max 1 (S.card - edges d S) ≤ k ∧
+      6*k + (residual d S).card ≤ 3*S.card ∧
+      4*k + (residualOdd d S).card ≤ 2*S.card := by sorry
 
 end ComponentRangeChallenge
