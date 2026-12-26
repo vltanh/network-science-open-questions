@@ -36,15 +36,23 @@ theorem requests {V D A B C F : Pts} {E : Fam} {t : ℕ}
       Meets (insert d T) B ∧ Meets (insert d T) C ∧ Meets (insert d T) F := by
   exact FourSets.requests h hd hs ha hb hc hf na nb nc nf had
 
-/-- The lower bound from the classical transversal results. -/
-theorem lower (cm : ChvatalMcDiarmid) (hl : HenningLowenstein) (hy : HenningYeo)
+/-- The four-uniform bound of Chvátal and McDiarmid. -/
+theorem chvatal_mcdiarmid : ChvatalMcDiarmid := by
+  exact FourSets.chvatal_mcdiarmid
+
+/-- The equality characterization of Henning and Löwenstein. -/
+theorem henning_lowenstein : HenningLowenstein := by
+  exact FourSets.henning_lowenstein
+
+/-- The lower bound from the mixed-edge theorem of Henning and Yeo. -/
+theorem lower (hy : HenningYeo)
     {m : ℕ} {V : Pts} {E : Fam} (hm : 0 < m) (hv : #V = 7*m+3)
     (hu : Uniform V E) (ht : Turan V E (4*m+3)) : 7*m+3 ≤ #E := by
-  exact FourSets.lower cm hl hy hm hv hu ht
+  exact FourSets.lower hy hm hv hu ht
 
 /-- Theorem 1. The finite minimum on every ground set of the indicated size. -/
-theorem exact_value (cm : ChvatalMcDiarmid) (hl : HenningLowenstein) (hy : HenningYeo)
+theorem exact_value (hy : HenningYeo)
     {m : ℕ} {V : Pts} (hm : 0 < m) (hv : #V = 7*m+3) : Exact m V := by
-  exact FourSets.exact_value cm hl hy hm hv
+  exact FourSets.exact_value hy hm hv
 
 end FourSetsChallenge

@@ -99,7 +99,7 @@ theorem Setting.false (q : Setting m V E) : False := by
     (show W ⊆ V \ S from filter_subset _ _) (fun _ hy => ((hw _).mp hy).2.1) closed
   omega
 
-theorem lower (cm : ChvatalMcDiarmid) (hl : HenningLowenstein) (hy : HenningYeo)
+theorem lower_from_bounds (cm : ChvatalMcDiarmid) (hl : HenningLowenstein) (hy : HenningYeo)
     (_hm : 0 < m) (hv : #V = 7*m+3) (hu : Uniform V E) (ht : Turan V E (4*m+3)) :
     7*m+3 ≤ #E := by
   have h := (transversal_iff hu (by omega)).mp ht

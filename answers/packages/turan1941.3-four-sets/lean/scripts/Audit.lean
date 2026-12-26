@@ -2,12 +2,15 @@ module
 
 public meta import Lean.Elab.Command
 import all FourSets.Basic
+import all FourSets.Components
 import all FourSets.Defs
 import all FourSets.Full
+import all FourSets.Incidences
 import all FourSets.Large
 import all FourSets.Main
 import all FourSets.Neighbors
 import all FourSets.Nine
+import all FourSets.Packing
 import all FourSets.Peeling
 import all FourSets.Requests
 import all FourSets.Subcubic
@@ -27,6 +30,8 @@ elab "#audit_package" : command => do
     `FourSetsChallenge.upper,
     `FourSetsChallenge.equality_piece,
     `FourSetsChallenge.requests,
+    `FourSetsChallenge.chvatal_mcdiarmid,
+    `FourSetsChallenge.henning_lowenstein,
     `FourSetsChallenge.lower,
     `FourSetsChallenge.exact_value]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
