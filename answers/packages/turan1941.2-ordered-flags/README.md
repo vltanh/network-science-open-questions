@@ -14,7 +14,7 @@ $$
 
 For each nonnegative integer $n$ at most the right hand side, a graph on $n$ vertices has no independent $d$-set and no clique of order $t$. A separate finite criterion permits direct optimization of the field size. For instance, dimension eight over a field of order $2^{27}$ gives $R(9,2^{42})>2^{199}$.
 
-The proof uses affine flags in [Bradač’s incident flag graph](https://arxiv.org/abs/2605.28793v3). Weights on possible future columns decrease as linear constraints accumulate. At each position a product over rank thresholds bounds the number of available extensions. The result makes the dependence on $D$ explicit while preserving the power $t^D$. For fixed $d$, the [literature](docs/REPORT.md#prior-work) gives sharper logarithmic factors.
+The proof uses affine flags in [Bradač’s incident flag graph](https://arxiv.org/abs/2605.28793v3). Weights on possible future columns decrease as linear constraints accumulate. At each position a product over rank thresholds bounds the number of available extensions. The result makes the dependence on $D$ explicit while preserving the power $t^D$. For $d\ge4$ and $t/d\to\infty$, [Chen’s preprint](https://hexagonmath.org/pdf/2612.08221v1#page=3) gives sharper asymptotic estimates with unspecified constants. The [comparison](docs/REPORT.md#prior-work) distinguishes these estimates from the arbitrary-order bound below.
 
 ## Distinct flags
 
