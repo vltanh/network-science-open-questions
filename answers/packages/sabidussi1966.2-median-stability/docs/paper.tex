@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+\newcommand{\gap}{\Delta}
+\newcommand{\indic}[1]{\,\mathbf{1}_{\{#1\}}}
+\newcommand{\clip}{\operatorname{clip}}
+\begin{document}
+\paper{When does a graph median survive an edge change?}{%
+A vertex can shorten its distances and still lose its lead in closeness.
+For a vertex of eccentricity at most two, a pairwise majority test decides
+whether it is a median and remains one under every incident insertion and
+every admissible switch. For a unique such median, a rival can win by $L>0$ units of distance
+sum only on graphs of order at least $3L+7$ for an insertion and $3L+10$
+for a switch. Both bounds are sharp for every positive integer $L$.
+At eccentricity three, even a strict majority against every rival does
+not suffice. Without an eccentricity restriction, every failure under simultaneous
+incident insertions is witnessed by a single insertion.}
+
+\section{The preservation question}
+Let $G$ be a connected simple undirected graph. For finite $V=V(G)$, write
+\[
+ s_G(x)=\sum_{v\in V}d_G(x,v),\qquad
+ \gap_G(x,y)=s_G(y)-s_G(x).
+\]
+A \emph{median} minimizes $s_G$. Sabidussi~\cite[pp.~592–594]{sab}
+asks whether the sum of distances satisfies his point-centrality axioms.
+Axiom A5 requires a median $x$ to remain a median, with strictly smaller
+sum, after adding a missing edge $xz$ or replacing $zw$ by a missing
+edge $xz$ in an admissible switch. The strict decrease is immediate once
+no distance from $x$ increases.
+
+The answer is negative by the insertion example of Kajitani and
+Maruyama~\cite{km}, identified by Kishi~\cite[Fig.~2]{kishi}.
+In the example of Koschützki et al.~\cite[Fig.~5.4]{kos}, the original
+unique minimizer improves from $29$ to $27$ while its new neighbor
+improves from $32$ to $26$. These examples settle the axiom. The
+switch operation, the conditions for preservation and the size of the
+possible loss merit separate analysis.
+
+Call a connected graph $H$ on $V$ an \emph{improvement at $x$} if all
+edges of $H$ outside $G$ meet $x$ and $d_H(x,v)\le d_G(x,v)$ for
+every $v$. This permits deletions. For a switch, the condition that
+the pivot $z$ is on no shortest $x,w$ path is $d_G(x,w)\le d_G(x,z)$
+since $zw$ is an edge. This is the verbal criterion on p.~592
+and agrees with the construction on p.~598 of~\cite{sab}.
+The display on p.~592 has $d_G(x,w)\le d_G(w,z)$ in this
+notation. The examples below satisfy both readings.
+
+\begin{lemma}\label{switch}
+If $x\ne z$ and $d_G(x,w)\le d_G(x,z)$ then $(G-zw)+xz$
+is an improvement at $x$, even for infinite $G$.
+\end{lemma}
+\begin{proof}
+An old shortest path to $x$ cannot take the step $w$ to $z$.
+If it takes the step $z$ to $w$, replace the whole suffix from $z$
+by $zx$. Every vertex still reaches $x$ in at most the old distance.
+\end{proof}
+
+\newpage
+\section{A comparison using only old distances}
+Put $[a]_r=\max(-r,\min(r,a))$. For a fixed rival $y$, let
+\[
+ a_v=d_G(y,v)-d_G(x,v),\qquad M_r(x,y)=\sum_{v\in V}[a_v]_r .
+\]
+At $r=1$ this is the number preferring $x$ minus the number preferring
+$y$, where each vertex prefers the closer candidate and abstains in
+a tie. At $r=d_G(x,y)$ it is $\gap_G(x,y)$ by the triangle inequality.
+The adjacent-vertex identity appears in Entringer, Jackson and
+Snyder~\cite[Property~2.2]{ejs}. Skibski~\cite{ski} studies the majority
+interpretation. For insertion at the two candidates, Boldi et
+al.~\cite[Lemma~2]{cna} give the endpoint identity. Their basin comparison
+concerns rank semi-monotonicity~\cite{bfv}. Here the recipient
+$x$ is prescribed, and any vertex may challenge it.
+
+\begin{theorem}\label{bound}
+For any improvement $H$ at $x$ and any $y$,
+$\gap_H(x,y)\ge M_{d_H(x,y)}(x,y)$.
+\end{theorem}
+\begin{proof}
+Set $r=d_H(x,y)$. A shortest $y,v$ path in $H$ consisting of old
+edges has length at least $d_G(y,v)$. Hence the new distance difference
+is at least $a_v$. A shortest path that uses a new edge goes through $x$,
+so the difference is $r$. In either case it is at least $-r$ by the
+triangle inequality, hence at least $[a_v]_r$. Sum over $v$.
+\end{proof}
+
+\begin{corollary}\label{preserve}
+If $M_r(x,y)\ge0$ for every $y$ and every integer
+$1\le r\le d_G(x,y)$, then $x$ is a median after every improvement.
+\end{corollary}
+\begin{proof}
+For $y\ne x$, the new distance to $y$ lies in the tested range.
+\end{proof}
+
+\begin{lemma}\label{endpoints}
+For $J=G+xy$ one has $\gap_J(x,y)=M_1(x,y)$.
+\end{lemma}
+\begin{proof}
+For distinct candidates apply Theorem~\ref{bound} to both endpoints
+and use antisymmetry. For identical candidates both sides vanish.
+\end{proof}
+
+\begin{theorem}\label{test}
+Suppose $d_G(x,v)\le2$ for all $v$. Then $x$ is a median of every
+improvement at $x$, including $G$ itself, if and only if
+no rival wins a strict pairwise majority against it.
+\end{theorem}
+\begin{proof}
+A negative unit margin is witnessed by $G+xy$ by Lemma~\ref{endpoints}.
+Conversely, fix $y\ne x$. The full gap is at least the unit margin.
+Indeed, the terms at $x,y$ cancel at both caps. At every other vertex
+$v$ we have $a_v\ge1-2=-1$, so clipping at one cannot increase
+the contribution. All caps in Corollary~\ref{preserve} are either the
+unit cap or the full distance. Thus both tests pass when $x$ loses
+no vote. For an initial median a failed test necessarily supplies a
+missing edge, since $G+xy=G$ for adjacent candidates.
+\end{proof}
+
+\paragraph{How to apply the test.}
+The initial distance matrix suffices. Fix $x$, compare its row with
+each rival's row and count the strict preferences on either side.
+For an initial median, a losing comparison gives the edge to add. When all comparisons pass
+and $x$ has eccentricity at most two, the guarantee covers even
+simultaneous changes satisfying the improvement conditions. At higher
+eccentricity the intermediate caps need attention.
+
+\newpage
+\section{Sharp bounds for a unique median}
+Assume in this section that $x$ is a unique median of eccentricity at
+most two. Let $n=|V|$. The next argument controls the unit margin
+against a vertex $z$ at distance two even when that margin is positive.
+
+\paragraph{Counting the distance differences.}
+Write $g=\gap_G(x,z)\ge1$, $M=M_1(x,z)$ and $a_v=d_G(z,v)-d_G(x,v)$.
+Assign a cost $c(a)=1+3[a]_1-2a$. Its values on $-2,-1,0,1,2$
+are $2,0,1,2,0$, respectively. Thus
+\[
+ C=\sum_v c(a_v)=n+3M-2g .
+\]
+We claim $n+3M\ge7$. Suppose otherwise. Then $C\le4$.
+A common neighbor $w$ exists. The vertices $z,w$ already contribute
+$2,1$. Every other neighbor of $x$ within distance two of $z$ costs
+at least one, and costs two unless adjacent to $z$. Hence the neighbors
+of $x$ within distance two of $z$ are covered by common neighbors $w,u$,
+where $u=w$ is allowed.
+
+For $p=w,u$ put $b_p(v)=d_G(p,v)-d_G(x,v)$. The key inequality is
+\[
+ b_w(v)+b_u(v)\le a_v+2c(a_v)
+ -4\indic{v=z}-2\indic{v=w}-2\indic{v=u}.
+\]
+Indeed $b_p(v)+2\indic{v=p}\le1$. This suffices when $a_v\ge0$.
+If $a_v=-2$ then $v=z$ and equality holds. If $a_v=-1$ then
+$d_G(x,v)=2$ and $d_G(z,v)=1$ since $a_z=-2$. An intermediate vertex on a shortest $x,v$
+path is within distance two of $z$, hence is $w$ or $u$. One of the
+two summands is therefore $-1$ and the other at most zero via $z$.
+Summing gives
+\[
+ 2\le\gap_G(x,w)+\gap_G(x,u)\le g+2C-8
+ \le 4-3g\le1 ,
+\]
+a contradiction.
+
+\begin{theorem}\label{loss}
+If $y$ beats $x$ by $L=s_H(x)-s_H(y)>0$ after an improvement at
+$x$, then $n\ge3L+7$.
+\end{theorem}
+\begin{proof}
+The distance to $y$ must decrease. Otherwise Theorem~\ref{bound}
+gives at least the old gap. It therefore drops from two to one, so
+$-L\ge M_1(x,y)$. The claim above with $z=y$ gives the bound.
+\end{proof}
+
+\begin{theorem}\label{switchbound}
+For a switch of $zw$ to a missing $xz$, a winning rival must be $z$
+and the bound is $n\ge3L+10$.
+\end{theorem}
+\begin{proof}
+Here $d_G(x,z)=2$, so Lemma~\ref{switch} applies. Only $z$ becomes
+adjacent to $x$. At voter $w$ the distance to $z$ increases from one
+to at least two. Its old difference $1-d_G(x,w)$ is $0$ or $-1$.
+Its new difference thus exceeds its unit-capped contribution by at least
+one. The remaining contributions obey Theorem~\ref{bound} pointwise.
+Hence $-L\ge M_1(x,z)+1$, which yields the result.
+\end{proof}
+
+\newpage
+\paragraph{Graphs attaining the bounds.}
+\begin{theorem}\label{attain}
+For every integer $m\ge0$ there is a graph on $3m+10$ vertices with
+a unique median $x$ of eccentricity two and a nonneighbor $z$ such
+that $z$ beats $x$ by $m+1$ after insertion of $xz$ and has advantage
+$m$ after a switch of $zw$ to $xz$ with $xw$ present. The switch
+strictly decreases $s(x)$.
+\end{theorem}
+\begin{proof}
+Join each of $x,z$ to each of $w,u,r$. Add $m+2$ leaves $P$ at $x$.
+Give each vertex of a set $A$ of size $m+2$ the neighbors $z,w$ and
+each vertex of a set $B$ of size $m+1$ the neighbors $z,u$.
+There are no other edges. The distance sums before the operation are
+\[
+\begin{array}{c|cccccccc}
+ &x&z&w&u&r&P&A&B\\\hline
+ s_G &5m+13&5m+14&5m+14&5m+15&6m+16&8m+21&7m+18&7m+18 .
+\end{array}
+\]
+For example $z$ is three steps from $P$ and one step from $A\cup B$.
+Distinct vertices of the same class are two steps apart. The insertion
+saves one step for $x$ and $m+3$ for $z$, one to $x$ and one per leaf.
+Removing $zw$ then costs $z$ one step to $w$ and leaves all distances
+from $x$ unchanged. Thus $s_H(x)=5m+12$ in both cases, while
+$s_H(z)$ is $4m+11$ or $4m+12$, respectively.
+\end{proof}
+
+In particular a positive loss first occurs at order $10$ for insertion
+and $13$ for switching under the hypotheses of this section. The order
+bound for improvements holds for simultaneous insertions as well.
+
+\section{Beyond eccentricity two}
+\begin{theorem}\label{three}
+A unique median of eccentricity three can win every pairwise contest
+strictly and lose after a single insertion to a rival other than the
+new neighbor.
+\end{theorem}
+\begin{proof}
+Use independent vertex classes and join consecutive classes completely
+along the paths
+\[
+ x,A,z,y\qquad x,B,q,y\qquad x,c,D,E,y\qquad x,P .
+\]
+Lower-case letters denote singletons. The table gives class sizes, initial
+sums, margins of $x$ against a representative, and final sums after adding
+$xz$. It follows by taking ordinary distances in the displayed class
+graph, with distance two between distinct members of the same class.
+\[
+\begin{array}{c|rrrrrrrrrr}
+    &x&y&z&q&A&B&c&D&E&P\\\hline
+ |\,\cdot\,| &1&1&1&1&3&3&1&2&7&3\\
+ s_G&42&43&49&49&52&52&44&47&54&63\\
+ M_1&0&1&1&1&10&10&2&3&1&21\\
+ s_{G+xz}&40&39&41&49&52&51&43&47&54&61
+\end{array}
+\]
+The margins against $y$ for $r=1,2,3$ are $1,-2,1$. The insertion
+shortens $d(x,y)$ from three to two, making the intermediate cap
+relevant. The actual gap becomes $-1$.
+\end{proof}
+
+\newpage
+\section{Simultaneous insertions}
+There is an exact test for arbitrary batches of insertions at $x$,
+without a bound on eccentricity. Write $G+xx=G$.
+
+\begin{theorem}\label{one}
+Let $H$ consist of $G$ and any set of new edges at $x$. For each $y$
+there is $J=G+xz\subseteq H$, possibly $J=G$, with
+\[
+ d_J(y,v)-d_J(x,v)\le d_H(y,v)-d_H(x,v)
+ \quad\text{for every }v.
+\]
+This holds also for infinite graphs.
+\end{theorem}
+\begin{proof}
+Retain the last edge of a shortest $y,x$ path in $H$ if new. Everything
+before that edge is old, so $d_J(y,x)=d_H(y,x)$. Use $J=G$ for $y=x$.
+If a shortest $y,v$ path in $H$ uses only old edges, then $d_J(y,v)=d_H(y,v)$
+and $d_J(x,v)\ge d_H(x,v)$. Otherwise that path passes through $x$, so the right difference
+is $d_H(y,x)$, an upper bound on the left by the triangle inequality.
+\end{proof}
+
+\begin{corollary}\label{batch}
+On a finite graph $x$ is a median under all batches of incident
+insertions, including the empty batch, if and only if it is a median
+of $G+xz$ for every $z$, including $x$.
+\end{corollary}
+\begin{proof}
+Sum Theorem~\ref{one} against each rival. Each individual trial
+is itself a batch.
+\end{proof}
+
+\paragraph{Scope of the reduction.}
+The choice of edge can depend on the rival. The assertion gives a single
+edge that suffices for all voters in that comparison. On finite graphs it therefore applies
+to any nonnegative voter weights as well, by multiplying each inequality
+by the corresponding weight before summation. If old edges are deleted,
+the inclusion $J\subseteq H$ can fail, so the argument does not justify
+the same reduction for switches.
+
+\begin{thebibliography}{9}\small
+\bibitem{sab} G. Sabidussi. The centrality index of a graph.
+\emph{Psychometrika} 31 (1966), 581–603. \doi{10.1007/BF02289527}.
+\bibitem{km} Y. Kajitani and T. Maruyama.
+\href{https://ndlsearch.ndl.go.jp/books/R000000004-I1720539}{Functional expression
+of centrality in a graph. An application to the assessment of communication
+networks} (Japanese). \emph{Transactions of the IECE of Japan} J59-A (7) (1976), 531–538.
+\bibitem{kishi} G. Kishi. On centrality functions of a graph.
+\emph{Graph Theory and Algorithms}, LNCS 108 (1981), 45–52.
+\doi{10.1007/3-540-10704-5_5}.
+\bibitem{kos} D. Koschützki, K. A. Lehmann, D. Tenfelde-Podehl and
+O. Zlotowski. Advanced centrality concepts. \emph{Network Analysis},
+LNCS 3418 (2005), 83–111. \doi{10.1007/978-3-540-31955-9_5}.
+\bibitem{ejs} R. C. Entringer, D. E. Jackson and D. A. Snyder.
+Distance in graphs. \emph{Czechoslovak Mathematical Journal} 26 (1976),
+283–296. \doi{10.21136/cmj.1976.101401}.
+\bibitem{ski} O. Skibski. Closeness centrality via the Condorcet principle.
+\emph{Social Networks} 74 (2023), 13–18. \doi{10.1016/j.socnet.2023.01.005}.
+\bibitem{cna} P. Boldi, D. D'Ascenzo, F. Furia and S. Vigna.
+Score and rank semi-monotonicity for closeness, betweenness and harmonic
+centrality. \emph{Complex Networks \& Their Applications XII} (2024),
+102–113. \doi{10.1007/978-3-031-53472-0_9}.
+\bibitem{bfv} P. Boldi, D. D'Ascenzo, F. Furia and S. Vigna.
+Score and rank semi-monotonicity for closeness, betweenness, and
+distance-decay centralities. \emph{Social Network Analysis and Mining}
+14 (2024), article 183. \doi{10.1007/s13278-024-01285-y}.
+\end{thebibliography}
+\end{document}
