@@ -87,4 +87,3 @@ theorem intervals {i j : ℕ} (sum : (∑ x ∈ S, d x) = 2*(2*i+3*j)) :
     omega
 
 end ParallelElements
-

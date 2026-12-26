@@ -93,4 +93,3 @@ theorem descend {l u δ : V → ℕ} {r ε z : ℕ} (hz : 2 ≤ z) (e : ε ≤ 1
   omega
 
 end ParallelElements
-
