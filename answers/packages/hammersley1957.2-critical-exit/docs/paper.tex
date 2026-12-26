@@ -1,0 +1,818 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\br}{\operatorname{br}}
+\newcommand{\wet}{\mathcal W}
+\newcommand{\crit}{p_{\mathrm d}}
+\newcommand{\bill}{\operatorname{bill}}
+\newcommand{\dist}{\operatorname{dist}}
+\begin{document}
+
+\paper{Critical first exits in bond percolation}{%
+The supremum of Hammersley's expected first-exit counts at a positive
+source threshold is at least one at every radius. Finite outdegree at each vertex suffices.
+The proof controls the exponential moment of a wet set by charging for
+changes of center, then thins a spanning witness.
+A criterion for equality of the lower limit uses only finite directed
+cuts. At threshold one it reduces to a single test on distance spheres.
+Undirected quasi-transitive graphs and arbitrary undirected trees
+fail the equality test, even with finite bundles of parallel bonds.
+For simple trees at a positive threshold the sharp lower bound is
+one plus the threshold.
+In a graded medium with finitely many communicating cone types, equality
+is characterized by absence of merging and a periodic list of row sums.}
+
+\section{Hammersley's question}
+
+Vertices are atoms. A bond has a direction or allows travel both ways.
+Parallel bonds are distinct. Each bond is independently open with
+probability $p$. The directions of a two-way bond share one open bit.
+Use Hammersley's assumptions P2 and P3(a)~\cite[pp.~790–791]{ham}.
+Only finitely many bonds lead out of each vertex, and every nonempty
+finite vertex set has a bond leading out of it. The incoming lists may
+be infinite. The forward cone of each vertex is countable, so all
+events from one source use at most countably many bonds.
+
+Write $B_r(x)$ for the vertices at outgoing distance at most $r$,
+$S_r(x)=B_r(x)\setminus B_{r-1}(x)$ for $r\ge1$, and $B_0(x)=\{x\}$.
+These distances use the underlying medium before sampling. The balls
+are finite, and the spheres are nonempty. Write $X_r(x)$ for the set
+of vertices of $S_r(x)$ reached by open walks from $x$ whose steps
+all \emph{start} in $B_{r-1}(x)$. The walks can have length greater
+than $r$. A vertex reached by several such walks contributes once. Put
+\[
+ E_r(x,p)=\E_p\card{X_r(x)},\qquad F_r(p)=\sup_x E_r(x,p),
+ \qquad \theta_p(x)=\Pp_p(\card{\wet(x)}=\infty),
+\]
+where $\wet(x)$ is the entire wet set. Fix a source $A$ and write
+$c=\crit(A)=\sup\{p\in[0,1]:\theta_p(A)=0\}$.
+The source stays fixed even though the supremum in $F_r$ ranges
+over the whole medium.
+
+Hammersley~\cite[Theorem 1 and Problem 1]{ham} gives the lower bound
+$F_r(c+0)\ge1$ when $c<1$ and asks when
+\begin{equation}\label{eq:question}
+ \liminf_{r\to\infty}F_r(c)=1 .
+\end{equation}
+His Theorem 2 bounds the probability of reaching a distant sphere
+at a parameter with $F_r(p)<1$. Passing from a fixed parameter to a
+larger one needs care. The supremum of the finite-volume polynomials
+can be discontinuous. On his ray with $2j$ parallel bonds from $j$ to
+$j+1$, $c=0$ and each $F_r$ jumps from zero to one at the origin.
+Indeed the failure probabilities $(1-p)^{2j}$ are summable for $p>0$
+and products over a fixed number of consecutive links approach one.
+On his outward binary tree $c=1/2$ and $F_r(p)=(2p)^r$.
+
+\begin{theorem}[Positive threshold]\label{thm:threshold}
+If $c>0$, then $F_r(c)\ge1$ for every $r\ge1$.
+If $c=0$, then $F_r(c)=0$ for every $r\ge1$.
+\end{theorem}
+
+The proof in Section~\ref{sec:moment} gives an explicit lower bound
+for $c$ from a subunit value of $F_r$.
+Theorem~\ref{thm:test} below gives necessary and sufficient conditions
+for~\eqref{eq:question} on the original class of media.
+They are finite cut inequalities with quantifiers over radii and roots.
+There is no asserted bound on the search for a radius.
+Sections~\ref{sec:gate} to~\ref{sec:phase} give structural tests
+and sharp examples. General submultiplicativity of $F_r$ would be
+false~\cite{berg}. Only the graded case uses such an inequality.
+Tang's cut thresholds~\cite[Definition 1.4 and Theorem 1.6 in the
+preprint]{tang} concern an infimum over cutsets at a fixed root of
+a locally finite connected undirected graph. Here the boundary is a
+distance sphere, and the radius must work for every root.
+
+\section{A criterion using finite cuts}\label{sec:cut}
+
+For nested finite vertex sets $C\subseteq T$, let $e(C,T\setminus C)$
+count physical bonds allowing a step from $C$ to $T\setminus C$.
+A two-way bond crossing the cut contributes one. Define
+\[
+ K_p(C,T)=
+ \begin{cases}
+ (1-p)^{e(C,T\setminus C)},& C\subseteq T,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+Use $0^0=1$. Take a finite set $B$, a disjoint finite set $Y$ and
+a real coefficient $a_T$ of either sign for every $T\subseteq B$.
+For $C\subseteq B$ and $x\in B$ put
+\begin{align*}
+ P_a(C)&=\sum_{T\subseteq B}K_p(C,T)a_T,
+ &\bill_x(a)&=\sum_{x\in T\subseteq B}a_T,\\
+ D(C)&=\sum_{y\in Y}\bigl(K_p(C,B)-K_p(C,B\cup\{y\})\bigr),
+ &J(C)&=K_p(C,B\cup Y).
+\end{align*}
+Inequalities between functions of $C$ must hold on all subsets,
+including the empty set. In the tests at $(x,r)$ take
+$B=B_{r-1}(x)$ and $Y=S_r(x)$.
+
+\begin{theorem}[Cut test]\label{thm:test}
+Compute $c_*$ as the supremum of the $p\in[0,1]$ satisfying
+\begin{equation}\label{eq:stay}
+ \text{for every }t<1\text{ there are }r\ge1,\ a
+ \text{ at }(A,r)\text{ with }P_a\le J,\quad \bill_A(a)>t .
+\end{equation}
+Then $c_*=c$. Equality~\eqref{eq:question} holds precisely when $c_*>0$
+and the following upper test holds at $p=c_*$.
+For every $t>1$ and $N\ge1$, there is a common radius $r\ge N$ such
+that at every $(x,r)$ there are coefficients with
+\begin{equation}\label{eq:test}
+ P_a\ge D,\qquad \bill_x(a)\le t .
+\end{equation}
+Either inequality involving $P_a$ can be replaced by equality.
+\end{theorem}
+
+The entries use vertex sets and integer cut sizes alone.
+At a specified ball the equalities can be solved directly in decreasing
+order of set size. This can require exponentially many coefficients.
+The inequalities permit certificates without prescribing a particular
+elimination scheme.
+
+\begin{proof}
+Let $u_x(C)$ be the probability that $x\in C$ and $x$ reaches all
+of $C$ in the induced medium on $C$. It is zero when $x\notin C$.
+The basic identity
+\begin{equation}\label{eq:col}
+ \sum_{C\subseteq B}u_x(C)K_p(C,T)=\1_{\{x\in T\}},\qquad T\subseteq B,
+\end{equation}
+is the rooted component recursion of Allard et al.~\cite[eqs.~(1)–(3)]{allard}.
+For $x\in T$, the event that the wet set in $T$ equals $C$ requires
+spanning inside $C$ and closing the directed cut to $T\setminus C$.
+These requirements use disjoint physical bonds. Summing the probabilities
+gives~\eqref{eq:col}. This argument works with any mix of directed,
+undirected and parallel bonds.
+
+For $x\in B$, summing $u_x(C)J(C)$ gives the probability of missing
+all of $Y$ on walks whose steps start in $B$. Indeed the wet set in
+$B\cup Y$ must lie inside $B$. Taking the complement for each singleton
+$\{y\}$ separately gives $\sum_C u_x(C)D(C)$ for the expected number
+of distinct exits. By~\eqref{eq:col},
+\[
+ \sum_C u_x(C)P_a(C)=\bill_x(a).
+\]
+Thus $P_a\ge D$ is an upper certificate, and $P_a\le J$ is a lower
+certificate for confinement. The matrix on subsets has unit diagonal
+and vanishes unless $C\subseteq T$. For any prescribed right side $g$,
+\[
+ a_C=g(C)-\sum_{C\subsetneq T\subseteq B}K_p(C,T)a_T
+\]
+gives exact equality, simultaneously for all $x\in B$.
+
+Missing the sphere in the first-exit sense is equivalent to
+$\wet(x)\subseteq B_{r-1}(x)$. These confinement events increase to
+finiteness. This proves $c_*=c$. The common-radius test says that
+arbitrarily late terms of $F_r(c)$ are at most $t$, for every $t>1$.
+Theorem~\ref{thm:threshold} gives the converse inequality for the lower
+limit and excludes $c=0$.
+\end{proof}
+
+More generally, at a specified $p$, the lower half of the equality
+test is that for each $t<1$, at every sufficiently large radius
+\emph{some} $x$ admits $P_a\le D$ with $\bill_x(a)>t$. The same proof
+gives this statement even for infinite suprema. The two quantifier
+orders are different.
+
+\section{A moment bound without a uniform degree bound}\label{sec:moment}
+
+Fix $0<p\le1$ and a radius $r\ge1$ with $f=F_r(p)<1$.
+Every sphere point has a shortest path of $r$ bonds and contributes
+at least $p^r$. Consequently
+\begin{equation}\label{eq:cap}
+ \sup_x\card{S_r(x)}\le f p^{-r}.
+\end{equation}
+Take any positive integer cap $M$ on the left hand side.
+The inner balls can still have unbounded size.
+For $b>1$ choose $d\ge0$ with $b^j\le1+dj$ for $0\le j\le M$.
+The secant gives $d=(b^M-1)/M$. Put $w=1+df$.
+
+\begin{theorem}[Subcritical interval]\label{thm:moment}
+If $a\ge1$ and $wa^{rM}\le b$, then
+\begin{equation}\label{eq:tail}
+ \E_{p'}(ap/p')^{\card{\wet(x)}}\le a^{\card{B_{r-1}(x)}}w
+ \quad (p\le p'\le1,\ p'<ap)
+\end{equation}
+for every source $x$. In particular $ap\le \crit(x)$ whenever $a>1$.
+\end{theorem}
+
+\paragraph{Moving a ball.}
+A step $u\to v$ gives $B_{r-1}(v)\subseteq B_r(u)$, so it exposes at
+most $M$ new vertices beyond $B_{r-1}(u)$. For $y\in S_r(x)$ a shortest
+path therefore gives
+\begin{equation}\label{eq:shift}
+ \card{B_{r-1}(y)\setminus B_{r-1}(x)}\le rM.
+\end{equation}
+The cost depends on the new part of the ball, even when a single
+ball is very large.
+
+\begin{proof}[Proof of Theorem~\ref{thm:moment}]
+First restrict to any finite vertex set $U$ and any finite list of
+bonds, with only steps inside $U$ usable. For seeds $S\subseteq U$
+let $\wet_U(S)$ be the reached set. Define
+\[
+ L(S,U)=U\cap\bigcup_{x\in S}B_{r-1}(x).
+\]
+The balls and spheres always refer to the original medium.
+Induction on $\card U$ gives
+\begin{equation}\label{eq:potential}
+ \E_p a^{\card{\wet_U(S)}}\le a^{\card{L(S,U)}}w^{\card S}.
+\end{equation}
+The empty seed set is immediate. Choose $x\in S$ and find the wet
+set $C$ of $x$ inside $B_{r-1}(x)\cap U$. Reveal all bonds in the
+list touching $C$. The resulting information determines the set $Y$
+of wet exits in $S_r(x)\cap U$ directly from $C$.
+Every unrevealed bond is fresh. Indeed specifying $C$ requires only
+internal bonds and the absence of open outward crossings to the
+rest of the inner set, so conditioning on $C$ and the incident data
+does not involve the other bonds. This also follows by exchanging the
+unrevealed parts of two independent masks. The revealed set is
+unchanged by this exchange, which is a mass-preserving involution.
+
+In $U'=U\setminus C$ use $S'=(S\setminus C)\cup Y$. Each wet walk
+ending outside $C$ either avoids $C$ or leaves $C$ for the last time
+through a vertex of $Y$. A step from $C$ into the remaining inner set
+would contradict the definition of $C$. Thus
+\[
+ \wet_U(S)\subseteq C\cup\wet_{U'}(S'),\qquad
+ \card{S'}\le\card S-1+\card Y .
+\]
+Also $C\subseteq L(S,U)$, and~\eqref{eq:shift} implies
+\[
+ \card C+\card{L(S',U')}\le\card{L(S,U)}+rM\card Y.
+\]
+The induction bound conditional on the revealed data is at most
+\[
+ a^{\card{L(S,U)}}w^{\card S-1}(wa^{rM})^{\card Y}.
+\]
+Under a common coupling, $\card Y\le\card{X_r(x)}$, so the expectation
+of the final factor is at most $1+d\E_p\card Y\le w$.
+This proves~\eqref{eq:potential}.
+
+Sample the finite region at $p'$ and retain each open bond independently
+with probability $\rho=p/p'$. The retained state has law $p$.
+If the wet set from $x\in U$ had size $k$, spanning it takes at most
+$k-1$ of the open bonds. One can add a single bond to a new vertex at
+each stage until the wet set is exhausted. Keeping the witness has
+conditional probability at least $\rho^{k-1}\ge\rho^k$ and preserves
+the whole set. It follows that
+\[
+ \E_{p'}(a\rho)^{\card{\wet_U(\{x\})}}\le
+ \E_p a^{\card{\wet_U(\{x\})}}\le a^{\card{B_{r-1}(x)}}w.
+\]
+Take increasing balls and their internal bonds. The reached sets
+increase to $\wet(x)$, since each wet vertex has a finite witness.
+As $a\rho>1$, monotone convergence proves~\eqref{eq:tail} and gives
+finiteness almost surely. If $ap>1$, this would hold at $p'=1$,
+contradicting the outward access assumption. Otherwise take $p'$
+increasing to $ap$.
+\end{proof}
+
+For $b$ just above one the secant gives $w<b$ since $f<1$.
+Alternatively $d=(b-1)b^M$ works by summing the increments and
+$b^M f<1$ near one. In either case some $a>1$ is possible.
+Taking $p=c>0$ proves Theorem~\ref{thm:threshold}, since $f<1$
+would give $c\ge ac>c$. At zero no positive step is open.
+
+\paragraph{Quantitative form.}
+With the secant, optimization gives
+\[
+ \crit(x)\ \ge\ p\sup_{b>1}
+ \left(\frac{Mb}{M-f+fb^M}\right)^{1/(rM)} .
+\]
+When $M>1$, differentiation puts the maximum at
+$b^M=(M-f)/(f(M-1))$. When $M=1$, sending $b$ to infinity gives
+$p f^{-1/r}$. A simple directed ray has $f=p^r$ and threshold one,
+so the latter estimate can be exact. The moment proof gives uniformity
+in the finite restrictions at each starting point. Its prefactor can
+depend on that point.
+
+\section{Bottlenecks and undirected media}\label{sec:gate}
+
+\begin{theorem}[One common sphere]\label{thm:gate}
+If $c>0$ and for some $r\ge1$ every $S_r(x)$ has size one,
+then $F_{jr}(c)=1$ for all $j\ge1$. At $c=1$ the stated condition is
+necessary and sufficient for~\eqref{eq:question}.
+\end{theorem}
+\begin{proof}
+Splitting a shortest path gives
+$S_{r+s}(x)\subseteq\bigcup_{y\in S_r(x)}S_s(y)$.
+Iteration and nonemptiness give singleton spheres at all multiples.
+Apply Theorem~\ref{thm:threshold}. At $p=1$ the response is the
+supremum of the sphere sizes, so a term below two already suffices.
+\end{proof}
+
+This result allows a medium with distinct source thresholds.
+On a ray with $\lceil \lambda\log(j+1)\rceil$ forward bonds at link
+$j\ge1$ for $\lambda>0$, the probability of survival is positive
+exactly when $\sum_j (1-p)^{\lceil \lambda\log(j+1)\rceil}<\infty$
+for $0<p<1$. Thus $c=1-e^{-1/\lambda}$. A disjoint union of such
+rays has singleton spheres and gives equality for every choice of
+source. A fixed radius suffices even for nonsingleton first spheres.
+For example replace the first edge $v\to w$ of a directed ray by
+$v\to u_i\to w$, $i=1,2$. The first sphere at $v$ has size two,
+but the second sphere is a singleton from every source.
+
+\subsection{The cost of returning}
+
+In any medium reveal the inner wet set $C$ from $x$ in $B_{r-1}(x)$
+and the wet exits $X=X_r(x)$. The information about $C,X$ uses only
+bonds with a starting point in $C$. Put an independent percolation
+on the whole medium at the same $p$. In this fresh sample let $A'$
+be the set of $y\in X$ that survive, and $T$ those that survive on
+deleting $C$. Write $M_p=\sup_y\theta_p(y)$. Then
+\begin{align}
+ M_p E_r(x,p)-\theta_p(x)
+  ={}&\E_p\sum_{y\in X}(M_p-\theta_p(y))\notag\\
+    &+\E_p\card{A'\setminus T}
+      +\E_p(\card T-1)_+ .\label{eq:loss}
+\end{align}
+Indeed the true conditional law off $C$ is fresh. An infinite wet
+set gives an infinite simple open ray by finite branching of the
+tree of simple paths. Its last departure from the finite set $C$
+is through an exit in $X$, and conversely any such surviving exit
+suffices. Thus $\Pp_p(T\ne\varnothing)=\theta_p(x)$. Taking expectations
+of the corresponding counts gives~\eqref{eq:loss}. No independence
+between the continuations from different exits is required.
+
+Throughout the undirected results here and in Section~\ref{sec:tree} take an infinite
+connected locally finite undirected graph. Combine $m$ parallel bonds
+as a single link of weight $1-(1-p)^m$. Distinct links are independent.
+The threshold is common to all vertices, since one can force a fixed
+finite path open at positive probability. More precisely, requiring
+a fixed set of $\ell$ bonds open together with an increasing event
+of probability $h$ costs at most a factor $p^\ell$ in the sense that
+the intersection has probability at least $p^\ell h$. This follows
+by sampling the rest and setting the specified bits to one.
+If the distinct degree is bounded, each fixed $F_r$ is continuous
+on $[a,1]$ for $a>0$. Couple links by common uniforms and use
+$\sup_{m\ge1}m(1-a)^{m-1}<\infty$ and a uniform bound on the number
+of links in the ball.
+
+\begin{theorem}[Orbit bound]\label{thm:orbit}
+Suppose there are $k$ vertex orbits under automorphisms preserving multiplicities and the maximum number of incident
+physical bonds is $\Delta$. If $0<c<1$, put
+$R=0$ for $k=1$ and $R=k-1+\sum_{i=0}^k\Delta^i$ otherwise. Then
+\[
+ F_r(c)\ \ge\ \frac{1}{1-c^{R+1}(1-c)^{2\Delta-1}}
+ \qquad(r\ge k).
+\]
+In particular no such graph satisfies~\eqref{eq:question}.
+At $c=1$ every $F_r(1)$ is at least two.
+\end{theorem}
+\begin{proof}
+For $c=1$ choose the midpoint of any geodesic of length $2r$.
+Such a path exists by unbounded diameter. Otherwise take $c<p<1$
+and write $q=1-p$, $M=M_p>0$. The maximum is attained.
+For $v\ne y$ with $\theta_p(v)=M$,
+\begin{equation}\label{eq:puncture}
+ \theta_p^{G-y}(v)\ge q^\Delta M.
+\end{equation}
+Explore the cluster of $v$ off $y$. If finite, any additional survival
+must use an open incident link to $y$ and a fresh continuation from
+$y$ avoiding the finite cluster, of conditional probability at most $M$.
+The unconditional probability of reaching $y$ is at most $1-q^\Delta$,
+by isolation of $v$. More explicitly, on a finite explored cluster
+the links to $y$ are independent of the remaining continuation.
+The event that a link to $y$ is open from this cluster implies that
+$v$ reaches $y$ in the full sample. This proves~\eqref{eq:puncture}.
+
+For $y\in X$ choose $z\in C$ joined to $y$ by a link witnessing the
+exit. In $G-y$ there is a path of length at most $R$ from $z$ to a
+vertex $v$ attaining $M$. For $k=1$ take $z$ itself. Otherwise follow
+a simple path in $C$ from $z$ toward $x$ until first reaching distance
+$k$ from $y$. Its length so far is bounded by the size of the ball
+of radius $k$. The connected orbit graph gives a path of length at
+most $k-1$ from there to a maximizing orbit. Each step lifts from
+the current representative by symmetry, and the path avoids $y$.
+
+In the fresh sample at $y$ require just the chosen bond to $z$ open
+among the bonds at $y$. Require the path from $z$ open and survival
+from $v$ off $y$. By~\eqref{eq:puncture} this has probability at
+least $p^{R+1}q^{2\Delta-1}M$. It contributes to $A'\setminus T$.
+Use~\eqref{eq:loss} starting at a maximizing $x$, divide by $M$
+and let $p\downarrow c$.
+\end{proof}
+
+\subsection{A restriction on irregular graphs}
+
+The next obstruction needs neither a group action nor a uniform bound
+on multiplicity. It concerns how much survival probabilities at
+different vertices can differ just above the threshold.
+
+\begin{theorem}[Uniform decay and disparity]\label{thm:disparity}
+Suppose $0<c<1$ and~\eqref{eq:question} holds. Then
+\[
+ \lim_{r\to\infty}\sup_x\Pp_c(X_r(x)\ne\varnothing)=0,\qquad
+ \lim_{p\downarrow c}\sup_x\theta_p(x)=0,\qquad
+ \lim_{p\downarrow c}\inf_x\frac{\theta_p(x)}{M_p}=0.
+\]
+In particular a positive uniform lower bound on the survival ratio,
+even along a sequence $p\downarrow c$, excludes equality.
+\end{theorem}
+\begin{proof}
+Choose $r$ with $F_r(c)<2$. The distinct degrees are uniformly bounded.
+Indeed~\eqref{eq:cap} with $f=F_r(c)$ still holds by its shortest-path
+proof. Along a geodesic from $x$ take centers at positions $r-1,r,r+1$.
+Every neighbor of $x$ is at distance $r$ from at least one of them.
+Its distance along these positions changes by at most one, starting
+at most $r$ and ending at least $r$. Write $D$ for the degree bound.
+
+There are $\eta>0$ and $K<\infty$ such that components of links with
+weight exceeding $1-\eta$ at $c$ have size at most $K$.
+If for each $\eta$ the sizes were unbounded, bounded degree would
+give a simple path of such links with more than
+$2\sup_v\card{B_{r-1}(v)}$ steps on each side of a central vertex.
+In each direction it must first hit the sphere after at most
+$\sup_v\card{B_{r-1}(v)}$ steps, and the two hits are distinct.
+Sending $\eta$ to zero contradicts $F_r(c)<2$. Keep this partition.
+The other links have uniformly bounded multiplicity and are closed
+with probability at least some $\eta_0>0$ throughout a right
+neighborhood of $c$.
+
+Let $A_s(x)=\Pp_c(X_s(x)\ne\varnothing)$ and fix $t>0$.
+At any test radius $s$ with $F_s(c)<2$, if $A_s(x)\ge t$ the event
+$1\le\card{X_s(x)}\le L=\lceil4/t\rceil$ has probability at least
+$t/2$ by Markov's inequality. Given the exploration on that event,
+close all links off $C$ leaving the components of the exits. These
+links are fresh, there are at most $DKL$ of them, and each is closed
+with probability at least $\eta_0$. By the last departure argument
+the wet set cannot reach distance $s+K$. Thus
+\[
+ A_{s+K}(x)\le A_s(x)-(t/2)\eta_0^{DKL}\quad\text{if } A_s(x)\ge t .
+\]
+The test radii can be chosen arbitrarily large, with spacing at least
+$K$. Monotonicity then gives the first limit, uniformly in $x$.
+For fixed $s$ the same coupling as for $F_s$ gives uniform continuity
+of the arm probabilities in $p$ near $c$. They bound survival from
+above, giving the second limit.
+
+Suppose along $p\downarrow c$ every $\theta_p(v)\ge\alpha M_p$ for
+some fixed $\alpha>0$. Choose $l$ so large that the probability
+of reaching distance $l$ is uniformly below $\alpha/(2K)$ for all
+these parameters sufficiently near $c$. If $H$ is a component of
+the partition and $\dist(v,H)\ge l$, then
+\begin{equation}\label{eq:off}
+ \theta_p^{G-H}(v)\ge(\alpha/2)M_p .
+\end{equation}
+In fact, after exploring a finite cluster off $H$, keep only
+continuations from a step into $H$ that avoid the cluster.
+The union bound costs a factor $\card H\le K$. The probability of any
+entrance is bounded by this arm probability, and each continuation
+has probability at most $M_p$. The finite-cluster exploration and
+the independence of the entrance links from the remaining graph
+are as in~\eqref{eq:puncture}. This proves~\eqref{eq:off}.
+
+Take $s\ge l+K$ and an exit $y$ with predecessor $z\in C$.
+Follow a simple path in $C$ from $z$ toward $x$ to the first $v$
+at distance $l+K$ from $y$. Its length is at most
+$R'=\sum_{i=0}^{l+K}D^i$. Take $H$ to be the component of $y$.
+Then $\dist(v,H)\ge l$. In the fresh sample force $yz$ and the path
+open and close every link leaving $H$ that avoids $C$. Require
+survival from $v$ off $H$. The closures involve at most $DK$ links,
+disjoint from both the path and the graph off $H$. This event puts $y$
+in $A'\setminus T$, with probability at least
+\[
+ \gamma M_p,\qquad \gamma=c^{R'+1}\eta_0^{DK}\alpha/2>0 .
+\]
+Apply~\eqref{eq:loss} and take the supremum over $x$. It gives
+$1\le (1-\gamma)F_s(p)$. Passing to $c$ for each such $s$ contradicts
+\eqref{eq:question}.
+\end{proof}
+
+\newpage
+\section{A sharp bound on undirected trees}\label{sec:tree}
+
+\begin{theorem}\label{thm:tree}
+On any infinite locally finite simple undirected tree with $c>0$,
+\[
+ F_n(c)\ge 1+c \qquad (n\ge1).
+\]
+Equality at every radius holds on every regular tree.
+If the underlying simple graph is a tree and each link may carry
+an arbitrary finite bundle of undirected bonds, $c>0$ still gives
+$\liminf_n F_n(c)>1$.
+\end{theorem}
+
+\begin{proof}
+If the distinct degrees are unbounded, the geodesic argument in
+Theorem~\ref{thm:disparity} implies unbounded sphere sizes at each
+radius. Each vertex at distance $n$ contributes at least $c^n$, so
+the result follows. Suppose the distinct degrees are bounded by $D$.
+For $c=1$ use geodesic midpoints as before. Take $c<p<1$.
+
+Root the tree at $o$. Give link $e$ weight $t_e=1-(1-p)^{m_e}$ for
+multiplicity $m_e$. For $v$ let $D_j(v)$ be the sum over its descendants
+at distance $j$ of the products of the link weights on the paths
+from $v$. Write $S_j^*(v)$ for the corresponding sum over the entire
+sphere, and $D_0=S_0^*=1$. The unique simple path gives
+$S_j^*(v)=E_j(v,p)$ for $j\ge1$.
+
+Let $H(v)$ be the probability of an infinite open path downwards.
+Then $H(o)>0$ and $H(v)\le\sum_{u} t_{vu} H(u)$, summing over children.
+Generate a random descending ray $v_0=o,v_1,\ldots$ by choosing
+children with probabilities proportional to $t_{vu}H(u)$.
+Only vertices with $H>0$ occur. Given $v_i=v$, the probability $P(w)$
+of a descendant $w$ at step $i+j$ satisfies
+\[
+ P(w)H(v)\le t(v,w)H(w),
+\]
+where $t(v,w)$ is the product on the path. Use
+$z\ge1+\log z$ at $z=H(v)/H(w)$ and sum over $P(w)>0$.
+Write $d_j(i)=\E D_j(v_i)$, $s_j(i)=\E S_j^*(v_i)$ and
+$h(i)=\E\log H(v_i)$. Each $h(i)$ is finite and nonpositive.
+The result and its telescoping sum are
+\begin{equation}\label{eq:time}
+ d_j(i)\ge1+h(i)-h(i+j),\qquad
+ \sum_{i=0}^{m-1}d_j(i)\ge m+\sum_{i=0}^{j-1}h(i).
+\end{equation}
+The finite-dimensional distributions of this ray suffice for all
+the inequalities.
+
+For the simple tree $t_e=p$. Counting paths through the parent and
+excluding the child just used gives
+\begin{align*}
+ s_1(i+1)&=d_1(i+1)+p,\\
+ s_{j+2}(i+1)&=d_{j+2}(i+1)+p s_{j+1}(i)-p^2 d_j(i+1).
+\end{align*}
+The identities hold along each ray before taking expectations.
+Summing over $0\le i<m$ and shifting an index changes the sum of any
+fixed row by a bounded amount, since a sphere of radius $j$ has size
+at most $D^j$. Inductively,
+\[
+ \sum_{i<m}s_n(i)=\sum_{i<m}d_n(i)+p\sum_{i<m}d_{n-1}(i)+O_{n,D}(1).
+\]
+The negative term cancels the penultimate descendant sum at each step.
+Divide by $m$, use~\eqref{eq:time} and let $m\to\infty$ to obtain
+$F_n(p)\ge1+p$. Let $p\downarrow c$. On the $d$-regular tree,
+$\br T=d-1$ and $c=1/(d-1)$ by Lyons~\cite[Theorem 6.2]{lyons}.
+The formula $F_n(c)=d(d-1)^{n-1}c^n$ gives equality.
+
+\paragraph{Nonconstant link weights.}
+If for each length the supremum of the products on descending paths
+at $c$ is one, take the midpoint of a path of length $2n$ with
+product arbitrarily close to one. This gives $F_n(c)\ge2$.
+Otherwise some length $L\ge1$ has supremum strictly below one.
+Uniform continuity of products at that fixed length gives a $b<1$
+bounding all of them for $p$ near $c$ from above.
+
+Fix $n\ge L$. On the ray put $u=v_i$, $v=v_{i+L}$.
+In $D_{n+L}(u)$ the terms passing through $v$ contribute at most
+$bD_n(v)$. Every other term reaches a descendant $w$ by a path
+diverging from the ray at depth $j<L$ below $u$. The path from $v$
+to $w$ has length $n+2(L-j)$. Truncate it at distance $n$ from $v$.
+The resulting endpoint lies outside the descendants of $v$, and
+its path product from $v$ is at least $p^L t(u,w)$, because the
+reverse prefix uses at most $L$ links and the discarded factors
+are at most one. Each endpoint has at most $D^{2L}$ possible extensions.
+Indeed the divergence point is determined by $u,v$ and the endpoint,
+also when truncation stops at that point. Hence, for $\lambda=p^L/D^{2L}$,
+\[
+ s_n(i+L)\ge (1-\lambda b)d_n(i+L)+\lambda d_{n+L}(i).
+\]
+Averaging and applying~\eqref{eq:time} to both terms gives
+$F_n(p)\ge1+\lambda(1-b)$. Let $p\downarrow c$ for each $n\ge L$.
+The resulting positive gap is independent of $n$.
+\end{proof}
+
+\section{A classification for graded cones}\label{sec:phase}
+
+Suppose all walks from a vertex to a specified descendant have the
+same length. This grading excludes directed cycles, including two-way
+links. Collapse parallel bonds into a forward link with its multiplicity.
+The \emph{type} of a vertex is the isomorphism class of its rooted
+forward cone, with links marked by multiplicity. Suppose there are
+finitely many types, and that their directed graph, from a type to
+its child types, is strongly connected. No condition on the number
+of parents is needed. In particular the medium may have many roots
+and need not be a tree.
+
+Write $k$ for the number of types, $D$ for the maximum number of
+distinct children and $d$ for the period of the type graph.
+Its cyclic classes are numbered modulo $d$, so each step advances
+one class. Define the matrix
+\[
+ W_{ij}(t)=\sum_{\substack{y\ \mathrm{child\ of}\ x\\
+                        \mathrm{type}(y)=j}}
+      \bigl(1-(1-t)^{m_{xy}}\bigr),
+ \qquad \mathrm{type}(x)=i .
+\]
+A fork is a vertex with distinct children having a common descendant.
+
+\begin{theorem}[Graded cones]\label{thm:phase}
+Under these hypotheses~\eqref{eq:question} holds if and only if
+\begin{enumerate}
+ \item no forward cone contains a fork, and
+ \item for some $t\in(0,1]$ the row sums of $W(t)$ are constant within
+ each cyclic class, with respective values $s_a$ satisfying
+ $\prod_{a=0}^{d-1}s_a=1$.
+\end{enumerate}
+Then $c=t$ and $F_{jd}(c)=1$ for all $j\ge1$.
+A fork forces $\liminf_n F_n(c)>1$.
+\end{theorem}
+
+All types have the same threshold because a fixed path can be forced
+open. The threshold is positive by the union bound on paths, since
+the number of outgoing physical bonds is bounded. The period fact
+used below is elementary. At any fixed type take the gcd of the lengths
+of closed walks. By appending paths out and back, this gcd is the
+same at every type. Path lengths to a given type have a unique
+residue modulo it, giving the cyclic classes. Every sufficiently large
+length of the proper residue is possible between any fixed pair.
+Indeed finitely many closed walks suffice to realize the gcd.
+Divide their lengths by $d$. The nonnegative sums represent all
+residues modulo the first divided length, since a submonoid of a
+finite group is a subgroup. Adding copies of that first length
+then gives all sufficiently large integers.
+
+For a root $x$ let $Y_j(x)$ be the wet vertices at depth $j$, taking
+$Y_0(x)=\{x\}$. Grading makes $Y_j=X_j$ for $j>0$. Conditional on
+the levels through $j$ with no outgoing bonds at level $j$ exposed,
+the future is fresh. Taking a union over $Y_j$ gives
+\begin{equation}\label{eq:sub}
+ F_{j+l}(p)\le F_j(p)F_l(p).
+\end{equation}
+In particular equality of the lower limit at $c$ gives a subsequence
+of multiples of $d$ with $F_n(c)\to1$, by applying~\eqref{eq:sub}
+to $dn$ and using Theorem~\ref{thm:threshold}.
+
+\subsection{A uniform charge for a fork}
+
+Fix a fork at type $u$, with paths of length $l$ from its two children
+to their common descendant. Write $\alpha$ for the class of the
+children. Choose a positive multiple $L$ of $d$ so that each type of
+$\alpha$ can reach $u$ in $L-1$ steps and itself in $L$ steps.
+These choices refer to the type graph. They lift to the cone from
+any vertex of the prescribed type.
+
+Take $p>c$, or $p=1$ if $c=1$. Choose a vertex $x$ maximizing survival
+within $\alpha$, with $M=\theta_p(x)>0$. Every type has survival at
+least $p^{k-1}M$ by a shortest type path to the type of $x$.
+Let $A_j(x)$ be the members of $Y_j(x)$ with infinite open continuation.
+Write $e_j(x)=\E_p(\card{A_j(x)}-1)_+$. For $j$ divisible by $d$,
+\begin{equation}\label{eq:excess}
+ e_j(x)=\E_p\card{A_j(x)}-M\le M(E_j(x,p)-1).
+\end{equation}
+Here $E_0=1$ by convention. All surviving rays pass through each
+level, and all endpoints at that level have the same cyclic class
+as $x$. Future independence from the past justifies the upper bound.
+
+For $n\ge L$ divisible by $d$, put $Y=Y_{n-L}(x)$. Given $Y$ select
+a maximal subset $Z$ with pairwise disjoint forward cones through
+depth $L$, including their last levels. Put $U=\E_p\card{Y\setminus Z}$
+and $V=\E_p\card Z$. Each omitted vertex meets the truncated cone of
+a chosen representative. Open paths of length at most $L$ from both
+to a common point and continue from it. The conditional probability
+that both survive is at least $p^{2L+k-1}M$. Count the omitted
+vertices for which this happens. If the count is positive at least
+one additional representative survives. Therefore
+\[
+ e_{n-L}(x)\ge p^{2L+k-1}M U .
+\]
+A fixed path of length $L$ from $x$ to a copy of its own type is open
+with probability at least $p^L$. Conditional on this event the cone
+at its endpoint has its original law, and its surviving descendants
+at level $n-L$ are included among those at level $n$ from $x$.
+Consequently $e_n(x)\ge p^L e_{n-L}(x)$.
+
+For each representative, plant a path of length $L-1$ to the fork
+and both links to its children. Require both paths of length $l$
+from the children to the meeting point open, with survival there.
+This has conditional probability at least $p^{L+1+2l+k-1}M$.
+On success the two children belong to $A_n(x)$. The pairs from
+different representatives are disjoint by construction, even if
+their later paths intersect. The number of successes is at most
+$(\card{A_n(x)}-1)_+$.
+
+Thus with $a=p^{3L+k-1}$ and $b=p^{L+2l+k}$,
+\[
+ F_n(p)-1\ \ge\ \max(aU,bV)\ \ge\ \frac{ab}{D^L(a+b)}.
+\]
+For the last step use $1\le E_n(x,p)\le D^L(U+V)$
+from~\eqref{eq:excess} and the offspring bound.
+Pass to $p=c$ at each fixed $n$ by finiteness of the type list.
+Since $F_{dn}(c)\le F_n(c)^d$, the gap on multiples excludes
+equality of the lower limit.
+
+\subsection{Row sums and period}
+
+Without a fork, each vertex has a unique path to each descendant
+in its collapsed cone. Two different paths would give a fork at
+their first divergence. The column of expected layer sizes by type is
+\[
+ E_n(p)=W(p)^n\mathbf 1 .
+\]
+Assume~\eqref{eq:question}. Normalize the survival vector by its
+maximum and take a subsequential limit $h$ as $p\downarrow c$.
+At $c=1$ use the vector of ones. The type path comparison gives
+$h_i\ge c^{k-1}>0$. The union bound at the first step gives
+$W h\ge h$ for $W=W(c)$.
+
+If strict in one coordinate, the strict inequality propagates
+backwards along every type path in the nondecreasing sequence
+$W^j h$. Thus $W^J h\ge (1+\epsilon)h$ for some $J$ and $\epsilon>0$.
+Iteration contradicts boundedness of $W^n\mathbf 1$ on a cofinal
+subsequence. Hence $Wh=h$.
+
+Fix a cyclic class and choose $i$ maximizing $h$ there, with $H=h_i$.
+For $n$ divisible by $d$,
+\[
+ H(E_n(i,c)-1)=\sum_{j\ \mathrm{in\ class}}(W^n)_{ij}(H-h_j).
+\]
+For each such $j$ fix a sufficiently large multiple $R$ of $d$ so
+$\delta=\min_{v\ \mathrm{in\ class}}(W^R)_{vj}>0$.
+For $n\ge R$ divisible by $d$,
+$(W^n)_{ij}\ge\delta E_{n-R}(i,c)\ge\delta$, since
+$W^{n-R}h=h$ and the endpoints are in the same class.
+The subsequence on multiples forces $h_j=H$ throughout the class.
+Writing $h_a$ for its class value gives
+$s_a h_{a+1}=h_a$, which proves the row and product conditions.
+
+Conversely those conditions at $t$ give positive $h_a$ by the same
+recursion, and $W(t)h=h$. At $p<t$, strict decrease in every row
+gives $W(p)h\le\lambda h$ with $\lambda<1$, so the expected size
+at depth $n$ tends to zero. If $p>t$, the disjoint child cones give
+the recursion for probabilities of reaching the next depth,
+\[
+ \Phi_p(z)_i=1-\prod_{y\ \mathrm{child\ of}\ x}
+  (1-t_{xy}(p)z_{\mathrm{type}(y)}),
+ \qquad t_{xy}(p)=1-(1-p)^{m_{xy}} .
+\]
+Its derivative at zero is $W(p)$, with $W(p)h>h$.
+For sufficiently small $\epsilon>0$, $\Phi_p(\epsilon h)\ge\epsilon h$
+and $\epsilon h\le\mathbf 1$. Iterating from $\mathbf 1$ gives positive
+survival by monotonicity. Hence $t=c$, including $t=1$ by the lower
+side alone. The row recursion gives $E_n(i,c)=h_a/h_{a+n}$ for type
+$i$ in class $a$. This proves Theorem~\ref{thm:phase}.
+
+\paragraph{Examples.}
+With simple outward links the row criterion amounts to a common
+number of children within each phase. Alternating two and eight
+children gives $c=1/4$, response one at even depths and two at odd
+depths. Thus the lower limit in the question matters. The oriented
+square lattice with steps north and east has one cone type and
+a fork, so has a strict gap. Strong connectivity matters.
+Prepend a diamond $x\to u_i\to z$, $i=1,2$, to a binary outward tree
+rooted at $z$. At $p=1/2$ the probability of reaching $z$ from $x$
+is $7/16$. The expected counts beyond the diamond are therefore
+$7/16$ from $x$, $1/2$ from either $u_i$ and one in the tree.
+The first-level expectation from $x$ is one. The common threshold
+is $1/2$ and $F_n(c)=1$ even though there is a fork.
+
+\newpage
+\section*{Formal scope}
+The companion Lean proofs include the cut inversion, the one-sided
+criterion, the exponential estimate on all finite restrictions, its
+consequence for the threshold, and the singleton-sphere test.
+Infinite wet-set probabilities are represented there by the increasing
+finite confinement probabilities. The geometric and survival arguments
+for undirected and graded cones are given here. The formal library
+includes the degree bound, counting, averaging and matrix inequalities
+used in those arguments. The correspondence report states the
+hypotheses of each part.
+
+\begin{thebibliography}{9}\small
+\bibitem{allard} A. Allard, L. H\'ebert-Dufresne, P.-A. No\"el,
+V. Marceau and L. J. Dub\'e.
+Exact solution of bond percolation on small arbitrary graphs.
+\emph{EPL} 98 (2012), 16001. \doi{10.1209/0295-5075/98/16001}.
+
+\bibitem{berg} J. van den Berg.
+Disproof of the conjectured subexponentiality of certain functions
+in percolation theory. \emph{Advances in Applied Probability} 16 (1984), 690–691.
+\doi{10.2307/1427295}.
+
+\bibitem{ham} J. M. Hammersley.
+Percolation processes: lower bounds for the critical probability.
+\emph{Annals of Mathematical Statistics} 28 (1957), 790–795.
+\doi{10.1214/aoms/1177706894}.
+
+\bibitem{lyons} R. Lyons.
+Random walks and percolation on trees.
+\emph{Annals of Probability} 18 (1990), 931–958.
+\doi{10.1214/aop/1176990730}.
+
+\bibitem{tang} P. Tang. A note on some critical thresholds of Bernoulli
+percolation. \emph{Electronic Journal of Probability} 28 (2023), 1–22.
+\doi{10.1214/23-EJP926}. \href{https://arxiv.org/abs/2012.01135}{Preprint}.
+\end{thebibliography}
+\end{document}
