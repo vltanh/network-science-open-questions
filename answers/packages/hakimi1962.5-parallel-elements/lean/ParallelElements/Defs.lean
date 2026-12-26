@@ -71,4 +71,10 @@ def lower (x i : ℕ) : ℕ := (x - 3*(x%2) - 2*i + 5)/6
 
 def upper (x j : ℕ) : ℕ := min ((x - 3*(x%2))/6) ((j - x%2)/2)
 
+/-- Aggregate feasibility for the lower and upper endpoints at parameter z. -/
+def Window (S : Finset V) (l u δ : V → ℕ) (r ε z : ℕ) : Prop :=
+  (∀ x ∈ S, δ x ≤ z ∧ z - l x ≤ min (u x) (z - δ x)) ∧
+  r + (∑ x ∈ S, (z - l x)) ≤ ε + 2*z ∧
+  ε + 2*z ≤ r + ∑ x ∈ S, min (u x) (z - δ x)
+
 end ParallelElements

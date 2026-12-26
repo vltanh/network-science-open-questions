@@ -71,6 +71,12 @@ def lower (x i : ℕ) : ℕ := (x - 3*(x%2) - 2*i + 5)/6
 
 def upper (x j : ℕ) : ℕ := min ((x - 3*(x%2))/6) ((j - x%2)/2)
 
+/-- Aggregate feasibility for the lower and upper endpoints at parameter z. -/
+def Window (S : Finset V) (l u δ : V → ℕ) (r ε z : ℕ) : Prop :=
+  (∀ x ∈ S, δ x ≤ z ∧ z - l x ≤ min (u x) (z - δ x)) ∧
+  r + (∑ x ∈ S, (z - l x)) ≤ ε + 2*z ∧
+  ε + 2*z ≤ r + ∑ x ∈ S, min (u x) (z - δ x)
+
 end ParallelElements
 
 open ParallelElements
@@ -123,5 +129,15 @@ theorem intervals {i j : ℕ} (sum : (∑ x ∈ S, d x) = 2*(2*i+3*j)) :
         lower (d x) i ≤ upper (d x) j) ∧
       (∑ x ∈ S, (d x%2 + 2*lower (d x) i)) ≤ 2*j ∧
       2*j ≤ ∑ x ∈ S, (d x%2 + 2*upper (d x) j) := by sorry
+
+omit [DecidableEq V] in
+/-- Above one, decreasing z succeeds whenever the empty and singleton
+subsets still satisfy their lower constraints. -/
+theorem descend {l u δ : V → ℕ} {r ε z : ℕ} (hz : 2 ≤ z) (e : ε ≤ 1)
+    (small : ∀ x ∈ S, δ x ≤ 1) (budget : (∑ x ∈ S, δ x) ≤ 2*r)
+    (zero : ε = 1 → (∑ x ∈ S, δ x) = 0)
+    (w : Window S l u δ r ε z) (none : r ≤ ε + 2*(z-1))
+    (one : ∀ x ∈ S, r ≤ ε + (z-1) + l x) :
+    Window S l u δ r ε (z-1) := by sorry
 
 end ParallelElementsChallenge
