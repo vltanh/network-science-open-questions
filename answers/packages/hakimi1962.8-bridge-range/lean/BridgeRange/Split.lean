@@ -180,4 +180,18 @@ theorem decompose (a : Attains d S k) :
   unfold nz at *
   split_ifs at * <;> omega
 
+theorem Plan.extract (h : Plan (Good d) S b p) (hx : x ∈ S) :
+    ∃ A B u v q, S = A ∪ B ∧ Disjoint A B ∧ x ∈ A ∧ Good d A u ∧
+      Plan (Good d) B v q ∧ b = u+v ∧ p = nz u+q := by
+  induction h with
+  | nil => simp at hx
+  | @cons A B u v q dis g t ih =>
+    rcases mem_union.mp hx with h | h
+    · exact ⟨A,B,u,v,q,rfl,dis,h,g,t,rfl,rfl⟩
+    obtain ⟨C,D,s,m,z,rfl,cd,member,f,N,rfl,rfl⟩ := ih h
+    obtain ⟨ac,ad⟩ := disjoint_union_right.mp dis
+    exact ⟨C,A ∪ D,s,u+m,nz u+z,union_left_comm _ _ _,
+      disjoint_union_right.mpr ⟨ac.symm,cd⟩,member,f,.cons ad g N,add_left_comm _ _ _,
+      add_left_comm _ _ _⟩
+
 end BridgeRange

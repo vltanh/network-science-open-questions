@@ -122,7 +122,7 @@ theorem some_bridge (pos : ∀ x ∈ S, 0 < d x) :
 
 /-- The zero versus one bridge gap with two odd hubs. -/
 theorem partition_gap {x y : V} (hx : x ∉ S) (hy : y ∉ S) (ne : x ≠ y)
-    (pos : 0 < k) (left : d x = 2*k+1) (right : d y = 2*k+1)
+    (left : d x = 2*k+1) (right : d y = 2*k+1)
     (rest : ∀ v ∈ S, 2 ≤ d v ∧ d v % 2 = 0) (sum : ∑ v ∈ S, d v = 4*k) :
     (∀ j, Attains d (insert x (insert y S)) j → j ≤ 1) ∧
     (Attains d (insert x (insert y S)) 1 ↔ ∃ A ⊆ S, (∑ v ∈ A, d v) = 2*k) := by sorry

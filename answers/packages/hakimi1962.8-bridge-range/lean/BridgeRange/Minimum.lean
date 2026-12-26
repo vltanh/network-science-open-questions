@@ -46,7 +46,7 @@ private theorem Plan.bounds (m : Plan (Good d) A b p) :
     rw [sum_union dis,t,h]
     omega
 
-private theorem leaves_plan (h : ∀ x ∈ A, d x = 1) : Plan (Good d) A A.card A.card := by
+theorem leaves_plan (h : ∀ x ∈ A, d x = 1) : Plan (Good d) A A.card A.card := by
   induction A using Finset.induction_on with
   | empty => exact .nil
   | @insert x S n ih =>

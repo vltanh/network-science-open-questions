@@ -3,11 +3,13 @@ module
 public meta import Lean.Elab.Command
 import all BridgeRange.Assembly
 import all BridgeRange.Blocks
+import all BridgeRange.Cuts
 import all BridgeRange.Defs
 import all BridgeRange.Graph
 import all BridgeRange.Join
 import all BridgeRange.Matching
 import all BridgeRange.Minimum
+import all BridgeRange.Partition
 import all BridgeRange.Robust
 import all BridgeRange.Split
 import all BridgeRange.Solution
@@ -22,7 +24,9 @@ elab "#audit_package" : command => do
     `BridgeRangeChallenge.spectrum,
     `BridgeRangeChallenge.minimum_count,
     `BridgeRangeChallenge.exchange,
-    `BridgeRangeChallenge.matching]
+    `BridgeRangeChallenge.matching,
+    `BridgeRangeChallenge.some_bridge,
+    `BridgeRangeChallenge.partition_gap]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do

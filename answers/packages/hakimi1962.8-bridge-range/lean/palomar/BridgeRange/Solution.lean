@@ -1,6 +1,6 @@
 module
 
-public import BridgeRange.Matching
+public import BridgeRange.Partition
 
 public section
 
@@ -39,5 +39,19 @@ theorem matching {T : Finset ℕ} (pos : 0 < k) (cnt : T.card = 3*k)
     (sum : (∑ x ∈ T, x) + k = 2 * ∑ x ∈ T.filter (fun x ↦ x % 2 = 1), x) :
     (∃ t, k ≤ t ∧ Attains id (insert k T) t) ↔ Groups T k := by
   exact BridgeRange.matching pos cnt large gap targets sum
+
+/-- A cut test for the existence of a realization with a bridge. -/
+theorem some_bridge (pos : ∀ x ∈ S, 0 < d x) :
+    (∃ t, 0 < t ∧ Attains d S t) ↔
+      ∃ A B, S = A ∪ B ∧ Disjoint A B ∧ Side d A ∧ Side d B := by
+  exact BridgeRange.some_bridge pos
+
+/-- The zero versus one bridge gap with two odd hubs. -/
+theorem partition_gap {x y : V} (hx : x ∉ S) (hy : y ∉ S) (ne : x ≠ y)
+    (left : d x = 2*k+1) (right : d y = 2*k+1)
+    (rest : ∀ v ∈ S, 2 ≤ d v ∧ d v % 2 = 0) (sum : ∑ v ∈ S, d v = 4*k) :
+    (∀ j, Attains d (insert x (insert y S)) j → j ≤ 1) ∧
+    (Attains d (insert x (insert y S)) 1 ↔ ∃ A ⊆ S, (∑ v ∈ A, d v) = 2*k) := by
+  exact BridgeRange.partition_gap hx hy ne left right rest sum
 
 end BridgeRangeChallenge

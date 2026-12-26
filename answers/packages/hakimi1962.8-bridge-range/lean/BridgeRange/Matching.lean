@@ -23,20 +23,6 @@ private theorem cardinality (h : Plan (Good id) S b p) : p ≤ S.card := by
     unfold nz
     split <;> omega
 
-private theorem take (h : Plan (Good id) S b p) (hx : k ∈ S) :
-    ∃ A B u v q, S = A ∪ B ∧ Disjoint A B ∧ k ∈ A ∧ Good id A u ∧
-      Plan (Good id) B v q ∧ b = u+v ∧ p = nz u+q := by
-  induction h with
-  | nil => simp at hx
-  | @cons A B u v q dis g t ih =>
-    rcases mem_union.mp hx with h | h
-    · exact ⟨A,B,u,v,q,rfl,dis,h,g,t,rfl,rfl⟩
-    obtain ⟨C,D,s,m,z,rfl,cd,member,f,N,rfl,rfl⟩ := ih h
-    obtain ⟨ac,ad⟩ := disjoint_union_right.mp dis
-    exact ⟨C,A ∪ D,s,u+m,nz u+z,union_left_comm _ _ _,
-      disjoint_union_right.mpr ⟨ac.symm,cd⟩,member,f,.cons ad g N,add_left_comm _ _ _,
-      add_left_comm _ _ _⟩
-
 private theorem at_least_three (g : Good id A b) (ub : b ≤ 6*k)
     (large : ∀ x ∈ A, 8*k < x) (gap : ∀ x ∈ A, ∀ y ∈ A, x < y → x + 8*k < y) :
     3 ≤ A.card := by
@@ -169,7 +155,7 @@ theorem matching (pos : 0 < k) (cnt : T.card = 3*k)
     have lim := cardinality l
     rw [card_insert_of_notMem miss] at lim
     have z : nz t = 1 := by unfold nz; split <;> omega
-    obtain ⟨A,B,u,v,q,eq,dis,m,g,r,s,a⟩ := take l (mem_insert_self k T)
+    obtain ⟨A,B,u,v,q,eq,dis,m,g,r,s,a⟩ := l.extract (mem_insert_self k T)
     have no := disjoint_left.mp dis m
     have sub : B ⊆ T := by
       intro x hx
