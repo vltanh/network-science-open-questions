@@ -45,4 +45,12 @@ theorem matching {T : Finset ℕ} {q : ℕ} (pos : ∀ x ∈ T, 0 < x)
     FewParallels (fun x ↦ T.card - 1 + x) T (m+2*q) ↔ Paired T q := by
   exact ParallelElements.matching pos size sum
 
+/-- Additional labels of degree equal to the complete graph degree preserve
+the additive threshold. -/
+theorem padded {T W : Finset ℕ} {q : ℕ} (sub : T ⊆ W) (pos : ∀ x ∈ T, 0 < x)
+    (size : T.card = 3*q) (sum : (∑ x ∈ T, x) = 2*m) :
+    FewParallels (fun x ↦ W.card - 1 + if x ∈ T then x else 0) W (m+2*q) ↔
+      Paired T q := by
+  exact ParallelElements.padded sub pos size sum
+
 end ParallelElementsChallenge

@@ -20,7 +20,8 @@ elab "#audit_package" : command => do
     `ParallelElementsChallenge.layers,
     `ParallelElementsChallenge.singleton_bounds,
     `ParallelElementsChallenge.minimum_test,
-    `ParallelElementsChallenge.matching]
+    `ParallelElementsChallenge.matching,
+    `ParallelElementsChallenge.padded]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
