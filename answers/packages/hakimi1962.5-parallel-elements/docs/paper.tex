@@ -1,0 +1,578 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{complexity}{Complexity consequence}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\layer}[2]{\mathcal L_{#2}(#1)}
+\newtheorem*{scan}{Construction of a maximum}
+\newtheorem*{fpt}{Algorithm above the minimum excess}
+\begin{document}
+\paper{Parallel elements in realizations of prescribed degrees}{%
+An edge is parallel if another edge has the same endpoints.
+For a loopless multigraph with prescribed degrees, the maximum number
+of such edges can be attained in linear arithmetic time. A sharp bound
+from the leaves limits the number of singleton edges one must try.
+The minimum has a different complexity. Its decision problem is
+strongly NP-complete. Hardness persists for degrees between
+$n-1$ and $n-1+n^\eta$ on $n$ vertices, for every fixed $\eta>0$.
+It is fixed-parameter tractable in the gap above the minimum number
+of excess copies. These results concern all copies on repeated pairs.
+Both extrema can have disjoint optimizers from their excess counterparts.}
+
+\section{Which edges count?}
+Hakimi~\cite[§7, pp.~504–505]{hak} asks which realizations have the
+most and the fewest parallel elements. Section 5, p.~502, calls
+elements parallel when they join the same vertices. Accordingly every
+member of such a class counts, so a double edge contributes two.
+The degrees $d_v$ on a finite set $V$ of $n$ vertices are positive.
+Edges have distinct ends, as in the Appendix on p.~505.
+Disconnected realizations are allowed. Write $2m=\sum_v d_v$.
+
+For a realization $g$ write $g_{xy}$ for the multiplicity on the
+unordered pair $xy$. Let $U(g)$ count pairs with $g_{xy}=1$, called
+singletons, and put
+\[
+ P(g)=\sum_{xy:\,g_{xy}\ge2}g_{xy},\qquad
+ E(g)=\sum_{xy}\max\{0,g_{xy}-1\}.
+\]
+Thus $E$ counts excess copies. If $R(g)$ counts repeated pairs and
+$s(g)$ counts occupied pairs, then $P=E+R$ and $E=m-s$.
+
+\begin{lemma}\label{identity}
+$U(g)+P(g)=m$ for every realization.
+\end{lemma}
+\begin{proof}
+On a pair with multiplicity $a$, the summands in $U$ and $P$ add to
+$a$. Summing gives the edge count, or half the degree sum.
+\end{proof}
+
+The minimum $E_*$ of $E$ admits the subdivision test of Owens and
+Trent~\cite{ot}. Bar-Noy, Böhnlein, Peleg and Rawitz~\cite[§§2.1–2.2,
+Theorem 4 and Corollary 7]{bbrp} give a proof and a degree test.
+A realization with $E\le t$ exists exactly when appending $t$ entries
+of value two gives a simple graphical list. At the other extreme,
+Will and Hulett~\cite{wh} describe minimum support and
+Hulett, Will and Woeginger~\cite[§1, Theorem 2]{hww}
+prove strong NP-hardness of its threshold problem. Minimum support
+maximizes $E$.
+
+\paragraph{Separating the objectives.}
+For $(4,5,5,6)$ a cycle with successive weights $2,2,3,3$ gives
+$P=10$. A minimum support has size three, attained by a path of
+weights $4,1,5$. Indeed a disconnected realization would require
+two equal pairs. With three support edges a star would need degree
+ten, and in a path the ends have weights strictly smaller than their
+neighbors' degrees. The vertex of degree four must be an end and
+that of degree six must be internal. The other end has degree five
+and is adjacent to the six. This forces the weight one.
+Every maximum of $E$ therefore has $P=9$.
+
+For $(5,6,9,9,9)$, write the residual degrees above the complete
+graph as $(1,2,5,5,5)$. Full support is possible by the degree
+test below and gives $E=9$. A realization of these residual
+degrees needs at least five occupied pairs. A separate component
+on two vertices would consume two fives and leave $(1,2,5)$.
+A connected support of size four would be a tree, requiring a
+subset sum of nine on each side, which is impossible. Thus full
+support implies $P\ge14$. Omitting the pair between degrees five
+and six gives residuals $(2,3,5,5,5)$. Use a path of weights two
+and three and a disjoint pair of weight five. This gives $E=10$
+and $P=13$. Each vertex needs a repeated pair, so every realization
+missing any pair has $E\ge10$ and $R\ge3$. The minimum of $P$
+is thirteen.
+
+\section{Maximization by layers}
+
+For nonnegative integer degrees $a$ and an integer $i\ge0$, let
+$\layer ai$ mean $\sum_v a_v=2i$ and $a_v\le i$ for all $v$.
+This is the loopless realization test~\cite[Theorem 1]{hak},
+with zero entries allowed. Necessity follows by counting edges.
+For sufficiency, give each vertex a consecutive run of $a_v$ slots
+in $[0,2i)$ and match the integer at $t$ to that at $t+i$ for
+$0\le t<i$. A run cannot contain both. Merging the run boundaries
+from the two halves produces an edge list with multiplicities in
+$O(n)$ arithmetic operations even when $i$ is large.
+The rest of the paper assumes $\layer dm$.
+
+\begin{theorem}\label{layers}
+There is a realization with $U\le t$ if and only if there are
+nonnegative integer vectors $a,b,c$ and edge counts $i,j,C$
+such that
+\[
+  d=2a+3b+c,\qquad \layer ai,\quad\layer bj,\quad\layer cC,\qquad C\le t .
+\]
+\end{theorem}
+\begin{proof}
+Keep singleton edges in the unit layer $c$. Split each repeated
+class into bundles of two, taking one bundle of three first when
+the size is odd. Counting each bundle once gives layers $a$ and $b$.
+Conversely, realize the layers separately, double the edges of $a$,
+triple the edges of $b$ and overlay the lists. Each singleton in
+the result uses an edge of $c$.
+\end{proof}
+
+Let $\ell$ be the number of leaves, $D$ the greatest degree at least
+two, or zero if none exists, and
+\[
+ L=\max\{\ceil{\ell/2},D+\ell-m\}.
+\]
+Write $C_*$ for the least possible number of singletons. By
+Lemma~\ref{identity} the maximum of $P$ is $m-C_*$.
+
+\begin{theorem}\label{bounds}
+$L\le C_*\le L+3$.
+\end{theorem}
+\begin{proof}
+In Theorem~\ref{layers} the leaves each use one unit. For a
+vertex $x$ of degree $D\ge2$ the other layers supply at most
+$2i+3j=m-C$, so $c_x\ge D-m+C$. Counting incidences gives
+$2C\ge\ell$ and $2C\ge\ell+c_x$. This proves the lower bound.
+If there are only leaves, every edge is a singleton and $L=m$.
+
+For the upper bound assign one unit to each leaf and
+$h=2L-\ell$ units to a vertex $x$ of degree $D$.
+Since $D\le m$ we have $L\le\ell$ and $h\le L$.
+Write $S=2m-\ell$ for the degree sum off the leaves. Then
+$h=\max\{S\bmod 2,2D-S\}\le D$.
+The unit degrees pass the test with $L$ edges. The residual
+degrees have half-sum
+\[
+ M=m-L=\min\{\floor{S/2},S-D\}.
+\]
+At $x$ we have $D-h\le M$. Every other nonleaf degree is at
+most $\min(D,S-D)\le M$. The residual $D-h$ cannot be one.
+If $h=2D-S$, it equals $S-D$, a sum of nonleaf degrees.
+Otherwise $h\le1$, and $D=2$ would force $S$ even.
+
+It remains to realize any balanced list with no ones using at most
+three singletons. Here balanced means that the layer test holds
+with its own half-sum $M$. Induct on $M$, ignoring zeros.
+At most three positive entries allow at most three occupied pairs.
+For four or more entries, remove a bundle by one of the following
+rules and add it back after induction. The bundle cannot create
+a singleton.
+\begin{itemize}
+\item If at least two entries differ from three, reduce the largest
+two among those entries by two. The selected entries cannot become
+ones. An untouched entry different from three cannot exceed $M-2$,
+since then $3(M-1)\le2M$ with $M\ge4$. If an untouched three
+exists, the even total is at least ten, so it too fits.
+\item Otherwise all entries are three except possibly one.
+If the exception is at least five, reduce it and a three by three.
+Otherwise reduce two threes by three. The total is at least twelve.
+An untouched four requires total at least fourteen. Thus every
+untouched degree is at most $M-3$, and the reduced list has no ones.
+\end{itemize}
+Overlay this realization with the unit layer to get the stated bound.
+\end{proof}
+
+\paragraph{Equality at the upper endpoint.}
+The gap is three exactly when $m$ is odd, all degrees are even
+and at most one exceeds two. To see this, consider first a balanced
+list with no ones. If an odd entry occurs, the induction preserves
+an odd entry until the base case. Removing a bundle of two
+preserves parity, and the other rule leaves a three untouched.
+Three singletons in the base case require a triangle of ones with
+all degrees two. Hence two singletons suffice in the odd-entry case.
+
+For all-even entries, an even half-sum $M$ allows doubling a
+realization of the halved list. If $M$ is odd and at least two
+entries are at least four, remove a triple at the largest two.
+Every untouched degree is at most $M-3$, since three entries of
+size at least $M-1$ would imply $M\le3$, contrary to the two high
+degrees. The remaining list can be doubled from its half.
+In the remaining case, every occupied pair has a degree-two end
+and has weight at most two. The singleton count is odd, and
+a single singleton is impossible since the singleton degrees
+are even. This forces three.
+
+If leaves were present and the residual list in
+Theorem~\ref{bounds} is in this last case, raise the unit edge
+count from $L$ to $L+1$. There is a vertex other than $x$ of
+residual degree two, since the positive entries include at least
+three vertices and at most one is larger. Give this vertex two
+more unit incidences, allowed since $L\ge1$. The residual
+half-sum becomes $M-1$, even, and all residual degrees fit since
+they were even and at most the odd number $M$. This precludes
+a gap of three when there are leaves.
+
+\section{A linear scan for the maximum}
+
+Fix $C$ and a proposed unit layer $c$. Put $w=d-c$ and $M=m-C$.
+First consider a fixed split $2i+3j=M$. Write $p_v=w_v\bmod2$
+and define
+\[
+ l_v=\max\left\{0,\ceil{\frac{w_v-3p_v-2i}{6}}\right\},
+ \qquad
+ u_v=\min\left\{\floor{\frac{w_v-3p_v}{6}},
+                    \floor{\frac{j-p_v}{2}}\right\}.
+\]
+\begin{lemma}\label{intervals}
+The degrees $w$ have a split $w=2a+3b$ with
+$\layer ai$ and $\layer bj$ exactly when $l_v\le u_v$ for all
+$v$ and
+\[
+ \sum_v(p_v+2l_v)\le 2j\le \sum_v(p_v+2u_v).
+\]
+\end{lemma}
+\begin{proof}
+Write $b_v=p_v+2t_v$. The bounds $0\le b_v\le j$ and
+$0\le w_v-3b_v\le2i$ become $l_v\le t_v\le u_v$.
+The target sum $\sum_v t_v=j-\tfrac12\sum_v p_v$ is integral
+since $\sum_v w_v$ is even. Starting at the lower bounds and
+filling up to the upper bounds attains it exactly under the
+displayed inequalities. Then $a_v=(w_v-3b_v)/2$ has sum $2i$.
+\end{proof}
+
+To avoid scanning a range proportional to $m$, put
+$\epsilon=M\bmod2$, $i_0=(M-3\epsilon)/2$. Discard the choice
+if $i_0<0$. The possible splits have
+\[
+ j=\epsilon+2z,\qquad i=i_0-3z,\qquad 0\le 3z\le i_0
+\]
+for integral $z$. For each vertex define
+\[
+ \alpha_v=(w_v-3p_v)/2,\qquad
+ \lambda_v=\floor{(i_0-\alpha_v)/3},\qquad
+ \mu_v=\floor{\alpha_v/3},\qquad
+ \delta_v=(1-\epsilon)p_v.
+\]
+Thus $l_v=(z-\lambda_v)_+$ and $u_v=\min(\mu_v,z-\delta_v)$,
+where $y_+=\max(0,y)$. Feasibility implies $\mu_v\ge0$ and
+$\lambda_v\ge\delta_v$. Set $r=\tfrac12\sum_v p_v$.
+
+\begin{lemma}\label{descend}
+Suppose $z\ge2$ passes the interval test. Then $z-1$ passes if
+\[
+ r\le\epsilon+2(z-1)\qquad\text{and}\qquad
+ r\le\epsilon+(z-1)+\lambda_v\quad\text{for every }v.
+\]
+\end{lemma}
+\begin{proof}
+Each local interval stays nonempty since $z-1\ge\delta_v$ and
+$\lambda_v\ge\delta_v$. For the lower sum, if two or more lower
+bounds are positive they drop by at least two in total. If at
+most one is positive the displayed conditions suffice.
+
+The upper sum drops by the number $k$ of vertices in
+$A=\{v:z-\delta_v\le\mu_v\}$. A drop of at most two is harmless.
+For $k\ge3$ the upper sum at $z-1$ is at least
+$k(z-1)-\sum_{v\in A}\delta_v$. It therefore suffices that
+\[
+  (k-2)(z-1)+r\ge\epsilon+\sum_{v\in A}\delta_v .
+\]
+If $\epsilon=1$ all shifts vanish. Otherwise
+$\sum_{v\in A}\delta_v\le\min(k,2r)$ and
+$k-2+r\ge\min(k,2r)$ for $k\ge3$ and integral $r\ge0$.
+\end{proof}
+
+Every feasible $z$ satisfies $r\le\epsilon+2z$ and
+$r\le\epsilon+z+\lambda_v$ by the lower sum. Consequently,
+for a nonempty list the least feasible $z$ belongs to
+\[
+ \left\{0,1,\ceil{\frac{r-\epsilon}{2}},
+                         r-\epsilon-\min_v\lambda_v\right\}.
+ \tag{1}
+\]
+This follows immediately from Lemma~\ref{descend} if $z\ge2$.
+
+\begin{scan}
+For positive degrees, $P$ can be maximized with a witness in
+$O(n)$ operations on integers of $O(\log(m+2))$ bits.
+\end{scan}
+\begin{proof}
+All-leaf and empty inputs are immediate. Try $C=L,\ldots,L+3$
+in order up to $m$. For a given $C$ reserve a baseline $c^0$
+of one unit at each leaf and
+$\max(0,D-m+C)$ at a fixed vertex $x$ of degree $D$, zero elsewhere.
+These are necessary lower bounds by the proof of
+Theorem~\ref{bounds}. There are only
+\[
+ T=2C-\sum_v c^0_v\le7
+\]
+unassigned unit incidences. Indeed if $L=\ceil{\ell/2}$ then
+$2C-\ell\le7$. Otherwise $T=C-L\le3$.
+Try locally $c_v=c^0_v+h_v$ for
+$0\le h_v\le T$ with $c_v\le\min(C,d_v)$.
+
+Compute the baseline values of $p,\lambda,\mu,\delta$ by their
+signed formulas even if a baseline interval is empty.
+The changes in $\sum_v p_v$ and in $\min_v\lambda_v$ are bounded
+by $T$ and two, respectively. The former uses $\sum_v h_v=T$.
+For the latter, $|\alpha_v-\alpha^0_v|\le (T+3)/2\le5$.
+Thus (1) gives a constant list of candidates by trying each
+integer in these ranges, keeping only even parity totals
+and $0\le3z\le i_0$.
+
+For a fixed candidate $z$ process vertices in input order. At each
+step retain the possible sums over the processed vertices of
+\[
+  \big(h_v,\ p_v-p_v^0,\ l_v-l_v^0,\ u_v-u_v^0\big).
+\]
+Start at zero, add each local option with $l_v\le u_v$ and
+discard sums with first coordinate above $T$. The number of possible sums
+is bounded by a constant. At most $T$ terms have nonzero first
+coordinate and all other terms vanish. Each endpoint changes by
+at most two by the bounds on $\alpha_v$ and $\delta_v$.
+Deduplicating the sums and storing one predecessor per sum
+therefore takes constant work per vertex. At the end require
+first coordinate $T$ and check Lemma~\ref{intervals} by adding
+the changes to the baseline sums.
+
+The first success gives $C_*$ by Theorems~\ref{layers}
+and~\ref{bounds}. Trace the predecessors, fill the intervals,
+and realize the layers by opposite slots. Overlaying can leave
+the weighted edge lists concatenated. If a single entry per pair
+is desired, counting sort on the two vertex indices and combine
+equal pairs. These steps take linear work and space. The sizes
+of the intermediate sums are $O(n(m+1))$ and $n\le 2m$ for
+nonempty inputs.
+\end{proof}
+
+
+\section{Minimization by reserving pairs}
+
+A simple graph $H$ on $V$ is called rigid here if it admits no
+nonempty exchange of the following kind. Two edge multisets, red
+and blue, lie in $H$ and use disjoint pairs. Each uses a pair at
+most twice. The red degree equals the blue degree at every vertex.
+
+\begin{theorem}\label{minimum}
+The minimum of $P$ equals the least cost over rigid $H$ of the
+following capacitated perfect $b$-matching, with demands $b_v=d_v$.
+On $H$ give a pair capacity $m$ and unit cost one.
+Off $H$ give it capacity one and cost zero. The cost on each
+pair is the unit cost times its multiplicity.
+\end{theorem}
+\begin{proof}
+Every feasible matching is a realization, with $P$ at most its
+cost. Among realizations minimizing $P$ choose one minimizing the
+number of repeated pairs and let $H$ consist of those pairs.
+If $H$ has an exchange, subtract as many copies of the red multiset
+as possible and add the same number of blue copies. At least one
+copy of the exchange fits because each repeated pair has at least
+two edges. Every singleton survives, so $P$ cannot increase.
+Some red pair is left with fewer than its required one or two
+copies. No blue pair is newly repeated, a contradiction.
+Thus $H$ is rigid and the matching cost equals $P$.
+\end{proof}
+
+The rigid graphs are exactly those whose components are trees or
+unicyclic graphs with an odd cycle. Removing a leaf forces the
+exchange multiplicity on its incident edge to be zero. On an odd
+cycle the signed differences alternate and must vanish. Conversely
+an even cycle gives an alternating exchange. In the absence of
+even cycles, distinct cycles meet in at most one vertex. An arc
+outside one cycle between two of its vertices would form three
+internally disjoint paths, two of the same parity. Two odd cycles
+in one component therefore admit a shortest joining path, possibly
+empty, with interior disjoint from both. Walk around one cycle,
+along the path, around the other cycle and back along the path.
+Alternating colors give an exchange since the two occurrences of
+each path edge receive the same color. In particular $H$ has at
+most $n$ edges. The component shapes coincide with those in
+the minimum-support theorem of Will and Hulett~\cite{wh,hww}.
+Here the restriction applies to the repeated pairs alone.
+
+A polynomial-time algorithm for capacitated minimum-cost perfect
+$b$-matching is given by Miller and Pekny~\cite{mp}. Enumerating
+simple graphs with at most $n$ edges and checking rigidity gives
+an exact $2^{O(n\log(n+1))}$ algorithm up to a polynomial in
+the input length. The optimal matching supplies the realization.
+
+\begin{fpt}
+For $k\ge0$, deciding $P\le E_*+k$ and producing a witness when
+one exists takes $2^{O(k\log(k+1))}$ times a polynomial in the
+binary input size.
+\end{fpt}
+\begin{proof}
+Order the labels by nonincreasing degree, breaking ties arbitrarily.
+If a witness exists, an optimum as in Theorem~\ref{minimum} uses at
+most $k$ repeated pairs because $P=E+R$ and $E\ge E_*$.
+
+Their endpoints can be placed in an initial segment of the order.
+Indeed suppose $u$ precedes $v$ and only $v$ is incident to a
+repeated pair. Vertex $u$ has $d_u$ distinct neighbors and $v$
+has at most $d_v$. Excluding each other subtracts the same number
+from the two neighbor counts. Hence $u$ has at least $d_u-d_v$
+other neighbors that are absent at $v$. Move this many incident
+edges from $u$ to $v$ using such neighbors and interchange the
+labels $u$ and $v$. This preserves the degrees and the singleton
+count, and carries the repeated graph to an isomorphic one.
+Repeating removes every inversion.
+
+Compute $E_*$ in polynomial time by~\cite[Corollary 7]{bbrp},
+testing simplicity separately for $E_*=0$. For each rigid $H$
+of size at most $k$ among the first $\min(n,2k)$ labels, run the
+matching algorithm on the whole vertex set and compare its cost
+with $E_*+k$. This yields the claimed bound.
+\end{proof}
+
+The optimum gap is at most $\min(E_*,n)$. Indeed $P\le2E$ for
+every realization. Starting at one attaining $E_*$, set aside
+one copy of each occupied pair and realize the remaining degrees
+anew by opposite slots. Any new occupied pair outside the original
+support would decrease $E_*$, which is impossible. The new residual
+support has size at most $n$, since the run boundaries project to
+at most $n$ points modulo the residual edge count, including zero
+when this count is positive. This gives $P\le E_*+n$.
+Increasing $k$ from zero through the first success therefore
+solves the optimization problem within the same parameter bound.
+
+\section{Hardness even near regularity}
+
+Let $T$ consist of $3q$ distinct positive integers of sum $2s$.
+Partitioning $T$ into additive triples means partitioning it into
+sets $\{x,y,z\}$ with $x+y=z$. Give each of $n\ge3q$ vertices
+a residual label $a_v$, using every member of $T$ once and zero
+elsewhere, and prescribe
+\[
+                        d_v=n-1+a_v .
+\]
+
+\begin{theorem}\label{match}
+For every $n\ge3q$, including $n=3q$ without extra labels,
+a realization with $P\le s+2q$ exists if and only if $T$ partitions
+into additive triples.
+\end{theorem}
+\begin{proof}
+For a partition, start with the complete graph. For each
+$x+y=z$, add $x$ edges from $x$ to $z$ and $y$ edges from $y$
+to $z$. The resulting $P$ is $s+2q$.
+
+Conversely form a simple graph $J$ on the pairs with multiplicity
+different from one, including absent pairs. Then
+\[
+ P=m-U=\binom n2+s-\left(\binom n2-|J|\right)=s+|J|,
+\]
+where $|J|$ denotes the number of edges. Each positive label
+has degree at least one in $J$. A positive label $x$ of degree
+one requires multiplicity $1+x$ on its unique pair in $J$, so
+two such vertices cannot be neighbors since their labels differ.
+Let $b$ count these vertices. The degree sum in $J$ satisfies
+\[
+ 4q\ \ge\ 2|J|\ \ge\ \max\{b+2(3q-b),\,2b\}.
+\]
+The first lower bound counts positive labels. The second counts
+both ends of the distinct edges at the $b$ independent vertices.
+Thus $b=2q$ and all bounds are equalities. Every remaining
+positive label has degree two, every zero label is isolated,
+and every edge has an end among those $2q$ vertices. Hence
+$J$ consists of paths of length two and isolates. The excess
+incidences at a center $z$ are precisely the two neighboring
+labels $x,y$, so $x+y=z$.
+\end{proof}
+
+\begin{complexity}
+Deciding whether some realization has $P\le t$ is strongly
+NP-complete. For each fixed $\eta>0$ the hardness holds on
+instances satisfying either of the following restrictions.
+\begin{itemize}
+\item all degrees are distinct and their largest-to-smallest
+ratio is at most $2+\eta$, or
+\item every degree lies between $n-1$ and $n-1+n^\eta$.
+\end{itemize}
+\end{complexity}
+\begin{proof}
+A witness specifies a multiplicity of at most $m$ on each pair
+and has $O(n^2\log(m+2))$ bits. Its row sums and $P$ are easy
+to check.
+
+Use Numerical Matching with Target Sums on positive lists
+$(x_i),(y_i),(z_i)$ of length $q$, with
+$\sum_i(x_i+y_i)=\sum_i z_i$. The problem asks for a partition
+into one entry from each list with $x+y=z$. It remains strongly
+NP-hard with all entries pairwise distinct~\cite[Corollary 8]{hww}.
+Their Lemma 6 uses a support bound to force paths on triples.
+Here the graph $J$ in Theorem~\ref{match} records deviations
+from the complete graph, including missing edges.
+
+Let $B$ be the maximum input number and $K$ a multiple of four
+larger than $4B+4$. Use the distinct positive labels
+\[
+ K+4x_i+1,\qquad K+4y_i+3,\qquad 2K+4z_i+4.
+\]
+Their total is twice the sum $s$ of the last list. Each label is
+at most $s$, so a realization exists by adding a residual
+realization to the complete graph. The first two lists lie
+below $2K$ and every sum of two labels exceeds $2K$. Therefore
+the $q$ centers must use the entire last list. Modulo four, the
+two summands at each center must come from different lists.
+The additive equations reduce exactly to the input equations.
+
+For $n=3q$ take $K$ sufficiently large that $(4B+4)/K\le\eta$.
+The ratio bound follows even before adding $n-1$.
+For the other restriction take $n$ at least $3q$ and at least
+$(\max T)^a$ for a fixed positive integer $a\ge1/\eta$,
+using zero residual labels to fill the list. All choices can be
+made polynomial in $q$ and $B$ for fixed $\eta$. On the strongly
+hard family $B$ is polynomial in $q$, so the reduction is polynomial
+and preserves strong hardness. The constructed witnesses for yes instances
+contain the complete graph in their support.
+\end{proof}
+
+\paragraph{Verification.}
+Lean verifies the numbered assertions, including both forms of
+Theorem~\ref{match}. The equality case for the singleton bound,
+the graph description of rigidity, the algorithms, the running times
+and the complexity reduction are given in prose. The accompanying
+checks construct witnesses, compare the extrema to enumeration
+on small inputs and test the matching threshold with and without
+extra labels.
+
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{hak} S. L. Hakimi.
+On realizability of a set of integers as degrees of the vertices of a
+linear graph. I.
+\emph{Journal of the Society for Industrial and Applied Mathematics}
+\textbf{10} (1962), 496–506. \doi{10.1137/0110037}.
+
+\bibitem{ot} A. B. Owens and H. M. Trent.
+On determining minimal singularities for the realizations of an
+incidence sequence. \emph{SIAM Journal on Applied Mathematics}
+\textbf{15} (1967), 406–418. \doi{10.1137/0115036}.
+
+\bibitem{bbrp} A. Bar-Noy, T. Böhnlein, D. Peleg and D. Rawitz.
+Degree realization by bipartite multigraphs.
+\emph{Discrete Mathematics and Theoretical Computer Science}
+\textbf{28} (2026), no.~2, article~7.
+\doi{10.46298/dmtcs.15158}.
+\href{https://dmtcs.episciences.org/articles/17238/download}{Article PDF},
+pp.~4–6.
+
+\bibitem{wh} T. G. Will and H. Hulett.
+Parsimonious multigraphs. \emph{SIAM Journal on Discrete Mathematics}
+\textbf{18} (2004), 241–245. \doi{10.1137/S0895480103432477}.
+
+\bibitem{hww} H. Hulett, T. G. Will and G. J. Woeginger.
+Multigraph realizations of degree sequences: Maximization is easy,
+minimization is hard.
+\emph{Operations Research Letters} \textbf{36} (2008), 594–596.
+\doi{10.1016/j.orl.2008.05.004}.
+\href{https://cedric.cnam.fr/\string~bentzc/INITREC/Files/CP7.pdf}{Accepted manuscript},
+Theorem 2, Lemma 6 and Corollary 8, pp.~2, 4 and 5.
+
+\bibitem{mp} D. L. Miller and J. F. Pekny.
+A staged primal-dual algorithm for perfect $b$-matching with edge
+capacities. \emph{ORSA Journal on Computing}
+\textbf{7} (1995), 298–320. \doi{10.1287/ijoc.7.3.298}.
+\end{thebibliography}
+\end{document}
