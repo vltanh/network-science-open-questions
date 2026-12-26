@@ -34,13 +34,62 @@
    "text": "Find an efficient algorithm that generates all distinct graphs realizing a given sequence of positive integers $d_1, \\dots, d_n$ as vertex degrees (the class of $d$-invariant graphs of the sequence, graphs here allowing parallel elements but no self-loops). Hakimi poses it as the core of the unsolved chemical problem of finding all isomers of a compound, whose structures are the connected realizations of the sequence of atom valences.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 7 (Applications and conclusion), p. 504",
-   "answer": "Bousquet and Mary (2018) show, through the connectivity of the flip graph, that all loopless multigraph realizations of a degree sequence, and all connected ones, can be enumerated with polynomial delay, possibly with exponential space. Generation up to isomorphism, as the isomer problem needs, is not covered.",
+   "answer": "Bousquet and Mary (2018) give polynomial delay on labelled vertices. On isomorphism classes their flip graph gives polynomial delay at bounded valence via Babai and Luks (1983), or quasipolynomial delay in general via Babai (2019). MAYGEN and Surge implement isomer generation for molecular formulas. A draft on GitHub gives polynomial delay up to colour-preserving isomorphism for arbitrary binary degrees, with or without connectivity, and simultaneous polynomial delay and polynomial space on labelled vertices.",
    "by": [
     {
+     "relation": "resolution",
+     "scope": "The isomer model is the connected graph model of §7, allowing arbitrary parallel bonds and no loops. Lean covers the completion, path and layer lemmas and the group, gluing and scheduling criteria. Profile construction, component parsing, applications of the criteria and the bit complexity proof are in the manuscript. The executable streams on discovery. The worst-case delay bound uses the separate release schedule.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Polynomial delay for prescribed-degree isomers",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/hakimi1962.1-isomer-enumeration",
+       "shows": "For a nonempty list of positive integer degrees and arbitrary vertex colours, one representative of every colour-preserving isomorphism class of loopless multigraphs with those degrees can be generated deterministically with polynomial delay, including the initial and terminal intervals. This holds for all realizations or just the connected ones. With binary input length $L$ and $N$ output classes the space is $(1+N)\\operatorname{poly}(L)$ bits on a random-access machine. On labelled vertices one can have polynomial delay and polynomial space simultaneously, even with given edge lower bounds and connectivity tested after adjoining a fixed graph.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "IsomerDelay",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/hakimi1962.1-isomer-enumeration/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean kernel and Comparator",
+          "type": "machine",
+          "date": "2026-12-26",
+          "note": "A fresh build from the extracted archive passed with the pinned toolchain and dependency revisions. The axiom audit of the library and Solution permits only propext, Classical.choice and Quot.sound. Comparator accepted fresh local exports with Lean, Nanoda and verified Con-Ron. The statement placeholders belong to the separate Challenge. Archive SHA-256 b6592df21ac0b3e41dff0c8a4b4c4deba43022028544fce85e02a2ee2d3c26f8.",
+          "evidence": ["https://github.com/vltanh/network-science-open-questions/pull/23", "https://github.com/vltanh/network-science-open-questions/blob/4e6ede51746fe4f4ebbad791324c9ed67f596d23/answers/packages/hakimi1962.1-isomer-enumeration/lean/lean-toolchain", "https://github.com/vltanh/network-science-open-questions/blob/4e6ede51746fe4f4ebbad791324c9ed67f596d23/answers/packages/hakimi1962.1-isomer-enumeration/lean/lake-manifest.json", "https://github.com/vltanh/network-science-open-questions/blob/4e6ede51746fe4f4ebbad791324c9ed67f596d23/answers/packages/hakimi1962.1-isomer-enumeration/lean/scripts/Audit.lean", "https://github.com/vltanh/network-science-open-questions/blob/4e6ede51746fe4f4ebbad791324c9ed67f596d23/answers/packages/hakimi1962.1-isomer-enumeration/lean/palomar/IsomerDelay/comparator.json", "https://github.com/vltanh/network-science-open-questions/blob/4e6ede51746fe4f4ebbad791324c9ed67f596d23/answers/packages/hakimi1962.1-isomer-enumeration/lean/palomar/IsomerDelay/Solution.lean", "https://github.com/vltanh/network-science-open-questions/blob/4e6ede51746fe4f4ebbad791324c9ed67f596d23/answers/packages/hakimi1962.1-isomer-enumeration/checks/replay.py", "https://github.com/vltanh/network-science-open-questions/blob/4e6ede51746fe4f4ebbad791324c9ed67f596d23/answers/packages/hakimi1962.1-isomer-enumeration/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {}
+    },
+    {
      "relation": "partial_answer",
-     "scope": "Enumerates with polynomial delay all labeled loopless multigraph realizations of a degree sequence, and all connected ones, through the connectivity of the flip graph (proved by Hakimi for all realizations and by Taylor for connected ones, with a new proof here). The enumeration may need exponential space, and generating the realizations up to isomorphism, as the isomer problem requires, is not addressed.",
+     "scope": "Bounded valence covers fixed lists of atom types. The general canonical form bound leaves polynomial delay for arbitrary degrees open by this method.",
      "publication": "published",
      "check": "unchecked",
      "works": [
@@ -49,7 +98,76 @@
        "url": "https://doi.org/10.1007/978-3-030-04693-4_18",
        "authors": "Nicolas Bousquet, Arnaud Mary",
        "year": "2018",
-       "shows": "Proves that the flip graph of the loopless multigraph realizations of a degree sequence satisfying nested connectivity constraints is connected, which with the polynomial number of flips gives an enumeration algorithm with polynomial delay (and possibly exponential space) of all these realizations, including the connected realizations that model structural isomers; it gives a polynomial-time existence test and an approximation of the shortest flip sequence."
+       "shows": "Gives connectivity under flips for both families on a prescribed vertex set."
+      },
+      {
+       "title": "Canonical labeling of graphs",
+       "url": "https://doi.org/10.1145/800061.808746",
+       "authors": "László Babai, Eugene M. Luks",
+       "year": "1983",
+       "shows": "Gives polynomial-time canonical forms for graphs of bounded valence."
+      },
+      {
+       "title": "Canonical form for graphs in quasipolynomial time: preliminary report",
+       "url": "https://doi.org/10.1145/3313276.3316356",
+       "authors": "László Babai",
+       "year": "2019",
+       "shows": "Outlines a quasipolynomial-time canonical form algorithm for general graphs."
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "These are working generators for chemical inputs. The benchmarks give no worst-case delay bound for general degree sequences.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "MAYGEN: an open-source chemical structure generator for constitutional isomers based on the orderly generation principle",
+       "url": "https://doi.org/10.1186/s13321-021-00529-9",
+       "authors": "Mehmet Aziz Yirik, Maria Sorokina, Christoph Steinbeck",
+       "year": "2021",
+       "shows": "Gives the partition by atom types, matrix generation with canonicity tests and molecular benchmarks."
+      },
+      {
+       "title": "Surge: a fast open-source chemical graph generator",
+       "url": "https://doi.org/10.1186/s13321-022-00604-9",
+       "authors": "Brendan D. McKay, Mehmet Aziz Yirik, Christoph Steinbeck",
+       "year": "2022",
+       "shows": "Describes the successive choices of the simple support, elements and bond orders, with automorphism calculations and canonical generation paths."
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The assembly theorem concerns simple graphs. The multiplicity example supplies an isomorphism method without a delay bound for a prescribed multigraph degree list.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Algorithms for group actions applied to graph generation",
+       "url": "https://doi.org/10.1090/dimacs/028/09",
+       "authors": "Thomas Grüner, Reinhard Laue, Markus Meringer",
+       "year": "1997",
+       "shows": "Uses orbits on edge selections for multiplicity refinement and gives an assembly theorem for degree partitions. The introduction leaves complexity analysis open."
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The flip graph enumerates labelled realizations. Isomers require identifying realizations under permutations that preserve atom types.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Reconfiguration of Graphs with Connectivity Constraints",
+       "url": "https://doi.org/10.1007/978-3-030-04693-4_18",
+       "authors": "Nicolas Bousquet, Arnaud Mary",
+       "year": "2018",
+       "shows": "Gives the flip graph argument for polynomial delay with possibly exponential space. Theorem 1 credits Hakimi for unrestricted connectivity of the state graph. Theorem 2 treats nested constraints and bounds flip distance."
       }
      ],
      "stages": {}

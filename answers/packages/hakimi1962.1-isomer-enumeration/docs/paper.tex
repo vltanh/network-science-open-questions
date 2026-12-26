@@ -1,0 +1,901 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\raggedbottom
+
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\orb}{\operatorname{Orb}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\wt}{\operatorname{vol}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\cards}[1]{\left\lvert #1\right\rvert}
+\newcommand{\e}{\mathbf e}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\ii}{\mathcal I}
+\newcommand{\EE}{\mathcal E}
+\definecolor{redink}{RGB}{151,53,24}
+\begin{document}
+\paper{Polynomial delay for prescribed-degree isomers}{%
+We give an algorithm to generate one representative of each
+isomorphism class of loopless multigraphs with given vertex degrees.
+The delay is polynomial even for binary degrees, with optional vertex
+colours and optional connectivity. The algorithm stores information
+proportional to the output size times a polynomial in the input size.
+It compares graphs inside a sequence of degree classes by following
+short paths that transfer bundles of parallel edges. A small set of
+marked positions permits early output and prevents repetition across
+classes. For labelled graphs an independent interval test gives both
+polynomial delay and polynomial space, allowing arbitrary lower
+bounds on the edge multiplicities.}
+
+\section{The question and the model}
+
+Hakimi~\cite[§7, p.~504]{hakimi} asks for efficient generation of
+the graphs realizing a degree list. His example assigns the valences
+$2,2,2,3,3$ to the atoms of $\mathrm N_2\mathrm O_3$. A graph here
+records bonds only by their endpoints and multiplicities.
+No chemical feasibility conditions beyond the chosen graph model
+are implicit.
+
+Let $n\ge1$ and $V=[n]$. The list $d=(d_v:v\in V)$ consists of positive integers. Each
+vertex has a colour, for example its atom type. The default
+colouring is constant. A realization is a symmetric matrix $X$
+of nonnegative integers with zero diagonal and row sums $d$.
+Write $X_{ab}$ for the number of copies of the pair $ab$,
+$\e_{ab}$ for one such edge, and $\deg X$ for the row sum vector.
+The entries above the diagonal constitute one output. In the
+unlabelled problem two outputs are equivalent if a colour-preserving
+permutation carries one to the other. Vertices of equal degrees
+need not have the same colour. All integers are in binary. Write
+$L$ for the input bit length.
+
+\begin{theorem}\label{main}
+For either all realizations or just the connected ones the following
+bounds hold.
+\begin{enumerate}
+\item One representative of every colour-preserving isomorphism
+class can be generated deterministically with polynomial delay
+and $(1+N)\poly(L)$ bits of storage for $N$ classes. No graph
+isomorphism oracle is required.
+\item On labelled vertices, generation has polynomial delay and
+polynomial space simultaneously. Here arbitrary prescribed lower
+bounds on the multiplicities can be imposed. One may also require
+connectivity after adjoining an auxiliary fixed graph.
+\end{enumerate}
+\end{theorem}
+
+We use random access with bit costs polynomial in the operand
+and address lengths. All addresses have polynomial length since
+even the total number of candidate matrices is at most
+$(1+\max d_v)^{\binom n2}$. Delay includes preprocessing before
+the first output, gaps between outputs and time to termination
+after the last. On empty instances it bounds the entire computation.
+The polynomial for the unlabelled algorithm has a large exponent.
+The result concerns worst-case complexity.
+
+\paragraph{Background.}
+The flip graph in Bousquet and Mary~\cite[§1]{bm} gives polynomial
+delay on prescribed vertices, with possibly exponential space.
+They ask about simultaneous polynomial space. Their more general
+setting includes nested connected sets. Our labelled result concerns
+the unrestricted and overall connected cases. For unlabelled
+generation, passing to the quotient of the flip graph still gives
+a connected graph. Each class has polynomially many neighbours
+enumerable from any representative. With canonical forms as keys,
+breadth-first traversal outputs a class on removing it from the
+queue. The resulting delay is polynomial at bounded valence
+by Babai and Luks~\cite{bl}, and quasipolynomial in general
+by Babai~\cite{babai}.
+
+For this comparison, make a simple incidence graph with one
+middle vertex for each occupied pair, coloured by its multiplicity.
+Separate the middle and original colour alphabets. Store the sorted
+alphabet in the key. To encode colours in an ordinary graph,
+attach three leaves and a pendant path of length two plus the
+colour rank to every vertex. Vertices of degree at least four
+identify the incidence graph, and the attachments identify the
+colours. This transformation has polynomial size even in binary
+and preserves bounded valence up to an additive constant.
+
+Goldberg~\cite{goldberg} treats unlabelled graphs. The method of
+Ramon and Nijssen~\cite[Theorem~1 and §§5--6]{rn} uses incremental
+isomorphism and automorphism data for dense augmentation systems
+with a monotone predicate. We use a related table of transports.
+Exact prescribed degrees fail monotonicity under ordinary edge
+addition. In particular, generating all subgraphs first can dwarf
+the desired output. Gr\"uner, Laue and Meringer~\cite[§§2--3]{glm}
+use group actions for multiplicity refinements and for assembly
+from degree partitions. Their discussion in \S1 leaves the complexity
+of the recursive method open. McKay~\cite{mckay} gives the canonical
+construction path method. MAYGEN~\cite{maygen} and
+Surge~\cite{surge} are working isomer generators for molecular
+inputs. Our approach combines bounded changes of the degree list
+with a way of charging work on intermediate lists to distinct
+final answers.
+
+\section{Completions and the labelled algorithm}\label{sec:label}
+
+A partial graph $P$ records the required copies together with
+all irrevocable choices. When an auxiliary graph is used, include
+it in $P$ for connectivity only. Its edges never consume degree
+demand. Consider free demand $r$ on the remaining vertices,
+extended by zero elsewhere. At completion time all pairs among
+positions with positive demand are allowed. Set $2m=\sum r_v$.
+
+\begin{lemma}\label{floor}
+A free graph $F$ with degrees $r$ exists exactly when $m$ is an
+integer and $\max r_v\le m$. For $P+F$ to be connected, if $P$
+has $c$ components including isolated positions, require in addition
+\[
+ m\ge c-1,\qquad
+ c=1\quad\text{or each component of }P\text{ has positive free demand}.
+\]
+\end{lemma}
+\begin{proof}
+Parity and the maximum condition are necessary since every edge
+has distinct endpoints. For sufficiency list the stubs of each
+vertex in one consecutive block and pair positions $i$ and $i+m$
+for $1\le i\le m$. No pair is a loop. Intersecting the shifted
+block intervals gives the multiplicities in polynomial time
+without expanding the list.
+
+The connectivity requirements are necessary. Contract the
+components of $P$ in $P+F$ and retain all free copies, including
+loops of this quotient. If disconnected, some quotient component
+contains a cycle, since a forest with at least two components has
+at most $c-2$ edges. Every component has an edge. Pick a nonbridge
+$ab$ of the first and any edge $cd$ of a different component,
+writing the endpoints before contraction. Replace them by
+$ac,bd$. Even if $cd$ was a bridge, its pieces both attach to
+the first component. The operation preserves all free degrees,
+creates no loop in the original graph and decreases the component
+count by one. Repeat. The required choices use only support and
+tests for multiplicity at least two.
+\end{proof}
+
+For connectivity on the positive support alone one may omit the
+zero positions. With empty $P$ on $s$ positive positions the
+additional test is simply $m\ge s-1$. We apply this convention to
+residual profiles in Sections~\ref{sec:path}--\ref{sec:delay}.
+
+\paragraph{An interval test.}
+Process the upper triangle by rows. At row $x$ all earlier rows
+are fixed. Write $h$ for the demand at $x$ and $r_i$ for the
+remaining demands at the later positions. We must assign
+$a_i$ copies to $xi$ subject to intervals $[l_i,u_i]$ and
+$\sum a_i=h$. Put
+\[
+ 2m'=\sum_{i>x}r_i-h,\qquad
+ L_i=\max\{l_i,0,r_i-m'\},\qquad U_i=\min\{u_i,r_i\}.
+\]
+Reject negative or odd $2m'$ and empty intervals. These
+bounds enforce exactly the nonconnectivity conditions of
+Lemma~\ref{floor} on the tail. Without connectivity the
+remaining test is $\sum L_i\le h\le\sum U_i$, as an integral
+box realizes every intermediate integer total.
+
+For the connected case form groups from the components of the
+current $P$. In each group $j$ sum the $L_i,U_i,r_i$ on its
+later vertices, giving $L(j),U(j),R(j)$. Reject a group other
+than that of $x$ with $R(j)=0$. It cannot acquire any edge.
+Call the group containing $x$ and every group with $L(j)>0$
+compulsory. A noncompulsory group with $U(j)>0$ is optional.
+Any other group stays outside.
+
+Start with $\sum L_i$ units and reject if this exceeds $h$.
+Include the compulsory groups. Then include as many optional
+groups as possible, up to $h-\sum L_i$, taking the largest
+$(U(j),R(j))$ in decreasing lexicographic order. Sum $U(j)$
+and $R(j)$ over the included groups to obtain $U_*,R_*$.
+If $b$ groups stay outside, the test is
+\begin{equation}\label{eq:row}
+  U_*\ge h,\qquad m'\ge b,\qquad b=0\ \text{or}\ R_*>h.
+\end{equation}
+
+\begin{lemma}\label{row}
+The test accepts exactly the intervals admitting a connected completion.
+\end{lemma}
+\begin{proof}
+For a chosen set of optional groups, require a positive assignment
+in each. That costs one unit per group above the compulsory minimum.
+The aggregate integer intervals realize every total up to $U_*$.
+The included groups merge into the component of $x$. Outside
+groups retain positive residual mass. The merged group has
+$R_*-h$ left. Thus~\eqref{eq:row} is exactly Lemma~\ref{floor}.
+
+If a set passes, enlarge it to the maximum allowed cardinality.
+The minimum still fits, the upper and mass sums can only increase
+and $b$ can only decrease. For this cardinality the sorted
+choice maximizes $U_*$, and among the ties maximizes $R_*$.
+If $U_*>h$, the strict mass test holds since $R_*\ge U_*$.
+If $U_*=h$, the tie rule gives at least the mass of any passing
+choice. This proves necessity of success by the sorted choice.
+\end{proof}
+
+Initialize $P$ with the prescribed lower bounds and subtract
+their degrees, rejecting any negative remainder. At each row
+start with all intervals $[0,r_i]$. Bisect a nonsingleton
+interval into disjoint integer halves, testing each child before
+descending. Once all values are fixed, add the row to $P$ and
+continue on the tail. Depth-first traversal has polynomial
+stack depth $O(n^2(1+\log(1+\max d_v)))$. Every accepted node
+has an output below it. Between leaves only a climb, a descent
+and their rejected siblings are possible. The first and last
+paths satisfy the same bound. The only varying copies in earlier
+pairs have already been placed, and all their earlier endpoints
+have free degree zero. Thus the unrestricted-tail condition
+used in the proof is preserved. This proves the labelled part of
+Theorem~\ref{main}.
+
+\section{Paths with few choices per step}\label{sec:path}
+
+For graphs of equal degrees define the directed deficit
+\[
+  g(Y,X)=\sum_{u,v}(Y_{uv}-X_{uv})_+,\qquad (a)_+=\max(a,0).
+\]
+This counts each missing copy twice. A bound polynomial in the
+\emph{value} of this deficit would be unsuitable for binary
+degrees. The next operation allows the same change to be applied
+to many copies at once.
+
+\begin{lemma}\label{dec}
+Let $G$ have $m$ edges counted with multiplicity and degrees $r$.
+Let $i,j$ be distinct. Suppose $u\ge1$ satisfies
+\[
+ u\le r_i,r_j,\qquad
+ 2(m-r_w)\ge u\quad(w\notin\{i,j\}).
+\]
+If the positive integer $t$ is one or $n^2t\le u$, there is
+an edit reducing $r_i,r_j$ by $t$ and preserving all other degrees.
+It removes at most three bundles of size $t$ and inserts at most two.
+\end{lemma}
+\begin{proof}
+Remove $t$ copies of $ij$ if possible. Otherwise find
+$G_{ia},G_{jb}\ge t$ with $a,b$ outside the pair. Indeed an
+incident entry of size at least $t$ exists in each row, by
+positivity when $t=1$ and by averaging otherwise. If $a\ne b$,
+remove the bundles at $ia,jb$ and add a bundle at $ab$.
+
+If $a=b=w$, the sum of matrix entries off the row and column
+of $w$ is $2(m-r_w)$. Again by positivity or averaging some
+$G_{cd}\ge t$ there. Remove bundles at $iw,jw,cd$ and insert
+bundles at $cw,dw$. All removed pairs are distinct, and the
+insertions are loopless. An endpoint of $cd$ may be $i$ or $j$.
+Checking row sums proves the assertion even with cancellations.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.85cm,y=0.67cm,
+ vert/.style={circle,draw=ink,fill=white,inner sep=1.5pt,minimum size=6mm},
+ cut/.style={line width=1.55pt,redink},
+ add/.style={line width=1.55pt,teal}]
+\foreach \x in {0,7}{
+ \begin{scope}[xshift=\x cm]
+  \coordinate (i) at (-1.6,1.1);
+  \coordinate (j) at (1.6,1.1);
+  \coordinate (w) at (0,0);
+  \coordinate (c) at (-1.6,-1.1);
+  \coordinate (d) at (1.6,-1.1);
+  \ifnum\x=0
+    \draw[cut] (i) -- (w) -- (j);
+    \draw[cut] (c) -- (d);
+  \else
+    \draw[add] (c) -- (w) -- (d);
+  \fi
+  \foreach \v in {i,j,w,c,d}{\node[vert] at (\v) {$\v$};}
+ \end{scope}}
+\draw[ink,thick,->] (3.0,0) -- node[above] {$t$ copies} (5.2,0);
+\end{tikzpicture}
+\caption{Degree reduction when the large entries have the same
+neighbour. Only affected bundles are shown. Adding $t$ copies of
+$ij$ on the right would preserve all degrees.}
+\end{figure}
+
+Call a move a \emph{packet} if it removes between one and three
+bundles of a common size $t=2^k$ ($k\ge0$), inserts at most
+three bundles of size $t$, and then makes a correction removing
+at most six individual copies and inserting at most six. Require
+availability for the bundle removal and nonnegative intermediate
+and final graphs. We only use packets whose endpoints satisfy
+the prescribed degrees, floors and any connectivity condition.
+The intermediate graph may be disconnected. From a fixed graph
+all such moves can be listed in polynomial time. There are a
+constant number of pair choices per description, each from
+$\binom n2$ possibilities, and $2^k$ cannot exceed the number of
+edges. The list is closed under transport by any isomorphism
+respecting the constraints.
+
+\begin{lemma}\label{path}
+Let $X,Y$ be in the same labelled degree class with a common
+lower bound on the entries and with optional connectivity. If
+$g=g(Y,X)>0$, a path from $X$ to $Y$ in this class using at most
+\[
+             2n^4(1+\lfloor\log_2 g\rfloor)
+\]
+packets can be constructed in polynomial time.
+\end{lemma}
+\begin{proof}
+Freeze $P=\min(X,Y)$ entrywise. The free graph $A=X-P$ and
+target remainder $D=Y-P$ have the same degrees and disjoint
+supports. Pick a largest entry $u=D_{ij}\ge g/n^2$. Both
+degrees are at least $u$. For $w\notin\{i,j\}$ the total
+off its row and column in $A$ equals the corresponding total
+in $D$, which includes the copies at $ij$. Take the largest
+power of two at most $\max(1,u/n^2)$. Thus
+\[
+  t\le u,\qquad 2n^4t\ge g .
+\]
+Apply Lemma~\ref{dec} to $A$ with this $t$ and add $t$ copies
+of $ij$ to the frozen graph. Call the result before correction
+$W$, with frozen part $P'=P+t\e_{ij}$.
+
+If connectivity is required, at most four components are present.
+Indeed only the loss of a last copy at a deleted pair can increase
+their number. The target $Y$ witnesses feasibility for this floor
+and the remaining free degrees. Lemma~\ref{floor} therefore lets
+us repair $W$ by at most three switches using free edges.
+The corrected $Z$ is at least $P'$. The step is a packet and
+$g(Y,Z)\le g-2t$. The same argument without repairs works in
+the unrestricted case.
+
+While the deficit lies in $[2^a,2^{a+1})$, each step reduces it
+by at least $2^a/(2n^4)$. At most $2n^4$ steps are spent in
+each band. At zero the graphs coincide by equality of their
+degrees. All choices above can be made by scanning matrix
+entries, testing connectivity and doing binary arithmetic.
+\end{proof}
+
+The proof applies on any fixed positive support by omitting
+permanently isolated positions. One may try larger powers of
+two first and halve until the reduction succeeds. Such a search
+succeeds by the guaranteed size and retains the same bound.
+
+\section{A sequence of residual degree lists}\label{sec:prof}
+
+Reject infeasible input by Lemma~\ref{floor}. Give each vertex
+the immutable colour consisting of its input colour and original
+degree. This leaves equivalence at the input unchanged.
+A \emph{profile} consists of a residual list $r$ and a prefix
+multigraph $P$ with
+\[
+                   r+\deg P=d .
+\]
+The initial profile is $(d,0)$. Let $\FF(r)$ be the realizations
+of $r$, requiring connectivity on positive support in connected
+mode. Keep the isolated positions as part of the data. The
+\emph{type} at this level is the immutable colour paired with $r_v$.
+Permutations within types act on $\FF(r)$. In particular, the
+residual isomorphism problem ignores $P$. Write $s$ for the size
+of the support and $m$ for the residual edge count.
+
+The following procedure moves from an upper profile to the next
+lower one. A position is \emph{pending} if $0<r_v<d_v$.
+\begin{enumerate}
+\item If $\max r_v=m$, stop. All edges meet a vertex attaining
+the maximum, so the matrix is unique. This includes the case
+of just two active positions.
+\item In connected mode with $m=s-1$, choose a leaf $i$ and
+a nonleaf $j$ on the support, preferring pending positions in
+each category. Set $B=1$.
+\item Otherwise choose distinct active $i,j$, giving priority
+to pending positions. In connected mode exclude pairs of leaves.
+Use the first allowed pair in lexicographic order of the
+positions sorted by pending status, with pending first and
+ties resolved by position. Set
+\begin{align*}
+ u&=\min\bigl(\{r_i,r_j\}\cup\{m-r_w:w\notin\{i,j\}\}
+               \cup E\bigr),\\
+ E&=\begin{cases}\{m-s+1\}&\text{in connected mode},\\
+                 \varnothing&\text{otherwise},\end{cases}
+ & B&=\max\{1,\lfloor u/n^2\rfloor\}.
+\end{align*}
+\end{enumerate}
+Decrease $r_i,r_j$ by $B$ and add $B\e_{ij}$ to $P$. Record
+the order of first appearances in the chosen pairs, taking $i$
+before $j$ for a simultaneous first appearance.
+
+\begin{lemma}\label{prof}
+The procedure takes polynomially many steps. Every residual
+profile is feasible with nonempty support, at most two positions
+are pending, and every $H\in\FF(r)$ gives an admissible input
+realization $P+H$.
+\end{lemma}
+\begin{proof}
+Before stopping, every degree is at most $m-1$. In particular
+$m\ge2$. In the tree case the sum $2(s-1)$ forces a leaf
+and, for $s>2$, a nonleaf. Deleting one unit at the chosen
+positions leaves $s-1$ positive positions and $m-1$ edges.
+In the other case all bounds in the minimum are positive.
+There is a nonleaf if required. The chosen $B$ is at most
+$u$. The maximum condition for $m-B$ holds by subtraction
+at the endpoints and by the bounds for all other positions.
+The connectivity budget holds even if the support stays the
+same. This proves feasibility by Lemma~\ref{floor}.
+
+In the tree case the chosen leaf disappears. A new pending
+nonleaf can arise only if no pending nonleaf was available,
+in which case a pending leaf was used if present. In the
+other case both pending positions are used if there are two,
+except when both are leaves in connected mode. In that
+exception the pending leaf used disappears. A single pending
+position can always be used. This proves the bound on pending
+positions by induction.
+
+In connected mode no step exhausts both chosen positions.
+Every component of $P$, including a singleton, thus continues
+to meet the positive support. Indeed any loss of its last
+active position joins it to a component with an active
+position. Adding a connected residual graph connects them all.
+In unrestricted mode the assertion follows from the degrees alone.
+
+There are at most $n$ steps exhausting a position. Consider runs
+of other steps. Once a pair has been used without exhaustion,
+both endpoints are pending. It is used again unless we stop,
+enter the tree case or encounter two pending leaves. In each
+nonterminal exception the next step exhausts a position.
+While the pair and support stay fixed in the third rule,
+each term defining $u$ falls by $B$ per step. Since
+$B\ge u/(2n^2)$, each run has length
+$O(n^2(1+\log m_0))$ for the original edge count $m_0$.
+\end{proof}
+
+\paragraph{Local reductions between profiles.}
+Use the scheduled $i,j,B$ and any ordered positions $a,b$ of
+the corresponding upper types. Apply Lemma~\ref{dec} with
+$t=B$ to the upper graph at $a,b$ (use $u=1$ in the tree
+case). The hypotheses depend only on the degrees. If connected
+mode is selected, ignore the resulting zero positions and
+repair on the remaining support by Lemma~\ref{floor}. Such a
+repair exists by feasibility of the lower profile. The reduction
+deleted bundles at at most three pairs, and discarding isolates
+cannot increase the number of components. Thus at most three
+unit switches suffice. Equivalently, for the formal layer lemma,
+attach every position outside the lower support to a single
+fixed vertex of that support by an auxiliary edge. The augmented
+upper graph is connected, and the augmented lower graph is connected
+exactly when its positive support is connected. This implements
+the support convention on a common vertex set.
+
+A reduction record consists of a resulting lower graph $H$
+and the signed difference $D=X-H$ in the same coordinates.
+Here and below we can work with a permuted list of types by
+aligning equal types with the designated positions whenever
+we consult a table. The record relation includes \emph{all}
+choices of the indicated positions, edits and repairs. Hence it
+commutes with every relabelling preserving immutable colours.
+Every upper graph has a record. The support of $D$ has at most
+$3+2+3\cdot4=17$ unordered pairs. Even the list of all possible
+signed edits is polynomial in $L$, since it uses a constant
+number of pairs and amounts from $\{1,B\}$.
+
+Conversely, from a lower representative $H$ try all ordered
+positions of the required \emph{lower} types, align them to
+$i,j$ and complete the alignment arbitrarily by type. Undo up to
+three unit switches and then one of the bundle reductions.
+Filter by validity and upper membership. One may test the
+forward relation directly. It is harmless to retain extra
+members of the upper class. These lists cover every upper
+isomorphism class. In fact, carry any reduction record to
+the chosen lower representative, and try the images of its
+positions. The completed alignment takes the original upper
+graph to a realization of the scheduled upper list and takes
+the inverse edit to one of the enumerated possibilities.
+Consequently, writing $N_i$ for the number of classes at level
+$i$, numbered from zero at the input, we have
+\begin{equation}\label{eq:lifts}
+                     N_i\le\poly(L)N_{i+1}.
+\end{equation}
+The factor for one step is uniform. Iterating this inequality
+over the whole sequence would give a poor delay bound.
+
+\section{Identification inside the tables}\label{sec:id}
+
+At each profile we build a table with one numbered representative
+per class. A completed table gives generators of the colour-preserving
+automorphism group of each representative and stores the following
+pointers. For every packet from a representative to a labelled
+neighbour, store the neighbour's class and a permutation taking
+it to its representative. We use all admissible packets, whether
+or not a particular path algorithm would choose them. These
+pointers allow identification of arbitrary members in polynomial
+time, independently of the table size up to address costs.
+
+Indeed, align types and compute a labelled path from the first
+representative to the query by Lemma~\ref{path}. Maintain a
+permutation $\sigma$ carrying the current path vertex $X$ to
+its representative $R$. For the next path vertex $Z$, the
+packet to $\sigma Z$ from $R$ has a pointer. If its permutation
+is $\tau$, update to $\tau\sigma$. Starting at the identity,
+this ends with a transport from the query to its representative.
+A singleton star table is immediate. Its automorphisms are all
+type-preserving permutations, generated by within-type transpositions.
+
+\paragraph{Decorated lower graphs.}
+Suppose the next lower table is complete. To identify an upper
+candidate $X$, enumerate all its reduction records from
+Section~\ref{sec:prof}. For each $(H,D)$ obtain a transport
+$\sigma$ of $H$ to lower representative $R$ by the path lookup,
+including the initial type alignment. Take the least image
+$D_*$ of $\sigma D$ under $\Aut(R)$ in lexicographic order.
+If $\rho$ realizes this image, store
+\[
+        K=(\text{index of }R,D_*),\qquad \psi=\rho\sigma .
+\]
+In particular $\psi X=R+D_*$. The matrix on the right need
+not list the upper degrees in the designated order. Use the
+least $K$ over all records as the key of $X$, retaining a
+transport for every tie.
+
+\begin{lemma}\label{iso}
+Upper candidates are isomorphic exactly when their keys agree.
+Given a tied record $A_0$ with transport $\psi_0$, generators
+of $\Aut(X)$ are given by
+\[
+ \{\psi_0^{-1}\psi_A:A\text{ is tied}\}
+ \ \cup\ \{\psi_0^{-1}g\psi_0:g\in S\},
+\]
+where $S$ generates the stabilizer of $D_*$ in $\Aut(R)$ for
+the least key.
+\end{lemma}
+\begin{proof}
+Any two transports of $H$ to $R$ differ by an automorphism
+of $R$, so the key of a record is invariant. Isomorphic upper
+graphs have the same set of record keys by equivariance and
+hence the same least key. Conversely equal keys give transports
+to exactly the same sum $R+D_*$. Composing one with the
+inverse of the other exhibits the isomorphism.
+
+All displayed permutations preserve $X$. If $\gamma\in\Aut(X)$,
+then $A=\gamma A_0$ is a tied record and
+$\psi_A\gamma\psi_0^{-1}$ fixes both $R$ and $D_*$. Thus
+\[
+ \gamma=(\psi_0^{-1}\psi_A)^{-1}
+          \psi_0^{-1}(\psi_A\gamma\psi_0^{-1})\psi_0
+\]
+lies in the generated group.
+\end{proof}
+
+\paragraph{Group operations.}
+The sparse edit has at most 17 occupied pairs, hence at most
+$n^{34}$ images. Explore its orbit by breadth-first search
+with the generators, storing transports from the start.
+For the orbit based at the minimum, let $t_z$ carry it to
+state $z$, using the identity at the start. For a generator
+$g$ the elements $t_{gz}^{-1}g t_z$ fix the minimum.
+They generate its stabilizer, since their product along
+any closed word telescopes to that word. One can include
+inverses or simply use finiteness to express each inverse by
+positive powers. Equivalently, conjugate the stabilizer from
+a search based at the original decoration.
+
+Keep generator lists short by sifting. For each input
+permutation $p$ in turn, find its first moved point $i$ and
+image $j$. If the slot $(i,j)$ is vacant, store $p$ and
+stop processing it. Otherwise replace it by $q^{-1}p$ for
+the stored $q$ and continue. The first moved point strictly
+advances until a new slot is used or the identity is reached.
+Inductively the stored permutations generate the inputs
+processed so far and belong to their group. This keeps at
+most $n^2$ generators without a group membership test.
+
+\paragraph{Building the table.}
+Classify all inverse candidates of Section~\ref{sec:prof} by
+Lemma~\ref{iso}, storing one representative, a least-key
+transport and the generators for each new key. Enumerate its
+packet neighbours once the representative list is complete.
+Classify each neighbour by the \emph{lower} table in exactly
+the same way. The resulting least-key transports give the
+required pointer permutations to the stored representatives.
+There is no call to a partially built table. Each operation
+per candidate or per representative costs a polynomial in $L$.
+In particular, a path lookup at the next lower level uses
+stored pointers all the way along the path. The algorithm
+does not recursively expand every path at every level.
+
+\section{Recognizing a prefix in an output}\label{sec:parse}
+
+Fix a profile $(r,P)$. Partition the positions into
+\[
+  F=\{v:r_v=0\},\qquad I=\{v:0<r_v<d_v\},\qquad
+  U=\{v:r_v=d_v\}.
+\]
+Order the interface $I$ by first appearance. The prefix is
+supported on $F\cup I$ and a residual on $I\cup U$.
+A \emph{marked residual} remembers the locations of the ordered
+interface. Two marked residuals are equivalent if there is a
+colour-preserving isomorphism matching those locations in order.
+
+\begin{lemma}\label{parse}
+Given an input realization $G$ and a profile, one can find the
+marked residual classes that lift to $G$ up to isomorphism,
+allowing repetitions, in polynomial time. For each ordered guess
+of the images of $I$ in $G$ there is at most one such marked class.
+\end{lemma}
+\begin{proof}
+Guess distinct images $J$ of the interface respecting immutable
+colours. There are at most $n^2$ guesses. Delete $J$ from $G$,
+appending to the colour of each remaining vertex its ordered
+list of edge multiplicities into $J$. Similarly take $P[F]$
+with the lists into $I$.
+
+In a valid lift the components of this coloured $P[F]$ occur
+as whole components of $G-J$, since no edge joins $F$ to $U$.
+Subtract their multiset, rejecting if impossible. Any matches
+will do. Interchanging identical copies extends to an
+isomorphism fixing $J$ by the appended lists. Discard all edges
+at the matched vertices and keep those positions as isolates.
+Within $J$ subtract the prescribed prefix edges. Reject negative
+entries. Check the residual degree and immutable colour types,
+forcing $J$ onto $I$ in order, and check connectivity on positive
+support when required. On success align the remaining positions
+by type. The matched components can be placed on $F$ by
+their matching isomorphisms. Thus the residual lifts to $G$
+and is unique up to marked equivalence for this guess.
+
+It remains to justify the component comparisons in polynomial
+time. Order $F$ by first appearance. For every position $u$
+in this order there are at most three earlier vertices with a
+neighbour at or after $u$ in $P[F]$. Just before introducing
+$u$, such a vertex is pending unless it is the first endpoint
+introduced in the very same step. Lemma~\ref{prof} gives the bound.
+
+For a connected pattern component remove its earliest vertex
+and recurse on each remaining component. This fixed recursion
+has one node per removed vertex. A pattern piece $S$ has
+external neighbourhood $A$ among its earlier ancestors,
+hence $\abs A\le3$. Compare $S$ with a connected target
+piece $T$ given images of $A$. Require equal sizes and require
+the external neighbours of $T$ in $G-J$ to be exactly those
+images. Try each possible image $v$ in $T$ of the earliest
+vertex $u$ of $S$. Check colour and every edge multiplicity
+from $u$ to $A$, including zeros. Match the components of
+$S-u$ bijectively to those of $T-v$ by a bipartite perfect
+matching. An edge of this matching problem is permitted
+exactly when the recursive test passes with the inherited
+images of the child's external neighbours, all in $A\cup\{u\}$.
+At a leaf just the vertex tests remain.
+
+Induction shows necessity by restriction of an isomorphism and
+sufficiency by gluing the matched isomorphisms. The external
+neighbour test excludes extra incidences to ancestors that
+a child does not remember. Memoize by $S$, the ordered images
+of $A$, and $T$. After the external test, $T$ is a whole
+component of the target with those images deleted. Thus for
+each $S$ there are at most $n^3$ image tuples and at most $n$
+such components per tuple. Immediate failures of the external
+test cost polynomial time per request. Each surviving state
+makes polynomially many requests and uses only polynomial-time
+matching and matrix operations. This proves the time bound
+even though no restriction is imposed on the target graph.
+\end{proof}
+
+Once the residual table is built, assign a parse the key
+\[
+ \bigl(\text{index of its residual representative }R,\
+       \min\orb_{\Aut(R)}(\text{ordered interface in }R)\bigr).
+\]
+This orbit has size at most $n^2$. The least parse key over
+all guesses is a complete invariant on the outputs admitting
+the profile. The sets of parse keys agree for isomorphic
+outputs by Lemma~\ref{parse}. Conversely, equal keys identify
+the residuals by an isomorphism fixing the designated interface
+after alignment. Its action on the isolated $F$ may be
+replaced by the identity. It then preserves the entire prefix
+and identifies the lifts. This argument uses the immutable
+colours, in particular the original degrees at untouched positions.
+
+\section{Early output and worst-case delay}\label{sec:delay}
+
+Build the tables from the terminal profile back to the input.
+Immediately after building each table, perform the following
+output phase.
+\begin{enumerate}
+\item For every representative try all placements of the
+ordered interface in it with the prescribed residual types.
+Align the placement to $I$ and complete the type alignment
+arbitrarily. Add $P$ to this aligned residual to form $G$.
+\item Skip $G$ if it has a parse at any profile already
+processed. This test needs only the existence part of
+Lemma~\ref{parse}.
+\item Otherwise compute its least parse key in this profile.
+Enqueue $G$ on the first occurrence of this key in the phase.
+\end{enumerate}
+
+Every graph considered is admissible. Every possible lift
+appears up to isomorphism, since different completions of the
+same placement yield isomorphic lifts. The parsing argument
+therefore shows inductively that exactly the union of lift
+classes over processed profiles has entered the queue, with
+no repetitions. At the input profile the prefix is empty and
+every class is covered.
+
+Let $Q$ be the cumulative number of enqueued answers, including
+those already released. At the end of the phase for level $i$,
+\begin{equation}\label{eq:charge}
+                           N_i\le n^2 Q .
+\end{equation}
+Indeed, lift each residual row once and choose an isomorphism
+to the queued copy of its output class. Retain the ordered
+images of the interface there. The output class together
+with those images determines a marked residual class by
+Lemma~\ref{parse}, hence determines the row. This gives the
+injection behind~\eqref{eq:charge}, including when much of the
+phase was skipped because of earlier outputs.
+
+\begin{proof}[Proof of Theorem~\ref{main}, unlabelled part]
+There are polynomially many levels and the terminal level has
+one row. A whole subsequent level $i$, including its output
+phase, costs at most $p(L)N_{i+1}$ for a fixed polynomial $p$.
+Indeed there are polynomially many candidates per lower row,
+and by~\eqref{eq:lifts} the costs per upper row obey the same
+total bound. The time per candidate, pointer and parse is
+polynomial independently of row counts. To implement this
+claim, use binary tries on polynomial-length encodings for all
+dictionaries. Table indices have polynomial bit length by the
+matrix bound in Section~1. Multiplicities, permutations and
+the auxiliary data per row have polynomial bit length as well.
+
+At every execution prefix, charge even an unfinished level
+to the immediately preceding completed level. By
+\eqref{eq:charge}, elapsed production work $w$ satisfies
+\[
+                         w\le p_*(L)(Q+1)
+\]
+for a fixed integer polynomial $p_*\ge1$ accounting for
+initialization and the number of levels as well. All tables,
+temporary lists and the queue together occupy at most
+$(1+N)\poly(L)$ bits by the same estimates.
+
+Simulate the producer for $2p_*(L)$ work units between releases,
+storing answers in a first-in, first-out queue. At release $j\ge1$,
+if the producer is still running, $2j\le Q+1$ implies $Q\ge j$.
+If it finishes, drain any remaining queue and stop. This bounds
+the time to the first answer, every gap and the time following
+the last answer, including the case of no answers. The output
+and simulation overhead per interval is polynomial.
+\end{proof}
+
+\paragraph{Lazy pointers.}
+A table may instead wait for the first use of a particular
+pointer to compute it from the lower level. Store the result
+under the row and the labelled packet neighbour. Calls for
+missing pointers strictly descend toward the terminal level,
+so the same pointer cannot be pending twice in a serial search.
+Charge the local work of each miss, excluding subcalls, to its
+own row. The number of misses per row is polynomial and a
+single lookup uses polynomially many requests, excluding the
+work inside misses. All misses for a completed level can thus
+be charged to its rows over the entire calculation. For the
+current output phase use~\eqref{eq:lifts} as before. This gives
+the same cumulative bound and permits the same release schedule.
+
+\section{A molecular example and verification}
+
+Take Hakimi's list in the order $\mathrm{O,O,O,N,N}$.
+In connected mode the scheduled pairs are $(1,2),(1,3),(2,4)$,
+each with $B=1$. The terminal residual is a star about vertex~5.
+Table~\ref{examples} shows the output phases in processing order. The
+last column counts the output classes first covered in that
+phase.
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Residual degrees & Interface & Residual classes & First outputs\\
+\midrule
+$(0,0,1,2,3)$ & $(3,4)$ & 1 & 1\\
+$(0,1,1,3,3)$ & $(2,3)$ & 1 & 0\\
+$(1,1,2,3,3)$ & $(1,2)$ & 3 & 2\\
+$(2,2,2,3,3)$ & $()$    & 5 & 2\\
+\bottomrule
+\end{tabular}
+\caption{Connected classes for the valences of $\mathrm{N}_2\mathrm{O}_3$.}\label{examples}
+\end{table}
+For example, the star gives bonds $35$ and $45$ of orders
+one and two. Adjoining the prefix gives a five-cycle with a
+double bond between the nitrogen atoms. This class occurs at
+all the levels. Without the connectivity condition there are
+seven classes. Labelled counts are 25 and 29 respectively.
+
+The companion Lean development uses symmetric incidence arrays.
+A closed cut is a Boolean assignment constant across each occupied
+pair. A graph with $c$ components has $2^c$ such assignments,
+so a successful component join halves their number. This is the
+form of the repair bound used there. The development includes
+the completion criterion, the aggregate interval selection
+argument, the packet path and layer bounds, abstract orbit
+identification and automorphism generation, gluing along an
+interface, and the counting and scheduling inequalities.
+The construction of profiles, component parsing, applications
+of the abstract statements and algorithmic costs are arguments
+of this paper.
+
+The Python programs provide finite tests against direct enumeration
+of labelled graphs and explicit permutation orbits. They check
+intermediate representatives and stabilizers as well as the
+output classes. The unlabelled iterator uses lazy pointers and
+streams on discovery. The clocked release rule in
+Section~\ref{sec:delay} is a separate scheduling step.
+
+\begin{thebibliography}{10}
+\bibitem{babai}
+L.~Babai.
+Canonical form for graphs in quasipolynomial time: preliminary report.
+\emph{STOC}, 1237--1246, 2019. \doi{10.1145/3313276.3316356}.
+
+\bibitem{bl}
+L.~Babai and E.~M.~Luks.
+Canonical labeling of graphs.
+\emph{STOC}, 171--183, 1983. \doi{10.1145/800061.808746}.
+
+\bibitem{bm}
+N.~Bousquet and A.~Mary.
+Reconfiguration of graphs with connectivity constraints.
+\emph{WAOA 2018}, 295--309.
+\doi{10.1007/978-3-030-04693-4_18}.
+\href{https://arxiv.org/abs/1809.05443}{arXiv:1809.05443}.
+
+\bibitem{goldberg}
+L.~A.~Goldberg.
+Efficient algorithms for listing unlabeled graphs.
+\emph{Journal of Algorithms} 13 (1992), 128--143.
+\doi{10.1016/0196-6774(92)90009-2}.
+
+\bibitem{glm}
+T.~Gr\"uner, R.~Laue and M.~Meringer.
+Algorithms for group actions applied to graph generation.
+\emph{Groups and Computation II}, DIMACS Series 28 (1997),
+113--122. \doi{10.1090/dimacs/028/09}.
+
+\bibitem{hakimi}
+S.~L.~Hakimi.
+On realizability of a set of integers as degrees of the vertices
+of a linear graph. I.
+\emph{Journal of the Society for Industrial and Applied Mathematics}
+10 (1962), 496--506. \doi{10.1137/0110037}.
+
+\bibitem{mckay}
+B.~D.~McKay.
+Isomorph-free exhaustive generation.
+\emph{Journal of Algorithms} 26 (1998), 306--324.
+\doi{10.1006/jagm.1997.0898}.
+
+\bibitem{surge}
+B.~D.~McKay, M.~A.~Yirik and C.~Steinbeck.
+Surge: a fast open-source chemical graph generator.
+\emph{Journal of Cheminformatics} 14 (2022), 24.
+\doi{10.1186/s13321-022-00604-9}.
+
+\bibitem{rn}
+J.~Ramon and S.~Nijssen.
+\href{https://www.jmlr.org/papers/v10/ramon09a.html}{Polynomial-delay
+enumeration of monotonic graph classes}.
+\emph{Journal of Machine Learning Research} 10 (2009), 907--929.
+
+\bibitem{maygen}
+M.~A.~Yirik, M.~Sorokina and C.~Steinbeck.
+MAYGEN: an open-source chemical structure generator for constitutional
+isomers based on the orderly generation principle.
+\emph{Journal of Cheminformatics} 13 (2021), 48.
+\doi{10.1186/s13321-021-00529-9}.
+\end{thebibliography}
+\end{document}
