@@ -1,0 +1,218 @@
+version: v0.4
+project:
+  name: Hard-sphere virial coefficients at a prescribed edge count
+  description: A finite relative equivalent for the signed hard-sphere virial sum at every feasible edge
+    count. The proofs use vertex deletion, finite cut sieves, scaling and tiling of pinned Euclidean volume.
+    They also give absolute convergence of subcubic Schwinger integrals, a geometric coloring estimate,
+    the three-chain integral and a quantitative return-series convergence theorem.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - math-ph
+  - math.PR
+  msc2020:
+  - 82B21
+  - 05C30
+  - 05C40
+  - 28A75
+  - 05A16
+sources:
+- title: Hard-sphere virial coefficients at a prescribed edge count
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: On the Theory of the Virial Development of the Equation of State of Monoatomic Gases
+  authors:
+  - R. J. Riddell Jr.
+  - G. E. Uhlenbeck
+  id: https://doi.org/10.1063/1.1698742
+  location: Sections III and VI, equations (13) and (46), pp. 2059, 2063 and 2064
+  relationship: background
+  note: Labelled stars have the common virial prefactor. Each Mayer edge contributes a minus sign and
+    an open distance constraint for hard spheres.
+- title: Ring integrals of hard spheres as Bessel periods
+  authors:
+  - Jonas Matuzas
+  id: https://doi.org/10.5281/zenodo.24480422
+  location: Proposition 2.3
+  relationship: background
+  note: The odd-dimensional ring calculation gives the exact finite return probabilities used to evaluate
+    the first correction in the manuscript.
+- title: Instanton Structure from 325-Loop 3D ϕ³ Perturbation Theory
+  authors:
+  - Ian Moult
+  - Bo Wang
+  id: https://arxiv.org/abs/2610.36025
+  location: Page 2, equation (2) and the Schwinger integral following it
+  relationship: background
+  note: The three-dimensional zero-momentum self-energy involves the same massive integral over the positive
+    orthant.
+related_formalizations: []
+status:
+  scope: Section 10 and the physical normalization in (1.2), Lemma 5 and (3.3) with convergence of the
+    massive integral in (3.2), the projective theta calculation in Section 9, equation (2.7) under the
+    return density bounds, and the finite palette version of the coloring inequality in Lemma 14.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about 80 minutes
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences: The Lean index n counts the free vertices and the physical order is n+1. The grid uses
+    lower corners and the bound 2h in place of sqrt(3)h. The all-size ratio limit is unconditional. Forests
+    are defined by cardinality inequalities on all nonempty edge subsets. The correction theorem takes
+    walkEstimate as hypothesis. The comparison with the walk densities, the radial change of variables,
+    the lattice estimates, the asymptotic formulas in Theorems 1 through 3 and the numerical certificates
+    are outside these targets.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The statement correspondence identifies the indexing, domain and hypotheses. Independent finite
+    checks use graph deletion, exact spatial constraints on a lattice, rational symmetry weights and direct
+    finite probability sums. Source dependencies and fresh exports are checked locally.
+alignment:
+  namespace: SphereContributionsChallenge
+  statements:
+  - source: Section 10, cut sum
+    lean: SphereContributionsChallenge.cuts_exact
+    module: SphereContributions.Solution
+    status: proved
+    note: Inclusion-exclusion on any family of forbidden missed cuts counts the subsets of the given size
+      meeting all cuts.
+  - source: Section 10, fixed grid point
+    lean: SphereContributionsChallenge.count_available
+    module: SphereContributions.Solution
+    status: proved
+    note: The signed cut sum equals the number of labelled stars whose constraints hold.
+  - source: Section 3.1 and Section 10, star convention
+    lean: SphereContributionsChallenge.stars_eq
+    module: SphereContributions.Solution
+    status: proved
+    note: At order at least three the cut filter agrees with connectivity of each surviving induced graph.
+  - source: Section 10, support
+    lean: SphereContributionsChallenge.support_cut
+    module: SphereContributions.Solution
+    status: proved
+    note: All coordinates of a pinned realization at cutoff r have absolute value at most n times r.
+  - source: Sections 1 and 10, homothety
+    lean: SphereContributionsChallenge.scale_integral
+    module: SphereContributions.Solution
+    status: proved
+    note: Changing the cutoff to r scales volume in dimension 3n by r^(3n).
+  - source: Section 10, one graph
+    lean: SphereContributionsChallenge.diagram_mesh
+    module: SphereContributions.Solution
+    status: proved
+    note: The count multiplied by the cell volume lies between the contracted and expanded pinned volumes.
+  - source: Equation (10.1)
+    lean: SphereContributionsChallenge.uniform_mesh
+    module: SphereContributions.Solution
+    status: proved
+    note: Summing the bounds gives a uniform estimate for contributions, with error scale 2h.
+  - source: Section 10, mesh spacing
+    lean: SphereContributionsChallenge.mesh_error
+    module: SphereContributions.Solution
+    status: proved
+    note: At spacing 1/(12(n+1)^2) the absolute error is at most 1/(n+1) times the normalized contribution.
+  - source: Section 10, feasible edge counts
+    lean: SphereContributionsChallenge.stars_nonempty
+    module: SphereContributions.Solution
+    status: proved
+    note: A spanning cycle can be extended to every permitted edge count.
+  - source: Section 10, positivity
+    lean: SphereContributionsChallenge.contribution_pos
+    module: SphereContributions.Solution
+    status: proved
+    note: A small cube inside each pinned region has positive measure. A feasible star exists.
+  - source: Section 10, normalized relative equivalent
+    lean: SphereContributionsChallenge.relative_limit
+    module: SphereContributions.Solution
+    status: proved
+    note: The quotient by the normalized contribution tends to one along every feasible edge sequence.
+  - source: Equation (1.2)
+    lean: SphereContributionsChallenge.virial_eq
+    module: SphereContributions.Solution
+    status: proved
+    note: The diameter dilation and the Mayer sign convert the normalized positive sum to the signed virial
+      sum.
+  - source: Section 10, signed relative equivalent
+    lean: SphereContributionsChallenge.virial_limit
+    module: SphereContributions.Solution
+    status: proved
+    note: The relative equivalent for the signed sum holds for every feasible edge sequence and every
+      sequence of positive diameters.
+  - source: Lemma 5
+    lean: SphereContributionsChallenge.forest_cover
+    module: SphereContributions.Solution
+    status: proved
+    note: A finite loopless subcubic multigraph without triple edges is the union of two forests.
+  - source: Equation (3.3), tree complements
+    lean: SphereContributionsChallenge.cotrees
+    module: SphereContributions.Solution
+    status: proved
+    note: Extending the forests gives maximal forests with disjoint complements.
+  - source: Equation (3.3), polynomial
+    lean: SphereContributionsChallenge.symanzik_bound
+    module: SphereContributions.Solution
+    status: proved
+    note: The product of lengths truncated above at one is at most the square of the first Symanzik polynomial.
+  - source: Equation (3.2), convergence
+    lean: SphereContributionsChallenge.density_integrable
+    module: SphereContributions.Solution
+    status: proved
+    note: A product of one-dimensional gamma integrands dominates the absolute massive integral for every
+      goodKernel.
+  - source: Equation (2.7)
+    lean: SphereContributionsChallenge.correction_limit
+    module: SphereContributions.Solution
+    status: proved
+    note: Given the two-sided walkEstimate, the correction is negative with the explicit remainder at
+      cutoff m+2.
+  - source: Section 9, projective integral
+    lean: SphereContributionsChallenge.theta_evaluation
+    module: SphereContributions.Solution
+    status: proved
+    note: The iterated integral over the positive quadrant equals twice pi.
+  - source: Section 9, three parallel edges
+    lean: SphereContributionsChallenge.theta_coefficient
+    module: SphereContributions.Solution
+    status: proved
+    note: Inserting the diffusion coefficient and the symmetry order gives 125/27.
+  - source: Lemma 14, finite palette
+    lean: SphereContributionsChallenge.palette_sum
+    module: SphereContributions.Solution
+    status: proved
+    note: The geometric probabilities with a subdivided tail sum to one.
+  - source: Lemma 14, exposure
+    lean: SphereContributionsChallenge.palette_avoid
+    module: SphereContributions.Solution
+    status: proved
+    note: For at most k excluded colors the available mass is at least q to the number excluded.
+  - source: Lemma 14, proper coloring
+    lean: SphereContributionsChallenge.geometric_colour
+    module: SphereContributions.Solution
+    status: proved
+    note: Along any finite order, the probability of distinct colors on all conflicting pairs is at least
+      q to the number of pairs.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
