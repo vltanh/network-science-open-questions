@@ -1,0 +1,907 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{tikz}
+\tikzset{network/.style={>=stealth,draw=ink,line width=.85pt,font=\small},
+ branch/.style={circle,draw=ink,fill=ink!7,inner sep=1pt,minimum size=16pt},
+ middle/.style={circle,draw=teal,fill=teal!12,inner sep=0pt,minimum size=7pt},
+ way/.style={->,draw=teal}}
+\linespread{1.065}
+\definecolor{ink}{RGB}{18,53,72}
+\definecolor{teal}{RGB}{0,105,101}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Sparse directed networks with short positive returns}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\DP}{D^{+}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\tA}{\mathcal A}
+\newcommand{\tB}{\mathcal B}
+\newcommand{\wt}{\widehat w}
+\newcommand{\vto}{\longrightarrow}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\Large\bfseries\color{ink}Sparse directed networks with short positive returns\par}
+\vspace{9pt}
+\noindent
+A message must reach every vertex, including its sender, in at most $n$
+steps. Luce asked which networks on $m$ vertices do this with $2m-n$
+arcs. Suppressing chains gives a finite list of templates depending only
+on $m-n$. In each template the longest links can be stretched independently.
+The cutoff $m-n+1$ is sharp. A separate characterization at $n=3$
+determines exactly when the prescribed number of arcs is optimal.
+
+\head{Two notions of minimum}
+For vertices $u,v$ of a simple loopless digraph $G$, write $d^+(u,v)$ for
+the length of a shortest \emph{positive} directed walk from $u$ to $v$.
+Set $\DP(G)=\max_{u,v}d^+(u,v)$, taking missing distances as infinite.
+A directed cycle of order $m$ has $\DP=m$, although each distinct pair
+is at distance at most $m-1$. In any strong digraph of order $m\ge2$,
+a shortest return is a simple cycle, so $\DP\le m$.
+
+Luce~\cite[\S2, pp.~172–175]{luce} allows $2\le n\le m$ and calls a
+structure properly $n$-connected when $\DP\le n$. His question on
+p.~174 concerns $p=2m-n$ arcs. His question on p.~175 concerns
+$\DP=n$ at a specified $p$. Keep the parameters independent by writing
+\[
+                    r=p-m,\qquad s=m-n.
+\]
+Thus the first question sets $r=s$. For $r,s\ge1$, Theorem~\ref{th:templates} gives a finite
+list independent of $m$. A cutoff larger by one tests exact equality.
+The cycle and the case $s=0$ admit direct tests.
+
+\topic{Where optimality holds.}
+A directed cycle of length $n$ with the other $s$ vertices joined in both
+directions to one of its vertices attains $p=2m-n$ and $\DP=n$.
+Fewer arcs can suffice. Theorem~\ref{th:optimal} proves
+\[
+\begin{array}{rcl}
+ 2m-n\text{ minimizes }p\text{ at fixed }m,n &\iff& n\le3\ \text{or}\ s\le2,\\
+ n\text{ minimizes }\DP\text{ at fixed }m,p=2m-n &\iff& n\le4\ \text{or}\ s\le1 .
+\end{array}
+\]
+Here the first minimization requires $\DP\le n$. Theorem~\ref{th:three}
+describes every extremizer at $n=3$. The last sections count isomorphism
+classes and estimate how frequently the distance requirement fails.
+
+\topic{An example.}
+Among the strong digraphs on seven vertices with nine arcs, $57$ classes
+allow every positive trip in five steps or fewer. Just one does so in
+four. It consists of directed triangles sharing a common vertex. Their
+construction and the counts follow on pp.~6 and~11.
+
+\newpage
+\head{The heart of a network}
+Each vertex of a strong digraph has positive indegree and outdegree, so
+$r\ge0$. At $r=0$ all degrees in both directions are one. The only
+possibility is a directed cycle, which qualifies just when $s=0$.
+Assume $r\ge1$. A vertex of total degree at least three is a
+\emph{branch}. Follow each outgoing arc at each branch to the next branch.
+The intermediate vertices have indegree and outdegree one. A cycle
+consisting entirely of such vertices would be a component, so the
+procedure terminates and partitions the arcs.
+
+\topic{Suppression.}
+Retain each resulting path as a \emph{link} $e$ of length $w_e$, from
+$x_e$ to $y_e$. A path returning to its initial branch gives a loop.
+The directed multigraph $K$ of branches and links is the \emph{heart}
+of Pérez-Giménez and Wormald~\cite[\S5, proof of Lemma 5.2]{pw}.
+It is strong and every branch has total degree at least three, counting
+a loop twice. Call such hearts reduced. Write $k,t$ for the numbers of
+branches and links, and $L=\sum_e w_e$. Then
+\begin{equation}\label{eq:heart}
+ p=L,\qquad m=k+L-t=L-r,\qquad
+ t=k+r,\qquad k\le2r,\quad t\le3r .
+\end{equation}
+Indeed the number of interior vertices is $L-t$ and $3k\le2t$.
+
+Conversely replace each link by a directed path of positive integral
+length $w_e$, using fresh vertices in its interior. The lengths are
+\emph{legal} if loops have length at least two and each ordered pair
+of distinct branches supports at most one link of length one. These are
+exactly the restrictions for a simple loopless expansion. The heart
+and the lengths are determined up to isomorphism, since suppression
+commutes with every isomorphism. In particular parallel links may be
+permuted.
+
+\topic{Example at $r=1$.}
+With one branch the heart has two loops. With two branches both have
+degree three. Strong connectivity requires a link each way, leaving a
+parallel link in one direction. These are the infinity and theta digraphs
+of~\cite[p.~1006]{xi}. For cycles of lengths $a,b\ge2$ meeting at one
+vertex, $\DP=a+b-2=m-1$. For parallel paths of lengths $a\le b$ and
+a return of length $c$, legality gives $b\ge2$. If $a=1$, a return
+at an interior vertex of the longer path takes $b+c=m$ steps. If
+$a\ge2$, going from the first interior vertex of one forward path to
+the last interior vertex of the other takes $a+b+c-2=m-1$ steps,
+and the distance formula below bounds all other pairs by this number.
+Thus the test at $s=1$ excludes precisely a unit forward link.
+
+\begin{center}
+\begin{tikzpicture}[network]
+\node[branch] (C) at (0,0) {$u$};
+\draw[way] (C) to[out=140,in=220,looseness=8] node[left] {$a$} (C);
+\draw[way] (C) to[out=-40,in=40,looseness=8] node[right] {$b$} (C);
+\node[branch] (X) at (5,0) {$x$};
+\node[branch] (Y) at (8,0) {$y$};
+\draw[way] (X) to[bend left=35] node[above] {$a$} (Y);
+\draw[way] (X) to[bend right=35] node[below] {$b$} (Y);
+\draw[->] (Y) to node[above] {$c$} (X);
+\end{tikzpicture}
+
+{\small At excess one the heart has either a single branch or a split and a join.}
+\end{center}
+
+\newpage
+\head{A distance test on branches}
+Let $d(x,y)$ be the minimum total link length of a route from $x$ to
+$y$ in $K$, allowing the empty route at $x=y$. Call a link \emph{long}
+when $w_e\ge2$. Interior vertices occur precisely on the long links.
+
+\begin{lemma}[Endpoint tests]\label{lem:tests}
+The positive diameter of an expansion is the maximum of the expressions
+in the table over their indicated indices. An empty row of candidates
+contributes nothing.
+\end{lemma}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.33}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Indices & Expression & Forced set $F$ & Credit $b$\\
+\midrule
+Branches $u,v$ & $d(u,v)$ & $\varnothing$ & 0\\
+Branch $u$ & $\min_{x_e=u}(w_e+d(y_e,u))$ & $\{e\}$ & 0\\
+Long $e$ & $w_e+d(y_e,x_e)$ & $\{e\}$ & 0\\
+Long $e$, branch $v$ & $w_e-1+d(y_e,v)$ & $\{e\}$ & 1\\
+Branch $u$, long $e$ & $d(u,x_e)+w_e-1$ & $\{e\}$ & 1\\
+Distinct long $e,f$ & $w_e-1+d(y_e,x_f)+w_f-1$ & $\{e,f\}$ & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}
+Between branches every walk consists of whole links. For a positive
+return choose the first link and then a cheapest route back. This gives
+the second row and explains the minimum there.
+
+An interior vertex at position $i$ on $e$ can only proceed toward $y_e$.
+A walk ending at position $j$ on $f$ must enter through $x_f$, unless
+it starts on the same link and reaches $j$ directly. Thus for distinct
+links the distance equals
+\[
+                  w_e-i+d(y_e,x_f)+j .
+\]
+It is largest at $i=1$, $j=w_f-1$. Dropping one interior endpoint
+gives the corresponding branch test. On a single link the positive
+return length is $w_e+d(y_e,x_e)$. Going backward in position costs
+less than this, and going forward costs at most $w_e-2$.
+All nonzero entries tested occur as distances.
+\end{proof}
+
+\topic{A computation.}
+Shortest weighted routes on $k$ branches followed by the table take
+$O(k^3+kt+t^2)$ arithmetic operations. The indices never range over
+all interior vertices. The next step bounds even the weights that the
+test needs.
+
+\topic{The role of the credit.}
+Suppose a message starts just after branch $x_e$ on a long link $e$
+and ends just before branch $y_f$ on a different long link $f$. The
+forced portions contribute $w_e+w_f-2$. The last column keeps track
+of the two arcs saved by moving the endpoints inward. For a return
+to an interior vertex the forced portions together cover a whole link,
+so the credit is zero.
+
+\newpage
+\head{A sharp finite list}
+\begin{theorem}[Templates]\label{th:templates}
+Fix $r,s\ge1$. Use all reduced strong hearts of excess $r$ and all
+legal lengths in $\{1,\ldots,s+1\}$. Retain a template exactly when the
+table maximum plus $r+s$ is at most its own sum of lengths.
+On each retained template replace each occurrence of $s+1$ independently
+by any integer at least $s+1$. Restrict the final sum to $m+r$.
+The resulting expansions, up to isomorphism, are precisely the digraphs
+on $m$ vertices with $m+r$ arcs and $\DP\le m-s$.
+Each template has at most $3r(s+1)$ arcs before stretching.
+\end{theorem}
+
+\begin{proof}
+For each table entry use a route $P$ for its distance term. At a
+branch return choose an outgoing $e$ as well. A route with a repeated
+branch can be shortened by deleting the intervening closed part.
+It therefore suffices in each test to find a route with no repeated
+branch, allowing the empty route. Each forced link ends at the start
+of $P$ or begins at its end, so $P$ uses no forced link.
+Write $C$ for the links outside $P$ and $F$. The entry using $P$ is
+$L-\sum_{e\in C}w_e-b$. As $P$ has at most $k-1$ links, the test and
+its cardinality bound become
+\begin{equation}\label{eq:omitted}
+  \sum_{e\in C} w_e+b\ \ge\ r+s,\qquad
+  |C|\ge r+1-|F|,\qquad 2|C|+b\ge2r .
+\end{equation}
+The last inequality uses $2|F|\le b+2$ from the table.
+
+Replace $w_e$ by $\wt_e=\min(w_e,s+1)$. The long links and legality
+are unchanged. If some omitted length decreases, the new left side of
+the test is at least $s+1+|C|-1+b\ge s+r$. Otherwise the test is
+unchanged. Increasing lengths while preserving the unit links can
+only improve the left side. This proves equivalence of the tests for
+the original and truncated lengths. Equation~\eqref{eq:heart} supplies
+the size bound and suppression supplies every expansion.
+\end{proof}
+
+\topic{Exact diameter.}
+For $s=0$ every strong expansion qualifies. To impose $\DP=m-s$ for
+any $s\ge0$, require the test at $s$ and failure at $s+1$.
+The latter uses lengths capped at $s+2$, from which the former cap
+is available when $s>0$. Stretching at $s+2$ preserves both decisions.
+At $s=0$ the first test is automatic, so a loop is never capped at one.
+Every capped test uses the order of the expansion being tested.
+
+\topic{A truncated statistic.}
+For every integer $s\ge1$ the value of $\min(s,m-\DP)$ is preserved
+when all link lengths are capped at $s+1$ and the order is recomputed.
+Indeed for each $1\le j\le s$ the cap at $j+1$ is identical before
+and after this operation. The truth values of $\DP\le m-j$ for these
+$j$ determine the statistic.
+
+\newpage
+\head{What stretching can and cannot change}
+\begin{proposition}\label{prop:sharp}
+Even with the order given, the cutoff $s+1$ for $\DP\le m-s$
+is sharp at $r=s\ge1$. For $\DP=m-s$ the cutoff $s+2$ is sharp at
+$r=s+1$ for every $s\ge0$.
+\end{proposition}
+\begin{proof}
+Take $r\ge2$, $a\in\{r,r+1\}$ and $c=2r+1-a$.
+Start with two paths from $0$ to $r$ of lengths $r$ and $a$, and
+return paths of lengths $c$ and $1$. All interiors are disjoint.
+On the first path $0,1,\ldots,r$, add $i+1\to i$ for $1\le i\le r-2$.
+Both graphs have $4r$ arcs and order $3r$.
+
+A return at an interior vertex of the length-$c$ path costs $c+r$,
+since $0$ cannot reach $r$ in fewer than $r$ steps. Even without the
+added backward arcs all distances are at most $c+r$. Transferring
+between forward interiors takes at most $(r-1)+1+(a-1)$ steps, and
+between opposite interiors at most $(a-1)+(c-1)$. Returns on forward
+paths use the unit return. Thus $m-\DP=a-1$.
+
+For $r=1$ take parallel lengths $2,a$ and a single return of length
+$c$. Both graphs have order four and $m-\DP=a-1$.
+In each pair, truncating at $r$ gives identical data. Only $a=r+1$
+passes at $s=r$, and only $a=r$ has exact saving $s=r-1$.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[network]
+\foreach \i in {0,1,2,3,4}
+  \node[branch] (v\i) at (1.7*\i,0) {$\i$};
+\foreach \i/\j in {0/1,1/2,2/3,3/4}
+  \draw[->] (v\i) to (v\j);
+\foreach \i/\j in {2/1,3/2}
+  \draw[->] (v\i) to[bend right=30] (v\j);
+\draw[way] (v0) to[bend left=31] node[above] {$a$} (v4);
+\draw[way] (v4) to[bend left=31] node[below] {$c=9-a$} (v0);
+\draw[->] (v4) to[bend left=15] node[above] {$1$} (v0);
+\end{tikzpicture}
+
+{\small The cutoff example at $r=4$. Unlabelled links have unit length.}
+\end{center}
+
+\begin{proposition}\label{prop:long}
+If every link has length at least $a\ge2$, then
+\[
+ \DP\le L-(r-1)a-2=m-r-(r-1)(a-2).
+\]
+In particular every such expansion qualifies for $s=r$.
+\end{proposition}
+\begin{proof}
+In~\eqref{eq:omitted}, $|C|\ge r$ for $b\le1$, and $|C|\ge r-1$
+for $b=2$. Hence $\sum_{e\in C}w_e+b\ge(r-1)a+2$. For equality
+take $r+1$ parallel forward links and one return, all of length $a$.
+A transfer between forward interiors takes $3a-2$ steps.
+\end{proof}
+
+\topic{A unit link can behave differently.}
+Take directed cycles $(0,1,2,3)$, $(0,4,5)$ and $(0,6,7)$, with the
+closing arcs understood. Add $5\to1$. Then $\DP=5$ and $m=8$.
+Subdividing that arc once makes the new vertex's shortest return
+$2+d(1,5)=7$, exceeding $9-3$. The new interior creates a test that
+was absent at the unit length.
+
+\newpage
+\head{When the prescribed count is a minimum}
+Let $M(m,n)$ be the minimum number of arcs for $\DP\le n$. At $s>0$
+Theorem~\ref{th:templates} computes $M$ and all minimizers from finite
+lists depending only on $s$. For $r=1,\ldots,s$ in order, look for
+a retained template of sum $m+r$ or one of smaller sum having a
+stretchable link. The first success gives $M=m+r$ and the templates
+at this $r$ generate all minimizers. Luce's construction guarantees a
+success. At $s=0$ the cycle gives $M=m$.
+
+\topic{Flowers.}
+In a flower, directed cycles with disjoint interiors meet at a common
+vertex. With $j\ge2$ petals of lengths $1+t_i$, $t_i\ge1$, the order
+is $1+\sum t_i$, the size is $m+j-1$, and $\DP$ is the sum of the
+largest two $t_i$. Indeed this transfer dominates every petal return.
+Gol'dberg~\cite[Fig.~1]{gold} gives $(t_i)=(3,2,2)$, with $m=8$,
+$p=10$ and $\DP=5$, below the prescribed $11$ arcs.
+
+The ordinary diameter lower bound of Gol'dberg~\cite[eq.~(2)]{gold}
+and Hirschberg and Wong~\cite[Theorem 2]{hw} gives
+$\DP\ge 2(m-1)/(r+1)$ for $r\ge1$.
+For even $n<m-1$, petals holding up to $n/2$ private vertices give
+$M=m-1+\lceil 2(m-1)/n\rceil$ as in~\cite[Corollary 3]{hw}.
+Likewise, for $s\ge2$, $M=m+2$ exactly when $m\ge3s-2$.
+Indeed at $r=2$ three petals as equal as possible attain
+$\lceil 2(m-1)/3\rceil$, while $r\le1$ is impossible.
+
+\begin{theorem}\label{th:optimal}
+$M(m,n)=2m-n$ exactly when $n\le3$ or $s\le2$.
+At $p=2m-n$ the least positive diameter is $n$ exactly when
+$n\le4$ or $s\le1$.
+\end{theorem}
+\begin{proof}
+The cycle and the excess-one cases give the assertion for $s\le2$.
+For $n=2$, if $p\le2m-2$, a vertex of outdegree one exists. Its
+successor must send to every other vertex, including the original
+one. Thus $p=2m-2$, and all remaining vertices have outdegree one.
+For $m>2$ they must all point to the same high-degree vertex, yielding
+a bidirected star. Theorem~\ref{th:three} treats $n=3$.
+
+If $n\ge4$ and $s\ge3$, use $s$ petals. Their private sizes can
+sum to $m-1$ with all at most $\lfloor n/2\rfloor$ except for one
+extra place when $n$ is odd. The available surplus is
+$(s-2)(\lfloor n/2\rfloor-1)-1\ge0$. This saves one arc.
+For the second assertion, when $n>2$ apply the first at $n-1$.
+If $M(m,n-1)\le p$, extra arcs may be added up to $p$. When
+$n=2$, looplessness forces $\DP\ge2$.
+\end{proof}
+
+\newpage
+\head{Positive diameter at most three}
+\begin{theorem}\label{th:three}
+For $m\ge3$, a digraph with $\DP\le3$ has $p\ge2m-3$.
+At $m=3$ equality gives a directed triangle. For $m\ge4$ equality
+gives precisely the following families.
+\begin{itemize}
+\item A fan or its reversal. Take vertices $x,v$ with $v\to x$.
+The other $m-2$ vertices receive from $x$ and each sends either to
+$x$ or to $v$, with at least one sending to $v$.
+\item A transitive triangle $x\to y$, $y\to z$, $x\to z$.
+The other vertices are the distinct interiors of two-arc paths
+\[
+ y\vto x,\qquad z\vto x,\qquad z\vto y,\qquad y\vto y .
+\]
+Each type occurs at least once except the last, which is optional.
+\end{itemize}
+The number of isomorphism classes for $m\ge4$ is
+$2m-6+\binom{m-3}{3}$.
+\end{theorem}
+
+\begin{center}
+\begin{tikzpicture}[network]
+\node[branch] (a) at (0,0) {$x$};
+\node[branch] (b) at (3,0) {$v$};
+\draw[->] (b) to (a);
+\foreach \name/\y in {p/1.1,q/-1.1}{
+  \node[middle] (\name) at (1.5,\y) {};
+  \draw[way] (a) to (\name);
+  \draw[way] (\name) to (b);}
+\node[middle] (r) at (-1.3,0) {};
+\draw[way] (a) to[bend left=25] (r);
+\draw[way] (r) to[bend left=25] (a);
+\node[branch] (x) at (5,-.7) {$x$};
+\node[branch] (y) at (6.7,.85) {$y$};
+\node[branch] (z) at (8.4,-.7) {$z$};
+\foreach \i/\j in {x/y,y/z,x/z}
+   \draw[->] (\i) to (\j);
+\foreach \i/\j/\name/\u/\v in {y/x/s/5.3/.85,z/x/t/6.7/-1.5,z/y/w/8.1/.85}{
+   \node[middle] (\name) at (\u,\v) {};
+   \draw[way] (\i) to (\name);
+   \draw[way] (\name) to (\j);}
+\end{tikzpicture}
+
+{\small A fan and a transitive triangle with the required two-arc paths.}
+\end{center}
+
+\topic{Checking the constructions.}
+In the fan every vertex can reach $x$ within two steps, counting a
+zero step at $x$. From $x$ each leaf is one step away. To reach $v$
+from a leaf, either use its direct arc or go through $x$ and a leaf
+sending to $v$. Returns use two or three arcs. For the transitive
+triangle, a trip between interiors passes from $\{x,y\}$ to
+$\{y,z\}$ in at most one step. Each branch reaches $y,z$ in at most
+two steps, and $x,y$ reach all branches within two steps. Every
+interior lies on a cycle of length at most three, as does each branch.
+Both families have the stated size.
+
+\topic{Consecutive vertices of outdegree one.}
+Assume $p\le2m-3$. Let $U$ consist of vertices of outdegree one,
+and $V$ of vertices of indegree one. Each set has size at least three
+by summing degrees. The case $m=3$ follows from $p\ge m$.
+Take $m\ge4$. Suppose $u\to v\to x$ with $u,v\in U$. Then
+$x$ must send directly to all vertices except $v,x$, including $u$
+for the positive return. This uses at least $m-2$ outgoing arcs at $x$.
+Consequently equality holds, $x$ is the only vertex outside $U$, and
+it misses exactly $v$ among the other vertices. Applying the same
+argument to any consecutive pair in $U$ forces its second member
+to be $v$. This is the fan. Reversal handles consecutive members of $V$.
+
+\newpage
+\head{The mandatory arcs}
+For the rest of the proof neither $U$ nor $V$ contains an arc.
+Write $H$ for the complement of $U$ and $J$ for the complement of $V$.
+Let $A$ be the set of successors of $U$ and $B$ the set of predecessors
+of $V$. Thus $A\subseteq H$ and $B\subseteq J$. Every $x\in A$ reaches
+all vertices in at most two steps, allowing zero steps. Indeed a
+predecessor in $U$ must reach every vertex, itself included, in one
+to three steps through $x$. Dually every $y\in B$ can be reached from
+every vertex within two steps.
+
+Write
+\[
+ a=|A|,\quad b=|B|,\quad z=|A\cap B|,\qquad
+ \tau=\#\{\text{arcs from }U\text{ to }V\}.
+\]
+By reversal take $a\le b$. An arc $y\to x$ from $U$ to $V$
+\emph{pairs} $y\in B\cap U$ with $x\in A\cap V$. These pairs form
+a matching of size $\tau$ covering precisely these intersections.
+In particular if $a\le2$, then $\tau<a$, since $|U|\ge3$ and a paired
+$x$ receives from only one member of $U$.
+
+\topic{The rectangle $A\times B$.}
+For $x\in A$ and $y\in B$, take a vertex in $V$ with sole predecessor
+$y$. It lies within two steps of $x$. Hence $x\to y$ is mandatory
+unless $x=y$ or the chosen vertex is $x$ itself, in which case
+$y\to x$ is paired. This gives
+\[
+ c=ab-z-\tau\quad\text{mandatory arcs among the}\quad
+ E=p-|U|-|V|+\tau\quad\text{arcs from }H\text{ to }J.
+\]
+An arc in an exceptional position, if present, counts as nonmandatory.
+
+Put $L_0=H\setminus(A\cup B)$ and $R_0=J\setminus(A\cup B)$.
+All arcs out of $L_0$ enter $J$ and all into $R_0$ come from $H$.
+Therefore the residual counts satisfy
+\[
+ \lambda=E-c-2|L_0|\ge0,\qquad \rho=E-c-2|R_0|\ge0.
+\]
+Each nonmandatory $H$-to-$J$ arc with tail in $A\cup B$ costs one
+unit of $\lambda$, and each with head there costs one unit of $\rho$.
+An arc can cost one of each. Excess degrees on $L_0,R_0$ use the
+respective remaining units. Since $|L_0|=|H|-a-b+\tau+z$ and
+$|R_0|=|J|-a-b+\tau+z$, addition gives
+\begin{equation}\label{eq:sum}
+ \lambda+\rho=2\bigl(p-2m+4-(a-2)(b-2)-z\bigr).
+\end{equation}
+
+\newpage
+\head{At least two successors}
+Suppose $a\ge2$. If $a\ge3$ then~\eqref{eq:sum} forces
+$a=b=3$, $z=0$ and $\lambda=\rho=0$. If $a=2$ it gives $z\le1$
+and $\lambda+\rho\le2-2z$.
+
+\topic{Disjoint $A,B$.}
+When $z=0$, every unpaired $x\in A$ belongs to $J$. Reach it within
+two steps from another $x'\in A$. If the last arc comes from $H$ it
+costs one unit of $\rho$ at $x$. Otherwise the route is
+$x'\to u\to x$ with $u\in U$. Here $u\in J$ because $x'\notin B$,
+and $u\notin B$ because its sole successor $x$ is in $J$. Thus
+$x'\to u$ costs one unit of $\lambda$ at $x'$. These charges are
+distinct as $u$ determines $x$. Reversal charges each unpaired $y\in B$
+at a member of $B$, without overlap. Consequently
+\[
+                          a+b-2\tau\le\lambda+\rho .
+\]
+
+For $a=b=3$ this forces $\tau=3$. A paired $x$ sends only to the
+other two members of $B$, each of which then sends into $A$. It
+cannot reach its own partner within two steps.
+
+For $a=2$ the inequality forces $b=2$, $\tau=1$ and full use of
+both units. Denote the pair by $y_0\to x_0$ and the unpaired vertices
+by $x,y$. The vertex $x_0$ has just one mandatory outgoing arc and
+cannot send into $V$, so it needs a left charge. Dually $y_0$ needs
+a right charge. Thus the charge for $x$ must come from
+$x_0\to u\to x$ with $u\in U\cap J$. But $x$ sends only to $y,y_0$,
+and both send only into $V$. This prevents $x$ from reaching $u$
+within two steps.
+
+\topic{An intersection.}
+The remaining case $a=2$, $z=1$ gives $\lambda=\rho=0$ and $p=2m-3$.
+Let $x$ be the member of $A\setminus B$. It sends only to $B$,
+whose members send only to $B$, $V$ or $A$. Thus $R_0$ is empty by
+the radius of $x$. Equality of residual counts makes $L_0$ empty too.
+
+If $b\ge3$ there are distinct members $y,y'$ of $B\setminus A$ with
+$y$ unpaired. Then $y$ sends only to $V$. No such successor belongs
+to $A$, since $y\in H$ is its sole predecessor. It cannot send to
+$y'$ from $U$ since $y'\notin A$, or from $H$ since that costs a
+right charge. This contradicts the radius into $y'$.
+
+\newpage
+\head{Completing the equality cases}
+Hence $b=2$. A paired $x$ would have only one outgoing arc, so
+$\tau=0$. Write $A=\{x,y\}$, $B=\{y,z'\}$. Then $H=J=A\cup B$
+and the mandatory arcs are $x\to y$, $x\to z'$, $y\to z'$.
+Every remaining vertex is in $U\cap V$, giving a two-arc path from
+$B$ to $A$. The radius out of $y$ forces a path $y\to u\to x$.
+The radius into $y$ forces a path $z'\to v\to y$. A path
+$z'\to w\to x$ must occur too, since otherwise reaching $x$ from
+$z'$ takes at least four steps. This gives the transitive triangle
+family.
+
+\topic{A singleton $A$.}
+It remains to exclude $a=1$. Write $A=\{x\}$ and $Y=B\setminus A$,
+$k=|Y|=b-z$. Here $\tau=0$, all members of $Y$ are in $H\cap J$,
+and $\lambda+\rho\le 2k-2$. Each $y\in Y$ receives only from $H$
+and needs an incoming arc besides $x\to y$. Thus $\rho\ge k$.
+Let $q$ count those $y$ sending only to $V$. Since
+$\lambda\ge k-q$, we get $q\ge2$.
+
+Each such $y$ reaches each other $y'\in Y$ within two steps via a
+vertex $v\in V$ with sole predecessor $y$. As $y'\notin A$,
+$v\in H$. The resulting $q(k-1)$ distinct arcs $v\to y'$ cost a
+unit each on the right. Hence
+\[
+ k-q+q(k-1)\le2k-2,\qquad
+ k=q=2,\quad \lambda=0,\quad\rho=2 .
+\]
+Write $Y=\{y_1,y_2\}$ and let $v_i$ witness $y_i\to v_i\to y_{3-i}$.
+The $v_i$ are distinct members of $L_0$ and each sends to exactly two
+members of $J$. The displayed arcs consume all right charges, so the
+other successor of each $v_i$ belongs to $R_0$. In particular $R_0$
+is nonempty.
+
+To reach $R_0$ within two steps, $x$ must go via some $v_0\in V$
+with sole predecessor $x$, since its only successors in $J$ are the
+$y_i$. Then $v_0\in H$ and $v_0$ can send only to $R_0$. No vertex
+of $R_0$ sends to $y_1$ or $y_2$, since the only predecessors are $x$
+and the indicated $v_i$. This contradicts the radius into $B$.
+
+\topic{Counting.}
+A fan is determined by how many leaves send to $v$. Its reversal
+is a fan only at $1$ and $m-2$, each time isomorphic to the original.
+Otherwise the reversal has two vertices of high outdegree. The triangle
+family has three, ordered by their induced arcs. Distributing $m-3$
+interiors with the indicated lower bounds gives $\binom{m-3}{3}$
+choices. This proves Theorem~\ref{th:three}.\hfill$\square$
+
+\newpage
+\head{Counting unlabelled structures}
+Wright~\cite{wright} and Pérez-Giménez and Wormald~\cite{pw}
+study labelled enumeration by vertices and arcs. Here the aim is
+to count isomorphism classes subject to positive distance bounds.
+Fix $r\ge1$ and $s\ge0$. Write $A_{r,s}(m)$ for the number with
+$m+r$ arcs and $\DP\le m-s$. Thus $A_{r,0}$ counts all strong
+digraphs at this excess. In particular $A_{r,r}$ counts the
+structures in Luce's question at $n=m-r$.
+
+\begin{theorem}\label{th:series}
+Sum over one representative $K$ of each reduced strong heart of
+excess $r$. Let $\Gamma_K$ act by all incidence-preserving permutations
+of branches and links, including permutations of parallel links.
+Put $c=\max(2,s+1)$. Then
+\begin{equation}\label{eq:burnside}
+ \sum_m A_{r,s}(m)z^m=
+ \sum_K\frac{1}{|\Gamma_K|}\sum_{g\in\Gamma_K}
+ \sum_{w} z^{\sum_e w_e-r}
+ \prod_{Q:\ w_Q=c}\frac{1}{1-z^{|Q|}} .
+\end{equation}
+Here $w$ runs over legal accepted lengths in $[1,c]$ constant on each
+cycle $Q$ of the link permutation of $g$, with value $w_Q$ there.
+At $s=0$ every legal choice is accepted. The coefficients eventually
+form a quasipolynomial of period dividing $\operatorname{lcm}(1,\ldots,3r)$.
+\end{theorem}
+\begin{proof}
+By suppression, unlabelled expansions are precisely length assignments
+modulo $\Gamma_K$. A fixed assignment is constant on each cycle of $g$.
+A cycle at the cutoff can stretch by an arbitrary common amount, adding
+a multiple of its length to the order. Theorem~\ref{th:templates}
+and Burnside's lemma give~\eqref{eq:burnside}. All denominator factors
+divide $1-z^T$ for the asserted period $T$, and the result follows
+by expanding powers of $(1-z^T)^{-1}$.
+\end{proof}
+
+\topic{Small excess.}
+Writing $F_r(z)=\sum_m A_{r,r}(m)z^m$, the first cases give
+\[
+ F_1=\frac{z^3}{(1-z)^2(1-z^2)},\qquad
+ F_2=\frac{z^4 P(z)}{(1-z)^2(1-z^2)^2(1-z^3)(1-z^4)},
+\]
+\[
+ \begin{aligned}
+ P(z)={}&1+2z+10z^2+18z^3+29z^4+23z^5\\
+        &+19z^6+2z^7-2z^8-2z^9+2z^{11}.
+ \end{aligned}
+\]
+Indeed $F_1$ adds unordered pairs of cycle lengths at least two
+and unordered pairs of forward lengths at least two with a positive
+return length. Hence $A_{1,1}(m)=\lfloor(m-1)^2/4\rfloor$ for $m\ge2$.
+The finite calculation for $F_2$ is specified on p.~\pageref{sec:checks}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+$m$ & 4 & 5 & 6 & 7 & 8 & 9 & 10\\
+\midrule
+$A_{2,0}$ & 16 & 58 & 165 & 365 & 733 & 1317 & 2242\\
+$A_{2,1}$ & 13 & 46 & 135 & 307 & 632 & 1159 & 2006\\
+$A_{2,2}$ & 1 & 4 & 19 & 57 & 150 & 322 & 640\\
+$A_{2,3}$ & 0 & 0 & 0 & 1 & 7 & 27 & 84\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+At excess two, the first class with $\DP\le m-3$ occurs at $m=7$.
+\end{center}
+
+\newpage
+\head{The leading contribution to failure}
+Set $B_{r,s}=A_{r,0}-A_{r,s}$. To describe the leading coefficient,
+use a reduced strong heart with $2r$ branches, each of total degree
+three. Mark a subset $S$ of $r-1$ links. Require that the other
+$2r+1$ links form a directed Hamiltonian path on the branches,
+one link $e$ ending at its first vertex and one link $f$ starting
+at its last. Require every link of $S$ to point strictly backward
+in the path order. The path and $e,f$ witness the condition and are
+not part of the marking. Define
+\[
+ T_r=\sum_{K:\,k=2r}\frac1{|\Gamma_K|},\qquad
+ W_r=\sum_{(K,S)}\frac1{|\Aut(K,S)|}
+\]
+over isomorphism classes satisfying the respective conditions.
+
+\begin{theorem}\label{th:failure}
+For fixed $r\ge1$, $s\ge2$, as $m\to\infty$,
+\[
+ A_{r,0}(m)\sim T_r\frac{m^{3r-1}}{(3r-1)!},\qquad
+ B_{r,s}(m)\sim W_r\binom{s+r-3}{r-1}\frac{m^{2r}}{(2r)!}.
+\]
+In particular for $r\ge2$, $s\ge1$ the number with $\DP=m-s$ is
+asymptotic to $W_r\binom{s+r-3}{r-2}m^{2r}/(2r)!$.
+\end{theorem}
+\begin{proof}
+At most $3r$ lengths are free. For $A_{r,0}$ only the cubic hearts with
+all links free contribute at order $m^{3r-1}$. An automorphism fixing
+the links fixes the incident branches. Thus only the identity has
+$3r$ independent cycles, giving the first formula by compositions.
+
+For failures use the cap $s+1$. A failed test leaves, for any simple
+choice of route, an omitted set $C$ of at least $r-1$ links with
+$\sum_{e\in C} w_e+b<r+s$. No free link can be omitted by
+\eqref{eq:omitted}. Thus at most $2r+1$ links are free. Terms with
+fewer contribute $O(m^{2r-1})$ by compositions.
+
+Equality in this count requires a cubic heart with exactly $r-1$
+nonfree links $S=C$, two forced links $e,f$, credit $2$ and a route
+of $2r-1$ links. It runs through every branch from the head of $e$
+to the tail of $f$. A forward link in $S$ would bypass a free link,
+giving a passing route. The path together with $e,f$ gives every branch
+degree at least two, so $S$ is a matching without loops. This is the
+required marking.
+
+\newpage
+Conversely, for a marked heart, give the unmarked links arbitrary
+lengths at least $s+1$. The transfer from the first interior of $e$
+to the last interior of $f$ must use every path link. A simple route
+cannot use either forced link, and a backward step cannot replace a
+forward step of the path. Thus the assignment fails precisely when
+\[
+          \sum_{i\in S}(w_i-1)\le s-2 .
+\]
+For necessity, any failing test must omit all of $S$ and have credit
+two. These weak compositions with slack number
+$\binom{s+r-3}{r-1}$. They are legal because $S$ is a matching.
+No multiplicity arises from more than one witnessing path.
+
+Any automorphism fixing the unmarked links fixes all branches by the
+spanning path and then all of $S$ by the matching property. Thus only
+the identity contributes to the leading term of the orbit count,
+giving the second formula.
+
+For positivity of $W_r$ when $r\ge2$, put $k=2r$. Take the path
+$0\to1\to\cdots\to k-1$, $e:k-2\to0$, $f:k-1\to1$, and mark
+\[
+ k-1\to0,\qquad i+1\to i\quad (i=2,4,\ldots,k-4).
+\]
+Every branch has degree three and the path closes through the first
+marked link. For $r=1$ take a theta heart with no marking.
+Subtract the failure estimates for $s+1$ and $s$ to count exact
+diameter. At $s=1$ use the smaller order of $B_{r,1}$ proved below.
+\end{proof}
+
+\topic{Examples.}
+The sums at small excess are
+\[
+  T_1=\tfrac12,\qquad W_1=\tfrac12,\qquad
+  T_2=\tfrac{17}{8},\qquad W_2=\tfrac{11}{2}.
+\]
+For $r=2$ the proportion of strong isomorphism classes failing at
+$s=2$ is therefore asymptotic to $220/(17m)$.
+For $r=1$, the exact count of failures at $s=1$ is $m-2$ for $m\ge2$,
+since the unit forward link leaves $b+c=m$ with $b\ge2$, $c\ge1$.
+
+\head{A return through every vertex}
+A strong digraph has $\DP=m$ precisely when it admits a directed
+Hamiltonian cycle ordered $0,1,\ldots,m-1$ and every extra arc has the
+form $i\to j$ with $1\le j<i\le m-1$. Indeed a witness must be a
+return at some vertex $0$ through all vertices. An additional arc
+incident to $0$, or a forward shortcut, would shorten this return.
+Conversely the allowed arcs cannot shorten it. This is the witness
+and construction of Luce~\cite[\S6, Lemmas 4 and 9]{luce}.
+
+\newpage
+\head{Counting the largest positive diameter}
+The witnessing cycle is unique. Starting at $0$, a Hamiltonian cycle
+can never take a backward arc to an already visited vertex. Isomorphisms
+therefore act by rotations. A chord $i\to j$ covers all positions of the
+forward cyclic interval from $j$ to $i$, endpoints included. A possible
+witness is exactly a position covered by no chord.
+
+\begin{proposition}\label{prop:ceiling}
+For $q,k\ge1$ put
+\[
+ U(q,k)=
+ \sum_{t=1}^{q}(-1)^{t+1}\frac qt
+ \sum_{\substack{d_1+\cdots+d_t=q\\d_i\ge1}}
+ \binom{\sum_i\binom{d_i-1}{2}}{k}.
+\]
+For $r\ge1$ the number of isomorphism classes with $\DP=m$ is
+\[
+ B_{r,1}(m)=\frac1m\sum_{d\mid\gcd(m,r)}
+       \varphi(d)\, U(m/d,r/d)=\Theta_r(m^{2r-1}),
+\]
+where $\varphi$ is Euler's totient.
+\end{proposition}
+\begin{proof}
+On a fixed cycle of length $q$, use inclusion and exclusion on uncovered
+positions. For $t$ specified positions with successive spacings $d_i$,
+a chord must lie within a gap and point backward there. There are
+$\sum_i\binom{d_i-1}{2}$ possible chords. Distinguishing the first
+specified position gives $q$ choices and counts each set $t$ times.
+This proves the formula for $U$, which vanishes for $q\le2$.
+
+A rotation of order $d$ acts freely on individual chords, so $d\mid r$
+is necessary. If a chord set is fixed, every translate of an uncovered
+position is uncovered. The chords lie inside the resulting intervals
+of length $q=m/d$. Projecting onto the cyclic order modulo $q$ gives
+a chord set with an uncovered position. Conversely each quotient
+chord lifts uniquely by repeating its forward interval of length less
+than $q$ in every period. The lifts are independent of the choice of
+uncovered position. Burnside's lemma gives the displayed count.
+
+For an upper bound choose one chord tail as the origin of the cyclic
+order and specify all remaining endpoints in $O_r(m^{2r-1})$ ways.
+For a lower bound choose $2r$ distinct positions among $1,\ldots,m-1$
+and pair consecutive choices, directing each pair backward. At most
+$m$ such choices can give one isomorphism class.
+\end{proof}
+
+\topic{Why the diagonal matters.}
+On four vertices the directed cycle has ordinary diameter three and
+only four arcs. Its positive diameter is four. Such a graph is excluded
+from the five-arc minimum problem in Theorem~\ref{th:three}.
+
+\newpage
+\head{A shorter proof of the diameter-three bound}
+The following argument yields the size bound without analysis of
+the equality families. It gives a convenient route for verification
+in Lean. It even allows loops. Suppose $p\le2m-4$ and $\DP\le3$.
+Use $U,V,H,J,A,B$ as in Theorem~\ref{th:three}.
+No vertex in $U$ points to a vertex in $U$. Otherwise every vertex
+must be one of the endpoints of the second arc or an outneighbor of
+its head, forcing outdegree at least $m-2$ there. Reversal handles $V$.
+
+\begin{lemma}\label{lem:neighbors}
+If $a\ge2$, then every $x\in A$ has at least three outneighbors in $H$.
+\end{lemma}
+\begin{proof}
+Write $q=|H\setminus A|$, $d_x=|N^+(x)\cap H|$,
+$f_x=|N^+(x)\cap A|$. The vertices of $W=\{x\}\cup(N^+(x)\cap H)$
+send collectively to everyone outside $A$ and to the $f_x$ indicated
+neighbors. Indeed $x$ has radius two and a member of $U$ sends only
+into $A$. The other members of $H$ each send at least twice. Hence
+\[
+ m-a+f_x+2(|H|-1-d_x)+|U|\le p\le2m-4,
+ \qquad q+f_x+2\le2d_x .
+\]
+As $d_x\le q+f_x$, this implies $d_x\ge2$.
+
+If $q\le2$, the arcs leaving $U$, those entering $U$, and the
+arcs from $A$ to $H$ are disjoint groups of total size at least
+$2|U|+2a\ge2m-4$. Equality forces $q=2$, each vertex of $U$
+to have indegree one, and each $d_x=2$. Then $f_x=0$ for all $x$.
+There are no arcs from $H$ into $A$, since those within $H$ have
+all been counted. For distinct $x,y\in A$, reach $y$ within two
+steps from $x$. The route must be $x\to u\to y$ for some $u\in U$.
+But $y$ must reach $u$ within two steps, requiring $y\to x$
+because $x$ is the sole predecessor of $u$. This contradiction gives
+$q\ge3$, hence $d_x\ge3$.
+\end{proof}
+
+Take $a\le b$ again. If $b\ge2$, apply Lemma~\ref{lem:neighbors}
+in reverse. Every member of $B\setminus A$ receives at least three
+arcs, all from $H$, with at most $a$ mandatory ones. Thus
+$\rho\ge(3-a)(b-z)$. But~\eqref{eq:sum} implies
+$\lambda+\rho\le-2((a-2)(b-2)+z)$. This is impossible for $a=1$
+or $a=2$, and the right side is negative for $a\ge3$. If $b=1$,
+then $a=1$ and the right side is again negative. This proves the bound.
+
+\newpage
+\linespread{1}\selectfont
+\head{Finite calculations and verification}\label{sec:checks}
+\topic{The rational functions.}
+For $r=1,2$, the calculation of~\eqref{eq:burnside} in
+\texttt{checks/series.py} enumerates multisets of $k+r$ ordered pairs
+on $k\le2r$ vertices. It rejects nonstrong or nonreduced hearts and
+keeps the lexicographically least multiset under relabelling. For each
+preserving permutation of vertices it enumerates all compatible
+permutations of links. The table then selects the allowed constant
+lengths on link cycles.
+
+To verify the displayed functions $F_r=N/D$ it suffices to compare
+$D F_r$ and $N$ through degree
+\[
+ 3r(3r+1)/2+\max\{3r(r+1)-r+\deg D,\ \deg N\}.
+\]
+Indeed $\prod_{i=1}^{3r}(1-z^i)$ clears every denominator in
+\eqref{eq:burnside}. At a root of unity of order $d$, at most
+$\lfloor3r/d\rfloor$ cycles can have length divisible by $d$.
+Multiplying the difference by this common denominator therefore gives
+a polynomial of at most the stated degree. All calculations use exact
+rationals. The coefficient of the highest pole at $1$ can be read
+off by replacing each free cycle factor by $1/|Q|$ in terms having
+the maximal number of free cycles. This gives the small-excess values
+of $T_r$ and $W_r$, the latter using the failures at $s=2$.
+
+\topic{Cross-checks.}
+The generator in \texttt{checks/hearts.py} implements the distance
+table and the cutoff. The script \texttt{checks/verify.py} compares
+its outputs with direct reachability on small digraphs. It tests the
+diameter-three equality families independently using Boolean row unions.
+The Lean project proves the endpoint equivalence, the omission, stretching
+and truncation arguments, the bounds for long links, the tests for exact
+diameter and the alternate diameter-three lower bound. Suppression,
+the sharp examples, the classification of equality cases and the
+enumeration arguments are mathematical proofs in this manuscript.
+
+\begingroup\footnotesize
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{gold} M. K. Gol'dberg.
+On the diameter of a strongly connected graph.
+\emph{Dokl. Akad. Nauk SSSR} 170 (1966), 767–769.
+\href{https://www.mathnet.ru/eng/dan32591}{Math-Net.Ru, dan32591}.
+\bibitem{hw} D. S. Hirschberg and C. K. Wong.
+Upper and lower bounds for graph-diameter problems with application to
+record allocation. \emph{J. Combin. Theory Ser. B} 26 (1979), 66–74.
+\doi{10.1016/0095-8956(79)90042-X}.
+\bibitem{luce} R. D. Luce.
+Connectivity and generalized cliques in sociometric group structure.
+\emph{Psychometrika} 15 (1950), 169–190. \doi{10.1007/BF02289199}.
+\bibitem{pw} X. Pérez-Giménez and N. Wormald.
+Asymptotic enumeration of strongly connected digraphs by vertices and
+edges. \emph{Random Structures Algorithms} 43 (2013), 80–114.
+\doi{10.1002/rsa.20416}. \arxiv{1005.1285v3}.
+\bibitem{wright} E. M. Wright.
+Formulae for the number of sparsely-edged strong labelled digraphs.
+\emph{Q. J. Math.} 28 (1977), 363–367. \doi{10.1093/qmath/28.3.363}.
+\bibitem{xi} W. Xi and L. Wang.
+On the $A_\alpha$ spectral radius of strongly connected digraphs.
+\emph{Oper. Matrices} 16 (2022), 1005–1026.
+\doi{10.7153/oam-2022-16-67}.
+\end{thebibliography}
+\endgroup
+\end{document}
