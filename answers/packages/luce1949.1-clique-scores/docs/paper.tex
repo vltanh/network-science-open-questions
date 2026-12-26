@@ -1,0 +1,421 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{RGB}{18,53,72}
+\definecolor{teal}{RGB}{0,105,101}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Maximal cliques from odd walk counts}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\res}{\operatorname*{Res}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\logtwo}{\log_2}
+\newcommand{\R}{\mathbb R}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\linespread{1.10}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\Large\bfseries\color{ink}Maximal cliques from odd walk counts\par}
+\vspace{8pt}\noindent
+Can three-step walk counts tell whether a given set is a maximal clique?
+A quotient of characteristic polynomials gives the induced edge count
+directly. A rational alternative uses matrix products and comparisons, with a bound on the precision
+needed at each step. Both tests allow
+singular matrices and all positive odd walk lengths. The entries of the cube
+within the candidate set can hide a missing edge.
+
+\head{A formula from published identities}
+Luce and Perry \cite[\S\S2.04, 2.09, 3.07]{lp} take a symmetric binary
+matrix $S$ with zero diagonal. A clique is a complete set of at least
+three labels, maximal under inclusion. They prove uniqueness of the real
+symmetric odd root but ask for a simple formula directly in the entries
+of $B=S^3$. Luce \cite[pp. 176--177]{lu} uses the same clique question
+on an auxiliary relation.
+
+For any set $C$ write $z=\one_C$, let $P_A(t)=\det(tI-A)$ and set
+\[
+ H_C=\begin{pmatrix}0&z^T\\z&B\end{pmatrix},\qquad
+ R_C(t)=t-\frac{P_{H_C}(t)}{P_B(t)}.
+\]
+The block determinant in Godsil \cite[eq. (2) of the preprint]{go} gives
+$R_C(t)=z^T(tI-B)^{-1}z$. The proof works for any real symmetric block
+$B$. By the resolvent expansion in Denton et al.
+\cite[eqs. (13)--(16)]{dp}, its residue at $\lambda$ is the squared
+length of the projection of $z$ onto the whole $\lambda$-eigenspace.
+A removable singularity contributes zero. Hence for $B=S^p$, $p$ odd,
+\begin{equation}\label{eq:res}
+ \sum_{\lambda\in\operatorname{spec}(B)}
+ \sqrt[p]{\lambda}\ \res_{t=\lambda}R_C(t)=z^TSz=2e(C),
+\end{equation}
+where the sum uses distinct eigenvalues, the roots are real, and $e(C)$
+counts induced edges. Indeed the eigenspaces of $S$ are unchanged under
+an odd power. For $m=|C|\ge3$, require equality to $m(m-1)$ in
+\eqref{eq:res} and a value below $m(m+1)$ for every one-label extension.
+This specializes the matrix identities to the requested clique test.
+
+\newpage
+\head{A rational formula for the cube}
+Let $q\ge1$ be the number of labels. For any matrix $A$ let
+\[
+ Q_A(C)=\sum_{i,j\in C} A_{ij}.
+\]
+For the specific input $B=S^3$, start with $Y_0=B/q^2$ and
+$Z_0=B^2/q^6$. Apply
+\begin{equation}\label{eq:cube}
+ H_j=(4I-Z_j)/3,\qquad
+ Y_{j+1}=Y_j H_j,\qquad Z_{j+1}=Z_j H_j^3
+\end{equation}
+for $K=6(1+\lfloor\logtwo(2q^2)\rfloor)$ rounds. Say that $C$ passes
+if
+\begin{equation}\label{eq:pass}
+ Q_{Y_K}(C)> |C|(|C|-1)-1 .
+\end{equation}
+The formula selects the passing sets of size at least three for which no
+one-label extension passes. It uses the same polynomial matrix $Y_K$
+for every set. There is no spectral decomposition in this calculation.
+
+\begin{proposition}\label{prop:gap}
+If $|Q_A(C)-Q_S(C)|<1$ for all $C$, then the test
+\eqref{eq:pass} with $A$ in place of $Y_K$ recognizes completeness.
+The selection rule returns exactly the cliques.
+\end{proposition}
+\begin{proof}
+For $m=|C|$, a complete set has $Q_S(C)=m(m-1)$. A missing edge
+removes both ordered pairs, so an incomplete set has
+$Q_S(C)\le m(m-1)-2$. The strict error bound separates the cases.
+Every larger complete superset contains a one-label extension, proving
+the maximality rule.
+\end{proof}
+
+Theorem~\ref{thm:exact} gives an error at most $1/2$ in exact arithmetic.
+Theorem~\ref{thm:finite} allows rounding after each update, with total
+error at most $3/4$. Either estimate determines $e(C)$ by rounding
+$Q_A(C)/2$ to the nearest integer.
+
+\topic{Testing and listing.}
+For a specified set, one can evaluate the sums for all extensions by
+adding the corresponding rows and columns to the sum for $C$. Listing
+all cliques may require exponential output. In a complete multipartite
+graph with $a\ge3$ parts of size three, choosing one vertex in each part
+gives $3^a$ maximal cliques.
+
+\newpage
+\head{A scalar estimate uniform down to zero}
+Let $p=d+1$ with $d$ even and positive. For $R>0$ and a real $s$
+with $|s|\le R$, define
+\begin{equation}\label{eq:scalar}
+ t_0=(s/R)^d,\qquad
+ t_{j+1}=t_j\left(1+\frac{1-t_j^p}{p}\right),\qquad
+ \rho=\frac{p}{p+1}.
+\end{equation}
+
+\begin{lemma}\label{lem:scalar}
+The factors in \eqref{eq:scalar} satisfy
+\[
+ 0\le t_j\le1,\qquad t_0(1-t_j)\le\rho^j t_j,\qquad
+ |st_j-s|^d\le R^d\rho^j.
+\]
+\end{lemma}
+\begin{proof}
+Put $t=t_j$ and $u=t_{j+1}$. For $0\le t\le1$ Bernoulli's
+inequality gives $1-t^p\le p(1-t)$. Consequently
+$0\le u\le t(2-t)\le1$. The key inequality is
+\[
+ \rho u(1-t)-(1-u)t
+   =\frac{t\{p(t-t^p)+t(1-t^p)\}}{p(p+1)}\ge0.
+\]
+For positive $t$ this contracts $(1-t)/t$ by the factor $\rho$.
+Multiplying the resulting bound by $t_0t_j$ gives the middle inequality,
+which holds as well for $t_0=0$. Finally,
+\[
+ |st_j-s|^d=R^d t_0(1-t_j)^d\le R^d t_0(1-t_j)\le R^d\rho^j.
+\]
+\end{proof}
+
+For a graph on $q$ labels take $R=q$ and choose
+\begin{equation}\label{eq:budget}
+ L=1+\lfloor\logtwo(2q^2)\rfloor,\qquad K=pdL.
+\end{equation}
+Since $(1+1/p)^p\ge2$, one has
+\[
+ q^d\rho^K\le(q\,2^{-L})^d\le(2q)^{-d}.
+\]
+Thus the approximation to every $s\in[-q,q]$ has absolute error at most
+$1/(2q)$. Neither the round count nor the bound depends on the least
+nonzero eigenvalue. At $s=0$ the approximation is identically zero.
+
+\newpage
+\head{The odd-power polynomial}
+For $B=S^p$ and $p=d+1$ odd, choose $R>0$ at least the maximum
+absolute row sum of $S$. Define
+\begin{align}
+ Y_0&=R^{-d}B, & Z_0&=R^{-dp}B^d,\label{eq:initial}\\
+ H_j&=I+(I-Z_j)/p,\qquad &
+ (Y_{j+1},Z_{j+1})&=(Y_j H_j,Z_j H_j^p).\label{eq:update}
+\end{align}
+This is a coupled form of the inverse-root Newton polynomial
+\cite[eq. (1.4)]{gh}. In exact arithmetic, setting $X_0=R^{-d}I$ and
+$X_{j+1}=X_j(I+(I-B^d X_j^p)/p)$ gives
+$Y_j=BX_j$, $Z_j=B^dX_j^p$. The matrices commute since they are
+polynomials in $B$. The bounds below concern the products in
+\eqref{eq:update}, including when $B^d$ is singular.
+
+\begin{theorem}\label{thm:exact}
+For $d>0$ the estimates satisfy
+\[
+ |z^T(Y_j-S)z|\le\varepsilon\|z\|_2^2
+ \quad\text{if}\quad
+ \varepsilon\ge0,\quad R^d\rho^j\le\varepsilon^d .
+\]
+For every positive odd $p$, with $R=q$ and $K$ as in
+\eqref{eq:budget}, one has
+$|Q_{Y_K}(C)-Q_S(C)|\le1/2$ for all $C$.
+\end{theorem}
+\begin{proof}
+Use an orthonormal eigenbasis of $S$. An eigenvalue $s$ has
+$|s|\le R$ by applying its eigenvector equation at a coordinate of
+largest absolute value. On the eigenline the pair in
+\eqref{eq:initial} acts by $(st_0,t_0^p)$. The update preserves this
+form with $t_j$ replaced by $t_{j+1}$. Lemma~\ref{lem:scalar} gives
+$|st_j-s|\le\varepsilon$. In the quadratic form each such error is
+weighted by the square of the corresponding coordinate of $z$.
+
+For $R=q$, equation \eqref{eq:budget} permits $\varepsilon=1/(2q)$.
+Taking $z=\one_C$ bounds the error by $|C|/(2q)$. For $p=1$ the
+initial pair is $(S,I)$ and $K=0$, giving equality of scores.
+\end{proof}
+
+In particular \eqref{eq:cube} is the case $p=3$.
+The estimate only requires symmetry and the stated bound on absolute
+row sums. Binary entries supply the discrete gap of
+Proposition~\ref{prop:gap}.
+
+\newpage
+\head{Controlling finite precision}
+Use the Euclidean operator norm $\norm{\cdot}$. In the exact iteration
+one has $\norm{Y_j}\le R$, $\norm{Z_j}\le1$, by the eigenline calculation.
+The approximate states need not commute. The next estimate uses the order
+of the products in \eqref{eq:update}.
+
+\begin{lemma}\label{lem:update}
+Write $Y,Z$ for an exact pair and $Y',Z'$ for approximations with
+\[
+ \norm{Y'-Y}\le Re,\qquad \norm{Z'-Z}\le e,\qquad 0\le e\le1 .
+\]
+With $H=I+(I-Z)/p$ and $H'=I+(I-Z')/p$,
+\[
+ \norm{Y'H'-YH}\le54Re,\qquad
+ \norm{Z'(H')^p-ZH^p}\le54e .
+\]
+\end{lemma}
+\begin{proof}
+Since $\norm{Z'}\le2$, both correction norms are at most
+$c=1+3/p\le4$, and $\norm{H'-H}\le e/p$. Thus
+$c^p\le\exp(3)<27$. Telescoping the difference of powers gives
+\[
+ \norm{(H')^p-H^p}\le p c^{p-1}\norm{H'-H}\le27e .
+\]
+For the second component, add and subtract $Z(H')^p$. The resulting
+bound is $27e+27e$. The first component similarly gives
+$4Re+Re/p\le5Re$.
+\end{proof}
+
+\topic{Accumulation.}
+Suppose $R\ge1$. Apply a map $f$ separately to each component of the
+initial pair and to the two outputs of each update. Assume
+$\norm{f(A)-A}\le\eta$ for every matrix $A$. If $64^K\eta\le1$, then
+up to step $K$ the hypotheses of Lemma~\ref{lem:update} hold with
+$e_j=64^j\eta$. Indeed $e_0=\eta$, and the scaled error at the next
+step is bounded by $54e_j+\eta\le64e_j$.
+
+If $f$ rounds entries to multiples of $1/D$, the operator error is at
+most $q/D$. For any vector $x$, each row of the error has Euclidean
+length at most $\sqrt q/D$, so the squared norm of its product with
+$x$ is at most $q^2\norm{x}_2^2/D^2$ by Cauchy--Schwarz.
+
+\newpage
+\head{An integer evaluation}
+Let $R=q$ and let $K$ be as in \eqref{eq:budget}. Set
+\begin{equation}\label{eq:grid}
+ b=6K+1+\lfloor\logtwo(4q^3)\rfloor,\qquad D=2^b.
+\end{equation}
+For each component round only the completed output of
+\eqref{eq:initial} and \eqref{eq:update}, keeping the arithmetic inside
+each expression exact. Round to a nearest multiple of $1/D$, taking the
+larger one at a tie. Denote the resulting states by $\widehat Y_j$ and
+$\widehat Z_j$.
+
+\begin{theorem}\label{thm:finite}
+For every positive odd exponent,
+\[
+ |Q_{\widehat Y_K}(C)-Q_S(C)|\le3/4
+ \qquad\text{for every subset }C .
+\]
+Thus the same threshold and extension tests are valid on the grid.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:grid} gives $D>4q^3 64^K$. Taking $\eta=q/D$
+gives $e_K\le1/(4q^2)\le1$. The accumulation bound yields
+$\norm{\widehat Y_K-Y_K}\le q e_K\le1/(4q)$.
+For $z=\one_C$, the corresponding error in $z^TY_Kz$ is at most
+$|C|/(4q)\le1/4$. Add the bound of Theorem~\ref{thm:exact}.
+\end{proof}
+
+\topic{Implementation.}
+Write $M=D\widehat Y$ and $N=D\widehat Z$. Starting from
+$M=\operatorname{round}(DB/q^d)$ and
+$N=\operatorname{round}(DB^d/q^{dp})$, iterate
+\[
+ G=(p+1)DI-N,\qquad
+ (M,N)\leftarrow\left(
+  \operatorname{round}\frac{MG}{pD},\
+  \operatorname{round}\frac{NG^p}{(pD)^p}\right).
+\]
+Compute each rounded quotient $a/c$ for $c>0$ as
+$\lfloor(2a+c)/(2c)\rfloor$. For fixed $p$ the iteration count and
+grid bit length are $O(\log(q+1))$. The stored integer entries have that
+bit length as well, by the norm bounds. Each update uses a fixed number
+of products of matrices of that size. Their intermediate entries still
+have $O(\log(q+1))$ bits for fixed $p$. The accompanying integer
+implementation tests \eqref{eq:pass} by multiplying the threshold by $D$.
+
+\newpage
+\head{Errors in the observed walk counts}
+The preceding precision analysis concerns evaluation of the formula.
+For the input itself write
+$\|A\|_{\max}=\max_{i,j}|A_{ij}|$.
+
+\begin{theorem}\label{thm:noise}
+If $\|W-S^p\|_{\max}<1/2$ then entrywise nearest-integer rounding of
+$W$ followed by either test recovers the clique family for every odd
+$p\ge1$. For each $q\ge5$ and each such $p$, the closed bound $1/2$
+allows different labeled families at the same observation.
+\end{theorem}
+\begin{proof}
+Walk counts are integers. Thus strict sub-half errors round back to
+$S^p$. For the obstruction, take a universal vertex attached to a
+matching on four labels. Write
+\[
+ S_M=\begin{pmatrix}0&\one^T\\\one&M\end{pmatrix},\qquad
+ S_M^2=\begin{pmatrix}4&\one^T\\\one&J+I\end{pmatrix}=B,
+\]
+where $J=\one\one^T$ and the matching matrix $M$ has $M^2=I$ and
+$M\one=\one$. For distinct matchings $M,N$, their difference kills
+$\one$. Hence $(S_M-S_N)B=S_M-S_N$. It follows for every $j\ge0$ that
+\[
+ S_M^{2j+1}-S_N^{2j+1}=S_M-S_N.
+\]
+Each matching edge and the center form a maximal triangle. The families
+differ, but the midpoint of the odd powers is within $1/2$ of both.
+Extra isolated labels preserve the example. The same calculation shows
+why even powers cannot determine labeled cliques.
+\end{proof}
+
+\topic{The small orders for cubes.}
+On three labels a triangle has all off-diagonal cube entries $3$. A
+triangle-free graph on those labels has a zero off-diagonal cube
+entry. The minimum separation is $3$, attained against the empty graph.
+On four labels it is $2$. Indeed the even cube diagonal divided by two
+gives triangle incidences $a_i$. Then $\sum_i a_i/3-a_j$ counts
+triangles omitting $j$, determining all triangles and hence the cliques.
+For equality, take edges $13,14,24,34$ and exchange labels 1 and 2.
+Their cubes differ by at most $2$ entrywise. Thus the respective sharp
+strict error radii are $3/2$ and $1$.
+
+\newpage
+\head{Why the surrounding labels matter}
+The product in \eqref{eq:cube} uses the entire input before the score
+is restricted to a candidate. Restricting first can lose information.
+
+\begin{proposition}\label{prop:local}
+The principal blocks $S^2[C,C]$ and $S^3[C,C]$, even with the full
+diagonals of both powers, need not distinguish a clique from an
+incomplete set.
+\end{proposition}
+\begin{proof}
+Use labels $1,\ldots,7$ and $C=\{1,2,3\}$. Join $1$ to every other
+label. For the remaining edges use respectively
+\[
+ \{23,25,34,46,47,56,57\},\qquad
+ \{24,26,35,37,45,47,56\}.
+\]
+The first graph has $C$ as a maximal triangle. The second lacks edge
+$23$. In both cases the square and cube blocks are
+\[
+ \begin{pmatrix}6&2&2\\2&3&1\\2&1&3\end{pmatrix}
+ \quad\text{and}\quad
+ \begin{pmatrix}14&11&11\\11&4&7\\11&7&4\end{pmatrix}.
+\]
+The full diagonals are $(6,3,3,4,4,3,3)$ and $(14,4,4,6,6,4,4)$.
+\end{proof}
+
+\topic{Arbitrarily large candidates.}
+Take two copies of $\mathbb Z/11$ with vertices $L_i,R_j$. In a graph
+with adjacency matrix $A$ put an edge $L_iR_j$ exactly when
+$j-i\in D=\{0,1,2,3,5\}$. Join this bipartite graph to a complete graph
+on $a\ge1$ labels. Let $C$ consist of those labels and $L_0,R_5$.
+It is a maximal clique. Swapping $R_4,R_5$ destroys completeness.
+
+For $w=4$ and $w=5$ there are exactly $12$ triples in $D^3$ with
+$x-y+z=w$ modulo 11, giving equal entries of $A^3$ at $L_0,R_w$.
+All even powers of $A$ vanish across the parts. By regularity, the block
+of the joined graph's $k$th power on the bipartite vertices is $A^k$
+plus a multiple of $J$, and the block to the added labels is constant,
+as follows by induction. Translations act transitively within each part.
+Thus the principal cube and all principal even powers on $C$ agree after
+the swap, as do the full diagonals and each row's multiset of entries
+for every power.
+
+\newpage
+\head{Verification}
+The Lean development proves the score test, the scalar and spectral
+estimates, the dyadic guarantee and the observation threshold. The
+matching example is checked on five labels, and
+Proposition~\ref{prop:local} uses the displayed graphs. The independent
+integer calculation compares the selected sets with all inclusion-maximal
+complete sets on small graphs. For an eigenvalue $\lambda$ of multiplicity $m$, the computation uses
+the coefficient identity
+\[
+ \res_{t=\lambda}R_C(t)=
+ -\frac{[u^{m-1}]P_{H_C}(\lambda+u)}
+        {[u^m]P_B(\lambda+u)}.
+\]
+Indeed the ratio has at most a simple pole by the spectral expansion.
+The numerator of $P_{H_C}/P_B$ vanishes to order at least $m-1$.
+
+\begingroup
+\renewcommand{\refname}{\color{ink}References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0.65em}
+\bibitem{lp} R. D. Luce and A. D. Perry.
+A method of matrix analysis of group structure.
+\emph{Psychometrika} 14 (1949), 95--116.
+\doi{10.1007/BF02289146}.
+\bibitem{lu} R. D. Luce.
+Connectivity and generalized cliques in sociometric group structure.
+\emph{Psychometrika} 15 (1950), 169--190.
+\doi{10.1007/BF02289199}.
+\bibitem{go} C. Godsil.
+Controllable subsets in graphs.
+\emph{Annals of Combinatorics} 16 (2012), 733--744.
+\doi{10.1007/s00026-012-0156-3}. \arxiv{1010.3231v1}.
+\bibitem{dp} P. B. Denton, S. J. Parke, T. Tao and X. Zhang.
+Eigenvectors from eigenvalues: A survey of a basic identity in linear
+algebra. \emph{Bulletin of the American Mathematical Society} 59
+(2022), 31--58. \doi{10.1090/bull/1722}.
+\bibitem{gh} C.-H. Guo and N. J. Higham.
+A Schur--Newton method for the matrix $p$th root and its inverse.
+\emph{SIAM Journal on Matrix Analysis and Applications} 28
+(2006), 788--804. \doi{10.1137/050643374}.
+\end{thebibliography}
+\endgroup
+\end{document}

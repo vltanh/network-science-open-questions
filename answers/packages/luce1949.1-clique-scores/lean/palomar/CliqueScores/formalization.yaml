@@ -1,0 +1,224 @@
+version: v0.4
+project:
+  name: Maximal cliques from odd walk counts
+  description: A rational matrix polynomial in an odd power of an adjacency matrix estimates twice the
+    induced edge count of every subset with error at most one half. Rounding on an explicit dyadic grid
+    preserves the clique tests. Entrywise input errors strictly below one half permit exact recovery.
+    At equality, joining a universal vertex to different matchings gives ambiguity. Principal submatrices
+    of the square and cube can hide a missing edge even with the full diagonals.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - math.NA
+  msc2020:
+  - 05C69
+  - 05C50
+  - 15A16
+  - 65F60
+sources:
+- title: Maximal cliques from odd walk counts
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: A method of matrix analysis of group structure
+  authors:
+  - R. Duncan Luce
+  - Albert D. Perry
+  id: https://doi.org/10.1007/BF02289146
+  location: Sections 2.04, 2.09, 3.07 and 5.12, pp. 96–98, 101 and 115
+  relationship: background
+  note: Mutual relations, cliques, odd-power uniqueness and the request for a formula in the entries of
+    the cube.
+- title: Connectivity and generalized cliques in sociometric group structure
+  authors:
+  - R. Duncan Luce
+  id: https://doi.org/10.1007/BF02289199
+  location: Pages 176–177
+  relationship: background
+  note: The generalized clique construction uses clique detection on a derived relation.
+- title: Controllable Subsets in Graphs
+  authors:
+  - Chris Godsil
+  id: https://doi.org/10.1007/s00026-012-0156-3
+  location: Pages 2–3 and 7–8, equation (2) of arXiv:1010.3231v1
+  relationship: background
+  note: The cone determinant yields a resolvent quadratic form for a subset indicator.
+- title: 'Eigenvectors from eigenvalues: A survey of a basic identity in linear algebra'
+  authors:
+  - Peter B. Denton
+  - Stephen J. Parke
+  - Terence Tao
+  - Xining Zhang
+  id: https://doi.org/10.1090/bull/1722
+  location: Section 2.2, equations (13)–(16), pp. 39–40
+  relationship: background
+  note: The resolvent gives spectral projection weights by residues, allowing multiple eigenvalues.
+- title: A Schur–Newton method for the matrix pth root and its inverse
+  authors:
+  - Chun-Hua Guo
+  - Nicholas J. Higham
+  id: https://doi.org/10.1137/050643374
+  location: Equation (1.4), p. 789
+  relationship: background
+  note: The inverse-root Newton polynomial gives the scalar correction used in the coupled iteration.
+related_formalizations: []
+status:
+  scope: The input is an ordinary odd power of a symmetric matrix. For clique recognition the matrix is
+    binary with zero diagonal. The formal statements give closed round and precision bounds, permit singular
+    powers, and test maximality under inclusion with the minimum size of Luce and Perry.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about 30 minutes
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - The determinant and residue formula is a separate specialization of published results. The comparator
+    concerns the rational and dyadic formulas, thresholds and obstruction examples.
+  - The sharpness theorem uses five labels. Padding with isolated vertices, the smaller-order radii for
+    cubes and the family of examples of unbounded clique size are additional arguments in the manuscript.
+    The local obstruction in the comparator uses the explicit seven-label example.
+  - The theorem statements describe real matrix operations with exact nearest-integer rounding. The bit-complexity
+    discussion and integer implementation are outside the formal statements.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The correspondence in docs/REPORT.md explains the power parameter, score and maximality definitions.
+    Independent integer computations check clique families, precision bounds, determinants, residues and
+    obstructions. The audit and kernel comparisons check the Lean proofs.
+alignment:
+  namespace: CliqueScoresChallenge
+  statements:
+  - source: Proposition 1
+    lean: CliqueScoresChallenge.score_gap
+    module: CliqueScores.Solution
+    status: proved
+    note: A missing edge removes two ordered pairs.
+  - source: Proposition 1
+    lean: CliqueScoresChallenge.selector
+    module: CliqueScores.Solution
+    status: proved
+    note: The strict threshold is tested on the candidate and every extension by one label.
+  - source: Lemma 2
+    lean: CliqueScoresChallenge.step_interval
+    module: CliqueScores.Solution
+    status: proved
+    note: The scalar update preserves the unit interval.
+  - source: Lemma 2
+    lean: CliqueScoresChallenge.factor_contraction
+    module: CliqueScores.Solution
+    status: proved
+    note: The cross-multiplied error contracts, including on a zero eigenspace.
+  - source: Lemma 2
+    lean: CliqueScoresChallenge.scalar_error
+    module: CliqueScores.Solution
+    status: proved
+    note: A uniform absolute error bound follows by raising to the even power d.
+  - source: Equation (5)
+    lean: CliqueScoresChallenge.budget
+    module: CliqueScores.Solution
+    status: proved
+    note: Bernoulli’s inequality and the binary logarithm give the specified tolerance.
+  - source: Theorem 3
+    lean: CliqueScoresChallenge.state_eigen
+    module: CliqueScores.Solution
+    status: proved
+    note: Each eigenline of the mutual relation is invariant throughout the coupled update.
+  - source: Theorem 3
+    lean: CliqueScoresChallenge.quadratic_error
+    module: CliqueScores.Solution
+    status: proved
+    note: The error on any vector is at most the tolerance times its squared Euclidean norm.
+  - source: Theorem 3
+    lean: CliqueScoresChallenge.score_accuracy
+    module: CliqueScores.Solution
+    status: proved
+    note: Applying the bound to the indicator of a subset gives the half-unit estimate.
+  - source: Theorem 3
+    lean: CliqueScoresChallenge.from_power
+    module: CliqueScores.Solution
+    status: proved
+    note: The selector works at every positive odd exponent.
+  - source: Theorem 3
+    lean: CliqueScoresChallenge.from_cube
+    module: CliqueScores.Solution
+    status: proved
+    note: The exponent-three specialization is the requested rational test.
+  - source: Lemma 4
+    lean: CliqueScoresChallenge.state_bounds
+    module: CliqueScores.Solution
+    status: proved
+    note: Euclidean operator norms of the exact estimates are bounded independently of the round.
+  - source: Lemma 4
+    lean: CliqueScoresChallenge.update_bound
+    module: CliqueScores.Solution
+    status: proved
+    note: Perturbation grows by at most 54, without assuming commutation of the rounded matrices.
+  - source: Lemma 4, accumulation
+    lean: CliqueScoresChallenge.propagated
+    module: CliqueScores.Solution
+    status: proved
+    note: An operator error per update gives the geometric bound under the stated budget.
+  - source: Theorem 5
+    lean: CliqueScoresChallenge.grid_bound
+    module: CliqueScores.Solution
+    status: proved
+    note: Nearest-grid rounding obeys the required Euclidean operator bound.
+  - source: Theorem 5
+    lean: CliqueScoresChallenge.finite_accuracy
+    module: CliqueScores.Solution
+    status: proved
+    note: The stated dyadic denominator yields score error at most three quarters.
+  - source: Theorem 5
+    lean: CliqueScoresChallenge.finite_from_power
+    module: CliqueScores.Solution
+    status: proved
+    note: The dyadic test selects exactly the cliques.
+  - source: Theorem 6
+    lean: CliqueScoresChallenge.round_power
+    module: CliqueScores.Solution
+    status: proved
+    note: Integer walk counts are recovered from strict entrywise sub-half errors.
+  - source: Theorem 6
+    lean: CliqueScoresChallenge.from_measurements
+    module: CliqueScores.Solution
+    status: proved
+    note: Input rounding composed with the exact polynomial gives the correct clique family.
+  - source: Theorem 6
+    lean: CliqueScoresChallenge.finite_from_measurements
+    module: CliqueScores.Solution
+    status: proved
+    note: Input rounding composed with the dyadic calculation gives the correct family.
+  - source: Theorem 6
+    lean: CliqueScoresChallenge.sharp_half
+    module: CliqueScores.Solution
+    status: proved
+    note: Different cliques fit a common midpoint observation for every positive odd exponent.
+  - source: Proposition 7
+    lean: CliqueScoresChallenge.local_obstruction
+    module: CliqueScores.Solution
+    status: proved
+    note: Explicit labeled relations agree on the principal square and cube and both full diagonals. The
+      set is maximal complete in one relation and incomplete in the other.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
