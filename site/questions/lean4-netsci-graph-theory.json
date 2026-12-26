@@ -2,13 +2,43 @@
  "lean4-netsci-graph-theory/petersen1891": [
   {
    "id": "petersen1891.1",
-   "text": "Determine the primitive regular multigraphs of odd degree higher than three, that is, the regular graphs of odd degree that are not the superposition of two regular graphs of smaller degree on the same vertices, and whether, as in the cubic case (where a primitive graph has at least three \"leaves\", parts joined to the rest by a single edge), they can be recognized by such a simple feature. The paper settles even degree (only degree two has primitive graphs) and degree three.",
+   "text": "Determine the primitive regular multigraphs of odd degree $d>3$. Petersen allows parallel edges, excludes loops and usually assumes connectedness. A graph is primitive if its edge multiset cannot be partitioned into two spanning regular graphs of smaller positive degrees. Can such graphs be constructed and recognized by a simple feature, as in Petersen’s study of the cubic case? His proposed feature is the presence of leaves, parts joined to the rest by a single edge. He proves that a primitive cubic graph has at least three leaves.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
-   "at": "Section 23 (the paper's last section), p. 220",
-   "answer": "For odd degree $2r+1$ the primitive graphs are those with no $2$-factor, which the factor criterion of Belck (1950) and Tutte (1952) characterizes. Hanson, Loten and Toft (1998) prove that such a graph has at least $2r+1$ cut-edges, and Kostochka, Raspaud, Toft, West and Zirlin (2021) describe those with exactly $2r+1$.",
+   "state": "solved",
+   "at": "Section 23, pp. 219–220, with the leaf question in Section 14, pp. 209–210",
+   "answer": "Fan, Liu and Liu (2006) locate an obstruction in a component after deleting the bridges. Van den Heuvel and Toft (2026) give an independent-set test and classify maximal multigraphs without a $2$-factor, yielding a construction of all primitive graphs. A primitive connected graph has at least $d$ leaves even when only inclusion-minimal parts are counted. They describe the case of equality. Leaf count alone does not decide primitivity. Sivashankar (arXiv, 2026) bounds the loss of a largest cycle packing in each piece by its degree deficit divided by $d$. A GitHub draft gives the joint spectrum of order, leaves and loss and sharp bounds for weighted packings.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "When a graph of odd degree splits into two regular factors, the one of even degree contains a $2$-factor by Petersen. Conversely a $2$-factor splits off. Capping multiplicities preserves such factors. Any capped graph without one extends on its vertex set to a maximal example by adding edges and auxiliary loops. Conversely, take any spanning subgraph of a listed maximal example, discard loops, and increase multiplicities only at doubled pairs to obtain the required regular degree. This generates exactly the primitive graphs. The modern leaves are inclusion-minimal parts of the kind in Section 14. A count of at least $d$ is necessary but insufficient. For $d=2r+1$, Petersen’s star with $d$ triangular leaves is primitive. Attach those same leaves by one bridge each to different vertices of a $d$-cycle with each edge repeated $r$ times. This regular graph has a $2$-factor from the cycle and the triangles.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Die Theorie der regulären graphs",
+       "url": "https://doi.org/10.1007/bf02392606",
+       "authors": "Petersen",
+       "year": "1891",
+       "shows": "Petersen represents factors $x_i-x_j$ by edges, allows repeated pairs, counts a doubled edge as a cycle, and defines primitivity by superposition. Every positive even regular degree splits into $2$-factors. He gives the odd-degree star with triangular leaves and asks about leaves and the construction at higher degrees."
+      },
+      {
+       "title": "Minimal regular 2-graphs and applications",
+       "url": "https://doi.org/10.1007/s11425-004-5192-y",
+       "authors": "Hongbing Fan, Guizhen Liu, Jiping Liu",
+       "year": "2006",
+       "shows": "For odd $d\\ge3$ a loopless $d$-regular multigraph is unfactorable precisely when a component obtained by deleting all cut-edges has no $2$-factor and meets at least $d$ cut-edges. The sharp minimum order is $3d+1$ for multigraphs and $(d+1)^2$ for simple graphs."
+      },
+      {
+       "title": "2-Factors in Graphs",
+       "url": "https://doi.org/10.37236/14739",
+       "authors": "Jan van den Heuvel, Bjarne Toft",
+       "year": "2026",
+       "shows": "The factor criterion can restrict one set to be independent. The authors classify the maximal graphs without a $2$-factor when multiplicities are at most two and one loop per vertex is allowed. They identify primitive odd regular graphs with those lacking a $2$-factor, prove the leaf threshold and describe equality."
+      }
+     ],
+     "stages": {}
+    },
     {
      "relation": "partial_answer",
      "scope": "The primitive graphs of odd degree $2r+1$ are those with no $2$-factor. They are characterized by the Belck–Tutte factor criterion, they have at least $2r+1$ cut-edges, and those with exactly $2r+1$ are described constructively. No structural description of all primitive graphs is given, and the number of cut-edges is a necessary feature that does not by itself recognize them.",
@@ -21,6 +51,71 @@
        "authors": "Alexandr V. Kostochka, André Raspaud, Bjarne Toft, Douglas B. West, Dara Zirlin",
        "year": "2021",
        "shows": "The bound of $2r$ cut-edges forcing a $2$-factor, its sharpness, the structural description of the graphs with exactly $2r+1$ cut-edges and no $2$-factor, and the criterion of Belck and Tutte for an $\\ell$-factor."
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "extension",
+     "scope": "Primitivity means $q>0$. Theorems 1, 9 and 10 give bounds, equality cases and the loss spectra. Theorem 3 characterizes the first obstruction without an independent majority for edge-connectivity $h\\ge3$, at deficit $d+h-2$. Theorems 5 and 7 give sharp interpolation and stability estimates for real edge costs. The Lean targets cover recognition, structural tests, weighted bounds, stability, leaf and order inequalities, equality cases and necessary joint conditions. Sharpness examples and spectrum realizations are in the manuscript.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Leaves and cycle packings in Petersen’s primitive graphs",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/petersen1891.1-factor-obstructions",
+       "shows": "For a connected loopless $d$-regular multigraph with bridges, $d\\ge5$ odd, write $n$ for its order, $L$ for its number of inclusion-minimal leaves and $q$ for the fewest vertices missed by a packing of disjoint cycles. Then $L\\ge2+(d-2)q$ and $n\\ge pL+q$, with $p=3$ for multigraphs and $p=d+2$ for simple graphs. Every nonnegative integer loss allowed at fixed $L$ or fixed even $n$ is attained. For multigraphs put $r=L-2-(d-2)q$ and $s=n-pL-q$. At even $n$ the joint test is $r,s\\ge0$ and either $r=0$ or $s\\ge2$ and $(d-2)s\\ge r+2$. In simple graphs a finite test bounded in terms of $d$ handles the small residual orders. Even fixing the leaves and labelled bridges can leave the entire range from zero to the leaf bound possible.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "FactorObstructions",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/petersen1891.1-factor-obstructions/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean kernel and Comparator",
+          "type": "machine",
+          "date": "2026-12-26",
+          "note": "A fresh build from the extracted archive passed with the pinned toolchain and dependency revisions. The axiom audit of the library and Solution permits only propext, Classical.choice and Quot.sound. Comparator accepted fresh local exports with Lean, Nanoda and verified Con-Ron. The statement placeholders belong to the separate Challenge. Archive SHA-256 f17501daf147783ff076593589ca1f38261a507d572c205a7c550ffb0ea8e11a.",
+          "evidence": ["https://github.com/vltanh/network-science-open-questions/pull/28", "https://github.com/vltanh/network-science-open-questions/blob/254f8a9a1978c67965ceed03f3172fd89ebd3830/answers/packages/petersen1891.1-factor-obstructions/lean/lean-toolchain", "https://github.com/vltanh/network-science-open-questions/blob/254f8a9a1978c67965ceed03f3172fd89ebd3830/answers/packages/petersen1891.1-factor-obstructions/lean/lake-manifest.json", "https://github.com/vltanh/network-science-open-questions/blob/254f8a9a1978c67965ceed03f3172fd89ebd3830/answers/packages/petersen1891.1-factor-obstructions/lean/scripts/Audit.lean", "https://github.com/vltanh/network-science-open-questions/blob/254f8a9a1978c67965ceed03f3172fd89ebd3830/answers/packages/petersen1891.1-factor-obstructions/lean/palomar/FactorObstructions/comparator.json", "https://github.com/vltanh/network-science-open-questions/blob/254f8a9a1978c67965ceed03f3172fd89ebd3830/answers/packages/petersen1891.1-factor-obstructions/lean/palomar/FactorObstructions/Solution.lean", "https://github.com/vltanh/network-science-open-questions/blob/254f8a9a1978c67965ceed03f3172fd89ebd3830/answers/packages/petersen1891.1-factor-obstructions/checks/replay.py", "https://github.com/vltanh/network-science-open-questions/blob/254f8a9a1978c67965ceed03f3172fd89ebd3830/answers/packages/petersen1891.1-factor-obstructions/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "extension",
+     "scope": "The preprint quantifies the failure of a spanning $2$-factor by counting omitted vertices. In particular a component incident with fewer than $d$ bridges cannot impede a factor.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Nearly Spanning Regular Subgraphs",
+       "url": "https://arxiv.org/abs/2609.19777v1",
+       "authors": "Varun Sivashankar",
+       "year": "2026",
+       "shows": "A fractional $2$-factor with auxiliary loops gives a local bound for bridgeless multigraphs of maximum degree at most $d$. Summing over the components after deleting bridges bounds the number of missed vertices. For simple odd regular graphs the worst limiting proportion is $1/(d^2-3)$."
       }
      ],
      "stages": {}
