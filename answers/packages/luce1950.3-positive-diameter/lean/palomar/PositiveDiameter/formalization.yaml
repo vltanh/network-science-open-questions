@@ -1,0 +1,244 @@
+version: v0.4
+project:
+  name: Dense digraphs with prescribed positive diameter
+  description: Positive diameter is the maximum of the shortest nonempty walk lengths, including returns.
+    For diameter n ≥ 3 and deficit d from the maximum arc count, every digraph on more than n vertices
+    is obtained by enlarging true twin classes of size d+2 in a core of order at most n+4d+3. The core
+    is unique up to isomorphism. The classification uses a profile of a diametral pair and accounts for
+    omitted arcs and separated pairs of extra vertices.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.SI
+  msc2020:
+  - 05C20
+  - 05C12
+  - 05C35
+  - 05C30
+sources:
+- title: Dense digraphs with prescribed positive diameter
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: Connectivity and generalized cliques in sociometric group structure
+  authors:
+  - R. Duncan Luce
+  id: https://doi.org/10.1007/BF02289199
+  location: Section 2, pp. 172–175, and Section 6, Theorem 2
+  relationship: background
+  note: The positive walk convention, classification problem and numerical bounds.
+- title: On the Diameter of a p-Cyclic Strongly Connected Digraph
+  authors:
+  - M. Stuart Lynn
+  id: https://doi.org/10.4153/CJM-1968-074-2
+  location: Lemma 1 and Theorem 1, pp. 750–751
+  relationship: background
+  note: Layer bound for ordinary diameter.
+- title: 'On the sizes of the graphs G, G^r, G^r ∖ G: the directed case'
+  authors:
+  - David Auger
+  - Irène Charon
+  - Olivier Hudry
+  - Antoine Lobstein
+  id: https://ajc.maths.uq.edu.au/pdf/48/ajc_v48_p087.pdf
+  location: Theorem 2, pp. 89–90
+  relationship: background
+  note: Classification of ordinary diameter maximizers.
+- title: Maximum size of digraphs of given radius
+  authors:
+  - Stijn Cambie
+  id: https://doi.org/10.1016/j.disc.2023.113429
+  location: Discussion of diameter on p. 5 of arXiv:2201.00186v2
+  relationship: background
+  note: Adjacent complete subgraphs in the ordinary extremizers.
+related_formalizations: []
+status:
+  scope: The positive diameter profile test, exact completions, deficit identity, criteria for large true
+    twin classes, bounded order, projections, single vertex growth and reduction, arbitrary expansion
+    and the classification in both directions are Lean statements. Isomorphic uniqueness follows from
+    a theorem for any projections sharing the class sizes. The sharper order bound involving the number
+    of eligible classes, sharp examples, enumeration, boundary cases and arc spectrum are manuscript arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about an hour
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - A profile gives source heights and a terminal. The target height of the terminal is n even when it
+    equals the initial vertex. The count of extra pairs uses one vertex per internal height selected by
+    classical choice.
+  - The core is represented by a finite type with a loopless relation and a projection from the given
+    digraph. The cap uses the minimum of d+2 and each original class size. The uniqueness target allows
+    any common source with matching class sizes. It returns an equivalence preserving and reflecting the
+    relation.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: An axiom audit covers the proof library and Solution targets. Export replay uses Lean, Nanoda
+    and verified Con-Ron. The independent Python tests compare the profile generator with exhaustive positive
+    reachability calculations on small graphs. The proofs in prose and their correspondence to the statements
+    remain subject to mathematical review.
+alignment:
+  namespace: PositiveDiameterChallenge
+  statements:
+  - source: Lemma 2, witness
+    lean: PositiveDiameterChallenge.exact_iff
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Under the budget n the existence of a fitting profile characterizes exact positive diameter.
+  - source: Lemma 2, completion
+    lean: PositiveDiameterChallenge.completion
+    module: PositiveDiameter.Solution
+    status: proved
+    note: The full allowed relation of any profile has exact positive diameter for n ≥ 3.
+  - source: Lemma 4, clean vertices
+    lean: PositiveDiameterChallenge.clean_class
+    module: PositiveDiameter.Solution
+    status: proved
+    note: The twins of a clean internal vertex are the clean members of its layer.
+  - source: Projection of walks on p. 4
+    lean: PositiveDiameterChallenge.within_projection
+    module: PositiveDiameter.Solution
+    status: proved
+    note: A projection preserves and reflects every budget of at least two.
+  - source: Projection of walks on p. 4
+    lean: PositiveDiameterChallenge.exact_projection
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Exact diameter at least three is equivalent in the two graphs.
+  - source: Projection of walks on p. 4
+    lean: PositiveDiameterChallenge.twin_projection
+    module: PositiveDiameter.Solution
+    status: proved
+    note: True twins are preserved and reflected by the projection.
+  - source: Theorem 1, cloning
+    lean: PositiveDiameterChallenge.clone_projection
+    module: PositiveDiameter.Solution
+    status: proved
+    note: The graph with an extra twin maps onto the given graph when the image belongs to a digon.
+  - source: Lemma 2, order
+    lean: PositiveDiameterChallenge.order
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Order plus the return indicator equals n+1 plus the number of extras.
+  - source: Lemma 2, counting
+    lean: PositiveDiameterChallenge.accounting
+    module: PositiveDiameter.Solution
+    status: proved
+    note: The missing pairs, arcs, omissions and diagonal correction give the total count.
+  - source: Equation (2)
+    lean: PositiveDiameterChallenge.deficit
+    module: PositiveDiameter.Solution
+    status: proved
+    note: The exact additive decomposition at order above n and n ≥ 3.
+  - source: Proposition 3, bound
+    lean: PositiveDiameterChallenge.maximum_bound
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Every loopless exact graph in the range has at most U arcs.
+  - source: Proposition 3, equality
+    lean: PositiveDiameterChallenge.maximum_iff
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Equality is characterized by vanishing holes, vanishing gaps and the endpoint condition.
+  - source: Proposition 3, attainment
+    lean: PositiveDiameterChallenge.completed_size
+    module: PositiveDiameter.Solution
+    status: proved
+    note: For a completion, the vanishing gap and endpoint conditions suffice.
+  - source: Lemma 4, incidence
+    lean: PositiveDiameterChallenge.block_incidence
+    module: PositiveDiameter.Solution
+    status: proved
+    note: At most t members of a class fail to be clean.
+  - source: Lemma 4, large classes
+    lean: PositiveDiameterChallenge.large_block
+    module: PositiveDiameter.Solution
+    status: proved
+    note: At class size at least t+2 every member is clean and internal in the same layer.
+  - source: Lemma 4, extra vertices
+    lean: PositiveDiameterChallenge.localized
+    module: PositiveDiameter.Solution
+    status: proved
+    note: At class size at least t+q+2 every extra is within one layer.
+  - source: Theorem 1, class bound
+    lean: PositiveDiameterChallenge.at_most_two
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Among any three eligible vertices some pair are twins.
+  - source: Theorem 1, class order
+    lean: PositiveDiameterChallenge.distinguish
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Distinct eligible layers give strict containment of closed out-neighborhoods.
+  - source: Theorem 1, counting
+    lean: PositiveDiameterChallenge.capped_order
+    module: PositiveDiameter.Solution
+    status: proved
+    note: The cap, holes, gaps and diagonal bound the order.
+  - source: Theorem 1, core order
+    lean: PositiveDiameterChallenge.core_bound
+    module: PositiveDiameter.Solution
+    status: proved
+    note: The cap d+2 implies order at most n+4d+3.
+  - source: Theorem 1, size after growth
+    lean: PositiveDiameterChallenge.clone_size
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Cloning adds the total degree plus two.
+  - source: Theorem 1, size after deletion
+    lean: PositiveDiameterChallenge.without_size
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Deleting a vertex loses its total degree.
+  - source: Theorem 1, growth
+    lean: PositiveDiameterChallenge.growth
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Adding a twin to an eligible class preserves looplessness, exact diameter and deficit.
+  - source: Theorem 1, reduction
+    lean: PositiveDiameterChallenge.reduction
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Deleting a vertex from a class larger than d+2 preserves exact diameter and deficit at order
+      above n.
+  - source: Theorem 1, arbitrary growth
+    lean: PositiveDiameterChallenge.expansion
+    module: PositiveDiameter.Solution
+    status: proved
+    note: A projection with collisions only at eligible classes preserves exact diameter and deficit under
+      expansion.
+  - source: Theorem 1, uniqueness
+    lean: PositiveDiameterChallenge.unique_core
+    module: PositiveDiameter.Solution
+    status: proved
+    note: Targets of projections with matching class sizes are isomorphic.
+  - source: Theorem 1, characterization
+    lean: PositiveDiameterChallenge.classification
+    module: PositiveDiameter.Solution
+    status: proved
+    note: The exact graph and size are equivalent to a projection onto a bounded core with precisely capped
+      class sizes.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.

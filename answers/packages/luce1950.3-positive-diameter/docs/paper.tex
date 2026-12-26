@@ -1,0 +1,655 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{tikz}
+\tikzset{network/.style={>=stealth,draw=ink,line width=.85pt,font=\small},
+ branch/.style={circle,draw=ink,fill=ink!7,inner sep=1pt,minimum size=16pt},
+ middle/.style={circle,draw=teal,fill=teal!12,inner sep=0pt,minimum size=7pt},
+ way/.style={->,draw=teal}}
+\linespread{1.065}
+\definecolor{ink}{RGB}{18,53,72}
+\definecolor{teal}{RGB}{0,105,101}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Dense digraphs with prescribed positive diameter}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\DP}{D^{+}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Nout}{N^+}
+\newcommand{\Nin}{N^-}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\M}{\mathcal M}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\Large\bfseries\color{ink}Dense digraphs with prescribed positive diameter\par}
+\vspace{9pt}
+\noindent
+A directed network must deliver every message to all vertices, including
+its sender. Fix the largest delivery time $n$ and the shortfall $d$ from the
+maximum possible number of arcs. Every such network on $m>n\ge3$
+vertices arises by enlarging at most two complete subgraphs in a core
+on at most $n+4d+3$ vertices. The core is unique up to isomorphism. The bound is sharp. The number
+of isomorphism classes is eventually affine in $m$. At one arc below the
+maximum there is a closed formula at every order.
+
+\head{Luce's classification problem}
+Consider simple loopless digraphs, allowing opposite arcs. Let
+$d^+(x,y)$ be the minimum \emph{positive} length of a walk from $x$ to
+$y$, with infinity for a missing walk. Put $\DP=\max_{x,y}d^+(x,y)$.
+The diagonal entry is the length of a shortest directed cycle through
+$x$. Ordinary diameter uses zero there. Luce \cite[pp.~172–175]{luce}
+asks for all structures with $m$ vertices, $p$ arcs and $\DP=n$.
+For $3\le n<m$ his maximum and the corresponding deficit are
+\begin{equation}
+ U(m,n)=m(m-1)-\binom n2-(n-2)(m-n-1),\qquad d=U(m,n)-p.
+ \label{eq:U}
+\end{equation}
+
+\noindent
+Vertices are \emph{true twins} if their closed in-neighborhoods agree and
+their closed out-neighborhoods agree. Each class induces a complete
+digraph in both directions. To enlarge a class, make new vertices true
+twins of a member.
+
+\begin{theorem}[Canonical cores]\label{thm:core}
+Fix $n\ge3$ and $d\ge0$. Put $C=d+2$ and $N=n+4d+3$.
+Use as cores the isomorphism classes of digraphs $H$ of order
+$n<h\le N$ with $\DP(H)=n$, $U(h,n)-d$ arcs and all true twin classes
+of size at most $C$. In each core enlarge each class of size $C$
+independently by any nonnegative amount. These are exactly the required
+networks, each once up to isomorphism. There are at most two eligible
+classes, intrinsically ordered by strict inclusion of their closed
+out-neighborhoods.
+\end{theorem}
+
+For a given $m$ use enlargements totaling $m-h$. The distance test
+therefore only concerns bounded graphs. The sparse classification in
+\cite[Theorem~2]{sparse} instead fixes $p-m$ and $m-n$. Theorem~\ref{thm:core}
+uses $n$ and $U(m,n)-p$ throughout, even when $m$ grows.
+
+\newpage
+\head{A charge for each missing arc}
+A \emph{profile} has a root $x$, a terminal $y$, and nonempty internal
+layers $A_1,\ldots,A_{n-1}$ partitioning the remaining vertices. A
+\emph{return} has $x=y$ and indicator $\rho=1$. Otherwise $\rho=0$.
+Use $A_0=\{x\}$ and $A_n=\{y\}$. An arc $u\to v$ is allowed if $u\ne v$
+and the height of $v$ is at most one above that of $u$. In a return,
+use height zero for $x$ as source and $n$ as target. The \emph{completion}
+takes all allowed arcs.
+
+Write $\abs{A_i}=1+b_i$ internally. Choose one vertex per internal layer
+for a spine containing the endpoints. Call the others extras. Set
+\[
+ E=\sum b_i=m-n-1+\rho,\qquad
+ q=\sum_{1\le i<j-1\le n-2} b_i b_j .
+\]
+
+\begin{lemma}[Deficit]\label{lem:def}
+Suppose $3\le n<m$. A graph has $\DP=n$ if and only if it has
+$\DP\le n$ and fits some profile, meaning that all its arcs are allowed.
+Every completion has $\DP=n$. For a graph fitting the profile, let $t$
+count omitted allowed arcs. Then
+\begin{equation}
+ U(m,n)-p=(n-3)\rho+q+t .
+ \label{eq:deficit}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose $x,y$ with $d^+(x,y)=n$. Give each other vertex $v$ height
+$\min(d^+(x,v),n-1)$. A shortest positive walk from $x$ to $y$ fills the layers. Appending
+one arc gives the height rule, including for arcs into $y$. Clipping
+a source at $n-1$ still allows every target. Conversely a positive walk
+from $x$ to $y$ takes at least $n$ steps by the height rule on each arc,
+including the last. In the completion, forward chains and single arcs
+suffice between distinct vertices. Each vertex has a digon with a
+neighboring vertex except the root of a return, which has an $n$-cycle.
+
+Among spine positions the jumps from $i$ to $j>i+1$ number $\binom n2$.
+For a return, one is the excluded loop at $x$. Each extra at height $i$
+costs $i-1$ jumps from spine positions and $n-i-1$ to them. Among extras
+there are $q$ jumps. Subtract these forbidden pairs and $t$ omissions
+from $m(m-1)$ and use the value of $E$.
+\end{proof}
+
+\topic{Concentration}
+Put $M=\max_{1\le i\le n-2}(b_i+b_{i+1})$ and $B=E-M$. In height order,
+extras whose indices differ by at least $M$ differ in height by at least two.
+Thus $q\ge B(B+1)/2$, counting all such pairs. Equality is possible with
+one extra at each of a set of pairwise nonconsecutive heights.
+
+\newpage
+\head{Maximum size}
+For ordinary diameter, the distance layers and the extremal description
+appear in Lynn \cite[pp.~750–751]{lynn}, Auger, Charon, Hudry and
+Lobstein \cite[Theorem~2]{auger}, and Cambie \cite[p.~5]{cambie}.
+Luce \cite[Theorem~2, case~2]{luce} obtains the return bound
+$U-(n-3)$. The tie at three matters for the classification.
+
+\begin{proposition}\label{prop:max}
+For $m>n\ge3$, the maximizers for $\DP=n$ are the completions with
+distinct endpoints and all extras in two consecutive internal layers,
+together at $n=3$ with the return completions. Their number up to
+isomorphism is
+\[
+ \begin{cases}
+  2m-5,& n=3,\\
+  1+(n-2)(m-n-1),& n\ge4 .
+ \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+These are exactly the zero charges in \eqref{eq:deficit}. In the first
+family $x,y$ are the unique ordered pair at distance $n$. Distances from
+$x$ recover the layers. With $e=m-n-1$ extras, there is just one choice
+if $e=0$. If $e>0$, there are $n-1$ choices with a single occupied height
+and $(n-2)(e-1)$ with both heights occupied.
+
+In the return family at three, the vertices other than $x$ form a
+complete digraph. The root sends to a nonempty part $A$ and receives
+from its nonempty complement $B$. It is the only vertex on no digon.
+The size of $A$ gives $m-2$ additional classes.
+\end{proof}
+
+\topic{Diameter equal to the order}
+Here a shortest positive return at a vertex must visit every vertex.
+Along that cycle $0,1,\ldots,m-1,0$, with witness $0$, exactly the
+extra arcs $i\to j$ with $1\le j<i\le m-1$ are possible. An extra incident
+arc at $0$ or a forward shortcut would shorten the return. All subsets
+of the backward arcs work, by the same height rule. This gives the
+maximum $m+\binom{m-1}2$ \cite[Lemmas~4, 5, 9]{luce}.
+
+\topic{Diameter two}
+The maximum is $m(m-1)$. At deficit $d$ take complements of loopless
+digraphs with $d$ arcs and check for positive diameter two. If $m\ge d+2$
+the test is automatic. Blocking a missing arc and all its two-step
+alternatives takes at least $m-1$ omissions. So does destroying all
+digons at one vertex. For $m\ge\max(2d,d+2)$ the class count is constant,
+since the omitted arcs touch at most $2d$ vertices.
+
+\newpage
+\head{Which classes may grow?}
+Fix a profile of an exact graph, $m>n\ge3$. Call a vertex \emph{clean}
+if every allowed incident arc is present. There are at most $2t$ other
+vertices. Write $\Nout[v]$ and $\Nin[v]$ for the closed out- and
+in-neighborhoods of $v$.
+
+\begin{lemma}\label{lem:twins}
+A true twin class of size at least $t+2$ consists of all the clean
+vertices of a single internal layer. At size at least $t+q+2$, every
+extra is in that layer or an adjacent one. Each member then has total
+degree $2m-n$.
+\end{lemma}
+
+\begin{proof}
+An omitted allowed arc touches at most one member, since distinct
+members have both arcs between them. At least two members are clean.
+There is at most one endpoint in a class, since $x\to y$ is forbidden.
+Choose a clean internal member $u$ at height $i$.
+
+A twin cannot be the root of a return, which has no digon. It cannot
+be lower than $i$, since $u$ sends to the following layer. It cannot
+be higher, since $u$ receives from the preceding layer. These tests use
+height $n$ for the target and zero for the source when the endpoint is
+repeated. In layer $i$ the twin must have every allowed incident arc.
+Conversely all clean members of that layer are twins.
+
+At least the class size minus one are extras. A single extra outside
+$i-1,i,i+1$ would contribute at least $q+1$ pairs at the second threshold.
+Thus the only missing incidences at a member are the $n-2$ forbidden
+jumps to or from the spine positions. Its total degree is
+$2(m-1)-(n-2)$.
+\end{proof}
+
+\topic{Ordering the classes}
+Equation~\eqref{eq:deficit} gives $C\ge t+q+2$. Two distinct classes of
+size at least $C$ occupy adjacent internal layers by Lemma~\ref{lem:twins}.
+The closed out-neighborhood of the earlier is properly contained in
+that of the later. Indeed the later class also sends to the following
+layer. This rules out a swap by any automorphism and allows at most
+two such classes.
+
+\topic{Projecting walks}
+Merge two true twins, retaining an image vertex that belongs to a digon.
+Projection preserves the test $\DP\le a$ for every $a\ge2$. Walks project
+after consecutive equal images are collapsed. A positive walk lost
+entirely in this way can be replaced by the digon. Conversely every
+positive walk in the image lifts with any prescribed endpoint preimages,
+since consecutive image vertices are distinct. True twin classes
+correspond under the projection, since closed neighborhoods in the
+original graph are preimages of those in the image.
+
+\newpage
+\head{Canonical reduction and enumeration}
+
+\begin{proof}[Proof of Theorem~\ref{thm:core}]
+Delete a vertex of a true twin class larger than $C$. At least two
+members remain, so the projection preserves both tests at $n$ and
+$n-1$. At least two extras were present in the class, hence the order
+remains greater than $n$. By Lemma~\ref{lem:twins} the deletion costs
+$2m-n$ arcs, exactly $U(m,n)-U(m-1,n)$. Similarly adding a twin at
+class size at least $C$ gives $2m-n+2$ new arcs, preserving both the
+deficit and positive diameter.
+
+Repeat until every class has size at most $C$. The result is unique
+up to isomorphism. In the quotient by true twins the only change is
+that each class size $a$ becomes $\min(a,C)$. Any isomorphism of expanded
+graphs induces one of their cores, and the intrinsic ordering distinguishes
+the eligible classes. The amounts by which each grew are therefore
+recoverable.
+
+It remains to bound the order $h$ of a reduced graph. Write $k$ for
+the number of classes of size $C$. Take the first internal height
+with an extra and the following height, using the last internal pair
+if needed. All but at most $q$ extras lie there by pairing with this
+first extra. If no extras occur, take any internal pair. Each chosen
+layer contains at most $C-1$ clean vertices unless it holds an eligible
+class. The pair therefore contains at most $2(C-1)+k+2t$ vertices.
+Subtracting its spine vertices gives
+\[
+ h\le n+1+2(C-1)+k+2t-2+q\le n+4d+1+k .
+\]
+This gives the asserted bound and finishes the construction.
+\end{proof}
+
+\begin{theorem}[Unlabelled counts]\label{thm:series}
+For fixed $n\ge3$ and $d\ge0$ let $f_{n,d}(m)$ count the classes of
+order $m>n$. With $k(H)$ the number of eligible classes,
+\begin{equation}
+ \sum_{m>n} f_{n,d}(m)z^m=\sum_{H\ \mathrm{core}}
+       \frac{z^{\abs{V(H)}}}{(1-z)^{k(H)}} .
+ \label{eq:series}
+\end{equation}
+The count is affine with positive slope from $m=n+4d+2$ onward.
+\end{theorem}
+
+\begin{proof}
+Each enlargement gives a geometric series. At $m\ge N-1$ no core
+with $k=0$ contributes, each core with $k=1$ contributes one, and each
+core with $k=2$ contributes $m-h+1$, valid even at $m=h-1$. The next
+construction gives a core with $k=2$.
+\end{proof}
+
+\newpage
+\head{Sharpness of the reduction}
+\begin{proposition}\label{prop:sharp}
+At every $n\ge3$ and $d\ge0$ there is a core of order $N$ with
+two eligible classes. The permission to enlarge an arbitrary class
+cannot start at $d+1$.
+\end{proposition}
+
+\begin{proof}
+Use a completion with distinct endpoints, layers $A_1,A_2$ of size
+$2d+2$ each, and all other layers singletons. Delete $d$ vertex-disjoint
+arcs from $A_2$ to $A_1$. Forward chains remain. Each deleted arc has
+a two-step detour through a clean vertex, and digons remain at every
+vertex. The diameter stays $n$. Each enlarged layer has $d+2$ clean
+vertices and so has a class of that size. No other class can reach that
+size by Lemma~\ref{lem:twins}. This is a core of order $n+4d+3$.
+
+For the second assertion take $\abs{A_1}=d+1$, all other layers
+singletons. Remove the arc to $A_2$ from each member of $A_1$ except one.
+Forward travel can use that member. A vertex missing its forward arc
+can first move to the remaining one, so even its distance to $y$ is at
+most $n$. Self returns take two steps. The root and the $d$ vertices
+missing an arc form a true twin class of size $d+1$. Each sends only
+within this class and to the remaining member of $A_1$. Adding another
+twin raises the deficit to $d+1$ by the very same construction.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[network,x=1.2cm,y=.83cm]
+\foreach \j in {1,2} {
+  \draw[rounded corners=5,teal,fill=teal!5] (2*\j-.54,-.55) rectangle (2*\j+.54,2.05);
+  \node[font=\small] at (2*\j,2.47) {$A_{\j}$};
+  \foreach \y in {0,0.72,1.44} {
+    \node[middle] at (2*\j-.21,\y) {};
+    \node[middle] at (2*\j+.21,\y) {};
+  }
+  \foreach \x in {-.21,.21} {
+    \node[circle,fill=ink,inner sep=1.9pt] at (2*\j+\x,1.44) {};
+  }
+}
+\node[branch] (X) at (0,.75) {$x$};
+\node[branch] (T) at (6,.75) {$v$};
+\node[branch] (Y) at (7.7,.75) {$y$};
+\draw[way] (X) -- (1.36,.75);
+\draw[way] (2.63,.75) -- (3.37,.75);
+\draw[way] (4.63,.75) -- (T);
+\draw[way] (T) -- (Y);
+\draw[densely dotted,->] (3.75,1.45) to[bend right=17] (1.77,1.46);
+\draw[densely dotted,->] (4.21,1.56) to[bend right=33] (2.22,1.56);
+\end{tikzpicture}
+\par\medskip
+\begin{minipage}{.91\linewidth}\small
+\textbf{\color{teal}A largest core at $n=4$, $d=2$.}
+Solid arrows show forward blocks. In the completion all arcs within
+a layer and all backward arcs are present. Omit the dotted pair.
+The light vertices in $A_1$ and $A_2$ form the eligible classes.
+\end{minipage}
+\end{center}
+
+\newpage
+\head{One arc below the maximum}
+The first nonzero deficit can be counted without a core search. Put
+$e=m-n-1$, and define
+\[
+ Q_n(e)=
+ \begin{cases}
+ 0 & e\le1,\\
+ \binom{n-2}2 & e=2,\\
+ n-3 & e\ge3 ,
+ \end{cases}
+ \qquad
+ R_n(e)=
+ \begin{cases}
+ 5(e+1)&n=3,\\
+ 2e+3&n=4,\\
+ 0&n\ge5 .
+ \end{cases}
+\]
+\begin{theorem}\label{thm:one}
+For $m>n\ge3$ the unlabelled count is
+\[
+\begin{aligned}
+ f_{n,1}(m)={}&\binom{n+1}2\bigl(1+(n-2)e\bigr)+Q_n(e)+R_n(e)\\
+ &+\mathbf1_{e>0}\bigl(3(n-1)+(n-2)(4e-5)\bigr).
+\end{aligned}
+\]
+\end{theorem}
+
+\topic{Cases with distinct endpoints}
+By \eqref{eq:deficit} either $q=1$ and $t=0$ or $q=0$ and $t=1$.
+In the first case the unique separated pair of extras has one vertex
+at each extreme occupied height. When $e=2$, choose any nonconsecutive
+pair of internal heights. With more extras the extreme heights have
+difference two and all remaining extras are in between. The pair $x,y$
+is recoverable as in Proposition~\ref{prop:max}. This gives $Q_n(e)$.
+
+In the second case start with a maximizing completion and delete one
+allowed arc. A forward arc between singleton layers breaks connectivity
+and must be excluded. Every other deletion works. Each deleted arc
+has a two-step replacement. For a forward arc use another vertex at
+a nonsingleton end. For a within-layer arc use an adjacent layer. For
+a backward arc skipping a layer use an intermediate vertex, and for a
+backward arc of height difference one use the layer just above or just
+below the pair. Every distance originally below $n$ stays within the
+budget, including returns. Some full forward chain from $x$ to $y$
+survives.
+
+\topic{How many markings?}
+Take a distinct ordered pair at distance $n$ as a mark. This does not
+change the count of graphs in these cases. In a completion only $x,y$
+qualify. After deletion the only new candidates have original distance
+$n-1$. They go from $x$ to $A_{n-1}$ or from $A_1$ to $y$. For a new
+pair of the first kind the deletion must be into its last vertex from
+a singleton $A_{n-2}$, since every earlier forward block can still be
+crossed. That vertex becomes a true twin of $y$. The reverse argument
+gives a twin of $x$ in the other case. Thus all such marks are equivalent.
+
+\newpage
+\head{Counting the ordinary forms}
+With $x,y$ marked, fix layer sizes and a pair of layers for the missing
+arc. Their internal permutations make the choice of the arc immaterial.
+There remains a possible ambiguity in assigning heights.
+
+For each internal vertex $v$ in layer $i$, examine
+\[
+       d^+(x,v)\ge i,\qquad d^+(v,y)\ge n-i .
+\]
+A strict inequality in the first position occurs only for a missing
+arrow into $v$ from the singleton preceding layer. A strict inequality
+in the second occurs only for a missing arrow from $v$ to the singleton
+following layer. These conditions are sufficient, and the increase is
+then one. Indeed all other forward blocks allow every choice, and the
+path can use a parallel vertex in the layer of $v$ at cost one. Both
+conditions cannot occur, even at different vertices, since a singleton
+to singleton forward deletion is excluded.
+
+Consequently all heights are determined except possibly the height of
+one vertex. When its two candidate heights $i,i+1$ are both internal,
+the diagram gives precisely the duplication.
+\begin{center}
+\begin{tikzpicture}[network,x=1.7cm,y=.95cm]
+\foreach \j/\a in {0/i-1,1/i,2/i+1,3/i+2} {
+  \node[branch,minimum size=23pt] (v\j) at (\j,0) {$\a$};
+}
+\foreach \j/\k in {0/1,1/2,2/3} \draw[way] (v\j) -- (v\k);
+\node[branch,draw=teal,fill=teal!9] (p) at (1.5,1.13) {$v$};
+\draw[way] (v1) -- (p);
+\draw[way] (p) -- (v2);
+\draw[->,densely dotted] (v0) to[bend left=14] (p);
+\draw[->,densely dotted] (p) to[bend left=14] (v3);
+\end{tikzpicture}
+\end{center}
+\noindent
+In the lower assignment the preceding height $i-1$ is a singleton.
+All extras are in $i,i+1$, since $i$ has an extra and $q=0$. Thus
+$i+2$ is a singleton too. Move $v$ up a layer. Exactly the absent arrow
+on the left ceases to be allowed and the absent arrow on the right
+becomes allowed. Every other incidence is unchanged. The operation
+reverses, and both middle layers remain nonempty. Both dotted arrows are absent in the graph. There are $(n-2)e$
+duplications, one per pair $i,i+1$ and each positive number of extras
+at the lower height among $e$ spread across the pair.
+
+There are $1+(n-2)e$ maximizing profiles, each with $\binom{n+1}2$
+backward deletions. For $e>0$, each of the $n-1$ single occupied heights
+gives three further deletions, one internal and two forward. Each of
+the $(n-2)(e-1)$ profiles with two occupied heights gives five. Subtract
+$(n-2)e$ duplications to obtain the indicator term of
+Theorem~\ref{thm:one}.
+
+\newpage
+\head{Returns and the overlap}
+For a witness $x=y$ at deficit one, equation~\eqref{eq:deficit} forces
+$n\le4$. At four the graph is a completion with $q=0$. The root is
+the unique vertex off digons and determines the layers. The extras
+number $e+1$, giving $1+2(e+1)$ classes. Every off-diagonal distance
+is at most three, so none has a mark as on the previous page.
+
+At three, write $r$ for the root and $A,B$ for the other layers.
+Here $q=0$ and $t=1$. The deletion may be anywhere in the complete
+digraph on $A\cup B$. It may also remove $r\to a$ or $b\to r$ provided
+the root retains positive out- and indegree. These are sufficient.
+A missing arc within a part detours via the other part, one from $B$
+to $A$ via $r$, and one from $A$ to $B$ via a parallel vertex at a
+nonsingleton end. For an incident deletion use another vertex of the
+same part. A triangle through $r$ survives, and all other distances
+start at most two.
+
+The root is uniquely determined, since each other vertex retains a
+digon in the set of size $m-1\ge3$. An incident deletion leaves a
+single vertex unrelated to $r$ in either direction. Its former part
+is immaterial, giving $e+1$ classes according to the nonempty parts
+still related to $r$. Internal deletions in $A$ or in $B$ give
+$2(e+1)$ classes. Deletions across the partition in either direction
+give $2(e+2)$ classes.
+
+Only an $A$ to $B$ deletion can produce an off-diagonal distance
+three. It does so exactly if $\abs A=1$ or $\abs B=1$, by blocking the
+two-step journey from or to $r$ at the affected vertex. Hence two
+classes have already been counted with distinct endpoints. The
+additional contribution is $5(e+1)$, proving Theorem~\ref{thm:one}.
+
+\topic{Counts at deficit two}
+Write $P_n(z)=(1-z)^2\sum_{m>n}f_{n,2}(m)z^{m-n-1}$.
+Enumerating the cores in \eqref{eq:series} gives the coefficients below.
+\begin{center}
+\small
+\begin{tabular}{crrrrrr}
+\toprule
+$n$ & $1$ & $z$ & $z^2$ & $z^3$ & $z^4$ & $z^5$\\
+\midrule
+3 & 20 & 92 & 32 & $-1$ & 0 & 0\\
+4 & 59 & 174 & 109 & $-2$ & $-2$ & 0\\
+5 & 109 & 450 & 255 & $-45$ & 7 & 4\\
+6 & 210 & 1034 & 496 & $-169$ & 45 & 12\\
+\bottomrule
+\end{tabular}
+\end{center}
+The higher coefficients vanish in these examples. For instance,
+$f_{3,2}(m)=143m-582$ for $m\ge6$.
+
+\newpage
+\head{Every intermediate size occurs}
+Let $\M(m,n)$ be the fewest arcs in an $m$-vertex graph with
+$\DP\le n$. It is computable by the finite test in
+\cite[Theorem~2, p.~4]{sparse} or by the profiles below. Use the
+endpoint maxima on page~3 for $U(m,2)$ and $U(m,m)$.
+
+\begin{theorem}[Arc spectrum]\label{thm:spectrum}
+For every $2\le n\le m$, the sizes at $\DP=n$ form the whole interval
+$[\M(m,n),U(m,n)]\cap\mathbb Z$.
+\end{theorem}
+
+\begin{proof}
+For $n=m$ every strong graph has at least $m$ arcs and the backward
+chords of a directed cycle give all sizes. At two, the positive and
+exact budgets coincide. Adding arcs up to the complete digraph suffices.
+
+Suppose $m>n\ge3$. Write $n=2k+\epsilon$ with $\epsilon\in\{0,1\}$.
+The flower construction of Gol'dberg \cite{gold} and Hirschberg and
+Wong \cite{hw} gives a useful threshold
+\[
+ B=m-1+\left\lceil\frac{m-1-\epsilon}{k}\right\rceil
+   = m+1+\left\lceil\frac{m-1-n}{k}\right\rceil .
+\]
+A flower consists of directed cycles with a common center and otherwise
+disjoint vertices. Give the cycles respectively $k+\epsilon,k$ private
+vertices and split the remaining $m-1-n$ vertices into groups of size
+$1$ through $k$ for further cycles. A partition into $a$ groups exists
+whenever $a\le m-1-n\le ka$, allowing the empty partition. The positive
+diameter is the sum of the largest two private counts, by traveling
+between petals. Returns need at most one cycle. The resulting sizes
+$m+1+a$ fill $B$ through $2m-n$.
+
+For $\M(m,n)\le p<B$, take a minimizing graph and add arcs up to $p$.
+A strong graph with exactly $m$ arcs is a cycle of positive diameter
+$m$. Thus $p>m$. If $\DP\le n-1$, Gol'dberg's ordinary diameter bound
+\cite[eq.~(2)]{gold} gives
+\[
+ 2(m-1)\le(n-1)(p-m+1)
+ \le 2k(p-m+1)<2(m-1-\epsilon),
+\]
+a contradiction.
+
+Finally start with a directed $n$-cycle and attach $m-n$ leaves by
+digons at one root. This has $2m-n$ arcs, as in Luce's range
+\cite[Theorem~3]{luce}. From the cycle successor of the root to one
+chosen leaf takes $n$ steps, and all distances are at most $n$.
+Use these endpoints and place the other leaves with the root at height
+$n-1$. Add any subset of the remaining arcs of this maximizing
+completion.
+\end{proof}
+
+\newpage
+\head{Using the classification}
+
+\topic{Finding the lower endpoint}
+For $m>n\ge2$ the ordinary lower bound, with the cycle excluded,
+gives
+\[
+ m-1+\left\lceil\frac{2(m-1)}n\right\rceil
+ \ \le\ \M(m,n)\ \le\
+ m-1+\left\lceil\frac{m-1-\epsilon}{\lfloor n/2\rfloor}\right\rceil ,
+ \qquad \epsilon=n\bmod 2 .
+\]
+The flower works at two as well with private counts one. The bounds
+coincide for even $n$, including $n=m-1$ when even. Ordinary diameter would allow a
+single directed cycle at $m-1$.
+At three the answer is $2m-3$. Dawes and Meijer
+\cite[Theorem~2]{dawes} state this minimum for ordinary diameter three
+at $m\ge8$. The positive lower bound follows directly for every order
+from \cite[Theorem~6]{sparse}. For example, at $(m,n)=(8,5)$ the two
+bounds coincide at $10$, below Luce's $2m-n=11$.
+
+For a remaining odd case, test successive sizes in the displayed
+interval. For $p=m+r$ with $r>0$ and $s=m-n>0$, the sparse test uses
+strong directed multigraphs with at most $2r$ vertices, excess $r$ and
+total degree at least three everywhere. Expand their links to paths
+with legal positive lengths capped at $s+1$ as in \cite{sparse}.
+An accepted template can attain total length $p$ if its total is $p$
+or it has smaller total and some length at the cap. This evaluates
+$\M$ by a finite construction. Theorem~\ref{thm:spectrum} permits
+stopping at the first success. This argument gives no closed formula
+for all odd $n$.
+
+\topic{Generating at a fixed size}
+For $3\le n<m$ discard any profile with $(n-3)\rho+q>d$, then omit
+exactly $d-(n-3)\rho-q$ allowed arcs. Test $\DP\le n$ by positive
+reachability. This generates all classes by Lemma~\ref{lem:def}.
+For repeated orders at fixed $n,d$, carry out the search through $N$,
+keeping only the cores. In the weighted quotient by true twins, sort
+classes by size and indegree and outdegree, then minimize the adjacency code
+over remaining ties. The quotient and weights recover the original
+graph, making this an isomorphism test. Apply Theorem~\ref{thm:core}
+for every larger order. This procedure is finite even when the core
+search is expensive.
+
+\newpage
+\head{Verification}
+The accompanying Lean project proves the profile test, completion
+diameters, deficit identity, the large class criteria, the cap on
+order, the characterization by projection onto a bounded core and
+uniqueness of that core up to isomorphism.
+The projection identifies true twins and retains a digon at every merged
+image. The inverse operation grows the indicated classes. The
+isomorphism counts, sharp examples and spectrum argument are given
+above.
+
+The Python calculation of $P_n$ adds
+$z^{h-n-1}(1-z)^{2-k}$ per distinct core. For two omissions, choose
+the first arc up to permutations within layers, then the second up to
+permutations fixing its endpoints. The computation also compares
+the profile generator with direct enumeration through order five.
+Ordering vertices by outdegree before the direct search retains every
+isomorphism class.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{auger} D. Auger, I. Charon, O. Hudry and A. Lobstein.
+On the sizes of the graphs $G$, $G^r$, $G^r\setminus G$: the directed case.
+\emph{Australas. J. Combin.} 48 (2010), 87–109.
+\href{https://ajc.maths.uq.edu.au/pdf/48/ajc_v48_p087.pdf}{Journal PDF}.
+\bibitem{cambie} S. Cambie.
+Maximum size of digraphs of given radius.
+\emph{Discrete Math.} 346 (2023), 113429.
+\doi{10.1016/j.disc.2023.113429}. \arxiv{2201.00186v2}.
+\bibitem{dawes} R. Dawes and H. Meijer.
+Arc-minimal digraphs of specified diameter.
+\emph{J. Combin. Math. Combin. Comput.} 1 (1987), 85–96.
+\href{https://combinatorialpress.com/jcmcc-articles/volume-001/}{Journal archive}.
+\bibitem{gold} M. K. Gol'dberg.
+On the diameter of a strongly connected graph.
+\emph{Dokl. Akad. Nauk SSSR} 170 (1966), 767–769.
+\href{https://www.mathnet.ru/eng/dan32591}{Math-Net.Ru, dan32591}.
+\bibitem{hw} D. S. Hirschberg and C. K. Wong.
+Upper and lower bounds for graph-diameter problems with application to
+record allocation. \emph{J. Combin. Theory Ser. B} 26 (1979), 66–74.
+\doi{10.1016/0095-8956(79)90042-X}.
+\bibitem{luce} R. D. Luce.
+Connectivity and generalized cliques in sociometric group structure.
+\emph{Psychometrika} 15 (1950), 169–190. \doi{10.1007/BF02289199}.
+\bibitem{lynn} M. S. Lynn.
+On the diameter of a $p$-cyclic strongly connected digraph.
+\emph{Canad. J. Math.} 20 (1968), 749–755. \doi{10.4153/CJM-1968-074-2}.
+\bibitem{sparse} Formal Network Science.
+\emph{Sparse directed networks with short positive returns}.
+Research draft for Luce 1950.2.
+\href{https://github.com/vltanh/network-science-open-questions/blob/d0735060fe2876771c8104d040c519547c83f332/answers/packages/luce1950.2-directed-kernels/docs/paper.pdf}{Manuscript on GitHub}.
+\end{thebibliography}
+\endgroup
+\end{document}
