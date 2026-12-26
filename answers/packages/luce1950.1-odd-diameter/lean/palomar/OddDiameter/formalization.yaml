@@ -1,0 +1,170 @@
+version: v0.4
+project:
+  name: Minimum size of digraphs with odd diameter
+  description: For a positive diameter budget 2k+1 with k ≥ 2 on m > 2k+1 vertices, a flower has m+floor((m−3)/k)
+    arcs. A k-run in either orientation forces this lower bound. It also holds at diameter five without
+    a run hypothesis and at sufficiently large orders for fixed k. Quantitative stability takes the form
+    of a packing of disjoint runs. The ordinary results apply for m > 2k+2.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.SI
+  msc2020:
+  - 05C20
+  - 05C12
+  - 05C35
+sources:
+- title: Minimum size of digraphs with odd diameter
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: Connectivity and generalized cliques in sociometric group structure
+  authors:
+  - R. Duncan Luce
+  id: https://doi.org/10.1007/BF02289199
+  location: Section 2, pp. 172–173, and Section 6, p. 182
+  relationship: background
+  note: Luce requires positive length for all returns.
+- title: On the diameter of a strongly connected graph
+  authors:
+  - M. K. Gol’dberg
+  id: https://www.mathnet.ru/eng/dan32591
+  location: Equation (2), Figure 1 and Lemma 2, pp. 767–769
+  relationship: background
+  note: The diameter inequality, counterexample to Luce and longest path method.
+- title: The minimal number of edges of a directed graph with given diameter
+  authors:
+  - Štefan Znám
+  id: https://gdz.sub.uni-goettingen.de/download/pdf/PPN312899653_0024/PPN312899653_0024.pdf#page=184
+  location: Theorems 1–2 and the conjectures on p. 184
+  relationship: background
+  note: Small excess, the subdivided triangle at diameter seven and the interval conjecture.
+- title: Upper and lower bounds for graph-diameter problems with application to record allocation
+  authors:
+  - D. S. Hirschberg
+  - C. K. Wong
+  id: https://doi.org/10.1016/0095-8956(79)90042-X
+  location: Section II, pp. 67–71
+  relationship: background
+  note: The flower and circular constructions and the size bounds.
+- title: Arc-minimal digraphs of specified diameter
+  authors:
+  - R. Dawes
+  - H. Meijer
+  id: https://combinatorialpress.com/article/jcmcc/Volume%201/vol-001-paper%205.pdf
+  location: Theorem 3 and following conjecture, p. 89
+  relationship: background
+  note: Proposed optimality of the stated bound with a bounded additive term.
+related_formalizations: []
+status:
+  scope: The targets cover positive and ordinary budgets in the ranges on page 1. They include flower
+    attainment, the lower bound under a k-run in either orientation, a branch imbalance bound and the
+    full diameter-five minimum, the packing estimate and the exact large-order minimum. For shorter runs
+    at general orders, the manuscript gives the sharp lower bound and characterizes the exceptional graph.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: about an hour
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - The budget is either positive or ordinary with m > n+1. Lower bounds that assume m > n state this
+    explicitly. Budgets permit smaller diameters. In the existence theorem attainment is formulated with
+    an upper budget. The precise diameter of the flower follows from the two largest petals in the manuscript.
+  - Runs are measured by steps out of univalent vertices. A packing is indexed by the last vertex of outdegree
+    one on each chosen run. The terminal reached one step later may be shared. The stability target constructs
+    a packing and clears the denominator T. It applies under the budget convention on page 1.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The audit covers all proof modules and Solution, followed by comparison of Challenge and Solution
+    exports with Lean, Nanoda and verified Con-Ron. Independent finite tests use Boolean reachability
+    and subtree accounting. The mathematical arguments remain subject to review.
+alignment:
+  namespace: OddDiameterChallenge
+  statements:
+  - source: Theorem 1, flower
+    lean: OddDiameterChallenge.attain
+    module: OddDiameter.Solution
+    status: proved
+    note: A loopless flower of the required order and size meets the positive budget and has a k-run.
+  - source: Equation (2)
+    lean: OddDiameterChallenge.run_bound
+    module: OddDiameter.Solution
+    status: proved
+    note: The tree bound applies with any run length in place of the maximum.
+  - source: Lemma 7, t=1
+    lean: OddDiameterChallenge.terminal_comparison
+    module: OddDiameter.Solution
+    status: proved
+    note: Under a strict violation and no longer run, the comparison applies to any terminal b whose run
+      starts after a fork.
+  - source: Theorem 1, s ≥ k
+    lean: OddDiameterChallenge.either_run
+    module: OddDiameter.Solution
+    status: proved
+    note: A k-run in one of the two orientations implies the sharp lower bound.
+  - source: Proposition 10
+    lean: OddDiameterChallenge.short_gap
+    module: OddDiameter.Solution
+    status: proved
+    note: One orientation of the branch imbalance inequality. Interchanging directions gives the absolute
+      value.
+  - source: Theorem 1, diameter five
+    lean: OddDiameterChallenge.diameter_five
+    module: OddDiameter.Solution
+    status: proved
+    note: The inequality 3m ≤ 2p+4 is equivalent to the claimed lower bound.
+  - source: Theorem 8
+    lean: OddDiameterChallenge.stability
+    module: OddDiameter.Solution
+    status: proved
+    note: In one orientation there is a packing with the stated quantitative estimate.
+  - source: Corollary 9, gap
+    lean: OddDiameterChallenge.no_run_gap
+    module: OddDiameter.Solution
+    status: proved
+    note: The packing bound at T=2k+2 when there is no k-run.
+  - source: Corollary 9, absence of runs
+    lean: OddDiameterChallenge.large_no_run
+    module: OddDiameter.Solution
+    status: proved
+    note: At the indicated threshold, absence of k-runs in both orientations implies m ≤ k(p−m).
+  - source: Theorem 1, large orders
+    lean: OddDiameterChallenge.eventual
+    module: OddDiameter.Solution
+    status: proved
+    note: The large-order lower bound follows from the packing estimate and the k-run case.
+  - source: Theorem 1, minimum
+    lean: OddDiameterChallenge.optimum
+    module: OddDiameter.Solution
+    status: proved
+    note: The lower bound in terms of arcs, using any one of the diameter-five, k-run or large-order hypotheses.
+  - source: Corollary 9, optimal runs
+    lean: OddDiameterChallenge.optimal_runs
+    module: OddDiameter.Solution
+    status: proved
+    note: At large orders flower size or less forces a k-run in some orientation and excludes (k+2)-runs
+      in both.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
