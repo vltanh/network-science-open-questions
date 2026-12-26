@@ -1,0 +1,2330 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Aut}{\operatorname{Aut}}
+\numberwithin{equation}{section}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\kk}{\mathcal K}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\ff}{\mathcal F}
+\newcommand{\eps}{\epsilon}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\va}{\mathfrak a}
+\newcommand{\T}{\mathbb T}
+\raggedbottom
+
+\begin{document}
+\paper{Hard-sphere virial coefficients at a prescribed edge count}{%
+At order $n$ and $n+j$ edges, the hard-sphere Mayer sum has size
+$n^{3(j-1)/2}$ after division by the power of the excluded volume,
+for each fixed $j\ge1$. The constant is a sum of convergent integrals
+over cubic multigraphs. A collapsing pair of parallel chains gives
+the first correction and brings in the constant for $j-1$. The leading
+equivalent holds for $j=o(\sqrt n)$. Its constants satisfy a consecutive
+ratio law tied to the three-dimensional massive cubic field. A variational
+formula gives the exponential rate at every edge count. When the mean
+degree $d$ diverges, the correction to the complete-graph volume rate
+is of order $n/\sqrt d$ in the logarithm.}
+
+\section{Question and results}\label{sec:intro}
+
+In Section VI of their paper on the virial expansion, Riddell and
+Uhlenbeck~\cite{ru} group hard-sphere diagrams by the number of
+particles and the number of lines. They single out the growth of the
+sums over chain lengths as the obstacle to going beyond rings and
+three parallel chains. Let $n$ denote their $l$, let $m$ denote their
+$k$, and put
+\[
+  N=\binom n2,\qquad j=m-n,\qquad g=m-n+1,\qquad b=m/n.
+\]
+Take $n\ge3$ and $n\le m\le N$. Let $\bb_{n,m}$ denote the simple
+2-connected graphs on $[n]$ with $m$ edges. The stars of~\cite{ru}
+are the isomorphism classes of such graphs. Measure lengths in units
+of the sphere diameter $a$ and write $V=4\pi/3$ and $V_a=Va^3$.
+For a connected graph $H$ put
+\begin{equation}\label{eq:Z}
+ Z(H)=\int_{x_o=0}\prod_{uv\in E(H)}\ind_{\{|x_u-x_v|<1\}}
+                       \prod_{u\ne o}\frac{d^3x_u}{V}.
+\end{equation}
+Translation shows that the pinned vertex $o$ is immaterial. In
+particular $0< Z(H)\le1$, by keeping all the points in a ball of
+radius $1/2$ or keeping only a spanning tree of constraints.
+Equations (12), (13) and (46) of~\cite{ru} give
+\begin{equation}\label{eq:A}
+ A(n,m):=\frac{(-1)^{m+1}B(n,m)}{V_a^{n-1}}
+    =\frac{n-1}{n!}\sum_{H\in\bb_{n,m}} Z(H),\qquad
+ F(n,m):=\frac{n!\, A(n,m)}{(n-1)\binom Nm}.
+\end{equation}
+Thus $F$ averages over \emph{all} $m$-edge graphs, giving a graph
+outside $\bb_{n,m}$ weight zero. An absent edge carries no constraint.
+Ree--Hoover diagrams impose additional conditions, and summing over
+$m$ with alternating signs raises a separate cancellation problem.
+
+Let $p_s$ be the density of the sum of $s$ independent uniform points
+in the unit ball in $\R^3$. The variance per coordinate per step is
+$1/5$. Set
+\begin{equation}\label{eq:D}
+ c=V(5/(2\pi))^{3/2}=\frac53\sqrt{\frac{10}{\pi}},\qquad
+ D=\lim_{M\to\infty}\left\{\sum_{s=3}^M(s-1)Vp_s(0)-2c\sqrt M\right\}.
+\end{equation}
+Here and below $M$ in a finite sum is an integer. The constant $D$ is
+finite and strictly negative. Section~\ref{sec:small} gives the bound
+$-14.8922350806755<D<-14.8922350806753$.
+
+For $j\ge1$ let $\kk_j$ consist of the connected bridgeless cubic
+multigraphs on $2j$ vertices up to isomorphism. They have no loops.
+Automorphisms act on \emph{both} vertices and edges, so exchanges
+within a parallel class count. For edge lengths $t$ define the
+first Symanzik polynomial and its integral by
+\begin{equation}\label{eq:psi}
+ \Psi_K(t)=\sum_{T}\prod_{i\notin T}t_i,\qquad
+ C_K=\int_{\sum t_i=1,\ t_i>0}\Psi_K(t)^{-3/2}\,dt .
+\end{equation}
+The sum is over spanning trees. On a fixed-sum simplex $dt$ always
+omits any one coordinate. Put
+\begin{equation}\label{eq:aj}
+ \alpha_j=\tfrac32(j-1),\qquad a_0=c/2,\qquad
+ a_j=c^{j+1}\sum_{K\in\kk_j} \frac{C_K}{|\Aut K|}\quad (j\ge1).
+\end{equation}
+
+\begin{theorem}[Sparse contributions]\label{thm:sparse}
+All the constants $a_j$ are positive and finite. The ring contribution
+satisfies $A(n,n)=n^{-3/2}a_0(1+O(1/n))$. For some absolute $\eta>0$,
+uniformly for $1\le j\le\eta n$,
+\begin{equation}\label{eq:sparse}
+ \log\frac{A(n,n+j)}{a_j n^{\alpha_j}}
+      =O\left(\frac{j^2}{n}+\sqrt{\frac jn}\right).
+\end{equation}
+For $1\le j\le\sqrt n$,
+\begin{equation}\label{eq:corr}
+ \frac{A(n,n+j)}{n^{\alpha_j}} =
+ a_j+\frac{D}{2\sqrt n}a_{j-1}
+   +O\left(a_j\left[\frac{j^2}{n}+
+                       \left(\frac jn\right)^{2/3}\right]\right).
+\end{equation}
+In particular the leading term is an equivalent for $j=o(\sqrt n)$.
+The correction is an equivalent for the difference when
+$j=o(n^{1/3})$.
+\end{theorem}
+
+At the first excess asked for in~\cite[p.~2064]{ru}, this reads
+\[
+ B(n,n+2)=(-1)^{n+3}V_a^{n-1} n^{3/2}
+  \left(a_2+\frac{125 D}{54\sqrt n}+O(n^{-2/3})\right),
+ \qquad a_2=6.56001149\ldots .
+\]
+Section~\ref{sec:small} evaluates $a_1=125/27$ and $a_2$, including
+the normalization of the three-chain term.
+
+Write $G(x)=e^{-|x|}/(4\pi|x|)$ for the massive Green function in
+three dimensions. Define
+\begin{equation}\label{eq:Lambda}
+ \Lambda=\sup_{\substack{f\ge0\\\|f\|_{3/2}=1}}\int f(x)(G*f)(x)\,d^3x,
+ \qquad \va=\tfrac32(4\pi)^{3/2}\Lambda^3 .
+\end{equation}
+The norm uses ordinary Lebesgue measure. Young's inequality gives
+$0<\Lambda<\infty$.
+\begin{theorem}[Growth of the constants]\label{thm:ratio}
+As $j\to\infty$,
+\begin{equation}\label{eq:ratio}
+ \sqrt j\,\frac{a_j}{a_{j-1}}\longrightarrow
+ L_*=\frac{c\va}{(3/2)^{3/2}},\qquad
+ \sqrt j\, a_j^{1/j}\longrightarrow \sqrt{\mathrm e}\,L_* .
+\end{equation}
+In the normalization of Moult and Wang~\cite[p.~2, eq.~(2) and following]{mw},
+the zero-momentum self-energy coefficients of the three-dimensional
+massive cubic field obey
+\[
+ s_{j+1}=\Gamma(\alpha_j+2)\,a_j/c^{j+1},\qquad
+ \lim_{j\to\infty}\frac{s_{j+1}}{j s_j}=\va.
+\]
+\end{theorem}
+
+\begin{theorem}[Every edge count]\label{thm:all}
+There is a continuous function $P$ on $[1,\infty)$ given by
+the variational formula~\eqref{eq:rate} for which
+\begin{equation}\label{eq:freeenergy}
+ \log F(n,m)= n P(m/n)+o(n)
+\end{equation}
+uniformly for $n\le m\le N$. At $b=1+\delta$ with $\delta\downarrow0$,
+\[
+ P(b)= b\log(2b)-b-1-\tfrac12\delta\log\delta+
+             \delta\log(\sqrt{\mathrm e}\,L_*)+O(\delta^2).
+\]
+For all sufficiently large $b=m/n$, uniformly up to $m=N$,
+\begin{equation}\label{eq:dense}
+ \log\big(8^{n-1} F(n,m)\big)=\Theta(n/\sqrt b).
+\end{equation}
+Consequently $P(b)=-\log8+\Theta(b^{-1/2})$ as $b\to\infty$.
+\end{theorem}
+
+These are different levels of precision. In the linear regime away
+from $b=1$, \eqref{eq:freeenergy} determines the exponential rate.
+Section~\ref{sec:mesh} gives a finite relative equivalent uniform
+in $m$ if an increasing combinatorial sum is acceptable. The cost of
+that formula can be large. At $m=N$ the order of the logarithmic
+correction in~\eqref{eq:dense} is sharp. Its leading constant and a
+closed prefactor at general linear density are left open.
+
+\paragraph{Background.}
+Riddell and Uhlenbeck use the chain folding method of Montroll
+and Mayer~\cite{mm}. For calculations of individual hard-sphere
+integrals see Katsura and Abe~\cite{ka}. Recent work on the full
+virial coefficients includes a representation of the fifth by
+Na~\cite{na} and an empirical fit from finite orders by
+Kawana~\cite{kawana}. Clisby and McCoy's
+conjectures on loose-packed and insertion diagrams~\cite[Section~4.2, Conjectures~2 and~3]{cm}
+refer to a different grouping, in the Ree--Hoover expansion.
+Gaussian bonds give exact determinant formulas, as in the
+Uhlenbeck--Ford model~\cite{uf} and the Gaussian density expansions
+of Levesque~\cite{levesque}. For the hard cutoff, a determinant
+bound follows from general section and projection inequalities
+\cite{barthe,mmx}. Bounds in both directions appear in
+Section~\ref{sec:walks}. The ratio of these bounds can grow
+exponentially with $j$.
+
+Counting the diagrams alone does not evaluate the integrals.
+For labelled sparse blocks see Kemkes, Sato and Wormald~\cite{ksw}.
+In the present problem a subdivision changes the integral, and
+the terms from the faces of the length simplex require estimates
+uniform in the kernel. In particular one cannot sum the Gaussian
+equivalent for each interior subdivision and infer the constant of
+the first correction from that approximation.
+
+The link with the massive cubic field leads to an independent test
+of the constants. Moult and Wang~\cite{mw} use high-order numerical
+calculations and a semiclassical analysis of the two-point function.
+The ratio in Theorem~\ref{thm:ratio} gives the exponential parameter
+of their prediction. More precise fluctuation factors in their
+expansion are beyond this theorem. At the opposite end of the graph
+density range, the diameter question of Sawin~\cite{sawin} is exactly
+the case $m=N$ after pinning. Section~\ref{sec:dense} handles the
+diameter problem and arbitrary diverging mean degree together.
+
+\section{Geometry of a diagram}\label{sec:walks}
+
+\subsection{Projection and the sharp Gaussian upper bound}
+
+Write $\tau(H)$ for the number of spanning trees of a connected graph
+with $v$ vertices, $e$ edges and cycle rank $g=e-v+1$. In this
+section multiple edges are allowed. For unit balls,
+\begin{equation}\label{eq:proj}
+  1\ \le\ \tau(H)^{3/2}Z(H)\ \le\ c^g.
+\end{equation}
+Indeed let $U$ be the image of the pinned incidence map sending vertex
+values to edge differences. Its volume Jacobian in three coordinates
+is $\tau(H)^{3/2}$ by the matrix tree theorem. The middle expression
+is the volume of the central section by $U\otimes\R^3$ of a product
+of balls each of volume one. Barthe's section theorem~\cite{barthe}
+compares this section with exponent $2$ in the normalized sum of
+powers of the Euclidean norms, giving the lower bound. Equivalently
+a unit-volume ball is more concentrated on every symmetric convex
+set than the radial Gaussian of peak density one, by integration
+on rays. The product comparison of Kanter, as stated
+in~\cite[Theorem~16 in the ESI text]{barthe}, applied to shrinking
+tubes around the section gives the assertion.
+
+The section is the central density of the orthogonal projection of
+the product law on $U^\perp\otimes\R^3$. The upper bound is a case of
+\cite[Theorem~1.1]{mmx}. Here is a direct verification in this
+dimension, related to the Bessel estimates of Brzezinski~\cite{brz}.
+Use balls of radius one and multiply the projected density by $V^g$.
+Their characteristic function is
+\[
+ \phi(r)=3(\sin r-r\cos r)/r^3,\qquad \phi(0)=1.
+\]
+For $p\ge2$,
+\begin{equation}\label{eq:Lp}
+ \int_{\R^3}|\phi(|x|)|^p\,d^3x\le(10\pi/p)^{3/2}.
+\end{equation}
+To see this put $R=\sqrt{20}$, $u(r)=e^{-r^2/10}$ and $q=u(R)$.
+On $[0,R]$, $0\le\phi\le u$. The numerator increases up to $\pi$
+then decreases to a positive value at $R$ since
+$R\tan(3\pi/2-R)>1$. From $(r^4\phi')'=-r^4\phi$ one obtains
+$-\phi'(r)\ge r\phi(r)/5$ there. For $R\le r\le5$,
+$|\cos r|\le 0.30$, and for $r\ge5$ use
+$|\phi(r)|\le3\sqrt{1+r^2}/r^3$. Both bounds give $|\phi|\le q$.
+Plancherel and the Gaussian tail estimate give
+\[
+ \int_{\R^3}|\phi|^2=6\pi^2<
+ (5\pi)^{3/2}-10\pi e^{-4}\big(R+5/(2R)\big)
+ \le \int_{|x|\le R} u^2 .
+\]
+The strict inequality follows for example from
+$3.14159<\pi<3.14160$, $4.47<R<4.48$ and $e^4>54$.
+Inside the ball $u^p-\phi^p\ge q^{p-2}(u^2-\phi^2)$, while
+outside it $|\phi|^p\le q^{p-2}|\phi|^2$. This proves~\eqref{eq:Lp}.
+
+In orthonormal coordinates on any projected index space let $a_i$ be
+the projections of the coordinate vectors and $h_i=|a_i|^2$, so
+$\sum a_i a_i^\top=I_g$. If some $h_i>1/2$, project first onto
+$a_i^\perp$ and condition on all inputs except the $i$th for the
+remaining coordinate in the direction of $a_i$. This bounds the
+joint density by the density bound in dimension $3(g-1)$ times
+$h_i^{-3/2}/V\le c/V$. The induction begins at $g=0$.
+Otherwise the geometric Brascamp--Lieb inequality~\cite{bcct} applied
+to the maps $(a_i^\top/\sqrt{h_i})\otimes I_3$ with weights $h_i$
+bounds the integral of the absolute projected characteristic function by
+\[
+ \prod_{i:h_i>0}
+ \left(\int_{\R^3}|\phi(\sqrt{h_i}|x|)|^{1/h_i}\,d^3x\right)^{h_i}
+ \le (10\pi)^{3g/2}.
+\]
+Fourier inversion proves the upper bound. The section density is
+continuous at the origin by dominated convergence on the section
+(the boundary has relative measure zero).
+
+\subsection{Subdivisions and effective resistance}
+
+Denote by $H(\ell)$ the subdivision of a connected loopless
+multigraph $H$ replacing each edge $i$ by a path of $\ell_i$
+edges. Then
+\begin{equation}\label{eq:sub}
+ \tau(H(\ell))=\Psi_H(\ell),\qquad
+ Z(H(\ell))=V^g\int_{x_o=0}
+              \prod_{i=uv}p_{\ell_i}(x_u-x_v)\prod_{u\ne o}d^3x_u .
+\end{equation}
+The first identity follows by breaking one edge in each path
+outside a spanning tree of $H$, and the second by convolution.
+Replacing $p_t$ by $\gamma_t$, the centered normal density with
+covariance $(t/5)I_3$, gives $c^g\Psi_H(t)^{-3/2}$ exactly by
+the matrix tree theorem and Gaussian integration.
+
+For positive real lengths define
+\[
+ w_i(t)=\partial_{t_i}\log\Psi_H(t)
+       =\frac1{t_i+R_i(t)}.
+\]
+Here $R_i$ is the effective resistance between the endpoints after
+removing $i$, with lengths as resistances and $R_i=\infty$ for a
+bridge. Indeed, in the weighted tree polynomial with conductances
+$1/t_i$, adding $i$ multiplies the determinant of the reduced
+Laplacian by $1+R_i/t_i$. Multiplication by $\prod t_k$ gives the
+identity. The minimum of $\sum_{uv}(z_u-z_v)^2/t_{uv}$ over
+potentials with unit drop between the terminals is $1/R$, by
+quadratic minimization with that same Laplacian. In particular each
+$w_i$ is nonincreasing in all the lengths and
+\begin{equation}\label{eq:detshift}
+ \Psi_H(t+u)\le \Psi_H(t)\prod_i(1+u_i w_i(t))\quad(u_i\ge0).
+\end{equation}
+This follows by changing one coordinate at a time and using affinity
+in that coordinate.
+
+\subsection{Replacing walks inside a network}
+
+\begin{lemma}\label{lem:walk}
+For some absolute integer $L_0$ and constant $C$, if all
+$\ell_i\ge L_0$ then
+\begin{equation}\label{eq:walk}
+ e^{-C\sum_i w_i(\ell)}
+ \le\frac{Z(H(\ell))}{c^g\Psi_H(\ell)^{-3/2}}\le1 .
+\end{equation}
+Shifting the argument of $p_{\ell_i}$ on a single edge $i$ by
+$y$ in~\eqref{eq:sub} multiplies the integral by a number in
+$[1-C |y|^2 w_i(\ell),1]$.
+\end{lemma}
+
+\begin{proof}
+We give details because a bound in terms of the shortest path
+alone can be costly when the number of edges grows.
+For $k\ge L_0$ the rescaled densities obey
+\begin{equation}\label{eq:loc}
+ \left|k^{3/2}p_k(\sqrt{k}x)-\gamma_1(x)\right|
+       \le C k^{-1}(1+|x|)^{-6}.
+\end{equation}
+Their derivatives through order two are bounded, and their logarithms
+have bounded second derivatives on $|x|\le2$. Here is one justification.
+In Fourier space fix a small $\delta>0$. For $|z|\le\delta\sqrt k$
+expand $k\log\phi(|z|/\sqrt k)=-|z|^2/10+R_k(z)$.
+Analyticity at zero and Taylor's formula give
+$|\partial^\beta R_k|\le C k^{-1}(1+|z|)^4$ for $|\beta|\le6$
+and $|R_k|\le |z|^2/20$. Integrating the derivative in $s$ of
+$\exp(-|z|^2/10+sR_k)$ for $0\le s\le1$ bounds the Fourier difference
+and its derivatives through order six by $k^{-1}$ times a polynomial
+times $e^{-|z|^2/20}$. Outside this ball the absolute characteristic
+function at $z/\sqrt k$ is bounded away from one and is
+$O(k/|z|^2)$. Differentiating at most six factors leaves an
+exponentially small $L^1$ bound, also with weight $1+|z|^2$,
+by reserving four undifferentiated factors for integrability.
+Fourier inversion and integration by parts give the stated claims.
+For $Z(C_n)=Vp_n(0)$ this proves the ring estimate. In particular,
+for some $K$ and every $s\ge3$,
+\[
+ 0\le c-s^{3/2}Vp_s(0)\le K/s
+\]
+by~\eqref{eq:proj} for a cycle and~\eqref{eq:loc}. This gives the
+following explicit truncation bound. Write $D_M$ for the expression
+in braces in~\eqref{eq:D}. Then
+\begin{equation}\label{eq:Derr}
+ D<0,\qquad 0\le D_M-D\le 2(2c+K)/\sqrt M\quad(M\ge2).
+\end{equation}
+Indeed, with $d_s=\sqrt s-\sqrt{s-1}$ one has
+\[
+ s^{3/2}(D_{s-1}-D_s)= c s d_s^2+c+(s-1)(c-s^{3/2}Vp_s(0)),
+\]
+which lies between zero and $2c+K$. Start at $D_2=-2c\sqrt2$ and
+sum using $s^{-3/2}\le2((s-1)^{-1/2}-s^{-1/2})$.
+
+All the densities used below are even and log-concave by
+Pr\'ekopa's marginal theorem~\cite{prekopa}. Let $p$ be either
+$p_k$ or $\gamma_k$ and let $X$ have density proportional to
+$p(x)f(x)$ with $f$ radial nonincreasing and nonnegative. Then
+\begin{equation}\label{eq:hell}
+ \E\left[1-\frac{\sqrt{p(X+h)p(X-h)}}{p(X)}\right]
+       \le C |h|^2/k .
+\end{equation}
+The quotient, taken on the positive support of $p$, is in $[0,1]$.
+One may suppose $|h|\le\sqrt{k}$. On $|X|\le\sqrt k$ the bound
+holds pointwise by the logarithmic derivative estimate. Outside,
+$f(X)$ divided by the normalization is bounded by an absolute constant
+using the lower mass of the inner ball. Thus it suffices to prove
+\eqref{eq:hell} for $f=1$. The Gaussian case is immediate. In
+the walk case $\sqrt{p_2}$ is compactly supported and Lipschitz,
+by the overlap formula
+$p_2(r)=\pi(4+r)(2-r)^2/(12V^2)$ on $[0,2]$.
+The loss of affinity
+$1-\int\sqrt{p_2(x+h)p_2(x-h)}\,d^3x$ is half a squared
+$L^2$ translation difference, hence $O(|h|^2)$.
+Distribute the shift equally over $\lfloor k/2\rfloor$ independent
+two-step walks and leave any last step unshifted. Affinities multiply
+under products and can only increase on taking the sum of the
+positions by Cauchy--Schwarz on fibers. This gives~\eqref{eq:hell}.
+For the point mass $X=0$ the same estimate holds by the inner bound.
+
+In a pinned network integral of products of these densities, with
+some vertices possibly identified, each displacement $X_i$ has the
+form just considered or is identically zero. Integrating the other
+variables gives an even radial log-concave multiplier. A constant
+multiplier is allowed. For any shifts $h_i$, compare the integrals
+at the shifts $(h_i)$ and $(-h_i)$ with the unshifted integral.
+They agree by reflection, and their geometric mean dominates the
+integral of the geometric mean. Restrict to the unshifted positive
+support and use $1-\prod r_i\le\sum(1-r_i)$ for $0\le r_i\le1$.
+Equation~\eqref{eq:hell} gives a ratio at least
+$1-C\sum |h_i|^2/\ell_i$, and even log-concavity in the shifts
+gives the upper bound one. By translating the free integration
+variables we may add any potential differences to the shifts.
+For one shifted edge the minimum cost is $|y|^2 w_i(\ell)$,
+by minimizing $(1-z)^2/\ell_i+z^2/R_i$ over $z$. This proves the
+shift assertion.
+
+To replace one Gaussian by the walk, fix the displacement $y$ on
+its edge $i$ and call the remaining integral $f(y)$. This radial
+nonincreasing function is constant for a bridge. Otherwise the
+preceding shift argument, with the endpoints identified at zero
+and unit potential drop in the remaining network, gives
+\[
+ 0\le f(0)-f(y)\le C f(0)|y|^2/R_i .
+\]
+Let $k=\ell_i$. For $R_i\ge C_1 k$ with $C_1$ sufficiently large,
+$\int\gamma_k f\ge f(0)/2$ and subtracting $f(0)$ gives
+\[
+ \left|\int(p_k-\gamma_k) f\right|
+ \le \frac{C f(0)}{R_i}\int |y|^2|p_k(y)-\gamma_k(y)|\,d^3y
+ \le C' f(0)/R_i .
+\]
+For $R_i<C_1 k$ compare the two probabilities of every centered
+ball. Up to radius $\sqrt k$ use~\eqref{eq:loc} pointwise relative
+to $\gamma_k$. Beyond that radius use the $O(1/k)$ absolute integral
+error and a positive lower bound for the Gaussian mass. Integration
+over superlevel sets of $f$ gives relative error $O(1/k)$. Thus
+the relative error in either range is $O(w_i)$ and is at most
+$1/2$ after increasing $L_0$. Multiplying the comparisons and using
+\eqref{eq:proj} finishes the proof.
+\end{proof}
+
+\section{Kernels and length distributions}\label{sec:kernels}
+
+\subsection{Exact reduction}
+
+If $j>0$, suppressing paths through degree-two vertices of a star
+produces a loopless multigraph $K$ without a cut vertex, of minimum
+degree at least three. A loop would isolate the interior of a cycle
+on deleting its attachment vertex. Two vertices joined by parallel
+edges are allowed. Conversely any such connected kernel is
+bridgeless and its subdivisions are 2-connected, provided they are
+simple and have order at least three. Deletion of an internal point
+uses the alternate route around its edge. Deletion of a branch
+point leaves paths attached to the connected remainder.
+For a path length vector $\ell$ require positive integers with
+at most one $1$ per parallel class. Call this condition admissibility.
+If
+\[
+ h=\sum_{v\in K}(\deg v-3),
+\]
+there are $2j-h$ vertices and $3j-h$ edges. For $h=0$ the kernels
+are exactly $\kk_j$, since in a cubic graph an articulation implies
+a bridge. Write $\mathcal H_j$ for all these kernels including the
+noncubic ones. Then
+\begin{equation}\label{eq:kernel}
+ \frac{A(n,m)}{n-1}=
+ \sum_{K\in\mathcal H_j}\frac{1}{|\Aut K|}
+   \sum_{\substack{\sum\ell_i=m\\\text{admissible}}} Z(K(\ell)).
+\end{equation}
+In fact the automorphisms of the subdivision are precisely the
+stabilizer of the length vector. Every incidence automorphism
+preserving lengths has a unique extension along the paths. The
+factor follows by orbit-stabilizer. Unweighted subdivision counts,
+as in~\cite{blocks}, require a different orbit sum when each
+isomorphism class has weight one.
+
+\begin{figure}[htb]
+\centering
+\setlength{\unitlength}{1pt}
+\newcommand{\knode}[2]{\put(#1,#2){\circle*{5}}}
+\begin{picture}(414,99)
+\linethickness{0.85pt}
+\color{ink}
+\qbezier(14,55)(47,7)(80,55)
+\qbezier(14,55)(47,39)(80,55)
+\qbezier(14,55)(47,71)(80,55)
+\qbezier(14,55)(47,103)(80,55)
+\knode{14}{55}\knode{80}{55}
+\put(47,8){\makebox(0,0){$h=2,\quad 48$}}
+\qbezier(118,29)(125,64)(149,84)
+\qbezier(118,29)(142,49)(149,84)
+\qbezier(180,29)(173,64)(149,84)
+\qbezier(180,29)(156,49)(149,84)
+\put(118,29){\line(1,0){62}}
+\knode{118}{29}\knode{180}{29}\knode{149}{84}
+\put(149,8){\makebox(0,0){$h=1,\quad 8$}}
+\color{teal}
+\qbezier(227,29)(243,56.5)(259,84)
+\qbezier(291,29)(275,56.5)(259,84)
+\put(227,29){\line(1,0){64}}
+\put(259,48){\line(0,1){36}}
+\qbezier(227,29)(243,38.5)(259,48)
+\qbezier(291,29)(275,38.5)(259,48)
+\knode{227}{29}\knode{291}{29}\knode{259}{84}\knode{259}{48}
+\put(259,8){\makebox(0,0){$h=0,\quad 24$}}
+\qbezier(339,31)(321,55)(339,79)
+\qbezier(339,31)(357,55)(339,79)
+\qbezier(393,31)(375,55)(393,79)
+\qbezier(393,31)(411,55)(393,79)
+\put(339,31){\line(1,0){54}}
+\put(339,79){\line(1,0){54}}
+\knode{339}{31}\knode{393}{31}\knode{339}{79}\knode{393}{79}
+\put(366,8){\makebox(0,0){$h=0,\quad 16$}}
+\end{picture}
+\caption{Kernels of excess two, with the degree surplus $h$ and
+the order of the incidence automorphism group beneath each graph.
+Only the cubic graphs at the right contribute to $a_2$.}
+\label{fig:four}
+\end{figure}
+
+\subsection{Integrability at every face}
+
+For $K\in\kk_j$, $e=3j$, $g=j+1$ and $j\ge2$, set
+\begin{equation}\label{eq:I}
+ I_K=\int_{(0,\infty)^e}e^{-\sum t_i}\Psi_K(t)^{-3/2}\,dt
+     =\Gamma(\alpha_j)C_K,\qquad
+ W_j=\sum_{K\in\kk_j} I_K/|\Aut K| .
+\end{equation}
+Here $\alpha_j=e-3g/2>0$. A useful estimate for all faces follows
+from a covering by forests.
+
+\begin{lemma}\label{lem:forest}
+Every loopless finite multigraph of maximum degree three without
+triple edges is the union of two forests.
+\end{lemma}
+\begin{proof}
+Induct on the number of edges. At a vertex of degree one or two
+delete the incident edges and afterwards attach at most one to
+each forest. Otherwise choose a vertex $v$ of degree three if any
+edges remain. One can choose two of its incidences leading to
+distinct neighbors $x,y$ with at most one edge already between them.
+If there is a repeated neighbor, take it and the other one. For
+three distinct neighbors, at most one pair involving a given
+neighbor could already be doubled. Delete the vertex and add an
+edge $xy$. This preserves the hypotheses. In a covering of the
+smaller graph retain the added edge in exactly one forest. Subdivide
+it through $v$ and attach the remaining edge at $v$ to the other
+forest.
+\end{proof}
+
+Every $K\in\kk_j$ with $j\ge2$ satisfies the lemma since a triple
+edge would itself use both endpoint degrees. Extend the forests to
+two spanning trees, with disjoint complements. This gives
+\begin{equation}\label{eq:dom}
+ \Psi_K(t)^2\ge\prod_i\min(1,t_i),\qquad
+ \Psi_K(t)^{-3/2}\le\prod_i\min(1,t_i)^{-3/4}.
+\end{equation}
+Indeed the product of the two tree monomials contains each length
+at most once. The product bound proves convergence including all
+nested faces. Equivalently, every set $S$ of edges has
+$|S|\le 2\rank(S)$ and hence degree of convergence
+$|S|-\tfrac32(|S|-\rank(S))\ge |S|/4$. For $j=1$ the
+three parallel edges give a convergent simplex integral directly,
+as evaluated in Section~\ref{sec:small}. The radial integral then
+diverges, so it will only be used for $j\ge2$.
+
+Let $\mu_K$ be the probability law in~\eqref{eq:I} after normalization.
+The total $T=\sum t_i$ is gamma with shape $\alpha_j$ and rate one,
+independent of $x=t/T$ whose density on the unit simplex is
+$\Psi_K(x)^{-3/2}/C_K$. We call this latter measure $\nu_K$.
+For the law $\mu_K$ it is useful to retain vertex positions as well.
+Set
+\[
+ k_t(y)=(4\pi t)^{-3/2}\exp(-|y|^2/(4t)),\qquad
+ G(y)=\int_0^\infty e^{-t}k_t(y)\,dt .
+\]
+The integral equals the function in~\eqref{eq:Lambda} by the
+Gaussian integral. By integrating in either order,
+\begin{equation}\label{eq:G}
+ I_K=(4\pi)^{3g/2}\int_{x_o=0}\prod_{uv}G(x_u-x_v)\prod_{u\ne o}d^3x_u .
+\end{equation}
+The joint law has factors $e^{-t_i}k_{t_i}(x_u-x_v)$.
+It is invariant under changing the pin and translating the positions
+accordingly.
+
+\subsection{Uniform estimates for short edges}
+
+An edge is \emph{single} when it has no parallel mate. In $\kk_j$ for
+$j\ge2$ the other edges occur in disjoint pairs. Let $d_K$ be the
+number of pairs. We will use constants independent of $j$ and $K$.
+
+\begin{lemma}\label{lem:short}
+Under $\mu_K$ with $j\ge2$, for $0<u,v\le1$,
+\begin{align}
+ \Pp(t_i\le u)&\le C u &&\text{for a single edge},\label{eq:single}\\
+ \Pp(t_i\le u)&\le C\sqrt u &&\text{for a paired edge},\label{eq:pair}\\
+ \Pp(t_i\le u,\ t_{i'}\ge v)&\le C u/\sqrt v
+                        &&\text{for a pair }i,i'.\label{eq:joint}
+\end{align}
+If $r_i$ denotes the spatial length $|x_u-x_v|$ of edge $i=uv$
+in~\eqref{eq:G}, then $\Pp(r_i\le z)\le C z$ for $0<z\le1$.
+Each estimate holds conditionally on positions outside a set of
+vertices at distance at most one from the endpoints of $i$ and
+on parameters of edges disjoint from that set, with a pin outside.
+\end{lemma}
+
+\begin{proof}
+For a paired edge let the set consist of its endpoints. For a
+single edge call the endpoints $a,b$. Of the four remaining
+incidences at $a,b$, at most two lead to any one neighbor, since
+three would leave a bridge. If two lead to the same neighbor, include
+that neighbor with $a,b$. Otherwise include any two of the distinct
+neighbors. In each case some vertex remains outside.
+
+Condition as in the statement and subdivide the integration of the
+selected positions into products of unit cubes. For any incident
+edge let $d$ be the distance between cube centers, using the true
+position for a fixed endpoint. On the cubes its $G$ factor is between
+$c_1 e^{-d}/(1+d)$ and $C e^{-d}(1+1/r)/(1+d)$ with $r$ the actual
+distance. The lower bounds multiplied together give a denominator.
+For the upper bound fix the displacement $y=x_a-x_b$ on the tested
+edge, leaving one free center in place of $a,b$. With the parallel
+factor if any set aside, the integral of all the remaining singular
+factors is bounded uniformly in $y$, the cubes and the fixed positions.
+
+Here are details of that assertion. Merge all fixed positions into a
+formal root and $a,b$ into a vertex $A$. Each singular factor has the
+form $1/|x_i-x_k+z|$ with an arbitrary shift $z$. For a paired edge
+there are just two edges from $A$ to the root. For a single edge
+with a common chosen neighbor the multiplicities on the triangle
+are $2,2,1$. With two chosen neighbors the multiplicities are
+$2$ between $A$ and the root, $1$ from $A$ to each neighbor,
+$w$ between neighbors and $2-w$ from each to the root, $0\le w\le2$.
+In particular no pair has more than two edges, no triple more than
+five and no set of four more than eight. Every nonempty edge subset
+$S$ has $|S|<3\rank(S)$. Bound each factor $1+1/r$ by a constant
+times $1+\sum_{q\ge0}2^q\ind_{\{r\le 2^{-q}\}}$. In a term of the
+expansion take a greedy forest in decreasing order of $q$. Integrating
+from its leaves costs at most $C\prod_{\rm forest}2^{-3q}$, even with
+the shifts. Each successive difference of ordered exponents in
+the resulting sum has coefficient $|S|-3\rank(S)\le-1$ in the
+power of two, for the corresponding prefix $S$. This proves the
+assertion by geometric summation.
+
+Divide by the coarse weight of the tested edge. There remains at
+most the integral of
+\[
+ C e^{|y|}(1+|y|)(1+1/|y|)^\beta
+       \int_0^u e^{-t}k_t(y)\,dt
+\]
+over $y$, with $\beta=0$ for a single edge and $\beta=1$ for a pair.
+Indeed the ratio of the reciprocal coarse weight to
+$e^{|y|}(1+|y|)$ is bounded. Substitution $y=\sqrt t\,z$ gives
+$O(\int_0^u t^{-\beta/2}dt)$. For~\eqref{eq:joint}, the parallel
+factor with $t_{i'}\ge v$ costs at most $C/\sqrt v$ times its
+coarse weight. Use the full $G$ when $|y|\ge1$, and integrate
+$t^{-3/2}$ from $v$ otherwise. The spatial estimate follows by using
+$G(y)\ind_{\{|y|\le z\}}$ for the test. All estimates hold on
+every product of cubes and hence after summing.
+\end{proof}
+
+\begin{corollary}\label{cor:moment}
+Let $R_u$ count the parameters $t_i\le u$. For fixed $B>0$,
+\begin{equation}\label{eq:R}
+ \E_{\mu_K}e^{B R_u}
+       \le \exp(C_B(ju+d_K\sqrt u)).
+\end{equation}
+With a test event from Lemma~\ref{lem:short} inserted on the left,
+the right side can be multiplied by a constant times its displayed
+probability bound. For some $\beta>0$ one also has
+\begin{equation}\label{eq:spatialshort}
+ \E \exp\left(\beta\sum_i \log^+(\delta/r_i)\right)
+                \le \exp(C j\delta),\qquad 0<\delta\le1 .
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Color edges with a bounded number $q$ of colors so the vertex sets
+used in Lemma~\ref{lem:short} for a color are disjoint. Greedy
+coloring suffices by the degree bound. Within a color the estimates
+iterate by conditioning, since the other tests use only outside
+positions and disjoint parameters. One can change the pin at each
+step. Apply H\"older with exponent $q$ across colors and use
+$e^{qB\ind_E}=1+(e^{qB}-1)\ind_E$ to obtain~\eqref{eq:R}.
+For an inserted test discard at bounded cost the factors whose edges
+meet its selected set and condition on all the others first.
+For~\eqref{eq:spatialshort}, choose $q\beta<1$. Integration of the
+conditional small-distance bound gives
+$\E[\max(1,(\delta/r_i)^{q\beta})]\le1+C\delta$ with the same
+conditioning, and the argument applies again.
+\end{proof}
+
+Write $y=mx$ for $x\sim\nu_K$ and put $\lambda=j/m$.
+For $\lambda$ sufficiently small the following consequences will be
+used. For single edges assign $\theta_i=1$ and for paired edges
+$\theta_i=1/2$. For each edge,
+\begin{equation}\label{eq:w}
+ \E_{\nu_K}\log(1+C w_i(y))=O_C(\lambda^{\theta_i}).
+\end{equation}
+On the region $\mathcal G_M$ where all parallel pairs have
+$y_i+y_{i'}>M$ with $M\ge1$, $M\lambda$ sufficiently small, a
+paired edge satisfies
+\begin{align}
+ \E_{\nu_K}\big[\ind_{\mathcal G_M}w_i(y)\big]
+                      &\le C\sqrt{\lambda/M},\label{eq:wcut}\\
+ \Pp_{\nu_K}(y_i\le2,\ y_{i'}\ge M/2)
+                      &\le C\sqrt{\lambda/M}.\label{eq:tcut}
+\end{align}
+A single edge has $\E_{\nu_K}w_i(y)\le C\lambda$ without a cutoff.
+
+To verify these, pass first to $\mu_K$, restricting $T$ to
+$[c_1 j,c_2 j]$ for positive absolute constants such that this costs
+only a bounded factor in expectation. This follows from independence
+and the gamma law, for instance by Chebyshev for large $j$ and
+positivity for the remaining values. On that event
+$w_i(y)=(T/m)w_i(t)$, and tests at $y$-scale $M$ or 1 transfer to
+tests at $t$-scale $M\lambda$ or $\lambda$. For the marginal density
+$f_i$ of $t_i$, also allowing restriction on other coordinates,
+differentiation at $s>0$ gives
+\[
+ \E_{\mu_K}\left[\ind_{\{t_i\ge s\}} w_i(t)\right]
+     \le (2/3) f_i(s) .
+\]
+The same restriction is understood on the left. This follows by
+integrating the density derivative, and $f_i$ is nonincreasing,
+so $f_i(s)\le \Pp(t_i\le s)/s$. Thus singles have bounded mean
+$w_i(t)$. For a pair use $w_i(t)\le1/t_i$ and~\eqref{eq:pair}
+for~\eqref{eq:w}, by integrating the tail of the logarithm.
+For~\eqref{eq:wcut}, either $t_i\ge c_1 M\lambda/2$ or its mate
+exceeds this value. Use the density bound at this threshold in the
+first case. In the second, let $s\downarrow0$ with the restriction
+on the mate and apply~\eqref{eq:joint}. Equation~\eqref{eq:tcut}
+is immediate from that same test. For~\eqref{eq:R} applied to
+$R=\#\{i:y_i\le 2\}$ use the comparison on $e^{BR}-1$.
+It gives $\E_{\nu_K} e^{BR}\le\exp(C_B(j\lambda+d_K\sqrt\lambda))$,
+since $1+C(e^u-1)\le e^{Cu}$ for $C\ge1$. The inserted-test bounds
+transfer as well.
+
+For the three parallel edges at $j=1$ count all three unordered pairs
+and use $d_K=3$. The same simplex estimates hold, with the event
+in~\eqref{eq:tcut} requiring \emph{both} other edges at least $M/2$.
+To see this, take a largest coordinate of $x$ and put $s$ equal
+to the sum of the other two. Then $s/3\le\Psi_K(x)\le 2s$,
+$w_i(y)\le3/(ms)$ and integration in the smaller coordinates has
+area element $s\,ds\,du$, $0<u<1$ the splitting fraction.
+The chance $y_i\le 2$ at a given $s$ costs at most a constant
+times $\min(1,2/(ms))$ in $u$. Integrating gives the claims,
+using $s>M/m$ on $\mathcal G_M$.
+
+\section{Counting with finitely many spatial types}\label{sec:types}
+
+Two uses of the configuration model require a count with a prescribed
+edge distribution between types. This section proves the counting
+facts, including the cost of the 2-connectivity condition.
+
+Take finitely many vertex types. With $v$ vertices, $e$ edges and
+$b=e/v$, let $p_{ir}$ be the fraction of vertices of type $i$ and
+degree $r$, $r\ge2$. Write $\rho_i=\sum_r p_{ir}$. The symmetric law
+$q_{ik}$ on ordered pairs of types gives the proportion of the $2e$
+oriented edges of type $(i,k)$. It has marginal
+\begin{equation}\label{eq:stubs}
+ \sigma_i=\sum_k q_{ik}=(2b)^{-1}\sum_r r p_{ir}.
+\end{equation}
+Write $H(p)=-\sum p\log p$ and
+$\KL(q\mid q')=\sum q\log(q/q')$ with zero terms omitted.
+The number of pairings of stubs at prescribed vertices with those
+degrees, types and edge counts is
+\begin{equation}\label{eq:pairings}
+ \frac{\prod_i(2e\sigma_i)!}
+ {\prod_{i<k}(2e q_{ik})!\prod_i 2^{e q_{ii}}(e q_{ii})!}.
+\end{equation}
+Partition the stubs at each type by destination and match the groups.
+For $b$ in a compact subset of $[1,\infty)$ this equals
+\[
+ (2e-1)!!\,\exp\{-e\KL(q\mid\sigma\otimes\sigma)+o(v)\}.
+\]
+All counts here are integral. For fixed types the error is uniform
+including zero entries by Stirling's formula. Assigning the types
+and degrees to labels gives $\exp(v H(p)+o(v))$ possibilities.
+The number of occupied degree classes is $O(\sqrt v)$ per type,
+so these Stirling errors are $O(\sqrt v\log v)$ even with growing
+degrees. There are $\exp(o(v))$ choices for the arrays, by listing
+the occupied degrees and their counts.
+
+\begin{lemma}\label{lem:types}
+Suppose the degrees lie in $[2,\Delta]$ with fixed $\Delta$ and the
+arrays converge. Each type has a positive limiting density of
+vertices of degree at least three, and the support of the limiting
+$q$ connects the types. Choose a uniform pairing as in
+\eqref{eq:pairings}.
+\begin{enumerate}
+\item For cubic degrees, a fraction bounded below by a positive
+constant of pairings are connected and bridgeless.
+\item In general, with probability bounded below, deletion of
+$O(\log v)$ vertices and $O(\log v)$ edges leaves a simple
+2-connected graph. If the numbers deleted are $r_0$ vertices and
+$s_0$ edges, then $s_0\ge r_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First, with probability tending to one no set of between $\eps v$
+and $(1-\eps)v$ vertices has at most $\Delta$ edges to its complement,
+for any fixed $\eps>0$. For a proposed set let $z_{ir}$ be its
+fraction in class $(i,r)$ and $t_i$ its fraction of the stubs of
+type $i$. Write $h$ for binary entropy. The log count of such sets
+is at most
+\[
+ v\sum p_{ir} h(z_{ir})
+ \ \le\ \tfrac v2\sum r p_{ir} h(z_{ir})
+ \ \le\ e\sum_i\sigma_i h(t_i).
+\]
+View the pairs as slots of prescribed endpoint types and randomly
+assign stubs to slots within each type. The denominator counting
+the induced binary membership patterns on slots has logarithm
+$2e\sum\sigma_i h(t_i)+O(\log v)$. For the numerator choose
+any crossing slots and their orientations at polynomial cost.
+The monochromatic slots of each unordered type pair can be colored
+in at most the exponential of their number times the entropy of
+their selected fraction. Summing the exponents gives at most
+$e\sum\sigma_i h(t_i)+o(v)$ by concavity, assigning half of each
+slot's entropy to either end. The fractions have polynomially many
+choices. Equality in the limiting exponent bounds would force,
+at each type, all positive degree classes to have the same selected
+fraction, and this fraction to be zero or one since some degree
+exceeds two. A positive limiting edge count between types forces
+these extreme choices to agree. This contradicts the size restriction.
+Compactness of the finite arrays thus supplies a strict exponential
+gap and proves the claim.
+
+Call vertices of degree at least three high. Pair the high stubs
+by following paths of degree-two vertices, leaving aside components
+that are cycles of degree-two vertices. This gives a random kernel
+on the high vertices. Its law is invariant under permutations of
+high stubs within each type. For any $k\le c_0 v$ disjoint prescribed
+stub pairs in the kernel, their probability of occurrence is at most
+$(C/v)^k$. Indeed, after exposing each prescribed pair there are
+still linearly many exchangeable candidate stubs of the target type,
+for sufficiently small $c_0>0$. The identical bound holds for
+the original pairing.
+
+The longest degree-two path or isolated cycle has length $O(\log v)$
+with probability tending to one. In an exploration of at most
+$c_0 v$ steps, conditional on any next type, a fixed positive
+fraction of its available stubs is high. Thus the continuation
+probability is bounded away from one. The chance of closing to
+a particular initial stub at a step is $O(1/v)$. Summing a geometric
+bound on closure at each step, the expected number of vertices on
+isolated degree-two cycles is bounded. The expected numbers of kernel
+loops and of pairs of parallel kernel edges are bounded by the
+prescribed-pair estimate.
+
+Consider a set of $r$ high vertices, $1\le r\le\eps v$, with $d$
+stubs, $3r\le d\le\Delta r$. Suppose all its $k$ outgoing kernel
+edges have the same outside endpoint, $1\le k\le\Delta$. The expected
+number of such sets, for fixed $r,d,k$, is at most
+\[
+ \binom vr\,v(Cr)^k (Cr)^{(d-k)/2}(C/v)^{(d+k)/2}
+ \le v\,[C'\sqrt{r/v}]^r(C'r/v)^{k/2}.
+\]
+Choose the endpoint and crossing stubs, then pair the rest internally.
+For $k=0$ the bound holds without the leading $v$. Take $\eps$
+sufficiently small for the prescribed-pair estimate and the geometric
+decay of these bounds. Summing over $r\ge2$ gives $o(1)$, for example
+by treating $r\le C''\log v$ and its complement separately with
+$C''$ large. For $r=1$, $k=0$ the bound is $o(1)$ and for $r=1$,
+$k\ge1$ the sum is bounded. For cubic degrees a singleton with just
+one outside neighbor requires a loop or three edges to that neighbor,
+the latter event having probability $o(1)$.
+Sets with both sides larger than $\eps v$ are excluded by the first
+part of the proof. Expand the kernel paths, placing each crossing
+path on one side of its cut, to obtain a cut of the same size in
+the original graph.
+
+It follows that the kernel is connected with high probability.
+On deletion of any vertex there can only be one large component
+and isolated singletons, since the degree is bounded. The singletons
+are precisely vertices with only one distinct neighbor other than
+themselves. Delete all such vertices. They lie outside paths between
+remaining vertices, even after any one further deletion. Removing
+loops and retaining one edge per parallel class therefore gives
+a simple 2-connected graph on the remaining high vertices. Restore
+the paths for its retained edges. With probability bounded below
+only boundedly many kernel vertices and edges were deleted, and only
+$O(\log v)$ original vertices and edges in total, by the bounds above
+and Markov's inequality. Each deleted path costs one more edge than
+the number of its internal vertices. There are at least as many
+deleted kernel edges as deleted high vertices by connectivity.
+The isolated cycles cost equal numbers of vertices and edges.
+
+For cubic degrees the probability of no loops is bounded below.
+Indeed there are $3v\rho_i$ candidate within-vertex pairs of stubs
+of type $i$, and a specified pair has probability
+$2e q_{ii}/((2e\sigma_i)(2e\sigma_i-1))$. For any fixed number of
+disjoint pairs of given types the same successive factors apply,
+decreasing the relevant within-type edge count by one and the
+corresponding stub count by two each time. Overlapping candidates
+cannot both occur. Thus all fixed factorial moments tend to those
+of a Poisson variable with the limiting mean, which is finite.
+This proves the cubic claim since a connected cubic graph without
+a cut vertex is bridgeless here.
+\end{proof}
+
+\subsection{A variational formula for the hard cutoff}\label{sec:linear}
+
+Take a finite collection of disjoint half-open cubes of equal side
+on a grid in $\R^3$. Put $v_i=\vol(C_i)/V$. Use arrays $p,q$ as
+in~\eqref{eq:stubs} with finite degree support and with $q_{ik}$
+positive only if \emph{all} distances between the closures of $C_i,C_k$
+are strictly below one. For real $b>1$ define
+\begin{align}
+ \ff(b)&=\sup\left\{H(p)+\sum_i \rho_i\log v_i
+            -\sum_{ir}p_{ir}\log(r!)
+            - b\KL(q\mid\sigma\otimes\sigma)\right\},\label{eq:typevar}\\
+ P(b)&=\ff(b)+2b(\log(2b)-1),\qquad P(1)=\log2-2 .\label{eq:rate}
+\end{align}
+The supremum runs over the grids, cells and arrays with mean
+degree $2b$. There are feasible choices already on a single small cube.
+
+\begin{proposition}\label{prop:linear}
+If $m/n\to b>1$ finite, then $\log F(n,m)/n\to P(b)$.
+\end{proposition}
+
+\begin{proof}
+Work first at the scale
+\[
+ \frac{1}{n}\log\frac{n! A(n,m)}{(n-1)(2m-1)!!}.
+\]
+Stirling's formula shows that conversion to $\log F/n$ adds
+$2b(\log(2b)-1)+o(1)$.
+
+For a lower bound, any fixed system in~\eqref{eq:typevar} may be
+perturbed at arbitrarily small cost to have a connected type support,
+positive diagonal entries and positive mass at degrees two and three
+for each type. Subdivide the cells if necessary, distributing
+their mass and the two ends of each edge uniformly and independently
+over the smaller cells. This preserves the functional. Add finitely
+many grid cells along connecting paths with allowed neighbor pairs.
+Mix the arrays with a small amount of a system with a common degree
+law at the types, of mean $2b$ and positive at two and three and
+some larger degree, and positive vertex fractions. Its edge law can
+place small symmetric masses along the paths and use the diagonal
+for the remaining marginals. The degree and edge constraints are
+linear at fixed $b$. Continuity on these finite arrays gives the
+assertion.
+
+Round edge counts to the desired total $m$ and type populations to
+$n$ with errors $o(n)$. Round the degree counts above three at each
+type. The counts at degrees two and three can then meet both the
+type population and its stub total exactly with errors $o(n)$.
+By~\eqref{eq:pairings} and Lemma~\ref{lem:types} a positive
+fraction of pairings admit the indicated deletion. Place the deleted
+labels back by subdividing a retained edge within a fixed type using
+all of them, assigning them that type. Add the remaining
+$s_0-r_0$ edges among nonadjacent vertices of the same type.
+There are linearly many retained edges and quadratically many possible
+pairs there. This restores the sizes while preserving 2-connectivity
+and all distance conditions on occupied pairs of cells.
+
+An image with its types has at most
+$\exp(O(\log^2 n))\prod_{ir}(r!)^{n p_{ir}}$ preimages.
+One can record the exceptional labels, original types and changed
+edges including ends of removed paths in $O(\log n)$ choices of
+labels and types, then assign the stubs at each vertex. Changes in
+the type volume factors cost $\exp(O(\log n))$. To use the spatial
+lower bound, integrate all positions in the specified cubes. Different
+type assignments have disjoint domains, and a bounded volume for the
+root, independent of $n$, relates this integral to the pinned one
+by translation. The count and volume terms give the lower
+bound~\eqref{eq:typevar}. In particular the supremum is finite by
+$F\le1$.
+
+For an upper bound project into a periodic cube of side $L>2$.
+For a connected graph and a fixed root, a Euclidean realization
+has a unique lift from its image, by following a spanning tree and
+using uniqueness of edge displacements of norm below one. The
+projection preserves volume on each translate of the box, so the
+periodic integral dominates the Euclidean one. Unpinning on the
+torus costs a fixed factor. Partition into cubes of side $h$ with
+$L/h$ integral and allow pairs having \emph{some} periodic separation
+below one. Count all pairings with minimum degree two, dividing
+by the product of the vertex degree factorials since that many realize
+a simple graph. By~\eqref{eq:pairings} the upper exponent is bounded
+by the supremum of the functional for this periodic grid.
+
+For clarity about the limiting arrays, on a fixed grid the entropy
+$H(p)$ is bounded by the log number of cells plus the entropy bound
+for a nonnegative integer of bounded mean (compare with a geometric
+law). In a sequence with the functional bounded below,
+$\sum p_{ir}\log(r!)$ is bounded. The degrees are therefore uniformly
+integrable, so any subsequential limits retain the marginals and mean.
+The combined degree term $H(p)-\sum p_{ir}\log(r!)$ is upper
+semicontinuous by relative entropy with respect to mass proportional
+to $1/r!$. On finite edge arrays $\KL(q\mid\sigma\otimes\sigma)
+=2H(\sigma)-H(q)$ is continuous. The limiting degree law can be
+approximated by finite ones with the same mean in every cell.
+Replace each tail by its mass on the adjacent integers bracketing
+its conditional mean. The factorial cost can only decrease by
+convexity, and the entropy loss tends to zero. This justifies the
+upper bound for the limiting $b$.
+
+Choose a cut of the torus along grid faces, shifting the origin
+uniformly among grid corners. An allowed pair of centers has periodic
+distance at most $1+\sqrt3 h$. The expected mass of pairs using a
+wrap across the cut is $O((1+h)/L)$. Take a cut with at most that
+mass $\xi$ and move each such ordered mass from $(i,k)$ to $(i,i)$.
+The law stays symmetric with the same marginals. Its entropy loss is
+at most $h_2(\xi)+\xi\log((L/h)^3)$, where $h_2$ is binary entropy,
+by recording a flag and the lost endpoint. Shrink the resulting
+configuration by $1/(1+3\sqrt3 h)$ so all allowed pairs meet the
+strict Euclidean requirement, at cost $3\log(1+3\sqrt3 h)$.
+Let $L\to\infty$ at fixed small $h$ and then $h\downarrow0$.
+This gives the matching upper bound.
+\end{proof}
+
+\section{The cubic amplitudes}\label{sec:cubic}
+
+We prove Theorem~\ref{thm:ratio}. The consecutive-ratio assertion
+needs more than the size of $\log W_j$. We first find the spatial
+distribution relevant to inserting an edge. The argument also
+controls parallel pairs in the weighted kernel law.
+
+\subsection{A spatial variational principle}
+
+Take $v=2j$, $e=3j$ and give $K\in\kk_j$ probability
+$I_K/(W_j|\Aut K|)$. Given $K$, take positions distributed by the
+integrand of~\eqref{eq:G}, normalized with one vertex pinned.
+For an edge use both directions with equal weight. Denote the
+empirical probability law of the two endpoint positions by $\pi_v$,
+with vertex marginal $\rho_v$. Define
+\[
+ Z_v^*=\frac{(4\pi)^{-3(j+1)/2} W_j}
+                    {(3v-1)!!/(v!\,6^v)} .
+\]
+This is the uniform pairing average of the pinned $G$ integral on
+connected bridgeless graphs, zero elsewhere. Indeed the number of
+representations of a kernel with labels and assigned stubs is
+$v!6^v/|\Aut K|$. Loops cannot occur.
+
+\begin{lemma}\label{lem:spatial}
+One has
+\begin{equation}\label{eq:rootlimit}
+ \lim_{v\to\infty,\ v\ {\rm even}} v^{-1}\log Z_v^*
+                   =\tfrac32\log\Lambda.
+\end{equation}
+For each $\eps>0$ there is $\delta>0$ such that with probability
+tending to one every set with between $\eps v$ and $(1-\eps)v$
+vertices has at least $\delta v$ edges to its complement.
+\end{lemma}
+
+\begin{proof}
+Use finite position cells, with volumes in ordinary Lebesgue measure
+here. Given vertex and oriented edge probabilities $\rho,q$ on
+these cells with both edge marginals $\rho$, and positive symmetric
+cell weights $U_{ik}$, the logarithmic exponent per vertex is
+\begin{align}
+ J&=H(\rho)+\sum_i\rho_i\log\vol(C_i)
+          -\tfrac32\KL(q\mid \rho\otimes\rho)
+          +\tfrac32\sum q_{ik}\log U_{ik} \notag\\
+  &=\tfrac32\int \pi(x,y)\log\frac{U(x,y) f(x) f(y)}{\pi(x,y)}
+                      \,d^3x\,d^3y .\label{eq:J}
+\end{align}
+In the integral $\rho$ and $q$ are spread uniformly on cells and
+cell pairs with densities denoted by $\rho(x)$ and $\pi(x,y)$,
+$f=\rho^{2/3}$ and $U$ is constant on cell pairs. Thus
+$\|f\|_{3/2}=1$. The first line follows from~\eqref{eq:pairings}
+with all degrees three. It gives an upper exponent using upper cell
+weights. Lower weights give a lower exponent for fixed arrays with
+positive entries, by Lemma~\ref{lem:types}. To round, choose the
+type sizes first. Round counts across distinct types and correct
+the parity of the remaining stub totals by pairing types with odd
+remainders and increasing their mutual counts by one. Fill the
+rest with diagonal edges. All changes are bounded for fixed positive
+arrays.
+
+For a lower bound take a nonnegative step function $f_0$ on a
+bounded grid region with $\|f_0\|_{3/2}=1$, deleting cells of zero
+mass, and set $U$ equal to the infimum of $G(x-y)$ on each pair.
+Put $\pi=U f_0 f_0/\int U f_0 f_0$ and take its marginal $\rho$.
+Substitution in~\eqref{eq:J} gives
+\[
+ J=\tfrac32\log\int U f_0 f_0+
+                     2\KL(\rho\mid f_0^{3/2}) .
+\]
+Unpinning in a bounded region costs only a fixed factor as before.
+Grid refinement and then $L^{3/2}$ approximation, using Young's
+inequality, give the lower bound of~\eqref{eq:rootlimit}.
+
+For the upper bound the singularity at zero must be handled before
+partitioning. Fix $\zeta>0$ and take a small $s>0$. Replacing $G(r)$
+by $G_s(r)=G(\max(r,s))$ costs in log weight at most
+$es+\sum_i\log^+(s/r_i)$. By~\eqref{eq:spatialshort}, uniformly
+in $K$, the fraction of the integral on which the cost exceeds
+$\zeta v$ is exponentially small for sufficiently small $s$.
+On the rest use a torus of side $L$ and periodize $G_s$ by summing
+over its lattice translates. For a connected graph the pinned
+integral is bounded above by the integral of the product of these
+periodized kernels. In fact a consistent assignment of vertex lifts,
+with the root fixed, specifies a unique collection of edge lifts.
+Dropping the consistency condition allows all independent edge
+lifts. This bound also holds with restrictions on the projected
+positions. To free the root one may average over all translations
+on the torus. For translation-invariant events this gives only
+a factor $L^{-3}$.
+
+At fixed $s,L$, take upper cell weights on a fine torus grid.
+The periodized function is positive and continuous, so the log error
+from this discretization can be made $\le\zeta v$. Write $G^{(L)}$
+for the periodization of the full kernel. Replacing the cut-off
+kernel in the integral in~\eqref{eq:J} by $G^{(L)}$ thus gives
+the upper exponent, up to the stated errors. It can be written as
+\begin{equation}\label{eq:gap}
+ \tfrac32\left[\log E_L(f)-
+        \KL\left(\pi\ \middle|\ G^{(L)}(x-y)f(x)f(y)/E_L(f)\right)\right],
+ \qquad E_L(f)=\int f(G^{(L)}*f).
+\end{equation}
+
+Uniformly in $f\ge0$ of norm one on the torus,
+$E_L(f)\le\Lambda+o_L(1)$. To prove this, the periodization of the
+part $|x|>R$ has $L^{3/2}$ norm tending to zero uniformly for
+$L\ge1$ as $R\to\infty$. Indeed for $R\ge1$ it is bounded by
+$C e^{-R/2}$ times the periodization of $e^{-|x|/2}$, uniformly
+bounded in both $L^1$ and $L^\infty$. Its energy contribution is
+small by Young's inequality. Cut the torus at a random translate
+of the fundamental box. A displacement of length at most $R$
+remains unwrapped with probability at least $1-3R/L$. On unwrapping
+and extending $f$ by zero the Euclidean energy is at most $\Lambda$.
+Take $L\to\infty$ and then $R\to\infty$. This proves the assertion.
+There are subexponentially many arrays at each fixed grid. Taking
+$L$ large and $\zeta$ small proves~\eqref{eq:rootlimit}.
+
+To bound a sparse cut, include a binary vertex color in the types and
+discount crossing edge weights by a fixed $0<z<1$. Counting a
+witness by this method costs at most $z^{-\delta v}$ for cuts of
+size at most $\delta v$. The exceptional set from the singularity
+cutoff may be discarded \emph{before} counting witnesses, since its
+total probability is small. In~\eqref{eq:gap} the energy has two
+diagonal terms and two discounted cross terms. If the color masses
+are $u,1-u$, the diagonal terms are bounded by
+\[
+  (\Lambda+o_L(1))\big(u^{4/3}+(1-u)^{4/3}\big)
+\]
+and the cross terms by $C z$ by Young's inequality. Choose $z$
+small at fixed $\eps$, then the exponent losses from $\zeta$, the
+grid, $\delta|\log z|$ and periodization small. There is a strict
+gap below~\eqref{eq:rootlimit} for $\eps\le u\le1-\eps$. This
+proves the cut claim.
+\end{proof}
+
+\subsection{The insertion observable}
+
+For $X=(x,x')$, $Y=(y,y')$ define
+\[
+ H_X(u)=\frac{G(x-u)G(x'-u)}{G(x-x')},\qquad
+ D_*(X,Y)=\int H_X(u)G(u-w)H_Y(w)\,d^3u\,d^3w .
+\]
+Use zero for a zero-length pair. Subdivision of each of two distinct
+edges once and addition of an edge between the subdivision points
+changes the spatial integral by the expectation of $D_*$.
+Writing $r=|x-x'|$ and $s=|y-y'|$, one has
+\begin{equation}\label{eq:inbound}
+ \|H_X\|_1=r/2,\qquad \|G*H_X\|_\infty\le C,\qquad
+                D_*(X,Y)\le C\min(r,s).
+\end{equation}
+The first identity follows by convolution of the heat kernels
+in~\eqref{eq:G} and differentiation of the mass parameter in
+$e^{-\sqrt a r}/(4\pi r)$ at $a=1$. The second follows from
+$H_X(u)\le (|x-u|^{-1}+|x'-u|^{-1})/(4\pi)$ by the triangle
+inequality, since convolution of $G$ with $1/|\cdot|$ is bounded
+(split at radius one and use Cauchy--Schwarz). Also $H_X$ is
+continuous as a function of $X$ into $L^1$, by almost everywhere
+convergence and convergence of its integral. Thus $D_*$ is continuous
+including at coincidences.
+
+\begin{lemma}\label{lem:insert}
+Under the cubic law of Lemma~\ref{lem:spatial},
+\begin{equation}\label{eq:Dlimit}
+ \E \int D_*(X,Y)\,d\pi_v(X)\,d\pi_v(Y)
+                       \longrightarrow \Lambda^3.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First, the random empirical mean $\int |x-x'|\,d\pi_v(x,x')$ is
+bounded in all fixed moments. In~\eqref{eq:G} replacing $e^{-r}$ by $e^{-a r}$
+scales the integral by $a^{e-3(v-1)}$ by change of variables.
+Thus $\sum r_i$ is gamma with shape $3(v-1)-e=3j-3$ and rate one.
+In particular $\sum r_i\le C v$ with high probability for some
+fixed $C$. After translation, the empirical vertex measures are
+tight in probability in the following concrete sense. For each
+fixed $0<\eps<1/3$, with probability tending to one a cube of fixed
+side $R_\eps$ contains mass at least $1-\eps$. Indeed a random
+translate of a grid of that side separates at most
+$3\sum r_i/R_\eps$ edges in expectation. Some translate has a cut
+count below $\delta v$ for $\delta$ from Lemma~\ref{lem:spatial}.
+Unless one cell has mass at least $1-\eps$, a union of cells has
+mass between $\eps$ and $1-\eps$, by collecting small cells until
+first reaching $\eps$ if necessary. This contradicts the cut bound.
+One can center at a cube containing more than $3/4$ of the mass,
+since every subsequent cube containing more than $3/4$ meets it.
+
+We detail the passage from the finite grids to the Euclidean
+variational problem. For any fixed accuracy $\theta>0$, take the
+log errors of the preceding proof less than $\theta/10$ each and
+$L$ large enough that $\log\sup_f E_L(f)<\log\Lambda+\theta/10$.
+With probability tending to one, for a random common translation
+and projection onto this torus the spread densities of the empirical
+arrays satisfy
+\begin{equation}\label{eq:near}
+ \log E_L(f)\ge\log\Lambda-\theta,\qquad
+ \KL\left(\pi\ \middle|\ G^{(L)} f f/E_L(f)\right)\le\theta .
+\end{equation}
+In fact count the failing arrays in the upper bound leading to
+\eqref{eq:gap}. After discarding the singularity exception as there,
+their total log weight per vertex has a strict gap below
+\eqref{eq:rootlimit}. The random translation permits unpinning with
+the cell restriction still imposed. The density $\pi$ denotes
+spreading the two endpoints independently within their cells.
+
+Take $\theta\downarrow0$, $L\to\infty$ and grid mesh tending to zero
+sufficiently slowly that~\eqref{eq:near} holds with high probability.
+The same diagonal choice ensures the cube conclusion above for
+an increasing list of $\eps$ tending to zero. Explicitly, impose
+the first $k$ cube tests and the grid test at $\theta=1/k$ beyond
+a threshold where their joint failure probability is at most $1/k$,
+and let $k$ increase at these thresholds. It suffices to examine
+any deterministic sequence passing these tests and $\sum r_i\le C v$.
+Translate the original positions to the centers just described and
+make the corresponding torus translation of the spread measures.
+Represent the latter on $[-L/2,L/2)^3$ and extend by zero. The
+original and spread pair measures are tight and have the same
+subsequential weak limits along any common convergent subsequence.
+Indeed a pair in any fixed bounded region is changed by at most a
+mesh diameter per endpoint after these translations for large $L$,
+and the mass outside such regions can be made arbitrarily small.
+
+The extended $f$ satisfy $\|f\|_{3/2}=1$ and $f^{3/2}$ is tight.
+On bounded sets $G^{(L)}(x-y)-G(x-y)$ tends uniformly to zero after
+canceling the common singularity. The remaining contribution to
+the difference of the two energies is arbitrarily small by tightness
+and the uniform Young bounds on the kernels. Thus
+$E(f)=\int f(G*f)\to\Lambda$, and by~\eqref{eq:near} and Pinsker's
+inequality the pair measures with density
+\[
+ \pi'(x,y)=G(x-y) f(x) f(y)/E(f)
+\]
+differ from the spread pair measures by $o(1)$ in total variation.
+The mean length under $\pi'$ is bounded by
+$\||\cdot|G\|_{3/2}/E(f)$. For any of the original and $\pi'$ laws,
+the contribution to the double integral of $D_*$ from $r>R$ or
+$s>R$ is at most $C(\E r)^2/R$ by~\eqref{eq:inbound} and independence
+of the two draws. Continuity and tightness therefore allow replacing
+the original law by $\pi'$ in that integral up to $o(1)$.
+
+Put $u=G*f$. Positivity of the quadratic form of $G$ follows from
+the heat representation by splitting the time in half. Cauchy--Schwarz
+in this form and duality give $\|u\|_3\le\Lambda$.
+Since $\int fu\to\Lambda$, one has
+$\|u-\Lambda f^{1/2}\|_3\to0$. For instance integrate
+$(a-b)^2(a+2b)=a^3+2b^3-3ab^2\ge |a-b|^3$
+for $a=u/\Lambda$, $b=f^{1/2}$. Consequently
+\[
+ \int D_*\,d\pi'\,d\pi'=
+       \frac{\int u^2(G*u^2)}{E(f)^2}
+          \ \longrightarrow\ \Lambda^3
+\]
+by cancellation of the original two edge kernels and continuity of
+the form on $L^{3/2}$. This proves convergence in probability.
+The moment bound for total length and~\eqref{eq:inbound} imply
+uniform integrability and give~\eqref{eq:Dlimit}.
+\end{proof}
+
+\subsection{Marked edges and bridges}
+
+For a kernel $K$ call an edge removable if its deletion leaves a
+connected bridgeless graph. Write $r(K)$ for the number of removable
+single edges. We use expectations over kernels with weights
+$I_K/|\Aut K|$ normalized by $W_j$. The insertion producing $D_*$
+has a unique inverse given a removable single edge. Delete that edge
+and suppress the two resulting degree-two vertices. They are
+nonadjacent after deletion, and suppression preserves bridgelessness.
+The other two neighbors of either must be distinct, since otherwise
+there would be a bridge after deletion. The two new edges are
+distinct objects, possibly parallel. The reverse construction chooses
+an unordered pair of distinct edges, subdivides each once, and
+joins the subdivision vertices. Isomorphisms preserving these marks
+correspond bijectively in the two descriptions. Thus by
+orbit-stabilizer and~\eqref{eq:G}, for $j\ge3$,
+\begin{equation}\label{eq:insert}
+ W_j\,\E_j r(K)=(4\pi)^{3/2}W_{j-1}\,
+       \E_{j-1}\sum_{\{i,k\}} D_*(X_i,X_k),
+\end{equation}
+where $X_i$ is the endpoint pair of edge $i$. Both drawing directions
+give the same value. Lemma~\ref{lem:insert} and~\eqref{eq:inbound}
+show that the last expectation is asymptotic to
+$\tfrac12(3(j-1))^2\Lambda^3$, the diagonal being $O(j)$.
+In particular $W_j/W_{j-1}\ge c_2 j$ for some $c_2>0$.
+
+A marked parallel pair has a different reduction. Its two outgoing
+edges lead to distinct vertices, since a common one would leave a
+bridge. Replace the pair and the two outgoing edges by a marked
+edge on the remaining graph. This again produces a cubic bridgeless
+graph. The inverse replaces a marked edge by a path of three edges
+and doubles the middle one. The two-edge exchange contributes a
+factor $1/2$ in the weight. Write $a,b$ for the parallel lengths,
+$t$ for the sum of the two outgoing lengths and $K'$ for the reduced
+kernel. In a spanning tree using a member of the pair exactly the
+other member is omitted, and one can contract the used edge. The
+resulting degree-two vertex splits the marked edge. Thus
+\begin{equation}\label{eq:bubble}
+ \Psi_K\ \ge\ (a+b)\Psi_{K'} ,
+\end{equation}
+where $\Psi_{K'}$ uses $t$ on that edge. The contribution of trees
+using neither edge is $ab\,\partial_t\Psi_{K'}$ by deleting the two
+pendant edges in the graph with the pair removed. In particular the
+relative error in~\eqref{eq:bubble} is at most $(a+b)/t$.
+
+For $j\ge3$ this gives
+$I_K\le\sqrt\pi I_{K'}$, since splitting $t$ gives a factor $t$,
+the two parallel lengths integrate to $\Gamma(1/2)$ with the
+factor $(a+b)^{-3/2}$, and $\E_{\mu_{K'}} t\le1$. The latter follows
+by conditioning on all other lengths, since the exponential density
+is tilted by a nonincreasing function. Other parallel pairs remain
+pairs after the reduction. Therefore for $k\ge1$,
+\[
+ \E_j\binom{d_K}k\le
+ \frac{3(j-1)\sqrt\pi W_{j-1}}{2kW_j}
+                   \E_{j-1}\binom{d_K}{k-1}.
+\]
+The bounded case $j=2$ starts the induction. In particular for an
+absolute constant $C$,
+\begin{equation}\label{eq:double}
+ \E_j(1+z)^{d_K}\le e^{Cz},\qquad z\ge0 .
+\end{equation}
+
+We next count nonremovable edges. For $l\ge1$ let $s_l$ be the
+sum of~\eqref{eq:I} divided by automorphism orders for connected
+bridgeless diagrams of cycle rank $l$ with two distinct ordered
+vertices of degree two, all others cubic. The automorphisms fix
+the marked vertices. This is the zero-momentum Schwinger parameter
+definition in~\cite[p.~2, eq.~(2) and following]{mw}, with the labelled external
+legs understood. Indeed the two legs cannot be on the same vertex
+of a bridgeless cubic diagram of positive loop order. At $l=1$
+there are two parallel edges and $s_1=\sqrt\pi/2$. At $l=j+1$
+for $j\ge1$, suppressing the two marked vertices gives $K\in\kk_j$.
+The reverse operation places two ordered points in the interiors
+of edges of the metric graph, with total measure $(\sum t_i)^2$,
+including the two possible orders on the same edge. The points
+of coincidence have zero measure. The polynomial uses only the
+merged lengths on the subdivided paths. Thus
+\begin{equation}\label{eq:sL}
+ s_{j+1}=\Gamma(\alpha_j+2)\sum_{K\in\kk_j} C_K/|\Aut K|
+        =\Gamma(\alpha_j+2)\,a_j/c^{j+1}.
+\end{equation}
+This identity also holds at $j=0$ by the displayed value of $s_1$.
+In particular for $j\ge2$ one has $s_{j+1}=\alpha_j(\alpha_j+1)W_j$.
+
+Delete a nonremovable edge of a cubic bridgeless kernel and orient
+its two marks. Every bridge of the remaining graph separates the
+marks, since otherwise it was already a bridge. The bridgeless
+pieces joined by these bridges form a path. Each piece has two
+ordered degree-two vertices after cutting the bridges, with an
+end mark counting as one at either end. Indeed an isolated vertex
+in this decomposition could have only two incidences counting the
+removed edge, and an end mark incident to a bridge would force the
+same impossibility or an additional bridge. Equivalently, a nontrivial
+bridgeless piece has minimum internal degree two, so each missing
+incidence must be at a distinct vertex. The cycle ranks of the
+pieces are positive and sum to $j$.
+
+For a deleted length $s$ the full polynomial is the product of
+the piece polynomials times $s+R$, with $R$ the resistance between
+the two marks on the path. Each bridge lies in series, so $R$ is at least the length
+of any one bridge. Integrating $(s+R)^{-3/2}$ in $s$ costs
+at most $2 R^{-1/2}$. The bridge lengths then integrate with their
+exponential factors at cost at most $\sqrt\pi$. Reassembly from
+the ordered pieces has no free choices and preserves the marked
+symmetries. It follows that
+\begin{equation}\label{eq:bridges}
+ W_j\,\E_j[\#\text{ nonremovable edges}]
+ \le 2\sqrt\pi\sum_{\substack{l_1+\cdots+l_r=j\\ r\ge2,\ l_i\ge1}}
+                                       s_{l_1}\cdots s_{l_r}.
+\end{equation}
+Using the upper bound with oriented marks avoids a division by two.
+
+By~\eqref{eq:rootlimit}, Stirling's formula and~\eqref{eq:sL},
+\[
+ (s_j/j!)^{1/j}\longrightarrow \va.
+\]
+Here the pairing factor $(6j-1)!!/((2j)!\,6^{2j})$ has $j$th
+root asymptotic to $3j/(2\mathrm e)$. Also $s_{j-1}/s_j\le C/j$
+by~\eqref{eq:insert}. These facts imply
+$\sum_{i=1}^{j-1}s_i s_{j-i}=O(s_j/j)$.
+For $i\le\delta j$ use $s_i s_{j-i}/s_j\le C_1^i/\binom ji$,
+summing a geometric bound starting at $C_1/j$ for small $\delta$.
+Use symmetry at the other end and the root limit with Stirling's
+formula on the middle interval, which has an exponential gap.
+The same $O(s_j/j)$ estimate holds for the sum over all compositions
+of length at least two. Indeed the sum $T_j$ including the one-part
+term satisfies $T_j=s_j+\sum_{i<j}s_i T_{j-i}$, with $i\ge1$.
+Induction gives bounded $T_j/s_j$ by starting where the convolution
+ratio is below $1/2$, and substitution gives the claim.
+
+Since $s_j/j=O(W_j)$, equations~\eqref{eq:bridges}
+and~\eqref{eq:double} give $\E_j r(K)=3j-O(1)$. Returning
+to~\eqref{eq:insert} yields
+\[
+ W_j/(j W_{j-1})\longrightarrow \va .
+\]
+Equations~\eqref{eq:aj}, \eqref{eq:I}, \eqref{eq:sL} and Stirling's
+formula prove Theorem~\ref{thm:ratio}.
+
+\subsection{Interpretation in the field theory}
+
+The variational constant agrees with the action parameter
+in~\cite[eqs.~(7)--(8)]{mw}. Here are details to specify the
+normalization. By duality for the $H^1(\R^3)$ norm
+$\|u\|_{H^1}^2=\int (|\nabla u|^2+|u|^2)$ and the resolvent
+$(-\Delta+1)^{-1}$, one has
+\[
+ \Lambda=\sup_{u\ne0}\|u\|_3^2/\|u\|_{H^1}^2.
+\]
+Indeed the squared dual norm of $f$ is $\int f(G*f)$.
+A maximizer exists by symmetric decreasing rearrangement and compactness.
+For completeness, a radial decreasing maximizing sequence of unit
+$H^1$ norm has $|u(r)|\le C r^{-3/2}$ by its $L^2$ bound. This
+gives a uniform $L^3$ tail, and local compact embedding gives strong
+$L^3$ convergence along a subsequence. The Euler equation after a
+constant rescaling is $-\Delta Q+Q=Q^2$. The solution is positive
+by the Green representation and smooth by elliptic regularity.
+It is the positive decaying radial solution by Kwong's
+theorem~\cite{kwong}. Multiplication by $Q$ gives
+$\int Q^3=\Lambda^{-3}$. For the cubic action in the convention
+$\psi=-2Q$ the nonzero saddle has
+\[
+ S_0=\tfrac12\|\psi\|_{H^1}^2+\tfrac16\int\psi^3
+        =\tfrac23\Lambda^{-3},\qquad
+ \va=(4\pi)^{3/2}/S_0 .
+\]
+
+There is a root-limit extension to any fixed positive number $k$
+of labelled external legs. In the Schwinger normalization of
+\eqref{eq:sL}, use the sum of connected bridgeless diagrams of loop
+order $l\ge3$, one marked degree-two vertex per leg. At zero momenta
+the sum is $\Gamma(\alpha_{l-1}+k)W_{l-1}/\Gamma(\alpha_{l-1})$
+by the same insertion of points. With Euclidean momenta $p_i$
+summing to zero, each integrand acquires the factor
+$\exp(-\min\sum_e t_e |J_e|^2)$ over flows with these injections,
+by completing the square in the loop momenta. This can equivalently
+be taken as the definition of the momentum-dependent integral.
+Its ratio to the zero-momentum sum is at most one and at least
+$\exp(-o(l))$ when $\log(1+\sum_i|p_i|)=o(l)$.
+Indeed a specified edge has length at least a fixed $\eps>0$
+with probability bounded below by Lemma~\ref{lem:short}. On that
+event restrict all insertions to the same initial interval of length
+$\eps/(1+\sum|p_i|)^2$ on that edge. The injections can be routed
+within it at cost at most $\eps$, and the normalizing moment of
+the total length is only $O_k(l^k)$. Thus the $l$th root of the
+sum divided by $l!$ tends to $\va$ in the sense
+$(\text{sum}/l!)^{1/l}\to\va$.
+
+\section{A uniform comparison on the length lattice}\label{sec:grid}
+
+For fixed excess $j\ge1$ use $m$ as total length. Let $S_j(m)$
+denote the right side of~\eqref{eq:kernel}, and $S_j^{(3)}(m)$ its
+cubic part. Put
+\[
+ U_j(m)=a_j m^{\alpha_j-1},\qquad
+ \lambda=j/m,\qquad \xi=j\lambda+\sqrt\lambda .
+\]
+Integrating
+$c^g\Psi_K^{-3/2}$ on the length-$m$ simplex and summing over
+$\kk_j$ with symmetry weights gives exactly $U_j(m)$.
+
+\subsection{The lower comparison}
+
+An elementary volume fact will be useful. On the hyperplane
+$\sum z_i=M$ with integral $M$, round to a closest integral vector
+of the same sum in Euclidean distance, resolving ties arbitrarily.
+Each coordinate changes by at most one and each cell has volume
+one in the convention of~\eqref{eq:psi}. Indeed the closest vector
+rounds up the largest fractional parts and rounds down the others,
+as follows by transferring a unit between two coordinates with
+errors differing by more than one. Ties lie in null hyperplanes.
+The cells tile by lattice translations, which in all but the last
+coordinate form the standard integer lattice. Integrating over a
+unit fundamental box proves the volume assertion.
+
+Take $e=3j$, $L\ge L_0$ a fixed large integer, and
+$m_0=m-(L+1)e$. For $x\sim\nu_K$ round
+$m_0 x+(L+1)\mathbf1$ to $\ell$ of sum $m$. With $\lambda$
+sufficiently small $m_0\ge m/2$, and
+\begin{equation}\label{eq:ceil}
+ m_0 x_i+L\le\ell_i\le m_0x_i+L+2.
+\end{equation}
+Every such vector is admissible. Each vector receives ordinary
+simplex volume at most one in $m_0 x$ coordinates. By
+\eqref{eq:walk}, \eqref{eq:detshift} and monotonicity of $w_i$,
+\begin{align}
+ Z(K(\ell))&\ge c^g\Psi_K(m_0x)^{-3/2}\exp(-E_K(x)),\notag\\
+ E_K(x)&= C_L\sum_i\log(1+C_L w_i(mx)) .\label{eq:EK}
+\end{align}
+Here $w_i(\ell)\le\min(1/L,2w_i(mx))$. By~\eqref{eq:w},
+$\E_{\nu_K} E_K=O(j\lambda+d_K\sqrt\lambda)$.
+The law on kernels when the contributions to $U_j(m)$ are
+normalized is exactly the one in Section~\ref{sec:cubic}, with a
+single kernel at $j=1$. Hence~\eqref{eq:double} and Jensen's
+inequality give
+\begin{equation}\label{eq:lower}
+ S_j^{(3)}(m)\ \ge\ U_j(m)\exp(-C\xi).
+\end{equation}
+We used $|\log (m_0/m)^{\alpha_j-1}|=O(j\lambda)$.
+The sum over the rounded paths in this construction, with each
+summand multiplied by the volume it receives, is itself a lower
+bound of this size.
+
+\subsection{Refinements of noncubic kernels}
+
+Replace a vertex of degree $d>3$ by a path on $d-2$ vertices,
+attaching two incidences at each end and one at each internal
+vertex. The result $K$ after all replacements is cubic bridgeless.
+Indeed each inserted edge separates two nonempty sets of incidences
+at a vertex whose deletion left the original graph connected. Original
+edges still have alternate paths. The set $J$ of inserted edges
+contains $h$ single edges and forms disjoint paths. Contracting it
+recovers the original kernel $H$. Moreover $\Aut(K,J)$ injects
+into $\Aut H$, since an automorphism inducing the identity fixes
+all retained incidences and every new vertex has one. Consequently
+one may bound the noncubic sums above by summing over all marked
+refinements $(K,J)$ with weight $1/|\Aut(K,J)|$. For a fixed
+representative $K$ this is enumeration over actual subsets $J$ with
+weight $1/|\Aut K|$ by orbit-stabilizer. There is no need to select
+canonical orders of the incidences.
+
+Give inserted edges length one, retaining the original lengths, and
+call the resulting vector $\ell$, of total $m+h$. Then
+\begin{equation}\label{eq:refine}
+ \Psi_K(\ell)\le 3^h\Psi_H(\ell|_{E(H)}).
+\end{equation}
+With all inserted lengths zero the tree sum contracts the forest
+exactly. Increase these lengths to one along each path from an
+end. For the next edge contract all other zero lengths. At the
+exposed end the sum of conductances excluding this edge is at most
+two, since every remaining incident length is at least one there.
+Thus the effective conductance across its ends with the edge deleted
+is at most two, by using a potential supported at that end. Affinity
+in the length bounds the ratio by three.
+
+\subsection{The upper comparison}
+
+Allow $J=\varnothing$ for cubic terms. By~\eqref{eq:proj} and
+\eqref{eq:refine} the integrand for a refined term is bounded by
+$3^{3h/2} c^g\Psi_K(\ell)^{-3/2}$. Write $S$ for the set of
+coordinates equal to one, so $J\subset S$. We describe unit-volume
+cells of continuous $t\le\ell$ allowing comparison with the length-$m$
+simplex. Take
+\[
+ 0\le t_i\le1\quad(i\in S),\qquad
+ \sum_{i\notin S}t_i=m+h-e,
+\]
+using on the latter hyperplane the rounding cell centered at
+$(\ell_i-1)_{i\notin S}$. There is at least one such coordinate
+and all $t_i\ge0$. For fixed $S,J$ the cells are disjoint up to
+null sets. Normalize by $y=m t/T$, $T=\sum_i t_i$. This map is
+injective for fixed $S,J$ since $\sum_{i\notin S}t_i$ is fixed.
+In coordinates omitting one index outside $S$ its Jacobian is
+\[
+ (m/T)^{e-1}(m+h-e)/T ,
+\]
+by the rank-one determinant formula. Thus after changing variables
+in the upper integral the extra factor besides $\Psi_K(y)^{-3/2}$
+is
+\begin{equation}\label{eq:cell}
+ (T/m)^{\alpha_j-1}\,T/(m+h-e)\ \le\ \exp(C j\lambda).
+\end{equation}
+Also $S\subset\{i:y_i\le2\}$.
+
+Write $R=\#\{i:y_i\le2\}$. Summing over $S,J$ costs at most
+$(2+3^{3/2})^R$. By Corollary~\ref{cor:moment} in simplex form
+and~\eqref{eq:double}, averaging this over kernels and lengths
+costs $\exp(O(\xi))$. Together with~\eqref{eq:lower} this proves
+\begin{equation}\label{eq:leading}
+ U_j(m)e^{-C\xi}\le S_j^{(3)}(m)\le S_j(m)\le U_j(m)e^{C\xi}.
+\end{equation}
+Moreover $J\ne\varnothing$ requires at least one \emph{single} edge
+with $y_i\le2$. Using the inserted single-edge test, then summing
+over such edges, gives
+\begin{equation}\label{eq:noncubic}
+ 0\le S_j(m)-S_j^{(3)}(m)\le C j\lambda e^{C\xi}U_j(m).
+\end{equation}
+This controls every noncubic kernel even when its own continuum
+integral would diverge at a boundary face.
+
+Since $m=n+j$ and $A(n,m)=(n-1)S_j(m)$,
+\eqref{eq:leading} implies~\eqref{eq:sparse}, after decreasing
+$\eta$ if needed. The exponent loss in replacing
+$(n-1)m^{\alpha_j-1}$ by $n^{\alpha_j}$ is $O(j^2/n)$.
+
+\section{The first correction}\label{sec:local}
+
+Assume $1\le j\le\sqrt n$, so all exponential errors of order
+$O(\xi)$ in the preceding section stay bounded. Take an integer
+$M\ge 10$ with $\lambda M$ sufficiently small. Partition the cubic
+sum and the continuous approximation according to whether \emph{some}
+parallel pair has length sum at most $M$. We compare first the
+regions where this does not happen.
+
+\begin{lemma}\label{lem:bulk}
+Write $S_>(M)$ and $U_>(M)$ for the parts of $S_j^{(3)}(m)$ and
+$U_j(m)$ where every parallel pair has sum greater than $M$. Then
+\begin{align}
+ S_>(M)&\ge U_>(M)-C U_j(m)\big(j\lambda+\sqrt{\lambda/M}\big),\notag\\
+ S_>(M)&\le U_>(M-4)+C U_j(m)\big(j\lambda+\sqrt{\lambda/M}\big).
+ \label{eq:bulk}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+The lower rounding~\eqref{eq:ceil} keeps sums above $M$ since
+$2L>(1-m_0/m)M$. Use $1-e^{-E_K}\le E_K$ on this region and
+apply~\eqref{eq:wcut} and its single-edge counterpart, followed
+by~\eqref{eq:double}. For the upper bound use the cells with
+$J=\varnothing$. If $S=\varnothing$, each $t_i\ge\ell_i-2$ and
+$T=m-e$, so the image lies in the indicated region. The cost
+in~\eqref{eq:cell} is $1+O(j\lambda)$.
+If $S$ contains a single edge use the argument of~\eqref{eq:noncubic}.
+Otherwise there is a paired edge $i\in S$. All its parallel mates
+have length greater than $M-1$, hence $y_{i'}\ge M/2$ for every
+mate while $y_i\le2$. The inserted bound~\eqref{eq:tcut} with the
+exponential moment of $R$ gives
+$C d_K\sqrt{\lambda/M}\exp(C(j\lambda+d_K\sqrt\lambda))$ after
+summing over tests. Its average is $O(\sqrt{\lambda/M})$ by
+\eqref{eq:double}. The simplex estimates stated after
+\eqref{eq:tcut} include the three-edge case.
+\end{proof}
+
+Consider next a marked parallel pair of lengths $a,b$ with
+$s=a+b\le M$. The following calculation sums over possible marks
+with multiplicity, which will be removed at the end. Define
+\[
+ R_j(m)=\tfrac12 a_{j-1}\,m^{\alpha_j-3/2},
+ \qquad R_j(m)/U_j(m)\asymp\sqrt\lambda
+\]
+by Theorem~\ref{thm:ratio}. This notation is local to the pair
+calculation.
+
+\begin{lemma}\label{lem:local}
+The continuous contribution with a marked pair of sum at most $M$ is
+\begin{equation}\label{eq:contsmall}
+ R_j(m)\,2c\sqrt M\,(1+O(\lambda M)).
+\end{equation}
+The corresponding discrete contribution is
+\begin{equation}\label{eq:discsmall}
+ R_j(m)\sum_{s=3}^M(s-1)Vp_s(0)\,(1+O(\xi+\lambda M)).
+\end{equation}
+For either contribution the total excess from multiple marks is
+$O(U_j(m)\lambda M)$.
+\end{lemma}
+
+\begin{proof}
+Take $j\ge2$. Use the marked reduction in~\eqref{eq:bubble}
+with $K'\in\kk_{j-1}$. At fixed $s$ the two parallel lengths have
+continuous splitting measure $s$ and the two outgoing edges have
+splitting measure $t$, the marked length in $K'$. The smaller
+simplex has total $m-s$. The polynomial is exactly
+\[
+ \Psi_K=s\Psi_{K'}+ab\,\partial_t\Psi_{K'} .
+\]
+Thus replacing it by its first term costs relative error at most
+$C s/t$ in the inverse power, measured against the first-term
+approximation. Sum over marked edges in $K'$. The $t$ weights sum
+to $m-s$, and the aggregate relative error is $O(js/(m-s))$.
+The first-term expression after integration over the split at $s$
+is
+\[
+ \tfrac12 c\,s^{-1/2}(m-s)U_{j-1}(m-s)\,ds .
+\]
+Here $1/2$ accounts for the exchange of parallel edges.
+Use $(m-s)^{\alpha_{j-1}}=m^{\alpha_j-3/2}(1+O(\lambda M))$
+and integrate.
+
+In the discrete calculation the two parallel lengths can be split
+in $s-1$ ways for $s\ge3$, and $s=2$ is excluded. Let $Y$ have
+the probability density
+\[
+ q_{a,b}(y)=p_a(y)p_b(y)/p_s(0).
+\]
+It has $\E|Y|^2\le C s$. To see this, bound the longer walk density
+by $C s^{-3/2}$ by~\eqref{eq:loc} and the denominator below by
+$c_1s^{-3/2}$, using positivity for bounded $s$. The two outgoing
+chains with total length $t$ integrate by convolution, giving
+\begin{equation}\label{eq:shiftbubble}
+ Z(K(\ell))=Vp_s(0)\,\E_Y Z^{i,Y}(K'(\ell')) ,
+\end{equation}
+where $Z^{i,Y}$ denotes~\eqref{eq:sub} on the reduced graph with
+displacement shifted by $Y$ on the marked edge $i$ of length $t$.
+There are $t-1$ choices for the outgoing lengths. Admissibility is
+exactly that for the reduced vector together with $t\ge2$ and
+$s\ge3$, since only the marked edge can gain a parallel mate on
+reduction.
+
+The shifted integral is bounded by the unshifted integral by even
+log-concavity. Thus at a given $a,b$ the sum apart from
+$Vp_s(0)/2$ is at most $(m-s)S_{j-1}^{(3)}(m-s)$.
+For the lower estimate keep the lower rounding construction
+of~\eqref{eq:lower} in the reduced sum. On these vectors
+Lemma~\ref{lem:walk} bounds the relative loss for a given mark by
+$C s w_i(\ell')$. Since $t w_i\le1$, summing the $t-1$ weights gives
+at least $m-s-Cj(1+s)$ times the unshifted integral. Applying
+\eqref{eq:leading} on the smaller kernel yields~\eqref{eq:discsmall}.
+
+For $j=1$ the three choices of pair on the three parallel edges
+carry combined weight $3/12=1/4$. The remaining length is $m-s$.
+The continuous polynomial is $s(m-s)+ab$, giving~\eqref{eq:contsmall}
+since $a_0=c/2$. In~\eqref{eq:shiftbubble} the reduced factor is
+$V p_{m-s}(Y)$. By~\eqref{eq:loc} and the second moment of $Y$,
+its expectation is $c m^{-3/2}(1+O((s+1)/m))$. This gives the
+same discrete formula.
+
+To bound multiple marks it suffices to count ordered distinct
+marks. At $j=1$ two small pairs are impossible for $2M<m$.
+Otherwise the second pair survives the first reduction as a pair
+in $K'$, possibly in the three-edge kernel. In the upper estimates
+for the first reduction, require a second marked pair in that
+smaller sum, relaxing any restriction involving the first marked
+edge. The single-mark upper bounds just proved on the smaller sum
+give an extra factor $O(\sqrt{\lambda M})$, since the reduced
+total is $m-s\asymp m$. The first-mark total itself is at most
+$C\sqrt{\lambda M} U_j(m)$. This proves the last assertion.
+\end{proof}
+
+Apply~\eqref{eq:contsmall} at $M$ and $M-4$. The difference is
+$O(U_j(m)(\sqrt{\lambda/M}+\lambda M))$ including the multiple-mark
+loss. The relative error in~\eqref{eq:discsmall} costs at most
+$O(U_j(m)(j\lambda+\lambda M))$ in absolute size, since the marked
+total is $O(U_j(m)\sqrt{\lambda M})$. Combining
+Lemmas~\ref{lem:bulk} and~\ref{lem:local} with~\eqref{eq:noncubic}
+therefore gives
+\[
+ S_j(m)= U_j(m)+D R_j(m)
+       +O\left(U_j(m)\big(j\lambda+\lambda M+\sqrt{\lambda/M}\big)\right).
+\]
+The replacement by $D$ uses its $O(M^{-1/2})$ truncation error.
+Set $M=\lfloor\lambda^{-1/3}\rfloor$ and restore $n=m-j$ and the
+factor $n-1$. This proves~\eqref{eq:corr} and completes the proof
+of Theorem~\ref{thm:sparse}.
+
+\section{Diverging mean degree and the diameter problem}\label{sec:dense}
+
+Write $d=2m/n$ in this section. At $m=N$ the quantity $F$ is the
+probability that $n-1$ independent uniform points in the unit ball
+have diameter less than one. Andrade's lower bound and Sawin's
+covering argument~\cite{sawin} give $1\le8^{n-1} F(n,N)
+\le\exp(O(n^{3/4}))$. The correction in~\eqref{eq:dense} has
+logarithm of order $\sqrt n$ there. To treat general $d$, the
+upper bound uses a random coloring to compare an incomplete set of
+distance constraints with complete sets on smaller samples.
+
+\begin{lemma}\label{lem:soft}
+For $k\ge1$ let $K$ count the pairs at distance at least one among
+$k$ independent uniform points in the unit ball in $\R^3$. Then
+for $0<p\le1$,
+\[
+ \E e^{-pK}\le 8^{-k}\exp(C\sqrt{k/p}).
+\]
+\end{lemma}
+\begin{proof}
+First the probability of diameter at most one is at most
+$8^{-k}\exp(C\sqrt k)$. The convex hull also has diameter at most
+one. Bronshtein's entropy theorem~\cite{bron} covers the compact
+convex subsets of the unit ball by $\exp(C/\delta)$ sets of
+Hausdorff radius $\delta$. Each hull is inside the $\delta$-enlargement
+of a center of diameter at most $1+2\delta$. This enlargement has
+diameter at most $1+4\delta$ and hence volume at most
+$V(1+4\delta)^3/8$ by the isodiametric inequality. Take
+$\delta=k^{-1/2}$.
+
+Color the points independently with probabilities
+$w_i=(1-e^{-p})e^{-p i}$, $i\ge0$. For any configuration the
+probability that all $K$ incompatible pairs have different colors
+is at least $e^{-pK}$. Expose in order. Even if $r$ different
+colors are forbidden by earlier neighbors, their mass cannot exceed
+that of the $r$ most likely colors. The remaining mass is at least
+$e^{-pr}$. Multiplying gives the assertion. The estimate on
+the probability of a proper coloring holds with finitely many colors
+as well. Retain the first $k$ masses and divide the tail equally
+among $a$ colors with $a(1-e^{-p})\ge1$, so none of them outweighs
+the last retained mass. At most $k$ colors can be forbidden.
+
+For the geometric law, given the colors,
+the diameter tests of the color classes are independent. Thus it
+suffices to show
+\[
+ \log\E\exp(C\sum_i\sqrt{N_i})\le C'\sqrt{k/p}
+\]
+for the multinomial occupancies $N_i$. Write $\mu_i=k w_i$.
+For $\mu_i\ge1$ bound
+$\sqrt{N_i}\le(\sqrt{\mu_i}+N_i/\sqrt{\mu_i})/2$ and elsewhere
+use $\sqrt{N_i}\le N_i$. For any coefficients $0\le a_i\le C$
+the log moment of $\sum a_i N_i$ at parameter one is at most
+$\sum\mu_i(e^{a_i}-1)\le C'\sum \mu_i a_i$ by independence of
+draws. The result follows since $\sum\sqrt{\mu_i}\le C\sqrt{k/p}$.
+\end{proof}
+
+\subsection{Upper bound}
+
+Use a uniform $m$-edge graph on the labelled vertices in~\eqref{eq:A}.
+For a configuration let the incompatible pairs be those at distance
+at least one. Put $q=C_0\log d/d$, with $C_0$ a sufficiently large
+absolute constant and $d$ large enough that $q<1/4$.
+
+If more than $qN$ pairs are incompatible, bound the contribution by
+summing over a spanning tree of the graph. The probability of
+containing a specified tree is at most $(m/N)^{n-1}$. Conditional on
+this, assuming its edges are compatible, the probability of avoiding
+all incompatible pairs is at most $\exp(-q(m-n+1))$ by sampling
+without replacement. The normalized integral of the tree constraints
+is one, by successive leaf integration. Cayley's formula therefore
+bounds this part of $F$ by
+\[
+ n^{n-2}(m/N)^{n-1}e^{-q(m-n+1)}\le 8^{-n}
+\]
+for $d$ large.
+
+Otherwise some vertex is incompatible with at most $qn$ others.
+Sum over its choice and pin there by translation. Choose the
+$r\le qn$ outside vertices, leaving $k=n-1-r$ points in its unit
+ball. Connectivity provides a forest attaching the outside vertices
+to this inner set including the pin, oriented with one parent for
+each outside vertex. For example use a shortest path forest in
+the chosen graph. There are at most $n^r$ choices. The probability
+of these edges is at most $(m/N)^r$. Given them, avoiding the $K$
+incompatible pairs among the $k$ inner points costs at most
+$\exp(-pK)$ with $p=(m-r)/(N-r)\ge c_1 d/n$.
+Relax all further restrictions on the outside points and integrate
+the forest from its leaves at unit normalized cost. By
+Lemma~\ref{lem:soft} this part of $F$ is at most
+\[
+ n \sum_{r\le qn}\binom{n-1}{r}(2d)^r
+            8^{-(n-1-r)}\exp(C n/\sqrt d)
+       \le 8^{-(n-1)}\exp(C' n/\sqrt d).
+\]
+Indeed the additional exponent is $O(\log n+nq\log(d/q))$ and
+$d\le n-1$.
+
+\subsection{Lower bound}
+
+For the same random graph write $X$ for its number of Hamiltonian
+cycles. We need
+\begin{equation}\label{eq:ham}
+ \frac{\E X^2}{(\E X)^2}\le \exp(O(\log n+n/d)).
+\end{equation}
+To verify it fix a Hamiltonian cycle $H$ and compare a uniform
+independent Hamiltonian cycle to $H$. Let $S$ be the number of
+common edges. Given that $H$ occurs, a cycle sharing $s$ edges
+has probability at most $(m/N)^{n-s}$. An unconditioned specified
+cycle has probability at least $(m/N)^n\exp(-C n/d)$ by the
+falling factorial formula. For $i<n$, a proper subset of $i$
+edges of $H$ is a collection of paths. Contracting them and allowing
+both orientations gives
+\[
+ \E\binom Si\le\binom ni\,2^i(n-i-1)!/(n-1)!
+                  =\frac{2^i n}{(n-i)i!}.
+\]
+The bound also covers one or two objects after contraction by
+counting directed cyclic arrangements. For $i=n$ the value is
+$2/(n-1)!$. The binomial expansion gives
+$\E (N/m)^S\le 2n\exp(2N/m)$. This proves~\eqref{eq:ham}.
+
+At most $n/8$ vertices have degree exceeding $8d$ by summing
+degrees, for \emph{every} graph. Pin one vertex. For all other
+vertices restrict the positions independently to the ball at the
+origin of radius $1/2-\delta$ for such high-degree vertices and
+$1/2+\delta$ for the rest. Edges touching a high-degree vertex
+are satisfied almost surely, as are edges incident to the pin.
+For the remaining edges the probability of violating one constraint
+is $O(\delta^3)$. Indeed both points must be in the outer shell of
+width $2\delta$, and their directions must be within angle
+$O(\sqrt\delta)$ of antipodal, by the cosine law. Each event depends
+on at most $16d$ others by shared points. Take $\delta=\eps/\sqrt d$
+with $\eps$ a sufficiently small fixed positive constant.
+The local lemma gives a probability at least $\exp(-Cnd\delta^3)$
+of avoiding all these violations. Explicitly, for an upper event
+probability $u=C\delta^3$, the inequality
+$u\le2u(1-2u)^{16d}$ holds. Induction on the number of conditioned
+nonoccurrences gives conditional probability at most $2u$ for each
+event, by first conditioning on nonneighbors and then dividing by
+the lower probability of avoiding the neighbors. Multiplying the
+resulting conditional bounds proves the estimate.
+
+The normalized volumes of the chosen balls give at least
+$8^{-(n-1)}\exp(c_2 n\delta)$ for large $n$, by taking logarithms
+of the factors $(1\pm2\delta)^3$. Consequently every connected graph
+with these $n,m$ has
+\[
+ Z(H)\ge 8^{-(n-1)}\exp(c_3 n/\sqrt d)
+\]
+for sufficiently small $\eps$. Cauchy--Schwarz and~\eqref{eq:ham}
+give a fraction at least $\exp(-O(\log n+n/d))$ of graphs that
+contain a Hamiltonian cycle and hence are 2-connected. This loss is
+absorbed by the positive exponent for sufficiently large $d$.
+This proves~\eqref{eq:dense}.
+
+\paragraph{Further dimensions.}
+The diameter argument gives a direct answer about the scale of the
+factor asked for in~\cite{sawin}. In dimension $k\ge2$ the log of
+$2^{k n}$ times the probability of diameter below one for $n$ uniform
+points in the unit ball is $\Theta_k(n^{(k-1)/(k+1)})$.
+Use Bronshtein's entropy bound $O_k(\delta^{-(k-1)/2})$ for the
+log covering number. The pair violation probability in the enlarged
+ball is $O_k(\delta^{(k+3)/2})$ by spherical cap area. Take
+$\delta$ a small constant times $n^{-2/(k+1)}$ and apply the
+same local lemma to all pairs. More generally~\eqref{eq:dense}
+holds with $8$ replaced by $2^k$ and the exponent by
+$\Theta_k(n d^{-2/(k+1)})$. In Lemma~\ref{lem:soft} replace the
+square root by the power $\theta=(k-1)/(k+1)$, using the tangent
+bound at each $\mu_i\ge1$ and
+$\sum\mu_i^\theta=O_k(n^\theta p^{\theta-1})$ for a sample of
+size $n$. The forest and Hamiltonian losses are again smaller.
+
+\subsection{Joining the ranges}
+
+We finish the proof of Theorem~\ref{thm:all}. Proposition~\ref{prop:linear}
+implies continuity of $P$ on $(1,\infty)$ by a diagonal argument.
+For a sequence $b_i\to b>1$ choose increasing $n_i$ large enough
+that at $m_i=\lfloor b_i n_i\rfloor$ the normalized log lies within
+$1/i$ of $P(b_i)$, and apply the proposition again.
+For $j\ge1$ and $j/n=\delta\le\eta$, Stirling's formula,
+\eqref{eq:sparse} and~\eqref{eq:ratio} give
+\[
+ \frac{\log A(n,m)}n=
+ \delta\log n-\tfrac12\delta\log\delta+
+ \delta\log(\sqrt{\mathrm e}\, L_*)+O(\delta^2)+o(1)
+\]
+uniformly. This follows also for bounded $j$ since terms of
+order $\log n$ before division by $n$ are negligible.
+For bounded $b$,
+$\log\binom Nm/n=b\log n+b(1-\log(2b))+o(1)$ uniformly.
+Substitution in~\eqref{eq:A} gives both the asserted expansion near
+one and convergence to $P(1)$ for $j=o(n)$, using the ring estimate
+at $j=0$. Similarly~\eqref{eq:dense} and the fixed-$b$ limit give
+the expansion at infinity. Every sequence of densities has a
+subsequence converging in the extended interval $[1,\infty]$.
+The limits just proved yield the uniform assertion~\eqref{eq:freeenergy}.
+
+\section{Evaluating the small excesses}\label{sec:small}
+
+For three parallel edges,
+$\Psi=xy+yz+zx$. On the length-one simplex put
+$(x,y,z)=(u,v,1)/(1+u+v)$. The Jacobian cancels the denominator
+from homogeneity and
+\[
+ C_K=\int_0^\infty\!\int_0^\infty(uv+u+v)^{-3/2}\,du\,dv
+     =\int_0^\infty\frac{2\,dv}{(1+v)\sqrt v}=2\pi .
+\]
+There are two vertex permutations and $3!$ edge permutations.
+This gives $a_1=c^2\,2\pi/12=125/27$.
+
+\paragraph{Normalization in the question.}
+For $n\ge4$ there are $\binom n2$ ordered positive triples summing
+to $n+1$. Three have two unit lengths. Thus the number of labelled
+stars is
+\begin{equation}\label{eq:theta}
+ \frac{n!}{12}\left(\binom n2-3\right)=
+              \frac{n!}{24}(n-3)(n+2).
+\end{equation}
+For instance $n=4$ gives six, as in~\cite[p.~2063, footnote~20]{ru}.
+The printed (39) in~\cite{ru} has $n-2$ in the last factor. In
+their units $2b_{\rm vdW}=V_a$. The single-integral Gaussian
+coefficient immediately preceding (48) is $250/(9\pi)=c^2$.
+For their virial sum (13), integration over all ordered lengths
+requires division by the edge symmetry $3!$ as well as the endpoint
+symmetry $2$. The coefficient $250/9$ in the printed (48) is six
+times the resulting $125/27$. These distinctions do not affect
+their ring calculation.
+
+\paragraph{Excess two.}
+In Figure~\ref{fig:four}, corresponding to Figure~2 of~\cite{ru},
+the kernels with two and three vertices
+are noncubic. The cubic ones are $K_4$ and the four-cycle with two
+opposite edges doubled, of automorphism orders $24$ and $16$
+respectively. Put $\beta=\arcsin(1/3)$ and
+\begin{align}
+ T_*&=-2^{5/2}\int_{2\beta}^{4\beta}\log(2\sin(t/2))\,dt,
+       \notag\\
+ U_*&=\frac{\pi^2}{3}+4\Li_2(-1/3)-\frac{16}3\log(4/3).
+ \label{eq:TU}
+\end{align}
+Then
+\begin{equation}\label{eq:a2}
+ a_2=2\pi c^3\left(\frac{T_*}{24}+\frac{U_*}{16}\right).
+\end{equation}
+To check the normalization, choose a spanning tree and use fundamental
+cycles as columns of an edge-by-cycle matrix $B$. For either kernel
+\[
+ I_K=\pi^{-9/2}\int_{(\R^3)^3}
+                  \prod_{i=1}^6\frac{1}{1+|(Bp)_i|^2}\,d^9p .
+\]
+Insert exponential parameters and integrate the Gaussians. By
+Cauchy--Binet $\det(B^\top\operatorname{diag}(t)B)=\Psi_K(t)$,
+since projection to the chords of a tree gives integral coordinates
+on the cycle lattice and other maximal minors vanish. The simplex
+constant divides this last integral with its prefactor by
+$\Gamma(3/2)$. In the convention with momentum prefactor $\pi^{-6}$
+the factor for conversion to $C_K$ is therefore $2\pi$.
+The tetrahedron can use momenta $p_i$ and $p_i-p_k$ for
+$1\le i<k\le3$, by using its planar faces. Broadhurst's
+evaluation~\cite[eqs.~(1), (2), (15)]{broadhurst} in this
+convention gives $T_*$.
+
+For the doubled cycle both single edges carry the same momentum $p$
+and each parallel pair splits this momentum. At $r=|p|$ each
+parallel pair integrates to
+\[
+ \int_{\R^3}\frac{d^3q}{(1+|q|^2)(1+|p-q|^2)}
+   =\pi^2\int_0^1\frac{dx}{\sqrt{1+r^2 x(1-x)}}
+   =\frac{2\pi^2}{r}\arctan(r/2).
+\]
+The first equality follows by combining the denominators, shifting
+$q$ and integrating radially. The resulting integral with $\pi^{-6}$
+is
+\[
+ \frac{16}{\pi}\int_0^\infty
+           \frac{\arctan^2(r/2)}{(1+r^2)^2}\,dr .
+\]
+With $r=\tan x$ the angle has sine coefficients
+$b_k=(-1)^{k+1}(1-3^{-k})/k$ in frequencies $2k$ on $(0,\pi/2)$,
+by writing it as $x+\arg(1+e^{-2\ii x}/3)$. Orthogonality with
+the weight $\cos^2 x$ gives $2\sum_{k\ge1}(b_k^2+b_k b_{k+1})$.
+Use
+$\sum z^k/(k(k+1))=1+(1/z-1)\log(1-z)$ and
+$\Li_2(z)=\sum_{k\ge1}z^k/k^2$ to get $U_*$. For other reductions of
+three-loop integrals in this dimension see Rajantie~\cite{raj}.
+All constants enter~\eqref{eq:a2} with the automorphism factors
+of~\eqref{eq:kernel}.
+
+Numerically this gives
+\[
+ 6.5600114962234<a_2<6.5600114962235,\qquad
+ s_3=\Gamma(7/2)a_2/c^3=0.82920014\ldots .
+\]
+For comparison, the sampling estimate of $s_3$ in~\cite[Table~III]{mw}
+is $0.82919257$ with relative standard error $9.1\cdot10^{-6}$.
+To certify the interval for $a_2$ in \texttt{checks/constants.py},
+put $x=\sin(t/2)$ in $T_*$. This gives $-2^{7/2}$ times the
+integral of $\log(2x)/\sqrt{1-x^2}$ from $1/3$ to $4\sqrt2/9$.
+Expand $(1-x^2)^{-1/2}$ through $(x^2)^{63}$. The error in $T_*$
+is bounded by $20(2/5)^{64}$ since $x^2\le2/5$ and the binomial
+coefficients $\binom{2j}j/4^j$ are at most one. Each monomial
+times the log has an elementary antiderivative. The remaining
+logs use the series for $2\operatorname{arctanh}((x-1)/(x+1))$
+for $\log x$ with a geometric tail bound, and the dilogarithm
+uses its alternating series.
+
+\subsection{A certified interval for the correction}\label{sec:dnum}
+
+Here is a finite calculation of $D$ with an explicit tail estimate.
+Let $p_s^*=Vp_s(0)$. For $s\ge3$ the finite sum below is the
+three-dimensional case of Matuzas~\cite[Proposition~2.3]{matuzas},
+with $p_s^*=2^{1-s}j_{s,3}$ in his notation.
+The density of one coordinate of a step is
+$(3/4)(1-x^2)$ on $[-1,1]$. For the sum of $s\ge2$ steps the
+coordinate density at $x$ is $2\pi\int_{|x|}^\infty p_s(r)r\,dr$
+in radial notation, so $p_s^*$ is $-2/3$ times its second derivative
+at zero. Translating a single coordinate by one gives the Laplace
+transform $(3/2)z^{-3}(z-1+(z+1)e^{-2z})$ by integration. Raise
+this expression to the power $s$, use the transform of the
+nonnegative half-line monomials and differentiate twice at $s$.
+With $n_s=3s-3$ the result is
+\begin{equation}\label{eq:exactp}
+ p_s^*=-\left(\frac32\right)^{s-1}
+ \sum_{d=0}^{\lfloor s/2\rfloor}\binom sd
+ \sum_{i=0}^s [z^i](z-1)^{s-d}(z+1)^d
+           \frac{(s-2d)^{n_s-i}}{(n_s-i)!}.
+\end{equation}
+For example $p_2^*=1$, $p_3^*=15/32$ and $p_4^*=34/105$.
+
+For a more rapid tail bound than~\eqref{eq:Derr}, put
+$F_0(u)=\phi(\sqrt{10u})$. On $0\le u\le1$,
+\[
+ -\log F_0(u)=u+u H(u),\qquad
+ H(u)=\sum_{i\ge1}\frac{h_i}{i+1}u^i,\quad
+ h_0=1,\quad h_i=\frac{\sum_{r=0}^{i-1}h_r h_{i-1-r}}{i+5/2}.
+\]
+Indeed $u F_0''+\tfrac52 (F_0'+F_0)=0$ gives the recurrence
+for the coefficients of $-F_0'/F_0$. By induction
+$0\le h_i\le(2/3)^i/2$ for $i\ge1$. Check $i=1$ directly, then
+the numerator is bounded by $(i+2)(2/3)^{i-1}/4$. Thus the series
+converges in a neighborhood of $[0,1]$ and $H(1)\le1/2$.
+
+Use $(a)_j=a(a+1)\cdots(a+j-1)$ and define
+\[
+ B_i=\sum_{r=0}^i \frac{(-1)^r}{r!}
+       [u^i]H(u)^r\, (3/2)_{i+r},
+ \qquad B_0=1,\quad B_1=-15/28.
+\]
+For integers $s\ge16$ and $k\ge1$,
+\begin{align}
+ \left|\frac{s^{3/2}p_s^*}c-\sum_{i=0}^k B_i s^{-i}\right|
+ &\le A_k\,s^{-k-1}, \notag\\
+ A_k&=2^{k+1}(k+1)!+
+        \sum_{r=0}^{k+1}\frac{(3/2)_{k+1+r}}{2^r r!}.\label{eq:pk}
+\end{align}
+In the radial Fourier integral change variables to
+$t=s|x|^2/10$. Up to $t=s$ the normalized integral is that of
+$\exp(-tH(t/s))$ against the gamma law with shape $3/2$ and rate
+one. At each Taylor order $r\le k$ in the exponential truncate
+$H(u)^r$ to degree $k$ at $u=t/s$. Its tail is at most
+$2^{-r}u^{k+1}$ by positivity. The Taylor remainder is at most
+$(tu/2)^{k+1}/(k+1)!$ since $H(u)\le u/2$. For $t>s$ the
+retained polynomials are bounded by $2^{-r}u^{k+1}$ themselves.
+Integrating all the errors gives the sum in~\eqref{eq:pk}.
+The actual Fourier tail is bounded by
+$s^{3/2}e^{-(s-2)}p_2^*/c$ using $|\phi|\le e^{-1}$ beyond
+$\sqrt{10}$ from the proof of~\eqref{eq:Lp}. This is at most
+$e^{-s/2}\le2^{k+1}(k+1)!s^{-k-1}$.
+
+For the final summation, choose $\lambda_i$ for $0\le i<k$ so that
+\begin{equation}\label{eq:tele}
+ \frac{2}{1+\sqrt{1-z}}-(1-z)\sum_{i=0}^k B_i z^i
+ -\sum_{i=0}^{k-1}\lambda_i z^i
+       \big((1-z)^{-i-1/2}-1\big)=O(z^{k+1}).
+\end{equation}
+This is triangular with pivots $i+1/2$, starting at
+$\lambda_0=25/7$. For $0\le z\le1/2$ the remainder in~\eqref{eq:tele}
+is bounded in absolute value by
+\[
+ A'_k z^{k+1},\qquad
+ A'_k=|B_k|+2^{k+2}\left(1+\sum_{i<k}|\lambda_i|\right),
+\]
+since the nonpolynomial series have nonnegative coefficients and
+may be bounded at $1/2$. Set $z=1/s$ and multiply by $c/\sqrt s$.
+The last sum telescopes when summed in $s$. Comparing
+$D_{s-1}-D_s$ with the first two terms by~\eqref{eq:pk} gives
+for $M\ge16$
+\[
+ \left|D_M-D-\frac c{\sqrt M}\sum_{i<k}\lambda_i M^{-i}\right|
+ \le \frac{c(A_k+A'_k)}{(k+1/2)M^{k+1/2}} .
+\]
+Taking $k=13$ and $M=144$ gives the stated interval. The script
+\texttt{checks/constants.py} uses rational arithmetic, bounding
+$\pi=16\arctan(1/5)-4\arctan(1/239)$ by alternating series and
+square roots by integer squaring.
+
+\section{A uniform finite relative equivalent}\label{sec:mesh}
+
+One can trade the fixed-dimensional integrals and the entropy
+optimization for a finite calculation with many more terms.
+Take mesh $h>0$ with $\eps=\sqrt3 h<1$. List points $x_1=0$ and
+$x_2,\ldots,x_n\in h\mathbb Z^3\cap[-n,n]^3$ allowing repetitions.
+Write $E(x)$ for the available pairs of distinct labels at distance
+less than one. For each $i$ and each unordered nontrivial bipartition
+of $[n]\setminus\{i\}$ let $C$ be the set of all crossing pairs
+of the bipartition, and collect these sets in $\mathcal C$. Include
+also the crossing sets for all bipartitions of $[n]$ itself. Define
+\[
+ L(n,m,h)=\frac{n-1}{n!}\left(\frac{h^3}{V}\right)^{n-1}
+ \sum_x\ \sum_{\mathcal S\subset\mathcal C}
+    (-1)^{|\mathcal S|}
+        \binom{|E(x)\setminus\bigcup_{C\in\mathcal S} C|}{m}.
+\]
+Inclusion-exclusion counts exactly the spanning graphs with $m$
+edges remaining connected after each single deletion. A graph
+with this property is connected for $n\ge3$. Its edge constraints
+also ensure every lattice point lies within distance $n-1$ of the
+root. Coordinates can be grouped by occupancies using multinomial
+coefficients.
+
+Use half-open grid cells with each lattice point as the lower corner.
+The change of every component of a pairwise difference within a cell
+is at most $h$, so the change in norm is at most $\eps$. The cells
+of a fixed admissible graph thus cover its continuous realizations
+with distance cutoff $1-\eps$, and are contained in those with
+cutoff $1+\eps$. For the support bound, one can equally take indices
+of absolute value at most $\lceil(n-1)/h\rceil$. The pin remains
+fixed. Homothety in the $3(n-1)$ free coordinates gives
+\begin{equation}\label{eq:mesh}
+ (1-\eps)^{3(n-1)}
+    \le L(n,m,h)/A(n,m)\le (1+\eps)^{3(n-1)} .
+\end{equation}
+In particular, $h=1/(12n^2)$ gives relative error at most $1/n$
+uniformly. Indeed with $z=2h\ge\eps$ one has
+$(1-z)^{3(n-1)}\ge 1-1/(2n)$ by Bernoulli's inequality and
+$(1+z)^{3(n-1)}\le(1-1/(2n))^{-1}\le1+1/n$.
+The quotient exists since every cycle on all the labels extends
+to a star with any permitted edge count and the integrals are positive.
+In particular $(-1)^{m+1} V_a^{n-1} L(n,m,1/(12n^2))$ is a relative
+equivalent for $B(n,m)$ even for a varying positive diameter $a$.
+The displayed inclusion-exclusion can be replaced by direct subset
+tests, giving a crude cost
+$(1+2n/h)^{3(n-1)}2^N\operatorname{poly}(n)$ arithmetic operations.
+This formula gives relative accuracy for arbitrary edge sequences,
+while~\eqref{eq:sparse}--\eqref{eq:dense} describe the asymptotic
+dependence on size and edge density.
+
+\begin{thebibliography}{99}
+\bibitem{barthe}
+F.~Barthe, Extremal properties of central half-spaces for product
+measures, J. Funct. Anal. \textbf{182} (2001), 81--107.
+\doi{10.1006/jfan.2000.3708}.
+\href{https://www.esi.ac.at/preprints/esi826.pdf}{ESI 826, Section 3}.
+
+\bibitem{bcct}
+J.~Bennett, A.~Carbery, M.~Christ and T.~Tao,
+The Brascamp--Lieb inequalities, finiteness, structure and extremals,
+Geom. Funct. Anal. \textbf{17} (2008), 1343--1415.
+\doi{10.1007/s00039-007-0619-6}.
+
+\bibitem{broadhurst}
+D.~J.~Broadhurst, Solving differential equations for 3-loop diagrams,
+relation to hyperbolic geometry and knot theory (1998),
+\arx{hep-th/9806174v2}.
+
+\bibitem{bron}
+E.~M.~Bronshtein, $\eps$-entropy of convex sets and functions,
+Siberian Math. J. \textbf{17} (1976), 393--398.
+\doi{10.1007/BF00967858}.
+
+\bibitem{brz}
+P.~Brzezinski, Volume estimates for sections of certain convex bodies,
+Math. Nachr. \textbf{286} (2013), 1726--1743.
+\doi{10.1002/mana.201200119}.
+
+\bibitem{cm}
+N.~Clisby and B.~M.~McCoy, Negative virial coefficients and the
+dominance of loose packed diagrams for $D$-dimensional hard spheres,
+J. Stat. Phys. \textbf{114} (2004), 1361--1392.
+\doi{10.1023/B:JOSS.0000013960.83555.7d}.
+\arx{cond-mat/0303100}.
+
+\bibitem{ka}
+S.~Katsura and Y.~Abe, Irreducible cluster integrals of hard-sphere
+gases, J. Chem. Phys. \textbf{39} (1963), 2068--2080.
+\doi{10.1063/1.1734584}.
+
+\bibitem{kawana}
+K.~Kawana, On virial expansion in hard sphere model (2025),
+\arx{2501.15766v1}.
+
+\bibitem{ksw}
+G.~Kemkes, C.~M.~Sato and N.~Wormald,
+Asymptotic enumeration of sparse 2-connected graphs,
+Random Structures Algorithms \textbf{43} (2013), 354--376.
+\doi{10.1002/rsa.20415}.
+
+\bibitem{kwong}
+M.~K.~Kwong, Uniqueness of positive solutions of
+$\Delta u-u+u^p=0$ in $\R^n$, Arch. Ration. Mech. Anal.
+\textbf{105} (1989), 243--266. \doi{10.1007/BF00251502}.
+
+\bibitem{uf}
+R.~P.~Leite, R.~Freitas, R.~Azevedo and M.~de Koning,
+The Uhlenbeck--Ford model, exact virial coefficients and application
+as a reference system in fluid-phase free-energy calculations,
+J. Chem. Phys. \textbf{145} (2016), 194101.
+\doi{10.1063/1.4967775}.
+
+\bibitem{levesque}
+M.~Levesque, Exact density expansion of the pair and bridge functions
+of the Gaussian-model fluid to tenth order (2026), \arx{2612.23412v1}.
+
+\bibitem{mmx}
+M.~Madiman, J.~Melbourne and P.~Xu,
+Rogozin's convolution inequality for locally compact groups (2017),
+\arx{1705.00642v1}.
+
+\bibitem{matuzas}
+J.~Matuzas, Ring integrals of hard spheres as Bessel periods,
+Zenodo (2026). \doi{10.5281/zenodo.24480422}.
+
+\bibitem{mm}
+E.~W.~Montroll and J.~E.~Mayer, Statistical mechanics of imperfect
+gases, J. Chem. Phys. \textbf{9} (1941), 626--637.
+\doi{10.1063/1.1750964}.
+
+\bibitem{mw}
+I.~Moult and B.~Wang, Instanton structure from 325-loop 3D $\phi^3$
+perturbation theory (2026), \arx{2610.36025}.
+
+\bibitem{na}
+S.~Na, The fifth virial coefficient of hard spheres,
+Zenodo (2026). \doi{10.5281/zenodo.23364646}.
+Complete proofs and computations, \doi{10.5281/zenodo.23383840}.
+
+\bibitem{raj}
+A.~K.~Rajantie, Feynman diagrams to three loops in three dimensional
+field theory (1996), \arx{hep-ph/9606216v2}.
+
+\bibitem{ru}
+R.~J.~Riddell, Jr. and G.~E.~Uhlenbeck, On the theory of the virial
+development of the equation of state of monoatomic gases,
+J. Chem. Phys. \textbf{21} (1953), 2056--2064.
+\doi{10.1063/1.1698742}.
+
+\bibitem{prekopa}
+A.~Saumard and J.~A.~Wellner, Log-concavity and strong log-concavity,
+a review, Stat. Surv. \textbf{8} (2014), 45--114.
+\doi{10.1214/14-SS107}.
+
+\bibitem{sawin}
+R.~Andrade and W.~Sawin, answers on
+\href{https://mathoverflow.net/questions/133750}{the fraction of
+sets of diameter smaller than one}, MathOverflow (2013).
+W.~Sawin, \href{https://mathoverflow.net/questions/235223}{question
+on the subexponential factor}, MathOverflow (2016).
+
+\bibitem{blocks}
+\emph{Unlabelled blocks by order and size},
+\href{https://github.com/vltanh/network-science-open-questions/blob/d1fdb3a7702de2499ca54b7d446bedb833821044/answers/packages/riddell1953.2-unlabelled-blocks/docs/paper.pdf}{research draft on GitHub}.
+\end{thebibliography}
+\end{document}
