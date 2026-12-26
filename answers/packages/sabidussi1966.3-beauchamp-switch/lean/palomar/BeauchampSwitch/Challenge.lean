@@ -68,4 +68,26 @@ theorem reversal (m : ℕ) :
       (∀ v, v ≠ x → score (move G z w x) x < score (move G z w x) v) ∧
       beta (move G z w x) < beta G := by sorry
 
+/-- A tied median in an example of order 20. -/
+theorem tied_example :
+    ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V) (x w z : V),
+      Fintype.card V = 20 ∧ G.IsTree ∧ (move G z w x).IsTree ∧ Leaf G z w ∧
+      G.Adj x w ∧ x ≠ z ∧ ¬ G.Adj x z ∧ G.dist x w < G.dist x z ∧
+      Median G x ∧ score G w = score G x ∧ beta (move G z w x) < beta G := by sorry
+
+/-- A unique median in an example of order 27. -/
+theorem unique_example :
+    ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V) (x w z : V),
+      Fintype.card V = 27 ∧ G.IsTree ∧ (move G z w x).IsTree ∧ Leaf G z w ∧
+      G.Adj x w ∧ x ≠ z ∧ ¬ G.Adj x z ∧ G.dist x w < G.dist x z ∧
+      (∀ v, v ≠ x → score G x < score G v) ∧ beta (move G z w x) < beta G := by sorry
+
+/-- Pairwise comparison of transmissions under a permutation of the vertices. -/
+theorem pairing [Nontrivial V] {H : SimpleGraph V} (hn : H.Connected)
+    (p : Equiv.Perm V)
+    (small : ∀ v, min (score H v) (score H (p v)) ≤ min (score G v) (score G (p v)))
+    (sums : ∀ v, score H v + score H (p v) ≤ score G v + score G (p v))
+    (strict : ∃ v, score H v + score H (p v) < score G v + score G (p v)) :
+    beta G < beta H := by sorry
+
 end BeauchampSwitchChallenge
