@@ -1,6 +1,6 @@
 module
 
-public import ParallelElements.Intervals
+public import ParallelElements.Descent
 
 public section
 
@@ -62,5 +62,16 @@ theorem intervals {i j : ℕ} (sum : (∑ x ∈ S, d x) = 2*(2*i+3*j)) :
       (∑ x ∈ S, (d x%2 + 2*lower (d x) i)) ≤ 2*j ∧
       2*j ≤ ∑ x ∈ S, (d x%2 + 2*upper (d x) j) := by
   exact ParallelElements.intervals sum
+
+omit [DecidableEq V] in
+/-- Above one, decreasing z succeeds whenever the empty and singleton
+subsets still satisfy their lower constraints. -/
+theorem descend {l u δ : V → ℕ} {r ε z : ℕ} (hz : 2 ≤ z) (e : ε ≤ 1)
+    (small : ∀ x ∈ S, δ x ≤ 1) (budget : (∑ x ∈ S, δ x) ≤ 2*r)
+    (zero : ε = 1 → (∑ x ∈ S, δ x) = 0)
+    (w : Window S l u δ r ε z) (none : r ≤ ε + 2*(z-1))
+    (one : ∀ x ∈ S, r ≤ ε + (z-1) + l x) :
+    Window S l u δ r ε (z-1) := by
+  exact ParallelElements.descend hz e small budget zero w none one
 
 end ParallelElementsChallenge

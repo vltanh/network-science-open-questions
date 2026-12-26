@@ -3,6 +3,7 @@ module
 public meta import Lean.Elab.Command
 import all ParallelElements.Defs
 import all ParallelElements.Degree
+import all ParallelElements.Descent
 import all ParallelElements.Intervals
 import all ParallelElements.Layers
 import all ParallelElements.Leaf
@@ -23,7 +24,8 @@ elab "#audit_package" : command => do
     `ParallelElementsChallenge.minimum_test,
     `ParallelElementsChallenge.matching,
     `ParallelElementsChallenge.padded,
-    `ParallelElementsChallenge.intervals]
+    `ParallelElementsChallenge.intervals,
+    `ParallelElementsChallenge.descend]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
