@@ -6,6 +6,7 @@ import all ComponentRange.Defs
 import all ComponentRange.Graph
 import all ComponentRange.Matching
 import all ComponentRange.Packing
+import all ComponentRange.Parity
 import all ComponentRange.Realizations
 import all ComponentRange.Spectrum
 import all ComponentRange.Solution
@@ -23,7 +24,9 @@ elab "#audit_package" : command => do
     `ComponentRangeChallenge.extrema,
     `ComponentRangeChallenge.peel,
     `ComponentRangeChallenge.exchange,
-    `ComponentRangeChallenge.matching]
+    `ComponentRangeChallenge.matching,
+    `ComponentRangeChallenge.parity_bound,
+    `ComponentRangeChallenge.narrow]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do

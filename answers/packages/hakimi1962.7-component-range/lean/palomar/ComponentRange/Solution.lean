@@ -1,6 +1,6 @@
 module
 
-public import ComponentRange.Matching
+public import ComponentRange.Parity
 
 public section
 
@@ -54,5 +54,18 @@ theorem matching {T : Finset ℕ} (pos : ∀ x ∈ T, 0 < x) (cnt : T.card = 3*k
     (sum : (∑ x ∈ T, x) = 2 * ∑ x ∈ T.filter (fun x ↦ x % 2 = 0), x) :
     (∃ t, k ≤ t ∧ Attains id T t) ↔ Packed SumTriple T k := by
   exact ComponentRange.matching pos cnt targets sum
+
+/-- Every attainable count obeys the cardinality and parity inequalities. -/
+theorem parity_bound (pos : ∀ x ∈ S, 0 < d x) (a : Attains d S k) :
+    6*k + (residual d S).card ≤ 3*S.card ∧
+    4*k + (residualOdd d S).card ≤ 2*S.card := by
+  exact ComponentRange.parity_bound pos a
+
+/-- For a small degree range the inequalities give the exact spectrum. -/
+theorem narrow (bal : Balanced d S) (range : ∀ x ∈ S, ∀ y ∈ S, d x ≤ 2*d y + 1) :
+    Attains d S k ↔ max 1 (S.card - edges d S) ≤ k ∧
+      6*k + (residual d S).card ≤ 3*S.card ∧
+      4*k + (residualOdd d S).card ≤ 2*S.card := by
+  exact ComponentRange.narrow bal range
 
 end ComponentRangeChallenge
