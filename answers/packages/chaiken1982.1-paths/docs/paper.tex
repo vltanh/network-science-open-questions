@@ -1,0 +1,396 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.08in,vmargin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\linespread{1.015}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Simple-path minors and the rank across a separator}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf1}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+Simple-path minors and the rank across a separator\par}
+\vspace{9pt}
+\noindent
+Acyclic marks on the arcs of a digraph give a finite signed
+expansion of every minor of its simple-path matrix. Marked chains
+end in paths whose first step is unmarked, or in walks with a single
+return to their start. On a directed circuit each nonempty minor
+factors into a disjoint-path sum on a line and a power of one minus
+the circuit weight. In general there can be no formula supported
+only on linkings. Across a separator of size two, a simple-path
+submatrix can equal twice any prescribed rectangular matrix. Even
+unit arc weights permit unbounded rank over the rationals.
+
+\head{The finite path matrix}
+Chaiken \cite[Section 5, pp.\ 327–328]{chaiken} asks for a
+combinatorial description of all minors that explains his circuit
+identity (18). Let $V$ be a finite vertex set and $A$ a matrix of
+arc weights in a commutative ring with identity. Add parallel weights
+and set missing entries to zero. Let $P_{ij}$ be the sum of the
+products of successive weights along directed paths from $i$ to $j$
+without a repeated vertex. Thus $P_{ii}=1$ from the empty path.
+Loops have no effect.
+
+A walk matrix permits repeated vertices. Fomin
+\cite[Theorem 6.1]{fomin} uses loop erasure on walks. In Talaska
+\cite[Definition 2.1 and Theorem 2.5]{talaska}, self-avoiding flows
+appear in a quotient for minors of a matrix summing walks. On a
+directed circuit of weight $Q$ the diagonal walk series is
+$1+Q+Q^2+\cdots$. The finite convention eliminates every positive
+power even when the individual walks might otherwise be summable.
+
+Take a row set $U\subseteq V$. Use a permutation $\tau$ of $V$ to
+order the columns, writing
+\[
+  \Delta(U,\tau)=\det(P_{x,\tau y})_{x,y\in U}.
+\]
+Any pairing with the column set extends to such a permutation by
+matching the complements. A simultaneous change of order on the
+index set $U$ preserves the sign.
+
+\head{A signed diagram}
+Mark an acyclic relation $D$ on $V$. For example, mark the forward
+arcs in any linear order. Acyclicity means no loop and no
+nonidentity permutation $\sigma$ satisfying
+$D(\sigma x,x)$ at every moved $x$. A directed cycle would give
+such a permutation by taking predecessors, and conversely every
+nontrivial orbit would give a directed cycle.
+
+Give each slot $x\in V$ a distinct row $i=\sigma x$. Start with
+the sign of $\sigma$ and multiply the weights of the following
+choices, one per slot.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item In an auxiliary slot $x\notin U$, stay if $i=x$ with weight
+$1$, or use a marked arc $i\to x$ with weight $-A_{ix}$.
+\item In a target slot $x\in U$, go from $i$ to $j=\tau x$.
+Use the empty path at $i=j$, or a simple path with unmarked
+first step, with positive sign. A marked first step requires a
+return to $i$ and gives a negative sign. All vertices listed
+\emph{after} the initial $i$ must be distinct. In particular the
+return may occur before $j$. Multiply the sign by the product of
+the arc weights.
+\end{itemize}
+There is no avoidance condition between terminal lists or between
+a terminal list and the auxiliary arcs. Write $B_D(U,\tau)$ for
+the sum of these signed products.
+
+\topic{First steps}
+A list $l$ records the vertices after the initial $i$. Write
+$W_{ij}$ for the finite set of repetition-free lists ending at $j$,
+including the empty list precisely if $i=j$. Thus $i$ itself
+may occur once in $l$. Put $S_{ij}=\{l\in W_{ij}:i\notin l\}$.
+Write $k::l$ for prepending $k$.
+
+\begin{lemma}\label{lem:split}
+For any ring-valued function $F$ on lists,
+\[
+ \sum_{l\in W_{ij}}F(l)
+ =\one_{i=j}F([])+\sum_k\sum_{l\in S_{kj}}F(k::l).
+\]
+\end{lemma}
+\begin{proof}
+The first vertex $k$ uniquely determines the class of a nonempty
+list. Deleting it leaves exactly a simple continuation from $k$ to
+$j$, since $k$ cannot occur again.
+\end{proof}
+
+\begin{lemma}\label{lem:cancel}
+The signed sum of terminal choices from $i$ to $j$ is
+\[
+ T_{ij}=P_{ij}-\sum_{k:D(i,k)}A_{ik}P_{kj}.
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:split}, the subtracted lists are all lists in
+$W_{ij}$ beginning with a marked step, weighted by their products.
+Those avoiding $i$ cancel their positive copies. The remaining
+negative lists are precisely the returning choices.
+\end{proof}
+
+\begin{lemma}\label{lem:unit}
+Let $M_{ik}=\one_{D(i,k)}A_{ik}$ and $E=I-M$. Then $\det E=1$.
+\end{lemma}
+\begin{proof}
+A nonidentity term of nonzero weight would require marked arcs at
+all moved slots, violating acyclicity. Each diagonal entry is one.
+\end{proof}
+
+\begin{theorem}\label{thm:all}
+For every acyclic marking,
+$\Delta(U,\tau)=B_D(U,\tau)$.
+\end{theorem}
+\begin{proof}
+Make a square array $X$ whose column in slot $x$ is $P_{\bullet,\tau x}$
+for $x\in U$ and the coordinate vector $e_x$ otherwise.
+In its determinant expansion the auxiliary columns force their own
+rows. Hence $\det X=\Delta(U,\tau)$, including the empty minor.
+
+Replace each row $i$ of $X$ simultaneously by that row minus the sum
+of the rows $k$ weighted by $A_{ik}$ for marked $i\to k$.
+Lemma~\ref{lem:unit} says that this preserves the determinant.
+Here is the cancellation on individual choices. Each row $i$
+uses an old row $f(i)$, either itself or a marked successor with
+the negative arc weight. If two old row indices coincide, take the first
+pair of equal images in a fixed order. Exchange the slots assigned
+to the pair and carry their old entries, including the chosen paths,
+with the slots. This keeps $f$ and the weight and reverses the
+permutation sign. An injective $f$ must be the identity, since
+a moved orbit would consist of marked arcs.
+
+In the resulting array $EX$, auxiliary slots have entries $E_{ix}$.
+The other entries are $T_{i,\tau x}$ by Lemma~\ref{lem:cancel}.
+Distributing the remaining choices gives exactly the diagrams.
+\end{proof}
+
+\topic{Chains and signs}
+A moving auxiliary slot gives its vertex one incoming arc.
+Each row has one use, so each vertex has at most one outgoing arc.
+A stay is isolated. There can be no detached cycle. The remaining
+arcs form disjoint chains, allowing length zero, from the vertices
+of $U$ to the rows assigned to target slots. The terminal lists
+start there. This is a way of drawing the diagrams without unused
+vertices.
+
+Write $L_D(U,\tau)$ for the sum restricted to empty terminal lists.
+The ending rows are then the distinct $\tau x$, and the chains form
+a vertex-disjoint linking. Conversely any such linking in $D$
+assigns the predecessor row at each used auxiliary vertex, gives
+each target slot its ending row, and forces stays elsewhere.
+When a vertex belongs to both endpoint sets its chain must be
+trivial. For the sign, follow $\sigma$ from a target slot through
+the ending row and back along the chain to its source. Deleting the
+auxiliary vertices from these permutation cycles gives the matching
+from slots to sources. Each deletion of a moving vertex changes the
+sign once, cancelling the minus sign of the associated arc. Thus
+$L_D$ has the usual matching signs.
+
+\begin{lemma}\label{lem:ranks}
+If $r:V\to\mathbb N$ increases strictly on $D$, the marking is acyclic.
+\end{lemma}
+\begin{proof}
+A loop is impossible. A nontrivial permutation as in the definition
+would give $\sum_x r(\sigma x)<\sum_x r(x)$.
+\end{proof}
+
+\begin{theorem}\label{thm:dag}
+If such ranks exist and $D$ contains the support of $A$, then
+$\Delta(U,\tau)=L_D(U,\tau)$.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:ranks} and \ref{lem:unit}, use the augmented
+array $EX$ to compute the minor. In Lemma~\ref{lem:cancel} split
+the terminal choices by Lemma~\ref{lem:split}. Every nonzero step
+is marked and strictly raises rank. Neither an unmarked first step
+nor a return contributes, leaving just the empty lists.
+\end{proof}
+This gives the acyclic linking formula, as in
+\cite[Lemma 1.8]{albrecht}. A finite acyclic support admits the
+required ranks by taking longest incoming path lengths.
+
+\head{Cutting a circuit at a target}
+Let $f$ be a permutation and put weight $w_i$ on $i\to f(i)$,
+with zero weight elsewhere. Write $N=|V|$ and $Q=\prod_i w_i$.
+For the circuit case, require that starting at any $i$ the first
+$N$ successive vertices, including $i$, list $V$ without repetition
+and $f^N(i)=i$.
+
+\begin{lemma}\label{lem:step}
+For any successor permutation and $i\ne j$,
+$P_{ij}=w_iP_{f(i),j}$.
+\end{lemma}
+\begin{proof}
+Only the first step to $f(i)$ can contribute in
+Lemma~\ref{lem:split}. A simple continuation to $j$ that visits
+$i$ must leave $i$ again. That would repeat $f(i)$ or use a step
+of weight zero.
+\end{proof}
+
+\begin{lemma}\label{lem:return}
+On a circuit, $w_iP_{f(i),i}=Q$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:step} along the successive vertices other
+than $i$ until reaching $P_{ii}=1$. Each weight occurs once,
+including when $N=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:cut}
+For a circuit and $z\in V$, the marks $D_z$ consisting of all
+successor arcs except $z\to f(z)$ are acyclic.
+\end{lemma}
+\begin{proof}
+A cycle of successor arcs would have to traverse every vertex,
+including the missing departure from $z$.
+\end{proof}
+
+\begin{theorem}\label{thm:circuit}
+For any $a\in U$ on a circuit, put $z=\tau a$. Then
+\[
+ \Delta(U,\tau)=(1-Q)^{|U|-1} L_{D_z}(U,\tau).
+\]
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:cut} and \ref{lem:unit} allow the marked array
+$EX$ for $D_z$. From each
+$i\ne z$ all nonzero first steps are marked. A returning terminal
+list must traverse the full circuit and stop at $i$, since its next
+step would repeat a vertex after the start. Together with the empty
+list these choices have signed sum $1-Q$. Equivalently,
+Lemmas~\ref{lem:cancel}, \ref{lem:step} and \ref{lem:return}
+give $T_{ij}=(1-Q)\one_{i=j}$ for $i\ne z$ and
+$T_{zj}=P_{zj}$.
+
+Slot $a$ therefore forces row $z$ and the empty list. Each other
+target slot $x$ forces its own row $\tau x$, with an independent
+choice of an empty list or a negative circuit. The auxiliary choices
+are exactly those of the line linking sum. This argument still
+applies when $z\notin U$ and an auxiliary slot must feed into $z$.
+\end{proof}
+
+\begin{corollary}\label{cor:full}
+On a directed circuit $\det P=(1-Q)^{N-1}$.
+\end{corollary}
+\begin{proof}
+For $V$ nonempty use Theorem~\ref{thm:circuit} with $U=V$ and
+$\tau$ the identity. There are no auxiliary slots and the only
+term of $L_{D_z}$ is the identity. For $V$ empty take the empty
+determinant as one and truncate the exponent at zero.
+\end{proof}
+This is (18) of \cite{chaiken}. A singleton minor uses exponent zero,
+even when $Q=1$. Neither the cycle factor nor an arc weight has to be
+invertible.
+
+\head{What a separator can transmit}
+In the linking system of \cite[p.\ 327]{chaiken}, a coordinatizing
+matrix must have singular minors whenever no linking exists.
+The description of the third matrix on p.\ 328, including the
+proposed factorization through a separator, conflicts with the
+simple-path convention there. The distinction can be seen in a
+small unweighted digraph.
+
+\topic{An example over every field}
+Take left vertices $a_0,a_1,a_2$, gates $g,h$ and right vertices
+$b_0,b_1,b_2$. The table specifies all outgoing neighbors. The
+matrix records the path counts from left to right.
+\[
+\begin{array}{c|ccc|cc|ccc}
+ u & a_0 & a_1 & a_2 & g & h & b_0 & b_1 & b_2\\ \hline
+ N^+(u) & g,h & g & h & b_0,b_1 & b_1,b_2 & a_0 & a_0 & \varnothing
+\end{array}
+\qquad
+\begin{pmatrix}1&2&1\\1&2&2\\1&1&1\end{pmatrix}.
+\]
+The direct paths give rows $(1,2,1),(1,1,0),(0,1,1)$.
+From $a_1$ a return through either $b_0$ or $b_1$ can reach $b_2$,
+and the return through $b_0$ can reach $b_1$. From $a_2$ only
+the return through $b_1$ to $b_0$ is possible. The determinant
+is one, yet a linking would need three distinct gates.
+
+\topic{The general construction}
+Let $I,J$ be finite and $C$ an $I$ by $J$ matrix. Give every
+$a_i$ unit arcs to both gates, and both gates unit arcs to every
+$b_j$. Give the return $b_y\to a_x$ weight $C_{xy}$, with no
+other arcs. Write $R(C)_{ij}=P_{a_i b_j}$.
+
+\begin{lemma}\label{lem:gates}
+A vertex-disjoint family of left-to-right simple paths of nonzero
+weight has size at most two.
+\end{lemma}
+\begin{proof}
+The first steps must reach distinct gates.
+\end{proof}
+
+\begin{lemma}\label{lem:transfer}
+For every $i,j$,
+\[
+ R(C)_{ij}=2\left(1+\sum_{y\ne j}\sum_{x\ne i}C_{xy}\right).
+\]
+\end{lemma}
+\begin{proof}
+Split at successive first steps as in Lemma~\ref{lem:split},
+excluding all vertices already used. Each passage from left to right
+consumes a fresh gate. A direct passage gives two choices. The only
+other possible form of nonzero weight is
+\[
+ a_i\longrightarrow g\longrightarrow b_y
+ \xrightarrow{\ C_{xy}\ } a_x\longrightarrow h\longrightarrow b_j
+\]
+or its exchange of $g,h$. Simplicity imposes exactly $x\ne i$
+and $y\ne j$.
+\end{proof}
+
+\begin{theorem}\label{thm:universal}
+For any $I$ by $J$ matrix $H$, adjoining one spare index on each
+side permits a choice of $C$ for which the original rows and
+columns of $R(C)$ give $2H$.
+\end{theorem}
+\begin{proof}
+Put $B_{ij}=H_{ij}-1$ and use a column $\mathbf e$ of ones of the
+appropriate length in each product. Set
+\[
+ C=\begin{pmatrix}
+ B&-B\mathbf e\\
+ -\mathbf e^{\mathsf T} B&\mathbf e^{\mathsf T} B\mathbf e
+ \end{pmatrix}.
+\]
+All row sums and column sums vanish. Deleting row $i$ and column
+$j$ leaves sum $C_{ij}$ by inclusion and exclusion. Substitute
+in Lemma~\ref{lem:transfer}.
+\end{proof}
+Whenever two is a unit, apply this to half the desired matrix.
+The dependence on the endpoints comes from having to remember
+which vertices the path has used.
+
+\begin{corollary}\label{cor:unweighted}
+For $k=|I|$, take $J=I$ and $C=I_k$ over the integers, without
+spares. Then
+\[
+ \det R(I_k)=2^k\bigl(1+k(k-1)\bigr).
+\]
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:transfer} the transfer matrix is
+$2(I_k+(k-1)\mathbf e\mathbf e^{\mathsf T})$. In the determinant
+of the expression in parentheses choose either coordinate columns
+or constant columns. Two constant columns give zero. The all-coordinate
+choice gives one and each single replacement contributes $k-1$.
+\end{proof}
+
+For $k\ge3$ the right side is nonzero in characteristic zero.
+The underlying graph has no linking of order $k$ by
+Lemma~\ref{lem:gates}. Giving all present arcs independent
+indeterminates over $\mathbb Q$ cannot make the determinant the
+zero polynomial, since the all-ones specialization is nonzero.
+The smaller example gives the same obstruction over any field.
+Thus the issue persists for algebraically independent weights.
+It concerns the specific finite matrix in \cite[p.\ 328]{chaiken}
+and leaves the existence of gammoid representations untouched.
+
+\begin{thebibliography}{9}
+\bibitem{albrecht}
+I. Albrecht, \emph{Heavy arc orientations of gammoids} (2018).
+\href{https://arxiv.org/abs/1807.00600}{arXiv:1807.00600}.
+\bibitem{chaiken}
+S. Chaiken, A combinatorial proof of the all minors matrix tree
+theorem, \emph{SIAM J. Algebraic Discrete Methods} \textbf{3}
+(1982), 319–329. \doi{10.1137/0603033}.
+\bibitem{fomin}
+S. Fomin, Loop-erased walks and total positivity,
+\emph{Trans. Amer. Math. Soc.} \textbf{353} (2001), 3563–3583.
+\doi{10.1090/S0002-9947-01-02824-0}.
+\bibitem{talaska}
+K. Talaska, \emph{Determinants of weighted path matrices} (2012).
+\href{https://arxiv.org/abs/1202.3128}{arXiv:1202.3128}.
+\end{thebibliography}
+\end{document}
