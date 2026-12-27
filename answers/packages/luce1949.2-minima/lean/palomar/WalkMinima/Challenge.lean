@@ -169,4 +169,11 @@ theorem middle (H : V → V → ℤ) (G : SimpleGraph V) {m n : ℕ} (pos : 0 < 
     (hi : ∀ i j, i ≠ j → H i j ≤ floorCount (Fintype.card V) m n + gap n) :
     Fits G n H ↔ Paired G ∧ Allowed G H (floorCount (Fintype.card V) m n) := by sorry
 
+theorem frontier (H : V → V → ℤ) {m n : ℕ} (pos : 0 < m)
+    (fit : 2 * m ≤ Fintype.card V) (hn : 3 ≤ n) (odd : Odd n)
+    (order : Large (Fintype.card V) n) (width : Width H (gap n + 1)) :
+    (∃ G : SimpleGraph V, Budget G m ∧ Fits G n H) ↔
+    ∃ G : SimpleGraph V, Budget G m ∧ Paired G ∧ Allowed G H (floorCount (Fintype.card V) m n) ∧
+      ∀ i ∈ ends G, ∀ j ∈ ends G, i ≠ j → H i j ≤ floorCount (Fintype.card V) m n + gap n := by sorry
+
 end WalkMinimaChallenge
