@@ -1,0 +1,140 @@
+version: v0.4
+project:
+  name: Perfect matchings in spectral expanders
+  description: For a symmetric stochastic edge matrix, the weights of simple alternating walks at adjacent
+    lengths control the ratio of near-perfect and perfect matching sums. A finite spectral criterion bounds
+    those weights by summing over possible collisions with matching orbits. The formal criterion includes
+    the existence of a perfect matching of positive weight.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C70
+  - 05C50
+  - 05C30
+sources:
+- title: Perfect matchings in spectral expanders
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: Approximating the permanent
+  authors:
+  - Mark Jerrum
+  - Alistair Sinclair
+  id: https://doi.org/10.1137/0218077
+  location: Section 5, p. 1169
+  relationship: background
+  note: The question asks for deterministic conditions ensuring polynomial growth of the ratio.
+- title: Counting and Sampling Perfect Matchings in Regular Expanding Non-Bipartite Graphs
+  authors:
+  - Farzam Ebrahimnejad
+  - Ansh Nagda
+  - Shayan Oveis Gharan
+  id: https://doi.org/10.4230/LIPIcs.ITCS.2022.61
+  location: Theorem 3 and Lemmas 7 and 16
+  relationship: background
+  note: Uses short augmenting paths in regular spectral expanders to bound ratios of consecutive matching
+    counts.
+- title: Random perfect matchings in regular graphs
+  authors:
+  - Bertille Granet
+  - Felix Joos
+  id: https://doi.org/10.1002/rsa.21172
+  location: Theorems 1.1 and 1.2 and Section 2 in arXiv:2301.10131v2
+  relationship: background
+  note: Alternating cycle switches for edge probabilities and overlaps in dense robust expanders.
+related_formalizations: []
+status:
+  scope: Theorem 12 and the finite computations in Section 3. Includes the weighted switching identity,
+    augmentation and vertex scaling. The spectral criterion takes contraction on centered real functions
+    and an entry bound as input and gives positivity and explicit inequalities.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: not tracked across sessions
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - The comparison checks finite estimates for ordinary symmetric matrices. The asymptotic estimates,
+    bipartite singular bound, determinant formulas, extremal examples and overlap laws in Section 2 are
+    manuscript arguments.
+  - The switching identity uses recursive matching sums, counting the two path orientations by transferring
+    the unmatched endpoint. This extends the path exchange to deleted sets.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The finite criterion uses an involution representation with weights counted once for each transposition.
+    The challenge and solution elaborate in separate modules. The package report describes the scope of
+    the Lean proofs and the numerical checks.
+alignment:
+  namespace: SpectralMatchingChallenge
+  statements:
+  - source: Section 2.3 and Section 3
+    lean: SpectralMatchingChallenge.switch_identity
+    module: SpectralMatching.Solution
+    status: proved
+    note: Weighted alternating path identity with forbidden vertices.
+  - source: Section 2.1
+    lean: SpectralMatchingChallenge.bridge_reverse
+    module: SpectralMatching.Solution
+    status: proved
+    note: Involution reversal on a walk avoiding an invariant set.
+  - source: Section 3, proof of Theorem 12
+    lean: SpectralMatchingChallenge.positive_perfect
+    module: SpectralMatching.Solution
+    status: proved
+    note: A positive bridge between distinct fixed points gives an augmentation.
+  - source: Section 1
+    lean: SpectralMatchingChallenge.ratio_scale
+    module: SpectralMatching.Solution
+    status: proved
+    note: A positive diagonal scaling rescales each deletion ratio by the corresponding factors.
+  - source: Section 3, equation (33)
+    lean: SpectralMatchingChallenge.near_switch_bounds
+    module: SpectralMatching.Solution
+    status: proved
+    note: Sums the comparison over unordered pairs and converts to rescaled edge weights.
+  - source: Section 3, shorter calculation
+    lean: SpectralMatchingChallenge.collision_loss
+    module: SpectralMatching.Solution
+    status: proved
+    note: Bounds the loss from forbidden vertices and repeated orbits for a walk of length k+1.
+  - source: Section 3, shorter calculation
+    lean: SpectralMatchingChallenge.spectral_ratio
+    module: SpectralMatching.Solution
+    status: proved
+    note: Uses a centered column estimate and the uniform collision estimate for consecutive lengths.
+  - source: Section 3, proof of Theorem 12
+    lean: SpectralMatchingChallenge.budget_loss
+    module: SpectralMatching.Solution
+    status: proved
+    note: Bounds the loss by the sum over first time, gap and remaining length.
+  - source: Theorem 12
+    lean: SpectralMatchingChallenge.spectral_budget
+    module: SpectralMatching.Solution
+    status: proved
+    note: Uses the explicit spectral entry bounds in the collision sum for lengths k+3 and k+2, proving
+      positivity and both ratio bounds.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
