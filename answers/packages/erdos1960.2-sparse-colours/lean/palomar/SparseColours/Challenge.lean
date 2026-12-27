@@ -1,0 +1,225 @@
+module
+
+public import SparseColours.Paths
+
+public section
+
+open SparseColours
+
+namespace SparseColoursChallenge
+
+open scoped BigOperators Classical
+open Filter Topology
+
+section
+
+variable {V E : Type*} [Fintype V] [Fintype E]
+variable (touch : V → E → Bool) (F G : Multiset E → ℝ)
+
+theorem star_deletion {ρ : ℝ} (hr : 0 ≤ ρ) (hF : Monotone F) (hG : ∀ x, 0 ≤ G x)
+    (aG : Antitone G) (nF : ∀ x, 0 ≤ F x)
+    (hv : ∀ v, avg (hit touch v) = ρ)
+    (he : ∀ e, avg (fun v => hit touch v e) = ρ)
+    (T : ℕ) (x : Multiset E) :
+    ∑ t ∈ Finset.range (T+1), starLoss touch F G t x ≤
+      ((1+ρ)^T - 1) * ∑ t ∈ Finset.range (T+1), draws (fun z => F z * G z) (t+1) x := by sorry
+
+end
+
+section
+
+variable {V : Type*} [Fintype V]
+variable (q : ℕ) [NeZero q]
+
+theorem graph_deletion (n : 2 ≤ Fintype.card V) (r T : ℕ) (x : Multiset (Pair V)) :
+    ∑ t ∈ Finset.range (T+1), starLoss incident (stage q r) (feasible q r) t x ≤
+      ((1 + 2 / (Fintype.card V : ℝ))^T - 1) *
+        ∑ t ∈ Finset.range (T+1), draws (activity q r) (t+1) x := by sorry
+
+theorem charged_bound (n : 2 ≤ Fintype.card V) (r : ℕ) (x : Multiset (Pair V)) :
+    avg (charged q r x) ≤ (activity q r x)^2 := by sorry
+
+theorem test_duration {ι : Type*} (n : 2 ≤ Fintype.card V)
+    (r : ℕ) (x : ι → Multiset (Pair V)) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (s : Finset ι) :
+    avg (fun e => (∑ i ∈ s, w i * charged q r (x i) e)^2) ≤
+      (∑ i ∈ s, w i * activity q r (x i))^2 := by sorry
+
+end
+
+section
+
+variable {V : Type*} [Fintype V]
+variable (q : ℕ) [NeZero q]
+
+theorem hit_variance (hn : 2 ≤ Fintype.card V) (r n : ℕ)
+    (x : Multiset (Pair V)) :
+    variance (fun ω : Fin (n+1) → Pair V => total (feasible q r) x ω) ≤
+      (n+1 : ℝ) * avg (fun ω : Fin n → Pair V => total (activity q r) x ω ^ 2) := by sorry
+
+end
+
+section
+
+variable {V : Type*} [Fintype V]
+variable (q : ℕ) [NeZero q]
+
+theorem identify_fails (hq : 3 ≤ q) (x : Multiset (Pair V)) (u : V)
+    (hu : u ∈ active q x) : ¬quotientOK q (opt q x) x u := by sorry
+
+theorem class_after_incident (x : Multiset (Pair V)) (e : Pair V) (v : V)
+    (h : opt q (e ::ₘ x) = opt q x) :
+    tied q (e ::ₘ x) e.val.1 v ↔ branch q x e.val.1 e.val.2 v := by sorry
+
+theorem class_common (x : Multiset (Pair V)) (e : Pair V) (u v : V)
+    (h : opt q (e ::ₘ x) = opt q x) (ha : branch q x u e.val.1 v)
+    (hb : branch q x u e.val.2 v) : tied q (e ::ₘ x) u v := by sorry
+
+end
+
+section
+
+variable {V : Type*} [Fintype V]
+variable (R : V → Finset V) (w : ℕ → ℝ)
+
+theorem weighted_wedges (hs : ∀ x y, y ∈ R x ↔ x ∈ R y)
+    (hw : ∀ t, 0 ≤ w t) (ha : Antitone w)
+    (hb : Monotone (fun t : ℕ => (t : ℝ) * w t)) :
+    ∑ x, ((R x).card : ℝ)^2 * w (R x).card ≤
+      2 * ∑ y, ∑ z, ((R y ∩ R z).card : ℝ) * w (R y ∩ R z).card := by sorry
+
+end
+
+section
+
+variable {V : Type*} [Fintype V]
+variable (q : ℕ) [NeZero q]
+
+theorem retain_cost {x y z : Multiset (Pair V)} {vs : List V}
+    (h : peelable q vs x) (hy : y ≤ x) (lo : prune vs y ≤ z) (hi : z ≤ y) :
+    opt q z = opt q y := by sorry
+
+end
+
+theorem rank_sets (M m l r : ℕ) (h : m < M) :
+    (rankSets M m l r).card = m.choose l * (M - (m+1)).choose r := by sorry
+
+theorem rank_mass (M l r : ℕ) :
+    ∑ m ∈ Finset.range M, m.choose l * (M - (m+1)).choose r =
+      M.choose (l+r+1) := by sorry
+
+theorem rank_first (M l r : ℕ) :
+    ∑ m ∈ Finset.range M, (m+1) * (m.choose l * (M-(m+1)).choose r) =
+      (l+1) * (M+1).choose (l+r+2) := by sorry
+
+theorem rank_second (M l r : ℕ) :
+    ∑ m ∈ Finset.range M, (m+2) * (m+1) * (m.choose l * (M-(m+1)).choose r) =
+      (l+1) * (l+2) * (M+2).choose (l+r+3) := by sorry
+
+theorem rank_cross (M l k r : ℕ) :
+    ∑ j ∈ Finset.range M, ∑ i ∈ Finset.range j,
+      (i+1) * (j+2) * (i.choose l * (j-(i+1)).choose k * (M-(j+1)).choose r) =
+        (l+1) * (l+k+3) * (M+2).choose (l+k+r+4) := by sorry
+
+section
+
+variable {A : Type*} [Fintype A]
+
+theorem clock_moments (N u v : ℕ) (X Y : A → ℕ) (a : ℕ → ℝ)
+    (h : ∀ w, 0 < X w ∧ X w ≤ Y w ∧ Y w ≤ N)
+    (hu : v ≤ u) (ha : ∀ i < u, 0 < a i)
+    (hx : avg (fun w => spacing Nat.cast (X w) (N+1-X w) 1) = spacing a 0 u 1)
+    (hy : avg (fun w => spacing Nat.cast (Y w) (N+1-Y w) 1) = spacing a 0 v 1)
+    (hxy : avg (fun w => spacing Nat.cast (X w) (Y w-X w) 1 *
+          spacing Nat.cast (Y w) (N+1-Y w) 2) =
+        spacing a v (u-v) 1 * spacing a 0 v 2) :
+    avg (fun w => (X w : ℝ)) = ((N:ℝ)+1) * spacing a 0 u 1 ∧
+    avg (fun w => (Y w : ℝ)) = ((N:ℝ)+1) * spacing a 0 v 1 ∧
+    avg (fun w => (X w : ℝ) * Y w) -
+      avg (fun w => (X w : ℝ)) * avg (fun w => (Y w : ℝ)) =
+      avg (fun w => (X w : ℝ)) * avg (fun w => (Y w : ℝ)) *
+        (((N:ℝ)+2) / (N+1) *
+          (∏ i ∈ Finset.range v, (1 + 1 / (a i * (a i + 2)))) - 1) -
+        avg (fun w => (X w : ℝ)) := by sorry
+
+end
+
+theorem chain_moments (h : ℕ) (steps : List (ℕ × ℕ)) (hp : allowed h steps) :
+    chainMoment h steps = ((h+1).ascFactorial (degreeSum steps) : ℝ) * chainProduct steps := by sorry
+
+theorem low_moment {V : Type*} [Fintype V] (q : ℕ) [NeZero q] (r : ℕ)
+    (x : Multiset (Pair V)) (vs : List V) (h : ℕ → ℝ) (hz : ∀ d, q ≤ d → h d = 0) :
+    (vs.map (fun v => h (star x v).card)).prod * feasible q r x =
+      (vs.map (fun v => h (star x v).card)).prod * feasible q r (prune vs x) := by sorry
+
+theorem block_moment {V : Type*} [Fintype V] (q : ℕ) [NeZero q] (r : ℕ)
+    (x : Multiset (Pair V)) (blocks : List (List V)) (h : List V → ℝ)
+    (hz : ∀ vs, h vs ≠ 0 → peelable q vs x) :
+    (blocks.map h).prod * feasible q r x =
+      (blocks.map h).prod * feasible q r (prune blocks.flatten x) := by sorry
+
+theorem lift_motif {V : Type*} (q : ℕ) (S : Finset V) (edge : V → V → Prop)
+    (sym : ∀ {v w}, edge v w → edge w v) (a b : V → Fin q) (ban : Fin q → Option (Fin q))
+    (inside : ∀ v ∈ S, ∀ w ∈ S, edge v w → a v ≠ a w)
+    (outside : ∀ v ∉ S, ∀ w ∉ S, edge v w → b v ≠ b w)
+    (attach : ∀ v ∈ S, ∀ w ∉ S, edge v w → ban (a v) = some (b w))
+    (ha : ∀ d, ∃ i, ban i ≠ some d) :
+    ∃ c : V → Fin q, (∀ w ∉ S, c w = b w) ∧ ∀ v w, edge v w → c v ≠ c w := by sorry
+
+section
+
+variable {A I : Type*} [Fintype A] [Fintype I] [DecidableEq I]
+variable (w : A → ℝ) (z : I → A → ℝ) (b : I → ℝ)
+
+theorem sign_bound (Y P : A → ℝ) (degree : I → ℕ) (D : ℕ) (η : ℝ)
+    (hw : ∀ x, 0 ≤ w x)
+    (ho : ∀ i j, ∑ x, w x * z i x * z j x = if i = j then 1 else 0)
+    (hp : ∀ x, Y x - P x = ∑ i ∈ Finset.univ.filter (fun i => D < degree i), b i * z i x) :
+    (D : ℝ) * η^2 *
+      (∑ x, w x * ((if Y x * P x ≤ 0 then (1:ℝ) else 0) -
+                    (if Y x ^ 2 ≤ η^2 then 1 else 0))) ≤
+      ∑ i, (degree i : ℝ) * (b i)^2 := by sorry
+
+end
+
+section
+
+variable {V E : Type*}
+
+theorem arc_density (X B : Finset V) (S : Finset E) (outgoing : V → Finset E) (R : ℕ)
+    (hB : B ⊆ X)
+    (hs : ∀ x ∈ X, outgoing x ⊆ S)
+    (hp : ∀ x ∈ X, (outgoing x).Nonempty)
+    (hb : ∀ x ∈ B, R + 1 ≤ (outgoing x).card)
+    (he : ∀ e ∈ S, (X.filter (fun x => e ∈ outgoing x)).card ≤ 2)
+    (hc : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → ∀ e ∈ outgoing x, e ∈ outgoing y →
+      ∃ f ∈ outgoing y, f ≠ e) :
+    2 * X.card + (R - 1) * B.card ≤ 2 * S.card := by sorry
+
+end
+
+section
+
+variable {Ω : ℕ → Type*} [∀ n, Fintype (Ω n)] [∀ n, Nonempty (Ω n)]
+variable {F : ℝ → ℝ} {C : ℝ} {z : ∀ n, Ω n → ℝ} {x y p : ℕ → ℝ}
+
+theorem extreme_tests (hF : WindowKernel F) (hC : 0 ≤ C)
+    (hz : ∀ n, avg (fun a => (z n a)^2) ≤ C)
+    (h : Tendsto (fun n => p n - mix F (z n) (x n)) atTop (𝓝 0)) :
+    (Tendsto p atTop (𝓝 0) ↔ Tendsto x atTop atBot) ∧
+      (Tendsto p atTop (𝓝 1) ↔ Tendsto x atTop atTop) := by sorry
+
+theorem interior_test {u : ℝ} (hF : WindowKernel F) (hC : 0 ≤ C)
+    (hz : ∀ n, avg (fun a => (z n a)^2) ≤ C) (hu : 0 < u) (hu' : u < 1)
+    (h : Tendsto (fun n => p n - mix F (z n) (x n)) atTop (𝓝 0))
+    (hy : Tendsto (fun n => mix F (z n) (y n)) atTop (𝓝 u)) :
+    Tendsto p atTop (𝓝 u) ↔ Tendsto (fun n => x n - y n) atTop (𝓝 0) := by sorry
+
+theorem quantile_gap {u v : ℝ} (hF : WindowKernel F) (hC : 0 ≤ C)
+    (hz : ∀ n, avg (fun a => (z n a)^2) ≤ C) (hu : 0 < u) (huv : u < v) (hv : v < 1)
+    (hx : Tendsto (fun n => mix F (z n) (x n)) atTop (𝓝 u))
+    (hy : Tendsto (fun n => mix F (z n) (y n)) atTop (𝓝 v)) :
+    ∃ a b : ℝ, 0 < a ∧ ∀ᶠ n in atTop, a ≤ y n - x n ∧ y n - x n ≤ b := by sorry
+
+end
+
+end SparseColoursChallenge
