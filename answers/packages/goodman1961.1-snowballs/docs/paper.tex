@@ -1,0 +1,1047 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.21in,vmargin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,tikz,booktabs,xcolor}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{RGB}{19,49,84}
+\definecolor{teal}{RGB}{0,99,91}
+\definecolor{wine}{RGB}{147,60,35}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={What unseeded relationships tell us in snowball sampling}]{hyperref}
+\linespread{1.36}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\T}{\mathcal T}
+\newcommand{\B}{\mathcal B}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\barM}{\overline M}
+\newcommand{\hatM}{\widehat M}
+\newcommand{\tildeM}{\widetilde M}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\formula}[1]{\begin{center}\fcolorbox{teal!55}{teal!4}{\quad$\displaystyle #1$\quad}\end{center}}
+\newcommand{\refhead}[2]{\phantomsection\label{#1}\head{#2}}
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{6pt}
+\noindent{\Large\bfseries\color{ink}What unseeded relationships tell us\\
+in snowball sampling\par}
+\vspace{9pt}
+\noindent
+For Goodman's probability sample with any number of stages and
+names, a group can be observed even when none of its members was
+sampled initially. Repeat the tracing on paper with the group's
+own initial members removed. Count the group at unit weight if it
+is still fully observed. Give every other observed group its
+usual inverse probability weight. This estimate is unbiased.
+When groups exist, the fractional reduction in variance equals
+the expected fraction of groups that pass the repeat test.
+
+Merely adding the count of unseeded groups to Goodman's simplified
+observations leaves the best unbiased variance unchanged. The
+information that matters is which \emph{seeded} groups would also
+have been seen without their seeds. We determine the best unbiased
+variance from these counts, including exceptional small populations.
+For complete interview records we give an exact optimization and show
+why a uniformly best unbiased estimate requires stronger assumptions
+or a longer observation rule.
+
+\head{The experiment}
+A finite population has fixed nominations. Each person names $k\ge1$
+distinct others. Select a set $S$ of \emph{seeds} independently
+person by person with probability $0<p<1$. Interview the seeds,
+then the new people they name, and continue through stage $s\ge1$.
+A person in stage $s$ still gives a list. For vertices $B$ let
+$R_t(B)$ be those reachable from $B$ in at most $t$ nominations,
+including $B$. The observations are $S$ and the outgoing lists
+of the people in
+\[
+                    A=R_s(S).
+\]
+Names beyond $A$ can occur on those lists. Their own nominations
+are unknown. The population size is unknown. All expectations are
+over selection of $S$ at the given population.
+
+\newpage
+\refhead{design}{Goodman's question}
+Write $m=s+k$. A \emph{target} is a set $C$ of $m$ people such
+that $R_s(\{v\})=C$ for every $v\in C$. Let $\T$ be the collection
+of targets and put $M=|\T|$. Goodman's $M_{sk}$ counts these
+relationships~\cite[pp.~160--161]{goodman}. For a single name they
+are directed cycles of length $s+1$. For a single stage they are
+complete mutual groups of size $k+1$.
+
+Distinct targets are disjoint since a shared member determines its
+group. No nomination leaves a target. In fact the targets are
+exactly the strongly connected components of size $m$ with no
+outgoing edge. For the converse, the first step within such a
+component reaches $k+1$ people counting the starting vertex.
+Each further step adds at least one until the component is exhausted.
+
+Let $X$ count targets meeting $S$ and let $D$ count those fully
+interviewed, meaning $C\subseteq A$. Then $X\le D$. With
+\[
+              q=1-p,\qquad b=q^m,\qquad a=1-b,
+\]
+Goodman's $x_{sk}=X$ has law $\Bin(M,a)$. His estimator and its
+variance are
+\begin{equation}\label{base}
+            \hatM=\frac Xa,\qquad \Var\hatM=\frac ba M .
+\end{equation}
+He sets aside $U=D-X$, the number $w_{sk,0}$ with no seed,
+and asks about the effect for $s>1$ or $k>1$
+\cite[pp.~155--157, 161]{goodman}.
+
+\topic{A reading guide.}
+Theorem~\ref{exact} gives an estimate and an exact variance gain.
+Theorem~\ref{counts} separates the information in $U$ from that in a
+repeat tracing. Theorem~\ref{closure} compares \emph{every}
+design-unbiased estimator based on the interviews, and
+Theorem~\ref{no} identifies the obstruction to a uniform optimum.
+The calculations apply to known sampling probabilities and faithful
+tracing. The distinction from convenience recruitment and
+respondent-driven sampling matters here
+\cite{comment,handcock}.
+
+\newpage
+\refhead{replay}{Repeating the tracing}
+For each fully interviewed target $C$, set
+\[
+     Z_C=\1\{C\subseteq R_s(S\setminus C)\},\qquad
+     Z=\sum_{C\in\T} Z_C .
+\]
+An unseen target cannot pass this test by monotonicity. Call a target
+with $Z_C=1$ \emph{covered from outside}. Tracing the recorded rows
+again from the reduced seed set suffices. A path of length at most
+$s$ from a retained seed was already within the original tracing.
+
+\begin{theorem}\label{exact}
+Let $H=D-Z$ and $Y=Z-U$. Conditional on all seeds outside the
+union of the targets, $Z$ is fixed and
+\[
+       H\sim\Bin(M-Z,a),\qquad Y\sim\Bin(Z,a)
+\]
+independently. In particular this product law holds given $Z$.
+The following estimator is unbiased with the displayed variance.
+\formula{\barM=Z+\frac{D-Z}{a},\qquad
+       \Var\barM=\frac ba (M-\E Z).}
+The expected count ignored by $\hatM$ is $\E U=b\E Z$.
+Thus the variance saved is $\E U/a$. The saving is strict precisely
+when some target can be covered from outside.
+\end{theorem}
+\begin{proof}
+Let $O$ be the set of people in no target and $B=S\cap O$.
+Seeds of another target cannot help reach $C$. Thus $Z_C$ is
+the indicator of $C\subseteq R_s(B)$. The coverage events may
+depend strongly on one another. All of them are fixed given $B$.
+
+The target hits are still independent with probability $a$.
+Every hit gives a full interview of its group. For a missed group,
+a full interview occurs exactly on external coverage.
+Hence $H$ and $Y$ are hits among the uncovered and covered groups,
+respectively. Now $\E[\barM\mid B]=M$ and
+$\Var(\barM\mid B)=(M-Z)b/a$. Also $U=Z-Y$. Every seed set
+has positive probability.
+\end{proof}
+
+\newpage
+\refhead{cycle}{Reading the variance gain}
+At $s=k=1$, if the two members of a pair are named by $i$ and
+$j$ outsiders, the probability of coverage is $(1-q^i)(1-q^j)$.
+These outsider sets are disjoint. Theorem~\ref{exact} gives
+Goodman's $\bar M_{11}$ and his variance formula
+\cite[p.~156]{goodman}. For larger $k$ even identical sets of
+outsiders can contribute to different rows.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,
+  inside/.style={circle,draw=teal,fill=teal!7,minimum size=7mm,font=\small},
+  outside/.style={circle,draw=ink,fill=ink!6,minimum size=7mm,font=\small},
+  arr/.style={->,draw=ink,line width=.8pt}]
+\node[outside] (x) at (0,2) {$x$};
+\node[outside] (y) at (0,0) {$y$};
+\node[inside] (a) at (2.4,2) {$v_1$};
+\node[inside] (b) at (2.4,0) {$v_2$};
+\node[inside] (c) at (4.2,1) {$v_3$};
+\draw[arr] (x)--(a);\draw[arr] (y)--(b);
+\draw[arr,teal] (a)--(b);\draw[arr,teal] (b)--(c);\draw[arr,teal] (c)--(a);
+\node[anchor=west,text width=6.45cm,align=left,font=\small,text=ink]
+ at (5.15,1) {For $s=2$ and $k=1$, the seed $x$ reaches $v_1,v_2$.
+ The seed $y$ reaches $v_2,v_3$. Together they reveal the cycle.
+ The relative gain is $p^2$. At $p=1/2$ the variance falls
+ from $1/7$ to $3/28$.};
+\end{tikzpicture}
+\end{center}
+
+The records give unbiased estimates of both the residual variance
+and the variance saved, without the population size or any lists
+of incoming names. They are, respectively,
+\begin{equation}\label{diagnostic}
+                \frac{b}{a^2}H,\qquad \frac ba Z .
+\end{equation}
+The latter is the estimated saving in variance units. Dividing by
+the estimated original variance need not preserve unbiasedness.
+
+\topic{Exact inference.}
+Given $Z=z$, invert ordinary binomial tests for the number $M-z$
+of trials, observing $H=h$ with success chance $a$. For instance,
+retain $z+n$, $n\ge h$, if for $L\sim\Bin(n,a)$ both
+$\PP(L\ge h)$ and $\PP(L\le h)$ exceed $\alpha/2$.
+At the true $n$ the rejection probability from each tail is at
+most $\alpha/2$ by summing the corresponding probability masses.
+The resulting set has coverage at least $1-\alpha$ conditionally
+and unconditionally. For fixed $h$ the lower tail tends to zero
+as $n$ grows, so enumeration terminates.
+
+\topic{Beyond variance.}
+Since $\barM=\E[\hatM\mid B,H]$,
+every convex loss has weakly smaller expectation.
+For strictly convex loss the improvement is strict whenever
+$\PP(Z>0)>0$, since $Y$ then has positive conditional variance.
+
+
+\newpage
+\refhead{coverage}{When is the loss positive?}
+For $v\in C$, let $P_v$ be the set of outsiders that reach $v$
+in at most $s$ steps. Inclusion and exclusion give
+\begin{equation}\label{prob}
+  c_C=\PP(Z_C=1)
+    =\sum_{J\subseteq C}(-1)^{|J|}q^{|\bigcup_{v\in J}P_v|},
+ \qquad \PP(C\subseteq A)=a+b c_C .
+\end{equation}
+The corresponding predecessor calculation in graph sampling
+uses $T=s+1$ waves to reveal rows through stage $s$
+\cite[\S\S3.3, 4.1--4.3]{zhang}. Formula~\eqref{prob} describes
+the population. Incoming nominations from unobserved people are
+generally unavailable for inverse probability weighting by
+$1/(a+b c_C)$.
+
+Coverage is possible exactly when every $P_v$ is nonempty.
+Equivalently, mark the members of $C$ receiving a direct
+nomination from outside. Each member must be within $s-1$
+forward steps of some mark. Indeed, take the final entry into
+$C$ on any witnessing path. Conversely each outside nominator
+can be selected directly.
+
+If coverage is possible let $\tau_C$ be the least size of a set
+of outsiders meeting every $P_v$, and $n_C$ the number of such
+sets of that size. Then $\tau_C\le m$, and as $p\downarrow0$ on
+the fixed population
+\[
+                  c_C=n_C p^{\tau_C}+O(p^{\tau_C+1}).
+\]
+This follows by partitioning by the set of outside seeds.
+For fixed $s,k$ and $M>0$ the relative saving $\E Z/M$ ranges
+from zero to arbitrarily close to one. Isolated targets give
+zero. For each member provide arbitrarily many distinct outsiders
+naming it, filling their lists inside its target. All members
+receive outside nominations from seeds with probability tending
+to one. In a finite population the event of no outside seeds
+always has positive probability.
+
+\topic{Calculation from the interview file.}
+Find the strongly connected components among interviewed people.
+Retain those of size $m$ with every nomination internal.
+For each such component, a tracing with its own seeds removed
+tests coverage. Alternatively remove \emph{all} seeds of these
+components at once and trace once. This gives $R_s(B)$ since each
+seed in a target revealed that target. Thus the estimate needs
+only a component search, a row scan and a breadth-first search.
+
+\newpage
+\refhead{capacity}{How many groups can outside seeds cover?}
+The size of the population need not be known to bound $Z$.
+There is a sharp constraint in terms of $W=|B|$, Goodman's
+$z_{sk}$. It will allow inversion of the count experiment.
+
+Write $h_d=1+k+\cdots+k^d$. One entry into a target with $d$
+steps to spare can reach at most $h_d$ members. Define the integer
+\begin{equation}\label{cost}
+ c=\min\left\{\sum_{d=0}^{s-1}e_d k^d:
+     \ e_d\in\mathbb Z_{\ge0},\quad
+     \sum_{d=0}^{s-1}e_d h_d\ge m\right\}.
+\end{equation}
+For $k=1$ this is $2$. For $k\ge2$ compute the largest capacity
+at cost $j$ by writing $j$ in base $k$ up to $k^{s-1}$, with
+unbounded top digit. Use these digits for $e_d$. Replacing $k$
+copies of $k^d$ by one copy of $k^{d+1}$ increases the capacity
+by one. The capacity is increasing in $j$, so one may search up
+to $m$. For instance $s=3,k=2$ gives $m=5,c=4$.
+
+\begin{theorem}\label{pack}
+The possible values of $Z$ at $W=w$ with $M$ targets, allowing
+arbitrary finite populations, are exactly the integers
+\[
+          0\le z\le \min\{M,\floor{w k^s/c}\}.
+\]
+Equivalently the least number of outside seeds that can cover
+$z$ targets is $\omega_z=\ceil{zc/k^s}$.
+\end{theorem}
+\begin{proof}
+Unfold paths from the $w$ outsiders into full $k$-ary trees of
+depth $s$, allowing repeated labels. Each occurrence entering a
+target for the first time reserves all the $k^d$ descendant
+positions at depth $s$, with $d$ steps left. These sets are
+disjoint, since targets are closed. The members reached from
+that entry number at most $h_d$. Each covered target therefore
+uses at least $c$ of the $wk^s$ positions.
+
+\newpage
+For the construction take $z$ copies of an optimal list of
+entry depths from~\eqref{cost}. Pack the required subtrees in
+nonincreasing order of $d$. At depth $s-d$ any previous
+reservation blocked a whole number of subtrees of the required
+size, so a free position remains whenever needed. This works
+also for $k=1$.
+
+For each target take a forest of separate full $k$-ary trees
+of the specified remaining depths. Its order is at least $m$.
+There are at most $c\le m$ roots. Delete nonroot leaves until the
+order is $m$, and keep the child arcs. Arrange the trees cyclically
+and have every leaf name the next root. With one tree the root is
+distinct from every leaf since $m>1$. Every vertex can reach a
+leaf and then cycle through the roots, so the digraph is strongly
+connected. Fill unused nominations by arbitrary distinct other
+members. This is a target by the component characterization, and
+all its members can be reached from the reserved entry points
+within the designated depths.
+
+Use distinct outsiders for the paths from the $w$ seeds up to
+the entries, with a nomination at each entry to its prescribed
+root. Unused names of these outsiders can go to a separate
+strongly connected set of order greater than $m$, each vertex
+there naming the next $k$ in cyclic order. This creates no
+extra target. Take $M-z$ isolated targets and select exactly
+the prescribed outsiders. For $z=0$ the extra set alone
+accommodates all unused nominations. All stipulated samples have
+positive probability.
+\end{proof}
+
+\topic{One target.}
+For $k=1$ or $s=1$ the smallest number of outside seeds is two.
+For $k,s\ge2$ it is one. Indeed
+$1+k+\cdots+k^{s-1}\ge s+k-1$ for $s\ge2$ and $k\ge2$, so
+an entry at remaining depth $s-1$ and a separate entry at depth
+zero suffice within budget $k^s$. In the exceptional case
+$k=1$ a single name traces only $s$ more people, and in the
+case $s=1$ one outsider names only $m-1$.
+
+\newpage
+\refhead{summary}{Which part of the extra data helps?}
+For $1\le j\le m$ write $X_j=w_{sk,j}$ for the number of
+targets with exactly $j$ seeds, so $X=\sum_{j=1}^m X_j$.
+The simplified data are $(W,X_1,\ldots,X_m)$.
+Compare the following experiments.
+\begin{itemize}
+\item The \emph{count} experiment adds $U=w_{sk,0}$.
+\item The \emph{marked} experiment separates targets by the
+coverage test, retaining the number of seeds of each observed
+target and $W$, without labels. In particular $Z$ is observable.
+\end{itemize}
+Unbiasedness is required for every finite population, including
+the empty one, equivalently a zero estimate on the empty sample
+in addition to unbiasedness on nonempty populations. Put
+\[
+      r=k+\1_{\{s=1\}},\qquad t=-b/a,\qquad
+      L_j(w)=
+       \begin{cases}\binom wj(-q)^{w-j}/p^w,&w\ge j,\\
+                 0,&w<j.\end{cases}
+\]
+Let $f$ range over the span of $L_1,\ldots,L_r$.
+
+\begin{theorem}\label{counts}
+Every unbiased estimator in either experiment can be averaged
+using the observations to give one of the following forms, with
+weakly smaller variance at every population.
+\begin{align}
+ \text{Count}\qquad &X/a+t^X f(W), \label{raw}\\
+ \text{Marked}\qquad &Z+H/a+\1_{\{Z=0\}}t^H f(W).\label{marked}
+\end{align}
+Every displayed choice is unbiased. The count experiment and
+Goodman's simplified data have the same attainable minimum
+variance at every population. If $M\ne1$, the minimum in each
+experiment occurs at $f=0$. For $M=1$ the respective minima are
+\begin{equation}\label{small}
+  \frac ba\min_f\E[(1-f(W))^2],\qquad
+  \frac ba\min_f\E[\1_{\{Z=0\}}(1-f(W))^2].
+\end{equation}
+Omitting the empty population and imposing no normalization adds
+$L_0$ to the span throughout.
+\end{theorem}
+
+
+\newpage
+\head{Separating the possible outside configurations}
+Conditional on $X,U,W$, the positive seed counts on the $X$
+hits have the distribution of independent $\Bin(m,p)$ draws
+conditioned to be positive, recorded as a histogram. To see
+this, condition first on the outsider seeds and on which targets
+are hit. Within each hit group the independent member indicators
+are conditioned only on a hit. The resulting histogram law
+depends only on $X$. Thus in the count experiment one can
+average down to a function $F(X,U,W)$.
+
+In the marked experiment condition on $Z,H,W$. Among the $Z$
+covered targets the seed counts have their unrestricted product
+law. The $H$ hits among the uncovered have the positive law just
+described. Hence one can average down to a function $G(Z,H,W)$.
+Both averages preserve unbiasedness and can only decrease
+variance.
+
+\begin{lemma}\label{separate}
+For any such averaged estimator unbiased on all populations,
+let $d(M,z,w)$ denote its conditional mean minus $M$ at
+$Z=z,W=w$, computed by Theorem~\ref{exact}. Then
+\[
+     d(M,z,w)=0\qquad(M\ge1,\quad 0\le z\le M,\quad w\ge\omega_z).
+\]
+\end{lemma}
+\begin{proof}
+Fix $M\ge1$. First realize $Z=0$ with any total $T$ of
+outsiders. In one target put a core of $k$ members, each naming
+the others in the core and $v_1$. Append $v_1,\ldots,v_s$,
+with each $v_i$ for $i<s$ naming $v_{i+1}$ and $k-1$ core
+members. Let $v_s$ name the whole core. This target is strongly
+connected. Have every outsider name the whole core. No path
+from an outsider reaches $v_s$ in $s$ steps. Take all other
+targets isolated. Since $W\sim\Bin(T,p)$, unbiasedness for
+$T=0,1,\ldots$ gives $d(M,0,w)=0$ successively in $w$, with
+nonzero diagonal $p^w$.
+
+\newpage
+Proceed by induction on $z$ from $1$ to $M$. Set $\ell=1$ if
+$s,k\ge2$, and $\ell=2$ otherwise. Give each of $z$ targets
+its own $\ell$ direct outsiders, each naming only members of
+that target. Use the targets in which each member names the
+next $k$ cyclically. When $\ell=1$, the outsider names $k$
+consecutive members. After another $s-1$ steps these reach
+$\min(m,ks)=m$ members. When $\ell=2$, for $k=1$ use
+consecutive entry points and for $s=1$ use distinct lists.
+Both seeds are necessary then. Additional outsiders may repeat
+any of these lists.
+
+For $w\ge\ell z$ take exactly $w$ outsiders of this kind.
+There are at most $z$ covered targets. Covering all $z$ requires
+at least $\ell z$ outside seeds, and occurs when every outsider
+is a seed. The terms with fewer covered targets vanish by
+induction on $z$. Increasing $w$ from $\ell z$ forces
+$d(M,z,w)=0$ by the nonzero diagonal $p^w$ again.
+
+Finally take the construction of Theorem~\ref{pack} with
+$\omega_z$ outside seeds and no possibility of covering more
+than $z$ targets. Let $P_j$ be its probability of $Z=z,W=j$,
+so $P_{\omega_z}>0$ and $P_j=0$ for $j<\omega_z$.
+Adjoin a disjoint strongly connected digraph of any order
+$n>m$ by taking cyclic nominations. Its seeds add an
+independent $\Bin(n,p)$ to $W$, leaving $Z$ unchanged.
+The remaining unbiasedness equations, divided by $q^n$, give
+\[
+ \sum_{w=\omega_z}^{\ell z-1}d(M,z,w)
+     \sum_{j=\omega_z}^{w}P_j\binom{n}{w-j}(p/q)^{w-j}=0 .
+\]
+For different $w$ the inner polynomials in $n$ have distinct
+degrees $w-\omega_z$ and positive leading coefficients.
+All the remaining $d$ vanish.
+\end{proof}
+
+\newpage
+\head{Inverting the count experiment}
+\begin{proof}[Proof of Theorem~\ref{counts}]
+At $z=0$, write $u_w(x)=F(x,0,w)$ or $G(0,x,w)$.
+Lemma~\ref{separate} gives
+\[
+        \E u_w(L)=M,\quad L\sim\Bin(M,a),\quad M\ge1 .
+\]
+Starting from the free value $f(w)=u_w(0)$, these equations
+are triangular in $M$ with diagonal $a^M$. Since
+$\E t^L=(b+at)^M=0$ for $M\ge1$, the solution is
+$u_w(x)=x/a+t^x f(w)$.
+
+For $M=0$, feasible outsider totals are $T=0$ and $T>r$.
+A positive population has at least $k+1$ members, and at that
+size $s=1$ forces one target. For $s\ge2$ any size at least
+$k+1$ permits a closed $(k+1)$-clique with all other people
+naming into it, giving no target. For $s=1$ any larger size
+permits a single strongly connected digraph. At $M=0$ the
+condition is $\E f(W)=0$ at these $T$, where
+$W\sim\Bin(T,p)$. For all $T\ge0$ one has
+\[
+       \E L_j(W)=\1_{\{T=j\}}
+\]
+by the binomial theorem. The transform from $f$ to its binomial
+means is triangular with nonzero diagonal. This proves exactly
+the span assertion, including the convention at $T=0$.
+
+For the marked experiment fix $z\ge1$ and $w\ge\omega_z$.
+The equations for $M=z,z+1,\ldots$ give
+$\E G(z,H,w)=M$ with $H\sim\Bin(M-z,a)$.
+They include the zero-trial case. Hence $G(z,h,w)=z+h/a$
+by triangularity.
+
+For the count experiment subtract~\eqref{raw} from $F$ to
+obtain $J$. The subtracted expression has conditional mean $M$
+whenever $M\ge1$, since $X\sim\Bin(M,a)$ given the outsiders.
+We have $J(x,0,w)=0$.
+
+\newpage
+Induct on $z\ge1$ with $w\ge\omega_z$. Conditional on $Z=z,W=w$,
+all terms with $U<z$ vanish by induction since $\omega_i\le\omega_z$
+for $i<z$. The event $U=z$ has probability $b^z$ and leaves
+$X=H$ with its binomial law. Thus
+\[
+              b^z\E J(H,z,w)=0,\qquad M\ge z.
+\]
+Triangularity forces $J(x,z,w)=0$ for all $x$. All feasible
+arguments are covered because $U\le Z$.
+
+Conversely the terms containing $f$ have mean zero by the same
+conditional identities. In the count experiment every reduced
+estimator uses only $X,W$, as claimed. At $M=0$ the zero
+estimate has zero variance. At $M\ge2$ the corrections are
+uncorrelated with the estimates at $f=0$, because for
+$L\sim\Bin(M,a)$
+\[
+       \E[Lt^L]=Mat(b+at)^{M-1}=0 .
+\]
+For the marked estimate only the event $Z=0$ enters this
+calculation. At $M=1$ and $L\sim\Bin(1,a)$,
+$L/a-1=-t^L$ and $\E t^{2L}=b/a$. A covered single target
+contributes no error to~\eqref{marked}. This proves~\eqref{small}.
+\end{proof}
+
+\topic{Relation to the simplified-data benchmark.}
+The GitHub formalization of Goodman~\cite[\S\S3, 7, 11]{lean}
+identifies the missing population sizes in the printed
+minimum variance argument. Its report gives the span for
+the simplified experiment and the best correction at the
+exceptional populations. The conditioning on the outside
+configuration in Lemma~\ref{separate} is what permits the
+inversion with unseeded groups and coverage marks.
+
+If $W$ is omitted, the reduced estimates are unique. Indeed
+the free $f$ at $z=0$ must be constant since $u_w(0)$ cannot
+depend on $w$, and that constant is zero by the case $M=0$.
+In particular an unbiased function of $X,U$ alone must equal
+$X/a$ even when unseeded observations are frequent.
+
+\newpage
+\refhead{exceptions}{Sharp comparisons at one target}
+Use the empty population convention. If $M=1$ and $T\le r$,
+the minimum in \emph{both} experiments is $(b/a)q^T$. Indeed
+$f(0)=0$ and triangular interpolation allows $f(w)=1$ for
+$1\le w\le r$. With no outside seed $Z=0$. If $M=1$ and
+$T>r$, the count minimum is $b/a$ since $\E f(W)=0$.
+
+The marked minimum in~\eqref{small} is a weighted least
+squares problem with $r$ coefficients. In population terms put
+\[
+    H_0(x)=\sum_{w=0}^T h_w x^w,
+    \quad h_w=\#\{B\subseteq O: |B|=w,\ C\not\subseteq R_s(B)\}.
+\]
+The estimate $\barM$ attains this minimum exactly when
+\begin{equation}\label{derivative}
+             H_0^{(j)}(-1)=0\qquad(1\le j\le r).
+\end{equation}
+Indeed the inner products with the constant one are
+\[
+      \E[\1_{\{Z=0\}}L_j(W)]
+           =q^{T-j}\frac{H_0^{(j)}(-1)}{j!}.
+\]
+Vanishing is necessary and sufficient by the normal equations,
+including singular cases. The criterion can fail far beyond
+the small populations. Take $s=2,k=1$ and duplicate both outside
+nominations in the cycle example, $n$ copies of each. Then
+$H_0(x)=2(1+x)^n-1$, so~\eqref{derivative} holds for $n\ge2$.
+With only one copy on one side and $n\ge2$ on the other the
+polynomial is $(1+x)+(1+x)^n-1$, so the criterion fails.
+
+\begin{corollary}\label{gain}
+The marked minimum is strictly smaller than the count minimum
+exactly when coverage is possible and either $M\ge2$ or
+$M=1,T>r$. For $M\ge2$ the difference is $(b/a)\E Z$.
+\end{corollary}
+\begin{proof}
+If coverage is impossible the two data sets determine one another.
+For $M=1,T>r$, the estimate $\barM$ itself gives strict improvement
+when coverage is possible. The other cases follow from the minima.
+\end{proof}
+
+
+\newpage
+\refhead{full}{Using all interviews}
+The record $F$ consists of $A$ and its outgoing lists with no
+seed or stage marks. For each $S'\subseteq A$, replay the
+tracing on these rows. Accept $S'$ if it gives exactly $A$,
+rejecting a trace that leaves $A$ before the interviews end.
+The test is exact, because no unknown row is needed to decide
+a first departure. The conditional probability of an accepted
+$S'$ given $F$ is proportional to
+\[
+                    p^{|S'|}q^{|A|-|S'|}.
+\]
+Every such history requires the same absence of seeds off $A$.
+Thus an unknown population size causes no difficulty. This is
+the final-sample averaging principle used in adaptive and
+link-tracing sampling~\cite{thompson,vincent}.
+
+\begin{proposition}\label{average}
+The averages of $\hatM$ and $\barM$ over these histories agree.
+Their common value is
+\[
+     \tildeM=\frac{D-b\E[Z\mid F]}{a},\qquad
+     \Var\hatM-\Var\tildeM=
+     \frac ba\E Z+\frac{b^2}{a^2}\E\Var(Z\mid F).
+\]
+The second summand is positive exactly when some final record
+admits histories with different coverage counts.
+\end{proposition}
+\begin{proof}
+Given $B$ and the hit indicators for the uncovered targets,
+the final record is fixed. Every covered target's rows are
+present, and no member of it can reach anything else.
+The covered hits still have law $\Bin(Z,a)$. Averaging $\hatM$
+over them gives $\barM$. Conditioning again gives the claim
+since $D$ is known from $F$.
+\end{proof}
+
+The extra saving can be strict. Add $u$ naming $y$ to the
+cycle example on page~\pageref{cycle}. Both $\{u,x,v_1\}$ and
+$\{u,x,y,v_1\}$ reveal every row. Without $v_1$ the first
+history misses $v_3$ and the second covers the cycle.
+
+\newpage
+\head{Computing the conditional average}
+Write $C_1,\ldots,C_D$ for the fully interviewed targets and
+$O_A=A\setminus\bigcup_{i=1}^D C_i$. To evaluate the average it
+suffices to enumerate subsets $B'\subseteq O_A$ satisfying
+\begin{equation}\label{admissible}
+            O_A\subseteq R_s(B')\subseteq A.
+\end{equation}
+Indeed no seed in a $C_i$ can help reach $O_A$ or cause departure
+from $A$. For a given $B'$ let $z(B')$ be the number of $C_i$
+contained in $R_s(B')$. The weights for the average of $z(B')$ are
+\begin{equation}\label{compressed}
+       p^{|B'|}q^{|O_A|-|B'|}a^{D-z(B')}.
+\end{equation}
+Every other $C_i$ requires at least one seed, and inside the
+covered targets any seed pattern is allowed. This proves
+the formula and gives a reduction from $2^{|A|}$ to $2^{|O_A|}$
+candidates.
+
+There is a direct test of the second gain on the observed file.
+Let $J$ consist of those $v\in O_A$ with $R_s(\{v\})\subseteq A$.
+It contains the actual $B$, hence is admissible. Every admissible
+set is contained in $J$. For each $C_i\subseteq R_s(J)$ and
+$v\in C_i$, remove from $J$ all persons reaching $v$ within
+$s$ steps. Test~\eqref{admissible} on the remainder.
+The gain conditional on $F$ is positive if and only if at least
+one test succeeds. For necessity a smaller coverage count misses
+a member $v$ reached from $J$, and the proposed remainder
+contains the corresponding admissible set. Sufficiency follows
+because the remainder misses $v$. These are polynomial time
+searches even when the average itself is expensive.
+
+\topic{Several kinds of group.}
+For disjoint closed groups reached in full from any member
+within the interview horizon, independent seeds with known
+individual probabilities $p_i$ give hit probabilities
+$a_C=1-\prod_{i\in C}(1-p_i)>0$. For a fixed weight $y_C$
+observable from the group rows, use weight $y_C$ on external
+coverage and $y_C/a_C$ on the other hits. The conditional
+argument gives a variance saving of
+$\sum_C y_C^2(1-a_C)c_C/a_C$.
+
+\newpage
+\refhead{optimum}{A lower bound for any use of the interviews}
+For this section allow any finite interview horizon $h\ge s$,
+keeping the original targets and design. Use $R_\infty$ for
+reachability without a step limit and write
+\[
+                   K=R_\infty(S).
+\]
+A set is \emph{closed} if every nomination from it remains in it.
+Regard $K$ as a record with all outgoing rows. It is the least
+closed set containing $S$ and also the least containing
+$A=R_h(S)$. Following the nominations until no new person appears
+would reveal $K$.
+
+Let $Z_\infty,D_\infty$ denote coverage and observation at this
+unlimited horizon. Both are functions of $K$. For a target
+$C\subseteq K$, coverage occurs exactly when some person in
+$K\setminus C$ can reach $C$. Indeed any such person was reached
+by a seed outside $C$. Strong connectivity then gives the
+entire group. Put
+\[
+              L(K)=Z_\infty+(D_\infty-Z_\infty)/a .
+\]
+For a closed set $J$, $L(J)$ can be read as unit weight for
+each target with an incoming nomination from $J$ outside the
+target, and $1/a$ for every other target in $J$.
+
+\begin{theorem}\label{closure}
+For any estimator $V$ based on the interviews, unbiased on every
+finite population including the empty one,
+\begin{align}
+ \E[V\mid K]&=L(K),\label{identity}\\
+ \Var V&=\frac ba(M-\E Z_\infty)+\E[(V-L(K))^2].
+ \label{lower}
+\end{align}
+In particular $L$ is the unique uniformly minimum variance
+unbiased estimator when the tracing runs to closure. The same
+identities hold in any family containing the induced population
+on each closed subset of each member, including the empty subset.
+\end{theorem}
+
+\newpage
+\begin{proof}
+Theorem~\ref{exact} applies with unlimited tracing since the
+targets are closed. Thus $L$ has mean $M$ and the first term
+of~\eqref{lower} as its variance. Fix a labelled population.
+For any closed subset $J$, use the induced population on $J$.
+Here all nominations still give $k$ distinct other people.
+For $S'\subseteq J$ the entire observation is the same in
+the induced and the original population. When the estimate
+uses the order of discovery, this too is determined by the
+starting set and the rows.
+
+Write $\lambda=p/q$. For a closed set $I$ let
+\[
+     e(I)=\sum_{\{S':R_\infty(S')=I\}}
+             \lambda^{|S'|}(V(S')-L(I)).
+\]
+Unbiasedness on $J$, dividing out $q^{|J|}$, gives
+$\sum_{I\subseteq J,\ I\ \mathrm{closed}}e(I)=0$.
+Induction on $|J|$ yields $e(J)=0$. Every closed set occurs
+with positive probability, by taking it as the seed set.
+This proves~\eqref{identity}. Orthogonality gives~\eqref{lower}.
+\end{proof}
+
+\topic{When further tracing is unnecessary.}
+Write $Z_h,\barM_h$ for the finite-horizon versions. The excess
+variance over the lower bound is
+\[
+                \frac ba\E(Z_\infty-Z_h).
+\]
+It vanishes precisely if every vertex outside a given target
+that can reach it at all reaches \emph{every} member within
+$h$ steps, for each target. Sufficiency follows by taking any
+witnessing seed. Necessity follows by taking just one seed.
+This condition is inherited by closed subsets. It gives a
+family on which finite replay is uniformly optimal. For a
+fixed $M$, the worst variance of $\barM_h$ or its final-record
+average over all populations with that many targets is $Mb/a$.
+No universally unbiased estimate can improve this worst case,
+by~\eqref{lower} on isolated targets.
+
+\topic{Why the normalization matters.}
+The empty record has probability $q^N$ in a population of size
+$N$. Prescribing its estimate to be zero is exactly the base
+case of the closed-set induction.
+
+\newpage
+\refhead{extension}{An exact optimization for a fixed population}
+Any estimate can first be averaged over histories giving the
+same final record $F$, as in Proposition~\ref{average}. Such
+functions of $F$ admit a simple parametrization. Work either
+with arbitrary finite subsets of a common label set or with
+anonymous data, where records related by relabelling are the same.
+For anonymous data include the identities of repeated boundary
+names up to the same relabelling.
+
+\begin{theorem}\label{extensionthm}
+Assign arbitrary real values $v_f$ to the possible nonclosed
+records $f$. There is exactly one extension to a function of all
+final records that is unbiased on every finite population.
+For a fixed population and closed subset $J$ put
+\[
+    r_J=\PP(A=J),\qquad d_{Jf}=\PP(K=J,\ F=f)
+\]
+where the probabilities use the actual subset $J$ before any
+identification by relabelling. The extension at the full record
+on $J$ is
+\begin{equation}\label{extensionrule}
+   v_J=L(J)-r_J^{-1}\sum_{f}d_{Jf}(v_f-L(J)),
+\end{equation}
+summing over nonclosed records. The best variance at this
+population is the bound in~\eqref{lower} plus the minimum of
+\begin{equation}\label{quadratic}
+ \sum_{J\ {\rm closed}}\left[
+ \sum_f d_{Jf}(v_f-L(J))^2+
+ \frac{1}{r_J}\left(\sum_f d_{Jf}(v_f-L(J))\right)^2\right].
+\end{equation}
+Here only records of positive probability need variables.
+\end{theorem}
+\begin{proof}
+Whenever $A$ is closed it equals $K$. The event $S=J$ gives
+$r_J>0$. Equation~\eqref{identity} forces~\eqref{extensionrule}.
+All probabilities entering its ratios can be computed in the
+induced population on $J$, since requiring no outside seeds
+multiplies numerator and denominator by the same factor.
+The formula therefore defines a single estimator across
+populations. It is invariant under relabelling when the
+assigned values are.
+
+
+\newpage
+Conversely~\eqref{extensionrule} gives~\eqref{identity}, so the
+extension is unbiased. Inserting it in~\eqref{lower} yields the
+quadratic. Its first sum has strictly positive diagonal on the
+stated variables, so the minimum exists and is unique there.
+Assign the unused values arbitrarily. This proves attainability
+within the universally unbiased class.
+\end{proof}
+
+The minimum is a pointwise comparison, which can require knowledge
+of the population to choose the optimizing estimator. It equals
+the lower bound exactly when for every realized nonclosed $f$
+all the $L(J)$ with $d_{Jf}>0$ agree. This follows by making each
+square vanish. In particular, with labels the lower bound is the
+exact pointwise minimum. In the given population, the closure
+of $A$ determines $K$ uniquely.
+
+\begin{theorem}\label{no}
+No finite $h\ge s$ admits an estimator of uniformly minimum
+variance among estimators unbiased on every finite population.
+This holds even for anonymous observations and anonymous
+estimators.
+\end{theorem}
+\begin{proof}
+Take layers of $k$ vertices at levels $0,\ldots,h$ with all
+nominations to the next layer. At the last level let all lists
+be the same $k$ members of a disjoint terminal component in which
+every vertex names the next $k$ cyclically. Take this terminal
+order to be $m+1$ in population zero and $m$ in population one,
+using the same labels on the layers and the named terminal
+members. A single seed at level zero gives identical data.
+The terminal rows are still unknown.
+
+In population zero there is no target and $L(K)=0$ always.
+In population one there is one target. Each nonclosed record
+requires a seed outside that target, since any seed in it
+reveals it fully and cannot lead out. Thus $L(K)=1$ on all
+nonclosed records there. In either population its lower bound
+is attained by the estimator extending the corresponding
+constant on \emph{all} nonclosed records. Both extensions are
+anonymous. By~\eqref{lower} a uniformly optimal estimator must
+equal $L(K)$ on every history at each of these populations.
+This is impossible on the common history.
+\end{proof}
+
+\newpage
+\refhead{fixed}{A sample of fixed size}
+Suppose $n\ge1$ seeds are selected uniformly without replacement
+from a population of known size $N\ge m$. Return to the horizon
+$s$. The independent-seed gain cannot simply be substituted
+into this design. The seeded-group estimate is $X/a_n$, where
+\[
+        a_n=1-\binom{N-m}{n}\Big/\binom Nn .
+\]
+It is unbiased by symmetry. Given $F$, the compatible $n$-subsets
+are equally likely. Hence their average of $X/a_n$ is unbiased
+with variance gain $\E[\Var(X\mid F)]/a_n^2$.
+
+A shorter calculation conditions on $F$ and the observed outside
+seed set $B$. Let $l=n-|B|$, $z=Z$, $u=D-Z$, and define
+\[
+       P_{u,z}(x)=((1+x)^m-1)^u(1+x)^{mz}.
+\]
+There are $[x^l]P_{u,z}$ possible seed patterns for the observed
+groups. Of these, for $z>0$, exactly $[x^l]P_{u,z-1}$ miss a
+specified covered group. The conditional estimate is
+\begin{equation}\label{fixedformula}
+ \frac{1}{a_n}\left(
+ u+z\left(1-\frac{[x^l]P_{u,z-1}}{[x^l]P_{u,z}}\right)\right)
+\end{equation}
+with the term in $z$ omitted when zero. The gain conditional
+on $F,B$ is positive precisely when
+\[
+          \max(0,\ceil{l/m}-u)<\min(z,l-u).
+\]
+Indeed the number $j$ of covered groups hit is attainable
+precisely for $0\le j\le z$ and $u+j\le l\le m(u+j)$.
+Every integer in that range can be realized by filling the
+$u+j$ groups with at least one and at most $m$ seeds each.
+Finally one can average~\eqref{fixedformula} over~\eqref{admissible},
+with $l=n-|B'|$ and weights $[x^l]P_{D-z(B'),z(B')}$.
+Terms with zero weight are skipped. This gives the full
+conditional estimate using $F$ alone.
+
+\newpage
+\refhead{normal}{Fluctuations under independent selection}
+Outside paths can overlap extensively. Even then a single
+outsider can reach members of at most $k^s$ targets. In the
+unfolding of Theorem~\ref{pack}, each first entry occupies at
+least one terminal position. This bound gives an exact normal
+limit criterion for fixed $p,s,k$.
+
+\begin{proposition}\label{clt}
+Along any sequence of finite populations with $M>0$, put
+$N_0=M-Z$ and $\mu=\E N_0$. Then
+\[
+         \Var N_0\le k^s\mu,\qquad
+         \frac{\barM-M}{\sqrt{b\mu/a}}\ \Longrightarrow\
+         \mathcal N(0,1)\quad\text{if and only if}\quad
+         \mu\longrightarrow\infty.
+\]
+In this regime $H/a$ consistently estimates $\mu$ in relative
+error, so one may use the variance estimate in~\eqref{diagnostic}.
+\end{proposition}
+\begin{proof}
+Reveal the independent outsider indicators in any order. For
+each target take the successive increments of the conditional
+mean of $1-Z_C$. At one reveal, at most $k^s$ such increments
+can be nonzero. Squaring their sum costs at most $k^s$ times
+the sum of their squares. Orthogonality across reveal steps
+gives the bound after summing since
+$\Var(1-Z_C)\le\E(1-Z_C)$.
+
+If $\mu\to\infty$, then $N_0/\mu\to1$ in probability.
+Conditional on $N_0$, $H$ is binomial with $N_0$ trials. Apply
+the binomial central limit theorem to $(H-a N_0)/\sqrt{ab N_0}$
+and then multiply by $\sqrt{N_0/\mu}$, treating the zero-trial
+case as zero. The conditional convergence follows by bounding
+the probability of any bounded range of trial counts and
+using convergence for all larger counts. The variance bound
+and the conditional binomial variance give
+$\Var(H/a)\le(k^s+b/a)\mu$.
+
+Conversely, if $\mu$ stays bounded on a subsequence, with
+probability at least $1/2$ the pair $(N_0,H)$ there ranges over
+a common finite set, by Markov's inequality. A fixed pair has
+mass bounded below along a further subsequence. Its standardized
+value cannot escape to infinity by the unit variance and zero
+mean. A limit point would force an atom.
+\end{proof}
+
+
+\newpage
+\refhead{related}{Relation to sampling theory}
+\topic{What an interview reveals.}
+The design is Goodman's fixed list and probability start
+\cite{goodman}. A multistage analysis needs a precise observation
+rule. In Zhang and Patone~\cite[\S4.1]{zhang} the predecessors
+of a person determine the probability that the person's outgoing
+row is observed. Their calculation for joint motif observation
+in~\S\S4.2 and 4.3 uses reciprocal observation. In the present
+experiment even a completely observed target need not have
+known external predecessors. For example, adding unseen people
+who name members of an isolated target can change~\eqref{prob}
+without changing the interviews. Snijders~\cite[pp.~64, 66--68]{snij}
+discusses the difficulty of observing incoming names and counts
+triangles with an initial member.
+
+Oguz-Alper and Zhang~\cite{oguz} study graph totals under
+probability snowball sampling. In their preprint, Section~2,
+the incident observation procedure reveals both directions.
+The fixed ancestor sets in equations (3) and (4) consist of
+starting vertices each of which alone would imply observation.
+Choosing the group members has the logic of~\eqref{base}.
+In the cycle on page~\pageref{cycle}, no single outside seed
+reveals the cycle. A representation of its entire observation
+event as hitting a fixed set of individual seeds is impossible.
+This also distinguishes the observation event from the union
+of singleton incidences in bipartite incidence graph
+sampling~\cite[\S2]{admiss}. The forward adaptive cluster
+example in the preprint of~\cite[\S3.2]{oguz} follows links
+until a stopping criterion at nodes.
+
+\topic{Which data to retain.}
+Thompson~\cite[\S3]{thompson} uses initial intersections with
+networks and gives the conditional averaging principle for
+adaptive cluster sampling. Dryver and Thompson~\cite{dryver}
+improve estimates in that design by retaining partial information
+about edge units. Vincent and Thompson~\cite{vincent} use
+conditioning in link-tracing designs for unknown population size.
+The calculation in Proposition~\ref{average} specializes this
+general approach to finite outgoing waves.
+Theorem~\ref{exact} needs only the realized coverage test, even
+when conditioning on the whole final record would be expensive.
+The count comparison and the simplified-data correction
+in~\cite{lean} both depend on which configurations can occur.
+
+\newpage
+\phantomsection\label{bib}
+\begin{thebibliography}{10}
+\small
+\bibitem{dryver}
+A.~L. Dryver and S.~K. Thompson.
+Improved unbiased estimators in adaptive cluster sampling.
+\emph{J. R. Stat. Soc. B} 67 (2005), 157--166.
+\doi{10.1111/j.1467-9868.2005.00493.x}.
+
+\bibitem{admiss}
+P. Garc\'ia-Segador and L.-C. Zhang.
+On admissibility in bipartite incidence graph sampling.
+\emph{J. Surv. Stat. Methodol.} 14 (2026), 1099--1124.
+\doi{10.1093/jssam/smaf042}.
+\href{https://arxiv.org/abs/2409.07970}{Preprint}.
+
+\bibitem{goodman}
+L.~A. Goodman. Snowball sampling.
+\emph{Ann. Math. Statist.} 32 (1961), 148--170.
+\doi{10.1214/aoms/1177705148}.
+
+\bibitem{comment}
+L.~A. Goodman. Comment: On respondent-driven sampling and
+snowball sampling in hard-to-reach populations and snowball
+sampling not in hard-to-reach populations.
+\emph{Sociol. Methodol.} 41 (2011), 347--353.
+\doi{10.1111/j.1467-9531.2011.01242.x}.
+
+\bibitem{handcock}
+M.~S. Handcock and K.~J. Gile.
+Comment: On the concept of snowball sampling.
+\emph{Sociol. Methodol.} 41 (2011), 367--371.
+\doi{10.1111/j.1467-9531.2011.01243.x}.
+
+\bibitem{oguz}
+M. Oguz-Alper and L.-C. Zhang. Probability snowball sampling
+from graphs, with an application to actor-actor network.
+\emph{J. Surv. Stat. Methodol.} (2026). \doi{10.1093/jssam/smag022}.
+Observation rules and equation references are to
+\href{https://arxiv.org/abs/2003.09467v3}{arXiv:2003.09467v3}.
+
+\bibitem{snij}
+T.~A.~B. Snijders. Estimation on the basis of snowball samples:
+How to weight? \emph{Bull. M\'ethodol. Sociol.} 36 (1992), 59--70.
+\doi{10.1177/075910639203600104}.
+
+\bibitem{thompson}
+S.~K. Thompson. Adaptive sampling in graphs.
+\emph{Proceedings of the Section on Survey Research Methods},
+American Statistical Association (1998), 13--22.
+\href{https://www.asasrms.org/Proceedings/papers/1998_003.pdf}{Paper}.
+
+\bibitem{vincent}
+K. Vincent and S. Thompson.
+Estimating population size with link-tracing sampling.
+\emph{J. Amer. Statist. Assoc.} 112 (2017), 1286--1295.
+\doi{10.1080/01621459.2016.1212712}.
+
+\bibitem{lean}
+T.-A. Vu-Le.
+\href{https://github.com/formal-network-science/lean4-goodman1961/tree/b5cfa5a9a5b91a068fac0226dd2499e335cb43d8}{Goodman 1961: snowball sampling}.
+Lean formalization, Formal Network Science (2026).
+See the \href{https://github.com/formal-network-science/lean4-goodman1961/blob/b5cfa5a9a5b91a068fac0226dd2499e335cb43d8/docs/Goodman1961/REPORT.md}{report}
+and \texttt{Goodman1961/General/Estimators.lean}.
+
+\bibitem{zhang}
+L.-C. Zhang and M. Patone. Graph sampling.
+\emph{METRON} 75 (2017), 277--299.
+\doi{10.1007/s40300-017-0126-y}.
+\end{thebibliography}
+\end{document}
