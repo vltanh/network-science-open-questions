@@ -1,0 +1,173 @@
+version: v0.4
+project:
+  name: Simple-path minors and the rank across a separator
+  description: Acyclic marks give signed diagrams for the minors of the matrix of finite simple paths.
+    They give a circuit factor for every nonempty minor of a directed circuit. Across a separator of size
+    two, a simple-path submatrix can realize twice any matrix.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.DM
+  - cs.SI
+  msc2020:
+  - 05C50
+  - 05C38
+  - 05B35
+  - 15A15
+sources:
+- title: Simple-path minors and the rank across a separator
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: A Combinatorial Proof of the All Minors Matrix Tree Theorem
+  authors:
+  - Seth Chaiken
+  id: https://doi.org/10.1137/0603033
+  location: Section 5, pp. 327 and 328
+  relationship: background
+  note: Definition of the simple-path matrix, the question on its minors and circuit identity (18).
+- title: Heavy Arc Orientations of Gammoids
+  authors:
+  - Immanuel Albrecht
+  id: https://arxiv.org/abs/1807.00600
+  location: Lemma 1.8
+  relationship: background
+  note: The acyclic linking formula.
+- title: Loop-erased walks and total positivity
+  authors:
+  - Sergey Fomin
+  id: https://arxiv.org/abs/math/0004083
+  location: Theorem 6.1
+  relationship: background
+  note: Minors of a walk matrix.
+- title: Determinants of weighted path matrices
+  authors:
+  - Kelli Talaska
+  id: https://arxiv.org/abs/1202.3128
+  location: Definition 2.1 and Theorem 2.5
+  relationship: background
+  note: Walk series and the self-avoiding flow quotient.
+related_formalizations:
+- id: https://github.com/PerAlexandersson/LeanLGV
+  relationship: The abstract signed expansion in LGV.Finite treats cancellation for finite path families.
+  note: The present development uses an explicit marking and returning terminal lists.
+- id: https://github.com/mmgorg/lindstrom_gessel_viennot
+  relationship: Lean formalization of the Lindström–Gessel–Viennot lemma.
+  note: The acyclic specialization is related to the disjoint path formula.
+status:
+  scope: Finite vertex sets over commutative rings, with an empty path on the diagonal. Arbitrary pairing
+    of minor rows and columns by a permutation. The separator determinant is over the integers.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: See CREDITS.md in the answer package.
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences: The numbered statements use the slot description of a linking. The manuscript gives its
+    chain interpretation, the cancellation proof of the row operation, the specialization to independent
+    weights and the example of determinant one. See docs/alignment.md.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: Independent automated reviews examined the signed formula, its scope, the circuit proof and the
+    separator construction. Expert review remains open.
+alignment:
+  namespace: PathMinorsChallenge
+  statements:
+  - source: Lemma 1
+    lean: PathMinorsChallenge.split
+    module: PathMinors.Solution
+    status: proved
+    note: Separate the empty list and split the rest at the first step.
+  - source: Lemma 2
+    lean: PathMinorsChallenge.local_cancel
+    module: PathMinors.Solution
+    status: proved
+    note: Express each terminal sum by subtracting the marked first steps.
+  - source: Lemma 3
+    lean: PathMinorsChallenge.mark_det
+    module: PathMinors.Solution
+    status: proved
+    note: The auxiliary matrix has determinant one.
+  - source: Theorem 4
+    lean: PathMinorsChallenge.all_minors
+    module: PathMinors.Solution
+    status: proved
+    note: A signed sum of diagrams gives every minor for any acyclic marking.
+  - source: Lemma 5
+    lean: PathMinorsChallenge.increasing
+    module: PathMinors.Solution
+    status: proved
+    note: Strictly increasing ranks imply acyclicity.
+  - source: Theorem 6
+    lean: PathMinorsChallenge.acyclic_minors
+    module: PathMinors.Solution
+    status: proved
+    note: An increasing support leaves the linking sum.
+  - source: Lemma 7
+    lean: PathMinorsChallenge.next_step
+    module: PathMinors.Solution
+    status: proved
+    note: A successor step is forced away from the diagonal.
+  - source: Lemma 8
+    lean: PathMinorsChallenge.return_weight
+    module: PathMinors.Solution
+    status: proved
+    note: Closing the return path gives the circuit product.
+  - source: Lemma 9
+    lean: PathMinorsChallenge.cut_acyclic
+    module: PathMinors.Solution
+    status: proved
+    note: Cutting one successor arc breaks the circuit.
+  - source: Theorem 10
+    lean: PathMinorsChallenge.cycle_minors
+    module: PathMinors.Solution
+    status: proved
+    note: Factor a nonempty circuit minor using any selected target.
+  - source: Corollary 11
+    lean: PathMinorsChallenge.full_cycle
+    module: PathMinors.Solution
+    status: proved
+    note: Evaluate the full circuit determinant.
+  - source: Lemma 12
+    lean: PathMinorsChallenge.bottleneck
+    module: PathMinors.Solution
+    status: proved
+    note: A family of disjoint paths of nonzero weight uses distinct gates.
+  - source: Lemma 13
+    lean: PathMinorsChallenge.two_gates
+    module: PathMinors.Solution
+    status: proved
+    note: Sum all simple paths across the gates for any matrix of return weights.
+  - source: Theorem 14
+    lean: PathMinorsChallenge.universal
+    module: PathMinors.Solution
+    status: proved
+    note: A bordered return matrix realizes twice any rectangular matrix.
+  - source: Corollary 15
+    lean: PathMinorsChallenge.unweighted
+    module: PathMinors.Solution
+    status: proved
+    note: Evaluate the integer determinant for identity return weights.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.

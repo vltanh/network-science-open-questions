@@ -23,21 +23,21 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:split", ``PathMinors.split),
-   ("lem:cancel", ``PathMinors.local_cancel),
-   ("lem:unit", ``PathMinors.mark_det),
-   ("thm:all", ``PathMinors.all_minors),
-   ("lem:ranks", ``PathMinors.increasing),
-   ("thm:dag", ``PathMinors.acyclic_minors),
-   ("lem:step", ``PathMinors.next_step),
-   ("lem:return", ``PathMinors.return_weight),
-   ("lem:cut", ``PathMinors.cut_acyclic),
-   ("thm:circuit", ``PathMinors.cycle_minors),
-   ("cor:full", ``PathMinors.full_cycle),
-   ("lem:gates", ``PathMinors.bottleneck),
-   ("lem:transfer", ``PathMinors.two_gates),
-   ("thm:universal", ``PathMinors.universal),
-   ("cor:unweighted", ``PathMinors.unweighted)]
+  [("Lemma 1", ``PathMinors.split),
+   ("Lemma 2", ``PathMinors.local_cancel),
+   ("Lemma 3", ``PathMinors.mark_det),
+   ("Theorem 4", ``PathMinors.all_minors),
+   ("Lemma 5", ``PathMinors.increasing),
+   ("Theorem 6", ``PathMinors.acyclic_minors),
+   ("Lemma 7", ``PathMinors.next_step),
+   ("Lemma 8", ``PathMinors.return_weight),
+   ("Lemma 9", ``PathMinors.cut_acyclic),
+   ("Theorem 10", ``PathMinors.cycle_minors),
+   ("Corollary 11", ``PathMinors.full_cycle),
+   ("Lemma 12", ``PathMinors.bottleneck),
+   ("Lemma 13", ``PathMinors.two_gates),
+   ("Theorem 14", ``PathMinors.universal),
+   ("Corollary 15", ``PathMinors.unweighted)]
 
 meta def solutionResults : List Name :=
   [``PathMinorsChallenge.split,
