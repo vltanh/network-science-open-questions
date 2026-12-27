@@ -58,4 +58,8 @@ def Signs (s : I → ℝ) : Prop := ∀ i, s i ^ 2 = 1
 /-- Outer product of a sign vector. -/
 def pattern (s : I → ℝ) : Matrix I I ℝ := Matrix.of fun i j => s i * s j
 
+/-- Correlations of the positive and negative coordinate vectors. -/
+def axes (J : Type) [DecidableEq J] : Matrix (J × Bool) (J × Bool) ℝ :=
+  Matrix.of fun i j => if i.1 = j.1 then (if i.2 = j.2 then 1 else -1) else 0
+
 end PairedConcor

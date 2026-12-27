@@ -32,7 +32,9 @@ meta def paperResults : List (String × Name) :=
    ("thm:centered", ``PairedConcor.centered_convergence),
    ("thm:paired", ``PairedConcor.paired_convergence),
    ("thm:pairedSign", ``PairedConcor.paired_sign),
-   ("cor:blocks", ``PairedConcor.paired_blocks)]
+   ("cor:blocks", ``PairedConcor.paired_blocks),
+   ("cor:pairedRate", ``PairedConcor.paired_rate),
+   ("prop:exception", ``PairedConcor.orthogonal_pairs)]
 
 meta def solutionResults : List Name :=
   [``PairedConcorChallenge.stationary_iff,
@@ -41,7 +43,9 @@ meta def solutionResults : List Name :=
    ``PairedConcorChallenge.centered_convergence,
    ``PairedConcorChallenge.paired_convergence,
    ``PairedConcorChallenge.paired_sign,
-   ``PairedConcorChallenge.paired_blocks]
+   ``PairedConcorChallenge.paired_blocks,
+   ``PairedConcorChallenge.paired_rate,
+   ``PairedConcorChallenge.orthogonal_pairs]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

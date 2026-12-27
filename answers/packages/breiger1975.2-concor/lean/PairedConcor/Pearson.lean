@@ -119,4 +119,49 @@ theorem paired_blocks (h : Valid X)
   simp only [he, sum_neg_distrib] at hu
   exact ⟨he, by linarith⟩
 
+/-- An explicit entrywise bound from a signed lower bound at the first correlation.
+See `cor:pairedRate`. -/
+theorem paired_rate (h : Valid X) (hp : Paired (pearson X) p)
+    {s : I → ℝ} (hs : Signs s) {e : ℝ} (he : 0 ≤ e) (he' : e ≤ 1)
+    (hl : ∀ i j, 1 - e ≤ s i * s j * pearson X i j) (t : ℕ) (i j : I) :
+    1 - e ^ (2 ^ t : ℕ) ≤ s i * s j * (pearson^[t] (pearson X)) i j := by
+  rw [(hp.orbit h.corr t).1]
+  exact signed_rate h.corr hs he he' hl t i j
+
+/-- Opposite coordinate vectors yield a stationary paired input with
+zero correlations between distinct axes. See `prop:exception`. -/
+theorem orthogonal_pairs (J : Type) [Fintype J] [DecidableEq J] [Nontrivial J] :
+    Valid (axes J) ∧ pearson (axes J) = axes J ∧ (∃ p, Paired (axes J) p) ∧
+      ¬ ∃ s, Signs s ∧ axes J = pattern s := by
+  let p : Equiv.Perm (J × Bool) :=
+    ⟨fun x => (x.1,!x.2), fun x => (x.1,!x.2), by simp [Function.LeftInverse],
+      by simp [Function.RightInverse, Function.LeftInverse]⟩
+  have hp : Paired (axes J) p := by
+    rintro ⟨i,u⟩ ⟨j,v⟩
+    by_cases hij : i = j <;> cases u <;> cases v <;> simp [axes, p, hij]
+  have hc : Centered (axes J) := by
+    rintro ⟨i,u⟩
+    cases u <;> simp [axes, Fintype.sum_prod_type]
+  have hg : ∀ i j, cross (axes J) i j = 2 * axes J i j := by
+    rintro ⟨i,u⟩ ⟨j,v⟩
+    cases u <;> cases v <;>
+      simp [cross, axes, Fintype.sum_prod_type, mul_ite] <;>
+      by_cases hij : i = j <;> norm_num [hij, eq_comm]
+  have hn : ∀ i, mass (axes J) i = 2 := by
+    intro i
+    rw [mass, hg]
+    simp [axes]
+  refine ⟨fun i => ?_, ?_, ⟨p,hp⟩, ?_⟩
+  · rw [hc.center_eq, hn]
+    norm_num
+  · rw [hc.same]
+    ext i j
+    rw [cosine, Matrix.of_apply, hg, hn, hn, Real.mul_self_sqrt (by norm_num)]
+    ring
+  · rintro ⟨s,hs,he⟩
+    obtain ⟨i,j,hij⟩ := exists_pair_ne J
+    have he' := congrArg (fun A : Matrix (J × Bool) (J × Bool) ℝ =>
+      (A (i,true) (j,true)) ^ 2) he
+    simp [axes, pattern, hij, mul_pow, hs _] at he'
+
 end PairedConcor

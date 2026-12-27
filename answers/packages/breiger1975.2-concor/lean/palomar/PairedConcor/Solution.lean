@@ -8,7 +8,7 @@ open PairedConcor
 
 namespace PairedConcorChallenge
 
-variable {D I : Type} [Fintype D] [Fintype I] [Nonempty I]
+variable {D I : Type} [Fintype D] [Fintype I]
 
 theorem stationary_iff {R : Matrix I I ℝ} (h : Corr R) :
     cosine R = R ↔ Stationary R := by
@@ -18,7 +18,7 @@ theorem cosine_convergence {R : Matrix I I ℝ} (h : Corr R) :
     ∃ S, Corr S ∧ Stationary S ∧ Geometric (fun t => cosine^[t] R) S := by
   exact PairedConcor.cosine_convergence h
 
-theorem cosine_sign {R : Matrix I I ℝ} (h : Corr R) {s : I → ℝ} (hs : Signs s) :
+theorem cosine_sign [Nonempty I] {R : Matrix I I ℝ} (h : Corr R) {s : I → ℝ} (hs : Signs s) :
     Geometric (fun t => cosine^[t] R) (pattern s) ↔
       ∃ t : ℕ, ∀ i j, 0 < s i * s j * (cosine^[t] R) i j := by
   exact PairedConcor.cosine_sign h hs
@@ -37,7 +37,7 @@ theorem paired_convergence {X : Matrix D I ℝ} (h : Valid X)
         Geometric (fun t => pearson^[t] (pearson X)) S := by
   exact PairedConcor.paired_convergence h hp
 
-theorem paired_sign {X : Matrix D I ℝ} (h : Valid X)
+theorem paired_sign [Nonempty I] {X : Matrix D I ℝ} (h : Valid X)
     {p : Equiv.Perm I} (hp : Paired (pearson X) p) {s : I → ℝ} (hs : Signs s) :
     Geometric (fun t => pearson^[t] (pearson X)) (pattern s) ↔
       ∃ t : ℕ, ∀ i j, 0 < s i * s j * (pearson^[t] (pearson X)) i j := by
@@ -48,5 +48,16 @@ theorem paired_blocks {X : Matrix D I ℝ} (h : Valid X)
     (hl : Geometric (fun t => pearson^[t] (pearson X)) (pattern s)) :
     (∀ i, s (p i) = -s i) ∧ ∑ i, s i = 0 := by
   exact PairedConcor.paired_blocks h hp hs hl
+
+theorem paired_rate {X : Matrix D I ℝ} (h : Valid X)
+    {p : Equiv.Perm I} (hp : Paired (pearson X) p) {s : I → ℝ} (hs : Signs s) {e : ℝ} (he : 0 ≤ e) (he' : e ≤ 1)
+    (hl : ∀ i j, 1 - e ≤ s i * s j * pearson X i j) (t : ℕ) (i j : I) :
+    1 - e ^ (2 ^ t : ℕ) ≤ s i * s j * (pearson^[t] (pearson X)) i j := by
+  exact PairedConcor.paired_rate h hp hs he he' hl t i j
+
+theorem orthogonal_pairs (J : Type) [Fintype J] [DecidableEq J] [Nontrivial J] :
+    Valid (axes J) ∧ pearson (axes J) = axes J ∧ (∃ p, Paired (axes J) p) ∧
+      ¬ ∃ s, Signs s ∧ axes J = pattern s := by
+  exact PairedConcor.orthogonal_pairs J
 
 end PairedConcorChallenge

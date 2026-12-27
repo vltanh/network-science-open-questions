@@ -67,13 +67,17 @@ def Signs (s : I → ℝ) : Prop := ∀ i, s i ^ 2 = 1
 /-- Outer product of a sign vector. -/
 def pattern (s : I → ℝ) : Matrix I I ℝ := Matrix.of fun i j => s i * s j
 
+/-- Correlations of the positive and negative coordinate vectors. -/
+def axes (J : Type) [DecidableEq J] : Matrix (J × Bool) (J × Bool) ℝ :=
+  Matrix.of fun i j => if i.1 = j.1 then (if i.2 = j.2 then 1 else -1) else 0
+
 end PairedConcor
 
 open PairedConcor
 
 namespace PairedConcorChallenge
 
-variable {D I : Type} [Fintype D] [Fintype I] [Nonempty I]
+variable {D I : Type} [Fintype D] [Fintype I]
 
 theorem stationary_iff {R : Matrix I I ℝ} (h : Corr R) :
     cosine R = R ↔ Stationary R := by sorry
@@ -81,7 +85,7 @@ theorem stationary_iff {R : Matrix I I ℝ} (h : Corr R) :
 theorem cosine_convergence {R : Matrix I I ℝ} (h : Corr R) :
     ∃ S, Corr S ∧ Stationary S ∧ Geometric (fun t => cosine^[t] R) S := by sorry
 
-theorem cosine_sign {R : Matrix I I ℝ} (h : Corr R) {s : I → ℝ} (hs : Signs s) :
+theorem cosine_sign [Nonempty I] {R : Matrix I I ℝ} (h : Corr R) {s : I → ℝ} (hs : Signs s) :
     Geometric (fun t => cosine^[t] R) (pattern s) ↔
       ∃ t : ℕ, ∀ i j, 0 < s i * s j * (cosine^[t] R) i j := by sorry
 
@@ -97,7 +101,7 @@ theorem paired_convergence {X : Matrix D I ℝ} (h : Valid X)
       ∃ S, Corr S ∧ Paired S p ∧ Stationary S ∧ pearson S = S ∧
         Geometric (fun t => pearson^[t] (pearson X)) S := by sorry
 
-theorem paired_sign {X : Matrix D I ℝ} (h : Valid X)
+theorem paired_sign [Nonempty I] {X : Matrix D I ℝ} (h : Valid X)
     {p : Equiv.Perm I} (hp : Paired (pearson X) p) {s : I → ℝ} (hs : Signs s) :
     Geometric (fun t => pearson^[t] (pearson X)) (pattern s) ↔
       ∃ t : ℕ, ∀ i j, 0 < s i * s j * (pearson^[t] (pearson X)) i j := by sorry
@@ -106,5 +110,14 @@ theorem paired_blocks {X : Matrix D I ℝ} (h : Valid X)
     {p : Equiv.Perm I} (hp : Paired (pearson X) p) {s : I → ℝ} (hs : Signs s)
     (hl : Geometric (fun t => pearson^[t] (pearson X)) (pattern s)) :
     (∀ i, s (p i) = -s i) ∧ ∑ i, s i = 0 := by sorry
+
+theorem paired_rate {X : Matrix D I ℝ} (h : Valid X)
+    {p : Equiv.Perm I} (hp : Paired (pearson X) p) {s : I → ℝ} (hs : Signs s) {e : ℝ} (he : 0 ≤ e) (he' : e ≤ 1)
+    (hl : ∀ i j, 1 - e ≤ s i * s j * pearson X i j) (t : ℕ) (i j : I) :
+    1 - e ^ (2 ^ t : ℕ) ≤ s i * s j * (pearson^[t] (pearson X)) i j := by sorry
+
+theorem orthogonal_pairs (J : Type) [Fintype J] [DecidableEq J] [Nontrivial J] :
+    Valid (axes J) ∧ pearson (axes J) = axes J ∧ (∃ p, Paired (axes J) p) ∧
+      ¬ ∃ s, Signs s ∧ axes J = pattern s := by sorry
 
 end PairedConcorChallenge
