@@ -10,6 +10,18 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
+/-!
+# Strict local optimality in balanced graph partitioning
+
+Vertices have unit size and a label assignment has equal fibers.
+The cost counts both orientations of each external edge. For every
+simple graph on N vertices and 3 ≤ h ≤ N, there is an encoding on
+16 k N vertices whose improving partitions up to relabeling are
+in bijection with the h-cliques. The incumbent is strictly optimal
+on every proper subcollection. Each improvement gains two ordered
+units and has a unique nearest labeling with h departures per block.
+-/
+
 @[expose] public section
 open Finset
 open scoped Classical
@@ -84,9 +96,12 @@ abbrev Board (V : Type) [Fintype V] (k : ℕ) :=
 end StrictExchange
 -- END SHARED DEFINITIONS
 
-namespace StrictExchangeChallenge
+end
 
 open StrictExchange
+
+namespace StrictExchangeChallenge
+
 variable {V X B : Type}
 
 theorem encode [Fintype V] (H : SimpleGraph V) {k h : ℕ} (hk : 2 ≤ k) (hh : 3 ≤ h)
@@ -102,5 +117,3 @@ theorem profile [Fintype X] [Fintype B]
     distance x (route S) = (Fintype.card B : ℤ) * r := by sorry
 
 end StrictExchangeChallenge
-
-end

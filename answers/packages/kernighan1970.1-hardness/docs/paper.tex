@@ -65,6 +65,252 @@ equivalent to $y_S$, the unique one minimizing distance from $x$ is
 $y_S$ itself.
 \end{itemize}
 
+\begin{lemma}\label{lem:profile}
+In any encoding with $k$ labels, $\dist(x,y_S)=kr$ for each $h$-clique $S$.
+\end{lemma}
+\begin{proof}
+Sum the diagonal losses over old labels. Each changed vertex contributes
+once and each unchanged vertex contributes zero.
+\end{proof}
+
+\head{2\quad A cyclic construction}
+
+Fix $3\le h\le N$, $k\ge2$ and a simple graph $H$ with vertex set $V$
+of size $N$. Let $\sigma$ be cyclic successor on $[k]$, choose a root
+label $o$ and put $b=\sigma o$. Choose any $h$-set $F\subseteq V$
+and a vertex $f\in F$. Neither choice requires a clique.
+
+At each label $i$ place $N$ \emph{movers} $u=(i,v)$ with $v\in V$
+and $15N$ \emph{anchors} $(i,t)$ with $t\in[15N]$. Write $x$ for
+this initial assignment and put $n=16N$. The anchor set of each label
+induces a clique. The movers of the root induce $H$. There are no other
+edges within or between these two vertex classes except the following
+incidences between movers and anchors.
+
+Each mover $u=(i,v)$ joins the first $c=N+2$ anchors of label $i$
+and the first $a(u)$ anchors of label $\sigma i$, where
+\[
+ a(i,v)=
+ \begin{cases}
+ c+\deg_H(v)+1-h & i=o,\\
+ c+\one_{\{(i,v)=(b,f)\}} & i\ne o,\ v\in F,\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+These are integers in $[0,15N]$, positive at the root. A mover
+is eligible if $i=o$ or $v\in F$, exactly when $a(i,v)>0$.
+The indicated vertex $(b,f)$ is called the marked mover.
+
+For any $S\subseteq V$, define $y_S$ by keeping all anchors in place
+and advancing the movers with $v\in S$ at the root and $v\in F$
+elsewhere to their successor labels. Other movers stay.
+
+\begin{lemma}\label{lem:centres}
+The graph $G$ thus defined is connected. Every block of $x$ and
+of every $y_S$ has a universal vertex.
+\end{lemma}
+\begin{proof}
+The anchor with index zero is adjacent to every other anchor in its
+block, all movers that stay there and all movers arriving from the
+preceding label. Consecutive such anchors have a common neighbor,
+the mover indexed by $f$ in the earlier block. These paths connect
+the blocks around the cycle.
+\end{proof}
+
+\topic{Matching large intersections}
+Given any assignment $y$, write $M_{ij}$ for the number of anchors
+from $i$ with label $j$ under $y$. Call $y$ \emph{aligned} when
+$M_{ij}\le8N$ for every $i\ne j$. Write $L$ for the number of
+anchors outside their old block and $A$ for twice the number of cut
+edges among anchors, both in $y$.
+
+\begin{lemma}\label{lem:align}
+Every balanced assignment of block size $16N$ can be aligned by a
+permutation of its labels.
+\end{lemma}
+\begin{proof}
+Entries exceeding $8N$ lie in distinct rows since row sums are $15N$.
+They lie in distinct columns since column sums are at most $16N$.
+The required assignments of names extend to a permutation by matching
+the unused names arbitrarily.
+\end{proof}
+
+\begin{lemma}\label{lem:anchor}
+For aligned $y$, $A\ge 7NL$.
+\end{lemma}
+\begin{proof}
+A displaced anchor from $i$ in block $j$ has $15N-M_{ij}\ge7N$
+neighbors in its old clique with different new labels. Charge the
+outgoing orientation to this anchor.
+\end{proof}
+
+\topic{The gain identity}
+Write $P$ for the saving on mover-to-anchor incidences, counted
+once. It is the change in the number of these edges that are internal.
+Write $p_u$ for the saving for mover $u$ if all anchors were held
+at their old labels, keeping the mover's new label. This auxiliary
+assignment need not be balanced. Let $D$ be twice the number of cut
+edges of the copy of $H$ under $y$.
+
+\begin{lemma}\label{lem:contacts}
+For any $y$, $P\le\sum_u p_u+2NL$.
+\end{lemma}
+\begin{proof}
+Each displaced anchor can affect only incidences with the movers of
+its original block or the predecessor block. These account for at most
+$2N$ edges.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+For any $y$, $C_G(x)-C_G(y)=2P-D-A$.
+\end{lemma}
+\begin{proof}
+Every edge of a clique of anchors and every edge in the copy of $H$
+starts internal. The other edges contribute $P$ in each orientation.
+\end{proof}
+
+For the assignment being tested, count an \emph{advance} when an
+eligible mover goes to its successor label. Count as an error every
+mover that neither stays nor advances, including any ineligible mover
+that changes label. Let $E$ be the number of errors, $t_i$ the number
+of advances from $i$, $\beta$ the indicator that the marked mover
+advances, and $S$ the set of indices advancing from the root. Write
+$s=|S|=t_o$ and $V_S=\sum_{v\in S}\deg_H(v)$.
+
+\begin{lemma}\label{lem:tally}
+For any $y$,
+\[
+ \sum_u p_u=V_S-(h-1)s+\beta-(N+2)E.
+\]
+\end{lemma}
+\begin{proof}
+A mover that stays saves zero. An error loses all $c$ initial
+incidences and gains none. An advance saves $a(u)-c$, which
+at the root equals $\deg_H(v)+1-h$. Away from the root the only
+nonzero saving is the unit for the marked mover.
+\end{proof}
+
+\begin{lemma}\label{lem:capacity}
+For balanced $y$, $s\le h+E+L$.
+\end{lemma}
+\begin{proof}
+At least $s$ vertices arrive at $b$. This block can release at most
+$h$ advancing movers. All other departures there are errors or
+displaced anchors. Arrivals and departures agree by balance.
+\end{proof}
+
+Let $I_S$ be twice the number of edges induced by $S$ in $H$,
+and $J_S$ the number of ordered pairs of distinct nonadjacent
+vertices in $S$.
+
+\begin{lemma}\label{lem:holes}
+$I_S+J_S=s(s-1)$.
+\end{lemma}
+\begin{proof}
+Separate the ordered pairs of distinct vertices by adjacency.
+\end{proof}
+In particular a clique has $J_S=0$ and any missing edge gives
+$J_S\ge2$.
+
+\begin{lemma}\label{lem:boundary}
+For any $y$, $2V_S\le D+2I_S$.
+\end{lemma}
+\begin{proof}
+Every edge from $S$ to $V\diff S$ is cut, since only the selected
+root movers go to $b$. There are $V_S-I_S$ such edges.
+\end{proof}
+
+\head{3\quad Classification of the improvements}
+
+\begin{lemma}\label{lem:penalty}
+For balanced aligned $y$,
+\[
+ C_G(x)-C_G(y)\le 2-4E-NL.
+\]
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:split}, \ref{lem:contacts} and~\ref{lem:anchor}
+the gain is at most $2\sum_u p_u-D-3NL$. The degree terms cancel
+using Lemmas~\ref{lem:tally} and~\ref{lem:boundary}. By
+Lemma~\ref{lem:holes}, the result is at most
+\[
+ 2\bigl(s(s-h)-J_S+\beta-(N+2)E\bigr)-3NL .
+\]
+Now $J_S\ge0$, $\beta\le1$ and $s(s-h)\le N(E+L)$ by
+Lemma~\ref{lem:capacity} and $s\le N$. Substitution gives the bound.
+\end{proof}
+
+\begin{lemma}\label{lem:rigidity}
+If $y$ is balanced, aligned and costs at most $C_G(x)$, its anchors
+are fixed and it has no errors.
+\end{lemma}
+\begin{proof}
+Both $L,E$ are nonnegative integers and $N\ge3$. A positive value
+of either would make the bound in Lemma~\ref{lem:penalty} negative.
+\end{proof}
+
+\begin{lemma}\label{lem:exact}
+For fixed anchors and no errors the gain equals
+\[
+ C_G(x)-C_G(y)=2\bigl(s(s-h)-J_S+\beta\bigr).
+\]
+\end{lemma}
+\begin{proof}
+All root movers have label $o$ or $b$. Thus the cut in the root
+graph consists exactly of edges leaving $S$, so $D=2(V_S-I_S)$.
+Substitute $P=\sum_u p_u$, $A=0$ in Lemma~\ref{lem:split} and
+use Lemmas~\ref{lem:tally} and~\ref{lem:holes}.
+\end{proof}
+
+\begin{lemma}\label{lem:flow}
+With fixed anchors and no errors, the number assigned to $j$ is
+$16N-t_j+t_{\sigma^{-1}j}$.
+\end{lemma}
+\begin{proof}
+The $t_j$ advancing movers leave $j$. Every arriving vertex is an
+advancing mover from the predecessor.
+\end{proof}
+
+\begin{lemma}\label{lem:canonical}
+For each $h$-clique $S$, the assignment $y_S$ is balanced, has
+ordered gain two and loses exactly $h$ vertices from each old label.
+\end{lemma}
+\begin{proof}
+Every block sends $h$ movers to its successor. By
+Lemma~\ref{lem:flow} this preserves balance. The indicators satisfy
+$J_S=0$ and $\beta=1$, giving the gain by Lemma~\ref{lem:exact}.
+\end{proof}
+
+\begin{theorem}\label{thm:classify}
+Every balanced aligned assignment with cost at most $C_G(x)$ is
+either $x$ or $y_S$ for some $h$-clique $S$.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:rigidity} and~\ref{lem:flow} all anchors stay
+and the advance counts are constant around the cycle. In particular
+every count equals $s\le h$ because away from the root only the $h$
+members of $F$ are eligible. By Lemma~\ref{lem:exact},
+$s(s-h)+1\ge0$. If $0<s<h$, then
+\[
+ s(h-s)=(s-1)(h-s-1)+h-1\ge2,
+\]
+a contradiction. For $s=0$ the assignment is $x$. For $s=h$ all
+eligible movers away from the root advance, forcing $y_S$. Any
+missing edge in $S$ would cost two units against a bonus of at most
+one inside the parentheses of the exact gain formula.
+\end{proof}
+
+\begin{lemma}\label{lem:nearest}
+For an incumbent $x$ with block size $n$ suppose that
+$\lost_{ii}(x,y)=r$ for all $i$, where $2r<n$. Among all
+relabelings of $y$, $y$ is the unique assignment nearest to $x$.
+\end{lemma}
+\begin{proof}
+For $j\ne i$, each old member of $i$ is outside at least one of
+the new blocks $i,j$. Thus $\lost_{ij}(x,y)\ge n-r>r$.
+Any change of the matching of names increases the sum of the losses.
+\end{proof}
+
 \begin{theorem}[Clique encoding]\label{thm:encode}
 Let $H$ be any simple graph on $N$ vertices, $3\le h\le N$ and
 $k\ge2$. On the disjoint union
@@ -75,13 +321,23 @@ there is a connected simple graph $G$ with an encoding using $k$
 labels and $(n,r,g)=(16N,h,2)$. Every block of the incumbent and
 of each $y_S$ has a universal vertex in its induced graph.
 \end{theorem}
-
-\begin{lemma}\label{lem:profile}
-In any encoding with $k$ labels, $\dist(x,y_S)=kr$ for each $h$-clique $S$.
-\end{lemma}
 \begin{proof}
-Sum the diagonal losses over old labels. Each changed vertex contributes
-once and each unchanged vertex contributes zero.
+Use the graph of Section~2. Lemma~\ref{lem:centres} gives the
+connectivity and universal vertices. The assignment $x$ is balanced.
+Lemma~\ref{lem:canonical} gives the stated gains and departures.
+Apply Lemma~\ref{lem:align} and Theorem~\ref{thm:classify} to any
+balanced assignment costing at most $C_G(x)$. This proves that all
+ties are equivalent to $x$ and all improvements are represented.
+
+All anchors stay in every $y_S$, so any permutation witnessing
+equivalence of $y_S$ and $y_T$ fixes every label. The root movers
+that change label recover the set, giving $S=T$. By
+Lemma~\ref{lem:nearest}, $2h<16N$ makes each $y_S$ the unique
+nearest assignment in its class. Each old block splits, since
+$h>0$ movers leave while its anchors stay. Thus no improvement
+retains a block. Together with the absence of inequivalent ties,
+this proves strict optimality on proper subcollections.
 \end{proof}
+
 
 \end{document}
