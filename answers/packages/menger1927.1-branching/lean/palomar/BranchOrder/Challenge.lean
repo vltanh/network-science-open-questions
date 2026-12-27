@@ -9,7 +9,8 @@ public import Mathlib.Topology.Connected.Clopen
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Analysis.Real.Cardinality
 public import Mathlib.Analysis.Normed.Module.Connected
-public import Mathlib.Topology.MetricSpace.Dilation
+public import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
+public import Mathlib.Topology.Separation.CompletelyRegular
 public import Mathlib.Tactic.Linarith
 
 /-!
