@@ -1,6 +1,6 @@
 module
 
-public import BalanceThresholds.Bridge
+public import BalanceThresholds.Certificate
 
 public section
 open Finset
@@ -73,6 +73,18 @@ theorem tight_support (hk : 1 ≤ k) (h : Single keep k)
     optimum keep {S,J} (surcharge S r) = r * deficit keep S := by
   exact BalanceThresholds.tight_support hk h mx ne tight hr cap
 
+variable {I : Type}
+
+theorem packed_area (C : Finset (Finset E)) (width : Finset E → ℝ)
+    (active : Finset E → Finset I) (block : I → Finset E) (p : Finset E → I → ℝ)
+    (hw : ∀ S ∈ C, 0 ≤ width S)
+    (inside : ∀ S ∈ C, ∀ i ∈ active S, block i ⊆ S)
+    (bad : ∀ S ∈ C, ∀ i ∈ active S, ¬ Fits keep (block i))
+    (pos : ∀ S ∈ C, ∀ i ∈ active S, 0 ≤ p S i)
+    (cap : ∀ S ∈ C, ∀ e ∈ S, (∑ i ∈ active S, if e ∈ block i then p S i else 0) ≤ 1) :
+    (∑ S ∈ C, width S * ∑ i ∈ active S, p S i) ≤ area keep C width := by
+  exact BalanceThresholds.packed_area C width active block p hw inside bad pos cap
+
 end BalanceThresholdsChallenge
 
 namespace BalanceThresholdsChallenge
@@ -80,7 +92,15 @@ namespace BalanceThresholdsChallenge
 variable {E V G : Type} [DecidableEq E] [Fintype E] {k : ℕ}
 
 section
-variable (N : Network V E G) [Group G]
+variable (N : Network V E G)
+
+variable {C : Finset (Finset E)}
+
+theorem prefix_forest (chain : Nested C) :
+    ∃ T, N.Forest T ∧ N.Prefix T C := by
+  exact BalanceThresholds.Network.prefix_forest N chain
+
+variable [Group G]
 
 theorem weighted_iff_load (hk : 1 ≤ k) :
     (∀ (C : Finset (Finset E)) (w : Finset E → ℝ), Nested C → (∀ S ∈ C, 0 ≤ w S) →
@@ -94,6 +114,18 @@ theorem single_iff_forest {k : ℕ} (hk : 1 ≤ k) :
 end
 
 variable (N : Network V E ℤˣ)
+
+variable {T : Finset E} {x : V → ℤˣ} {C : Finset (Finset E)} {width : Finset E → ℝ}
+
+theorem forest_certificate (hk : 1 ≤ k) (tree : N.Forest T) (hx : T ⊆ N.satisfied x)
+    (hp : N.Prefix T C) (hw : ∀ S ∈ C, 0 ≤ width S)
+    (cap : ∀ S ∈ C, ∀ f ∈ T, #(S ∩ N.negativeThrough T f x) ≤ k) :
+    let M := ∑ S ∈ C, width S * ∑ d ∈ S \ N.satisfied x,
+      mass (S \ N.satisfied x) (N.fundamental T) d
+    M ≤ area N.satisfied C width ∧ area N.satisfied C width ≤ optimum N.satisfied C width ∧
+      optimum N.satisfied C width ≤ loss N.satisfied C width x ∧
+      loss N.satisfied C width x ≤ (k : ℝ) * M := by
+  exact BalanceThresholds.Network.forest_certificate N hk tree hx hp hw cap
 
 theorem weighted_iff_congestion (hk : 1 ≤ k) :
     (∀ (C : Finset (Finset E)) (w : Finset E → ℝ), Nested C → (∀ S ∈ C, 0 ≤ w S) →

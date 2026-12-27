@@ -88,6 +88,14 @@ structure Network (V E G : Type) where
   dst : E → V
   gain : E → G
 
+/-- Active blocks using an edge. -/
+def load (active : Finset E) (block : E → Finset E) (e : E) : ℕ :=
+  #(active.filter fun d => e ∈ block d)
+
+/-- A block receives the reciprocal of the largest load on its edges. -/
+noncomputable def mass (active : Finset E) (block : E → Finset E) (d : E) : ℝ :=
+  1 / (↑((block d).sup (load active block)) : ℝ)
+
 namespace Network
 
 variable {V G : Type} (N : Network V E G)
@@ -95,6 +103,15 @@ variable {V G : Type} (N : Network V E G)
 /-- Connectivity ignores the orientation used to record a gain. -/
 def Linked (J : Finset E) : V → V → Prop :=
   Relation.EqvGen (fun a b => ∃ e ∈ J, N.src e = a ∧ N.dst e = b)
+
+/-- The selected edges span every restriction in the chain. -/
+def Prefix (T : Finset E) (C : Finset (Finset E)) : Prop :=
+  ∀ S ∈ C, ∀ d ∈ S, N.Linked (T ∩ S) (N.src d) (N.dst d)
+
+/-- The chord together with the forest edges that separate its endpoints. -/
+noncomputable def fundamental (T : Finset E) (d : E) : Finset E := by
+  classical
+  exact insert d (T.filter fun f => ¬ N.Linked (T.erase f) (N.src d) (N.dst d))
 
 variable [Group G]
 

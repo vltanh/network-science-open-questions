@@ -24,7 +24,8 @@ single deletions, and give a sharp example with a bounded strength range.
 For a network, a label at the source times the edge gain must equal the
 label at the target. Signed networks use the group of integer units.
 The factor has a spanning forest description and exactness is equivalent
-to disjointness of the negative cycles.
+to disjointness of the negative cycles. Fractional cycle packings certify a lower bound
+within the observed congestion factor of a forest labelling.
 -/
 
 @[expose] public section
@@ -105,6 +106,14 @@ structure Network (V E G : Type) where
   dst : E → V
   gain : E → G
 
+/-- Active blocks using an edge. -/
+def load (active : Finset E) (block : E → Finset E) (e : E) : ℕ :=
+  #(active.filter fun d => e ∈ block d)
+
+/-- A block receives the reciprocal of the largest load on its edges. -/
+noncomputable def mass (active : Finset E) (block : E → Finset E) (d : E) : ℝ :=
+  1 / (↑((block d).sup (load active block)) : ℝ)
+
 namespace Network
 
 variable {V G : Type} (N : Network V E G)
@@ -112,6 +121,15 @@ variable {V G : Type} (N : Network V E G)
 /-- Connectivity ignores the orientation used to record a gain. -/
 def Linked (J : Finset E) : V → V → Prop :=
   Relation.EqvGen (fun a b => ∃ e ∈ J, N.src e = a ∧ N.dst e = b)
+
+/-- The selected edges span every restriction in the chain. -/
+def Prefix (T : Finset E) (C : Finset (Finset E)) : Prop :=
+  ∀ S ∈ C, ∀ d ∈ S, N.Linked (T ∩ S) (N.src d) (N.dst d)
+
+/-- The chord together with the forest edges that separate its endpoints. -/
+noncomputable def fundamental (T : Finset E) (d : E) : Finset E := by
+  classical
+  exact insert d (T.filter fun f => ¬ N.Linked (T.erase f) (N.src d) (N.dst d))
 
 variable [Group G]
 
@@ -249,6 +267,17 @@ theorem tight_support (hk : 1 ≤ k) (h : Single keep k)
     area keep {S,J} (surcharge S r) = deficit keep S ∧
     optimum keep {S,J} (surcharge S r) = r * deficit keep S := by sorry
 
+variable {I : Type}
+
+theorem packed_area (C : Finset (Finset E)) (width : Finset E → ℝ)
+    (active : Finset E → Finset I) (block : I → Finset E) (p : Finset E → I → ℝ)
+    (hw : ∀ S ∈ C, 0 ≤ width S)
+    (inside : ∀ S ∈ C, ∀ i ∈ active S, block i ⊆ S)
+    (bad : ∀ S ∈ C, ∀ i ∈ active S, ¬ Fits keep (block i))
+    (pos : ∀ S ∈ C, ∀ i ∈ active S, 0 ≤ p S i)
+    (cap : ∀ S ∈ C, ∀ e ∈ S, (∑ i ∈ active S, if e ∈ block i then p S i else 0) ≤ 1) :
+    (∑ S ∈ C, width S * ∑ i ∈ active S, p S i) ≤ area keep C width := by sorry
+
 end BalanceThresholdsChallenge
 
 namespace BalanceThresholdsChallenge
@@ -256,7 +285,14 @@ namespace BalanceThresholdsChallenge
 variable {E V G : Type} [DecidableEq E] [Fintype E] {k : ℕ}
 
 section
-variable (N : Network V E G) [Group G]
+variable (N : Network V E G)
+
+variable {C : Finset (Finset E)}
+
+theorem prefix_forest (chain : Nested C) :
+    ∃ T, N.Forest T ∧ N.Prefix T C := by sorry
+
+variable [Group G]
 
 theorem weighted_iff_load (hk : 1 ≤ k) :
     (∀ (C : Finset (Finset E)) (w : Finset E → ℝ), Nested C → (∀ S ∈ C, 0 ≤ w S) →
@@ -268,6 +304,17 @@ theorem single_iff_forest {k : ℕ} (hk : 1 ≤ k) :
 end
 
 variable (N : Network V E ℤˣ)
+
+variable {T : Finset E} {x : V → ℤˣ} {C : Finset (Finset E)} {width : Finset E → ℝ}
+
+theorem forest_certificate (hk : 1 ≤ k) (tree : N.Forest T) (hx : T ⊆ N.satisfied x)
+    (hp : N.Prefix T C) (hw : ∀ S ∈ C, 0 ≤ width S)
+    (cap : ∀ S ∈ C, ∀ f ∈ T, #(S ∩ N.negativeThrough T f x) ≤ k) :
+    let M := ∑ S ∈ C, width S * ∑ d ∈ S \ N.satisfied x,
+      mass (S \ N.satisfied x) (N.fundamental T) d
+    M ≤ area N.satisfied C width ∧ area N.satisfied C width ≤ optimum N.satisfied C width ∧
+      optimum N.satisfied C width ≤ loss N.satisfied C width x ∧
+      loss N.satisfied C width x ≤ (k : ℝ) * M := by sorry
 
 theorem weighted_iff_congestion (hk : 1 ≤ k) :
     (∀ (C : Finset (Finset E)) (w : Finset E → ℝ), Nested C → (∀ S ∈ C, 0 ≤ w S) →

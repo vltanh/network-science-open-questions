@@ -9,16 +9,21 @@ import all BalanceThresholds.Bond
 import all BalanceThresholds.Bound
 import all BalanceThresholds.Bridge
 import all BalanceThresholds.Calibration
+import all BalanceThresholds.Certificate
 import all BalanceThresholds.Cut
 import all BalanceThresholds.Cycle
 import all BalanceThresholds.Defs
 import all BalanceThresholds.Exact
 import all BalanceThresholds.Exchange
 import all BalanceThresholds.Forest
+import all BalanceThresholds.Fundamental
 import all BalanceThresholds.Gains
+import all BalanceThresholds.Greedy
 import all BalanceThresholds.Levels
 import all BalanceThresholds.Load
+import all BalanceThresholds.Mass
 import all BalanceThresholds.Obstruction
+import all BalanceThresholds.Packing
 import all BalanceThresholds.Parity
 import all BalanceThresholds.Positive
 import all BalanceThresholds.Repairs
@@ -68,7 +73,14 @@ meta def paperResults : List (String × Name) :=
    ("thm:exact", ``BalanceThresholds.Network.exact_iff),
    ("lem:even", ``BalanceThresholds.Network.even_iff),
    ("lem:obstruction", ``BalanceThresholds.Network.negative_of_minimal),
-   ("cor:cycles", ``BalanceThresholds.Network.exact_iff_cycles)]
+   ("cor:cycles", ``BalanceThresholds.Network.exact_iff_cycles),
+   ("lem:packing", ``BalanceThresholds.packing),
+   ("prop:certificate", ``BalanceThresholds.packed_area),
+   ("lem:greedy", ``BalanceThresholds.Network.prefix_forest),
+   ("lem:fundamental", ``BalanceThresholds.Network.fundamental_obstruction),
+   ("lem:mass", ``BalanceThresholds.mass_capacity),
+   ("lem:pay", ``BalanceThresholds.mass_pays),
+   ("thm:certified", ``BalanceThresholds.Network.forest_certificate)]
 
 meta def solutionResults : List Name :=
   [``BalanceThresholdsChallenge.single_iff_extendible,
@@ -81,8 +93,11 @@ meta def solutionResults : List Name :=
    ``BalanceThresholdsChallenge.sharp,
    ``BalanceThresholdsChallenge.tight_layer,
    ``BalanceThresholdsChallenge.tight_support,
+   ``BalanceThresholdsChallenge.packed_area,
+   ``BalanceThresholdsChallenge.prefix_forest,
    ``BalanceThresholdsChallenge.weighted_iff_load,
    ``BalanceThresholdsChallenge.single_iff_forest,
+   ``BalanceThresholdsChallenge.forest_certificate,
    ``BalanceThresholdsChallenge.weighted_iff_congestion,
    ``BalanceThresholdsChallenge.all_signings,
    ``BalanceThresholdsChallenge.exact_iff_cycles]
