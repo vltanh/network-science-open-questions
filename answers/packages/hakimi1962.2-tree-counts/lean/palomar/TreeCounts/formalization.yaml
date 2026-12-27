@@ -1,0 +1,196 @@
+version: v0.4
+project:
+  name: Extremal spanning-tree counts for prescribed multigraph degrees
+  description: Real and integral Laplacian cofactor optimization for labelled loopless multigraphs, including
+    degree-preserving rounding, a quadratic proximity bound, minimum obstructions and estimates for the
+    connected minimum.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C05
+  - 05C35
+  - 05C85
+sources:
+- title: Extremal spanning-tree counts for prescribed multigraph degrees
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: On realizability of a set of integers as degrees of the vertices of a linear graph. I
+  authors:
+  - S. L. Hakimi
+  id: https://doi.org/10.1137/0110037
+  location: Theorems 1 and 2, Section 7
+  relationship: background
+  note: Question about the extreme numbers of trees, realization criteria and the connected variant.
+- title: The minimum number of spanning trees in regular multigraphs
+  authors:
+  - Jakub Pekárek
+  - Jean-Sébastien Sereni
+  - Zelealem B. Yilma
+  id: https://doi.org/10.37236/10911
+  location: Theorems 2 to 5 and 11, Proposition 6
+  relationship: background
+  note: Matrix-tree theorem, strict midpoint argument, connected regular minimum and degree bound.
+- title: Do nearly balanced multigraphs have more spanning trees?
+  authors:
+  - Ching-Shui Cheng
+  - Joseph C. Masaro
+  - Chi Song Wong
+  id: https://doi.org/10.1002/jgt.3190090306
+  location: Abstract, p. 342
+  relationship: background
+  note: Structure of maximizers for fixed order and sufficiently large size.
+- title: Computing exact D-optimal designs by mixed integer second-order cone programming
+  authors:
+  - Guillaume Sagnol
+  - Radoslav Harman
+  id: https://doi.org/10.1214/15-AOS1339
+  location: Theorem 4.3 and Corollary 4.5
+  relationship: background
+  note: Conic formulation for a class containing the maximum.
+- title: Maximum matching and a polyhedron with 0, 1-vertices
+  authors:
+  - Jack Edmonds
+  id: https://doi.org/10.6028/jres.069B.013
+  location: pp. 125–130
+  relationship: background
+  note: Matching polytope.
+- title: Weighted triangle-free 2-matching problem with edge-disjoint forbidden triangles
+  authors:
+  - Yusuke Kobayashi
+  id: https://doi.org/10.1007/s10107-021-01661-y
+  location: Section 2, inequalities (2) to (4)
+  relationship: background
+  note: Degree and odd cut conditions for the factor polytope.
+- title: 'Multigraph realizations of degree sequences: Maximization is easy, minimization is hard'
+  authors:
+  - Heather Hulett
+  - Todd G. Will
+  - Gerhard J. Woeginger
+  id: https://doi.org/10.1016/j.orl.2008.05.004
+  location: Section 3, Corollaries 7 and 8 of the accepted manuscript
+  relationship: background
+  note: Hardness of the numerical partition and matching problems used in the manuscript.
+related_formalizations:
+- id: https://github.com/vltanh/network-science-open-questions/tree/254f8a9a1978c67965ceed03f3172fd89ebd3830/answers/packages/petersen1891.1-factor-obstructions/lean/FactorObstructions
+  relationship: The proof for weighted perfect matching on labelled edges is adapted from the Petersen
+    answer package.
+  note: Graph, Contract, Join, Slack, Reduce, OddParts, Support and Matching provide the perfect matching
+    step for the slot construction.
+status:
+  scope: The formal statements prove the main cofactor proximity theorem, determinant normalization, rounding,
+    the displacement budget, the minimum perturbation and transfer tests, the arithmetic split criterion
+    and the ideal triple estimate. Graph interpretation, support deductions, sharpness constructions,
+    algorithms, running times and hardness proofs are in the accompanying manuscript.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - The objective is the principal Laplacian cofactor. The manuscript uses the matrix-tree theorem to
+    pass to spanning trees with distinguished parallel edges.
+  - The Lean parameter p i is the positive square root of w_i. Feasible uses the row sums of the centre
+    and Realizes uses the prescribed natural degrees. The proximity conclusion includes the case where
+    every integral realization is disconnected.
+  - The rounding proof optimizes a linear upper bound on the normalized squared errors through an expansion
+    into a perfect matching problem. This yields the required witness directly.
+  - Balanced sets and splits concern arithmetic on degrees. The equivalence to disconnection uses Hakimi’s
+    realization theorem in the manuscript. The triple gap concerns the ideal degrees before perturbation.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: Local proof audit and fresh comparator exports checked with Lean, Nanoda and verified Con-Ron.
+    Exact arithmetic checks use independent tree enumeration, a cofactor algorithm and tests of the extremal
+    constructions. The mathematical claims remain subject to review.
+alignment:
+  namespace: TreeCountsChallenge
+  statements:
+  - source: Equation (3)
+    lean: TreeCountsChallenge.normalized_count
+    module: TreeCounts.Solution
+    status: proved
+    note: The cofactor identity for every real realization of the centre degrees, with the denominator
+      cleared.
+  - source: Lemma 2
+    lean: TreeCountsChallenge.round_centre
+    module: TreeCounts.Solution
+    status: proved
+    note: An integral realization with a bound on the sum of squared normalized errors over ordered pairs.
+  - source: Theorem 1, coordinate estimate and real optimum
+    lean: TreeCountsChallenge.proximity
+    module: TreeCounts.Solution
+    status: proved
+    note: At positive degrees of even sum with strict maximum condition, a real centre exists, maximizes
+      the cofactor uniquely and lies within 18N in every entry of every integral maximizer. Existence
+      of an integral maximizer is included.
+  - source: Locating every maximizer, p. 7
+    lean: TreeCountsChallenge.displacement
+    module: TreeCounts.Solution
+    status: proved
+    note: When W is at least 72N there is a ranking with weighted error at most 64nN over all ordered
+      pairs.
+  - source: Theorem 6, midpoint step
+    lean: TreeCountsChallenge.no_perturbation
+    module: TreeCounts.Solution
+    status: proved
+    note: Any integral symmetric row-zero direction bounded in absolute value by a positive-count minimizer
+      vanishes.
+  - source: Equation (9)
+    lean: TreeCountsChallenge.transfer
+    module: TreeCounts.Solution
+    status: proved
+    note: Strict decrease of the four-edge polynomial under the full transfer with a largest middle weight.
+  - source: Equation (8)
+    lean: TreeCountsChallenge.split_iff
+    module: TreeCounts.Solution
+    status: proved
+    note: Equivalence of the one-sided bound with a split into two balanced lists.
+  - source: Lemma 5, superincreasing structure
+    lean: TreeCountsChallenge.superincreasing
+    module: TreeCounts.Solution
+    status: proved
+    note: Outside the hub one may exclude one exceptional label. Each remaining small term exceeds the
+      sum of any other remaining terms at most its size.
+  - source: Lemma 5, large terms
+    lean: TreeCountsChallenge.large_card
+    module: TreeCounts.Solution
+    status: proved
+    note: The degree budget permits at most three terms above half the excess.
+  - source: Heavy triples, p. 19
+    lean: TreeCountsChallenge.triple_weight
+    module: TreeCounts.Solution
+    status: proved
+    note: The triple polynomial evaluated at the degrees of a weighted triangle equals its spanning-tree
+      polynomial.
+  - source: Accounting for imperfect triples, p. 20
+    lean: TreeCountsChallenge.triple_gap
+    module: TreeCounts.Solution
+    status: proved
+    note: With one target per triple on average, any nonconstant distribution has ideal penalty product
+      at least 21/16.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
