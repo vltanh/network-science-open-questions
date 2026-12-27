@@ -1,6 +1,6 @@
 module
 
-public import BranchOrder.Realize
+public import BranchOrder.Independence
 
 public section
 open Set Function Topology
@@ -93,5 +93,11 @@ theorem quasi {X : Type} [TopologicalSpace X] [T3Space X] [SecondCountableTopolo
     (p : X) :
     connectedComponent p = ⋂ D : {D : Set X // IsClopen D ∧ p ∈ D}, D.val := by
   exact BranchOrder.quasi h p
+
+theorem independent (n k : ℕ) :
+    ∃ (X : Type) (_ : MetricSpace X), SecondCountableTopology X ∧
+      ConnectedSpace X ∧ LocallyConnectedSpace X ∧ ∃ p : X,
+        Profile p (n + 1) ∧ ∀ j, HasFan p j ↔ j ≤ k := by
+  exact BranchOrder.independent n k
 
 end BranchOrderChallenge

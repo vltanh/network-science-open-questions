@@ -10,6 +10,7 @@ import all BranchOrder.Center
 import all BranchOrder.Components
 import all BranchOrder.Defs
 import all BranchOrder.Fans
+import all BranchOrder.Independence
 import all BranchOrder.Local
 import all BranchOrder.Priority
 import all BranchOrder.Product
@@ -41,7 +42,8 @@ meta def paperResults : List (String × Name) :=
    ("thm:bouquet", ``BranchOrder.bouquet_profile),
    ("thm:fan", ``BranchOrder.fan_equiv),
    ("thm:realize", ``BranchOrder.realize),
-   ("cor:negative", ``BranchOrder.counterexample)]
+   ("cor:negative", ``BranchOrder.counterexample),
+   ("thm:independent", ``BranchOrder.independent)]
 
 meta def solutionResults : List Name :=
   [``BranchOrderChallenge.components,
@@ -57,7 +59,8 @@ meta def solutionResults : List Name :=
    ``BranchOrderChallenge.component_rims,
    ``BranchOrderChallenge.transfer,
    ``BranchOrderChallenge.extension,
-   ``BranchOrderChallenge.quasi]
+   ``BranchOrderChallenge.quasi,
+   ``BranchOrderChallenge.independent]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
