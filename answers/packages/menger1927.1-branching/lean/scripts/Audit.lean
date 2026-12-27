@@ -33,6 +33,7 @@ meta def paperResults : List (String × Name) :=
    ("thm:local", ``BranchOrder.finite_rims),
    ("thm:component", ``BranchOrder.component_rims),
    ("thm:extension", ``BranchOrder.extension),
+   ("thm:quasi", ``BranchOrder.quasi),
    ("thm:transfer", ``BranchOrder.transfer),
    ("thm:product", ``BranchOrder.product_rims),
    ("lem:plane", ``BranchOrder.plane),
@@ -55,7 +56,8 @@ meta def solutionResults : List Name :=
    ``BranchOrderChallenge.counterexample,
    ``BranchOrderChallenge.component_rims,
    ``BranchOrderChallenge.transfer,
-   ``BranchOrderChallenge.extension]
+   ``BranchOrderChallenge.extension,
+   ``BranchOrderChallenge.quasi]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

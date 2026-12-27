@@ -54,28 +54,23 @@ theorem component_rims {X : Type} [TopologicalSpace X] [T3Space X]
   rw [closed.closure_eq] at d
   exact ⟨A, a, c, d.trans ((preimage_mono ((closure_minimal s cl).trans e)).trans sub)⟩
 
-variable [T2Space X] [CompactSpace X]
-
-theorem clopen_cut (p : X) {x : X} (out : x ∉ connectedComponent p) :
-    ∃ C : Set X, IsClopen C ∧ p ∈ C ∧ x ∉ C := by
-  rw [connectedComponent_eq_iInter_isClopen, mem_iInter] at out
-  obtain ⟨C, hc⟩ := not_forall.mp out
-  exact ⟨C.val, C.2.1, C.2.2, hc⟩
+variable [T3Space X]
 
 /-- Clopen cuts remove each foreign component from a finite frontier.
 The chosen open neighborhood has its closure in the prescribed set. -/
 theorem thin (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
-    (p : X) {O : Set X} (ho : O ∈ 𝓝 p) :
-    ∃ V : Set X, IsOpen V ∧ p ∈ V ∧ closure V ⊆ O ∧ frontier V ⊆ connectedComponent p := by
+    (Q : Set X) (cuts : ∀ x ∉ Q, ∃ D : Set X, IsClopen D ∧ Q ⊆ D ∧ x ∉ D)
+    (p : X) (hp : p ∈ Q) {O : Set X} (ho : O ∈ 𝓝 p) :
+    ∃ V : Set X, IsOpen V ∧ p ∈ V ∧ closure V ⊆ O ∧ frontier V ⊆ Q := by
   obtain ⟨K, m, cl, e⟩ := exists_mem_nhds_isClosed_subset ho
   obtain ⟨U, hu, s, n, bd⟩ := h p K m
   obtain ⟨R, con, cov⟩ := (components _ _).mp bd
-  have cut (i : Fin n) : ∃ C : Set X, IsClopen C ∧ p ∈ C ∧ R i ∩ C ⊆ connectedComponent p := by
-    by_cases incl : R i ⊆ connectedComponent p
+  have cut (i : Fin n) : ∃ C : Set X, IsClopen C ∧ p ∈ C ∧ R i ∩ C ⊆ Q := by
+    by_cases incl : R i ⊆ Q
     · exact ⟨univ, isClopen_univ, mem_univ _, inter_subset_left.trans incl⟩
     obtain ⟨x, hx, out⟩ := not_subset.mp incl
-    obtain ⟨C, cc, cp, cx⟩ := clopen_cut p out
-    refine ⟨C, cc, cp, ?_⟩
+    obtain ⟨C, cc, cp, cx⟩ := cuts _ out
+    refine ⟨C, cc, cp hp, ?_⟩
     rintro y ⟨hy, yc⟩
     have yx := (con i).subset_connectedComponent hy hx
     exact (cx (cc.connectedComponent_subset yc yx)).elim

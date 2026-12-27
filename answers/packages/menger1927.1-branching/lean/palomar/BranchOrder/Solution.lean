@@ -69,7 +69,7 @@ theorem component_rims {X : Type} [TopologicalSpace X] [T3Space X]
     LocallyConnectedSpace (connectedComponent p) := by
   exact BranchOrder.component_rims h p
 
-theorem transfer {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
+theorem transfer {X : Type} [TopologicalSpace X] [T3Space X]
     [SecondCountableTopology X]
     (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
     (p : X) (n : ℕ) (hp : At p n) (m : ℕ)
@@ -79,12 +79,19 @@ theorem transfer {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
     n ≤ m := by
   exact BranchOrder.transfer h p n hp m small
 
-theorem extension {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
+theorem extension {X : Type} [TopologicalSpace X] [T3Space X]
     [SecondCountableTopology X]
     (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
-    (p : X) {O : Set X} (op : IsOpen O) (U : Set (connectedComponent p)) (ou : IsOpen U)
+    (C : Set X) (cuts : ∀ x ∉ C, ∃ D : Set X, IsClopen D ∧ C ⊆ D ∧ x ∉ D)
+    {O : Set X} (op : IsOpen O) (U : Set C) (ou : IsOpen U)
     (sub : U ⊆ Subtype.val ⁻¹' O) :
     ∃ V ⊆ O, IsOpen V ∧ Subtype.val ⁻¹' V = U ∧ frontier V = Subtype.val '' frontier U := by
-  exact BranchOrder.extension h p op U ou sub
+  exact BranchOrder.extension h C cuts op U ou sub
+
+theorem quasi {X : Type} [TopologicalSpace X] [T3Space X] [SecondCountableTopology X]
+    (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
+    (p : X) :
+    connectedComponent p = ⋂ D : {D : Set X // IsClopen D ∧ p ∈ D}, D.val := by
+  exact BranchOrder.quasi h p
 
 end BranchOrderChallenge
