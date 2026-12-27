@@ -49,7 +49,8 @@ def hit {n : ℕ} (R : Fin n → Set X) (A : Set X) : Finset (Fin n) :=
   Finset.univ.filter (fun i => (R i ∩ A).Nonempty)
 
 theorem strict_hit [ConnectedSpace X] {n : ℕ} (R : Fin n → Set X)
-    (con : ∀ i, IsPreconnected (R i)) (cov : frontier U = ⋃ i, R i)
+    (con : ∀ i, IsPreconnected (R i)) (cov : frontier U ⊆ ⋃ i, R i)
+    (span : ⋃ i, R i ⊆ closure U)
     {C D : Set X} (h : Cut U A B) (cl : IsClosed C) (dl : IsClosed D)
     (cover : A ⊆ C ∪ D) (dis : A ∩ (C ∩ D) = ∅)
     (c : (A ∩ C).Nonempty) (d : (A ∩ D).Nonempty) : hit R (A ∩ C) ⊂ hit R A := by
@@ -64,11 +65,11 @@ theorem strict_hit [ConnectedSpace X] {n : ℕ} (R : Fin n → Set X)
     obtain ⟨x, hx⟩ := c
     exact disjoint_left.mp u.sep hx (Or.inr (by rw [e]; exact mem_univ _))
   obtain ⟨x, hx⟩ := nonempty_frontier_iff.mpr ⟨d, proper⟩
-  have mem := v.border hx
-  rw [cov, mem_iUnion] at mem
+  have mem := cov (v.border hx)
+  rw [mem_iUnion] at mem
   obtain ⟨i, ri⟩ := mem
   have sa := v.left.frontier_subset hx
-  have sub : R i ⊆ closure U := (subset_iUnion R i).trans (cov ▸ frontier_subset_closure)
+  have sub : R i ⊆ closure U := (subset_iUnion R i).trans span
   have cs := isPreconnected_iff_subset_of_disjoint_closed.mp (con i) _ _ u.left u.right
     (by rw [u.parts]; exact sub) (by rw [disjoint_iff_inter_eq_empty.mp u.sep, inter_empty])
   have side := cs.resolve_left (fun e => disjoint_left.mp u.sep (e ri) (Or.inr sa))
@@ -78,9 +79,10 @@ theorem strict_hit [ConnectedSpace X] {n : ℕ} (R : Fin n → Set X)
   obtain ⟨y, ry, cy⟩ := (Finset.mem_filter.mp hi).2
   exact disjoint_left.mp u.sep cy (side ry)
 
-theorem piece [ConnectedSpace X] {p : X} (m : U ∈ 𝓝 p) {n : ℕ} (bd : Few (frontier U) n) :
+theorem piece [ConnectedSpace X] {p : X} (m : U ∈ 𝓝 p) {n : ℕ} (R : Fin n → Set X)
+    (con : ∀ i, IsPreconnected (R i)) (cov : frontier U ⊆ ⋃ i, R i)
+    (span : ⋃ i, R i ⊆ closure U) :
     ∃ A ∈ 𝓝 p, IsPreconnected A ∧ A ⊆ closure U := by
-  obtain ⟨R, con, cov⟩ := (components _ _).mp bd
   let good (k : ℕ) := ∃ A B, Cut U A B ∧ p ∈ A ∧ (hit R A).card = k
   have ex : ∃ k, good k :=
     ⟨_, closure U, ∅, ⟨isClosed_closure, isClosed_empty, disjoint_empty _, union_empty _⟩,
@@ -97,13 +99,13 @@ theorem piece [ConnectedSpace X] {p : X} (m : U ∈ 𝓝 p) {n : ℕ} (bd : Few 
   rcases cover hp with a | b
   · have minimal := Nat.find_min' ex (m := (hit R (A ∩ C)).card)
       ⟨_, _, h.split cl dl cover dis, ⟨hp, a⟩, rfl⟩
-    exact (Finset.card_lt_card (strict_hit R con cov h cl dl cover dis c d)).not_ge
+    exact (Finset.card_lt_card (strict_hit R con cov span h cl dl cover dis c d)).not_ge
       (eq.le.trans minimal)
   · have rev : A ⊆ D ∪ C := by rwa [union_comm]
     have rd : A ∩ (D ∩ C) = ∅ := by rwa [inter_comm D C]
     have minimal := Nat.find_min' ex (m := (hit R (A ∩ D)).card)
       ⟨_, _, h.split dl cl rev rd, ⟨hp, b⟩, rfl⟩
-    exact (Finset.card_lt_card (strict_hit R con cov h dl cl rev rd d c)).not_ge
+    exact (Finset.card_lt_card (strict_hit R con cov span h dl cl rev rd d c)).not_ge
       (eq.le.trans minimal)
 
 /-- Finite-component frontiers force local connectedness in a connected space. See `thm:local`. -/
@@ -114,7 +116,8 @@ theorem finite_rims {X : Type} [TopologicalSpace X] [T3Space X] [ConnectedSpace 
   intro p O ho
   obtain ⟨K, m, cl, sub⟩ := exists_mem_nhds_isClosed_subset ho
   obtain ⟨U, u, s, _, bd⟩ := h p K m
-  obtain ⟨A, a, c, e⟩ := piece u bd
+  obtain ⟨R, con, cov⟩ := (components _ _).mp bd
+  obtain ⟨A, a, c, e⟩ := piece u R con cov.subset (cov ▸ frontier_subset_closure)
   exact ⟨A, a, c, e.trans ((closure_minimal s cl).trans sub)⟩
 
 end BranchOrder
