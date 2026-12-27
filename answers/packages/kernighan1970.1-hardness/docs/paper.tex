@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.13in,vmargin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,graphicx}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\definecolor{rust}{RGB}{165,52,28}
+\linespread{1.1}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Strict local optimality in balanced graph partitioning}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\allowbreak{} #1}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf1}
+\newcommand{\diff}{\smallsetminus}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\lost}{\operatorname{lost}}
+\newcommand{\wt}{\operatorname{cut}}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+Strict local optimality in balanced graph partitioning\par}
+\vspace{9pt}
+
+\head{1\quad The promise}
+
+A finite simple undirected graph $G$ has a balanced assignment
+$x$ to $k$ labels when each label has $n$ vertices. Write $C_G(x)$
+for twice the number of edges joining different labels. Thus
+\[
+ C_G(x)=\sum_{u,v}\one_{\{uv\in E(G)\}}\one_{\{x(u)\ne x(v)\}} .
+\]
+An improvement is balanced with strictly smaller cost. Two assignments
+are equivalent when one is a permutation of the labels of the other.
+A tie means equality of costs. A block is retained if all its members
+stay together, under any name. Call $x$ \emph{strict on proper
+subcollections} if any inequivalent balanced partition retaining
+even one block costs strictly more. For $k=3$ this is strict pairwise
+optimality. For $k=2$ the promise is vacuous.
+
+Let $\dist(x,y)$ count vertices whose labels differ between $x,y$.
+Let $\lost_{ij}(x,y)$ count vertices in old block $i$ outside new
+block $j$. Write $[k]=\{0,\ldots,k-1\}$.
+
+\topic{Encoding}
+For a graph $H$ and an integer $h$, let $S$ vary over its $h$-cliques,
+regarded as vertex sets. An encoding with parameters $(n,r,g)$
+consists of $G$, an incumbent $x$ and a map $S\mapsto y_S$ (extended
+arbitrarily to other sets). It has the following properties.
+\begin{itemize}
+\item $x$ is balanced with block size $n$, is strict on proper
+subcollections and has no inequivalent balanced tie.
+\item Each $y_S$ is balanced and $C_G(x)-C_G(y_S)=g$. The $y_S$
+are pairwise inequivalent, and every improvement on $x$ is equivalent
+to one of them.
+\item For every label $i$, $\lost_{ii}(x,y_S)=r$. Among assignments
+equivalent to $y_S$, the unique one minimizing distance from $x$ is
+$y_S$ itself.
+\end{itemize}
+
+\begin{theorem}[Clique encoding]\label{thm:encode}
+Let $H$ be any simple graph on $N$ vertices, $3\le h\le N$ and
+$k\ge2$. On the disjoint union
+\[
+ ([k]\times V(H))\ \sqcup\ ([k]\times[15N])
+\]
+there is a connected simple graph $G$ with an encoding using $k$
+labels and $(n,r,g)=(16N,h,2)$. Every block of the incumbent and
+of each $y_S$ has a universal vertex in its induced graph.
+\end{theorem}
+
+\begin{lemma}\label{lem:profile}
+In any encoding with $k$ labels, $\dist(x,y_S)=kr$ for each $h$-clique $S$.
+\end{lemma}
+\begin{proof}
+Sum the diagonal losses over old labels. Each changed vertex contributes
+once and each unchanged vertex contributes zero.
+\end{proof}
+
+\end{document}
