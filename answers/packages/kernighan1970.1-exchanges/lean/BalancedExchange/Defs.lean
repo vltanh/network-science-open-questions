@@ -57,5 +57,10 @@ def energy [Fintype V] [Fintype B] (L : Finset (Finset V)) (c : Finset V → ℝ
 def Bounds [Fintype V] (w : V → V → ℝ) (p : V → B) (g : B → B → ℝ) : Prop :=
   ∀ u v, cut w p - cut w (exchange p u v) ≤ g (p u) (p v)
 
+/-- No sum in a quartet of distinct vertices strictly dominates both others. -/
+def FourPoint (w : V → V → ℝ) : Prop :=
+  ∀ u v s t, u ≠ v → u ≠ s → u ≠ t → v ≠ s → v ≠ t → s ≠ t →
+    w u v + w s t ≤ max (w u s + w v t) (w u t + w v s)
+
 end BalancedExchange
 -- END SHARED DEFINITIONS
