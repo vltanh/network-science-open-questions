@@ -27,6 +27,7 @@ import all StrictExchange.Defect
 import all StrictExchange.Defs
 import all StrictExchange.Distances
 import all StrictExchange.Encoding
+import all StrictExchange.First
 import all StrictExchange.Flow
 import all StrictExchange.Frequencies
 import all StrictExchange.Grid
@@ -100,7 +101,8 @@ meta def paperResults : List (String × Name) :=
    ("lem:union", ``StrictExchange.connected_union),
    ("thm:recover", ``StrictExchange.recover),
    ("lem:dimensions", ``StrictExchange.dimensions),
-   ("thm:cubic", ``StrictExchange.cubic_encode)]
+   ("thm:cubic", ``StrictExchange.cubic_encode),
+   ("thm:first", ``StrictExchange.first_bijection)]
 
 meta def solutionResults : List Name :=
   [``StrictExchangeChallenge.encode,
@@ -112,7 +114,8 @@ meta def solutionResults : List Name :=
    ``StrictExchangeChallenge.connected_union,
    ``StrictExchangeChallenge.recover,
    ``StrictExchangeChallenge.dimensions,
-   ``StrictExchangeChallenge.cubic_encode]
+   ``StrictExchangeChallenge.cubic_encode,
+   ``StrictExchangeChallenge.first_bijection]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

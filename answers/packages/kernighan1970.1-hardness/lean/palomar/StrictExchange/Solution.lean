@@ -1,6 +1,6 @@
 module
 
-public import StrictExchange.Cubic
+public import StrictExchange.First
 
 public section
 open Finset
@@ -79,5 +79,13 @@ theorem cubic_encode [Fintype V] (H : SimpleGraph V) {k h : ℕ} (hk : 3 ≤ k) 
       Encoding H h (16 * Fintype.card V * factor (Option (Board V k)))
         (h * factor (Option (Board V k))) 2 G x route := by
   exact StrictExchange.cubic_encode H hk hh le
+
+variable {U I : Type} {w : ℕ}
+
+theorem first_bijection [Fintype I] (φ : Formula U I w) (many : 2 ≤ Fintype.card I)
+    (seen : ∀ v, ∃ i, ∀ j, (φ i j).1 = v) :
+    Set.BijOn (positions φ) {x | ∀ i, ∃ j, TrueAt φ x i j}
+      {s | Witness (agreement φ) (Fintype.card I) s} := by
+  exact StrictExchange.first_bijection φ many seen
 
 end StrictExchangeChallenge
