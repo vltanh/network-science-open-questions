@@ -162,4 +162,11 @@ theorem endpoint_sets (C : SimpleGraph V) {m n : ℕ} (pos : 0 < m)
     (∃ G : SimpleGraph V, Budget G m ∧ Fits G n (demands C m n) ∧ ends G = S) ↔
       #S = 2 * m ∧ Free C S := by sorry
 
+theorem middle (H : V → V → ℤ) (G : SimpleGraph V) {m n : ℕ} (pos : 0 < m)
+    (fit : 2 * m ≤ Fintype.card V) (hn : 3 ≤ n) (odd : Odd n)
+    (order : Large (Fintype.card V) n) (b : Budget G m)
+    (lo : ∀ i j, i ≠ j → floorCount (Fintype.card V) m n - gap n ≤ H i j)
+    (hi : ∀ i j, i ≠ j → H i j ≤ floorCount (Fintype.card V) m n + gap n) :
+    Fits G n H ↔ Paired G ∧ Allowed G H (floorCount (Fintype.card V) m n) := by sorry
+
 end WalkMinimaChallenge
