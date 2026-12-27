@@ -1,0 +1,226 @@
+version: v0.4
+project:
+  name: Circuits in multigraphs with prescribed degrees
+  description: Extremizing the circuit count reduces to bounded assignments off a largest hub. The path
+    estimates control the degree product, the edge budget and a gap below the largest integer product.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C07
+  - 05C35
+  - 05C38
+  - 05C30
+sources:
+- title: Circuits in multigraphs with prescribed degrees
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: On realizability of a set of integers as degrees of the vertices of a linear graph. I
+  authors:
+  - S. L. Hakimi
+  id: https://doi.org/10.1137/0110037
+  location: Theorem 1, Lemma 1, Section 7 and Appendix, pp. 496–499 and 504–505
+  relationship: background
+  note: Graph and circuit conventions, realizability, forest criterion and the question.
+- title: The Maximum Number of Cycles in a Graph with Fixed Number of Edges
+  authors:
+  - Andrii Arman
+  - Sergei Tsaturian
+  id: https://doi.org/10.37236/8747
+  location: Section 4, Theorems 7 and 8 and prediction below Theorem 8, p. 10
+  relationship: background
+  note: Bounds and the conjectured maximizing multigraph with a fixed edge budget.
+- title: Bounding the number of cycles in a graph in terms of its degree sequence
+  authors:
+  - Zdeněk Dvořák
+  - Natasha Morrison
+  - Jonathan A. Noel
+  - Sergey Norin
+  - Luke Postle
+  id: https://doi.org/10.1016/j.ejc.2020.103206
+  location: Theorem 6, pp. 3–5 of arXiv:1907.12091v1
+  relationship: background
+  note: The source deletion and degree-two contraction method for bounding multigraph paths.
+- title: Dependencies among dependencies in matroids
+  authors:
+  - James Oxley
+  - Suijie Wang
+  id: https://doi.org/10.37236/8742
+  location: Lemma 14, p. 8
+  relationship: background
+  note: Lower bound in each connected cycle matroid.
+- title: Degree Realization by Bipartite Cactus Graphs
+  authors:
+  - Amotz Bar-Noy
+  - Toni Böhnlein
+  - David Peleg
+  - Yingli Ran
+  - Dror Rawitz
+  id: https://doi.org/10.7155/jgaa.v30i1.3133
+  location: Theorem 22, p. 82
+  relationship: background
+  note: The simple cactus criterion attributed there to Rao.
+related_formalizations:
+- id: https://github.com/vltanh/network-science-open-questions/tree/4a2e3909ac338b8feedb7f6db274812a58585511/answers/packages/hakimi1962.4-bonds/lean/HakimiBonds
+  relationship: The matrix definitions, row identities and individual edge realization in Matrix and Attain
+    draw on Matrix in the bond-count formalization.
+  note: The construction for terminal constant degrees on page 10 uses the triangle construction from
+    the bond-count draft.
+status:
+  scope: The Lean statements cover both unrestricted extremum tests and attainment on actual multiplicity
+    matrices, the rounded path inequality and the principal path bounds in the fixed-size argument. The
+    minimum structure, running times, bounded-degree maximum structure, full fixed-size classification
+    and stability theorem use manuscript arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - A finite set of natural labels indexes a symmetric natural matrix with zero diagonal. A separate largest
+    label represents the hub. Assignments permute the list away from the hub.
+  - Circuits are counted by deleting the greatest label recursively. The decomposition at a label counts
+    digons by pairs and all other circuits by simple paths between increasingly ordered distinct neighbors.
+  - The maximum-degree test uses the greatest label as pivot. The run test assumes the numerical threshold
+    inequality after removing the run. The manuscript proves existence of a suitable run and the identity
+    used in that substitution.
+  - The branch test for the exact fixed-size maximum uses finite integer recurrences in checks/budget.py.
+    This calculation and the rooted inequality are outside the Lean statements.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The Lean proof library has an axiom audit. The comparator checks fresh exports with Lean, Nanoda
+    and verified Con-Ron. Finite graph checks count circuits by edge sets and independently by support
+    products. The mathematical claims require review.
+alignment:
+  namespace: HakimiCircuitsChallenge
+  statements:
+  - source: Equation (1), pp. 4–5
+    lean: HakimiCircuitsChallenge.score_iff
+    module: HakimiCircuits.Solution
+    status: proved
+    note: All attainable circuit counts correspond to scores on the positions away from the hub.
+  - source: Equation (1), p. 4
+    lean: HakimiCircuitsChallenge.hub_identity
+    module: HakimiCircuits.Solution
+    status: proved
+    note: The correction formula is rearranged to use natural numbers.
+  - source: Theorem 5, p. 5
+    lean: HakimiCircuitsChallenge.score_affine
+    module: HakimiCircuits.Solution
+    status: proved
+    note: Cross multiplication records the exact change when only one active demand varies.
+  - source: Theorem 5, p. 5
+    lean: HakimiCircuitsChallenge.improve_one
+    module: HakimiCircuits.Solution
+    status: proved
+    note: An excluded active assignment can be exchanged with an unused offered position without losing
+      value.
+  - source: Theorem 5, pp. 4–5
+    lean: HakimiCircuitsChallenge.offers_small
+    module: HakimiCircuits.Solution
+    status: proved
+    note: A pool of at most 2s(s+2) positions always suffices.
+  - source: Theorem 5, pp. 4–5
+    lean: HakimiCircuitsChallenge.threshold_iff
+    module: HakimiCircuits.Solution
+    status: proved
+    note: Both extremal threshold tests on realizations and restricted assignments agree.
+  - source: Theorem 5, pp. 4–5
+    lean: HakimiCircuitsChallenge.optimal_iff
+    module: HakimiCircuits.Solution
+    status: proved
+    note: Optimality of a realization can be tested against the restricted scores.
+  - source: Theorem 5, p. 5
+    lean: HakimiCircuitsChallenge.pool_tie
+    module: HakimiCircuits.Solution
+    status: proved
+    note: Every optimizer has an equal-score assignment in the pool on the same graph away from the hub.
+  - source: Theorems 1 and 5, pp. 2 and 4–5
+    lean: HakimiCircuitsChallenge.restricted_extrema
+    module: HakimiCircuits.Solution
+    status: proved
+    note: For every valid list, the same small pool supplies a minimizing and a maximizing completion.
+  - source: Local inequality, p. 23
+    lean: HakimiCircuitsChallenge.marked_bound
+    module: HakimiCircuits.Solution
+    status: proved
+    note: An induction on finite products proves the denominator-free inequality.
+  - source: Theorem 11, pp. 21–23
+    lean: HakimiCircuitsChallenge.rounded_paths
+    module: HakimiCircuits.Solution
+    status: proved
+    note: The squared path bound includes both endpoint degrees and integer rounding.
+  - source: The fixed edge budget, p. 36
+    lean: HakimiCircuitsChallenge.peak_list
+    module: HakimiCircuits.Solution
+    status: proved
+    note: Integer products are at most the largest product for their sum, with a gap for lower products.
+  - source: The fixed edge budget, p. 36
+    lean: HakimiCircuitsChallenge.peak_partition
+    module: HakimiCircuits.Solution
+    status: proved
+    note: A positive partition attains the bound.
+  - source: Lemma 16, pp. 36–37
+    lean: HakimiCircuitsChallenge.paths_peak
+    module: HakimiCircuits.Solution
+    status: proved
+    note: The largest integer product bounds paths.
+  - source: Lemma 16, pp. 36–37
+    lean: HakimiCircuitsChallenge.paths_two
+    module: HakimiCircuits.Solution
+    status: proved
+    note: Paths from a common start to different targets have a joint bound away from size one.
+  - source: Lemma 16, pp. 36–37
+    lean: HakimiCircuitsChallenge.path_band
+    module: HakimiCircuits.Solution
+    status: proved
+    note: Above seven eighths of the maximum, the support is a path with isolates and the product takes
+      one of the specified values.
+  - source: Universal bound, pp. 37–38
+    lean: HakimiCircuitsChallenge.circuit_peak
+    module: HakimiCircuits.Solution
+    status: proved
+    note: The circuit count is at most twice the largest product less two.
+  - source: Degree cap, p. 43
+    lean: HakimiCircuitsChallenge.degree_cap
+    module: HakimiCircuits.Solution
+    status: proved
+    note: The greatest label in a graph at the eight-ninths threshold has degree at most eleven.
+  - source: Path scale, p. 48
+    lean: HakimiCircuitsChallenge.large_pair
+    module: HakimiCircuits.Solution
+    status: proved
+    note: After deleting a greatest label of degree at least three, a large path count is forced between
+      distinct neighbors. The remainder has at least five edges.
+  - source: Theorem 18, p. 52
+    lean: HakimiCircuitsChallenge.run_band
+    module: HakimiCircuits.Solution
+    status: proved
+    note: The threshold test after substituting the contribution of five consecutive triple bundles forces
+      the remaining matrix to be a bundled path with isolates.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
