@@ -29,21 +29,21 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:cover", ``BranchOrder.components),
-   ("lem:point", ``BranchOrder.point_bound),
-   ("thm:local", ``BranchOrder.finite_rims),
-   ("thm:component", ``BranchOrder.component_rims),
-   ("thm:extension", ``BranchOrder.extension),
-   ("thm:quasi", ``BranchOrder.quasi),
-   ("thm:transfer", ``BranchOrder.transfer),
-   ("thm:product", ``BranchOrder.product_rims),
-   ("lem:plane", ``BranchOrder.plane),
-   ("lem:traces", ``BranchOrder.traces),
-   ("thm:bouquet", ``BranchOrder.bouquet_profile),
-   ("thm:fan", ``BranchOrder.fan_equiv),
-   ("thm:realize", ``BranchOrder.realize),
-   ("cor:negative", ``BranchOrder.counterexample),
-   ("thm:independent", ``BranchOrder.independent)]
+  [("Lemma 1", ``BranchOrder.components),
+   ("Lemma 2", ``BranchOrder.point_bound),
+   ("Theorem 3", ``BranchOrder.finite_rims),
+   ("Theorem 4", ``BranchOrder.component_rims),
+   ("Theorem 5", ``BranchOrder.extension),
+   ("Theorem 6", ``BranchOrder.quasi),
+   ("Theorem 7", ``BranchOrder.transfer),
+   ("Lemma 8", ``BranchOrder.plane),
+   ("Lemma 9", ``BranchOrder.traces),
+   ("Theorem 10", ``BranchOrder.product_rims),
+   ("Theorem 11", ``BranchOrder.bouquet_profile),
+   ("Theorem 12", ``BranchOrder.fan_equiv),
+   ("Theorem 13", ``BranchOrder.realize),
+   ("Corollary 14", ``BranchOrder.counterexample),
+   ("Theorem 15", ``BranchOrder.independent)]
 
 meta def solutionResults : List Name :=
   [``BranchOrderChallenge.components,
