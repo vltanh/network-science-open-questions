@@ -160,4 +160,9 @@ theorem quasi {X : Type} [TopologicalSpace X] [T3Space X] [SecondCountableTopolo
     (p : X) :
     connectedComponent p = ⋂ D : {D : Set X // IsClopen D ∧ p ∈ D}, D.val := by sorry
 
+theorem independent (n k : ℕ) :
+    ∃ (X : Type) (_ : MetricSpace X), SecondCountableTopology X ∧
+      ConnectedSpace X ∧ LocallyConnectedSpace X ∧ ∃ p : X,
+        Profile p (n + 1) ∧ ∀ j, HasFan p j ↔ j ≤ k := by sorry
+
 end BranchOrderChallenge
