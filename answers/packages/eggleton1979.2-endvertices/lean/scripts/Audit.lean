@@ -19,15 +19,15 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:transport", ``SwitchEnds.relabel_switch),
-   ("thm:local", ``SwitchEnds.local_reach),
-   ("thm:orbit", ``SwitchEnds.orbit),
-   ("thm:endpoint", ``SwitchEnds.endpoint),
-   ("thm:signature", ``SwitchEnds.signature),
-   ("thm:threshold", ``SwitchEnds.threshold),
-   ("thm:trace", ``SwitchEnds.transport),
-   ("lem:outputs", ``SwitchEnds.outputs),
-   ("cor:radius", ``SwitchEnds.radius)]
+  [("Lemma 1", ``SwitchEnds.relabel_switch),
+   ("Theorem 2", ``SwitchEnds.local_reach),
+   ("Theorem 3", ``SwitchEnds.orbit),
+   ("Theorem 4", ``SwitchEnds.endpoint),
+   ("Theorem 5", ``SwitchEnds.signature),
+   ("Theorem 6", ``SwitchEnds.threshold),
+   ("Theorem 7", ``SwitchEnds.transport),
+   ("Lemma 8", ``SwitchEnds.outputs),
+   ("Corollary 9", ``SwitchEnds.radius)]
 
 meta def solutionResults : List Name :=
   [``SwitchEndsChallenge.relabel_switch,
