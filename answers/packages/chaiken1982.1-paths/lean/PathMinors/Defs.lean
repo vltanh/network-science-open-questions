@@ -91,5 +91,45 @@ def cycle (f : Perm V) (w : V → R) : Matrix V V R :=
 /-- The line obtained by removing the arc out of z. -/
 def cut (f : Perm V) (z : V) (i j : V) : Prop := i ≠ z ∧ f i = j
 
+variable {I J : Type}
+
+/-- Distinct copies of the row and column sets and a pair of gates. -/
+abbrev Layer (I J : Type) := (I ⊕ J) ⊕ Bool
+
+def src (i : I) : Layer I J := .inl (.inl i)
+
+def dst (j : J) : Layer I J := .inl (.inr j)
+
+def gate (b : Bool) : Layer I J := .inr b
+
+/-- Unit arcs from the left to both gates and from both gates to the right.
+The matrix C supplies the weights back from the right to the left. -/
+def network (C : Matrix I J R) : Matrix (Layer I J) (Layer I J) R :=
+  Matrix.of fun u v =>
+    match u, v with
+    | .inl (.inl _), .inr _ => 1
+    | .inr _, .inl (.inr _) => 1
+    | .inl (.inr j), .inl (.inl i) => C i j
+    | _, _ => 0
+
+/-- A family of disjoint simple paths along nonzero arcs. -/
+def Routing {K : Type} (A : Matrix V V R) (s t : K → V) (l : K → List V) : Prop :=
+  (∀ k, l k ∈ simple (s k) (t k) ∧ cost A (s k) (l k) ≠ 0) ∧
+  ∀ a b, a ≠ b → ∀ x ∈ s a :: l a, x ∉ s b :: l b
+
+variable [Fintype I] [Fintype J]
+
+/-- Simple-path submatrix from the left to the right. -/
+def transfer (C : Matrix I J R) : Matrix I J R := (paths (network C)).submatrix src dst
+
+/-- Border H minus the all-ones matrix to give zero row and column sums. -/
+def border (H : Matrix I J R) : Matrix (Option I) (Option J) R :=
+  Matrix.of fun i j =>
+    match i, j with
+    | some x, some y => H x y - 1
+    | some x, none => -∑ y, (H x y - 1)
+    | none, some y => -∑ x, (H x y - 1)
+    | none, none => ∑ x, ∑ y, (H x y - 1)
+
 end PathMinors
 -- END SHARED DEFINITIONS

@@ -13,6 +13,10 @@ use disjoint marked arcs or stays. For marks covering an acyclic
 support only the linking sum remains. On a directed circuit every
 nonempty minor is a power of the cycle factor times a linking sum
 on a line cut at any selected target.
+
+A matrix of arbitrary size occurs up to a factor of two on opposite
+sides of a separator of size two. An unweighted family has simple-path
+minors of unbounded order with nonzero determinant across this cut.
 -/
 
 @[expose] public section
@@ -103,6 +107,46 @@ def cycle (f : Perm V) (w : V → R) : Matrix V V R :=
 /-- The line obtained by removing the arc out of z. -/
 def cut (f : Perm V) (z : V) (i j : V) : Prop := i ≠ z ∧ f i = j
 
+variable {I J : Type}
+
+/-- Distinct copies of the row and column sets and a pair of gates. -/
+abbrev Layer (I J : Type) := (I ⊕ J) ⊕ Bool
+
+def src (i : I) : Layer I J := .inl (.inl i)
+
+def dst (j : J) : Layer I J := .inl (.inr j)
+
+def gate (b : Bool) : Layer I J := .inr b
+
+/-- Unit arcs from the left to both gates and from both gates to the right.
+The matrix C supplies the weights back from the right to the left. -/
+def network (C : Matrix I J R) : Matrix (Layer I J) (Layer I J) R :=
+  Matrix.of fun u v =>
+    match u, v with
+    | .inl (.inl _), .inr _ => 1
+    | .inr _, .inl (.inr _) => 1
+    | .inl (.inr j), .inl (.inl i) => C i j
+    | _, _ => 0
+
+/-- A family of disjoint simple paths along nonzero arcs. -/
+def Routing {K : Type} (A : Matrix V V R) (s t : K → V) (l : K → List V) : Prop :=
+  (∀ k, l k ∈ simple (s k) (t k) ∧ cost A (s k) (l k) ≠ 0) ∧
+  ∀ a b, a ≠ b → ∀ x ∈ s a :: l a, x ∉ s b :: l b
+
+variable [Fintype I] [Fintype J]
+
+/-- Simple-path submatrix from the left to the right. -/
+def transfer (C : Matrix I J R) : Matrix I J R := (paths (network C)).submatrix src dst
+
+/-- Border H minus the all-ones matrix to give zero row and column sums. -/
+def border (H : Matrix I J R) : Matrix (Option I) (Option J) R :=
+  Matrix.of fun i j =>
+    match i, j with
+    | some x, some y => H x y - 1
+    | some x, none => -∑ y, (H x y - 1)
+    | none, some y => -∑ x, (H x y - 1)
+    | none, none => ∑ x, ∑ y, (H x y - 1)
+
 end PathMinors
 -- END SHARED DEFINITIONS
 
@@ -149,5 +193,21 @@ theorem cycle_minors {f : Perm V} (h : Circuit f) (w : V → R)
 
 theorem full_cycle {f : Perm V} (h : Circuit f) (w : V → R) :
     (paths (cycle f w)).det = (1 - ∏ x, w x) ^ (Fintype.card V - 1) := by sorry
+
+variable {I J : Type} [Fintype I] [Fintype J]
+
+theorem bottleneck {K : Type} [Fintype K] (C : Matrix I J R) (s : K → I) (t : K → J)
+    (l : K → List (Layer I J)) (p : Routing (network C) (src ∘ s) (dst ∘ t) l) :
+    Fintype.card K ≤ 2 := by sorry
+
+theorem two_gates (C : Matrix I J R) (i : I) (j : J) :
+    transfer C i j = 2 * (1 + ∑ y ∈ univ.erase j, ∑ x ∈ univ.erase i, C x y) := by sorry
+
+theorem universal (H : Matrix I J R) :
+    (transfer (border H)).submatrix some some = (2 : R) • H := by sorry
+
+theorem unweighted (I : Type) [Fintype I] :
+    (transfer (1 : Matrix I I ℤ)).det =
+      2 ^ Fintype.card I * (1 + Fintype.card I * ((Fintype.card I : ℤ) - 1)) := by sorry
 
 end PathMinorsChallenge
