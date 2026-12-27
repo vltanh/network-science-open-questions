@@ -9,7 +9,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Realizing lower bounds on walk counts
 
-An allowed graph witnesses feasibility exactly when any subgraph does.
+The allowed graph meets every demand iff some spanning subgraph does.
 For odd length n at least three and a budget of m missing edges with
 1 ≤ m ≤ N/2, the spread among ordered off-diagonal demands determines
 a threshold. For N ≥ 3n²+5, or n = 3 and N ≥ 10, spread at most 2^(n−1)
