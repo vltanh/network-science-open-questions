@@ -1,0 +1,2045 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,hmargin=1.22in,vmargin=1.06in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\definecolor{wine}{RGB}{142,53,31}
+\tikzset{graph/.style={draw=ink,line width=.8pt,font=\small},
+ dot/.style={circle,fill=ink,draw=ink,inner sep=0pt,minimum size=6.5pt},
+ hub/.style={circle,fill=teal!10,draw=teal,inner sep=1.5pt,minimum size=10pt},
+ special/.style={draw=wine,line width=1.4pt}}
+\linespread{1.30}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Circuits in multigraphs with prescribed degrees}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\cc}{\mathrm c}
+\newcommand{\N}{\mathcal N}
+\newcommand{\pplus}[1]{(#1)_+}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\bin}[1]{\tbinom{#1}{2}}
+\newcommand{\eqq}{\mathcal E}
+\newcommand{\captext}[1]{\par\medskip
+  \begin{minipage}{.95\linewidth}\small\color{ink}#1\end{minipage}}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\parindent}{1.15em}
+\raggedbottom
+\newcommand{\wt}{w}
+\newcommand{\nn}{\mathbb N}
+\newcommand{\E}{\mathcal E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\pp}[1]{\left(#1\right)}
+\newcommand{\one}{\mathbf1}
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\Large\bfseries\color{ink}
+Circuits in multigraphs with prescribed degrees\par}
+\vspace{9pt}
+\noindent
+Which loopless multigraphs with prescribed degrees have the
+fewest or the most circuits? We give exact optimization and
+reconstruction rules. A bound on the coranks of the blocks
+controls the minimum. At the maximum, a sharp path estimate
+forces long paths with balanced edge multiplicities. This
+determines the maximizers for bounded degrees at least four
+admitting a balanced cyclic order, beyond a computable size.
+For fixed size we prove
+the conjectured multigraph bound of Arman and Tsaturian
+and classify the graphs near equality.
+
+\head{The question}
+In Hakimi's question~\cite[\S7]{hak}, a circuit is an edge set.
+Only the initial vertex recurs on a traversal. A pair of
+parallel edges forms a circuit, called a digon. This convention
+follows from the Appendix on p.~505 and the count of edges in
+a circuitless graph on p.~499. Parallel copies are distinct,
+loops are excluded and components may be separate.
+
+Fix positive degrees $d_1\le\cdots\le d_n=D$ with sum $2m$ and
+$D\le m$, the conditions in Hakimi's Theorem~1.
+Write $C(G)$ for the circuit count, $L$ and $M$ for its extrema
+in increasing order. Put
+\[
+  r=m-n+1,\quad s=m-D,\quad n_j=\#\{i:d_i=j\},
+  \qquad \beta=\max\{n_1,\tfrac12\textstyle\sum_{j\text{ odd}}n_j\}.
+\]
+The degrees are in binary. Write $N$ for their input length.
+A realization is returned by its multiplicity matrix.
+\newpage
+\head{Optimization with prescribed degrees}
+\begin{theorem}\label{opt}
+The rules below compute the indicated extrema, produce
+witnesses and describe all optimizers.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Extremum & Time & Rule\\
+\midrule
+$L$ and $M$ & $2^{O(s\log(s+2))}N^{O(1)}$ & Theorem~\ref{hub}\\
+$L$ & $2^{O(k\log(k+2))}N^{O(1)}$ & Theorem~\ref{excess}\\
+$L$ & $f(D)N^{O(1)}$ & Theorem~\ref{gram}\\
+$M$ & $g(D,n_3)N^{O(1)}$ & Theorem~\ref{maxalg}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $k=L-\max(0,r)$, and $f,g$ are computable functions.
+The rules for $L$ using $k$ or $D$ work with connectedness
+required as well, whenever feasible and using the corresponding
+minimum.
+\end{theorem}
+The time bounds concern the values and a witness. A description
+of all ties need not list them. For example, an exchange rule
+can generate all optimizers from a finite search by reversing
+changes of assignment that preserve the count.
+
+\begin{theorem}\label{low}
+For $m<n$, $L=0$ and the minimizers are the forests.
+For $m\ge n$,
+\[
+ L=r \quad\Longleftrightarrow\quad m+\beta\le2(n-1).
+\]
+In this case the minimizers are exactly the connected graphs
+whose blocks are bridges or circuits.
+\end{theorem}
+
+Thus a digon extends the range in which the minimum is given by
+cycle rank. For simple cacti the corresponding upper bound on
+$m$ is $(3(n-1)-\beta)/2$ at $n\ge3$, by Rao's criterion as
+stated by Bar-Noy et al.~\cite[Theorem~22]{bn}.
+\newpage
+\head{Balanced cycles}
+Write
+\[
+ a_j=\floor{j/2},\quad b_j=\ceil{j/2},\quad
+ w(j)=\sqrt{\max\{1,a_j b_j\}},\quad P=\prod_i w(d_i).
+\]
+A bundle of weight $x$ consists of $x$ parallel edges.
+A \emph{balanced cycle} has simple cycle support and incident
+bundle weights $a_{d_i},b_{d_i}$ at each vertex $i$.
+
+\begin{theorem}\label{balanced}
+For $4\le d_i\le D$ and $n$ sufficiently large in terms of $D$,
+if a balanced cycle exists then precisely the balanced cycles
+maximize. In that case
+\[
+ M=P+\tfrac12\sum_i\left(\bin{a_{d_i}}+\bin{b_{d_i}}\right).
+\]
+Existence means that the edges $a_{d_i}b_{d_i}$ on the set
+of weights, allowing loops, admit a closed Euler tour.
+\end{theorem}
+
+Indeed read the labels in tour order and the visited weights as
+successive bundles. The long circuits choose one edge per
+bundle. All other circuits are digons. Examples include every
+constant degree at least four, subject to parity.
+
+\begin{theorem}\label{size}
+Among loopless multigraphs of size $m\ge9$, a maximizer is a
+bundled cycle of length $\floor{(m+1)/3}$. All weights are
+three except for one four when $m\equiv1$ or one two when
+$m\equiv2\pmod3$. Up to isomorphism and isolated vertices
+the only other maximizer is a single bundle at $m=9$.
+For $1\le m<9$ only a single bundle maximizes.
+\end{theorem}
+
+This settles the prediction on p.~10 of Arman and
+Tsaturian~\cite{at}. The proof includes a finite check on
+weighted path bounds. Theorem~\ref{band} gives a separate
+argument for large $m$ and classifies the top range.
+\newpage
+\head{A rule for both extrema}
+Delete the hub $n$ of degree $D$. Exactly $s$ edges remain.
+Let $F$ be this graph on its active labels, those of positive
+degree $f_i$ in $F$. Conversely, assign distinct labels below $n$
+to a loopless $s$-edge graph without isolates, subject to
+$d_i\ge f_i$. Add $x_i=d_i-f_i$ edges from each label to $n$,
+taking $f_i=0$ off $F$. This gives degree $D$ at $n$.
+
+Let $p_{ij}$ count simple paths in $F$ between distinct active
+labels $i,j$, with edge copies distinguished. Then
+\begin{align}
+ C(G)&=\sum_{i<n}\bin{d_i}+\Phi(F),\label{identity}\\
+ \Phi(F)&=C(F)+\sum_{i\text{ active}}\bigg(\bin{f_i+1}-f_i d_i\bigg)
+        +\sum_{i<j\text{ active}}p_{ij}x_i x_j .\notag
+\end{align}
+Indeed the circuits through the hub are digons in its bundles
+or come from paths between different neighbors.
+Subtracting the baseline uses
+$\bin{x_i}-\bin{d_i}=\bin{f_i+1}-f_i d_i$.
+
+\begin{theorem}\label{hub}
+Optimize~\eqref{identity} over these graphs and assignments.
+For $s>0$, it suffices to offer the following labels.
+\begin{itemize}
+\item For each degree less than $s$, offer up to $2s$ labels
+of that degree, taking all if fewer are available.
+\item Among the remaining degrees at least $s$, offer the
+first and last $2s$ labels, taking all for a shorter list.
+\end{itemize}
+All optimizers result from optimal restricted assignments by
+count-preserving replacements of one active label by an unused
+eligible label and permutations within degree classes.
+\end{theorem}
+\newpage
+\begin{proof}
+An active vertex has $f_i\le s$ and there are at most $2s$
+active labels. Equal degrees are interchangeable. With every
+other assignment fixed, the dependence on $d_i$ has slope
+\[
+                    -f_i +\sum_{j\ne i}p_{ij}x_j
+\]
+in the correction term. For any active label strictly between
+the offered ends of the high degrees, each end contains a
+free label. One choice weakly improves the requested objective.
+Apply this repeatedly. At an optimizer every step preserves
+the value, and reversing gives the tie rule.
+
+The pool has $O(s^2)$ labels. Generate $s$ unordered pairs
+with repetition and reject assignments exceeding capacities.
+A traversal of any path or circuit uses at most $s$ edge
+copies. Trying ordered lists of distinct copies, keeping one
+orientation for paths and one cyclic orientation and start for
+circuits, costs $2^{O(s\log(s+2))}$ operations. This gives
+the first time bound, since the degrees enter the arithmetic
+with polynomial bit cost. At $s=0$ the single possibility
+is the star of bundles.
+\end{proof}
+
+\topic{One edge away from the hub.}
+At $s=1$ the correction for the lone pair $i,j$ is
+\[
+                   (d_i-2)(d_j-2)-1.
+\]
+Thus both optimizations reduce to ordering products of two
+shifted entries at different positions. The signs matter. For
+degrees $(1,1,2,5,7)$ one has $m=8$ and a baseline of eleven.
+The two leaves as the lone pair give eleven circuits. Pairing a
+leaf with the degree-five vertex gives the minimum seven.
+
+\topic{Further rules.}
+The pool argument handles arbitrary binary lists. The next
+rules address the size of a minimizing block and the structure
+needed to support many paths at the maximum.
+\newpage
+\head{Minimum via cycle ranks}
+Split each connected component at its cut vertices into
+blocks, counting a bridge as a block. At each split, the
+edge counts and the orders less one are additive. Circuits
+stay on one side. Equivalently the incidence graph of blocks
+and original labels is a forest. These facts also follow from
+Whitney's rank identity~\cite[Theorem~13]{wh}. In reverse, a
+forest of incidences glues blocks without any further circuits.
+
+Write $r_B=|E(B)|-|V(B)|+1$ and let $c$ count components. Then
+\begin{align}
+ \sum_B r_B&=r+c-1,\label{rank}\\
+ C(G)&\ge \sum_B\bin{r_B+1}
+      =r+c-1+\sum_B\bin{r_B}.\label{corank}
+\end{align}
+For a nontrivial block use Lemma~14 of Oxley and Wang~\cite{ow}
+on its connected cycle matroid, of corank $r_B$. A bridge
+contributes zero. A block of corank one is a circuit by the
+degree sum and minimum degree two. Call a block \emph{heavy}
+if $r_B\ge2$.
+
+\topic{A switch between components.}
+Choose edges $e,f$ in different components, lying in $p,q$
+circuits respectively. Replace them by edges pairing their
+ends across the components. A new circuit must use both
+new edges, then choose an old path between the ends of
+each deleted edge. Hence
+\begin{equation}\label{switch}
+        C(G')-C(G)=pq-p-q.
+\end{equation}
+For $m\ge n$, a disconnected minimizer has only heavy
+blocks. Indeed a circuit block gives $p=1$, and a bridge
+gives $p=0$. For a bridge, choose a cyclic component on
+the other side if available. If all cycles are in the bridge
+component, use a bridge elsewhere against a cyclic edge here.
+\newpage
+\head{The exact cactus threshold}
+\begin{proof}[Proof of Theorem~\ref{low}]
+For $m<n$ follow Hakimi's Lemma~1. As long as a circuit
+exists there is another component. Switch one edge of the
+circuit with any edge there, reducing the component count.
+The process ends in a forest.
+
+At $m\ge n$, equality with $r$ in~\eqref{corank} requires
+connectedness and no heavy blocks, which also suffice. Call
+such a graph a cactus, allowing digons. Every odd vertex
+uses a bridge and every leaf needs its own bridge. Hence
+there are at least $\beta$ bridges. Each circuit of order $v$
+uses $v\le2(v-1)$ edges. Summing costs gives
+$m\le 2(n-1)-\beta$.
+
+Conversely suppose this bound holds. While there is a leaf and
+an odd nonleaf, attach the leaf there, removing both incident
+stubs from the demands. Delete the leaf. Both $m,n$ and the
+parameter $\beta$ drop by one. If leaves remain, their number
+is even. Remove them in pairs at vertices of degree at least
+four, reducing each such degree by two. A suitable vertex
+exists by $m\ge n$ while all nonleaves are even. Each step
+reduces $m,n,\beta$ by two.
+
+Pair the remaining odd vertices. For each pair of degrees
+$x,y$ use one bridge and contract it, replacing the pair by
+$x+y-2$. All degrees are even and positive, and
+$n\le m\le 2(n-1)$ in the reduced instance. Choose $r$ integers
+at least two summing to $m$. Realize a bipartite tree with these
+degrees on one side and the halved vertex degrees on the other.
+Indeed both sides sum to $m=n+r-1$. Replace each node on the
+first side by a circuit on its neighbors.
+\newpage
+\topic{Completing the construction.}
+In the bipartite tree just used, positive degrees on the two
+sides with common sum equal to the total order less one
+suffice. If a side consists of ones the other has one vertex.
+Otherwise attach a leaf to a vertex of degree at least two
+on the opposite side and reduce. A leaf exists by the degree sum.
+
+Undo each contraction, assigning $(x-1)/2$ incident circuits
+to one end of its bridge and $(y-1)/2$ to the other. The
+incidence graph stays a tree. Restore the leaves to finish
+the proof.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \i/\x in {a/0,b/1.6,c/3.2,d/4.8,e/6.4}{\node[dot] (\i) at (\x,0) {};}
+\foreach \i/\j in {a/b,c/d}{
+\draw (\i) to[bend left=32] (\j) to[bend left=32] (\i);}
+\node[dot] (f) at (5.6,1.2) {};
+\draw[special] (b)--(c);
+\draw (d)--(e)--(f)--(d);
+\end{tikzpicture}
+\captext{A cactus of degrees $(2,2,2,3,3,4)$. Here $m=8$,
+$r=3$ and $\beta=1$. The bridge between the odd vertices
+is colored.}
+\end{center}
+
+\topic{Suppressing degree two.}
+Inside a heavy block call the vertices of local degree at
+least three its poles. Their number $z$ satisfies
+\begin{equation}\label{poles}
+                    z\le \sum_{v\in B}(d_B(v)-2)=2r_B-2.
+\end{equation}
+Suppress all degree-two vertices, replacing each path between
+poles by one edge. A returning path would make its pole a
+cut vertex. Hence the resulting core has no loops, at least
+two poles and no cut vertex. The correspondence of circuits
+is bijective. Both corank and pole degrees are preserved.
+\newpage
+\head{A bound for every minimizing block}
+\begin{lemma}\label{replace}
+In a minimizer, with or without a connectedness constraint,
+a heavy block of corank $u$ satisfies
+\[
+  \bin{u+1}\le \tfrac32 (u-1)(D-1)+D^3/4.
+\]
+In particular $u\le 3D+D^{3/2}$.
+\end{lemma}
+\begin{proof}
+By~\eqref{poles} the core has $e=u-1+z\le3(u-1)$ edges.
+We construct a connected replacement of its pole degrees.
+It may have cut vertices. Subdivide any edge to recover
+the suppressed labels. Replacing one block this way adds no
+mixed circuits, since the rest attaches in separate pieces
+at individual labels.
+
+For any multiplicities $x_{ij}$ on the poles with the required
+degrees, digons cost at most
+\[
+             \sum_{i<j}\bin{x_{ij}}\le e(D-1)/2 .
+\]
+It will suffice to bound the circuits on at least three poles
+by $D^3/4$ for a suitable replacement.
+
+While the current list is nonconstant with at least four
+entries, remove a smallest entry $a$ from a largest one
+$b$, recording a leaf bundle of weight $a$. If the half-sum
+was $h$, the second largest entry is at most $h-a$, by
+pairing it and $a$ against $b$ and another entry. Also
+$b-a\le h-a$. Thus the list remains realizable.
+For order $v$ before removal, $h\ge v-1$ implies
+$h-a\ge v-2$. Use $h\ge va/2$ when $a\ge2$.
+The residual degrees are positive. Restoring the recorded
+bundles will preserve connectedness and create only digons.
+\newpage
+At order two use a bundle. At order three the unique solution
+is connected and has at most $(D/2)^3$ longer circuits by
+the arithmetic-geometric mean inequality on its edge weights.
+
+For a constant terminal list use the support construction of
+\cite[pp.~9--10]{bonds}. Let its degree be $q$ and order $v\ge4$.
+Use a cycle for $q=2$. For $q\ge3$ and $v=4$ take a square
+with weights $1,q-1,1,q-1$, giving $(q-1)^2\le D^3/4$
+long circuits. At $v\ge5$, join marked vertices of two
+triangles by a path of length $v-5$. If the length is zero,
+identify the marks and split their demand into $2$ and
+$q-2$. Otherwise use alternating weights $q-2,2$ starting
+with $q-2$. Each remaining triangle demand at a mark is
+even and positive, since $vq$ is even. A mark of demand
+$2a$ uses weights $a,a$ to the other two vertices, which
+share a bundle of weight $q-a$. Each triangle contributes
+at most $(D/2)^3$ long circuits.
+
+Comparing this construction with~\eqref{corank} proves the
+claim, since $u^2\le3Du+D^3/2$.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \i/\x/\y in {a/0/0,b/-1.25/.82,c/-1.25/-.82,
+  d/1.7/0,e/3.4/0,f/5.1/0,g/6.35/.82,h/6.35/-.82}{
+  \node[dot] (\i) at (\x,\y) {};}
+\draw (a)--node[above right]{1}(b)--node[left]{4}(c)--node[below right]{1}(a)
+   (f)--node[above left]{1}(g)--node[right]{4}(h)--node[below left]{1}(f);
+\draw[special] (a)--node[above]{3}(d)--node[above]{2}(e)--node[above]{3}(f);
+\end{tikzpicture}
+\captext{A terminal list with eight entries equal to five.
+The internal path contributes seven digons.}
+\end{center}
+\newpage
+\head{Computing the minimum at bounded degree}
+\begin{theorem}\label{gram}
+The minimum and a minimizing realization can be computed in
+$f(D)N^{O(1)}$ time. The following grammar describes every
+minimizer by selecting derivations of least cost with degree
+frequencies $(n_j)$.
+\end{theorem}
+
+Use a nonterminal $V_i$ at a vertex with $i$ units spent
+in its parent block. Use $B_j$ to open a child block spending
+$j$ units at the vertex. A degree $d$ emits a symbol $A_d$.
+The start symbol and vertex rules are
+\[
+ S\longrightarrow\epsilon\ \mid\ V_0 S,\qquad
+ V_i\longrightarrow A_d B_{j_1}\cdots B_{j_t},
+ \quad i+\sum j_\ell=d,\quad 1\le d\le D .
+\]
+Here $j_\ell\ge1$. With connectedness required start at
+$V_0$. Use $X\to\epsilon\mid V_2 X$ to supply extra slots
+of local degree two. The block rules are as follows.
+\begin{itemize}
+\item A bridge has rule $B_1\to V_1$. A circuit has rule
+$B_2\to V_2 X$ of cost one.
+\item Try all heavy cores from Lemma~\ref{replace} of
+maximum degree at most $D$. For local degrees $h_1,\ldots,h_z$
+use $B_2\to V_{h_1}\cdots V_{h_z}X$ or
+$B_{h_1}\to V_{h_2}\cdots V_{h_z}X$, allowing any pole
+first. Charge the core circuit count.
+\end{itemize}
+Other costs are zero. Insert the slots of degree two in any
+order along the core edges, including the parent in these
+insertions for the $B_2$ rule. The incidence forest and
+suppression prove the characterization in both directions.
+\newpage
+\head{Optimizing the grammar}
+Here is a direct algorithm to prove the time bound in
+Theorem~\ref{gram}. Use one integer per production, its
+multiplicity in the derivation. The linear equations specify
+the emissions $n_j$ and, for each nonterminal $A$,
+\[
+ \#\text{uses of rules for }A
+  = [A\text{ is the start}]+\#\text{child slots for }A .
+\]
+To ensure that these equations describe a tree, guess the set
+of used nonterminals and a small partial tree, rooted at the
+start, containing a production for each used nonterminal.
+Leave other child slots open. Impose the resulting lower bounds
+on the counts and forbid all other nonterminals.
+
+Such a tree of bounded size always suffices. In a derivation
+mark one occurrence per used nonterminal and keep the paths
+from the root to the marks. On a chain of unmarked nodes with
+one retained child, if a nonterminal repeats, substitute the
+later subtree at the earlier occurrence. The number of marked
+or branching nodes is at most twice the number of nonterminals,
+and each shortened chain has length bounded by that number.
+
+Conversely reserve the specified partial tree, then match all
+remaining productions to open or remaining slots of the right
+type. Every component away from the root contains a directed
+cycle of parent links. At a node on such a cycle exchange its
+incoming link with that of a node of the same type in the
+rooted component, using a dummy link for the root. This splices
+in the entire component. The rooted component stays
+reachable. Repeat until a derivation tree is obtained.
+\newpage
+\topic{Solving the equations.}
+Subtract the lower bounds. For the resulting fixed system
+$Ax=b$, $x\in\nn^t$, choose an integral dependence for each
+minimal dependent set of columns. Let $H\ge1$ bound their
+absolute coefficients. At the lexicographically first
+solution of least cost, columns with $x_i\ge H$ are independent.
+Otherwise adding or subtracting such a dependence improves
+the cost or the tie order.
+
+Try each independent set for these columns and all values
+below $H$ on the rest. Each remaining full-column-rank
+system has at most one solution. Check integrality and the
+bounds. Everything except the right hand sides, the counts
+and the growing realization is bounded in terms of $D$.
+The arithmetic therefore costs $f(D)N^{O(1)}$. A derivation
+uses $O(n)$ productions since each block, vertex or extra
+slot requires bounded work and there are at most $n-1$
+blocks. This proves Theorem~\ref{gram}.
+
+\head{Small excess}
+There is another rule for the minimum, useful even at a large
+hub. Let $m\ge n$. For a threshold $r+k$, put
+$e(B)=C(B)-r_B$ for each heavy block.
+\begin{theorem}\label{excess}
+The existence of a realization with at most $r+k$ circuits,
+and the minimum up to that threshold, can be determined in
+$2^{O(k\log(k+2))}N^{O(1)}$ time. The same holds under
+connectedness. The tests below give witnesses and, at the
+minimum, all ties.
+\end{theorem}
+Increase $k$ from zero until success. For $m<n$ use the
+forest criterion. Under connectedness the only feasible
+case there is $m=n-1$, by Hakimi's Theorem~2.
+\newpage
+\head{The small part of the search}
+The exact cost identity is
+\[
+             C(G)-r=c-1+\sum_{B\text{ heavy}}e(B).
+\]
+By~\eqref{corank}, $e(B)\ge\bin{r_B}\ge r_B/2$ for heavy $B$.
+Hence $\sum_{B\text{ heavy}}r_B\le2k$. Also
+\[
+ m=\sum_B(|V(B)|-1+r_B)\le 2(n-1)+k
+\]
+since $r_B\le1+\bin{r_B}$ in heavy blocks.
+Reject if this preliminary test fails.
+
+Try all multisets of heavy cores of total corank at most
+$2k$, keeping the cost test. They have at most $4k$ poles
+and $6k$ edges altogether by~\eqref{poles}. Identify poles
+of different cores, keeping a forest of core incidences and
+no repetitions in one core. This uses
+$2^{O(k\log(k+2))}$ possibilities by listing endpoints,
+marks for separate cores and partitions of the pole positions.
+Count core circuits directly within the same bound.
+
+\topic{Disconnected optima.}
+By~\eqref{switch}, these have only heavy blocks. Every
+degree-two slot in a heavy block may be a shared vertex.
+To test this case, put in the additional shared slots before
+identifying labels. The number of shared incidences in the
+whole forest is at most twice the number of blocks, by
+summing degrees less one over the shared labels. Thus these
+choices obey the same time bound. Identify exactly the shared
+positions and check for an incidence forest as above. Match
+degrees to sums at identified labels and to unshared poles.
+All remaining labels must have degree two. Insert them as
+subdivisions on arbitrary core edges. Use $c$ from the
+incidence forest for the cost test.
+\newpage
+\head{Connected assembly}
+For connected candidates set
+\[
+              j=r-\sum_{B\text{ heavy}}r_B .
+\]
+This is the required number of ordinary circuit blocks.
+Reject $j<0$. Start with the forest of heavy cores and
+pole incidences only. Assign distinct original labels to
+its distinct pole vertices. Subtract the local pole degrees
+to obtain residual demands $h_i\ge0$ on all labels.
+
+Contract each component of this incidence forest to a
+\emph{group}. A group containing a heavy core is marked.
+Every label outside gives a singleton unmarked group.
+Write $g$ for the number of groups. One has
+\[
+                      \sum_i h_i=2(g+j-1).
+\]
+Indeed a core with $z$ poles uses half-sum $z-1+r_B$
+and contracts $z-1$ units of order.
+
+For each label try
+\[
+       0\le b_i\le h_i,\qquad b_i\equiv h_i\pmod2,
+       \qquad u_i=(h_i-b_i)/2 .
+\]
+Here $b_i$ counts bridges incident at the label and $u_i$
+counts slots of degree two it fills. A slot can belong to
+an ordinary circuit or subdivide a heavy core. In this
+section use subscripts $A$ for sums within groups.
+Write
+\[
+ B=\tfrac12\sum b_i,\quad U=\sum u_i,\quad V=U-2j,\quad
+ Q=\#\{A:b_A>0\}.
+\]
+Then $B+U=g+j-1$.
+A bridge must join different groups. A subdivision at a
+label of one group in a heavy core of another uses a slot
+at the label, and adds an incidence at the marked group
+containing that core.
+\newpage
+\head{A scalar assembly test}
+Put
+\[
+ \begin{split}
+ I&=\#\{A:A\text{ unmarked},\ u_A=0\},\\
+ Z&=\#\{A:u_A=0\},\qquad Z_0=\#\{A:u_A=b_A=0\}.
+ \end{split}
+\]
+All $Z_0$ groups are marked by positivity of unassigned
+degrees.
+
+\begin{lemma}\label{asm}
+At $U=0$ require $j=0$ and either $g=1$ or $Q=g$.
+At $U>0$ the necessary and sufficient tests are
+\begin{equation}\label{tests}
+ B=0\ \text{or}\ Q\ge B+1,\qquad
+ I\le B,\qquad \max\{Z_0,Z-B\}\le V .
+\end{equation}
+The first alternative $B=0$ affects only the first test.
+\end{lemma}
+\begin{proof}
+The bridges must form a forest of the prescribed group
+degrees. For $U=0$ only a tree is needed, which gives the
+stated rule by the tree degree criterion.
+
+Suppose $U>0$. The first test follows by counting positive
+bridge degrees in a forest. Contract the bridge forest.
+Each of its $g-B$ components must supply a slot or contain a
+heavy core for receiving one. Hence $g-I\ge g-B$. At least
+$Z-B$ components supply no slot, including all the $Z_0$
+isolated groups with neither bridges nor slots. Such a component
+must receive a subdivision. At most $V$ slots can go to
+subdivisions, since each ordinary circuit needs two.
+
+Conversely choose roots in the bridge forest as follows.
+All groups with $b_A=0$ are roots. Among the positive groups
+choose $Q-B$ more roots, first using those with $u_A>0$
+and then marked groups. There are enough by $I\le B$.
+\newpage
+The positive groups admit a forest with these degrees
+and exactly one root per tree. To see this, if there are
+$h=Q-B$ roots, the positive degree sum is $2(Q-h)$.
+There are at least $2h$ leaves. Remove a nonroot leaf at a
+vertex of degree at least two and reduce, until all degrees
+are one. Pair roots with nonroots there. This applies for
+$B>0$, and the empty positive set needs no edges.
+
+Write $T$ for a bridge component. By the root choice,
+those with $u_T=0$ contain a mark and their number is
+at most $\max\{Z_0,Z-B\}$.
+
+\topic{Adding the slots.}
+Use a bipartite tree. The left side has one vertex per $T$.
+On the right use $j$ ordinary circuit nodes and a copy
+$T^*$ for every $T$ containing a mark. Require the matching
+edges $TT^*$. The remaining left degrees are $u_T$.
+On the right give each ordinary node at least two slots and
+each $T^*$ with $u_T=0$ at least one slot. Spend the rest
+freely on the right. There is a right vertex, since in the
+absence of marks and ordinary circuits the original rank
+would be zero.
+
+Counting the matching, the common sum is
+$g-B+j-1$ plus the matching size, as required. All degrees
+are positive. In any bipartite tree of these degrees one
+can impose a missing matching edge $xy$. By the rule at $u_T=0$, at least one end, say $x$,
+has degree at least two. Remove an edge
+$xa$ off the $xy$ path and the edge $by$ on that path.
+Add $xy$ and $ba$. The three pieces rejoin as a tree
+and no required matching edge was removed.
+\newpage
+Contract the matching. The left slots can be assigned to
+their original labels as specified. The incidences arriving
+at $T^*$ can use any heavy cores of $T$, each incidence
+subdividing a core edge at its supplying label. Replace each
+ordinary circuit node by a circuit in arbitrary cyclic order
+on its supplying labels. Since the contracted structure is a
+tree, no block receives a repeated label and the expansion
+still has a tree of incidences. The prescribed blocks and
+degrees follow.
+\end{proof}
+
+\topic{The running time.}
+In the connected case assign labels and choose the $b_i$
+together by scanning the list once. Store the subset of assigned
+pole vertices and, in each marked group, bits for whether a
+positive bridge or slot count has occurred. Keep the running
+sum of bridge degrees, the sum of slot counts and the
+contributions of completed singleton groups to $Q,I,Z,Z_0$.
+A new label may be unassigned to poles or fill one unused
+pole vertex, with every admissible choice of bridge degree.
+Add the contributions of marked groups at the end.
+
+The subset and bit data take $2^{O(k)}$ possibilities and
+the fixed number of counters have range $O(n+k)$ by the
+preliminary test. Recording predecessors gives the required
+assignments. Together with the core search this proves
+Theorem~\ref{excess}. All label and incidence choices passing
+the tests are allowed, using any compatible bridge forest
+and slot tree for the assembly. The preferred roots serve
+to find a witness.
+
+\topic{Why the cost test suffices.}
+For a threshold above the minimum, a disconnected graph
+meeting the threshold might have light blocks. If so, some
+minimum witness still passes one of the searches. At the
+minimum the switch argument covers every disconnected
+optimizer.
+\newpage
+\head{Just above the cactus range}
+\begin{proposition}\label{gap}
+If $m+\beta>2(n-1)$ and $L=r+1$, then $m+\beta\le 2n$.
+At $m+\beta=2n$ and $n\ge3$, equality $L=r+1$ holds exactly
+when $\beta>n_1$ and there is an odd degree at least five.
+\end{proposition}
+\begin{proof}
+By the switch and~\eqref{corank}, a minimizer at $r+1$
+is connected with one heavy block of corank two. Its core
+consists of three parallel edges, so it has two poles of
+local degree three. With $B$ bridges, counting orders gives
+$m\le2(n-1)+1-B$. Each odd vertex outside the poles
+needs a bridge, and so does each leaf. Hence
+$B\ge\beta-1$, giving the bound.
+
+At equality $B=\beta-1\ge n_1$ and the heavy block has no subdivisions
+and every ordinary circuit is a digon.
+Both poles must be odd. All bridge ends are used once
+each by the other odd labels. Thus some pole must have
+degree at least five to attach to the rest.
+
+Conversely choose an odd pole of degree at least five and
+another odd nonleaf, available since $\beta>n_1$. Assign
+one bridge incidence to each other odd label. In the notation
+of Lemma~\ref{asm},
+\[
+ j=n-1-\beta\ge1,\quad B=\beta-1,\quad Q=2B,\quad
+ I=Z=n_1,\quad Z_0=V=0 .
+\]
+The tests hold and the cost is $r+1$.
+\end{proof}
+
+\topic{Cubic lists.}
+For degrees all three this rules out $r+1$ at every even
+$n\ge4$. At $n=2$ the forced bundle gives three circuits.
+\newpage
+At $n=4$, $r=3$ and $L=6$. Indeed any disconnected
+minimizer would have at least two heavy blocks. For a
+connected one, a block of corank three costs at least six
+and all smaller coranks force total cost at most four.
+Two separate triple bundles or an alternating square of
+weights $1,2$ give six.
+
+For even $n\ge6$ the answer is
+\[
+                         L=n/2+3 .
+\]
+Use two triple bundles, each with one of its edges subdivided.
+Join the subdivision vertices by a path of length $n-5$,
+with weights alternating $1,2$, starting and ending with one.
+Each end block gives three circuits and each doubled link
+gives one.
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \i/\x in {a/0,b/1.3,c/2.6,d/3.9,e/5.2,f/6.5}{
+ \node[dot] (\i) at (\x,0) {};}
+\foreach \i/\x in {p/-.95,q/7.45}{
+ \node[dot] (\i t) at (\x,.86) {};
+ \node[dot] (\i b) at (\x,-.86) {};
+ \draw (\i t) to[bend left=22] (\i b) to[bend left=22] (\i t);}
+\draw (pt)--(a)--(pb) (qt)--(f)--(qb) (a)--(b) (c)--(d) (e)--(f);
+\draw[special] (b) to[bend left=30] (c) to[bend left=30] (b)
+ (d) to[bend left=30] (e) to[bend left=30] (d);
+\end{tikzpicture}
+\captext{A cubic minimizer at order ten. The end blocks
+supply the entire excess above cycle rank.}
+\end{center}
+
+\head{Maximum via simple paths}
+For the maximum, the contributions of the blocks can vary
+exponentially at a given corank. The next estimate counts
+paths with specified ends using the degrees of the individual
+vertices. Its near-equality argument is what permits a bounded
+search even with arbitrarily many large-degree vertices of
+a given type.
+\newpage
+\head{The rounded product}
+For distinct vertices $s,t$ let $p(G,s,t)$ count simple
+$s$ to $t$ paths, allowing a single edge. In the path
+arguments $s$ denotes the start. Write $d_v$ for current
+degrees, allowing zeros. Set
+\[
+ W(G,s,t)=\sqrt{d_s d_t}\prod_{v\ne s,t}w(d_v),\qquad
+ B(x)=w(x)^2=\max\{1,\floor{x^2/4}\}.
+\]
+
+\begin{theorem}\label{path}
+One has $p(G,s,t)\le W(G,s,t)$. Equality holds for a
+bundled path whose adjacent weights differ by at most one,
+with $s,t$ at its ends.
+\end{theorem}
+
+This sharpens the multigraph estimate of Dvo\v r\'ak,
+Morrison, Noel, Norin and Postle~\cite[Theorem~6]{dm}.
+Indeed $w(d)\le\max(1,d/2)$ and
+$\sqrt d\le 2\max(1,d/2)$. The proof uses their deletion
+and contraction method. The endpoint factors and integer rounding will give information
+about the shape of near equality.
+
+\begin{proof}
+In the equality example each internal degree splits into
+$a_{d_v}$ and $b_{d_v}$. Taking the geometric mean of the
+two incident weights at every internal vertex and multiplying
+by the endpoint factors counts each bundle weight once.
+
+Suppose $p>0$ and write $R=p/W$. We give a recursion for
+$R$ by reducing the order. First suppress any neighbor of
+$s$ of degree two other than $t$. For distinct neighbors of
+that vertex, replace its path by one edge, retaining parallel
+copies. For two edges to $s$ simply delete the vertex.
+Both operations preserve $p$ and do not increase $W$.
+\newpage
+\topic{Deleting the start.}
+Suppose no suppression applies. Put $l_t$ equal to the
+multiplicity to $t$ and $n_t=d_t-l_t$. For all other
+neighbors $i$ write
+\[
+         l_i=x_{si},\qquad n_i=d_i-l_i,\qquad
+         L=\sum_i l_i=d_s-l_t .
+\]
+If $L>0$ put
+\begin{equation}\label{row}
+ A=\frac{1}{\sqrt L}\sum_i
+ \frac{l_i\sqrt{n_i}}{w(d_i)}\prod_{j\ne i}\frac{w(n_j)}{w(d_j)} .
+\end{equation}
+Products here range over the other neighbors, excluding $t$.
+Use $A=0$ when $L=0$.
+
+There is a direct choice of score
+$R_t=1/\prod_{v\ne s,t}w(d_v)$ when $l_t>0$. Other choices
+are the positive-path children $(G-s,i,t)$ with scores
+$R_i=p(G-s,i,t)/W(G-s,i,t)$. Write $R_*$ for the largest
+score among the available choices. Then
+\begin{equation}\label{score}
+ R\le \left(\frac{l_t}{\sqrt{d_s d_t}}
+       +\sqrt{\frac{L n_t}{d_s d_t}}\,A\right)R_*.
+\end{equation}
+Indeed $p=l_t+\sum_i l_i p(G-s,i,t)$. Substitute the
+scores and cancel the weights of unchanged vertices.
+If $n_t=0$ the continuation terms vanish.
+For $A\le1$ the coefficient in~\eqref{score} is at most
+one by Cauchy--Schwarz on the square roots of $(l_t,L)$
+and $(l_t,n_t)$. This proves the path estimate by induction
+once the following inequality is established.
+\newpage
+\topic{The local inequality.}
+Drop indices with $n_i=0$, contributing zero to the sum.
+If their deleted multiplicities total $z$ then $A^2$ has
+an additional factor at most $(L-z)/L$, by the normalization
+and $w(d_i)\ge1$. If all are dropped then $A=0$.
+For positive $n_i$ put
+\[
+              f_i=\frac{l_i n_i}{B(n_i)},\qquad
+              h_i=\frac{B(n_i+l_i)}{B(n_i)} .
+\]
+Cauchy--Schwarz with factors $\sqrt{l_i}$ gives
+\begin{equation}\label{key}
+ A^2\le\frac{\sum f_i}{\prod h_i}\le1 .
+\end{equation}
+
+For the second inequality observe that
+\[
+        h_i\ \ge\ \max\{ f_i,\,1+f_i/2\}.
+\]
+The product $l_i n_i$ is at most $B(n_i+l_i)$, with equality
+exactly for $|l_i-n_i|\le1$. For $n_i\ge2$, taking floors
+gives $B(n_i+l_i)-B(n_i)\ge n_i l_i/2$, with equality
+only for $n_i$ even and $l_i=1$. For $n_i=1$ we have
+$l_i\ge2$ by the suppression rule. Here the same inequality
+holds with equality only at $l_i=2$.
+
+If some $f_i\ge2$, multiply $f_i$ by
+$1+\sum_{j\ne i} f_j/2$ to get a sufficient lower bound.
+If all $f_i\le2$, use
+\[
+       \prod_i(1+y_i)\ge2\sum_i y_i\qquad(0\le y_i\le1)
+\]
+with $y_i=f_i/2$. This follows by multilinear interpolation
+from $2^a\ge2a$ at the corners with $a$ ones.
+\end{proof}
+\newpage
+\head{When deletion costs a factor}
+For a bound $\Delta\ge4$ consider a step without direct edge
+to $t$, all current degrees at the start and its neighbors
+at most $\Delta$. Put $\eta=\Delta^{-2\Delta}$.
+A step is \emph{plain} if there is just one neighbor and
+$|l_i-n_i|\le1$. A branching step is \emph{exceptional at
+degree three} if some neighbor has degree three and no
+neighbor has $n_i=3$.
+
+\begin{lemma}\label{step}
+Outside these two kinds of steps, $A^2\le1-\eta$.
+For $\Delta=6$ one may use $\eta=1/9$.
+\end{lemma}
+\begin{proof}
+A dropped index gives a loss of at least $1/\Delta$ in
+$A^2$. Otherwise strictness of the rational bound in
+\eqref{key} suffices, since its denominator divides
+$\prod_i B(d_i)\le\Delta^{2\Delta}$.
+
+For one neighbor equality requires a plain step.
+With at least two, if all $f_i<2$, the all-zero corner
+has positive weight and gives strictness. If one $f_i>2$,
+multiplying it by $1+\sum_{j\ne i}f_j/2$ gives strictness.
+Thus some $f_i=2$, and equality requires
+$h_i=2$ and $h_j=1+f_j/2$ at every other index.
+By the equality conditions above, the first pair
+$(l_i,n_i)$ is $(1,2)$ or $(2,1)$ and none of the $n_j$
+equals three.
+
+For $\Delta=6$ the next table evaluates the rational upper
+bound for the remaining positive indices, before any
+Cauchy--Schwarz slack.
+\newpage
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+$L$ & 1&2&3&4&5&6\\
+\midrule
+largest $\sum f_i/\prod h_i$ &
+$3/4$ & $8/9$ & $8/9$ & $8/9$ & $13/18$ & $7/12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+To reproduce the table start at $(F,H)=(0,1)$.
+For each ordered composition of $L$ into parts $l_i$, range
+$n_i$ from $\max(1,3-l_i)$ to $6-l_i$.
+Skip the two kinds of steps specified in the lemma.
+For each pair replace $(F,H)$ by $(F+f_i,H h_i)$ and
+maximize $F/H$. This uses only fractions of small integers.
+\end{proof}
+
+\head{Tracing a path}
+Call a vertex \emph{balanced} if it has exactly two distinct
+neighbors and the bundle weights differ by at most one.
+In the original graph designate a set $E$ containing the
+endpoints and all positive-degree vertices whose degrees
+lie outside $[4,\Delta]$. Write
+\[
+ e=\sum_{v\in E}d_v,\quad
+ T=e+2\eta^{-1}\log(1/R),\quad
+ Z=10(\Delta+1)^2T .
+\]
+Use natural logarithms. Isolates may be ignored.
+
+\begin{lemma}\label{trace}
+If $p(G,s,t)>0$ one can mark at most $Z$ vertices of
+positive degree, including all such vertices of $E$.
+The remaining positive-degree labels lie in at most $Z+1$
+runs. Each run is the interior of a simple path with distinct
+marked ends and consists entirely of balanced vertices.
+\end{lemma}
+\newpage
+\begin{proof}
+Follow a maximizing choice in~\eqref{score} after all
+available suppressions at each start. Stop at the direct
+choice. Scores are nondecreasing and at most one. A step
+whose start or neighbor is in $E$ is charged to $E$.
+There are at most $e$ such steps since deletion lowers
+the current degree sum on $E$. Suppression cannot increase
+that sum. The sum of start degrees for these steps is at
+most $(\Delta+1)e$, allowing the starts in $E$ their
+original degrees.
+
+Among other steps, call those of Lemma~\ref{step} with
+guaranteed loss paid steps, excluding plain steps and the
+exceptional branching steps at degree three. Each costs
+a factor at most $\sqrt{1-\eta}\le\exp(-\eta/2)$ in
+\eqref{score}. There are at most $2\eta^{-1}\log(1/R)$
+of them. For the steps charged to $E$ together with the
+paid steps, the sum of start degrees is at most
+$(\Delta+1)T$.
+
+An exceptional branching step consumes at least one internal
+vertex of current degree three from that class and creates
+none. A plain deletion creates no new internal vertex of
+degree three, since its unique neighbor becomes the next
+start. Suppressions preserve the degrees of other internal
+vertices. Hence the number of exceptional branching
+steps outside the charges to $E$ is at most
+$e+(\Delta+1)T$, counting initial degree-three vertices
+and possible creations by the charged and paid steps.
+
+Let $J$ be the sum of start degrees over all deletions
+other than the uncharged plain steps, counting the final
+direct choice as a deletion. We have
+\[
+                 J\le (\Delta^2+3\Delta+1)T .
+\]
+\newpage
+Suppressions number at most $e+J$ by the same accounting
+for internal degree two, since uncharged plain steps create
+no such internal vertex.
+
+Mark $E$ and the vertices directly touched in the following
+operations. For a deletion counted in $J$ mark its start and
+every neighbor. For a suppression mark the suppressed
+vertex and all its neighbors. At the final direct choice
+also mark every remaining internal vertex of degree at
+least three. There are at most $2\log(1/R)/\log2$ of these
+last vertices since its score $R_t$ is at least $R$ and
+each such factor in the denominator is at least $\sqrt2$.
+Thus the mark count is at most
+\[
+           e+2J+3(e+J)+2\log(1/R)/\log 2\le Z.
+\]
+
+Every unmarked positive-degree vertex began with degree
+at least four. It must be reached as a start. Otherwise it
+was neither touched nor changed before termination, contrary
+to the final marks. It was reached from a plain start along
+its only earlier bundle. It leaves as a plain start along
+its only remaining bundle. Neither bundle was altered by
+a suppression. The first of the two plain steps ensures
+that these weights differ by at most one. Consecutive
+unmarked starts therefore give the asserted runs, with
+marked ends distinct since starts are deleted as they are
+used. Splitting at marked starts gives the stated count.
+\end{proof}
+
+\topic{Deleting an edge.}
+Put $P(G)=\prod_v w(d_v)$. The number of circuits on a
+given edge $xy$ equals $p(G-xy,x,y)\le P(G)$ by
+Theorem~\ref{path}, since $\sqrt{d-1}\le w(d)$.
+Summing over edge copies gives
+\begin{equation}\label{crude}
+                   2 C(G)\le |E(G)|\,P(G).
+\end{equation}
+\newpage
+\head{A gap below the path product}
+\begin{lemma}\label{pgap}
+Suppose $s,t$ have degrees at most $\Delta\ge4$ and every
+other nonisolated vertex has degree in $[4,\Delta]$.
+If $p(G,s,t)>0$, then either
+\[
+ R\le1-\eta/2
+\]
+or, up to isolates, $G$ is a bundled path from $s$ to $t$
+with every internal vertex balanced.
+\end{lemma}
+\begin{proof}
+At an initial plain step without an edge to $t$, the only
+affected neighbor becomes the next start. Every other
+internal degree stays in the given range. Recursively remove
+such starts. No suppression is needed. If a step without a
+direct edge fails to be plain, there is no degree-three
+neighbor. Lemma~\ref{step} gives the required loss.
+
+If a direct edge occurs with other neighbors present, the
+direct score is at most $1/2$. Its coefficient in
+\eqref{score} before taking the maximum is
+$l_t/\sqrt{d_s d_t}\ge 1/\Delta$. Since the total coefficient
+is at most one, this loses at least $1/(2\Delta)$.
+Here we may always take $\eta\le 1/\Delta$.
+If the only neighbor is $t$, any remaining positive-degree
+internal vertex similarly gives $R\le1/2$. Otherwise we
+have exactly the stated path.
+\end{proof}
+
+\topic{Removing a run.}
+Take a run with $a\ge1$ internal vertices and endpoints $s,t$,
+and bundle weights $x_0,\ldots,x_a$ in order.
+Write $H$ for the graph after deleting the internal labels
+and $X=\prod_{i=0}^a x_i$. Precisely
+\begin{equation}\label{run}
+ C(G)=C(H)+\sum_{i=0}^a\bin{x_i}+X\,p(H,s,t).
+\end{equation}
+\newpage
+Indeed a circuit meeting the interior is a digon or traverses
+the whole path. If the interior is balanced, then
+\[
+ X=\sqrt{x_0 x_a}\prod_{v\text{ internal to the run}}w(d_v),
+ \qquad
+ X\,W(H,s,t)\le P(G).
+\]
+The inequality uses $x(d-x)\le B(d)$ at each endpoint.
+If $\max d_v\le\Delta$ and both remaining endpoint degrees
+are positive, equality requires each split to differ by at
+most one. A failed split costs a factor at most
+$\sqrt{1-1/\Delta^2}$.
+
+\head{Proof of Theorem~\ref{balanced}}
+A balanced cycle gives at least $P$ circuits. In any graph
+of these degrees with $C(G)\ge P$, some edge lies on at
+least $2P/m$ circuits. Delete that edge, using its endpoints
+as $s,t$. The path score is at least $2/m$ by the bound
+$W\le P$. Use Lemma~\ref{trace} with $\Delta=D$,
+$E=\{s,t\}$. Restoring the edge leaves every run intact.
+There are $O_D(\log n)$ marks and thus a run with
+$a=\Omega_D(n/\log n)$ internal vertices.
+
+In~\eqref{run}, the terms besides the through paths are
+at most
+\[
+                m P\, 2^{-a}+(a+1)\bin D=o_D(P)
+\]
+by~\eqref{crude}, since the interior weights $w(d_v)$
+are at least two and $P\ge 2^n$. For large enough $n$ the
+ratio $X p(H,s,t)/P$ therefore exceeds $1-\eta/2$.
+Both endpoint splits must be balanced, and Lemma~\ref{pgap}
+forces the remaining graph to be a balanced path. No other
+label can be isolated since only the endpoint degrees
+decreased. This proves the equality claim.
+\hfill$\square$
+\newpage
+\head{Low degrees at the maximum}
+Let $t$ denote the number of high labels, those of degree
+at least three. When $t=0$, all components are paths or
+circuits. Pair leaves by paths. If there are leaves the
+minimum is zero, and otherwise it is one. The maximum is
+$\floor{n_2/2}$, using digons and at most one triangle or
+a subdivision.
+
+Suppose $t>0$. Follow edges from high labels through
+degree-two vertices. At label $i$ let $u_i$ count paths
+ending at leaves and $v_i$ count returning circuits with
+all other vertices of degree two. A return consumes at
+least one such vertex. Paths between distinct high labels
+give the edges of a loopless multigraph $K$ with degrees
+\[
+    h_i=d_i-u_i-2v_i\ge0,\qquad
+    n_1-\sum u_i\ \text{even and nonnegative},\qquad
+    b=n_2-\sum v_i\ge0 .
+\]
+Use nonnegative integer data and a loopless $K$ realizing
+$(h_i)$. The best count for fixed data is
+\begin{equation}\label{small}
+                C(K)+\sum v_i+\floor{b/2}.
+\end{equation}
+In fact, the leftover labels in components away from
+the high vertices give at most $\floor{b/2}$ circuits.
+Use a fresh degree-two label in each return, pair the spare
+leaves, and use digons for pairs of spare degree-two labels.
+Subdivide any edge for a final leftover label. An edge exists
+since $t>0$. All ties use any compatible paths and returns
+with exactly $\floor{b/2}$ separate circuits.
+
+\topic{Cost of the compression.}
+An individual edge of $K$ can be the result of such a
+subdivision even when its parallel copies were left alone.
+Choosing distinct copies in a circuit of $K$ counts the
+corresponding paths separately.
+\newpage
+\head{A witness on the product scale}
+\begin{theorem}\label{maxalg}
+For any degree list the maximum is computable in
+$g(D,n_3)N^{O(1)}$ time with a witness and a description
+of all ties. In every maximizing $K$ one can mark a number
+of high vertices bounded only by $D,n_3$, so that every
+other vertex has $h_i=d_i\ge4$ and lies in the interior
+of a balanced run between distinct marks.
+\end{theorem}
+\begin{proof}
+Set $A=D^{4D+1}$. We first prove, for $t\ge2D+3$,
+\begin{equation}\label{witness}
+           M\ge\floor{n_2/2}+P/A.
+\end{equation}
+Place the high vertices in a cyclic order, reserving the
+first $2D+1$ as singletons. Arrange the rest in consecutive
+groups by degree. Between groups, and at the singletons,
+use unit edges. Inside a group of degree $d$, alternate
+weights $a_d,b_d$. If $n_1$ is odd, attach one leaf at a
+singleton and pair the remaining leaves. All residual high
+degrees are nonnegative. Their sum is even by the total
+parity and at least $2D$ from the singletons. Each is at
+most $D$, so realize these degrees by Hakimi's criterion,
+setting zeros aside. Pair the degree-two labels into digons
+and subdivide an edge if needed.
+
+The product of the cyclic weights, counting long circuits,
+is the product over high vertices of the geometric mean
+of the two incident cyclic weights. Each interior of a
+group contributes $w(d)$. At most $4D+1$ positions each
+lose a factor at most $D$. This proves~\eqref{witness},
+since $w(1)=w(2)=1$.
+\newpage
+\topic{Finding a long run.}
+For an optimal choice in~\eqref{small} and sufficiently
+large $t$ in terms of $D$,
+\[
+ C(K)\ge P/(2A),
+\]
+since $\sum v_i\le Dt/2$ and $P\ge2^{t/2}$.
+Write $q$ for the number of high labels where $h_i<d_i$
+and put
+\[
+                 \rho=\max_{3\le d\le D}w(d-1)/w(d)<1 .
+\]
+By~\eqref{crude}, $1/(2A)\le Dt\,\rho^q$. Thus
+$q\le\log(2ADt)/\log(1/\rho)$.
+
+Take an edge of $K$ lying on at least $P/(ADt)$ circuits.
+In $K$ minus that edge the corresponding path score is at
+least $1/(ADt)$. Mark its ends, all labels of original
+degree three and those with $h_i<d_i$. Use these as $E$
+in Lemma~\ref{trace}, including any isolates as additional
+marks outside the lemma. It gives a total mark bound of
+\[
+ Z_1= q+ 10(D+1)^2
+ \big( D(2+n_3+q)+2\eta^{-1}\log(ADt) \big),
+ \qquad \eta=D^{-2D}.
+\]
+Here and below take $D\ge4$, since at $D=3$ all high labels
+may be marked at once. The edge deletion has not changed
+any unmarked bundle.
+
+For $D,n_3$ fixed and $t$ large enough, we find a run with
+$a\ge(t-Z_1)/(Z_1+1)$ internal vertices. In the formula
+\eqref{run} for $K$ the sum of the first two terms is at most
+\[
+                Dt\,P\,2^{-a}+(a+1)\bin D\le P/(4A)
+\]
+since $Z_1=O_{D,n_3}(\log t)$.
+\newpage
+\topic{A bounded number of marks.}
+Let $H$ be what remains after removing that run's interior,
+with endpoints $x,y$ and product $X$. Then
+\[
+ P/(4A)\le Xp(H,x,y)\le XW(H,x,y)\le P(K)
+                  \le P\rho^q .
+\]
+Consequently $q\le q_0=\log(4A)/\log(1/\rho)$ and the
+path score in $H$ is at least $1/(4A)$. Applying the
+trace lemma to this path with $x,y$, the reduced labels
+and the degree-three labels marked, gives a mark bound
+\[
+ Z_2=q_0+10(D+1)^2
+    \big( D(2+n_3+q_0)+2\eta^{-1}\log(4A)\big).
+\]
+Reinstating the deleted run gives the structural assertion.
+
+\topic{Computable thresholds.}
+All large-size conditions here can be imposed by the
+displayed inequalities. For example use
+$\log t\le 2\sqrt t$ to bound $Z_1+1\le F\sqrt t$ with
+$F$ computable from $D,n_3$. Then for $\sqrt t\ge2F$ we
+have $a\ge\sqrt t/(2F)$. The bounds needed above follow
+beyond a computable size by comparing exponentials in
+$\sqrt t$ with polynomials in $\sqrt t$. Constants may
+always be rounded outwards. The same argument gives a
+threshold in Theorem~\ref{balanced}. For smaller $t$, simply
+mark all high labels. The resulting bound depends on
+$D,n_3$ alone.
+
+\topic{The bounded graph.}
+Guess the marks with their original degrees, leaf counts
+$u_i$ and return counts $v_i$. Guess the direct bundles
+among them and a list of places for nonempty runs, each
+with two distinct marked ends and specified first and
+last weights. All weights are at most $D$ and the list
+length is bounded by the total marked degree.
+\newpage
+\head{Allocating the runs}
+Check all degree demands at marks and the budgets
+in~\eqref{small}. It remains to distribute the unmarked
+labels by degree among the runs. All these labels have
+degree at least four and keep their original degree.
+
+For a run with prescribed first and last weights $x,y$,
+put one edge $a_d b_d$ on the weight symbols per assigned
+degree $d$, allowing loops. A run order is precisely a
+trail using these edges once, starting at $x$ and ending
+at $y$. Guess the nonempty set of degrees used in each
+run. Require connectedness on the occupied symbols,
+including $x,y$, and the prescribed endpoint parities.
+
+For each degree used in a run, the minimum positive count
+and increment are as follows.
+\begin{itemize}
+\item For even $d$ both equal one.
+\item For odd $d=2z+1$, only edges of this degree cross
+the cut between weights at most $z$ and the rest. Their
+count must be odd if the endpoints are on opposite sides,
+even otherwise. Use minimum one or two accordingly, with
+increment two.
+\end{itemize}
+Check the parity rules at the minima. All remaining
+increments of a fixed degree may be distributed freely
+among its specified runs. Reject impossible totals.
+
+\topic{Scoring a run.}
+If the degree counts are $m_d$ the product and digon
+contribution are
+\[
+ X=\sqrt{xy}\prod_d w(d)^{m_d},\qquad
+ Y=\tfrac12\left(\bin x+\bin y+
+           \sum_d m_d\bigg(\bin{a_d}+\bin{b_d}\bigg)\right).
+\]
+The formulas count each bundle weight once and each digon
+once, independently of the particular trail.
+\newpage
+\topic{Concentration.}
+Replace each run by a single edge of weight $X$ for the
+purpose of counting traversals. Likewise use one edge per
+direct bundle with its own multiplicity. Sum products over
+circuits in this bounded graph, including pairs of distinct
+edges with the same ends. Then add $Y$ per run and the
+digons internal to each direct bundle. This is exactly
+$C(K)$, since a circuit traversing a run has to use it
+throughout or stay in one bundle.
+
+The product sum is multilinear with nonnegative coefficients
+in the distinct run weights. To allocate the spare increments
+for one degree, vary how many are given to one of two
+eligible runs, fixing their combined share and all other
+counts. The sum of their digon contributions is fixed and the
+product of their weights is fixed. The score takes the form
+\[
+          A_0+A_1 z^u+A_2 z^{-u},
+          \qquad z>1,\quad A_1,A_2\ge0
+\]
+for $u$ increments assigned to the first. This function is
+convex. An endpoint therefore maximizes on the integer
+interval. Repeating, we can send all spare increments of
+each degree to a single eligible run. At an optimal
+allocation each transfer possible by this argument is
+neutral when made to a maximizing endpoint. For all ties
+allow reverse neutral transfers and all trail and label
+choices.
+
+All guesses up to concentration have number bounded in
+terms of $D,n_3$. A concentrated choice needs just the
+receiving run per degree. Construct Euler trails on the
+weights and use integer products along them, so the
+calculation uses $O(t\log(D+1))$ bits per product. The
+outer reconstruction in~\eqref{small} has polynomial bit
+cost. This proves the maximum rule.
+\end{proof}
+\newpage
+\head{The fixed edge budget}
+To prove Theorem~\ref{size}, allow arbitrary orders and
+degrees. Define $J(m)$ as the largest product of positive
+integers summing to $m$, with $J(0)=J(1)=1$. For $m\ge2$,
+\[
+ J(m)=
+ \begin{cases}
+ 3^{m/3}&m\equiv0\pmod3,\\
+ 4\cdot3^{(m-4)/3}&m\equiv1\pmod3,\\
+ 2\cdot3^{(m-2)/3}&m\equiv2\pmod3 .
+ \end{cases}
+\]
+Every other product is at most $8J(m)/9$. First improve any part $x\ge5$ to $3,x-3$, a gain by a factor at least
+$6/5$. With parts at most four, absorb a one into a neighbor
+for a gain at least $5/4$, if a one occurs. Split fours into
+twos at no loss, then replace three twos by two threes for
+a gain of $9/8$. This proves the formula and shows that
+the only freedom in the maximizing multiset is between a
+four and two twos.
+
+\begin{lemma}\label{jpath}
+For distinct endpoints in an $m$-edge graph one has
+$p(G,s,t)\le J(m)$. For $m\ge2$ the paths exceed
+$7J(m)/8$ only for a single bundled path between those
+endpoints, up to isolated vertices. Its weight product is
+then $J(m)$ or $8J(m)/9$.
+\end{lemma}
+\begin{proof}
+Write $p(G,t,t)=1$. Deleting a start of positive degree
+$d$ gives at most $d\,J(m-d)\le J(m)$ by induction.
+For a common start and two different targets, allowing
+the start among the targets, the sum of the path counts
+is at most $3J(m)/2$ for $m=0$ or $m\ge2$.
+\newpage
+To see this, if the start is a target use $1+J(m)$ for
+$m\ge2$, treating $m=0$ directly. Otherwise delete the
+start and use induction on the sums to both targets,
+one sum for each possible next edge. If $m-d=1$ use
+$2d\le3J(m)/2$, immediate for $m=2,3$ and following from
+$J(m)\ge2(m-2)$ for $m\ge4$.
+
+Follow successive forced neighbors until reaching the target
+or a branch. Stopping at the target gives the product of
+the traversed bundle sizes, with unused edges treated as
+parts of size one. At a branch of degree $d$, the current
+bound uses a part $d$, so $d\notin\{2,3,4\}$ or a
+one-edge remainder already suffices for the claimed gap.
+Otherwise select two incident edges to different neighbors.
+By reversing paths the bound for two targets applies to
+these two continuations in the remaining graph, giving at
+most
+\[
+              (d-\tfrac12) J(m'-d)\le \tfrac78 J(m')
+\]
+with $m'$ the current size. Preceding bundle factors
+preserve the gap. For a product exceeding $7J(m)/8$ the
+partition argument allows at most one replacement of three
+twos by two threes. No part can be one or exceed four.
+\end{proof}
+
+\topic{A universal circuit bound.}
+The path product also gives
+\begin{equation}\label{absolute}
+                           C(G)\le2J(m)-2 .
+\end{equation}
+This has equality for a bundle of size four or five.
+Take any vertex $v$ of positive degree $d$.
+Its circuits use a pair of incident edges. For each pair
+there is either one digon or a choice among paths in
+$G-v$. Hence
+\[
+               C(G)\le C(G-v)+\bin d J(m-d).
+\]
+\newpage
+Induct on $m$ from the edgeless case. Use
+\[
+          \bin d+2\le2J(d),\qquad J(d)J(m-d)\le J(m)
+\]
+to obtain~\eqref{absolute}. The latter inequality concatenates
+partitions. Check the former through six, then use
+$J(d+3)=3J(d)$ and
+$\bin{d+3}+2\le3\left(\bin d+2\right)$ for $d\ge4$.
+This also shows that for $m\ge 3$ the factor $9/2$ in
+the upper bound $(9/2)3^{m/3}$ of~\cite[Theorem~8]{at}
+can be replaced by two.
+
+\head{The candidate maximum}
+Write $Z(0)=Z(1)=0$ and for $m\ge2$ let $Z(m)$ be the
+sum of digon counts for the optimal product partition,
+taking a four whenever possible. Thus
+\[
+ Z(m)=m+\begin{cases}
+      0 & m\equiv0,\\
+      2 & m\equiv1,\\
+     -1 & m\equiv2\pmod3.
+     \end{cases}
+\]
+Write $f(m)=\bin m$ for $m<9$ and $f(m)=J(m)+Z(m)$ from
+nine on, the counts in Theorem~\ref{size}. Both formulas
+give $36$ at nine.
+
+The proof will induct on $m$. A vertex with only one
+neighbor is easy. A vertex with two neighbors leads to
+maximizing a positive linear combination of circuit and
+path counts. With more neighbors a path estimate retaining
+their mutual adjacencies will suffice. In all these
+arguments isolated vertices can be ignored.
+\newpage
+\head{A rooted inequality}
+\begin{lemma}\label{rooted}
+For distinct $s,t$ and $m\ge1$,
+\[
+        C(G)+6p(G,s,t)\le 6J(m)+Z(m).
+\]
+Equality requires a single bundled path from $s$ to $t$,
+up to isolated vertices. The coefficient six is best possible.
+\end{lemma}
+\begin{proof}
+At five parallel edges the counts $C=10$, $p=5$ require a
+coefficient at least six since $J(5)=6$ and $Z(5)=4$.
+Induct on the edge count. A zero path count gives strict
+inequality by~\eqref{absolute}. Delete $s$ of degree
+$d>0$, with incident multiplicities $l_i>0$ at distinct
+neighbors $i$. Put $H=G-s$, $h=m-d$, $E=\sum_i\bin{l_i}$,
+$P_i=p(H,i,t)$ and $P=\max_i P_i$, using $P_t=1$.
+Then
+\[
+       C(H)+6P\le 6J(h)+Z(h).
+\]
+For $P=1$ this follows from~\eqref{absolute} with strict
+inequality if $h\ge2$. For $P>1$ use induction.
+Consequently
+\begin{align*}
+ C(G)+6p(G,s,t)\le{}&6J(h)+Z(h)+ E\\
+ &+\sum_{i<j} l_i l_j p(H,i,j)
+     +6\left(\sum_i l_i P_i-P\right).
+\end{align*}
+Using $P_i\le J(h)$ and $p(H,i,j)\le J(h)$ bounds the
+right side by
+\[
+          (6d+\bin d)J(h)+Z(h).
+\]
+For $d\ge6$ this is strictly below the desired bound
+since $6d+\bin d<6J(d)$ and $Z(m)\ge Z(h)$. Check
+$d=6,7,8$ and step by three as for~\eqref{absolute}.
+\newpage
+Take $1\le d\le5$. If $h=0$ the bound is $6d+\bin d$,
+the desired value. Equality needs all edges going to $t$.
+For $h=1$ the same bound is strict by direct substitution.
+Suppose $h\ge2$. With a single neighbor the bound is
+$6dJ(h)+Z(h)+\bin d$, at most $6J(h+d)+Z(h+d)$.
+This follows by substituting the three residue classes
+of $h$, using $J(h)\ge2$. Equality requires equality in
+the child estimate, and thus a bundled path.
+
+With several neighbors let $b=\max l_i$.
+The two-target bound gives $P_i+P_j\le3J(h)/2$ for
+$i\ne j$. If $P\le3J(h)/4$ use that bound on every term.
+Otherwise all but a largest entry are at most $3J(h)/2-P$.
+Thus
+\[
+  \sum_i l_iP_i-P\le
+   \frac{3(d-1)+\max(0,2b-d-1)}4\,J(h).
+\]
+Bound the cross term by $(\bin d-E)J(h)$. At $d=4$,
+for weights $1,1,1,1$ use $9J(h)/2$ by summing the
+two-target bound over pairs at each source. For $1,1,2$
+use $4J(h)$ by taking the pair of paths from the heavy
+label together.
+
+For clarity, the resulting bounds, written as
+$A J(h)+Z(h)+E$, satisfy
+\[
+\begin{array}{c|cccc}
+ d&2&3&4&5\\\hline
+ A\le&11.5&18&24&34\\
+ E\le&0&1&3&6
+\end{array}
+\]
+and are strict against $6J(m)+Z(m)$ in each residue.
+\end{proof}
+\newpage
+\head{Vertices with few neighbors}
+Consider a graph maximizing $C$ at size $m>0$. Assume the
+theorem for smaller sizes. If a vertex has just one
+neighbor, its bundle of size $b$ contributes $\bin b$.
+One has $f(h+b)>f(h)+\bin b$ for $h,b>0$ since
+$f(x+1)-f(x)\ge x$. This last inequality is strict at $x\ge9$. It holds through
+$x=11$ by substitution and continues by stepping by three
+from $x\ge9$ using the formulas for $J,Z$.
+Thus only the bundle remains. At $m\ge10$ it loses
+strictly, by the same computation.
+
+For two neighbors $s,t$ with multiplicities $a,b$,
+write $H$ for the remainder after deleting the vertex
+and $h=m-a-b$. Then
+\[
+          C(G)=C(H)+ab\,p(H,s,t)+\bin a+\bin b .
+\]
+If $a+b\ge ab$, replacing both bundles by $a+b$ edges
+between $s,t$ gives a strict gain, since the digons
+among those new edges alone give $\bin{a+b}$.
+Otherwise $ab\ge6$. The case $h=0$ already gives less
+than $\bin m$. For $h>0$, Lemmas~\ref{jpath}
+and~\ref{rooted} imply
+\[
+        C(G)\le ab\,J(h)+Z(h)+\bin a+\bin b.
+\]
+Equality requires $H$ to be a bundled path between $s,t$.
+
+The right side has the form
+\begin{equation}\label{parts}
+                     \prod_i b_i+\sum_i\bin{b_i}
+\end{equation}
+for a partition of $m$ into at least three parts. Take $a,b$
+and the parts attaining $J(h)$ with bonus $Z(h)$.
+\newpage
+\topic{Optimizing the parts.}
+Expression~\eqref{parts} is bounded by $f(m)$. Equality for
+at least three parts requires exactly the weights of the
+cycle in Theorem~\ref{size}, including its size restriction.
+Here is a verification.
+
+Merging a one with any other part or merging two twos
+strictly improves~\eqref{parts}. On reaching two parts the
+value is $\bin m$. Otherwise the product $P$ outside any
+part $x\ge5$ is at least six. Splitting $x$ into $3,x-3$
+changes the expression by
+\[
+                   (2x-9)P-3(x-3)\ge0.
+\]
+Equality requires $x=5$, $P=6$, hence other parts $2,3$.
+A strict improvement by merging twos follows. Repeat these
+reductions, decreasing first the total size of parts
+above four after removing ones, then the number of twos.
+
+Of the remaining parts $2,3,4$, replace a four and a two
+by two threes if possible. This gains one in their product
+and loses one digon, for a strict gain with other parts
+present. Replace two fours by $3,3,2$ in the absence of
+twos. This gains two in their product, times an outside
+product of at least three, and loses five digons. The
+remaining form has product $J(m)$ and bonus $Z(m)$.
+For $m<9$ the only such form with at least three parts
+is $2,3,3$, which loses to a single bundle.
+
+This proves the two-neighbor case and its equality assertion.
+It remains to exclude maximizers in which every vertex
+has at least three neighbors.
+\newpage
+\head{The branch test}
+Suppose every vertex has at least three neighbors. The
+maximum degree $D$ satisfies $3\le D\le11$ if $C(G)\ge f(m)$.
+Indeed, for $d\ge12$,
+\begin{equation}\label{degcap}
+             \bin d+2<\tfrac89 J(d)
+\end{equation}
+by checking $12,13,14$ and stepping by three. The proof
+of~\eqref{absolute} would give $C(G)<8J(m)/9$.
+
+Choose any vertex of degree $d=D$. If $D=4$, we may
+also choose any vertex of degree three, taking $d=3$. Order its neighbors by nondecreasing
+multiplicities $q_1,\ldots,q_k$. Delete the vertex to
+leave a graph $H$ with $h=m-d$ edges. The marked labels
+$1,\ldots,k$ each have at least two neighbors in $H$, so
+$h\ge k$. It suffices to prove
+\begin{equation}\label{test}
+      \sum_{i<j}q_iq_j p(H,i,j)
+       < f(h+d)-f(h)-\sum_i\bin{q_i}.
+\end{equation}
+Indeed this gives $C(G)<f(m)$ by induction.
+
+\topic{Unrestricted targets.}
+For target weights $X$, a multiset, bound the weighted path
+sum from a common start by $R(X,h)$. Take $R(\varnothing,h)=0$
+and the maximum of
+\[
+ a R(X,h-a),\qquad
+ x+aR(X\setminus\{x\},h-a) \quad (x\in X)
+\]
+over $0\le a\le h$. The first expression need only use
+$a>0$. Delete a start of degree $a$. If it is a target
+its contribution is $x$ and it disappears from the list.
+Each incident edge yields at most the remaining bound.
+\newpage
+It suffices to take $a\le4$. Indeed using a step of
+degree three gives $R(X,u+3)\ge3R(X,u)$, so $a\ge5$
+is dominated by $a-3$. Equivalently the same recurrence
+with $a\le4$ already bounds every transition. A first
+test bounds twice the left side of~\eqref{test} by
+\[
+                \sum_i q_i R(q\setminus\{q_i\},h).
+\]
+If this fails we use the adjacencies on the marks.
+
+\topic{Prescribed adjacencies.}
+Write $c_{ij}$ for the multiplicity between marks $i,j$
+and $e(X)$ for the total internal to a subset $X$ of
+marks. Give these marks weights $w_i\ge0$.
+Use the following upper bounds for a weighted path sum.
+The size argument $u$ includes all $e(X)$ edges.
+\begin{itemize}
+\item $U(X,u)$ starts outside $X$.
+\item $V_i(X,u)$ starts at $i\in X$, omitting $i$ as a
+target.
+\end{itemize}
+Take $U$ to be the maximum of zero and
+\[
+    a U(X,u-a),\qquad a\left(w_j+V_j(X,u-a)\right),
+       \quad j\in X,\quad 1\le a\le u-e(X).
+\]
+We may take $a\le3$ by splitting larger $a$ into two
+steps whose product is at least $a$. This bounds the
+deletion of an outside start, treating every edge by
+the most expensive continuation.
+\newpage
+To compute $V_i(X,u)$ set $Y=X\setminus\{i\}$ and
+$b=\sum_{j\in Y}c_{ij}$. Maximize
+\[
+ (a-b)U(Y,u-a)
+     +\sum_{j\in Y}c_{ij}\left(w_j+V_j(Y,u-a)\right)
+\]
+over $b\le a\le u-e(Y)$. These are the continuations
+outside and inside $Y$ on deleting $i$. We can restrict
+$a\le b+4$. Indeed $U(Y,z+3)\ge3U(Y,z)$, and all
+$U,V$ are nondecreasing with budget by induction, taking
+the same choices at larger budgets. Thus $a-b\ge5$ is
+dominated by reducing $a$ by three.
+
+\topic{Initial bounds.}
+At the full set $K$ of marks use instead the actual
+degree restrictions for a marked source in $H$. With
+$D'=\max(4,d)$, take the entire range
+\[
+ \ell_i=\sum_j c_{ij}+\max(0,2-\#\{j:c_{ij}>0\})
+       \ \le a\le\min(D'-q_i,h-e(K\setminus\{i\})).
+\]
+Write $V_i^*(w,h)$ for this bound. Try all symmetric
+zero-diagonal $c$ of nonnegative integers with
+$\ell_i\le D'-q_i$ and $h\ge\sum_i\ell_i-e(K)$,
+up to relabeling preserving $q$. Bound twice the
+left side of~\eqref{test} by
+\[
+                          \sum_i q_i V_i^*(q,h).
+\]
+When $k=3$ there is a further test. Take $2q_i q_j$
+copies of the term $p(H,i,j)$ for each pair and group
+them into singles or pairs of distinct types.
+\newpage
+Bound each single by either orientation using $V_i^*$
+with unit weights at its endpoints and zero elsewhere.
+Bound a pair from the common endpoint using $V_i^*$
+with all weights one. Take the least sum over groupings.
+For $h=e(K)$, one can evaluate directly. The only
+remaining edges lie on the marked triple, so for
+$\{i,j,k\}=\{1,2,3\}$ use
+$p(H,i,j)=c_{ij}+c_{ik}c_{kj}$ and count the digons
+and weighted triangle in $H$.
+
+\topic{Finite arithmetic.}
+Here are the details for reproducing the calculation.
+Use $h\le34$ and every nondecreasing $q$ of sum $3$ to
+$11$ with $k\ge3$. Ignore $h<k$. On passing the first test there is
+no need to generate $c$. Its failures have $k\le4$ and
+$d\le7$. The marked test suffices for $k=4$.
+
+For each computed sequence $B(u)$ of bounds $R,U,V,V^*$
+check that
+\[
+                   B(u+3)\le3B(u),\qquad 22\le u<32.
+\]
+This implies the inequality for all $u\ge32$ by induction
+on $u$, taking smaller target sets first at equal $u$.
+All degree choices have saturated by $32$ and are at most
+ten. Thus each recurrence uses only arguments at most ten
+steps back. Its nonnegative constants obey the same
+inequality. This check applies to restricted starts as well,
+used only at the full set.
+
+The tests at $h=32,33,34$ require in addition that the
+bound on the doubled sum be at most
+$2(J(h+d)-J(h))$. It then suffices for every larger
+budget of that residue. The deficit from twice the product
+difference cannot decrease when $h$ grows by three, and
+$Z(h+d)-Z(h)$ stays fixed.
+\newpage
+\topic{The surviving cases.}
+The integer recurrences are evaluated in
+\texttt{checks/budget.py}. The following table covers
+every case in which they fail to prove $C(G)<f(m)$.
+Permute equal-weight neighbors as necessary.
+\[
+\begin{array}{c|c|l}
+ (q_1,q_2,q_3)&(c_{12},c_{13},c_{23})&\text{restriction}\\\hline
+ (1,1,2)&(1,0,0)\ \text{or}\ (2,0,0)& h\equiv0\pmod3\\
+ (1,2,2)&(0,2,0)&
+\end{array}
+\]
+
+In the second row the vertex at mark three has two edges
+each to the deleted vertex and mark one. It needs another
+neighbor, so has degree five. Apply the test at this vertex.
+Its two heavy neighbors are adjacent, contrary to the table.
+
+In the first row all vertices must have degree four, since
+any degree-three vertex could serve for the test. Suppose
+$c_{12}=2$. Mark one has one further neighbor, outside the
+displayed configuration. Testing at mark one would require
+its two light neighbors to be adjacent. This is impossible,
+since the further neighbor is outside the neighborhood of
+the deleted vertex.
+
+Thus at every vertex the two single edges lead into a
+triangle of single edges. These triangles partition the
+vertices. The double edges form a perfect matching.
+Consequently $m$ is a multiple of six and $h=m-4$ is
+not divisible by three. This excludes the first row as
+well, completing the proof of Theorem~\ref{size}.
+\hfill$\square$
+\newpage
+\head{Near the largest circuit counts}
+\begin{theorem}\label{band}
+Let $m\ge9000$. A graph with $m$ edges satisfies
+$C(G)\ge8J(m)/9$ precisely when, up to isolated vertices,
+it is a bundled cycle of weight product $J(m)$ or
+$8J(m)/9$.
+\end{theorem}
+
+Both product levels occur. For the lower one replace
+two threes by three twos in any optimal product partition.
+As usual a four can stand for two twos. The proof is
+independent of the finite branch test.
+
+\topic{A path on the exponential scale.}
+Suppose $m\ge9000$ and $C(G)\ge8J(m)/9$. Choose a vertex
+of maximum degree $D$. Then
+\[
+          3\le D\le 11.
+\]
+The lower endpoint follows since at degree at most two
+there are at most $m/2$ circuits. The upper follows
+from~\eqref{absolute} and~\eqref{degcap}.
+
+Let $H$ be the graph after deleting the chosen vertex,
+$m'=m-D$, and $\lambda=3^{1/3}$. By~\eqref{absolute},
+some pair of incident edges gives at least
+\[
+       \frac{8J(m)/9-2J(m')+2}{\bin D}
+         \ \ge\ \frac{8J(D)/9-2}{\bin D}\,J(m')
+\]
+circuits through the vertex. This exceeds one, so there are
+distinct endpoints $s,t$ for the corresponding paths in $H$.
+\newpage
+Using $J(m')\ge(9/10)\lambda^{m'}$ and checking the
+possible $D$ gives
+\begin{equation}\label{scale}
+ \frac{p(H,s,t)}{\lambda^{m'}}
+ \ge\begin{cases}
+      1/5 & 3\le D\le5,\\
+      7/20 & 6\le D\le11.
+    \end{cases}
+\end{equation}
+
+\head{Charging off-path edges}
+Write $q(a)=a\lambda^{-a}$ for a nonnegative integer $a$.
+Then $q(3)=1$, and for $a\ne3$
+\begin{equation}\label{loss}
+      \sqrt{q(a)}\le 51/52,\qquad
+      \sqrt{q(a)}\le\exp(-a/156).
+\end{equation}
+For the first bound the maximum outside three occurs at
+two by successive ratios. For the second check $1,2,4$
+and use the decrease of $(\log a)/a$ from four on.
+The checks use $e^{-x}\ge1-x$ and sixth powers.
+
+In a current graph of size $u$ with distinct endpoints
+and start degree $a>0$, normalize its path count by
+dividing by $\lambda^u\sqrt{q(a)}$. On reaching $t$
+give the trivial path score $\lambda^{-u}$.
+At a start with a positive path count, its score equals
+\[
+       \sqrt{q(a)}\sum_i \frac{l_i}a \rho_i R_i .
+\]
+Here $i$ runs over the neighbors, $l_i$ is the incident
+multiplicity and $R_i$ the child score after deleting
+the start. Use $\rho_t=1$ and otherwise
+$\rho_i=\sqrt{q(n_i)}$ with $n_i$ the degree left at $i$.
+Give a zero-path child score zero. The identity follows
+by expanding the first step and using $q(a)=a\lambda^{-a}$.
+\newpage
+\topic{The chosen path.}
+Follow a largest score at every step until reaching $t$,
+with successive labels $v_0=s,\ldots,v_k=t$. Call the
+deletion at $v_i$ row $i$ and let $a_i$ be its current
+degree. Let $L$ be the edge count left at termination.
+
+Charge every edge deleted at a row with $a_i\ne3$.
+At a row of degree three charge all deleted edges to
+neighbors other than $t$ whose degree after deletion differs
+from three. Let $F$ be the total number of charged edge
+copies. A row charging $b$ copies costs a factor at most
+$\exp(-b/156)$, by~\eqref{loss}. Indeed at degree three
+the weighted average loses at least $b/(3\cdot52)$.
+The initial score is therefore at most
+\[
+                   \exp(-F/156)\lambda^{-L}.
+\]
+By~\eqref{scale}, using $\log5<5/3$ and
+$\log(20/7)<13/12$, we have
+\[
+ (F,L)\le (260,4)\ \text{if }D\le5,\qquad
+ (F,L)\le (169,2)\ \text{if }D\ge6
+\]
+coordinatewise.
+
+\topic{Chords.}
+Call each distinct forward neighbor of $v_i$ other than
+$v_{i+1}$ a chord from row $i$. Off-path neighbors count
+as well. Write $Z$ for the chord count and $Y$ for the
+number of rows with $a_i\ne3$. At most $F-Y$ chords have
+charged copies, since in each of those $Y$ rows at least
+one charged copy goes to the next vertex. At most $D$ other
+chords go to $t$. Each remaining chord leaves its target
+at degree three. These targets are distinct, since any
+subsequent hit lowers the degree again.
+\newpage
+For each such degree-three target, take its first later
+hit, if any. This uses a charged edge copy and leaves
+degree below three. A target never hit again survives with
+degree three. Indeed it was skipped at the chord and can
+only become a start by another hit. There are at most
+$2L/3$ such survivors.
+
+Consider internal positions $v_i$ for which both rows
+$i-1,i$ have degree three and no chord. Let $S$ count
+those positions with an earlier incoming chord. For each
+such position, the earlier chord left degree at least six.
+Choose one of its charged copies. These $S$ charges are
+distinct and disjoint from the first later hits just
+used. Consequently
+\[
+            Z+S\le (F-Y)+D+F+2L/3 .
+\]
+Outside at most $2(Y+Z)+S$ internal positions, the two
+consecutive rows have degree three and no chord, with no
+earlier chord entering the middle vertex. Such a vertex
+in $H$ has just two bundles, both triple. Restoring the
+deleted vertex of $G$ spoils at most $D$ further positions.
+Thus at most
+\[
+                    B=4F+3D+4L/3
+\]
+internal positions can fail to have precisely the indicated
+two triple bundles in $G$.
+
+\topic{A run of triple bundles.}
+At $D\le5$ every position fails, so $k-1\le B$. At
+$D\ge6$ if no four consecutive internal positions succeed
+then $k-1\le4B+3$. In either case the bounds on $F,L$ give
+\[
+                   m\le D+3k+F+L <9000 ,
+\]
+since the sum over rows of degrees different from three is
+at most $F$. This contradiction supplies four consecutive
+successful positions, incident to five triple bundles in
+a simple path.
+\newpage
+\head{Proof of Theorem~\ref{band}}
+Remove the four consecutive internal vertices just found.
+The remaining graph $K$ has $m-15$ edges. The ends
+$x,y$ of the removed segment are distinct and
+\[
+                C(G)=15+C(K)+243p(K,x,y).
+\]
+If $p(K,x,y)\le7J(m-15)/8$ then
+\begin{align*}
+ C(G)&\le 15+2J(m-15)-2+243\cdot\tfrac78 J(m-15)\\
+     &<216J(m-15)=\tfrac89 J(m).
+\end{align*}
+Thus by Lemma~\ref{jpath} the graph $K$ is a bundled path
+up to isolates, and $G$ is a bundled cycle. Restoring the
+five threes preserves the ratio to the optimal product.
+Conversely, every graph of the stated form has at least
+$8J(m)/9$ circuits from the product alone.
+\hfill$\square$
+
+\topic{The second largest count.}
+For $m\ge9000$, take threes except for the following
+weights, in any cyclic order.
+\[
+\begin{array}{c|ccc}
+m\bmod3&0&1&2\\\hline
+\text{exceptional weights}&4,2&2,2&4,4
+\end{array}
+\]
+Only these cycles, possibly with isolates, attain the second
+largest count. At residue one splitting the four costs four
+digons, while $J(m)/9>\bin m$. Otherwise split every
+four and count the twos at product $8J(m)/9$. There must be
+three or four respectively. Pair as many as possible into
+fours to maximize the digon count.
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \i in {0,1,2,3,4,5,6}{
+ \node[dot] (\i) at ({90+360*\i/7}:1.56) {};}
+\foreach \i/\j in {0/1,1/2,2/3,4/5,5/6,6/0}{
+ \draw (\i) to[bend left=11] (\j) to[bend left=11] (\i)--(\j);}
+\draw[special] (3) to[bend left=21] (4) to[bend left=21] (3)
+ to[bend left=7] (4) to[bend left=7] (3);
+\end{tikzpicture}
+\captext{A four among threes. The displayed cycle illustrates
+the maximizing pattern for size congruent to one. Splitting
+the four as two twos preserves the product and costs four
+digons.}
+\end{center}
+\newpage
+\head{Smaller pools for the hub rule}
+\begin{proposition}
+For a fixed graph $F$ in Theorem~\ref{hub}, a pool of at most
+$4s$ labels suffices. A common pool for all $F$ needs at most
+\[
+               2s+\sum_{k=1}^s\floor{2s/k}
+\]
+labels. Both rules preserve the reconstruction of ties.
+\end{proposition}
+\begin{proof}
+Let $a_k$ count active vertices of degree at least $k$ in $F$.
+Offer the last $2s$ labels below the hub and, for each
+$1\le k\le s$, the first $a_k$ labels of degree at least $k$,
+taking all if fewer are available. The bounds follow from
+$\sum_k a_k=2s$ and $ka_k\le2s$, using $\floor{2s/k}$ in
+place of $a_k$ for the common pool.
+
+Call the last $2s$ labels the upper set. If an active vertex
+outside that set can move to an earlier unused label, it
+can also move to an unused upper label, since at most $2s$
+vertices are active. By affinity one move weakly improves the
+objective. Repeat until no such move is possible. The sum of
+the assigned indices, counting upper labels as zero and using
+indices starting at one, strictly decreases.
+
+For any occupied label $i$ outside the upper set, let $t$ be
+the last unused label before $i$, or put $t=0$ if absent,
+with $d_0=0$. Each label from $t+1$ through $i$ carries a
+vertex of degree at least $k=d_t+1$ in $F$, since otherwise
+it could move to $t$. Thus $k\le s$, $i-t\le a_k$, and $i$
+is offered. At an optimum each move preserves the score and
+can be reversed.
+\end{proof}
+\newpage
+\head{Scope of the algorithms}
+The bound in Theorem~\ref{maxalg} depends on the number
+of degree-three labels. At a branch, two neighbors of
+degree three can both receive a single edge from the start,
+leaving degree two at each. The inequality in~\eqref{key}
+can be tight there. The trace argument charges these
+steps to degree-three vertices. It gives no bounded search
+in terms of the maximum degree alone for cubic lists.
+Theorem~\ref{hub} still applies in full.
+
+Theorem~\ref{band} applies without any restriction on the
+degrees or order. Its proof uses a normalization of the
+deletion recursion depending only on the edge budget and
+start degree. The bound on the number of charged
+edges is uniform in the order.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{at}
+A. Arman and S. Tsaturian.
+The maximum number of cycles in a graph with fixed number of
+edges. \emph{Electronic Journal of Combinatorics} 26(4)
+(2019), P4.42. \doi{10.37236/8747}.
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v26i4p42/pdf\#page=10}{Section 4, p.~10}.
+
+\bibitem{bn}
+A. Bar-Noy, T. B\"ohnlein, D. Peleg, Y. Ran and D. Rawitz.
+Degree realization by bipartite cactus graphs.
+\emph{Journal of Graph Algorithms and Applications} 30(1)
+(2026), 65--87. \doi{10.7155/jgaa.v30i1.3133}.
+\href{https://www.jgaa.info/index.php/jgaa/article/download/3133/3022/3608\#page=18}{Theorem 22, p.~82}.
+\newpage
+\bibitem{bonds}
+Bonds in multigraphs with prescribed degrees.
+\emph{Network Science Open Questions}, research draft,
+\href{https://github.com/vltanh/network-science-open-questions/blob/4a2e3909ac338b8feedb7f6db274812a58585511/answers/packages/hakimi1962.4-bonds/docs/paper.pdf}{Hakimi 1962.4}.
+
+\bibitem{dm}
+Z. Dvo\v r\'ak, N. Morrison, J. A. Noel, S. Norin and
+L. Postle. Bounding the number of cycles in a graph in terms
+of its degree sequence. \emph{European Journal of
+Combinatorics} 91 (2021), 103206.
+\doi{10.1016/j.ejc.2020.103206}.
+\href{https://arxiv.org/pdf/1907.12091v1\#page=4}{Theorem 6
+in arXiv:1907.12091v1, pp.~3--5}.
+
+\bibitem{hak}
+S. L. Hakimi. On realizability of a set of integers as degrees
+of the vertices of a linear graph. I. \emph{Journal of the
+Society for Industrial and Applied Mathematics} 10 (1962),
+496--506. \doi{10.1137/0110037}.
+
+\bibitem{ow}
+J. Oxley and S. Wang. Dependencies among dependencies in
+matroids. \emph{Electronic Journal of Combinatorics}
+26(3) (2019), P3.46.
+\doi{10.37236/8742}.
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v26i3p46/pdf\#page=8}{Lemma 14, p.~8}.
+
+\bibitem{wh}
+H. Whitney. Non-separable and planar graphs.
+\emph{Transactions of the American Mathematical Society}
+34 (1932), 339--362.
+\doi{10.1090/S0002-9947-1932-1501641-2}.
+\href{https://www.math.ucdavis.edu/~saito/data/high-dimensions/whitney-graph.pdf\#page=7}{Section 4, pp.~344--345}.
+\end{thebibliography}
+\end{document}
