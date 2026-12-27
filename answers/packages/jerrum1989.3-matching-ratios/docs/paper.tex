@@ -1,0 +1,1775 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hh}{\mathsf h}
+\newcommand{\scal}{\mathcal P}
+\begin{document}
+
+\paper{Near-perfect matchings in graphs with few vertex orbits and in cylinders}{%
+A polynomial bound on the near-perfect to perfect matching ratio
+controls the sampling cost of the Jerrum and Sinclair chain. The
+ratio is polynomial on graphs with a bounded number of vertex
+orbits, provided a perfect matching exists. The degree of the
+polynomial must grow exponentially with the orbit bound. In the
+bipartite case a bound on one color class suffices, and the sharp
+degree is linear in its orbit bound. A separate transfer argument
+classifies fixed bipartite cross-sections by their color imbalance.
+For rectangular grids of fixed dimension the ratio is polynomial
+if the second longest side or an even side has logarithmic length.
+Induced subgraphs of grids can behave differently even in a slab
+of thickness three.}
+
+\section{The matching ratio}
+
+Give each edge $e$ of a finite simple graph $G=(V,E)$ weight
+$b_e\in[1,K]$, writing $N=|V|\ge2$, $m=|E|$ and
+$W=\sum_e b_e$. Let $Z(G)$ sum the products of weights over perfect
+matchings and assume $Z(G)>0$. Define
+\[
+ D(A)=\frac{Z(G-A)}{Z(G)},\qquad
+ C(x,y)=D(\{x,y\}),\qquad
+ R=\sum_{\{x,y\}\subset V} C(x,y).
+\]
+Here the sum uses unordered distinct pairs, with $C(x,x)=0$.
+Each matching short of perfect by one edge occurs in exactly
+one summand. Define the row height $\hh(x)=\max_y C(x,y)$ and
+put $M=\max_x\hh(x)$. Call a family of intervals $[w_i/L,w_i]$,
+$1\le i\le q$, a cover of width $L\ge1$ if they cover the heights
+and each upper endpoint is itself a height. Empty bands may be
+discarded and the others slid down to the greatest height they contain.
+
+\begin{theorem}\label{main}
+For any such cover,
+\begin{equation}\label{general}
+ M\le (\scal L^2)^{q2^{q-1}},\qquad
+ R\le \binom N2 M,\qquad
+ \scal=1+6N^2(2W+2)^2+2W.
+\end{equation}
+One can take $L=1$ and $q$ the number of vertex orbits under any
+group of weight-preserving automorphisms.
+\end{theorem}
+
+For bounded $q$ and polynomially bounded $K,L$ this is polynomial
+in $N$. No degree bound, transitivity within a component or
+bipartition is required. Even with unit weights, if $q\ge2$ and
+$R=O_q(N^{d_q})$ on graphs with at most $q$ orbits, then
+$d_q\ge2^q$. Section~\ref{ex} gives this bound and cubic examples
+with $O(\log N)$ orbits and exponential $R$.
+
+\begin{theorem}\label{bip}
+Let $G$ be bipartite with sides $H,H'$. Write $\mathcal A$ for the
+set of heights on $H$ and put
+$\delta_t=\sum_{x\in H:\,\hh(x)=t}\sum_{e\ni x} b_e$.
+For each $u\in H$,
+\[
+ \hh(u)\le 2\!\prod_{t\in\mathcal A,\,t<\hh(u)}(1+4\delta_t),
+ \qquad \sum_t\delta_t=W .
+\]
+If $\mathcal A$ is covered by $q$ bands of width $L$, then
+\begin{equation}\label{bip-band}
+ R\le 2|H|\,|H'| L^q
+         \left(1+\frac{4W}{q-1}\right)^{q-1},
+\end{equation}
+with the last factor read as one at $q=1$. In particular one
+may take $L=1$ and $q$ the number of orbits meeting $H$.
+For fixed $q$ and unit weights the resulting degree $2q$ in $N$
+is best possible.
+\end{theorem}
+
+The use of orbits certifies a bound on the number of heights
+without computing any matching counts. Symmetries preserve
+deletion weights. They need not preserve a specified bipartition.
+
+A useful extension permits weights that break the symmetry.
+Suppose a group of graph automorphisms has at most $q$ orbits
+meeting the vertices under consideration, and every group
+element changes the product weight of every near-perfect
+matching by at most a factor $L$ in either direction.
+Mapping a matching to its image gives $\hh(gx)\le L\hh(x)$,
+since both normalized sums have the same denominator $Z(G)$.
+The orbit maxima therefore give a cover of width $L$.
+For example, multiply invariant weights by $\exp(\epsilon_e)$
+with $\sum_e|\epsilon_e|=O(\log N)$, keeping weights in $[1,K]$.
+The conclusion applies with $L=\exp(2\sum_e|\epsilon_e|)$.
+
+\paragraph{Context.}
+Jerrum and Sinclair \cite[\S\S5 and 7(ii)]{js} ask for families
+on which $R$ is polynomial, with higher-dimensional lattices as
+an example. A counting algorithm using a different sampling space
+need not give any estimate on $R$. Kenyon, Randall and Sinclair
+\cite[Theorems 2, 4 and 6]{krs} obtained $R\le4(N/2)^3$ for connected
+vertex-transitive graphs of even order and $R\le (N/2)^2$ in the
+bipartite vertex-transitive case. Csikv\'ari \cite[proof of
+Theorem 1.10]{cs} gives $(N/2)(N-1)/d$ for bipartite
+vertex-transitive graphs of degree $d$. These estimates are
+sharper at transitivity. Regularity by itself allows exponential
+ratios even for fixed degree in bipartite graphs
+\cite[Section 5]{cs}, \cite[Theorem 1.7]{acfk}. A spectral condition
+suffices for regular graphs of bounded degree \cite{enog}.
+The vertex argument here uses products of heights and works
+without a bound on the number of edge orbits. The
+\href{https://github.com/vltanh/network-science-open-questions/blob/347764636113f1cf9f56eec05324f3d537b1779d/answers/packages/heilmann1972.1-cyclic-dimers/docs/paper.pdf}{cyclic dimer draft}
+uses invariant activities and edge orbits to control the
+approach to saturation.
+
+Section~\ref{grid:section} treats fixed boundaries by a different
+method. For a fixed connected bipartite cross-section, the
+absolute color imbalance determines whether growth in even height
+is linear, quadratic or exponential. There are bounds uniform in
+the cross-section as well. These give positive cases for boxes.
+The question for unrestricted rectangular grids in dimension
+three remains open here.
+
+\section{Exchanging paths}
+
+For any matching $A$ use its product weight divided by $Z(G)$.
+The total normalized weight at hole set $S$ is $D(S)$.
+For a pair of matchings take the product of their normalized
+weights. Mark the vertices in exactly one of their hole sets.
+In the superposition the nontrivial alternating paths pair up the
+marks. Interchanging colors along the path from a prescribed mark
+preserves weight and toggles membership of its endpoints in both
+hole sets. Given the initial sets and the other endpoint, the
+operation is injective, since the path can be read in reverse.
+This is the switching principle of \cite{krs}. It gives, for
+$x\in S\mathbin\triangle T$,
+\begin{equation}\label{switch}
+ D(S)D(T)\le \sum_{y\in (S\triangle T)\setminus\{x\}}
+    D(S\triangle\{x,y\})D(T\triangle\{x,y\}).
+\end{equation}
+Two common holes remain common holes. An edge $xy$ satisfies
+$b_{xy} C(x,y)\le 1$ by insertion, and the same insertion gives
+$b_{xy} D(S\cup\{x,y\})\le D(S)$ when $x,y\notin S$.
+Summing $b_{xy}C(x,y)$ over neighbors of $x$ gives one, so
+$\hh(x)\ge1/W$.
+
+Write $D(uvxy)$ for a set of four distinct vertices. Taking
+$T=\varnothing$ in \eqref{switch} gives
+\begin{equation}\label{four}
+ D(uvxy)\le C(u,v)C(x,y)+C(u,x)C(v,y)+C(u,y)C(v,x).
+\end{equation}
+The inequality exchanging $D(uvxy)$ with the first term on the
+right follows by starting with holes $uv$ and $xy$. In particular
+if $vx\in E$, insertion gives
+\begin{equation}\label{edge}
+ C(u,v)C(x,y)\le 2C(u,y)+C(u,x)C(v,y).
+\end{equation}
+This holds for repeated vertices too, by $C(v,x)\le1$ and the
+zero diagonal.
+
+\subsection{Heights on one side}
+
+\begin{proof}[Proof of Theorem~\ref{bip}]
+The existence of a perfect matching gives equal side sizes.
+Pairs on the same side have $C=0$. For $k,x\in H$ and $xy\in E$,
+take a maximizing partner of $x$ in \eqref{edge}, with $k,y$
+as the first pair. This gives
+\[
+ C(k,y)\hh(x)\le2\hh(k).
+\]
+Fix a height $a>2$ on $H$. Let $A=\{x\in H:\hh(x)\ge a\}$ and
+let $B$ denote its neighborhood. Choose $u\in A$ and $z$ with
+$C(u,z)=\hh(u)$. Then $z\notin B$ by the preceding inequality.
+Every matching with holes $u,z$ must match some $y\in B$ to a
+$k\in H\setminus A$, since $|B|\ge |A|$ by the perfect matching.
+
+For such an edge the normalized weight using it and leaving
+$u,z$ free is $b_{ky}D(uzky)$. By \eqref{four} it is at most
+\[
+ b_{ky}\big(C(u,z)C(k,y)+C(u,y)C(k,z)\big)
+   \le 4b_{ky}\hh(u)\hh(k)/a.
+\]
+The sum over the boundary edges is at least $\hh(u)$. Summing
+even over all edges from $H\setminus A$ proves
+\begin{equation}\label{recur}
+ a\le 4\sum_{t\in\mathcal A,\,t<a}\delta_t t
+       \qquad(a\in\mathcal A,\ a>2).
+\end{equation}
+Start a budget at two and visit the distinct heights in increasing
+order. Before a height $t$ the budget bounds $t$, and adding
+$4\delta_t t$ increases the budget by a factor at most
+$1+4\delta_t$. This proves the product bound. Each edge contributes
+exactly once to the total volume.
+
+For bands, partition the sorted heights into consecutive groups
+of multiplicative range at most $L$. Greedily taking everything
+up to $L$ times the least remaining height needs at most $q$
+groups, since this exhausts a covering interval at each step.
+If the budget before a group bounds its minimum by \eqref{recur},
+then $L$ times the budget bounds every member. The new budget
+is at most $L(1+4\delta)$ times the old one, with $\delta$ the
+volume of the group. The last group requires just the factor $L$.
+Pad the preceding volumes by zeros if necessary. The arithmetic
+and geometric mean inequality and the bound of $W$ on their sum
+give \eqref{bip-band}. Sharpness follows in Section~\ref{ex}.
+\end{proof}
+
+\subsection{Moving an extra hole}
+
+In a general graph the zero term in the bipartite argument can
+be large. We will compare the numbers of edges in two matchings
+above a threshold on products of endpoint heights. The estimate
+needed within a component of these edges is additive along paths.
+
+For a nonempty odd set $S$ put
+\[
+ F_S(x)=\begin{cases}D(S\cup\{x\})&x\notin S,\\0&x\in S,\end{cases}
+ \qquad
+ U_S=\max_{i\in S}D(S\setminus\{i\})\hh(i).
+\]
+\begin{lemma}\label{move}
+For $xv\in E$,
+\[
+ F_S(x)\le |S| U_S,\qquad
+ |F_S(x)\hh(v)-F_S(v)\hh(x)|\le 2|S|U_S.
+\]
+If $x,y$ are joined by a path of length $\ell$ on edges with
+height products at least $a>0$, then
+\begin{equation}\label{local}
+ \left|\frac{F_S(x)}{\hh(x)}-\frac{F_S(y)}{\hh(y)}\right|
+   \le\frac{2|S|\ell U_S}{a},\qquad
+ C(x,y)\le\frac{2\ell\hh(x)\hh(y)}a .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $x\notin S$ apply \eqref{switch} to $S\cup\{x\}$ and
+$\varnothing$ at $x$. The summand for $i\in S$ is at most $U_S$.
+For the difference it suffices to bound $F_S(x)\hh(v)$ from above.
+The case $x\in S$ is immediate, and if $v\in S$, insertion of
+$xv$ bounds the product by $U_S$. Take $w$ with $C(v,w)=\hh(v)$.
+If $w=x$, use $C(v,x)\le1$. Otherwise switch from $x$ with hole
+sets $S\cup\{x\}$ and $\{v,w\}$. The possible partners give the
+following bounds.
+\begin{itemize}
+\item Partner $v$ gives $F_S(v)C(x,w)\le F_S(v)\hh(x)$.
+\item Partner $i\in S\setminus\{w\}$ gives at most
+$D(S\setminus\{i\})C(i,w)\le U_S$ by inserting $xv$ into
+the matching with holes $v,w,x,i$.
+\item If $w\notin S$, partner $w$ gives
+$F_S(w) C(x,v)\le |S| U_S$.
+\end{itemize}
+Divide by $\hh(x)\hh(v)$ and sum along the path. Taking
+$S=\{x\}$ gives the last assertion.
+\end{proof}
+
+\paragraph{A single band.}
+For a path $x=x_0,x_1,\ldots,x_k=y$,
+the same switch as in \eqref{edge} retains the factor $1/b_{vx}$
+in both terms contributing to $2C(u,y)$. Maximizing the second
+pair and dividing by the two heights gives
+\[
+ \left|\frac{C(u,v)}{\hh(v)}-\frac{C(u,x)}{\hh(x)}\right|
+     \le \frac{2\hh(u)}{b_{vx}\hh(v)\hh(x)}
+      \qquad (vx\in E).
+\]
+If all heights lie in one band of width $L$, put $u=x_0$ and
+sum over the path. Then
+\[
+ C(x_0,x_k)\le 2L^2\sum_{i=1}^k b_{x_{i-1}x_i}^{-1}.
+\]
+For vertices in different components the ratio is zero by
+parity. This bound requires no upper cutoff on individual
+weights. In the unit case with one height it gives the cubic
+bound of \cite[Theorem 6]{krs} up to a constant.
+
+\section{Height products and alternating components}
+
+Fix $u,z$ with $C(u,z)=M$. Let $P$ run over perfect matchings
+and $Q$ over matchings with holes $u,z$. For an edge set $J$ put
+\[
+ g(J)=\sum_{P,Q}
+      \frac{b(P)b(Q)}{Z(G)^2}
+      \bigl(|P\cap J|-|Q\cap J|\bigr),
+ \qquad b(P)=\prod_{e\in P} b_e .
+\]
+The total pair weight is $M$. For an edge $ij$ disjoint from the
+holes, \eqref{four} gives
+\[
+ -g(\{ij\})=b_{ij}\bigl(D(uzij)-M C(i,j)\bigr)
+ \le 2 b_{ij}\hh(i)\hh(j).
+\]
+The bound applies also to an edge meeting a hole, since then its
+gain is nonnegative.
+
+\begin{lemma}\label{surplus}
+Suppose $M\le t\le a$, the edges of $J$ have height products
+at least $a$, and the other edges have products at most $t$.
+Write $W_0=\sum_{e\notin J}b_e$. Then
+\begin{equation}\label{charge}
+ g(J)\le 6N^2(2W_0+2)^2 M t/a.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In the superposition of $P\cap J$ and $Q\cap J$, the difference in
+sizes is bounded above by the number of alternating paths with a
+$P$-edge at both ends. For one such path let $x,y$ be its endpoints.
+In $Q$, each endpoint is a hole or is matched by an edge outside
+$J$. Record the endpoint and, if present, its partner. Give a hole
+record weight one and an oriented edge record its edge weight.
+The sum over individual records is $2W_0+2$.
+
+For a fixed unordered pair of records remove the recorded edges
+from $Q$, removing a shared edge only once. This isolates the path
+in the full superposition, since all its interior vertices already
+have both incident matching edges on the path. Exchange colors on
+the path. The resulting matchings have holes $x,y$ and a set $I$,
+respectively. The latter consists of the original holes and the
+endpoints of the removed edges, excluding $x,y$. In the image the
+alternating component from $x$ determines the exchange and then
+the records restore all deleted edges. This remains injective when
+counting the choices of surplus path. The weight before deletion
+is at most the resulting weight times the product of record weights,
+since $b_e\ge1$ for a shared edge. Thus the cost apart from these
+weights is at most $C(x,y)D(I)$.
+
+We claim
+\begin{equation}\label{contact}
+  D(I)\hh(x)\hh(y)\le(6N+1)Mt.
+\end{equation}
+If both are holes, the left side is $M^2\le Mt$. If $xy$ is their
+shared edge, use $D(I)=M$ and $\hh(x)\hh(y)\le t$. If $x$ is a
+hole and $yj$ is recorded, use $D(I)\le\hh(j)$ to get at most $Mt$.
+
+It remains to consider distinct recorded edges $xi,yj$. We have
+$I=\{u,z,i,j\}$. For $S=\{u,z,j\}$, $U_S\le M\hh(j)$ by the
+definition of height. Write $F=F_S$. Since $F(i)=D(I)$,
+Lemma~\ref{move} gives
+\[
+ D(I)\hh(x)\hh(y)
+ \le 6M\hh(j)\hh(y)+F(x)\hh(i)\hh(y).
+\]
+The path joins $x,y$ in $J$, so \eqref{local} and insertion of
+$yj$ give
+\begin{align*}
+ F(x)\hh(i)\hh(y)
+ &\le F(y)\hh(i)\hh(x)
+      +6(N-1)M\hh(j)\hh(y)\hh(i)\hh(x)/a\\
+ &\le Mt+6(N-1)Mt^2/a.
+\end{align*}
+This proves \eqref{contact}. Apply \eqref{local} to $C(x,y)$ to
+obtain $C(x,y)D(I)\le12N^2 Mt/a$, since
+$2(N-1)(6N+1)\le12N^2$. The unordered record pairs have total
+weight at most $(2W_0+2)^2/2$, proving \eqref{charge}.
+\end{proof}
+
+\subsection{An obstruction to separated heights}\label{obstruction}
+
+Suppose $f:V\to\{0,\ldots,r\}$ with $f(u)=f(z)=r>0$. Assign
+$ij$ the score $s_{ij}=f(i)+f(j)$. For each $0\le k<r$ let
+$J_k$ consist of edges scoring strictly above $r+k$ and $B_k$
+of those scoring at most $k$. The sum of edge scores in a
+matching equals the sum of $f$ over its covered vertices.
+Consequently
+\begin{equation}\label{accounting}
+ \sum_{k=0}^{r-1}\bigl(g(J_k)-g(B_k)\bigr)=rM .
+\end{equation}
+Indeed an edge contributes $s_{ij}-r$ across the layers.
+The score difference is $2r$, the matching size difference is one
+and the total pair weight is $M$.
+
+It follows that the following separation is impossible.
+\begin{itemize}
+\item Every edge of score below $r$ has
+$\hh(i)\hh(j)\le M/\scal$.
+\item For each $k$ there is $t_k\ge M$ such that the products
+on $J_k$ are at least $\scal t_k$ and those off $J_k$ are at
+most $t_k$.
+\end{itemize}
+Otherwise $-g(B_k)\le 2WM/\scal$ by the individual edge bound.
+Lemma~\ref{surplus} gives $g(J_k)\le6N^2(2W+2)^2 M/\scal$.
+Their sum is strictly below $M$, contradicting \eqref{accounting}.
+
+\subsection{Extracting an integer score}\label{extract}
+
+\begin{lemma}\label{linear}
+Let $x=(x_1,\ldots,x_q)$ have largest coordinate $x_p$, with all
+coordinates at least $-\delta$ for $\delta\ge0$. Adjoin a fixed
+coordinate $x_0=0$. If $x_p>q2^{q-1}\delta$, there is a nonzero
+nonnegative integer vector $d$, with $d_0=0$, such that
+\begin{equation}\label{order}
+ d_i+d_j>d_k+d_l\quad\Longrightarrow\quad
+ x_i+x_j>x_k+x_l+\delta
+\end{equation}
+for indices in $\{0,1,\ldots,q\}$ allowing repetitions.
+All maximizers of $x$ on the original coordinates maximize $d$.
+\end{lemma}
+
+\begin{proof}
+Write $e_0=0$ and $e_i$ for the coordinate vectors otherwise.
+Keep all rows $a=e_i+e_j-e_k-e_l$ with $a\cdot x\le\delta$.
+A nonzero integer $d$ satisfying $a\cdot d\le0$ for these rows
+will do, since they include $-e_i$ and $e_i-e_p$ as well as
+$e_p-e_i$ at any tie with $p$.
+
+Suppose no such direction exists. Starting at $x$, move within
+the inequalities $a\cdot y\le\delta$ without decreasing $y_p$.
+Maintain an invertible integer matrix, initially the identity.
+Its marked rows are tight constraints. For an unmarked row take
+the corresponding column of the adjugate, with sign chosen so
+that coordinate $p$ is nonnegative. This nonzero integer direction
+is orthogonal to all other rows. Some constraint has positive
+slope, so move by the smallest ratio of slack to positive slope.
+Put this blocking row in the chosen position and mark it. The
+matrix remains invertible by the nonzero slope, and the other
+marked constraints stay tight. A zero move also marks a new row.
+
+At the end the right side of the square system is constant
+$\delta$. Every order $q-1$ minor has absolute determinant at most
+$2^{q-1}$. To see this, expand each row as a sum of two differences
+of coordinate vectors. A square minor of rows of differences has
+determinant $0,1$ or $-1$, by expanding along a row with at most
+one nonzero entry, or using zero row sums if there is no such row.
+Cramer's rule, with nonzero integral denominator, gives
+$x_p\le y_p\le q2^{q-1}\delta$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Choose a band $i(v)$ containing $\hh(v)$. Use $x_i=\log w_i$
+and $\delta=\log(\scal L^2)$. Each $w_i$ is at least $1/W$,
+the maximum is $M$, and $u,z$ are assigned maximizing bands.
+If \eqref{general} fails then Lemma~\ref{linear} gives an integer
+score $f(v)=d_{i(v)}$ with maximum $r=d_{i(u)}>0$.
+Any strict comparison of sums, including comparisons with
+$r=d_{i(u)}+d_0$, gives a multiplicative separation greater than
+$\scal$ for the corresponding products of actual heights, putting
+height one at index zero. Indeed a band product overestimates
+an actual product by at most $L^2$. For $t_k$ take the maximum
+of $M$ and all products off $J_k$. The resulting separation is
+impossible by \eqref{accounting}. The ratio estimate follows by
+summing, and the orbit assertion follows by invariance.
+\end{proof}
+
+\section{Lower bounds for the dependence on symmetry}\label{ex}
+
+\subsection{Bipartite layers}
+
+Take $q$ disjoint cycles of length $2s$, $s\ge2$, numbered from
+left to right. Add every edge from black in layer $i$ to white
+in layer $i+1$. Give the added edges weight $K$ and the cycles
+unit weights. Color-preserving rotations act transitively on
+the black vertices in each layer. Moreover, the perfect matching
+weight is $2^q$, since all white vertices in the first layer
+must be covered internally and the argument repeats.
+
+For any black $x_i$ and white $y_j$ in the indicated layers,
+\[
+ C(x_i,y_j)=
+ \begin{cases}
+  \tfrac12(Ks^2/2)^{i-j}& i\ge j,\\
+  0&i<j .
+ \end{cases}
+\]
+Indeed, balance in each prefix forces precisely one edge across
+each interface between $j$ and $i$ when $i\ge j$ and none elsewhere.
+Every such edge has $s^2$ choices. In each affected cycle one
+vertex per color is accounted for by the holes or interface edges,
+and the rest has a unique matching. The $s^2$ choices of the two
+extreme holes alone contribute $K^{q-1}s^{2q}/2^q$ to $R$.
+Thus both the power of $N$ and the power of $K$ in the orbit
+case of Theorem~\ref{bip} are sharp at fixed $q$.
+
+\subsection{Doubling with an odd graph}
+
+Start with the unit cycle $C_{2s}$, $s\ge2$, whose vertices form
+a distinguished set $U$. Join a new root to all of $U$ with
+weight $K$. In this odd graph $A$ denotes the perfect matching
+weight on deleting the root, $B$ the sum of such weights on
+deleting one member of $U$, and $T=B/A$. At the start
+$A=2$ and $B=2Ks^2$. Indeed a root partner of the color opposite
+the deleted vertex leaves a unique completion on the cycle.
+
+Join the roots of two disjoint copies by a unit edge. Let $U'$
+be the union of the two distinguished sets. Add a fresh root
+adjacent to all of $U'$ by edges of weight $K$. This gives
+\begin{equation}\label{double}
+ A'=A^2,\qquad B'\ge2KB^2,\qquad T'\ge2KT^2 .
+\end{equation}
+On deletion of the new root the joining edge is forced by parity.
+For the lower bound with one distinguished vertex deleted, match
+the new root to a distinguished vertex in the other copy and
+complete each copy internally. Both choices of the side of the
+hole contribute.
+
+After $k$ iterations join two copies by the unit edge between
+their roots, omitting the fresh root. Again the perfect matching
+weight is $A^2$. Leaving one distinguished vertex in each copy
+free and omitting the joining edge gives weight at least $B^2$.
+Thus
+\[
+ N=2\big((2s+2)2^k-1\big),\qquad
+ R\ge T^2\ge \frac{(2K^2s^2)^{2^{k+1}}}{4K^2}.
+\]
+The original cycles form one vertex orbit under the rotations
+and interchanges of copies. Roots at each generation form an
+orbit. These symmetries preserve the weights and give at most
+$q=k+2$ orbits. At fixed $k$ the lower bound has degree $2^q$
+in $s$ and $2^q-2$ in $K$. Hence the exponential base two in
+the dependence of the polynomial degree on $q$ is necessary.
+The upper bound leaves a factor of order $q$ in that degree.
+
+\subsection{A cubic construction}
+
+Here all weights are one. For an even graph with designated
+vertices $u,v$, let $A$ count perfect matchings and $B$ count
+perfect matchings after deleting $u,v$. Make a half by adjoining
+$x,a,c$ with edges $xa,au,av,cu,cv$. Join two such halves by
+the edge between the two copies of $c$, and designate the two
+copies of $x$.
+
+For input parameters $(A_1,B_1),(A_2,B_2)$ the output has
+\begin{equation}\label{amp}
+ A'=A_1 A_2,\qquad B'=4B_1 B_2.
+\end{equation}
+In a perfect matching the joining edge is forced by parity and
+each $x$ requires its neighbor. With both $x$ deleted the joining
+edge is forbidden, so in each half $a,c$ take $u,v$ in either
+order. These are all possibilities.
+
+Starting with a single edge and taking identical copies for $k$
+iterations gives $A=1$, $B=4^{2^k-1}$ and order $8\cdot2^k-6$.
+Only the designated vertices have degree one, the rest degree
+three. The two designated vertices are interchangeable at every
+stage. The interchanges can act independently inside the two
+copies, so at most three extra vertex orbits are needed per step.
+
+To obtain a cubic graph, attach a cap at each designated
+vertex. Use a disjoint $K_4$ minus an edge and join the
+designated vertex just to the two
+ends of the missing edge. This odd cap, including the designated
+vertex, forces use of the original incident edge by parity.
+If the designated vertex is deleted, or matched externally, the
+remaining cap has two perfect matchings. Hence $A$ and $B$ both
+acquire a factor of four. This gives connected cubic graphs of
+order $N=8\cdot 2^k+2$ with $O(\log N)$ vertex orbits and
+$R\ge4^{(N-2)/8-1}$.
+
+\section{Cylinders with fixed boundaries}\label{grid:section}
+
+Let $H$ be a finite connected nonempty bipartite graph with classes $B,W$.
+Put $m=|V(H)|$, $d=|B|-|W|\ge 0$ and
+\[
+ G_L=H\square P_L,\qquad a_L=\#\{\text{perfect matchings of }G_L\}.
+\]
+Here $P_L$ is the path on $L$ vertices. There are no wraparound edges.
+Write $a_L(u,v)$ for the number of perfect matchings after deleting
+distinct vertices $u,v$. Use $R(G_L)=\sum_{\{u,v\}}a_L(u,v)/a_L$
+when $a_L>0$. Even heights always admit a perfect matching.
+
+\begin{theorem}\label{grid:cutoff}
+For fixed $H$, as $L$ tends to infinity through even heights,
+\[
+ R(G_L)=
+ \begin{cases}
+   \Theta_H(L) & d=0,\\
+   \Theta_H(L^2) & d=1,\\
+   \Theta_H(\gamma_H^L) & d\ge2,
+ \end{cases}
+\]
+where $\gamma_H>1$ is given in \eqref{grid:rate}. If $d=0$, the
+linear estimate holds at all sufficiently large odd heights too.
+For $d\le1$ and every even $L$ there is the uniform bound
+\begin{equation}\label{grid:width}
+ \frac{a_L(u,v)}{a_L}
+ \le \frac{a_{L+4}}{a_L}
+ \le (\Delta(H)+2)^{4m}.
+\end{equation}
+For odd $L$, if $H$ has a perfect matching, the first inequality
+holds and the final exponent $4m$ may be replaced by $5m$.
+\end{theorem}
+
+In particular a fixed-dimensional rectangular grid with an even side
+has polynomial ratio if some cross-section perpendicular to an axis has
+$O(\log |V(G_L)|)$ vertices. Indeed, rectangular cross-sections have
+imbalance zero or one, and an odd height requires an even side of the
+cross-section. The bound is independent of height for each pair of
+holes. Kenyon, Randall and Sinclair \cite[Theorems 2 and 4 and
+\S4]{krs} prove the pair bound one with an even periodic direction or
+for a rectangle in the plane. They identify fixed boundaries in higher
+dimensions as an obstacle.
+
+\subsection{Transfer rates in different charge classes}
+
+The balanced transfer matrix for domino tilings of cylinders occurs in
+Saldanha \cite[(5) and Lemma 5.2]{grid:sal}, with the corresponding
+Perron estimate in \cite[Lemma 3.1]{grid:twist}.
+Klivans and Saldanha \cite[Definition 4.1 and Lemma 5.1]{grid:ks}
+give the higher-dimensional matrix and a construction that removes
+a balanced set of boundary contacts. The argument here requires a
+comparison of the growth rates for different imbalances of the contacts.
+
+Index rows and columns by all subsets of $V(H)$. Set
+\[
+ T_{A,C}=\mathbf 1_{\{A\cap C=\varnothing\}}
+   \#\{\text{perfect matchings of }H-(A\cup C)\},
+ \qquad q(A)=|A\cap B|-|A\cap W|.
+\]
+A state at a cut lists the sites of edges crossing the cut. The entry
+$(T^L)_{A,C}$ counts matchings with one prescribed external edge at
+each site of $A$ on the first layer and of $C$ on the last. Call
+these external edges stubs. The two ends have distinct stubs even if
+$L=1$. All sites are covered and $a_L=(T^L)_{\varnothing,\varnothing}$.
+
+The symmetric matrix $T$ sends charge $q$ to $d-q$. Put $K_q$ equal
+to $T^2$ restricted to charge $q$ and let
+\begin{equation}\label{grid:rate}
+ \lambda_q=\sqrt{\rho(K_q)}\quad(-|W|\le q\le |B|),
+ \qquad \gamma_H=\lambda_1/\lambda_0\quad(d\ge 2).
+\end{equation}
+The norm of $T$ from charge $q$ to charge $d-q$ is $\lambda_q$.
+In particular $\lambda_q=\lambda_{d-q}$. All norms are Euclidean
+operator norms.
+
+\begin{lemma}\label{grid:concavity}
+Each $K_q$ is primitive, and
+$\lambda_q^2>\lambda_{q-1}\lambda_{q+1}$ for every interior charge $q$.
+\end{lemma}
+
+\begin{proof}
+From $A$ one can return to $A$ in two layers via its complement.
+One can also add the two endpoints of an edge disjoint from $A$,
+using this edge in the first layer and vertical edges at all sites
+outside the enlarged set. The reverse operation removes the endpoints.
+Replacing $A$ by the symmetric difference $A\mathbin{\triangle}W$
+turns these operations into moving a token to an adjacent vacant site,
+with $q+|W|$ tokens. All such sets communicate since edge
+transpositions of a connected graph generate all permutations, and
+transpositions of equal occupation can be omitted. This proves
+primitivity.
+
+Take two matchings with stubs on $2r$ layers, red in charge $q+1$
+at both ends and blue in charge $q-1$ at both ends. Their superposition
+consists of alternating cycles and paths ending at stubs. Count
+coincident edges twice, with distinct endpoints outside the cylinder
+for coincident stubs. Assign a stub the sign of its site in $H$
+($+1$ on $B$) times $+1$ for red or $-1$ for blue. The sum at each
+end is two. On paths joining stubs at the same end the two signs
+cancel. On paths joining opposite ends they agree. Indeed the edge
+colors alternate and the checkerboard colors of the cylinder alternate,
+with opposite conventions for the two end layers.
+There are at least two paths across the cylinder with positive signs.
+Choose one by any fixed ordering and exchange red and blue along it.
+Both matchings have charge $q$ at both ends. Recording the first stub
+of the exchanged path suffices to invert the exchange, with at most
+$2m$ choices.
+
+In the image some path still crosses the cylinder. Thus at every
+interior cut the two states are distinct. Equal states give only doubled
+edges across that cut, each forming a cycle. The number of possible
+outputs is bounded by counting pairs of charge-$q$ walks with distinct
+states at the internal cuts after every two layers. Their interior
+transfer matrix is the principal submatrix of $K_q\otimes K_q$ on
+ordered pairs of distinct states. Its spectral radius is strictly
+smaller than $\lambda_q^4$ by irreducibility. The sum of the input
+weights over all endpoint states grows as
+$\Theta_H((\lambda_{q-1}\lambda_{q+1})^{2r})$ by
+Perron--Frobenius. Comparing exponential rates proves the strict
+inequality.
+\end{proof}
+
+\subsection{Dependence on height}
+
+For each site $x$ of $H$ let $U_x e_A=e_{A\cup\{x\}}$ if $x\notin A$
+and $U_x e_A=0$ otherwise, on the coordinate basis.
+A hole at $x$ changes the one-layer matrix to $T U_x$.
+Holes $(x,i),(y,j)$ with $i\le j$ give the matrix
+\begin{equation}\label{grid:insert}
+ T^i U_x T^{j-i}U_y T^{L-j}.
+\end{equation}
+Its empty-to-empty entry is $a_L(u,v)$. For opposite-colored holes,
+the segments before and after the holes have norm at most
+$\lambda_0^i$ and $\lambda_0^{L-j}$ on the charges reached from
+the empty boundaries. In the intervening segment, the charge
+differs from the one for a perfect matching by one in absolute value,
+so its norm on this class is at most $\lambda_1^{j-i}$ by
+Lemma~\ref{grid:concavity} and symmetry. Impossible states give zero.
+
+For even $L$, $a_L=\Theta_H(\lambda_0^L)$ by primitivity.
+For $d=0$ the charge-zero block of $T$ is itself primitive,
+since its square is primitive. Hence the same assertion applies
+at large odd heights. Consequently
+\[
+ R(G_L)\le C_H\sum_{r=0}^{L-1}(L-r)(\lambda_1/\lambda_0)^r.
+\]
+The quotient of the rates is below one, equal to one or above one
+as $d=0$, $d=1$ or $d\ge2$, respectively.
+Deleting an edge from a perfect matching gives the linear lower bound.
+
+For $d=1$, fix $x\in B$, take $i$ odd and $j$ even, and put $y=x$.
+The product in \eqref{grid:insert} includes a term passing from
+$\varnothing$ to $\{x\}$ in $i$ layers, again from $\varnothing$
+to $\{x\}$ in $j-i$ layers, then from $\varnothing$ to $\varnothing$
+in $L-j$ layers. Each is bounded below by a positive constant times
+$\lambda_0$ to the respective power when all lengths are sufficiently
+large. For the odd lengths use primitivity of $K_0$ and
+$T_{V(H)\setminus\{x\},\{x\}}=1$. There are $\Theta(L^2)$ choices
+of this kind. For $d\ge2$, holes at $x\in B$ on opposite ends give
+$(T^L)_{\{x\},\{x\}}=\Theta_H(\lambda_1^L)$.
+This proves the assertions on growth in Theorem~\ref{grid:cutoff}.
+
+For example $H=K_{1,3}$ already has exponential ratio.
+With the leaves in $B$, the charge-zero to charge-two block is
+$\left(\begin{smallmatrix}1&\mathbf 1^{\mathsf T}\\0&I_3\end{smallmatrix}\right)$
+in suitable orders. The charge-one block is
+$\left(\begin{smallmatrix}J_3-I_3&I_3\\I_3&0\end{smallmatrix}\right)$,
+where $J_3$ has all entries one.
+Thus $\lambda_0^2=(5+\sqrt{21})/2$ and $\lambda_1=1+\sqrt2$.
+\subsection{A uniform estimate without a Perron coordinate}
+
+Assume $d\le1$, with even $L$ or with $H$ perfectly matchable.
+Then $\lambda_0=\|T\|$ by Lemma~\ref{grid:concavity}. Let $f$ be
+the nonnegative unit Perron vector of $K_0$, extended by zero to
+nonzero charges. We have
+\[
+ f^{\mathsf T} T^L f=\lambda_0^L.
+\]
+For odd $L$ this uses $d=0$ and $Tf=\lambda_0 f$.
+Use $f$ at both ends of an auxiliary matching. The estimate will use
+its unit norm.
+
+Pair a red matching with holes $u,v$ and no stubs with a blue matching
+without holes and with stub sets $A,C$. Give the pair weight
+$f(A)f(C)$, so the total weight is $a_L(u,v)\lambda_0^L$.
+It suffices to consider opposite-colored holes in the cylinder.
+In the superposition each path runs between holes or blue stubs.
+First select every path incident with a hole. If the holes are connected,
+no stub is selected. If the two paths end at stubs on the same end,
+their sites have opposite colors in $H$. In fact a path from a hole
+to a stub starts and ends with blue, so its last site in the cylinder
+has the same checkerboard color as the hole.
+
+In the remaining case each end has one selected stub. Select one more
+path, between the two ends, so that at each end the selected stubs
+form an opposite-colored pair. To see that this is possible, at each
+end the unused stubs have a surplus of one of the color opposite to its
+selected stub. Paths joining stubs on a common end use one of each color.
+Every path between ends has opposite checkerboard colors at its two
+incident sites. Its first and last edges are blue, leaving an odd number
+of edges between these sites. Thus the surplus at the first end is
+realized by a path to a surplus color at the last.
+Resolve any choice by a fixed order.
+
+Exchange the matchings on all selected paths. Red has no holes and
+receives at either end an empty set or an opposite-colored pair of
+stubs. Blue has the prescribed holes and loses the transferred stubs.
+The map is injective, since in the image the exchanged paths are
+exactly the paths incident with a hole or a red stub. Let $\mathcal C$
+consist of the empty set and the opposite-colored pairs in $H$.
+For fixed red stub sets $E,F\in\mathcal C$ the inherited blue weights
+are $f_E(A')f_F(C')$, where
+\[
+ f_E(A')=\mathbf 1_{\{A'\cap E=\varnothing\}}f(A'\cup E).
+\]
+Each such vector has norm at most one. Hence by \eqref{grid:insert}
+the total blue weight for each red output is at most $\lambda_0^L$.
+Canceling this factor yields
+\begin{equation}\label{grid:shift}
+ a_L(u,v)\le\sum_{E,F\in\mathcal C}(T^L)_{E,F}\le a_{L+4}.
+\end{equation}
+
+For the last inequality, $(T^2)_{\varnothing,E}\ge1$.
+For a nonempty $E$ this is the pair construction of
+\cite[Lemma 5.1]{grid:ks} on a path joining its sites. On the first
+layer take alternate edges of the path covering its vertices, on
+the second take the remaining edges, and elsewhere take vertical edges.
+Now append two layers at each end.
+For even $L$,
+\[
+ a_{L+4}=\|T^2 T^{L/2}e_{\varnothing}\|^2
+   \le\lambda_0^4 a_L.
+\]
+For odd $L$ with $H$ perfectly matchable, $a_{L-1}\le a_L$
+by adjoining a perfect layer. Cauchy--Schwarz gives
+$a_{L+4}\le\sqrt{a_{L+3}a_{L+5}}\le\lambda_0^5 a_{L-1}$,
+where $a_0=1$. Finally the row sums of $T$ are at most
+$(\Delta(H)+2)^m$, by recording each site's partner, incoming stub
+or outgoing stub. This completes the proof of Theorem~\ref{grid:cutoff}.
+
+\subsection{An even side of bounded or logarithmic length}\label{grid:even}
+
+The midpoint of an even cylinder gives an estimate independent of
+its cross-section. The two central layers admit the same pair bound
+as in the switch of Kenyon, Randall and Sinclair
+\cite[proof of Theorem~2]{krs}, since reflection sends every site on
+these layers to a neighbor. A sum of squares argument allows any
+number of holes and dispenses with bipartiteness.
+
+\begin{theorem}\label{grid:short}
+On $V\times[2k]$ take unit vertical edges joining consecutive
+copies of each site. Within layer $i$ allow any graph with
+nonnegative edge weights, using the identical weighted graph on
+layer $2k+1-i$. Let $D$ bound the sum of incident horizontal
+weights at any site. Put
+\[
+ b_0=1,\qquad b_1=D+1,\qquad
+ b_s=Db_{s-1}+b_{s-2}\quad(s\ge2),
+ \qquad d(i)=\min(|i-k|,|i-k-1|).
+\]
+For any set $S$ of holes the ratio of perfect matching weights
+after and before deletion is at most
+$\prod_{(x,i)\in S} b_{d(i)}$.
+In particular for any unweighted $H$ of maximum degree $\Delta$,
+\[
+ \frac{a_{2k}(u,v)}{a_{2k}}\le(\Delta+1)^{2k-2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $f(A)$ for the perfect matching weight of the first $k$
+layers after removing $A\subseteq V$ from layer $k$. The full
+weight is $\sum_A f(A)^2$, by summing over the vertical edges
+across the midpoint. With holes $E,F$ confined to layers $k,k+1$
+respectively, the weight becomes
+\[
+ \sum_{A\cap(E\cup F)=\varnothing}
+    f(A\cup E)f(A\cup F)\le\sum_A f(A)^2
+\]
+by Cauchy--Schwarz, since each argument is injective in $A$.
+
+Otherwise take a hole $x$ at distance $s>0$ from the middle layers
+and let $y$ be its next vertical neighbor towards the middle. If
+$y$ is a hole too, insert $xy$, removing the two holes. If $y$ is
+matched to $z$, replace $yz$ by $xy$, moving the hole from $x$ to
+$z$. For a fixed $z$ this is injective and the original weight
+equals the new weight times the weight of $yz$. A horizontal
+partner has distance $s-1$ and the only other possible partner
+is vertical at distance $\max(0,s-2)$. Induction on the sum of
+the distances gives the product bound by the recurrence, using
+$b_s\ge1$ when both sites are holes. Finally $b_s\le(D+1)^s$.
+\end{proof}
+
+Consequently every rectangular box in fixed dimension with
+\emph{any} even side of length $O(\log N)$, where $N$ is its volume,
+has polynomial $R$, regardless of its remaining side lengths.
+This includes slabs of fixed even thickness. The star in
+Theorem~\ref{grid:cutoff} shows that exponential dependence on
+the even length can occur for general cross-sections.
+
+\subsection{A bound from the expansion of the cross-section}
+\label{grid:profile}
+
+For $m\ge2$ let $\partial_H A$ be the set of edges from $A$ to its
+complement. Put $J=\lceil\log_2 m\rceil$ and define
+\[
+ p_j=\max\left(1,
+ \max_{\substack{1\le |A|\le \min(2^j,m/2)}}\frac{|A|}{|\partial_H A|}\right),
+ \qquad h=\left\lceil\sum_{j=0}^{J}p_j\right\rceil .
+\]
+The constants below can depend on a fixed bound on $\Delta(H)$.
+In particular $h\ge\log_2 m$.
+
+\begin{theorem}\label{grid:thin}
+Assume $d\le1$ and $L\ge2$. For odd $L$ assume also that $H$ has
+a perfect matching. Then
+\[
+             a_L(u,v)/a_L\le\exp(O(h)).
+\]
+Thus if $H$ ranges over bounded-degree bipartite edge expanders of
+imbalance at most one, the bound is polynomial in $m$, uniformly in
+$L$ subject to these hypotheses.
+For fixed-dimensional rectangular grids of even volume the bound
+is $\exp(O(s))$, where $s$ is the second longest side. In particular,
+grids with $s=O(\log |V(G_L)|)$ have polynomial ratio.
+\end{theorem}
+
+The search and encoding follow
+\cite[proof of Theorem 6.4, pp.~1173--1174]{js}.
+A matching with holes at opposite ends may require a path of length
+at least $L-1$. Inequality~\eqref{grid:shift} permits augmentation
+with paired holes on common ends. For those holes the search needs
+only the scale $h$, even on a very long cylinder.
+
+\paragraph{Growth in the product.}
+Set $\ell=\lfloor L/2\rfloor$ and $Q=H\square P_\ell$. For $x>0$
+let $p(x)=p_{\lceil\log_2(\max(1,x))\rceil}$ with the index capped
+at $J$. Define the nondecreasing function
+\[
+ b_\ell(x)=p(2x/\ell)
+      +\min_{0\le j\le J}\big(p_j+x/2^j\big).
+\]
+We use
+\begin{align}
+ \frac{|X|}{|\partial_Q X|}&\le C b_\ell(|X|)
+             &&(1\le |X|\le m\ell/2),\label{grid:product}\\
+ \sum_{0\le i,\,2^i\le t}b_\ell(2^i)&\le C(h+t/m)
+             &&(1\le t\le 4m\ell).\label{grid:sum}
+\end{align}
+In \eqref{grid:product} put $x=|X|$ and let $r$ be the largest
+slice size. If $r\le m/2$, horizontal boundaries give at least
+$x/p(r)$ edges. For any $j$, if $r\le\max(2x/\ell,2^j)$ this suffices.
+Otherwise the variation of slice sizes gives at least $r-x/\ell>r/2$
+vertical boundary edges. If $r>m/2$ and the smallest slice has size
+at most $m/4$, the vertical contribution is at least $m/4$. In the
+remaining case $2x/\ell>m/2$ and at least a third of the slices have
+sizes between $m/4$ and $3m/4$. Their horizontal boundaries suffice.
+
+For \eqref{grid:sum}, the indices of $p(2^{i+1}/\ell)$ above zero
+and below $J$ occur at most once each. Index zero costs
+$O(1+\log t)=O(h+t/m)$ since $p_0=1$, and the cap costs $O(h)$.
+For the minimum term group $2^i$ in intervals
+$[2^j p_j,2^{j+1}p_{j+1})$. Using index $j$, the sum on such an
+interval is at most $2\sum_i 2^i/2^j=O(p_{j+1})$. At or above
+$2^Jp_J$ use index $J$ to obtain $O(t/m)$.
+
+\paragraph{Alternating search.}
+Use as reference perfect matching the vertical pairs of successive
+layers $(1,2),(3,4),\ldots$ and, if needed, a perfect matching in
+the last layer. Denote the classes of the cylinder by black and white.
+Identify black and white sites by their reference pairs. For a set $X$
+of one color, the size of the neighborhood of $X$ in the cylinder
+satisfies
+\begin{equation}\label{grid:gain}
+          |N(X)|-|X|\ge c |X|/b_\ell(|X|)
+          \qquad(0<|X|\le mL/4).
+\end{equation}
+Here is a verification. On the reference pairs draw directed edges
+from each pair to the pairs of the neighbors of its black site. There
+is a loop at every pair. The pairs in the two-layer slabs are indexed
+by $Q$. All horizontal edges of $Q$ can be traversed in either direction.
+Between successive slabs a vertical edge at $x$ has one direction.
+To travel in the reverse direction, take a horizontal step to a neighbor
+of $x$ in $H$, cross there and step back. In the odd case each extra
+pair has an outgoing edge to one site of the last slab and an incoming
+edge from a neighbor of that site. Attach the extra pair as an
+undirected leaf at its outgoing neighbor in $Q$, obtaining a graph
+$\widehat Q$ with at most one new leaf per site.
+For even heights set $\widehat Q=Q$.
+Thus each edge of $\widehat Q$ admits a directed walk of length at
+most three in each direction. The first exiting edges of these walks
+show that $|N(X)|-|X|\ge c|\partial_{\widehat Q}X|$ because the
+degrees are bounded. The same applies to white sites by reversing
+directions.
+
+If $|X|\le |V(\widehat Q)|/2$, either at least $|X|/2$ leaf edges
+cross the cut or both $|X\cap V(Q)|$ and $|V(Q)\setminus X|$
+are at least $|X|/4$. In the latter case apply
+\eqref{grid:product} to the smaller of those two sets. Its size is at
+most $|X|$, so \eqref{grid:gain} follows.
+
+Now fix a matching under consideration and search from a black hole.
+Follow any edge from black to white and only matching edges from white
+to black. Search in reverse from a white hole. An intersection, or an
+edge from a reached black site to a reached white site, gives an
+augmenting path by deleting repetitions from a directed walk. For each
+search retain the reached sites of its starting color, one round per
+two steps. Until a hole of the opposite color is reached, every neighbor
+has a distinct matched partner. Thus a reached set of size $x$ grows
+in a round by at least $cx/b_\ell(x)$ while \eqref{grid:gain} applies.
+This also holds for searches started at any already reached site of the
+starting color. By doubling the size and using \eqref{grid:sum}, a search
+reaches size at least $t$ within $C_0(h+t/m)$ rounds, for
+$1\le t\le\lfloor mL/4\rfloor+1$. Meeting an opposite hole sooner permits immediate augmentation.
+
+\paragraph{Two searches near one end.}
+For $L=O(h)$, grow two searches to more than half the reference pairs.
+They must meet via a reference edge. For larger heights consider a
+black and a white hole at the same end, numbered as the first layer.
+We show that they can be joined in $O(h)$ rounds. All searches used
+in this argument stay within $O(h)$ layers of this end. The threshold
+between the two cases is chosen large enough that they do not reach
+the opposite end.
+
+Take a large constant $K$ and put $r=\lceil 2C_0h\rceil$,
+$t=\lceil Kh\rceil$. Suppose there is no short augmentation, running
+the searches up to round $2t+r$. By round $t$ each has reached at
+least $c_1mt$ sites, for a constant $c_1>0$ independent of $K$.
+Indeed one can use target $\lfloor mt/(2C_0)\rfloor$.
+Each slab contains $m$ sites of a given color. Since a round moves
+at most one slab from a site of that color, each search has a reached
+site in every slab up to $\lfloor c_1t\rfloor$.
+Partition these slabs into disjoint blocks of $2r+1$ successive slabs,
+ignoring any remainder. From a reached site in the middle slab of each
+block, either search reaches at least $mh$ sites within $r$ more rounds,
+all inside the block.
+
+If the searches have no connecting edge, their sets of reference pairs
+are disjoint. Thus from round $t+r$ through round $2t+r$ each block
+has at least $mh$ sites in the black search and at least $mh$ outside
+it. Applied within a block, \eqref{grid:product} gives at least $c_2 m$
+boundary edges there, since $b_{2r+1}(m(2r+1))=O(h)$ by using
+index $J$. The directed walks of length at most three stay in their
+blocks. They force growth by at least $c_3mt/h$ sites per round in
+total, with $c_3$ independent of $K$.
+Over $t$ rounds this exceeds the $m(2t+r+1)$ available sites when
+$K$ is large enough. This proves the asserted local augmentation.
+
+For fixed $E,F$ in \eqref{grid:shift}, delete the stubs. At each end
+there is either no hole or a black and a white hole. Augment at most
+twice as just proved. A perfect matching and the paths determine the
+input. For each path there are at most four choices of starting hole
+and $\exp(O(h))$ choices of steps and stopping time. There are at most
+$(1+m^2)^2$ pairs $E,F$. Since $\log m=O(h)$, this proves the
+bound in Theorem~\ref{grid:thin}.
+
+\paragraph{Cross-sections.}
+For edge expanders, $h=O(\log m)$ directly. For a box $H$ with side
+lengths $s_i$ put $V(r)=\prod_i\min(s_i,r)$. For $1\le x\le m/2$
+take the least integer $r$ with $V(r)\ge2x$. Any $x$-set has at least
+$c x/r$ edges in its boundary. Indeed each site of the set can send
+unit demand to every site of a box of side lengths $\min(s_i,r)$
+containing it, in a fixed order of coordinate changes. At least half
+of this demand exits. Any edge is used by at most $C r V(r)$ paths.
+In the direction $i$ of the edge the endpoints have
+$O(\min(s_i,r)^2)$ choices between them. In each other direction $j$
+one coordinate is fixed and the other has $O(\min(s_j,r))$ choices.
+Thus $p_j=O(r)$ for $x=\min(2^j,\lfloor m/2\rfloor)$.
+Grouping these radii by powers of two gives $h=O(\max_i s_i)$,
+since $V(2r)/V(r)$ is bounded in fixed dimension.
+Take the longest side of the original box as the height. If its
+cross-section has only one vertex, the graph is an even path and the
+pair ratio is at most one. This proves the remaining assertions.
+
+\subsection{A sharp obstruction for induced subgraphs of grids}\label{grid:barrier}
+
+A rectangular box has a balanced or nearly balanced cross-section.
+Suppose a cross-section satisfies the pair bound of Kenyon, Randall
+and Sinclair, and every edge is in a positive fraction of its perfect
+matchings. The cylinder can still have an exponential ratio.
+For exponential examples among general bipartite graphs see
+\cite[discussion following Corollary~3.7]{js}.
+
+For a graph $D$ write $Z(D)$ for the sum of the weights of its perfect
+matchings, with unit edge weights unless specified. Put
+$C_D(S)=Z(D-S)/Z(D)$ when $Z(D)>0$. Write $C_D(u,v)$ for a pair,
+setting $C_D(u,u)=0$.
+
+\begin{theorem}\label{grid:barrier-thm}
+There are constants $b,c>0$ and connected planar bipartite graphs
+$H_n$ of order $\Theta(n)$ for even $n$, with perfect matchings,
+such that
+\begin{align*}
+  b\le C_{H_n}(x,y)\le 1
+    &\qquad\text{for every pair of opposite colors},\\
+  \max_{u,v} C_{H_n\square P_n}(u,v)&\ge b\exp(cn).
+\end{align*}
+The $H_n$ are induced subgraphs of a fixed-dimensional grid, with
+all but one coordinate of bounded range. In particular their degrees
+are bounded, every edge of $H_n$ lies in a fixed positive fraction of
+its perfect matchings, and $R(H_n)=\Theta(n^2)$.
+\end{theorem}
+
+Here $h=\Theta(n)$, so the exponential order in
+Theorem~\ref{grid:thin} is sharp for general cylinders. The example
+uses missing sites within a box. It leaves open the question with
+every site of a rectangular box present.
+
+\paragraph{Switching estimates.}
+For a subgraph induced by a vertex set $S$ with $Z(S)>0$, and
+$u\in S$, the Simon--Lieb inequality gives
+\begin{equation}\label{grid:sl}
+ C_D(u,v)\le
+ \mathbf 1_{\{v\in S\}} C_S(u,v)
+   +\sum_{a\in S,\,b\notin S,\,a\sim b} C_S(u,a) C_D(b,v)
+\end{equation}
+at unit weights. The first term is zero outside $S$.
+When $u,v\in S$ we use also
+\begin{equation}\label{grid:sl-back}
+ C_S(u,v)\le C_D(u,v)+
+     \sum_{a\in S,\,b\notin S,\,a\sim b} C_D(u,b)C_S(a,v).
+\end{equation}
+For \eqref{grid:sl} see Heeney, Lis, Ryan and Ueltschi
+\cite[Theorem~2.1(b) and Remark~2.2, (2.4) and (2.5)]{grid:hlru}.
+Overlay a matching of $D$ with holes $u,v$ and a perfect matching
+of $S$ and exchange along the path from $u$ until $v$ or the first
+exit edge $(a,b)$. At an exit discard the edge, leaving holes $u,a$
+in $S$ and $b,v$ in $D$. For \eqref{grid:sl-back} start with the
+holes in $S$ instead. Both exchanges are reversible given the exit
+edge when one occurs. Also, for any set of holes $A$,
+\begin{equation}\label{grid:pairings}
+ C_D(A)\le\sum_{\pi}\prod_{uv\in\pi}C_D(u,v)
+\end{equation}
+with the sum over pairings of $A$. This is the iteration with a
+singleton of \cite[Lemma~3.1]{grid:hlru}. In an overlay with a perfect
+matching, exchange on the path from a fixed hole to its mate.
+
+\paragraph{A weighted ladder.}
+A column has two vertices of opposite colors, one on each rail.
+Take an interval of integer columns with nonnegative edge weights
+invariant under the interchange of the rails. Only edges joining
+opposite colors are allowed. Assume edge weights at column distance
+$l$ are at most $K e^{-\tau l}$, and weights of rungs joining the
+vertices of a column are at least $c_0>0$.
+We will use constants uniform over all interval lengths.
+
+\begin{lemma}\label{grid:ladder}
+For some integer $s$ depending only on $K,\tau,c_0$, suppose also
+that every opposite-color pair at column distance at most $s$
+has weight at least $c_s>0$. Then this weighted graph $J$ satisfies
+\[
+ C_J(u,v)\le K' e^{-\tau' l}
+\]
+for pairs at distance $l$ in the column coordinate, with
+$K',\tau'>0$ depending only on the stated bounds.
+\end{lemma}
+
+\begin{proof}
+Write $\sigma$ for the rail interchange. The switch of
+\cite[proof of Theorem~2]{krs} gives
+$C_J(A)\le c_0^{-|A|/2}$ for every set $A$.
+Indeed, overlay matchings with holes $A$ and $\sigma A$ and add
+the rung at each hole in $A$, twice on a column with two holes.
+Every component is an even cycle, counting doubled edges.
+Recolor cycles with added edges to alternate, choosing a fixed
+convention, to obtain two perfect matchings. Given $A$, the added
+rungs can be removed unambiguously. The original colors on the
+resulting paths are forced by the holes. Comparing weights proves
+the bound.
+
+For two holes in different columns, their rungs must belong to the
+same cycle. Otherwise a path after removal of a single rung would
+have endpoints of opposite colors in the graph and incident edges
+from different matchings, which would require even length.
+Thus for the union of two independent random perfect matchings,
+each sampled proportionally to its weight,
+\begin{equation}\label{grid:joined}
+ c_0^2 C_J(u,v)^2\le
+   \Pr(\text{some component joins the two columns}).
+\end{equation}
+
+Pack $m=\lfloor(l-1)/(2s)\rfloor$ consecutive disjoint intervals of
+$2s$ columns strictly between these columns. Call an interval bad
+if an edge of length greater than $s$ in either matching spans any
+part of it, counting the whole interval between the edge endpoints.
+For a specified list of distinct edges labeled by their matching,
+the probability of their simultaneous presence is at most
+$\prod_e (K/c_0)e^{-\tau l_e}$ by the bound for $C_J(A)$ applied to
+the endpoints within each matching. Let $B$ be the number of bad intervals.
+An edge of length $j>s$ contributes to at most $2+j/s$ of them,
+and there are at most $8(2sm+j+1)$ candidate labeled edges of this
+length meeting the union. For $m\ge1$, by expanding a product of
+exponentials of the edge indicators,
+\[
+ \log\mathbb E e^B
+ \le\sum_{j>s} 8(2sm+j+1)(K/c_0)e^{-\tau j} e^{2+j/s}
+ \le m/4
+\]
+for a sufficiently large fixed $s$. Hence $\Pr(B>m/2)\le e^{-m/4}$.
+
+Condition first on all the occupied edges of length greater than $s$,
+then on every occupied edge outside the interiors of the good
+intervals, including edges with just one endpoint inside.
+The remaining choices are independent across the good intervals and
+the two matchings. In each matching the remaining vertices in each
+half of a good interval are balanced. Indeed the prefix strictly
+before the interval is balanced and all its exiting edges end in
+the first half. The suffix gives the same conclusion for the second.
+Thus each half can be matched internally with edges of length at
+most $s$, of weights at least $c_s$. The conditional probability
+of this choice is bounded below by a positive constant since $s$
+is fixed and all weights are bounded above. With conditional
+probability at least some $\delta>0$ neither matching crosses the
+middle of the interval. The right side of \eqref{grid:joined} is
+therefore at most $e^{-m/4}+(1-\delta)^{m/2}$. This proves the
+lemma, enlarging $K'$ to include bounded distances.
+\end{proof}
+
+\paragraph{Parallel copies.}
+Let $D_r$ be a bipartite graph with two designated vertices $a,b$
+of opposite colors interchanged by an automorphism. Write
+$D_r[L]=D_r\square P_L$ for positive even $L$ and call the last
+coordinate height. Denote a vertex at height $i$ by $a_i$, and
+similarly for other sites. Assume that, for all sufficiently large $r$,
+the correlations on $\{a,b\}\times [L]$ are bounded by
+$K e^{-\tau |i-j|}$, where $K,\tau>0$ are independent of $r,L$.
+Assume further that for each fixed $s$ the correlations for
+opposite colors and $|i-j|\le s$ are bounded below by some
+$c_s>0$ for all $L$ and all sufficiently large $r$ depending on $s$.
+
+Form $P(D_r,r)$ from $r$ disjoint copies of $D_r$ by adding vertices
+$x,y$ and joining $x$ to $a$ and $y$ to $b$ in each copy.
+For matrices on sites with a height coordinate put
+\[
+ \|A\|_\eta=\max_u\sum_v e^{\eta|i(u)-i(v)|}|A_{uv}|.
+\]
+This norm is submultiplicative by the triangle inequality.
+A restriction to specified row and column sets will be understood
+when indicated.
+
+\begin{lemma}\label{grid:parallel}
+For some $\eta>0$ the matrix of correlations of $P(D_r,r)[L]$
+on $\{x,y\}\times [L]$ has $\|\cdot\|_\eta=O(1/r)$, uniformly in
+even $L$.
+\end{lemma}
+
+\begin{proof}
+Let $I$ be an interval in $[L]$, of length $d$. Let $S$ contain
+every copy of $D_r[L]$, together with the rail sites
+$\{x,y\}\times I$. For a rail site $u$ write $u^*$ for the site
+of the corresponding attachment in $D_r[L]$.
+On the rail sites of $S$ take the auxiliary graph $J$ with weights
+\[
+ w(u,v)=C_{D_r[L]}(u^*,v^*)+
+             r^{-1}\mathbf 1_{\{u,v\ \mathrm{consecutive\ on\ one\ rail}\}} .
+\]
+The assumptions imply the hypotheses of Lemma~\ref{grid:ladder}
+uniformly for all sufficiently large $r$. In particular the rung
+lower bound can be fixed before choosing $s$.
+
+Writing $Z_0=Z(D_r[L])$, for $r\ge d$ one has
+\[
+ (1-d/r)^d r^d Z(J)
+   \le Z(S)/Z_0^r\le r^d Z(J).
+\]
+Indeed, choose the direct rail edges of a matching. Each remaining
+rail site is matched into a copy. In each copy apply
+\eqref{grid:pairings} to the sites so removed. Summing over the
+copies for each pair gives $r C_{D_r[L]}(u^*,v^*)$, which together
+with the direct rail choice yields the upper bound.
+For the lower bound use different copies for all the pairs assigned
+to copies. This retains a fraction at least $(1-d/r)^d$ of each
+such term, and the count with distinct copies is exact.
+
+If $r\ge 2d^2$, deleting two rail sites $u,v$ gives by the same
+upper bound
+\begin{equation}\label{grid:local}
+ C_S(u,v)\le (2/r) C_J(u,v).
+\end{equation}
+If $h$ is an attachment site in one fixed copy at a height outside $I$,
+pair its deletion with one of the removed sites in that same copy.
+Thus for the corresponding site $h^*$ of $D_r[L]$,
+\begin{equation}\label{grid:outside}
+ C_S(u,h)\le (2/r)\sum_{z\in V(J)}
+                  C_J(u,z) C_{D_r[L]}(z^*,h^*).
+\end{equation}
+In fact the remaining $2d-2$ rail sites contribute at most
+$r^{d-1}Z(J-\{u,z\})$ after division by $Z_0^r$.
+
+Choose $2\eta<\min(\tau,\tau')$ with $\eta>0$, using
+Lemma~\ref{grid:ladder}. Center $I$ on $i(u)$ with radius $M$,
+truncating at the ends. Let $Q$ be the norm at $\eta$ in the
+statement. Apply \eqref{grid:sl} with this $S$ and sum over rail
+targets with the exponential weight. By \eqref{grid:local} the
+direct term is $O(1/r)$ and the exits along the rails contribute
+$O(Q/r)$. Every other exit goes from a copy to a rail site at the
+same height outside $I$. Summing \eqref{grid:outside} over the
+copies cancels the factor $1/r$. The sum at exponent $2\eta$ is
+bounded by a constant by submultiplicativity, since both
+correlation matrices in \eqref{grid:outside} have bounded norms
+at $2\eta$. Restricting to heights outside $I$ and using exponent
+$\eta$ saves a factor $e^{-\eta M}$. Consequently
+\[
+ Q\le O(1/r)+\big(O(1/r)+O(e^{-\eta M})\big)Q
+\]
+with constants independent of $M,r,L$ provided $r\ge 2(2M+1)^2$
+and the ladder estimates apply. Fix $M$ sufficiently large and then
+take $r$ sufficiently large to prove the lemma.
+\end{proof}
+
+\paragraph{A block with equal counts before and after deleting its ends.}
+In the next construction all edges have weight one. Both $P_4$
+and $P_6$ as constant families satisfy the upper and lower hypotheses
+before Lemma~\ref{grid:parallel}, even on their full sets of sites.
+The upper bound follows from \eqref{grid:insert} and
+$\lambda_1<\lambda_0$. For the lower bound take a segment of
+consecutive heights covering the pair, starting at an odd height and
+ending at an even one, of length at most $s+3$.
+The rectangle on this segment has a Hamiltonian cycle. One can
+traverse the rows alternately from left to right and back, reserving
+the first column for the return. Removing the opposite-colored pair
+from the cycle leaves even paths. The two remaining rectangles
+outside the segment have even heights and can be matched independently.
+Their counts and the full count are comparable to the respective
+powers of $\lambda_0$, including height zero, giving the lower bound.
+
+Let $W_r=P(P_4,r)$, using the two endpoints of $P_4$.
+Thus $W_r$ consists of $r$ paths of length five with common ends.
+Take a path $P_6$ in its natural order, and link its first and last
+vertices by one edge each to the respective ends of $W_r$.
+Call the result $D_r$, with designated vertices 2 and 5 of the
+$P_6$. The matrix of correlations within $P_6[L]$ changes in
+$\|\cdot\|_\eta$ by $O(1/r)$ upon this attachment, for some $\eta>0$.
+Here are details of this assertion. In $D_r[L]$ let $A$ comprise
+the sites of $P_6[L]$, and let $B$ comprise just the end columns of
+$W_r[L]$. Denote the correlation matrices within the separate
+graphs on these sites by $U,V$, and the blocks after joining by
+$C_{AA},C_{BA},C_{AB}$. Let $E$ be the $A$-by-$B$ matrix of links.
+Then \eqref{grid:sl} gives entrywise
+\[
+ C_{AA}\le U+UEC_{BA},\qquad
+ C_{BA}\le VE^{\mathsf T} C_{AA}.
+\]
+In the second inequality use all of $W_r[L]$ for the switching.
+Both $E$ and its transpose have norm one. Choose $\eta>0$ small
+enough that $\|U\|_\eta=O(1)$ and $\|V\|_\eta=O(1/r)$, the latter
+by Lemma~\ref{grid:parallel}. Thus $\|C_{AA}\|_\eta=O(1)$ and
+$\|C_{BA}\|_\eta=O(1/r)$. The reverse bound
+$U\le C_{AA}+C_{AB}E^{\mathsf T}U$ from \eqref{grid:sl-back},
+transposed, gives the asserted estimate. In particular $D_r$
+satisfies both hypotheses before Lemma~\ref{grid:parallel},
+and reflection interchanges its designated sites.
+
+Take $F_r=P(D_r,r+1)$ with ends $x,y$. By
+Lemma~\ref{grid:parallel}, with the index shifted by one, the
+correlation matrix in $F_r[L]$ on its end columns has norm $O(1/r)$
+at some fixed exponent $\eta>0$. On the cross-section itself one has
+\begin{equation}\label{grid:static}
+ Z(F_r)=Z(F_r-\{x,y\})=(r+1)^{r+1}.
+\end{equation}
+Indeed, $W_r$ has $r$ perfect matchings, according to which path
+covers both ends, and one after their deletion. Thus $D_r$ has $r+1$
+perfect matchings, of which one uses the links to $W_r$.
+After deleting sites 2 and 5 there is just one, using both links.
+The ends $x,y$ of $F_r$ must use the same copy of $D_r$ by balance
+in each copy, which gives \eqref{grid:static}.
+Every edge of $F_r$ occurs in a perfect matching for $r\ge2$.
+In fact every edge of $W_r$ occurs by choosing a path through
+the ends or choosing a different path. In $D_r$ either parity of
+edges of the $P_6$ is used according to whether the links are used.
+Any copy of $D_r$ can be left intact, and any copy can be chosen to
+cover $x,y$.
+
+\paragraph{Proof of Theorem~\ref{grid:barrier-thm}.}
+Take two copies of the star $U=K_{1,r}$ with their leaves in opposite
+color classes. Link corresponding leaves by disjoint chains, each
+consisting of $n$ blocks $F_r$. Join $y$ in each block by one edge
+to $x$ in the next, and use one edge from each leaf to the exposed
+end of its chain. This defines $H_n$. The constant $r\ge2$ will be
+fixed independently of $n$.
+
+In a perfect matching each chain uses all its linking edges or
+none, by balance in each block. Exactly one chain has unused links.
+Writing $z=Z(F_r)$, \eqref{grid:static} gives $Z(H_n)=r z^{rn}$.
+All edges are in perfect matchings. Hence any two opposite-colored
+vertices may be deleted leaving a perfect matching.
+Indeed, contract a fixed perfect matching and direct other edges
+from the pair containing their black endpoint to that containing
+their white endpoint. Every arc belongs to a directed cycle, by
+comparison with a matching containing the edge. Connectivity gives
+strong connectivity, so an alternating path starting and ending
+with matched edges joins the two vertices. Flipping along it after
+deleting the endpoints gives the required matching.
+Each block containing no deletion contributes $z$ to such a count,
+since its linking edges must be both used or both unused.
+Retaining just one feasible pattern of links gives the lower bound
+$C_{H_n}(x',y')\ge1/(rz^2)$ for every opposite-colored pair.
+
+\paragraph{The upper bound one.}
+Replacing a unit edge by an odd path preserves the perfect matching
+count and preserves the property $C(u,v)\le1$ for all pairs.
+Indeed, matching the path interior models the choice of the edge.
+If just one of the holes is interior to the path, parity forces a
+particular endpoint to match into the path. This is equivalent to
+a hole at that endpoint in the original graph, or gives zero if that
+endpoint is unavailable. For two interior holes of opposite colors,
+parity forces both endpoints into the path or neither. Thus the
+count is the number of original perfect matchings containing or
+avoiding the edge.
+
+First collapse the interior of each $F_r$ to a single edge $xy$,
+keeping its ends. Denote this graph by $B$. It consists of $r$ paths
+of length $2n+3$ between the star centers. Thus it has the pair
+bound one by odd subdivision of parallel edges. Each collapsed edge
+has probability $1/r$, since it is used precisely on the path
+matching the two centers. Replacing these edges by their blocks
+multiplies perfect matching counts by $z$ per block, including for
+any holes on the vertices of $B$, by \eqref{grid:static}.
+
+To treat other holes, first use $r$ parallel unit edges between
+the ends of each $W_r$ in place of its paths. It suffices to prove
+the bound here, by odd subdivision. Now each $D_r$ is an eight-cycle
+with one edge of multiplicity $r$, and $Z(D_r)=r+1$.
+Deleting any nonempty set in this cycle leaves at most $r$ perfect
+matchings, by the forced matchings on paths.
+If one hole lies inside such a copy and the other lies outside it,
+balance forces a link to the block end of the same color as the
+hole. Thus this hole projects to that end in $B$ with a factor of
+at most $r/(r+1)$ in the ratio, by deleting the hole and the site
+of the forced link in the copy. If the other hole also lies in a
+copy, the same reasoning applies to it. The unused copies contribute
+their full counts at blocks with projected holes.
+
+For both holes in one copy, let $p_0$ be the perfect matching count
+in that copy with these holes, and $p_1$ the count if its sites
+2 and 5 are also reserved for the links to the block ends. Set
+$p_1=0$ in case of overlap. Then $p_0,p_1\le r$ by the cycle
+description. When the collapsed edge is unused, the local ratio is
+$p_0/(r+1)$. When it is used, there are $r$ unaffected copies that
+can cover its ends, each contributing a factor $p_0/(r+1)$ relative
+to its own count without holes. Choosing the affected copy instead
+gives the factor $p_1$, since deleting sites 2 and 5 alone leaves
+one matching. The local ratio in the used case is therefore
+\[
+ \frac{r}{r+1}\frac{p_0}{r+1}+\frac{p_1}{r+1}.
+\]
+Averaging over the collapsed edge with probability $1/r$ gives
+an upper bound $(r/(r+1))(1+1/r)=1$.
+
+\paragraph{Geometry.}
+The order of $H_n$ is $\Theta(n)$, and $h=\Theta(n)$ follows by
+cutting each chain at the middle for the lower bound and using
+$p_j\le 2^j$ for the upper bound. The graph is planar by series and
+parallel composition. For an induced grid embedding write sites as
+$(t,z')$, where $t$ is longitudinal and $z'$ is a transverse vector.
+Use distinct transverse coordinate unit vectors $e_i$ for the $r$
+chains, $f_{j,k}$ for $1\le j\le r+1$ and $k=0,1$, and $g_l$ for
+$1\le l\le r$. Place the stars at $t=0,4n+1$ with centers of offset
+zero and leaves of offsets $e_i$. In chain $i$ and block
+$a=0,\ldots,n-1$, use $t=4a+1,\ldots,4a+4$. Call the first and last
+of these positions the ends. Put $x,y$ at the ends with offset $e_i$.
+For copy $j$ of $D_r$ let $f=f_{j,a\bmod 2}$. Use offsets
+\[
+\begin{array}{c|l}
+ e_i+f & \text{all four positions, sites 2 through 5 of }P_6\\
+ e_i+2f & \text{ends, sites 1 and 6 of }P_6\\
+ e_i+3f & \text{ends, the ends of } W_r\\
+ e_i+3f+g_l & \text{all four positions, interior of path }l\text{ in }W_r .
+\end{array}
+\]
+Within a block the unit distances give exactly its edges.
+The alternation of $f$ ensures that consecutive blocks meet by just
+the link. All transverse coordinates are in $\{0,1,2,3\}$.
+
+\paragraph{Star transfer rates.}
+For $X=U[n]$ use the rates $\lambda_q$ of $U$ with the leaves in
+the larger class. Complementing the column index turns the
+charge-$q$ transfer into the identity with an off-diagonal block.
+Its rows correspond to $q$ leaves without the center and its columns
+to $q+1$ leaves with the center. The entries are incidences of the
+two leaf sets under inclusion. Indeed, a layer uses at most one
+horizontal edge. The row and column sums of the incidence block
+are $r-q$ and $q+1$, so its norm is $\sqrt{(r-q)(q+1)}$ by
+Cauchy--Schwarz with equality on constant vectors. Thus
+\[
+ \sqrt{(r-q)(q+1)}\le\lambda_q\le 1+\sqrt{(r-q)(q+1)}
+      \qquad(-1\le q\le r),
+\]
+with just the identity at the extreme charges.
+For $k=\lfloor r/2\rfloor$ let $A_0$ consist of the first and
+last sites on each of $k$ fixed leaf columns. By primitivity in
+charge $k$, for some $a_r>0$,
+\begin{equation}\label{grid:star-gain}
+ C_X(A_0)\ge a_r(\lambda_k/\lambda_0)^n,
+       \qquad \lambda_k/\lambda_0\ge\frac{r}{2(1+\sqrt r)} .
+\end{equation}
+Indeed, the numerator is the diagonal entry of $T^n$ indexed by
+this set of $k$ leaves.
+
+Fix $1<\beta<e^\eta$ with $\eta$ the exponent for $F_r$ above,
+and put $B_\beta=\sup_{j\ge0}2\sqrt{1+j}\,\beta^{-j}<\infty$.
+For any balanced set $A$ of holes in the leaf columns let $d(A)$
+be the minimum sum of absolute height differences over pairings
+of its two colors. Then
+\begin{equation}\label{grid:star-cost}
+ C_X(A)\le b_r B_\beta^n \beta^{d(A)}
+\end{equation}
+with $b_r$ independent of $n$.
+In \eqref{grid:insert} each layer contributes a copy of $T$
+followed by its hole insertions in the left-to-right product.
+A hole changes the charge by its site sign up to a common sign,
+reversed by each later transfer. The resulting shift at a cut is,
+up to sign, the checkerboard imbalance $j$ of the holes below the
+cut. The charge is within $|j|$ of $0$ or $r-1$. By symmetry of
+the rates the next transfer therefore has norm at most
+$2\lambda_0\sqrt{1+|j|}\le\lambda_0B_\beta\beta^{|j|}$.
+At least $|j|$ pairs in any pairing cross that cut, so the sum
+of these absolute imbalances is at most $d(A)$. The perfect
+matching count is at least $b_r^{-1}\lambda_0^n$.
+
+\paragraph{Joining the stars.}
+Let $Y$ be the product of the disjoint union of the $r$ chains
+with $P_n$, omitting the links to the stars. Call its $2rn$ sites
+adjacent to the stars in the cylinder terminals. For terminals
+$u,v$ at heights $i,j$, put $w(u,v)=\beta^{|i-j|}$ if they are
+at the same end of the chains and $w(u,v)=\beta^n$ otherwise.
+For all sufficiently large $r$ the end correlation matrix of
+$F_r[n]$ has norm at most $\epsilon=K_1/r$ at exponent $\log\beta$,
+where $K_1$ is independent of $r,n$. Then
+\begin{equation}\label{grid:small-chain}
+  \sum_{v\ \mathrm{terminal}} w(u,v) C_Y(u,v)\le 3\epsilon .
+\end{equation}
+To see this, iterate \eqref{grid:sl} with the current block
+$F_r[n]$ for $S$. Each linking step preserves height, and the
+weighted row sum through the block is at most $\epsilon$ over
+both end columns together. Summing the resulting walks of $k'$
+linking steps, including returns, therefore costs at most
+$\epsilon^{k'+1}$ with the height weight $\beta^{|i-j|}$ by
+submultiplicativity. The remainder tends to zero since the
+correlations at fixed $r,n$ are finite. A walk to the other end
+requires at least $n-1$ linking steps, so the left side is at most
+\[
+ \frac{\epsilon}{1-\epsilon}(1+\beta^n\epsilon^{n-1})
+ \le 3\epsilon
+\]
+for all $n\ge2$ and sufficiently large $r$.
+
+Expand the perfect matching count of $G=H_n\square P_n$ by the
+terminal set $S$ using links to the two stars. The corresponding
+holes $A,A'$ in the stars must each be balanced. For every pairing
+$\pi$ of $S$ into opposite colors,
+\[
+ \beta^{d(A)+d(A')}\le\prod_{uv\in\pi}w(u,v).
+\]
+Indeed, pairs at one end project to valid pairs in one star.
+The remaining holes are balanced separately on the two ends and
+can be paired locally at cost at most $n$ per pair. Their total
+number of pairs equals the number of pairs joining the ends in
+$\pi$. By \eqref{grid:pairings}, \eqref{grid:star-cost} and
+\eqref{grid:small-chain},
+\[
+ \frac{Z(G)}{Z(X)^2 Z(Y)}
+ \le b_r^2 B_\beta^{2n}
+       \sum_{S,\pi}\prod_{uv\in\pi} w(u,v) C_Y(u,v)
+ \le b_r^2 B_\beta^{2n} e^{3nK_1}.
+\]
+For the last step drop disjointness by expanding the exponential
+of the sum of the pair weights over the $rn$ black terminals and
+all white terminals.
+
+Delete the holes of \eqref{grid:star-gain} on each star, giving a
+set $A_*$ of $4k$ holes. Using no links to the stars gives
+\[
+ C_G(A_*)\ge(a_r/b_r)^2
+     \left(\frac{(\lambda_k/\lambda_0)^2}
+                 {B_\beta^2 e^{3K_1}}\right)^n.
+\]
+Fix $r$ sufficiently large that the base exceeds one.
+There are at most $(2k)!$ opposite-color pairings of $A_*$, so
+\eqref{grid:pairings} gives a single pair with the claimed
+exponential lower bound. \hfill$\square$
+
+\subsection{An odd slab over an induced strip}\label{grid:odd}
+
+Even thickness in Theorem~\ref{grid:short} is essential even for
+a base induced in a strip of the ordinary square grid. For a graph
+$D$ with $Z(D)>0$ perfect matchings, put
+$C_D(u,v)=Z(D-\{u,v\})/Z(D)$ for distinct $u,v$.
+
+\begin{theorem}\label{grid:odd-thm}
+There are connected induced subgraphs $H_n$ of
+$P_{12n+3}\square P_7$ of maximum degree three such that
+\[
+ \frac1{16}\le C_{H_n}(x,y)\le1
+      \quad\text{for every pair of opposite colors},\qquad
+ \max_{u,v} C_{H_n\square P_3}(u,v)\ge c\,(101/100)^n
+\]
+for an absolute $c>0$.
+\end{theorem}
+
+\begin{proof}
+A row consists of $n$ repetitions of $C_{10},C_{14}$ in this order.
+Realize $C_{2a}$ as the boundary of a rectangle of horizontal
+length $a-2$ and vertical length two, in grid steps.
+Its left and right contacts are the midpoints of the vertical sides.
+Leave a single column between successive rectangles and put one
+vertex there joining their contacts. Take identical rows on the
+horizontal lines of ordinates $0$ and $4$. The extreme contacts
+are at abscissae $0$ and $12n-2$. At each end join the contacts
+of the rows by a path going two steps out, four steps vertically
+and two steps back. This gives the stated induced subgraph.
+
+There are $m=4n$ cycles arranged in a ring. The links between them
+have one or seven internal vertices. With no deletion each link
+uses exactly one contact and each cycle supplies either both contacts
+or neither. The two patterns alternate around the ring.
+A cycle supplying neither contact has two internal matchings.
+A cycle supplying both has one since its contacts are antipodal
+at odd distance. Thus $Z(H_n)=2^{m/2+1}$. Every edge occurs in
+a perfect matching. Hence any opposite pair can be deleted leaving
+a perfect matching. Indeed, orient matched edges of a fixed perfect
+matching from white to black and the rest from black to white.
+Every unmatched edge is on an alternating cycle by comparison with
+a perfect matching containing it. Every matched edge is on such
+a cycle as well, since minimum degree is two. Connectivity then
+gives a directed path from the white site to the black one.
+Exchanging along this path leaves the two sites free.
+
+After deleting two sites, parity still determines the outgoing
+contact bit of each cycle or link given its incoming bit.
+Thus at most two patterns are possible. The number $r$ of contacts
+matched into links is between $m-2$ and $m+2$. Let $u$ count
+intact cycles supplying neither contact. Then
+$2(m-u-2)\le r\le 2(m-u)$. Each feasible pattern contributes
+$2^u$, since all other pieces consist of paths after the prescribed
+deletions and contact choices. Consequently $m/2-3\le u\le m/2+1$.
+Equality in the upper bound forces $r=m-2$, so each of the two
+deletions is internal to a different link and each of these links
+uses neither contact. That pins the pattern uniquely.
+This proves the pair bounds on $H_n$.
+
+For the product with $P_3$, use subsets of $[3]$ at a cut across
+a link. Give state $S$ charge
+$|S\cap\{1,3\}|-|S\cap\{2\}|$. Let $L$ be the transfer of a single
+link vertex, the matrix $T$ of \S\ref{grid:section} for $H=P_3$.
+Let $A_a(S,T)$ count perfect matchings of $C_{2a}\square P_3$
+after removing the levels $S,T$ at left and right contacts.
+A cycle preserves charge and $L$ sends $q$ to $1-q$.
+The transfer of a row is
+\[
+  B_n=M^{n-1} A_5 L A_7,\qquad M=A_5 L A_7 L .
+\]
+All entries refer to fixed incoming and outgoing subsets.
+
+Here are the small matrices determining the growth rates of $M$.
+On vectors invariant under reflection of $P_3$, use the orbits
+$(\varnothing,\{\{1,2\},\{2,3\}\})$ in charge zero and
+$(\{\{1\},\{3\}\},[3])$ in charge one, with singleton orbits
+represented by their state. Take row sums over each target orbit.
+The blocks of $L$ from zero to one and back are respectively
+\[
+ \begin{pmatrix}2&1\\1&0\end{pmatrix},\qquad
+ \begin{pmatrix}1&1\\1&0\end{pmatrix}.
+\]
+For $A_a$ the blocks in charges $0,1,-1,2$ are
+\[
+\begin{array}{c|cccc}
+ a&0&1&-1&2\\ \hline
+5&\begin{pmatrix}1452&836\\418&242\end{pmatrix}&
+\begin{pmatrix}746&209\\418&121\end{pmatrix}&144&22\\[4pt]
+7&\begin{pmatrix}20172&11644\\5822&3362\end{pmatrix}&
+\begin{pmatrix}10166&2911\\5822&1681\end{pmatrix}&1764&82
+\end{array}
+\]
+To reproduce these integers, label the cycle $0,\ldots,2a-1$
+with contacts $0,a$. Start with the undeleted sites $U$.
+Compute $f(\varnothing)=1$ and
+$f(U)=\sum_{z\in U,\,z\sim x} f(U\setminus\{x,z\})$ for
+the lexicographically first $x\in U$.
+
+Averaging a nonnegative Perron vector with its reflection
+preserves a nonzero vector, so these blocks give the full spectral
+radii in each charge. For charges zero and one the trace and
+determinant of the reduced $M$ are
+\[
+ (73194880,273370944),\qquad (74149320,78105984).
+\]
+The larger roots $\lambda_0,\lambda_1$ therefore satisfy
+$73194876<\lambda_0<73194877$ and
+$74149318<\lambda_1<74149319$.
+The other charges have rates $144\cdot82$ and $22\cdot1764$.
+The two large reduced blocks are positive. Thus every entry of
+$B_n$ starting in charge $q=0,1$ is $O(\lambda_q^n)$ by row sums.
+In particular
+$B_n(\{1\},\varnothing)=\Theta(\lambda_1^n)$, since the
+terminal column receives a positive contribution in that block.
+
+The full perfect matching count is
+$\operatorname{tr}(B_n L^7 B_n^{\mathsf T} L^7)$.
+The two rows read from left to right have complementary initial
+charges, since the left link swaps them. Therefore this count is
+$O((\lambda_0\lambda_1)^n)$.
+Delete level one at the middle vertex of the left link and level
+two at the middle vertex of the right link.
+Both rows can use initial state $\{1\}$ and terminal state
+$\varnothing$. Indeed on the left $P_7\square P_3$ the sites
+at positions $1,4,7$ on level one are removed. Pair the others
+on that level consecutively and match levels two and three together.
+On the right only position four on level two is removed.
+Join position four on levels one and three to positions three and
+five respectively, leaving two $3$ by $3$ squares missing a corner.
+Thus the numerator is at least $B_n(\{1\},\varnothing)^2$.
+Since $\lambda_1/\lambda_0>101/100$, the claim follows.
+\end{proof}
+
+\section{Scope of the formal statements}\label{scope}
+
+The companion Lean project works with finite sets of unordered
+edges of size two and positive real weights. It proves
+Theorem~\ref{main} with $R\le N^2 M$ as the counting estimate
+and with the larger base
+\[
+  1+m(3K^2N^{10}+2K)
+\]
+in place of $\scal$. This version bounds the error per step in
+Lemma~\ref{move} by $N^2U_S$, counts ordered endpoint and partner
+quadruples and charges at most $m$ surplus components per pair
+in Lemma~\ref{surplus}. The sharpened accounting
+\eqref{charge} is a manuscript argument. The comparison of
+heights by integer scores, including the cofactor bound, is
+formalized.
+
+The bipartite statements include the product bound, the volume
+identity and the estimate $2|H|\,|H'|(1+4mK)^{q-1}$ for either
+distinct heights or orbit representatives on one side. In the
+examples the formal statements give the unit-weight joining and
+extension estimates in \eqref{double}, the terminal counts in
+\eqref{amp}, and lower bounds for $R$ in terms of these counts.
+The band averaging in \eqref{bip-band}, the constructions and
+their asymptotic consequences, and the cylinder theorems are
+proved in this manuscript. The accompanying finite checks use
+integer or rational arithmetic.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{js}
+M.~Jerrum and A.~Sinclair.
+Approximating the permanent.
+\emph{SIAM Journal on Computing} \textbf{18} (1989), 1149--1178.
+\doi{10.1137/0218077}.
+
+\bibitem{krs}
+C.~Kenyon, D.~Randall and A.~Sinclair.
+Approximating the number of monomer-dimer coverings of a lattice.
+\emph{Journal of Statistical Physics} \textbf{83} (1996), 637--659.
+\doi{10.1007/BF02183743}.
+\href{https://people.eecs.berkeley.edu/~sinclair/grids.pdf}{Author version}.
+
+\bibitem{cs}
+P.~Csikv\'ari.
+Matchings in vertex-transitive bipartite graphs.
+\emph{Israel Journal of Mathematics} \textbf{215}
+(2016), 99--134. \doi{10.1007/s11856-016-1375-9}.
+\arx{1407.5409}.
+
+\bibitem{acfk}
+M.~Ab\'ert, P.~Csikv\'ari, P.~E. Frenkel and G.~Kun.
+Matchings in Benjamini--Schramm convergent graph sequences.
+\emph{Transactions of the American Mathematical Society}
+\textbf{368} (2016), 4197--4218. \doi{10.1090/tran/6464}.
+\arx{1405.3271}.
+
+\bibitem{enog}
+F.~Ebrahimnejad, A.~Nagda and S.~Oveis Gharan.
+Counting and sampling perfect matchings in regular expanding
+non-bipartite graphs.
+\emph{ITCS 2022}, LIPIcs \textbf{215}, 61:1--61:12.
+\doi{10.4230/LIPIcs.ITCS.2022.61}.
+
+\bibitem{grid:sal}
+N.~C.~Saldanha.
+Domino tilings of cylinders: the domino group and connected components
+under flips.
+\emph{Indiana Univ. Math. J.} 71 (2022), 965--1002.
+\doi{10.1512/iumj.2022.71.8880}.
+\arx{1912.12102v2}.
+
+\bibitem{grid:twist}
+N.~C.~Saldanha.
+Domino tilings of cylinders: connected components under flips and
+normal distribution of the twist.
+\emph{Electron. J. Combin.} 28 (2021).
+\doi{10.37236/9779}.
+\arx{2007.09500v3}.
+
+\bibitem{grid:ks}
+C.~J.~Klivans and N.~C.~Saldanha.
+Domino tilings and flips in dimensions 4 and higher.
+\emph{Algebr. Comb.} 5 (2022), 163--185.
+\doi{10.5802/alco.205}.
+\arx{2007.08474v2}.
+
+\bibitem{grid:hlru}
+L.~Heeney, M.~Lis, K.~Ryan and D.~Ueltschi.
+Geometric correlation inequalities for the quantum XY and dimer models.
+Preprint (2026), \arx{2612.37706v1}.
+\end{thebibliography}
+\end{document}
