@@ -1,0 +1,221 @@
+version: v0.4
+project:
+  name: Block counts for prescribed multigraph degrees
+  description: Exact block count spectra for loopless multigraphs of prescribed degrees, with and without
+    a connectivity requirement. The proofs include an interval criterion from degree frequencies and a
+    reduction from equal-sum partition.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C07
+  - 05C35
+  - 05C40
+  - 05C85
+sources:
+- title: Block counts for prescribed multigraph degrees
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: On realizability of a set of integers as degrees of the vertices of a linear graph. I
+  authors:
+  - S. L. Hakimi
+  id: https://doi.org/10.1137/0110037
+  location: Theorems 1 to 4 and Section 7, pp. 496–505
+  relationship: background
+  note: Realization, connectedness and separability criteria and the question about separable parts.
+- title: Non-separable and planar graphs
+  authors:
+  - Hassler Whitney
+  id: https://doi.org/10.1090/S0002-9947-1932-1501641-2
+  location: Sections 3 and 4, p. 342 and Theorems 11 to 13, pp. 344–345
+  relationship: background
+  note: Block convention, splitting and rank identity.
+- title: Minimum degree of the difference of two polynomials over ℚ, and weighted plane trees
+  authors:
+  - Fedor Pakovich
+  - Alexander K. Zvonkin
+  id: https://doi.org/10.1007/s00029-014-0151-0
+  location: Section 3, Theorem 3.1, p. 1015
+  relationship: background
+  note: Equality at the rank bound by forgetting the plane embedding of a weighted tree.
+- title: Degree realization by bipartite multigraphs
+  authors:
+  - Amotz Bar-Noy
+  - Toni Böhnlein
+  - David Peleg
+  - Dror Rawitz
+  id: https://doi.org/10.46298/dmtcs.15158
+  location: Section 5.1, Theorems 20, 21, 26 and Corollary 27
+  relationship: background
+  note: Hardness of tree support and the equal-sum partition problem.
+- title: Reducibility among combinatorial problems
+  authors:
+  - Richard M. Karp
+  id: https://doi.org/10.1007/978-1-4684-2001-2_9
+  location: Problem 20, p. 97
+  relationship: background
+  note: Partition as the starting decision problem for the promised instances.
+related_formalizations: []
+status:
+  scope: The formal statements cover the matrix realization model, decomposition counts, extrema, full
+    spectra, the frequency criterion and the arithmetic and graph assertions of the hardness reduction.
+    The manuscript gives the descriptions of extremizing support shapes, complexity analysis and approximation
+    consequences.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - Finite sets of natural labels carry the induced symmetric matrix. Components are counted via closed
+    subsets. The deletion formula is proved equivalent to the recursive decomposition, and the degrees
+    are multisets only after the labelled realization problem has been specified.
+  - The Lean realization proof uses pairwise decrements and a spanning cycle construction. The manuscript
+    uses intervals of stubs for efficient construction of residual degrees. The Lean tree proof uses the
+    peeling argument on page 8.
+  - The lower connected test in Lean combines the bounds and overlapping restrictions into one predicate.
+    It is meaningful even when a marked degree equals two.
+  - The frequency classification concerns order at least five. The reduction uses arbitrary natural precision
+    R and labels vertices by their distinct degrees. Its complexity and the classification for orders
+    below five are manuscript arguments.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The axiom audit and fresh comparator exports were checked with Lean, Nanoda and verified Con-Ron.
+    Small examples use independent matrix enumeration, a terminal block recurrence and lowlink decomposition.
+    The mathematical claims remain subject to independent review.
+alignment:
+  namespace: SeparablePartsChallenge
+  statements:
+  - source: Realizability on pp. 1 and 3
+    lean: SeparablePartsChallenge.realizes_iff
+    module: SeparableParts.Solution
+    status: proved
+    note: A symmetric natural multiplicity matrix of diagonal zero with the given row sums exists exactly
+      for even total with every term at most the half-sum. Zeros are allowed.
+  - source: Equation (2) and the order-two rule
+    lean: SeparablePartsChallenge.one_block_iff
+    module: SeparableParts.Solution
+    status: proved
+    note: The local conditions are equivalent to a realization connected before and after deletion of
+      any vertex, of order at least two.
+  - source: Connected realizability on p. 2
+    lean: SeparablePartsChallenge.connected_exists
+    module: SeparableParts.Solution
+    status: proved
+    note: The size threshold for a positive degree list satisfying the realization conditions.
+  - source: Equation (3)
+    lean: SeparablePartsChallenge.decomposition_counts
+    module: SeparableParts.Solution
+    status: proved
+    note: Every realization with positive rows has a decomposition. The block and component counts in
+      any such decomposition are the same numbers computed from the matrix.
+  - source: Degree certificates on p. 4
+    lean: SeparablePartsChallenge.graph_parts
+    module: SeparableParts.Solution
+    status: proved
+    note: The multiset certificate is equivalent to existence of a realization with the specified numbers
+      of blocks and components.
+  - source: Theorem 1, endpoints
+    lean: SeparablePartsChallenge.graph_extrema
+    module: SeparableParts.Solution
+    status: proved
+    note: Minimum and maximum over all realizations of the prescribed degrees.
+  - source: Theorem 1, interval
+    lean: SeparablePartsChallenge.graph_interval
+    module: SeparableParts.Solution
+    status: proved
+    note: The unrestricted attainable block counts form the closed integer interval with the displayed
+      endpoints.
+  - source: Theorem 2, endpoints
+    lean: SeparablePartsChallenge.connected_extrema
+    module: SeparableParts.Solution
+    status: proved
+    note: Minimum and maximum with connectedness required, including the tree boundary.
+  - source: Theorem 2, gaps
+    lean: SeparablePartsChallenge.graph_gaps
+    module: SeparableParts.Solution
+    status: proved
+    note: Of two consecutive integers between attainable connected counts at least one is attainable.
+  - source: Trees of bundles on p. 7
+    lean: SeparablePartsChallenge.graph_tree
+    module: SeparableParts.Solution
+    status: proved
+    note: The rank bound is attained precisely under the equal-sum and common divisor conditions, in either
+      model.
+  - source: Equation (7)
+    lean: SeparablePartsChallenge.graph_near_rank
+    module: SeparableParts.Solution
+    status: proved
+    note: The unrestricted penultimate count requires just strictness and the normalized sum bound.
+  - source: Theorem 3
+    lean: SeparablePartsChallenge.connected_near_rank
+    module: SeparableParts.Solution
+    status: proved
+    note: Exact connected test at one below the rank bound with the exceptional double star degree lists.
+  - source: Equation (8)
+    lean: SeparablePartsChallenge.graph_lower
+    module: SeparableParts.Solution
+    status: proved
+    note: Direct test for unrestricted counts at most n minus three.
+  - source: Theorems 1 to 3 and 5
+    lean: SeparablePartsChallenge.graph_connected
+    module: SeparableParts.Solution
+    status: proved
+    note: Complete connected spectrum in terms of the rank test, the penultimate test and the lower-count
+      conditions.
+  - source: Equation (9)
+    lean: SeparablePartsChallenge.graph_hubs
+    module: SeparableParts.Solution
+    status: proved
+    note: Connected counts for two distinguished degrees and any number of twos. The marked degrees may
+      themselves equal two.
+  - source: Example on p. 2
+    lean: SeparablePartsChallenge.graph_alternating
+    module: SeparableParts.Solution
+    status: proved
+    note: With 2k twos and two entries equal to 2k+2 the connected counts are exactly the odd numbers
+      through 2k+1.
+  - source: Theorem 6, classification
+    lean: SeparablePartsChallenge.graph_profiles
+    module: SeparableParts.Solution
+    status: proved
+    note: For order at least five, the sorted frequency list guarantees an interval of connected counts
+      for every assignment precisely above the weighted threshold or at constant degree and odd order.
+  - source: Theorem 6, uniform bound
+    lean: SeparablePartsChallenge.graph_cap
+    module: SeparableParts.Solution
+    status: proved
+    note: The bound on the largest multiplicity ensures that every intermediate connected count is possible.
+  - source: Theorem 7, reduction
+    lean: SeparablePartsChallenge.partition_reduction
+    module: SeparableParts.Solution
+    status: proved
+    note: An explicit degree list with distinct pairwise coprime odd terms of relative spread at most
+      1/R for positive R, all smaller connected counts attainable and the last count equivalent to an
+      equal-sum partition of the input items.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
