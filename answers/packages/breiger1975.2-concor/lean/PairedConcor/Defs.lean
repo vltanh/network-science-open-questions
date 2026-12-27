@@ -62,4 +62,9 @@ def pattern (s : I → ℝ) : Matrix I I ℝ := Matrix.of fun i j => s i * s j
 def axes (J : Type) [DecidableEq J] : Matrix (J × Bool) (J × Bool) ℝ :=
   Matrix.of fun i j => if i.1 = j.1 then (if i.2 = j.2 then 1 else -1) else 0
 
+/-- Sharp signed lower bound for a balanced Pearson step when
+the input lower bound d satisfies 0 < d ≤ 1 and 11d² + 6d ≥ 1. -/
+def balancedFloor (d : ℝ) : ℝ :=
+  min (2*d / (1 + d^2)) ((7*d^2 + 10*d - 1) / (11*d^2 + 2*d + 3))
+
 end PairedConcor

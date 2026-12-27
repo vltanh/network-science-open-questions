@@ -9,7 +9,8 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 The Pearson orbit starts at the first correlation matrix of rectangular
 data with nonconstant columns. Opposite columns paired by a permutation
 guarantee convergence. The limiting sign patterns are recognized by a
-strict inequality at a finite iterate.
+strict inequality at a finite iterate. Balanced signs admit a sharp
+one-step lower bound for ordinary Pearson inputs.
 -/
 
 @[expose] public section
@@ -71,6 +72,11 @@ def pattern (s : I → ℝ) : Matrix I I ℝ := Matrix.of fun i j => s i * s j
 def axes (J : Type) [DecidableEq J] : Matrix (J × Bool) (J × Bool) ℝ :=
   Matrix.of fun i j => if i.1 = j.1 then (if i.2 = j.2 then 1 else -1) else 0
 
+/-- Sharp signed lower bound for a balanced Pearson step when
+the input lower bound d satisfies 0 < d ≤ 1 and 11d² + 6d ≥ 1. -/
+def balancedFloor (d : ℝ) : ℝ :=
+  min (2*d / (1 + d^2)) ((7*d^2 + 10*d - 1) / (11*d^2 + 2*d + 3))
+
 end PairedConcor
 
 open PairedConcor
@@ -119,5 +125,28 @@ theorem paired_rate {X : Matrix D I ℝ} (h : Valid X)
 theorem orthogonal_pairs (J : Type) [Fintype J] [DecidableEq J] [Nontrivial J] :
     Valid (axes J) ∧ pearson (axes J) = axes J ∧ (∃ p, Paired (axes J) p) ∧
       ¬ ∃ s, Signs s ∧ axes J = pattern s := by sorry
+
+theorem balanced_step [Nonempty I] {R : Matrix I I ℝ} (h : Corr R)
+    {s : I → ℝ} (hs : Signs s) (hb : ∑ i, s i = 0)
+    {d : ℝ} (hd : 0 < d) (hu : d ≤ 1) (hg : 0 ≤ 11*d^2 + 6*d - 1)
+    (hl : ∀ i j, d ≤ s i * s j * R i j) :
+    Valid R ∧ ∀ i j, balancedFloor d ≤ s i * s j * pearson R i j := by sorry
+
+theorem balanced_convergence [Nonempty I] {R : Matrix I I ℝ} (h : Corr R)
+    {s : I → ℝ} (hs : Signs s) (hb : ∑ i, s i = 0)
+    {d : ℝ} (hd : 0 < d) (hu : d ≤ 1) (hg : 0 < 11*d^2 + 6*d - 1)
+    (hl : ∀ i j, d ≤ s i * s j * R i j) :
+    (∀ t : ℕ, Valid (pearson^[t] R)) ∧ Geometric (fun t => pearson^[t] R) (pattern s) := by sorry
+
+theorem balanced_sharp {d : ℝ} (hd : 0 < d) (hu : d ≤ 1) (hg : 0 ≤ 11*d^2 + 6*d - 1) :
+    ∃ (R : Matrix (Fin 4) (Fin 4) ℝ) (s : Fin 4 → ℝ),
+      Corr R ∧ Valid R ∧ Signs s ∧ (∑ i, s i = 0) ∧
+      (∀ i j, d ≤ s i * s j * R i j) ∧ s 0 * s 1 * pearson R 0 1 = balancedFloor d := by sorry
+
+theorem balanced_obstruction {d : ℝ} (hd : 0 < d) (hu : d ≤ 1)
+    (hg : 11*d^2 + 6*d - 1 < 0) :
+    ∃ (R : Matrix (Fin 4) (Fin 4) ℝ) (s : Fin 4 → ℝ),
+      Corr R ∧ Valid R ∧ Signs s ∧ (∑ i, s i = 0) ∧
+      (∀ i j, d ≤ s i * s j * R i j) ∧ s 0 * s 1 * pearson R 0 1 < d := by sorry
 
 end PairedConcorChallenge
