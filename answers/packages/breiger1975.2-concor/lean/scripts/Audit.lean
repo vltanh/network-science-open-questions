@@ -41,6 +41,7 @@ meta def paperResults : List (String × Name) :=
    ("lem:box", ``PairedConcor.box_bound),
    ("thm:balancedStep", ``PairedConcor.balanced_step),
    ("thm:basin", ``PairedConcor.balanced_convergence),
+   ("thm:boundary", ``PairedConcor.balanced_boundary),
    ("thm:sharp", ``PairedConcor.balanced_sharp),
    ("cor:obstruction", ``PairedConcor.balanced_obstruction)]
 
@@ -57,7 +58,8 @@ meta def solutionResults : List Name :=
    ``PairedConcorChallenge.balanced_step,
    ``PairedConcorChallenge.balanced_convergence,
    ``PairedConcorChallenge.balanced_sharp,
-   ``PairedConcorChallenge.balanced_obstruction]
+   ``PairedConcorChallenge.balanced_obstruction,
+   ``PairedConcorChallenge.balanced_boundary]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

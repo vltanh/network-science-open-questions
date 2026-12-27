@@ -87,4 +87,12 @@ theorem balanced_obstruction {d : ℝ} (hd : 0 < d) (hu : d ≤ 1)
       (∀ i j, d ≤ s i * s j * R i j) ∧ s 0 * s 1 * pearson R 0 1 < d := by
   exact PairedConcor.balanced_obstruction hd hu hg
 
+theorem balanced_boundary [Nonempty I] {R : Matrix I I ℝ} (h : Corr R)
+    {s : I → ℝ} (hs : Signs s) (hb : ∑ i, s i = 0)
+    {d : ℝ} (hd : 0 < d) (hu : d < 1) (hg : 0 ≤ 11*d^2 + 6*d - 1)
+    (hl : ∀ i j, d ≤ s i * s j * R i j) :
+    (∀ i j, d < s i * s j * pearson (pearson R) i j) ∧
+      (∀ t : ℕ, Valid (pearson^[t] R)) ∧ Geometric (fun t => pearson^[t] R) (pattern s) := by
+  exact PairedConcor.balanced_boundary h hs hb hd hu hg hl
+
 end PairedConcorChallenge
