@@ -5,6 +5,7 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all Arms.Access
 import all Arms.Arcs
 import all Arms.Bands
 import all Arms.Chambers
@@ -16,10 +17,12 @@ import all Arms.Gates
 import all Arms.Links
 import all Arms.Match
 import all Arms.Minimum
+import all Arms.Ports
 import all Arms.Preserve
 import all Arms.Separation
 import all Arms.Sides
 import all Arms.Solution
+import all Arms.Steps
 import all Arms.Trace
 import all Arms.Trim
 
@@ -43,7 +46,9 @@ meta def paperResults : List (String × Name) :=
    ("lem:reserve", ``Arms.reserve),
    ("lem:preserve", ``Arms.preserve),
    ("lem:trim", ``Arms.trim),
-   ("cor:chains", ``Arms.fromChains)]
+   ("cor:chains", ``Arms.fromChains),
+   ("lem:access", ``Arms.access),
+   ("cor:tubes", ``Arms.fromTubes)]
 
 meta def solutionResults : List Name :=
   [``ArmsChallenge.relative,
@@ -59,7 +64,9 @@ meta def solutionResults : List Name :=
    ``ArmsChallenge.reserve,
    ``ArmsChallenge.preserve,
    ``ArmsChallenge.trim,
-   ``ArmsChallenge.fromChains]
+   ``ArmsChallenge.fromChains,
+   ``ArmsChallenge.access,
+   ``ArmsChallenge.fromTubes]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

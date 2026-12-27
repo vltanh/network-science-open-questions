@@ -1,6 +1,6 @@
 module
 
-public import Arms.Trim
+public import Arms.Access
 
 public section
 open Set Function Topology
@@ -90,5 +90,16 @@ theorem fromChains {X : Type} [MetricSpace X] [LocallyConnectedSpace X] {p : X}
     (h : ∀ i, Chain p (V i)) (d : ∀ i j, i ≠ j → Disjoint (⋃ k, V i k) (⋃ k, V j k)) :
     ∃ B : Fin n → Set X, Saturated o p B := by
   exact Arms.fromChains o hn h d
+
+theorem access {X : Type} [MetricSpace X] [LocallyConnectedSpace X] {p : X}
+    {G B : Set X} (h : Approach p G B) :
+    ∃ V, Chain p V ∧ (⋃ k, V k) ⊆ G := by
+  exact Arms.access h
+
+theorem fromTubes {X : Type} [MetricSpace X] [LocallyConnectedSpace X] {p : X}
+    (o : Prop) {n : ℕ} (hn : 2 ≤ n) {G B : Fin n → Set X}
+    (h : ∀ i, Approach p (G i) (B i)) (d : ∀ i j, i ≠ j → Disjoint (G i) (G j)) :
+    ∃ A : Fin n → Set X, Saturated o p A := by
+  exact Arms.fromTubes o hn h d
 
 end ArmsChallenge
