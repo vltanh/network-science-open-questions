@@ -11,15 +11,6 @@ namespace StrictExchange
 variable {X B P : Type} [Fintype X] [Fintype P] {n : ℕ}
   {y : Fiber X P → B} {r : Fin (factor P) → X → B}
 
-theorem factor_eq (P : Type) [Fintype P] :
-    factor P = 200 * (Fintype.card P + 1)^2 := by
-  simp [factor, Site, Slot]
-  ring
-
-theorem factor_pos (P : Type) [Fintype P] : 0 < factor P := by
-  rw [factor_eq]
-  positivity
-
 def distribution (y : Fiber X P → B) (u : X) (i : B) : ℤ := ∑ s, bit (y (u,s) = i)
 
 def Rounds (y : Fiber X P → B) (r : Fin (factor P) → X → B) (n : ℕ) : Prop :=

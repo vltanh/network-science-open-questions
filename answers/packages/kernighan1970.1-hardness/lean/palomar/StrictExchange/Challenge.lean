@@ -15,7 +15,7 @@ public import Mathlib.Tactic.Ring
 
 Vertices have unit size and a label assignment has equal fibers.
 The cost counts both orientations of each external edge. For every
-simple graph on N vertices and 3 ≤ h ≤ N, there is an encoding on
+simple graph on N vertices, k ≥ 2 and 3 ≤ h ≤ N, there is an encoding on
 16 k N vertices whose improving partitions up to relabeling are
 in bijection with the h-cliques. The incumbent is strictly optimal
 on every proper subcollection. Each improvement gains two ordered
@@ -24,7 +24,15 @@ units and has a unique nearest labeling with h departures per block.
 A contact permutation admits an exact simulation by a simple cubic
 bipartite graph. Balanced split assignments lose at least two
 undirected edges. For k ≥ 3 there is a connected cubic bipartite
-encoding with one undirected edge of gain.
+encoding with one undirected edge of gain. The rounding margin is sharp
+by a swap across a matching cut. A cubic bisection has fixed cut parity.
+Recovery identifies all assignments at or below a given cost if the
+contact optimum is at most one unit better. Connected base blocks
+lift to connected blocks. The dimensions fix the size of the lift.
+
+In an ordered formula with m ≥ 2 clauses and a clause devoted to each
+variable, m-cliques of first true positions represent satisfying
+assignments without multiplicity.
 -/
 
 @[expose] public section
@@ -34,6 +42,8 @@ noncomputable section
 
 -- BEGIN SHARED DEFINITIONS
 namespace StrictExchange
+
+section
 
 variable {V X B : Type}
 
@@ -80,7 +90,7 @@ def Strict (G : SimpleGraph X) (x : X → B) (n : ℕ) : Prop :=
 
 /-- A map from h-cliques to partitions with prescribed
     block size n, departures per block r and ordered gain g.
-    An improvement is represented once up to label permutations. -/
+    When g is positive each improvement is represented once up to label permutations. -/
 structure Encoding (H : SimpleGraph V) (h n r : ℕ) (g : ℤ)
     (G : SimpleGraph X) (x : X → B) (route : Finset V → X → B) : Prop where
   initial : Balanced x n
@@ -98,6 +108,10 @@ structure Encoding (H : SimpleGraph V) (h n r : ℕ) (g : ℤ)
 abbrev Board (V : Type) [Fintype V] (k : ℕ) :=
   (Fin k × V) ⊕ (Fin k × Fin (15 * Fintype.card V))
 
+end
+
+section
+
 /-- A group has a horizontal and a vertical vertex at each grid point. -/
 abbrev Slot (P : Type) := Option P × Fin 10
 abbrev Site (P : Type) := Slot P × Slot P × Bool
@@ -105,7 +119,7 @@ abbrev Fiber (X P : Type) := X × Site P
 
 def factor (P : Type) [Fintype P] : ℕ := Fintype.card (Site P)
 
-variable {P : Type}
+variable {X P B : Type}
 
 def whole (P : Type) (x : X → B) : Fiber X P → B := x ∘ Prod.fst
 
@@ -117,6 +131,7 @@ def Supported (y : Fiber X P → B) (z : X → B) : Prop :=
 def CutMatching (G : SimpleGraph X) (x : X → B) : Prop :=
   ∀ u v w, G.Adj u v → G.Adj u w → x u ≠ x v → x u ≠ x w → v = w
 
+variable [Fintype X]
 
 /-- Every vertex has degree three, and adjacent vertices have opposite colors. -/
 def CubicBipartite (G : SimpleGraph X) : Prop :=
@@ -146,6 +161,10 @@ structure Simulation (π : Equiv.Perm (X × P)) (L : SimpleGraph (Fiber X P)) : 
 abbrev LargeBoard (V : Type) [Fintype V] (k : ℕ) :=
   Fiber (Board V k) (Option (Board V k))
 
+end
+
+section
+
 variable {U I : Type} {w : ℕ}
 
 /-- An ordered clause specifies the variable and satisfying value at each position. -/
@@ -165,6 +184,8 @@ def agreement (φ : Formula U I w) : SimpleGraph (I × Fin w) where
 
 def positions [Fintype I] (φ : Formula U I w) (x : U → Bool) : Finset (I × Fin w) :=
   univ.filter fun a => First φ x a.1 a.2
+
+end
 
 end StrictExchange
 -- END SHARED DEFINITIONS

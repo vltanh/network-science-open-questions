@@ -18,6 +18,8 @@ noncomputable section
 -- BEGIN SHARED DEFINITIONS
 namespace StrictExchange
 
+section
+
 variable {V X B : Type}
 
 /-- Integer indicator of a proposition. -/
@@ -63,7 +65,7 @@ def Strict (G : SimpleGraph X) (x : X → B) (n : ℕ) : Prop :=
 
 /-- A map from h-cliques to partitions with prescribed
     block size n, departures per block r and ordered gain g.
-    An improvement is represented once up to label permutations. -/
+    When g is positive each improvement is represented once up to label permutations. -/
 structure Encoding (H : SimpleGraph V) (h n r : ℕ) (g : ℤ)
     (G : SimpleGraph X) (x : X → B) (route : Finset V → X → B) : Prop where
   initial : Balanced x n
@@ -80,6 +82,85 @@ structure Encoding (H : SimpleGraph V) (h n r : ℕ) (g : ℤ)
 /-- Movers and anchors, each indexed by its original label. -/
 abbrev Board (V : Type) [Fintype V] (k : ℕ) :=
   (Fin k × V) ⊕ (Fin k × Fin (15 * Fintype.card V))
+
+end
+
+section
+
+/-- A group has a horizontal and a vertical vertex at each grid point. -/
+abbrev Slot (P : Type) := Option P × Fin 10
+abbrev Site (P : Type) := Slot P × Slot P × Bool
+abbrev Fiber (X P : Type) := X × Site P
+
+def factor (P : Type) [Fintype P] : ℕ := Fintype.card (Site P)
+
+variable {X P B : Type}
+
+def whole (P : Type) (x : X → B) : Fiber X P → B := x ∘ Prod.fst
+
+def Mixed (y : Fiber X P → B) : Prop := ∃ u s t, y (u,s) ≠ y (u,t)
+
+def Supported (y : Fiber X P → B) (z : X → B) : Prop :=
+  ∀ u, ∃ s, y (u,s) = z u
+
+def CutMatching (G : SimpleGraph X) (x : X → B) : Prop :=
+  ∀ u v w, G.Adj u v → G.Adj u w → x u ≠ x v → x u ≠ x w → v = w
+
+variable [Fintype X]
+
+/-- Every vertex has degree three, and adjacent vertices have opposite colors. -/
+def CubicBipartite (G : SimpleGraph X) : Prop :=
+  (∀ u, #(univ.filter (G.Adj u)) = 3) ∧ ∃ χ : X → Bool, ∀ u v, G.Adj u v → χ u ≠ χ v
+
+variable [Fintype P]
+
+/-- Directed contacts have one source and one destination at each port.
+    Parallel contacts and contacts within a group are allowed. -/
+def wireCost (π : Equiv.Perm (X × P)) (z : X → B) : ℤ :=
+  ∑ a, bit (z a.1 ≠ z (π a).1)
+
+/-- Exact balanced simulation by a simple cubic bipartite graph.
+    Every split assignment admits a whole rounding saving two or
+    more undirected edges without introducing an absent label. -/
+structure Simulation (π : Equiv.Perm (X × P)) (L : SimpleGraph (Fiber X P)) : Prop where
+  cubic : CubicBipartite L
+  groups : Joined L Prod.fst
+  contacts : ∀ a, ∃ i j, L.Adj (a.1,i) ((π a).1,j)
+  matching : ∀ {B : Type} (z : X → B), CutMatching L (whole P z)
+  exact_cost : ∀ {B : Type} (z : X → B), cost L (whole P z) = 2 * wireCost π z
+  round : ∀ {B : Type} [Fintype B] {n : ℕ} (y : Fiber X P → B),
+    Balanced y (n * factor P) → Mixed y →
+    ∃ z, Balanced z n ∧ Supported y z ∧ 2 * wireCost π z + 4 ≤ cost L y
+
+/-- Use an extra port at each base vertex for a permutation of the base. -/
+abbrev LargeBoard (V : Type) [Fintype V] (k : ℕ) :=
+  Fiber (Board V k) (Option (Board V k))
+
+end
+
+section
+
+variable {U I : Type} {w : ℕ}
+
+/-- An ordered clause specifies the variable and satisfying value at each position. -/
+abbrev Formula (U I : Type) (w : ℕ) := I → Fin w → U × Bool
+
+def TrueAt (φ : Formula U I w) (x : U → Bool) (i : I) (j : Fin w) : Prop :=
+  x (φ i j).1 = (φ i j).2
+
+def First (φ : Formula U I w) (x : U → Bool) (i : I) (j : Fin w) : Prop :=
+  TrueAt φ x i j ∧ ∀ t, t < j → ¬TrueAt φ x i t
+
+/-- Two positions can occur together as first true literals. -/
+def agreement (φ : Formula U I w) : SimpleGraph (I × Fin w) where
+  Adj a b := a.1 ≠ b.1 ∧ ∃ x, First φ x a.1 a.2 ∧ First φ x b.1 b.2
+  symm := ⟨by rintro a b ⟨e,x,s,t⟩; exact ⟨e.symm,x,t,s⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
+
+def positions [Fintype I] (φ : Formula U I w) (x : U → Bool) : Finset (I × Fin w) :=
+  univ.filter fun a => First φ x a.1 a.2
+
+end
 
 end StrictExchange
 -- END SHARED DEFINITIONS
