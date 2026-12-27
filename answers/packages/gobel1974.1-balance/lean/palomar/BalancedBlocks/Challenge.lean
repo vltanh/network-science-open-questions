@@ -16,6 +16,7 @@ Each template specifies signed local constraints and at most one positive
 shape for the edge class sizes. At any fixed cycle rank the menu is finite.
 A connected network with a cycle has constant edge commute times iff a
 drawing realizes a template with class sizes proportional to its shape.
+The wheel pattern with at least four rim vertices admits no balanced drawing.
 -/
 
 @[expose] public section
@@ -167,5 +168,12 @@ theorem classification (G : Net V E) [Nonempty V] [Nonempty E] (h : G.Connected)
     ∃ (k : ℕ) (Z : Submodule ℝ (Fin k → ℝ)) (w : Fin k → ℝ),
       k ≤ (finrank ℝ G.cycles) ^ 2 ∧ finrank ℝ Z = finrank ℝ G.cycles ∧
       Template Z ∧ Shape Z w ∧ Produced G Z w := by sorry
+
+theorem wheel_obstruction (G : Net V E) [Nonempty V] [Nonempty E] (h : G.Connected)
+    (σ : Equiv.Perm C) (orbit : ∀ i j : C, ∃ k : ℕ, (⇑σ)^[k] i = j)
+    (next : ∀ i, σ i ≠ i) (second : ∀ i, σ (σ i) ≠ i)
+    (third : ∀ i, σ (σ (σ i)) ≠ i) (Z : Submodule ℝ ((Bool × C) → ℝ))
+    (pattern : ∀ z, z ∈ Z ↔ ∀ i, z (true, i) = z (false, i) - z (false, σ i))
+    (a : E → Bool × C) (s : E → ℝ) (D : Drawing G Z a s) : ¬ G.Balanced := by sorry
 
 end BalancedBlocksChallenge
