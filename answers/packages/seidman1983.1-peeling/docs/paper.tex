@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.12in,vmargin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\linespread{1.06}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Sharp peeling bounds from frontier patterns}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\nolinkurl{#1}}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\rounds}{i_{k-1}}
+\newcommand{\Peel}{T}
+\newcommand{\wt}[1]{W_{#1}}
+\tikzset{vertex/.style={circle,draw=ink,fill=ink!5,text=ink,minimum size=6mm,
+ inner sep=0pt,font=\small}, link/.style={draw=ink,thick}, tag/.style={font=\small,text=teal}}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}Sharp peeling bounds from frontier patterns\par}
+\vspace{9pt}
+
+\noindent
+How long does it take to reach the $k$-core from the $(k-1)$-core
+when the frontier of the $k$-core contains a path of length $t$?
+For $k\ge4$ the sharp lower bound is zero, for every $t$.
+Requiring the path to lie in the starting core raises the bound to one.
+For $k\ge3$ and $t>0$, requiring at least $k-2$ neighbors in the target core at
+each path vertex gives the sharp bound $\lfloor t/2\rfloor+1$.
+A peeling rule on an arbitrary prescribed frontier subgraph gives the
+minimum for that subgraph with individual contact requirements.
+
+\head{Which vertices enter the count?}
+In a finite simple undirected graph $G$, write $C_j$ for the largest
+vertex set inducing minimum degree at least $j$, allowing the empty set.
+It is the union $G_j$ of Seidman's $j$-cores \cite[pp.~272, 277]{S}.
+Indeed, any union of qualifying sets qualifies, and each connected
+component of the largest set is a maximal connected qualifying set.
+In particular $C_0=V(G)$. Put
+\[
+ F_k=\{v\notin C_k : N_G(v)\cap C_k\ne\varnothing\}.
+\]
+For $k\ge1$, start with $C_{k-1}$. In each round remove simultaneously
+all vertices of current degree at most $k-1$. The number $\rounds$ counts
+rounds with a deletion, ending at $C_k$.
+
+Seidman asks for the analogue at $k>3$ of the lower bound
+$i_2\ge t/2$ for a path in $F_3$ \cite[p.~280, Proposition 6(b)]{S}.
+The definition on p.~277 takes the frontier in $G$. The inclusion
+$F_k\subseteq C_{k-1}\setminus C_k$ asserted there can fail. A leaf
+joined to $K_{k+1}$ lies in $F_k$ but outside $C_{k-1}$ for $k\ge3$.
+This distinction persists for arbitrarily long paths when $k\ge4$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.02cm,y=1cm]
+\node[tag] at (3,0.73) {Core contacts at each vertex};
+\node[tag,anchor=west] at (6.85,0.73) {State at the start};
+\node[tag,anchor=east] at (13.4,0.73) {Rounds};
+\foreach \y/\a/\b/\z/\r in {0/1/1/Absent/0,-0.86/2/1/Present/1,-1.72/2/2/Present/4}{
+ \draw[link] (0,\y) -- (6,\y);
+ \foreach \x in {1,...,5} \node[vertex] at (\x,\y) {\b};
+ \foreach \x in {0,6} \node[vertex] at (\x,\y) {\a};
+ \node[anchor=west,text=ink] at (6.85,\y) {\z};
+ \node[anchor=east,text=ink] at (13.4,\y) {$i_3=\r$};
+}
+\end{tikzpicture}
+
+\smallskip
+\parbox{0.94\linewidth}{\small
+A path of length six beside a $K_5$. Each entry gives the number
+of distinct clique neighbors. In the top row the path peels from
+its ends while forming $C_3$. In the middle row every path vertex
+has degree three. In the bottom row only the ends go first.}
+\end{center}
+
+\topic{Counting convention}
+The deletion rule follows the threshold in Seidman's appendix
+\cite[pp.~285, 286]{S} and the layer rule in \cite{O}.
+Reading the degree specification on p.~280 as exact equality
+in every round could prevent termination. On a three-vertex path,
+deleting the endpoints strands an isolate when forming $C_2$.
+
+\newpage
+\head{Patterns on the frontier}
+Let $H$ be a finite simple graph on $A$, and prescribe a nonnegative
+integer $s(x)$ for each $x\in A$. An occurrence is an injection
+$f\colon A\to F_k$ preserving edges, with
+$|N_G(f(x))\cap C_k|\ge s(x)$. Extra edges are allowed.
+A flag $b\in\{0,1\}$ selects the hypothesis. For $b=1$ require
+$f(A)\subseteq C_{k-1}$ as well. For $b=0$ impose no such condition.
+
+For $U\subseteq A$ put $d_U(x)=|N_H(x)\cap U|$. Define
+\[
+ \Peel_j(U)=\{x\in U:s(x)+d_U(x)\ge j\},\qquad
+ \wt{j}=\bigcup\{U\subseteq A:\Peel_j(U)=U\}.
+\]
+Monotonicity and $\Peel_j(U)\subseteq U$ imply that $\wt{j}$ is the
+greatest fixed point. The local test is a monotone vertex property in the sense
+of Batagelj and Zaver\v{s}nik \cite{BZ}. Equivalently, each vertex has
+its own threshold $\max(0,j-s(x))$ as in heterogeneous cores \cite{B}.
+Define the survivor sets and their duration by
+\[
+ U_0=\begin{cases}\wt{k-1}& b=0,\\A& b=1,\end{cases}
+ \qquad U_{r+1}=\Peel_k(U_r),\qquad
+ D=\min\{r\ge0:U_r=\wt{k}\}.
+\]
+For the host use $H=G$, $s=0$ and $b=0$. Denote its survivor sets by
+$B_r$, so $B_0=C_{k-1}$ and its duration is $\rounds$.
+
+\begin{lemma}\label{lem:stability}
+The duration exists and $U_D=\wt{k}$.
+\end{lemma}
+\begin{proof}
+The start contains $\wt{k}$ by nesting. Each step preserves this
+inclusion. The decreasing sequence stabilizes by finiteness, and
+every fixed point is contained in $\wt{k}$.
+\end{proof}
+
+\begin{theorem}\label{thm:comparison}
+An occurrence forces $\wt{k}=\varnothing$. In every round
+$f(U_r)\subseteq B_r$, and consequently $\rounds\ge D$.
+\end{theorem}
+\begin{proof}
+For $j\le k$ and $\Peel_j(U)=U$, the union $C_k\cup f(U)$
+induces minimum degree at least $j$. Indeed, each $f(x)$ with
+$x\in U$ sees at least $s(x)$ neighbors in $C_k$ and at least
+$d_U(x)$ distinct neighbors in $f(U)$, disjoint from $C_k$.
+At $j=k$, maximality of $C_k$ forces $U=\varnothing$.
+At $j=k-1$ this proves $f(U_0)\subseteq B_0$ for $b=0$.
+For $b=1$ the inclusion is a hypothesis.
+
+If $f(U_r)\subseteq B_r$, the same count in $B_r$, which always
+contains $C_k$, keeps $f(U_{r+1})$ alive. By Lemma~\ref{lem:stability}
+the host reaches $C_k$ at time $\rounds$. No frontier vertex
+survives then, so $U_{\rounds}=\varnothing$.
+\end{proof}
+
+\topic{The unweighted condition}
+For $s\equiv1$ and $k\ge2$, emptiness of $\wt{k}$ says that
+every nonempty induced subgraph of $H$ has a vertex of degree
+at most $k-2$. Applied to the whole frontier, this is Seidman's
+degeneracy bound \cite[p.~277, Proposition 5]{S}.
+For an arbitrary pattern, the next theorem shows this is the only
+obstruction to occurrence, even with the starting-core requirement.
+
+\newpage
+\head{Realizing the minimum}
+
+\begin{theorem}\label{thm:optimum}
+Suppose $s(x)\ge1$ for all $x$ and $\wt{k}=\varnothing$.
+For either choice of $b$ the minimum $\rounds$ over occurrences is
+$D$. A minimizing host has $C_k$ a clique of size $k+1$ and
+its entire frontier inducing exactly $H$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:comparison} gives the lower bound.
+Take the disjoint union of $H$ and a clique $Q$ of order $k+1$.
+Join each $x$ to the first $a(x)$ vertices in a fixed order on $Q$, where
+\[
+ a(x)=\begin{cases}
+ s(x)&b=0,\\
+ \max\{s(x),\,k-1-d_A(x)\}&b=1 .
+ \end{cases}
+\]
+Each $s(x)<k$, since otherwise $\{x\}$ would be fixed by $\Peel_k$.
+Thus $1\le a(x)\le k-1$. Write $\Peel_j^a,\wt{j}^a$ for the
+operators and largest fixed points using $a$.
+
+For $j\le k$ a host step at threshold $j$ on $Q\cup U$ retains
+exactly $Q\cup\Peel_j^a(U)$. The clique always qualifies, so the
+largest qualifying set in the host is $Q\cup\wt{j}^a$.
+At each vertex where the weight increased, even the full degree
+$a(x)+d_A(x)$ equals $k-1$. Such a vertex fails the threshold $k$
+on every set under both weights. Hence $\Peel_k^a=\Peel_k$ and
+$C_k=Q$.
+
+For $b=0$ the weights are unchanged, while for $b=1$ the whole of
+$A$ passes the test for $k-1$ with $a$. Thus $C_{k-1}=Q\cup U_0$
+in both cases. All vertices of $A$ touch $Q$, giving the required
+occurrence. Induction gives $B_r=Q\cup U_r$ for every $r$.
+By Lemma~\ref{lem:stability} and minimality of $D$, the first time
+the host reaches $Q$ is $D$.
+\end{proof}
+
+\topic{Earliest possible deletions}
+The construction realizes all lower bounds on survival simultaneously.
+If $x\in U_r\setminus U_{r+1}$, its image must be present after $r$
+rounds in every host, and it disappears in the next round in the
+clique construction. When $b=0$, every $x$ outside $U_0$ is already
+absent at the start in that construction.
+
+\head{Paths with prescribed contacts}
+Let $H$ be the path $0,1,\ldots,t$ and put $s(x)=q$ at every vertex.
+Thus $t$ counts edges. The following peeling calculation starts on
+the whole path.
+
+\begin{lemma}\label{lem:interval}
+If $k=q+2$, then $x\in\Peel_k^r(A)$ exactly when $r\le x\le t-r$.
+\end{lemma}
+\begin{proof}
+The formula holds at $r=0$. Retaining a vertex requires both
+path neighbors in the current interval. This removes both ends
+and leaves the empty set for an interval of size at most two,
+giving the formula at $r+1$.
+\end{proof}
+
+\begin{lemma}\label{lem:impossible}
+If $q\ge k$, or if $t>0$ and $q+1\ge k$, no occurrence is possible.
+\end{lemma}
+\begin{proof}
+The whole path passes the test for $k$, contradicting
+Theorem~\ref{thm:comparison}.
+\end{proof}
+
+\newpage
+\begin{theorem}\label{thm:path}
+Let $1\le q<k$ and, if $t>0$, suppose $q+1<k$.
+An occurrence exists for either $b$. The minimum is
+\[
+ \min\rounds=
+ \begin{cases}
+ 1 & q=k-1 \quad(\text{necessarily }t=0),\\
+ \lfloor t/2\rfloor+1 & q=k-2,\quad t>0,\\
+ b & \text{otherwise}.
+ \end{cases}
+\]
+A clique of order $k+1$ with the path as its induced frontier
+attains the minimum.
+\end{theorem}
+\begin{proof}
+Every nonempty subset has a least vertex, with at most one
+neighbor in the subset and none if $t=0$. Thus $\wt{k}$ is empty.
+Theorem~\ref{thm:optimum} reduces the problem to computing $D$.
+
+For $q=k-1$ the singleton starts in $\wt{k-1}$ and goes in one
+round. If $q=k-2$ and $t>0$, every path vertex has a path neighbor,
+so $\wt{k-1}=A$. By Lemma~\ref{lem:interval}, the interval is empty
+precisely when $2r>t$, giving the stated duration.
+In the remaining cases the least vertex of any nonempty subset
+fails even at $k-1$. Thus $\wt{k-1}=\varnothing$. Every vertex
+fails at $k$ on the full path, since $q\le k-3$ or the path is a
+singleton. Lemma~\ref{lem:stability} gives termination at the empty
+set, attained immediately for $b=0$ and after one round for $b=1$.
+\end{proof}
+
+\begin{corollary}\label{cor:higher}
+For $k\ge4$, a path of any length $t$ in $F_k$ gives sharp lower
+bound zero on $\rounds$. For a path in $F_k\cap C_{k-1}$ it gives one.
+\end{corollary}
+\begin{proof}
+Every frontier vertex has a contact. Set $q=1$ in Theorem~\ref{thm:path}.
+\end{proof}
+\begin{corollary}\label{cor:supported}
+For $k\ge3$ and $t>0$, a frontier path with at least $k-2$
+core neighbors per vertex gives sharp bound $\rounds\ge\lfloor t/2\rfloor+1$
+for either flag. This includes every positive-length path in $F_3$.
+\end{corollary}
+\begin{proof}
+Take $q=k-2$ in Theorem~\ref{thm:path}.
+\end{proof}
+
+\topic{A path of length zero}
+At $k=3$ a single frontier vertex need not enter $C_2$.
+Theorem~\ref{thm:path} with $q=1$ gives minimum zero for the full
+frontier and one with the starting-core requirement.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{S} S. B. Seidman. Network structure and minimum degree.
+\emph{Social Networks} 5 (1983), 269--287. \doi{10.1016/0378-8733(83)90028-X}.
+\bibitem{BZ} V. Batagelj and M. Zaver\v{s}nik. Generalized cores.
+\href{https://arxiv.org/abs/cs/0202039v1}{arXiv cs/0202039v1} (2002),
+Theorem 2.1 and Corollary 2.2. See also \doi{10.1007/s11634-010-0079-y}.
+\bibitem{B} G. J. Baxter, S. N. Dorogovtsev, A. V. Goltsev and J. F. F. Mendes.
+Heterogeneous $k$-core versus bootstrap percolation on complex networks.
+\emph{Phys. Rev. E} 83 (2011), 051134. \doi{10.1103/PhysRevE.83.051134}.
+\bibitem{O} L. H\'ebert-Dufresne, J. A. Grochow and A. Allard.
+Multi-scale structure and topological anomaly detection via a new network
+statistic: The onion decomposition.
+\emph{Sci. Rep.} 6 (2016), 31708. \doi{10.1038/srep31708}.
+\end{thebibliography}
+\endgroup
+\end{document}
