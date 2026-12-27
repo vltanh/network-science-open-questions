@@ -1,0 +1,1566 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.13in,vmargin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,graphicx}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\definecolor{rust}{RGB}{165,52,28}
+\linespread{1.105}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Beyond pairwise optimality in balanced graph partitioning}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\allowbreak{} #1}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf1}
+\newcommand{\diff}{\smallsetminus}
+\newcommand{\LaF}{\mathcal L}
+\newcommand{\en}{\mathcal E}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\left\lvert #1\right\rvert}
+\newcommand{\low}{\ell}
+\newcommand{\spc}{\ast}
+\newcommand{\ed}{\operatorname{ed}}
+\newcommand{\touch}{\operatorname{touch}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\vu}{\mathsf v}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+Beyond pairwise optimality in balanced graph partitioning\par}
+\vspace{9pt}
+\noindent
+How many vertices must move to improve a partition that is optimal
+on every pair of blocks? For $k$ blocks of size $n$, the answer changes
+sharply when one vertex can have arbitrary incident costs.
+Under the four-point condition, the sum of the best nonnegative swap
+gains over block pairs controls the entire optimality gap with sharp
+factor $\fl{n/2}$. With one exceptional vertex a pairwise optimum can
+fail to be global. A strict improvement then exists moving at most
+$n+1$ vertices and touching at most $\min(k,n+1)$ blocks.
+Both bounds are attained together for every $k\ge3$, $n\ge2$, even
+with metric costs. A quadratic search constructs such an interchange.
+For a bounded set of exceptions, prices on a hierarchy give certificates
+of global optimality indexed by partitions of the exceptional set.
+For $k\ge3$, $n\ge2$ and at most $d\ge2$ exceptions, the worst-case
+distance from a pairwise optimum to a strict improvement, when one
+exists, has order $\min(kn,dn^2)$ in vertices
+and $\min(k,dn^2)$ in blocks. The lower bounds hold even for metrics
+that become ultrametric on deleting the exceptions.
+
+\head{1\quad Which moves suffice?}
+Kernighan and Lin \cite[pp.~292, 295, 303]{KL} ask how to identify
+a simultaneous interchange when optimizing pairs of blocks has reached
+its limit. Consider a finite vertex set of size $N=kn$ and a set of
+$k$ labels. A balanced map $p$ assigns $n$ vertices to each label.
+For symmetric real costs $w$ define
+\[
+ C_w(p)=\sum_{u,v:\,p(u)\ne p(v)}w_{uv}.
+\]
+This convention doubles the undirected cost of \cite{KL}. It doubles
+all gains as well. The diagonal is immaterial. An improvement is strict.
+For assignments $p,q$ let $\ed(p,q)$ count the vertices whose labels
+change, and $\touch(p,q)$ the distinct old labels of these vertices.
+The receiving labels form the same set by balance. A balanced $p$ is
+\emph{pairwise optimal} if every balanced $q$ with $\touch(p,q)\le2$
+has $C_w(q)\ge C_w(p)$. This quantifies over all repartitions of the
+union of two blocks. Stability against swapping two individual vertices
+is weaker. A heuristic pass can miss a profitable repartition.
+
+Label permutations preserve the cost. Thus a radius lower bound for
+every labeled improvement survives arbitrary matching of old and new
+blocks. An upper bound requires just one choice of labels.
+Throughout the main graph problem $k,n$ are positive. The inequalities
+for swaps extend to $n=0$.
+
+\topic{Exact search in general}
+The bin framework of Gr\"uttemeier, Morawietz and Sommer
+\cite[Theorem~3.5]{flips} applies to integer costs, and to rational costs
+after clearing denominators. Give a bin of size $n$ the negative sum
+of its internal edge costs and any other bin infinite cost. The total
+differs from the undirected cut by a constant. Vertices may always have
+individual types. For a radius $r$, enumerate matching totals of departures
+and arrivals of each type, with sum at most $r$. At each bin store the
+best prefix cost for each pair of cumulative totals. Removed vertices of
+a type can be distributed to fill its insertion slots, with any returns
+to their original bins only reducing the distance. Every feasible move
+has such a record. For the table of \cite[Lemma~3.9]{flips} with $k$ bins in our
+notation, an upper cap $\delta$ calls for the minimum of
+$T[b,b,k]$ over vectors $0\le b\le\delta$,
+since the indices are exact. For example, with two singleton bins of
+distinct types, $\delta=(1,0)$ allows the unchanged partition although
+the exact terminal entry for $\delta$ is infeasible. The outer enumeration
+of totals in Theorem~3.5(a) supplies the needed choices.
+Taking $r=N$ covers every strict improvement. The running time can be
+exponential when both radius and type count grow.
+
+\topic{Structure}
+Say that $w$ is \emph{four-point} when on distinct $u,v,s,t$ the maximum of
+\begin{equation}\label{eq:four}
+ w_{uv}+w_{st},\qquad w_{us}+w_{vt},\qquad w_{ut}+w_{vs}
+\end{equation}
+occurs at least twice. This includes tree distances and allows signed
+offsets at vertices. Our question concerns changes to a specified
+partition. Even if one can easily construct a global optimum, it
+may agree with the incumbent on very few vertices.
+
+For two blocks the ordered cut as a function of one block has quadratic
+coefficients $-4w_{uv}$ on unordered pairs. For $n\ge2$ condition
+\eqref{eq:four} is exactly the finite-coefficient criterion for
+M-convexity on this slice \cite[Theorem~1.1]{Iw}. Orient the second
+partition so that at most $\fl{n/2}$ members of the first block need
+replacement. The exchange inequality moves the second partition one
+step closer at a cost bounded by the gain of a swap at the first.
+Iterating gives the parity factor in this case. Tree metric bipartitions
+also admit direct dynamic programming \cite[Theorem~1]{tree}.
+For multiple blocks we bound all pair contributions at the same
+incumbent. With an exception, the central difficulty is to realize a
+change of its companions without extensive relabeling elsewhere.
+
+\head{2\quad From four points to occupancies}
+A hierarchy $\LaF$ is a laminar family of subsets of a finite set $V$.
+Two members are disjoint or comparable by inclusion. A representation
+consists of offsets $a_v$ and coefficients $c_S$ such that
+\begin{equation}\label{eq:rep}
+ w_{uv}=a_u+a_v-\sum_{S\in\LaF:\,u,v\in S}c_S\qquad(u\ne v).
+\end{equation}
+Where specified, we allow an arbitrary family or coefficients in this
+identity. The construction below spells out the sign and root conventions
+in the anti-ultrametric description \cite[Lemma~4.6 and Remark~4.9]{Iw}.
+
+\begin{lemma}\label{lem:root}
+For a symmetric four-point matrix and a chosen $r\in V$ there are
+offsets and a symmetric $H$ with $w_{uv}=a_u+a_v-H_{uv}$ off the diagonal,
+$H_{uv}\ge0$ there, and $H_{uv}\ge\min(H_{us},H_{vs})$ on distinct triples.
+\end{lemma}
+\begin{proof}
+Take $\beta=\max_{u,v}(w_{uv}-w_{ur}-w_{vr})$, $a_r=-\beta/2$ and
+$a_u=w_{ur}+\beta/2$ for $u\ne r$. Set $H_{uv}=a_u+a_v-w_{uv}$.
+Then $H_{ur}=0$ for $u\ne r$ and nonnegativity follows from the maximum.
+The triple inequality away from $r$ is the quartet inequality with $r$
+as fourth vertex. For triples containing $r$ it follows from the zeros.
+\end{proof}
+
+\begin{lemma}\label{lem:levels}
+Every symmetric $H$ with these sign and triple properties is, off the
+diagonal, a sum of nonnegative coefficients on common clusters of a
+hierarchy. Distinct vertices within each cluster have positive similarity.
+\end{lemma}
+\begin{proof}
+If there is a positive off-diagonal value, let $\lambda$ be the least
+such value. Equality or positive similarity is an equivalence relation by
+the triple inequality. Place weight $\lambda$ on each class and recurse
+on $\max(H-\lambda,0)$ entrywise. This preserves the hypotheses, removes
+a positive pair and only refines the classes. Combine weights on repeated
+sets. If no positive pair remains, use the empty family.
+\end{proof}
+
+\begin{theorem}\label{thm:hierarchy}
+Every symmetric four-point matrix admits \eqref{eq:rep} on a hierarchy
+with $c_S\ge0$.
+\end{theorem}
+\begin{proof}
+For nonempty $V$ combine Lemmas~\ref{lem:root} and~\ref{lem:levels}.
+Use the empty family on the empty set.
+\end{proof}
+
+\begin{lemma}\label{lem:quartet}
+Conversely, a symmetric matrix represented on a hierarchy with $c_S\ge0$
+is four-point.
+\end{lemma}
+\begin{proof}
+The offsets contribute the same sum to all three entries of
+\eqref{eq:four}. A cluster containing exactly two of the vertices
+depresses just one entry. All other clusters affect the entries equally.
+Two different choices of the depressed entry would require overlapping
+incomparable clusters, since the corresponding pairs share one vertex.
+\end{proof}
+
+\begin{lemma}\label{lem:flat}
+Under the same representation hypotheses, constant offsets imply the
+strong triangle inequality $w_{uv}\le\max(w_{us},w_{vs})$ on distinct triples.
+\end{lemma}
+\begin{proof}
+The clusters containing $s$ form a chain. Of the two subchains also
+containing $u$ or also containing $v$, the smaller is common to $u,v$.
+Its total coefficient is the smaller of the two sums. Use \eqref{eq:rep}.
+\end{proof}
+
+\begin{lemma}\label{lem:metric}
+Every finite symmetric matrix admits a common off-diagonal shift making
+it a metric with zero diagonal.
+\end{lemma}
+\begin{proof}
+Put $A=1+\sum_{u,v}|w_{uv}|$ and add $3A$ off the diagonal, setting the
+diagonal to zero. Distinct-point distances lie between $2A$ and $4A$.
+\end{proof}
+
+Any such shift preserves the four-point and strong triangle tests on
+distinct inputs. It adds the same constant to all balanced cuts since
+each vertex has $N-n$ external partners.
+
+\topic{Cost identity}
+Write $P_i=p^{-1}(i)$, $x_i(S)=|P_i\cap S|$,
+$Q_p(S)=\sum_i x_i(S)^2$ and $\en(p)=\sum_{S\in\LaF}c_S Q_p(S)$.
+When the assignment varies we write $x_i^p(S)$.
+\begin{lemma}\label{lem:cost}
+Under \eqref{eq:rep}, for any balanced $p,q$ of the same block size,
+$C_w(p)-C_w(q)=\en(p)-\en(q)$.
+\end{lemma}
+\begin{proof}
+The offsets contribute $2(N-n)\sum_v a_v$. The ordered external pairs
+in $S$ number $|S|^2-Q_p(S)$. Subtract the two expansions.
+\end{proof}
+
+\head{3\quad The gain of the best swaps}
+Fix an incumbent $p$. Write $p^{uv}$ for the assignment obtained by
+swapping the labels of $u,v$. Suppose that for all $u,v$,
+\begin{equation}\label{eq:caps}
+ C_w(p)-C_w(p^{uv})\le g_{p(u),p(v)},\qquad g_{ij}\ge0.
+\end{equation}
+One can take the best gain or zero, whichever is larger, for each
+unordered pair of distinct labels and put zero on the diagonal.
+We allow asymmetric bounds.
+
+For subsets $U,W$ and a cluster $S$, write
+$\delta_S(U,W)=|U\cap S|-|W\cap S|$. Use $t_S=\one_S(u)-\one_S(v)$
+for the step of a chosen pair $(u,v)$. Write $r\preceq d$ if $r$
+lies between $0$ and $d$, endpoints included and in either order.
+
+\begin{lemma}\label{lem:swap}
+For $p(u)=i\ne j=p(v)$ and $d_S=\delta_S(P_i,P_j)$, the saving
+$Q_p(S)-Q_{p^{uv}}(S)$ is $2t_S(d_S-t_S)$.
+\end{lemma}
+\begin{proof}
+Only the terms $x_i^2$ and $x_j^2$ change. Replace their bases by
+$x_i-t_S$ and $x_j+t_S$ and expand.
+\end{proof}
+
+\begin{lemma}\label{lem:pairing}
+For nonempty $U,W$ and a hierarchy there exist $u\in U$, $v\in W$
+such that $t_S\preceq\delta_S(U,W)$ on every cluster.
+\end{lemma}
+\begin{proof}
+Adjoin $V$ and take a minimal cluster meeting both sets. Choose $u,v$
+in the respective intersections. A cluster containing only $u$ of the
+chosen pair must be a proper subcluster and hence misses $W$. The case
+of $v$ alone is symmetric. All other steps vanish.
+\end{proof}
+
+Define $A(d,r)=|r|(|d|-1)$. Although the sets of available vertices
+shrink during a matching, the differences $d_S$ refer to the original
+blocks throughout.
+\begin{lemma}\label{lem:drop}
+For a swap of distinct labels $i,j$, take $u\in U\cap P_i$,
+$v\in W\cap P_j$. If $t_S\preceq r_S=\delta_S(U,W)\preceq d_S$,
+then
+\[
+ 2\big(A(d_S,r_S)-A(d_S,r_S-t_S)\big)=Q_p(S)-Q_{p^{uv}}(S).
+\]
+\end{lemma}
+\begin{proof}
+A nonzero step has the sign of $d_S$ and reduces the absolute residual
+by one. Its contribution on the left is $2(|d_S|-1)$, exactly the
+saving in Lemma~\ref{lem:swap}. For a zero step both sides vanish.
+\end{proof}
+
+\begin{lemma}\label{lem:matching}
+Suppose $\LaF$ is laminar and every $i,j$ swap at $p$, $i\ne j$,
+saves at most $b$ in $\en$. Let $U\subseteq P_i$, $W\subseteq P_j$
+have equal size and satisfy $r_S=\delta_S(U,W)\preceq d_S$ for all
+$S\in\LaF$. Then
+\[
+ 2\sum_{S\in\LaF}c_S A(d_S,r_S)\le |U|b .
+\]
+\end{lemma}
+\begin{proof}
+For nonempty sets choose a pair by Lemma~\ref{lem:pairing} and remove
+it. Each new residual $r_S-t_S$ still lies between $0$ and $d_S$.
+By Lemma~\ref{lem:drop} the drop on the left is the energy saving of
+that pair at $p$. Induct on $|U|$, with zero residuals at the end.
+\end{proof}
+
+\topic{A simultaneous rounding}
+Applying Lemma~\ref{lem:matching} to both full blocks charges $n$ swaps. Taking the shorter
+of two complementary selections gives the sharp constant for both
+parities.
+
+\begin{lemma}\label{lem:bicolor}
+Every $X\subseteq V$ admits a red and blue coloring whose color counts
+differ by at most one in each member of $\LaF\cup\{V\}$ for laminar $\LaF$.
+\end{lemma}
+\begin{proof}
+If $|X|\le1$ any coloring works. Otherwise choose a minimal member
+containing at least two points of $X$. Remove two such points, color
+the remainder recursively and give opposite colors to the removed
+points. A member containing just one of them contains no other point
+of $X$ by minimality and laminarity.
+\end{proof}
+
+\begin{lemma}\label{lem:half}
+Let $\LaF$ be laminar, $X,Y$ disjoint and $|X|=|Y|$. There are
+$U\subseteq X$, $W\subseteq Y$ with $|U|=|W|\le\fl{|X|/2}$ and
+\[
+ \abs{2\delta_S(U,W)-\delta_S(X,Y)}\le1 \quad(S\in\LaF).
+\]
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:bicolor} to $X\cup Y$. Take red vertices of $X$
+and blue vertices of $Y$. The expression inside the absolute value
+is red minus blue in $S$. It vanishes on $V$ by parity, so the two
+selections have equal size. Reversing both colors gives the complementary
+choice. Use the shorter one.
+\end{proof}
+
+\topic{Saving in one cluster}
+Put $F(d)=\fl{d^2/2}$ on integers. This is the drop in a sum of two
+squares when counts differing by $d$ are equalized as far as parity
+permits.
+
+\begin{lemma}\label{lem:occupancy}
+If $x,y$ are integer vectors on the same nonempty finite index set
+with equal sums, then
+\[
+ 2\left(\sum_i x_i^2-\sum_i y_i^2\right)
+ \le \sum_{i,j} F(x_i-x_j).
+\]
+\end{lemma}
+\begin{proof}
+Take $a=\min x_i$, $b=\max x_i$, $m=\fl{(a+b)/2}$ and
+$E(t)=(t-m)(t-m-1)$. Since $E$ is nonnegative on integers and the
+linear terms cancel, the drop in squares is at most $\sum_i E(x_i)$.
+For $a=b$ this is zero. Otherwise choose one index at each extreme.
+Their contributions sum to $F(a-b)$ by the two parities of $a+b$.
+
+For any other entry $t\le m$, put $d=m-t$. Then $b-t\ge2d$ and
+$2E(t)=2d(d+1)\le4d^2$, so $E(t)\le F(t-b)$.
+For $t>m$ put $d=t-m$. Then $t-a\ge2d-1$ and
+$2E(t)=2d(d-1)\le(2d-1)^2$, so $E(t)\le F(t-a)$.
+The pairs used are distinct unordered pairs. Count both orders and
+include the remaining nonnegative terms.
+\end{proof}
+
+\begin{lemma}\label{lem:pay}
+For balanced $p$, a representation on a hierarchy with $c_S\ge0$
+and \eqref{eq:caps}, every ordered label pair satisfies
+\[
+ \sum_{S\in\LaF} c_S F\big(\delta_S(P_i,P_j)\big)
+ \le \fl{n/2}g_{ij}.
+\]
+\end{lemma}
+\begin{proof}
+For equal labels the left side vanishes. Otherwise use
+Lemma~\ref{lem:half} on $P_i,P_j$. For each cluster the resulting
+$r=r_S$ satisfies $r\preceq d=d_S$ and $F(d)\le 2A(d,r)$.
+Indeed the inequality holds directly for $|d|\le2$. For $t=|d|\ge3$
+use $2|r|\ge t-1$ and $t^2\le2(t-1)^2+1$.
+Swapping preserves block sizes, so by Lemma~\ref{lem:cost} the caps
+bound energy savings. Apply Lemma~\ref{lem:matching} and use
+$|U|\le\fl{n/2}$ and $g_{ij}\ge0$.
+\end{proof}
+
+\begin{theorem}[Swap gap]\label{thm:gap}
+Let $p,q$ be balanced on a common nonempty label set. Under a hierarchy
+representation with $c_S\ge0$ and the swap caps \eqref{eq:caps},
+\begin{equation}\label{eq:gap}
+  2\big(C_w(p)-C_w(q)\big)\le \fl{n/2}\sum_{i,j}g_{ij}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:occupancy} to the counts of $p,q$ in each
+cluster, both totaling its size. Multiply by $c_S$ and sum.
+Lemma~\ref{lem:cost} gives the left side. Interchange sums on the
+right and use Lemma~\ref{lem:pay}.
+\end{proof}
+
+\begin{corollary}\label{cor:stable}
+Under the representation hypotheses of Theorem~\ref{thm:gap}, stability
+against every single swap implies global optimality.
+\end{corollary}
+\begin{proof}
+Use zero caps in Theorem~\ref{thm:gap}.
+\end{proof}
+
+\begin{corollary}\label{cor:quartet}
+For a symmetric four-point matrix, \eqref{eq:gap} holds for all
+balanced $p,q$ with a nonempty label set and caps \eqref{eq:caps}.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:hierarchy} and then Theorem~\ref{thm:gap}.
+\end{proof}
+
+\begin{theorem}[Equality concentrated on a prescribed pair]\label{thm:sharp-gap}
+For every pair $i\ne j$ and block size $n\ge0$, there are symmetric
+zero-one costs with zero diagonal satisfying the strong triangle and
+four-point tests, balanced $p,q$ with $q$ optimal, and nonnegative
+swap caps with $g_{ij}=g_{ji}=2$ and all other caps zero, totaling
+$4$, for which $C_w(p)-C_w(q)=2\fl{n/2}$.
+\end{theorem}
+\begin{proof}
+Start with any balanced $p$. Make $\fl{n/2}$ disjoint clusters,
+each with two vertices of label $i$, none of label $j$, and one
+of each remaining label. Give each cluster coefficient one and every
+vertex offset $1/2$. Thus distinct vertices in a common cluster have
+cost zero and all other distinct pairs cost one. Apply
+Lemmas~\ref{lem:flat} and~\ref{lem:quartet}.
+
+The only count discrepancy exceeding one in absolute value is between
+$i$ and $j$. By Lemmas~\ref{lem:swap} and~\ref{lem:cost} only these
+labels can profit, and by at most two since no $j$ vertex is in any
+cluster. Take $g_{ij}=g_{ji}=2$ and zero elsewhere. Swap one $i$ from
+each cluster with a distinct $j$. This produces $q$ with every label
+represented once in each cluster. The ordered gain is two per cluster.
+Theorem~\ref{thm:gap} bounds the gain to every target by this value.
+For $n\ge2$ the caps are the exact positive parts of the best gains.
+\end{proof}
+
+\head{4\quad Changing the companions of one vertex}
+Add an exceptional vertex $z$ with incident costs $b_v$ to the ordinary
+set $V$. Denote its label by $\spc$ and the remaining $m=k-1$ labels by
+colors. An ordinary assignment $p$ is \emph{reserved} if its set
+$R_p=P_{\spc}$ of blanks has size $n-1$ and each color occurs $n$
+times. Complete it by labeling $z$ with $\spc$. Denote by $\cost(p)$
+the expression
+\[
+ C_w(p)+2\sum_{v\in V\diff R_p}b_v .
+\]
+For arbitrary fees $f_v$ put $J(p)=\en(p)+\sum_{v\in R_p}f_v$.
+Here $Q_p$ includes the blank label.
+
+\begin{lemma}\label{lem:joined}
+The ordered cut on the completed assignment is $\cost(p)$.
+\end{lemma}
+\begin{proof}
+Separate the ordinary pairs from the two orientations of pairs meeting
+$z$. The latter contribute precisely when the other vertex is colored.
+\end{proof}
+
+\begin{lemma}\label{lem:distinguished}
+Under \eqref{eq:rep} on $V$, for reserved $p,q$ and $f_v=2(a_v-b_v)$,
+\[
+ \cost(p)-\cost(q)=J(p)-J(q).
+\]
+\end{lemma}
+\begin{proof}
+An ordinary vertex has $|V|-n$ external ordinary partners plus one
+more if blank. Hence the variable part of the offset contribution is
+$2\sum_{v\in R_p}a_v$. The exception contributes a constant less
+$2\sum_{v\in R_p}b_v$. Counting ordered external pairs within each
+cluster gives $\en(p)$ up to a constant.
+\end{proof}
+
+A set $S$ is \emph{equitable} if its color counts differ by at most one,
+independently of the blank count. For $m\ge1$ write $\low(S)$ and $h(S)$
+for the least and greatest color counts at $p$.
+\begin{lemma}\label{lem:equity}
+Let $p$ be reserved and $\LaF$ a hierarchy with strictly positive
+coefficients. If no swap between colored vertices lowers $J$, every
+cluster is equitable.
+\end{lemma}
+\begin{proof}
+For distinct colors $i,j$ use Lemma~\ref{lem:matching} with
+$U=P_i$, $W=P_j$, $b=0$. The fee is unchanged. Every term
+$c_S|d_S|(|d_S|-1)$ is nonnegative. Their sum vanishes, so each
+$|d_S|\le1$.
+\end{proof}
+
+\topic{A prescribed trade}
+For $a\in R_p$, $b\notin R_p$, a trade replaces the blank set by
+$(R_p\diff\{a\})\cup\{b\}$. Other vertices can change colors.
+For $m\ge1$ and $c_S\ge0$, at a fixed blank set the minimum color
+contribution in a cluster
+of colored size $s$ is the sum $B_m(s)$ of squares of $m$ integers
+as equal as possible with sum $s$. A leaf order making the clusters
+intervals and a cyclic assignment of the colors to nonblanks achieve
+all these minima simultaneously. This follows by concatenating child
+orders from the leaves upwards. Since
+$B_m(s+1)-B_m(s)=2\fl{s/m}+1$, the reduced cost is linear plus a
+sum of convex functions $x^2+B_m(|S|-x)$ of the blank counts $x$
+with nonnegative coefficients. After negation this fits the laminar construction
+of discrete convex analysis \cite[eq.~(3.23)]{Murota}. Recoloring
+from scratch can move many vertices. We control the number of changes
+needed from any given equitable assignment.
+
+In the rest of this section $\LaF$ is laminar and $m\ge1$. We allow
+an arbitrary number of blanks. Call the colors \emph{full} if each
+occurs $n$ times. The reserved case has $n-1$ blanks. For a region
+$T\subseteq V$ write $x_i(T)$ for its color counts. We say that
+a change is local to $T$ if it fixes everything outside $T$.
+
+\begin{lemma}\label{lem:surplus}
+If $x_i(T)>x_j(T)$, there is a vertex $v\in T$ of color $i$ such that
+$x_i(S)>x_j(S)$ for every cluster with $v\in S\subseteq T$.
+\end{lemma}
+\begin{proof}
+Match $T\cap P_i$ to $T\cap P_j$ by repeatedly removing a pair
+as in Lemma~\ref{lem:pairing} until the latter set is exhausted.
+A surviving $i$ has strictly positive final discrepancy in every such
+cluster containing it. The discrepancy always moves towards zero
+without crossing it, so the initial discrepancy was strictly positive.
+\end{proof}
+
+In an equitable cluster a strict surplus is one. Recoloring the
+vertex in the lemma from $i$ to $j$ therefore preserves equity in
+every cluster contained in $T$.
+
+\begin{lemma}[Removal]\label{lem:removal}
+Suppose $T$ and all clusters contained in it are equitable. A specified
+colored vertex in $T$ can be made blank, with no other change of blank
+status, by a change local to $T$. This preserves equity on its clusters
+and removes one occurrence of a color of old count $h(T)$ in $T$,
+leaving the other color counts there unchanged. At most $h(T)$ vertices
+change.
+\end{lemma}
+\begin{proof}
+Induct on $|T|$. On a singleton the assertion is immediate. Otherwise
+take a maximal proper cluster $D$ in $T$ containing the vertex,
+using its singleton if needed. Every proper cluster in $T$ is contained
+in $D$ or disjoint from it. Apply induction in $D$, losing one of a
+color $i$ maximal there. If $i$ is maximal in $T$, this suffices.
+Otherwise take a maximal $j$ in $T$. Then
+$x_j(T)>x_i(T)\ge x_i(D)=h(D)$ and $x_j(D)\le x_i(D)$.
+Thus $j$ has a strict surplus over $i$ in $T\diff D$.
+Use Lemma~\ref{lem:surplus} there to recolor a $j$ to $i$.
+This loses one $j$ overall, preserves equity including at $T$,
+and changes at most $h(D)+1\le h(T)$ vertices.
+\end{proof}
+
+\begin{lemma}[Insertion]\label{lem:insertion}
+Suppose $T$ and all clusters contained in it are equitable. For any
+color $i$ of count $\low(T)$ and any blank vertex in $T$, a change local
+to $T$ colors that vertex with no other change of blank status. It
+preserves equity on the clusters in $T$, increases the count of $i$ in
+$T$ by one and leaves the other color counts there unchanged. At most
+$\low(T)+1$ vertices change.
+\end{lemma}
+\begin{proof}
+Use induction with the singleton base and the same maximal proper
+region $D$ containing the vertex. If $i$ is minimal in $D$, request
+$i$ there by induction. Otherwise request a minimal $j$ in $D$.
+Since $x_j(D)<x_i(D)$ and $x_j(T)\ge x_i(T)$, Lemma~\ref{lem:surplus}
+allows a $j$ in $T\diff D$ to be recolored to $i$ while preserving
+equity there. The net increase of a minimal color preserves equity
+at $T$. The extra change fits the budget since
+$\low(D)=x_j(D)<x_i(D)\le\low(T)$.
+\end{proof}
+
+\begin{lemma}[Compensation]\label{lem:bridge}
+Let $p$ have full colors and be equitable on every cluster. Suppose $a\in R_p$,
+$b\notin R_p$, $a\in T$, and each cluster is contained in $T$, disjoint
+from $T$ or contains $T$. Suppose a trade local to $T$ changes at most
+$n$ vertices and preserves equity in all clusters not containing $T$.
+Assume its net color change in $T$ is a loss of one $i$ and a gain of
+one $j$, where $x_i(T)>x_j(T)$. The trade has a realization with
+full colors and equity on all clusters within $n+1$ changes of $p$.
+\end{lemma}
+\begin{proof}
+Complement every cluster containing $a$, leaving the others alone.
+The resulting family is laminar. Complemented clusters are nested.
+For a mixed pair, the uncomplemented member either lay inside the
+original other set or was disjoint from it.
+
+Outside $T$ the color $j$ exceeds $i$ because global counts agree.
+Apply Lemma~\ref{lem:surplus} in $V\diff T$ with the new hierarchy
+at $p$. Recolor the resulting $j$ to $i$. This cancels the net transfer,
+preserves the trade and uses one extra edit. In an original cluster
+disjoint from $T$ containing this vertex the change reverses a unit
+surplus. For an original cluster containing $T$ and the chosen vertex
+the changes cancel. For one containing $T$ but missing the vertex,
+its complement has a strict surplus of $j$ over $i$, hence the cluster
+itself has a surplus of $i$ over $j$. Here the trade reverses a unit
+surplus. All other clusters retain equity.
+\end{proof}
+
+\begin{theorem}[Realization]\label{thm:realize}
+If $p$ has full colors and is equitable on all clusters, every prescribed
+trade has a realization with full colors, equity on all clusters and
+at most $n+1$ edits.
+\end{theorem}
+\begin{proof}
+Adjoin the root $V$ and singletons, all equitable. At the lowest
+common ancestor of $a,b$ let $X,Y$ be the children containing $a,b$
+respectively. They are disjoint and $T=X\cup Y$ meets the structural
+condition in Lemma~\ref{lem:bridge}. Apply Lemma~\ref{lem:removal}
+to $b$ in $Y$, losing a maximal color $i$. If $i$ is minimal in $X$,
+request it by Lemma~\ref{lem:insertion} at $a$ in $X$. All totals
+are restored and the number of edits is at most
+$x_i(Y)+x_i(X)+1\le n+1$.
+
+Otherwise request a minimal $j$ in $X$. Then
+$x_i(T)>x_j(T)$, since $i$ is maximal in $Y$. The two changes together
+cost at most $x_i(Y)+x_j(X)+1\le x_i(Y)+x_i(X)\le n$.
+Every cluster failing to contain $T$ is inside a changed branch or
+disjoint from both. Hence Lemma~\ref{lem:bridge} applies.
+\end{proof}
+
+\head{5\quad Pricing a short interchange}
+Retain $m\ge1$. Fix $p$ and write $x=|S\cap R_p|$, $\low=\low(S)$,
+$h=h(S)$ within each cluster. The price of losing $d$ blanks there is
+\begin{equation}\label{eq:rate}
+ \rho_S(d)=
+ \begin{cases}
+  2(x-\low-1)d & d\ge0,\\
+  2(x-h+1)d & d<0 .
+ \end{cases}
+\end{equation}
+If $S$ is equitable at $p$, for any $q$ with $d=x-|S\cap R_q|$ one has
+$Q_p(S)-Q_q(S)\le\rho_S(d)$. Indeed for every integer $y$,
+\[
+ y^2\ge(2u+1)y-u(u+1)
+\]
+with equality at $u,u+1$. Use $u=\low$ for $d\ge0$ and $u=h-1$
+otherwise, summing over colors. All old counts attain equality. The
+new colored total is greater by $d$, whereas the blank square drops by
+$2xd-d^2$. Use $d^2\ge|d|$.
+
+\begin{lemma}\label{lem:rate}
+If $S$ is equitable at both assignments and $|d|\le1$, then
+$Q_p(S)-Q_q(S)=\rho_S(d)$.
+\end{lemma}
+\begin{proof}
+For the reverse bound compare the new color vector with the old one
+modified by adding $d$ to a minimal entry if $d\ge0$ and to a maximal
+entry otherwise. The modified vector has the correct sum. The equitable
+new vector minimizes the sum of squares at that sum, by the same integer
+support inequality at its own minimum. The change in the modified square
+is $2\low d+d^2$ or $2hd+d^2$. Subtract this from $2xd-d^2$ and use
+$d^2=|d|$.
+\end{proof}
+
+For $U\subseteq R_p$ and $W\subseteq V\diff R_p$ define
+\[
+ P(U,W)=\sum_{u\in U} f_u-\sum_{v\in W} f_v
+     +\sum_{S\in\LaF} c_S\rho_S\big(\delta_S(U,W)\big).
+\]
+Call a reserved trade \emph{short} when at most $n+1$ vertices change.
+
+\begin{lemma}\label{lem:prices}
+Suppose $p$ is reserved and equitable on a hierarchy. Let $g$ bound
+from above the saving in $J$ of every short trade equitable on that
+hierarchy. Then $P(U,W)\le |U|g$ for $|U|=|W|$.
+\end{lemma}
+\begin{proof}
+While vertices remain, take a pair by Lemma~\ref{lem:pairing}. Removing
+the pair reduces the price by its singleton price. In fact each step
+lies between zero and the residual, and $\rho_S$ is linear on that
+half-line. By Theorem~\ref{thm:realize} the pair defines a short
+equitable trade from $p$. Its saving equals the singleton price by
+Lemma~\ref{lem:rate}. Add the bounds for these trades, all evaluated
+at the original assignment.
+\end{proof}
+
+\begin{theorem}\label{thm:trade-gap}
+Under the assumptions of Lemma~\ref{lem:prices} with $c_S\ge0$,
+for every reserved $q$,
+\[
+ J(p)-J(q)\le |R_p\diff R_q|g .
+\]
+\end{theorem}
+\begin{proof}
+Take $U=R_p\diff R_q$, $W=R_q\diff R_p$. Their sizes agree.
+The support inequality for \eqref{eq:rate} and nonnegativity of the
+coefficients bound the saving by $P(U,W)$. Use Lemma~\ref{lem:prices}.
+\end{proof}
+
+\begin{theorem}\label{thm:augmented-gap}
+Suppose $w$ on the ordinary vertices is symmetric and four-point,
+$p,q$ are reserved, and swapping colored vertices cannot lower
+$\cost(p)$. If $g$ bounds the saving in $\cost$ of every short trade
+from $p$, then
+\[
+ \cost(p)-\cost(q)\le |R_p\diff R_q|g .
+\]
+\end{theorem}
+\begin{proof}
+Take a representation from Theorem~\ref{thm:hierarchy} and omit
+zero coefficients. Lemma~\ref{lem:distinguished} transfers all the
+comparisons to $J$. Lemma~\ref{lem:equity} gives equity on the
+remaining clusters. Apply Theorem~\ref{thm:trade-gap}.
+\end{proof}
+
+The multiplier counts actual departures from the blank set. In
+particular the inequality permits a negative upper bound $g$.
+Replacing the multiplier by $n-1$ is valid for $g\ge0$.
+
+\begin{theorem}[Short trade]\label{thm:radius}
+Let the ordinary costs be symmetric and four-point and let $p$ be
+reserved. If no swap of colored vertices improves $\cost(p)$ but some
+reserved assignment does, there is a strictly improving short trade.
+\end{theorem}
+\begin{proof}
+Otherwise Theorem~\ref{thm:augmented-gap} with $g=0$ excludes the
+given improvement.
+\end{proof}
+
+\begin{corollary}[Pairwise optimum]\label{cor:pair-radius}
+Let deletion of $z$ leave symmetric four-point costs and let $k\ge2$.
+Every balanced pairwise optimum that is not globally optimal admits
+a strict improvement with
+\[
+ \ed\le n+1,\qquad 3\le\touch\le\min(k,n+1).
+\]
+\end{corollary}
+\begin{proof}
+Align the block of $z$ to $\spc$ separately at the incumbent and at
+a better assignment. The remaining maps are reserved. By
+Lemma~\ref{lem:joined} the comparison uses $\cost$. Every swap of
+colored vertices preserves balance and touches at most two blocks.
+Apply Theorem~\ref{thm:radius}, complete the trade and undo the
+incumbent's label permutation on both endpoints. Each touched block
+loses a vertex, and pairwise optimality excludes fewer than three
+touched blocks.
+\end{proof}
+
+\topic{Quadratic search}
+Given the ordinary hierarchy, remove zero coefficients and add the
+root and singleton leaves. Ignoring the empty set, the tree has $O(N)$
+nodes since each internal node has at least two children. Compute
+the total cost from each vertex to each block, ignoring the diagonal.
+This permits constant arithmetic work per swap, subtracting the
+mutual edge from both destination totals. Return a profitable swap
+if found. Otherwise compute color counts from children and store
+root-to-node sums of $c_S\rho_S(1)$ and $c_S\rho_S(-1)$.
+For a blank $a$ and colored $b$ sum the first prefix at $a$ and
+the second at $b$, subtract both prefixes at their lowest common
+ancestor and add $f_a-f_b$. This is the gain of an equitable realization.
+
+At each internal node scan its children, pairing blanks of the current
+child with colored leaves of earlier children and conversely. Each pair
+is priced once. The total length of all subtree leaf lists is $O(N^2)$.
+For a profitable pair perform the construction of
+Theorem~\ref{thm:realize}. A strict surplus descends through a child
+with the same strict sign. For compensation, start with the unused
+children of the fork and proceed upwards to the first side branch with
+a surplus of the requested color over the missing one. Until then each
+ancestor retains the opposite strict surplus, and equal global totals
+ensure success. Each recoloring search takes at most linear work, even
+if repeated from scratch. Thus $O(N^2)$ arithmetic operations suffice
+to improve or certify optimality. Section~8 includes recognition with
+the same bound for one exception.
+
+\head{6\quad A staircase forcing the full radius}
+Take $m\ge1$, $n\ge2$ and colors $0,\ldots,m-1$. The ordinary vertices
+are $n-1$ blanks, one designated $a$, and rows of $n$ vertices of each
+color. Write $p_0$ for these initial labels. Number positions starting
+at zero. For a sequence $s_0,\ldots,s_{n-1}$ of colors put
+\[
+ S_t=\{a\}\cup\bigcup_i
+ \{\text{first }t+1-\one_{\{i=s_t\}}\text{ vertices of row }i\}.
+\]
+These sets are nested with $|S_t|=m(t+1)$. Let $b$ be the last vertex
+of row $s_{n-1}$, outside every $S_t$. Use coefficients one on the
+$S_t$ and no other clusters. Set
+\[
+ D=1+n(n-1),\qquad M=D+\en(p_0)+n+1,\qquad
+ f_v=\begin{cases}
+ M+D&v=a,\\
+ M&v=b,\\
+ 0&v\in R_{p_0}\diff\{a\},\\
+ 2M&\text{otherwise}.
+ \end{cases}
+\]
+Call a reserved assignment \emph{filled} if it trades $a$ for $b$
+in the blank set and has $t+1$ occurrences of each color in $S_t$.
+
+\begin{lemma}\label{lem:forced}
+A reserved assignment improves $J(p_0)$ exactly when it is filled.
+\end{lemma}
+\begin{proof}
+The initial cost $M+D+\en(p_0)$ is strictly below $2M$.
+A cheaper assignment cannot pay a fee of $2M$ or pay for both $a,b$.
+By the required cardinality it keeps the same blanks or trades $a$
+for $b$. The former cannot help since the original colors are equitable
+on every cluster. In the latter case no blank remains in any $S_t$.
+The original square sum there was
+$1+t^2+(m-1)(t+1)^2=m(t+1)^2-2t$.
+The new sum exceeds $m(t+1)^2$ by the sum of squared deviations
+from $t+1$. Including the saved fee $D$ gives
+\begin{equation}\label{eq:deviation}
+ J(p_0)-J(q)=1-\sum_{t,i}\big(x_i^q(S_t)-(t+1)\big)^2.
+\end{equation}
+The deviations are integral.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Region & Vertices & Old labels & New labels\\
+\midrule
+$S_0$ & $a,B_1$ & $\spc,B$ & $\color{teal}A\color{black},B$ \\
+$S_1\diff S_0$ & $A_1,A_2$ & $A,A$ & $\color{teal}B\color{black},A$ \\
+$S_2\diff S_1$ & $B_2,B_3$ & $B,B$ & $\color{teal}A\color{black},B$ \\
+Outside $S_2$ & $b=A_3,\text{other blank},z$ & $A,\spc,\spc$ &
+$\color{teal}\spc\color{black},\spc,\spc$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+For $n=3$ and sequence $A,B,A$, the subscripts in this display indicate
+first, second and third positions. The highlighted changes fill every
+prefix. Here $D=7$, $\en(p_0)=2+6+14=22$ and $M=33$. A cycle visiting
+each label just once can move at most three vertices.
+
+\begin{lemma}\label{lem:layer}
+Suppose successive colors $s_t$ differ and $q$ is filled.
+For every $t<n-1$, even after an arbitrary permutation of the completed
+target labels, a vertex of old color $s_t$ moves in $S_{t+1}\diff S_t$.
+\end{lemma}
+\begin{proof}
+That layer has two old occurrences of $s_t$. By subtracting the two
+filled profiles it has exactly one of each new color and no blanks.
+Each label still occurs at most once after permutation.
+\end{proof}
+
+\begin{lemma}\label{lem:distance}
+Under the hypotheses of Lemma~\ref{lem:layer}, at least $n+1$ vertices
+change in the completed assignment after every permutation of the
+target labels.
+\end{lemma}
+\begin{proof}
+If $\spc$ stays fixed, add $a$ and $b$ to the $n-1$ distinct changed
+vertices of Lemma~\ref{lem:layer}. Otherwise let $i$ be the label
+assigned to the new block of $z$. Then $z$ moves and at least $n-1$
+old vertices of color $i$ move, since only $b$ among all old colored
+vertices joins that block. There is a color in the sequence different
+from $i$. Every color in the sequence has a departure, by
+Lemma~\ref{lem:layer} before the last position and by the following
+observation at the last position. Either $b$ moves or its old color is
+assigned to the new block of $z$, in which case the other members of
+its old row move. This supplies a further distinct vertex.
+\end{proof}
+
+\begin{theorem}[Sharp radius]\label{thm:sharp-radius}
+For every $k=m+1\ge3$ and $n\ge2$ there are nonnegative symmetric
+costs with zero diagonal and a balanced pairwise optimum admitting
+strict improvement. The ordinary costs are four-point and satisfy the
+strong triangle test. Every improvement has ordered gain one, moves at
+least $n+1$ vertices and touches at least $\min(k,n+1)$ blocks. Some
+improvement attains both lower bounds.
+\end{theorem}
+\begin{proof}
+Take $s_t=t\bmod m$, so successive colors differ and $\min(m,n)$
+colors occur. Set all offsets to $M$ in \eqref{eq:rep} on the
+staircase, with diagonal zero, and put $b_v=M-f_v/2$ on edges to
+$z$. Since $M>n$ and $0\le f_v\le 2M$, these costs are nonnegative.
+Lemmas~\ref{lem:quartet} and~\ref{lem:flat} give the ordinary tests.
+By Lemmas~\ref{lem:joined} and~\ref{lem:distinguished}, after aligning
+the block of $z$ the comparison is exactly the one for $J$.
+Lemma~\ref{lem:forced} and \eqref{eq:deviation} force filling and gain
+one. A filled assignment exists by Theorem~\ref{thm:realize}, since
+equity after the prescribed trade forces uniform colors on every $S_t$.
+
+Undo any alignment. Lemma~\ref{lem:distance} gives the edit lower
+bound. Lemma~\ref{lem:layer} forces departures for the sequence
+before its last term, and the last row loses $b$ or another vertex
+as in the distance argument. The old exceptional block loses $a$
+or $z$. Thus at least $\min(m,n)+1$ blocks are touched. This is at
+least three, proving pairwise optimality. Corollary~\ref{cor:pair-radius}
+gives simultaneous attainment.
+\end{proof}
+
+By Lemma~\ref{lem:metric} and shift invariance these sharp examples
+can use genuine metrics, with an ultrametric on the ordinary vertices.
+The number of edits is unbounded even for three blocks.
+Doubling the staircase costs clears all halves and doubles the gain.
+
+\head{7\quad Certificates for prescribed block sizes}
+Return to a finite label set and ordinary set $V$ with $L=|V|$.
+Each label has a fixed quota, possibly zero. For arbitrary assignment
+costs $H_{vi}$ and $c_S\ge0$ consider
+\[
+ F(p)=\sum_{v\in V} H_{v,p(v)}+\en(p).
+\]
+The symbol $F$ here denotes the objective for assignments. A certificate
+for $p$ consists of label prices $\pi_i$ and cluster prices $\tau_{Si}$
+with
+\begin{align}
+ c_S(2x_i(S)-1)&\le\tau_{Si}\le c_S(2x_i(S)+1),\label{eq:interval}\\
+ p(v)&\in\arg\min_i
+ \left(H_{vi}-\pi_i+\sum_{S\in\LaF:\,v\in S}\tau_{Si}\right)
+ \quad(v\in V).\label{eq:price}
+\end{align}
+The interval uses consecutive discrete marginal costs. This construction
+is related to the label copies of laminar groups used for convex matching
+costs in \cite{fair}. We give the certificate and its converse directly,
+including the changes allowed at load zero.
+
+\begin{lemma}\label{lem:optimal}
+For any family of clusters, a certificate proves $F(p)\le F(q)$
+for every $q$ with the same quotas.
+\end{lemma}
+\begin{proof}
+For integers $x,y$ and $\tau\in[c(2x-1),c(2x+1)]$,
+$c(y^2-x^2)\ge\tau(y-x)$ by $(y-x)^2\ge|y-x|$.
+Apply this to all loads. The linearized difference, including the
+assignment costs, is nonnegative by summing \eqref{eq:price} over
+vertices, since the quota terms cancel.
+\end{proof}
+
+\topic{Arcs and potentials}
+For directed arcs $e$ with tail $s_e$, head $t_e$ and weight $w_e$,
+a circulation here is a subset of arcs with equal in-degree and
+out-degree at each node. Equivalently the sum of
+$\phi(t_e)-\phi(s_e)$ on the subset vanishes for every function
+$\phi$, as one sees by testing node indicators.
+
+\begin{lemma}\label{lem:paths}
+A finite arc set has no negative-weight circulation if and only if
+there is a potential $\phi$ with $\phi(t_e)-\phi(s_e)\le w_e$ on every arc.
+\end{lemma}
+\begin{proof}
+Sum the potential inequalities to obtain necessity of nonnegative
+circulation weights. Conversely give each node the minimum weight of
+a walk ending there, allowing an arbitrary start and the empty walk.
+To see that the minimum exists, at the first repeated arc remove the
+closed segment from its first tail up to its repeated tail. Its arcs
+are distinct and form a circulation, so removal cannot increase cost.
+Iterate. Walks without repeated arcs have only finitely many possible
+costs. Appending an arc gives the required inequality.
+\end{proof}
+
+Fix $p$ and write
+$A_v=\{S\in\LaF:v\in S\}$ and $D_S=\{T\in\LaF:S\subseteq T\}$.
+The nodes in use are vertices $v$ and pairs $(i,D)$ with $D$ a set of
+clusters. Give each of the following links its indicated forward and
+reverse arcs.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Forward link & Forward cost & Reverse cost\\
+\midrule
+$v\to(i,A_v)$ & $H_{vi}$ & $-H_{vi}$ only for $i=p(v)$\\
+$(i,D_S)\to(i,D_S\diff\{S\})$ & $c_S(2x_i(S)+1)$ & $-c_S(2x_i(S)-1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Include both directions of every cluster link, even at zero load.
+Only endpoints of links and the roots $(i,\varnothing)$ are needed.
+
+\begin{lemma}\label{lem:reroute}
+Every circulation $U$ in this network gives an assignment $q$
+with the same quotas as $p$, with
+$|x_i^q(S)-x_i^p(S)|\le1$ for every cluster and label, and
+\[
+ F(q)-F(p)\le \sum_{e\in U} w_e .
+\]
+\end{lemma}
+\begin{proof}
+On each link record its signed use, forward indicator minus reverse
+indicator. Write these values as $\eta_{vi}$ and $\gamma_{Si}$,
+respectively. The integers $\one_{\{p(v)=i\}}+\eta_{vi}$ are
+nonnegative since only the old choice permits reversal. They sum to
+one over $i$ by conservation at $v$. Let them define $q(v)$.
+Conservation on all nodes of label $i$ gives $\sum_v\eta_{vi}=0$,
+so quotas are unchanged.
+
+Sum conservation over nodes $(i,D)$ with $S\in D$. Only the cluster
+link for $S$ removes this membership. Thus
+\[
+ \gamma_{Si}=\sum_{v\in S}\eta_{vi}=x_i^q(S)-x_i^p(S).
+\]
+This proves the unit bound and rules out any negative new load.
+The assignment arcs charge the exact linear difference. A single
+direction of a cluster link charges the exact difference in the
+weighted square. Taking both directions costs $2c_S\ge0$ with zero
+net change.
+\end{proof}
+
+\begin{theorem}[Price or improvement]\label{thm:alternative}
+For a hierarchy with nonnegative coefficients and any assignment $p$,
+there is a certificate or a strictly cheaper assignment with the same
+quotas changing every cluster load by at most one.
+\end{theorem}
+\begin{proof}
+A negative circulation suffices by Lemma~\ref{lem:reroute}. Otherwise
+take the potential of Lemma~\ref{lem:paths}. Set
+\[
+ \pi_i=\phi(i,\varnothing),\qquad
+ \tau_{Si}=\phi(i,D_S\diff\{S\})-\phi(i,D_S).
+\]
+The opposing arcs give \eqref{eq:interval}. The members of $A_v$ are a
+chain. Starting at $A_v$, deleting its least remaining set $S$ uses
+the link from $D_S$, so the prices telescope to $\pi_i-\phi(i,A_v)$.
+The forward assignment arcs give $H_{vi}-\phi(i,A_v)\ge-\phi(v)$,
+with equality on the assigned label by its reverse arc. This gives
+\eqref{eq:price}.
+\end{proof}
+
+\begin{corollary}\label{cor:prices}
+For a hierarchy with nonnegative coefficients, an assignment minimizes
+$F$ at its quotas exactly when it has a certificate.
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:optimal} and Theorem~\ref{thm:alternative}.
+\end{proof}
+
+\topic{An explicit polynomial algorithm}
+For rational data clear denominators and subtract the minimum from
+each row of the resulting assignment table. Neither operation changes
+the minimizing assignments. Scale certificates back by the same common
+factor, since a row shift cancels from \eqref{eq:price}. Read the
+nonnegative integer coefficients of $H$ and $c$ from the most significant
+bit, padding on the left. Start with arbitrary feasible quotas and an
+assignment realizing them. With zero bits read it is optimal. At each
+new bit repeatedly improve by a negative cycle until prices exist.
+
+\begin{lemma}[Phase length]\label{lem:phase}
+For nonnegative integer data, suppose the initial assignment minimizes
+the objective with every coefficient divided by two and rounded down.
+Any sequence of strict improvements at fixed quotas for the full
+coefficients has length at most $L+|\LaF|L^2$.
+\end{lemma}
+\begin{proof}
+The full objective is twice the truncated one plus a remainder from
+coefficients zero or one. This remainder lies between zero and
+$L+|\LaF|L^2$, since the squared loads on a set sum to at most $L^2$.
+Thus the initial gap is at most this bound and each improvement saves
+at least one.
+\end{proof}
+
+For clarity, Bellman--Ford relaxation \cite[\S1.3]{Williamson} can
+start with all distances zero. A scan with no update supplies a
+potential. On a network of $b$ active nodes, a strict update in scan
+$b$ makes the new distance smaller than the cost of every simple path
+to that node, since $b-1$ scans already cover such paths. Record the
+last strict predecessor of each updated node. A predecessor chain from
+the last update must reach a cycle. Otherwise, starting at an untouched
+node with distance zero, its path would cost at most the updated
+distance. Indeed on a predecessor arc $u\to v$ the final distances
+satisfy $d(v)\ge d(u)+w_{uv}$. Around a cycle at least one such
+inequality is strict, since some predecessor was updated after its
+successor was last set. A self-loop can update only at negative cost.
+The extracted cycle is therefore negative.
+
+There are $O(L+k(L+|\LaF|+1))$ active nodes and $O(k(L+|\LaF|))$
+arcs. Each cycle or price search takes polynomial work, and intermediate
+distances are walk costs. The length of each such walk is at most the
+number of relaxation attempts in that search. The bit lengths therefore stay polynomial.
+Lemma~\ref{lem:phase} bounds the work per bit independently of the
+choice of negative cycles.
+
+\head{8\quad Grouping several exceptions}
+Let $E$ be a set of $d$ exceptional vertices. Costs within $V$ have
+representation \eqref{eq:rep}. Write $z_{ve}$ for the common cost in
+both directions between $v\in V$ and $e\in E$, and allow arbitrary
+entries among exceptions. Write $C(p,r)$ for the ordered cut of an
+ordinary assignment $p$ and exceptional placement $r$ on the same
+label set. For fixed $r$, put $E_i=r^{-1}(i)$ and $t_i=n-|E_i|$.
+An admissible placement has all $t_i\ge0$.
+
+\begin{lemma}\label{lem:quota-cost}
+For balanced completions $(p,r),(q,r)$ the difference
+$C(p,r)-C(q,r)$ equals $F(p)-F(q)$ with
+\begin{equation}\label{eq:fee}
+ H_{vi}=-2t_i a_v-2\sum_{e\in E_i} z_{ve}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The offset at $v$ contributes $2(L-t_{p(v)})a_v$ to the ordinary
+cut. Each cluster contributes $c_S(Q_p(S)-|S|^2)$.
+Among edges from $v$ to $E$, subtract the two orientations of its
+internal edges from a fixed total. The cut within $E$ is constant.
+Cancel all terms independent of $p$.
+\end{proof}
+
+Let $\mathcal R$ be a family of placements such that every admissible
+placement is a permutation of the labels of a member of $\mathcal R$.
+
+\begin{theorem}[Global certificate]\label{thm:grouping}
+Suppose the ordinary representation is on a hierarchy with $c_S\ge0$.
+A balanced assignment $x$ is globally optimal if and only if for every
+admissible $r\in\mathcal R$ there is a balanced completion $(p,r)$ with
+prices \eqref{eq:interval} and \eqref{eq:price} for \eqref{eq:fee}
+and with cut at least the cut of $x$.
+\end{theorem}
+\begin{proof}
+The residual quotas sum to $L$ since $x$ is balanced. Thus a completion
+exists by distributing the ordinary vertices into slots. By
+Lemma~\ref{lem:quota-cost} and Corollary~\ref{cor:prices}, a completion
+minimizes the cut for this placement exactly when it has prices. If $x$
+is optimal, choose any minimizing completion for each admissible
+representative. Conversely, relabel any competitor so that its
+exceptional placement is represented. Relabeling preserves the cut,
+and the priced completion for that representative bounds it below.
+Apply the stated comparisons.
+\end{proof}
+
+\topic{Finding the exceptions}
+The rooted test of Section~2 has a quadratic implementation that also
+returns an obstruction. For nonempty input choose $r$ and set
+$h_{uv}=w_{ur}+w_{vr}-w_{uv}$ on distinct vertices other than $r$.
+Build a maximum spanning tree on them using these similarities,
+maintaining the largest entry to the growing tree for each unused
+vertex. Every direct similarity is at most the minimum edge weight
+on its tree path, by the exchange across a minimum edge.
+Traverse the tree from each start $u$ carrying the path minimum.
+At the first strict shortfall at $v$, with predecessor $s$, we have
+$h_{uv}<\min(h_{us},h_{sv})$. Indeed the test held at $s$ and
+the first edge cannot fail. Thus $u,v,s,r$ violate \eqref{eq:four}.
+
+If there is no failure, the path minima equal the similarities.
+For $\alpha=\min h_{uv}$ take $a_r=\alpha/2$ and
+$a_u=w_{ur}-\alpha/2$ elsewhere. The required common similarity is
+$h_{uv}-\alpha$ away from $r$, zero at $r$. Process tree edges in
+decreasing order. The components at each threshold give the clusters,
+with weights equal to the drop in threshold from their formation to
+their merger, ending at $\alpha$. This realizes the path minima minus
+$\alpha$. Omit zero increments. Take $\alpha=0$ and no clusters when
+there is no pair away from $r$, and handle the empty input directly.
+The dense tree construction, all traversals, and explicit component
+lists together take $O(N^2)$ arithmetic and indexing operations.
+
+A deletion set must meet any violating quartet. Branch on deleting
+one of its members and stop at a valid representation or at the depth
+limit. Increasing the depth limit from zero finds a smallest set of
+size $d$ in $O(4^d N^2)$ work by a geometric sum. In particular the
+one-exception search in Section~5 can start with just the cost matrix.
+
+\topic{Search and verification}
+Partition the deleted set into at most $k$ groups of size at most $n$.
+Give the groups labels in order of first appearance in a fixed list
+of $E$, leaving unused labels empty. These representatives suffice
+because a bijection between used labels extends to a permutation.
+For each representative solve the assignment problem of Section~7,
+evaluate the full cut including exceptional edges, and keep a minimum.
+Theorem~\ref{thm:grouping} certifies the result. If $B_d$ denotes the
+Bell number, this gives a bound of $O(4^dN^2)$ for recognition plus
+$B_d$ times polynomial work in the rational input length. In particular
+the polynomial exponent is independent of the block count. This
+extends the grouping idea for a vertex cover
+\cite[Theorem~10]{cover}, where the remaining costs between distinct
+ordinary vertices are zero.
+
+The certificate checker can verify \eqref{eq:rep}, the laminar
+inclusions, all prices and cut comparisons without running the
+optimizer. For coverage it checks that the empty prefix occurs and
+that every proper prefix has an extension for every legal next
+choice, including opening a fresh group when possible. Induction on
+prefix length proves coverage.
+
+\head{9\quad A nearby optimum for several exceptions}
+Take two balanced assignments $x,y$ on $V\cup E$. Suppose a set $U$ of
+labels includes all labels of exceptions in both assignments.
+Pool these labels on $V$ by replacing them with the blank symbol.
+The other labels are full colors. A pooled assignment has
+$|U|n-d$ blanks. Its energy treats the blanks as a single label.
+Throughout this section assume the ordinary costs have a hierarchy
+representation with strictly positive coefficients where one is used.
+
+\begin{lemma}\label{lem:pool-cost}
+For any representation, if the assignments have identical exceptional
+placements and identical ordinary members of every label in $U$, their
+cut difference is the energy difference of the pooled assignments.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:quota-cost}. The fees for a given vertex outside
+the pooled labels equal $-2na_v$ for every color. Other fees cancel
+by the hypothesis. Pooling changes only the square terms on the fixed
+labels, identically on both sides.
+\end{proof}
+
+\begin{lemma}\label{lem:pool-equity}
+Suppose $x$ is stable against swaps of vertices between blocks
+containing no exceptions. Under a positive hierarchy representation
+the pooled assignment of $x$ is equitable on every cluster.
+\end{lemma}
+\begin{proof}
+Each swap of colored vertices has the same saving in pooled energy
+as in the original cut by Lemma~\ref{lem:pool-cost}. Apply
+Lemma~\ref{lem:matching} to the full classes of any two distinct
+colors with bound zero. Every positive cluster must have color
+discrepancy at most one, since the nonnegative terms
+$c_S|d_S|(|d_S|-1)$ sum to zero.
+\end{proof}
+
+\begin{lemma}\label{lem:pool-trades}
+Given full colors equitable on a hierarchy and at least one color,
+the blank set $R$ can be changed to any $T$ of the same size while
+retaining full colors and equity, using at most $(n+1)|R\diff T|$
+edits.
+\end{lemma}
+\begin{proof}
+Until $R=T$, trade an element of $R\diff T$ for one of $T\diff R$,
+using Theorem~\ref{thm:realize}. The discrepancy decreases by one.
+The triangle inequality for the number of edits gives the bound.
+\end{proof}
+
+\begin{theorem}[Proximity]\label{thm:proximity}
+Let $d$ exceptional vertices leave a symmetric four-point matrix.
+Let $x,y$ be balanced on the same labels with block size $n$. Suppose
+no swap between exception-free blocks improves $x$. Then some balanced
+assignment has cut at most that of $y$ and lies within $dn^2$ edits of
+$x$. In particular this holds with $y$ a global optimum.
+\end{theorem}
+\begin{proof}
+Relabel $y$ to put the smaller of the two exceptional supports inside
+the larger. This is possible by matching distinct labels and extending
+the matching to a permutation. Their union $U$ has size $s\le d$.
+If there is no label outside $U$, take the relabeled target, at distance
+at most $sn\le dn^2$. Otherwise take the representation of
+Theorem~\ref{thm:hierarchy} with zero terms omitted.
+Lemma~\ref{lem:pool-equity} gives equitable colors at $x$. Apply
+Lemma~\ref{lem:pool-trades} to the pooled blank sets $R,T$ of $x,y$.
+Assign the resulting blanks and the exceptions their target labels.
+In every cluster the remaining colors have the same total as in $y$
+and achieve its minimum possible square sum by equity. Thus the new
+cut is no greater than the target cut by Lemma~\ref{lem:pool-cost}.
+
+Write $A=|R\diff T|$. Relative to the pooled edit count, assigning
+specific labels costs extra only on the $sn-d-A$ common blanks and on
+exceptions. The total is at most
+\[
+ (n+1)A+(sn-d-A)+d=n(A+s)\le dn^2,
+\]
+since $A\le sn-d$ and $s\le d$. The trades and label assignment give
+a polynomial reconstruction once the target and deletion set are known.
+\end{proof}
+
+\topic{Finding a set that guarantees proximity}
+For a fixed incumbent, a smallest four-point deletion set need not
+leave swap stability on its exception-free blocks. To minimize the
+size subject to both requirements, continue the branching search in
+Section~8 whenever the hierarchy test succeeds but stability fails.
+If a swap of $u,v$ between exception-free blocks is profitable, branch
+on adding $u$ or $v$ to the deletion set. Every feasible extension
+must hit one of these two blocks, since the swap gain at $x$ is fixed.
+At this stage all further deletions preserve the four-point property.
+Replacing a newly chosen vertex in the hit block by the corresponding
+swap endpoint therefore preserves feasibility and size, or decreases
+size. The branching factor stays at most four. Computing a best swap
+in the permitted blocks takes $O(N^2)$ arithmetic operations. Thus
+recognition still takes $O(4^dN^2)$ work, with $d$ measured subject
+to both requirements.
+
+\head{10\quad Why several exceptions cost a factor of $n$}
+
+With one exception, choosing a single new companion and releasing
+another can suffice. With two, an improvement may require a change in
+whether the exceptions occupy the same block. This can release a whole
+block of ordinary vertices at once. The next construction turns that
+change into a simultaneous constraint on many nested sets.
+
+Here $d$ is an \emph{upper bound} on the number of exceptions.
+For fixed $k,n,d$, call an instance \emph{distant} if it has metric
+costs, deletion of at most $d$ vertices leaves an ultrametric, and it
+has a balanced pairwise optimum $x$ admitting a strict improvement,
+with every balanced improvement $y$ satisfying
+\begin{equation}\label{eq:far}
+\begin{gathered}
+ C_w(x)-C_w(y)=1,\qquad
+ 48\,\ed(x,y)\ge\min(kn,dn^2),\\
+ 48\,\touch(x,y)\ge\min(k,dn^2).
+\end{gathered}
+\end{equation}
+The constant will come from rounding integer parameters. It is not
+asserted to be optimal.
+
+\topic{Enforcing a pattern with exceptional edges}
+Write $\delta_x(u,v)=\one_{\{x(u)=x(v)\}}$. An exceptional score is
+a constant plus a real linear combination of indicators with at
+least one exceptional endpoint per pair. Equivalently, it is a symmetric
+cut plus a constant with all ordinary edge costs zero, since the
+ordered cut of an edge of weight $-\alpha/2$ equals
+$\alpha\delta_x(u,v)-\alpha$. Write
+$H(x)=\sum_{S\in\LaF}Q_{x|_V}(S)$ for a hierarchy on the ordinary
+vertices $V$.
+
+\begin{lemma}\label{lem:edge-score}
+For any exceptional score $F$ and hierarchy $\LaF$, there are
+symmetric costs giving $C_w(x)=H(x)+F(x)+a$ for some constant $a$
+on all balanced assignments. Ordinary costs have representation
+\eqref{eq:rep} with zero offsets and unit coefficients, are four-point
+and satisfy the strong triangle test.
+\end{lemma}
+\begin{proof}
+Give each ordinary pair weight minus the number of common clusters.
+Each $S$ contributes $Q_{x|_V}(S)-|S|^2$ to the cut, regardless of
+the ordinary block sizes. Add the exceptional score using the edge
+formula above. Lemmas~\ref{lem:quartet} and~\ref{lem:flat} give both
+tests.
+\end{proof}
+
+\begin{lemma}\label{lem:force}
+Suppose exceptional scores $P,b$ have values in
+$\{0\}\cup[1,\infty)$ and $\{0,1\}$ respectively. Call an assignment
+valid when $P=0$. Suppose a balanced valid $x$ has $b(x)=0$ and
+minimizes $H$ among balanced valid assignments with $b=0$. Suppose
+there exists a balanced valid assignment with $b=1$. There are
+symmetric costs with the ordinary representation and tests above
+admitting a strict improvement on $x$. Every balanced improvement
+gains one, is valid, has $b=1$ and minimizes $H$ among balanced valid
+assignments with $b=1$.
+\end{lemma}
+\begin{proof}
+Let $H_0=H(x)$ and $H_*$ be the minimum at validity and $b=1$,
+which exists by finiteness. Set
+\[
+ \eta=H_*-H_0+1,\qquad M=H_0+|\eta|+1,\qquad F=MP-\eta b.
+\]
+Use Lemma~\ref{lem:edge-score}. Ignoring the constant, an invalid
+assignment costs at least $M-|\eta|>H_0$. At validity and $b=1$
+the minimum is $H_0-1$. Since $H$ is integer valued, only its
+minimizers in this class improve. The sign of $\eta$ is immaterial.
+\end{proof}
+
+\begin{lemma}\label{lem:fill}
+Suppose symmetric costs have the ordinary representation above.
+In a balanced global optimum let $U$ contain all labels used by
+exceptions. If $S\in\LaF$ has size $(k-|U|)j$ for an integer
+$j\ge0$ and avoids all labels
+in $U$, every label outside $U$ occurs $j$ times on $S$.
+\end{lemma}
+\begin{proof}
+Pool $U$. By Lemma~\ref{lem:pool-equity} the remaining loads differ by
+at most one. When there are remaining labels their average is $j$.
+\end{proof}
+
+\begin{lemma}\label{lem:pair-cycle}
+For $n=2$, $k,d\ge3$, a distant instance exists.
+\end{lemma}
+\begin{proof}
+Put $t=\min(k,d)$. Start with blocks $\{e_i,v_i\}$ for $i$ modulo $t$,
+where only the $e_i$ are exceptional. Other blocks are ordinary pairs.
+Forbid every companion of $e_i$ except $v_i$ and $v_{i+1}$ by summing
+indicators of forbidden incidences into $P$. Use the empty hierarchy
+and $b=\delta_x(e_0,v_1)$. Matching every $e_i$ forward is valid.
+By Lemma~\ref{lem:force}, an improvement must match $e_0$ forward,
+forcing $e_1$ forward, and so on. Each of these $t$ old pairs splits,
+so at least $t$ labels are touched and at least $t$ vertices move.
+This gives pairwise optimality and \eqref{eq:far}, since both minima
+are at most $4t$. Apply Lemma~\ref{lem:metric}. The shift preserves
+both tests and all balanced cut differences by the constant-offset
+calculation in Lemma~\ref{lem:cost}.
+\end{proof}
+
+\topic{Linking the exceptional pairs}
+Fix $n\ge3$, $q,m\ge1$ and $k=2q+m$. Use indices $i$ modulo $q$.
+The exceptions are pairs $A_i,B_i$. The ordinary vertices are disjoint
+sets $X_i$ of size $n-1$, single vertices $b_i$, sets $F_i$ of
+size $n-2$, and $m$ rows $R_r$ of size $n$. The initial assignment
+$x$ has the following blocks, each with its own label.
+\[
+ \{A_i\}\cup X_i,\qquad \{B_i,b_i\}\cup F_{i-1},\qquad R_r .
+\]
+A pair is merged if $A_i,B_i$ share a label. Require the following
+conditions for validity.
+\begin{itemize}
+\item Exceptions in distinct pairs have distinct labels.
+\item Ordinary companions of $A_i$ belong to $X_i\cup F_i$.
+No vertex of $X_i$ accompanies $B_i$.
+\item Each exception in an unmerged pair retains all its initial
+ordinary companions.
+\end{itemize}
+The assignment $x$ is valid. A balanced valid assignment merging
+every pair uses blocks
+$\{A_i,B_i\}\cup F_i$, $X_i\cup\{b_i\}$ and $R_r$.
+
+\begin{lemma}\label{lem:conditional}
+For exceptions $e,f$ and an ordinary vertex $v$, the implication
+$x(e)\ne x(f)\Rightarrow x(v)=x(e)$ can be enforced by an exceptional
+score vanishing when true and at least one otherwise.
+\end{lemma}
+\begin{proof}
+Use
+\[
+ 1-\delta_x(v,e)+\delta_x(v,f)-\delta_x(e,f).
+\]
+If $e,f$ share a label the terms cancel. Otherwise the score is zero
+when $v$ accompanies $e$, and one or two when it does not.
+\end{proof}
+
+\begin{lemma}\label{lem:cascade}
+In a balanced valid assignment a single merger forces every pair to
+merge.
+\end{lemma}
+\begin{proof}
+A merged pair $i$ has $n-2$ ordinary companions, all in $F_i$. Hence
+it takes all of $F_i$. This nonempty set cannot accompany $B_{i+1}$
+when $q>1$, forcing pair $i+1$ to merge. Iterate around the cycle.
+For $q=1$ the initial merger suffices.
+\end{proof}
+
+\begin{theorem}\label{thm:link}
+Suppose in each cluster of a hierarchy the initial row loads
+$|S\cap R_r|$ differ by at most one. There are symmetric costs,
+four-point and satisfying the strong triangle test on ordinary
+vertices, admitting an improvement on $x$. Every balanced improvement
+gains one, is valid and merges every pair. In such an improvement,
+if a cluster avoids all $F_i$ and has size $(m+q)j$ for an integer
+$j\ge0$, its load is zero on every merged label and $j$ on each other
+label.
+\end{theorem}
+\begin{proof}
+Sum indicators of forbidden incidences and the scores of
+Lemma~\ref{lem:conditional} for the retention conditions to obtain
+$P$. Take $b=\delta(A_0,B_0)$. By Lemma~\ref{lem:cascade} every
+valid balanced assignment with $b=0$ has precisely the initial
+exceptional blocks up to labels. In each cluster the sum of the
+remaining loads is fixed. The initial row loads minimize their
+square sum, so $x$ minimizes $H$ in this class. The merged assignment
+above witnesses feasibility for $b=1$.
+
+Apply Lemma~\ref{lem:force}. Every improvement merges all pairs
+and attains the global minimum, since all improvements have the same
+gain. The $q$ merged labels use only the $F_i$ among ordinary vertices.
+Apply Lemma~\ref{lem:fill} with these labels pooled.
+\end{proof}
+
+\topic{Consecutive deficient rows}
+Number rows modulo $m$. Totally order the $qn$ vertices of
+$\bigcup_i (X_i\cup\{b_i\})$, and order the vertices of each row.
+Let $2p\le m$ and write
+\[
+ D_j=\{(j-1)p,\ldots,jp-1\}\pmod m,\qquad j\ge1 .
+\]
+Take the first $qj+p$ vertices in the total order and the first
+$j-\one_{D_j}(r)$ vertices of each $R_r$ to form $S_j$, for
+$j\le n$, $qj+p\le qn$. The sets are nested since no row length
+decreases. Consecutive deficient sets $D_j,D_{j+1}$ are disjoint.
+
+\begin{lemma}\label{lem:level-size}
+Each such $S_j$ has size $(m+q)j$.
+\end{lemma}
+\begin{proof}
+The $p$ residues in $D_j$ are distinct. The rows contribute
+$mj-p$ vertices in total, disjoint from the $qj+p$ others.
+\end{proof}
+
+\begin{lemma}\label{lem:row-exit}
+Suppose $S_1,\ldots,S_{h+1}$ are defined and an assignment has
+load zero on the labels of the $A_i$ and $j$ on every other label in each
+$S_j$. For $1\le j\le h$, every row $r\in D_j$ has a vertex in
+$S_{j+1}\diff S_j$ whose label differs from its initial label.
+\end{lemma}
+\begin{proof}
+Such a row contributes $(j+1)-(j-1)=2$ vertices to the difference.
+Subtracting the loads shows that each final label occurs at most once
+in the difference.
+\end{proof}
+
+\begin{theorem}\label{thm:layers}
+For $q,m,p,h\ge1$, $n\ge3$, $2p\le m$, $h<n$ and
+$q(h+1)+p\le qn$, symmetric costs exist with the ordinary four-point
+and strong triangle properties for which $x$ is pairwise optimal and
+admits improvement. Every balanced improvement $y$ gains one and
+satisfies
+\[
+ \ed(x,y)\ge hp,\qquad \touch(x,y)\ge 2q+\min(m,hp).
+\]
+\end{theorem}
+\begin{proof}
+Use the chain $S_1,\ldots,S_{h+1}$ in Theorem~\ref{thm:link}.
+Row loads at each level differ by at most one, and
+Lemma~\ref{lem:level-size} gives exactly the sizes required for the
+conclusion on final loads. No $F_i$ meets the chain. By
+Lemma~\ref{lem:row-exit} there are at least $p$ edits in each of $h$
+disjoint differences. The rows covered by $D_1,\ldots,D_h$ include
+the first $\min(m,hp)$ residues. Each initial exceptional block splits
+as well, since $A_i$ loses $X_i$ and $B_i$ loses $b_i$.
+Thus at least $2q+1\ge3$ labels are touched. This proves pairwise
+optimality even with unrestricted repartition of a pair.
+\end{proof}
+
+For these chain instances $H_*=(m+q)\sum_{j=1}^{h+1}j^2$. Indeed,
+each difference starting from $S_0=\varnothing$ can distribute one
+vertex to each free label. The remaining places can be filled arbitrarily
+with the remaining ordinary vertices outside the $F_i$. Thus the
+edge weights can be computed directly.
+
+\begin{theorem}[Uniform lower bound]\label{thm:order}
+For every $k\ge3$, $n\ge2$, $d\ge2$, a distant instance exists.
+\end{theorem}
+\begin{proof}
+For $k=3$ use Theorem~\ref{thm:sharp-radius}. The same construction
+works for $n=d=2$, when the two minima in \eqref{eq:far} are at most
+eight. The remaining cases with $n=2$ follow by
+Lemma~\ref{lem:pair-cycle}.
+
+For $k\ge4$, $n\ge3$ choose
+\[
+\begin{aligned}
+ q&=\min(\fl{d/2},\fl{k/4}), &m&=k-2q,\\
+ h&=\fl{(n-1)/2}, &p&=\min(\fl{m/2},qh).
+\end{aligned}
+\]
+They are positive, $2q\le d$, and $q(h+1)+p\le q(2h+1)\le qn$.
+Apply Theorem~\ref{thm:layers}. To estimate the width, note that
+$m\ge k/2$, so $\fl{m/2}\ge m/3\ge k/6$. Also $h\ge n/4$ and
+$q\ge\min(d/3,k/7)$. As $h\ge1$, this gives
+\[
+ 12p\ge\min(k,dn),\qquad 48hp\ge\min(kn,dn^2).
+\]
+The touched labels number at least $\min(k,hp)$, sufficient for the
+second bound as well. In each construction requiring a metric shift,
+use Lemma~\ref{lem:metric} and the constant-offset identity of
+Lemma~\ref{lem:cost}. The ordinary tests persist.
+\end{proof}
+
+Together with Theorem~\ref{thm:proximity}, this determines the
+worst-case orders of the nearest improvement in both measures.
+Indeed $\ed\le kn$ and $\touch\le\min(k,\ed)$, so the upper bounds
+$\min(kn,dn^2)$ and $\min(k,dn^2)$ hold simultaneously. The lower
+bound applies even when the only cheaper solutions are global optima.
+
+\head{11\quad Scope and evidence}
+
+The accompanying Lean development treats the numbered mathematical
+statements over finite types and exact costs. The running time arguments,
+references to prior algorithms and implementation are separate.
+The executable checks compare gains with direct cuts, prescribed trades
+with all feasible completions on small examples, and quartet deletion
+with exhaustive tests. The staircase checks include permutations moving
+the exceptional label. The price checker is exercised on valid and
+deliberately altered certificates. Linked-pair instances are checked
+by direct enumeration of repartitions of each pair of blocks and,
+at small sizes, by unrestricted optimization with all relabelings
+of every improving partition. The metric examples use doubled integer
+weights, so an ordered gain of one appears as two.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{KL} B.~W. Kernighan and S.~Lin.
+An efficient heuristic procedure for partitioning graphs.
+\emph{Bell System Technical Journal} 49 (1970), 291--307.
+\doi{10.1002/j.1538-7305.1970.tb01770.x}.
+
+\bibitem{flips} N.~Gr\"uttemeier, N.~Morawietz and F.~Sommer.
+Fantastic flips and where to find them. A general framework for
+parameterized local search on partitioning problems.
+\emph{WADS}, LIPIcs 349 (2025), article 32.
+\doi{10.4230/LIPIcs.WADS.2025.32}.
+
+\bibitem{Iw} Y.~Iwamasa. The quadratic M-convexity testing problem.
+\emph{Discrete Applied Mathematics} 238 (2018), 106--114.
+\doi{10.1016/j.dam.2017.12.004}. \arxiv{1704.02836}.
+
+\bibitem{tree} M.~Karpinski, A.~Lingas and D.~Sledneu.
+Optimal cuts and partitions in tree metrics in polynomial time.
+\emph{Information Processing Letters} 113 (2013), 447--451.
+\doi{10.1016/j.ipl.2013.03.009}. \arxiv{1212.3471}.
+
+\bibitem{Murota} K.~Murota. Discrete convex analysis. A tool for
+economics and game theory. \emph{Journal of Mechanism and Institution
+Design} 1 (2016).
+\href{https://www.mechanism-design.org/arch/v001-1/p_05.pdf}{Article}.
+
+\bibitem{fair} A.~Panda, H.~Sharma, A.~Louis and P.~Nimbhorkar.
+Group fair matchings using convex cost functions. \emph{AAAI} (2026).
+\doi{10.1609/aaai.v40i20.38768}. Extended version,
+\arxiv{2508.12549}, Sections 5 and 6.
+
+\bibitem{Williamson} D.~P. Williamson.
+\href{https://networkflowalgs.com/book.pdf}{\emph{Network Flow Algorithms}}.
+Cambridge University Press, 2019.
+
+\bibitem{cover} R.~van Bevern, A.~E. Feldmann, M.~Sorge and O.~Such\'y.
+On the parameterized complexity of computing balanced partitions in
+graphs. \emph{Theory of Computing Systems} 57 (2015), 1--35.
+\doi{10.1007/s00224-014-9557-5}. \arxiv{1312.7014}.
+\end{thebibliography}
+\end{document}

@@ -1783,10 +1783,47 @@
    "text": "Find a reasonable method that, given a partition of the nodes of a graph with edge costs into $k$ subsets of equal size which no exchange between two subsets improves, identifies sets of three or more nodes in three or more subsets whose simultaneous interchange lowers the total cost of the edges cut.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "solved",
    "at": "Section 3.1 (Reduction to 2-Way Partitioning Problem), p. 303",
-   "answer": "Sanders and Schulz (2013) find such interchanges as negative cycles in a directed graph on the subsets, whose edges stand for moves of selected nodes from one subset to another; the cycle can pass through any number of subsets and keeps their sizes. The nodes are selected heuristically, so not every improving interchange is found.",
+   "answer": "Sanders and Schulz (2013) search for improving cycles among selected moves. The dynamic program of Grüttemeier, Morawietz and Sommer (2025, Theorem 3.5) gives a complete improvement test. Use minus the internal cost for a block of the right size, infinite cost otherwise, and allow all vertices to move. It runs in polynomial time for a fixed number of interchangeable types and can take exponential time in general. A draft on GitHub proves a sharp radius of $n+1$ edits and a quadratic search for blocks of size $n$ when deleting one vertex gives four-point costs. A separate draft on GitHub encodes cliques by improving partitions, giving NP-hardness for complete search even on connected cubic bipartite graphs with strict pairwise optimality and at most one edge of possible gain.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "An exact method with selectable move radius, polynomial for a fixed number of types. Section 3.1 prescribes no formal time bound. The full-radius test can be exponential, a limitation in light of the practical aim on p. 293. Clear denominators for rational costs. The additive recurrence extends to exact real additions and comparisons.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "An Efficient Heuristic Procedure for Partitioning Graphs",
+       "url": "https://doi.org/10.1002/j.1538-7305.1970.tb01770.x",
+       "authors": "Kernighan, Lin",
+       "year": "1970",
+       "shows": "Minimizing external cost is equivalent to maximizing internal cost. Costs may have either sign. Section 3.1 asks for simultaneous improvements after pairwise optimization. Page 293 stresses practicality and points out the difficulty of exponential running times."
+      },
+      {
+       "title": "Fantastic Flips and Where to Find Them: A General Framework for Parameterized Local Search on Partitioning Problems",
+       "url": "https://doi.org/10.4230/LIPIcs.WADS.2025.32",
+       "authors": "Niels Grüttemeier, Nils Morawietz, Frank Sommer",
+       "year": "2025",
+       "shows": "The additive bin objective may charge infinity for infeasibility. The search ranges over type budgets. The table stores exact totals, so an upper budget uses the minimum over all matching totals within it. The reconstruction sends removed items to bins with the prescribed type counts."
+      },
+      {
+       "title": "Set Partitioning via Inclusion-Exclusion",
+       "url": "https://doi.org/10.1137/070683933",
+       "authors": "Andreas Björklund, Thore Husfeldt, Mikko Koivisto",
+       "year": "2009",
+       "shows": "For integer costs another exact algorithm maximizes a sum of block scores bounded in absolute value by M in time $O^*(2^N k^2 M)$. Give wrong sizes a score below the negative of twice the total absolute edge weight."
+      },
+      {
+       "title": "On the Parameterized Complexity of Computing Balanced Partitions in Graphs",
+       "url": "https://doi.org/10.1007/s00224-014-9557-5",
+       "authors": "René van Bevern, Andreas Emil Feldmann, Manuel Sorge, Ondřej Suchý",
+       "year": "2015",
+       "shows": "For the unweighted problem, enumerating partitions of a vertex cover and assigning the remaining independent set by matching yields a fixed-parameter algorithm in the cover size."
+      }
+     ],
+     "stages": {}
+    },
     {
      "relation": "partial_answer",
      "scope": "Gives a practical method that finds improving simultaneous interchanges among three or more subsets of equal size, starting where exchanges between two subsets no longer help. The candidate nodes are chosen beforehand, one for each ordered pair of blocks or by local search, so an improving interchange can exist that the method does not find.",
@@ -1799,6 +1836,114 @@
        "authors": "Peter Sanders, Christian Schulz",
        "year": "2013",
        "shows": "Defines the basic and the advanced model and shows by experiment that negative cycles of the basic model improve about half of the best perfectly balanced partitions listed in a benchmark archive."
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "extension",
+     "scope": "Extends the exact search with a sharp radius for one exception and bounds within a constant factor for larger deletion budgets. The proof uses ordered cuts, so gains are twice the undirected gains. Lean covers the numbered results including the metric lower examples and the comparison to arbitrary balanced targets. The recognition algorithm, running times and implementation are separate.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Beyond pairwise optimality in balanced graph partitioning",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/kernighan1970.1-exchanges",
+       "shows": "For $k$ blocks of size $n$ with symmetric costs, delete up to $d$ vertices from the four-point test. On every remaining quartet, the maximum of the sums of costs of opposite pairs must occur at least twice. For $d=0$ the sum of the best nonnegative swap gains over block pairs bounds the optimality gap after multiplication by the sharp factor $\\lfloor n/2\\rfloor$. For $k\\ge3,n\\ge2$, the worst distance from a suboptimal pairwise optimum to a strict improvement for $d=1$ is $n+1$ vertex edits and $\\min(k,n+1)$ touched blocks. A quadratic search suffices. For $d\\ge2$ the respective worst distances have orders $\\min(kn,dn^2)$ and $\\min(k,dn^2)$. Metric examples attain the lower orders simultaneously, even after arbitrary relabeling. If no swap between exception-free blocks improves the cut, some global optimum lies within $dn^2$ edits. Prices on a hierarchy certify the optimum for each partition of the exceptional vertices.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "BalancedExchange",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/kernighan1970.1-exchanges/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean kernel and Comparator",
+          "type": "machine",
+          "date": "2026-12-27",
+          "note": "A fresh build from the extracted archive passed with the pinned toolchain and dependency revisions. The axiom audit of the library and Solution permits only propext, Classical.choice and Quot.sound. Comparator accepted fresh local exports with Lean, Nanoda and verified Con-Ron. The statement placeholders belong to the separate Challenge. Archive SHA-256 ff1bb0caeec0aa730b4ea8f3f988aa6c613b80a02de8fc3e4e8f2aac9f4d49db.",
+          "evidence": ["https://github.com/vltanh/network-science-open-questions/pull/43", "https://github.com/vltanh/network-science-open-questions/blob/08168be622719dab360147f1595fb5b591ff2b4d/answers/packages/kernighan1970.1-exchanges/lean/lean-toolchain", "https://github.com/vltanh/network-science-open-questions/blob/08168be622719dab360147f1595fb5b591ff2b4d/answers/packages/kernighan1970.1-exchanges/lean/lake-manifest.json", "https://github.com/vltanh/network-science-open-questions/blob/08168be622719dab360147f1595fb5b591ff2b4d/answers/packages/kernighan1970.1-exchanges/lean/scripts/Audit.lean", "https://github.com/vltanh/network-science-open-questions/blob/08168be622719dab360147f1595fb5b591ff2b4d/answers/packages/kernighan1970.1-exchanges/lean/palomar/BalancedExchange/comparator.json", "https://github.com/vltanh/network-science-open-questions/blob/08168be622719dab360147f1595fb5b591ff2b4d/answers/packages/kernighan1970.1-exchanges/lean/palomar/BalancedExchange/Solution.lean", "https://github.com/vltanh/network-science-open-questions/blob/08168be622719dab360147f1595fb5b591ff2b4d/answers/packages/kernighan1970.1-exchanges/checks/replay.py", "https://github.com/vltanh/network-science-open-questions/blob/08168be622719dab360147f1595fb5b591ff2b4d/answers/packages/kernighan1970.1-exchanges/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean kernel and Comparator",
+          "type": "machine",
+          "date": "2026-12-27",
+          "note": "A fresh build from the extracted archive passed with the pinned toolchain and dependency revisions. The axiom audit of the library and Solution permits only propext, Classical.choice and Quot.sound. Comparator accepted fresh local exports with Lean, Nanoda and verified Con-Ron. The statement placeholders belong to the separate Challenge. Archive SHA-256 19e4c1762519277a62204fca574d561421b2dd507041a1ee521d651f091c446c.",
+          "evidence": ["https://github.com/vltanh/network-science-open-questions/pull/43", "https://github.com/vltanh/network-science-open-questions/blob/98dc992315fa2c8092989e9e1eecc96c5500f9d6/answers/packages/kernighan1970.1-exchanges/lean/lean-toolchain", "https://github.com/vltanh/network-science-open-questions/blob/98dc992315fa2c8092989e9e1eecc96c5500f9d6/answers/packages/kernighan1970.1-exchanges/lean/lake-manifest.json", "https://github.com/vltanh/network-science-open-questions/blob/98dc992315fa2c8092989e9e1eecc96c5500f9d6/answers/packages/kernighan1970.1-exchanges/lean/scripts/Audit.lean", "https://github.com/vltanh/network-science-open-questions/blob/98dc992315fa2c8092989e9e1eecc96c5500f9d6/answers/packages/kernighan1970.1-exchanges/lean/palomar/BalancedExchange/comparator.json", "https://github.com/vltanh/network-science-open-questions/blob/98dc992315fa2c8092989e9e1eecc96c5500f9d6/answers/packages/kernighan1970.1-exchanges/lean/palomar/BalancedExchange/Solution.lean", "https://github.com/vltanh/network-science-open-questions/blob/98dc992315fa2c8092989e9e1eecc96c5500f9d6/answers/packages/kernighan1970.1-exchanges/checks/replay.py", "https://github.com/vltanh/network-science-open-questions/blob/98dc992315fa2c8092989e9e1eecc96c5500f9d6/answers/packages/kernighan1970.1-exchanges/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {}
+    },
+    {
+     "relation": "extension",
+     "scope": "Limits complete search from a pairwise optimum, even with unit edge costs and at most one edge of possible improvement. For $k=3$ strict optimality on proper subcollections is strict pairwise optimality. The reduction supplies this promise. Lean proves the finite clique encodings, balanced rounding, exact recovery and the bijection for counting formula assignments. The algorithms, padding and complexity classifications are manuscript arguments.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Strict local optimality in balanced graph partitioning",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/kernighan1970.1-hardness",
+       "shows": "For each simple graph on $N$ vertices, $3\\le h\\le N$ and $k\\ge3$, there is a connected unweighted graph with a balanced partition into $k$ blocks of size $16N$ whose improvements modulo relabeling correspond bijectively to the $h$-cliques. Any inequivalent partition retaining an entire old block costs more. There is no inequivalent tie. Each improvement saves one edge and its unique nearest labeling moves $h$ vertices from each block. The correspondence and gain persist for a connected cubic bipartite graph, with block size and departures multiplied by $Q=200(16kN+2)^2$, connected blocks and a matching cut. Thus a complete improvement test is NP-hard even with these promises. Counting improving partitions is parsimoniously hard for $\\#\\mathrm{P}$. The unweighted decision problem with an edit budget is $\\mathrm{W}[1]$-complete in that budget, with hardness under the strict promise in the linear order construction.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "StrictExchange",
+       "url": "https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/kernighan1970.1-hardness/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean kernel and Comparator",
+          "type": "machine",
+          "date": "2026-12-27",
+          "note": "A fresh build from the extracted archive passed with the pinned toolchain and dependency revisions. The axiom audit of the library and Solution permits only propext, Classical.choice and Quot.sound. Comparator accepted fresh local exports with Lean, Nanoda and verified Con-Ron. The statement placeholders belong to the separate Challenge. Archive SHA-256 2bcb610dada23e84f0d6f5f929ebd33fa6ff1c376f10c69f871639ae9a5349c4.",
+          "evidence": ["https://github.com/vltanh/network-science-open-questions/pull/43", "https://github.com/vltanh/network-science-open-questions/blob/996dd22304d7d7a0d90a9aad039fdeef8f1b80a1/answers/packages/kernighan1970.1-hardness/lean/lean-toolchain", "https://github.com/vltanh/network-science-open-questions/blob/996dd22304d7d7a0d90a9aad039fdeef8f1b80a1/answers/packages/kernighan1970.1-hardness/lean/lake-manifest.json", "https://github.com/vltanh/network-science-open-questions/blob/996dd22304d7d7a0d90a9aad039fdeef8f1b80a1/answers/packages/kernighan1970.1-hardness/lean/scripts/Audit.lean", "https://github.com/vltanh/network-science-open-questions/blob/996dd22304d7d7a0d90a9aad039fdeef8f1b80a1/answers/packages/kernighan1970.1-hardness/lean/palomar/StrictExchange/comparator.json", "https://github.com/vltanh/network-science-open-questions/blob/996dd22304d7d7a0d90a9aad039fdeef8f1b80a1/answers/packages/kernighan1970.1-hardness/lean/palomar/StrictExchange/Solution.lean", "https://github.com/vltanh/network-science-open-questions/blob/996dd22304d7d7a0d90a9aad039fdeef8f1b80a1/answers/packages/kernighan1970.1-hardness/checks/replay.py", "https://github.com/vltanh/network-science-open-questions/blob/996dd22304d7d7a0d90a9aad039fdeef8f1b80a1/answers/packages/kernighan1970.1-hardness/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
       }
      ],
      "stages": {}

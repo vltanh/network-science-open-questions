@@ -1,0 +1,961 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.13in,vmargin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,graphicx}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\definecolor{rust}{RGB}{165,52,28}
+\linespread{1.1}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Strict local optimality in balanced graph partitioning}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\allowbreak{} #1}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf1}
+\newcommand{\diff}{\smallsetminus}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\lost}{\operatorname{lost}}
+\newcommand{\wt}{\operatorname{cut}}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+Strict local optimality in balanced graph partitioning\par}
+\vspace{9pt}
+
+\noindent
+For a given partition into equal blocks, suppose that every
+genuinely different partition retaining even one block costs
+strictly more. Can a simultaneous interchange still save an edge?
+For any fixed number of blocks at least three, the improving
+partitions of an explicit graph correspond bijectively to the
+cliques of prescribed order in a given input graph. Every
+improvement saves exactly one edge. The construction has linear
+order and controls how many vertices leave each block. A second
+construction preserves this correspondence on connected cubic
+bipartite graphs with connected blocks and a matching cut.
+It uses a sharp rounding bound for a balanced assignment that
+splits any group of vertices.
+
+\head{1\quad The promise}
+
+A finite simple undirected graph $G$ has a balanced assignment
+$x$ to $k$ labels when each label has $n$ vertices. Write $C_G(x)$
+for twice the number of edges joining different labels. Thus
+\[
+ C_G(x)=\sum_{u,v}\one_{\{uv\in E(G)\}}\one_{\{x(u)\ne x(v)\}} .
+\]
+An improvement is balanced with strictly smaller cost. Two assignments
+are equivalent when one is a permutation of the labels of the other.
+A tie means equality of costs. A block is retained if all its members
+stay together, under any name. Call $x$ \emph{strict on proper
+subcollections} if any inequivalent balanced partition retaining
+even one block costs strictly more. For $k=3$ this is strict pairwise
+optimality. For $k=2$ the promise is vacuous.
+
+Let $\dist(x,y)$ count vertices whose labels differ between $x,y$.
+Let $\lost_{ij}(x,y)$ count vertices in old block $i$ outside new
+block $j$. Write $[k]=\{0,\ldots,k-1\}$.
+
+\topic{Encoding}
+For a graph $H$ and an integer $h$, let $S$ vary over its $h$-cliques,
+regarded as vertex sets. An encoding with parameters $(n,r,g)$
+consists of $G$, an incumbent $x$ and a map $S\mapsto y_S$ (extended
+arbitrarily to other sets). It has the following properties.
+\begin{itemize}
+\item $x$ is balanced with block size $n$, is strict on proper
+subcollections and has no inequivalent balanced tie.
+\item Each $y_S$ is balanced and $C_G(x)-C_G(y_S)=g$. The $y_S$
+are pairwise inequivalent, and every improvement on $x$ is equivalent
+to one of them.
+\item For every label $i$, $\lost_{ii}(x,y_S)=r$. Among assignments
+equivalent to $y_S$, the unique one minimizing distance from $x$ is
+$y_S$ itself.
+\end{itemize}
+
+\begin{lemma}\label{lem:profile}
+In any encoding with $k$ labels, $\dist(x,y_S)=kr$ for each $h$-clique $S$.
+\end{lemma}
+\begin{proof}
+Sum the diagonal losses over old labels. Each changed vertex contributes
+once and each unchanged vertex contributes zero.
+\end{proof}
+
+\head{2\quad A cyclic construction}
+
+Fix $3\le h\le N$, $k\ge2$ and a simple graph $H$ with vertex set $V$
+of size $N$. Let $\sigma$ be cyclic successor on $[k]$, choose a root
+label $o$ and put $b=\sigma o$. Choose any $h$-set $F\subseteq V$
+and a vertex $f\in F$. Neither choice requires a clique.
+
+At each label $i$ place $N$ \emph{movers} $u=(i,v)$ with $v\in V$
+and $15N$ \emph{anchors} $(i,t)$ with $t\in[15N]$. Write $x$ for
+this initial assignment and put $n=16N$. The anchor set of each label
+induces a clique. The movers of the root induce $H$. There are no other
+edges within or between these two vertex classes except the following
+incidences between movers and anchors.
+
+Each mover $u=(i,v)$ joins the first $c=N+2$ anchors of label $i$
+and the first $a(u)$ anchors of label $\sigma i$, where
+\[
+ a(i,v)=
+ \begin{cases}
+ c+\deg_H(v)+1-h & i=o,\\
+ c+\one_{\{(i,v)=(b,f)\}} & i\ne o,\ v\in F,\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+These are integers in $[0,15N]$, positive at the root. A mover
+is eligible if $i=o$ or $v\in F$, exactly when $a(i,v)>0$.
+The indicated vertex $(b,f)$ is called the marked mover.
+
+For any $S\subseteq V$, define $y_S$ by keeping all anchors in place
+and advancing the movers with $v\in S$ at the root and $v\in F$
+elsewhere to their successor labels. Other movers stay.
+
+\begin{lemma}\label{lem:centres}
+The graph $G$ thus defined is connected. Every block of $x$ and
+of every $y_S$ has a universal vertex.
+\end{lemma}
+\begin{proof}
+The anchor with index zero is adjacent to every other anchor in its
+block, all movers that stay there and all movers arriving from the
+preceding label. Consecutive such anchors have a common neighbor,
+the mover indexed by $f$ in the earlier block. These paths connect
+the blocks around the cycle.
+\end{proof}
+
+\topic{Matching large intersections}
+Given any assignment $y$, write $M_{ij}$ for the number of anchors
+from $i$ with label $j$ under $y$. Call $y$ \emph{aligned} when
+$M_{ij}\le8N$ for every $i\ne j$. Write $L$ for the number of
+anchors outside their old block and $A$ for twice the number of cut
+edges among anchors, both in $y$.
+
+\begin{lemma}\label{lem:align}
+Every balanced assignment of block size $16N$ can be aligned by a
+permutation of its labels.
+\end{lemma}
+\begin{proof}
+Entries exceeding $8N$ lie in distinct rows since row sums are $15N$.
+They lie in distinct columns since column sums are at most $16N$.
+The required assignments of names extend to a permutation by matching
+the unused names arbitrarily.
+\end{proof}
+
+\begin{lemma}\label{lem:anchor}
+For aligned $y$, $A\ge 7NL$.
+\end{lemma}
+\begin{proof}
+A displaced anchor from $i$ in block $j$ has $15N-M_{ij}\ge7N$
+neighbors in its old clique with different new labels. Charge the
+outgoing orientation to this anchor.
+\end{proof}
+
+\topic{The gain identity}
+Write $P$ for the saving on mover-to-anchor incidences, counted
+once. It is the change in the number of these edges that are internal.
+Write $p_u$ for the saving for mover $u$ if all anchors were held
+at their old labels, keeping the mover's new label. This auxiliary
+assignment need not be balanced. Let $D$ be twice the number of cut
+edges of the copy of $H$ under $y$.
+
+\begin{lemma}\label{lem:contacts}
+For any $y$, $P\le\sum_u p_u+2NL$.
+\end{lemma}
+\begin{proof}
+Each displaced anchor can affect only incidences with the movers of
+its original block or the predecessor block. These account for at most
+$2N$ edges.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+For any $y$, $C_G(x)-C_G(y)=2P-D-A$.
+\end{lemma}
+\begin{proof}
+Every edge of a clique of anchors and every edge in the copy of $H$
+starts internal. The other edges contribute $P$ in each orientation.
+\end{proof}
+
+For the assignment being tested, count an \emph{advance} when an
+eligible mover goes to its successor label. Count as an error every
+mover that neither stays nor advances, including any ineligible mover
+that changes label. Let $E$ be the number of errors, $t_i$ the number
+of advances from $i$, $\beta$ the indicator that the marked mover
+advances, and $S$ the set of indices advancing from the root. Write
+$s=|S|=t_o$ and $V_S=\sum_{v\in S}\deg_H(v)$.
+
+\begin{lemma}\label{lem:tally}
+For any $y$,
+\[
+ \sum_u p_u=V_S-(h-1)s+\beta-(N+2)E.
+\]
+\end{lemma}
+\begin{proof}
+A mover that stays saves zero. An error loses all $c$ initial
+incidences and gains none. An advance saves $a(u)-c$, which
+at the root equals $\deg_H(v)+1-h$. Away from the root the only
+nonzero saving is the unit for the marked mover.
+\end{proof}
+
+\begin{lemma}\label{lem:capacity}
+For balanced $y$, $s\le h+E+L$.
+\end{lemma}
+\begin{proof}
+At least $s$ vertices arrive at $b$. This block can release at most
+$h$ advancing movers. All other departures there are errors or
+displaced anchors. Arrivals and departures agree by balance.
+\end{proof}
+
+Let $I_S$ be twice the number of edges induced by $S$ in $H$,
+and $J_S$ the number of ordered pairs of distinct nonadjacent
+vertices in $S$.
+
+\begin{lemma}\label{lem:holes}
+$I_S+J_S=s(s-1)$.
+\end{lemma}
+\begin{proof}
+Separate the ordered pairs of distinct vertices by adjacency.
+\end{proof}
+In particular a clique has $J_S=0$ and any missing edge gives
+$J_S\ge2$.
+
+\begin{lemma}\label{lem:boundary}
+For any $y$, $2V_S\le D+2I_S$.
+\end{lemma}
+\begin{proof}
+Every edge from $S$ to $V\diff S$ is cut, since only the selected
+root movers go to $b$. There are $V_S-I_S$ such edges.
+\end{proof}
+
+\head{3\quad Classification of the improvements}
+
+\begin{lemma}\label{lem:penalty}
+For balanced aligned $y$,
+\[
+ C_G(x)-C_G(y)\le 2-4E-NL.
+\]
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:split}, \ref{lem:contacts} and~\ref{lem:anchor}
+the gain is at most $2\sum_u p_u-D-3NL$. The degree terms cancel
+using Lemmas~\ref{lem:tally} and~\ref{lem:boundary}. By
+Lemma~\ref{lem:holes}, the result is at most
+\[
+ 2\bigl(s(s-h)-J_S+\beta-(N+2)E\bigr)-3NL .
+\]
+Here $J_S\ge0$, $\beta\le1$ and $s(s-h)\le N(E+L)$ by
+Lemma~\ref{lem:capacity} and $s\le N$. Substitution gives the bound.
+\end{proof}
+
+\begin{lemma}\label{lem:rigidity}
+If $y$ is balanced, aligned and costs at most $C_G(x)$, its anchors
+are fixed and it has no errors.
+\end{lemma}
+\begin{proof}
+Both $L,E$ are nonnegative integers and $N\ge3$. A positive value
+of either would make the bound in Lemma~\ref{lem:penalty} negative.
+\end{proof}
+
+\begin{lemma}\label{lem:exact}
+For fixed anchors and no errors the gain equals
+\[
+ C_G(x)-C_G(y)=2\bigl(s(s-h)-J_S+\beta\bigr).
+\]
+\end{lemma}
+\begin{proof}
+All root movers have label $o$ or $b$. Thus the cut in the root
+graph consists exactly of edges leaving $S$, so $D=2(V_S-I_S)$.
+Substitute $P=\sum_u p_u$, $A=0$ in Lemma~\ref{lem:split} and
+use Lemmas~\ref{lem:tally} and~\ref{lem:holes}.
+\end{proof}
+
+\begin{lemma}\label{lem:flow}
+With fixed anchors and no errors, the number assigned to $j$ is
+$16N-t_j+t_{\sigma^{-1}j}$.
+\end{lemma}
+\begin{proof}
+The $t_j$ advancing movers leave $j$. Every arriving vertex is an
+advancing mover from the predecessor.
+\end{proof}
+
+\begin{lemma}\label{lem:canonical}
+For each $h$-clique $S$, the assignment $y_S$ is balanced, has
+ordered gain two and loses exactly $h$ vertices from each old label.
+\end{lemma}
+\begin{proof}
+Every block sends $h$ movers to its successor. By
+Lemma~\ref{lem:flow} this preserves balance. The indicators satisfy
+$J_S=0$ and $\beta=1$, giving the gain by Lemma~\ref{lem:exact}.
+\end{proof}
+
+\begin{theorem}\label{thm:classify}
+Every balanced aligned assignment with cost at most $C_G(x)$ is
+either $x$ or $y_S$ for some $h$-clique $S$.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:rigidity} and~\ref{lem:flow} all anchors stay
+and the advance counts are constant around the cycle. In particular
+every count equals $s\le h$ because away from the root only the $h$
+members of $F$ are eligible. By Lemma~\ref{lem:exact},
+$s(s-h)+1\ge0$. If $0<s<h$, then
+\[
+ s(h-s)=(s-1)(h-s-1)+h-1\ge2,
+\]
+a contradiction. For $s=0$ the assignment is $x$. For $s=h$ all
+eligible movers away from the root advance, forcing $y_S$. Any
+missing edge in $S$ would cost two units against a bonus of at most
+one inside the parentheses of the exact gain formula.
+\end{proof}
+
+\begin{lemma}\label{lem:nearest}
+For an incumbent $x$ with block size $n$ suppose that
+$\lost_{ii}(x,y)=r$ for all $i$, where $2r<n$. Among all
+relabelings of $y$, $y$ is the unique assignment nearest to $x$.
+\end{lemma}
+\begin{proof}
+For $j\ne i$, each old member of $i$ is outside at least one of
+the new blocks $i,j$. Thus $\lost_{ij}(x,y)\ge n-r>r$.
+Any change of the matching of names increases the sum of the losses.
+\end{proof}
+
+\begin{theorem}[Clique encoding]\label{thm:encode}
+Let $H$ be any simple graph on $N$ vertices, $3\le h\le N$ and
+$k\ge2$. On the disjoint union
+\[
+ ([k]\times V(H))\ \sqcup\ ([k]\times[15N])
+\]
+there is a connected simple graph $G$ with an encoding using $k$
+labels and $(n,r,g)=(16N,h,2)$. Every block of the incumbent and
+of each $y_S$ has a universal vertex in its induced graph.
+\end{theorem}
+\begin{proof}
+Use the graph of Section~2. Lemma~\ref{lem:centres} gives the
+connectivity and universal vertices. The assignment $x$ is balanced.
+Lemma~\ref{lem:canonical} gives the stated gains and departures.
+Apply Lemma~\ref{lem:align} and Theorem~\ref{thm:classify} to any
+balanced assignment costing at most $C_G(x)$. This proves that all
+ties are equivalent to $x$ and all improvements are represented.
+
+All anchors stay in every $y_S$, so any permutation witnessing
+equivalence of $y_S$ and $y_T$ fixes every label. The root movers
+that change label recover the set, giving $S=T$. By
+Lemma~\ref{lem:nearest}, $2h<16N$ makes each $y_S$ the unique
+nearest assignment in its class. Each old block splits, since
+$h>0$ movers leave while its anchors stay. Thus no improvement
+retains a block. Together with the absence of inequivalent ties,
+this proves strict optimality on proper subcollections.
+\end{proof}
+
+\head{4\quad A cubic graph for a system of contacts}
+
+Let $X$ and $P$ be finite sets. A permutation $\pi$ of $X\times P$
+specifies a directed contact from the first coordinate of $a=(u,p)$
+to that of $\pi a$, for each $a$. Thus each group $u$ has one
+outgoing and one incoming contact at each port $p$. Loops and
+parallel contacts are allowed. For $z:X\to B$ let $F_\pi(z)$ count
+the contacts joining different labels, once per contact.
+
+Put $d=|P|$, $\ell=10(d+1)$ and $Q=2\ell^2$. The set $T$ has
+two sites at each position of an $\ell\times\ell$ grid. The group
+of $u$ consists of the vertices $\{u\}\times T$. An assignment $y$
+on $X\times T$ is \emph{whole} if $y=\widehat z$ for some $z$,
+where $\widehat z(u,s)=z(u)$. Otherwise it is \emph{split}.
+A rounding $z$ is supported if $z(u)$ occurs in the group of $u$
+under $y$, for every $u$.
+
+\topic{The graph}
+Index both axes by $(P\sqcup\{\bot\})\times[10]$ in the same cyclic
+order, identifying $p$ with $(p,0)$. Use horizontal sites $H(i,j)$
+and vertical sites $V(i,j)$ in each group. The $H$ sites form cycles
+along rows and the $V$ sites form cycles along columns. At each
+position except $(p,p)$ for $p\in P$, join $H(i,j)$ and $V(i,j)$
+by a rung. For $\pi(u,p)=(v,q)$, join $H(p,p)$ of $u$ to $V(q,q)$
+of $v$. These are the contact edges, even when $u=v$.
+
+\topic{Balanced rounding}
+Let $M_{ui}$ count the sites of group $u$ carrying label $i$. When
+$y$ is balanced with block size $nQ$, the row sums are $Q$ and the
+column sums $nQ$. The next results take $B$ finite.
+
+\begin{lemma}\label{lem:round-one}
+Let $M$ be a nonnegative integer matrix on $X\times B$ with row
+sums $q>0$ and column sums $nq$. There is a balanced assignment
+$z$ of block size $n$ satisfying $M_{u,z(u)}>0$ for every $u$.
+\end{lemma}
+\begin{proof}
+Give each label $n$ slots, and let each group use any slot of
+any label where its row is positive. For a set $U$ of groups let
+$J$ be the labels reached by their positive entries. Then
+$q|U|\le nq|J|$, so Hall's theorem gives a matching covering all
+groups. The total sum gives $|X|=n|B|$, so all slots are used.
+\end{proof}
+
+\begin{lemma}\label{lem:round-all}
+Under the same margin conditions, allowing $q=0$, there are $q$
+balanced assignments of block size $n$ in which each $u$ is
+assigned each $i$ exactly $M_{ui}$ times.
+\end{lemma}
+\begin{proof}
+For $q=0$ all entries vanish. Otherwise subtract one at the
+chosen entry of each row in Lemma~\ref{lem:round-one}. The
+remaining nonnegative table has row sums $q-1$ and column sums
+$n(q-1)$. Iterate.
+\end{proof}
+
+\begin{lemma}\label{lem:two-splits}
+If the frequencies of a split assignment are realized by $Q$
+balanced rounds, at least two groups are split.
+\end{lemma}
+\begin{proof}
+Two rounds differ at a split group. Equal label totals force the
+rounds to differ at some other group too.
+\end{proof}
+
+\topic{Internal edges and terminal labels}
+In one group write $a$ for the number of nonconstant horizontal
+rows plus the number of nonconstant vertical columns. Write $z$
+temporarily for the number of cut rungs, and $W$ for the number of
+positions where the two sites disagree, including terminal positions.
+Thus $W\le z+d$. Let $I$ count cut cycle edges and cut rungs,
+excluding contact edges. Let $D$ sum, over all $2d$ terminal sites,
+the number of sites of this group disagreeing with that terminal.
+
+\begin{lemma}\label{lem:transition}
+A nonconstant cycle has at least two edges with different endpoint
+labels.
+\end{lemma}
+\begin{proof}
+If a transition occurs, the rest of the cycle joins its distinct
+labels and contains another transition. If none occurs, walking
+around the cycle gives a constant label.
+\end{proof}
+
+\begin{lemma}\label{lem:paths}
+The terminal disagreements satisfy
+\[
+ D\le (Q+2\ell d)a+(4\ell+2d)W.
+\]
+\end{lemma}
+\begin{proof}
+Write $a_H,a_V$ for the row and column terms of $a$. Compare a
+horizontal terminal with each target site at $(i,j)$ using
+\[
+ H(p,p),\ H(p,j),\ V(p,j),\ V(i,j)
+\]
+and then $H(i,j)$ if needed. This is a comparison of labels, so a
+missing rung causes no problem. A disagreement requires at least
+one change along this list. Sum first over the targets and then
+over the terminals. The first comparison costs at most $Qa_H$
+because the terminal rows are distinct. The intermediate crossing
+costs at most $2\ell W$, since each discrepancy is used for at most
+$2\ell$ targets. The column term costs at most $2\ell d a_V$,
+and the last crossing at most $dW$. Add the bound with axes and
+types exchanged for vertical terminals.
+\end{proof}
+
+\begin{lemma}\label{lem:margin}
+In a split group $2D+Q+1\le 2QI$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:transition} gives $I\ge2a+z$. If $a=z=0$,
+a row and a column without terminals link all the constant cycles
+by uncut rungs, contrary to splitting. Thus $a+z\ge1$.
+Substitution of $\ell=10(d+1)$ gives
+\[
+ 8\ell d\le Q,\qquad 4(4\ell+2d)\le Q,\qquad 4(4\ell+2d)d<Q.
+\]
+By Lemma~\ref{lem:paths} and $W\le z+d$,
+$4D<Q(5a+z+1)$. Since $5a+z+3\le4(2a+z)$,
+$2D+Q<2QI$. The quantities are integral.
+\end{proof}
+
+\begin{theorem}\label{thm:rounding}
+Let $y$ be split and balanced with block size $nQ$. If $J$ contact
+edges are cut by $y$, there is a supported balanced rounding $z$
+of block size $n$ satisfying
+\[
+ F_\pi(z)+2\le J+\sum_{u\in X} I_u.
+\]
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:round-all} with $q=Q$ to realize the frequencies.
+Every round is supported. A contact can become cut only if a terminal
+changes its label. Each terminal occurs exactly once as an endpoint.
+Across the rounds the total charge for such changes is $\sum_u D_u$,
+by the exact frequencies. A whole group contributes $D_u=I_u=0$.
+By Lemmas~\ref{lem:two-splits} and~\ref{lem:margin},
+$\sum_u D_u+Q<Q\sum_u I_u$. Thus the mean contact cost is strictly
+less than $J+\sum_u I_u-1$. Take an integral cost at most the mean.
+\end{proof}
+
+\begin{lemma}\label{lem:lift-cost}
+For every assignment the ordered graph cost is
+$C_L(y)=2(J+\sum_u I_u)$.
+\end{lemma}
+\begin{proof}
+Each cycle edge occurs once in the forward direction around its
+cycle. Each remaining edge occurs once from horizontal to vertical,
+as a rung or a contact. Reversing these orientations supplies the
+other half of the ordered cost.
+\end{proof}
+
+\begin{theorem}[Exact simulation]\label{thm:simulation}
+For every $\pi$ there is a simple cubic bipartite graph $L$ on
+$X\times T$. Each group induces a connected graph, and there is
+an edge between the endpoint groups of every contact. For every
+whole assignment the cut edges form a matching and
+$C_L(\widehat z)=2F_\pi(z)$. For any finite label set and any
+balanced split assignment $y$ of block size $nQ$ there exists a
+supported balanced rounding $z$ of block size $n$ such that
+\[
+ 2F_\pi(z)+4\le C_L(y).
+\]
+\end{theorem}
+\begin{proof}
+In the grid construction every vertex has distinct cycle neighbors
+and a unique neighbor of the other type, since $\pi$ is a permutation.
+Color horizontal vertices by the parity of the sum of the coordinate
+ranks and vertical vertices by the opposite parity. Cycles have even
+length, and all contact endpoints are diagonal, so each edge changes
+color. A column without terminals joins every horizontal cycle to its
+vertical cycle, and a row without terminals joins all vertical cycles
+in the same way. Their intersection connects the group.
+
+Only contacts can be cut by a whole assignment. These edges form a
+matching. Apply Lemma~\ref{lem:lift-cost} to obtain the whole cost
+and combine it with Theorem~\ref{thm:rounding} for the split case.
+\end{proof}
+
+\head{5\quad Sharpness and parity}
+
+\begin{lemma}\label{lem:bisection}
+In a cubic graph every bisection into blocks of size $n$ has
+ordered cost $6n-4t$ for an integer $t$.
+\end{lemma}
+\begin{proof}
+Sum degrees over one block. Its $t$ internal edges use $2t$
+incidences, leaving $3n-2t$ cut edges.
+\end{proof}
+Thus a single undirected edge of gain at fixed block sizes requires
+more than two labels in a cubic graph.
+
+\begin{lemma}\label{lem:swap}
+For any assignment to two labels in a cubic graph where all cut
+edges form a matching of size at least two, there are nonadjacent vertices
+of opposite labels whose interchange increases ordered cost by four.
+\end{lemma}
+\begin{proof}
+Pick opposite-label endpoints of distinct cut edges. They cannot
+be adjacent because each has just one neighbor across the cut.
+Each vertex recovers one cut edge and incurs two more. The changes
+are disjoint.
+\end{proof}
+
+\begin{theorem}\label{thm:sharp-round}
+There is a permutation on two groups with one port each such that
+every graph realizing the conclusions of Theorem~\ref{thm:simulation}
+has a balanced split assignment $y$ to two labels, with block size
+$Q$, for which $C_L(y)=2F_\pi(z)+4$ for every balanced $z$ of block
+size one.
+\end{theorem}
+\begin{proof}
+Transpose the ports. Both balanced assignments on the groups cut
+both contacts. Lift one of them and use Lemma~\ref{lem:swap} on the
+resulting matching cut. The interchange preserves balance and
+increases ordered cost from four to eight, which excludes a whole
+assignment.
+\end{proof}
+
+\head{6\quad Retaining the exact gain}
+
+Replacing each edge of $G$ by two opposite contacts would double
+the undirected gain of an improvement. A split assignment might
+then tie the lifted incumbent. An extra directed triangle reduces
+the gain to one. To check that this adjustment creates no new
+solutions, consider first the cost of disturbing anchors.
+
+\begin{lemma}\label{lem:collision}
+For every balanced assignment $y$ in Section~2, even without
+alignment,
+\[
+ C_G(x)-C_G(y)\le 2-4E-(9N-L)L.
+\]
+\end{lemma}
+\begin{proof}
+A displaced anchor meets at most $L$ members of its old clique at
+its destination, including itself. Charging outward edges gives
+$A\ge (15N-L)L$. By Lemmas~\ref{lem:split}, \ref{lem:contacts},
+\ref{lem:tally}, \ref{lem:boundary} and~\ref{lem:holes}, the gain
+is at most
+\[
+ 2\bigl(s(s-h)-J_S+\beta-(N+2)E\bigr)+4NL-(15N-L)L.
+\]
+Use $s(s-h)\le N(E+L)$ from Lemma~\ref{lem:capacity}.
+\end{proof}
+
+\begin{lemma}\label{lem:near-fixed}
+Every aligned balanced $y$ with $C_G(y)<C_G(x)+9N-3$ fixes all
+anchors.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:penalty} gives $L<9$. If $L\ge1$, then
+$(L-1)(9N-1-L)\ge0$, so $(9N-L)L\ge9N-1$.
+Lemma~\ref{lem:collision} contradicts the strict cost bound.
+\end{proof}
+
+\topic{The triangle}
+For a simple graph $G$ on $X$ take $P=X\sqcup\{\bot\}$.
+For each edge $uv$, transpose $(u,v)$ and $(v,u)$. Fix the other
+ordinary ports. On the spare ports apply the cycle $(a\,b'\,c')$
+of distinct vertices of $X$, fixing the rest. Write $T(y)$ for
+the number of label changes on this directed triangle.
+
+\begin{lemma}\label{lem:ports}
+The resulting permutation satisfies $F_\pi(y)=C_G(y)+T(y)$.
+\end{lemma}
+\begin{proof}
+Each cut edge gives two cut contacts. The spare ports contribute
+exactly the changes around the triangle.
+\end{proof}
+
+For $G$ from Section~2 take $a$ to be the marked mover of label
+$b=\sigma o$, and $b',c'$ the zero anchors of $b,o$, respectively.
+
+\begin{lemma}\label{lem:charge}
+If $k\ge3$ then $F_\pi(x)-F_\pi(y_S)=1$ for each $h$-clique $S$.
+\end{lemma}
+\begin{proof}
+The triangle has labels $(b,b,o)$ at $x$ and $(\sigma b,b,o)$ at
+$y_S$. It contributes two at home and three after the advance.
+Use Lemmas~\ref{lem:ports} and~\ref{lem:canonical}.
+\end{proof}
+
+\begin{lemma}\label{lem:wire-class}
+Any balanced $y$ of block size $16N$ with $F_\pi(y)\le F_\pi(x)$
+is equivalent to $x$ or to $y_S$ for some $h$-clique $S$.
+\end{lemma}
+\begin{proof}
+Align by Lemma~\ref{lem:align}, which preserves both costs.
+Since $T(y)\ge0$, Lemma~\ref{lem:ports} gives
+$C_G(y)\le C_G(x)+2$. For $N\ge3$, Lemma~\ref{lem:near-fixed}
+therefore fixes both zero anchors at distinct labels. Hence
+$T(y)\ge2$ and $C_G(y)\le C_G(x)$. Apply Theorem~\ref{thm:classify}.
+\end{proof}
+
+\topic{Passing to whole groups}
+\begin{lemma}\label{lem:union}
+Let $G$ be a graph on $X$ and $L$ a graph on $X\times T$ with
+connected groups and an edge between the groups of each adjacent
+pair of vertices of $G$. If $S\subseteq X$ induces a connected
+graph, so does $S\times T$.
+\end{lemma}
+\begin{proof}
+Follow a path in $G[S]$ using the given edges between groups.
+Join successive endpoints inside their common group, and join
+the initial and final sites in their respective groups. Each
+group is nonempty.
+\end{proof}
+
+\begin{theorem}[Recovery]\label{thm:recover}
+Let $L$ simulate $\pi$ as above and let the label set be finite.
+Suppose $F_\pi(z)\ge F_\pi(x)-1$ for every balanced $z$ of block
+size $n$. The balanced assignments of block size $nQ$ with cost
+at most $C_L(\widehat x)$ are precisely the $\widehat z$ for
+balanced $z$ of block size $n$ with $F_\pi(z)\le F_\pi(x)$.
+\end{theorem}
+\begin{proof}
+The split rounding guarantee would give a balanced contact cost at
+most $F_\pi(x)-2$. Thus the assignment must be whole. Whole
+assignments multiply each label count by $Q>0$ and have ordered
+cost twice the contact cost. This gives both implications.
+\end{proof}
+
+\begin{lemma}\label{lem:dimensions}
+For the vertex set $X$ in Section~2 and $P=X\sqcup\{\bot\}$,
+\[
+ |X|=16kN,\qquad Q=200(16kN+2)^2.
+\]
+\end{lemma}
+\begin{proof}
+There are $N+15N$ vertices per label, and
+$Q=2(10(|P|+1))^2$.
+\end{proof}
+
+\begin{theorem}[Cubic encoding]\label{thm:cubic}
+Let $3\le h\le N$ and $k\ge3$. For every simple graph $H$ on $N$
+vertices there is a connected simple cubic bipartite graph on
+$X\times T$ with an encoding using $k$ labels and
+$(n,r,g)=(16NQ,hQ,2)$. The incumbent and the representative of
+each $h$-clique have connected blocks and their cut edges form a
+matching.
+\end{theorem}
+\begin{proof}
+Simulate the adjusted contacts by Theorem~\ref{thm:simulation}.
+The base graph and the relevant blocks are connected by
+Lemma~\ref{lem:centres}, so Lemma~\ref{lem:union} gives the
+corresponding connectivity in the lift. The matching assertion
+holds for every whole assignment.
+
+By Lemmas~\ref{lem:wire-class} and~\ref{lem:charge} each balanced
+contact cost at most the incumbent's belongs to its class or to
+a clique class, and clique classes gain exactly one. Thus
+Theorem~\ref{thm:recover} gives exactly those whole classes at or
+below the lifted incumbent's cost. A label permutation relates
+whole assignments if and only if it relates their base assignments,
+since each group is nonempty. The base classes are distinct because
+anchor labels identify the names and root departures identify $S$.
+
+The ordered lifted gain is two. By Lemma~\ref{lem:canonical} the
+whole assignments have the stated balance and lose $hQ$ members
+per old block. Each old block is split between successor and home,
+so an inequivalent assignment retaining a block must cost more.
+Lemma~\ref{lem:nearest} gives uniqueness at minimum distance since
+$2hQ<16NQ$.
+\end{proof}
+
+\head{7\quad Counting and search}
+
+\topic{Selecting a unique literal}
+Let $I$ index clauses of a formula of width $w$ on variables $U$.
+At position $(i,j)$ the literal specifies a variable and the
+Boolean value making that literal true. Repetitions are allowed.
+The graph on $I\times[w]$ joins positions in distinct clauses if
+some assignment makes both positions the first true literals in
+their clauses. This test involves only the two prefixes ending
+at the positions. Check that their last literals can be true and
+the earlier literals false without contradictory requirements.
+An impossible position is isolated.
+
+\begin{theorem}\label{thm:first}
+Suppose $|I|\ge2$ and for every variable there is a clause all of
+whose positions use that variable. Mapping a satisfying assignment
+to its first true positions is a bijection onto the $|I|$-cliques.
+\end{theorem}
+\begin{proof}
+A satisfying assignment gives an adjacent pair for any two
+distinct clauses, and has exactly one first true position per
+clause. The selected literal in the clause devoted to a given
+variable determines its value, proving injectivity.
+
+A clique of the required size selects one position in each clause,
+since none are adjacent within a clause. Read each variable from
+its devoted clause. To check any requirement of a selected prefix,
+compare its clause with the devoted clause for that variable.
+Their selected positions have a common witness, which assigns
+the variable the value just read. If the clauses coincide,
+use a witness with any other clause. Thus the value read meets
+this requirement. This works separately for every position in
+every selected prefix, proving that the assembled assignment has
+the prescribed first true positions.
+\end{proof}
+
+
+\topic{Complexity consequences}
+The following arguments concern explicit input encodings and running
+times. They use the graph constructions in the numbered results.
+The Lean library treats the finite mathematics of the reductions.
+The complexity classes and algorithms in this discussion are outside
+its scope.
+
+Fix $k\ge3$. The input consists of a simple graph and a balanced
+incumbent promised strict on every proper subcollection. It may
+also be promised to have no inequivalent tie, and to be within one
+undirected edge of the optimum. Deciding whether it can be improved
+is NP-hard, including on connected cubic bipartite graphs with the
+block connectivity and matching properties of Theorem~\ref{thm:cubic}.
+A verifier need only check the improving assignment on promised
+inputs. Indeed, apply Theorem~\ref{thm:encode} or~\ref{thm:cubic}
+to an instance of Clique \cite{karp}. Parameters outside
+$3\le h\le N$ are decidable directly and can be mapped to fixed
+legal instances. Order the vertices to choose
+$F$ and $f$, write down the adjacencies and, for the cubic graph,
+enumerate the grid cycles and the matching. The sizes are $16kN$
+and $16kNQ$ by Lemma~\ref{lem:dimensions}, polynomial in the input.
+Every output has the promise in both cases of the decision problem.
+If a better partition exists, any such partition is optimal and
+identifies a clique. Read the labels of the zero anchors to identify
+the old names and then take the departing root movers. In the cubic
+case read any site of each group first.
+
+Counting improving partitions modulo names is \#P-hard by a
+parsimonious reduction. It suffices to start with counting satisfying
+assignments to formulas of width three \cite{trevisan}. Repeat a
+literal to fill shorter nonempty clauses. An empty clause can be
+replaced by two contradictory unit clauses. For each variable $v$
+append $(v\lor\neg v\lor v)$, repeating tautologies as needed to
+obtain $m\ge3$ clauses. Instances without variables are trivial and
+can be mapped to fixed formulas with zero or one solution.
+Theorem~\ref{thm:first} gives a graph with $N=3m$, $h=m$. Thus
+every improvement has minimum distance exactly $1/48$ of the
+vertices by Lemma~\ref{lem:profile}. Counting improving labeled assignments
+within this radius is parsimonious too, by uniqueness of the nearest
+representative. Without a radius there are $k!$ labeled assignments
+per improving partition. Counting partitions has a polynomial
+witness test by naming blocks in order of their least vertices.
+For improving labeled assignments in the radius, check both gain
+and distance directly.
+
+In fact fix any rational fraction $0<\alpha<1/16$ and write
+$16\alpha=p/q$ with $0<p<q$. Set $h'=2pm$ and $N'=2qm$.
+To the clause graph add $h'-m$ mutually adjacent vertices joined
+to every original vertex, then $N'-h'-2m$ isolated vertices.
+An $h'$-clique must take all the universal vertices of the first
+step, since at most one position per clause can be used. This
+preserves the count and sets the nearest distance fraction to
+$h'/(16N')=\alpha$ in both constructions. The same fraction leaves
+each individual old block under the nearest assignment.
+
+\topic{The edit radius as parameter}
+For a budget $R$, even a permissive algorithm must find an
+improvement when one exists within $R$ edits, and may return
+an improvement at any distance. It can certify absence within
+the budget only when that is true. Use $R=kh$ in
+Theorem~\ref{thm:encode}. If there is no $h$-clique, no improvement
+at any distance is possible. In the other case a representative
+is within budget. Clique is W[1]-complete \cite{df} and has no
+$f(h)N^{o(h)}$ algorithm for computable $f$ under the exponential
+time hypothesis \cite{chen}. Thus the exact radius decision problem
+is W[1]-hard and even permissive search on $M$ vertices cannot take
+$f(R)M^{o(R)}$ time under that hypothesis. The cubic construction
+has radius $khQ$ depending on $N$, so this parameter argument is for
+the linear order construction.
+
+There is a matching W[1] upper classification for the unweighted
+decision problem, even with variable $k$ and no promise. For each
+$t\le\min(R,M)$ guess a permutation $\rho$ of $[t]$. Use $t$ variables
+with domain consisting of pairs $(v_i,b_i)$ of a vertex and a label
+different from $a_i=x(v_i)$. Require distinct vertices and
+$b_i=a_{\rho(i)}$. These conditions capture exactly the balanced
+changes, since the multiset of old labels on the changed vertices
+must agree with the new one. Let $d(v,b)$ count neighbors of $v$
+originally labeled $b$. The undirected gain is
+\[
+\begin{split}
+ &\sum_i \bigl(d(v_i,b_i)-d(v_i,a_i)\bigr)\\
+ &+\sum_{i<j:\,v_iv_j\in E}
+ \bigl(\one_{b_i=b_j}+\one_{a_i=a_j}
+       -\one_{b_i=a_j}-\one_{a_i=b_j}\bigr).
+\end{split}
+\]
+The second line replaces the two unilateral changes for each
+affected pair by its actual internal-edge change. Store each term
+as a variable constrained by its inputs, using zero for nonedges.
+Constrain consecutive partial sums by ternary addition, start at
+zero and require a positive final value. All intermediate values
+lie in $[-2M^2,2M^2]$.
+
+This gives $O(1+R^2)$ constraints of arity at most three on
+polynomial domains per guess. Give each constraint a part of a
+graph, with a vertex for each satisfying tuple, and join consistent
+tuples from distinct parts. A clique meeting all parts is exactly
+a joint solution. Pad with singleton unconstrained parts to the
+same positive target size for every guess and take a disjoint
+union. This is a parameterized reduction to Clique. Hence the
+exact test is W[1]-complete, with hardness on the strict
+instances above.
+
+\topic{Bounded internal degree}
+Suppose the simple graph has maximum degree $D$ within its incumbent
+blocks and no profitable swap. For $x(u)=i\ne j=x(v)$,
+\[
+ d(u,j)+d(v,i)\le d(u,i)+d(v,j)+2\one_{uv\in E}.
+\]
+This is the gain test for interchanging $u,v$. Consequently the
+maximum degree is at most $\Delta=D+(k-1)(2D+2)$. For bounded
+$D,k$, search within $R$ edits is fixed-parameter tractable by
+random separation \cite{cai}. Color the changed vertices red and
+their unchanged neighbors blue in a favorable coloring. The
+changed vertices are then a union of red components. For each red
+component of size at most $R$ enumerate all changes of its members
+and compute the gain including edges to blue vertices. Distinct
+red components have no common edge. A table over successive
+components keeps the maximum total gain for each edit count at
+most $R$ and each vector of label count changes in $[-R,R]^k$,
+allowing each component to be skipped. Take the best entry of
+zero imbalance and recover its choices.
+
+To try a sufficient family of colorings deterministically, give
+the vertices distinct binary names. Any set of at most
+$s=(1+\Delta)R$ vertices can be distinguished by at most $s-1$
+bit positions when $s>0$. Repeatedly split a nonsingleton class
+by a coordinate on which two members differ. Try all such coordinate
+sets and all colorings of the projected names. The number of
+coordinate choices is at most $(1+\lceil\log_2 M\rceil)^s$,
+bounded by a function of $s$ times $M$ by the exponential series.
+An empty graph or $R=0$ needs no search. This includes the cubic examples,
+where the prescribed radius grows with the instance.
+
+\head{8\quad Relation to the interchange problem}
+
+Kernighan and Lin \cite{kl} seek a practical way to identify a
+simultaneous interchange when optimizing pairs cannot help. Their
+discussion on p.~293 cautions against exponential search.
+Sanders and Schulz \cite{ss} use negative cycles on selected moves.
+Grüttemeier, Morawietz and Sommer \cite{gms} give an exact search
+in a specified flip radius with interchangeable item types. A
+bin of the right size receives minus its internal weight, and
+a wrong size receives infinite cost. Taking all equal departure
+and arrival totals within the budget in the dynamic program
+permits any smaller move. The full radius finds an optimum but
+the running time can be exponential when types are unrestricted.
+
+Garvardt et al.\ \cite{gar} prove the radius lower bound for
+bisection, including permissive search. For two labels the promise
+of strictness on proper subcollections is vacuous. Here strict
+optimality against all changes that keep even one block coexists
+with hardness for any fixed $k\ge3$. Bonnet \cite{bonnet}
+constructs cubic bipartite graphs for approximation gaps, using
+groups with reserved vertices for external edges. The grid
+construction here preserves exact balanced optima and
+controls every split assignment, permitting a gap of one
+undirected edge and the recovery of the improving partitions.
+The search lower bounds concern completeness guarantees. They put
+no lower bound on the performance of a heuristic on typical inputs.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{kl} B. W. Kernighan and S. Lin.
+An efficient heuristic procedure for partitioning graphs.
+\emph{Bell System Technical Journal} 49 (1970), 291–307.
+Sections 1.1, 1.2, 2.1 and 3.1. \doi{10.1002/j.1538-7305.1970.tb01770.x}.
+\bibitem{ss} P. Sanders and C. Schulz.
+Think locally, act globally: Highly balanced graph partitioning.
+\emph{SEA} (2013), Section 4. \doi{10.1007/978-3-642-38527-8_16}.
+\bibitem{gms} N. Grüttemeier, N. Morawietz and F. Sommer.
+Fantastic flips and where to find them: A general framework for
+parameterized local search on partitioning problems.
+\emph{WADS} (2025), Theorem 3.5 and Lemma 3.9.
+\doi{10.4230/LIPIcs.WADS.2025.32}.
+\bibitem{gar} J. Garvardt, N. Grüttemeier, C. Komusiewicz and N. Morawietz.
+Parameterized local search for Max $c$-Cut.
+\emph{Annals of Operations Research} (2026), Corollary 2.
+\doi{10.1007/s10479-026-07426-0}.
+\bibitem{bonnet} É. Bonnet. Constant-factor hardness of treewidth
+and related parameters. Preprint (2026), Proposition 6 and
+Corollary 2. \arxiv{2612.04558v1}.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems.
+\emph{Complexity of Computer Computations} (1972), main theorem.
+\doi{10.1007/978-1-4684-2001-2_9}.
+\bibitem{trevisan} L. Trevisan.
+\href{https://theory.stanford.edu/~trevisan/cs254-14/lecture06.pdf}{Notes for Lecture 6}.
+Stanford CS254 (2014), Theorems 6 and 7.
+\bibitem{df} R. G. Downey and M. R. Fellows.
+\href{https://homepages.ecs.vuw.ac.nz/~downey/publications/2.pdf}{Fixed-parameter
+tractability and completeness II}. Corollary 3.2.
+\bibitem{chen} J. Chen, X. Huang, I. A. Kanj and G. Xia.
+Strong computational lower bounds via parameterized complexity.
+\emph{Journal of Computer and System Sciences} 72 (2006),
+1346–1367. \doi{10.1016/j.jcss.2006.04.007}.
+\bibitem{cai} L. Cai, S. M. Chan and S. O. Chan.
+\href{https://www.cse.cuhk.edu.hk/~lcai/papers/rndspr.pdf}{Random
+separation: A new method for solving fixed-cardinality optimization
+problems}. \emph{IWPEC} (2006).
+\end{thebibliography}
+\end{document}
