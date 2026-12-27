@@ -1,0 +1,2142 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.03in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,booktabs}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\raggedright\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\,d}
+\newcommand{\ca}{\mathsf A}
+\newcommand{\cp}{\mathsf P}
+\newcommand{\cs}{\mathsf S}
+\newcommand{\cz}{\mathsf Z}
+\newcommand{\cm}{\mathsf M}
+\newcommand{\cd}{\mathsf D}
+\newcommand{\Chi}{\mathcal X}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\vb}{\mathcal B}
+\newcommand{\del}{\Delta}
+\newcommand{\Bcoef}{\widehat B}
+\newcommand{\ch}{\chi}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\eps}{\epsilon}
+\numberwithin{equation}{section}
+\raggedbottom
+\begin{document}
+
+\paper{Positive fifth and sixth virial coefficients\texorpdfstring{\\}{ }of three-dimensional hard spheres}{%
+The reduced coefficients of equal hard spheres satisfy
+$0.1096<B_5/B_2^4<0.1126$ and $B_6/B_2^5>0.01$.
+The proof fixes a pair at contact, sums the incident bonds and
+bounds the remaining diagrams in groups. In order six a cancellation
+between cycles and cliques removes a four-particle integral.
+A second estimate couples the clique and articulation contributions.
+The numerical inputs to the inequalities have deterministic error
+bounds from spherical harmonics, polynomial approximation and integer
+interval arithmetic. The signs through order six persist for
+heterogeneous repulsions close to the hard core. At every order the
+Mayer coefficients obey an exponential lower bound in absolute value.
+For a repulsion proportional to $r^{-k}$, $k>3$, the fourth virial
+coefficient changes sign once, between $5.45995$ and $5.45996$.}
+
+\section{The sign question}\label{sec:intro}
+
+Riddell and Uhlenbeck~\cite[Sec.~VI, p.~2063]{ru} ask whether in
+three dimensions the virial coefficients $B_n$ of hard spheres are
+positive and the Mayer coefficients $b_n$ alternate in sign. These are
+the coefficients of the pressure, divided by the thermal energy, in
+density and in activity, respectively. The alternation holds for
+repulsive potentials. For hard spheres the chain bound of
+Penrose~\cite[Sec.~8]{pen} gives $(-1)^{n-1} n b_n\ge V^{n-1}$ with
+$V=4\pi a^3/3$ for diameter $a$. The sign problem for $B_n$ involves
+substantial cancellations even in low orders.
+
+Let $\Bcoef_n=B_n/B_2^{n-1}$, so $B_2=V/2$. The following results
+use the bulk coefficients, with the infinite-volume limit taken at
+fixed order.
+\begin{theorem}\label{th:main}
+For $a>0$ in three dimensions, $B_n>0$ for $1\le n\le6$. In particular,
+\[
+  0.1096<\Bcoef_5<0.1126,\qquad \Bcoef_6>0.01 .
+\]
+For all $n\ge1$,
+\[
+  (-1)^{n-1} n b_n
+  \ \ge\ \frac{7}{16}\left(\frac{25V}{16}\right)^{n-1}.
+\]
+\end{theorem}
+
+Boltzmann's fourth coefficient is positive in three dimensions.
+Lyberg~\cite[Tables I and II]{ly} reviews exact evaluations, including
+a negative fourth coefficient in dimension eight. Ree and
+Hoover~\cite{rh} used modified star integrals and Monte Carlo
+integration at orders five and six. The estimates through order
+twelve collected by Schultz and Kofke~\cite[Table VI]{sk} are positive.
+Clisby and McCoy~\cite[Secs.~5 and 6]{cm} discuss possible changes of
+sign beyond the range of computations. No all-order virial sign
+assertion follows from Theorem~\ref{th:main}.
+
+The geometry of the fifth coefficient has a long history.
+Rowlinson~\cite{row1,row2} and Kratky~\cite{kratky} used
+three-ball intersections and squared overlap volumes. In a preprint,
+Na~\cite{na,na2} gives a lens reduction and quadratures agreeing
+to high precision, reporting $\Bcoef_5=0.110251372267\ldots$.
+The numerical comparisons there and the error propagation in
+\cite[Sec.~10]{na2} serve a different purpose from a worst-case
+enclosure of the integrals. The proof below uses neither this
+numerical value nor estimates of sampling errors.
+
+Sections~\ref{sec:contact} to \ref{sec:final} reduce the virial
+inequalities to explicit scalar bounds. Sections~\ref{sec:geom} to
+\ref{sec:quad} prove those bounds, including the finite calculations
+in the accompanying programs. Section~\ref{sec:mayer} uses the
+Penrose tree decomposition for the Mayer estimate.
+Section~\ref{sec:stable} gives a neighborhood of repulsions with
+the same virial signs through order six. Section~\ref{sec:soft}
+locates the unique sign change of the fourth coefficient for
+repulsive inverse powers.
+
+\section{Two particles at contact}\label{sec:contact}
+
+Measure lengths in units of $a$ and use
+$d\mu(x)=3\,d^3x/(4\pi)$. Write $\ch(x)=\ind_{\{|x|<1\}}$,
+using the same letter on scalar distances. For an edge $ij$ write
+$\ch_{ij}=\ch(x_i-x_j)$. Boundary equalities in the free variables
+are null. Unless otherwise stated spatial integrals and convolutions use $\mu$.
+Let $\vb_n$ consist of the simple labelled 2-connected graphs on
+$[n]$, with the single edge admitted at $n=2$. In the star
+convention of~\cite[eqs.~(12), (13)]{ru},
+\begin{equation}\label{eq:vir}
+ \frac{B_n}{V^{n-1}}=-\frac{n-1}{n!}
+ \sum_{H\in\vb_n}(-1)^{|E(H)|}
+ \int_{x_1=0}\prod_{ij\in E(H)}\ch_{ij}
+                       \prod_{j=2}^n d\mu(x_j).
+\end{equation}
+Only the edges impose constraints.
+
+Fix roots $o,o'$ at distance one, and let $A,B$ be their open unit
+balls. The remaining vertices will be called free. Put
+\[
+ L=A\cap B,\quad U=A\cup B,\quad A_0=A\setminus B,\quad B_0=B\setminus A,
+ \qquad p=\mu(L)=5/16 .
+\]
+Indeed, the intersection volume of balls at distance $t$ is
+\begin{equation}\label{eq:q}
+ q(t)=(\ch*\ch)(t)=\frac{(2-t)^2(4+t)}{16}\ind_{[0,2]}(t),
+\end{equation}
+by integration of circular sections.
+Let $G_j$ be the integrated sum of products of $-\ch$ over graphs
+on $j$ free vertices and the roots, omitting the root edge and
+requiring that its addition give a member of $\vb_{j+2}$.
+
+\begin{lemma}\label{lem:contact}
+For $j\ge0$,
+\[
+ G_0=1,\qquad G_j=\frac{2j!\,B_{j+2}}{V^{j+1}},
+ \qquad \Bcoef_{j+2}=\frac{2^j}{j!}G_j.
+\]
+\end{lemma}
+\begin{proof}
+In the pinned integral in \eqref{eq:vir} vary the common cutoff
+from one to $b$. The integral scales by $b^{3(n-1)}$.
+Changing the edges successively and differentiating at one gives
+a sum of contact integrals, each with factor three from the radial
+measure. To see this, translate the pin to an endpoint of the
+varying edge, integrate its other endpoint radially and rotate to a
+fixed direction. The remaining factors converge almost everywhere
+as all cutoffs and the radius tend to one. Connectedness gives a
+common bounded integration region. The radial average over the
+shrinking interval therefore has the claimed limit. The differentiated
+edge contributes one minus sign, and summing over its labels gives
+$\binom n2$ identical totals. This proves the formula.
+\end{proof}
+
+Fix a graph on the free vertices. Its edges carry their factors
+$-\ch$. A spoke is a bond from a free vertex to a root. For a
+connected component $C$ of the fixed graph let $\theta_C$ be the
+signed sum of admissible spoke selections there. Write $m$ for the
+number of its vertices in $L$ and $\xi$ for the indicator that
+its vertices meet both $A$ and $B$. For a function $F$ of a set write
+$\del F=F(U)-F(A)-F(B)$.
+
+\begin{lemma}\label{lem:spokes}
+The spoke sums factor over the components. A singleton gives
+$\ind_L$. For a component of size at least two without a cut
+vertex, $\theta_C=\xi-m$. Otherwise form the disjoint sets
+$D_1,\ldots,D_k$ of vertices of each leaf block excluding its cut
+vertex, counting bridges as blocks. Write $I$ for all remaining
+vertices of $C$. Then
+\[
+ \theta_C=(-1)^k\del\left[D\mapsto
+    \ind_{\{I\text{ avoids }D\}}\prod_{i=1}^k
+    \ind_{\{D_i\text{ meets }D\}}\right].
+\]
+\end{lemma}
+\begin{proof}
+Deleting a root requires each component to attach to the other root.
+Deleting a free vertex requires every remaining piece to have a spoke.
+For a component without cut vertices of size at least two this
+amounts to using at least two distinct attachment vertices. The
+signed sum over all selections reaching both roots is $\xi$
+by the binomial theorem. Selections using a single attachment
+vertex contribute $m$. For a singleton both spokes are compulsory.
+
+With a cut vertex, each $D_i$ must have a spoke. Conversely, after
+deleting a cut vertex each piece contains a leaf end of the tree of
+blocks and cut vertices. After deleting any other vertex there
+remains a spoke, since there are at least two leaf blocks.
+For spokes allowed to a given set of roots, a nonempty choice at
+each leaf end contributes $-1$ if possible. Unrestricted choices
+on $I$ cancel unless no such spoke is possible. Subtract the
+selections using only one root. These conditions concern the
+components separately.
+\end{proof}
+
+Let $\kappa_j$ be the integrated sum restricted to a connected
+free graph. The exponential formula gives
+\[
+ \sum_{j\ge0}G_j\,z^j/j!=
+ \exp\left(\sum_{j\ge1}\kappa_j\,z^j/j!\right).
+\]
+In particular $\kappa_1=p$, and
+\begin{align}
+ G_2&=p^2+\kappa_2,\qquad
+ G_3=p^3+3p\kappa_2+\kappa_3,\label{eq:g3}\\
+ G_4&=4pG_3+3\kappa_2^2-6p^2\kappa_2-3p^4+\kappa_4 .
+ \label{eq:g4}
+\end{align}
+
+\section{Pair and triangle integrals}\label{sec:three}
+
+For radial $g$, define
+\[
+ Y(g)=\int_{L^2}g(|x-y|),\qquad X(g)=\int_{A_0\times B_0}g(|x-y|).
+\]
+Use $Y=Y(\ch)$, $Y_i=Y(\ch q^i)$ for $i=1,2$ and
+$X_i=X(\ch q^i)$ for $i=0,1,2$. The notation $\int_\Chi$ means
+integration over $x\in A_0$, $y\in B_0$, $r=|x-y|<1$.
+Put $B_x=x+A-o$, the open unit ball at $x$, and write
+\[
+ v_A=\mu(A\cap B_x\cap B_y),\qquad
+ v_B=\mu(B\cap B_x\cap B_y),\qquad
+ \cH=\int_\Chi v_A,\qquad
+ \cG=\int_\Chi v_A\big(q(r)-v_A/2\big).
+\]
+Reflection interchanges the subscripts $A$ and $B$.
+
+For $D=A,B,U,L$ define
+\begin{align*}
+ h_D&=\ch*\ind_D,& f_D&=\ind_{D^c}h_D,& Q_D&=(\ch q)*\ind_D,\\
+ \ca(D)&=\int f_D^2,& \cp(D)&=\int f_D(\ch*f_D),&
+ \cs(D)&=\int f_D^3,\qquad \cz(D)=\int f_D Q_D .
+\end{align*}
+The unrestricted lens moment and triangle volume are
+\[
+ R=\int_L h_L^2,\qquad
+ T=\int_{L^3}\ch_{12}\ch_{23}\ch_{31}.
+\]
+All these integrals have bounded support. The following rational
+evaluations will also serve at order six.
+\begin{lemma}\label{lem:rad}
+\begin{gather*}
+ X_0=Y-1/16,\qquad X_1=Y_1-1957/53760,\qquad
+ X_2=Y_2-38513/1720320,\\
+ \ca(A)=\frac{2357}{26880},\quad \cp(A)=\frac{2789}{71680},\quad
+ \cs(A)=\frac{10477}{573440},\quad \cz(A)=\frac{34439}{860160}.
+\end{gather*}
+If $D_1=\ch*(\ch q)$ and $D_2=\ch*q$, then for $0\le t\le1$,
+\begin{equation}\label{eq:F}
+ 2D_1(t)-D_2(t)=F(t)=\frac{15(1-t)+2t^3}{32}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+In a spherical shell of radius $s$ the fraction lying in a unit
+ball centered at distance $t>0$ is one for $t+s\le1$, zero for
+$|t-s|\ge1$ and otherwise $w(t,s)=(1-(t-s)^2)/(4ts)$.
+Write $K$ for this fraction. Thus
+$(\ch*g)(t)=\int 3s^2K(t,s)g(s)\,ds$. Direct polynomial
+integration gives
+\[
+ D_1(t)=
+ \begin{cases}
+ 15/32-15t/64-9t^2/64+t^3/32+9t^4/320-t^6/2240,&0\le t\le1,\\
+ (t^7-63t^5+210t^4+315t^3-2037t^2+2240t-324)/(2240t),&1<t<2,\\
+ 0,& t\ge2,
+ \end{cases}
+\]
+and $D_2(t)=15/32-9t^2/32+9t^4/160-t^6/1120$ on $[0,1]$.
+For $\ca,\cp,\cs,\cz$ integrate $3t^2q(t)$ from one to two
+times, respectively,
+\[
+ q(t),\qquad \int_1^2 3s^2w(t,s)q(s)\,ds,\qquad q(t)^2,\qquad D_1(t).
+\]
+For $g=\ch q^i$ expand the indicator of $A_0\times B_0$ using
+$A_0=A\setminus L$ and $B_0=B\setminus L$. The integral over
+$A\times B$ is $(q*g)(1)$ and the integral over $A\times L$
+uses the shell fraction $K(1,t)$. Thus
+\[
+ X(g)-Y(g)=
+ \int_0^1 3t^2\left(
+   \frac{g(t)}{2t}\int_{1-t}^{1+t}s q(s)\,ds
+        -(1-t/2)(\ch*g)(t)\right)dt .
+\]
+This gives the stated differences.
+\end{proof}
+
+\begin{proposition}\label{prop:three}
+The low-order connected integrals are
+\begin{align}
+ \kappa_2&=Y-2X_0=1/8-Y, \label{eq:k2}\\
+ \kappa_3&=3\del\ca+3Y_1-T-6(X_1-\cH).\label{eq:k3}
+\end{align}
+In addition,
+\begin{equation}\label{eq:T}
+  2R-pY\le T\le p^3-3pY+3R .
+\end{equation}
+\end{proposition}
+\begin{proof}
+The free edge contributes one on a close lens pair and minus
+one on a close pair in opposite caps. For a free path of length two
+the middle vertex avoids $D$ and the endpoints meet $D$ in the
+formula of Lemma~\ref{lem:spokes}. This gives $\del\ca$ per choice of
+the middle vertex.
+
+For a free triangle the signed weight is $m-\xi$. The part with
+$m\ge1$ is $\binom m2-\binom m3$, giving $3Y_1-T$. At $m=0$ and
+$\xi=1$, mark an ordered pair in opposite caps. There are six
+choices of labels. Given the pair in $\Chi$, the third point in
+$B_x\cap B_y$ has multiplicity one outside $U$, two in a cap,
+and is excluded from $L$. The reciprocal multiplicity is
+$1-(\ind_A+\ind_B)/2$, so this contribution is $-6(X_1-\cH)$.
+
+For the lower bound in \eqref{eq:T}, a close pair $x,y\in L$ has
+common neighborhood in $L$ of volume at least $h_L(x)+h_L(y)-p$.
+For the upper bound use inclusion and exclusion of the three
+missing edges in a triple, stopping at the pair intersections.
+\end{proof}
+
+\section{The order-six cancellation}\label{sec:four}
+
+Write $M_D(x)=\int_{(D\cap B_x)^2}\ch(y-z)\dd\mu(y)\dd\mu(z)$
+and $\cm(D)=\int f_D M_D$. For unit balls at distance $t$ use
+$M(t)$ for the close-pair integral in their intersection, and put
+$\delta(t)=q(t)^2-M(t)$. Write $\kappa_4=K_{\rm cut}+K_{\rm block}$
+according to whether the connected free graph has a cut vertex.
+
+\begin{lemma}\label{lem:cut}
+\[
+ K_{\rm cut}=-12\del\cp+4\del\cs+24\del\cz-12\del\cm.
+\]
+\end{lemma}
+\begin{proof}
+The labelled paths have twelve choices of order up to reversal.
+Their internal vertices avoid $D$, giving $-\del\cp$ each.
+The four stars with three leaves give $\del\cs$ each. For a triangle
+with a pendant edge, choose the vertex of attachment and then the
+pendant vertex in twelve ways. The former avoids $D$, the latter
+lies in $D$ and at least one of the other two triangle vertices
+must lie in $D$. The contribution per choice is
+$\del[D\mapsto\int f_D(2Q_D-M_D)]$ by inclusion and exclusion.
+\end{proof}
+
+For $i=2,3,4$, let $M_{4i}$ be the integral of the product of the
+six closeness indicators on four points, with the first $i$ points
+in $L$. In particular $M_{42}=\int_{L^2}\ch(r)M(r)$.
+Let $K_0$ be the same clique integral restricted instead by
+$m=0,\xi=1$. Define
+\[
+ Y_F=Y(\ch F),\qquad Y_5=Y((1-\ch)q^2).
+\]
+
+\begin{lemma}\label{lem:block}
+\[
+ K_{\rm block}\ge
+ 12Y_F-6Y((1-\ch)\delta)-8M_{43}+2M_{44}-2K_0 .
+\]
+\end{lemma}
+\begin{proof}
+Form the graph of all close free pairs. The sum of signs of its
+2-connected spanning subgraphs is one for an induced chordless
+four-cycle, minus two for a clique and zero otherwise. Indeed a
+diamond contains one cycle whose sign cancels its own. A clique
+has three cycles, six diamonds and itself. The spoke factor is
+$\xi-m$. The clique terms therefore give
+\[
+  2(6M_{42}-4M_{43}+M_{44})-2K_0
+\]
+by expanding $(m-1)_+$.
+
+For the induced cycles discard the nonnegative part and bound
+$(m-1)_+$ above by $\binom m2$. Opposite marked vertices must be
+at distance at least one. The others must be nonadjacent in the
+common lens, giving a cost $6Y((1-\ch)\delta)$. Adjacent marked
+vertices must be close. In the remaining path of length three between
+them exclude the two chords. The unrestricted path contributes
+$D_2$, each chord contributes $D_1$ and both chords together give
+$M$. Thus the cost is
+\[
+ 12\,Y\big(\ch(D_2-2D_1+M)\big)=12M_{42}-12Y_F .
+\]
+The term $12M_{42}$ cancels as in Figure~\ref{fig:marks}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begingroup
+\setlength{\unitlength}{1pt}
+\newcommand{\unmarked}[2]{%
+ \put(#1,#2){\color{white}\circle*{8}}%
+ \put(#1,#2){\color{ink}\circle{8}}}
+\newcommand{\marked}[2]{%
+ \put(#1,#2){\color{white}\circle*{10}}%
+ \put(#1,#2){\color{teal}\circle*{9}}}
+\newcommand{\squareframe}{%
+ \put(0,0){\line(1,0){48}}%
+ \put(0,48){\line(1,0){48}}%
+ \put(0,0){\line(0,1){48}}%
+ \put(48,0){\line(0,1){48}}}
+\newcommand{\forbidden}{%
+ \multiput(4,4)(4,4){11}{\color{gray}\circle*{1.6}}%
+ \multiput(4,44)(4,-4){11}{\color{gray}\circle*{1.6}}}
+\begin{picture}(405,96)
+\color{ink}\linethickness{0.85pt}
+\put(53,37){\begin{picture}(48,48)
+  \squareframe\forbidden
+  \marked{0}{0}\marked{48}{0}\unmarked{0}{48}\unmarked{48}{48}
+ \end{picture}}
+\put(182,37){\begin{picture}(48,48)
+  \squareframe
+  \put(0,0){\line(1,1){48}}\put(0,48){\line(1,-1){48}}
+  \marked{0}{0}\marked{48}{0}\unmarked{0}{48}\unmarked{48}{48}
+ \end{picture}}
+\put(313,37){\begin{picture}(48,48)
+  \squareframe\forbidden
+  \marked{0}{0}\unmarked{48}{0}\unmarked{0}{48}\marked{48}{48}
+ \end{picture}}
+\small
+\put(77,21){\makebox(0,0){\sffamily Adjacent marks}}
+\put(206,21){\makebox(0,0){\sffamily Clique}}
+\put(337,21){\makebox(0,0){\sffamily Opposite marks}}
+\put(77,6){\makebox(0,0){$-12M_{42}+12Y_F$}}
+\put(206,6){\makebox(0,0){$+12M_{42}$}}
+\put(337,6){\makebox(0,0){$-6Y((1-\ch)\delta)$}}
+\end{picture}
+\endgroup
+\caption{The marked-pair terms in Lemma~\ref{lem:block}.
+A filled vertex lies in the lens. Solid lines require closeness
+and dotted lines require separation. Inclusion and exclusion
+of the dotted chords in the first diagram produces the clique
+term that cancels against the middle diagram.}
+\label{fig:marks}
+\end{figure}
+
+\paragraph{Bounding the clique volumes.}
+For $x,y\in L$ put $N(x,y)=\mu(L\cap B_x\cap B_y)$. Among ordered
+quadruples with all four cross edges between the first pair and
+the second pair present, the difference of the volumes with first
+pair close and first pair separated is at most $M_{44}$. Indeed the
+cases with exactly one of the two pairs close cancel, leaving a
+subtraction for both pairs separated. Hence
+\begin{align}
+ M_{44}
+ &\ge \int_{L^2}\big(2\ch(x-y)-1\big)N(x,y)^2 \notag\\
+ &\ge \frac{T^2}{Y}-pR+\frac{R^2}{Y}.\label{eq:M44}
+\end{align}
+For the positive part use Cauchy's inequality. On the negative part
+$N(x,y)\le h_L(x)$, and
+$\int_L h_L^3\ge R^2/Y$ by the same inequality.
+
+For three centers whose distances are $t,u,r$, let $V_3(t,u,r)$
+be the common unit-ball volume in $\mu$. The following pointwise
+bounds are proved in Section~\ref{sec:geom}.
+\begin{lemma}\label{lem:envelope}
+For $1\le t\le 2$, $\delta(t)\le q(t)^2/4$. For $0\le t\le1$,
+\begin{align}
+ \int_{\substack{0\le u,v\le1\\u+v\ge1}}
+  \frac{3uv}{2}\big(V_3(t,tu,tv)-p\big)_+\dd u\dd v
+  &\le p\,D(t),\label{eq:envelope}\\
+ D(t)&=q(t)-p-\frac{11}{100}(t-t^5)+\frac1{500}.\notag
+\end{align}
+\end{lemma}
+Put $Y_J=Y(g_J)$ with $g_J(t)=\ch(t)t^3D(t)$. It follows that
+\begin{equation}\label{eq:M43}
+ M_{43}\le pT+3pY_J .
+\end{equation}
+In fact, on a close triple in $L$ the fourth point has available
+volume $V_3$. Keep the constant $p$ and charge the positive excess
+to the longest side. Fix this side of length $t$. The third point
+can be allowed anywhere at distances $tu,tv\le t$ from its ends,
+dropping the constraint of lying in $L$. The volume element after
+azimuthal integration is $3t^3uv\,du\,dv/2$, by the cosine rule.
+There are three choices of the longest side, ties having measure zero.
+
+\section{A coupled bound for the caps}\label{sec:caps}
+
+For $z\notin U$, let $t\le s$ be its ordered distances to the
+roots and put
+\[
+  \alpha=q(t),\qquad \beta=q(s),\qquad
+  \lambda=V_3(s,t,1),\qquad h=h_U(z)=\alpha+\beta-\lambda .
+\]
+These depend on $z$ through $t,s$. For such functions the measure
+is $3ts\,dt\,ds$ on $1\le t\le s\le t+1$. The factor accounts for
+both orders of the distances. With $\tau=13/50$ define
+\begin{align}
+ \cd &= \int_{U^c}\min(h,\tau)(\alpha-\lambda)(\beta-\lambda),
+ \label{eq:D}\\
+ \cE &= \int_1^2 3t\,\delta(t)
+  \left[(t-1/2)q(t)-\int_t^2 s\big(q(s)-V_3(s,t,1)\big)\,ds\right]dt .
+ \label{eq:E}
+\end{align}
+Only an upper bound on the bracket in \eqref{eq:E} will be needed.
+
+\begin{lemma}\label{lem:comp}
+\[
+ 12\del\cm+2K_0
+ \le 12\del\cs+12\cE-24\cd+
+      24\big[X_2-2\cG+\tau(X_1-\cH)\big].
+\]
+\end{lemma}
+\begin{proof}
+For $z\notin U$ define
+\[
+ C(z)=\int_{\Chi}\ind_{\{z\in B_x\cap B_y\}},
+ \qquad 0\le C(z)\le(\alpha-\lambda)(\beta-\lambda).
+\]
+Decompose close pairs in $U\cap B_z$ according to the two balls.
+This gives $M_U=M_A+M_B-M_L+2C$. Separated pairs in $L\cap B_z$
+are a subset of those in the lens for the farther root, so
+$M_L\ge\lambda^2-\delta(s)$. Consequently
+\[
+ M_U\le h^2-\delta(t)-2\big[(\alpha-\lambda)(\beta-\lambda)-C\big].
+\]
+Multiply by $h$ and integrate. For the square bracket one may use
+$\min(h,\tau)$ in place of $h$, and for the subtracted $C$ use
+$\tau$. The difference
+\[
+ 2\int_1^2 3t^2q(t)\delta(t)\,dt-\int_{U^c}h\,\delta(t)
+\]
+equals $\cE$ by integrating over $s$.
+For $(x,y)\in\Chi$, write $w=\mu(L\cap B_x\cap B_y)$,
+$q=q(r)$, $u=v_A$, $v=v_B$, and put
+\[
+ a_0=u-w,\qquad b_0=v-w,\qquad o_0=q-u-v+w .
+\]
+Thus $\int_{U^c} C=\int_\Chi o_0$. So far the estimate is
+\[
+ \del\cm\le \del\cs+\cE-2\cd+2\tau\int_\Chi o_0 .
+\]
+
+In $K_0$ mark a pair in opposite caps. For fixed labels on that
+pair, classify the two remaining points by membership in
+$A_0,B_0,U^c$. If they include $i$ in $A_0$ and $j$ in $B_0$,
+the reciprocal multiplicity is $1/((1+i)(1+j))$. Dropping their
+mutual constraint gives
+\[
+ K_0\le 12\int_\Chi W,\qquad
+ W=o_0^2+o_0(a_0+b_0)+(a_0^2+b_0^2)/3+a_0 b_0/2 .
+\]
+At fixed $q,u,v$, the derivative of $W+\tau o_0$ in $w$ is
+$\tau+(2w-u-v)/6>0$ since $u,v\le p$.
+Evaluate at $w=\min(u,v)$, then use $2uv\le u^2+v^2$. This gives
+\[
+ W+\tau o_0\le
+ q^2-q(u+v)+(u^2+v^2)/2+\tau(q-(u+v)/2).
+\]
+Integration and reflection prove the lemma.
+\end{proof}
+
+\section{Rational certificates for the signs}\label{sec:final}
+
+Table~\ref{tab:data} lists outward enclosures. Every finite
+decimal in a bound denotes a rational number.
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrr@{\hspace{1.2cm}}lrr}
+\toprule
+Quantity & Lower & Upper & Quantity & Lower & Upper\\
+\midrule
+$Y$   & .079178&.079185 & $\ca(U)$ & .148719&.148735\\
+$Y_1$ & .043297&.043304 & $\cp(U)$ & &.065141\\
+$Y_2$ & .025372&.025378 & $\cs(U)$ & &.035443\\
+$Y_F$ & .015318&.015321 & $\cz(U)$ & .067645&\\
+$Y_J$ & .002308&.002310 & $\cH$ & .003026&.003114\\
+$Y_5$ & .001046&.001048 & $\cG$ & .000983&\\
+$R$ & .020552&.020559 & $\cE$ & &.001032\\
+ & & & $\cd$ & .001482&\\
+\bottomrule
+\end{tabular}
+\caption{Input bounds. Section~\ref{sec:geom} treats
+$\cH,\cG,\cE,\cd$. Sections~\ref{sec:harm} and \ref{sec:quad}
+treat the remaining entries.}\label{tab:data}
+\end{table}
+
+\begin{proof}[Proof of the virial part of Theorem~\ref{th:main} from the table]
+Equations \eqref{eq:g3} and \eqref{eq:k2} give positivity through
+order four. For $J=3\del\ca-3Y_1+6(1957/53760+\cH)$,
+\eqref{eq:k3} and \eqref{eq:T} give
+\[
+ .082210< 3p/8+J-3R
+ \le G_3\le p^3+3p/8-2pY+J-2R < .084412 .
+\]
+For $M_{44}$ use \eqref{eq:M44} with $T\ge2R-pY>0$.
+For $M_{43}$ use \eqref{eq:M43} with the upper bound in \eqref{eq:T}.
+These give
+\[
+ M_{44}>.002288,\qquad M_{43}<.007780.
+\]
+Lemmas~\ref{lem:cut}, \ref{lem:block}, \ref{lem:envelope} and
+\ref{lem:comp} imply
+\begin{align*}
+ \kappa_4\ \ge\ &12Y_F-\tfrac32Y_5-8M_{43}+2M_{44}-24(X_2-2\cG)\\
+ &-12\del\cp+24\del\cz-8\del\cs
+          -12\cE+24\cd-24\tau(X_1-\cH).
+\end{align*}
+The first line exceeds $.09998$ and the second exceeds $-.13844$.
+Since $0<\kappa_2\le .045822<p^2$, \eqref{eq:g4} gives
+\[
+ G_4>4p\cdot.082210+3(.045822)^2-6p^2\cdot.045822
+    -3p^4+.09998-.13844 > .015 .
+\]
+Apply Lemma~\ref{lem:contact}.
+\end{proof}
+
+\section{Three-ball geometry and directed bounds}\label{sec:geom}
+
+This section describes the integer calculation in
+\texttt{checks/geometry.cpp}. The three-ball formula is included
+to specify the branches used at obtuse triangles. For other
+derivations of intersection formulas see~\cite{row1,gs,na}.
+
+\subsection{Areas and volumes}
+
+Take $t$ the largest side of the triangle of centers, and
+$t,u,r$ its lengths. For $t\le2$ set
+\[
+ h^2=u^2r^2-(u^2+r^2-t^2)^2/4,\quad
+ h=2\,\mathrm{area},\quad R_t=\sqrt{1-t^2/4}.
+\]
+If $t=u+r$, the middle ball contains the common lens and
+$V_3=q(t)$. Use this same value for the extension $t>u+r$.
+For a nondegenerate triangle the circumradius is $\rho=tur/(2h)$.
+If $\rho\ge1$ and $t^2\le u^2+r^2$, the smallest enclosing disk
+has radius at least one, giving volume zero. If $\rho\ge1$ and
+$t^2>u^2+r^2$, the third ball contains the common lens for side
+$t$. Indeed, in coordinates with the two ends at $(\pm t/2,0,0)$
+and the third center at $(z,k,0)$, $|z|\le t/2$, $k>0$, the
+maximum squared distance from the third center to the lens is
+$z^2+(k+R_t)^2$. To see this, at absolute axial coordinate $s$
+the maximum is
+$(|z|+s)^2+(k+\sqrt{1-(s+t/2)^2})^2$, decreasing in $s$.
+The condition $z^2+(k+R_t)^2\le1$ is equivalent to
+$(t^2/4-z^2-k^2)/(2k)\ge R_t$, as follows from the location of
+the circumcenter and $\rho\ge1$ in the obtuse case.
+If $t=2$ the volume is zero.
+
+For $\rho<1$ there are two common boundary points. Use angles in
+$[0,\pi]$ and define, with cyclic counterparts,
+\[
+ \cos\alpha_t=\frac{t(u^2+r^2-t^2)}{4hR_t},
+ \qquad
+ \cos\gamma_{tu}=
+ \frac{2(t^2+u^2-r^2)-t^2u^2}
+ {tu\sqrt{(4-t^2)(4-u^2)}} .
+\]
+Then
+\begin{equation}\label{eq:triple}
+ 4\pi V_3=6\pi-2\sum\gamma_{tu}
+     -\sum t(3-t^2/4)\alpha_t+\sqrt{h^2-t^2u^2r^2/4}.
+\end{equation}
+For a derivation, the patch on the sphere at the vertex between
+sides $t,u$ consists of two intersecting caps of cosine thresholds
+$t/2,u/2$. The boundary arc for side $t$ has radius $R_t$ and
+half-angle $\alpha_t$, measured toward the third center. The
+exterior angles at its endpoints are $\gamma_{tu}$. These formulas
+follow by projecting the two cap normals onto the tangent plane or
+onto the boundary circle. Integrating the geodesic curvature of the
+two arcs in the Gauss--Bonnet formula gives the patch area
+\[
+ 2(\pi-\gamma_{tu})-t\alpha_t-u\alpha_u .
+\]
+Apply the divergence theorem with the position vector, taking the
+circumcenter as origin. Then $4\pi V_3$ is the sum of these areas
+plus the sum of each sphere center dotted with the integral of its
+unit normal over the patch. The latter vector integral is half the
+boundary integral of the inward unit conormal, by
+$\Delta_{S^2} n=-2n$ for the radial unit vector $n$. Along the arc
+for side $t$ this gives
+\[
+ R_t^2\alpha_t e-(t/2)R_t\sin\alpha_t\,e',
+\]
+where $e$ points to the other end and $e'$ points perpendicularly
+toward the third center in the triangle plane. Combining both ends
+contributes $-t R_t^2(\alpha_t-\sin\alpha_t\cos\alpha_t)$.
+Finally $R_t\sin\alpha_t=\sqrt{1-\rho^2}$ and
+$\sum tR_t\cos\alpha_t=h$, proving \eqref{eq:triple}.
+
+\subsection{Monotonicity and the cap integrals}
+
+The volume $V_3$ decreases weakly as any side increases with the
+others fixed. On spheres about the opposite center the problem is
+the intersection of caps with fixed apertures and increasing angle
+between their axes. Its area decreases. In fact, reflection across
+the bisector interchanging the old and new positions of the moving
+axis takes the newly covered region to the lost region, with scalar
+product against the fixed axis increased. This argument includes
+caps larger than a hemisphere. Monotonicity also holds along
+coordinatewise increasing straight segments of feasible side triples,
+by local coordinate changes in the interior and continuity at
+degeneracies.
+
+For $(x,y)\in\Chi$, take $t=|y-o|$, $u=|x-o|$, $r=|x-y|$.
+Thus $1\le t\le2$, $0\le u,r\le1$, $u+r\ge t$.
+Average the direction of $o'-o$ uniformly on the sphere. The
+condition remaining on this direction is to lie in the cap of
+threshold $t/2$ toward $y$ and outside the cap of threshold $u/2$
+toward $x$. Write $d(t,u,r)$ for this fraction of the sphere.
+When $\rho<1$,
+\begin{equation}\label{eq:sector}
+ d=\frac{\gamma_{tu}+(u\alpha_u+t\alpha_t-t\pi)/2}{2\pi}.
+\end{equation}
+Otherwise $d=0$, including the extension $t\ge u+r$.
+Indeed $t\ge1\ge u,r$ precludes a nonobtuse triangle with
+$\rho\ge1$, since then $t\le\sqrt2$ and the largest angle has
+sine at least $\sqrt3/2$. The containment argument above applies.
+For any function $g$ of these sides,
+\begin{equation}\label{eq:dweight}
+ \int_\Chi g
+ =\frac92\int_{\substack{1\le t\le2,\ 0\le u,r\le1\\u+r\ge t}}
+   tur\,d(t,u,r)g(t,u,r)\,dt\,du\,dr .
+\end{equation}
+This is the ordinary spherical volume element twice, changing the
+included angle to the third side.
+
+The fraction $d$ increases weakly in $r$ and decreases weakly in
+$t$, by angular separation and cap containment. For the latter,
+$\cos\theta=(t^2+u^2-r^2)/(2tu)$ increases in $t$, where $\theta$
+is the angle between the axes. The fraction also increases weakly
+in $u$ in the indicated domain. At crossing arcs, the partial
+derivatives of $d$ with respect to $u$ at fixed $\theta$ and to
+$\theta$ at fixed $u$ are $\alpha_u/(4\pi)$ and
+$R_u\sin\alpha_u/(2\pi)$. The first follows by varying the
+threshold, and the second by integrating the normal velocity of
+the rotating arc, namely the cosine of the angle on its circle
+measured from the arc midpoint. Hence at fixed $t,r$
+\[
+  4\pi\,\partial_u d
+   =\alpha_u-\sin\alpha_u\frac{2R_u}{u}\cot\Theta_t ,
+\]
+where $\Theta_t$ is the triangle angle opposite $t$.
+Since $\cos\Theta_t=(u^2+r^2-t^2)/(2ur)\le u/2$,
+the right side is nonnegative. Continuity covers transitions.
+
+For $\cH$ use $g=V_3$ in \eqref{eq:dweight}. For $\cG$ use
+$g=V_3(q(r)-V_3/2)$, increasing in $V_3$ for
+$0\le V_3\le q(r)$. The routine \texttt{contacts} uses mesh
+$1/n$ with $n=512$ and cells
+\[
+ t\in[i,i+1]/n,\quad u\in[j-1,j]/n,\quad r\in[k-1,k]/n .
+\]
+The following indices on $d,V_3,q$ denote multiples of $1/n$.
+For the lower sums use $j+k>i+3$, $d(i+1,j-1,k-1)$,
+$V_3(i+1,j,k)$ and $q(k)$. For the upper sum for $\cH$ include
+all $j+k>i$, with $d(i,j,k)$ and $V_3(i,j-1,k-1)$, using
+$q(i)$ when the volume corner is degenerate or infeasible.
+Integrate the factor $tur$ exactly over the full cell in either
+sum. The lower cells are entirely feasible and the upper cells
+cover the domain.
+
+\subsection{The exterior comparison}
+
+At fixed $t$ one has
+\[
+ \delta(t)=\int_{\substack{0\le u,r\le1\\u+r\ge t}}
+ \frac{3ur}{2t}\big(q(t)-V_3(t,u,r)\big)\,du\,dr .
+\]
+Indeed one point is at distances $u,r$ from the lens centers and
+the other is required to be separated from it. The function
+$\delta$ is nonincreasing because lenses with the same midpoint
+and axis are nested. For each $t$ cell bound it by its value at
+$i/n$. For this value the upper sum uses $j+k>i$ with $u,r$ at
+their upper ends, taking half area for $j+k=i+1$.
+
+In \eqref{eq:E} bound $(t-1/2)q(t)$ by
+$((i+1)/n-1/2)q(i/n)$. For the subtracted integral use only the
+$s$ cells $[j-1,j]/n$ with $i+2\le j\le2n$. On these cells use
+\[
+ m=\big(q(j/n)-V_3((j-1)/n,i/n,1)\big)_+
+    \le \beta-\lambda .
+\]
+Take the positive part of the resulting upper bound on the
+bracket before multiplying by the upper bound on $\delta$.
+For \eqref{eq:D} use the same cells and volume corner, replacing
+$q(j/n)$ by $q((i+1)/n)$ for the bound on $\alpha-\lambda$.
+A lower bound on $h$ is $q((i+1)/n)+m$. In all these sums the
+remaining factors $t,s$ are integrated exactly.
+
+\subsection{Proof of Lemma~\ref{lem:envelope}}
+
+For \eqref{eq:envelope} the integrand apart from $3uv/2$ decreases
+in $t,u,v$. Here $u,v$ are the ratios of the two shorter lengths
+to $t$. In the triangle $u+v\ge1$ use upper indices $j,k$ on
+mesh $1/128$, evaluating the volume at the lower corners with
+the stated extension. Integrate $3uv/2$ exactly on each clipped cell.
+For $t\in[l,b']$ between consecutive multiples of $1/512$, evaluate
+the left side at $l$ and in $D$ use $q(b')$ and $b'-l^5$ in place
+of $q(t)$ and $t-t^5$. The routine \texttt{envelope} verifies the
+inequality on all these intervals.
+
+For $\delta(t)$ the lens diameter is $\sqrt{4-t^2}$, so only
+$1\le t\le\sqrt3$ is needed. The centered lens at $t$ is contained
+in that at one dilated by $k=\sqrt{(4-t^2)/3}$. This follows from
+the lens inequality $|x|^2+t|x_1|\le1-t^2/4$ along the first axis.
+To bound the separated pairs in the dilated body, integrate in
+directions of the displacement and then along chords of the
+undilated lens. For chord length $b$ and cutoff $z$ the weight
+is proportional to
+\[
+ 12\int_z^b v^2(b-v)\,dv=b^4-4bz^3+3z^4=:J(b,z)
+ \quad(z\le b),
+\]
+and is zero for $z>b$. For $z\ge1$ the ratio $J(b,z)/J(b,1)$
+increases in $b>1$, since for $b'>b$ the ratio of densities
+$(b'-v)/(b-v)$ increases on the common support and the added
+support is on the right. Thus, writing $D_0=\sqrt3$,
+\[
+ \delta(t)\le k^6\delta(1)\frac{J(D_0,1/k)}{J(D_0,1)} .
+\]
+Here $\delta(1)=p^2-Y<.01849$ by the independent pair calculation
+in Table~\ref{tab:data}. For an algebraic comparison let
+$z=4-t^2$, so $k^6 J(D_0,1/k)=(z^3-4z\sqrt z+3z)/3$.
+Put
+\[
+ N(t)=256(z^2+3)(2+t)-205(2-t)^3(4+t)^2,\quad
+ P(t)=1024^2z(2+t)^2-N(t)^2.
+\]
+On $[1,7/4]$ one has $P(t)\ge0$. Indeed for
+$(a,b,c)=(3,4,3),(16,21,12)$ expand
+\[
+ [c(1+x)]^{10}P\left(\frac{a+bx}{c(1+x)}\right).
+\]
+The smallest coefficients are respectively $25159270400$ and
+$26381407118950400$, both positive. This covers $[1,4/3]$
+and $[4/3,7/4]$ by taking $x\ge0$ and limits. Thus
+$N(t)\le1024(2+t)\sqrt z$, giving
+$z^3-4z\sqrt z+3z\le205q(t)^2$ after multiplying by
+$z/(256(2+t))$. Since
+$.01849\cdot205<3(12-4\sqrt3)/4$, the claim follows.
+The routine \texttt{opposite} checks the ratio independently
+on mesh $1/8192$, using the left endpoint for the contracted
+chord bound and the right endpoint for $q(t)^2/4$.
+
+\subsection{Arithmetic for these bounds}
+
+The file \texttt{checks/geometry.cpp} encloses each operation with
+integer endpoints in units of $2^{-54}$. Products and directed
+divisions use signed 128-bit intermediates. The code checks the
+conversion range. Branches for degeneracy and $\rho\ge1$ use the
+integer side numerators and the squared area. Every square root is
+bounded by consecutive lattice values with the comparison checked
+by integer squaring. The only floating-point operation in this
+step supplies an initial estimate. The angle calculation uses
+symmetry and
+\[
+ \arccos x=4\arcsin\sqrt{z},\qquad
+ z=(1-\sqrt{(1+x)/2})/2\le3/20,\qquad 0\le x\le1 .
+\]
+In $\arcsin\sqrt{z}/\sqrt z$ the coefficients are between zero and
+one, so after degree 13 the remainder lies in $[0,2z^{14}]$.
+For $\pi$ use the alternating series in
+$16\arctan(1/5)-4\arctan(1/239)$. The final comparisons are
+against rationals. The program requires assertions and checked
+signed arithmetic as specified in the reproduction instructions.
+
+\section{Spherical harmonics with explicit tails}\label{sec:harm}
+
+The rest of Table~\ref{tab:data} comes from
+\texttt{checks/angular.py}. The radial rules will be justified in
+Section~\ref{sec:quad}. Here we control the error from restricting
+the angular degrees. In this section and the next use
+$\alpha=\sqrt3/2$, $\beta=3/2$ for the radial breakpoints.
+
+\subsection{A spectral estimate}
+
+Write $r$ for radius about the midpoint of the roots.
+Let $\Pi_m$ be orthogonal projection, on each sphere, onto the
+spherical harmonics of degrees through $m$. Take $m$ even.
+All functions to which the tail bounds are applied are even
+under inversion. Put $\Lambda=(m+2)(m+3)$.
+
+\begin{lemma}\label{lem:tail}
+Suppose convolution by $g$ has Fourier multiplier bounded in
+absolute value by $C/|\xi|^2$ in the convention
+$\exp(-\mathrm i x\cdot\xi)$. For an even function
+$w=(1-\Pi_m)w$ of bounded support in $L^2$,
+\[
+ |\langle w,g*w\rangle|\le\frac C\Lambda\|r w\|_2^2,\qquad
+ \|g*w\|_2\le\frac C{\Lambda-1}\|r^2w\|_2 .
+\]
+\end{lemma}
+\begin{proof}
+Use Plancherel's formula. The Fourier transform preserves the
+angular degrees. For a coefficient $v(s)$ at frequency radius $s$
+and degree $j\ge m+2$, put $\lambda=j(j+1)$. The integral of the
+squared Fourier gradient contains the angular term
+$\lambda\int|v|^2ds$. This gives the first bound. For the second
+one, write $D_j v=v''+2v'/s-\lambda v/s^2$. Integration by parts
+yields
+\[
+ \operatorname{Re}\int_0^\infty \overline v D_jv\dd s
+   =-\int_0^\infty |v'|^2\dd s
+    -(\lambda-1)\int_0^\infty |v|^2s^{-2}\dd s .
+\]
+Cauchy's inequality bounds $(\lambda-1)\|v/s\|_2$ by
+$\|sD_j v\|_2$ in $ds$. Sum the squared bounds and apply Plancherel
+to the Fourier Laplacian. These calculations apply first to smooth
+compactly supported functions with the same degree restrictions,
+for which $v=O(s^j)$ at zero. Approximation on bounded support gives
+the stated result.
+\end{proof}
+
+For radial $g$, convolution in $\mu$ has multiplier
+$3\int_0^\infty t g(t)\sin(yt)\,dt/y$, $y=|\xi|$.
+For $\ch$ this equals
+$3(\sin y/y-\cos y)/y^2$, so $C=4$ works by separating
+$y\le2$ and $y>2$. For the kernels of $Y,Y_1,Y_2,Y_F,Y_J,Y_5$
+one can take, respectively,
+\begin{equation}\label{eq:constants}
+ 4,\quad 4,\quad 4,\quad 2,\quad 1,\quad 1 .
+\end{equation}
+Indeed three times the total variation of $t g(t)$ suffices by
+integration by parts. For $g=\ch b$ with $b$ decreasing and
+nonnegative on $[0,1]$ this is at most $6\int_0^1 b$.
+Apply this to $q,q^2,F$. For $g_J$, $D$ is positive decreasing
+and the corresponding bound is $24\int_0^1t^3D(t)\,dt<1$.
+For $Y_5$, $tq(t)^2$ decreases from $p^2$ to zero on $[1,2]$,
+giving $6p^2<1$.
+
+\subsection{Radial data and normalization}
+
+For functions invariant under rotations fixing the axis of the
+roots use the moments
+\[
+ u_j(r)=\tfrac12\int_{-1}^1 u(r,x)P_j(x)\,dx,\qquad
+ \Pi_m u(r,x)=\sum_{j=0}^m(2j+1)u_j(r)P_j(x),
+\]
+where $x$ is the cosine to that axis and $P_j(1)=1$.
+The radial measure is $d\nu(r)=3r^2\,dr$. By the spherical
+harmonic addition formula, a radial kernel acts on degree $j$
+by integral in $\nu$ with kernel
+\begin{equation}\label{eq:angular}
+ k_j^g(r,s)=\tfrac12\int_{-1}^1
+ P_j(x)g\big(\sqrt{r^2+s^2-2rsx}\big)\,dx .
+\end{equation}
+In particular $d_j(w)=\tfrac12\int_w^1P_j$ gives the step kernel
+at $w=(r^2+s^2-1)/(2rs)$ clipped to $[-1,1]$.
+Use $d_0=(1-w)/2$ and $d_j=(P_{j-1}-P_{j+1})/(4j+2)$ for
+$j\ge1$.
+
+Put $c(r)=r-3/(4r)$. The lens contains the ball of radius $1/2$
+and on $[1/2,\alpha]$ consists of $|x|\le-c(r)$.
+The moments $l_j(r)$ of $\ind_L$ on this shell are
+\[
+ l_0=-c(r),\qquad l_j=2d_j(c(r))\quad (j>0\text{ even}),
+\]
+with odd moments zero. The exterior $U^c$ has $|x|\le c(r)$
+on $[\alpha,\beta]$ and is full for $r>\beta$.
+Compute the source tails for $k=2,4$ as
+\begin{equation}\label{eq:source}
+ e_k=\int_{1/2}^{\alpha} s^k
+ \left(l_0(s)-\sum_{j\le m}(2j+1)l_j(s)^2\right)d\nu(s).
+\end{equation}
+
+For the pairs use $m=48$. The central ball paired with itself
+has distance weight $q(2t)/8$ against $\nu$. Its convolution
+with $g$ on the shell is
+\[
+ \int_{r-1/2}^{r+1/2}
+        \frac{3t}{4r}\big(1/4-(r-t)^2\big) g(t)\,dt .
+\]
+Integrate this against $2l_0(r)d\nu(r)$ for the mixed pairs.
+The shell contribution is the integral over its two radii of
+\[
+ \sum_{j\le m}(2j+1)l_j(r)l_j(s)k_j^g(r,s).
+\]
+The omitted tail has absolute value at most $Ce_2/\Lambda$
+by Lemma~\ref{lem:tail} and orthogonality, using
+\eqref{eq:constants}.
+
+\subsection{Lens and union fields}
+
+For the moment $R$ take $m=32$ and $u=\Pi_m h_L$. On
+$r\le1-\alpha$ the field is constant $p$. From there to $1/2$
+start with that constant and on $s\in[1-r,\alpha]$ add the
+convolution of the lens shell with the kernel $\ch-1$.
+For $1/2\le r\le\alpha$, add to the central ball convolution the
+shell integral with $\ch$. These computations use
+\eqref{eq:angular}. With
+\[
+ d_*=\frac{4\sqrt{e_4}}{\Lambda-1},\qquad
+ T_L=\|(1-\Pi_m)(\ind_L u)\|_2^2
+\]
+one obtains
+\begin{equation}\label{eq:wedge}
+ \left|R-\int_Lu^2\right|\le 2d_*\sqrt{T_L}+d_*^2 .
+\end{equation}
+Indeed $h_L-u$ is in the high degrees with norm at most $d_*$.
+To compute $T_L$ subtract the energy of the first degrees from
+the total on each shell sphere. The central ball contributes zero.
+
+For all exterior integrals take $m=40$ and work on the radial
+intervals
+\[
+ I_1=[\alpha,\beta],\quad I_2=[\beta,1+\alpha],
+ \quad I_3=[1+\alpha,1+\beta].
+\]
+Write $h=h_U$, $Q=Q_U$, $u=\Pi_m h$, $v=\Pi_m Q$.
+The fields vanish at larger radii. Use
+$\ind_U=\ind_A+\ind_B-\ind_L$. For the lens part apply
+\eqref{eq:angular} with $\ch,\ch q$. On $I_1$ include the
+central ball contribution and the full shell. On $I_2$ only the
+shell from $s=r-1$ to $\alpha$ contributes. On $I_3$ there is
+no lens contribution.
+
+For a single root the translated fields are $q(z),D_1(z)$ where
+$z^2=r^2+1/4-rx$.
+For either function $b(z)$ its moments are
+\begin{equation}\label{eq:ball}
+ b_j^*(r)=\int_{r-1/2}^{\min(2,r+1/2)}
+ b(z)P_j\big((r^2+1/4-z^2)/r\big)\frac zr\,dz ,
+\end{equation}
+split at one if necessary. Double the even moments and discard
+the odd ones for the sum of the two fields. The squared tail
+norm of a single field on the indicated radii is
+\[
+  B(b)=\int_{I_1\cup I_2\cup I_3}
+  \left((b^2)_0^*(r)-\sum_{j\le m}(2j+1)b_j^*(r)^2\right)d\nu(r),
+\]
+including odd degrees in the subtraction. Therefore
+\begin{equation}\label{eq:dh}
+ d_h=d_*+2\sqrt{B(q)},\qquad d_Q=d_*+2\sqrt{B(D_1)}
+\end{equation}
+bound the norms of $h-u,Q-v$ there. For each square root one
+may use the upper endpoint of the enclosure.
+
+\subsection{Exterior products}
+
+Put $f=\ind_{U^c}u$, $z=\ind_{U^c}v$ and define
+\[
+ A_*=\int f^2,\quad S_*=\int f^3,\quad Z_*=\int fz,\quad
+ T_*=\|(1-\Pi_m)f\|_2^2,\quad W_*=\|(1-\Pi_m)z\|_2^2 .
+\]
+Use polynomial integration on the allowed angular interval, and
+for the last two quantities subtract the energy of the projection.
+By orthogonality of the errors in \eqref{eq:dh} to the low degrees,
+\begin{align*}
+ A_*-2d_h\sqrt{T_*}\le\ca(U)&\le
+        A_*+2d_h\sqrt{T_*}+d_h^2=:A_+,\\
+ \cz(U)&\ge Z_*-d_h\sqrt{W_*}-d_Q\sqrt{T_*}-d_hd_Q .
+\end{align*}
+On the exterior $0\le h\le2p$, and on any sphere
+$|u|\le m+1$ by Cauchy's inequality and $|P_j|\le1$ since
+$0\le h\le1$. Write $e=h-u$. Then
+$h^3=u^3+3h^2 e-3he^2+e^3$, giving
+\[
+ \cs(U)\le S_*+3d_h\|\ind_{U^c}h^2\|_2+(m+6)d_h^2.
+\]
+Use first $2p\sqrt{A_+}$ for this norm, then
+$\sqrt{2p\,S_+}$ where $S_+$ is the first upper bound.
+
+Finally evaluate $P_*=\langle \Pi_m f,\ch*\Pi_m f\rangle$
+by \eqref{eq:angular}. The omitted part of $f$ is supported on
+$I_1$, so $\langle f,\ch*f\rangle\le
+P_+:=P_*+4\beta^2T_*/\Lambda$. For the ball multiplier $b$,
+$b^2\le b+1/4$. Indeed $0\le b\le1$ up to frequency four,
+using $(\sin y-y\cos y)'=y\sin y$ up to $\pi$ and
+$\cos y\le-1/2$ from $\pi$ to four. Beyond four
+$|b|\le3\sqrt{17}/64$. Thus $\|\ch*f\|_2^2\le P_++A_*/4$ and
+\begin{equation}\label{eq:path}
+ \cp(U)\le P_++2d_h\sqrt{P_++A_*/4}+d_h^2 .
+\end{equation}
+
+For orientation, the calculation gives the following intermediate
+bounds, all before the last rational rounding of Table~\ref{tab:data}.
+\[
+\begin{array}{c|cc}
+&\text{lower}&\text{upper}\\ \hline
+ \int_L(\Pi_{32}h_L)^2 & .0205554207 & .0205554210\\
+ d_h&&.000092\\
+ d_Q&&.000085\\
+ T_* & .0017580453 & .0017580456\\
+ W_* & .0004105757 & .0004105760\\
+ A_* & .1487270073 & .1487270076\\
+ S_* & .0354007212 & .0354007215\\
+ Z_* & .0676510621 & .0676510624\\
+ P_* & .0650724601 & .0650724604
+\end{array}
+\]
+
+\section{The quadrature error}\label{sec:quad}
+
+The file \texttt{checks/angular.py} uses real ball arithmetic
+in Arb~\cite{arb} at 288 bits through \texttt{python-flint} 0.9.0.
+Nodes and weights are enclosed by \texttt{arb.legendre\_p\_root}
+with the weight option. This controls arithmetic error. The separate
+absolute allowance for integration error is $10^{-10}$ per scalar
+integral, including squared residual norms computed by subtraction.
+We give the degree and error details because endpoint smoothness of
+the original indicator integrals would not justify these rules.
+
+\subsection{Pieces and moments}
+
+On the shell pair region use $1/2\le s\le r\le\alpha$ and
+reflection. For the radial monomial $t^i$ cut off at $b_0$, set
+$A=r^2+s^2$, $B=2rs$, $w=(A-b_0^2)/B$ in the crossing case.
+In the notation of \eqref{eq:angular} one needs
+\[
+ v_j=\frac1B\int_{|r-s|}^{b_0}
+    t^{i+1}P_j((A-t^2)/B)\,dt .
+\]
+This is an elementary rational function of $r,s$ on either side
+of the diagonal. The routine \texttt{moment} starts with $v_0,v_1$
+by integrating powers, and uses
+\begin{equation}\label{eq:rec}
+ B(2j+i+4)v_{j+1}
+  =(4j+2)(Av_j-b_0^{i+2}d_j(w))-B(2j-i-2)v_{j-1}
+ \quad(j\ge1).
+\end{equation}
+This follows by integrating
+$(P_{j+1}-P_{j-1})'=(2j+1)P_j$ against
+$(A-Bx)^{1+i/2}$ and using the three-term recurrence.
+For the outer integral from $b_0$ to $r+s$, take $r+s$ as the
+lower endpoint instead of $|r-s|$ and negate the result.
+The boundary term at either $x=1$ or $-1$ vanishes for $j\ge1$.
+Use $b_0=1$ for the shell pairs. For the lens convolution on the
+exterior radii one has $r\ge s$ so the lower endpoint is $r-s$.
+Inside the lens only the step function occurs. On $I_3$ the
+path calculation can use the same formula for the translated
+single ball with $s=1/2$, $b_0=2$.
+
+For the path, take all products $I_i\times I_j$. The sum of the
+radii exceeds one and their difference in absolute value is at most
+one except in the corner $I_1\times I_3$ and its transpose.
+On this corner integrate $r\in I_1$, $s\in[1+\alpha,r+1]$.
+On rectangles use the tensor rule and symmetry, including the
+diagonal terms once. For the central lens field calculations split
+the interval $[1-\alpha,1/2]$ at $1/4$.
+
+\subsection{Polynomial comparison}
+
+On $0<l\le x\le u\le2l$, there is a polynomial of degree at most
+$k+48$ approximating $x^{-k}$ with relative error at most
+$\eta=3^{-48}$ for every integer $k\ge0$. Indeed, on the Bernstein
+ellipse of parameter three for $[l,u]$, the real part is at least
+$(4l-u)/3\ge u/3$. Hence the Chebyshev series of $x^{-k}$
+after degree $d$ has uniform remainder at most
+$(3/u)^k 3^{-d}$. This follows from the Laurent coefficient bound
+on the circle of radius three under the map $z\mapsto(z+1/z)/2$.
+Take $d=k+48$. We use this polynomial only to prove the error
+bound. The code evaluates the original rational functions.
+
+Make the comparison on the pieces above with affine maps of all
+integration intervals from $[0,1]$. Every inverse power to be
+replaced has its argument in an interval with endpoint ratio at
+most two. For example on the lens shell $s\in[1/2,\alpha]$,
+and on each of $I_1,I_2,I_3$ the outer radius has this property.
+For the single-ball energy an additional inverse $z$ is needed
+only on $[1,2]$. Powers with the same argument are combined
+before comparison. In particular one replaces the common
+denominator of a whole moment, including all cancellations in
+its numerator.
+
+Here are degree bounds for the comparison polynomials. A rule of
+$n$ Gauss points integrates degree $2n-1$ exactly. Where the upper
+or lower endpoint of an inner integral is affine in an outer
+variable, one adds one to the total degree for the interval length.
+The orders are $m=48$ for pairs, $m=32$ for $R$ and $m=40$ on
+the exterior.
+\begin{enumerate}
+\item On the lens shell, $l_j(s)$ has denominator $s^{j+1}$
+and numerator of degree at most $2j+2$. Thus \eqref{eq:source}
+has comparison degree at most $6m+56$, including the radial weight.
+The rule uses $3m+36$ points.
+For the shell pair monomial of degree $i\le8$, $v_j$ has denominator
+$(rs)^{j+1}$ and numerator of total degree at most $2j+i+2$ by
+the integral formula. With $l_j(r)l_j(s)$ and the radial measures
+the denominator is $r^{2j}s^{2j}$. The comparison has total degree
+at most $10m+111$ after the triangular substitution and inner
+degree at most $6m+60$. Use $5m+58$ outer and $3m+32$ inner
+points. Central ball pair terms are polynomial after cancelling
+$r$ in the mixed contribution against the radial measure and
+$l_0(r)$. Splitting at distance one, the degrees are at most
+sixteen in each variable. The rules use twelve points for the
+central pair and sixteen by ten for the mixed pair.
+\item For the convolution with the lens shell the denominator
+after radial weighting in $s$ is $r^{j+1}s^{2j}$, the numerator
+has total degree at most $4j+7$, and the inner degree after
+comparison is at most $6m+55$. Use $3m+32$ inner points.
+After integration the degree in $r$ is at most $M=7m+112$.
+The central ball convolution uses six points for the polynomial
+in distance of degree at most six. Its denominator $r$ costs at
+most 49 degrees under comparison.
+In \eqref{eq:ball}, $z b(z)$ is polynomial of degree at most
+seven on each piece. The moment denominator is $r^{j+1}$ and
+the numerator, including the interval length, has degree at most
+$2j+8$. The resulting degree is at most $3m+57$. Use $m+5$
+inner points, or $m+34$ when also integrating $z b(z)^2/r$,
+whose comparison has degree at most $14+49$ in $z$. Thus $M$
+suffices for all field moments.
+\item An angular integral over $[0,|c(r)|]$ of a polynomial of
+degree $k$ in $x$ introduces powers through $k+1$ of $|c(r)|$.
+On each piece these have a common denominator $r^{k+1}$ and
+give comparison degree at most $3(k+1)+48$ beyond the field
+factors. The angular rule is exact for the polynomials of degrees
+through $2m$ or $3m$ as used. Squaring a masked field moment
+takes degree at most $2(M+6m+51)$ and a masked cubic uses
+$3M+9m+51$. Include two more degrees for the radial measure.
+For $R$ use $13m+168$ radial points on the shell and $10m+144$
+inside. For the exterior products use $15m+200$ on $I_1$ and
+$11m+176$ on the full angular pieces, where the cubic degree
+before radial weighting is only $3M$.
+\item The step kernel $d_j$ has comparison degree at most
+$3m+51$ in each radius, at most $4m+100$ in total. The path
+moments have degree at most $M+6m+51,M,3m+57$ on the respective
+intervals. On the cut corner this gives outer degree at most
+$20m+325$, with both radial weights and the interval length.
+Use $10m+190,5m+86,3m+58$ points on the respective intervals,
+including the last rule on the variable inner interval.
+\end{enumerate}
+
+For clarity, the comparison errors can be bounded uniformly even
+at orders where the individual rational coefficients are large.
+Here are details for a common coarse bound. Use the product of the
+positive rules, or normalized integration in any inner variables.
+A factor with at most two replaced inverse powers changes by at
+most $3\eta$ times its absolute value. All raw angular kernel
+moments and indicator moments are bounded by one. In a field
+moment each lens integral has absolute mass at most two, including
+the option to subtract the full step in the central region, and
+each single-ball integral has mass at most one. Thus the error
+in a field moment is at most $50\eta$, allowing also the central
+ball and both translated fields. These bounds apply directly to
+the combined rational integrands with their positive measures.
+For example, the $q$ kernel is combined before replacing the
+denominator, and the single-ball weights integrate to at most
+one by the polynomial rule in $z$.
+
+The comparison polynomials give identical field moments by
+integration and by the inner rules. The sum of the projection
+weights through degree 48 is $49^2$, so both the integrated and
+the quadrature fields are within $130000\eta$ pointwise of their
+common comparison. The exact projected fields have modulus at
+most $m+1\le41$ in the field calculations, hence 49 bounds all
+three versions. For a masked angular moment apply the single
+relative comparison to the angular integral with its field
+coefficients held fixed, then use the field error. The exact
+moment has modulus at most one by Cauchy's inequality, and the
+angular rule is exact for fixed field coefficients. Thus the
+original moment in either calculation has modulus below two
+and its comparison error is at most $150000\eta$.
+Similarly, the error in any angular integral of a product of up
+to three fields is at most $2\cdot10^9\eta$, using
+$3\cdot50^2\cdot130000\eta$ for variation of the fields alone.
+A pair or a squared moment sum, including the projection weights
+and kernel, costs at most $2\cdot10^9\eta$ as well. All radial
+masses are at most $16$, products at most $256$.
+These bounds hold for the quadratures too, since the weights are
+positive and the masses of the polynomial radial measures are
+integrated exactly. For the triangle domain one can use the
+enclosing rectangle for the mass bound. Even allowing
+$10^{12}\eta$ for each comparison of a full scalar quantity,
+including subtractions, the sum of the integration and rule
+errors is below $10^{-10}$. This proves the stated allowance and
+completes the verification of Table~\ref{tab:data}.
+
+\section{An all-order Mayer estimate}\label{sec:mayer}
+
+The signed star sum and the connected sum behave differently.
+In addition to the chain bound, Ree~\cite{ree} obtained lower
+bounds on absolute Mayer coefficients by rooted recursions.
+For the present estimate we use the decomposition into nonsplittable
+Penrose trees of Ramawadh and Tate~\cite[Sec.~7]{rt}. We give
+the convention for the splitting since it determines the label
+multiplicities.
+
+\subsection{Renewal weights}
+
+For $j\ge0$ put
+\[
+ u_j=\frac{(-1)^j(j+1)b_{j+1}}{V^j},\qquad
+ \mathcal U(x)=\sum_{j\ge0}u_jx^j .
+\]
+By the connected-graph formula~\cite[eq.~(3)]{ru},
+$u_j$ is a sum over trees rooted at a distinguished vertex with
+$j$ other labels, divided by $j!$. Each tree requires all tree
+edges close, all pairs at the same depth separated, and each
+nonroot vertex separated from vertices at the preceding depth
+whose labels are larger than its parent's. To verify this partition,
+in each connected graph select at every nonroot the least labelled
+neighbor one level nearer the root, levels being graph distances.
+The only optional edges are those corresponding to the separation
+conditions. Summing their signed choices enforces exactly those
+separations. This proves the nonnegative tree formula and includes
+the single vertex with $u_0=1$.
+
+At a nonfinal level of positive depth, let $v$ be its vertex of
+greatest label. Split after this level if every vertex at the next
+level has parent $v$. Let $w_j$, $j\ge1$, use the same normalization as
+$u_j$ but just the trees admitting no split. At a split there are
+no separation conditions between the factors, since no label on
+the parent level exceeds the chosen label. Translate the second
+factor to the common vertex. A pair of factors with $i,j$ nonroot
+vertices has $\binom{i+j}i$ ways to distribute the labels preserving
+internal order. The inherited root label of the second factor
+does not enter its comparisons. Cutting at the first split gives
+\begin{equation}\label{eq:renew}
+ \mathcal U=\frac1{1-W},\qquad W=\sum_{j\ge1}w_jx^j,\qquad w_j\ge0 .
+\end{equation}
+In fact $w_j>0$. For $j\ge2$ take pairs on successive levels
+$k\ge1$ near $0.7k e_1\pm0.6e_2$, with parallel connections
+after the first level. For odd $j$ use a final singleton in the
+next pair of positions on the side with the smaller parent label.
+All constraints hold on an open set and there is no split.
+
+The activity-density relation is $\rho=z\mathcal U(-Vz)$.
+Lagrange inversion for pressure, whose derivative in activity is
+$\rho/z$, gives
+\begin{equation}\label{eq:inverse}
+ \Bcoef_{j+1}=\frac{(-2)^j}{j+1}[x^j](1-W(x))^j.
+\end{equation}
+Thus $w_1=1$, $w_2=17/64$, and
+\begin{align*}
+ w_3 &=19/96+\Bcoef_4/6,\\
+ w_4 &=3w_3-3613/8192-5\Bcoef_5/64,\\
+ w_5 &=4w_4-79w_3/16+4497/10240+3\Bcoef_6/80 .
+\end{align*}
+Use $.2869425\le\Bcoef_4=2(p^2+1/8-Y)\le.2869565$ and the bounds on
+$\Bcoef_5,\Bcoef_6$. Eliminating $w_4$ before bounding $w_5$ gives
+\begin{equation}\label{eq:initialW}
+ w_3\ge .24573,\qquad w_4\ge .28737,\qquad w_5\ge .3757 .
+\end{equation}
+
+\subsection{Continuation by a new level}
+
+The key quantitative estimate is
+\begin{equation}\label{eq:grow}
+ w_{j+1}\ge \tfrac78 w_j+\tfrac15 w_{j-1}+\tfrac7{80}w_{j-2}
+ \qquad(j\ge5).
+\end{equation}
+We work in units of the diameter and with $d\mu$ as before. Write
+$s_j,t_j$ for the parts of $w_j$ with final level of size one and
+of size at least two, respectively, and $T_j$ for the part with
+final size at least three.
+
+For a fixed nonsplittable tree and admissible positions let $D$
+be the union of unit balls centered at the last level, $B$ the
+ball at the vertex there of greatest label, and $S=\mu(D)$.
+The weight for adding a level of size $i\ge1$ is
+\[
+ I_i(D)-I_i(B),\qquad
+ I_i(D)=\frac1{i!}\int_{D^i}\prod_{k<l}(1-\ch_{kl})\dd\mu^i .
+\]
+In fact each new vertex must have as parent the greatest labelled
+vertex whose ball covers it. This makes all the preceding-level
+separations automatic. The only excluded separated configurations
+are those entirely inside $B$, since these give a split. The
+binomial choices of new labels leave the factor $1/i!$ and the
+average over relative orders if a further level is added.
+Deleting the last level recovers a nonsplittable tree.
+In particular a final singleton admits no continuation and
+$s_{j+1}$ is the integral of $S-1$ against the weight defining
+$t_j$ for $j\ge1$.
+
+The first level alone needs no split test. Thus $t_2=I_2(B)=17/64$.
+For two last vertices at distance $d\ge1$ the next singleton has
+weight $1-q(d)$. From Lemma~\ref{lem:rad},
+\[
+ s_3=\tfrac{17}{64}-\tfrac12\ca(A)\ge .83t_2,\qquad
+ I_3(B)=w_3-s_3<.024.
+\]
+Here we used the upper bound on $\Bcoef_4$.
+
+We first prove the stronger estimate on later singletons
+\begin{equation}\label{eq:single}
+ s_{j+1}\ge\tfrac78 t_j+\tfrac7{24} T_j\qquad (j\ge3).
+\end{equation}
+With three or more centers, $S\ge 1+7/6$. To see this, take any
+three. Moving one center closer to both others, allowing equality,
+cannot increase the union volume. Reflect in the bisector plane
+of the move. Each point of the new ball outside the old ball is
+on the side with both fixed centers, so if it lies outside their
+balls, so does its reflection in the old ball. This proves the
+comparison. If the shortest side of the triangle is at least two
+the claim is immediate. Otherwise, fixing that side, first move
+to an equilateral triangle of this side length. Move the opposite
+vertex so its distances are both one, then shorten the base to
+one by moving an endpoint while preserving the other unit side.
+
+For the unit equilateral triangle, inclusion and exclusion give
+$3-3p$ plus the triple intersection. At height $|z|\le.7$
+above the triangle plane the intersection contains a disk
+centered over the circumcenter of radius
+$\sqrt{1-z^2}-1/\sqrt3\ge .42-.6z^2$.
+Thus $S\ge 3-3p+\tfrac32\int_0^{.7}(.42-.6z^2)^2\dd z>1+7/6$.
+
+For a final pair, condition on the preceding level. Its union $D$
+has at least two centers since $j\ge3$ and a singleton would
+force a split. In particular $S\ge 2-p=27/16$. Write
+\[
+ G=2I_2(D),\qquad E=\int_{D^2}\big(p-\min(p,q(|x-y|))\big)
+                  \dd\mu^2 .
+\]
+Denote the corresponding quantities for $B$ by $G_B,E_B$.
+The weight for the pair followed by a singleton, multiplied by two,
+is exactly
+\[
+               (1-p)(G-G_B)+E-E_B .
+\]
+Indeed the integrand defining $E$ vanishes for a close pair. We
+will show $E-E_B\ge\tfrac3{16}(G-G_B)$, which proves
+\eqref{eq:single} after integration.
+
+For the upper bound on $G$, count close pairs within each of two
+balls in $D$. Their common pairs have mass at most $p^2$. Hence
+\[
+ G\le S^2-2\cdot\tfrac{15}{32}+p^2=S^2-\tfrac{215}{256}.
+\]
+For lower bounds on $G,E$, use Riesz rearrangement
+\cite[Thm.~4.1]{bur} with the nonincreasing kernels $\ch$ and
+$\min(p,q)$, respectively. Both minima at fixed volume are
+attained by a ball. Its self-overlap at distance $r$ is
+$S q(r/S^{1/3})$. Put $x=S^{1/3}$. Integrating against $3r^2\dd r$
+on $[0,1]$ for the first kernel and $[0,2]$ for the second gives
+\begin{align}
+ G &\ge g(S):= S^2-S+\tfrac9{16}x^2-\tfrac1{32},\label{eq:GX}\\
+ E-E_B &\ge p(S^2-1)-\tfrac{27}{32}(S-1)
+                 +\tfrac{6291}{8960}(x^2-1)
+ \ge\tfrac3{16}(S^2-\tfrac{351}{256}).\label{eq:EX}
+\end{align}
+The last step is a polynomial inequality checked below.
+Since $G_B=17/32$, this gives the required estimate.
+
+\subsection{Two or three vertices in the next level}
+
+On $D$ let $m(y)$ be the mass of points separated from $y$.
+The mass separated from both $y,z$ is at least $m(y)+m(z)-S$.
+Integrate this inequality over separated pairs and apply Cauchy's
+inequality. It follows that
+\[
+ 6I_3(D)\ge 2\int_D m^2\dd\mu-SG
+       \ge G(2G/S-S)\ge g(S)(2g(S)/S-S).
+\]
+The last expression uses $g(S)\ge S^2/4$ for $S\ge27/16$.
+For the same $S$,
+\begin{align}
+ g(S)-\tfrac{17}{32}
+   &\ge 2.208(S-1)+.84(S-15/8),\label{eq:gx2}\\
+ g(S)(2g(S)-S^2)
+   &\ge S\big(.144+1.8(S-1)+2.3(S-1.83)\big).
+ \label{eq:gx3}
+\end{align}
+For the final comparison in \eqref{eq:EX} and for \eqref{eq:gx2}
+and \eqref{eq:gx3}, set $y=x-19/16\ge0$ and substitute $S=x^3$.
+From the left side minus the right side of the respective
+inequalities subtract
+\[
+ (.08-y)^2,\qquad (.198-4.1y-3.5y^2)^2,\qquad (.41-7.9y)^2 .
+\]
+All remaining coefficients are nonnegative.
+
+Integrate over the weight defining $t_j$. For $j\ge3$ the integral
+of $S-15/8$ is nonnegative by \eqref{eq:single}. For $j\ge2$ the
+integral of $S-1.83$ is nonnegative by the same bound and the
+value of $s_3$. Dividing by the factorials and using $I_3(B)<.024$
+gives
+\[
+ t_{j+2}-T_{j+2}\ge1.104s_{j+1}\quad(j\ge3),\qquad
+ T_{j+3}\ge .30s_{j+1}\quad(j\ge2).
+\]
+In the second estimate we retained just the contribution with
+exactly three vertices on the last level. For $j\ge5$, put $a=7/8$.
+Then
+\begin{align*}
+ w_{j+1}-a w_j
+ &\ge \tfrac7{24}T_j+(1.104-a)s_j+.30s_{j-1}\\
+ &\ge \tfrac7{80}s_{j-2}+\tfrac15 t_{j-1}+.30s_{j-1}\\
+ &\ge \tfrac15 w_{j-1}+\tfrac7{80}w_{j-2}.
+\end{align*}
+This proves \eqref{eq:grow}.
+
+\subsection{The exponential rate}
+
+Use $v_1=1$, $v_2=17/64$ and the right sides in
+\eqref{eq:initialW} for $v_3,v_4,v_5$. To compute $v_6$ through
+$v_{19}$ use the right side of \eqref{eq:grow} with $v$ in place
+of $w$, rounding down at each step to a multiple of $10^{-6}$.
+Starting with $d_0=1$ compute
+$d_j=\sum_{i=1}^j v_i d_{j-i}$ with the same downward rounding for
+$j<19$. Thus $w_j\ge v_j$, $u_j\ge d_j$ over the respective ranges.
+At $b=25/16$ direct rational arithmetic gives
+\[
+ \sum_{i=1}^{19} v_i/b^i>1.0003,\qquad
+ \min_{0\le j<19}d_j/b^j>.438.
+\]
+If a partial sum of $w_i/b^i$ reaches one at $k$, any lower
+bound $u_j\ge c b^j$ for $j<k$ with $c\ge0$ extends to all $j$
+by keeping the first $k$ terms of the renewal recurrence. Apply
+this at $k=19$ and $c=7/16$ to obtain Theorem~\ref{th:main}.
+
+More generally, finite initial segments of $W$ give converging
+bounds for the exponential growth rate. Write $r_k$ for the
+positive root of $\sum_{j=1}^k w_j r_k^j=1$. The $r_k$ decrease
+strictly. For any $x\ge0$, even at the radius of convergence,
+$\mathcal U(x)<\infty$ if and only if
+$\sup_k\sum_{j=1}^k w_jx^j<1$. Indeed the expansion into
+sequences of factors gives a geometric series at $W(x)$ by
+nonnegativity, including divergence if $W(x)\ge1$.
+Thus the limit $r$ of the $r_k$ is positive by the tree bound
+$u_j\le(j+1)^{j-1}/j!$. For $0<x<r$ each partial sum at $x$ is
+bounded by $x/r$, whereas for $x>r$ a finite partial sum exceeds
+one. Hence $r$ is the radius of $\mathcal U$. Concatenating
+sequences of nonsplittable factors at a prescribed total size is
+injective, so $u_{i+j}\ge u_i u_j$. It follows that
+$\lim_j u_j^{1/j}=1/r$. In particular the pressure series in
+activity has radius $r/V<16/(25V)=8/(25B_2)$ by the strict
+polynomial estimate at $16/25$.
+
+\subsection{A continuation bound for other repulsions}
+
+The same splitting has a simpler continuation estimate for an
+arbitrary nonzero even measurable bond $g$ between zero and one
+on $\R^d$, with $V=\int g$ finite and positive. Use Lebesgue
+measure for the integrals and convolution in this subsection. The partition
+argument gives factors $g$ on tree edges and $1-g$ on optional
+edges. Set
+\[
+ \alpha=1-\sup_{x:\,g(x)<1}(g*g)(x)/V,\qquad
+ w_2=\frac12\left(1-\frac{\int g(g*g)}{V^2}\right).
+\]
+The second formula comes from the pair of children of the root.
+We have $w_2>0$. Indeed Cauchy's inequality gives
+$(g*g)(x)\le\int g^2\le V$, and equality at $x\ne0$ would imply
+invariance under a nonzero translation almost everywhere, impossible
+for a positive finite integral.
+
+Then $w_{j+1}\ge\alpha w_j$ for $j\ge2$.
+If the last level has size at least two, attach a singleton to
+the parent of second greatest label there. Its only optional
+edge is to the vertex of greatest label. If the last level is
+a singleton, its parent cannot have greatest label at the
+preceding level, which has positive depth. Give this singleton
+a sibling on the same level attached to the greatest parent.
+The only new optional edge is between the two children.
+In each construction the parent of the new vertex and the
+opposite endpoint of its optional edge already have an optional
+edge between them. Wherever the old weight is positive, integration
+of the new factors gives at least $\alpha V$. The trees remain
+nonsplittable. Delete the new singleton in the first case or the
+unique child of the greatest parent in the second to invert the
+construction. All $j+1$ insertions into the label order are
+available, offsetting the factorial.
+
+It follows coefficientwise that
+\[
+ \mathcal U(x)\succeq
+ \frac{1-\alpha x}{1-(1+\alpha)x+(\alpha-w_2)x^2}.
+\]
+In particular the lower bound on $\lim_j u_j^{1/j}$ is
+$(1+\alpha+\sqrt{(1-\alpha)^2+4w_2})/2>1$ by the nearest
+pole. For a hard ball in dimension three $\alpha=11/16$.
+The estimate \eqref{eq:grow} uses the additional freedom to
+extend by several children at once.
+
+\section{Stability under changes of the repulsion}\label{sec:stable}
+
+In \eqref{eq:vir} replace each indicator by a measurable bond
+$g_{ij}(x_j-x_i)$ with $0\le g_{ij}\le1$ and
+$g_{ji}(x)=g_{ij}(-x)$. Denote the resulting right side multiplied
+by $2^{n-1}$ by $F_n(g)$. The normalization uses the reference
+sphere. This allows the pair interactions to vary even within one
+integral. Put
+\[
+ d=\max_{ij}\int|g_{ij}-\ch|,\qquad
+ s=\max_{ij}\int\big||x|-1\big|\,|g_{ij}(x)-\ch(x)|\,d\mu(x).
+\]
+
+\begin{theorem}\label{th:stability}
+For $2\le n\le6$, $F_n(g)>1/30000$ whenever
+$d\le1/265$ and $s\le1/210000$.
+In particular the conclusion holds for arbitrary hard pair
+distances in $[1-1/800,1+1/800]$ and for the soft bonds
+$1-\exp(-|x|^{-k})$ with $k\ge1100$.
+\end{theorem}
+
+\subsection{Optimal tree bounds for derivatives}
+
+We first bound the signed derivatives before spatial integration.
+Write $N=\binom n2$. For a marked pair $P$ of different edges let
+$S$ be the set of remaining edges in the complete graph and
+\[
+ R_P(x)=\sum_{H\in\vb_n,\ P\subseteq E(H)}
+             (-1)^{|E(H)|}\prod_{e\in E(H)\setminus P}x_e.
+\]
+This is the mixed partial derivative of the signed star polynomial.
+For a spanning tree $T$ containing $P$ use the monomial
+$m_T(x)=\prod_{e\in T\setminus P}x_e$.
+
+\begin{lemma}\label{lem:cover}
+For $3\le n\le6$, the least possible mass $\sum_T w_T$ of a
+nonnegative cover
+\begin{equation}\label{eq:cover}
+ |R_P(x)|\le\sum_T w_T m_T(x),\qquad 0\le x_e\le1
+\end{equation}
+depends on whether the edges of $P$ are adjacent ($a_n$)
+or disjoint ($b'_n$). The values are
+\[
+ (a_3,a_4,a_5,a_6)=(1,2,6,24),\qquad
+ (b'_4,b'_5,b'_6)=(2,5,20).
+\]
+\end{lemma}
+\begin{proof}
+The differences between the right side and either sign of
+$R_P$ are multi-affine, so it suffices to check the vertices of
+the cube. Encode subsets of $S$ by masks with bit zero for the
+first edge in lexicographic order. Use vertices $0,\ldots,n-1$
+and mark $01,02$ in case A or $01,23$ in case D. In the display,
+$m(h)$ gives weight $h/24$ to every tree with unmarked edges in
+the orbit of mask $m$ under permutations preserving $P$ setwise.
+Omitted weights are zero.
+\[
+\begin{array}{cl}
+ 3\mathrm A&0(24)\\
+ 4\mathrm A&4(24)\\
+ 4\mathrm D&1(12)\\
+ 5\mathrm A&10(18),24(12),136(12)\\
+ 5\mathrm D&5(3),12(9),68(6)\\
+ 6\mathrm A&52(8),164(22),224(6),1044(12),1104(6),3104(12)\\
+ 6\mathrm D&73(6),266(3),268(3),296(6),328(6),4116(9).
+\end{array}
+\]
+
+For optimality put nonnegative weights $y_M$ on subsets $M$ of $S$
+so that $\sum_{M\supseteq T\setminus P} y_M\le1$ for every eligible
+tree. Then $\sum_M y_M|R_P(\ind_M)|\le\sum_T w_T$ by
+\eqref{eq:cover}. In case A put mass one on the full set.
+For case D use the following weights per member of each listed
+orbit and zero elsewhere.
+\[
+\begin{array}{cll}
+ 4\mathrm D & 1    & 6\\
+ 5\mathrm D & 1/4  & 46,110\\
+ 6\mathrm D & 1/5  & 222,876,4378,4392\\
+ 6\mathrm D & 3/5  & 5737 .
+\end{array}
+\]
+For the finite checks set $r[M]=(-1)^{|M|}$ if $M\cup P$ stays
+connected after deletion of each vertex, and zero otherwise.
+For each bit $i$, for all masks containing $i$, add to $r[M]$
+the entry with $i$ cleared. This gives $r[M]=R_P(\ind_M)$ by
+subset summation. For each $M$ check
+$24|r[M]|\le\sum_{T\setminus P\subseteq M}24w_T$. Enumerate the
+connected $M\cup P$ with $|M|=n-3$ for the tree tests on $y$.
+These tests and the equal totals $\sum_M y_M|r[M]|=\sum_T w_T$
+use exact arithmetic in \texttt{checks/identities.py}.
+\end{proof}
+
+\subsection{A second-order estimate}
+
+\begin{proof}[Proof of Theorem~\ref{th:stability}]
+The single edge gives $F_2(g)\ge1-d$. Write
+$c_n=2^{n-1}(n-1)/n!$ and $m_e=\int(g_e-\ch)$.
+For $3\le n\le6$ let $b'_3=0$ and put
+\[
+ L_n=\tfrac32 c_n (n-2)N a_n,\qquad
+ H_n=3c_n\left[\binom n3 a_n+\binom n4 b'_n\right].
+\]
+We claim
+\begin{equation}\label{eq:stability}
+ \left|F_n(g)-\Bcoef_n\left(1+\tfrac2n\sum_e m_e\right)\right|
+ \le L_n s+H_n(1+d)^{n-3}d^2 .
+\end{equation}
+Interpolate linearly from the reference bonds. In the second
+derivative the two marked edges carry differences $g_e-\ch$.
+Use \eqref{eq:cover} for the other bonds, each in $[0,1]$.
+Every tree integral is at most $d^2(1+d)^{n-3}$ by successive
+leaf integration. The Taylor remainder has factor $1/2$ for
+ordered pairs. There are $3\binom n3$ unordered adjacent pairs
+and $3\binom n4$ disjoint pairs. This gives the term with $H_n$.
+
+For the linear term fix the displacement $x$ on the marked edge,
+choosing its first endpoint as the origin by translation.
+In the other factors move its second endpoint to $x/|x|$
+(choose any direction at zero). Telescope over the $n-2$ other
+possible incident edges. Each step gives a difference of a bond
+multiplied by $R_P$ with adjacent marks. Apply
+Lemma~\ref{lem:cover} at the intermediate bond values. On each
+tree the two marked bonds give an integral bounded by
+$\tfrac32 s$. Indeed, for fixed $x$, the translated indicator
+difference has $L^1$ norm $2(1-q(\delta))\le\tfrac32\delta$
+with $\delta=\big||x|-1\big|$ by \eqref{eq:q}. Integrate on the
+tree using edge displacements with the first marked displacement
+held fixed. Translations in other bonds preserve their mass one.
+Integrating against $|g_e-\ch|$ gives the stated bound.
+
+The remaining function of a unit displacement is constant by rotation.
+The total linear coefficient of $m_e$ is independent of the pair
+by label symmetry. To identify it, increase every hard cutoff
+to $1+\epsilon$. The error bounds are $O(\epsilon^2)$, each
+mass change is $3\epsilon+O(\epsilon^2)$, and the scaled
+coefficient is $(1+\epsilon)^{3(n-1)}\Bcoef_n$. This gives
+the factor $2/n$ in \eqref{eq:stability}.
+
+By substitution $L_n\le480$ and $H_n\le520$. Thus
+\[
+ F_n(g)>.01(1-5d)-480s-520(1+d)^3d^2>1/30000.
+\]
+For a hard pair distance $1+\epsilon$ the mass error is
+$|(1+\epsilon)^3-1|$ and the contribution to $s$ is bounded
+by this times $|\epsilon|$. For a soft bond of the stated form
+the pointwise absolute error is at most $t^k/e$ for $t=|x|\le1$
+and $t^{-k}$ for $t\ge1$. Consequently the bounds on the
+two integrals for this bond are
+\[
+ \frac{3}{e(k+3)}+\frac3{k-3},\qquad
+ \frac{3}{e(k+3)(k+4)}+\frac{3}{(k-3)(k-4)} .
+\]
+They satisfy the hypotheses by $e>8/3$.
+\end{proof}
+
+The estimate applies to anisotropic bonds and survives averaging
+over particle types with nonnegative weights summing to one.
+An invertible common linear change of spatial coordinates multiplies
+each unnormalized coefficient by a positive determinant factor,
+so the same conclusion holds about any common ellipsoidal core.
+
+\section{A unique sign change for inverse powers}\label{sec:soft}
+
+How far can one soften the core? For a homogeneous inverse power
+the fourth coefficient already gives an obstruction. We treat
+this question separately from the hard-sphere estimates.
+For $k>3$ put $g(t)=1-\exp(-t^{-k})$, $g(0)=1$. Multiplying the
+potential by any positive constant only rescales lengths.
+Wheatley~\cite[Table 1]{wh} reports a negative fourth coefficient
+at $k=5.25$ and a positive one at $5.5$ by numerical integration.
+
+\begin{theorem}\label{th:transition}
+In three dimensions the fourth virial coefficient for the bond
+$g$ has exactly one zero on $3<k<\infty$. Its location $k_0$
+satisfies
+\[
+             5.45995< k_0 <5.45996.
+\]
+The coefficient is negative below $k_0$, positive above, and
+has positive derivative at $k_0$.
+\end{theorem}
+
+\subsection{Reducing the number of clique evaluations}
+
+Use $d\mu$ as before and put $Q=g*g$, $\xi(r)=rQ(r)$.
+The cycle, the diamond and the clique give, respectively,
+\[
+ C=\int Q^2,\qquad D=\int g Q^2,\qquad
+ K=\int g(x)g(y)g(z)g(x-y)g(y-z)g(z-x)\,d\mu^3.
+\]
+Here $g$ on a vector means its value at the length.
+The multiplicities in \eqref{eq:vir} are $3,6,1$, so
+$F_4(g)=L-K$, where
+\[
+ L=6D-3C=9\int_0^\infty(2g-1)\xi^2\,dr .
+\]
+In particular $5D-3C\le F_4(g)\le L$ since $0\le K\le D$.
+
+Dots denote derivatives in $k$. These integrals are continuously
+differentiable on $k>3$. On a compact subinterval each bond and
+its derivative are uniformly bounded and dominated by an
+integrable radial function, using $r^{-a}(1+\log r)$ above one
+at the lower endpoint $a$. Integrate on a spanning tree to
+justify differentiation under the integrals. For each of the six
+edge derivatives of $K$ keep only the positive part and drop
+the opposite edge. The resulting integral is
+$\int \max(\dot g,0)Q^2$. Thus
+\begin{equation}\label{eq:slope}
+ \dot L-\dot K\ \ge\ J
+ :=18\int_0^\infty\big(\min(\dot g,0)\xi^2+
+                        (2g-1)\xi\dot\xi\big)\,dr .
+\end{equation}
+This avoids differentiating a numerical approximation to a
+clique integral.
+
+Here are the bounds to be verified.
+\begin{equation}\label{eq:sweeps}
+\begin{array}{rl}
+ L<-1/10 & (3<k\le4.5),\\
+ J>1/50 & (4.5\le k\le6.75),\\
+ 5D-3C>1/100 & (6.75\le k),\\
+ J>1/4 & (5.45995\le k\le5.45996),\\
+ 0<L-K<2.5\cdot10^{-6} & (k=5.45996).
+\end{array}
+\end{equation}
+The last two inequalities imply $L-K<0$ at $5.45995$ by the
+mean value theorem. The first three confine any zero to a range
+of strict increase. Thus \eqref{eq:sweeps} proves
+Theorem~\ref{th:transition}.
+
+\subsection{Interval bounds in the exponent}
+
+We describe the certificate for the first four lines,
+\texttt{checks/soft\_sweep.py}. The arithmetic uses Arb at
+100 bits. Cover $[3,8]$ by intervals of width $1/8$. Above eight
+use successive endpoints $8,9,10,11,12,16,24,32,\infty$.
+The short interval in the fourth line is evaluated on its own.
+Write $a$ for the lower endpoint. For the interval starting
+at three only the bound on $L$ is used, at $k>3$.
+
+Let $F(t)=tg(t)$, $H(t)=t\dot g(t)$ for $t\ge0$, and put
+$A(v)=\int_0^{|v|} F(t)\,dt$. Integration in polar angle gives
+\begin{align}
+ \xi(r)&=\frac32\int_0^\infty F(s)
+                    [A(s+r)-A(s-r)]\,ds ,\label{eq:softconv}\\
+ \dot\xi(r)&=3\int_0^\infty H(s)[A(s+r)-A(s-r)]\,ds .
+\end{align}
+The second expression uses commutativity of convolution.
+Compute for $0\le r\le R=8$, cutting off the $s$ integral at
+$S=13$. The omitted parts of $\xi$ and $\dot\xi$ belong to
+$[0,r\delta]$ and $[-2r\delta(\log S+1/(2a-3)),0]$, where
+\[
+ \delta=\frac{3S^{3-2a}}{2a-3}(1-R/S)^{-a}.
+\]
+Indeed on $s\ge S$ the other radius is at least $s(1-R/S)>1$,
+and $0\le-\dot g(s)\le s^{-a}\log s$.
+
+Use mesh spacing $h=1/64$ in radius. Write
+$B_{m,j}(v)=\binom mj v^j(1-v)^{m-j}$ on the unit cell.
+If $|f''|\le M$ and $f_0,f_1$ enclose its values at the ends,
+the quadratic Bernstein coefficients
+\begin{equation}\label{eq:bernsoft}
+ f_0,\quad (f_0+f_1)/2+[-Mh^2/4,Mh^2/4],\quad f_1
+\end{equation}
+enclose $f$ by linear interpolation with error at most
+$Mh^2v(1-v)/2$. At each $v$ the value has a representation with
+coefficients in these intervals. The coefficients may vary with
+$v$. Products can be enclosed coefficientwise, since the basis
+functions are nonnegative. For integration use
+\[
+ \int_0^1 B_{m,i}(v) B_{n,j}(v)\,dv
+ =\frac{\binom mi\binom nj}{(m+n+1)\binom{m+n}{i+j}}.
+\]
+For a product of three, first multiply two using the same ratio
+without the factor $1/(m+n+1)$ to obtain the coefficient of
+$B_{m+n,i+j}$.
+
+For $t>0$ let $u=t^{-k}$, $y=u e^{-u}$,
+$c=k(1-u)$ and $b=k^2(1-3u+u^2)$. The nodal values use
+$\dot g=-(\log t)y$. The radial second derivatives of
+$F,g,H,\dot g$ respectively equal $y/t$ times
+\[
+ k(c-1),\qquad k(c+1)/t,\qquad
+ -1+2c+(\log t)(c-b),\qquad
+ [1+2c-(\log t)(c+b)]/t .
+\]
+For example $g'=-ky/t$ and $y'=-cy/t$. The program evaluates
+the derivatives on cells above $1/4$ by substituting $x+\epsilon$
+into the definitions, with $x$ the whole interval and
+$\epsilon^3=0$. Twice the quadratic coefficient encloses the
+second derivative. The last cell ends at $R+S$.
+For $t\le1/4$ all these derivatives have modulus below $10^{-10}$.
+Indeed $u\ge64$, $t^{-1}\le u^{1/3}$, $|\log t|\le u$ and
+$k\le32$ in the finite calculations, so $4096u^5 e^{-u}$ suffices.
+For $u>100$ the errors in using $1,0$ for $g,\dot g$ are below
+$10^{-35}$. At $t=0$ use the limits. For $k\ge32$ take the
+pointwise interval between the profile at $32$ and the hard core,
+using the appropriate one-sided step on each cell. Only
+$g,F$ are needed in this case.
+
+For the convolution integrals take the lower and upper polynomials
+from \eqref{eq:bernsoft} for each nonnegative input $F$ or
+$|H|$, replacing a lower polynomial having a negative coefficient
+by zero. Bounds on $A(s+r)-A(s-r)$ use the \emph{same} one-sided
+bound on $F$ in both terms, since this difference is an integral
+over an interval. For the subtracted part of $\dot\xi$, namely
+$s>1$, reverse the bounds for both inputs. Integrate a quadratic
+with coefficients $b_0,b_1,b_2$ to a cubic by starting at the
+running total and adding successively $hb_j/3$ to obtain the
+next Bernstein coefficient.
+
+At each grid value of $r$ the translates of $A$ have all their
+breaks on the grid. Multiply by the source quadratic and integrate
+as above. The program evaluates all these sums by polynomial
+multiplication. More explicitly, let $m$ count the source cells,
+$l=R/h$, and let $D_{j,k}$ be the $k$th cubic coefficient of
+the primitive on cell $j$, extended by $D_{-j-1,k}=D_{j,3-k}$.
+Let $P_{j,k}$ be the integral on the unit cell of the source
+polynomial in cell $j$ times $B_{3,k}$. In
+\[
+ \sum_{k=0}^3\Big(\sum_{j=0}^{m-1}P_{j,k}z^{m-1-j}\Big)
+       \Big(\sum_{j=-l}^{m+l-1}D_{j,k}z^{l+j}\Big)
+\]
+the difference of coefficients at $m+l-1+i$ and $m+l-1-i$ gives
+the integral sum at $r=ih$ before the factor $3h/2$.
+For $\dot\xi$ double the result and use the signed split of $H$.
+
+Interpolate the nodal values including the tails by
+\eqref{eq:bernsoft} with second derivative bounds $9$ and $18$
+for $\xi$ and $\dot\xi$. In fact $\sup F,\sup|H|\le1$ by the
+elementary bounds on the profile, and
+$\int_0^\infty|F'|\le2\int_0^\infty g\le3$ by integration by
+parts. The even primitive has $\int_{\mathbb R}|A''|\le6$.
+Twice differentiating \eqref{eq:softconv} costs at most this
+last norm for the sum of the translates, since their integration
+ranges are $[r,\infty)$ and $[-r,\infty)$ and $|A''|$ is even.
+This argument applies at each finite exponent. Integrate the
+products on $[0,R]$ using the Bernstein rules. The minimum in
+\eqref{eq:slope} selects $\dot g$ only above one.
+
+For $L$ the discarded outer tail is nonpositive. For the lower
+bounds put $V_a=1+3/(a-3)$, $M=2^{a+1}V_a$ and
+$T_p=R^{3-p}/(p-3)$. At $r\ge R$, $Q(r)\le M r^{-a}$ since
+one displacement has length at least $r/2$ and $\int g\le V_a$.
+Moreover $\dot Q(r)\le(2/3)(r-1)^{-a}$ by keeping just the
+positive part on $s<1$ and integrating $|\log s|$ there.
+Hence the allowances to subtract for $5D-3C$ and $J$ are
+\[
+ 9M^2 T_{2a},\qquad
+ 18\left[M^2 T_{3a}\left(\log R+\frac1{3a-3}\right)
+ +\frac{2M}{3}(1-1/R)^{-a} T_{2a}\right],
+\]
+respectively. This gives the bounds in the first four lines
+of \eqref{eq:sweeps}.
+
+\subsection{The clique at one exponent}
+
+Set $k=5.45996$ throughout this calculation, implemented in
+\texttt{checks/soft\_value.py}. Put $V_*=1+3/(k-3)$ and use
+cutoffs $R=28$, $T=8$. Let
+\[
+ Q_R(x)=\int_{|y|\le R}g(y)g(x-y)\,d\mu(y).
+\]
+Use $Q_R$ in $C,D$ and integrate only on $|x|\le R$, giving
+$C_R,D_R$. For the outer tail in $C$, the preceding displacement
+bound gives $12 V_*^2 2^{2k}R^{3-2k}/(2k-3)$. For the inner
+tail bound $Q^2-Q_R^2\le2Q(Q-Q_R)$, integrate over all $x$ and
+reverse the integrals. This gives
+\[
+ 2\int_{|y|>R} g(y)(g*g*g)(y)\,d\mu(y)
+ \le \frac{18 V_*^2 3^k R^{3-2k}}{2k-3},
+\]
+since one of the three displacements has length at least $|y|/3$.
+The sum of the tail bounds controls $C-C_R$, and
+$0\le D-D_R\le C-C_R$. Thus the error in using $6D_R-3C_R$
+for $L$ is at most three times that sum.
+
+Restrict all three radii in the clique integral to $[0,T]$ for
+$K_T$. By the union bound and dropping the edge opposite a long
+root edge,
+\begin{equation}\label{eq:Ktail}
+ 0\le K-K_T\le3\int_{|x|>T}g(x)Q(x)^2\,d\mu(x)
+ \le\frac{36 V_*^2 2^{2k}T^{3-3k}}{3k-3}.
+\end{equation}
+Introduce the angular kernels on radial measure
+$d\nu(r)=3r^2 g(r)\,dr$,
+\[
+ H_j(r,s)=\frac12\int_{-1}^1
+     P_j(u)g\big((r^2+s^2-2rsu)^{1/2}\big)\,du .
+\]
+Here $P_j(1)=1$ is the Legendre normalization.
+Then $Q_R(r)=\int_0^R H_0(r,s)d\nu(s)$. For the clique use
+the same kernels as operators on $L^2([0,T],\nu)$.
+The operator with kernel $g(x-y)$ on the ball of radius $T$
+in $L^2(g\,d\mu)$ is self-adjoint and Hilbert--Schmidt. Its
+cube has trace $K_T$ by multiplying integral kernels. Expansion
+in spherical harmonics for probability area measure gives $H_j$
+on each angular component of degree $j$ by the addition formula.
+Consequently
+\[
+ K_T=\sum_{j\ge0}(2j+1)\operatorname{tr} H_j^3,\qquad
+ U=\sum_{j\ge0}(2j+1)\operatorname{tr} H_j^2,
+\]
+where $U=\int_{|x|,|y|\le T}g(x)g(y)g(x-y)^2\,d\mu(x)d\mu(y)$.
+These sums converge absolutely by square summability of the
+eigenvalues. Subtract from $U$ the terms through $j=11$ and
+call the remainder $E$. Each remaining eigenvalue occurs at
+least $25$ times, so its absolute value is at most
+$\sqrt{E/25}$. Hence the tail in $K_T$ has modulus at most
+$E\sqrt{E/25}$.
+
+The angular integrations use the substitution
+$t=(r^2+s^2-2rsu)^{1/2}$. For example, to integrate against $u^j$
+expand $(r^2+s^2-t^2)^j$ and divide by $(2rs)^{j+1}$, including
+the normalization and differential. Use the primitive
+\[
+ \int_0^b t^{2i+1}e^{-a t^{-k}}dt
+ =\frac{a^{(2i+2)/k}}{k}
+       \Gamma\left(-\frac{2i+2}{k},a b^{-k}\right),\qquad a=1,2.
+\]
+At $b=0$ use zero, and at $b^{-k}>200$ bound this integral by
+$b^{2i+2}e^{-a b^{-k}}/(2i+2)$. For $U$ expand the square of
+the bond to use both values of $a$.
+
+\subsection{Radial Gaussian error at the specified exponent}
+
+Use 16-point Gauss--Legendre quadrature in each radial cell of
+length $h=1/8$, including $3r^2$ in the weight. To bound its error
+we control high derivatives even at a coincident pair of points.
+Set $m=30$, $c=1/5$,
+\[
+ b=(1+c)^{-k}\cos(k\arcsin c)>0,\qquad
+ M=c^{-1}\left(\frac m{k b e}\right)^{1/k}.
+\]
+For any unit vector $v$ and fixed $x$, a bond $g(rv-x)$ has
+radial derivative of order $1\le j\le m$ bounded by $j!M^j$.
+Indeed, at real distance $d>0$ replace $r$ by $r+z$ on
+$|z|\le cd$. The squared distance continues to
+$(d+ze^{\mathrm i\theta})(d+ze^{-\mathrm i\theta})$ for the
+angle $\theta$ between $v$ and $rv-x$. Its analytic square root
+has modulus at most $(1+c)d$ and argument at most $\arcsin c$
+in absolute value. The exponential in the bond has modulus at
+most $\exp(-bd^{-k})$. Cauchy's formula gives a bound
+$j!(cd)^{-j}\exp(-bd^{-k})$. Maximize over $d$ to obtain the
+claim. At zero distance the exponential and all its derivatives
+extend by zero, by taking $d$ to zero in
+the Cauchy bound before maximizing.
+
+For a product of at most three such factors the derivative
+of order $m$ divided by $m!$ is bounded by
+$\binom{m+2}2 M^m$ by the product rule. Angular averaging with
+$|P_j|\le1$ preserves this bound. Interpolate at $m$ Chebyshev
+roots on the cell. The monic nodal polynomial has norm at most
+$2(h/4)^m$. The interpolant of degree at most $29$ times $3r^2$
+has degree at most $31$, so the rule integrates it exactly.
+Positivity of the weights gives the error allowance
+\[
+ \epsilon=4\binom{m+2}2 (Mh/4)^m<1.2\cdot10^{-15}
+\]
+per unit mass of $3r^2dr$. In particular quadrature on either
+radial interval assigns at most $V_q=V_*+R^3\epsilon$ to $\nu$.
+
+For the square and cube traces and for $U$, at most three
+bond factors depend on a single radial variable, including
+$g(r)$ in the weight. By replacing one integral at a time the
+respective errors are bounded by
+$2T^3 V_q\epsilon$ and $3T^3 V_q^2\epsilon$, with the square
+bound for $U$. Here the other variables each carry one factor of
+$g$ independent of the variable being replaced. The quadrature
+traces are ordinary matrix traces using the kernel values with
+the square roots of the $\nu$ weights on both sides.
+
+For each of $C_R,D_R$ the allowance is $3R^3 V_q^2\epsilon$.
+To see this, write out the two inner integrations of
+$Q_R(r)^2$. Replace these first while the outer integration is
+exact. Each inner replacement costs at most $R^3\epsilon$ times
+the integral of the remaining $H_0(r,s)$ in $r,s$ with measures
+$3r^2dr$ and $\nu$ respectively, the latter possibly discretized.
+The $r$ integral is at most $V_*$ by translation. Thus each
+inner cost is at most $R^3\epsilon V_q^2$. The same bound holds
+directly for the outer replacement.
+
+The program uses Arb at 288 bits for the entries and 96 bits
+for the matrix products. It gives $0<E<0.000082$ and, with
+all tails and errors included,
+\[
+              5.9\cdot10^{-7}< L-K <1.34\cdot10^{-6}.
+\]
+This proves the last line of \eqref{eq:sweeps}.
+
+\section*{Verification boundary}
+
+The hard-sphere interval bounds come from
+\texttt{checks/geometry.cpp} and \texttt{checks/angular.py}.
+The exact tree certificates use \texttt{checks/identities.py}.
+Section~\ref{sec:soft} uses only the separate
+\texttt{soft\_sweep.py} and \texttt{soft\_value.py} certificates.
+The accompanying Lean statements treat specified reductions and
+implications from explicit hypotheses. The numerical programs
+are separate from the proof assistant. See \texttt{docs/REPORT.md}
+for the correspondence and reproduction instructions.
+
+\begin{thebibliography}{99}
+\bibitem{bur}
+A. Burchard, \href{https://www.math.toronto.edu/almut/rearrange.pdf}
+{\emph{A Short Course on Rearrangement Inequalities}},
+lecture notes (2009).
+\bibitem{cm}
+N. Clisby and B. M. McCoy,
+Ninth and tenth order virial coefficients for hard spheres in $D$
+dimensions, \emph{J. Stat. Phys.} \textbf{122} (2006), 15--57.
+\doi{10.1007/s10955-005-8080-0}.
+\bibitem{gs}
+K. D. Gibson and H. A. Scheraga,
+Exact calculation of the volume and surface area of fused hard-sphere
+molecules with unequal atomic radii, \emph{Mol. Phys.} \textbf{62}
+(1987), 1247--1265. \doi{10.1080/00268978700102951}.
+\bibitem{arb}
+F. Johansson, Arb: Efficient arbitrary-precision midpoint-radius
+interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66}
+(2017), 1281--1292. \doi{10.1109/TC.2017.2690633}.
+\bibitem{kratky}
+K. W. Kratky, Fifth to tenth virial coefficients of a hard-sphere
+fluid, \emph{Physica A} \textbf{87} (1977), 584--600.
+\doi{10.1016/0378-4371(77)90051-6}.
+\bibitem{ly}
+I. Lyberg, The fourth virial coefficient of a fluid of hard spheres in
+odd dimensions, \emph{J. Stat. Phys.} \textbf{119} (2005), 747--764.
+\doi{10.1007/s10955-005-3020-6}.
+\bibitem{na}
+S. Na, The fifth virial coefficient of hard spheres, preprint (2026).
+\doi{10.5281/zenodo.23364646}.
+\bibitem{na2}
+S. Na, The fifth virial coefficient of hard spheres: complete proofs
+and computations, preprint (2026). \doi{10.5281/zenodo.23383840}.
+\bibitem{pen}
+O. Penrose, Convergence of fugacity expansions for fluids and lattice
+gases, \emph{J. Math. Phys.} \textbf{4} (1963), 1312--1320.
+\doi{10.1063/1.1703906}.
+\bibitem{rt}
+S. Ramawadh and S. J. Tate, Virial expansion bounds through tree
+partition schemes, \arx{1501.00509v2} (2015).
+\bibitem{ree}
+F. H. Ree, Bounds on the fugacity and virial series of the pressure,
+\emph{Phys. Rev.} \textbf{155} (1967), 84.
+\doi{10.1103/PhysRev.155.84}.
+\bibitem{rh}
+F. H. Ree and W. G. Hoover, Fifth and sixth virial coefficients for hard
+spheres and hard disks, \emph{J. Chem. Phys.} \textbf{40} (1964),
+939--950. \doi{10.1063/1.1725286}.
+\bibitem{ru}
+R. J. Riddell, Jr. and G. E. Uhlenbeck, On the theory of the virial
+development of the equation of state of monoatomic gases,
+\emph{J. Chem. Phys.} \textbf{21} (1953), 2056--2064.
+\doi{10.1063/1.1698742}.
+\bibitem{row1}
+J. S. Rowlinson, The triplet distribution function in a fluid of hard
+spheres, \emph{Mol. Phys.} \textbf{6} (1963), 517--524.
+\doi{10.1080/00268976300100581}.
+\bibitem{row2}
+J. S. Rowlinson, The fifth virial coefficient of a fluid of hard spheres,
+\emph{Proc. R. Soc. Lond. A} \textbf{279} (1964), 147--160.
+\doi{10.1098/rspa.1964.0095}.
+\bibitem{sk}
+A. J. Schultz and D. A. Kofke, Fifth to eleventh virial coefficients
+of hard spheres, \emph{Phys. Rev. E} \textbf{90} (2014), 023301.
+\doi{10.1103/PhysRevE.90.023301}.
+\bibitem{wh}
+R. J. Wheatley, Inverse power potentials: Virial coefficients and a
+general equation of state, \emph{J. Phys. Chem. B} \textbf{109}
+(2005), 7463--7467. \doi{10.1021/jp040709i}.
+\end{thebibliography}
+\end{document}
