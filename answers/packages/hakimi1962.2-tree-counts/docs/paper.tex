@@ -1,0 +1,1037 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,hmargin=1.16in,vmargin=1.08in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{tikz}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\definecolor{wine}{RGB}{142,53,31}
+\tikzset{graph/.style={draw=ink,line width=.85pt,font=\small},
+ leaf/.style={circle,fill=teal!9,draw=teal,inner sep=1.5pt,minimum size=10pt},
+ block/.style={circle,fill=ink,draw=ink,inner sep=0pt,minimum size=6.5pt},
+ port/.style={circle,fill=white,draw=teal,inner sep=0pt,minimum size=6pt},
+ special/.style={draw=wine,line width=1.3pt}}
+\linespread{1.19}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Extremal spanning-tree counts for prescribed multigraph degrees}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\fl}[1]{\lfloor#1\rfloor}
+
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\mul}{\mathcal X}
+\newcommand{\inv}{\mathcal I}
+\newcommand{\tht}{\vartheta}
+\newcommand{\diff}{\Delta}
+\newcommand{\II}{\mathbf1}
+\newcommand{\rr}{\mathbb R}
+\newcommand{\zz}{\mathbb Z}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\newcommand{\captiontext}[1]{\par\vspace{3pt}
+  \begin{minipage}{.94\linewidth}\small\color{ink}#1\end{minipage}}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.16em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\Large\bfseries\color{ink}
+Extremal spanning-tree counts\\for prescribed multigraph degrees\par}
+\vspace{9pt}
+\noindent
+Hakimi asked which realizations of a degree list have the most and
+fewest trees. For spanning trees the maximizing multiplicities lie
+within $O(n^2)$ of an explicit real optimum. This order is sharp even
+on a single pair of vertices. At the other extreme, when the minimum
+is positive, the only cycles in a minimizing support are disjoint
+triangles. The minimum is computable in polynomial time for unary
+degrees. Requiring connectedness instead makes even approximation
+hard. The maximum is hard for degrees arbitrarily close in ratio.
+
+\head{The problem}
+Let $d=(d_i)$ prescribe positive integer degrees on $n$ labelled vertices.
+A realization is a symmetric matrix $x$ of nonnegative integers with zero
+diagonal and row sums $d$. It represents a loopless multigraph.
+Write $\tau(x)$ for its spanning-tree count. Parallel copies are distinct
+choices. Hakimi~\cite[\S7]{hak} asks about trees without
+specifying their order. We use the spanning convention throughout.
+
+Assume $\sum d_i=2m$ and $D=\max d_i\le m$, precisely Hakimi's
+realizability conditions. Write $N=\binom n2$. Running times below
+suppress factors polynomial in the bit length of the list.
+\begin{theorem}\label{main}
+The following procedures recover the extremal values and realizations.
+\begin{itemize}
+\item The maximum takes $2^{O(n^2)}$ time, including listing every
+maximizer when the value is positive. If $D<m$ and $m\ge n-1$, every
+maximizer satisfies $\abs{x_{ij}-x^*_{ij}}\le18N$ with $x^*$ given
+in~\eqref{rankone}.
+\item Whether the minimum vanishes is decidable in polynomial time.
+A positive minimum takes $2^{O(n)}$ time and also polynomial time in
+$n$ and $m-D+1$. A recurrence describes all minimizers.
+\end{itemize}
+\end{theorem}
+\newpage
+\head{Conventions and boundary cases}
+An edge of the \emph{support} is an unordered pair of positive
+multiplicity. A bridge of the support may represent a bundle. A
+\emph{unit bridge} has multiplicity one. A disconnected realization has
+$\tau=0$. The maximum vanishes exactly for $m<n-1$, by Hakimi's
+Theorem~2. Then all realizations tie. For $m=n-1$ the maximizing
+realizations are the trees. If $D=m$, every edge meets a vertex $h$ of
+degree $D$, so the unique realization has $\tau=\prod_{i\ne h}d_i$.
+
+Extend $\tau$ to nonnegative real multiplicities as the sum of the
+products of edge weights over spanning trees of the complete graph.
+It equals each principal cofactor of the Laplacian $L_x=\diag(d)-x$
+by the matrix-tree theorem. The polynomial identity for real weights
+follows already from the multigraph version~\cite[Theorem 5]{psy}.
+
+\topic{Why the degree constraints matter.}
+For fixed order and sufficiently large size, Cheng, Masaro and
+Wong~\cite{cmw} show that nearly balanced multigraphs beat all others.
+This restricts the maximizers when the degrees differ by at most one.
+One can realize such a list with multiplicities differing by at most
+one by taking complete layers and a simple graph of minimum degree
+variance at the remaining size. Moving an edge across a degree gap of
+two would lower the variance. The preprint of Constantine~\cite{boesch}
+concerns varying the degrees at fixed order and size in simple graphs.
+For fixed degrees, Sagnol and Harman~\cite[Corollary 4.5]{sh} imply a
+conic formulation of the maximum. Use as design columns the signed
+incidence columns with one vertex row deleted. The information matrix
+is the reduced Laplacian. The localization below uses the particular
+structure of these columns and the degree equations.
+
+\topic{Connectedness.}
+Pek\'arek, Sereni and Yilma~\cite{psy} determine the connected regular
+minimum. For $n\ge4$ every realizable regular list also allows a
+disconnected graph. Isolate a pair joined by its full multiplicity and
+realize the remaining list separately. We treat the connected minimum
+as a distinct variant. The distinction between simple graphs and
+multigraphs in testing forced connectedness is illustrated by Horv\'at
+and Modes~\cite[Appendix A.2]{hm}.
+
+
+\newpage
+\head{The real optimum}
+Suppose $D<m$, so $n\ge3$. There are unique positive $w_i$, with
+$W=\sum_i w_i$, such that
+\begin{equation}\label{rankone}
+ d_i=w_i(1-w_i/W),\qquad x^*_{ij}=w_iw_j/W\quad(i\ne j).
+\end{equation}
+As always set $x^*_{ii}=0$. In particular $x^*$ is feasible over the reals.
+To see existence, put $d_1=D$, $\alpha_i=d_i/D$ for $i>1$. For
+$0<p<1$ put
+\[
+ p_1=p,\qquad p_i=\frac{1-\sqrt{1-4\alpha_i p(1-p)}}2,\qquad
+ r_i=\frac{p_i}{1-p}=\frac{2\alpha_i p}{1+\sqrt{1-4\alpha_i p(1-p)}}.
+\]
+Solve $\sum_{i>1}r_i=1$. The endpoint limits of the sum are zero
+and $\sum_{i>1}\alpha_i>1$. When $\alpha_i=1$ the summand is
+$\min\{p/(1-p),1\}$. Otherwise $r_i\le\alpha_i$ since
+$p_i\le1-p$ and $r_i=\alpha_i p/(1-p_i)$, and
+\begin{equation}\label{slope}
+ \frac1{2D}\le \alpha_i(1-\alpha_i)
+ \le r_i'=\frac{\alpha_i-r_i^2}{1-2p_i}\le\sqrt D .
+\end{equation}
+Thus the solution is unique, including $p=1/n$ in the all-equal
+case. Take $W=D/[p(1-p)]$ and $w_i=W p_i$. Conversely, in a positive
+solution the largest $w_i$ correspond exactly to the largest $d_i$,
+since $W>w_i+w_j$ for distinct $i,j$. Hence all $p_i$ for $i>1$
+must take the smaller root.
+
+\topic{Computing the centre.}
+Only additive accuracy one is needed. In the unequal case approximate
+the sum within $\eta=1/(10^4D^3)$ at each bisection point by rational
+square-root bounds. If the computed residual is at most $2\eta$ in
+absolute value, \eqref{slope} bounds the error in $p$ by $6D\eta$.
+Otherwise its sign is known. Stop also at interval width $6D\eta$.
+All summands are $4\sqrt D$-Lipschitz. Compute $r_i$ to additional
+error $\eta$, clipping to $[0,1]$, and $p_i=(1-p)r_i$ clipped to
+$[0,1/2]$ for $i>1$. All errors are below $1/(100D)$. Use
+$x^*_{1i}=Dr_i$ and $x^*_{ij}=d_i p_j/(1-p_i)$ for $i,j>1$,
+then round to nearest integers. This gives the stated accuracy in
+polynomial bit time by bisection also for the square roots.
+\newpage
+\head{A determinant estimate}
+Write $P=\diag(w)$ and $C=P^{-1/2}(x-x^*)P^{-1/2}$. A rank-one
+update of the Laplacian gives
+\begin{equation}\label{det}
+ I-C=P^{-1/2}(L_x+ww^\top/W)P^{-1/2},\qquad
+ \tau(x)=\tau_*\det(I-C),\qquad \tau_*=\frac{\prod_i w_i}{W}.
+\end{equation}
+Indeed the adjugate of $L_x$ is $\tau(x)\II\II^\top$. The updated
+matrix has determinant $W\tau(x)$. This last fact holds for
+\emph{any} Laplacian on the same vertex set, a point useful when
+the degrees change. The first identity in~\eqref{det} uses the
+prescribed degrees.
+
+The matrix $I-C$ is positive semidefinite with unit diagonal. Therefore
+$\tau(x)\le\tau_*$ with equality only at $x=x^*$, by Hadamard's
+inequality. This proves uniqueness over real weights. In the regular
+case the centre is uniform and the bound agrees with that of Grone
+and Merris, in its multigraph form~\cite[Theorem 11]{psy}.
+
+\topic{Quantifying the loss.}
+Use the Frobenius norm $\norm{C}_F^2=\sum_{i,j}C_{ij}^2$ and the
+Euclidean operator norm $\norm{C}_2$. For $t>-1$ put
+\[
+ f(t)=t-\log(1+t)=t^2\int_0^1\frac{s}{1+st}\,ds .
+\]
+In particular
+\begin{equation}\label{scalar}
+ \frac{t^2}{2\max(1,1+t)}\le f(t)\le
+ \frac{t^2}{2\min(1,1+t)} .
+\end{equation}
+For a connected $x$ the loss $F(x)=\log(\tau_*/\tau(x))$ equals
+$\sum_\lambda f(-\lambda)$ over the eigenvalues of $C$ since $\tr C=0$.
+If $\norm{C}_F\le1/4$, then $x$ is connected and
+$F(x)\le(2/3)\norm{C}_F^2$. Conversely, if $F(x)<1/12$ then
+$\norm{C}_2<1/2$ by the lower bound in~\eqref{scalar} applied to a
+single eigenvalue. Applying it again gives
+\begin{equation}\label{loss}
+                 \norm{C}_F^2\le3F(x).
+\end{equation}
+Scaling by $w_i$ will control
+individual entries when the degrees are far apart.
+\newpage
+\head{Rounding with prescribed degrees}
+\begin{lemma}\label{round}
+There exists an integral realization $y$ satisfying
+\[
+ \sum_{i,j}\frac{(y_{ij}-x^*_{ij})^2}{w_iw_j}\le \frac{4N}W .
+\]
+\end{lemma}
+\begin{proof}
+Write $a_e=x^*_{ij}$ on pairs $e=ij$.
+Every nontrivial cut of $a$ has weight at least one. Its weight is
+$s(W-s)/W$ where $s$ is the sum of the $w_i$ on one side.
+Both $s$ and $W-s$ are at least $\min_i w_i$. The bound follows
+from concavity and the degree at a vertex of minimum weight.
+
+Put $\ell_e=\max\{0,\fl{a_e}-1\}$ and $u_e=\fl{a_e}+2$. Subtract
+the lower bounds, leaving integer demands $b_i=d_i-\sum_{e\ni i}\ell_e$
+with even total. Replace each pair by $k_e=u_e-\ell_e$ copies,
+giving each copy value $z_e=(a_e-\ell_e)/k_e$.
+
+These values lie in the $b$-factor polytope. We use Edmonds' description
+as stated in~\cite[\S2, (2)--(4)]{ko}. The degree and interval
+constraints hold. For a cut of a set $S$ and selected crossing copies
+$B$ with $\sum_{i\in S}b_i+\card B$ odd, we need total contribution
+at least one, counting $1-z_e$ on selected copies and $z_e$
+on the rest of the cut. Such a cut is nontrivial. If some bundle
+has selected and unselected copies it contributes at least one. A
+fully selected bundle contributes $u_e-a_e\ge1$. With no selection,
+a bundle with $a_e\ge1$ contributes $a_e-\ell_e\ge1$. Otherwise
+the contribution is the full cut weight of $a$.
+
+Taking a convex combination of integral factors and restoring $\ell$
+therefore gives random integral realizations with mean $a$. The variance
+at $e$ is at most
+$(a_e-\ell_e)(u_e-a_e)\le 2a_e$,
+by taking expectations of $(y_e-\ell_e)(u_e-y_e)\ge0$ and using
+$u_e-a_e\le2$. Sum over both orders of every pair, using
+$w_iw_j=W a_e$. Some realization meets the expectation bound.
+\end{proof}
+
+If $W\ge72N$, the rounded matrix has norm at most $1/4$ after
+centring and scaling. By~\eqref{loss}, for every integral maximizer $x$,
+\begin{equation}\label{control}
+ F(x)\le\frac{8N}{3W},\qquad
+ \norm C_F^2\le\frac{8N}W\le\frac19 .
+\end{equation}
+
+
+\newpage
+\head{Eliminating large alternating cycles}
+Let $W\ge72N$ and $x$ maximize $\tau$ over integral realizations.
+Put $\diff=x-x^*$, $\rho_i^2=\sum_j C_{ij}^2$. Call a pair large if
+\begin{equation}\label{cutoff}
+  \abs{\diff_{ij}}>T_{ij}=2+\tfrac32\sqrt{w_iw_j}\rho_i\rho_j .
+\end{equation}
+Since $(\sum_i\sqrt{w_i}\rho_i)^2\le W\norm C_F^2$, we have
+$\sum_{i<j}T_{ij}\le2N+\frac34 W\norm C_F^2\le8N$.
+
+On states $i^+,i^-$ put arcs $i^+\to j^-$ and $j^+\to i^-$
+for $\diff_{ij}>0$. Reverse both for $\diff_{ij}<0$. Give them
+weight $\abs{\diff_{ij}}$, omitting zeroes. The row sums of $\diff$
+vanish, so inflow equals outflow at every state.
+
+\begin{lemma}\label{acyclic}
+The arcs of large pairs form an acyclic digraph.
+\end{lemma}
+\begin{proof}
+Otherwise take a directed simple cycle of these arcs. Let $g_{ij}$
+be its number of uses of pair $ij$, with the sign of $\diff_{ij}$.
+This symmetric matrix has zero row sums, since each visit to a state
+uses opposite signs. It is nonzero and $\abs{g_{ij}}\le2$. Hence
+$y=x-g$ is an integral realization, and each changed deviation
+retains its sign and decreases in magnitude.
+
+Put $G=P^{-1/2}gP^{-1/2}$, $C'=C-G$ and $A=I-C'$. By~\eqref{control},
+$\norm{C'}_2\le\norm{C'}_F\le1/3$. In particular $A$ is positive
+definite, $\norm{A^{-1}}_2\le3/2$, and
+\[
+ A^{-1}=I+C'+C'A^{-1}C',\qquad
+ \abs{(C'A^{-1}C')_{ij}}\le\tfrac32\rho_i\rho_j .
+\]
+On changed pairs $\abs{C'_{ij}}>\tfrac32\rho_i\rho_j$ by~\eqref{cutoff}.
+Thus $(A^{-1})_{ij}$ has the sign of $g_{ij}$ there.
+It follows that $\tr(A^{-1}G)>0$. But the positive definite matrix
+\[
+ A^{-1/2}(I-C)A^{-1/2}=I-A^{-1/2}GA^{-1/2}
+\]
+then has trace below $n$ and determinant below one by arithmetic and
+geometric means. This gives $\tau(x)<\tau(y)$, a contradiction.
+\end{proof}
+\newpage
+\head{Locating every maximizer}
+For a large arc take the set of states reaching its tail by large arcs,
+including the tail itself. The head lies outside, by
+Lemma~\ref{acyclic}. Only arcs of pairs below or at the cutoff, called small, can enter, so conservation bounds the
+weight of the given arc by $2\sum_{i<j}T_{ij}\le16N$. Small pairs
+satisfy this bound directly. When $W<72N$, each entry of either
+matrix is between zero and $d_i\le W/4<18N$. This proves the
+coordinate bound in Theorem~\ref{main}.
+
+\topic{A smaller search.}
+If $m\le36N$, there are at most $\binom{m+N-1}{N-1}=2^{O(N)}$
+nonnegative vectors of total $m$. Otherwise $W\ge2m>72N$.
+Take a topological order $\pi$ of the large arcs and define
+$\ell_{ij}=\abs{\pi(i^+)-\pi(j^-)}$ for $i<j$.
+On all arcs together, weight times signed forward displacement
+sums to zero by conservation. Every backward arc is small. Hence
+\[
+ \sum_{i<j}\ell_{ij}\abs{\diff_{ij}}
+ \le 2\sum_{\text{backward arcs}}\text{length}\cdot\text{weight}
+ \le 64nN.
+\]
+Try every order of the states, using integer estimates
+$\abs{c_{ij}-x^*_{ij}}\le1$. In each order try all integer deviations
+$z$ with $\sum_{i<j}\ell_{ij}\abs{z_{ij}}\le66nN$.
+Keep feasible $c+z$ of largest principal cofactor.
+Every maximizer occurs.
+
+To bound the number tried, weight the deviations by
+$\exp(-\sum_{i<j}\ell_{ij}\abs{z_{ij}}/n)$. Each vector tried has
+weight at least $\ee^{-66N}$. The total over all integer vectors is
+\[
+ \prod_{i<j}\left(1+\frac{2}{\exp(\ell_{ij}/n)-1}\right)
+ \le\prod_{q=1}^{2n}(1+2n/q)^{2n}
+ =\binom{4n}{2n}^{2n}.
+\]
+Indeed at most $2n$ pairs have any one length.
+A recursion using the remaining budget spends polynomial overhead
+per vector, since every partial vector extends by zeroes. Cofactors
+take polynomial bit time by integer linear algebra. Even including
+$(2n)!$ orders and removing duplicates this gives $2^{O(n^2)}$.
+
+\newpage
+\head{A single pair can move quadratically far}
+\begin{proposition}\label{sharp}
+For each $t\ge2$, take two hubs of degree $5t^2$ and $t$ ordinary
+vertices of degree $2t$. The unique maximizer joins every ordinary
+vertex to each hub with multiplicity $t$, and the hubs to each other
+with multiplicity $4t^2$. The fractional optimum puts over
+$\binom t2/9$ additional units on the hub pair.
+\end{proposition}
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\node[block,label=left:$5t^2$] (a) at (0,0) {};
+\node[block,label=right:$5t^2$] (b) at (6,0) {};
+\foreach \y in {1,2,-1,-2}{
+ \node[leaf] (u\y) at (3,\y) {};
+ \draw[teal] (a) -- (u\y) -- (b);
+}
+\draw[special] (a) -- node[fill=white,inner sep=2pt] {$4t^2$} (b);
+\node[above,teal] at (1.5,1) {$t$};
+\node[above,teal] at (4.5,1) {$t$};
+\end{tikzpicture}
+\captiontext{With $t=4$ each outer path contributes conductance $t/2$.
+The product of the ordinary degrees times the total conductance
+counts the trees.}
+\end{center}
+
+\begin{proof}
+Consider a connected realization. With $c$ edges among the ordinary
+vertices, the hub multiplicity is $4t^2+c$. Let $U$ be the adjacency
+matrix among ordinary vertices. Their Laplacian block
+$B=2tI-U$ is positive definite. The eigenvalues of $U/(2t)$ lie
+in $[-1,1)$ by row sums and definiteness. Thus~\eqref{scalar} and
+$\sum U_{ij}^2\ge2c$ give
+$\det B\le(2t)^t\exp(-c/(8t^2))$.
+Ground one hub and take the Schur complement of $B$ in the reduced
+Laplacian. This scalar is the minimum energy
+$\sum_{i<j}x_{ij}(v_i-v_j)^2$ at hub voltages zero and one, by
+completing the square. Setting all other voltages to $1/2$ bounds
+it by $4t^2+c+(2t^2-2c)/4=(9t^2+c)/2$.
+Multiplying by $\det B$ gives strictly less than the stated
+construction for $c>0$ since $1+u\le\ee^u$. At $c=0$ the midpoint
+voltages minimize exactly for equal splits.
+
+In~\eqref{rankone}, let $H,a$ be the values $w_i/\sqrt W$ at hubs
+and ordinary vertices. Since $H^2\le5t^2$ and
+$2t=2Ha+(t-1)a^2$, we have $a>1/3$. The fractional internal total
+is $\binom t2a^2$, giving exactly the claimed displacement.
+\end{proof}
+
+
+\newpage
+\head{Testing whether zero is attainable}
+Fix a hub $h$ of degree $D$, and put $r=m-D$, the number of edges
+away from $h$. Write $s(A)=\sum_{i\in A}d_i$. A nonempty set $A$
+is \emph{balanced} if $s(A)$ is even and $2\max_{i\in A}d_i\le s(A)$.
+By Hakimi's Theorem~1 a disconnected realization exists exactly when
+\begin{equation}\label{split}
+ \text{some balanced }A\subseteq V\setminus\{h\}
+                      \text{ has }s(A)\le2r .
+\end{equation}
+Indeed the bound says precisely that the complement is balanced.
+Realizing the parts separately gives all minimizers in the zero case.
+
+\begin{lemma}\label{super}
+Test~\eqref{split} takes polynomial bit time. If it fails, the list
+of nonhub degrees at most $r/2$ becomes superincreasing after deletion
+of its first odd term, if present.
+\end{lemma}
+\begin{proof}
+Call these degrees small, ordered nondecreasingly. For each small term
+$a$ test whether the earlier terms have a subset of sum at least $a$
+and of its parity. To maximize such a sum take all earlier terms and,
+if necessary, omit the smallest odd term. If parity adjustment is
+needed but impossible, the test fails at this term.
+
+Success gives a witness to~\eqref{split}. From the chosen terms take
+one odd term first if $a$ is odd, then the remaining odds in pairs
+and the evens singly. Stop upon reaching $a$. The sum is at most
+$3a$ since each increment is at most $2a$. Adjoining $a$ gives a
+balanced set with sum at most $4a\le2r$. If all tests fail, no
+witness consists entirely of small terms. Moreover each small term
+other than the first odd exceeds the sum of all its predecessors
+excluding the first odd, proving the assertion.
+
+Any witness has at most three terms above $r/2$. Guess these,
+and whether the exceptional odd term is used. What remains is a
+subset sum in a specified interval with prescribed parity. The
+sums of a superincreasing list increase strictly in binary order,
+with the largest term most significant. Binary search finds the
+interval of masks. To impose parity, expose bits from high to low,
+tracking equality to each interval endpoint so far and the partial
+parity. Reject prefixes outside the bounds. These states suffice
+because the available suffixes depend only on those equality flags.
+\end{proof}
+\newpage
+\head{The support of a positive minimizer}
+Assume henceforth that~\eqref{split} fails. For distinct realizations
+$x,y$ the reduced Laplacians are distinct positive definite matrices.
+Strict concavity of log determinant excludes an integral midpoint
+from minimizing. This is the midpoint argument of
+Pek\'arek, Sereni and Yilma~\cite[Proposition 6]{psy}.
+For clarity, congruence by the inverse square root of one matrix
+reduces strict concavity to that of the scalar logarithm on the
+eigenvalues of the transformed other matrix.
+
+\begin{theorem}\label{support}
+In every minimizer the only cycles of the support are vertex-disjoint
+triangles. Deleting unit bridges leaves at most one triangle in each
+component. Unless $D=m$, there are at most two unit bridges.
+\end{theorem}
+\begin{proof}
+An even cycle permits adding and subtracting alternating units,
+contradicting the midpoint test. Two distinct cycles cannot share
+two vertices. Otherwise the union contains three internally disjoint
+paths between the same endpoints, two of like parity. To see this,
+take a segment of one cycle off the other with both ends on it.
+Two odd cycles meeting at one vertex give an alternating closed walk
+using each edge once. Two disjoint odd cycles joined by a path of
+support bridges of multiplicity at least two give one using the path
+twice. Both perturbations preserve nonnegativity and degrees.
+Consequently cycles are disjoint. If two lie in one component
+after deleting unit bridges, take a nearest pair there. The path
+between them uses only support bridges, giving the forbidden walk.
+
+On a cycle of length at least four take consecutive multiplicities
+$A,B,C$ with $B$ largest on the cycle. The rest is a path of effective
+conductance $E=(\sum 1/x_e)^{-1}$. Transfer
+$\delta=\min(A,C)$ units from each of $A,C$ to $B$ and to a direct
+edge across the rest of the cycle. This preserves every degree.
+All off-cycle parts attach individually at a single cycle vertex,
+hence their tree factors cancel. The remaining path can be replaced
+by its conductance up to a common positive factor. Indeed its
+spanning trees have weight $\prod x_e$ and its spanning two-forests
+separating the ends have weight $\prod x_e\sum 1/x_e$. This remains
+valid when a direct edge is added in parallel.
+\newpage
+For the reduced quadrilateral the tree count is
+$AC(B+E)+BE(A+C)$. Substituting
+$(A-\delta,B+\delta,C-\delta,E+\delta)$ gives change
+\begin{equation}\label{switch}
+       \delta\big[2(AC-BE)-\delta(A+B+C+E)\big]<0 .
+\end{equation}
+Indeed $A+B+C+E>2\max(A,C)$. This excludes longer cycles.
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \x/\y/\n in {0/0/a,0/1.7/b,3.1/1.7/c,3.1/0/d}{
+ \node[block] (\n) at (\x,\y) {};
+}
+\draw[special] (a) -- node[left] {$A$} (b);
+\draw[teal] (b) -- node[above] {$B$} (c);
+\draw[special] (c) -- node[right] {$C$} (d);
+\draw[teal] (d) -- node[below] {$E$} (a);
+\node[ink] at (4.8,.85) {$\longrightarrow$};
+\foreach \x/\y/\n in {6.5/0/e,6.5/1.7/f,9.6/1.7/g,9.6/0/h}{
+ \node[block] (\n) at (\x,\y) {};
+}
+\draw[special] (e) -- node[left] {$A-\delta$} (f);
+\draw[teal] (f) -- node[above] {$B+\delta$} (g);
+\draw[special] (g) -- node[right] {$C-\delta$} (h);
+\draw[teal] (h) -- node[below] {$E+\delta$} (e);
+\end{tikzpicture}
+\captiontext{Choosing the largest weight in the middle makes a full
+transfer strictly decrease the tree count. $E$ represents a path,
+so only the added weight $\delta$ on that side is required to be integral.}
+\end{center}
+
+Finally delete any two unit bridges. The two outer parts together are
+balanced. Indeed if they have $a,b$ internal edges, their combined
+half-sum is $a+b+1$, and no degree there exceeds this. The middle
+part has even sum, so must fail balance by~\eqref{split}. With $c$
+internal edges its largest degree must exceed $c+1$. Thus both
+bridges and every internal edge meet the same vertex.
+With three or more unit bridges they all meet a common vertex
+(pairwise incidence of bridges suffices). Any other edge would lie
+in the middle for some choice of two, hence also meet that vertex.
+This gives $D=m$.
+\end{proof}
+
+In particular there are at most two triangles. If two unit bridges
+exist, the middle part contains no triangle. Each remaining part
+contains at most one. With one or zero unit bridges the conclusion
+is immediate.
+
+Both bounds are sharp. The path of weights $3,1,1,8$ attains
+the minimum $24$ for $(2,3,4,8,9)$. For $(5,6,8,21,21,21)$
+join triangles of edge weights $(1,3,5)$ and $(10,10,11)$ by
+a unit bridge between their vertices of least internal degree.
+The minimum is $23\cdot320=7360$. For each example
+\texttt{checks/verify.py} computes a cofactor for every realization
+by completing rows in order and checks the recurrence independently.
+
+\topic{A direct formula.}
+For $0<r\le\min_{i\ne h} d_i$, any distribution of the $r$ edges
+off the hub is feasible, the remaining stubs going to the hub.
+The domain is a simplex. By strict concavity the minimum is attained
+only by placing all $r$ on a pair minimizing $d_i d_j$. Its value,
+from the cofactor deleting $h$, is
+\[
+       \left(\prod_{i\ne h}d_i\right)
+           \left(1-\frac{r^2}{\min_{i<j,\ i,j\ne h}d_i d_j}\right).
+\]
+Here positivity ensures positive definiteness at every simplex vertex.
+\newpage
+\head{An exact recurrence}
+On a nonempty set $A$ with root $v$, prescribe $d_i$ except at $v$,
+where the internal degree is $s\in[0,d_v]$. Let $T(A,v,s)$ be the
+minimum over connected graphs whose support has only vertex-disjoint
+triangles as cycles. Let $U$ impose also that $v$ is off every
+triangle. Empty choices have value $+\infty$. On a singleton both
+values are one at $s=0$ and infinite otherwise.
+
+For $\card A>1$ compute $U$ by minimizing
+\begin{equation}\label{branch}
+ a\, T(B,u,d_u-a)\, U(A\setminus B,v,s-a)
+\end{equation}
+over nonempty $B\subseteq A\setminus\{v\}$ containing a fixed first
+label there, $u\in B$ and positive integral $a$. This takes the branch
+containing that label across a bridge of multiplicity $a$.
+For $T$ take the smaller of $U$ and all values
+\begin{equation}\label{triangle}
+ \begin{split}
+  &(ab+bc+ca)\, U(X,v,s-a-b)\\
+  &\hspace{35pt}{}\cdot U(Y,u,d_u-a-c)\, U(Z,w,d_w-b-c).
+ \end{split}
+\end{equation}
+Here $X,Y,Z$ partition $A$, with $v,u,w$ in those respective parts.
+The triangle $vu,vw,uw$ has positive integral weights $a,b,c$.
+Invalid arguments are omitted. The factors follow by splitting trees
+across a bridge or at a cut vertex. These alternatives exhaust the
+possibilities. By Theorem~\ref{support}, $T(V,h,D)$ gives the required
+minimum. Following the tied choices gives all minimizers.
+
+\topic{Bounding the states.}
+To avoid a dependence on the magnitudes of the degrees, restrict $s$
+to the set
+\[
+ \mathcal S=
+ \left\{\sum_i c_i d_i+q:
+        c_i\in\{-1,0,1\},\quad q\in\zz,\quad\abs q\le n\right\}.
+\]
+In~\eqref{branch} set $a=d_u-s'$ from the child state.
+In~\eqref{triangle} the three state differences give $a+b,a+c,b+c$,
+determining $a,b,c$. Thus $2^{O(n)}$ time suffices. Each entry uses a fixed number
+of subset choices and choices from $\mathcal S$. Tree counts
+have polynomial bit length, for example by bounding the number of
+ways to choose $n-1$ edge copies from $m$.
+
+\newpage
+\head{Why the states suffice}
+At every recursive root of an optimum, $s$ sums a subset of incident
+support bridges and possibly both edges of its triangle.
+Delete all unit bridges. In the root's remaining component either
+there is a unique triangle or there is none. By passing to the
+complement of the chosen incident edges if needed, arrange that
+the sum excludes triangle edges and the bridge toward the triangle
+if it is elsewhere. Every chosen nonunit bridge then leads to a tree.
+Alternately summing the internal degree equations on that tree
+starting with a plus at the near end gives exactly the bridge weight.
+The trees are disjoint and exclude the root. Restoring unit bridges
+contributes at most $n-1$ signed units in total, since each removed
+bridge meets the remaining component at most once. To undo a complement
+subtract the result from $d_v$. This proves $s\in\mathcal S$.
+Restricting the recurrence therefore preserves every optimum. Any
+tied choices still produce a feasible graph of that value.
+
+\topic{Few active large vertices.}
+Let $a_i=\sum_{j\ne h}x_{ij}$ at each nonhub vertex, and call
+$i$ active if $a_i>0$. There are at most eight vertices with
+$a_i\ge r/4$ for $r>0$ since $\sum a_i=2r$. Among active vertices
+of degree above $r/2$ with $a_i<r/4$ there are at most two.
+Indeed all meet $h$. In a single component of the support minus $h$,
+any two neighbors of $h$ give a cycle through $h$, so there can
+be at most two neighbors in that component by Theorem~\ref{support}.
+
+Suppose instead two such vertices $i,j$, with $d_i\le d_j$, lie
+in different components. Move every nonhub edge at $j$ to $i$,
+adjusting hub multiplicities to maintain degrees. This is feasible
+since $a_i+a_j<r/2<d_i$. In the cofactor deleting $h$, eliminate
+all vertices except $i,j$. The eliminated principal block $B$ is
+unchanged and positive definite. The original Schur complement has
+diagonal $d_i-u,d_j-v$ and zero off diagonal. Here $u,v$ are
+positive quadratic forms of the two nonzero adjacency rows against
+$B^{-1}$, with cross term zero by separation of components.
+The new diagonal is $d_i-u-v,d_j$, still with zero off diagonal.
+The determinant decreases by $\det B\cdot v(d_j-d_i+u)>0$,
+contrary to minimality.
+\newpage
+\head{A polynomial bound in the excess}
+By Lemma~\ref{super} there are $O(\log(r+2))$ small vertices after
+a failed split test. Guess the active vertices of degree above
+$r/2$ among nonhubs, at most ten labels. Each omitted large vertex
+uses all its degree in a bundle to $h$. Remove it, subtracting its
+degree from $D$ and retaining that degree as a multiplicative tree
+factor. Skip impossible reductions. For any guess leaving a positive hub degree, every realization of the residual
+list lifts, so connectedness is still forced and a global minimizer
+restricts to a residual minimizer. Run the recurrence on the remaining
+$O(\log(r+2))$ vertices. This proves the polynomial bound in
+$n,r+1$ and the input bit length. With $b$ input bits the time
+is also $2^{O(\sqrt b)}$. Indeed the $j$th remaining term in a
+superincreasing list needs at least $j$ bits, so there are
+$O(\sqrt b)$ such terms. This completes Theorem~\ref{main}.
+
+\topic{If connectedness is required.}
+When $m\ge n-1$ the maximum is unchanged. For the minimum, in an
+optimal graph reserve a spanning tree $T$ and consider the support
+of the residual multiplicities $y=x-T$. Any degree-preserving
+midpoint perturbation of $y$ lifts to connected endpoints.
+Consequently this support has only disjoint odd cycles, separated
+by unit bridges of the residual graph. This follows by the same
+alternating walks as in Theorem~\ref{support}. The quadrilateral
+argument need not apply in the presence of the reserved tree.
+
+This description gives an exact $2^{O(n\log n)}$ algorithm for
+the connected minimum. Try every labelled tree, residual support
+of the stated kind, and marking of its unit bridges. Such supports
+have $O(n)$ edges by deleting one edge on each cycle. Subtract
+the reserved tree and the marked bridges from the degrees. Each
+uncut part is a tree or has one odd cycle, so its weights are
+determined. Peel leaves and then solve around the odd cycle by
+alternating subtraction. Retain valid integer candidates of least
+cofactor. Every minimizer occurs.
+
+\topic{The first cyclic size.}
+For $m=n$ each connected realization has a unique cycle, possibly
+of length two. Its length equals $\tau$. If all degrees equal two
+only length $n$ occurs. Otherwise put $H=\{i:d_i\ge2\}$. The lengths
+are exactly $2,\ldots,\card H$. Choose that many vertices of $H$
+including one of degree above two. Contract the desired cycle to
+one vertex of degree $\sum_{\rm cycle}(d_i-2)>0$. The remaining
+degrees together with this one form a tree list by positivity
+and total sum. Expand the contracted vertex, distributing its branches
+as prescribed. Also $\card H\ge2$ since $D\le n$.
+
+
+\newpage
+\head{Hardness of the maximum}
+\begin{theorem}\label{hardmax}
+Fix any positive integer $p$. Deciding if the maximum reaches a
+binary threshold is NP-complete even for polynomially bounded odd
+degrees with $\max d_i/\min d_i\le1+n^{-p}$. There is no fully
+polynomial time approximation scheme on this class unless
+$\mathrm P=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+Membership uses the multiplicities and an exact cofactor. Reduce
+from Three-Partitioning with polynomially bounded positive integers
+$x_1,\ldots,x_{3k}$ summing to $kT$~\cite[Corollary 7 of the
+accepted manuscript]{hww}. Let $X=\max x_i$, $n=4k$,
+\[
+ A=100 n^{p+2}(X+1)^2,\qquad Q=10^6 n^2.
+\]
+Use $k$ bin vertices with $a_i=A$ and $3k$ item vertices with
+$a_i=A+x_i$. Let $S=\sum a_i$ and $B=QAS$. Start from the
+complete base graph of multiplicities $Q a_i a_j$, and prescribe
+degrees
+\[
+              d_i=Q a_i(S-a_i)+r_i
+\]
+where $r_i=3$ on bins and $1$ on items. All are odd and polynomially
+bounded. Their ratio is at most
+$(1+X/A)^2+3/[Q(n-1)A^2]\le1+n^{-p}$.
+
+Write any realization as the base plus a signed integral matrix $Y$
+with row sums $r$. Put $\beta_i=A/a_i$, $R=\diag(\sqrt{\beta_i})$
+and $M=R(\diag(r)-Y)R$. Relative to the base count $\tau_0$,
+\begin{equation}\label{base}
+              \tau/\tau_0=\det(I+M/B).
+\end{equation}
+Indeed in~\eqref{det} take $w_i=QS a_i$, adding the same rank-one
+matrix to both Laplacians. Thus the determinant on the right is of
+a positive definite matrix for connected realizations.
+
+Call $Y$ a star assignment if it gives each bin three items,
+each item used once, with unit residual edges. Such assignments
+are feasible. We first show that every optimum is of this form.
+\newpage
+\head{Forcing star assignments}
+The trace of $M$ is fixed. For connected candidates it suffices to
+minimize the sum of $f(\lambda)$ over the eigenvalues of $M/B$.
+A star assignment with matrix $M_0$ has
+$\norm{M_0}_F^2\le 10n$ by counting the squares of its entries.
+Using~\eqref{scalar} as for~\eqref{loss}, every optimum satisfies
+\[
+ \sum_\lambda f(\lambda)\le 10n/B^2<1/12,\qquad
+ \norm{M}_F^2\le30n.
+\]
+For $\abs t\le1/2$ the integral for $f$ gives
+$\abs{f(t)-t^2/2}\le\abs t^3$. Comparing the optimum and the
+assignment and using $\sum\abs{\lambda}^3\le(\sum\lambda^2)^{3/2}$
+gives
+\begin{equation}\label{cost}
+ \norm{M}_F^2-\norm{M_0}_F^2
+ \le\frac{4(30n)^{3/2}}{B}<\frac1{2A^2}.
+\end{equation}
+The left side is twice the difference in
+$\sum_{i<j}\beta_i\beta_j Y_{ij}^2$. All assignments have the
+same cost, $\sum_{\rm items}\beta_i$.
+
+If some entry is outside $\{0,1\}$ then
+$\sum_{i<j}Y_{ij}^2\ge3k+2$, since the entries sum to $3k$ and
+$z^2-z$ is a nonnegative even integer for integral $z$.
+The cost is at least $(1-2X/A)(3k+2)>3k+1$, impossible.
+In a binary residual the numbers of bin pairs and item pairs are equal
+by the row sums. Replacing one of each by crossing edges decreases
+the cost by
+\[
+                (1-\beta_i)(1-\beta_j)\ge 1/(4A^2)
+\]
+for the two items $i,j$. Their degree one guarantees feasibility.
+Repeating ends at a star assignment. Even a single replacement would
+contradict~\eqref{cost}.
+
+\topic{Where the input numbers enter.}
+Eliminate the diagonal item block in~\eqref{base}. For a star
+assignment with triples $J$ this gives
+\begin{equation}\label{stars}
+ \frac{\tau}{\tau_0}=
+ \prod_{\rm items}(1+\beta_i/B)\ \prod_J s_J,\qquad
+ s_J=1+\sum_{i\in J}\frac1{B+\beta_i}.
+\end{equation}
+\newpage
+\head{A rational separating threshold}
+Set $c=1/((B+1)^2 A)$. The summands in~\eqref{stars} satisfy
+\[
+ \frac1{B+\beta_i}=\frac1{B+1}+c\,h_i,\qquad
+ h_i=\frac{x_i}{1+Bx_i/((B+1)A)}
+       \ \in [x_i-X^2/A,x_i].
+\]
+The average $\bar s$ of the $s_J$ is independent of the assignment.
+Replace $\prod s_J$ by $\bar s^k$ in~\eqref{stars} to obtain an
+upper bound $K$ on $\tau$, including the factor $\tau_0$. Since
+$1\le s_J\le2$ and the deviations sum to zero, Taylor's theorem for
+$-\log$ yields
+\[
+ \frac18\sum_J (s_J-\bar s)^2
+ \le\log(K/\tau)\le\frac12\sum_J(s_J-\bar s)^2.
+\]
+For a valid partition each deviation is at most $3cX^2/A$ in
+magnitude. Indeed every sum of three $h_i$ and their mean then lie
+in $[T-3X^2/A,T]$. Thus $\log(K/\tau)\le c^2/512$.
+If no partition exists then some triple differs from $T$ by at
+least one in the original integers. Its deviation has magnitude at
+least $c(1-3X^2/A)$, since the mean correction also lies between
+$-3X^2/A$ and zero. In that case $\log(K/\tau)>c^2/16$ for
+every assignment, hence for the optimum.
+
+The rational threshold
+\[
+                         K(1-c^2/64)
+\]
+therefore separates the cases. Use $\exp(-u)\ge1-u$ and
+$\exp(-u)\le1-u/2$ for $0\le u\le1$. Taking the ceiling gives
+an integer threshold of polynomial bit length. A maximization
+scheme returning value at least $(1-c^2/128)$ times optimal would
+still exceed the rational threshold in the yes case, whereas every
+realization is below it in the no case. As $1/c$ is polynomially
+bounded, this proves the approximation assertion.
+\end{proof}
+
+The hard inputs have large absolute degrees. Their small \emph{relative}
+spread permits a complete base graph on which the quadratic term
+of log determinant enforces the shape of the residual while its
+exact determinant distinguishes partitions.
+
+
+\newpage
+\head{The cost of requiring connectedness}
+\begin{theorem}\label{hardmin}
+For each fixed positive integer $p$ and constant
+$1<\lambda<21/16$, approximation of the connected minimum within
+$\lambda$ is NP-hard on distinct polynomially bounded degrees of ratio
+at most $2+n^{-p}$. On distinct binary degrees approximation within
+$\exp(n^{1-\eta})$ is NP-hard for every fixed $\eta>0$.
+\end{theorem}
+\begin{proof}
+Use Numerical Matching with Target Sums on lists $X,Y,Z$ of $k$
+distinct positive integers each, with $\sum X+\sum Y=\sum Z$.
+Matching $x+y=z$ into triples covering every entry is strongly
+NP-hard~\cite[Corollary 8 of the accepted manuscript]{hww}. Work
+with polynomially bounded entries. First take $q=k$ and $n=3q$.
+For an item $x$, item $y$ or target $z$ form codes respectively
+\[
+       u=4x+1,\qquad v=4y+3,\qquad w=4z+4 .
+\]
+Thus a sum of two item codes equal to a target code must use an
+item from each list. The total of the target codes equals the total
+of the item codes.
+
+Take $L=10^4 n^{p+2}(1+\max\{u,v,w\})$, using the largest
+code from any list.
+Use the scales
+\[
+     Q=(100Ln)^{12},\qquad S=LQ,\qquad H=Q/(100n).
+\]
+Each item of code $u$ or $v$ has degree $Q(L+u)$ or $Q(L+v)$.
+A target of code $w$ has degree $Q(2L+w)+b$,
+where $b$ is its degree in a fixed path through all targets.
+We can assume $k\ge2$. The degrees are distinct, have even sum
+and lie between $S$ and $(2+n^{-p})S$. They admit a connected
+realization by Hakimi's criterion.
+
+If a matching exists, join each item to its target with its full degree.
+Use the fixed path to connect targets. This is a tree of bundles with
+count the product of item degrees, at most $(1+o(1))S^{2q}$ as $k$ grows.
+\newpage
+\head{What a low count forces}
+In any connected realization keep the pairs of multiplicity at least
+$H$, calling them heavy. At each vertex less than $nH=Q/100$
+degree is lost. Every component of this heavy graph has at least three
+vertices. No vertex can lose its full degree. Pairs alone would have to
+start with degrees differing by less than $Q/100$, impossible by the
+code spacing. The original count is at least the product of the
+component tree counts. Fix connecting edges along a tree of components
+and independently choose an internal spanning tree in each.
+
+A heavy component of order $s\ge4$ contributes at least
+\[
+        H^{s-1}\ge (H^{3/4})^s\ge (2 S^{2/3})^s
+\]
+by the choice of $Q$. On a triple, the heavy degrees divided by $S$
+differ from $1$ for an item and $2$ for a target by at most
+$1/(1000n^2)$. For normalized degrees $\alpha,\beta,\gamma$ its count
+divided by $S^2$ is
+\[
+ p(\alpha,\beta,\gamma)=
+ \frac{2(\alpha\beta+\alpha\gamma+\beta\gamma)
+       -\alpha^2-\beta^2-\gamma^2}{4},
+\]
+by solving for the three edge weights. At the ideal degrees,
+with $j$ targets, the values are
+\[
+ \begin{array}{c|cccc}
+ j &0&1&2&3\\ \hline
+ p_j&3/4&1&7/4&3
+ \end{array}
+\]
+Each partial derivative has magnitude below three in the stated
+neighborhoods. Thus the normalized count is at least
+$(1-1/(50n^2))p_j$.
+
+Let $b$ count vertices in larger components, $z$ the targets among
+them, and $f$ the number of triples with $j\ne1$.
+Since $p_j\ge(3/2)^{j-1}(9/8)^{[j\ne1]}$, multiplying gives
+\begin{equation}\label{heavy}
+ \tau/S^{2q}
+ \ \ge\ (1-1/(50n))\cdot 2^b(3/2)^{b/3-z}(9/8)^f
+ \ \ge\ (1-1/(50n))\,(9/8)^{b+f}.
+\end{equation}
+Here the sum of $j-1$ over triples is $b/3-z$, and
+$2(3/2)^{-2/3}>9/8$.
+\newpage
+\head{Accounting for imperfect triples}
+In a triple with one target of code $w$ and two items of codes
+$i,j$, the heavy target degree is at most the sum of the heavy item
+degrees. Hence $w\le i+j$. Indeed a violation would cost at least
+$Q$ and the target lost less than $Q/100$.
+
+If $b=f=0$, adding the inequalities forces equality everywhere
+because the codes sum equally. This gives a matching. Without one,
+either $b\ge3$ (it is a multiple of three) or there are triples
+with too few and too many targets. In the latter case with $b=0$,
+use the exact table in~\eqref{heavy}. The worst product is at least
+$21/16$. A pair of types $0,2$ gives $21/16$, and two of type
+$0$ with one of type $3$ give $27/16$. Since $(9/8)^3>21/16$,
+the no case has $\tau\ge (21/16-o(1))S^{2q}$. A rational constant
+between $\lambda$ and $21/16$ separates approximate answers for
+all sufficiently large inputs. This proves the first assertion.
+
+\topic{Independent scales for the binary case.}
+Take an integer $a>1/\eta$ and set $R=k^a$. Compute $L$ with
+$n=3kR$ and $p=1$. Make $R$ layers of the original instance, each with $k$
+targets. For layer $t$ replace $Q$ by
+\[
+ Q_t=(100Ln)^{12}(1000Ln)^t,\qquad S_t=LQ_t,\qquad H_t=Q_t/(100n),
+ \qquad 1\le t\le R .
+\]
+Use the target degrees from a \emph{single} path on all targets,
+so their offsets are one or two. The binary input length is
+polynomial. Degree ranges are disjoint. A matching again gives a
+tree of bundles of count at most
+$(1+o(1))\prod_{t=1}^R S_t^{2k}$.
+
+For each layer $t$, keep edges of multiplicity at least $H_t$
+to the same or higher layers. All lower vertices have degree below
+$H_t=10S_{t-1}$ when $t>1$, so the loss at a layer vertex is still less than $Q_t/100$.
+For this step identify all higher vertices to one root after
+thresholding, retaining edge labels. In components avoiding the root
+use the preceding analysis. In a component containing the root and
+$s$ layer vertices choose a tree leading to the root. Its $s$
+bundles give weight at least $H_t^s\ge(2S_t^{2/3})^s$.
+\newpage
+\head{Combining the layers}
+After undoing the identification, a rooted tree becomes a forest
+whose pieces each meet exactly one higher vertex. Thus all the
+chosen edges together form a forest. One can see this by adding
+layers in descending order. Within each component avoiding the
+root we may vary the tree, since its vertex set stays connected.
+In rooted components fix the tree of bundles including which
+higher endpoints are used, varying just the edge copies. The
+partition into forest components is then fixed. A common set of
+further edges completes every choice to a spanning tree of the
+given connected graph.
+
+Count layer vertices in rooted components together with those in
+unrooted components larger than triples in the value $b$ for that layer.
+Again $b$ is a multiple of three. The product estimate and the
+matching obstruction therefore apply independently to each layer.
+Without a matching the count divided by $\prod S_t^{2k}$ is at
+least $(5/4)^R$ for sufficiently large $k$. Since
+$R/n^{1-\eta}\to\infty$, the rational factor $(6/5)^R$ separates
+the approximate answers for large $k$, proving the theorem.
+\end{proof}
+
+\topic{Comparisons and scope.}
+Hulett, Will and Woeginger~\cite{hww} minimize the number of
+distinct adjacent pairs. Their reduction forces paths on triples
+by a support budget. The component problem~\cite{comp} uses
+parity of whole components to force target sums. In the connected
+problem above, heavy components may be triangles and their degree
+sums before thresholding can be odd. The tree product distinguishes
+their types. The separation of scales gives the stronger gap at
+the cost of unrestricted degree ratios.
+
+The binary complexity of the unrestricted minimum beyond the
+algorithms above remains of interest. So does a sharper
+approximation guarantee for the maximum across all degrees.
+Theorem~\ref{hardmax} rules out a fully polynomial scheme, leaving
+room for a polynomial scheme at each fixed accuracy.
+
+\topic{Verification.}
+The accompanying package identifies the statements checked in Lean.
+The arguments here include the graph constructions, algorithmic
+bounds and complexity reductions. Exact arithmetic checks on small
+degree lists and on instances of the reductions are in
+\texttt{checks/verify.py}.
+
+
+\newpage
+\begin{thebibliography}{99}
+\small
+\bibitem{cmw}
+C.-S. Cheng, J. C. Masaro and C. S. Wong.
+Do nearly balanced multigraphs have more spanning trees?
+\emph{Journal of Graph Theory} 9 (1985), 342--345.
+\doi{10.1002/jgt.3190090306}.
+
+\bibitem{boesch}
+G. P. Constantine. Graphs with the maximum number of spanning trees
+are almost regular. Preprint (2026).
+\href{https://arxiv.org/abs/2612.25831v1}{arXiv:2612.25831v1}.
+
+\bibitem{comp}
+\emph{Component counts for prescribed multigraph degrees}.
+Formal Network Science research draft, section on distinct degrees.
+\href{https://github.com/vltanh/network-science-open-questions/blob/2c62d05e9dbdd115d0274fa7522143d0393bd71d/answers/packages/hakimi1962.7-component-range/docs/paper.pdf}{Network Science Open Questions, hakimi1962.7}.
+
+\bibitem{hak}
+S. L. Hakimi. On realizability of a set of integers as degrees
+of the vertices of a linear graph. I.
+\emph{Journal of the Society for Industrial and Applied Mathematics}
+10 (1962), 496--506. \doi{10.1137/0110037}.
+
+\bibitem{hm}
+S. Horv\'at and C. D. Modes. Connectedness matters: construction and
+exact random sampling of connected networks.
+\emph{Journal of Physics: Complexity} 2 (2021), 015008.
+\doi{10.1088/2632-072X/abced5}.
+\href{https://arxiv.org/abs/2009.03747v2}{arXiv:2009.03747v2},
+Appendix A.2.
+
+\bibitem{hww}
+H. Hulett, T. G. Will and G. J. Woeginger.
+Multigraph realizations of degree sequences: Maximization is easy,
+minimization is hard.
+\emph{Operations Research Letters} 36 (2008), 594--596.
+\doi{10.1016/j.orl.2008.05.004}.
+\href{https://cedric.cnam.fr/~bentzc/INITREC/Files/CP7.pdf}{Accepted
+manuscript}, \S3, Corollaries 7 and 8.
+
+\bibitem{ko}
+Y. Kobayashi. Weighted triangle-free 2-matching problem with
+edge-disjoint forbidden triangles.
+\emph{Mathematical Programming} 192 (2022), 675--702.
+\doi{10.1007/s10107-021-01661-y}.
+\href{https://arxiv.org/abs/1911.06436}{arXiv:1911.06436}, \S2.
+
+\bibitem{psy}
+J. Pek\'arek, J.-S. Sereni and Z. B. Yilma.
+The minimum number of spanning trees in regular multigraphs.
+\emph{Electronic Journal of Combinatorics} 29(4) (2022), P4.29.
+\doi{10.37236/10911}.
+
+\bibitem{sh}
+G. Sagnol and R. Harman. Computing exact D-optimal designs by mixed
+integer second-order cone programming.
+\emph{Annals of Statistics} 43 (2015), 2198--2224.
+\doi{10.1214/15-AOS1339}.
+\end{thebibliography}
+\end{document}
