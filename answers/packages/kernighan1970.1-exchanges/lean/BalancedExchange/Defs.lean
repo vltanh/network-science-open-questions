@@ -89,6 +89,10 @@ def edits (p q : V → B) : ℕ := #(univ.filter fun x => p x ≠ q x)
 def Equitable (p : V → Option B) (S : Finset V) : Prop :=
   ∀ i j : B, countAt p S (some i) ≤ countAt p S (some j) + 1
 
+/-- All colors have size n, with arbitrary blank count. -/
+def Uniform (p : V → Option B) (n : ℕ) : Prop :=
+  ∀ i : B, #(block p (some i)) = n
+
 /-- Every ordinary block is full, and the special block has one reserved
     place for the exceptional vertex. -/
 def Reserved (p : V → Option B) (n : ℕ) : Prop :=

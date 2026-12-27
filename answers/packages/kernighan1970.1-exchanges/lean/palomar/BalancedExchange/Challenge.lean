@@ -21,8 +21,8 @@ single swaps control the gap to every other balanced assignment.
 The coefficient is attained with zero-one off-diagonal costs.
 
 With one arbitrary vertex, ordinary vertices may share its label,
-represented by none. A profitable trade has an equitable realization
-requiring at most n + 1 edits. The lower bound permits every relabeling.
+represented by none. Starting with equitable full colors, every
+prescribed trade has an equitable realization within n + 1 edits. The lower bound permits every relabeling.
 For a set of exceptional vertices, prices certify optimality separately
 for each feasible grouping. The arithmetic uses exact real costs.
 -/
@@ -103,6 +103,10 @@ def edits (p q : V → B) : ℕ := #(univ.filter fun x => p x ≠ q x)
     All other blocks use labels of the form `some i`. -/
 def Equitable (p : V → Option B) (S : Finset V) : Prop :=
   ∀ i j : B, countAt p S (some i) ≤ countAt p S (some j) + 1
+
+/-- All colors have size n, with arbitrary blank count. -/
+def Uniform (p : V → Option B) (n : ℕ) : Prop :=
+  ∀ i : B, #(block p (some i)) = n
 
 /-- Every ordinary block is full, and the special block has one reserved
     place for the exceptional vertex. -/
@@ -233,6 +237,7 @@ theorem sharp_gap (ne : i ≠ j) (n : ℕ) :
     ∃ (w : (B × Fin n) → (B × Fin n) → ℝ) (p q : (B × Fin n) → B) (g : B → B → ℝ),
       (∀ u v, w u v = w v u) ∧ (∀ u, w u u = 0) ∧ (∀ u v, w u v = 0 ∨ w u v = 1) ∧
       StrongTriangle w ∧ FourPoint w ∧ Balanced p n ∧ Balanced q n ∧ (∀ a b, 0 ≤ g a b) ∧ Bounds w p g ∧
+      (∀ u v, g u v = if (u = i ∧ v = j) ∨ (u = j ∧ v = i) then 2 else 0) ∧
       (∑ a, ∑ b, g a b) = 4 ∧ cut w p - cut w q = 2 * (↑(n / 2 : ℕ) : ℝ) ∧
       (∀ r : B × Fin n → B, Balanced r n → cut w q ≤ cut w r) := by sorry
 
@@ -283,6 +288,10 @@ theorem equity (lam : Hierarchy L) (pos : ∀ S ∈ L, 0 < c S) (hp : Reserved p
     ∀ S ∈ L, Equitable p S := by sorry
 
 variable [Nonempty B]
+
+theorem realize_uniform (lam : Hierarchy L) (hp : Uniform p n)
+    (even : ∀ S ∈ L, Equitable p S) (hu : p u = none) (hv : p v ≠ none) :
+    ∃ r, Uniform r n ∧ Trade p r u v ∧ (∀ S ∈ L, Equitable r S) ∧ edits p r ≤ n + 1 := by sorry
 
 theorem realize (lam : Hierarchy L) (hp : Reserved p n)
     (even : ∀ S ∈ L, Equitable p S) (hu : p u = none) (hv : p v ≠ none) :
@@ -377,5 +386,14 @@ theorem global_certificate (rep : Represents w a L c) (lam : Hierarchy L)
       ∀ r ∈ R, (∀ i, #(block r i) ≤ n) → ∃ p π τ, Balanced (Sum.elim p r) n ∧
         Certificate L c (residualFee a z r n) p π τ ∧
         cut (combined w z k) x ≤ cut (combined w z k) (Sum.elim p r) := by sorry
+
+variable [DecidableEq E] {y : V ⊕ E → B} {z : V → E → ℝ} {k : E → E → ℝ}
+
+theorem proximity (sym : ∀ u v, w u v = w v u) (four : FourPoint w)
+    (hx : Balanced x n) (hy : Balanced y n)
+    (stable : ∀ u v, (∀ e, x (.inl u) ≠ x (.inr e)) → (∀ e, x (.inl v) ≠ x (.inr e)) →
+      cut (combined w z k) x ≤ cut (combined w z k) (exchange x (.inl u) (.inl v))) :
+    ∃ t, Balanced t n ∧ cut (combined w z k) t ≤ cut (combined w z k) y ∧
+      edits x t ≤ Fintype.card E * n^2 := by sorry
 
 end BalancedExchangeChallenge

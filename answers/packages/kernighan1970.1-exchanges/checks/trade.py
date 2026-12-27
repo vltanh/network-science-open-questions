@@ -6,7 +6,7 @@ from hierarchy import find_deletion
 from partition import dimensions, result
 
 
-def swap_gain(w, p, k):
+def swap_gain(w, p, k, excluded=()):
     """Maximize the ordered gain among single swaps at the incumbent."""
     totals = [[0] * k for _ in p]
     for u, row in enumerate(w):
@@ -16,7 +16,7 @@ def swap_gain(w, p, k):
     best = (0, None)
     for u, v in combinations(range(len(p)), 2):
         i, j = p[u], p[v]
-        if i == j:
+        if i == j or i in excluded or j in excluded:
             continue
         gain = 2 * (totals[u][j] - totals[u][i] + totals[v][i] - totals[v][j] - 2*w[u][v])
         if gain > best[0]:
@@ -24,24 +24,22 @@ def swap_gain(w, p, k):
     return best
 
 
-class Trades:
-    """Prefix prices and local recolorings for an equitable incumbent."""
+class Recoloring:
+    """Preserve equitable colors while replacing a blank with a colored vertex."""
 
-    def __init__(self, tree, z, w, p):
+    def __init__(self, tree, blank, p):
         self.p = p
-        self.blank = p[z]
-        self.colors = tuple(sorted(set(p) - {self.blank}))
-        self.fee = {v: tree.twice_offset[v] - 2*w[z][v] for v in tree.vertices}
+        self.blank = blank
+        self.colors = tuple(sorted(set(p) - {blank}))
         self.root = frozenset(tree.vertices)
         regions = set(tree.coefficient)
         regions.add(self.root)
         regions.update(frozenset([v]) for v in self.root)
-        order = sorted(regions, key=lambda a: (len(a), sorted(a)))
+        order = sorted(regions, key=lambda a: (len(a), min(a)))
         self.children = {s: [] for s in order}
         self.parent = {}
         self.count = {}
         self.low, self.high = {}, {}
-        self.loss, self.gain = {}, {}
         # Each vertex points at its nearest processed ancestor.
         nearest = {}
         for s in reversed(order):
@@ -58,29 +56,6 @@ class Trades:
             high = self.high[s] = max(self.colors, key=counts.get)
             if counts[high] > counts[low] + 1:
                 raise ValueError("An ordinary swap can improve the incumbent")
-            x = counts[self.blank]
-            c = tree.coefficient.get(s, 0)
-            self.loss[s] = self.loss.get(self.parent.get(s), 0) + 2*c*(x - counts[low] - 1)
-            self.gain[s] = self.gain.get(self.parent.get(s), 0) + 2*c*(counts[high] - x - 1)
-
-    def candidates(self):
-        """List each possible trade at the first common ancestor."""
-        for parent, children in self.children.items():
-            prior_blank, prior_full = [], []
-            refund = self.loss[parent] + self.gain[parent]
-            for child in children:
-                blank, full = [], []
-                for v in child:
-                    if self.p[v] == self.blank:
-                        blank.append((v, self.fee[v] + self.loss[frozenset([v])]))
-                    else:
-                        full.append((v, -self.fee[v] + self.gain[frozenset([v])]))
-                for left, right in ((prior_blank, full), (blank, prior_full)):
-                    for a, x in left:
-                        for b, y in right:
-                            yield (x + y - refund, a, b)
-                prior_blank.extend(blank)
-                prior_full.extend(full)
 
     def redirect(self, q, parent, excluded, old, new):
         """Descend with a strict surplus, leaving all affected regions equitable."""
@@ -129,6 +104,68 @@ class Trades:
             left = child
         q[a] = request
         return q
+
+
+class Trades(Recoloring):
+    """Prefix prices for an equitable incumbent with one exceptional vertex."""
+
+    def __init__(self, tree, z, w, p):
+        super().__init__(tree, p[z], p)
+        self.fee = {v: tree.twice_offset[v] - 2*w[z][v] for v in tree.vertices}
+        self.loss, self.gain = {}, {}
+        for s in self.count:
+            counts = self.count[s]
+            low, high = self.low[s], self.high[s]
+            x = counts[self.blank]
+            c = tree.coefficient.get(s, 0)
+            self.loss[s] = self.loss.get(self.parent.get(s), 0) + 2*c*(x - counts[low] - 1)
+            self.gain[s] = self.gain.get(self.parent.get(s), 0) + 2*c*(counts[high] - x - 1)
+
+    def candidates(self):
+        """List each possible trade at the first common ancestor."""
+        for parent, children in self.children.items():
+            prior_blank, prior_full = [], []
+            refund = self.loss[parent] + self.gain[parent]
+            for child in children:
+                blank, full = [], []
+                for v in child:
+                    if self.p[v] == self.blank:
+                        blank.append((v, self.fee[v] + self.loss[frozenset([v])]))
+                    else:
+                        full.append((v, -self.fee[v] + self.gain[frozenset([v])]))
+                for left, right in ((prior_blank, full), (blank, prior_full)):
+                    for a, x in left:
+                        for b, y in right:
+                            yield (x + y - refund, a, b)
+                prior_blank.extend(blank)
+                prior_full.extend(full)
+
+def nearby(tree, deleted, start, target, k, n):
+    """Match the target cost within d n² edits when the free colors are equitable."""
+    d = len(deleted)
+    if d == 0:
+        return list(start)
+    if d >= k:
+        return list(target)
+    # Relabel the target so that both exceptional supports fit inside the pool.
+    labels = set(range(k))
+    old = {start[v] for v in deleted}
+    new = {target[v] for v in deleted}
+    reserve = old | set(sorted(labels - old)[:max(0, len(new) - len(old))])
+    rename = dict(zip(sorted(labels, key=lambda i: i not in new),
+                      sorted(labels, key=lambda i: i not in reserve), strict=True))
+    q = [rename[i] for i in target]
+    blank = min(reserve)
+    p = [blank if i in reserve else i for i in start]
+    want = {v for v in tree.vertices if q[v] in reserve}
+    have = {v for v in tree.vertices if p[v] == blank}
+    for a, b in zip(sorted(have - want), sorted(want - have), strict=True):
+        p = Recoloring(tree, blank, p).recolor(a, b)
+    answer = [q[v] if i == blank else i for v, i in enumerate(p)]
+    if (sum(i != j for i, j in zip(start, answer)) > d*n*n
+            or sorted(start) != sorted(answer)):
+        raise ArithmeticError("Invalid pooled exchange")
+    return answer
 
 
 def improve(w, p):

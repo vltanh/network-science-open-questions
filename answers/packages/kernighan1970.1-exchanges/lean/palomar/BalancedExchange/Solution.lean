@@ -1,6 +1,6 @@
 module
 
-public import BalancedExchange.Grouping
+public import BalancedExchange.Proximity
 
 public section
 open Finset
@@ -46,6 +46,7 @@ theorem sharp_gap (ne : i ≠ j) (n : ℕ) :
     ∃ (w : (B × Fin n) → (B × Fin n) → ℝ) (p q : (B × Fin n) → B) (g : B → B → ℝ),
       (∀ u v, w u v = w v u) ∧ (∀ u, w u u = 0) ∧ (∀ u v, w u v = 0 ∨ w u v = 1) ∧
       StrongTriangle w ∧ FourPoint w ∧ Balanced p n ∧ Balanced q n ∧ (∀ a b, 0 ≤ g a b) ∧ Bounds w p g ∧
+      (∀ u v, g u v = if (u = i ∧ v = j) ∨ (u = j ∧ v = i) then 2 else 0) ∧
       (∑ a, ∑ b, g a b) = 4 ∧ cut w p - cut w q = 2 * (↑(n / 2 : ℕ) : ℝ) ∧
       (∀ r : B × Fin n → B, Balanced r n → cut w q ≤ cut w r) := by
   exact BalancedExchange.sharp_gap ne n
@@ -104,6 +105,11 @@ theorem equity (lam : Hierarchy L) (pos : ∀ S ∈ L, 0 < c S) (hp : Reserved p
   exact BalancedExchange.equity lam pos hp bound
 
 variable [Nonempty B]
+
+theorem realize_uniform (lam : Hierarchy L) (hp : Uniform p n)
+    (even : ∀ S ∈ L, Equitable p S) (hu : p u = none) (hv : p v ≠ none) :
+    ∃ r, Uniform r n ∧ Trade p r u v ∧ (∀ S ∈ L, Equitable r S) ∧ edits p r ≤ n + 1 := by
+  exact BalancedExchange.realize_uniform lam hp even hu hv
 
 theorem realize (lam : Hierarchy L) (hp : Reserved p n)
     (even : ∀ S ∈ L, Equitable p S) (hu : p u = none) (hv : p v ≠ none) :
@@ -211,5 +217,15 @@ theorem global_certificate (rep : Represents w a L c) (lam : Hierarchy L)
         Certificate L c (residualFee a z r n) p π τ ∧
         cut (combined w z k) x ≤ cut (combined w z k) (Sum.elim p r) := by
   exact BalancedExchange.global_certificate rep lam nn hx cover z k
+
+variable [DecidableEq E] {y : V ⊕ E → B} {z : V → E → ℝ} {k : E → E → ℝ}
+
+theorem proximity (sym : ∀ u v, w u v = w v u) (four : FourPoint w)
+    (hx : Balanced x n) (hy : Balanced y n)
+    (stable : ∀ u v, (∀ e, x (.inl u) ≠ x (.inr e)) → (∀ e, x (.inl v) ≠ x (.inr e)) →
+      cut (combined w z k) x ≤ cut (combined w z k) (exchange x (.inl u) (.inl v))) :
+    ∃ t, Balanced t n ∧ cut (combined w z k) t ≤ cut (combined w z k) y ∧
+      edits x t ≤ Fintype.card E * n^2 := by
+  exact BalancedExchange.proximity sym four hx hy stable
 
 end BalancedExchangeChallenge

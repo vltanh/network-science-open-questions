@@ -38,7 +38,7 @@ theorem charge_positive {d : ℤ} (large : 1 < d) : 0 < charge d d := by
   exact mul_pos (by linarith) (by linarith)
 
 omit [Nonempty B] in
-theorem equity_pair (lam : Hierarchy L) (pos : ∀ S ∈ L, 0 < c S) (hp : Reserved p n)
+theorem equity_pair (lam : Hierarchy L) (pos : ∀ S ∈ L, 0 < c S) (hp : Uniform p n)
     (bound : ∀ u v, p u ≠ none → p v ≠ none →
       energy L c p ≤ energy L c (exchange p u v)) (ne : i ≠ j) (hs : S ∈ L) :
     tally p S i ≤ tally p S j + 1 := by
@@ -48,7 +48,7 @@ theorem equity_pair (lam : Hierarchy L) (pos : ∀ S ∈ L, 0 < c S) (hp : Reser
       energy L c p - energy L c (exchange p u v) ≤ 0 :=
     sub_nonpos.mpr (bound u v (by simp [ui]) (by simp [vj]))
   have le := residual_bound (U := I) (W := J) lam bd (by simp [ne]) Subset.rfl Subset.rfl
-    (by unfold I J; rw [hp.2 i, hp.2 j]) (fun _ _ => by unfold I J Between; omega)
+    (by unfold I J; rw [hp i, hp j]) (fun _ _ => by unfold I J Between; omega)
   by_contra! bad
   have large : 1 < delta I J S := by
     unfold delta I J
@@ -77,6 +77,6 @@ theorem equity (lam : Hierarchy L) (pos : ∀ S ∈ L, 0 < c S) (hp : Reserved p
   by_cases ne : i = j
   · subst i
     omega
-  exact equity_pair lam pos hp bd ne hs
+  exact equity_pair lam pos hp.2 bd ne hs
 
 end BalancedExchange

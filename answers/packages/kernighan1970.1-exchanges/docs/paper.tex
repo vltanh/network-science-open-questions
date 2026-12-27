@@ -85,8 +85,9 @@ and arrivals of each type, with sum at most $r$. At each bin store the
 best prefix cost for each pair of cumulative totals. Removed vertices of
 a type can be distributed to fill its insertion slots, with any returns
 to their original bins only reducing the distance. Every feasible move
-has such a record. In the notation of \cite[Lemma~3.9]{flips}, an upper
-cap $\delta$ calls for the minimum of $T[b,b,k]$ over $b\le\delta$,
+has such a record. For the table of \cite[Lemma~3.9]{flips} with $k$ bins in our
+notation, an upper cap $\delta$ calls for the minimum of
+$T[b,b,k]$ over vectors $0\le b\le\delta$,
 since the indices are exact. For example, with two singleton bins of
 distinct types, $\delta=(1,0)$ allows the unchanged partition although
 the exact terminal entry for $\delta$ is infeasible. The outer enumeration
@@ -281,7 +282,7 @@ that pair at $p$. Induct on $|U|$, with zero residuals at the end.
 \end{proof}
 
 \topic{A simultaneous rounding}
-An arbitrary full matching would pay for $n$ swaps. Taking the shorter
+Applying Lemma~\ref{lem:matching} to both full blocks charges $n$ swaps. Taking the shorter
 of two complementary selections gives the sharp constant for both
 parities.
 
@@ -393,7 +394,8 @@ Use Theorem~\ref{thm:hierarchy} and then Theorem~\ref{thm:gap}.
 For every pair $i\ne j$ and block size $n\ge0$, there are symmetric
 zero-one costs with zero diagonal satisfying the strong triangle and
 four-point tests, balanced $p,q$ with $q$ optimal, and nonnegative
-swap caps totaling $4$, for which $C_w(p)-C_w(q)=2\fl{n/2}$.
+swap caps with $g_{ij}=g_{ji}=2$ and all other caps zero, totaling
+$4$, for which $C_w(p)-C_w(q)=2\fl{n/2}$.
 \end{theorem}
 \begin{proof}
 Start with any balanced $p$. Make $\fl{n/2}$ disjoint clusters,
@@ -466,7 +468,8 @@ $|d_S|\le1$.
 \topic{A prescribed trade}
 For $a\in R_p$, $b\notin R_p$, a trade replaces the blank set by
 $(R_p\diff\{a\})\cup\{b\}$. Other vertices can change colors.
-For a fixed blank set the minimum color contribution in a cluster
+For $m\ge1$ and $c_S\ge0$, at a fixed blank set the minimum color
+contribution in a cluster
 of colored size $s$ is the sum $B_m(s)$ of squares of $m$ integers
 as equal as possible with sum $s$. A leaf order making the clusters
 intervals and a cyclic assignment of the colors to nonblanks achieve
@@ -474,19 +477,20 @@ all these minima simultaneously. This follows by concatenating child
 orders from the leaves upwards. Since
 $B_m(s+1)-B_m(s)=2\fl{s/m}+1$, the reduced cost is linear plus a
 sum of convex functions $x^2+B_m(|S|-x)$ of the blank counts $x$
-with nonnegative coefficients. This fits the laminar construction
+with nonnegative coefficients. After negation this fits the laminar construction
 of discrete convex analysis \cite[eq.~(3.23)]{Murota}. Recoloring
 from scratch can move many vertices. We control the number of changes
 needed from any given equitable assignment.
 
-In the rest of this section $\LaF$ is laminar and $m\ge1$. For a region
+In the rest of this section $\LaF$ is laminar and $m\ge1$. We allow
+an arbitrary number of blanks. Call the colors \emph{full} if each
+occurs $n$ times. The reserved case has $n-1$ blanks. For a region
 $T\subseteq V$ write $x_i(T)$ for its color counts. We say that
 a change is local to $T$ if it fixes everything outside $T$.
 
 \begin{lemma}\label{lem:surplus}
-If $x_i(T)>x_j(T)$, some vertex of color $i$ in $T$ lies only in
-clusters $S\subseteq T$ with $x_i(S)>x_j(S)$, among clusters contained
-in $T$.
+If $x_i(T)>x_j(T)$, there is a vertex $v\in T$ of color $i$ such that
+$x_i(S)>x_j(S)$ for every cluster with $v\in S\subseteq T$.
 \end{lemma}
 \begin{proof}
 Match $T\cap P_i$ to $T\cap P_j$ by repeatedly removing a pair
@@ -542,13 +546,13 @@ $\low(D)=x_j(D)<x_i(D)\le\low(T)$.
 \end{proof}
 
 \begin{lemma}[Compensation]\label{lem:bridge}
-Let $p$ be reserved and equitable on every cluster. Suppose $a\in R_p$,
+Let $p$ have full colors and be equitable on every cluster. Suppose $a\in R_p$,
 $b\notin R_p$, $a\in T$, and each cluster is contained in $T$, disjoint
 from $T$ or contains $T$. Suppose a trade local to $T$ changes at most
 $n$ vertices and preserves equity in all clusters not containing $T$.
 Assume its net color change in $T$ is a loss of one $i$ and a gain of
-one $j$, where $x_i(T)>x_j(T)$. There is a reserved realization of
-the trade equitable on all clusters within $n+1$ changes of $p$.
+one $j$, where $x_i(T)>x_j(T)$. The trade has a realization with
+full colors and equity on all clusters within $n+1$ changes of $p$.
 \end{lemma}
 \begin{proof}
 Complement every cluster containing $a$, leaving the others alone.
@@ -569,9 +573,9 @@ surplus. All other clusters retain equity.
 \end{proof}
 
 \begin{theorem}[Realization]\label{thm:realize}
-For reserved $p$ equitable on all clusters, every prescribed trade
-has a reserved realization equitable on all clusters with at most
-$n+1$ edits.
+If $p$ has full colors and is equitable on all clusters, every prescribed
+trade has a realization with full colors, equity on all clusters and
+at most $n+1$ edits.
 \end{theorem}
 \begin{proof}
 Adjoin the root $V$ and singletons, all equitable. At the lowest
@@ -1030,8 +1034,8 @@ The extracted cycle is therefore negative.
 
 There are $O(L+k(L+|\LaF|+1))$ active nodes and $O(k(L+|\LaF|))$
 arcs. Each cycle or price search takes polynomial work, and intermediate
-distances are sums of at most the number of relaxations in that search
-many input arc weights. The bit lengths therefore stay polynomial.
+distances are walk costs. The length of each such walk is at most the
+number of relaxation attempts in that search. The bit lengths therefore stay polynomial.
 Lemma~\ref{lem:phase} bounds the work per bit independently of the
 choice of negative cycles.
 
@@ -1134,12 +1138,85 @@ that every proper prefix has an extension for every legal next
 choice, including opening a fresh group when possible. Induction on
 prefix length proves coverage.
 
-\head{9\quad Scope and evidence}
-The short interchange bound concerns one exceptional vertex.
-The algorithm for several exceptions can replace the entire partition.
-It would be useful to determine the sharp edit radius for a given
-deletion distance greater than one, and whether it can always be bounded
-independently of the number of blocks.
+\head{9\quad A nearby optimum for several exceptions}
+Take two balanced assignments $x,y$ on $V\cup E$. Suppose a set $U$ of
+labels includes all labels of exceptions in both assignments.
+Pool these labels on $V$ by replacing them with the blank symbol.
+The other labels are full colors. A pooled assignment has
+$|U|n-d$ blanks. Its energy treats the blanks as a single label.
+Throughout this section assume the ordinary costs have a hierarchy
+representation with strictly positive coefficients where one is used.
+
+\begin{lemma}\label{lem:pool-cost}
+For any representation, if the assignments have identical exceptional
+placements and identical ordinary members of every label in $U$, their
+cut difference is the energy difference of the pooled assignments.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:quota-cost}. The fees for a given vertex outside
+the pooled labels equal $-2na_v$ for every color. Other fees cancel
+by the hypothesis. Pooling changes only the square terms on the fixed
+labels, identically on both sides.
+\end{proof}
+
+\begin{lemma}\label{lem:pool-equity}
+Suppose $x$ is stable against swaps of vertices between blocks
+containing no exceptions. Under a positive hierarchy representation
+the pooled assignment of $x$ is equitable on every cluster.
+\end{lemma}
+\begin{proof}
+Each swap of colored vertices has the same saving in pooled energy
+as in the original cut by Lemma~\ref{lem:pool-cost}. Apply
+Lemma~\ref{lem:matching} to the full classes of any two distinct
+colors with bound zero. Every positive cluster must have color
+discrepancy at most one, since the nonnegative terms
+$c_S|d_S|(|d_S|-1)$ sum to zero.
+\end{proof}
+
+\begin{lemma}\label{lem:pool-trades}
+Given full colors equitable on a hierarchy and at least one color,
+the blank set $R$ can be changed to any $T$ of the same size while
+retaining full colors and equity, using at most $(n+1)|R\diff T|$
+edits.
+\end{lemma}
+\begin{proof}
+Until $R=T$, trade an element of $R\diff T$ for one of $T\diff R$,
+using Theorem~\ref{thm:realize}. The discrepancy decreases by one.
+The triangle inequality for the number of edits gives the bound.
+\end{proof}
+
+\begin{theorem}[Proximity]\label{thm:proximity}
+Let $d$ exceptional vertices leave a symmetric four-point matrix.
+Let $x,y$ be balanced on the same labels with block size $n$. Suppose
+no swap between exception-free blocks improves $x$. Then some balanced
+assignment has cut at most that of $y$ and lies within $dn^2$ edits of
+$x$. In particular this holds with $y$ a global optimum.
+\end{theorem}
+\begin{proof}
+Relabel $y$ to put the smaller of the two exceptional supports inside
+the larger. This is possible by matching distinct labels and extending
+the matching to a permutation. Their union $U$ has size $s\le d$.
+If there is no label outside $U$, take the relabeled target, at distance
+at most $sn\le dn^2$. Otherwise take the representation of
+Theorem~\ref{thm:hierarchy} with zero terms omitted.
+Lemma~\ref{lem:pool-equity} gives equitable colors at $x$. Apply
+Lemma~\ref{lem:pool-trades} to the pooled blank sets $R,T$ of $x,y$.
+Assign the resulting blanks and the exceptions their target labels.
+In every cluster the remaining colors have the same total as in $y$
+and achieve its minimum possible square sum by equity. Thus the new
+cut is no greater than the target cut by Lemma~\ref{lem:pool-cost}.
+
+Write $A=|R\diff T|$. Relative to the pooled edit count, assigning
+specific labels costs extra only on the $sn-d-A$ common blanks and on
+exceptions. The total is at most
+\[
+ (n+1)A+(sn-d-A)+d=n(A+s)\le dn^2,
+\]
+since $A\le sn-d$ and $s\le d$. The trades and label assignment give
+a polynomial reconstruction once the target and deletion set are known.
+\end{proof}
+
+\head{10\quad Scope and evidence}
 
 The accompanying Lean development treats the numbered mathematical
 statements over finite types and exact costs. The running time arguments,
@@ -1169,7 +1246,8 @@ parameterized local search on partitioning problems.
 
 \bibitem{tree} M.~Karpinski, A.~Lingas and D.~Sledneu.
 Optimal cuts and partitions in tree metrics in polynomial time.
-\arxiv{1212.3471} (2012).
+\emph{Information Processing Letters} 113 (2013), 447--451.
+\doi{10.1016/j.ipl.2013.03.009}. \arxiv{1212.3471}.
 
 \bibitem{Murota} K.~Murota. Discrete convex analysis. A tool for
 economics and game theory. \emph{Journal of Mechanism and Institution

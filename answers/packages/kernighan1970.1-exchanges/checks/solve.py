@@ -7,6 +7,7 @@ import sys
 
 from flow import Assignment, cluster_order
 from hierarchy import find_deletion
+from trade import improve, nearby, swap_gain
 from partition import cut, dimensions, groups, residual_fees, result
 
 
@@ -37,6 +38,12 @@ def solve(w, start, limit=None):
         candidate = cut(w, labels)
         if candidate < score:
             score, best = candidate, labels
+    if score < cut(w, start) and deleted:
+        reserved = {start[v] for v in deleted}
+        if swap_gain(w, start, k, reserved)[0] == 0:
+            best = nearby(tree, deleted, start, best, k, n)
+            if cut(w, best) != score:
+                raise ArithmeticError("The nearby assignment has an incorrect cost")
     answer["optimum"] = result(w, start, best)
     return answer
 
@@ -49,7 +56,6 @@ def main():
     data = json.load(sys.stdin)
     w, start = data["weights"], data["labels"]
     if args.short:
-        from trade import improve
         answer = improve(w, start)
     else:
         answer = solve(w, start, args.limit)

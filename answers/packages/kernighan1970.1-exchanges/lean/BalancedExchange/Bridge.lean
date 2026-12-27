@@ -10,10 +10,10 @@ variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V]
   {p q r : V → Option B} {A S T C X Y Z U W : Finset V} {i j : B} {u v : V}
   {L : Finset (Finset V)} {n : ℕ}
 
-theorem Reserved.full (hp : Reserved p n) (i : B) : tally p univ i = n := by
-  simp [tally, countAt, hp.2 i]
+theorem Uniform.full (hp : Uniform p n) (i : B) : tally p univ i = n := by
+  simp [tally, countAt, hp i]
 
-theorem Reserved.outside (hp : Reserved p n) (sur : tally p T j < tally p T i) :
+theorem Uniform.outside (hp : Uniform p n) (sur : tally p T j < tally p T i) :
     tally p (univ \ T) i < tally p (univ \ T) j := by
   have a := hp.full i
   have b := hp.full j
@@ -30,17 +30,13 @@ theorem Shift.stay (h : Shift p q S (some i) (some i)) (good : Equitable p S) :
   unfold tally at *
   omega
 
-theorem Reserved.transfer (hp : Reserved p n) (hu : p u = none) (hv : p v ≠ none)
-    (tr : Trade p q u v) (shift : Shift p q univ (some i) (some i)) : Reserved q n := by
-  constructor
-  · rw [tr, card_insert_of_notMem (by simp [in_block, hv]),
-      card_erase_add_one (in_block.mpr hu)]
-    exact hp.1
-  · intro j
-    have z := shift j
-    rw [hp.full] at z
-    simp only [tally, countAt, univ_inter] at z
-    omega
+theorem Uniform.transfer (hp : Uniform p n) (shift : Shift p q univ (some i) (some i)) :
+    Uniform q n := by
+  intro j
+  have z := shift j
+  rw [hp.full] at z
+  simp only [tally, countAt, univ_inter] at z
+  omega
 
 theorem Shift.cancel (s : Shift p q S (some i) (some j))
     (t : Shift q r S (some j) (some i)) : Shift p r S (some i) (some i) := by
@@ -63,20 +59,20 @@ theorem edits_triangle (p q r : V → Option B) : edits p r ≤ edits p q + edit
 
 /-- Rerooting the hierarchy at a leaf in the two active branches gives
     a single move that cancels the pending transfer. See `lem:bridge`. -/
-theorem bridge (lam : Hierarchy L) (hp : Reserved p n) (old : Good L p univ)
-    (hu : p u = none) (hv : p v ≠ none) (ut : u ∈ T)
+theorem bridge (lam : Hierarchy L) (hp : Uniform p n) (old : Good L p univ)
+    (_hu : p u = none) (_hv : p v ≠ none) (ut : u ∈ T)
     (cover : ∀ S ∈ L, S ⊆ T ∨ Disjoint S T ∨ T ⊆ S)
     (tr : Trade p q u v) (loc : LocalTo p q T)
     (good : ∀ S ∈ L, ¬ T ⊆ S → Equitable q S)
     (shift : Shift p q T (some i) (some j)) (sur : tally p T j < tally p T i)
     (cap : edits p q ≤ n) :
-    ∃ r, Reserved r n ∧ Trade p r u v ∧ Good L r univ ∧ edits p r ≤ n + 1 := by
+    ∃ r, Uniform r n ∧ Trade p r u v ∧ Good L r univ ∧ edits p r ≤ n + 1 := by
   obtain ⟨x, hx, px, pos⟩ := surplus (reroot lam u) (hp.outside sur)
   have out := (mem_sdiff.mp hx).2
   have qx : q x = some j := (loc x out).trans px
   have tr' := paint_trade tr qx i
   have total := (shift.enlarge loc (subset_univ T)).cancel (painted (mem_univ x) qx)
-  refine ⟨_, hp.transfer hu hv tr' total, tr', ?_,
+  refine ⟨_, hp.transfer total, tr', ?_,
     (edits_triangle p q _).trans (Nat.add_le_add cap (paint_edits ..))⟩
   intro S hs _
   have flip := mem_image_of_mem (flipAt u) hs

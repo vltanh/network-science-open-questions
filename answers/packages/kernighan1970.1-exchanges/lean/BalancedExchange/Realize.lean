@@ -17,11 +17,11 @@ theorem request (p : V → Option B) (X : Finset V) (i : B) :
   obtain ⟨j, hj⟩ := getLow p X
   exact ⟨j, hj, Or.inr (lt_of_not_ge fun le => h fun t => le.trans (hj t))⟩
 
-/-- Any prescribed trade in the special block admits an equitable realization
+/-- From equitable full colors a prescribed trade admits an equitable realization
     within the stated distance. See `thm:realize`. -/
-theorem realize (lam : Hierarchy L) (hp : Reserved p n)
+theorem realize_uniform (lam : Hierarchy L) (hp : Uniform p n)
     (even : ∀ S ∈ L, Equitable p S) (hu : p u = none) (hv : p v ≠ none) :
-    ∃ r, Reserved r n ∧ Trade p r u v ∧ (∀ S ∈ L, Equitable r S) ∧ edits p r ≤ n + 1 := by
+    ∃ r, Uniform r n ∧ Trade p r u v ∧ (∀ S ∈ L, Equitable r S) ∧ edits p r ≤ n + 1 := by
   have old : Good L p univ := fun S hs _ => even S hs
   obtain ⟨X, Y, rx, ry, ux, vy, dis, parts⟩ := fork lam (show u ≠ v by grind)
   obtain ⟨i, r, high, lr, rv, er, right, minus, cr⟩ :=
@@ -42,7 +42,7 @@ theorem realize (lam : Hierarchy L) (hp : Reserved p n)
     rw [← count_union _ _ dis]
     exact count_mono _ _ (subset_univ _)
   rcases tie with rfl | lt
-  · refine ⟨_, hp.transfer hu hv tr (move.enlarge loc (subset_univ _)), tr, ?_, ?_⟩
+  · refine ⟨_, hp.transfer (move.enlarge loc (subset_univ _)), tr, ?_, ?_⟩
     · intro S hs
       by_cases incl : X ∪ Y ⊆ S
       · exact (move.enlarge loc incl).stay (even S hs)
@@ -62,5 +62,14 @@ theorem realize (lam : Hierarchy L) (hp : Reserved p n)
     obtain ⟨t, ht, trade, full, cost⟩ := bridge lam hp old hu hv (mem_union_left Y ux)
       cover tr loc ok move sur (by omega)
     exact ⟨t, ht, trade, fun S hs => full S hs (subset_univ _), cost⟩
+
+theorem realize (lam : Hierarchy L) (hp : Reserved p n)
+    (even : ∀ S ∈ L, Equitable p S) (hu : p u = none) (hv : p v ≠ none) :
+    ∃ r, Reserved r n ∧ Trade p r u v ∧ (∀ S ∈ L, Equitable r S) ∧ edits p r ≤ n + 1 := by
+  obtain ⟨r, rows, tr, ok, cap⟩ := realize_uniform lam (show Uniform p n from hp.2) even hu hv
+  refine ⟨r, ⟨?_, rows⟩, tr, ok, cap⟩
+  rw [tr, card_insert_of_notMem (by simp [in_block, hv]),
+    card_erase_add_one (in_block.mpr hu)]
+  exact hp.1
 
 end BalancedExchange

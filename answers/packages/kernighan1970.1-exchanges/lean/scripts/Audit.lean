@@ -11,6 +11,7 @@ import all BalancedExchange.ArcSum
 import all BalancedExchange.Balance
 import all BalancedExchange.Bicolor
 import all BalancedExchange.Binary
+import all BalancedExchange.BlankSet
 import all BalancedExchange.Bridge
 import all BalancedExchange.Charge
 import all BalancedExchange.Circuits
@@ -43,8 +44,13 @@ import all BalancedExchange.Paths
 import all BalancedExchange.Permutations
 import all BalancedExchange.Phases
 import all BalancedExchange.Pieces
+import all BalancedExchange.Pool
+import all BalancedExchange.PoolCost
+import all BalancedExchange.PoolEquity
+import all BalancedExchange.PoolRadius
 import all BalancedExchange.Price
 import all BalancedExchange.Profile
+import all BalancedExchange.Proximity
 import all BalancedExchange.Quartet
 import all BalancedExchange.QuotaCost
 import all BalancedExchange.Radius
@@ -70,6 +76,7 @@ import all BalancedExchange.Surplus
 import all BalancedExchange.Swap
 import all BalancedExchange.Tariff
 import all BalancedExchange.TradeGap
+import all BalancedExchange.Unpool
 import all BalancedExchange.Walk
 
 open Lean Elab Command
@@ -105,7 +112,7 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 24", ``BalancedExchange.removal),
    ("Lemma 25", ``BalancedExchange.insertion),
    ("Lemma 26", ``BalancedExchange.bridge),
-   ("Theorem 27", ``BalancedExchange.realize),
+   ("Theorem 27", ``BalancedExchange.realize_uniform),
    ("Lemma 28", ``BalancedExchange.rate_exact),
    ("Lemma 29", ``BalancedExchange.prices),
    ("Theorem 30", ``BalancedExchange.trade_gap),
@@ -123,7 +130,11 @@ meta def paperResults : List (String × Name) :=
    ("Corollary 42", ``BalancedExchange.certificate_iff),
    ("Lemma 43", ``BalancedExchange.phase),
    ("Lemma 44", ``BalancedExchange.residual_difference),
-   ("Theorem 45", ``BalancedExchange.global_certificate)]
+   ("Theorem 45", ``BalancedExchange.global_certificate),
+   ("Lemma 46", ``BalancedExchange.pool_cost),
+   ("Lemma 47", ``BalancedExchange.pool_equity),
+   ("Lemma 48", ``BalancedExchange.replace_blanks),
+   ("Theorem 49", ``BalancedExchange.proximity)]
 
 meta def solutionResults : List Name :=
   [``BalancedExchangeChallenge.four_of_rep,
@@ -141,6 +152,7 @@ meta def solutionResults : List Name :=
    ``BalancedExchangeChallenge.complete_spec,
    ``BalancedExchangeChallenge.distinguished_difference,
    ``BalancedExchangeChallenge.equity,
+   ``BalancedExchangeChallenge.realize_uniform,
    ``BalancedExchangeChallenge.realize,
    ``BalancedExchangeChallenge.trade_gap,
    ``BalancedExchangeChallenge.augmented_gap,
@@ -153,7 +165,8 @@ meta def solutionResults : List Name :=
    ``BalancedExchangeChallenge.phase,
    ``BalancedExchangeChallenge.residual_difference,
    ``BalancedExchangeChallenge.grouped_price,
-   ``BalancedExchangeChallenge.global_certificate]
+   ``BalancedExchangeChallenge.global_certificate,
+   ``BalancedExchangeChallenge.proximity]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

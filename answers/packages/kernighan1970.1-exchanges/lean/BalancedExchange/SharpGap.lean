@@ -67,6 +67,7 @@ theorem sharp_gap (ne : i ≠ j) (n : ℕ) :
     ∃ (w : (B × Fin n) → (B × Fin n) → ℝ) (p q : (B × Fin n) → B) (g : B → B → ℝ),
       (∀ u v, w u v = w v u) ∧ (∀ u, w u u = 0) ∧ (∀ u v, w u v = 0 ∨ w u v = 1) ∧
       StrongTriangle w ∧ FourPoint w ∧ Balanced p n ∧ Balanced q n ∧ (∀ a b, 0 ≤ g a b) ∧ Bounds w p g ∧
+      (∀ u v, g u v = if (u = i ∧ v = j) ∨ (u = j ∧ v = i) then 2 else 0) ∧
       (∑ a, ∑ b, g a b) = 4 ∧ cut w p - cut w q = 2 * (↑(n / 2 : ℕ) : ℝ) ∧
       (∀ r : B × Fin n → B, Balanced r n → cut w q ≤ cut w r) := by
   have sym (u v : B × Fin n) : zeroOne n i j u v = zeroOne n i j v u := by
@@ -78,7 +79,10 @@ theorem sharp_gap (ne : i ≠ j) (n : ℕ) :
   refine ⟨zeroOne n i j, row, striped i j, caps i j, sym, fun u => by simp [zeroOne],
     fun u v => by unfold zeroOne; split <;> simp, flat_triangle sym rep lam pos, four_of_rep sym rep lam pos,
     rows_balanced _, stripes_balanced n i j, caps_pos i j, caps_bound ne n,
-    caps_sum .., witness_gap ne n, fun r hr => ?_⟩
+    ?_, caps_sum .., witness_gap ne n, fun r hr => ?_⟩
+  · intro u v
+    unfold caps reward
+    split_ifs <;> grind
   let : Nonempty B := ⟨i⟩
   have le := gap rep lam pos (rows_balanced n) hr (caps_pos i j) (caps_bound ne n)
   rw [caps_sum] at le
