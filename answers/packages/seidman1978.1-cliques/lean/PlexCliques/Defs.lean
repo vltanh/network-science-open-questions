@@ -55,7 +55,7 @@ def Cover {M : Type} (G : SimpleGraph V) (S : Set V)
 /-- The complement consists of disjoint paths of order six. -/
 def chains (n : ℕ) : SimpleGraph (Fin n × Fin 6) :=
   (⟨fun x y ↦ x.1 = y.1 ∧ (x.2.val + 1 = y.2.val ∨ y.2.val + 1 = x.2.val),
-    ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩, ⟨fun _ h ↦ by rcases h.2 with e | e <;> omega⟩⟩ :
+    ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩, ⟨fun x h ↦ Or.elim h.2 (Nat.succ_ne_self x.2.val) (Nat.succ_ne_self x.2.val)⟩⟩ :
     SimpleGraph (Fin n × Fin 6))ᶜ
 
 def firstHalf (n : ℕ) : Set (Fin n × Fin 6) := {x | x.2.val < 3}
