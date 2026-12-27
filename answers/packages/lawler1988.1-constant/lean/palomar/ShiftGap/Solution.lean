@@ -1,6 +1,6 @@
 module
 
-public import ShiftGap.Interval
+public import ShiftGap.Triangle
 
 public section
 open MeasureTheory
@@ -48,5 +48,12 @@ theorem sharp_witness :
 theorem interval {r : ℝ} (hr : 0 ≤ r) (hc : r^2 * (1 + r) ≤ 1) :
     4 * r^2 ≤ kappa ∧ kappa ≤ 324/125 := by
   exact ShiftGap.interval hr hc
+
+theorem area_bound (a b c D : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hd : 0 ≤ D) (sum : a+b+c = 1) (prod : a*b*c = D^2)
+    (circ : a*b+b*c+c*a = D^2 + 2*(9 * Real.sqrt 5 / 25)*D) :
+    D ≤ 2 * Real.sqrt 5 / 25 ∧
+    0 ≤ 1 - (a*b+b*c+c*a) - D^2 - (9 * Real.sqrt 5 / 25)^2 := by
+  exact ShiftGap.area_bound a b c D ha hb hc hd sum prod circ
 
 end ShiftGapChallenge

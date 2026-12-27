@@ -13,6 +13,7 @@ import all ShiftGap.Length
 import all ShiftGap.Moments
 import all ShiftGap.Pointwise
 import all ShiftGap.Solution
+import all ShiftGap.Triangle
 import all ShiftGap.Witness
 
 open Lean Elab Command
@@ -22,15 +23,16 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:line", ``ShiftGap.line_three),
-   ("lem:chord", ``ShiftGap.chord),
-   ("thm:anchor", ``ShiftGap.random_shift),
-   ("thm:length", ``ShiftGap.length_spread),
-   ("lem:infinity", ``ShiftGap.at_infinity),
-   ("thm:cubic", ``ShiftGap.cubic),
-   ("lem:witness", ``ShiftGap.witness_formula),
-   ("thm:example", ``ShiftGap.sharp_witness),
-   ("thm:interval", ``ShiftGap.interval)]
+  [("Lemma 1", ``ShiftGap.line_three),
+   ("Lemma 2", ``ShiftGap.chord),
+   ("Theorem 3", ``ShiftGap.random_shift),
+   ("Theorem 4", ``ShiftGap.length_spread),
+   ("Lemma 5", ``ShiftGap.at_infinity),
+   ("Theorem 6", ``ShiftGap.cubic),
+   ("Lemma 7", ``ShiftGap.witness_formula),
+   ("Theorem 8", ``ShiftGap.sharp_witness),
+   ("Theorem 9", ``ShiftGap.interval),
+   ("Lemma 10", ``ShiftGap.area_bound)]
 
 meta def solutionResults : List Name :=
   [``ShiftGapChallenge.line_three,
@@ -41,7 +43,8 @@ meta def solutionResults : List Name :=
    ``ShiftGapChallenge.cubic,
    ``ShiftGapChallenge.witness_formula,
    ``ShiftGapChallenge.sharp_witness,
-   ``ShiftGapChallenge.interval]
+   ``ShiftGapChallenge.interval,
+   ``ShiftGapChallenge.area_bound]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
