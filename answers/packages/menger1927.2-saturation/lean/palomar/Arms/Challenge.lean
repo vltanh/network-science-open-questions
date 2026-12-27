@@ -105,6 +105,15 @@ def Endpoint (p : X) (A : Set X) : Prop :=
   p ∈ A ∧ IsConnected A ∧
     ∀ O ∈ 𝓝 p, ∃ U, IsOpen U ∧ p ∈ U ∧ U ⊆ O ∧ ∃ x, rim A U = {x}
 
+/-- A connected set approaches the point inside an open tube. At
+arbitrarily small scales a finite family of connected pieces within
+the tube covers the trace of the frontier on the set. -/
+def Approach (p : X) (G B : Set X) : Prop :=
+  IsOpen G ∧ p ∉ G ∧ B ⊆ G ∧ IsConnected B ∧ p ∈ closure B ∧
+    ∀ O ∈ 𝓝 p, ∃ W ∈ 𝓝 p, IsOpen W ∧ closure W ⊆ O ∧
+      ∃ (m : ℕ) (K : Fin m → Set X), (∀ i, IsPreconnected (K i) ∧ K i ⊆ G ∩ O) ∧
+        B ∩ frontier W ⊆ ⋃ i, K i
+
 end Arms
 -- END SHARED DEFINITIONS
 
@@ -180,5 +189,14 @@ theorem fromChains {X : Type} [MetricSpace X] [LocallyConnectedSpace X] {p : X}
     (o : Prop) {n : ℕ} (hn : 2 ≤ n) {V : Fin n → ℕ → Set X}
     (h : ∀ i, Chain p (V i)) (d : ∀ i j, i ≠ j → Disjoint (⋃ k, V i k) (⋃ k, V j k)) :
     ∃ B : Fin n → Set X, Saturated o p B := by sorry
+
+theorem access {X : Type} [MetricSpace X] [LocallyConnectedSpace X] {p : X}
+    {G B : Set X} (h : Approach p G B) :
+    ∃ V, Chain p V ∧ (⋃ k, V k) ⊆ G := by sorry
+
+theorem fromTubes {X : Type} [MetricSpace X] [LocallyConnectedSpace X] {p : X}
+    (o : Prop) {n : ℕ} (hn : 2 ≤ n) {G B : Fin n → Set X}
+    (h : ∀ i, Approach p (G i) (B i)) (d : ∀ i j, i ≠ j → Disjoint (G i) (G j)) :
+    ∃ A : Fin n → Set X, Saturated o p A := by sorry
 
 end ArmsChallenge

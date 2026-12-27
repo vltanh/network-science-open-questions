@@ -96,5 +96,14 @@ def Endpoint (p : X) (A : Set X) : Prop :=
   p ∈ A ∧ IsConnected A ∧
     ∀ O ∈ 𝓝 p, ∃ U, IsOpen U ∧ p ∈ U ∧ U ⊆ O ∧ ∃ x, rim A U = {x}
 
+/-- A connected set approaches the point inside an open tube. At
+arbitrarily small scales a finite family of connected pieces within
+the tube covers the trace of the frontier on the set. -/
+def Approach (p : X) (G B : Set X) : Prop :=
+  IsOpen G ∧ p ∉ G ∧ B ⊆ G ∧ IsConnected B ∧ p ∈ closure B ∧
+    ∀ O ∈ 𝓝 p, ∃ W ∈ 𝓝 p, IsOpen W ∧ closure W ⊆ O ∧
+      ∃ (m : ℕ) (K : Fin m → Set X), (∀ i, IsPreconnected (K i) ∧ K i ⊆ G ∩ O) ∧
+        B ∩ frontier W ⊆ ⋃ i, K i
+
 end Arms
 -- END SHARED DEFINITIONS
