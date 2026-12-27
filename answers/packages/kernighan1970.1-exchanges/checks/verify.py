@@ -148,6 +148,15 @@ def arbitrary_trade(rng, k, n):
     engine = Trades(tree, 0, w, p)
     seen = set()
     before = cut(w, p)
+    conditional = {}
+    if size <= 10:
+        # Each unlabeled assignment represents every ordering of its ordinary colors.
+        for labels in assignments(k, n, True):
+            assert labels[0] == 0
+            companions = frozenset(v for v in tree.vertices if labels[v] == 0)
+            val = direct(w, labels)
+            conditional[companions] = min(conditional.get(companions, val), val)
+        assert conditional[frozenset(blank)] == before
     for gain, a, b in engine.candidates():
         assert (a, b) not in seen
         seen.add((a, b))
@@ -155,6 +164,8 @@ def arbitrary_trade(rng, k, n):
         assert Counter(q) == Counter(p)
         assert {v for v in tree.vertices if q[v] == 0} == blank.difference({a}) | {b}
         assert cut(w, q) == before - gain
+        if conditional:
+            assert direct(w, q) == conditional[frozenset(blank.difference({a}) | {b})]
         assert stats(p, q)[0] <= n+1
         for group in tree.coefficient:
             counts = Counter(q[v] for v in group)
