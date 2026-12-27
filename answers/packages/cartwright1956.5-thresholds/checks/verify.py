@@ -1,5 +1,6 @@
 """Independent exact computations of the threshold gap, its witnesses and its forest formula."""
 
+from collections import Counter
 from fractions import Fraction
 from itertools import combinations, permutations, product
 from math import prod
@@ -94,7 +95,17 @@ def compare(n, edges, weights, missed, deficit, factor):
         support = sum((w >= t) << i for i, w in enumerate(weights))
         area += (t - prev) * deficit[support]
         prev = t
-    assert lo <= area <= best <= hi <= factor * lo
+    local = 1
+    for t, packing in c.layers:
+        failures = {i for i, (u, v, sign) in enumerate(edges)
+                    if weights[i] >= t and c.labels[u] * c.labels[v] != sign}
+        assert {block[0] for block in packing} == failures
+        loads = Counter(j for block in packing for j in block)
+        for block, price in packing.items():
+            assert price == Fraction(1, max(loads[j] for j in block))
+        local = max(local, max(loads.values(), default=0))
+    assert lo <= area <= best <= hi <= local * lo <= factor * lo
+    assert local <= factor
     return area, best
 
 
@@ -124,6 +135,8 @@ def signed_networks():
     assert k == 1
     assert compare(5, edges, [1, 3, Fraction(3, 5), 2, 1], missed, delta, k) == (Fraction(13, 5),) * 2
     assert verify(0, [], [], certify(0, [], [])) == (0, 0)
+    absent = [(0, 1, -1)]
+    assert verify(2, absent, [0], certify(2, absent, [0])) == (0, 0)
 
 
 def noncommuting():

@@ -107,11 +107,11 @@ structure Network (V E G : Type) where
   gain : E → G
 
 /-- Active blocks using an edge. -/
-def load (active : Finset E) (block : E → Finset E) (e : E) : ℕ :=
+def load {I : Type} (active : Finset I) (block : I → Finset E) (e : E) : ℕ :=
   #(active.filter fun d => e ∈ block d)
 
 /-- A block receives the reciprocal of the largest load on its edges. -/
-noncomputable def mass (active : Finset E) (block : E → Finset E) (d : E) : ℝ :=
+noncomputable def mass {I : Type} (active : Finset I) (block : I → Finset E) (d : I) : ℝ :=
   1 / (↑((block d).sup (load active block)) : ℝ)
 
 namespace Network

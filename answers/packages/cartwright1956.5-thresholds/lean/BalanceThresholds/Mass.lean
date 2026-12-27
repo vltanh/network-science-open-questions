@@ -13,11 +13,11 @@ variable {E : Type} [DecidableEq E] {active : Finset E} {block : E → Finset E}
 theorem load_pos (hd : d ∈ active) (he : e ∈ block d) : 0 < load active block e :=
   card_pos.mpr ⟨d, mem_filter.mpr ⟨hd, he⟩⟩
 
-theorem mass_nonneg (active : Finset E) (block : E → Finset E) (d : E) :
+theorem mass_nonneg {I : Type} (active : Finset I) (block : I → Finset E) (d : I) :
     0 ≤ mass active block d := div_nonneg zero_le_one (Nat.cast_nonneg _)
 
 /-- Reciprocal loads satisfy the capacity constraint. See `lem:mass`. -/
-theorem mass_capacity (active : Finset E) (block : E → Finset E) (e : E) :
+theorem mass_capacity {I : Type} (active : Finset I) (block : I → Finset E) (e : E) :
     (∑ d ∈ active, if e ∈ block d then mass active block d else 0) ≤ 1 := by
   rw [← sum_filter]
   by_cases pos : 0 < load active block e
