@@ -1,0 +1,412 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.15in,vmargin=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\linespread{1.19}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={From quadratic placement to assignment certificates}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{^{\mathsf T}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+From quadratic placement to assignment certificates\par}
+\vspace{10pt}
+\noindent
+Hall asks how his eigenvector placement relates to assigning vertices to
+fixed sites \cite[\S7]{Hall}. The projected assignment bound of Hadley,
+Rendl and Wolkowicz \cite[Corollary 4.1]{HRW} answers the question.
+How much more must a permutation pay? We express the excess as a weighted
+sum of discrepancies between spectral subspaces. A linear program selects
+how much of each discrepancy to certify by row assignments. The resulting
+bound is exact on an infinite family where the ordinary row bound captures
+a vanishing fraction of the excess.
+
+\head{1\quad What the relaxation preserves}
+Let $C$ be a real symmetric connection matrix on $n\ge2$ vertices,
+$L=\operatorname{diag}(C\one)-C$ and $J=I-\one\one\T/n$. Translate the
+site matrix $Y$ to have column means zero and put $G=YY\T$.
+For $(\Pi Y)_a=Y_{\pi(a)}$ and the entrywise inner product, expansion
+of the square gives
+\[
+ E(\pi)=\tfrac12\sum_{a,x} C_{ax}\|Y_{\pi(a)}-Y_{\pi(x)}\|^2
+       =\ip{L}{\Pi G\Pi\T}.
+\]
+The diagonal of $C$ is immaterial. This is quadratic assignment with
+squared Euclidean distances. Relax $\Pi$ to an orthogonal map $R$ fixing
+$\one$. On $H=\one^\perp$ of dimension $m=n-1$, list the eigenvalues of
+$L$ and $G$ respectively as
+\[
+ \lambda_1\le\cdots\le\lambda_m,\qquad
+ \mu_1\ge\cdots\ge\mu_m\ge0 .
+\]
+The relaxed minimum is $B=\sum_i\lambda_i\mu_i$ (Section 2).
+In fact the orbit $RY$ comprises precisely the centred matrices $X$
+with $X\T X=Y\T Y$. Equality of column Gram matrices makes
+$Yz\mapsto Xz$ a well-defined isometry. Extend it to $H$ by completing
+orthonormal bases, then fix $\one$.
+
+\topic{Hall's coordinates.}
+For $Y\T Y=I_r$ the first $r$ modes in $H$ minimize over centred
+orthonormal frames. The unit norm of each column alone permits constant
+columns, giving zero energy for nonnegative connections. Even pairwise
+nonproportional columns can approach that configuration. These distinctions
+matter in reading \cite[\S\S2 to 4]{Hall}. For sites $1,\ldots,n$ the only
+nonzero $\mu_i$ is $n(n^2-1)/12$, giving the line bound of George and
+Pothen \cite{GP}.
+
+\newpage
+\head{2\quad The cost of imposing a permutation}
+Put $c=\lambda_m$, $\mu_{m+1}=0$. With eigenvectors in the orders of
+Section 1, let $P_i$ project onto the first $i$ modes of $L$ in $H$ and
+$Q_j$ onto the first $j$ modes of $G$ there. The expansions
+\[
+ cJ-L=\sum_{i<m}\alpha_i P_i,\quad
+ G=\sum_{j\le m}\beta_j Q_j,\qquad
+ \alpha_i=\lambda_{i+1}-\lambda_i,\quad
+ \beta_j=\mu_j-\mu_{j+1}
+\]
+follow by summing successive differences on each eigenvector. Use the
+index $k=(i,j)$ with $w_k=\alpha_i\beta_j>0$, so each space is defined
+independently of the basis chosen within a repeated eigenvalue. Set
+\[
+ M_k=\min(i,j),\qquad S_k(R)=\ip{P_i}{R Q_j R\T}.
+\]
+\begin{proposition}\label{prop:slack}
+Every orthogonal $R$ fixing $\one$ satisfies
+\[
+ \ip{L}{RGR\T}-B=\sum_k w_k(M_k-S_k(R))\ge0 .
+\]
+Equality holds precisely when for every retained pair the smaller
+subspace lies in the larger, comparing $\operatorname{im}P_i$ with
+$R\operatorname{im}Q_j$. At equal dimensions the spaces must coincide.
+\end{proposition}
+\begin{proof}
+The overlap is the sum over an orthonormal basis of the smaller space
+of squared projection lengths onto the larger one. Each is at most one,
+with equality exactly for vectors in the larger space. Expansion gives
+$c\tr G-\sum_k w_k S_k(R)$ for the energy. Sending the ordered site
+eigenbasis to the ordered Laplacian eigenbasis makes all the overlaps
+$M_k$ simultaneously and gives energy $B$. Subtraction proves the
+identity and positivity of the weights gives the equality condition.
+\end{proof}
+
+\topic{General dissimilarities.}
+For a symmetric hollow matrix $D$ use $G_0=-JDJ/2$. Since
+$G_{0,bb}+G_{0,yy}-2G_{0,by}=D_{by}$, the energy identity applies
+with $D$ in place of squared distances. Choose $\eta\ge0$ so that
+$G=G_0+\eta J$ is positive semidefinite. This adds $\eta\tr L$ to every
+energy, including the relaxed minimum. Subtract the shift from a certified
+lower bound. Signed connections and disconnected graphs require no change.
+The formulation concerns pair costs $C_{ax}D_{by}$.
+
+\topic{A stability consequence.}
+If $E(\pi)\le B+\epsilon$, each discrepancy is at most $\epsilon/w_k$.
+At a common cut $i=j$ this gives
+$\|P_i-\Pi Q_i\Pi\T\|_F^2\le2\epsilon/w_{(i,i)}$
+by expanding the square.
+
+\newpage
+\head{3\quad Which discrepancies can rows certify?}
+Choose real $t_k\le w_k$. Write $P_k,Q_k$ for the projectors of a pair.
+Fix a matrix $A$ with zero column sums and allow real site prices $h_y$.
+Define
+\[
+ D_{abxy}=\sum_k t_k P_k(a,x)Q_k(b,y)+A_{ax}h_y .
+\]
+The price term sums to zero at every permutation, since each column $x$
+uses the same site $\pi(x)$ in every row. Setting $h=0$ gives the
+unpriced bound.
+
+\begin{theorem}\label{thm:dual}
+Suppose real potentials $u_{abx},v_{aby},r_a,s_b$ satisfy
+\begin{align*}
+ u_{abx}+v_{aby}&\ge D_{abxy}
+       &&\text{whenever } (x=a)\Longleftrightarrow(y=b),\\
+ r_a+s_b&\ge\sum_xu_{abx}+\sum_yv_{aby} &&\text{for all }a,b .
+\end{align*}
+Every placement then satisfies
+\[
+ \boxed{\displaystyle E(\pi)\ \ge\
+ B+\sum_k t_k M_k-\sum_a r_a-\sum_b s_b .}
+\]
+For fixed $t,h$, the smallest total outer potential is
+\[
+ U(t,h)=\max_\sigma\sum_a
+    \max_{\tau_a:\ \tau_a(a)=\sigma(a)}
+      \sum_x D_{a,\sigma(a),x,\tau_a(x)}
+\]
+where $\sigma$ and every $\tau_a$ are permutations.
+\end{theorem}
+\begin{proof}
+By Proposition \ref{prop:slack}, replacing $w_k$ by $t_k$ in the excess
+can only decrease it. The sum $\sum_k t_k S_k(\Pi)$ equals
+$\sum_{a,x}D_{a,\pi(a),x,\pi(x)}$. Apply the inner inequalities and sum
+over $x$, then apply the outer ones and sum over $a$. Each right potential
+is counted once in its assignment. This proves the certificate.
+
+For each $a,b$ the inner problem is a maximum weight assignment with the
+edge $(a,b)$ forced. Its feasible edges are exactly those in the first
+inequality. The bipartite assignment polytope is integral, so linear
+programming duality attains the inner maximum in its price sum. The
+inner choices of potentials are independent. Applying the same duality
+to the outer assignment on these sums gives $U(t,h)$.
+\end{proof}
+
+\topic{Computation.}
+Maximizing the boxed expression jointly over $t,h,u,v,r,s$ is a linear
+program with $O(n^4)$ constraints for the spectral pairs above. This
+size refers to supplied spectral data. Computing exact eigenprojectors
+from rational input can involve algebraic numbers.
+
+\newpage
+\head{4\quad The role of fractional weights}
+\topic{Endpoints.}
+Take $h=0$. The choice $t=0$ certifies $B$. At $t=w$ the entry
+tensor is $(cJ_{ax}-L_{ax})G_{by}$. In a local assignment marked
+$a\mapsto b$, the $J$ term contributes $cG_{bb}$ because $G$ is
+centred and $\tau_a(a)=b$. Summing gives $c\tr G$ for every outer
+assignment. Using $B+\sum_k w_kM_k=c\tr G$, the bound becomes
+\[
+ \min_\sigma\sum_a\min_{\tau_a:\ \tau_a(a)=\sigma(a)}
+        \sum_x L_{ax}G_{\sigma(a),\tau_a(x)} .
+\]
+This is the Gilmore–Lawler bound in the $L,G$ representation
+\cite[p.\ 29]{Anst}. A reformulation of the costs can change that bound.
+Optimizing $t$ dominates both endpoints in these coordinates.
+
+\topic{What the linear program imposes.}
+Call a tuple $z=(\sigma,(\tau_a)_a)$ as in Theorem \ref{thm:dual}
+a local choice, and write
+\[
+ S_k(z)=\sum_{a,x}P_k(a,x)Q_k(\sigma(a),\tau_a(x)),\quad
+ d_k(z)=M_k-S_k(z),\quad
+ f_y(z)=\sum_{a,x:\ \tau_a(x)=y} A_{ax}.
+\]
+Unlike the discrepancy for a genuine permutation, $d_k(z)$ can be
+negative. The best certified gain above $B$ is
+\begin{equation}\label{eq:mixture}
+ \min_{\rho}\ \sum_k w_k\,\mathbb E_\rho d_k
+ \quad\text{subject to}\quad
+ \mathbb E_\rho d_k\ge0\ (\text{all }k),\quad
+ \mathbb E_\rho f=0 ,
+\end{equation}
+where $\rho$ ranges over probability distributions on local choices.
+For $h=0$ simply omit the condition on $f$.
+
+\begin{proof}
+A common permutation gives a feasible distribution. Apply linear
+programming duality to this finite, bounded minimization. Nonnegative
+multipliers $w_k-t_k$ for the inequalities and unrestricted multipliers
+$h_y$ for the equalities give the Lagrangian
+$\mathbb E_\rho(t\cdot d-h\cdot f)$. Minimizing over the simplex selects
+a single local choice and gives $t\cdot M-U(t,h)$, as required.
+\end{proof}
+
+\topic{Variants.}
+Restricting $0\le t_k\le w_k$ replaces the discrepancy constraints in
+\eqref{eq:mixture} by the objective
+$\sum_k w_k\max(0,\mathbb E_\rho d_k)$ with the same price constraint.
+Indeed, minimize $\sum_k w_k e_k$ subject to
+$e_k\ge0$ and $e_k\ge\mathbb E_\rho d_k$. Dualizing the latter gives
+precisely that interval. With unrestricted lower endpoints one can
+append projector pairs of weight zero. Each imposes an additional
+valid inequality in \eqref{eq:mixture}.
+
+\newpage
+\head{5\quad Exact recovery of a spectral gap}
+Let $n$ be even, $u$ a unit vector of balanced signs $\pm1/\sqrt n$ and
+\[
+ L=J-a uu\T,\qquad 0<a<1.
+\]
+Every off-diagonal entry is negative. Thus the graph is complete with
+positive weights. For any centred site Gram matrix $G$ the energy is
+$\tr G-a\,u\T\Pi G\Pi\T u$. Relative to a marked site $b$, a local
+assignment can realize any $s\in\{-1,1\}^n$ with $\sum_y s_y=0$ and
+$s_b=1$. Give sign $+1$ to sites occupied by vertices with the marked
+vertex's sign. For a term $uu\T$ paired with $Q$, the row overlap is
+$\sum_y Q_{by}s_y/n$. The choices depend only on $b$ and each site
+occurs once. In a genuine assignment there is a common balanced vector
+$z$ with $s_y=z_b z_y$ in row $b$.
+
+\begin{proposition}\label{prop:family}
+Let $4\mid n$, $n\ge8$. Take a balanced unit sign vector $v$ with
+$v_1=v_2$, put $w=(e_1-e_2)/\sqrt2$ and let $G=ww\T+J-vv\T$.
+The projected minimum is $B=n-1-2a$. The Gilmore–Lawler bound is
+$B+2a/n$. Keeping just the rank one site projector in Theorem
+\ref{thm:dual} gives the exact discrete minimum $B+a(1-2/n)$.
+\end{proposition}
+\begin{proof}
+The site projectors are $ww\T$ and $J-vv\T$, each paired with $uu\T$
+at weight $a$. Their ranks are $1$ and $n-2$, since $w\perp v$.
+The sites are distinct, as the squared distance from $J-vv\T$ alone
+is at least $2-4/n$. The first overlap has maximum $2/n$ even with
+independent rows. Only rows 1 and 2 contribute, at most $1/n$ each.
+Opposite signs at these sites attain both contributions. Choose $z$
+balanced within each sign class of $v$, with $z_1=-z_2$. This is possible
+since both classes have even size. It attains the first maximum and,
+by $z\perp v$, has zero discrepancy for the second pair.
+
+For the full row bound, the second discrepancy in row $b$ is
+$v_b\sum_y v_y s_y/n$. The signs of $s$ must agree with those of
+$v_b v_y$ at $b$ and at least one site in the opposite class, by
+balance. Its minimum is therefore $(4-n)/n^2$, reached by choosing
+exactly those agreements. For $b=1,2$ this makes the first sites
+opposite. Thus all local minima occur together, giving total discrepancy
+$1-2/n+(4-n)/n=2/n$ in units of $a$.
+\end{proof}
+
+\newpage
+\head{6\quad A strict advantage for a fractional choice}
+For $n=4$ keep the Laplacian of Section 5. Set
+\[
+ w=(-1,-1,0,2)\T/\sqrt6,\qquad v=(3,-1,-3,1)\T/\sqrt{20},
+ \qquad G=ww\T+J-vv\T .
+\]
+Here $w,v$ are orthonormal in $H$, so the site eigenvalues are
+$2,1,0$ and $B=3-2a$. Write $t=(ax,ay)$ for the rank one and rank
+two terms, respectively. The following gains are measured above $B$
+in units of $a$.
+
+\begin{proposition}\label{prop:fraction}
+Without site prices the best gain for $x,y\le1$ is $13/36$, attained
+at $(1,5/9)$. Binary choices have gain at most $1/3$.
+\end{proposition}
+\begin{proof}
+In row $b$, choose the unique other site $p$ of the same sign. The row
+contribution to the gain, splitting each ceiling equally, is
+\[
+ x/4-x w_b(w_b+w_p)/2+y v_b(v_b+v_p)/2 .
+\]
+For $x,y\ge0$ the minima over $p\ne b$ are as follows.
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+Site & Minimum & Candidate partners $p$\\
+\midrule
+1 & $\min(x/12+3y/20,x/6)$ & $2,3$\\
+2 & $x/12-y/20$ & $1$\\
+3 & $x/4$ & $1$\\
+4 & $-x/12-y/20$ & $3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hence the gain is
+\[
+ \min\{x/3+y/20,\ 5x/12-y/10\}.
+\]
+Each expression comes from a feasible local choice, so each remains
+an upper bound even for signed $x,y$. Their weighted average with
+weights $2/3,1/3$ is $13x/36\le13/36$. The intersection at $x=1$ gives
+the stated optimizer. At $(0,0),(0,1),(1,0),(1,1)$ the values are
+$0,-1/10,1/3,19/60$.
+\end{proof}
+
+\topic{The discrete optimum.}
+Choose the sign class containing site 1 to be $\{1,p\}$.
+The normalized excess is $1-(w_1+w_p)^2+(v_1+v_p)^2$.
+For $p=2,3,4$ this gives $8/15,5/6,49/30$ respectively. The next
+section recovers the minimum by pricing sites.
+
+\newpage
+\head{7\quad Site prices for balanced placements}
+Take $t_k=w_k$ for every pair and $A=a uu\T$ in
+Theorem \ref{thm:dual}. In this section $u$ and $L$ are as in Section 5.
+The row score to maximize, divided by $a$, is
+$\sum_y(G_{by}+h_y)s_y/n$. Prices enforce consistency between rows
+without specifying an entire permutation.
+
+\begin{proposition}\label{prop:small}
+For arbitrary centred $G=YY\T$ on four sites, optimizing the site
+prices with all weights gives the exact minimum.
+\end{proposition}
+\begin{proof}
+For even $n$, write $s_y=2X_{by}-1$ in row $b$.
+Each row of $X$ has entries in $\{0,1\}$, a one on the diagonal and
+sum $n/2$. Taking its convex hull permits $0\le X_{by}\le1$ with those
+same equalities. Indeed any fractional row has at least two fractional
+entries, allowing opposite perturbations. The row choices are independent.
+Minimizing the maximum total score over $h$ imposes
+$\sum_b(2X_{by}-1)=0$ for each $y$, by linear programming duality.
+Feasibility follows from any balanced placement. Thus the maximum score
+at optimal prices equals
+\[
+ \max_X \frac1n\sum_{b,y}G_{by}(2X_{by}-1)
+\]
+with the column sums of $X$ also $n/2$.
+
+At $n=4$, $X-I$ is doubly stochastic with zero diagonal, hence a
+convex combination of derangements. A derangement consists of disjoint
+transpositions or a cycle of length four. For symmetric costs the latter
+has the average score of the two alternating perfect matchings, each
+taken in both directions. A maximizing matching therefore exists.
+Its pairs are exactly the sign classes of a genuine placement.
+\end{proof}
+
+\topic{An explicit certificate.}
+In Section 6 take $h=(-1/3,0,-1/3,0)\T$. Among $p\ne b$ the entry
+$G_{bp}+h_p$ is maximal at the partner of $b$ in $(1,2),(3,4)$, by
+direct substitution. The marked assignments can all use this partition.
+Consequently the price correction yields the full gain $8/15$.
+The files \texttt{checks/assignment.py} and \texttt{checks/verify.py}
+compute matching potentials, check feasibility and tightness, and
+compare with balanced sign enumeration using rational arithmetic.
+
+\newpage
+\head{8\quad Scope and sources}
+The projected relaxation solves Hall's question about the relation
+between the models. It need not recover an assignment. Proposition
+\ref{prop:slack} characterizes the exceptional case when a permutation
+attains the relaxation. Theorem \ref{thm:dual} gives a lower bound even
+when the assignment optimum is strictly larger. The comparison in
+Section 4 concerns the specified projected and row bounds. It does not
+order the certificate against stronger lifted relaxations or bounds
+obtained by optimizing other cost transformations.
+
+\topic{Proof checking.}
+The Lean project treats finite sums. It proves the energy identity,
+the overlap inequality, weak duality at both assignment levels and
+the priced discrepancy bound. For the unpriced placement bound it
+takes a decomposition of $(cJ-L)_{ax}G_{by}$ into projector products
+as input. The spectral construction, equality conditions, optimization
+arguments and examples use the proofs in this manuscript.
+The accompanying report identifies the individual declarations.
+
+\begin{thebibliography}{9}
+\bibitem{Hall}
+K. M. Hall.
+An $r$-dimensional quadratic placement algorithm.
+\emph{Management Science} 17 (1970), 219–229.
+\doi{10.1287/mnsc.17.3.219}.
+
+\bibitem{HRW}
+S. W. Hadley, F. Rendl and H. Wolkowicz.
+A new lower bound via projection for the quadratic assignment problem.
+\emph{Mathematics of Operations Research} 17 (1992), 727–739.
+\doi{10.1287/moor.17.3.727}.
+
+\bibitem{GP}
+A. George and A. Pothen.
+An analysis of spectral envelope reduction via quadratic assignment problems.
+\emph{SIAM Journal on Matrix Analysis and Applications} 18 (1997), 706–732.
+\doi{10.1137/S089547989427470X}.
+
+\bibitem{Anst}
+K. M. Anstreicher.
+Recent advances in the solution of quadratic assignment problems.
+\emph{Mathematical Programming} 97 (2003), 27–42.
+\doi{10.1007/s10107-003-0437-z}.
+\end{thebibliography}
+\end{document}
