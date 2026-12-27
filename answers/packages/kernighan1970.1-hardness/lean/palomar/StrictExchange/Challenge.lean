@@ -20,6 +20,11 @@ simple graph on N vertices and 3 ≤ h ≤ N, there is an encoding on
 in bijection with the h-cliques. The incumbent is strictly optimal
 on every proper subcollection. Each improvement gains two ordered
 units and has a unique nearest labeling with h departures per block.
+
+A contact permutation admits an exact simulation by a simple cubic
+bipartite graph. Balanced split assignments lose at least two
+undirected edges. For k ≥ 3 there is a connected cubic bipartite
+encoding with one undirected edge of gain.
 -/
 
 @[expose] public section
@@ -100,7 +105,7 @@ abbrev Fiber (X P : Type) := X × Site P
 
 def factor (P : Type) [Fintype P] : ℕ := Fintype.card (Site P)
 
-variable {X P B : Type}
+variable {P : Type}
 
 def whole (P : Type) (x : X → B) : Fiber X P → B := x ∘ Prod.fst
 
@@ -112,7 +117,6 @@ def Supported (y : Fiber X P → B) (z : X → B) : Prop :=
 def CutMatching (G : SimpleGraph X) (x : X → B) : Prop :=
   ∀ u v w, G.Adj u v → G.Adj u w → x u ≠ x v → x u ≠ x w → v = w
 
-variable [Fintype X]
 
 /-- Every vertex has degree three, and adjacent vertices have opposite colors. -/
 def CubicBipartite (G : SimpleGraph X) : Prop :=
@@ -165,13 +169,47 @@ theorem profile [Fintype X] [Fintype B]
     {S : Finset V} (wit : Witness H h S) :
     distance x (route S) = (Fintype.card B : ℤ) * r := by sorry
 
-variable {P : Type}
+open scoped Classical
+
+variable {P T : Type}
 
 theorem simulate [Fintype X] [Fintype P] (π : Equiv.Perm (X × P)) :
     ∃ L : SimpleGraph (Fiber X P), Simulation π L := by sorry
 
+theorem bisection_cost [Fintype X] (G : SimpleGraph X)
+    (deg : ∀ u, #(univ.filter (G.Adj u)) = 3)
+    (x : X → Bool) {n : ℕ} (bal : Balanced x n) :
+    ∃ t : ℤ, cost G x = 6 * (n : ℤ) - 4 * t := by sorry
+
+theorem matched_swap [Fintype X] (G : SimpleGraph X)
+    (deg : ∀ u, #(univ.filter (G.Adj u)) = 3) (x : X → Bool)
+    (matchCut : CutMatching G x) (cut : 4 ≤ cost G x) :
+    ∃ u v, x u ≠ x v ∧ ¬G.Adj u v ∧ cost G (x ∘ Equiv.swap u v) = cost G x + 4 := by sorry
+
+theorem sharp_rounding :
+    ∃ π : Equiv.Perm (Bool × Unit), ∀ L, Simulation π L →
+      ∃ y : Fiber Bool Unit → Bool, Balanced y (1 * factor Unit) ∧ Mixed y ∧
+        ∀ z : Bool → Bool, Balanced z 1 → cost L y = 2 * wireCost π z + 4 := by sorry
+
+theorem connected_union {G : SimpleGraph X} {L : SimpleGraph (X × T)}
+    (groups : Joined L Prod.fst)
+    (bridges : ∀ u v, G.Adj u v → ∃ i j, L.Adj (u,i) (v,j))
+    (S : Set X) (conn : (G.induce S).Connected) :
+    (L.induce {p | p.1 ∈ S}).Connected := by sorry
+
+theorem recover [Fintype X] [Fintype P] [Fintype B] {π : Equiv.Perm (X × P)} {L : SimpleGraph (Fiber X P)} {n : ℕ}
+    (sim : Simulation π L) (x : X → B)
+    (lower : ∀ z : X → B, Balanced z n → wireCost π x - 1 ≤ wireCost π z)
+    (y : Fiber X P → B) :
+    (Balanced y (n * factor P) ∧ cost L y ≤ cost L (whole P x)) ↔
+    ∃ z, Balanced z n ∧ wireCost π z ≤ wireCost π x ∧ y = whole P z := by sorry
+
+theorem dimensions (V : Type) [Fintype V] (k : ℕ) :
+    Fintype.card (Board V k) = 16*k*Fintype.card V ∧
+    factor (Option (Board V k)) = 200 * (16*k*Fintype.card V+2)^2 := by sorry
+
 theorem cubic_encode [Fintype V] (H : SimpleGraph V) {k h : ℕ} (hk : 3 ≤ k) (hh : 3 ≤ h)
-    (le : h ≤ Fintype.card V) (big : 5 ≤ Fintype.card V) :
+    (le : h ≤ Fintype.card V) :
     ∃ (G : SimpleGraph (LargeBoard V k)) (x : LargeBoard V k → Fin k)
       (route : Finset V → LargeBoard V k → Fin k),
       G.Connected ∧ CubicBipartite G ∧ Joined G x ∧ CutMatching G x ∧

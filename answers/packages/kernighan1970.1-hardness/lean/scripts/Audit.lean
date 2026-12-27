@@ -7,25 +7,53 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all StrictExchange.AnchorLoss
 import all StrictExchange.Arena
+import all StrictExchange.Averages
 import all StrictExchange.Boundary
 import all StrictExchange.Canonical
 import all StrictExchange.Capacity
+import all StrictExchange.Cells
 import all StrictExchange.Centres
 import all StrictExchange.Classification
+import all StrictExchange.Collisions
+import all StrictExchange.Color
 import all StrictExchange.Contacts
 import all StrictExchange.Counts
 import all StrictExchange.Credit
+import all StrictExchange.Cross
+import all StrictExchange.Cubic
 import all StrictExchange.Cycle
+import all StrictExchange.Decompose
 import all StrictExchange.Defect
 import all StrictExchange.Defs
 import all StrictExchange.Distances
 import all StrictExchange.Encoding
 import all StrictExchange.Flow
+import all StrictExchange.Frequencies
+import all StrictExchange.Grid
+import all StrictExchange.Groups
+import all StrictExchange.Hall
+import all StrictExchange.Incidence
 import all StrictExchange.Majorities
+import all StrictExchange.Margin
+import all StrictExchange.Parity
+import all StrictExchange.Ports
+import all StrictExchange.Recovery
 import all StrictExchange.Rigidity
+import all StrictExchange.Ring
+import all StrictExchange.Roll
+import all StrictExchange.Rounding
+import all StrictExchange.Sharp
+import all StrictExchange.Simulation
 import all StrictExchange.Solution
 import all StrictExchange.Split
+import all StrictExchange.Surface
 import all StrictExchange.Tally
+import all StrictExchange.Tip
+import all StrictExchange.Transport
+import all StrictExchange.Transposition
+import all StrictExchange.Triangle
+import all StrictExchange.Unions
+import all StrictExchange.Whole
 
 open Lean Elab Command
 
@@ -34,28 +62,57 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``StrictExchange.profile),
-   ("Lemma 2", ``StrictExchange.Design.centres),
-   ("Lemma 3", ``StrictExchange.align),
-   ("Lemma 4", ``StrictExchange.anchor_loss),
-   ("Lemma 5", ``StrictExchange.Design.contacts),
-   ("Lemma 6", ``StrictExchange.Design.split_gain),
-   ("Lemma 7", ``StrictExchange.Design.tally_credit),
-   ("Lemma 8", ``StrictExchange.Design.capacity),
-   ("Lemma 9", ``StrictExchange.Design.pair_count),
-   ("Lemma 10", ``StrictExchange.Design.boundary),
-   ("Lemma 11", ``StrictExchange.Design.penalty),
-   ("Lemma 12", ``StrictExchange.Design.rigid),
-   ("Lemma 13", ``StrictExchange.Design.exact_gain),
-   ("Lemma 14", ``StrictExchange.Design.load_flow),
-   ("Lemma 15", ``StrictExchange.Design.realizes),
-   ("Theorem 16", ``StrictExchange.Design.classify),
-   ("Lemma 17", ``StrictExchange.nearest),
-   ("Theorem 18", ``StrictExchange.encode)]
+  [("lem:profile", ``StrictExchange.profile),
+   ("lem:centres", ``StrictExchange.Design.centres),
+   ("lem:align", ``StrictExchange.align),
+   ("lem:anchor", ``StrictExchange.anchor_loss),
+   ("lem:contacts", ``StrictExchange.Design.contacts),
+   ("lem:split", ``StrictExchange.Design.split_gain),
+   ("lem:tally", ``StrictExchange.Design.tally_credit),
+   ("lem:capacity", ``StrictExchange.Design.capacity),
+   ("lem:holes", ``StrictExchange.Design.pair_count),
+   ("lem:boundary", ``StrictExchange.Design.boundary),
+   ("lem:penalty", ``StrictExchange.Design.penalty),
+   ("lem:rigidity", ``StrictExchange.Design.rigid),
+   ("lem:exact", ``StrictExchange.Design.exact_gain),
+   ("lem:flow", ``StrictExchange.Design.load_flow),
+   ("lem:canonical", ``StrictExchange.Design.realizes),
+   ("thm:classify", ``StrictExchange.Design.classify),
+   ("lem:nearest", ``StrictExchange.nearest),
+   ("thm:encode", ``StrictExchange.encode),
+   ("lem:round-one", ``StrictExchange.one_round),
+   ("lem:round-all", ``StrictExchange.decompose),
+   ("lem:two-splits", ``StrictExchange.split_count),
+   ("lem:transition", ``StrictExchange.cycle_cost),
+   ("lem:paths", ``StrictExchange.total_charge),
+   ("lem:margin", ``StrictExchange.site_margin),
+   ("thm:rounding", ``StrictExchange.rounded),
+   ("lem:lift-cost", ``StrictExchange.lift_cost),
+   ("thm:simulation", ``StrictExchange.simulate),
+   ("lem:bisection", ``StrictExchange.bisection_cost),
+   ("lem:swap", ``StrictExchange.matched_swap),
+   ("thm:sharp-round", ``StrictExchange.sharp_rounding),
+   ("lem:collision", ``StrictExchange.Design.collision_penalty),
+   ("lem:near-fixed", ``StrictExchange.Design.near_fixed),
+   ("lem:ports", ``StrictExchange.turn_cost),
+   ("lem:charge", ``StrictExchange.Design.wire_gain),
+   ("lem:wire-class", ``StrictExchange.Design.wire_decode),
+   ("lem:union", ``StrictExchange.connected_union),
+   ("thm:recover", ``StrictExchange.recover),
+   ("lem:dimensions", ``StrictExchange.dimensions),
+   ("thm:cubic", ``StrictExchange.cubic_encode)]
 
 meta def solutionResults : List Name :=
   [``StrictExchangeChallenge.encode,
-   ``StrictExchangeChallenge.profile]
+   ``StrictExchangeChallenge.profile,
+   ``StrictExchangeChallenge.simulate,
+   ``StrictExchangeChallenge.bisection_cost,
+   ``StrictExchangeChallenge.matched_swap,
+   ``StrictExchangeChallenge.sharp_rounding,
+   ``StrictExchangeChallenge.connected_union,
+   ``StrictExchangeChallenge.recover,
+   ``StrictExchangeChallenge.dimensions,
+   ``StrictExchangeChallenge.cubic_encode]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
