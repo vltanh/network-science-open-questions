@@ -31,17 +31,18 @@ theorem finish_mem (i : V) (l : List V) : finish i l ∈ i :: l := by
   | nil => simp [finish]
   | cons k l ih => exact List.mem_cons_of_mem i (ih k)
 
+theorem simple_self (i : V) : simple i i = {[]} := by
+  ext l
+  cases l with
+  | nil => simp [finish]
+  | cons k l =>
+    rw [mem_simple, List.nodup_cons, finish]
+    simp only [mem_singleton, reduceCtorEq, iff_false]
+    rintro ⟨⟨h, _⟩, e⟩
+    exact h (e ▸ finish_mem k l)
+
 theorem diagonal (A : Matrix V V R) (i : V) : paths A i i = 1 := by
-  have e : simple i i = {[]} := by
-    ext l
-    cases l with
-    | nil => simp [finish]
-    | cons k l =>
-      rw [mem_simple, List.nodup_cons, finish]
-      simp only [mem_singleton, reduceCtorEq, iff_false]
-      rintro ⟨⟨h, _⟩, e⟩
-      exact h (e ▸ finish_mem k l)
-  simp [paths, e, cost]
+  simp [paths, simple_self, cost]
 
 /-- Decompose a terminal list at its first vertex. See `lem:split`. -/
 theorem split (i j : V) (F : List V → R) :

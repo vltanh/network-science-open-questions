@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 All weights lie in a commutative ring. A path has no repeated vertex.
 A choice of acyclic marks yields a finite signed sum indexed by one
 row permutation and one terminal list per target. Auxiliary slots
-use disjoint marked arcs or stays. For marks covering an acyclic
+use marked chains or stays. For marks covering an acyclic
 support only the linking sum remains. On a directed circuit every
 nonempty minor is a power of the cycle factor times a linking sum
 on a line cut at any selected target.
@@ -66,7 +66,7 @@ def words (i j : V) : Finset (List V) :=
 /-- Vertices after the start in a simple directed path. -/
 def simple (i j : V) : Finset (List V) := (words i j).filter (fun l => i ∉ l)
 
-/-- Mason's finite path matrix, with the empty path on the diagonal. -/
+/-- The finite simple-path matrix, with the empty path on the diagonal. -/
 def paths (A : Matrix V V R) : Matrix V V R :=
   Matrix.of fun i j => ∑ l ∈ simple i j, cost A i l
 
@@ -128,7 +128,7 @@ def network (C : Matrix I J R) : Matrix (Layer I J) (Layer I J) R :=
     | .inl (.inr j), .inl (.inl i) => C i j
     | _, _ => 0
 
-/-- A family of disjoint simple paths along nonzero arcs. -/
+/-- A family of disjoint simple paths with nonzero weight products. -/
 def Routing {K : Type} (A : Matrix V V R) (s t : K → V) (l : K → List V) : Prop :=
   (∀ k, l k ∈ simple (s k) (t k) ∧ cost A (s k) (l k) ≠ 0) ∧
   ∀ a b, a ≠ b → ∀ x ∈ s a :: l a, x ∉ s b :: l b
