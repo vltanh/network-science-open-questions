@@ -60,13 +60,13 @@ def Balanced : Prop := ∀ e f, G.commute e = G.commute f
 /-- The circulation space, tested against all vertex potentials. -/
 def cycles : Submodule ℝ (E → ℝ) where
   carrier := {z | ∀ u, ∑ e, z e * G.grad u e = 0}
-  zero_mem' := by simp
-  add_mem' := by
-    intro a b ha hb u
-    simp only [Pi.add_apply, add_mul, sum_add_distrib, ha u, hb u, add_zero]
-  smul_mem' := by
-    intro r a ha u
-    simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← mul_sum, ha u, mul_zero]
+  zero_mem' := fun u => sum_eq_zero fun e _ => zero_mul (G.grad u e)
+  add_mem' := fun {a b} ha hb u =>
+    (sum_congr rfl fun e _ => add_mul (a e) (b e) (G.grad u e)).trans
+      (sum_add_distrib.trans ((congrArg₂ (· + ·) (ha u) (hb u)).trans (zero_add _)))
+  smul_mem' := fun r {a} ha u =>
+    (sum_congr rfl fun e _ => mul_assoc r (a e) (G.grad u e)).trans
+      ((mul_sum _ _ _).symm.trans ((congrArg (r * ·) (ha u)).trans (mul_zero _)))
 
 /-- Edges have the same signature if precisely the same circulations use them. -/
 def signature (e : E) : Set (E → ℝ) := {z | z ∈ G.cycles ∧ z e ≠ 0}
