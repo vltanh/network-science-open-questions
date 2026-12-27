@@ -93,6 +93,55 @@ structure Encoding (H : SimpleGraph V) (h n r : ℕ) (g : ℤ)
 abbrev Board (V : Type) [Fintype V] (k : ℕ) :=
   (Fin k × V) ⊕ (Fin k × Fin (15 * Fintype.card V))
 
+/-- A group has a horizontal and a vertical vertex at each grid point. -/
+abbrev Slot (P : Type) := Option P × Fin 10
+abbrev Site (P : Type) := Slot P × Slot P × Bool
+abbrev Fiber (X P : Type) := X × Site P
+
+def factor (P : Type) [Fintype P] : ℕ := Fintype.card (Site P)
+
+variable {X P B : Type}
+
+def whole (P : Type) (x : X → B) : Fiber X P → B := x ∘ Prod.fst
+
+def Mixed (y : Fiber X P → B) : Prop := ∃ u s t, y (u,s) ≠ y (u,t)
+
+def Supported (y : Fiber X P → B) (z : X → B) : Prop :=
+  ∀ u, ∃ s, y (u,s) = z u
+
+def CutMatching (G : SimpleGraph X) (x : X → B) : Prop :=
+  ∀ u v w, G.Adj u v → G.Adj u w → x u ≠ x v → x u ≠ x w → v = w
+
+variable [Fintype X]
+
+/-- Every vertex has degree three, and adjacent vertices have opposite colors. -/
+def CubicBipartite (G : SimpleGraph X) : Prop :=
+  (∀ u, #(univ.filter (G.Adj u)) = 3) ∧ ∃ χ : X → Bool, ∀ u v, G.Adj u v → χ u ≠ χ v
+
+variable [Fintype P]
+
+/-- Directed contacts have one source and one destination at each port.
+    Parallel contacts and contacts within a group are allowed. -/
+def wireCost (π : Equiv.Perm (X × P)) (z : X → B) : ℤ :=
+  ∑ a, bit (z a.1 ≠ z (π a).1)
+
+/-- Exact balanced simulation by a simple cubic bipartite graph.
+    Every split assignment admits a whole rounding saving two or
+    more undirected edges without introducing an absent label. -/
+structure Simulation (π : Equiv.Perm (X × P)) (L : SimpleGraph (Fiber X P)) : Prop where
+  cubic : CubicBipartite L
+  groups : Joined L Prod.fst
+  contacts : ∀ a, ∃ i j, L.Adj (a.1,i) ((π a).1,j)
+  matching : ∀ {B : Type} (z : X → B), CutMatching L (whole P z)
+  exact_cost : ∀ {B : Type} (z : X → B), cost L (whole P z) = 2 * wireCost π z
+  round : ∀ {B : Type} [Fintype B] {n : ℕ} (y : Fiber X P → B),
+    Balanced y (n * factor P) → Mixed y →
+    ∃ z, Balanced z n ∧ Supported y z ∧ 2 * wireCost π z + 4 ≤ cost L y
+
+/-- Use an extra port at each base vertex for a permutation of the base. -/
+abbrev LargeBoard (V : Type) [Fintype V] (k : ℕ) :=
+  Fiber (Board V k) (Option (Board V k))
+
 end StrictExchange
 -- END SHARED DEFINITIONS
 
@@ -115,5 +164,19 @@ theorem profile [Fintype X] [Fintype B]
     {route : Finset V → X → B} (code : Encoding H h n r g G x route)
     {S : Finset V} (wit : Witness H h S) :
     distance x (route S) = (Fintype.card B : ℤ) * r := by sorry
+
+variable {P : Type}
+
+theorem simulate [Fintype X] [Fintype P] (π : Equiv.Perm (X × P)) :
+    ∃ L : SimpleGraph (Fiber X P), Simulation π L := by sorry
+
+theorem cubic_encode [Fintype V] (H : SimpleGraph V) {k h : ℕ} (hk : 3 ≤ k) (hh : 3 ≤ h)
+    (le : h ≤ Fintype.card V) (big : 5 ≤ Fintype.card V) :
+    ∃ (G : SimpleGraph (LargeBoard V k)) (x : LargeBoard V k → Fin k)
+      (route : Finset V → LargeBoard V k → Fin k),
+      G.Connected ∧ CubicBipartite G ∧ Joined G x ∧ CutMatching G x ∧
+      (∀ S, Witness H h S → Joined G (route S) ∧ CutMatching G (route S)) ∧
+      Encoding H h (16 * Fintype.card V * factor (Option (Board V k)))
+        (h * factor (Option (Board V k))) 2 G x route := by sorry
 
 end StrictExchangeChallenge
