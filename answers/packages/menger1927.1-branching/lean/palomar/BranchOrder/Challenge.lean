@@ -134,4 +134,17 @@ theorem counterexample (n : ℕ) :
         (∀ K : Set X, IsCompact K → IsPreconnected K → K.Subsingleton) ∧
         ∀ x : X, ∀ k : ℕ, 0 < k → ¬ HasFan x k := by sorry
 
+theorem component_rims {X : Type} [TopologicalSpace X] [T3Space X]
+    (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n) (p : X) :
+    LocallyConnectedSpace (connectedComponent p) := by sorry
+
+theorem transfer {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
+    [SecondCountableTopology X]
+    (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
+    (p : X) (n : ℕ) (hp : At p n) (m : ℕ)
+    (small : ∀ O ∈ 𝓝 (⟨p, mem_connectedComponent⟩ : connectedComponent p),
+      ∃ U ⊆ O, IsOpen U ∧ (⟨p, mem_connectedComponent⟩ : connectedComponent p) ∈ U ∧
+        Nonempty (frontier U ↪ Fin m)) :
+    n ≤ m := by sorry
+
 end BranchOrderChallenge
