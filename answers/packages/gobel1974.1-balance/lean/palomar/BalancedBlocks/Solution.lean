@@ -1,6 +1,6 @@
 module
 
-public import BalancedBlocks.Main
+public import BalancedBlocks.Wheel
 
 public section
 open Finset
@@ -59,5 +59,13 @@ theorem classification (G : Net V E) [Nonempty V] [Nonempty E] (h : G.Connected)
       k ≤ (finrank ℝ G.cycles) ^ 2 ∧ finrank ℝ Z = finrank ℝ G.cycles ∧
       Template Z ∧ Shape Z w ∧ Produced G Z w := by
   exact BalancedBlocks.classification G h
+
+theorem wheel_obstruction (G : Net V E) [Nonempty V] [Nonempty E] (h : G.Connected)
+    (σ : Equiv.Perm C) (orbit : ∀ i j : C, ∃ k : ℕ, (⇑σ)^[k] i = j)
+    (next : ∀ i, σ i ≠ i) (second : ∀ i, σ (σ i) ≠ i)
+    (third : ∀ i, σ (σ (σ i)) ≠ i) (Z : Submodule ℝ ((Bool × C) → ℝ))
+    (pattern : ∀ z, z ∈ Z ↔ ∀ i, z (true, i) = z (false, i) - z (false, σ i))
+    (a : E → Bool × C) (s : E → ℝ) (D : Drawing G Z a s) : ¬ G.Balanced := by
+  exact BalancedBlocks.wheel_obstruction G h σ orbit next second third Z pattern a s D
 
 end BalancedBlocksChallenge

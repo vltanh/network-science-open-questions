@@ -14,11 +14,14 @@ import all BalancedBlocks.Isolation
 import all BalancedBlocks.Main
 import all BalancedBlocks.Projection
 import all BalancedBlocks.Rank
+import all BalancedBlocks.Recurrence
 import all BalancedBlocks.Shape
 import all BalancedBlocks.Signed
 import all BalancedBlocks.Solution
 import all BalancedBlocks.Trail
 import all BalancedBlocks.Walk
+import all BalancedBlocks.Wheel
+import all BalancedBlocks.WheelSpace
 
 open Lean Elab Command
 
@@ -36,7 +39,8 @@ meta def paperResults : List (String × Name) :=
    ("thm:isolation", ``BalancedBlocks.isolation),
    ("thm:compression", ``BalancedBlocks.compression),
    ("thm:generation", ``BalancedBlocks.generation),
-   ("thm:classification", ``BalancedBlocks.classification)]
+   ("thm:classification", ``BalancedBlocks.classification),
+   ("thm:wheel", ``BalancedBlocks.wheel_obstruction)]
 
 meta def solutionResults : List Name :=
   [``BalancedBlocksChallenge.hit_limit,
@@ -48,7 +52,8 @@ meta def solutionResults : List Name :=
    ``BalancedBlocksChallenge.size_bound,
    ``BalancedBlocksChallenge.finite_menu,
    ``BalancedBlocksChallenge.generation,
-   ``BalancedBlocksChallenge.classification]
+   ``BalancedBlocksChallenge.classification,
+   ``BalancedBlocksChallenge.wheel_obstruction]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
