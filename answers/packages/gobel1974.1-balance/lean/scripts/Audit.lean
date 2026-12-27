@@ -30,17 +30,17 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("thm:shape", ``BalancedBlocks.shape_unique),
-   ("thm:size", ``BalancedBlocks.size_bound),
-   ("thm:finite", ``BalancedBlocks.finite_menu),
-   ("thm:rank", ``BalancedBlocks.rank_formula),
-   ("thm:limit", ``BalancedBlocks.hit_limit),
-   ("thm:projection", ``BalancedBlocks.walk_projection),
-   ("thm:isolation", ``BalancedBlocks.isolation),
-   ("thm:compression", ``BalancedBlocks.compression),
-   ("thm:generation", ``BalancedBlocks.generation),
-   ("thm:classification", ``BalancedBlocks.classification),
-   ("thm:wheel", ``BalancedBlocks.wheel_obstruction)]
+  [("Theorem 1", ``BalancedBlocks.shape_unique),
+   ("Lemma 2", ``BalancedBlocks.size_bound),
+   ("Lemma 3", ``BalancedBlocks.finite_menu),
+   ("Lemma 4", ``BalancedBlocks.rank_formula),
+   ("Lemma 5", ``BalancedBlocks.hit_limit),
+   ("Theorem 6", ``BalancedBlocks.walk_projection),
+   ("Lemma 7", ``BalancedBlocks.isolation),
+   ("Lemma 8", ``BalancedBlocks.compression),
+   ("Theorem 9", ``BalancedBlocks.generation),
+   ("Theorem 10", ``BalancedBlocks.classification),
+   ("Theorem 11", ``BalancedBlocks.wheel_obstruction)]
 
 meta def solutionResults : List Name :=
   [``BalancedBlocksChallenge.hit_limit,
