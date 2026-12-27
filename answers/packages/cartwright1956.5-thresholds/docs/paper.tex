@@ -1,0 +1,1036 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.13in,vmargin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,graphicx}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\definecolor{redtie}{RGB}{175,52,31}
+\linespread{1.12}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={What thresholding misses in weighted structural balance}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf1}
+\newcommand{\C}{\mathcal C}
+\newcommand{\diff}{\smallsetminus}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\loss}{\operatorname{loss}}
+\newcommand{\unit}{\mathsf U}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+What thresholding misses in weighted structural balance\par}
+\vspace{9pt}
+\noindent
+A signed network can be divided into factions once, or divided afresh
+at each threshold of tie strength. How much can the second convention
+understate the minimum weight of misplaced ties? The sharp factor on
+a fixed unbalanced signing is the largest number of negative fundamental
+cycles through a common forest edge, with a floor of one. The maximum
+ranges over spanning forests. Equality of the costs for all strengths
+holds precisely when distinct negative cycles are edge-disjoint.
+An exchange argument gives the sharp factor for general constraint
+systems. A forest chosen in order of strength supplies a division and
+a verifiable lower bound without solving any threshold optimization.
+
+\head{1\quad A conflict between thresholds}
+Cartwright and Harary ask for a systematic treatment of varying relation
+strengths \cite[p.~292]{CH}. Weighted frustration gives one such treatment
+\cite{Z,L,T}. Give each edge $e=uv$ a sign $\sigma_e\in\{-1,1\}$ and a
+strength $w_e\ge0$. Zero means absence. A division $x$ assigns a sign
+to each vertex. An edge is misplaced if $x_u x_v\ne\sigma_e$. Write
+\[
+ F(w)=\min_x\sum_{e=uv}w_e\,\one\{x_ux_v\ne\sigma_e\},\qquad
+ L(w)=\int_0^\infty \delta(\{e:w_e\ge t\})\,dt ,
+\]
+where $\delta(S)$ is the minimum number misplaced in $S$. Each edge
+is counted once. Integrating the loss of any fixed division gives its
+weight, so $L(w)\le F(w)$.
+
+\begin{center}
+\begin{minipage}{.43\linewidth}\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(154,103)
+\color{teal}
+\put(17,50){\rotatebox{33.69007}{\rule{72.111pt}{1.05pt}}}\put(17,50){\rotatebox{-33.69007}{\rule{72.111pt}{1.05pt}}}
+\put(77,90){\rotatebox{-33.69007}{\rule{72.111pt}{1.05pt}}}\put(77,10){\rotatebox{33.69007}{\rule{72.111pt}{1.05pt}}}
+\color{redtie}\put(17,50){\rule{120pt}{1.5pt}}
+\put(77,60){\makebox(0,0){$-2$}}
+\color{teal}
+\put(36,76){\makebox(0,0){$+1$}}\put(118,76){\makebox(0,0){$+1$}}
+\put(36,24){\makebox(0,0){$+1$}}\put(118,24){\makebox(0,0){$+1$}}
+\color{ink}
+\put(17,50){\makebox(0,0){\large$\bullet$}}\put(137,50){\makebox(0,0){\large$\bullet$}}
+\put(77,90){\makebox(0,0){\large$\bullet$}}\put(77,10){\makebox(0,0){\large$\bullet$}}
+\put(4,50){\makebox(0,0){$s$}}\put(150,50){\makebox(0,0){$t$}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}{.53\linewidth}
+\textbf{\color{ink}The diamond.}
+At unit threshold the best division keeps $s,t$ together, misplacing
+only $st$. Above one the negative tie can stand alone. Thus $L=1$.
+Keeping $s,t$ together costs two. Separating them breaks a positive tie
+on each outer path, so $F=2$.
+\end{minipage}
+\end{center}
+\noindent
+The same tension occurs when a strong tie competes with many weak
+paths. The relevant statistic counts cycles that one change to a forest
+can repair simultaneously. It can be much smaller than the total number
+of negative cycles.
+
+\newpage
+\head{2\quad Constraints and their strength layers}
+Let $E$ be finite. Each state $x$ in a nonempty set $X$ satisfies
+$K_x\subseteq E$. A set is \emph{feasible} if it is contained in some $K_x$.
+Thus every subset of a feasible set is feasible. Conversely a nonempty
+hereditary family arises by using its members as states. There are only
+finitely many distinct $K_x$, even when $X$ is infinite. All minima over
+states below are attained. Define
+\[
+ \delta(S)=\min_x\card{S\diff K_x},\qquad
+ F(w)=\min_x \sum_{e\notin K_x}w_e .
+\]
+A repair of $S$ deletes a set leaving a feasible remainder. Minimality
+of a repair means inclusion-minimality. Its complement in $S$ is a
+maximal feasible subset of $S$. Such subsets exist by finite extension,
+and each is exactly $S\cap K_x$ for any state satisfying it.
+
+\topic{Layer representation}
+Let $\C$ be a chain of subsets of $E$ ordered by inclusion. Give $S\in\C$
+a width $a_S\ge0$. Put
+\[
+ w_e=\sum_{S\in\C:e\in S}a_S,\qquad
+ \loss_a(x)=\sum_{S\in\C}a_S\card{S\diff K_x},\qquad
+ L=\sum_{S\in\C}a_S\delta(S).
+\]
+Stack the layers from largest set to smallest. Up to interval endpoints,
+each $e$ occurs from height zero to $w_e$. Thus $L=L(w)$, including
+when sets are empty or widths vanish. All subsequent statements about
+every weighting can equivalently be read over every such chain and
+choice of widths.
+
+\begin{lemma}\label{lem:calibration}
+Every nonnegative $w$ has a representation by nonempty layers of
+positive width contained in its support. The support itself occurs if
+nonempty.
+\end{lemma}
+\begin{proof}
+For empty support use the empty chain. Otherwise take the least positive
+strength as width on the support and subtract it there. The remaining
+support is strictly smaller. Apply induction and place the original
+support below those layers. Each edge recovers its prescribed strength.
+\end{proof}
+
+\begin{lemma}\label{lem:layers}
+For any widths, $\loss_a(x)=\sum_{e\notin K_x}w_e$.
+\end{lemma}
+\begin{proof}
+Sum $a_S$ over pairs $(S,e)$ with $e\in S\diff K_x$, first by layer
+and then by edge.
+\end{proof}
+
+\begin{lemma}\label{lem:area}
+For nonnegative widths, $L\le F$. This inequality holds for arbitrary
+layer families if $F$ denotes the minimum layer loss.
+\end{lemma}
+\begin{proof}
+At each layer $\delta(S)\le\card{S\diff K_x}$. Multiply by the width,
+sum and minimize.
+\end{proof}
+\noindent
+Hence equality for a particular weighting requires and suffices that
+one state minimize the disagreement count on every positive-width layer.
+
+\newpage
+\head{3\quad What a single deletion can buy}
+For an integer $k\ge1$, let $\unit_k$ mean that on every restriction $S$
+for which deleting one element suffices, every minimal repair has size at
+most $k$. Write $S-e$ for erasure and $S+e$ for insertion, allowing $e$
+to be absent or present respectively.
+
+Mestre's $k$-extendibility condition \cite{M} asks that whenever
+$A\subseteq B$ are feasible, $e\notin B$ and $A+e$ is feasible, some
+$D\subseteq B\diff A$ of size at most $k$ makes $(B\diff D)+e$ feasible.
+Bérczi et al. use the same local obstruction in their characterization
+by contractions \cite[Definition~15 and Theorem~15]{B}. Their witness
+protects the elements that must survive insertion. Here the quantity
+to estimate is the cost of the elements discarded.
+
+\begin{theorem}\label{thm:unit}
+For $k\ge1$, $\unit_k$ is equivalent to $k$-extendibility.
+\end{theorem}
+\begin{proof}
+Assume $\unit_k$. Extend $A+e$ to a maximal feasible subset of $B+e$.
+The omitted elements are in $B\diff A$ and number at most $k$, since
+erasing $e$ suffices.
+
+Conversely let $J$ be maximal feasible in $S$, with $S-e$ feasible.
+If $e\notin J$, maximality gives $J=S-e$. Otherwise insert $e$ into
+$S-e$ while protecting $J-e$. The result contains $J$ and therefore
+equals $J$. At most $k$ elements have been omitted.
+\end{proof}
+
+\begin{lemma}\label{lem:difference}
+Under $k$-extendibility, if $J$ is maximal feasible in $S$ and
+$B\subseteq S$ is feasible, then
+$\card{B\diff J}\le k\card{J\diff B}$.
+\end{lemma}
+\begin{proof}
+Induct on $\card{J\diff B}$. If $J\subseteq B$, maximality gives
+$B=J$. Otherwise choose $e\in J\diff B$ and insert it into $B$
+protecting $B\cap J$. This is possible because $(B\cap J)+e\subseteq J$.
+The feasible result $B'$ has
+\[
+ \card{J\diff B'}=\card{J\diff B}-1,\qquad
+ \card{B\diff J}\le \card{B'\diff J}+k .
+\]
+Apply the induction hypothesis to $B'$.
+\end{proof}
+
+\begin{corollary}\label{cor:rejection}
+Under $k$-extendibility with $k\ge1$, every maximal feasible $J$ in $S$
+and feasible $B\subseteq S$ satisfy
+$\card{S\diff J}\le k\card{S\diff B}$. In particular
+$\card{S\diff J}\le k\delta(S)$.
+\end{corollary}
+\begin{proof}
+Add $\card{S\diff(B\cup J)}$ on the left of Lemma~\ref{lem:difference}
+and $k$ times this quantity on the right. Then choose $B$ of maximum
+cardinality.
+\end{proof}
+
+\newpage
+\head{4\quad A division that survives recalibration}
+For an arbitrary system, a single state may fail to minimize the number
+of disagreements on every layer. Inclusion-maximal agreement on every
+layer is always possible.
+
+\begin{lemma}\label{lem:nested}
+Every chain $\C$ admits a state $x$ for which $S\cap K_x$ is maximal
+feasible in $S$ for every $S\in\C$.
+\end{lemma}
+\begin{proof}
+Take any state for an empty chain. Otherwise remove the largest set $S$
+and take a state $x$ given by induction. Extend $S\cap K_x$ to a maximal
+feasible subset of $S$, realized by $y$. On each smaller layer $T$,
+$T\cap K_y$ contains $T\cap K_x$. Maximality there forces equality.
+\end{proof}
+
+\begin{theorem}\label{thm:chain}
+If $\unit_k$ holds, every chain admits one $x$ with
+\[
+ \card{S\diff K_x}\le k\delta(S)\quad(S\in\C),\qquad
+ \loss_a(x)\le kL
+\]
+for every nonnegative choice of widths on that chain.
+\end{theorem}
+\begin{proof}
+Take the state of Lemma~\ref{lem:nested}. Apply Theorem~\ref{thm:unit}
+and Corollary~\ref{cor:rejection} on each restriction to its realized
+maximal feasible set. Multiply the inequalities by the widths and sum.
+\end{proof}
+
+\begin{theorem}\label{thm:factor}
+If $\unit_k$ holds, then $L(w)\le F(w)\le kL(w)$ for every nonnegative
+weighting.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:area} supplies the lower bound. Minimize the loss in
+Theorem~\ref{thm:chain} for the upper bound.
+\end{proof}
+
+\begin{proposition}\label{prop:cap}
+Suppose a layer $S$ contains all other layers, has width at least one,
+and $w_e\le R$ on $S$, with $R\ge0$. Then $F\le RL$.
+\end{proposition}
+\begin{proof}
+Use a state attaining $\delta(S)$. Every failure in $S$ costs at most
+$R$ and elements outside $S$ have zero strength. Its total loss is at
+most $R\delta(S)$. The contribution of $S$ alone gives $L\ge\delta(S)$.
+\end{proof}
+
+\topic{Strength range}
+If positive strengths lie in $[1,R]$, the support is such a largest layer
+unless all strengths vanish. By homogeneity the same estimate holds
+with $R$ the ratio of the largest positive strength to the least.
+The state used for this estimate can depend on the support. The state
+of Theorem~\ref{thm:chain} is uniform over changes of scale preserving
+the layer order.
+
+\newpage
+\head{5\quad Sharpness on a restriction}
+For $J\subsetneq S$ and $r\ge1$, use width $1$ on $S$ and width $r-1$
+on $J$. These nested layers assign strength $r$ on $J$, strength $1$
+on $S\diff J$ and zero elsewhere.
+
+\begin{theorem}\label{thm:sharp}
+Suppose $J\ne S$ is maximal feasible in $S$ and $S-e$ is feasible
+for some $e$. For every real $1\le r\le\card{S\diff J}$, the preceding
+weighting satisfies $L=1$ and $F=r$.
+\end{theorem}
+\begin{proof}
+Maximality and $J\ne S$ rule out feasibility of $S$, so
+$\delta(S)=1$. The inner layer has zero deficit. Deleting $e$ costs at
+most $r$. Every state failing a member of $J$ costs at least $r$.
+Any state satisfying all of $J$ must fail every member of $S\diff J$,
+again costing at least $r$.
+\end{proof}
+
+\begin{theorem}\label{thm:equivalence}
+For an integer $k\ge1$, the bound $F(w)\le kL(w)$ holds for all
+nonnegative $w$ if and only if $\unit_k$ holds.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:factor} gives sufficiency. If $\unit_k$ fails, use the
+offending $S,J$ with $r=\card{S\diff J}>k$ in Theorem~\ref{thm:sharp}.
+\end{proof}
+
+\topic{The exact factor}
+Write $\kappa$ for the least $k\ge1$ satisfying $\unit_k$. Equivalently
+\[
+ \kappa=\max\bigl(\{1\}\cup
+ \{\card{S\diff J}:\delta(S)=1,\ J\text{ maximal feasible in } S\}\bigr).
+\]
+If $E$ is infeasible, a minimal infeasible subset gives a unit-deficit
+restriction, so the maximum has such a witness even when $\kappa=1$.
+Combining the two upper bounds with the same witness gives, for $R\ge1$,
+\[
+ \boxed{\displaystyle
+ \max_{\substack{w\in(\{0\}\cup[1,R])^E\\L(w)>0}}
+ \frac{F(w)}{L(w)}=\min(R,\kappa).}
+\]
+This also proves optimality against real factors. Taking $R\ge\kappa$
+attains the unrestricted factor. If $E$ is feasible both costs vanish
+and no ratio is taken.
+
+\topic{A second interpretation}
+The largest ratio of a minimal repair size to $\delta(S)>0$ over
+restrictions equals $\kappa$ by Corollary~\ref{cor:rejection} and a
+unit witness. On that witness a greedy algorithm accepting feasible
+insertions in arbitrary order at equal strength can accept $J$ first.
+It then pays $\kappa$ times the optimum. Its upper bound follows from
+maximality at every threshold.
+
+\newpage
+\head{6\quad When zero strengths are forbidden}
+If every edge must remain present, a worst restriction may not by itself
+give an extremizer. The following criterion uses the whole support.
+
+\begin{proposition}\label{prop:necessary}
+Suppose $\unit_k$ holds and $F=kL$. On each layer $S$ of positive
+width some maximal feasible $J$ satisfies
+$\card{S\diff J}=k\delta(S)$.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:nested}. By Theorem~\ref{thm:unit} and
+Corollary~\ref{cor:rejection}, on each layer the realized maximal set
+misses at most $k\delta(S)$ elements. Strict inequality on a layer of
+positive width would give a loss strictly below $F$.
+\end{proof}
+
+\begin{proposition}\label{prop:sufficient}
+Suppose $\unit_k$ holds and $J\ne S$ is maximal feasible in $S$ with
+$\card{S\diff J}=k\delta(S)$. For $1\le r\le k$, putting strength $r$ on
+$J$, unit strength on $S\diff J$ and zero elsewhere gives
+$L=\delta(S)$ and $F=r\delta(S)$.
+\end{proposition}
+\begin{proof}
+The inner layer is feasible. For $B=S\cap K_x$, put
+$b=\card{S\diff B}$ and $c=\card{J\diff B}$. By Theorem~\ref{thm:unit}
+and Lemma~\ref{lem:difference},
+\[
+ k\delta(S)= b+\card{B\diff J}-c\le b+(k-1)c .
+\]
+Also $b\ge\delta(S)$. Linear interpolation gives
+$b+(r-1)c\ge r\delta(S)$, including the immediate case $k=1$.
+This is the loss of $x$. A state minimizing $b$ costs at most
+$r\delta(S)$.
+\end{proof}
+
+\topic{Attainment}
+For infeasible $E$ there exists a strictly positive weighting attaining
+$\kappa$ exactly when some maximal feasible $J$ on $E$ misses
+$\kappa\delta(E)$ elements. Indeed $E$ itself has positive width.
+Even without attainment the supremum is $\kappa$. Replace the zeros of
+a sharp weighting by $\epsilon$ below its least positive strength.
+The change in $F$ is at most $\epsilon\card E$, and the only affected
+part of the integral for $L$ has width $\epsilon$.
+
+\topic{A strict gap at finite range}
+Take the diamond in Section~1 and a disjoint negative triangle.
+The diamond has factor two since a repair either drops $st$ or blocks
+each outer path. The triangle contributes its cheapest strength $z$
+to both costs. For strengths in $[1,R]$, $R\ge2$, write $l$ for the
+diamond area. Its cost is at most $\min(R,2l)$ by deleting $st$ or
+using the factor bound. Thus the ratio is at most
+$(R+1)/(R/2+1)$, maximizing $(\min(R,2l)+z)/(l+z)$ at $l=R/2,z=1$.
+Take $w_{st}=R$, outer edges at $R/2$ and triangle edges at one.
+
+\newpage
+\head{7\quad Networks with group labels}
+Choose an orientation for each edge $d$ of a multigraph and a gain
+$g_d$ in a group $G$. A state $x:V\to G$ satisfies $d=uv$ when
+$x_u g_d=x_v$. Reversal inverts the gain. Connectivity ignores
+orientation. Parallel edges and loops are allowed. Neither $G$ nor
+the set of isolated vertices needs to be finite. A signing is the case
+$G=\{-1,1\}$, so feasibility there is structural balance.
+
+\begin{lemma}\label{lem:translate}
+If $x,y$ both satisfy $J$, then $x_vy_v^{-1}$ is constant on each
+component of $J$. In particular they agree on satisfaction of every
+edge internal to such a component.
+\end{lemma}
+\begin{proof}
+Across $d=uv$ in $J$, the ratio at $v$ is
+$x_ug_d(y_ug_d)^{-1}=x_uy_u^{-1}$. Propagate along paths. A common
+left translation preserves each internal equation.
+\end{proof}
+
+\begin{lemma}\label{lem:join}
+If $J$ is feasible and the ends of $d=uv$ lie in distinct components
+of $J$, then $J+d$ is feasible.
+\end{lemma}
+\begin{proof}
+For a solution $x$ on $J$, left multiply the labels in the component
+of $v$ by $x_u g_d x_v^{-1}$. This preserves the equations on $J$ and
+satisfies $d$.
+\end{proof}
+
+For $J\subseteq K_x$ and $J-e\subseteq K_y$, write
+\[
+ D(J,x,y)=\{d\in K_y\diff K_x:
+          \text{the ends of }d\text{ are connected in }J\}.
+\]
+Only recoveries within the original components count.
+
+\begin{theorem}\label{thm:load}
+For $k\ge1$, $\unit_k$ is equivalent to $\card{D(J,x,y)}\le k$
+for all $J,e,x,y$ as above.
+\end{theorem}
+\begin{proof}
+Set $D=D(J,x,y)$. Lemma~\ref{lem:translate} makes $J$ maximal feasible
+in $J\cup D$, and $y$ satisfies $(J\cup D)-e$. Thus $\unit_k$ bounds
+$\card D$.
+
+Conversely take $J$ maximal feasible in $S$, satisfied by $x$, and
+$y$ satisfying $S-e$. If $e\notin J$, then $J=S-e$. Otherwise each
+$d\in S\diff J$ fails at $x$ and succeeds at $y$. Its ends must be
+connected in $J$ by maximality and Lemma~\ref{lem:join}. The assumed
+bound therefore applies to the whole repair.
+\end{proof}
+
+\begin{corollary}\label{cor:network}
+The recovery bound is equivalent to $F\le kL$ for all strengths.
+\end{corollary}
+\begin{proof}
+Combine Theorems~\ref{thm:load} and~\ref{thm:equivalence}.
+\end{proof}
+
+\newpage
+\head{8\quad Reducing the test to forests}
+A set $T$ spans if the ends of every edge are connected in $T$. It is a
+spanning forest if it spans and each $e\in T$ has its ends separated
+in $T-e$. Every spanning set contains one. Take a minimal spanning
+subset. If an edge could be bypassed, replacing it along paths by the
+bypass would preserve spanning.
+
+\begin{lemma}\label{lem:span}
+Suppose $J$ and $(J-e)\cup D$ are feasible and every edge in $D$ is
+internal to a component of $J$. There is a spanning $T\supseteq J$
+such that $T$ and $(T-e)\cup D$ are feasible.
+\end{lemma}
+\begin{proof}
+Choose $T$ maximal subject to the two feasibility constraints. If an
+edge joins distinct components of $T$, it joins distinct components of
+$(T-e)\cup D$ as well. Indeed a path in the latter lifts to $T$ by
+replacing edges of $D$ by paths in $J$. Apply Lemma~\ref{lem:join}
+separately to the two states to enlarge $T$, a contradiction. When
+the added edge is $e$, the second feasibility constraint is unchanged.
+\end{proof}
+
+\begin{lemma}\label{lem:tree}
+Every edge set whose members each separate their own endpoints upon
+erasure is feasible.
+\end{lemma}
+\begin{proof}
+The empty set is feasible. Remove an edge and use induction on the
+remainder, which inherits the separation property. Restore the edge by
+Lemma~\ref{lem:join}.
+\end{proof}
+
+\begin{theorem}\label{thm:forest}
+For $k\ge1$, $\unit_k$ is equivalent to the following forest test.
+For every spanning forest $U$, edge $e$ and states $x,y$ satisfying
+$U\subseteq K_x$ and $U-e\subseteq K_y$,
+$\card{K_y\diff K_x}\le k$.
+\end{theorem}
+\begin{proof}
+Under $\unit_k$, apply Theorem~\ref{thm:load} to $U$. Spanning makes
+all edges internal. For the converse take $J$ maximal feasible in $S$
+with $S-e$ feasible. Again $e\notin J$ gives $J=S-e$. When $e\in J$,
+$d\in D=S\diff J$ has connected ends in $J$ by Lemma~\ref{lem:join}.
+Use Lemma~\ref{lem:span} and take a spanning forest $U$ inside the
+resulting $T$. Choose $x$ satisfying $T$ and $y$ satisfying $(T-e)\cup D$.
+Since $x$ satisfies $J$, maximality forces it to fail all of $D$.
+Hence $D\subseteq K_y\diff K_x$ and the forest test applies.
+\end{proof}
+
+\topic{Noncommuting gains}
+Orient crossing edges from one shore to the other and replace $g_d$ by
+$x_u g_d x_v^{-1}$. The forest gains become the identity. In these
+coordinates a solution on $U-e$ is constant on each shore. It can
+recover exactly one chosen nonidentity gain class across the cut.
+Indeed constants $a,b$ fit just the crossing gain $a^{-1}b$.
+The signed case has only one possible nonidentity gain.
+
+\newpage
+\head{9\quad Negative fundamental cycles}
+Fix a signing, a spanning forest $T$ and a state $x$ satisfying $T$.
+For $e\in T$, the fundamental cut $B_T(e)$ consists of edges whose ends
+are separated in $T-e$. Let
+\[
+ N_T(e)=B_T(e)\diff K_x,\qquad q_T(e)=\card{N_T(e)}.
+\]
+A nonforest edge $d$ and the unique forest path between its ends form
+its fundamental cycle. A loop uses the empty path. The sign product on
+the path is $x_u x_v$ by cancellation, so the cycle is negative exactly
+when $d$ fails. It contains $e$ exactly when $d$ crosses $B_T(e)$.
+Thus $q_T(e)$ counts negative fundamental cycles through $e$ independently
+of the choice of forest labels.
+
+\begin{lemma}\label{lem:cut}
+If $a,b$ are connected in an edge set $T$ and separated in $T-e$,
+exactly one of $a,b$ is connected in $T-e$ to the source of $e$.
+\end{lemma}
+\begin{proof}
+Each of $a,b$ reaches an endpoint of $e$ without traversing $e$, by
+following a path towards the other until it first uses $e$. They cannot
+reach the same endpoint.
+\end{proof}
+
+\begin{lemma}\label{lem:flip}
+There is a state fitting $T-e$ that recovers every member of $N_T(e)$.
+This holds also for $e\notin T$ with empty separated set.
+\end{lemma}
+\begin{proof}
+Negate $x$ in the component of the source of $e$ in $T-e$. Each
+remaining forest equation is unchanged. Lemma~\ref{lem:cut} changes
+exactly one endpoint label on each separated chord, correcting all
+those that had failed.
+\end{proof}
+
+\begin{theorem}\label{thm:signed}
+The forest test is equivalent to $q_T(e)\le k$ for every spanning
+forest $T$ and every $e\in T$.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:flip} for necessity. Conversely Lemma~\ref{lem:translate}
+on $T-e$ shows that only separated edges can change satisfaction.
+When $e\notin T$ there are none.
+\end{proof}
+
+\begin{corollary}\label{cor:congestion}
+For $k\ge1$, the bound $F(w)\le kL(w)$ holds for all strengths exactly
+when every $q_T(e)\le k$. In particular
+\[
+ \boxed{\displaystyle \kappa=\max\bigl(\{1\}\cup\{q_T(e):T
+       \text{ a spanning forest},\ e\in T\}\bigr).}
+\]
+\end{corollary}
+\begin{proof}
+Combine Theorems~\ref{thm:equivalence}, \ref{thm:forest}
+and~\ref{thm:signed}. The floor covers a graph with no forest edge,
+including an isolated negative loop.
+\end{proof}
+
+\newpage
+\head{10\quad Optimizing over signs}
+A \emph{bond} is an inclusion-minimal edge set whose deletion separates
+a previously connected pair of vertices. In its original component it consists of all
+edges between two nonempty connected shores. Indeed minimality forces
+each removed edge by itself to reconnect all pieces. Conversely retaining
+any crossing edge suffices to keep the component connected. Every
+fundamental cut is a bond. To realize a given bond as a fundamental
+cut, take a tree on each shore and join them with one edge of the bond,
+completing the forest in other components.
+
+\begin{lemma}\label{lem:negative}
+For any spanning forest $T$ and $e\in T$, make $e$ the sole negative edge.
+There is a forest labeling for which $N_T(e)=B_T(e)-e$.
+\end{lemma}
+\begin{proof}
+Use opposite signs on the two components split by $e$ and constant
+signs elsewhere. Lemma~\ref{lem:cut} shows that every edge of the cut
+joins opposite labels. Exactly $e$ is satisfied there, and every
+remaining forest edge joins equal labels.
+\end{proof}
+
+\begin{theorem}\label{thm:bond}
+For an integer $k\ge1$, the inequality $F\le kL$ holds for every
+signing and every weighting of a fixed graph if and only if each bond
+has size at most $k+1$.
+\end{theorem}
+\begin{proof}
+Every fundamental cut contains its forest edge, which is satisfied.
+Hence $q_T(e)\le\card{B_T(e)}-1$. Apply Corollary~\ref{cor:congestion}.
+In the other direction, Lemma~\ref{lem:negative} attains this upper bound
+on any prescribed fundamental cut.
+\end{proof}
+
+\topic{All edges present}
+In a loopless graph with a cycle, let $b$ be the largest bond size.
+Then $b\ge2$. Choose $e$ in such a bond, make it the sole negative
+edge, put strength one on the other edges of the bond and strength $R$
+elsewhere, $R\ge1$. The whole graph has deficit one. The stronger
+layer, when present, is balanced by the shore labeling. Thus $L=1$.
+A division paying less than $R$ must satisfy all edges within each
+shore and also $e$. It pays $b-1$ on the remaining cut edges.
+Both paying $R$ and paying $b-1$ are possible, so the maximum ratio
+over signings is $\min(R,b-1)$ even on $[1,R]^E$.
+
+\topic{Dense graphs}
+In $K_n$ with $n\ge3$ every bipartition with nonempty parts has
+connected shores. Maximizing $a(n-a)$ gives
+$\kappa_{\max}=\lfloor n^2/4\rfloor-1$. Thus a bound using only a
+constant independent of size and strength range is impossible.
+
+\newpage
+\head{11\quad One antagonistic relation}
+Fix a loopless graph with a sole negative edge $e=st$ on a cycle.
+In the graph without $e$ let $\lambda$ be the minimum weight of an
+$s,t$ cut, and $\beta$ the largest bottleneck of an $s,t$ path, where
+the bottleneck is the least edge strength along the path. Then
+\[
+ F(w)=\min(w_e,\lambda),\qquad L(w)=\min(w_e,\beta).
+\]
+Putting $s,t$ together costs at least $w_e$ and the constant division
+attains that cost. Separating them costs the weight of a terminal cut.
+At threshold $t'$ the deficit is one exactly when $e$ survives and its
+ends remain connected without it, giving the second formula.
+Thus even in this case the comparison distinguishes the capacity of
+a cut from the strength of a single path.
+
+\topic{The controlling bond}
+Write $b_e$ for the largest bond size among bonds containing $e$.
+Every negative fundamental cycle must use $e$. When $e$ is a chord,
+there is only one such cycle. When $e$ is in the forest, every negative
+fundamental cycle passes through it and there are
+$\card{B_T(e)}-1$ of them. Conversely every bond containing $e$
+is realizable with $e$ as the joining edge. Consequently
+$\kappa=b_e-1$. The positive construction in Section~10 applies with
+this same fixed sign choice.
+
+\topic{Complexity of the factor}
+For a given weighting, a terminal minimum cut and a connectivity sweep
+suffice. Finding the worst weighting is harder. Given a nonempty simple
+graph $H$ on $n$ vertices, add new vertices $s,t$ adjacent to all
+vertices of $H$ and to each other. Give only $st$ a negative sign.
+Every cut separating $s$ and $t$ has connected shores. In addition to
+$st$ it crosses one terminal edge for each original vertex, so
+\[
+ \kappa=n+\operatorname{MaxCut}(H).
+\]
+This reduction from Maximum Cut proves NP-hardness. For an integer
+threshold the decision problem $\kappa\ge h$ lies in NP by the forest
+witness (trivially for $h\le1$). For related constructions see
+Duarte et al. \cite[\S2]{D}.
+
+\topic{Finding a witness}
+Suppose a polynomial-time algorithm for signings with one negative
+nonbridge returns a forest with $h=\max(\{1\}\cup\{q_T(f):f\in T\})$
+at least $c\kappa$, for a constant $0<c\le1$. Try each nonbridge as
+the negative edge. If $h>1$, the negative edge must be in the forest
+and its cut has size $h+1$. For $h=1$ take any bond through that edge,
+of size at least two. On an edge of a largest bond of size $b\ge2$
+the output thus gives a bond of size at least $c(b-1)+1\ge cb$.
+Keep the largest returned bond. Trees are immediate. This contradicts
+\cite[Theorem~16]{D} unless $\mathrm P=\mathrm{NP}$. The reduction
+concerns producing a witness, leaving numerical approximation separate.
+
+\newpage
+\head{12\quad When every threshold is exact}
+Call a minimal infeasible subset an \emph{obstruction}. Every infeasible
+set contains one by finiteness. Distinct obstructions are incomparable.
+The next two lemmas apply to general constraint systems.
+
+\begin{lemma}\label{lem:eliminate}
+If $\unit_1$ holds, $C,D$ are distinct obstructions and $e$ is any
+element, then $(C\cup D)-e$ is infeasible.
+\end{lemma}
+\begin{proof}
+Extend the feasible intersection $C\cap D$ to a maximal feasible $J$
+in $C\cup D$. It must miss an element of each obstruction. These
+elements are distinct because $J$ contains the intersection. Feasibility
+upon deleting $e$ would contradict $\unit_1$.
+\end{proof}
+
+\begin{lemma}\label{lem:disjoint}
+If distinct obstructions are disjoint, then $\unit_1$ holds.
+\end{lemma}
+\begin{proof}
+Suppose $S-e$ is feasible and $J$ is maximal feasible in $S$. For
+each $d\in S\diff J$, the set $J+d$ contains an obstruction that must
+include $d$. It must also include $e$ by feasibility of $S-e$.
+Different omitted elements give distinct obstructions containing $e$.
+Thus at most one element is omitted.
+\end{proof}
+
+\topic{The sign constraint}
+For the rest of this section take a signed graph. The discrepancy of
+edge $d=uv$ at $x$ is $x_u x_v\sigma_d$. It equals $-1$ for a failure.
+The discrepancy of the pointwise product of three labelings is the
+product of their discrepancies, since $\sigma_d^3=\sigma_d$.
+
+\begin{lemma}\label{lem:pair}
+If a state fails distinct $e,f$ in an obstruction $C$, there is a state
+whose failure set on $C$ is the original one with $e,f$ removed.
+\end{lemma}
+\begin{proof}
+Take states fitting $C-e$ and $C-f$. Their respective failures on $C$
+are exactly $e$ and $f$ by infeasibility. Multiply them pointwise with
+the original state. The discrepancy product changes sign just at $e,f$
+within $C$.
+\end{proof}
+
+\begin{lemma}\label{lem:parity}
+Every state fails an odd number of edges of each obstruction.
+\end{lemma}
+\begin{proof}
+If there were an even number of failures, repeated use of
+Lemma~\ref{lem:pair} would eliminate all of them, contradicting
+infeasibility.
+\end{proof}
+
+\newpage
+\head{13\quad Overlap forces a loss}
+The parity rule prevents an overlapping pair from satisfying the
+elimination condition in all restrictions. The argument does not
+require choosing paths or an orientation of a cycle.
+
+\begin{theorem}\label{thm:overlap}
+For signed networks, $\unit_1$ forces distinct obstructions to be
+disjoint.
+\end{theorem}
+\begin{proof}
+Suppose two distinct obstructions $C,D$ meet. Among such pairs
+choose one with smallest union $S=C\cup D$. For $e\in C\cap D$,
+Lemma~\ref{lem:eliminate} produces an obstruction $Z\subseteq S-e$.
+This is distinct from both $C$ and $D$. It meets $C$, for otherwise
+it would be a proper subset of $D$. Similarly it meets $D$.
+Minimality of the union implies
+\[
+ C\cup Z=S=D\cup Z .
+\]
+Take $x$ satisfying $C\cap D$. Each edge in $C\diff D$ or
+$D\diff C$ belongs to $Z$. All remaining edges of $Z$ are satisfied.
+Consequently
+\[
+ Z\diff K_x=(C\diff K_x)\ \dot\cup\ (D\diff K_x).
+\]
+Lemma~\ref{lem:parity} says that every cardinality in this identity
+is odd, an impossibility.
+\end{proof}
+
+\begin{theorem}\label{thm:exact}
+On a fixed signing, $F(w)=L(w)$ for every nonnegative weighting if and
+only if distinct obstructions are disjoint.
+\end{theorem}
+\begin{proof}
+Universal equality gives $\unit_1$ by Theorem~\ref{thm:equivalence}.
+Use Theorem~\ref{thm:overlap}. Conversely Lemma~\ref{lem:disjoint}
+gives $\unit_1$, so Theorem~\ref{thm:factor} gives equality.
+\end{proof}
+
+\topic{A direct formula}
+Under disjointness one may remove a cheapest member of each obstruction.
+Every obstruction is hit and the remainder must be feasible. No repair
+can cost less because it has to pay separately for each hit. Thus
+\[
+ F(w)=L(w)=\sum_{C\ \mathrm{obstruction}}\ \min_{e\in C} w_e .
+\]
+Even when the obstructions share vertices, edge-disjointness suffices.
+Conversely, if a pair shares an edge then $\kappa\ge2$. The sharp
+construction gives a factor of two using only strengths $0,1,2$.
+
+\newpage
+\head{14\quad From obstructions to cycles}
+Assume $V$ finite here, discarding isolated vertices if necessary.
+For an edge set $C$, let $\deg_C(v)$ count incident ends at $v$, so a
+loop contributes twice. Say that $C$ is even if every such degree
+is even. A cycle is a minimal nonempty even set. This includes a loop
+and a parallel pair. Indeed a nonempty even set contains a closed trail
+by following unused edges until a return, and a shortest closed subtrail
+is an elementary cycle. Conversely no proper nonempty part of an
+elementary cycle is even.
+
+\begin{lemma}\label{lem:even}
+An edge set $C$ is even exactly when every labeling $x$ satisfies
+$\prod_{uv\in C}x_u x_v=1$.
+\end{lemma}
+\begin{proof}
+Group factors by vertex to obtain $\prod_v x_v^{\deg_C(v)}$. For
+necessity of each even degree, negate just that vertex at the constant
+positive labeling.
+\end{proof}
+
+\begin{lemma}\label{lem:obstruction}
+Each obstruction in a signed graph is a negative cycle.
+\end{lemma}
+\begin{proof}
+For an obstruction $C$ and every $x$, Lemma~\ref{lem:parity} gives
+\[
+ \left(\prod_{uv\in C}x_u x_v\right)
+ \left(\prod_{d\in C}\sigma_d\right)=(-1)^{\card{C\diff K_x}}=-1 .
+\]
+Taking $x$ constant gives the negative sign product. Varying $x$ and
+using Lemma~\ref{lem:even} gives evenness. The empty set is feasible.
+Suppose a nonempty proper subset $A$ of $C$ were even. It is feasible
+and therefore has positive sign product by the same product identity
+on $A$ at a satisfying state. Choose $e\in A$ and satisfy $C-e$.
+The sole failure on $A$ is $e$, contradicting evenness and the positive
+sign product.
+\end{proof}
+
+\begin{corollary}\label{cor:cycles}
+For a fixed signing,
+\[
+ F(w)=L(w)\ \text{for all }w\ge0
+ \quad\Longleftrightarrow\quad
+ \text{distinct negative cycles are edge-disjoint}.
+\]
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:even} a negative cycle cannot be feasible, since
+multiplying its satisfied equations would give positive sign product.
+It contains an obstruction, which by Lemma~\ref{lem:obstruction} is a
+nonempty even subset. Minimal evenness forces equality. Substitute this
+description in Theorem~\ref{thm:exact}.
+\end{proof}
+
+\newpage
+\head{15\quad Lower bounds that can be checked locally}
+Computing the exact area requires the frustration indices of the
+layers. A collection of inconsistent edge sets can certify a lower
+bound without these optima. The underlying inequality is the usual
+fractional packing bound for hitting sets.
+
+\begin{lemma}\label{lem:packing}
+For a restriction $S$, let $I$ be a finite index set of infeasible
+blocks $A_i\subseteq S$. If $p_i\ge0$ and
+$\sum_{i\in I:e\in A_i}p_i\le1$ for each $e\in S$, then
+$\sum_{i\in I}p_i\le\delta(S)$.
+\end{lemma}
+\begin{proof}
+Let $D$ be the failure set of a minimizing state on $S$. Every block
+meets $D$, so
+\[
+ \sum_{i\in I}p_i
+ \le\sum_{i\in I}\sum_{e\in D\cap A_i}p_i
+ =\sum_{e\in D}\sum_{i\in I:e\in A_i}p_i
+ \le\card D .
+ \qedhere
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:certificate}
+For each $S\in\C$ take active indices $I_S$ with infeasible blocks
+$A_i\subseteq S$ and nonnegative masses $p_{S,i}$ of total mass at
+most one through each $e\in S$. For nonnegative widths,
+\[
+ M=\sum_{S\in\C} a_S\sum_{i\in I_S}p_{S,i}\le L .
+\]
+\end{proposition}
+\begin{proof}
+Apply Lemma~\ref{lem:packing} on each layer, multiply by its width and
+sum. Nesting is unnecessary for this step.
+\end{proof}
+
+\topic{A feasible price for each block}
+For a fixed active family put $m_e=\card{\{i\in I:e\in A_i\}}$ and give
+each nonempty block mass $p_i=1/\max_{e\in A_i}m_e$. Empty blocks can
+be ignored. For the application the indices are chords $d\in A_d$.
+
+\begin{lemma}\label{lem:mass}
+The total mass through any element is at most one.
+\end{lemma}
+\begin{proof}
+An unused element sees zero. If $m_e>0$, each block using $e$ contributes
+at most $1/m_e$ and there are $m_e$ such blocks.
+\end{proof}
+
+\begin{lemma}\label{lem:pay}
+If $d$ is active, $d\in A_d$ and $m_e\le k$ for all $e\in A_d$, then
+$1\le kp_d$.
+\end{lemma}
+\begin{proof}
+The denominator lies between $m_d\ge1$ and $k$.
+\end{proof}
+
+\newpage
+\head{16\quad A forest for the whole chain}
+Say that a spanning forest $T$ respects $\C$ if for every $S\in\C$
+the ends of each $d\in S$ are connected in $T\cap S$. Process edges when they first appear as sets increase, in
+any order within each new batch. This is descending strength order.
+For the actual positive threshold sets, ties in strength are arbitrary.
+If zero-width layers are prescribed, first appearance refines the ties.
+
+\begin{lemma}\label{lem:greedy}
+Every chain admits a spanning forest respecting it.
+\end{lemma}
+\begin{proof}
+Adjoin $E$ as the largest layer. In order of increasing inclusion grow
+an acyclic subset of each layer from the forest already chosen, adding
+edges between distinct components until maximal. Adding such an edge
+cannot create a bypass for an earlier forest edge. A bypass using the
+new edge, together with the earlier edge, would join the two components
+without the new edge. Thus acyclicity is preserved. At maximality the
+ends of every edge of the layer are connected. Adding edges later
+preserves all these paths. The layer $E$ gives spanning.
+\end{proof}
+
+For a chord $d$ denote its fundamental edge set by
+\[
+ A_d=\{d\}\cup\{f\in T:\text{the ends of }d
+                       \text{ are separated in }T-f\}.
+\]
+Whenever $T$ respects the layers and $d\in S$, then $A_d\subseteq S$.
+Indeed the path in $T\cap S$ avoids every forest edge outside $S$.
+
+\begin{lemma}\label{lem:fundamental}
+For group gains, if $T\subseteq K_x$ is a spanning forest and
+$d\notin K_x$, then $A_d$ is an obstruction.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:translate}, $T+d$ is infeasible. Choose an obstruction
+$Z$ inside it. For $f\in Z$ the ends of $f$ must be connected in $Z-f$,
+since otherwise Lemma~\ref{lem:join} would make $Z$ feasible.
+If $f\ne d$ and the ends of $d$ were connected in $T-f$, this path
+in $Z-f$ could be lifted to $T-f$ by replacing $d$ with that connection.
+This contradicts the forest property at $f$. Therefore $Z\subseteq A_d$,
+which makes $A_d$ infeasible.
+
+Deleting $d$ leaves a subset of $T$. Deleting any other $f\in A_d$
+leaves a subset of $(T-f)+d$, feasible by Lemma~\ref{lem:join} since
+$f$ separates the ends of $d$. Thus every proper subset is feasible.
+\end{proof}
+
+\topic{Checking a signed block}
+For sign gains the block is a negative cycle by Lemma~\ref{lem:obstruction}.
+For a lower certificate it suffices to check even degrees and negative
+sign product. Those tests imply infeasibility even for a block with
+several components.
+
+\newpage
+\head{17\quad An observable guarantee}
+In a signed graph take a spanning forest respecting $\C$ and fit its
+edges by a labeling $x$, propagating a root sign in each tree. In layer $S$ use the active chords
+$I_S=S\diff K_x$ and the blocks $A_d$ of Section~16. Compute loads and
+masses afresh on each layer as in Section~15. This yields a bound
+from one particular forest, without maximizing over all forests.
+
+\begin{theorem}\label{thm:certified}
+Suppose the widths are nonnegative and $k\ge1$ satisfies
+$\card{S\cap N_T(f)}\le k$ for all $S\in\C$ and $f\in T$.
+The resulting mass $M$ and the labeling satisfy
+\[
+ \boxed{\displaystyle M\le L\le F\le\loss_a(x)\le k M .}
+\]
+\end{theorem}
+\begin{proof}
+By the layer property each active block lies in its layer.
+Lemma~\ref{lem:fundamental} gives infeasibility. Masses are nonnegative
+and Lemma~\ref{lem:mass} verifies the capacities, so
+Proposition~\ref{prop:certificate} gives the first inequality.
+Lemma~\ref{lem:area} gives the next and minimization gives the third.
+
+In layer $S$ a forest edge $f$ occurs only in blocks of chords in
+$S\cap N_T(f)$. A nonforest edge occurs only in its own block.
+Thus every load is at most $k$. By Lemma~\ref{lem:pay} each active
+chord contributes at least $1/k$ mass. Multiply by the layer widths
+and sum to bound the cost of $x$.
+\end{proof}
+
+\topic{A check on the diamond}
+Process $st$ first and then the two edges incident with $s$ on the
+outer paths. The remaining chords both fail. Their cycles share $st$,
+so each receives mass $1/2$ at unit threshold. Above one no chord is
+active. The certificate has $M=1$ and $\loss_a(x)=2$. A disjoint
+negative triangle of unit strengths adds one to both quantities and
+exhibits the benefit of using local loads.
+
+\topic{Implementation}
+The spanning tree sign correction in \cite[Algorithm~1]{RT} likewise
+uses negative fundamental cycles. Here a strength order ensures layer
+containment. The implementation works on the positive support. A forest extension
+along zero edges may flip entire components without changing any positive
+chord path or disagreement. With $m$ edges and $n$
+vertices, depth-first path searches and direct rescanning of the stored
+cycles use $O(m^2(n+1)+n)$ elementary operations including initialization, ignoring bit costs.
+For rational strengths the certificate can be checked by exact arithmetic.
+
+\newpage
+\head{18\quad Scope}
+The objective $F$ is the weighted frustration index in
+\cite[p.~34]{Z}. Each violated edge contributes $2w_e$ in the signed
+specialization of \cite[Definition~3.4]{L}. A normalization by total
+weight, when positive, scales $F$ and $L$ equally. Products of strengths
+along walks, as in \cite{T}, answer a different modeling question.
+The estimates here compare choices of divisions. They impose no
+dynamical law on the ties.
+
+The accompanying Lean development uses finite sums over nested layers.
+It covers the numbered results. It represents a fundamental cut by
+disconnection after erasure, a violated chord by its endpoint equation,
+and a signed cycle by a minimal nonempty even set. The integral
+interpretation, extremal examples, complexity claims and procedure for
+building the executable certificate are mathematical applications.
+The certificate inequalities apply to any supplied forest and labeling
+meeting their stated conditions.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\bibitem{B} K. Bérczi, V. Livanos, J. A. Soto and V. Verdugo.
+Free-order online selection for $k$-systems. Preprint,
+\href{https://arxiv.org/abs/2511.04390v2}{arXiv:2511.04390v2} (2026).
+
+\bibitem{CH} D. Cartwright and F. Harary. Structural balance:
+a generalization of Heider's theory. \emph{Psychological Review}
+\textbf{63} (1956), 277–293. \doi{10.1037/h0046049}.
+
+\bibitem{D} G. L. Duarte, D. Lokshtanov, L. L. C. Pedrosa,
+R. C. S. Schouery and U. S. Souza. Computing the largest bond of a graph.
+\emph{IPEC} (2019), article 12. \doi{10.4230/LIPIcs.IPEC.2019.12}.
+
+\bibitem{L} C. Lange, S. Liu, N. Peyerimhoff and O. Post.
+Frustration index and Cheeger inequalities for discrete and continuous
+magnetic Laplacians. \emph{Calc. Var. Partial Differential Equations}
+\textbf{54} (2015), 4165–4196. \doi{10.1007/s00526-015-0935-x}.
+
+\bibitem{M} J. Mestre. Greedy in approximation algorithms.
+\emph{ESA} (2006), 528–539. \doi{10.1007/11841036_48}.
+
+\bibitem{RT} L. Rusnak and J. Tešić. Characterizing attitudinal
+network graphs through frustration cloud.
+\emph{Data Mining and Knowledge Discovery} \textbf{35} (2021),
+2498–2539. \doi{10.1007/s10618-021-00795-z}.
+
+\bibitem{T} S. Talaga, M. Stella, T. J. Swanson and A. S. Teixeira.
+Polarization and multiscale structural balance in signed networks.
+\emph{Communications Physics} \textbf{6} (2023), article 349.
+\doi{10.1038/s42005-023-01467-8}.
+
+\bibitem{Z} T. Zaslavsky.
+\href{https://www.combinatorics.org/files/Surveys/ds9/ds9v2-1998.pdf\#page=34}{Glossary of signed and gain graphs and allied areas}.
+\emph{Electronic Journal of Combinatorics}, Dynamic Survey DS9,
+second edition (1998).
+\end{thebibliography}
+\endgroup
+\end{document}
