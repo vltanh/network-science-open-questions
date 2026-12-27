@@ -1,0 +1,177 @@
+version: v0.4
+project:
+  name: Prescribed walk counts and the cost of missing ties
+  description: An allowed graph attains all walk capacities simultaneously. Under a fixed budget of missing
+    ties a uniform entry estimate separates the matching case. Increasing the demand spread by one beyond
+    the matching criterion encodes arbitrary conflicts on the endpoints.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.CC
+  - cs.SI
+  msc2020:
+  - 05C50
+  - 05C70
+  - 05C85
+sources:
+- title: Prescribed walk counts and the cost of missing ties
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: A Method of Matrix Analysis of Group Structure
+  authors:
+  - R. Duncan Luce
+  - Albert D. Perry
+  id: https://doi.org/10.1007/BF02289146
+  location: Sections 2.05 to 2.08, 3.01 and 3.07
+  relationship: background
+  note: Walk counts and the prescribed minima question.
+- title: On Integer Sequences Associated With the Cyclic and Complete Graphs
+  authors:
+  - Paul Barry
+  id: https://cs.uwaterloo.ca/journals/JIS/VOL10/Barry3/barry501.pdf
+  location: Theorem 11.1 and proof
+  relationship: background
+  note: The entries of powers of the complete graph.
+- title: Paths, Trees, and Flowers
+  authors:
+  - Jack Edmonds
+  id: https://doi.org/10.4153/CJM-1965-045-4
+  location: Sections 2 to 4
+  relationship: background
+  note: Polynomial matching algorithm.
+- title: Fixed-parameter tractability and completeness II
+  authors:
+  - Rodney G. Downey
+  - Michael R. Fellows
+  id: https://doi.org/10.1016/0304-3975(94)00097-3
+  location: Theorem 3.1 and Corollary 3.2
+  relationship: background
+  note: Parameterized independent set and clique.
+- title: The Complexity of Computing the Permanent
+  authors:
+  - Leslie G. Valiant
+  id: https://doi.org/10.1016/0304-3975(79)90044-6
+  location: Theorem 1
+  relationship: background
+  note: Counting perfect matchings of bipartite graphs.
+related_formalizations: []
+status:
+  scope: Simple undirected graphs and exact-length walks. Capacity allows arbitrary lengths and diagonal
+    demands. The budget tests concern m missing edges, ordered off-diagonal integer demands, 1 ≤ m ≤ N/2,
+    odd n ≥ 3, and N ≥ 3n² + 5 or n = 3 and N ≥ 10.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: See CREDITS.md in the answer package.
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences: The numbered mathematical statements correspond to the accompanying manuscript. Complexity
+    classifications, algorithms and boundary examples are manuscript arguments. The reproducible checks
+    are separate.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: Independent automated reviews examined statement fidelity, source interpretation, the bounds
+    and computational examples. See docs/alignment.md. Expert review remains open.
+alignment:
+  namespace: WalkMinimaChallenge
+  statements:
+  - source: Theorem 1
+    lean: WalkMinimaChallenge.feasible
+    module: WalkMinima.Solution
+    status: proved
+    note: Some spanning subgraph meets all demands exactly when the allowed graph does.
+  - source: Theorem 2
+    lean: WalkMinimaChallenge.capacity
+    module: WalkMinima.Solution
+    status: proved
+    note: Evaluate each entry of every complete graph power.
+  - source: Lemma 3
+    lean: WalkMinimaChallenge.budget_iff
+    module: WalkMinima.Solution
+    status: proved
+    note: Total forbidden ordered steps equal $N+2m$ exactly at budget $m$.
+  - source: Lemma 4
+    lean: WalkMinimaChallenge.pairing
+    module: WalkMinima.Solution
+    status: proved
+    note: A prescribed set can be the endpoint set of a deleted matching of size $m$ exactly when its
+      cardinality is $2m$.
+  - source: Lemma 5
+    lean: WalkMinimaChallenge.paired_walks
+    module: WalkMinima.Solution
+    status: proved
+    note: For a deleted matching, evaluate each positive power using `base` and the correction for endpoints
+      in the same part.
+  - source: Lemma 6
+    lean: WalkMinimaChallenge.first_order
+    module: WalkMinima.Solution
+    status: proved
+    note: At length $t+3$, with forbidden sizes bounded by $D$ and total at most $2N$, the remainder lies
+      between $0$ and $(t+3)(D+t)DN^t$.
+  - source: Lemma 7
+    lean: WalkMinimaChallenge.cube_obstruction
+    module: WalkMinima.Solution
+    status: proved
+    note: If $2m\le N$, $N\ge10$ and missing edges share a vertex, some off-diagonal cubic entry is at
+      most $F-(N-5)$.
+  - source: Theorem 8
+    lean: WalkMinimaChallenge.separation
+    module: WalkMinima.Solution
+    status: proved
+    note: For a deleted matching the off-diagonal counts on missing pairs, across matched pairs and at
+      unmatched vertices are respectively $F$, $F+g$ and strictly above $F+g$. Any other deletion gives
+      an entry strictly below $F-g$.
+  - source: Theorem 9
+    lean: WalkMinimaChallenge.middle
+    module: WalkMinima.Solution
+    status: proved
+    note: In the interval $[F-g,F+g]$, a budgeted graph meets the demands exactly when its complement
+      is an allowed matching.
+  - source: Theorem 10
+    lean: WalkMinimaChallenge.narrow
+    module: WalkMinima.Solution
+    status: proved
+    note: At spread at most $g$, feasibility is equivalent to existence of an allowed matching of size
+      $m$.
+  - source: Theorem 11
+    lean: WalkMinimaChallenge.frontier
+    module: WalkMinima.Solution
+    status: proved
+    note: At spread at most $g+1$, require an allowed matching whose distinct endpoints have mutual demands
+      at most $F+g$.
+  - source: Theorem 12
+    lean: WalkMinimaChallenge.encoding
+    module: WalkMinima.Solution
+    status: proved
+    note: With demands $F+g+1$ on conflicts and $F$ elsewhere, a graph at budget $m$ qualifies exactly
+      when its missing edges form a matching with independent endpoint set.
+  - source: Corollary 13
+    lean: WalkMinimaChallenge.endpoint_sets
+    module: WalkMinima.Solution
+    status: proved
+    note: For these demands a prescribed endpoint set is achievable exactly when it is independent and
+      has size $2m$.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.

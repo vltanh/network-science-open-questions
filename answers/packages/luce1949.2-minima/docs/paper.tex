@@ -1,0 +1,501 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.08in,vmargin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\linespread{1.07}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Prescribed walk counts and the cost of missing ties}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf1}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\WP}{\mathrm{W}[1]}
+\newcommand{\classP}{\#\mathrm P}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+Prescribed walk counts and the cost of missing ties\par}
+\vspace{9pt}
+\noindent
+A group needs a prescribed number of walks of length $n$ between
+each pair of members. If every tie is available, the complete graph
+gives a simultaneous capacity test. Suppose instead that $m$ ties
+must be omitted from a group of $N$ members, with $1\le m\le N/2$.
+For each fixed odd $n\ge3$, feasibility is decidable in polynomial
+time when the largest and smallest off-diagonal demands differ by
+at most $2^{n-1}$. Raising that limit by one gives an
+$\NP$-complete problem, $\WP$-complete with parameter $m$.
+Counting labeled realizations is already $\classP$-complete at
+spread one. The transition comes from the exact difference between
+the walk counts on the ends of a missing edge and across two
+different missing edges of a matching.
+
+\head{What the group can supply}
+Luce and Perry \cite[Sections 2.06–2.08, 3.01 and 3.07]{lp}
+ask for a symmetric group structure ensuring prescribed minima for
+odd lengths. Their chains may repeat members. In a finite simple
+undirected graph $G$ on $V$, let $W_n^G(i,j)=(A_G^n)_{ij}$, where $A_G$
+is the ordinary zero-diagonal adjacency matrix. For $n=0$ this counts
+the empty walk from a vertex to itself. Section 3.07 imposes no
+cost or degree constraint. The uniqueness of an odd symmetric root
+in Section 5.12 concerns exact data.
+
+\begin{theorem}\label{thm:feasible}
+For an allowed graph $U$ and arbitrary integer demands $h_n(i,j)$,
+there exists a spanning subgraph meeting all demands if and only if
+$h_n(i,j)\le W_n^U(i,j)$ for every $n,i,j$.
+\end{theorem}
+\begin{proof}
+Every walk in a subgraph remains a walk in $U$. Conversely use $U$.
+\end{proof}
+
+\begin{theorem}\label{thm:capacity}
+For $N=\abs V$ and $i,j\in V$,
+\[
+  N W_n^{K_N}(i,j)=(N-1)^n+(N\one_{i=j}-1)(-1)^n.
+\]
+\end{theorem}
+\begin{proof}
+Each column sums to $(N-1)^n$ by regularity. Removing the contribution
+from $i$ gives $W_{n+1}^{K_N}(i,j)=(N-1)^n-W_n^{K_N}(i,j)$.
+Induct from $W_0^{K_N}(i,j)=\one_{i=j}$.
+\end{proof}
+\noindent
+Barry \cite[Theorem 11.1 and its proof]{barry} gives these entries.
+Their use as simultaneous upper bounds answers the question by
+containment. A zero demand discards an unobserved entry.
+
+\newpage
+\head{Omitting ties}
+Fix one length $n$. Write $H_{ij}$ for an integer lower bound on
+$W_n^G(i,j)$ for $i\ne j$. Vertices are labeled and the demands can
+differ in the two directions. The \emph{spread} is their maximum
+minus their minimum. We require exactly $m$ missing edges. For
+decision, asking for at least $m$ gives the same answer by adding
+edges. For counting, the exact budget matters. The distinction from
+optimizing total communicability \cite{ab} is both the choice of
+a single length and the requirement at each ordered pair.
+
+Let $A=A_G$, $J$ be the all-ones matrix and $B=J-A$. Put
+\[
+ P_i=\{z:B_{iz}=1\},\qquad b_i=|P_i|,\qquad T=\sum_i b_i .
+\]
+Thus $P_i$ includes $i$. Call $G$ \emph{paired} if $b_i\le2$ for
+every $i$, so the missing edges form a matching. Write
+$S(G)=\{i:b_i=2\}$ for the endpoints in this case.
+
+\begin{lemma}\label{lem:budget}
+The budget is equivalent to $T=N+2m$.
+\end{lemma}
+\begin{proof}
+Each vertex contributes its own forbidden step. Each missing edge
+contributes both orientations.
+\end{proof}
+
+\begin{lemma}\label{lem:pairing}
+A set $S$ is $S(G)$ for some paired graph of budget $m$ if and only
+if $|S|=2m$.
+\end{lemma}
+\begin{proof}
+For paired graphs $T=N+|S(G)|$, so apply Lemma~\ref{lem:budget}.
+Conversely pair off the vertices of $S$ successively and omit exactly
+these edges.
+\end{proof}
+
+\topic{Example}
+At $N=10$, $m=2$, $n=3$, omit $ab$ and $cd$. The remaining
+vertices have every possible neighbor. Direct multiplication gives
+the following counts.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Distinct endpoints & Example & Walks\\
+\midrule
+Ends of the same omitted edge & $a,b$ & 54\\
+Ends of different omitted edges & $a,c$ & 58\\
+One endpoint of an omitted edge & $a,e$ & 63\\
+Neither endpoint matched & $e,f$ & 69\\
+\bottomrule
+\end{tabular}
+\end{center}
+A demand of 55 rules out omitting that pair. A demand of 59
+also prevents its vertices from belonging to different omitted
+pairs. The latter constraint can encode arbitrary conflicts. To
+use this observation one must exclude graphs with incident
+omissions. At this order such omissions leave some pair with at
+most 49 walks, as Lemma~\ref{lem:cube} will show.
+
+\newpage
+\head{Entries in and near the matching case}
+Fix $N,m$, put $r=2m$ and set $U_0(p,q)=0$. For $p,q\in\{1,2\}$ define
+\[
+ U_{s+1}(p,q)=(N-r)U_s(1,q)+rU_s(2,q)-pU_s(p,q)+(-q)^s .
+\]
+For positive odd $n$ write $g=2^{n-1}$ and $F=U_n(2,2)-g$.
+
+\begin{lemma}\label{lem:formula}
+For a paired graph of budget $m$ and $s\ge1$,
+\[
+ W_s^G(i,j)=U_s(b_i,b_j)+(-1)^s b_i^{s-1} B_{ij}.
+\]
+\end{lemma}
+\begin{proof}
+The sets $P_i$ form parts, with identical rows in $A$ inside each
+part. At $s=1$ the formula gives $1-B_{ij}$. Suppose it holds at
+$s$. The column sum of the background term has multiplicities
+$N-r,r$ by Lemma~\ref{lem:budget}. The correction sums to
+$(-b_j)^s$ over $P_j$. Subtracting the contribution from $P_i$ to
+obtain the next entry removes $b_i U_s(b_i,b_j)$ and, if the
+parts coincide, $(-1)^s b_i^s$. This gives the recurrence and
+the stated correction at $s+1$.
+\end{proof}
+
+The value $F$ is the count across a missing pair. Distinct matched
+parts give $F+g$, even though both endpoint degrees are the same
+as before. The following estimate controls how the entries vary
+with the degrees in a general graph.
+
+\begin{lemma}\label{lem:estimate}
+Let $T\le 2N$, $b_i\le D$ for every $i$, and $n=t+3$ with $t\ge0$.
+Set
+\[
+ L_{ij}=N^{t+2}-\big((b_i+b_j)N+(t+1)T\big)N^t .
+\]
+Then $0\le W_n^G(i,j)-L_{ij}\le n(D+t)D N^t$ for all $i,j$.
+\end{lemma}
+\begin{proof}
+Fix $j$, write $w_s(i)=W_s^G(i,j)$ and
+$Z_s=N^{s+1}-\sum_i w_{s+1}(i)$. Every entry $w_{s+1}(i)$ lies
+between $0$ and $N^s$, by choosing the interior vertices. Since
+$B$ is symmetric, $Z_0=b_j$ and
+\[
+ Z_{s+1}=NZ_s+\sum_i b_iw_{s+1}(i).
+\]
+Consequently $0\le NZ_s+TN^s-Z_{s+1}\le DZ_s$. The upper bound
+$Z_{s+1}\le NZ_s+2N^{s+1}$ gives $Z_s\le (D+2s)N^s$ by induction.
+Iterating the error inequality gives
+\[
+ 0\le (Nb_j+(t+1)T)N^t-Z_{t+1}
+ \le D N^t\sum_{s=0}^t (D+2s)=(t+1)(D+t)D N^t .
+\]
+For an individual entry the identity
+$N^{t+1}-w_{t+2}(z)=Z_t+\sum_{x\in P_z}w_{t+1}(x)$ bounds this
+deficit by $2(D+t)N^t$. Finally,
+\[
+ w_{t+3}(i)=N^{t+2}-Z_{t+1}-\sum_{z\in P_i}w_{t+2}(z).
+\]
+Replacing the last sum by $b_iN^{t+1}$ costs at most $2(D+t)D N^t$.
+Both errors increase the entry over $L_{ij}$.
+\end{proof}
+
+\newpage
+\head{A sharp cubic obstruction}
+For a given budget, let $G$ have at least two incident missing
+edges. A direct calculation at length three improves the size
+requirement obtained from the general estimate.
+
+\begin{lemma}\label{lem:cube}
+If $2m\le N$ and $N\ge10$, any graph of budget $m$ that is not
+paired has distinct vertices $i,j$ satisfying
+\[
+ W_3^G(i,j)\le F-(N-5),\qquad F=N^2-5N-2m+8 .
+\]
+\end{lemma}
+\begin{proof}
+The polynomial for $F$ follows by expanding $U_3(2,2)-4$.
+Choose $i$ of maximum $b_i=x\ge3$ and a vertex
+$j\in P_i\setminus\{i\}$ of maximum $b_j=y$ in that set.
+Thus $y\ge2$. Write $R_i=\sum_{z\in P_i} b_z$. Expanding
+$(J-B)^3$ and using Lemma~\ref{lem:budget} gives
+\[
+ W_3^G(i,j)=N^2-(x+y)N-(N+2m)+xy+R_i+R_j-(B^3)_{ij}.
+\]
+The choices give $R_i\le x+(x-1)y$ and $R_j\le y+(y-1)x$.
+In the sum $\sum_{z\in P_i}|P_z\cap P_j|$ for $(B^3)_{ij}$,
+the term at $i$ is at least two, the term at $j$ equals $y$,
+and all others contain $i$. Hence $(B^3)_{ij}\ge x+y$.
+
+Set $a=x-2$, $b=y-2$ and $s=a+b$. Substitution yields
+\[
+ F-W_3^G(i,j)\ge s(N-5)-3ab .
+\]
+The missing edges incident with $i$ or $j$ number
+$(x-1)+(y-1)-1=s+1$, so $1\le s\le m-1\le N/2-1$.
+For $s=1$ the product $ab$ vanishes. For $s\ge2$,
+\[
+ 4ab\le s^2\le(s-1)(s+2),\qquad 3(s+2)\le4(N-5).
+\]
+In either case $3ab\le(s-1)(N-5)$, as required.
+\end{proof}
+
+\topic{Boundary examples}
+For $m=2$, omitting $ab,ac$ gives equality at $a,b$.
+The counts for the types $ab,bc,ad,bd,de$ follow by the same
+expansion, where $d,e$ are distinct vertices outside the triple.
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$N$ & $F$ & $ab$ & $bc$ & $ad$ & $bd$ & $de$\\
+\midrule
+8 & 28 & 25 & 31 & 31 & 36 & 39\\
+9 & 40 & 36 & 43 & 43 & 49 & 53\\
+10 & 54 & 49 & 57 & 57 & 64 & 69\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $N=9$ the minimum is $36=F-4$, which prevents strict
+separation at this order. At $N=8$ demand 25 on $ab,ac$ and
+29 elsewhere. The incident deletions meet the demands. The only
+permissible omissions at level $F$ would be $ab,ac$, which do
+not form a matching.
+
+\newpage
+\head{Separating the possible counts}
+For the remaining mathematical statements suppose
+\[
+ n\ge3\ \text{odd},\qquad 1\le m\le N/2,\qquad
+ N\ge3n^2+5\ \text{or}\ (n=3\ \text{and}\ N\ge10).
+\]
+The quadratic size bound is sufficient. Its optimal value for
+general $n$ is not needed for the complexity conclusions.
+
+\begin{theorem}\label{thm:separate}
+The benchmark $F$ is nonnegative. In a paired graph of budget $m$
+the counts at distinct vertices obey
+\[
+ W_n^G(i,j)
+ \begin{cases}
+ =F & \text{if the pair is missing},\\
+ =F+g & \text{if both are matched to other vertices},\\
+ >F+g & \text{if at least one is unmatched}.
+ \end{cases}
+\]
+In every other graph of that budget some distinct vertices have
+$W_n^G(i,j)<F-g$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:pairing} there exists a paired graph of budget
+$m$, and it has a missing edge since $m>0$.
+Lemma~\ref{lem:formula} gives the equalities and nonnegativity of $F$.
+For $n=3$ the two values with one and with both vertices unmatched
+are $F+4+N-5$ and $F+4+2N-9$ respectively, by the same formula.
+Lemma~\ref{lem:cube} gives the strict exclusion since $N-5>4$.
+
+For the general bound put $t=n-3$. Lemma~\ref{lem:budget} gives
+$T=N+2m\le2N$. Let
+$L=N^{t+2}-(4N+(t+1)T)N^t$.
+On a missing matched edge Lemma~\ref{lem:estimate} gives
+\[
+ L\le F\le L+2n(2+t)N^t .
+\]
+For $b_i+b_j\le3$ the lower estimate is at least $L+N^{t+1}$.
+This exceeds $F+g$, since $N-2n(2+t)\ge5$ and
+$g=4\cdot2^t<5N^t$.
+
+For a graph with incident omissions take $i$ with $b_i=D$ maximum,
+and $j\ne i$ in $P_i$. Then $D\ge3$ and $b_j\ge2$. If $D>2n$,
+the first step alone gives
+\[
+ W_n^G(i,j)\le (N-D)N^{t+1}\le L-N^{t+1},
+\]
+using $4N+(t+1)T\le2nN$. Otherwise Lemma~\ref{lem:estimate} yields
+\[
+ W_n^G(i,j)\le L-\big((D-2)N-n(D+t)D\big)N^t .
+\]
+From $(D-3)(2n-D)\ge0$ we have $(D+t)D\le3n(D-2)$.
+The bracket is at least $5(D-2)\ge5$. Both bounds give
+$W_n^G(i,j)<F-g$.
+\end{proof}
+
+\noindent
+Thus among all graphs of the budget the largest possible minimum
+off-diagonal count is $F$, and precisely the paired graphs attain it.
+
+\newpage
+\head{Demand tests}
+Call a pair $ij$ \emph{allowed} if $\max(H_{ij},H_{ji})\le F$.
+A realization is a graph of budget $m$ meeting all off-diagonal
+demands. In every statement on a matching, the graph it generates
+is obtained by omitting its edges from $K_N$.
+
+\begin{theorem}\label{thm:middle}
+If $F-g\le H_{ij}\le F+g$ for $i\ne j$, all realizations are exactly
+the graphs generated by size-$m$ matchings of allowed pairs.
+\end{theorem}
+\begin{proof}
+The lower bound excludes every graph with incident omissions by
+Theorem~\ref{thm:separate}. For a matching, every present pair
+has count at least $F+g$ and each missing pair has count $F$.
+\end{proof}
+
+\begin{theorem}\label{thm:narrow}
+At spread at most $g$, feasibility is equivalent to the existence
+of a size-$m$ matching of allowed pairs.
+\end{theorem}
+\begin{proof}
+A paired realization gives such a matching by Theorem~\ref{thm:separate}.
+If a realization has incident omissions, some demand is below $F-g$
+by the same theorem. Every demand is then below $F$, so a matching
+exists by Lemma~\ref{lem:pairing}.
+Conversely a proposed matching contains a pair by the positive
+budget (Lemma~\ref{lem:budget}). The demand there is at most $F$,
+so all demands are at most $F+g$. Theorem~\ref{thm:separate}
+therefore guarantees the proposed realization.
+\end{proof}
+
+\begin{theorem}\label{thm:frontier}
+At spread at most $g+1$, feasibility is equivalent to the existence
+of a size-$m$ matching of allowed pairs whose endpoint set $S$
+satisfies $H_{ij}\le F+g$ for all distinct $i,j\in S$.
+\end{theorem}
+\begin{proof}
+A paired realization obeys the endpoint test by Theorem~\ref{thm:separate}.
+In any other realization a demand is at most $F-g-1$ by integrality,
+so all are at most $F$. Lemma~\ref{lem:pairing} supplies the matching.
+Conversely, a matching in the test omits some pair by
+Lemma~\ref{lem:budget}, so all demands are at most $F+g+1$.
+Pairs meeting an unmatched vertex attain at least this value by
+Theorem~\ref{thm:separate}. The allowed pairs and the endpoint test
+cover the remaining cases.
+\end{proof}
+
+\topic{Why the endpoint test matters}
+For the example with $N=10$ and $m=2$, suppose every demand is
+either 54 or 59. The four endpoints must be pairwise compatible,
+meaning that every demand between them equals 54. Choosing any
+two disjoint pairs of level 54 need not achieve this. For example,
+if just $ab,cd$ have level 54, the matching passes the allowed-pair
+test but violates the endpoint test on $ac$.
+
+\newpage
+\head{Encoding conflicts}
+For any simple graph $C$ on $V$ let the demands be
+\[
+ H^C_{ij}=F+(g+1)\one_{\{i,j\}\in E(C)} .
+\]
+\begin{theorem}\label{thm:encoding}
+A graph $G$ of budget $m$ realizes $H^C$ if and only if it is paired
+and $S(G)$ is independent in $C$.
+\end{theorem}
+\begin{proof}
+Every demand is at least $F$, so Theorem~\ref{thm:separate}
+forces a matching. Among its endpoints every count is at most $F+g$,
+which excludes conflicts. Conversely the counts among independent
+endpoints are at least $F$, and the other distinct pairs attain at
+least $F+g+1$.
+\end{proof}
+
+\begin{corollary}\label{cor:endpoints}
+The attainable endpoint sets for $H^C$ are exactly the independent
+sets of size $2m$ in $C$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:encoding}. The budget identity in
+Lemma~\ref{lem:budget} forces the size, and Lemma~\ref{lem:pairing}
+realizes every such set.
+\end{proof}
+
+\head{Algorithmic consequences}
+Fix an odd $n\ge3$. Encode all off-diagonal integer demands explicitly
+in binary. For the following claims retain $1\le m\le N/2$.
+Orders below the sufficient size bound can be handled by enumeration
+since their size is bounded in terms of $n$. Matrix powers and the
+recurrence for $F$ take polynomial time for fixed $n$, with
+$O_n(\log N)$ bits for counts. Guessing the labeled omissions and
+testing them places decision in $\NP$.
+
+\topic{Matching and clique tests}
+For spread at most $g$ use Theorem~\ref{thm:narrow} and maximum
+matching \cite{ed}. For spread at most $g+1$ make an auxiliary
+graph on the allowed pairs. Join two when disjoint and when all
+cross demands in both directions are at most $F+g$.
+Theorem~\ref{thm:frontier} is exactly the test for an $m$-clique
+there, giving $\WP$ membership \cite{df}.
+
+\topic{Hardness at the larger spread}
+Start from Independent Set of target size $k\ge3$ at most the
+input order, equivalently Clique in the complement \cite{karp,df}.
+For odd $k$, add one isolated vertex and raise the target by one.
+A set meeting the new target contains at least $k$ original
+vertices. Conversely the isolated vertex extends any original
+solution. Denote the even target by $2m$. Pad with at least one vertex adjacent
+to every other vertex, adding enough to meet the size bound. Such vertices cannot enter
+an independent set of size at least two. To ensure a nonedge,
+add a pair of nonadjacent vertices adjacent to all others. They
+can form only a set of size two together. Corollary~\ref{cor:endpoints} gives the
+reduction with $m=\lceil k/2\rceil$. This proves $\NP$-completeness
+and $\WP$-completeness for spread at most $g+1$, even for symmetric
+demands taking just $F$ and $F+g+1$.
+
+\newpage
+\head{Counting labeled graphs}
+For $H^C$ each attainable endpoint set supports
+$(2m-1)(2m-3)\cdots1$ realizations, one for every pairing.
+Theorem~\ref{thm:encoding} permits all such pairings. A different
+choice of demands makes exact counting hard even inside the
+polynomial decision regime.
+
+\topic{Spread one}
+Take a square binary matrix and its bipartite graph. Append disjoint
+single edges to reach even order $N$ above the size bound, using at
+least one such edge. Put $m=N/2$. Give both directions of its edges
+demand $F$ and every other distinct pair demand $F+1$. By
+Theorem~\ref{thm:middle}, realizations correspond bijectively to
+perfect matchings of the padded bipartite graph. Each appended edge
+is forced into the matching. The count is therefore the permanent
+of the input matrix. Valiant's theorem \cite{val} gives
+$\classP$-hardness under polynomial-time Turing reductions.
+One bit per unordered pair guesses each graph exactly once, and
+checking the budget and demands takes polynomial time, proving
+membership in $\classP$.
+
+\topic{Scope}
+The unrestricted capacity test includes returns and arbitrary
+lengths. The spread results concern distinct endpoints and one
+length. They leave open the behavior of the decision threshold when
+the required number of omitted ties exceeds $N/2$.
+The companion Lean project proves the numbered mathematical
+statements. The algorithms, complexity classifications and
+numerical illustrations are separate manuscript arguments.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\bibitem{lp} R. D. Luce and A. D. Perry.
+A method of matrix analysis of group structure.
+\emph{Psychometrika} 14 (1949), 95–116.
+\doi{10.1007/BF02289146}.
+\bibitem{barry} P. Barry.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL10/Barry3/barry501.pdf#page=19}{On integer
+sequences associated with the cyclic and complete graphs}.
+\emph{Journal of Integer Sequences} 10 (2007), Article 07.4.8.
+\bibitem{ab} F. Arrigo and M. Benzi.
+Updating and downdating techniques for optimizing network communicability.
+\emph{SIAM Journal on Scientific Computing} (2016).
+\doi{10.1137/140991923}.
+\bibitem{ed} J. Edmonds.
+Paths, trees, and flowers.
+\emph{Canadian Journal of Mathematics} 17 (1965), 449–467.
+\doi{10.4153/CJM-1965-045-4}.
+\bibitem{df} R. G. Downey and M. R. Fellows.
+\href{https://homepages.ecs.vuw.ac.nz/~downey/publications/2.pdf}{Fixed-parameter
+tractability and completeness II}. \emph{Theoretical Computer Science}
+(1995), Theorem 3.1 and Corollary 3.2.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems.
+\emph{Complexity of Computer Computations} (1972), main theorem.
+\doi{10.1007/978-1-4684-2001-2_9}.
+\bibitem{val} L. G. Valiant. The complexity of computing the permanent.
+\emph{Theoretical Computer Science} 8 (1979), 189–201, Theorem 1.
+\doi{10.1016/0304-3975(79)90044-6}.
+\end{thebibliography}
+\endgroup
+\end{document}
