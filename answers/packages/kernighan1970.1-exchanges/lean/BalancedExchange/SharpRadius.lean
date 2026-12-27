@@ -32,7 +32,7 @@ theorem sharp_radius {m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
     ∃ (w : Lane n (Fin m) → Lane n (Fin m) → ℝ) (z : Lane n (Fin m) → ℝ)
       (x y : Option (Lane n (Fin m)) → Option (Fin m)),
       (∀ u v, w u v = w v u) ∧ (∀ u, w u u = 0) ∧ (∀ u v, 0 ≤ w u v) ∧
-      (∀ u, 0 ≤ z u) ∧ FourPoint w ∧ Balanced x n ∧ Pairwise (joined w z) x n ∧
+      (∀ u, 0 ≤ z u) ∧ StrongTriangle w ∧ FourPoint w ∧ Balanced x n ∧ Pairwise (joined w z) x n ∧
       Balanced y n ∧ cut (joined w z) y < cut (joined w z) x ∧
       edits x y = n+1 ∧ changed x y = min (m+1) (n+1) ∧
       ∀ r : Option (Lane n (Fin m)) → Option (Fin m), Balanced r n →
@@ -69,7 +69,8 @@ theorem sharp_radius {m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
   obtain ⟨y, hy, better, size, _, blocks⟩ := pair_radius sym four hx pair hq' gain
   rw [Fintype.card_fin] at blocks
   obtain ⟨_, distance, active⟩ := limit y hy better
-  refine ⟨w, z, x, y, sym, fun u => by simp [w, stairGraph], stair_pos f a, ?_, four,
+  refine ⟨w, z, x, y, sym, fun u => by simp [w, stairGraph], stair_pos f a, ?_,
+    flat_triangle sym (stair_rep f a) (stairs_lam f a) (fun _ _ => zero_le_one), four,
     hx, pair, hy, better, le_antisymm size distance, le_antisymm blocks active, limit⟩
   intro u
   unfold z incident
