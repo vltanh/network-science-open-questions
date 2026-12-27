@@ -1,0 +1,1234 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,hmargin=1.22in,vmargin=1.06in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\definecolor{wine}{RGB}{142,53,31}
+\tikzset{graph/.style={draw=ink,line width=.8pt,font=\small},
+ dot/.style={circle,fill=ink,draw=ink,inner sep=0pt,minimum size=6.5pt},
+ hub/.style={circle,fill=teal!10,draw=teal,inner sep=1.5pt,minimum size=10pt},
+ special/.style={draw=wine,line width=1.4pt}}
+\linespread{1.30}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Block counts for prescribed multigraph degrees}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\cc}{\mathrm c}
+\newcommand{\lcon}{L_{\cc}}
+\newcommand{\ucon}{U_{\cc}}
+\newcommand{\eqq}{\mathcal E}
+\newcommand{\captext}[1]{\par\medskip
+  \begin{minipage}{.95\linewidth}\small\color{ink}#1\end{minipage}}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\parindent}{1.15em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\Large\bfseries\color{ink}
+Block counts for prescribed multigraph degrees\par}
+\vspace{9pt}
+\noindent
+For a fixed degree list the possible numbers of blocks form an
+integer interval. Below the rank bound, testing and construction
+take polynomial bit time. The last value encodes
+an equal-sum partition, even for pairwise coprime odd degrees
+in an exponentially narrow relative range. Under connectedness
+we characterize all gaps and the degree frequencies forcing
+an interval.
+
+\head{The interval}
+Hakimi~\cite[\S7]{hak} asks which realizations have the most and
+fewest separable parts. We count blocks, splitting each connected
+component at cut vertices until no further split is possible.
+Graphs are labelled and loopless. A bridge counts once, as does
+a block consisting of parallel edges on a pair of vertices.
+
+Fix $n\ge2$. Let $d_1\le\cdots\le d_n=D$ be positive integers with sum $2m$
+and $D\le m$, the realizability conditions of Hakimi's Theorem~1.
+Use
+\[
+   \ell=\#\{i:d_i=1\},\quad r=m-D,\quad
+   g=\gcd(d_1,\ldots,d_n),\quad S=2m/g .
+\]
+Write $\eqq$ for existence of a sublist of sum $m$ with
+$S\ge2n-2$. Brackets denote indicators.
+
+\begin{theorem}\label{interval}
+The attainable block counts are precisely $L,L+1,\ldots,U$, where
+\[
+ L=\max\{n-1-r,\ \ceil{\ell/2}+[n-\ell\ge2]\},
+\]
+\[
+ U=
+ \begin{cases}
+ m & m<n-1,\\
+ n-1 & \eqq,\\
+ n-2 & S\ge2n-4,\\
+ \floor{S/2} & g=2,\\
+ n-3 & \text{otherwise}.
+ \end{cases}
+\]
+Read the cases in order.
+\end{theorem}
+\newpage
+\head{If connectedness is required}
+A connected realization exists exactly when $m\ge n-1$, by
+Hakimi's Theorem~2. At $m=n-1$ every connected realization is a
+tree, so the only connected count is $n-1$. Write $\lcon,\ucon$
+for the minimum and maximum among connected realizations.
+
+\begin{theorem}\label{extrema}
+For $m\ge n$ the connected extrema are
+\[
+ \lcon=\max\{n-1-r,\ell+1\},\qquad
+ \ucon=
+ \begin{cases}
+ n-1 & \eqq,\\
+ n-2 & S\ge2n-3,\\
+ S-n+1 & g=2,\\
+ n-3 & \text{otherwise}.
+ \end{cases}
+\]
+Again use the first applicable case. Between $\lcon$ and $\ucon$
+no two consecutive integers are missing.
+\end{theorem}
+
+For example, take $2j$ vertices of degree two and two vertices
+of degree $2j+2$, with $j\ge1$. The unrestricted range is
+$1$ through $2j+1$. The connected counts are exactly the odd
+numbers in that range.
+
+\topic{Where to find the tests.}
+Theorem~\ref{triangle} gives the exact connected test at $n-2$.
+Theorem~\ref{low} describes the lower counts. All tests, including
+the constructions, take polynomial time in the binary input length
+except possibly at $n-1$. A single equal-sum partition test suffices
+even to compute the entire spectrum. Theorem~\ref{hard} treats
+hardness and approximation. Theorem~\ref{profile} tests whether
+the multiplicities of distinct degrees alone rule out gaps.
+
+\topic{Relation to earlier results.}
+Hakimi's Theorems~3 and~4 characterize nonseparability and
+connected separability, respectively. Pakovich and Zvonkin's
+weighted tree theorem~\cite{pz} yields the equality test $\eqq$
+through Whitney's rank identity~\cite{wh}.
+Bar-Noy, B\"ohnlein, Peleg and Rawitz~\cite{bn} prove hardness of
+tree support. We need the structure just below tree support as
+well, including a test for adding a single triangle to a forest.
+\newpage
+\head{The local arithmetic}
+The \emph{support} has one simple edge for each adjacent pair,
+with the multiplicity as its weight. Cut vertices are unchanged
+by forgetting these weights. All edges in a parallel class stay
+together under splitting at a cut vertex. Whitney~\cite[pp.~342
+and 344--345]{wh} counts a single edge as nonseparable and calls
+the resulting blocks components. Here \emph{component} means
+connected component, in keeping with Hakimi's distinction between
+separable and maximally connected parts.
+
+Write $b$ for the block count, $c$ for the component count and
+$v_B,e_B$ for the order and size of a block $B$. Then
+\begin{equation}\label{rank}
+  \sum_B(v_B-1)=n-c,\qquad
+  n-b=c+\sum_B(v_B-2).
+\end{equation}
+This is Whitney's Theorem~13. It follows directly by splitting a
+piece at one vertex. Each split preserves the sum of the ranks
+(order less one). The incidence graph between blocks and original vertices
+is a forest with $c$ components. Indeed its pieces are connected,
+and it has $n+b-c$ edges by~\eqref{rank}. Conversely a forest
+of incidences glues the prescribed blocks at single vertices
+without merging them.
+
+\topic{Building one block.}
+On $s\ge3$ vertices with local degrees $d'_i$, use Hakimi's
+Theorem~3. The test is
+\begin{equation}\label{local}
+  d'_i=2+p_i,\quad p_i\ge0,\qquad
+  \sum p_i\ \text{even},\qquad 2\max p_i\le\sum p_i.
+\end{equation}
+In fact deleting any vertex leaves a connected graph, hence at least
+$s-2$ edges. Conversely realize the $p_i$ and add a spanning cycle.
+Allow zeros among the $p_i$ by leaving these vertices isolated
+before adding the cycle. At $s=2$ take any positive constant list,
+including the single-edge case.
+
+All these realizations can use binary multiplicities directly.
+For example, to realize degrees of sum $2a$ bounded by $a$, give each
+vertex its consecutive interval of stubs and pair positions $j,j+a$
+for $1\le j\le a$. No interval contains such a pair. Intersect the
+two half-list partitions to compute the bundles.
+\newpage
+\head{Recovering the count from the matrix}
+For a symmetric matrix of multiplicities, a shore is a subset
+of the labels with no positive entry across its cut. Every shore
+is a union of connected components, so there are $2^c$ shores.
+If $c_x$ counts the components after deleting $x$, then
+\begin{equation}\label{deletion}
+                  b=c+\sum_x(c_x-c).
+\end{equation}
+This gives a diagnostic using component counts alone.
+
+Here is a proof directly from terminal removals. Among sets $B$
+of at least two labels admitting a mark $r\in B$ such that only
+$r$ may have neighbors outside $B$, take one of least order. The
+induced graph is connected. Otherwise a component avoiding $r$
+is smaller and has at least two vertices by positivity. Deleting
+any $x\in B$ leaves the induced graph connected. Otherwise take
+a component avoiding $r$ after deletion and restore $x$ as mark.
+This again gives a smaller set. Thus $B$ gives a block, either
+a whole component or one attached only at $r$. Removing it,
+retaining $r$ only in the latter case, leaves a list without
+isolated vertices.
+
+Restoring a removed component increases $c$ by one. It changes
+no existing summand in~\eqref{deletion}, and all new summands
+vanish. Restoring a block attached at $r$ preserves $c$, adds
+one to $c_r$ and contributes zero at every new vertex. This
+proves~\eqref{deletion} by induction, independently of the choices.
+
+\topic{Degree certificates.}
+Thus one can build the graph from the empty graph by inserting
+blocks separately or attaching them at a single existing label.
+At a shared label add the two local degrees. Conversely each
+such step on degree lists lifts to the matrix, by assigning the
+labels of each degree and adding the matrices with zeros outside
+their own sets. This correspondence underlies the proofs below.
+\newpage
+\head{Lower bounds and equality}
+Fix a vertex $h$ of degree $D$. Outside its incident edges there
+are exactly $r$ edges. In the component of $h$, deletion of $h$
+leaves one connected piece for each block containing it. If that
+component has $t$ vertices and $z$ blocks through $h$, at least
+$t-1-z$ edges avoid $h$. In any other component of order $s$,
+there are at least $s-1$ edges and at least one block. Adding gives
+\[
+                       b+r\ge n-1 .
+\]
+Equality holds precisely when every block of the component of
+$h$ contains $h$, deleting $h$ there leaves a forest, and every
+other component is a single edge. Indeed equality forces the
+other components to be trees with just one block each.
+
+A vertex of degree one forces a single-edge block. If $q$ pairs
+of leaves form components, then $\ell-q$ blocks touch leaves.
+When there are at least two nonleaves, either some block avoids
+all leaves or all nonleaves are centers of stars. In the latter
+case at least four leaves are outside the pairs. Thus
+\[
+                  b\ge\ceil{\ell/2}+[n-\ell\ge2].
+\]
+For at least two nonleaves equality requires precisely
+$\floor{\ell/2}$ pairs and one block avoiding leaves.
+With at most one nonleaf the list already fixes the shape up to
+labels.
+
+In a connected realization at $m\ge n$ there are at least two
+nonleaves, no leaf pair and at least one block avoiding leaves.
+Hence $b\ge\ell+1$, with equality exactly for one block on all
+nonleaves and pendant leaves. The equality tests for whichever
+bounds are active characterize all minimizers.
+
+\topic{Reading the first bound.}
+For equality, the edges in the hub component away from $h$
+form trees. To see the local condition, take a tree
+on at least two vertices and add $h$ with edges to every leaf.
+This is a block. Upon deletion of a tree vertex, every remaining
+branch contains a neighbor of $h$. A singleton tree only needs
+its bundle to $h$.
+\newpage
+\head{Constructing the minima}
+Put $t=n-\ell$. When $t\le1$ there are only leaf pairs and
+possibly one star, giving the formula directly. Suppose $t\ge2$.
+
+\topic{Few edges away from the hub.}
+If $r<t-2$, put a path of length $r$ on nonleaves other than $h$,
+leaving the others isolated. Send all unused stubs to $h$.
+Their number is $2m-D-2r=D$. Path endpoints have at least one
+edge to $h$, so the path and $h$ give one block. This construction
+is connected and has $n-1-r$ blocks.
+
+\topic{Using a core block.}
+If $r\ge t-2$, put
+\[
+             q=\min\{\floor{\ell/2},r-t+2\},\qquad f=\ell-2q .
+\]
+Isolate $q$ leaf pairs and attach $f$ leaves to nonleaves.
+The target size of a block on the nonleaves is
+$a=m-q-f=m-\ell+q$. First assume $a\ge t$. We can distribute
+the leaves so that all residual degrees are between $2$ and
+$u=a-t+2$. Indeed
+\[
+                  \sum_{d_i\ge2}\min(d_i,u)\ge2a .
+\]
+If at least two entries reach $u$, use $2u+2(t-2)=2a$.
+Otherwise the only possible excess comes from $h$, and
+$D-u\le f$ by the choice of $q$. Starting from these capped
+degrees decrease to the desired total, staying above or at two.
+Apply~\eqref{local}, or take equal degrees at $t=2$.
+
+To see that $a\ge t$, if $q=r-t+2$ then
+$D-f=\sum_{i\ne h,\,d_i\ge2}d_i-2(t-2)\ge2$ and $u=D-f$.
+Otherwise $f\le1$, so $2a\ge2t-1$.
+The count $\ell-q+1$ is exactly $L$.
+
+For the connected case at $m\ge n$ simply use $q=0$, $f=\ell$.
+Then $a=m-\ell\ge t$ and $D-u\le f$ still holds when
+$r\ge t-2$. The count is $\ell+1$.
+\newpage
+\head{The last possible count}
+The bounds $b\le m,n-1$ follow from nonempty blocks
+and~\eqref{rank}. For $m\le n-1$ a forest realizes the degrees.
+One proof uses Hakimi's switch~\cite[Lemma~1]{hak} on a cyclic
+component and another component until no cycles remain.
+For a construction in polynomial bit time, take a degree one
+and attach it to a largest degree greater than one, subtracting
+one there. The residual maximum is at most the residual half-sum.
+Indeed the chosen largest degree decreases and no other degree
+can equal the old half-sum in a positive list of order above two.
+Continue until all remaining degrees are one and pair them.
+The inequality $m\le n-1$ ensures the presence of a one throughout.
+The maximum $m$ is attained precisely by forests.
+
+\topic{Trees of bundles.}
+By~\eqref{rank}, $b=n-1$ is equivalent to connectedness and
+two-vertex blocks only. Thus the support must be a tree. Its
+color classes have degree sums $m,m$. On any support forest,
+all weights are divisible by $g$ by peeling leaves, giving
+$m\ge g(n-1)$ in the connected case.
+
+Conversely these conditions suffice by the weighted tree theorem
+of Pakovich and Zvonkin~\cite[Theorem 3.1]{pz}. Use the two
+sublists as the partitions in that theorem and forget the
+embedding. To recall the construction, match stubs of the two
+colors by saturating a smallest positive demand against a demand
+on the other side of at least the same size. This gives a forest
+since a vertex is exhausted at each step.
+
+In distinct components use edges of different weights $a<b'$,
+one in each component. Remove the former, subtract $a$ from the
+latter and give weight $a$ to each crossed pair of opposite colors.
+This joins the components into a tree. If a disconnected forest
+admits no such choice, every weight is equal and therefore at most
+$g$ since it divides every degree. This contradicts
+$m\ge g(n-1)$. Thus the construction reaches a tree and the
+test is precisely $\eqq$.
+\newpage
+\head{A peeling algorithm for tree support}
+There is also a direct recursive way to construct the tree after
+the partition test. It explains how the change in greatest common
+divisor can be handled by changing one choice of neighbor.
+
+At order two take the unique bundle. At order $n\ge3$ a constant
+list cannot pass the test. Choose a global minimum $x$ and an
+opposite entry $y>x$. If the opposite class has only copies of
+$x$, start from one of those instead and take a larger entry in
+the first class. Remove $x$ and decrease $y$ by $x$. The sums
+of the two classes remain equal, with common value $m-x$.
+
+Let $G$ be the residual gcd. If $G\mid x$ then $G=g$. For
+$x=g$, the bound $m-x\ge(n-2)g$ is immediate. For $x\ge2g$
+the $n-2$ untouched entries already sum to at least
+$2(n-2)g$. In either case the recursion can continue.
+
+If the residual budget fails then $G\nmid x$. In particular
+$x$ was unique. There must be a second choice $z$ on the side
+of $y$. Otherwise the remaining entries from the side of $x$
+number $n-2$ and each contributes at least $G$ to the common
+sum $m-x$, a contradiction.
+
+Decrease $z$ instead of $y$, still removing $x$. For the new
+residual gcd $H$, we have $G\nmid H$, since otherwise $G$
+would divide $y$ as well as $y-x$. The $n-3$ entries untouched
+in both choices are positive multiples of $H$ and cannot equal
+$H$ since they are divisible by $G$. Together with the positive
+multiples $y,z-x$ this gives
+\[
+                 2(m-x)\ge 2(n-3)H+2H .
+\]
+Thus the alternative peel succeeds. Reattaching the deleted
+label by a pendant bundle preserves the specified color classes.
+\newpage
+\head{One below the rank bound}
+Call the support a \emph{triangle with trees} if it is connected
+with a unique cycle, a triangle. By~\eqref{rank}, $b=n-2$ requires
+either this shape or a support forest with two components.
+The latter requires $S\ge2n-4$ by divisibility and is possible
+at equality by scaling a forest for the degrees divided by $g$.
+
+In the connected case, peel all pendant vertices of the support
+down to the triangle. Every peeled weight is a positive multiple
+of $g$. Divide the remaining triangle degrees by $g$. The triangle
+weights at this scale are halves of signed sums of the scaled
+degrees. When $S$ is even they are positive integers. When $S$
+is odd they are at least $1/2$. Thus the necessary budget is
+\begin{equation}\label{budget}
+ \text{$S$ odd and $S\ge 2n-3$, or $S$ even and $S\ge 2n$.}
+\end{equation}
+
+\begin{theorem}\label{triangle}
+For $n\ge3$, a connected realization with $n-2$ blocks exists
+exactly when $D<m$, condition~\eqref{budget} holds and the list
+is not of the form
+\begin{equation}\label{obstruction}
+      \bigl(a^{i+j},\,p+ia,\,p+ja\bigr),
+      \qquad a,p,i,j\in\mathbb Z_{>0}.
+\end{equation}
+An exponent in a list denotes repetition. The parameters in
+\eqref{obstruction} are symmetric in $i,j$.
+\end{theorem}
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \i/\x/\y in {a/0/0,b/2/0,c/1/1.4,d/-1/1,e/-1.2/-.7,f/3.3/0,g/4.7/0}{
+ \node[dot] (\i) at (\x,\y) {};
+}
+\draw[teal] (a)--(b)--(c)--(a);
+\draw[ink] (d)--(a)--(e) (b)--(f)--(g);
+\end{tikzpicture}
+\captext{The support at the connected count $n-2$.
+A line denotes a positive bundle. All weights off the triangle
+are multiples of the common divisor of the degrees. For instance,
+double each edge off the triangle and leave each triangle edge
+single. This gives $g=2$ and $S=11=2n-3$, so the odd bound is sharp.}
+\end{center}
+\newpage
+\head{Why the exceptional list fails}
+If $D=m$ every edge meets one vertex, so we may assume
+$D<m$. We call this the \emph{strict} case.
+
+\topic{Recognizing the obstruction.}
+Write $k=n-2$. For a strict list with $k$ copies of its minimum
+$a$ and two larger entries $b'\le c'$, the arithmetic test
+for~\eqref{obstruction} is
+\[
+          b'+c'>ka,\qquad c'-b'\equiv ka\pmod{2a}.
+\]
+Indeed, in the displayed form of Theorem~\ref{triangle} the
+sum exceeds $ka$ by $2p$ and the difference is $(j-i)a$.
+Conversely $c'-b'<ka$ by strictness. Thus
+$i=(ka-c'+b')/(2a)$ and $j=k-i$ are positive integers.
+Then $p=b'-ia=(b'+c'-ka)/2>0$.
+
+\topic{A forced choice at a leaf.}
+Suppose a triangle with trees has the exceptional list. It has
+at least four vertices, so there is a support leaf. Its neighbor
+has strictly larger degree since it also meets the remaining
+graph. Thus the neighbor is one of the two hubs.
+
+If the leaf has degree $a$, say it is attached at $p+ia$.
+Peeling gives the same form with $i$ replaced by $i-1$, unless
+$i=1$. In the latter case the other hub meets every remaining
+edge. This contradicts the triangle. In the former case we
+can repeat with the smaller exceptional list.
+
+If the leaf is itself a hub, take its degree as $p+ia$ with
+$i<j$. Its neighbor has degree $p+ja$. Peeling leaves the list
+$(a^{i+j},(j-i)a)$ of order $i+j+1$. The gcd is $a$ and
+the normalized sum is $2j$, contradicting~\eqref{budget}.
+This excludes the exceptional form.
+
+It does have tree support. Use a central bundle of weight $p$
+between the hubs and $i$ and $j$ leaves respectively, each
+attached by a bundle of weight $a$.
+\newpage
+\head{Preserving the budget in a peel}
+For $x=d_1<y$ \emph{peel} $x$ from $y$ by deleting $x$ and
+reducing $y$ by $x$. Any realization of the residual list extends
+by a pendant bundle of weight $x$, increasing the block count by
+one and preserving the number of components. For $n\ge4$ peeling from $D$
+leaves a realizable list. The largest untouched entry is at most $m-x$ because the other untouched entries sum
+to at least $x$ and $D$ is at least that entry.
+
+\begin{lemma}\label{budgetstep}
+Let $n\ge5$ and $x<D<m$. After peeling $x$ from $D$, write $G$ for
+the new gcd and $T=2(m-x)/G$. Suppose \eqref{budget} holds
+but its order $n-1$ version fails for $T$. Then $G\nmid x$, $x$ is unique and $r>x$. Peeling $x$ from $d_2$
+instead leaves a strictly realizable list (maximum below its
+half-sum), of normalized sum at least $2n-3$.
+\end{lemma}
+\begin{proof}
+If $G\mid x$, then $G=g$. At $x=g$, $T=S-2$. At $x\ge2g$,
+the $n-2$ untouched entries and the positive entry $D-x$
+give $T\ge2(n-2)+1=2n-3$. Both estimates preserve the
+budget at order $n-1$. Thus $G\nmid x$, and $x$ occurs once
+since an untouched copy would be divisible by $G$.
+
+Let $A$ sum the $n-2$ untouched entries. Each is at least $Gv$
+for $v=\floor{x/G}+1$. If $r\le x$, then
+\[
+           T=2(A-r)/G>2(n-3)v .
+\]
+Since $T>2n-6$, the only possible failure at order $n-1$
+is $T=2n-4$. This forces $v=1$ and $G\mid r$, the latter
+by $A-r=(n-2)G$. It is impossible for $0<r\le x<G$.
+Consequently $r>x$.
+\newpage
+For the alternative peel let the residual gcd be $H$.
+We have $G\nmid H$ since otherwise $G$ would divide both
+$D$ and $D-x$. The $n-3$ entries untouched in both choices
+are multiples of $H$ unequal to $H$, so each is at least $2H$.
+The entry $D$ is at least as large. Counting also the positive
+entry $d_2-x$ gives $2(m-x)/H\ge2n-3$.
+Finally $D<m-x$ since $r>x$.
+\end{proof}
+
+\head{Constructing a triangle with trees}
+We prove sufficiency in Theorem~\ref{triangle} by induction.
+At order three strictness gives a triangle by the degree equations.
+At order four, write the entries as $a\le b'\le c'\le D$.
+They cannot all agree by~\eqref{budget}. Peel $a$ from $D$.
+Strictness remains unless $a=b'$ and $c'=D$, the exceptional
+case. Indeed $D-a<b'+c'$ and $D-a+b'\ge c'$ with equality
+only in that case.
+
+Let $n\ge5$. The list cannot be constant. Peeling $x$ from $D$
+leaves a strict list. For $D-x$ this follows from $D<m$,
+and the untouched entries other than a largest one sum to more
+than $x$. If the budget fails, use Lemma~\ref{budgetstep}.
+The alternative residual list has a unique minimum $d_2-x$
+and thus cannot have form~\eqref{obstruction} at order $n-1$.
+
+Suppose instead the budget holds and the first residual list is
+exceptional. Write it as $(a^{i+j},p+ia,p+ja)$.
+Since $i+j=n-3\ge2$, some untouched entry equals $a$,
+so $x\le a$. If $x=a$ and $D-x>a$, reversing the peel simply
+increments $i$ or $j$. Thus the original list was exceptional,
+contrary to hypothesis.
+
+If $x=a$ and $D-x=a$, then $D=2a$. Both $p+ia$ and $p+ja$
+are at most $2a$, so $i=j=1$ and $n=5$. We have $p<a$
+since $(a,a,2a,2a,2a)$ violates~\eqref{budget}. Peel $a$
+from one $p+a$ instead. This gives the strict order-four
+list $(p,a,p+a,2a)$ with a unique minimum.
+\newpage
+The remaining case is $x<a$. A peel from an untouched $a$
+gives a unique minimum $a-x$. Indeed, $D-x$ was at least
+$a$ and all other entries were at least $a$. To check
+strictness, take $i\le j$. Then
+\[
+ r=m-x-(D-x)
+   \ge p+(i+j)a-(p+ja)=ia\ge a>x.
+\]
+The alternative peel therefore leaves a strict list. At
+$n=5$ the order-four argument applies. At $n\ge6$ there
+were at least two untouched copies of $a$. The new gcd is $g$,
+since the list contains $a,a-x,D$ and the other unaltered
+entries. The estimates in the first paragraph of the proof
+of Lemma~\ref{budgetstep} preserve the budget. Induction and
+reattachment complete the proof of Theorem~\ref{triangle}.
+
+\topic{The high end.}
+For $S\ge2n-3$, if $n-2$ is unattainable in a connected graph,
+some realization has tree support. Indeed $D=m$ gives a
+star, the obstruction gives a tree as above, and $S=2n-2$
+gives a tree after dividing by $g$ and using the sparse case.
+
+\head{The small normalized sums}
+For $m\ge n-1$ and $S\le2n-4$, the connected upper bound
+is $n-3$ by~\eqref{rank} and~\eqref{budget}. The unrestricted
+bound drops to $n-3$ for $S<2n-4$. Here necessarily $g\ge2$.
+
+If $g\ge3$, at least $n-3$ blocks can be built even with
+connectedness. Peel a smallest degree from a largest until a
+constant list remains or the order is at most four. All positive entries stay divisible by $g$.
+Thus a residual list of order $s$ has half-sum at least $s-1$
+and admits a connected realization. For $s\le4$ this already
+gives at least $s-3$ blocks.
+
+For a constant degree $q\ge3$ on $s\ge5$ vertices the construction
+on the following page gives $s-3$ blocks. Reattaching the peeled
+vertices gives the assertion.
+\newpage
+\head{Constant degrees}
+Let $q\ge3$ be constant on $s\ge5$ vertices with $sq$ even.
+For any $3\le b\le s-3$ with $b$ odd or $q\ge4$, take a
+triangle and a block of order $s-b$ and join their designated
+vertices by a path of $b-2$ bundles of alternating weights
+$q-2,2,q-2,\ldots$. The contact at the triangle needs local
+degree two. At the other end use two if $b$ is odd and $q-2$
+otherwise. In either block all other degrees are $q$. Test
+\eqref{local} holds since there are at least two full-degree
+vertices and parity follows from $sq$ even. The order and block
+count are as prescribed.
+
+For $b=2$ and $q\ge4$ identify the designated vertices of
+a triangle and a block of order $s-2$, using local degrees
+$2$ and $q-2$ there. This includes $s=5$, where $q$ is even.
+These constructions give $s-3$ blocks in all cases.
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \x/\n in {0/a,1.5/b,3/c,4.5/d}{
+ \node[dot] (\n) at (\x,0) {};
+}
+\draw[special] (a)--node[above] {$q-2$} (b);
+\draw[teal] (b)--node[above] {$2$} (c);
+\draw[special] (c)--node[above] {$q-2$} (d);
+\foreach \x/\n/\side in {-1.6/a/left,6.1/d/right}{
+ \node[dot] (u\n) at (\x,1) {};
+ \node[dot] (v\n) at (\x,-1) {};
+ \draw[teal] (\n)--node[above] {$1$} (u\n)
+ --node[\side] {$q-1$} (v\n)--node[below] {$1$} (\n);
+}
+\end{tikzpicture}
+\captext{A connected realization with constant degree $q$ and
+five blocks on eight vertices. Each displayed weight is the
+number of copies of that edge.}
+\end{center}
+
+For $q=3$ and even $b\ge6$ with $b\le s-3$, we have
+$s\ge b+4$. Take a central vertex and attach three terminal
+blocks by unit bridges. Start with triangles of local degrees
+$(2,3,3)$, the bridges entering at the twos. This gives six
+blocks on ten vertices. Replace a bridge by a path of weights
+$1,2,1$ as often as necessary, adding two vertices and two
+blocks each time. Enlarge one terminal block by any remaining
+even number of vertices of degree three, using~\eqref{local}.
+\newpage
+\head{Even degrees and incidence counts}
+When all degrees are even, every local degree in a block is even.
+Indeed splitting at a cut vertex preserves evenness by the
+handshake identity on each side. Every block uses at least two
+edges, and at least one edge per vertex in it. Thus
+\begin{equation}\label{even}
+               2b\le m,\qquad n+b-c\le m.
+\end{equation}
+Equality at the second bound means every block is a cycle, with
+a double edge allowed. At $b=\floor{m/2}$ every block is a
+double edge except for one triangle when $m$ is odd.
+Each shape suffices when the indicated total size holds.
+
+\topic{When the bounds are sharp.}
+For even degrees and $m\le2n-2$ we can attain $\floor{m/2}$
+in the unrestricted problem and $m-n+1$ in the connected
+problem. This covers $g=2$, $S\le2n-2$, since $S=m$ at $g=2$.
+
+There must be a two, since all entries at least four would
+force $m\ge2n$. For a constant list of twos, use separate
+double edges and, at odd order, one triangle. For the
+connected case take a single cycle. Otherwise peel a two
+from a largest degree. For $n\ge4$ realizability is preserved.
+The only smaller nonconstant case is $(2,2,4)$, which gives
+$(2,2)$ on peeling.
+
+The parameters decrease to $m-2$ and $n-1$. In particular
+$m-2\le 2(n-1)-2$. Both target counts decrease by one.
+Thus reattaching the peeled label by a double edge realizes
+the two bounds by induction.
+
+\topic{Integration with the rank tests.}
+For $S\ge2n-3$ the maximum is governed by tree support and
+the availability of a triangle. At $S=2n-4$ one must also
+allow the scaled forest in the unrestricted case. For smaller
+normalized sums with $m\ge n-1$ we have either $g\ge3$ and
+the construction reaching $n-3$, or $g=2$ and the sharp even
+bounds. This proves the extrema in Theorems~\ref{interval}
+and~\ref{extrema}, with constructions whenever the partition
+in $\eqq$ is available.
+\newpage
+\head{A direct test at the penultimate count}
+Without a connectedness requirement the obstruction in
+Theorem~\ref{triangle} disappears. The precise tests below the
+rank bound are
+\begin{equation}\label{near}
+       b=n-2\text{ attainable}\ \iff\ D<m\quad\text{and}\quad S\ge2n-4
+\end{equation}
+and, for $b\le n-3$,
+\begin{equation}\label{lowfree}
+ b\text{ attainable}\ \iff\
+ L\le b\le m \quad\text{and}\quad
+ \bigl(\text{all degrees even}\ \Rightarrow\ 2b\le m\bigr).
+\end{equation}
+In particular every test below $n-1$ uses only integer
+arithmetic and comparisons.
+
+\topic{Proof of~\eqref{near}.}
+Necessity follows from the star and normalized bounds.
+At $S=2n-4$ scale a forest with two components.
+Whenever Theorem~\ref{triangle} applies we are done.
+If~\eqref{obstruction} holds, isolate a pair of labels of
+degree $a$ by joining them with weight $a$. On the remaining
+labels take the double star with central weight $p+a$ and
+$i-1,j-1$ leaf bundles of weight $a$. This gives the required
+support forest.
+
+It remains to consider $S=2n-2$. The normalized list is a
+tree list and has at least two ones. For order at least five
+peel $g$ from a largest entry. The maximum remains strictly
+below the residual half-sum as in the triangle proof. The
+gcd is unchanged since another copy of $g$ remains, so
+the normalized condition is preserved at the smaller order.
+
+At order four, every strict list works. Peeling the minimum
+from the maximum gives a triangle unless the entries come in
+equal pairs, in which case use two isolated bundles. At order
+three strictness alone gives a triangle. At order two no
+strict list exists. Reattaching finishes the proof.
+\newpage
+\head{Filling the unrestricted interval}
+The necessity of~\eqref{lowfree} follows from the lower bounds
+and~\eqref{even}. Assume its right side. At $b=L$ we have
+a construction. Suppose $L<b\le n-3$, so $n\ge5$.
+We proceed by induction.
+
+\topic{Constant lists.}
+For a list of ones, $L=m$. At constant degree two,
+isolate $b-1$ pairs as double edges and put the other
+$n-2(b-1)\ge2$ vertices on one cycle.
+At constant degree $q\ge3$, count one follows from~\eqref{local}.
+Use the connected construction at $b=n-3$. For $2\le b\le n-4$
+isolate one equal pair and apply the constant case to the
+remaining $n-2$ vertices at $b-1$. This works by induction since
+the smaller list is still constant of degree $q\ge3$ with even
+sum and $b-1\le(n-2)-3$.
+
+\topic{Peeling a one.}
+Suppose $x=d_1=1<D$. Peel it from $D$, unless all residual
+degrees would be even. In that case $D$ is odd and every
+untouched degree is even. Peel the one from any untouched
+degree instead, so the residual list has an odd entry.
+
+The residual list $e$ is realizable since $D<m$ by $b>L$.
+The number of leaves cannot increase, nor can the number of
+nonleaves. Also $r(e)\ge r-1$, so $L(e)\le L$.
+The count $b-1$ therefore satisfies~\eqref{lowfree} on $e$.
+Induction and reattachment give $b$.
+
+\topic{No leaves.}
+For $2\le x<D$ peel $x$ from $D$. Call the residual list $e$
+and write $z=d_{n-1}$. The estimates on the next page control
+the possible change in the minimum and the parity condition.
+\newpage
+There are at least $n-2$ untouched entries of degree at least
+two, so $m-x\ge n-2$. If $e$ has only even degrees and $x=2$,
+the original degrees were even, and $2(b-1)\le m-2$.
+If $e$ has only even degrees and $x>2$, every untouched
+degree is at least four. Hence $m-x\ge2(n-2)$.
+This settles the upper bounds on $b-1$.
+
+For the lower bound we have
+\[
+ r(e)=\min\{r,m-x-z\},\qquad
+ 2(m-x-z)=D-z+\sum_{i=2}^{n-2}d_i-x\ge(n-4)x.
+\]
+Thus the first term in $L(e)$ is at most $\max\{L,2\}$.
+The list $e$ has at most one leaf, so the same holds for
+the second term. Induction applies at $b-1$, except possibly
+when $b=2$ and $L(e)=2$. Then either $D-x=1$ or $m-x-z=n-4$,
+since $L=1$.
+
+If $D-x=1$, isolate two equal entries. What remains is a
+one-block list. Indeed a list of order at least three, even
+sum, minimum at least two and spread at most one
+satisfies~\eqref{local}. The largest excess exceeds each of
+the others by at most one, and the excess total is even.
+
+If $m-x-z=n-4$, equality in the displayed estimate forces
+$D=z$ and every other entry equal to $x$. Isolate the largest
+pair and realize the rest as one block. This proves~\eqref{lowfree}.
+
+\topic{Conclusion.}
+All counts between the extrema satisfy these tests. In particular
+if $U=n-1$ and $L<n-1$, then $D<m$ by the lower bound,
+and $\eqq$ implies the budget of~\eqref{near}. Together with
+the earlier extremal constructions this proves
+Theorem~\ref{interval}.
+\newpage
+\head{The connected exceptions}
+For $m\ge n$, use Theorem~\ref{triangle} at $n-2$ and
+$\eqq$ at $n-1$. All smaller counts obey the following rules.
+Throughout this section $3^j$ inside a list means $j$ copies
+of the degree three.
+
+\begin{theorem}\label{low}
+Suppose $m\ge n$ and
+$\lcon\le b\le\min(\ucon,n-3)$. If there are no leaves and
+exactly two degrees above two, use the test below.
+In every other case a connected realization with $b$ blocks
+exists except in the following situations.
+\begin{enumerate}
+\item all degrees are even and $b=m-n$,
+\item all degrees are two or three and $b=2$,
+\item the list is cubic and $b=4$,
+\item the list is $(1,3^{n-1})$ and $b=3$.
+\end{enumerate}
+\end{theorem}
+
+\topic{The two larger degrees.}
+For $(2^k,u,v)$ with $3\le u\le v$, put $\delta=(v-u)/2$.
+For this list the \emph{entire} connected spectrum is the union of
+\begin{equation}\label{hubs}
+ \begin{split}
+ &1+\delta+2j,\quad 0\le j\le\floor{(u-2)/2},\quad
+                                   \delta+2j\le k,\\
+ &(u+v)/2,\ (u+v)/2+1,\ldots,k+1
+                              \qquad\text{if $u$ is odd}.
+ \end{split}
+\end{equation}
+An empty range contributes no counts.
+
+In particular, inserting $k=2j$, $u=v=2j+2$ gives the example
+after Theorem~\ref{extrema}. Missing values can thus be numerous
+even when the connected and unrestricted extrema agree.
+
+\topic{Reading the two ranges.}
+Take $(2^7,5,7)$. A common block contributes the counts
+two and four, with local degrees five or three at the hubs.
+If the hubs are separated by bridges the counts are six
+through eight. Thus a gap can precede an interval of consecutive
+values. With $(2^7,6,8)$ the common block is forced and the
+spectrum is $\{2,4,6\}$.
+\newpage
+\head{Proof of the exclusions}\label{exclusion}
+In a connected graph the local degrees in the blocks sum to
+the original degrees. At even degrees, every incidence uses
+an even number at least two. For $b=m-n$ the sum over incidences
+of the excess above two would be
+\[
+                  2m-2(n+b-1)=2 .
+\]
+This is impossible since the unique incidence of excess two
+would violate~\eqref{local} or the rule for a bundle.
+
+With no leaves, two blocks meeting at a cut require degree at
+least four there. Indeed each terminal block is nontrivial
+(contains a circuit). Here a terminal block has only one vertex
+in common with other blocks. This proves the second exclusion.
+Removing the pendant edge in the last exclusion would leave
+degrees two or three with two blocks, also impossible.
+
+For a cubic graph count incidences at the cut vertices.
+A cut vertex is incident either to three bridges or to one
+bridge and one nontrivial block. If there are four blocks,
+the sum over cut vertices of their numbers of incident blocks
+less one is three by the incidence tree. This leaves either
+three cuts of the latter kind or one of each kind.
+Every bridge has two cut ends since there are no leaves.
+The first case counts three bridge ends, impossible by parity.
+The second counts four, hence only two bridges. This contradicts
+the presence of a vertex incident to three bridges.
+This excludes four blocks.
+
+\topic{Proof of~\eqref{hubs}.}
+Call the larger vertices hubs. A degree-two cut can only meet
+two unit bridges. Every nontrivial block contains a hub by
+connectedness. In such a block with just one hub, its local
+degree is two by~\eqref{local} or the bundle rule. In a
+common nontrivial block the hubs have equal local degree $p\ge2$.
+Conversely, any number of degree-two vertices can accompany
+the hubs in this block. Take a cycle through them all, using
+a double edge for order two, and add $p-2$ edges between
+the hubs.
+\newpage
+If there is a common nontrivial block, every other block is
+a cycle through just one hub. Indeed a bridge has odd
+degree sum on each side, so would have to separate the hubs. The numbers of side
+cycles are $j=(u-p)/2$ and $j+\delta$. Each uses at least
+one degree-two vertex. Conversely take each side cycle to
+be a double edge and put any unused vertices into the
+common block. This gives the first range.
+
+Without a common nontrivial block the hubs are joined by a
+path of unit bridges. All other blocks are side cycles by
+the same bridge observation. Thus $u,v$ are odd and there
+are $w=(u+v-2)/2$ side cycles. The path can have any length
+from one through $k-w+1$. Each internal vertex uses one
+degree-two label, as does each shortest side cycle. Put
+any surplus labels into a side cycle. This proves the
+second range.
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \x/\name in {0/L,3/R}{
+ \node[hub] (\name) at (\x,0) {};
+}
+\draw[teal] (L) to[bend left=12] (R) (L) to[bend right=12] (R);
+\draw[special] (L)--node[above=8pt] {$p$} (R);
+\foreach \x/\y/\name/\root in {-1.45/1.1/a/L,-1.45/-1.1/b/L,
+ 4.45/1.3/c/R,4.7/0/d/R,4.45/-1.3/e/R}{
+ \node[dot] (\name) at (\x,\y) {};
+ \draw[ink] (\root) to[bend left=11] (\name) (\root) to[bend right=11] (\name);
+}
+\end{tikzpicture}
+\captext{A common block with local degree $p=3$ at the hubs.
+The outer double edges make the degrees seven and nine.
+Replacing the common bundle by a path of bridges changes the
+required number of side cycles.}
+\end{center}
+
+\topic{Trivial ranges.}
+With no leaves and at most one degree above two the extrema
+coincide. This follows from the formulas or from the decomposition
+into cycles through one hub. Below we may suppose there are
+at least three larger degrees whenever the list has no leaves.
+\newpage
+\head{Sufficiency at two blocks}
+We prove the positive assertion of Theorem~\ref{low} by induction
+on $n$. The minimum $\lcon$ has a construction already. Suppose
+$b>\lcon$. If $b=2$ then $n\ge5$, there are no leaves and
+$\lcon=1$. By the preceding cases there are at least three
+degrees above two and $D\ge4$.
+
+If $d_1=2$, peel it from $D$. The remaining list has minimum
+at least two and is realizable by one block. To check this,
+use the excesses $p_i=d_i-2$ from~\eqref{local}.
+One zero disappears and $p_n$ decreases by two. No other
+entry could have equalled half the original excess sum,
+since $p_n$ is largest and there are at least three positive
+entries. The reduced list is therefore balanced in the sense
+of~\eqref{local}.
+
+Let $x=d_1\ge3$. If $D-x\ge2$, peel $x$ from $D$.
+With $z=d_{n-1}$,
+\[
+          2(m-x-z)\ge(n-4)x>2(n-4).
+\]
+The left side is even, so $m-x-z\ge n-3$.
+Also $r\ge n-2$ since $\lcon=1$. The residual list therefore
+has a one-block realization.
+
+It remains to consider $D-x\le1$. Split the largest degree
+as $2+(D-2)$. Pair the two with two equal degrees among the
+remaining vertices to make a triangle. In the other block the
+excesses are $D-4$ at the shared vertex and $n-3\ge2$ values
+from $\{x-2,x-1\}$. Their sum is even, the shared excess
+does not exceed either of the others, and the two largest
+excesses differ by at most one. This implies~\eqref{local}.
+Gluing gives two blocks.
+\newpage
+\head{Induction for the remaining counts}
+Suppose $\lcon<b\le\min(\ucon,n-3)$ and $b\ge3$, so $n\ge6$.
+The constant lists have been treated. For a nonconstant list put
+$x=d_1$. We will usually peel $x$ from $D$ and seek $b-1$ on
+the residual list $e$. Notice that
+\[
+ b-1\le n-4=(n-1)-3,\qquad
+ m-x\ge n-1 .
+\]
+For each peel we check the bounds and exceptions. It suffices
+that the maximum connected block count on $e$ be at least
+$n-4$. A smaller maximum requires even degrees, in which case we
+need $b-1\le(m-x)-(n-1)+1$.
+
+\topic{A leaf is present.}
+Here $x=1$. A peel from any degree above one gives a list with
+$r(e)\ge r-1$ and at most $\ell$ leaves. Consequently
+$\lcon(e)\le\lcon$.
+
+Whenever a two is present, peel a one from it. This leaves
+at least one leaf. The only possible exclusion requires the
+residual list $(1,3^{n-2})$ and $b=4$. The original list
+was then $(1,2,3^{n-2})$. Peel the one from a three instead.
+The result has two twos and $n-3\ge4$ threes, so count three
+is allowed.
+
+If there is no two and $\ell\ge2$, peel a one from $D$.
+There is still a leaf. The same exclusion corresponds
+to the original list $(1,1,3^{n-3},4)$. Peel a one from a
+three instead, producing both a one and a two.
+
+For $\ell=1$ without a two, peel the one from $D$. There are
+at least $n-2$ entries of degree at least three. If the residual
+list is even, all its degrees are at least four, so the even
+bounds cannot interfere. The only possible exclusions require
+maximum three. The original list is then $(1,3^{n-1})$ or
+$(1,3^{n-2},4)$. In the former case $b=3$ is excluded already.
+In the latter peel the one from a three instead, leaving maximum
+four and a two.
+\newpage
+\head{Peeling a two}
+Suppose $x=2$ with at least three larger entries.
+
+\topic{Some degree is three.}
+If $D=3$, peel a two from a three. The number of threes is even and at least four, so $\lcon=1$. The result has one
+leaf and admits count $b-1$ by induction unless it is
+$(1,3^{n-2})$ and $b=4$. The original list is then
+$(2,3^{n-1})$ with odd $n\ge7$. Join a triangle to a block
+of order $n-4$ by a two-edge path through the degree-two
+vertex. Each terminal block has local degree two at the contact
+and three elsewhere, as permitted by~\eqref{local}.
+
+If $D\ge4$ and $b\ge\lcon+2$, peel a two from a three.
+This leaves a single leaf and maximum at least four.
+The new lower bound is $\max\{n-2-(r-2),2\}\le\lcon+1$.
+No exclusion applies.
+
+If $D\ge4$ and $b=\lcon+1\ge3$, then $\lcon\ge2$.
+In terms of the excesses $p_i=d_i-2$, we have
+\[
+              p_n\ge 2+\sum_{i<n}p_i .
+\]
+As at least two other excesses are positive, $D\ge6$.
+Peel the two from $D$. The new maximum is $D-2\ge4$ and
+the new lower bound is at most $\lcon$. There are still at
+least three degrees above two and a three. This permits $b-1$.
+
+\topic{No degree is three.}
+Peel the two from $D$. The lower bound is at most $\lcon+1$,
+and at most $\lcon$ when $\lcon\ge2$ by the same excess
+argument. Evenness of the entire list is preserved in both
+directions. In the even case the upper bound from~\eqref{even}
+and the excluded count $m-n$ both decrease by one.
+At least two degrees above two remain. If exactly two remain,
+we started with three fours and the rest twos. Here $b\le4$
+and $b=3$ is excluded by evenness. The residual count three
+for $b=4$ is allowed by~\eqref{hubs}. Otherwise induction
+applies directly.
+\newpage
+\head{Peeling a larger degree}
+Let $x\ge3$ and the list be nonconstant. Peel $x$ from $D$.
+At most one leaf arises and the estimate
+$2(m-x-d_{n-1})\ge(n-4)x$ gives $\lcon(e)\le2$ if
+$d_{n-1}$ is largest. If $D-x$ remains largest, use
+$r(e)=r$ to obtain $\lcon(e)\le\max(2,\lcon-1)$.
+There are at least $n-2$ entries above two. If the residual
+list is even its half-sum is at least $2(n-2)+1$, precluding
+both the small upper bound and the even exclusion.
+
+Thus an exclusion can occur only for $(3^{n-1},D)$ with
+$4\le D\le6$. We give the missing constructions.
+\begin{itemize}
+\item For $D=4$ the residual exception corresponds to $b=4$
+and odd $n\ge7$. Make a triangle at the vertex of degree four
+using local degree two. Add a double edge there to a new vertex
+of degree three. From this vertex run a unit bridge to a block
+of order $n-4$, of local degrees two at the contact and three
+elsewhere.
+\item For $D=5$ we need $b=3$, and for $D=6$ we need $b=3$
+or $5$. Take a triangle of local degrees $(2,3,3)$ and a block
+of order $n-b$ with local degrees $D-1,3,\ldots,3$. Join the
+contacts of local degrees two and $D-1$ by a path of $b-2$
+bundles of alternating weights $1,2,\ldots,1$.
+For $D=6$, $n$ is odd so $n-b\ge4$. For $D=5$, $n-b\ge3$.
+Thus~\eqref{local} holds.
+\end{itemize}
+This completes the induction and proves Theorem~\ref{low}.
+
+\topic{A gap cannot be followed by another gap.}
+In~\eqref{hubs} the first range has step two. If the second
+range occurs, it starts two above the last value of the first.
+Elsewhere the lower exclusions are isolated. At $n-2$,
+an internal gap requires $\eqq$. If $S=2n-2$ then either
+$m=n-1$ or $g\ge2$ and no lower exclusion at $n-3$ applies.
+For~\eqref{obstruction}, $a=1$ forces $\lcon=n-1$, $a=2$
+is covered by~\eqref{hubs}, and $a\ge3$ permits no lower
+exclusion at $n-3$. This proves Theorem~\ref{extrema}.
+\newpage
+\head{When frequencies alone force an interval}
+Suppose the distinct degree values are unknown, but we are
+given their frequencies $h_1\ge\cdots\ge h_k>0$ in decreasing
+order. Thus $\sum h_i=n$, and a profile consists of these
+frequencies, with no assignment to particular degrees. Put
+\[
+                         W=\sum_{i=1}^k i h_i .
+\]
+
+\begin{theorem}\label{profile}
+For $n\ge5$, a frequency profile forces an interval of connected
+counts for every list admitting a connected realization if and
+only if
+\[
+            W\ge2n-1\quad\text{or}\quad
+            k=1\ \text{and $n$ is odd}.
+\]
+In particular, $3h_1\le n+1$ suffices and this bound is sharp.
+\end{theorem}
+
+\topic{The normalized sum.}
+We have $S\ge W$. Assigning the smallest normalized degree
+to the largest frequency, the next to the next and so on
+minimizes the sum by pairwise exchanges. The $i$th smallest
+distinct normalized degree is at least $i$.
+
+If $W\ge2n-1$ then $k\ge3$ since otherwise
+$W\le n+\floor{n/2}$. Also $h_1\le n-3$, since a frequency
+of at least $n-2$ gives $W\le n+3$. This excludes
+\eqref{obstruction}, the two larger degrees case of~\eqref{hubs}
+and all lower exclusions except possibly the even one.
+If all degrees are even, $m\ge S\ge2n-1$, placing $m-n$
+above the lower range. At $n-2$ we have the required budget,
+and failure of strictness forces the star. Thus no internal
+count is missing.
+
+If $k=1$ and $n$ is odd, the constant degree is even. At two
+the connected graph is a cycle. At four or more,
+$S=n$ and the connected counts are $1$ through $n-3$.
+\newpage
+\head{Producing a gap at a prescribed profile}
+Suppose $W\le2n-2$ and $k\ge2$. Start with the degree
+$2i$ repeated $h_i$ times for each $1\le i\le k$.
+Then $m=W$, $D=2k$. If
+\[
+                         W\ge n+k ,
+\]
+this list is realizable with connectedness, and the sharp
+even bound gives $\ucon=W-n+1$. Its lower bound satisfies
+\[
+         \lcon=\max\{1,n-1-W+2k\}<W-n .
+\]
+The even exclusion forbids $W-n$ by the incidence argument
+on page~\pageref{exclusion}. That argument applies even at $n-2$.
+Thus there is a gap. The displayed hypothesis on $W$ holds
+for $k\ge3$ since $W-n\ge k(k-1)/2$. At $k=2$ it holds
+unless $h_2=1$.
+
+\topic{Exceptional frequencies.}
+For $(n-1,1)$ and odd $n$ take $(2,3^{n-1})$. One block is
+possible. For three blocks start with $(2,3^{n-3})$ as a
+block, attach a leaf at the two and attach a new vertex by a
+double edge at the leaf. Two blocks are impossible.
+At even $n$ use $(1,3^{n-1})$. Attach a leaf at the two
+in each example of order $n-1$ to get counts two and four,
+with three excluded. Finally at $k=1$ and even $n$, a cubic
+list permits one and three blocks but excludes two.
+
+\topic{The uniform bound.}
+Since $W\ge3n-2h_1-h_2$ for $k\ge2$, the condition
+$3h_1\le n+1$ is sufficient. At $n=3a-2$ with $a\ge3$,
+the profile $(a,a,a-2)$ has $W=2n-2$ and gives the gap
+at $n-2$ by the even construction. This proves
+Theorem~\ref{profile}.
+
+At orders two and three no gap is possible. At order four
+a gap needs both one block and tree support. A star precludes
+the former. The exceptional form at $n-2$ requires two equal
+pairs, as does a scaled tree list with strict maximum. The
+profile $(2,2)$ indeed permits a gap via $(2,2,4,4)$.
+\newpage
+\head{Complexity at the last value}
+\begin{theorem}\label{hard}
+For each fixed positive integer $p$, deciding whether $n-1$
+blocks are attainable is NP-complete even for distinct pairwise
+coprime odd degrees with $D/d_1\le1+2^{-n^p}$. Every smaller
+positive count can be promised attainable with connectedness.
+Neither version of maximization admits a fully polynomial
+approximation scheme unless $\mathrm P=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+Membership in NP follows from $\eqq$. Bar-Noy et al.\
+\cite[Theorem~26 and Corollary~27]{bn} prove hardness of
+tree support. For the stated promises reduce from
+\textsc{Partition}~\cite[Problem~20]{karp} on positive integers
+$x_0,\ldots,x_{k-1}$ with $k\ge2$. Signs may be absorbed by
+exchanging sides and zeros discarded.
+
+Put $n=2k$, $B=1+\sum x_i$ and use the distinct offsets
+$B3^i,B3^i+x_i$ for each $i$. Write them as $u_1,\ldots,u_n$.
+With $T=\sum u_j$ and $R=2^{n^p}$ put
+\[
+ C=2\prod_{i<j}|u_i-u_j|,\qquad A=1+C(RT+T+n+4).
+\]
+Use degrees $A+Cu_j$. These are odd and have polynomial bit
+length and the stated ratio. Any common divisor of two degrees
+is coprime to $C$ and divides their offset difference, hence
+equals one. Thus $g=1$. As $m\ge2A$, we have $m-D\ge n$.
+All smaller counts follow from Theorems~\ref{extrema} and
+\ref{profile}. For $k=2$ the order-four list admits one block
+by~\eqref{local} and two by Theorem~\ref{triangle}.
+
+An equal-sum split has equal cardinalities since $A>CT$.
+Cancel $A$ and divide by $C$. The item terms must balance
+separately since their sum is below $B$. Each pair must
+split since distinct powers of three with coefficients
+$\pm1$ cannot sum to zero. Thus the items split equally.
+Conversely an item split places one offset of each pair on
+each side and gives equal sums of degrees.
+
+An approximation with relative error $1/(2n)$ distinguishes
+$n-1$ from smaller feasible values by integrality.
+\end{proof}
+\newpage
+\head{Computing the spectrum}
+For $b\le n-2$ replace the upper bound by its minimum with
+$n-2$. Reading either formula from the first applicable case
+then requires no partition test. Use~\eqref{near} and
+\eqref{lowfree} or, for connected graphs,
+Theorems~\ref{triangle} and~\ref{low}.
+When choosing a peel, test the resulting list and recurse
+on a single feasible child. Every peel reduces the order.
+At the rank bound, dynamic programming for subset sums through
+$m/g$ after division by $g$ takes pseudopolynomial time.
+For odd $S$ this test is unnecessary.
+
+Every recursive step uses polynomially many operations on
+integers of polynomial bit length. A witness records a multiplicity
+for each pair of labels. In particular the algorithm does not
+expand a bundle into individual edges. The equality descriptions
+can also be used to read off the extremizers. At the upper end
+use~\eqref{rank} for $b=n-1,n-2,n-3$. In the last case the
+possibilities are a forest of bundles with three components,
+two components with just one triangular block, or a connected
+graph with either two triangular blocks or one block on four
+vertices. All remaining blocks are bundles. The sparse case
+and the sharp even bounds have their own equality descriptions
+above.
+
+\topic{Verification.}
+The Lean statements use finite sets of labels and symmetric
+zero-diagonal matrices of natural multiplicities. The degree
+certificates correspond to these matrices via~\eqref{deletion}.
+The finite tests compare the criteria with graphs generated by
+completing adjacency rows and with a recurrence that removes
+an entire terminal block.
+
+\topic{Related questions.}
+The component count uses disjoint vertex sets, whereas a cut
+vertex belongs to every incident block. The noncircuit elements
+are individual bridges. A tree of bundles can attain $n-1$
+blocks with no noncircuit elements at all. The distinction
+between a support edge and an individual copy is likewise
+essential to the degree budgets in~\eqref{budget} and~\eqref{even}.
+\newpage
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{bn}
+A. Bar-Noy, T. B\"ohnlein, D. Peleg and D. Rawitz.
+Degree realization by bipartite multigraphs.
+\emph{Discrete Mathematics \& Theoretical Computer Science}
+28(2) (2026), article 7.
+\doi{10.46298/dmtcs.15158}.
+\href{https://arxiv.org/abs/2501.15515v5}{arXiv:2501.15515v5},
+\S5.1.
+
+\bibitem{hak}
+S. L. Hakimi.
+On realizability of a set of integers as degrees of the vertices
+of a linear graph. I.
+\emph{Journal of the Society for Industrial and Applied Mathematics}
+10 (1962), 496--506.
+\doi{10.1137/0110037}.
+
+\bibitem{karp}
+R. M. Karp.
+Reducibility among combinatorial problems.
+In \emph{Complexity of Computer Computations} (1972), 85--103.
+\doi{10.1007/978-1-4684-2001-2_9}.
+Problem 20, p.~97.
+
+\bibitem{pz}
+F. Pakovich and A. K. Zvonkin.
+Minimum degree of the difference of two polynomials over
+$\mathbb Q$, and weighted plane trees.
+\emph{Selecta Mathematica (New Series)} 20 (2014), 1003--1065.
+\doi{10.1007/s00029-014-0151-0}.
+\href{https://pakovich.github.io/der.pdf\#page=13}{Theorem~3.1
+and proof, pp.~1015--1017}.
+
+\bibitem{wh}
+H. Whitney.
+Non-separable and planar graphs.
+\emph{Transactions of the American Mathematical Society}
+34 (1932), 339--362.
+\doi{10.1090/S0002-9947-1932-1501641-2}.
+\href{https://www.math.ucdavis.edu/~saito/data/high-dimensions/whitney-graph.pdf\#page=7}{Sections 3 and 4, pp.~341--345}.
+\end{thebibliography}
+\end{document}
