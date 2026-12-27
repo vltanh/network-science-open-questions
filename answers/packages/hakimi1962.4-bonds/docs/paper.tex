@@ -1,0 +1,1152 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,hmargin=1.22in,vmargin=1.06in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\definecolor{wine}{RGB}{142,53,31}
+\tikzset{graph/.style={draw=ink,line width=.8pt,font=\small},
+ dot/.style={circle,fill=ink,draw=ink,inner sep=0pt,minimum size=6.5pt},
+ hub/.style={circle,fill=teal!10,draw=teal,inner sep=1.5pt,minimum size=10pt},
+ special/.style={draw=wine,line width=1.4pt}}
+\linespread{1.30}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Bonds in multigraphs with prescribed degrees}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\cc}{\mathrm c}
+\newcommand{\N}{\mathcal N}
+\newcommand{\pplus}[1]{(#1)_+}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\bin}[1]{\tbinom{#1}{2}}
+\newcommand{\eqq}{\mathcal E}
+\newcommand{\captext}[1]{\par\medskip
+  \begin{minipage}{.95\linewidth}\small\color{ink}#1\end{minipage}}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\parindent}{1.15em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\Large\bfseries\color{ink}
+Bonds in multigraphs with prescribed degrees\par}
+\vspace{9pt}
+\noindent
+The minimum number of bonds equals the minimum number of
+adjacent pairs. With connectedness prescribed, balanced block
+orders give a different minimum. At the upper end, maximizing
+the number of adjacent pairs can lose a factor linear in the order.
+We give a support criterion, parameterized algorithms and
+sharp formulas in the sparse and dense regimes. Near complete
+support a bounded list of small graphs determines the maximum
+by arithmetic on the degrees.
+
+\head{The problem}
+Hakimi~\cite[\S7]{hak} asks for realizations with the most and
+fewest cut sets. We count \emph{bonds}, the minimal edge sets
+whose removal increases the number of connected components.
+The vertices are labelled. Parallel edges are allowed, loops
+excluded. Connectedness is optional.
+
+Take positive integers $d_1\le\cdots\le d_n=D$, of sum $2m$, with
+$n\ge2$ and $D\le m$. These are the realization conditions of
+Hakimi's Theorem~1. Write $H$ for the simple support, with
+one edge for each adjacent pair and its multiplicity recorded
+as a weight. A bond includes all copies of every edge it meets.
+Thus its count $\beta$ depends only on $H$. Denote the minimum
+and maximum for the list by $L$ and $M$.
+
+\topic{The questions at the two ends.}
+At the lower end an optimal support can be assembled from
+trees and triangles. At the upper end we can reserve a set of
+edges and ask for the remaining degrees to be realizable.
+How much information do the absent pairs carry?
+\newpage
+\head{Main results}
+Write $s(H)=|E(H)|$ and $r=m-D$. Use $x_+=\max(x,0)$.
+Let
+\begin{align*}
+ h&=\bin{n}-m,\qquad k=\#\{i:d_i\le n-3\},\\
+ a&=\max\bigg\{\ceil{\frac{\sum_i \pplus{n-1-d_i}}2},
+                        h+\pplus{D-n+1}\bigg\},\\
+ b&=\max\{k,2a-n\}.
+\end{align*}
+Thus $a$ bounds the number of missing pairs from below.
+
+\begin{theorem}\label{main}
+The following conclusions hold.
+\begin{enumerate}
+\item $L=\min_H s(H)$. The minimizers are exactly the
+minimum supports in which every cycle is a triangle.
+Theorem~\ref{connected} gives the connected minimum.
+\item To obtain $M$, maximize $\beta(K_n-F)$ over simple
+graphs $F$ with $t$ edges whose degrees $\delta_i$ satisfy
+\begin{equation}\label{reserve}
+    n-1-d_i\le\delta_i\le n-1-d_i+t-h.
+\end{equation}
+Completing the maximizing reservations gives exactly the
+maximizing realizations.
+\item For $n\ge9$, the integer
+\[
+       \chi=3(2^{n-1}-1-M)-3a-b
+\]
+is nonnegative. If $d_1\ge n-3$ and $a\le n-1$, then
+$\chi\le11$, sharply. Theorem~\ref{menu} gives a formula
+using graphs of order at most five as the exceptional
+components of $F$.
+\item For binary input of length $N$, computing $M$ and
+a witness takes $2^{O(p\log(p+2))}N^{O(1)}$ time with
+$p=r$, with $p=a$ or with $p=\chi$ when defined.
+\end{enumerate}
+\end{theorem}
+\newpage
+\head{What the cuts count}
+A bipartition into two nonempty shores defines a cut consisting
+of the edges crossing it. In a connected graph every bond is
+given by just one unordered bipartition, with both shores
+inducing connected graphs. Indeed if either shore is disconnected,
+one of its components defines a smaller nonempty cut. Conversely
+when both shores are connected, retaining any crossing edge
+keeps the graph connected. In a disconnected graph sum these
+counts over components. In particular, on a cycle of length $v$
+the count is $\bin{v}$, by choosing the two edges to remove.
+
+Hakimi's footnote~4 on p.~505 distinguishes cut sets from their
+disjoint unions. The convention is explicit in Hakimi and
+Bredeson~\cite[p.~584]{hb}. Simon, Tittmann and
+Trinks~\cite[\S4]{stt} identify the count on a connected graph
+with the coefficient $q_2$ of the connected partition polynomial.
+Their Theorem~3 yields $s(H)\le\beta(H)$.
+
+\topic{A linear proof of the support bound.}
+Work over $\mathbb Q$ with vectors on the support edges. Every
+cut is a disjoint union of bonds. Indeed subtract a bond
+contained in the cut and use the fact that the symmetric difference
+of two cuts is a cut. Thus the bond vectors span all cut vectors.
+Writing $\partial S$ for such a vector, the combination
+\[
+       \partial\{x\}+\partial\{y\}-\partial\{x,y\}
+\]
+is twice the unit vector of the edge $xy$. Hence the bond
+vectors span the whole space.
+
+\topic{Splitting at a cut vertex.}
+If two graphs share just one vertex, any cut in their union
+restricts to cuts in each, and a cut in either extends by putting
+the other graph on the side of the shared vertex. Thus the bonds
+are exactly the bonds of the two graphs. The same argument
+applies to disjoint unions.
+\newpage
+\head{The minimum}
+Put $\tau$ equal to the largest number of disjoint sublists
+realizable with tree support, subject to the unused list being
+realizable (possibly empty).
+
+\begin{proposition}\label{min}
+One has $L=\min_H s(H)=n-\tau$.
+\end{proposition}
+\begin{proof}
+Every connected component on $v$ vertices needs at least $v-1$
+support edges, and at least $v$ unless it is a tree. Thus
+$\beta\ge s\ge n-\tau$. The support interpretation of $n-\tau$
+is due to Will and Hulett~\cite{wh}. To obtain the same upper
+bound for bonds, realize the tree lists and use the following
+construction on the remainder.
+
+Any realizable list on $v$ vertices can be realized with at most
+$v$ bonds. Drop zeros. At $v\le3$ use any realization. Otherwise
+remove a minimum $x$, subtracting $x$ from a maximum $y$ at
+another label. With $2u$ the old sum, the new half-sum is $u-x$.
+The changed entry is at most this large. So is any untouched
+entry $z$, since $2u\ge x+y+z+x\ge 2x+2z$.
+Recurse and reattach the removed vertex to the changed one by
+a bundle of weight $x$. This adds one bond.
+\end{proof}
+
+In a minimum support no component can have more edges than
+vertices. The construction above and the support bound would
+give a replacement with fewer edges. Thus every component is a
+tree or has a single cycle. On a unicyclic component with cycle
+length $j$, the excess $\beta-s$ equals $\bin j-j$.
+This proves the minimizer statement. The sharper local equality
+test for arbitrary supports follows from Lemma~\ref{block}.
+\newpage
+\head{Algorithms and complexity at the minimum}
+For a positive list of length $v$ and sum $2u$ let $g'$ be its
+gcd. The weighted tree theorem of Pakovich and
+Zvonkin~\cite[Theorem~3.1]{pz} gives the test
+\begin{equation}\label{tree}
+  \text{some sublist sums to $u$},\qquad u\ge (v-1)g'.
+\end{equation}
+Apply it to the partitions of $u$ on the two color classes
+and forget the plane embedding. For construction, exhaust the
+demands on the two sides against each other, exhausting at least
+one label at every step. This gives a support forest. For edges
+of weights $x<y$ in distinct components, remove the first,
+reduce the second by $x$ and put weight $x$ on the two crossed
+pairs respecting colors. This joins the trees. If all weights were
+equal and the forest disconnected, their common value would
+divide $g'$, contradicting~\eqref{tree}.
+
+Precompute~\eqref{tree} on all subsets, testing splits by
+enumeration within each. On any realizable subset use the best
+of zero and one plus the optimum after removing a nonempty
+tree subset whose complement there is realizable. This computes
+$\tau$ and a witness in $O(3^n N^{O(1)})$ bit time.
+Labels can instead be grouped by degree. For frequencies
+$f_i$ the state and sublist pairs number
+$\prod_i\bin{f_i+2}$, polynomial for a fixed number of distinct degrees.
+
+\topic{Hardness.}
+By Proposition~\ref{min}, the reduction of Hulett, Will and
+Woeginger~\cite[Theorem~2]{hww} gives strong NP-completeness
+of testing $L\le2n/3$, even with pairwise distinct degrees
+and $3\mid n$. Their yes instances have paths on triples as
+support. Membership follows by certifying the tree lists, their
+partitions and feasibility of the remainder. In contrast the
+connected minimum below needs just one subset-sum test on
+the entire list.
+\newpage
+\head{The block bound}
+Split the support at cut vertices. Let $B$ range over the
+resulting blocks, including single edges, and $v_B=|V(B)|$.
+If $c$ counts connected components, $\sum_B(v_B-1)=n-c$,
+since splitting preserves rank (order less component count).
+
+\begin{lemma}\label{block}
+One has $\displaystyle\beta(H)\ge\sum_B\bin{v_B}$, with
+equality precisely for outerplanar blocks.
+\end{lemma}
+
+\begin{proof}
+A single edge has one bond. For order $v\ge3$ apply Oxley and Wang~\cite[Lemmas 13
+and 14]{ow} to the dual of its cycle matroid. The matroid is
+connected, has corank $v-1$, and its circuits are the bonds.
+This gives $\bin v$ as lower bound, with at least $v-1$ bonds
+through any given edge. In fact for any vertices $x,y$ at least
+$v-1$ connected bipartitions separate them. If necessary add $xy$
+and apply the edge bound there. The added edge is irrelevant
+within either shore of a separating partition.
+
+In an outerplanar block of order at least three, the outer
+boundary is a spanning cycle. Two connected shores cannot
+alternate along this circle, by planarity. Conversely every split
+into intervals works. A single edge gives equality too.
+
+For the converse track the surplus over $\bin v$. The blocks
+$K_4$ and $K_{2,3}$ have counts $7$ and $11$, both in strict
+surplus. In the latter graph the two high-degree vertices may
+be separated, giving eight choices, or lie on the same side,
+giving a singleton opposite them. By Chartrand and
+Harary~\cite[Theorem~1]{ch}, every nonouterplanar block contains
+a subdivision of one of these graphs.
+\newpage
+Adding a path with $j$ new internal vertices between two old
+vertices $x,y$ cannot decrease the surplus. A separating partition
+has $j+1$ extensions, by choosing a transition along the path.
+Every other partition has at least one extension. Also any nonempty
+interval of internal vertices is a possible shore on its own.
+Thus the increase is at least
+\[
+          j(v-1)+\bin{j+1}=\bin{v+j}-\bin v .
+\]
+This works for subdividing an edge as well. If the endpoints
+of that edge stay on the same side, its path keeps them connected.
+
+Starting from the subdivision, add such paths until the entire
+block is obtained. Every remaining outside component has
+neighbors at two different current vertices, by nonseparability,
+so a path exists whenever outside vertices remain. Add any
+remaining edges last. This proves strictness.
+\end{proof}
+
+In particular $\beta=s$ requires complete blocks, and a complete
+block of order at least four is nonouterplanar. This proves the
+local test mentioned above.
+
+\topic{Prescribing a single block.}
+For $v\ge3$, any list realizable as a block can attain
+$\bin v$ bonds within that class. By Hakimi's Theorem~3 the
+local degrees minus two are realizable, with zero entries permitted.
+Use the peeling construction of Proposition~\ref{min} for these
+residual degrees. Its support embeds on a circle with no crossing
+chords. Indeed start with the residual graph on at most three
+vertices, insert isolated vertices freely, and put each reattached
+leaf next to its neighbor. Add the boundary cycle, using the
+prescribed residual multiplicities on top of it. The result is
+nonseparable and outerplanar.
+\newpage
+\head{The connected minimum}
+Suppose $m\ge n-1$, exactly the condition for a connected
+realization by Hakimi's Theorem~2. Use $g=\gcd_i d_i$,
+$S=2m/g$ and write $\eqq$ for the test~\eqref{tree} on the
+whole list. The greatest attainable connected block count
+from~\cite[Theorem~2 and the case $m=n-1$]{parts} is
+\[
+ B_*=
+ \begin{cases}
+ n-1&\eqq,\\
+ n-2&S\ge 2n-3,\\
+ m-n+1&g=2,\\
+ n-3&\text{otherwise}.
+ \end{cases}
+\]
+Read cases in order. This is the only block spectrum result used
+here. In particular the partition test matters even when $S$
+is large.
+
+\begin{theorem}\label{connected}
+Write $n-1=B_* q+z$, $0\le z<B_*$. The connected minimum is
+\[
+               B_*\bin{q+1}+z(q+1).
+\]
+All minimizers have $B_*$ blocks, all outerplanar, with
+orders differing by at most one. Conversely every such
+realization is a minimizer.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{block}. For positive block ranks $v_B-1$
+of sum $n-1$, splitting a rank decreases the sum of the
+binomials strictly. At a fixed number of terms strict convexity
+forces balanced ranks. This gives the stated lower bound and
+equality conditions. When $B_*=n-1$ or $B_*=n-2$ they hold
+for every realization attaining that block count. It remains to
+attain them at $S\le2n-4$. Then $g\ge2$, since $m\ge n-1$.
+\newpage
+\topic{The case $g=2$.}
+Take blocks of the required balanced orders $v_j$. Realize a
+bipartite tree with margins $(d_i/2)$ and $(v_j)$. These are
+positive and each side sums to $m=n+B_*-1$. Such a tree
+exists by the ordinary degree criterion for bipartite trees.
+Indeed a degree one exists on some side. Attach it to a degree
+greater than one on the other side and reduce, handling the
+single-edge case directly. If the other side consists of ones,
+it has forced the first side to be a singleton.
+
+Interpret each block node as a cycle on its neighbors, using a
+double edge for order two. The incidence tree ensures these
+are exactly the blocks. The degrees in the resulting multigraph
+are $d_i$.
+
+\topic{The case $g\ge3$.}
+Here $B_*=n-3$. The inequality $n\le S\le 2n-4$ implies
+$n\ge4$. At order four the list is constant. Use a cycle with
+weights $1,g-1,1,g-1$. At order at least five the required
+shape has two triangles with all remaining blocks on pairs.
+
+As long as the list is nonconstant and its order exceeds five,
+peel a minimum from a maximum as in Proposition~\ref{min}.
+All entries stay positive multiples of the original $g$.
+With $v$ the current order the sum divided by this $g$ remains
+at most $2v-4$, since at least two units are removed.
+Restoring the leaf bundles will preserve the required shape.
+
+If a nonconstant list of order five remains, its normalized
+entries are $1,1,1,1,2$. Take two triangles sharing the label
+of degree $2g$. Give it local degrees $2$ and $2g-2$. In each
+triangle split its local degree equally between the incident
+edges and complete the two other degrees to $g$ on their
+common edge.
+\newpage
+For a constant terminal list of degree $w\ge3$ and order
+$v\ge5$ take triangles joined at marked vertices by a path of
+length $v-5$. At positive length use weights alternating $w-2$
+and $2$, beginning with $w-2$. The remaining triangle demands
+at the marks are positive even numbers. Indeed if $v$ is even
+the path has odd length, and if $v$ is odd then $w$ is even.
+At length zero identify the marks and split the shared degree
+as $2$ and $w-2$. Complete the triangles as above.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \i/\x/\y in {a/0/0,b/-1.25/.82,c/-1.25/-.82,
+   d/1.7/0,e/3.4/0,f/5.1/0,g/6.35/.82,h/6.35/-.82}{
+  \node[dot] (\i) at (\x,\y) {};
+}
+\draw (a)--node[above right]{1}(b)--node[left]{4}(c)--node[below right]{1}(a)
+   (f)--node[above left]{1}(g)--node[right]{4}(h)--node[below left]{1}(f);
+\draw[special] (a)--node[above]{3}(d)--node[above]{2}(e)--node[above]{3}(f);
+\end{tikzpicture}
+\captext{A constant list of degree five. The marks lie at the
+ends of the colored path. Here $B_*=5$ and the minimum
+with connectedness is nine. Without the restriction four
+independent bundles suffice.}
+\end{center}
+
+\topic{Cost of the connected test.}
+Outside the test $\eqq$, the formula takes polynomial bit time.
+The test can be implemented by subset-sum dynamic programming,
+and the construction at $n-2$ by the triangle algorithm
+of~\cite{parts}. Deciding whether the connected minimum is
+$n-1$ is NP-complete, by tree support~\cite[Corollary~27]{bn}.
+Thus even an additive difference of one matters.
+\newpage
+\head{A test for the maximum}
+Reserve one copy on each edge of $H=K_n-F$, with $t=|E(F)|$.
+The remaining degrees $z_i=d_i-(n-1)+\delta_i$ sum to $2u$
+with $u=t-h$. By Hakimi's Theorem~1 they are realizable,
+allowing zeros, exactly when $0\le z_i\le u$. This proves
+the reservation test~\eqref{reserve}. It permits further edges
+on \emph{any} pair. To produce the residual multigraph, order
+the stubs by label and pair positions $j,j+u$ for $1\le j\le u$.
+Each label occupies an interval of length at most $u$.
+Intersect the two half-list partitions to compute multiplicities
+in polynomial bit time.
+
+Adding support edges cannot decrease $\beta$. Inside a component,
+every old connected bipartition persists. An edge joining components
+adds one bond. Hence every completion of an optimal reservation
+maximizes, and every maximizer arises this way by taking its
+own support as the reservation. This proves the maximum rule
+of Theorem~\ref{main}. The connected version uses only connected
+reservations.
+
+\topic{Sorting.}
+To test an unlabelled $F$, sort the $\delta_i$ in decreasing
+order against the increasing $d_i$. Both endpoints of the intervals
+in~\eqref{reserve} are nonincreasing. Swapping two inverted
+assignments preserves feasibility. To recover all labelled
+optimizers keep all admissible assignments of optimizing shapes
+and all residual completions.
+
+\topic{Complete support.}
+The value $2^{n-1}-1$ requires every pair adjacent. Indeed a
+disconnected support gives at most $2^{n-2}-1$ bonds, and a
+missing pair in a connected graph forbids it as a shore. This
+maximum is attainable precisely when $a=0$, by taking $t=0$.
+\newpage
+\head{Equality when adding a pair}
+Suppose $x,y$ are nonadjacent in a connected component.
+Call a component left by deleting $x,y$ \emph{mixed} if both
+have neighbors in it.
+
+\begin{proposition}\label{extra}
+Adding $xy$ increases $\beta$ strictly if and only if there is
+just one mixed component.
+\end{proposition}
+\begin{proof}
+Any new connected bipartition puts $x,y$ together. Its opposite
+shore is connected and must meet every mixed component to
+destroy all old paths between $x$ and $y$. This requires
+uniqueness, since a mixed component exists by connectedness.
+
+Conversely take that unique mixed component as a shore. Its
+complement within the original component consists of $x,y$ and
+the pieces attached privately to them. The new edge joins its
+two parts, so this gives a new partition.
+\end{proof}
+
+For example a diagonal adds no bond to a four-cycle.
+In general, to classify ties it suffices to optimize on
+inclusion-maximal reservations, then retain exactly the feasible
+deletions preserving the count. A deletion separating components
+always lowers it. For any deletion within a component the test
+is Proposition~\ref{extra} in the graph after deletion.
+
+\topic{Recognizing maximal reservations.}
+Use the residual vector $z$ with half-sum $u$. Adding a missing
+edge requires both endpoints to have positive residual degree
+and every vertex of residual degree $u$ to be an endpoint.
+These conditions suffice by~\eqref{reserve}. Thus if $u>0$
+and $\max z_i<u$, maximality requires a clique on the positive
+residual labels. If $z_j=u>0$, all residual edges must meet $j$,
+and maximality requires every such pair already present.
+\newpage
+\head{Few missing pairs}
+The sharp support-size tests of Owens and Trent, in the form
+of Bar-Noy et al.~\cite[Corollary~7]{bn}, determine the least
+number of missing pairs. The following bound concerns every
+inclusion-maximal reservation, regardless of its size.
+
+\begin{proposition}\label{few}
+In an inclusion-maximal reservation $t\le3a$. This bound is sharp.
+\end{proposition}
+\begin{proof}
+The case $a=0$ is immediate. At an upper endpoint
+in~\eqref{reserve} one has $\delta_i\ge t-a$. Two such vertices
+give $2(t-a)\le t+1$ by simplicity, so $t\le2a+1\le3a$.
+A missing pair can be restored unless an endpoint is at its
+lower bound or some other vertex at its upper bound.
+
+If there are no upper equalities, the positive lower bounds cover
+all $t$ pairs, so $t\le2a$. If there is exactly one, the lower
+bounds cover at least all pairs incident to that label. Thus
+$t-a\le2a$.
+
+For equality take $n=4j+2$ with $j\ge1$. From baseline $n-1$,
+raise two degrees by $j$ and lower $2j$ others by one, leaving
+$2j$ neutral labels. Then $h=0$ and $a=j$. Omit the pairs from
+one raised label to every lowered label and a perfect matching
+on the neutral labels. This satisfies~\eqref{reserve}. No omitted
+pair at the raised label can be restored because of its lowered
+endpoint. No other can be restored because of the upper equality
+at the raised label.
+\end{proof}
+
+Enumerate the missing graph on at most $6a$ active labels using
+at most $3a$ edges. This takes $2^{O(a\log(a+2))}$ trials.
+A disconnected induced shore of size at least two uses active
+labels only. If $n>6a$ there is a universal vertex and no two
+forbidden shores are complements. Count them on the active
+labels. Otherwise count directly on the support.
+\newpage
+\head{Charging the forbidden shores}
+Assume $n\ge9$. Write
+\[
+   \Delta(H)=2^{n-1}-1-\beta(H),\qquad
+   X(H)=3\Delta(H)-3a-b .
+\]
+Thus $\chi$ is the minimum $X$ over feasible reservations.
+
+For $F=\overline H$ define
+\[
+   C=\sum_i\bin{\delta_i},\quad
+   W=\#\{\text{induced three-vertex paths in }F\}.
+\]
+Let $Y$ count four-element sets whose induced graph in $H$
+is disconnected. In particular a star in $F$ with three leaves
+on such a set suffices. The use of the complement in cut-set
+counting goes back at least to Rao et al.~\cite{rao}.
+
+\begin{lemma}\label{charge}
+For connected $H$ satisfying~\eqref{reserve},
+\[
+   X(H)\ \ge\ 3(t-a)+(C-b)+2W+3Y .
+\]
+All terms on the right are nonnegative.
+\end{lemma}
+\begin{proof}
+Each missing pair is a forbidden shore. On three vertices a
+disconnected induced graph in $H$ corresponds to a path or
+a triangle in $F$. The triangles contribute three each to $C$,
+the paths one each, so the number forbidden is $(C+2W)/3$.
+These shores and the $Y$ larger ones forbid distinct unordered
+partitions, since each has size less than $n/2$.
+
+The intervals~\eqref{reserve} imply $t\ge a$ by summing positive
+lower bounds and using $u\ge 0,D-n+1$. They require $\delta_i\ge2$
+at the $k$ low labels. Also $\bin{\delta_i}\ge\delta_i-1$ for
+every $i$, so $C\ge 2t-n$.
+\end{proof}
+
+If $H$ is disconnected, $\Delta(H)\ge2^{n-2}$ gives $X(H)\ge n^2$
+since $a\le\bin n$ and $b\le 2\bin n$. The weaker $X(H)\ge0$
+holds already at $n\ge7$. For each bond choose a smallest shore
+giving it. This shore is connected and has size at most $n/2$.
+Its partition avoids the forbidden pairs and triples even for
+disconnected $H$, since its opposite shore has size at least four.
+\newpage
+\head{An algorithm from the deficit}
+If $F$ has more than one component, $H$ is connected. Any
+forbidden shore lies wholly within a component of $F$, since
+vertices from distinct components are joined completely across
+them in $H$. For a component $J$ let $\Q(J)$ count nonempty
+vertex subsets inducing disconnected graphs in its complement.
+When $F$ has at least three components,
+\begin{equation}\label{local}
+                       \Delta(H)=\sum_J\Q(J).
+\end{equation}
+At two components subtract one if both full components have
+disconnected complements. Only these complementary shores
+could have been counted twice.
+
+\begin{lemma}\label{parameter}
+For connected $H$ the components of $F$ other than isolated
+vertices, edges and triangles together use $O(X(H))$ vertices
+and edges.
+\end{lemma}
+\begin{proof}
+Every vertex in a noncomplete connected component lies in an
+induced three-vertex path. For a nonuniversal vertex use the
+start of a shortest path to a nonneighbor. For a universal one
+use two nonadjacent neighbors. Complete components on at least
+four vertices are covered by four-element sets counted in $Y$.
+Thus the exceptional vertices number at most $3W+4Y$.
+
+The sum of degrees of vertices with degree at least three is
+at most $3\sum_i\binom{\delta_i}{3}\le12Y$ by counting centered
+stars. Apply Lemma~\ref{charge}.
+\end{proof}
+
+For trial budget $j=0,1,\ldots$ seek a feasible reservation
+with $X(H)\le j$. For $n^2\le j$ enumerate all supports.
+Otherwise restrict to connected $H$, and enumerate the
+exceptional graph using the preceding bounds, supplementing
+it with isolated vertices, edges and triangles. Testing shapes
+takes polynomial time apart from subsets on exceptional labels,
+by~\eqref{local} and its correction, or by direct counting if
+$F$ is connected. The first feasible budget is $\chi$.
+This costs $2^{O(\chi\log(\chi+2))}N^{O(1)}$ bit operations.
+\newpage
+\head{A uniform bound in the dense regime}
+Assume $n\ge9$, $d_1\ge n-3$ and $a\le n-1$.
+Thus each of the $k$ low degrees equals $n-3$.
+Let $\ell$ count the entries $n-2$ and call the remaining
+labels high. We first find feasible missing degrees at most
+two, temporarily ignoring simplicity.
+
+\begin{lemma}\label{water}
+At $t=a$ the intervals~\eqref{reserve} admit a vector
+$(2^j,1^{2a-2j},0^{n-2a+j})$ with $b\le j\le b+1$.
+Exponents on entries denote repetition.
+\end{lemma}
+\begin{proof}
+Let $u=a-h$, $U_i=n-1-d_i+u$ and $P=2a-2k-\ell$.
+All $U_i$ and $P$ are nonnegative. If $P=0$ take the
+positive lower bounds and zeros elsewhere, giving $j=b=k$.
+
+For $P>0$, $u\ge1$ because the high excesses
+$e_i=d_i-(n-1)$ sum to $2u-P$. Hence at most one $U_i$ is zero.
+Let $p$ and $q$ count upper bounds at least one and at least two,
+respectively. Take $j=\max(k,2a-p)$, so $b\le j\le b+1$ and
+$j\le a$. This covers all forced labels since $2a-j\ge k+\ell$.
+It suffices to show $p+q\ge2a$, since $q\ge k$.
+
+If $P=1$, $\ell$ is odd and one of those entries can take an
+extra unit. For $P\ge2$ and $u=1$, the excess sum forces $P=2$
+and all high excesses zero. Then $p=n,q=k+\ell$, and
+$n-k\ge2$ by $a\le n-1$. For $P\ge2,u\ge2$, a loss from
+capacity two occurs only at high labels with $e_i\ge u-1$.
+Since their sum is at most $2u-2$, the total loss is at most
+two. Thus $p+q\ge2n-2$ in this last case.
+\end{proof}
+\newpage
+\head{Realizing the missing degrees}
+Use the vector in Lemma~\ref{water}. If there are entries one,
+pair them by edges, extending one of the edges to a path
+through $j\bmod3$ internal vertices. Group the remaining
+degree-two labels in triangles. For maximum degree at most
+two in $F$, the only possible forbidden shore larger than
+three is an entire four-cycle. Indeed disconnecting such a shore
+in $H$ needs a complete bipartite subgraph covering it in $F$.
+Thus for this construction
+\[
+   \Delta(H)\le a+\floor{j/3}+(j\bmod3).
+\]
+If $j=a$, use triangles alone when $3\mid a$. For $a\ge3$
+of residue one or two replace a triangle by a four-cycle or
+five-cycle, respectively, using the extra labels. Either gives
+\[
+                   \Delta(H)\le a+\floor{a/3}+4.
+\]
+For $a=j=1,2$, we must have $k=a,\ell=0$ by the proof of
+Lemma~\ref{water} and $n\ge9$. Take $t=a+1$, putting both ends
+of a path on high labels and its $a$ internal vertices on the
+low ones. Raising $t$ by one permits degree one at each end,
+and the deficit is at most $2a+1$.
+
+\topic{The rounding case.}
+These bounds give $\chi\le11$ except possibly if $b=a-1$,
+$j=a\equiv1\pmod3$. Here $P>0$ and $p=a=n-1$, using the
+notation of Lemma~\ref{water}. The first upper bound is at least
+three, because $\sum_i U_i=2a+(n-2)u>2a$. The last positive one
+allows a degree of one since $k<a$. Use one degree three and
+one degree one instead of two twos, realizing them on a triangle
+with a pendant edge. The other positive labels form triangles.
+The deficit is at most $a+\floor{a/3}+3$.
+\newpage
+\head{Sharpness and a failure of support maximization}
+For $n=3j+2\ge 11$ take $k=n-1$ entries $n-3$ and one
+entry $n-1$. Then $a=b=h=k$. At $t=k$ the missing graph is
+a union of cycles and an isolated vertex. On $k=3j+1$ vertices
+a collection of cycles has at least $j+4$ forbidden shores
+beyond the missing pairs. Indeed a triangle contributes one,
+a four-cycle five, and each longer cycle its length.
+The nontriangular cycles cover either four or at least seven
+vertices. Taking one four-cycle and triangles gives $j+4$.
+
+At $t=k+s$ with $s\ge1$, the high label has $\delta_i\le s$,
+so the low labels have at least $s$ units above two. Thus
+$C\ge k+2s$ and $Y\ge1$. For connected $H$ this gives
+\[
+         \Delta(H)\ge k+s+\ceil{(k+2s)/3}+1 .
+\]
+This suffices for $s\ge2$. At $s=1$, equality would need
+$C=k+2$ and $W=0$. That would give exactly one vertex of
+degree three in a union of cliques. Hence
+$\Delta(H)\ge k+j+4$ throughout and $\chi=11$.
+
+\topic{When keeping more edges loses bonds.}
+For any $n\ge9$ take four entries $n-3$ and all others $n-1$.
+Then $a=h=4$. A largest support omits exactly a four-cycle
+and has deficit nine. At $t=5$ omit a triangle and a path on
+three vertices, using the low labels for the degree-two
+positions. The path ends have residual demand one each.
+Complete by doubling their edge. The deficit is seven, optimal
+since $t\ge5$ costs at least $t+\ceil{4/3}$. This loss from
+using a largest support occurs even for degree lists that admit
+a simple graph.
+\newpage
+\head{The dense formula}
+For a graph $J$ write $w$ for its induced three-vertex paths,
+$y$ for its four-sets inducing disconnected complements, and
+$g_3$ for its degree-three labels. Define
+\[
+       \gamma(J)=2w+3y+g_3,\qquad
+       f(J)=\Q(J)-|E(J)|.
+\]
+Use $P_i$ for a path on $i$ vertices, $C_i$ for a cycle, and
+$T_i$ for a triangle with a pendant path of $i$ edges.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+$J$ & $w$ & $y$ & $g_3$ & $\gamma(J)$ & $f(J)$\\
+\midrule
+$P_3$           &1&0&0&2&1\\
+$P_4$           &2&0&0&4&2\\
+$C_4$           &4&1&0&11&5\\
+$C_5$           &5&0&0&10&5\\
+$K_{1,3}$       &3&1&1&10&4\\
+$T_1$           &2&1&1&8&4\\
+$T_2$           &3&1&1&10&5\\
+$K_4-e$         &2&1&2&9&5\\
+$K_4$           &0&1&4&7&5\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}\label{menu}
+If $n\ge9$, $d_1\ge n-3$ and $a\le n-1$, take
+$t\in\{a,a+1,a+2,a+3\}$. Form $F$ from table components
+of total $\gamma$ at most eleven, $i$ triangles, independent
+edges and isolates, with $t$ edges in all and $n$ vertices.
+Among choices passing~\eqref{reserve}, minimize
+\[
+                     t+i+\sum_{\rm table} f(J).
+\]
+This gives $2^{n-1}-1-M$. Every maximizing support occurs
+by complementing a minimizing shape and assigning labels.
+The rule applies whenever $n\ge9$ and $\chi\le11$.
+\end{theorem}
+\newpage
+\head{Why the table suffices}
+\begin{proof}[Proof of Theorem~\ref{menu}]
+An optimal reservation is connected by the uniform bound.
+Lemma~\ref{charge} implies $t\le a+3$, $W\le5$ and $Y\le3$.
+A vertex of degree at least four in $F$ gives four distinct
+forbidden four-sets, so all degrees are at most three. Also
+\[
+ C-b\ \ge\ C-\sum_i(\delta_i-1)_+\ =\ g_3(F).
+\]
+For the inequality, the sum dominates both $k$ and $2a-n$.
+Hence $\gamma(F)\le11$. The charges are additive over components
+of $F$, since a disconnected induced complement lies in a
+single component.
+
+\topic{Degree at most two.}
+A cycle of length at least six already gives six induced
+three-vertex paths. A path has at most seven vertices by the
+same count. Any path on $s\ge5$ vertices can be replaced by
+a triangle and a path on $s-3$ vertices. This preserves degrees
+and reduces the number of forbidden shores by two.
+Indeed a path on $s$ vertices gives $s-1$ pairs and $s-2$
+triples, and its own complement is connected for $s\ge4$.
+It cannot be the only component because $s\le7<n$.
+Thus neither before nor after replacement is there a
+complementary pair of forbidden shores involving this path.
+This excludes the longer paths.
+
+\topic{A vertex of degree three.}
+Suppose $x$ has degree three in a component $J$. Its closed
+neighborhood contributes to $Y$, so $w\le3$ there. If all
+three neighbors form a triangle then $J=K_4$.
+Otherwise the closed neighborhood contains at least two induced
+three-vertex paths. With at least two degree-three vertices,
+two different closed neighborhoods would give $\gamma\ge12$.
+Thus such vertices share a closed neighborhood.
+\newpage
+If the neighbors span two edges, the neighborhood is a
+diamond $K_4-e$. Neither vertex of degree two there can
+have another edge, by the closed-neighborhood condition.
+If they span one edge it is $T_1$, and if none it is a claw.
+
+Starting from a connected noncomplete induced subgraph, each
+new adjacent vertex introduces an induced three-vertex path.
+Use a shortest path to a nonneighbor in the current graph, or
+two nonadjacent old vertices if the newcomer is universal.
+The claw already has three such paths. The graph $T_1$ has two
+and may admit one extra vertex. The attachment must be to its
+leaf alone, since another degree-three vertex with different
+closed neighborhood is excluded. This leaves $T_2$.
+
+\topic{The objective.}
+The entries of the table follow by counting pairs, triples and
+four-sets. Neither of the graphs on five vertices has disconnected
+complement. In any candidate there are at least three components
+of $F$. Otherwise, with $n\ge9$, components of orders five and
+at least four would be required, exceeding the charge budget.
+Now~\eqref{local} gives the formula.
+\end{proof}
+
+\topic{Evaluation.}
+There are only boundedly many choices from the table with the
+given charge. At fixed $t$ and fixed table components the numbers
+of independent edges and isolated vertices are affine in $i$.
+So are all the counts $\#\{\delta_j\ge p\}$ for $1\le p\le3$.
+Test that the two component counts are nonnegative and that
+these degree counts lie between the corresponding counts for
+the lower and upper bounds in~\eqref{reserve}.
+The upper bounds are nonnegative and the lower bounds at
+most two, so the count inequalities suffice by sorting.
+Choose the least feasible nonnegative integer $i$.
+This takes one pass over the degrees and boundedly many
+further integer operations.
+\newpage
+\head{Complete multipartite supports}
+For a label $i$ write $p_i=1+\pplus{n-1-d_i}$. Suppose
+$n\ge7$ and $p_i\le n/2$ throughout. Use the charge
+\[
+ A=\sum_i\frac{2^{p_i}-p_i-1-\frac12[2p_i=n]}{p_i}.
+\]
+Here brackets denote indicators.
+
+\begin{theorem}\label{multipartite}
+Every realization has $\Delta(H)\ge\ceil A$.
+Suppose for each $p$ the frequency of $p_i=p$ is divisible
+by $p$, and the excess degrees $\pplus{d_i-n+1}$ are realizable.
+Then equality holds exactly on complete multipartite supports
+in which label $i$ lies in a part of size $p_i$. The maximizing
+weights give one copy per support edge and an arbitrary realization
+of the excess on the singleton parts.
+\end{theorem}
+
+\begin{proof}
+Suppose first the support is connected. Label $i$ misses at
+least $p_i-1$ neighbors. Choose $p_i-1$ of them. Mark $i$ and
+take any nonempty subset of the chosen neighbors of size $j$,
+giving a forbidden shore on $j+1$ vertices. Give it charge
+$1/(j+1)$, halved when $j+1=n/2$. Each forbidden partition
+receives at most one in total. The contribution per vertex
+before halving at the middle is
+\[
+  \sum_{j=1}^{p_i-1}\frac{\binom{p_i-1}{j}}{j+1}
+       =\frac{2^{p_i}-p_i-1}{p_i}.
+\]
+Thus the total charge is $A$. A disconnected support has
+deficit at least $2^{n-2}>\ceil A$. Indeed for $s=\floor{n/2}$
+the displayed sum is increasing in $p_i$ and
+$A\le n(2^s-s-1)/s$, giving the strict inequality at $n\ge7$.
+\newpage
+Under the divisibility condition, group the labels with
+$p_i=p$ into parts of size $p$. The complete multipartite graph
+therefore has the required degrees after adding the excess
+graph. The only forbidden shores are nonsingleton subsets of a
+single part. If no part has size $n/2$, every forbidden partition
+receives full charge. Two parts of size $n/2$ give full charge
+as well, since the two full parts are complementary. Exactly
+one such part leaves just half a unit uncovered. In all cases
+the deficit is $\ceil A$.
+
+For uniqueness, attaining the bound leaves at most half a unit
+of slack. The sum of the required missing degrees $p_i-1$
+is even by divisibility. Any additional missing degrees would
+therefore cost at least one full unit in pair charges, since
+a missing incidence omitted from the chosen neighbors costs
+one half. So $\delta_i=p_i-1$ throughout. If the missing graph
+contains an induced three-vertex path then that triple receives
+only one third of a unit. As $3<n/2$ it gives too much slack.
+Thus the missing graph is a union of cliques and the support
+and weights are as claimed.
+\end{proof}
+
+\topic{A regular family.}
+For $n=qp$ with $p,q\ge2$ and all degrees $n-p$ we get
+\[
+           M=2^{n-1}-1-q(2^p-p-1)+[q=2].
+\]
+The maximizing graphs are exactly the complete $q$-partite
+graphs with parts of size $p$. The same statement holds at
+the smaller orders. For $p=2$ use matchings in the missing
+graph~\cite[Corollary~12]{stt}, pairing complementary missing
+edges when $n=4$. At $n=6,p=3$, the same charging proof works.
+Equality forces missing degrees two throughout. Each marked
+triple and its complement must each pay half a unit. Thus
+every such triple still needs all its centers.
+\newpage
+\head{Few edges away from a hub}
+Fix a label $v$ of degree $D$ and remove it. The remaining
+multigraph $G$ has $r=m-D$ edges and satisfies
+\[
+               \deg_G(i)\le d_i\qquad (i\ne v).
+\]
+Conversely any such $G$ extends uniquely, by giving $iv$
+weight $d_i-\deg_G(i)$, since these weights sum to $D$.
+At most $2r$ labels are active in $G$. For computing $M$ we can
+restrict them to labels with the $\min(2r,n-1)$ largest degrees
+outside $v$. Indeed replacing an active label by one of larger
+degree can only add adjacency to $v$ after relabelling.
+Inactive labels are always attached to $v$.
+
+Enumerate the endpoints of the $r$ edges on these labels.
+Each inactive label contributes one bond independently.
+The remaining count takes $2^{O(r)}$ time apart from polynomial
+factors. This proves the running time for $p=r$ in
+Theorem~\ref{main}.
+
+\topic{A bound by connected vertex sets.}
+Write $\N(J)$ for the number of nonempty sets inducing a
+connected graph in $J$. If $J$ ranges over the components of
+$G$, then
+\begin{equation}\label{hub}
+    \beta\le n-1+\sum_J\big(\N(J)-|V(J)|\big).
+\end{equation}
+Indeed if $J$ meets the hub by an edge, each bond of this
+piece gives a connected set on the side avoiding the hub.
+The attached pieces share just $v$. An unattached $J$ contributes
+strictly less than $\N(J)$, by orienting each bond in it and
+omitting at least the full set.
+
+If $J$ is a tree with an edge, equality for this piece holds
+exactly when every leaf of $J$ meets the hub. After deleting
+a connected set, every remaining component of the tree contains
+a leaf. Conversely take all but an unattached leaf as the set
+avoiding the hub.
+\newpage
+\head{A sharp bound by tree degrees}
+Suppose $r\ge3$ and at least $r+1$ labels outside $v$ have
+degree at least two. Select the $r+1$ largest such demands as
+caps. Start each tree degree at one and distribute $r-1$
+further units, filling caps in nonincreasing order before moving
+on. Let $T$ be the greedy tree of these degrees. Root at a label
+of greatest degree and assign the remaining degrees in decreasing
+order to the children, proceeding level by level.
+
+\begin{theorem}\label{greedy}
+If $\N(T)-(r+1)>2^{r-1}+1$, then
+\[
+                 M=n-1+\N(T)-(r+1).
+\]
+In particular if $q=\min(r,d_{n-1})$ and
+$q+d_{n-2}\ge r+1$, then
+\[
+                 M=n-3+2^{r-1}+2^{q-1}+2^{r-q}.
+\]
+In this second case, the only nontrivial component away from
+the hub in every maximizer is the tree with adjacent centers
+of degrees $q,r+1-q$ and all other vertices leaves. At $q=r$
+this means a star. Require each leaf to meet the hub.
+\end{theorem}
+\begin{proof}
+For any tree on $r+1$ vertices respecting the capacities, its
+degree list is majorized by the one just constructed. Indeed
+each prefix sum is bounded by both the cap sum and the degree
+sum remaining after reserving one at each later label. Theorems~1
+and~11 of Andriantiana, Wagner and Wang~\cite{aww} show that
+$T$ maximizes the number of subtrees of each order. A connected
+induced set of a tree specifies a subtree and conversely.
+An unequal sorted degree list loses strictly at order three by
+strict convexity of $\sum\bin{\deg_T(i)}$ under majorization.
+The tree $T$ attains equality in~\eqref{hub} because its leaves
+meet the hub.
+\newpage
+For any component $J$ with $e$ edges,
+$\N(J)-|V(J)|\le2^e-1$. For trees this follows by comparing
+with the star by the same majorization theorem. Otherwise the
+order is at most $e$. Hence if at least two components have
+edges, the sum in~\eqref{hub} is at most $2^{r-1}$, by moving
+edge budget to the largest component.
+
+If a sole nontrivial component with $r$ edges is not a tree,
+its order is at most $r$. At order at most $r-1$ the bound
+$2^{r-1}+1$ on its excess is immediate. At order $r$ there
+is a unique cycle, possibly a pair of parallel edges.
+The same bound follows from the unicyclic estimates of
+Dossou-Olory~\cite[Theorem~10 and small orders]{uc} for simple
+graphs. For a direct argument also covering parallel edges,
+a cycle on $s$ vertices has $s(s-1)+1\le 2^{s-1}+s+1$
+connected sets. Check $2\le s\le5$ directly and use induction
+thereafter. Reattaching a leaf at order $u$, giving order $u+1$,
+adds at most $1+2^{u-1}$ connected sets. This proves the claimed
+bound and the first assertion.
+
+In the stated second case there are at most two nonleaf degrees.
+Sets containing both centers contribute $2^{r-1}$ choices, and
+those containing a specified center alone give $2^{q-1}$ and
+$2^{r-q}$. Add $r-1$ singleton leaves outside the centers.
+The required strict inequality follows from
+$2^{q-1}+2^{r-q}>3$ for $r\ge3$. The degree list determines
+this tree, proving the characterization.
+\end{proof}
+\newpage
+\head{The price of maximizing the support}
+Suppose every degree outside the hub is two. Then
+$r=n-1-D/2\le n-2$, and
+\[
+                  M=n-1+\bin{r+1}.
+\]
+Indeed, away from the hub there are paths, cycles and isolated
+vertices. A path of $s$ edges closes through the hub into a
+cycle of length $s+2$, gaining $\bin{s+1}$ bonds over the
+baseline of one per outside vertex. A cycle of length $s$
+away from the hub gains only $\bin s-s$. Concentrate every
+edge on one path for equality when $r>0$.
+
+\begin{center}
+\begin{tikzpicture}[graph,scale=.93]
+\foreach \offset in {0,6.4}{
+ \node[hub] at (\offset,0) {};
+}
+\foreach \a in {0,60,...,300}{
+ \node[dot] (\a) at (\a:1.68) {};
+ \draw (0,0)--(\a);
+}
+\draw[special] (0)--(60) (120)--(180) (240)--(300);
+\begin{scope}[xshift=6.4cm]
+\foreach \a in {0,60,...,300}{
+ \node[dot] (v\a) at (\a:1.68) {};
+}
+\draw[special] (v0)--(v60)--(v120)--(v180);
+\draw (v0)--(0,0)--(v180);
+\foreach \a in {240,300}{
+ \draw (0,0) to[bend left=6] (v\a);
+ \draw (0,0) to[bend right=6] (v\a);
+}
+\end{scope}
+\end{tikzpicture}
+\captext{Six degrees two and one degree six. A largest support
+(left) has nine bonds. Concentrating the outside edges on a
+path (right) gives twelve.}
+\end{center}
+
+In general take $2j$ twos and one degree $2j$, so $r=j$.
+A simple realization exists, and all largest supports share the
+same structure of $j$ triangles through the hub. They have
+$3j$ bonds. The optimum $2j+\bin{j+1}$ is larger by a factor
+growing linearly with the order.
+\newpage
+\head{Counting all nonempty cuts}
+Include disjoint unions of bonds as in Hakimi's footnote. With $c$ components the number of distinct
+nonempty cuts is $2^{n-c}-1$. Indeed two subsets give the same
+cut precisely when their symmetric difference is a union of
+components.
+
+The minimum possible $c$ is $\max(1,n-m)$. This follows from
+the connected realization criterion for $m\ge n-1$. For $m<n-1$
+start from any realization. As long as some component has a cycle,
+take one edge of that cycle and an edge of another component.
+Delete them and cross their endpoints between components,
+retaining all degrees. Even when the other edge is a bridge
+its two ends are joined through the cycle component, so this
+joins two components into one. A parallel pair can serve as
+the cycle. The final forest has $n-m$ components.
+
+The largest $c$ is the maximum number of groups in a partition
+of the list for which each group of order $v$ and sum $2u$
+has maximum at most $u$ and $u\ge v-1$. These are precisely
+the connected groups by Hakimi's Theorems~1 and~2. The subset
+recursion used for Proposition~\ref{min} applies, with the
+connected group test and with no unused labels. The same
+switch shows that all intermediate component counts occur.
+This solves the variant and indicates why the component count
+alone cannot account for bonds.
+
+\topic{Proof and computation.}
+The accompanying files give the matrix statements checked in
+Lean, including the comparison of the two unrestricted minima
+and the reservation criterion. Their exact scope is recorded
+in the statement correspondence. The finite checks use integer
+multiplicities and independent enumeration of small graphs.
+Optimization over the full reservation family can take
+exponential time. The algorithms here do not decide whether
+a polynomial algorithm exists for the general maximum.
+\newpage
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{aww}
+E. O. D. Andriantiana, S. Wagner and H. Wang.
+Greedy trees, subtrees and antichains.
+\emph{Electronic Journal of Combinatorics} 20(3) (2013), P28.
+\doi{10.37236/3101}.
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v20i3p28/pdf\#page=14}{Theorem~11}.
+
+\bibitem{bn}
+A. Bar-Noy, T. B\"ohnlein, D. Peleg and D. Rawitz.
+Degree realization by bipartite multigraphs.
+\emph{Discrete Mathematics \& Theoretical Computer Science}
+28(2) (2026), article 7.
+\doi{10.46298/dmtcs.15158}.
+
+\bibitem{ch}
+G. Chartrand and F. Harary.
+Planar permutation graphs.
+\emph{Annales de l'Institut Henri Poincar\'e, Section B}
+3 (1967), 433--438.
+\href{https://www.numdam.org/article/AIHPB_1967__3_4_433_0.pdf\#page=5}{Theorem~1}.
+
+\bibitem{uc}
+A. A. V. Dossou-Olory.
+Graphs and unicyclic graphs with extremal number of connected
+induced subgraphs.
+\href{https://arxiv.org/abs/1812.02422v2}{arXiv:1812.02422v2}
+(2019), Theorem~10.
+
+\bibitem{parts}
+Formal Network Science.
+\href{https://github.com/vltanh/network-science-open-questions/blob/fbf10173c5a721127f43129455646dadacfa1ead/answers/packages/hakimi1962.6-separable-parts/docs/paper.pdf}{Block counts for prescribed multigraph degrees}.
+Research draft, Hakimi 1962, question~6, Theorem~2, p.~2
+and the tree case on p.~8.
+
+\bibitem{hak}
+S. L. Hakimi.
+On realizability of a set of integers as degrees of the vertices
+of a linear graph. I.
+\emph{Journal of the Society for Industrial and Applied Mathematics}
+10 (1962), 496--506.
+\doi{10.1137/0110037}.
+\newpage
+\bibitem{hb}
+S. L. Hakimi and J. G. Bredeson.
+Graph theoretic error-correcting codes.
+\emph{IEEE Transactions on Information Theory}
+14 (1968), 584--591.
+\doi{10.1109/TIT.1968.1054190}.
+
+\bibitem{hww}
+H. Hulett, T. G. Will and G. J. Woeginger.
+Multigraph realizations of degree sequences.
+Maximization is easy, minimization is hard.
+\emph{Operations Research Letters} 36 (2008), 594--596.
+\doi{10.1016/j.orl.2008.05.004}.
+
+\bibitem{ow}
+J. Oxley and S. Wang.
+Dependencies among dependencies in matroids.
+\emph{Electronic Journal of Combinatorics}
+26(3) (2019), P3.46.
+\doi{10.37236/8742}.
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v26i3p46/pdf\#page=8}{Lemmas~13 and~14}.
+
+\bibitem{pz}
+F. Pakovich and A. K. Zvonkin.
+Minimum degree of the difference of two polynomials over
+$\mathbb Q$, and weighted plane trees.
+\emph{Selecta Mathematica (New Series)} 20 (2014), 1003--1065.
+\doi{10.1007/s00029-014-0151-0}.
+
+\bibitem{rao}
+V. V. B. Rao, P. Sankaran, K. S. Rao and V. G. K. Murti.
+On the number of cut sets of a class of graphs.
+\emph{International Journal of Electronics} 23 (1967), 233--243.
+\doi{10.1080/00207216708961529}.
+
+\bibitem{stt}
+F. Simon, P. Tittmann and M. Trinks.
+Counting connected set partitions of graphs.
+\emph{Electronic Journal of Combinatorics} 18(1) (2011), P14.
+\doi{10.37236/501}.
+
+\bibitem{wh}
+T. G. Will and H. Hulett.
+Parsimonious multigraphs.
+\emph{SIAM Journal on Discrete Mathematics} 18 (2004), 241--245.
+\doi{10.1137/S0895480103432477}.
+\end{thebibliography}
+\end{document}

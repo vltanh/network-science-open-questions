@@ -1,0 +1,213 @@
+version: v0.4
+project:
+  name: Bonds in multigraphs with prescribed degrees
+  description: The minimum number of bonds equals the minimum support size. A maximum is determined by
+    simple reservations satisfying degree intervals. The formalization proves the extremum tests, a bound
+    on how many pairs can be missing in a maximal reservation and forbidden-shore inequalities.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C07
+  - 05C35
+  - 05C40
+  - 05C30
+sources:
+- title: Bonds in multigraphs with prescribed degrees
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: On realizability of a set of integers as degrees of the vertices of a linear graph. I
+  authors:
+  - S. L. Hakimi
+  id: https://doi.org/10.1137/0110037
+  location: Theorem 1 and Section 7, pp. 496–498 and 504–505, footnote 4
+  relationship: background
+  note: Prescribed degrees and the distinction between cut sets and disjoint unions of cut sets.
+- title: Graph theoretic error-correcting codes
+  authors:
+  - S. L. Hakimi
+  - J. G. Bredeson
+  id: https://doi.org/10.1109/TIT.1968.1054190
+  location: Introduction, p. 584
+  relationship: background
+  note: Cut sets in the sense of minimal rank-reducing deletions.
+- title: Counting Connected Set Partitions of Graphs
+  authors:
+  - Frank Simon
+  - Peter Tittmann
+  - Martin Trinks
+  id: https://doi.org/10.37236/501
+  location: Section 4, Theorem 3, pp. 6–7
+  relationship: background
+  note: For connected support graphs the partition coefficients at indices two and order less one count
+    bonds and support edges.
+- title: Parsimonious multigraphs
+  authors:
+  - Todd G. Will
+  - Heather Hulett
+  id: https://doi.org/10.1137/S0895480103432477
+  location: Abstract and pp. 241–245
+  relationship: background
+  note: Minimizing the number of adjacent pairs and maximizing the number of tree components.
+- title: On the number of cut sets of a class of graphs
+  authors:
+  - V. V. Bapeswara Rao
+  - P. Sankaran
+  - K. Sankara Rao
+  - V. G. K. Murti
+  id: https://doi.org/10.1080/00207216708961529
+  location: Abstract
+  relationship: background
+  note: Earlier work on counting cut sets through the complement.
+related_formalizations:
+- id: https://github.com/vltanh/network-science-open-questions/tree/fbf10173c5a721127f43129455646dadacfa1ead/answers/packages/hakimi1962.6-separable-parts/lean/SeparableParts
+  relationship: The basic multiplicity matrices, row identities and residual realization proof in Matrix
+    are adapted from Network, Trail and Residual in the block-count formalization.
+  note: The connected minimum in the manuscript uses the connected maximum block count from that draft.
+    The bond proofs do not depend on the block-count classification.
+status:
+  scope: The Lean targets cover both unrestricted extremum tests and optimizer criteria on actual multiplicity
+    matrices, the reservation size bound, the nonnegative deficit and counting inequalities. The connected
+    formula, equality shapes, algorithms, sharpness examples, computational complexity and upper bound
+    eleven for the scaled deficit are manuscript arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - Finite sets of natural labels carry symmetric natural matrices. One ordered pair with smaller endpoint
+    first represents an entire parallel class. The model defines separations by erasing all edges of a
+    formerly nonempty cut.
+  - The lower test uses induction over vertices and a rational spanning argument. The finite recursion
+    on sublists and the description by tree and triangle components are in the manuscript.
+  - The residual realization proof uses individual edge decrements. The implementation pairs intervals
+    of stubs for binary weights.
+  - The four-vertex exclusion in Lean detects an isolated vertex. The full forbidden-shore calculation
+    of Lemma 7 includes other disconnected four-sets. The general mark bound uses shores strictly smaller
+    than half the order.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: Axiom audit and comparator checks use fresh proof exports, Lean, Nanoda and verified Con-Ron.
+    Small graph tests use independent enumeration of integral rows and inclusion-minimal cuts. Claims
+    are subject to review.
+alignment:
+  namespace: HakimiBondsChallenge
+  statements:
+  - source: Cut sets on pp. 1 and 3
+    lean: HakimiBondsChallenge.bond_iff_minimal
+    module: HakimiBonds.Solution
+    status: proved
+    note: The minimal nonempty cuts are precisely the minimal sets of parallel classes whose deletion
+      destroys a formerly nonempty cut.
+  - source: Support inclusion on p. 11
+    lean: HakimiBondsChallenge.beta_mono
+    module: HakimiBonds.Solution
+    status: proved
+    note: Support inclusion suffices for monotonicity, including across disconnected graphs.
+  - source: Support bound on p. 3
+    lean: HakimiBondsChallenge.support_bound
+    module: HakimiBonds.Solution
+    status: proved
+    note: Bond vectors span the rational vector space on adjacent pairs.
+  - source: Counting by shores on p. 11
+    lean: HakimiBondsChallenge.beta_upper
+    module: HakimiBonds.Solution
+    status: proved
+    note: The universal upper bound counts nontrivial bipartitions.
+  - source: Proposition 2, peeling construction
+    lean: HakimiBondsChallenge.sparse
+    module: HakimiBonds.Solution
+    status: proved
+    note: Every realizable list has a realization with at most one bond per vertex on average. Zeros are
+      permitted.
+  - source: Theorem 1, minimum
+    lean: HakimiBondsChallenge.minimum_test
+    module: HakimiBonds.Solution
+    status: proved
+    note: Every threshold for the number of adjacent pairs is attainable as an upper bound exactly when
+      it is attainable as an upper bound on the bond count.
+  - source: Theorem 1, minimizing realizations
+    lean: HakimiBondsChallenge.minimizer_iff
+    module: HakimiBonds.Solution
+    status: proved
+    note: A minimizer is a minimum support giving equality in the support bound, and conversely.
+  - source: Section on reservations, p. 11
+    lean: HakimiBondsChallenge.reserve_iff
+    module: HakimiBonds.Solution
+    status: proved
+    note: The row interval test characterizes the simple supports extendible to a realization.
+  - source: Theorem 1, maximum
+    lean: HakimiBondsChallenge.maximum_test
+    module: HakimiBonds.Solution
+    status: proved
+    note: Upper tails for actual realizations and reservations coincide.
+  - source: Theorem 1, equation (1)
+    lean: HakimiBondsChallenge.intervals
+    module: HakimiBonds.Solution
+    status: proved
+    note: The criterion is expressed by missing degrees and the residual half-sum in nonnegative arithmetic.
+  - source: Theorem 1, maximizing realizations
+    lean: HakimiBondsChallenge.maximizer_iff
+    module: HakimiBonds.Solution
+    status: proved
+    note: A realization is optimal exactly when it contains a maximizing reservation.
+  - source: Proposition 6
+    lean: HakimiBondsChallenge.cap
+    module: HakimiBonds.Solution
+    status: proved
+    note: Any inclusion-maximal reservation misses at most three times the lower bound a.
+  - source: Proposition 6 and Theorem 1
+    lean: HakimiBondsChallenge.maximum_capped
+    module: HakimiBonds.Solution
+    status: proved
+    note: The maximum test can restrict to missing graphs with at most 3a edges.
+  - source: Marking argument on pp. 14 and 22
+    lean: HakimiBondsChallenge.mark_count
+    module: HakimiBonds.Solution
+    status: proved
+    note: Count centered forbidden shores using the binomial degrees in the missing graph.
+  - source: Marking argument on pp. 14 and 22
+    lean: HakimiBondsChallenge.exclusions
+    module: HakimiBonds.Solution
+    status: proved
+    note: Simultaneously exclude each selected shore size below half the order, including on disconnected
+      support.
+  - source: Lemma 7, star terms
+    lean: HakimiBondsChallenge.small_shores
+    module: HakimiBonds.Solution
+    status: proved
+    note: Deduct all missing pairs, the triple incidence bound and all four-element shores with an isolated
+      vertex.
+  - source: Theorem 1, nonnegative deficit
+    lean: HakimiBondsChallenge.lower_deficit
+    module: HakimiBonds.Solution
+    status: proved
+    note: The bound holds on each realization at order at least seven, with a and b computed solely from
+      the demands.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
