@@ -1,0 +1,318 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.12in,vmargin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\linespread{1.06}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Switching with exact vertex connectivity}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\nolinkurl{#1}}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\kap}{\kappa}
+\tikzset{vertex/.style={circle,draw=ink,fill=ink!5,text=ink,minimum size=6.5mm,
+ inner sep=0pt,font=\small}, link/.style={draw=ink,thick}, tag/.style={font=\small,text=teal}}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}Switching with exact vertex connectivity\par}
+\vspace{9pt}
+
+\noindent
+Requiring vertex connectivity to stay exactly one can isolate a
+multigraph among realizations of its degree sequence. A triangle
+with a pendant vertex suffices. For pseudographs, a path with
+loops at one end suffices. Both examples survive the removal of
+vertex labels. In the other direction, for every $k\ge0$ the
+labelled realizations with connectivity $k$, order $k+2$ and
+maximum degree at most $k+1$ communicate by independent switches.
+
+\head{1\quad The constraint}
+
+Taylor \cite[Sections~1 and~4]{T} asks about switchings at fixed
+vertex connectivity for multigraphs and pseudographs, following
+a negative result for simple graphs. A multigraph here allows
+parallel edges and a pseudograph allows loops as well. A switch
+replaces copies of $ab,cd$ by $ac,bd$. We choose the endpoint
+order freely. The vertices are distinct for multigraphs.
+Pseudographs permit repeated endpoints, even the exchange of
+parallel edges for a loop at each end. Deleting a repeated edge
+requires both copies. Loops count twice towards degree.
+
+A labelled realization has prescribed degree at each vertex.
+Unlabelled realizations are considered up to isomorphism.
+Relabelling permutes the available edge copies and preserves the
+cuts. Thus a finite path of isomorphism
+classes can be followed from any fixed representative by transporting
+each switch to the current labelling. In particular an isolated
+labelled realization stays isolated on passing to classes.
+
+Use finite vertex sets $V$ of size $n$. For connectivity, take
+the support on distinct vertices, ignoring loops and multiplicity.
+Call $X,Y\subseteq V$ shores if both are nonempty, are disjoint
+and have no edge between them. For a noncomplete support,
+\[
+ \kap(G)=\min_{X,Y\text{ shores}}\bigl(n-|X|-|Y|\bigr).
+\]
+Indeed removing the complement disconnects the shores, and
+any disconnecting deletion leaves a partition into such shores.
+The examples and the cases of exact $k$ at order $k+2$ have
+noncomplete support, so the convention for complete graphs is
+immaterial.
+
+\topic{Why exactness matters}
+Taylor's Theorems 3.1 and 3.2 \cite{T} permit all connected
+intermediates. In the multigraph example every first switch
+keeps the graph connected but eliminates its cut vertex.
+The question here concerns the finite setting of Section~4.
+Section~5 treats infinite sequences, finite differences and
+ordinary connectedness separately.
+
+\newpage
+\head{2\quad Isolated realizations}
+
+\begin{lemma}\label{lem:small}
+On three labelled vertices a loopless multigraph is determined
+by its degrees.
+\end{lemma}
+\begin{proof}
+Twice the multiplicity of $AB$ is $d_A+d_B-d_C$.
+The same identity applies to each pair.
+\end{proof}
+
+\begin{theorem}\label{thm:multi}
+Let $x,y\ge1$ and $t\ge2$ be integers. The multigraphs below
+have common degrees $(x+y+t,x+t,y+t,t)$ in alphabetical order
+and connectivity one. The left graph is isolated and cannot
+reach any labelling of the right graph at this connectivity.
+The left graph has $AB=x$, $AC=y$, $AD=BC=t$. The right has
+$AB=x$, $AC=y+t$, $BD=t$. Each edge label gives its multiplicity.
+\begin{center}
+\begin{tikzpicture}
+\node[vertex] (D) at (0,0) {$D$};
+\node[vertex] (A) at (1.6,0) {$A$};
+\node[vertex] (B) at (3.3,.72) {$B$};
+\node[vertex] (C) at (3.3,-.72) {$C$};
+\draw[link] (D) -- node[tag,above] {$t$} (A);
+\draw[link] (A) -- node[tag,above] {$x$} (B);
+\draw[link] (A) -- node[tag,below] {$y$} (C);
+\draw[link] (B) -- node[tag,right] {$t$} (C);
+\node[vertex] (U) at (6,0) {$C$};
+\node[vertex] (V) at (7.8,0) {$A$};
+\node[vertex] (W) at (9.4,0) {$B$};
+\node[vertex] (X) at (11,0) {$D$};
+\draw[link] (U) -- node[tag,above] {$y+t$} (V);
+\draw[link] (V) -- node[tag,above] {$x$} (W);
+\draw[link] (W) -- node[tag,above] {$t$} (X);
+\end{tikzpicture}
+\end{center}
+\end{theorem}
+\begin{proof}
+The degrees follow by addition. Both supports are connected
+and deleting $A$ disconnects each. Only the first support has a
+vertex adjacent to all the others. Its only independent pair of
+edges uses $AD$ and $BC$. Both remain present after one copy of
+each is removed. The new edges together with
+$AD$ and $BC$ form a spanning cycle in either case.
+Deleting any vertex leaves a spanning path.
+\end{proof}
+
+\begin{lemma}\label{lem:tight}
+Let $n=k+2$ with $k\ge0$. A multigraph or pseudograph has
+connectivity $k$ exactly when the missing pairs of distinct
+vertices form a nonempty matching.
+\end{lemma}
+\begin{proof}
+A missing pair gives singleton shores. Two missing pairs at
+the same vertex give shores of total size three. Conversely,
+shores of total size at least three contain two missing pairs
+at the same vertex. Thus the maximum shore total is two
+precisely in the stated case.
+\end{proof}
+
+\begin{theorem}\label{thm:pseudo}
+Let $p\ge2$ be an integer. Start with $AB,BC$ doubled and $p$
+loops at $A$. Compare this with $AB,AC$ doubled, $p-1$ loops
+at $A$ and one loop at $B$. These pseudographs have common
+degrees $(2p+2,4,2)$ and connectivity one. The first is isolated
+and cannot reach any labelling of the second at this connectivity.
+\begin{center}
+\begin{tikzpicture}
+\node[vertex] (A) at (0,0) {$A$};
+\node[vertex] (B) at (1.65,0) {$B$};
+\node[vertex] (C) at (3.3,0) {$C$};
+\draw[link] (A) -- node[tag,above] {$2$} (B);
+\draw[link] (B) -- node[tag,above] {$2$} (C);
+\draw[link] (A.north west) .. controls +(-.35,.9) and +(.35,.9) .. node[tag,above] {$p$} (A.north east);
+\node[vertex] (U) at (6.6,0) {$B$};
+\node[vertex] (V) at (8.25,0) {$A$};
+\node[vertex] (W) at (9.9,0) {$C$};
+\draw[link] (U) -- node[tag,above] {$2$} (V);
+\draw[link] (V) -- node[tag,above] {$2$} (W);
+\draw[link] (U.north west) .. controls +(-.35,.9) and +(.35,.9) .. node[tag,above] {$1$} (U.north east);
+\draw[link] (V.north west) .. controls +(-.35,.9) and +(.35,.9) .. node[tag,above] {$p-1$} (V.north east);
+\end{tikzpicture}
+\end{center}
+\end{theorem}
+\begin{proof}
+The degrees follow by counting loops twice. The supports
+are paths, so Lemma~\ref{lem:tight} applies. Only the first
+graph has a vertex with $p$ loops. Exchanging either doubled
+edge for loops isolates an endpoint. Switching $AB,BC$ to
+$AC,BB$ or $AA,BC$ to $AB,AC$ gives complete support.
+All other choices leave the graph unchanged.
+\end{proof}
+
+\newpage
+\head{3\quad Reduction to matchings}
+
+Fix $n=k+2$, $k\ge0$, and maximum degree at most $k+1$.
+Call a valid graph of connectivity $k$ in this range admissible.
+Let $M$ denote the missing pairs and $P$ the doubled pairs.
+Write $F(a,b,c,d)$ for the realization on $V$ with distinct marked vertices
+$a,b,c,d$ and
+\[
+ M=\{ac,bd\},\qquad P=\{ab,cd\}.
+\]
+All other pairs of distinct vertices are single and there are
+no loops. In $F(a,b,c,d)$ every vertex has degree $k+1$.
+
+\begin{lemma}\label{lem:reduce}
+Every admissible realization reaches a simple realization or a
+realization of the form $F$ through admissible graphs by independent switches.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:tight}, $M$ is a nonempty matching.
+Let $m_i$ count its edges at $i$. The number of support neighbors
+at $i$ is $k+1-m_i$. Therefore
+\[
+ 2\,\#\{\text{loops at }i\}
+  +\sum_{j\ne i}\max\{G_{ij}-1,0\}
+   =d_i-(k+1-m_i)\le m_i\le1,
+\]
+where $G_{ij}$ is the multiplicity. There are no loops. Every
+nonsingle present edge is doubled, $P$ is a matching and
+each endpoint of $P$ is covered by $M$.
+
+Take $ab\in P$. Let $ac,bd\in M$ be the missing edges at its
+ends. The four vertices are distinct and $cd$ is present,
+since $c$ already misses $a$. Use the switch
+\[
+    ab,cd\ \longrightarrow\ ac,bd .
+\]
+If $cd$ is single it becomes the only missing pair incident
+with $c$ or $d$. If it is doubled it becomes single.
+In both cases the missing pairs still form a matching.
+If any remain, Lemma~\ref{lem:tight} allows the move.
+It strictly reduces the number of doubled pairs.
+
+If the move would leave no missing pair, $cd$ must be
+doubled and $M=\{ac,bd\}$. Then $ab,cd$ exhaust $P$,
+since every doubled edge needs two covered endpoints.
+The starting graph of that move is $F(a,b,c,d)$. Stopping there,
+or when no doubled edge remains, proves the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:simple}
+Simple admissible realizations with the same labelled
+degrees communicate by independent switches within this class.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:tight}, in each realization the missing
+matching covers precisely the vertices of degree $k$. The matchings have the same size. If they differ,
+take a target missing pair $ab$ still present in the current graph.
+Its endpoints currently miss $c,d$ respectively. As above,
+$cd$ is present and $a,b,c,d$ are distinct. Replace $ab,cd$
+by $ac,bd$. The new matching contains $ab,cd$ and remains
+nonempty. Neither $ac$ nor $bd$ was a target missing edge,
+so this strictly decreases the number of unachieved target
+pairs. The common covered set guarantees termination at
+the target.
+\end{proof}
+
+\newpage
+\head{4\quad Aligning the labels}
+
+\begin{lemma}\label{lem:frames}
+All realizations of the form $F$ on $V$ communicate by independent switches at
+connectivity $k$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:tight} gives connectivity $k$ for each $F(a,b,c,d)$.
+On a fixed set of marked vertices the following are
+single switches, specified by the edges removed and added.
+\[
+\begin{array}{rcll}
+ F(a,b,c,d)&\longrightarrow& F(a,b,d,c) & ad,cb\ \longrightarrow\ ac,db\\
+ F(a,b,c,d)&\longrightarrow& F(c,b,a,d) & ab,dc\ \longrightarrow\ ad,bc
+\end{array}
+\]
+Swapping $a,b$ has the same effect as swapping $c,d$.
+These transpositions generate all permutations of the
+marked positions. In particular, to exchange the first
+and last positions, swap positions $(1,3),(3,4),(1,3)$
+in order. To introduce a vertex $e$ outside the marked set,
+the switch $ab,ce\longrightarrow ac,be$ takes $F(a,b,c,d)$ to
+$F(e,b,c,d)$.
+
+The descriptions $(a,b,c,d),(b,a,d,c),(c,d,a,b),(d,c,b,a)$
+give the same $F$. Thus any position can be treated
+as first. Set the positions to the required vertices in
+order, using a transposition when the desired vertex is
+already marked or an outside replacement otherwise.
+Earlier positions retain their required vertices.
+\end{proof}
+
+\begin{theorem}\label{thm:connected}
+Let $k\ge0$, $n=k+2$. For either graph type, two realizations
+of connectivity $k$ with the same prescribed vertex degrees
+at most $k+1$ are joined by independent switches preserving
+connectivity $k$.
+\end{theorem}
+\begin{proof}
+Reduce both realizations by Lemma~\ref{lem:reduce}.
+A simple endpoint has a degree-$k$ vertex by
+Lemma~\ref{lem:tight}. An endpoint of the form $F$ has none. Switches preserve
+every degree, so the endpoints are of the same kind.
+Apply Lemma~\ref{lem:simple} or Lemma~\ref{lem:frames}
+and reverse the second reduction.
+\end{proof}
+
+\topic{Remaining question}
+The examples at connectivity one refute both universal
+statements. For each fixed $k\ge2$, the unrestricted
+multigraph and pseudograph questions remain unresolved here.
+Taylor's result for 2-connected simple graphs \cite{T2}
+allows higher connectivity. Bousquet and Mary \cite{BM}
+require connected induced subgraphs on a prescribed nested
+family in loopless multigraphs. Neither condition forces
+the survival of a cut of the specified size.
+
+At order $k+2$ a natural next case is maximum degree $k+2$.
+The missing pairs still form a matching, but surplus copies
+can share a vertex and a pseudograph may carry a loop.
+A reduction would have to handle these configurations while
+keeping at least one missing pair.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{T} R. Taylor.
+Constrained switchings in graphs.
+\emph{Combinatorial Mathematics VIII} (1981), 314--336.
+\doi{10.1007/BFb0091828}.
+\bibitem{T2} R. Taylor.
+Switchings constrained to 2-connectivity in simple graphs.
+\emph{SIAM J. Algebraic Discrete Methods} 3 (1982), 114--121.
+\doi{10.1137/0603011}.
+\bibitem{BM} N. Bousquet and A. Mary.
+Reconfiguration of graphs with connectivity constraints.
+\emph{Approximation and Online Algorithms} (2018), 295--309.
+\doi{10.1007/978-3-030-04693-4_18}.
+\href{https://arxiv.org/abs/1809.05443v1}{arXiv 1809.05443v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
