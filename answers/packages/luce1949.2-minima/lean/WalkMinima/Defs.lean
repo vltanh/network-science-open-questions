@@ -75,7 +75,7 @@ def demands (C : SimpleGraph V) (m n : ℕ) (i j : V) : ℤ :=
   floorCount (Fintype.card V) m n + if C.Adj i j then gap n + 1 else 0
 
 /-- Scale on which the spread criterion applies. -/
-def Large (N n : ℕ) : Prop := 4 * n ^ 2 + 5 ≤ N ∨ (n = 3 ∧ 10 ≤ N)
+def Large (N n : ℕ) : Prop := 3 * n ^ 2 + 5 ≤ N ∨ (n = 3 ∧ 10 ≤ N)
 
 /-- Separation of the matched and unmatched cases, with an exclusion
 margin for any deletion containing incident edges. -/

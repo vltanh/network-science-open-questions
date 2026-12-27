@@ -12,7 +12,7 @@ public import Mathlib.Tactic.Ring
 An allowed graph witnesses feasibility exactly when any subgraph does.
 For odd length n at least three and a budget of m missing edges with
 1 ≤ m ≤ N/2, the spread among ordered off-diagonal demands determines
-a threshold. For N ≥ 4n²+5, or n = 3 and N ≥ 10, spread at most 2^(n−1)
+a threshold. For N ≥ 3n²+5, or n = 3 and N ≥ 10, spread at most 2^(n−1)
 admits a matching criterion. At spread 2^(n−1)+1 the matched vertices
 can encode the independent sets of size 2m of any conflict graph.
 -/
@@ -86,7 +86,7 @@ def demands (C : SimpleGraph V) (m n : ℕ) (i j : V) : ℤ :=
   floorCount (Fintype.card V) m n + if C.Adj i j then gap n + 1 else 0
 
 /-- Scale on which the spread criterion applies. -/
-def Large (N n : ℕ) : Prop := 4 * n ^ 2 + 5 ≤ N ∨ (n = 3 ∧ 10 ≤ N)
+def Large (N n : ℕ) : Prop := 3 * n ^ 2 + 5 ≤ N ∨ (n = 3 ∧ 10 ≤ N)
 
 /-- Separation of the matched and unmatched cases, with an exclusion
 margin for any deletion containing incident edges. -/
@@ -134,7 +134,7 @@ theorem first_order (G : SimpleGraph V) (t : ℕ) (D : ℤ)
     let N : ℤ := Fintype.card V
     let a := N ^ (t + 2) - ((size G i + size G j) * N + (t + 1 : ℤ) * total G) * N ^ t
     a ≤ walks G (t + 3) i j ∧ walks G (t + 3) i j ≤
-      a + (((t + 3 : ℤ) * D + (t + 1 : ℤ) * (t + 2 : ℤ)) * D) * N ^ t := by sorry
+      a + (((t + 3 : ℤ) * (D + t)) * D) * N ^ t := by sorry
 
 theorem cube_obstruction (G : SimpleGraph V) {m : ℕ} (b : Budget G m)
     (fit : 2 * m ≤ Fintype.card V) (order : 10 ≤ Fintype.card V) (bad : ¬ Paired G) :
