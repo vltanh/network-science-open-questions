@@ -1,0 +1,2435 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\MP}{\operatorname{MP}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\defect}{\mathcal D}
+\begin{document}
+\paper{Dimer entropy at saturation on periodic graphs}{%
+For periodic finite-range weights, the log weight per site of maximum
+matchings on large tori tends to the endpoint entropy. This holds even
+when the tori do not attain the limiting density.
+The argument applies to every feasible sequence of matching sizes with
+a limiting density and to locally convergent graphs with boundedly many
+edge orbits. It rests on a uniform bound for the chemical potential
+needed to approach the endpoint, obtained by exchanging alternating
+paths and projecting matching marginals onto orbit totals.
+Without symmetry the inverse problem for edge activities has a different
+scale. At fractional distance $\delta$ from the outer constraints of the
+matching polytope the worst activity grows as $\exp(\Theta(1/\delta))$,
+even allowing arbitrary degree in the upper bound and only degree three
+in the lower bound.}
+
+\section{The endpoint question}
+
+Let $G=(V,E)$ be a finite graph with $N=|V|\ge1$ and a real log weight
+$w_e$ on each edge. A matching $M$ has weight $\exp w(M)$, where
+$w(M)=\sum_{e\in M}w_e$. Write
+\[
+ Z_j=\sum_{|M|=j}\exp w(M),\quad \nu=\max_M |M|,\quad
+ \Phi(\mu)=\log\sum_{j=0}^{\nu}Z_j e^{j\mu},\quad
+ P_G(\mu)=\Phi(\mu)/N.
+\]
+The empty matching has weight one. Omit bonds of weight zero before taking logarithms. The graph
+is simple unless parallel edges are explicitly allowed. For finite
+$\mu$ the Gibbs probability of $M$ is $\exp(w(M)+\mu |M|-\Phi(\mu))$.
+For a limiting pressure $P$ set
+\[
+                    h(r)=\inf_{\mu\in\R}\{P(\mu)-r\mu\}.
+\]
+Thus $r$ counts dimers per site, with a perfect matching at $r=1/2$.
+All logarithms are natural.
+
+Consider a nonempty finite set $A$ of sites per cell of $\Z^d$, $d\ge1$.
+Specify a finite list of edge types $(i,j,u)$ between $(i,x)$ and
+$(j,x+u)$, where $i,j\in A$, $u\in\Z^d$, with both orientations
+present and the same weight for each. There are no loops. This is
+the positive support of the lattice in \cite[Definitions 8.1 and 8.2]{hl}
+after choosing representatives in a unit cell. Cyclic boundary
+conditions mean the translation quotient by a full rank sublattice
+$\Lambda$. Write $L$ for its shortest nonzero period in Euclidean norm.
+For large $L$ the quotient has no local identifications of distinct
+neighbors.
+
+\begin{theorem}\label{th:torus}
+As $L\to\infty$, the pressures converge pointwise to the lattice
+pressure $P$, and $\nu/N$ tends to the bulk maximum density $\rho$.
+For arbitrary feasible $j$ with $j/N\to r$,
+\[
+         \frac{\log Z_j}N\longrightarrow h(r).
+\]
+In particular
+\[
+ \frac{\log Z_\nu}N=h(\rho)+O\left(\frac{\log L}{L}\right),
+ \qquad h(\rho)=\lim_{\mu\to\infty}\big(P(\mu)-\rho\mu\big).
+\]
+The constants depend only on the weighted lattice.
+\end{theorem}
+
+Heilmann and Lieb \cite[Remark 8.7, p.~226]{hl} ask for the equality
+of limits at $j=\rho N$ when arrangements of this density exist.
+At a fixed $\mu$, even an exponential reduction of the top coefficient
+may be invisible in the limiting pressure. The result for the ordinary
+cubic lattice has its origins in Hammersley's work \cite{ham}. See
+Friedland and Peled \cite[Theorem 4.1 and (4.7)]{fp} for the relation
+between the endpoint, box coverings and periodic coverings.
+Csikv\'ari \cite[Theorem 1.8 and \S3]{cs} treats unweighted
+vertex-transitive bipartite regular graphs. For general bounded degree
+graphs, local convergence gives strong information on the matching
+polynomial and on finite activities, yet the normalized log number of
+perfect matchings can fail to converge even in regular bipartite
+graphs \cite{acfk}. Section~\ref{sec:obstruction} gives an obstruction
+with arbitrarily slow growth of the number of orbits. Section~\ref{sec:period}
+characterizes attainment itself. It gives the exact density loss on
+large tori and computes a periodic optimum in polynomial time.
+
+The finite estimates use a group of weight-preserving automorphisms.
+An orbit always refers to edges unless vertices are specified.
+For a sequence of graphs assume the uniform bounds
+\begin{equation}\label{eq:class}
+ \Delta+1\le 2^a,\qquad |w_e|\le B,\qquad
+ \text{at most $m$ edge orbits},
+\end{equation}
+where $\Delta$ is maximum degree, $a,m$ are nonnegative integers
+and $B\ge0$. A bound on the number of vertex orbits and the degree
+suffices as well.
+
+\begin{theorem}\label{th:general}
+Under \eqref{eq:class}, suppose $N\to\infty$ and
+$P_G(\mu)\to P(\mu)$ for every real $\mu$. Then $\nu/N$ has a limit
+$\rho$ and the conclusions of Theorem~\ref{th:torus} about the
+limits of the coefficients and $P(\mu)-\rho\mu$ hold.
+Pointwise convergence of pressure follows, in particular,
+from local weak convergence with the log weights as marks.
+There are constants $C,c>0$ depending only on $a,m,B$ such that
+on every finite graph in this class
+\begin{equation}\label{eq:rate}
+  0\le P_G(\mu)-\frac{\nu\mu+\log Z_\nu}{N}
+             \le C e^{-c\mu}\qquad(\mu\ge0).
+\end{equation}
+\end{theorem}
+
+Here local weak convergence means convergence in distribution of
+each fixed-radius rooted neighborhood about a uniform vertex.
+The finite bound will come from two facts about the matching polytope.
+A prescribed interior mean can be realized with log activities of
+order at most the logarithm of the inverse slack when $m$ is fixed.
+Also, changing the total size by one costs bounded displacement in
+the orbit totals, regardless of $N$. For comparison, the estimates in
+Sections~\ref{lad:section} through~\ref{ham:section} concern arbitrary
+graphs, where even polynomial bounds on the activities can fail.
+
+\section{Joint vacancies and exchange along a path}
+
+Let $b_e\ge0$ be arbitrary edge activities, so that a
+matching has probability proportional to $\prod_{e\in M} b_e$.
+Use $x_e$ for the probability that $e$ occurs, $p_u$ for the
+probability that $u$ is free, and $J(u,v)$ for the probability that
+$u,v$ are both free. Deletion of an edge gives
+\begin{equation}\label{eq:delete}
+       x_{uv}=b_{uv} J(u,v),\qquad p_u=1-\sum_{e\ni u}x_e.
+\end{equation}
+For a vertex set $S$ let $E(S)$ and $\partial S$ be its internal
+edges and its cut. The matching polytope $\MP(G)$ is the convex
+hull of matching indicators. Following Kahn and Kayll \cite{kk},
+write $\operatorname{Ed}(\delta)$ for $x\in(1-\delta)\MP(G)$,
+$0<\delta\le1$. The inequalities
+\[
+ p_u\ge\delta,\qquad
+     2\sum_{e\in E(S)}x_e\le(1-\delta)(|S|-1)
+     \quad (|S|\text{ odd})
+\]
+are necessary and, by Edmonds' theorem \cite{ed}, sufficient for
+a nonnegative vector. Section~\ref{sec:inverse} includes a proof.
+
+\begin{lemma}\label{lem:step}
+For $u\ne z$ and any $v$,
+\[
+ J(u,z)p_v\le J(u,v)p_z+J(v,z)\le J(u,v)+J(v,z).
+\]
+Consequently if $p_i\ge 1/T$ everywhere and a simple path of length
+$\ell\ge1$ from $u$ to $z$ uses edges of activity at least $D>0$,
+\begin{equation}\label{eq:path}
+                  D J(u,z)\le \ell T^2 p_z.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Assume $v$ differs from both endpoints, the other cases being
+immediate. Take independent matchings $M,N$ leaving $u,z$ and $v$
+free respectively. Exchange the two colors on the component of $v$
+in the union, counting a common edge twice. The operation preserves
+the product weight and is its own inverse. The component is a path
+with $v$ at one end, possibly an isolated vertex. If $z$ is outside
+the path, the first output leaves $v,z$ free. If $z$ belongs to the
+path, it is the other end, so $u$ is outside. The first output
+leaves $u,v$ free and the second leaves $z$ free.
+This proves the first inequality.
+
+For the path estimate take $v$ immediately before $z$. By
+\eqref{eq:delete} and the first inequality,
+\[
+    \frac{D J(u,z)}{p_z}
+       \le \frac{D J(u,v)}{p_v}+\frac1{p_vp_z}.
+\]
+For the first edge $D J\le1$, which starts the induction.
+\end{proof}
+
+The factor $p_z$ in the exchange estimate permits addition of the
+errors over a path. It will keep the logarithm of the activity bound
+linear in the number of levels. Related path exchanges occur in
+Kenyon, Randall and Sinclair \cite[Theorem 6]{krs} for near-perfect
+matchings, and in Kahn and Kayll \cite[\S8]{kk} for Gibbs laws.
+The following argument for arbitrary activities also uses their
+idea of testing an odd set by internal defects.
+
+\section{A bound independent of degree and symmetry}\label{gap:section}
+
+The vacancy estimate of Kahn and Kayll \cite[Lemma 4.1 and \S8]{kk}
+admits a quantitative form that depends only on the slack.
+Let $D_S$ be
+the number of vertices of $S$ left uncovered by edges internal
+to $S$. In particular $\mathbb E D_S=|S|-2\sum_{e\subseteq S}x_e$.
+
+\begin{theorem}\label{gap:bound}
+Suppose $T\ge1$, $p_u\ge 1/T$ for every vertex and
+$\mathbb E D_S\ge1+1/T$ for every odd $S$ with $|S|\ge3$.
+For any integer $n\ge 2T$ and distinct vertices $u,v$,
+\[
+        J(u,v)>\frac1{4T^2 n^2(64T^4n^3)^n}.
+\]
+In particular $\operatorname{Ed}(\delta)$ implies the uniform upper bound
+$\exp(O(\delta^{-1}\log(2/\delta)))$ on every activity and even
+on the sum of the activities at any vertex.
+\end{theorem}
+
+The hypotheses allow arbitrary finite loopless multigraphs. Parallel
+copies may be replaced by a single edge of activity equal to their sum.
+This preserves the monomer law and every internal count.
+For $T=1/\delta$ the odd set hypothesis follows from
+$\mathbb E D_S\ge1+\delta(|S|-1)$.
+Take $n=\lceil 2T\rceil$ and use $x_{uv}=b_{uv}J(u,v)$ and
+$\sum_v x_{uv}\le1$ to obtain the activity assertion.
+
+\subsection{Stopping an exchange at the first return}\label{gap:exchange}
+
+Take a vertex set $S$ of size $m\ge2$. Denote by $F_u$ the event
+that $u$ is free, by $I_u$ the event that $u$ is internally uncovered
+in $S$, and put
+\[
+    H_u=F_u\cap\bigcap_{w\in S\setminus\{u\}} I_w^{\,c}.
+\]
+Suppose $J(u,w)\le a$ for distinct $u,w\in S$ and the sum of
+the activities from each $w\in S$ to the exterior is at most
+$R\ge1$. For distinct $u,z\in S$,
+\begin{align}
+ \Pr(F_u\cap I_z)&\le(1+R)a,\label{gap:delete}\\
+ \Pr(I_u\cap I_z)\Pr(H_u)&\le(1+mR)a.\label{gap:single}
+\end{align}
+The first inequality follows by deleting any exterior edge at $z$,
+recording it to recover the matching. For the second, deleting
+both exterior edges would cost a factor quadratic in $R$.
+A stopped alternating path uses at most one deletion.
+
+Take independent matchings $M,N$ in the events $I_u\cap I_z,H_u$,
+respectively. In the union, follow the alternating component from $u$.
+It is a path starting with an exterior edge of $M$, or just the
+isolated vertex $u$. If the path returns to $S$, the first returning
+edge $e$ belongs to $M$, since $N$ uses no boundary edge.
+Delete $e$, recording it, and exchange the two matchings on the
+component of $u$ after the deletion. If there is no return, exchange
+on the whole component of $u$ and record that no edge was deleted.
+
+In the latter case the first output lies in $F_u\cap I_z$.
+In the former it leaves both $u$ and the endpoint $w\in S$ of $e$
+free, with $w\ne u$. Indeed the exchanged component meets $S$
+only at $u$. In both cases exchanging again on the component of $u$
+and restoring the recorded edge to the first matching recovers
+the inputs. The exchange preserves the product of weights.
+For fixed $e$, deletion costs a factor $b_e$, so the contributions
+to the left of \eqref{gap:single} are bounded in total by
+\[
+  \Pr(F_u\cap I_z)+
+  \sum_{w\in S\setminus\{u\}} J(u,w)
+          \sum_{v\notin S:\,wv\in E} b_{wv}
+       \le (1+mR)a.
+\]
+The error is linear in $R$, so separation by a multiplicative
+factor of activities will suffice.
+
+\subsection{Nested vacancy sets}\label{gap:levels}
+
+Under the assumptions of Theorem~\ref{gap:bound}, if $2\le m\le n$,
+the preceding bounds preclude
+\begin{equation}\label{gap:forbid}
+                   aR\le 1/(16T^2n^3).
+\end{equation}
+Otherwise $\Pr(H_u)\ge 1/T-2mRa\ge1/(2T)$ by \eqref{gap:delete}.
+By \eqref{gap:single}, $\Pr(I_u\cap I_z)\le 4TmRa\le 1/(4Tn^2)$.
+Summing over ordered pairs gives $\mathbb E[D_S(D_S-1)]<1/T$.
+For odd $m$ this contradicts $\mathbb E D_S\ge 1+1/T$.
+For even $m$, $D_S$ is even, whence
+$\mathbb E[D_S(D_S-1)]\ge\mathbb E D_S\ge m/T$.
+
+Fix a vertex $r$ and set
+\[
+  S(t)=\{r\}\cup\{v\ne r:J(r,v)\le t\},\qquad
+  t_0=\frac1{4T^2 n^2},\qquad B=64T^4 n^3 .
+\]
+Recall the vacancy exchange inequality
+$J(u,v)p_w\le J(u,w)+J(w,v)$ for distinct $u,v$.
+For $0<t\le t_0$, all distinct pairs in $S(t)$ have joint vacancy
+at most $2Tt$. In particular $|S(t)|<n$. Indeed, on any $n$ of
+these vertices the expected number $K$ of vacancies is at least two
+and $\mathbb E[K(K-1)]\le 2Tt_0 n^2\le1/2$, a contradiction.
+
+If $S(t/B)=S(t)$ has size at least two, its internal pairs satisfy
+$J(u,v)\le a=2Tt/B$. For $w$ inside and $v$ outside, $J(w,v)>t/(2T)$.
+This is immediate at $w=r$, and otherwise follows from
+$J(w,v)\ge p_wJ(r,v)-J(r,w)>t/T-t/B$.
+The exterior activity sum at each vertex is therefore at most
+$R=2T/t$, since the incident marginals sum to at most one.
+But then $aR=4T^2/B$, exactly the prohibited scale
+\eqref{gap:forbid}. Thus each division of the threshold by $B$
+strictly shrinks the set until only $r$ remains. In particular
+$S(t_0/B^n)=\{r\}$, proving Theorem~\ref{gap:bound}.
+
+\section{Realizing marginals with bounded log activities}
+\label{sec:inverse}
+
+For an edge vector $x$ put
+\[
+ p_u(x)=1-\sum_{e\ni u}x_e,\qquad
+ f_x(S)=|S|-2\sum_{e\in E(S)}x_e .
+\]
+The matching inequalities are nonnegativity, $p_u(x)\ge0$ and
+$f_x(S)\ge1$ for odd $S$. At a Gibbs mean, $p_u(x)=p_u$ and
+$f_x(S)=\E D_S$. Call an edge vector invariant if it is constant
+on every orbit. Always allow empty classes to bring the number
+of labels to $m$.
+
+\begin{lemma}\label{lem:activity}
+Suppose $T=2^a\ge\Delta+1$, and $x$ is the Gibbs mean for
+nonnegative activities $b$ with at most $m$ distinct values.
+Assume
+\begin{equation}\label{eq:inside}
+ p_u(x)\ge 1/T,\quad
+ f_x(S)\ge1+1/T\qquad (|S|\ge3\text{ odd}).
+\end{equation}
+Then every $b_e\le 2^{(9a+8)m}$.
+\end{lemma}
+
+\begin{proof}
+Set $n=2T$, $Q=16T^5 n^4=2^{9a+8}$. Suppose a threshold $H\ge1$
+has some activity above it and all activities above it are at least
+$QH$. Take a component containing an edge in the graph of edges
+above $H$. Grow a connected set $S$ until it has size $n$ or is the
+whole component. By \eqref{eq:path} all joint vacancies of distinct
+pairs in $S$ are at most
+\[
+           a_0=\frac{nT^2}{QH}=\frac1{16T^2 n^3(TH)} .
+\]
+At size $n$, the expected number of vacancies is at least two
+but its second factorial moment is at most $n^2 a_0<1$.
+Otherwise all exterior activity sums are bounded by $TH$,
+contradicting \eqref{gap:forbid}. Thus the first level above one is
+less than $Q$ and each subsequent level increases by a factor less
+than $Q$.
+\end{proof}
+
+For real edge vectors $y,z$ define
+\[
+ \Psi(y)=\log\sum_M e^{y(M)},\qquad
+     C(x,y)=\Psi(y)-x\cdot y,\qquad
+     L_k=9(a+3+k)(m+1),\quad \epsilon_k=10\cdot2^{-k} L_k .
+\]
+The gradient of $\Psi$ is the vector of marginals for activities
+$e^{y_e}$. Its Hessian is the covariance of the edge indicators.
+In particular $\Psi$ is convex.
+
+\begin{proposition}\label{prop:box}
+Suppose $\Delta+1\le 2^a$ and there are at most $m$ edge orbits.
+\begin{enumerate}
+\item If $x$ is invariant, satisfies \eqref{eq:inside} with $T=2^a$
+and has $x_e\ge 1/T$, then $\nabla\Psi(y)=x$ for an invariant
+$y$ with $\norm y_\infty\le9(a+1)(m+1)$.
+\item Every vector satisfying the matching inequalities belongs to
+$\MP(G)$. If it is invariant, for every integer $k\ge0$ there is
+an invariant $y_k$ with $\norm{y_k}_\infty\le L_k$ such that
+\begin{equation}\label{eq:approx}
+           C(x,y_k)\le C(x,z)+|E|\epsilon_k
+                      \qquad\text{for all real edge vectors }z.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Minimize $C(x,y)$ on the compact box of invariant log activities
+of radius $R=9(a+1)(m+1)$. At a minimum let $x'=\nabla\Psi(y)$.
+It is invariant by symmetry. The derivative in a nonempty class is
+its size times the common difference $x'_e-x_e$. At an interior
+coordinate this vanishes, and at an upper endpoint it is nonpositive.
+At a lower endpoint it is nonnegative, but
+$x'_e\le e^{-R}<1/T\le x_e$ by deletion, so that case cannot occur.
+Thus $x'\le x$. It satisfies \eqref{eq:inside}, so
+Lemma~\ref{lem:activity} bounds the log activities strictly below $R$.
+This excludes the upper endpoint too and proves the first assertion.
+
+For the second assertion let $v$ be the constant vector
+$2^{-a-2}$ and put $x_k=(1-2^{-k})x+2^{-k}v$.
+The loads of $v$ at vertices are at most $1/4$, so
+$f_v(S)\ge3|S|/4$. Thus $x_k$ satisfies the first assertion with
+$a+2+k$ in place of $a$. With the trivial group of symmetries this
+gives $x_k\in\MP(G)$ for arbitrary $x$ satisfying the inequalities.
+The closedness of the finite convex hull proves the membership of $x$.
+For a multigraph it suffices to combine the coordinates of each bundle
+and to choose a copy in proportion to its coordinate when the bundle
+is used.
+
+For invariant $x$, take $y_k$ from the first assertion with the
+given group. By the tangent inequality for $\Psi$, $y_k$ minimizes
+$C(x_k,\cdot)$ even without symmetry. Since $\norm{x_k-x}_\infty\le
+2^{-k}$, for any $z$,
+\[
+      C(x,y_k)-C(x,z)
+               \le |E|2^{-k}(L_k+\norm z_\infty).
+\]
+Apply this first to $y_{k+1}$, and telescope up to an index $j\ge k$
+with $L_j\ge\norm z_\infty$, then compare $y_j$ to $z$.
+The total cost is at most $|E|\epsilon_k$, since
+$L_{i+1}\le3L_i/2$ and
+$2^{-i}(L_i+L_{i+1})+\epsilon_{i+1}\le\epsilon_i$.
+\end{proof}
+
+For example, if $x,x'$ are invariant means with
+$\norm{x-x'}_1\le u|E|$, $0<u\le1$, their maximum entropies at fixed
+marginals differ by at most
+\[
+      O\big((m+1)|E|u(a+1+\log(1/u))\big).
+\]
+Indeed the entropy is $\inf_y C(x,y)$. One inequality follows from
+nonnegativity of relative entropy. For equality take a convergent
+subsequence of the Gibbs laws of $y_k$. The limit has mean $x$,
+and the difference between $C(x,y_k)$ and the entropy of the $k$th
+law is at most $|E|2^{-k}L_k$. Use \eqref{eq:approx} in both
+directions with $k=\lceil\log_2(1/u)\rceil$.
+
+\section{Changing the total size at bounded cost}
+\label{sec:projection}
+
+Index the orbits by $i=1,\dots,m$, and let $c(e)$ be the label of
+$e$. Project $x$ onto the totals $\beta_i=\sum_{c(e)=i}x_e$. For a
+feasible $\beta$ its invariant lift is obtained by spreading each
+total uniformly over its class. This is feasible by averaging over
+the group.
+
+\begin{lemma}\label{lem:proj}
+The projected polytope is cut out by
+\[
+    q\cdot\beta\le\max_M\sum_{e\in M}q_{c(e)}
+                   \qquad(q\in\{-1,0,1,2\}^m).
+\]
+\end{lemma}
+
+\begin{proof}
+Necessity follows by averaging over matchings. For sufficiency,
+the signed coordinate tests imply nonnegativity and force zero on
+empty classes. Take the invariant lift $x$. If any degree exceeds one,
+collect all such vertices in $U$. Assign an edge the number of its
+endpoints in $U$. This defines invariant prices from $\{0,1,2\}$.
+Every matching scores at most $|U|$ while $x$ scores more.
+
+It remains to test the odd sets. The representation
+\[
+           f_x(S)=\sum_{u\in S}p_u(x)+\sum_{e\in\partial S}x_e
+\]
+shows that $f_x$ is submodular and satisfies
+\[
+ f_x(A)+f_x(B)\ge f_x(A\setminus B)+f_x(B\setminus A).
+\]
+For the latter inequality the difference is twice the sum of the
+slacks on the intersection and twice the edge mass from the
+intersection to the exterior of the union. Suppose the smallest
+value over odd sets is less than one. Take the family of all odd
+minimizers of smallest cardinality. They are disjoint. Indeed for
+overlapping distinct members, an odd intersection gives two odd
+sets by intersection and union, both minimizers by submodularity.
+For an even intersection the differences give two smaller odd
+minimizers by the displayed inequality. Either case contradicts
+minimality. The family is invariant, so its internal edges have
+an invariant indicator. Every member violates its matching inequality.
+Summing these inequalities gives a violated price test with this
+indicator, since each edge is counted at most once.
+Proposition~\ref{prop:box} proves sufficiency.
+\end{proof}
+
+\begin{lemma}\label{lem:move}
+There is a $K=K(m)\ge1$ with the following property. For any
+invariant $x\in\MP(G)$ and any real $j\in[0,\nu]$ there is an
+invariant $\hat x\in\MP(G)$ with
+\[
+          \sum_e\hat x_e=j,\qquad
+          \norm{\hat x-x}_1\le K\left|j-\sum_e x_e\right|.
+\]
+One may take $K=(2m+2)^{m+1}$.
+\end{lemma}
+
+\begin{proof}
+The invariant lift preserves $\ell^1$ distances on the projected
+polytope. Add the equation $\sum_i\hat\beta_i=j$ to the price
+tests. The system is feasible by mixing a maximum matching with
+the empty matching. The only violation at $\beta$ is the error in
+the sum. Hoffman's bound \cite{hoff} gives the result, since all
+linear parts are fixed once $m$ is fixed.
+
+For an explicit constant, move the right side of the sum equation
+from $\sum_i\beta_i$ to $j$. Minimize $t$ subject to the moving
+system and $|\hat\beta_i-\beta_i|\le t$, $t\ge0$. The optimum as
+a function of the right side is continuous and piecewise affine.
+Indeed an optimum exists at a vertex, as each optimal set is compact.
+Each nonsingular basis gives an affine candidate on a closed interval
+of feasibility. There are finitely many bases and the optimal value
+is convex by interpolation. These facts give continuity also at the
+endpoints. Each slope is bounded in absolute value by the largest
+absolute cofactor of a basis matrix, since a nonzero determinant is
+an integer of absolute value at least one, and only the sum row
+varies. The cofactor is at most $2^m m!$ by expansion. The initial
+optimum is zero. Multiplication by $m$ for $\ell^1$ proves the
+stated bound. The case $m=0$ is immediate.
+\end{proof}
+
+\section{Chemical potentials and exact coefficients}
+
+Put $F_j(\mu)=\Phi(\mu)-j\mu$, $\kappa_j=\log Z_j$ for feasible
+integers $j$, and $W_k=K(B+L_k)$.
+
+\begin{proposition}\label{prop:dual}
+For every $k\ge0$ under \eqref{eq:class},
+\begin{align}
+ 0\le F_\nu(\mu)-\kappa_\nu&\le |E|\epsilon_k
+                      &&(\mu\ge W_k),\label{eq:top}\\
+ 0\le\min_{|\mu|\le W_k} F_j(\mu)-\kappa_j
+             &\le |E|\epsilon_k+\log(N+1)
+                      &&(0\le j\le\nu).\label{eq:interior}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Let $x=\nabla\Psi(w+\mu\ind)$ and write $u=\sum_e x_e=\Phi'(\mu)$.
+Use Lemma~\ref{lem:move} at $j$ and Proposition~\ref{prop:box}
+at $\hat x$ to find $\hat x,y_k$. The tangent inequality at
+$w+\mu\ind$ gives
+\[
+ \Phi(\mu)\le\Psi(y_k)+x\cdot(w-y_k)+\mu u
+ \le C(\hat x,w+\alpha\ind)+\hat x\cdot w
+              +|E|\epsilon_k+W_k|u-j|+\mu u .
+\]
+The last comparison holds for every $\alpha\in\R$. In particular
+\begin{equation}\label{eq:key}
+      F_j(\mu)\le F_j(\alpha)+|E|\epsilon_k
+                        +W_k|u-j|+\mu(u-j).
+\end{equation}
+If $j=\nu$ and $\mu\ge W_k$, then $u\le j$ cancels the last
+two terms in the upper bound. Let $\alpha\to\infty$ to get
+\eqref{eq:top}. The lower bounds use just the $j$th term of the sum.
+
+For arbitrary $j$, replace $\alpha$ outside $[-W_k,W_k]$ by the
+nearer endpoint $\mu$. At the upper endpoint \eqref{eq:key}
+suffices if $u\le j$. If $u>j$, convexity gives
+$F_j(\alpha)\ge F_j(\mu)+(\alpha-\mu)(u-j)\ge F_j(\mu)$.
+At the lower endpoint interchange the inequalities on $u$.
+Thus truncation raises the infimum by at most $|E|\epsilon_k$.
+
+For completeness, the positive coefficients satisfy
+$Z_i Z_{j+1}\le Z_{i+1}Z_j$ for $i\le j<\nu$.
+Take matchings of sizes $i$ and $j+1$ and scan the components
+of their union in a fixed order independent of the colors, for
+example by smallest vertex. Each component contributes at most
+one in absolute value to the difference of sizes. Stop at the first
+prefix where the second matching leads by one and swap the colors on
+this prefix. The product weight is unchanged. The first prefix where
+the first output leads by one recovers the cut and hence both inputs.
+This proves the coefficient inequality by injection.
+
+Choose $\alpha$ making the $j$th term largest. This is possible
+since the successive coefficient ratios are nonincreasing, including
+the one-sided choices for $j=0,\nu$. Then
+$F_j(\alpha)\le\kappa_j+\log(\nu+1)$. This proves \eqref{eq:interior}.
+\end{proof}
+
+Since $|E|/N\le 2^{a-1}$, $W_k$ grows linearly and
+$\epsilon_k=O((k+1)2^{-k})$, \eqref{eq:top} gives \eqref{eq:rate}
+by taking the largest allowed $k$ for large $\mu$. For smaller
+nonnegative $\mu$ use $\Phi(0)\le |E|\log(1+e^B)$,
+$\kappa_\nu\ge-B\nu$ and monotonicity of $F_\nu$.
+The exponent $c$ can be taken as
+$(\log 2)/(18K(m+1))$.
+
+\begin{corollary}\label{cor:ratio}
+Uniformly under \eqref{eq:class}, for $s=|i-j|>0$ and feasible
+$i,j$,
+\[
+        |\log(Z_i/Z_j)|\le C s\log(2N/s).
+\]
+Thus even adjacent coefficients have ratio at most polynomial in
+$N$ in either direction.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:interior} at $k=\lceil\log_2(N/s)\rceil$.
+The two minima differ by at most $s W_k$ and the errors have
+the asserted order, since $\log(N+1)\le C s\log(2N/s)$.
+\end{proof}
+
+For near-perfect versus perfect matchings of an unweighted connected
+vertex-transitive graph on $2q$ vertices, Kenyon, Randall and
+Sinclair \cite[Theorem 6]{krs} give $4q^3$, and $q^2$ in the bipartite
+case. These powers are much better than the general estimate here.
+Corollary~\ref{cor:ratio} allows boundedly many inequivalent vertices,
+bounded degree and bounded invariant log weights, including graphs
+without a perfect matching.
+
+In fact boundedly many edge orbits alone imply polynomial
+adjacent ratios on unweighted graphs, even with unbounded degree.
+More generally allow $B=O(\log(2N))$ and take
+$a=\lceil\log_2(2N)\rceil$, $k=\lceil3\log_2(2N)\rceil$.
+Then $W_k=O(\log(2N))$ and $|E|\epsilon_k=O(1)$, so
+\eqref{eq:interior} gives the claim.
+
+There is also a consequence for the matching measure.
+By Heilmann and Lieb \cite{hl} the weighted matching polynomial
+$\sum_j(-1)^j Z_j t^{N-2j}$ has only real zeros. Write $r_i>0$
+for its positive zeros with multiplicity. Factoring the polynomial
+gives
+\[
+ \Phi(\mu)=\sum_{i=1}^\nu\log(1+e^\mu r_i^2),\qquad
+ F_\nu(\mu)-\kappa_\nu=\sum_{i=1}^\nu\log(1+e^{-\mu}/r_i^2).
+\]
+For $0<t\le1$ use $\mu=2\log(1/t)$ in \eqref{eq:rate} to obtain
+\[
+          N^{-1}\#\{i:0<r_i\le t\}\le (C/\log2)t^{2c}.
+\]
+This power estimate excludes the zeros at zero itself. It gives
+uniform integrability of the logarithm away from that atom,
+the issue in recovering the leading matching weight from local
+convergence.
+
+\section{Passage to the limit}\label{sec:limit}
+
+\subsection{Convergence from pressure}
+Suppose $P_G$ converges pointwise. For $R>0$,
+$[P_G(2R)-P_G(R)]/R$ differs from $\nu/N$ by at most
+$2Ce^{-cR}/R$ by \eqref{eq:rate}. This proves convergence of
+$\nu/N$ to some $\rho$ by the Cauchy criterion.
+For fixed $\mu$, $F_\nu(\mu)/N$ tends to $P(\mu)-\rho\mu$.
+This function is nonincreasing and bounded below by $-B/2$.
+Taking limits in \eqref{eq:rate} gives
+\[
+ \lim_{N\to\infty}\kappa_\nu/N=h(\rho),\qquad
+             0\le P(\mu)-\rho\mu-h(\rho)\le C e^{-c\mu}
+             \quad(\mu\ge0).
+\]
+Indeed every limit point of $\kappa_\nu/N$ lies within
+$Ce^{-c\mu}$ below $P(\mu)-\rho\mu$ and the sequence is bounded.
+
+For $j/N\to r$ the upper limit of $\kappa_j/N$ is at most
+$P(\mu)-r\mu$ for every $\mu$. In particular $h(r)$ is finite
+since $\kappa_j/N\ge-B/2$. On compact intervals pressure convergence
+is uniform by the bound $0\le P_G'\le1/2$. Taking lower limits in
+\eqref{eq:interior} gives
+\[
+       \liminf\frac{\kappa_j}N
+          \ge\min_{|\mu|\le W_k}\{P(\mu)-r\mu\}-2^{a-1}\epsilon_k
+          \ge h(r)-2^{a-1}\epsilon_k.
+\]
+Let $k$ tend to infinity. The same argument gives the answer for
+linear interpolation of feasible neighboring densities.
+
+\subsection{Convergence from local neighborhoods}
+
+Here only the degree and weight bounds are needed. Expand a matching
+at a vertex $v$, writing $G-v$ for deletion of that vertex.
+The vacancy at tilt $\mu$ satisfies
+\begin{equation}\label{eq:tree}
+   p_{G,v}=\left(1+\sum_{u\sim v}
+              e^{w_{uv}+\mu}p_{G-v,u}\right)^{-1}.
+\end{equation}
+This is the usual recursion for counting matchings by local
+approximation, as in \cite{bay}. Iteration gives a rooted tree of
+self-avoiding walks with the traversed edge weights.
+For $\mu\le R$ put $D=2^a e^{B+R}$ and $\theta=D/(1+D)$.
+Each vacancy lies in $[1/(1+D),1]$.
+If corresponding child probabilities in two recursions have ratios
+at most $1+\eta$ in both directions, the sums $S,S'$ after the
+one in \eqref{eq:tree} satisfy $S'\le(1+\eta)S$. Thus
+$(1+S')/(1+S)\le1+\eta\theta$, and conversely.
+Agreement of the marked trees to depth $l$ bounds both ratios
+at the root by $1+D\theta^l$.
+
+In particular it is enough that for any fixed $l$ and $\eta>0$,
+uniform roots of any two sufficiently late graphs can be coupled
+so the trees agree to depth $l$ except with probability at most
+$\eta$. On this assumption the discrepancy of the mean vacancies
+is at most $\eta+D\theta^l$. Since
+\[
+      P_G'(\mu)=\tfrac12\left(1-\frac1N\sum_v p_{G,v}\right),
+ \qquad 0\le P_G(-U)\le 2^a e^{B-U},
+\]
+integration on $[-U,R]$ proves the Cauchy property of pressures.
+First take $U$ large, then $l$ large and $\eta$ small.
+A coupling of mass at least $1-\eta$ dominated in each marginal by
+the uniform measure works as well, by pairing the leftover mass.
+
+For finitely many weights local weak convergence supplies these
+couplings because the neighborhood distributions have finite support.
+For general bounded log weights, partition $[-B,B]$ into intervals
+of length at most $\xi$, choosing internal endpoints with zero
+probability of appearing on an edge of any fixed limiting ball.
+This excludes only countably many endpoints. Rounding to interval
+representatives gives local convergence with finite marks.
+Each log weight of a matching changes by at most $N\xi/2$, so
+pressures differ by at most $\xi/2$. Letting $\xi\downarrow0$
+completes the proof of Theorem~\ref{th:general}.
+
+More generally one can drop exact invariance of the log weights if
+for each $\xi>0$ there are invariant approximations on the same
+graphs satisfying \eqref{eq:class}, with bounds allowed to depend
+on $\xi$, and $\sum_e|w_e-\tilde w_e|\le\xi N$ eventually.
+Indeed all normalized log coefficients and pressures change by at most
+$\xi$. The finite inequalities therefore hold with an additional
+$2\xi$ per site, without any convergence requirement on the
+approximations. Given pointwise convergence of the original pressures,
+the secant and compact interval arguments give the same limits by
+sending $\xi$ to zero. This statement concerns convergence only.
+
+\subsection{Finite groups and cyclic boundaries}
+Replace $\Z^d$ by an infinite group $\Gamma$, written additively
+without assuming commutativity. For homomorphisms
+$\phi_n:\Gamma\to H_n$ to finite groups, suppose every finite subset
+of $\Gamma$ maps injectively for all sufficiently large $n$.
+Use the edges
+\[
+              (i,x)\ \sim\ (j,x+\phi_n(u)),\qquad x\in H_n
+\]
+on $A\times H_n$ for the fixed list of types, replacing $u$ by $-u$
+on reversal. The graph is simple with the specified log weights
+for large $n$ since displacements and zero are eventually separated.
+Left translations act with boundedly many orbits. At each fixed
+depth the partial sums of displacements lie in a fixed finite set,
+including zero. Injectivity there identifies the marked walk trees
+of any roots of equal type in sufficiently late graphs. Couple
+the uniform roots by their $A$ coordinates. Also $|H_n|\to\infty$
+by injectivity on arbitrarily large finite subsets. Thus
+Theorem~\ref{th:general} applies. The limiting pressure depends only
+on the infinite pattern, as is seen by interleaving sequences.
+
+For the tori of Theorem~\ref{th:torus}, $L\to\infty$ gives exactly
+the required separation. The pressure agrees with that of ordinary
+van Hove sections. For any fixed radius the proportion of roots
+in those sections with a missing neighbor in the ball tends to zero
+and the type frequencies tend to uniform. Indeed partition space
+into boxes of fixed integer side much larger than the range times
+the radius. The incomplete boxes have vanishing relative volume
+in the box count of \cite[Definition 8.5]{hl}. The boundary layers
+in full boxes have relative volume arbitrarily small as the side
+increases. This gives the same pressure by \eqref{eq:tree}.
+The maximum densities agree as well, since
+\[
+   -B/2\le P_G(\mu)-\mu\nu/N\le P_G(0)\le 2^a\log(1+e^B)
+                    \qquad (\mu\ge0)
+\]
+on all these graphs. Moreover, lifting any torus matching periodically
+and restricting to large boxes shows $\nu/N\le\rho$ on that torus.
+In particular, an arrangement at $\rho$ is a maximum matching.
+This identifies $h$ with \cite[Definition 8.14]{hl} and gives the
+claimed equality in their equation (8.44).
+
+\subsection{The torus error}
+
+There are constants depending only on the pattern such that
+\begin{equation}\label{eq:seam}
+ |P_G(\mu)-P(\mu)|\le C(1+|\mu|)/L,\qquad
+             0\le\rho-\nu/N\le C/L .
+\end{equation}
+Choose lattice representatives in a Voronoi cell $K$ of $\Lambda$
+about zero, resolving ties by a translation-invariant rule on the
+centers such as lexicographic order. This tile contains the ball
+of radius $L/2$ and has volume $[\Z^d:\Lambda]$.
+A bounded-width layer along its boundary contains $O(\operatorname{vol}
+K/L)$ integer points, uniformly in the shape. Indeed thicken the layer
+by a unit cube to count the points by volume. For fixed large enough
+$c$ the thickened layer is between $(1-c/L)K$ and $(1+c/L)K$,
+by convexity and the inscribed ball. Subtract the two volumes.
+
+In the quotient by $k\Lambda$ one can use $k^d$ translated copies
+of the representatives. Removing edges incident to the boundary
+layer of the interaction range in each copy leaves the same graph
+as doing so in the disjoint union of $k^d$ original tori.
+Deleting one edge changes the maximum matching size by at most one
+and changes $\Phi(\mu)$ by at most $\log(1+e^{B+\mu})$ by deletion.
+The layer bound and $k\to\infty$ prove \eqref{eq:seam}.
+In particular $N\ge c_0 L^d$ for fixed $c_0>0$.
+
+For $0\le r\le\rho$ and feasible $j$ put
+$\sigma=1/L+|j/N-r|$. When $\sigma\le1/2$,
+\begin{equation}\label{eq:finite}
+       |\kappa_j/N-h(r)|\le C\sigma\log(2/\sigma).
+\end{equation}
+Indeed the limiting minimum of $P(\mu)-r\mu$ on $[-W_k,W_k]$
+lies between $h(r)$ and $h(r)+2^{a-1}\epsilon_k$ by
+\eqref{eq:interior} along feasible sizes approaching $r$
+(for example the smaller of $\lfloor rN\rfloor$ and $\nu$).
+Compare this minimum to the finite one by \eqref{eq:seam}. Taking
+$k=\lceil\log_2(1/\sigma)\rceil$ and using
+$\log(N+1)/N=O(\log L/L)$ gives \eqref{eq:finite}.
+Set $j=\nu$ and $r=\rho$ to finish Theorem~\ref{th:torus}.
+
+Without the attainment hypothesis the order at the top is sharp.
+On the unit-weight cycle of odd length $L$ a maximum matching is
+specified by its single hole. Its log weight per site is
+$(\log L)/L$. The limiting endpoint is zero, as can be seen on
+even cycles with their two perfect matchings. The modulus in
+\eqref{eq:finite} also has the expected size away from a fixed
+coefficient. For independent dimers, one edge per cell on two sites,
+the exact coefficients are $\binom{N/2}{j}$. Near either endpoint
+the entropy varies by order $t\log(1/t)$ at density distance $t$.
+
+When the density is held fixed, the upper error has a simpler
+surface bound. For every feasible $j$,
+\[
+                \kappa_j/N\le h(j/N)+C/L.
+\]
+Indeed, sort the matchings by the subset used of the edges across
+the boundary of the chosen tile. There are at most $\exp(CN/L)$
+possible subsets. Choose a class of greatest total weight.
+Keep its crossing pattern on every tile of the quotient by
+$k\Lambda$, and choose the interior matchings independently from
+the class. The lifted pattern prescribes the same occupied boundary
+vertices in each tile. This gives matchings of size $k^d j$ with
+total weight at least $(Z_j e^{-CN/L})^{k^d}$. Apply
+Theorem~\ref{th:general} as $k\to\infty$. In particular at
+attainment the excess over $h(\rho)$ is at most $C/L$.
+
+\section{Which periods attain the bulk density?}\label{sec:period}
+
+A separate finite calculation tests Heilmann and Lieb's attainment
+hypothesis. It also gives a periodic maximum-density matching.
+Here multiplicities of the edge types matter only through the support.
+
+Write $Q$ for the graph on the $q=|A|$ cell types, with one undirected
+edge for each displacement and its reverse. Keep loops and parallel
+edges. Each oriented edge carries its displacement, which changes sign
+on reversal. For a connected subgraph $C$ let $U_C\le\Z^d$ be generated
+by displacements of closed walks. A spanning tree gives generators
+from its fundamental cycles, including loops. Call $C$ balanced if
+$U_C=0$. For $R\subseteq A$ let $b(R)$ be the number of odd-order
+balanced components of $Q-R$ and put
+\[
+            D=\max_R \{b(R)-|R|\},\qquad
+            \mathcal B=\{R:b(R)-|R|=D\}.
+\]
+For an unbalanced component $C$ put
+$k_C=[U_C:U_C\cap\Lambda]$. Define
+\[
+  e_\Lambda(R)=\sum_{\substack{C\text{ component of }Q-R\\
+       |C|\text{ odd},\ U_C\ne0,\ k_C\text{ odd}}}\frac1{k_C}.
+\]
+
+\begin{theorem}\label{th:period}
+The bulk density is $\rho=(q-D)/(2q)$. On every sufficiently large
+torus,
+\[
+      \rho-\frac{\nu}{N}=\frac1{2q}\max_{R\in\mathcal B}e_\Lambda(R).
+\]
+Thus attainment is equivalent to even $k_C$ for every odd unbalanced
+component occurring at a maximizing $R$. For scalar periods
+$\Lambda=n\Z^d$ there is a power of two $p$ such that, for all
+sufficiently large $n$, attainment is equivalent to $p\mid n$.
+\end{theorem}
+
+\begin{proof}
+Use the Tutte--Berge formula and the canonical maximizing deletion
+set of the Gallai--Edmonds decomposition \cite{ge}. This set is the
+external neighborhood of the vertices exposable by a maximum
+matching, so it is invariant under translations. It consists of
+all lifts of some $R$. Put $h=[\Z^d:\Lambda]$. For each component
+$C$ of $Q-R$, the lifted component containing a fixed root sheet
+meets the fiber of that root in precisely one coset of the image of
+$U_C$. Paths to other types give translates of this coset.
+Thus there are $h/k_C$ components of order $|C|k_C$,
+with $k_C=1$ in the balanced case. Counting odd components gives
+the exact formula
+\begin{equation}\label{eq:berge}
+          \frac{N-2\nu}{h}
+                =\max_R\{b(R)-|R|+e_\Lambda(R)\}.
+\end{equation}
+It suffices here that the torus represents the list of edge types
+without local identifications. For background on counting components of toroidal periodic graphs,
+see H\"ofting and Wanke \cite{hw}. The component count itself is valid
+also with parallel edges and loops, since these can be ignored
+when computing matching number and connected components.
+
+For a nonzero generator $v\in U_C$, $k_C v\in\Lambda$ gives
+$k_C\ge L/\norm v_2$. Hence all the error sums tend to zero
+uniformly in $R$. The integral leading terms then restrict the
+maximum to $\mathcal B$, proving the formulas. More precisely,
+if $U_C$ has rank $s$, then $1/k_C=O(L^{-s})$. In its real span
+the sublattice $U_C\cap\Lambda$ has covolume at least the volume
+of a ball of radius $L/2$, by disjointness of the open translates.
+Its covolume is $k_C$ times that of $U_C$.
+
+For scalar periods let $2^a$ be the largest power of two dividing
+$n$. The image of $U_C$ has odd order precisely when
+$U_C\subseteq 2^a\Z^d$, by projection to the power of two part.
+If there is no relevant unbalanced component take $p=1$.
+Otherwise put
+\[
+ p=2^{1+\max_C \min_{0\ne v\in U_C} \operatorname{ord}_2(\gcd(v_1,\ldots,v_d))},
+\]
+where $C$ runs over the odd unbalanced components for
+$R\in\mathcal B$ and $\operatorname{ord}_2$ denotes valuation at two.
+Equivalently for each such $C$ take the greatest common power of
+two dividing all coordinates of its generators, take the largest
+of these powers and double it. This gives the asserted divisibility.
+\end{proof}
+
+For example, the lattice on $\Z$ with edges from $i$ to $i+2^a$
+has $p=2^{a+1}$. It splits into paths and has a perfect matching.
+A scalar period must give even order to $2^a$ in the cyclic group
+to allow a periodic perfect matching on these paths. Thus the power
+can be large when displacements are encoded in binary.
+
+\subsection{A polynomial construction on the type graph}
+
+The finite maximum over subsets is useful for the exact dependence
+on the periods. The bulk answer alone needs no such enumeration.
+For bipartite periodic graphs with a bipartition on cell types,
+\cite[Theorems 4.6 and 4.7]{tromino} give a period-one construction
+for perfect matching. The following algorithm allows arbitrary
+type graphs.
+
+\begin{proposition}\label{prop:periodic}
+One can compute $\rho$ and a succinct description of a periodic
+matching of that density in time polynomial in the bit size of
+the displacement list and the cell. An infinite perfect matching
+exists exactly when $D=0$. In that case the algorithm gives a
+periodic perfect matching.
+\end{proposition}
+
+\begin{proof}
+Apply Gallai--Edmonds to $Q$ ignoring loops and multiplicities.
+Let $X$ be its exposable set and $Y$ its external neighborhood.
+The remaining vertices have a perfect matching. The components of
+$Q[X]$ are factor-critical, meaning that deletion of any one vertex
+leaves a perfect matching. Also $Y$ can be matched to distinct such
+components. Keep all displacements when testing balance inside them.
+
+In the bipartite incidence graph between $Y$ and the components of
+$Q[X]$, first take a maximum matching to the balanced components
+alone. Say $s$ balanced components are missed. Enlarge the matching
+by augmenting paths in the full incidence graph to saturate $Y$.
+This keeps every covered component covered, hence still misses
+exactly $s$ balanced components. Hall's deficiency formula gives
+a family of balanced components with size exceeding that of their
+joint neighborhood $R\subseteq Y$ by $s$ (allow the empty family).
+They are components of $Q-R$, so $D\ge s$.
+
+Use the assigned edges and match the rest of each assigned component
+perfectly. In an unassigned balanced component leave just one vertex
+free. These type matchings lift by translation, choosing one
+displacement for each matched pair. In any unassigned unbalanced
+component there is an odd cycle of nonzero displacement with
+perfectly matchable complement inside the component. A loop is
+allowed as a cycle here. To see this, build an odd ear decomposition
+as follows.
+
+Start with a single root and fix a matching $M$ missing only that
+root. The built subgraph is factor-critical and the outside vertices
+are paired by $M$. For an edge from a built vertex to an outside
+vertex $z$, superimpose $M$ and a near-perfect matching exposing
+$z$. Follow the alternating path from $z$ to its first hit on the
+built subgraph. This segment starts with $M$ and ends with the
+other color, so it has even length. Together with the chosen
+edge it is an odd ear whose new vertices are paired by $M$.
+The endpoints may coincide. Factor-criticality persists. To miss
+an old vertex use the pairs on the ear. To miss a new vertex,
+pair the two remaining strings along the ear, using its incident
+old endpoint for the odd string and exposing that endpoint in
+the old subgraph. Add leftover edges as ears of length one.
+
+At the first ear that destroys balance, close it by an even path
+between its endpoints in the preceding graph. Take the alternating
+path of near-perfect matchings exposing the endpoints, or the
+trivial path for coincident endpoints. Deleting this path leaves
+a perfect matching in the preceding graph. All paths with those
+endpoints have the same displacement there, so the resulting odd
+cycle must have nonzero displacement. Later ears contribute matched
+pairs outside it. This proves the assertion about the cycle.
+
+Lift all ordinary pairs by translation. A cycle of odd length $l$
+and displacement $v\ne0$ lifts to double rays, with each traversal
+carrying its initial type from cell $x$ to cell $x+v$. Choose
+a coordinate $v_i$ with $v_i/2^a$ an odd integer. The parity of
+$\lfloor x_i/2^a\rfloor$ changes at every traversal. On traversals
+of even starting parity take edges $1,3,\ldots,l$, and on the
+others edges $2,4,\ldots,l-1$. This matches every vertex once
+and gives a rule periodic modulo $2^{a+1}$ in that coordinate.
+
+The resulting matching leaves $s$ vertices per cell in density.
+Its periodicity gives $D\le s$ by considering large multiple
+periods, so $D=s$. If an arbitrary infinite matching is perfect,
+its restriction to large boxes misses only a boundary fraction,
+forcing $\rho=1/2$. Conversely $s=0$ gives a periodic perfect
+matching directly. All the stated operations use polynomially many
+finite matching computations, graph searches and sums of input
+displacements. For example $X$ is found by testing deletion of each
+vertex, and balance by comparing endpoint potentials along edges
+with those along a spanning tree. The output uses arithmetic parity
+rules and need not enumerate a period.
+\end{proof}
+
+The same construction gives the optimum for scalar periods $2^k$
+at which the quotient has no local identifications. Test balance
+modulo $2^k$ throughout. A nonzero cycle displacement modulo $2^k$
+has a coordinate of valuation less than $k$, so the alternating
+rule descends to this quotient. Every nontrivial winding subgroup
+has even order there, so \eqref{eq:berge} with this balance test
+gives equality. Thus the computation is polynomial in the cell
+description and $k$, even though the quotient need not have
+polynomial order.
+
+More generally take any finite abelian $2$-group given as a product
+of cyclic groups of orders $2^{k_i}$, and take displacements in that
+group. Every odd unbalanced component has even-order winding image.
+In the algorithm test the generators in the group, and for each
+nonzero cycle displacement choose a coordinate nonzero modulo
+$2^{k_i}$. Its valuation $a$ is less than $k_i$, so the parity
+rule is well-defined on the cyclic coordinate. The same proof gives
+a polynomial algorithm in the description size. For a product with
+a finite group of odd order, absorb the odd part into the type set
+by listing its sheets explicitly. The cost is polynomial in the
+description size and the order of the odd factor.
+
+\section{An obstruction with few local defects}\label{sec:obstruction}
+
+Start from a cycle of length $n$ divisible by four. On selected
+edges $uv$, remove the edge, introduce a fresh square with adjacent
+poles $a,b$ and add $ua,bv$. Select exactly $n/2$ edges. The graph
+is simple, connected, unweighted and bipartite, with maximum degree
+three and $3n$ vertices. A perfect matching uses either both
+connections to each square or neither. Using both leaves one
+internal completion. Using neither leaves two. Projecting to the
+cycle therefore gives one of its two alternating phases.
+
+If every selected edge is even in cyclic order, the number of
+perfect matchings is $2^{n/2}+1$. If the selected edges are equally
+divided between the parities, the number is $2\cdot 2^{n/4}$.
+For the latter choice use repeated periods of length $4l$, selecting
+the even edges in the first half and odd edges in the second.
+As $l\to\infty$ the local limits are identical, since a fixed ball
+meets a phase change at only an $O(1/l)$ fraction of roots and
+a shift interchanges the two homogeneous patterns. The limiting
+log counts per vertex are $(\log2)/6$ and $(\log2)/12$.
+The first pattern has boundedly many edge orbits, so its limit
+is the endpoint by Theorem~\ref{th:general}. The other has strictly
+smaller limit at the same density and with the same limiting pressure.
+
+Translations by a period give $O(l)$ orbits. Given any function
+$g(N)\to\infty$, choose increasing lengths $n$ divisible by $4l$
+so large that the orbit count is at most $g(3n)$.
+Interleaving the patterns shows that no unbounded allowance in
+place of the orbit bound suffices in general.
+
+In fact a single degree-preserving switch suffices. Put $n=4q$,
+index the base vertices from zero, and select the even edges
+$v_i v_{i+1}$, indexing an edge by $i$. Exchange the endpoints
+$v_1$ and $v_{2q-1}$ of the edges $bv_1$ at the first square
+and $v_{2q-1}v_{2q}$, with $q\ge2$. Both endpoints have the same
+bipartite color. This reverses the order of the base vertices
+$v_1,\ldots,v_{2q-1}$. Each internal position $i$ of the reversed
+chain becomes $2q-1-i$, interchanging the parities. There are
+$q-1$ odd and $q+1$ even selections. Thus graphs differing by just
+this switch, with identical degrees at every vertex, have perfect
+matching counts in ratio exponential in their order.
+
+\section{How large can the edge activities be?}\label{lad:section}
+
+Kahn and Kayll \cite[Corollary 4.2]{kk} bound every activity $b_e$
+by a function of $\delta$ alone. They suggest an order of $\delta^{-2}$
+on pp.~380 and 384, and prove the sharp asymptotic upper bound
+$1/(4\delta^2)$ for bipartite multigraphs
+\cite[Proposition 6.3 and Example 6.4]{kk}.
+In general even an exponential dependence is necessary.
+
+Start the ladder at $u_0^0=u_0^1=o$. Stage $i=1,\ldots,h$ adds
+vertices $u_i^0,u_i^1$, the rung $R_i=u_i^0u_i^1$ and the rails
+$A_i^s=u_{i-1}^s u_i^s$ for $s=0,1$.
+Let $B_i$ be the vertices through stage $i$, including $o$,
+$n_i=|B_i|=2i+1$ and $N=n_h$.
+This simple graph has maximum degree at most three.
+
+\begin{theorem}\label{lad:large}
+For each $h\ge1$ the following choices satisfy $\operatorname{Ed}(\delta)$.
+\begin{enumerate}
+\item At stage $i$ give every edge activity $a^{h-i+1}$, where $a\ge16h$.
+One can take $\delta=1/(2aN)$.
+\item Give $R_i$ activity $2^{h-i+1}$ and $A_i^s$ activity $2^{h-i+2}$.
+One can take $\delta=1/(24N)$, and every $x_e$ is at least $\delta$.
+\end{enumerate}
+\end{theorem}
+
+The first choice forces growth of order $\delta^{-h}$ on a fixed graph
+as $\delta\downarrow0$. For the second, given any sufficiently small
+$\delta>0$, choose the largest $h$ with $24(2h+1)\delta\le1$.
+The first rail has activity $2^{h+1}>2^{1/(48\delta)-1/2}$.
+The number of vertex orbits here grows with $h$.
+
+\subsection{Equal activities within each stage}\label{lad:fixed}
+
+For a matching $M$ write $d_i=i-|M\cap E(B_i)|$.
+Its weight under the first choice is $a^{\sum_{i=1}^h(i-d_i)}$.
+Call $M$ optimal if every $d_i=0$. Any specified vertex $v$ can be
+the sole hole of an optimal matching. If $v$ is in layer $j$, use single
+rails through stage $j$ and rungs thereafter. Consecutive single rails
+alternate sides, and the last one at stage $j>0$ avoids $v$.
+Let $W_i$ be the sum of $a^{-\sum_{k=1}^i d_k}$ over matchings through
+stage $i$. Then
+\[
+       W_0=1,\qquad W_{i+1}\le (1+8/a)W_i+2,\qquad W_i\le 2n_i.
+\]
+Indeed, extensions with $d_{i+1}>0$ have at most $2^3$ choices and
+a factor at most $1/a$. When $d_{i+1}=0$ and both new vertices are
+covered, the extension uses the rung or both rails, as determined by
+the previous cardinality. A matching with $d_{i+1}=0$ and one new
+vertex free is forced by the choice of this vertex. Following the
+alternating rails backwards leaves one free tip at each preceding
+stage. The bound follows by induction since $a\ge16h$.
+
+Every vacancy thus has probability at least $1/(2N)$. For the odd
+set $B_i$, $i\ge1$, take an optimal matching through $i-1$, use no
+edges at $i$, both rails at $i+1$ if present, then rungs.
+Only $d_i$ is positive and it equals one. The $2i-1$ choices of
+the earlier hole yield distinct matchings. Hence
+$\mathbb E d_i\ge(2i-1)/(2aN)\ge i\delta$.
+
+For any other odd set $S$ of size at least three, there is an optimal
+matching having its hole in $S$ and using an edge crossing $S$.
+To see this, discard all layers above the last one meeting $S$ and
+extend by rungs at the end. If just one tip of that last layer belongs
+to $S$, use the rung and expose a lower vertex of $S$. If both tips
+belong to $S$ and a preceding tip is outside $S$, expose that preceding
+tip and use its forward rail. Otherwise remove the last layer and
+recurse. The remaining set includes both preceding tips and cannot
+be an initial block, since that would make $S$ an initial block as well.
+A hole and a crossing leave at least three vertices of $S$ internally
+unmatched by parity. This gives expected slack at least $1/(2N)$ in
+the unscaled odd set inequality, enough since $h\le a$.
+
+\subsection{Balancing rails and rungs}\label{lad:balanced}
+
+Use the second choice of activities. Divide the weight of every
+matching through stage $i$ by $Q_i=\prod_{j=1}^i 2^{h-j+2}$.
+Let $Z_i$ be the sum of the resulting weights and $U_i^s$ the sum
+over those leaving $u_i^s$ free. Put $\epsilon_i=2^{i-h-1}$.
+Adding a rung, one rail or no edges has respective factors $1/2,1$
+and $\epsilon_i$ in going from $i$ to $i+1$.
+Both rails at $i+1$ require stage $i$ to be empty, and together
+these stages have factor $1/2$. Call this pair of stages a domino.
+With $Z_{-1}=0$, $Z_0=U_0^s=1$,
+\[
+ \begin{split}
+ Z_{i+1}&=(1/2+\epsilon_i)Z_i+Z_{i-1}/2+U_i^0+U_i^1,\\
+ U_{i+1}^s&=\epsilon_i Z_i+U_i^{1-s}.
+ \end{split}
+\]
+These relations give
+\begin{equation}\label{lad:transfer}
+ Z_i\le n_i(1+4\epsilon_i),\qquad
+ U_i^s\le1+n_i(\epsilon_i+2\epsilon_i^2),\qquad Z_h\le3N .
+\end{equation}
+For the induction write $\epsilon=\epsilon_i\le1/4$ and use
+$Z_{i-1}\le n_i(1+2\epsilon)$. The upper bound for $Z_{i+1}$ is
+$n_i(1+6\epsilon+8\epsilon^2)+2\le n_{i+1}(1+8\epsilon)$.
+For $U_{i+1}^s$ it is $1+n_i(2\epsilon+6\epsilon^2)$.
+Here $\epsilon_{i+1}=2\epsilon$.
+
+The alternating rails to a specified hole $v$ in layer $j$ have
+normalized weight one. Tile the remaining stages with rungs and
+dominoes. A strip of length $k$ has total tile weight $F_k$, where
+\[
+ F_0=1,\qquad F_1=1/2,\qquad F_{k+2}=(F_k+F_{k+1})/2 .
+\]
+In particular $1/2\le F_k\le1$. The weight for each hole is at least
+$1/2$, and even with a specified tile forced in the suffix it is
+at least $1/8$, by tiling on either side. This proves the vacancy
+bound. It gives the edge marginal bound by forcing any rung with
+the root free, or choosing a hole at the opposite tip of a rail's
+upper layer so the alternating rails include it.
+
+Consider an odd proper $S$ of size at least three.
+Call a vertex of $S$ good if the normalized weight of matchings
+having that vertex as their sole hole and using an edge crossing
+$S$ is at least $1/8$. There are at least $(|S|-1)/2$ good vertices.
+Here is the count.
+\begin{itemize}
+\item Suppose the top layer meets $S$. Take the highest incomplete
+layer $i$, so all higher layers are full in $S$.
+Such an $i\ge1$ exists by parity and properness.
+If $i$ is split, every lower vertex in $S$ is good by forcing $R_i$.
+If $i$ is empty, $i<h$ and every lower vertex in $S$ is good by
+forcing the domino on $i,i+1$. In either case at least one tip
+in each higher layer is good. Choose the alternating rails to that
+tip so that the rail at $i+1$ starts outside $S$.
+\item If the top layer misses $S$, let $i<h$ be the last layer
+meeting $S$. Every lower vertex in $S$ is good by forcing the
+domino on $i,i+1$. This gives at least $|S|-2$ good vertices.
+\end{itemize}
+The corresponding events are disjoint for distinct holes.
+Each gives slack at least one by parity, as in Section~\ref{lad:fixed}.
+For $S=B_h$, leave the final stage empty and take the family with
+a single hole through stage $h-1$. The normalized weight is at least
+$(2h-1)/8\ge h/8$. Division by $Z_h\le3N$ proves the remaining
+odd set inequalities and completes Theorem~\ref{lad:large}.
+
+\subsection{Uniform edge marginals at linear degree}\label{lad:uniform}
+
+The dependence on $\delta$ also matters for edge colouring.
+Iliopoulos and Sinclair \cite[Theorem 2.9(a) in the preprint]{lad:is}
+use a bound $K(\delta)/c$ on individual activities when $c$ is
+the fractional chromatic index of a multigraph and all edges have
+marginal $(1-\delta)/c$.
+
+\begin{corollary}\label{lad:equal}
+There are loopless multigraphs on $N$ vertices, with a subcubic
+simple support and fractional chromatic index $c=\Theta(N)$,
+for which the common marginal $(1-\delta')/c$ with
+$\delta'=\Theta(1/N)$ requires some individual activity
+$\exp(\Omega(N))$. In particular $K(\delta')\ge\exp(\Omega(1/\delta'))$
+along this sequence.
+\end{corollary}
+
+\begin{proof}
+Write $P$ for the Gibbs law in the second part of
+Theorem~\ref{lad:large}, with log activities $y_e=\log b_e$.
+We round the marginals before introducing parallel copies.
+The key point is to control the change of the log activities
+in coordinates that compare local alternatives of substantial
+probability.
+
+Use edge names also for the corresponding unit coordinate vectors.
+An integral basis is given by the following differences.
+\[
+ d_i^s=A_i^s-R_i\quad(1\le i\le h),\qquad
+ f_i=A_{i+1}^0+A_{i+1}^1-R_i-R_{i+1}\quad(1\le i<h),\qquad
+ g=R_h .
+\]
+Indeed $f_i-d_{i+1}^0-d_{i+1}^1=R_{i+1}-R_i$ recovers all the
+rungs, then the rails. Each basis vector $v$ has $v\cdot y=\log 2$.
+Round each coefficient of $x$ in this basis to a nearest multiple
+of $1/L$, with $L=12000N$, obtaining $x'$. Each edge occurs in
+at most four basis vectors, so $\|x'-x\|_\infty\le 2/L$.
+The degree loads change by at most $6/L$ and the odd set loads
+$2\sum_{e\subseteq S}x_e/(|S|-1)$ for $|S|\ge3$ by at most
+$9/L$, using $|E(S)|\le3|S|/2$.
+Thus $x'$ is strictly positive and satisfies
+$\operatorname{Ed}(1/(48N))$.
+The interior point $x'$ has a Gibbs law $P'$ with log activities
+$y'$. The log partition function is strictly convex, since the
+support includes the empty matching and all single edges.
+Consequently these activities are unique.
+
+Put $t_v=v\cdot(y'-y)$ and $T=\sum_v |t_v|$, summing over the basis.
+Relative entropy gives
+\begin{equation}\label{lad:upperKL}
+ D(P\Vert P')\le D(P\Vert P')+D(P'\Vert P)
+ =(x'-x)\cdot(y'-y)\le T/(2L).
+\end{equation}
+For a lower bound, associate to each $v$ pairs of matchings with
+incidence difference $v$. In each pair compare the following choices
+with a common prefix and suffix.
+\begin{itemize}
+\item For $d_i^s$, take the alternating prefix exposing $u_{i-1}^s$.
+Use rail $A_i^s$ or rung $R_i$, then any tiling of the suffix.
+\item For $f_i$, take the alternating prefix exposing $u_{i-1}^0$.
+Use the domino at $i,i+1$ or the two rungs, then any suffix tiling.
+\item For $g$, take the alternating prefix exposing $u_{h-1}^0$.
+Use $R_h$ or leave stage $h$ empty.
+\end{itemize}
+For each basis vector these pairs have combined $P$ probability at
+least $1/(24N)$. Indeed, the smaller local option has normalized
+weight at least $1/4$, the suffix has weight at least $1/2$, and
+\eqref{lad:transfer} bounds the denominator. Each matching occurs
+in at most six pairs. For a sole hole in layer $j$, the possible
+indices are $j,j+1$ for the rail choices and $j+1$ for a domino,
+besides $g$. A matching with more holes can only occur for $g$.
+For a fixed basis vector the suffix and the option are determined by
+the matching.
+
+To account for overlap, write the divergence as a sum over matchings
+of the nonnegative terms $p\log(p/q)-p+q$, where $p=P(M)$,
+$q=P'(M)$. For each pair the sum of its two terms is at least
+its combined $P$ probability times the conditional divergence on
+the pair. This follows by subtracting the nonnegative term for
+the combined probabilities. The conditional odds are $2$ and
+$2e^{t_v}$, respectively. The conditional divergence is therefore
+\[
+   \phi(t_v),\qquad
+   \phi(t)=\log((1+2e^t)/3)-2t/3
+      \ \ge\ \tfrac1{20}\min(t^2,|t|).
+\]
+In fact $\phi(0)=\phi'(0)=0$ and
+$\phi''(t)=2e^t/(1+2e^t)^2\ge1/10$ for $|t|\le1$.
+Convexity gives the linear bound outside this interval.
+Summing over pairs gives
+\[
+ D(P\Vert P')\ge \frac1{2880N}\sum_v\min(t_v^2,|t_v|)
+ \ge \frac{T/4-3h/64}{2880N}.
+\]
+Together with \eqref{lad:upperKL} this implies $T\le3h/8$.
+The expansion of $R_1$ in the basis has coefficients of absolute
+value at most one. Hence
+\[
+       y'_{R_1}\ge h\log 2-3h/8 .
+\]
+
+Replace each edge $e$ by $m_e=Lx'_e$ parallel copies of activity
+$\exp(y'_e)/m_e$. The projected law is $P'$ and each copy has
+marginal $1/L$. Let $c$ denote the fractional chromatic index and
+$\delta'=1-c/L$. By the matching polytope characterization,
+$c/L$ is the maximum of the degree and odd set loads for $x'$.
+Indeed these loads simply sum parallel copies. Thus
+$\delta'\ge1/(48N)$ and $x'/(1-\delta')\in\operatorname{MP}(G)$
+on the simple support.
+
+For the other direction, let $F=\log(Q_h Z_h)$, the log partition
+function of $P$. We have $F\ge\log Q_h=\Theta(h^2)$, since a
+matching of alternating rails alone has normalized weight one.
+The entropy $F-x\cdot y$ is at most $3h\log 2$ by counting edge
+subsets. Also $|(x'-x)\cdot y|\le(2/L)3h(h+1)\log 2$.
+No matching has log weight greater than $F$, so
+\[
+       (1-\delta')F\ge x'\cdot y\ge F-O(h).
+\]
+It follows that $\delta'=O(1/N)$, in particular $\delta'\to0$.
+This gives $c=\Theta(N)$ and $1/L=(1-\delta')/c$.
+Since $m_{R_1}\le L$, each copy of $R_1$ has activity at least
+$\exp((\log 2-3/8)h)/L$. Uniqueness applies to the labelled
+multigraph as well.
+\end{proof}
+
+These examples force exponential mixing time for any discrete-time
+Markov chain with this stationary law that changes at most one
+edge per step. Let $A$ be the event that the first rung of the
+simple ladder, or a specified copy in the multigraph, is present.
+Its activity $b$ is exponential in $N$, while the stationary
+probability $\pi(A)$ is at most $1/2$. On the simple ladder one
+can replace that rung by either first rail, doubling the weight
+with each choice. In the multigraph the marginal is $1/L$.
+The only possible entrance to $A$ adds the specified edge, so
+stationary flow into $A$ is at most $\pi(A)/b$ by deletion.
+The same bound holds for flow out by stationarity. Conditioning
+the initial stationary law on $A$, the probability of leaving
+by time $t$ is at most $t/b$ by a union bound. The worst initial
+state has total variation distance at least $1/2-t/b$ at time $t$.
+
+\section{Continuity of matching entropy}
+\label{ent:radial}
+
+For a graph on $m\ge1$ vertices let $H_*(y)$ denote the largest
+Shannon entropy of a matching with edge marginals $y$.
+Define the nondecreasing concave function
+\[
+    \eta(t)=
+    \begin{cases}
+       0 & t=0,\\
+       t\log(e/t)& 0<t<1,\\
+       1 & t\ge1 .
+    \end{cases}
+\]
+In this and the following section $m$ denotes an order, independent
+of the orbit bound in \eqref{eq:class}.
+
+\begin{theorem}\label{ent:radialbound}
+For every loopless multigraph, feasible $y$ and $0\le s\le1$,
+\[
+       H_*(s y)\le s H_*(y)+ C m\eta\bigl(m(1-s)\bigr)
+\]
+with an absolute constant $C$.
+\end{theorem}
+
+The proof separates the entropy across tight odd sets. The sets
+need only be tight for the target law. In the law being estimated,
+the number of edges on the corresponding cut can exceed one.
+
+
+\subsection{A coarse entropy estimate for perfect matchings}
+\label{ent:coarse}
+
+Here is the rank and covariance argument of
+\cite[\S\S2 and 3]{ent:pm}, with the weaker constants sufficient
+for the estimates below. On $n$ vertices, for a perfect matching
+mean $z$ put
+\[
+     F(z)=-\sum_e z_e\log z_e,\qquad
+     B(z)=-\sum_e(1-z_e)\log(1-z_e)
+\]
+with $0\log0=0$. Then
+\begin{equation}\label{ent:coarsebound}
+                  H_*(z)\ge F(z)-2 B(z)\ge F(z)-n .
+\end{equation}
+The last step uses $-(1-u)\log(1-u)\le u$.
+
+First, on $d$ positive coordinates, the dimension $r$ of the
+smallest face containing $z$ satisfies $d-r\le 3n/2-2$ for
+even $n\ge2$. The tight equations on the support are the degree
+equations and the tight odd cuts, by the matching inequalities.
+With no tight odd cut having at least three vertices on each side,
+the bound follows from $d-r\le n$ for $n\ge4$, or one equation
+for $n=2$. Otherwise contract each side of such a cut in turn.
+The resulting means have orders $n_1,n_2<n$ with $n_1+n_2=n+2$.
+If the cut has $l$ positive coordinates, then $d_1+d_2=d+l$.
+A pair of directions in the smaller faces lifts whenever the
+directions agree on the cut. Indeed a small displacement of either
+sign is feasible on each side, and the laws glue by conditioning
+on the unique crossing edge. The cut directions each sum to zero.
+Hence $r\ge r_1+r_2-(l-1)$, giving the bound by induction.
+
+If $F-2B-H_*$ has a positive value, choose a positive maximum.
+The entropy function is continuous here. Upper semicontinuity follows
+by compactness. For the converse, from a fixed mean any short feasible
+displacement can be extended along its ray to a length bounded below
+uniformly in the direction, by the positive distances to inactive
+facets. Mixing an optimal law with a law at the extended point gives
+lower semicontinuity. Delete zero coordinates and forced matched pairs
+at the maximum. Every mean in the resulting polytope extends by the
+same fixed coordinates, so maximality persists. A positive maximum
+requires a nonempty graph with all remaining coordinates strictly
+between zero and one.
+
+Restrict to perfect matchings in the minimal face. The maximum
+entropy law has full support there. The mean is relatively interior,
+so a full support law exists by mixing in a small uniform mass.
+Mixing this into a law with zero probabilities increases its entropy
+for sufficiently small mixing parameter. Lagrange multipliers hence
+give the optimal law in exponential form, with log weights $y$.
+Let $C$ be its covariance matrix of edge indicators. Its range is
+the space of directions in the face, since zero variance means a
+linear form is constant there.
+
+Tilt the log weights to $y+t v$ on this support. The tilted law
+also maximizes entropy at its mean $z(t)$ by relative entropy,
+and $z'(0)=Cv$. The derivative of $H_*(z(t))$ equals
+$-(y+tv)\cdot z'(t)$ by differentiating the log partition formula.
+Consequently $\nabla(F-2B)(z)+y$ is orthogonal to the face
+directions. The second derivative at the maximum gives
+\[
+    v^\top C v\le (Cv)^\top D(Cv),\qquad
+          D=\operatorname{diag}\left(\frac1{z_e}-\frac2{1-z_e}\right),
+\]
+since the acceleration is a face direction as well.
+Use an orthonormal basis of positive-eigenvalue eigenvectors of
+$C$, divide each inequality by its eigenvalue and sum. This gives
+$r\le\operatorname{tr}(DC)=d-3n/2$ from
+$C_{ee}=z_e(1-z_e)$, contradicting the dimension bound.
+
+\subsection{Odd degrees and marked edges}\label{ent:marked}
+
+Use an auxiliary multigraph with $k\ge1$ ordinary vertices and a
+distinguished vertex $a$. All edges, including parallel copies, have
+distinct labels. The target configurations are edge sets of degree one
+at each ordinary vertex. In the open case there is no restriction at
+$a$. In the closed case its degree is one as well. In the closed case
+assume $k\ge3$ and $k$ odd. For a configuration $P$ write $A(P)$
+for its set of edges at $a$ in the closed case, and put
+$A(P)=\varnothing$ in the open case. If $y$ is a feasible target
+mean, define
+\[
+       h(y)=\max H(P\mid A(P))
+\]
+over target laws of that mean. This function is concave by concavity
+of conditional entropy.
+
+Each target polytope is described by nonnegativity, the indicated
+degree equations and the inequalities $y(\partial U)\ge1$
+for odd sets $U$ of ordinary vertices. This follows from Edmonds'
+theorem. In the closed case one uses the complement for cuts with
+$a$ on the chosen side. In the open case the coordinates on ordinary
+edges give a matching mean, and one assigns an edge to $a$ at each
+uncovered vertex using the conditional proportions specified by $y$.
+
+Let $P$ be a random edge set with odd degree at every ordinary
+vertex and also at $a$ in the closed case. Permit any random subset
+$B\subseteq P$ of marked edges, and suppose that
+\begin{equation}\label{ent:markmean}
+      \Pr(e\in P\setminus B)\le s y_e,\qquad
+      0\le s\le1,\qquad \mathbb E|B|=\tau.
+\end{equation}
+Put $r=k$ in the open case and $r=k-1$ in the closed case. We prove
+\begin{equation}\label{ent:markedbound}
+ H(P\mid B,A(P))\le s h(y)+C(2r-1)\eta(\tau).
+\end{equation}
+
+We first record a bound with error $C_1 k$, uniform in $\tau$.
+Let $I$ consist of all edges in the open case and all edges avoiding
+$a$ in the closed case. Then
+\begin{equation}\label{ent:lower}
+              h(y)\ge-\sum_{e\in I}y_e\log y_e-C_2 k .
+\end{equation}
+For perfect matching means on $2j$ vertices \eqref{ent:coarsebound}
+gives a lower bound
+$-\sum_e y_e\log y_e-2j$, since $-(1-u)\log(1-u)\le u$.
+In the closed case subtract the entropy of the unique edge at $a$.
+For the open case first consider the ordinary edges. A matching
+and its identical copy on a second copy of the ordinary vertex set
+extend to a perfect matching by joining corresponding uncovered
+vertices. Apply the cited theorem to these perfect matching means.
+The joining edges are determined by either restriction, so by
+subadditivity a copy law has entropy at least
+$-\sum_{e:\,a\notin e} y_e\log y_e-k$. Assign labels at $a$
+independently at uncovered vertices using the prescribed proportions.
+This contributes $-\sum_{e:\,a\in e}y_e\log y_e+\sum_i u_i\log u_i$,
+where $u_i$ is the uncovered probability at vertex $i$.
+This proves \eqref{ent:lower}. As usual $0\log0=0$.
+
+The indicators of unmarked edges in $I$ determine $P$ given
+$B,A(P)$. Subadditivity bounds their entropy by
+$\sum_{e\in I}(-s y_e\log(s y_e)+s y_e)$ since
+$u\mapsto-u\log u+u$ is nondecreasing on $[0,1]$. Thus \eqref{ent:lower}
+and $\sum_e y_e\le k$ prove the bound with error $C_1 k$.
+
+\subsection{Splitting the law and the graph}\label{ent:split}
+
+We prove \eqref{ent:markedbound} by induction on $r$.
+The crude bound suffices if $\tau\ge1/4$. If $s=0$, then $P=B$
+almost surely. Hence suppose $\tau<1/4$ and $s>0$.
+
+First suppose there is an odd set $U$ of ordinary vertices with
+$|U|\ge3$, $y(\partial U)=1$ and, in the closed case, $|U|\le k-2$.
+Split the graph at this cut. The exterior graph contracts $U$ to one
+ordinary vertex, retaining its original distinguished vertex and type.
+The interior graph has the vertices of $U$ as ordinary vertices
+and contracts the complement to its distinguished vertex.
+It is closed. Both graphs retain the labels of crossing edges.
+Loops from contractions are discarded. The ranks $r_1,r_2$ of the
+parts are positive and sum to $r$.
+
+The projected target means $y_1,y_2$ satisfy
+\[
+                       h(y)=h(y_1)+h(y_2).
+\]
+Indeed the crossing edge is unique in every target law of mean $y$,
+since the cut is odd and tight. The exterior configuration records
+this label. The conditional entropy chain rule gives the upper
+bound. Conversely, take optimal laws on both parts and sample the
+interior conditionally on the crossing label of the exterior.
+The label distributions agree, proving equality.
+
+The projected $P_i,B_i$ satisfy \eqref{ent:markmean} with the same
+$s$ and with $\tau_i\le\tau$. The contracted degrees are odd
+since the degree sum over $U$ is odd. The exterior records all
+crossing labels of $P$, even when several are present. The chain
+rule and conditioning therefore give
+\[
+       H(P\mid B,A(P))\le
+       \sum_i H(P_i\mid B_i,A(P_i)).
+\]
+By induction this gives \eqref{ent:markedbound} with the smaller
+coefficient $C(2r-2)$ at any such tight mean.
+
+It remains to handle means without these tight cuts. Call an
+outcome good if it has no marked edge and is itself a target
+configuration. Write $g$ for its probability and $\pi=1-g$.
+The expected sum over constrained vertices of their degrees minus one
+is at most $2\tau$ by \eqref{ent:markmean}. Any positive excess at
+a vertex is at least two. Hence $\pi\le2\tau$. Also $g\le s$
+by the expected unmarked degree at an ordinary vertex. The case
+$g=1$ follows immediately. Write $y_0$ for the mean on good outcomes,
+so $s y\ge g y_0$ coordinatewise.
+
+Remove as much of this good law as the target permits. Precisely, let
+$\alpha$ be the largest number in $[0,g/s]$ for which
+\[
+                  y=\alpha y_0+(1-\alpha)y'
+\]
+with a feasible target $y'$. The maximum exists by compactness.
+Use a coin on good outcomes only to select mass $s\alpha$ with their
+conditional law. The remaining law has mass $c=1-s\alpha>0$.
+Upon normalization its unmarked mean is bounded by $s'y'$ and the expected
+number of marks is $\tau'$, where
+\[
+               s'=s(1-\alpha)/c,\qquad \tau'=\tau/c .
+\]
+The entropy cost of the split is at most the binary entropy of $\pi$.
+Indeed, given the good event indicator, the selecting coin is
+independent of $(P,B)$. Its mutual information with $(P,B)$
+bounds its conditional mutual information with $P$ given $B,A(P)$
+and is at most the entropy of the good event indicator.
+Thus the cost is at most $2\eta(\tau)$.
+
+If $\alpha=g/s$, the remainder has mass $\pi$. Use the crude bound
+there, at cost $C_1 k\pi$. If $\alpha<g/s$, the support of $y'$
+is that of $y$, since $s y\ge g y_0$. A nontrivial odd cut as above
+must be tight at $y'$. Otherwise, by the polytope description,
+$\alpha$ could be increased. The tight case bounds the cost on the
+remainder by
+\[
+        c C(2r-2)\eta(\tau/c)\le C(2r-2)\eta(\tau).
+\]
+In either case the target terms total at most $s h(y)$ by concavity.
+Taking $C$ sufficiently large proves \eqref{ent:markedbound},
+including the initial ranks where no split is possible.
+
+\subsection{Returning to ordinary matchings}\label{ent:return}
+
+Take a maximum entropy matching of mean $s y$ and add a distinguished
+vertex $a$ with one edge to each original vertex. Include this edge
+at each uncovered vertex. Mark it conditionally so its unconditional
+marked probability is $1-s$, which is possible since the uncovered
+probability is at least $1-s$. In the open graph the unmarked
+mean is $s$ times the extension of $y$ by its vertex slacks.
+There is a unique extension of each target matching, so $h$ of
+the extended mean equals $H_*(y)$. We have $\tau=m(1-s)$, and the
+entropy of the marked set is at most $m\eta(1-s)$ by subadditivity.
+Adding it to \eqref{ent:markedbound} proves Theorem~\ref{ent:radialbound}.
+
+\subsection{Arbitrary changes of marginals}\label{ent:continuity}
+
+Put $F_0(x)=-\sum_e x_e\log x_e$ and $\mathcal R(x)=H_*(x)-F_0(x)$.
+Write $\bar x$ for the mean on the simple support, obtained by summing
+each class of parallel coordinates. Let $\mu_x$ be the unique
+entropy maximizer of mean $x$.
+
+\begin{theorem}\label{ent:modulus}
+For feasible $x,y$ on a loopless multigraph with $m$ vertices,
+set $\Delta=\|x-y\|_1$ and $\bar\Delta=\|\bar x-\bar y\|_1$. Then
+\begin{align}
+ |\mathcal R(x)-\mathcal R(y)|&\le C m\eta(\bar\Delta),\label{ent:labelled}\\
+ \|\mu_x-\mu_y\|_{\rm TV}^2&\le C m\eta(\bar\Delta)+C\Delta .
+ \label{ent:tv}
+\end{align}
+On simple graphs, if $\Delta\le1$ then
+$|H_*(x)-H_*(y)|\le C m\eta(\Delta)$.
+All constants are absolute.
+\end{theorem}
+
+\begin{proof}
+First suppose the graph is simple and $\Delta\le1$.
+Extend $x,y$ by their vertex slacks as in \S\ref{ent:return}.
+Take the law $\mu_x$ with its unique extension $P$. Whenever a label
+has extended marginal $u$ under $x$ and $v<u$ under $y$, mark
+it on occurrence with probability $(u-v)/u$. This gives
+\eqref{ent:markmean} with $s=1$ for the extended target. The expected
+number $\tau$ of marks is at most $2\Delta$, since the positive
+excesses at the distinguished vertex total at most
+$2\sum_e(y_e-x_e)_+$ on original edges. By subadditivity and
+concavity the entropy of the marks is at most
+$\tau\log(e m^2/\tau)$, interpreted as zero at $\tau=0$.
+This is $O(m\eta(\Delta))$ for $m\ge2$. Adding this bound to
+\eqref{ent:markedbound} and interchanging $x,y$ gives the entropy
+claim. The case $m=1$ is immediate.
+
+The same modulus holds for $F_0$ on simple graphs by the
+one-coordinate estimate
+$|u\log u-v\log v|\le\eta(|u-v|)$ and concavity. For distances
+above one, $|\mathcal R|\le C m$ by the entropy bound
+\eqref{ent:lower} for ordinary matchings and subadditivity.
+For labelled copies,
+\[
+           H_*(x)=H_*(\bar x)+F_0(x)-F_0(\bar x).
+\]
+Indeed, given the matching on the simple support, the entropy
+of the labels is maximized by selecting them independently with
+their given proportions in each occupied class. This proves
+\eqref{ent:labelled}.
+
+For \eqref{ent:tv} put $z=(x+y)/2$. The entropy gain
+$H_*(z)-(H_*(x)+H_*(y))/2$ dominates the corresponding gain
+on mixing the two optimal laws. The latter is the mean relative
+entropy of the laws from their mixture and hence at least
+$\|\mu_x-\mu_y\|_{\rm TV}^2/2$ by Pinsker's inequality.
+The gain in $\mathcal R$ is at most $C m\eta(\bar\Delta)$.
+The gain in $F_0$ is at most $(\log2)\Delta/2$.
+For a pair of coordinates $u\ge v$ this follows by bounding the
+gain by its value at $u-v,0$, since adding the same constant to
+both coordinates decreases the gain by the arithmetic-geometric
+mean inequality.
+\end{proof}
+
+Theorem~10 of Straszak and Vishnoi \cite{ent:sv} gives a general
+stability estimate for maximum entropy laws in terms of the
+ambient dimension, support and facet complexity. Estimate
+\eqref{ent:tv} depends on the vertex count even when edge labels
+have unbounded multiplicity.
+
+\subsection{Sharpness and bipartite graphs}\label{ent:sharpness}
+
+The order $m\eta(\Delta)$ for small $\Delta$ in both entropy bounds
+is sharp even for simple subcubic graphs. To see this, use $N=2h+1$
+vertices of the triangular ladder. For any real $a\ge2$ give
+the rails at stage $i$ activity $2a^{h-i+1}$ and give the rung
+activity $2(a-1)a^{h-i}$. Then
+\begin{equation}\label{ent:variable}
+  \operatorname{Ed}\bigl(1/(12aN)\bigr)\text{ holds},\qquad
+  \sum_e x_e\log b_e\ge c h^2\log a,\qquad \sum_e x_e\ge h/6
+\end{equation}
+for an absolute $c>0$.
+
+Here are the transfer estimates for these activities. Normalize
+by the product of the rail activities through each stage.
+In \S\ref{lad:balanced} the rung and domino factors become
+$1-1/a$ and $1/a$, respectively, and $\epsilon_i=a^{i-h}/2$.
+The same bounds \eqref{lad:transfer} hold. Indeed
+$\epsilon_{i+1}=a\epsilon_i$ and, with $\epsilon=\epsilon_i\le1/4$,
+the upper bound for $Z_{i+1}$ is
+\[
+ 2+n_i\bigl(1+(7-4/a+4/a^2)\epsilon+8\epsilon^2\bigr)
+       \le 2+n_i(1+4a\epsilon).
+\]
+The inequality uses $9-4/a+4/a^2\le4a$ for $a\ge2$.
+The inductive estimate for $U_{i+1}^s$ holds since $a\ge2$.
+A strip of arbitrary length has tile weight in $[1/2,1]$
+by the convex recurrence. With any tile forced the weight is
+at least $1/(4a)$. Thus the same good vertices in
+\S\ref{lad:balanced} each contribute at least $1/(12aN)$
+in probability, and the empty final stage has factor $1/(2a)$.
+This proves the asserted slack, including the full odd set.
+For each prescribed hole the tiled family of matchings has
+probability at least $1/(6N)$. In particular at least $1/6$
+of the probability is on matchings with $h$ edges. The holes
+in the last $\lceil h/2\rceil$ stages also have total probability
+bounded below by an absolute constant in this family. Their
+first $\lceil h/2\rceil$ stages use single rails, which gives
+the log activity bound.
+
+Given $m\ge3$, take the largest odd $N\le m$ and add isolated
+vertices if needed. For $0<\Delta\le1/512$ put $a=1/(256\Delta)$
+and $w=\sum_e x_e$. Then $y=(1+\Delta/w)x$ is feasible by
+\eqref{ent:variable}, since $w\ge N/18$ and
+$\Delta/w\le1/(12aN)$. By Gibbs optimality,
+\[
+ H_*(x)-H_*(y)\ \ge\
+       \frac{\Delta}{w}\sum_e x_e\log b_e
+        \ \ge\ c' m\Delta\log(1/\Delta)
+\]
+for an absolute $c'>0$. Here $w\le h$.
+As $F_0(y)-F_0(x)\ge-\Delta$, the same order holds for
+$\mathcal R(x)-\mathcal R(y)$ for all sufficiently small $\Delta$.
+These pairs lie on a common ray, so they also witness the
+sharpness of Theorem~\ref{ent:radialbound}.
+
+In a bipartite multigraph one has the smaller bound
+\begin{equation}\label{ent:bip}
+             |\mathcal R(x)-\mathcal R(y)|\le C\Delta\log(e m/\Delta).
+\end{equation}
+For interior means $z$, the Gibbs log activities give
+$\nabla H_*(z)=-\log b$ by differentiating the dual formula.
+The covariance is positive definite because the empty and
+single-edge matchings are in the support, so the inverse function
+theorem applies. Hence
+$\partial_e\mathcal R(z)=1+\log J(u,v)$ when $e=uv$. For opposite
+parts $J(u,v)\ge p_u p_v$. Indeed, in a pair with $u$ free in
+the first matching and $v$ free in the second, their alternating
+component cannot join them. Such a path would have even length.
+Exchanging the component of $u$ therefore gives an injection
+with both free in the second matching. At a mean of the form
+$(1-t)z$, all vacancies are at least $t$, so every derivative
+has absolute value at most $1+2\log(1/t)$. For interior $x,y$,
+go radially to $(1-\rho)x$, across to $(1-\rho)y$ and radially
+back with $\rho=\Delta/(2m)$. Integration gives \eqref{ent:bip},
+using $\sum x_e,\sum y_e\le m/2$. The boundary follows by
+\eqref{ent:labelled} and continuity of $F_0$. On a disjoint union
+of $k$ edges, changing every coordinate from one to $1-\Delta/k$
+gives a change $\Delta\log(k/\Delta)$ in $\mathcal R$, of the stated
+order when $0<\Delta\le k/2$.
+
+\subsection{The entropy modulus at all distances}\label{ent:all}
+
+For $m\ge4$, $D\ge3$ and $0<u\le m$, the supremum of
+$|H_*(x)-H_*(y)|$ at distances $\|x-y\|_1\le u$ over graphs
+of order $m$ and maximum degree at most $D$ satisfies
+\[
+                  \sup |H_*(x)-H_*(y)|
+                   =\Theta\bigl(m\eta(u)+u\log D\bigr).
+\]
+This holds for labelled loopless multigraphs, and for simple
+graphs provided $D\le m-1$. For $|\mathcal R(x)-\mathcal R(y)|$ the order
+is $\Theta(m\eta(u))$ in both classes.
+
+Indeed, the estimate for $\mathcal R$ follows from \eqref{ent:labelled}
+and the small-distance ladder bound by monotonicity in $u$.
+The change in $F_0$ is at most $u\log(e mD/u)$ by the
+one-coordinate inequality and concavity, giving the upper bound.
+For the additional lower term, take disjoint pairs joined by
+$D$ parallel edges. A uniformly random perfect matching on the
+pairs has $\lfloor m/2\rfloor\log D$ entropy. On simple graphs
+take disjoint copies of $K_{r,r}$ with $r=\min(D,\lfloor m/2\rfloor)$,
+using $\lfloor m/(2r)\rfloor$ copies. Independent uniform perfect
+matchings there have total entropy
+$\lfloor m/(2r)\rfloor\log(r!)=\Omega(m\log D)$.
+Leave unused vertices isolated. In both cases mix this law with
+the empty matching using probability $u/m$ for the former law.
+Its mean has norm at most $u$ and its entropy is
+$\Omega(u\log D)$ by concavity, as required.
+
+\subsection{Sensitivity of the maximizing law}\label{ent:sensitivity}
+
+A factor depending on the order is necessary even for the variation
+distance on subcubic graphs. For $m\ge5$ and $\varepsilon>0$ there
+are means at $\ell_1$ distance at most $\varepsilon$ for which
+\begin{equation}\label{ent:tvlower}
+        \|\mu_x-\mu_y\|_{\rm TV}\ge c\min\{m\varepsilon,1\}.
+\end{equation}
+Both laws can have the same fixed matching size.
+
+Take the ladder on the largest odd $N=2h+1\le m$, adding isolated
+vertices if necessary. Use the law in \eqref{ent:variable} with
+$a=1/t$ for $0<t\le1/(8N)$, conditioned on exactly $h$ edges.
+This is $\mu_x$ for its mean $x$. Any law of mean $x$ is supported
+on such matchings, and Gibbs optimality applies there.
+
+Every matching with $h$ edges is given by alternating rails to the
+unique hole followed by a tiled suffix. Indeed, each initial block
+below the hole has an odd number of crossing rails, hence one.
+Above it, crossing rails occur in pairs or are absent. Thus each
+unused stage in the suffix must precede a pair of rails.
+A rung has normalized weight $1-t$ and a domino has weight $t$.
+The strip weights satisfy
+\[
+ F_0=1,\quad F_1=1-t,\quad F_{k+2}=(1-t)F_{k+1}+t F_k .
+\]
+They lie in $[1/2,1]$, and $\sum_k |F_{k+1}-F_k|\le t/(1-t)$.
+Let $L_i=F_{i-1}+2\sum_{j=0}^{i-2}F_j$ for $i\ge1$, with
+$Z=L_{h+1}$ the total normalized weight. Then $L_i$ is increasing
+and $N/2\le Z\le N$.
+
+Write $q_i$ for the probability of a domino on stages $i,i+1$,
+with $q_0=q_h=0$. Independence of the available strips in the
+weight sum gives $q_i=t L_i F_{h-i-1}/Z$ for $1\le i<h$.
+It follows that $q_i\le t$ and
+$\sum_{i=1}^h |q_i-q_{i-1}|\le4t$ by the variation bound for $F$.
+The expected number $v_i$ of rails at stage $i$ is
+$\Pr(\text{hole level}\ge i)+2q_{i-1}$. These values decrease,
+since each positive level has hole probability at least $1/N$,
+and $v_1\le1$.
+
+Choose a law with no dominoes whose hole level has tails $v_i$
+and whose choice between tips is uniform. Denote its mean by $y$.
+The rail marginals agree by symmetry. At stage $i$ the difference
+in rung marginals is $q_{i-1}-q_i$, since the expected initial
+block deficit under $x$ is $q_i$. Therefore
+$\|x-y\|_1\le4t$. Every law of mean $y$ has zero expected deficit
+at each block, hence uses no domino. Under $\mu_x$, matchings
+with one domino have total probability at least
+\[
+      \frac{t(1-t)^h}{Z}\sum_{j=0}^{h-2}(h-j-1)
+            \ \ge\ c h t ,
+\]
+using even a single possible hole per level. Taking
+$t=\min(\varepsilon/4,1/(8N))$ proves \eqref{ent:tvlower}.
+
+\section{The sharp dependence on order and slack}\label{ent:section}
+
+Averaging over vacancy thresholds and controlling the entropy cost
+of increasing the internal marginals gives the optimal order of
+growth in terms of both the graph size and the slack.
+
+\begin{theorem}\label{ent:main}
+Let $N\ge2$, $T\ge2$ and $M_0=\min(N,T)$.
+Under $\operatorname{Ed}(1/T)$ on $N$ vertices, each of
+\[
+   \max_{u\ne v}\log(1/J(u,v)),\qquad
+   \max_u \log\left(1+\sum_{e\ni u}b_e\right)
+\]
+is at most $C M_0\log(eT/M_0)$. Both can attain at least
+$c M_0\log(eT/M_0)$ on connected simple subcubic graphs.
+The constants are absolute. In particular the worst activity
+over all orders grows as $\exp(\Theta(T))$.
+\end{theorem}
+
+Again we can combine parallel edges and discard zero activities.
+Suppose there are at least two vertices. Write
+$r_{uv}=-\log J(u,v)$ for all distinct pairs, so $b_e=x_e\exp(r_e)$
+on each edge. Put
+\[
+ \delta=1/T,\qquad L=\max r_{uv},\qquad n=\lceil2T\rceil,\qquad
+ \lambda=\log(4n),\qquad d=100\lambda^2 .
+\]
+By Theorem~\ref{gap:bound}, $L=O(T\lambda)$.
+Fix an endpoint $o$ of a maximizing pair. For $0\le t\le L$ let $S_t$
+be the component of $o$ in the graph on all pairs with $r_{uv}\ge t$,
+and let $m(t)=|S_t|$. Denote by $s_v$ the largest $t$ with $v\in S_t$.
+Thus $s_o=L$, and an edge from $S_t$ to a vertex $v$ outside it
+satisfies $r_e\le s_v<t$.
+
+\subsection{Vertices and edges at a threshold}\label{ent:shell}
+
+For $d\le t\le L$ we have
+\begin{equation}\label{ent:diam}
+       m(t)<n,\qquad r_{uv}\ge t-d/4\quad(u\ne v,\ u,v\in S_t).
+\end{equation}
+Indeed, bisection along any simple path of length at most $n$ gives
+$J(u,v)\le(2T)^{\lceil\log_2 n\rceil}e^{-t}$
+by the vacancy exchange inequality. If $m(t)\ge n$, take a connected
+subset of order $n$. Its number $K$ of vacancies satisfies
+$\mathbb E K\ge2$ but
+$\mathbb E[K(K-1)]\le n^2 e^{-3d/4}<1$. This is impossible.
+The same bisection then works throughout $S_t$.
+
+For $2d\le t\le L$ set $S=S_t$, $m=m(t)$, $a(t)=m(t-d)-m(t)$.
+Let $\ell$ be the number of edges of a random matching crossing the cut
+of $S$. We claim
+\begin{equation}\label{ent:contacts}
+         \mathbb E\ell\le 2+3a(t),\qquad
+         \mathbb E D_S\le4+3a(t).
+\end{equation}
+Call a crossing edge far if $r_e\le t-d$.
+Every other crossing edge has its exterior endpoint in
+$S_{t-d}\setminus S$, so a matching has at most $a(t)$ such edges.
+
+Take independent matchings $M,N$ and condition on $o$ free in $N$.
+For a far edge $e=iv$ with $i\in S$, the conditional probability that
+$N$ uses $e$ is zero if $i=o$ and otherwise at most
+\[
+             b_e J(o,i)/p_o\le T x_e e^{-3d/4}.
+\]
+Here one deletes $e$ in $N$ and uses \eqref{ent:diam}.
+The same bound holds for the conditional probability that $M$ uses
+$e$ off the alternating component of $o$, by exchanging the component
+of $e$ between $M,N$. Common edges may be regarded as isolated
+components with a double edge. Finally the same bound holds if $M$
+uses $e$ on the path from $o$ in the direction from $v$ to $i$.
+Delete $e$ and exchange on the component of $o$ after deletion.
+The output $M'$ has $o,i$ free, and the operation is injective for
+fixed $e$ by exchanging back and restoring $e$. Here $i\ne o$
+since the path starts at $o$.
+
+The union of the exceptional events has conditional probability at most
+$3Tm e^{-3d/4}$ since $\sum_{e\in\partial S}x_e\le m$.
+Otherwise all far edges of $M$ are exits on the path from $o$
+and $N$ has no far edge across the cut. Between successive exits
+there is a return, hence at most $1+2a(t)$ far exits are possible.
+On the exceptional event use $\ell\le m$. As $M$ retains its original
+law, this gives the first bound of \eqref{ent:contacts}.
+The remaining contribution to $D_S$ is the number of true vacancies,
+with mean at most $1+n^2 e^{-t+d/4}$ by \eqref{ent:diam}.
+
+\subsection{A local perturbation}\label{ent:field}
+
+Add a distinguished copy of every pair $ij$ in $S_d$ with activity
+$z_i z_j$, where
+\[
+           \log z_i=\min(t,s_i)-(t+d)/2,\qquad i\in S_d .
+\]
+The partition functions before and after this addition satisfy
+\begin{equation}\label{ent:pressure}
+                       Z^+\le 2Z .
+\end{equation}
+For each $j$ put
+\[
+ c_j=\sum_{|A|=j,\ A\subseteq S_d}
+         \Pr(\text{all of } A\text{ free})\prod_{i\in A} z_i.
+\]
+For $j\ge2$ one has $c_j\le c_{j-2}c_2$.
+Take independent matchings $M,N$ with $j$ marked free sites
+of $M$ in $S_d$, counting all choices with their product of site
+weights. Each alternating component meets at most two marked sites,
+since they are free in $M$. If a component contains two, choose such
+a pair. Otherwise choose any two marks. Break ties in a fixed order.
+Exchange on the union of the components of the chosen pair, transferring
+its marks to $N$. The other marks stay free in $M$.
+The output with its marks determines the input by exchanging back
+on the components of the pair marked in the second matching.
+This weight-preserving injection proves the inequality,
+so $c_{2k}\le c_2^k$.
+By \eqref{ent:diam}, applied at $\min(t,s_i,s_j)$,
+\[
+ c_2=\sum_{\{i,j\}\subseteq S_d}z_i z_j J(i,j)\le n^2 e^{-3d/4}.
+\]
+For a choice of $2k$ free sites the distinguished edges can pair them
+in $(2k-1)!!$ ways. Consequently $Z^+/Z=1+\sum_{k\ge1}(2k-1)!!c_{2k}$.
+Only $2k<n$ occurs, so the sum is bounded by
+$\sum_{k\ge1}(n^3 e^{-3d/4})^k<1$.
+
+\subsection{Comparison at fixed marginals}\label{ent:comparison}
+
+We will prove
+\begin{equation}\label{ent:energy}
+  \delta\sum_{e\subseteq S} x_e(r_e-t+d)
+    \le C\bigl(m\eta(\delta m)+d(1+a(t))\bigr).
+\end{equation}
+For a trial matching keep the restriction of $M$ to the exterior of
+$S$ and take an independent maximum entropy matching $Y$ in $S$
+with marginals $y_e=(1+\delta)x_e$. Feasibility follows by restricting
+the marginals $x/(1-\delta)$ and thinning.
+
+Let $U$ be the sites of $S$ uncovered by $Y$, and let $V$ be the
+exterior endpoints of edges removed from the cut of $M$. Put
+$u=|U|$ and let $k$ be the number of vacancies of $M$ in $S$.
+Then $|V|=\ell$ and $u+\ell\equiv k\bmod 2$. Add distinguished
+edges pairing available sites in $U\cup(V\cap S_d)$.
+Their total log activity can be made at least
+\begin{equation}\label{ent:pay}
+ \sum_{e\in M\cap\partial S}r_e
+    + A\left(u-\ell-\mathbf 1_{\{k\text{ odd}\}}\right)-d(\ell+1),
+ \qquad A=(t-d)/2 .
+\end{equation}
+Indeed the sites in $U$ have log weight $A$, and a site $v$ of
+$V\cap S_d$ with removed edge $e$ has log weight at least
+$r_e-A-d$. Pair all the available sites in any fixed order,
+leaving one site if necessary. An unpaired site's log weight
+is at most $A$. If $V\subseteq S_d$, the parity gives
+\eqref{ent:pay} directly. Each omitted $v\in V\setminus S_d$
+has $r_e<d$, so its omission saves at least $A$ compared with the
+lower estimate $r_e-A-d$. This covers any parity loss.
+
+Write $H_0$ for the entropy of the exterior restriction.
+The trial law has entropy at least $H_0+H(Y)$ because the two
+ordinary restrictions can be recovered by discarding distinguished
+edges. By Theorem~\ref{ent:radialbound} with $s=1/(1+\delta)$
+the interior restriction of $M$ has entropy at most
+$H(Y)+C m\eta(\delta m)$. Hence subadditivity gives
+\[
+  H(M)\le H_0+H(Y)+C m\eta(\delta m)
+       +\sum_{e\in\partial S}(-x_e\log x_e+x_e).
+\]
+In the Gibbs variational formula the exterior contributions cancel.
+The identity $\log b_e=r_e+\log x_e$, the entropy bounds and
+\eqref{ent:pay} give
+\[
+ \log(Z^+/Z)\ \ge\
+ \delta\sum_{e\subseteq S}x_e r_e
+ +A\,\mathbb E\left[u-\ell-\mathbf 1_{\{k\text{ odd}\}}\right]
+ -C m\eta(\delta m)-C d(\mathbb E\ell+1).
+\]
+Here $-\delta\sum_{e\subseteq S}x_e\log x_e=O(m\eta(\delta m))$
+since there are at most $m^2$ ordinary internal edges,
+$-x\log x\le 1$ and $\delta m\le \delta n\le3$.
+Since $\mathbb E[u-\ell]=\mathbb E k-
+2\delta\sum_{e\subseteq S}x_e$, the result follows from
+\eqref{ent:pressure} and \eqref{ent:contacts}.
+
+\subsection{Averaging the thresholds}\label{ent:average}
+
+For $2d\le t\le L$ put $F(t)=\delta\int_t^L m(v)\,\mathrm dv$.
+Every edge with both ends in $S_v$, $v\ge t$, has $r_e\ge v-d$
+by \eqref{ent:diam}. Consequently
+\[
+ \delta\int_t^L\bigl(m(v)-\mathbb E D_{S_v}\bigr)\,\mathrm dv
+    \le 2\delta\sum_{e\subseteq S_t}x_e(r_e-t+d).
+\]
+Also $\int_t^L a(v)\,\mathrm dv\le d\,m(t-d)$ by monotonicity.
+As $\delta L=O(\lambda)$ and $\delta m(t-d)\le3$,
+\eqref{ent:energy} and \eqref{ent:contacts} imply
+\[
+       F(t)\le C\left(m(t)\eta(\delta m(t))+d(1+a(t))\right).
+\]
+Averaging gives
+\begin{equation}\label{ent:decay}
+        F(w)\le C_0\left(m(w)\eta(m(w)/T)+T^{3/4}\right),
+              \qquad 2d\le w\le L .
+\end{equation}
+Indeed, if $w+d+\sqrt{T}\le L$, average over
+$t\in[w+d,w+d+\sqrt{T}]$. The mean of $a(t)$ is at most
+$d\,m(w)/\sqrt{T}$. Use $m(w)\le n$ and $d^2\sqrt T=O(T^{3/4})$.
+The contribution of the skipped interval $[w,t]$ to $F(w)$ is
+at most $\delta(d+\sqrt T)m(w)=O(T^{3/4})$. This last estimate
+alone suffices if $w+d+\sqrt T>L$.
+
+The strict nesting in \S\ref{gap:levels} gives
+\begin{equation}\label{ent:res}
+                       L-v\le C\lambda\, m(v),\qquad 2d\le v\le L .
+\end{equation}
+Indeed all vertices with $J(o,i)\le e^{-v}$ lie in $S_v$,
+and those sets with $o$ adjoined must gain a vertex each time
+the threshold increases by $64T^4 n^3$ starting at $e^{-L}$.
+The same nesting for thresholds up to $1/(4T^2 n^2)$ gives
+$L\le C N\lambda$ without the restriction $v\ge2d$.
+This proves the upper bound for $M_0\le T^{8/9}$.
+
+Assume $M_0>T^{8/9}$. On $[2d,L]$ group thresholds by
+$H/2<m(v)\le H$, for $H=3M_0/2^j$, $j=0,1,\ldots$.
+Each group is an interval by monotonicity, and $m(v)\le3M_0$.
+Its length is at most
+\[
+           C\left(T\eta(H/T)+T^{7/4}/H\right)
+\]
+by applying \eqref{ent:decay} arbitrarily close to its left endpoint
+and using the defining integral for $F$. Sum over $H\ge T^{7/8}$.
+The second terms sum to $O(T^{7/8})$ and the first to
+$O(M_0\log(eT/M_0))$, using
+$\sum_{j\ge0}(1+j)2^{-j}<\infty$.
+All the remaining groups together occupy length at most
+$C\lambda T^{7/8}$ by \eqref{ent:res}. This and the initial length
+$2d$ are $O(T^{8/9})$. Thus $L$ satisfies the claimed upper bound.
+Use $b_e=x_e\exp(r_e)$ and sum at a vertex for the other bound.
+
+\subsection{Attainment up to absolute constants}\label{ent:attain}
+
+For $M_0\ge192$ take the largest odd $N_0\le M_0/48$.
+Use the ladder in \eqref{ent:variable} on $N_0=2h+1$ vertices,
+with $a=T/(24N_0)\ge2$. This gives slack $2/T$ and a rail of
+activity $2a^h$, with log activity at least
+$cM_0\log(eT/M_0)$. For $M_0<192$ use a single edge of activity
+$(T-1)/2$, with slack $2/(T+1)>1/T$. In both cases append the
+remaining vertices as a path at a free attachment point of degree
+at most two. Sufficiently small positive activities on the path
+preserve $\operatorname{Ed}(1/T)$ by continuity and strict slack
+in the finitely many nontrivial inequalities with the extra
+vertices isolated. An edge of activity $b$ has joint vacancy at
+most $1/(1+b)$ because occupation and joint vacancy are disjoint.
+This proves both lower bounds.
+
+\section{Activity growth under vertex symmetry}\label{ham:section}
+
+Bounded vertex orbit count alone allows superpolynomial activities.
+The sharp logarithmic order under vertex transitivity is $\log^2 T$.
+Here symmetry must preserve the activities. The upper bound also applies to joint vacancies when only the weaker slack in Theorem~\ref{gap:bound} is known.
+
+\subsection{An upper bound independent of the degree}\label{ham:upper}
+
+\begin{theorem}\label{ham:orbits}
+Under the hypotheses of Theorem~\ref{gap:bound}, suppose there
+are at most $q$ vertex orbits. Let $n\ge 2T$ and choose an integer
+$k$ with $2^k\ge n$. Write $B=64T^4n^3$. Then for $u\ne v$
+\[
+               J(u,v)>(4T^2 n^2 B^{3(q+k)})^{-1}.
+\]
+Consequently the logarithm of one plus any incident activity sum
+is $O((q+\log(2T))\log(2T))$.
+\end{theorem}
+
+\begin{proof}
+Use the sets $S(t)$ from \S\ref{gap:levels}. Suppose that $|S(t)|\ge2$
+and $B^3t\le1/(4T^2n^2)$. Then $S(B^3t)$ either meets an orbit
+disjoint from $S(t)$ or has size at least $2|S(t)|$.
+
+In fact there exists $x\in S(B^2t)\setminus S(Bt)$ by strict nesting.
+If $x$ is in the orbit of $y\in S(t)$, let $\sigma$ send $y$ to $x$.
+Every vertex of $\sigma S(t)$ other than $x$ has joint vacancy
+with $x$ at most $2Tt$, since $\sigma$ preserves joint vacancies.
+Thus $\sigma S(t)$ lies in $S(B^3t)$ by the exchange inequality
+through $x$, as $2TB^2\le B^3$. It is disjoint from $S(t)$,
+since a common vertex would give joint vacancy of the root with $x$
+at most $4T^2t\le Bt$. This proves the assertion.
+
+Starting at the threshold in the statement, if at least two vertices
+are present then $q+k$ steps are available. At most $q-1$ steps can
+increase the number of represented orbits and $k$ doublings force at least
+$n$ vertices, contrary to \S\ref{gap:levels}. For the last assertion
+take the least admissible $n,k$ and use $b_e=x_e/J(e)$.
+\end{proof}
+
+\subsection{A weighted ternary Hamming graph}\label{ham:construction}
+
+On $\{0,1,2\}^h$ join vertices differing in a single coordinate,
+with $N=3^h$ and $h\ge1$. This connected simple graph has
+degree $2h$. Give every edge in coordinate $i$ activity
+\[
+                       b_i=\prod_{j=i}^h R_j .
+\]
+The product of the symbol permutation groups acts transitively on
+vertices and on the edges of each coordinate. A level $j$ block
+has coordinates above $j$ fixed. It is the union of three level
+$j-1$ children. Write
+\[
+ d_W=(|W|-1)/2-|M\cap E(W)|,\qquad
+ D_j=\sum_{W:\,\text{level }j} d_W .
+\]
+A matching with every $D_j=0$ will be called optimal. Its number
+of edges of type $j$ is $N/3^j$. Relative to its weight, a matching
+has weight $\prod_{j=1}^h R_j^{-D_j}$.
+
+\begin{lemma}\label{ham:weights}
+Suppose $R\ge(2N)^{36}$ and $R/2\le R_j\le 2R$.
+With
+\[
+   a_j=\frac{2N}{9\cdot 3^j}\quad(j<h),\qquad a_h=N/9,
+\]
+we have
+\[
+             \frac{3 a_j}{4R_j}\le\mathbb E D_j
+                    \le\frac{5a_j}{4R_j}.
+\]
+\end{lemma}
+
+\begin{proof}
+At a node with children of order $r$, optimal configurations of
+the children leave one hole in each. The holes are independent
+and uniform when the configurations are chosen independently and
+uniformly, by symbol symmetry. To use one edge between two given
+children, their holes must agree on the lower coordinates. Thus the
+mean number of extensions for optimality at this node is $3/r$.
+
+Write $C_0$ for the number of optimal matchings. A sole unit defect
+at the root has count $C_0 N/9$, since the final extension takes
+no edge. A sole unit defect in a specified nonroot block has count
+$2C_0/9$. Indeed the block omits its edge and at its parent two
+edges are required to compensate. The other children of the parent
+have one hole each. Choose distinct holes of the defective block
+to meet them, in order. There are six choices and the mean number
+of compatible pairs of edges is $6/(3r)^2$, where the defective
+block has order $3r$. Divide this by the ordinary product
+$(3/r)(3/(3r))$ to obtain $2/9$. At subsequent ancestors the mean
+extension count is unchanged, since the unaffected siblings still
+have independent uniform holes and the count $3/r'$ for children
+of order $r'$ holds even with one child's hole prescribed.
+Summing over locations gives the coefficient $a_j$.
+
+For a tail bound, normalize counts in each subtree by its optimal
+count. Fix the totals at each level of a subtree, and condition
+on the corresponding totals separately in its children. If their
+root defects sum to $D$ and the parent defect is $d$, the number
+of available holes is $3+2D$. When $d+D=0$ the mean extension
+factor divided by $3/r$ is one. Indeed the specified level totals
+are invariant under symbol permutations, so the unique holes
+remain independent and uniform. Otherwise the factor is at most
+$(2N)^{6(d+D)}$, since partners or vacancy can be specified for
+each available hole in at most $(2N)^{3+2D}$ ways and $r/3\le N$.
+Applying these bounds through the recursion counts each defect
+at most twice. Explicitly, at each step one sums the product of the
+normalized child counts times the extension factor over all splits of
+the lower level totals. Expanding these sums to the leaves gives
+at most one term per assignment of nonnegative defects to the
+internal nodes. For total defect $l$ there are at most $N^l$
+assignments, by assigning $l$ labelled units. Thus the normalized
+count at total defect $l$ is at most $(2N)^{13l}$.
+
+Set $\rho=2(2N)^{13}/R$. Dividing by $C_0$ and the optimal weight,
+the partition function lies between $1$ and $(1-\rho)^{-1}$.
+The numerator for $D_j$ starts with $a_j/R_j$ and the remaining
+terms sum to at most $\sum_{l\ge2}l\rho^l\le 8\rho^2$.
+Since $a_j\ge1/3$, the stated estimates follow.
+\end{proof}
+
+For any invariant mean with per-edge values $x_j$, counting the
+edges in the level blocks gives
+\begin{equation}\label{ham:coords}
+ N x_j=N/3^j-\mathbb E D_j+\mathbb E D_{j-1},\qquad D_0=0 .
+\end{equation}
+Under Lemma~\ref{ham:weights} the $x_j$ decrease strictly, since
+each differs from $3^{-j}$ by at most $6/R$.
+
+Suppose the degree inequalities hold for the scaled mean
+$z=x/(1-\delta)$. If an odd set inequality fails, the uncrossing
+argument of Lemma~\ref{lem:proj} gives a violating set whose
+translates are pairwise disjoint or identical.
+
+For the product of symbol groups such a set is a coordinate
+subcube. Translate it to contain the all-zero word. The stabilizer
+of any point of the set preserves the set. In a coordinate that
+varies, the stabilizers of two different symbols generate all
+permutations in that coordinate fixing the others. This proves
+the assertion. Within a subcube with varying coordinates $I$,
+the number of internal edges per vertex is one in each coordinate
+of $I$ when counted without orientations. Thus the initial
+segment of $|I|$ coordinates maximizes the internal mean.
+It suffices to check the level blocks.
+
+Take $R_j=R$. The common vacancy is at least $1/N$ by odd order.
+For a nonroot block, Lemma~\ref{ham:weights} gives
+$\mathbb E d_W\ge1/(6R)$, and for the root the bound is
+$N/(12R)$. Hence $\operatorname{Ed}(1/(9RN))$ holds.
+Given sufficiently large $T$, choose
+$h=\lfloor\log_3(T)/80\rfloor$ and $R=T/(9N)$.
+These parameters meet the lemma's size condition, and the first
+coordinate has activity $R^h=\exp(\Omega(\log^2 T))$.
+This matches the upper bound for vertex-transitive weighted graphs.
+
+\subsection{Transitivity with uniform edge marginals}\label{ham:uniform}
+
+The same order holds for labelled individual activities of
+vertex-transitive multigraphs with a common marginal.
+Assume $h\ge2$ and take $R\ge(2N)^{36}$ integral. Choose the
+$R_j$ in $[R/2,2R]$ so that
+\[
+                         \mathbb E D_j=a_j/R .
+\]
+To see existence set $g_j=\log R_j$ and minimize on the corresponding
+box
+\[
+    \log\sum_M \exp\left(-\sum_j g_j D_j(M)\right)
+                       +\sum_j g_j a_j/R .
+\]
+Its $j$th derivative is $a_j/R-\mathbb E D_j$, strictly negative
+on the lower face and strictly positive on the upper face by
+Lemma~\ref{ham:weights}. Every minimizer is interior, as required.
+
+Put $L_0=9RN$. By \eqref{ham:coords}, $L_0x_j$ is a positive integer.
+Replace each edge of type $j$ by $L_0 x_j$ copies of equal activity
+$b_j/(L_0 x_j)$. Every marginal is $1/L_0$. The largest admissible
+slack is
+\[
+                \delta'=\frac{4}{9R(N/3-1)} .
+\]
+Indeed the level $j<h$ restriction on $\delta'$ is
+$4/(9R(3^j-1))$, the root restriction is $2N/(9R(N-1))$,
+and the degree slack is at least $1/N$. The displayed value is
+their minimum for $N\ge9$. As in Corollary~\ref{lad:equal}, the
+fractional chromatic index is $c=(1-\delta')L_0$, so
+$c=\Theta(1/\delta')$. Taking $R=(2N)^{36}$ and letting $h$ grow,
+each first-coordinate copy has activity at least
+$(R/2)^h/L_0=\exp(\Omega(\log^2(1/\delta')))$.
+
+\subsection{Entropy at invariant means}\label{ham:entropy}
+
+For matching means sharing a symmetry group the difference
+$\mathcal R=H_*-F_0$ has an order-independent modulus per vertex. Suppose $x,y$
+are invariant under a common group with at most $q$ vertex orbits,
+and write $\epsilon=\|\bar x-\bar y\|_1/N$. For $\epsilon>0$,
+\begin{equation}\label{ham:modulus}
+ \frac{|\mathcal R(x)-\mathcal R(y)|}{N}
+    \le C\epsilon\bigl(q+\log(e/\epsilon)\bigr)\log(e/\epsilon).
+\end{equation}
+Indeed, reduce to the simple support and first take interior means.
+The unique Gibbs activities are invariant because the law is
+unique and activities are determined by the weights of singleton
+and empty matchings. At $(1-t)z$, $0<t<1$, for any invariant
+interior $z$, Theorem~\ref{ham:orbits} bounds every derivative of
+$\mathcal R$ in absolute value by
+$C(q+\log(e/t))\log(e/t)$ via $\partial_{uv}\mathcal R=1+\log J(u,v)$.
+As in \eqref{ent:bip}, integrate on both radial segments and on
+the joining segment at $t=\epsilon/2$. This proves
+\eqref{ham:modulus}, since
+$\int_0^\rho \log^j(e/t)\,\mathrm dt=O(\rho\log^j(e/\rho))$
+for $j=1,2$ and $0<\rho\le1$. For the boundary approximate both
+means by mixing with a common invariant interior point.
+
+The logarithm squared is necessary even for $q=1$.
+Take the Hamming graph with $R_i=R=(2N)^{36}$, set
+$\delta=1/(9RN)$ and $y=(1+\delta)x$. This is feasible and
+$\epsilon=\Theta(\delta)$, since \eqref{ham:coords} gives
+$x_1\ge1/4$. By Gibbs optimality and $F_0(y)-F_0(x)\ge-N\epsilon$,
+\[
+ \frac{\mathcal R(x)-\mathcal R(y)}{N}
+ \ge \frac{\delta}{N}\sum_e x_e\log b_e-\epsilon
+ \ge \frac{\delta h\log R}{4}-\epsilon
+ =\Omega\bigl(\epsilon\log^2(e/\epsilon)\bigr).
+\]
+The example concerns prescribed invariant marginals. Its fields
+depend on the coordinate, with unbounded ratios between different
+coordinates.
+
+\begin{thebibliography}{99}
+
+\bibitem{hl}
+O.~J. Heilmann and E.~H. Lieb.
+Theory of monomer-dimer systems.
+\emph{Communications in Mathematical Physics} \textbf{25}
+(1972), 190--232. \doi{10.1007/BF01877590}.
+
+\bibitem{ham}
+J.~M. Hammersley.
+Existence theorems and Monte Carlo methods for the monomer-dimer
+problem. In F.~N. David, ed., \emph{Research Papers in Statistics},
+Wiley (1966), 125--146.
+
+\bibitem{fp}
+S.~Friedland and U.~N. Peled.
+Theory of computation of multidimensional entropy with an
+application to the monomer-dimer problem.
+\emph{Advances in Applied Mathematics} \textbf{34}
+(2005), 486--522. \doi{10.1016/j.aam.2004.08.005}.
+\arx{math/0402009}.
+
+\bibitem{cs}
+P.~Csikv\'ari.
+Matchings in vertex-transitive bipartite graphs.
+\emph{Israel Journal of Mathematics} \textbf{215}
+(2016), 99--134. \doi{10.1007/s11856-016-1375-9}.
+\arx{1407.5409}.
+
+\bibitem{acfk}
+M.~Ab\'ert, P.~Csikv\'ari, P.~E. Frenkel and G.~Kun.
+Matchings in Benjamini--Schramm convergent graph sequences.
+\emph{Transactions of the American Mathematical Society}
+\textbf{368} (2016), 4197--4218. \doi{10.1090/tran/6464}.
+\arx{1405.3271}.
+
+\bibitem{kk}
+J.~Kahn and P.~M. Kayll.
+On the stochastic independence properties of hard-core distributions.
+\emph{Combinatorica} \textbf{17} (1997), 369--391.
+\doi{10.1007/BF01215919}.
+
+\bibitem{ed}
+J.~Edmonds.
+Maximum matching and a polyhedron with 0,1-vertices.
+\emph{Journal of Research of the National Bureau of Standards}
+\textbf{69B} (1965), 125--130. \doi{10.6028/jres.069B.013}.
+
+\bibitem{krs}
+C.~Kenyon, D.~Randall and A.~Sinclair.
+Approximating the number of monomer-dimer coverings of a lattice.
+\emph{Journal of Statistical Physics} \textbf{83} (1996), 637--659.
+\doi{10.1007/BF02183743}.
+\href{https://people.eecs.berkeley.edu/~sinclair/grids.pdf}{Author version}.
+
+\bibitem{hoff}
+A.~J. Hoffman.
+On approximate solutions of systems of linear inequalities.
+\emph{Journal of Research of the National Bureau of Standards}
+\textbf{49} (1952), 263--265. \doi{10.6028/jres.049.027}.
+
+\bibitem{bay}
+M.~Bayati, D.~Gamarnik, D.~Katz, C.~Nair and P.~Tetali.
+Simple deterministic approximation algorithms for counting matchings.
+\emph{STOC} (2007), 122--127. \doi{10.1145/1250790.1250809}.
+
+\bibitem{ge}
+M.~X. Goemans, notes by A.~M\k{a}dry.
+\href{https://math.mit.edu/~goemans/18438F09/lec3.pdf}{Advanced combinatorial optimization, Lecture 3}.
+MIT (2009), Theorems 1 and 2.
+
+\bibitem{tromino}
+MIT--ULB CompGeom Group, Z.~Abel, H.~Akitaya, L.~Chung,
+E.~D. Demaine, J.~Diomidova, D.~Hendrickson, S.~Langerman
+and J.~Lynch. Undecidability of tiling with a tromino.
+\arx{2509.07906v1} (2025).
+
+\bibitem{hw}
+F.~H\"ofting and E.~Wanke.
+Polynomial-time analysis of toroidal periodic graphs.
+\emph{Journal of Algorithms} \textbf{34} (2000), 14--39.
+\doi{10.1006/jagm.1999.1046}.
+
+\bibitem{lad:is}
+F.~Iliopoulos and A.~Sinclair.
+Efficiently list-edge coloring multigraphs asymptotically optimally.
+\emph{Random Structures \& Algorithms} \textbf{61} (2022), 724--753.
+\doi{10.1002/rsa.21074}.
+\href{https://arxiv.org/abs/1812.10309v3}{arXiv:1812.10309v3}.
+
+\bibitem{ent:pm}
+\emph{Entropy and Face Dimension of the Perfect-Matching Polytope}.
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf}{Preprint dated September 23, 2026},
+Theorem~1.1, p.~1.
+
+\bibitem{ent:sv}
+D.~Straszak and N.~K. Vishnoi.
+\href{https://proceedings.mlr.press/v99/straszak19a.html}{Maximum entropy distributions: bit complexity and stability}.
+\emph{Proceedings of Machine Learning Research} \textbf{99}
+(2019), 2861--2891.
+\end{thebibliography}
+\end{document}
