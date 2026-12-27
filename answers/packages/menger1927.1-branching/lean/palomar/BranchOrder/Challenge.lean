@@ -147,4 +147,11 @@ theorem transfer {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
         Nonempty (frontier U ↪ Fin m)) :
     n ≤ m := by sorry
 
+theorem extension {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
+    [SecondCountableTopology X]
+    (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
+    (p : X) {O : Set X} (op : IsOpen O) (U : Set (connectedComponent p)) (ou : IsOpen U)
+    (sub : U ⊆ Subtype.val ⁻¹' O) :
+    ∃ V ⊆ O, IsOpen V ∧ Subtype.val ⁻¹' V = U ∧ frontier V = Subtype.val '' frontier U := by sorry
+
 end BranchOrderChallenge
