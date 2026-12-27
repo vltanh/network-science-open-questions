@@ -7,8 +7,8 @@ open Finset
 namespace BalancedExchange
 
 variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V] [Fintype B]
-  {p : V → B} {i j : B} {n : ℕ} {U W : Finset V} {g : B → B → ℝ}
-  {L : Finset (Finset V)} {c : Finset V → ℝ} {w : V → V → ℝ} {a : V → ℝ}
+  {p : V → B} {i j : B} {U W : Finset V}
+  {L : Finset (Finset V)} {c : Finset V → ℝ}
 
 /-- Matching all vertices in a block pair bounds total discrepancy
     from the individual swap bounds at the given partition.
@@ -42,24 +42,5 @@ theorem residual_bound (lam : Hierarchy L) {b : ℝ}
     · have nil := not_nonempty_iff_eq_empty.mp u0
       have nil' := card_eq_zero.mp (sizes ▸ (nil ▸ card_empty) : #W = 0)
       simp [nil, nil', budget, charge, delta]
-
-theorem pair_bound (h : Represents w a L c) (lam : Hierarchy L)
-    (hp : Balanced p n) (bound : Bounds w p g)
-    (pos : 0 ≤ g i j) :
-    2 * budget L c (block p i) (block p j) (block p i) (block p j) ≤ (n : ℝ) * g i j := by
-  by_cases ne : i = j
-  · subst j
-    simp only [budget, delta, sub_self, charge, abs_zero, Int.cast_zero, zero_mul,
-      mul_zero, sum_const_zero]
-    exact mul_nonneg (Nat.cast_nonneg _) pos
-  · rw [← hp i]
-    have bd (u v : V) (ui : p u = i) (vj : p v = j) :
-        energy L c p - energy L c (exchange p u v) ≤ g i j := by
-      rw [← ui, ← vj, ← cost_difference h hp (balanced_exchange hp u v)]
-      exact bound u v
-    apply residual_bound lam bd ne Subset.rfl Subset.rfl (by rw [hp i, hp j])
-    intro S _
-    unfold Between
-    omega
 
 end BalancedExchange

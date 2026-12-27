@@ -1,6 +1,6 @@
 module
 
-public import BalancedExchange.Matching
+public import BalancedExchange.Middle
 
 @[expose] public section
 open Finset
@@ -8,53 +8,68 @@ namespace BalancedExchange
 
 variable {B : Type} [Fintype B]
 
-def spread (x y : ℕ) : ℝ :=
-  charge ((x : ℤ) - y) ((x : ℤ) - y)
-
 theorem factorial_nonneg (z : ℤ) : 0 ≤ (z : ℝ) * ((z : ℝ) - 1) := by
-  by_cases sign : z ≤ 0
-  · have h : (z : ℝ) ≤ 0 := by exact_mod_cast sign
-    exact mul_nonneg_of_nonpos_of_nonpos h (by linarith)
-  · have h : (1 : ℝ) ≤ z := by exact_mod_cast (show 1 ≤ z by omega)
-    exact mul_nonneg (by linarith) (by linarith)
+  exact_mod_cast (show 0 ≤ z * (z-1) by simpa [excess] using excess_nonneg z 0)
 
-theorem spread_nonneg (x y : ℕ) : 0 ≤ spread x y := factorial_nonneg |(x : ℤ) - y|
-
-theorem spread_comm (x y : ℕ) : spread x y = spread y x := by
-  unfold spread charge
-  rw [abs_sub_comm]
-
-theorem compare_spread {x y l : ℕ} (low : l ≤ x) :
-    (x : ℝ) ^ 2 - y ^ 2 ≤
-      spread x l + (2 * (l : ℝ) + 1) * ((x : ℝ) - y) := by
-  unfold spread charge
-  rw [abs_of_nonneg (show 0 ≤ (x : ℤ) - l by omega)]
-  have base := factorial_nonneg ((y : ℤ) - l)
-  simp only [Int.cast_sub, Int.cast_natCast] at base ⊢
-  linarith
-
-/-- A cluster's possible saving is at most the sum of its spreads over
-    unordered pairs of labels. See `lem:occupancy`. -/
-theorem occupancy [Nonempty B] (x y : B → ℕ)
-    (same : (∑ i, (x i : ℝ)) = ∑ i, (y i : ℝ)) :
-    2 * ((∑ i, (x i : ℝ)^2) - ∑ i, (y i : ℝ)^2) ≤ ∑ i, ∑ j, spread (x i) (x j) := by
+theorem mid_sum [Nonempty B] (x : B → ℤ) :
+    ∃ m : ℤ, 2 * (∑ i, excess (x i) m) ≤ ∑ i, ∑ j, pairCost (x i) (x j) := by
   classical
   obtain ⟨l, hl, low⟩ := univ.exists_min_image x univ_nonempty
-  have gap := sum_le_sum (s := univ) (f := fun i => (x i : ℝ)^2 - (y i : ℝ)^2)
-    (fun i hi => compare_spread (y := y i) (low i hi))
-  rw [sum_sub_distrib, sum_add_distrib, ← Finset.mul_sum, sum_sub_distrib,
-    same, sub_self, mul_zero, add_zero] at gap
-  have row (i : B) : spread (x i) (x l) + (if i = l then ∑ j, spread (x j) (x l) else 0)
-      ≤ ∑ j, spread (x i) (x j) := by
-    by_cases e : i = l
+  obtain ⟨h, hh, high⟩ := univ.exists_max_image x univ_nonempty
+  by_cases ne : l = h
+  · subst h
+    have eq (i : B) := le_antisymm (high i (mem_univ _)) (low i (mem_univ _))
+    exact ⟨x l, by simp only [eq, excess, sub_self, zero_mul, sum_const_zero, mul_zero]
+                   exact sum_nonneg (fun _ _ => sum_nonneg (fun _ _ => pairCost_nn ..))⟩
+  let m := (x l + x h)/2
+  let f (i j : B) := pairCost (x i) (x j)
+  have fs (i j : B) : f i j = f j i := pairCost_comm _ _
+  have end_eq : excess (x l) m + excess (x h) m = f l h := ends _ _
+  have diag (i : B) : f i i = 0 := by simp [f, pairCost]
+  have row (i : B) (hi : i ∈ univ) :
+      excess (x i) m + ((if i = l then excess (x h) m else 0) +
+        (if i = h then excess (x l) m else 0)) ≤ f i l + f i h := by
+    by_cases a : i = l
     · subst i
-      have self : spread (x l) (x l) = 0 := by simp [spread, charge]
-      rw [ite_eq_left rfl, self, zero_add]
-      exact sum_le_sum fun j _ => (spread_comm _ _).le
-    · rw [ite_eq_right e, add_zero]
-      exact single_le_sum (f := fun j => spread (x i) (x j)) (fun _ _ => spread_nonneg _ _) hl
-  have total := sum_le_sum (s := univ) fun i _ => row i
-  rw [sum_add_distrib, sum_ite_eq', ite_eq_left hl] at total
-  linarith
+      simp only [ite_true, ite_eq_right ne, diag]
+      omega
+    by_cases b : i = h
+    · subst i
+      simp only [ite_true, ite_eq_right (Ne.symm ne), diag, fs h l]
+      omega
+    rw [ite_eq_right a, ite_eq_right b, zero_add, add_zero]
+    exact mid_pair (low _ hi) (high _ hi)
+  have col (i : B) (_ : i ∈ univ) :
+      f i l + f i h + ((if i = l then (∑ j, f j l) - f l h else 0) +
+        (if i = h then (∑ j, f j h) - f l h else 0)) ≤ ∑ j, f i j := by
+    by_cases a : i = l
+    · subst i
+      simp only [ite_true, ite_eq_right ne, diag, fs l]
+      rw [fs h l]
+      omega
+    by_cases b : i = h
+    · subst i
+      simp only [ite_true, ite_eq_right (Ne.symm ne), diag, fs h]
+      omega
+    rw [ite_eq_right a, ite_eq_right b, zero_add, add_zero, ← sum_pair ne]
+    exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => pairCost_nn ..)
+  have a := sum_le_sum row
+  have b := sum_le_sum col
+  simp only [sum_add_distrib, sum_ite_eq', ite_eq_left hl, ite_eq_left hh] at a b
+  exact ⟨m, by change 2 * _ ≤ ∑ i, ∑ j, f i j; omega⟩
+
+/-- A cluster's possible saving is at most the sum of the best
+    two-count savings over unordered pairs. See `lem:occupancy`. -/
+theorem occupancy [Nonempty B] (x y : B → ℤ) (same : (∑ i, x i) = ∑ i, y i) :
+    2 * ((∑ i, (x i)^2) - ∑ i, (y i)^2) ≤ ∑ i, ∑ j, pairCost (x i) (x j) := by
+  obtain ⟨m, total⟩ := mid_sum x
+  have le (i : B) (_ : i ∈ univ) :
+      (x i)^2 - (y i)^2 ≤ excess (x i) m + (2*m+1)*(x i-y i) := by
+    have base := excess_nonneg (y i) m
+    unfold excess at *
+    linarith
+  have sum := sum_le_sum le
+  rw [sum_sub_distrib, sum_add_distrib, ← Finset.mul_sum, sum_sub_distrib, same] at sum
+  omega
 
 end BalancedExchange

@@ -77,7 +77,7 @@ variable {B : Type} [DecidableEq B] [Fintype B] [Nonempty B]
 theorem quartet_bound (sym : ∀ u v, w u v = w v u) (four : FourPoint w)
     (hp : Balanced p n) (hq : Balanced q n)
     (nn : ∀ i j, 0 ≤ g i j) (bound : Bounds w p g) :
-    4 * (cut w p - cut w q) ≤ (n : ℝ) * ∑ i, ∑ j, g i j := by
+    2 * (cut w p - cut w q) ≤ (↑(n / 2 : ℕ) : ℝ) * ∑ i, ∑ j, g i j := by
   obtain ⟨_,_,_,lam,pos,rep⟩ := representation sym four
   exact gap rep lam pos hp hq nn bound
 
