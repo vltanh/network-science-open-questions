@@ -19,15 +19,15 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:alternatives", ``SwitchPaths.alternatives),
-   ("thm:coordinates", ``SwitchPaths.coordinates),
-   ("cor:ray", ``SwitchPaths.ray),
-   ("lem:lower", ``SwitchPaths.lower),
-   ("lem:layer", ``SwitchPaths.layer),
-   ("thm:schedule", ``SwitchPaths.schedule),
-   ("thm:geodesic", ``SwitchPaths.geodesic),
-   ("thm:component", ``SwitchPaths.component),
-   ("thm:distance", ``SwitchPaths.distance)]
+  [("Lemma 1", ``SwitchPaths.alternatives),
+   ("Theorem 2", ``SwitchPaths.coordinates),
+   ("Corollary 3", ``SwitchPaths.ray),
+   ("Lemma 4", ``SwitchPaths.lower),
+   ("Lemma 5", ``SwitchPaths.layer),
+   ("Theorem 6", ``SwitchPaths.schedule),
+   ("Theorem 7", ``SwitchPaths.geodesic),
+   ("Theorem 8", ``SwitchPaths.component),
+   ("Theorem 9", ``SwitchPaths.distance)]
 
 meta def solutionResults : List Name :=
   [``SwitchPathsChallenge.alternatives,
