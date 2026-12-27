@@ -10,11 +10,15 @@ variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V] [Fintype B]
   {p : V → B} {i j : B} {n : ℕ} {U W : Finset V} {g : B → B → ℝ}
   {L : Finset (Finset V)} {c : Finset V → ℝ} {w : V → V → ℝ} {a : V → ℝ}
 
-theorem residual_bound (h : Represents w a L c) (lam : Hierarchy L)
-    (hp : Balanced p n) (bound : Bounds w p g) (ne : i ≠ j)
+/-- Matching all vertices in a block pair bounds total discrepancy
+    from the individual swap bounds at the given partition.
+    See `lem:matching`. -/
+theorem residual_bound (lam : Hierarchy L) {b : ℝ}
+    (bound : ∀ u v, p u = i → p v = j → energy L c p - energy L c (exchange p u v) ≤ b)
+    (ne : i ≠ j)
     (us : U ⊆ block p i) (ws : W ⊆ block p j) (sizes : #U = #W)
     (same : ∀ S ∈ L, Between (delta (block p i) (block p j) S) (delta U W S)) :
-    2 * budget L c (block p i) (block p j) U W ≤ (#U : ℝ) * g i j := by
+    2 * budget L c (block p i) (block p j) U W ≤ (#U : ℝ) * b := by
   induction U using Finset.strongInductionOn generalizing W with
   | _ U ih =>
     by_cases u0 : U.Nonempty
@@ -23,8 +27,8 @@ theorem residual_bound (h : Represents w a L c) (lam : Hierarchy L)
       have ui := in_block.mp (us hu)
       have vj := in_block.mp (ws hv)
       have drop := budget_drop L c ui vj ne hu hv same step_ok
-      have score := bound u v
-      rw [ui, vj, cost_difference h hp (balanced_exchange hp u v), ← drop] at score
+      have score := bound u v ui vj
+      rw [← drop] at score
       have sizes' : #(U.erase u) = #(W.erase v) := by
         rw [card_erase_of_mem hu, card_erase_of_mem hv, sizes]
       have small := ih _ (erase_ssubset hu) ((erase_subset _ _).trans us)
@@ -39,9 +43,6 @@ theorem residual_bound (h : Represents w a L c) (lam : Hierarchy L)
       have nil' := card_eq_zero.mp (sizes ▸ (nil ▸ card_empty) : #W = 0)
       simp [nil, nil', budget, charge, delta]
 
-/-- Matching all vertices in a block pair bounds total discrepancy
-    from the individual swap bounds at the given partition.
-    See `lem:matching`. -/
 theorem pair_bound (h : Represents w a L c) (lam : Hierarchy L)
     (hp : Balanced p n) (bound : Bounds w p g)
     (pos : 0 ≤ g i j) :
@@ -52,7 +53,11 @@ theorem pair_bound (h : Represents w a L c) (lam : Hierarchy L)
       mul_zero, sum_const_zero]
     exact mul_nonneg (Nat.cast_nonneg _) pos
   · rw [← hp i]
-    apply residual_bound h lam hp bound ne Subset.rfl Subset.rfl (by rw [hp i, hp j])
+    have bd (u v : V) (ui : p u = i) (vj : p v = j) :
+        energy L c p - energy L c (exchange p u v) ≤ g i j := by
+      rw [← ui, ← vj, ← cost_difference h hp (balanced_exchange hp u v)]
+      exact bound u v
+    apply residual_bound lam bd ne Subset.rfl Subset.rfl (by rw [hp i, hp j])
     intro S _
     unfold Between
     omega
