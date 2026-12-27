@@ -13,13 +13,6 @@ variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V] [Fintype B] [N
 
 variable {w : V → V → ℝ} {a z : V → ℝ}
 
--- BEGIN EXCEPTION DEFINITION
-/-- Ordered cut including a distinguished vertex in the special block.
-    Its cost to each ordinary vertex v is z v in either direction. -/
-def augmented (w : V → V → ℝ) (z : V → ℝ) (p : V → Option B) : ℝ :=
-  cut w p + 2 * ∑ v, if p v = none then 0 else z v
--- END EXCEPTION DEFINITION
-
 theorem positive_representation (sym : ∀ u v, w u v = w v u) (four : FourPoint w) :
     ∃ (a : V → ℝ) (L : Finset (Finset V)) (c : Finset V → ℝ),
       Hierarchy L ∧ (∀ S ∈ L, 0 < c S) ∧ Represents w a L c := by

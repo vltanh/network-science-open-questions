@@ -9,8 +9,6 @@ namespace BalancedExchange
 variable {B : Type} [DecidableEq B] [Fintype B] {n : ℕ}
   {f : Fin n → B} {a : Fin (n-1)} {s t : Fin n}
 
-abbrev Lane (n : ℕ) (B : Type) := (B × Fin n) ⊕ Fin (n-1)
-
 def initial : Lane n B → Option B
   | .inl x => some x.1
   | .inr _ => none

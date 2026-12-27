@@ -10,28 +10,6 @@ variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V]
   {p q r : V → Option B} {A S T C X Y Z U W : Finset V} {i j : B} {u v : V}
   {L : Finset (Finset V)} {n : ℕ}
 
--- BEGIN PERMUTATION DEFINITIONS
-/-- The exceptional vertex and its label are both represented by `none`. -/
-def complete (p : V → Option B) : Option V → Option B
-  | none => none
-  | some v => p v
-
-/-- Vertices that move when the final labels are renamed by a permutation. -/
-def moved (p q : V → Option B) (σ : Equiv.Perm (Option B)) : Finset (Option V) :=
-  univ.filter fun x => complete p x ≠ σ (complete q x)
-
-/-- Original blocks from which at least one vertex moves. -/
-def touched (p q : V → Option B) (σ : Equiv.Perm (Option B)) : Finset (Option B) :=
-  (moved p q σ).image (complete p)
-
-/-- The matrix of the distinguished vertex and the ordinary vertices. -/
-def joined (w : V → V → ℝ) (z : V → ℝ) : Option V → Option V → ℝ
-  | none, none => 0
-  | none, some v => z v
-  | some v, none => z v
-  | some u, some v => w u v
--- END PERMUTATION DEFINITIONS
-
 variable {σ : Equiv.Perm (Option B)}
 
 omit [DecidableEq V] in

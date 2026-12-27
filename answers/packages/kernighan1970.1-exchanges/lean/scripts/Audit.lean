@@ -1,0 +1,287 @@
+module
+
+/- Adapted from assets/Audit.lean in vltanh/formalize-math-paper
+   at 0d03686b5abc473a871dae2662fafb7de110be9e (Apache-2.0). -/
+
+public meta import Lean.Elab.Command
+public meta import Lean.DocString
+import all BalancedExchange.Alignment
+import all BalancedExchange.Allocation
+import all BalancedExchange.ArcSum
+import all BalancedExchange.Balance
+import all BalancedExchange.Bicolor
+import all BalancedExchange.Binary
+import all BalancedExchange.Bridge
+import all BalancedExchange.Charge
+import all BalancedExchange.Circuits
+import all BalancedExchange.Colors
+import all BalancedExchange.Cost
+import all BalancedExchange.Defs
+import all BalancedExchange.Departures
+import all BalancedExchange.Distance
+import all BalancedExchange.Equity
+import all BalancedExchange.Forced
+import all BalancedExchange.Fork
+import all BalancedExchange.Gates
+import all BalancedExchange.Grouping
+import all BalancedExchange.Insertion
+import all BalancedExchange.Laminar
+import all BalancedExchange.LayerMove
+import all BalancedExchange.LevelCost
+import all BalancedExchange.Marginal
+import all BalancedExchange.Matching
+import all BalancedExchange.Metric
+import all BalancedExchange.Middle
+import all BalancedExchange.Network
+import all BalancedExchange.Occupancy
+import all BalancedExchange.Optimal
+import all BalancedExchange.PairRadius
+import all BalancedExchange.Pairing
+import all BalancedExchange.PatchBound
+import all BalancedExchange.Patches
+import all BalancedExchange.Paths
+import all BalancedExchange.Permutations
+import all BalancedExchange.Phases
+import all BalancedExchange.Pieces
+import all BalancedExchange.Price
+import all BalancedExchange.Profile
+import all BalancedExchange.Quartet
+import all BalancedExchange.QuotaCost
+import all BalancedExchange.Radius
+import all BalancedExchange.Rates
+import all BalancedExchange.Realize
+import all BalancedExchange.Regions
+import all BalancedExchange.Removal
+import all BalancedExchange.Rotation
+import all BalancedExchange.Routing
+import all BalancedExchange.SharpGap
+import all BalancedExchange.SharpRadius
+import all BalancedExchange.Shift
+import all BalancedExchange.Short
+import all BalancedExchange.Similarity
+import all BalancedExchange.Slots
+import all BalancedExchange.Solution
+import all BalancedExchange.Special
+import all BalancedExchange.Splits
+import all BalancedExchange.Stability
+import all BalancedExchange.StairPrice
+import all BalancedExchange.Stairs
+import all BalancedExchange.Surplus
+import all BalancedExchange.Swap
+import all BalancedExchange.Tariff
+import all BalancedExchange.TradeGap
+import all BalancedExchange.Walk
+
+open Lean Elab Command
+
+namespace Audit
+
+meta def externalResults : List (String × Name) := []
+
+meta def paperResults : List (String × Name) :=
+  [("lem:cost", ``BalancedExchange.cost_difference),
+   ("lem:swap", ``BalancedExchange.swap_formula),
+   ("lem:pairing", ``BalancedExchange.choose_pair),
+   ("lem:drop", ``BalancedExchange.cluster_drop),
+   ("lem:matching", ``BalancedExchange.residual_bound),
+   ("lem:bicolor", ``BalancedExchange.bicolor),
+   ("lem:half", ``BalancedExchange.half_matching),
+   ("lem:occupancy", ``BalancedExchange.occupancy),
+   ("lem:pay", ``BalancedExchange.pair_bound),
+   ("thm:gap", ``BalancedExchange.gap),
+   ("cor:stable", ``BalancedExchange.stable),
+   ("lem:levels", ``BalancedExchange.levels),
+   ("lem:root", ``BalancedExchange.root),
+   ("thm:hierarchy", ``BalancedExchange.representation),
+   ("cor:quartet", ``BalancedExchange.quartet_bound),
+   ("lem:quartet", ``BalancedExchange.four_of_rep),
+   ("lem:surplus", ``BalancedExchange.surplus),
+   ("lem:removal", ``BalancedExchange.removal),
+   ("lem:insertion", ``BalancedExchange.insertion),
+   ("lem:bridge", ``BalancedExchange.bridge),
+   ("thm:realize", ``BalancedExchange.realize),
+   ("lem:rate", ``BalancedExchange.rate_exact),
+   ("lem:prices", ``BalancedExchange.prices),
+   ("thm:trade-gap", ``BalancedExchange.trade_gap),
+   ("lem:equity", ``BalancedExchange.equity),
+   ("lem:distinguished", ``BalancedExchange.distinguished_difference),
+   ("thm:augmented-gap", ``BalancedExchange.augmented_gap),
+   ("thm:radius", ``BalancedExchange.radius),
+   ("lem:flat", ``BalancedExchange.flat_triangle),
+   ("lem:metric", ``BalancedExchange.metric_lift),
+   ("thm:sharp-gap", ``BalancedExchange.sharp_gap),
+   ("lem:forced", ``BalancedExchange.forced),
+   ("lem:joined", ``BalancedExchange.joined_cut),
+   ("lem:layer", ``BalancedExchange.layer_move),
+   ("lem:distance", ``BalancedExchange.distance_lower),
+   ("cor:pair-radius", ``BalancedExchange.pair_radius),
+   ("thm:sharp-radius", ``BalancedExchange.sharp_radius),
+   ("lem:paths", ``BalancedExchange.prices_iff),
+   ("lem:optimal", ``BalancedExchange.certificate_sound),
+   ("lem:reroute", ``BalancedExchange.reroute_cost),
+   ("thm:alternative", ``BalancedExchange.alternative),
+   ("cor:prices", ``BalancedExchange.certificate_iff),
+   ("lem:phase", ``BalancedExchange.phase),
+   ("lem:quota-cost", ``BalancedExchange.residual_difference),
+   ("thm:grouping", ``BalancedExchange.global_certificate)]
+
+meta def solutionResults : List Name :=
+  [``BalancedExchangeChallenge.four_of_rep,
+   ``BalancedExchangeChallenge.flat_triangle,
+   ``BalancedExchangeChallenge.lifted_four,
+   ``BalancedExchangeChallenge.lifted_strong,
+   ``BalancedExchangeChallenge.metric_lift,
+   ``BalancedExchangeChallenge.representation,
+   ``BalancedExchangeChallenge.lift_invariant,
+   ``BalancedExchangeChallenge.sharp_gap,
+   ``BalancedExchangeChallenge.gap,
+   ``BalancedExchangeChallenge.stable,
+   ``BalancedExchangeChallenge.quartet_bound,
+   ``BalancedExchangeChallenge.joined_cut,
+   ``BalancedExchangeChallenge.complete_spec,
+   ``BalancedExchangeChallenge.distinguished_difference,
+   ``BalancedExchangeChallenge.equity,
+   ``BalancedExchangeChallenge.realize,
+   ``BalancedExchangeChallenge.trade_gap,
+   ``BalancedExchangeChallenge.augmented_gap,
+   ``BalancedExchangeChallenge.radius,
+   ``BalancedExchangeChallenge.pair_radius,
+   ``BalancedExchangeChallenge.sharp_radius,
+   ``BalancedExchangeChallenge.certificate_sound,
+   ``BalancedExchangeChallenge.alternative,
+   ``BalancedExchangeChallenge.certificate_iff,
+   ``BalancedExchangeChallenge.phase,
+   ``BalancedExchangeChallenge.residual_difference,
+   ``BalancedExchangeChallenge.grouped_price,
+   ``BalancedExchangeChallenge.global_certificate]
+
+/-- Lean's standard axioms. -/
+meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+meta def isLibraryModule (m : Name) : Bool :=
+  (`BalancedExchange).isPrefixOf m && m != `BalancedExchange.Challenge
+
+/-- The constants declared in the library. -/
+meta def libraryConstants (env : Environment) : NameSet := Id.run do
+  let mut s : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if isLibraryModule m then
+      for c in d.constNames do
+        s := s.insert c
+  return s
+
+/-- The constants used by the type and the value of `c`. -/
+meta def usedConstants (env : Environment) (c : Name) : Array Name :=
+  match env.find? c with
+  | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
+  | some (.defnInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
+  | some (.opaqueInfo o) => o.type.getUsedConstants ++ o.value.getUsedConstants
+  | some (.inductInfo i) => i.type.getUsedConstants ++ i.ctors.toArray
+  | some ci => ci.type.getUsedConstants
+  | none => #[]
+
+/-- The external results reached from `root` through constants of the library, without looking
+inside the proofs of the external results themselves. `deps` caches the constants of the library
+that each constant uses, across calls. -/
+meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
+    (root : Name) :
+    List Name × NameMap (Array Name) := Id.run do
+  let externals := externalResults.map (·.2)
+  let mut deps := deps
+  let mut visited : NameSet := {}
+  let mut stack : List Name := [root]
+  let mut found : NameSet := {}
+  while true do
+    match stack with
+    | [] => break
+    | c :: rest =>
+      stack := rest
+      if visited.contains c then continue
+      visited := visited.insert c
+      if c != root && externals.contains c then
+        found := found.insert c
+        continue
+      let ds := match deps.find? c with
+        | some ds => ds
+        | none => (usedConstants env c).filter library.contains
+      deps := deps.insert c ds
+      for d in ds do
+        if !visited.contains d then stack := d :: stack
+  return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
+
+/-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
+meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
+
+/-- The numbered results that the proof of `root` uses: those reached from it through constants
+of the library, without looking inside the proofs of numbered results themselves. -/
+meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
+    Array Name := Id.run do
+  let mut visited : NameSet := {}
+  let mut stack : List Name := (usedConstants env root).toList
+  let mut found : Array Name := #[]
+  while true do
+    match stack with
+    | [] => break
+    | c :: rest =>
+      stack := rest
+      if visited.contains c || c == root then continue
+      visited := visited.insert c
+      if results.contains c then
+        found := found.push c
+        continue
+      if !library.contains c then continue
+      for d in usedConstants env c do
+        if !visited.contains d then stack := d :: stack
+  return found
+
+/-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
+TeX label. -/
+meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
+  let some doc ← findDocString? env c | return #[]
+  let mut out : Array String := #[]
+  let mut inside := false
+  for part in doc.splitOn "`" do
+    if inside && !part.isEmpty && !part.any (fun ch => ch.isWhitespace || ch == ',') then
+      out := out.push part
+    inside := !inside
+  return out
+
+elab "#audit" : command => do
+  let env ← getEnv
+  let mut bad : Array Name := #[]
+  let library := libraryConstants env
+  let mut deps : NameMap (Array Name) := {}
+  let mut rows : Array String := #["| Result | Lean | Results from prior work used | Axioms |",
+    "| --- | --- | --- | --- |"]
+  for (label, n) in paperResults do
+    let axs ← liftCoreM <| collectAxioms n
+    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
+    let (uses, deps') := externalUses env library deps n
+    deps := deps'
+    let usesStr := if uses.isEmpty then "None" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let axStr := ", ".intercalate (axs.toList.map toString)
+    rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
+  for n in solutionResults ++ externalResults.map (·.2) do
+    let axs ← liftCoreM <| collectAxioms n
+    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
+  for c in library do
+    let axs ← liftCoreM <| collectAxioms c
+    if axs.any (!standardAxioms.contains ·) then bad := bad.push c
+  let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  let mut routes : Array String := #[]
+  for (label, n) in paperResults do
+    let labels ← docLabels env n
+    let uses := resultUses env library results n
+    routes := routes.push (s!"{label}\t{n}\t{",".intercalate labels.toList}\t" ++
+      ",".intercalate (uses.map toString).toList)
+  IO.FS.createDirAll ".lake"
+  IO.FS.writeFile routeFile ("\n".intercalate routes.toList ++ "\n")
+  logInfo ("\n".intercalate rows.toList ++
+    s!"\n\nChecked {library.size} declarations of the library: " ++
+    (if bad.isEmpty then "all use only the standard axioms." else "see the error."))
+  unless bad.isEmpty do
+    throwError m!"non-standard axioms used by: {bad}"
+
+end Audit
+
+#audit

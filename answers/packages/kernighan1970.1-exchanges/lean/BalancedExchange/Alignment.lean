@@ -11,16 +11,6 @@ variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V]
   {p q r : V → Option B} {A S T C X Y Z U W : Finset V} {i j : B} {u v : V}
   {L : Finset (Finset V)} {n : ℕ}
 
--- BEGIN BLOCK DEFINITIONS
-/-- Number of old blocks with at least one departing vertex. -/
-def changed (p q : V → B) : ℕ := #((univ.filter fun x => p x ≠ q x).image p)
-
-/-- Pairwise optimality quantifies over all balanced repartitions
-    changing at most two old blocks. -/
-def Pairwise (w : V → V → ℝ) (p : V → B) (n : ℕ) : Prop :=
-  ∀ q : V → B, Balanced q n → changed p q ≤ 2 → cut w p ≤ cut w q
--- END BLOCK DEFINITIONS
-
 omit [DecidableEq V] in
 theorem rename_cut {D : Type} [DecidableEq D] (w : V → V → ℝ) (x : V → D)
     (σ : Equiv.Perm D) : cut w (σ ∘ x) = cut w x := by

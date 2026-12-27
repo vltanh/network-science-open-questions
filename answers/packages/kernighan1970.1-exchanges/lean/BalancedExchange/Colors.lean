@@ -5,40 +5,6 @@ public import BalancedExchange.Splits
 @[expose] public section
 open Finset
 
--- BEGIN COLOR DEFINITIONS
-namespace BalancedExchange
-
-variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V]
-
-/-- The integer occupancy of a label in a set. -/
-def countAt (p : V → B) (S : Finset V) (i : B) : ℤ :=
-  ↑(#(S ∩ block p i))
-
-/-- The number of vertices that change label. -/
-def edits (p q : V → B) : ℕ := #(univ.filter fun x => p x ≠ q x)
-
-/-- Ordinary vertices in the exceptional block have label `none`.
-    All other blocks use labels of the form `some i`. -/
-def Equitable (p : V → Option B) (S : Finset V) : Prop :=
-  ∀ i j : B, countAt p S (some i) ≤ countAt p S (some j) + 1
-
-/-- Every ordinary block is full, and the special block has one reserved
-    place for the exceptional vertex. -/
-def Reserved (p : V → Option B) (n : ℕ) : Prop :=
-  #(block p none) + 1 = n ∧ ∀ i : B, #(block p (some i)) = n
-
-/-- The special block incurs a linear cost on its ordinary members. -/
-def objective [Fintype B] (L : Finset (Finset V)) (c : Finset V → ℝ)
-    (fee : V → ℝ) (p : V → Option B) : ℝ :=
-  (∑ v ∈ block p none, fee v) + energy L c p
-
-/-- Trade a member of the special block for a vertex outside it. -/
-def Trade (p q : V → Option B) (u v : V) : Prop :=
-  block q none = insert v ((block p none).erase u)
-
-end BalancedExchange
--- END COLOR DEFINITIONS
-
 namespace BalancedExchange
 
 variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V]

@@ -10,20 +10,6 @@ variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V] [Fintype B]
   {p q : V → B} {L C : Finset (Finset V)} {S T : Finset V} {i j : B} {u v : V}
   {c : Finset V → ℝ} {h : V → B → ℝ} {π : B → ℝ} {τ : Finset V → B → ℝ}
 
--- BEGIN METRIC DEFINITIONS
-/-- Finite metric on a set of vertices. -/
-def MetricMatrix (w : V → V → ℝ) : Prop :=
-  (∀ u v, w u v = w v u) ∧ (∀ u, w u u = 0) ∧ (∀ u v, u ≠ v → 0 < w u v) ∧
-    (∀ u v t, w u v ≤ w u t + w v t)
-
-/-- Strong triangle inequality restricted to distinct vertices. -/
-def StrongTriangle (w : V → V → ℝ) : Prop :=
-  ∀ u v t, u ≠ v → u ≠ t → v ≠ t → w u v ≤ max (w u t) (w v t)
-
-/-- A common off-diagonal shift. -/
-def lifted (w : V → V → ℝ) (D : ℝ) (u v : V) := if u = v then 0 else D + w u v
--- END METRIC DEFINITIONS
-
 variable {w : V → V → ℝ} {d : ℝ} {t : V} {n : ℕ}
 
 omit [Fintype V] in

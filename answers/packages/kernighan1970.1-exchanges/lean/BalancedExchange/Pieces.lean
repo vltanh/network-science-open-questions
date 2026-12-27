@@ -12,25 +12,6 @@ variable {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V] [Fintype B]
   {E : Type} [Fintype E] [DecidableEq E] {r : E → B} {n : ℕ}
   {w : V → V → ℝ} {z : V → E → ℝ} {k : E → E → ℝ} {a : V → ℝ}
 
--- BEGIN DELETION DEFINITIONS
-/-- The ordinary, crossing and exceptional entries of a symmetric matrix. -/
-def combined (w : V → V → ℝ) (z : V → E → ℝ) (k : E → E → ℝ) :
-    V ⊕ E → V ⊕ E → ℝ
-  | .inl u, .inl v => w u v
-  | .inl u, .inr e => z u e
-  | .inr e, .inl u => z u e
-  | .inr e, .inr d => k e d
-
-/-- The unary coefficient for each ordinary assignment under a fixed
-    placement of the exceptional vertices. -/
-def residualFee (a : V → ℝ) (z : V → E → ℝ) (r : E → B) (n : ℕ) (v : V) (i : B) : ℝ :=
-  -2 * ((n : ℝ) - #(block r i)) * a v - 2 * ∑ e ∈ block r i, z v e
-
-/-- Representatives of the feasible placements up to renaming the labels. -/
-def Covers (R : Finset (E → B)) (n : ℕ) : Prop :=
-  ∀ e : E → B, (∀ i, #(block e i) ≤ n) → ∃ r ∈ R, ∃ σ : Equiv.Perm B, e = σ ∘ r
--- END DELETION DEFINITIONS
-
 omit [DecidableEq V] [DecidableEq E] [Fintype B] in
 theorem joined_size (p : V → B) (r : E → B) (i : B) :
     #(block (Sum.elim p r) i) = #(block p i) + #(block r i) := by

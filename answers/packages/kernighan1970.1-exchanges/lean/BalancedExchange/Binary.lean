@@ -26,12 +26,6 @@ theorem square_range (p : V → B) (S : Finset V) :
     rw [← Finset.mul_sum, total, sq]
     exact mul_self_le_mul_self (Nat.cast_nonneg _) (Nat.cast_le.mpr (card_le_univ _))
 
-def bitsCost (L : Finset (Finset V)) (c : Finset V → ℕ) (h : V → B → ℕ) (p : V → B) : ℝ :=
-  loadCost L (fun S => c S) (fun v i => h v i) p
-
-def truncatedCost (L : Finset (Finset V)) (c : Finset V → ℕ) (h : V → B → ℕ) (p : V → B) : ℝ :=
-  bitsCost L (fun S => c S / 2) (fun v i => h v i / 2) p
-
 theorem integer_cost (L : Finset (Finset V)) (c : Finset V → ℕ) (h : V → B → ℕ)
     (p : V → B) : ∃ z : ℕ, bitsCost L c h p = z := by
   refine ⟨(∑ v, h v (p v)) + ∑ S ∈ L, c S * (∑ i, #(S ∩ block p i)^2), ?_⟩
