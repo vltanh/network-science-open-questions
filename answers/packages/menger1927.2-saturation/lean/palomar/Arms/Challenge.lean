@@ -84,7 +84,7 @@ namespace ArmsChallenge
 theorem relative {X : Type} [TopologicalSpace X] (A U : Set X) :
     rim A U = Subtype.val '' frontier ((Subtype.val : A → X) ⁻¹' U) := by sorry
 
-theorem maximal {X : Type} [TopologicalSpace X] [T1Space X] {p : X}
+theorem maximal {X : Type} [TopologicalSpace X] [T2Space X] {p : X}
     {o : Prop} {n : ℕ} {A : Fin n → Set X} (hn : 0 < n) (h : Family o p A) :
     Saturated o p A ↔ ∀ x, ∃ i, x ∈ A i := by sorry
 
