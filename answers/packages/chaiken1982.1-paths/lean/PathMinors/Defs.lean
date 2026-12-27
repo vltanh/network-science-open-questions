@@ -1,0 +1,95 @@
+module
+
+public import Mathlib.Data.Fintype.List
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+@[expose] public section
+open Finset Equiv
+open scoped Classical
+noncomputable section
+
+-- BEGIN SHARED DEFINITIONS
+namespace PathMinors
+
+variable {V R : Type} [CommRing R]
+
+/-- Terminal vertex of a walk, listing the vertices after its start. -/
+def finish : V → List V → V
+  | i, [] => i
+  | _, k :: l => finish k l
+
+/-- The product of successive arc weights. Missing arcs have weight zero. -/
+def cost (A : Matrix V V R) : V → List V → R
+  | _, [] => 1
+  | i, k :: l => A i k * cost A k l
+
+/-- A terminal list may contain its start exactly when its first step is marked. -/
+def rule (D : V → V → Prop) (i : V) : List V → Prop
+  | [] => True
+  | k :: l => (i ∈ k :: l ↔ D i k)
+
+/-- A return to the start gives a negative sign. -/
+def signed (A : Matrix V V R) (i : V) (l : List V) : R :=
+  if i ∈ l then -cost A i l else cost A i l
+
+/-- Marked arcs contribute their negative weight to the auxiliary columns. -/
+def edge (A : Matrix V V R) (D : V → V → Prop) (i j : V) : R :=
+  if i = j then 1 else if D i j then -A i j else 0
+
+variable [Fintype V]
+
+/-- A loop or a nontrivial cycle of marked arcs is forbidden. -/
+def Acyclic (D : V → V → Prop) : Prop :=
+  (∀ i, ¬ D i i) ∧ ∀ σ : Perm V, (∀ j, σ j ≠ j → D (σ j) j) → σ = 1
+
+/-- Lists ending at j with no repetitions after the initial vertex i.
+A single return to i is permitted. -/
+def words (i j : V) : Finset (List V) :=
+  ((univ : Finset {l : List V // l.Nodup}).image Subtype.val).filter (fun l => finish i l = j)
+
+/-- Vertices after the start in a simple directed path. -/
+def simple (i j : V) : Finset (List V) := (words i j).filter (fun l => i ∉ l)
+
+/-- Mason's finite path matrix, with the empty path on the diagonal. -/
+def paths (A : Matrix V V R) : Matrix V V R :=
+  Matrix.of fun i j => ∑ l ∈ simple i j, cost A i l
+
+/-- The columns are ordered by pairing each source x with its target τ x. -/
+def minor (P : Matrix V V R) (U : Finset V) (τ : Perm V) : R :=
+  (P.submatrix (fun x : U => x.val) (fun x : U => τ x.val)).det
+
+/-- Terminal lists at a target slot. -/
+def tips (D : V → V → Prop) (i j : V) : Finset (List V) := (words i j).filter (rule D i)
+
+/-- A target slot takes a terminal list. Other slots allow a stay or one marked arc. -/
+def choices (D : V → V → Prop) (U : Finset V) (τ σ : Perm V) (x : V) : Finset (List V) :=
+  if x ∈ U then tips D (σ x) (τ x) else if σ x = x ∨ D (σ x) x then {[]} else ∅
+
+/-- Contribution at one slot in a diagram. -/
+def localWeight (A : Matrix V V R) (U : Finset V) (σ : Perm V) (x : V) (l : List V) : R :=
+  if x ∈ U then signed A (σ x) l else if σ x = x then 1 else -A (σ x) x
+
+/-- Signed weight of all diagrams, using one row and one list per slot. -/
+def diagrams (A : Matrix V V R) (D : V → V → Prop) (U : Finset V) (τ : Perm V) : R :=
+  ∑ σ : Perm V, (Perm.sign σ : ℤ) *
+    ∑ l ∈ Fintype.piFinset (choices D U τ σ), ∏ x, localWeight A U σ x (l x)
+
+/-- Signed weight of the linkings encoded by the auxiliary arcs alone. -/
+def linking (A : Matrix V V R) (D : V → V → Prop) (U : Finset V) (τ : Perm V) : R :=
+  ∑ σ : Perm V, (Perm.sign σ : ℤ) * ∏ x,
+    if x ∈ U then (if σ x = τ x then 1 else 0) else edge A D (σ x) x
+
+/-- Repeated succession from each vertex lists all vertices exactly once before closing. -/
+def Circuit (f : Perm V) : Prop :=
+  ∀ i, Function.Bijective (fun k : Fin (Fintype.card V) => (⇑f)^[k.val] i) ∧
+    (⇑f)^[Fintype.card V] i = i
+
+/-- Weight w i lies on the arc from i to its successor. -/
+def cycle (f : Perm V) (w : V → R) : Matrix V V R :=
+  Matrix.of fun i j => if f i = j then w i else 0
+
+/-- The line obtained by removing the arc out of z. -/
+def cut (f : Perm V) (z : V) (i j : V) : Prop := i ≠ z ∧ f i = j
+
+end PathMinors
+-- END SHARED DEFINITIONS
