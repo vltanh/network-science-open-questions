@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.03in,vmargin=0.90in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,tikz}
+\definecolor{ink}{RGB}{24,49,76}
+\definecolor{teal}{RGB}{0,99,91}
+\definecolor{rust}{RGB}{157,57,30}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Prescribed polynomial factors in the growth of sub-Cayley trees}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.03}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\LARGE\bfseries\color{ink}
+Prescribed polynomial factors\\in the growth of sub-Cayley trees\par}
+\vspace{11pt}
+\noindent
+A rooted tree is \emph{sub-Cayley} if the descendants of every vertex
+$u$, including $u$ itself, form a tree that embeds in the whole tree
+with $u$ sent to the root. Let $c_n$ count the vertices at distance $n$
+from the root. Lawler and Sokal \cite[§5, p.~576]{ls} sought examples
+with $c_n\sim\mu^n n^{\gamma-1}$ for $\mu>1$ and $\gamma>1$.
+Their motivation was the tree of self-avoiding walks on a lattice.
+
+For every integer $q\ge2$ and all real $A>0$ and $\gamma>1$ we obtain
+a sub-Cayley tree of bounded degree with at least $q$ children at each
+vertex and
+\[
+                \lim_{n\to\infty}\frac{c_n}{q^n n^{\gamma-1}}=A .
+\]
+Taking $A=1$ gives the requested asymptotic formula. The construction uses words
+on a finite alphabet. The case $\gamma=2$ is particularly simple.
+Take a word on $q$ colours and mark at most one of
+its positions. At length $n$ the mark can be absent or in any of $n$
+places, so $c_n=q^n(n+1)$. The main issue for smaller exponents is how
+to thin the choices while retaining the descendant embeddings.
+
+\head{Deleting a suffix}
+Call a language \emph{factorial} if it contains the empty word $\varepsilon$ and is
+closed under deleting either end letter. Join each word $w$ to every
+allowed word $aw$ for single letters $a$. Each nonempty word has a
+unique parent obtained by deleting its first letter, so this gives a
+rooted tree with level equal to word length. It is countable and the
+alphabet size bounds the number of children.
+
+\begin{lemma}\label{lem:embedding}
+The tree of a factorial language is sub-Cayley. The embeddings can
+preserve and reflect the edges labelled by the prepended letters.
+\end{lemma}
+\begin{proof}
+The descendants of $u$ are precisely the allowed words $vu$. Deleting
+the suffix $u$ gives an allowed word $v$. This map is injective, sends
+$u$ to the empty word, and carries $vu\mapsto avu$ to $v\mapsto av$.
+Conversely every such edge between images lifts to that edge.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[scale=.90,every node/.style={font=\small},
+ ordinary/.style={line width=1.05pt,draw=teal},marked/.style={line width=1.05pt,draw=rust}]
+\node[ink] (r) at (0,2.3) {$\varepsilon$};
+\foreach \i/\x/\a in {0/-3/0,1/0/1,2/3/\star}
+  \node[ink] (c\i) at (\x,1.15) {$\a$};
+\draw[ordinary] (r) -- (c0) (r) -- (c1);
+\draw[marked] (r) -- (c2);
+\foreach \i/\x/\a in {0/-4/00,0/-3/10,1/-.55/01,1/.55/11,2/2.45/0\star,2/3.55/1\star}{
+  \node[ink] (v) at (\x,0) {$\a$};
+  \draw[ordinary] (c\i) -- (v);}
+\node[ink] (s) at (-2,0) {$\star 0$};
+\draw[marked] (c0) -- (s);
+\end{tikzpicture}
+
+\small\itshape Here the only edges prepending $\star$ start at $\varepsilon$ and $0$.\\
+Deleting the suffix $0$ sends $\star 0$ to $\star$ and $10$ to $1$.
+\end{center}
+
+\newpage
+\head{A prescribed excess over ordinary branching}
+Let $\N$ contain zero. Say that $c\colon\N\to\N$ is \emph{realized
+with $q$ ordinary letters} if some finite-alphabet factorial language
+has these level sizes and admits the same $q$ distinct letters as
+extensions on the left of every word. We include the sub-Cayley
+embeddings as part of a realization.
+
+\begin{theorem}\label{thm:marker}
+For $q\in\N$ let $b\colon\N\to\N$ satisfy $b_{n+1}\le q b_n$ for all $n$.
+There is a realization with $q$ ordinary letters of the sequence
+\[
+                     c_0=1,\qquad c_{n+1}=q c_n+b_n .
+\]
+\end{theorem}
+\begin{proof}
+Let $B$ be the alphabet of ordinary letters. Take $b_0$ further letters
+as markers and let $M_0$ consist of the one-letter words they form.
+Given $M_n$ of size $b_n$, choose any $b_{n+1}$ words from
+\[
+             M_n B=\{wa:w\in M_n,\ a\in B\}
+\]
+as $M_{n+1}$. There are $q b_n$ candidates since the final letter and
+the preceding word are uniquely determined. Every word in $M_n$
+starts with a marker followed by $n$ ordinary letters.
+
+Admit every ordinary word and every concatenation $vw$ of an ordinary
+word $v$ with a word $w$ in any $M_n$. Removing the first letter
+shortens the ordinary prefix or drops the marker. Removing the last
+letter from $w$ leaves a word in $M_{n-1}$ for $n\ge1$, or just the
+prefix $v$ when $n=0$. Hence the language is factorial, and
+Lemma~\ref{lem:embedding} gives the embeddings.
+
+All ordinary letters can be prepended. The words of length $n+1$
+starting with an ordinary letter therefore number $q c_n$. The remaining
+words are precisely $M_n$, which gives the recurrence.
+\end{proof}
+
+\begin{corollary}\label{cor:integral}
+Let $q\in\N$, $c_0=1$ and $c_n\in\N$. Put $b_n=c_{n+1}-q c_n$.
+If $0\le b_n$ and $b_{n+1}\le q b_n$ throughout, the sequence is
+realized with $q$ ordinary letters.
+\end{corollary}
+\begin{proof}
+The recurrence in Theorem~\ref{thm:marker} determines $c$ uniquely.
+\end{proof}
+
+For $q\ge1$ these conditions say exactly that $c_n/q^n$ is nondecreasing
+and concave, since its increments are $b_n/q^{n+1}$.
+
+\begin{corollary}\label{cor:linear}
+For each $q\in\N$, the sequence $q^n(n+1)$ is realized with $q$
+ordinary letters.
+\end{corollary}
+\begin{proof}
+In Theorem~\ref{thm:marker} take $b_n=q^{n+1}$. The stated formula
+satisfies the initial condition and the recurrence.
+\end{proof}
+
+\begin{lemma}\label{lem:product}
+If $c$ and $d$ are realized with $q$ and $r$ ordinary letters,
+respectively, then $(c_n d_n)$ is realized with $qr$ ordinary letters.
+\end{lemma}
+\begin{proof}
+Pair words of equal length letter by letter. Projection recovers
+both words, deletion acts on both tracks, and the ordinary letters
+can be paired arbitrarily. Apply Lemma~\ref{lem:embedding}.
+\end{proof}
+
+\newpage
+\head{Rounding the increments}
+Write $\Delta f(n)=f(n+1)-f(n)$. The freedom to specify $b_n$ allows
+rounding at an exponentially fine scale.
+
+\begin{theorem}\label{thm:round}
+Let $q\ge2$ be an integer and $f\colon\N\to\R$ have nonnegative,
+nonincreasing increments. There is a sequence $c$ realized with $q$
+ordinary letters such that for every $n$,
+\[
+ 0\le c_n-q^n\big(1+f(n)-f(0)\big)\le\frac{q^n-1}{q-1}.
+\]
+\end{theorem}
+\begin{proof}
+Choose $b_n=\lceil q^{n+1}\Delta f(n)\rceil$. Since
+$q^{n+2}\Delta f(n+1)\le q b_n$ and the latter is an integer, we
+have $b_{n+1}\le q b_n$. Apply Theorem~\ref{thm:marker} and let $E_n$
+be the difference in the display. Then $E_0=0$ and
+\[
+ E_{n+1}=q E_n+\big(b_n-q^{n+1}\Delta f(n)\big).
+\]
+The term in parentheses lies in $[0,1)$. The upper bound starts at
+zero and satisfies the same recurrence with this term replaced by
+one. Induction proves both inequalities.
+\end{proof}
+
+\begin{theorem}\label{thm:fractional}
+For every integer $q\ge2$ and real $A>0$, $0<\beta\le1$, there is
+a sequence $c$ realized with $q$ ordinary letters such that
+$c_n/(q^n n^\beta)\to A$.
+\end{theorem}
+\begin{proof}
+Set $f(n)=A n^\beta$. Monotonicity and the midpoint inequality
+$2f(n+1)\ge f(n)+f(n+2)$ follow from the increasing concave power
+function on the nonnegative reals. Theorem~\ref{thm:round} gives
+\[
+ A \ \le\ \frac{c_n}{q^n n^\beta}\ \le\
+    A+\frac{2}{n^\beta}\qquad (n\ge1),
+\]
+since $(q^n-1)/(q-1)\le q^n$. Both bounds tend to $A$.
+\end{proof}
+
+\begin{theorem}\label{thm:growth}
+For every integer $q\ge2$ and all real $A>0$ and $\gamma>1$, a
+finite-alphabet factorial language gives a sub-Cayley tree with $q$
+ordinary letters whose level sizes satisfy $c_n/(q^n n^{\gamma-1})\to A$.
+\end{theorem}
+\begin{proof}
+Set $m=\lceil\gamma-1\rceil-1$ and $\beta=\gamma-1-m$.
+Then $m\in\N$ and $0<\beta\le1$. Start with the realization in
+Theorem~\ref{thm:fractional}. By Corollary~\ref{cor:linear} with one
+ordinary letter, a track of length $n$ has $n+1$ choices.
+Lemma~\ref{lem:product} lets us add this track to a realization
+without changing $q$. If the current count is $d_n$ with exponent $x$,
+the effect on the quotient is
+\[
+ \frac{d_n(n+1)}{q^n n^{x+1}}
+    =\frac{d_n}{q^n n^x}\left(1+\frac1n\right)\qquad(n\ge1).
+\]
+Each track raises the exponent by one and preserves the limit.
+After $m$ such steps the exponent is $\gamma-1$.
+\end{proof}
+
+\newpage
+\head{An example and scope}
+With $q=2$ and $f(n)=\sqrt n$, the prescription uses two ordinary
+letters and two markers. The first levels are
+\[
+\begin{array}{c|rrrrrrrrr}
+ n   &0&1&2&3&4&5&6&7&8\\ \hline
+ b_n &2&2&3&5&8&14&26&47&88\\
+ c_n &1&4&10&23&51&110&234&494&1035
+\end{array}.
+\]
+For a deterministic choice, order the letters and take the first $b_n$
+eligible marked words in lexicographic order. A marked word need
+not extend to the right. The tree grows to the left, so those choices
+leave the two ordinary children at every vertex. Theorem~\ref{thm:round}
+gives $1+\sqrt n\le c_n/2^n\le 2+\sqrt n-2^{-n}$ and hence the
+exponent $\gamma=3/2$ with coefficient one.
+
+The same bound on rounding errors applies to slower growth. For
+example, $f(n)=\log(n+1)$ has nonnegative decreasing increments
+$\log(1+1/(n+1))$, so the same construction gives
+$c_n/q^n=\log(n+1)+O(1)$. For divergent $f$, the bounded error gives $c_n\sim q^n f(n)$.
+
+\topic{Prior work.}
+Lawler and Sokal \cite[Example 3]{ls} give sub-Cayley trees by
+forbidding arbitrary sets of factors. Our orientation amounts to
+reversing their words. Gerhold and Skeide \cite[Example 3.14 in the
+preprint]{gs} describe the word system of weakly increasing words.
+For two letters it has $n+1$ words of length $n$, giving another
+elementary way to obtain the linear factor by independent colouring.
+Theorem 5.7 of that preprint gives a sufficient condition for prescribed levels
+$d_n$ using
+$\lceil d_{n+1}^{1/(n+1)}\rceil\le\lfloor d_n^{1/n}\rfloor$.
+For $d_n\sim A q^n n^{\gamma-1}$ with integer $q$ and $\gamma>1$,
+the roots eventually lie strictly between $q$ and $q+1$, so this test
+fails. The increment test instead specifies a subset of marked
+continuations. Greenfeld \cite[§1]{g} constructs uniformly recurrent
+words with prescribed growth types, where comparison allows rescaling
+the length argument. Such comparison does not determine an exponent
+of $n$ multiplying an exponential.
+
+\topic{Limits.}
+The power construction covers
+all real $\gamma>1$ at integral $q\ge2$. It does not address lattice
+self-avoiding walks, prescribe a nonintegral exponential base, or
+determine a spectral gap.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{gs} M. Gerhold and M. Skeide.
+Subproduct systems and Cartesian systems. New results on factorial
+languages and their relations with other areas.
+\emph{J. Stoch. Anal.} \textbf{1}(4), article 5 (2020).
+\doi{10.31390/josa.1.4.05}.
+\href{https://arxiv.org/abs/1402.0198v2}{arXiv:1402.0198v2}.
+
+\bibitem{g} B. Greenfeld. Growth of monomial algebras, simple rings
+and free subalgebras. \emph{J. Algebra} \textbf{489}, 427–434 (2017).
+\doi{10.1016/j.jalgebra.2017.07.003}.
+\href{https://arxiv.org/abs/1706.09845v1}{arXiv:1706.09845v1}.
+
+\bibitem{ls} G. F. Lawler and A. D. Sokal.
+Bounds on the $L^2$ spectrum for Markov chains and Markov processes.
+A generalization of Cheeger's inequality.
+\emph{Trans. Amer. Math. Soc.} \textbf{309}, 557–580 (1988).
+\doi{10.1090/S0002-9947-1988-0930082-9}.
+\end{thebibliography}}
+\end{document}
