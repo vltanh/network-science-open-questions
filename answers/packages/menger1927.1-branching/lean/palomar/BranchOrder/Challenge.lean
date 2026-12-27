@@ -138,7 +138,7 @@ theorem component_rims {X : Type} [TopologicalSpace X] [T3Space X]
     (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n) (p : X) :
     LocallyConnectedSpace (connectedComponent p) := by sorry
 
-theorem transfer {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
+theorem transfer {X : Type} [TopologicalSpace X] [T3Space X]
     [SecondCountableTopology X]
     (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
     (p : X) (n : ℕ) (hp : At p n) (m : ℕ)
@@ -147,11 +147,17 @@ theorem transfer {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
         Nonempty (frontier U ↪ Fin m)) :
     n ≤ m := by sorry
 
-theorem extension {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
+theorem extension {X : Type} [TopologicalSpace X] [T3Space X]
     [SecondCountableTopology X]
     (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
-    (p : X) {O : Set X} (op : IsOpen O) (U : Set (connectedComponent p)) (ou : IsOpen U)
+    (C : Set X) (cuts : ∀ x ∉ C, ∃ D : Set X, IsClopen D ∧ C ⊆ D ∧ x ∉ D)
+    {O : Set X} (op : IsOpen O) (U : Set C) (ou : IsOpen U)
     (sub : U ⊆ Subtype.val ⁻¹' O) :
     ∃ V ⊆ O, IsOpen V ∧ Subtype.val ⁻¹' V = U ∧ frontier V = Subtype.val '' frontier U := by sorry
+
+theorem quasi {X : Type} [TopologicalSpace X] [T3Space X] [SecondCountableTopology X]
+    (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
+    (p : X) :
+    connectedComponent p = ⋂ D : {D : Set X // IsClopen D ∧ p ∈ D}, D.val := by sorry
 
 end BranchOrderChallenge
