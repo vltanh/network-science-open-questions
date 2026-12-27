@@ -1,0 +1,556 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.13in,vmargin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\linespread{1.08}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Paired columns and sharp bounds for balanced CONCOR}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\allowbreak{} #1}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf1}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+Paired columns and sharp bounds for balanced CONCOR\par}
+\vspace{9pt}
+
+\noindent
+Iterating Pearson correlations is a way to split a network into two
+classes. What guarantees that the iteration actually settles down?
+If a permutation pairs the columns of the first correlation matrix
+with their negatives, the orbit converges geometrically in every
+order. A sign limit occurs precisely when some finite iterate has
+the required strict signs. The proof controls the motion of a
+normalized matrix square by the rise in its frame potential.
+
+For a balanced split, even without paired columns, a signed
+correlation of at least $\frac{2\sqrt5-3}{11}$ in every position suffices
+for convergence to the split. This follows from a sharp universal
+one-step bound and a strict improvement after two steps at the
+endpoint. The general convergence question remains open.
+
+\head{1\quad The problem and the maps}
+
+For a real matrix $X$ with nonconstant columns, let $P(X)$ be the
+matrix of Pearson correlations between its columns. In the notation
+of Breiger, Boorman and Arabie \cite[p.~334]{BBA}, the rectangular
+input is $M_0$ and $M_{j+1}=P(M_j)$. Write $R_0=M_1$ and
+$R_t=M_{t+1}$. A correlation matrix is real positive semidefinite with
+unit diagonal. Its order is $n\ge1$. A nonconstant vector
+$s\in\{-1,1\}^n$ represents a split, with target $ss^\top$.
+The split is balanced if $\sum_i s_i=0$.
+The signed entries of $R$ are $s_i s_j R_{ij}$. Their minimum
+is one minus the maximum entrywise error from the target.
+
+Let $U(X)$ be the Gram matrix of the columns of $X$ divided by
+their respective norms. Thus $P(X)=U(HX)$ with
+$H=I-\one\one^\top/N$ for $N$ observations. Both maps require
+nonzero columns at the normalization step. When $R$ is a correlation
+matrix,
+\[
+ m_i=(R^2)_{ii}=\sum_k R_{ki}^2\in[1,n],
+ \qquad U(R)_{ij}=\frac{(R^2)_{ij}}{\sqrt{m_i m_j}} .
+\]
+Geometric convergence to $S$ means entrywise convergence with a
+common bound $|R_{t,ij}-S_{ij}|\le C\rho^t$ for $C\ge0$ and
+$0<\rho<1$. The constants may depend on the initial matrix.
+
+\topic{Scope}
+Sections 2 and 3 treat $U$ globally. Section 4 transfers the
+conclusions to $P$ on a class recognizable from $R_0$. Sections 5
+and 6 give a separate test for ordinary Pearson iteration. They
+assume a balanced target and use lower bounds on signed entries.
+
+\head{2\quad The ascent mechanism}
+
+Let $R=X^\top X$, choosing the rows of $X$ orthogonal with
+squared norms $\lambda_l$. Such a square factor follows by taking
+an orthogonal eigenbasis and scaling the rows by the square roots
+of the eigenvalues, with zero rows allowed. Put
+\[
+ z_{il}=X_{li}^2,\qquad F(R)=\tr R^2,\qquad
+ v_i=\sum_l z_{il}(\lambda_l-m_i)^2,\qquad V=\sum_i v_i .
+\]
+Then $\sum_l z_{il}=1$, $\sum_i z_{il}=\lambda_l$,
+$m_i=\sum_l z_{il}\lambda_l$ and
+$F=\sum_i m_i=\sum_l\lambda_l^2$. In particular $m_i$ is a
+weighted mean of eigenvalues. The choice of eigenbasis at one step
+places no restriction on later choices.
+
+\begin{lemma}\label{lem:ascent}
+For every correlation matrix,
+$2V\le n\big(F(U(R))-F(R)\big)$.
+\end{lemma}
+\begin{proof}
+Write $Y_{li}=\sqrt{\lambda_l/m_i}\,X_{li}$. Orthogonality of the
+rows gives $R^2=X^\top\diag(\lambda)X$, so $U(R)=Y^\top Y$.
+The squared Frobenius norms of $Y^\top Y$ and $YY^\top$ agree
+by cycling the trace. Keeping the diagonal terms of the latter gives
+\[
+ F(U(R))\ge\sum_l\Big(\sum_i Y_{li}^2\Big)^2
+ \ge 2\sum_{li}\lambda_l Y_{li}^2-\sum_l\lambda_l^2 .
+\]
+For each $i$,
+$\sum_l\lambda_l Y_{li}^2=m_i+v_i/m_i$.
+The increase is therefore at least $2\sum_i v_i/m_i\ge 2V/n$.
+\end{proof}
+
+\begin{lemma}\label{lem:motion}
+For all $i,j$ we have $\abs{U(R)_{ij}-R_{ij}}^2\le V$.
+\end{lemma}
+\begin{proof}
+The residual $(R^2)_{ij}-m_iR_{ij}$ is the inner product of
+$((\lambda_l-m_i)X_{li})_l$ with the unit column $X_{\cdot j}$.
+Its square is at most $v_i$. Interchanging $i,j$ bounds the
+corresponding square with $m_j$ by $v_j$. The geometric mean
+$\sqrt{m_i m_j}$ lies between the two masses, so the absolute
+residual at that mean cannot exceed the larger endpoint bound.
+Divide by the mean, which is at least one.
+\end{proof}
+
+\begin{theorem}\label{thm:stationary}
+A correlation matrix is fixed by $U$ if and only if
+\[
+                 R^2=\diag(m)R . \tag{1}
+\]
+\end{theorem}
+\begin{proof}
+At a fixed point Lemma~\ref{lem:ascent} forces every $v_i$ to
+vanish. Cauchy--Schwarz bounds the squared residual in (1) by
+$v_i$ as above. Conversely, symmetry in (1) gives $m_i=m_j$
+whenever $R_{ij}\ne0$. Substitution in the normalized square
+gives $U(R)=R$, including the zero entries.
+\end{proof}
+
+The frame potential has a familiar eigenvector condition at its
+critical points \cite[Proposition~4]{Frame}. The issue for the
+discrete map is how to obtain convergence to a single matrix.
+Squared motion alone need not give a finite total travel distance.
+
+\begin{lemma}\label{lem:deficit}
+Let $A_t$ be any sequence of correlation matrices of fixed order,
+with $F(A_t)\to T$. Choose spectral coordinates as above separately
+at each time. For some integer $N\ge0$,
+\[
+                    T-F(A_t)\le 2N V_t\qquad(t\ge N).
+\]
+\end{lemma}
+\begin{proof}
+If the assertion fails, for each $k$ choose $t_k\ge k$ such that
+$T-F(A_{t_k})>2kV_{t_k}$. The lists of masses and eigenvalues
+lie in $[0,n]^n$. On a common subsequence let $m_i\to a_i$ and
+$\lambda_l\to b_l$. Then $\sum_i a_i=T=\sum_l b_l^2$.
+The tangent inequality for a square gives, at any time,
+\[
+ T-F\le 2\Big(T-\sum_l b_l\lambda_l\Big)
+       =2\sum_{i,l}(a_i-b_l)z_{il}.
+\]
+For $a_i>b_l$, eventually along this subsequence
+$m_i-\lambda_l>(a_i-b_l)/2$. Hence
+\[
+ a_i-b_l\le \frac{4}{a_i-b_l}(m_i-\lambda_l)^2 .
+\]
+Finiteness gives one nonnegative constant $C$ in place of
+$4/(a_i-b_l)$ for all these pairs. The same bound is immediate
+when $a_i\le b_l$. Thus $T-F\le 2CV$ eventually along the
+subsequence, contradicting the choice once $k\ge C$.
+\end{proof}
+
+\begin{theorem}\label{thm:cosine}
+For any initial correlation matrix, iteration of $U$ converges
+geometrically to a correlation matrix satisfying (1).
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:ascent}, $F_t$ increases weakly to a limit
+$T\le n^2$. Put $G_t=T-F_t$. Lemma~\ref{lem:deficit} and the
+ascent estimate give
+\[
+ G_t\le 2N V_t\le K(G_t-G_{t+1}),\qquad
+ K=nN+1,\qquad t\ge N.
+\]
+In particular $G_{t+1}\le K G_t/(1+K)$ on this tail, since
+$G_{t+1}\le G_t$. Enlarging the prefactor covers the finite prefix.
+By Lemma~\ref{lem:motion}, each squared step is at most
+$V_t\le nG_t/2$. Summing the geometric tail of the absolute steps
+gives a geometric error bound for each entry. The limit has unit
+diagonal, so its column norms are positive and $U$ is continuous
+there. It is fixed, hence a correlation matrix by the Gram formula,
+and Theorem~\ref{thm:stationary} applies.
+\end{proof}
+
+\head{3\quad When the limit has prescribed signs}
+
+\begin{lemma}\label{lem:angle}
+Suppose $s_i s_jR_{ij}\ge d\ge0$ for all $i,j$. Then
+\[
+          s_i s_jU(R)_{ij}\ge\frac{2d}{1+d^2}.
+\]
+\end{lemma}
+\begin{proof}
+For $u,v\in[d,1]$,
+$(1+d^2)uv-d(u^2+v^2)=(u-dv)(v-du)\ge0$.
+Use $u=s_k s_i R_{ki}$ and $v=s_k s_jR_{kj}$, sum over $k$ and
+apply $m_i+m_j\ge 2\sqrt{m_i m_j}$.
+\end{proof}
+
+\begin{corollary}\label{cor:rate}
+If $0\le e\le1$ and every signed entry is at least $1-e$, then
+at time $t$ under $U$ every signed entry is at least $1-e^{2^t}$.
+\end{corollary}
+\begin{proof}
+In Lemma~\ref{lem:angle} the new error is at most
+$(1-d)^2/(1+d^2)\le (1-d)^2$. Iterate this inequality.
+\end{proof}
+
+\begin{theorem}\label{thm:test}
+For any sign vector $s$, the $U$ orbit converges geometrically to
+$ss^\top$ if and only if at some finite time all signed entries
+are strictly positive.
+\end{theorem}
+\begin{proof}
+Necessity follows from entrywise convergence on a finite index set.
+For sufficiency take the minimum signed entry at the indicated time
+and apply Corollary~\ref{cor:rate} with $e<1$. This identifies
+the limit from Theorem~\ref{thm:cosine}.
+\end{proof}
+
+\head{4\quad Pearson iteration on paired inputs}
+
+Call a matrix centered if all its column sums vanish. A permutation
+$p$ pairs a matrix $R$ if $R_{k,p(i)}=-R_{ki}$ for all $k,i$.
+This condition allows repeated columns.
+
+\begin{theorem}\label{thm:centered}
+Suppose $R_0$ is a correlation matrix and every $P$ iterate is
+centered. Then all steps have positive denominators and the orbit
+converges geometrically to a centered correlation matrix satisfying
+(1) and fixed by $P$.
+\end{theorem}
+\begin{proof}
+Centering acts as the identity at each step, so the orbit coincides
+with the $U$ orbit. The column norms are at least one.
+Theorem~\ref{thm:cosine} gives the limit, which retains zero column
+sums by finite summation. Theorem~\ref{thm:stationary} gives the
+fixed point property.
+\end{proof}
+
+\begin{theorem}\label{thm:paired}
+Take any real rectangular input with nonconstant columns. If a
+permutation $p$ pairs $R_0=P(M_0)$, every Pearson step is defined.
+The orbit converges geometrically to a correlation matrix paired
+by $p$, satisfying (1) and fixed by $P$.
+\end{theorem}
+\begin{proof}
+In a symmetric paired matrix, row sums vanish by reindexing with
+$p$, and thus so do column sums. The map $U$ preserves pairing
+because opposite columns have equal norm. By induction every
+Pearson iterate is paired and agrees with its cosine counterpart.
+Apply Theorem~\ref{thm:centered} and pass the pairing identities to
+the limit.
+\end{proof}
+
+\begin{theorem}\label{thm:pairedSign}
+Under the same pairing hypothesis, geometric convergence to
+$ss^\top$ holds if and only if at some finite Pearson iterate
+all signed entries for $s$ are strictly positive.
+\end{theorem}
+\begin{proof}
+The orbits agree by persistence of the pairing. Apply
+Theorem~\ref{thm:test}.
+\end{proof}
+
+\begin{corollary}\label{cor:blocks}
+For such a limit, $s_{p(i)}=-s_i$ for every $i$ and
+$\sum_i s_i=0$.
+\end{corollary}
+\begin{proof}
+Pairing persists under normalization and in the limit, giving
+$s_i s_{p(i)}=-s_i^2$. Cancel $s_i$ and sum over $i$.
+\end{proof}
+
+\begin{corollary}\label{cor:pairedRate}
+If the signed entries of the paired $R_0$ are at least $1-e$,
+$0\le e\le1$, then at time $t$ they are at least $1-e^{2^t}$.
+\end{corollary}
+\begin{proof}
+Use persistence of pairing and Corollary~\ref{cor:rate}.
+\end{proof}
+
+\begin{proposition}\label{prop:exception}
+Let $A$ be the Gram matrix of the positive and negative coordinate
+vectors in any dimension at least two. Then $A$ is valid as input, admits pairing and
+satisfies $P(A)=A$. No sign vector has outer product $A$.
+\end{proposition}
+\begin{proof}
+Flip the sign on each axis to obtain a pairing. Column sums are
+zero and $A^2=2A$, with diagonal entries of $A^2$ equal to two.
+Columns on distinct axes have inner product zero.
+\end{proof}
+
+Thus a finite strict test certifies a split. Failure to find one by
+a chosen stopping time does not decide whether a future iterate
+will pass it.
+
+\head{5\quad A sharp bound for balanced signs}
+
+Fix $s$ with $\sum_i s_i=0$. For vectors $x,y$ set
+\[
+ [x,y]_s=\ip{x}{y}-\ip{s}{x}\ip{s}{y}/n .
+\]
+This is the inner product after projection perpendicular to $s$.
+The following estimate accounts for the loss under projection.
+Its strict part will matter at the boundary of the convergence test.
+
+\begin{lemma}\label{lem:box}
+Suppose $x,y\in[d,1]^n$, $0\le d<1$, $0\le r\le1$, and
+\[
+ r(1+d^2)\le 2d,\qquad
+ r(11d^2+2d+3)\le 7d^2+10d-1 .
+\]
+Then
+\[
+         2[x,y]_s\ge r\big([x,x]_s+[y,y]_s\big). \tag{2}
+\]
+For $r=d>0$, (2) is strict if either some $k$ satisfies
+$x_k,y_k>d$, or there are $i,j$ with $s_i=-s_j$ and
+$x_i=y_j=1$.
+\end{lemma}
+\begin{proof}
+Put $q=1-d$. At one coordinate write $x,y$ temporarily for its
+two values. Define nonnegative weights
+\[
+ p=(x-d)(y-d),\quad t=(1-x)(1-y),\quad w=q^2-p-t .
+\]
+Indeed $w=(1-x)(y-d)+(1-y)(x-d)$. Put
+\[
+ B=2d-r(1+d^2),\qquad L=2(1-r)d^2,\qquad H=2(1-r).
+\]
+The elementary interpolation inequality is
+\[
+ q^2\{2xy-r(x^2+y^2)\}\ge Bw+Lt+Hp .
+\]
+Subtracting the right side leaves
+$rq^2((x-d)(1-x)+(y-d)(1-y))$. Write $W,T,P_+$ for the sums of
+$w,t,p$, respectively, and $A=\ip{s}{x}$, $D=\ip{s}{y}$ for
+the original vectors. Because $p-t=q(x+y-1-d)$ and $\sum_i s_i=0$,
+\[
+ z=q|A+D|
+   =\Big|\sum_i s_i(p_i-t_i)\Big|
+   =\Big|\sum_i s_i(w_i+2p_i)\Big|.
+\]
+Consequently $z\le P_++T\le nq^2$ and $z\le W+2P_+$. Averaging
+the first and last bounds gives $z\le nq^2/2+P_+$, whence
+$z^2\le nq^2(z/2+P_+)$.
+
+Set $u=\max(0,z-2P_+)$. Both $W$ and $T$ are at least $u$.
+The hypotheses imply $B\ge0$ and $B+L\ge(1-r)q^2/4$. Hence
+\[
+ \begin{aligned}
+ BW+LT+HP_+
+ &\ge (B+L)u+HP_+\\
+ &\ge (1-r)q^2(z/4+P_+/2)
+ \ge (1-r)z^2/(2n).
+ \end{aligned}
+\]
+After summing the interpolation inequality and canceling $q^2$,
+the lower bound on the unprojected expression is
+$(1-r)(A+D)^2/(2n)$. The projection subtracts
+$(2AD-r(A^2+D^2))/n$, at most this amount, proving (2).
+
+If $r=d>0$, then $B>0$ and $H>(1-r)q^2$. A common coordinate
+above $d$ gives $P_+>0$ and strictness. Otherwise $P_+=0$.
+If $x_i=y_j=1$ at opposite signs, $w_i+2p_i$ and $w_j+2p_j$
+are both positive. Cancellation in the last sum for $z$ gives
+$z<W$, so $W>u$. The term $B(W-u)$ gives strictness here as well.
+\end{proof}
+
+Define
+\[
+ a(d)=\frac{2d}{1+d^2},\qquad
+ b(d)=\frac{7d^2+10d-1}{11d^2+2d+3},\qquad
+ f(d)=\min\{a(d),b(d)\}.
+\]
+
+\begin{theorem}\label{thm:balancedStep}
+Let $R$ be any correlation matrix. If all signed entries are
+at least $d$, with $0<d\le1$ and $7d^2+10d\ge1$, then $P(R)$
+is defined and all its signed entries are at least $f(d)$.
+\end{theorem}
+\begin{proof}
+Each column has entries of both signs, so it has positive centered
+norm. If $d=1$ the matrix is $ss^\top$, centered, and
+Lemma~\ref{lem:angle} applies. Otherwise fix columns $i,j$ and put
+$x_k=s_k s_iR_{ki}$, $y_k=s_k s_jR_{kj}$. Then
+\[
+       s_i s_jP(R)_{ij}
+       =\frac{[x,y]_s}{\sqrt{[x,x]_s[y,y]_s}} .
+\]
+Here $r=f(d)$ lies in $[0,1]$ and satisfies both conditions in
+Lemma~\ref{lem:box}. Apply (2) and the arithmetic and geometric
+mean inequality.
+\end{proof}
+
+\begin{theorem}\label{thm:sharp}
+For each $0<d\le1$, an order-four correlation matrix with balanced
+signs and signed entries at least $d$ has a well-defined Pearson
+step with a signed entry exactly $f(d)$.
+\end{theorem}
+\begin{proof}
+Take $s=(1,1,-1,-1)^\top$ and $c=(1,-1,-1,1)^\top$. Consider
+\[
+ R_A=\frac{1+d}{2}ss^\top+\frac{1-d}{2}cc^\top,
+ \qquad R_B=dss^\top+(1-d)I .
+\]
+These convex combinations are correlation matrices, with signed
+entries in $\{d,1\}$ and nonconstant columns. The first two
+columns of $R_A$ have centered inner product $4d$ and squared
+centered norms $2(1+d^2)$. For $R_B$ the corresponding quantities
+are $2d+2d^2-(1-d)^2/4$ and $1+3d^2-(1-d)^2/4$.
+The resulting correlations are $a(d)$ and $b(d)$. Choose the
+matrix attaining the smaller value.
+\end{proof}
+
+The lower bound and the examples establish sharpness across all
+orders together when $7d^2+10d\ge1$. Below this range the example
+with $b(d)<0$ reverses a sign. The optimal value at a given larger
+order may differ.
+
+\begin{corollary}\label{cor:obstruction}
+For every $0<d\le1$ with $11d^2+6d<1$ there is a valid
+order-four correlation matrix with balanced signs and signed entries
+at least $d$ whose Pearson step has a signed entry below $d$.
+\end{corollary}
+\begin{proof}
+Use $R_B=dss^\top+(1-d)I$ with $s=(1,1,-1,-1)^\top$.
+Centering its first two columns subtracts $(1-d)^2/4$ from their
+inner product and squared norms, so the new signed entry is $b(d)$.
+Now
+\[
+ b(d)-d=\frac{(1-d)(11d^2+6d-1)}{11d^2+2d+3}<0 .
+\]
+\end{proof}
+
+\head{6\quad A basin including the endpoint}
+
+The obstruction concerns improvement in one step. It does not
+preclude eventual convergence. Write
+$d_*=(2\sqrt5-3)/11$, the positive root of $11d^2+6d=1$.
+
+\begin{theorem}\label{thm:basin}
+If every signed entry of $R_0$ is at least $d$ for some
+$d_*<d\le1$, Pearson iteration is defined at all times and
+converges geometrically to $ss^\top$.
+\end{theorem}
+\begin{proof}
+Take $k=(11d^2+6d-1)/32$. Then $0<k<1$ and $k\le d$. For every
+$d\le x\le1$,
+\[
+ a(x)-x=\frac{x(1-x)(1+x)}{1+x^2}\ge k(1-x),\qquad
+ b(x)-x=\frac{(1-x)(11x^2+6x-1)}{11x^2+2x+3}\ge k(1-x).
+\]
+For the second inequality the denominator is at most $16$.
+Also $7x^2+10x\ge11x^2+6x$.
+Theorem~\ref{thm:balancedStep} therefore propagates the signed
+lower bounds $1-(1-d)(1-k)^t$ by induction. Since a signed
+entry is at most one, the error is bounded by $(1-d)(1-k)^t$.
+\end{proof}
+
+\begin{theorem}\label{thm:boundary}
+For $d_*\le d<1$, suppose the signed entries of $R_0$ are at least
+$d$. After two Pearson steps every signed entry is strictly above
+$d$. The orbit is well defined and converges geometrically to
+$ss^\top$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:balancedStep} gives the weak bound $d$ at the
+first iterate since $f(d)\ge d$. Use Lemma~\ref{lem:box} with
+$r=d$. For columns $i,j$ of opposite signs the signed columns
+$x,y$ have $x_i=y_j=1$ by the unit diagonal. Hence their new signed
+entry is strictly above $d$.
+The same argument applies on the second step to every opposite-sign
+pair. For $i,j$ of the same sign take an index $k$ of the opposite
+sign. At the first iterate both signed entries in row $k$ of
+these columns are strictly above $d$. This is the other strict case
+of (2). The minimum after two steps exceeds $d$, so
+Theorem~\ref{thm:basin} applies to the tail. A larger prefactor
+covers the initial steps.
+\end{proof}
+
+\head{7\quad Relation to the convergence question}
+
+Chen \cite[Section~3.2]{Chen} describes the convergence problem
+and the difficulty of proving a limit. The preprints
+\cite[Theorem~5 and Corollary~7]{Three}
+and \cite[Theorem~1]{Four} give global convergence in orders three
+and four on the legal domain, with a sign limit almost everywhere
+in correlation coordinates. Those results include starts for which
+the entire trajectory need not be centered.
+
+Kruskal's manuscript \cite{K} proposes a local test for a prescribed
+split. Alhajj Hassan \cite[Theorems~1.1 and 1.2]{Local} gives
+counterexamples to its one-step estimate and proves local quadratic
+convergence for both balanced and unbalanced splits. For balanced
+signs that sufficient maximum error is strictly below
+$3-\sqrt5\approx0.764$. The bound here includes errors up to
+$1-d_*\approx0.866$. It covers the balanced convergence range of
+the original proposed test as well. Sharpness concerns
+an individual Pearson step. The exact basin remains undetermined.
+
+For an unrestricted orbit the subtracted column means can change
+the frame potential argument. A possible approach is to control the
+cumulative effect of these means away from a prescribed sign pattern.
+A concrete next question is whether every legal trajectory whose
+column means tend to zero has summable motion. Even a convergence
+theorem would still leave the size and description of the exceptional
+sets in general orders to determine.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{BBA} R. L. Breiger, S. A. Boorman and P. Arabie.
+An algorithm for clustering relational data with applications to
+social network analysis and comparison with multidimensional scaling.
+\emph{Journal of Mathematical Psychology} 12 (1975), 328--383.
+\doi{10.1016/0022-2496(75)90028-0}.
+
+\bibitem{Chen} C.-H. Chen.
+\href{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A12n11.pdf}{Generalized association plots:
+information visualization via iteratively generated correlation matrices}.
+\emph{Statistica Sinica} 12 (2002), 7--29.
+
+\bibitem{K} J. B. Kruskal.
+\href{https://web.osu.cz/~Zusmanovich/files/kruskal/Binder1.pdf}{A theorem about CONCOR}.
+Bell Laboratories manuscript, 21 September 1977.
+
+\bibitem{Three} I. Alhajj Hassan.
+Fixed points, stability, basin geometry, and global convergence of
+the $3\times3$ correlation map. \arxiv{2608.03404v2} (2026).
+
+\bibitem{Four} C. Cheng, T.-L. Chen, T.-H. Tsai, S.-Y. Huang,
+C.-H. Chen, H.-P. Huang and I.-P. Tu.
+Global convergence of the Pearson correlation map in order four.
+\arxiv{2612.30911v1} (2026).
+
+\bibitem{Local} I. Alhajj Hassan.
+Local quadratic convergence of iterated correlation matrices:
+bounds and counterexamples. \arxiv{2610.24592v1} (2026).
+
+\bibitem{Frame} D. G. Mixon, T. Needham, C. Shonkwiler and S. Villar.
+Three proofs of the Benedetto--Fickus theorem.
+\arxiv{2112.02916v1} (2021).
+\end{thebibliography}
+\endgroup
+\end{document}
