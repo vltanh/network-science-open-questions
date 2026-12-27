@@ -1,6 +1,6 @@
 module
 
-public import Tetrix.Grid
+public import Tetrix.Limit
 
 public section
 open Set Function Topology
@@ -55,5 +55,15 @@ theorem grid {n : ℕ} (R C : Fin n → Set Point)
     (cd : ∀ i j, i ≠ j → Disjoint (C i) (C j))
     (hit : ∀ i j, (R i ∩ C j).Nonempty) : n ≤ 10 := by
   exact Tetrix.grid R C rows cols rd cd hit
+
+theorem assemble {X : Type} [MetricSpace X] [CompactSpace X] (r : ℕ → X → X)
+    (g : ℕ → X → Point) (δ : ℕ → ℝ) (near : ∀ x, Filter.Tendsto (fun m => r m x) Filter.atTop (𝓝 x))
+    (cont : ∀ m, Continuous (g m)) (img : ∀ m x, g m x ∈ tetrahedron)
+    (pos : ∀ m, 0 < δ m ∧ δ m ≤ 1)
+    (sep : ∀ m x y, radius m ≤ dist (r m x) (r m y) → δ m ≤ dist (g m x) (g m y))
+    (inc : ∀ j m, j ≤ m → ∀ x, dist (g (m+1) x) (g m x) ≤ radius (m+3) * δ j) :
+    ∃ f : X → Point, Topology.IsEmbedding f ∧ (∀ x, f x ∈ tetrahedron) ∧
+      TendstoUniformly g f Filter.atTop := by
+  exact Tetrix.assemble r g δ near cont img pos sep inc
 
 end TetrixChallenge

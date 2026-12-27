@@ -9,6 +9,7 @@ import all Tetrix.Address
 import all Tetrix.Cells
 import all Tetrix.Defs
 import all Tetrix.Grid
+import all Tetrix.Limit
 import all Tetrix.Ports
 import all Tetrix.Prefix
 import all Tetrix.Refinement
@@ -22,16 +23,17 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("prop:construction", ``Tetrix.construction),
-   ("lem:diameter", ``Tetrix.locate),
-   ("lem:coding", ``Tetrix.coding),
-   ("lem:coherent", ``Tetrix.coherent),
-   ("lem:comparison", ``Tetrix.compare),
-   ("lem:prefix", ``Tetrix.finitePrefix),
-   ("lem:compact", ``Tetrix.compactColoring),
-   ("thm:criterion", ``Tetrix.criterion),
-   ("lem:overlap", ``Tetrix.overlap),
-   ("thm:grid", ``Tetrix.grid)]
+  [("Proposition 1", ``Tetrix.construction),
+   ("Lemma 2", ``Tetrix.locate),
+   ("Lemma 3", ``Tetrix.coding),
+   ("Lemma 4", ``Tetrix.coherent),
+   ("Lemma 5", ``Tetrix.compare),
+   ("Lemma 6", ``Tetrix.finitePrefix),
+   ("Lemma 7", ``Tetrix.compactColoring),
+   ("Theorem 8", ``Tetrix.criterion),
+   ("Lemma 9", ``Tetrix.overlap),
+   ("Theorem 10", ``Tetrix.grid),
+   ("Lemma 11", ``Tetrix.assemble)]
 
 meta def solutionResults : List Name :=
   [``TetrixChallenge.construction,
@@ -43,7 +45,8 @@ meta def solutionResults : List Name :=
    ``TetrixChallenge.compactColoring,
    ``TetrixChallenge.criterion,
    ``TetrixChallenge.overlap,
-   ``TetrixChallenge.grid]
+   ``TetrixChallenge.grid,
+   ``TetrixChallenge.assemble]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
