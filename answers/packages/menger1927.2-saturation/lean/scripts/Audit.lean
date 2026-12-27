@@ -9,15 +9,19 @@ import all Arms.Arcs
 import all Arms.Bands
 import all Arms.Chambers
 import all Arms.Cover
+import all Arms.Cuts
 import all Arms.Defs
 import all Arms.Dense
+import all Arms.Gates
 import all Arms.Links
 import all Arms.Match
 import all Arms.Minimum
+import all Arms.Preserve
 import all Arms.Separation
 import all Arms.Sides
 import all Arms.Solution
 import all Arms.Trace
+import all Arms.Trim
 
 open Lean Elab Command
 
@@ -35,7 +39,11 @@ meta def paperResults : List (String × Name) :=
    ("lem:enlarge", ``Arms.enlarge),
    ("lem:separation", ``Arms.separation),
    ("thm:chambers", ``Arms.chambers),
-   ("thm:local", ``Arms.localSaturation)]
+   ("thm:local", ``Arms.localSaturation),
+   ("lem:reserve", ``Arms.reserve),
+   ("lem:preserve", ``Arms.preserve),
+   ("lem:trim", ``Arms.trim),
+   ("cor:chains", ``Arms.fromChains)]
 
 meta def solutionResults : List Name :=
   [``ArmsChallenge.relative,
@@ -47,7 +55,11 @@ meta def solutionResults : List Name :=
    ``ArmsChallenge.enlarge,
    ``ArmsChallenge.separation,
    ``ArmsChallenge.chambers,
-   ``ArmsChallenge.localSaturation]
+   ``ArmsChallenge.localSaturation,
+   ``ArmsChallenge.reserve,
+   ``ArmsChallenge.preserve,
+   ``ArmsChallenge.trim,
+   ``ArmsChallenge.fromChains]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

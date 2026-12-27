@@ -1,6 +1,6 @@
 module
 
-public import Arms.Chambers
+public import Arms.Trim
 
 public section
 open Set Function Topology
@@ -62,5 +62,33 @@ theorem localSaturation {X : Type} [MetricSpace X] [SecondCountableTopology X]
     [LocallyConnectedSpace X] {p : X} {n : ℕ} (hn : 0 < n) (h : At False p n) :
     ∃ B : Fin n → Set X, Saturated False p B := by
   exact Arms.localSaturation hn h
+
+theorem reserve {X : Type} [TopologicalSpace X] {p : X} {E F : Set X}
+    (n : ℕ) (e : E ∈ 𝓝 p) (sub : F ⊆ E) {m : ℕ} (f : Few F m) :
+    ∃ D ∈ 𝓝 p, Reserved p n E F D := by
+  exact Arms.reserve n e sub f
+
+theorem preserve {X : Type} [TopologicalSpace X] {p : X}
+    {n : ℕ} {E J : Fin n → Set X} {D : Set X} {a : Fin n → X}
+    (cov : ∀ i, IsClosed (E i) ∧ IsClosed (J i) ∧ E i ∪ J i = univ ∧ p ∉ J i)
+    (sep : ∀ i j, i ≠ j → Disjoint (E i ∩ J i) (E j ∩ J j))
+    (res : ∀ i, Reserved p n (E i) (E i ∩ J i) D)
+    (out : ∀ i j, a i ∈ J j)
+    (C : Fin n → Set X) (link : ∀ i, IsPreconnected (C i) ∧ a i ∈ C i ∧ (C i ∩ D).Nonempty)
+    (dis : ∀ i j, i ≠ j → Disjoint (C i) (C j))
+    (T : Finset X) (small : T.card < n) (L R : Set X) (cut : Split p univ T L R) :
+    ∃ i, a i ∉ R := by
+  exact Arms.preserve cov sep res out C link dis T small L R cut
+
+theorem trim {X : Type} [TopologicalSpace X] [LocallyConnectedSpace X]
+    {p : X} {V : ℕ → Set X} (h : Chain p V) :
+    ∃ A ⊆ insert p (⋃ j, V j), Endpoint p A := by
+  exact Arms.trim h
+
+theorem fromChains {X : Type} [MetricSpace X] [LocallyConnectedSpace X] {p : X}
+    (o : Prop) {n : ℕ} (hn : 2 ≤ n) {V : Fin n → ℕ → Set X}
+    (h : ∀ i, Chain p (V i)) (d : ∀ i j, i ≠ j → Disjoint (⋃ k, V i k) (⋃ k, V j k)) :
+    ∃ B : Fin n → Set X, Saturated o p B := by
+  exact Arms.fromChains o hn h d
 
 end ArmsChallenge
