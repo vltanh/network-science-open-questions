@@ -11,9 +11,13 @@ from trade import improve, nearby, swap_gain
 from partition import cut, dimensions, groups, residual_fees, result
 
 
-def solve(w, start, limit=None):
+def solve(w, start, limit=None, stable=False):
     k, n = dimensions(w, start)
-    found = find_deletion(w, limit)
+
+    def uncovered(removed):
+        return swap_gain(w, start, k, {start[v] for v in removed})[1]
+
+    found = find_deletion(w, limit, uncovered if stable else None)
     if found is None:
         return None
     deleted, tree = found
@@ -51,16 +55,21 @@ def solve(w, start, limit=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, help="maximum permitted deletion size")
-    parser.add_argument("--short", action="store_true", help="use the single-exception radius")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--short", action="store_true", help="use the single-exception radius")
+    mode.add_argument("--stable", action="store_true",
+                      help="require swap stability on the exception-free blocks")
     args = parser.parse_args()
     data = json.load(sys.stdin)
     w, start = data["weights"], data["labels"]
     if args.short:
+        if args.limit is not None:
+            parser.error("--short uses its own deletion limit of one")
         answer = improve(w, start)
     else:
-        answer = solve(w, start, args.limit)
+        answer = solve(w, start, args.limit, args.stable)
     if answer is None:
-        raise SystemExit("No four-point deletion set within the requested limit")
+        raise SystemExit("No deletion set meets the requested conditions")
     print(json.dumps(answer, sort_keys=True))
 
 

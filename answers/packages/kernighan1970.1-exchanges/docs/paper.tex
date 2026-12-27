@@ -48,6 +48,11 @@ Both bounds are attained together for every $k\ge3$, $n\ge2$, even
 with metric costs. A quadratic search constructs such an interchange.
 For a bounded set of exceptions, prices on a hierarchy give certificates
 of global optimality indexed by partitions of the exceptional set.
+For $k\ge3$, $n\ge2$ and at most $d\ge2$ exceptions, the worst-case
+distance from a pairwise optimum to a strict improvement, when one
+exists, has order $\min(kn,dn^2)$ in vertices
+and $\min(k,dn^2)$ in blocks. The lower bounds hold even for metrics
+that become ultrametric on deleting the exceptions.
 
 \head{1\quad Which moves suffice?}
 Kernighan and Lin \cite[pp.~292, 295, 303]{KL} ask how to identify
@@ -1216,7 +1221,293 @@ since $A\le sn-d$ and $s\le d$. The trades and label assignment give
 a polynomial reconstruction once the target and deletion set are known.
 \end{proof}
 
-\head{10\quad Scope and evidence}
+\topic{Finding a set that guarantees proximity}
+For a fixed incumbent, a smallest four-point deletion set need not
+leave swap stability on its exception-free blocks. To minimize the
+size subject to both requirements, continue the branching search in
+Section~8 whenever the hierarchy test succeeds but stability fails.
+If a swap of $u,v$ between exception-free blocks is profitable, branch
+on adding $u$ or $v$ to the deletion set. Every feasible extension
+must hit one of these two blocks, since the swap gain at $x$ is fixed.
+At this stage all further deletions preserve the four-point property.
+Replacing a newly chosen vertex in the hit block by the corresponding
+swap endpoint therefore preserves feasibility and size, or decreases
+size. The branching factor stays at most four. Computing a best swap
+in the permitted blocks takes $O(N^2)$ arithmetic operations. Thus
+recognition still takes $O(4^dN^2)$ work, with $d$ measured subject
+to both requirements.
+
+\head{10\quad Why several exceptions cost a factor of $n$}
+
+With one exception, choosing a single new companion and releasing
+another can suffice. With two, an improvement may require a change in
+whether the exceptions occupy the same block. This can release a whole
+block of ordinary vertices at once. The next construction turns that
+change into a simultaneous constraint on many nested sets.
+
+Here $d$ is an \emph{upper bound} on the number of exceptions.
+For fixed $k,n,d$, call an instance \emph{distant} if it has metric
+costs, deletion of at most $d$ vertices leaves an ultrametric, and it
+has a balanced pairwise optimum $x$ admitting a strict improvement,
+with every balanced improvement $y$ satisfying
+\begin{equation}\label{eq:far}
+\begin{gathered}
+ C_w(x)-C_w(y)=1,\qquad
+ 48\,\ed(x,y)\ge\min(kn,dn^2),\\
+ 48\,\touch(x,y)\ge\min(k,dn^2).
+\end{gathered}
+\end{equation}
+The constant will come from rounding integer parameters. It is not
+asserted to be optimal.
+
+\topic{Enforcing a pattern with exceptional edges}
+Write $\delta_x(u,v)=\one_{\{x(u)=x(v)\}}$. An exceptional score is
+a constant plus a real linear combination of indicators with at
+least one exceptional endpoint per pair. Equivalently, it is a symmetric
+cut plus a constant with all ordinary edge costs zero, since the
+ordered cut of an edge of weight $-\alpha/2$ equals
+$\alpha\delta_x(u,v)-\alpha$. Write
+$H(x)=\sum_{S\in\LaF}Q_{x|_V}(S)$ for a hierarchy on the ordinary
+vertices $V$.
+
+\begin{lemma}\label{lem:edge-score}
+For any exceptional score $F$ and hierarchy $\LaF$, there are
+symmetric costs giving $C_w(x)=H(x)+F(x)+a$ for some constant $a$
+on all balanced assignments. Ordinary costs have representation
+\eqref{eq:rep} with zero offsets and unit coefficients, are four-point
+and satisfy the strong triangle test.
+\end{lemma}
+\begin{proof}
+Give each ordinary pair weight minus the number of common clusters.
+Each $S$ contributes $Q_{x|_V}(S)-|S|^2$ to the cut, regardless of
+the ordinary block sizes. Add the exceptional score using the edge
+formula above. Lemmas~\ref{lem:quartet} and~\ref{lem:flat} give both
+tests.
+\end{proof}
+
+\begin{lemma}\label{lem:force}
+Suppose exceptional scores $P,b$ have values in
+$\{0\}\cup[1,\infty)$ and $\{0,1\}$ respectively. Call an assignment
+valid when $P=0$. Suppose a balanced valid $x$ has $b(x)=0$ and
+minimizes $H$ among balanced valid assignments with $b=0$. Suppose
+there exists a balanced valid assignment with $b=1$. There are
+symmetric costs with the ordinary representation and tests above
+admitting a strict improvement on $x$. Every balanced improvement
+gains one, is valid, has $b=1$ and minimizes $H$ among balanced valid
+assignments with $b=1$.
+\end{lemma}
+\begin{proof}
+Let $H_0=H(x)$ and $H_*$ be the minimum at validity and $b=1$,
+which exists by finiteness. Set
+\[
+ \eta=H_*-H_0+1,\qquad M=H_0+|\eta|+1,\qquad F=MP-\eta b.
+\]
+Use Lemma~\ref{lem:edge-score}. Ignoring the constant, an invalid
+assignment costs at least $M-|\eta|>H_0$. At validity and $b=1$
+the minimum is $H_0-1$. Since $H$ is integer valued, only its
+minimizers in this class improve. The sign of $\eta$ is immaterial.
+\end{proof}
+
+\begin{lemma}\label{lem:fill}
+Suppose symmetric costs have the ordinary representation above.
+In a balanced global optimum let $U$ contain all labels used by
+exceptions. If $S\in\LaF$ has size $(k-|U|)j$ for an integer
+$j\ge0$ and avoids all labels
+in $U$, every label outside $U$ occurs $j$ times on $S$.
+\end{lemma}
+\begin{proof}
+Pool $U$. By Lemma~\ref{lem:pool-equity} the remaining loads differ by
+at most one. When there are remaining labels their average is $j$.
+\end{proof}
+
+\begin{lemma}\label{lem:pair-cycle}
+For $n=2$, $k,d\ge3$, a distant instance exists.
+\end{lemma}
+\begin{proof}
+Put $t=\min(k,d)$. Start with blocks $\{e_i,v_i\}$ for $i$ modulo $t$,
+where only the $e_i$ are exceptional. Other blocks are ordinary pairs.
+Forbid every companion of $e_i$ except $v_i$ and $v_{i+1}$ by summing
+indicators of forbidden incidences into $P$. Use the empty hierarchy
+and $b=\delta_x(e_0,v_1)$. Matching every $e_i$ forward is valid.
+By Lemma~\ref{lem:force}, an improvement must match $e_0$ forward,
+forcing $e_1$ forward, and so on. Each of these $t$ old pairs splits,
+so at least $t$ labels are touched and at least $t$ vertices move.
+This gives pairwise optimality and \eqref{eq:far}, since both minima
+are at most $4t$. Apply Lemma~\ref{lem:metric}. The shift preserves
+both tests and all balanced cut differences by the constant-offset
+calculation in Lemma~\ref{lem:cost}.
+\end{proof}
+
+\topic{Linking the exceptional pairs}
+Fix $n\ge3$, $q,m\ge1$ and $k=2q+m$. Use indices $i$ modulo $q$.
+The exceptions are pairs $A_i,B_i$. The ordinary vertices are disjoint
+sets $X_i$ of size $n-1$, single vertices $b_i$, sets $F_i$ of
+size $n-2$, and $m$ rows $R_r$ of size $n$. The initial assignment
+$x$ has the following blocks, each with its own label.
+\[
+ \{A_i\}\cup X_i,\qquad \{B_i,b_i\}\cup F_{i-1},\qquad R_r .
+\]
+A pair is merged if $A_i,B_i$ share a label. Require the following
+conditions for validity.
+\begin{itemize}
+\item Exceptions in distinct pairs have distinct labels.
+\item Ordinary companions of $A_i$ belong to $X_i\cup F_i$.
+No vertex of $X_i$ accompanies $B_i$.
+\item Each exception in an unmerged pair retains all its initial
+ordinary companions.
+\end{itemize}
+The assignment $x$ is valid. A balanced valid assignment merging
+every pair uses blocks
+$\{A_i,B_i\}\cup F_i$, $X_i\cup\{b_i\}$ and $R_r$.
+
+\begin{lemma}\label{lem:conditional}
+For exceptions $e,f$ and an ordinary vertex $v$, the implication
+$x(e)\ne x(f)\Rightarrow x(v)=x(e)$ can be enforced by an exceptional
+score vanishing when true and at least one otherwise.
+\end{lemma}
+\begin{proof}
+Use
+\[
+ 1-\delta_x(v,e)+\delta_x(v,f)-\delta_x(e,f).
+\]
+If $e,f$ share a label the terms cancel. Otherwise the score is zero
+when $v$ accompanies $e$, and one or two when it does not.
+\end{proof}
+
+\begin{lemma}\label{lem:cascade}
+In a balanced valid assignment a single merger forces every pair to
+merge.
+\end{lemma}
+\begin{proof}
+A merged pair $i$ has $n-2$ ordinary companions, all in $F_i$. Hence
+it takes all of $F_i$. This nonempty set cannot accompany $B_{i+1}$
+when $q>1$, forcing pair $i+1$ to merge. Iterate around the cycle.
+For $q=1$ the initial merger suffices.
+\end{proof}
+
+\begin{theorem}\label{thm:link}
+Suppose in each cluster of a hierarchy the initial row loads
+$|S\cap R_r|$ differ by at most one. There are symmetric costs,
+four-point and satisfying the strong triangle test on ordinary
+vertices, admitting an improvement on $x$. Every balanced improvement
+gains one, is valid and merges every pair. In such an improvement,
+if a cluster avoids all $F_i$ and has size $(m+q)j$ for an integer
+$j\ge0$, its load is zero on every merged label and $j$ on each other
+label.
+\end{theorem}
+\begin{proof}
+Sum indicators of forbidden incidences and the scores of
+Lemma~\ref{lem:conditional} for the retention conditions to obtain
+$P$. Take $b=\delta(A_0,B_0)$. By Lemma~\ref{lem:cascade} every
+valid balanced assignment with $b=0$ has precisely the initial
+exceptional blocks up to labels. In each cluster the sum of the
+remaining loads is fixed. The initial row loads minimize their
+square sum, so $x$ minimizes $H$ in this class. The merged assignment
+above witnesses feasibility for $b=1$.
+
+Apply Lemma~\ref{lem:force}. Every improvement merges all pairs
+and attains the global minimum, since all improvements have the same
+gain. The $q$ merged labels use only the $F_i$ among ordinary vertices.
+Apply Lemma~\ref{lem:fill} with these labels pooled.
+\end{proof}
+
+\topic{Consecutive deficient rows}
+Number rows modulo $m$. Totally order the $qn$ vertices of
+$\bigcup_i (X_i\cup\{b_i\})$, and order the vertices of each row.
+Let $2p\le m$ and write
+\[
+ D_j=\{(j-1)p,\ldots,jp-1\}\pmod m,\qquad j\ge1 .
+\]
+Take the first $qj+p$ vertices in the total order and the first
+$j-\one_{D_j}(r)$ vertices of each $R_r$ to form $S_j$, for
+$j\le n$, $qj+p\le qn$. The sets are nested since no row length
+decreases. Consecutive deficient sets $D_j,D_{j+1}$ are disjoint.
+
+\begin{lemma}\label{lem:level-size}
+Each such $S_j$ has size $(m+q)j$.
+\end{lemma}
+\begin{proof}
+The $p$ residues in $D_j$ are distinct. The rows contribute
+$mj-p$ vertices in total, disjoint from the $qj+p$ others.
+\end{proof}
+
+\begin{lemma}\label{lem:row-exit}
+Suppose $S_1,\ldots,S_{h+1}$ are defined and an assignment has
+load zero on the labels of the $A_i$ and $j$ on every other label in each
+$S_j$. For $1\le j\le h$, every row $r\in D_j$ has a vertex in
+$S_{j+1}\diff S_j$ whose label differs from its initial label.
+\end{lemma}
+\begin{proof}
+Such a row contributes $(j+1)-(j-1)=2$ vertices to the difference.
+Subtracting the loads shows that each final label occurs at most once
+in the difference.
+\end{proof}
+
+\begin{theorem}\label{thm:layers}
+For $q,m,p,h\ge1$, $n\ge3$, $2p\le m$, $h<n$ and
+$q(h+1)+p\le qn$, symmetric costs exist with the ordinary four-point
+and strong triangle properties for which $x$ is pairwise optimal and
+admits improvement. Every balanced improvement $y$ gains one and
+satisfies
+\[
+ \ed(x,y)\ge hp,\qquad \touch(x,y)\ge 2q+\min(m,hp).
+\]
+\end{theorem}
+\begin{proof}
+Use the chain $S_1,\ldots,S_{h+1}$ in Theorem~\ref{thm:link}.
+Row loads at each level differ by at most one, and
+Lemma~\ref{lem:level-size} gives exactly the sizes required for the
+conclusion on final loads. No $F_i$ meets the chain. By
+Lemma~\ref{lem:row-exit} there are at least $p$ edits in each of $h$
+disjoint differences. The rows covered by $D_1,\ldots,D_h$ include
+the first $\min(m,hp)$ residues. Each initial exceptional block splits
+as well, since $A_i$ loses $X_i$ and $B_i$ loses $b_i$.
+Thus at least $2q+1\ge3$ labels are touched. This proves pairwise
+optimality even with unrestricted repartition of a pair.
+\end{proof}
+
+For these chain instances $H_*=(m+q)\sum_{j=1}^{h+1}j^2$. Indeed,
+each difference starting from $S_0=\varnothing$ can distribute one
+vertex to each free label. The remaining places can be filled arbitrarily
+with the remaining ordinary vertices outside the $F_i$. Thus the
+edge weights can be computed directly.
+
+\begin{theorem}[Uniform lower bound]\label{thm:order}
+For every $k\ge3$, $n\ge2$, $d\ge2$, a distant instance exists.
+\end{theorem}
+\begin{proof}
+For $k=3$ use Theorem~\ref{thm:sharp-radius}. The same construction
+works for $n=d=2$, when the two minima in \eqref{eq:far} are at most
+eight. The remaining cases with $n=2$ follow by
+Lemma~\ref{lem:pair-cycle}.
+
+For $k\ge4$, $n\ge3$ choose
+\[
+\begin{aligned}
+ q&=\min(\fl{d/2},\fl{k/4}), &m&=k-2q,\\
+ h&=\fl{(n-1)/2}, &p&=\min(\fl{m/2},qh).
+\end{aligned}
+\]
+They are positive, $2q\le d$, and $q(h+1)+p\le q(2h+1)\le qn$.
+Apply Theorem~\ref{thm:layers}. To estimate the width, note that
+$m\ge k/2$, so $\fl{m/2}\ge m/3\ge k/6$. Also $h\ge n/4$ and
+$q\ge\min(d/3,k/7)$. As $h\ge1$, this gives
+\[
+ 12p\ge\min(k,dn),\qquad 48hp\ge\min(kn,dn^2).
+\]
+The touched labels number at least $\min(k,hp)$, sufficient for the
+second bound as well. In each construction requiring a metric shift,
+use Lemma~\ref{lem:metric} and the constant-offset identity of
+Lemma~\ref{lem:cost}. The ordinary tests persist.
+\end{proof}
+
+Together with Theorem~\ref{thm:proximity}, this determines the
+worst-case orders of the nearest improvement in both measures.
+Indeed $\ed\le kn$ and $\touch\le\min(k,\ed)$, so the upper bounds
+$\min(kn,dn^2)$ and $\min(k,dn^2)$ hold simultaneously. The lower
+bound applies even when the only cheaper solutions are global optima.
+
+\head{11\quad Scope and evidence}
 
 The accompanying Lean development treats the numbered mathematical
 statements over finite types and exact costs. The running time arguments,
@@ -1225,7 +1516,11 @@ The executable checks compare gains with direct cuts, prescribed trades
 with all feasible completions on small examples, and quartet deletion
 with exhaustive tests. The staircase checks include permutations moving
 the exceptional label. The price checker is exercised on valid and
-deliberately altered certificates.
+deliberately altered certificates. Linked-pair instances are checked
+by direct enumeration of repartitions of each pair of blocks and,
+at small sizes, by unrestricted optimization with all relabelings
+of every improving partition. The metric examples use doubled integer
+weights, so an ordered gain of one appears as two.
 
 \begin{thebibliography}{99}
 \small

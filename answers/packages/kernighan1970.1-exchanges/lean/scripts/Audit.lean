@@ -5,39 +5,60 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all BalancedExchange.Advance
 import all BalancedExchange.Alignment
 import all BalancedExchange.Allocation
 import all BalancedExchange.ArcSum
 import all BalancedExchange.Balance
+import all BalancedExchange.Bands
 import all BalancedExchange.Bicolor
 import all BalancedExchange.Binary
 import all BalancedExchange.BlankSet
 import all BalancedExchange.Bridge
 import all BalancedExchange.Charge
 import all BalancedExchange.Circuits
+import all BalancedExchange.Clients
 import all BalancedExchange.Colors
+import all BalancedExchange.Conditions
 import all BalancedExchange.Cost
 import all BalancedExchange.Defs
 import all BalancedExchange.Departures
 import all BalancedExchange.Distance
+import all BalancedExchange.Distant
+import all BalancedExchange.EdgeScore
 import all BalancedExchange.Equity
+import all BalancedExchange.Fill
+import all BalancedExchange.Force
 import all BalancedExchange.Forced
+import all BalancedExchange.ForcedRows
 import all BalancedExchange.Fork
 import all BalancedExchange.Gates
 import all BalancedExchange.Grouping
+import all BalancedExchange.Incidences
 import all BalancedExchange.Insertion
 import all BalancedExchange.Laminar
 import all BalancedExchange.LayerMove
+import all BalancedExchange.LayerScore
+import all BalancedExchange.Layouts
 import all BalancedExchange.LevelCost
+import all BalancedExchange.LevelSize
+import all BalancedExchange.LinkedPairs
 import all BalancedExchange.Marginal
 import all BalancedExchange.Matching
+import all BalancedExchange.MergedLoads
 import all BalancedExchange.Metric
 import all BalancedExchange.Middle
+import all BalancedExchange.Nested
 import all BalancedExchange.Network
+import all BalancedExchange.Obligations
 import all BalancedExchange.Occupancy
 import all BalancedExchange.Optimal
+import all BalancedExchange.Order
+import all BalancedExchange.PairCycle
 import all BalancedExchange.PairRadius
+import all BalancedExchange.PairRules
 import all BalancedExchange.Pairing
+import all BalancedExchange.Pairs
 import all BalancedExchange.PatchBound
 import all BalancedExchange.Patches
 import all BalancedExchange.Paths
@@ -58,8 +79,11 @@ import all BalancedExchange.Rates
 import all BalancedExchange.Realize
 import all BalancedExchange.Regions
 import all BalancedExchange.Removal
+import all BalancedExchange.RenameVertices
 import all BalancedExchange.Rotation
 import all BalancedExchange.Routing
+import all BalancedExchange.RowMinimum
+import all BalancedExchange.RowMoves
 import all BalancedExchange.SharpGap
 import all BalancedExchange.SharpRadius
 import all BalancedExchange.Shift
@@ -69,6 +93,7 @@ import all BalancedExchange.Slots
 import all BalancedExchange.Solution
 import all BalancedExchange.Special
 import all BalancedExchange.Splits
+import all BalancedExchange.Spread
 import all BalancedExchange.Stability
 import all BalancedExchange.StairPrice
 import all BalancedExchange.Stairs
@@ -134,7 +159,18 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 46", ``BalancedExchange.pool_cost),
    ("Lemma 47", ``BalancedExchange.pool_equity),
    ("Lemma 48", ``BalancedExchange.replace_blanks),
-   ("Theorem 49", ``BalancedExchange.proximity)]
+   ("Theorem 49", ``BalancedExchange.proximity),
+   ("Lemma 50", ``BalancedExchange.realize_score),
+   ("Lemma 51", ``BalancedExchange.force_best),
+   ("Lemma 52", ``BalancedExchange.optimal_fill),
+   ("Lemma 53", ``BalancedExchange.pair_cycle),
+   ("Lemma 54", ``BalancedExchange.owner_condition),
+   ("Lemma 55", ``BalancedExchange.cascade),
+   ("Theorem 56", ``BalancedExchange.linked_pairs),
+   ("Lemma 57", ``BalancedExchange.level_size),
+   ("Lemma 58", ``BalancedExchange.row_exit),
+   ("Theorem 59", ``BalancedExchange.forced_rows),
+   ("Theorem 60", ``BalancedExchange.sharp_order)]
 
 meta def solutionResults : List Name :=
   [``BalancedExchangeChallenge.four_of_rep,
@@ -166,7 +202,8 @@ meta def solutionResults : List Name :=
    ``BalancedExchangeChallenge.residual_difference,
    ``BalancedExchangeChallenge.grouped_price,
    ``BalancedExchangeChallenge.global_certificate,
-   ``BalancedExchangeChallenge.proximity]
+   ``BalancedExchangeChallenge.proximity,
+   ``BalancedExchangeChallenge.sharp_order]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -22,9 +22,13 @@ The coefficient is attained with zero-one off-diagonal costs.
 
 With one arbitrary vertex, ordinary vertices may share its label,
 represented by none. Starting with equitable full colors, every
-prescribed trade has an equitable realization within n + 1 edits. The lower bound permits every relabeling.
+prescribed trade has an equitable realization within n + 1 edits.
+The lower bound permits every relabeling.
 For a set of exceptional vertices, prices certify optimality separately
-for each feasible grouping. The arithmetic uses exact real costs.
+for each feasible grouping. With at most d exceptions, each balanced
+target can be matched or bettered within d * n^2 edits starting from
+swap stability on the exception-free blocks. For d ≥ 2 metric examples
+show the order is sharp up to saturation. Costs are real numbers.
 -/
 
 @[expose] public section
@@ -198,6 +202,26 @@ def residualFee (a : V → ℝ) (z : V → E → ℝ) (r : E → B) (n : ℕ) (v
 /-- Representatives of the feasible placements up to renaming the labels. -/
 def Covers (R : Finset (E → B)) (n : ℕ) : Prop :=
   ∀ e : E → B, (∀ i, #(block e i) ≤ n) → ∃ r ∈ R, ∃ σ : Equiv.Perm B, e = σ ∘ r
+
+/-- A pairwise optimum with a better balanced target. Every strict
+    improvement has a prescribed gain and quantitative lower bounds
+    both on the edit distance and on the number of old labels touched. -/
+def Distant {X B : Type} [DecidableEq B] [Fintype X] [Fintype B]
+    (w : X → X → ℝ) (x : X → B) (n d : ℕ) : Prop :=
+  Balanced x n ∧ Pairwise w x n ∧
+    (∃ y : X → B, Balanced y n ∧ cut w y < cut w x) ∧
+    ∀ y : X → B, Balanced y n → cut w y < cut w x →
+      cut w x - cut w y = 1 ∧
+      min (Fintype.card B * n) (d*n^2) ≤ 48 * edits x y ∧
+      min (Fintype.card B) (d*n^2) ≤ 48 * changed x y
+
+/-- A metric example with at most d exceptions leaving an ultrametric. -/
+def FarExample (k n d : ℕ) : Prop :=
+  ∃ (V E B : Type) (_ : Fintype V) (_ : Fintype E) (_ : Fintype B)
+    (_ : DecidableEq B) (w : V ⊕ E → V ⊕ E → ℝ) (x : V ⊕ E → B),
+    Fintype.card B = k ∧ Fintype.card E ≤ d ∧ MetricMatrix w ∧
+    FourPoint (fun u v : V => w (.inl u) (.inl v)) ∧
+    StrongTriangle (fun u v : V => w (.inl u) (.inl v)) ∧ Distant w x n d
 
 end BalancedExchange
 -- END SHARED DEFINITIONS
@@ -395,5 +419,13 @@ theorem proximity (sym : ∀ u v, w u v = w v u) (four : FourPoint w)
       cut (combined w z k) x ≤ cut (combined w z k) (exchange x (.inl u) (.inl v))) :
     ∃ t, Balanced t n ∧ cut (combined w z k) t ≤ cut (combined w z k) y ∧
       edits x t ≤ Fintype.card E * n^2 := by sorry
+
+end BalancedExchangeChallenge
+
+namespace BalancedExchangeChallenge
+
+variable {k n d : ℕ}
+
+theorem sharp_order (hk : 3 ≤ k) (hn : 2 ≤ n) (hd : 2 ≤ d) : FarExample k n d := by sorry
 
 end BalancedExchangeChallenge

@@ -1,6 +1,6 @@
 module
 
-public import BalancedExchange.Proximity
+public import BalancedExchange.Order
 
 public section
 open Finset
@@ -227,5 +227,14 @@ theorem proximity (sym : ∀ u v, w u v = w v u) (four : FourPoint w)
     ∃ t, Balanced t n ∧ cut (combined w z k) t ≤ cut (combined w z k) y ∧
       edits x t ≤ Fintype.card E * n^2 := by
   exact BalancedExchange.proximity sym four hx hy stable
+
+end BalancedExchangeChallenge
+
+namespace BalancedExchangeChallenge
+
+variable {k n d : ℕ}
+
+theorem sharp_order (hk : 3 ≤ k) (hn : 2 ≤ n) (hd : 2 ≤ d) : FarExample k n d := by
+  exact BalancedExchange.sharp_order hk hn hd
 
 end BalancedExchangeChallenge

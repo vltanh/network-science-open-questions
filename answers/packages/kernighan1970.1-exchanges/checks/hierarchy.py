@@ -114,8 +114,8 @@ def analyze(w, vertices):
     return Hierarchy(vertices, offset, _clusters(points, edges, baseline))
 
 
-def find_deletion(w, limit=None):
-    """Return a minimum exceptional set within the limit, or None."""
+def find_deletion(w, limit=None, uncovered=None):
+    """Minimize deletions, optionally covering every profitable swap by a touched block."""
     validate(w)
     size = len(w)
     if limit is None:
@@ -129,7 +129,12 @@ def find_deletion(w, limit=None):
             removed = stack.pop()
             result = analyze(w, (v for v in range(size) if v not in removed))
             if isinstance(result, Hierarchy):
-                return tuple(sorted(removed)), result
+                # Further deletions preserve the hierarchy. For an uncovered swap,
+                # it suffices to choose its endpoint as representative of either block.
+                pair = uncovered(removed) if uncovered is not None else None
+                if pair is None:
+                    return tuple(sorted(removed)), result
+                result = pair
             if len(removed) < budget:
                 stack.extend(removed | {v} for v in result)
         return None
