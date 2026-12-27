@@ -33,22 +33,22 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:relative", ``Arms.relative),
-   ("thm:maximal", ``Arms.maximal),
-   ("thm:extend", ``Arms.extend),
-   ("cor:fan", ``Arms.fromFan),
-   ("prop:singleton", ``Arms.singleton),
-   ("lem:bridge", ``Arms.bridge),
-   ("lem:enlarge", ``Arms.enlarge),
-   ("lem:separation", ``Arms.separation),
-   ("thm:chambers", ``Arms.chambers),
-   ("thm:local", ``Arms.localSaturation),
-   ("lem:reserve", ``Arms.reserve),
-   ("lem:preserve", ``Arms.preserve),
-   ("lem:trim", ``Arms.trim),
-   ("cor:chains", ``Arms.fromChains),
-   ("lem:access", ``Arms.access),
-   ("cor:tubes", ``Arms.fromTubes)]
+  [("Lemma 1", ``Arms.relative),
+   ("Theorem 2", ``Arms.maximal),
+   ("Theorem 3", ``Arms.extend),
+   ("Corollary 4", ``Arms.fromFan),
+   ("Proposition 5", ``Arms.singleton),
+   ("Lemma 6", ``Arms.bridge),
+   ("Lemma 7", ``Arms.enlarge),
+   ("Lemma 8", ``Arms.separation),
+   ("Theorem 9", ``Arms.chambers),
+   ("Theorem 10", ``Arms.localSaturation),
+   ("Lemma 11", ``Arms.reserve),
+   ("Lemma 12", ``Arms.preserve),
+   ("Lemma 13", ``Arms.trim),
+   ("Corollary 14", ``Arms.fromChains),
+   ("Lemma 15", ``Arms.access),
+   ("Corollary 16", ``Arms.fromTubes)]
 
 meta def solutionResults : List Name :=
   [``ArmsChallenge.relative,
