@@ -1,6 +1,6 @@
 module
 
-public import BranchOrder.Local
+public import BranchOrder.Transfer
 
 @[expose] public section
 open Set Function Topology

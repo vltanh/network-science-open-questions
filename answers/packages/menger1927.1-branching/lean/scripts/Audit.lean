@@ -11,12 +11,15 @@ import all BranchOrder.Components
 import all BranchOrder.Defs
 import all BranchOrder.Fans
 import all BranchOrder.Local
+import all BranchOrder.Priority
 import all BranchOrder.Product
 import all BranchOrder.Realize
+import all BranchOrder.Restricted
 import all BranchOrder.Selection
 import all BranchOrder.Solution
 import all BranchOrder.Spokes
 import all BranchOrder.Traces
+import all BranchOrder.Transfer
 
 open Lean Elab Command
 
@@ -28,6 +31,9 @@ meta def paperResults : List (String × Name) :=
   [("lem:cover", ``BranchOrder.components),
    ("lem:point", ``BranchOrder.point_bound),
    ("thm:local", ``BranchOrder.finite_rims),
+   ("thm:component", ``BranchOrder.component_rims),
+   ("thm:extension", ``BranchOrder.extension),
+   ("thm:transfer", ``BranchOrder.transfer),
    ("thm:product", ``BranchOrder.product_rims),
    ("lem:plane", ``BranchOrder.plane),
    ("lem:traces", ``BranchOrder.traces),
@@ -46,7 +52,10 @@ meta def solutionResults : List Name :=
    ``BranchOrderChallenge.bouquet_profile,
    ``BranchOrderChallenge.fan_equiv,
    ``BranchOrderChallenge.realize,
-   ``BranchOrderChallenge.counterexample]
+   ``BranchOrderChallenge.counterexample,
+   ``BranchOrderChallenge.component_rims,
+   ``BranchOrderChallenge.transfer,
+   ``BranchOrderChallenge.extension]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

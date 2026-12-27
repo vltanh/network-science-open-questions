@@ -64,4 +64,27 @@ theorem counterexample (n : ℕ) :
         ∀ x : X, ∀ k : ℕ, 0 < k → ¬ HasFan x k := by
   exact BranchOrder.counterexample n
 
+theorem component_rims {X : Type} [TopologicalSpace X] [T3Space X]
+    (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n) (p : X) :
+    LocallyConnectedSpace (connectedComponent p) := by
+  exact BranchOrder.component_rims h p
+
+theorem transfer {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
+    [SecondCountableTopology X]
+    (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
+    (p : X) (n : ℕ) (hp : At p n) (m : ℕ)
+    (small : ∀ O ∈ 𝓝 (⟨p, mem_connectedComponent⟩ : connectedComponent p),
+      ∃ U ⊆ O, IsOpen U ∧ (⟨p, mem_connectedComponent⟩ : connectedComponent p) ∈ U ∧
+        Nonempty (frontier U ↪ Fin m)) :
+    n ≤ m := by
+  exact BranchOrder.transfer h p n hp m small
+
+theorem extension {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
+    [SecondCountableTopology X]
+    (h : ∀ p : X, ∀ O ∈ 𝓝 p, ∃ U ∈ 𝓝 p, U ⊆ O ∧ ∃ n, Few (frontier U) n)
+    (p : X) {O : Set X} (op : IsOpen O) (U : Set (connectedComponent p)) (ou : IsOpen U)
+    (sub : U ⊆ Subtype.val ⁻¹' O) :
+    ∃ V ⊆ O, IsOpen V ∧ Subtype.val ⁻¹' V = U ∧ frontier V = Subtype.val '' frontier U := by
+  exact BranchOrder.extension h p op U ou sub
+
 end BranchOrderChallenge
