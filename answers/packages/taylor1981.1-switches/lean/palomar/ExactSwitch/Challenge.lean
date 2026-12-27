@@ -118,4 +118,7 @@ theorem tightConnected {V : Type} [Fintype V] [DecidableEq V] {G H : Graph V}
     (hd : degree G = degree H) (hu : ∀ i, degree G i ≤ k + 1) :
     Walk false k G H := by sorry
 
+theorem smallMultigraph {G H : Graph (Fin 3)} (g : Valid false G) (h : Valid false H)
+    (eq : degree G = degree H) : G = H := by sorry
+
 end ExactSwitchChallenge
