@@ -1,0 +1,2343 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.04in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{17,54,73}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\newcommand{\paper}[2]{%
+  \hypersetup{pdftitle={#1}}
+  \noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+  \vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+  \vspace{9pt}\noindent{\Large\bfseries\color{ink}#1\par}\vspace{8pt}
+  \noindent #2\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\MP}{\operatorname{MP}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\defect}{\mathcal D}
+\begin{document}
+
+\paper{Perfect matchings in spectral expanders}{%
+For a symmetric stochastic edge matrix $P$ of even order $N$,
+assume a fixed absolute spectral gap, zero diagonal and maximum
+entry $\beta$ sufficiently small. The ratio $C(x,z)$ of the
+perfect matching sum after deleting $x,z$ to the original sum
+satisfies
+\[
+ |\log C(x,z)|=O(\beta(1+\log(N\beta))),\qquad
+ \mathbb E|C(x,z)-1|=O(\beta)
+\]
+for every coupling of uniform vertices with $x\ne z$.
+Both orders are sharp for simple regular graphs. In particular
+a regular spectral expander of any growing degree $d$ has
+near-perfect to perfect ratio
+$(1+O(1/d))N^2/(2d)$.
+For prescribed sets of disjoint edges of size $O(d)$, the
+Poisson approximation with mean given by the size divided by
+$d$ holds when $d/\log N$ tends to infinity. It can fail at
+every fixed positive multiple of logarithmic degree.
+Writing $\widehat P=P-\mathbf1\mathbf1^{\mathsf T}/N$ and using
+the complete graph with stochastic weights $U$ as reference,
+the log perfect matching sum relative to that reference is
+\[
+ -\frac12\log\frac{\det(I+\widehat P)}{\det(I+\widehat U)}
+ +O\left(N\min\{\beta^{17/16},\ \beta^2\log^5 N\}\right).
+\]
+The results for balanced bipartite graphs use
+a singular gap on the biadjacency matrix. In this setting $N$
+counts one side, the ratio is $(1+O(1/d))N^2/d$, and the
+determinant correction takes the form in the permanent
+approximation of McCullagh.}
+\section{A criterion for the matching ratio}
+
+Let $Z(G)$ be the sum of the products of edge weights over perfect
+matchings in a finite graph $G$ of even order. With weights one
+this is the perfect matching count. For $Z(G)>0$ the ratio
+\[
+              R(G)=\sum_{\{x,z\}}\frac{Z(G-\{x,z\})}{Z(G)}
+\]
+over unordered pairs of distinct vertices counts the total weight
+of matchings short of perfect by one edge relative to $Z(G)$.
+For unit weights Jerrum and Sinclair~\cite[\S5, p.~1169]{js} ask for simple
+deterministic criteria guaranteeing that $R(G)$ is polynomially
+bounded, a condition under which their algorithm can sample and
+approximately count perfect matchings efficiently.
+
+Dagum and Luby~\cite{dl}
+use a regular spanning subgraph of linear degree in a bipartite
+graph. Kenyon, Randall and Sinclair~\cite[Theorem~6 and
+Corollary~7]{krs} obtain a cubic bound from vertex transitivity
+in the presence of a perfect matching. For a $d$-regular graph
+of order $N=2n$ whose normalized adjacency contracts centered
+vectors by $0<\rho\le1/11$, Ebrahimnejad, Nagda and Oveis Gharan
+\cite[Theorem~3 and Lemmas~7 and 16]{enog} give the bound
+$2n\,d^{O(1+\log_{1/\rho} n)}$.
+This is polynomial for bounded $d$ or $\rho\le d^{-c}$
+with a fixed $c>0$. Granet and Joos~\cite[Theorems~1.1 and 1.2]{avg:gj}
+estimate individual edge probabilities and overlaps by switching
+along alternating cycles in dense robust expanders.
+For linear degree and a fixed absolute spectral gap the preprint of
+Yi~\cite[Corollary~3.5]{yi} gives a deterministic scheme
+for approximately counting perfect matchings.
+Its analysis uses entropy scaling and a determinant in a
+Gaussian representation~\cite[Proposition~3.9 and Lemma~3.17]{yi}.
+
+Here a fixed absolute spectral gap suffices at every sufficiently
+large degree, independently of the order. More precisely, fix
+$0<\rho<1$. For $d\ge d_0(\rho)$ a simple $d$-regular graph on
+an even number $N$ of vertices whose normalized adjacency has
+norm at most $\rho$ on centered vectors has a perfect matching and
+\[
+                    R(G)=\frac{N^2}{2d}(1+O_\rho(1/d)).
+\]
+For a balanced bipartite graph of side size $N$ impose the same
+norm condition on the normalized biadjacency matrix.
+The corresponding estimate is $R(G)=(N^2/d)(1+O_\rho(1/d))$.
+Theorems~\ref{avg:main} and~\ref{avg:sharp} and
+\S\ref{avg:bip} give these results by summing a weighted estimate.
+The bound on the mean absolute error holds for every coupling
+of the uniform endpoint laws supported on distinct pairs.
+Theorem~\ref{finite:test} gives an explicit finite criterion using
+the order, the maximum entry and a contraction bound.
+
+To see the weight normalization explicitly, let $W$ be a symmetric
+matrix of edge weights with zero diagonal. Suppose
+$P_{xz}=r_x r_z W_{xz}$ is stochastic with $r_x>0$. Then
+\[
+ Z(P)=\left(\prod_x r_x\right) Z(W),\qquad
+ \frac{Z(W-\{x,z\})}{Z(W)}
+    =r_xr_z\frac{Z(P-\{x,z\})}{Z(P)} .
+\]
+Every perfect matching uses a single factor at each vertex.
+For a $d$-regular graph take $r_x=1/\sqrt d$.
+The estimates also apply directly when $W$ is irregular and
+the scaled matrix satisfies the stated hypotheses.
+
+The switch adds alternating edges between the endpoints of a
+near-perfect matching. To handle walks of length comparable
+to $\log N$ when $d$ may grow arbitrarily slowly, we condition
+on avoiding repeated matching edges, control the decay of the
+survival probability and compare the normalizations in the two
+directions. A periodic tree construction shows how a small drift
+can accumulate over logarithmic distances. The determinant formula
+comes from identifying the endpoint interaction in the collision
+sum and, for slower degree growth, integrating monomer ratios.
+
+\section{Averaging the deletion ratios on a spectral expander}
+\label{avg:section}
+
+Let $P$ be a symmetric nonnegative stochastic matrix of even order $N$,
+with zero diagonal, whose norm on vectors of sum zero is at most
+$\rho<1$. Take $0<\rho<1$ fixed and put $\beta=\max_{x,z}P_{xz}$.
+Write $Z(P)$ for the sum of products of edge weights in perfect
+matchings. When $Z(P)>0$, write
+$C(x,z)=Z(P-\{x,z\})/Z(P)$ for $x\ne z$ and $C(x,x)=0$.
+Constants may depend on $\rho$.
+
+\begin{theorem}\label{avg:main}
+For $\beta$ sufficiently small, $Z(P)>0$ and
+\[
+ \left|\log C(x,z)\right|
+     \le O\big(\beta\log N+(\log N)^2/N\big) \quad (x\ne z).
+\]
+Moreover, for every nonnegative doubly stochastic matrix $W$ with
+zero diagonal,
+\begin{equation}\label{avg:W}
+ \frac1N\sum_{x,z}W_{xz}\,|C(x,z)-1|
+       \le O(\beta+N^{-1/2}).
+\end{equation}
+\end{theorem}
+
+For example, take $W$ proportional to the off-diagonal all-ones
+matrix. If $\beta=o(1)$ then the weighted near-perfect to perfect
+ratio is $(1+o(1))N^2/2$. For $P$ the adjacency matrix of a regular
+graph divided by its degree $d$, this gives
+$(1+o(1))N^2/(2d)$ for the unweighted ratio whenever $d\to\infty$.
+Taking $W=P$ controls the mean absolute error in edge marginals
+relative to the prescribed weights. More strongly, for any $b>0$
+there is a set of $O((\beta+N^{-1/2})N/b)$ exceptional vertices
+outside which \emph{all} pair ratios lie in $[1-b,1+b]$. Indeed a
+maximal matching of exceptional pairs has this size by
+\eqref{avg:W}, extending the matching to an arbitrary perfect
+pairing. Its endpoints meet every exceptional pair.
+
+\subsection{Walks avoiding repeated matching edges}
+
+The support has a perfect matching. For $1\le k\le N/2$ the weight
+of a cut with smaller side of size $k$ is at least
+$k-\beta k(k-1)$ and also at least $(1-\rho)k/2$ by centering the
+indicator. Use the first estimate up to $1/\beta$ and the second
+thereafter. Thus every nontrivial cut has weight at least one.
+Summing over odd components after deleting any nonempty vertex set
+gives Tutte's condition. For the empty set use connectivity and
+even order.
+
+Let $\pi$ be any involution of the vertices with matrix $\Pi$.
+Set $Q=Q_\pi=P\Pi$ and $O_v=\{v,\pi v\}$. A walk will be called
+simple if it visits distinct orbits $O_v$. Let $D_j(u,v)$ be
+the total $Q$-weight of simple walks of length $j$ from $u$ to $v$.
+Use superscripts to indicate the involution when necessary.
+Since $Q^{\mathsf T}=\Pi Q\Pi$, reversing the order and applying
+$\pi$ to every state preserves walk weights and simplicity.
+In particular $D_j^{\mathsf T}=\Pi D_j\Pi$.
+
+Take $s=\lceil 200\log N/\log(1/\rho)\rceil$, $n=4s+1$ and $h=n-1$.
+All walk lengths below are at most $n$. Put
+\[
+ u_0=\beta+n/N,\qquad \delta=\beta+n^2/N,\qquad
+ \varepsilon=\beta+N^{-1/2},\qquad a=1-C_0u_0 ,
+\]
+where $C_0$ is sufficiently large. Since $N\ge 1/\beta$, we may
+take $a$ as close to one as necessary by decreasing the threshold
+for $\beta$. Products of $j\ge1$ copies of $P$, interspersed with
+arbitrary doubly stochastic matrices, have entries at most
+\[
+ r_j=1/N+\beta\rho^{\max(j-2,0)}.
+\]
+For $j\ge2$ this follows by centering at the two ends, using
+Euclidean norms at most $\sqrt\beta$ there, and applying the
+contraction at the intermediate copies of $P$. In particular
+\begin{equation}\label{avg:costs}
+ \sum_{j=1}^n a^{-j} r_j=O(u_0),\qquad
+ \sum_{j=1}^n j a^{-j}r_j+n^2 a^{-4n}/N=O(\delta).
+\end{equation}
+Indeed $a^{-4n}\le N^{1/4}$, and if $\beta\le N^{-1/3}$ then
+$a^{-4n}=1+o(1)$. We will also use
+$r_j\le C\varepsilon \theta^j$ with a fixed $\theta<1$
+depending only on $\rho$, since $j\le n=O(\log N)$.
+In all such estimates involving geometric decay, factors $a^{-j}$
+and fixed powers of $1+j$ may be absorbed by increasing $\theta$
+to a constant still smaller than one.
+
+Let $p_j(v)=\sum_z D_j(v,z)$, let $p_j$ be its mean over $v$,
+and set $f_j(v)=p_j(v)/p_j$, $F_j=D_j/p_j$. We use $\|\cdot\|_q$
+for $L^q$ with \emph{uniform probability measure} on vertices.
+For probability vectors we use $|\cdot|_2$ for the Euclidean norm
+with counting measure.
+
+\begin{lemma}\label{avg:survival}
+The ratios $p_j(v)/p_{j-1}(v)$ and $p_j/p_{j-1}$ are at least $a$.
+The same holds for the successive survival probabilities when two
+independent $Q$-walks from distinct orbits, advancing in parallel,
+must jointly visit distinct orbits. For any fixed finite $q\ge2$
+used below, after decreasing the threshold for $\beta$ if necessary,
+\begin{equation}\label{avg:profile}
+ \|f_j-1\|_q=O_q(u_0),\qquad \|F_j g\|_q\le C_q\|g\|_{4q}.
+\end{equation}
+Also $p_{i+j}=(1+O(\delta))p_i p_j$.
+\end{lemma}
+
+\begin{proof}
+For either survival probability $b_j$, if a first collision at time $j$
+is with an orbit from time $j-k$ then its probability is at most
+$C b_{j-k}r_k$, by conditioning through time $j-k$. A collision
+between the two new sites has probability at most $2\beta b_{j-1}$.
+Induction gives $b_j\ge a b_{j-1}$ by \eqref{avg:costs}.
+Here the constants in the bounds for the sums can be chosen
+independently of $C_0$ by taking $\beta$ small enough after
+$C_0$ is fixed.
+
+For the first bound in \eqref{avg:profile} put
+$M_q=\max_{j\le n}\|f_j\|_q$. After one step the remaining walk
+may be simple but return to the initial orbit. Bounding according
+to the time $k$ of such a visit gives
+\[
+ 0\le \frac{p_{j-1}}{p_j} Q f_{j-1}(v)-f_j(v)
+ \le\sum_{k=1}^j a^{-k} r_k
+        \big(f_{j-k}(v)+f_{j-k}(\pi v)\big).
+\]
+Thus $f_j-1=Q(f_{j-1}-1)+g_j$ with $g_j$ centered and
+$\|g_j\|_q\le C u_0 M_q$. On centered functions the powers $Q^k$
+have $L^q$ norms at most $2\rho^{2k/q}$ by interpolation of
+$Q^k-\mathbf 1\mathbf 1^{\mathsf T}/N$ between $L^2$ and $L^\infty$.
+Iteration and absorption give the bound.
+For the second assertion use
+$|F_jg|^q\le f_j^{q-1}F_j(|g|^q)$. Sum this inequality and use
+Cauchy--Schwarz for the measure $F_j(v,w)/N$ whose marginals
+have densities $f_j$ and $f_j\circ\pi$.
+
+Concatenating two separately simple walks without testing
+collisions across the join gives mean weight
+$p_i p_j\langle f_i\circ\pi,f_j\rangle
+=(1+O(u_0^2))p_i p_j$, with the inner product in uniform measure.
+For a collision across the join with gap $k$ drop the simplicity
+test in the middle $k$ steps. Bound these entries by $r_k$.
+The prefix and suffix have total lengths $i+j-k$, each of length
+at most $i$ and $j$, respectively. Sum their endpoint weights
+over equal orbits and use Cauchy--Schwarz and \eqref{avg:profile}.
+The cost is $O(r_k a^{-k}p_i p_j)$ for each location.
+There are at most $k$ locations, so \eqref{avg:costs} proves the claim.
+\end{proof}
+
+The endpoint distribution $\mu_j$ of a simple walk from a fixed
+site conditioned on survival for $j$ steps satisfies the
+coordinatewise bound $\mu_j\le a^{-1}\mu_{j-1}Q$. Consequently
+\[
+ |\mu_j|_2^2 \le a^{-2}\left((1-\rho^2)/N+\rho^2|\mu_{j-1}|_2^2\right)
+ \le (1+C u_0)/N+(\rho/a)^{2j},
+\]
+where the final bound follows by iteration. The same estimates hold
+for jointly surviving walks, using $Q\otimes Q$ and $N^2$ in place
+of $Q$ and $N$, since that product has the same contraction bound.
+In particular, for $j\ge s/8$, splitting at $k=\lfloor j/2\rfloor$
+and ignoring collisions across the split gives
+\begin{equation}\label{avg:rank}
+ NF_j(v,w)\le(1+C\delta) f_k(v) f_{j-k}(\pi w).
+\end{equation}
+Indeed the two normalized endpoint laws after reversal have
+centered Euclidean norms $O(\sqrt{u_0/N})$.
+
+\subsection{Bridges with forbidden orbits}
+
+Fix an involution $\sigma$ with matrix $\Sigma$ in this subsection.
+Write $Q=P\Sigma$, $O_w=\{w,\sigma w\}$.
+Take $\ell=L+R+1$ with $r=\min(L,R)\ge s-1$ and $|L-R|\le1$.
+In this subsection $D_\ell^A$ with a set superscript counts
+simple walks avoiding the union $A$ of some $\sigma$-orbits,
+including avoidance at both endpoints.
+We give a lower bound for the normalized bridge
+$N D_\ell^A(u,\sigma v)/p_\ell$.
+
+Set $b=\lfloor r/2\rfloor$ and
+\begin{align*}
+ H(u)&=|f_L(u)-1|+|f_R(u)-1|+|f_b(u)-1|,\\
+ V_A(u)&=\sum_{i=0}^{r+1}a^{-i}
+            \sum_{w\in A}Q^i(u,w)f_{\ell-i-b}(w).
+\end{align*}
+We will use a further error
+\begin{equation}\label{avg:I}
+ I(u,v)=
+ \sum_{\substack{0\le i\le L,\ 0\le j\le R\\ \ell-i-j\ge r/2}}
+ a^{-i-j}\sum_{w,\,w'\in O_w}
+ Q^i(u,w) Q^j(v,w') g_{ij}(w)\widetilde g_{ij}(w').
+\end{equation}
+Here and below $\sum_{w,\,w'\in O_w}$ means summation over all $w$
+and then over $w'\in O_w$. The nonnegative functions
+$g_{ij},\widetilde g_{ij}$ depend only on $\sigma,P,L,R,i,j$
+and have $L^{16}$ norms bounded by a constant.
+
+\begin{lemma}\label{avg:bridge}
+Such functions can be chosen so that
+\[
+ \frac{N D_\ell^A(u,\sigma v)}{p_\ell}
+ \ge 1-C\big(\delta+H(u)+H(v)+V_A(u)+V_A(v)+I(u,v)\big).
+\]
+\end{lemma}
+
+\begin{proof}
+We may suppose $H(u)+H(v)\le1$. Take independently simple arms of
+lengths $L,R$ starting at $u,v$ and join their endpoints by a
+$P$-edge. Reversing the second arm and applying $\sigma$ makes
+this a $Q$-walk from $u$ to $\sigma v$. Before testing collisions
+between arms the weight is at least
+$(1-Cu_0)p_L(u)p_R(v)/N$, by centering both endpoint laws.
+This gives the required main term by Lemma~\ref{avg:survival}.
+
+Suppose the arms visit equal orbits at times $i,j$. Put
+$m=\ell-i-j$. For $m<r/2$ both $i,j$ are at least $r/2$.
+The two prefix endpoint laws have Euclidean norms $O(1/\sqrt N)$,
+so the weight of the two prefixes meeting this condition is at most
+$C p_i(u)p_j(v)/N$. The remaining connector with its two tails
+has unrestricted entries at most $r_m$ by reversal. Use
+$p_i(u)p_j(v)\le a^{1-m}p_L(u)p_R(v)$ and sum over at most $m$
+locations for each $m$. This costs $O(\delta)$ in the normalized
+count by \eqref{avg:costs}.
+
+For $m\ge r/2$ the tail weights are bounded by
+\[
+ [D_{L-i}P D_{R-j}^{\mathsf T}](w,w')
+ \le \frac{C p_{L-i}p_{R-j}}N g_{ij}(w)\widetilde g_{ij}(w').
+\]
+To see this, the longer tail has length $d\ge r/4-1\ge s/8$.
+Use \eqref{avg:rank} on that tail. If it is the first tail, take
+$g_{ij}=f_{\lfloor d/2\rfloor}$ and
+$\widetilde g_{ij}=F_{R-j}P(f_{\lceil d/2\rceil}\circ\sigma)$.
+Interchange the roles for the other case. The asserted norms follow
+from \eqref{avg:profile}. Bound the prefixes by unrestricted walks,
+use $p_{L-i}p_{R-j}\le C a^{-i-j}p_\ell$ and sum to obtain
+the term \eqref{avg:I}.
+
+Finally count visits to $A$ in a simple walk, starting at the nearer
+end, using reversal when necessary. For a visit at time $i\le r+1$
+sum $Q^i(u,w)D_{\ell-i}(w,\sigma v)$ over $w\in A$ or use the
+reversed expression. In the suffix split off $b$ steps at the far
+end. The same endpoint estimate as in \eqref{avg:rank} gives
+\[
+ D_{\ell-i}(w,\sigma v)
+    \le C p_{\ell-i} f_{\ell-i-b}(w) f_b(v)/N.
+\]
+Since $f_b(v)\le2$, this gives the stated $V_A$ error.
+\end{proof}
+
+We record two consequences. First, with any involution $\pi$,
+for $u,v$ in distinct $\pi$-orbits,
+\begin{equation}\label{avg:uniform}
+  a^{3s+1}(1-C\delta)
+       \le N D_n^\pi(u,\pi v)\le 1+C/N .
+\end{equation}
+For the upper bound use the unrestricted walk. For the lower
+bound expose two arms $(X_j),(Y_j)$ from $u,v$ through time $s$
+conditioned on joint survival. Use Lemma~\ref{avg:bridge}
+for the middle $2s+1$ steps with $\sigma=\pi$, $A$ the orbits
+visited strictly before time $s$, and endpoints $X_s,Y_s$ before
+the reversal. The expected $H$ cost is $O(u_0)$ by the joint endpoint
+norm estimate. The conditional endpoint law is bounded pointwise by
+$a^{-s}Q^s(u,\cdot)\otimes Q^s(v,\cdot)$, hence by
+$4a^{-s}/N^2$. Thus \eqref{avg:I} has mean
+$O(n^2a^{-3n}/N)=O(\delta)$ using the bounded $L^2$ norms.
+
+For $V_A$, take a site $Z_j=X_j$ or $Y_j$ with $j<s$. Condition on
+the arms through time $j$, using their law given joint survival to $j$.
+In an upper bound, omit later survival tests at cost $a^{-(s-j)}$
+by Lemma~\ref{avg:survival}. Thus a term for $X_s$ and the orbit of
+$Z_j$ costs at most
+\[
+ a^{-(s-j+i)}r_{s-j+i}\,
+ \mathbb E_j\sum_{w\in O_{Z_j}} f_{2s+1-i-\lfloor s/2\rfloor}(w),
+\]
+where the expectation uses this shorter conditioning. It is bounded
+by a constant for $j\ge s/2$ by the joint norm estimate and by
+$2a^{-n}$ otherwise. For $j<s/2$ the factor $r_{s-j+i}$ is at
+most $2/N$. Summing via \eqref{avg:costs} gives $O(\delta)$ for
+either arm. Multiplication by the joint survival probability and
+$p_{2s+1}$ proves \eqref{avg:uniform}.
+
+Second, if $\sigma$ is fixed and $(u,v)$ has any joint law
+with uniform marginals, then
+\begin{equation}\label{avg:typical}
+ \mathbb E\left|NF_h^\sigma(u,\sigma v)-1\right|
+     \le C\delta+\Pr(O_u=O_v).
+\end{equation}
+The positive deviation follows from \eqref{avg:rank} and
+\eqref{avg:profile}. For the negative deviation take $A$ empty
+in Lemma~\ref{avg:bridge} and restrict to distinct starting orbits.
+In \eqref{avg:I} the term $i=j=0$ is then absent. For $i+j>0$
+the mean of $Q^i(u,w)Q^j(v,w')$ is at most $r_{i+j}/N$
+by placing the doubly stochastic matrix of conditional laws
+between the two powers. Summation by \eqref{avg:costs}
+proves the bound.
+
+\subsection{Switching and a measure on paths}
+
+For a matching missing $x,z$ take the involution $\pi$ of its edges,
+fixing $x,z$. A simple $Q_\pi$-walk of length $n$ from $x$ to $z$
+gives an alternating path. Each step to $v$ traverses a new edge
+to $\pi v$ and then the matching edge to $v$, with only the new
+edge at the last step. Switching along this path gives a perfect
+matching $\sigma$ avoiding $xz$. The reverse switch is a simple
+$Q_\sigma$-walk $\gamma=(b_0,\ldots,b_h)$ from $\sigma x$ to $z$.
+Indeed the alternating path in order is
+\[
+ x=\sigma b_0,\ b_0,\ \sigma b_1,\ b_1,\ \ldots,\
+ \sigma b_h,\ b_h=z .
+\]
+The near matching pairs $b_i$ with $\sigma b_{i+1}$ for $i<h$ and
+agrees with $\sigma$ off
+$J=\bigcup_{i=0}^h O_{b_i}$, where $O_w=\{w,\sigma w\}$.
+This correspondence is bijective and preserves the product of
+matching and walk weights.
+
+The bound \eqref{avg:uniform} holds also for length $h$,
+using arms of length $s$ and a middle of length $2s$,
+with $L=s-1,R=s$ in the same proof. Comparing total switch weights gives
+\[
+ C(x,z)=(1-P_{xz}C(x,z))\exp\big(O(nu_0+\delta)\big).
+\]
+Here $\exp(O(\cdot))$ bounds both a factor and its reciprocal.
+Solving this identity yields the pointwise assertion of
+Theorem~\ref{avg:main}.
+
+For the average assertion, fix a perfect matching $\sigma$ and
+write $Q=Q_\sigma$. Use the following finite measure on all
+simple reverse walks without prescribed endpoints, given by
+\[
+ d\mu(\gamma)=\frac{W_{xz}}{p_h^\sigma}
+       \prod_{i=0}^{h-1} Q(b_i,b_{i+1}),\qquad
+ x=\sigma b_0,\qquad z=b_h .
+\]
+Its mass is at most $1+C\delta$ by \eqref{avg:rank} and
+\eqref{avg:profile}. We write $\int\cdot\,d\mu$ for sums with these
+weights. Let $\pi$ be the near matching produced by this reverse
+walk. Define
+\[
+ B(\gamma)=N D_n^\pi(x,z)/p_h^\sigma .
+\]
+We prove
+\begin{equation}\label{avg:inverse}
+       \int |1/B(\gamma)-1|\,d\mu(\gamma)\le C\varepsilon .
+\end{equation}
+Normalizing by the survival probability is important here.
+This probability may decay with $N$ when $\beta\log N$ is large.
+
+\subsection{Visits to the switched path}
+
+All estimates in this subsection are uniform over $\sigma,W$.
+Constants denoted by $\theta$ may increase from line to line but
+are strictly smaller than one and depend only on $\rho$.
+Only finitely many such increases are made. In particular all
+required lower bounds on $a$ can be imposed by a fixed upper
+bound on $\beta$.
+
+For any index $i$, the marginal measure of $b_i$ has density of
+bounded $L^2$ norm with respect to the uniform law. For $i<j$
+and any fixed doubly stochastic matrix $K$ we have, with
+$d=\min(j-i,h-j+i)$,
+\begin{equation}\label{avg:contact}
+ \int\sum_{u\in O_{b_i},\,v\in O_{b_j}} K(u,v)\,d\mu
+       \le C\varepsilon\theta^d\qquad(d\ge1).
+\end{equation}
+To see both estimates, close the path by the matrix
+$U(w,v)=W_{\sigma v,w}$ from $b_h$ to $b_0$.
+This matrix is doubly stochastic. To bound a single marginal,
+drop the collision test across index $i$. The weight at $v$ is
+then bounded by the $(v,v)$ entry of $D_{h-i}UD_i/p_h$.
+Use \eqref{avg:rank} on the longer factor and
+Lemma~\ref{avg:survival} to normalize the two lengths.
+This bounds the density by a constant times a product of functions
+of bounded $L^4$ norm, one from \eqref{avg:rank} and the other
+obtained by applying $U$, $F_j$, or their transposes in succession
+to such a profile. The necessary higher norms are bounded by
+\eqref{avg:profile} and $F_j^{\mathsf T}=\Sigma F_j\Sigma$.
+
+For \eqref{avg:contact} use the shorter arc between the two
+indices, counting only $Q$-steps. Bound its unrestricted entries
+by $r_d$, including $U$ if necessary. The remaining arc consists
+of $D_{h-d}$ or of $D_{h-j}UD_i$, bounded by dropping cross
+collisions. After division by $p_h$ it is bounded entrywise by
+$C a^{-d}g(u')g'(v')/N$ in its two arguments, with
+$\|g\|_2,\|g'\|_2\le C$, by the preceding argument applied to
+the longer arc. Summing against $K$, allowing permutations of its
+rows and columns by $\sigma$, proves \eqref{avg:contact}.
+
+We need a visit bound even for walks using the switched involution
+$\pi$, which depends on $\gamma$. For $x_* =x$ or $z$, $m=t+i\le n$
+and a fixed function $g\ge0$, put
+\[
+ L_{t,i}(g)=\sum_{v\in J}
+     (Q_\pi^t Q^i)(x_*,v) g(v).
+\]
+Then
+\begin{align}
+ \int L_{t,i}(g)\,d\mu &\le C\theta^m\|g\|_4,
+                       \label{avg:visit}\\
+ \int L_{t,i}(1)\,d\mu &\le C\varepsilon\theta^m
+                            \qquad (m\ge1). \label{avg:visitone}
+\end{align}
+The first assertion for $m=0$ is the single marginal bound.
+For $m\ge1$ consider the indicated walk conditional on $\gamma$.
+Orbits at cyclic index distance at most $(m+1)^2$ from index zero,
+identifying $0$ and $h$ for the distance only, cost in total
+$O((m+1)^2 r_m\|g\|_4)$ by the entry bound and single marginals.
+
+To reach an orbit at greater cyclic distance $D$, list the successive
+times this walk is in $J$, starting at time zero. By the first visit
+to distance at least $D$ there must be two consecutive visits with
+index distance at least $D/m$. The earlier index is at distance less
+than $D$ from zero. Between the two visits the walk uses $Q$,
+except that on arrival a $Q_\pi$ step can move the destination
+index by one relative to the orbit reached by a $Q$ step.
+This holds since $\pi$ agrees with $\sigma$ outside $J$ and
+pairs consecutive orbits along $\gamma$. For fixed indices and
+times, drop the probability of reaching the earlier orbit and the
+intermediate avoidance condition. The resulting upper bound is a
+sum of entries of a fixed power of $Q$ between the two orbits,
+allowing the neighboring destination indices. Apply
+\eqref{avg:contact}. There are $O(D+1)$ possible earlier indices,
+at most four possible later indices per distance and at most
+$(m+1)^2$ choices of times. Summing the geometric tail, the
+integrated probability of reaching distance at least $D$ is at most
+\[
+   C\varepsilon(m+1)^2(D+1)\theta^{D/m}.
+\]
+Summation over the distant destination indices proves
+\eqref{avg:visitone}. For \eqref{avg:visit} apply Cauchy--Schwarz at
+each destination, using the single marginal bound on the second
+moment of $g$ there. The square root of the geometric tail still
+sums to a bound decaying geometrically in $m$.
+
+For a reverse walk $\gamma$, start two $Q_\pi$-walks at $x,z$.
+Let $\mathbb E_k$ denote expectation conditioned on joint simplicity
+through step $k$, using these walks only. Write $X_k,Y_k$ for their
+positions and let $\nu_k$ be either endpoint law. For every fixed
+nonnegative function $g$,
+\begin{equation}\label{avg:prefix}
+  \nu_k g\le C\|g\|_2+E_k(\gamma,g),\quad E_k\ge0,\qquad
+  \int E_k(\gamma,g)\,d\mu\le C\theta^k\|g\|_8 .
+\end{equation}
+Here $g$ may depend on $\sigma$ but is independent of $\gamma$.
+For the proof set $g_0=g$, $g_{j+1}=(Qg_j-\bar g_j)_+$,
+where $\bar g_j$ is the uniform mean. Then
+$\|g_j\|_2\le\rho^j\|g\|_2$, $\|g_j\|_8\le\|g\|_8$ and
+$\|g_j\|_4\le\rho^{j/3}\|g\|_8$.
+Use $\nu_k\le a^{-1}\nu_{k-1}Q_\pi$ and
+$Q_\pi g_j\le Qg_j+Q_\pi(\mathbf 1_J g_j)$.
+The means contribute at most $\sum_{j\ge0}a^{-j-1}\bar g_j
+\le C\|g\|_2$. The other terms are bounded by
+\[
+  E_k=a^{-k}\left(g_k(x_*)+
+        \sum_{j=0}^{k-1}L_{k-j,0}(g_j)\right)
+\]
+by dropping earlier survival tests. The single marginal estimate
+and \eqref{avg:visit} prove \eqref{avg:prefix}.
+
+\subsection{Comparing the two directions of a switch}
+
+For the upper bound on $B$ split the forward walk into two simple
+arms of length $r=2s$ with a $P$-connector. The endpoint norm
+estimate, without checking collisions between arms, gives
+\[
+ B\le (1+C\delta)
+       \frac{p_r^\pi(x)}{p_r^\sigma}\frac{p_r^\pi(z)}{p_r^\sigma}
+\]
+by Lemma~\ref{avg:survival}. The ratio for either $x_*$ is at most
+\[
+ f_r^\sigma(x_*)+\sum_{i=1}^r a^{-i}
+               L_{i,0}(f_{r-i}^\sigma).
+\]
+Indeed if the forward walk never revisits $J$ its steps and
+simplicity test agree with the corresponding ones for $\sigma$.
+Otherwise take the last time $i\ge1$ of a visit to $J$.
+Drop the simplicity test up to $i$ and bound the remaining walk by
+a simple $\sigma$-walk. By \eqref{avg:profile} and
+\eqref{avg:visit} and \eqref{avg:visitone} the integral of each
+$L_{i,0}(f_{r-i}^\sigma)$ is $O(\varepsilon\theta^i)$, by
+writing $f=1+(f-1)$. Its second moment obeys the same estimate
+by Jensen and the same decomposition for $f^2$.
+The single marginal bound applies to $f_r^\sigma(x_*)$.
+Write the product as $(1+u)(1+v)$. The first moments of $|u|$
+and $|v|$ and their second moments are all $O(\varepsilon)$,
+by the triangle inequality for the $L^1$ and $L^2$ norms and
+geometric summation. Cauchy--Schwarz on $uv$ thus gives
+\begin{equation}\label{avg:upper}
+ \int (B-1)_+\,d\mu\le C\varepsilon .
+\end{equation}
+
+For the lower bound let $1\le k\le s$.
+Expose the two forward arms through step $k$ conditioned on joint
+simplicity, and use a middle bridge of length
+$\ell=n-2k=2r+1$ with $r=2s-k$. For this bridge use $\sigma$
+and forbid the set
+\[
+  A=J\ \cup\!
+    \bigcup_{j<k}(O_{X_j}\cup O_{Y_j}) .
+\]
+This is a union of orbits for both involutions. Outside $J$ the
+two involutions agree. Thus any allowed bridge
+between $X_k$ and $\sigma Y_k$ gives a valid forward walk.
+Since $p_\ell^\sigma\ge p_h^\sigma$, Lemma~\ref{avg:bridge} and
+the joint survival estimate give
+\begin{equation}\label{avg:gains}
+ B\ge a^k(1-C\varepsilon-T_k(\gamma)),\qquad
+ T_k\ge0,\qquad
+ \int T_k\,d\mu\le C\varepsilon\theta^k .
+\end{equation}
+Here are details bounding the errors in the bridge estimate.
+
+\begin{itemize}
+\item Apply \eqref{avg:prefix} to $H$ for each endpoint.
+Its $L^8$ norm is $O(u_0)$.
+
+\item The contribution of $J$ to $\mathbb E_k V_A(X_k)$
+is bounded by
+$\sum_{i=0}^{r+1}a^{-k-i}L_{k,i}(f_{\ell-i-b}^\sigma)$
+by dropping the prefix survival test. Its integral is
+$O(\varepsilon\theta^k)$ by the visit bounds.
+The same holds for $Y_k$.
+
+\item For $Z_j=X_j$ or $Y_j$ with $j<k$, bound the remaining
+contributions to $V_A$ as in the proof of \eqref{avg:uniform}.
+With $g_i(w)=f_{\ell-i-b}^\sigma(w)+f_{\ell-i-b}^\sigma(\sigma w)$
+this gives at most
+\[
+  \sum_{j<k}\sum_{i=0}^{r+1}
+   a^{-(k-j+i)} r_{k-j+i}\, \mathbb E_j g_i(Z_j).
+\]
+Indeed conditional on the shorter prefix, the unrestricted
+extension uses $Q_\pi^{k-j}Q^i$, so the same entry bound applies.
+Use \eqref{avg:prefix} on $g_i$, which has bounded $L^8$ norm.
+The constant terms give $O(\delta)$ by \eqref{avg:costs}.
+The integrals of the other terms sum to
+$O(\varepsilon\theta^k)$ since $r_{k-j+i}\le
+C\varepsilon\theta^{k-j+i}$.
+
+\item For \eqref{avg:I}, bound the joint law at time $k$ by the
+product of the unrestricted laws times $a^{-k}$. After another
+$i,j$ steps the laws in the product are
+$\alpha_i=Q_\pi^k Q^i(x,\cdot)$ and
+$\alpha'_j=Q_\pi^k Q^j(z,\cdot)$.
+Each entry is at most $r_{k+i}$ and $r_{k+j}$ respectively.
+Writing $g=g_{ij}$ and $\widetilde g=\widetilde g_{ij}$,
+\[
+ \sum_{w,\,w'\in O_w}
+      \alpha_i(w)\alpha'_j(w')g(w)\widetilde g(w')
+ \le C\min(r_{k+i},r_{k+j})
+       \left(\alpha_i G+\alpha'_j G\right),
+\]
+where $G=g^2+\widetilde g^2+g^2\circ\sigma+
+\widetilde g^2\circ\sigma$. To use the smaller entry bound, retain
+the other probability vector and bound the product of functions by
+the sum of their squares. To bound the integral of $\alpha_i G$,
+use the recursion for \eqref{avg:prefix} with the unrestricted
+laws $\delta_x Q_\pi^j$ in place of $\nu_j$ and test function
+$Q^iG$. This recursion applies with $a=1$, giving a constant
+bound since $\|Q^iG\|_8\le C$.
+The other arm obeys the same estimate. Summing against
+$a^{-k-i-j}$ proves an $O(\varepsilon\theta^k)$ integral bound,
+using $\min(r_{k+i},r_{k+j})\le
+ C\varepsilon\theta^{k+\max(i,j)}$.
+\end{itemize}
+
+These bounds establish \eqref{avg:gains}. To bound $(1/B-1)_+$
+take the first $k$ with $T_k\le1/4$. If $k=1$, the error is
+$O(\varepsilon+T_1)$. For $k\ge2$, the inverse is $O(a^{-k})$
+and the event has measure at most $C\varepsilon\theta^{k-1}$
+by the bound on $T_{k-1}$. If all tests fail, use
+\eqref{avg:uniform} to bound the inverse by $C a^{-3s-1}$,
+on a set of measure at most $C\varepsilon\theta^s$.
+The bounds are summable for $a$ sufficiently close to one.
+Together with \eqref{avg:upper} this proves \eqref{avg:inverse}.
+
+\paragraph{Conclusion.}
+Give each forward switch the additional weight
+$1/D_n^\pi(x,z)$ so that its conditional total weight is one.
+By reversibility of the switching correspondence,
+if $\sigma$ is sampled from the perfect matching measure then
+\[
+ \frac1N\sum_{x,z} W_{xz}\,
+ \left|C(x,z)-\mathbb E_\sigma
+          \left[N F_h^\sigma(\sigma x,z)\right]\right|
+ \le \mathbb E_\sigma\int |1/B-1|\,d\mu\le C\varepsilon.
+\]
+Indeed the ratio of these two weights at each reverse path is
+$1/B$ when the first measure includes its forward normalization
+and the second uses the displayed $NF_h^\sigma$.
+By \eqref{avg:typical} with $(u,v)=(\sigma x,\sigma z)$ and
+$(x,z)$ drawn with law $W/N$, it remains to add at most
+\[
+ C\delta+\mathbb E_\sigma\frac1N\sum_x W_{x,\sigma x}
+ =C\delta+\frac1N\sum_{x,z} W_{xz}P_{xz}C(x,z).
+\]
+The last sum with its normalization is at most
+$\beta(1+C\varepsilon)$ by the preceding comparison and the upper
+bound on the mass of $\mu$. This proves \eqref{avg:W}.
+
+\subsection{Sharp dependence on the largest entry}\label{avg:dense}
+
+\begin{theorem}\label{avg:sharp}
+Under the assumptions of Theorem~\ref{avg:main} one has
+\[
+  |\log C(x,z)|\le C_\rho\beta(1+\log(N\beta))\quad(x\ne z),
+ \qquad
+ \frac1N\sum_{x,z}W_{xz}|C(x,z)-1|\le C_\rho\beta .
+\]
+\end{theorem}
+
+For $\beta\ge N^{-1/2}$ these are the preceding estimates.
+Suppose henceforth $\beta<N^{-1/2}$. A single collision calculation
+exhibits a cancellation due to the two fixed points in the forward
+involution. We use the notation $h,n,Q,D_j$ as above.
+
+For either a forward or a reverse walk write $\tau$ for its
+involution and $Q=Q_\tau$. Let $\ell$ be the length, $u,v$ its
+endpoints and $\chi$ the number of fixed points of $\tau$. Thus
+$\chi=2$ with both endpoints fixed in the forward case, and
+$\chi=0$ in the reverse case. The endpoints are in distinct orbits.
+For a vertex $w$ put
+\[
+  l_g^\tau(w)=\sum_{y\in\{w,\tau w\}}\big(Q^g(w,y)-1/N\big),
+  \qquad
+  d^\tau=\sum_{g=1}^{\lfloor h/3\rfloor}
+      \sum_{j=0}^{h-g} Q^j(l_g^\tau-\bar l_g^\tau),
+\]
+where a bar denotes the uniform mean. By the centered entry bound,
+$\|l_g^\tau\|_\infty\le 2\beta\rho^{\max(g-2,0)}$.
+Consequently
+\begin{equation}\label{avg:dnorm}
+ \|d^\tau\|_2\le C\beta,\qquad
+ \|d^\tau\|_\infty\le C\beta(1+\log(N\beta)).
+\end{equation}
+For the latter, the $j\ge1$ summands admit a bound from either the
+supremum norm or the $L^2$ norm multiplied by
+$\sqrt{N\beta}\rho^{j-1}$, using one step for smoothing.
+
+We claim that
+\begin{align}
+ N D_\ell^\tau(u,v)
+  &=1-\frac{\ell(\ell+1)-2-\chi(\ell-1)}{N}
+       -\sum_{g=1}^{\lfloor h/3\rfloor}(\ell-g+1)\bar l_g^\tau
+       \notag\\
+  &\quad -d^\tau(u)-d^\tau(\tau v)+O(\beta).
+  \label{avg:expansion}
+\end{align}
+Start with the unrestricted walk, of normalized weight
+$1+O(N^{-2})$, and subtract the sum of the weights of individual
+orbit collisions. The total error is $O(n^4\beta^2)=O(\beta)$.
+Indeed two distinct collision tests have at most four marked times.
+Among the gaps these times and the endpoints define, replace the
+longest transition by $2/N$. This cancels the normalization $N$
+up to a constant. Reveal the remaining states from both ends
+using $Q$ and $Q^{\mathsf T}$ respectively. The two equalities of
+orbits impose two tests against previously exposed orbits, each of
+conditional probability at most $2\beta$. In detail, the graph
+on times with the two equality edges is a forest. A component
+containing both endpoint times is impossible. In every other
+component the first revealed time fixes the required orbit for
+each subsequent time. This proves the error estimate by the
+two-term inclusion-exclusion bound.
+
+A collision with gap $g$ and outer lengths $i,j$,
+$i+g+j=\ell$, inserts the middle matrix
+$\mathbf1_{\{y\in\{w,\tau w\}\}}Q^g(w,y)$ between $Q^i,Q^j$.
+Omit $g=\ell$ throughout. Its uniform part, after multiplication
+by $N$, is
+$I+\mathcal T-D_{\rm fix}$, with $\mathcal T$ the permutation
+matrix of $\tau$ and $D_{\rm fix}$ the diagonal indicator of
+the fixed points. The first two terms give $2/N$ per location
+up to total error $O(\beta)$, by summing
+$2(i+j+1)\beta\rho^{\max(i+j-2,0)}$ over possible positive
+values of $i+j$. For the fixed-point matrix the cases $i=0$ or
+$j=0$ contribute $\chi(\ell-1)/N$ in total up to $O(\beta)$.
+The terms with $i,j>0$ contribute at most
+$2(\sum_{i=1}^n r_i)^2=O(\beta)$.
+This gives the explicit fraction in \eqref{avg:expansion}.
+
+For the centered part, gaps larger than $\lfloor h/3\rfloor$
+give negligible total weight by the entry bound.
+For the other gaps at least one of $i,j$ is at least $h/3$.
+Replacing the longer transition by the uniform matrix gives the
+normalized contribution
+\[
+ \bar l_g^\tau+
+ [Q^i(l_g^\tau-\bar l_g^\tau)](u)+
+ [Q^j(l_g^\tau-\bar l_g^\tau)](\tau v)
+ +O(N^{-3}).
+\]
+Indeed reversal gives the column sums from the row sums,
+and the centered term corresponding to the longer transition
+is itself $O(N^{-3})$. The upper limit $\ell-g$ in either
+centered sum can be replaced by $h-g$ by the same mixing estimate.
+This proves \eqref{avg:expansion}.
+
+Consider corresponding switches $(\pi,\sigma,\gamma)$.
+These involutions differ only on $J$ of size $O(n)$.
+We have
+\begin{equation}\label{avg:change}
+ |\bar l_g^\pi-\bar l_g^\sigma|\le C(g+1)n\beta/N,\qquad
+ \|d^\pi-d^\sigma\|_\infty\le C\beta .
+\end{equation}
+For $w\notin J$, the only changes to a return probability are
+from visits to $J$ strictly before time $g$. Couple the walks
+until their first such visit. This visit has probability at most
+$Cgn\beta$ from each start and at most $Cgn/N$ averaged over a
+uniform start by double stochasticity. Each walk has subsequent
+probability at most $2\beta$ of reaching the required orbit.
+Inside $J$ use the direct $O(\beta)$ bound, proving the first
+inequality. For $d$, the $j=0$ terms cost $O(\beta)$ in total by
+the geometric estimate on $l_g^\tau$. For $j>0$, changing the
+power $Q^j$ acting on a fixed $l_g$ costs at most $Cjn\beta^2$
+by coupling until a visit to $J$ in positive time. Changing the
+function after that power costs $O((g+1)n\beta^2)$ by the same
+return estimate and the bound $Cn\beta$ on occupancy of $J$
+at time $j$. Summation gives $O(n^4\beta^2)=O(\beta)$.
+
+Subtract \eqref{avg:expansion} for the two directions.
+The numerators of the explicit fractions differ by just two,
+since $\ell=n,\chi=2$ in one and $\ell=n-1,\chi=0$ in the other.
+The mean terms differ by $O(\beta)$ by \eqref{avg:change} and
+geometric summation. Thus, writing
+$b_\sigma(w)=d^\sigma(w)-d^\sigma(\sigma w)$, we obtain
+\[
+ ND_n^\pi(x,z)-ND_h^\sigma(\sigma x,z)
+       =-b_\sigma(x)-b_\sigma(z)+O(\beta).
+\]
+Both normalized counts are uniformly $1+o(1)$.
+Normalize each forward switch by $D_n^\pi(x,z)$ as before.
+For each perfect matching $\sigma$ avoiding $xz$, the sum of its
+reverse walk weights divided individually by the corresponding
+forward count differs from one by at most
+$C(\beta+|b_\sigma(x)|+|b_\sigma(z)|)$.
+If $\sigma$ contains $xz$, this sum is zero and the probability
+of that case is $P_{xz}C(x,z)=O(\beta)$ by
+Theorem~\ref{avg:main}. Taking expectations gives
+\[
+ |C(x,z)-1|\le
+ C\big(\beta+\mathbb E_\sigma |b_\sigma(x)|
+             +\mathbb E_\sigma |b_\sigma(z)|\big).
+\]
+The two bounds in \eqref{avg:dnorm} yield
+Theorem~\ref{avg:sharp}.
+
+\subsection{Why the pointwise estimate needs a logarithm}\label{avg:tree}
+
+\begin{theorem}\label{avg:tree-thm}
+There is a fixed $\rho<1$ such that for either choice of sign and all
+sufficiently large multiples $k$ of five, there are examples with
+$\beta=1/(5k)$ and $N=\Theta(k\,96^m)$ for every positive integer $m$,
+in which a pair satisfies
+\[
+  \log C(x,z)
+     =\pm\frac{1900}{450177}\frac{m}{k}
+          +O(1/k+m/k^2).
+\]
+In particular the order $\beta\log(N\beta)$ in the pointwise
+estimate is sharp, and $\beta=o(1)$ alone does not give uniform
+convergence of the deletion ratios to one.
+\end{theorem}
+
+\paragraph{The graph.}
+Use the periodic sequences, indexed from zero,
+\[
+ (z_i)=(1,1,2,1),\qquad (r_i)=(4,2,4,3),
+ \qquad z_{i-1}+r_i z_{i+1}=5.
+\]
+For the plus sign use these sequences and for the minus sign
+shift both by three positions, taking $z_3$ as the initial entry.
+Take two identical rooted trees of depth $L=4m$. The root
+has five children and every other internal node at depth $i$ has
+$r_i$ children. Replace each node by an independent group of
+$k_i=kz_i$ vertices and each tree edge by the complete bipartite
+graph between the corresponding groups, with entries $1/(5k)$.
+The vertices at the roots and the internal nodes have row sum one.
+
+Let $M$ be the total number of leaf vertices and
+$q=1-z_{L-1}/5$. Add a complete graph on $D=2M$ further vertices.
+Put weight $w=q/D$ between every leaf vertex and every vertex of
+this complete graph, and weight $b=(1-q/2)/(D-1)$ on each edge
+within the complete graph. The resulting matrix is stochastic with
+maximum entry $1/(5k)$. The product of the branching numbers over a
+period is $96$, giving the asserted order.
+
+Here is a uniform bound on the absolute nontrivial eigenvalues.
+For a vector $f$ consider either energy
+$\sum_{xy}P_{xy}(f_x\mp f_y)^2$ over unordered edges.
+For differences let $g=f-\bar f_D$, subtracting the mean on the
+complete graph. For sums let $g=f$. In the respective cases the
+energy controls $\sum g_x^2$ on the complete graph, directly by the
+complete graph quadratic form, and then on the leaves by their
+edges to that graph. For tree edges from parents $x$ to children
+$y$, use $g_x^2\le(5/4)g_y^2+5(g_x\mp g_y)^2$.
+The outgoing weight of every internal vertex is at least $3/5$
+and the incoming weight of every child at most $2/5$. Summing the
+weighted inequalities absorbs the remaining squared norm with
+coefficient $3/5-(5/4)(2/5)>0$. For differences the squared norm
+of $g$ dominates that of $f$ if $f$ has mean zero. These two
+energy bounds give a fixed $\rho<1$.
+
+\paragraph{Tree counts.}
+Write $\partial$ for differentiation.
+For a subtree at level $i\ge1$ let $F_i(t)$ count matchings with
+vertices allowed to remain free in its top group for connections
+to the parent, each such vertex contributing $t$. Leaf vertices may
+also remain free for the complete graph with weight one.
+Ignore the common tree edge weight. Then
+\begin{equation}\label{avg:treepoly}
+ F_L(t)=(1+t)^{k_L},\qquad
+ F_i(t)= F_{i+1}(\partial)^{r_i}t^{k_i}\quad(1\le i<L).
+\end{equation}
+Indeed $a$ vertices supplied by the children can be assigned to
+the top group in $(k_i)_a$ ways, a falling factorial.
+All roots of these polynomials are strictly negative.
+For the induction, each operator $1+c\partial$ for $c>0$ preserves
+real nonpositive roots by interlacing, and the constant terms are
+positive since $r_i k_{i+1}\ge k_i$.
+Thus the coefficients tilted by $t^j$ and normalized to sum one,
+for any $t>0$, describe a sum of independent Bernoulli variables.
+
+Let $A_i=z_{i-1}z_i/5$, $\mu_i=kA_i$, and choose the unique tilt
+$t_i>0$ giving mean $\mu_i$ for $F_i$. This is possible since the
+mean increases continuously from $0$ to $k_i$.
+Let $v_i$ be the variance divided by $k$, and $\xi_i$ the third
+cumulant divided by the variance at that tilt.
+We will show uniformly in the depth that with
+$B_i=r_i v_{i+1}$ and $s_i=B_i/(A_i+B_i)$,
+\begin{align}
+ \log\frac{t_i t_{i+1}}{\mu_i}
+   &=\frac{1-\xi_{i+1}}{2k(A_i+B_i)}+O(k^{-2}),\label{avg:tmean}\\
+ v_i&=A_i s_i+O(k^{-1}),\qquad
+ \xi_i=s_i^2-(1-s_i)^2\xi_{i+1}+O(k^{-1}).\label{avg:tvar}
+\end{align}
+
+\paragraph{A uniform local calculation.}
+Let $S$ be the sum of $r_i$ independent copies of the tilted child
+variable. It has mean $k_i-\mu_i$, variance $V=kB_i$ and third
+cumulant $K=V\xi_{i+1}$. Write $\mu=\mu_i$.
+By \eqref{avg:treepoly} the parent law tilted at $t$ is that of
+a Poisson variable of mean $t t_{i+1}$ conditioned on its sum
+with $S$ being $k_i$, starting with independent variables.
+Suppose first that $V\ge c k$ for a fixed $c>0$.
+
+Let $X$ be independent Poisson with mean $\mu$. Put
+$F(y)=\log\mathbb E e^{y S}$ and
+\[
+ U(h,y)=\mu(e^{h+y}-1)+F(y)-k_i y .
+\]
+Choose $y=y(h)$ so that $U_y=0$, with $y(0)=0$.
+Write $W(h)=U_{yy}(h,y(h))$.
+Uniformly near $h=0$ we have
+\begin{equation}\label{avg:local}
+ \log\mathbb E[e^{hX}\mathbf1_{\{X+S=k_i\}}]
+   = U(h,y(h))-\tfrac12\log(2\pi W(h))+O(k^{-1}),
+\end{equation}
+with the same error for derivatives through order three.
+For details, all fixed positive order derivatives of $F$ are
+$O(k)$ near zero by its Bernoulli representation. The Poisson
+term bounds $U_{yy}$ below by a positive multiple of $k$.
+Thus $y(h)$ and its required derivatives stay bounded on a fixed
+interval about zero by implicit differentiation.
+After the exponential tilt the remaining coefficient is the integral
+of the centered characteristic function divided by $2\pi$ on
+$[-\pi,\pi]$. For $|\theta|>k^{-2/5}$ this integrand and its
+first three $h$-derivatives are bounded by
+$Ck^3e^{-c' k\theta^2}$ by the Poisson factor and the product rule.
+For smaller $\theta$ its logarithm is
+$-W\theta^2/2-\mathrm i U_{yyy}\theta^3/6+O(k\theta^4)$
+with the same control on derivatives of the remainder.
+Put $z=\sqrt{k}\theta$. After factoring out the Gaussian, the
+linear contribution of the cubic is odd, and the remaining error is
+$O((z^4+z^6)/k)$ through these derivatives. Derivatives of the
+Gaussian cost only a fixed polynomial in $z$. This proves
+\eqref{avg:local} by integration, since $W/k$ is bounded above
+and away from zero.
+
+At $h=0$ write $W=\mu+V$. The first three derivatives of
+$U(h,y(h))$ are respectively
+\[
+ \mu,\qquad \frac{\mu V}{W},\qquad
+ \mu(V/W)^3-K(\mu/W)^3,
+\]
+and $W'(0)=\mu(V-K)/W$ since $y'(0)=-\mu/W$.
+The conditional mean at $h=0$ is therefore
+$\mu-\mu(V-K)/(2W^2)+O(k^{-1})$.
+The conditional variance is $\mu V/W+O(1)$ there, and the third
+derivative in \eqref{avg:local} stays $O(k)$ near zero.
+To obtain mean $\mu$ requires
+\[
+ h=\frac{V-K}{2VW}+O(k^{-2}).
+\]
+Indeed the variance is bounded below by a positive multiple of
+$k$ on a small fixed interval. This tilt is
+$h=\log(t_i t_{i+1}/\mu_i)$. At that tilt the conditional variance
+and third cumulant are the displayed second and third derivatives
+of $U$ at zero up to $O(1)$, by smoothness of the explicit
+leading terms. This proves \eqref{avg:tmean} and \eqref{avg:tvar}.
+For the lower variance assumption observe that $v_L\ge
+ 4/25$ at the leaves, and if $v_{i+1}\ge1/20$ then $B_i\ge1/10$ and
+$A_i s_i\ge1/15$. Hence $v_i\ge1/20$ for sufficiently large $k$.
+
+\paragraph{Periodic solution.}
+Omit the errors in \eqref{avg:tvar} and use the periodic solution,
+denoted by $v_i^*,s_i^*,\xi_i^*$. It is unique for positive variance,
+since
+\[
+ \frac1{v_i^*}=\frac1{A_i}+\frac{1}{r_i v_{i+1}^*}
+\]
+is a contraction in the reciprocal variance, and the multiplier
+for the third cumulant ratio has absolute value $(1-s_i^*)^2<1$.
+The actual quantities differ from the periodic ones by
+$O(k^{-1}+\theta^{L-i})$ for some fixed $\theta<1$.
+Indeed iterate the contraction first for $1/v_i$ using the uniform
+lower bound, then for $\xi_i$ using $|\xi_i|\le1$ and the resulting
+bound on $s_i-s_i^*$.
+For the unshifted period the rational values are
+\[
+ (v_i^*)=\left(\tfrac{38}{255},\tfrac{19}{130},
+                    \tfrac{19}{70},\tfrac{19}{90}\right),\quad
+ (s_i^*)=\left(\tfrac{38}{51},\tfrac{19}{26},
+                    \tfrac{19}{28},\tfrac{19}{36}\right).
+\]
+Solving the remaining affine recurrence gives
+\[
+ g_i=\frac{1-\xi_{i+1}^*}{2(A_i+r_i v_{i+1}^*)},\qquad
+ (g_i)=\left(\tfrac{6805}{21437},\tfrac{3305}{8827},
+             \tfrac{4115}{12222},\tfrac{8365}{29682}\right),
+ \quad \sum_{i=0}^3(-1)^i g_i=-\frac{950}{450177}.
+\]
+Thus \eqref{avg:tmean} gives
+\[
+ \log(t_1/k)=\log q
+       \ \pm\frac{950}{450177}\frac{m}{k}
+            +O(1/k+m/k^2).
+\]
+In fact sum the equations with signs $(-1)^{i+1}$ for $1\le i<L$.
+The complete periods of $\log\mu_i$ cancel since
+$\mu_i=kz_{i-1}z_i/5$. The remaining term is
+$\log\mu_0$ and $t_L=(1-q)/q$, $\mu_0=k(1-q)$.
+Shifting by three reverses the sign of the periodic correction.
+
+\paragraph{The two roots.}
+The unweighted tree count is $k![z^k]F_1(z)^5$.
+Deleting a specified root vertex replaces this by
+$(k-1)![z^{k-1}]F_1(z)^5$. Their ratio equals
+$(t_1/k)(1+O(1/k))$, since the sum of five tilted children has mean
+$k$, variance of order $k$ and the probabilities at $k-1,k$
+have ratio $1+O(1/k)$. This last estimate follows by the same
+Fourier expansion as \eqref{avg:local}, with the extra factor
+$e^{\mathrm i\theta}$ for the neighboring coefficient.
+The Bernoulli factors give the tail bound
+$\exp(-2\operatorname{Var}(S')\sin^2(\theta/2))$
+for the sum $S'$ of the five children.
+
+The number of tree edges used is the order of the odd levels,
+so their weights cancel. The number of free leaf vertices in both
+trees is $l=qM$ by alternating the level sizes, or by summing
+the row weights on even and odd levels and subtracting.
+Deleting a root vertex from each tree changes this to $l-2$.
+The remaining matching weight for $l$ such vertices is
+\[
+   (D)_l w^l (D-l-1)!!\, b^{(D-l)/2}.
+\]
+The ratio for $l-2$ relative to $l$ is
+$b/(w^2(D-l+2))=q^{-2}(1+O(1/M))$.
+Multiplying by the two tree ratios proves Theorem~\ref{avg:tree-thm}.
+
+\paragraph{Sharpness of the average.}
+Take a complete graph on even $N$ and delete a fixed perfect pairing.
+Divide its adjacency matrix by $N-2$ and take $W$ to be the
+permutation matrix of the deleted pairing. The absolute contraction
+on centered vectors is at most $2/(N-2)$. Let $p_N$ be the probability
+that a uniform perfect matching of the complete graph avoids the pairing.
+For every deleted pair the ratio is
+\[
+ C(x,z)=\frac{N-2}{N-1}\frac{p_{N-2}}{p_N}
+       =1-\frac1{N-1}+O(N^{-2}).
+\]
+Indeed inclusion-exclusion gives
+\[
+ p_N=\sum_{j=0}^{N/2}\frac{(-1/2)^j}{j!}
+      \prod_{i=0}^{j-1}\left(1+\frac1{N-2i-1}\right)
+    =e^{-1/2}\left(1-\frac1{2N}\right)+O(N^{-2}).
+\]
+For $j\le N^{1/3}$ expand the product as
+$1+j/N+O(j^2/N^2)$ and for larger $j$ bound each factor by two.
+This gives an average error of order $\beta$ as in
+Theorem~\ref{avg:sharp}.
+
+\subsection{Sharpness for unweighted regular graphs}\label{avg:regular}
+
+\begin{corollary}\label{avg:regular-thm}
+For a fixed $\rho<1$, every sufficiently large multiple $k$
+of five, every integer $m\ge\sqrt k$ and either sign $\zeta\in\{-1,1\}$,
+there is a simple $d$-regular graph, $d=5k$, of order
+$N=\Theta(k\,96^m)$ whose normalized adjacency matrix contracts
+centered vectors by $\rho$ and has a pair with
+\[
+   \zeta\log C(x,z)\ge
+     \frac{1900}{450177}\frac{m}{k}-O(1/k+m/k^2).
+\]
+In particular the ratio for a uniform estimate over pairs need not
+tend to one when $d$ has order $\log N$.
+\end{corollary}
+
+\begin{proof}
+Use the trees of Theorem~\ref{avg:tree-thm} with sign $\zeta$.
+In place of the complete graph and all its incident edges,
+put a uniformly random simple $D$-regular graph $H$ on the $M$
+leaf vertices themselves, where $D=qd$ is $3k$ or $4k$.
+All edges of the resulting graph have weight $1/d$.
+The spectral condition transfers if the normalized adjacency matrix
+of $H$ has a fixed absolute gap. In the energy argument subtract
+the mean on the leaves for differences, and use the two energy bounds
+on $H$ to control the squared norm on the leaves directly.
+
+We give the facts about the uniform regular graph used here.
+For a prescribed matching $F$ on the leaves, condition on
+$H\supset F$. Such graphs exist, for instance by relabeling a
+regular graph containing a Hamilton cycle, constructed using cyclic
+distances and the antipodal pairs if $D$ is odd.
+For any edge $e\notin F$,
+\begin{equation}\label{avg:edgeprob}
+  \Pr(e\in H\mid H\supset F)
+      =\frac DM\big(1+O(1/D+D/M)\big).
+\end{equation}
+Indeed for $e=uv$ in a graph containing it, remove $uv$ and
+an oriented edge $wz$ outside $F$, inserting $uw,vz$.
+Requiring distinct vertices and absent new edges leaves
+$DM-O(D^2+|F|)$ to $DM$ choices. The reverse has at most $D^2$
+choices. This gives the upper bound by double counting, also for
+an arbitrary set of $O(M)$ required edges instead of $F$,
+and gives the cruder upper bound $2D/M$ for up to $DM/10$
+required edges.
+
+For the lower bound with a required matching and $uv$ absent,
+there are $D^2-O(D)$ candidate pairs $uw,vz$ of removable
+edges with distinct endpoints. At most $D$ choices have $wz\in F$.
+For each remaining candidate the conditional probability of $wz$
+given the required edges and $uw,vz$ is $O(D/M)$ by the upper bound,
+even conditioning also on $uv$ absent, since its presence has
+conditional probability $O(D/M)$. Thus the mean number of reverse
+choices is $D^2(1-O(1/D+D/M))$, giving \eqref{avg:edgeprob}.
+
+There is a constant $\kappa>0$ such that the event $\mathcal E$
+of absolute gap at least $\kappa$ for $H$ has conditional probability
+$1-O(1/k)$ uniformly over $F$. Here is a verification in the range
+$m\ge\sqrt k$. First take a sufficiently small fixed $\alpha>0$.
+For $s\le\alpha M$ a set of $s$ vertices spanning at least
+$Ds/4$ edges would have at least $\lceil Ds/5\rceil$ edges
+outside $F$. By the cruder conditional bound above, the probability
+for some such set of size $s$ is at most
+\[
+ \binom Ms\binom{\binom{s}{2}}{\lceil Ds/5\rceil}
+          (2D/M)^{\lceil Ds/5\rceil}
+ \le (eM/s)^s(C s/M)^{Ds/5}.
+\]
+The sum is $O(1/k)$, for instance by taking $\alpha$ small enough
+to bound each term by $(s/M)^{Ds/10}$.
+
+For larger cuts use a random pairing of the unused half-edges,
+one half-edge at each endpoint of $F$ having been reserved for its
+required edge. Conditional on simplicity, this is the desired
+uniform law since the residual degrees are prescribed.
+The probability of simplicity is at least
+$\exp(-O(D^2\log(DM)))$. To check this, the expected number
+of loops, unordered pairs of parallel edges, and remaining edges
+coinciding with a required edge is $O(D^2)$ by summing the
+probabilities of specified pairs and pairs of pairs.
+With probability at least $1/2$ this total is $O(D^2)$.
+An offending nonrequired pair can be repaired by switching its two
+half-edges with those of a nonrequired edge having distinct endpoints
+outside the union of the neighborhoods of both offending endpoints
+and the endpoints themselves. Such an edge exists since $DM\gg D^2$,
+and each repair decreases the number of offenses.
+At most $(DM)^{O(D^2)}$ sequences of reverse choices lead back from
+a specified simple pairing, proving the bound.
+
+A cut of size $s$ has expected crossing count
+$Ds(1-s/M)+O(M)$ in the pairing, including the prescribed edges.
+Indeed the mean contribution of unused half-edges is the product
+of the two side totals divided by one less than the combined total.
+Exposing a random permutation of the unused half-edges and pairing
+successive entries gives a martingale with bounded increments,
+since a transposition changes at most two pairs.
+Thus the probability of deviating by more than $\alpha DM/10$
+is $\exp(-\Omega_\alpha(DM))$ by Azuma's inequality.
+A union bound over cuts and conditioning on simplicity preserve
+an exponentially small error since $M=\Theta(k\,96^m)$.
+Together with the small-set bound, this gives edge expansion
+at least $cD$ and leaves at least $cDM$ edges uncut by every cut.
+
+For clarity, expansion bounds the difference energy below by
+$c'D$ times squared deviation from the mean. Indeed for a
+nonnegative function $h$ supported on at most half the vertices,
+integrate the cuts of $h^2$ to get
+$\sum_{uv}|h_u^2-h_v^2|\ge cD\sum h_u^2$.
+Apply Cauchy--Schwarz and then use the positive and negative parts
+about a median for a general function.
+The sum energy dominates the difference energy of the absolute
+values. If their squared deviation from the mean is a sufficiently
+small fraction of their squared norm, use the cut by sign.
+On each uncut edge,
+$(f_u+f_v)^2=(|f_u|+|f_v|)^2\ge
+2b^2-2(|f_u|-b)^2-2(|f_v|-b)^2$ with $b$ the mean absolute value.
+Summing proves the required lower bound on the sum energy as well.
+This proves the assertion about $\mathcal E$.
+
+Finally use the expectations of the two matching counts restricted
+to $\mathcal E$. For $l=qM$ specified free leaves, the mean weight
+of their completion is
+\[
+ (l-1)!!\, d^{-l/2}\Pr(H\supset F_{l/2},\,\mathcal E)
+\]
+where $F_j$ is any matching of size $j$. This follows by symmetry.
+Taking nested matchings and using \eqref{avg:edgeprob}, the ratio
+for $l-2$ versus $l$ is
+\[
+ \frac{d}{l-1}\frac{M}{D}(1+O(1/k))=q^{-2}(1+O(1/k)).
+\]
+The tree counts are unchanged. Thus the ratio of the restricted
+expectations has the asymptotics of Theorem~\ref{avg:tree-thm}.
+Every graph in $\mathcal E$ has positive denominator by the cut
+argument for Theorem~\ref{avg:main}. The ratio of expectations is a
+weighted average of ratios, so some graph satisfies the claimed
+one-sided estimate.
+\end{proof}
+
+\subsection{Edges and overlaps at logarithmic degree}\label{avg:overlap}
+
+The exceptional pairs can be made edges. In fact, for each fixed
+$c>0$ one can take $d\sim c\log N$ and a simple regular spectral
+expander with a set $F$ of disjoint edges of size asymptotic to
+$\lambda d$ for some fixed $\lambda>0$, such that
+\[
+ d\Pr(e\in\mathcal M)\ge1+\eta\quad(e\in F),\qquad
+  \liminf\Pr(\mathcal M\cap F\ne\varnothing)>1-e^{-\lambda}
+\]
+for a fixed $\eta>0$ and a uniform perfect matching $\mathcal M$.
+There are examples with $1-\eta$ as an upper bound and with the
+limit superior strictly smaller than $1-e^{-\lambda}$ as well.
+Thus the predictions of uniform edge marginals and a Poisson
+overlap with parameter $|F|/d$ can both fail at any fixed multiple
+of logarithmic degree under the spectral assumption.
+
+\begin{proof}
+In Corollary~\ref{avg:regular-thm} take
+$m=\lceil 5k/(c\log96)\rceil$.
+Take first the plus sign. Every pair consisting of one vertex of
+each root group has the same ratio by symmetry within those groups.
+All these ratios are at least $1+3\eta$ for some $\eta>0$.
+All pair ratios are bounded by a constant $B$ by
+Theorem~\ref{avg:main}. We use also
+\[
+ \frac{Z(P-S)}{Z(P)}\le (2j-1)!!\,B^j
+       \qquad (|S|=2j).
+\]
+Indeed overlay a matching missing $S$ and a perfect matching,
+exchange along the path from a fixed site in $S$ to its mate and
+record the mate. The inverse follows that same path.
+Iteration gives the inequality.
+
+Let $r=\lfloor\lambda d\rfloor\le k$ for a small fixed $\lambda$.
+Take $r$ disjoint edges from each root group to its children and
+pair the edges across the trees. Replace each pair $xu,zv$ by
+$xz,uv$, where $x,z$ are root vertices. Let $F$ consist of the new
+root edges. This gives a simple regular graph. Its normalized
+adjacency changes by an operator of norm at most $2/d$ since
+the added and deleted edge sets are matchings.
+
+In units of the original partition function, the new total weight
+is $1+O_B(\lambda)$. Indeed deleting the edges loses at most
+$2rB/d$. For the additions, sum over nonempty subsets of the
+$2r$ new edges. Their total contribution is bounded by
+\[
+ \sum_{j\ge1}\binom{2r}j d^{-j}(2j-1)!!\, B^j
+       \le\sum_{j\ge1}(4rB/d)^j=O_B(\lambda).
+\]
+For the count with a fixed root pair removed, deleting the edges
+costs at most $6rB^2/d$ and the analogous upper sum for additions
+has an extra factor $(2j+1)B$, still giving $O_B(\lambda)$.
+Thus $d\Pr(e\in\mathcal M)$ differs from the original ratio of
+its endpoints by $O_B(\lambda)$, uniformly over $e\in F$.
+The contribution of configurations using at least two new edges
+to the expected overlap is $O_B(\lambda^2)$, by inserting the
+factor $j$ and summing from $j=2$. Hence
+$\Pr(\mathcal M\cap F\ne\varnothing)\ge
+(r/d)(1+2\eta)-O_B(\lambda^2)$ for sufficiently small $\lambda$.
+Choose $\lambda$ small enough for the required strict gap.
+The minus sign gives the reverse conclusion by the same estimates
+and the union bound.
+\end{proof}
+
+\subsection{Balanced bipartite graphs}\label{avg:bip}
+
+All the conclusions above hold for a doubly stochastic biadjacency
+matrix of order $N$ with norm at most $\rho<1$ on centered vectors.
+Here the pairs are $(x,z)$ from opposite sides and $W$ is any
+doubly stochastic matrix between the sides. The sum of pair ratios
+for the unweighted $d$-regular problem is asymptotic to $N^2/d$
+when $d\to\infty$. We give the details of the changes in the proof
+since a forward path has a coincident pair of endpoint orbits in this
+case.
+
+Write $P$ for the symmetric block matrix with the biadjacency
+matrix and its transpose off the diagonal. The support has a
+perfect matching by Hall's theorem. For a near matching pair the
+two free vertices artificially in $\pi$.
+The walk $Q_\pi=P\Pi$ preserves sides and contracts centered vectors
+on either side. Use uniform norms on a single side throughout.
+All the simple-walk estimates use the restrictions to a side.
+Reversing and applying $\pi$ interchanges the sides, so $p_j$
+is common to the two sides. Orbits have one representative per
+side. In products involving both sides, the matrix of a step
+switching sides is a doubly stochastic map from one side to the
+other, so the smoothing bound uses the same $N$.
+
+The forward count from $x$ to $\pi z=x$ permits equality of
+the first and last states only. This gives the same bijection
+since the artificial edge is never traversed. The two arms begin
+at $x,z$ on opposite sides with that one initial orbit equality
+allowed. The first-collision argument for the joint survival
+probability is unchanged, since it only bounds events at positive
+times. After any jointly surviving prefix of length at least one
+the remaining bridge is simple in the ordinary sense and avoids
+the exposed orbits. Thus \eqref{avg:uniform} holds for this
+forward count by exactly the indicated split. The reverse walk
+from $\sigma x$ to $z$ is simple without exception.
+All cross-orbit sums in the bridge estimates have a unique
+opposite representative. In the visit estimates the changed
+pairing at $x,z$ connects indices $0,h$ of cyclic distance zero,
+so the one-step displacement of an index is still at most one.
+Consequently \eqref{avg:inverse} and its application hold with
+the forward count just described.
+
+For the calculation in \S\ref{avg:dense}, impose the equality
+tests for the forward walk only on times $0,\ldots,n-1$.
+The final time $n$ repeats time zero, so this avoids duplicated
+tests. Since the final time is isolated in the equality graph,
+the two-test error bound applies. Each test is ordinary equality
+on one side, so the uniform collision term uses $I$ in place of
+$I+\mathcal T-D_{\rm fix}$. Its total in \eqref{avg:expansion}
+is $\binom n2/N$ for the forward walk and
+$(\binom n2-1)/N$ for the reverse walk, up to $O(\beta)$.
+Use $l_g^\tau(w)=Q^g(w,w)-1/N$. The restrictions of $Q$
+to the two sides are transposes of each other after identifying
+partners. Their powers have equal traces, so the mean return
+terms agree across sides. Omitting the final-time
+tests in the centered calculation changes the displayed profiles
+and mean terms by $O(\beta)$, since these terms at one location
+per short gap are bounded by $C\beta\rho^{\max(g-2,0)}$
+up to the mixing error. Thus the comparison gives the same
+pointwise and averaged bounds.
+
+For the examples, give the two trees opposite bipartite
+orientations. For the weighted graph join all pairs of leaves
+across the two trees with weight $2q/M$. The completion weight is
+$(l/2)!(2q/M)^{l/2}$, so removing one free leaf on each side
+gives the factor $q^{-2}$. The difference energy on the complete
+bipartite graph controls squared deviation from the mean on all
+leaves, which suffices since the spectrum is symmetric.
+For the unweighted graph join the leaves by a random simple $D$-regular
+bipartite graph between sets of size $M/2$.
+The proof of \eqref{avg:edgeprob} gives $D/(M/2)$ times
+$1+O(1/D+D/M)$, orienting the second edge of the switching
+to preserve sides. Required matchings can be extended by
+relabeling a cyclic regular graph. For the gap estimate, pair
+the residual half-edges across the sides by a random bijection.
+The repair argument and the small-set union bound are the same,
+with a factor of two in the crude edge probability bound.
+A subset of $s\le M/2$ leaves with side counts $s_1,s_2$
+has expected crossing count
+$Ds-4Ds_1s_2/M+O(M)\ge Ds/2+O(M)$.
+The permutation concentration argument therefore gives expansion.
+Only the difference energy is needed, since the bipartite
+spectrum is symmetric. There are $l/2$ free leaves on each side,
+so the matching factor in the completion is $(l/2)!$ in place
+of $(l-1)!!$. The ratio of mean weights is again
+$q^{-2}(1+O(1/k))$. This proves the unweighted sharpness
+assertion and the root edge switches also preserve sides.
+For sharpness of the average delete a perfect pairing from the
+complete bipartite graph. For a deleted pair the normalized
+ratio is $(1-1/N)p_{N-1}/p_N$, where
+$p_N=\sum_{j=0}^N(-1)^j/j!$ is the derangement probability.
+
+\subsection{Counting and intersections by interpolation}\label{avg:entropy}
+
+Write $U$ for the stochastic matrix of the complete graph,
+or the complete bipartite graph in the setting of \S\ref{avg:bip}.
+In the latter case use the symmetric block form, with $N$ vertices
+on each side. Put $a=N/2$ for ordinary graphs and $a=N$ for
+bipartite graphs, so a perfect matching always has $a$ edges.
+
+\begin{corollary}\label{avg:Lipschitz}
+For two matrices $P_0,P_1$ in the same setting, satisfying the
+same contraction and entry bounds $\rho,\beta$, put
+$\tau=\max_x\sum_z|(P_1-P_0)_{xz}|$. For $\beta$ sufficiently small,
+\[
+  |\log Z(P_1)-\log Z(P_0)|\le C_\rho N\beta\tau .
+\]
+In particular $Z(P)=Z(U)\exp(O_\rho(N\beta))$, where
+$Z(U)=(N-1)!!/(N-1)^{N/2}$ for ordinary graphs and
+$Z(U)=N!/N^N$ for bipartite graphs.
+\end{corollary}
+
+\begin{proof}
+Put $E=P_1-P_0$, $P_t=P_0+tE$. All hypotheses are preserved
+by interpolation for $0\le t\le1$, and the row sums of $E$ vanish.
+By differentiating the matching weights,
+\begin{equation}\label{avg:diff}
+  \frac{d}{dt}\log Z(P_t)
+  =\frac12\sum_{x,z}E_{xz}C_t(x,z)
+  =\frac12\sum_{x,z}E_{xz}(C_t(x,z)-1),
+\end{equation}
+where $C_t$ is the pair ratio for $P_t$ and sums are restricted
+to eligible pairs. Apply Theorem~\ref{avg:sharp}.
+For clarity, the same average estimate holds up to a constant
+for the doubly substochastic matrix $|E|/\tau$ when $\tau>0$.
+On the bipartite block, complete the missing row and column sums
+by a nonnegative matrix. In the ordinary case do the same,
+allowing diagonal entries, and decompose the completion into
+a convex combination of permutations. After deleting loops,
+each permutation is a union of cycles and its arcs can be colored
+with three colors so that every color class is a matching.
+Extend each to an arbitrary perfect pairing and use the estimate
+on the corresponding permutation matrix. This bounds the derivative.
+The comparison with $U$ uses $\tau\le 2$.
+\end{proof}
+
+In ordinary $d$-regular graphs with $d\to\infty$, this gives
+the unweighted count
+\[
+                      (d/e)^{N/2}\exp(O_\rho(N/d)).
+\]
+The error in Corollary~\ref{avg:Lipschitz} has the correct order
+even with $\tau$ bounded below by a positive constant, as follows
+from the block examples below. For bipartite graphs the upper
+estimate for comparison with $U$ also follows from the stronger
+permanent bound of the preprint~\cite[Theorem~2.1]{avg:pouly}, since the
+squared Frobenius norm of the centered biadjacency matrix is
+at most $N\beta$. The lower bound in that case follows from
+the van der Waerden permanent theorem.
+
+\begin{corollary}\label{avg:generating}
+Take an unweighted $d$-regular graph in either setting, with the
+indicated contraction bound on its normalized matrix and $d$
+sufficiently large. Let $F$ be a spanning $r$-regular subgraph
+and $X$ the size of its intersection with a uniform perfect matching.
+Write $p=r/d$ and $\lambda=ap$. For any fixed $T$,
+uniformly for $0\le z\le T$ and $p|z-1|\le c_\rho$,
+\[
+ \log\mathbb E z^X
+       =a\log(1+p(z-1))+O_{\rho,T}(\lambda|z-1|/d).
+\]
+In particular if $p=o(1)$ then
+$\Pr(X=0)=(1-p)^a\exp(O_\rho(\lambda/d))$.
+If in addition $\lambda\to\infty$ and $\lambda=o(d^2)$, then
+$(X-\lambda)/\sqrt\lambda$ converges to the standard normal law.
+\end{corollary}
+
+\begin{proof}
+Weight edges of $F$ by $z$ and all others by one. Divide the
+resulting matrix by $d(1+p(z-1))$ to restore stochasticity.
+The row sums of absolute differences from the original normalized
+matrix are at most $2p|z-1|/(1+p(z-1))$, also bounding the
+operator norm of the change by symmetry. Choose $c_\rho>0$
+small enough that the contraction stays bounded away from one.
+The entries are $O_T(1/d)$. Apply Corollary~\ref{avg:Lipschitz}
+and restore the normalization. For the limit law set
+$z=\exp(t/\sqrt\lambda)$ for fixed real $t$. The logarithm of
+the centered, scaled moment generating function tends to $t^2/2$
+by Taylor expansion since $\sqrt\lambda/d\to0$.
+\end{proof}
+
+\subsection{A determinant formula and the first correction to each ratio}
+\label{avg:det}
+
+Use the notation of \S\ref{avg:entropy}. In the ordinary setting
+write $\widehat P=P-\mathbf1\mathbf1^{\mathsf T}/N$.
+In the bipartite setting center the two off-diagonal blocks of
+$P$ separately, keeping the zero blocks. Define
+\[
+ T=\widehat P(I+\widehat P)^{-1},\qquad
+ v=-(I+P)^\dagger \operatorname{diag}(PT).
+\]
+Here $\operatorname{diag}$ takes the diagonal as a vector,
+and the dagger is the inverse on the orthogonal complement of
+the kernel and zero on the kernel. In ordinary graphs it is the
+usual inverse. Put $L=\log N$.
+
+\begin{theorem}\label{avg:determinant}
+Under the same contraction hypotheses, for $\beta L^3$ sufficiently
+small,
+\begin{align}
+ C(x,z)&=1+T_{xz}+v_x+v_z+O_\rho(\beta^2 L^6)
+                         &&\text{for every eligible pair},\label{avg:v}\\
+ \log \frac{Z(P)}{Z(U)}
+   &=-\frac12\log\frac{\det(I+\widehat P)}{\det(I+\widehat U)}
+       +O_\rho(N\beta^2 L^5).\label{avg:determinantformula}
+\end{align}
+For $P_0,P_1$ as in Corollary~\ref{avg:Lipschitz}, the same
+determinant formula compares their matching sums with
+error $O_\rho(N\beta^2 L^5\tau)$ in the logarithm.
+\end{theorem}
+
+Thus the determinant gives relative error $o(1)$ in the
+ordinary setting for $d/(\sqrt N(\log N)^{5/2})\to\infty$
+with fixed contraction bound. For a bipartite matrix with centered
+biadjacency block $B$, the two determinants in
+\eqref{avg:determinantformula} are $\det(I-B^{\mathsf T}B)$ and one.
+This is the form of the permanent approximation associated with
+McCullagh~\cite{avg:mccullagh}. See Divoux and Wang~\cite[Proposition~3.1]{avg:dw}
+for bounded $N\beta$. Pouly's preprint~\cite[Corollary~10.2]{avg:pouly}
+gives an $O_\rho(N\beta^2)$ logarithmic error on weighted doubly
+stochastic boards for $\beta\le c_\rho/\log^6(eN)$, with an explicit
+correction reducing the error to $O_\rho(N\beta^3)$.
+Theorem~1.2 there treats unweighted regular bipartite graphs.
+For ordinary regular graphs with degree at least a fixed power
+of $N$ and contraction at most a negative power of the degree,
+the preprint~\cite[Lemma~4.1]{avg:vine} gives a higher order expansion.
+A related alternating switch for bipartite minors occurs in
+the preprint~\cite[Lemma~7.3(i)]{avg:mira}, with relative error
+$O(\log^2 N/d)$ for an interpolation of regular boards with
+contraction at most $1/2$ and $d$ at least a cubic logarithm.
+
+For bounded $N\beta$ the ordinary determinant estimate with
+logarithmic error $O(1/N)$ follows from Yi's preprint
+\cite[eqs.~(7), (36), (40), Proposition~3.15, Lemma~3.18 and
+\S3.5.1]{yi}. Indeed $E=P-U$ is centered and traceless,
+$\|E\|\le\rho+1/(N-1)$, $\|E\|_F=O(1)$. Those estimates give
+$Z(P)/Z(U)$ up to $O(1/N)$ by averaging
+$\det(I+sE)^{-1/2}$ on the localization interval, with $s$ the
+reciprocal of a gamma variable of shape $(N+1)/2$ and rate
+$(N-1)/2$. Its mean is one, the variance is $O(1/N)$, and the
+omitted tails and their first moments are exponentially small.
+On that interval the determinant factor is bounded above and
+away from zero and has bounded first and second derivatives,
+by the norm margin, the zero trace and the Frobenius bound.
+Taylor expansion at one therefore costs $O(1/N)$. On centered
+vectors $U=-I/(N-1)$, so the determinant quotient here uses
+$s=(1-1/(N-1))^{-1}$, within $O(1/N)$ of one.
+
+\begin{proof}
+Use $n=4s+1$, $h=n-1$ and the switching notation from
+\S\ref{avg:section}. Put $e_*=n^5\beta^2$.
+We first prove the existence of a vector $b$ such that
+\begin{equation}\label{avg:unary}
+ C(x,z)=1+T_{xz}+b_x+b_z+O(e_*)
+\end{equation}
+on all eligible pairs. Terms depending on only one endpoint
+may be accumulated in $b$, as may constants independent of
+both endpoints. For ordinary graphs a representation with
+different functions of the two endpoints can be symmetrized.
+In the bipartite case always take $x$ on the first side.
+
+\paragraph{A short product estimate.}
+If $S$ is any set of at most $2n+4$ vertices of even order,
+balanced in the bipartite case, then
+\begin{equation}\label{avg:smallminor}
+                  Z(P-S)/Z(P)=1+O(n^3\beta).
+\end{equation}
+Indeed one can delete successive pairs. For a step in which the
+earlier deleted set is $S'$, extend both involutions over $S'$
+by pairing those vertices arbitrarily, respecting sides when
+needed. Require both switching walks to avoid $S'$.
+The normalized weights $ND$ for each walk between its prescribed
+endpoints, excluding the reverse switch when $xz$ is matched,
+are $1+O(n^2\beta)$. To see this, start from the unrestricted
+walk. Each internal visit to an arbitrarily specified vertex,
+or any one orbit collision test, costs $O(\beta)$ by replacing the
+longest time gap by its entry bound $2/N$ as in
+\S\ref{avg:dense}. For a visit use the other gap to reach
+the specified vertex. In the bipartite forward cycle test times
+through $n-1$ only. The same argument applies to an ordinary
+forward path and both reverse paths. There are $O(n^2)$ tests.
+Consequently the ratio $R$ for the next pair satisfies
+$R=(1-P_{xz}R)(1+O(n^2\beta))$ by double counting.
+Induction from $Z(P)>0$ gives positivity and \eqref{avg:smallminor}.
+
+Let $\sigma$ be a random perfect matching, with matrix $\Sigma$.
+In a product of at most $n$ copies of $P$, with at least one copy,
+allow one $\Sigma$ in any gap and at either end. For $x\ne z$
+the expectation of its $(x,z)$ entry differs by $O(n^3\beta^2)$
+from that of the deterministic product in which all $\Sigma$
+are replaced by $P$. Indeed expose any end permutations first,
+starting at $x$ and $z$ respectively. Then follow the product
+from the left up to, but excluding, the last $P$ factor.
+For distinct required matching edges with disjoint endpoints,
+the joint probability is their product weight times
+$1+O(n^3\beta)$ by \eqref{avg:smallminor}. The unexposed final
+$P$ entry is at most $\beta$. The probability that a further
+permutation request is at a previously exposed endpoint is
+$O(n^2\beta)$, since it follows a random $P$ step, except for
+the two end requests which can overlap only on the edge $xz$.
+In the independent replacement experiment also exclude returns of a
+new partner to an exposed endpoint, at the same cost.
+Thus all excluded histories cost $O(n^2\beta^2)$ in the entry.
+On the remaining histories the joint probability estimate applies,
+proving the product claim. The argument uses the full matrix
+$P$ in the bipartite case.
+
+\paragraph{Separating the two endpoints.}
+Condition temporarily on a reverse switch
+$(\sigma,\gamma)$ for the given $x,z$, producing $\pi$.
+Write $A_g=(P\Sigma)^{g-1}P$. For both kinds of graph this
+definition uses the symmetric matrix. As in
+\S\ref{avg:dense}, either normalized walk weight $ND$ is one
+minus the sum of the individual normalized collision weights with
+error $O(n^4\beta^2)$. Each is $1+O(n^2\beta)$.
+For $\ell=n$ or $h$, a test of gap $g$, with outer lengths
+$i+j=\ell-g$, has weight obtained by inserting the middle
+transition restricted to equal orbits. We count that test with
+a positive sign for the forward walk and a negative sign for
+the reverse walk. In fact the reverse weight divided by the
+forward weight is one plus this signed collision sum up to
+$O(n^4\beta^2)$.
+
+First take $g\le G=\lfloor h/3\rfloor$. Write
+$R_g^\tau(w)=\sum_{y\in O_w}Q_\tau^g(w,y)$, where the orbit
+uses the indicated involution $\tau$. Replace the longer outer
+transition by uniform entries, incurring error $O(N^{-3})$.
+For $i\le j$ the normalized weight is
+$[Q_\tau^i R_g^\tau](u)$ at the starting site $u$.
+For $i>j$ use the same expression from the other end after reversal.
+In the reverse walk this is a function of $\sigma$ and one endpoint.
+For a forward walk with $i,j>0$ replace $\pi$ by $\sigma$
+in the function and the power, retaining $x$ or $z$ as the
+starting site. As in \eqref{avg:change}, the error per term is
+$O(n^2\beta^2)$. Explicitly $R_g^\tau$ is bounded by $2\beta$
+and the chance to visit $J$ in a positive number of at most $n$
+steps is $O(n^2\beta)$. For the change in the return probability
+from outside $J$, a visit must occur strictly before the return
+and the chance of a subsequent return to the specified orbit
+is $O(\beta)$.
+
+At a forward endpoint in an ordinary graph the return probability
+is $A_g(x,x)$ or $A_g(z,z)$ up to $O(n^2\beta^2)$.
+Here only the internal permutations need to be changed since
+the endpoint is fixed by $\pi$. This replacement costs at most
+$O(n^2\beta)$ for hitting $J$ internally times $\beta$ for
+the final entry. In a bipartite forward cycle there is just the
+test with $i=0$, since tests with $j=0$ are omitted.
+Its contribution is $A_g(x,z)$ up to the same error, since
+$\pi x=z$. This is the only short-gap contribution requiring
+both endpoints.
+
+\paragraph{Long gaps.}
+For $g>G$ replace the middle transition by uniform entries
+before testing the orbit, with error $O(N^{-3})$.
+Put $m=\ell-g$, which must be positive.
+We may sum over the common range $1\le m\le K=h-G-1$,
+absorbing the additional forward term at $m=K+1$ in a constant
+and an error $O(n^2\beta^2+N^{-3})$ per location, as verified
+below. All the following products are evaluated at $(x,z)$.
+
+For ordinary graphs the restricted uniform matrix after
+normalization is $I+\mathcal T-D_{\rm fix}$ as in
+\S\ref{avg:dense}. The forward endpoints are fixed, so the
+extra permutation term is canceled by $D_{\rm fix}$ when
+$i=0$ or $i=m$. At internal locations the fixed-point
+correction is $O(\beta^2)$ since there are two fixed points
+and the outer transitions have positive length. Consequently the forward sum for this $m$ is, up to $O(n^3\beta^2)$,
+\[
+                  (m+1) A_m +\sum_{i=1}^{m-1}A_i A_{m-i}.
+\]
+Indeed a transition of length $m$ from $x$ to $z$ has last
+edge aimed at $z$ since $\pi z=z$. The internal permutation
+term between lengths $i$ and $m-i$ cancels the permutation
+at the end of the first factor. Changing internal involutions
+to $\sigma$ costs $O(n^2\beta^2)$ per location by the preceding
+hitting estimate. In particular at $m=K+1$ all displayed
+products are $1/N+O(N^{-4})$ entrywise by mixing, justifying
+absorption of that term.
+The starting site of the reverse walk is $\sigma x$, its
+terminal site $z$, and it has no fixed-point correction.
+Its sum is, up to the mixing error,
+\[
+ (m+1)\Sigma A_m\Sigma+A_m\Sigma+\Sigma A_m
+          +\sum_{i=1}^{m-1}\Sigma A_i A_{m-i}\Sigma .
+\]
+
+For bipartite graphs each orbit has just one representative
+on the walking side. There are $m$ forward tests since $j=0$
+is omitted. The sums are $mA_m$ and $(m+1)\Sigma A_m\Sigma$
+respectively, with the same error bound. The endpoint of the
+forward cycle is $x$, hence the last edge is aimed at $z$.
+The extra forward term at $K+1$ is again constant up to the
+stated errors by mixing within a side.
+
+\paragraph{Averaging the expansion.}
+For each $\sigma$ avoiding $xz$, use the reverse walk law
+normalized by its own walk count. The switching identity
+expresses $C(x,z)$ as the expectation of the reverse count
+divided by the forward count under this law and the perfect
+matching law, with contribution zero for $\sigma$ containing $xz$.
+All collision terms above after the indicated replacements are
+independent of $\gamma$. Their sum in absolute values is
+$O(n^2\beta)$, so including $\sigma$ containing $xz$ in these
+terms costs $O(n^2\beta^2)$. For the constant one, the omitted
+probability is $P_{xz}C(x,z)=P_{xz}+O(n^2\beta^2)$
+by the first step of \eqref{avg:smallminor}. All terms involving
+only one endpoint before averaging still have that property.
+
+Apply the short product estimate to the remaining terms.
+The total error from $O(n^2)$ products is $O(e_*)$.
+Up to such errors and functions of one endpoint, in ordinary
+graphs the correction to one is the $(x,z)$ entry of
+\[
+ -P+\sum_{m=1}^K
+ \left((m+1)(P^{2m-1}-P^{2m+1})
+              +(m-1)P^{2m-2}-(m+1)P^{2m}\right).
+\]
+Replace positive powers by powers of $\widehat P$, removing
+only constants. The sum telescopes to
+$\sum_{j\ge1}(-1)^{j-1}\widehat P^j=T$ up to negligible
+tails, since $K$ was chosen beyond mixing.
+In bipartite graphs the correction is
+\[
+ -P+\sum_{g=1}^G P^{2g-1}
+       +\sum_{m=1}^K\left(m P^{2m-1}-(m+1)P^{2m+1}\right).
+\]
+The last sum telescopes to $P-(K+1)P^{2K+1}$.
+After removing constants the remaining odd powers sum to the
+off-diagonal block of $T$ up to negligible tails.
+This proves \eqref{avg:unary}.
+
+\paragraph{Normalizing and integrating.}
+The exact identities $\sum_z P_{xz} C(x,z)=1$ imply
+$(I+P)b=-\operatorname{diag}(PT)+O(e_*)$ in supremum norm.
+The inverse on the orthogonal complement of the kernel has
+supremum operator norm $O_\rho(L)$. On constant vectors it
+acts by $1/2$, and on centered vectors, centered separately
+on each side in the bipartite case, sum the alternating powers
+using the lesser of the bounds $1$ and $\sqrt{2N}\rho^j$
+for the $j$th power. The remaining bipartite kernel is the
+line of opposite constants, which contributes zero to $b_x+b_z$.
+This proves \eqref{avg:v}.
+
+In \eqref{avg:diff} the functions of one endpoint cancel,
+so \eqref{avg:unary} yields
+\[
+ \frac{d}{dt}\log Z(P_t)
+  =\tfrac12\operatorname{tr}(E T_t)+O(N\tau e_*)
+  =-\tfrac12\frac{d}{dt}\log\det(I+\widehat P_t)+O(N\tau e_*).
+\]
+Here $T_t=I-(I+\widehat P_t)^{-1}$ and $\operatorname{tr} E=0$.
+All determinants are positive by the contraction hypothesis.
+Integrating proves \eqref{avg:determinantformula}.
+\end{proof}
+
+\paragraph{Block examples.}
+Fix $0<\alpha<1$. Take $t$ blocks of size $k$ with $N=tk$ even,
+and let $A$ be the convex combination with coefficients
+$\alpha,1-\alpha$ of averaging within blocks and averaging globally.
+For ordinary graphs put $P=(A-rI)/(1-r)$,
+$r=\alpha/k+(1-\alpha)/N$. Its centered eigenvalues are
+$(\alpha-r)/(1-r)$ with multiplicity $t-1$ and $-r/(1-r)$
+with multiplicity $N-t$, besides zero. For fixed $t$ as
+$k\to\infty$, \eqref{avg:determinantformula} gives
+\[
+        \log (Z(P)/Z(U))\ \longrightarrow\
+          \tfrac12(t-1)(\alpha-\log(1+\alpha)).
+\]
+For bipartite graphs take $A$ itself as biadjacency matrix.
+The analogous limit is $-\tfrac12(t-1)\log(1-\alpha^2)$.
+Let $t$ grow and choose $k$ sufficiently large at each $t$.
+Both differences have order $N\beta$, with a common fixed
+contraction bound below one.
+
+\subsection{The determinant correction down to arbitrarily slow degree growth}
+\label{avg:continuum}
+
+\begin{theorem}\label{avg:all-d}
+For fixed contraction bound $\rho<1$ and sufficiently small $\beta$,
+in either setting,
+\[
+ \log\frac{Z(P)}{Z(U)}
+ =-\frac12\log\frac{\det(I+\widehat P)}{\det(I+\widehat U)}
+          +O_\rho(N\beta^{17/16}).
+\]
+\end{theorem}
+
+For example in ordinary unweighted regular graphs with $d\to\infty$
+and $d=o(N)$, the logarithmic correction relative to
+$Z(U)d^{N/2}$ has positive order $N/d$.
+Indeed $\sum\lambda_i=-1$ and $\sum\lambda_i^2=N/d-1$ for the
+nonconstant normalized adjacency eigenvalues.
+Use $\lambda-\log(1+\lambda)\asymp_\rho\lambda^2$ and
+$\log\det(I+\widehat U)=-1+O(1/N)$.
+If the contraction bound tends to zero, the correction is
+$(1+o(1))N/(4d)$. In bipartite regular graphs under the same
+degree conditions the corresponding leading term for vanishing
+contraction is $(1+o(1))N/(2d)$.
+
+\begin{proof}
+Write $P_t=aP+tU$, $a=1-t$, $0\le t\le1$, and let $M=N$
+or $2N$ be the total number of vertices. Use
+$T_t=\widehat P_t(I+\widehat P_t)^{-1}$.
+For $0\le t\le t_0=\beta^{1/16}$, the derivative of
+$\log Z(P_t)$ is $O_\rho(N\beta)$ by
+Corollary~\ref{avg:Lipschitz}. The derivative of
+$\log\det(I+\widehat P_t)$ has the same bound by
+\eqref{avg:diff} with $C_t$ replaced by $-2T_t$, since
+$|(T_t)_{xz}|\le C_\rho\beta$ by the centered entry estimate.
+The total cost of this interval is therefore $O_\rho(N\beta^{17/16})$.
+
+For $t\ge t_0$ we will prove that, up to a sum of functions
+of the two individual endpoints,
+\begin{equation}\label{avg:tele}
+ C_t(x,z)=(T_t)_{xz}
+      +O\left(\beta^2t^{-15}+\beta M^{-1/2}t^{-4}\right).
+\end{equation}
+By \eqref{avg:diff} and the determinant derivative calculation,
+this suffices since
+\[
+ \int_{t_0}^1
+    (\beta^2t^{-15}+\beta M^{-1/2}t^{-4})\,dt
+   \le C(\beta^2t_0^{-14}+\beta^{3/2}t_0^{-3})
+   \le C\beta^{17/16}.
+\]
+
+\paragraph{Recursion with monomers.}
+Let $F_S(u)$ be the matching sum on the complement of $S$ with
+edge weights $aP$ and weight $u$ for each unmatched vertex.
+Write $F=F_\varnothing$, abbreviate $S\cup\{v\}$ by $Sv$, and put
+\[
+ r_v^S=F_{Sv}(u)/F_S(u),\qquad
+ r_v^S=\left(u+a\sum_{w\notin S v}P_{vw}r_w^{Sv}\right)^{-1},
+ \qquad ur+ar^2=1,\quad r>0 .
+\]
+The recursion follows by splitting according to the status of $v$.
+Throughout $t/2\le u\le2t$, so $1/3\le r\le2$.
+The ratios lie between $(u+a/u)^{-1}$ and $u^{-1}$.
+Uniformly in $v\notin S$, with $s=|S|$,
+\begin{equation}\label{avg:deviation}
+                   |r_v^S-r|\le C t^{-7}\beta(s+1).
+\end{equation}
+Indeed the map in the recursion on logarithms has supremum
+Lipschitz constant at most $a/(u^2+a)\le1-ct^2$ on inputs bounded
+above by $1/u$, by summing the absolute partial derivatives.
+At constant input $r$ the logarithmic discrepancy is at most
+$as\beta r/u\le Ct^{-2}s\beta$ from the missing entries.
+Iterate to exhaustion and use
+$\sum_{j\ge0}(1-ct^2)^j(s+j)\le Ct^{-4}(s+1)$, then
+multiply by $1/u$ to return from logarithms.
+
+Put $b=ar^2=1-ur\le1-ct$ and $K=bP(I+bP)^{-1}$.
+Every entry of $K$ is bounded by $C\beta/t$ by summing
+powers of $P$. We show that for $x\ne z$,
+\begin{equation}\label{avg:pair}
+ \frac{F_{\{x,z\}}(u)}{F(u)}
+  = r r_x^\varnothing + r r_z^\varnothing-r^2
+                 +r^2 K_{zx}+O(\beta^2 t^{-15}).
+\end{equation}
+Fix $x$ and omit it from the choices of $S,z$. Let
+$h_z^S=\sqrt{r_z^S r_z^{Sx}}$ and
+$d_z^S=(r_z^{Sx}-r_z^S)/h_z^S$.
+Subtract the reciprocal recursions to obtain
+\[
+ d_z^S=a h_z^S P_{zx} r_x^{Sz}
+     -\sum_{w\notin Sxz} a h_z^S P_{zw}h_w^{Sz} d_w^{Sz}.
+\]
+The sum of the coefficients in the last term is at most
+$\sqrt{(1-u r_z^S)(1-u r_z^{Sx})}\le1-ct^2$ by
+Cauchy--Schwarz and the recursions.
+The column $K_{\cdot x}$ satisfies the equation with every
+product of ratios replaced by $r^2$ and all $w$ admitted.
+Inserting it into the displayed recursion costs at most
+$Ct^{-9}\beta^2(s+2)$. Indeed each product differs by at most
+$Ct^{-8}\beta(s+2)$ by \eqref{avg:deviation}, multiplying
+either $P_{zx}\le\beta$ or an average of entries of $K$.
+The omitted indices have total $P$ weight at most $(s+2)\beta$.
+Geometric iteration gives
+$|d_z^\varnothing-K_{zx}|\le Ct^{-13}\beta^2$.
+Use
+$F_{\{x,z\}}/F=r_x^\varnothing
+ (r_z^\varnothing+h_z^\varnothing d_z^\varnothing)$
+and \eqref{avg:deviation} to obtain \eqref{avg:pair}.
+
+\paragraph{Integrating the uniform edges.}
+Let $(\nu,\kappa)=(1/2,(N-1)/t)$ for ordinary graphs and
+$(\nu,\kappa)=(1,2N/t)$ in the bipartite case.
+Expand every edge into its $aP$ and $tU$ terms.
+For $S=\varnothing$ or an eligible pair, $Z(P_t-S)$ is the
+integral of $F_S(\sqrt y)$ against the gamma density proportional
+to $y^{\nu-1}\exp(-\kappa y/2)$ on $y>0$. Indeed on $2j$
+vertices left over from an $aP$ matching the uniform completions
+have weight $(2j-1)!!(t/(N-1))^j$, or $j!(t/N)^j$ with $j$
+vertices on each side. These are the corresponding $j$th moments.
+Thus $C_t(x,z)$ is the expectation of the left side of
+\eqref{avg:pair} under the probability density proportional to
+$y^{\nu-1}\exp(H_\varnothing(y))$, where
+\[
+                   H_S(y)=\log F_S(\sqrt y)-\kappa y/2 .
+\]
+
+For the following concentration bounds, $S$ is either empty or
+an eligible pair.
+By the Heilmann--Lieb real-rootedness theorem~\cite{avg:hl}, $F_S(\sqrt y)$
+is a product of $(M-s)/2$ factors $y+\theta_j$ with
+$\theta_j\ge0$. In particular $H_S$ is concave. On the interval
+$I=[t^2/4,4t^2]$, differentiating with respect to the monomer
+weight and using \eqref{avg:deviation} gives
+\[
+ H_S'(y)=\frac1{2u}\sum_{v\notin S}r_v^S-\kappa/2
+       =\frac M2\left(r(u)/u-1/t+O(t^{-8}\beta)\right),
+       \qquad u=\sqrt y .
+\]
+Since $r(t)=1$ and $r(u)$ decreases with $u$, this derivative
+has opposite signs at the two ends, of magnitude at least $cM/t$.
+Its unique zero $y_S$ satisfies
+$|y_S-t^2|\le C t^{-5}\beta$, since the slope in $y$ of
+$r(u)/u$ is at most $-c/t^3$ on $I$. In particular $y_S$
+is at distance at least $ct^2$ from the ends.
+Throughout $I$ one has
+\[
+  c M/t^2 \le -H_S''(y)=\sum_j(y+\theta_j)^{-2}\le C M/t^4 .
+\]
+For the lower bound, $\sum_j(y+\theta_j)^{-1}\ge cM/t$
+by the ratio formula, so use Cauchy--Schwarz.
+
+The integral over $I$ is at least
+$c t^{2\nu}e^{H_S(y_S)}/\sqrt M$ by integrating within
+$ct^2/\sqrt M$ of $y_S$. Outside $I$ its upper bound is
+$C t^{2\nu}\exp(H_S(y_S)-cMt^2)$ by the curvature estimate
+up to the ends, then monotonicity on the left and the tangent
+line on the right. On $I$, $F_{\{x,z\}}/F\le4/t^2$.
+Consequently the outside contribution to either integral
+divided by the full denominator is negligible, bounded by
+$C\sqrt M\,t^{-2}\exp(-cMt^2)$.
+For the denominator law, integrating
+$|y-y_\varnothing|\exp(-cM(y-y_\varnothing)^2/t^2)$ and
+using the lower bound just proved gives
+\[
+ \mathbb E[\mathbf1_I|u-t|]
+    \le C(t^{-6}\beta+t^{-1}M^{-1/2}).
+\]
+All these bounds hold since $\beta\le t^{16}$ and $M\ge1/\beta$.
+
+\paragraph{Identifying the kernel.}
+The first terms on the right of \eqref{avg:pair} contribute
+only functions of one endpoint. For the kernel term one has
+$|\partial_u(r^2 K_{zx})|\le C\beta t^{-3}$ by summing the
+differentiated powers of $bP$, using $|r'|\le C/t$.
+It can therefore be evaluated at $u=t$, incurring at most
+the error in \eqref{avg:tele}. At that point $r=1$ and $b=a$.
+For a bipartite graph the resulting kernel differs from $T_t$
+only on the space of vectors constant on each side, contributing
+a constant on pairs across sides. In an ordinary graph discard
+the constant mode. On centered vectors $I+\widehat P_t$
+equals $(1-\delta)I+aP$ for $\delta=t/(N-1)$.
+Replacing $(I+aP)^{-1}$ by $((1-\delta)I+aP)^{-1}$
+costs at most $C\delta\beta/t^2$ on off-diagonal entries
+apart from a constant. Indeed expand the two inverses on
+the full space and use $a/(1-\delta)\le1-t/2$ and
+$(P^j)_{xz}\le\beta$ for $j\ge1$.
+This proves \eqref{avg:tele} and completes the proof.
+\end{proof}
+
+\subsection{A Poisson estimate for sparse or irregular sets of edges}
+\label{avg:poisson}
+
+For a prescribed set $F$ of edges, let
+\[
+ \lambda=\sum_{e\in F}P_e>0,\qquad f(v)=\sum_{e\in F:\,v\in e}P_e,
+ \qquad \omega=\left(\lambda^{-1}\sum_v f(v)^2\right)^{1/2},
+ \qquad \epsilon=\beta(1+\log(N\beta)).
+\]
+Use $X=|\sigma\cap F|$ for a random perfect matching $\sigma$.
+Thus $\omega\le\sqrt{2\max_v f(v)}$.
+The following estimate concerns the overlap question of
+Granet and Joos~\cite[Theorem~1.2 and \S3]{avg:gj}.
+It applies to both settings above, including edge sets of
+unbounded maximum degree.
+
+\begin{theorem}\label{avg:tv}
+For $\epsilon$ sufficiently small,
+\[
+ d_{\rm TV}(\mathcal L(X),\operatorname{Poisson}(\lambda))
+     \le C_\rho\left(\sqrt\lambda\,\epsilon+
+                 \omega+\lambda(\log N)/N\right).
+\]
+\end{theorem}
+
+In particular, in unweighted regular graphs, $d/\log N\to\infty$
+suffices when $|F|/d$ stays bounded and the maximum degree
+in $F$ is $o(d)$. By \S\ref{avg:overlap}, the degree scale is
+sharp for this conclusion even for disjoint prescribed edges.
+
+\begin{proof}
+For corresponding forward and reverse paths the counts obey
+\begin{equation}\label{avg:corresponding}
+ D_n^\pi/D_h^\sigma=1+O(\epsilon),
+                 \qquad ND_h^\sigma\ge1/2 .
+\end{equation}
+For $\beta\ge N^{-1/2}$ use \eqref{avg:uniform}.
+For smaller $\beta$ use the difference of the expansions in
+\S\ref{avg:dense} with \eqref{avg:dnorm}, including the
+bipartite calculation of \S\ref{avg:bip}. In the latter
+calculation the profiles from the two sides are interchanged
+under reversal, each still obeying \eqref{avg:dnorm}.
+
+Take $e=xz$ independently of $\sigma$ with probabilities
+$P_e/\lambda$ on $F$, orienting from the first side if bipartite
+and arbitrarily otherwise. When $e\notin\sigma$, sample a
+reverse path $\gamma$ with probabilities proportional to its
+weight. Let $\sigma'$ be the perfect matching obtained by
+performing the reverse switch and inserting $e$.
+Sums under this experiment, omitting $e\in\sigma$, are denoted
+by $\mathbb E_*$. For every bounded function $g$,
+\[
+ \left|\mathbb E[Xg(X)]-\lambda\,
+      \mathbb E_* g(|\sigma'\cap F|)\right|
+       \le C\lambda\epsilon\|g\|_\infty .
+\]
+Indeed the first expectation sums over $\sigma'$ and a marked
+edge $e\in\sigma'\cap F$. Delete $e$ and distribute the weight
+over forward paths with normalization $1/D_n^\pi$.
+The second expression uses the same unnormalized weights with
+normalization $1/D_h^\sigma$. Apply \eqref{avg:corresponding}.
+
+We claim
+\begin{equation}\label{avg:hits}
+        \mathbb E_* \left|\,|\sigma'\cap F|-X-1\,\right|
+               \le C(\omega+\lambda n/N).
+\end{equation}
+Bound the absolute value by the number of removed and inserted
+edges of $F$ along $\gamma$, excluding $e$.
+For fixed $\sigma$, put $G(v)=\mathbf1_{\{v,\sigma v\}\in F}$.
+The removed edges are tested by $G$ on the path vertices.
+For insertions the total weight of $Q_\sigma$ steps from $v$
+that insert an edge of $F$ is $f(v)$.
+Test each edge from the nearer end of $\gamma$,
+reversing and applying $\sigma$ when needed. The starts are
+$\sigma x,\sigma z$ respectively. After a test at distance $i$
+from that start the remaining length is at least $h/2-1$.
+Its unrestricted transition weight to the far endpoint is
+at most $2/N$. Dropping the simplicity condition, and using
+\eqref{avg:corresponding} to normalize, the expected cost of
+the test is bounded by a constant times
+\[
+                          \mu Q_\sigma^i H ,
+\]
+where $H=G$ or $f$, and $\mu$ is the law of the corresponding
+start, averaged over $e$ given $\sigma$. This upper bound can
+include the choices $e\in\sigma$ since all costs are nonnegative.
+Only a bounded number of tests occur at each distance on each arm.
+
+The Euclidean norm of $\mu$ is at most $\omega/\sqrt\lambda$
+since $\mu(v)\le f(\sigma v)/\lambda$. Both test functions have
+expected sum $O(\lambda)$ and expected squared Euclidean norm
+$O(\lambda)$, using $0\le H\le1$ and
+$\mathbb E X\le C\lambda$ by Theorem~\ref{avg:sharp}.
+Center $H$ on the walking side or on all vertices as appropriate.
+Taking expectations and applying the contraction gives
+$O(\lambda/N+\omega\rho^i)$ per test.
+Summation proves \eqref{avg:hits}.
+
+Finally let $Y$ be Poisson of mean $\lambda$, and let
+$q(k)=\mathbf1_A(k)-\Pr(Y\in A)$ for any set of nonnegative
+integers $A$. Solve
+$\lambda g(k+1)-k g(k)=q(k)$, taking $g(0)=g(1)$.
+For $k\ge1$,
+\[
+  |g(k)|\le
+ \frac{\min(\Pr(Y<k),\Pr(Y\ge k))}{\lambda\Pr(Y=k-1)}
+ \le C/\sqrt\lambda .
+\]
+Indeed the first bound follows by telescoping against the Poisson
+masses. For $k\ne\lambda$, geometric summation on the shorter
+side gives the upper bound $1/|k-\lambda|$. Within
+$\sqrt\lambda$ of the mean for $\lambda\ge1$, use Stirling's
+bounds. For $\lambda<1$ use the upper tail for $k\ge2$ and
+$1-e^{-\lambda}\le\lambda$ for $k=1$.
+The recursion then gives $|g(k+1)-g(k)|\le2/\lambda$.
+Use the switched expectation above and \eqref{avg:hits} in the
+recursion at $X$. The omitted event $e\in\sigma$ costs at most
+$C\sqrt\lambda\,\beta$ since its probability is $O(\beta)$
+by Theorem~\ref{avg:sharp}. This proves the estimate uniformly
+over $A$.
+\end{proof}
+
+
+\section{An explicit spectral test}\label{finite}
+
+The following sufficient test for an ordinary graph uses the order,
+a bound on the entries and a contraction bound. It avoids implicit
+constants in the criterion for the matching ratio.
+
+Let $P$ be symmetric, nonnegative and stochastic on $N>0$ sites,
+with $N$ even. Put $t=1/N$. Assume $P_{xz}\le\beta$ and
+$\|Pf\|_2\le\rho\|f\|_2$ for centered $f$, with $\rho\ge0$.
+The test allows diagonal entries, which play no role in matching
+weights since pairs consist of distinct sites. Take $W=dP$ with
+$d>0$. Define
+\[
+ r_0=1,\qquad r_1=\beta,\qquad
+ r_j=t+\beta\rho^{j-2}\quad(j\ge2),\qquad
+ B_\ell=2\!\!\!\!\sum_{\substack{i+g+j=\ell\\i,j\ge0,\ g\ge1,\ i+j>0}}
+ r_g\min(r_i,r_j).
+\]
+Here $B_\ell$ bounds the weight lost to repeated orbits.
+
+\begin{theorem}\label{finite:test}
+Let $n\ge3$. Suppose $L>0$ and $U$ satisfy
+\[
+ L\le t-\beta\rho^{\ell-2}-B_\ell,\qquad
+ t+\beta\rho^{\ell-2}\le U\qquad(\ell=n-1,n).
+\]
+Then $Z(W)>0$ and
+\begin{equation}\label{finite:bounds}
+ \frac{\binom N2}d\,\frac L{U+L\beta}
+ \le R(W)\le
+ \frac{\binom N2}d\,\frac UL .
+\end{equation}
+\end{theorem}
+
+For example, on a $10^4$-regular simple graph of order $10^{12}$
+with absolute contraction at most $1/2$, take $P$ to be normalized
+adjacency, $d=10^4$ and $\beta=1/d$. At $n=81$ both inequalities
+hold with $L=0.94t$ and $U=1.001t$. Thus the ratio lies between
+$0.93$ and $1.07$ times $\binom N2/d$. The calculation uses the
+parameter values alone.
+
+For fixed $0<\rho<1$ one has
+\[
+ B_\ell=O_\rho(\ell^2 t^2+\ell\beta t+
+                     \ell^2\beta^2\rho^{\ell/2}).
+\]
+Indeed $r_g\le t+C_\rho\beta\rho^g$ and
+$\min(r_i,r_j)\le t+C_\rho\beta\rho^{(i+j)/2}$ since $i+j>0$.
+Expand the product and sum the geometric terms. Thus when
+$\beta\log N=o(1)$ one can take $n=\lceil C_\rho\log N\rceil$
+with a sufficiently large constant and $L,U=(1+o(1))/N$.
+The average estimate of Theorem~\ref{avg:sharp} reaches slower
+degree growth by comparing the survival probabilities directly.
+
+\begin{proof}
+Write $Q=P\Pi$ for any involution $\pi$ and use the simple walk
+notation of \S\ref{avg:section}. The unrestricted transition
+satisfies
+\[
+ |Q^{k+2}(x,z)-t|\le\beta\rho^k.
+\]
+Indeed a column of $Q$ centered by subtracting $t$ has Euclidean
+norm at most $\sqrt\beta$. Applying $Q$ another $k$ times multiplies
+this bound by $\rho^k$ since a permutation preserves the centered
+space and the norm. Pair with a row of $Q$, of norm at most
+$\sqrt\beta$. In particular $(Q^\ell)_{xz}\le r_\ell$ at every
+length, including zero.
+
+For $x,z$ in distinct orbits, a collision after $i$ steps and again
+$g$ steps later, with $j$ steps remaining, costs
+\[
+ \sum_w Q^i(x,w)\sum_{v\in O_w} Q^g(w,v)Q^j(v,z)
+ \le 2r_g\min(r_i,r_j).
+\]
+To see this, bound the middle factor by $r_g$ and use the
+row sum of $Q^i$ or the column sum of $Q^j$, taking separately
+$v=w$ and $v=\pi w$. If $i=j=0$ the cost vanishes. Summing over
+pairs of times gives
+$0\le Q^\ell(x,z)-D_\ell^\pi(x,z)\le B_\ell$.
+Hence $L\le D_\ell^\pi(x,z)\le U$ at both lengths.
+
+Any positive bridge between two distinct fixed points of a
+matching involution permits an augmentation. Stop at the first
+other fixed point. The intervening orbits are disjoint matched
+pairs, so exchanging along this prefix gives a matching of
+positive weight with fewer unmatched sites. Starting with the
+empty matching gives a perfect matching since $N$ is even.
+For distinct $x,z$, sum the switching identity of
+\S\ref{avg:section} for lengths $n$ and $n-1$. More generally for
+a deleted set $F$ disjoint from $x,z$, involutions fix the deleted
+vertices and both walks avoid $F$. The identity is
+\[
+ \sum_{\pi\in\mathcal M(F\cup\{x,z\})}
+   w(\pi)D_n^{\pi,F}(x,z)=
+ \sum_{\sigma\in\mathcal M(F)}
+   w(\sigma)D_{n-1}^{\sigma,F}(\sigma x,z).
+\]
+Here $\mathcal M(S)$ fixes precisely $S$, $w$ multiplies the
+weights of the transpositions, and the superscript $F$ imposes
+avoidance. This follows by the same path exchange on the
+remaining sites. For $F=\varnothing$, the terms with $\sigma x=z$
+vanish. Such matchings have total weight $P_{xz}Z(P-\{x,z\})$.
+Bounding each contributing walk sum between $L$ and $U$ yields
+\[
+ \frac L{U+L P_{xz}}\le C(x,z)\le\frac U{L+U P_{xz}}.
+\]
+Sum over unordered pairs and use $C_W=C/d$ to obtain
+\eqref{finite:bounds}.
+\end{proof}
+
+\paragraph{A shorter calculation with forbidden sites.}
+For endpoints in distinct orbits outside $F$, the loss in a
+$(k+1)$-step walk avoiding $F$ and repeated orbits is at most
+\[
+               k(|F|+k+3)\beta^2 .
+\]
+Indeed it vanishes for $k=0$. In the induction step exclude
+$F\cup O_x\cup O_z$ from the first intermediate site. Each
+excluded choice costs at most $\beta^2$, since the first
+transition and the remaining positive-length transition each
+cost at most $\beta$. On the other choices apply induction
+with $F\cup O_x$ in place of $F$ and use the first step row
+sum. The coefficient becomes at most
+$|F|+4+(k-1)(|F|+k+4)=k(|F|+k+3)$.
+For $0\le\rho\le1$ and $n=k+2\ge2$, let $\eta\ge0$ satisfy
+$\rho^{2k}\beta\le\eta^2$. The centered column estimate alone
+bounds the unrestricted entry error by $\eta$ at both lengths.
+Thus \eqref{finite:bounds} holds with
+$U=t+\eta$ and $L=t-\eta-(k+1)(k+4)\beta^2$ whenever $L>0$.
+
+\section{Finite checks}
+
+The script \texttt{spectral\_budget.py} computes the explicit
+criterion of Theorem~\ref{finite:test} with rational arithmetic
+and checks its numerical example.
+
+The script \texttt{spectral\_checks.py} enumerates weighted switches
+and compares the single and double collision sums with direct walk
+counts. It verifies the rational periodic recurrences and tests
+the finite tree ratios by exact coefficient evaluation at small
+depth and decimal arithmetic at larger depth.
+The script \texttt{spectral\_determinants.py} checks the telescoping
+coefficients and evaluates the partition functions and deletion
+ratios of block graphs. The script \texttt{spectral\_monomers.py}
+compares the gamma moments and the subtracted ratio recursions
+with finite matching sums. The asymptotic estimates rely on the
+arguments above.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{js}
+M.~Jerrum and A.~Sinclair.
+Approximating the permanent.
+\emph{SIAM Journal on Computing} \textbf{18} (1989), 1149--1178.
+\doi{10.1137/0218077}.
+
+\bibitem{dl}
+P.~Dagum and M.~Luby.
+Approximating the permanent of graphs with large factors.
+\emph{Theoretical Computer Science} \textbf{102} (1992), 283--305.
+\doi{10.1016/0304-3975(92)90234-7}.
+
+\bibitem{krs}
+C.~Kenyon, D.~Randall and A.~Sinclair.
+Approximating the number of monomer-dimer coverings of a lattice.
+\emph{Journal of Statistical Physics} \textbf{83} (1996), 637--659.
+\doi{10.1007/BF02183743}.
+Locators refer to the
+\href{https://people.eecs.berkeley.edu/~sinclair/grids.pdf}{author version}.
+
+\bibitem{enog}
+F.~Ebrahimnejad, A.~Nagda and S.~Oveis Gharan.
+Counting and sampling perfect matchings in regular expanding
+non-bipartite graphs.
+\emph{ITCS 2022}, LIPIcs \textbf{215}, article 61.
+\doi{10.4230/LIPIcs.ITCS.2022.61}.
+
+\bibitem{yi}
+Z.~Yi.
+Diffuse Gaussian truncation for deterministic approximate counting.
+Preprint, 2026. \arx{2609.04079v1}.
+
+\bibitem{avg:dw}
+A.~Divoux and S.~Wang.
+The maximum number of Hamiltonian cycles in tournaments.
+Preprint, 2026. \arx{2610.23755v1}.
+
+\bibitem{avg:mccullagh}
+P.~McCullagh.
+An asymptotic approximation for the permanent of a doubly stochastic matrix.
+\emph{J. Stat. Comput. Simul.} \textbf{84} (2014), 404--414.
+\doi{10.1080/00949655.2012.712122}.
+
+\bibitem{avg:mira}
+Mira.
+Counting and exact uniform generation of labeled Latin squares.
+Preprint, 2026. \href{https://hexagonmath.org/2612.02237v1}{Hexagon 2612.02237v1}.
+
+\bibitem{avg:pouly}
+B.~Pouly.
+Singular values of a matrix, its permanent and the cost of sampling
+without replacement. Preprint, 2026.
+\href{https://hexagonmath.org/2612.02156v1}{Hexagon 2612.02156v1}.
+
+\bibitem{avg:vine}
+E.~Vine.
+One-factorizations of dense pseudorandom regular graphs:
+an asymptotic formula. Preprint, 2026.
+\href{https://hexagonmath.org/2612.08750v1}{Hexagon 2612.08750v1}.
+
+\bibitem{avg:gj}
+B.~Granet and F.~Joos.
+Random perfect matchings in regular graphs.
+\emph{Random Structures \& Algorithms} \textbf{64} (2024), 3--14.
+\doi{10.1002/rsa.21172}. Locators refer to \arx{2301.10131v2}.
+
+\bibitem{avg:hl}
+O.~J. Heilmann and E.~H. Lieb.
+Theory of monomer-dimer systems.
+\emph{Communications in Mathematical Physics} \textbf{25}
+(1972), 190--232. \doi{10.1007/BF01877590}.
+\end{thebibliography}
+\end{document}
