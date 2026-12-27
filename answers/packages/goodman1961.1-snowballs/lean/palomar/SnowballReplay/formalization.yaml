@@ -1,0 +1,192 @@
+version: v0.4
+project:
+  name: What unseeded relationships tell us in snowball sampling
+  description: In Goodman’s design the interviewer learns outgoing nominations through a fixed horizon.
+    Remove the initial members of detected groups and repeat the tracing on the recorded rows. Give groups
+    that remain fully observed weight one, and the others the reciprocal hit probability. The estimate
+    is unbiased. The saving in variance equals the expected number of observed groups without an initial
+    member divided by the hit probability. Averaging over histories gives a further variance identity,
+    and tracing to closure yields a lower bound for unbiased estimates.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - stat.ME
+  - math.ST
+  - cs.SI
+  msc2020:
+  - 62D05
+  - 62F10
+  - 05C20
+sources:
+- title: What unseeded relationships tell us in snowball sampling
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: Snowball sampling
+  authors:
+  - Leo A. Goodman
+  id: https://doi.org/10.1214/aoms/1177705148
+  location: Sections 1, 2 and 4, pp. 148–157 and 160–161
+  relationship: background
+  note: The design, the estimator using initially hit targets, the calculation for mutual pairs and the
+    question about ignored relationships.
+- title: Graph sampling
+  authors:
+  - Li-Chun Zhang
+  - Martina Patone
+  id: https://doi.org/10.1007/s40300-017-0126-y
+  location: Sections 3.3 and 4.1
+  relationship: background
+  note: Probability weighting and the distinction between observing outgoing rows and knowing their predecessors.
+- title: Adaptive sampling in graphs
+  authors:
+  - Steven K. Thompson
+  id: https://www.asasrms.org/Proceedings/papers/1998_003.pdf
+  location: Section 3
+  relationship: background
+  note: Conditional averaging of adaptive sampling histories.
+related_formalizations: []
+status:
+  scope: Finite labelled populations with outgoing lists. The general replay results allow arbitrary positive
+    target size, positive detection radius and any interview horizon covering that radius. The design
+    is independent selection with common probability strictly between zero and one. The closure results
+    require unbiasedness on every closed subpopulation, including the empty one.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - The count inversion results start from conditional mean equations. The capacity construction, separation
+    lemma and reduction from histograms are manuscript arguments.
+  - The complexity of the conditional average, pointwise optimization, absence of a uniform optimum at
+    finite horizons, unequal probabilities, fixed-size sampling and normal limit are outside the formal
+    statements.
+  - The closure comparison uses a horizon at least the population size. The estimate is evaluated on each
+    seed set with the same outgoing lists on every closed subpopulation.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: Self-assessment of the original draft. The machine checks concern the declared statements.
+alignment:
+  namespace: SnowballReplayChallenge
+  statements:
+  - source: Observation rule
+    lean: SnowballReplayChallenge.observable
+    module: SnowballReplay.Solution
+    status: proved
+    note: Both the detected and the externally covered sets are invariant under changes to unobserved
+      rows.
+  - source: Repeating the tracing
+    lean: SnowballReplayChallenge.erasure
+    module: SnowballReplay.Solution
+    status: proved
+    note: Erasing every identified group seed gives the same coverage test as erasing just the seeds of
+      the group in question.
+  - source: Theorem 1, conditional distribution
+    lean: SnowballReplayChallenge.joint
+    module: SnowballReplay.Solution
+    status: proved
+    note: For any outside seed set, arbitrary tests of Z,H,Y are evaluated by the product of binomial
+      laws.
+  - source: Equation (1)
+    lean: SnowballReplayChallenge.baseline
+    module: SnowballReplay.Solution
+    status: proved
+    note: Compute the seeded estimator’s design mean and variance from independent selection.
+  - source: Theorem 1, replay estimator
+    lean: SnowballReplayChallenge.exact_variance
+    module: SnowballReplay.Solution
+    status: proved
+    note: Compute the mean and residual variance by conditioning on outsider seeds.
+  - source: Theorem 1, unseeded observations
+    lean: SnowballReplayChallenge.expected_missed
+    module: SnowballReplay.Solution
+    status: proved
+    note: The expected number ignored is the miss probability times the expected number covered.
+  - source: Theorem 1, strictness
+    lean: SnowballReplayChallenge.strict
+    module: SnowballReplay.Solution
+    status: proved
+    note: The improvement is strict exactly when external reach covers some target.
+  - source: Equation (2)
+    lean: SnowballReplayChallenge.diagnostics
+    module: SnowballReplay.Solution
+    status: proved
+    note: The interview data give unbiased estimates of the residual variance and the saving.
+  - source: Goodman’s design
+    lean: SnowballReplayChallenge.goodman
+    module: SnowballReplay.Solution
+    status: proved
+    note: For k names, s stages and m=s+k the saving equals the expected number ignored divided by the
+      hit probability.
+  - source: Theorem 3, zero coverage
+    lean: SnowballReplayChallenge.no_coverage
+    module: SnowballReplay.Solution
+    status: proved
+    note: At zero external coverage the positive-trial binomial means determine the estimator up to its
+      value at zero.
+  - source: Theorem 3, count experiment
+    lean: SnowballReplayChallenge.count_inversion
+    module: SnowballReplay.Solution
+    status: proved
+    note: For the difference with the displayed candidate, conditional means for all positive coverages
+      through z force the difference at U=z to vanish.
+  - source: Theorem 3, marked experiment
+    lean: SnowballReplayChallenge.marked_inversion
+    module: SnowballReplay.Solution
+    status: proved
+    note: At a fixed positive coverage count, the conditional mean equations determine the replay estimator.
+  - source: Proposition 6, observation rule
+    lean: SnowballReplayChallenge.same_file
+    module: SnowballReplay.Solution
+    status: proved
+    note: Unknown rows have no effect on the history average.
+  - source: Proposition 6, equality
+    lean: SnowballReplayChallenge.same_average
+    module: SnowballReplay.Solution
+    status: proved
+    note: Both history averages agree on every possible interview file.
+  - source: Proposition 6, estimator
+    lean: SnowballReplayChallenge.project_formula
+    module: SnowballReplay.Solution
+    status: proved
+    note: Express the average in terms of the observed group count and the conditional coverage mean.
+  - source: Proposition 6, variance
+    lean: SnowballReplayChallenge.average_gain
+    module: SnowballReplay.Solution
+    status: proved
+    note: The gain over the seeded estimator includes the expected conditional variance of coverage times
+      the squared miss-to-hit ratio.
+  - source: Theorem 7, mean
+    lean: SnowballReplayChallenge.closure_mean
+    module: SnowballReplay.Solution
+    status: proved
+    note: For unbiasedness on every closed subset, the closure determines the conditional mean.
+  - source: Theorem 7, variance
+    lean: SnowballReplayChallenge.closure_variance
+    module: SnowballReplay.Solution
+    status: proved
+    note: The excess over closure variance equals the expected squared discrepancy from the closure estimate.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
