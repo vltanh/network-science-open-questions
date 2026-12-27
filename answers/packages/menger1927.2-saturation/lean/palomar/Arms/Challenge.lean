@@ -73,6 +73,38 @@ def At (o : Prop) (p : X) (n : ℕ) : Prop :=
 def Chamber (p : X) (O : Set X) (x : X) : Set X :=
   connectedComponentIn (O \ {p}) x
 
+/-- A closed separation of E after deleting T, with p on the left.
+Deleted points belong to both closed sides. -/
+structure Split (p : X) (E : Set X) (T : Finset X) (L R : Set X) : Prop where
+  left : IsClosed L
+  right : IsClosed R
+  cover : L ∪ R = E
+  overlap : L ∩ R = T
+  base : p ∈ L
+  away : p ∉ R
+
+/-- Every small cut in E missing the interface F has a replacement
+of no greater size, agreeing on F and keeping D on the root side. -/
+def Reserved (p : X) (n : ℕ) (E F D : Set X) : Prop :=
+  ∀ T : Finset X, T.card < n → Disjoint F (T : Set X) →
+    ∀ L R, Split p E T L R →
+    ∃ (S : Finset X) (A B : Set X), S.card ≤ T.card ∧ Split p E S A B ∧
+      F ∩ A = F ∩ L ∧ F ∩ B = F ∩ R ∧ D ⊆ A ∧ Disjoint D B
+
+/-- Consecutive open links touch, nonconsecutive closures are disjoint,
+and all links approach p without any single closure containing p. -/
+def Chain (p : X) (V : ℕ → Set X) : Prop :=
+  (∀ k, IsOpen (V k) ∧ IsConnected (V k) ∧ p ∉ closure (V k)) ∧
+  (∀ k, (V k ∩ V (k + 1)).Nonempty) ∧
+  (∀ i j, i + 1 < j → Disjoint (closure (V i)) (closure (V j))) ∧
+  ∀ O ∈ 𝓝 p, ∃ m, ∀ k, m ≤ k → V k ⊆ O
+
+/-- A connected seed with arbitrarily small open neighborhoods whose
+relative frontier consists of exactly one point. -/
+def Endpoint (p : X) (A : Set X) : Prop :=
+  p ∈ A ∧ IsConnected A ∧
+    ∀ O ∈ 𝓝 p, ∃ U, IsOpen U ∧ p ∈ U ∧ U ⊆ O ∧ ∃ x, rim A U = {x}
+
 end Arms
 -- END SHARED DEFINITIONS
 
@@ -124,5 +156,29 @@ theorem chambers {X : Type} [MetricSpace X] [SecondCountableTopology X]
 theorem localSaturation {X : Type} [MetricSpace X] [SecondCountableTopology X]
     [LocallyConnectedSpace X] {p : X} {n : ℕ} (hn : 0 < n) (h : At False p n) :
     ∃ B : Fin n → Set X, Saturated False p B := by sorry
+
+theorem reserve {X : Type} [TopologicalSpace X] {p : X} {E F : Set X}
+    (n : ℕ) (e : E ∈ 𝓝 p) (sub : F ⊆ E) {m : ℕ} (f : Few F m) :
+    ∃ D ∈ 𝓝 p, Reserved p n E F D := by sorry
+
+theorem preserve {X : Type} [TopologicalSpace X] {p : X}
+    {n : ℕ} {E J : Fin n → Set X} {D : Set X} {a : Fin n → X}
+    (cov : ∀ i, IsClosed (E i) ∧ IsClosed (J i) ∧ E i ∪ J i = univ ∧ p ∉ J i)
+    (sep : ∀ i j, i ≠ j → Disjoint (E i ∩ J i) (E j ∩ J j))
+    (res : ∀ i, Reserved p n (E i) (E i ∩ J i) D)
+    (out : ∀ i j, a i ∈ J j)
+    (C : Fin n → Set X) (link : ∀ i, IsPreconnected (C i) ∧ a i ∈ C i ∧ (C i ∩ D).Nonempty)
+    (dis : ∀ i j, i ≠ j → Disjoint (C i) (C j))
+    (T : Finset X) (small : T.card < n) (L R : Set X) (cut : Split p univ T L R) :
+    ∃ i, a i ∉ R := by sorry
+
+theorem trim {X : Type} [TopologicalSpace X] [LocallyConnectedSpace X]
+    {p : X} {V : ℕ → Set X} (h : Chain p V) :
+    ∃ A ⊆ insert p (⋃ j, V j), Endpoint p A := by sorry
+
+theorem fromChains {X : Type} [MetricSpace X] [LocallyConnectedSpace X] {p : X}
+    (o : Prop) {n : ℕ} (hn : 2 ≤ n) {V : Fin n → ℕ → Set X}
+    (h : ∀ i, Chain p (V i)) (d : ∀ i j, i ≠ j → Disjoint (⋃ k, V i k) (⋃ k, V j k)) :
+    ∃ B : Fin n → Set X, Saturated o p B := by sorry
 
 end ArmsChallenge
