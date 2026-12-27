@@ -52,7 +52,7 @@ private lemma signed_sum {s x y : I → ℝ} (hs : Signs s) (h : ∀ i, |x i| �
   exact h i
 
 private lemma box_totals {s x y : I → ℝ} (hs : Signs s) (hb : ∑ i, s i = 0)
-    {d r : ℝ} (hd : 0 ≤ d) (hr : d ≤ r) (hu : r ≤ 1)
+    {d r : ℝ} (hd : 0 ≤ d) (hd₁ : d ≤ 1) (hr : 0 ≤ r) (hu : r ≤ 1)
     (h₁ : r*(1+d^2) ≤ 2*d) (h₂ : r*(11*d^2+2*d+3) ≤ 7*d^2+10*d-1)
     (hx : ∀ i, d ≤ x i ∧ x i ≤ 1) (hy : ∀ i, d ≤ y i ∧ y i ≤ 1) :
     (1-r) * ((1-d) * ((∑ i, s i * x i) + ∑ i, s i * y i))^2 ≤
@@ -102,7 +102,7 @@ private lemma box_totals {s x y : I → ℝ} (hs : Signs s) (hb : ∑ i, s i = 0
     ring
   have hbL : (1-r)*q^2/4 ≤ B+L := by dsimp [B,L,q]; linarith
   have hh : (1-r)*q^2 ≤ H := by
-    have hq : q^2 ≤ 2 := by dsimp [q]; nlinarith [hr.trans hu]
+    have hq : q^2 ≤ 2 := by dsimp [q]; nlinarith
     exact (mul_le_mul_of_nonneg_left hq (sub_nonneg.mpr hu)).trans_eq (mul_comm _ _)
   have hL : 0 ≤ L :=
     mul_nonneg (mul_nonneg (by norm_num) (sub_nonneg.mpr hu)) (sq_nonneg _)
@@ -114,7 +114,7 @@ private lemma box_totals {s x y : I → ℝ} (hs : Signs s) (hb : ∑ i, s i = 0
       q^2 * ∑ i, (2*x i*y i - r*(x i^2+y i^2)) := by
     simp only [mul_sum, ← sum_add_distrib]
     exact sum_le_sum fun i _ =>
-      interpolate (hd.trans hr) (hx i).1 (hx i).2 (hy i).1 (hy i).2
+      interpolate hr (hx i).1 (hx i).2 (hy i).1 (hy i).2
   dsimp only [z,q] at agg
   rw [sq_abs] at agg
   rw [mul_assoc (2 * _)]
@@ -126,7 +126,7 @@ def projected (s x y : I → ℝ) :=
 
 /-- A dimension-free angular estimate for a projected box. See `lem:box`. -/
 theorem box_bound [Nonempty I] {s x y : I → ℝ} (hs : Signs s) (hb : ∑ i, s i = 0)
-    {d r : ℝ} (hd : 0 ≤ d) (hd' : d < 1) (hr : d ≤ r) (hu : r ≤ 1)
+    {d r : ℝ} (hd : 0 ≤ d) (hd' : d < 1) (hr : 0 ≤ r) (hu : r ≤ 1)
     (h₁ : r*(1+d^2) ≤ 2*d) (h₂ : r*(11*d^2+2*d+3) ≤ 7*d^2+10*d-1)
     (hx : ∀ i, d ≤ x i ∧ x i ≤ 1) (hy : ∀ i, d ≤ y i ∧ y i ≤ 1) :
     r * (projected s x x + projected s y y) ≤ 2 * projected s x y := by
@@ -134,14 +134,14 @@ theorem box_bound [Nonempty I] {s x y : I → ℝ} (hs : Signs s) (hb : ∑ i, s
   have hn : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
   let A := ∑ i, s i*x i
   let D := ∑ i, s i*y i
-  have hq := box_totals hs hb hd hr hu h₁ h₂ hx hy
+  have hq := box_totals hs hb hd hd'.le hr hu h₁ h₂ hx hy
   have he : (1-r)*(A+D)^2 ≤
       2*n*∑ i, (2*x i*y i - r*(x i^2+y i^2)) := by
     apply le_of_mul_le_mul_left _ (pow_pos (sub_pos.mpr hd') 2)
     dsimp only [A,D,n]
     linarith only [hq]
   have hv : 2*(2*A*D-r*(A^2+D^2)) ≤ (1-r)*(A+D)^2 := by
-    linarith only [mul_nonneg (add_nonneg zero_le_one (hd.trans hr)) (sq_nonneg (A-D))]
+    linarith only [mul_nonneg (add_nonneg zero_le_one hr) (sq_nonneg (A-D))]
   have hh : ∑ i, (2*x i*y i - r*(x i^2+y i^2)) =
       2*(∑ i, x i*y i) - r*((∑ i, x i*x i) + ∑ i, y i*y i) := by
     simp only [mul_sum, ← sum_add_distrib, ← sum_sub_distrib]

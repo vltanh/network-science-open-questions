@@ -48,7 +48,7 @@ private lemma signed_one (h : Corr R) (hs : Signs s) (hb : ∑ i, s i = 0)
 step. See `thm:balancedStep`. -/
 theorem balanced_step (h : Corr R)
     (hs : Signs s) (hb : ∑ i, s i = 0)
-    {d : ℝ} (hd : 0 < d) (hu : d ≤ 1) (hg : 0 ≤ 11*d^2 + 6*d - 1)
+    {d : ℝ} (hd : 0 < d) (hu : d ≤ 1) (hg : 0 ≤ 7*d^2 + 10*d - 1)
     (hl : ∀ i j, d ≤ s i * s j * R i j) :
     Valid R ∧ ∀ i j, balancedFloor d ≤ s i * s j * pearson R i j := by
   have hv := valid_of_signed hb hd hl
@@ -56,7 +56,8 @@ theorem balanced_step (h : Corr R)
   rcases hu.eq_or_lt with he|hu'
   · subst d
     exact (floor_le_one _).trans (signed_one h hs hb hl i j)
-  have hr := le_floor hd.le hu hg
+  have hr : 0 ≤ balancedFloor d :=
+    le_min (by positivity) (div_nonneg hg (by positivity))
   have ht : ∀ j k, d ≤ aligned s R j k ∧ aligned s R j k ≤ 1 :=
     fun j k => ⟨hl k j, signed_le hs h k j⟩
   obtain ⟨h₁,h₂⟩ := (floor_iff hd.le).mp (le_refl (balancedFloor d))
@@ -68,7 +69,7 @@ theorem balanced_step (h : Corr R)
       sq_nonneg (√(mass (center R) i) - √(mass (center R) j))]
   have hden := mul_pos (Real.sqrt_pos.mpr (hv i)) (Real.sqrt_pos.mpr (hv j))
   rw [pearson, cosine, Matrix.of_apply, ← mul_div_assoc, le_div_iff₀ hden]
-  linarith only [hq, mul_le_mul_of_nonneg_left ham (hd.le.trans hr)]
+  linarith only [hq, mul_le_mul_of_nonneg_left ham hr]
 
 private lemma growth {k d : ℝ} (hk : 0 < k) (hd : k ≤ d) (hu : d ≤ 1)
     (hg : 32*k ≤ 11*d^2 + 6*d - 1) : d + k * (1-d) ≤ balancedFloor d := by
@@ -115,7 +116,9 @@ theorem balanced_convergence (h : Corr R)
     | zero => exact ⟨h, by simpa [a] using hl⟩
     | succ t ih =>
       have hga' : 0 ≤ 11*(a t)^2+6*a t-1 := by linarith [hga t]
-      have hb' := balanced_step ih.1 hs hb (hd.trans_le (ha t)) (hau t) hga' ih.2
+      have hv : 0 ≤ 7*(a t)^2+10*a t-1 := by
+        nlinarith [mul_nonneg (hd.le.trans (ha t)) (sub_nonneg.mpr (hau t))]
+      have hb' := balanced_step ih.1 hs hb (hd.trans_le (ha t)) (hau t) hv ih.2
       have hg' := growth hk (hkd.trans (ha t)) (hau t) (hga t)
       have he : a (t+1) = a t + k*(1-a t) := by dsimp [a,r]; rw [pow_succ]; ring
       rw [Function.iterate_succ_apply']

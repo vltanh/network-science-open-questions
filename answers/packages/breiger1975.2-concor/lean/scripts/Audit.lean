@@ -6,10 +6,13 @@ module
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all PairedConcor.Ascent
+import all PairedConcor.Balanced
+import all PairedConcor.Box
 import all PairedConcor.Deficit
 import all PairedConcor.Defs
 import all PairedConcor.Limit
 import all PairedConcor.Pearson
+import all PairedConcor.Sharp
 import all PairedConcor.Signs
 import all PairedConcor.Solution
 import all PairedConcor.Spectrum
@@ -34,7 +37,12 @@ meta def paperResults : List (String × Name) :=
    ("thm:pairedSign", ``PairedConcor.paired_sign),
    ("cor:blocks", ``PairedConcor.paired_blocks),
    ("cor:pairedRate", ``PairedConcor.paired_rate),
-   ("prop:exception", ``PairedConcor.orthogonal_pairs)]
+   ("prop:exception", ``PairedConcor.orthogonal_pairs),
+   ("lem:box", ``PairedConcor.box_bound),
+   ("thm:balancedStep", ``PairedConcor.balanced_step),
+   ("thm:basin", ``PairedConcor.balanced_convergence),
+   ("thm:sharp", ``PairedConcor.balanced_sharp),
+   ("cor:obstruction", ``PairedConcor.balanced_obstruction)]
 
 meta def solutionResults : List Name :=
   [``PairedConcorChallenge.stationary_iff,
@@ -45,7 +53,11 @@ meta def solutionResults : List Name :=
    ``PairedConcorChallenge.paired_sign,
    ``PairedConcorChallenge.paired_blocks,
    ``PairedConcorChallenge.paired_rate,
-   ``PairedConcorChallenge.orthogonal_pairs]
+   ``PairedConcorChallenge.orthogonal_pairs,
+   ``PairedConcorChallenge.balanced_step,
+   ``PairedConcorChallenge.balanced_convergence,
+   ``PairedConcorChallenge.balanced_sharp,
+   ``PairedConcorChallenge.balanced_obstruction]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

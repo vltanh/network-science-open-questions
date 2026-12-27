@@ -73,7 +73,7 @@ def axes (J : Type) [DecidableEq J] : Matrix (J × Bool) (J × Bool) ℝ :=
   Matrix.of fun i j => if i.1 = j.1 then (if i.2 = j.2 then 1 else -1) else 0
 
 /-- Sharp signed lower bound for a balanced Pearson step when
-the input lower bound d satisfies 0 < d ≤ 1 and 11d² + 6d ≥ 1. -/
+the input lower bound d satisfies 0 < d ≤ 1 and 7d² + 10d ≥ 1. -/
 def balancedFloor (d : ℝ) : ℝ :=
   min (2*d / (1 + d^2)) ((7*d^2 + 10*d - 1) / (11*d^2 + 2*d + 3))
 
@@ -128,7 +128,7 @@ theorem orthogonal_pairs (J : Type) [Fintype J] [DecidableEq J] [Nontrivial J] :
 
 theorem balanced_step [Nonempty I] {R : Matrix I I ℝ} (h : Corr R)
     {s : I → ℝ} (hs : Signs s) (hb : ∑ i, s i = 0)
-    {d : ℝ} (hd : 0 < d) (hu : d ≤ 1) (hg : 0 ≤ 11*d^2 + 6*d - 1)
+    {d : ℝ} (hd : 0 < d) (hu : d ≤ 1) (hg : 0 ≤ 7*d^2 + 10*d - 1)
     (hl : ∀ i j, d ≤ s i * s j * R i j) :
     Valid R ∧ ∀ i j, balancedFloor d ≤ s i * s j * pearson R i j := by sorry
 
@@ -138,7 +138,7 @@ theorem balanced_convergence [Nonempty I] {R : Matrix I I ℝ} (h : Corr R)
     (hl : ∀ i j, d ≤ s i * s j * R i j) :
     (∀ t : ℕ, Valid (pearson^[t] R)) ∧ Geometric (fun t => pearson^[t] R) (pattern s) := by sorry
 
-theorem balanced_sharp {d : ℝ} (hd : 0 < d) (hu : d ≤ 1) (hg : 0 ≤ 11*d^2 + 6*d - 1) :
+theorem balanced_sharp {d : ℝ} (hd : 0 < d) (hu : d ≤ 1) :
     ∃ (R : Matrix (Fin 4) (Fin 4) ℝ) (s : Fin 4 → ℝ),
       Corr R ∧ Valid R ∧ Signs s ∧ (∑ i, s i = 0) ∧
       (∀ i j, d ≤ s i * s j * R i j) ∧ s 0 * s 1 * pearson R 0 1 = balancedFloor d := by sorry
