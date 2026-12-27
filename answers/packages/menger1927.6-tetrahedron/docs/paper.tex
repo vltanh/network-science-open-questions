@@ -1,0 +1,600 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.10in,vmargin=0.97in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\linespread{1.035}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Embedding in the tetrahedral curve}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\diff}{\smallsetminus}
+\newcommand{\bd}{\partial}
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\inte}{\operatorname{int}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+Embedding in the tetrahedral curve\par}
+\vspace{9pt}
+
+\noindent
+Menger proposed a spatial analogue of the triangle curve and
+asked what it contains. A compact metric space embeds in this
+tetrahedral curve exactly when one choice of scale bounds allows
+a family of finite coloring tests. For a finite graph the question
+reduces to a subdivision test in a single finite graph of explicit
+depth. For a local dendrite it reduces to this test on the core
+and a valence bound of six. In particular $K_5$ embeds, $K_6$ does
+not, and even among planar graphs of maximum degree three there
+are obstructions.
+
+\head{The problem}
+
+By a curve Menger means a one-dimensional metric continuum.
+Containment up to homeomorphism is the embedding question. In
+\cite[pp.~107–108]{M} he proposes to test the curve $T$ obtained by
+keeping the four corner tetrahedra at every bisection, the
+Sierpiński tetrahedron. He gives its order as six and notes a
+necessary decomposition property. Every regular curve embedded
+in it can be covered by finitely many arbitrarily small
+subcontinua meeting pairwise in at most one point. A formal
+treatment of these facts is available in \cite{F}. The
+decomposition property alone permits all finite graphs by
+sufficiently fine subdivision. The problem considered here is to
+specify exactly which curves embed in this particular $T$.
+The broader search for universal curves in other classes is
+separate.
+
+The finite tests below compare only distances in the given space
+with dyadic thresholds, and pairs of words over a fixed alphabet
+with each other. They give a characterization even for compact
+metric spaces with no connectedness hypothesis. The quantifier
+over scale bounds is essential to the argument. The general
+criterion does not give a terminating algorithm. Finite graphs
+admit a different argument using the four points at which a
+cell can communicate with the rest of $T$.
+
+\head{Cells and addresses}
+
+Use barycentric coordinates for a solid regular tetrahedron in
+$\R^3$. Its model is the simplex in $\R^4$ cut out by nonnegative
+coordinates of sum one. The affine identification carries
+corners to the coordinate vectors $e_i$ and preserves all
+topological questions. Use the maximum metric on this model.
+Put $A=\{0,1,2,3\}$, take $\N$ to start at zero and write
+$t_k=2^{-k}$. For $u\in A^{\N}$ define
+\[
+ o_k(u)_i=\sum_{\substack{0\le j<k\\u_j=i}}t_{j+1},\qquad
+ D_k(u)=\{z:\textstyle\sum_i z_i=1,\ z_i\ge o_k(u)_i
+                      \text{ for all } i\}.
+\]
+These closed solid cells depend only on words of length $k$.
+Put $T_k=\bigcup_u D_k(u)$ and $T=\bigcap_k T_k$.
+
+\begin{proposition}\label{prop:construction}
+The set $T_0$ is the simplex, and $T_{k+1}$ is the union of the
+images of $T_k$ under $s_i(z)=(z+e_i)/2$.
+\end{proposition}
+\begin{proof}
+The empty offset is zero. Prepending $i$ to a word replaces its
+offset $o$ by $(o+e_i)/2$, giving the stated equality of sets by
+the invertible affine change of coordinates.
+\end{proof}
+
+This is the operation in \cite{M} leaving four smaller tetrahedra.
+The interior of the central octahedron is taken relative to
+the solid being cut. Exactly the points with every coordinate
+strictly below one half are removed in the first step.
+
+\begin{lemma}\label{lem:diameter}
+Two points of $D_k(u)$ have distance at most $t_k$.
+\end{lemma}
+\begin{proof}
+The offset has coordinate sum $1-t_k$. Thus the difference of a
+point from its offset has each coordinate in $[0,t_k]$.
+\end{proof}
+
+\begin{lemma}\label{lem:coding}
+For each address $u$ there is exactly one point lying in
+$D_k(u)$ for every $k$.
+\end{lemma}
+\begin{proof}
+Each cell contains $o_k(u)+t_k e_0$. The cells of an address
+are nested since each coordinate of the offset is nondecreasing.
+They are closed in the compact simplex and hence have a common
+point, unique by Lemma~\ref{lem:diameter}.
+\end{proof}
+
+\begin{lemma}\label{lem:coherent}
+A point $z$ belongs to $T$ exactly when there is an address $u$
+with $z\in D_k(u)$ at every level.
+\end{lemma}
+\begin{proof}
+At each level the addresses of cells containing $z$ form a closed
+set in the compact product of discrete alphabets since only a
+prefix matters. For $z\in T$ these sets are nonempty and nested,
+so they have a common address. The converse follows from the
+definition.
+\end{proof}
+
+\head{Finite samples}
+
+Call words $u,v$ near at level $k$, written $u\sim_k v$, when
+\[
+                    |o_k(u)_i-o_k(v)_i|\le 2t_k
+                          \quad(i\in A).
+\]
+Upon multiplying through by $2^k$ this is an integer test.
+
+\begin{lemma}\label{lem:comparison}
+For $z\in D_k(u)$ and $w\in D_k(v)$,
+\[
+    d(z,w)\le t_k\ \Longrightarrow\ u\sim_k v\
+              \Longrightarrow\ d(z,w)\le3t_k .
+\]
+\end{lemma}
+\begin{proof}
+The residuals of the two points from their offsets lie
+coordinatewise in $[0,t_k]$. Their difference contributes at
+most $t_k$ in each coordinate.
+\end{proof}
+
+Fix a metric space $X$ and a scale function $\rho:\N\to\N$.
+For $x,y\in X$ assigned the words $u,v$, the conditions at
+scale $k$ are
+\begin{align*}
+ d(x,y)<t_{\rho(k)} &\quad\Longrightarrow\quad u\sim_k v,\\
+ u\sim_{\rho(k)} v &\quad\Longrightarrow\quad d(x,y)\le t_k.
+\end{align*}
+
+\begin{lemma}\label{lem:prefix}
+At scale $k$ these conditions are unchanged by replacing either
+word by any other agreeing through length $\max(k,\rho(k))$.
+\end{lemma}
+\begin{proof}
+Only the first $k$ or the first $\rho(k)$ letters enter any sum.
+\end{proof}
+
+Say $X$ passes the tests if there exists a \emph{single} $\rho$
+such that for every finite $S\subseteq X$ and every $m\in\N$
+one can assign words of length $\max_{k\le m}\max(k,\rho(k))$
+to the points of $S$, satisfying both conditions for every pair
+in $S$ and every $k\le m$. There is no compatibility requirement
+between separate assignments.
+
+\begin{lemma}\label{lem:compact}
+If $X$ passes, there exist $\rho$ and a single assignment of
+infinite words to $X$ satisfying the conditions everywhere.
+\end{lemma}
+\begin{proof}
+Fix a witnessing $\rho$. In the compact product $A^{X\times\N}$
+each constraint on $(x,y,k)$ defines a closed set by
+Lemma~\ref{lem:prefix}. Any finite list of constraints fits into
+a single test by taking all the sampled points and the largest
+scale used, or scale zero for an empty list. Extend its colors
+arbitrarily on unused coordinates. Compactness gives a point in
+the intersection of all these closed sets.
+\end{proof}
+
+\begin{theorem}\label{thm:criterion}
+A compact metric space $X$ embeds in $T$ if and only if it passes
+the tests.
+\end{theorem}
+\begin{proof}
+Given an embedding $f$, assign an address to $f(x)$ for each
+$x$ by Lemma~\ref{lem:coherent}. For scale $k$ choose $a,b>0$ by
+uniform continuity of $f$ and its inverse on the compact image.
+Distances below $a$ in $X$ give image distances below $t_k$,
+and image distances below $b$ imply original distances below
+$t_k$. Take $\rho(k)$ with $t_{\rho(k)}<\min(a,b/3)$. The
+conditions follow from Lemma~\ref{lem:comparison} and pass
+unchanged to the required finite words.
+
+Conversely take the colors given by Lemma~\ref{lem:compact}.
+Use Lemma~\ref{lem:coding} to send each point to the point of
+its address in $T$. By the first condition and
+Lemma~\ref{lem:comparison}, distances below $t_{\rho(k)}$ give
+image distances at most $3t_k$. The map is continuous. Equal
+images give colors near at every level, hence in particular
+at each $\rho(k)$. By the second condition the original points
+are at distance at most $t_k$ for all $k$, so they coincide.
+The continuous injection from compact $X$ is an embedding.
+\end{proof}
+
+\head{An obstruction}
+
+\begin{lemma}\label{lem:overlap}
+A common point of distinct level $k$ cells is a port of the
+first cell, that is, $o_k(u)+t_k e_i$ for some $i$ when the
+first cell is $D_k(u)$.
+\end{lemma}
+\begin{proof}
+The offsets differ and have equal sums. In some coordinate the
+second exceeds the first, so it exceeds it by at least $t_k$
+since both have coordinates in $t_k\mathbb Z$. A common point
+must allocate all the mass left above the first offset to that
+coordinate.
+\end{proof}
+
+Each pair of cells at the same level therefore meets in at most
+one point. Each cell's four children contain its ports and the six
+edge midpoints as their ports. Its intersection with $T$ is the
+corresponding similar copy of $T$. Indeed an address entering
+this cell gives such a point by rescaling its tail, and an address
+in a different cell can contribute only a port, itself represented
+by a constant tail.
+
+\begin{theorem}\label{thm:grid}
+Let $R_1,\ldots,R_n$ be pairwise disjoint subcontinua of $T$,
+and likewise $C_1,\ldots,C_n$. If $R_i\cap C_j\ne\varnothing$
+for every $i,j$, then $n\le10$.
+\end{theorem}
+\begin{proof}
+Suppose $n>10$. Call $R_i\cup C_j$ a cross. At every depth
+there is a cell meeting every cross. Begin with the simplex.
+In a cell meeting every cross, mark the four ports and the
+six midpoints. By disjointness some row and some column miss
+all these marks. Their union is a connected cross meeting the
+cell, so it lies in a single child. Indeed the children together
+with the other cells at the parent's level form a finite closed
+cover of $T$ upon taking traces. By Lemma~\ref{lem:overlap}
+each child's intersections with the other members lie among
+the marks. Away from the marks each child is therefore both
+open and closed in the remaining space. The chosen cross meets
+every other cross, giving the induction step.
+
+The first two rows have positive separation by compactness and
+disjointness, as do the first two columns. At a depth with
+$t_k$ below both separations, Lemma~\ref{lem:diameter} forces
+each cell to miss a row and a column. It misses their cross,
+a contradiction.
+\end{proof}
+
+\topic{A planar example}
+Split each vertex of an $11$ by $11$ square grid into two vertices
+joined by an edge. Attach the north and east directions to the
+first vertex, and the south and west directions to the second,
+omitting absent edges on the boundary. Each split can be drawn
+inside a small disk since the two groups of directions are
+consecutive in cyclic order. This gives a planar graph of maximum
+degree three and order three as a curve. In each row take the
+horizontal edges and all the splitting edges of that row. Define
+columns in the same way. These connected sets meet across the two
+families in splitting edges and are disjoint within either family.
+Theorem~\ref{thm:grid} rules out an embedding. Thus $T$ fails to contain every
+planar curve of order three.
+
+\head{A limit criterion}
+
+The extension from finite graphs to local dendrites will use
+the following way to protect injectivity under passage to a limit.
+
+\begin{lemma}\label{lem:limit}
+Let $X$ be a compact metric space and $r_m:X\to X$ converge
+pointwise to the identity. Let $g_m:X\to T$ be continuous and
+$0<\delta_m\le1$. Suppose for all $m$ that
+\begin{align*}
+ d(r_m(x),r_m(y))\ge t_m &\quad\Longrightarrow\quad
+      d(g_m(x),g_m(y))\ge\delta_m,\\
+ d(g_{m+1}(x),g_m(x)) &\le t_{m+3}\delta_j\quad (j\le m).
+\end{align*}
+Then $g_m$ converges uniformly to an embedding into $T$.
+\end{lemma}
+\begin{proof}
+For fixed $j$, summing the increments from $j$ onward gives
+a bound $t_j\delta_j/4$, uniform in $x$. This tends to zero.
+The space $T$ is closed as an intersection of finite unions of
+closed sets, so there is a continuous uniform limit in $T$.
+For $x\ne y$, some $m$ has $d(r_m(x),r_m(y))\ge t_m$ since
+the left side tends to a positive number. Each image can move
+at most $\delta_m/4$ thereafter. The limit images are separated
+by at least $\delta_m/2$, giving the embedding by compactness.
+\end{proof}
+
+\head{Finite graphs}
+
+Write $T$ for the tetrahedral curve. Write $G_k$ for the finite
+graph made of all edges of all level $k$ cells, with their endpoints
+as vertices. Older edges are subdivided in later graphs. These
+straight segments lie in $T$ since each step retains both halves
+of every edge. Distinct cells meet only at ports, the four corners
+of each cell. Thus each $G_k$ is embedded geometrically. Here
+graph embeddings concern the topological space of an abstract
+graph, with no prescribed knot type.
+
+\topic{A finite test}
+For a finite simple graph $H$ with $v$ vertices and $e$ edges let
+\[
+                  d=4000(1+2v+2e).
+\]
+Its topological realization embeds in $T$ if and only if $G_{d+1}$
+contains a subdivision of $H$. Loops and parallel edges can be
+subdivided first to give a simple model. The bound is for
+decidability, with no claim of efficiency.
+
+\topic{How a cell meets a graph}
+Fix an embedding $f$ of $H$ into $T$. Mark the images of the
+vertices of $H$. Use full solid closed cells, and call a cell bad
+when it contains at least two marked points. Only finitely many
+cells are bad because the marked points are distinct and the
+diameters go to zero. Choose an embedding minimizing the total
+number of bad cells over all levels. A bad cell contains a bad
+descendant only along a chain of bad cells.
+
+For a cell $C$, put $P_C=f^{-1}(C)$ and record the following
+statuses. For each source vertex record whether it lies outside
+$P_C$, maps to a particular labeled port, or maps to a nonport of
+$C$. For each oriented edge (choose one orientation per edge)
+record whether its open interval is entirely in $P_C$, partly in
+it, or misses it. Along a nested chain the status of each vertex
+changes at most twice. A port retained by a child is the port with
+the same label in that child. Each edge status likewise changes
+at most twice. There are at most $1+2v+2e$ consecutive runs of
+constant statuses.
+
+Within a run, every partly occupied edge contains in its open
+interval a point of the relative frontier of $P_C$ in $H$. Such
+points map to ports. Indeed the other level cells form a finite
+closed union, so a point of $C$ in the closure of the exterior of
+$C$ in $T$ belongs to another cell. Consequently there are at most
+four partly occupied edges. On each such edge list in order the
+port labels of the interior frontier points, then mark each open
+interval between successive entries or endpoints by its membership
+bit. All the listed points themselves are included since $P_C$ is
+closed. Two consecutive bits cannot both be one because the point
+between them is on the frontier. Two zeroes in succession permit
+an isolated contact.
+
+If $a$ edges are partly occupied, their names are fixed in the run.
+For a nonempty list of length $q$ there are at most $b_q$ possible
+bit strings, where $(b_1,b_2,b_3,b_4)=(3,5,8,13)$ by excluding adjacent
+ones. List entries across all edges are distinct. The number of
+records for $a=0$ is one. For $1\le a\le4$ it is bounded by
+\[
+ \sum_{\substack{q_1,\ldots,q_a\ge1\\Q=q_1+\cdots+q_a\le4}}
+        \frac{4!}{(4-Q)!}\prod_{\ell=1}^a b_{q_\ell},
+\]
+giving respectively $576,2580,3888,1944$.
+
+Suppose a record repeats in one run at a cell $C$ and a proper
+descendant $D$. A homeomorphism $h$ of $H$ fixing its vertices
+carries $P_C$ to $P_D$. On each partly occupied edge use increasing
+linear interpolation matching the listed points. Every frontier
+point of $P_C$ corresponds to a frontier point of $P_D$ with
+the same port label, including frontier points at source vertices.
+Let $s$ be the similarity carrying $D$ onto $C$ label by label.
+Replace $f$ on $P_C$ by $s\circ f\circ h$. The formulas agree on
+the frontier, so gluing on the closed trace and the closure of
+its complement gives a continuous map. It remains injective since
+the new trace lies in $C$ and the unchanged complementary points
+are outside $C$. It still lands in $T$ by self-similarity.
+
+Every marked vertex within $C$ that was at a port remains at that
+same port, and no new one occupies a port. Thus incomparable cells
+have unchanged marked counts. Ancestors retain their marked points
+as a set of labels. In the subtree of $C$ the marked counts are
+exactly those originally in the subtree of $D$ since $h$ fixes
+the vertices. This strictly decreases the total number of bad cells.
+Hence no run repeats a record. A bad cell at depth $d$ would have
+$d+1$ bad cells on its chain from the root, which is impossible.
+
+\topic{Drawing the trace}
+Each depth $d$ cell contains at most one marked point. Subdivide
+the source edges at the preimages of all level $d$ ports. The
+interior of each resulting subedge lies in a single cell by
+connectedness, and its endpoints belong to that cell. A trace
+therefore consists of links between ports and possibly a star
+centered at a single nonport mark. Keep isolated contacts too.
+There are no loops or duplicate links because the subdivided
+source graph is simple. In particular distinct arms of a nonport
+mark reach distinct ports.
+
+Use the straight edge for every port-to-port link. If a nonport
+mark has at least two arms, no two of their end ports are joined
+by a link. Otherwise a simple closed curve would contain just
+one original vertex of the simple graph. At degree two place
+the center at the midpoint of the free edge between its two
+end ports. At degree three or four call the end ports
+$A,B,C$ and, if needed, $D$. Place the center at the midpoint
+of $AB$ and run two arms straight to $A,B$. Connect $C$ through
+the midpoint of $AC$, and $D$ through the midpoint of $BD$.
+These paths use edges of the next subdivision, with the inner
+segments in distinct corner cells. They avoid all straight links
+except at designated ends.
+
+For a single arm use half a free edge from its port. This port
+is unmarked, so at most one other link can meet it. An isolated
+nonport mark can go at the midpoint of any unused edge, which exists
+since every port in this case is also unmarked and has degree at
+most two. These replacements meet across cells precisely at the
+intended ports. They give the required subdivision in $G_{d+1}$.
+The reverse implication holds since the skeleton is a subset of $T$.
+
+\topic{Complete graphs}
+The largest complete graph embedding in $T$ is $K_5$.
+Take a first-level cell, number its corners $0,1,2,3$ with $0$
+the global corner, and denote its edge midpoints by their two
+indices. Mark all its midpoints except $23$. Pairs of marks
+with a common index are joined by a straight edge in the child
+cell indexed by that common index. Join $02$
+to $13$ through $23$. Join $03$ to $12$ by going to corner $3$,
+then outside the cell to corner $1$, then to $12$. The exterior
+route uses the two neighboring first-level cells through their
+common midpoint. These arcs are internally disjoint.
+
+For $K_6$ choose a deepest cell containing all six marks. None of
+its children contains them all. A mark inside a child away from
+its ports could not have five internally disjoint paths to a mark
+outside that child, since each path must cross a port. Such paths
+exist in $K_6$ by the direct edge and the routes through the other
+four vertices. All six marks therefore lie among the ten ports
+and midpoints of the chosen cell.
+
+Associate five symbols with the four children and the exterior.
+Each of the ten positions is a pair of symbols, the midpoint
+between children or the port of a child toward the exterior.
+Treat even a port with no actual exterior connection as such.
+Two positions can be consecutive along an embedded edge, with no
+other position in between, only if their pairs intersect. Indeed
+after deleting the ten positions the four child regions and the
+exterior are relatively clopen and the closure of each meets only
+its incident positions. Hence any two disjoint marked pairs require
+a route through unused pairs, different routes using disjoint
+interiors.
+
+Regard the positions as edges of $K_5$. Write $H$ for the four
+unused edges and $p$ for the number of pairs of edges of $H$ sharing
+a vertex. The number of disjoint pairs among the six marked edges is
+\[
+  15-\sum_z\binom{4-\deg_H(z)}2=9-p.
+\]
+It cannot exceed four. If $p=6$, the four unused edges form a star
+since a pairwise intersecting family without a common endpoint
+would be contained in a triangle. The marks form a $K_4$. Each
+opposite pair needs at least two unused positions, exhausting
+more than four. If $p=5$, write the unique disjoint unused pair
+as $12,34$. Both remaining unused edges meet these and each other.
+After relabeling they are $13,14$. Exactly four routes are required
+so each has only one unused position. The marked pairs $23,45$
+and $24,35$ both require $34$, a contradiction.
+
+\head{Local dendrites}
+
+A local dendrite is a continuum in which each point has a
+neighborhood that is a dendrite. A dendrite is a locally connected
+metric continuum containing no simple closed curve. The core of a
+local dendrite is empty for a dendrite, and otherwise is the smallest
+subcontinuum containing its simple closed curves. It is a finite
+connected graph \cite[Section~7]{HLP}. Use local valence for the
+maximum number of arcs issuing from a point and disjoint away from
+that point, allowing an infinite supremum.
+
+\topic{An exact criterion}
+A local dendrite embeds in $T$ if and only if every local valence
+is at most six and its core passes the finite graph test, with the
+empty core accepted. In particular the tetrahedral curve contains
+every dendrite of valence at most six. The necessity of the valence
+bound follows from ordinary order at most six. In fact sufficiently
+small neighborhoods of a point in a seven-armed star omit all seven
+outer endpoints, so their frontiers meet the arms in distinct points.
+
+\topic{Building the source}
+Let $H_0$ be the core, or one point when it is empty. Form increasing
+finite connected graphs $H_m$ with dense union by processing a
+countable dense sequence. When a new point is outside $H_m$, adjoin
+one arc from that point to $H_m$, stopping at the first contact.
+One may keep the graph unchanged for points already included.
+The properties used here follow from
+\cite[Propositions~7.1,~7.4,~7.5 and Lemma~7.3]{HLP}.
+In particular there is a continuous retraction $r_m:X\to H_m$
+sending each component of $X\diff H_m$ to its unique attachment
+point. The retractions satisfy $r_m r_{m+1}=r_m$ since each component
+of $X\diff H_{m+1}$ lies inside one of $X\diff H_m$ and its
+attachment point belongs to that larger component's closure.
+
+These retractions converge uniformly to the identity. Cover $X$
+by finitely many connected open sets of diameter less than
+$\varepsilon$. For sufficiently large $m$ every set meets $H_m$.
+A set in the cover containing $x\notin H_m$ then contains $r_m(x)$,
+since it meets the component of $x$ and its complement, and that
+component has boundary consisting of $r_m(x)$ alone.
+
+\topic{Using the six directions}
+Every skeleton vertex other than a global corner has six incident
+segments in the skeleton where it appears and in every subsequent
+one. Indeed it is the meeting point of two cells, each with three
+edge directions there. Refinement at such a vertex retains one
+corner child on each side. New vertices are edge midpoints of a
+unique cell and arise the same way. Dyadic subdivision points
+are dense on each segment.
+
+Begin with a drawing of $H_0$ in a finite skeleton. Place it in
+a subcell avoiding all global corners by taking two successive
+different corner choices. For a single point use any nonglobal
+skeleton vertex. When mapping each original graph edge, and each
+later attached arc, take a homeomorphism to the chosen polygonal
+arc sending all future attachment points on it to dyadic subdivision
+points or skeleton vertices. This is possible because the requested
+set is countable. Enlarge it to a countable dense set in the open
+interval, match to a countable dense set of available points by
+successively including the next unmatched point on alternating sides
+in the corresponding open gap, and extend the order bijection to
+the closed intervals by suprema.
+
+Given an embedding $f_m:H_m\to T$ so obtained, the next attachment
+point maps to a vertex in some common refinement where the image
+is a subgraph. At most five of the six directions are used, since
+the new arc increases the valence at its point of attachment.
+Use an arbitrarily short initial dyadic segment of a free edge,
+ending strictly before its far endpoint. This extends the embedding
+without moving any old point.
+
+\topic{Keeping the limit injective}
+For each $m$ choose $0<\delta_m\le1$ such that points of $H_m$ at
+distance at least $2^{-m}$ in $X$ have images at distance at least
+$\delta_m$. This follows from compactness. Require the new segment
+at step $m$ to have diameter at most
+$2^{-m-3}\min_{j\le m}\delta_j$. The continuous maps $f_m r_m$
+then change uniformly by at most that amount, since the old
+retraction collapses the added arc to the attachment point. They
+converge uniformly to a continuous map into the closed set $T$.
+For distinct $x,y$, choose $m$ with
+$d(r_m x,r_m y)\ge2^{-m}$ by uniform convergence of the retractions.
+The images at that stage are separated by at least $\delta_m$,
+and each subsequently moves by at most $\delta_m/4$ in total.
+Lemma~\ref{lem:limit} gives the embedding.
+
+\head{Scope}
+
+The tests use arbitrary compact metric spaces and characterize
+abstract topological embeddings. Neither the test for finite
+graphs nor the construction of a drawing preserves a prescribed
+spatial embedding. Espinosa \cite[Theorem~A]{E} obtains
+obstructions for knot types in finite skeletons. They concern
+a different requirement even when the abstract graph is a circle.
+Other geometric restrictions such as plane sections \cite{N}
+specify the position of the subspace.
+
+The Lean statements cover the numbered results, including the
+finite sample criterion, the bound on crossing subcontinua and
+the uniform limit lemma. The identification with the paper's
+tetrahedron in three-space, the planar example and the arguments
+for finite graphs, complete graphs and local dendrites are
+mathematical arguments in this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{M}
+K. Menger,
+Zur allgemeinen Kurventheorie,
+\emph{Fundamenta Mathematicae} \textbf{10} (1927), 96–115.
+\doi{10.4064/fm-10-1-96-115}.
+\bibitem{F}
+Formal Network Science,
+\href{https://github.com/formal-network-science/lean4-menger1927/blob/6011f16f8a4aa09a5501200a9a881ec68731ddd4/Menger1927/PartII/Tetrahedron.lean}{Menger 1927, Part II, Tetrahedron},
+Lean source, revision \texttt{6011f16}.
+\bibitem{HLP}
+E. Hrushovski, F. Loeser and B. Poonen,
+Berkovich spaces embed in Euclidean spaces,
+\emph{L'Enseignement Mathématique} \textbf{60} (2014), 273–292.
+\doi{10.4171/LEM/60-3/4-4}.
+\bibitem{E}
+M. Espinosa,
+Knots and the Sierpinski tetrahedron,
+\href{https://arxiv.org/abs/2609.24545v1}{arXiv:2609.24545v1} (2026).
+\bibitem{N}
+Y. Nakajima and T. Watanabe,
+Topology of slices through the Sierpiński tetrahedron,
+\href{https://arxiv.org/abs/2603.06004v1}{arXiv:2603.06004v1} (2026).
+\end{thebibliography}
+\end{document}
