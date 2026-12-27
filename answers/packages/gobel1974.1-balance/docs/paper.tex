@@ -1,0 +1,577 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.04in,vmargin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz}
+\definecolor{ink}{RGB}{22,49,76}
+\definecolor{teal}{RGB}{0,99,91}
+\definecolor{redwood}{RGB}{165,58,28}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Balanced blocks from signed circulation spaces}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\ \nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Cyc}{\mathcal C}
+\newcommand{\signat}{\mathcal S}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dotp}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\mathrm d}
+\setlength{\emergencystretch}{1.4em}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\LARGE\bfseries\color{ink}
+Balanced blocks from signed circulation spaces\par}
+\vspace{10pt}
+\noindent
+A connected graph is \emph{balanced} if a simple random walk takes
+the same expected time, for every edge, to travel from one endpoint
+to the other and back. The walk may use any route. Göbel and Jagers
+\cite[Definition 3.3, Theorem 3.7 and §3.6]{gj} reduced the
+classification to graphs without cut vertices. They proposed that
+each balanced block comes from a uniform path substitution in an
+edge-transitive graph. Their note on p.~336 gives a counterexample.
+
+\head{A construction for each cycle rank}
+Fix $g=|E|-|V|+1>0$. A finite list of signed circulation spaces
+specifies all balanced blocks of rank $g$. Each space gives local
+flow equations on coloured edges and allows \emph{at most one} ratio
+of the colour counts. These ratios are computed before any edges
+are placed. Theorem~\ref{thm:classification} gives the construction
+for connected graphs. Keeping the simple outputs without cut vertices
+answers the block question. At rank zero the only block with an edge
+is $K_2$, if included in the block convention.
+
+\begin{center}
+\begin{tikzpicture}[scale=.84,every node/.style={font=\small},
+  pt/.style={circle,draw=ink,fill=white,line width=.8pt,inner sep=1.9pt},
+  flow/.style={draw=teal,line width=1.05pt},
+  tie/.style={draw=redwood,line width=1.25pt}]
+\foreach \i/\x/\y in {1/0/0,2/-1.28/.72,3/-1.28/-.72,4/1.28/.72,5/1.28/-.72,6/-2.56/0,7/2.56/0}
+  \coordinate (v\i) at (\x,\y);
+\draw[flow] (v1)--(v2)--(v6)--(v3)--cycle (v1)--(v4)--(v7)--(v5)--cycle;
+\draw[tie] (v6) .. controls (-2.6,-2.85) and (2.6,-2.85) .. (v7);
+\foreach \i in {1,...,7} \node[pt] at (v\i) {\i};
+\begin{scope}[xshift=7.9cm]
+\coordinate (A) at (-2.5,0);
+\coordinate (B) at (-.75,0);
+\coordinate (C) at (.75,0);
+\coordinate (D) at (2.5,0);
+\foreach \i/\j in {A/B,C/D}{
+  \draw[flow] (\i) .. controls +(0,.85) and +(0,.85) .. (\j)
+       node[midway,above,teal] {$2q$};
+  \draw[flow] (\i) .. controls +(0,-.85) and +(0,-.85) .. (\j)
+       node[midway,below,teal] {$2q$};}
+\draw[tie] (A) .. controls (-2.6,-2.85) and (2.6,-2.85) .. (D)
+       node[midway,above,redwood] {$q-r$};
+\draw[tie] (B)--(C) node[midway,above,redwood] {$r$};
+\foreach \i in {A,B,C,D} \fill[ink] (\i) circle (2.6pt);
+\end{scope}
+\end{tikzpicture}
+
+\small\itshape Left, the graph on p.~336. Right, each curve is a path
+of the indicated length, $0<r<q$.
+\end{center}
+
+The short edge $67$ on the left has a role that can be shared by
+paths in different parts of a graph. On the right, cutting either
+red path forces a circulation avoiding that cut to avoid the other
+path too. They form one series class. Balance depends on their
+\emph{total} length. The lengths above describe all balanced
+subdivisions of that core. Page~\pageref{applications} gives
+the calculation and the complete list through rank three.
+
+\topic{An obstruction.}
+The wheel with a triangular rim is $K_4$ and is balanced. With
+four or more rim vertices, no choice of positive integral path
+lengths gives a balanced subdivision. Theorem~\ref{thm:wheel}
+proves the obstruction by descent on a common denominator.
+
+\topic{Scope.}
+The numbered results concern finite networks and are proved in the
+accompanying Lean project. The text supplies the probabilistic
+interpretation of the hitting recursion, the passage to unlabelled
+cores, the examples and the algorithm for extracting integer ratios.
+
+\newpage
+\head{Templates and their allowable sizes}
+Let $C$ be a finite set of colours. A \emph{template} is a subspace
+$Z\subseteq\R^C$ spanned by vectors in $\{0,\pm1\}^C$, with this
+isolation property. For each $i\in C$ there exist $u,v\in Z$ whose
+coordinatewise product is $\delta_i$, the unit vector at $i$.
+
+For weights $w_i>0$, the \emph{response} has rows $P_i\in Z$
+determined by
+\[
+  \dotp{P_i}{z}_w=\sum_j w_j P_{ij}z_j=z_i\qquad(z\in Z).
+\]
+The positive inner product gives existence and uniqueness by
+solving a nonsingular Gram system. Testing on another row gives
+$P_{ij}=P_{ji}$. A \emph{shape} is a choice of $w$ for which
+$P_{ii}=1$ for every $i$. In a row basis $B$ of $Z$ one can compute
+$P=B^{\mathsf T}(B\,\operatorname{diag}(w)B^{\mathsf T})^{-1}B$.
+In particular $\sum_i w_i=\dim Z$ for a shape, by taking the trace.
+
+\begin{theorem}\label{thm:shape}
+A template has at most one shape.
+\end{theorem}
+\begin{proof}
+Let $P,Q$ respond to shapes $w,y$. Expand
+\[
+  \sum_{i,j}w_i y_j(P_{ij}-Q_{ij})^2
+  =\sum_j y_j\sum_i w_i P_{ij}(P_{ij}-Q_{ij})
+   +\sum_i w_i\sum_j y_j Q_{ji}(Q_{ji}-P_{ji}).
+\]
+By symmetry and reproduction, the inner sums are respectively
+$P_{jj}-Q_{jj}$ and $Q_{ii}-P_{ii}$. Both vanish. Positivity
+forces $P=Q$. For $u,v\in Z$,
+\[
+  \dotp{u}{v}_w
+  =\sum_{i,j}w_i u_i y_j P_{ij}v_j
+  =\dotp{u}{v}_y .
+\]
+Use the isolators at each $i$ to read off $w_i=y_i$.
+\end{proof}
+
+\begin{lemma}\label{thm:size}
+A template of dimension $g$ has at most $g^2$ colours.
+\end{lemma}
+\begin{proof}
+Map $w\in\R^C$ to the bilinear form
+$(u,v)\mapsto\sum_i w_i u_i v_i$ on $Z$. Isolation gives
+injectivity, and the space of bilinear forms has dimension $g^2$.
+\end{proof}
+
+\begin{lemma}\label{thm:finite}
+For fixed finite $C$ there are only finitely many pairs $(Z,w)$
+of a template and a shape on $C$.
+\end{lemma}
+\begin{proof}
+Every template is the span of a subset of the finite ternary cube.
+Theorem~\ref{thm:shape} bounds the number of choices of $w$ for each.
+\end{proof}
+
+\topic{Effective construction.}
+Use rational bases from the ternary generators. Membership,
+isolation, positivity, reproduction on a basis and the diagonal
+conditions are polynomial tests with rational coefficients and real
+unknowns. Real quantifier elimination \cite[Theorem 2.27]{basu}
+decides existence and describes each ratio $w_i/w_{i_0}$ by a
+univariate formula. A singleton so described is algebraic, since
+all signs are locally constant away from polynomial roots. Check
+rationality by testing the rational roots of the nonzero polynomials.
+Discard a pattern if any ratio is irrational. Otherwise clear
+denominators and divide by the common divisor to get a primitive
+positive integer vector. Its positive integer multiples are exactly
+the integer vectors proportional to $w$.
+
+\newpage
+\head{From hitting times to circulations}
+Give each edge $e\in E$ of a connected undirected graph on $V$ an
+orientation $a_e b_e$. Edges are individually indexed. Parallel edges
+are allowed. A loop has two incident ends. Put $m=|E|>0$ and
+$\dd u(e)=u(a_e)-u(b_e)$. The circulation space $\Cyc$ is the
+orthogonal complement of the gradients $\dd u$ in $\R^E$.
+Equivalently each vertex has equal incoming and outgoing totals,
+as is seen by testing vertex indicators. Connectedness means that
+$\dd u=0$ forces $u$ constant, by following paths or testing a
+component indicator.
+
+\begin{lemma}\label{thm:rank}
+For a connected graph on a nonempty vertex set,
+$\dim\Cyc=m-|V|+1$.
+\end{lemma}
+\begin{proof}
+The gradient has kernel the constants, of dimension one. The map
+$z\mapsto(u\mapsto\sum_e z_e\dd u(e))$ is the transpose of the
+gradient after identifying $\R^E$ with its dual by the dot product.
+It has rank $|V|-1$ and kernel $\Cyc$.
+\end{proof}
+
+Write $d_x$ for the degree and $N_x u$ for the sum over incident
+ends at $x$ of $u$ at the opposite end. The walk chooses one such
+end uniformly. For target $t$, set $h^0_t=0$, $h^{k+1}_t(t)=0$
+and $h^{k+1}_t(x)=1+N_x h^k_t/d_x$ elsewhere. Conditioning on
+the first step gives the mean hitting time truncated at $k+1$.
+Write $h_t(x)=\sup_k h^k_t(x)$. This is the mean first passage
+time by monotone convergence.
+
+\begin{lemma}\label{thm:limit}
+The truncated means converge to finite values $h_t(x)$.
+\end{lemma}
+\begin{proof}
+Put $Lu(x)=d_xu(x)-N_xu$. Collecting the ends of each edge gives
+$\dotp{v}{Lu}=\dotp{\dd v}{\dd u}$. Replacing the $t$ row of $L$
+by evaluation at $t$ gives an injective map. In its kernel, $u(t)=0$
+and the identity at $v=u$ gives $\dd u=0$, so $u=0$. By finite
+dimension there exists $u$ with $u(t)=0$ and $Lu(x)=d_x$ elsewhere.
+Its minimum is attained at $t$, since at a minimum off $t$ one
+would have $Lu(x)\le0<d_x$. The recursion preserves order, maps
+zero to a nonnegative function and fixes $u$. Thus its iterates
+from zero increase and are bounded above by $u$.
+\end{proof}
+
+\begin{theorem}\label{thm:projection}
+There is a response $P$ of $\Cyc$ with unit weights such that
+the commute time at $e$ is $2m(1-P_{ee})$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{thm:limit}, passing to the limit in the recursion
+gives $h_t(t)=0$ and $Lh_t(x)=d_x$ off $t$. Test with $u-u(t)$
+to get
+$\dotp{\dd u}{\dd h_t}=\sum_x d_xu(x)-2mu(t)$.
+Consequently
+\[
+ P_e=\delta_e-\frac{\dd h_{b_e}-\dd h_{a_e}}{2m}
+\]
+annihilates all gradients and reproduces $z_e$ on $\Cyc$.
+At coordinate $e$ the numerator is $h_{b_e}(a_e)+h_{a_e}(b_e)$.
+\end{proof}
+
+\newpage
+\head{Isolating series classes}
+The \emph{signature} of $e$ is $\signat_e=\{z\in\Cyc:z_e\ne0\}$.
+Call $e$ active if $\signat_e$ is nonempty. A series class consists of
+all edges sharing a given nonempty signature. If $e,f$ belong
+to the same class, then $z_e=0$ implies $z_f=0$ for every
+circulation. Given a circulation $x$ with $x_e=1$, applying this to
+$z-z_e x$ gives
+\[
+             z_f=z_e x_f .
+\]
+
+\topic{An allowed return route.}
+A signed vector has entries in $\{0,\pm1\}$. Fix $e$ and prescribe
+which directions are allowed on every other edge. A signed
+circulation with value $1$ on $e$ and using only allowed directions
+elsewhere exists if every indicator potential $u$ with
+$\dd u(e)=-1$ has another crossing edge $f$ allowed with sign
+$\dd u(f)$.
+
+Indeed, start at $b_e$ and follow allowed directions without using
+$e$ or repeating edges. The vertices reachable by such trails are
+closed under allowed steps. If a step would reuse an edge, both
+endpoints already occur on the trail. The reachable set must
+contain $a_e$, since otherwise its indicator contradicts the cut
+condition. A trail to $a_e$ together with $e$ gives the circulation
+by telescoping potential differences.
+
+Given $z\in\Cyc$ with $z_e\ne0$, allow direction $s$ on $f$ when
+$z_e z_f s>0$. The cut condition follows from
+$\sum_f z_e z_f\dd u(f)=0$ and the negative term at $e$. Thus
+there is a signed circulation $x$ with $x_e=1$ supported on the
+support of $z$, with signs aligned after normalizing at $e$.
+Subtracting $z_e x$ reduces the support, so signed circulations
+span $\Cyc$.
+
+\begin{lemma}\label{thm:isolation}
+For every active edge $e$ there are $c,d\in\Cyc$ with
+$c_f d_f=\one_{\signat_f=\signat_e}$ at every $f$.
+\end{lemma}
+\begin{proof}
+Choose a signed $x\in\Cyc$ with $x_e=1$. Seek a second signed
+circulation $y$ with $y_e=1$, allowing direction $s$ at $f\ne e$
+when $\signat_f=\signat_e$ or $s\ne x_f$.
+
+If a cut fails, every other crossing edge $f$ has different
+signature and satisfies $x_f=\dd u(f)$. Each contributes $1$
+to $\dotp{x}{\dd u}$, while $e$ contributes $-1$. Thus there is
+exactly one other crossing edge $f$. But any $z\in\Cyc$ then
+satisfies $z_e=z_f\dd u(f)$, forcing equal signatures. Hence $y$
+exists.
+
+Put $h=x+y$. On the class of $e$, $x_f=y_f=\pm1$. Elsewhere
+$h_f\in\{0,\pm1\}$ by the allowed directions. Choose a signed
+circulation $c$ aligned with $h$ as above, $c_e=1$, and put
+$d=h-c$. On the class, $c_f=x_f=y_f=d_f$ by the signature
+identity. Outside, $c_f$ is either $0$ or $h_f$, giving $c_fd_f=0$.
+\end{proof}
+
+\topic{Choice of both flows.}
+The quantifier matters. In $K_4$ each class is a singleton. If a
+Hamilton cycle is prescribed first, no cycle meets it in exactly
+one edge, since the complementary edges form a matching. This
+distinguishes the lemma from the stronger formulation in
+\cite[arXiv version, Lemma 3.3.1]{cv}.
+
+\newpage
+\head{Drawing a graph from a template}
+For an onto colouring $a:E\to C$ and signs $s_e=\pm1$, put
+$Lz(e)=s_e z_{a(e)}$ and $n_i=|a^{-1}(i)|$. Here $L$ denotes
+the lift of rows. A \emph{drawing} of $Z$ requires
+\[
+        |E|+1=|V|+\dim Z,\qquad LZ\subseteq\Cyc .
+\]
+The latter is a local rule. For each signed generator, the sums of
+the lifted entries into and out of every vertex must agree.
+
+\begin{lemma}\label{thm:compression}
+If all edges are active, the graph has a drawing of a template
+whose colours are exactly the series classes.
+\end{lemma}
+\begin{proof}
+Pick representatives $e_i$ and let $Z$ be the restrictions
+$(z_{e_i})_i$ for $z\in\Cyc$. For each $i$, a signed circulation
+$x$ with $x_{e_i}=1$ gives signs $s_e=x_e$ throughout class $i$.
+The signature identity gives $z_e=s_e z_{e_i}$, so restriction
+and lift are inverse. Lemma~\ref{thm:rank} gives the order condition.
+The restricted signed circulations span $Z$, and restricting the
+pairs of Lemma~\ref{thm:isolation} gives its isolators.
+\end{proof}
+
+\begin{theorem}\label{thm:generation}
+Given a drawing of a template $Z$ having shape $w$, the graph
+is balanced if and only if $w_i=t n_i$ for some $t>0$ and all $i$.
+\end{theorem}
+\begin{proof}
+The lift is injective. By Lemma~\ref{thm:rank} and the order
+condition, $LZ=\Cyc$, and $\dotp{Lu}{Lv}=\dotp{u}{v}_n$.
+Write $P$ for the response in Theorem~\ref{thm:projection}.
+
+Suppose the graph is balanced. The diagonal of $P$ has common
+value $t$. Since $P_{ee}=\dotp{P_e}{P_e}$, a zero value forces
+all rows to vanish, and hence $\Cyc=0$. This is impossible since
+isolation and $E\ne\varnothing$ give a nonzero lift. Thus $t>0$.
+Take representatives $e_i$ of the colours and write $P_{e_i}=Ly_i$.
+Define $R_i=s_{e_i} y_i/t$. Then
+\[
+ \dotp{R_i}{z}_{tn}=s_{e_i}\dotp{P_{e_i}}{Lz}=z_i,
+ \qquad R_{ii}=P_{e_i e_i}/t=1 .
+\]
+Thus $tn$ is a shape. By Theorem~\ref{thm:shape}, $tn=w$.
+
+Conversely, let $R$ respond to $w=tn$. Then $t s_e LR_{a(e)}$
+reproduces evaluation at $e$ on $LZ$, so it equals $P_e$.
+Its $e$ entry is $t$. The commute formula gives balance.
+\end{proof}
+
+\begin{theorem}\label{thm:classification}
+A connected network with an edge is balanced exactly when
+$\Cyc=0$ or it has a drawing of a rank $g=\dim\Cyc$ template
+with at most $g^2$ colours and counts proportional to a shape.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:projection}, $\Cyc=0$ gives balance. In a
+balanced network with $\Cyc\ne0$, the common diagonal is positive
+by the squared norm argument, so every edge is active.
+Lemma~\ref{thm:compression} supplies a drawing.
+Its rank and colour bound follow from Lemmas~\ref{thm:rank}
+and~\ref{thm:size}. The forward calculation above supplies its
+shape. Conversely apply Theorem~\ref{thm:generation}.
+\end{proof}
+
+\newpage
+\head{What the construction gives on small cores}\label{applications}
+For fixed $g$, enumerate the spaces and shapes of
+Lemmas~\ref{thm:size} and~\ref{thm:finite}, keeping only the
+primitive count vectors obtained on p.~2. Take any multiple,
+place the signed edges subject to the drawing equations,
+and keep connected simple blocks. This directly generates all
+balanced blocks of positive rank.
+
+\topic{A smaller search for blocks.}
+For $g\ge2$ suppress degree-two chains in a simple block. The
+remaining multigraph $H$ has minimum degree at least three.
+It is loopless, since a chain returning to its start would
+either be the whole cycle or attach there at a cut vertex.
+There are no bridges or cut vertices. Suppression preserves
+$g$, and $2|E(H)|\ge3|V(H)|$ yields
+\[
+        |V(H)|\le2g-2,\qquad |E(H)|\le3g-3 .
+\]
+Thus one may enumerate these cores directly. Every circulation
+is constant along an oriented chain and every core circulation
+lifts. The signature classes are exactly the expansions of the
+core classes, including any class containing several core edges.
+In particular $3g-3$ bounds the number of classes for blocks.
+For each core, form its template as in Lemma~\ref{thm:compression}.
+Distribute the required total for each colour arbitrarily among
+its edges in positive integral lengths. Use disjoint internal
+vertices and retain only simple outputs. Subdivision preserves
+the block property here, since deleting an internal vertex cuts
+a path whose core edge has another route between its ends.
+Deleting a core vertex leaves the other core vertices connected,
+with the surviving pieces of incident paths attached to them.
+
+\topic{The list through rank three.}
+At rank one the blocks are cycles. For rank two the core consists
+of three parallel edges. For rank three the possible lengths are
+as follows, up to permutation of equivalent edges.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Core at rank three & Required lengths, $q\in\mathbb Z_{>0}$\\
+\midrule
+Four parallel edges & All $q$\\
+$K_4$ & All $q$\\
+Triangle with multiplicities $2,2,1$ & $2q,2q,2q,2q,q$\\
+Four-cycle with multiplicities $2,1,2,1$ & Doubled edges $2q$, singles totalling $q$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The parallel cores require equal lengths, at least two for
+simplicity. Indeed they and $K_4$ are edge-transitive, with
+distinct signatures, so their balanced unit drawings and
+Theorem~\ref{thm:generation} give precisely the equal-length
+solutions. To see the list is exhaustive, a three-vertex core
+must be a triangle with five edges counting multiplicity and
+minimum degree three. A four-vertex core is cubic. A repeated
+edge forces its ends each to have one other neighbour. These
+neighbours are distinct and must be joined by a double edge.
+
+Orient the triangle cyclically. Its space has rows generated by
+$(1,-1,0,0,0)$, $(0,0,1,-1,0)$ and $(1,0,1,0,1)$.
+For this basis and $w=(2,2,2,2,1)/3$, the inverse Gram matrix is
+\[
+ \frac14\begin{pmatrix}4&1&-2\\1&4&-2\\-2&-2&4\end{pmatrix}.
+\]
+Each basis column has squared norm one in this matrix.
+Contracting one single edge of the four-cycle gives the same
+space on representatives, since the singles carry equal flow.
+This gives both nonuniform rows of the table.
+
+\newpage
+\head{The obstruction for wheels}
+Let $\sigma$ be a cyclic permutation of the rim index set $I$.
+Write $i+1=\sigma i$ and $i-1=\sigma^{-1}i$. On rim and spoke
+coordinates consider
+\[
+       Z=\{(z_i,\ z_i-z_{i+1})_{i\in I}:z\in\R^I\}.
+\]
+Here the rim edge $i$ arrives at the vertex from which rim edge
+$i+1$ departs. Orient the spoke at this vertex towards the hub.
+Conservation gives the displayed difference, and conservation at
+the hub follows by summation. Every subdivision draws this space.
+The colour of a path is its core edge, consistent orientations
+give positive signs, and each subdivision step adds one vertex
+and one edge. The order condition holds since $\dim Z=|I|$.
+
+\begin{theorem}\label{thm:wheel}
+If $|I|\ge4$, no connected network with a drawing of this space
+is balanced.
+\end{theorem}
+\begin{proof}
+Let $u^i$ be the row for $z=\delta_i$. These signed rows span.
+The product of $u^i$ with the row having all rim coordinates one
+isolates rim $i$. The product of $u^i$ with $-u^{i+1}$ isolates
+spoke $i$. This proves the template conditions.
+
+Suppose a balanced drawing exists. By Lemma~\ref{thm:rank}
+its lift exhausts $\Cyc$. As in the forward calculation with
+Theorem~\ref{thm:projection}, multiply its positive integer
+counts by the common diagonal $t>0$ to obtain a shape.
+Simultaneously rotating rows, columns and weights preserves
+the response equations, since rotation preserves $Z$.
+Theorem~\ref{thm:shape} therefore forces a common rim weight $x$
+and a common spoke weight $y$. Thus $\alpha=x/y$ is positive
+and rational.
+
+Let $R$ be the response. Each spoke row is the difference of the
+adjacent rim rows by symmetry and membership in $Z$. Its diagonal
+entry is therefore $1+1-2R_{\mathrm{rim}\,i,\mathrm{rim}\,(i+1)}$.
+It equals one, so the entry between adjacent rims is $1/2$.
+Fix a rim $0$, and let $r_i$ be the rim coordinates of its row.
+Test this row against $u^i$ for $i\ne0$ to obtain
+\[
+   r_0=1,\qquad r_{-1}=r_1=\tfrac12,\qquad
+   \alpha r_i=r_{i-1}+r_{i+1}-2r_i\quad(i\ne0).
+\]
+The largest value away from $0$ is $1/2$. A larger maximum must
+occur away from both neighbours of $0$, where the equation
+would have positive left side and nonpositive right side.
+At position $1$ the equation gives $r_2=\alpha/2>0$.
+Position $2$ is interior even for a rim of size four. Its
+equation forces $r_2<1/2$, so $0<\alpha<1$.
+
+Starting at $0,1$ the recurrence gives rational $r_i$ throughout.
+Choose the least positive integer $d$ with all $d r_i$ integral.
+The recurrence makes every $\alpha d r_i$ integral for $i\ne0$.
+Since $r_0=2r_1$, this also holds at $0$. In particular $\alpha d$
+is a positive integer smaller than $d$ clearing all denominators,
+a contradiction.
+\end{proof}
+
+The triangular rim is the boundary case. Position $2$ is then
+the other neighbour of $0$ and the argument allows $\alpha=1$.
+
+\newpage
+\head{Relation to previous criteria}
+For ordinary connected graphs, the commute formula of
+Chandra et al.~\cite[Theorem 2.1]{chandra} relates balance to
+equal effective resistance on the edges. At unit conductances
+this is equiarboreality, meaning equal numbers of spanning trees
+through the edges \cite[§5.1]{jr}. Godsil \cite{godsil} proves it
+for colour classes of association schemes. Zhou, Sun and Bu
+\cite{zsb} study resistance criteria and graph operations including
+uniform subdivisions, a case also covered by
+\cite[Theorem 3.11]{gj}. Sun, Yang and Xu
+\cite[Theorem 1.4]{sun} obtain equality of edge connectivity and
+degree for connected regular equiarboreal graphs.
+Assumpção, Coutinho and Godsil \cite[§1]{rigid}
+obtain equal resistance from edge rigidity.
+
+The distinction between conductance and length is important.
+Jakobson and Rivin \cite[Proposition 1]{jr} optimize the spanning
+tree polynomial in edge conductances of a given graph under a
+total weight constraint. Here $w$ weights the circulation space
+by series-class lengths. The construction determines the allowed
+integer ray for arbitrary drawings of the same compressed space.
+
+The classes agree with the $C1$-sets of Caporaso and Viviani
+\cite[Lemma 2.3.2 and Corollary 2.4.5]{cv}. Their metric
+connectivization adds the lengths within each class
+\cite[Definition 4.1.7]{cv}. Independence of the associated
+rank-one forms is related to simpliciality of matroidal cones
+\cite[Lemma 4.0.5]{mv}. Here the isolators recover the weights
+directly from the restricted form, and the unit response diagonal
+determines that form.
+
+\begingroup
+\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{3pt}
+\bibitem{gj}
+F. Göbel and A. A. Jagers. Random walks on graphs.
+\emph{Stochastic Processes and their Applications} 2 (1974), 311–336.
+\doi{10.1016/0304-4149(74)90001-5}.
+\bibitem{godsil}
+C. D. Godsil. Equiarboreal graphs.
+\emph{Combinatorica} 1 (1981), 163–167. \doi{10.1007/BF02579272}.
+\bibitem{chandra}
+A. K. Chandra, P. Raghavan, W. L. Ruzzo, R. Smolensky and P. Tiwari.
+The electrical resistance of a graph captures its commute and cover times.
+\emph{Computational Complexity} 6 (1996), 312–340. \doi{10.1007/BF01270385}.
+\bibitem{jr}
+D. Jakobson and I. Rivin. Extremal metrics on graphs I.
+\emph{Forum Mathematicum} 14 (2002), 147–163.
+\doi{10.1515/form.2002.002}. \arxiv{math/0001169v1}.
+\bibitem{cv}
+L. Caporaso and F. Viviani. Torelli theorem for graphs and tropical curves.
+\emph{Duke Mathematical Journal} 153 (2010), 129–171.
+\doi{10.1215/00127094-2010-022}. \arxiv{0901.1389v3}.
+\bibitem{mv}
+M. Melo and F. Viviani. Comparing Perfect and 2nd Voronoi decompositions:
+the matroidal locus. \emph{Mathematische Annalen} (2012).
+\doi{10.1007/s00208-011-0774-9}. \arxiv{1106.3291v2}.
+\bibitem{basu}
+S. Basu. Algorithms in real algebraic geometry: a survey.
+\arxiv{1409.1534v1} (2014).
+\bibitem{zsb}
+J. Zhou, L. Sun and C. Bu. Resistance characterizations of equiarboreal graphs.
+\emph{Discrete Mathematics} 340 (2017), 2864–2870.
+\doi{10.1016/j.disc.2017.07.029}.
+\bibitem{sun}
+W. Sun, Y. Yang and S.-J. Xu. A solution to Godsil's conjecture on the
+edge-connectivity of graphs in association schemes.
+\arxiv{2512.22977v1} (2025).
+\bibitem{rigid}
+H. Assumpção, G. Coutinho and C. Godsil. Total conformal rigidity in graphs.
+\arxiv{2605.08508v2} (2026).
+\end{thebibliography}
+\endgroup
+\end{document}
