@@ -1,0 +1,396 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.03in,vmargin=0.90in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,tikz}
+\definecolor{ink}{RGB}{24,49,76}
+\definecolor{teal}{RGB}{0,99,91}
+\definecolor{rust}{RGB}{157,57,30}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Switching towards higher degrees in k-connected graphs}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\setm}{\setminus}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.03}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\LARGE\bfseries\color{ink}
+Switching towards higher degrees in $k$-connected graphs\par}
+\vspace{11pt}
+\noindent
+A switch replaces independent edges $ux,vy$ by absent edges $vx,uy$.
+Can one pass between any two $k$-connected simple graphs having the same
+degree at each label, using only switches that keep the graph
+$k$-connected? Taylor \cite[Theorem 3.1]{taylor} proves the labelled
+theorem for $k=2$. His completeness question for larger $k$ concerns
+isomorphism classes. We study the stronger labelled problem.
+
+Taylor \cite[§4(i)]{taylor} asks how to give a minimum-degree vertex
+its highest-degree neighbours. The following rule works at any vertex.
+For a global consequence, let the degrees in increasing order be
+$d_1,\ldots,d_n$. Suppose at least $k-2$ vertices each miss at most $s$
+other vertices, and $d_i\ge k+i-1$ for $1\le i\le s$. We can arrange
+a common neighbourhood at such a vertex and delete it, lowering the
+connectivity requirement by one. Iteration and Taylor's theorem settle
+the labelled problem under this condition for $k\ge2$
+(Corollary~\ref{cor:threshold}). The general problem remains open.
+
+\head{Prescribing an edge}
+All graphs are finite, undirected and simple. A graph is $k$-connected
+if it has more than $k$ vertices and remains connected after the removal
+of fewer than $k$ vertices. A switch preserving this property is
+\emph{safe}.
+
+\begin{center}
+\begin{tikzpicture}[scale=.78,every node/.style={font=\small},
+ dotnode/.style={circle,draw=ink,fill=white,inner sep=2.4pt,line width=.8pt},
+ old/.style={line width=1.25pt,draw=rust}, fresh/.style={line width=1.25pt,draw=teal}]
+\foreach \i/\t in {0/{$G$},5/{$H$},10/{$G'$}}{
+ \begin{scope}[xshift=\i cm]
+ \node[ink] at (1.35,2.06) {\t};
+ \foreach \a/\b/\c in {u/0/1.3,v/2.7/1.3,x/0/0,y/2.7/0}
+   \coordinate (\a) at (\b,\c);
+ \ifnum\i=0
+   \draw[old] (u)--(x);
+ \else
+   \draw[fresh] (v)--(x);
+ \fi
+ \ifnum\i=10
+   \draw[fresh] (u)--(y);
+ \else
+   \draw[old] (v)--(y);
+ \fi
+ \foreach \a in {u,v,x,y} \node[dotnode] at (\a) {$\a$};
+ \end{scope}}
+\end{tikzpicture}
+
+\small\itshape Only the exchanged edges are shown. The middle graph
+helps select $y$. The walk goes directly from $G$ to $G'$.
+\end{center}
+
+\begin{theorem}\label{thm:transfer}
+Let $G$ be $k$-connected, $k\ge1$. Let $x,u,v$ be distinct, $ux$ an
+edge and $vx$ absent. If $d_G(u)\le d_G(v)$, then for some $y$ the
+switch $ux,vy\mapsto vx,uy$ is safe.
+\end{theorem}
+
+\begin{proof}
+Put $q=k-1$. For a vertex set $S$ in $M$, let $N_M(S)$ be its exterior
+neighbourhood, $\partial_M(S)=\size{N_M(S)}$, and call the vertices
+outside $S\cup N_M(S)$ the opposite side. A nonempty set with nonempty
+opposite side is a \emph{shore}. Its boundary size is at least $k$ in a
+$k$-connected graph. The same lower bound holds for any nonempty $S$
+with at least $k$ vertices outside $S$, since the boundary might be the
+whole complement.
+
+The function $\partial_M$ is submodular. Indeed, the closed neighbourhood
+takes unions to unions and takes an intersection into the intersection
+of the closed neighbourhoods. Subtracting $\size{S}$ preserves the
+resulting cardinality inequality.
+
+\newpage
+\topic{Where the shift loses connectivity.}
+Set
+\[
+ H=G-ux+vx,\qquad L=H-v,\qquad T=N_H(v),\qquad
+ Y=T\setm\bigl(\{u,x\}\cup N_H(u)\bigr).
+\]
+The legal choices of $y$ are exactly $Y$. We have
+$d_H(v)\ge d_H(u)+2$ and $\size T\ge q+2$.
+The addition of $ux$ to $H$ restores $k$-connectivity.
+Thus any cut of $H$ of size at most $q$ separates $x$ from $u$
+with exactly two components. Its size is exactly $q$. Indeed, each
+shore has at least $q+1$ vertices outside it, since a vertex on the
+opposite side has degree at least $q+1$ after restoration and can
+have at most one neighbour in that shore. Restoring the edge increases
+the boundary by at most one.
+
+If such cuts exist, there is a least $x$-side $A$ under inclusion.
+For two $x$-sides, the intersection contains $x$ and the union misses
+$u$ and all its $H$-neighbours. Both sets are shores. Their boundary
+sizes must both equal $q$ by submodularity. Thus the intersection is
+again an $x$-side. Consequently $H+uy$ is $k$-connected whenever
+$y\in Y\cap A$, as the new edge crosses each deficient separation.
+
+\topic{What can prevent the return edge.}
+Suppose, for a contradiction, that every choice in $Y$ fails.
+For each $y\in Y$ for which $H+uy$ is $k$-connected, take a
+$q$-cut in $H+uy-vy$ and let $K_y$ be its $y$-side. The same
+single-edge argument applies to restoration of $vy$. In particular
+the other side contains $v$. For $K=K_y$ we have
+\[
+ K\cap T=\{y\},\qquad
+ u\in K\cup N_L(K),\qquad \partial_L(K)=q.
+ \tag{1}
+\]
+Indeed $N_{L+uy}(K)$ is precisely the separator. If deleting $uy$
+shrinks this boundary, $u$ lies outside $K$, as does $x$ by the
+first equality. In $G$ its boundary would then have size at most
+$q$, adding at most $v$ to $N_L(K)$. Its complement includes the
+separator and $v$, a contradiction. This proves (1).
+
+For distinct $y,z$, a nonempty intersection $I=K_y\cap K_z$ is the
+$u$-side of a $q$-cut of $H$. To see this, $I$ avoids $T$, so
+$\partial_L(I)=\partial_H(I)\ge q$. The union misses all of
+$T\setm\{y,z\}$. Thus its boundary in the $q$-connected graph
+$L+uy$ has size at least $q$. By (1) the edge $uy$ contributes
+no new neighbour there. Submodularity in $L$ gives
+$\partial_H(I)=q$. Since $T$ and $v$ are outside $I$, its opposite
+side is nonempty. As $x\in T$, the set $I$ itself excludes $x$ and must contain $u$.
+
+\topic{When $H$ is $k$-connected.}
+The sets $K_y$ exist for all $y\in Y$ and are disjoint. Each contains
+a vertex of $U=N_H(u)\setm(T\cup\{v\})$. If $u\notin K_y$ use (1).
+If $u\in K_y$ then $uv$ is absent and $u$ has at least $q+1$
+neighbours, too many for the boundary. In both cases a neighbour of
+$u$ in $K_y$ is outside $T$ since $uy$ is absent. This forces
+$\size U\ge\size Y$, whereas $\size Y-\size U=d_H(v)-d_H(u)-1\ge1$.
+
+\newpage
+\topic{When $H$ has a $q$-cut.}
+Use the least $x$-side $A$, its boundary $D$ and its opposite side $J$.
+Since $vx$ is present in $H$, $v$ belongs to $A$ or $D$. Set
+\[
+ F=A\setm\{v\},\qquad P=D\setm\{v\},\qquad
+ \epsilon=\size{D\cap\{v\}}.
+\]
+In $L$, the parts $F,P,J$ have $x\in F$, $u\in J$, no edges between
+$F$ and $J$, and $\size P=q-\epsilon$. For a part $S$ write
+$T_S=T\cap S$.
+
+The candidates $T_F\setm\{x\}$ all lie in $Y$. One lies in the
+component $R$ of $x$ in $L[F]$. If $v\in A$, a simple path from $x$ to
+$v$ in $G-D$ stays inside $A$, since $ux$ is the only edge across to
+$J$. Its last edge exhibits a candidate in $R$. If $v\in D$, then
+$F=A$ is connected and the absence of a candidate would confine its
+boundary in $G$ to $P\cup\{u\}$, of size $q$.
+
+Put $f=\size{T_F}-1$ and $p_y=\size{P\cap K_y}$ for each of these $f$
+candidates. By the intersection argument, distinct $K_y$ overlap only
+in $J$. Indeed their intersection, when nonempty, is a $u$-side
+whose opposite $x$-side contains $A$, so the intersection misses
+both $A$ and $D$. Also $P\cap K_y$ misses $T$. These facts give
+\[
+ \sum_y p_y\le\size P-\size{T_P}
+ \le f+\size{T_J}-1-\epsilon ,
+ \tag{2}
+\]
+using $\size T\ge q+2$. We show that the available space in (2)
+cannot accommodate every failed switch.
+
+\topic{Counting boundary vertices.}
+Fix a candidate $y$, write $K=K_y$ and $C=F\cap K$. The set $C$
+contains $y$, misses $x,u$ and has $u$ on its opposite side in $G$.
+Hence $\partial_L(C)\ge q$, since $G$ adds at most $v$ to its
+boundary. Every neighbour of $C$ in $L$ lies in $N_L(K)$ or $P\cap K$.
+Since $\partial_L(K)=q$, this gives the useful inequality
+\[
+  p_y\ge\size{N_L(K)\setm N_L(C)}.
+ \tag{3}
+\]
+
+In fact $J\subseteq K\cup N_L(K)$. Otherwise set
+$Z=J\setm(K\cup N_L(K))$. The set $Z$ excludes $u$ by (1) and has
+$x$ on its opposite side in $G$. Thus $\partial_L(Z)\ge q$, and
+$\partial_L(Z)\ge q+1$ if $\epsilon=0$ since $v\in A$ has no neighbour
+in $J$. But
+\[
+ \partial_L(C)+\partial_L(Z)\le\size{N_L(K)}+\size P=2q-\epsilon .
+\]
+Indeed both boundaries lie in $N_L(K)\cup P$. A common neighbour must
+be in $P$ because $F,J$ are separated. It cannot lie in $K$ since $Z$
+avoids $N_L(K)$, so it lies in $P\cap N_L(K)$. This proves the
+inequality, contradicting the lower bounds.
+
+\newpage
+By (1) it follows that $T_J\subseteq N_L(K)$, and $T_J$ misses
+$N_L(C)$. Hence $p_y\ge\size{T_J}$ by (3).
+If $\epsilon=1$, then $\size{T_J}\ge1$. Otherwise $P$ alone
+would separate $J$ from $x$ in $H$. Thus the distinguished candidate
+in $R$ contributes at least $\size{T_J}$ and all other candidates at
+least one, contradicting (2).
+
+\topic{The exceptional candidates.}
+Suppose $\epsilon=0$. Then $T_J$ is empty and (2) allows only
+$f-1$ places for $f$ candidates. For any $y$ with $u\in K_y$,
+the set $J\cap K_y$ contains $u$, misses $T$ and has $x$ opposite
+in $H$. Its boundary in $L$ has size at least $q$. The same count
+as in (3), with $J\cap K_y$ in place of $C$, yields
+\[
+ p_y\ge \size{N_L(K_y)\cap F}\qquad (u\in K_y).
+ \tag{4}
+\]
+In particular, if $p_z=0$ then $u\in K_z$, since otherwise $u$
+is counted on the right of (3). By (4) no vertex of $F$ lies in
+$N_L(K_z)$. So $C_z=F\cap K_z$ is a union of components of $L[F]$.
+It avoids $x$. Its entire boundary in $L$ lies in $P$, and is
+therefore all of $P$ by $\partial_L(C_z)\ge q=\size P$.
+
+Let $h$ be the number of candidates with $p_z=0$, and choose the
+distinguished $y\in R$. Then $p_y>0$, since otherwise $C_y$ would
+contain $x$. The sets $C_z$ just described are disjoint, miss $R$,
+and miss $K_y$. Any vertex of $P\cap K_y$ touches each $C_z$.
+Thus $N_L(K_y)$ contains at least one vertex in each such set.
+None of those vertices lies in $N_L(F\cap K_y)$, since each $C_z$
+is a union of components in $F$ disjoint from $F\cap K_y$.
+
+If $u\notin K_y$, count $u$ as well in (3), giving $p_y\ge h+1$.
+If $u\in K_y$, take a path in $R$ from $y$ to $x$ and count the
+first vertex outside $K_y$ in addition to the vertices from the
+$C_z$. Inequality (4) again gives $p_y\ge h+1$. The remaining
+positive terms of (2) contribute at least $f-h-1$, forcing a sum
+of at least $f$, the final contradiction.
+\end{proof}
+
+\head{A prescribed neighbourhood}
+\begin{theorem}\label{thm:normalize}
+Let $G$ be $k$-connected, $k\ge1$. Fix a label $x$ and any choice $A$
+of the $d_G(x)$ highest-degree vertices other than $x$, resolving ties
+arbitrarily. A walk of $\size{A\setm N_G(x)}$ safe switches gives $x$
+the neighbourhood $A$.
+\end{theorem}
+\begin{proof}
+For each missing $v\in A$, choose any current neighbour $u$ of $x$
+outside $A$. Theorem~\ref{thm:transfer} applies since degrees are
+unchanged. Each switch installs one desired edge without losing any
+already installed at $x$.
+\end{proof}
+
+\newpage
+\head{When a common neighbourhood permits induction}
+Let $k\ge1$, let $s$ be a nonnegative integer, and write
+$d_1\le\cdots\le d_n$ for the degrees in increasing order. Consider
+the condition
+\[
+ d_i\ge k+i-1 \qquad (1\le i\le \min(s,n)).
+ \tag{5}
+\]
+Equivalently, every nonempty set of at most $s$ vertices contains
+a vertex of degree at least $k$ plus the set size minus one. Apply
+this test to the $i$ smallest degrees for one implication. For the
+other, the maximum degree on any $i$ vertices is at least $d_i$.
+
+\begin{theorem}\label{thm:peel}
+Suppose (5) holds and $v$ has at most $s$ non-neighbours other than
+itself. Then $G$ is $k$-connected if and only if $G-v$ is
+$(k-1)$-connected.
+\end{theorem}
+\begin{proof}
+Necessity follows by including $v$ among the deleted vertices.
+Conversely, consider a separation by fewer than $k$ vertices.
+Its separator cannot contain $v$ because $G-v$ is $(k-1)$-connected.
+A component away from $v$ therefore has size $i$ with $1\le i\le s$.
+Its vertices have degree at most $(i-1)+(k-1)$, contrary to (5).
+The order condition on $G-v$ gives $n>k$.
+\end{proof}
+
+\begin{theorem}\label{thm:reduction}
+Let $k=m+2$ and suppose (5) holds. Suppose at least $m$ labels
+each have at most $s$ non-neighbours other than themselves. Given
+two $k$-connected graphs on these labels with the same degree at
+each label, there are two $2$-connected graphs on a common subset
+of $n-m$ labels, again with equal degrees at each label, such that
+a safe walk at connectivity two between them gives a safe walk at
+connectivity $k$ between the original graphs.
+\end{theorem}
+\begin{proof}
+For $m=0$ use the given graphs. Otherwise take one of the designated
+labels $v$ and use Theorem~\ref{thm:normalize} in each graph with
+the same target set at $v$. The residual degrees after deleting $v$
+then agree at every label. By Theorem~\ref{thm:peel} both residual
+graphs are $(k-1)$-connected. Condition (5) survives with $k-1$
+in place of $k$, since each surviving degree drops by at most one.
+The remaining designated labels gain no non-neighbours. Apply
+induction.
+
+To lift a residual walk, restore the fixed edges at $v$ throughout.
+Neither legality nor the residual degrees change during the lift.
+Every lifted graph has the prescribed full degrees and so satisfies
+(5). Theorem~\ref{thm:peel} therefore guarantees $k$-connectivity at
+every step. Concatenate with the initial walk and the reverse of
+the final walk.
+\end{proof}
+
+\begin{corollary}\label{cor:threshold}
+Under the degree conditions of Theorem~\ref{thm:reduction}, all
+$k$-connected labelled realizations are joined by safe switches.
+\end{corollary}
+\begin{proof}
+Apply Taylor's labelled theorem \cite[Theorem 3.1]{taylor} to the
+residual pair in Theorem~\ref{thm:reduction}.
+\end{proof}
+
+\newpage
+\head{Examples and the remaining obstacle}
+For $k=3$, one vertex of degree at least $n-2$ suffices. More
+generally, with minimum degree $\delta\ge k$, a convenient sufficient
+condition is that $k-2$ vertices each have degree at least
+$n+k-2-\delta$. Take $s=\delta-k+1$ in (5). These tests allow sparse
+graphs away from the designated vertices.
+
+The degree ordering in Theorem~\ref{thm:transfer} matters even when a
+legal switch is available. Take the internally disjoint paths
+\[
+ (0,5),\quad (0,3,1,5),\quad (0,4,2,5)
+\]
+and add vertex $6$ adjacent to everyone except $5$.
+
+\begin{center}
+\begin{tikzpicture}[scale=.88,
+ point/.style={circle,fill=white,draw=ink,inner sep=2.4pt,line width=.8pt}]
+\foreach \i/\a/\b in {0/0/0,3/1.3/1.25,1/3.3/1.25,5/4.6/0,2/3.3/-1.25,4/1.3/-1.25,6/2.3/0}
+  \coordinate (v\i) at (\a,\b);
+\draw[ink,line width=1pt] (v0)--(v3)--(v1)--(v5)--(v2)--(v4)--cycle;
+\draw[ink,line width=1pt] (v0) .. controls (1.1,3) and (3.5,3) .. (v5);
+\foreach \i in {0,1,2,3,4} \draw[teal,line width=1.05pt] (v6)--(v\i);
+\foreach \i in {0,...,6} \node[point] at (v\i) {\i};
+\end{tikzpicture}
+
+\small\itshape A safe switch sending $51$ to $01$ must use $03$.
+\end{center}
+
+The graph is $3$-connected. Deleting $6$ leaves a $2$-connected
+graph. If $6$ survives deletion of at most two vertices, only $5$
+could fail to be adjacent to it, and $5$ has a surviving neighbour
+adjacent to $6$. To replace $06$ by $56$ one must return $51$ or
+$52$ to vertex $0$. In either case deleting $0$ and $6$ afterwards
+isolates one of the pairs $\{1,3\}$ and $\{2,4\}$. Here $d(0)=4$
+and $d(5)=3$.
+
+In the direction of the theorem, replace $51$ by $01$. Returning $04$ or
+$06$ to $5$ fails by the same deletion test. Thus the safe switch
+guaranteed by Theorem~\ref{thm:transfer} must return $03$. But $3$
+already has a highest-degree neighbourhood $\{0,1,6\}$. This shows
+why successively prescribing neighbourhoods while holding earlier
+ones fixed needs more than the transfer rule. It leaves open how to
+connect arbitrary realizations when the residual walks admit
+separations away from a deleted vertex.
+
+\topic{Scope and related work.}
+For cubic graphs at $k=3$, Caporaso's linkage and twist results
+\cite[§2]{cap} give a separate route through a cycle with opposite
+chords. For constraints on several induced subgraphs, Bousquet and
+Mary \cite[Theorem 2 in the preprint]{bm} treat nested vertex sets in
+loop-free multigraphs. The surviving sets after arbitrary vertex
+deletions can overlap without containment.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{bm} N. Bousquet and A. Mary.
+Reconfiguration of graphs with connectivity constraints.
+\emph{Approximation and Online Algorithms}, 295–309 (2018).
+\doi{10.1007/978-3-030-04693-4_18}.
+\href{https://arxiv.org/abs/1809.05443v1}{arXiv 1809.05443v1}.
+\bibitem{cap} L. Caporaso. Geometry of tropical moduli spaces and linkage of graphs.
+\emph{J. Combin. Theory Ser. A} 119 (2012), 579–598.
+\doi{10.1016/j.jcta.2011.11.011}.
+\bibitem{taylor} R. Taylor. Switchings constrained to 2-connectivity in simple graphs.
+\emph{SIAM J. Algebraic Discrete Methods} 3 (1982), 114–121.
+\doi{10.1137/0603011}.
+\end{thebibliography}}
+\end{document}
