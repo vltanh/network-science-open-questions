@@ -1,0 +1,487 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[hidelinks,pdftitle={Bisection bounds from spectra and all-pairs routing}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\bise}{\operatorname{bw}}
+\newcommand{\row}{B_{\mathrm{row}}}
+\newcommand{\pair}{B_{\mathrm{pair}}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\setlength{\emergencystretch}{1em}
+
+\title[Bisection bounds from spectra and routing]{Bisection bounds from spectra\\and all-pairs routing}
+\subjclass[2020]{Primary 05C50. Secondary 05C40, 90C27}
+\keywords{Bisection width, graph Laplacian, all-pairs routing, linear programming}
+\date{}
+\begin{document}
+\begin{abstract}
+For even order $n$, let $R$ be Leighton's all-pairs lower bound on
+bisection width. Let $B$ be a Barnes and Hoffman bound optimized over
+diagonals, ranging from the eigenvalue formula to the linear program
+with every individual eigenvector cap.
+The largest ratios $R/B$ and $B/R$ on connected simple graphs have
+orders $n$ and $n^2$, respectively. A balanced circle bounds the
+linear program on paths, and a diagonal shift gives a quadratic bound
+on unequal cliques joined by a bridge.
+With each lower bound rounded up, the orders are $n^{2/3}$ and $n^2$.
+The comparisons hold for integral and fractional routing.
+\end{abstract}
+\maketitle
+
+\section{The comparison}
+
+Barnes and Hoffman \cite[pp.~13, 14]{bh} ask how their lower bounds on
+partition cuts compare with bounds from VLSI research. They mention
+a bound communicated by Leighton that uses a path for each vertex
+pair. This paper treats that bound and the equal-half case of their
+spectral programs. The graph is simple and connected, with $n=2m\ge2$
+vertices. Write $\bise(G)$ for the smallest cut with $m$ vertices on
+each side. All graph edges have unit weight.
+
+Route one unit between the endpoints of each \emph{unordered} pair
+of distinct vertices. The load on an edge sums the amounts using it
+in either direction. Write $C$ for the least possible maximum load
+and put
+\[
+                         R=\frac{n^2}{4C}.
+\]
+One may either require a single simple path per pair or distribute
+the unit among simple paths. Each bisection separates $m^2$ pairs,
+so $R\le\bise(G)$. On a spanning tree every edge has load $s(n-s)$
+for some $s$, so $R\ge1$. Routing separately for both ordered pairs
+gives the formula $n^2/(2C_{\rm ord})$. Reversed copies of a routing
+give $C_{\rm ord}=2C$ for that routing. An independent integral choice
+for each direction gives a separate optimization problem.
+
+Preis \cite[\S\S 3.3.2, 3.3.3]{preis} compares the ordered formula
+with $S=n\lambda_2(L)/4$, where $L$ is the graph Laplacian. His
+Table~3.3 includes paths and shows both orders of preference.
+Sensen \cite[\S 2.1 and Theorem 3.23]{sensen} treats the
+congestion conventions and bounds flow certificates by cuts.
+The embedding inequality of \cite[Theorem 2]{rajan} gives the unordered
+formula by taking the guest graph to be complete. The question here
+is how far apart the bounds can be, including when diagonal shifts
+and row caps exploit more of the spectrum.
+
+\section{Equal halves in the spectral programs}
+
+Let $A$ be the adjacency matrix. The chapter uses $A+D$ with total
+entry sum zero. Write
+\[
+       -(A+D)=L+\operatorname{diag}(d)=Q,\qquad \sum_v d_v=0.
+\]
+List the eigenvalues $\lambda_i$ of $Q$ in increasing order, with
+orthonormal eigenvectors $u_i$. The sign reverses the chapter's order.
+Put $p_i=\langle u_i,\one\rangle$. A bisection is a sign vector
+$\sigma\in\{-1,1\}^n$ with $\sum_v\sigma_v=0$.
+The active columns of \cite[(2.3) to (2.5)]{bh} are
+\[
+        s_{i1}=\frac{(p_i+\langle u_i,\sigma\rangle)^2}{2n},
+  \qquad s_{i2}=\frac{(p_i-\langle u_i,\sigma\rangle)^2}{2n}.
+\]
+Each column sums to one. Each row sums to at most one, with any
+remainder assigned to a dummy column of zero cost. Set
+$z_i=n(s_{i1}+s_{i2})$. The cut value is
+$\frac14\sum_i\lambda_i z_i$.
+Allowing arbitrary nonnegative columns with those margins gives
+$0\le z_i\le n$, $\sum_i z_i=2n$. Filling the cheapest rows gives
+the Donath and Hoffman bound \cite{dh}, as in \cite[(2.6)]{bh},
+\[
+                       \frac n4(\lambda_1+\lambda_2).
+\]
+Its supremum over permitted $d$ is $\pair$. The formula defines
+$\pair$ for every order $n\ge2$, with the equal-half interpretation
+for even order. In particular
+$\pair\ge S$ by $d=0$. The constant-row refinement (4.5) of
+\cite{bh} at $d=0$ also gives $S$ for equal halves.
+
+The individual prefix caps (4.2) of \cite{bh} maximize $s_{i1}$ and
+$s_{i1}+s_{i2}$ separately over bisections. Define
+$H_i=\max_\sigma\langle u_i,\sigma\rangle^2$. The row program is
+\begin{equation}\label{eq:row}
+ \min\ \frac14\sum_i\lambda_i z_i,\qquad
+ \sum_i z_i=2n,\quad 0\le z_i\le n,\quad z_i\le p_i^2+H_i.
+\end{equation}
+
+\begin{lemma}\label{lem:split}
+The constraints in \eqref{eq:row} hold if and only if the equal split
+$s_{i1}=s_{i2}=z_i/(2n)$ respects the margins and both individual
+prefix caps.
+\end{lemma}
+\begin{proof}
+For a maximizing sign in row $i$, switch its sign if needed to make
+$p_i\langle u_i,\sigma\rangle\ge0$. Then
+$(p_i+\langle u_i,\sigma\rangle)^2\ge p_i^2+H_i\ge z_i$.
+This handles the first cap. The second gives exactly the last
+inequality in \eqref{eq:row}. The margins give the remaining conditions.
+\end{proof}
+
+\begin{lemma}\label{lem:rectangle}
+For an equal split with row sums at most one, the first-column cap of
+\cite[(4.6)]{bh} holds at every row prefix.
+\end{lemma}
+\begin{proof}
+At prefix $k$ the first column contributes at most $k/2$. The cap
+sums the $m$ largest components of the vector
+$(\sum_{i\le k}u_i(v)^2)_v$. Its total is $k$, so its largest half
+has sum at least $k/2$.
+\end{proof}
+
+The rectangular cap on both columns is $k$ and follows from the
+row sums. Consequently the rectangles alone leave the eigenvalue
+bound unchanged. With the individual caps they leave \eqref{eq:row}
+unchanged. Write $\row$ for the supremum of \eqref{eq:row} over
+allowed diagonals and bases, including bases in repeated eigenspaces.
+The comparisons apply to every value
+\[
+                         \pair\le B\le\row.
+\]
+This includes the optimized programs using only some of the individual
+caps. It also permits optimizing the diagonal for the eigenvalue
+bound first, as illustrated for unequal sizes in \cite[Example 2]{bh},
+then using row information at that diagonal. For an arbitrary fixed
+diagonal the lower inequality need not hold.
+
+\section{An upper test for the row program}
+
+\begin{lemma}\label{lem:support}
+Let $v_j$ be unit vectors in the plane with $\sum_j v_j=0$.
+For any $u\in\R^n$ there is a balanced sign $\sigma$ such that
+\[
+                    \Big\|\sum_j u_jv_j\Big\|^2
+                    \le \langle u,\sigma\rangle^2.
+\]
+\end{lemma}
+\begin{proof}
+Write $w=\sum_j u_jv_j$, $r=\|w\|$ and $t_j=\langle w,v_j\rangle$.
+Thus $|t_j|\le r$ and $\sum_jt_j=0$. Give sign $+1$ to the $m$
+largest entries of $u$ and $-1$ to the others, breaking ties
+arbitrarily. With $c$ the smallest entry of the positive half,
+\[
+ r^2=\sum_j (u_j-c)t_j
+       \le r\sum_j (u_j-c)\sigma_j=r\langle u,\sigma\rangle.
+\]
+For $r>0$ divide and square, and for $r=0$ the conclusion is immediate.
+This signed maximizer works for every zero-sum point of the scaled
+cube $[-r,r]^n$ by the same termwise comparison.
+\end{proof}
+
+Put $\cE(x)=x^TLx=\sum_{\{a,b\}\in E}(x_a-x_b)^2$.
+
+\begin{theorem}\label{thm:circle}
+If $x_j^2+y_j^2=1$ for every $j$ and $\sum_jx_j=\sum_jy_j=0$,
+then $4\row\le\cE(x)+\cE(y)$.
+\end{theorem}
+\begin{proof}
+For any $Q$ and basis, take
+\[
+           z_i=p_i^2+\langle u_i,x\rangle^2+\langle u_i,y\rangle^2.
+\]
+Lemma~\ref{lem:support} bounds this by $p_i^2+H_i$. That quantity
+is at most $n$ by Bessel's inequality applied to $\one/\sqrt n$ and
+a maximizing $\sigma/\sqrt n$. Parseval gives $\sum_i z_i=2n$.
+The objective multiplied by four is
+\[
+ \one^TQ\one+x^TQx+y^TQy
+  =\cE(x)+\cE(y)+2\sum_j d_j=\cE(x)+\cE(y).
+\]
+This feasible cost holds uniformly in the diagonal and the basis.
+\end{proof}
+
+\newpage
+\begin{corollary}\label{cor:complete}
+One has $\row\le n^2/4$.
+\end{corollary}
+\begin{proof}
+In Theorem~\ref{thm:circle} set $x$ to a minimizing balanced sign
+and $y=0$. The resulting energy is four times the cut. There are
+$m^2$ possible crossing edges.
+\end{proof}
+
+The projection argument works in any finite dimension. For the
+Gram matrix $Y$ of the unit vectors, $\sum_{i,j}Y_{ij}=0$ says exactly
+that their sum vanishes. The minimum test cost divided by four is
+thus the balanced semidefinite bound in \cite[(12), Corollary 11]{sl},
+which equals Boppana's bound. This gives an upper comparison for the
+entire row program, without identifying the programs with each other.
+
+\section{Unrounded bounds}
+
+By the spectral theorem the sum $\lambda_1+\lambda_2$ is the least
+$x^TQx+y^TQy$ for orthonormal $x,y$. Indeed the squared projections
+of $x,y$ onto each eigenvector sum to at most one. They total two
+over the basis, and $x=u_1$, $y=u_2$ attain the minimum.
+
+\begin{theorem}\label{thm:routing}
+For any routing of maximum load $C$,
+$n^2\le 4(n-1)C\pair$.
+\end{theorem}
+\begin{proof}
+Use the canonical path argument of \cite[Corollaries 6 and $6'$]{sin}.
+Orient the edges for reference, and let $w_{ij,e}$ be the signed
+flow from $i$ to $j$ along edge $e$, using reversed routes for
+the reverse ordered pair. Each flow has total absolute mass at most
+$n-1$, since its paths are simple. Its inner product with the oriented
+differences $\nabla_e x$ equals $x_i-x_j$. The Cauchy–Schwarz inequality gives
+\[
+    (x_i-x_j)^2\le(n-1)\sum_e |w_{ij,e}|(\nabla_e x)^2 .
+\]
+Summing over ordered pairs, each edge sees load at most $2C$. Thus
+\begin{equation}\label{eq:variance}
+     n\|x\|^2-\langle x,\one\rangle^2
+     \le(n-1)C\cE(x).
+\end{equation}
+For orthonormal $x,y$ the left sides sum to at least $n$ by Bessel's
+inequality. Use the variational formula at $d=0$ and multiply by $n$.
+\end{proof}
+
+In fact \eqref{eq:variance} gives $R\le(n-1)S$. Together with
+$R\ge1$ and Corollary~\ref{cor:complete} this proves
+\begin{equation}\label{eq:raw}
+                   \frac R B\le n-1,\qquad
+                   \frac B R\le\frac{n^2}4.
+\end{equation}
+
+\begin{theorem}\label{thm:path}
+On the path $P_n$, $n\row\le\pi^2$.
+\end{theorem}
+\begin{proof}
+Take $v_j=(\cos(2\pi j/n),\sin(2\pi j/n))$ in path order.
+Opposite vertices of the regular polygon cancel. Each squared chord
+is $2-2\cos(2\pi/n)\le(2\pi/n)^2$. Apply Theorem~\ref{thm:circle}
+and sum over the $n-1$ edges.
+\end{proof}
+
+The central edge carries $m^2$ pairs and no edge carries more, so
+$R=1$. Consequently $R/B\ge n/\pi^2$, even when the row program
+uses all eigenvectors and chooses its diagonal freely.
+
+\begin{theorem}\label{thm:bridge}
+Join disjoint cliques of orders $1\le a\le b$ by one edge.
+For $n=a+b$ one has $4\pair\ge b(b-a)$.
+\end{theorem}
+\begin{proof}
+Put $D_0=b^2/n$ and let $u$ indicate the larger clique. Choose
+$d=D_0\one-bu$, which sums to zero.
+The larger clique contributes $b\sum_{j:u_j=1}x_j^2-\langle u,x\rangle^2$
+to the energy of $x$. Dropping the nonnegative contributions of the
+smaller clique and bridge gives
+\[
+          x^TQx\ge D_0\|x\|^2-\langle u,x\rangle^2.
+\]
+Summing for an orthonormal pair gives at least $2D_0-b$ by Bessel's
+inequality. Multiplication by $n$ gives the result.
+\end{proof}
+
+For $2\le a\le b$ the bridge forces $C\ge ab$. Shortest paths attain
+this load, since each internal edge carries at most $b+1\le ab$.
+Thus $R=n^2/(4ab)$. For $a=k$, $b=3k$ with $k\ge2$, one gets
+$R=4/3$ and $B\ge 3k^2/2$. More generally $a=\floor{n/4}$ and
+$b=n-a$ give $B/R$ of order $n^2$ for all sufficiently large even $n$.
+This proves sharpness in order on both sides of \eqref{eq:raw}.
+
+\subsection*{What the eigenvectors contribute at zero shift}
+For $a=k$, $b=3k$, the unshifted row program itself already has
+quadratic order. Let $h$ take values $3/\sqrt{12k}$ on the smaller
+clique and $-1/\sqrt{12k}$ on the larger. This mean-zero unit vector
+gives $\lambda_2(L)\le\cE(h)=4/(3k)$, so the unshifted eigenvalue
+bound $S$ stays bounded. Write $u_2=\alpha h+r$ for a unit Fiedler
+vector, with $r$ of sum zero on each clique. The internal edges give
+$k\|r\|^2\le\lambda_2(L)$. Also $\lambda_3(L)\ge k$, since every
+three-dimensional subspace meets the space of vectors of sum zero
+on each clique nontrivially. For balanced signs,
+\[
+ |\langle u_2,\sigma\rangle|
+ \le\sqrt{n/3}+\sqrt n\,\|r\|
+ \le\sqrt{n/3}(1+2/k).
+\]
+The first term uses $|\alpha|\le1$ and the maximum possible signed
+sum $k$ on the smaller clique. For $k\ge4$, \eqref{eq:row} forces
+$z_2\le 3n/4$ as $p_2=0$. Since $z_1\le n$, at least $n/4$ mass
+pays eigenvalue at least $k$. The cost is at least $kn/16$.
+
+\section{What changes under rounding}
+
+For integer cuts each real certificate $T$ gives $\ceil T$,
+as in \cite[Example 2]{bh}. Round the optimized value once.
+The bridge example still gives $\ceil B/\ceil R$ of quadratic order.
+On a path both rounded bounds equal one, since $0<S\le B\le 1$.
+For the opposite ratio the sharp order becomes
+\begin{equation}\label{eq:round}
+            \max_G\frac{\ceil R}{\ceil B}=\Theta(n^{2/3})
+\end{equation}
+for even $n$. Here is a proof using only simplicity and the cut
+conditions of routing.
+
+\subsection*{A degree-free variance estimate}
+Write $\alpha=R/n=n/(4C)$. Every cut with a side of size $p\le n/2$
+has at least
+\[
+                  \frac{p(n-p)}C
+                   =4\alpha p(n-p)/n\ge2\alpha p
+\]
+edges. In particular the minimum degree is at least $2\alpha$.
+For this estimate only, odd $n\ge3$ is allowed as well, with
+$R=n^2/(4C)$ used as a parameter. For odd $n$ the actual all-pairs
+bisection bound is $\floor{n^2/4}/C$.
+
+Order the vertices so $f_1\le\cdots\le f_n$ for a real function $f$.
+Use the median of rank $q+1$ with $q=\floor{n/2}$. The ranks from
+the left to this median end at $r=q+1$, and those from the right
+end at $r=n-q$ in reverse order. For the latter use $-f$.
+In either order all starting ranks below $r$ satisfy $p\le n/2$.
+
+Set $p_0=\ceil\alpha$. Total load is at least the number of pairs,
+which is at least the number of edges, so $C\ge1$ and $p_0\le r$.
+Every vertex of rank $i<p_0$ has at least $\alpha$ neighbors of
+rank at least $p_0$, because $p_0-1<\alpha$. Consequently
+\begin{equation}\label{eq:tail}
+          \sum_{i<p_0}(f_{p_0}-f_i)^2\le\cE(f)/\alpha.
+\end{equation}
+Starting at $p=p_0$, take a block from $p$ to $p+h$, where
+\[
+    h=\min\{r-p,\max\{1,\floor{\sqrt{\alpha p}}\}\}.
+\]
+Continue from its last rank until $r$ is reached. Since $p\ge\alpha$,
+$h\le p$. Each block except possibly the last has
+$h\ge\sqrt{\alpha p}/2$, so it increases $\sqrt p$ by at least
+$\sqrt\alpha/5$. The number of blocks satisfies
+$J\le1+5\sqrt{n/\alpha}$.
+
+For a block with increase $\Delta=f_{p+h}-f_p>0$, clip $f$ to the
+interval $[f_p,f_{p+h}]$ and denote its energy by $E_p$.
+Cut at the midpoint of that interval, placing ties on the lower side.
+The rank of this cut lies between $p$ and $p+h-1\le r-1\le q$.
+The cut therefore has at least $2\alpha p$ edges.
+At most $(h-1)^2/4$ crossing edges have both endpoints strictly
+internal to the block, by simplicity. This is at most $\alpha p/4$,
+including zero when $h=1$. Every other crossing edge sees a clipped
+difference at least $\Delta/2$. Thus
+\[
+             E_p\ge \alpha p\Delta^2/4.
+\]
+For $\Delta=0$ the same inequality holds. The clipped intervals
+have disjoint interiors, so along each edge the absolute clipped
+differences sum to at most the full absolute difference.
+It follows that $\sum_p E_p\le\cE(f)$.
+
+For each $i\le r$, apply the Cauchy–Schwarz inequality to at most
+$J$ block increments. A block can contribute only for $i<p+h$, so
+\[
+ \sum_{i\le r}\big(f_r-f_{\max\{i,p_0\}}\big)^2
+ \le J\sum_p (p+h)\Delta^2\le8J\cE(f)/\alpha.
+\]
+Combine this with \eqref{eq:tail}, using $(a+b)^2\le2a^2+2b^2$,
+and add the two sides of the median. The mean minimizes the sum of
+squared deviations, giving
+\[
+ \sum_i(f_i-\bar f)^2
+ \le \big(4+32(1+5\sqrt{n/\alpha})\big)\cE(f)/\alpha
+ \le 196\,\frac{n^2}{R^{3/2}}\,\cE(f).
+\]
+Thus $S\ge R^{3/2}/(784n)$. For even $n$, $\ceil B\ge\max(1,S)$
+and $\ceil R\le 2R$. Splitting at $R=n^{2/3}$ proves the upper
+estimate in \eqref{eq:round}.
+
+\subsection*{Clique chains}
+
+Take $t=\floor{m^{1/3}}\ge2$ and $s=\floor{m/t}\ge t^2$.
+Form a chain of $2s$ cliques, joining consecutive cliques by all
+possible edges. Give each layer $t$ vertices, and give $m-st$ of
+the first $s$ layers and their antipodal mates an extra vertex each.
+Assign all vertices in layer $j$ the point of angle $\pi j/s$.
+Antipodal layers cancel. Only edges between layers contribute to
+Theorem~\ref{thm:circle}, which gives
+\[
+               B\le \frac{\pi^2(t+1)^2}{2s}=O(1).
+\]
+
+Give each layer labels $1,\ldots,t$ and label its extra vertex
+$t+1$ if present. Within a layer use direct edges. From layer $i$
+to layer $j>i$ alternate the source and target labels along the
+successive layers, beginning with the source. Whenever the label
+$t+1$ is absent, use label $1$ at that layer. If necessary take a
+final edge within layer $j$ to the target.
+
+For fixed end layers, a given edge between successive layers determines
+both alternating labels up to at most two choices for each, by the
+parity of its position. At most $s^2$ layer pairs straddle it.
+Within a final layer, a prescribed edge permits at most two choices
+of target and two source labels per earlier layer. Including the direct
+edge, its load is at most $1+4(2s-1)\le4s^2$.
+Hence $C\le4s^2$ and $R\ge t^2/4$. This proves the matching lower
+estimate in \eqref{eq:round} for every sufficiently large even order.
+
+\section{Other part sizes and proof scope}
+
+For prescribed positive sizes $m_1\ge\cdots\ge m_k$ summing to $n$,
+put $D_*=\sum_{i<j}m_i m_j$. Every partition separates $D_*$ pairs,
+so the routing bound is $D_*/C$. With zero shift and a constant first
+eigenvector the prefix caps give
+$\sum_{j\le l}s_{1j}\le\sum_{j\le l}m_j/n$. Summation by parts gives
+$\sum_j m_js_{1j}\le\sum_j m_j^2/n$. By \cite[(2.3)]{bh} all remaining
+mass pays at least $\lambda_2(L)/2$ per unit of weighted mass, so this
+program gives at least $\lambda_2(L)D_*/n$. By \eqref{eq:variance}
+this is at least $D_*/((n-1)C)$. This includes odd bisections.
+The sharp comparisons above concern equal halves.
+
+The accompanying Lean proofs cover the numbered results in their
+energy and variational formulations. They use the eigenbasis
+identities as data and accept signed flows of bounded total absolute
+mass. The translations from spectral decompositions and path routings,
+the explicit loads, and the unnumbered deductions are manuscript
+arguments. These include the semidefinite comparison, the zero-shift
+bridge refinement, the rounded estimates and the extension to
+prescribed sizes.
+
+\begin{thebibliography}{9}
+\bibitem{bh}
+E. R. Barnes and A. J. Hoffman,
+\emph{Partitioning, spectra and linear programming},
+Progress in Combinatorial Optimization, Academic Press, 1984,
+pp.~13–25. \doi{10.1016/B978-0-12-566780-7.50007-6}.
+
+\bibitem{dh}
+W. E. Donath and A. J. Hoffman,
+\emph{Lower bounds for the partitioning of graphs},
+IBM J. Res. Develop. \textbf{17} (1973), 420–425.
+\doi{10.1147/rd.175.0420}.
+
+\bibitem{preis}
+R. Preis,
+\href{https://digital.ub.uni-paderborn.de/hsmig/download/pdf/2296}{\emph{Analyses and design of efficient graph partitioning methods}},
+Ph.D. thesis, Universit\"at Paderborn, 2000.
+
+\bibitem{sl}
+M. R. Schuster and M. Li\'skiewicz,
+\emph{New abilities and limitations of spectral graph bisection},
+ESA 2017, LIPIcs \textbf{87} (2017), Art.~66.
+\doi{10.4230/LIPIcs.ESA.2017.66}.
+
+\bibitem{sensen}
+N. Sensen,
+\href{https://digital.ub.uni-paderborn.de/hsmig/download/pdf/3057}{\emph{Lower bounds and exact algorithms for the graph partitioning problem using multicommodity flows}},
+Ph.D. thesis, Universit\"at Paderborn, 2003.
+
+\bibitem{sin}
+A. Sinclair,
+\href{https://www2.stat.duke.edu/~scs/Courses/Stat376/Papers/ConvergeRates/Sinclair1992.pdf}{\emph{Improved bounds for mixing rates of Markov chains and multicommodity flow}},
+extended abstract, LATIN '92, Springer, 1992, pp.~474–487.
+\doi{10.1007/BFb0023849}.
+
+\bibitem{rajan}
+R. Sundara Rajan, T. Kalinowski, S. Klav\v zar, H. Mokhtar and
+T. M. Rajalaxmi, \emph{Lower bounds for dilation, wirelength, and
+edge congestion of embedding graphs into hypercubes},
+J. Supercomput. \textbf{77} (2021), 4135–4150.
+\doi{10.1007/s11227-020-03420-w}.
+\href{https://arxiv.org/abs/1807.06787v3}{arXiv:1807.06787v3}.
+
+\end{thebibliography}
+\end{document}
