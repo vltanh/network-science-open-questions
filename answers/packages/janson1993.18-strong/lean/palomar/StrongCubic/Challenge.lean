@@ -146,4 +146,8 @@ theorem cubic (V : Vertices) {r : ℕ} (hu : splits V = r) (hv : merges V = r) :
     count r r = ((Finset.univ.filter
       (fun f : ↥(heads V) ≃ ↥(tails V) => Source (Closed f.toEmbedding) V)).card : ℤ) := by sorry
 
+theorem diagonal (V : Vertices) {r : ℕ} (hu : splits V = r) (hv : merges V = r) :
+    -(r : ℤ) * table r r =
+      ∑ u ∈ range (r+1), ways r r u u * u * count u u * table (r-u) (r-u) := by sorry
+
 end StrongCubicChallenge
