@@ -1,6 +1,6 @@
 module
 
-public import PacketMix.Marginal
+public import PacketMix.Transfers
 
 @[expose] public section
 open Finset

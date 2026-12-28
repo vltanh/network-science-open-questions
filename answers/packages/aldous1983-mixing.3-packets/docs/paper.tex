@@ -1,0 +1,474 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\theoremstyle{plain}
+\newtheorem*{mainresult}{Main theorem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Ent}{\mathcal D}
+\newcommand{\gain}{\mathcal G}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\title[Uniform bounds for the overhand shuffle]{Uniform mixing bounds for the overhand shuffle with a variable mean packet length}
+\date{}
+\subjclass[2020]{Primary 60J10. Secondary 60C05, 60G42, 05A05}
+\keywords{Overhand shuffle, entropy, mixing time, random permutations, occupation time}
+
+\begin{document}
+\begin{abstract}
+Cut each gap of an $n$-card deck independently with probability $1/K$ and reverse the order of the packets. Uniformly over $2\le K\le n/2$, the total variation mixing time lies between constant multiples of $(K+(n/K)^2)\log n$ and $(K\log n+(n/K)^2)\log^2 n$. The best possible exponent of $n$ is $2/3$. The proof compares entropy gains to the effect of simultaneous local exchanges and uses the occupation time of a pair of cards at a distance of order $K$. The exchanges are applied as a comparison at a random time, so their cost enters additively with the time needed to bring the cards together.
+\end{abstract}
+\maketitle
+
+\section{The parameter range}
+
+In Example (4.31) of \cite[p.~271]{A}, Aldous cuts the gaps of a deck independently, with a common probability $p=1/K$. The order of the packets is reversed and the order within each packet is preserved. The starting deck is fixed. Let $\tau(\varepsilon)$ be the least number of independent shuffles for which the total variation distance to the uniform law $U$ on $S_n$ is at most $\varepsilon$. Relabelling gives the same distance from every starting deck. Write $q=1-p$. All logarithms are natural.
+
+\begin{mainresult}
+Fix $0<\varepsilon<1$. For all sufficiently large $n$, uniformly in the real parameter $2\le K\le n/2$,
+\begin{equation}\label{eq:bounds}
+ c\big(K+(n/K)^2\big)\log n
+ \ \le\ \tau(\varepsilon)\
+ \le\ C\big(K\log n+(n/K)^2\big)\log^2 n.
+\end{equation}
+The constants are absolute, with the threshold in $n$ allowed to depend on $\varepsilon$.
+\end{mainresult}
+
+Aldous gave the lower bound of order $\max(K,(n/K)^2)$, pointed out the balance at $K=n^{2/3}$ and asked for a good upper bound. In particular, \eqref{eq:bounds} gives
+\[
+ c n^{2/3}\log n\le \inf_{2\le K\le n/2}\tau(\varepsilon)
+ \le C n^{2/3}(\log n)^{8/3}
+\]
+by choosing $K=(n^2/\log n)^{1/3}$ on the right. More generally, if $K=n^{\beta+o(1)}$, the mixing exponent is $\max(\beta,2-2\beta)$. Attaining exponent $2/3$ requires $K=n^{2/3+o(1)}$.
+
+For fixed $p$, Pemantle \cite[Theorem~1]{P} proved an upper bound of order $n^2\log n$ and Jonasson \cite[Theorem~3.3]{J} proved a matching lower bound. Jiang \cite[Theorem~1.1]{Jiang} proposes cutoff at $p^2 n^2\log n/(2q\pi^2)$ for fixed $p$. In this regime the upper bound in \eqref{eq:bounds} loses a logarithm. For varying $p$ the estimates below use only finite-deck identities from \cite[\S3]{Jiang}, whose short derivations are included in the lower bound.
+
+The upper bound takes its starting point from Morris's comparison of conditional entropies for shuffles with random exchanges \cite[\S4]{M}. Here a single packet shuffle controls a whole matching of exchanges at a cost $O(K)$ in entropy. A change of cut position creates the cycles used for this comparison. After an ordinary trajectory of the shuffle, a fresh matching can be transported back to the starting positions. Concavity charges the entropy gained along the trajectory only once. The remaining input is an estimate on the frequency with which two cards are close.
+
+\subsection*{Conventions}
+It is convenient to reverse each packet in place. A deterministic reversal of the whole deck then gives Aldous's shuffle. Reflection of the cut pattern preserves its law, so the deterministic reversal commutes with the transition kernel. The distances to uniform, including relative entropy, agree at every time for the two conventions. Write $P$ for the kernel of reversal in place. A permutation $\pi$ moves the card in slot $i$ to slot $\pi(i)$ and acts on laws by pushforward $\pi_*\mu$. A random kernel acts on the right of a law. We use positive absolute constants $c,C$ which can change between displays.
+
+For a law $\mu$ on decks set $H(\mu)=-\sum_\sigma\mu(\sigma)\log\mu(\sigma)$, with $0\log 0=0$. Write
+\[
+ \Ent(\mu)=\log(n!)-H(\mu),\qquad
+ \delta(\mu)=H(\mu P)-H(\mu).
+\]
+The entropy gain of a mixture of permutations is nonnegative by concavity. Given a matching $M$ of slots, write $C_M$ for the kernel of independent fair decisions to swap on its edges. Define
+\[
+ \gain_M(\mu)=H(\mu C_M)-H(\mu).
+\]
+When $M$ is random we average this quantity with $M$ revealed. Only the coins on its edges are hidden.
+
+\section{Moving cuts and comparing entropy}
+
+For $i\le b<j$ let $R_b$ reverse $[i,b]$ and $[b+1,j]$ separately, fixing the other positions. Let $C_{ij}$ denote the cycle $(i,i+1,\ldots,j)$, with $C_{ii}$ the identity. Function composition acts from the right.
+
+\begin{lemma}\label{lem:slide}
+If $i\le b$ and $b+1<j$ then $R_{b+1}R_b=C_{ij}$.
+\end{lemma}
+\begin{proof}
+On the left interval $R_b(x)=i+b-x$, and on the right it is $b+1+j-x$. The second reversal sends the first value to $x+1$. It sends the second to $x+1$ for $x<j$, and to $i$ for $x=j$. Outside $[i,j]$ both maps fix $x$.
+\end{proof}
+
+\begin{lemma}\label{lem:exchange}
+For $i<j$ the endpoint transposition $\sigma_{ij}$ satisfies $C_{i+1,j}\sigma_{ij}=C_{ij}$.
+\end{lemma}
+\begin{proof}
+The left side sends $i$ to $i+1$, sends $j$ to $i$ and acts as the indicated cycle on the remaining arguments.
+\end{proof}
+
+\subsection*{Scalar inequalities}
+For nonnegative $x,y$ use
+\[
+ h(x,y)=(\sqrt x-\sqrt y)^2,\qquad
+ \ell(x,y)=x\log(x/y)-x+y
+\]
+where the second expression is used for $y>0$ or $x=y=0$, with $\ell(0,y)=y$. Put
+\[
+ J(x,y)=\tfrac12\big(\ell(x,m)+\ell(y,m)\big),\qquad m=(x+y)/2.
+\]
+For vectors write $h,J$ for sums of the respective coordinate functions. Thus $\sqrt{h}$ is a metric on probability vectors, and $J(\mu,\nu)$ is the entropy of their midpoint less their mean entropy.
+
+\begin{lemma}\label{lem:coin}
+For $x,y\ge0$ one has $h(x,y)/4\le J(x,y)\le h(x,y)$.
+\end{lemma}
+\begin{proof}
+For $b>0$ and $x\ge0$,
+\[
+ h(x,b)\le\ell(x,b)\le (x-b)^2/b.
+\]
+Use $\log u\le u-1$ at $u=\sqrt{b/x}$ and $u=x/b$, respectively, and evaluate directly at zero. If $m>0$, the lower bound follows from $h(x,y)\le2h(x,m)+2h(m,y)$. The upper bound follows from
+$(x-y)^2\le2(x+y)h(x,y)$. Both sides vanish at $m=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:project}
+For finite nonnegative arrays $x_i,y_i$,
+\[
+ h\Big(\sum_i x_i,\sum_i y_i\Big)\le\sum_i h(x_i,y_i).
+\]
+\end{lemma}
+\begin{proof}
+Expand the squares and use Cauchy--Schwarz on the two square-root vectors.
+\end{proof}
+
+\begin{lemma}\label{lem:uniform}
+For real $s\ge1$ and $0\le x\le1$,
+$\ell(x,1/s)\le(9+4\log s)h(x,1/s)$.
+\end{lemma}
+\begin{proof}
+Put $y=1/s$. For $x\le4y$, the inequality $\log u\le u-1$ gives
+$\ell(x,y)\le(x-y)^2/y\le9h(x,y)$. For $x>4y$ use $\ell(x,y)\le x\log s$ and $x\le4h(x,y)$.
+\end{proof}
+
+\begin{lemma}\label{lem:marginal}
+Let $(p_i(x))$ be a nonnegative doubly stochastic matrix of order $s\ge1$. For every row $j$,
+\[
+ s\sum_x p_j(x)\log\frac{p_j(x)}{1/s}
+ \le (9+4\log s)\sum_i h(p_j,p_i).
+\]
+\end{lemma}
+\begin{proof}
+The linear terms of $\ell$ cancel on summing over $x$. Apply Lemma~\ref{lem:uniform} and then Lemma~\ref{lem:project} to each column, using
+\[
+ s h(p_j(x),1/s)=h(s p_j(x),1)\le\sum_i h(p_j(x),p_i(x)).
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:convex}
+For nonnegative finite arrays $p_i,x_i,y_i$,
+\[
+ J\Big(\sum_i p_ix_i,\sum_i p_iy_i\Big)\le\sum_i p_iJ(x_i,y_i).
+\]
+\end{lemma}
+\begin{proof}
+Let $m_i=(x_i+y_i)/2$. For any $u>0$,
+$\ell(x_i,m_i)\ge x_i\log u-(u-1)m_i$ by the logarithm bound at $um_i/x_i$, with the zero cases immediate. Weight and sum this inequality, taking $u=(\sum_i p_ix_i)/(\sum_i p_im_i)$ if the numerator is positive. This gives the desired inequality for $\ell$. If the numerator is zero, the two sides for $\ell$ equal $\sum_i p_im_i$. Repeat with $y_i$ and average.
+\end{proof}
+
+\subsection*{Simultaneous exchanges}
+For a fixed matching, regard $G(A)=\gain_A(\mu)$ as a function of its edge subsets. It vanishes at the empty set and is nondecreasing. The increment for adding an edge $e=ij$ is
+\[
+ G(A\cup\{e\})-G(A)=J(\mu C_A,(\sigma_{ij})_*(\mu C_A)).
+\]
+An additional exchange on a disjoint edge commutes with $\sigma_{ij}$. By Lemma~\ref{lem:convex} it can only decrease this increment, since applying the same permutation to both arguments preserves $J$.
+
+\begin{lemma}\label{lem:thin}
+Let $G$ be a nondecreasing real function on finite subsets of an index set with $G(\varnothing)=0$. Suppose the increment of adding an absent element decreases weakly as the base set grows. Let $p_v\ge0$ be weights on a finite family of finite sets $M_v$ such that $\sum_{v:i\in M_v}p_v\ge a$ for every index $i$. Then for any finite $A$,
+\[
+ aG(A)\le\sum_v p_v G(A\cap M_v),\qquad
+ G(A)\le\sum_{i\in A}G(\{i\}).
+\]
+\end{lemma}
+\begin{proof}
+Add the elements of $A$ in a fixed order, using the induced order in each intersection. If the next increment is $d$, the corresponding increment in each intersection retaining that element is at least $d$, and is zero otherwise. Its weighted sum is at least $ad$ since $d\ge0$. The increment in $A$ is at most the corresponding singleton value. Sum over the order.
+\end{proof}
+
+\section{A packet shuffle controls a local matching}
+
+Fix an absolute $D\ge 8$ to be chosen in the meeting estimate. The constants in this section can depend on $D$. There is a random matching $M$, independent of the deck, such that
+\begin{align}
+ \Prb(ij\in M)&\ge c/K\quad(0<j-i\le DK),\label{eq:match}\\
+ \Ex_M\gain_M(\mu)&\le CK\delta(\mu)\quad\text{for every law }\mu.\label{eq:local}
+\end{align}
+To establish these facts we first compare the shuffle inside an isolated interval to one random transposition.
+
+\subsection*{A single interval}
+Let $I$ be an interval of slots with fixed cuts at both ends, allowing the ends of the deck as cuts. Within $I$ all gaps are independent with cut probability $1/K$. The shuffle $P_I$ acts only in $I$. Let $B\subset I$ be a consecutive set of $m$ slots with $K\le m\le |I|\le C_0 K$ for an absolute $C_0$. We claim
+\begin{equation}\label{eq:solo}
+ \frac1{\binom m2}\sum_{\{i,j\}\subset B}\gain_{\{ij\}}(\mu)
+ \le C\big(H(\mu P_I)-H(\mu)\big).
+\end{equation}
+The input law may involve every slot of the deck and arbitrary correlations with slots outside $I$.
+
+Write $d(g)^2=h(\mu,g_*\mu)$. By permutation invariance and the triangle inequality,
+$d(gh)\le d(g)+d(h)$ and $d(g^{-1})=d(g)$. For $i,j\in B$, $i<j$, require cuts just before $i$ and just after $j$ unless fixed already. Require one inner cut at $b$, $i\le b<j-1$, and no other cuts anywhere in $I$. Pair this pattern with the one having its inner cut at $b+1$. Each pattern has mass at least
+$p^3q^{|I|}\ge cK^{-3}$, since $\log q\ge-2/K$. The relative input permutation of the two reversals is $C_{ij}$ by Lemma~\ref{lem:slide}. Outside $[i,j]$ the two maps agree and preserve the complement.
+
+A pattern is used a bounded number of times. There are at most three interior cuts and the two fixed ends, from which to select the interval ends and the inner cut, with two possible roles for the latter. We can therefore allocate equal masses $cK^{-3}$ to both members of each pair, leaving a nonnegative remainder. By concavity the gain dominates the weighted sum of gains on these fair choices, since all unpaired deterministic maps preserve entropy. By Lemma~\ref{lem:coin} each fair choice gains at least $d(C_{ij})^2/4$. If $m\ge32$, each pair at distance at least $m/8$ has at least $m/16$ inner choices. Consequently
+\begin{equation}\label{eq:cycles}
+ \frac1{m^2}\sum_{\substack{i,j\in B\\ j-i\ge m/8}} d(C_{ij})^2
+ \le C\big(H(\mu P_I)-H(\mu)\big).
+\end{equation}
+
+For $j-i\ge m/4$, Lemma~\ref{lem:exchange} bounds $d(\sigma_{ij})^2$ by twice the sum of the squared distances for $C_{ij}$ and $C_{i+1,j}$. Both occur in \eqref{eq:cycles}, each with bounded reuse. For a shorter pair, at least $m/8$ slots $z$ in $B$ are at distance at least $m/4$ from both endpoints. Indeed the excluded slots lie in a single interval of length less than $3m/4$. Use
+$\sigma_{ij}=\sigma_{iz}\sigma_{jz}\sigma_{iz}$ and average over these $z$. On summing over short pairs, each long transposition occurs with bounded total weight, since one free endpoint has at most $m$ choices, each with weight at most $8/m$ before the absolute triangle factor. This proves \eqref{eq:solo} by the upper bound of Lemma~\ref{lem:coin}. For $m<32$, the length of $I$ is bounded and $p,q$ are bounded below. Pair the all-cut pattern with each pattern omitting one cut to obtain the adjacent transpositions with constant weights. Each transposition in $B$ is a product of a bounded number of these, proving the same estimate.
+
+\subsection*{Disjoint intervals}
+Set $w=\lceil DK\rceil$. If $n<2w$, take the whole deck as a single core $B$. Otherwise take intervals of length $2w$ at period $4w$ on the integers, with a uniform shift modulo $4w$. Intersect with the deck and discard intersections of length less than $w$. Any pair at distance at most $DK$ is in a common retained core with probability at least $1/4$. To see this, extend the pair to an interval of $w+1$ slots in the deck. At least $w$ shifts cover the interval before clipping. In every core take independently a uniform perfect matching, leaving a uniform singleton first for odd size. Their union gives $M$. Since $m\le2w$, this proves \eqref{eq:match}.
+
+Fix the shift. Isolate a core by finding a cut in a margin of $\lceil K\rceil$ gaps on each side, counting the immediately adjacent gap. If a deck end lies in a margin use that fixed cut. Otherwise scan from the outside to the first cut, stopping there. Each core succeeds with probability bounded below, because $q^{\lceil K\rceil}\le e^{-1}$. Margins of distinct cores are disjoint. For every success let $I$ run between the selected cuts. Reveal the scans and all gaps outside the interiors of these successful intervals. No scan has inspected an interior gap, so the remaining laws are independent and of the form $P_I$ above. Exterior reversals are fixed, disjoint from these intervals and immaterial to entropy.
+
+For a successful core $B$ let $M_B$ be its matching. By Lemma~\ref{lem:thin} and \eqref{eq:solo},
+\[
+ \Ex\gain_{M_B}(\nu)
+ \le \lfloor m/2\rfloor\frac{\sum_{\{i,j\}\subset B}\gain_{\{ij\}}(\nu)}{\binom m2}
+ \le CK\big(H(\nu P_I)-H(\nu)\big)
+\]
+for every law $\nu$. Thus $H(\nu P_I)$ is at least the mean entropy obtained by using the matching kernel with probability $\theta=c/K$ and the identity otherwise, revealing the decision and the matching.
+
+Apply this replacement one interval at a time. At each application use as $\nu$ the result of all the other disjoint kernels, conditioning on choices already revealed. This is valid because disjoint kernels commute. The comparison yields the entropy averaged over the matching on successful and activated cores. Sample the unused core matchings as well, independently of scans and decisions. Conditional on the shift and all matchings, every edge has marginal probability at least $c'/K$ of retention. Lemma~\ref{lem:thin} bounds the resulting mean gain from below by $c'\gain_M(\mu)/K$. Concavity in undoing the exterior conditioning and averaging the shift give \eqref{eq:local}.
+
+We also need \eqref{eq:solo} for the first $m_0=\lceil K\rceil$ slots with right hand side $C\delta(\mu)$. Use the left deck end and the same right margin scan. Its success has constant probability. On success condition on the exterior and use \eqref{eq:solo}, and on failure use nonnegativity of the gain.
+
+\section{Occupation at distances of order $K$}
+
+Use $K$ as the unit of distance. For $r\ge1$ set
+\[
+ F_r(x)=x+1-e^{-x/2}+r(1-e^{-x/r}),\qquad z_-=\max(-z,0).
+\]
+The two curved terms have different purposes. The first compensates for the possibility that two cards cross, and the second controls the time spent far from one another on the initial scale.
+
+\begin{lemma}\label{lem:drift}
+Let $x\ge0$, $r\ge1$, $a\ge0$, and let $p_i\ge0,z_i\in\mathbb R$ be finite arrays. Suppose
+\[
+ 3\sum_i p_i z_i\le a e^{-x/2},
+ \qquad \sum_i p_i (z_i)_-^2\ge16a.
+\]
+Then
+\[
+ \sum_i p_i\big(F_r(x+z_i)-F_r(x)\big)\le -\frac a r e^{-x/r}.
+\]
+\end{lemma}
+\begin{proof}
+For $k>0$,
+\[
+ e^{-(x+z)/k}\ge e^{-x/k}\big(1-z/k+z_-^2/(4k^2)\big).
+\]
+Use the tangent inequality when $z\ge0$ and square $e^{-z/(2k)}\ge1-z/(2k)$ otherwise. Thus the increment is at most
+\[
+ (1+e^{-x/2}/2+e^{-x/r})z
+ -\big(e^{-x/2}/16+e^{-x/r}/(4r)\big)z_-^2 .
+\]
+The first coefficient lies in $[0,3]$. Sum and use the two hypotheses.
+\end{proof}
+
+\begin{theorem}\label{thm:visits}
+Let $X_t\ge0$ be random variables on a finite probability space with $X_0\le r$, $r\ge1$. Let $v_t\ge0$, $C\ge0$ and $a>0$. Suppose that for $0\le t<T$,
+\begin{equation}\label{eq:drift}
+ \Ex F_r(X_{t+1})-\Ex F_r(X_t)
+ \le C v_t-\frac ar\Ex e^{-X_t/r}.
+\end{equation}
+If $a e^{-(3+C)} T>(3+C)r^2$, then $\sum_{t<T}v_t\ge r$.
+\end{theorem}
+\begin{proof}
+For $x\ge0$ we have $x\le F_r(x)\le 3x$ by the tangent inequality. Suppose $\sum_{t<T}v_t<r$. Summing \eqref{eq:drift} up to any time $t\le T$ gives $\Ex X_t\le\Ex F_r(X_t)\le(3+C)r$. The tangent at $3+C$ for $u\mapsto e^{-u}$ gives
+$\Ex e^{-X_t/r}\ge e^{-(3+C)}$. Summing \eqref{eq:drift} again yields
+\[
+ 0\le \Ex F_r(X_T)\le (3+C)r-\frac{aT}{r}e^{-(3+C)}<0.
+\]
+\end{proof}
+
+\subsection*{Two cards}
+Let $d_t$ be the distance between the images of two initial slots under $t$ independent steps of $P$. Conditional on their current positions $i<j$, put $d=j-i$, $x=d/K$ and $z=(d_{t+1}-d)/K$. A card in position $i$ moves by the right extension of its packet less the left extension. The mean displacement is
+\[
+ \sum_{s=1}^{n-i}q^s-\sum_{s=1}^{i-1}q^s,
+\]
+a decreasing function of $i$. The mean signed separation therefore cannot increase. Order reverses exactly when the pair lies in a common packet, in which case the signed separation is $-d$. Each extension has mean at most $K$, so
+\begin{equation}\label{eq:mean}
+ \Ex z\le 2xq^d\le2x e^{-x},
+ \qquad \Ex\abs z\le4 .
+\end{equation}
+All these expectations refer to the conditional law.
+
+When $x\ge8$, with probability bounded below, $z\le-1/4$. Require the two outer extensions to be less than $K/8$, the first $\lfloor K/2\rfloor$ inner gaps on each side uncut, and at least one cut in the remaining middle. These tests use disjoint gaps. Each outer condition has probability at least $1-e^{-1/8}$, including at a deck end. The inner conditions together have probability at least $e^{-2}(1-e^{-7})$. Since $\lfloor u\rfloor\ge u/2$ for all real $u\ge1$, each inner extension is at least $K/4$. The cards remain in order and their separation decreases by at least $K/4$.
+
+We may take $a=10^{-6}$ and $D=48$. Indeed for $x\ge8$, the preceding event gives $\Ex z_-^2\ge1/(16\cdot 9^2\cdot9\cdot2)>16a$, using $1-e^{-1/8}\ge1/9$. For $x\ge D$ the function $6x e^{-x/2}$ is decreasing and $288e^{-24}<a$. Lemma~\ref{lem:drift} applies beyond $D$. On $[0,\infty)$ the function $F_r$ is $3$-Lipschitz, so \eqref{eq:mean} bounds the expected increment elsewhere by $12$. Thus $X_t=d_t/K$ satisfies \eqref{eq:drift} with $C=13$ and $v_t=\Prb(d_t\le DK)$, after averaging over the positions.
+
+Take a length $b\ge K$ in slots and suppose $d_0\le b$. Set
+\[
+ r=b/K,\qquad T_b=\lceil A r^2\rceil,\qquad
+ a e^{-16}A>16
+\]
+with $A$ fixed. Apply Theorem~\ref{thm:visits} on the finite space of cut histories through $T_b$, extending the variables constantly thereafter. If $t$ is chosen uniformly from $0,\ldots,T_b-1$ independently of the trajectory, then
+\[
+ \Prb(d_t\le DK)\ge r/T_b\ge cK/b.
+\]
+Let $\pi_t$ be the random permutation of slots after this trajectory. By \eqref{eq:match}, a fresh independent matching satisfies
+\begin{equation}\label{eq:pull}
+ \Prb(ij\in \pi_t^{-1}M)\ge c/b\quad\text{whenever }0<j-i\le b.
+\end{equation}
+Here a matching is pulled back by applying $\pi_t^{-1}$ to both endpoints of each edge.
+
+\section{The entropy comparison along a trajectory}
+
+Let $\mu$ be arbitrary and write $D_s=\Ent(\mu P^s)$. For fixed $t$, start with a law $\nu$ and apply the ordinary shuffle $t$ times. A permutation of the slots does not change entropy. Conditional on $M$, concavity gives
+\begin{align}
+ \Ex_{\pi_t,M}\gain_{\pi_t^{-1}M}(\nu)
+ &=\Ex_{\pi_t,M}H\big((\pi_t)_*\nu\, C_M\big)-H(\nu)\notag\\
+ &\le\Ex_M H(\nu P^t C_M)-H(\nu)\notag\\
+ &\le H(\nu P^t)-H(\nu)+CK\delta(\nu P^t).\label{eq:bridge}
+\end{align}
+Only the last term uses \eqref{eq:local}. The entropy gained during the trajectory enters with coefficient one.
+
+\subsection*{Projecting a matching}
+Reveal a deck of law $\nu$ in the order $n,n-1,\ldots,1$. Given a suffix of labels at slots $>j$ having positive probability, let $p_i$ for $i\le j$ be the conditional label law at slot $i$ on the $j$ remaining labels. They form a doubly stochastic matrix because every remaining label occurs once. Let $D_j^*(\nu)$ denote the mean over the suffix of $\log j-H(p_j)$. By the chain rule
+\begin{equation}\label{eq:chain}
+ \Ent(\nu)=\sum_{j=1}^n D_j^*(\nu).
+\end{equation}
+For $i<j$ write $h_{ij}(\nu)=\Ex h(p_i,p_j)$, averaging at this same suffix.
+
+For any fixed matching $N$, apply its fair exchanges in order of increasing larger endpoint $j$. At edge $ij$ none of slots $i,j$ or the slots $>j$ has been touched, by disjointness and the order of application. By Lemma~\ref{lem:coin} the gain dominates one quarter of the squared Hellinger distance to the transposed law. Project to the suffix and the label at $j$. Lemma~\ref{lem:project} bounds the projected distance by the full one. Since the suffix probabilities agree, the projected distance equals $h_{ij}(\nu)$ by homogeneity. Hence
+\begin{equation}\label{eq:projection}
+ \gain_N(\nu)\ge\tfrac14\sum_{ij\in N,\ i<j}h_{ij}(\nu).
+\end{equation}
+
+\subsection*{The first slots and the longer scales}
+Take $m_0=\lceil K\rceil$ as before, and first bound
+$E_0(\nu)=\sum_{j\le m_0}D_j^*(\nu)$. This is the conditional entropy defect of the first $m_0$ slots given the rest, so it is unchanged if their reveal order is uniformly randomized and the chosen order disclosed. At every rank $2\le j\le m_0$, for each order, Lemma~\ref{lem:marginal} gives
+\[
+ D_j^*(\nu)\le \frac{9+4\log j}j\sum_{i<j}h_{ij}(\nu)
+\]
+in that ordering. The single-edge case of \eqref{eq:projection} bounds $h_{ij}$ by four times the original gain of the corresponding transposition. For each pair of ranks their unordered pair of slots is uniform in the first $m_0$. By the initial interval case of \eqref{eq:solo}, the mean gain is at most $C\delta(\nu)$. Rank one contributes zero. Summing gives
+\begin{equation}\label{eq:init}
+ E_0(\nu)\le CK\log n\,\delta(\nu).
+\end{equation}
+
+Now use the original order. For $b=2m_0,4m_0,\ldots$ through the first value at least $n$, put
+\[
+ E_b(\nu)=\sum_{b/2<j\le\min(b,n)}D_j^*(\nu).
+\]
+By \eqref{eq:pull} and \eqref{eq:projection}, for $t$ uniform in the corresponding time interval,
+\[
+ \Ex_{t,\pi_t,M}\gain_{\pi_t^{-1}M}(\nu)
+ \ \ge\ \frac{c}{b}\sum_{b/2<j\le\min(b,n)}\sum_{i<j} h_{ij}(\nu)
+ \ \ge\ \frac{c'}{\log n} E_b(\nu).
+\]
+The last inequality uses Lemma~\ref{lem:marginal} and $j>b/2$. This comparison applies simultaneously to every slot in the band. It uses no independence between the meetings of different pairs.
+
+\subsection*{Combining the time scales}
+The following summation gives the importance of the different costs. All index sets in the sums over $i$ are finite.
+
+\begin{lemma}\label{lem:scale}
+Suppose $D_s$ is nonnegative and nonincreasing for integers $s\ge0$, $b_i\ge0$, and $T_i$ are nonnegative integers. If
+\begin{equation}\label{eq:delay}
+ D_s\le\sum_i b_i(D_s-D_{s+T_i})\qquad (s\ge0),
+\end{equation}
+then $L D_L\le D_0\sum_i b_i T_i$ for any integer $L\ge0$.
+\end{lemma}
+\begin{proof}
+Sum over $0\le s<L$. For any $t\ge0$, the sum of $D_s-D_{s+t}$ is the sum of the first $t$ terms less the sum from $L$ through $L+t-1$. This is at most $tD_0$. Use monotonicity on the left.
+\end{proof}
+
+\begin{theorem}\label{thm:iterate}
+Under the hypotheses of \eqref{eq:delay}, if $L>0$ and $2\sum_i b_i T_i\le L$, then $2^kD_{kL}\le D_0$ for every integer $k\ge0$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:scale} to the sequence starting at $kL$. This gives $2D_{(k+1)L}\le D_{kL}$, and induction concludes the proof.
+\end{proof}
+
+\begin{theorem}\label{thm:decay}
+Let $D_s$ be nonnegative and nonincreasing, $A_0,K_0\ge0$, $T_i$ positive integers and $J_i(s)$ real numbers. Suppose
+\begin{align*}
+ D_s &\le A_0\sum_i J_i(s),\\
+ T_iJ_i(s)&\le\sum_{t=0}^{T_i-1}
+ \big(D_s-D_{s+t}+K_0(D_{s+t}-D_{s+t+1})\big)
+\end{align*}
+for all $s\ge0$ and the indicated indices. If the positive integer $L$ satisfies $L\ge 2A_0\sum_i (T_i+K_0)$, then $2^kD_{kL}\le D_0$ for all integers $k\ge0$.
+\end{theorem}
+\begin{proof}
+Bound $D_s-D_{s+t}$ by $D_s-D_{s+T_i}$ and telescope the remaining terms. This gives \eqref{eq:delay} with $b_i=A_0(T_i+K_0)/T_i$. Apply Theorem~\ref{thm:iterate}.
+\end{proof}
+
+Apply Theorem~\ref{thm:decay} with $J_i(s)=E_i(\mu P^s)/A_0$, where $i$ ranges over $0$ and the dyadic values $b$, and take $A_0=C_1\log n$, $K_0=C_2 K$ for sufficiently large absolute constants. The first hypothesis is equality by \eqref{eq:chain}. The second follows for $i=0$ by \eqref{eq:init} with $T_0=1$, and for $i=b$ by summing \eqref{eq:bridge} with $\nu=\mu P^s$ over $0\le t<T_b$ and using the band estimate. The times $T_b$ sum to $O((n/K)^2)$ by geometric growth. Thus we can take
+\[
+ L\le C\log n\,\big((n/K)^2+K\log n\big).
+\]
+Since $D_0\le n\log n$, the entropy bound and Pinsker's inequality give
+\[
+ \tau(\varepsilon)\le
+ C\log n\,\big((n/K)^2+K\log n\big)\big(\log n+\log(1/\varepsilon)\big).
+\]
+This proves the upper bound of the main theorem.
+
+\section{Lower bounds}
+
+\subsection*{Surviving adjacencies}
+Work for the moment with the physical packet-order shuffle. Track each ordered pair of consecutive labels of the initial deck until the first cut between its members. All surviving pairs occupy distinct gaps, even when they share an endpoint. Conditional on the past their survival decisions in a round are independent, each with probability $q$. Thus the number still tracked at time $t$ is binomial with parameters $n-1,q^t$. A recreated pair is never needed for this count. A related argument for adhesive riffles appears in \cite[Proposition~8.1]{Glue}.
+
+Under $U$ the mean number of these ordered adjacencies present is $(n-1)/n$. If $nq^t\to\infty$, the tracked count exceeds half its mean with probability tending to one, whereas under $U$ even the total count exceeds this threshold with probability tending to zero. Thus for fixed $\varepsilon<1$,
+\begin{equation}\label{eq:coupon}
+ \tau(\varepsilon)\ge (1-o(1))\frac{\log n}{-\log q}
+\end{equation}
+uniformly in the stated range. For instance subtract $\log\log n$ from the numerator to choose the test time, rounding down. In particular this gives the required $K\log n$ bound.
+
+\subsection*{A one-card mode}
+For completeness, the finite formulas used here are those of Jiang \cite[Proposition~3.2 and Lemma~3.3]{Jiang}. Return to reversal in place. For $f(i)=\cos(\pi(i-1/2)/n)$ set
+\[
+ \ell=2(1-\cos(\pi/n)),\quad
+ \gamma=\frac{q\ell(1+q^n)}{p^2+q\ell},\quad \lambda=1-\gamma .
+\]
+For a card in position $i$ the conditional expectation of $f$ at its new position is $\lambda f(i)$. Indeed the new position is $i+R-L$ with independent packet extensions. For $z=e^{\mathrm i\pi/n}$ put
+\[
+ A_m(z)=\sum_{u=0}^{m-1}p(qz)^u+(qz)^m
+       =\frac{p+q^{m+1}z^m(1-z)}{1-qz}.
+\]
+Take the real part of $z^{i-1/2}A_{n-i}(z)A_{i-1}(z^{-1})$, using the displayed choice of argument for half powers. The denominator is $p^2+q\ell$. The two cross terms in the numerator have zero real part since $z^n=-1$ and $z^{1/2}-z^{-1/2}$ is purely imaginary. The remaining real part is $(p^2-q^{n+1}\ell)f(i)$, as required.
+
+Start in label order. Write $X_t(a)$ for the position of label $a$ and set $\Phi_t=\sum_a f(a)f(X_t(a))$. The cosine sums give $\sum_i f(i)=0$ and $\sum_i f(i)^2=n/2$. Hence
+\[
+ \Ex\Phi_t=\tfrac n2\lambda^t,\qquad
+ \Ex_U\Phi=0,\qquad \Var_U\Phi=\frac{n^2}{4(n-1)},
+\]
+where the variance follows by sampling without replacement.
+
+For any current deck, change the cut bit between adjacent packets of lengths $u,v$, determined using the other bits. Merging them shifts the destinations on the two sides by $v$ and $u$ in opposite directions. By the Lipschitz bound for $f$, the change of $\Phi$ is at most $2\pi uv/n$ in absolute value. The two lengths are independent, each with second moment at most $(2-p)/p^2$, by comparison with an untruncated geometric length. Variance tensorization over the cut bits yields the conditional variance bound
+\[
+ (n-1)pq\left(\frac{2\pi}{n}\right)^2
+ \left(\frac{2-p}{p^2}\right)^2\le \frac{16\pi^2 K^3}{n}.
+\]
+Indeed, in the martingale revealing successive bits, the expected squared increment is bounded by the mean variance in that bit with all others fixed, by conditional Jensen. Summing the increments proves the stated tensorization.
+
+Along any sequence $K=o(n)$ we have
+$\gamma\sim\pi^2 q K^2/n^2$ and eventually $0<\lambda<1$. The conditional mean is $\lambda\Phi_t$, so summing the variance recursion gives $\Var\Phi_t\le C K^3/(n\gamma)\le C nK$. At
+\[
+ t=\left\lfloor\frac{\log(n/K)-\sqrt{\log(n/K)}}{-2\log\lambda}\right\rfloor
+\]
+the squared mean divided by $nK$ tends to infinity. Chebyshev's inequality at half the mean under the two laws shows that total variation tends to one. It follows that whenever $K=o(n)$,
+\begin{equation}\label{eq:mode}
+ \tau(\varepsilon)\ge (1-o(1))\,\frac{n^2}{2\pi^2q K^2}\log(n/K).
+\end{equation}
+The estimates are uniform for $K\le n^{2/3}$, where $\log(n/K)\ge(\log n)/3$. For larger $K$ the term $K$ dominates $(n/K)^2$. Combined with \eqref{eq:coupon} this proves the lower bound in \eqref{eq:bounds}.
+
+\section*{Scope and remaining question}
+The numbered results are finite inequalities and identities proved in Lean. The shuffle argument connecting them is given in the manuscript. In particular, the extraction of cut patterns, comparison of disjoint kernels, probabilistic drift verification, conditioning on a suffix, and application of the multiscale bound are outside the formal proof, as are the lower bounds and passage to asymptotic orders.
+
+The uniform order of mixing remains open between the bounds in \eqref{eq:bounds}. A sharper comparison would have to account for the entropy lost over the different length scales. In this proof the cost of the simultaneous exchanges is paid separately for each band, and a comparison of a row with the uniform law loses a further logarithm.
+
+\begin{thebibliography}{9}
+
+\bibitem{A}
+D.~J. Aldous, Random walks on finite groups and rapidly mixing Markov chains,
+\emph{S\'eminaire de Probabilit\'es XVII}, Lecture Notes in Math. \textbf{986},
+Springer, 1983, 243--297. \doi{10.1007/BFb0068322}.
+
+\bibitem{Jiang}
+Y. Jiang, Cutoff for the overhand shuffle,
+preprint (2026), \href{https://arxiv.org/abs/2610.00137v1}{arXiv:2610.00137v1}.
+
+\bibitem{Glue}
+Y. Jiang, Adhesive riffle shuffles: simple one-parameter models, interpolation,
+and parameter-dependent mixing bounds,
+preprint (2026), \href{https://arxiv.org/abs/2611.02092v1}{arXiv:2611.02092v1}.
+
+\bibitem{J}
+J. Jonasson, The overhand shuffle mixes in $\Theta(n^2\log n)$ steps,
+\emph{Ann. Appl. Probab.} \textbf{16} (2006), 231--243.
+\doi{10.1214/105051605000000692}.
+
+\bibitem{M}
+B. Morris, Improved mixing time bounds for the Thorp shuffle and $L$-reversal chain,
+\emph{Ann. Probab.} \textbf{37} (2009), 453--477.
+\doi{10.1214/08-AOP409}.
+
+\bibitem{P}
+R. Pemantle, Randomization time for the overhand shuffle,
+\emph{J. Theoret. Probab.} \textbf{2} (1989), 37--49.
+\doi{10.1007/BF01048267}.
+
+\end{thebibliography}
+\end{document}
