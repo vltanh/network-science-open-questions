@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Order.Compact
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Tactic.FieldSimp
@@ -16,8 +18,8 @@ public import Mathlib.Tactic.GCongr
 The statements concern a pair of real phases related by a matrix
 dominated by a mixing operator. Further bounds control survival
 and first visits from estimates on the mean and centered parts.
-Passing to complex eigenvalues and the walk graph applications
-are manuscript arguments.
+The spectral bound includes complex modes with a real phase of
+both signs. The walk graph applications are manuscript arguments.
 -/
 
 @[expose] public section
@@ -101,6 +103,13 @@ theorem separation {V : Type} [Fintype V] (p : V → ℝ) (T C : V → V → ℝ
     (hy : 0 < balance p y) (hx : balance p x ≤ balance p y) :
     r ≤ (1+β)/2 := by sorry
 
+theorem complexMode {V : Type} [Fintype V] (p : V → ℝ) (T C : V → V → ℝ)
+    (β : ℝ) (hp : probability p) (hb : 0 ≤ β) (hu : β ≤ 1)
+    (hm : mixes p T β) (hc : below C T) (μ : ℂ) (z : V → ℂ)
+    (he : ∀ i, (∑ j, (C i j : ℂ) * z j) = μ * z i)
+    (hz : ∃ w : ℂ, ‖w‖ = 1 ∧ 0 < balance p (fun i => (w * z i).re)) :
+    ‖μ‖ ≤ (1+β)/2 := by sorry
+
 theorem compression {V : Type} [Fintype V] (p : V → ℝ) (T C : V → V → ℝ)
     (β : ℝ) (hp : probability p) (hc : below C T) (x y : V → ℝ)
     (hm : |form p T x y| ≤ β)
@@ -122,7 +131,7 @@ theorem iterate (x : ℕ → ℝ) (b : ℝ) (hb : 0 ≤ b)
     x j ≤ (3/4)^j * x 0 + 4*b := by sorry
 
 theorem firstVisit (x : ℕ → ℝ) (t v δ ρ h : ℝ) (j k : ℕ)
-    (ht : 0 ≤ t) (hv : 0 ≤ v) (hd : 0 ≤ δ)
+    (ht : 0 ≤ t) (hd : 0 ≤ δ)
     (hr : 0 ≤ ρ) (hu : ρ ≤ 1) (hp : 1-ρ ≤ 7*δ)
     (h0 : x 0 ≤ v) (hx : ∀ i, x (i+1) ≤ 3/4*x i + t*δ)
     (hc : |ρ^k * (1-ρ) - h| ≤ 5*t*x j) :
