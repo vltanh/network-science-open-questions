@@ -105,4 +105,8 @@ theorem window (n q k : ℕ) (hq : 5 ≤ q) :
     ((2*k+1)*q > 2*n ∧ (3*k+1)*q + 2 ≤ 3*n) ↔
     k = n/q ∧ q+2 ≤ 3*(n%q) ∧ 2*(n%q) < q := by sorry
 
+theorem sharp (n p : ℕ) (hn : 0 < n) (hp : p.Prime) (h : 5 ≤ p) :
+    ∃ j ≤ n/2, padicValRat p (term n j) = (bound n p:ℤ) ∧
+      ∀ k ≤ n/2, padicValRat p (term n j) ≤ padicValRat p (term n k) := by sorry
+
 end TreePrimesChallenge
