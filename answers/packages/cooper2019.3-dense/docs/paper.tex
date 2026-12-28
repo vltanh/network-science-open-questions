@@ -1,0 +1,721 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\newtheorem*{mainresult}{Main result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ltwo}[2]{\langle #1,#2\rangle}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title[Slow mixing of local flips]{Slow mixing of local flips and\\
+a cutoff profile on perfect matchings}
+\subjclass[2020]{Primary 60J10, 05C81. Secondary 05C70, 60C05}
+\keywords{Regular graph, flip chain, perfect matching, cutoff profile}
+\date{}
+\begin{document}
+\begin{abstract}
+For the local flip chain on connected labelled $d$-regular
+graphs, write $s=n-1-d$ for the complementary degree. For even
+$d\ge4$ and $s>0$ the worst-case mixing time is at least of
+order $nd\log n\max\{1,d/s\}$. A small cut gives the lower
+bound in sparse graphs. Near completeness the obstruction
+comes from surviving missing pairs and the persistence of a
+large eigenvalue in the complement. At $s=1$ the chain is an
+explicit slowing of uniform rewiring on perfect matchings.
+Its total variation profile is the distance between two Poisson
+laws. The proof uses partial matchings, transposition sums and
+the number of initial pairs still present.
+\end{abstract}
+\maketitle
+
+\section{Rates and the walk proposal}
+
+Let $F$ act on the connected simple $d$-regular graphs on $[n]$.
+Choose an ordered walk $a,b,c,w$ uniformly among the $nd^3$
+walks of length three, allowing immediate reversals. If the labels
+are distinct and $ac,bw$ absent, replace $ab,cw$ by $ac,bw$.
+Otherwise stay put. This is the flip chain of Cooper, Dyer,
+Greenhill and Handley \cite[Figure 3]{CDGH}. The path remains
+connected in the new order $a,c,b,w$. Proposal reversal by
+$w,b,c,a$ gives symmetry, so the uniform law $\pi$ is stationary.
+Write
+\[
+         D_F(t)=\max_G \TV(F^t(G,\cdot),\pi),
+         \qquad t_F(\epsilon)=\min\{t:D_F(t)\le\epsilon\}.
+\]
+The degree in \cite[Section 4.3]{CDGH} is $d=2r$. The authors
+suggest $O(n\log n)$ for fixed $r$ and ask about $O(rn\log n)$
+for growing $r$. Their polynomial upper bound
+\cite[Theorem 1.1]{CDGH} permits all even $4\le d<n$.
+
+\begin{mainresult}
+Let $4\le d\le n-2$ be even, $s=n-1-d$, and $0<\epsilon<1$
+fixed. Uniformly as $n$ tends to infinity,
+\begin{equation}\label{eq:time}
+ t_F(\epsilon)\ \ge\
+ \begin{cases}
+ \displaystyle\frac{nd^3}{4(d-1)^2}
+       \bigl(\log(nd)-O_\epsilon(1)\bigr),
+                              &d<\lfloor n/2\rfloor,\\[6pt]
+ \displaystyle\frac{nd^2}{4s}
+       \bigl(\max\{\log(n/s),\tfrac12\log s\}-O_\epsilon(1)\bigr),
+                              &d\ge\lfloor n/2\rfloor.
+ \end{cases}
+\end{equation}
+When $s=1$, for every real $c$ and integer times
+$t=\frac14 nd^2(\log n+c+o(1))$,
+\begin{equation}\label{eq:profile}
+       D_F(t)\longrightarrow
+       \TV\bigl(\Poi((1+e^{-c})/2),\Poi(1/2)\bigr).
+\end{equation}
+\end{mainresult}
+
+The maximum in \eqref{eq:time} is at least $(\log n)/3$.
+Consequently the proposed growing-degree scale fails for
+\emph{every} sequence with $1\le s=o(n)$. For $s=0$ the complete
+graph is the only state. For fixed $d$ the upper bound of order
+$n\log n$ remains open.
+
+At $s=1$ each graph lacks a perfect matching and a proposal
+succeeds with probability $1/d^2$. Diaconis and Holmes
+\cite[Theorem 1 and Proposition 1]{DH} relate the jump chain
+on matchings to transpositions and bound its distance near cutoff.
+Olesker-Taylor \cite[Definition 1.1 and Theorem 1.5]{OT} proves
+cutoff for uniform rewiring of a sublinear number of pairs.
+The leading time in \eqref{eq:profile} follows from the cutoff
+of uniform rewiring under the slowing computed below, with the
+survival bound giving the lower estimate. To obtain the profile
+we prove a likelihood approximation for rewiring two pairs. The role of the overlap is related to fixed points in
+Teyssier's profile for transpositions \cite{T} and the projection
+method of Nestoridi and Olesker-Taylor \cite{NO}. Here even the
+names of the matched pairs are forgotten.
+
+\section{Small cuts and surviving pairs}
+
+\subsection*{Growing a cut}
+For binary colors write $\delta(x,y)$ for the indicator that
+$x,y$ have different colors.
+
+\begin{lemma}\label{lem:cut}
+For any colors $a,b,c,w$,
+\[
+   \delta(a,c)+\delta(b,w)
+    \le\delta(a,b)+\delta(c,w)+2\delta(b,c).
+\]
+\end{lemma}
+\begin{proof}
+If the middle colors agree the two sums of outer edge indicators
+are equal. Otherwise the left side is at most two.
+\end{proof}
+
+When $d<\lfloor n/2\rfloor$ start with a balanced partition of
+the labels and put a connected $d$-regular graph on each part.
+Take the power of the cycle joining distances $1,\ldots,d/2$.
+Delete one cycle edge from each part and rejoin across the cut,
+preserving connectivity and degrees. The number $X$ of cut edges
+starts at two.
+
+By Lemma~\ref{lem:cut}, an increase requires the middle edge
+to cross. This occurs with probability $2X/(nd)$, and conditional
+on the ordered middle edge both outside choices must avoid a
+backtrack. Thus, writing $X'$ for the next value,
+\[
+     \E[X'\mid G]\le(1+\gamma)X,\qquad
+     \gamma=\frac{4(d-1)^2}{nd^3}.
+\]
+At stationarity, $X/(nd)$ converges in probability to $1/4$.
+Indeed relabel any fixed regular graph uniformly. Each edge
+crosses with probability $1/2+O(1/n)$. For disjoint edges
+the covariance is $O(1/n)$ since removing two labels changes
+the crossing probability by $O(1/n)$. There are $O(nd^2)$
+ordered pairs sharing a label. The conditional variance is
+$O(nd^2)$ and the conditional mean is independent of the
+unlabelled graph. This applies to the uniform connected law.
+
+For $t\le\gamma^{-1}(\log(nd)-C)$ one has
+$\E X_t\le 2nd e^{-C}$. Testing $X\ge nd/8$ and taking $C$
+large depending on $\epsilon$ proves the first line of
+\eqref{eq:time}.
+
+\subsection*{Survival in the complement}
+Suppose $d\ge\lfloor n/2\rfloor$. Every simple $d$-regular
+graph is connected since any component has at least $d+1$
+vertices. Identify the state with its $s$-regular complement
+$B$, also writing $G,B$ for the respective adjacency matrices.
+Put
+\[
+                 N=ns/2,\qquad h=\frac{4s}{nd^2}.
+\]
+A particular pair currently in $B$ is removed from it with
+conditional probability at most $h$. If it plays the role of
+$ac$ with a given orientation, there are at most $d$ choices
+of $b$, then at most $s$ choices of $w$ since $bw$ must be
+missing from $G$. Count both orientations and also the role
+of $bw$. The denominator is $nd^3$.
+
+\begin{lemma}\label{lem:thinning}
+Let $1/2\le q\le1$. Suppose $m_i\ge0$, $m_{i+1}=q m_i$,
+$v_0=0$ and
+$v_{i+1}\le q^2v_i+2(1-q)m_i$. Then $v_i\le4m_i$.
+\end{lemma}
+\begin{proof}
+Induct using $4q^2+2(1-q)\le4q$.
+\end{proof}
+
+Mark all $N$ initial pairs of $B$, retaining a mark only while
+its pair survives. We may discard extra marks to arrange conditional
+mean loss exactly $hU$ when $U$ marks remain. Indeed the natural
+loss has mean at most $hU$, and $hU\le\min(2,U)$ since $s\le d$.
+Mix the natural loss with a loss of $\min(2,U)$, in the latter
+case discarding enough additional marks after the move. The
+mixing probability depends only on the present graph and marks.
+No discarded mark returns.
+
+With $q=1-h$, the retained count has mean $m_t=Nq^t$ and
+variance at most $4m_t$ by Lemma~\ref{lem:thinning}. For the
+variance recursion the conditional mean of the next count is
+$qU$ and the squared loss is at most twice the loss. The actual
+overlap with the initial complement dominates this count.
+Its stationary expectation is $Ns/(n-1)$ by symmetry.
+At $t\le h^{-1}(\log(n/s)-C)$ one has
+$m_t\ge (1-o(1))e^C s^2/2$, since $h\log n=o(1)$.
+Chebyshev's inequality for the retained count and Markov's
+inequality under stationarity, at threshold $m_t/2$, give the
+$\log(n/s)$ lower bound in \eqref{eq:time}.
+
+\section{A persistent complementary eigenvalue}
+
+For $s\ge n^{2/3}$ in the dense range we use a different test.
+Let $\lambda$ be the largest eigenvalue of $B$ on the orthogonal
+complement of the constants, and let $u$ be a corresponding real
+unit vector, chosen deterministically for each state. One has
+$\lambda\ge0$, since a difference of coordinate vectors at a
+nonadjacent pair in $B$ has Rayleigh quotient zero. There are
+initial states with $\lambda_0\ge s/4$ for large $n$. Indeed take
+$B$ circulant, joining cyclic distances $1,\ldots,\lfloor s/2\rfloor$
+and adding the antipodal matching if $s$ is odd (then $n$ is even).
+The first Fourier mode gives
+\[
+       2\sum_{j=1}^{\lfloor s/2\rfloor}\cos(2\pi j/n)
+                         -\ind_{\{s\ {\rm odd}\}}.
+\]
+All cosines are nonnegative as $s\le n/2$, and those with
+$j\le s/4$ are at least $1/\sqrt2$. In contrast, by
+Tikhomirov and Youssef \cite[Theorem A]{TY}, at stationarity
+$\lambda\le C_0\sqrt{s}$ with probability tending to one,
+uniformly for $n^{2/3}\le s\le n/2$. The complementary law is
+uniform over all simple regular graphs of that degree.
+
+\subsection*{The one-step test}
+Write $D=u^{\mathsf T}(B'-B)u$, where $B'$ is the next state
+in the complement. On a successful proposal this is
+$2(u_a-u_w)(u_b-u_c)$. For an ordered middle edge $bc$ of $G$
+the allowed first and last labels form the Cartesian product
+of
+\[
+               P=N_B(c)\setminus N_B(b),
+       \qquad Q=N_B(b)\setminus N_B(c).
+\]
+The sets exclude $b,c$ and are disjoint. Their common cardinality
+is $W_{bc}=s-(B^2)_{bc}$. Set $W_{bc}=0$ when $G_{bc}=0$.
+
+\begin{lemma}\label{lem:pivot}
+For finite sets $P,Q$ of equal size, a real function $f$ on
+$P\cup Q$ and real $b,c,l$ with
+$\sum_P f-\sum_Q f=l(c-b)$,
+\[
+       \sum_{i\in P,j\in Q} 2(f_i-f_j)(b-c)
+                          = -2|P|l(b-c)^2.
+\]
+\end{lemma}
+\begin{proof}
+Sum each of $f_i,f_j$ over the other coordinate first.
+\end{proof}
+
+\begin{lemma}\label{lem:energy}
+For a symmetric real matrix $G$ with row sums $d$ and a real
+unit vector $u$ with $Gu=mu$,
+\[
+                \sum_{i,j}G_{ij}(u_i-u_j)^2=2(d-m).
+\]
+\end{lemma}
+\begin{proof}
+The square terms contribute $d$ each. The mixed term is $-2m$.
+\end{proof}
+
+In Lemma~\ref{lem:pivot} use $f=u$, $l=\lambda$ and the
+coordinates $u_b,u_c$. The sum difference is
+$(Bu)_c-(Bu)_b$. Since $Gu=-(1+\lambda)u$,
+Lemma~\ref{lem:energy} and $0\le W_{bc}\le sG_{bc}$ give
+\begin{equation}\label{eq:drift}
+   \E[D\mid B]=-\frac{2\lambda}{nd^3}
+                     \sum_{b,c} W_{bc}(u_b-u_c)^2
+        \ \ge\ -\frac{4s}{nd^3}\lambda(d+1+\lambda).
+\end{equation}
+
+\begin{lemma}\label{lem:increment}
+If $S=a^2+b^2+c^2+w^2\le1$, then
+$(2(a-w)(b-c))^2\le4S$.
+\end{lemma}
+\begin{proof}
+Bound the square by $((a-w)^2+(b-c)^2)^2\le4S^2$.
+\end{proof}
+
+Fixing any one label in any one position leaves at most $ds^2$
+successful walks. For $a$ fixed choose $b$ among its $d$ neighbors,
+then $c,w$ from complementary neighborhoods. For $b$ fixed
+choose $c$ among its $d$ neighbors and use the sets $P,Q$.
+Walk reversal covers the other positions. Each label therefore
+participates with probability at most $4s^2/(nd^2)$, conditionally
+on the current graph. Lemma~\ref{lem:increment} gives
+\[
+             |D|\le2,\qquad \E[D^2\mid B]\le
+                    \sigma^2:=\frac{16s^2}{nd^2}.
+\]
+
+\subsection*{Accumulation}
+Set $a=d+1$ and $T_a(x)=ax/(a+x)$ for $x>-a$.
+
+\begin{lemma}\label{lem:transform}
+For $a\ge4$, $x\ge0$ and $y\ge-2$,
+\[
+  T_a(x+y)-T_a(x)\ge\left(\frac a{a+x}\right)^2 y-\frac2a y^2,
+       \qquad |T_a(x+y)-T_a(x)|\le2|y|.
+\]
+\end{lemma}
+\begin{proof}
+The difference is $a^2 y/((a+x)(a+x+y))$. For the lower
+bound write this as $(a/(a+x))^2(y-y^2/(a+x+y))$ and use
+$a+x+y\ge a/2$. The same denominator bound gives the second
+inequality.
+\end{proof}
+
+Put $\kappa=4sa/(nd^3)$ and $q=1-\kappa$. Let
+$Y=T_a(\lambda)$ and $Z=T_a(\lambda+D)-Y$. By
+Lemma~\ref{lem:transform} and \eqref{eq:drift},
+\[
+       \E[Z\mid B]\ge-\kappa Y-2\sigma^2/a,\qquad
+       \E[Z^2\mid B]\le4\sigma^2.
+\]
+The current vector is an admissible test at the next state.
+Thus $\lambda'\ge\lambda+D$, and monotonicity of $T_a$ gives
+\[
+          Y'\ge qY-(1-q)b+\xi,\quad
+          b=2\sigma^2/(a\kappa),\quad
+          \xi=Z-\E[Z\mid B].
+\]
+Since the vector depends just on the present state, $\xi$ has
+mean zero given the full history.
+
+For increments $z_i$ let $L_0(z)=0$ and
+$L_{i+1}(z)=qL_i(z)+z_i$.
+
+\begin{lemma}\label{lem:lower}
+If $q\ge0$ and $x_{i+1}\ge qx_i-(1-q)b+z_i$, then
+$x_t\ge q^t x_0-(1-q^t)b+L_t(z)$.
+\end{lemma}
+\begin{proof}
+Substitute the bound at $t$ into the recurrence for $t+1$.
+The assertion at zero is equality.
+\end{proof}
+
+\begin{lemma}\label{lem:fluctuation}
+Write $E$ for a finite weighted sum and suppose $0\le q\le1$,
+$v\ge0$, $E[L_i(z)z_i]=0$ and $E[z_i^2]\le v$ for all $i$.
+Then $(1-q)E[L_t(z)^2]\le v$.
+\end{lemma}
+\begin{proof}
+Expand the square using the mixed moment. The left side at
+$t+1$ is at most $q^2$ times its value at $t$, plus $(1-q)v$.
+Use $q^2\le q$ and induct.
+\end{proof}
+
+Apply Lemmas~\ref{lem:lower} and~\ref{lem:fluctuation} up to any
+fixed horizon, with zero increments thereafter. The mixed moment
+vanishes by conditional centering. We obtain
+\[
+     Y_t\ge q^t Y_0-b+L_t(\xi),\qquad
+     b=O(s/a),\qquad \E L_t(\xi)^2\le4\sigma^2/\kappa=O(s).
+\]
+Here $Y_0\ge s/8$ since $\lambda_0\le s\le d$. For
+$t\le h^{-1}(\tfrac12\log s-C)$ we have
+$q^t\ge(1-o(1))e^C/\sqrt{s}$ since
+$\kappa/h=1+1/d$ and $\kappa\log n=o(1)$. Testing
+$\lambda_t\ge Y_t>C_0\sqrt{s}$ separates the laws with distance
+greater than $\epsilon$ by taking $C$ sufficiently large and
+using the second moment bound. This proves the remaining lower
+estimate in \eqref{eq:time}, since $\tfrac12\log s\le\log(n/s)$
+when $s\le n^{2/3}$.
+
+\section{Perfect matchings and transpositions}
+
+Now take $n$ even and $d=n-2$. A state is determined by its
+missing perfect matching. Denote the matching by its fixed-point
+free involution $M$. Let $J$ choose two distinct matched pairs
+uniformly and replace them by a uniform choice of the other two
+pairings. Let $K$ instead re-pair uniformly among all three
+possibilities.
+
+\begin{lemma}\label{lem:witness}
+Given adjacent $a,b$ in the complement of $M$, the ordered
+walk $a,b,c,w$ gives a legal flip if and only if $c=M(a)$
+and $w=M(b)$.
+\end{lemma}
+\begin{proof}
+The new edges must be missing. Conversely the pairs containing
+$a,b$ are distinct, and every pair of labels across them is
+adjacent in the complement.
+\end{proof}
+
+By Lemma~\ref{lem:witness} there are $nd$ successful walks.
+A particular choice of two matched pairs has eight ordered
+choices of $a,b$, four giving each replacement. Consequently
+\begin{equation}\label{eq:slow}
+      F=(1-d^{-2})I+d^{-2}J=(1-p)I+pK,\qquad p=3/(2d^2).
+\end{equation}
+All graph states have the same distance to uniform by permutation
+symmetry. To study $K$ work on real functions of the matching
+with inner product in $L^2(\pi)$. The operator $K$ is positive
+semidefinite. Indeed, at a uniform matching, reveal a uniformly
+chosen set of all but two of its pairs. Conditional on this set
+both the old and resampled completions are independent uniform
+choices. The quadratic form of $K$ is the mean square of the
+conditional expectation.
+
+Let $C$ be the sum of the relabelling operators over all
+transpositions. A transposition within one matched pair does
+nothing. Each specified switch is performed by two transpositions.
+As in \cite[Proposition 1]{DH},
+\begin{equation}\label{eq:class}
+       C=\frac n2 I+\frac{n(n-2)}2J,
+       \qquad I-K=\frac4{3n(n-2)}\left(\binom n2 I-C\right).
+\end{equation}
+
+\subsection*{Layers of partial matchings}
+For a partial matching $B$ put $f_B(M)=\ind_{\{B\subseteq M\}}$.
+In this notation $B$ is a set of disjoint pairs. Let $V_j$
+be the span of $f_B$ for $|B|\le j$ and let $H_j$ be the
+orthogonal complement of $V_{j-1}$ in $V_j$, with $V_{-1}=0$.
+These spaces are invariant under relabelling and hence under $K$.
+The last $V_{n/2}$ is the whole space. Put
+\[
+    D_j=\dim H_j\le \frac{n^{\underline{2j}}}{2^j j!}
+                \le \frac{n^{2j}}{2^j j!},
+\]
+using the spanning family modulo $V_{j-1}$ and falling powers.
+
+We need two spectral bounds. The first uses invariance under
+permutations of subsets of labels.
+
+\begin{lemma}\label{lem:class}
+Suppose $A(0)\le0$. For every $1\le m\le n$ suppose some
+$1\le r\le\min(m,k)$ satisfies
+\[
+         A(m)\le \binom r2-(m-r)+A(m-r).
+\]
+Then $A(n)\le n(k-1)/2$.
+\end{lemma}
+\begin{proof}
+Induct on $m$ using $\binom r2\le r(k-1)/2$ and the bound at
+$m-r$.
+\end{proof}
+
+On a nonzero $H_j$ let $A(m)$ be the largest eigenvalue of
+the sum of transpositions on the first $m$ labels. For $j\ge1$
+there is no nonzero vector in $H_j$ invariant under permutations
+of any $n-2j+1$ labels. In fact such a function depends only on
+the induced partial matching on the remaining $2j-1$ labels.
+Any two completions differ by a permutation of the other labels.
+By inclusion and exclusion on pairs within the $2j-1$ labels,
+such a function lies in $V_{j-1}$, since a monomial involving
+overlapping pairs vanishes.
+
+For $m\ge1$ the top eigenspace for this sum is invariant under
+all permutations of the first $m$ labels. Take the largest $r$
+such that some nonzero vector $v$ of this eigenspace is invariant
+under all permutations of the first $r$ labels. Thus $1\le r\le
+n-2j$. For any other label $b$ among the first $m$, averaging
+$v$ over permutations of the first $r$ labels together with $b$
+gives zero. Otherwise the average would give an invariant vector
+for $r+1$ after relabelling. By coset representatives this says
+\[
+                         \sum_{i=1}^r (i\,b)v=-v.
+\]
+The transpositions internal to the first $r$ labels fix $v$.
+The sum on the remaining $m-r$ labels has top eigenvalue
+$A(m-r)$ by conjugation. Taking the Rayleigh quotient at $v$
+gives the recurrence of Lemma~\ref{lem:class} with $k=n-2j$.
+By \eqref{eq:class}, every eigenvalue $\theta$ of $K$ on $H_j$
+satisfies
+\begin{equation}\label{eq:wide}
+                    0\le\theta\le 1-\frac{4j}{3(n-2)} .
+\end{equation}
+
+\begin{lemma}\label{lem:layer}
+For a finite real family $(f_i)_{i\in I}$, if $x\ne0$,
+$|f_i|\le|x|$ and $cx=ax+\sum_i f_i$, then $|c-a|\le|I|$.
+\end{lemma}
+\begin{proof}
+Use the triangle inequality and divide by $|x|$.
+\end{proof}
+
+For the second bound compute $C f_B$ with $|B|=j$.
+Transpositions entirely outside its labels contribute
+$\binom{n-2j}{2} f_B$ and transpositions within pairs add
+$j f_B$. For an endpoint $x$ of $xy\in B$, swapping $x$ with
+each outside label contributes in total
+$f_{B\setminus\{xy\}}-f_B$. Indeed if the other pairs are
+present, $y$ is matched either with $x$ or with a unique outside
+label. Thus
+\[
+     C f_B \equiv
+       \left(\binom{n-2j}2-j\right)f_B
+         +\sum_{\tau}f_{\tau B}
+                     \pmod {V_{j-1}},
+\]
+where the sum is over the $2j(j-1)$ transpositions across two
+different pairs of $B$. For an eigenvector $v$ of $C$ on $H_j$
+of eigenvalue $\eta$, select $B$ maximizing
+$|\ltwo{v}{f_B}|$. The maximum is positive since the monomials
+span together with $V_{j-1}$. Pair the congruence with $v$.
+Lemma~\ref{lem:layer} gives
+\[
+            \left|\eta-\binom{n-2j}2+j\right|\le2j(j-1).
+\]
+Consequently
+\begin{equation}\label{eq:narrow}
+  \theta\le 1-\frac{8j(n-2j+1)}{3n(n-2)},\qquad
+  \theta=1-\frac{8j}{3n}+O_j(n^{-2})\quad(j\ \text{fixed}).
+\end{equation}
+
+\subsection*{High layers}
+Let $o$ be the initial matching, $\delta_o$ its point mass
+\emph{density} with respect to $\pi$, and $k_j$ its orthogonal
+projection onto $H_j$. The squared norm $\norm{k_j}_2^2$ equals
+$D_j$. Indeed for an orthonormal basis of $H_j$ this is the sum
+of squares of its values at $o$. It is independent of $o$ by
+transitivity, and its average is the dimension.
+
+For integer times
+\begin{equation}\label{eq:heat}
+              t=\frac{3n}{8}(\log n+c+o(1))
+\end{equation}
+we have
+\[
+        \lim_{L\to\infty}\limsup_{n\to\infty}
+          \sum_{j>L}\norm{K^t k_j}_2^2=0.
+\]
+To see this, bound a term with nonzero layer by $D_j\theta^{2t}$
+for its largest eigenvalue. For $j\le n/\log n$, use
+\eqref{eq:narrow} and $1-x\le e^{-x}$. The factor
+$\theta^{2t}$ is at most $n^{-2j}e^{O_c(j)}$, so the sum
+is bounded by a factorial tail. For
+$n/\log n<j\le n/8$ the same estimate with
+$(n-2j+1)/(n-2)\ge3/4$ gives
+$\theta^{2t}\le n^{-3j/2}e^{O_c(j)}$. Using $j!\ge(j/e)^j$
+leaves a bound $(C_c\log n/\sqrt n)^j$ per term. Finally,
+for $j>n/8$, $\log D_j\le j\log n+O(j)$. In \eqref{eq:wide}
+put $x=4j/(3(n-2))>1/6$ and use
+$\log(1-x)\le-x-x^2/2$. For positive $\theta$ this gives
+\[
+     2t\log\theta\le -(1+1/12)j\log n+O_c(j).
+\]
+These last ranges give vanishing sums.
+
+\section{Overlap and the profile}
+
+Let $X=|M\cap o|$ under the uniform law. For $j\le n/2$,
+\[
+          \E_\pi X^{\underline j}
+       = \prod_{i=0}^{j-1}\frac{n/2-i}{n-2i-1}\le1,
+       \qquad \E_\pi X^{\underline j}\longrightarrow 2^{-j}
+                  \quad(j\ \text{fixed}).
+\]
+Indeed prescribe $j$ ordered disjoint pairs of $o$ and expose
+their partners successively. For larger $j$ the falling moment
+vanishes. Expanding $\E_\pi(1+z)^X$ shows compact-uniform
+convergence to $e^{z/2}$ in the complex plane by the factorial
+majorant. Thus $X$ converges in mass at each integer and in all
+moments to $X_*\sim\Poi(1/2)$.
+
+\subsection*{The point mass projections}
+Use the Charlier polynomials in the normalization
+\[
+                 A_j(x)=[z^j]e^{-z/2}(1+z)^x .
+\]
+For the limiting Poisson law the expectation of the product
+of generating functions at $z,w$ is $e^{zw/2}$. Thus the
+polynomials are orthogonal with squared norms $r_j=1/(2^j j!)$.
+For every fixed $j$, $A_j(X)\in V_j$ since $\binom Xk$ is
+the sum of $f_B$ over $k$-subsets of $o$. Its squared norm
+tends to $r_j$, and its evaluation at $M=o$ is
+$A_j(n/2)\sim r_j n^j$.
+
+\begin{lemma}\label{lem:projection}
+For a finite weighted sum $E$ and real arrays $u,w,f$ with
+$E[u^2]\le r$, $E[wf]\le e$ and $E[(u+w)f]=y$,
+\[
+                        E[(u-f)^2]\le r+E[f^2]-2(y-e).
+\]
+\end{lemma}
+\begin{proof}
+Expand the square and use $E[uf]\ge y-e$.
+\end{proof}
+
+Apply Lemma~\ref{lem:projection} under $\pi$ to
+\[
+     u=k_j/n^j,\qquad w=n^{-j}\sum_{i<j}k_i,\qquad f=A_j(X).
+\]
+Then $E[u^2]\le r_j$ by the dimension bound, and
+$E[wf]=O_j(1/n)$ by Cauchy's inequality and the same bound
+on the lower layers. Evaluation by $\delta_o$ gives
+$y=n^{-j}A_j(n/2)$ since $f\in V_j$. Consequently
+\[
+                      \norm{k_j/n^j-A_j(X)}_2\longrightarrow0.
+\]
+For fixed $j$, \eqref{eq:narrow} at times \eqref{eq:heat}
+gives $n^j\theta^t\to e^{-jc}$ uniformly on the layer. Hence
+\[
+               \norm{K^t k_j-e^{-jc}A_j(X)}_2\longrightarrow0 .
+\]
+This also holds at $j=0$, where both functions are one.
+
+\subsection*{Likelihood approximation}
+Set $z=e^{-c}$ and $f(x)=e^{-z/2}(1+z)^x$. The high layer
+bound and orthogonality control the $L^2$ tail of
+$\sum_j K^t k_j$. For the polynomial expansion of $f$ we have
+\[
+           \E_\pi|A_j(X)|
+              \le\sum_{i=0}^j\frac{(1/2)^{j-i}}{(j-i)!\,i!}
+              =\frac{(3/2)^j}{j!}.
+\]
+This follows directly from the falling moments, so the $L^1$
+tail of $\sum_j z^j A_j(X)$ is uniformly small. Truncate both
+series, use the fixed layer estimates and let the truncation grow.
+For every sequence of times \eqref{eq:heat},
+\begin{equation}\label{eq:likelihood}
+                 \norm{K^t\delta_o-f(X)}_1\longrightarrow0.
+\end{equation}
+
+Now take an integer $T=nd^2(\log n+c+o(1))/4$. By
+\eqref{eq:slow}, $F^T$ is the mean of $K^t$ with
+$t\sim\operatorname{Bin}(T,p)$. Its mean $Tp$ has the form
+\eqref{eq:heat} and the variance is $O(n\log n)$. On the band
+$|t-Tp|\le n^{2/3}$ the error in \eqref{eq:likelihood} tends
+uniformly to zero, since otherwise an offending subsequence
+would itself satisfy \eqref{eq:heat}. Outside this band the
+probability tends to zero and the $L^1$ error is bounded by
+$1+\E_\pi f(X)\le1+e^{z/2}$. Thus
+\[
+                      \norm{F^T\delta_o-f(X)}_1\longrightarrow0 .
+\]
+
+\subsection*{Passage to total variation}
+Write $\ell(x)=(1-x)_+$. For a probability vector $p$ and
+a density $D$ relative to it, the total variation distance
+from $p$ is $\sum_i p_i\ell(D_i)$. For a nonnegative integer
+statistic $X$, put $p_X(k)=\sum_{i:X_i=k}p_i$.
+
+\begin{lemma}\label{lem:stability}
+Let $p_i\ge0$ on a finite set and suppose $f(k)\ge1$ for all
+integers $k\ge r$. For any real array $D$,
+\[
+ \left|\sum_i p_i\ell(D_i)-\sum_{k<r}p_X(k)\ell(f(k))\right|
+                     \le\sum_i p_i|D_i-f(X_i)|.
+\]
+\end{lemma}
+\begin{proof}
+Group the terms with $f(X_i)$ by $X_i$. The loss vanishes
+for $X_i\ge r$ and is $1$-Lipschitz.
+\end{proof}
+
+\begin{theorem}\label{thm:profile}
+On a sequence of finite sets take nonnegative weights $p_n$,
+real arrays $D_n$ and statistics $X_n$ as above.
+If $f(k)\ge1$ for $k\ge r$, $(p_n)_{X_n}(k)\to a_k$ for every
+$k$ and $\sum_i p_{n,i}|D_{n,i}-f(X_{n,i})|\to0$, then
+\[
+              \sum_i p_{n,i}\ell(D_{n,i})
+                  \longrightarrow\sum_{k<r}a_k\ell(f(k)).
+\]
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:stability} and take limits in the finite sum.
+\end{proof}
+
+Take $p_n=\pi$, $D_n=F^T\delta_o$ and $a_k=\Prob(X_*=k)$.
+The function $f(k)$ eventually exceeds one and is the likelihood
+ratio of $\Poi((1+z)/2)$ relative to $\Poi(1/2)$. By symmetry
+the law from $o$ has the indicated density. Theorem~\ref{thm:profile}
+proves \eqref{eq:profile}, and \eqref{eq:likelihood} gives the
+same profile for $K$ at \eqref{eq:heat}. The limit is continuous
+in $c$, strictly decreasing from one to zero. Indeed the likelihood
+ratio is increasing in the count, so the distance is attained on
+an upper tail whose probability increases strictly with the larger
+Poisson mean. Continuity and the endpoint limits follow directly
+from the Poisson laws. In particular the flip chain at $s=1$ has
+cutoff with a window of order $nd^2$.
+
+\section{Scope and remaining question}
+
+The lower bound leaves open the order of the mixing time outside
+the perfect matching case. A possible next case is fixed $s>1$.
+The uniform $s$-regular complement still permits a description in
+terms of pairs, but a proposed rewiring can produce a multiple
+edge or lose the necessary middle edge. A proof using the layers
+above would need to control how the rejection terms mix those
+layers.
+
+The formal statements cover the numbered estimates and the
+profile limit under its atom and likelihood hypotheses.
+The graph counts, estimates of stationary probabilities, spectral
+arguments on the matching space, likelihood approximation and
+mixing conclusions are manuscript proofs.
+
+\begin{thebibliography}{99}
+\bibitem{CDGH}
+C. Cooper, M. Dyer, C. Greenhill and A. Handley,
+\emph{The flip Markov chain for connected regular graphs},
+Discrete Appl. Math. \textbf{254} (2019), 56--79,
+\doi{10.1016/j.dam.2018.06.019}. Numbering follows
+\href{https://arxiv.org/abs/1701.03856v2}{arXiv:1701.03856v2}.
+
+\bibitem{DH}
+P. Diaconis and S. P. Holmes,
+\emph{Random walks on trees and matchings},
+Electron. J. Probab. \textbf{7} (2002), 1--17,
+\doi{10.1214/EJP.v7-105}.
+
+\bibitem{NO}
+E. Nestoridi and S. Olesker-Taylor,
+\emph{Limit profiles for projections of random walks on groups},
+Electron. J. Probab. \textbf{29} (2024), 1--22,
+\doi{10.1214/24-EJP1207}.
+
+\bibitem{OT}
+S. Olesker-Taylor,
+\emph{Cutoff for rewiring dynamics on perfect matchings},
+Ann. Appl. Probab. \textbf{33} (2023), 641--676,
+\doi{10.1214/22-AAP1825}. Definition and theorem numbers refer to
+\href{https://arxiv.org/abs/2108.11890v2}{arXiv:2108.11890v2}.
+
+\bibitem{T}
+L. Teyssier, \emph{Limit profile for random transpositions},
+Ann. Probab. \textbf{48} (2020), 2323--2343,
+\doi{10.1214/20-AOP1424}.
+
+\bibitem{TY}
+K. Tikhomirov and P. Youssef,
+\emph{The spectral gap of dense random regular graphs},
+Ann. Probab. \textbf{47} (2019), 362--419,
+\doi{10.1214/18-AOP1263}.
+\end{thebibliography}
+\end{document}
