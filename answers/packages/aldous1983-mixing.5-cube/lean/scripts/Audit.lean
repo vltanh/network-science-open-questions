@@ -21,21 +21,21 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:axis", ``CubeWalk.axisTable),
-   ("lem:descent", ``CubeWalk.descent),
-   ("thm:event", ``CubeWalk.imageTest),
-   ("lem:cutoffs", ``CubeWalk.cutoffs),
-   ("lem:step", ``CubeWalk.step),
-   ("thm:product", ``CubeWalk.trajectory),
-   ("lem:sphere", ``CubeWalk.sphere),
-   ("thm:profile", ``CubeWalk.profile),
-   ("lem:orbit", ``CubeWalk.orbit),
-   ("lem:rounding", ``CubeWalk.rounding),
-   ("lem:rows", ``CubeWalk.rows),
-   ("thm:enclosure", ``CubeWalk.enclosure),
-   ("lem:powers", ``CubeWalk.powers),
-   ("thm:grid", ``CubeWalk.grid),
-   ("thm:threshold", ``CubeWalk.thresholdTest)]
+  [("Lemma 1", ``CubeWalk.axisTable),
+   ("Lemma 2", ``CubeWalk.descent),
+   ("Theorem 3", ``CubeWalk.imageTest),
+   ("Lemma 4", ``CubeWalk.cutoffs),
+   ("Lemma 5", ``CubeWalk.step),
+   ("Theorem 6", ``CubeWalk.trajectory),
+   ("Lemma 7", ``CubeWalk.sphere),
+   ("Theorem 8", ``CubeWalk.profile),
+   ("Lemma 9", ``CubeWalk.orbit),
+   ("Lemma 10", ``CubeWalk.rounding),
+   ("Lemma 11", ``CubeWalk.rows),
+   ("Theorem 12", ``CubeWalk.enclosure),
+   ("Lemma 13", ``CubeWalk.powers),
+   ("Theorem 14", ``CubeWalk.grid),
+   ("Theorem 15", ``CubeWalk.thresholdTest)]
 
 meta def solutionResults : List Name :=
   [``CubeWalkChallenge.axisTable,
