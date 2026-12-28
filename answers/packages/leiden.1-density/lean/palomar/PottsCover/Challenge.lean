@@ -77,6 +77,26 @@ def path : SimpleGraph (Fin 4) where
 
 def pathParts : Finset (Finset (Fin 4)) := {{1,2}, {0}, {3}}
 
+abbrev StarVertex (n : ℕ) := Bool ⊕ (Bool × Fin n)
+
+def starAdj {n : ℕ} : StarVertex n → StarVertex n → Prop
+  | .inl a, .inl b => a ≠ b
+  | .inl a, .inr b => a = b.1
+  | .inr b, .inl a => a = b.1
+  | .inr _, .inr _ => False
+
+def doubleStar (n : ℕ) : SimpleGraph (StarVertex n) where
+  Adj := starAdj
+  symm := ⟨by intro u v; cases u <;> cases v <;> simp [starAdj, ne_comm]⟩
+  loopless := ⟨by intro u; cases u <;> simp [starAdj]⟩
+
+def spine (n : ℕ) : Finset (StarVertex n) := {.inl false, .inl true}
+
+def leaves (n : ℕ) : Finset (Finset (StarVertex n)) :=
+  univ.image (fun t : Bool × Fin n => ({.inr t} : Finset (StarVertex n)))
+
+def starParts (n : ℕ) := insert (spine n) (leaves n)
+
 end PottsCover
 -- END SHARED DEFINITIONS
 
@@ -143,5 +163,12 @@ theorem edgeFloor {V : Type} [Fintype V] (G : SimpleGraph V) (g Δ : ℝ)
 theorem sharp (g : ℝ) (hg : 1/2 ≤ g) (hlt : g < 1) :
     IsPartition pathParts ∧ SubsetOptimal path g pathParts ∧
     quality path g pathParts = 1-g ∧ ∀ x, Covers path x → 2 ≤ ∑ v, x v := by sorry
+
+theorem exactFloor (n : ℕ) (g : ℝ) (hg : 1/2 ≤ g) (hlt : g < 1) :
+    IsPartition (starParts n) ∧ SubsetOptimal (doubleStar n) g (starParts n) ∧
+    (∀ v, deg (doubleStar n) univ v ≤ (n:ℝ)+1) ∧
+    deg (doubleStar n) univ (.inl true) = (n:ℝ)+1 ∧
+    arcs (doubleStar n) univ univ / 2 = 2*(n:ℝ)+1 ∧
+    quality (doubleStar n) g (starParts n) = 1-g := by sorry
 
 end PottsCoverChallenge

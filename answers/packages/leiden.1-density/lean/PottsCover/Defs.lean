@@ -77,5 +77,25 @@ def path : SimpleGraph (Fin 4) where
 
 def pathParts : Finset (Finset (Fin 4)) := {{1,2}, {0}, {3}}
 
+abbrev StarVertex (n : ℕ) := Bool ⊕ (Bool × Fin n)
+
+def starAdj {n : ℕ} : StarVertex n → StarVertex n → Prop
+  | .inl a, .inl b => a ≠ b
+  | .inl a, .inr b => a = b.1
+  | .inr b, .inl a => a = b.1
+  | .inr _, .inr _ => False
+
+def doubleStar (n : ℕ) : SimpleGraph (StarVertex n) where
+  Adj := starAdj
+  symm := ⟨by intro u v; cases u <;> cases v <;> simp [starAdj, ne_comm]⟩
+  loopless := ⟨by intro u; cases u <;> simp [starAdj]⟩
+
+def spine (n : ℕ) : Finset (StarVertex n) := {.inl false, .inl true}
+
+def leaves (n : ℕ) : Finset (Finset (StarVertex n)) :=
+  univ.image (fun t : Bool × Fin n => ({.inr t} : Finset (StarVertex n)))
+
+def starParts (n : ℕ) := insert (spine n) (leaves n)
+
 end PottsCover
 -- END SHARED DEFINITIONS
