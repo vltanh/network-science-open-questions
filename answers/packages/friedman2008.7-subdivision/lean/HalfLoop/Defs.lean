@@ -62,7 +62,8 @@ abbrev Segment (G : Graph V E) := Σ e : E, Fin (G.len e)
 
 /-- Reverse a segment and reflect its index in the chain. -/
 def back (G : Graph V E) (p : Segment G) : Segment G :=
-  ⟨G.rev p.1, ⟨G.len p.1 - 1 - p.2.val, by rw [G.same]; have := p.2.isLt; omega⟩⟩
+  ⟨G.rev p.1, ⟨G.len p.1 - 1 - p.2.val,
+    ((Nat.sub_le _ _).trans_lt (Nat.sub_lt (G.pos p.1) Nat.one_pos)).trans_eq (G.same p.1).symm⟩⟩
 
 /-- Each internal vertex has the unordered pair of its two outgoing segment codes. -/
 def origin (G : Graph V E) (p : Segment G) : V ⊕ Set (E × ℕ) :=
@@ -77,17 +78,15 @@ in the subdivision theorem. -/
 def unit (G : Graph V E) : Graph (V ⊕ Set (E × ℕ)) (Segment G) where
   tail := origin G
   rev := back G
-  inv := by
-    rintro ⟨e, ⟨i,hi⟩⟩
-    apply Sigma.ext (G.inv e)
-    apply (Fin.heq_ext_iff (congrArg G.len (G.inv e))).2
-    simp only [back, G.same]
-    omega
+  inv := fun p => Sigma.ext (G.inv p.1)
+    ((Fin.heq_ext_iff (congrArg G.len (G.inv p.1))).2
+      ((congrArg (fun n => n-1-(G.len p.1-1-p.2.val)) (G.same p.1)).trans
+        (Nat.sub_sub_self ((Nat.le_pred_of_lt p.2.isLt).trans_eq Nat.pred_eq_sub_one))))
   len _ := 1
-  pos _ := by decide
+  pos _ := Nat.one_pos
   same _ := rfl
 
-/-- A unit model with no reversal-fixed dart. -/
+/-- The cover with its ordinary edges subdivided into unit chains. -/
 def model (G : Graph V E) (s : E → Bool) (h : ∀ e, s (G.rev e) = s e) :=
   unit (lift G s h)
 
@@ -98,7 +97,7 @@ def admissible (G : Graph V E) : Prop := ∀ e, G.rev e = e → G.len e = 1
 def row [Fintype E] (G : Graph V E) (x : E → ℝ) (e : E) :=
   ∑ f, if turn G e f then x f else 0
 
-/-- The return cap is the infimum of the positive comparison rates. -/
+/-- Infimum of the positive rates admitting a supervector. -/
 def rate [Fintype E] (G : Graph V E) :=
   sInf {r : ℝ | 0 < r ∧ cap G r}
 
@@ -106,7 +105,7 @@ def rate [Fintype E] (G : Graph V E) :=
 def low (P : Polynomial ℤ) (b : ℕ) : Prop :=
   P.coeff 0 = 1 ∧ ∀ k : ℕ, 0 < k → k ≤ b → P.coeff k = 0
 
-/-- The sum of the nonconstant coefficients has the sign pattern of a return equation. -/
+/-- A return polynomial with nonpositive nonconstant coefficients. -/
 def negative (Q : Polynomial ℤ) : Prop :=
   Q.coeff 0 = 1 ∧ ∀ k : ℕ, 0 < k → Q.coeff k ≤ 0
 
