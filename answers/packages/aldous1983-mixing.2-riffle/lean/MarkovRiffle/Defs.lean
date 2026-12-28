@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity

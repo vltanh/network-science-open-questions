@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
@@ -89,6 +90,14 @@ theorem covariance {Ω ι : Type} [Fintype Ω] [Fintype ι] (P : Law Ω)
     (Z : Ω → ι → ℝ) (x : ι → ℝ) (K : ℝ)
     (h : ∀ i, ∑ j, |P.avg (fun ω => Z ω i * Z ω j)| ≤ K) :
     P.avg (fun ω => (∑ i, x i * Z ω i) ^ 2) ≤ K * ∑ i, x i ^ 2 := by sorry
+
+theorem pairing {Ω ι J : Type} [Fintype Ω] [Fintype ι] [Fintype J] (P : Law Ω)
+    (Z : Ω → ι → ℝ) (D : ι → ι → ℝ) (hd : ∀ i j, 0 ≤ D i j)
+    (h : ∀ f : J × Bool → ι, ∃ σ : Equiv.Perm (J × Bool),
+      P.avg (fun ω => ∏ t, Z ω (f t)) ≤
+        ∏ j, D (f (σ (j, false))) (f (σ (j, true)))) :
+    P.avg (fun ω => (∑ i, Z ω i) ^ (2 * Fintype.card J)) ≤
+      ((2 * Fintype.card J).factorial : ℝ) * (∑ i, ∑ j, D i j) ^ Fintype.card J := by sorry
 
 theorem selected (b : ℕ → Bool) (i j k : ℕ) (hne : i ≠ j)
     (ha : i < j ↔ b i = b j) :
