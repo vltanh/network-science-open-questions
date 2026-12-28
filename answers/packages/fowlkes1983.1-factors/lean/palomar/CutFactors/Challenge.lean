@@ -59,6 +59,24 @@ inductive Greedy : (I → ℕ) → (J → ℕ) → (I → J → ℕ) → Prop wh
       (rest : Greedy (cut p i (min (p i) (q j))) (cut q j (min (p i) (q j))) M) :
       Greedy p q (put M i j (min (p i) (q j)))
 
+/-- Reserve one group of four or five for a nonzero remainder. -/
+def bonus (x : ℕ) : ℤ :=
+  ↑(x / 3 - if x % 3 = 0 then 0 else 1)
+
+/-- The threshold is t + 2. Weights use three times the scale of ordered pairs. -/
+def weight (t x : ℕ) : ℤ :=
+  3 * layer x t - (if t = 0 then (if x = 3 then 1 else 0) else 0) +
+    (if t = 1 then bonus x else 0) -
+    (if t = 2 then (if x = 6 then 2 else 0) else 0) -
+    (if t = x - 2 then (if 7 ≤ x then bonus x else 0) else 0)
+
+def height (a x : ℕ) : ℤ := ∑ t ∈ range (a - 1), weight t x
+
+def loading [Fintype I] (p : I → ℕ) (t : ℕ) : ℤ := ∑ i, weight t (p i)
+
+def envelope [Fintype I] [Fintype J] (N : ℕ) (p : I → ℕ) (q : J → ℕ) : ℤ :=
+  ∑ t ∈ range N, min (loading p t) (loading q t)
+
 end CutFactors
 -- END SHARED DEFINITIONS
 
@@ -94,6 +112,27 @@ theorem greedy_bound {I J : Type} [Fintype I] [Fintype J]
 theorem sharp :
     ∃ (M : Fin 2 → Fin 2 → ℕ), Greedy ![2,2] ![3,1] M ∧
       score M = 2 ∧ profile 4 ![2,2] ![3,1] = 3 ∧
+      ∀ A : Fin 2 → Fin 2 → ℕ, row A = ![2,2] → col A = ![3,1] → score A ≤ 2 := by sorry
+
+theorem weight_add (t x y : ℕ) :
+    0 ≤ weight t x ∧ weight t x + weight t y ≤ weight t (x + y) := by sorry
+
+theorem weight_total (x N : ℕ) (h : x - 1 ≤ N) :
+    ∑ t ∈ range N, weight t x = 3 * (pair x : ℤ) := by sorry
+
+theorem envelope_bound {I J : Type} [Fintype I] [Fintype J]
+    (M : I → J → ℕ) (N : ℕ) (h : ∀ i, row M i ≤ N) :
+    3 * (score M : ℤ) ≤ envelope N (row M) (col M) := by sorry
+
+theorem height_loss (a d : ℕ) :
+    height a (a+d) - height a d ≤ 4 * (pair a : ℤ) := by sorry
+
+theorem greedy_envelope {I J : Type} [Fintype I] [Fintype J]
+    (N : ℕ) {p : I → ℕ} {q : J → ℕ} {M : I → J → ℕ} (h : Greedy p q M)
+    (hp : ∀ i, p i ≤ N) : envelope N p q ≤ 4 * (score M : ℤ) := by sorry
+
+theorem envelope_sharp :
+    envelope 4 ![2,2] ![3,1] = 8 ∧
       ∀ A : Fin 2 → Fin 2 → ℕ, row A = ![2,2] → col A = ![3,1] → score A ≤ 2 := by sorry
 
 end CutFactorsChallenge

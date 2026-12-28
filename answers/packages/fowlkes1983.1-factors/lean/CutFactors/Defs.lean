@@ -59,5 +59,23 @@ inductive Greedy : (I → ℕ) → (J → ℕ) → (I → J → ℕ) → Prop wh
       (rest : Greedy (cut p i (min (p i) (q j))) (cut q j (min (p i) (q j))) M) :
       Greedy p q (put M i j (min (p i) (q j)))
 
+/-- Reserve one group of four or five for a nonzero remainder. -/
+def bonus (x : ℕ) : ℤ :=
+  ↑(x / 3 - if x % 3 = 0 then 0 else 1)
+
+/-- The threshold is t + 2. Weights use three times the scale of ordered pairs. -/
+def weight (t x : ℕ) : ℤ :=
+  3 * layer x t - (if t = 0 then (if x = 3 then 1 else 0) else 0) +
+    (if t = 1 then bonus x else 0) -
+    (if t = 2 then (if x = 6 then 2 else 0) else 0) -
+    (if t = x - 2 then (if 7 ≤ x then bonus x else 0) else 0)
+
+def height (a x : ℕ) : ℤ := ∑ t ∈ range (a - 1), weight t x
+
+def loading [Fintype I] (p : I → ℕ) (t : ℕ) : ℤ := ∑ i, weight t (p i)
+
+def envelope [Fintype I] [Fintype J] (N : ℕ) (p : I → ℕ) (q : J → ℕ) : ℤ :=
+  ∑ t ∈ range N, min (loading p t) (loading q t)
+
 end CutFactors
 -- END SHARED DEFINITIONS
