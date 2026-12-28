@@ -18,8 +18,8 @@ public import Mathlib.Tactic.GCongr
 # Conductance and edge orbits
 
 The finite statements cover invariant loads, cut bounds, walks of
-prescribed length, the detection of orbit types by walk counts
-and the choice of parameters for a prescribed proportion.
+prescribed length, orbit types detected by walk counts, parameters
+for a prescribed proportion and spectral estimates for a cut.
 -/
 
 @[expose] public section
@@ -140,5 +140,25 @@ theorem halfCut (D q r N b B t : ℝ) (hd : 0 < D) (hq : 1 < q) (hr : 1 < r)
 theorem rigid (n k v c : ℝ) (hn : 8 ≤ n) (hk : 0 < k) (hs : 2*k ≤ n)
     (hv : k*(n-4) ≤ v) (hc : v - k*(k-1) ≤ c) :
     1/4 ≤ c/v := by sorry
+
+theorem copies (D q b N : ℕ) (hd : 2 ≤ D) (hq : 4 ≤ q) (hb : 0 < b) (hn : 5 ≤ N) :
+    ∃ c r : ℕ, 0 < c ∧ 4 ≤ r ∧
+      horizontal D q r (c*N) = vertical D r b ∧
+      2*D*(q-1)*(c*N) < (q-2)*(r-2)*(c*N) := by sorry
+
+theorem mode (D q r a h v : ℝ) (hd : 2 ≤ D) (hq : 4 ≤ q) (hr : 4 ≤ r)
+    (ha : 0 ≤ a) (hb : a ≤ 1/2) (hh : h ≤ 1) (hv : v ≤ 1)
+    (hm : v ≤ 1/(r-1) ∨ h = 0 ∨ h ≤ 1-q/(D*(q-1))) :
+    a*h+(1-a)*v ≤ 1-a*q/(D*(q-1)) := by sorry
+
+theorem indicator {X I : Type} [Fintype X] [Fintype I]
+    (p : X → ℝ) (P : X → X → ℝ) (S : Finset X) (u : I → X → ℝ) (w c : I → ℝ) (g : ℝ)
+    (hs : 0 < mass p S) (ht : mass p S ≤ 1/2) (hg : 0 ≤ g)
+    (hp : ∀ x, ∑ y, P x y = 1)
+    (hu : ∀ x, (if x ∈ S then (1:ℝ) else 0) = mass p S + ∑ i, c i * u i x)
+    (hc : ∀ i, ∑ x ∈ S, p x * u i x = c i)
+    (he : ∀ i x, ∑ y, P x y * u i y = w i * u i x)
+    (hb : ∀ i, w i ≤ 1-g) :
+    g/2 ≤ (∑ x ∈ S, p x * ∑ y ∈ Sᶜ, P x y) / mass p S := by sorry
 
 end OrbitCutsChallenge
