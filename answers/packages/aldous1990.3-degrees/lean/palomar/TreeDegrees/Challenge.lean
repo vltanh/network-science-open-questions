@@ -72,7 +72,7 @@ def poisson (k : ℕ) : ℝ :=
 /-- All vertices other than the root are neighbors, joined in a clique. -/
 def complete (a : ℕ) : Network a 0 where
   w := Matrix.of fun i j => if i = j then 0 else 1
-  symm := by intro i j; simp [eq_comm]
+  symm := by intro i j; exact if_congr eq_comm rfl rfl
   loopless := by intro i; simp
   nonneg := by intro i j; simp only [of_apply]; split <;> norm_num
 
