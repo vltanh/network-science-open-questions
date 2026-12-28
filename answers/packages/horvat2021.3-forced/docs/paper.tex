@@ -1,0 +1,461 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\newtheorem*{mainresult}{Main result}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\Good}{\operatorname{Good}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title[Forcible connectedness]{A subexponential test for forcible connectedness}
+\subjclass[2020]{Primary 05C07, 05C85. Secondary 05C40, 68Q25}
+\keywords{Graphical degree sequence, forcible connectedness, planar separator}
+\date{}
+\begin{document}
+\begin{abstract}
+A graphical list is forcibly connected if every simple realization
+is connected. We give a deterministic test taking polynomial
+space and $2^{O(\sqrt{n\log n})}$ time for an explicit list of
+length $n$. It produces a disconnected realization if one exists.
+After a parity exchange, the remaining choices can be read along
+two paths. Each possible solution specifies its own planar graph
+of rank comparisons between the paths. Searching for small
+separators in these unknown graphs avoids enumerating all
+partitions of the list.
+\end{abstract}
+\maketitle
+
+\section{The decision problem}
+
+Let $d$ be a nonempty graphical list of length $n$, written out
+in full. Graphs are finite, simple and undirected. Horv\'at
+and Modes \cite[Section 3]{HM} ask for the complexity of
+deciding whether $d$ has a disconnected realization. Equivalently,
+one asks whether its terms can be partitioned into two nonempty
+graphical lists. The two lists need not correspond to connected
+components individually. Taking their disjoint union suffices.
+Wang \cite[Algorithm 1 and Section 3]{W} tests possible sizes
+and enumerates submultisets after preliminary checks. The number
+of candidate submultisets can be exponential. Forcible
+connectedness lies in coNP \cite{W}.
+
+Let $c_v$ be the multiplicity of degree $v$. Use base-two
+logarithms and put
+\[
+  \bits(c)=\lceil\log(c+1)\rceil,\qquad
+  B=\sum_v\bits(c_v),\qquad W=\bits(n).
+\]
+
+\begin{mainresult}
+There is a deterministic polynomial-space algorithm deciding
+forcible connectedness in time
+\[
+              2^{O(W+\sqrt{BW})}.
+\]
+If a disconnected realization exists, the algorithm produces
+one in the same bounds. In particular the running time is
+$2^{O(\sqrt{n\log n})}$ for $n\ge2$.
+\end{mainresult}
+
+The input convention matters when there are large
+multiplicities. Our polynomial factors are polynomial in $n$.
+The result leaves open whether this decision problem is in P
+or whether forcible connectedness is coNP-complete.
+All estimates are for bit operations. If desired, test the
+input itself for graphicality first. For $n=1$ the graph is
+connected. For $n\ge2$ any zero gives a disconnected graph.
+Henceforth the input is positive.
+
+\section{Ranks and the intermediate degrees}
+
+We use the Erd\H{o}s--Gallai criterion in the form of
+\cite[Theorem 1]{TVW}. For a nonincreasing list
+$d_1,\ldots,d_m$ graphicality is equivalent to even sum
+and
+\begin{equation}\label{eg}
+  \sum_{i=1}^j d_i \le j(j-1)+\sum_{i>j}\min(j,d_i),
+                \qquad 1\le j\le m .
+\end{equation}
+We recall the reduction to rank and run ends, closely related
+to the tests of Tripathi and Vijay \cite{TV}. For a rank $h$
+between $0$ and $m$, call the first $h$ entries high and the
+rest low. We require all high entries to be at least $h$ and
+all low entries at most $h$. In particular one may use the
+Durfee rank $\max(\{i:d_i\ge i\}\cup\{0\})$. Write
+\[
+ D(j)=\sum_{i=1}^j d_i,\qquad
+ C(j)=\sum_{i>h}\min(j,d_i).
+\]
+The test at a high rank is
+\begin{equation}\label{fit}
+                   D(j)\le j(h-1)+C(j).
+\end{equation}
+At $j=0$ take both sides to be zero.
+
+\begin{lemma}\label{lem:ranks}
+Under the stated high and low bounds, \eqref{eg} is equivalent
+to \eqref{fit} for $0\le j\le h$.
+\end{lemma}
+\begin{proof}
+For $j\le h$, each omitted high entry contributes $j$ on the
+right in \eqref{eg}. For $j\ge h$, on going from $j$ to
+$j+1$ the slack in \eqref{eg} increases by at least
+$2j-2d_{j+1}\ge0$ whenever the next index exists.
+\end{proof}
+
+\begin{lemma}\label{lem:ends}
+It suffices to test \eqref{fit} at the last index of
+each constant run of high entries, including $h$ if positive.
+\end{lemma}
+\begin{proof}
+The right side minus the left is discretely concave on the
+interval from the preceding run end (or zero) through the
+current run end. Each truncated term is concave and the high
+sum is affine there. A first negative slack within a run has
+negative increment, so the run end would also have negative slack.
+\end{proof}
+
+\begin{lemma}\label{lem:improve}
+For fixed $m,h$, lowering high entries and raising low entries
+coordinatewise preserves all inequalities \eqref{fit}.
+\end{lemma}
+\begin{proof}
+Each high prefix sum can only decrease. Each truncated low
+sum can only increase.
+\end{proof}
+
+Guess the two labeled list sizes $m_A,m_B$ and their ranks
+$p\le q$, allowing all orders of the sizes. For positive
+graphical lists use $1\le p<m_A$ and $1\le q<m_B$. Guess
+how many entries of each cutoff value $p,q$ lie in each
+of the four classes high $A$, high $B$, low $A$, low $B$,
+respecting the high and low bounds. Treat a repeated cutoff
+as a single value. Each guess here and below denotes enumeration
+over the indicated range.
+
+For $p<v<q$ a degree $v$ goes either to high $A$ or to low
+$B$. Guess the number going to high $A$ separately for even
+and odd $v$. Within each parity place the smallest such entries
+in high $A$ up to the guessed count. Indeed, if a larger
+entry in high $A$ trades places with a smaller one of the same
+parity in low $B$, both sums retain their parity. The rank
+bounds persist. After sorting, every high order statistic in
+$A$ can only decrease, and every low order statistic in $B$
+can only increase. Lemma~\ref{lem:improve} proves feasibility
+is preserved. Iteration gives the prescribed assignment.
+
+These guesses have polynomially many possibilities. The
+unassigned entries are precisely the degrees above $q$,
+which are high in either list, and those below $p$, low
+in either. For each such degree $v$ the choice is a single
+integer in $[0,c_v]$, the number assigned to $A$.
+
+\section{Two ordered paths}\label{sec:paths}
+
+For fixed outer guesses, form a high path $H$ in decreasing
+degree order and a low path $L$ in increasing degree order.
+Each position represents a degree value with its possible
+counts in both lists on that path. Include fixed contributions
+and include a position even if one list may receive no copies
+there. At a cutoff with both high and low copies, the separate
+positions on the two paths have fixed counts. Give $L$ an
+initial dummy position of value zero and mass zero.
+
+Each path starts with zero counts and sums. Its state at a
+position stores the local choice and the counts and degree
+sums on both lists through that position. Require consecutive
+states to agree on the updates. At the ends check the prescribed
+high and low counts. Guess the parity of the high sum of each
+list and impose it on both its high and low totals to obtain
+even sum. These endpoint and path checks have polynomially
+many possible state values.
+
+\begin{lemma}\label{lem:capacity}
+For a finite list of low degrees $b_i$ of length $l$, let
+$u_j,s_j$ be the count and sum of those at most $j$. Then
+\[
+                \sum_i\min(j,b_i)=s_j+(l-u_j)j .
+\]
+\end{lemma}
+\begin{proof}
+Split the list at the threshold $j$ and count the remaining
+terms at cost $j$ each.
+\end{proof}
+
+\begin{lemma}\label{lem:ordered}
+On any fixed list of values the number of entries at most
+$j$ is nondecreasing in $j$.
+\end{lemma}
+\begin{proof}
+The corresponding index sets are nested.
+\end{proof}
+
+For each color $A,B$ receiving a positive count at a high
+position, its current cumulative count $j$ is a run end.
+Request a check against the last position on $L$ with value
+at most $j$. The requested address is determined by $j$
+and the fixed list of degree values on $L$. At that position
+Lemma~\ref{lem:capacity} evaluates $C(j)$ using the prescribed
+low length of the color. Compare with the high sum by
+\eqref{fit}. The address uses the value list shared by
+both colors, regardless of which received copies there.
+Thus the choices meet all required checks precisely when
+the resulting lists are graphical, by
+Lemmas~\ref{lem:ranks} and~\ref{lem:ends}.
+
+For an assignment obeying the path checks, draw the two
+paths on a circle in opposite traversal orders. Include an
+edge from each requesting position to its address. The ranks
+in a given color increase along $H$. By Lemma~\ref{lem:ordered}
+their addresses are nondecreasing along $L$. Draw the requests
+of $A$ in the disk and those of $B$ outside it on the sphere.
+Edges of one color do not cross. Shared endpoints and repeated
+requests cause no difficulty. The graph is planar even though
+the algorithm does not yet know which edges it will need.
+
+
+\section{Packing the choices}
+
+\begin{lemma}\label{lem:bits}
+For every nonnegative integer $c$, $\bits(c)\le c$.
+\end{lemma}
+\begin{proof}
+Induction gives $c+1\le2^c$.
+\end{proof}
+
+\begin{lemma}\label{lem:choices}
+If a collection of multiplicities has total bit cost at most
+$w$, the number of joint choices of a submultiplicity at each
+position is at most $2^w$.
+\end{lemma}
+\begin{proof}
+Multiply $c+1\le2^{\bits(c)}$ over the positions.
+\end{proof}
+
+\begin{lemma}\label{lem:packing}
+For a list of $k$ nonnegative integer weights with sum $s$,
+if any two consecutive weights sum to more than $w$, then
+$kw\le 2s+w$.
+\end{lemma}
+\begin{proof}
+Group disjoint consecutive pairs, leaving at most one
+unpaired weight.
+\end{proof}
+
+Give a position of free multiplicity $c_v$ weight $\bits(c_v)$,
+and give each forced position weight zero. Each value has
+at most one free position, by the intermediate-degree
+assignment. Pack consecutive positions of each path greedily
+into blocks of weight at most $W$. Each individual choice fits.
+Two consecutive blocks have combined weight greater than $W$
+because the first position in the latter could not fit in the
+former. By Lemma~\ref{lem:packing} the total number $M$ of
+blocks satisfies
+\[
+                         M\le 2+2B/W .
+\]
+A block state gives the incoming counts and sums, each bounded
+by $n^2$, and all internal choices. Lemma~\ref{lem:choices}
+bounds these choices by $2^W\le2(n+1)$. All intermediate
+counts, sums, outward requests and their local comparisons can
+be computed from these data and the state at the requested
+block. No low block needs to guess an incoming request list.
+
+Contract each block on its path. Use a single edge for all
+comparisons between any pair of blocks. The resulting graph
+of a satisfying assignment is planar by contraction.
+The two consecutive-block paths are fixed in advance and
+span all vertices. Empty paths, if present, need no blocks.
+
+
+\section{Searching for an unknown planar constraint graph}
+
+Each vertex $i$ has a polynomial set of possible states $x$,
+with a unary test $U_i(x)$. A state specifies requests
+$i\to j$ by a predicate $O_i(x,j)$ independent of the state
+at $j$. A request invokes a binary test $T_{ij}(x,y)$ on the
+two states. Include the fixed path edges as unconditional
+requests with their consistency tests. When a pair receives
+several tests from the same source, check all of them.
+All predicates take polynomial time.
+
+For a vertex set $D$ and assignment $f$, write
+$\Good(D,f)$ if every unary test in $D$ passes and
+every requested test with both ends in $D$ passes. We use
+unary tests to record restrictions inherited from earlier
+steps. The undirected graph of an assignment has an edge
+when at least one direction is requested.
+
+\begin{theorem}\label{thm:separate}
+Let $D=S\sqcup L'\sqcup R'$. An assignment satisfying
+$\Good(D,f)$ with no requests between $L'$ and $R'$ in
+either direction exists if and only if there is an assignment
+$s$ satisfying $\Good(S,s)$ for which each side separately
+admits a good assignment with the following additional unary
+requirements:
+\begin{enumerate}
+\item Do not request a vertex of the opposite side.
+\item For each vertex of $S$ check every requested comparison
+with it, in either direction, using $s$ on $S$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Restrict an assignment on $D$ to the three sets to obtain
+necessity. Conversely assemble the three assignments on their
+disjoint sets. The internal comparisons hold on each piece.
+Cross comparisons with $S$ were checked by the unary tests,
+and no others are requested.
+\end{proof}
+
+Use the following recursion, starting with all $M$ blocks.
+The empty set succeeds. For a nonempty current set $D$ of
+size $m$:
+\begin{enumerate}
+\item Enumerate $S\subseteq D$ with $|S|^2\le8m$ and the
+states of $S$ satisfying $\Good(S,s)$.
+\item Partition $D\setminus S$ into maximal intervals along
+the two fixed paths. Enumerate placements of each whole
+interval on the left or right, with each side of size at
+most $2m/3$.
+\item Apply Theorem~\ref{thm:separate}, retaining all earlier
+unary restrictions. Accept this branch if both recursive tests
+succeed, keeping the two witnesses. If no branch succeeds,
+reject.
+\end{enumerate}
+
+Each success produces a satisfying assignment by
+Theorem~\ref{thm:separate}. For completeness follow a satisfying
+assignment on the original instance. Its graph is planar.
+At any stage the graph it induces on $D$ remains planar.
+The planar separator theorem of Lipton and Tarjan \cite{LT}
+supplies a set $S$ and two sides within the indicated bounds,
+with no edge between the sides. Each surviving interval must
+lie entirely on one side by its unconditional edges. The
+recursion therefore considers a valid split and the required
+states of $S$. The witness restricts to valid assignments for
+both children. This proves completeness by induction on $m$.
+It requires no planarity guarantee about arbitrary assignments
+of separator states that fail to extend.
+
+\begin{lemma}\label{lem:budget}
+For nonnegative real numbers $m_0,\ldots,m_k$ satisfying
+$3m_{i+1}\le2m_i$,
+\[
+                 \sum_{i=0}^k\sqrt{m_i}\le6\sqrt{m_0}.
+\]
+\end{lemma}
+\begin{proof}
+Use $6\sqrt{m_{i+1}}\le5\sqrt{m_i}$ and telescope.
+\end{proof}
+
+The number of intervals at a node is at most two plus the
+total number of separator vertices on its recursion path,
+including the current separator. Indeed deleting a vertex
+increases the interval count by at most one, and selecting
+a side discards only whole intervals.
+Lemma~\ref{lem:budget} bounds this count by $O(\sqrt M+1)$.
+At a node of size $m>0$ enumerating the separator and its
+states costs $n^{O(\sqrt m)}$ possibilities. Assigning the
+intervals contributes a further $2^{O(1+\sqrt M)}$.
+All local work per branch is polynomial in $n$.
+
+The two recursive calls are sequential decisions after
+fixing the separator and interval assignment. Their costs
+add. Thus an upper bound on time is the product along a
+worst recursion path of the local branching and polynomial
+cost factors, allowing a factor two per level. Depth is
+$O(\log(M+1))$. By Lemma~\ref{lem:budget} the logarithm
+of this time is
+\[
+ O\big((1+\sqrt M)\log n+
+            (1+\sqrt M)\log(M+1)\big)
+        =O(W+\sqrt{BW}).
+\]
+This absorbs the earlier polynomial guesses. A depth-first
+search needs only polynomial space, including domains, unary
+restrictions, counters and witnesses. From the recovered lists,
+construct each graph by Havel--Hakimi and take their disjoint
+union, assigning any prescribed labels within equal degrees.
+Finally $B\le n$ by Lemma~\ref{lem:bits}, giving the worst-case
+bound.
+
+\section{Boundary cases and scope}
+
+The list $(3,2,2,2,2,2,1)$ from \cite{HM} separates into
+$(3,2,2,1)$ and $(2,2,2)$. Both have rank two, and the
+copies at the common cutoff must be allowed to occur as
+both high and low entries. Wang's example
+$(4,4,3,3,3,2,2,2,1)$ splits off $(2,2,2)$ despite having
+no successful cut into a prefix and a suffix.
+
+It is also unsafe to insist that one part have maximum
+degree at most the Durfee rank of the full input. With
+exponents denoting multiplicity, consider
+\[
+               (7^5,6^7,4^2,3,2).
+\]
+Its rank is six. The lists $(7^4,6^4)$ and $(7,6^3,4^2,3,2)$
+are graphical. Suppose one part avoids seven. The part containing
+all sevens requires at least eight vertices. A part of size
+at most six avoiding seven could only use $(4,4,3,2)$ or
+a sublist thereof, none graphical when nonempty. A part of
+size seven or eight must contain a six.
+
+If the part avoiding seven has size seven, let $x$ be its
+number of sixes. There are at least three, and they are
+universal within that part. This excludes the two, so
+$x\ge4$, excluding the three. Then $x\ge5$ excludes the
+fours. Thus $x=7$, leaving $(7^5,4^2,3,2)$ on the other
+side, which violates \eqref{eg} at $j=5$ since $35>20+13$.
+If both sides have size eight, the five sevens are universal
+on their side. Only sixes can fill its remaining positions,
+giving odd sum. This proves the claim.
+
+The numbered statements specify the formal scope. They cover
+the high-rank inequalities and monotonicity, capacity and
+address rules, packing estimates, the separator equivalence
+and its square root budget. The graphicality criterion, the
+choice of guesses, encoding, planar drawing, invocation of
+the separator theorem, recursion and complexity bound are
+manuscript arguments.
+
+\begin{thebibliography}{99}
+\bibitem{HM}
+S. Horv\'at and C. D. Modes,
+\emph{Connectedness matters: construction and exact random
+sampling of connected networks},
+J. Phys. Complexity \textbf{2} (2021), 015008,
+\doi{10.1088/2632-072X/abced5}.
+Section references use
+\href{https://arxiv.org/abs/2009.03747v2}{arXiv:2009.03747v2}.
+
+\bibitem{LT}
+R. J. Lipton and R. E. Tarjan,
+\emph{A separator theorem for planar graphs},
+SIAM J. Appl. Math. \textbf{36} (1979), 177--189,
+\doi{10.1137/0136016}.
+
+\bibitem{TV}
+A. Tripathi and S. Vijay,
+\emph{A note on a theorem of Erd\H{o}s \& Gallai},
+Discrete Math. \textbf{265} (2003), 417--420,
+\doi{10.1016/S0012-365X(02)00886-5}.
+
+\bibitem{TVW}
+A. Tripathi, S. Venugopalan and D. B. West,
+\emph{A short constructive proof of the Erd\H{o}s--Gallai
+characterization of graphic lists},
+Discrete Math. \textbf{310} (2010), 843--844,
+\doi{10.1016/j.disc.2009.09.023}.
+
+\bibitem{W}
+K. Wang, \emph{An efficient algorithm to test forcibly-connectedness
+of graphical degree sequences},
+Theory Appl. Graphs \textbf{5} (2018), no. 2, Art. 2,
+\doi{10.20429/tag.2018.050202}.
+Algorithm and section references use
+\href{https://arxiv.org/abs/1803.00673}{arXiv:1803.00673}.
+\end{thebibliography}
+\end{document}
