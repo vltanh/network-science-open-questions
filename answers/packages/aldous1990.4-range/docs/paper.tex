@@ -1,0 +1,371 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\setlength{\emergencystretch}{1.2em}
+\usepackage[unicode,hidelinks]{hyperref}
+\theoremstyle{plain}
+\newtheorem*{mainresult}{Main theorem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\F}{\mathcal F}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\title[The range of a reversible Markov chain]{An exponential upper tail for the range of a reversible Markov chain}
+\date{}
+\subjclass[2020]{Primary 60J10. Secondary 05C81, 60G42, 60C05}
+\keywords{Range, reversible transition matrix, occupancy, partial cover time, random walk}
+\begin{document}
+\begin{abstract}
+Let $C_m$ count the distinct states in the first $m$ observations of a Markov chain on $n$ states. For a stationary reversible chain the probability that $C_m$ ever exceeds $(1+\epsilon)n(1-e^{-m/n})$ is exponentially small in $n$ for every fixed $\epsilon>0$. The same conclusion holds from every start for a symmetric transition matrix, proving Conjecture 14 of Aldous, and for simple random walk on any finite simple graph. The proof uses stationarity in both time directions to control large transition probabilities along a path conditioned to have large range. A stopped product estimate compares discoveries with delayed predictions. A small family of deterministic tests controls the resulting random weights.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+Let $P$ be a stochastic matrix on $V$ with $|V|=n>0$.
+Write $X_1,X_2,\ldots$ for the Markov chain with this matrix,
+$\F_t=\sigma(X_1,\ldots,X_t)$, and $C_m=|\{X_1,\ldots,X_m\}|$.
+The initial visit counts, so $C_m$ refers to $m-1$ transitions.
+Write $\Prb_\pi$ for the law with initial distribution $\pi$.
+
+Aldous \cite[Conjecture 14, p.~460]{A} asked whether for symmetric $P$ the probability of exceeding the complete graph profile by any fixed relative margin at any time tends to zero uniformly in $P$. The question comes from observing a random walk on successive visits to the neighbors of a vertex. In a regular graph that induced chain has a symmetric transition matrix. Aldous relates its range to the degree of the vertex in a uniform spanning tree \cite[Corollary 6]{A}.
+
+\begin{mainresult}
+For every $\epsilon>0$ there are $c>0$ and $n_0$ such that if $n\ge n_0$ and $\pi$ is a positive probability vector satisfying
+$\pi_x P(x,v)=\pi_v P(v,x)$ for all $x,v$, then
+\begin{equation}\label{eq:main}
+ \Prb_\pi\bigl(\exists m\ge1:\ C_m>(1+\epsilon)n(1-e^{-m/n})\bigr)
+ \le e^{-cn}.
+\end{equation}
+The constants are uniform over all such $P,\pi$.
+\end{mainresult}
+
+For a prescribed start $x$, divide the upper bound by $\pi_x$.
+A symmetric matrix admits the uniform distribution. For simple random walk on a simple graph, hold at isolated vertices and take $\pi_x$ proportional to $\max(1,\deg x)$. Then $\pi_x\ge n^{-2}$. In both cases the polynomial cost can be absorbed into the exponent. These conclusions allow periodic and reducible chains.
+
+The probability of \emph{full} coverage in linear time is exponentially small on graphs of bounded degree by Benjamini, Gurel-Gurevich and Morris \cite{BGM}, and on all simple graphs by Dubroff and Kahn \cite[Theorem 1.1]{DK}. Theorem 1.7 of \cite{DK} gives a full coverage bound for reversible chains with comparable stationary weights on a positive fraction of the states. For a fixed $A>0$, \eqref{eq:main} gives at least $(e^{-A}-h)n$ unvisited states after $\lfloor An\rfloor$ observations for every $h>0$, except with exponentially small probability. The proportion is sharp. The question about the best exponent for \emph{full} coverage in \cite[Question 1.8]{DK} remains separate. Another related problem, Aldous and Fill \cite[Problem 6.30]{AF}, concerns the mean time until all states have been visited.
+
+The stopped reciprocal survival product originates in Aldous \cite[proof of Lemma 2.3]{A88} and appears in the proof of \cite[Theorem 1.2]{DK}. Here the factors predict a discovery from a time in the past chosen to give diffuse probabilities. The issue is how to compare the eventual range with the sum of the products even though future predictions depend on the discoveries themselves. We extract a small family of deterministic tests for that comparison.
+
+It suffices to prove that for every fixed $A\ge1$ and $h>0$, uniformly for $1\le m\le An$ and all sufficiently large $n$,
+\begin{equation}\label{eq:add}
+  \Prb_\pi(C_m>n(1-e^{-m/n})+hn)\le e^{-c(A,h)n},\qquad c(A,h)>0 .
+\end{equation}
+Indeed $C_m\le m$ and $(1+\epsilon)(1-e^{-x})\ge x$ on some interval $[0,x_0]$ with $x_0>0$. For large enough $A$, $(1+\epsilon)(1-e^{-A})\ge1$ and $C_m\le n$. On $[x_0,A]$ use $h=\epsilon(1-e^{-x_0})$ and a union bound over the observation times.
+
+\section{Conditioning and reversal}
+
+We use a finite form of the bounded differences inequality. It applies to a sequence adapted to a finer filtration when its conditional means given that past are nonpositive, by the tower property.
+
+\begin{lemma}\label{lem:tail}
+Suppose $D_1,\ldots,D_m$ on a finite probability space have absolute value at most $d>0$ and satisfy $\Ex[wD_i]\le0$ for every nonnegative function $w$ of the preceding increments. For $x\ge0$ and $m\ge1$,
+\[
+       \Prb\left(\sum_{i=1}^m D_i\ge x\right)\le\exp(-x^2/(2md^2)).
+\]
+\end{lemma}
+\begin{proof}
+For $t\ge0$, convexity of the exponential on $[-td,td]$ gives
+\[
+ e^{tz}\le\cosh(td)+(z/d)\sinh(td)
+ \le e^{(td)^2/2}+(z/d)\sinh(td)\quad (|z|\le d).
+\]
+The second bound follows termwise from $(2j)!\ge2^j j!$.
+Apply this with $z=D_i$ and multiply by $w=\exp(t\sum_{j<i}D_j)$. Taking expectations, the linear term contributes at most zero. Iteration gives an exponential moment at most $\exp(m(td)^2/2)$. Apply Markov's inequality with $t=x/(md^2)$.
+\end{proof}
+
+Suppose for contradiction that \eqref{eq:add} fails for stationary reversible chains. Along a sequence with $n\to\infty$ there are $P,\pi,m$ and events
+$E=\{C_m>n(1-e^{-m/n})+hn\}$ with $\Prb_\pi(E)=\exp(-o(n))$.
+Write $Q$ for the law conditioned on $E$. Any uniformly exponentially unlikely event has $Q$-probability $o(1)$. Define the deterministic numbers
+\[
+                 a_x=\Ex_Q\sum_{t=1}^m\one_{\{X_t=x\}}.
+\]
+For each fixed $u\ge1$ put $N_u(x,v)=\#\{1\le t\le m-u:X_t=x,\ X_{t+u}=v\}$. Then
+\[
+ \begin{aligned}
+ \sum_{x,v}|\Ex_Q N_u(x,v)-a_xP^u(x,v)|&=o(n),\\
+ \sum_{x,v}|\Ex_Q N_u(x,v)-a_vP^u(v,x)|&=o(n).
+ \end{aligned}
+\]
+For the first estimate let $f(x,v)$ be the sign of the difference inside the absolute value. This test is deterministic. The resulting sum is, up to the last $u$ terms of absolute value at most one, the conditional expectation of the sum of
+\[
+ f(X_t,X_{t+u})-\sum_y P^u(X_t,y)f(X_t,y).
+\]
+These are bounded by two, of conditional mean zero given $\F_t$ under the stationary law. Split into residue classes modulo $u$. Lemma~\ref{lem:tail} applied with both signs gives an exponentially small probability under $\Prb_\pi$ that the sum has absolute value greater than $\epsilon n$ for any fixed $\epsilon>0$. Since the absolute value is at most $2An$, the expectation under $Q$ is $o(n)$. Apply the same argument in reversed order, using stationary reversibility before conditioning. For the second estimate take the sign test with its arguments reversed.
+
+\begin{lemma}\label{lem:charge}
+Let $\rho,\beta>0$, $a\ge\rho$, $0\le d\le1/\rho$, $x>\beta$, $y\ge0$ and $xy\le(\rho\beta/2)^2$. For real $z$,
+\[
+                       z\le 3|z-ax|+2|z-dy|.
+\]
+\end{lemma}
+\begin{proof}
+The product bound gives $4y\le \rho^2\beta$, so $4dy\le ax$.
+Use $z\le 2(z-dy)+(ax-z)$ and bound each difference by its absolute value.
+\end{proof}
+
+Consider states with $\rho\le a_x\le1/\rho$. Restrict attention to ordered pairs of these states satisfying
+\[
+        P^u(x,v)>\beta,\qquad P^u(x,v)P^u(v,x)\le(\rho\beta/2)^2 .
+\]
+Under $Q$ the total expected number of occurrences of such pairs at lag $u$ is $o(n)$. Apply Lemma~\ref{lem:charge} with $a=a_x$, $d=a_v$, the two opposing transition probabilities and $z=\Ex_Q N_u(x,v)$, and sum the preceding estimates. The threshold may depend on the law.
+
+\section{Selecting a delay}
+
+Fix $0<\rho<1/4$ so small that $(8+5A)\rho<h$.
+Choose $B_0>4A/\rho$, an integer $R\ge 2A/\rho$, and
+$0<\eta<1$ with $\eta^\rho\le\rho$.
+Write $\lambda=1+\rho$ and $C=8A^2/(\rho\eta)$.
+We will take $\gamma>0$ sufficiently small in terms of these constants. Require $\gamma<1/8$ and $R\gamma\le\rho$.
+All exponential estimates may depend on these constants.
+
+\subsection{Frequent returns}
+Given a positive integer $K$, put
+\[
+ b(v)=\sum_{s=0}^K P^s(v,v),\qquad D=\{v:b(v)>B_0\}.
+\]
+Under $\Prb_\pi$, except with probability $\le\exp(-c n)$, at most $\rho n$ distinct members of $D$ occur by time $m$. Here $K$ may be an arbitrarily large constant independent of $n$.
+
+In a block of $K$ observations let $Y$ count the distinct members of $D$ visited there. At its first hit in this block each such state gives more than $B_0$ expected visits to itself in the following $K+1$ observations, counting the hit. The time interval used lies in this block and the next. The counted visits to different states are disjoint. By the Markov property at first hits,
+$\Ex_\pi[Y\mid\text{past before the block}]\le2K/B_0$.
+Pad to $\lceil An/K\rceil$ blocks, extending the chain as needed. Their conditional expectations sum to at most $2(An+K)/B_0$. For $n$ large this is at most $3\rho n/4$. Apply Lemma~\ref{lem:tail} to the conditionally centered counts with $d=K$ and $x=\rho n/4$.
+
+\subsection{A common time scale}
+
+\begin{lemma}\label{lem:scale}
+Let $D_i(v)\ge0$ on finite index sets with $n$ vertices $v$, let $w_i>0$, and suppose $\sum_i D_i(v)\le B$ for every $v$. If $nB<r\sum_i w_i$, then for some $i$ the number of vertices with $D_i(v)>w_i$ is at most $r$.
+\end{lemma}
+\begin{proof}
+Otherwise summing first over $v$ gives a total at least $r\sum_i w_i$, whereas summing first over $i$ gives at most $nB$.
+\end{proof}
+
+Take $K=2^J$, where $J$ is so large that
+\[
+                (\rho^2\gamma/2)\sum_{j=1}^J 1/j>4B_0 .
+\]
+The symmetric matrix $T=\operatorname{diag}(\sqrt{\pi})P\operatorname{diag}(1/\sqrt{\pi})$ is a Euclidean contraction, since all eigenvalues of a stochastic matrix have modulus at most one. Thus $P^{2s}(v,v)=T^{2s}(v,v)$, the squared norm of row $v$ of $T^s$, decreases weakly with $s$. Using the even times in $(2^{j-1},2^j]$, of which there are at least $2^j/4$, gives
+\[
+     \sum_{j=1}^J 2^j P^{2^j}(v,v)\le4B_0 \quad(v\notin D).
+\]
+Apply Lemma~\ref{lem:scale} to the summands, set to zero on $D$, with $w_j=\rho\gamma/(2j)$ and $r=\rho n$. For some $1\le j\le J$, all but at most $\rho n$ vertices outside $D$ satisfy $P^\ell(v,v)\le \rho\beta/2$, where
+\[
+              \ell=2^j,\qquad \beta=\gamma/(j\ell),\qquad L=R\ell .
+\]
+Retain in $S$ the vertices outside $D$ meeting this inequality and $\rho\le a_v\le 1/\rho$. This set is deterministic. For $x,v\in S$ and $u\ge\ell$,
+\[
+  P^u(x,v)P^u(v,x)=T^u(x,v)^2
+       \le P^\ell(x,x)P^\ell(v,v)\le(\rho\beta/2)^2 .
+\]
+Split $T^u$ into the factors at times $\ell/2$, $u-\ell$, $\ell/2$ and apply Cauchy–Schwarz and contraction. By Lemma~\ref{lem:charge} and the reversal estimates, the expected number under $Q$ of pairs of observations from $S$ separated by $\ell\le u\le L$ with transition probability greater than $\beta$ is $o(n)$. Indeed $L\le R2^J$ is bounded independently of $n$.
+
+The expected number under $Q$ of distinct states visited outside $S$ is at most $(3+A)\rho n+o(n)$. The set $D$ costs at most $\rho n+o(n)$ by the block estimate, and the diagonal test excludes at most $\rho n$ more. States with $a_v<\rho$ account for at most $\rho n$ expected visits, and there are at most $A\rho n$ states with $a_v>1/\rho$ since $\sum_v a_v=m$.
+
+\section{Predicting discoveries}
+
+For observation $t$ take the first index $s_t$ in
+$[\max(1,t-L),t-\ell]$ for which $X_{s_t}\in S$.
+If no such index exists, including when $t\le\ell$, set
+$s_t=\max(0,t-\ell)$ and declare the prediction absent.
+Use the trivial $\F_0$. These bounded stopping times are nondecreasing. Indeed the two window endpoints increase, and no success strictly before the first eligible success can enter a later window. Even in the absence of a success the decision is known by the right endpoint.
+
+For $v\in S$, when there is a prediction, use
+$p_t(v)=P^{t-s_t}(X_{s_t},v)$ if this value is at most $\beta$.
+In all other cases, including $v\notin S$, put $p_t(v)=0$.
+The vector is $\F_{s_t}$-measurable and has total at most one.
+Let $U_t(v)$ indicate no hit through time $t$, with $U_0(v)=1$, and let $B_t(v)=U_{s_t}(v)$. Write $U_{t-1}(v)-U_t(v)=Y_t(v)+J_t(v)$, where $Y_t(v)$ counts the discovery when a prediction is made for $v$ without truncation and $J_t(v)$ counts all other discoveries. By the Markov property
+\begin{equation}\label{eq:predict}
+  \Ex_\pi[Y_t(v)\mid\F_{s_t}]\le p_t(v)B_t(v).
+\end{equation}
+Indeed a first hit at $t$ requires survival through $s_t$. The conditional expectation here and in the concentration argument is under the original law.
+
+Define the loss
+\[
+ \mathcal L=\sum_{v,t}\big[J_t(v)+p_t(v)(B_t(v)-U_{t-1}(v))\big].
+\]
+Then
+\begin{equation}\label{eq:loss}
+ \Ex_Q\mathcal L\le(3+A)\rho n+\ell+m/R+nL\beta+o(n).
+\end{equation}
+For $J_t$ the preceding section accounts for discoveries outside $S$ and those discarded by truncation. List visits to $S$ without a prediction. After the first such time $i$, none can occur between $i+\ell$ and $i+L$ inclusive. Group the first $\ell$ positions starting at $i$ and repeat with the next listed time. Group starts differ by more than $L$, giving at most $\ell+m/R$ such visits. Finally a state first hit at time $i$ contributes to the second term of the loss only when $s_t<i<t$, at most $L$ times.
+
+\section{A deterministic comparison}
+
+For the moment take any arrays satisfying
+\[
+\begin{gathered}
+ U_0(v)=1,\qquad 0\le U_t(v)\le1,\qquad
+ B_t(v)\ge U_{t-1}(v), \\
+ J_t(v)=U_{t-1}(v)-U_t(v)-Y_t(v)\ge0,\qquad
+ 0\le p_t(v)\le\beta,\qquad \sum_v p_t(v)\le1 .
+\end{gathered}
+\]
+All sums and products over time run from $1$ to $m$ unless otherwise indicated. For $\lambda\ge1$, $\beta,\eta>0$ and $\lambda\beta<1$ put
+\begin{align*}
+ Z_t(v)&=\prod_{i\le t}(1-p_i(v)),&
+ W(v)&=\prod_{i\le m}(1-\lambda p_i(v)),\\
+ H_t(v)&=\frac{\one_{\{Z_{t-1}(v)>\eta\}}}{Z_t(v)},&
+ M(v)&=\sum_t H_t(v)(Y_t(v)-p_t(v)B_t(v)).
+\end{align*}
+The empty product is one. Suppress $v$ for a single coordinate.
+
+\begin{lemma}\label{lem:power}
+For $\lambda\ge1$ and $0\le p_t<1/\lambda$, one has $0<W\le Z_m^\lambda$.
+\end{lemma}
+\begin{proof}
+Use $1-\lambda p_t\le(1-p_t)^\lambda$ by convexity and multiply.
+\end{proof}
+
+\begin{lemma}\label{lem:survival}
+On a single coordinate, assuming only $0\le p_t<1/\lambda$ for the probabilities,
+\[
+ W\le U_m+\eta^{\lambda-1}
+       +\sum_t[J_t+p_t(B_t-U_{t-1})]+WM .
+\]
+\end{lemma}
+\begin{proof}
+Stop at the first $\tau$ with $Z_\tau\le\eta$, or at $m$ if there is none, allowing $\tau=0$ if $\eta\ge1$. The identity
+\[
+ \frac{U_{t-1}}{Z_{t-1}}-\frac{U_t}{Z_t}
+ =\frac{Y_t-p_tB_t+J_t+p_t(B_t-U_{t-1})}{Z_t}
+\]
+telescopes through $\tau$. Multiply by $W$. By Lemma~\ref{lem:power},
+$W\le Z_m^\lambda\le Z_t\le1$, so each loss has coefficient at most one. The signed terms give exactly $WM$. The terminal term
+$WU_\tau/Z_\tau$ is at most $U_m$ if $\tau=m$ and at most
+$Z_\tau^{\lambda-1}\le\eta^{\lambda-1}$ otherwise.
+\end{proof}
+
+\begin{lemma}\label{lem:profile}
+For $\lambda\ge0$ and $\lambda\beta<1$ the time and coordinate bounds on $p$ give
+\[
+             \Phi:=n\exp\left(-\frac{\lambda m}{n(1-\lambda\beta)}\right)
+             \le\sum_v W(v).
+\]
+\end{lemma}
+\begin{proof}
+Put $d=\lambda/(1-\lambda\beta)$. For $0\le p\le\beta$,
+$e^{dp}\ge1+dp\ge1/(1-\lambda p)$.
+Thus $W(v)\ge e^{x_v}$ with $x_v=-d\sum_t p_t(v)$ and $\sum_v x_v\ge-dm$. Sum the tangent bound $e^{x_v}\ge(1+x_v-z)e^z$ at $z=-dm/n$.
+\end{proof}
+
+\subsection{Testing a product by a sparse subproduct}
+The weight $W$ uses all times. On a random path it may depend on all the discoveries in $M$. For a subset $I$ of times put
+\[
+            w_I(v)=\prod_{i\in I}(1-p_i(v)/\beta).
+\]
+Write $\langle w,M\rangle=\sum_v w(v)M(v)$.
+
+\begin{lemma}\label{lem:thin}
+Let $f_i$ and $M$ be arbitrary real vectors indexed by $V$, let $0\le q\le1$ and $c\in\mathbb R$. There is a subset $I$ of the $m$ indices such that, with products taken coordinatewise,
+\[
+ \left\langle\prod_{i=1}^m (1-q+qf_i), M\right\rangle-cqm
+ \le\left\langle\prod_{i\in I}f_i,M\right\rangle-c|I|.
+\]
+\end{lemma}
+\begin{proof}
+The left side is the mean of the right side when each index is retained independently with probability $q$. Explicitly, conditioning on the first decision expresses the left side as a convex combination. Excluding that index leaves the same expression on the remaining factors. Including it multiplies $M$ coordinatewise by its factor and subtracts $c$. Take the larger value and continue until no decision remains.
+\end{proof}
+
+\begin{lemma}\label{lem:test}
+Let $\lambda\ge0$, $\beta>0$, $\lambda\beta<1$ and $0\le p_t(v)\le\beta$.
+Take any $M$ satisfying $\langle w,M\rangle\le K_0$ for every $w\in[0,1]^V$.
+If $r\ge0$, $c>0$ and
+\[
+             \langle W,M\rangle>r+c\lambda\beta m,
+\]
+there is an $I$ with $|I|\le K_0/c$ and $\langle w_I,M\rangle>r$.
+\end{lemma}
+\begin{proof}
+Take $q=\lambda\beta$, $f_i=1-p_i/\beta$ in Lemma~\ref{lem:thin}.
+It yields $\langle w_I,M\rangle>r+c|I|$. Each factor lies in $[0,1]^V$, so the left side is at most $K_0$.
+\end{proof}
+
+\begin{theorem}\label{thm:certificate}
+For the arrays and parameters of this section, take $r\ge0$ and $c>0$. Assume $\langle w,M\rangle\le K_0$ for every $w\in[0,1]^V$. If
+\[
+        \sum_v U_m(v)+n\eta^{\lambda-1}+\mathcal L+r+c\lambda\beta m<\Phi,
+\]
+there exists a subset $I$ of at most $K_0/c$ times with $\langle w_I,M\rangle>r$.
+\end{theorem}
+\begin{proof}
+Sum Lemma~\ref{lem:survival} and use Lemma~\ref{lem:profile} to get
+$\langle W,M\rangle>r+c\lambda\beta m$. Apply Lemma~\ref{lem:test}.
+\end{proof}
+
+\section{Controlling all tests}
+
+Return to the random walk and the parameters of Section~3.
+Here $H_t(v)\le 2/\eta$, since $\beta<1/2$. The stopping times $s_t$ are nondecreasing, so $H_t(v)$ is $\F_{s_t}$-measurable. For every fixed $w\in[0,1]^V$ write $\langle w,M\rangle$ as a sum of increments indexed by $t$. Their absolute values are bounded by $2/\eta$, since there is at most one discovery and the predicted mass is at most one. Thus $K_0=2An/\eta$ works in Theorem~\ref{thm:certificate}. By \eqref{eq:predict}, each increment has nonpositive conditional expectation under $\Prb_\pi$ given $\F_{s_t}$, hence also given $\F_{\max(0,t-L)}$. In each residue class modulo $L$ there are at most $2An/L$ increments when $n\ge L$. Use Lemma~\ref{lem:tail} with threshold $\rho n/(2L)$ in each nonempty class and take a union bound to obtain
+\begin{equation}\label{eq:test}
+ \Prb_\pi(\langle w,M\rangle>\rho n/2)
+ \le L\exp\bigl(-\rho^2\eta^2 n/(64AL)\bigr).
+\end{equation}
+
+Take $r=\rho n/2$ and $c=\rho/(4A\beta)$. Then
+$r+c\lambda\beta m\le\rho n$ and $K_0/c=C\beta n$. Since
+$\sum_v U_m(v)=n-C_m$ and $\eta^\rho\le\rho$, the event
+\begin{equation}\label{eq:exception}
+          n-C_m+\mathcal L+2\rho n<\Phi
+\end{equation}
+forces a test $w_I$ with score greater than $\rho n/2$, where $|I|\le k=\lfloor C\beta n\rfloor$.
+
+The possible vectors $p_t$ form a deterministic family of size at most $d=1+nL$ including zero. A nonzero prediction uses only a state and a lag, since both $S$ and the truncation rule are fixed before the walk. Products commute. Counting multisets of size at most $k$, there are at most
+\[
+ \binom{d+k}{k}\le
+ \exp\left(C\beta n\log\left(e\left(1+\frac{2L}{C\beta}\right)\right)\right)
+\]
+possible tests. For $k>0$, use $k!\ge(k/e)^k$ and monotonicity in $k$ of $k\log(e(1+d/k))$. For $k=0$ there is only the empty product.
+After multiplication by $L/n$, the exponent on the right becomes
+\[
+ \frac{CR\gamma}{j}\log\left(e\left(1+\frac{2Rj4^j}{C\gamma}\right)\right)
+       =O_{C,R}\bigl(\gamma\log(1/\gamma)\bigr)
+\]
+uniformly for $j\ge1$, since $(\log j)/j$ is bounded. Hence we can choose $\gamma$ before $J$ so this expression is below $\rho^2\eta^2/(128 A)$. Apply \eqref{eq:test} to the entire deterministic family. As $L\le R2^J$, the event \eqref{eq:exception} has exponentially small probability under $\Prb_\pi$ and probability $o(1)$ under $Q$.
+
+Since $\Phi\le n$ and the left side of \eqref{eq:exception} is nonnegative, taking expectations gives
+\[
+ \Ex_Q C_m\le n-\Phi+2\rho n+\Ex_Q\mathcal L+o(n).
+\]
+Here $L\beta\le\rho$, $m/R\le\rho n/2$, and $\ell\le\rho n$ for large $n$.
+Also $\lambda/(1-\lambda\beta)-1\le4\rho$, using $\beta\le\rho/2$.
+By \eqref{eq:loss} and the mean value theorem,
+\[
+ \Ex_Q C_m\le n(1-e^{-m/n})+(8+5A)\rho n+o(n).
+\]
+This contradicts the definition of $Q$. Thus \eqref{eq:add} holds, proving the main theorem.
+
+\section{Sharpness and initial states}
+
+For the matrix with every entry $1/n$ and a uniform start, $\Ex C_m=n(1-(1-1/n)^m)$. The indicators of missing two different states have nonpositive covariance since $(1-2/n)^m\le(1-1/n)^{2m}$ for $n\ge2$. Thus $\operatorname{Var} C_m\le n$ and $C_m/n$ tends in probability to $1-e^{-a}$ when $m/n\to a$. At $m=n$ the probability of visiting every state is $n!/n^n\ge e^{-n}$. For $(1+\epsilon)(1-e^{-1})<1$ this shows that the exponential order cannot be improved uniformly.
+
+For general reversible chains the fixed-start conclusion holds when $\log(1/\pi_x)=o(n)$. At exponential scales it can fail. On $\{1,\ldots,n\}$ propose independent steps to the right with probability $19/20$ and to the left otherwise. Hold at a boundary for a step that would leave the interval. Detailed balance holds with $\pi_i$ proportional to $19^{i-1}$. Start at $1$. Until reaching $n$, the position dominates $1$ plus the sum of the proposed increments. By the law of large numbers the maximum by observation $n$ is at least $0.8n$ with probability tending to one. All intervening states have been visited. This violates the profile bound for $\epsilon=1/10$.
+
+\section*{Formal scope}
+
+The Lean statements cover the numbered finite results, including the bounded differences estimate, the scalar flow inequality, the common scale selection, and the deterministic comparison with a sparse test. The main theorem is a manuscript result. Constructing the predictions, applying conditional reversal and matrix estimates, controlling the error terms, counting the tests, passing to asymptotics and establishing the boundary examples are outside the formal statements.
+
+\begin{thebibliography}{9}
+\bibitem{A88} D. J. Aldous,
+\emph{Lower bounds for covering times for reversible Markov chains and random walks on graphs},
+Technical Report 145, Department of Statistics, University of California, Berkeley, 1988.
+\href{https://digicoll.lib.berkeley.edu/record/85748/files/145.pdf}{Berkeley Digital Collections}.
+
+\bibitem{A} D. J. Aldous,
+\emph{The random walk construction of uniform spanning trees and uniform labelled trees},
+SIAM J. Discrete Math. \textbf{3} (1990), 450–465. \doi{10.1137/0403039}.
+
+\bibitem{AF} D. Aldous and J. A. Fill,
+\emph{Reversible Markov chains and random walks on graphs}, unfinished monograph, 2002, recompiled 2014.
+\href{https://www.stat.berkeley.edu/users/aldous/RWG/book.pdf}{Author's edition}.
+
+\bibitem{BGM} I. Benjamini, O. Gurel-Gurevich and B. Morris,
+\emph{Linear cover time is exponentially unlikely},
+Probab. Theory Related Fields \textbf{155} (2013), 451–461.
+\doi{10.1007/s00440-011-0403-2}.
+
+\bibitem{DK} Q. Dubroff and J. Kahn,
+\emph{Linear cover time is exponentially unlikely},
+Ann. Probab. \textbf{53} (2025), 1–22. \doi{10.1214/24-AOP1699}.
+Numbering follows \href{https://arxiv.org/abs/2109.01237v2}{arXiv:2109.01237v2}.
+\end{thebibliography}
+\end{document}
