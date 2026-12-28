@@ -124,6 +124,25 @@ theorem tidy {X : Type} [MetricSpace X] (h : ∀ p : X, Bound p 3) (s F : Set X)
 
 theorem ordinary (X : Type) [MetricSpace X] (h : ∀ p : X, Bound p 3) : Admits X 3 := by sorry
 
+theorem reaches {X : Type} [MetricSpace X] [ConnectedSpace X] (p : X) (A : Set X)
+    (thin : (frontier A).Finite) (inCl : p ∈ closure A) (away : p ∉ A) :
+    ∃ U ∈ 𝓝 p, ∀ W ∈ 𝓝 p, W ⊆ U → (frontier W ∩ A).Nonempty := by sorry
+
+theorem directions {X : Type} [MetricSpace X] [ConnectedSpace X] (p : X)
+    (A B C : Set X) (fa : (frontier A).Finite) (fb : (frontier B).Finite)
+    (fc : (frontier C).Finite) (ab : Disjoint A B) (ac : Disjoint A C)
+    (bc : Disjoint B C) (cl : p ∈ closure A ∩ closure B ∩ closure C)
+    (out : p ∉ A ∪ B ∪ C) : ¬ Bound p 2 := by sorry
+
+theorem collar {X : Type} [MetricSpace X] [ConnectedSpace X] (P C : Set X) (p : X)
+    (regular : closure (interior C) = C) (cc : IsConnected C) (fin : (frontier C).Finite)
+    (port : p ∈ frontier C) (fine : ∀ U ∈ 𝓝 p, ∃ W ∈ 𝓝 p, W ⊆ U ∧
+      frontier W ⊆ P ∧ (frontier W).encard ≤ 2) (O : Set X) (o : O ∈ 𝓝 p) :
+    ∃ q ∈ P, q ≠ p ∧ q ∈ interior C ∧ ∃ A B : Set X,
+      IsClosed A ∧ IsClosed B ∧ IsConnected A ∧ IsConnected B ∧
+      A ⊆ O ∧ A ∪ B = C ∧ A ∩ B = {q} ∧
+      frontier A = {p,q} ∧ frontier B = (frontier C \ {p}) ∪ {q} := by sorry
+
 theorem posimodular {V E : Type} [Fintype E] (e : E → V × V) (S T : Set V) :
     width e (S \ T) + width e (T \ S) ≤ width e S + width e T := by sorry
 
