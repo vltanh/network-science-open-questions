@@ -176,4 +176,21 @@ theorem assemble {T H Q F W C δ ε L : ℝ} (hH : 0 ≤ H) (hL : 0 < L)
     (hd : δ + C ≤ Q * (1/2-ε)) :
     δ * (T + H) ≤ F + Q * H * (1 - H/L^2) := by sorry
 
+theorem transfer {N : ℕ} {r L a : ℝ} (hr : 0 < r) (hu : r < 1)
+    (hl : 0 ≤ L) (ha : 0 ≤ a) :
+    (∀ f : ℕ → ℝ, a * volume N r (fun i => (f i)^2) ≤ power N r f 0) ↔
+      ∀ (f g : ℕ → ℝ) (z : ℝ), total N r L f g z = 0 →
+        a * total N r L (fun i => (f i)^2) (fun i => (g i)^2) (z^2) ≤
+          power N r f z + power N r g z := by sorry
+
+theorem hubParameters {d x A L : ℝ} (hd : 1 ≤ d) (hx : 0 < x)
+    (hg : 2*x + 1 ≤ d) (ha : 1 ≤ A) (hl : (8*d)^2 * d * A < L) :
+    let t := 8*d
+    let D := t*L
+    let C := 2*t^2*x*A
+    let W := 2*D*d*A
+    W ≤ 2 * (1/t) * L^2 ∧
+    (t-1)*(L-1) ≤ D-C ∧ D-C ≤ L^2-1 ∧
+    D*x/d + C ≤ (t-2)*L * (1/2-1/t) := by sorry
+
 end FiniteCheegerChallenge
