@@ -1,0 +1,451 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[unicode,hidelinks,pdftitle={Tree words and first entrances on complete bipartite graphs}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\setlength{\emergencystretch}{1.4em}
+
+\title[Tree words and first entrances]{Tree words and first entrances\\ on complete bipartite graphs}
+\date{}
+\subjclass[2020]{Primary 05C05. Secondary 05C30, 05C81, 60J10}
+\keywords{Spanning tree, bipartite graph, random walk, first entrance, Pr\"ufer code}
+
+\begin{document}
+\raggedbottom
+\begin{abstract}
+Aldous asks how the discovery process of a random walk on a complete
+bipartite graph corresponds to a simple enumeration of its spanning
+trees. Given the tree in the form of two words, mark a uniform vertex
+independently on each side. A reversible update using a fresh pair of letters produces
+the next discovery, including the choice of parent and the branch of
+Aldous's algorithm. Uniform words give the walk law. Fixing the words
+samples the discoveries conditionally on the tree. The proof counts
+input choices for each labelled history and each final marking.
+\end{abstract}
+
+\maketitle
+
+\section{The enumeration question}
+
+A simple random walk on $K_{m,n}$ starts at a vertex $r$. Each time the walk reaches a
+new vertex it records the edge of arrival. Aldous
+\cite[pp.~451, 453, 454]{A} asks whether his Algorithm~4 for the resulting
+tree corresponds to a simple enumeration. The tree admits a classical
+Pr\"ufer code with one word on each side. How can the code produce the
+discovery order and the choices made during growth?
+
+The construction below reads the code as a parent map and maintains two
+marks. At each discovery a single random pair suffices. For a given
+tree it generates precisely the conditional law of the labelled growth
+history. In particular it distinguishes an immediate discovery from a
+later discovery with the very same parent. Theorem~\ref{thm:transport}
+gives the local bijection. Theorems~\ref{thm:enumeration}
+and~\ref{thm:transcript} connect the words to entire histories.
+
+Knuth \cite{K} enumerates trees with restrictions on parent colors.
+The version of leaf deletion used here is the one described by
+Moon \cite[\S\S2.3, 2.4]{M}. Fredes and Marckert \cite{F} give a
+combinatorial proof of the general first-entrance law by decomposing
+covering paths. Zheng \cite[Theorem~6.2 and \S8]{Z} gives the
+probability of a discovery order conditional on the tree for finite
+irreducible chains, and discusses bijective proofs and conditional
+sampling. Our argument concerns complete bipartite graphs and acts
+directly on the compressed discoveries.
+
+\section{The branches of the walk}
+
+Use $A$ for the side of the current vertex $x$, and $B$ for the other
+side. The names switch when the walk discovers a vertex of $B$. Write
+\[
+ m=|A|,\quad n=|B|,\quad i=|S\cap A|,\quad j=|S\cap B|,
+ \quad D=mn-ij,
+\]
+where $S$ is the covered set. Assume both sides nonempty. Then $D>0$
+until coverage. A step of the discovery process records a triple
+$e=(k,z,y)$ of branch, parent and previously unseen child. The branches
+are those of Algorithm~4. In (a) the first step from $x$ discovers
+$y\in B$. In (b) a later step discovers $y\in B$. In (c) the discovery
+is in $A$.
+
+\begin{lemma}\label{thm:walk}
+For rational $m,n,i,j,\alpha,\beta,\gamma$ with $n>0$ and $D>0$, the first-step equations
+\[
+ n\alpha=n-j,\qquad mn\beta=ij(\alpha+\beta),\qquad
+ mn\gamma=j(m-i)+ij\gamma
+\]
+are equivalent to
+\[
+ (\alpha,\beta,\gamma)=
+ \frac{1}{nD}\big((n-j)D,\ ij(n-j),\ jn(m-i)\big),
+ \qquad \alpha+\beta+\gamma=1.
+\]
+\end{lemma}
+
+\begin{proof}
+The second and third equations give $D\beta=ij\alpha$ and $D\gamma=j(m-i)$.
+Substitution gives the stated vector. Its numerators sum to $nD$,
+and it satisfies the equations.
+\end{proof}
+
+For the walk, $\alpha,\beta,\gamma$ are the branch probabilities.
+An old step into $B$ followed by a step into old $A$ has probability
+$ij/(mn)$ and restarts the calculation from a uniform old vertex of
+$A$. An old step into $B$ followed by a new vertex of $A$ has
+probability $j(m-i)/(mn)$. These alternatives give the equations.
+Each available new label is uniform within its side. In (b) and (c)
+the last old label is uniform on the required side, independently of
+the new one, since each step chooses a uniform opposite label.
+
+On page 454 of \cite{A}, branch (c) is printed with probability
+$j(n-j)/D$. The walk gives $j(m-i)/D$. For example, on $K_{2,1}$
+start at the lone vertex and discover a vertex of the larger side.
+Then $(m,n,i,j)=(2,1,1,1)$ and all printed probabilities vanish.
+The walk requires (c) with probability one. Throughout, Algorithm~4
+means its walk interpretation.
+
+\section{Marked forests}
+
+A residual forest has a map $p$ fixing each vertex of $S$, assigning
+to each other vertex a parent on the opposite side, and leading from
+every vertex to $S$. Let $\rho(v)$ be the first vertex of $S$ on
+the parent path from $v$, possibly $v$ itself. For $v\notin S$ write
+$g(v)$ for the vertex immediately before $\rho(v)$.
+
+At $x\in S\cap A$, take marks $(a,b)\in A\times B$ satisfying either
+\[
+ \rho(a)=x,\quad \rho(b)\in B
+ \qquad\text{or}\qquad
+ \rho(b)=x,\quad \rho(a)\in A.
+\]
+In the first case the selected mark is $a$, and in the second it
+is $b$. Denote the set of such states $(p,a,b)$ by $\calC(S,x)$.
+
+\begin{lemma}\label{thm:endpoints}
+For $S=\{r\}$ the states at $r$ are all trees oriented toward $r$
+with arbitrary marks in $A\times B$. For $S=V$ the states at $x$
+have $p$ the identity, $a=x$ and arbitrary $b\in B$.
+\end{lemma}
+
+\begin{proof}
+For a single root, every path ends at $r$ and the second mark
+condition holds. At coverage every vertex is its own root and the
+first condition reduces to $a=x$.
+\end{proof}
+
+An ordered pair $(a,b)$ on opposite sides is \emph{ready} if it
+permits a discovery from some root on the side of $a$. In the
+orientation $(a,b)\in A\times B$ the test is
+\[
+ \rho(a)\in A,\qquad a\notin S\ \text{or}\ \rho(b)\in A.
+\]
+Indeed the selected mark $h$ is $b$ if $\rho(b)\in A$ and $a$
+otherwise. Under the test $h$ is outside $S$. The discovery adds
+$y=g(h)$ from $z=\rho(h)$. Set $p(y)=y$, include $y$ in $S$, and
+present the marks in the order $(b,a)$ at $y$. The same rule with
+$A$ and $B$ exchanged applies to a pair in $B\times A$.
+
+\section{One discovery}
+
+Draw $(u,v)$ in
+\[
+ \calD(S,x)=(A\times B)\setminus((S\cap A)\times(S\cap B)).
+\]
+Its size is $D$. The following rules specify a ready pair, its branch
+and an unused symbol called the spare. Use the ready pair for the
+discovery just described.
+
+\begin{enumerate}
+\item If $(a,b)$ is ready, use it in (a) with spare $(u,v)$.
+\item Otherwise $a=x$ and $\rho(b)\in B$.
+If $b\in S$ and $\rho(u)\in A$, keep $b$ as spare.
+Use $(u,v)$ in (b) if it is ready. If it is not ready, use $(v,u)$
+in (c).
+\item In the remaining case use $(b,u)$ in (c) with spare $v$.
+\end{enumerate}
+
+Let $\calE(S,x)$ consist of the triples with the following allowed
+labels. The last column gives the spare alphabet $\calS_e$.
+\[
+\begin{array}{c|ccc}
+ k & z & y & \calS_e\\ \hline
+ \text{(a)} & x & B\setminus S & \calD(S,x)\\
+ \text{(b)} & A\cap S & B\setminus S & B\cap S\\
+ \text{(c)} & B\cap S & A\setminus S & B
+\end{array}
+\]
+A row with empty spare alphabet contributes no outcomes.
+
+\begin{theorem}\label{thm:transport}
+The update is a bijection
+\[
+ \calC(S,x)\times\calD(S,x)
+ \ \longrightarrow\
+ \coprod_{e=(k,z,y)\in\calE(S,x)}
+       \calC(S\cup\{y\},y)\times\calS_e .
+\]
+The original parent of $y$ is $z$. Only its parent entry is changed.
+\end{theorem}
+
+\begin{proof}
+First fix $p(y)=z\in S$ and a new child $y$. Orient the sides
+temporarily so that $z\in A$. Passing to the new forest changes
+$\rho$ to $\rho'$ by redirecting the descendants of $y$, including
+$y$, from $z$ to $y$. This is exactly the set of vertices with
+$g(v)=y$. A ready pair $(a,b)$ discovers $y$ if and only if
+$(b,a)$ satisfies the mark conditions at $y$.
+
+To see the equivalence, suppose first that only $a$ is redirected.
+The condition in either direction is $\rho(b)\in B$, so $a$ is
+selected. If only $b$ is redirected it is $\rho(a)\in A$, so $b$ is
+selected. If both are redirected, both original roots are $z$ and
+the selected mark is $b$. At $y$ both new roots equal $y$, which
+satisfies the second condition in the new orientation. If neither
+is redirected, neither condition can hold at $y$. Thus one can
+restore the forest by setting $p(y)=z$ and recover the ready pair
+by reversing the order of the output marks.
+
+Return to the orientation $x\in A$. For a ready initial pair the
+parent must be $x$, and the spare gives the entire draw. Otherwise
+the selected mark is covered, forcing $a=x$ and $\rho(b)\in B$.
+In rule 2 a failure of readiness means $u\in S$ and $\rho(v)\in B$.
+Since the draw lies in $\calD(S,x)$, $v\notin S$ and $(v,u)$ is
+ready. In rule 3 either $b\notin S$ or $\rho(u)\in B$, giving
+readiness of $(b,u)$.
+
+For (b), a recovered ready pair $(u,v)$ and spare $w$ give
+$b=w$ and draw $(u,v)$. Readiness implies at least one of $u,v$
+is unseen. This is rule 2, even when $z=x$.
+For (c), write the recovered ready pair as $(t,u)\in B\times A$
+and the spare as $w\in B$. Use
+\[
+ (b,\text{draw})=
+ \begin{cases}
+ (w,(u,t)) & u,w\in S,\\
+ (t,(u,w)) & \text{otherwise}.
+ \end{cases}
+\]
+In the first case $\rho(u)=u\in A$ forces $t\notin S$ by readiness,
+and $\rho(t)\in B$. This is precisely the second outcome of rule 2.
+In the other case the draw is allowed, and if $t\in S$, readiness
+forces $\rho(u)\in B$. This gives rule 3. The inverses recover every
+input in their respective cases.
+\end{proof}
+
+\begin{corollary}\label{thm:multiplicity}
+For any triple $e$ in the table and any prescribed marked state
+after that discovery, exactly $|\calS_e|$ inputs give both.
+\end{corollary}
+
+\begin{proof}
+In Theorem~\ref{thm:transport} the spare is the only free coordinate
+once the triple and next state are fixed.
+\end{proof}
+
+\begin{lemma}\label{thm:mass}
+The spare counts summed by branch are $(n-j)D$, $ij(n-j)$ and
+$jn(m-i)$, respectively. Their total is $nD$.
+\end{lemma}
+
+\begin{proof}
+Multiply the numbers of allowed parents, children and spares within
+each row. The first two products sum to $(n-j)mn$. Adding the last
+gives $n(mn-ij)$.
+\end{proof}
+
+\newpage
+\section{Uniformity along labelled histories}
+
+Write $d(y)$ for the degree in the complete bipartite graph. Put
+\[
+ W(S)=\prod_{y\notin S}d(y).
+\]
+
+\begin{theorem}\label{thm:completion}
+At every $x\in S$ one has $|\calC(S,x)|=d(x)W(S)$.
+\end{theorem}
+
+\begin{proof}
+At coverage this is Lemma~\ref{thm:endpoints}. Proceed by induction
+on the number of uncovered vertices. Each marked state space on the
+right of Theorem~\ref{thm:transport} has size
+$d(y)W(S\cup\{y\})=W(S)$ by induction. Lemma~\ref{thm:mass}
+therefore gives $|\calC(S,x)|D=W(S)nD$. Cancel $D>0$.
+\end{proof}
+
+\begin{corollary}\label{thm:kernel}
+Before coverage the input size is $W(S)nD>0$. For any triple $e$
+in the table the next state space has size $W(S)$, and $W(S)|\calS_e|$
+inputs produce $e$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:completion} gives the first two counts. Restrict
+the bijection in Theorem~\ref{thm:transport} to the chosen triple.
+Each next state pairs with every spare for this triple.
+\end{proof}
+
+Start with a uniform marked state and at each step draw independently
+and uniformly from the current $\calD(S,x)$. Given any positive
+probability history, the state is uniform on its current space.
+Indeed, this holds initially. For the induction step every next
+state has the same number of preimages for a fixed triple. Thus the
+conditional probability of that triple is $|\calS_e|/(nD)$ and
+conditioning on it preserves uniformity.
+
+Summing over triples gives the branch probabilities of
+Lemma~\ref{thm:walk}, with uniform parent when the branch calls for
+one and uniform unseen child in its side. This is precisely the
+labelled version of Algorithm~4. To recover its rank labels, replace
+each vertex by its rank of discovery within its side. The transition
+probabilities do not depend on the names of unseen vertices. Thus
+the labels can equivalently be assigned by independent uniform
+permutations within sides, choosing the root side initially with
+probability proportional to its size. A fixed starting label instead
+fixes the first entry of its side's permutation.
+
+\section{From words to a prescribed tree}
+
+Fix $r\in A$ and any linear order on the vertices. Use a word
+in $A^{n-1}$ followed by a fixed letter $r$, and another in
+$B^{m-1}$. To encode a tree, orient it toward $r$. Repeatedly remove
+the least remaining nonroot without children and write its parent at
+the end of the word on the parent's side. The final removal writes $r$.
+
+\newpage
+\begin{theorem}\label{thm:enumeration}
+The encoding is a bijection from the trees rooted at $r$ onto the
+indicated word pairs. There are $m^{n-1}n^{m-1}$ trees.
+\end{theorem}
+
+\begin{proof}
+At each nonempty stage the remaining nonroots are closed under
+taking a parent other than $r$. At least one has parent $r$,
+so the image under the parent map omits a remaining nonroot.
+The least such vertex is a leaf and its removal preserves closure.
+Every vertex of $B$ writes a letter of $A$, and every vertex of
+$A\setminus\{r\}$ writes one of $B$. The last vertex necessarily
+has parent $r$.
+
+The set of letters in the unconsumed words is the image of the
+remaining nonroots. Hence the decoder takes the least remaining
+nonroot absent from both words and consumes the first letter in the
+opposite word as its parent. Repeating this recovers every encoded
+tree, proving injectivity.
+
+By Lemma~\ref{thm:endpoints} and Theorem~\ref{thm:completion} the
+number of trees times $mn$ equals
+\[
+ |\calC(\{r\},r)|=\prod_{v\in V}d(v)=n^m m^n.
+\]
+Division gives the stated count, which is the size of the set of
+word pairs. Thus every pair decodes.
+\end{proof}
+
+In particular the tree code has no random inputs when one side
+is a singleton. In that case the choices in the discovery history
+still have the walk law.
+
+\section{The transcript count}
+
+A legal transcript $L=(e_1,\ldots,e_h)$ takes $(S,x)$ to some
+$(S_h,x_h)$ by using successive triples in the table. Write
+$\calD_i$ and $\calS_i$ for the corresponding draw and spare
+alphabets. Empty spare alphabets are allowed in this definition.
+Given a final state $f=(q,a,b)$, define $R(L,q)$ by starting with
+$q$ and restoring each recorded parent $p(y)=z$ in reverse order.
+
+\begin{theorem}\label{thm:transcript}
+Fix a legal transcript and a final state in $\calC(S_h,x_h)$.
+Give each initial state $(p,a_0,b_0)$ and sequence of draws weight
+$w(p)$ for any function $w$ from parent maps to nonnegative integers.
+The total weight producing that transcript and final state is
+\[
+ \left(\prod_{\ell=1}^{h}|\calS_\ell|\right)w\big(R(L,q)\big).
+\]
+\end{theorem}
+
+\begin{proof}
+For the empty transcript the weight is $w(q)$. If the first triple is
+$(k,z,y)$, fix a state immediately after it with parent map $p'$.
+By Theorem~\ref{thm:transport} all predecessors have the same
+parent map, obtained by setting $p'(y)=z$. By
+Corollary~\ref{thm:multiplicity} the weight passed to this state
+is the weight of that restored map times $|\calS_1|$. This depends
+only on $p'$. Apply the induction hypothesis to the remaining
+transcript with this weight.
+\end{proof}
+
+\newpage
+With uniform initial states and fresh uniform draws, the probability
+of the transcript and the specified final state is
+\[
+ \frac{\prod_\ell|\calS_\ell|}
+      {|\calC(S,x)|\prod_\ell|\calD_\ell|}.
+\]
+Although the draw sizes vary with the history, the chosen transcript
+fixes them all. For a full transcript from $r$ the final map is the
+identity. The initial tree must be $R(L,\mathrm{id})$, and there are
+$d(x_h)$ possible final markings.
+
+Consequently, to generate discoveries conditional on any prescribed
+tree $T$, decode its words, choose the initial marks independently
+and uniformly, and use the update at each discovery. For a full
+transcript that reconstructs $T$ the resulting probability is
+\[
+ \frac{d(x_h)}{mn}\prod_{\ell=1}^{h}
+ \frac{|\calS_\ell|}{|\calD_\ell|}.
+\]
+It is zero for a different reconstructed tree. Taking $w$ to indicate
+$T$ proves the formula. Since uniform words and marks give the walk
+law, this is the conditional law of its labelled discoveries.
+The code enumerates the trees once each. The marks and fresh letters
+supply the randomness of the history within a tree.
+
+For instance let $K_{2,2}$ have sides $\{r,a\},\{b,c\}$ with
+$r<a<b<c$. The free words $(r)$ and $(b)$ give the edges
+$r b,r c,b a$. In the order $r,b,a,c$, the first discovery is
+immediate and the last requires (b), since its parent is $r$.
+The middle step from $b$ can be (a) or (b). For the full history
+with immediate middle step the conditional probability is
+\[
+ \frac{2}{4}\cdot\frac{4}{4}\cdot\frac{3}{3}\cdot\frac{1}{2}
+ =\frac14 .
+\]
+With the later arrival from $b$ the middle ratio is $1/3$ in place
+of $3/3$, giving $1/12$. Thus the order alone has conditional
+probability $1/3$.
+
+\begin{thebibliography}{9}
+\bibitem{A}
+D.~J. Aldous, \emph{The random walk construction of uniform spanning
+trees and uniform labelled trees}, SIAM J. Discrete Math. \textbf{3}
+(1990), 450--465. \doi{10.1137/0403039}.
+
+\bibitem{F}
+L. Fredes and J.-F. Marckert, \emph{A combinatorial proof of
+Aldous--Broder theorem for general Markov chains}, Random Structures
+Algorithms \textbf{62} (2023), 430--449. \doi{10.1002/rsa.21101}.
+
+\bibitem{K}
+D.~E. Knuth, \emph{Another enumeration of trees},
+Canad. J. Math. \textbf{20} (1968), 1077--1086.
+\doi{10.4153/CJM-1968-104-8}.
+
+\bibitem{M}
+J.~W. Moon, \emph{Counting labelled trees},
+Canadian Mathematical Monographs, no.~1, Canadian Mathematical
+Congress, Montreal, 1970.
+
+\bibitem{Z}
+H. Zheng, \emph{The order mass identity of rooted forests, with a
+direct proof of the extended Aldous--Broder theorem}, preprint, 2026.
+\href{https://arxiv.org/abs/2610.13063v2}{arXiv:2610.13063v2}.
+\end{thebibliography}
+\end{document}
