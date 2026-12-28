@@ -1,0 +1,62 @@
+module
+
+public import PortCurve.Embed
+
+public section
+open Set Function Topology
+open PortCurve
+open scoped Classical
+
+namespace PortCurveChallenge
+
+theorem change {X : Type} [MetricSpace X] (p : X) (s O U : Set X) (h : Bound p 3)
+    (sep : frontier s ∩ O ⊆ {p}) (u : U ∈ 𝓝 p) (small : U ⊆ O) :
+    ∃ I t : Set X, IsClosed I ∧ I ⊆ U ∧ (frontier I).encard ≤ 2 ∧ Agree s t I ∧
+      (frontier t ∩ O).Subsingleton ∧ frontier t ∩ O ⊆ interior I := by
+  exact PortCurve.change p s O U h sep u small
+
+theorem move {X : Type} [MetricSpace X] (h : ∀ p : X, Bound p 3) (p : X) (s O : Set X)
+    (op : IsOpen O) (sep : frontier s ∩ O ⊆ {p}) :
+    ∃ t K : Set X, IsClosed K ∧ K ⊆ O ∧ Agree s t K ∧ (frontier t ∩ O).Subsingleton ∧
+      ∀ x ∈ frontier t ∩ O, Bound x 2 := by
+  exact PortCurve.move h p s O op sep
+
+theorem tidy {X : Type} [MetricSpace X] (h : ∀ p : X, Bound p 3) (s F : Set X)
+    (cl : IsClosed F) (away : Disjoint (frontier s) F) {b : ℕ} (bd : (frontier s).encard ≤ b) :
+    ∃ t : Set X, (∀ x ∈ F, x ∈ s ↔ x ∈ t) ∧ Disjoint (frontier t) F ∧
+      (frontier t).encard ≤ b ∧ ∀ x ∈ frontier t, Bound x 2 := by
+  exact PortCurve.tidy h s F cl away bd
+
+theorem ordinary (X : Type) [MetricSpace X] (h : ∀ p : X, Bound p 3) : Admits X 3 := by
+  exact PortCurve.ordinary X h
+
+theorem posimodular {V E : Type} [Fintype E] (e : E → V × V) (S T : Set V) :
+    width e (S \ T) + width e (T \ S) ≤ width e S + width e T := by
+  exact PortCurve.posimodular e S T
+
+theorem trim {V E ι : Type} [Fintype E] [Finite V] [Fintype ι] (e : E → V × V)
+    (b : ℕ) (S : ι → Set V) (h : ∀ i, width e (S i) ≤ b) :
+    ∃ T : ι → Set V, (⋃ i, T i) = (⋃ i, S i) ∧ (∀ i, T i ⊆ S i ∧ width e (T i) ≤ b) ∧
+      ∀ i j, i ≠ j → Disjoint (T i) (T j) := by
+  exact PortCurve.trim e b S h
+
+theorem pairing {A : Type} [TopologicalSpace A] [T2Space A] (D : Diagram A) :
+    Equivalence (Related D.touch) ∧
+      ∀ x y z, Related D.touch x y → Related D.touch x z → x = y ∨ x = z ∨ y = z := by
+  exact PortCurve.pairing D
+
+theorem host {A : Type} [TopologicalSpace A] [T2Space A] [CompactSpace A] [Nonempty A]
+    (D : Diagram A) {b : ℕ} (hb : 2 ≤ b) (deg : Degrees D b) :
+    ∃ (Y : Type) (_ : TopologicalSpace Y) (q : A → Y), CompactSpace Y ∧ ConnectedSpace Y ∧
+      TopologicalSpace.MetrizableSpace Y ∧ Continuous q ∧ Surjective q ∧
+      (∀ x y, q x = q y ↔ Related D.touch x y) ∧ Admits Y b := by
+  exact PortCurve.host D hb deg
+
+theorem embed {A X Y : Type} [TopologicalSpace A] [CompactSpace A] [TopologicalSpace X]
+    [CompactSpace X] [T2Space X] [TopologicalSpace Y] [T2Space Y] (D : Diagram A)
+    (F : Drawing D X) (q : A → Y) (c : Continuous q)
+    (rel : ∀ x y, q x = q y ↔ Related D.touch x y) :
+    ∃ f : X → Y, IsEmbedding f ∧ ∀ x a, (∀ n, x ∈ F.piece n a) → f x = q a := by
+  exact PortCurve.embed D F q c rel
+
+end PortCurveChallenge
