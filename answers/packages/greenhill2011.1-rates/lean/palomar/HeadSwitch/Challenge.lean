@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.BigOperators
@@ -17,7 +17,7 @@ public import Mathlib.Tactic.FieldSimp
 # Estimates for regular directed switch chains
 
 The targets treat projection and restriction bounds, rejection and
-entropy estimates, regular matrix drift and discounted fluctuations.
+likelihood estimates, regular matrix drift and discounted fluctuations.
 The graph applications and mixing results are manuscript arguments.
 -/
 
@@ -109,14 +109,17 @@ theorem assemble (h l c g e a : ℝ) (hh : 0 < h) (hc : 0 ≤ c)
     (hl : c*h ≤ l) (hs : l + g*h ≤ h^2 + e*h) (ha : a ≤ c + g - e) :
     a ≤ h ∧ c*a ≤ l := by sorry
 
-theorem rejection (α ρ C : ℝ) (ha : 0 ≤ α) (hb : α ≤ 1)
+theorem rejection (α ρ C : ℝ) (ha : 0 ≤ α)
     (hr : 0 < ρ) (hs : ρ ≤ 1/2) (hc : α ≤ C*ρ) :
-    (1-α)*Real.log (1/(1-ρ)) + α*Real.log (α/ρ) ≤ (2+C^2)*ρ := by sorry
+    (1-α)/(1-ρ) + α^2/ρ ≤ 1 + (2+C^2)*ρ := by sorry
 
-theorem truncate {I : Type} [Fintype I] (p u : I → ℝ)
-    (hp : ∀ i, 0 ≤ p i) (hu : ∀ i, 0 ≤ u i) (hm : ∑ i, p i = 1) (L : ℝ) :
-    L*(∑ i, if L < Real.log (u i) then p i*u i else 0) ≤
-      (∑ i, p i*u i*Real.log (u i)) + 1 := by sorry
+theorem likelihood {I J : Type} [Fintype I] [Fintype J]
+    (p x : I → ℝ) (q z : J → ℝ) (Q R : I → J → ℝ) (B : ℝ)
+    (hp : ∀ i, 0 ≤ p i) (hQ : ∀ i j, 0 ≤ Q i j)
+    (hq : ∀ j, ∑ i, p i*Q i j = q j)
+    (hz : ∀ j, ∑ i, p i*Q i j*(x i*R i j) = q j*z j)
+    (hb : ∀ i, ∑ j, Q i j*(R i j)^2 ≤ B) :
+    ∑ j, q j*(z j)^2 ≤ B * ∑ i, p i*(x i)^2 := by sorry
 
 theorem thinning (m v : ℕ → ℝ) (q : ℝ) (hq : 1/2 ≤ q) (hu : q ≤ 1)
     (hv : v 0 = 0) (hm : ∀ i, 0 ≤ m i) (hs : ∀ i, m (i+1) = q*m i)
