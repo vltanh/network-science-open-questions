@@ -1,0 +1,752 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[hidelinks,pdftitle={Logarithmic mixing for Markov riffles}]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{1em}
+\title{Logarithmic mixing for Markov riffles}
+\subjclass[2020]{Primary 60J10. Secondary 60B15, 60C05, 20B30}
+\keywords{Riffle shuffle, dealer shuffle, clumpy shuffle, mixing time, conditional distribution}
+\date{}
+\begin{document}
+\begin{abstract}
+A riffle interleaves two packets according to a binary Markov
+word. For every fixed symmetric switching probability strictly
+between zero and one the deck mixes in order $\log n$ shuffles.
+The upper bound allows independent words with different switching
+probabilities at different places and times, uniformly separated
+from zero and one. Expose the paths of any list of cards leaving a fixed
+positive fraction of the deck free. The conditional position law
+of a tagged card approaches uniform on the free sites in mean
+square, at a geometric rate with a polynomial prefactor. The proof combines local exchanges with
+weighted sums on intervals of free ranks and a separate estimate
+for empty space around a free position. The leading constant in
+the mixing time remains open for general switching probabilities.
+\end{abstract}
+\maketitle
+
+\section{A logarithmic bound}
+
+Start with $n$ distinct cards. A word $b\in\{0,1\}^n$ prescribes
+a riffle. Cut off a top packet of size equal to the number of
+zeros. Read the word in order, dropping the next card of the top
+packet for a zero and of the other packet for a one.
+For a Markov riffle take a fair first bit and
+switch independently at each gap with probability $\theta$. Draw a fresh word
+for each shuffle.
+
+Let $d_n(t)$ be the total variation distance of the permutation
+after $t$ steps from the uniform law $u$ on $S_n$, starting with
+the identity. Write $\tau_n(\eps)=\min\{t:d_n(t)\le\eps\}$.
+Aldous \cite[Example~(4.17), p.~266]{aldous} conjectured that
+$\tau_n(\eps)\sim C_\theta\log_2 n$. The stationary convention for
+the word follows Jonasson and Morris \cite[pp.~2--3]{jm}.
+
+\subsection*{Main result}
+For every fixed $0<\theta,\eps<1$ we obtain
+\[
+ \tau_n(\eps)=\Theta_{\theta,\eps}(\log n).
+\]
+In fact, writing $h(\theta)=-\theta\log_2\theta-
+(1-\theta)\log_2(1-\theta)$, we obtain the bounds
+\begin{equation}\label{eq:rates}
+ \max\left\{\frac1{h(\theta)},\frac1{-\log_2(1-\theta)}\right\}
+ \le\liminf_{n\to\infty}\frac{\tau_n(\eps)}{\log_2 n}
+ \le\limsup_{n\to\infty}\frac{\tau_n(\eps)}{\log_2 n}
+ \le C(\theta).
+\end{equation}
+The upper estimate holds uniformly for independent steps in
+which each first-bit probability and each switching probability
+belongs to $[\kappa,1-\kappa]$, with a fixed $0<\kappa\le1/2$.
+The probabilities may vary deterministically with position, time
+and deck size. Switch decisions are independent of the first bit
+and of one another. For some $C$ depending only on $\kappa$, after
+$\lceil C\log n\rceil$ steps the distance is $O_\kappa(n^{-3/2})$.
+Repeating independent blocks gives the upper bound
+$O_\kappa(\log n+\log(1/\eps))$ for large $n$. The proof does
+not identify a cutoff for general $\theta$.
+
+\subsection*{Context}
+The case $\theta=1/2$ has leading constant $3/2$ by Bayer and
+Diaconis \cite[Theorem~2]{bd}. Jonasson and Morris
+\cite[Theorem~2.1]{jm} obtained the bound $O_\theta(\log^4 n)$ for
+dealer and clumpy shuffles, using entropy loss from collisions.
+Their persistence parameter is $1-\theta$. Sellke, Shi and Wang
+\cite[Section~1.2]{ssw} treat general cut sizes with uniform
+interleaving given the cut. They explicitly distinguish the
+clumpy case. Even for a cut into equal packets the words $0011$
+and $0101$ have different probabilities when $\theta\ne1/2$.
+
+The proof uses the inverse shuffle and the local exchange idea of
+\cite{jm}. It also uses the approach of conditional position
+distributions and complementary marginals in recent work on the Thorp
+shuffle \cite{thorp,partial}. Here the sparse set of unexposed
+positions changes under a random stable sort. The main issue is to
+control signed masses that can avoid all local exchanges for many
+steps. The estimates below separate irregularities in rank from
+irregularities in the physical spacing of the free positions.
+
+\section{Conditional mass and local exchanges}
+
+An inverse riffle sorts the current positions stably by the bits,
+putting zeros before ones and preserving the order within each
+class. Indeed, this lists the output positions of a forward riffle
+in the input order. Inverting a product reverses the order of its
+factors and preserves total variation from uniform. We work with
+independent inverse steps, reversing their prescribed schedules
+when necessary.
+
+Fix a list of $\ell$ labels, called exposed, and one further label,
+called the tag. Observe the whole paths of the exposed labels up to
+the current time. Write $B$ for the set of positions they do not
+occupy, and $m=n-\ell$. For $i\in B$ put
+\[
+ x_i=\PP(\text{tag at }i\mid\text{observed paths})-\frac1m,
+ \qquad E=\sum_{i\in B}x_i^2 .
+\]
+Then $\sum_{i\in B}x_i=0$ and $E\le1$. Throughout the estimates
+assume $m\ge n/8$. The same argument works for any fixed positive
+fraction by increasing the coefficient in the density estimate.
+
+Write primes for the next step. Conditional on the observed past,
+let $\pi$ be the fresh stable sort, so $B'=\pi B$. The updated
+vector $x'$ is the conditional mean of the transported vector
+$\tilde x_{\pi i}=x_i$ given the new observations. In fact these
+observations are functions of the current exposed positions and
+the fresh word, which is independent of the past and the current
+tag. In particular, for any convex functional of the vector with
+$B'$ fixed, the expected new value is at most its expectation
+under pure transport. Revealing extra information about the fresh
+word can only increase this upper bound. The same statements apply
+to a whole block of fresh steps. The energy is nonincreasing in
+conditional expectation.
+
+\begin{lemma}\label{lem:gate}
+For $p,u,v\in\mathbb R$ one has
+\[
+ (pu+(1-p)v)^2+(pv+(1-p)u)^2
+ =u^2+v^2-2p(1-p)(u-v)^2.
+\]
+\end{lemma}
+\begin{proof}
+Expand and collect the coefficient of $p(1-p)$.
+\end{proof}
+
+For a fixed integer $R\ge1$ define
+\[
+ G_R=\sum_{\substack{i,j\in B\\i<j,\ j-i\le R}}(x_i-x_j)^2.
+\]
+Uniformly over the past, for some $c_R>0$ depending only on $R$
+and $\kappa$, the energy two steps later satisfies
+\begin{equation}\label{eq:drop}
+ \E[E''\mid\text{past}]\le E-c_R G_R.
+\end{equation}
+To see this, reveal the whole first word. Any pair in the sum
+becomes adjacent with probability at least $\kappa^{R+1}$, by
+assigning its endpoints zero and all intervening positions one.
+For the next word choose a uniform independent residue modulo
+three and mark all adjacent pairs whose left endpoint has this
+residue. They are disjoint with a spacer between successive pairs.
+
+Reveal the bits outside the marked pairs and the number of zeros
+in each pair. Reveal the orientations except on pairs with two
+free positions and unequal bits. Within each hidden pair either
+orientation sends the positions to the same two slots, with the
+two assignments exchanged. All exposed paths are determined.
+The conditional orientations are independent, since no transition
+factor of the word involves two such pairs. Both conditional
+probabilities are at least $\kappa^3/2$, by comparing the at most
+three affected factors, including the initial law at the boundary.
+
+By Lemma~\ref{lem:gate} each hidden pair costs a fixed positive
+multiple of the square of its difference, and the costs add. Given
+adjacency, the probability of marking the pair and seeing unequal
+bits is at least $\kappa/3$. Taking expectations over both words and
+the residue proves \eqref{eq:drop}. No simultaneous adjacency of
+all the candidate pairs is required.
+
+\section{Moment estimates}
+
+The following finite inequalities will be applied to signs read
+at specified positions. Write $\E$ for expectation under any
+probability law on a finite set.
+
+\begin{lemma}\label{lem:covariance}
+If $\sum_j\abs{\E Z_i Z_j}\le K$ for every $i$, then
+\[
+ \E\Big(\sum_i a_i Z_i\Big)^2\le K\sum_i a_i^2
+\]
+for all real coefficients $a_i$.
+\end{lemma}
+\begin{proof}
+Expand the square, take absolute values of the summands and use
+$2\abs{a_i a_j}\le a_i^2+a_j^2$ and symmetry.
+\end{proof}
+
+\begin{lemma}\label{lem:pairing}
+Let $D$ be a nonnegative matrix on the index set of $(Z_i)$.
+Suppose for every list of $2q$ indices, allowing repetitions,
+the expectation of the product of the corresponding variables
+is at most a product of $q$ entries of $D$ obtained by arranging
+the list into ordered pairs. Then
+\[
+ \E\Big(\sum_i Z_i\Big)^{2q}
+ \le (2q)!\Big(\sum_{i,j}D_{ij}\Big)^q.
+\]
+\end{lemma}
+\begin{proof}
+Expand over ordered lists. Bound each expected product by the
+sum over all permutations of its indices into successive pairs.
+For each permutation the sum over lists factors into $q$
+independent sums of entries.
+\end{proof}
+
+Take $\xi_i=(-1)^{b_i}$ and $\rho=1-2\kappa$. For $i\le j$ the
+product $\xi_i\xi_j$ is the product of the switch signs between
+these sites. Hence $\abs{\E\xi_i\xi_j}\le\rho^{j-i}$, with
+$\rho^0=1$. For an even list in increasing order, the products for
+successive pairs use disjoint switches. Thus both lemmas apply to
+$Z_i=\pm\xi_i$ with any fixed choices of signs, on any specified
+set $I$ of $r$ positions. In Lemma~\ref{lem:pairing} take
+$D_{ij}=\rho^{\abs{i-j}}$. Its row sums are bounded in terms of
+$\kappa$. In particular
+\begin{equation}\label{eq:moments}
+ \E\Big(\sum_{i\in I} a_i Z_i\Big)^2\le C\sum_{i\in I}a_i^2,\qquad
+ \E\Big(\sum_{i\in I} Z_i\Big)^8\le C r^4 .
+\end{equation}
+Here and below $C$ may change between occurrences and depends only
+on $\kappa$ unless indicated. These bounds need no conditioning on
+an endpoint color. For example, the error in selecting positions of
+the same color as $i$ instead of half of $I$ is
+$\frac12\xi_i\sum_{k\in I}\xi_k$, with a harmless common sign.
+
+\section{Intervals of free ranks}
+
+Order $B$ by physical position and regard it also as a circle.
+For distinct $i,j\in B$ let $[i,j)$ mean the free ranks starting
+at $i$ and stopping just before $j$ in cyclic order. For any
+set $I\subseteq B$ write
+\[
+ S_I=\sum_{i\in I}x_i,\qquad B_I=\sum_{i\in I}x_i^2.
+\]
+Consider the weighted interval sum
+\[
+ W=\sum_{\substack{i,j\in B\\i\ne j}} w(\abs{[i,j)})S_{[i,j)}^2,\qquad
+ w(r)=r^{-5/2}\quad (r>0),
+\]
+over ordered pairs. We will show
+\begin{equation}\label{eq:rank}
+ \E[W'\mid\text{past}]\le (91/100)W+C E.
+\end{equation}
+The exponent is above two so the local errors sum, and below three
+so that the main term contracts.
+
+\subsection*{Which interval is thinned?}
+Given the input word, call the orientation $(i,j)$ aligned if
+$i<j$ is equivalent to $b_i=b_j$. Each unordered pair has exactly
+one aligned orientation. Denote the interval in cyclic order of
+the stably sorted positions, pulled back to the input labels, by
+$[i,j)_b$.
+
+\begin{lemma}\label{lem:selected}
+For an aligned orientation and every free $k$ one has
+\[
+ k\in[i,j)_b
+ \quad\Longleftrightarrow\quad
+ k\in[i,j)\ \text{ and }\ (i\le k\ \Longleftrightarrow\ b_k=b_i).
+\]
+\end{lemma}
+\begin{proof}
+If $i<j$, the interval stays inside a pile and contains exactly
+the positions of color $b_i$ between the endpoints, including $i$
+and excluding $j$. If $i>j$, the interval consists of the suffix of
+the pile of $i$ starting at $i$ and the prefix of the other pile
+ending before $j$.
+\end{proof}
+
+For either orientation let $I=[i,j)$, $r=\abs I$ and $s=S_I$.
+Use the selection rule on the right in Lemma~\ref{lem:selected}
+even if alignment fails. Denote the selected length and sum by
+$l$ and $y$. If $Z_k=\xi_k$ for $k\ge i$ and $Z_k=-\xi_k$ for
+$k<i$, then
+\[
+ l-r/2=\tfrac12\xi_i\sum_{k\in I}Z_k,\qquad
+ y-s/2=\tfrac12\xi_i\sum_{k\in I}x_k Z_k.
+\]
+Consequently, for a constant $K$ depending only on $\kappa$,
+\begin{equation}\label{eq:sel}
+ \E(y-s/2)^2\le K B_I,\qquad \E(l-r/2)^8\le K r^4,
+\end{equation}
+by \eqref{eq:moments}. Always $1\le l\le r$ and $y^2\le rB_I$.
+
+\subsection*{The two orientations}
+For the next estimates write $h_m(l)=w(l)+w(m-l)$ and
+$e(r,B,K)=(312+2\cdot100^8)K w(r) B$.
+
+\begin{lemma}\label{lem:orientation}
+Let $r\ge1$, $m\ge r+1$ and $B\ge0$. Suppose $l,y$ satisfy
+\eqref{eq:sel} with $B$ in place of $B_I$. On an event $A$
+suppose $1\le l\le r$ and $y^2\le r B$. Then
+\[
+ \E[\ind_A h_m(l)y^2]\le
+ \tfrac{13}{50}\big(6w(r)+w(m-r)\big)s^2\PP(A)+e(r,B,K).
+\]
+The integrand is taken to be zero off $A$.
+\end{lemma}
+\begin{proof}
+If $49r\le100l\le51r$ then $w(l)\le6w(r)$, since
+$(100/49)^{5/2}\le6$. Also $w(m-l)\le w(m-r)$ and
+$w(m-l)\le6w(r)$. Use
+\[
+ y^2\le\tfrac{13}{50}s^2+26(y-s/2)^2.
+\]
+The first term gives the stated main term. For the second use
+$h_m(l)\le12w(r)$ and the second moment. On the exceptional part
+of $A$ the cost is at most $2rB$, and the exceptional probability
+is at most $100^8 K r^{-4}$ by the eighth moment. Since $r^{-3}\le
+w(r)$, this gives the rest of the error.
+\end{proof}
+
+\begin{theorem}\label{thm:pair}
+Take two selections as in Lemma~\ref{lem:orientation}, with data
+$(r,s,B,K)$ and $(m-r,-s,D,K)$ respectively, using the same $m$.
+If the two event probabilities are each at most $(1+a)/2$, the
+sum of the expected costs is at most
+\[
+ \tfrac{91}{100}(1+a)h_m(r)s^2+e(r,B,K)+e(m-r,D,K).
+\]
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:orientation} to each selection. The
+coefficient of each input weight is bounded by
+$(13/50)(6+1)(1+a)/2$.
+\end{proof}
+
+For a free pair choose $r$ as the shorter cyclic distance, breaking
+ties arbitrarily. The physical gap is at least $r$, so either
+alignment has probability at most $(1+\rho^r)/2$. The total mass is
+zero. Hence the two input sums are opposite, and the contribution
+to $W$ is $h_m(r)s^2$. Under pure transport the new contribution
+comes from exactly the aligned selection, including its complementary
+interval with opposite sum. Apply Theorem~\ref{thm:pair} with
+$a=\rho^r$ and the corresponding interval energies.
+
+For each length $r$, the sum of $B_I$ over all cyclic intervals of
+that length is $rE$. The total of the errors is therefore at most
+$C E\sum_{r\ge1}r^{-3/2}$. For the correlation term use
+$s^2\le rB_I$ and $h_m(r)\le2w(r)$ on shorter intervals. Its sum is
+at most $C E\sum_{r\ge1}\rho^r r^{-1/2}$. This proves
+\eqref{eq:rank} under pure transport, hence for the conditional
+update by convexity.
+
+\section{Physical gaps}
+
+Rank intervals alone do not ensure that their members have any
+chance of an immediate exchange. For a free site $i$ let
+$N_i(r)=\#\{j\in B:\abs{j-i}\le r\}$ for positive integers $r\le n$.
+Include $i$ itself. Use the linear distance in the whole deck. Put
+\[
+ v_i=\max_{1\le r\le n}\frac{(r-16N_i(r))_+}{r^{3/4}},
+ \qquad V=\sum_{i\in B} x_i^2 v_i .
+\]
+The constant $16$ uses $m\ge n/8$. The drift bound is
+\begin{equation}\label{eq:holes}
+ \E[V'\mid\text{past}]\le (7/8)V+C E.
+\end{equation}
+
+\begin{lemma}\label{lem:density}
+Let $r>0$, $0\le R\le2r$, $v,U\ge0$ and put $H=r^{3/4}$.
+Suppose
+\[
+ R-16N\le v R^{3/4},\qquad M\ge N/2-UH,
+\]
+and either $r\le R/2+3UH$ or $r\le8N$. Then
+\[
+ (r-16M)/H\le (7/8)v+19U.
+\]
+\end{lemma}
+\begin{proof}
+The second alternative gives the bound $16U$. In the first,
+$r-16M\le (R-16N)/2+19UH$. Use $2^{3/4}/2\le7/8$.
+\end{proof}
+
+Fix an input site $i\in B$. For each integer $1\le R\le n$
+consider the following sets, truncated at the deck boundaries.
+\begin{itemize}
+\item The physical sites strictly to the right of $i$ within distance $R$.
+\item The corresponding sites on the left.
+\item The free sites within distance $R$, including $i$.
+\end{itemize}
+For each set count the sites of the same color as $i$ and subtract
+half its size. The eighth moment of each deviation is $O(R^4)$
+by \eqref{eq:moments}. Hence there is a random $U\ge1$, with
+$\E U\le C$ uniformly in $i,B,n$, for which all these deviations
+in absolute value are at most $U(R/2)^{3/4}$. Indeed take the
+maximum of one and the normalized absolute deviations. Its eighth
+moment is bounded by $1+C\sum_{R\ge1}R^{-2}$. There is no maximum
+over the choice of $i$.
+
+For an output radius $1\le r\le n$ put $H=r^{3/4}$ and take
+\[
+ R=\min\{n,\max\{0,\lfloor 2r-4UH\rfloor\}\},\qquad
+ M=N'_{\pi i}(r).
+\]
+If $R=0$ set $N=0$. Then $r\le3UH$. Otherwise put $N=N_i(R)$.
+Every free site counted in $N$ with color $b_i$ remains within
+distance $r$ of $\pi i$. Indeed the number of intervening sites
+of that color on either side, including the far endpoint, is at
+most $R/2+UH\le r$. The free count bound gives $M\ge N/2-UH$.
+When $R=n$ we have $r\le n\le8N$ and otherwise $r\le R/2+3UH$.
+Lemma~\ref{lem:density} therefore gives
+$v'_{\pi i}\le(7/8)v_i+19U$ simultaneously over all output radii.
+Multiply by $x_i^2$, take expectations and sum over $i$ to obtain
+\eqref{eq:holes} under pure transport. Convexity gives it for the
+conditional update.
+
+\section{From local differences to geometric decay}
+
+For every $\delta>0$, some fixed $R$ and $C_\delta$ suffice for
+all sufficiently large $n$ in the estimate
+\begin{equation}\label{eq:control}
+ E\le\delta(W+V)+C_\delta G_R .
+\end{equation}
+
+\begin{lemma}\label{lem:windows}
+Let $L\ge1$ be an integer and let $A_1,\ldots,A_L$ be finite sets
+of sizes between $L$ and $2L$. Suppose that
+$\sum_{j\in A_i}(x-f_j)^2\le G$ for each $i$. Then
+\[
+ \sqrt L(x^2-2G)
+ \le 4\sum_{i=1}^L w(\abs{A_i})\Big(\sum_{j\in A_i} f_j\Big)^2 .
+\]
+\end{lemma}
+\begin{proof}
+For one set of size $d$ and sum $s$, Cauchy's inequality gives
+$(x-s/d)^2\le G/d$. Thus $x^2-2G\le 2s^2/d^2
+\le4\sqrt L w(d)s^2$. Sum and divide by $\sqrt L$.
+\end{proof}
+
+Choose $M$ and $L$ large. The contribution to $E$ from sites
+with $v_i>M$ is at most $V/M$. For each other site choose the
+same integer $R$ sufficiently large that
+$(R-M R^{3/4})/16\ge4L+1$. There are at least $4L$ other free
+sites within distance $R$, so at least $2L$ on one side. Take
+the consecutive free intervals of lengths $L$ through $2L-1$
+starting at $i$ in that direction, including $i$. Apply
+Lemma~\ref{lem:windows} with $x=x_i$, $f_j=x_j$ and
+$G=\sum_{j\in B:\abs{i-j}\le R}(x_i-x_j)^2$.
+Each chosen interval occurs at most twice in this procedure,
+once from either end. The $G$ terms sum to at most $2G_R$.
+Consequently
+\[
+ E\le V/M+(8/\sqrt L)W+4G_R .
+\]
+This proves \eqref{eq:control}.
+
+\subsection*{A common potential}
+
+The following scalar inequalities apply at the times $0,2,4,\ldots$
+of the shuffle. Write $\Phi(e,w)=e+w/(2AC)$.
+
+\begin{lemma}\label{lem:drift}
+Let $A,C\ge1$, $e,w\ge0$. Suppose
+\[
+ e'\le e-g,\quad w'\le(91/100)w+Ce,\quad
+ e\le w/(100C)+Ag.
+\]
+Then $\Phi(e',w')\le(1-1/(20A))\Phi(e,w)$.
+\end{lemma}
+\begin{proof}
+Insert the first two bounds and use
+$g\ge e/A-w/(100AC)$. The resulting coefficients of $e$ and
+$w/(2AC)$ are $1-1/(2A)$ and $93/100$ respectively.
+\end{proof}
+
+\begin{theorem}\label{thm:decay}
+Suppose $e_t,w_t\ge0$ and the hypotheses of
+Lemma~\ref{lem:drift} hold at every step with $e=e_t,w=w_t$,
+$e'=e_{t+1},w'=w_{t+1}$ and $g=g_t$, for fixed $A,C\ge1$. Then
+\[
+ e_k\le (1-1/(20A))^k\Phi(e_0,w_0).
+\]
+\end{theorem}
+\begin{proof}
+Iterate Lemma~\ref{lem:drift} and use $e_k\le\Phi(e_k,w_k)$.
+\end{proof}
+
+Take $e_t$ and $w_t$ to be the expectations of $E$ and $W+V$
+at time $2t$. The bounds \eqref{eq:rank} and \eqref{eq:holes}
+applied twice and monotonicity of expected energy give
+$w_{t+1}\le(91/100)w_t+Ce_t$ with some $C\ge1$. Now use
+\eqref{eq:control} with $\delta=1/(100C)$. Take $g_t$ to be
+$c_R$ times the expected $G_R$ at time $2t$ and take
+$A=\max\{1,C_\delta/c_R\}$. Then \eqref{eq:drop} gives the
+remaining hypothesis of Theorem~\ref{thm:decay}. Initially
+$E\le1$, $W\le m^3$ by Cauchy's inequality and $V\le n^{1/4}$.
+There are constants $C_0,c_0>0$ depending only on $\kappa$ with
+\begin{equation}\label{eq:flow}
+ \E E\ \text{at time }t\ \le C_0 n^3 e^{-c_0 t}.
+\end{equation}
+Here odd times follow by monotonicity. This is a bound averaged
+over the observed paths for \emph{every} choice of exposed labels
+and tag with $m\ge n/8$.
+
+\begin{lemma}\label{lem:tag}
+For a random real vector on $m$ coordinates,
+\[
+ \Big(\E\big[\tfrac12\sum_i\abs{x_i}\big]\Big)^2
+ \le \frac m4\E\sum_i x_i^2.
+\]
+\end{lemma}
+\begin{proof}
+Use Cauchy's inequality on each vector and on the expectation.
+\end{proof}
+
+Consider the joint positions of any ordered list of at most
+$n-\lfloor n/8\rfloor$ labels. Expose the labels successively,
+taking the next label as the tag. Even at the last stage at least
+$\lfloor n/8\rfloor+1$ sites are free. Conditional on final
+positions alone, the tag law is the mean of its laws given the
+paths, and the uniform reference on free sites is unchanged.
+By Lemma~\ref{lem:tag} and \eqref{eq:flow}, the expected conditional
+distance from uniform is at most $C n^2 e^{-c_0 t/2}$ per stage.
+
+To compare the whole list with a uniform injection, use intermediate
+laws taking a prefix from the shuffle and completing uniformly
+without replacement. Increasing the prefix by one costs at most
+the expected conditional distance just bounded, since the remaining
+completion uses the same kernel. Summing, the list has total
+variation error at most $C n^3 e^{-c_0 t/2}$. In particular this is
+$O(n^{-3})$ for $t\ge C_1\log n$ with a sufficiently large constant.
+
+\section{The full permutation}
+
+For clarity we give the transfer from large marginals, using the
+orbit argument of \cite[Sections~6--7]{thorp} and
+\cite[Theorem~1.1]{partial}. It allows unequal block sizes.
+The estimate of Liebeck and Shalev \cite[Theorem~2.6]{ls} states
+that for each fixed $s>0$ the sum over irreducible complex
+representations of $S_r$ satisfies
+\[
+ \sum_{\rho\in\widehat{S_r}}(\dim\rho)^{-s}=2+O_s(r^{-s}).
+\]
+The trivial and sign representations account for the two unit
+terms when $r\ge2$.
+
+Partition the labels into eight sets $M_a$ of sizes differing by at
+most one. Let $H_a$ be the subgroup permuting $M_a$ and fixing all
+other labels. For the permutation law $\mu$ from a block of at least
+$C_1\log n$ shuffles, the image tuple on the complement of $M_a$
+identifies a coset $gH_a$, since permutations send labels to final
+positions. The marginal error is $O(n^{-3})$ for each $a$.
+Discard every coset of any of these subgroups on which $\mu$ has
+more than twice the uniform mass. The discarded mass is $O(n^{-3})$,
+since each bad coset has mass at most twice its excess.
+After renormalization the law $\nu$ satisfies
+\[
+ \norm{\mu-\nu}_{\TV}=O(n^{-3}),\qquad
+ \nu(gH_a)\le4u(gH_a).
+\]
+
+Let $\rho$ be an irreducible unitary representation of $S_n$ of
+degree $D$. Write $\widehat\nu(\rho)=\sum_g\nu(g)\rho(g)$. We claim
+\begin{equation}\label{eq:op}
+ \norm{\widehat\nu(\rho)}_{\rm op}\le C D^{-5/16}.
+\end{equation}
+Restrict $\rho$ to $\prod_a H_a$. Each irreducible constituent is a
+tensor product with product of dimensions at most $D$. Assign its
+entire isotypic component to a factor having dimension at most
+$D^{1/8}$. This gives an orthogonal decomposition of any vector
+$z=\sum_a z_a$. In the $H_a$-orbit of $z_a$, an irreducible type of
+dimension $b$ contributes at most $b^2$ dimensions to the span, however
+large its multiplicity. Indeed on all copies the action on a fixed
+vector is a linear function of the entries of the same $b$ by $b$
+matrix. For the orbit span $U_a$ this gives
+\[
+ \dim U_a\le \sum_{b\le D^{1/8}} b^2
+ \le D^{3/8}\sum_b b^{-1}\le C D^{3/8},
+\]
+where both sums count $H_a$-types, each once.
+
+The projection onto $\rho(g)U_a$ depends only on $gH_a$. Its average
+under $u$ is $(\dim U_a/D)I$ by Schur's lemma and the trace.
+For any unit vector $y$ it follows that
+\[
+ \abs{\langle y,\widehat\nu(\rho)z_a\rangle}^2
+ \le \norm{z_a}^2\,\E_{g\sim\nu}\norm{P_{\rho(g)U_a}y}^2
+ \le 4\norm{z_a}^2\dim U_a/D.
+\]
+Sum the square roots and use $\sum_a\norm{z_a}\le\sqrt8\norm z$
+to obtain \eqref{eq:op}.
+
+The mean sign of one shuffle has absolute value bounded away
+from one. Reveal all bits except the orientation of a fixed pair
+of adjacent positions, revealing their count of zeros as well.
+With probability at least $\kappa$ their bits differ, and the two
+possible orientations give opposite signs with both probabilities
+at least $\kappa^3/2$. Therefore the absolute mean is at most
+$1-\kappa^4$. Independence implies that the sign coefficient of
+$\mu$ is $O(n^{-3})$ upon increasing $C_1$. The same holds for
+$\nu$ by the total variation estimate.
+
+Take the convolution $\sigma$ of the trimmed laws from eight
+successive independent time blocks of length
+$\lceil C_1\log n\rceil$. By Cauchy's inequality and Plancherel
+on $S_n$,
+\[
+ 4\norm{\sigma-u}_{\TV}^2
+ \le\sum_{\rho\ne1}D_\rho\norm{\widehat\sigma(\rho)}_{\rm HS}^2 ,
+\]
+using the unnormalized Hilbert--Schmidt norm. The sign term is
+$O(n^{-48})$. For every other nontrivial representation, multiply
+the operator norm bounds in \eqref{eq:op} and use
+$\norm{M}_{\rm HS}\le\sqrt{D_\rho}\norm M_{\rm op}$. The resulting
+sum is bounded by
+\[
+ C\sum_{\rho\ne1,\sgn}D_\rho^{\,2-16(5/16)}
+ =O(n^{-3}).
+\]
+Replacing the trimmed laws by the original ones costs $O(n^{-3})$
+in total variation by telescoping. This proves the asserted
+$O(n^{-3/2})$ upper bound. Further shuffles contract the distance.
+For the estimate at varying precision, use
+$\mu_1*\mu_2-u=(\mu_1-u)*(\mu_2-u)$ and submultiplicativity of the
+sum of absolute values. Each further block of $O_\kappa(\log n)$
+steps reduces the error by a factor at most $1/n$ for large $n$.
+
+\section{Obstructions at early times}
+
+We return to a fixed symmetric switch probability $0<\theta<1$
+and a fair initial bit. Concentration of the information in the
+input gives the first lower bound in \eqref{eq:rates}.
+
+\begin{lemma}\label{lem:support}
+Let a random seed $\omega$ have a law $p$ on a finite space and
+let $f$ be a function of the seed. Suppose $p(\omega)\ge u_0>0$
+on $A$. Then there is a set $D$ with
+$\PP(f(\omega)\in D)\ge p(A)$ and $\abs D\,u_0\le1$.
+\end{lemma}
+\begin{proof}
+Take $D=f(A)$. Then $\abs D\,u_0\le\abs A\,u_0\le p(A)\le1$.
+\end{proof}
+
+The seed for $t$ shuffles consists of $t$ fair bits and $t(n-1)$
+independent Bernoulli switches. Its information $-\log_2 p(\omega)$
+has mean $t b_n$ and variance $O_\theta(tn)$, where
+$b_n=1+(n-1)h(\theta)$. Take
+\[
+ t=\left\lfloor\frac{\log_2(n!)-n^{3/4}}{b_n}\right\rfloor .
+\]
+With probability tending to one, the information is at most
+$\log_2(n!)-n^{3/4}/2$ by Chebyshev's inequality. Apply
+Lemma~\ref{lem:support} with $f$ the resulting permutation.
+Its law gives probability $1-o(1)$ to a set of uniform mass
+at most $2^{-n^{3/4}/2}$. Thus $d_n(t)\to1$ and for fixed $\eps$
+\[
+ \tau_n(\eps)\ge(\log_2 n-\log_2 e)/h(\theta)-o(1).
+\]
+
+A different obstruction comes from directed adjacencies. Compare
+the circular adhesion statistic in \cite[Proposition~8.1]{jiang}.
+The correlated-label family there has switching probability
+$(1-p)/2$ for adhesion parameter $p$. In the inverse Markov
+shuffle one can work directly with the actual switches at the
+linear gaps. An original consecutive pair survives if its members
+receive equal bits at every step so far. Such a pair remains
+adjacent in the original order. At the next step, distinct surviving
+pairs occupy distinct gaps even if they share a card. Conditional
+on the past their survival indicators at that step are independent
+with probability $1-\theta$. By thinning, the number of survivors
+has the exact law
+\[
+ Z_t\sim\operatorname{Bin}\big(n-1,(1-\theta)^t\big).
+\]
+The number of original directed linear adjacencies in the current
+deck is at least $Z_t$. Its uniform mean is $(n-1)/n$.
+For $\lambda=\E Z_t$, testing at $\lambda/2$ gives
+$d_n(t)\ge1-6/\lambda$ by Chebyshev's and Markov's inequalities.
+In particular
+\[
+ \tau_n(\eps)\ge
+ \frac{\log_2(n-1)-\log_2(6/(1-\eps))}{-\log_2(1-\theta)} .
+\]
+This proves the other lower estimate. It is stronger on the clumpy
+side $\theta<1/2$.
+
+\subsection*{Boundary cases and the remaining question}
+At $\theta=0$ every shuffle is the identity. At $\theta=1$ and
+$n=2^d$ the inverse shuffle sends a zero-based binary position to
+its cyclic right rotation, possibly complementing the new leading
+bit. After $t$ steps the rotation is fixed and the choices of
+complemented coordinates give at most $n$ permutations. Thus
+the distance is at least $1-n/n!$ at every time. An initial bit
+fixed at zero in every round would keep the first card at the top
+in the inverse walk, independent of $\theta$.
+
+For interior $\theta$, the lower bounds identify two distinct
+obstructions. Neither determines the leading constant even in
+the uniform case. The upper argument uses worst-case conditional
+positions and loses constants in the passage to all labels.
+A sharper analysis would need to locate when discrepancies first
+become negligible under the law of the evolving deck.
+
+\subsection*{Formal scope}
+The numbered statements have Lean proofs. The probabilistic
+interpretation of the exchanges, the application of the moment
+estimates to Markov words, the summation over cyclic intervals,
+the choice of physical radii, the comparison of marginals, the
+representation-theoretic transfer and the asymptotic estimates
+are manuscript arguments.
+
+\begin{thebibliography}{9}
+
+\bibitem{aldous}
+D.~Aldous, \emph{Random walks on finite groups and rapidly mixing
+Markov chains}, S\'eminaire de Probabilit\'es XVII,
+Lecture Notes in Math. \textbf{986}, Springer, 1983, 243--297.
+\doi{10.1007/BFb0068322}.
+
+\bibitem{bd}
+D.~Bayer and P.~Diaconis, \emph{Trailing the dovetail shuffle to
+its lair}, Ann. Appl. Probab. \textbf{2} (1992), 294--313.
+\doi{10.1214/aoap/1177005705}.
+
+\bibitem{partial}
+\href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/From-partial-permutation-information-to-Fourier-bounds-September-26-2026}{\emph{From partial permutation information to Fourier bounds}},
+preprint, September 26, 2026.
+
+\bibitem{jiang}
+Y.~Jiang, \emph{Adhesive riffle shuffles: simple one-parameter
+models, interpolation, and parameter-dependent mixing bounds},
+preprint, \href{https://arxiv.org/abs/2611.02092v1}{arXiv:2611.02092v1} (2026).
+
+\bibitem{jm}
+J.~Jonasson and B.~Morris, \emph{Rapid mixing of dealer shuffles and
+clumpy shuffles}, Electron. Commun. Probab. \textbf{20} (2015),
+no.~20, 1--11. \doi{10.1214/ECP.v20-3682}.
+
+\bibitem{ls}
+M.~W.~Liebeck and A.~Shalev, \emph{Fuchsian groups, coverings of
+Riemann surfaces, subgroup growth, random quotients and random
+walks}, J. Algebra \textbf{276} (2004), 552--601.
+\doi{10.1016/S0021-8693(03)00515-5}.
+
+\bibitem{thorp}
+\href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026}{\emph{Optimal-order mixing of the Thorp shuffle}},
+preprint, September 26, 2026.
+
+\bibitem{ssw}
+M.~Sellke, J.~Shi and J.~Wang, \emph{Universality of cutoff for riffle
+shuffling}, preprint, \href{https://arxiv.org/abs/2510.22783v1}{arXiv:2510.22783v1} (2025).
+
+\end{thebibliography}
+\end{document}
