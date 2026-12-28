@@ -82,6 +82,13 @@ theorem lossMono (a b c u v t s : ℝ) (ha : 0 ≤ a) (hb : 0 < b) (hc : 0 ≤ c
     (hd : 2*c*t ≤ 5*(a+b*t)) :
     loss a b c u t ≤ loss a b c v s := by sorry
 
+theorem compareLoss (a b c d f g x y u t s : ℝ)
+    (ha : 0 ≤ a) (hb : 0 < b) (hc : 0 ≤ c) (hd : 0 ≤ d) (hf : 0 < f) (hg : 0 ≤ g)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : 0 ≤ u) (hv : u ≤ t) (ht : 0 < t) (hs : t ≤ s)
+    (hp : 2*c*t ≤ 5*(a+b*t)) (hq : 2*g*t ≤ 5*(d+f*t))
+    (hr : (2+5*x*t)*(d+(f+g*(y*t))*t) < (2+5*y*t)*(a+(b+c*(x*t))*t)) :
+    loss a b c (x*u) t < loss d f g (y*t) s := by sorry
+
 theorem lastLoss (k : ℝ) (hk : 2 ≤ k) :
     (2+5*near k) / (middle k (k+1)+far k (k+1)*near k) < 5 / far k (k+2) := by sorry
 
@@ -122,5 +129,10 @@ theorem strictLimit (h e : ℕ → ℕ → ℝ) (a : ℕ → ℕ → ℕ → ℝ
     (i j : ℕ) (hi : 1 ≤ i) (hij : i < j) :
     p j < p i ∧ ∀ r, 2 ≤ r → j ≤ 2*r →
       0 < gap (h r) (e r) i j ∧ gap (h r) (e r) i j < p i-p j := by sorry
+
+theorem enclosure (h e : ℕ → ℝ) (p : ℝ) (r : ℕ)
+    (hd : ∀ m, r ≤ m → h m ≤ h (m+1) ∧ h (m+1)-h m ≤ e (m+1)-e m)
+    (hh : Tendsto h atTop (𝓝 p)) (he : Tendsto e atTop (𝓝 1)) :
+    h r ≤ p ∧ p ≤ h r+(1-e r) := by sorry
 
 end TopOrderChallenge
