@@ -20,15 +20,15 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:tight", ``ClanBounds.tight),
-   ("lem:closed", ``ClanBounds.closed),
-   ("thm:ceiling", ``ClanBounds.ceiling),
-   ("lem:antipode", ``ClanBounds.antipode),
-   ("thm:ground", ``ClanBounds.ground),
-   ("lem:middle", ``ClanBounds.middle),
-   ("thm:barrier", ``ClanBounds.barrier),
-   ("thm:construction", ``ClanBounds.construction),
-   ("thm:spectrum", ``ClanBounds.spectrum)]
+  [("Lemma 1", ``ClanBounds.tight),
+   ("Lemma 2", ``ClanBounds.closed),
+   ("Theorem 3", ``ClanBounds.ceiling),
+   ("Lemma 4", ``ClanBounds.antipode),
+   ("Theorem 5", ``ClanBounds.ground),
+   ("Lemma 6", ``ClanBounds.middle),
+   ("Theorem 7", ``ClanBounds.barrier),
+   ("Theorem 8", ``ClanBounds.construction),
+   ("Theorem 9", ``ClanBounds.spectrum)]
 
 meta def solutionResults : List Name :=
   [``ClanBoundsChallenge.tight,
