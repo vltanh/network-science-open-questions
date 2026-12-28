@@ -79,4 +79,11 @@ theorem criterion (q r i : ℕ) (x : ℝ) (hq : 0 < q) (hi : i ≤ r) :
     (x / (q : ℝ))^(2*r) * (q : ℝ)^(r-i) ≤ 1 ↔ x^(2*r) ≤ (q : ℝ)^(r+i) := by
   exact TraceOrders.criterion q r i x hq hi
 
+theorem uniformBound (r q i n k : ℕ) (a b s : ℝ) (hr : 0 < r) (hi : i ≤ r)
+    (hk : 0 < k) (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : 0 < s) (hq : s^2 = (q : ℝ))
+    (h : b^(2*r) * (q : ℝ)^(r-i) ≤ 1)
+    (hc : (b^(4*r) * (q : ℝ)^(2*r-i) ≤ 1 ∧ a^2 ≤ (n : ℝ)^i) ∨ a ≤ (k : ℝ)^i) :
+    a * b^k * (n : ℝ)^(r-i) ≤ max ((k : ℝ)^r) ((n : ℝ)^r / s^k) := by
+  exact TraceOrders.uniformBound r q i n k a b s hr hi hk ha hb hs hq h hc
+
 end TraceOrdersChallenge

@@ -30,7 +30,8 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 7", ``TraceOrders.absorption),
    ("Theorem 8", ``TraceOrders.sufficient),
    ("Theorem 9", ``TraceOrders.sharp),
-   ("Lemma 10", ``TraceOrders.criterion)]
+   ("Lemma 10", ``TraceOrders.criterion),
+   ("Lemma 11", ``TraceOrders.uniformBound)]
 
 meta def solutionResults : List Name :=
   [``TraceOrdersChallenge.freeSegments,
@@ -42,7 +43,8 @@ meta def solutionResults : List Name :=
    ``TraceOrdersChallenge.absorption,
    ``TraceOrdersChallenge.sufficient,
    ``TraceOrdersChallenge.sharp,
-   ``TraceOrdersChallenge.criterion]
+   ``TraceOrdersChallenge.criterion,
+   ``TraceOrdersChallenge.uniformBound]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
