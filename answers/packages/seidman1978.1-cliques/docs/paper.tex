@@ -1,0 +1,428 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.12in,vmargin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\linespread{1.06}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Counting and intersecting the maximal cliques of a k-plex}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\nolinkurl{#1}}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\nn}{N_H}
+\tikzset{vertex/.style={circle,draw=ink,fill=ink!5,text=ink,minimum size=8.2mm,
+ inner sep=0pt,font=\small}, link/.style={draw=ink,thick}, tag/.style={font=\small,text=teal}}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}Counting and intersecting the maximal cliques of a $k$-plex\par}
+\vspace{9pt}
+
+\noindent
+Seidman and Foster \cite[pp.~145--147]{SF} determine the maximal
+cliques of a $2$-plex and ask how far this description extends.
+A cut in the complement gives an exact counting rule for every $k$.
+It recovers the labelled cliques, their sizes and all intersections.
+The number of states needed to separate the sides is sharp even for
+$3$-plexes. There is also a direct test for a prescribed intersection.
+In a $k$-plex with $k\ge3$, every intersection of a nonempty family of
+maximal cliques is the intersection of at most $k-1$ maximal cliques.
+This bound is best possible.
+
+\head{What the degree sequence misses}
+Let $G$ be a finite simple graph with vertex set $V$ and complement $H$.
+It is a $k$-plex if every vertex has degree at least $|V|-k$ in $G$,
+equivalently degree at most $k-1$ in $H$.
+Write $\M$ for the family of inclusion-maximal cliques of $G$.
+Its clique graph has vertex set $\M$, with distinct members adjacent
+when they intersect.
+
+The graphs in Figure 1 of \cite{SF} have degree sequence $(3,3,2,2,2)$.
+After labelling, their complements are a triangle on $1,2,3$ plus the
+edge $45$, and the path $1,2,3,4,5$. The clique graphs below display
+each member by its vertex labels. The size polynomials are $6z^2$
+and $3z^2+z^3$, respectively.
+
+\begin{center}
+\begin{tikzpicture}[x=1.14cm,y=1cm]
+\node[tag] at (2.25,3.84) {$H=C_3\cup K_2$};
+\foreach \j/\x/\y in {14/0/0,24/2.25/3.35,34/4.5/0,15/1.49/0.78,25/2.25/1.97,35/3.01/0.78}
+  \coordinate (a\j) at (\x,\y-0.35);
+\draw[link] (a14) -- (a24) -- (a34) -- cycle;
+\draw[link] (a15) -- (a25) -- (a35) -- cycle;
+\foreach \i/\j in {14/15,24/25,34/35}
+ \draw[teal,thick] (a\i) -- (a\j);
+\foreach \j in {14,24,34,15,25,35} \node[vertex] at (a\j) {\j};
+\node[tag] at (9.25,3.84) {$H=P_5$};
+\foreach \j/\x/\y in {14/8/2.51,24/10.5/2.51,25/10.5/0.04,135/8/0.04}
+  \coordinate (b\j) at (\x,\y);
+\draw[link] (b14) -- (b24) -- (b25) -- (b135) -- cycle;
+\foreach \j in {14,24,25,135} \node[vertex] at (b\j) {\j};
+\end{tikzpicture}
+\end{center}
+
+\topic{The path and cycle case}
+When $k=3$, $H$ consists of isolated vertices, paths and cycles.
+Take all isolated vertices and a maximal independent set on each
+nontrivial component \cite{W}. For the size distribution multiply
+the independent domination polynomials \cite{D,J}. Each isolate
+contributes $z$. On a path or cycle of order $m$ the coefficient
+at $z^j$, $j\ge1$, is respectively
+\[
+ \binom{j+1}{m-2j+1}
+ \qquad\text{or}\qquad
+ \frac{m}{j}\binom{j}{m-2j}.
+\]
+Use zero for out-of-range binomial coefficients. Successive selected
+vertices have gaps of two or three edges. On a path each end allows
+one optional omitted vertex beyond the selected span. This gives
+$j+1$ optional positions in all. On a cycle choose a marked starting
+vertex and the long gaps, then divide by the $j$ choices of mark.
+
+\newpage
+\head{Separating the two sides of a cut}
+A vertex is \emph{hit} by $A$ if it has an $H$-neighbor in $A$.
+All neighborhoods and edges in the tests below refer to $H$.
+
+\begin{lemma}\label{lem:local}
+$C\in\M$ precisely when, for every $x\in V$, $x\in C$ if and
+only if $x$ is not hit by $C$.
+\end{lemma}
+\begin{proof}
+No selected vertex can be hit, by independence in $H$.
+An unhit omitted vertex could be added. Conversely these conditions
+give a clique in $G$ and forbid any proper extension.
+\end{proof}
+
+Fix $S\subseteq V$ and put $T=V\setminus S$.
+A boundary $X\subseteq S$ contains every vertex of $S$ with a neighbor
+in $T$. Use rows indexed by $I$.
+An input $(A,B)$ consists of sets $A_i,B_i\subseteq V$ in each row.
+It is accepted if $A_i\subseteq S$, $B_i\subseteq T$ and
+$A_i\cup B_i\in\M$ for all $i$.
+For labels $\sigma\colon I\times X\to\{0,1,2\}$ impose the following tests.
+
+\topic{Left test $\LL_\sigma$}
+Each $A_i\subseteq S$ is independent and hits every omitted vertex
+of $S\setminus X$. On $X$ the label is $0$ for a vertex in $A_i$,
+$1$ for a vertex hit by $A_i$ and $2$ for every other vertex. Thus the label specifies
+whether a vertex is selected, covered or waiting for a hit.
+
+\topic{Right test $\RR_\sigma$}
+Each $B_i\subseteq T$ hits no vertex labelled $0$ and hits every
+vertex labelled $2$ in row $i$. A vertex of $T$ belongs to $B_i$
+if and only if it is hit by neither $B_i$ nor the vertices labelled $0$.
+
+\begin{theorem}\label{thm:rectangles}
+The accepted inputs are the union of the rectangles
+$\LL_\sigma\times\RR_\sigma$. The left input determines the label
+array uniquely whenever it passes a left test.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:local} in each row.
+Vertices in $S\setminus X$ can only be hit from $S$.
+A vertex in $X$ that is selected forbids a hit from $T$,
+an omitted vertex already hit imposes no condition,
+and an omitted unhit vertex needs a hit from $T$.
+All hits on $T$ from $S$ come from selected vertices in $X$.
+These are exactly the tests in both directions. The left test
+specifies every entry of $\sigma$.
+\end{proof}
+
+For example, on a path cut across its middle edge, an omitted endpoint
+on the left that is hit from the left can face any right endpoint.
+An omitted endpoint waiting for a hit must face a selected vertex.
+This distinction lets the tests handle interactions across the cut
+without retaining the entire selection on the left.
+
+\begin{theorem}\label{thm:weighted}
+For finite $I$ and arbitrary weights $f,g$ on tuples of subsets of $V$
+in any semiring, writing $C|_S=(C_i\cap S)_{i\in I}$, one has
+\[
+ \sum_{C\in\M^I} f(C|_S)\,g(C|_T)=
+ \sum_\sigma\left(\sum_{A\in\LL_\sigma}f(A)\right)
+             \left(\sum_{B\in\RR_\sigma}g(B)\right).
+\]
+\end{theorem}
+\begin{proof}
+Splitting each row across the cut is a bijection onto the accepted
+inputs, inverted by union. Apply Theorem~\ref{thm:rectangles} and
+distribute the products, preserving factor order.
+\end{proof}
+
+\newpage
+\head{Reading the cliques from the labels}
+Use ordered $r$-tuples with repetition. At each vertex $x$ write
+$J_x=\{i:x\in C_i\}$. Taking the products over the respective sides
+of the cut in Theorem~\ref{thm:weighted} gives the polynomial
+\[
+ Z_r=\sum_{C\in\M^r}\prod_{x\in V}z_{x,J_x}.
+\]
+Each monomial records exactly one tuple. For $r=1$, give selected
+vertices weight $z$ and others weight $1$. The coefficient of $z^j$
+counts size-$j$ maximal cliques, and evaluation at $1$ counts all.
+For $r=2$ give the masks $\varnothing,\{1\},\{2\},\{1,2\}$ weights
+$1,u,v,uvw$. The exponents are the two sizes and the intersection
+size. Keeping the vertex labels identifies each pair. Discard the
+diagonal and join precisely those pairs with a common vertex.
+
+For a prescribed common intersection $U$, assign weight zero to
+$z_{x,J}$ if membership of $x$ in $U$ disagrees with $J=I$.
+Setting all other weights to one then counts the tuples with that
+exact intersection. The same choice at a vertex can enforce any
+allowed collection of membership masks there.
+
+\topic{A sweep}
+For products of vertex weights start at $S=\varnothing$. To process $x\notin S$, choose which rows
+take $x$. In each row inspect $x$'s selected neighbors on the boundary.
+If $x$ has a selected neighbor then $x$ must be omitted and is covered.
+Otherwise its own label is selected or waiting, according to the choice.
+If selected, it changes its waiting neighbors to covered. Forget vertices leaving the boundary,
+rejecting if any is still waiting.
+
+\begin{lemma}\label{lem:advance}
+Suppose two left inputs pass the same left test at $(S,X)$.
+Add $x$ to the same rows in both. For any $Y\subseteq X\cup\{x\}$,
+the resulting inputs pass exactly the same left tests at
+$(S\cup\{x\},Y)$.
+\end{lemma}
+\begin{proof}
+All previous neighbors of $x$ are in $X$. Thus the independence test
+and every updated label on $X\cup\{x\}$ agree. Earlier omitted
+vertices outside $X$ remain hit. On the newly forgotten vertices
+only the waiting label fails.
+\end{proof}
+
+Choose the boundary of each prefix to consist exactly of the vertices
+with later neighbors. Each subsequent boundary is contained in the
+preceding one plus the new vertex. Accumulate products of vertex
+weights by label array, adding equal-state contributions.
+Lemma~\ref{lem:advance} justifies this grouping.
+Every valid tuple passes every prefix by Theorem~\ref{thm:rectangles},
+and the final empty boundary forces maximality. Each tuple has a
+unique sequence of row choices. A boundary of size $b$ has at most
+$3^{rb}$ arrays, each with $2^r$ row choices at a step.
+
+For $k=3$ follow each path or cycle in order, completing a component
+before starting the next. Only the last vertex and possibly the
+first on a cycle can have later neighbors in that component.
+For larger $k$, first process any set $D$ whose deletion leaves
+maximum degree at most two in $H$, for example all vertices of
+degree at least three. Then $b\le |D|+2$ throughout. This bounds
+states in the sweep. Expanding all labelled monomials may require
+exponential output.
+
+\newpage
+\head{A sharp test on the six-vertex path}
+A rectangle is a product of a set of left inputs and a set of right
+inputs. Consider $H$ consisting of $n$ disjoint paths of order six.
+Cut each path in the middle, taking its first three vertices in $S$
+and its third vertex in $X$. In each row and on each path, choose
+a left and a right word according to the indices below.
+A one selects the corresponding vertex, in path order.
+
+\begin{center}
+\begin{tikzpicture}[x=1.02cm,y=0.92cm,baseline=0cm]
+\draw[link] (0,0) -- (5,0);
+\draw[teal,densely dashed,thick] (2.5,-0.73) -- (2.5,0.73);
+\foreach \x in {0,...,5} \node[vertex] at (\x,0) {\pgfmathparse{int(\x+1)}\pgfmathresult};
+\node[tag] at (1,-0.94) {Left word};
+\node[tag] at (4,-0.94) {Right word};
+\end{tikzpicture}
+\hspace{0.48in}
+\raisebox{-0.74cm}{\begin{tabular}{c|ccc}
+ & $0$ & $1$ & $2$\\
+ & $001$ & $010$ & $101$\\ \hline
+$0\quad101$ & 1&1&0\\
+$1\quad010$ & 0&1&1\\
+$2\quad100$ & 0&0&1
+\end{tabular}}
+\end{center}
+
+\begin{lemma}\label{lem:table}
+For arrays $s,t$ of left and right indices, the input is accepted
+if and only if $s_{ij}\le t_{ij}\le s_{ij}+1$ for every row $i$
+and path $j$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:local} to each path. The left endpoint of the
+cut is respectively selected, covered or waiting in the listed left
+words. The right endpoint has the reverse order of possibilities.
+Joining them forbids two selected endpoints and requires each
+waiting endpoint to face a selected one. The table gives the result.
+There are no constraints between paths or rows.
+\end{proof}
+
+\begin{theorem}\label{thm:sharp-cover}
+The complement of these paths is a $3$-plex. The indicated boundary
+has size $n$, and every cover of the accepted inputs for $r$ rows by
+rectangles contained in the accepted relation requires at least
+$3^{rn}$ rectangles, even allowing overlaps.
+\end{theorem}
+\begin{proof}
+Every vertex has at most two path neighbors. The cut has one edge
+per path with distinct left endpoints, exactly $X$.
+Each index array $s$ gives an accepted input $(s,s)$ by
+Lemma~\ref{lem:table}. If a rectangle contained both $(s,s)$ and
+$(t,t)$, it would contain $(s,t)$ and $(t,s)$. The lemma would
+give $s\le t$ and $t\le s$ coordinatewise. Hence the $3^{rn}$
+diagonal inputs require distinct rectangles.
+\end{proof}
+
+\topic{An overlap calculation}
+For one path the size polynomial is $z^2+4z^3$.
+The pair calculation at $u=v=1$ gives
+$6+8w+7w^2+4w^3$. Of the ordered pairs with nonempty intersection,
+five are diagonal. Removing them and dividing by two leaves seven
+edges of the clique graph.
+
+\topic{Scope of sharpness}
+Theorem~\ref{thm:rectangles} attains this bound on the specified cut.
+On the same graph a sweep completing one path at a time has boundary
+size at most one. The lower bound concerns separation across a fixed
+cut. Treewidth algorithms for counting independent dominating sets
+are studied in \cite{F}, including the roles of selected and unselected
+vertices in a partial solution.
+
+\newpage
+\head{Which intersections occur?}
+Fix $U\subseteq V$ and let
+\[
+ W=\{x\in V\setminus U:\nn(x)\cap U=\varnothing\}.
+\]
+These are the common $G$-neighbors outside $U$. Write $R=H[W]$.
+Say that $U$ is realized by $r$ rows if it is the common intersection
+of an ordered $r$-tuple of maximal cliques. Repetition is allowed,
+in particular for a maximal $U$.
+
+\begin{theorem}\label{thm:colors}
+For $r\ge1$, $U$ is realized by $r$ rows if and only if it is a
+clique and $R$ has a total dominating set inducing an $r$-colorable
+graph. A set totally dominates if every vertex, including each member
+of the set, has a neighbor in it.
+\end{theorem}
+\begin{proof}
+Given rows $C_i$ with intersection $U$, take
+$D=(\bigcup_i C_i)\setminus U\subseteq W$.
+Assign each vertex in $D$ an index of a row containing it.
+This is a proper coloring in $R$.
+Each $x\in W$ is omitted in some row and is therefore hit by that
+row by Lemma~\ref{lem:local}. Its neighbor there must be in $D$.
+
+Conversely, append $U$ to each color class, allowing empty classes.
+Extend every resulting clique to a maximal clique.
+Every vertex outside $U\cup W$ conflicts with $U$, and each $x\in W$
+has an $H$-neighbor in some color class, excluding $x$ from its
+extension. The common intersection is exactly $U$.
+\end{proof}
+
+For two rows with prescribed intersection, distinctness amounts to
+requiring $U$ to be nonmaximal. Equal rows give their full maximal
+clique as intersection, and no maximal $U$ has a proper extension.
+If $U$ is maximal then $W$ is empty and the empty set satisfies the
+total domination condition.
+
+\begin{lemma}\label{lem:paint}
+If $\Delta(H)\le d$, $d\ge2$, and $R$ has no isolated vertex,
+then $R$ has a total dominating set inducing a $d$-colorable graph.
+\end{lemma}
+\begin{proof}
+Take an inclusion-maximal $D\subseteq W$ inducing a $d$-colorable graph
+and fix a coloring. Suppose $x\in W$ has no neighbor in $D$.
+If $x\notin D$, it can be added. Thus $x\in D$.
+Choose a neighbor $y$ of $x$ in $R$, necessarily outside $D$.
+Temporarily uncolor $x$. Color $y$ avoiding its at most $d-1$
+other neighbors' colors, then give $x$ a different color. This
+enlarges $D$, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:arity}
+For a $(d+1)$-plex with $d\ge2$, $U$ is realized by $d$ rows if and
+only if $U$ is a clique and $R$ has no isolated vertex.
+\end{theorem}
+\begin{proof}
+A total dominating set rules out isolates. For sufficiency apply
+Lemma~\ref{lem:paint} and Theorem~\ref{thm:colors}.
+\end{proof}
+
+\begin{corollary}\label{cor:three}
+A nonempty $3$-plex has complete clique graph if and only if
+it has a universal vertex.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:local} a universal vertex belongs to every row.
+Without one, take $U=\varnothing$ in Theorem~\ref{thm:arity}.
+The resulting disjoint rows are distinct since both are nonempty.
+\end{proof}
+
+\newpage
+\head{Sharpness of the intersection bound}
+
+\noindent
+By Theorems~\ref{thm:colors} and \ref{thm:arity}, if a nonempty
+family has common intersection $U$, some $d$ rows suffice in a
+$(d+1)$-plex for $d\ge2$. These representatives may be chosen from anywhere in $\M$,
+including outside the original family.
+
+\begin{theorem}\label{thm:sharp-arity}
+For $d\ge2$ take $H$ to be the corona of $K_d$, a clique of $d$ centers
+with a private leaf at each. Then $G$ is a $(d+1)$-plex and the minimum
+number of rows with empty common intersection is $d$.
+The set of all leaves is itself a maximal clique of $G$.
+If it must be a row, at least $d+1$ rows are needed.
+\end{theorem}
+\begin{proof}
+The complement has maximum degree $d$ and no isolates.
+Theorem~\ref{thm:arity} gives a realization by $d$ rows.
+By Lemma~\ref{lem:local}, the leaves form a maximal clique in $G$.
+To omit any leaf, a row must contain its center. Every leaf must
+be omitted somewhere. Each row can contain at most one center,
+and the row of all leaves contains none. This proves both lower
+bounds. Appending the row of leaves attains the latter.
+\end{proof}
+
+\topic{The first obstruction}
+At $d=3$ this gives a $4$-plex without a universal vertex in which
+every pair of maximal cliques intersects. For the empty target,
+the coloring viewpoint is related to coverings by minimal transversals
+\cite{P}, disjoint maximal independent sets \cite{S}, and the minimum
+chromatic number of a total dominating set \cite{B}.
+The residual graph applies the test to prescribed intersections,
+including nonempty ones.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{SF} S. B. Seidman and B. L. Foster.
+A graph-theoretic generalization of the clique concept.
+\emph{J. Math. Sociol.} 6 (1978), 139--154. \doi{10.1080/0022250X.1978.9989883}.
+\bibitem{W} K. Wang, K. Yu and C. Long.
+Maximal clique enumeration with hybrid branching and early termination.
+\emph{ICDE} (2025), 599--612. \doi{10.1109/ICDE65448.2025.00051}.
+\href{https://arxiv.org/abs/2412.08218v1}{arXiv 2412.08218v1}, Algorithms 6--8 and Theorem 4.
+\bibitem{D} M. Dod. The independent domination polynomial.
+\href{https://arxiv.org/abs/1602.08250v1}{arXiv 1602.08250v1} (2016), Sections 2 and 4.
+\bibitem{J} S. Jahari and S. Alikhani. On the independent domination polynomial
+of a graph. \emph{Discrete Appl. Math.} 289 (2021), 416--426.
+\doi{10.1016/j.dam.2020.10.019}.
+\bibitem{F} J. Focke, D. Marx, F. Mc Inerney, D. Neuen, G. S. Sankar,
+P. Schepper and P. Wellnitz. Tight complexity bounds for counting generalized
+dominating sets in bounded-treewidth graphs, part I. Algorithmic results.
+\emph{ACM Trans. Algorithms} 21 (2025). \doi{10.1145/3731452}.
+\bibitem{P} C. Payan. Coverings by minimal transversals.
+\emph{Discrete Math.} 23 (1978), 273--277. \doi{10.1016/0012-365X(78)90008-0}.
+\bibitem{S} O. Schaudt. On disjoint maximal independent sets in graphs.
+\emph{Inform. Process. Lett.} 115 (2015), 23--27. \doi{10.1016/j.ipl.2014.08.010}.
+\bibitem{B} N. Bowler, J. Erde, F. Lehner, M. Merker, M. Pitz and K. Stavropoulos.
+A counterexample to Montgomery's conjecture on dynamic colourings of regular
+graphs. \emph{Discrete Appl. Math.} 229 (2017), 151--153. \doi{10.1016/j.dam.2017.05.004}.
+\end{thebibliography}
+\endgroup
+\end{document}
