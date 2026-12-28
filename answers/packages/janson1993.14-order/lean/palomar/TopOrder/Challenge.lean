@@ -67,7 +67,7 @@ open scoped Classical
 
 namespace TopOrderChallenge
 
-theorem halfStep (l x y z a b c d f g : ℝ) (hl : 0 ≤ l) (hx : 0 < x) (hy : 0 < y)
+theorem halfStep (l x y z a b c d f g : ℝ) (hx : 0 < x) (hy : 0 < y)
     (hz : 0 ≤ z) (ha : 0 ≤ a) (hb : 0 ≤ b) (hf : 0 ≤ f) (hg : 0 ≤ g)
     (hp : l*y ≤ x^2) (hq : x*z ≤ y^2) (hr : 0 < c^2-a*f)
     (hs : (2*c*d-a*g-b*f)^2 < 4*(c^2-a*f)*(d^2-b*g)) :
