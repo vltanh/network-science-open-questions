@@ -7,11 +7,13 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all PortCurve.Blocks
 import all PortCurve.Change
+import all PortCurve.Collar
 import all PortCurve.Defs
 import all PortCurve.Embed
 import all PortCurve.Host
 import all PortCurve.Move
 import all PortCurve.Pair
+import all PortCurve.Reach
 import all PortCurve.Separation
 import all PortCurve.Solution
 import all PortCurve.Tidy
@@ -28,6 +30,9 @@ meta def paperResults : List (String × Name) :=
    ("lem:move", ``PortCurve.move),
    ("lem:tidy", ``PortCurve.tidy),
    ("thm:ordinary", ``PortCurve.ordinary),
+   ("lem:reach", ``PortCurve.reaches),
+   ("lem:directions", ``PortCurve.directions),
+   ("lem:collar", ``PortCurve.collar),
    ("lem:cuts", ``PortCurve.posimodular),
    ("lem:trim", ``PortCurve.trim),
    ("lem:pairing", ``PortCurve.pairing),
@@ -39,6 +44,9 @@ meta def solutionResults : List Name :=
    ``PortCurveChallenge.move,
    ``PortCurveChallenge.tidy,
    ``PortCurveChallenge.ordinary,
+   ``PortCurveChallenge.reaches,
+   ``PortCurveChallenge.directions,
+   ``PortCurveChallenge.collar,
    ``PortCurveChallenge.posimodular,
    ``PortCurveChallenge.trim,
    ``PortCurveChallenge.pairing,

@@ -1,6 +1,6 @@
 module
 
-public import PortCurve.Tidy
+public import PortCurve.Collar
 
 @[expose] public section
 open Set Function Topology
