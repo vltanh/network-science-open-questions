@@ -1,0 +1,670 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem*{mainresult}{Main theorem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert#1\rVert_\infty}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\title[Area cost of bounded delay]{The area cost of bounded delay in grid layouts}
+\subjclass[2020]{Primary 05C62. Secondary 68R10, 05C10}
+\keywords{Graph layout, capacitive delay, VLSI, grid, binary tree, affine approximation}
+\date{}
+
+\begin{document}
+\begin{abstract}
+In the capacitive model of Bhatt and Leighton, a long connection
+requires long processors at its ends. Unlike wires, processors
+cannot be crossed. A binary tree superimposed on a subdivided
+$n$ by $n$ grid gives graphs of maximum degree four with ordinary
+area $O(n^2)$ for which every fixed delay bound requires area
+$\Omega(n^2(\log n/(\log\log n)^2)^{1/8})$. The proof permits
+arbitrary rerouting. It compares the first passages of a short
+graph path through successive distance scales with the squared
+changes in slopes and densities on the grid.
+\end{abstract}
+\maketitle
+
+\section{The layout problem}
+
+In the grid model a vertex occupies a lattice site and an edge
+follows a path along the grid tracks. Wires may cross, but cannot
+overlap for positive length or pass through a nonincident vertex.
+Area counts the lattice sites in the bounding rectangle. Write
+$A(G)$ for the minimum area. The capacitive model in Problem~3
+of \cite[\S6]{BL} gives each vertex $v$ a processor of length
+$D_v$ and unit thickness on a horizontal or vertical track. All
+its transistors have the same size. Processors are disjoint,
+and wires cannot cross processors. A wire may connect at an
+arbitrary position on its own processor. A connection is
+bidirectional. To drive a wire of length $\ell_{vw}$ the delay at
+$v$ includes a term proportional to
+\[
+ \frac{\ell_{vw}+D_w}{D_v}.
+\]
+As degrees are bounded, bounding these terms or their sum at
+each driver gives equivalent questions up to constants. Let
+$A_c(G)$ be the infimum of the areas under the individual
+bounds $\ell_{vw}+D_w\le cD_v$ in both directions. The infimum
+of the empty set is infinite. Constants absorb the fixed conversion
+between grid units and transistor sizes.
+
+Bhatt and Leiserson \cite[p.~14]{BLs} ask whether a constant
+delay can always be obtained within a constant area factor.
+Bhatt and Leighton \cite[Theorem~11 and Corollary~12]{BL}
+give a conversion with at most a squared logarithmic loss and ask
+whether any asymptotic area increase is necessary. The distinction
+between a processor and a wire matters here. Ramachandran
+\cite{Ra} studies the insertion of drivers in an existing layout.
+Vit\'anyi \cite[\S5]{Vi} obtains a tree lower bound in a model
+where fixed wire aspect ratio incurs area proportional to the
+\emph{square} of wire length. In the model above both processor
+and wire areas are linear in length. A complete binary tree alone
+admits linear area and bounded delay by the H-tree construction
+in \cite[pp.~8--9]{BLs}.
+
+\begin{mainresult}
+For $n=2^p$ there is a graph $G_n$ of maximum degree four and
+order $\Theta(n^2)$ with $A(G_n)=\Theta(n^2)$ such that, for
+every fixed $c>0$, as $p\to\infty$,
+\[
+ A_c(G_n)=\Omega_c\left(n^2
+   \left(\frac{\log n}{(\log\log n)^2}\right)^{1/8}\right).
+\]
+More generally, let a graph of maximum degree four contain a
+subdivision of the $n$ by $n$ grid whose original grid vertices
+are all at graph distance at most $H$ from one vertex, where
+$H$ is a positive integer. Every
+layout of area $Bn^2$ and delay at most $c$ satisfies
+\[
+ B^4 (1+c)\left(1+\frac{H}{\log n}\right)
+   =\Omega\left(\frac{\sqrt{\log n}}{\log\log n}\right)
+\]
+with an absolute implied constant.
+\end{mainresult}
+
+In particular, a family of layouts of uniformly bounded delay
+has area ratio tending to infinity on $G_n$. Conversely, every
+linear-area layout of $G_n$ incurs maximum delay
+$\Omega(\sqrt{\log n}/\log\log n)$. The lower bound uses
+the processor geometry and the prohibition on crossing a processor
+from \cite[\S6, Problem~3]{BL}. It concerns layouts of the given
+graph, with no restriction on rerouting. Permitting wires on a
+separate layer through processors or replacing a processor by
+an arbitrary planar region would change the hypotheses.
+
+\subsection*{The graph}
+Use cells of side eight with lower left corners $(8i,8j)$,
+$0\le i,j<n$. Place a grid vertex at $(8i+5,8j+5)$ and a port at
+$(8i+5,8j+4)$. Connect the grid vertices along their rows and
+connect alternating ports and grid vertices along each column,
+using straight segments. This includes a pendant port below
+the bottom vertex of each column.
+
+Bisect $[0,8n]^2$ recursively down to the cells, alternating a
+vertical and a horizontal cut, beginning with a vertical cut. Each
+rectangle contributes a tree vertex at its centre with straight
+edges to the centres of its two children. Join each leaf
+$(8i+4,8j+4)$ to its port by a horizontal unit edge. The tree
+draws without overlaps. Within a child, the incoming edge lies
+on the next cut and all further descendants lie strictly to
+one side or the other. The last cut is horizontal, so the
+incoming leaf edge is vertical. Tree horizontals lie at heights
+divisible by eight, and tree verticals at abscissas divisible
+by four. Neither meets a grid vertex or port, and the unit leaf
+links meet only their endpoints. Grid tracks avoid tree vertices.
+Thus all other intersections are permitted wire crossings.
+This is an ordinary layout in area $O(n^2)$. There are at least
+$n^2$ vertices, degrees are at most four and the tree root is
+at distance $2p+2$ from each grid vertex along the specified
+edges. Thus one can take $H=2p+2$.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{5pt}
+\begin{picture}(28,28)(2,2)
+\linethickness{0.32pt}
+\multiput(5,5)(0,8){4}{\line(1,0){24}}
+\multiput(5,4)(8,0){4}{\line(0,1){25}}
+\multiput(5,5)(0,8){4}{\multiput(0,0)(8,0){4}{\circle{0.88}}}
+\multiput(4,4)(0,8){4}{\multiput(0,0)(8,0){4}{%
+  \put(0,0){\line(1,0){1}}\put(0.70,-0.30){\rule{3pt}{3pt}}}}
+\linethickness{0.85pt}
+\put(8,16){\line(1,0){16}}
+\multiput(8,16)(8,0){3}{\circle*{0.85}}
+\multiput(8,8)(16,0){2}{\line(0,1){16}}
+\multiput(4,8)(0,16){2}{\multiput(0,0)(16,0){2}{%
+  \put(0,0){\line(1,0){8}}\multiput(0,0)(4,0){3}{\circle*{0.85}}}}
+\multiput(4,4)(0,16){2}{\multiput(0,0)(8,0){4}{%
+  \put(0,0){\line(0,1){8}}\put(0,0){\circle*{0.70}}\put(0,8){\circle*{0.70}}}}
+\end{picture}
+\caption{The ordinary drawing for $n=4$. The heavier strokes
+form the tree. Each leaf connects to a square port below a
+circled grid vertex. Crossings without a marker are not vertices.}
+\end{figure}
+
+\subsection*{Why the grid matters}
+Suppose the layout has area $Bn^2$. For many grid vertices, every
+row or column interval starting there is drawn with length at
+most $O(B)$ times the number of grid steps in the interval.
+These vertices give a Lipschitz map into the layout. Across
+most positions and scales the map is close to affine on a
+square, with good vertices available in each small cell.
+Injectivity prevents this affine map from collapsing the square
+to a narrow strip. A long processor near the image of its centre
+would then cut many short row or column paths.
+
+On the other hand, in $G_n$ a path from a typical grid vertex to
+the root must reach distance at least $n/100$ in $O(\log n)$ steps. On many
+scales it doubles its distance in a bounded number of steps.
+Each such passage forces a long processor nearby. The following
+finite estimates quantify the incompatibility. The affine
+approximation argument is related to Dorronsoro's estimates
+for Lipschitz functions, surveyed in \cite[\S1]{Or}. Here
+squared changes of discrete slopes suffice, and the same
+calculation controls the densities.
+
+\section{A moving family of tests}
+
+Let $X$ be a finite set. A profile consists of functions
+$u_k:X\to\R$ for $k\ge0$ with $|u_0|\le1$, and permutations
+$\pi_{ka}$ of $X$, $1\le a\le4$, such that
+\[
+ u_{k+1}(x)=\tfrac14\sum_{a=1}^4 u_k(\pi_{ka}x).
+\]
+Repetitions are allowed. Put $E_k=\sum_x u_k(x)^2$ and
+\[
+ V_k(x)=\sum_{a=1}^4 (u_k(\pi_{ka}x)-u_{k+1}(x))^2.
+\]
+
+\begin{lemma}\label{lem:telescope}
+For every nonnegative integer $P$,
+$\sum_{k<P}\sum_x V_k(x)=4(E_0-E_P)$.
+\end{lemma}
+\begin{proof}
+Expand the square and use the mean equation. Summation over $x$
+preserves the sum of squares under each permutation, giving
+$4(E_k-E_{k+1})$ at level $k$. Sum over $k$.
+\end{proof}
+
+Let $I$ be a finite index set of profiles, with nonnegative
+weights $w_i$ and arbitrary further permutations $\sigma_{ik}$.
+Their combined score is
+\[
+ S(x,k)=\sum_{i\in I} w_i V^i_k(\sigma_{ik}x).
+\]
+
+\begin{theorem}\label{thm:budget}
+For $F\subseteq X$ and $P\ge0$,
+\[
+ \sum_{x\in F}\sum_{k<P} S(x,k)\le4|X|\sum_i w_i.
+\]
+\end{theorem}
+\begin{proof}
+Enlarge $F$ to $X$ by nonnegativity and remove every
+$\sigma_{ik}$ by reindexing. Apply Lemma~\ref{lem:telescope}
+to each profile and use $E_0\le |X|$ and $E_P\ge0$.
+\end{proof}
+
+\section{Midpoints and an uncrossable segment}
+
+The following estimates connect the scores to approximation
+on a square. In each, the data are real.
+
+\begin{lemma}\label{lem:chord}
+For $z=(b-a,b-a,c-b,c-b)$,
+\[
+ \sum_{i=1}^4 (z_i-(c-a)/2)^2=4(b-(a+c)/2)^2.
+\]
+\end{lemma}
+\begin{proof}
+Each centred entry is the midpoint discrepancy or its negative.
+\end{proof}
+
+\begin{lemma}\label{lem:fit}
+If $|m-(a+d)/2|,|m-(b+c)/2|\le e$, there are $v,w$
+for which $m-v-w,m+v-w,m-v+w,m+v+w$ approximate
+$a,b,c,d$, respectively, to within $e$.
+\end{lemma}
+\begin{proof}
+Take $v=(d-a+b-c)/4$ and $w=(d-a-b+c)/4$.
+\end{proof}
+
+\begin{lemma}\label{lem:midpoint}
+If $|a-A|,|c-C|\le e$ and $|b-(a+c)/2|\le t$,
+then $|b-(A+C)/2|\le e+t$.
+\end{lemma}
+\begin{proof}
+Insert the average $(a+c)/2$ and apply the triangle inequality.
+\end{proof}
+
+We use the following form of the barrier argument. The exceptional
+set $U$ will index a parallel path containing the owner of a
+processor.
+
+\begin{lemma}\label{lem:crossing}
+Let $L,H,U$ be finite sets with $|L|+|H|>|L\cup H|+1$
+and $|U|\le1$. Suppose $5a<r$. For each $i\in L\cap H$ let
+$(x_i(t),y_i(t))$, $0\le t\le1$, have continuous second
+coordinate and satisfy
+\[
+ y_i(0)<0<y_i(1),\qquad |x_i(0)|\le 2a,\qquad
+ |x_i(t)-x_i(0)|\le3a.
+\]
+Some $i\in (L\cap H)\setminus U$ and $t\in[0,1]$ satisfy
+$|x_i(t)|<r$ and $y_i(t)=0$.
+\end{lemma}
+\begin{proof}
+Inclusion and exclusion give $|L\cap H|\ge2$. For an index there
+outside $U$, apply the intermediate value theorem and use
+$|x_i(t)|\le5a$.
+\end{proof}
+
+\section{First passages}
+
+A journey is given by distances $d_i$ from a fixed start, step
+bounds $b_i$, a base $s_0>0$ and times $t_k$ in nonnegative
+integers. We need only $d_0=0$ and $d_{i+1}-d_i\le b_i$.
+Set $s_k=2^k s_0$. Say that $t_k$ is a first passage if
+$d_{t_k}\ge s_k$ and $d_i<s_k$ for $i<t_k$. For a nonnegative
+integer $L$, call level $k$ a jump when some $i<t_{k+1}$
+satisfies $d_i<2s_k$ and $(L+1)b_i\ge s_k$.
+
+\begin{lemma}\label{lem:passage}
+If $t_k,t_{k+1}$ are first passages and
+$t_{k+1}\le t_k+L$, then level $k$ is a jump.
+\end{lemma}
+\begin{proof}
+We have $1\le t_k\le t_{k+1}$. Starting at $t_k-1$ and
+ending at $t_{k+1}$, the distance increases by more than $s_k$
+in at most $L+1$ steps. One step has the required bound and its
+starting distance is less than $2s_k$. This includes the case
+$t_k=t_{k+1}$.
+\end{proof}
+
+For an integer $J\ge0$ and $M>0$, call a score $S$ rough if
+there are real numbers $v_0,\ldots,v_{J+1}$ such that
+\[
+ 16 M |v_{J+1}-v_0|\ge1,\qquad
+ \sum_{j=0}^{J} (v_{j+1}-v_j)^2\le2S .
+\]
+
+\begin{lemma}\label{lem:excursion}
+Every rough score satisfies $1\le512 M^2(J+1)S$.
+\end{lemma}
+\begin{proof}
+Apply Cauchy--Schwarz to the sum of the successive differences
+and square the lower bound on the excursion.
+\end{proof}
+
+\begin{theorem}\label{thm:obstruction}
+Take tests as in Theorem~\ref{thm:budget}. Give each $x\in F$
+a journey whose $t_k$ are first passages for $0\le k\le P$
+and whose final time satisfies $2t_P\le(L+1)P$. If every jump
+at $k<P$ has rough score $S(x,k)$, then
+\[
+ P|F|\le4096 |X|\left(\sum_i w_i\right) M^2(J+1).
+\]
+\end{theorem}
+\begin{proof}
+Set $B_*=512M^2(J+1)$. For each journey,
+\[
+ L+1\le t_{k+1}-t_k+(L+1)B_*S(x,k).
+\]
+Indeed, the time increment is nonnegative. If it is at most $L$,
+use Lemmas~\ref{lem:passage} and~\ref{lem:excursion}. Summing
+over $k<P$ and using the final time bound gives
+$P\le2B_*\sum_{k<P}S(x,k)$. Sum over $F$ and apply
+Theorem~\ref{thm:budget}.
+\end{proof}
+
+\begin{theorem}\label{thm:squareBound}
+Let $p,H$ be nonnegative integers with $p\le2P$ and
+$4H\le Lp$. Suppose $F$ is nonempty, $|X|\le32|F|$,
+$J\ge1$ and $\sum_i w_i\le13J$. For each $x\in F$ suppose
+$t_k$ are first passages through level $P$, with $t_P\le H$.
+If each jump at $k<P$ has rough score $S(x,k)$, then
+$p\le2^{23}M^2 J^2$.
+\end{theorem}
+\begin{proof}
+We have $2t_P\le2H\le LP$. Apply Theorem~\ref{thm:obstruction}
+and use $J+1\le2J$ and $2\cdot4096\cdot32\cdot13\cdot2\le2^{23}$.
+\end{proof}
+
+\section{The grid in a bounded-delay layout}
+
+Fix a graph as in the lower bound of the main theorem, a layout
+of area $Bn^2$ and delay bound $c$. Choose a lattice site on
+each processor as its representative. Lengths count unit pieces
+of occupied track. A processor occupying $D_v$ consecutive sites
+runs from half a unit before its first site to half a unit past
+its last site. The sum of
+processor lengths is $O(Bn^2)$ by disjointness. The sum of wire
+lengths is at most twice the area by counting grid edges.
+Representatives of adjacent vertices $v,w$ have distance at most
+\[
+ D_v+\ell_{vw}+D_w\le (1+c)D_v.
+\]
+Here and below, distances of points and norms of linear maps
+use the supremum norm unless indicated otherwise.
+
+Identify the original grid vertices with
+$\Lambda=\{0,\ldots,n-1\}^2$ and denote their representatives by
+$f(x)$. Trace each grid row along its subdivided edges, using the
+wires and the portions of processors connecting wire endpoints
+to representatives. Do the same for columns. The total length
+of these paths is $O(Bn^2)$ since each graph vertex is used a
+bounded number of times. In either parallel family the underlying
+graph paths are vertex-disjoint.
+
+\subsection*{Good starting points}
+Let $K$ be a sufficiently large absolute constant times $B$,
+rounded up to a power of two. As $B\ge1$, we can take $K$ above
+any fixed absolute threshold. Fix a small absolute $\epsilon>0$
+and put $K_0=\epsilon K$. Let $E$ consist of those $x$ for which
+every row and column interval starting at $x$ has drawn length
+at most $K_0$ times its grid length.
+
+The fraction of points outside $E$ can be made smaller than
+$10^{-5}$. Indeed, in a given row take one violating interval
+for each failure and select disjoint intervals greedily in order
+of nonincreasing length. The triples of the selected intervals
+cover the failures. Each selected interval of grid length $d\ge1$
+charges at most $3d+1$ points against more than $K_0d$ units
+of path. Sum and repeat for columns. The implicit constant in
+$K$ can be fixed after $\epsilon$.
+
+For $x,y\in E$, go first along the row from $x$ to the column of
+$y$, then along that column to $y$. This gives
+$\norm{f(x)-f(y)}\le 2K_0\norm{x-y}$.
+Extend $f|_E$ to a map $g$ on $\Lambda$ with the same Lipschitz
+bound by taking in each coordinate the minimum of
+$f_i(y)+2K_0\norm{x-y}$ over $y\in E$.
+
+Retain the central half of each coordinate range. Among points
+of $E$ there, discard any $x$ such that a square
+$x+[-R,R)^2\subseteq[0,n)^2$ of positive integral radius has
+$E$ density less than $19/20$. The same disjoint selection
+argument for half-open squares, with triples of area nine times
+the original, discards at most $180|\Lambda\setminus E|$ points.
+Finally discard representatives of distance less than $n/100$
+from the representative of the distinguished root. At most
+$(2n/100+1)^2$ sites are lost since $f$ is injective.
+The remaining set $F$ has $|F|\ge n^2/8$ for large $n$.
+
+\subsection*{Parameters and the paths}
+Use the parameters
+\[
+ L=\lceil4H/p\rceil,\qquad D=(L+1)(1+c),\qquad
+ M=2^J,\qquad 2^{14} K^4 D\le M<2^{15} K^4 D .
+\]
+Take $s_0=M$, and take $P$ maximal with $2^P M\le n/(64K)$
+if such an integer exists. Unless $P\ge p/2$, we already have
+$p=O(J+1)$ by the parameter choices, which suffices below.
+Assume henceforth $P\ge p/2$. For each $x\in F$, use a graph path
+of at most $H$ edges from $x$ to the root. Let $d_i$ be the
+distance from $f(x)$ to the representative of the $i$th vertex
+and use $b_i=(1+c)D_v$ there. Extend by the final vertex if
+necessary. All first passages through level $P$ exist since
+$s_P\le n/(64K)<n/100$, and $t_P\le H$.
+
+Fix $k<P$, abbreviate $s=s_k$, and put
+\[
+ R=8Ks,\qquad Q=x+[-R,R)^2,\qquad h=2R/M .
+\]
+The closed square lies in the grid for large $n$, since
+$R\le n/8$. All meshes down to side $h$ have integral vertices
+and $h\ge16$. At a jump some processor has length at least
+$r=s/D$ and representative within $2s$ of $f(x)$. We show
+that this forces a rough score at $(x,k)$.
+
+\section{The tests on the square}
+
+We first give the profile realizations on any additive abelian
+group $X$. They also apply when $X$ is infinite, since the
+profile axioms require only a bounded initial function and
+the mean equation.
+
+\begin{lemma}\label{lem:slopes}
+If $f:X\to\R$ and $v\in X$ satisfy $|f(x+v)-f(x)|\le1$,
+then $u_k(x)=2^{-k}(f(x+2^k v)-f(x))$ is a profile with
+\[
+ 2^{2k} V_k(x)=4\left(f(x+2^k v)-
+              \frac{f(x)+f(x+2^{k+1}v)}2\right)^2 .
+\]
+\end{lemma}
+\begin{proof}
+Use translations by $0$ and $2^k v$, each twice. The mean
+equation follows by addition and the identity follows from
+Lemma~\ref{lem:chord}.
+\end{proof}
+
+\begin{lemma}\label{lem:squares}
+For $|f|\le1$ on $X$ and $v,w\in X$,
+\[
+ u_k(x)=4^{-k}\sum_{0\le i,j<2^k} f(x+iv+jw)
+\]
+is a profile with the translations by $2^k$ times
+$0,v,w,v+w$.
+\end{lemma}
+\begin{proof}
+Split each of the two summation intervals at its midpoint.
+\end{proof}
+
+Use the torus $X=(\Z/(2n)\Z)^2$ and regard $\Lambda$ as a
+subset. Extend $g$ and the indicator of $E$ by reflecting each
+coordinate $i$ with $n\le i<2n$ to $2n-1-i$. Reflection
+preserves the Lipschitz bound for $g$ in the torus distance.
+Periodic translation supplies the permutations in the tests.
+
+At depth $j=0,\ldots,J-1$, subdivide $Q$ into $4^j$ half-open
+squares of side $2h_j$, where $h_j=R/2^j$.
+For each square take its sides and both diagonals as chords of
+the closure. Each chord can be written $z,z+h_j e,z+2h_j e$
+at its ends and midpoint in order, with $e$ a coordinate unit
+vector or $(1,\pm1)$ and $z$ a translate of $x$.
+For each scalar coordinate $g_\nu$, use a profile
+\[
+ u_k(y)=\frac{g_\nu(y+h_j e)-g_\nu(y)}{K h_j}.
+\]
+Here the index of the profile fixes $j$, the relative square,
+chord and coordinate. The step $h_j$ doubles as $k$ increases.
+Lemma~\ref{lem:slopes} applies with initial step $h_j(0)e$,
+where $h_j(0)$ denotes $h_j$ at $k=0$, and function
+$g_\nu/(Kh_j(0))$, since $2K_0\le K$.
+Evaluate the contrast at $z$ and assign weight $4^{-j}$.
+If the discrepancy between the middle
+value and the average of the ends is $\delta$, then
+\[
+ 4^{-j} V_k(z)=4\left(\frac{\delta}{KR}\right)^2 .
+\]
+
+For each square at the same depths, take a density profile
+$u_k(y)$ equal to the mean of the extended indicator on
+$y+[0,h_j)^2$. Averages here count lattice sites. This is
+Lemma~\ref{lem:squares} applied to the initial average at $k=0$
+and the two axis steps of length $h_j(0)$. Use the
+translations by the elements of $\{0,h_j\}^2$ and evaluate at
+the lower left corner of the square. The resulting contrast
+is the sum of the squared differences of the child densities
+from the parent density. Give it weight $M^{-2}$.
+
+All the evaluation shifts are translations for each fixed $k$,
+independent of the particular $x$. The profiles extend to all
+$k$ by periodicity, counting with multiplicities for large boxes.
+Their total weight satisfies
+\[
+ \sum_i w_i=12J+M^{-2}\sum_{j<J}4^j\le13J .
+\]
+
+\subsection*{Consequences of a score which is not rough}
+Along any chain of cells from $Q$ through depth $J$, use their
+successive densities divided by $M$ as a trace, repeating the
+last entry. Its squared increments sum to at most $S(x,k)$.
+If the score is not rough, every fine cell therefore has
+density greater than $19/20-1/16>3/4$.
+
+For the slopes, let $\eta_j$ be the largest absolute midpoint
+discrepancy at depth $j$ over all chords and coordinates,
+divided by $KR$. Then $\sum_{j<J}\eta_j^2\le S(x,k)$.
+Apply Lemma~\ref{lem:fit} to the corners and centre in each
+coordinate to obtain an affine map
+\[
+ A(z)=f(x)+T(z-x)
+\]
+with error at most $KR\eta_0$ at the corners of $Q$.
+The columns of $T$ are the signed combinations of corner
+differences in the proof of that lemma, divided by $R$.
+In particular $\norm{T}\le4K_0$.
+
+On halving a square, the new vertices are side midpoints and
+the common diagonal midpoint. By Lemma~\ref{lem:midpoint},
+the maximum error divided by $KR$ increases by at most $\eta_j$
+at refinement $j$. Start a trace at zero and use increments
+$\eta_0,\eta_0,\eta_1,\ldots,\eta_{J-1}$. Its sum of squares
+is at most $2S(x,k)$. Hence if the score is not rough, all
+fine mesh vertices satisfy
+\[
+ \norm{g(z)-A(z)}<KR/(16M).
+\]
+Using $\norm{T}\le K$ and the Lipschitz bound for $g$ to reach
+a corner of each mesh cell gives
+\[
+ \norm{g(z)-A(z)}\le 3Kh
+ \qquad(z\in Q\cap\Z^2).                                      \tag{1}
+\]
+
+\subsection*{Nondegeneracy}
+For $\epsilon$ sufficiently small, $T$ is invertible with
+$\norm{T^{-1}}\le K$. Indeed, let $\lambda$ be its least
+Euclidean singular value, possibly zero. By (1) the distinct
+lattice sites $f(E\cap Q)$ lie in a possibly rotated rectangle
+of side lengths at most
+\[
+ C(K_0 R+Kh),\qquad C(\lambda R+Kh)
+\]
+for an absolute $C$, by taking axes along the left singular
+vectors. Place disjoint unit squares about those lattice sites,
+enlarging each side of the rectangle by at most two. Since
+$|E\cap Q|\ge(19/20)(2R)^2$, this implies
+\[
+ 1\le C' (K_0+Kh/R+1/R)(\lambda+Kh/R+1/R).
+\]
+Here $Kh/R=2K/M$ and $R\ge8KM$. If $\lambda<2/K$ the right
+side is $O(\epsilon+K^{-2})$, impossible after fixing $\epsilon$
+small and then the absolute lower bound on $K$ large.
+The Euclidean bound on the inverse implies the claimed supremum
+norm bound.
+
+\section{Excluding a long processor}
+
+Suppose that level $k$ is a jump and that its score is not rough.
+Choose on the resulting processor a subsegment of length $r=s/D$
+within distance $r$ of its representative. For large $K$ our
+choice $s\ge M$ puts this scale well above one grid unit.
+We use the central line of the unit-thickness processor,
+including its end faces. Interchanging coordinates if necessary,
+take this segment horizontal with midpoint $w$. Thus
+$\norm{w-f(x)}\le3s$.
+Its affine preimage $y$ satisfies $\norm{y-x}\le3Ks=3R/8$.
+Some signed coordinate unit vector $e$ has
+$(Te)_2\ge1/(2K)$, since the second row of $T$ has absolute
+row sum at least $1/K$ by the inverse bound.
+
+Put $u=r/(16K)$. Take the fine cells containing $y-ue$ and
+$y+ue$, respectively. They are inside $Q$, with identical
+transverse coordinate range, and are disjoint since
+\[
+ 4Kh=64K^2s/M\le u/(16K).
+\]
+For each good point $q\in E$ in these cells, (1) gives,
+with the corresponding sign,
+\[
+ \norm{f(q)-w\mp uTe}\le 4Kh.
+\]
+Consequently the two sets of images are strictly below and
+strictly above the segment, respectively, with horizontal
+displacement from $w$ at most $2Ku$.
+
+In each cell more than $3h/4$ of its $h$ parallel grid lines
+in direction $e$ contain a point of $E$. Denote the sets of
+transverse indices by $L_-$ and $L_+$. For each common index
+connect a chosen pair of such points by its drawn row or column
+path. Starting in $E$, this path has length at most
+$K(2u+2h)\le3Ku$. At most one underlying path contains the
+vertex owning the processor, by vertex disjointness within this
+parallel family. Lemma~\ref{lem:crossing}, with origin $w$,
+$a=Ku$ and half-length $r/2=8Ku$, applies because
+$|L_-|+|L_+|>h+1$. A path avoiding the owner must pass through
+the interior of the processor. This contradicts the layout
+rules, since such a path uses only other processors and wires
+not incident to this one. Thus every jump has a rough score.
+
+\subsection*{Conclusion of the main theorem}
+Theorem~\ref{thm:squareBound} with $|X|=4n^2$,
+$|F|\ge n^2/8$ and $\sum_i w_i\le13J$ gives
+$p=O(M^2 J^2)$. Including the case $p=O(J+1)$ set aside
+earlier, this gives
+\[
+ p=O\bigl(K^8 D^2 \log^2(2KD)\bigr).
+\]
+If $KD\ge p$, then $K^4D\ge p$. Otherwise the logarithm
+on the right is $O(\log p)$. In either case
+$K^4D=\Omega(\sqrt p/\log p)$. Since $K=O(B)$ and
+$D=O((1+c)(1+H/p))$, this proves the stated tradeoff.
+Taking $H=2p+2$ and fixed $c$ gives the area lower bound
+for $G_n$.\hfill$\square$
+
+The argument does not determine the optimal factor. For these
+graphs the general conversion of \cite{BL} gives bounded delay
+in area $O(n^2\log^2 n)$.
+
+\subsection*{Formal scope}
+The accompanying Lean project proves the numbered statements,
+including the finite first passage bound with its stated roughness
+hypothesis. The graph construction, layout model, selection of
+good points, choice of the translated grid tests and derivation of
+roughness from the geometric hypotheses are arguments of the
+manuscript. The area bound uses those arguments. The finite
+computations test the ordinary drawing and the estimates on
+sample data.
+
+\begin{thebibliography}{99}
+
+\bibitem{BLs}
+S. N. Bhatt and C. E. Leiserson,
+\emph{Minimizing wire delays in VLSI layouts},
+\href{https://people.csail.mit.edu/cel/resume/papers/MinWireDelaysVLSI.pdf}
+{MIT manuscript}, especially pp.~8--9 and~14.
+
+\bibitem{BL}
+S. N. Bhatt and F. T. Leighton,
+\emph{A framework for solving VLSI graph layout problems},
+J. Comput. System Sci. \textbf{28} (1984), 300--343,
+\doi{10.1016/0022-0000(84)90071-0}.
+See also \href{https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-305.pdf}
+{MIT/LCS/TR-305} (1983), pp.~3--4 and~24--26.
+
+\bibitem{Or}
+T. Orponen, \emph{An integralgeometric approach to Dorronsoro
+estimates}, Int. Math. Res. Not. IMRN \textbf{2021} (2021),
+17170--17200, \doi{10.1093/imrn/rnz317}.
+
+\bibitem{Ra}
+V. Ramachandran,
+\emph{On driving many long wires in a VLSI layout},
+J. ACM \textbf{33} (1986), 687--701, \doi{10.1145/6490.6784}.
+
+\bibitem{Vi}
+P. M. B. Vit\'anyi,
+\emph{Area penalty for sublinear signal propagation delay on chip},
+Proc. 26th Annual Sympos. Foundations of Computer Science (1985),
+197--207, \doi{10.1109/SFCS.1985.10}.
+See also \href{https://ir.cwi.nl/pub/6352/6352D.pdf}{CWI CS-R8514},
+\S5.1.
+
+\end{thebibliography}
+\end{document}
