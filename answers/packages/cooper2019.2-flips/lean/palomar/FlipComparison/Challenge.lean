@@ -108,7 +108,7 @@ theorem colors {I : Type} [Fintype I] (p z : I → ℝ)
 
 theorem increments {X I : Type} [Fintype X] [Fintype I] (p : X → ℝ)
     (b r : X → I → ℝ) (V : ℝ) (hp : ∀ x, 0 ≤ p x)
-    (h : ∀ x, combined (b x) ^ 2 ≤ 8/5 * sumSquares (b x))
+    (h : (∑ x, p x * combined (b x)^2) ≤ 8/5 * ∑ x, p x * sumSquares (b x))
     (hr : ∀ x, combined (r x) ^ 2 ≤ 3 * sumSquares (r x))
     (hb : ∑ x, p x * sumSquares (b x) ≤ V) (he : ∑ x, p x * sumSquares (r x) ≤ V/300) :
     (∑ x, p x * (combined (b x) + combined (r x))^2) ≤ 19/10 * V := by sorry
