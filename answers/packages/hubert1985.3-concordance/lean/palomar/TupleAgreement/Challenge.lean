@@ -150,4 +150,28 @@ theorem kernel {X A I : Type} [Fintype X] [Fintype I] {m : ℕ} (hm : 1 ≤ m)
     (hn : m + 2 ≤ Fintype.card X) (u : I → X → A) (h : ∀ i, proper (u i)) (w : I → ℚ) :
     0 ≤ ∑ i : I, ∑ j : I, w i * w j * index m (u i) (u j) .larger := by sorry
 
+theorem blockLaw {X B : Type} [Fintype X] {m : ℕ} (hm : 1 ≤ m)
+    (hn : m + 2 ≤ Fintype.card X) {v : X → B} {S : Finset X} (hv : oneBlock v S)
+    (hr : 2 ≤ #S) (hr' : #S < Fintype.card X) (s : X) :
+    (window m (exception s) v .joint).Nonempty ∧
+      index m (exception s) v .joint = if s ∈ S then -1 else 1 := by sorry
+
+theorem blockBias {X B : Type} [Fintype X] {m : ℕ} (hm : 1 ≤ m)
+    (hn : m + 2 ≤ Fintype.card X) {v : X → B} {S : Finset X} (hv : oneBlock v S)
+    (hr : 2 ≤ #S) (hr' : #S < Fintype.card X) :
+    (∑ s : X, index m (exception s) v .joint) / Fintype.card X =
+      1 - 2 * (#S:ℚ) / (Fintype.card X : ℚ) := by sorry
+
+theorem meanSupport {X A B : Type} [Fintype X] (m : ℕ) (u : X → A) (v : X → B) :
+    (Fintype.card (Panel X m):ℚ) *
+        (∑ π : Equiv.Perm X, (#(window m u (v ∘ π) .joint):ℚ)) =
+      (Fintype.card (Equiv.Perm X):ℚ) * #(active m u) * #(active m v) := by sorry
+
+theorem biasBound {X A B : Type} [Fintype X] {m : ℕ} (hm : 1 ≤ m)
+    (hn : m + 2 ≤ Fintype.card X) {u : X → A} {v : X → B} (hu : proper u) (hv : proper v) :
+    let H := (univ : Finset (Equiv.Perm X)).filter fun π : Equiv.Perm X => (window m u (v ∘ π) .joint).Nonempty
+    let μ := (∑ π ∈ H, index m u (v ∘ π) .joint) / (#H:ℚ)
+    let t := (↑(max #(active m u) #(active m v)):ℚ) / Fintype.card (Panel X m)
+    H.Nonempty ∧ t - 1 ≤ μ ∧ μ ≤ 1 - t := by sorry
+
 end TupleAgreementChallenge
