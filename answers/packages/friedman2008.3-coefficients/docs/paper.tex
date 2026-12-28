@@ -1,0 +1,941 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[hidelinks,pdftitle={Principal coefficients of the selective trace}]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{result}{Main result}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\fall}[2]{(#1)_{\underline{#2}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\textup{:}\nolinkurl{#1}}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title{Principal coefficients of the selective trace}
+\subjclass[2020]{Primary 05C80. Secondary 05C50, 05A15, 60C05}
+\keywords{Irreducible walk, random regular graph, tangle, selective trace}
+\date{}
+\begin{document}
+\begin{abstract}
+In Friedman's expansion of the selective trace, write $P_i(k)$
+for the polynomial multiplying $(d-1)^k$ at order $n^{-i}$.
+If the least order of a supercritical tangle is $\tau$, then
+$P_i=0$ for $1\le i\le\tau$. At the next order the polynomial
+is affine with strictly negative slope. Its slope is a finite
+sum of rational walk weights on tangles of order $\tau$.
+For instance, in degree ten the polynomial at order two is
+$7/12-20k/27$. At every higher order we give a degree
+bound and a series with a computable error bound for each
+polynomial coefficient. The proof separates walks covering
+a whole component from walks leaving some incident edge unused.
+\end{abstract}
+\maketitle
+
+\section{The coefficient problem}
+
+Let $d=2g\ge4$, $q=d-1$, $s=\sqrt q$ and
+\[
+                       \tau=\left\lceil (s-1)/2\right\rceil .
+\]
+Take $g$ independent uniform permutations of $[n]$.
+Each arrow of generator $a$ gives a separate edge, with darts
+labelled $a$ and $\bar a$ in the two directions. A loop has
+two darts. Transpositions give parallel edges. A graph is
+\emph{folded} if the labels of outgoing darts at any one vertex
+are distinct. The order of a graph is its number of edges
+minus its number of vertices.
+
+An irreducible walk never immediately reverses an edge. Write
+$\rho(H)$ for the spectral radius of the turn matrix on darts
+of $H$, allowing precisely the irreducible continuations. A
+tangle is a finite connected folded graph, and is supercritical
+when $\rho(H)\ge s$. For $S\ge1$, the selective trace $I_k$
+counts based closed irreducible walks of length $k\ge1$ for
+which no interval of at most $S$ steps traverses a supercritical
+tangle. Equivalently, the graph traced by every such interval
+has radius less than $s$, by monotonicity. Both the turn and
+the interval tests are linear. Neither examines the join of the
+last step to the first. This is the statistic of
+\cite[Definitions 6.1 and 6.5]{F} with $\Psi_{\rm eig}$.
+
+Write $f_i(k)=[n^{-i}]\E I_k$ for the coefficients at fixed $k$.
+Given $r$, for all sufficiently large fixed $S$ and $0\le i<r$,
+Friedman proves \cite[Theorem 8.1]{F} that
+\begin{equation}\label{eq:ram}
+           f_i(k)=q^k P_i(k)+O\bigl((1+k)^C s^k\bigr)
+\end{equation}
+with $P_i$ polynomial. These polynomials are unique.
+The question in \cite[p.~6]{F} asks for a determination of
+the coefficients, even roughly. Dependence on $d$ and $S$
+is implicit throughout.
+
+\begin{result}
+For the window regime of \eqref{eq:ram}, increasing the lower
+bound on $S$ if needed,
+\begin{align*}
+ P_0&=d/q,\\
+ P_i&=0 &&(1\le i\le\tau),\\
+ \deg P_i&\le 2(i-\tau)-1 &&(i>\tau).
+\end{align*}
+These assertions apply at each index in the expansion.
+The first nonconstant polynomial is
+\begin{equation}\label{eq:first}
+                       P_{\tau+1}(k)=C_0-Ak
+\end{equation}
+with $A,C_0$ rational and $A>0$. In particular the degree
+bound is attained here. Formula~\eqref{eq:loss} below gives $A$.
+
+At any fixed $d,S,i$, the full coefficient $f_i(k)$ is computable
+exactly in time polynomial in $k$. In the stated window regime
+each coefficient of $P_i$ can be found with absolute error
+at most $2^{-b}$ in time polynomial in $b$. The algorithms use
+integer and rational arithmetic with bit costs. Their constants
+can be large.
+\end{result}
+
+The distinction between the polynomial and the full sequence
+matters already at $k=2$. For $S\ge2$ the only forbidden
+two-step intervals are traversals of two different loops,
+provided $s\le3$. Thus $f_1(2)=-d(d-2)$ in that case, although
+$P_1=0$. If $s>3$, then $f_1(2)=0$. In either case $f_0(2)=d^2$.
+Indeed equal letters give two expected fixed points,
+and distinct noninverse letters give one, with probability
+$n^{-2}$ at a given vertex of using two distinct loops.
+
+\subsection*{Relation to earlier work}
+The shorter expansion in \cite[Theorems 2.18 and 3.5]{Early}
+uses the ordinary irreducible trace, and the spectral gap
+there already determines its principal terms in a limited
+range. The discussion at the end of that paper points out
+the effect of small components. Here removing walks that cover
+a whole component permits cancellation to every fixed order
+at the top exponential rate. The remaining calculation measures
+the effect of the local window on that cancellation.
+
+The enumeration uses Friedman's types and separation of long
+edges \cite[\S\S5--8]{F}. Friedman and Kohler discuss the lack
+of explicit coefficients in \cite[pp.~37--38]{FK}. Their
+expansions for tangle-free and certified traces
+\cite[Theorems 3.1 and 5.2]{FK3} concern different tests on
+Hashimoto walks. Chen, Garza-Vargas, Tropp and van Handel
+\cite[\S2.3 and Theorem 3.4]{CGTV} exploit cancellations
+in traces of polynomials in adjacency. The local rejection
+in $I_k$ depends on the path. Related drafts treat marked
+windows \cite{M} and cycle indicators \cite{C}. We use the
+original square-root estimate \eqref{eq:ram} as an input.
+The arguments below identify its principal polynomial by
+working on a smaller disk than the one required for that estimate.
+
+\section{Exact values and effective Taylor coefficients}
+
+\subsection*{Patterns}
+A pattern records the based walk up to renaming the vertices
+it actually visits, retaining all labels. Let $v,e_a,e$ be
+its vertex count, its arrow counts per generator and their
+sum, and put $u=e-v$. The pattern has no nonidentity
+automorphism preserving the walk. Its expected count is
+\[
+ \frac{\fall{n}{v}}{\prod_a\fall{n}{e_a}}
+       =n^{-u}W(1/n),\qquad
+ W(y)=\frac{\prod_{j=0}^{v-1}(1-jy)}
+            {\prod_a\prod_{j=0}^{e_a-1}(1-jy)} .
+\]
+Indeed each generator is constrained by a partial bijection.
+Closure and irreducibility imply $u\ge0$, as a tree cannot
+support the walk. Thus for the selective test
+\begin{equation}\label{eq:exact}
+ f_i(k)=\sum_{\substack{\text{passing patterns of length }k\\u\le i}}
+                               [y^{i-u}]W(y).
+\end{equation}
+This integer formula applies also to any other test on the
+pattern itself. Each $[y^a]W$ is a polynomial of degree at most
+$2a$ in $v$ and the $e_j$. In $\log W$ the coefficient of
+degree $l\ge1$ is a combination of power sums of degree
+$l+1\le2l$ in these counts. Exponentiate the truncated sum.
+
+For use with varying $k$ we record the error in expanding
+through $i=p-1$. For $n\ge 8(k+1)^2$ the error is at most
+\begin{equation}\label{eq:error}
+                          C(k+1)^C q^k n^{-p}
+\end{equation}
+for any such test. Given an irreducible word and a start,
+expose fresh arrows in order of use. A fresh step ends at a
+seen vertex with conditional probability at most
+$(k+1)/(n-k)$. Order at least $p$ needs at least $p+1$ such
+coincidences, so a union bound over their times and the
+$ndq^{k-1}$ choices proves \eqref{eq:error} for those walks.
+At each smaller order there are polynomially many patterns
+per word. Specify the times and targets of the coincidences,
+numbering new vertices on discovery. On $|y|=1/(4(k+1)^2)$
+the product for $W$ is bounded by an absolute constant by
+summing the absolute logarithm bounds. Taylor's formula
+therefore gives \eqref{eq:error} for the remaining patterns.
+Constants can depend on the fixed order.
+
+\subsection*{Finite computation}
+Suppress degree-two vertices except for the root. Every
+nonroot vertex originally had degree at least two. Hence
+the resulting rooted multigraph, called the template, has at
+most $2u+2$ vertices and $3u+2$ edges, by summing degrees.
+Loops are allowed, and a cycle with just the root retained
+gives a loop. Each edge represents a chain. A walk on the
+template must cover every edge and have no immediate reversal.
+Assign chain words independently after fixing the first
+letters at the two ends of every chain, distinct among the
+darts out of each vertex. Viewed in one orientation the word
+ends in the inverse of the letter specified at the other end.
+This works for length one as well, with zero choices if the
+letters are incompatible. Divide the labelled count by the
+order of the rooted template automorphism group acting on
+vertices and darts. The action on the complete data is free,
+since the ordered walk visits every edge.
+
+Call a chain long when its length exceeds $S$. Shorten each
+long chain to $S+1$ for the window test. No interval being tested
+can contain a complete long chain. The fragments left at
+the ends are prunable, even when opposite ends belong to
+the same chain, since their lengths sum to less than the
+chain length. Pruning leaves does not affect the turn radius,
+as no cyclically irreducible walk uses such an edge. An
+interval internal to a long chain has radius zero. It follows
+that the test is determined by the shortened walk. In particular
+this test needs no internal letters. The same applies to its
+complement.
+
+For a fixed assignment of short lengths and long edges,
+a finite automaton reads the template darts. It checks
+adjacency, ends, turns, coverage and the desired test.
+It can retain the last $S$ expanded steps in the shortened
+graph, a failure flag and a traversal count capped at two
+per edge. A saturated pattern, meaning one whose visited
+graph is $d$-regular, is recognizable from the lengths and
+template. Only unit lengths can occur in a saturated pattern.
+
+To compute \eqref{eq:exact} enumerate lengths up to $k$.
+For each length vector count accepting paths by dynamic
+programming in total length, charging the actual length on
+every traversal. The count of possible words on a chain of
+length $l$ is given by the corresponding entry of
+\begin{equation}\label{eq:letter}
+           X(MX)^{l-1},\qquad M_{\alpha\beta}
+                 ={\bf1}_{\beta\ne\bar\alpha},
+       \qquad X_{\alpha\alpha}=x_{a(\alpha)} .
+\end{equation}
+Here $X$ is diagonal and $a(\alpha)$ forgets orientation.
+Multiply the entries over chains, once per chain regardless
+of multiplicity. Each monomial gives the $e_a$, and hence
+$v=e-u$, to use in \eqref{eq:exact}. For fixed $d,S,i$ the
+templates and automata are a fixed finite collection. The
+number of length vectors, monomials and dynamic programming
+entries is polynomial in $k$. Counts have $O(k+\log(k+1))$
+bits up to fixed factors, by the length bound and the finite
+alphabet. The weight computation uses a fixed Taylor degree.
+This gives the asserted exact algorithm, including when $S$
+is small.
+
+\subsection*{The pole at one}
+Use the normalized variable $z$ and, for any coefficient
+sequence $a(k)$, form $\sum_{k\ge1}a(k)(z/q)^k$. We first
+restrict to unsaturated patterns. The following argument
+applies to all walks, passing walks and failing walks.
+
+In any finite connected graph of maximum degree $d$ with
+some degree less than $d$, the turn radius is strictly less
+than $q$. Indeed, equality would require an irreducible
+diagonal block with every row sum $q$ inside the block by
+the positive left Perron vector. Column sums there are also
+$q$ by counting. At a head of a dart in the block we have all
+but one outgoing dart, and taking predecessors of two such
+outgoing darts gives all incoming darts. Continuing gives
+all incident darts and propagates to the whole graph. This
+would force regularity. The same argument on a connected
+$d$-regular graph shows that its turn matrix is irreducible.
+Thus from any dart a continuing walk can cover every edge in
+bounded length. Among saturated patterns of order at most $i$
+there are finitely many possible graphs, of size at most
+$i/(g-1)$ vertices. For $S$ large enough, the selective count
+on each grows at rate strictly below $q$. Indeed at least one
+extension of some fixed length is forbidden from each dart,
+since a covering walk visits a supercritical graph. Iterate
+this bound over successive intervals. Consequently saturated
+passing patterns contribute no pole at one.
+
+For unsaturated patterns fix the finite template choices above
+and the set of long chains traversed exactly once. Call these
+the single chains. For each term of the polynomial
+$[y^{i-u}]W$, distribute the powers of counts over chains.
+On a chain this requires Euler derivatives $x_j\partial_{x_j}$
+of \eqref{eq:letter}, evaluated at all $x_j=1$. A single
+chain contributes the corresponding entry of
+\begin{equation}\label{eq:single}
+          (z/q)X(I-(z/q)MX)^{-1}
+\end{equation}
+with lengths at most $S$ removed and the derivatives applied.
+In counting the walk separately set the length cost of this
+chain to zero. It occurs only once. Since $M$ is the all-ones
+matrix minus the inversion permutation, its eigenvalues are
+$q$ with multiplicity one and otherwise in $\{1,-1\}$.
+With $a$ derivatives the only possible pole of
+\eqref{eq:single} on $|z|<q$ is at one, of order at most $1+a$.
+Indeed each derivative of the inverse inserts at most one
+additional inverse.
+
+The remaining series is absolutely convergent on a disk
+of radius strictly greater than one. Here and below the
+radius and bounds can be found effectively. To see this, let
+$H_0$ be the turn matrix of the shortened graph. This graph
+is still unsaturated, so choose a rational $R$ with
+\[
+              1<R<s,\qquad \rho((R/q)H_0)<1
+\]
+simultaneously for the finitely many possibilities. Exact
+tests may use algebraic eigenvalues. Equivalently, for the
+nonnegative matrix $D=(R/q)H_0$ check that $(I-D)^{-1}$
+exists and is entrywise nonnegative. Its product with the
+all-ones vector then gives a positive vector $x$ with $Dx<x$.
+
+At $z=R$ use the whole shortened walk, restoring the single
+chains temporarily. Its count weighted by $(R/q)$ per step
+is summable by $(I-(R/q)H_0)^{-1}$. Removing the single
+lengths costs just a fixed factor $(q/R)^{S+1}$ each.
+For a repeated long chain of length $l=S+1+j$, $j\ge0$,
+the extension beyond its shortened length contributes at most
+$(R/q)^{2j}$. Its word count with $a$ derivatives is at
+most $d q^{l-1}l^a$. The resulting majorant sums a polynomial
+in $j$ against $(R^2/q)^j$, with rational sum. Short chains
+have fixed bounds. This proves the convergence assertion
+and supplies rational upper bounds throughout.
+
+With $m$ single chains the pole order is thus at most
+$m+2(i-u)$, and if $m=0$ there is no pole. A common bound is
+$p=3i+2$. For the passing test, including the saturated case
+in its stated window regime, put
+\begin{equation}\label{eq:numerator}
+       \sum_{j\ge0} a_j z^j=(1-z)^p
+                         \sum_{k\ge1} f_i(k)(z/q)^k .
+\end{equation}
+An upper bound on $\sum |a_j|R^j$ is computable. For single
+chains cancel powers of $1-z$ before taking absolute values.
+The remaining rational factors have polynomial numerators
+and denominators made of $1\pm z/q$, so the absolute series
+are bounded by geometric series and products. Use $(1+R)$
+per unused factor of $1-z$. For saturated passing walks the
+bounded-interval estimate permits shrinking $R$ and summing
+a geometric majorant. Alternatively, the finite accepting
+automaton gives a rational series directly.
+
+The following certificate uses real sequences. A bound larger
+than the exact absolute sum in the statement works as well.
+
+\begin{lemma}\label{lem:binomial}
+For $b\ge1$, $\eta>0$ and integers $j\ge N\ge0$, $h\ge0$,
+\[
+            b^N\eta^h\binom jh\le (b(1+\eta))^j.
+\]
+\end{lemma}
+\begin{proof}
+Use $b^N\le b^j$ and the binomial theorem, with the coefficient
+zero when $h>j$.
+\end{proof}
+
+\begin{theorem}\label{thm:certificate}
+Suppose $\sum_{j\ge0}|a_j|(b(1+\eta))^j=M$ for $b\ge1$,
+$\eta>0$. Then $c_h=\sum_{j\ge0}a_j\binom jh$ satisfies
+\[
+            \left|c_h-\sum_{j<N}a_j\binom jh\right|
+                          \le \frac{M}{b^N\eta^h}
+           \qquad (N,h\ge0).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:binomial} with $N=0$ proves absolute convergence.
+Apply it with the given $N$ to the omitted terms and sum.
+\end{proof}
+
+Take rational $b>1$, $\eta>0$ with $b(1+\eta)=R$. Taylor
+expansion of \eqref{eq:numerator} at one yields the promised
+formula
+\begin{equation}\label{eq:formula}
+               P_i(k)=\sum_{h=0}^{p-1}(-1)^h c_h
+                                  \binom{k+p-h-1}{p-h-1}.
+\end{equation}
+Indeed after removing the indicated polar terms the normalized
+series is analytic on a disk of radius greater than one.
+Its coefficients decay exponentially, which identifies the
+polynomial in \eqref{eq:ram}. The argument works equally
+with a weaker exponential remainder whenever the principal
+part is defined this way. By Theorem~\ref{thm:certificate}
+a linear number of sequence terms in the requested bit
+precision suffices. The basis conversion in
+\eqref{eq:formula} has fixed rational entries. Formula
+\eqref{eq:exact} and multiplication by $(1-z)^p$ give the
+needed Taylor data at zero with polynomial bit cost.
+The error bound requires no knowledge of the implicit
+constants in \eqref{eq:ram}.
+
+\section{Cancellation for unsaturated walks}
+
+Let $J_k^*$ count all closed irreducible walks of length $k$
+whose visited graph is unsaturated. A saturated visited graph
+is exactly a whole connected component with every edge used.
+Write $Q_i$ for the principal polynomial in
+$[n^{-i}]\E J_k^*$, obtained by the preceding pole argument.
+We claim
+\begin{equation}\label{eq:ordinary}
+                Q_0=d/q,\qquad Q_i=0\quad (i\ge1).
+\end{equation}
+
+Here are the details of the extraction from averaged lengths.
+For nonnegative weights $w_{kj}$ summing to one over $0\le j\le k$
+write
+\[
+                  L_k P=\sum_{j=0}^k w_{kj}P(k+j).
+\]
+
+\begin{lemma}\label{lem:average}
+For a real polynomial $P$, if $L_kP\to0$ then $P=0$.
+\end{lemma}
+\begin{proof}
+A nonconstant polynomial eventually has one sign and
+absolute value greater than one. A constant is unchanged.
+\end{proof}
+
+\begin{theorem}\label{thm:cancellation}
+Fix $p\ge0$ and real polynomials $R_i$, $0\le i<p$.
+Let $x_k>0$ and
+\[
+                        E_k=\sum_{i<p} x_k^i L_k R_i .
+\]
+If $x_k^a L_kR_i\to0$ for every positive integer $a$
+and $E_k/x_k^i\to0$ for every $i<p$, then $R_i=0$
+for every $i<p$.
+\end{theorem}
+\begin{proof}
+Induct on $i$. After the earlier polynomials vanish,
+$E_k/x_k^i=L_k R_i+o(1)$ by the first hypothesis.
+Apply Lemma~\ref{lem:average}.
+\end{proof}
+
+\subsection*{A positive spectral gap on the large component}
+Fix an arbitrarily large integer $B$. Except with probability
+$O(n^{-B})$, the graph has one component on more than $n-M$
+vertices for a constant $M=M(B,d)$, and its nonconstant
+adjacency eigenvalues are at most $d-\epsilon$ for some
+$\epsilon>0$. We give the estimate since a bound with one
+fixed power of $n$ would limit \eqref{eq:ordinary}.
+
+Set $\gamma=10^{-3}$. By the cut count of
+\cite[\S6]{M}, for each $a\le n/2$ the probability that
+some $a$-set has at most $2\gamma a$ crossing edges is at most
+\[
+ \binom na^{1-g}
+      \left(\sum_{j\le\gamma a}\binom aj\binom{n-a}j\right)^g
+       \le (a/n)^{0.9(g-1)a}.
+\]
+Indeed each permutation sends at most $\gamma a$ points of
+such a set outside. Bound the sum by
+$(e^2 n/(\gamma^2 a))^{\gamma a}$ using
+$\sum_{j\le t}\binom Nj\le(eN/t)^t$ for $0<t\le N$ on both
+factors. The latter inequality follows by weighting the
+binomial expansion by $(t/N)^j$. Use $\binom na\ge(n/a)^a$
+and $2\gamma\log_2(2e^2/\gamma^2)<0.1$.
+Summing over $M\le a\le\sqrt n$ costs $O(n^{-0.45(g-1)M})$.
+The rest is exponentially small in $\sqrt n$.
+Choose $M$ accordingly.
+
+Outside this exceptional event there is no union of components
+of size between $M$ and $n/2$. If all components were smaller
+than $M$, accumulate them up to size $M$, with overshoot less
+than $M$. Thus for large $n$ there is a component larger
+than $n/2$ and the others have total size less than $M$.
+In the large component cuts with smaller side of size below
+$M$ have at least one crossing edge. All cuts there have at
+least $\beta=\min(2\gamma,1/M)$ crossing edges per vertex of
+the smaller side. Hence we may take
+$\epsilon=\beta^2/(2d)$. For instance, take a real eigenvector
+orthogonal to constants, with sign chosen so its positive part
+$h$ has support of size at most half the component. Integrate
+the cut inequality over the level sets of $h^2$ and use
+Cauchy--Schwarz to get
+\[
+ \beta\|h\|_2^2\le\sum_{uv\ {\rm edge}}|h(u)^2-h(v)^2|
+        \le\sqrt{2d\|h\|_2^2\langle h,(dI-A)h\rangle}.
+\]
+For eigenvalue $\lambda$, the quadratic form on the right
+is at most $(d-\lambda)\|h\|_2^2$ by nonnegativity of the
+adjacency entries.
+
+\subsection*{Averaging the lengths}
+Use $w_{kj}=2^{-k}\binom kj$ and apply $L_k$ to sequences
+as well as polynomials. For $n-M>2k$ the walks in the
+large component automatically leave an edge unused.
+In the other components each unsaturated walk lies in some
+proper connected subgraph. The number and size of all these
+subgraphs are bounded in terms of $M,d$. Their turn radii
+are strictly below $q$, so their normalized contribution
+at length $l$ is $O(e^{-c l})$ for some $c>0$.
+
+For the large component the ordinary counts are traces of
+$U_l(A)$, where
+\[
+  U_1(x)=x,\qquad U_2(x)=x^2-d,\qquad
+  U_{l+1}(x)=xU_l(x)-qU_{l-1}(x)\quad(l\ge2).
+\]
+Appending an edge makes a last reversal in exactly $q$ ways
+per irreducible prefix of length $l-1$. The constant eigenvector
+gives $U_l(d)/q^l=d/q$. For $x\in[-d,d-\epsilon]$ the roots
+$a,b$ of $t^2-xt+q$ lie in $[-q,q)$ or on the circle of
+radius $s$. They range over a compact set missing $q$. We have
+\[
+       U_l(x)=\frac{(a^2-1)a^{l-1}-(b^2-1)b^{l-1}}{a-b},
+\]
+by the recurrence, using the derivative when the roots coincide.
+Averaging $U_l(x)/q^l$ over $l=k+j$ gives the divided
+difference at $a,b$ of
+\[
+          \frac{t^2-1}{t}
+                \left(\frac{t}{q}\frac{1+t/q}{2}\right)^k .
+\]
+The modulus of the base is strictly below one on the root
+set, including at $-q$. The roots are bounded away from zero.
+On a fixed small neighborhood the functions and their first
+derivatives are therefore exponentially small uniformly.
+For close roots integrate the derivative on the segment.
+Otherwise divide directly. This proves a uniform
+$O(e^{-c k})$ bound, decreasing $c$ if needed.
+
+On exceptional graphs the normalized trace is at most $nd/q$.
+It follows that
+\begin{equation}\label{eq:smooth}
+        L_k\bigl(l\mapsto q^{-l}\E J_l^*\bigr)
+            =d/q+O(n e^{-ck}+n^{1-B}).
+\end{equation}
+Take any $p\ge1$, then $B>p+1$, and let
+$n=\lceil e^{\delta k}\rceil$. The unsaturated pole argument
+gives $Q_i(l)$ up to an exponentially small normalized error
+simultaneously for $i<p$. Use \eqref{eq:error} and
+\eqref{eq:smooth} with $\delta>0$ sufficiently small that
+all exponential errors are $o(n^{1-p})$. The Taylor remainder
+$O((k+1)^C n^{-p})$ meets this condition as well.
+Theorem~\ref{thm:cancellation} applies with $x_k=1/n$,
+$R_0=Q_0-d/q$ and $R_i=Q_i$ for $i>0$. This proves
+\eqref{eq:ordinary}.
+
+\section{The cost of a forbidden interval}
+
+Let a bad walk be one counted by $J_k^*$ that fails the
+window test. Prune leaves from the graph traced by one
+failing interval to obtain a connected witness $H$ of order
+$t$ and radius at least $s$. Any pruned connected graph
+of order $t$ has maximum degree at most $2t+2$, so its
+turn radius is at most $2t+1$. This proves $t\ge\tau$,
+and $\tau+1$ loops at one vertex attain the order.
+The witness has at most $S$ edges. It uses every chain it
+meets in full, since the interiors have degree two and $H$
+has no leaves. Thus $H$ uses short chains only.
+
+Contract $H$ to a vertex $y$, removing its edges. The
+connected exterior graph on the remaining chains has cycle
+rank $h=u-t$. If there are exterior edges, all vertices have
+positive degree and all except $y$ and possibly the root have
+degree at least three. Use the template vertices here, without
+the internal subdivision points. At a vertex of degree $d_v$
+write $m_v$ for its incidences with single chains, counting
+both incidences of loops. When $m_v=d_v$, $d_v$ is even,
+because the contracted walk is closed.
+
+\begin{lemma}\label{lem:local}
+Suppose $D,m,c$ are nonnegative integers with $D\ge1$,
+$m\le D$, and $D$ even if $m=D$. If $D\ge3$ or $c=1$, then
+\[
+                            m+4\le2D+2c .
+\]
+\end{lemma}
+\begin{proof}
+For $D=1,2,3$ the maximum $m$ is respectively $0,2,2$.
+For $D\ge4$ use $m\le D$.
+\end{proof}
+
+\begin{theorem}\label{thm:singles}
+On a finite set $V$ suppose nonnegative integer data
+$(d_v,m_v,c_v)$ satisfy the hypotheses of
+Lemma~\ref{lem:local} pointwise and
+\[
+       \sum c_v\le2,\qquad \sum d_v+2=2h+2|V|,
+                     \qquad \sum m_v=2a .
+\]
+Then $a\le2h$.
+\end{theorem}
+\begin{proof}
+Summing Lemma~\ref{lem:local} gives
+$2a+4|V|\le4h+4|V|$.
+\end{proof}
+
+Use $c_v=1$ at the distinguished vertices and zero elsewhere.
+Then $a$ counts the single chains. The conclusion holds
+trivially if there are no exterior edges.
+
+\begin{theorem}\label{thm:pole}
+Suppose nonnegative integers satisfy $\tau\le t$, $t+h=u$,
+$a\le2h$, $m+2u\le2i$, $p\le a+m$, and $a>0$ if $p>0$.
+Then $p+2\tau\le2i$. A positive $p$ requires $i>\tau$.
+If $i=\tau+1$ and $p>0$ then
+$u=i$, $t=\tau$, $h=1$, $m=0$ and $p\le2$.
+\end{theorem}
+\begin{proof}
+Use $p\le2(u-t)+2(i-u)$. If $p>0$ then $h\ge1$,
+so $\tau+1\le t+h=u\le i$. Equality forces the assertions
+at $i=\tau+1$.
+\end{proof}
+
+Here $m$ is the number of derivatives and $p$ the pole order.
+The witness may be chosen on the shortened bad walk, since
+the status is fixed independently of the actual long lengths.
+Theorems~\ref{thm:singles} and \ref{thm:pole} apply to every
+contribution. A pole of order $p>0$ gives a polynomial of
+degree at most $p-1$. Subtracting the bad walks from
+\eqref{eq:ordinary} and using the absence of a pole from
+saturated passing walks gives the claimed vanishing and
+degree bounds.
+
+\section{The first loss}
+
+Only the case $u=i=\tau+1$, $t=\tau$, $h=1$ can give a pole
+in the bad part at this order. The weight is one per pattern.
+After contracting $H$, any single chain lies on the unique
+cycle, since a bridge cannot be crossed just once in a closed
+walk. Delete such a chain. Its endpoints are joined in the
+remaining tree. In the original graph pruning after deletion
+therefore leaves exactly $H$. This proves uniqueness of the
+pruned witness. Indeed any other short witness avoids the
+deleted chain and lies in $H$ after pruning. A proper pruned
+connected subgraph of a pruned connected graph has smaller
+order. Equality would require the additional part to consist
+only of trees attached at one vertex, forcing a leaf.
+
+Cut the linear record at the single traversal. In the projected
+tree the walk on each side of the cut can reverse only at $y$.
+Ignore the times spent in $H$. Each side visits $y$ at most
+once, since a nonempty return in the tree would require a
+reversal away from $y$. The side thus consists of at most two
+simple paths. In particular every other long chain is used
+at most four times. This proves rationality of the entire
+principal part at this order. For each fixed set of multiplicities
+of long chains, the short portions have a rational generating
+function by a finite automaton. To see this one may give zero
+cost to long traversals while recording their counts. Every
+zero-cost transition increases a bounded counter. The matrix
+geometric series therefore defines the length series at zero.
+At $z=1$ the remaining short counts converge by comparison
+with the shortened turn matrix as in Section~2. Each long
+chain of multiplicity $j$ uses \eqref{eq:single} with $z/q$
+replaced by $(z/q)^j$ and the finite initial lengths deleted.
+All these operations are over the rationals.
+
+\subsection*{The slope}
+Take one representative of each labelled pruned supercritical
+$H$ of order $\tau$ with at most $S$ edges. Write
+$D_a=d-\deg_H(a)$ at its vertices. Let
+\[
+ B_H(a,b)=
+      \sum_{W:a\to b}q^{-|W|},
+\]
+where $W$ ranges over irreducible walks entirely in $H$
+containing a consecutive interval of length at most $S$ that
+uses every edge of $H$. The entire walk need not be short.
+Omit regular saturated $H$ from this definition and the
+following sum. For the others $B_H(a,b)$ is finite and
+rational, by the finite window automaton and $\rho(H)<q$.
+We claim
+\begin{equation}\label{eq:loss}
+          A=\frac{1}{q^2}\sum_H\frac{1}{|\Aut H|}
+                            \sum_{a,b\in V(H)}D_aD_b B_H(a,b).
+\end{equation}
+
+Only a double pole matters. In the exterior graph the unique
+cycle has a distinguished vertex $w$, the attachment of $y$
+to the cycle, possibly $y$ itself. There is at most one other
+distinguished position on the cycle, where the root or its
+path to the cycle meets it. Indeed every off-cycle tree can
+have leaves only at $y$ and the root. All ordinary cycle
+vertices of degree two were suppressed. Thus two single chains
+require the root position to be different from $w$, with
+both arcs between the two positions long. The two arcs are
+traversed exactly once. Outside an optional root tail the
+walk runs once around a cycle, visiting $H$ between its
+arrival at $w$ and its departure from $w$. A positive path
+from $w$ to $H$, if present, is then used once each way.
+Any turn back along it without a visit to $H$ or a trip
+around the cycle would violate irreducibility. In $H$ the
+walk must be one of the $W$ above, since the short interval
+must cover $H$ and all its steps in $H$ are consecutive.
+
+Use actual lengths in this count, and let $L$ be the exterior
+cycle length, including the path between two vertices of $H$
+when $w=y$. For fixed $L$ there are $L-1$ interior root
+positions. Keeping only positions at distance greater than
+$S$ along both arcs changes this by $O(1)$ and hence does
+not change the double pole. The oriented path is determined
+by the direction of the walk. The data specify a pattern
+uniquely once the identification of its witness with the
+representative $H$ is fixed, giving the divisor $|\Aut H|$.
+We evaluate the factors accompanying this linear count at the
+normalized pole $z=1$. Equivalently, multiply the generating
+function by $(1-z)^2$ before evaluating, since
+$\sum_{L\ge1}(L-1)z^L=z^2/(1-z)^2$.
+
+\begin{lemma}\label{lem:attachments}
+For $q>1$ write
+\[
+ J=\sum_{j\ge0}q^{-j-2},\qquad
+ F=1+\sum_{j\ge0}(q-1)q^{-j-2}.
+\]
+Then $J=1/(q(q-1))$ and $F=(q+1)/q$.
+\end{lemma}
+\begin{proof}
+Sum the geometric series of ratio $1/q$.
+\end{proof}
+
+The optional tail has factor $F$ of
+Lemma~\ref{lem:attachments}. At an interior cycle position a
+tail of length $j+1$ has $(d-2)q^j$ words, and costs
+$q^{-2j-2}$. For a path of length $L$ with prescribed end
+letters there are $q^{L-1}/d+O(1)$ words by the spectrum
+of $M$. Its $O(1)$ term gives no double pole. With
+$c={\bf1}_{a=b}D_a$, the direct path from $b$ to $a$
+has $D_aD_b-c$ choices of the free end labels. If its
+endpoints coincide the labels must be distinct.
+
+A bridge of length $j+1>0$ is possible only at $a=b$.
+It has $c q^j$ words and costs $q^{-2j-2}$, for the
+factor $cJ$ summed over lengths. At the far end of the
+bridge there are $q(q-1)$ ordered distinct labels free
+for the cycle. Hence the following identity includes the
+bridge even when the direct endpoint count is zero.
+
+\begin{theorem}\label{thm:port}
+For $q>1$ and real $a,b,c$, put
+\[
+             U_q(a,b,c)= F\left(\frac{ab-c}{q(q+1)}
+                          +c J\frac{q-1}{q+1}\right).
+\]
+Then $U_q(a,b,c)=ab/q^2$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:attachments} the subtracted term is
+exactly the bridge term. Multiply by $F$.
+\end{proof}
+
+\begin{theorem}\label{thm:loss}
+For a finite index set with real entries $a_i,b_i,c_i,w_i$,
+if every $w_i a_i b_i\ge0$ and at least one is positive, then
+for $q>1$
+\[
+          \sum_i w_i U_q(a_i,b_i,c_i)
+                    =\frac{\sum_i w_i a_i b_i}{q^2}>0.
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:port} term by term and sum.
+\end{proof}
+
+With $a_i,b_i$ the free label counts and $w_i$ the walk
+weights including the automorphism divisor, this proves
+\eqref{eq:loss}. For $d\ge6$ take a bouquet of $\tau+1$
+loops of distinct generators. It has at least two free
+darts, and one trip through each loop suffices for
+$S\ge\tau+1$. For $d=4$ take three parallel edges between
+two vertices, with distinct outgoing labels $1,\bar1,2$
+at the first. Each vertex has one free dart, the radius is
+two, and a traversal of the three different edges in succession
+suffices for $S\ge3$. Thus Theorem~\ref{thm:loss} applies.
+The sign in \eqref{eq:first} is negative by subtraction of
+the bad walks.
+
+As $S$ increases the positive slope magnitude $A$ tends
+exponentially to a rational limit. Indeed every pruned
+supercritical witness of order $\tau$ is minimal, by the
+strict order inequality above and pruning. Their set is
+finite by \cite[Lemma 9.2]{F}. For each nonsaturated one,
+replace the window condition by coverage of $H$ over the
+whole walk. The omitted words have length greater than $S$
+and the turn radius is strictly below $q$. The resulting
+sum is rational by the coverage automaton.
+
+\section{The first polynomial in degree ten}
+
+Here $q=9$, $s=3$ and $\tau=1$. A pruned graph of order
+one either has two vertices of degree three, with all
+others of degree two, or a single vertex of degree four.
+The former has turn radius at most two. In the latter
+case a radius of three requires regularity by the block
+argument of Section~2 with maximum degree four. Thus the
+only possible minimal $H$ consists of two loops at a vertex
+$v$. It has $D=6$ free labels. There are $\binom52=10$
+loop pairs, each with trivial label-preserving automorphism
+group. For $S\ge2$, using both loops already forces an
+adjacent switch of generator. This description is enough for
+every pole at order two, since the only contributing witness
+has order one.
+
+In this section use the ordinary step variable $z$ and
+$x=qz$. For nonempty runs in $H$ put
+\[
+ C(z)=\frac{4z}{1-3z},\qquad B(z)=C(z)-\frac{4z}{1-z},
+ \qquad B_2(z)= C(z)^2-\left(\frac{4z}{1-z}\right)^2.
+\]
+These count arbitrary runs, runs using both generators,
+and ordered pairs of nonempty runs with at least one using
+both. We suppress the argument $z$ below. Put
+\[
+    T=\frac{z^2}{1-qz^2},\qquad J_4=\frac{z^4}{1-qz^4},
+                 \qquad F_j=1+(d-j)T .
+\]
+An optional tail at a vertex of core degree $j$ contributes
+$F_j$, since it uses its edges twice.
+
+The full pole calculation needs the cases with only one
+long single chain too. In the graph after contraction the
+external cycle contains such a chain. Its interior vertices
+are unbranched except for a possible root tail. After erasing
+any tail, continuation along the cycle is forced away from
+the attachment $w$ of $v$, except at the start or finish. For
+a start on the cycle different from $w$, the first and last
+arcs can be complementary or coincide. In the latter case
+one complete intervening trip is needed for coverage.
+A second complete trip would leave no single chain.
+For complementary arcs there is no intervening trip,
+for the same reason. If the starting point is at $w$ or
+off the cycle, the cycle must be traversed exactly once.
+
+Let $\ell\ge0$ be the distance from $v$ to $w$, and take
+$L>S$. Orient the cycle by the complete trip in the case
+of coincident arcs, and otherwise by its single traversal.
+The following table treats the single traversal, showing
+the weights apart from the cycle length, the chain lettering
+and the loop pair. The root position refers to the point
+remaining after the optional tail is erased.
+\[
+\begin{array}{c|l}
+ \ell=0&\\
+ \text{cycle interior}&(L-1)F_2B\\
+ v=w &F_6(2B+B_2)\\[2pt]\hline
+ \ell>0&\\
+ \text{cycle interior}&(L-1)F_2 Bz^{2\ell}\\
+ w& F_3(2B z^{2\ell}+B_2z^{4\ell})\\
+ v& F_5(2B+B_2)z^{2\ell}\\
+ \text{bridge interior at distance }j\text{ from }v&
+          F_2(2B z^{2\ell}+B_2 z^{2\ell+2j})
+\end{array}
+\]
+For instance, from an interior bridge point the run in $H$
+can be before or after the cycle, or both. In the last case
+the part of the bridge to $v$ is used four times. An
+excursion into $H$ between two passages on the bridge must
+contain a nonempty run to avoid immediate reversal. Two
+distinct runs are separated by at least $L$ steps.
+
+For coincident first and last arcs their common length $a$
+ranges from $1$ to $L-1$. There are two choices, one on
+each side of $w$, at each length for fixed cycle orientation.
+One of the two visits to $w$ must include an excursion into
+$H$ to turn around, and the other may do so. The common arc
+is used three times in all. Thus these roots contribute
+\[
+              2F_2\sum_{a=1}^{L-1} z^{2a}
+                       (B z^{2\ell}+B_2 z^{4\ell})
+\]
+in addition to the table, including at $\ell=0$.
+
+In the principal part the common multiplier is
+$10 q^{L-1} z^L/d$ times $D(D-1)$ if $\ell=0$, and times
+$Dq^{\ell-1}q(q-1)$ otherwise. These are the same end
+letter counts as in the slope calculation. Errors from
+replacing a cycle word count by its principal term are
+analytic at $x=1$. Terms with $L\le S$ also give no pole,
+and the displayed sums may start at $L=1$ when extracting
+the pole. Put $K=10D/(qd)$ and $Q=q(q-1)$. Summation gives,
+modulo functions analytic at $x=1$,
+\[
+                \frac{x^2 U(z)}{(1-x)^2}
+                       +\frac{x V(z)}{1-x}
+\]
+for the bad part, where
+\begin{align*}
+ U(z)&=K F_2B(D-1+QT),\\
+ V(z)/K&=(D-1)F_6(2B+B_2)\\
+ &\quad + Q\bigl(F_3(2BT+B_2J_4)+ F_5(2B+B_2)T\\
+ &\hspace{77pt}+ F_2(2BqT^2+B_2 q T J_4)\bigr)\\
+ &\quad + 2F_2\frac{xz^2}{1-xz^2}
+                    \bigl((D-1)(B+B_2)+Q(BT+B_2J_4)\bigr).
+\end{align*}
+In particular,
+$\sum_{\ell>j\ge1}q^{\ell-1}z^{2\ell+2j}=qT J_4$
+and $\sum_{L>a\ge1}x^L z^{2a}=x^2z^2/((1-x)(1-xz^2))$.
+At $z=1/q$ one obtains
+\[
+               U=\frac{20}{27},\qquad zU'=\frac{43}{18},
+                   \qquad V=\frac{275}{108}.
+\]
+Subtract $(k-1)U-zU'+V$ from the ordinary unsaturated
+principal polynomial, which is zero. This yields
+\[
+                         P_2(k)=\frac7{12}-\frac{20}{27}k.
+\]
+
+\subsection*{Verification scope}
+The numbered results are the formal statements in the
+accompanying Lean project. These give a Taylor truncation
+bound, a cancellation criterion for averaged polynomials,
+the incidence and pole inequalities, and the identities
+for the tail, bridge and free label factors. The walk
+enumeration, analytic and probabilistic estimates, application
+of these results, computational complexity and example
+are manuscript proofs. The accompanying exact checks compare
+permutation averages with the pattern formula and enumerate
+walks directly on the cycle and bridge graphs in the example.
+They test every possible root on these finite cores, allowing
+an arbitrary multiplicity on each cycle edge subject to
+coverage and at least one edge being used exactly once.
+
+\begin{thebibliography}{99}
+\bibitem{CGTV}
+C.-F. Chen, J. Garza-Vargas, J. A. Tropp and R. van Handel,
+\emph{A new approach to strong convergence}, Ann. of Math. (2)
+\textbf{203} (2026), 555--602,
+\doi{10.4007/annals.2026.203.2.4}, \arxiv{2405.16026}.
+
+\bibitem{Early}
+J. Friedman, \emph{On the second eigenvalue and random walks
+in random $d$-regular graphs}, Combinatorica \textbf{11}
+(1991), 331--362, \doi{10.1007/BF01275669}.
+Numbering follows the
+\href{https://www.cs.ubc.ca/~jf/pubs/web_stuff/iseigen.pdf}{author's version}.
+
+\bibitem{F}
+J. Friedman,
+\emph{A proof of Alon's second eigenvalue conjecture and related
+problems}, Mem. Amer. Math. Soc. \textbf{195} (2008), no.~910,
+\doi{10.1090/memo/0910}. Numbering and page references follow
+\arxiv{cs/0405020}.
+
+\bibitem{FK}
+J. Friedman and D.-E. Kohler,
+\emph{The relativized second eigenvalue conjecture of Alon},
+\arxiv{1403.3462}.
+
+\bibitem{FK3}
+J. Friedman and D. Kohler,
+\emph{On the relativized Alon second eigenvalue conjecture III.
+Asymptotic expansions for tangle-free Hashimoto traces},
+\arxiv{1911.05710}.
+
+\bibitem{C}
+\emph{Cycle indicators in selective trace expansions},
+\href{https://github.com/vltanh/network-science-open-questions/blob/5ad441a86ad7068f7bbd0bf74ff55efbc9e2ac17/answers/packages/friedman2008.8-cycles/docs/paper.pdf}{Network science open questions, research draft for \texttt{friedman2008.8}} (2026).
+
+\bibitem{M}
+\emph{Moments of selective walks in the permutation model},
+\href{https://github.com/vltanh/network-science-open-questions/blob/ba911ca9a5e8cdeeb7d02f87ddccc76e13a53001/answers/packages/friedman2008.12-selective/docs/paper.pdf}{Network science open questions, research draft for \texttt{friedman2008.12}} (2026).
+\end{thebibliography}
+\end{document}
