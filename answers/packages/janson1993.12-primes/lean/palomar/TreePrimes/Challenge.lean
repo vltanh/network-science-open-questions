@@ -102,7 +102,7 @@ theorem interval (n q : ℕ) (hq : 5 ≤ q) :
       if q+2 ≤ 3*(n%q) ∧ 2*(n%q) < q then 1 else 0 := by sorry
 
 theorem window (n q k : ℕ) (hq : 5 ≤ q) :
-    ((2*k+1)*q ≥ 2*n ∧ (3*k+1)*q + 2 ≤ 3*n) ↔
+    ((2*k+1)*q > 2*n ∧ (3*k+1)*q + 2 ≤ 3*n) ↔
     k = n/q ∧ q+2 ≤ 3*(n%q) ∧ 2*(n%q) < q := by sorry
 
 end TreePrimesChallenge
