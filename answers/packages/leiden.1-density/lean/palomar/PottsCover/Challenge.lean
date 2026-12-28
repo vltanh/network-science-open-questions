@@ -122,6 +122,24 @@ theorem comparison {V : Type} [Fintype V] (G : SimpleGraph V) (g Δ : ℝ)
     (hb : ∀ v, deg G univ v ≤ Δ) :
     quality G g Q ≤ 2 * Δ * quality G g P := by sorry
 
+theorem returned {V : Type} (G : SimpleGraph V) (g : ℝ) (C : Finset V)
+    (hg : 0 < g) (hd : Dense G g C) :
+    (∑ v ∈ C, price G g C v) + arcs G C C ≤
+      2 * ∑ v ∈ C, deg G C v * price G g C v := by sorry
+
+theorem budget {V : Type} [Fintype V] (G : SimpleGraph V) (g : ℝ)
+    (P : Finset (Finset V)) (hg : 0 < g) (hlt : g < 1)
+    (hp : IsPartition P) (hd : ∀ C ∈ P, Dense G g C) (hn : NodeOptimal G g P) :
+    ∃ x : V → ℝ, Covers G x ∧ (1-g) * (∑ v, x v) ≤ 2 * quality G g P ∧
+      arcs G univ univ ≤ ∑ v, (2 * deg G univ v - 1) * x v := by sorry
+
+theorem edgeFloor {V : Type} [Fintype V] (G : SimpleGraph V) (g Δ : ℝ)
+    (P Q : Finset (Finset V)) (hg : 0 < g) (hlt : g < 1)
+    (hp : IsPartition P) (hd : ∀ C ∈ P, Dense G g C) (hn : NodeOptimal G g P)
+    (hq : IsPartition Q) (hΔ : 1 ≤ Δ) (hb : ∀ v, deg G univ v ≤ Δ) :
+    quality G g Q ≤ (1-g) * (arcs G univ univ / 2) ∧
+      (1-g) * (arcs G univ univ / 2) ≤ (2 * Δ - 1) * quality G g P := by sorry
+
 theorem sharp (g : ℝ) (hg : 1/2 ≤ g) (hlt : g < 1) :
     IsPartition pathParts ∧ SubsetOptimal path g pathParts ∧
     quality path g pathParts = 1-g ∧ ∀ x, Covers path x → 2 ≤ ∑ v, x v := by sorry
