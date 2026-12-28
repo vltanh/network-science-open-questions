@@ -99,6 +99,16 @@ theorem rational (d b : ℕ) (P : Polynomial ℂ) (M : ℝ) (z : ℂ)
     1/2 ≤ ‖∏ j ∈ I, (1 - a j * z)‖ ∧
     ‖P.eval z / ∏ j ∈ I, (1 - a j * z)‖ ≤ 6 * Real.exp 1 * M := by sorry
 
+theorem series (d b : ℕ) (P : Polynomial ℂ) (M : ℝ)
+    (I : Finset ℕ) (a : ℕ → ℂ) (hd : 0 < d) (hb : b ≤ 1) (hp : P.natDegree ≤ d)
+    (h₀ : ‖P.eval 0‖ ≤ M)
+    (hs : ∀ m : ℕ, 32*d ≤ m → m % 2 = b → ‖P.eval ((m:ℂ)⁻¹)‖ ≤ M)
+    (ha : ∑ j ∈ I, ‖a j‖ ≤ 36*(d:ℝ)^3) :
+    ∃ c : ℕ → ℂ, (∀ j, ‖c j‖ ≤ 6 * Real.exp 1 * M * (72*(d:ℝ)^3)^j) ∧
+      ∀ (r : ℕ) (z : ℂ), ‖z‖ * (72*(d:ℝ)^3) ≤ 1/2 →
+      ‖P.eval z / (∏ j ∈ I, (1 - a j * z)) - ∑ j ∈ range r, c j * z^j‖ ≤
+        12 * Real.exp 1 * M * (‖z‖ * (72*(d:ℝ)^3))^r := by sorry
+
 theorem geometric (A M : ℝ) (r : ℕ) (f : ℕ → ℝ) (ha : 0 ≤ A) (hm : 0 ≤ M)
     (hf : ∀ j : ℕ, |f j| ≤ A * (M*2^j)^(3*r) * (1/2:ℝ)^(j*(3*r+1))) :
     Summable f ∧ |∑' j, f j| ≤ 2*A*M^(3*r) := by sorry
