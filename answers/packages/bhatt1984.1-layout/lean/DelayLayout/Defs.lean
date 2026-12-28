@@ -74,4 +74,8 @@ def rough (J : ℕ) (M c : ℝ) : Prop :=
   ∃ v : ℕ → ℝ, 1 ≤ 16 * M * |v (J+1) - v 0| ∧
     ∑ j ∈ range (J+1), (v (j+1) - v j)^2 ≤ 2 * c
 
+/-- Offsets for the quadrants of a doubled square. -/
+def corner [AddCommGroup X] (v w : X) (a : Fin 4) : X :=
+  if a.val = 0 then 0 else if a.val = 1 then v else if a.val = 2 then w else v+w
+
 end DelayLayout

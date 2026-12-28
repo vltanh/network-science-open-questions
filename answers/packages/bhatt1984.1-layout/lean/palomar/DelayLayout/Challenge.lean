@@ -83,6 +83,10 @@ def rough (J : ℕ) (M c : ℝ) : Prop :=
   ∃ v : ℕ → ℝ, 1 ≤ 16 * M * |v (J+1) - v 0| ∧
     ∑ j ∈ range (J+1), (v (j+1) - v j)^2 ≤ 2 * c
 
+/-- Offsets for the quadrants of a doubled square. -/
+def corner [AddCommGroup X] (v w : X) (a : Fin 4) : X :=
+  if a.val = 0 then 0 else if a.val = 1 then v else if a.val = 2 then w else v+w
+
 end DelayLayout
 
 open DelayLayout
@@ -130,5 +134,27 @@ theorem obstruction {X I : Type} [Fintype X] [Fintype I] (b : Tests X I)
     (hd : ∀ x ∈ F, ∀ k < P, jump (r x) L k → rough J M (score b x k)) :
     (P : ℝ) * F.card ≤ 4096 * (Fintype.card X : ℝ) * (∑ i, b.weight i) *
       M^2 * ((J : ℝ)+1) := by sorry
+
+theorem squareBound {X I : Type} [Fintype X] [Fintype I] (b : Tests X I)
+    (F : Finset X) (r : X → Journey) {P L J p H : ℕ} {M : ℝ} (hm : 0 < M)
+    (hj : 1 ≤ J) (hp : p ≤ 2 * P) (hl : 4 * H ≤ L * p)
+    (hf : 0 < F.card) (hx : Fintype.card X ≤ 32 * F.card)
+    (hw : ∑ i, b.weight i ≤ 13 * (J : ℝ))
+    (ht : ∀ x ∈ F, ∀ k ≤ P, first (r x) k)
+    (hs : ∀ x ∈ F, (r x).t P ≤ H)
+    (hd : ∀ x ∈ F, ∀ k < P, jump (r x) L k → rough J M (score b x k)) :
+    (p : ℝ) ≤ 2^23 * M^2 * (J : ℝ)^2 := by sorry
+
+theorem slopes {X : Type} [AddCommGroup X] (f : X → ℝ) (v : X)
+    (hb : ∀ x, |f (x+v) - f x| ≤ 1) :
+    ∃ p : Profile X, (∀ k x, p.u k x = (f (x + (2^k : ℕ) • v) - f x) / 2^k) ∧
+      ∀ k x, (2^k : ℝ)^2 * contrast p k x =
+        4 * (f (x + (2^k : ℕ) • v) - (f x + f (x + (2^(k+1) : ℕ) • v))/2)^2 := by sorry
+
+theorem squares {X : Type} [AddCommGroup X] (f : X → ℝ) (v w : X)
+    (hb : ∀ x, |f x| ≤ 1) :
+    ∃ p : Profile X, (∀ k x, p.u k x =
+      (∑ i ∈ range (2^k), ∑ j ∈ range (2^k), f (x + i • v + j • w)) / 4^k) ∧
+      ∀ k a, p.move k a = Equiv.addRight ((2^k : ℕ) • corner v w a) := by sorry
 
 end DelayLayoutChallenge
