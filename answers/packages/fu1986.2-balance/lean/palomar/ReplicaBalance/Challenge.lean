@@ -137,4 +137,11 @@ theorem gauge_bound {m : ℕ} (H : Spin (2*m) → ℝ) :
     avg (fun θ => Real.log (sectionSum H θ)) ≤
       Real.log (central m * partition H) := by sorry
 
+theorem pressure {m : ℕ} (hm : 0 < m) (Q : Fin (2*m) → Fin (2*m) → ℝ)
+    (hq : ∀ i, Q i i = 0) {M : ℝ} (hp : 0 ≤ M) (hM : ∀ s, quadratic Q s ≤ M) :
+    0 ≤ Real.log (central m * partition (quadratic Q)) -
+      avg (fun θ => Real.log (sectionSum (quadratic Q) θ)) ∧
+    (2*m : ℝ) * (Real.log (central m * partition (quadratic Q)) -
+      avg (fun θ => Real.log (sectionSum (quadratic Q) θ)))^2 ≤ 4*M^2 := by sorry
+
 end ReplicaBalanceChallenge
