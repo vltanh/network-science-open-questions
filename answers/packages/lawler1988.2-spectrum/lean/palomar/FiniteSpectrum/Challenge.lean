@@ -112,6 +112,14 @@ def initial : Sites d l → ℝ
   | .inl _ => 1
   | .inr _ => 0
 
+/-- Real and imaginary parts of the eigenvector equation on the mean-zero space. -/
+def mode (P : Kernel X) (μ : X → ℝ) (a x y : ℝ) : Prop :=
+  ∃ f g, avg μ f = 0 ∧ avg μ g = 0 ∧ (∃ i, f i ≠ 0 ∨ g i ≠ 0) ∧
+    (∀ i, a * (f i - P f i) = x * f i - y * g i) ∧
+    (∀ i, a * (g i - P g i) = y * f i + x * g i)
+
+def restart (μ : X → ℝ) : Kernel X := fun f _ => avg μ f
+
 end FiniteSpectrum
 
 open FiniteSpectrum
@@ -187,5 +195,20 @@ theorem clockExpansion {d l : ℕ} (hd : 0 < d) (h₁ : d ≤ l) (h₂ : l ≤ d
       forgets (clock (d := d) (l := l)) d ∧ Binary g ∧
       0 < avg uniform g ∧ avg uniform g ≤ 1 / 2 ∧
       energy clock uniform g g ≤ 2 / ((d : ℝ) + l) * avg uniform g := by sorry
+
+theorem spectralPoint {X : Type} [Fintype X] [Nontrivial X]
+    {P : Kernel X} {μ : X → ℝ} {d : ℕ} (hp : Stationary P μ)
+    (hf : forgets P d) (a x y : ℝ) :
+    mode P μ a x y ↔ x = a ∧ y = 0 := by sorry
+
+theorem restartUnit {X : Type} [Fintype X] [Nontrivial X]
+    {μ : X → ℝ} (hp : ∀ x, 0 < μ x) (hn : ∑ x, μ x = 1) :
+    Stationary (restart μ) μ ∧ exactCut (restart μ) μ 1 ∧ forgets (restart μ) 1 := by sorry
+
+theorem realize {d : ℕ} {k a : ℝ} (hd : 0 < d) (hk : 0 < k)
+    (ha : k ≤ a) (hu : a = k ∨ a < d * k) :
+    ∃ (P : Kernel (Sites d 1)) (μ : Sites d 1 → ℝ),
+      Stationary P μ ∧ exactCut P μ (k / a) ∧
+        ∀ x y, mode P μ a x y ↔ x = a ∧ y = 0 := by sorry
 
 end FiniteSpectrumChallenge

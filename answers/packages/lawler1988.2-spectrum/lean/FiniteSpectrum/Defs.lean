@@ -105,4 +105,12 @@ def initial : Sites d l → ℝ
   | .inl _ => 1
   | .inr _ => 0
 
+/-- Real and imaginary parts of the eigenvector equation on the mean-zero space. -/
+def mode (P : Kernel X) (μ : X → ℝ) (a x y : ℝ) : Prop :=
+  ∃ f g, avg μ f = 0 ∧ avg μ g = 0 ∧ (∃ i, f i ≠ 0 ∨ g i ≠ 0) ∧
+    (∀ i, a * (f i - P f i) = x * f i - y * g i) ∧
+    (∀ i, a * (g i - P g i) = y * f i + x * g i)
+
+def restart (μ : X → ℝ) : Kernel X := fun f _ => avg μ f
+
 end FiniteSpectrum
