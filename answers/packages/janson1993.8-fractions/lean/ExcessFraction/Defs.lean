@@ -76,5 +76,17 @@ def agree {ι κ : Type} [Fintype ι] [Fintype κ] (a : Rule ι) (b : Rule κ) (
 
 def shrink (m : ℕ) : ℝ := (m:ℝ)^2 / ((m:ℝ)^2 + 1)
 
+/-- Height cut of the discrete fraction, scaled by the current argument. -/
+def passage (q : ℝ) : ℕ → ℝ → ℝ
+  | 0, _ => 0
+  | n+1, y => y / (1 - y * ∑ i ∈ range (n+1),
+      (∏ j ∈ range i, passage q (n-j) (q^(j+1)*y)) / (i+1).factorial)
+termination_by n _ => n
+decreasing_by omega
+
+/-- Taylor weight at each order. -/
+def weight (q x : ℝ) (k : ℕ) :=
+  ((q-1)*x)^k * q^(k.choose 2) / k.factorial
+
 end ExcessFraction
 -- END SHARED DEFINITIONS

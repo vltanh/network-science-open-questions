@@ -21,7 +21,8 @@ public import Mathlib.Tactic.FunProp
 
 The formal claims concern the integral fraction for a solution of the
 pantograph equation, formal truncation, error bounds for finite measures
-with matching moments, and the factorial lower bound for a unit submass.
+with matching moments, the factorial lower bound for a unit submass, and the height cut of
+the discrete Taylor fraction at the critical point.
 The interpretation by multigraphs, the spectral representations and the
 analytic summation argument belong to the manuscript.
 -/
@@ -86,6 +87,18 @@ def agree {ι κ : Type} [Fintype ι] [Fintype κ] (a : Rule ι) (b : Rule κ) (
 
 def shrink (m : ℕ) : ℝ := (m:ℝ)^2 / ((m:ℝ)^2 + 1)
 
+/-- Height cut of the discrete fraction, scaled by the current argument. -/
+def passage (q : ℝ) : ℕ → ℝ → ℝ
+  | 0, _ => 0
+  | n+1, y => y / (1 - y * ∑ i ∈ range (n+1),
+      (∏ j ∈ range i, passage q (n-j) (q^(j+1)*y)) / (i+1).factorial)
+termination_by n _ => n
+decreasing_by omega
+
+/-- Taylor weight at each order. -/
+def weight (q x : ℝ) (k : ℕ) :=
+  ((q-1)*x)^k * q^(k.choose 2) / k.factorial
+
 end ExcessFraction
 -- END SHARED DEFINITIONS
 
@@ -145,5 +158,14 @@ theorem factorial {ι : Type} [Fintype ι] (r : ℕ) (z : ℝ) (w v : ι → ℝ
     (hm : ((r:ℝ)+1)*(r+2)/4 ≤ ∑ i, w i * v i) :
     (r.factorial:ℝ) * (z/4)^r ≤
       z^r * (∑ i, w i * (v i)^r) / r.factorial := by sorry
+
+theorem discrete (f : ℝ → ℝ) (q x : ℝ) (hf : ∀ i : ℕ, f (q^i*x) ≠ 0)
+    (ht : HasSum (fun k : ℕ => weight q x k * f (q^k*x)) (f (q*x))) :
+    ratio f q x (1,0) = 1 / (1 - ∑' i : ℕ, weight q x (i+1) *
+      ∏ j ∈ range i, ratio f q (q^(j+1)*x) (1,0)) := by sorry
+
+theorem sharp (n : ℕ) :
+    Real.exp 1 / (n+3:ℝ) ≤ Real.exp 1 * (1-passage 1 (n+1) (Real.exp 1)⁻¹) ∧
+    Real.exp 1 * (1-passage 1 (n+1) (Real.exp 1)⁻¹) ≤ Real.exp 1 / (n+2:ℝ) := by sorry
 
 end ExcessFractionChallenge
