@@ -1,0 +1,475 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[hidelinks,pdftitle={Automatic solution of two multigraph recurrences}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ev}[1]{\left\langle #1\right\rangle}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title[Automatic solution of multigraph recurrences]{Automatic solution of two multigraph recurrences}
+\subjclass[2020]{Primary 68W30. Secondary 05A15, 05C30, 05C80}
+\keywords{Multigraph, recurrence, excess, differential equation, coefficient extraction}
+\date{}
+\begin{document}
+\begin{abstract}
+Janson, Knuth, \L uczak and Pittel asked whether a computer could
+recover the polynomial formulas for their arrays of excess coefficients.
+We give a bounded search that succeeds on both coupled recurrences.
+It fits a factorial quotient, extrapolates two columns across a
+parity restriction and infers an algebraic differential equation from
+their ratio. A polynomial division then verifies the answer in all
+degrees. The method recovers the exponential tail in the ordinary
+case and a finite sum over ordered trees in the primed case.
+\end{abstract}
+\maketitle
+
+\section{The experiment}
+
+For a multigraph of excess $r$, the number of edges exceeds the number
+of vertices by $r$. In counting weighted multigraphs with every component
+of positive excess, Janson, Knuth, \L uczak and Pittel
+\cite[Sections 5 and 7]{JKLP} use coefficients $e_{rd}$ and $e'_{rd}$
+in two expansions of the same generating function. They prove
+polynomial formulas for both arrays. Their question on page 350
+concerns the \emph{automatic discovery} of such formulas from
+recurrences. Here the input to the computer consists of the coupled
+rules, the domain $0\le d\le 2r$ and the initial entry $e_{00}=e'_{00}=1$.
+
+The answer in each case is
+\begin{equation}\label{eq:answer}
+ g_{rd}\,[z^d]F^{2r-d}G(z,F,DF),\qquad
+ g_{rd}=\frac{(6r-2d)!}{288^r(3r-d)!(2r-d)!}\,3^d,
+\end{equation}
+where $D=z\,d/dz$, $F(0)=1$ and $A(z,F,DF)=0$. The search
+returns the following polynomials in $z,v,w$.
+\begin{align}
+ A&=w-4zv+3v-3, & G&=1,\label{eq:plain}\\
+ A&=(3-12z^2-4zv)(3v+w)^2+36z(3v+w)-27,
+ & G&=v+w/3.\label{eq:primed}
+\end{align}
+In \eqref{eq:plain} the coefficients of $F$ are $4^n3!/(n+3)!$,
+as in \cite[(7.5)]{JKLP}. The primed equation \eqref{eq:primed}
+gives the polynomial of \cite[(7.21)]{JKLP} directly, without
+using the change of basis (7.22). A direct derivation in a companion
+note starts from the normalized primed recurrence \cite{direct}.
+Here the normalization itself is inferred, and the same search and
+certificate apply to both arrays.
+
+The program searches over factorial quotients and generating
+series of the form $F^j G$,
+where $j=2r-d$ is the distance to the outer boundary. Its success
+makes no assertion about arbitrary recurrences. Guessing from
+finite linear systems is standard, see e.g.\ \cite{KK} for
+recurrences. Teguia Tabuguia \cite[Example 3.1]{TT} combines
+differential guessing and verification by differential ideal
+membership for a quotient of functions. The issue here is to infer
+the series to fit from a triangular array and to verify the
+\emph{input recurrence} using a polynomial identity of bounded
+order. Enumeration by kernels as in \cite[Proposition 3 of the
+preprint]{P} gives related fixed-excess numerators.
+
+\subsection*{Input}
+Write $u_{rd}$ for the array being computed and put $u_{rd}=0$
+outside its domain. Operators act on each row by
+\[
+ ((a,b)u)_{rd}=a(r,d)u_{rd}+b(r,d)u_{r,d-1}.
+\]
+For $r\ge1$ the equation is $(Cu)_{rd}=(BAu)_{r-1,d}$,
+where the following table uses $A$ only for the first row
+operator. With $t=3r-d$ and $j=2r-d$, the operator pairs are
+\[
+\begin{array}{c|cc}
+ & e & e'\\ \hline
+ A &(t+1/2,j+1)&(t+1/2,-t-3/2)\\
+ B &(t+5/2,j+2)&(t+5/2,-t-7/2)\\
+ C &(2t,0)&(2t,-2(j+1)).
+\end{array}
+\]
+This is \cite[(5.11) to (5.13), (7.24) and (7.25)]{JKLP},
+with (7.25) multiplied by two. The intermediate row at $r$
+extends through $d=2r+1$. In particular, it is unsafe to truncate
+the primed auxiliary row at $2r$. At the current cell $2t\ge2r>0$,
+so the recurrence determines the answer in increasing order of $r$
+and then $d$.
+
+\subsection*{Search}
+The search in \texttt{checks/solver.py} uses exact rational arithmetic.
+Its inputs have fixed polynomial weights in $r,d$ and nonnegative integer
+shifts.
+\begin{enumerate}
+\item Compute entries by the input rules. Try
+\[
+ \alpha^r\beta^d\frac{(ar-bd)!}{(cr-ed)!(fr-hd)!},
+\]
+with each pair of coefficients $(a,b),(c,e),(f,h)$
+satisfying $0\le 2b\le a\le 8$ in the corresponding letters,
+and $a>0$. Divide the entries at $d=0$ by the factorial ratio.
+The value at $r=1$ fixes $\alpha$, and $r=2,\ldots,6$ test its
+powers. On the line $d=1$ require a nonconstant affine function of
+$j$ at $r=1,\ldots,6$ after removal of these powers and the
+factorials. Choose $\beta$ as the absolute slope in $j$.
+\item For each $0\le d\le40$ begin at $r=\lceil d/2\rceil$.
+Fit a polynomial of degree exactly $d$ to the first $d+1$
+normalized entries by finite differences. Require agreement with
+the next three. Evaluate at $j=0,1$ by the polynomial even if
+$j+d$ is odd. Reading these values as coefficients of $z^d$
+gives series $U_0,U_1$ modulo $z^{41}$.
+\item Set $F=U_1/U_0$. Fit $U_0$ as a linear combination of
+$1,F,DF$. In increasing total degree through four, form the
+matrix whose columns are the coefficients of $z^i F^b(DF)^c$
+through degree 40. A one-dimensional nullspace gives a candidate
+$A$. Clear denominators, remove common integer content and make
+$A_w(0,1,0)$ positive. Test the candidate by the exact procedure
+below. The search accepts the first verified answer.
+\end{enumerate}
+The program obtains $(a,b)=(6,2)$, the denominator pairs
+$(2,1),(3,1)$ and $(\alpha,\beta)=(1/288,3)$. For example, the
+normalized rows of degree one are $j$ and $-j-4/3$. Thus
+extrapolation already distinguishes the factors $G$ in the first
+nonconstant term. Proof uses the input recurrence and the candidate formulas
+alone. The samples play no role in verification.
+
+\section{A certificate over a polynomial ring}
+
+Write $\ev{p}_F=p(z,F,DF)$ for $p\in\Q[z,v,w]$.
+A superscript $*$ means evaluation at $(0,1,0)$.
+Define $\lambda_n(p)=p_v^*+np_w^*$.
+Call $A$ regular if $A^*=0$, $A_w^*A_z^*\ne0$ and
+$\lambda_n(A)\ne0$ for all integers $n\ge1$.
+These conditions permit formal substitution and ensure a
+nonzero linear coefficient.
+
+\begin{lemma}\label{lem:response}
+If $F$ and $B$ have constant term one and agree below index $n>0$,
+then
+\[
+ [z^n](\ev p_F-\ev p_B)=\lambda_n(p)[z^n](F-B).
+\]
+\end{lemma}
+\begin{proof}
+The substitutions agree modulo $z^n$ since $D$ preserves that
+congruence. A change in $v$ at degree $n$ changes $w$ by $n$
+times that amount at degree $n$. In a product only one factor
+may contribute a change, with the other factors evaluated at
+their constant terms. Summing the contributions gives the two
+partial derivatives in $\lambda_n$.
+\end{proof}
+
+\begin{theorem}\label{thm:construction}
+A regular $A$ determines a unique $F\in\Q[[z]]$ with $F(0)=1$
+and $\ev A_F=0$.
+\end{theorem}
+\begin{proof}
+The constant equation holds by regularity. Once the coefficients
+below $n$ are fixed, Lemma~\ref{lem:response} gives a linear equation
+in the next one, with nonzero coefficient $\lambda_n(A)$.
+This determines the entire series, since later coefficients have
+no effect below their index.
+\end{proof}
+
+\begin{lemma}\label{lem:slope}
+If $F(0)=1$ and $\ev A_F=0$ then
+$\lambda_1(A)[z]F=-A_z^*$.
+\end{lemma}
+\begin{proof}
+Take $B=1$ and $n=1$ in Lemma~\ref{lem:response} and use
+$[z]A(z,1,0)=A_z^*$.
+\end{proof}
+
+\begin{proposition}\label{prop:instances}
+The equations \eqref{eq:plain} and \eqref{eq:primed} are regular.
+The ratios $-A_z^*/\lambda_1(A)$ are respectively $1$ and $-1$.
+\end{proposition}
+\begin{proof}
+Both constant equations vanish. The triples
+$(A_z^*,A_v^*,A_w^*)$ are $(-4,3,1)$ and $(72,54,18)$.
+\end{proof}
+
+\subsection*{Differential reduction}
+Let $H=vA_w$ and define
+\[
+ Tp=H(zp_z+wp_v)-v(zA_z+wA_v)p_w.
+\]
+This operator acts only on $z,v,w$ when further parameters occur.
+
+\begin{lemma}\label{lem:chain}
+For every $p$ and every series $F$,
+\[
+ D\ev p_F=z\ev{p_z}_F+DF\ev{p_v}_F+D^2F\ev{p_w}_F.
+\]
+\end{lemma}
+\begin{proof}
+Both sides agree on variables and constants and obey the product
+and sum rules.
+\end{proof}
+
+\begin{lemma}\label{lem:elimination}
+If $\ev A_F=0$ then $\ev{Tp}_F=\ev H_F D\ev p_F$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:chain} the difference is
+\[
+ \ev H_F D\ev p_F - \ev{Tp}_F
+    = F\ev{p_w}_F D\ev A_F=0.\qedhere
+\]
+\end{proof}
+
+For a shift $s\ge0$ and column $n\ge0$, define
+$P_k=P_k(n,s)$ by
+\begin{equation}\label{eq:jet}
+ P_0=G,\qquad
+ P_{k+1}=H T P_k+
+ \bigl(H(sH+nwA_w)-2k\,T H\bigr)P_k .
+\end{equation}
+
+\begin{lemma}\label{lem:jets}
+Let $\ev A_F=0$, $Y=\ev H_F$ and $U=z^s F^n$. Then
+\[
+ Y^{2k}D^k(U\ev G_F)=U\ev{P_k}_F
+ \qquad(k\ge0).
+\]
+\end{lemma}
+\begin{proof}
+The case $k=0$ is immediate. Set $L=\ev{sH+nwA_w}_F$,
+so $YDU=UL$ by the product rule, including $s=0$ or $n=0$.
+Write $c=D^k(U\ev G_F)$ and $p=\ev{P_k}_F$.
+Applying $Y^2D$ to $Y^{2k}c=Up$ gives
+\[
+ Y^{2k+2}Dc=U\{Y^2Dp+(YL-2kYDY)p\}.
+\]
+Lemma~\ref{lem:elimination} turns the braces into
+$\ev{P_{k+1}}_F$.
+\end{proof}
+
+For a fixed column consider a finite family of terms
+$t=(a,s,n,k)$ with $a\in\Q$, $s,n,k\in\N$ and $k\le h$.
+The order bound $h$ is common to the family. Write
+\[
+ N(t)=a z^s v^n H^{2(h-k)}P_k(n,s).
+\]
+
+\begin{theorem}\label{thm:certificate}
+Suppose $F(0)=1$, $\ev A_F=0$ and $A_w^*\ne0$.
+If for some integer $\ell\ge0$ we have
+\begin{equation}\label{eq:div}
+ A\mid v^\ell\sum_t N(t)
+ \quad\text{in }\Q[z,v,w],
+\end{equation}
+then for every $d\ge0$
+\[
+ \sum_t a d^k [z^d]\bigl(z^s F^n\ev G_F\bigr)=0.
+\]
+\end{theorem}
+\begin{proof}
+After substitution the dividend vanishes. Lemma~\ref{lem:jets}
+writes this zero as
+\[
+ F^\ell Y^{2h}\sum_t a D^k(z^s F^n\ev G_F),
+ \qquad Y=\ev H_F.
+\]
+The common factor is a unit because $Y(0)=A_w^*\ne0$.
+Take the coefficient of $z^d$ and use $[z^d]D^k B=d^k[z^d]B$.
+\end{proof}
+
+\subsection*{Recovery of polynomials}
+For $F,B\in\Q[[z]]$ with $F(0)=1$ define
+\begin{equation}\label{eq:newton}
+ L_d(y)=\sum_{k=0}^d {y\choose k}\,[z^d](F-1)^k B.
+\end{equation}
+
+\begin{lemma}\label{lem:values}
+For every nonnegative integer $n$, $L_d(n)=[z^d]F^n B$.
+\end{lemma}
+\begin{proof}
+Expand $(1+(F-1))^n$. Terms with $k>d$ vanish after coefficient
+extraction, and $\binom{n}{k}=0$ for $k>n$.
+\end{proof}
+
+\begin{theorem}\label{thm:top}
+If $B(0)=1$ and $u=[z]F\ne0$, then
+$\deg L_d=d$ and $[y^d]L_d=u^d/d!$.
+\end{theorem}
+\begin{proof}
+The term $k=d$ has multiplier $[z^d](F-1)^dB=u^d$.
+Every term of smaller index has smaller degree.
+\end{proof}
+
+\begin{theorem}\label{thm:sound}
+Let $A$ be regular and $G^*=1$. There is a series $F$ with
+$F(0)=1$ and $\ev A_F=0$ such that \eqref{eq:newton} with
+$B=\ev G_F$ gives the values $[z^d]F^nB$ at every integer
+$n\ge0$. These polynomials have degree $d$ and leading
+coefficient $(-A_z^*/\lambda_1(A))^d/d!$. Every finite family
+satisfying \eqref{eq:div} gives the coefficient identity of
+Theorem~\ref{thm:certificate} for this same $F$.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:construction} to choose $F$.
+Lemma~\ref{lem:slope} gives its nonzero first coefficient and
+$B(0)=G^*=1$. Apply Lemma~\ref{lem:values} and
+Theorems~\ref{thm:top} and~\ref{thm:certificate}.
+\end{proof}
+
+\section{Checking the input recurrences}
+
+The following exact computations connect the general theorem to
+\eqref{eq:answer}. Write $j=2r-d$, $m=3j+d$ and $c_{j,d}=u_{rd}/g_{rd}$.
+An input term at $(r-t,d-s)$ yields the column change $\sigma=s-2t$.
+Multiply its raw coefficient by $g_{r-t,d-s}/g_{rd}$ using
+\[
+ \frac{(x+b)!}{x!}=
+ \begin{cases}
+ \prod_{i=1}^{b}(x+i),& b\ge0,\\
+ 1/\prod_{i=0}^{-b-1}(x-i),&b<0 .
+ \end{cases}
+\]
+This quotient concerns terms inside the triangle. Off the triangle
+the raw entry is zero. Substitute $r=(j+d)/2$ and clear denominators
+by $(m-1)(m-3)$ for $e$ and $3(m-1)(m-3)$ for $e'$. This gives
+\begin{equation}\label{eq:row}
+ \sum_{\sigma,s}p_{\sigma,s}(j,d)c_{j+\sigma,d-s}=0 .
+\end{equation}
+Set $M=(m-3)(m-1)(m+1)$. The table gives $p_{\sigma,s}$, taking
+the term on the left of the raw equation positively.
+\[
+\begin{array}{c|cc}
+(\sigma,s)&e&e'\\ \hline
+ (0,0)&m(m-3)(m-1)&3m(m-3)(m-1)\\
+ (1,1)&0&-4M\\
+ (-2,0)&-9j(j-1)(m-1)&-27j(j-1)(m-1)\\
+ (-1,1)&-12j((2j-1)m-4j+1)&36jm(m-3)\\
+ (0,2)&-16j^2(m-3)&-12M
+\end{array}
+\]
+In the domain $j,d\ge0$, $j+d$ even, $m$ is even. Neither
+clearing factor can vanish, and the diagonal coefficient
+vanishes only at the initial cell. If $j+\sigma<0$ its term
+has zero weight as a polynomial in $d$. When $d<s$ the
+corresponding power series starts at $z^s$. These conventions
+cover all absent neighbors since $j+\sigma+d-s=2(r-t)$.
+
+\subsection*{One division per input}
+Take $h=3$, $\ell=2$. Compute in $\Q[z,v,w,j]$ the polynomial
+\begin{equation}\label{eq:R}
+ R=\sum_{\sigma,s}z^s v^{\ell+\sigma}
+ \sum_{k=0}^h [d^k]p_{\sigma,s}(j,d)\,
+ H^{2(h-k)}P_k(j+\sigma,s).
+\end{equation}
+Here \eqref{eq:jet} treats $n=j+\sigma$ as a polynomial
+parameter. The verification consists of the following finite
+operations, implemented in \texttt{certificate} in
+\texttt{checks/solver.py}.
+\begin{enumerate}
+\item Expand $H$ and $T H$. For each table row with nonzero
+weight start with $P=G$. For $k=0,\ldots,\deg_d p_{\sigma,s}$
+add the corresponding summand of \eqref{eq:R} and advance
+$P$ by \eqref{eq:jet} whenever another order is needed.
+\item Divide $R$ by $A$ in lexicographic order $z,v,w,j$.
+Check zero remainder and multiply the quotient back by $A$.
+\end{enumerate}
+For \eqref{eq:plain} and \eqref{eq:primed} respectively the
+remainders are zero and the quotient total degrees are 11 and 28.
+The command \texttt{python3 -B checks/discover.py} reproduces the
+search and division. Its \texttt{-{}-export} option writes the
+quotients as lists of exponents and rational coefficients.
+
+Fix an integer $j\ge0$, specialize $R$ and multiply by $v^j$.
+Omit terms with negative column since their coefficients vanish.
+The result is the dividend in \eqref{eq:div} for
+$t=([d^k]p_{\sigma,s},s,j+\sigma,k)$ and $\ell=2$.
+By Proposition~\ref{prop:instances} and Theorem~\ref{thm:sound},
+the proposed entries satisfy \eqref{eq:row}. They have initial
+entry one, proving \eqref{eq:answer} by triangular uniqueness.
+The polynomial factors in $r$ are $L_d(2r-d)$ with leading
+coefficients $2^d/d!$ and $(-2)^d/d!$ respectively.
+
+The ordinary equation gives $(n+3)[z^n]F=4[z^{n-1}]F$ for
+$n>0$. The program detects this pattern by the support of $A$.
+For $d>0$ the ordinary polynomial vanishes at $r=d/2$.
+For the primed case write $y=2r-d$. The identity
+\[
+ 3(y+1)L_d(y)=(3(y+1)+d)[z^d]F^{y+1}
+\]
+holds first for nonnegative integers $y$ by differentiating
+$F^{y+1}$, then as a polynomial identity by the binomial
+expansion. At $y=-1-d/3$ the right side vanishes and the
+left multiplier is $-d$. For $d>0$ this gives the root
+$r=d/3-1/2$ in \cite[(7.21)]{JKLP}.
+
+\subsection*{A finite formula}
+The series coefficients in \eqref{eq:newton} can be written
+as finite sums without solving a further recurrence. Expand
+\[
+ A(z,1+x,w)=A_v^*x+A_w^*w+
+      \sum_{i,b,c}\gamma_{ibc}z^i x^b w^c.
+\]
+Every triple in the sum satisfies $i>0$ or $b+c\ge2$.
+Use rooted ordered trees in which a node with label $(i,b,c)$
+has $b+c$ children and mass $i$. The mass $m_q$ of a subtree is
+the sum of the masses of its nodes, including its root $q$.
+For $n>0$ let $\mathcal T_n$ denote the trees of total mass $n$
+using labels with $\gamma_{ibc}\ne0$. Then
+\[
+ [z^n]F=\sum_{T\in\mathcal T_n}
+ \prod_{q\in T}\left(
+ \frac{-\gamma_{i_q b_q c_q}}{\lambda_{m_q}(A)}
+ \prod_{\substack{p\ \mathrm{among\ the\ last}\\
+                    c_q\ \mathrm{children\ of}\ q}} m_p
+ \right).
+\]
+Indeed every leaf has positive mass, so every subtree has positive
+mass. Every unary node has positive mass as well. A tree has strictly
+fewer branching nodes than leaves, hence at most $2n-1$ nodes. Grouping by the root label gives the coefficient equation
+for $F-1$, since each derivative factor contributes the mass of
+its child subtree. This proves the identity by induction on $n$.
+Truncating at $n=d$ supplies all data for \eqref{eq:newton},
+including the case $d=0$ with $F(0)=1$.
+
+\subsection*{Scope of verification}
+The Lean statements cover the general series construction and
+certificate theorem, the slopes of the recovered equations, and
+the degree and leading term in the column argument. The concrete
+factorial reductions and divisions use rational polynomial
+arithmetic in SymPy. The input identification, specialization
+of the symbolic column, tree formula and root evaluations are
+manuscript arguments. The script \texttt{checks/verify.py}
+compares the answer with an independent implementation of the
+coupled rules and evaluates the tree sums. As further tests it
+rejects perturbed equations and searches again after multiplying
+each input weight at offset $(t,s)$ by $2^t5^s$. This changes
+the entries by $2^r5^d$. The search recovers the corresponding
+change to $\alpha,\beta$ with the same $A,G$.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{JKLP}
+S.~Janson, D.~E.~Knuth, T.~\L uczak and B.~Pittel,
+\emph{The birth of the giant component}, Random Structures
+Algorithms \textbf{4} (1993), 233--358.
+\doi{10.1002/rsa.3240040303}. \arxiv{math/9310236}.
+
+\bibitem{KK}
+M.~Kauers and C.~Koutschan,
+\emph{Guessing with little data}, Proc. ISSAC (2022), 83--90.
+\doi{10.1145/3476446.3535486}. \arxiv{2202.07966}.
+
+\bibitem{P}
+\'E.~de Panafieu, \emph{Analytic combinatorics of connected graphs},
+Random Structures Algorithms \textbf{55} (2019), 427--495.
+\doi{10.1002/rsa.20836}. \arxiv{1605.08597}.
+
+\bibitem{TT}
+B.~Teguia Tabuguia,
+\emph{D-algebraic guessing}, preprint (2025). \arxiv{2510.26869}.
+
+\bibitem{direct}
+\emph{A direct solution of the primed recurrence for multigraphs of
+fixed excess}, \href{https://github.com/vltanh/network-science-open-questions/blob/15a8b18458e2741a014d396b313eb0c38296d086/answers/packages/janson1993.10-primed/docs/paper.pdf}{companion
+manuscript} (2026).
+\end{thebibliography}
+\end{document}
