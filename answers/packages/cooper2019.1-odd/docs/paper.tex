@@ -1,0 +1,592 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\newtheorem*{mainresult}{Main result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rel}{t_{\rm rel}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title[Local flips and bridges]{Rapid mixing of local flips\\
+on regular graphs of either parity}
+\subjclass[2020]{Primary 60J10, 05C81. Secondary 05C40, 60C05}
+\keywords{Regular graph, switch chain, flip chain, bridge, spectral gap}
+\date{}
+\begin{document}
+\begin{abstract}
+A local flip exchanges neighbors of adjacent vertices. The uniform
+length-three walk version on connected labelled regular graphs
+mixes in polynomial time for odd degree. To handle bridges, join
+components at their largest vertices that lie on cycles. These
+vertices are recoverable as records, and one unrestricted switch
+changes few edges in the joined graph. A temporary cycle through
+components or a matching outside a spanning tree allows the changes
+to be made while preserving connectivity. A local simulation uses
+connectivity at both ends of a switch to find a detour. Along the
+resulting routes, all edge changes relative to the starting graph
+remain supported on a bounded set of vertices at each step.
+\end{abstract}
+\maketitle
+
+\section{The chain and the comparison}
+
+Write $\cS$ for the simple labelled $d$-regular graphs on $[n]$
+and $\cC$ for the connected ones. Assume $\cC\ne\varnothing$.
+A switch on four distinct vertices replaces
+\[
+                   ab,cw\ \longrightarrow\ ac,bw
+\]
+when the former edges are present and the latter absent. A flip
+requires the middle edge $bc$ as well. It preserves connectivity
+since the three edges of the path $a,b,c,w$ become those of
+$a,c,b,w$. The chain $F$ on $\cC$ starts a walk at a uniform
+vertex and takes three independent uniform neighbor choices,
+allowing backtracking. It performs the flip along this walk if
+legal and holds otherwise \cite[Figure 3]{CDGH}. The reverse
+witness $w,b,c,a$ has the same probability $1/(nd^3)$.
+The uniform law on $\cC$ is stationary.
+
+\begin{mainresult}
+For $3\le d\le n-1$ the chain $F$ is irreducible. Its worst
+starting state mixing time in total variation satisfies
+\[
+             t_F(\epsilon)
+       = O\bigl(n^{119}(nd\log n+\log(1/\epsilon))\bigr),
+                \qquad 0<\epsilon\le1/4,
+\]
+with an absolute constant. For $d=1$ the only connected
+case is the singleton space at $n=2$.
+\end{mainresult}
+
+The exponent records a coarse polynomial bound. For even degree
+at least four Cooper, Dyer, Greenhill and Handley
+\cite[Theorem 1.1]{CDGH} already give a much better bound.
+Section 1.1 there asks about odd degree. Convergence is stated
+for $d>2$ in \cite[Theorem 1]{MS}, where the reachability
+lemma \cite[Lemma 4]{MS} assumes even degree. The argument
+below gives reachability in the course of proving the time bound.
+
+The comparison follows the component chaining and path reversal
+ideas of \cite[Sections 3 and 4]{CDGH}. In even degree there
+are no bridges. In odd degree even the vertex with largest label
+can be incident only with bridges. For example, attach a new
+vertex to the subdivision vertex in each of three disjoint copies
+of $K_4$ with one edge subdivided. The result is cubic and the
+new vertex belongs to no cycle. The proof marks just the vertices
+on cycles and uses that their status survives chaining. A separate
+difficulty occurs when a local detour would need to bypass a
+bridge. Connectivity of the \emph{target} supplies an alternative
+path for one of the edges being switched.
+
+For graphs $G,H$ on the same labels, write $\supp(G,H)$ for the
+vertices incident with the symmetric difference of their edge sets.
+Say $G,H$ differ by $k$ edges when $|E(G)\setminus E(H)|=k$
+and their edge counts agree. A connected switch is a switch with
+both ends in $\cC$.
+
+\section{Joining components and recovering the input}
+
+Every component of $X\in\cS$ has a cycle. Mark every vertex on a
+cycle. In each component choose its greatest marked label $v_i$
+and the greatest $u_i$ for which $v_i u_i$ lies on a cycle.
+Order components by increasing $v_i$. Define $hX$ by replacing
+\[
+              v_i u_i \quad\text{by}\quad u_i v_{i+1}
+\]
+simultaneously, with cyclic subscripts. Each component remains
+internally connected after the chosen edge is removed. Thus $hX$
+is connected, simple and regular, and $hX=X$ when $X$ is connected.
+
+\begin{lemma}\label{lem:cancel}
+Let $a,b$ be natural numbers indexed by a finite set, and let
+$\pi$ be a permutation of the indices. If $a_i=b_{\pi i}$ for
+all $i$ and $a_i=b_i$ except possibly at $u$, then $a_u=b_u$.
+\end{lemma}
+\begin{proof}
+The totals agree by permutation. Cancel the summands off $u$.
+\end{proof}
+
+The marks in $hX$ are exactly the original ones. Indeed the new
+links lie on a cycle obtained using a simple internal path from
+$v_i$ to $u_i$ in each component. Each original bridge remains
+a bridge, since $u_i,v_i$ are on the same side of its cut, and
+all other components can be placed on that side. Conversely, if
+a retained edge is a bridge after joining, consider the cut
+exposing it. Put $a_i,b_i$ equal to the side indicators of
+$u_i,v_i$. They agree within each component except possibly
+the one containing that edge, and $a_i=b_{i+1}$ on the links.
+Lemma~\ref{lem:cancel} gives agreement everywhere. The original
+edge was already a bridge. Endpoints of the removed cycle edges
+are endpoints of new cycle edges, proving the assertion.
+
+\begin{lemma}\label{lem:recover}
+Start a record scan at a natural number $m$. Suppose a list
+is the concatenation of segments $(a_i,T_i)$, each consisting
+of a first label followed by a list of labels at most that first
+label. If $m<a_1<a_2<\cdots$, the strict records are precisely
+the $a_i$, in order.
+\end{lemma}
+\begin{proof}
+The first label of each segment sets the running maximum.
+The tail leaves it unchanged. Induct on the segments.
+\end{proof}
+
+Given $hX$ from a disconnected input, specify just the oriented
+closing edge $u_\ell v_1$, where $\ell$ is the number of
+components. Compute the marks \emph{before} cutting that edge.
+After cutting, take any simple path from $v_1$ to $u_\ell$.
+The remaining links are bridges in order, so the path visits a
+single segment in each component, starting at $v_i$. Read only
+marked vertices on this path. By Lemma~\ref{lem:recover} with
+$m=0$, the strict records are exactly the $v_i$. The immediate
+predecessor of $v_i$ on the full path for $i>1$ gives $u_{i-1}$.
+Thus one recovers every link and the original matching of its
+endpoints. Including the connected input, each fiber has size
+at most $nd+1\le n^2$.
+
+\begin{lemma}\label{lem:splice}
+For a symbol $x$ and word $U$ let $D_x(U)$ be the set of
+consecutive ordered pairs in $xU$. If $W$ is a subsequence
+of both $U,V$, then
+\[
+  |D_x(U)\setminus D_x(V)|\le 2(|U|-|W|)+(|V|-|W|).
+\]
+\end{lemma}
+\begin{proof}
+Deleting one letter from $U$ loses at most two ordered pairs.
+Inserting one letter into $W$ loses at most one. Follow the
+deletions to $W$ and then the insertions to $V$.
+\end{proof}
+
+For an unrestricted switch $X\to X'$,
+\[
+                    |E(hX)\setminus E(hX')|\le10.
+\]
+Indeed only the components meeting a switched endpoint can change.
+There are at most two of these on each side, by the old and new
+pairings. The others have identical choices and relative order.
+If some component is unaffected, begin both cyclic words of
+components at that symbol $x$, ending with it again. Delete the
+affected symbols to get the common word $xW$. By
+Lemma~\ref{lem:splice} at most six old ordered links can be lost.
+An ordered pair of unchanged components gives the same edge in
+both graphs. Here symbols for affected components on opposite
+sides are treated as distinct. If no component is unaffected
+there are at most two old links. A one-component word gives a
+link to itself, restoring the chosen edge. Among old edges retained
+internally at most two are deleted by the switch and at most two
+others removed for new links. This gives the stated bound.
+
+\section{Connected switches for nearby graphs}
+
+Suppose $G,G'\in\cC$ differ by $k\le10$ edges. For
+$n\ge6\,000\,000$ they can be joined by a bounded number of
+connected switches, with all edits supported on a common set
+of at most $60$ vertices. The constants here are chosen for
+convenience. Write $A=\supp(G,G')$. At each vertex, the old
+and new exclusive degrees agree. Hence $|A|\le 2k$ and
+$G[A],G'[A]$ have the same degrees. We may take $k>0$.
+
+\subsection*{Large degree}
+
+\begin{lemma}\label{lem:dense}
+For integers $d\ge100$, $m\ge d-18$ and $b$ with
+$(d-19)m\le 2(b+m-1+20d)$, one has $b\ge20$.
+\end{lemma}
+\begin{proof}
+One has $2b\ge(d-21)(d-18)+2-40d$, increasing for $d\ge100$
+and already greater than $40$ at $100$.
+\end{proof}
+
+For $d\ge100$ remove all edges internal to $A$ from $G$, giving
+the same graph $H$ as for $G'$. It has minimum degree at least
+$d-19$. If disconnected, each component meets $A$, so there
+are at most $20$ components. Fix a spanning tree in each.
+In a component on $m\ge d-18$ vertices, let $b$ count non-tree
+edges avoiding $A$. At most $20d$ edges meet $A$, so summing
+degrees gives the hypothesis of Lemma~\ref{lem:dense}.
+
+In this disconnected case take one such edge $x_i y_i$ in each
+component, in arbitrary order. Join these edges into a cycle of
+links by performing, for $i=2,\ldots,\ell$,
+\[
+      x_{i-1}y_1,\ x_i y_i
+        \quad\longrightarrow\quad x_{i-1}y_i,\ x_i y_1 .
+\]
+The new links to component $i$ are absent since both ends avoid
+$A$ and that component has not participated yet. The inserted
+edges are distinct even when $\ell=2$. All trees and all edges
+of $G[A]$ stay in place, preserving connectivity. The modified
+$H$ is connected independently of the edges in $A$.
+
+With this connected graph in place, or directly if $H$ was
+connected, transform $G[A]$ into $G'[A]$ by switches within $A$.
+This uses the unrestricted switch theorem
+\cite[Theorem 2.1]{T} for simple labelled realizations.
+There are at most $2^{190}$ graphs on those labels, so a path
+without repeated states has bounded length. Undo the auxiliary
+switches, preserving connectivity via the trees and $G'[A]$.
+The support has size at most $20+2\cdot20$.
+
+\subsection*{Bounded degree}
+
+\begin{lemma}\label{lem:sparse}
+Let $3\le d<100$, $n\ge6\,000\,000$, $n\le11m$, and
+\[
+                dm\le 2\bigl(b+m-1+20(d+1)d\bigr)+20
+\]
+for integers $d,n,m,b$. Then $b\ge10(2d)$.
+\end{lemma}
+\begin{proof}
+One has $2b\ge m-40\cdot100\cdot99-18\ge40d$.
+\end{proof}
+
+\begin{lemma}\label{lem:reserve}
+Let a reflexive symmetric conflict relation forbid at most
+$r>0$ objects per object, including itself. A finite set
+of at least $kr$ objects contains $k$ pairwise nonconflicting
+distinct objects.
+\end{lemma}
+\begin{proof}
+Choose any object and delete its conflicts. After each choice
+at most $r$ objects have been removed in that step.
+Induct on $k$.
+\end{proof}
+
+For $3\le d<100$ take $H=G\cap G'$, which has at most $k+1$
+components. In a largest component fix a spanning tree. Let $m$
+be its vertex count and $b$ the number of edges outside the tree
+avoiding $A\cup N_G(A)$. Here $N_G(A)$ denotes the union of
+the neighborhoods in $G$. The forbidden set has size at most
+$20(d+1)$, and it includes $N_{G'}(A)$. The sum of degrees
+in this component is at least $dm-2k$. Lemma~\ref{lem:sparse}
+therefore applies. Edges conflict if they meet, so each conflicts
+with at most $2d$ edges including itself. By Lemma~\ref{lem:reserve}
+choose a matching of $k$ such edges.
+
+Pair the $k$ exclusive edges of $G$ arbitrarily with this matching.
+For each pair $ab,xy$ with $a,b\in A$ and $xy$ in the matching,
+switch to $ax,by$. Both are new since $x,y$ avoid the forbidden
+set and occur only once. The fixed tree supplies a replacement for
+$xy$ and a route from $a$ to $b$ through the tree. Thus every
+step preserves connectivity. Do the same construction from $G'$
+using the same matching.
+
+The results differ only by a permutation of the $2k$ labels
+attached to matching endpoints, with repetitions according to
+the exclusive degrees. Transpose any two distinct attached labels
+by a switch, skipping transpositions of equal labels. No other
+edge from a matching endpoint into $A$ exists. Each component
+of $H$ outside the chosen one has a positive number of attached
+incidences, since $G$ was connected. The permutation preserves
+this number and the tree, so connectivity holds throughout.
+At most $2k$ transpositions suffice. Reverse the construction
+from $G'$ to finish. The total support has size at most $4k$.
+
+\section{From a connected switch to flips}
+
+For any $n$ consider a switch $ab,cw\to ac,bw$ from $G$ to
+$G'$ in $\cC$. We construct a sequence of $O(n^2)$ flips.
+At each step the current graph differs from $G$ on a support of
+size at most $16$. The support may move as the sequence proceeds.
+
+\subsection*{An induced path}
+
+Suppose there is a $b,c$ path avoiding $a,w$. The case of an
+$a,w$ path avoiding $b,c$ is equivalent by interchanging $a,b$
+and $c,w$ simultaneously. Take a shortest admissible path
+\[
+                    P=(p_0=b,p_1,\ldots,p_\nu=c).
+\]
+It is induced. If $\nu=1$ the switch is a flip. Suppose $\nu\ge2$.
+
+\begin{lemma}\label{lem:reverse}
+Allow adjacent swaps in a word subject to the following rule.
+A letter entering the first position must be in $L$, and one
+entering the last position must be in $R$. If $p,c\in L$ and
+$b\in R$, one can transform $b\,p\,T\,c$ into
+$c\,T^{\rm rev}\,p\,b$ for any word $T$.
+\end{lemma}
+\begin{proof}
+Move $b$ to the last position, then $c$ to the first. Reverse
+the interior by repeatedly moving its first remaining letter to
+the end of the remaining part. The only new first letters are
+$p,c$ and the only new last letter is $b$.
+\end{proof}
+
+If $ap_1$ is absent, apply Lemma~\ref{lem:reverse} to $P$ with
+$L,R$ the vertices of $P$ initially nonadjacent to $a,w$,
+respectively. Use $a,w$ as fixed outer vertices of the path.
+Each swap is a flip along the two moving letters and their
+immediate neighbors. Internally the current ordering induces
+exactly a path, so the new internal edges were absent. At the
+left end the only new edges are $ap_1$ and $ac$, and at the
+right end only $bw$ is needed. The reversed path leaves the
+desired switch.
+
+This takes $O(n^2)$ flips and the current order is a concatenation
+of at most five intervals of $P$ in either direction. During the
+first moves of $b,c$ there are at most four. During the interior
+reversal there are $c$, the two pieces around the moving letter,
+the moving letter itself, and a reversed final block ending at
+$b$. All changes are incident only with interval ends and the
+two outer vertices, so the support size is at most $12$.
+
+If $ap_1$ is present, $b,p_2$ belong to
+$N_G(p_1)\setminus N_G(b)$. By regularity there is
+$x\in N_G(b)\setminus N_G(p_1)$ other than $p_1$.
+It is outside $P$ since $P$ is induced, and differs from $a,w$
+since $ap_1$ is present and $bw$ absent. In
+$x,b,p_1,\ldots,c$ move $b$ to just before $c$ by successive
+flips. At step $j=1,\ldots,\nu-1$ the walk is
+\[
+                    l,b,p_j,p_{j+1},
+      \qquad l=x\ (j=1),\quad l=p_{j-1}\ (j>1).
+\]
+The edge $lp_j$ is absent by choice of $x$ or the preceding
+step, and $bp_{j+1}$ is absent by inducedness and the order of
+the moves. With $bc$ present perform the target flip and undo
+these moves. They never use $a$ or $w$, so their reversals are
+legal. After step $j$ only $x,b,p_1,p_j,p_{j+1}$ can be incident
+with changes, apart from the four target vertices after the
+target flip. The bound covers $\nu=2$, where the forward sequence
+has a single step.
+
+\subsection*{When neither path exists}
+
+Call $a,b,c,w$ the terminals and form $M=G-\{ab,cw\}$, also
+$G'-\{ac,bw\}$. Relate terminals if joined in $M$ by a path with
+no internal terminal. Neither $bc$ nor $aw$ is related.
+Connectivity of $G$ gives a related pair crossing
+$\{a,b\}\mid\{c,w\}$, by taking consecutive terminals along a
+crossing path. This pair is $ac$ or $bw$. Connectivity of $G'$
+likewise gives $ab$ or $cw$. The chosen pairs share one vertex.
+Relabel within the switch so this vertex is $w$ and the pairs
+are $bw,cw$. Indeed the two matchings determine the other labels
+once $w$ is specified.
+
+Choose shortest such paths from $b,c$ to $w$ in $M$.
+Each has length at least two. They meet only at $w$, and the
+parts before $w$ have no edges between them, or there would be
+a forbidden $b,c$ path. Write $u,v$ for the respective vertices
+just before $w$, and $y$ for the predecessor of $v$ toward $c$.
+
+\begin{lemma}\label{lem:detour}
+For finite sets $A,B,F$ with $|A|=|B|$ and
+$|(B\setminus A)\cap F|<|A\setminus B|$, some element of $B$
+lies outside $A\cup F$.
+\end{lemma}
+\begin{proof}
+The differences $A\setminus B$ and $B\setminus A$ have equal size.
+\end{proof}
+
+Apply Lemma~\ref{lem:detour} to $A=N_G(w)$, $B=N_G(v)$ and
+$F=\{w,y\}$. Both $u,v$ belong to $A\setminus B$. If $vc$ is
+present then $y=c$ by shortestness, so at most $w$ is forbidden
+in $B\setminus A$. If $vc$ is absent then also $c\in A\setminus B$.
+Take the resulting $z\in B\setminus(A\cup F)$. It differs from
+$c$ since $cw$ is present. If $z=a$ then $a,v,w$ is a forbidden
+path, and if $z=b$ the subpath from $v$ to $c$ gives one from $b$.
+
+Flip $u,w,v,z$ to insert $uv,wz$. Because $z\ne y$, the paths
+up to $u,v$ give a $b,c$ path through $uv$ avoiding $a,w$.
+The four edges tested by the target switch are untouched. Apply
+the induced path construction and undo the detour by flipping
+$u,v,w,z$. This is legal since $u,v,z$ are nonterminals, so the
+target change leaves all the detour edges and nonedges intact.
+The additional support is at most four vertices. This proves
+the asserted local simulation and, by Taylor's connected switch
+theorem \cite[Theorem 3.3]{T}, irreducibility for every $n$.
+
+\section{Counting and comparison}
+
+\begin{lemma}\label{lem:codes}
+Let $I,V,T$ be finite sets, $Y$ a Boolean matrix on $V$, and
+$X_i$ Boolean matrices on $V$ with tags $t_i\in T$ such that
+$i\mapsto(X_i,t_i)$ is injective. If each $X_i$ agrees with
+$Y$ off $A_i\times A_i$ for the range $A_i$ of a list of
+$r$ vertices, then
+\[
+                     |I|\le |V|^r 2^{r^2}|T|.
+\]
+\end{lemma}
+\begin{proof}
+Choose one such list per index. Its ordered matrix of entries
+and the list recover $X_i$ using $Y$ elsewhere. Include the tag.
+\end{proof}
+
+Write $\|x\|^2=\sum_i x_i^2$ for real arrays on finite sets.
+A route table $w$ assigns to each $i\in I$ an ordered list
+$w(i,1),\ldots,w(i,k)$ in $J$. Count all occurrences of each
+$j\in J$ in the table.
+
+\begin{lemma}\label{lem:route}
+If $x_i=\sum_{a=1}^k z_{w(i,a)}$ and each $j$ with $z_j\ne0$
+occurs at most $B$ times, then $\|x\|^2\le kB\|z\|^2$.
+\end{lemma}
+\begin{proof}
+Apply Cauchy's inequality to each row. Sum and group the squared
+entries by $j$. Entries with $z_j=0$ make no contribution.
+\end{proof}
+
+\begin{theorem}\label{thm:transfer}
+Let $h:S\to X$ have a right inverse on finite sets, and let
+$(a_i,b_i)$ and $(u_j,v_j)$ be ordered pairs in $S$ and $X$
+indexed by $I$ and $J$, respectively. Suppose $t\ge0$ and for
+every real $g$ on $S$ there exists a real $c$ such that
+\[
+       \|g-c\|^2\le t\sum_i (g(a_i)-g(b_i))^2 .
+\]
+Suppose that for every real $f$ on $X$ a fixed route table gives
+\[
+ f(h(a_i))-f(h(b_i))=
+       \sum_{a=1}^k(f(u_{w(i,a)})-f(v_{w(i,a)}))
+\]
+and each $j$ with $u_j\ne v_j$ occurs at most $B$ times.
+Then for every $f$ of sum zero on $X$,
+\[
+         \|f\|^2\le tkB\sum_j(f(u_j)-f(v_j))^2 .
+\]
+\end{theorem}
+\begin{proof}
+For $g=f\circ h$ the right inverse gives
+$\|g-c\|^2\ge\|f-c\|^2\ge\|f\|^2$, using the zero sum for the
+last inequality. Apply the hypothesis and Lemma~\ref{lem:route}
+to the displayed differences.
+\end{proof}
+
+\subsection*{Route table for the chains}
+Consider $n\ge6\,000\,000$ and nonsingleton $\cC$. Take
+$S=\cS$, $X=\cC$, and inclusion as right inverse to $h$.
+Use all directed nontrivial unrestricted switches as $I$ and
+all directed flip transitions together with the diagonal as $J$,
+each ordered state pair appearing once.
+
+For each switch $Z\to Z'$ route $hZ$ to $hZ'$ by the bounded
+connected switches above and simulate each by flips. Erase
+cycles in each route, then pad with diagonal steps to a common
+length $k=O(n^2)$. The table gives the required identity by
+telescoping. At any intermediate state $Y$,
+\[
+                    |\supp(hZ,Y)|\le60+16\le80
+\]
+by taking the union of the support of the connected switches
+and that of the current simulation. Erasing cycles retains this
+property.
+
+Fix a directed nondiagonal flip out of $Y$. A route uses it at
+most once. Index the occurrences by their routes. The Boolean
+adjacency matrix of $hZ$, the choice of $Z$ in its fiber and
+four ordered labels describing the switch determine each route.
+The tag has at most $n^2n^4$ values. By Lemma~\ref{lem:codes},
+padding support lists by repetitions or arbitrary vertices,
+the multiplicity is bounded by
+\[
+                    B=2^{80^2}n^{86}.
+\]
+
+\subsection*{Transition probabilities and time}
+Use the half-lazy switch chain $P$ of \cite[Figure 1]{CDG}
+on $\cS$. With probability one half it chooses a uniform
+unordered pair of disjoint edges, then a uniform matching of
+their four ends and accepts a simple replacement. Each nontrivial
+switch has probability
+\[
+       p=\frac{1}{6a}, \qquad
+       a=\binom{nd/2}{2}-n\binom d2
+         =\frac{nd((n-4)d+2)}{8}.
+\]
+The corrected estimate \cite[Theorem 1]{Corr} is
+\[
+              t_P(\epsilon)\le
+        d^{23}n^8\bigl(dn\log(dn)+\log(1/\epsilon)\bigr).
+\]
+In particular $\rel(P)=(1-\lambda_2(P))^{-1}\le1+d^{23}n^8$.
+Indeed if $\beta=\lambda_2(P)>0$, a corresponding eigenfunction
+normalized to maximum absolute value one gives
+$\beta^{t_P(\epsilon)}\le2\epsilon$. Divide logarithms by
+$\log(1/\epsilon)$ and let $\epsilon$ decrease to zero. This gives
+$1/(-\log\beta)\le d^{23}n^8$ and
+$1/(1-\beta)\le1+1/(-\log\beta)$. The claim for $\beta=0$
+is immediate.
+
+By symmetry the counting Poincar\'e inequality on $\cS$ holds
+with $t=p\rel(P)/2$, taking $c$ to be the mean. Indeed the
+quadratic form of $I-P$ is half the directed sum weighted by
+transition probabilities. For $F$ every nondiagonal transition
+has probability at least $q=1/(nd^3)$. Thus
+Theorem~\ref{thm:transfer} gives
+\[
+          \rel(F)\le (p/q)\rel(P)kB
+               = O(n^{31+2+86})=O(n^{119}),
+\]
+since $p/q=O(d/n)$. No ratio of state space sizes occurs in
+the counting norms.
+
+The event $c=a$ on the proposed walk has probability $1/d$,
+so $F$ has least eigenvalue at least $-1+2/d$ by subtracting
+$I/d$ and rescaling to a stochastic matrix. The absolute
+relaxation time is therefore $O(n^{119})$. For a symmetric
+chain with nonconstant eigenvalues bounded in modulus by $\rho$,
+total variation from any initial state at time $t$ is at most
+$\tfrac12|\cC|^{1/2}\rho^t$ by Euclidean contraction and
+Cauchy's inequality. As $|\cC|\le n^{nd}$, this proves the
+time bound. Singleton spaces require no steps. There are only
+finitely many smaller orders below the chosen threshold and
+their chains are irreducible with positive holding, so enlarging
+the absolute constant covers them.
+
+\subsection*{Scope}
+The comparison aims at polynomial time with no parity assumption.
+Sharper unrestricted estimates such as the preprint
+\cite{Short} can enter at the counting inequality, but do not
+address the cost of the local routes. The formal statements
+cover the numbered results on cancellation, records, words,
+reserve estimates, local choices, coding and comparison.
+The constructions on graphs, the support and route bounds for
+those constructions and the mixing conclusion are manuscript
+arguments.
+
+\begin{thebibliography}{99}
+\bibitem{CDG}
+C. Cooper, M. Dyer and C. Greenhill,
+\emph{Sampling regular graphs and a peer-to-peer network},
+Combin. Probab. Comput. \textbf{16} (2007), 557--593,
+\doi{10.1017/S0963548306007978}.
+
+\bibitem{Corr}
+C. Cooper, M. Dyer and C. Greenhill,
+\emph{Corrigendum: Sampling regular graphs and a peer-to-peer network},
+\href{https://arxiv.org/abs/1203.6111}{arXiv:1203.6111} (2012).
+
+\bibitem{CDGH}
+C. Cooper, M. Dyer, C. Greenhill and A. Handley,
+\emph{The flip Markov chain for connected regular graphs},
+Discrete Appl. Math. \textbf{254} (2019), 56--79,
+\doi{10.1016/j.dam.2018.06.019}.
+Section and figure references use
+\href{https://arxiv.org/abs/1701.03856v2}{arXiv:1701.03856v2}.
+
+\bibitem{MS}
+P. Mahlmann and C. Schindelhauer,
+\emph{Peer-to-peer networks based on random transformations of
+connected regular undirected graphs},
+\href{https://archive.cone.informatik.uni-freiburg.de/pubs/flipper.pdf}
+{SPAA 2005}, 155--164.
+
+\bibitem{Short}
+M. T. Short, \emph{Sharp spectral gaps for the switch and
+Curveball chains on every graphical degree sequence},
+preprint, version 1.0.0 (2026), \doi{10.5281/zenodo.23295359}.
+
+\bibitem{T}
+R. Taylor, \emph{Constrained switchings in graphs},
+Combinatorial Mathematics VIII, Lecture Notes in Math.
+\textbf{884} (1981), 314--336, \doi{10.1007/BFb0091828}.
+\end{thebibliography}
+\end{document}
