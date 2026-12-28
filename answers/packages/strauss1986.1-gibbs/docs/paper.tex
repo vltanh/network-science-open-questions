@@ -1,0 +1,242 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\title[Sublevel volumes and Gibbs degeneracy]{A cumulative volume criterion for Strauss degeneracy and its query cost on graphs}
+\date{}
+\begin{document}
+\begin{abstract}
+A Gibbs model is degenerate in the sense of Strauss when its energy gap above the infimum is negligible in probability compared with the depth of the infimum. A finite sum of null sublevel probabilities gives a necessary and sufficient condition, including cases in which the logarithmic cost of approaching the infimum has the same order as the depth. For nonpositive potentials a linear number of threshold queries in the depth suffices. No deterministic adaptive method using a sublinear number can distinguish all degenerate sequences from proper ones, even for monotone functions of graph edge count under a uniform null law.
+\end{abstract}
+\maketitle
+\section{The problem}
+For a measurable potential $U$ with finite infimum $-m$ put $Y=U+m$. Under the null probability let $\mu$ be the law of $Y$. Tilting the null by $\exp(-U)$ gives the Gibbs probability. For a sequence with $m\to\infty$, Strauss \cite[Section 4.1]{strauss} asks for sharper conditions for
+\[
+ \PP_{\rm Gibbs}(Y<\epsilon m)\longrightarrow 1
+ \qquad(0<\epsilon<1).
+\]
+He calls this degeneracy, and calls a sequence proper if the displayed probability tends to zero for some such $\epsilon$. A sequence can have neither property. These definitions concern the actual values of the potentials, including their additive constants. The number of points is fixed at each stage. No inference about a random number of points is needed.
+
+Write $F(t)=\mu((-\infty,t))$. Strauss proves sufficiency of
+$-\log F(\epsilon m)=o(m)$ for every fixed $\epsilon\in(0,1)$.
+Schweinberger \cite[Theorem 2]{sch} treats discrete exponential families with an instability hypothesis, and Mukherjee \cite{mukh} studies degeneracy in sparse models with degree statistics. The use of volume information in integration has related precedents in nested sampling \cite[Section 2]{chopin}. The criterion here queries cumulative probabilities at prescribed energies. Its cost counts exact threshold queries, with no charge for arithmetic. Computing each of those probabilities may itself be difficult.
+
+Theorem~\ref{thm:criterion} gives an equivalence with a reference level that determines where to stop querying. It uses strict sublevels throughout. Theorem~\ref{thm:obstruction} gives the finite counting argument for the lower bound. The graph construction applies it to deterministic procedures that choose successive queries using earlier answers.
+
+\section{A positive sum of volumes}
+For the estimates one may take $\mu$ to be any probability law on $\RR$, interpreting a negative input as zero in the weight at baseline. The intended law has support on $[0,\infty)$. Write $w_x(y)=\exp(-\max(x,y))$,
+\[
+ Z=\int w_0\,d\mu,\qquad T(x)=\int\one_{\{y\ge x\}}w_0(y)\,d\mu(y),\quad p(x)=T(x)/Z.
+\]
+Thus $p(x)$ is the Gibbs tail for a gap law. For integer $J\ge0$, put
+\[
+ H_J(x)=w_x(J)+\sum_{j=0}^{J-1} F(j+1)
+                 \bigl(w_x(j)-w_x(j+1)\bigr),\qquad
+ R_J(x)=H_J(x)/H_J(0).
+\]
+The coefficients are nonnegative. Each query can be reused for all $x$. Define
+\[
+ K_J(x,y)=w_x(J)+\sum_{j=0}^{J-1}\one_{\{y<j+1\}}
+                 \bigl(w_x(j)-w_x(j+1)\bigr),\qquad
+ B_x(y)=\one_{\{y\ge x\}} w_0(y).
+\]
+\begin{lemma}\label{lem:telescoping}
+Write $b=\max(0,\lfloor y\rfloor)$. Then $K_J(x,y)=w_x(\min(b,J))$.
+\end{lemma}
+\begin{proof}
+At $J=0$ the formula is immediate. Raising $J$ to $J+1$ leaves the value unchanged for $y<J+1$, since the added summand cancels the change of endpoint. Otherwise $b\ge J+1$ and the endpoint is the only contribution.
+\end{proof}
+
+\begin{lemma}\label{lem:bounds}
+For $x\ge0$,
+\[
+ B_x(y)\le K_J(x,y)\le e B_{x/2}(y)+e^{-x/2}w_0(y)+e^{-J}.
+\]
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:telescoping}. On $y\ge x$ the rounded gap is at most $y$. On $y\ge x/2$ with $b\le J$, the loss from rounding down is less than one in the exponent, so $K_J\le e w_0(y)$. When $b>J$, $K_J\le e^{-J}$. Finally for $y<x/2$ one has $K_J\le e^{-x}\le e^{-x/2}w_0(y)$.
+\end{proof}
+
+\begin{lemma}\label{lem:average}
+For every $x$ and $J$, $\int K_J(x,y)\,d\mu(y)=H_J(x)$.
+\end{lemma}
+\begin{proof}
+Integrate the constant and the indicator functions term by term.
+\end{proof}
+
+\begin{lemma}\label{lem:comparison}
+For $x\ge0$,
+\[
+ T(x)\le H_J(x)\le e T(x/2)+e^{-x/2}Z+e^{-J}.
+\]
+\end{lemma}
+\begin{proof}
+Integrate Lemma~\ref{lem:bounds} and apply Lemma~\ref{lem:average}.
+\end{proof}
+
+\begin{lemma}\label{lem:baseline}
+One has $Z\le H_J(0)\le eZ+e^{-J}$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:telescoping} gives $w_0(y)\le K_J(0,y)$ also for $y<0$. The upper bound $e w_0(y)+e^{-J}$ follows by separating $b\le J$ from $b>J$. Integrate using Lemma~\ref{lem:average}.
+\end{proof}
+
+\section{A cutoff available from the null}
+For $m\ge0$ with $F(m/4)>0$, take $J_*=\lceil m-\log F(m/4)\rceil$.
+\begin{lemma}\label{lem:stopping}
+For this choice, $e^{-J_*}\le e^{-3m/4}Z$.
+\end{lemma}
+\begin{proof}
+The contribution from $y<m/4$ gives $Z\ge F(m/4)e^{-m/4}$. Use $e^{-J_*}\le e^{-m}F(m/4)$.
+\end{proof}
+
+\begin{theorem}\label{thm:normalized}
+Suppose $x,m\ge0$, $Z>0$ and $e^{-J}\le e^{-3m/4}Z$. Then
+\begin{align*}
+ p(x)&\le(e+1)R_J(x),\\
+ R_J(x)&\le e\,p(x/2)+e^{-x/2}+e^{-3m/4}.
+\end{align*}
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:comparison} on the numerator and Lemma~\ref{lem:baseline} on the denominator. For the first inequality use $H_J(0)\le(e+1)Z$. For the second divide the upper estimate for $H_J(x)$ by $Z$.
+\end{proof}
+
+Define $S_m(x)=R_{J_*}(x)$ if $F(m/4)>0$ and $S_m(x)=1$ otherwise.
+\begin{theorem}\label{thm:measured}
+For $0\le x\le m$ and $Z>0$,
+\[
+ p(x)\le(e+1) S_m(x),\qquad
+ S_m(x)\le e\,p(x/4)+e^{-x/2}+e^{-3m/4}.
+\]
+\end{theorem}
+\begin{proof}
+For positive reference volume, use Lemma~\ref{lem:stopping}, Theorem~\ref{thm:normalized} and $p(x/2)\le p(x/4)$. If the reference volume vanishes then $p(x/4)=1$ and $p(x)\le1$.
+\end{proof}
+
+\begin{theorem}\label{thm:criterion}
+For a sequence of probability laws $\mu_n$ as above with $Z_n>0$ and $m_n\to\infty$,
+\[
+ \bigl[\ \forall\,0<\epsilon<1,\ p_n(\epsilon m_n)\to0\ \bigr]
+ \quad\Longleftrightarrow\quad
+ \bigl[\ \forall\,0<\epsilon<1,\ S_{m_n}(\epsilon m_n)\to0\ \bigr].
+\]
+\end{theorem}
+\begin{proof}
+The inequalities of Theorem~\ref{thm:measured} hold eventually for $x=\epsilon m_n$. In the forward direction apply the tail hypothesis at $\epsilon/4$ and let the exponential errors tend to zero. In the reverse direction use the first inequality at $\epsilon$.
+\end{proof}
+
+\subsection*{Consequences and boundaries}
+Strauss's sufficient condition follows directly from
+$p(\epsilon m)\le e^{-\epsilon m/2}/F(\epsilon m/2)$, by bounding the numerator by $e^{-\epsilon m}$ and integrating at smaller gaps in the denominator.
+If $U\le0$ then $Y\le m$ and $Z\ge e^{-m}$. Taking $J=\lceil 2m\rceil$ in Theorem~\ref{thm:normalized} gives an equivalent criterion with $R_J$ using $O(m)$ queries independently of $F(m/4)$. This fixed grid tolerates multiplicative errors in all volumes by any fixed factor $C\ge1$, since each sum is then within a factor $C$ and each ratio within $C^2$.
+
+For example let the null be uniform on simple graphs with $N=\binom n2$ possible edges, $m=N$, with $Y=0$ on the empty graph and $Y=\log(2^N-1)+b_N$ elsewhere, where $b_N=o(N)$. For large $N$ this lies in $[0,N]$. The odds of a nonempty graph are $e^{-b_N}$. Taking $b_N=\log N$, $0$ or $-\log N$ gives respectively degeneracy, neither behavior, or propriety. In every case $-\log F(N/4)=N\log 2$. Even the leading logarithmic cost at each fixed fraction strictly below $\log 2$ agrees across these examples.
+
+For a more general null measure with $0<Z<\infty$, an infinite series also works. Drop the endpoint term in $H_J$ and sum over all $j\ge0$. The indicator sum defining the corresponding kernel increases to $w_x(b)$ by telescoping. Monotone convergence gives its integral as the series. The same pointwise bounds hold without the $e^{-J}$ term, so the series normalized by its baseline gives an equivalent criterion. The finite stopping rule above uses a probability null.
+
+\section{A finite obstruction to threshold queries}
+Fix an integer $N\ge0$ and write $A_j=\binom Nj$. A threshold $t$ returns $F(t)$. The following construction keeps the truth of every queried inequality separately on each edge count in a chosen band.
+
+\begin{lemma}\label{lem:double}
+If $3(j+1)\le N$, then $2 A_j\le A_{j+1}$.
+\end{lemma}
+\begin{proof}
+Use $(j+1)A_{j+1}=(N-j)A_j$ and $2(j+1)\le N-j$.
+\end{proof}
+
+\begin{lemma}\label{lem:preserve}
+If $a\le b$ and $a<t\le b$ is false, then $a<t$ if and only if $b<t$.
+\end{lemma}
+\begin{proof}
+The only separating case is the excluded one.
+\end{proof}
+
+\begin{lemma}\label{lem:shift}
+For $A,B,c>0$, $B\exp(-(\log A+\log c))=(B/A)(1/c)$.
+\end{lemma}
+\begin{proof}
+Exponentiate the sum and take the reciprocal.
+\end{proof}
+
+\begin{lemma}\label{lem:sum}
+If a nonnegative function on a finite set has value at least $a$ throughout a subset $S$, its sum is at least $|S|a$.
+\end{lemma}
+\begin{proof}
+Sum the lower bounds on $S$ and use nonnegativity elsewhere.
+\end{proof}
+
+\begin{lemma}\label{lem:growth}
+For $i\le j$ with $3j\le N$, one has $2^{j-i}A_i\le A_j$.
+\end{lemma}
+\begin{proof}
+Iterate Lemma~\ref{lem:double} from $i$ to $j$.
+\end{proof}
+
+\begin{lemma}\label{lem:code}
+Given a finite threshold set $Q$, if the counts of thresholds at most $a$ and at most $b$ agree, then $a<t$ if and only if $b<t$ for each $t\in Q$.
+\end{lemma}
+\begin{proof}
+Order $a,b$ by size. The nested threshold subsets have equal cardinality so coincide. Apply Lemma~\ref{lem:preserve}.
+\end{proof}
+
+\begin{lemma}\label{lem:offsets}
+Let $B$ be a finite set of nonnegative integers. Suppose $f,g$ are maps on the nonnegative integers with $f(j)\le q$ and $g(f(j))\le j$ for $j\in B$. For any nonnegative integer $r$,
+\[
+ |B|\le(q+1)r+|\{j\in B:j-g(f(j))\ge r\}|.
+\]
+\end{lemma}
+\begin{proof}
+For offsets less than $r$, the pair $(f(j),j-g(f(j)))$ determines $j$ and has at most $(q+1)r$ possible values.
+\end{proof}
+
+\begin{theorem}\label{thm:obstruction}
+Let $B$ be a finite set of nonnegative integers with $3j\le N$ for each $j\in B$, and $Q$ a finite set of real thresholds. For $c>0$ and a nonnegative integer $r$, set $d_j=\log A_j+\log c$. There exist values $d'_j$ in the image of $B$ under $d$ for $j\in B$ such that every comparison $d_j<t$ with $t\in Q$ is preserved and
+\[
+ \sum_{j\in B} A_j e^{-d'_j}
+   \ \ge\ (|B|-(|Q|+1)r)_+\, 2^r/c.
+\]
+\end{theorem}
+\begin{proof}
+Use $f(j)=|\{t\in Q:t\le d_j\}|$. In each nonempty class let $g$ be its smallest index in $B$. Put $d'_j=d_{g(f(j))}$. Lemma~\ref{lem:code} gives preservation. By Lemma~\ref{lem:offsets} at least $(|B|-(|Q|+1)r)_+$ indices have offset at least $r$. For these, Lemmas~\ref{lem:growth} and~\ref{lem:shift} give mass at least $2^r/c$ per index. Sum by Lemma~\ref{lem:sum}.
+\end{proof}
+
+\section{Indistinguishable graph sequences}
+Consider any deterministic rule supplied with $n,m$ and the uniform graph null. Its only access to the potential is through at most $q=q_N=o(N)$ exact threshold answers at each size. It can choose arbitrary real thresholds adaptively. There exist a degenerate sequence and a proper sequence with identical transcripts. Both use $m=N$ and nonpositive potentials nondecreasing in the edge count.
+
+Take
+\[
+ a=\lceil N/4\rceil,\quad B=\{a,\dots,\lfloor N/3\rfloor\},\quad
+ w=|B|,
+\]
+\[
+ h=\frac{w}{q+1},\qquad
+ \tau=e^{-\sqrt h},\quad c=w/\tau .
+\]
+As $n$ grows we have $h\to\infty$ and $\log c=o(N)$. Assign gap zero to the empty graph. On $B$ use $d_j=\log A_j+\log c$, at $1\le j<a$ use $d_a$, and above $B$ use $N$. These gaps increase weakly and all nonzero ones exceed $N/4$ for large $N$. Indeed $A_a\ge(N/a)^a$ by the product formula, so $\liminf N^{-1}\log A_a\ge(\log 4)/4>1/4$, while $A_j\le2^N$ gives $d_j<N$. Put $U=Y-N$.
+
+Relative to the empty graph the band has weight $w/c=\tau$. Below it, excluding the empty graph, the weight is at most $1/c$ by successive doubling up to $a$. Above it the weight is at most $(2/e)^N$. Thus the first sequence concentrates on the empty graph. Run the rule on it and collect the thresholds $Q$. Apply the construction in Theorem~\ref{thm:obstruction} with $r=\lfloor h/2\rfloor$, leaving every gap outside $B$ unchanged. The new gaps are weakly increasing because each rank class in the band is an interval and its first gap is used. The bottom band gap remains $d_a$. By induction on replies, every query and answer agrees. If information is retained across sizes, the same induction applies in chronological order.
+
+The new band weight relative to the empty graph is at least
+\[
+ \frac{w}{2c}2^{\lfloor h/2\rfloor}
+ =\tfrac12\exp\bigl(\lfloor h/2\rfloor\log2-\sqrt h\bigr)\longrightarrow\infty .
+\]
+Hence the probability of $Y<N/4$ tends to zero. The constructions can agree at all exceptional small sizes. This proves the claimed barrier. The argument uses unrestricted functions of edge count and deterministic queries. Randomized query costs and potentials restricted to low interaction orders remain separate questions.
+
+\section{Verification scope}
+The Lean statements treat the law of the gap as the input. They cover the numbered results, including the asymptotic equivalence and the finite threshold obstruction. The translation from potentials to gap laws, the examples, the infinite series for general measures, the fixed grid consequence and the application to adaptive graph queries are manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{chopin} N. Chopin and C. P. Robert, Properties of nested sampling. \href{https://arxiv.org/abs/0801.3887}{arXiv:0801.3887}.
+\bibitem{mukh} S. Mukherjee, Degeneracy in sparse ERGMs with functions of degrees as sufficient statistics, \textit{Bernoulli} 26 (2020), 1016--1043. \doi{10.3150/19-BEJ1135}.
+\bibitem{sch} M. Schweinberger, Instability, sensitivity, and degeneracy of discrete exponential families, \textit{J. Amer. Statist. Assoc.} 106 (2011). \doi{10.1198/jasa.2011.tm10747}.
+\bibitem{strauss} D. Strauss, On a general class of models for interaction, \textit{SIAM Rev.} 28 (1986). \doi{10.1137/1028156}.
+\end{thebibliography}
+\end{document}
