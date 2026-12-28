@@ -1,0 +1,429 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb}
+\usepackage[hidelinks,unicode,pdftitle={A recurrence for strongly connected cubic multidigraphs}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\ch}{\mu}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\source}{\mathcal S}
+\newcommand{\type}{\tau}
+\newcommand{\fall}[2]{#1^{\underline{#2}}}
+\newcommand{\rise}[2]{#1^{\overline{#2}}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title[Strongly connected cubic multidigraphs]{A recurrence for strongly connected cubic multidigraphs}
+\date{}
+\subjclass[2020]{Primary 05C30. Secondary 05C20, 05A15, 05A19.}
+\keywords{Strong connectivity, cubic multidigraphs, root components, excess, compensation factor}
+\begin{document}
+\begin{abstract}
+Janson, Knuth, \L uczak and Pittel asked for a recurrence for the
+leading coefficients of the generating functions for strongly connected
+multidigraphs of fixed positive excess. Signed counts of partial
+matchings between incoming and outgoing slots give triangular
+recurrences in the numbers of vertices of the two cubic types.
+Removing vertices with one unused slot reduces the calculation to a
+scalar convolution. The coefficients through excess $n$ take
+$O(n^2)$ arithmetic operations and $O(n)$ stored numbers.
+\end{abstract}
+\maketitle
+
+\section{The recurrence}
+
+Let $S_r(z)$ be the exponential generating function in the number
+of vertices of strongly connected labelled multidigraphs with
+$r$ more arcs than vertices. Loops and parallel arcs are allowed.
+A directed multiplicity matrix $(m_{ij})$ has weight
+$\kappa=\prod_{i,j}1/m_{ij}!$. For $r\ge1$ put
+\[
+ s_r=\left.(1-z)^{3r}S_r(z)\right|_{z=1}.
+\]
+This is the leading coefficient $s_{r0}$ in the question of
+Janson, Knuth, \L uczak and Pittel \cite[p.~355]{JKLP}.
+Their formula (8.5) extracts connected coefficients by a
+convolution. The following recurrence has the same form,
+with a signed auxiliary sequence $F_r$.
+
+Set $F_0=1$. For $r=1,2,\ldots$ compute
+\begin{align}
+ F_r&=-\sum_{b=0}^{r-1} F_b T_{r-b,b},\label{eq:F}\\
+ s_r&=-F_r-\frac1r\sum_{k=1}^{r-1} k s_k F_{r-k}.\label{eq:s}
+\end{align}
+Here the entries $T_{j,b}$ depend only on the indices,
+\begin{equation}\label{eq:T}
+ T_{j,b}=\frac{(2j)!}{4^j j!}\,[z^j]
+    \frac{(1-2z)^{1-3b}}{(1-z)^{2j+1}}.
+\end{equation}
+Section~\ref{sec:fast} gives a recurrence for these entries using
+only small integer multipliers and binomial initial values. For example,
+$T_{1,0}=1/2$, $T_{2,0}=15/4$ and $T_{1,1}=7/2$, giving
+$F_1=-1/2$ and $F_2=-2$. Thus $s_2=2+1/8$.
+
+Dovgal and coauthors \cite[Lemma~3.12 and Remark~3.13]{D}
+identify $s_r$ with a cubic
+kernel count and give a coefficient extraction from a logarithm
+of a Hadamard product. They recall the recurrence question there.
+The starting point here is inclusion and exclusion on source
+components, as in \cite[Theorem~3.4]{PD} and
+\cite[Theorem~3.3]{D}. In the cubic problem a selected component
+can send arcs to the rest of the graph. Keeping the corresponding
+outgoing slots unused gives a class closed under restriction,
+and the number of completions depends only on how many heads
+are left.
+
+\section{Cubic kernels and partial matchings}
+
+Suppress every vertex of indegree and outdegree one in a strongly
+connected multidigraph of positive excess. A whole component
+of such vertices would be a directed cycle of excess zero.
+Hence each suppressed vertex lies on a unique maximal directed
+path through such vertices, allowing the endpoints to coincide.
+The resulting kernel is strongly connected. If it has $n$ vertices
+then it has $n+r$ arcs. Its minimum total degree is at least
+three, so $n\le2r$.
+
+For a kernel on $[n]$, its contribution in the sum over labelled
+kernels is
+\[
+ \frac{\kappa}{n!}\,\frac{z^n}{(1-z)^{n+r}}.
+\]
+Indeed each arc takes a possibly empty ordered list of new labels.
+Among $m$ parallel arcs, if $t$ lists are empty, there are
+$m!/t!$ placements of the nonempty lists into distinguished
+positions. The kernel weight $1/m!$ leaves the correct $1/t!$
+for the remaining parallel arcs. This proves the formula including
+loops. The value defining $s_r$ therefore exists, and only cubic
+kernels, with $n=2r$, contribute. This argument does not require the
+proposed degree bound implicit in \cite[(29.17)]{JKLP}.
+
+A split has indegree one and outdegree two, and a merge has indegree
+two and outdegree one. These are the only cubic types in a strong
+kernel. Balance gives $r$ vertices of each type.
+Give each vertex distinguishable incoming slots (heads) and
+outgoing slots (tails). On fixed, disjoint sets of $a$ split
+labels and $b$ merge labels, let a \emph{pairing} be an injection
+of the $a+2b$ heads into the $2a+b$ tails. Each matched tail
+sends an arc to its head. Unused tails carry no arc.
+Write $N(a,b)$ for the number of nonempty strongly connected
+pairings. In particular $N(0,0)=0$.
+
+On balanced labels a pairing is a bijection. At each vertex one
+may order the arcs entering it and the arcs leaving it. Dividing
+by the permutations of identical arcs gives
+$\prod_i d_i^-!d_i^+!/\prod_{i,j}m_{ij}!=4^r\kappa$
+pairings for the given matrix. There are $\binom{2r}r$ choices
+of the split labels. Consequently
+\begin{equation}\label{eq:comp}
+ s_r=\frac{N(r,r)}{4^r(r!)^2}.
+\end{equation}
+
+\section{Two signed identities}
+
+Let $V$ be a fixed finite label set and $\type(V)=(a,b)$ its type
+counts. A set $U\subseteq V$ is \emph{closed} for a pairing $f$
+if all arcs ending in $U$ start there. A \emph{source} is a
+minimal nonempty closed set. These are precisely the strongly
+connected components without an incoming arc from another component.
+Indeed a closed set contains every predecessor along a directed path.
+It is a union of components, and if nonempty it contains a source of
+the acyclic condensation. Such a source cannot split into smaller
+nonempty closed sets by strong connectivity. In particular, $V$ is a
+source exactly when the pairing is nonempty and strongly connected.
+For a direct test, the vertices reaching any fixed vertex form a
+nonempty closed set.
+
+Write $\source_f(U)$ for the sources contained in $U$.
+They are disjoint, since the intersection of closed sets is closed.
+Define
+\[
+ \ch_f(U)=
+ \begin{cases}
+  (-1)^{|\source_f(U)|},&\displaystyle U=\bigcup_{C\in\source_f(U)} C,\\
+  0,&\text{otherwise}.
+ \end{cases}
+\]
+The weight at the empty set is one. At $V$ the weight vanishes
+unless there are no arcs between distinct components.
+For any labels of type $(a,b)$ put
+\[
+ A(a,b)=\sum_f\ch_f(V).
+\]
+Relabelling carries pairings to pairings of the same weight.
+In particular $A(0,0)=1$. Both $A(a,b)$ and $N(a,b)$ vanish
+for $a<b$ by the slot counts.
+
+\begin{lemma}\label{lem:cancel}
+For every pairing $f$ on $V\ne\varnothing$,
+$\sum_{U\subseteq V}\ch_f(U)=0$.
+\end{lemma}
+\begin{proof}
+The sources form a nonempty family. Equivalently, a nonempty
+closed set of least cardinality exists since $V$ itself is closed.
+By disjointness, the unions of sources correspond bijectively to
+subfamilies of $\source_f(V)$. Thus the sum is
+$(1-1)^{|\source_f(V)|}=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:marked}
+For every pairing $f$ on $V$,
+\[
+ -|V|\ch_f(V)=\sum_{U\in\source_f(V)} |U|\ch_f(V\setminus U).
+\]
+\end{lemma}
+\begin{proof}
+For a source $U$, the sources contained in its complement are
+precisely the other sources. They cover the complement if and only
+if all the sources cover $V$. Hence $\ch_f(V\setminus U)=-\ch_f(V)$.
+If the latter weight is nonzero, the sizes of the sources sum to
+$|V|$. This counts the choices of a marked vertex.
+\end{proof}
+
+For $U\subseteq V$ write $\type(U)=(u,v)$. Set
+\[
+ E(a,b;u,v)=\fall{(2a+b-u-2v)_+}{a+2b-u-2v},
+ \qquad
+ \fall{x}{k}=\prod_{i=0}^{k-1}(x-i).
+\]
+Here $x_+=\max(x,0)$. If $2a+b-u-2v<0$, then $u<v$ and
+the internal pairing count is already zero.
+
+\begin{lemma}\label{lem:extend}
+For fixed $U\subseteq V$,
+$\sum_f\ch_f(U)=A(u,v)E(a,b;u,v)$.
+\end{lemma}
+\begin{proof}
+A union of sources is closed. For pairings in which $U$ is
+closed, restriction to its heads gives a pairing on $U$.
+The closed sets contained in $U$, hence also its sources and
+weight, are unchanged under this restriction.
+Each internal pairing uses $u+2v$ tails. The remaining heads
+can use any injection into the unused tails, even those in $U$.
+The number of such injections is $E(a,b;u,v)$.
+\end{proof}
+
+\begin{lemma}\label{lem:block}
+For fixed $U\subseteq V$,
+\[
+ \sum_{f:\,U\in\source_f(V)}\ch_f(V\setminus U)
+   = N(u,v) A(a-u,b-v).
+\]
+\end{lemma}
+\begin{proof}
+For a nonzero term both $U$ and its complement are closed.
+Every such pairing splits uniquely into independent pairings
+on these sets. Their sources are determined by the respective
+restrictions. The first pairing must be strong and nonempty.
+The second supplies the signed weight.
+\end{proof}
+
+\begin{proposition}\label{prop:source}
+For $a+b>0$,
+\[
+ \sum_{U\subseteq V} A(u,v) E(a,b;u,v)=0.
+\]
+\end{proposition}
+\begin{proof}
+Sum Lemma~\ref{lem:cancel} over all pairings, interchange the
+finite sums and use Lemma~\ref{lem:extend}.
+\end{proof}
+
+\begin{proposition}\label{prop:block}
+For all $a,b$,
+\[
+ -(a+b)A(a,b)=\sum_{U\subseteq V}(u+v)N(u,v)A(a-u,b-v).
+\]
+\end{proposition}
+\begin{proof}
+Sum Lemma~\ref{lem:marked} over all pairings and apply
+Lemma~\ref{lem:block} for each candidate source.
+\end{proof}
+
+\section{Triangular recurrences}
+
+For $0\le u\le a$ and $0\le v\le b$ put
+$W(a,b;u,v)=\binom au\binom bv$. A prime on a sum over $(u,v)$
+means that $(a,b)$ is excluded from this rectangle.
+
+\begin{lemma}\label{lem:labels}
+For any function $g$ of the type counts,
+\[
+ \sum_{U\subseteq V} g(u,v)
+ =\sum_{u=0}^a\sum_{v=0}^b W(a,b;u,v)g(u,v).
+\]
+\end{lemma}
+\begin{proof}
+The split labels of $U$ and its merge labels determine $U$
+uniquely and can be chosen independently.
+\end{proof}
+
+\begin{theorem}\label{thm:signed}
+Starting at $A(0,0)=1$, the signed counts are given by
+\begin{equation}\label{eq:A}
+ A(a,b)=-\sideset{}{'}\sum_{u,v} W(a,b;u,v)A(u,v)E(a,b;u,v)
+ \qquad(a+b>0).
+\end{equation}
+\end{theorem}
+\begin{proof}
+In Proposition~\ref{prop:source} the full set contributes $A(a,b)$
+because the empty injection is unique. Apply Lemma~\ref{lem:labels}
+and isolate this term. Every other term uses fewer vertices, so
+induction gives the result.
+\end{proof}
+
+\begin{theorem}\label{thm:strong}
+With the table $A$ above, start at $N(0,0)=0$. For $a+b>0$,
+\begin{equation}\label{eq:N}
+ N(a,b)=-A(a,b)-\frac1{a+b}
+ \sideset{}{'}\sum_{u,v} W(a,b;u,v)(u+v)N(u,v) A(a-u,b-v).
+\end{equation}
+The division is exact.
+\end{theorem}
+\begin{proof}
+In Proposition~\ref{prop:block}, group the terms by
+Lemma~\ref{lem:labels}. The full set contributes $(a+b)N(a,b)$
+since its complement is empty. Solve for $N(a,b)$ using
+Theorem~\ref{thm:signed} and induction on the number of vertices.
+Both $A$ and $N$ are integers by their counting definitions.
+\end{proof}
+
+\begin{corollary}\label{cor:cubic}
+At $(a,b)=(r,r)$ the output of \eqref{eq:N}, including its initial
+value, counts strongly connected bijections between the slots.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:strong}. Each injection on the diagonal
+is a bijection since both sets of slots have size $3r$.
+\end{proof}
+
+\begin{theorem}\label{thm:diagonal}
+The diagonal entries of the tables satisfy
+\begin{equation}\label{eq:diag}
+ -r A(r,r)=\sum_{k=0}^r\binom rk^2 k N(k,k)A(r-k,r-k).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Take $a=b=r$ in Proposition~\ref{prop:block}.
+An internal pairing requires $u\ge v$, while a complementary
+pairing requires $r-u\ge r-v$. Only $u=v=k$ contributes.
+Use Lemma~\ref{lem:labels}, Theorems~\ref{thm:signed}
+and~\ref{thm:strong}, and cancel the common factor two.
+\end{proof}
+
+Define $F_b=A(b,b)/(4^b(b!)^2)$. Dividing \eqref{eq:diag}
+by $4^r(r!)^2$, using \eqref{eq:comp} and isolating the term $k=r$
+proves \eqref{eq:s} for $r>0$. Equivalently, the series with
+coefficients $s_r$ is minus the formal logarithm of the series
+with coefficients $F_b$. It remains to compute $F_b$ along the
+diagonal without filling the whole table.
+
+\section{Removing unused slots}\label{sec:fast}
+
+Consider a pairing contributing nonzero weight to $A(b+x,b)$.
+It leaves $x$ tails unused. Every vertex has an incoming arc
+and belongs to a source, so it uses at least one outgoing slot.
+Indeed each nonsingleton source is strongly connected, and a
+singleton source needs a loop. Therefore the unused slots occur at
+$x$ distinct splits. Their labels and unused slots can be chosen
+in $\binom{b+x}x 2^x$ ways. The active type at each of these
+labels is now $(1,1)$.
+
+Fix the choices and insert these labels in increasing order,
+starting with a signed pairing on $b$ splits and $b$ merges.
+After $i$ insertions there are $3b+i$ distinguishable arcs.
+A new label can subdivide any one of them without changing the sign.
+It can instead form a separate loop, reversing the sign. To invert
+the operation, remove a singleton loop or splice the incoming
+and outgoing arcs at the last label. Even when its neighbors
+coincide this leaves a strongly connected component. The matched
+slots distinguish parallel arcs. Thus for $\rise{y}{x}=\prod_{i=0}^{x-1}(y+i)$,
+\begin{equation}\label{eq:insert}
+ A(b+x,b)=\binom{b+x}x 2^x\rise{(3b-1)}{x} A(b,b).
+\end{equation}
+For $b=0$ the rising factorial starts at $-1$, so the first
+insertion must be a singleton loop and the signed total vanishes
+from the second insertion on.
+
+Combine the full term with the sum in \eqref{eq:A} at $(r,r)$.
+Write $v=b$, $u=b+x$ and $j=r-b$. Then $0\le x\le j$, and
+$E(r,r;b+x,b)=(3j-x)!$. Substitution of \eqref{eq:insert} and
+division by $4^r(r!)^2$ gives
+\[
+ 0=\sum_{b=0}^r F_b\,\frac1{4^j j!}
+   \sum_{x=0}^j
+   \frac{(3j-x)!}{(j-x)!}\,2^x\,\frac{\rise{(3b-1)}{x}}{x!},
+ \qquad j=r-b.
+\]
+The factorial ratio is $(2j)!\binom{3j-x}{j-x}$.
+The binomial coefficient is $[z^{j-x}](1-z)^{-2j-1}$,
+and $2^x\rise{(3b-1)}{x}/x!$ is $[z^x](1-2z)^{1-3b}$.
+The multiplier of $F_b$ is therefore $T_{j,b}$ from \eqref{eq:T}.
+Since $T_{0,r}=1$, this proves \eqref{eq:F}.
+
+\subsection*{Computing the multipliers}
+Write
+\[
+ P(j,m)=[z^j](1-z)^{-2j-1}(1-2z)^{-m},
+ \qquad m\ge-2.
+\]
+Then $P(0,m)=1$, and for $j\ge1$ direct expansion gives
+\[
+ P(j,0)=\binom{3j}j,\qquad
+ P(j,-1)=\frac13 P(j,0),\qquad
+ P(j,-2)=\frac{j-3}{3j-1}P(j,-1).
+\]
+For $j,m\ge1$ use
+\[
+ P(j,m)=8P(j-1,m)-P(j,m-1)+P(j,m-2)+P(j,m-3).
+\]
+Indeed with $t=1-2z$ the identity
+$t^3=1-8z(1-z)^2+t-t^2$ gives this recurrence after
+multiplication by $(1-z)^{-2j-1}t^{-m}$ and extraction of $[z^j]$.
+
+Compute rows in increasing $m$ and each row in increasing $j$.
+The initial binomial coefficients and $(2j)!/(4^j j!)$ can each
+be tabulated by ratios of consecutive terms. At row $m=3b-1$
+the contributions from smaller $b$ have already determined $F_b$.
+Add $-F_b T_{j,b}$ to the accumulator for $F_{b+j}$ whenever
+$1\le j\le n-b$. Keeping a constant number of rows suffices.
+Finally compute \eqref{eq:s} in order of increasing $r$.
+This takes $O(n^2)$ arithmetic operations on exact numbers and
+$O(n)$ stored numbers. The bounds count neither bit operations
+nor bits of storage.
+
+The initial values illustrate the normalization.
+\[
+\begin{array}{c|r|r|r}
+ r & N(r,r) & F_r & s_r \\ \hline
+ 1 & 2 & -1/2 & 1/2\\
+ 2 & 136 & -2 & 17/8\\
+ 3 & 52\,800 & -175/8 & 275/12\\
+ 4 & 60\,228\,864 & -395 & 26\,141/64\\
+ 5 & 150\,286\,325\,760 & -318\,175/32 & 1\,630\,711/160\\
+ 6 & 693\,922\,023\,014\,400 & -641\,305/2 & 15\,686\,533/48
+\end{array}
+\]
+
+\begin{thebibliography}{DPRRW}
+\bibitem[DPRRW]{D}
+S. Dovgal, \'E. de Panafieu, D. Ralaivaosaona, V. Rasendrahasina
+and S. Wagner, \emph{The birth of the strong components},
+Random Structures Algorithms \textbf{64} (2024), 170--266,
+\doi{10.1002/rsa.21176}. Numbering follows
+\href{https://arxiv.org/abs/2009.12127}{arXiv:2009.12127}.
+
+\bibitem[JKLP]{JKLP}
+S. Janson, D. E. Knuth, T. \L uczak and B. Pittel,
+\emph{The birth of the giant component},
+Random Structures Algorithms \textbf{4} (1993), 233--358,
+\doi{10.1002/rsa.3240040303}.
+
+\bibitem[PD]{PD}
+\'E. de Panafieu and S. Dovgal,
+\emph{Symbolic method and directed graph enumeration},
+\href{https://arxiv.org/abs/1903.09454}{arXiv:1903.09454}
+(2019).
+\end{thebibliography}
+\end{document}

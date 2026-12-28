@@ -1,6 +1,6 @@
 module
 
-public import StrongCubic.Count
+public import StrongCubic.Diagonal
 
 public section
 open Finset Function
@@ -55,5 +55,10 @@ theorem cubic (V : Vertices) {r : ℕ} (hu : splits V = r) (hv : merges V = r) :
     count r r = ((Finset.univ.filter
       (fun f : ↥(heads V) ≃ ↥(tails V) => Source (Closed f.toEmbedding) V)).card : ℤ) := by
   exact StrongCubic.cubic V hu hv
+
+theorem diagonal (V : Vertices) {r : ℕ} (hu : splits V = r) (hv : merges V = r) :
+    -(r : ℤ) * table r r =
+      ∑ u ∈ range (r+1), ways r r u u * u * count u u * table (r-u) (r-u) := by
+  exact StrongCubic.diagonal V hu hv
 
 end StrongCubicChallenge

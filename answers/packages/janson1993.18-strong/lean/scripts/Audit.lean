@@ -8,6 +8,7 @@ public meta import Lean.DocString
 import all StrongCubic.Combine
 import all StrongCubic.Count
 import all StrongCubic.Defs
+import all StrongCubic.Diagonal
 import all StrongCubic.Extensions
 import all StrongCubic.Marked
 import all StrongCubic.Restrict
@@ -24,16 +25,17 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:cancel", ``StrongCubic.cancellation),
-   ("lem:marked", ``StrongCubic.marked),
-   ("lem:extend", ``StrongCubic.extendSum),
-   ("lem:block", ``StrongCubic.blockSum),
-   ("prop:source", ``StrongCubic.sourceRow),
-   ("prop:block", ``StrongCubic.blockRow),
-   ("lem:labels", ``StrongCubic.groupLabels),
-   ("thm:signed", ``StrongCubic.signedCounts),
-   ("thm:strong", ``StrongCubic.strongCounts),
-   ("cor:cubic", ``StrongCubic.cubic)]
+  [("Lemma 1", ``StrongCubic.cancellation),
+   ("Lemma 2", ``StrongCubic.marked),
+   ("Lemma 3", ``StrongCubic.extendSum),
+   ("Lemma 4", ``StrongCubic.blockSum),
+   ("Proposition 5", ``StrongCubic.sourceRow),
+   ("Proposition 6", ``StrongCubic.blockRow),
+   ("Lemma 7", ``StrongCubic.groupLabels),
+   ("Theorem 8", ``StrongCubic.signedCounts),
+   ("Theorem 9", ``StrongCubic.strongCounts),
+   ("Corollary 10", ``StrongCubic.cubic),
+   ("Theorem 11", ``StrongCubic.diagonal)]
 
 meta def solutionResults : List Name :=
   [``StrongCubicChallenge.cancellation,
@@ -45,7 +47,8 @@ meta def solutionResults : List Name :=
    ``StrongCubicChallenge.groupLabels,
    ``StrongCubicChallenge.signedCounts,
    ``StrongCubicChallenge.strongCounts,
-   ``StrongCubicChallenge.cubic]
+   ``StrongCubicChallenge.cubic,
+   ``StrongCubicChallenge.diagonal]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
