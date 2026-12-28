@@ -20,19 +20,19 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:threshold", ``TraceBases.threshold),
-   ("lem:real", ``TraceBases.reality),
-   ("lem:compact", ``TraceBases.compactification),
-   ("lem:cheb", ``TraceBases.chebyshev),
-   ("lem:tail", ``TraceBases.geometricTail),
-   ("lem:error", ``TraceBases.errorSeries),
-   ("lem:term", ``TraceBases.termSeries),
-   ("lem:clear", ``TraceBases.clearing),
-   ("thm:finite", ``TraceBases.finitePoles),
-   ("lem:exclude", ``TraceBases.exclude),
-   ("lem:cascade", ``TraceBases.cascade),
-   ("thm:obstruction", ``TraceBases.obstruction),
-   ("lem:blocks", ``TraceBases.blocks)]
+  [("Lemma 1", ``TraceBases.threshold),
+   ("Lemma 2", ``TraceBases.reality),
+   ("Lemma 3", ``TraceBases.compactification),
+   ("Lemma 4", ``TraceBases.geometricTail),
+   ("Lemma 5", ``TraceBases.chebyshev),
+   ("Lemma 6", ``TraceBases.errorSeries),
+   ("Lemma 7", ``TraceBases.termSeries),
+   ("Lemma 8", ``TraceBases.clearing),
+   ("Theorem 9", ``TraceBases.finitePoles),
+   ("Lemma 10", ``TraceBases.exclude),
+   ("Lemma 11", ``TraceBases.cascade),
+   ("Theorem 12", ``TraceBases.obstruction),
+   ("Lemma 13", ``TraceBases.blocks)]
 
 meta def solutionResults : List Name :=
   [``TraceBasesChallenge.threshold,
