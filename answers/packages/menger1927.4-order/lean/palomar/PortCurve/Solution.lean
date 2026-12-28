@@ -1,6 +1,6 @@
 module
 
-public import PortCurve.Embed
+public import PortCurve.Mesh
 
 public section
 open Set Function Topology
@@ -80,5 +80,16 @@ theorem embed {A X Y : Type} [TopologicalSpace A] [CompactSpace A] [TopologicalS
     (rel : ∀ x y, q x = q y ↔ Related D.touch x y) :
     ∃ f : X → Y, IsEmbedding f ∧ ∀ x a, (∀ n, x ∈ F.piece n a) → f x = q a := by
   exact PortCurve.embed D F q c rel
+
+theorem shrink_mesh {A X : Type} [TopologicalSpace A] [CompactSpace A] [TopologicalSpace X]
+    [CompactSpace X] (D : Diagram A) (H : ℕ → A → Set X) (cl : ∀ n a, IsClosed (H n a))
+    (fixed : ∀ n x y, y ∈ D.cell n x → H n y = H n x)
+    (sub : ∀ n a, H (n+1) a ⊆ H n a) (single : ∀ a, (⋂ n, H n a).Subsingleton) :
+    ∀ p, ∀ U ∈ 𝓝 p, ∃ m, ∀ n ≥ m, ∀ a, p ∈ H n a → H n a ⊆ U := by
+  exact PortCurve.shrink_mesh D H cl fixed sub single
+
+theorem inherited {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+    (f : X → Y) (e : IsEmbedding f) {b : ℕ} (h : Admits Y b) : Admits X b := by
+  exact PortCurve.inherited f e h
 
 end PortCurveChallenge

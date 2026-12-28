@@ -11,6 +11,7 @@ import all PortCurve.Collar
 import all PortCurve.Defs
 import all PortCurve.Embed
 import all PortCurve.Host
+import all PortCurve.Mesh
 import all PortCurve.Move
 import all PortCurve.Pair
 import all PortCurve.Reach
@@ -26,18 +27,20 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:change", ``PortCurve.change),
-   ("lem:move", ``PortCurve.move),
-   ("lem:tidy", ``PortCurve.tidy),
-   ("thm:ordinary", ``PortCurve.ordinary),
-   ("lem:reach", ``PortCurve.reaches),
-   ("lem:directions", ``PortCurve.directions),
-   ("lem:collar", ``PortCurve.collar),
-   ("lem:cuts", ``PortCurve.posimodular),
-   ("lem:trim", ``PortCurve.trim),
-   ("lem:pairing", ``PortCurve.pairing),
-   ("thm:host", ``PortCurve.host),
-   ("thm:embed", ``PortCurve.embed)]
+  [("Lemma 1", ``PortCurve.change),
+   ("Lemma 2", ``PortCurve.move),
+   ("Lemma 3", ``PortCurve.tidy),
+   ("Theorem 4", ``PortCurve.ordinary),
+   ("Lemma 5", ``PortCurve.reaches),
+   ("Lemma 6", ``PortCurve.directions),
+   ("Lemma 7", ``PortCurve.collar),
+   ("Lemma 8", ``PortCurve.posimodular),
+   ("Lemma 9", ``PortCurve.trim),
+   ("Lemma 10", ``PortCurve.pairing),
+   ("Theorem 11", ``PortCurve.host),
+   ("Theorem 12", ``PortCurve.embed),
+   ("Lemma 13", ``PortCurve.shrink_mesh),
+   ("Lemma 14", ``PortCurve.inherited)]
 
 meta def solutionResults : List Name :=
   [``PortCurveChallenge.change,
@@ -51,7 +54,9 @@ meta def solutionResults : List Name :=
    ``PortCurveChallenge.trim,
    ``PortCurveChallenge.pairing,
    ``PortCurveChallenge.host,
-   ``PortCurveChallenge.embed]
+   ``PortCurveChallenge.embed,
+   ``PortCurveChallenge.shrink_mesh,
+   ``PortCurveChallenge.inherited]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
