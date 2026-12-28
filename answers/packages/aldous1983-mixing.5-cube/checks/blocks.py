@@ -134,7 +134,7 @@ def young(shape, perm):
         i = next(j for j in range(len(v)-1) if v[j] > v[j+1])
         v[i], v[i+1] = v[i+1], v[i]
         swaps.append(i)
-    for i in reversed(swaps):
+    for i in swaps:
         d, u, ix = adjacent(shape, i)
         a = rounded(d * a + u * a[ix])
     return a
