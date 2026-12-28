@@ -140,4 +140,13 @@ theorem shifts {d : ℕ} {c p : ℝ} {x : ℕ → ℝ}
       HasSum (fun i => rise (c-d) i * (1-p)^i * level x i j)
         (sample d p x j * N) := by sorry
 
+theorem finiteAbove {d : ℕ} {p c : ℝ} {x : ℕ → ℝ}
+    (hp : 0 < p) (hu : p < 1) (hd : (d : ℝ) ≤ c) (hc : 0 < c)
+    (hx : Profile c x) {M j : ℕ} (hj : j+2 ≤ M) :
+    c < fit (sample d p (cut M x)) j := by sorry
+
+theorem marked (n j : ℕ) (p : ℝ) :
+    (j+1 : ℝ) * (((n+1).choose (j+1) : ℝ)*p^(j+1)*(1-p)^(n-j)) =
+      p*(n+1)*((n.choose j : ℝ)*p^j*(1-p)^(n-j)) := by sorry
+
 end PriceSampleChallenge
