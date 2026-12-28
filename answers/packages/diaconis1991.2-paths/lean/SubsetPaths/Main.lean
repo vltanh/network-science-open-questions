@@ -1,6 +1,7 @@
 module
 
 public import SubsetPaths.Loads
+public import SubsetPaths.Rounding
 public import SubsetPaths.Mixing
 
 @[expose] public section

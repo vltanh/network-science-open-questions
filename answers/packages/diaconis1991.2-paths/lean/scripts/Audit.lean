@@ -9,6 +9,7 @@ import all SubsetPaths.Defs
 import all SubsetPaths.Loads
 import all SubsetPaths.Main
 import all SubsetPaths.Mixing
+import all SubsetPaths.Rounding
 import all SubsetPaths.Solution
 
 open Lean Elab Command
@@ -18,18 +19,20 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:floor", ``SubsetPaths.floorBound),
-   ("lem:moments", ``SubsetPaths.moments),
-   ("lem:orient", ``SubsetPaths.orientations),
-   ("lem:orbit", ``SubsetPaths.orbit),
-   ("lem:product", ``SubsetPaths.product),
-   ("lem:transfer", ``SubsetPaths.transfer),
-   ("thm:comparison", ``SubsetPaths.comparison),
-   ("lem:propagate", ``SubsetPaths.propagate),
-   ("lem:extract", ``SubsetPaths.extract),
-   ("lem:aggregate", ``SubsetPaths.aggregate),
-   ("lem:drift", ``SubsetPaths.drift),
-   ("thm:radial", ``SubsetPaths.radial)]
+  [("Lemma 1", ``SubsetPaths.floorBound),
+   ("Lemma 2", ``SubsetPaths.moments),
+   ("Theorem 3", ``SubsetPaths.rounding),
+   ("Theorem 4", ``SubsetPaths.roundedPaths),
+   ("Lemma 5", ``SubsetPaths.orientations),
+   ("Lemma 6", ``SubsetPaths.orbit),
+   ("Lemma 7", ``SubsetPaths.product),
+   ("Lemma 8", ``SubsetPaths.transfer),
+   ("Theorem 9", ``SubsetPaths.comparison),
+   ("Lemma 10", ``SubsetPaths.propagate),
+   ("Lemma 11", ``SubsetPaths.extract),
+   ("Lemma 12", ``SubsetPaths.aggregate),
+   ("Lemma 13", ``SubsetPaths.drift),
+   ("Theorem 14", ``SubsetPaths.radial)]
 
 meta def solutionResults : List Name :=
   [``SubsetPathsChallenge.floorBound,
@@ -43,7 +46,9 @@ meta def solutionResults : List Name :=
    ``SubsetPathsChallenge.extract,
    ``SubsetPathsChallenge.aggregate,
    ``SubsetPathsChallenge.drift,
-   ``SubsetPathsChallenge.radial]
+   ``SubsetPathsChallenge.radial,
+   ``SubsetPathsChallenge.rounding,
+   ``SubsetPathsChallenge.roundedPaths]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

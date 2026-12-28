@@ -90,4 +90,22 @@ theorem radial {X : Type} [Fintype X] (s : Finset X) (π f : X → ℝ) (P : X �
       g * ∑ i ∈ s, ∑ j ∈ sᶜ, π i * π j * (f j - f i) := by
   exact SubsetPaths.radial s π f P g μ hn hm hr hd hs
 
+theorem rounding {Q E I : Type} [Fintype Q] [Fintype E] [Fintype I]
+    (block : I → Q) (A : E → I → ℝ) (T : ℝ) (hT : 0 ≤ T)
+    (hA : ∀ e i, 0 ≤ A e i) (hc : ∀ i, ∑ e, A e i ≤ T)
+    (S : Finset I) (p : I → ℝ) (hp : ∀ i ∈ S, 0 < p i)
+    (hs : ∀ q, ∑ i ∈ S, (if block i = q then p i else 0) = 1) :
+    ∃ R ⊆ S, (∀ q, (R.filter fun i => block i = q).card = 1) ∧
+      ∀ e, ∑ i ∈ R, A e i ≤ (∑ i ∈ S, A e i * p i) + T := by
+  exact SubsetPaths.rounding block A T hT hA hc S p hp hs
+
+theorem roundedPaths {Q E I : Type} [Fintype Q] [Fintype E] [Fintype I]
+    (block : I → Q) (path : I → Finset E) (k : ℕ) (hl : ∀ i, (path i).card ≤ k)
+    (p : I → ℝ) (hp : ∀ i, 0 < p i)
+    (hs : ∀ q, ∑ i, (if block i = q then p i else 0) = 1) :
+    ∃ R : Finset I, (∀ q, (R.filter fun i => block i = q).card = 1) ∧
+      ∀ e, (∑ i ∈ R, if e ∈ path i then ((path i).card:ℝ) else 0) ≤
+        (∑ i, (if e ∈ path i then ((path i).card:ℝ) else 0) * p i) + (k:ℝ)^2 := by
+  exact SubsetPaths.roundedPaths block path k hl p hp hs
+
 end SubsetPathsChallenge
