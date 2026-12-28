@@ -1,6 +1,6 @@
 module
 
-public import PseudoCuts.Regular
+public import PseudoCuts.Threshold
 
 public section
 open Finset
@@ -35,5 +35,14 @@ theorem regular (r k : ℕ) (hr : 3 ≤ r) :
         (CyclicEdge G k ↔ Girth G ((k + (r - 2) - 1) / (r - 2))) ∧
         (CyclicVertex G k ↔ Girth G ((k + (r - 2) - 1) / (r - 2))))) ≤ C * #F := by
   exact PseudoCuts.regular r k hr
+
+theorem lowThreshold (R : ℕ) :
+    ∃ C N : ℕ, ∀ {V : Type} [Fintype V] (d : V → ℕ) (r : ℕ), 3 ≤ r →
+      (∀ i, r ≤ d i ∧ d i ≤ R) → N ≤ Fintype.card V →
+      let L := #(univ.filter fun i ↦ d i ≤ r + 1)
+      let B := #((graphs d).filter fun G ↦ ¬Vertex G r)
+      L * #(graphs d) ≤ (R + 1) * Fintype.card V * B ∧
+      Fintype.card V * B ≤ C * (1 + L) * #(graphs d) := by
+  exact PseudoCuts.lowThreshold R
 
 end PseudoCutsChallenge

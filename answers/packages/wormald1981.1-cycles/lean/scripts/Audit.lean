@@ -12,6 +12,7 @@ import all PseudoCuts.Edges
 import all PseudoCuts.Envelope
 import all PseudoCuts.Large
 import all PseudoCuts.Local
+import all PseudoCuts.Loops
 import all PseudoCuts.Mass
 import all PseudoCuts.Patterns
 import all PseudoCuts.Polynomial
@@ -20,6 +21,7 @@ import all PseudoCuts.Row
 import all PseudoCuts.Solution
 import all PseudoCuts.Split
 import all PseudoCuts.Switch
+import all PseudoCuts.Threshold
 import all PseudoCuts.Transfer
 
 open Lean Elab Command
@@ -29,19 +31,21 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:criterion", ``PseudoCuts.predict),
-   ("lem:switch", ``PseudoCuts.switch),
-   ("lem:envelope", ``PseudoCuts.envelope),
-   ("lem:local", ``PseudoCuts.few_crowded),
-   ("lem:large", ``PseudoCuts.few_narrow),
-   ("thm:transfer", ``PseudoCuts.transfer),
-   ("cor:regular", ``PseudoCuts.regular)]
+  [("Lemma 1", ``PseudoCuts.predict),
+   ("Lemma 2", ``PseudoCuts.switch),
+   ("Lemma 3", ``PseudoCuts.envelope),
+   ("Lemma 4", ``PseudoCuts.few_crowded),
+   ("Lemma 5", ``PseudoCuts.few_narrow),
+   ("Theorem 6", ``PseudoCuts.transfer),
+   ("Corollary 7", ``PseudoCuts.regular),
+   ("Theorem 8", ``PseudoCuts.lowThreshold)]
 
 meta def solutionResults : List Name :=
   [``PseudoCutsChallenge.switch,
    ``PseudoCutsChallenge.envelope,
    ``PseudoCutsChallenge.transfer,
-   ``PseudoCutsChallenge.regular]
+   ``PseudoCutsChallenge.regular,
+   ``PseudoCutsChallenge.lowThreshold]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
