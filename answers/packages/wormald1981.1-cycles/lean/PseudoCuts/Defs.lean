@@ -1,0 +1,73 @@
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Algebra.Ring.Parity
+
+@[expose] public section
+open Finset
+open scoped Classical
+noncomputable section
+
+namespace PseudoCuts
+
+variable {V : Type}
+
+/-- Counts on ordered pairs. The diagonal is twice the loop multiplicity. -/
+abbrev Graph (V : Type) := V → V → ℕ
+
+def Valid (G : Graph V) : Prop :=
+  (∀ i j, G i j = G j i) ∧ ∀ i, Even (G i i)
+
+variable [Fintype V]
+
+def degree (G : Graph V) (i : V) : ℕ := ∑ j, G i j
+
+/-- Each symmetric matrix of the prescribed degrees occurs once. -/
+def graphs (d : V → ℕ) : Finset (Graph V) :=
+  (univ.image fun G : (i : V) → V → Fin (d i + 1) ↦
+    (fun i j ↦ (G i j).val : Graph V)).filter fun G ↦ Valid G ∧ degree G = d
+
+def Simple (G : Graph V) : Prop :=
+  (∀ i, G i i = 0) ∧ ∀ i j, G i j ≤ 1
+
+def boundary (G : Graph V) (U : Finset V) : Finset V :=
+  Uᶜ.filter fun j ↦ ∃ i ∈ U, 0 < G i j
+
+def crossing (G : Graph V) (U : Finset V) : ℕ :=
+  ∑ i ∈ U, ∑ j ∈ Uᶜ, G i j
+
+def internal (G : Graph V) (U : Finset V) : ℕ :=
+  ∑ i ∈ U, ∑ j ∈ U, G i j
+
+/-- The set contains a nonempty subgraph with at least as many edges as vertices. -/
+def Cyclic (G : Graph V) (U : Finset V) : Prop :=
+  ∃ A ⊆ U, A.Nonempty ∧ 2 * #A ≤ internal G A
+
+def Girth (G : Graph V) (g : ℕ) : Prop :=
+  ∀ A : Finset V, A.Nonempty → 2 * #A ≤ internal G A → g ≤ #A
+
+/-- Every cycle has total degree excess at least k. -/
+def Cost (G : Graph V) (k : ℕ) : Prop :=
+  ∀ A : Finset V, A.Nonempty → 2 * #A ≤ internal G A →
+    2 * #A + k ≤ ∑ i ∈ A, degree G i
+
+def Vertex (G : Graph V) (q : ℕ) : Prop :=
+  ∀ U : Finset V, U.Nonempty → 2 * #U ≤ Fintype.card V → q ≤ #(boundary G U)
+
+def CyclicEdge (G : Graph V) (k : ℕ) : Prop :=
+  ∀ U : Finset V, 2 * #U ≤ Fintype.card V →
+    Cyclic G U → Cyclic G Uᶜ → k ≤ crossing G U
+
+def CyclicVertex (G : Graph V) (k : ℕ) : Prop :=
+  ∀ U : Finset V, 2 * #U ≤ Fintype.card V →
+    Cyclic G U → Cyclic G (U ∪ boundary G U)ᶜ → k ≤ #(boundary G U)
+
+/-- Local obstructions determine all vertex thresholds and both cyclic thresholds at k. -/
+def Predicts (G : Graph V) (k : ℕ) : Prop :=
+  (∀ q, Vertex G q ↔ ∀ i, q ≤ #(boundary G {i})) ∧
+  (CyclicEdge G k ↔ Cost G k) ∧ (CyclicVertex G k ↔ Cost G k)
+
+end PseudoCuts
