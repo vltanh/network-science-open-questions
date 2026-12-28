@@ -196,6 +196,14 @@ theorem clockExpansion {d l : ℕ} (hd : 0 < d) (h₁ : d ≤ l) (h₂ : l ≤ d
       0 < avg uniform g ∧ avg uniform g ≤ 1 / 2 ∧
       energy clock uniform g g ≤ 2 / ((d : ℝ) + l) * avg uniform g := by sorry
 
+theorem clockMinimum {d l : ℕ} (hd : 0 < d) (hl : 0 < l)
+    {g : Sites d l → ℝ} (hg : Binary g) (hn : ∃ x y, g x ≠ g y) :
+    ratio l / ((d : ℝ) + l) ≤ energy clock uniform g g := by sorry
+
+theorem clockExact {d l : ℕ} (hd : 0 < d) (h₁ : d ≤ l) (h₂ : l ≤ d+1) :
+    exactCut (clock (d := d) (l := l)) uniform
+      (((d : ℝ) + l) / ((d : ℝ) * (l+1))) := by sorry
+
 theorem spectralPoint {X : Type} [Fintype X] [Nontrivial X]
     {P : Kernel X} {μ : X → ℝ} {d : ℕ} (hp : Stationary P μ)
     (hf : forgets P d) (a x y : ℝ) :
