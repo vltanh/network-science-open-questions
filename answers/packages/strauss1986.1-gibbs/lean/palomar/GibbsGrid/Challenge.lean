@@ -118,4 +118,22 @@ theorem amplification {V : Type} [Fintype V] (s : Finset V) (p : V → ℝ)
     (a : ℝ) (hp : ∀ i, 0 ≤ p i) (hs : ∀ i ∈ s, a ≤ p i) :
     (s.card : ℝ) * a ≤ ∑ i, p i := by sorry
 
+theorem growth (N i j : ℕ) (hij : i ≤ j) (hj : 3*j ≤ N) :
+    2^(j-i) * N.choose i ≤ N.choose j := by sorry
+
+theorem volumeCode (Q : Finset ℝ) (a b : ℝ)
+    (h : (Q.filter (· ≤ a)).card = (Q.filter (· ≤ b)).card) :
+    ∀ t ∈ Q, a < t ↔ b < t := by sorry
+
+theorem offsets (B : Finset ℕ) (q r : ℕ) (f g : ℕ → ℕ)
+    (hf : ∀ j ∈ B, f j ≤ q) (hg : ∀ j ∈ B, g (f j) ≤ j) :
+    B.card ≤ (q+1)*r + (B.filter (fun j => r ≤ j-g (f j))).card := by sorry
+
+theorem obstruction (N : ℕ) (B : Finset ℕ) (Q : Finset ℝ) (c : ℝ) (r : ℕ)
+    (hb : ∀ j ∈ B, 3*j ≤ N) (hc : 0 < c) :
+    let d := fun j => Real.log (N.choose j) + Real.log c
+    ∃ d' : ℕ → ℝ, (∀ j ∈ B, d' j ∈ B.image d ∧ ∀ t ∈ Q, d j < t ↔ d' j < t) ∧
+      ((B.card - (Q.card+1)*r : ℕ) : ℝ) * ((2:ℝ)^r * (1/c)) ≤
+        ∑ j ∈ B, (N.choose j : ℝ) * Real.exp (-d' j) := by sorry
+
 end GibbsGridChallenge
