@@ -75,14 +75,17 @@ lemma prices_cover (hlt : g < 1) (hn : NodeOptimal G g P)
     rw [single_neighbor hlt hn hd hv hC e.symm]
     linarith [(price_range G g C u).1]
 
-/-- The block prices furnish a feasible fractional cover at bounded cost. See `thm:cover`. -/
-theorem vertexCover {V : Type} [Fintype V] (G : SimpleGraph V) (g : ℝ)
-    (P : Finset (Finset V)) (hg : 0 < g) (hlt : g < 1)
-    (hp : IsPartition P) (hd : ∀ C ∈ P, Dense G g C) (hn : NodeOptimal G g P) :
-    CostBound G g P := by
+lemma priced [Fintype V] (G : SimpleGraph V) (g : ℝ) (P : Finset (Finset V))
+    (hg : 0 < g) (hlt : g < 1) (hp : IsPartition P)
+    (hd : ∀ C ∈ P, Dense G g C) (hn : NodeOptimal G g P) :
+    ∃ x : V → ℝ, (∀ C ∈ P, ∀ v ∈ C, x v = price G g C v) ∧ Covers G x ∧
+      (1-g) * (∑ v, x v) ≤ 2 * quality G g P := by
   choose B hB using fun v => (hp.1 v).exists
   let x := fun v => price G g (B v) v
-  refine ⟨x, ⟨fun v => price_range G g (B v) v, ?_⟩, ?_⟩
+  refine ⟨x, ?_, ⟨fun v => price_range G g (B v) v, ?_⟩, ?_⟩
+  · intro C hc v hv
+    unfold x
+    rw [(hp.1 v).unique (hB v) ⟨hc,hv⟩]
   · exact fun u v e => prices_cover hlt hn (hB u).1 (hB u).2 (hB v).1 (hB v).2 e
   · rw [sum_parts hp, quality, mul_sum, mul_sum]
     refine sum_le_sum fun C hc => ?_
@@ -92,6 +95,14 @@ theorem vertexCover {V : Type} [Fintype V] (G : SimpleGraph V) (g : ℝ)
       rw [(hp.1 v).unique (hB v) ⟨hc,hv⟩]
     rw [hx]
     exact blockCost G g C hg hlt (hd C hc)
+
+/-- The block prices furnish a feasible fractional cover at bounded cost. See `thm:cover`. -/
+theorem vertexCover {V : Type} [Fintype V] (G : SimpleGraph V) (g : ℝ)
+    (P : Finset (Finset V)) (hg : 0 < g) (hlt : g < 1)
+    (hp : IsPartition P) (hd : ∀ C ∈ P, Dense G g C) (hn : NodeOptimal G g P) :
+    CostBound G g P := by
+  obtain ⟨x, _, hx⟩ := priced G g P hg hlt hp hd hn
+  exact ⟨x, hx⟩
 
 /-- The same cover bound holds at every subset optimum. See `cor:subset`. -/
 theorem subsetCover {V : Type} [Fintype V] (G : SimpleGraph V) (g : ℝ)

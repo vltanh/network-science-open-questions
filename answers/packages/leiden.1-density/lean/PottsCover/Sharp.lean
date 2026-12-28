@@ -1,6 +1,6 @@
 module
 
-public import PottsCover.Comparison
+public import PottsCover.Budget
 
 @[expose] public section
 open Finset
