@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.03in,vmargin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\definecolor{ink}{RGB}{24,49,76}
+\definecolor{teal}{RGB}{0,99,91}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={A short proof for rectangle-bounded Monge transportation}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\R}{\mathbb{R}}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.03}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{9pt}\noindent{\LARGE\bfseries\color{ink}
+A short proof for rectangle-bounded\\Monge transportation\par}
+\vspace{11pt}
+\noindent
+Barnes and Hoffman \cite[pp.~14, 16, 17]{bh84} asked for a short
+proof of their greedy rule for graph partitioning bounds.
+The rule controls cumulative sums immediately. The difficulty is that
+the resulting entries might be negative. A descent within a single
+row group rules this out, even before feasibility is known.
+
+\head{The grouped transportation problem}
+An $m\times n$ table $X=(x_{ij})$ has prefix sums
+$F_{ij}=\sum_{r\le i,\,s\le j}x_{rs}$, with indices starting at one
+and $F_{0j}=F_{i0}=0$. Write $g(i)$ for the number of rows strictly
+before the consecutive group containing row $i$. A feasible table
+is nonnegative, has prescribed row and column sums $a_i,b_j$, and
+satisfies the caps
+\[
+             F_{ij}-F_{g(i),j}\le\gamma_{ij}.
+\]
+Call the caps \emph{regular} if within each group they are nonnegative,
+nondecreasing in each index and supermodular. For any array $D$,
+supermodularity means
+\[
+ D_{rj}+D_{is}\le D_{rs}+D_{ij}\qquad (r<i,\ s<j).
+\]
+The problem maximizes $\langle C,X\rangle=\sum_{i,j}c_{ij}x_{ij}$ for
+a reward $C$ supermodular on the entire table.
+
+\topic{Greedy rule.}
+Visit a cell after its predecessors in the coordinate order.
+Set $x_{ij}$ to the least of the remaining row supply, column
+demand and group cap. In the last term subtract from $\gamma_{ij}$
+all the previously assigned entries in rows $g(i)+1,\ldots,i$ and
+columns $1,\ldots,j$. These are precisely (3.6a) and (3.6b) of
+\cite{bh84}. For the algebra below the rule may return signed entries.
+
+\begin{lemma}\label{lem:prefix}
+The rule has an output. A table is such an output exactly when,
+with $g=g(i)$, its prefix sums satisfy
+\begin{equation}\label{eq:rec}
+ F_{ij}=\min\{F_{i-1,j}+a_i,\ F_{i,j-1}+b_j,\ F_{g,j}+\gamma_{ij}\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Add $F_{i-1,j}+F_{i,j-1}-F_{i-1,j-1}$ to the residual formula.
+Conversely, compute \eqref{eq:rec} by increasing $i+j$ and subtract
+that same quantity to recover each entry. The sums telescope to $F$.
+\end{proof}
+
+\begin{lemma}\label{lem:greatest}
+The output respects the caps and the upper bounds $a_i,b_j$ on
+each nonempty row and column prefix. Its prefix sums dominate those of
+every signed table respecting all these bounds.
+\end{lemma}
+\begin{proof}
+The bounds say exactly that the left side of \eqref{eq:rec} is at most
+the right side. Lemma~\ref{lem:prefix} gives equality for the output,
+and the right side is monotone in the earlier prefix sums. Induct on $i+j$.
+\end{proof}
+
+\newpage
+\head{The corner descent}
+
+\begin{theorem}\label{thm:corner}
+For nonnegative supplies and demands and regular caps, every entry
+of the greedy output is nonnegative.
+\end{theorem}
+\begin{proof}
+Fix $i,j$, set $g=g(i)$, and write $F$ for the output prefixes of
+Lemma~\ref{lem:prefix}. Within this group give the caps a temporary
+zero border at row $g$ and column $0$. Supermodularity extends to the
+border by monotonicity and nonnegativity.
+
+For $g\le r<i$ and $0\le s<j$, put
+\[
+                  H(r,s)=F_{rj}+F_{is}-F_{rs}.
+\]
+We claim $H(r,s)\le F_{gj}+\gamma_{ij}$. If the group cap at $r,s$
+is tight, including on the border, then
+\[
+ H(r,s)\le F_{gj}+\gamma_{rj}+\gamma_{is}-\gamma_{rs}
+          \le F_{gj}+\gamma_{ij}.
+\]
+Otherwise \eqref{eq:rec} gives $F_{rs}=F_{r-1,s}+a_r$ or
+$F_{rs}=F_{r,s-1}+b_s$. In the first case $F_{rj}\le F_{r-1,j}+a_r$
+gives $H(r,s)\le H(r-1,s)$. In the second, $F_{is}\le F_{i,s-1}+b_s$
+gives $H(r,s)\le H(r,s-1)$. This proves the claim by descent.
+
+Finally $H(i-1,j-1)$ is bounded by the row and column terms of
+\eqref{eq:rec} as well, using the row bound at $i,j-1$ and the column
+bound at $i-1,j$ (or nonnegative margins on the border).
+Thus $x_{ij}=F_{ij}-H(i-1,j-1)\ge0$.
+\end{proof}
+
+\begin{theorem}\label{thm:feasible}
+For regular caps and nonnegative margins of common total $T$,
+the problem is feasible exactly when the greedy output is feasible,
+equivalently when $F_{mn}=T$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:greatest} and Theorem~\ref{thm:corner} the output is
+nonnegative and meets all upper bounds. A feasible table would force
+$F_{mn}\ge T$ by dominance. Equality forces every row and column sum
+to reach its bound.
+\end{proof}
+
+\begin{lemma}\label{lem:gap}
+For tables $X,Y$ with the same margins and prefixes $F,G$,
+\[
+ \langle C,X-Y\rangle=\sum_{i,j}
+   (c_{ij}+c_{i+1,j+1}-c_{i,j+1}-c_{i+1,j})(F_{ij}-G_{ij}).
+\]
+Values of $C$ outside the table can be arbitrary.
+\end{lemma}
+\begin{proof}
+Sum by parts along the rows and then the columns, using
+$\sum_k u_k(v_k-v_{k-1})=\sum_k(u_k-u_{k+1})v_k$ for a sequence
+$v$ zero at both ends. The matching margins give these endpoints.
+\end{proof}
+
+\begin{theorem}\label{thm:optimal}
+With regular caps and a supermodular reward, the greedy output $X$
+is feasible whenever a feasible table $Y$ exists. It dominates $Y$
+in prefix sums and has at least its reward.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:feasible} and Lemma~\ref{lem:greatest}.
+Each interior term in Lemma~\ref{lem:gap} is then nonnegative and
+each boundary term vanishes.
+\end{proof}
+
+\newpage
+\head{Testing the cap conditions}
+The descent makes no feasibility assumption. This permits a converse
+test for regularity with one choice of sufficiently large margins.
+
+\begin{theorem}\label{thm:test}
+Let $K\ge0$ bound every cap from above. If $a_i>K$ for every row and
+$b_j>mK$ for every column, the greedy output is nonnegative if and
+only if the caps are regular.
+\end{theorem}
+\begin{proof}
+Sufficiency follows from Theorem~\ref{thm:corner}. Suppose the output
+is nonnegative. By Lemma~\ref{lem:greatest} every row prefix is at
+most its group cap, hence at most $K$. In particular every entry is at
+most $K$, so every column prefix is at most $mK$. The margin terms in
+Lemma~\ref{lem:prefix} are therefore strictly above $F_{ij}$. Every
+cap equals its group prefix sum. Such sums of nonnegative entries are
+nonnegative and nondecreasing, and their mixed differences over
+rectangles are sums of the enclosed entries.
+\end{proof}
+
+Even balanced margins give this test. For positive $m,n$ one can take
+$a_i=n(K+1)$ and $b_j=m(K+1)$. Such a test probes the signs of the
+entries before requiring the prescribed totals.
+
+\topic{A feasible example with an irregular cap.}
+Take one row group with all margins one. The following arrays are,
+respectively, the cap, a feasible table and the greedy output.
+\[
+ \gamma=\begin{pmatrix}0&1&1\\1&1&2\\1&2&3\end{pmatrix},
+ \qquad
+ Y=\begin{pmatrix}0&0&1\\0&1&0\\1&0&0\end{pmatrix},
+ \qquad
+ X=\begin{pmatrix}0&1&0\\1&-1&1\\0&1&0\end{pmatrix}.
+\]
+The cap is nondecreasing but violates supermodularity in the leading
+$2\times2$ rectangle. The greedy choices $x_{12}=x_{21}=1$ leave
+a residual cap of $-1$ at $(2,2)$.
+
+\topic{Scope and prior work.}
+Barnes and Hoffman state the grouped rule in \cite[Theorem 3.1]{bh84}.
+Their subsequent paper \cite{bh85} reports a greedy algorithm under
+leading-rectangle bounds. Burkard, Klinz and Rudolf \cite[§3.4]{bkr}
+describe the case of a single leading rectangle system. Hoffman and
+Veinott \cite{hv} obtain a greatest cumulative flow and reward
+optimality for staircase transportation with cumulative capacities.
+The argument here addresses the request for brevity in \cite{bh84}
+directly for the displayed grouped rule. It makes no priority claim
+for optimality, cumulative dominance or the descent argument.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{bh84}
+E. R. Barnes and A. J. Hoffman. Partitioning, spectra and linear
+programming. \emph{Progress in Combinatorial Optimization}, 13–25
+(1984). \doi{10.1016/B978-0-12-566780-7.50007-6}.
+
+\bibitem{bh85}
+E. R. Barnes and A. J. Hoffman. On transportation problems with upper
+bounds on leading rectangles. \emph{SIAM J. Algebraic Discrete Methods}
+\textbf{6}, 487–496 (1985). \doi{10.1137/0606048}.
+
+\bibitem{bkr}
+R. E. Burkard, B. Klinz and R. Rudolf. Perspectives of Monge properties
+in optimization. \emph{Discrete Appl. Math.} \textbf{70}, 95–161 (1996).
+\doi{10.1016/0166-218X(95)00103-X}.
+
+\bibitem{hv}
+A. J. Hoffman and A. F. Veinott, Jr. Staircase transportation problems
+with superadditive rewards and cumulative capacities.
+\emph{Math. Programming} \textbf{62}, 199–213 (1993).
+\doi{10.1007/BF01585166}.
+\end{thebibliography}}
+\end{document}
