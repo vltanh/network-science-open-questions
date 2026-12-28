@@ -49,5 +49,17 @@ def errorTerm (d : ℕ) (p b : ℝ) (x : ℕ → ℝ) (k : ℕ) : ℝ :=
   (k + 1 : ℝ) * x k - (k + 1 + p*b + (1-p)*(k+2+d)) * x (k+1) +
     (1-p)*(k+2+d) * x (k+2)
 
+/-- Rising product divided by the factorial. -/
+def rise (a : ℝ) : ℕ → ℝ :=
+  Nat.rec 1 (fun k v => (a+k)*v/(k+1))
+
+/-- The k-th forward difference using the convention x(j) minus x(j+1). -/
+def level (x : ℕ → ℝ) : ℕ → ℕ → ℝ :=
+  Nat.rec x (fun _ f j => f j - f (j+1))
+
+/-- Multiplication of formal series in the deletion probability. -/
+def product (f g : ℕ → ℝ) (n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.antidiagonal n, f i.1 * g i.2
+
 end PriceSample
 -- END SHARED DEFINITIONS

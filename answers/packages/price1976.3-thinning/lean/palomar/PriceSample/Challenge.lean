@@ -57,6 +57,18 @@ def errorTerm (d : ℕ) (p b : ℝ) (x : ℕ → ℝ) (k : ℕ) : ℝ :=
   (k + 1 : ℝ) * x k - (k + 1 + p*b + (1-p)*(k+2+d)) * x (k+1) +
     (1-p)*(k+2+d) * x (k+2)
 
+/-- Rising product divided by the factorial. -/
+def rise (a : ℝ) : ℕ → ℝ :=
+  Nat.rec 1 (fun k v => (a+k)*v/(k+1))
+
+/-- The k-th forward difference using the convention x(j) minus x(j+1). -/
+def level (x : ℕ → ℝ) : ℕ → ℕ → ℝ :=
+  Nat.rec x (fun _ f j => f j - f (j+1))
+
+/-- Multiplication of formal series in the deletion probability. -/
+def product (f g : ℕ → ℝ) (n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.antidiagonal n, f i.1 * g i.2
+
 end PriceSample
 -- END SHARED DEFINITIONS
 
@@ -111,5 +123,21 @@ theorem noShift {d : ℕ} {p c : ℝ} {x : ℕ → ℝ} (hp : 0 < p) (hu : p < 1
     (hd : (d : ℝ) < c) (hx : Profile c x) :
     (¬ ∃ b, ∀ i, fit (sample d p x) i = b) ∧
     ∀ M : ℕ, 3 ≤ M → ¬ ∃ b, ∀ i, i+1 < M → fit (sample d p (cut M x)) i = b := by sorry
+
+theorem levelProfile {c : ℝ} {x : ℕ → ℝ} (hc : 0 < c) (hx : Profile c x) (k : ℕ) :
+    Profile (c+k) (level x k) := by sorry
+
+theorem productIdentity (d : ℕ) {c : ℝ} {x : ℕ → ℝ} (hc : 0 < c)
+    (hx : Profile c x) (j : ℕ) :
+    product (fun i => weight 1 (j+d) i * x (j+i)) (rise (c-1)) =
+    product (fun i => rise (c-d) i * level x i j) (rise (j+d)) := by sorry
+
+theorem shifts {d : ℕ} {c p : ℝ} {x : ℕ → ℝ}
+    (hc : 1 < c) (hd : (d : ℝ) < c) (hp : 0 < p) (hu : p < 1)
+    (hx : Profile c x) (j : ℕ) :
+    let N := ∑' i, rise (c-1) i * (1-p)^i
+    0 < N ∧ (∀ i, 0 < rise (c-d) i * (1-p)^i) ∧
+      HasSum (fun i => rise (c-d) i * (1-p)^i * level x i j)
+        (sample d p x j * N) := by sorry
 
 end PriceSampleChallenge
