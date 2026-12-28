@@ -1,0 +1,377 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[unicode,hidelinks,pdftitle={How many bits for RANCUBIC?}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\fl}{\operatorname{fl}}
+\newcommand{\rc}{RANCUBIC}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{1.4em}
+
+\title{How many bits for \rc?}
+\date{}
+\subjclass[2020]{Primary 05C80. Secondary 05C30, 65G50, 68W20}
+\keywords{Cubic graph, recursive generation, rounding error}
+
+\begin{document}
+\begin{abstract}
+Wormald's recursive sampler for labelled cubic graphs uses an additive
+precision constant depending on the desired relative error $\eps$.
+Ten bits plus $\lceil\log_2(1/\min(1,\eps))\rceil$ suffice for this
+constant when the sampler truncates downwards and uses a fresh binary
+word at each draw. The estimate holds at every admissible order and
+for every output. It follows from a finite lower bound for each positive
+branch probability and a bound on the error of subtracting adjacent
+cumulative counts.
+\end{abstract}
+\maketitle
+
+\section{Precision and sampling conventions}
+
+Write $d_n$ for the number of simple cubic graphs on $n$ labelled
+vertices. Throughout, $n\ge4$ is even. Wormald
+\cite[Theorem~4.6 and p.~279]{W} asks how to choose the constant $K$
+when using $F=K+4\lceil\log_2 n\rceil$ significant bits in \rc.
+For any $\eps>0$, take
+\[
+ K=10+\left\lceil\log_2\frac{1}{\min(1,\eps)}\right\rceil .
+\]
+With the conventions below, the probability of each graph $G$ lies
+between $(1-\eps)/d_n$ and $(1+\eps)/d_n$. In fact, whenever
+$Q=2^F\ge1024 n^4$, the pointwise relative error is at most $960n^4/Q$.
+For instance, $n=1000$ and $\eps=0.01$ give $F=57$. This bound need not be optimal.
+
+The algorithms of McKay and Wormald \cite{MW} and Gao and Wormald
+\cite{GW} sample regular graphs by switchings. Denise and Zimmermann
+\cite{DZ} study recursive generation of decomposable structures with
+floating-point arithmetic. The issue here is the fixed precision for
+Wormald's particular count table and bounded sequence of draws.
+
+Use binary floating point with an exponent of sufficient range and
+truncate downwards after each multiplication, division and addition.
+Keep zero exact. All factors such as $3j-8$ are formed as small integers.
+For a list of weights, accumulate from zero in the specified order,
+retaining the partial sums. Use the last of these as the total $Y$.
+For each call of \textsc{Random3} draw an independent uniform integer
+$t$ in $\{0,\dots,Q-1\}$ and set
+\[
+ X=\fl(Yt/Q).
+\]
+The scale by $1/Q$ is an exponent shift. Select the interval $[A,B)$
+containing $X$, where $A,B$ are successive stored partial sums. A draw
+from $1,\dots,m$ uses $Y=m$ and returns $1+\lfloor X\rfloor$.
+
+This convention specifies how the zero-based random bits on
+pp.~272 and 276 of \cite{W} implement the one-based choices on
+pp.~255--261. The latter use right-closed intervals for an integer
+in $1,\dots,Y$. Applying those tests directly to $X$ could give a
+zero-weight first branch positive probability at $t=0$.
+Use the same partial sums for table construction and branch selection.
+
+\section{The count table}
+
+Use Wormald's types $A,B,C,D$. In $A$ one vertex has degree two.
+In $B$ two degree-two vertices carry ordered signs $+,-$. In $C$
+they are additionally nonadjacent. All remaining degrees are three,
+and $D$ is cubic. Write $a_j,b_j,c_j,d_j$ for the counts on a fixed
+label set of size $j$. The empty cubic graph gives $d_0=1$.
+Counts of impossible types and negative orders vanish. Put
+$(j)_k=j(j-1)\cdots(j-k+1)$.
+
+For odd $j\ge5$, $a_j=j b_{j-1}/2$. For even $j\ge4$, put
+\begin{align*}
+ T_1&=j(3j-8)a_{j-1}/2, & T_2&=(j)_2 b_{j-2},\\
+ T_3&=(j)_4 d_{j-4}/2, & T_4&=(j)_5 a_{j-5}/2,\\
+ T_5&=(j)_4 b_{j-4}/2 .
+\end{align*}
+The $C$ row consists of $T_1,\ldots,T_5$ in this order. The $B$ row
+has terms $c_j,(j)_3a_{j-3},T_2$. Thus
+\[
+ c_j=\sum_{i=1}^5 T_i,\qquad
+ b_j=c_j+T_5+T_2,\qquad d_j=c_j/(3j).
+\]
+Here $(j)_3a_{j-3}=T_5$ is an identity of exact counts. In floating
+point the middle $B$ term may be evaluated directly from $a_{j-3}$.
+Apply falling factorials one factor at a time and skip impossible terms.
+
+\subsection*{Reading the printed formulas}
+These counts follow from the operations of \cite[Lemmas~2.1--2.9]{W}.
+The factor $j$ in $T_1$ occurs in the corollary to Lemma~2.4, in
+\textsc{GraphC} and in (4.5) there, but is missing from (2.3). Indeed
+$c_6=900+360=1260$, and omitting the factor gives $510$, which is
+not divisible by $18$. In \textsc{GraphC} on p.~258 the second
+increment uses $B[j-2]$, and at order four the cumulative count
+$R[3]$ is $12$, since $T_3=12$ is the only positive term. The printed
+value $1$ would leave $11$ choices for a nonexistent type. In type~5
+the smaller graph is a $B$-graph of order $j-4$, as in Lemma~2.8.
+The call on p.~260 labelled \textsc{GraphB5} means \textsc{GraphB}.
+Literal execution of the inconsistent formulas cannot be remedied by
+increasing $F$.
+
+\subsection*{Exact law}
+For clarity, the uniformity argument of \cite[Theorem~2.14]{W} can be
+read backwards. A graph of type $A$ loses its degree-two vertex, with
+two ways to sign the exposed neighbors. A cubic graph loses an oriented
+edge, with $3j$ choices of the signed ends. These multiplicities are
+constant. For $B$ the poles are either nonadjacent, adjacent in a
+triangle, or adjacent with distinct other neighbors. In the triangle
+case removing the triangle leaves an $A$-graph. In the last case
+removing the poles leaves a $B$-graph with signs inherited by their
+respective neighbors.
+
+For $C$, inspect the neighbors $u,v$ of $+$. If they are nonadjacent,
+suppress $+$ to obtain an $A$-graph with a distinguished edge avoiding
+the degree-two vertex. There are $(3j-8)/2$ eligible edges. If $u,v$
+are adjacent and have distinct external neighbors, remove $u,v$ and
+attach those neighbors to $+$ to obtain a $B$-graph. A fixed ordering
+of the two edges at $+$ determines the order of the two inserted
+labels in the reverse construction. If the external neighbor is a
+common vertex $w$, distinguish $w=-$, $w$ adjacent to $-$, and
+$w$ distinct from and nonadjacent to $-$. Removing $+,u,v,w$ and,
+in the middle case, also $-$, gives $D,A,B$ respectively. In the
+last case the surviving neighbor of $w$ becomes the positive pole.
+The labels of $u,v$ form an unordered pair in each common-neighbor
+case, giving the factor $1/2$.
+
+Consequently the classes have precisely the indicated sizes.
+Sampling proportional to these counts, with uniform ordered distinct
+new labels and a uniform eligible edge where required, gives the
+uniform law by induction, starting with $C$ at order four. In
+particular each final graph has probability $1/d_n$.
+
+\begin{lemma}\label{lem:fraction}
+Every positive entry in a $B$ or $C$ row at order $j$ has fraction
+at least $1/(48j^3)$ of its row total.
+\end{lemma}
+\begin{proof}
+At $j=4$ normalize the row by $12$. At $j\ge6$ divide by
+$Z_j=(j)_3b_{j-2}$. Write $u,w,z,t,v$ for the normalized $C$ entries
+in order and $C_j,B_j$ for the normalized totals. Then
+\[
+ u=\frac{3j-8}{4(j-2)},\quad w=\frac1{j-2},\quad
+ C_j=u+w+z+t+v,\quad B_j=C_j+v+w.
+\]
+At $j=6$ we have $v=z=t=0$. For $j\ge8$, cancellation gives
+\[
+ v=\frac{1}{2(j-2)(j-4)B_{j-2}},\quad
+ z=\frac{v}{3(j-4)}\frac{C_{j-4}}{B_{j-4}}.
+\]
+Also $t=0$ at $j=8$, and $t=v/(2(j-6)B_{j-4})$ for $j\ge10$.
+These expressions involve only previous rows.
+
+Inductively $1/2\le B_j\le2$ and $B_j/2\le C_j\le B_j$.
+Both totals start at one. For the step use
+$1/2\le u\le3/4$, $1/j\le w\le1/4$, $v\le1/8$,
+$0\le z,t\le v$ and $C_j\ge v+w$. In particular all scales are
+positive. For $j\ge8$ the upper bound on $B_{j-2}$ gives
+$v\ge1/(4j^2)$. Then $z\ge v/(6j)$ and a positive $t$ is at least
+$v/(4j)$. Thus every positive normalized term of either row is at
+least $1/(24j^3)$. Dividing by its total gives the claim.
+\end{proof}
+\section{The cost of rounding a branch}
+
+\begin{lemma}\label{lem:chop}
+For $x\ge0$ and $F\ge1$,
+\[
+ (1-2/Q)x\le\fl(x)\le x,\qquad \fl(\fl(x))=\fl(x).
+\]
+\end{lemma}
+\begin{proof}
+For $x>0$ put $e=\lfloor\log_2 x\rfloor$ and $s=2^{e+1-F}$.
+Truncation returns $s\lfloor x/s\rfloor$. This is at least $2^e$,
+since $2^e/s$ is integral, and the loss is less than
+$s\le 2x/Q$. The result is fixed on the same grid. At zero the
+assertions follow from the convention.
+\end{proof}
+
+An expression starts with nonnegative integer literals and uses
+addition and scaling by nonnegative exact constants. Multiplication or
+division by a small positive integer counts as one scaling. Division is
+rounded once on the quotient. A literal has depth one. An operation
+increases the largest input depth by one. Write $a$ for the exact
+value and $\widehat a$ for the result with truncation throughout.
+
+\begin{lemma}\label{lem:depth}
+An expression of depth $D$ satisfies
+\[
+ (1-2D/Q)a\le\widehat a\le a .
+\]
+\end{lemma}
+\begin{proof}
+The literal case is Lemma~\ref{lem:chop}. For an addition, both
+inputs admit the lower factor $1-2(D-1)/Q$, so their sum does too.
+A nonnegative scaling preserves the same bound. The unrounded operation
+result is at most $a$, so the last truncation costs at most $2a/Q$
+by Lemma~\ref{lem:chop}.
+\end{proof}
+
+Each table stage has at most six scalings per term, five cumulative
+additions for $C$, three for $B$, and a division for $D$. The first
+$B$ term is the stored $C$ total. The later $B$ terms take their
+inputs from smaller orders. Thus depth increases by at most $15$
+per order from the initial literals, and $16n$ suffices throughout.
+At the precision in question all integer factors and indices up to
+$3n$ are representable. The exponent needs only $O(\log n)$ bits
+for fixed $\eps$. Indeed the positive recurrence multiplies the
+previous maximum by at most a fixed power of $3n$ per stage.
+Positive integer counts retain at least half their exact values by
+the depth bound. Intermediate positive products before division are
+no smaller than the corresponding stored counts at their inputs,
+and a nonzero random fraction is at least $1/Q$.
+
+\begin{lemma}\label{lem:grid}
+For $0\le A\le Y$ with $Y>0$ and $\fl(A)=A$, the number of words
+with $\fl(Yt/Q)<A$ is $\lceil QA/Y\rceil$.
+\end{lemma}
+\begin{proof}
+Truncation is nondecreasing on each exponent interval and its image
+stays in that interval. Together with Lemma~\ref{lem:chop} this gives
+$\fl(x)<A$ exactly when $x<A$. Count the nonnegative integers less
+than $QA/Y\le Q$.
+\end{proof}
+
+\begin{lemma}\label{lem:empty}
+A zero term is selected with probability zero.
+\end{lemma}
+\begin{proof}
+Its computed weight is zero by Lemma~\ref{lem:depth} and
+nonnegativity. Adding zero leaves the stored partial sum unchanged,
+so the interval is empty.
+\end{proof}
+
+Call a draw \emph{admissible} if its total has depth at most $16n$
+and the selected term is a positive entry of a $B$ or $C$ row of
+order at most $n$, up to common scaling of term and total. Also allow
+a unit term in a draw with total at most $2n$, subject to the same
+depth bound. This includes the label and edge choices. In a uniform
+draw on $m$ possibilities, the prefix before the $k$th choice, the
+item and the remaining sum can be written as the literals
+$k-1,1,m-k$. These small integers and their sums are exact.
+
+\begin{lemma}\label{lem:local}
+Suppose $Q\ge1024n^4$. For any admissible draw, let $p$ be the exact
+choice probability and $r$ its probability with $F$ bits. Then
+\[
+ (1-\delta)p\le r\le(1+\delta)p,\qquad \delta=160n^3/Q .
+\]
+\end{lemma}
+\begin{proof}
+Let $x$ and $T$ be the exact weight and total, so $p=x/T$.
+By Lemma~\ref{lem:fraction}, or directly for the unit term,
+$T\le48n^3x$. Let $A,B$ be the computed endpoints and $Y$ the
+computed total. Write $f=32n/Q$. Lemma~\ref{lem:depth} gives
+\[
+ (1-f)T\le Y\le T,\qquad (1-f)x\le\widehat x\le x.
+\]
+In particular $Y>0$. The partial sums are nondecreasing because each
+is representable. Since $B=\fl(A+\widehat x)$ and $A+\widehat x\le T$,
+Lemma~\ref{lem:chop} gives
+\[
+ \widehat x-2T/Q\le B-A\le\widehat x.
+\]
+Only the last addition can lose part of this weight. Separate relative
+bounds on the endpoints would lose control of small differences.
+
+By Lemma~\ref{lem:grid}, $rY$ differs from $B-A$ by at most $Y/Q$,
+since the two ceiling errors both lie in $[0,1)$. It follows that
+\[
+ (1-f)x-3T/Q\le rY\le x+T/Q.
+\]
+Put $s=n^3/Q$. Since $f\le2s$ and $160s\le1$, the lower bound is at
+least $(1-160s)x$. For the upper bound use
+\[
+ 1+48s\le(1+160s)(1-f),
+\]
+as $(1+160s)f\le4s$. Dividing by $Y$ gives the result.
+\end{proof}
+
+\section{From draws to graphs}
+
+A history specifies the successive choices, including all auxiliary
+labels and edge indices. For a finite family of histories, write $P$
+and $P_F$ for the respective sums of products of exact and rounded
+conditional probabilities. For disjoint outcomes these are event
+probabilities. The choices need not have the same ranges in different
+histories.
+
+\begin{theorem}\label{thm:event}
+For a family of histories of at most $3n$ admissible draws each, if
+$Q\ge1024n^4$ then
+\[
+ (1-e)P\le P_F\le(1+e)P,\qquad e=960n^4/Q .
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:local} gives both $(1-\delta)p\le r$ and
+$(1-\delta)r\le p$. Multiplication along a history of length $l$
+gives the factor $(1-\delta)^l\ge1-l\delta$ in each direction,
+by induction. Here $l\delta\le e/2$ and $0\le e\le1$, so
+$(1+e)(1-e/2)\ge1$. This gives the stated bounds for each product.
+Sum over histories.
+\end{proof}
+
+\begin{theorem}\label{thm:bits}
+For $\eps>0$ the same families satisfy
+$(1-\eps)P\le P_F\le(1+\eps)P$ whenever
+\[
+ F\ge10+\left\lceil\log_2(1/\min(1,\eps))\right\rceil
+       +4\lceil\log_2 n\rceil .
+\]
+\end{theorem}
+\begin{proof}
+Since $2^F\min(1,\eps)\ge1024n^4$, Theorem~\ref{thm:event} applies
+and $e\le\eps$.
+\end{proof}
+
+\subsection*{Application to \rc}
+Along a call sequence, orders decrease except for calls from $D$ or
+$B$ to $C$ at the same order. Thus there is at most one $B$ and one
+$C$ draw per even order, at most $n$ together. Each new label is
+selected once without replacement. Type~1 of $C$ makes a single edge
+choice from $(3j-8)/2$ possibilities when its order is $j$.
+This gives at most $3n$ draws. Impossible branches have zero
+probability also at finite precision by Lemma~\ref{lem:empty}.
+For a prescribed graph, sum over the histories producing it.
+The exact law gives $P=1/d_n$, so Theorem~\ref{thm:bits} gives the
+claimed pointwise guarantee.
+
+\subsection*{Scope of the formal calculation}
+The accompanying Lean development proves the normalized row bound,
+the rational binary arithmetic and word counts, and the history
+inequalities. The final precision formula there uses rational
+tolerances. The preceding event bound is rational and implies the
+formula for real tolerances by the same inequality on $2^F$.
+The identification of the rows and the histories with the graph
+operations, the depth count and the exact uniformity argument are
+given here.
+
+\begin{thebibliography}{MW}
+
+\bibitem{DZ}
+A.~Denise and P.~Zimmermann,
+\emph{Uniform random generation of decomposable structures using
+floating-point arithmetic},
+Theoret. Comput. Sci. \textbf{218} (1999), 233--248.
+\doi{10.1016/S0304-3975(98)00323-5}.
+
+\bibitem{GW}
+P.~Gao and N.~Wormald,
+\emph{Uniform generation of random regular graphs},
+SIAM J. Comput. \textbf{46} (2017), 1395--1427.
+\doi{10.1137/15M1052779}.
+
+\bibitem{MW}
+B.~D.~McKay and N.~C.~Wormald,
+\emph{Uniform generation of random regular graphs of moderate degree},
+J. Algorithms \textbf{11} (1990), 52--67.
+\doi{10.1016/0196-6774(90)90029-E}.
+
+\bibitem{W}
+N.~C.~Wormald, \emph{Generating random regular graphs},
+J. Algorithms \textbf{5} (1984), 247--280.
+\doi{10.1016/0196-6774(84)90030-0}.
+
+\end{thebibliography}
+\end{document}
