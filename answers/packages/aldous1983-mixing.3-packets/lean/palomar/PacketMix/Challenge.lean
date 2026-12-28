@@ -73,6 +73,18 @@ theorem marginal {V : Type} [Fintype V] [Nonempty V] (p : V → V → ℝ)
     n * (∑ x, p j x * Real.log (p j x / (1/n))) ≤
       (9 + 4 * Real.log n) * ∑ i, ∑ x, hell (p j x) (p i x) := by sorry
 
+theorem convexity {V : Type} [Fintype V] (p x y : V → ℝ)
+    (hp : ∀ i, 0 ≤ p i) (hx : ∀ i, 0 ≤ x i) (hy : ∀ i, 0 ≤ y i) :
+    js (∑ i, p i*x i) (∑ i, p i*y i) ≤ ∑ i, p i * js (x i) (y i) := by sorry
+
+theorem thinning {I V : Type} [DecidableEq I] [Fintype V] (G : Finset I → ℝ)
+    (M : V → Finset I) (p : V → ℝ) (a : ℝ) (A : Finset I)
+    (h₀ : G ∅ = 0) (hp : ∀ i, 0 ≤ p i) (hm : Monotone G)
+    (h : ∀ B C : Finset I, B ⊆ C → ∀ i, i ∉ C →
+      G (insert i C) - G C ≤ G (insert i B) - G B)
+    (ha : ∀ i, a ≤ ∑ v, if i ∈ M v then p v else 0) :
+    a * G A ≤ (∑ v, p v * G (A ∩ M v)) ∧ G A ≤ ∑ i ∈ A, G {i} := by sorry
+
 theorem drift {V : Type} [Fintype V] (p z : V → ℝ) (r x a : ℝ)
     (hr : 1 ≤ r) (hx : 0 ≤ x) (ha : 0 ≤ a) (hp : ∀ i, 0 ≤ p i)
     (hu : 3 * (∑ i, p i * z i) ≤ a * Real.exp (-x/2))
@@ -98,6 +110,15 @@ theorem iteration {V : Type} [Fintype V] (D : ℕ → ℝ) (b : V → ℝ) (T : 
     (L k : ℕ) (hb : ∀ i, 0 ≤ b i) (hD : ∀ s, 0 ≤ D s) (hm : Antitone D)
     (h : ∀ s, D s ≤ ∑ i, b i * (D s - D (s + T i)))
     (hL : 0 < L) (hB : 2 * (∑ i, b i * T i) ≤ L) :
+    2 ^ k * D (k*L) ≤ D 0 := by sorry
+
+theorem decay {V : Type} [Fintype V] (D : ℕ → ℝ) (T : V → ℕ) (J : V → ℕ → ℝ)
+    (A K : ℝ) (L k : ℕ) (hA : 0 ≤ A) (hK : 0 ≤ K)
+    (hD : ∀ s, 0 ≤ D s) (hm : Antitone D) (ht : ∀ i, 0 < T i)
+    (hd : ∀ s, D s ≤ A * ∑ i, J i s)
+    (h : ∀ i s, T i * J i s ≤ ∑ t ∈ range (T i),
+      (D s - D (s+t) + K * (D (s+t) - D (s+t+1))))
+    (hL : 0 < L) (hB : 2 * A * (∑ i, ((T i : ℝ) + K)) ≤ L) :
     2 ^ k * D (k*L) ≤ D 0 := by sorry
 
 end PacketMixChallenge
