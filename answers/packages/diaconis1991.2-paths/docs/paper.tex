@@ -1,0 +1,916 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\linespread{0.986}
+\newtheorem*{mainresult}{Main theorem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ind}{\mathbf 1}
+\newcommand{\diff}{\mathbin{\triangle}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Deterministic geodesics on subsets]{Deterministic geodesics on subsets\\
+with nearly uniform edge loads}
+\subjclass[2020]{Primary 05C38. Secondary 60J10, 05C50, 68R10}
+\keywords{Johnson graph, canonical path, Bernoulli--Laplace diffusion,
+Poincar\'e inequality, discrepancy, expander}
+\date{}
+
+\begin{document}
+\begin{abstract}
+For each ordered pair of $k$-subsets of an $n$-set, $2k\le n$, a
+deterministic rule computes one geodesic in time polynomial in
+$k$ and $\log n$. It needs only the endpoints and parameters.
+Every directed edge receives its average load to relative error
+$O(e^{-ck})$ for an absolute $c>0$, both with and without path
+length weights. A recursive pairing rule permits at most one
+origin for a given symmetric difference and observed edge.
+A short expander walk controls how often that origin exists,
+using bits extracted from the symmetric difference.
+A separate rounding argument for a global path table gives
+additive error at most $k^2$ on the upper side. The full-graph
+Poincar\'e estimate cannot give the true gap order when $n=2k$.
+On the distance chain the unique paths attain the gap exactly.
+\end{abstract}
+\maketitle
+
+\section{The two benchmarks}
+
+Put $b=n-k$, $N=\binom nk$ and $1\le k\le b$. Complements
+handle $k>b$. The Bernoulli--Laplace walk is simple random walk
+on the Johnson graph $J(n,k)$. Vertices are $k$-subsets of $[n]$.
+An arc replaces a member by a nonmember, giving outdegree $kb$
+and distance $d(X,Y)=|X\setminus Y|$. For every ordered pair
+choose a path $\gamma_{XY}$, empty on the diagonal. Define
+\[
+ U_e=\sum_{X,Y}\Ind_{\{e\in\gamma_{XY}\}},\qquad
+ W_e=\sum_{X,Y}|\gamma_{XY}|\Ind_{\{e\in\gamma_{XY}\}}.
+\]
+With no repeated edge in a path, the canonical path estimate of
+Diaconis and Stroock \cite[pp.~37--38]{DS} gives
+\[
+ \beta_1\le 1-1/K,\qquad K=\frac{kb}{N}\max_e W_e,
+\]
+where $\beta_1$ is the second largest eigenvalue.
+
+For $n=2k$, Diaconis and Stroock \cite[pp.~46--47]{DS} contrast
+a deterministic guarantee of order $k^{-3}$ on $1-\beta_1$
+with a random geodesic guarantee of order $k^{-2}$. The true
+gap is $2/k$. These lead to distinct questions about deterministic
+paths. The random geodesic benchmark is attainable to exponentially
+small relative error. The true gap scale is impossible for this
+inequality on the full graph. Section~\ref{sec:radial} recovers
+it by the distance chain idea of \cite[Remark~2.3]{DS}.
+
+\begin{mainresult}
+There is a deterministic algorithm which, given $n,k,X,Y$, computes
+one geodesic in time polynomial in $k$ and $\log n$. The rule needs
+no preprocessing of the graph or advice depending on its order.
+For absolute constants $c,C>0$, simultaneously on all arcs,
+\[
+ \left|\frac{U_e}{N/n}-1\right|\le C e^{-ck},
+ \qquad
+ \left|\frac{W_e}{L}-1\right|\le C e^{-ck},
+ \qquad L=\binom{n-2}{k-1}.
+\]
+There is also a deterministic algorithm polynomial in $N$ for
+constructing a full table with $\max_e W_e\le L+k^2$.
+\end{mainresult}
+
+In particular the local paths give
+\[
+ \beta_1\le 1-\frac{n(n-1)}{k^2b^2(1+Ce^{-ck})}.
+\]
+The global table has upper relative error at most
+$k^2/L\le k^2(2k-1)/4^{k-1}$ by the largest term in row
+$2k-2$ of Pascal's triangle. This follows from elementary
+iterative rounding. The main issue is computing each path
+locally, using only the input for that query.
+
+\begin{lemma}\label{lem:floor}
+For finite demands $q$, let $P_q$ be subsets of a finite arc set
+$E$ with $|P_q|\ge d_q$ for given nonnegative integers $d_q$.
+If $\sum_{q:e\in P_q}|P_q|\le B$ for all $e$, then
+$\sum_q d_q^2\le |E|B$.
+\end{lemma}
+\begin{proof}
+Summing the loads counts each demand $|P_q|$ times with weight
+$|P_q|$.
+\end{proof}
+
+\begin{lemma}\label{lem:moments}
+For positive integers $k,b$ with $n=k+b$, write
+$h_j=\binom kj\binom bj$. Then
+\[
+ \sum_{j=0}^k jh_j=k\binom{n-1}{k},\qquad
+ \sum_{j=0}^k j^2h_j=kb\binom{n-2}{k-1}.
+\]
+\end{lemma}
+\begin{proof}
+Use $j\binom kj=k\binom{k-1}{j-1}$ on the first factor
+and, for the square, the corresponding identity on the second
+factor too. Vandermonde's identity gives both sums.
+\end{proof}
+
+The distance shells have sizes $h_j$. Lemmas~\ref{lem:floor}
+and~\ref{lem:moments} give $\max W_e\ge L$ and
+\[
+ K\ge D=\frac{k^2b^2}{n(n-1)}.
+\]
+For geodesics the average of $W_e$ is $L$ and that of $U_e$ is
+$N/n$. Under uniform random geodesics each arc receives exactly
+these expectations by transitivity. This is the fractional flow
+calculation of \cite[Proposition~4]{DS} and \cite[pp.~14--15 of
+the author's text]{Si}. The shell sum on p.~47 of \cite{DS}
+is the distance second moment. The closed form following it
+uses the squared mean intersection $k^4/n^2$ where the squared
+mean distance $k^2b^2/n^2$ is needed. The variances agree,
+and the distinction vanishes at $n=2k$. In that case
+$1/D=4/k^2-2/k^3$. The lower bound on $K$ persists on averaging
+over distributions of paths.
+
+Exact equality need not hold for integral routes. Equality forces
+geodesics throughout and constant $W_e$ by the sum of squares.
+For $k=2$ and even $n\ge4$, each arc receives one unit from
+distance one and an even load from distance two. But $L=n-2$
+is even.
+
+\section{A global table by rounding}
+
+\subsection*{What published bounds imply}
+The random benchmark in order, even with exponentially small
+relative error, follows for a full path table from the
+degree-bounded matroid theorem of Kir\'aly, Lau and Singh
+\cite[Theorem~1, pp.~704--705 and 709--712]{KLS}.
+Fix $1\le d\le k$. Take as ground set the geodesics for demands
+at distance $d$, partitioned by ordered endpoints. A basis of
+the partition matroid takes one path from each block. For each
+arc use the hyperedge of geodesics containing it. Each path
+occurs in $d$ hyperedges. The uniform fractional choice in each
+block gives a feasible point of the base polytope, with equal
+arc counts by symmetry. Bound each count between the floor
+and ceiling of that common value, and set costs to zero.
+The iterative relaxation in \cite[\S3]{KLS} starts from this
+feasible linear program and preserves feasibility of the residual
+program. It requires no prior integral solution satisfying those
+bounds. Its violation of either integer bound is at most $2d-1$.
+Thus each arc count differs from its fractional value by at most
+$2d$. Summing over distances gives
+\[
+ |U_e-N/n|\le 2\sum_{d=1}^k d,\qquad
+ |W_e-L|\le 2\sum_{d=1}^k d^2.
+\]
+The specialization to geodesics here is immediate from their
+theorem. It does not supply a rule computed from the endpoints
+alone.
+
+The randomized rounding method of Raghavan and Thompson
+\cite{RT} and its derandomization \cite{Ra} give further
+background. Guruswami \cite[Theorem~4.9]{Gu} uses rounding
+for ordinary canonical path congestion.
+
+\subsection*{One-sided weighted control}
+Directly charging possible increases gives a short proof with
+a smaller upper error. This is the floating variables method
+as in \cite[\S5.1]{Ba}, with the upper-bound accounting of
+\cite[Theorem~2]{KLS}. Hong \cite[Lemma~10]{Ho} uses the
+corresponding multiplicity argument for Cayley routing.
+
+\begin{theorem}\label{thm:rounding}
+Let $A$ be a finite nonnegative real matrix with column sums at
+most $T\ge0$. Assign each column $i$ to a block. Suppose positive
+weights $p_i$ on a subset $S$ of the columns sum to one in each
+block. There is a subset $R\subseteq S$ selecting one column per
+block for which
+\[
+ \sum_{i\in R}A_{ei}\le \sum_{i\in S} A_{ei}p_i+T
+ \quad\text{for every row }e.
+\]
+\end{theorem}
+\begin{proof}
+Induct on $|S|$. Let $q$ count the blocks. If $|S|\le q$, all
+weights equal one and $S$ works. Otherwise a row is heavy if
+\[
+ r_e=\sum_{i\in S}A_{ei}(1-p_i)>T.
+\]
+Since $\sum_e r_e\le T(|S|-q)$ there are fewer than $|S|-q$
+heavy rows, including when $T=0$. Choose a nonzero perturbation
+$v$ supported on $S$ preserving all block sums and heavy rows.
+Change sign if necessary and put $u=\max_{i\in S}v_i/p_i>0$.
+The weights $p_i-v_i/u$ are nonnegative with smaller positive
+support. Apply induction there. Heavy rows have the same initial
+weighted sums, and for any other row even selecting all of $S$
+would satisfy the bound.
+\end{proof}
+
+\begin{theorem}\label{thm:paths}
+Suppose each demand has a finite set of candidate paths, represented
+by their arc sets of size at most $k$, with positive weights
+summing to one per demand. One choice per demand gives every arc
+length-weighted load at most its fractional load plus $k^2$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:rounding} with one column per candidate and
+one block per demand. A column for a path of length $d$ has entry
+$d$ at each of its arcs and zero elsewhere. Its sum is $d^2$.
+\end{proof}
+
+This proves the global bound. To implement it in polynomial time
+in $N$, give each diagonal demand the empty path with weight one.
+For each other demand represent the uniform geodesic flow
+by a polynomial list of paths. The directed acyclic graph of
+geodesics admits exact path counts by dynamic programming.
+Compute arc flows by multiplying prefix and suffix counts and
+dividing by the total path count. Repeatedly extract a supported
+source-to-target path with weight the minimum residual flow on
+it. Conservation allows this until exhaustion, and each extraction
+eliminates an arc. Lengths are fixed within a demand. In the
+rounding step an integral kernel vector of polynomial bit length
+is available by minors, with ties settled in label order. A common
+denominator for all weights grows by at most a factor $|v_i|$
+per step, for $i$ attaining the positive maximum. Initial denominators
+divide $(k!)^2$. This gives polynomial bit complexity.
+
+For comparison, B\'erczi, Liu, Reis and Tarnawski
+\cite[Theorem~10]{BLRT} claim a two-sided matroid rounding
+bound giving $2k^2$ here by column sparsity and largest entry.
+A preprint of Cherniavskii, Kupavskii, Moiseev
+and Shekhovtsov \cite[Theorem~7]{CKMS} claims an additive
+$O(\rho_{\max}\sqrt{D_0})$ guarantee for unsplittable flows on
+paths of at most $D_0$ hops, with maximum demand $\rho_{\max}$.
+Taking each demand equal to its distance gives an upper
+error $O(k^{3/2})$ here. Their discrepancy oracle uses the
+deterministic real arithmetic result claimed in
+\cite[Theorem~1.1]{GFL}. This concerns an explicit flow table.
+The local construction below is independent of these preprint
+claims.
+
+\section{Pairing and reconstruction}
+
+Fix a demand $(X,Y)$ at distance $d>0$. The common part stays
+fixed. On the sorted symmetric difference $S=X\diff Y$, of
+size $2d$, the initial color is one on $X\setminus Y$ and zero
+on $Y\setminus X$. The task is to complement this balanced
+coloring by disjoint swaps between opposite colors.
+
+Begin with singleton lists in increasing order. At a stage with
+$m$ active lists, permute them and take consecutive pairs.
+Within each pair the lists have equal length, and each list
+is monochromatic. Process pairs from left to right.
+\begin{itemize}
+\item For opposite colors, swap corresponding entries from
+first to last and discard the pair.
+\item For equal colors, concatenate in the given order and pass
+the resulting list to the next stage.
+\end{itemize}
+Survivors keep their order. They have doubled length, and their
+colors are balanced. The next count is at most $m/2$, so every
+position is swapped exactly once and the route is a geodesic.
+For now fix any schedule in which the permutation is determined
+by the stage number, $m$ and a seed computed from $S$.
+
+\subsection*{An inverse test}
+
+Fix an arc $e$ replacing $a\in W$ by $a'\notin W$ in a current
+set $W$. For a path of length $d$ using $e$, the difference $S$
+must contain $a,a'$ and a further $d-1$ points each inside and
+outside $W$. The common part is $W\setminus S$. The observation
+is the ordered binary string $\Ind_W$ on $S$, with marked one
+$a$ and marked zero $a'$. For each such $S$ there is \emph{at most
+one} ordered demand using $e$, and the following test decides
+its existence.
+
+Apply the scheduled permutation. If the marks are paired
+together, accept. Otherwise continuation requires the marks
+to be both left or both right members of their respective
+pairs. In the left case the siblings of $a,a'$ must have current
+colors $1,0$ respectively. In the right case they must have
+colors $0,1$. Reject on any failure. Retain both marked pairs
+as new marked entries with colors $1,0$, and retain ordinary
+equal pairs with their current color. Delete ordinary opposite
+pairs. Continue on this shorter ordered string. It is balanced,
+since the marks and the removed siblings each use one of each
+color, and the remaining ordinary equal pairs occur equally
+often in each color.
+
+To prove the test, a stage on a string can be viewed as swapping
+ordinary opposite pairs first, then routing on the contracted
+equal pairs. Each swap of contracted entries expands to two
+swaps, left then right. Thus an unmarked pair that was concatenated
+has equal current colors unless observation is between its two
+swaps. In that case it must contain a mark. An unmarked pair
+swapped at the present stage always has opposite current colors.
+Consequently the observation distinguishes these cases exactly.
+
+If the marks are paired, they must be swapped at this stage.
+Concatenating them would place them in the same list for the
+rest of the route. Recover the initial string by undoing all
+earlier opposite pairs. Conversely that string realizes the
+required arc. If the marks are separate, each must survive and
+the observed swap must come from a contracted swap of their
+parents. Its position within the expansion gives precisely the
+sibling rule above. The contracted observation occurs immediately
+before that parent swap. Inductively it has at most one origin.
+Expand each bit of that origin into two copies and restore the
+ordinary opposite pairs in their initial order with both colors
+reversed from observation. This realizes the observations in
+both sibling cases and proves sufficiency and uniqueness.
+
+For instance, with identity orders the string $1100$ gives
+$1100\to0110\to0011$. Before the swap from position two to
+position four, the left siblings already have colors zero and
+one. The parent observation is $10$.
+
+\subsection*{The uniform calculation}
+
+Count both marks with their assigned colors. Write $D_0$ for
+the indicator of a direct pairing and
+$J$ for the indicator that the continuation test succeeds.
+Let $Z$ count ordinary equal pairs and put $M=2+Z$ on all
+permutations. On $J=1$ this is the next count. The target
+continuation probability there is $2/M$.
+
+\begin{lemma}\label{lem:orient}
+Let $l\ge0$ be an integer. Suppose real numbers $p_z$ for
+$z\ge0$ satisfy $p_1=p_{l+1}=p_{l+2}=0$ and
+\[
+ p_z(l-z)(l-z-1)=p_{z+2}(z+2)^2\qquad(0\le z\le l).
+\]
+Then
+\[
+ \sum_{z=0}^l p_z
+ \left(l-z+\frac z2+\frac{(l-z)(l-z-1)}{2(z+2)}\right)
+ =l\sum_{z=0}^l p_z.
+\]
+\end{lemma}
+\begin{proof}
+The last term times $p_z$ is $(z+2)p_{z+2}/2$.
+Shifting the sum cancels the term $-zp_z/2$.
+\end{proof}
+
+For a uniform permutation of $m=2l$ entries, let $p_z$ be the
+law of the total number of equal pairs, marks included. There
+are $z/2$ equal pairs of each color. Switching two mixed pairs
+into equal pairs gives the hypothesis of Lemma~\ref{lem:orient}.
+There are $\binom{l-z}{2}$ forward choices in a matching and
+$2((z+2)/2)^2$ reverse choices.
+
+By symmetry one may choose the marks uniformly among $l^2$
+ordered one-zero choices. Of these, $l-z$ are paired directly.
+The two siblings are opposite precisely in the separate cases
+where both marked pairs are equal or both are mixed. These
+contribute $z^2$ and $(l-z)(l-z-1)$ choices. In either case
+exactly one of the four joint orientations works. The survivor
+counts are respectively $z$ and $z+2$. Multiplying by $2/M$
+and averaging the orientations gives the expression in parentheses
+in the lemma, with zero contribution from the first separate
+case if $z=0$. Hence
+\[
+ \E_{\rm unif}(D_0+2J/M)=1/l=2/m.
+\]
+This includes $m=2$. Furthermore, given continuation and $M$,
+permuting whole pairs preserves those conditions. The surviving
+marked color string is uniform among balanced strings with the
+specified marks, since the order of the surviving pairs is uniform.
+Induction therefore gives acceptance probability exactly $2/m$
+if only the first order is uniform and all subsequent orders
+are left unchanged.
+
+\section{Short walks on permutation orbits}
+
+The schedule will use fresh independent bits from a seed of
+length at most $\eta k$ for any sufficiently small fixed $\eta>0$.
+Section~\ref{sec:bits} supplies them from $S$ in the sense needed
+for averaging over a given arc. This section analyzes a genuinely
+uniform seed.
+
+Use the explicit bounded-degree symmetric group expanders of
+Kassabov \cite[Theorem~3 and \S4 of the preprint]{Ka}. Their use
+for approximate permutation uniformity is discussed in
+\cite[\S1]{AL}. Include inverses and pad with identities to a
+fixed power-of-two list with at least half its entries identities.
+Each step uses a fixed number of bits. For bounded exceptional
+orders one can take a cycle and a transposition with the same
+symmetrization and padding. There is an absolute $\rho<1$ such
+that the averaging operator contracts the mean-zero subspace
+in Euclidean norm by a factor at most $\rho$. Indeed the uniform
+Kazhdan constant bounds from below the maximum displacement of
+a unit vector orthogonal to constants. Its mean squared displacement
+is bounded below by a positive constant, which gives the bound on
+the top of the nonconstant spectrum. Laziness makes the spectrum
+nonnegative. The contraction holds on every transitive orbit by
+pulling functions back to the group, where every fiber has equal
+size.
+
+\begin{lemma}\label{lem:orbit}
+On a finite set $H$ let $|v_0(i)|\le1$ and
+$\sum_i v_{j+1}(i)^2\le\rho^2\sum_i v_j(i)^2$. Then
+$v_j(i)^2\le(\rho^2)^j|H|$.
+\end{lemma}
+\begin{proof}
+Iterate the sum bound and keep the indicated summand.
+\end{proof}
+
+Take $v_0$ to be a $[0,1]$-valued observable centered at its
+uniform mean. Thus the error of its expectation after $h$ steps
+is at most $\rho^h\sqrt{|H|}$ from any start. For a condition
+specifying colors on $s$ slots of a word of length $m$ over the
+alphabet of ordinary and marked colors, move the condition by
+the inverse walk against the fixed input word. The inverse walk
+has the same distribution. There are at most $\binom ms4^s$
+conditions in the orbit, since the set of slots and the color
+at each one determine the condition. For a general $[-1,1]$-valued
+function of these slots decompose it into at most $4^s$ such
+indicators with coefficients bounded by one. Using ordered
+$s$-tuples in place of colored sets would lose the needed
+estimate for $s$ proportional to $m$.
+
+\subsection*{Local tests}
+
+Let a finite sample space carry arrays $\sigma(\omega)$ with
+coordinates in an arbitrary set. A basic test of width $d$
+depends on a fixed set of at most $d$ coordinates and has
+absolute value at most one. Say that a function has cost $a$
+at width $d$ if it can be written as a finite linear combination
+of such tests with sum of absolute coefficients $a$. The zero
+function can absorb surplus cost. For weights $p$ write
+$\E_p f=\sum_\omega p_\omega f(\omega)$.
+
+\begin{lemma}\label{lem:product}
+The product of functions of costs $b,c$ at widths $d,e$ has
+cost $bc$ at width $d+e$.
+\end{lemma}
+\begin{proof}
+Distribute and take unions of coordinate sets.
+\end{proof}
+
+\begin{lemma}\label{lem:transfer}
+If $|\E_q f-\E_p f|\le\epsilon$ on every basic test of width
+$s$, the bound is $b\epsilon$ on every function of cost $b$
+at width $d\le s$.
+\end{lemma}
+\begin{proof}
+Use linearity and the triangle inequality.
+\end{proof}
+
+\begin{theorem}\label{thm:comparison}
+Let $m>0$, $0\le J\le1$, $M\ge2$ and $x=1-4M/m$. Suppose
+$D_0,J,x$ have costs $a,b_0,c$ at widths $4,4,2$, respectively.
+For $t\ge0$ integral, suppose nonnegative weights $p,q$ give
+expectations differing by at most $\epsilon$ in absolute value
+on every basic test of width $4t+4$. Put $F=D_0+2J/M$.
+Then
+\[
+ |\E_q F-\E_p F|
+ \le\left(a+\frac{8b_0}m\sum_{i=0}^{2t-1}c^i+c^{2t}\right)
+       \epsilon+\E_p x^{2t}.
+\]
+\end{theorem}
+\begin{proof}
+Use the finite identity
+\[
+ F=D_0+\frac8m J\sum_{i=0}^{2t-1} x^i
+     + \frac{2J}{M}x^{2t}.
+\]
+Lemma~\ref{lem:product} bounds the cost of the polynomial part
+by the first two terms of the parenthesis and that of $x^{2t}$
+by $c^{2t}$, all within the given width. Apply
+Lemma~\ref{lem:transfer}. The remainder lies between zero and
+$x^{2t}$, so the difference of its expectations is bounded in
+absolute value by the larger even moment. This requires no
+restriction on $|x|$.
+\end{proof}
+
+\begin{lemma}\label{lem:propagate}
+For a probability law $p$, let $0\le J\le1$ and
+$|\E_p(D_0+2J/M)-y|\le\epsilon$. For $\alpha\ge0$ suppose
+$|f-2/M|\le\alpha$ wherever $J\ne0$. Then
+$|\E_p(D_0+Jf)-y|\le\alpha+\epsilon$.
+Here division by zero, if present, has value zero.
+\end{lemma}
+\begin{proof}
+The replacement changes the integrand by at most $\alpha$.
+\end{proof}
+
+\subsection*{Choosing the schedule}
+
+Fix a sufficiently small positive rational square $\delta$.
+For $m>\delta k$ take $h=\lceil\delta k\rceil$ steps on the
+symmetric group of the active entries, starting from the
+identity at each such stage. At the first stage with
+$m\le\delta k$ take $\lceil\sqrt\delta\, k\rceil$ steps, then
+leave the order unchanged in all remaining stages.
+Use disjoint blocks of bits for these walks. The number of
+large stages is at most $\lceil\log_2(2/\delta)\rceil$, so the
+total number $B$ of bits reserved satisfies
+\[
+ B=O\big((\delta k+1)\log(2/\delta)+\sqrt\delta\, k+1\big).
+\]
+In particular $B\le\eta k$ for $\delta$ small enough and $k$
+sufficiently large.
+
+For the final shuffle the entire remaining test is a function
+of the marked color string. The orbit has size at most $4^m$.
+The uniform calculation and Lemma~\ref{lem:orbit} give error
+at most $\rho^{\lceil\sqrt\delta\, k\rceil}2^{\delta k}$ from
+$2/m$, exponentially small in $k$.
+
+At each large stage put $t=\lfloor\delta^2 k\rfloor$. Consider
+the uniform law $p$ and the walk law $q$ on permutations, with
+$\sigma$ the resulting marked coloring. The direct event
+and $J$ each have cost $O(m^2)$ at width four by specifying
+the positions of the two marks and, where necessary, the
+colors of their siblings. The event for each summand of $Z$
+is a basic test at width two. Thus
+$x=1-4(2+Z)/m$ has cost at most $|1-8/m|+2\le5$.
+For $s\le4t+4$ and large $k$, the estimate on colored conditions
+gives
+\[
+ \epsilon\le
+ \rho^{\lceil\delta k\rceil}
+ \max_{0\le s\le4t+4}4^s\left(\binom ms4^s\right)^{1/2}
+ \le \rho^{\delta k}
+     \exp\big(O(\delta^2 k\log(1/\delta))\big),
+\]
+using $m\le2k$ and $\binom ms\le(em/s)^s$ for $s>0$.
+Even after multiplying by the coefficient in
+Theorem~\ref{thm:comparison} this is exponentially small for
+sufficiently small fixed $\delta$.
+
+For the even moment, let $Z_*$ count all equal pairs. Its mean
+under $p$ is $m(m-2)/(4(m-1))$ by exposing each pair, and
+$|M-Z_*|\le2$. Reveal the permutation one entry at a time.
+Transposing two entries changes $Z_*$ by at most two. Given
+the past, the completions for different choices of the next entry
+are coupled by such a transposition. Hence the conditional
+expectation martingale has increments bounded in absolute value
+by two. A centered increment has conditional exponential moment
+at parameter $\lambda$ at most $\cosh(2\lambda)\le e^{2\lambda^2}$
+by convexity. Multiplication and optimization give
+\[
+ \Prb_p\big(|Z_*-\E_p Z_*|\ge u\big)\le2e^{-u^2/(8m)}.
+\]
+Integration against $2t u^{2t-1}$ gives moment at most
+$2(8m)^t t!$ for $t\ge1$. The bounded shift therefore yields
+$\E_p x^{2t}\le(C_0 t/m)^t$ for an absolute $C_0$.
+Since $t/m\le\delta$, this too is exponentially small.
+
+Combining the comparison and the uniform calculation bounds
+the error in the one-stage score. Conditional on continuation,
+the parent observation is a valid balanced input, and unused
+bits remain independent. Lemma~\ref{lem:propagate} applied
+backwards adds only a bounded number of exponentially small
+errors. For every input string with its two marks and a uniform
+seed, the acceptance probability is consequently
+$2/m+O(e^{-c_1 k})$ at the start of the schedule, with $c_1>0$.
+
+\section{Supplying the bits from the endpoints}\label{sec:bits}
+
+The schedule needs a short string of fair bits in an average
+over possible differences $S$. The following elementary identity
+describes the required uniformity.
+
+\begin{lemma}\label{lem:extract}
+Suppose a finite set $\Omega$ carries data $C(w)$ and seeds
+$r(w)$ in a finite additive group $G$. If for each $g\in G$
+a permutation of $\Omega$ preserves $C$ and takes $r$ to
+$r+g$, then for every real function $f$ on data and seeds,
+\[
+ |G|\sum_{w\in\Omega} f(C(w),r(w))
+ = \sum_{w\in\Omega}\sum_{g\in G} f(C(w),g).
+\]
+\end{lemma}
+\begin{proof}
+Reindex by the given permutations, sum over $g$, and use
+that translation permutes $G$.
+\end{proof}
+
+\subsection*{A fixed binary matrix}
+
+Use a binary matrix with $B$ rows and period $P$, meaning that
+its $P$ columns $c_j$ repeat cyclically. We need
+$P=\Theta(k)$, $P\le k/32$, and at least $P/8$ nonzero entries
+in every nonzero combination of rows. Here and below $k$ is
+sufficiently large.
+
+For completeness, take the largest $s\ge1$ with $64s2^s\le k/32$,
+and put $q=2^s$, $P=64sq$. The product $sq$ is bounded below
+by an absolute positive multiple of $k$ by maximality. Pack the
+$B$ bits of a row combination into the coefficients of a polynomial
+of degree less than $q/2$ over the field with $q$ elements, padding
+by zeros. This is possible when $\eta$ is small enough.
+Evaluate at all field elements. Each resulting symbol, viewed
+as $s$ bits, is encoded by a binary linear map into $64s$ bits
+in which every nonzero input gives weight at least $16s$. A
+nonzero polynomial has fewer than $q/2$ zeros, giving the
+required weight. This entire encoding is linear over the binary
+field and so specifies the matrix by its values on basis vectors.
+
+To construct the inner map, uniform independent columns give
+each nonzero input probability at most $e^{-8s}$ of falling
+below the weight threshold, by the fair-bit exponential moment
+bound. The expected number of failures is less than one.
+Choose successive columns to minimize this conditional expectation,
+breaking ties lexicographically. Enumerate the $2^s$ possible
+columns and all nonzero inputs, using exact binomial tails for
+the remaining bits. This takes polynomial time in $k$. A field
+representation is obtained by testing monic binary polynomials
+of degree $s$ for irreducibility by trial division, also polynomial
+in $k$.
+
+\subsection*{The local bit rule}
+
+Divide $[n]$ into consecutive groups of four and ignore the
+final incomplete group. For the membership bits of $S$ in group
+$j$, define $f_j=0$ unless exactly one of the first three bits
+is set. If its position is first, second or third, put $f_j$
+equal to zero, one or the fourth bit respectively. Use the seed
+\[
+ r(S)=\sum_j f_j c_j\qquad\text{over the binary field}.
+\]
+The rule is independent of the arc that will be tested.
+
+For a fixed arc $e$ and distance $d$, draw $S$ uniformly from
+the
+\[
+ N_d=\binom{k-1}{d-1}\binom{b-1}{d-1}
+\]
+eligible choices found by the inverse test. The observed data
+$C(S)$ consist of the ordered membership string of $W$ on $S$
+and the positions of $a,a'$. The test uses only these data and
+$r(S)$. Call $d$ central if
+\[
+ d\ge k/8,\qquad
+ \text{and, when }n\le256k,\quad k-d\ge k/2048.
+\]
+We show that outside an exceptional fraction $O(e^{-c_2 k})$
+of the choices at any central distance, Lemma~\ref{lem:extract}
+applies.
+
+Always include the marks. Select each other label independently,
+with probabilities $(d-1)/(k-1)$ and $(d-1)/(b-1)$ inside
+and outside $W$, respectively. Condition on the exact counts
+$d-1$ of each. This gives the desired law and costs a factor
+$O(k^2)$ in probability bounds. Indeed the integer mean of a
+binomial is a mode by successive ratios and at least half the
+mass is on $\{0,\ldots,2k\}$ by Markov's inequality. A
+deterministic count presents no difficulty.
+
+For the proof, ignore groups containing a mark. In every other
+group choose two positions in the first three with the same
+membership in $W$. In a group disjoint from $W$ choose the
+first two. Fix a value of the fourth bit so that selecting
+only one of the chosen positions among the first three makes
+$f_j$ differ between the two choices. The value zero works
+except for the first and third positions, where one works.
+A group is switchable if the fourth bit has this value and
+the first three have just one selection in the chosen pair.
+Switching to the other choice preserves the counts, the
+switchable groups and $C(S)$, and adds $c_j$ to the seed.
+Indeed only a single selected position moves within that group,
+and it keeps its color.
+
+For $n\le256k$, at central distances both selector probabilities
+are bounded away from zero and one by absolute constants. Every
+eligible group is switchable with probability at least a constant.
+For $n>256k$ use only groups disjoint from $W$ and avoiding
+the marks. Their switchability probability is at least an
+absolute positive multiple of $k/n$, since the fourth bit is
+required to be zero. In either case the events for disjoint
+groups are independent before conditioning.
+
+For each nonzero linear functional on the seed, at least $n/64$
+usable groups have columns on which it is nonzero. Indeed
+the complete periods cover at least $\lfloor n/4\rfloor-P$
+groups, with a fraction at least $1/8$ in their support.
+Discard at most two marked groups and, only when $n>256k$,
+at most $k$ groups touching $W$. The asserted bound follows
+for large $k$. Thus the chance of missing all such columns
+among switchable groups is at most $e^{-c_3 k}$ for some absolute
+$c_3>0$. Take $\eta$ small enough that $2^B e^{-c_3 k}$ is
+still exponentially small. After conditioning, except for the
+stated exceptional fraction the switchable columns span the
+seed space.
+
+On the good set, partition into orbits of the allowed switches.
+The same columns are available throughout each orbit. To translate
+by a specified seed vector, choose on each orbit a fixed subset
+of the switches summing to that vector. This is a permutation
+preserving the data. Lemma~\ref{lem:extract}, with $f$ the
+inverse test, supplies exactly the average over uniform seeds
+there. Since the inverse test counts actual routes, for every arc
+the number $R_{e,d}$ of paths of length $d$ using it satisfies
+\[
+ R_{e,d}=N_d\big(1/d+O(e^{-c_4 k})\big)
+ \quad\text{for central }d,\qquad
+ 0\le R_{e,d}\le N_d\quad\text{for all }d.
+\]
+
+\subsection*{Summing distances}
+
+\begin{lemma}\label{lem:aggregate}
+For finite families $u_i\ge0,v_i\in\R$ and a subset $A$ of
+indices suppose $\sum_{i\notin A}u_i\le\lambda\sum_i u_i$.
+If $|v_i-u_i|$ is at most $\epsilon u_i$ on $A$ and at most
+$B_0u_i$ elsewhere, with $\epsilon,B_0\ge0$, then
+\[
+ \left|\sum_i v_i-\sum_i u_i\right|
+ \le(\epsilon+B_0\lambda)\sum_i u_i .
+\]
+\end{lemma}
+\begin{proof}
+Apply the triangle inequality and sum separately on $A$ and its
+complement.
+\end{proof}
+
+Vandermonde gives $\sum_d N_d=L$.
+Also $N_d=d^2 h_d/(kb)$, so $\sum_d N_d/d=N/n$.
+The noncentral mass is exponentially small relative to $L$, by
+\[
+ \frac{N_{d+1}}{N_d}=\frac{(k-d)(b-d)}{d^2}.
+\]
+This ratio is at least nine up to $k/4$. When $n\le256k$
+it is less than one half from $(1-1/1024)k$ onwards. Each tail
+is separated by a positive multiple of $k$ from the corresponding
+comparison point, allowing integer rounding. Reweighting by
+$1/d$ loses at most a factor $k$. Apply Lemma~\ref{lem:aggregate}
+to $u_d=N_d,v_d=dR_{e,d}$, and then to $u_d=N_d/d,v_d=R_{e,d}$.
+In both cases the central relative error is at most
+$O(k e^{-c_4 k})$ and the other relative error is at most $k$.
+This proves the asserted error bounds.
+
+Fix the rational constants in order, first $\eta$ from the code
+capacity and the union bound, then $\delta$ from the walk and
+seed bounds. They are independent of all inputs. If the matrix
+or seed does not fit for a bounded value of $k$, use identity
+orders throughout. The inverse bound $R_{e,d}\le N_d$ absorbs
+these cases by enlarging $C$. The explicit permutations in
+\cite{Ka} have polynomial construction time in $m$ (see also
+\cite[\S1]{AL}). The code and walks thus cost polynomial time
+in $k$. Only groups meeting $S$ can give nonzero $f_j$, and
+periodic column indices are computable from binary labels.
+Including sorting, the time is polynomial in $k$ and $\log n$.
+This completes the proof of the main theorem.\hfill$\square$
+
+\section{The exact gap on the distance chain}\label{sec:radial}
+
+Fix a root $k$-set and record the distance $j$ from it.
+The transition probabilities to $j+1$ and $j-1$ are
+$(k-j)(b-j)/(kb)$ and $j^2/(kb)$, respectively. The rest
+is a holding probability. The stationary law is $\pi_j=h_j/N$.
+Write $\mu=kb/n$ for its mean and $g=n/(kb)$.
+
+\begin{lemma}\label{lem:drift}
+For real $k,b,j$ with $kb(k+b)\ne0$,
+\[
+ \frac{(k-j)(b-j)-j^2}{kb}
+   =\frac{k+b}{kb}\left(\frac{kb}{k+b}-j\right).
+\]
+\end{lemma}
+\begin{proof}
+Expand the numerator.
+\end{proof}
+
+\begin{theorem}\label{thm:radial}
+Let $\pi,f$ be real functions on a finite set and let $P$ be
+a real matrix on that set. Suppose
+$\sum_i\pi_i=1$, $\sum_i\pi_i f_i=\mu$,
+$\pi_i P_{ij}=\pi_j P_{ji}$ and
+\[
+ \sum_j P_{ij}(f_j-f_i)=g(\mu-f_i).
+\]
+If $f_j-f_i=1$ whenever $i\in A$, $j\notin A$ and
+$P_{ij}\ne0$, then
+\[
+ \sum_{i\in A,j\notin A}\pi_iP_{ij}
+   =g\sum_{i\in A,j\notin A}\pi_i\pi_j(f_j-f_i).
+\]
+\end{theorem}
+\begin{proof}
+Multiply the drift by $\pi_i$ and sum over $A$. Internal
+terms cancel by symmetry on the left. On the right substitute
+$\mu-f_i=\sum_j\pi_j(f_j-f_i)$ and cancel the internal terms
+again.
+\end{proof}
+
+Apply the theorem with $f_i=i$ and $A=\{0,\ldots,j\}$ for
+$j<k$, using Lemma~\ref{lem:drift}. The left side is the
+capacity of the single forward arc across the cut. The sum on
+the right before multiplication by $g$ is its path load for
+the unique line paths, with endpoint weights $\pi_i\pi_l$ and
+length $l-i$ for $i\le j<l$. Reverse arcs give the same ratios.
+Thus the path estimate $K$ of \cite[p.~38]{DS} on this chain
+is $1/g$. The nonconstant function $i-\mu$ has eigenvalue
+$1-g$, so the bound is exact.
+
+Radial eigenfunctions lift to the graph. Conversely, given an
+eigenfunction on the graph, choose a root at which it is nonzero
+and average over permutations stabilizing the root. The average
+still has that value at the root and is constant on distance
+shells, because the stabilizer is transitive on each shell.
+It is an eigenfunction of the distance chain, which is the
+same for every root. Hence the gap $g$ applies to the full walk,
+in agreement with the known spectrum \cite{DSh}. This argument
+uses eigenvalues in decreasing algebraic order, including when
+$k=b=1$.
+
+\subsection*{Formal scope}
+The Lean project covers the numbered finite results. In
+particular it proves the selection bound, the analytic
+comparison for prescribed local mixing, the seed averaging
+identity under data-preserving translations and the cut identity
+under affine drift. The geodesic flow representation, recursive
+inverse, counting interpretation of the orientation identity,
+expander and concentration bounds, seed construction, asymptotic
+estimates, running times and spectral application are manuscript
+arguments. Finite checks compare the inverse with forward paths,
+the distribution of marked survivors with uniformity, and
+the load and drift identities with direct counts.
+
+\begin{thebibliography}{99}
+\bibitem{AL}
+N. Alon and S. Lovett,
+\emph{Almost $k$-wise vs.\ $k$-wise independent permutations,
+and uniformity for general group actions},
+Theory Comput. \textbf{9} (2013), 559--577,
+\doi{10.4086/toc.2013.v009a015}.
+
+\bibitem{Ba}
+N. Bansal,
+\emph{On a generalization of iterated and randomized rounding},
+Proc. 51st Annual ACM Sympos. Theory Comput. (2019),
+\ax{1811.01597}.
+
+\bibitem{BLRT}
+K. B\'erczi, S. Liu, V. Reis and J. Tarnawski,
+\emph{Weighted equitability and matroid-constrained discrepancy},
+preprint (2026), \ax{2608.13983}.
+
+\bibitem{CKMS}
+M. Cherniavskii, A. Kupavskii, S. Moiseev and A. Shekhovtsov,
+\emph{Approximation algorithms via discrepancy with hard
+constraints}, preprint (2026), \ax{2610.16079}.
+
+\bibitem{DSh}
+P. Diaconis and M. Shahshahani,
+\emph{Time to reach stationarity in the Bernoulli--Laplace
+diffusion model}, SIAM J. Math. Anal. \textbf{18} (1987),
+208--218, \doi{10.1137/0518016}.
+
+\bibitem{DS}
+P. Diaconis and D. Stroock, \emph{Geometric bounds for
+eigenvalues of Markov chains}, Ann. Appl. Probab.
+\textbf{1} (1991), 36--61, \doi{10.1214/aoap/1177005980}.
+
+\bibitem{GFL}
+S. Guo, E. X. Fang and J. Lu, \emph{Vector balancing in
+polynomial time}, preprint (2026), \ax{2609.23540}.
+
+\bibitem{Gu}
+V. Guruswami,
+\emph{Rapidly mixing Markov chains: A comparison of techniques
+(a survey)}, manuscript (2000), \ax{1603.01512}.
+
+\bibitem{Ho}
+C. M. Hong,
+\emph{Online repair and congestion in Cayley networks},
+preprint (2026), \doi{10.5281/zenodo.25606649}.
+
+\bibitem{Ka}
+M. Kassabov, \emph{Symmetric groups and expander graphs},
+Invent. Math. \textbf{170} (2007), 327--354,
+\doi{10.1007/s00222-007-0065-y}, \ax{math/0505624}.
+
+\bibitem{KLS}
+T. Kir\'aly, L. C. Lau and M. Singh,
+\emph{Degree bounded matroids and submodular flows},
+Combinatorica \textbf{32} (2012), 703--720,
+\doi{10.1007/s00493-012-2760-6}.
+
+\bibitem{Ra}
+P. Raghavan, \emph{Probabilistic construction of deterministic
+algorithms: Approximating packing integer programs},
+J. Comput. System Sci. \textbf{37} (1988), 130--143,
+\doi{10.1016/0022-0000(88)90003-7}.
+
+\bibitem{RT}
+P. Raghavan and C. D. Thompson, \emph{Randomized rounding:
+A technique for provably good algorithms and algorithmic
+proofs}, Combinatorica \textbf{7} (1987), 365--374,
+\doi{10.1007/BF02579324}.
+
+\bibitem{Si}
+A. Sinclair, \emph{Improved bounds for mixing rates of Markov
+chains and multicommodity flow}, Combin. Probab. Comput.
+\textbf{1} (1992), 351--370,
+\doi{10.1017/S0963548300000390}.
+\href{https://people.eecs.berkeley.edu/~sinclair/flow.pdf}
+{Author's text}.
+
+\end{thebibliography}
+\end{document}
