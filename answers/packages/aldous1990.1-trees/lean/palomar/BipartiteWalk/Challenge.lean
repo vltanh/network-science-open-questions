@@ -158,6 +158,28 @@ def words (c : V → Bool) (r : V) : Finset (List V × List V) :=
 def trees (c : V → Bool) (r : V) : Finset (V → V) :=
   univ.filter fun p ↦ Forest c {r} p
 
+/-- Legal discoveries ending at a specified marked continuation. -/
+def Legal (c : V → Bool) (s : Finset V) (x : V) : List (Step V) → State V → Prop
+  | [], f => f ∈ decorated c s x
+  | e :: l, f => e ∈ moves c s x ∧ Legal c (insert e.2.2 s) e.2.2 l f
+
+def slots (c : V → Bool) (s : Finset V) (x : V) : List (Step V) → ℕ
+  | [] => 1
+  | e :: l => #(spare c s x e.1) * slots c (insert e.2.2 s) e.2.2 l
+
+def rebuild : List (Step V) → (V → V) → V → V
+  | [], p => p
+  | e :: l, p => Function.update (rebuild l p) e.2.2 e.2.1
+
+/-- Count all input tickets following a transcript, with an initial weight per state. -/
+def flow (c : V → Bool) (s : Finset V) (x : V) (w : State V → ℕ) :
+    List (Step V) → State V → ℕ
+  | [], f => w f
+  | e :: l, f =>
+    flow c (insert e.2.2 s) e.2.2
+      (fun g ↦ ∑ t ∈ (inputs c s x).filter
+        (fun t ↦ (advance c s x t).1 = e ∧ (advance c s x t).2.1 = g), w t.1) l f
+
 end BipartiteWalk
 
 open BipartiteWalk
@@ -216,5 +238,10 @@ theorem firstStep (m n i j a b d : ℚ) (hn : 0 < n) (h : i*j < m*n) :
     let D := m*n - i*j
     (n*a = n-j ∧ m*n*b = i*j*(a+b) ∧ m*n*d = j*(m-i) + i*j*d) ↔
     (a = (n-j)*D/(n*D) ∧ b = i*j*(n-j)/(n*D) ∧ d = j*n*(m-i)/(n*D) ∧ a+b+d = 1) := by sorry
+
+theorem transcript {V : Type} [LinearOrder V] [Fintype V] {c : V → Bool}
+    {s : Finset V} {x : V} (hx : x ∈ s)
+    {l : List (Step V)} {f : State V} (h : Legal c s x l f) (w : (V → V) → ℕ) :
+    flow c s x (fun g ↦ w g.1) l f = slots c s x l * w (rebuild l f.1) := by sorry
 
 end BipartiteWalkChallenge
