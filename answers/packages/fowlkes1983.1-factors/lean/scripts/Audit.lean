@@ -6,11 +6,14 @@ module
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all CutFactors.Defs
+import all CutFactors.Envelope
 import all CutFactors.Greedy
+import all CutFactors.Height
 import all CutFactors.Loss
 import all CutFactors.Profile
 import all CutFactors.Sharp
 import all CutFactors.Solution
+import all CutFactors.Weights
 
 open Lean Elab Command
 
@@ -19,12 +22,18 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("thm:profile", ``CutFactors.profile_bound),
-   ("thm:split", ``CutFactors.split_score),
-   ("lem:step", ``CutFactors.profile_step),
-   ("lem:exist", ``CutFactors.greedy_exists),
-   ("thm:greedy", ``CutFactors.greedy_bound),
-   ("thm:sharp", ``CutFactors.sharp)]
+  [("Theorem 1", ``CutFactors.profile_bound),
+   ("Theorem 2", ``CutFactors.split_score),
+   ("Lemma 3", ``CutFactors.profile_step),
+   ("Lemma 4", ``CutFactors.greedy_exists),
+   ("Theorem 5", ``CutFactors.greedy_bound),
+   ("Theorem 6", ``CutFactors.sharp),
+   ("Lemma 7", ``CutFactors.weight_add),
+   ("Lemma 8", ``CutFactors.weight_total),
+   ("Theorem 9", ``CutFactors.envelope_bound),
+   ("Lemma 10", ``CutFactors.height_loss),
+   ("Theorem 11", ``CutFactors.greedy_envelope),
+   ("Theorem 12", ``CutFactors.envelope_sharp)]
 
 meta def solutionResults : List Name :=
   [``CutFactorsChallenge.profile_bound,
@@ -32,7 +41,13 @@ meta def solutionResults : List Name :=
    ``CutFactorsChallenge.profile_step,
    ``CutFactorsChallenge.greedy_exists,
    ``CutFactorsChallenge.greedy_bound,
-   ``CutFactorsChallenge.sharp]
+   ``CutFactorsChallenge.sharp,
+   ``CutFactorsChallenge.weight_add,
+   ``CutFactorsChallenge.weight_total,
+   ``CutFactorsChallenge.envelope_bound,
+   ``CutFactorsChallenge.height_loss,
+   ``CutFactorsChallenge.greedy_envelope,
+   ``CutFactorsChallenge.envelope_sharp]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

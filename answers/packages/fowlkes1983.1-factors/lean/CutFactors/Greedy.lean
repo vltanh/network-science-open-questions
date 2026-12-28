@@ -55,7 +55,7 @@ private theorem pair_add (x a : ℕ) : pair x + pair a ≤ pair (x + a) := by
   rw [add_mul]
   exact Nat.add_le_add (Nat.mul_le_mul_left x (by omega)) (Nat.mul_le_mul_left a (by omega))
 
-private theorem gain (M : I → J → ℕ) (i : I) (j : J) (a : ℕ) :
+theorem gain (M : I → J → ℕ) (i : I) (j : J) (a : ℕ) :
     score M + pair a ≤ score (put M i j a) := by
   have e : ∑ x, ∑ y, (pair (M x y) + if x = i then (if y = j then pair a else 0) else 0)
       = score M + pair a := by

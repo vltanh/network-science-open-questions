@@ -1,6 +1,6 @@
 module
 
-public import CutFactors.Sharp
+public import CutFactors.Envelope
 
 public section
 open Finset
@@ -43,5 +43,32 @@ theorem sharp :
       score M = 2 ∧ profile 4 ![2,2] ![3,1] = 3 ∧
       ∀ A : Fin 2 → Fin 2 → ℕ, row A = ![2,2] → col A = ![3,1] → score A ≤ 2 := by
   exact CutFactors.sharp
+
+theorem weight_add (t x y : ℕ) :
+    0 ≤ weight t x ∧ weight t x + weight t y ≤ weight t (x + y) := by
+  exact CutFactors.weight_add t x y
+
+theorem weight_total (x N : ℕ) (h : x - 1 ≤ N) :
+    ∑ t ∈ range N, weight t x = 3 * (pair x : ℤ) := by
+  exact CutFactors.weight_total x N h
+
+theorem envelope_bound {I J : Type} [Fintype I] [Fintype J]
+    (M : I → J → ℕ) (N : ℕ) (h : ∀ i, row M i ≤ N) :
+    3 * (score M : ℤ) ≤ envelope N (row M) (col M) := by
+  exact CutFactors.envelope_bound M N h
+
+theorem height_loss (a d : ℕ) :
+    height a (a+d) - height a d ≤ 4 * (pair a : ℤ) := by
+  exact CutFactors.height_loss a d
+
+theorem greedy_envelope {I J : Type} [Fintype I] [Fintype J]
+    (N : ℕ) {p : I → ℕ} {q : J → ℕ} {M : I → J → ℕ} (h : Greedy p q M)
+    (hp : ∀ i, p i ≤ N) : envelope N p q ≤ 4 * (score M : ℤ) := by
+  exact CutFactors.greedy_envelope N h hp
+
+theorem envelope_sharp :
+    envelope 4 ![2,2] ![3,1] = 8 ∧
+      ∀ A : Fin 2 → Fin 2 → ℕ, row A = ![2,2] → col A = ![3,1] → score A ≤ 2 := by
+  exact CutFactors.envelope_sharp
 
 end CutFactorsChallenge

@@ -1,0 +1,522 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.08in,vmargin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{RGB}{16,52,80}
+\definecolor{teal}{RGB}{0,101,94}
+\linespread{1.015}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Cut shape and leaf labels in the Fowlkes and Mallows score}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{teal}#1}\quad}
+\newcommand{\one}{\mathbf1}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\begin{document}
+\noindent{\small\sffamily\color{teal}FORMAL NETWORK SCIENCE\hfill RESEARCH DRAFT}\par
+\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}\noindent{\Large\bfseries\color{ink}
+Cut shape and leaf labels in the Fowlkes and Mallows score\par}
+\vspace{9pt}
+\noindent
+A fixed cut sees the sizes of the clusters and the placement of
+the leaves in them. There is a fast factorization of its similarity
+into a term for the sizes and a term for the labeling. Both terms
+lie in $[0,1]$. The first lies between the maximum similarity over
+leaf relabelings and $4/3$ times that maximum. This factor is sharp.
+Finding the exact maximum is strongly NP-hard even with one cut
+uniform and the other arbitrarily close to uniform.
+
+\head{What can be separated?}
+Cut each of two dendrograms on $n$ common leaves into $k$ clusters.
+Let $M=(m_{ij})$ count intersections, with row sums $p$ and column
+sums $q$. Write
+\[
+ f(x)=x(x-1),\qquad T=\sum_{ij} f(m_{ij}),\quad
+ P=\sum_i f(p_i),\quad Q=\sum_j f(q_j),\quad D=\sqrt{PQ}.
+\]
+These are ordered pair counts. Fowlkes and Mallows
+\cite[§2, p.~554]{FM} ask how to separate topology and labeling
+in $B_k=T/D$. They suggest the maximum $B'_k$ over relabelings
+as the topology factor. Every nonnegative integer table with the
+given margins occurs. Allocate the leaves of each row in groups
+of the specified cell sizes and map them bijectively to slots in
+the respective columns. Thus $B'_k=M^*/D$, where $M^*$ is the
+maximum of $T$ over those tables. This optimization is separate
+at each cut. Only the unlabeled partition at the specified cut affects its value. Any prescribed positive sizes are possible
+in a binary dendrogram by completing all within-block merges first.
+
+\topic{Exact product.}
+For an upper bound $Z$ on $M^*$ depending only on the sizes,
+use
+\[
+       B_k=\underbrace{Z/D}_{\text{cut shape}}\,
+           \underbrace{T/Z}_{\text{labeling at this cut}} .
+\]
+Take $1\le k<n$, so $P,Q>0$. The all-singleton normalization is
+undefined. We give a choice $Z$ with
+\[
+        T\le M^*\le Z\le\min(P,Q),\qquad
+        \tfrac34 Z\le G\le M^*,
+\]
+where $G$ is the value of an explicit greedy relabeling. The
+second factor ranks labelings exactly at fixed sizes. It can be
+less than one even at a globally optimal labeling. Requiring that
+it always attain one would force $Z=M^*$.
+
+\newpage
+\head{The profile bound}
+For integer thresholds $t\ge2$ write
+\[
+    A_t(p)=\sum_{i:p_i\ge t} p_i,\qquad
+    U=\sum_{t\ge2}\min\{A_t(p),A_t(q)\}.
+\]
+In a sorted list repeat each size $p_i$ exactly $p_i$ times.
+Do likewise for $q$. At each rank take the smaller size and
+subtract one. The sum is $U$, by counting contributions at each
+threshold in the nested initial segments of the decreasing lists.
+This is the relational bound of Messatfa
+\cite[§§1.3.2–1.3.3]{Me} less the diagonal $n$.
+
+One can interpret $U$ by matching leaves as anchors. A leaf in
+a block of size $x$ can have at most $\min(x,y)-1$ common
+companions with a matched leaf in a block of size $y$. If the
+other leaves may be matched afresh at each anchor this is attainable.
+No matching of anchors puts more than $\min(A_t(p),A_t(q))$ pairs
+above any threshold. Sorted matching attains all these limits.
+The relaxation drops the requirement that companion matches agree
+between anchors.
+
+\begin{theorem}\label{thm:profile}
+Every finite nonnegative integer table satisfies
+$T\le U\le\min(P,Q)$.
+\end{theorem}
+\begin{proof}
+At threshold $t$ the total mass of cells of size at least $t$
+is at most each corresponding marginal mass. Sum over thresholds.
+Each cell of size $x$ contributes $x$ at $x-1$ thresholds if
+$x>0$. The same count on the margins proves the upper bound.
+\end{proof}
+
+\begin{theorem}\label{thm:split}
+For positive $P,Q$, the profile gives $0<U/D\le1$,
+$0\le T/U\le1$ and $B_k=(U/D)(T/U)$.
+\end{theorem}
+\begin{proof}
+At threshold two the common mass is positive.
+Apply Theorem~\ref{thm:profile} and $\min(P,Q)\le\sqrt{PQ}$,
+then cancel $U$.
+\end{proof}
+
+\topic{When does the shape score equal one?}
+If $U=D$, then $U=P=Q$. Consequently all threshold masses coincide,
+since each sum of nonnegative deficits vanishes. Their successive
+differences give the frequencies of nonsingleton sizes after division
+by size. The common total fixes the remaining singletons. Conversely
+equal multisets of sizes permit exact agreement. This proves the
+same equivalence for any $M^*\le Z\le U$.
+
+\newpage
+\head{The largest-first rule}
+Take a largest remaining row and a largest remaining column.
+Put the smaller residual size into their cell. Subtract it from
+both residuals and repeat while the total is positive.
+
+\begin{lemma}\label{lem:step}
+If the chosen sizes are $a$ and $a+d$ with $d\ge0$,
+the decrease of $U$ is at most $3f(a)/2$.
+\end{lemma}
+\begin{proof}
+Suppose $a$ is on the row side. Above $a$ the common mass was
+zero. For $2\le t\le a$ the row mass falls by $a$. The column
+mass falls by $a$ if $t\le d$, and by $a+d$ otherwise.
+The decrease of the minimum is at most the larger decrease.
+Thus the loss is at most
+\[
+         f(a)+d(a-d)_+\ \le\ \tfrac32 f(a),
+\]
+where $x_+=\max(x,0)$. For $0\le d\le a$ use
+$f(a)-2d(a-d)=f(d)+f(a-d)$.
+\end{proof}
+
+\begin{lemma}\label{lem:exist}
+For finite nonnegative integer margins with equal totals, the rule
+admits a terminating run.
+\end{lemma}
+\begin{proof}
+With positive total, maxima exist and are positive. The step
+preserves equality and decreases the total. Stop at zero.
+\end{proof}
+
+\begin{theorem}\label{thm:greedy}
+Every terminating run gives a table with the prescribed margins
+and score $G\ge 2U/3$.
+\end{theorem}
+\begin{proof}
+Each step exhausts at least one endpoint. Its cell contributes
+$f(a)$ and is never used again. Restoring each step restores
+the subtracted margins. Sum Lemma~\ref{lem:step} to the zero table.
+\end{proof}
+
+\begin{theorem}\label{thm:sharp}
+For $(2,2)$ against $(3,1)$ one has $G=M^*=2$ and $U=3$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:exist} gives a greedy table, with score at least two by
+Theorem~\ref{thm:greedy} since $U=3$. The singleton column
+splits one row into singletons. Only the other row contributes.
+\end{proof}
+
+\topic{Equality families.}
+For equal cluster counts and $P,Q>0$, equality $3M^*=2U$ forces
+a maximum size of two on one side. Otherwise the first step has
+$a\ge3$ and strict loss bound. Against rows of sizes one and two,
+with $r$ twos, one has $M^*=2\min(r,\sum_j\lfloor q_j/2\rfloor)$.
+Pack as many whole pairs as possible and fill the vacancies arbitrarily.
+Since $U=\min(2r,A_2(q))$, equality requires every nonsingleton
+column to have size three. Conversely these profiles have $r$ twice
+the number of triples by equality of totals and counts, giving equality.
+
+\newpage
+\head{A corrected bound}
+The simultaneous thresholds ignore indivisibility. In the sharp
+example the column of size three contributes three units at
+threshold two, although a pair uses only two of them. The following
+integer weights shift some mass to higher thresholds. Write
+\[
+ g(x)=\max(0,\lfloor x/3\rfloor-\one_{3\nmid x}) .
+\]
+For $2\le t\le x$ start with $w_t(x)=3x$ and apply the corrections
+in the table. Set $w_t(x)=0$ for $x<t$.
+\[
+\begin{array}{ccc}
+\toprule
+t & \text{condition on }x & \text{amount added}\\
+\midrule
+2 & x=3 & -1\\
+3 & x\ge3 & g(x)\\
+4 & x=6 & -2\\
+t\ge7 & x=t & -g(x)\\
+\bottomrule
+\end{array}
+\qquad
+\begin{array}{l}
+ L_t(p)=\sum_i w_t(p_i)\\[4pt]
+ W=\tfrac13\sum_{t\ge2}\min(L_t(p),L_t(q))\\[4pt]
+ \boxed{\ Z=\min(U,W)\ }
+\end{array}
+\]
+In particular $W$ can be fractional.
+
+\begin{lemma}\label{lem:super}
+Each $w_t$ is nonnegative and superadditive on nonnegative integers.
+\end{lemma}
+\begin{proof}
+Each function is nondecreasing since $g(x+1)\ge g(x)-1$ and
+$0\le g(x)\le x/3$. Thus a summand below threshold causes no
+difficulty. If both arguments reach threshold, the sum is at
+least $2t$, beyond every negative correction in that layer.
+For $t=3$, $g$ is superadditive on arguments at least three.
+Indeed each floor contributes at least one there, the floor of
+a sum dominates the sum of floors, and a nonmultiple of three
+can arise only when some summand is a nonmultiple.
+\end{proof}
+
+\begin{lemma}\label{lem:total}
+$\sum_{t\ge2}w_t(x)=3f(x)$ for every nonnegative integer $x$.
+\end{lemma}
+\begin{proof}
+The corrections cancel. For $x\le6$ the only nonzero bonuses
+are $g(3)=1$ and $g(6)=2$, each paid for at another threshold.
+For $x\ge7$ the bonus is subtracted at $t=x$.
+\end{proof}
+
+\begin{theorem}\label{thm:upper}
+Every table satisfies $T\le W$.
+\end{theorem}
+\begin{proof}
+At a fixed threshold sum the weights of all cells. Grouping
+by rows and by columns bounds the sum by both loads by
+Lemma~\ref{lem:super}. Sum and use Lemma~\ref{lem:total}.
+\end{proof}
+
+\newpage
+\head{A three-quarter certificate}
+Write $H_a(x)=\sum_{2\le t\le a} w_t(x)$. The corrections
+keep this sum nearly linear beyond the cutoff.
+
+\begin{lemma}\label{lem:height}
+For all integers $a,d\ge0$ one has
+$H_a(a+d)-H_a(d)\le4f(a)$.
+\end{lemma}
+\begin{proof}
+For $x\le a$, $H_a(x)=3f(x)$ by Lemma~\ref{lem:total}.
+For $x>a$ and $x\ge7$, when $a\ge1$,
+\[
+ H_a(x)=3(a-1)x+\one_{a\ge3}g(x).
+\]
+If $d>a$ and $d\ge7$, subtract these formulas. For $a\le2$
+the bonus is absent and $a=0$ gives empty sums. For $a\ge3$
+the excess over $3f(a)$ is at most $(a+5)/3\le f(a)$ since
+$x-5\le3g(x)\le x$.
+
+Suppose $a\ge7$ and $0<d\le a$. The excess is
+\[
+       3d(a-d)+g(a+d)\le 3a^2/4+2a/3\le f(a).
+\]
+The last inequality uses $3a\ge20$. For $d=0$ the assertion
+is immediate. For transparency, direct substitution gives the
+following maxima over the remaining square $0\le a,d\le6$.
+\[
+\begin{array}{c|rrrrrrr}
+a&0&1&2&3&4&5&6\\ \hline
+\max_d(H_a(a+d)-H_a(d))&0&0&8&24&48&79&120\\
+4f(a)&0&0&8&24&48&80&120
+\end{array}
+\]
+\end{proof}
+
+\begin{theorem}\label{thm:better}
+Every largest-first run satisfies $3W\le4G$.
+\end{theorem}
+\begin{proof}
+Assume the selected row has size $a$ and the column size $a+d$.
+At $t\le a$, the decrease of the column load is
+$w_t(a+d)-w_t(d)\ge w_t(a)$ by Lemma~\ref{lem:super}.
+This dominates the decrease of the row load and so bounds
+the decrease of their minimum. For $t>a$ the row load was zero.
+Thus $3W$ falls by at most $H_a(a+d)-H_a(d)$. Apply
+Lemma~\ref{lem:height} and sum the step bounds.
+\end{proof}
+
+\begin{theorem}\label{thm:tight}
+For $(2,2)$ against $(3,1)$ one has $W=8/3$ and every
+labeling has score $T\le2$.
+\end{theorem}
+\begin{proof}
+Only threshold two contributes. The loads are $12$ and $8$.
+Apply the upper bound in Theorem~\ref{thm:sharp}.
+\end{proof}
+
+The resulting guarantee $G\ge3Z/4$ is sharp relative to $Z$.
+The example has $G=M^*$, so it does not show sharpness relative
+to the optimum.
+
+\newpage
+\head{Computing the factors}
+
+\topic{Fixed sizes.}
+Let $r$ and $s$ be the numbers of clusters in the two cuts,
+which may differ for the bounds. Keep the size frequencies and
+the sums of $g$ on the margins. Scan the sorted union of distinct
+sizes at least two and the thresholds $2,3,4$. At a scanned value
+$t$, maintain $A_t$ on each side by subtracting sizes already
+passed. Obtain $L_t$ by adding the indicated corrections to
+$3A_t$. At an unscanned threshold the correction vanishes.
+In a gap of consecutive unscanned thresholds multiply its length
+by the common mass there for $U$, or three times that for $3W$.
+This takes $O((r+s)\log(r+s))$ operations including sorting.
+The heap implementation of the largest-first rule has the same
+bound since every step exhausts a row or column.
+
+The observed $T$ needs only occupied cells. For example,
+from leaf assignments one can count their pairs of labels by
+sorting in $O(n\log n)$ time or with a hash table in expected
+linear time. The factors can be returned exactly as the squared
+shape factor $Z^2/(PQ)$ and the labeling factor $T/Z$.
+
+\topic{A whole pair of dendrograms.}
+Start at the singletons. Keep the sparse table indexed both by
+rows and by columns. When merging two rows, retain the key for
+the one with more leaves, breaking ties arbitrarily. Move each
+nonzero entry $y$ of the other row into its corresponding cell,
+of previous size $x$ or zero. Add $2xy$ to $T$. Do the same for
+each column merge. After the two merges the table gives exactly
+the new intersections, regardless of merge order. Every moved
+entry can be charged to a leaf in the smaller cluster. Each such
+leaf at least doubles its cluster size on the relevant side.
+The total number of entry moves is $O(n\log n)$.
+
+At any time the number of distinct sizes on a side is at most
+$\sqrt{2n}$, by summing distinct positive integers. Updating
+an ordered list of sizes and scanning the thresholds takes
+$O(\sqrt n)$ operations per cut. Thus all cuts take
+$O(n^{3/2})$ time and $O(n)$ working space on a word RAM with
+balanced search trees for the sparse dictionaries. The supplied
+implementation uses hash tables with expected constant time per
+dictionary operation. It assumes a binary merge order, as
+obtained after the choice of how to break ties.
+
+\topic{A small calculation.}
+At the cuts $12\mid34$ and $123\mid4$ one has
+$(T,P,Q,U,3W)=(2,4,6,3,8)$. Hence $Z^2/(PQ)=8/27$ and $T/Z=3/4$.
+With the cuts $12\mid34$ and $13\mid24$ the shape factor is
+one and the labeling factor zero. The score at the one-block
+cut is one whenever $n\ge2$.
+
+\newpage
+\head{Hardness at an almost uniform cut}
+The decision problem $M^*\ge K$ is strongly NP-complete, even for
+equal cluster counts with all column sizes identical and all row
+sizes within any prescribed fixed positive relative tolerance of
+that size. A table is a certificate. For the hardness, use
+3-Partition \cite[SP15]{GJ}. The input has $3m$ integers $a_i$
+of total $mB$ with $B/4<a_i<B/2$, and asks for a partition into
+triples of sum $B$.
+
+Take $X>2B$. Use $4m$ columns of size $X$ each. The rows have
+sizes $X+a_i$ and $m$ copies of $X-B$, again totaling $4mX$.
+Choose $X$ a sufficiently large fixed multiple of $B$ for the
+desired tolerance. Take
+\[
+       K=\sum_{i=1}^{3m}\bigl(f(X)+f(a_i)\bigr)+m f(X-B).
+\]
+Within a row of given total, no cell exceeds $X$. Its contribution
+is maximized only when all positive cells except possibly one
+equal $X$. Indeed moving one unit from a smaller positive cell
+to a larger or equal unsaturated cell strictly increases the sum,
+as $f$ has increasing first differences. This comparison ignores
+column totals except for the cap, so $K$ bounds every feasible
+table.
+
+Equality forces each large row to occupy a full column and
+one more cell of size $a_i$. Each smaller row occupies one cell
+of size $X-B>X/2$, so these rows use distinct columns among the
+$m$ remaining. Each such column has $B$ free places. Filling
+them with the $a_i$ is exactly 3-Partition by the strict size
+bounds. Conversely any such partition realizes $K$. Strong
+hardness allows explicit leaves since their number is polynomial
+on the bounded instances. Even a fully polynomial relative
+approximation scheme for $M^*$ would decide these instances
+by taking error less than $1/(2n^2)$ and rounding to an integer.
+
+\topic{Attaining the uncorrected profile.}
+It is also strongly NP-complete to decide $M^*=U$ with equal
+cluster counts. Scale the same input so every item exceeds two.
+Use the items and $2m$ rows of size two against $m$ columns of
+size $B$ and $4m$ singleton columns. At threshold three both
+masses are $mB$. Equality forces all items into the large
+columns. At threshold $a_i$ the row mass is limiting, so row
+$i$ must be unsplit. This gives a partition. Conversely pack
+the items by triples and use the extra rows to fill singleton
+columns. Every threshold is then tight.
+
+\newpage
+\head{Comparison with approximation results}
+Hubert and Arabie \cite[p.~199]{HA} discuss the difficulty of
+the fixed-margin maximum. Maximizing $\sum m_{ij}^2$ is closely
+related to minimizing the order-two Rényi entropy of a coupling.
+Kovačević, Stanojević and Šenk \cite[Remark 3.5]{KSS} explain the
+packing obstruction for deterministic couplings. Compton et al.\
+\cite[Appendices A and I]{Com} use profiles and a greedy coupling
+in the study of entropy and concave costs. Here the loss bound
+must control the excess over the diagonal $n$. A relative error
+on $\sum m_{ij}^2$ need not survive that subtraction.
+
+Liu et al.\ \cite[Theorems 1.1 and 7.1]{Liu} give an approximation
+scheme for the minimum disagreement and a 3-Partition reduction
+using unequal cluster counts. The minimum disagreement is
+$(P+Q)/2-M^*$. Their approximation is relative to that difference.
+The near-uniform construction above treats the equal-count
+restriction directly.
+
+\topic{A conditional refinement for the proposed maximum.}
+Assuming Wang's preprint \cite[Theorem 1.1]{Wang}, one can obtain an
+efficient polynomial-time approximation scheme for $M^*$ at equal
+cluster counts. Here are the details of the diagonal subtraction.
+
+Cancel a singleton from each side while both have one. If they
+are in different cells of a table, pair them together and transfer
+the other unit into the vacated row and column intersection.
+This preserves the margins and cannot decrease $T$. Thus $M^*$ is
+unchanged. For the residual total $n'$ and cluster count $k'$,
+some side has no singletons, so $n'\ge2k'$. Each side admits
+at least $(n'-k')/2$ disjoint within-block pairs. Match as many
+of these pairs as possible and complete a bijection arbitrarily.
+Consequently
+\[
+      M^*\ge n'-k'\ge n'/2,\qquad M^*+n'\le3M^* .
+\]
+
+Normalize the residual margins by $n'$. Apply the stated entropy
+scheme at order two and additive accuracy $\delta=\epsilon/3$ bits,
+$0<\epsilon<1$. Multiplying by $n'$ gives a rational table.
+On any cycle of positive cells alternate increases and decreases
+until a cell vanishes, choosing the better endpoint by convexity of
+the sum of squares. This preserves margins and never lowers the
+objective. A forest support is integral by leaf elimination. There
+are polynomially many cycle steps, and a common denominator for
+the initial cells suffices throughout. Thus the optimum over
+real tables equals the integer optimum as well.
+The resulting sum of squares is at least
+$2^{-\delta}(M^*+n')\ge(1-\delta)(M^*+n')$ by the order-two
+entropy formula. Subtract $n'$ to obtain $T_0\ge(1-\epsilon)M^*$.
+One may therefore use $\min(Z,T_0/(1-\epsilon))$ in the exact
+product. The unconditional bounds above are independent of this
+preprint.
+
+\newpage
+\head{Verification and scope}
+The numbered statements concern finite integer tables. The
+comparison in Lean ranges over arbitrary finite row and column
+types. The proofs use zero-based layer indices, so index $j$
+denotes threshold $j+2$. A finite summation limit can be any
+upper bound for the largest row, since higher layers make no
+contribution to the common load. The corrected quantity in Lean
+is $3W$.
+
+The interpretations via dendrograms, the equality families,
+complexity results, and the conditional deduction from the
+entropy scheme are manuscript arguments. The accompanying checks
+compare both fast bounds with direct threshold sums or sorted
+matching, use exact table optimization on small sizes, and compare
+the merge procedure with leaf-level evaluation.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{FM}
+E. B. Fowlkes and C. L. Mallows.
+A method for comparing two hierarchical clusterings.
+\emph{J. Amer. Statist. Assoc.} 78 (1983), 553–569.
+\doi{10.1080/01621459.1983.10478008}.
+
+\bibitem{Me}
+H. Messatfa.
+Maximal association for the sum of squares of a contingency table.
+\emph{RAIRO Rech. Opér.} 24 (1990), 29–47.
+\doi{10.1051/ro/1990240100291}.
+
+\bibitem{GJ}
+M. R. Garey and D. S. Johnson.
+\emph{Computers and Intractability}. Freeman, 1979. Problem SP15.
+
+\bibitem{HA}
+L. Hubert and P. Arabie. Comparing partitions.
+\emph{J. Classification} 2 (1985), 193–218. \doi{10.1007/BF01908075}.
+
+\bibitem{KSS}
+M. Kovačević, I. Stanojević and V. Šenk. On the entropy of couplings.
+\emph{Inform. and Comput.} 242 (2015), 369–382.
+\doi{10.1016/j.ic.2015.04.003}.
+\href{https://arxiv.org/abs/1303.3235v2}{arXiv 1303.3235v2}.
+
+\bibitem{Com}
+S. Compton, D. Katz, B. Qi, K. Greenewald and M. Kocaoglu.
+\href{https://proceedings.mlr.press/v206/compton23a.html}{Minimum-entropy
+coupling approximation guarantees beyond the majorization barrier}.
+\emph{Proc. Machine Learning Research} 206 (2023).
+
+\bibitem{Liu}
+J. Liu, W. Wang, Q. Tian and W. Wang.
+An EPTAS for comparing clusterings with prescribed cluster sizes.
+\href{https://arxiv.org/abs/2612.17939v2}{arXiv 2612.17939v2} (2026).
+
+\bibitem{Wang}
+H. Wang. The approximation complexity of minimum-entropy and concave-cost
+couplings. \href{https://arxiv.org/abs/2612.12535v1}{arXiv 2612.12535v1} (2026).
+\end{thebibliography}
+\endgroup
+\end{document}
