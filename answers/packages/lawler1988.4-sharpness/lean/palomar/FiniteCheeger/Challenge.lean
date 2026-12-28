@@ -193,4 +193,14 @@ theorem hubParameters {d x A L : ℝ} (hd : 1 ≤ d) (hx : 0 < x)
     (t-1)*(L-1) ≤ D-C ∧ D-C ≤ L^2-1 ∧
     D*x/d + C ≤ (t-2)*L * (1/2-1/t) := by sorry
 
+theorem realization {a b : ℝ} (hb : 0 < b) (h : b < a) (D : ℝ) (N : ℕ) :
+    let r := Real.sqrt (b/a)
+    let d := a+b
+    let x := a-b
+    let Z := D*d*x*b^N
+    0 < r ∧ r < 1 ∧ drift r = x/d ∧
+    Z * first r = D*d*a*b^N ∧ Z * edge r 0 = D*d*a*b^N*(x/d) ∧
+    ∀ i ≤ N, Z * scale r i = D*d*x*a^i*b^(N-i) ∧
+      Z * edge r i = D*d*x*a^i*b^(N-i)*(a/d) := by sorry
+
 end FiniteCheegerChallenge
