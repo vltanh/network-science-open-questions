@@ -31,6 +31,14 @@ def primeSum (p M : ℕ) (b : ℕ → ZMod p) : ZMod p :=
 
 variable {K : Type} [Field K]
 
+/-- Coefficients of the tree derivation on a coset of integral powers. -/
+def diff (γ : K) (f : ℤ → K) (j : ℤ) : K :=
+  (γ + j + 1) * f (j+1) - (γ + j + 2) * f (j+2)
+
+/-- Coefficients of the part of the stopping operator preserving the w degree. -/
+def drift (γ : K) (s : ℤ) (f : ℤ → K) (j : ℤ) : K :=
+  (1 + 2 * (γ + j + 1)) * f (j+1) - (1 + 2*s + 2*(γ+j)) * f j
+
 /-- A row is the polynomial in w at one degree of T. -/
 abbrev Row (K : Type) [Field K] := ℕ →₀ K
 

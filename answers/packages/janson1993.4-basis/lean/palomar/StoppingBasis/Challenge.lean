@@ -39,6 +39,14 @@ def primeSum (p M : ℕ) (b : ℕ → ZMod p) : ZMod p :=
 
 variable {K : Type} [Field K]
 
+/-- Coefficients of the tree derivation on a coset of integral powers. -/
+def diff (γ : K) (f : ℤ → K) (j : ℤ) : K :=
+  (γ + j + 1) * f (j+1) - (γ + j + 2) * f (j+2)
+
+/-- Coefficients of the part of the stopping operator preserving the w degree. -/
+def drift (γ : K) (s : ℤ) (f : ℤ → K) (j : ℤ) : K :=
+  (1 + 2 * (γ + j + 1)) * f (j+1) - (1 + 2*s + 2*(γ+j)) * f j
+
 /-- A row is the polynomial in w at one degree of T. -/
 abbrev Row (K : Type) [Field K] := ℕ →₀ K
 
@@ -100,6 +108,11 @@ theorem primeJump (p M : ℕ) [Fact p.Prime] (hp : 2 < p) (hm : p ≤ M)
     (hb : ∀ m, b m = a m + if p ≤ m then a (m-p) else 0) :
     primeSum p M b = primeSum p M a - a 0 := by sorry
 
+theorem scaledJump (p M : ℕ) [Fact p.Prime] (hp : 2 < p) (hm : p ≤ M)
+    (a b : ℕ → ZMod p) (c : ZMod p)
+    (hb : ∀ m, b m = a m + if p ≤ m then c * a (m-p) else 0) :
+    primeSum p M b = primeSum p M a - c * a 0 := by sorry
+
 theorem weightedDet {K : Type} [Field K] {R : ℕ}
     (u v : Fin R → K) (hu : ∀ j, u j ≠ 0) (hv : Injective v)
     (A : Matrix (Fin R) (Fin R) K) (hA : ∀ i j, A i j = v j ^ i.val * u j) :
@@ -118,6 +131,21 @@ theorem descent {K L S A : Type} [Field K] [Field L] [Field S] [CommRing A]
 theorem pole {K : Type} [Field K] [CharZero K] (n d : ℕ) (hn : 0 < n) (hd : d ≤ 1)
     (u a : K) (hu : u ≠ 0) (ha : a ≠ 0) :
     (n:K) * ((n:K)+1-d) * u^2 * a ≠ 0 := by sorry
+
+theorem linearFactor {K V : Type} [Field K] [AddCommGroup V] [Module K V]
+    (D : V →ₗ[K] V) (z : K) (hz : z ≠ 0) (f g : V) (he : D f - z • f = D (D g)) :
+    ∃ h : V, D (D h) = f ∧ D h - z • h = g := by sorry
+
+theorem noTail {K : Type} [Field K] [CharZero K] (γ z : K) (hz : z ≠ 0)
+    (s : ℤ) (h g : ℤ →₀ K)
+    (ha : ∀ j, drift γ s h j + diff γ (diff γ g) j = 0)
+    (hb : ∀ j, diff γ g j - z * g j + (h j - h (j-1)) = 0) :
+    h = 0 ∧ g = 0 := by sorry
+
+theorem noConstant {K : Type} [Field K] (a : ℤ → K) (ha : ∀ j, a j ≠ 0)
+    (v : ℤ →₀ K) (c : K)
+    (he : ∀ j, a j * v j - v (j+1) = if j = 0 then c else 0) :
+    v = 0 ∧ c = 0 := by sorry
 
 theorem pivotBijective {K : Type} [Field K] (d : Row K →ₗ[K] Row K) (hd : pivot d) :
     Bijective d := by sorry
