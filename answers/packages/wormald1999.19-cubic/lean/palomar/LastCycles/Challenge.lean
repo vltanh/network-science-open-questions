@@ -305,4 +305,10 @@ theorem poissonLaw (d : ℕ) (hd : 2 ≤ d) :
         (∀ᶠ n in evenOrders d, ∀ T,
           variation s T (countMassRegular d n a) (independent μ a) ≤ ε) := by sorry
 
+theorem boundaryMean (d l : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in Filter.atTop, ∀ S : ℝ, Real.log n / 2 ≤ S →
+      0 ≤ finalMoment d l 1 n - earlyMoment d l 1 n S ∧
+        finalMoment d l 1 n - earlyMoment d l 1 n S ≤
+          C * (Real.log (Real.log n)^l + max 0 (Real.log n - S)) / Real.log n^l := by sorry
+
 end LastCyclesChallenge
