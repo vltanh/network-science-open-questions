@@ -23,6 +23,7 @@ import all RankTilt.Defs
 import all RankTilt.Displacement
 import all RankTilt.Exposure
 import all RankTilt.Exterior
+import all RankTilt.ExtremeRate
 import all RankTilt.FarMoments
 import all RankTilt.FixedSize
 import all RankTilt.Gain
@@ -50,6 +51,7 @@ import all RankTilt.OuterForm
 import all RankTilt.PairKernel
 import all RankTilt.Quadratic
 import all RankTilt.RankCost
+import all RankTilt.RateErrors
 import all RankTilt.RawMoment
 import all RankTilt.Relocation
 import all RankTilt.Replacement
@@ -156,7 +158,13 @@ meta def paperResults : List (String × Name) :=
    ("Exterior exponent", ``RankTilt.moveScale),
    ("Terminal generating parameters", ``RankTilt.terminalLoss),
    ("Square-root scale, smooth estimate", ``RankTilt.smoothRoot),
-   ("Large degrees, smooth estimate", ``RankTilt.smoothFar)]
+   ("Large degrees, smooth estimate", ``RankTilt.smoothFar),
+   ("Rate minimization", ``RankTilt.stationaryProfile),
+   ("Sign of the extremal exponent", ``RankTilt.extremeSign),
+   ("Square-root scale, envelope", ``RankTilt.rootExponent),
+   ("Large degrees, envelope", ``RankTilt.growingExponent),
+   ("Large degrees, error bound", ``RankTilt.growingErrors),
+   ("Convergence at a fixed multiplier", ``RankTilt.rootApproach)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -230,7 +238,13 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.moveScale,
    ``RankTiltChallenge.terminalLoss,
    ``RankTiltChallenge.smoothRoot,
-   ``RankTiltChallenge.smoothFar]
+   ``RankTiltChallenge.smoothFar,
+   ``RankTiltChallenge.stationaryProfile,
+   ``RankTiltChallenge.extremeSign,
+   ``RankTiltChallenge.rootExponent,
+   ``RankTiltChallenge.growingExponent,
+   ``RankTiltChallenge.growingErrors,
+   ``RankTiltChallenge.rootApproach]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
