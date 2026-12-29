@@ -1,0 +1,377 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\D}{\mathbin{\triangle}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bad}{\mathcal B}
+\title[Flow recovery of bisections and hierarchies]{Flow recovery of hypergraph bisections and recursive graph decompositions}
+\subjclass[2020]{05C65, 05C80, 05C21}
+\keywords{Hypergraph bisection, regular graph, bifurcator, minimum cut}
+\begin{document}
+\begin{abstract}
+A walk followed by a network cut recovers the unique minimum bisection of almost every simple $d$-regular $k$-uniform hypergraph on $2n$ vertices of given minimum width $b=o(n^{1-1/\lceil d/2\rceil})$. Here $d,k\ge3$ are fixed and each split edge costs one. In a recursive graph model the method recovers a balanced hierarchy from the graph alone. Counting port pairings shows that almost every admissible graph saturates every prescribed budget. Each constrained split is uniquely optimal in its induced graph.
+\end{abstract}
+\maketitle
+
+\section{Models and results}
+Bui, Chaudhuri, Leighton and Sipser~\cite[\S5, p.~190]{bui} ask about extending their average-case bisection results to hypergraphs and to graphs with recursive decompositions. The distributions are unspecified. We condition on an optimum or on existence of a decomposition and give the algorithm only the resulting object.
+
+For a vertex set $X$, write $\cut X$ for the number of edges meeting both $X$ and its complement. A hyperedge, also called a net, contributes one whenever it is split. An ordinary weighted graph on the pins of a net need not represent this function. For arity at least four, singleton costs of one require weighted degrees one, and pair costs of one would require every pair weight to equal $1/2$.
+
+\begin{main}
+All objects are simple, labelled and $d$-regular. Parameters $d,k$ are fixed. With probability tending to one the following conclusions hold, with deterministic polynomial-time recovery.
+\begin{enumerate}
+\item For $k\ge3$, $d\ge3$, take the uniform $k$-uniform hypergraph on $2n$ vertices conditional on minimum bisection width
+\[
+ b=o(n^{1-1/r}), \qquad r=\lceil d/2\rceil.
+\]
+Along nonempty classes, including feasible $b=0$, the minimum bisection is unique up to order and recoverable without knowing $b$.
+\item For $d\ge5$ put $L=2^h$, $s=L^6$, $N=Ls$, and let $h\to\infty$. Take the uniform graph on $N$ vertices admitting a hierarchy of balanced binary splits down to size $s$. In the induced graph at a node of size $2^j s$, require at most
+\[
+ w_j=2\left\lfloor\frac{\sqrt{2^j s}}2\right\rfloor,\qquad 1\le j\le h,
+\]
+edges between children. The hierarchy down to size $s$ is unique up to sibling order and recoverable. Every prescribed split attains its budget and is the unique minimum bisection of its induced graph. The classes are nonempty for all large $h$.
+\end{enumerate}
+\end{main}
+
+The graph model gives bifurcators as defined by Bhatt and Leighton~\cite[\S5.1]{bhatt}. Choose the least power $F$ of $\sqrt2$ above $d\sqrt{Ns}$. Through depth $h-1$ the allowance $F2^{-i/2}$ at depth $i$ covers $w_{h-i}$. Below each bottom block use arbitrary balanced splits into singletons. After $t$ further levels from depth $h$, the cut costs at most $ds/2^{t+1}$ against an allowance at least $ds/2^{t/2}$. Pad singleton nodes by empty children if necessary until the allowance is one. Thus the graphs have $(F,\sqrt2)$-bifurcators with $F=O_d(N^{13/14})=o(N)$. Uniqueness concerns the constrained levels only. The theorem makes no assertion for the full class with that bifurcator size or for hereditary separator conditions.
+
+Lawler~\cite[\S2]{lawler} represents net cuts by directed networks. R\"aty and Tomon~\cite[Theorem~1.1]{raty} give a polynomial-time randomized bisection guarantee for general regular uniform hypergraphs in a degree range, without requiring optimality. Cole and Zhu~\cite[Definition~1.2 and Theorem~1.4]{cole} recover labels under independent hyperedge sampling. Dreveton et al.~\cite[Definition~1 and Theorem~1]{dreveton} analyze bottom-up linkage for hierarchical block graphs with independent edges and growing mean degree. Here the bounded-degree conditioning couples the randomness at different nodes. Counting simple objects with a marked decomposition, and controlling their multiplicities, will be essential.
+
+\section{Expansion after paying for exposed incidences}
+Consider a block of $s$ vertices, each with $d$ ports. Mark $m$ ports uniformly without replacement. Uniformly partition the others into internal groups of $k$ ports, assuming divisibility. For $U$ in this block, put $u=|U|$ and let $t$ count marks in $U$, $e$ count whole internal groups in $U$, and
+\[
+ w=\sum_G (|G\cap\mathrm{ports}(U)|-1)_+ .
+\]
+Here the sum ranges over internal groups. Their boundary $\partial U$ counts split internal groups. Subtracting repeated incidences and whole groups gives
+\[
+ \partial U-t=du-2t-w-e.
+\]
+For $k=2$ one has $w=e$. Marks count individual ports even when several belong to one external net.
+
+\begin{lemma}\label{lem:hyper}
+For integers $d\ge3$, $u\ge0$, $t,w,e$ with $2t\le(r-1)u$, $10w\le11u$ and $2e\le w$, one has $3(du-2t-w-e)\ge u$.
+\end{lemma}
+\begin{proof}
+Since $d-r+1\ge2$, the expression inside parentheses is at least $(2-33/20)u$.
+\end{proof}
+
+\begin{lemma}\label{lem:graph}
+For integers $d\ge5$, $u\ge0$, $t,w$ with $2t\le(r-1)u$ and $5w\le6u$, one has $2(du-2t-2w)\ge u$.
+\end{lemma}
+\begin{proof}
+Use $d-r+1\ge3$ and $2w\le12u/5$.
+\end{proof}
+
+\subsection*{An internal margin}
+There is a constant $\varepsilon>0$ depending only on $d,k$ such that on simple internal outcomes, apart from an event of probability tending to zero,
+\begin{equation}\label{eq:margin}
+ \partial U-t\ge\varepsilon |U|,\qquad 0<|U|\le s/2.
+\end{equation}
+Here $k\ge3$, $d\ge3$ and $m=o(s^{1-1/r})$. For graphs ($k=2$), assume $d\ge5$, $m=O(\sqrt{s})$. The graph failure probability is $o(s^{-1/6})$, uniformly for a fixed implicit constant.
+
+To see this, condition first on the marked ports. Expose the unmarked ports of a fixed $U$ in random slots of fixed groups of size $k$. At each step the conditional chance to hit an already occupied group is at most $Cu/s$ for $u\le\eta s$ with $\eta$ sufficiently small. Such hits count $w$. Set $\delta=1/10$ for hypergraphs and $1/5$ for graphs. A union bound on sets and hit times for $w>(1+\delta)u$ gives at most
+\[
+ \binom su 2^{du}(Cu/s)^{(1+\delta)u}
+ \le [C'(u/s)^\delta]^u .
+\]
+For $u=1$ use the integer threshold of two hits, costing $O(1/s)$ in total. For $2\le u\le\sqrt{s}$ the sum is $O(s^{-\delta})$. Above $\sqrt{s}$ up to $\eta s$ it is exponentially small in $\sqrt{s}$ by decreasing $\eta$.
+
+Two vertices are adjacent inside the block if they share an internal group. With the asserted probability every closed radius-one ball has at most $r-1$ marks. Indeed on a fixed set of $u\le1+d(k-1)$ vertices, connectivity requires $w\ge u-1$, since a group with $a$ vertices of the set can merge at most $a-1$ components if $a\ge1$. Conditional on any marks this costs $O(s^{1-u})$. Having at least $r$ marks costs $O((m/s)^r)$ before the group exposure. Summing gives $O(s(m/s)^r)$, which is $O(s^{-1/2})$ in the graph case.
+
+For $u\le\eta s$ take connected components in the induced adjacency graph of $U$. The margin adds across them. A singleton in a simple outcome has margin $d-2t\ge1$. For a larger component, sum the bounds for balls centered in it. Each mark in that component is counted at least twice. Hence $2t\le(r-1)u$ with the variables restricted to the component. Apply Lemma~\ref{lem:hyper} since $(k-1)e\le w$, or Lemma~\ref{lem:graph} for graphs.
+
+Finally put $D=ds-m$, $x=du-t$. For $\eta s\le u\le s/2$ the $x$ slots are uniform among $\binom Dx$ possibilities. With exactly $a$ mixed groups there are at most
+\[
+ \binom{D/k}{a}2^{ka}
+ \sum_{|kq-x|\le ka}\binom{D/k}{q}
+\]
+choices. Include the factor $\binom su$ for $U$. For $a/s\to0$, $u/s\to z\in[\eta,1/2]$, the logarithm of this upper bound divided by the slot count, with the set factor included, is at most
+\[
+ s\big[(1-d(1-1/k))H(z)+o(1)\big],
+\]
+by Stirling's formula, with $H$ binary entropy in natural units. This has uniformly negative rate. Continuity and compactness give exponential decay for all $a\le\gamma s$ for some $\gamma>0$, even summing over $a,u$. Subtracting $t\le m=o(s)$ proves \eqref{eq:margin}.
+
+\section{Recovering the blocks by flow}
+Suppose a simple input on $N$ vertices has a partition into blocks of size $s$ satisfying \eqref{eq:margin}, with marks on all incidences of edges meeting more than one block. Write $M$ for the total number of marks. Assume $M\log^2 N=o(s)$. This sufficient condition will hold in both applications.
+
+For a provisional set $Y$ minimize over all $X$
+\begin{equation}\label{eq:cut}
+ \cut X+\alpha|X\D Y|,\qquad
+ \alpha=1/q,\quad q=\lceil\log_2 N\rceil .
+\end{equation}
+Multiply the objective by $q$. Put an arc of capacity one from the source to each member of $Y$, and from each other vertex to the sink. For each net put a private arc of capacity $q$ from its entrance to its exit. Connect its vertices to its entrance and its exit to its vertices by arcs of capacity $N+q|E|+1$, where $E$ denotes the edge set. A minimum cut never cuts such a large arc. The following is the local calculation for Lawler's construction~\cite{lawler}, with bit one denoting the source side.
+
+\begin{lemma}\label{lem:gadget}
+Let $l,r$ be bits indicating presence of pins on the source and sink sides, respectively. If the entrance and exit bits $a,b$ satisfy $l\le a$ and $b\le1-r$, then $a(1-b)$ is minimized by $(l,1-r)$ and its minimum equals $lr$.
+\end{lemma}
+\begin{proof}
+Both factors are nonnegative and attain their respective lower bounds simultaneously.
+\end{proof}
+
+To obtain $Y$, use the lazy walk $P$ that stays with probability $1/2$ and otherwise chooses a uniform port and a uniform other vertex of its edge. For each start $v$ take
+\[
+ Y_v=\{i:sP^{q^2}(v,i)\ge1/2\}.
+\]
+Write $D(A,B)=|A\D B|$ on any finite ground set, identifying sets with their bits. Write $B(x)=\mathbf1_{\{2x\ge1\}}$.
+
+\begin{lemma}\label{lem:round}
+For real $x$ and a bit $a$, $|B(x)-a|\le2|x-a|$.
+\end{lemma}
+\begin{proof}
+A disagreement implies $|x-a|\ge1/2$.
+\end{proof}
+
+\begin{lemma}\label{lem:row}
+For a finite real vector $x$ and bit vector $A$,
+$D(B(x),A)\le2\sum_i|x_i-A_i|$, where $B$ acts coordinatewise.
+\end{lemma}
+\begin{proof}
+Sum Lemma~\ref{lem:round} over the coordinates.
+\end{proof}
+
+Reflect every external choice into a stay. In a block $A$ the reflected matrix $R$ is symmetric and stochastic. For $U\subset A$ of size at most $s/2$,
+\[
+ \sum_{i\in U,\,j\in A\setminus U}R_{ij}\ge \phi|U|,
+ \qquad \phi=\varepsilon/(2d(k-1)).
+\]
+Indeed every split internal edge gives at least one such ordered pair. To check mixing, let $g\ge0$ be supported on at most half the block. Integrate the displayed inequality for level sets of $g^2$ and apply Cauchy--Schwarz to get
+\[
+ \phi\sum_i g_i^2
+ \le\sum_{i<j} R_{ij}|g_i^2-g_j^2|
+ \le\left(2\sum_i g_i^2\sum_{i<j}R_{ij}(g_i-g_j)^2\right)^{1/2}.
+\]
+Apply this to the positive and negative parts of a function minus its median. Their energies sum to at most the original energy, and their squared norms sum to at least the variance sum about the mean. Thus the spectral gap is at least $\phi^2/2$. By laziness the spectrum is nonnegative. Every reflected row at time $q^2$ is within $\sqrt{s}(1-\phi^2/2)^{q^2}$ of uniform in total variation.
+
+Couple the walks through the first external attempt. Starting uniformly in $A$, the reflected walk is stationary. If $A$ has $m$ marks, the probability of an attempt by time $q^2$ is at most $q^2m/(2ds)$. Thus the sum over all starts of the attempt probabilities is at most $q^2M/(2d)=o(s)$. Except for $o(s)$ starts in the entire graph these probabilities are at most $1/64$. For all large inputs each such row of the actual walk is within $1/32$ of uniform on its block in total variation. By Lemma~\ref{lem:row}, $D(A,Y_v)\le s/8$.
+
+\begin{lemma}\label{lem:tri}
+For bit vectors on any finite ground set,
+$D(A,Y)\le D(A,X)+D(X,Y)$.
+\end{lemma}
+\begin{proof}
+A differing coordinate must differ across at least one of the intermediate comparisons.
+\end{proof}
+
+\begin{theorem}\label{thm:near}
+Let $0<\alpha<\varepsilon$ and $D(A,X)>0$. If $d'\ge c+\varepsilon D(A,X)$ then
+\[
+ c+\alpha D(A,Y)<d'+\alpha D(X,Y).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:tri} bounds the possible saving in the penalty by $\alpha D(A,X)$, strictly less than the increase in the first term.
+\end{proof}
+
+\begin{theorem}\label{thm:far}
+Suppose $\alpha>0$, $d'\ge0$, $D(A,X)\ge s/2$, $D(A,Y)\le s/8$ and $4c<\alpha s$. Then
+$c+\alpha D(A,Y)<d'+\alpha D(X,Y)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:tri} with $X,Y$ exchanged, $D(X,Y)\ge3s/8$. The left side is strictly below $3\alpha s/8$.
+\end{proof}
+
+Take $c=\cut A$, $d'=\cut X$ and $Y=Y_v$ for a good start in $A$. If $0<D(A,X)<s/2$, the changed vertices within each block are a minority. By \eqref{eq:margin} the new internal cuts exceed their incident marks by at least $\varepsilon D(A,X)$ in total. Each external edge saved has at least one such mark. Theorem~\ref{thm:near} applies for large $N$. For larger distances use Theorem~\ref{thm:far} since $c\le M=o(s/q)$. Thus $A$ uniquely minimizes \eqref{eq:cut}. Retain sets returned for more than $s/2$ starts. Each block qualifies, and the total exceptional starts cannot produce a false positive. The algorithm uses polynomially many ordinary integral flow operations and exact rational walk calculations with denominator dividing $(2d(k-1))^{q^2}$. On any failure of the output format one may report failure.
+
+\section{Conditioning hypergraphs on width}
+Fix an ordered equipartition into blocks of size $s=n$. Give every vertex $d$ labelled ports. Take a uniform partition into groups of size $k$ conditional on exactly $b$ crossing groups. Condition temporarily on their profile $(b_i)_{1\le i<k}$, where $b_i$ counts groups with $i$ ports on the first side. The marks on the first side number $\sum_i i b_i$, and the rest of the $kb$ marks lie on the second. Only profiles with feasible remaining port counts divisible by $k$ occur. Uniformly choose the marks on each side, uniformly assign them to the prescribed crossing slots, then partition the remaining ports independently on each side. Each grouping has the same multiplicity for this profile, by permuting slots and groups of like type. All estimates below are uniform in the profile, so its mixing weights need no approximation.
+
+For clarity, internal simplicity has probability bounded below. Given any marks, count forbidden same-vertex port pairs that fall in a common group. The mean tends to $(d-1)(k-1)/2$ since $m=o(n)$ removes only $o(n)$ potential pairs. For a fixed factorial moment of order $a$, choices from distinct vertices dominate. The common-group events for these pairs have joint probability asymptotic to $((k-1)/(dn))^a$ by exposing the pairs in succession in random slots. A collision of different pairs into the same group costs another factor $O(1/n)$. If some vertex supplies more than one distinct pair, the equality constraints on its port groups require at least two independent slot matches there. More explicitly, each connected component on $p$ ports in the pair constraints costs $O(n^{1-p})$ by exposing one port first. Choices of vertices contribute only $O(n)$ per vertex, so all such terms are $o(1)$. Inclusion-exclusion truncated at successive even and odd orders gives a positive Poisson limit for the probability of no forbidden pair. Distinct groups with the same set of $k$ distinct vertices have expected count $O(n^{2-k})$, by exposing the second group after the first.
+
+For a crossing group, same-vertex collisions cost $O(1/n)$ per group unconditionally on the positions of the marks, because the assignment is a uniform injection into the full ports on each side. Two crossing groups with equal sets of distinct vertices cost $O(n^{-k})$ per pair. Their total error is $O(b/n+b^2/n^k)=o(1)$, including profiles concentrated entirely on an uneven split. Thus simple outcomes have probability bounded below. On all but $o(1)$ probability among simple outcomes both blocks satisfy \eqref{eq:margin}.
+
+Orient any competing bisection to exchange subsets of size at most $n/2$ in each block. For a genuine change, the gained internal cuts strictly exceed all marks touched and therefore all crossing groups saved. The distinguished bisection is uniquely optimal. Moreover $M=kb$ meets the walk condition, proving recovery on these outcomes.
+
+Finally choose the ordered split uniformly. Every simple hypergraph with a distinguished ordered split of cost $b$ has exactly $(d!)^{2n}$ port assignments. Every good graph has only the two orientations as width-$b$ witnesses. Every graph of minimum width $b$ has at least that multiplicity. Since the simple bad configurations are negligible compared with the simple good ones, the same holds for the counts of graphs in the width-conditioned law. This proves the hypergraph assertion.
+
+\section{Counting graphs with a hierarchy}
+Fix the hierarchy with ordered children and labelled vertices, and consider all pairings of labelled ports giving simple graphs obeying the budgets. Write $k_v\le w_j$ for the edge count at node $v$ of height $j$. Each edge between different bottom blocks belongs to the lowest common ancestor of the blocks. Call the bottom blocks leaves and set $D=ds$, an even number. Write $P(D)=(D-1)!!$ for the number of internal pairings, $P(0)=1$.
+
+\subsection*{Allocation to leaves}
+For each $v$ give its $k_v$ edges distinct slots. Independently for each slot, choose one leaf uniformly in each child, with all choices independent. Let $t_i$ be the incidence count at leaf $i$. Assign these incidences injectively to leaf ports and pair the remaining ports internally. For even $t\le D$, write
+\[
+ g(t)=\frac{(D)_tP(D-t)}{P(D)D^{t/2}}
+     =\prod_{\ell=0}^{t/2-1}(1-2\ell/D),
+\]
+where $(D)_t$ is a falling factorial. Set $g=0$ for infeasible counts. Let $p$ be the conditional probability of simplicity for uniform injections and pairings given the allocation, with value zero if infeasible. The exact simple pairing count at this profile is
+\begin{equation}\label{eq:count}
+ P(D)^L\prod_v\frac{(D4^{j(v)-1})^{k_v}}{k_v!}
+ \ \EE\left[p\prod_i g(t_i)\right].
+\end{equation}
+Indeed $4^{j-1}$ counts ordered choices of leaves in the distinct children. The powers of $D$ follow from $\sum_i t_i=2\sum_v k_v$. The factorial divides out slot names, since the endpoints are distinguished by their ports.
+
+Let the full profile have $k_v=w_{j(v)}$. Write
+\[
+ u_j=w_j/4^{j-1},\qquad
+ t_0=\sum_{j=1}^h w_j/2^{j-1},\qquad
+ \Delta=\sum_v(w_{j(v)}-k_v).
+\]
+Under the independent allocation at the full profile, $u_j$ is the expected edge count between two leaves with lowest common ancestor of height $j$, and $t_0=O(\sqrt{s})$ is the expected incidence count of each leaf. With probability $1-\exp(-\Omega(L^{3/2}))$, all leaf pair counts lie within one percent of their means, and
+\begin{equation}\label{eq:concentration}
+ \max_i |t_i-t_0|\le s^{3/8}.
+\end{equation}
+Indeed the pair means are at least $c\sqrt{s}L^{-3/2}=cL^{3/2}$. The leaf deviation exponent is of order $s^{1/4}=L^{3/2}$. Apply the exponential bounds for sums of independent indicators and sum over pairs and leaves. For any smaller profile the probability that some incidence count exceeds $C\sqrt{s}$ is at most $\exp(-\Omega(\sqrt{s}))$ for a sufficiently large fixed $C$, by discarding slots.
+
+\subsection*{Parity and cost}
+\begin{lemma}\label{lem:filter}
+For a finite set $I$ and nonnegative integers $t_i$,
+\[
+ \sum_{S\subseteq I}\prod_{i\in S}(-1)^{t_i}
+ =2^{|I|}\mathbf1_{\{\text{all }t_i\text{ even}\}} .
+\]
+\end{lemma}
+\begin{proof}
+Expand the product of $1+(-1)^{t_i}$ over $I$.
+\end{proof}
+
+Apply Lemma~\ref{lem:filter} to the allocation, taking signs $\sigma_i=-1$ on $S$ and $+1$ elsewhere. The probability of all even counts is
+\[
+ 2^{-L}\sum_{\sigma}\prod_v
+    \left(\bar\sigma_{v,1}\bar\sigma_{v,2}\right)^{k_v},
+\]
+where the bars average signs over leaves of the respective children. At the full profile all powers are even, and the four assignments constant on each top half contribute one each. Therefore this probability is at least $4\cdot2^{-L}$. For $\Delta<L$, any other assignment has a root factor bounded in magnitude by $(1-4/L)^{w_h-L}$ for large $L$. As $w_h/L$ grows faster than $L$, the probability is at most $(4+o(1))2^{-L}$ uniformly in these profiles.
+
+\begin{lemma}\label{lem:cost}
+For a finite family of reals $(x_i)_{i\in I}$ satisfying $\sum x_i=|I|t-2\Delta$, one has
+$\sum x_i^2\ge |I|t^2-4t\Delta$.
+\end{lemma}
+\begin{proof}
+Expand the nonnegative sum $\sum_i(x_i-t)^2$.
+\end{proof}
+
+For feasible $t_i\le C\sqrt{s}$, Taylor expansion gives
+\[
+ \log g(t_i)=-t_i^2/(2D)+O(s^{-1/2}).
+\]
+The errors sum to $o(1)$. Apply Lemma~\ref{lem:cost} with $\sum_i t_i=Lt_0-2\Delta$. For $\Delta<L$, the product is at most $(1+o(1))\exp(-Lt_0^2/(2D))$, since $t_0L/D=o(1)$. At the full profile under \eqref{eq:concentration} and even parity this is an asymptotic equality, because $\sum_i(t_i-t_0)^2\le Ls^{3/4}=o(D)$.
+
+\subsection*{Simplicity}
+Write $p_0$ for the probability of simplicity of a uniform internal pairing of $D$ ports in one leaf with no marks. This probability is bounded below for fixed $d$. To recall the calculation, count loop patterns and double-edge patterns, each specifying its port pairs. Their expected counts are
+\[
+ \frac{s\binom d2}{D-1}\longrightarrow\frac{d-1}2,\qquad
+ \frac{2\binom s2\binom d2^2}{(D-1)(D-3)}
+ \longrightarrow\frac{(d-1)^2}{4}.
+\]
+In fixed factorial moments of the total count, vertex-disjoint patterns give the corresponding powers of the sum of limiting means. Compatible distinct patterns sharing vertices yield a connected component with more edges than vertices, since it contains distinct cycles, allowing loops and double edges as cycles. With $v$ total vertices and $e$ distinct prescribed pairs the contribution is $O(s^{v-e})$. Overlapping terms are therefore negligible. Inclusion-exclusion gives the exponential of minus the sum of limiting means for the limit of $p_0$.
+
+For even $t$ marks, the random internal pairing together with its unused ports has the law obtained by deleting $t/2$ uniform pairs from a full pairing, by permutation symmetry of the ports. Its simplicity probability is between $p_0$ and $p_0+O(t/s)$. To improve simplicity a deletion must touch a bad pattern, and their expected count is bounded. For a fixed allocation with all $t_i\le C\sqrt{s}$ feasible, internal simplicity thus costs a factor $(1+o(1))p_0^L$ by independence and $L/\sqrt{s}=o(1)$.
+
+Conditional on internal simplicity, choices still factor over leaves. Two named incidences within one leaf hit the same vertex with probability $O(1/s)$, since the unconditioned probability is $(d-1)/(D-1)$ and the local conditioning has probability at least $p_0$. Thus two slots joining the same leaves produce a repeated edge with probability $O(s^{-2})$. With $O(L\sqrt{s})$ slots in total, the conditional failure probability is $O(L^2/s)=o(1)$. Consequently $p=(1+o(1))p_0^L$ uniformly on the indicated allocations.
+
+\subsection*{Saturation and conditioning}
+The expectation in \eqref{eq:count} at the full profile is
+\[
+ (4+o(1))2^{-L}\exp(-Lt_0^2/(2D))p_0^L=\exp(-O(L)).
+\]
+The concentration exceptions are negligible even on this scale, as $0\le p,g\le1$. The same display gives an upper bound for $\Delta<L$ by parity, the cost estimate and the upper tail for $t_i$. At each unit decrease of a node count the explicit prefactor in \eqref{eq:count} loses a factor at most
+\[
+ w_j/(D4^{j-1})\le C/\sqrt{s}.
+\]
+There are at most $L^\Delta$ profiles at deficit $\Delta$, by listing nodes of unit decreases. The total relative contribution for $1\le\Delta<L$ is $O(L/\sqrt{s})=o(1)$. For $\Delta\ge L$ it is at most
+\[
+ \exp(O(L))\sum_{\Delta\ge L}(CL/\sqrt{s})^\Delta=o(1)
+\]
+using only that the expectation is at most one. In particular full simple profiles exist. Under the uniform simple pairing law with the hierarchy fixed, saturation and the pair and incidence concentration hold with probability tending to one.
+
+Given a typical feasible allocation, at any one leaf the marked ports are uniform before imposing simplicity. The probability of a simple internal outcome failing \eqref{eq:margin} is $o(s^{-1/6})=o(1/L)$ by Section~2. Conditioning on internal simplicity throughout costs at most a factor $1/p_0$ in this estimate by independence. A union bound over leaves and the conditional external simplicity estimate give simultaneous margins with high probability. Also $M=O(L\sqrt{s})$ gives $M\log^2 N=o(s)$, so Section~3 recovers the leaves.
+
+\section{Reading the tree and proving uniqueness}
+Work on a saturated outcome with the concentration and margins just proved. For large $L$, $w_j\le(3/2)w_{j-1}$ for $j\ge2$ by rounding, so $u_j\le u_{j-1}/2$.
+
+\begin{lemma}\label{lem:sibling}
+Let $u>0$, $2v\le u$, $100x\ge99u$ and $100y\le101v$. Then $y<x$.
+\end{lemma}
+\begin{proof}
+Use $101v\le101u/2<99u$.
+\end{proof}
+
+By Lemma~\ref{lem:sibling} the observed count for a pair of leaves determines its lowest common ancestor height using the disjoint intervals $[.99u_j,1.01u_j]$. Grouping leaves with common ancestor height at most $j$ gives the partition into nodes at height $j$. It remains to rule out any competing split, including one that breaks leaves.
+
+\begin{lemma}\label{lem:block}
+For reals $u>0$, $2v\le3u$, $0<x\le3/5$, suppose $100c\ge99\cdot4ux(1-x)$ and $100t\le101vx$. Then $t<c$.
+\end{lemma}
+\begin{proof}
+The coefficient $99\cdot4(1-x)$ is at least $158.4$, strictly above $101\cdot3/2$.
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+Suppose integer counts satisfy $c'-t'\ge c-t+z-m$, $z>m$ and $c\ge t$. Then $c'>t'$.
+\end{lemma}
+\begin{proof}
+The right side of the first inequality is positive.
+\end{proof}
+
+Consider a node of height $j$ with one child $H$ of size $B=2^{j-1}s$. For $X\subseteq H$ write $c(X)$ for its boundary inside $H$ and $t(X)$ for its edges to the sibling of $H$. We prove
+\[
+ c(X)>t(X)\quad\text{whenever}\quad 0<|X|\le B/2.
+\]
+At height one this follows directly from \eqref{eq:margin}. For $j\ge2$ round $X$ in each leaf to the nearer of empty and full, breaking ties arbitrarily, and denote the resulting union by $R$. Write $x=|R|/B$, $e=|X\D R|$. Let $z$ count the internal leaf boundaries of the changes and $m$ count all marks there. Then
+\[
+ c(X)-t(X)\ge c(R)-t(R)+z-m,\qquad z-m\ge\varepsilon e.
+\]
+Indeed, losses on edges between leaves in $H$ and increases of demand across the parent split concern disjoint edges incident with changes. Each costs at most one marked port there.
+
+If $0<x\le3/5$, the pair count bounds give
+\[
+ c(R)\ge .99\cdot4w_{j-1}x(1-x),\qquad
+ t(R)\le 1.01w_jx.
+\]
+For the first inequality each leaf pair across the division of $H$ contributes at least $.99u_{j-1}$, and there are $4^{j-1}x(1-x)$ pairs. For the second all pairs across the parent split have height $j$. Thus $c(R)>t(R)$ by Lemma~\ref{lem:block}. If $x=0$, both counts vanish and $e>0$. In these cases use Lemma~\ref{lem:lift} for $e>0$ or the strict comparison directly for $e=0$. Finally if $x>3/5$, then $e>B/10$ and $t(R)\le w_j=o(B)$ uniformly, so the change margin suffices.
+
+For a different bisection of the node orient the exchange to move at most half of each child. The internal boundaries of the two moved sets strictly exceed the number of parent edges saved. This proves unique optimality of the child split. Starting from the root, saturation forces any admissible hierarchy to use this unique split, and induction identifies the entire constrained tree.
+
+Take a uniform ordered hierarchy and then a uniform simple port pairing satisfying its bounds. By symmetry all ordered hierarchies have the same number of such pairings. A good labelled graph occurs exactly $2^{L-1}(d!)^N$ times, accounting for child orders and port choices. Every admissible graph occurs at least this often. Thus the exceptional proportion tends to zero also for uniform admissible graphs. Conditioning instead on existence of a hierarchy with exact counts gives the same conclusions since that event already has probability tending to one.
+
+\section{Scope and checks}
+The recovery guarantee gives an upper bound attained by the optimum with high probability. It provides no general certificate of optimality. Among the open extensions are larger crossing widths and distributions that constrain the hierarchy all the way to small blocks. The leaf pair estimates here use growing expected counts even across the root.
+
+The accompanying program compares the network optimum with exhaustive minimization, computes small port-pairing counts independently of \eqref{eq:count}, and tests the whole-leaf inequalities at finite heights. The numbered statements isolate deterministic steps for formal checking. The probabilistic arguments and the recovery conclusions are manuscript proofs.
+
+\begin{thebibliography}{9}
+\bibitem{bhatt}
+S.~N. Bhatt and F.~T. Leighton,
+\emph{A framework for solving VLSI graph layout problems},
+J. Comput. System Sci. \textbf{28} (1984), 300--343.
+\doi{10.1016/0022-0000(84)90071-0}.
+See also MIT/LCS/TR-305, \S5.1.
+
+\bibitem{bui}
+T.~N. Bui, S.~Chaudhuri, F.~T. Leighton and M.~Sipser,
+\emph{Graph bisection algorithms with good average case behavior},
+Combinatorica \textbf{7} (1987), 171--191.
+\doi{10.1007/BF02579448}.
+
+\bibitem{cole}
+S.~Cole and Y.~Zhu,
+\emph{Exact recovery in the hypergraph stochastic block model: a spectral algorithm},
+\href{https://arxiv.org/abs/1811.06931v4}{arXiv:1811.06931v4}.
+
+\bibitem{dreveton}
+M.~Dreveton, D.~Kuroda, M.~Grossglauser and P.~Thiran,
+\emph{When does bottom-up beat top-down in hierarchical community detection?}
+\href{https://arxiv.org/abs/2306.00833v3}{arXiv:2306.00833v3}.
+
+\bibitem{lawler}
+E.~L. Lawler,
+\emph{Cutsets and partitions of hypergraphs},
+Networks \textbf{3} (1973), 275--285.
+\doi{10.1002/net.3230030306}.
+See also ERL-M340, Theorem~2.1.
+
+\bibitem{raty}
+E.~R\"aty and I.~Tomon,
+\emph{Bisection width, discrepancy, and eigenvalues of hypergraphs},
+\href{https://arxiv.org/abs/2409.15140v1}{arXiv:2409.15140v1}.
+\end{thebibliography}
+\end{document}
