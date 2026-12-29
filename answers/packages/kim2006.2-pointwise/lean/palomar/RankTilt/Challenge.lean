@@ -256,6 +256,48 @@ def pairError (m D t : ℕ) (a : ℝ) : ℝ :=
   10000000000000 * (pairVariance m D a * (1 + harmonicTail m t ^ 2) +
     harmonicTail m 0 / t)
 
+/-- Each neighbour set splits into opposite endpoint classes. A label on one
+side is adjacent to at most one label on the opposite side. -/
+def pairSplit {V : Type} (ℓ : ℕ) (H L R : V → Finset V) : Prop :=
+  pairModel (2*ℓ) H ∧ ∀ u, (L u).card = ℓ ∧ (R u).card = ℓ ∧
+    Disjoint (L u) (R u) ∧ H u = L u ∪ R u ∧
+    ∀ i ∈ L u, (∑ j ∈ R u, tie H i j) ≤ 1
+
+/-- The adjacent pairs and the blocked triples at time t. -/
+def obstruction {V : Type} [Fintype V] {m : ℕ} (H L R : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  livePairs H t π + ∑ u, (1-present π t u) *
+    (∑ i ∈ L u, present π t i) * ∑ j ∈ R u, present π t j
+
+/-- The fraction of forbidden pairs at one time. -/
+def obstructionRatio {V : Type} [Fintype V] {m : ℕ} (H L R : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  obstruction H L R t π / (t * (2*(t:ℝ)-1))
+
+/-- Adjacent pairs of centred indicators. -/
+def pairComponent {V : Type} [Fintype V] {m : ℕ} (H : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  (∑ u, ∑ i ∈ H u, centredSite π t u * centredSite π t i) / 2
+
+/-- Pairs at opposite ends of a middle label. -/
+def outerComponent {V : Type} [Fintype V] {m : ℕ} (L R : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  ∑ u, ∑ i ∈ L u, ∑ j ∈ R u, centredSite π t i * centredSite π t j
+
+/-- Products involving both ends and the middle label. -/
+def tripleComponent {V : Type} [Fintype V] {m : ℕ} (L R : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  ∑ u, ∑ i ∈ L u, ∑ j ∈ R u, centredSite π t i * centredSite π t j * centredSite π t u
+
+/-- Analytic bound on the error sum for the pair tilt. -/
+def pairBudget (m ℓ : ℕ) : ℝ :=
+  10000000000000 * (3*m*pairVariance m (2*ℓ) ((ℓ:ℝ)/m) + harmonicTail m 0 ^ 2)
+
+/-- Integrated leading term less the finite errors in the pair comparison. -/
+def pairCorrection (m ℓ : ℕ) : ℝ :=
+  (ℓ:ℝ)^3/m * (1-1/(m:ℝ)^2)/24 -
+    (ℓ:ℝ)^2/m * (16+44*pairBudget m ℓ)
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -523,5 +565,27 @@ theorem tripleDrift {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
     |mean (pairExponent m H a) b
       (fun π => centredSite π t e * centredSite π t f * centredSite π t g)| ≤
         ((t:ℝ)/m)^3 * pairError m D t a := by sorry
+
+theorem obstructionExpansion {V : Type} [Fintype V] {m ℓ t : ℕ} {H L R : V → Finset V}
+    (h : pairSplit ℓ H L R) (hm : 0 < m) (ht : t ≤ m) (π : Fin m ≃ V) :
+    let p := (t:ℝ)/m
+    obstruction H L R t π =
+      m*ℓ*p^2 + m*(1-p)*(ℓ:ℝ)^2*p^2 +
+        (1-2*ℓ*p)*pairComponent H t π +
+        (1-p)*outerComponent L R t π - tripleComponent L R t π := by sorry
+
+theorem pairErrorSum (m ℓ : ℕ) :
+    (∑ t ∈ Ioc 0 m, pairError m (2*ℓ) t ((ℓ:ℝ)/m)) ≤ pairBudget m ℓ := by sorry
+
+theorem pairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
+    {H L R : V → Finset V} (h : pairSplit ℓ H L R)
+    (hr : pairRegime m (2*ℓ) ((ℓ:ℝ)/m)) (z : ℕ → ℝ)
+    (hz : ∀ t ∈ Ioc 0 m, z t ≤ 3/4 ∧
+      mean (pairExponent m H ((ℓ:ℝ)/m)) 0 (obstructionRatio H L R t) = z t)
+    (hv : ∀ t ∈ Ioc 0 m, ∀ π : Fin m ≃ V, obstructionRatio H L R t π < 1) :
+    (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) + pairCorrection m ℓ ≤
+      Real.log ((∑ π : Fin m ≃ V, Real.exp
+        (∑ t ∈ Ioc 0 m, -Real.log (1-obstructionRatio H L R t π))) /
+          Fintype.card (Fin m ≃ V)) := by sorry
 
 end RankTiltChallenge

@@ -256,5 +256,47 @@ def pairError (m D t : ℕ) (a : ℝ) : ℝ :=
   10000000000000 * (pairVariance m D a * (1 + harmonicTail m t ^ 2) +
     harmonicTail m 0 / t)
 
+/-- Each neighbour set splits into opposite endpoint classes. A label on one
+side is adjacent to at most one label on the opposite side. -/
+def pairSplit {V : Type} (ℓ : ℕ) (H L R : V → Finset V) : Prop :=
+  pairModel (2*ℓ) H ∧ ∀ u, (L u).card = ℓ ∧ (R u).card = ℓ ∧
+    Disjoint (L u) (R u) ∧ H u = L u ∪ R u ∧
+    ∀ i ∈ L u, (∑ j ∈ R u, tie H i j) ≤ 1
+
+/-- The adjacent pairs and the blocked triples at time t. -/
+def obstruction {V : Type} [Fintype V] {m : ℕ} (H L R : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  livePairs H t π + ∑ u, (1-present π t u) *
+    (∑ i ∈ L u, present π t i) * ∑ j ∈ R u, present π t j
+
+/-- The fraction of forbidden pairs at one time. -/
+def obstructionRatio {V : Type} [Fintype V] {m : ℕ} (H L R : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  obstruction H L R t π / (t * (2*(t:ℝ)-1))
+
+/-- Adjacent pairs of centred indicators. -/
+def pairComponent {V : Type} [Fintype V] {m : ℕ} (H : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  (∑ u, ∑ i ∈ H u, centredSite π t u * centredSite π t i) / 2
+
+/-- Pairs at opposite ends of a middle label. -/
+def outerComponent {V : Type} [Fintype V] {m : ℕ} (L R : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  ∑ u, ∑ i ∈ L u, ∑ j ∈ R u, centredSite π t i * centredSite π t j
+
+/-- Products involving both ends and the middle label. -/
+def tripleComponent {V : Type} [Fintype V] {m : ℕ} (L R : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  ∑ u, ∑ i ∈ L u, ∑ j ∈ R u, centredSite π t i * centredSite π t j * centredSite π t u
+
+/-- Analytic bound on the error sum for the pair tilt. -/
+def pairBudget (m ℓ : ℕ) : ℝ :=
+  10000000000000 * (3*m*pairVariance m (2*ℓ) ((ℓ:ℝ)/m) + harmonicTail m 0 ^ 2)
+
+/-- Integrated leading term less the finite errors in the pair comparison. -/
+def pairCorrection (m ℓ : ℕ) : ℝ :=
+  (ℓ:ℝ)^3/m * (1-1/(m:ℝ)^2)/24 -
+    (ℓ:ℝ)^2/m * (16+44*pairBudget m ℓ)
+
 end RankTilt
 -- END SHARED DEFINITIONS
