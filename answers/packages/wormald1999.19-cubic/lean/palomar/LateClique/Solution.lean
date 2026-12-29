@@ -1,6 +1,13 @@
 module
 
 public import LateClique.Cut
+public import LateClique.ExposureDefs
+public import LateClique.Poisson
+public import LateClique.Stage
+public import LateClique.Mass
+public import LateClique.Root
+public import LateClique.Tilt
+public import LateClique.Exposure
 public import LateClique.StateDefs
 public import LateClique.State
 public import LateClique.Transition
@@ -141,5 +148,19 @@ theorem tailProcess {m k d j : ℕ}
     (hg : LastState d E U R G) :
     run d (indicator (realizes d E)) (#U+j) G = tailProb E U j := by
   exact LateClique.tailProcess E U he hu R hr G hg
+
+theorem exposureMean {V : Type} [Fintype V] (d b M t : ℕ) (hd : 1 ≤ d)
+    (hm : 100*d^2 ≤ M) (ht : t+M = d * Fintype.card V / 2) (T : ℝ) (hT : 0 ≤ T) :
+    observe d (mass d b) t (emptyGraph : Graph V) T ≤
+      Real.exp (600*(d:ℝ)^4/M) * (Fintype.card V * poisson (d-b) T) := by
+  exact LateClique.exposureMean d b M t hd hm ht T hT
+
+theorem exposureTail {V : Type} [Fintype V] (d M t : ℕ) (hd : 1 ≤ d)
+    (hm : 100*d^2 ≤ M) (ht : t+M = d * Fintype.card V / 2)
+    (T z c : ℝ) (hT : 0 ≤ T) (hc : 0 < c) (hc' : c ≤ 1/2) :
+    observe d (fun G x => if mass d 0 G x ≤ z then 1 else 0) t
+        (emptyGraph : Graph V) T ≤
+      Real.exp (c*z/(2*(1-c)) - c * (Fintype.card V * poisson d T)/2) := by
+  exact LateClique.exposureTail d M t hd hm ht T z c hT hc hc'
 
 end LateCliqueChallenge
