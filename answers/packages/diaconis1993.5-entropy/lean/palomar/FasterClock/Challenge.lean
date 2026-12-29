@@ -102,4 +102,18 @@ theorem lower (x y m n d : ℝ) (hm : 0 < m)
     (hx : m^2 * x ≤ n/2) (hy : m^2 * y ≤ n/2)
     (hd : 1-x-y ≤ d) : 1-n/m^2 ≤ d := by sorry
 
+theorem fixedStart {ι κ τ : Type} [Fintype ι] [Fintype κ] [Fintype τ]
+    (w : ι → ℝ) (l c : κ → ℝ) (h k : ι → ℝ → ℝ)
+    (H : controlled w l c h k) (f g : ι → ℝ) (s u T : ℝ)
+    (hs : 0 ≤ s) (hu : u/2 ≤ T) (hc : (∑ j, c j) ≤ 1/4)
+    (ht : 1 ≤ u → ∀ i, ∃ t, u/2 ≤ t ∧ t ≤ T ∧ (g i)^2 ≤ h i t ^ 2)
+    (v x z : τ → ℝ) (hx : ∀ i, x i ≤ v i)
+    (hf : mass w f ≤ ∑ i, Real.exp (-2*s*v i) * (z i)^2)
+    (b : ℕ → ℝ) (N : ℕ) (hb : ∀ j, 0 ≤ b j)
+    (hp : ∀ j < 9, b j ≤ 1) (h₉ : b 9 ≤ 1/3)
+    (htail : ∀ j ≥ 9, b (j+1) ≤ (4/5)*b j)
+    (hz : (∑ i, Real.exp (-2*s*x i) * (z i)^2) ≤ ∑ j ∈ range N, b j)
+    (hd : |∑ i, w i * f i * g i| ≤ 1) :
+    |∑ i, w i * f i * g i| ≤ Real.exp (1/2) * Real.exp (-u/2) := by sorry
+
 end FasterClockChallenge
