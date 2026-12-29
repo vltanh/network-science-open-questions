@@ -30,6 +30,7 @@ import all EdgeOrders.Prefix
 import all EdgeOrders.Propagation
 import all EdgeOrders.RankPaths
 import all EdgeOrders.Sampler
+import all EdgeOrders.SiteMatrix
 import all EdgeOrders.Solution
 import all EdgeOrders.Swaps
 import all EdgeOrders.Terminal
@@ -96,7 +97,10 @@ meta def paperResults : List (String × Name) :=
    ("Pair tilt, forbidden count", ``EdgeOrders.lineDeficit),
    ("§2, enumeration ratio", ``EdgeOrders.gridScale),
    ("§2, deterministic deficit", ``EdgeOrders.gridDeficit),
-   ("§2, matching case", ``EdgeOrders.matchingScale)]
+   ("§2, matching case", ``EdgeOrders.matchingScale),
+   ("Truncated exponential moments, contact graph", ``EdgeOrders.siteMatrix),
+   ("Truncated exponential moments, fixed size", ``EdgeOrders.subsetAverage),
+   ("Smooth upper bound, independent centering", ``EdgeOrders.independentDeficit)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -152,7 +156,10 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.lineDeficit,
    ``EdgeOrdersChallenge.gridScale,
    ``EdgeOrdersChallenge.gridDeficit,
-   ``EdgeOrdersChallenge.matchingScale]
+   ``EdgeOrdersChallenge.matchingScale,
+   ``EdgeOrdersChallenge.siteMatrix,
+   ``EdgeOrdersChallenge.subsetAverage,
+   ``EdgeOrdersChallenge.independentDeficit]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
