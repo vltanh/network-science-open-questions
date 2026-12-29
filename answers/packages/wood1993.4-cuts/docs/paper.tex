@@ -1,0 +1,169 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ds}{\delta_s^C}
+\newcommand{\dt}{\delta_t^C}
+\newcommand{\cF}{\mathcal F}
+\title[Cut indicators in network interdiction]{Cut indicators and budget constraints\\ in network interdiction}
+\subjclass[2020]{Primary 90C10, Secondary 05C21, 90C27}
+\keywords{Network interdiction, maximum flow, integer programming, cutsets}
+\date{}
+\begin{document}
+\begin{abstract}
+Wood's cutset formulation of maximum flow interdiction can give a zero linear programming bound when the basic relaxation has a positive value. This happens even with all cuts present. With a selected cut it can change the integer optimum. The difference of the two indicators for a cut can become negative, increasing the budget. For $m\ge3$ internal vertices, the sharp sum of the negative parts is $2^m-m-2$. Ordering the indicators restores dominance and preserves the integer optimum. The ratio of the repaired bound to the basic bound is at most $R+1$ for integral costs and budget $R$, and this is sharp.
+\end{abstract}
+\maketitle
+
+\section{The cut rows}
+
+Wood \cite[\S6.3, p.~15]{wood} asks about the strength of Model 1C relative to Model 1D. We compare the displayed programs. In particular Model 1C replaces the budget row of Model 1D. Other strengthenings of network interdiction, including path inequalities for a cardinality budget, have their own integrality gaps \cite{altner}. Our comparison concerns the cut indicators and the resource row in Model 1C.
+
+Use the assumptions of \cite[pp.~1--2, 6]{wood}. A directed network has distinct terminals $s,t$, arc capacities $u_e$, interdiction costs $r_e$ and budget $R$, all numerical data positive integers. An $s,t$-cut $C$ is a partition into a source side and a sink side. Its forward arcs run from the former to the latter. Let $D$ denote the LP value of Model 1D,
+\[
+ \min \sum_e u_e\beta_e,\qquad
+ \alpha_j-\alpha_i\le \beta_e+\gamma_e\quad(e=ij),\qquad
+ B:=\sum_e r_e\gamma_e\le R .
+\]
+All variables lie in $[0,1]$, with $\alpha_s=0$ and $\alpha_t=1$. The printed inequality $\alpha_t-\alpha_s\ge1$ forces these values. With binary variables the value $I$ is the least residual capacity of a cut after removing a subset of its forward arcs within budget. Indeed each forward arc requires either $\beta_e=1$ or $\gamma_e=1$, and all other arc variables can be zero.
+
+Choose any family $\cF$ of distinct cuts. For each $C\in\cF$, fix a knapsack optimum on its forward arcs, maximizing removed capacity subject to cost at most $R$. Write $R^C$ for the expenditure, $W_C=R-R^C$ for the slack, and $L_C$ for the minimum of the following entries, with $1$ included in the minimum. Take $\gamma_e$ for each arc removed by this choice and $\beta_e$ for each remaining forward arc. Ties may be broken arbitrarily once per cut.
+
+Let $V$ be the set of $m$ internal vertices. Identify $C$ with its internal source side $S\subseteq V$. Set
+\[
+ X_C=\sum_{i\in S}\alpha_i,\qquad
+ Y_C=\sum_{i\in V\setminus S}(1-\alpha_i).
+\]
+The terminal contributions vanish. Model 1C keeps the objective, terminal values and arc rows. Its additional rows and its replacement budget are
+\begin{align*}
+ 0\le \ds,\dt\le1,\quad \ds&\le X_C,\quad \dt\ge1-Y_C,\\
+ d_C:=\dt-\ds&\le L_C,\qquad
+ B+\sum_{C\in\cF} W_Cd_C\le R .
+\end{align*}
+Call these the printed rows. The ordered rows include $\ds\le\dt$ for every selected cut. Denote the respective LP values by $P$ and $Q$. Write $z_+=\max(0,z)$.
+
+\begin{theorem}\label{thm:projection}
+For nonnegative $X_C,Y_C,W_C$, define
+\[
+ j_C=1-\min(1,X_C)-\min(1,Y_C).
+\]
+The printed rows admit indicators precisely when $j_C\le L_C$ for every selected cut and $B+\sum_C W_Cj_C\le R$. For the ordered rows the same equivalence holds with $(j_C)_+$ in place of $j_C$.
+\end{theorem}
+\begin{proof}
+The largest possible source indicator is $\min(1,X_C)$ and the smallest sink indicator is $1-\min(1,Y_C)$. Their difference in sink-minus-source order gives $j_C$. For the ordered rows raise the latter indicator to the former if necessary. The resulting choices simultaneously minimize all differences, which occur with nonnegative coefficients in every upper bound.
+\end{proof}
+
+\begin{theorem}\label{thm:dominance}
+The ordered rows imply the printed rows and $B\le R$.
+\end{theorem}
+\begin{proof}
+Every $W_Cd_C$ is nonnegative, so dropping the sum gives the original budget. Dropping just the order constraints gives the printed rows.
+\end{proof}
+
+Consequently $P\le Q$ and $D\le Q$. The ordered program preserves the integer optimum for every family. Choose an optimal integer cut. If selected, use its prescribed knapsack optimum and assign $(\ds,\dt)=(0,1)$ there. At every other selected cut there is a mismatch. If $X_C\ge1$ set both indicators to one, and otherwise $Y_C\ge1$ allows both zero. The only possible surcharge is exactly the unused budget of the chosen cut. Thus $Q\le I$. With all cuts present even the printed integer program has value $I$, since the cut given by the binary potentials forces its prescribed surviving arcs to have $\beta_e=1$.
+
+\section{Budget violations}
+
+Consider the simple acyclic network of paths $s\to i\to t$, one for each $i\in V$. All capacities are one, costs are two, and $R=3$. Every cut has $m$ forward arcs. For $m\ge1$ each knapsack optimum breaks one arc and leaves one unit of slack. Write $a_i=\alpha_i$, and write $b_i,g_i$ and $b'_i,g'_i$ for the respective $\beta,\gamma$ values on the first and second arcs.
+
+\begin{lemma}\label{lem:paths}
+Under the Model 1D budget the objective on these paths is at least $m-3/2$.
+\end{lemma}
+\begin{proof}
+Add $a_i\le b_i+g_i$ and $1-a_i\le b'_i+g'_i$ over all paths. The sum of the $g$ variables is at most $3/2$.
+\end{proof}
+
+\begin{theorem}\label{thm:diamond}
+With $V=\{0,1\}$ and only the cut $S=\{0\}$ selected, the printed rows admit a binary solution of value zero and expenditure four.
+\end{theorem}
+\begin{proof}
+Take $a_0=1$, $a_1=0$, $g_i=a_i$, $g'_i=1-a_i$, and all $b$ variables zero. Both $X_C$ and $Y_C$ equal one. Hence $(\ds,\dt)=(1,0)$ is allowed, and $4-1=3$. The difference is negative, so every prescribed arc row holds.
+\end{proof}
+
+Here $I=1$ and $D=1/2$, attained by breaking one forward arc completely and half of the other. In particular the printed LP can be strictly weaker and its integer program can give the wrong answer. The indicators in this example never take the pair $(0,1)$ at a selected cut, as required for a partition outside the family.
+
+\section{Sharp total credit}
+
+The largest credit available from a single cut, divided by its slack when positive, is $h(S)=(-j_C)_+$. Even for zero slack define $h$ by this formula.
+
+\begin{theorem}\label{thm:ceiling}
+If $m\ge3$, for every family of distinct cuts and every potential vector in the unit cube,
+\[
+ \sum_{S\in\cF} h(S)\le 2^m-m-2 .
+\]
+\end{theorem}
+\begin{proof}
+Enlarge the family to all cuts. The empty and full sets give zero. A singleton $\{i\}$ contributes at most $\alpha_i$, and its complement contributes at most $1-\alpha_i$. These cases are disjoint for $m\ge3$. The remaining $2^m-2-2m$ terms are at most one each.
+\end{proof}
+
+For $m\le1$ the credit vanishes. For $m=2$ the singleton contributions are the positive parts of opposite potential differences, so their sum is at most one, attained in the binary example. Multiplying any of these bounds by the maximum selected slack bounds the total excess expenditure allowed by the printed resource row.
+
+\begin{theorem}\label{thm:midpoint}
+For $m\ge3$ and $\alpha_i=1/2$ at every internal vertex, all $j_C\le0$ and $\sum_{S\subseteq V}h(S)=2^m-m-2$.
+\end{theorem}
+\begin{proof}
+The two truncated sums defining $j_C$ are $\min(1,|S|/2)$ and $\min(1,(m-|S|)/2)$. Their sum is at least one. The credits for the empty and full sets are zero, for singletons and their complements $1/2$, and for all other sets one. Summing gives the formula.
+\end{proof}
+
+\begin{theorem}\label{thm:collapse}
+On the path network with $m\ge3$ and every cut selected, the printed LP admits value zero.
+\end{theorem}
+\begin{proof}
+Set $a_i=g_i=g'_i=1/2$ and $b_i=b'_i=0$. Take the extreme indicators of Theorem~\ref{thm:projection}. All prescribed arc rows hold by Theorem~\ref{thm:midpoint}, independently of ties. The budget requires
+\[
+ 2m-(2^m-m-2)\le3.
+\]
+This is $3m\le2^m+1$, true at three and preserved by incrementing $m$.
+\end{proof}
+
+Thus even the full family gives $P=0<D$. The basic LP value $m-3/2$ is attained by spending three on a fixed cut. For the ordered rows, the half potentials with all $g_i,g'_i=3/(4m)$ and $b_i=b'_i=1/2-3/(4m)$ attain the same bound, since all ordered differences can be zero.
+
+\section{Improvements and limits}
+
+\begin{theorem}\label{thm:fork}
+Add the direct arc $st$ of capacity two and cost one to a single path $s\to v\to t$ of unit capacities and costs $R\ge1$. Select both cuts. Then $D=1/R$ and $P=Q=I=1$.
+\end{theorem}
+\begin{proof}
+Write $a=\alpha_v$ and use $(b,g),(x,p),(y,q)$ for $(\beta,\gamma)$ on the direct, first and last arcs. From
+\[
+ b+g\ge1,\quad x+p\ge a,\quad y+q\ge1-a,\quad g+R(p+q)\le R
+\]
+one gets $R(x+y)\ge g$, and hence $R(2b+x+y)\ge1$. Equality holds for $a=g=1$, $p=1-1/R$, $x=1/R$, and all other entries zero.
+
+On both cuts the unique knapsack optimum removes the direct arc. The differences are at least $a$ on the cut with $v$ on the sink side and $1-a$ on the other cut. Thus $x\ge a$, $y\ge1-a$. Taking $a=g=x=1$ with all other arc entries zero attains one. Assign difference one on the chosen cut and zero on the other, spending $1+(R-1)=R$ including the surcharge.
+\end{proof}
+
+\begin{theorem}\label{thm:budget}
+Let $(\alpha,\beta,\gamma)$ satisfy Model 1D's LP constraints with nonnegative integral costs and budget. For each $0<z\le1$, use the cut with source side $\{i:\alpha_i<z\}$. If $I\ge0$ is a lower bound on residual capacity on each such cut after any affordable deletions, then
+\[
+ I\le (R+1)\sum_e u_e\beta_e .
+\]
+\end{theorem}
+\begin{proof}
+For $e=ij$ put $x_e=\alpha_i$, $y_e=\alpha_j$, $q_e=\min(y_e,x_e+\gamma_e)$. At level $z$ break $e$ on $x_e<z\le q_e$. The remaining forward arcs satisfy $q_e<z\le y_e$. Let $K(z)$ be the resulting expenditure and $U(z)$ the residual capacity. For each level,
+\[
+ (R+1)I\le I K(z)+(R+1)U(z).
+\]
+Indeed $K(z)\le R$ implies $U(z)\ge I$, and otherwise integrality gives $K(z)\ge R+1$.
+
+Average over $0<z\le1$ by partitioning at all $x_e,y_e,q_e$ and taking right endpoints with their interval lengths as weights. The average expenditure is at most $\sum_e r_e\gamma_e\le R$, because $(q_e-x_e)_+\le\gamma_e$. The average residual is at most $\sum_e u_e\beta_e$, because $y_e-q_e\le\beta_e$. Substitution and cancellation give the result.
+\end{proof}
+
+Applying this bound to the integer optimum yields
+\[
+ D\le Q\le I\le (R+1)D .
+\]
+For a single arc of unit capacity and cost $R+1$, select its only cut. The basic LP can break the fraction $R/(R+1)$ and no more. The indicators force the arc to survive in the cutset models. Thus $Q/D=R+1$. This example uses the displayed LP without preprocessing unaffordable arcs. The preceding direct-arc construction gives the factor $R$ with every arc individually affordable.
+
+\begin{thebibliography}{9}
+\bibitem{altner} D. S. Altner, \"O. Erg\"un and N. A. Uhan,
+\emph{The maximum flow network interdiction problem: valid inequalities, integrality gaps, and approximability},
+Oper. Res. Lett. \textbf{38} (2010), 33--38.
+\href{https://doi.org/10.1016/j.orl.2009.09.013}{doi:10.1016/j.orl.2009.09.013}.
+\bibitem{wood} R. K. Wood, \emph{Deterministic network interdiction},
+Math. Comput. Modelling \textbf{17} (1993), no.~2, 1--18.
+\href{https://doi.org/10.1016/0895-7177(93)90236-R}{doi:10.1016/0895-7177(93)90236-R}.
+\end{thebibliography}
+\end{document}
