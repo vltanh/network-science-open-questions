@@ -348,5 +348,62 @@ def rawPairs {V : Type} [Fintype V] (m : ℕ) (H : V → Finset V)
     (a : ℝ) (π : Fin m ≃ V) : ℝ :=
   -a * ∑ t ∈ Ioc 0 m, pairComponent H t π / t
 
+/-- Ranks of the first t edges in the reverse order. -/
+def block (m t : ℕ) : Finset (Fin m) := univ.filter fun i => i.val < t
+
+/-- Uniform subsets as the time marginals of an order. -/
+def liveUniform (m : ℕ) (V : Type) [Fintype V] : Prop :=
+  ∀ t ≤ m, ∀ g : Finset V → ℝ,
+    (∑ π : Fin m ≃ V, g (sites (block m) π t)) / Fintype.card (Fin m ≃ V) =
+      (∑ S ∈ powersetCard t univ, g S) / (m.choose t : ℝ)
+
+/-- Contact graph controlling the multiplicity of the middle edge. -/
+def contactModel {V : Type} [Fintype V] (D : ℕ) (J L R : V → Finset V) : Prop :=
+  (∀ i, (J i).card ≤ D) ∧ (∀ i j, j ∈ J i ↔ i ∈ J j) ∧
+    ∀ i j, (univ.filter (fun g => i ∈ L g ∧ j ∈ R g)).card ≤
+      if j ∈ J i then 4 else 0
+
+/-- Opposite endpoints of an absent middle edge, with the outside labels centred. -/
+def gated {V : Type} [Fintype V] {m : ℕ} (L R : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  (1-(t:ℝ)/m) * outerComponent L R t π - tripleComponent L R t π
+
+/-- Probability bound for prescribed ranks under a smooth change of measure. -/
+def pinned {V : Type} [Fintype V] {m : ℕ} (F : (Fin m ≃ V) → ℝ) : Prop :=
+  ∀ (U : Finset (Fin m)) (a : Fin m → V),
+    (∑ π ∈ assigned (fun σ : Fin m ≃ V => σ) U a, tilted F 1 π) ≤
+      pinFactor 200 m ^ U.card
+
+/-- Upper bound for the number of live neighbours at time t. -/
+def loadCap (m D t : ℕ) : ℝ :=
+  4*(D:ℝ)*t*pinFactor 200 m + 16 * Real.log (m+1:ℝ)
+
+/-- Uniform live-neighbour bound over all vertices and positive times. -/
+def capped {V : Type} {m : ℕ} (D : ℕ) (H : V → Finset V) (π : Fin m ≃ V) : Prop :=
+  ∀ t ∈ Ioc 0 m, ∀ i, ((H i ∩ sites (block m) π t).card : ℝ) ≤ loadCap m D t
+
+/-- No two distinct sites in the first h positions interact. -/
+def separated {V : Type} {m : ℕ} (h : ℕ) (J : V → Finset V) (π : Fin m ≃ V) : Prop :=
+  ∀ i ∈ sites (block m) π h, ∀ j ∈ J i, j ∈ sites (block m) π h → i = j
+
+/-- The event on which the pointwise upper estimate is applied. -/
+def controlled {V : Type} {m : ℕ} (ℓ D h : ℕ) (H J : V → Finset V) (π : Fin m ≃ V) : Prop :=
+  capped (2*ℓ) H π ∧ capped D J π ∧ separated h J π
+
+/-- Cost of the exceptional orders. -/
+def exceptional (m D h : ℕ) : ℝ :=
+  2*(m:ℝ)^2/(m+1:ℝ)^8 + (m:ℝ)*D*(h*pinFactor 200 m)^2
+
+/-- Centred row bound for a contact matrix of degree at most D. -/
+def absLoad (m D t : ℕ) : ℝ := loadCap m D t + (D:ℝ)*((t:ℝ)/m)
+
+/-- Smallness and exponential costs for a single time after decoupling. -/
+def momentRegime (m ℓ D t : ℕ) (x y E : ℝ) : Prop :=
+  let p := (t:ℝ)/m
+  quadRegime 1 (2*ℓ) (absLoad m (2*ℓ) t) p (2*x) ∧
+  quadRegime 4 (4*D) (4*absLoad m D t) p (16*y) ∧
+  256*(2*x)^2*p^2*1*(2*ℓ)*m ≤ E ∧
+  256*(16*y)^2*p^2*4*(4*D)*m ≤ E
+
 end RankTilt
 -- END SHARED DEFINITIONS
