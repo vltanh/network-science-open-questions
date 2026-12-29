@@ -401,6 +401,18 @@ theorem rowGap (V I : Type) [Fintype V] [Fintype I]
     Fintype.card (Grid V I) = 2*M ∧ Simple G ∧ Regular G (2*M-k-1) ∧
       Bipartite (nonedges G) ∧ (AtLeast G (M^2 - 2*B) M ↔ Bisects H B) := by sorry
 
+/-- The Max Cut test with a connected bipartite regular complement.
+See `thm:fixedDegree`. -/
+theorem fixedDegree (V : Type) [Fintype V] [Nonempty V] (F : Arc V) (hh : Simple F)
+    (k b : ℕ) (hk : 3 ≤ k) (hb : b ≤ (Fintype.card V)^2) :
+    let a := Fintype.card V
+    let w := 3*a^2 + k
+    let M := a*(2*w)^2
+    let W := Grid (V × Bool) (Fin w × Bool)
+    ∃ G : Arc W, Fintype.card W = 2*M ∧ Simple G ∧ Regular G (2*M-k-1) ∧
+      Bipartite (nonedges G) ∧ Connected (nonedges G) ∧ Regular (nonedges G) k ∧
+      (AtLeast G (M^2 - 2*(a^2-b)) M ↔ ∃ X : Finset V, b ≤ edges F X Xᶜ) := by sorry
+
 /-- A loopless cut form attains its maximum on indicator vectors. See `lem:roundCut`. -/
 theorem roundCut (V : Type) [Fintype V] (H : Kernel V) (hH : ∀ i, H i i = 0)
     (x : V → ℝ) (hx : Box x) :
