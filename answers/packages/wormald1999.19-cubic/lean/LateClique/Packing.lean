@@ -1,6 +1,7 @@
 module
 
 public import LateClique.Labels
+public import LateClique.OutsideDefs
 
 @[expose] public section
 open Finset
@@ -70,13 +71,6 @@ lemma payload_injective (hc : ∀ i, onePiece (adjacency (E i)) univ)
     exact congrArg (Sigma.mk u) ((label A u).val.injective (Subtype.ext he))
   exact (disjoint_left.mp (chosen_disjoint hc hi A h) (label_mem A u x)
     (he.symm ▸ label_mem A v y)).elim
-
-def occurrence (F : EdgeSet K) (f : Fin K ↪ Fin n) (G : Graph (Fin n)) : Prop :=
-  (∀ x y, G (f x) (f y) ↔ adjacency F x y) ∧
-  ∀ x v, G (f x) v → ∃ y, f y = v
-
-abbrev Occurrences (F : EdgeSet K) (G : Graph (Fin n)) :=
-  {f : Fin K ↪ Fin n // occurrence F f G}
 
 def packedMap (e : Pieces m r ≃ Fin K)
     (hc : ∀ i, onePiece (adjacency (E i)) univ)

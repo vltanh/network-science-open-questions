@@ -1,6 +1,12 @@
 module
 
 public import LateClique.Cut
+public import LateClique.OutsideDefs
+public import LateClique.OutsideGeometry
+public import LateClique.Records
+public import LateClique.OutsideLabel
+public import LateClique.OutsideLimit
+public import LateClique.OutsideLaw
 public import LateClique.MomentDefs
 public import LateClique.Labels
 public import LateClique.Packing
@@ -329,5 +335,20 @@ theorem componentMoments {s K d : ℕ} (hd : 3 ≤ d) (hk : 1 ≤ K)
         (evenOrders d)
         (nhds ((2*((d-1).factorial:ℝ))^K * L / automorphismFactor r E)) := by
   exact LateClique.componentMoments hd hk m r E F hf hc hi e he
+
+theorem outsideLaw (d k : ℕ) (hd : 3 ≤ d) (hk : 1 ≤ k) :
+    (∀ n : ℕ, 4*k ≤ n → ∑ F ∈ shapes d k, outsideShape n d F = outsideMass n d k) ∧
+    ∃ A : EdgeSet k → ℝ,
+      (∀ F ∈ shapes d k, ∃ L : ℝ, 0 < L ∧
+        Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb F F j)
+          Filter.atTop (nhds L) ∧
+        A F = (2*((d-1).factorial:ℝ))^k * L / k.factorial ∧
+        Filter.Tendsto (fun n => outsideShape n d F * (Real.log n)^(k*(d-1)))
+          (evenOrders d) (nhds (A F))) ∧
+      Filter.Tendsto (fun n => outsideMass n d k * (Real.log n)^(k*(d-1)))
+        (evenOrders d) (nhds (∑ F ∈ shapes d k, A F)) ∧
+      Filter.Tendsto (fun n => outsideTail n d k * (Real.log n)^(k*(d-1)))
+        (evenOrders d) (nhds (∑ F ∈ shapes d k, A F)) := by
+  exact LateClique.outsideLaw d k hd hk
 
 end LateCliqueChallenge
