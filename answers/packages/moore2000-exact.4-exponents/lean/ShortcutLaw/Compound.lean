@@ -23,7 +23,7 @@ theorem derivativeKernel (F : ℝ⟦X⟧) (c s : ℝ) (hf : constantCoeff F = 0)
   simp only [smul_eq_mul,derivative_C]
   ring
 
-/-- A rooted mass is a diagonal coefficient of the compound Poisson power divided by the intensity. See `thm:compound`. -/
+/-- Multiplying the rooted mass by size and intensity gives a compound Poisson diagonal coefficient. See `thm:compound`. -/
 theorem compound (F T : ℝ⟦X⟧) (c s : ℝ) (hf : constantCoeff F = 0)
     (h : T = X * (kernel F c s).subst T) (n : ℕ) :
     N n * s * mass F T n = coeff (n+1) ((kernel F c s)^(n+1)) := by

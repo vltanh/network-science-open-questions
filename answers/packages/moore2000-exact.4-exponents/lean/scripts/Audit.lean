@@ -19,17 +19,17 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:zero", ``ShortcutLaw.atZero),
-   ("lem:peel", ``ShortcutLaw.peel),
-   ("lem:step", ``ShortcutLaw.step),
-   ("thm:lagrange", ``ShortcutLaw.lagrange),
-   ("lem:kernel", ``ShortcutLaw.derivativeKernel),
-   ("thm:compound", ``ShortcutLaw.compound),
-   ("thm:pole", ``ShortcutLaw.pole),
-   ("lem:expansion", ``ShortcutLaw.expansion),
-   ("lem:pointwise", ``ShortcutLaw.pointwise),
-   ("thm:gaussian", ``ShortcutLaw.gaussian),
-   ("thm:tilted", ``ShortcutLaw.tilted)]
+  [("Lemma 1", ``ShortcutLaw.atZero),
+   ("Lemma 2", ``ShortcutLaw.peel),
+   ("Lemma 3", ``ShortcutLaw.step),
+   ("Theorem 4", ``ShortcutLaw.lagrange),
+   ("Lemma 5", ``ShortcutLaw.derivativeKernel),
+   ("Theorem 6", ``ShortcutLaw.compound),
+   ("Theorem 7", ``ShortcutLaw.pole),
+   ("Lemma 8", ``ShortcutLaw.expansion),
+   ("Lemma 9", ``ShortcutLaw.pointwise),
+   ("Theorem 10", ``ShortcutLaw.gaussian),
+   ("Theorem 11", ``ShortcutLaw.tilted)]
 
 meta def solutionResults : List Name :=
   [``ShortcutLawChallenge.atZero,
