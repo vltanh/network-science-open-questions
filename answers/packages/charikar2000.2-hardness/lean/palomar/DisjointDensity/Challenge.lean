@@ -264,6 +264,35 @@ def parityCost (r a b c : Bool) :=
   else fourCost a b c false
 
 end DisjointDensity
+
+namespace DisjointDensity
+
+abbrev Grid (V I : Type) := (V × I) × I
+
+variable {V I : Type}
+
+def Connected [Fintype V] (H : Arc V) :=
+  ∀ X : Finset V, X.Nonempty → Xᶜ.Nonempty → ∃ v ∈ X, ∃ w ∈ Xᶜ, H v w
+
+def Bipartite (H : Arc V) := ∃ c : V → Bool, ∀ v w, H v w → c v ≠ c w
+
+def whole (I : Type) [Fintype I] (X : Finset V) : Finset (Grid V I) :=
+  (X ×ˢ univ) ×ˢ univ
+
+def slice (S : Finset (Grid V I)) (r : V × I) := S.filter fun p => p.1 = r
+
+def RowData [Fintype V] [Fintype I] (H : Arc V) (J : Arc (Grid V I)) : Prop :=
+  Simple J ∧
+  (∀ (S : Finset (Grid V I)) (r : V × I),
+    (slice S r).Nonempty → (slice Sᶜ r).Nonempty → 2 ≤ edges J (slice S r) (slice Sᶜ r)) ∧
+  (∀ v i j, i ≠ j → ∃ p q, J ((v,i),p) ((v,j),q)) ∧
+  (∀ p q p' q', J p q → J p' q' → p.1.1 ≠ q.1.1 → p'.1.1 ≠ q'.1.1 →
+     p.1 = p'.1 → p = p' ∧ q = q') ∧
+  ∀ X : Finset V, edges J (whole I X) (whole I Xᶜ) = 2 * edges H X Xᶜ
+
+def nonedges (J : Arc V) : Arc V := fun p q => p ≠ q ∧ ¬ J p q
+
+end DisjointDensity
 -- END SHARED DEFINITIONS
 
 open DisjointDensity
@@ -342,6 +371,35 @@ theorem subcubic (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
     (M B : ℕ) (hn : Fintype.card V = 2*M) (hm : 12 ≤ M) (hb : B ≤ M^2) :
     let G : Arc V := fun x y => x ≠ y ∧ ¬ H x y
     AtLeast G (M^2 - B) M ↔ Bisects H B := by sorry
+
+/-- Bipartite regular graphs with the prescribed row and port structure.
+See `lem:rowConstruction`. -/
+theorem rowConstruction (V : Type) [Fintype V] [Nonempty V] (H : Arc V) (hh : Simple H)
+    (w k : ℕ) (hk : 3 ≤ k) (hw : k ≤ w) (hv : Fintype.card V ≤ w) :
+    ∃ J : Arc (Grid V (Fin w × Bool)), RowData H J ∧ Regular J k ∧
+      Bipartite J ∧ (Connected H → Connected J) := by sorry
+
+/-- A high-scoring pair yields a bisection of cost at most the budget.
+At equality the pair consists of whole blocks. See `lem:rowRound`. -/
+theorem rowRound (V I : Type) [Fintype V] [Fintype I]
+    (H : Arc V) (J : Arc (Grid V I)) (hJ : RowData H J)
+    (a B m M : ℕ) (ha : 1 ≤ a) (hn : Fintype.card V = 2*a)
+    (hw : Fintype.card I = m) (hm : 5*B < m) (hM : M = a*m^2)
+    (S T : Finset (Grid V I)) (hs : S.Nonempty) (ht : T.Nonempty)
+    (hd : Disjoint S T) (h : Meets M B (density (nonedges J) S T)) :
+    ∃ X : Finset V, #X = a ∧ edges H X Xᶜ ≤ B ∧
+      (edges H X Xᶜ = B → S = whole I X ∧ T = whole I Xᶜ) := by sorry
+
+/-- Fixed complement degree and a bipartite graph of missing edges.
+See `thm:rowGap`. -/
+theorem rowGap (V I : Type) [Fintype V] [Fintype I]
+    (H : Arc V) (J : Arc (Grid V I)) (hJ : RowData H J)
+    (a B m M : ℕ) (ha : 1 ≤ a) (hn : Fintype.card V = 2*a)
+    (hw : Fintype.card I = m) (hm : 5*B < m) (hM : M = a*m^2)
+    (k : ℕ) (hr : Regular J k) (hp : Bipartite J) :
+    let G := nonedges J
+    Fintype.card (Grid V I) = 2*M ∧ Simple G ∧ Regular G (2*M-k-1) ∧
+      Bipartite (nonedges G) ∧ (AtLeast G (M^2 - 2*B) M ↔ Bisects H B) := by sorry
 
 /-- A loopless cut form attains its maximum on indicator vectors. See `lem:roundCut`. -/
 theorem roundCut (V : Type) [Fintype V] (H : Kernel V) (hH : ∀ i, H i i = 0)

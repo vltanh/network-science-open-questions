@@ -29,18 +29,16 @@ theorem bySource (S T : Finset V) :
   rw [edges,← Nat.cast_id (#_),← sum_boole,sum_product]
   simp_rw [sum_boole, Nat.cast_id]
 
-def missingGraph (H : Arc V) : Arc V := fun x y => x ≠ y ∧ ¬ H x y
-
 theorem complement (H : Arc V) {S T : Finset V} (hd : Disjoint S T) :
     missing (fun x y => x ≠ y ∧ ¬ H x y) S T = edges H S T := by
-  change missing (missingGraph H) S T = _
+  change missing (nonedges H) S T = _
   unfold missing edges
   congr 1
   apply filter_congr
   rintro ⟨u,v⟩ he
   obtain ⟨hu,hv⟩ := mem_product.mp he
   have hn : u ≠ v := fun e => disjoint_left.mp hd (e ▸ hu) hv
-  simp [missingGraph,hn]
+  simp [nonedges,hn]
 
 variable [Fintype V]
 
@@ -132,7 +130,7 @@ theorem subcubic (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
     (M B : ℕ) (hn : Fintype.card V = 2*M) (hm : 12 ≤ M) (hb : B ≤ M^2) :
     let G : Arc V := fun x y => x ≠ y ∧ ¬ H x y
     AtLeast G (M^2 - B) M ↔ Bisects H B := by
-  let G : Arc V := missingGraph H
+  let G : Arc V := nonedges H
   change AtLeast G _ M ↔ _
   have hp : 0 < M := by omega
   have hl : (0:ℝ) < M := by exact_mod_cast hp

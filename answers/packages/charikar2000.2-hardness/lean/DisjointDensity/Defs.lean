@@ -264,4 +264,33 @@ def parityCost (r a b c : Bool) :=
   else fourCost a b c false
 
 end DisjointDensity
+
+namespace DisjointDensity
+
+abbrev Grid (V I : Type) := (V × I) × I
+
+variable {V I : Type}
+
+def Connected [Fintype V] (H : Arc V) :=
+  ∀ X : Finset V, X.Nonempty → Xᶜ.Nonempty → ∃ v ∈ X, ∃ w ∈ Xᶜ, H v w
+
+def Bipartite (H : Arc V) := ∃ c : V → Bool, ∀ v w, H v w → c v ≠ c w
+
+def whole (I : Type) [Fintype I] (X : Finset V) : Finset (Grid V I) :=
+  (X ×ˢ univ) ×ˢ univ
+
+def slice (S : Finset (Grid V I)) (r : V × I) := S.filter fun p => p.1 = r
+
+def RowData [Fintype V] [Fintype I] (H : Arc V) (J : Arc (Grid V I)) : Prop :=
+  Simple J ∧
+  (∀ (S : Finset (Grid V I)) (r : V × I),
+    (slice S r).Nonempty → (slice Sᶜ r).Nonempty → 2 ≤ edges J (slice S r) (slice Sᶜ r)) ∧
+  (∀ v i j, i ≠ j → ∃ p q, J ((v,i),p) ((v,j),q)) ∧
+  (∀ p q p' q', J p q → J p' q' → p.1.1 ≠ q.1.1 → p'.1.1 ≠ q'.1.1 →
+     p.1 = p'.1 → p = p' ∧ q = q') ∧
+  ∀ X : Finset V, edges J (whole I X) (whole I Xᶜ) = 2 * edges H X Xᶜ
+
+def nonedges (J : Arc V) : Arc V := fun p q => p ≠ q ∧ ¬ J p q
+
+end DisjointDensity
 -- END SHARED DEFINITIONS
