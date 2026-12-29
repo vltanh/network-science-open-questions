@@ -30,4 +30,21 @@ def timing (d m j : ℕ) : ℝ :=
 
 def rankCDF (E : EdgeSet k) (j : ℕ) := scaled E j / normalizer E
 
+/-- Length of the shortest suffix containing a whole clique component.
+If there is no such component, the length is recorded as zero. -/
+def finalSpan (d m : ℕ) (G : Graph (Fin (m+(d+1)))) (w : EdgeHistory (Fin (m+(d+1)))) : ℕ :=
+  if h : ∃ j, lateClique d m j G w then (d+1).choose 2 + Nat.find h else 0
+
+/-- Conditional mean of the final segment length, given disconnection and regularity. -/
+def spanMean (d m : ℕ) : ℝ :=
+  (historyMean d fun G w =>
+    indicator (fun H => regular d H ∧ disconnected H) G * finalSpan d m G w) /
+      joint (m+(d+1)) d
+
+/-- Conditional probability that a clique exists but the last r edges contain none. -/
+def spanTail (d m r : ℕ) : ℝ :=
+  (historyMean d fun G w =>
+    indicator (fun H => regular d H ∧ disconnected H) G *
+      (if r < finalSpan d m G w then 1 else 0)) / joint (m+(d+1)) d
+
 end LateClique
