@@ -5,6 +5,7 @@ public import RankTilt.Moments
 public import RankTilt.Linearization
 public import RankTilt.Critical
 public import RankTilt.Normalizer
+public import RankTilt.Live
 
 public section
 open Finset
@@ -171,5 +172,30 @@ theorem normalizer {Ω : Type} [Fintype Ω] [Nonempty Ω]
       - ((∑ t ∈ Icc 1 m, gain (z t)) + a^2 * W * (1-1/(m : ℝ)^2)/24)| ≤
       ∑ t ∈ Icc 1 m, stepError m t ℓ a W (z t) (V t) (R t) (S t) := by
   exact RankTilt.normalizer m hm ℓ a W v P Q C z V R S hz hdelta hvar hpair hrest
+
+theorem pinBound {I V : Type} [Fintype I] [Fintype V] [Nonempty I] [Nonempty V]
+    [Nonempty (I ≃ V)] (F : (I ≃ V) → ℝ) (C : ℝ)
+    (hc : 0 ≤ C) (hd : displacementCost F C) (b : ℝ) (hb : b ∈ Set.Icc (0:ℝ) 1)
+    (U : Finset I) (a : I → V) :
+    (∑ π ∈ assigned (fun σ : I ≃ V => σ) U a, tilted F b π) ≤
+      pinFactor C (Fintype.card I) ^ U.card := by
+  exact RankTilt.pinBound F C hc hd b hb U a
+
+theorem liveBound {I V : Type} [Fintype I] [Fintype V] [Nonempty I] [Nonempty V]
+    (w : (I ≃ V) → ℝ) (K : ℝ) (hk : 0 ≤ K)
+    (h : ∀ (U : Finset I) (a : I → V),
+      (∑ π ∈ assigned (fun σ : I ≃ V => σ) U a, w π) ≤ K^U.card)
+    (T : Finset I) (J B : Finset V) (a : V → I) (hj : Disjoint J B) :
+    (∑ π ∈ livePinned T J B a, w π) ≤ K^J.card * (T.card * K)^B.card := by
+  exact RankTilt.liveBound w K hk h T J B a hj
+
+theorem starBound {I V : Type} [Fintype I] [Fintype V] [Nonempty V]
+    (w : (I ≃ V) → ℝ) (K : ℝ) (hw : ∀ π, 0 ≤ w π) (hk : 0 ≤ K)
+    (h : ∀ (U : Finset I) (a : I → V),
+      (∑ π ∈ assigned (fun σ : I ≃ V => σ) U a, w π) ≤ K^U.card)
+    (T : Finset I) (H : V → Finset V) (D k : ℕ) (hD : ∀ v, (H v).card ≤ D) :
+    (∑ π ∈ star T H k, w π) ≤
+      T.card * (2:ℝ)^T.card * (Fintype.card V * K) * (D*K)^k := by
+  exact RankTilt.starBound w K hw hk h T H D k hD
 
 end RankTiltChallenge

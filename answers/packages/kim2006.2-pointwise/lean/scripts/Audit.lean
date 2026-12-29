@@ -11,8 +11,10 @@ import all RankTilt.Defs
 import all RankTilt.Gain
 import all RankTilt.Kernel
 import all RankTilt.Linearization
+import all RankTilt.Live
 import all RankTilt.Moments
 import all RankTilt.Normalizer
+import all RankTilt.Relocation
 import all RankTilt.Series
 import all RankTilt.Solution
 import all RankTilt.Stationary
@@ -53,7 +55,10 @@ meta def paperResults : List (String × Name) :=
    ("§3, smooth gain", ``RankTilt.gainBounds),
    ("§6, Taylor bound", ``RankTilt.gainRemainder),
    ("§4, mixed variation", ``RankTilt.gainMixed),
-   ("§6, logarithmic normalizer", ``RankTilt.normalizer)]
+   ("§6, logarithmic normalizer", ``RankTilt.normalizer),
+   ("§3, prescribed ranks", ``RankTilt.pinBound),
+   ("§4, exterior sites", ``RankTilt.liveBound),
+   ("§3, star bound", ``RankTilt.starBound)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -82,7 +87,10 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.gainBounds,
    ``RankTiltChallenge.gainRemainder,
    ``RankTiltChallenge.gainMixed,
-   ``RankTiltChallenge.normalizer]
+   ``RankTiltChallenge.normalizer,
+   ``RankTiltChallenge.pinBound,
+   ``RankTiltChallenge.liveBound,
+   ``RankTiltChallenge.starBound]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

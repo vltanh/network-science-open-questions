@@ -10,7 +10,8 @@ noncomputable section
 
 namespace RankTilt
 
-private theorem squarefree {Ω I V : Type} [Fintype Ω] [Fintype V] [Nonempty V]
+/-- Joint assignment bounds control any product of nonnegative one-site tests. -/
+theorem squarefree {Ω I V : Type} [Fintype Ω] [Fintype V] [Nonempty V]
     (label : Ω → I → V) (w : Ω → ℝ) (y : I → V → ℝ) (K : ℝ) (U : Finset I)
     (hy : ∀ i v, 0 ≤ y i v)
     (h : ∀ a : I → V, (∑ x ∈ assigned label U a, w x) ≤ K^U.card) :
