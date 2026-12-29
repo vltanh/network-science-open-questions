@@ -6,6 +6,8 @@ module
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all RankTilt.Auxiliaries
+import all RankTilt.BernLinear
+import all RankTilt.Bernoulli
 import all RankTilt.Blockers
 import all RankTilt.BulkError
 import all RankTilt.BulkLimit
@@ -15,9 +17,12 @@ import all RankTilt.Components
 import all RankTilt.Correlation
 import all RankTilt.Critical
 import all RankTilt.Crossing
+import all RankTilt.Decoupling
 import all RankTilt.Defs
 import all RankTilt.Displacement
+import all RankTilt.FixedSize
 import all RankTilt.Gain
+import all RankTilt.Gram
 import all RankTilt.Interactions
 import all RankTilt.Kernel
 import all RankTilt.Likelihood
@@ -30,7 +35,9 @@ import all RankTilt.Marginal
 import all RankTilt.Moments
 import all RankTilt.Normalizer
 import all RankTilt.Obstruction
+import all RankTilt.OuterForm
 import all RankTilt.PairKernel
+import all RankTilt.Quadratic
 import all RankTilt.RankCost
 import all RankTilt.Relocation
 import all RankTilt.Replacement
@@ -102,7 +109,11 @@ meta def paperResults : List (String × Name) :=
    ("Pair tilt, finite likelihood", ``RankTilt.pairLaw),
    ("Appendix A, deterministic correction", ``RankTilt.pairCorrectionBound),
    ("Appendix A, bounded scale", ``RankTilt.bulkAtScale),
-   ("Appendix A, convergence", ``RankTilt.bulkLimit)]
+   ("Appendix A, convergence", ``RankTilt.bulkLimit),
+   ("Bernoulli coordinates, linear exponent", ``RankTilt.bernLinear),
+   ("Quadratic forms, truncation", ``RankTilt.quadraticBound),
+   ("Quadratic forms, absent middle site", ``RankTilt.outerBound),
+   ("Quadratic forms, fixed size", ``RankTilt.subsetConditioning)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -154,7 +165,11 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.pairLaw,
    ``RankTiltChallenge.pairCorrectionBound,
    ``RankTiltChallenge.bulkAtScale,
-   ``RankTiltChallenge.bulkLimit]
+   ``RankTiltChallenge.bulkLimit,
+   ``RankTiltChallenge.bernLinear,
+   ``RankTiltChallenge.quadraticBound,
+   ``RankTiltChallenge.outerBound,
+   ``RankTiltChallenge.subsetConditioning]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -12,6 +12,8 @@ public import RankTilt.Sensitivity
 public import RankTilt.LocalDrift
 public import RankTilt.Likelihood
 public import RankTilt.BulkLimit
+public import RankTilt.OuterForm
+public import RankTilt.FixedSize
 
 public section
 open Finset
@@ -373,5 +375,32 @@ theorem bulkLimit (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
       200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
     Tendsto (fun k => bulkError (n k) (d k) (m k)) atTop (𝓝 0) := by
   exact RankTilt.bulkLimit n d m hn hd hs
+
+theorem bernLinear {V : Type} [DecidableEq V] {p : ℝ} (hp : p ∈ Set.Icc (0:ℝ) 1)
+    (I : Finset V) (a : V → ℝ) (ha : ∀ i ∈ I, |a i| ≤ 1) :
+    bern p I (fun S => Real.exp (∑ i ∈ I, a i * bit p S i)) ≤
+      Real.exp (2*p * ∑ i ∈ I, a i^2) := by
+  exact RankTilt.bernLinear hp I a ha
+
+theorem quadraticBound {V : Type} [Fintype V] [DecidableEq V]
+    {M B : V → V → ℝ} {A D K p b : ℝ} (h : boundedMatrix M A D)
+    (hb : ∀ i j, |B i j| ≤ M i j) (hr : quadRegime A D K p b)
+    (I : Finset V) :
+    bern p I (fun S => if tame M p K I S then Real.exp (b * quadForm B p I S) else 0) ≤
+      Real.exp (256*b^2*p^2*A*D*Fintype.card V) := by
+  exact RankTilt.quadraticBound h hb hr I
+
+theorem outerBound {V : Type} [Fintype V] [DecidableEq V]
+    {M : V → V → ℝ} {W : V → V → V → ℝ} {A D K p b : ℝ} (h : boundedMatrix M A D)
+    (hw : outerMatrix M W) (hr : quadRegime A D K p (8*b)) :
+    bern p univ (fun S => if tame M p K univ S then Real.exp (b * outerForm W p S) else 0) ≤
+      Real.exp (256*(8*b)^2*p^2*A*D*Fintype.card V) := by
+  exact RankTilt.outerBound h hw hr
+
+theorem subsetConditioning {V : Type} [Fintype V] {m t : ℕ} (hm : 0 < m)
+    (hc : Fintype.card V = m) (ht : t ≤ m) (g : Finset V → ℝ) (hg : ∀ S, 0 ≤ g S) :
+    (∑ S ∈ powersetCard t univ, g S) / (m.choose t : ℝ) ≤
+      (m+1:ℝ) * bern ((t:ℝ)/m) univ g := by
+  exact RankTilt.subsetConditioning hm hc ht g hg
 
 end RankTiltChallenge
