@@ -117,8 +117,8 @@ lemma components_readable [Countable V] (h : ∀ ω, finiteBonds R (B ω))
   | succ n ih =>
     exact Measurable.exists fun u => (ih u).and (measurableSet_setOfPred.mp (hm u w))
 
-/-- Finite clusters and finite partitions give the same supremum.
-Completing a partition opens all bonds within each cell. -/
+/-- Lemma 7 `lem:completion`.
+Completing cells and taking finite connected components preserve the supremum. -/
 theorem completion {G V : Type} [Group G] [Countable V] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) :
     lawScores R e ⊆ bondScores R e S ∧
@@ -181,7 +181,8 @@ lemma scores_dual (he : cayley R e S) (c : ℝ) :
   · rintro ⟨K,hK,hc⟩
     exact ⟨K,hK,by linarith [hsum K hK]⟩
 
-/-- Relation of the finite threshold to the edge-isoperimetric constant. -/
+/-- Equation (1) `eq:isoperimetry`.
+The finite-score supremum and edge-boundary infimum sum to the degree. -/
 theorem isoperimetry {G V : Type} [Group G] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (a : ℝ) :
     IsLUB (finiteScores R) a ↔ IsGLB (boundaryRatios e S) (S.card-a) := by

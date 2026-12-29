@@ -11,7 +11,8 @@ namespace FiberBound
 
 variable {V : Type}
 
-/-- Cancel charges between neighboring pieces. See `lem:projected`. -/
+/-- Equation (3) `eq:projected`.
+Cancel outgoing and incoming charges over the occupied tree. -/
 theorem projected {I : Type} (S : Finset I) (k : ℕ) (u : ℝ)
     (m c x f : I → ℕ) (hk : 2 ≤ k) (hu : 0 ≤ u) (hu' : u < 1)
     (ha : ∀ i ∈ S, admissible k (m i) (c i) (x i) (f i))
@@ -26,7 +27,8 @@ theorem projected {I : Type} (S : Finset I) (k : ℕ) (u : ℝ)
   simp only [mul_ite, mul_one, mul_zero, add_sub_cancel_right] at hv
   exact hv
 
-/-- Compare the first budget with the single-set density. See `lem:singleBudget`. -/
+/-- Equation (4) `eq:singleBudget`.
+The single-set budget is bounded by the target rate times the piece size. -/
 theorem singleBudget (k m : ℕ) (hk : 2 ≤ k) (hm : m ≤ k+1) :
     budget k ((k:ℝ)^2/(k^2+1)) m ≤ single k * m := by
   have hk₀ : (2:ℝ) ≤ k := by exact_mod_cast hk
@@ -43,7 +45,8 @@ theorem singleBudget (k m : ℕ) (hk : 2 ≤ k) (hm : m ≤ k+1) :
     field_simp
     nlinarith [mul_le_mul_of_nonneg_right hm' (Nat.cast_nonneg (α := ℝ) k)]
 
-/-- Evaluate the edge density limit for trees with full branching. See `lem:singleBall`. -/
+/-- Equation (5) `eq:singleBall`.
+The ball edge counts converge to the claimed density. -/
 theorem singleBall (k : ℝ) (hk : 2 ≤ k) :
     Filter.Tendsto (fun n : ℕ => k^2*(k*n+1)/((k^2+1)*n+2*k))
       Filter.atTop (nhds (single k)) := by

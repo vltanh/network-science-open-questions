@@ -34,8 +34,8 @@ lemma bond_lub [Countable V] (he : cayley R e S) {b : ℝ} (hb : IsLUB (lawScore
   obtain ⟨d,hd,hcd⟩ := h₂ c hc
   exact hcd.trans (hb.1 hd)
 
-/-- A degree-four negative answer to the sharpness question of Benjamini, Lyons,
-Peres and Schramm. -/
+/-- Theorem 1 `thm:degreeFour`.
+A Cayley graph of degree four has bond threshold 28/9 and finite-set threshold 16/5. -/
 theorem degreeFour :
     ∃ (V G : Type) (_ : Countable V) (_ : Infinite V) (_ : Group G)
       (R : V → V → Prop) (e : G ≃ V) (S : Finset G), cayley R e S ∧ S.card = 4 ∧

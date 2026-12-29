@@ -17,7 +17,8 @@ lemma from_star (r a b d : ℝ) (hr : 1 < r) (hd : 0 < d)
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith [mul_le_mul_of_nonneg_left ha hd.le]
 
-/-- A family approaching the optimal multiplicative bound. -/
+/-- Theorem 18 `thm:flagFamily`.
+The flag Cayley graph has the stated degree and bounds on both thresholds. -/
 theorem flagFamily (M Q : Type) [Group M] [Fintype M] [Fintype Q] (J : Finset Q)
     (m q r : ℕ) (hm : 2 ≤ m) (hr : 2 ≤ r)
     (hM : Fintype.card M = m) (hQ : Fintype.card Q = q) (hJ : J.card = r) :
@@ -100,7 +101,8 @@ lemma approx_family (r : ℕ) (hr : 2 ≤ r) (δ : ℝ) (hδ : 0 < δ) :
         ((r-1:ℝ)^2 / (r*(2*r-1:ℝ)*(q-1:ℝ)) + 2/(r*(q-1:ℝ))) := by ring
     _ < _ := by rw [mul_div_assoc]; gcongr
 
-/-- No universal factor greater than one half holds even on nonamenable Cayley graphs. -/
+/-- Corollary 5 `cor:sharpFactor`.
+Ratios approach one half along nonamenable Cayley graphs. -/
 theorem sharpFactor (ε : ℝ) (hε : 0 < ε) :
     ∃ (V G : Type) (_ : Group G) (R : V → V → Prop) (e : G ≃ V)
       (S : Finset G) (a b : ℝ), cayley R e S ∧ IsLUB (finiteScores R) a ∧
@@ -122,7 +124,8 @@ theorem sharpFactor (ε : ℝ) (hε : 0 < ε) :
     _ ≤ (1/2+ε/2+ε/2) * a := by gcongr
     _ = _ := by ring
 
-/-- The discrepancy divided by the degree can approach one sixth. -/
+/-- Equation (12) `eq:additiveExamples`.
+The single-label construction approaches discrepancy one sixth of the degree. -/
 theorem additiveExamples (ε : ℝ) (hε : 0 < ε) :
     ∃ (V G : Type) (_ : Group G) (R : V → V → Prop) (e : G ≃ V)
       (S : Finset G) (a b : ℝ), cayley R e S ∧ IsLUB (finiteScores R) a ∧

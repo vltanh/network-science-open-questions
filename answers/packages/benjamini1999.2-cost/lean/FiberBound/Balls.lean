@@ -165,7 +165,8 @@ lemma filled_edges (H : Type) [Fintype H] (k : ℕ) (hk : 2 ≤ k) (hH : Fintype
     sum_const,nsmul_eq_mul,ball_card H k hH]
   ring
 
-/-- Supremum of finite-set mean degrees. -/
+/-- Proposition 14 `prop:finiteThreshold`.
+Fully branched balls with partial leaf fibers give the finite supremum. -/
 theorem finiteThreshold (H : Type) [Fintype H]
     (k : ℕ) (hk : 2 ≤ k) (hH : Fintype.card H = k+1) :
     IsLUB (finiteMeans H) (2 * single k) := by

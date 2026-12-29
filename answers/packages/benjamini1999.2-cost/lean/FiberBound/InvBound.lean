@@ -95,7 +95,8 @@ lemma degree_bounded (H : Type) [Fintype H] (k : ℕ) (hH : Fintype.card H = k+1
       · positivity)
   rwa [card_univ,nsmul_eq_mul] at h
 
-/-- Strict upper bound for every law of invariant finite partitions. -/
+/-- Proposition 15 `prop:invariantUpper`.
+Averaging the packed budget gives a strict bound on every invariant partition law. -/
 theorem invariantUpper {H : Type} [Fintype H] {G : Type} [Group G]
     (e : G ≃ Vertex H) (S : Finset G) (he : presentation e S)
     (k : ℕ) (hk : 2 ≤ k) (hH : Fintype.card H = k+1)

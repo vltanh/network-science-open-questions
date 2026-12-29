@@ -117,7 +117,8 @@ lemma connected (h : 2 < Fintype.card H) (P : Vertex H → Prop) (ho : P (1,1))
     obtain ⟨u,hu⟩ := Fintype.exists_ne_of_one_lt_card (by omega : 1 < Fintype.card H) i
     exact fiber _ u _ (hs _ _ ⟨i,rfl,hu,hu⟩ (ih u))
 
-/-- Cayley presentation of the tree of fibers. -/
+/-- Lemma 12 `lem:cayleyModel`.
+The complement ports admit a Cayley presentation containing the tree shifts. -/
 theorem cayleyModel (H : Type) [Group H] [Fintype H]
     (k : ℕ) (hk : 2 ≤ k) (hH : Fintype.card H = k+1) :
     ∃ (G : Type) (_ : Group G) (e : G ≃ Vertex H) (S : Finset G),

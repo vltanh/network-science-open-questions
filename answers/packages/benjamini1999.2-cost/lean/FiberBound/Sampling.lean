@@ -166,7 +166,8 @@ lemma convex_bound (S : Finset G) (hs : S.Nonempty) (x : G → ℝ) (n t : ℝ)
       rw [div_le_div_iff₀ (pow_pos hc' 2) (by linarith [hx s hs'])]
       nlinarith [mul_nonneg hn.le (sq_nonneg (x s - c))]
 
-/-- Comparison by the minimum label among translates of a nonempty set. -/
+/-- Proposition 8 `prop:translateBound`.
+Minimum-priority translates give an invariant partition from a finite score. -/
 theorem translateBound {G V : Type} [Group G] (R : V → V → Prop) (e : G ≃ V)
     (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
     (t : ℝ) (ht : t ∈ finiteScores R) :

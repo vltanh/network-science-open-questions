@@ -1,11 +1,13 @@
 # Credits
 
-[Benjamini, Lyons, Peres and Schramm](https://doi.org/10.1007/s000390050080) gave the invariant bond bound and asked whether it is sharp. Their mass transport argument supplies the averaging principle used here. The [manuscript](docs/paper.pdf) gives the family of counterexamples, local edge budgets and construction by a random cover.
+The-Anh Vu-Le is the author. [Benjamini, Lyons, Peres and Schramm](https://doi.org/10.1007/s000390050080) asked whether the finite-set bound is sharp and proved the inequality by mass transport. [Aldous and Lyons](https://arxiv.org/abs/math/0603062) studied the invariant isoperimetric constant. The [manuscript](docs/paper.pdf) draws on the minimum-priority rule of [Broder](https://doi.org/10.1109/SEQUEN.1997.666900), random translates as in [Jardón-Sánchez and coauthors](https://arxiv.org/abs/2502.11622), and selector estimates of [Bavarian and coauthors](https://doi.org/10.4086/toc.2020.v016a012) and [Angel and Spinka](https://arxiv.org/abs/1903.00632). [Chen](https://hexagonmath.org/abs/2612.00238v1) treats agreement for prescribed intersection sizes.
 
-The-Anh Vu-Le directs the project. Codex (GPT-6) assisted with research, proofs, formalization, computation and writing. Independent automated review considered the piece inequalities, the projected charges, the distinct port choices and the invariant coloring. Expert review remains open.
+Codex (GPT-6) assisted with research, mathematical proofs, writing, Lean formalization and testing. Independent automated review considered the mathematical arguments and principal Lean statement types. Expert review remains open.
 
-The project follows the [formalize-math-paper skill](https://github.com/vltanh/formalize-math-paper), version 4.8.3. Verification uses Python, Lean, Mathlib, Nanoda and verified Con-Ron.
+The project follows the [formalize-math-paper skill](https://github.com/vltanh/formalize-math-paper), version 4.8.3. Verification uses Python, Lean, Mathlib, Comparator, Nanoda and verified Con-Ron.
 
 ## Run log
 
-The source review began on 29 December 2026 at 04:43 UTC. The statements were pinned at 04:49 UTC. The finite enumeration, route and library audits passed by 04:54 UTC. Token use and cost for this question were not measured.
+On 29 December 2026 source review began at 04:43 UTC. The local statements were pinned at 04:49 UTC. The finite enumeration, route and library audits passed by 04:54 UTC. The [public draft](https://github.com/vltanh/network-science-open-questions/pull/181) gives the degree-four counterexample and the cyclic group family.
+
+The study of universal bounds and invariant partitions began at 08:24 UTC. Commits `8d396bbf`, `b9b95848`, `fd71f5d0`, `93321af1`, `3cbd8582` and `225f6959` record statement baselines for the general family, comparison, limit region, bond laws and quantitative bounds. The extracted archive passed a fresh build, the dependency and axiom audits and kernel replay by 11:06 UTC. Token usage and cost were not measured.

@@ -209,7 +209,8 @@ lemma law_improve [Countable V] [Infinite V] (he : cayley R e S)
     rw [integral_sub hj hi,sub_pos] at hpos
     exact hpos
 
-/-- The extremum cannot be attained by an invariant finite-cluster law. -/
+/-- Proposition 10 `prop:nonattainment`.
+Some invariant finite-cluster law strictly improves any given one on an infinite graph. -/
 theorem nonattainment {G V : Type} [Group G] [Countable V] [Infinite V] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (b : ℝ) (hb : b ∈ bondScores R e S) :
     ∃ c ∈ bondScores R e S, b < c := by

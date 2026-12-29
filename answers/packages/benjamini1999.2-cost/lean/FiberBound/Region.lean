@@ -9,7 +9,8 @@ noncomputable section
 
 namespace FiberBound
 
-/-- The limit region of the degree-normalized finite and invariant thresholds. -/
+/-- Theorem 2, partition formulation `thm:closedRegion`.
+The equivalent limit region using finite-cell laws. -/
 theorem closedRegion (x y : ℝ) :
     (0 ≤ x ∧ x ≤ 1 ∧ x/(2-x) ≤ y ∧ y ≤ x) ↔
     ∀ (ε : ℝ), 0 < ε → ∀ (n : ℕ),

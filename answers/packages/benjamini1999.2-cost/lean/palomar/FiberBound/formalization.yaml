@@ -1,10 +1,12 @@
 version: v0.4
 project:
-  name: A strict gap for the invariant bond threshold on Cayley graphs
-  description: Comparison of the edge density of single finite sets and that of invariant partitions in
-    a family of free product Cayley graphs.
+  name: Invariant bond thresholds and finite subgraphs of Cayley graphs
+  description: A negative answer to the sharpness question of Benjamini, Lyons,
+    Peres and Schramm, an exact degree-four example, a strict comparison at
+    finite degree, sharp universal constants and the limit region of
+    normalized thresholds on nonamenable Cayley graphs.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -16,12 +18,13 @@ classification:
   msc2020:
   - 60K35
   - 05C25
+  - 05C80
   - 20E06
 sources:
-- title: A strict gap for the invariant bond threshold on Cayley graphs
+- title: Invariant bond thresholds and finite subgraphs of Cayley graphs
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Accompanying manuscript, Sections 1 through 6
 - title: Group-invariant percolation on graphs
   authors:
   - Itai Benjamini
@@ -29,29 +32,54 @@ sources:
   - Yuval Peres
   - Oded Schramm
   id: https://doi.org/10.1007/s000390050080
-  location: Theorems 1.2 and 2.4 and Section 3
+  location: End of the introduction, p. 35, and Theorems 1.2 and 2.4
   relationship: background
-  note: Sharpness question and mass transport.
-- title: Critical percolation of free product of groups
+  note: The question about sharpness and the mass transport argument.
+- title: Processes on unimodular random networks
   authors:
-  - Iva Kozáková
-  id: https://arxiv.org/abs/math/0611668
-  location: Theorem 1
-  relationship: background
-  note: Related independent percolation on a free product.
-- title: Uniform non-amenability, cost, and the first ℓ²-Betti number
-  authors:
+  - David Aldous
   - Russell Lyons
-  - Mikaël Pichot
-  - Stéphane Vassout
-  id: https://arxiv.org/abs/0711.0393
-  location: Theorem 6 and Corollary 7
+  id: https://arxiv.org/abs/math/0603062
+  location: Theorem 3.2 and Section 8, especially Lemma 8.2 and Proposition 8.3
   relationship: background
-  note: Related isoperimetric bounds for invariant forests and the first Betti number.
+  note: Invariant isoperimetry and finitary percolation.
+- title: On the resemblance and containment of documents
+  authors:
+  - Andrei Z. Broder
+  id: https://doi.org/10.1109/SEQUEN.1997.666900
+  location: The minimum element under a random permutation
+  relationship: background
+  note: The probability of a common minimum is the Jaccard similarity.
+- title: Exactness and the topology of the space of invariant random equivalence relations
+  id: https://arxiv.org/abs/2502.11622
+  location: Section 5
+  relationship: background
+  note: Random translates and minimum marks in the study of invariant partitions.
+- title: Optimality of correlated sampling strategies
+  id: https://doi.org/10.4086/toc.2020.v016a012
+  location: Lemma 2.2 and Section 4
+  relationship: background
+  note: Independent random sets and agreement of selectors.
+- title: Pairwise optimal coupling of multiple random variables
+  authors:
+  - Omer Angel
+  - Yinon Spinka
+  id: https://arxiv.org/abs/1903.00632
+  location: Lemma 15
+  relationship: background
+  note: Greedy assignment for uniform fixed-size sets.
+- title: Pointwise optimality of the Angel–Spinka disagreement bound
+  id: https://hexagonmath.org/abs/2612.00238v1
+  location: Lemma 3 and the fixed-intersection argument
+  relationship: background
+  note: Related comparison with a prescribed intersection size.
 related_formalizations: []
 status:
-  scope: Local edge budgets, strict sum bound, finite-set and partition estimates, mass transport identity,
-    limiting densities and strict numerical gap.
+  scope: The formal model uses finite generating sets, an explicit Cayley chart,
+    invariant random edge sets with finite components, and equivalent finite-cell
+    partitions. The bond threshold, nonattainment, finite-degree improvement,
+    periodic construction, degree-four counterexample, sharp constants and limit
+    region are proved in the library.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -60,67 +88,194 @@ automation:
   - method: agent
     models: []
     framework: Automated proof development with Lean 4
-    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
-      review. See CREDITS.md in the answer package.
+    tool_setup: Lean with Mathlib, independent statement review, finite
+      enumeration and independent export checks. Procedure at
+      https://github.com/vltanh/formalize-math-paper, version 4.8.3.
+      See CREDITS.md.
     cost:
       wall_time: See CREDITS.md in the answer package.
       spend_usd: not tracked
       hardware: local machine
-    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
-      and check proofs.
+    prompting_notes: Analyze the sharpness question, seek universal extremal
+      results and verify the manuscript statements in Lean.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: The project maintainer directs the work. Automated assistance covers
+    research, proof development, writing and verification.
 fidelity:
-  divergences: The graph decomposition, identification of the numeric inputs, probabilistic application
-    of mass transport and invariant random cover construction are manuscript proofs.
+  divergences: The proof uses explicit semidirect products and Cayley charts.
+    The identification with the presentation H * C₂, the passage from a law
+    on all subgraphs to its invariant conull subspace and the interpretation
+    in unimodular network language are explained in the manuscript. Limit
+    points are expressed with arbitrary tolerances and lower bounds on degree.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated review checked the local bounds, the parameter choices and the construction
-    via a random coloring of a regular tree. Expert review remains open.
+  notes: Independent automated review covered the statement types, the
+    construction of the periodic laws, the mixed intersection law, the
+    strict comparison and the bond and partition formulations.
+    Expert review remains open.
 alignment:
   namespace: FiberBoundChallenge
   statements:
-  - source: Lemma 1
-    lean: FiberBoundChallenge.piece
+  - source: Equation (1)
+    lean: FiberBoundChallenge.isoperimetry
     module: FiberBound.Solution
     status: proved
-    note: Bound each local contribution and prove strictness at a root.
-  - source: Lemma 2
-    lean: FiberBoundChallenge.projected
+    note: The finite-score supremum and edge-boundary infimum sum to the degree.
+  - source: Theorem 1
+    lean: FiberBoundChallenge.degreeFour
     module: FiberBound.Solution
     status: proved
-    note: Sum the local inequalities using the balance of incoming and outgoing charges.
-  - source: Lemma 3
-    lean: FiberBoundChallenge.singleBudget
+    note: A Cayley graph of degree four has bond threshold 28/9 and finite-set threshold 16/5.
+  - source: Theorem 2
+    lean: FiberBoundChallenge.bondRegion
     module: FiberBound.Solution
     status: proved
-    note: Convert the first budget into an edge bound per vertex.
-  - source: Lemma 4
-    lean: FiberBoundChallenge.singleBall
+    note: The normalized limit region for invariant open-bond laws with finite clusters.
+  - source: Theorem 2, partition formulation
+    lean: FiberBoundChallenge.closedRegion
     module: FiberBound.Solution
     status: proved
-    note: Compute the limiting ratio of edges to vertices for the chosen sets.
-  - source: Lemma 5
-    lean: FiberBoundChallenge.partition
+    note: The equivalent limit region using finite-cell laws.
+  - source: Theorem 3
+    lean: FiberBoundChallenge.universal
     module: FiberBound.Solution
     status: proved
-    note: Bound the sum of budgets over any partition into positive piece sizes.
-  - source: Lemma 6
+    note: Universal comparison, ratio bound and normalized discrepancy bound.
+  - source: Theorem 4
+    lean: FiberBoundChallenge.strictBound
+    module: FiberBound.Solution
+    status: proved
+    note: The lower curve and discrepancy bound are strict at each nonamenable graph.
+  - source: Theorems 3 and 4, bond formulation
+    lean: FiberBoundChallenge.bondThreshold
+    module: FiberBound.Solution
+    status: proved
+    note: The direct bond threshold, its nonattainment and its finite-degree improvement.
+  - source: Corollary 5
+    lean: FiberBoundChallenge.sharpFactor
+    module: FiberBound.Solution
+    status: proved
+    note: Ratios approach one half along nonamenable Cayley graphs.
+  - source: Corollary 6
+    lean: FiberBoundChallenge.sharpDiscrepancy
+    module: FiberBound.Solution
+    status: proved
+    note: The normalized discrepancy approaches its universal upper bound.
+  - source: Lemma 7
+    lean: FiberBoundChallenge.completion
+    module: FiberBound.Solution
+    status: proved
+    note: Completing cells and taking finite connected components preserve the supremum.
+  - source: Equation (2)
     lean: FiberBoundChallenge.transport
     module: FiberBound.Solution
     status: proved
-    note: Prove the invariance identity for real sums by the inversion bijection.
-  - source: Lemma 7
+    note: Inversion interchanges sent and received mass.
+  - source: Proposition 8
+    lean: FiberBoundChallenge.translateBound
+    module: FiberBound.Solution
+    status: proved
+    note: Minimum-priority translates give an invariant partition from a finite score.
+  - source: Proposition 9
+    lean: FiberBoundChallenge.isolatedBound
+    module: FiberBound.Solution
+    status: proved
+    note: Independent marks reassign isolated vertices and yield a quantitative gain.
+  - source: Proposition 10
+    lean: FiberBoundChallenge.nonattainment
+    module: FiberBound.Solution
+    status: proved
+    note: Some invariant finite-cluster law strictly improves any given one on an infinite graph.
+  - source: Theorem 11
+    lean: FiberBoundChallenge.strictGap
+    module: FiberBound.Solution
+    status: proved
+    note: Complement ports give a strict gap and periodic partitions approach the threshold.
+  - source: Lemma 12
+    lean: FiberBoundChallenge.cayleyModel
+    module: FiberBound.Solution
+    status: proved
+    note: The complement ports admit a Cayley presentation containing the tree shifts.
+  - source: Lemma 13
+    lean: FiberBoundChallenge.piece
+    module: FiberBound.Solution
+    status: proved
+    note: Local edge charges are bounded by the piece budget and are strict at zero input.
+  - source: Equation (3)
+    lean: FiberBoundChallenge.projected
+    module: FiberBound.Solution
+    status: proved
+    note: Cancel outgoing and incoming charges over the occupied tree.
+  - source: Proposition 14
+    lean: FiberBoundChallenge.finiteThreshold
+    module: FiberBound.Solution
+    status: proved
+    note: Fully branched balls with partial leaf fibers give the finite supremum.
+  - source: Equation (4)
+    lean: FiberBoundChallenge.singleBudget
+    module: FiberBound.Solution
+    status: proved
+    note: The single-set budget is bounded by the target rate times the piece size.
+  - source: Equation (5)
+    lean: FiberBoundChallenge.singleBall
+    module: FiberBound.Solution
+    status: proved
+    note: The ball edge counts converge to the claimed density.
+  - source: Equation (6)
+    lean: FiberBoundChallenge.partition
+    module: FiberBound.Solution
+    status: proved
+    note: Total piece budget for every partition of a fiber.
+  - source: Proposition 15
+    lean: FiberBoundChallenge.invariantUpper
+    module: FiberBound.Solution
+    status: proved
+    note: Averaging the packed budget gives a strict bound on every invariant partition law.
+  - source: Equation (7)
+    lean: FiberBoundChallenge.periodicInvariant
+    module: FiberBound.Solution
+    status: proved
+    note: Periodic means are invariant finite-cell means.
+  - source: Proposition 16
+    lean: FiberBoundChallenge.periodicConstruction
+    module: FiberBound.Solution
+    status: proved
+    note: Involutions on a finite state space orient and cut the active lines periodically.
+  - source: Equation (8)
     lean: FiberBoundChallenge.cuts
     module: FiberBound.Solution
     status: proved
-    note: Evaluate the expected degree expression in the deletion parameter.
-  - source: Theorem 8
+    note: The degree contribution for a general cut fraction.
+  - source: Equation (9)
     lean: FiberBoundChallenge.separation
     module: FiberBound.Solution
     status: proved
-    note: Prove the strict numerical gap and positivity of the edge-isoperimetric expression.
-acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
-  background results.
+    note: The threshold gap and the edge-isoperimetric constant are positive.
+  - source: Lemma 17
+    lean: FiberBoundChallenge.selector
+    module: FiberBound.Solution
+    status: proved
+    note: Selectors on independent uniform flags agree at most at the mean Jaccard rate.
+  - source: Theorem 18
+    lean: FiberBoundChallenge.flagFamily
+    module: FiberBound.Solution
+    status: proved
+    note: The flag Cayley graph has the stated degree and bounds on both thresholds.
+  - source: Equation (12)
+    lean: FiberBoundChallenge.additiveExamples
+    module: FiberBound.Solution
+    status: proved
+    note: The single-label construction approaches discrepancy one sixth of the degree.
+  - source: Theorem 19
+    lean: FiberBoundChallenge.sharpEnvelope
+    module: FiberBound.Solution
+    status: proved
+    note: The mixed construction approaches the lower curve at any interior abscissa.
+  - source: Equation (17)
+    lean: FiberBoundChallenge.envelopeEstimate
+    module: FiberBound.Solution
+    status: proved
+    note: Finite parameters give explicit errors at arbitrarily large degrees.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the
+  question and related mathematical work.

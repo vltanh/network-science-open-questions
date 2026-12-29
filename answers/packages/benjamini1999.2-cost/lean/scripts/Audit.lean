@@ -5,11 +5,67 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all FiberBound.Action
+import all FiberBound.Activity
+import all FiberBound.Adjacency
+import all FiberBound.Approximation
+import all FiberBound.Bags
+import all FiberBound.Balls
+import all FiberBound.BondDefs
+import all FiberBound.Bounds
+import all FiberBound.Cayley
+import all FiberBound.Charges
+import all FiberBound.Clique
+import all FiberBound.Components
+import all FiberBound.Coordinates
+import all FiberBound.Copies
+import all FiberBound.Cover
 import all FiberBound.Defs
+import all FiberBound.Dispersion
+import all FiberBound.Edges
+import all FiberBound.Envelope
+import all FiberBound.Excess
 import all FiberBound.Extremes
+import all FiberBound.Family
+import all FiberBound.FlagDefs
+import all FiberBound.Four
+import all FiberBound.Frames
+import all FiberBound.General
+import all FiberBound.Ideal
+import all FiberBound.InvBound
+import all FiberBound.Joint
+import all FiberBound.LayerGraph
+import all FiberBound.Main
+import all FiberBound.Merging
+import all FiberBound.Moments
+import all FiberBound.Outside
+import all FiberBound.Packing
+import all FiberBound.Periods
 import all FiberBound.Piece
+import all FiberBound.Ports
+import all FiberBound.Prices
+import all FiberBound.Priorities
+import all FiberBound.ProductLaws
+import all FiberBound.Quiet
+import all FiberBound.Realize
+import all FiberBound.Region
+import all FiberBound.Sampling
+import all FiberBound.Segments
+import all FiberBound.Selection
 import all FiberBound.Solution
+import all FiberBound.Stars
+import all FiberBound.Strict
 import all FiberBound.Sum
+import all FiberBound.Symmetry
+import all FiberBound.Threshold
+import all FiberBound.Transfer
+import all FiberBound.TransferGain
+import all FiberBound.Transport
+import all FiberBound.Tree
+import all FiberBound.TreeDefs
+import all FiberBound.Twists
+import all FiberBound.Universal
+import all FiberBound.Winners
 
 open Lean Elab Command
 
@@ -18,24 +74,72 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``FiberBound.piece),
-   ("Lemma 2", ``FiberBound.projected),
-   ("Lemma 3", ``FiberBound.singleBudget),
-   ("Lemma 4", ``FiberBound.singleBall),
-   ("Lemma 5", ``FiberBound.partition),
-   ("Lemma 6", ``FiberBound.transport),
-   ("Lemma 7", ``FiberBound.cuts),
-   ("Theorem 8", ``FiberBound.separation)]
+  [("Equation (1)", ``FiberBound.isoperimetry),
+   ("Theorem 1", ``FiberBound.degreeFour),
+   ("Theorem 2", ``FiberBound.bondRegion),
+   ("Theorem 2, partition formulation", ``FiberBound.closedRegion),
+   ("Theorem 3", ``FiberBound.universal),
+   ("Theorem 4", ``FiberBound.strictBound),
+   ("Theorems 3 and 4, bond formulation", ``FiberBound.bondThreshold),
+   ("Corollary 5", ``FiberBound.sharpFactor),
+   ("Corollary 6", ``FiberBound.sharpDiscrepancy),
+   ("Lemma 7", ``FiberBound.completion),
+   ("Equation (2)", ``FiberBound.transport),
+   ("Proposition 8", ``FiberBound.translateBound),
+   ("Proposition 9", ``FiberBound.isolatedBound),
+   ("Proposition 10", ``FiberBound.nonattainment),
+   ("Theorem 11", ``FiberBound.strictGap),
+   ("Lemma 12", ``FiberBound.cayleyModel),
+   ("Lemma 13", ``FiberBound.piece),
+   ("Equation (3)", ``FiberBound.projected),
+   ("Proposition 14", ``FiberBound.finiteThreshold),
+   ("Equation (4)", ``FiberBound.singleBudget),
+   ("Equation (5)", ``FiberBound.singleBall),
+   ("Equation (6)", ``FiberBound.partition),
+   ("Proposition 15", ``FiberBound.invariantUpper),
+   ("Equation (7)", ``FiberBound.periodicInvariant),
+   ("Proposition 16", ``FiberBound.periodicConstruction),
+   ("Equation (8)", ``FiberBound.cuts),
+   ("Equation (9)", ``FiberBound.separation),
+   ("Lemma 17", ``FiberBound.selector),
+   ("Theorem 18", ``FiberBound.flagFamily),
+   ("Equation (12)", ``FiberBound.additiveExamples),
+   ("Theorem 19", ``FiberBound.sharpEnvelope),
+   ("Equation (17)", ``FiberBound.envelopeEstimate)]
 
 meta def solutionResults : List Name :=
-  [``FiberBoundChallenge.piece,
+  [``FiberBoundChallenge.isoperimetry,
+   ``FiberBoundChallenge.degreeFour,
+   ``FiberBoundChallenge.bondRegion,
+   ``FiberBoundChallenge.closedRegion,
+   ``FiberBoundChallenge.universal,
+   ``FiberBoundChallenge.strictBound,
+   ``FiberBoundChallenge.bondThreshold,
+   ``FiberBoundChallenge.sharpFactor,
+   ``FiberBoundChallenge.sharpDiscrepancy,
+   ``FiberBoundChallenge.completion,
+   ``FiberBoundChallenge.transport,
+   ``FiberBoundChallenge.translateBound,
+   ``FiberBoundChallenge.isolatedBound,
+   ``FiberBoundChallenge.nonattainment,
+   ``FiberBoundChallenge.strictGap,
+   ``FiberBoundChallenge.cayleyModel,
+   ``FiberBoundChallenge.piece,
    ``FiberBoundChallenge.projected,
+   ``FiberBoundChallenge.finiteThreshold,
    ``FiberBoundChallenge.singleBudget,
    ``FiberBoundChallenge.singleBall,
    ``FiberBoundChallenge.partition,
-   ``FiberBoundChallenge.transport,
+   ``FiberBoundChallenge.invariantUpper,
+   ``FiberBoundChallenge.periodicInvariant,
+   ``FiberBoundChallenge.periodicConstruction,
    ``FiberBoundChallenge.cuts,
-   ``FiberBoundChallenge.separation]
+   ``FiberBoundChallenge.separation,
+   ``FiberBoundChallenge.selector,
+   ``FiberBoundChallenge.flagFamily,
+   ``FiberBoundChallenge.additiveExamples,
+   ``FiberBoundChallenge.sharpEnvelope,
+   ``FiberBoundChallenge.envelopeEstimate]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -12,7 +12,8 @@ noncomputable section
 
 namespace FiberBound
 
-/-- Exact thresholds on a family of nonamenable Cayley graphs. -/
+/-- Theorem 11 `thm:strictGap`.
+Complement ports give a strict gap and periodic partitions approach the threshold. -/
 theorem strictGap (H : Type) [Group H] [Fintype H] (k : ℕ)
     (hk : 2 ≤ k) (hH : Fintype.card H = k+1) :
     ∃ (G : Type) (_ : Group G) (e : G ≃ Vertex H) (S : Finset G) (a b : ℝ),

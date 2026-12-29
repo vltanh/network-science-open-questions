@@ -9,7 +9,8 @@ noncomputable section
 
 namespace FiberBound
 
-/-- Sharpness along the lower boundary of the normalized threshold region. -/
+/-- Theorem 19 `thm:sharpEnvelope`.
+The mixed construction approaches the lower curve at any interior abscissa. -/
 theorem sharpEnvelope (x ε : ℝ) (hx : 0 < x) (hx' : x < 1) (hε : 0 < ε) (n : ℕ) :
     ∃ (V G : Type) (_ : Countable V) (_ : Group G) (R : V → V → Prop)
       (e : G ≃ V) (S : Finset G) (a b : ℝ), cayley R e S ∧ n < S.card ∧
@@ -37,7 +38,8 @@ theorem sharpEnvelope (x ε : ℝ) (hx : 0 < x) (hx' : x < 1) (hε : 0 < ε) (n 
   · rw [abs_lt]
     constructor <;> linarith
 
-/-- The discrepancy divided by the degree can approach its universal upper bound. -/
+/-- Corollary 6 `cor:sharpDiscrepancy`.
+The normalized discrepancy approaches its universal upper bound. -/
 theorem sharpDiscrepancy (ε : ℝ) (hε : 0 < ε) :
     ∃ (V G : Type) (_ : Countable V) (_ : Group G) (R : V → V → Prop)
       (e : G ≃ V) (S : Finset G) (a b : ℝ), cayley R e S ∧ IsLUB (finiteScores R) a ∧

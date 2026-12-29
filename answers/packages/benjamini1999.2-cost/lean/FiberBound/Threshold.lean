@@ -14,7 +14,8 @@ namespace FiberBound
 
 open scoped BigOperators
 
-/-- Agreement of two selectors of independent uniform flags. -/
+/-- Lemma 17 `lem:selector`.
+Selectors on independent uniform flags agree at most at the mean Jaccard rate. -/
 theorem selector {Q : Type} [Fintype Q] (J : Finset Q) (hJ : J.Nonempty)
     (f g : Equiv.Perm Q → Q) (hf : ∀ σ, f σ ∈ chosen J σ) (hg : ∀ τ, g τ ∈ chosen J τ) :
     (𝔼 σ, 𝔼 τ, if f σ = g τ then (1:ℝ) else 0) ≤
@@ -22,7 +23,8 @@ theorem selector {Q : Type} [Fintype Q] (J : Finset Q) (hJ : J.Nonempty)
   let : Nonempty Q := hJ.to_set.nonempty
   exact Layer.cross_bound hJ f g hf hg
 
-/-- Finite parameters in the mixed intersection construction. -/
+/-- Equation (17) `eq:envelopeEstimate`.
+Finite parameters give explicit errors at arbitrarily large degrees. -/
 theorem envelopeEstimate (r N q : ℕ) (hr : 2 ≤ r) (hn : r < N) (hq : N ≤ q)
     (δ : ℝ) (hδ : 0 < δ) (n : ℕ) :
     ∃ (V G : Type) (_ : Countable V) (_ : Group G) (R : V → V → Prop)
@@ -42,8 +44,8 @@ theorem envelopeEstimate (r N q : ℕ) (hr : 2 ≤ r) (hn : r < N) (hq : N ≤ q
     Fintype.card_fin,← mul_div_assoc] at hb'
   exact ⟨V,G,v,g,R,e,S,a,b,he,hs,ha,bond_lub he hb,ha',hb'⟩
 
-/-- The thresholds in terms of open bonds and edge boundary, including the strict
-endpoint and the strict finite-degree improvement. -/
+/-- Theorems 3 and 4, bond formulation `thm:strictBound`.
+The direct bond threshold, its nonattainment and its finite-degree improvement. -/
 theorem bondThreshold {G V : Type} [Group G] [Countable V] [Infinite V]
     (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty) :
     ∃ a b : ℝ, IsGLB (boundaryRatios e S) (S.card-a) ∧ IsLUB (finiteScores R) a ∧
@@ -68,7 +70,8 @@ theorem bondThreshold {G V : Type} [Group G] [Countable V] [Infinite V]
       linarith [mul_pos hp hd]
     · exact (strictBound R e S he hs a b ha hb h).2.2
 
-/-- The limit region expressed directly through invariant bond percolations. -/
+/-- Theorem 2 `thm:closedRegion`.
+The normalized limit region for invariant open-bond laws with finite clusters. -/
 theorem bondRegion (x y : ℝ) :
     (0 ≤ x ∧ x ≤ 1 ∧ x/(2-x) ≤ y ∧ y ≤ x) ↔
     ∀ (ε : ℝ), 0 < ε → ∀ (n : ℕ),
