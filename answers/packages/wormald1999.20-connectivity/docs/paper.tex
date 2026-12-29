@@ -1,0 +1,587 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,microtype}
+\usepackage[letterpaper,textwidth=6.15in,textheight=8.55in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newtheorem*{result}{Main result}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\bd}{\partial}
+\newcommand{\ex}{\operatorname{ex}}
+\title[Vertex connectivity of the random $d$-process]{Vertex connectivity and expansion of the random $d$-process}
+\subjclass[2020]{Primary 05C80. Secondary 60C05}
+\keywords{Degree restriction, graph process, vertex connectivity, edge expansion}
+\date{}
+\begin{document}
+\begin{abstract}
+For each fixed $d\ge3$, the random $d$-process conditioned to finish
+$d$-regular produces a $d$-vertex-connected graph with high probability.
+This answers a conjecture of Wormald. The graph also has edge expansion
+bounded below by a positive constant depending only on $d$. The joint
+probability of regularity and failure of either conclusion is
+$o(1/\log n)$. Consequently failure of $d$-connectivity without
+conditioning has probability asymptotic to $(d-1)/\log n$ for $dn$
+even. The proof tracks first and repeated contacts with a candidate
+set of vertices, and uses switchings on a matching to control large cuts.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Start with the empty graph on $n$ vertices. Add one edge at a time,
+uniformly among missing edges whose endpoints have degree less than
+$d$, until there is no such edge. Write $G$ for the final graph and
+$\calR$ for the event that $G$ is $d$-regular. Throughout, $d\ge3$
+is fixed and $dn$ is even. A graph is $d$-connected if it has more
+than $d$ vertices and deleting any set of fewer than $d$ vertices
+leaves a connected graph.
+
+For a set $S$ let $\bd S$ be the edges with exactly one endpoint
+in $S$, and $N(S)$ the vertices outside $S$ adjacent to $S$. Put
+\[
+ \ex(G)=\min_{1\le |S|\le n/2}\frac{|\bd S|}{|S|}.
+\]
+All logarithms are natural.
+
+\begin{result}
+There is $\epsilon=\epsilon(d)>0$ such that
+\[
+ \PP\bigl(\calR\cap\{G\text{ fails to be }d\text{-connected or }
+                \ex(G)\le\epsilon\}\bigr)=o(1/\log n).
+\]
+Conditional on $\calR$, the graph is $d$-connected and
+$\ex(G)>\epsilon$ with probability tending to one. Without
+conditioning, the probability of failure of $d$-connectivity is
+asymptotic to $(d-1)/\log n$.
+\end{result}
+
+Ruci\'nski and Wormald proved that $G$ is connected with high
+probability \cite[Theorem~2]{connected}. Wormald
+\cite[Conjecture~6.2]{survey} asked for $d$-connectivity for this conditional law. The question is singled out in \cite[Section~1]{sharp},
+where the probability of failing to finish regular is determined.
+The local limit of R\'ath, Sz\H oke and Warnke \cite[Theorem~1.12]{local}
+describes typical neighborhoods. Global cuts require control also
+over atypical neighborhoods. Comparison with a uniform regular graph
+would require a transfer result. In fact Harangi and M\'arton
+\cite[Theorem~1.1]{hm} disprove contiguity for $d\ge31$.
+
+The proof uses a clock and matching switchings related to those in
+the cubic disconnection draft \cite{clique}. The proofs below use the nonregularity asymptotic from
+\cite{sharp} for the final conditioning step. The key for bounded $S$ is to record a new neighbor
+on first contact. Subsequent edges to that same neighbor then have
+small rate. Counting the first contacts directly avoids a factor
+of order $n^{d-1}$ for the choice of a putative separator.
+
+\section{Time and incident edges}
+
+Call a vertex active if its degree is less than $d$. Give every
+eligible pair jump rate $1/A$ when there are $A$ active vertices.
+The embedded chain has the prescribed transition probabilities.
+A stopped graph is held fixed, including when $A=0$.
+Write $A(t)$ for the active count and put
+\[
+ f(t)=\PP(\operatorname{Pois}(t)<d)
+     =\ee^{-t}\sum_{i=0}^{d-1}t^i/i!,\qquad L=(\log\log n)^2 .
+\]
+Constants below may depend on $d$ and may change at each occurrence.
+
+\begin{lemma}\label{lem:generator}
+For edges with rates $w_e\ge0$ and incident sums $q_v$,
+if $(q_v-1)(r_v^2-1)\le0$ for each vertex, then
+\[
+ \sum_{e=xy}w_e(r_xr_y-1)\le \tfrac12\sum_v(r_v^2-1).
+\]
+\end{lemma}
+\begin{proof}
+Bound $2r_xr_y$ by $r_x^2+r_y^2$, group by endpoint and use
+$q_v(r_v^2-1)\le r_v^2-1$.
+\end{proof}
+
+For $\lambda<0$ the population satisfies
+\begin{equation}\label{eq:pop}
+ \E\exp(\lambda A(t))
+ \le (1+(\ee^{2\lambda}-1) f(t))^{n/2}.
+\end{equation}
+Indeed at time $s\le t$ use the product over vertices of
+$\sqrt{u_i(s)}$ with $i$ the remaining degree and
+\[
+ u_i(s)=1+(\ee^{2\lambda}-1)\PP(\operatorname{Pois}(t-s)<i).
+\]
+At an active vertex put $r_v=\sqrt{u_{i-1}/u_i}\ge1$, and elsewhere
+put $r_v=1$. A jump on $xy$ multiplies the product by $r_xr_y$.
+The time derivative of its logarithm in a fixed state is
+$\frac12\sum_v(1-r_v^2)$ since $\partial_s u_i=u_i-u_{i-1}$
+for $i>0$ and $u_0=1$. As $q_v\le1$, Lemma~\ref{lem:generator}
+and the finite state forward equations give a nonpositive derivative
+of the expectation. Comparing $s=0$ and $s=t$ proves \eqref{eq:pop}.
+
+A fixed negative $\lambda$ sufficiently close to zero gives
+$\PP(A(t)<nf(t)/2)\le\exp(-c nf(t))$ by Markov's inequality.
+Let $\mathcal H$ denote the event
+\begin{equation}\label{eq:floor}
+ A(t)\ge c_0 n f(t)\quad\text{for every }t\ge0
+       \text{ with }nf(t)\ge L,\qquad c_0=1/(2\ee).
+\end{equation}
+Then $\PP(\mathcal H^c)=o(1/\log n)$. Indeed the range ends at
+$O(\log n)$, and at the next integer after $t$ the value of $f$
+is at least $\ee^{-1} f(t)$. Use the bounds at the integers, with
+error $O(\log n)\exp(-c'L)$, and monotonicity of $A$.
+This event is common to all candidate sets.
+
+Fix $S$ of size $k$. Write $r(t)$ for the number of saturated
+vertices in $S$. We distinguish two types of jumps touching $S$.
+Type I consists of designated outgoing edges. Type II includes all
+internal edges and the other outgoing edges. The two rules used below
+are to designate every outgoing edge, or just the first to each
+outside vertex. In the latter case we stop counting a history once
+the number of distinct outside neighbors reaches $d$.
+
+\begin{lemma}\label{lem:hitting}
+For $A>0$, $d\ge0$ and $h\le k$, if
+$u\ge h(A-d)-x$ and $x\le k^2/2$, then
+\[
+ u/A\ge h-(dk+k^2/2)/A .
+\]
+\end{lemma}
+\begin{proof}
+Use $dh\le dk$ and divide by $A$.
+\end{proof}
+
+With $h=k-r(t)$ active vertices in $S$, each has at least $A-d$
+eligible partners. The number $u$ of eligible pairs meeting $S$ is
+at least the sum of these counts less the number $x$ of eligible
+internal pairs. Thus Lemma~\ref{lem:hitting} bounds the total rate
+of both types from below. Type I has rate at most $k$. Type II has
+rate at most $(k^2/2+kd)/A$, since any repeated contact must go to
+one of the outside neighbors already seen.
+
+For $2\le k\le n/2$, put $K=\max(k,L)$ and choose $Z>0$ by
+$nf(Z)=K$. Put $D=d-1$ and $\alpha=5/6$. Up to $Z$, discard
+paths at the first violation of \eqref{eq:floor}. Then for a
+sufficiently large $C_d$, with $b(t)=C_d k^2/(nf(t))$, the type II
+rate is at most $b(t)$ and the total incident rate at least
+$k-r(t)-b(t)$. We will use
+\begin{align}
+ \ee^{-Z}&\le CK/[n(1+Z)^D],\qquad Z\ge\log(n/K),
+       \label{eq:Z}\\
+ \int_0^Z b(t)\ee^{\alpha(Z-t)}\,\dd t
+       &\le C k^2/K,\label{eq:partial}\\
+ b(t)\ee^{Z-t}&\le \frac{C k^2}{K}
+       \frac{(1+Z)^D}{(1+t)^D}.\label{eq:full}
+\end{align}
+Indeed $f(t)$ is comparable to $\ee^{-t}(1+t)^D$, and its
+polynomial factor is at least one. Integrate \eqref{eq:full}
+after multiplication by $\exp(-(1-\alpha)(Z-t))$ and use
+$(1+Z)/(1+t)\le1+Z-t$ to obtain \eqref{eq:partial}.
+
+Suppose that each path of interest satisfies
+$\int_0^Z r(t)\,\dd t\le B$ where $B$ depends only on the ordered
+times $s_1<\cdots<s_h$ of type I jumps and $t_1<\cdots<t_j$
+of type II jumps up to $Z$. The joint density of these times on
+the retained paths of interest is bounded by
+\begin{equation}\label{eq:density}
+ \exp(-kZ+Ck+B)\ k^h\prod_{i=1}^j b(t_i).
+\end{equation}
+There is no factor for interleaving the lists because their times
+specify this order.
+
+Here is a justification allowing for all jumps outside $S$.
+Between successive listed times keep only paths with no jump
+touching $S$ and obeying the population bound. On this interval
+$r$ is constant. For an initial state with that value of $r$ the
+surviving mass $m(t)$ satisfies
+$m'(t)\le-(k-r-b(t))m(t)$ almost everywhere by the finite state forward equations.
+Exterior transitions between retained states cancel in the derivative.
+Discarded transitions can only decrease mass, and the decreasing
+population floor cannot kill a path between jumps. At a listed
+time the transition kernel for that type has row sums bounded
+by its stated rate. Compose these kernels and the intervening
+survival kernels, including the final interval. More explicitly,
+multiply each survival kernel on $[u,v]$ by
+$\exp(\int_u^v(k-r-b(t))\,\dd t)$ row by row and divide the jump
+kernels by their upper rates. The resulting kernels have row sums
+at most one. On every contributing path the removed factors multiply
+to at most \eqref{eq:density}, using \eqref{eq:partial} and
+$k^2/K\le k$. This proves the bound without conditioning the process
+on later constraints. Restrictions after $Z$ can only reduce the
+mass assigned to a given prefix.
+
+\section{Expansion on small sets}
+
+Take $0<\epsilon\le1$ for the moment. On $\calR$, if any set of
+order at most $n/2$ violates $|\bd S|>\epsilon|S|$, choose one of
+minimum positive order.
+
+\begin{lemma}\label{lem:trim}
+For $d\ge3$, $e\le1$, $\epsilon\le1$ and $b\le\epsilon k$,
+we have $b-d+2e\le\epsilon(k-1)$.
+\end{lemma}
+\begin{proof}
+The decrease $d-2e$ is at least one.
+\end{proof}
+
+A singleton has cut size $d$. Deleting a vertex of internal degree
+$e$ decreases the cut size by $d-2e$. Lemma~\ref{lem:trim}
+therefore shows that every vertex of the chosen set has at least two
+neighbors within it. In particular $k\ge3$.
+
+Designate all outgoing edges as type I, so $h\le H=\lfloor\epsilon k\rfloor$.
+Write $j(t)$ for the number of internal edges added by time $t$.
+On every contributing path a vertex of $S$ has acquired all its
+final internal edges by the time it saturates. Counting incidences yields
+$r(t)\le j(t)$ and $3r(t)\le2j(t)+H$.
+
+\begin{lemma}\label{lem:internal}
+For nonnegative integers with $r\le j$ and $3r\le2j+H$ one has
+$6r\le5j+\min(j,2H)$.
+\end{lemma}
+\begin{proof}
+Use $6r\le6j$ and $6r\le4j+2H$.
+\end{proof}
+
+Integrating Lemma~\ref{lem:internal} permits the choice
+\[
+ B=\alpha\sum_{i=1}^j(Z-t_i)
+       +(1-\alpha)\sum_{i=1}^{\min(j,2H)}(Z-t_i)
+\]
+in \eqref{eq:density}. In particular only the first $2H$ internal
+edges may need the full exponent. For $\ell=\min(j,2H)$ integrate
+those edges by \eqref{eq:full}, whose right hand side integrates to
+at most $Ck(1+Z)^D$ since $D\ge2$. Integrate the remaining ones
+by \eqref{eq:partial}. Drop the time ordering between these blocks
+but retain it within each. Summing over the counts in
+\eqref{eq:density} yields the upper bound
+\[
+ \ee^{-kZ+Ck}
+ \left(\sum_{h=0}^H\frac{(kZ)^h}{h!}\right)
+ \left(\sum_{\ell=0}^{2H}\frac{(Ck(1+Z)^D)^\ell}{\ell!}\right)
+ \left(\sum_{i\ge0}\frac{(Ck)^i}{i!}\right).
+\]
+Bound the powers of $1+Z$ at the maximal exponents, then sum the
+remaining exponential series. Using \eqref{eq:Z} and
+$\binom nk\le(\ee n/k)^k$, the probability on $\mathcal H\cap\calR$
+of a minimum witness of order $k$ is at most
+\begin{equation}\label{eq:small}
+ \left[\frac{C K}{k(1+Z)^{D-(2D+1)\epsilon}}\right]^k .
+\end{equation}
+The constant is uniform over $0<\epsilon\le1$.
+
+Choose $\epsilon_0>0$ so $D-(2D+1)\epsilon_0\ge1$.
+For $3\le k\le\sqrt n$ and $\epsilon\le\epsilon_0$, the sum of
+\eqref{eq:small} is $O((L/\log n)^3)=o(1/\log n)$.
+For $\sqrt n<k\le\delta n$ the base is at most
+$C/(1+\log(1/\delta))$. Fix $\delta>0$ sufficiently small that this
+is at most $1/2$. This deals with small sets for every subsequent
+choice of $\epsilon\in(0,\epsilon_0]$.
+
+\section{Bounded sets with few outside neighbors}
+
+Fix $k\ge2$ independent of $n$. We claim that
+\begin{equation}\label{eq:bounded}
+ \PP(\mathcal H,\ \exists S,\ |S|=k,\ |N(S)|<d)
+   \le C_{d,k} L^k (\log n)^{d-kD}.
+\end{equation}
+For each candidate $S$, designate only the first contact with each
+outside neighbor as type I. Thus $h\le D$ and the rate bound for
+type II includes repeated outside contacts. At any prefix let
+$r$ be the saturated count and $j,h$ the counts of types II and I
+up to that prefix. Then $dr\le h+2j$. Moreover
+$dr\le h+j+\binom r2$, since only an edge between two of the
+saturated vertices contributes twice to this incidence count.
+
+\begin{lemma}\label{lem:contacts}
+Let $d,r,j,h$ be nonnegative integers with $d\ge3$, $h<d$,
+$dr\le h+2j$ and $dr\le h+j+\binom r2$. Then $6r\le5j$
+unless $r=j=1$ and $h=d-1$.
+\end{lemma}
+\begin{proof}
+For $r=1$, $j\ge d-h\ge1$, giving the stated exception.
+For $r=2$, $j\ge2d-h-1\ge3$. For $r=3$,
+$2j\ge2d+1$ gives $j\ge4$. For $r\ge4$ use
+$2j\ge d(r-1)+1\ge3r-2\ge12r/5$. The case $r=0$ is immediate.
+\end{proof}
+
+If the exception never occurs, take
+$B=\alpha\sum_i(Z-t_i)$ in \eqref{eq:density}. Integration of
+the ordered type II times uses \eqref{eq:partial}, and the at most
+$D$ type I times cost at most $C_{d,k}(1+Z)^D$. This gives
+$C_{d,k}\ee^{-kZ}(1+Z)^D$ for the fixed set.
+
+If the exception occurs, the first type II jump and all $D$ type I
+jumps must already have occurred when it begins. By
+Lemma~\ref{lem:contacts} we may use
+\[
+ B=\alpha\sum_{i=1}^j(Z-t_i)
+       +(1-\alpha)(Z-\max(t_1,s_D)).
+\]
+In particular the extra term begins only once all $D$ distinct
+outside neighbors have appeared. For $t=t_1$, the first type II factor including its
+exponential is
+\[
+ b(t)\ee^{Z-t}\exp(-(1-\alpha)(s_D-t)_+).
+\]
+The integral of the last exponential over the type I times is at most
+\[
+ \int_0^Z\frac{u^{D-1}}{(D-1)!}
+          \exp(-(1-\alpha)(u-t)_+)\,\dd u
+ \le C(1+t)^D.
+\]
+This follows by splitting at $t$ and integrating a polynomial times
+a decreasing exponential above $t$. The power cancels the denominator
+in \eqref{eq:full}. Integrating $t$ costs at most $C_{d,k}(1+Z)^{D+1}$
+including the $k^D$ rate factors for type I. Summing and integrating
+over the ordered remaining type II times again costs $O_{d,k}(1)$
+by \eqref{eq:partial} and the exponential series. Thus the fixed-set
+bound in this case is $C_{d,k}\ee^{-kZ}(1+Z)^d$. For fixed $k$,
+$K=L$ eventually and $Z\sim\log n$. Multiply by $\binom nk$ and
+use \eqref{eq:Z} to obtain \eqref{eq:bounded}.
+
+\begin{lemma}\label{lem:exponent}
+For fixed integers $k\ge2$ and $d\ge3$,
+$x^d/x^{(d-1)k}\to0$ along any sequence $x\to\infty$.
+\end{lemma}
+\begin{proof}
+The denominator exponent exceeds the numerator exponent by
+at least $d-2$.
+\end{proof}
+
+The loss $L^k$ in \eqref{eq:bounded} is only a fixed power of
+$\log\log n$, so the decay in Lemma~\ref{lem:exponent} suffices for
+the conjecture. For the sharper error observe that $kD-d\ge2$
+except for $d=3$, $k=2$. On $\calR$ a pair in a cubic graph with
+fewer than three outside neighbors must be adjacent and have two
+common outside neighbors. Adjoin one of them to the pair. This
+three-set has at most two outside neighbors, since its new vertex
+has only one remaining edge. Thus the bound for $k=3$ handles the
+pair as well. For every fixed integer $K_0$ we conclude
+\begin{equation}\label{eq:finite}
+ \PP(\calR,\ \exists S,\ 2\le |S|\le K_0,\ |N(S)|<d)=o(1/\log n)
+\end{equation}
+by including the common error $\PP(\mathcal H^c)$ just once.
+
+\section{Expansion on linear sets}
+
+Fix $\delta$ as above. For sufficiently small fixed $\epsilon>0$
+we show that the probability of regularity and any cut with both
+sides of order at least $\delta n$ and at most $\epsilon n$ crossing
+edges is $O(1/n)$. We use switchings on ordered histories. Related
+weighted switching arguments appear in \cite[Section~1.2]{msw} and
+\cite[Section~4]{clique}.
+
+\begin{lemma}\label{lem:switch}
+For finite layers with weights $p_i,q_j$, $q_j\ge0$, suppose
+transition weights satisfy $\sum_j s_{ij}\ge Bp_i$ and
+$\sum_i s_{ij}\le Rq_j$, with $B>0$, $B\ge2R$.
+Then $2\sum_i p_i\le\sum_j q_j$.
+\end{lemma}
+\begin{proof}
+Sum the transition weights in both orders and divide by $B$.
+\end{proof}
+
+\begin{lemma}\label{lem:expansion}
+Suppose a side contains $x\ge2a q$ endpoints of marked edges,
+$w$ marked edges are internal to that side and $t$ marked edges
+cross the cut. If $a,q>0$ and $t\le a q/2$, then $w\ge a q/2$.
+\end{lemma}
+\begin{proof}
+Use $2w+t=x$.
+\end{proof}
+
+Write $N=dn/2$. Any ordering of the edges of a simple $d$-regular
+graph is a possible history, since an as yet unplaced edge leaves
+both endpoints active. Its weight is the product of the reciprocal
+eligible counts. With $i$ edges remaining, $A\ge2i/d$ and the
+eligible count is at least $A(A-d)/2$. It is thus at least
+$c_d i^2$ at every step of a regular history, reducing $c_d>0$ if
+necessary for bounded $i$ since the next edge is eligible.
+
+\subsection*{Control after removing a matching}
+Fix a large integer $J$. With error probability $O_{d,J}(1/n)$,
+on regularity the deletion of any matching leaves at most $3n/J$
+components. To see this, count cycles of length at most $J$ using
+only edges in the first $N-\lfloor n/J\rfloor$ positions. This
+count has bounded expectation without conditioning on regularity.
+In that range the eligible count is $\Omega_{d,J}(n^2)$ by the same
+deficit bound. For a prescribed cycle of length $\ell$ and prescribed
+distinct positions the probability is at most
+$(C_{d,J}/n^2)^\ell$ by conditional multiplication, with at most
+$n^\ell N^\ell$ choices. Except for the stated error there are at
+most $n/J$ such cycles by Markov's inequality.
+After deletion the minimum degree is at least $d-1\ge2$, so each
+component of order at most $J$ contains a cycle. Charge it to a
+distinct counted cycle or to a distinct edge from the last
+$\lfloor n/J\rfloor$ positions. There are at most $n/J$ larger
+components.
+
+\subsection*{Marking early edges}
+Choose $q=\lfloor\eta n\rfloor$ distinct positions uniformly without
+replacement from the first $N-\lfloor\delta n/2\rfloor$,
+independently of the history. Assume $\epsilon\le\delta$ and take
+$\eta$ small depending on $d,\delta$. For any fixed regular history
+and a cut of the stated size, each side has at least $\delta n/2$
+internal edges available for marking. Indeed it contains at least
+$(d\delta n-\epsilon n)/2$ internal edges before the final positions
+are excluded. There is a constant $a>0$ depending on $d,\delta$
+such that with probability at least
+\begin{equation}\label{eq:mark}
+ \tfrac12\exp(-C_d q^2/n)
+\end{equation}
+the marked edges form a matching containing at least $a q$ internal
+edges on each side. For an auxiliary sampling scheme avoid endpoints
+already marked. After $i$ draws this excludes at most $2di$ positions.
+For small $\eta$, at least $\delta n/4$ internal positions per side
+remain, so each side receives the next mark with probability at least
+$\delta/(2d)$. Its count dominates a binomial of parameters
+$q,\delta/(2d)$ by coupling with independent uniform draws.
+Thus $a=\delta/(4d)$ works in the auxiliary scheme with probability
+at least $1/2$ for large $n$. Each such ordered sample in the original
+scheme has probability at least its auxiliary probability times
+$\prod_{i<q}(1-2di/n)$ since the pool before any draw has size at
+least $n$. This proves \eqref{eq:mark}.
+
+\subsection*{Increasing the crossing count}
+Fix the marked positions and the ordered unmarked edges. Consider
+all regular completions in which the marks form a matching.
+The marked endpoints are fixed by the residual degrees. For a fixed
+cut containing at least $2a q$ endpoints on each side, layer $t$ has
+$t$ marked crossing edges. For $t\le a q/2$, Lemma~\ref{lem:expansion}
+gives at least $a q/2$ marked internal edges on each side. Select
+one from each side, and re-pair their endpoints to make two crossing
+edges in their slots using a fixed pairing and slot rule. For any
+first edge, at most $2d$ choices of the second can conflict with
+an unmarked edge, by the degree bound and disjointness of marked
+endpoints. Other marked edges cannot conflict. Hence for large $n$
+there are at least $a^2q^2/8$ switches to layer $t+2$. A resulting
+history has at most $8(t+2)^2$ reverse choices, by selecting two
+marked crossing edges and allowing both assignments of the restored
+internal edges to their slots.
+
+The ratio of the history weights before and after a switch lies in
+$[1/M,M]$ for a constant $M=M(d,\delta)$. Between the two slots at
+most four active statuses change. The eligible counts differ by
+$O(n)$ and are $\Omega_{d,\delta}(n^2)$ there. After the later slot
+the degrees agree, and the occupied pairs differ by at most four.
+The lower bound $c_d i^2$ thus bounds the total absolute log ratio by
+$O_{d,\delta}(1)+O_d(\sum_{i\ge1}i^{-2})$.
+
+Weight each transition by the initial history weight, summing over
+switches producing it. Lemma~\ref{lem:switch} applies with
+$B=a^2q^2/8$ and $R=8M(t+2)^2$ for all $0\le t\le\rho q$
+with $\rho=\rho(d,\delta)>0$ small enough. For
+$\epsilon n\le\rho q/2$, iterating $\lfloor\rho q/4\rfloor$ times
+gives a bound of $2^{-\lfloor\rho q/4\rfloor}$ on the weight
+fraction of any one layer with $t\le\epsilon n$. The comparison
+includes completions with more than $\epsilon n$ crossings.
+
+\subsection*{Counting candidate cuts}
+When the unmarked graph has at most $3n/J$ components, cuts with
+at most $\epsilon n$ unmarked crossings number at most
+\[
+ 2^{3n/J+\epsilon n}\sum_{i\le\epsilon n}\binom Ni .
+\]
+Indeed removing the crossing edges adds at most $i$ components, and
+each remaining component belongs to one side. This count depends
+only on the unmarked data. In particular the switching comparison
+imposes no restriction on short cycles of the completed graph.
+
+Sum over cuts and at most $N+1$ starting layers, then over the fixed
+data and average over marked positions. Conversely, for each regular
+history having a cut of interest and the uniform matching deletion
+property, choose one such cut and apply \eqref{eq:mark}. The desired
+probability is therefore at most
+\[
+ O_{d,J}(1/n)+
+ 2(N+1)\ee^{C_d q^2/n}
+ 2^{3n/J+\epsilon n-\lfloor\rho q/4\rfloor}
+ \sum_{i\le\epsilon n}\binom Ni .
+\]
+The sum is at most $\exp(O_d(\epsilon\log(1/\epsilon)n))$ for small
+fixed $\epsilon$, by the elementary binomial estimate. With $a,\rho$
+fixed, first take $\eta$ small enough for the negative term of order
+$\rho\eta n$ to dominate $C_d\eta^2n$. Next take $J$ large,
+then $\epsilon\le\epsilon_0$ small enough that the second summand
+decays exponentially, enforcing also $\epsilon\le\delta$ and
+$\epsilon n\le\rho q/2$. Combining this with \eqref{eq:small}
+and the bound for $\mathcal H^c$ gives
+\begin{equation}\label{eq:expand}
+ \PP(\calR,\ \ex(G)\le\epsilon)=o(1/\log n).
+\end{equation}
+
+\section{Vertex connectivity}
+
+\begin{lemma}\label{lem:neighborhood}
+Let $G$ be a finite simple $d$-regular graph of order $n$.
+Suppose every nonempty $S$ of order at most $n/2$ satisfies
+$|\bd S|>\epsilon|S|$, and
+\[
+ |S|\ge2,\quad \epsilon |S|<d^2 \quad\Longrightarrow\quad
+ |N(S)|\ge d .
+\]
+Then $|N(S)|\ge d$ for every nonempty $S$ of order at most $n/2$.
+\end{lemma}
+\begin{proof}
+Singletons have $d$ neighbors. For the other sets, if $|N(S)|<d$,
+counting from the outside gives
+$\epsilon |S|<|\bd S|\le d|N(S)|\le d^2$,
+contradicting the neighborhood assumption.
+\end{proof}
+
+\begin{theorem}\label{thm:connectivity}
+Under the hypotheses of Lemma~\ref{lem:neighborhood}, if $n>d$
+then $G$ is $d$-connected.
+\end{theorem}
+\begin{proof}
+Delete $X$ with $|X|<d$. If a surviving vertex cannot reach another,
+partition the survivors into those reachable from the first vertex
+and the rest. The smaller part is nonempty, has size at most $n/2$
+and has all outside neighbors in $X$. This contradicts
+Lemma~\ref{lem:neighborhood}.
+\end{proof}
+
+Use \eqref{eq:finite} with $K_0=\lceil d^2/\epsilon\rceil$
+and \eqref{eq:expand} in Theorem~\ref{thm:connectivity}. This gives
+the asserted joint error. For $dn$ even, \cite[Theorem~1.2]{sharp}
+gives $\PP(\calR^c)\sim(d-1)/\log n$, so conditioning on $\calR$
+preserves the conclusion with high probability. Moreover on
+$\calR^c$ a vertex has degree less than $d$. Deleting its neighbors
+isolates it and leaves at least one other vertex for $n>d$.
+Thus without conditioning the failure probability is
+$\PP(\calR^c)+o(1/\log n)$, as claimed.
+
+\begin{thebibliography}{9}
+\bibitem{clique} \emph{Disconnection in the cubic degree-restricted graph process},
+\href{https://github.com/vltanh/network-science-open-questions/blob/38c3fa749b2618500d2aae89b104698ec0625703/answers/packages/wormald1999.19-cubic/docs/paper.pdf}{Network Science Open Questions}, draft wormald1999.19 (2026).
+\bibitem{hm} V. Harangi and K. M\'arton,
+\emph{An excess of cycles in the random $d$-process},
+preprint (2026), \arx{2612.10804}.
+\bibitem{msw} M. Molloy, E. Surya and L. Warnke,
+\emph{The degree-restricted random process is far from uniform},
+J. Combin. Theory Ser. B, \arx{2211.00835}, \doi{10.1016/j.jctb.2025.08.001}.
+\bibitem{local} B. R\'ath, M. Sz\H oke and L. Warnke,
+\emph{Local limit of the random degree constrained process},
+Electron. J. Probab. \textbf{31} (2026),
+\arx{2409.11747}, \doi{10.1214/25-EJP1471}.
+\bibitem{connected} A. Ruci\'nski and N. C. Wormald,
+\emph{Connectedness of graphs generated by a random $d$-process},
+J. Austral. Math. Soc. \textbf{72} (2002), 67--85,
+\doi{10.1017/S1446788700003591}.
+\bibitem{sharp} A. Ruci\'nski and N. Wormald,
+\emph{Sharper analysis of the random graph $d$-process via a balls-in-bins model},
+Ann. Appl. Probab. \textbf{36} (2026), 2097--2131,
+\doi{10.1214/25-AAP2274}, \arx{2311.04743}.
+\bibitem{survey} N. C. Wormald, \emph{Models of random regular graphs},
+Surveys in Combinatorics, 1999, London Math. Soc. Lecture Note Ser.
+\textbf{267}, Cambridge Univ. Press, 1999, pp.~239--298,
+\doi{10.1017/CBO9780511721335.010}.
+\end{thebibliography}
+\end{document}
