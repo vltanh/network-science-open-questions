@@ -25,6 +25,11 @@ import all LateClique.Enclosure
 import all LateClique.Incidence
 import all LateClique.Rising
 import all LateClique.Correction
+import all LateClique.StateDefs
+import all LateClique.State
+import all LateClique.Transition
+import all LateClique.Sectors
+import all LateClique.Identification
 import all LateClique.Solution
 import all LateClique.TailDefs
 import all LateClique.TailLaw
@@ -55,7 +60,8 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 15", ``LateClique.wormald),
    ("Theorem 16", ``LateClique.tailLaw),
    ("Theorem 17", ``LateClique.cliqueLimit),
-   ("Theorem 18", ``LateClique.tailLower)]
+   ("Theorem 18", ``LateClique.tailLower),
+   ("Theorem 19", ``LateClique.tailProcess)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -75,7 +81,8 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.wormald,
    ``LateCliqueChallenge.tailLaw,
    ``LateCliqueChallenge.cliqueLimit,
-   ``LateCliqueChallenge.tailLower]
+   ``LateCliqueChallenge.tailLower,
+   ``LateCliqueChallenge.tailProcess]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -1,6 +1,11 @@
 module
 
 public import LateClique.Cut
+public import LateClique.StateDefs
+public import LateClique.State
+public import LateClique.Transition
+public import LateClique.Sectors
+public import LateClique.Identification
 public import LateClique.Correction
 public import LateClique.Wormald
 public import LateClique.TailLaw
@@ -129,5 +134,12 @@ theorem tailLower {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he 
     scaled E J + rising 0 J k * (∑ p ∈ E, tailProb E (E.erase p) J) /
       (2*(J:ℝ)+k+1) < 2^k * L := by
   exact LateClique.tailLower hk hd E he hL J
+
+theorem tailProcess {m k d j : ℕ}
+    (E U : EdgeSet k) (he : Target d E) (hu : U ⊆ E)
+    (R : Finset (Fin m)) (hr : #R = 2*j) (G : Graph (Fin k ⊕ Fin m))
+    (hg : LastState d E U R G) :
+    run d (indicator (realizes d E)) (#U+j) G = tailProb E U j := by
+  exact LateClique.tailProcess E U he hu R hr G hg
 
 end LateCliqueChallenge
