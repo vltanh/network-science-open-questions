@@ -139,4 +139,13 @@ theorem homogeneous {V : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensiona
     (K N : V → ℝ) (s d v : ℝ) (i : ℕ) (hd : 0 < d) (hi : Level K N i v) :
     Level (fun x => K x + s * N x) (fun x => d * N x) i ((v+s)/d) := by sorry
 
+theorem obstruction {Ω E I J : Type} [Fintype Ω] [Fintype E] [Fintype I] [Fintype J]
+    (σ : J → I → E) (π : J → I → Equiv.Perm Ω) (w : E → ℝ) (p C : ℝ)
+    (f : Ω → ℝ) (g : E → Ω → ℝ) (a : J → I → Ω → ℝ) (t : J → Ω → ℝ)
+    (ht : ∀ x, 4 * p * f x ^ 2 ≤ ∑ j, t j x ^ 2)
+    (ha : ∀ j i x, a j i x ^ 2 ≤ 1)
+    (hr : ∀ j x, t j x = ∑ i, a j i x * g (σ j i) (π j i x))
+    (hc : ∀ e, load σ e ≤ C * w e) :
+    4 * p * (∑ x, f x ^ 2) ≤ C * (∑ e, w e * ∑ x, g e x ^ 2) := by sorry
+
 end LabelShiftChallenge
