@@ -76,6 +76,7 @@ theorem blocks {E I : Type} [AddCommGroup E] [Module ℝ E] [FiniteDimensional �
     [Fintype I] (F : I → Type) [∀ i, AddCommGroup (F i)] [∀ i, Module ℝ (F i)]
     [∀ i, FiniteDimensional ℝ (F i)] (P : ∀ i, E →ₗ[ℝ] F i) (U : I → Submodule ℝ E)
     (h : ∀ i j, i ≠ j → ∀ x ∈ U i, P j x = 0) :
-    ∑ i, Module.finrank ℝ ((U i).map (P i)) ≤ Module.finrank ℝ E := by sorry
+    (∑ i, Module.finrank ℝ ((U i).map (P i))) + Module.finrank ℝ (LinearMap.pi P).ker ≤
+      Module.finrank ℝ E := by sorry
 
 end GraphExtremaChallenge
