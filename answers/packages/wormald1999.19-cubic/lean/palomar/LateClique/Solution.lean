@@ -1,6 +1,15 @@
 module
 
 public import LateClique.Cut
+public import LateClique.Track
+public import LateClique.LastMass
+public import LateClique.LastBounds
+public import LateClique.Survival
+public import LateClique.Population
+public import LateClique.Window
+public import LateClique.Arrival
+public import LateClique.Duration
+public import LateClique.ClockLaw
 public import LateClique.SmallDefs
 public import LateClique.SmallState
 public import LateClique.SmallLimit
@@ -187,5 +196,20 @@ theorem smallLower (d k : ℕ) (hk : 1 ≤ k) (hd : k ≤ d) :
         ∃ S : Finset (Fin n), #S = k ∧ smallFinish d S G) *
           (Real.log n)^(k*(d-1)) := by
   exact LateClique.smallLower d k hk hd
+
+theorem rapidExposure {V : Type} [Fintype V] (d M t : ℕ) (hd : 1 ≤ d)
+    (hm : 100*d^2 ≤ M) (ht : t+M = d * Fintype.card V / 2)
+    (T c : ℝ) (hT : 0 ≤ T) (hc : 0 < c) (hc' : c ≤ 1/2) :
+    track d (fun _ x => if 0 ≤ x then 1 else 0) t (emptyGraph : Graph V) T ≤
+      Real.exp (c*(2*M+1)/(2*(1-c)) - c*(Fintype.card V * poisson d T)/2) := by
+  exact LateClique.rapidExposure (V := V) d M t hd hm ht T c hT hc hc'
+
+theorem clockLaw (d : ℕ) (hd : 2 ≤ d) (M : ℕ → ℕ)
+    (hm : Filter.Tendsto M Filter.atTop Filter.atTop)
+    (hs : Filter.Tendsto (fun m : ℕ => (M m:ℝ)^3 / Real.log m)
+      Filter.atTop (nhds 0)) (ε : ℝ) (he : 0 < ε) :
+    Filter.Tendsto (fun m => clockSuccess d m (M m) ε)
+      Filter.atTop (nhds 1) := by
+  exact LateClique.clockLaw d hd M hm hs ε he
 
 end LateCliqueChallenge
