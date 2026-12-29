@@ -21,18 +21,18 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("thm:ceiling", ``DirectedClan.ceiling),
-   ("lem:distances", ``DirectedClan.distances),
-   ("lem:outside", ``DirectedClan.outside),
-   ("lem:terminals", ``DirectedClan.terminals),
-   ("lem:cluster", ``DirectedClan.cluster),
-   ("thm:barrier", ``DirectedClan.barrier),
-   ("thm:realization", ``DirectedClan.realization),
-   ("thm:classification", ``DirectedClan.classification),
-   ("cor:bound", ``DirectedClan.equalBound),
-   ("cor:sharp", ``DirectedClan.equalSharp),
-   ("thm:ordinary", ``DirectedClan.ordinary),
-   ("lem:minimum", ``DirectedClan.minimum)]
+  [("Theorem 1", ``DirectedClan.ordinary),
+   ("Lemma 2", ``DirectedClan.minimum),
+   ("Theorem 3", ``DirectedClan.ceiling),
+   ("Lemma 4", ``DirectedClan.distances),
+   ("Lemma 5", ``DirectedClan.outside),
+   ("Lemma 6", ``DirectedClan.terminals),
+   ("Lemma 7", ``DirectedClan.cluster),
+   ("Theorem 8", ``DirectedClan.barrier),
+   ("Theorem 9", ``DirectedClan.realization),
+   ("Theorem 10", ``DirectedClan.classification),
+   ("Corollary 11", ``DirectedClan.equalBound),
+   ("Corollary 12", ``DirectedClan.equalSharp)]
 
 meta def solutionResults : List Name :=
   [``DirectedClanChallenge.ordinary,
