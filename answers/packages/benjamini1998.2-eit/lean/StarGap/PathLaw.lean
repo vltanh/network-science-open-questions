@@ -135,6 +135,24 @@ theorem subcritical_region (N : Finset G) (r : ℝ) (hr : 0 < r) (hrp : r < pBon
     exact zero_le_one
   · exact hb.1.le
 
+theorem path_compare (N : Finset G) (hsym : ∀ d ∈ N, -d ∈ N)
+    (C : G → Prop) (hc : C 0) (hflip : ∀ u, ∀ d ∈ N, C (u+d) ↔ ¬ C u)
+    (t : ℝ) (ht : t < 1)
+    (hbound : ∀ θ K : ℝ, 0 < θ → θ < t → 0 < K →
+      ∃ Λ : Finset G, 0 ∉ Λ ∧
+        ∀ {I C : Type} [Fintype I] (P : I → Λ → Finset G) (extra : I → Finset C)
+        (a : I → ℝ), (∀ i, regionTrace N Λ (P i)) → (∀ i, 0 ≤ a i) → ∑ i, a i = 1 →
+        ¬ tailControl a (contacts P extra) θ K) :
+    t ≤ pEIT N := by
+  refine le_csInf ⟨1,Set.mem_insert _ _⟩ ?_
+  intro θ hθ
+  rcases Set.mem_insert_iff.mp hθ with rfl|⟨hθ,_,Ω,inst,μ,instμ,X,K,hK,hlaw⟩
+  · exact ht.le
+  · by_contra! hlt
+    obtain ⟨Λ,_,hh⟩ := hbound _ _ hθ hlt hK
+    obtain ⟨I,instI,P,a,hP,ha,hn,hc'⟩ := traceLaw N Λ hsym C hc hflip μ X θ K hlaw
+    exact hh P _ a hP ha hn hc'
+
 /-- The critical bond probability is strictly below every attainable intersection
 rate, with a uniform gap. The coloring identifies the root component of the cover.
 See `eq:abelian`. -/
@@ -146,14 +164,7 @@ theorem criticalGap {G : Type} [AddCommGroup G] (N : Finset G)
   have hsub (r : ℝ) (hr : 0 < r) (hrp : r < pBond N) :=
     subcritical_region N r hr hrp hp'
   obtain ⟨t,hpt,ht,hbound⟩ := cayleyTailGap N hN hsym _ hp hp' hsub
-  refine lt_of_lt_of_le hpt (le_csInf ⟨1,Set.mem_insert _ _⟩ ?_)
-  intro θ hθ
-  rcases Set.mem_insert_iff.mp hθ with rfl|⟨hθ,_,Ω,inst,μ,instμ,X,K,hK,hlaw⟩
-  · exact ht.le
-  · by_contra! hlt
-    obtain ⟨Λ,_,hh⟩ := hbound _ _ hθ hlt hK
-    obtain ⟨I,instI,P,a,hP,ha,hn,hc'⟩ := traceLaw N Λ hsym C hc hflip μ X θ K hlaw
-    exact hh P _ a hP ha hn hc'
+  exact lt_of_lt_of_le hpt (path_compare N hsym C hc hflip t ht hbound)
 
 theorem lattice_card (d : ℕ) : #(latticeSteps d) = d+d := by
   let e (i : Fin d) : Fin d → ℤ := Pi.single i 1

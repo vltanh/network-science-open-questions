@@ -141,6 +141,25 @@ theorem rich_active {x : B} {U : B → Finset V} (h : rich U A Z x X) :
   obtain ⟨he', hp⟩ := mem_filter.mp (mem_filter.mp he).1
   exact ⟨hn, reconnect_inc A Z X x (mem_powersetCard.mp he').1 hp⟩
 
+theorem color_multiple {x : B} {w z y : V} {U : B → Finset V}
+    (hw : w ∈ U x) (hz : z ∈ U x) (hy : y ∈ U x) (hyw : y ≠ w) (hyz : y ≠ z)
+    (h : anchored A Z X x w z)
+    (hc : reach A (update X x ∅) y ∨ reach Z (update X x ∅) y) :
+    2 ≤ multiplicity (U x) (reconnect A Z X x) {y,w,z} := by
+  let F : Finset V := {y,w,z}
+  have hF : F ⊆ U x := insert_subset hy (insert_subset hw (singleton_subset_iff.mpr hz))
+  apply one_lt_card.mpr
+  refine ⟨{w,z}, anchored_pair h hF (by simp) (by simp), ?_⟩
+  rcases hc with hr|hb
+  · refine ⟨{y,z}, anchored_pair ⟨h.1, hr, h.2.2⟩ hF (by simp) (by simp), ?_⟩
+    intro he
+    have : y ∈ ({w,z} : Finset V) := by rw [he]; simp
+    simp [hyw, hyz] at this
+  · refine ⟨{w,y}, anchored_pair ⟨h.1, h.2.1, hb⟩ hF (by simp) (by simp), ?_⟩
+    intro he
+    have : y ∈ ({w,z} : Finset V) := by rw [he]; simp
+    simp [hyw, hyz] at this
+
 theorem color_rich {x : B} {w z y : V} {U : B → Finset V}
     (hw : w ∈ U x) (hz : z ∈ U x) (hy : y ∈ U x) (hyw : y ≠ w) (hyz : y ≠ z)
     (h : anchored A Z X x w z)
@@ -151,18 +170,7 @@ theorem color_rich {x : B} {w z y : V} {U : B → Finset V}
   have h3 : #F = 3 := by
     rw [show F = insert y {w,z} from rfl, card_insert_of_notMem (by simp [hyw, hyz]),
       card_pair (anchored_ne h)]
-  refine ⟨h.1, F, mem_powersetCard.mpr ⟨hF,h3⟩, ?_⟩
-  apply one_lt_card.mpr
-  refine ⟨{w,z}, anchored_pair h hF (by simp [F]) (by simp [F]), ?_⟩
-  rcases hc with hr|hb
-  · refine ⟨{y,z}, anchored_pair ⟨h.1, hr, h.2.2⟩ hF (by simp [F]) (by simp [F]), ?_⟩
-    intro he
-    have : y ∈ ({w,z} : Finset V) := by rw [he]; simp
-    simp [hyw, hyz] at this
-  · refine ⟨{w,y}, anchored_pair ⟨h.1, h.2.1, hb⟩ hF (by simp [F]) (by simp [F]), ?_⟩
-    intro he
-    have : y ∈ ({w,z} : Finset V) := by rw [he]; simp
-    simp [hyw, hyz] at this
+  exact ⟨h.1, F, mem_powersetCard.mpr ⟨hF,h3⟩, color_multiple hw hz hy hyw hyz h hc⟩
 
 theorem rich_triple {x : B} {U : B → Finset V} (h : rich U A Z x X) :
     ∃ F ∈ ((U x).powersetCard 3).filter (reconnect A Z X x),
@@ -173,24 +181,27 @@ theorem rich_triple {x : B} {U : B → Finset V} (h : rich U A Z x X) :
   exact ⟨F, mem_filter.mpr ⟨hF, reconnect_inc _ _ _ _
     (mem_filter.mp he).2 (mem_filter.mp (mem_filter.mp he).1).2⟩, hm⟩
 
-/-- One exterior star suffices to supply a third colored port along a square. -/
-theorem paint_square {x u : B} {w z y : V} {U : B → Finset V}
-    (hw : w ∈ U x) (hz : z ∈ U x) (hy : y ∈ U x) (hyw : y ≠ w) (hyz : y ≠ z)
+/-- The square repair preserves a specified pair and adds at most the given ports. -/
+theorem paint_anchored {x u : B} {w z y : V} {U : B → Finset V}
     (hu : u ≠ x) (huw : w ∈ U u) (huy : y ∈ U u)
     (hX : X u ⊆ U u) (h : anchored A Z X x w z) :
-    ∃ S ∈ (U u).powerset, rich U A Z x (update X u S) := by
+    ∃ S ∈ (U u).powerset, anchored A Z (update X u S) x w z ∧
+      (reach A (update (update X u S) x ∅) y ∨ reach Z (update (update X u S) x ∅) y) ∧
+      X u ⊆ S ∧ S ⊆ X u ∪ {w,y} := by
   by_cases hc : reach A (update X x ∅) y ∨ reach Z (update X x ∅) y
   · exact ⟨X u, mem_powerset.mpr hX, by
       rw [update_eq_self]
-      exact color_rich hw hz hy hyw hyz h hc⟩
+      exact ⟨h,hc,Subset.rfl,subset_union_left⟩⟩
   let L := update X x ∅
   have hlu : L u = X u := update_of_ne hu _ _
   have hn : ¬ crosses A Z L := h.1
   have lift (S : Finset V) (he : L u ⊆ S) (hS : S ⊆ U u)
-      (hd : ¬ crosses A Z (update L u S))
+      (hpart : S ⊆ L u ∪ {w,y}) (hd : ¬ crosses A Z (update L u S))
       (hy' : reach A (update L u S) y ∨ reach Z (update L u S) y) :
-      ∃ S ∈ (U u).powerset, rich U A Z x (update X u S) := by
-    refine ⟨S, mem_powerset.mpr hS, color_rich hw hz hy hyw hyz ?_ ?_⟩
+      ∃ S ∈ (U u).powerset, anchored A Z (update X u S) x w z ∧
+      (reach A (update (update X u S) x ∅) y ∨ reach Z (update (update X u S) x ∅) y) ∧
+      X u ⊆ S ∧ S ⊆ X u ∪ {w,y} := by
+    refine ⟨S, mem_powerset.mpr hS, ?_, ?_, hlu ▸ he, hlu ▸ hpart⟩
     · unfold anchored
       rw [update_comm hu]
       exact ⟨hd, reach_mono (enlarge L u he) h.2.1, reach_mono (enlarge L u he) h.2.2⟩
@@ -199,7 +210,8 @@ theorem paint_square {x u : B} {w z y : V} {U : B → Finset V}
   by_cases hb : ∃ v ∈ L u, reach Z L v
   · obtain ⟨v, hv, hvb⟩ := hb
     refine lift (insert y (L u)) (subset_insert _ _)
-      (insert_subset huy (hlu.symm ▸ hX)) (avoid_update hn ?_) (Or.inr ?_)
+      (insert_subset huy (hlu.symm ▸ hX)) (insert_subset (by simp) subset_union_left)
+      (avoid_update hn ?_) (Or.inr ?_)
     · intro w' hw' hr
       rcases mem_insert.mp hw' with he|hmem
       · subst w'; exact hc (Or.inl hr)
@@ -208,7 +220,8 @@ theorem paint_square {x u : B} {w z y : V} {U : B → Finset V}
         (reach_mono (enlarge L u (subset_insert _ _)) hvb)
   · refine lift (insert y (insert w (L u)))
       ((subset_insert _ _).trans (subset_insert _ _))
-      (insert_subset huy (insert_subset huw (hlu.symm ▸ hX))) ?_ (Or.inl ?_)
+      (insert_subset huy (insert_subset huw (hlu.symm ▸ hX)))
+      (insert_subset (by simp) (insert_subset (by simp) subset_union_left)) ?_ (Or.inl ?_)
     · apply mt crosses_comm.mp
       refine avoid_update (mt crosses_comm.mpr hn) ?_
       intro v hv hvb
@@ -219,5 +232,14 @@ theorem paint_square {x u : B} {w z y : V} {U : B → Finset V}
       exact hb ⟨v, hv, hvb⟩
     · exact reach_closed _ A u w (by simp) y (by simp)
         (reach_mono (enlarge L u ((subset_insert _ _).trans (subset_insert _ _))) h.2.1)
+
+/-- One exterior star suffices to supply a third colored port along a square. -/
+theorem paint_square {x u : B} {w z y : V} {U : B → Finset V}
+    (hw : w ∈ U x) (hz : z ∈ U x) (hy : y ∈ U x) (hyw : y ≠ w) (hyz : y ≠ z)
+    (hu : u ≠ x) (huw : w ∈ U u) (huy : y ∈ U u)
+    (hX : X u ⊆ U u) (h : anchored A Z X x w z) :
+    ∃ S ∈ (U u).powerset, rich U A Z x (update X u S) := by
+  obtain ⟨S,hS,ha,hc,_⟩ := paint_anchored hu huw huy hX h
+  exact ⟨S,hS,color_rich hw hz hy hyw hyz ha hc⟩
 
 end StarGap

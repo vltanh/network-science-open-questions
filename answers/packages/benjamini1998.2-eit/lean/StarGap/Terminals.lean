@@ -80,6 +80,45 @@ variable {G : Type} [AddCommGroup G]
 theorem degree_region (N Λ : Finset G) (x : Λ) : #(region N Λ x) = #N :=
   card_image_of_injective _ (add_right_injective x.val)
 
+theorem square_candidate (N Λ : Finset G) (hsym : ∀ d ∈ N, -d ∈ N)
+    (x : Λ) (a b c : G) (ha : a ∈ N) (hc : c ∈ N) (h0 : c ∉ ({a,b,-a} : Finset G)) :
+    let y := x.val + c
+    y ∈ region N Λ x ∧ y ≠ x.val + a ∧ y ≠ x.val + b ∧
+    (y ∈ N ∨ y ∈ (exits N Λ).image Prod.fst ∨
+      ∃ u, u ≠ x ∧ x.val + a ∈ region N Λ u ∧ y ∈ region N Λ u) := by
+  simp only [mem_insert, mem_singleton, not_or] at h0
+  let y := x.val + c
+  let u := x.val + a + c
+  have hy : y ∈ region N Λ x := mem_image_of_mem (x.val + ·) hc
+  have hyw : y ≠ x.val + a := fun h => h0.1 (add_right_inj x.val |>.mp h)
+  have hyz : y ≠ x.val + b := fun h => h0.2.1 (add_right_inj x.val |>.mp h)
+  refine ⟨hy, hyw, hyz, ?_⟩
+  have hux : u ≠ x.val := by
+    intro hu
+    have h : c + a = 0 := by
+      apply (add_right_inj x.val).mp
+      rw [add_zero, add_comm c a, ← add_assoc]
+      exact hu
+    exact h0.2.2 (add_eq_zero_iff_eq_neg.mp h)
+  have hwu : u + -c = x.val + a := by simp [u]
+  have hyu : u + -a = y := by
+    simp [u, y, add_right_comm x.val a c]
+  by_cases hu0 : u = 0
+  · left
+    change y ∈ N
+    rw [← hyu, hu0, zero_add]
+    exact hsym a ha
+  by_cases hmem : u ∈ Λ
+  · right; right
+    exact ⟨⟨u,hmem⟩, fun h => hux (congrArg Subtype.val h),
+      mem_image.mpr ⟨-c, hsym _ hc, hwu⟩, mem_image.mpr ⟨-a, hsym _ ha, hyu⟩⟩
+  · right; left
+    have hout : y - -a = u := sub_eq_iff_eq_add.mpr hyu.symm
+    refine mem_image.mpr ⟨(y,-a), mem_filter.mpr ⟨?_, ?_⟩, rfl⟩
+    · exact mem_product.mpr ⟨mem_union_right _ (mem_biUnion.mpr ⟨x.val, x.property, hy⟩),
+        hsym _ ha⟩
+    · simpa only [hout] using And.intro hu0 hmem
+
 theorem square_region (N Λ : Finset G)
     (hN : 4 ≤ #N) (hsym : ∀ d ∈ N, -d ∈ N) :
     squareCondition (region N Λ) (· ∈ N) (· ∈ (exits N Λ).image Prod.fst) := by
@@ -93,37 +132,22 @@ theorem square_region (N Λ : Finset G)
     have htriple := card_insert_le a ({b,-a} : Finset G)
     omega
   obtain ⟨c, hc, h0⟩ := exists_mem_notMem_of_card_lt_card hsmall
-  simp only [mem_insert, mem_singleton, not_or] at h0
-  let y := x.val + c
-  let u := x.val + a + c
-  have hy : y ∈ region N Λ x := mem_image_of_mem (x.val + ·) hc
-  have hyw : y ≠ x.val + a := fun h => h0.1 (add_right_inj x.val |>.mp h)
-  have hyz : y ≠ x.val + b := fun h => h0.2.1 (add_right_inj x.val |>.mp h)
-  refine ⟨y, hy, hyw, hyz, ?_⟩
-  have hux : u ≠ x.val := by
-    intro hu
-    have h : c + a = 0 := by
-      apply (add_right_inj x.val).mp
-      rw [add_zero, add_comm c a, ← add_assoc]
-      exact hu
-    exact h0.2.2 (add_eq_zero_iff_eq_neg.mp h)
-  have hwu : u + -c = x.val + a := by simp [u]
-  have hyu : u + -a = y := by
-    simp [u, y, add_right_comm x.val a c]
-  by_cases hu0 : u = 0
-  · left
-    rw [← hyu, hu0, zero_add]
-    exact hsym a ha
-  by_cases hmem : u ∈ Λ
-  · right; right
-    exact ⟨⟨u,hmem⟩, fun h => hux (congrArg Subtype.val h),
-      mem_image.mpr ⟨-c, hsym _ hc, hwu⟩, mem_image.mpr ⟨-a, hsym _ ha, hyu⟩⟩
-  · right; left
-    have hout : y - -a = u := sub_eq_iff_eq_add.mpr hyu.symm
-    refine mem_image.mpr ⟨(y,-a), mem_filter.mpr ⟨?_, ?_⟩, rfl⟩
-    · exact mem_product.mpr ⟨mem_union_right _ (mem_biUnion.mpr ⟨x.val, x.property, hy⟩),
-        hsym _ ha⟩
-    · simpa only [hout] using And.intro hu0 hmem
+  exact ⟨_, square_candidate N Λ hsym x a b c ha hc h0⟩
+
+theorem endpoint_estimate (N Λ : Finset G) (r E : ℝ) (hr : 0 < r) (hr' : r ≤ 1)
+    (hl : 1 ≤ connectProb (region N Λ) (· ∈ N) (· ∈ (exits N Λ).image Prod.fst) r * E) :
+    r^2 ≤ regionProb N Λ r * E := by
+  have he : 0 ≤ E := by
+    by_contra! h
+    have hh := connect_nonneg (region N Λ) (· ∈ N)
+      (· ∈ (exits N Λ).image Prod.fst) hr.le hr'
+    exact (not_lt_of_ge hl) ((mul_nonpos_of_nonneg_of_nonpos hh h.le).trans_lt zero_lt_one)
+  calc
+    _ ≤ r^2 * (connectProb (region N Λ) (· ∈ N) (· ∈ (exits N Λ).image Prod.fst) r *
+        E) := le_mul_of_one_le_right (sq_nonneg _) hl
+    _ ≤ _ := by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (restoreTerminals _ _ _ _ _ hr.le hr') he
 
 /-- Signed connection estimate on arbitrary finite regions of an abelian double cover.
 See `eq:abelian`. -/
@@ -141,18 +165,7 @@ theorem cayleyGap {G : Type} [AddCommGroup G] (N : Finset G)
     rw [degree_region]
     omega
   have hl := hbound (region N Λ) _ _ hdeg (square_region N Λ hN hsym) P extra a hP ha
-  have hr' := (hrp.trans hp').le
-  have he : 0 ≤ energy a t (contacts P extra) := by
-    by_contra! h
-    have hh := connect_nonneg (region N Λ) (· ∈ N)
-      (· ∈ (exits N Λ).image Prod.fst) hr.le hr'
-    exact (not_lt_of_ge hl) ((mul_nonpos_of_nonneg_of_nonpos hh h.le).trans_lt zero_lt_one)
-  calc
-    _ ≤ r^2 * (connectProb (region N Λ) (· ∈ N) (· ∈ (exits N Λ).image Prod.fst) r *
-        energy a t (contacts P extra)) := le_mul_of_one_le_right (sq_nonneg _) hl
-    _ ≤ _ := by
-      rw [← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (restoreTerminals _ _ _ _ _ hr.le hr') he
+  exact endpoint_estimate N Λ r _ hr (hrp.trans hp').le hl
 
 theorem finite_geometric (n : ℕ) {u : ℝ} (hu : 0 ≤ u) (hu' : u < 1) :
     ∑ k ∈ range n, u^k ≤ 1 / (1-u) := by
@@ -189,6 +202,35 @@ theorem tail_energy [Fintype I] (a : I → ℝ) (count : I → I → ℕ)
     _ ≤ _ := mul_le_mul_of_nonneg_left
       (finite_geometric _ (by positivity) ((div_lt_one htp).mpr ht)) hk.le
 
+theorem region_tail (N : Finset G) {r t : ℝ} (hr : 0 < r) (hr' : r ≤ 1)
+    (hsub : ∀ ε : ℝ, 0 < ε → ∃ Λ : Finset G, 0 ∉ Λ ∧ regionProb N Λ r < ε)
+    (hbound : ∀ (Λ : Finset G), 0 ∉ Λ →
+      ∀ {I C : Type} [Fintype I] (P : I → Λ → Finset G) (extra : I → Finset C) (a : I → ℝ),
+      (∀ i, regionTrace N Λ (P i)) → ∑ i, a i = 1 →
+      r^2 ≤ regionProb N Λ r * energy a t (contacts P extra)) :
+      ∀ θ K : ℝ, 0 < θ → θ < t → 0 < K →
+      ∃ Λ : Finset G, 0 ∉ Λ ∧
+        ∀ {I C : Type} [Fintype I] (P : I → Λ → Finset G) (extra : I → Finset C)
+        (a : I → ℝ), (∀ i, regionTrace N Λ (P i)) → (∀ i, 0 ≤ a i) → ∑ i, a i = 1 →
+        ¬ tailControl a (contacts P extra) θ K := by
+  intro θ K hθ hθt hK
+  let M := K * (1 / (1-θ/t))
+  have hm : 0 < M := by
+    have hden := sub_pos.mpr ((div_lt_one (hθ.trans hθt)).mpr hθt)
+    unfold M
+    positivity
+  obtain ⟨Λ,hΛ,hprob⟩ := hsub (r^2/M) (by positivity)
+  refine ⟨Λ,hΛ,?_⟩
+  intro I C _ P extra a hP ha ha' hc
+  have hl := hbound Λ hΛ P extra a hP ha'
+  have hnn := mul_nonneg (sq_nonneg r)
+    (connect_nonneg (region N Λ) (· ∈ N) (· ∈ (exits N Λ).image Prod.fst) hr.le hr')
+  have hu : 0 ≤ regionProb N Λ r :=
+    hnn.trans (restoreTerminals _ _ _ _ _ hr.le hr')
+  exact (not_lt_of_ge (hl.trans (mul_le_mul_of_nonneg_left
+    (tail_energy a (contacts P extra) ha hθ hθt hK hc) hu))) ((lt_div_iff₀ hm).mp hprob)
+
+
 /-- For any rate below t and common multiplier, a finite region obstructs every law.
 No consistency between the laws on different regions is required. See `eq:abelian`. -/
 theorem cayleyTailGap {G : Type} [AddCommGroup G] (N : Finset G)
@@ -202,23 +244,6 @@ theorem cayleyTailGap {G : Type} [AddCommGroup G] (N : Finset G)
         (a : I → ℝ), (∀ i, regionTrace N Λ (P i)) → (∀ i, 0 ≤ a i) → ∑ i, a i = 1 →
         ¬ tailControl a (contacts P extra) θ K := by
   obtain ⟨r,t,hr,hrp,hpt,ht,hbound⟩ := cayleyGap N hN hsym p hp hp'
-  refine ⟨t,hpt,ht,?_⟩
-  intro θ K hθ hθt hK
-  let M := K * (1 / (1-θ/t))
-  have hm : 0 < M := by
-    have hden := sub_pos.mpr ((div_lt_one (hθ.trans hθt)).mpr hθt)
-    unfold M
-    positivity
-  obtain ⟨Λ,hΛ,hprob⟩ := hsub r hr hrp (r^2/M) (by positivity)
-  refine ⟨Λ,hΛ,?_⟩
-  intro I C _ P extra a hP ha ha' hc
-  have hl := hbound Λ hΛ P extra a hP ha'
-  have ht' := (hrp.trans hp').le
-  have hnn := mul_nonneg (sq_nonneg r)
-    (connect_nonneg (region N Λ) (· ∈ N) (· ∈ (exits N Λ).image Prod.fst) hr.le ht')
-  have hu : 0 ≤ regionProb N Λ r :=
-    hnn.trans (restoreTerminals _ _ _ _ _ hr.le ht')
-  exact (not_lt_of_ge (hl.trans (mul_le_mul_of_nonneg_left
-    (tail_energy a (contacts P extra) ha hθ hθt hK hc) hu))) ((lt_div_iff₀ hm).mp hprob)
+  exact ⟨t,hpt,ht,region_tail N hr (hrp.trans hp').le (hsub r hr hrp) hbound⟩
 
 end StarGap
