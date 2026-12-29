@@ -139,13 +139,11 @@ lemma lost_cycles (hl : 3 ≤ l) (S : ℕ) (G : Graph V) (T : Stamps V y) :
   unfold scheduled
   split <;> norm_num
 
-lemma traced_late (hd : 1 ≤ d) (hl : 3 ≤ l)
-    (hI : 100*d^2 ≤ I) (ht : t+I = d*n/2) (hn : 0 < n)
-    (hy : n * poisson d ((y:ℝ)+1) ≤ 40 * (I:ℝ))
-    {S : ℕ} (hs : fitsScale l I y S) :
+lemma traced_late_raw (hd : 1 ≤ d) (hl : 3 ≤ l)
+    (hI : 100*d^2 ≤ I) (ht : t+I = d*n/2) {S : ℕ} :
     traced d I (fun G _ => cycles l G) t emptyGraph (blank (Fin n) y) 0 ≤
       traced d I (fun G T => cycles l (prior G T S)) t emptyGraph (blank (Fin n) y) 0 +
-      packPrice d l 1 * powerTail (l-1) S := by
+      exp (loss d l)^l * ∑ z : Bins l y with S ≤ peak z, binCost d l n z := by
   have h (z : Bins l y) (_ : z ∈ univ.filter (fun z : Bins l y => S ≤ peak z)) :
       traced d I (scheduledTotal (spread z)) t emptyGraph (blank (Fin n) y) 0 ≤
         exp (loss d l)^l * binCost d l n z := by
@@ -157,7 +155,17 @@ lemma traced_late (hd : 1 ≤ d) (hl : 3 ≤ l)
   apply add_le_add le_rfl
   rw [traced_sum _ _ _ _ (fun z : Bins l y => scheduledTotal (spread z))]
   refine (sum_le_sum h).trans ?_
-  rw [← mul_sum,packPrice,one_mul,pow_one,mul_assoc]
+  rw [← mul_sum]
+
+lemma traced_late (hd : 1 ≤ d) (hl : 3 ≤ l)
+    (hI : 100*d^2 ≤ I) (ht : t+I = d*n/2) (hn : 0 < n)
+    (hy : n * poisson d ((y:ℝ)+1) ≤ 40 * (I:ℝ))
+    {S : ℕ} (hs : fitsScale l I y S) :
+    traced d I (fun G _ => cycles l G) t emptyGraph (blank (Fin n) y) 0 ≤
+      traced d I (fun G T => cycles l (prior G T S)) t emptyGraph (blank (Fin n) y) 0 +
+      packPrice d l 1 * powerTail (l-1) S := by
+  refine (traced_late_raw hd hl hI ht).trans (add_le_add le_rfl ?_)
+  rw [packPrice,one_mul,pow_one,mul_assoc]
   exact mul_le_mul_of_nonneg_left (bin_sum hd hn (by omega : 2 ≤ l) hy hs _)
     (by positivity)
 
