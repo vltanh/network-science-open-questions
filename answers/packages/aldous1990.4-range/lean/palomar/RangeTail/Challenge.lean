@@ -332,4 +332,20 @@ theorem rareStart (n : ℕ) (hn : 1 < n) (δ : ℝ) (hδ : 0 < δ) [NeZero n] :
         (1 + 1/4) * n * (1 - Real.exp (-1)) <
           (discovered (coord (Fin n) n) n ω : ℝ)) := by sorry
 
+theorem iidRewardLower (V J : Type) [Fintype V] [Nonempty V] [Fintype J]
+    (m : ℕ) (hm : 0 < m) (π : V → ℝ) (hπ : Law π)
+    (k : V → J → ℕ) (w : V → J → ℝ)
+    (hw : ∀ v j, 0 ≤ w v j) (ht : ∀ v, ∑ j, w v j ≤ 1)
+    (x : ℝ) (hx : 0 ≤ x) :
+    prob (wordMass π (fun _ => π) (fun _ => False) m) (fun ω =>
+      (∑ v, ∑ j, w v j * (min (k v j) (visits (coord V m) m ω v) : ℕ)) ≤
+        (∑ v, ∑ j, w v j * poissonCap (k v j) (m * π v)) - x) ≤
+      Real.exp (-(x^2)/(2*m)) := by sorry
+
+theorem capDecomposition (f : ℕ → ℝ) (m : ℕ) (h0 : f 0 = 0) (h1 : f 1 ≤ 1)
+    (hinc : ∀ i, f i ≤ f (i+1))
+    (hdec : ∀ i, f (i+2) - f (i+1) ≤ f (i+1) - f i) :
+    ∃ w : Fin m → ℝ, (∀ j, 0 ≤ w j) ∧ (∑ j, w j ≤ 1) ∧
+      ∀ x : ℕ, f (min m x) = ∑ j, w j * (min (j.val+1) x : ℕ) := by sorry
+
 end RangeTailChallenge

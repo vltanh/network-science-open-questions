@@ -5,16 +5,35 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all RangeTail.Bridge
 import all RangeTail.Certificate
 import all RangeTail.Defs
+import all RangeTail.Delayed
+import all RangeTail.Entropy
 import all RangeTail.Flow
+import all RangeTail.Forecast
+import all RangeTail.Forward
+import all RangeTail.Marks
+import all RangeTail.Poisson
+import all RangeTail.Potential
 import all RangeTail.Product
 import all RangeTail.Profile
+import all RangeTail.Range
+import all RangeTail.Rare
+import all RangeTail.Reverse
+import all RangeTail.Rounding
+import all RangeTail.Scales
+import all RangeTail.Sharp
 import all RangeTail.Solution
+import all RangeTail.Starts
 import all RangeTail.Stop
 import all RangeTail.Tail
+import all RangeTail.Tangent
 import all RangeTail.Test
 import all RangeTail.Thin
+import all RangeTail.Walk
+import all RangeTail.WordLaw
+import all RangeTail.Words
 
 open Lean Elab Command
 
@@ -23,15 +42,27 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``RangeTail.concentration),
-   ("Lemma 2", ``RangeTail.mass_charge),
-   ("Lemma 3", ``RangeTail.choose_scale),
-   ("Lemma 4", ``RangeTail.weight_power),
-   ("Lemma 5", ``RangeTail.survival),
-   ("Lemma 6", ``RangeTail.profile_le),
-   ("Lemma 7", ``RangeTail.thinning),
-   ("Lemma 8", ``RangeTail.sparse_test),
-   ("Theorem 9", ``RangeTail.certificate)]
+  [("Theorem 1", ``RangeTail.poissonTangent),
+   ("Corollary 2", ``RangeTail.commonCap),
+   ("Theorem 3", ``RangeTail.aldous),
+   ("Corollary 4", ``RangeTail.dominatedRange),
+   ("Corollary 5", ``RangeTail.symmetricRange),
+   ("Corollary 6", ``RangeTail.graphRange),
+   ("Proposition 7", ``RangeTail.iidLowerTail),
+   ("Proposition 8", ``RangeTail.rareStart),
+   ("Theorem 9", ``RangeTail.poissonComparison),
+   ("Theorem 10", ``RangeTail.rewardUpper),
+   ("Lemma 11", ``RangeTail.delayed_tail),
+   ("Lemma 12", ``RangeTail.charge_sum),
+   ("Lemma 13", ``RangeTail.Forecast.reverse_identity),
+   ("Lemma 14", ``RangeTail.potential),
+   ("Lemma 15", ``RangeTail.budget_cover),
+   ("Lemma 16", ``RangeTail.cover_bound),
+   ("Lemma 17", ``RangeTail.scales),
+   ("Lemma 18", ``RangeTail.gap_large),
+   ("Word probabilities", ``RangeTail.wordWalk),
+   ("Initial state", ``RangeTail.aldousStart),
+   ("Uniform stationary law", ``RangeTail.aldousSymmetric)]
 
 meta def solutionResults : List Name :=
   [``RangeTailChallenge.concentration,
@@ -42,7 +73,20 @@ meta def solutionResults : List Name :=
    ``RangeTailChallenge.profile_le,
    ``RangeTailChallenge.thinning,
    ``RangeTailChallenge.sparse_test,
-   ``RangeTailChallenge.certificate]
+   ``RangeTailChallenge.certificate,
+   ``RangeTailChallenge.poissonTangent,
+   ``RangeTailChallenge.commonCap,
+   ``RangeTailChallenge.aldous,
+   ``RangeTailChallenge.dominatedRange,
+   ``RangeTailChallenge.symmetricRange,
+   ``RangeTailChallenge.graphRange,
+   ``RangeTailChallenge.iidLowerTail,
+   ``RangeTailChallenge.rareStart,
+   ``RangeTailChallenge.poissonComparison,
+   ``RangeTailChallenge.rewardUpper,
+   ``RangeTailChallenge.wordWalk,
+   ``RangeTailChallenge.aldousStart,
+   ``RangeTailChallenge.aldousSymmetric]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

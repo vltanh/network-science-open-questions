@@ -1,6 +1,9 @@
 module
 
 public import RangeTail.Certificate
+public import RangeTail.Entropy
+public import RangeTail.Rare
+public import RangeTail.Sharp
 
 public section
 open Finset
@@ -83,5 +86,130 @@ theorem certificate {V : Type} [Fintype V] (p U B Y : V → ℕ → ℝ) (m : �
     ∃ u ⊆ range m, (u.card : ℝ) ≤ K / c ∧
       r < score (fun v => deviation (p v) (B v) (Y v) η m) (test p b u) := by
   exact RangeTail.certificate p U B Y m a b η c r K ha hb hab he hc hr hp hm h0 hU hB hY hM h
+
+theorem poissonTangent (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X m π P R →
+      n₀ ≤ Fintype.card V → (m : ℝ) ≤ A * Fintype.card V →
+      ∀ (k : V → ℕ) (a w : V → ℝ), (∀ v, 0 ≤ a v) → (∀ v, 0 ≤ w v ∧ w v ≤ 1) →
+      prob μ (fun ω => ε * Fintype.card V < excess X m k a w ω) ≤
+        Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.poissonTangent A ε hA hε
+
+theorem commonCap (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X m π P R →
+      n₀ ≤ Fintype.card V → (m : ℝ) ≤ A * Fintype.card V →
+      prob μ (fun ω => ∃ i ≤ m, ∃ k : ℕ,
+        Fintype.card V * poissonCap k ((i : ℝ) / Fintype.card V) + ε * Fintype.card V <
+          ∑ v, (min k (visits X i ω v) : ℕ)) ≤ Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.commonCap A ε hA hε
+
+theorem aldous (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (T : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X T π P R →
+      n₀ ≤ Fintype.card V →
+      prob μ (fun ω => ∃ m ≤ T, (1 + ε) * Fintype.card V *
+        (1 - Real.exp (-(m : ℝ) / Fintype.card V)) < discovered X m ω) ≤
+        Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.aldous ε hε
+
+theorem dominatedRange (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V] [Nonempty V],
+    ∀ (T : ℕ) (ν π : V → ℝ) (P : V → V → ℝ),
+      Law ν → Law π → (∀ x, Law (P x)) → (∀ x y, π x * P x y = π y * P y x) →
+      n₀ ≤ Fintype.card V → (∀ x, ν x ≤ Real.exp (c * Fintype.card V) * π x) →
+      prob (wordMass ν P (fun _ => False) T) (fun ω => ∃ m ≤ T,
+        (1 + ε) * Fintype.card V * (1 - Real.exp (-(m : ℝ) / Fintype.card V)) <
+          discovered (coord V T) m ω) ≤ Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.dominatedRange ε hε
+
+theorem symmetricRange (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V] [Nonempty V],
+    ∀ (T : ℕ) (ν : V → ℝ) (P : V → V → ℝ),
+      Law ν → (∀ x, Law (P x)) → (∀ x y, P x y = P y x) → n₀ ≤ Fintype.card V →
+      prob (wordMass ν P (fun _ => False) T) (fun ω => ∃ m ≤ T,
+        (1 + ε) * Fintype.card V * (1 - Real.exp (-(m : ℝ) / Fintype.card V)) <
+          discovered (coord V T) m ω) ≤ Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.symmetricRange ε hε
+
+theorem graphRange (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V] [Nonempty V],
+    ∀ (T : ℕ) (ν : V → ℝ) (E : V → V → Prop),
+      Law ν → (∀ x, ¬ E x x) → (∀ x y, E x y → E y x) → n₀ ≤ Fintype.card V →
+      prob (wordMass ν (simpleWalk E) (fun _ => False) T) (fun ω => ∃ m ≤ T,
+        (1 + ε) * Fintype.card V * (1 - Real.exp (-(m : ℝ) / Fintype.card V)) <
+          discovered (coord V T) m ω) ≤ Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.graphRange ε hε
+
+theorem iidLowerTail (V : Type) [Fintype V] [Nonempty V] (T : ℕ) (hT : 0 < T)
+    (x : ℝ) (hx : 0 ≤ x) :
+    prob (wordMass (fun _ : V => 1 / Fintype.card V)
+      (fun _ _ => 1 / Fintype.card V) (fun _ => False) T) (fun ω =>
+      (discovered (coord V T) T ω : ℝ) ≤
+        Fintype.card V * (1 - Real.exp (-(T : ℝ) / Fintype.card V)) - x) ≤
+      Real.exp (-(x^2) / (2*T)) := by
+  exact RangeTail.iidLowerTail V T hT x hx
+
+theorem rareStart (n : ℕ) (hn : 1 < n) (δ : ℝ) (hδ : 0 < δ) [NeZero n] :
+    ∃ (ν π : Fin n → ℝ) (P : Fin n → Fin n → ℝ),
+      Law ν ∧ Law π ∧ (∀ x, 0 < π x) ∧ (∀ x, Law (P x)) ∧
+      (∀ x y, π x * P x y = π y * P y x) ∧
+      1 - δ ≤ prob (wordMass ν P (fun _ => False) n) (fun ω =>
+        (1 + 1/4) * n * (1 - Real.exp (-1)) <
+          (discovered (coord (Fin n) n) n ω : ℝ)) := by
+  exact RangeTail.rareStart n hn δ hδ
+
+theorem poissonComparison (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X m π P R →
+      n₀ ≤ Fintype.card V → (m : ℝ) ≤ A * Fintype.card V →
+      ∀ ν : Ω → ℝ, Law ν → (∀ ω, 0 < ν ω → 0 < μ ω) →
+      entropy ν μ ≤ c * Fintype.card V → ∀ k : V → ℕ,
+      (∑ v, max 0 (capDiff ν X m (k v) v)) ≤ ε * Fintype.card V := by
+  exact RangeTail.poissonComparison A ε hA hε
+
+theorem rewardUpper (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X m π P R →
+      n₀ ≤ Fintype.card V → (m : ℝ) ≤ A * Fintype.card V →
+      ∀ (J : Type) [Fintype J] (k : V → J → ℕ) (w : V → J → ℝ),
+      (∀ v j, 0 ≤ w v j) → (∀ v, ∑ j, w v j ≤ 1) →
+      prob μ (fun ω => ∀ a : V → ℝ, (∀ v, 0 ≤ a v) → ∑ v, a v = m →
+        (∑ v, ∑ j, w v j * poissonCap (k v j) (a v)) + ε * Fintype.card V <
+          ∑ v, ∑ j, w v j * (min (k v j) (visits X m ω v) : ℕ)) ≤
+        Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.rewardUpper A ε hA hε
+
+theorem wordWalk (V : Type) [Fintype V] [Nonempty V] (T : ℕ) (π : V → ℝ)
+    (P : V → V → ℝ) (R : ℕ → Prop) (hπ : Law π) (hp : ∀ x, Law (P x))
+    (hb : ∀ x y, π x * P x y = π y * P y x) :
+    Walk (wordMass π P R T) (coord V T) T π P R := by
+  exact RangeTail.wordWalk V T π P R hπ hp hb
+
+theorem aldousStart (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (T : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X T π P R →
+      n₀ ≤ Fintype.card V → ∀ x : V, Real.exp (-c * Fintype.card V) ≤ π x →
+      prob μ (fun ω => X 0 ω = x ∧ ∃ m ≤ T, (1 + ε) * Fintype.card V *
+        (1 - Real.exp (-(m : ℝ) / Fintype.card V)) < discovered X m ω) ≤
+        π x * Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.aldousStart ε hε
+
+theorem aldousSymmetric (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (T : ℕ) (P : V → V → ℝ),
+      Walk μ X T (fun _ => 1 / Fintype.card V) P (fun _ => False) →
+      n₀ ≤ Fintype.card V → ∀ x : V,
+      prob μ (fun ω => X 0 ω = x ∧ ∃ m ≤ T, (1 + ε) * Fintype.card V *
+        (1 - Real.exp (-(m : ℝ) / Fintype.card V)) < discovered X m ω) ≤
+        (1 / Fintype.card V : ℝ) * Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.aldousSymmetric ε hε
 
 end RangeTailChallenge
