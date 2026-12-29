@@ -84,7 +84,7 @@ theorem overshoot (m : ℕ → ℝ) (T : ℕ → ℝ → ℝ) (I : ℝ → ℝ)
 
 theorem mixed (t u q v : ℝ) (ht : 0 < t) (hq : 0 < q)
     (he : v = q^2 - (t+u^2/4)) (hv : 0 < v) (hu : 2*q*v < 1) :
-    0 < 1/2 - u*v/4 := by sorry
+    0 < 1/2 - u*v/2 := by sorry
 
 theorem slopeOrder (T f : ℕ → ℝ → ℝ) (hd : Density T f)
     (x y z : ℝ) (ha : x < y) (hb : y < z) (i : ℕ) :
