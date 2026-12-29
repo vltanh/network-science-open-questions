@@ -19,20 +19,25 @@ import all RankTilt.Interactions
 import all RankTilt.Kernel
 import all RankTilt.Linearization
 import all RankTilt.Live
+import all RankTilt.LiveMoments
 import all RankTilt.Loads
+import all RankTilt.LocalDrift
 import all RankTilt.Marginal
 import all RankTilt.Moments
 import all RankTilt.Normalizer
+import all RankTilt.PairKernel
 import all RankTilt.RankCost
 import all RankTilt.Relocation
 import all RankTilt.Replacement
 import all RankTilt.Sensitivity
 import all RankTilt.Series
+import all RankTilt.SignedDrift
 import all RankTilt.Solution
 import all RankTilt.Stationary
 import all RankTilt.Swaps
 import all RankTilt.Tilt
 import all RankTilt.TwoExchanges
+import all RankTilt.UniformRanks
 import all RankTilt.Weights
 
 open Lean Elab Command
@@ -82,7 +87,10 @@ meta def paperResults : List (String × Name) :=
    ("Pair tilt, local comparison", ``RankTilt.localComparison),
    ("Pair tilt, exterior correlations", ``RankTilt.pairCorrelation),
    ("Pair tilt, centred variation", ``RankTilt.pairSensitivity),
-   ("Pair tilt, second moment", ``RankTilt.pairSensitivityMoment)]
+   ("Pair tilt, second moment", ``RankTilt.pairSensitivityMoment),
+   ("Pair tilt, uniform rank test", ``RankTilt.uniformKernel),
+   ("Pair tilt, first-order drift", ``RankTilt.pairDrift),
+   ("Pair tilt, third moment", ``RankTilt.tripleDrift)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -125,7 +133,10 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.localComparison,
    ``RankTiltChallenge.pairCorrelation,
    ``RankTiltChallenge.pairSensitivity,
-   ``RankTiltChallenge.pairSensitivityMoment]
+   ``RankTiltChallenge.pairSensitivityMoment,
+   ``RankTiltChallenge.uniformKernel,
+   ``RankTiltChallenge.pairDrift,
+   ``RankTiltChallenge.tripleDrift]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
