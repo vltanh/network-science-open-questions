@@ -1,6 +1,6 @@
 module
 
-public import DyadScores.Witness
+public import DyadScores.Radius
 
 public section
 open Finset
@@ -74,5 +74,36 @@ theorem decision {V I : Type} (A M : V → V → I → ℝ) (B : V → V → Pro
     (∀ i j, B i j → matchRows A b i j) ∧
     ((∀ i j, ¬ B i j → ∃ k, 2*b < M i j k) → matchRows A b = B) := by
   exact DyadScores.decision A M B b h he
+
+theorem perturb {V : Type} (Z X : V → V → ℝ) (u : V → ℝ) (r : ℝ)
+    (h : ∀ i j, i ≠ j → |Z i j - (X i j + u i + u j)| < r)
+    (i j k l : V) (hq : quad i j k l) :
+    |alt Z i j k l - alt X i j k l| < 4*r := by
+  exact DyadScores.perturb Z X u r h i j k l hq
+
+theorem roundUnique (x : ℝ) (m n : ℤ)
+    (hm : |x - m| < 1/2) (hn : |x - n| < 1/2) : m = n := by
+  exact DyadScores.roundUnique x m n hm hn
+
+theorem recovery {V : Type} (Z : V → V → ℝ) (B : V → V → Prop)
+    (hB : Equivalence B) (hb : ∀ i, ∃ j, i ≠ j ∧ B i j)
+    (u : V → ℝ) (h : ∀ i j, i ≠ j → |Z i j - (ideal B i j + u i + u j)| < 1/4) :
+    connectedScore Z = B := by
+  exact DyadScores.recovery Z B hB hb u h
+
+theorem halfExample (t : ℝ) (ht : 2 ≤ t) :
+    let q := t * (t-1) / (2*t-1)
+    residual (2*t) q 0 0 0 = t/(4*t-2) ∧
+    residual (2*t) q (t-1) (t-1) 1 = t/(4*t-2) ∧
+    residual (2*t) q 0 (t-1) 0 = -(t-1)/(4*t-2) := by
+  exact DyadScores.halfExample t ht
+
+theorem splitExample (t : ℝ) (ht : 2 ≤ t) :
+    let q := 2*t^2/(2*t+1)
+    residual (2*t+2) q t t 0 = -(t+1)/(2*t+1) ∧
+    residual (2*t+2) q t t 1 = t/(2*t+1) ∧
+    residual (2*t+2) q t 0 0 = -1/(2*(2*t+1)) ∧
+    residual (2*t+2) q 0 0 0 = t/(2*t+1) := by
+  exact DyadScores.splitExample t ht
 
 end DyadScoresChallenge

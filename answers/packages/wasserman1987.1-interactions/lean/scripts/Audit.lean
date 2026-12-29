@@ -7,6 +7,7 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all DyadScores.Defs
 import all DyadScores.Partition
+import all DyadScores.Radius
 import all DyadScores.Scores
 import all DyadScores.Solution
 import all DyadScores.Witness
@@ -30,7 +31,12 @@ meta def paperResults : List (String × Name) :=
    ("lem:increment", ``DyadScores.step),
    ("lem:signal", ``DyadScores.signal),
    ("thm:floor", ``DyadScores.floorBound),
-   ("thm:decision", ``DyadScores.decision)]
+   ("thm:decision", ``DyadScores.decision),
+   ("lem:error", ``DyadScores.perturb),
+   ("lem:round", ``DyadScores.roundUnique),
+   ("thm:recover", ``DyadScores.recovery),
+   ("lem:half", ``DyadScores.halfExample),
+   ("lem:split", ``DyadScores.splitExample)]
 
 meta def solutionResults : List Name :=
   [``DyadScoresChallenge.feasible,
@@ -45,7 +51,12 @@ meta def solutionResults : List Name :=
    ``DyadScoresChallenge.step,
    ``DyadScoresChallenge.signal,
    ``DyadScoresChallenge.floorBound,
-   ``DyadScoresChallenge.decision]
+   ``DyadScoresChallenge.decision,
+   ``DyadScoresChallenge.perturb,
+   ``DyadScoresChallenge.roundUnique,
+   ``DyadScoresChallenge.recovery,
+   ``DyadScoresChallenge.halfExample,
+   ``DyadScoresChallenge.splitExample]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
