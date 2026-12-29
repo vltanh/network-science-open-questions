@@ -2,8 +2,10 @@ import EdgeOrders.Model
 import EdgeOrders.Terminal
 import EdgeOrders.Lines
 import EdgeOrders.Sampler
+import EdgeOrders.GridDeficit
 import RankTilt.Displacement
 import RankTilt.Likelihood
+import RankTilt.BulkLimit
 
 /-!
 Compose the graph and order estimates on the same finite space.
@@ -359,6 +361,197 @@ theorem lawFromPairs (T : Finset (Finset (V × V))) (m d : ℕ)
   obtain ⟨hl,hu⟩ := regime _ _ hm hd hs
   exact mul_le_mul_of_nonneg_left (individualFloor _ _ hg hr hl hu) (Nat.cast_nonneg _)
 
+open Filter Topology
+
+/-- All labelled simple regular graphs on the fixed vertex set. -/
+def targets (n d : ℕ) : Finset (Finset (Fin n × Fin n)) :=
+  univ.filter (fun G => simple G ∧ regular G d)
+
+/-- Success probability in a single run. -/
+def successMass (n d : ℕ) : ℝ := ∑ G ∈ targets n d, finish G G
+
+/-- Largest absolute error over all events after restarting until success. -/
+def variation (n d : ℕ) : ℝ :=
+  (targets n d).powerset.sup' (powerset_nonempty _) fun B =>
+    |(∑ G ∈ B, finish G G) / successMass n d - B.card / ((targets n d).card : ℝ)|
+
+/-- The regular case of the enumeration formula of Liebenau and Wormald. -/
+def regularEnumeration (n d m : ℕ → ℕ) : Prop :=
+  Tendsto (fun k => ((targets (n k) (d k)).card : ℝ) / regularCount (n k) (d k) (m k))
+    atTop (𝓝 1)
+
+theorem target_mem {n d : ℕ} {G : Finset (Fin n × Fin n)} :
+    G ∈ targets n d ↔ simple G ∧ regular G d := by simp [targets]
+
+theorem target_card {n d m : ℕ} (he : n*d = 2*m)
+    {G : Finset (Fin n × Fin n)} (hg : simple G) (hr : regular G d) : G.card = m := by
+  have h : Fintype.card (Fin n) * d = 2*G.card := by exact_mod_cast handshaking hg hr
+  rw [Fintype.card_fin] at h
+  omega
+
+theorem counting_pos {n d m : ℕ} (hd : 1 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+    0 < regularCount n d m := by
+  have h := (gridScale n d m hd hs he).1
+  unfold regularScale at h
+  by_contra! h₀
+  exact (not_le.mpr h) (div_nonpos_of_nonpos_of_nonneg
+    (mul_nonpos_of_nonpos_of_nonneg h₀ (by positivity)) (pairings_pos _).le)
+
+theorem pair_floor_numerical {n d m : ℕ} (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+    Real.exp (-bulkError n d m) ≤ regularCount n d m * pairFloor m d n := by
+  have hc := pairCorrectionBound n d m hd hs he
+  have hg := (abs_le.mp (gridDeficit n d m hd hs he)).1
+  have hp := (gridScale n d m (by omega) hs he).1
+  have h₁ : -bulkError n d m ≤
+      Real.log (regularScale n d m) + (meanLog m d + pairCorrection m (d-1)) := by
+    unfold harmonicTail at hc
+    dsimp only at hc
+    linarith
+  have hf := Real.exp_le_exp.mpr h₁
+  rw [Real.exp_add,Real.exp_log hp,regularScale] at hf
+  rw [pairFloor,←mul_assoc,←mul_div_assoc]
+  exact hf
+
+theorem constantFloor (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    (d.factorial : ℝ)^Fintype.card V / pairings G.card ≤ finish G G := by
+  have h := graphFloor G d G.card hg hr
+  have hi (π : Fin G.card ≃ ↥G) : exponent G G.card π = 0 := by
+    rw [exponent_formula,Ioc_self,sum_empty]
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  have hp : 0 < (G.card.factorial:ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
+  simpa only [hi,Real.exp_zero,sum_const,card_univ,nsmul_eq_mul,mul_one,
+    Fintype.card_equiv e,Fintype.card_fin,div_self hp.ne'] using h
+
+theorem matchingFloor {n m : ℕ} (hn : 2 ≤ n) (he : n = 2*m)
+    (G : Finset (Fin n × Fin n)) (hg : simple G) (hr : regular G 1) :
+    Real.exp (-bulkError n 1 m) ≤ regularCount n 1 m * finish G G := by
+  have he' : n*1 = 2*m := by simpa
+  have hp := (gridScale n 1 m le_rfl hn he').1
+  have hs := matchingScale n m hn he
+  have hn' : (2:ℝ) ≤ n := by exact_mod_cast hn
+  have h₀ : 1/(4*(n-1:ℝ)) ≤ 1/(n:ℝ) :=
+    div_le_div_of_nonneg_left zero_le_one (by positivity) (by linarith)
+  have h₁ : 1/(n:ℝ) ≤ bulkError n 1 m := by
+    unfold bulkError
+    dsimp only [Nat.cast_one]
+    apply le_trans _ (le_mul_of_one_le_left (by positivity) (by norm_num))
+    apply le_add_of_le_of_nonneg
+    · exact le_mul_of_one_le_right (by positivity) (le_add_of_nonneg_right (sq_nonneg _))
+    · positivity
+  have h₂ := (Real.le_log_iff_exp_le hp).mp
+    (show -bulkError n 1 m ≤ Real.log (regularScale n 1 m) by rw [neg_div] at hs; linarith)
+  have h := constantFloor G 1 hg hr
+  rw [target_card he' hg hr,Fintype.card_fin] at h
+  apply h₂.trans
+  rw [regularScale,mul_div_assoc]
+  exact mul_le_mul_of_nonneg_left h (counting_pos le_rfl hn he').le
+
+theorem numericalFloor {n d m : ℕ} (hd : 1 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m)
+    (hr : 200*((d:ℝ)-1)^2 * harmonicTail m 0 ≤ m)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    Real.exp (-bulkError n d m) ≤ regularCount n d m * finish G G := by
+  obtain ⟨hg,hg'⟩ := target_mem.mp hG
+  rcases hd.eq_or_lt with rfl | hd'
+  · exact matchingFloor hs (by simpa using he) G hg hg'
+  have hc := counting_pos hd hs he
+  have hf := pair_floor_numerical hd' hs he
+  have hx := (target_card he hg hg').symm
+  subst m
+  have hm : 0 < G.card := by have := (Grid.size_bounds hd' hs he).1; omega
+  obtain ⟨h₁,h₂⟩ := regime _ _ hm hd' hr
+  have ha := individualFloor G d hg hg' h₁ h₂
+  rw [Fintype.card_fin] at ha
+  exact hf.trans (mul_le_mul_of_nonneg_left ha hc.le)
+
+theorem scaledFloor {n d m : ℕ} (hd : 1 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m)
+    (hr : 200*((d:ℝ)-1)^2 * harmonicTail m 0 ≤ m)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    (targets n d).card / regularCount n d m * Real.exp (-bulkError n d m) ≤
+      (targets n d).card * finish G G := by
+  have hc := counting_pos hd hs he
+  rw [div_mul_eq_mul_div,div_le_iff₀ hc]
+  have h := numericalFloor hd hs he hr G hG
+  linear_combination ((targets n d).card:ℝ) * h
+
+/-- Finite sampler comparison against the regular enumeration expression. -/
+theorem finiteBulk (n d m : ℕ) (hd : 1 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m)
+    (hr : 200*((d:ℝ)-1)^2 * harmonicTail m 0 ≤ m) (ht : (targets n d).Nonempty) :
+    let r := Real.exp (-bulkError n d m)
+    let c := (targets n d).card / regularCount n d m * r
+    (∀ G ∈ targets n d, r ≤ regularCount n d m * finish G G) ∧
+      c ≤ successMass n d ∧ variation n d ≤ 1-c := by
+  have hc := counting_pos hd hs he
+  have hp : 0 < ((targets n d).card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr ht)
+  have H := samplerRestart (targets n d) d
+    ((targets n d).card / regularCount n d m * Real.exp (-bulkError n d m))
+    ht (by positivity) (fun _ hG => target_mem.mp hG) (scaledFloor hd hs he hr)
+  refine ⟨numericalFloor hd hs he hr,(H _ (Subset.refl _)).1,?_⟩
+  exact sup'_le _ _ fun _ hB => (H _ (mem_powerset.mp hB)).2
+
+theorem nonempty_of_ratio {n d m : ℕ}
+    (h : 0 < (targets n d).card / regularCount n d m) :
+    (targets n d).Nonempty := by
+  by_contra he
+  rw [not_nonempty_iff_eq_empty.mp he,card_empty,Nat.cast_zero,zero_div] at h
+  exact lt_irrefl _ h
+
+theorem variation_nonnegative (n d : ℕ) : 0 ≤ variation n d := by
+  unfold variation
+  exact le_sup'_of_le _ (empty_mem_powerset _) (abs_nonneg _)
+
+theorem success_le (n d : ℕ) : successMass n d ≤ 1 :=
+  successfulMass (targets n d) d (fun _ hG => target_mem.mp hG)
+
+/-- A uniform log lower bound when d³/n² stays bounded, under regular graph enumeration. -/
+theorem bulkThroughScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k)
+    (C : ℝ) (hs : ∀ᶠ k in atTop, (d k:ℝ)^3/(n k:ℝ)^2 ≤ C)
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ k in atTop,
+      let c := Real.exp (-(1000000000000000000*(1+C)*((d k:ℝ)^3/(n k:ℝ)^2)+ε))
+      let T := targets (n k) (d k)
+      (∀ G ∈ T, c ≤ T.card * finish G G) ∧
+        c ≤ successMass (n k) (d k) ∧ variation (n k) (d k) ≤ 1-c := by
+  intro ε hε
+  obtain ⟨h₀,h₁⟩ := bulkAtScale n d m hn hd C hs
+  have h₂ : Real.exp (-(ε/2)) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  unfold regularEnumeration at hw
+  filter_upwards [hd,h₀,h₁ (ε/2) (by linarith),hw.eventually_const_lt h₂]
+    with k hd' hf hx he
+  have ht := nonempty_of_ratio ((Real.exp_pos _).trans he)
+  have hh := finiteBulk _ _ _ hd'.1 hf.1 hd'.2 hf.2 ht
+  let c := Real.exp (-(1000000000000000000*(1+C)*((d k:ℝ)^3/(n k:ℝ)^2)+ε))
+  have hb : c ≤ (targets (n k) (d k)).card / regularCount (n k) (d k) (m k) *
+      Real.exp (-bulkError (n k) (d k) (m k)) := by
+    apply le_trans _ (mul_le_mul_of_nonneg_right he.le (Real.exp_pos _).le)
+    rw [← Real.exp_add]
+    exact Real.exp_le_exp.mpr (by linarith)
+  exact ⟨fun G hG => hb.trans (scaledFloor hd'.1 hf.1 hd'.2 hf.2 G hG),
+    hb.trans hh.2.1,hh.2.2.trans (sub_le_sub_left hb 1)⟩
+
+/-- One-run success and convergence in total variation under the regular enumeration formula. -/
+theorem totalVariation (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k)
+    (hs : Tendsto (fun k => (d k:ℝ)^3/(n k:ℝ)^2) atTop (𝓝 0))
+    (hw : regularEnumeration n d m) :
+    Tendsto (fun k => successMass (n k) (d k)) atTop (𝓝 1) ∧
+      Tendsto (fun k => variation (n k) (d k)) atTop (𝓝 0) := by
+  obtain ⟨h₀,h₁⟩ := bulkLimit n d m hn hd hs
+  unfold regularEnumeration at hw
+  let c (k : ℕ) := (targets (n k) (d k)).card / regularCount (n k) (d k) (m k) *
+    Real.exp (-bulkError (n k) (d k) (m k))
+  have hc : Tendsto c atTop (𝓝 1) := by
+    simpa only [c,neg_zero,Real.exp_zero,one_mul] using hw.mul h₁.neg.rexp
+  have hf : ∀ᶠ k in atTop, c k ≤ successMass (n k) (d k) ∧ variation (n k) (d k) ≤ 1-c k := by
+    filter_upwards [hd,h₀,hw.eventually_const_lt zero_lt_one] with k hd' hg hp
+    exact (finiteBulk _ _ _ hd'.1 hg.1 hd'.2 hg.2 (nonempty_of_ratio hp)).2
+  have ht : Tendsto (fun k => 1-c k) atTop (𝓝 0) := by
+    simpa only [sub_self] using hc.const_sub 1
+  exact ⟨tendsto_of_tendsto_of_tendsto_of_le_of_le' hc tendsto_const_nhds
+      (hf.mono fun _ h => h.1) (.of_forall fun _ => success_le _ _),
+    tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+      (.of_forall fun _ => variation_nonnegative _ _) (hf.mono fun _ h => h.2)⟩
+
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
@@ -368,3 +561,6 @@ end RegularOrders
 #print axioms RegularOrders.lawFromLocal
 #print axioms RegularOrders.individualFloor
 #print axioms RegularOrders.lawFromPairs
+#print axioms RegularOrders.finiteBulk
+#print axioms RegularOrders.bulkThroughScale
+#print axioms RegularOrders.totalVariation

@@ -10,12 +10,17 @@ import tomllib
 
 
 def replay(project):
-    def run(*cmd, **kwargs):
-        return subprocess.run(cmd, cwd=project, check=True, **kwargs)
-
     name = tomllib.loads((project / "lakefile.toml").read_text())["name"]
     config = json.loads((project / "palomar" / name / "comparator.json").read_text())
-    run("lake", "env", "lean", "scripts/Audit.lean")
+    subprocess.run(["lake", "env", "lean", "scripts/Audit.lean"], cwd=project, check=True)
+    compare_exports(project, name, config)
+
+
+def compare_exports(project, name, config, env=None):
+    """Replay the named declarations of both modules through the external kernels."""
+    def run(*cmd, **kwargs):
+        return subprocess.run(cmd, cwd=project, env=env, check=True, **kwargs)
+
     prefix = Path(run("lean", "--print-prefix", capture_output=True, text=True).stdout.strip())
     checker = (prefix / "src/lean/lake/Lake/CLI/Check.lean").read_text()
     primitives = checker.split("def primitiveTargets", 1)[1].split("def builtinTargets", 1)[0]

@@ -1,10 +1,14 @@
 """Check the graph specialization against both companion Lean builds."""
 
 from argparse import ArgumentParser
+import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
+
+from replay import compare_exports
 
 
 def main():
@@ -13,6 +17,8 @@ def main():
     parser = ArgumentParser()
     parser.add_argument("--orders", type=Path, default=checks.parent / "lean")
     parser.add_argument("--tilt", type=Path, default=default)
+    parser.add_argument("--replay", action="store_true",
+                        help="Compare the joint theorem statements and replay their proofs.")
     args = parser.parse_args()
     orders = args.orders.resolve()
     tilt = args.tilt.resolve()
@@ -38,6 +44,23 @@ def main():
         accepted.add(name)
     if expected != accepted:
         raise ValueError(f"Missing axiom output for {sorted(expected - accepted)}")
+
+    if args.replay:
+        settings = json.loads((checks / "Joint/comparator.json").read_text())
+        if not set(settings["theorem_names"]) <= accepted:
+            raise ValueError("The axiom audit must include all joint comparison theorems")
+        scratch = Path.home() / ".local/state/agent-scratch/RegularOrders"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as tmp:
+            folder = Path(tmp)
+            (folder / "Joint").mkdir()
+            env["LEAN_PATH"] = os.pathsep.join((tmp, env["LEAN_PATH"]))
+            for name in ("Joint/Challenge", "Joint"):
+                src = checks / f"{name}.lean"
+                out = folder / f"{name}.olean"
+                subprocess.run(["lake", "env", "lean", f"--root={checks}", "-o", str(out),
+                                str(src)], cwd=orders, env=env, check=True)
+            compare_exports(orders, "RegularOrders", settings, env)
 
 
 if __name__ == "__main__":
