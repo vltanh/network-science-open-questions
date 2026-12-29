@@ -20,20 +20,20 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:mass", ``BondClusters.normalized),
-   ("thm:cut", ``BondClusters.cumulative),
-   ("thm:inversion", ``BondClusters.inversion),
-   ("thm:root", ``BondClusters.rooted),
-   ("thm:gaps", ``BondClusters.gapSum),
-   ("lem:cost", ``BondClusters.costs),
-   ("lem:gap", ``BondClusters.lineCut),
-   ("lem:equal", ``BondClusters.exactCut),
-   ("thm:wrap", ``BondClusters.wrap),
-   ("lem:det", ``BondClusters.cramer),
-   ("lem:pair", ``BondClusters.pairCoeff),
-   ("lem:tie", ``BondClusters.tie_le),
-   ("lem:components", ``BondClusters.generated),
-   ("thm:graph", ``BondClusters.graph)]
+  [("Lemma 1", ``BondClusters.normalized),
+   ("Theorem 2", ``BondClusters.cumulative),
+   ("Theorem 3", ``BondClusters.inversion),
+   ("Lemma 4", ``BondClusters.tie_le),
+   ("Lemma 5", ``BondClusters.generated),
+   ("Theorem 6", ``BondClusters.rooted),
+   ("Theorem 7", ``BondClusters.graph),
+   ("Theorem 8", ``BondClusters.gapSum),
+   ("Lemma 9", ``BondClusters.lineCut),
+   ("Lemma 10", ``BondClusters.exactCut),
+   ("Theorem 11", ``BondClusters.wrap),
+   ("Lemma 12", ``BondClusters.costs),
+   ("Lemma 13", ``BondClusters.cramer),
+   ("Lemma 14", ``BondClusters.pairCoeff)]
 
 meta def solutionResults : List Name :=
   [``BondClustersChallenge.normalized,

@@ -11,7 +11,7 @@ namespace BondClusters
 
 variable {V : Type}
 
-/-- The range two transition and Cramer determinants are the printed polynomials. See `lem:det`. -/
+/-- The range-two transition and Cramer determinants are the printed polynomials. See `lem:det`. -/
 theorem cramer (p z : ℝ) :
     let q := 1-p
     let a := p*q^2*z
@@ -21,7 +21,7 @@ theorem cramer (p z : ℝ) :
   dsimp [det3,denom,numer]
   constructor <;> ring
 
-/-- The second density coefficient equals twice the isolated pair probability. See `lem:pair`. -/
+/-- The second density coefficient is twice the probability that a specified adjacent pair forms a component. See `lem:pair`. -/
 theorem pairCoeff (p : ℝ) :
     (1-p)^4 * ((-2*p+p^3) - (-4*p+4*p^2-p^3)) = 2*p*(1-p)^6 := by
   ring
