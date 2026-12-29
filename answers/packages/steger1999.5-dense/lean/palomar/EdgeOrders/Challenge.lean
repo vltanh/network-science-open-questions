@@ -125,6 +125,20 @@ def likelihood (G S : Finset (V × V)) : ℝ :=
 def outside (G S : Finset (V × V)) (v : V) : ℕ :=
   ∑ u ∈ (closed G v)ᶜ, degree S u
 
+/-- Each site meeting a closed neighbourhood of either endpoint of e. -/
+def interaction (G : Finset (V × V)) (e : V × V) : Finset (V × V) :=
+  (closed G e.1 ∪ closed G e.2).biUnion (incident G)
+
+/-- Whether two vertices coincide or form an already inserted edge. -/
+def forbidden (B : Finset (V × V)) (v u : V) : ℝ :=
+  (if v = u then 1 else 0) + (if (v,u) ∈ B then 1 else 0) +
+    (if (u,v) ∈ B then 1 else 0)
+
+/-- Number of forbidden choices of endpoints on an ordered pair of live sites. -/
+def contact (B : Finset (V × V)) (e g : V × V) : ℝ :=
+  (forbidden B e.1 g.1 + forbidden B e.1 g.2) +
+    (forbidden B e.2 g.1 + forbidden B e.2 g.2)
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
 
@@ -240,5 +254,26 @@ theorem terminalBound (G : Finset (V × V)) (T : Finset (Finset (V × V)))
       (Nat.factorial (2*q) : ℝ) / 2^q *
       ((Fintype.card V : ℝ) * pairings q * (z / a)^r / z^(2*q) *
         degreeSeries q z ^ (d+1) * degreeSeries q a ^ (Fintype.card V - (d+1))) := by sorry
+
+omit [Fintype V] in
+theorem interactionSize (G : Finset (V × V)) (d : ℕ) (hr : regular G d) (e : V × V) :
+    (interaction G e).card ≤ 2*d*(d+1) := by sorry
+
+theorem contactCount (B S : Finset (V × V)) (hs : simple S) :
+    (∑ e ∈ S, ∑ f ∈ S, contact B e f) =
+    2 * ((∑ v, (degree S v : ℝ) * ((degree S v : ℝ)-1) / 2) + ∑ g ∈ B, ways S g) +
+      2 * S.card := by sorry
+
+theorem interactionStar (G S : Finset (V × V)) (hg : simple G) (hs : S ⊆ G) :
+    blocked G S ≤ 2 * ∑ e ∈ S, ((interaction G e ∩ S.erase e).card : ℝ) := by sorry
+
+theorem interactionCost (G S T : Finset (V × V)) (hg : simple G) (hs : S ⊆ G)
+    (ht : T ⊆ G) (hc : S.card = T.card) :
+    blocked G S - blocked G T ≤
+      4 * ∑ e ∈ S \ T, ((interaction G e ∩ S).card : ℝ) +
+        ∑ e ∈ T \ S, ways S e := by sorry
+
+theorem chargeBudget (G S : Finset (V × V)) (d : ℕ) (hr : regular G d) (hs : S ⊆ G) :
+    (∑ e ∈ G \ S, ways S e) ≤ blocked G S ∧ ∀ e, ways S e ≤ (d : ℝ)^2 := by sorry
 
 end EdgeOrdersChallenge

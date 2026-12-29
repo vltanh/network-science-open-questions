@@ -125,5 +125,19 @@ def likelihood (G S : Finset (V × V)) : ℝ :=
 def outside (G S : Finset (V × V)) (v : V) : ℕ :=
   ∑ u ∈ (closed G v)ᶜ, degree S u
 
+/-- Each site meeting a closed neighbourhood of either endpoint of e. -/
+def interaction (G : Finset (V × V)) (e : V × V) : Finset (V × V) :=
+  (closed G e.1 ∪ closed G e.2).biUnion (incident G)
+
+/-- Whether two vertices coincide or form an already inserted edge. -/
+def forbidden (B : Finset (V × V)) (v u : V) : ℝ :=
+  (if v = u then 1 else 0) + (if (v,u) ∈ B then 1 else 0) +
+    (if (u,v) ∈ B then 1 else 0)
+
+/-- Number of forbidden choices of endpoints on an ordered pair of live sites. -/
+def contact (B : Finset (V × V)) (e g : V × V) : ℝ :=
+  (forbidden B e.1 g.1 + forbidden B e.1 g.2) +
+    (forbidden B e.2 g.1 + forbidden B e.2 g.2)
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
