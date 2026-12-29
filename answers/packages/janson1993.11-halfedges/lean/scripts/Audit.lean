@@ -18,16 +18,16 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:insert", ``EdgeLift.insertSlot),
-   ("lem:normalize", ``EdgeLift.normalize),
-   ("thm:halfstep", ``EdgeLift.halfStep),
-   ("thm:shift", ``EdgeLift.shifted),
-   ("thm:equation", ``EdgeLift.equation),
-   ("thm:unique", ``EdgeLift.uniqueLift),
-   ("thm:square", ``EdgeLift.square),
-   ("thm:exposed", ``EdgeLift.exposed),
-   ("thm:endpoint", ``EdgeLift.endpoint),
-   ("thm:splice", ``EdgeLift.splice)]
+  [("Lemma 1", ``EdgeLift.insertSlot),
+   ("Lemma 2", ``EdgeLift.normalize),
+   ("Theorem 3", ``EdgeLift.halfStep),
+   ("Theorem 4", ``EdgeLift.shifted),
+   ("Theorem 5", ``EdgeLift.equation),
+   ("Theorem 6", ``EdgeLift.uniqueLift),
+   ("Theorem 7", ``EdgeLift.square),
+   ("Theorem 8", ``EdgeLift.exposed),
+   ("Theorem 9", ``EdgeLift.endpoint),
+   ("Theorem 10", ``EdgeLift.splice)]
 
 meta def solutionResults : List Name :=
   [``EdgeLiftChallenge.insertSlot,
