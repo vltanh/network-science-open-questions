@@ -107,6 +107,12 @@ import all LateClique.RemainderLimit
 import all LateClique.SuccessLimit
 import all LateClique.RegularDisconnection
 import all LateClique.Disconnection
+import all LateClique.MomentDefs
+import all LateClique.Labels
+import all LateClique.Packing
+import all LateClique.Unpack
+import all LateClique.OccurrenceMean
+import all LateClique.ComponentMoments
 import all LateClique.Solution
 import all LateClique.TailDefs
 import all LateClique.TailLaw
@@ -151,7 +157,8 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 29", ``LateClique.prescribedLaw),
    ("Theorem 30", ``LateClique.tinyLaw),
    ("Theorem 31", ``LateClique.macroscopic),
-   ("Theorem 32", ``LateClique.disconnectionLaw)]
+   ("Theorem 32", ``LateClique.disconnectionLaw),
+   ("Theorem 33", ``LateClique.componentMoments)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -185,7 +192,8 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.prescribedLaw,
    ``LateCliqueChallenge.tinyLaw,
    ``LateCliqueChallenge.macroscopic,
-   ``LateCliqueChallenge.disconnectionLaw]
+   ``LateCliqueChallenge.disconnectionLaw,
+   ``LateCliqueChallenge.componentMoments]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -1,6 +1,12 @@
 module
 
 public import LateClique.Cut
+public import LateClique.MomentDefs
+public import LateClique.Labels
+public import LateClique.Packing
+public import LateClique.Unpack
+public import LateClique.OccurrenceMean
+public import LateClique.ComponentMoments
 public import LateClique.Stopped
 public import LateClique.Pullback
 public import LateClique.SmallCut
@@ -310,5 +316,18 @@ theorem disconnectionLaw (d : ℕ) (hd : 3 ≤ d) :
         smallConstant d (minimumSize n d)) Filter.atTop (nhds 1) ∧
       Filter.Tendsto (fun n => rareShape n d) Filter.atTop (nhds 1) := by
   exact LateClique.disconnectionLaw d hd
+
+theorem componentMoments {s K d : ℕ} (hd : 3 ≤ d) (hk : 1 ≤ K)
+    (m r : Fin s → ℕ) (E : ∀ i, EdgeSet (m i)) (F : EdgeSet K)
+    (hf : Target d F) (hc : ∀ i, onePiece (adjacency (E i)) univ)
+    (hi : ∀ i j, i ≠ j → ¬isomorphic (E i) (E j))
+    (e : Pieces m r ≃ Fin K) (he : assembles e E F) :
+    ∃ L : ℝ, 0 < L ∧
+      Filter.Tendsto (fun j : ℕ => (j:ℝ)^K * tailProb F F j)
+        Filter.atTop (nhds L) ∧
+      Filter.Tendsto (fun n => mixedMoment n d r E * (Real.log n)^(K*(d-1)))
+        (evenOrders d)
+        (nhds ((2*((d-1).factorial:ℝ))^K * L / automorphismFactor r E)) := by
+  exact LateClique.componentMoments hd hk m r E F hf hc hi e he
 
 end LateCliqueChallenge
