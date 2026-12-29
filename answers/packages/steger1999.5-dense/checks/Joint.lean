@@ -1,3 +1,5 @@
+import EdgeOrders.Factorial
+import RankTilt.FarMoments
 import EdgeOrders.InnerContact
 import EdgeOrders.LastRank
 import RankTilt.Exterior
@@ -886,6 +888,314 @@ theorem graphUpper {n d k r h j : ℕ} {G : Finset (Fin n × Fin n)}
   exact (graphPenalty hh hs hg hr hy).trans (mul_le_mul_of_nonneg_right
     ((Real.log_le_iff_le_exp hp).mp ht) (pointPenalty_nonnegative hy))
 
+/-- Candidate generating parameters over all terminal sizes. -/
+def admissible (d : ℕ) (f : ℕ → ℝ) : Prop :=
+  ∀ q : ℕ, 0 < q → 0 < f q ∧ f q ≤ (2*(q:ℝ)/d)*(2*(q:ℝ)/d+1)
+
+/-- Finite envelope at a chosen generating parameter. -/
+def envelope (n d m k j : ℕ) (s : ℝ) (f : ℕ → ℝ) : ℝ :=
+  let D := 2*d*(d+1)
+  shortCost m D k j (3*s) (1/s^5) +
+    ∑ q ∈ Ioc j (min (4*D) m), Real.exp
+      (3*s*k+q*(Real.log ((d:ℝ)^2/n)+rate (2*(q:ℝ)/d) (f q)+100/s))
+
+theorem finite_series {z : ℝ} (q : ℕ) (hz : 0 < z) :
+    Real.log (degreeSeries q z) ≤ Real.log (series 0 z) := by
+  apply Real.log_le_log (zero_lt_one.trans_le (degreeSeries_ge_one _ hz))
+  have hh := (coeffSum 0 z).summable.sum_le_tsum (range (q+1))
+    (fun t _ => coeff_nonneg 0 hz.le t)
+  rw [(coeffSum 0 z).tsum_eq,←Fin.sum_univ_eq_sum_range] at hh
+  simpa only [coefficient,Nat.add_zero,degreeSeries,sq] using hh
+
+theorem sizeCondition {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (f : ℕ → ℝ) (hf : admissible d f) :
+    tailCondition m d k j (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2)
+      (fun q => outerParameter n d (f q)) f := by
+  obtain ⟨hj,hs,hr⟩ := terminalScales h
+  refine ⟨h.mp,hj,hs,by linarith [h.so],h.fraction_small 5 (by decide),?_⟩
+  intro q hq
+  obtain ⟨hp,hh,_⟩ := h.outerParam (hf q (Nat.zero_lt_of_lt (mem_Ioc.mp hq).1)).1
+  exact ⟨hr q hq,hp,hh⟩
+
+theorem generatingRate {n d m k j q : ℕ} {s y b z : ℝ} (h : pointData n d m k j s y b)
+    (hq : q ∈ Ioc j (min (4*(2*d*(d+1))) m))
+    (hz : 0 < z) (hu : z ≤ (2*(q:ℝ)/d)*(2*(q:ℝ)/d+1)) :
+    moveCost m (2*d*(d+1)) k q (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2) *
+      terminalCost n d q (3*s) (outerParameter n d z) z ≤
+      Real.exp (3*s*k+q*(Real.log ((d:ℝ)^2/n)+rate (2*(q:ℝ)/d) z+100/s)) := by
+  have hq' := Nat.zero_lt_of_lt (mem_Ioc.mp hq).1
+  have hq'' := (le_min_iff.mp (mem_Ioc.mp hq).2).2
+  obtain ⟨ha,haz,h₁⟩ := terminalLoss h hq hz hu
+  obtain ⟨hw,h₂⟩ := moveScale h hq (singularFactor q m hq'').2
+  obtain ⟨ht,h₃⟩ := terminalLog n d m q (3*s) _ z h.positive h.shape h.nd hq' ha haz
+  have h₄ := finite_series q hz
+  have h₅ := mul_le_mul_of_nonneg_left h₄ (Nat.cast_nonneg (α:=ℝ) d)
+  have h₆ := mul_le_mul_of_nonneg_left (finite_series q ha) (Nat.cast_nonneg (α:=ℝ) n)
+  have he : q*(2/(2*(q:ℝ)/d)*Real.log (series 0 z)) = d*Real.log (series 0 z) := by
+    have := h.dpos
+    field_simp
+  apply (Real.log_le_iff_le_exp (mul_pos hw ht)).mp
+  rw [Real.log_mul hw.ne' ht.ne',rate]
+  unfold spill at h₃
+  have he' : q*(100/s) = q*(10/s)+90*(q:ℝ)/s := by ring
+  linarith only [h₁,h₂,h₃,h₄,h₅,h₆,he,he']
+
+/-- Generating-function bound on the full terminal correction. -/
+theorem pointEnvelope {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (f : ℕ → ℝ) (hf : admissible d f) :
+    pointPenalty n d m k j (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2)
+      (fun q => outerParameter n d (f q)) f ≤ envelope n d m k j s f := by
+  refine add_le_add_right (sum_le_sum fun q hq => ?_) _
+  obtain ⟨hz,hu⟩ := hf q (Nat.zero_lt_of_lt (mem_Ioc.mp hq).1)
+  exact generatingRate h hq hz hu
+
+/-- A uniform upper bound through the square-root scale. -/
+theorem rootUpper {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : (d:ℝ)^2/n ≤ s) (f : ℕ → ℝ) (hf : admissible d f)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    regularCount n d m * finish G G ≤
+      Real.exp (10*bulkError n d m+10/s) * envelope n d m k j s f := by
+  obtain ⟨hg,hr⟩ := target_mem.mp hG
+  have hm := target_card h.shape hg hr
+  subst m
+  have hk := h.small_cut hs
+  subst k
+  obtain ⟨r,c,u,hx,hc⟩ := smoothRoot h hd hs
+  have ht := sizeCondition h f hf
+  exact (graphUpper hd h.half hg hr hx ht).trans
+    (mul_le_mul (Real.exp_le_exp.mpr hc) (pointEnvelope h f hf)
+      (pointPenalty_nonnegative ht) (Real.exp_pos _).le)
+
+/-- A uniform upper bound at all sublinear degrees above the square-root scale. -/
+theorem farUpper {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : n ≤ d^2) (f : ℕ → ℝ) (hf : admissible d f)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    regularCount n d m * finish G G ≤
+      Real.exp (b^20+y^8*((d:ℝ)^2/n)) * envelope n d m k j s f := by
+  obtain ⟨hg,hr⟩ := target_mem.mp hG
+  have hm := target_card h.shape hg hr
+  subst m
+  obtain ⟨r,E,hx,hc⟩ := smoothFar h hd hs
+  have ht := sizeCondition h f hf
+  exact (graphUpper hd h.half hg hr hx ht).trans
+    (mul_le_mul (Real.exp_le_exp.mpr hc) (pointEnvelope h f hf)
+      (pointPenalty_nonnegative ht) (Real.exp_pos _).le)
+
+theorem stationaryBound {u θ : ℝ} (hθ : 0 < θ) (hu : 0 < u)
+    (hc : 3*degreeMean u = 2*Real.log (series 0 u)) :
+    ∃ z, 0 < z ∧ z ≤ θ*(θ+1) ∧ rate θ z ≤ -2*Real.log (multiplier u) := by
+  obtain ⟨w,hw,hw'⟩ := meanSurjective hθ
+  obtain ⟨z,hz,hz'⟩ := (variational _ hu hc).2.1 θ hθ
+  rw [←hw'] at hz' ⊢
+  exact ⟨w,hw,(degreeMeanBounds _ hw).2.2,(rateMinimum hw hz).trans hz'⟩
+
+theorem stationaryChoice {d : ℕ} {u : ℝ} (hd : 1 ≤ d) (hu : 0 < u)
+    (hc : 3*degreeMean u = 2*Real.log (series 0 u)) :
+    ∃ f, admissible d f ∧ ∀ q : ℕ, 0 < q →
+      rate (2*(q:ℝ)/d) (f q) ≤ -2*Real.log (multiplier u) := by
+  have hh (q : ℕ) (hq : 0 < q) := stationaryBound (θ:=2*(q:ℝ)/d) (by positivity) hu hc
+  let f (q : ℕ) := if h : 0 < q then (hh q h).choose else 1
+  refine ⟨f,?_,?_⟩
+  · intro q hq
+    unfold f
+    rw [dite_eq_left hq]
+    exact ⟨(hh q hq).choose_spec.1,(hh q hq).choose_spec.2.1⟩
+  intro q hq
+  unfold f
+  rw [dite_eq_left hq]
+  exact (hh q hq).choose_spec.2.2
+
+theorem shortEnvelope {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hs : (d:ℝ)^2/n ≤ s) (f : ℕ → ℝ)
+    (hf : ∀ q : ℕ, 0 < q →
+      Real.log ((d:ℝ)^2/n)+rate (2*(q:ℝ)/d) (f q)+100/s ≤ -(2/s)) :
+    envelope n d m k j s f ≤ 1+4/s := by
+  obtain ⟨hk,hh⟩ := (shortScale h).2 hs
+  let D := 2*d*(d+1)
+  let R := Ioc j (min (4*D) m)
+  have hp := h.sp
+  have hb := h.bp
+  have hs' := h.sy.trans h.yb
+  have ht : (∑ q ∈ R, Real.exp
+      (3*s*k+q*(Real.log ((d:ℝ)^2/n)+rate (2*(q:ℝ)/d) (f q)+100/s))) ≤ 1/s := by
+    have hv : R.card ≤ m := by unfold R; rw [Nat.card_Ioc]; omega
+    have hw : (m:ℝ)*Real.exp (-2*b) ≤ 1/s := by
+      have hx := Real.log_le_sub_one_of_pos hp
+      rw [←Real.exp_log h.mpos,←Real.exp_add]
+      apply (Real.le_log_iff_exp_le (one_div_pos.mpr hp)).mp
+      rw [Real.log_div one_ne_zero hp.ne',Real.log_one]
+      linarith [h.logm']
+    refine le_trans ?_ hw
+    calc
+      _ ≤ ∑ _ ∈ R, Real.exp (-2*b) := by
+        refine sum_le_sum fun q hq => Real.exp_le_exp.mpr ?_
+        obtain ⟨hl,_⟩ := mem_Ioc.mp hq
+        have hw' := mul_le_mul_of_nonneg_left (hf q (Nat.zero_lt_of_lt hl))
+          (Nat.cast_nonneg (α:=ℝ) q)
+        rw [hk,Nat.cast_zero,mul_zero,zero_add]
+        refine hw'.trans ?_
+        rw [mul_neg,←mul_div_assoc,neg_le_iff_add_nonneg]
+        have he := h.b2.trans (Nat.cast_le.mpr hl.le)
+        have he' : 2*b ≤ (q:ℝ)*2/s := (le_div_iff₀ hp).mpr (by nlinarith)
+        linarith
+      _ ≤ _ := by
+        rw [sum_const,nsmul_eq_mul]
+        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hv) (Real.exp_pos _).le
+  refine (add_le_add hh ht).trans ?_
+  have h1 : 1/s ≤ 1 := (div_le_one hp).mpr h.so
+  rw [show (4:ℝ)/s=4*(1/s) by ring]
+  nlinarith [show 0 ≤ 1/s by positivity]
+
+/-- A quantitative subcritical bound with explicit slack in the multiplier. -/
+theorem finiteSubcritical {n d m k j : ℕ} {s y b u : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : (d:ℝ)^2/n ≤ s)
+    (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u))
+    (hx : Real.log ((d:ℝ)^2/n) + 102/s ≤ 2*Real.log (multiplier u))
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    regularCount n d m * finish G G ≤
+      Real.exp (10*bulkError n d m+10/s) * (1+4/s) := by
+  obtain ⟨f,hf,hz⟩ := stationaryChoice h.positive hu hc
+  refine (rootUpper h hd hs f hf G hG).trans (mul_le_mul_of_nonneg_left
+    (shortEnvelope h hs f ?_) (Real.exp_pos _).le)
+  intro q hq
+  rw [show (102:ℝ)/s=100/s+2/s by ring] at hx
+  linarith [hz q hq]
+
+theorem matchingProbability {n m : ℕ} (he : n*1 = 2*m)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n 1) :
+    finish G G = 1/pairings m := by
+  obtain ⟨hg,hr⟩ := target_mem.mp hG
+  obtain ⟨hi,hu⟩ := lineModel G 1 hg hr
+  have ha (u : ↥G) : lineSites G u = ∅ := card_eq_zero.mp (by simpa using hi.1 u)
+  have hb (u : ↥G) : leftSites G u = ∅ := card_eq_zero.mp (by simpa using (hu u).1)
+  have hx (π : Fin G.card ≃ ↥G) (t : ℕ) :
+      siteDeficit G ((ranks G.card t).map π.toEmbedding) = 0 := by
+    change blocked G (residualSet π t) = 0
+    rw [←lineDeficit G t hg π]
+    simp [ha,hb]
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  have hw : likelihood G G = (G.card.factorial:ℝ) := by
+    rw [likelihoodOrders G _ hg rfl]
+    simp [hx,Fintype.card_equiv e]
+  rw [fullOrder _ _ hg hr,hw,div_self (by positivity : (G.card.factorial:ℝ) ≠ 0),
+    target_card he hg hr]
+  simp
+
+theorem matchingUpper {n m : ℕ} (he : n*1 = 2*m)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n 1) :
+    ((targets n 1).card:ℝ)*finish G G ≤ 1 := by
+  calc
+    _ = ∑ _ ∈ targets n 1, finish G G := by rw [sum_const,nsmul_eq_mul]
+    _ = successMass n 1 := sum_congr rfl fun H hH => (matchingProbability he G hG).trans
+      (matchingProbability he H hH).symm
+    _ ≤ _ := success_le _ _
+
+theorem rootSmall {n d : ℕ → ℕ} {c : ℝ} (hn : Tendsto n atTop atTop)
+    (hs : ∀ᶠ i in atTop, (d i:ℝ) ≤ c*Real.sqrt (n i)) :
+    (∀ᶠ i in atTop, (d i:ℝ)^2/n i ≤ c^2) ∧
+    Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0) ∧
+    Tendsto (fun i => (d i:ℝ)^3/(n i:ℝ)^2) atTop (𝓝 0) := by
+  have hn' : Tendsto (fun i => (n i:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hn
+  have hp := hn'.eventually_gt_atTop 0
+  have hh : ∀ᶠ i in atTop, (d i:ℝ)^2/n i ≤ c^2 := by
+    filter_upwards [hs,hp] with i hi hni
+    rw [div_le_iff₀ hni]
+    have ht := pow_le_pow_left₀ (Nat.cast_nonneg (α:=ℝ) _) hi 2
+    rw [mul_pow,Real.sq_sqrt hni.le] at ht
+    exact ht
+  have h₀ := (Real.tendsto_sqrt_atTop.comp hn').inv_tendsto_atTop.const_mul c
+  simp only [Function.comp_def,Pi.inv_apply,mul_zero] at h₀
+  have hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h₀
+      (.of_forall fun _ => by positivity) ?_
+    filter_upwards [hs,hp] with i hi hni
+    have hni' := Real.sqrt_pos_of_pos hni
+    rw [div_le_iff₀ hni,←div_eq_mul_inv,div_mul_eq_mul_div,le_div_iff₀ hni']
+    simpa only [mul_assoc,←sq,Real.sq_sqrt hni.le] using
+      mul_le_mul_of_nonneg_right hi hni'.le
+  have h₁ := hx.mul_const (c^2)
+  rw [zero_mul] at h₁
+  refine ⟨hh,hx,tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h₁
+    (.of_forall fun _ => by positivity) ?_⟩
+  filter_upwards [hh] with i hi
+  rw [show (d i:ℝ)^3/(n i:ℝ)^2 = (d i:ℝ)/n i*((d i:ℝ)^2/n i) by ring]
+  exact mul_le_mul_of_nonneg_left hi (by positivity)
+
+theorem actualUpper {n d m : ℕ} {A : ℝ} (hd : 1 ≤ d) (hs : 2*d ≤ n)
+    (he : n*d=2*m) (G : Finset (Fin n × Fin n))
+    (h : regularCount n d m * finish G G ≤ A) :
+    (targets n d).card * finish G G ≤ (targets n d).card / regularCount n d m * A := by
+  rw [div_mul_eq_mul_div,le_div_iff₀ (counting_pos hd hs he)]
+  linear_combination ((targets n d).card:ℝ) * h
+
+theorem upperRelative {n d m k j : ℕ} {s y b u c : ℝ} (h : pointData n d m k j s y b)
+    (hs : (d:ℝ)^2/n ≤ c^2) (hb : c^2 ≤ s)
+    (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u))
+    (hx : 2*Real.log c + 102/s ≤ 2*Real.log (multiplier u))
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    (targets n d).card * finish G G ≤
+      max 1 ((targets n d).card / regularCount n d m *
+        (Real.exp (10*bulkError n d m+10/s) * (1+4/s))) := by
+  rcases h.positive.eq_or_lt with rfl|hd
+  · exact (matchingUpper h.shape G hG).trans (le_max_left _ _)
+  have hi := Real.log_le_log (div_pos (pow_pos h.dpos 2) h.npos) hs
+  rw [Real.log_pow,Nat.cast_ofNat] at hi
+  exact (actualUpper h.positive h.half h.shape G
+    (finiteSubcritical h hd (hs.trans hb) hu hc (by linarith) G hG)).trans (le_max_right _ _)
+
+theorem limitsRelative {s T R E : ℕ → ℝ}
+    (hs : Tendsto s atTop atTop) (ht : Tendsto T atTop (𝓝 1))
+    (hr : Tendsto R atTop (𝓝 1)) (he : Tendsto E atTop (𝓝 0)) :
+    Tendsto (fun i => R i * Real.exp (-E i)) atTop (𝓝 1) ∧
+    Tendsto (fun i =>
+      max 1 (R i*(Real.exp (10*E i+10/s i)*(1+4/s i))) / T i) atTop (𝓝 1) := by
+  constructor
+  · simpa using hr.mul he.neg.rexp
+  have h₁ := (he.const_mul 10).add (hs.inv_tendsto_atTop.const_mul 10)
+  have h₂ := (hs.inv_tendsto_atTop.const_mul 4).const_add 1
+  have h₀ : Tendsto (fun _ : ℕ => (1:ℝ)) atTop (𝓝 1) := tendsto_const_nhds
+  have h₃ := h₀.max (hr.mul (h₁.rexp.mul h₂))
+  simpa only [Pi.inv_apply,←div_eq_mul_inv,mul_zero,add_zero,Real.exp_zero,
+    mul_one,max_self,div_one] using! h₃.div ht one_ne_zero
+
+theorem relative_sandwich {a b w T ε : ℝ} (hp : 0 < T) (hu : T ≤ 1) (hw : 0 ≤ w)
+    (ha : 1-ε ≤ a) (hb : b/T ≤ 1+ε) (h₁ : a ≤ w) (h₂ : w ≤ b) :
+    |w-1| ≤ ε ∧ |w/T-1| ≤ ε := by
+  have h₃ := div_le_div_of_nonneg_right h₂ hp.le
+  have h₄ : w ≤ w/T := (le_div_iff₀ hp).mpr
+    (mul_le_of_le_one_right hw hu)
+  constructor <;> rw [abs_le] <;> constructor <;> linarith
+
+/-- Uniform relative convergence for one run and after restarting, below the critical multiplier. -/
+theorem relativeUniform (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (u c : ℝ) (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u))
+    (hpos : 0 < c) (hlt : c < multiplier u)
+    (hs : ∀ᶠ i in atTop, (d i:ℝ) ≤ c*Real.sqrt (n i))
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      |w-1| ≤ ε ∧ |w/successMass (n i) (d i)-1| ≤ ε := by
+  intro ε hε
+  obtain ⟨hb,hx,hs'⟩ := rootSmall hn hs
+  obtain ⟨hh,hp⟩ := pointScales n d m hn hd hx
+  obtain ⟨hr,he⟩ := bulkLimit n d m hn hd hs'
+  have ht := (totalVariation n d m hn hd hs' hw).1
+  unfold regularEnumeration at hw
+  obtain ⟨hl,hu'⟩ := limitsRelative hh ht hw he
+  have hc' : 2*Real.log c + 102*(0:ℝ) < 2*Real.log (multiplier u) := by
+    linarith [Real.log_lt_log hpos hlt]
+  have hgap := ((hh.inv_tendsto_atTop.const_mul 102).const_add
+    (2*Real.log c)).eventually_lt_const hc'
+  simp only [Pi.inv_apply,←div_eq_mul_inv] at hgap
+  filter_upwards [hd,hb,hh.eventually_ge_atTop (c^2),hp,hr,hgap,ht.eventually_const_lt zero_lt_one,
+    hl.eventually_const_lt (by linarith : 1-ε < 1),hu'.eventually_lt_const (by linarith : 1 < 1+ε)]
+    with i hi hbi hci hpi hri hgi hti hli hui G hG
+  have hw' := (finishBounds G G (target_mem.mp hG).1 (Subset.refl _)).1
+  exact relative_sandwich hti (success_le _ _) (mul_nonneg (Nat.cast_nonneg _) hw'.le)
+    hli.le hui.le (scaledFloor hi.1 hri.1 hi.2 hri.2 G hG)
+      (upperRelative hpi hbi hci hu hc hgi.le G hG)
+
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
@@ -902,3 +1212,8 @@ end RegularOrders
 #print axioms RegularOrders.graphSmoothFloor
 #print axioms RegularOrders.graphPenalty
 #print axioms RegularOrders.graphUpper
+#print axioms RegularOrders.pointEnvelope
+#print axioms RegularOrders.rootUpper
+#print axioms RegularOrders.farUpper
+#print axioms RegularOrders.finiteSubcritical
+#print axioms RegularOrders.relativeUniform
