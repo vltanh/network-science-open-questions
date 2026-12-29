@@ -10,6 +10,7 @@ import all EdgeOrders.Centered
 import all EdgeOrders.Clique
 import all EdgeOrders.Comparison
 import all EdgeOrders.Contact
+import all EdgeOrders.Defect
 import all EdgeOrders.Deficit
 import all EdgeOrders.Defs
 import all EdgeOrders.Enumeration
@@ -25,17 +26,21 @@ import all EdgeOrders.GridStep
 import all EdgeOrders.Growth
 import all EdgeOrders.InnerContact
 import all EdgeOrders.LastRank
+import all EdgeOrders.LayoutCount
 import all EdgeOrders.Lines
 import all EdgeOrders.Maximal
 import all EdgeOrders.Model
 import all EdgeOrders.Neighborhood
+import all EdgeOrders.PairSwitch
 import all EdgeOrders.Prefix
 import all EdgeOrders.Propagation
 import all EdgeOrders.RankPaths
 import all EdgeOrders.Sampler
 import all EdgeOrders.SiteMatrix
+import all EdgeOrders.Slots
 import all EdgeOrders.Solution
 import all EdgeOrders.Swaps
+import all EdgeOrders.SwitchCount
 import all EdgeOrders.Terminal
 import all EdgeOrders.Uniform
 import all EdgeOrders.Weights
@@ -107,7 +112,8 @@ meta def paperResults : List (String × Name) :=
    ("§7, internal endpoint pairs", ``EdgeOrders.innerCharge),
    ("Terminal ranks, largest exceptional time", ``EdgeOrders.endContribution),
    ("Factorial estimate", ``EdgeOrders.factorialWindow),
-   ("Generating function, exponential rate", ``EdgeOrders.terminalLog)]
+   ("Generating function, exponential rate", ``EdgeOrders.terminalLog),
+   ("§9, weighted count on the clique", ``EdgeOrders.weightedCount)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -170,7 +176,8 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.innerCharge,
    ``EdgeOrdersChallenge.endContribution,
    ``EdgeOrdersChallenge.factorialWindow,
-   ``EdgeOrdersChallenge.terminalLog]
+   ``EdgeOrdersChallenge.terminalLog,
+   ``EdgeOrdersChallenge.weightedCount]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
