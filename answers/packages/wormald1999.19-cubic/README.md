@@ -1,6 +1,6 @@
 # Disconnection in the random d-process and Wormald's cubic conjecture
 
-[Manuscript](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Proof map](docs/alignment.md) · [Challenge](lean/palomar/LateClique/Challenge.lean) · [Solution](lean/palomar/LateClique/Solution.lean) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.11491v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.11491v1) · [Manuscript](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Proof map](docs/alignment.md) · [Challenge](lean/palomar/LateClique/Challenge.lean) · [Solution](lean/palomar/LateClique/Solution.lean) · [Credits](CREDITS.md)
 
 Start with $n$ labelled vertices and no edges. Repeatedly add an edge chosen uniformly from the missing pairs whose endpoints both have degree below $d$. Stop when there is no such pair. Let $D_n$ denote disconnection of the terminal graph and $R_n$ a $d$-regular finish.
 
@@ -49,6 +49,8 @@ $$
 The Lean proof starts from the finite chain and covers the numbered results using the differential system for $\rho_\ell$. Section 6 gives a separate analytic proof for the point process marked by transformed exponential offer times. It implies that the unconditional finite-size deficit $\mu_\ell-\mathbb E C_\ell$ is asymptotic to the displayed expression at $x=\log n$. The marked approximation, this finite-size estimate and the identification of the profile with an integral density are outside Lean.
 
 ## Verification
+
+The [Hexagon archive](https://hexagonmath.org/src/2612.11491v1) contains the disconnection paper and its Lean project. Run `python3 -B anc/unpack.py` at the extracted root and follow `anc/README.md`. The project in this package includes the companion on short cycles.
 
 The [proof map](docs/alignment.md) connects each numbered result to its Lean declaration. The development starts with the [uniform ordered-pair process](lean/LateClique/Process.lean). The comparison checks use the [pinned Lean toolchain](lean/lean-toolchain) and [Mathlib revision](lean/lakefile.toml). From the package directory, use Python 3.11 or later and run
 
