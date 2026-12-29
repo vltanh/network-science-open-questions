@@ -1,6 +1,6 @@
 # Credits
 
-The-Anh Vu-Le is the author and project maintainer. Codex (GPT-6) assisted with literature research, mathematical arguments, manuscript preparation, Lean proofs and verification at his request. The project uses [formalize-math-paper](https://github.com/vltanh/formalize-math-paper) version 4.8.3. Independent automated review examined the sampler law, enumeration scale, moment bounds, terminal likelihood estimates and extremal examples. Independent expert review remains open.
+The-Anh Vu-Le directs Formal Network Science and is the paper’s contributor on Hexagon. Codex (GPT-6) assisted with literature research, mathematical arguments, manuscript preparation, Lean proofs and verification at his request. The project uses [formalize-math-paper](https://github.com/vltanh/formalize-math-paper) version 4.8.3. Independent automated review examined the sampler law, enumeration scale, moment bounds, terminal likelihood estimates and extremal examples. Independent expert review remains open.
 
 [Steger and Wormald](https://doi.org/10.1017/S0963548399003867) introduced the algorithm and path comparison. [Wormald](https://doi.org/10.1017/CBO9780511721335.010) and [Kim and Vu](https://doi.org/10.1007/s00493-006-0037-7) discussed the pointwise range. [Bayati, Kim and Saberi](https://doi.org/10.1007/s00453-009-9340-1) used residual centering and a one-sided likelihood bound.
 

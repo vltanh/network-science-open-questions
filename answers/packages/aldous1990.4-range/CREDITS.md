@@ -1,6 +1,6 @@
 # Credits
 
-The-Anh Vu-Le is the author and project maintainer. David J. Aldous posed the [range conjecture](https://doi.org/10.1137/0403039) in the context of uniform spanning trees. The [references](docs/paper.pdf) credit the work on full coverage and independent walks. The supplementary stopped-product estimates draw on the reciprocal survival martingale in [Aldous, Technical Report 145](https://digicoll.lib.berkeley.edu/record/85748/files/145.pdf) and [Dubroff and Kahn](https://arxiv.org/abs/2109.01237).
+The-Anh Vu-Le directs Formal Network Science and is the paper’s contributor on Hexagon. David J. Aldous posed the [range conjecture](https://doi.org/10.1137/0403039) in the context of uniform spanning trees. The [references](docs/paper.pdf) credit the work on full coverage and independent walks. The supplementary stopped-product estimates draw on the reciprocal survival martingale in [Aldous, Technical Report 145](https://digicoll.lib.berkeley.edu/record/85748/files/145.pdf) and [Dubroff and Kahn](https://arxiv.org/abs/2109.01237).
 
 Codex (GPT-6) assisted with source research, proof development, checking, Lean and manuscript preparation. The mathematical claims and their interpretation await independent expert review.
 

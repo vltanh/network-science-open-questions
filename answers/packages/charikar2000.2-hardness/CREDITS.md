@@ -1,6 +1,6 @@
 # Credits
 
-The-Anh Vu-Le directs the project. Codex (GPT-6) assisted with research, proofs, writing and verification. Independent automated review covered the bisection reductions, the calibrated cut bound and its sparse realization, overlap and the semidefinite rounding algorithm. Expert review is open.
+The-Anh Vu-Le directs Formal Network Science and is the paper’s contributor on Hexagon. Codex (GPT-6) assisted with research, proofs, writing and verification. Independent automated review covered the bisection reductions, the calibrated cut bound and its sparse realization, overlap and the semidefinite rounding algorithm. Expert review is open.
 
 The project uses Lean, Mathlib and the [formalize-math-paper skill](https://github.com/vltanh/formalize-math-paper). Comparison uses Lean, Nanoda and verified Con-Ron.
 

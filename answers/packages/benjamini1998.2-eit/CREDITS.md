@@ -1,6 +1,6 @@
 # Credits
 
-The-Anh Vu-Le is the author. [Benjamini, Pemantle and Peres](https://arxiv.org/pdf/math/9701227#page=15) credit Rick Durrett for the question. Their second moment argument and [Kesten's block construction](https://www.statslab.cam.ac.uk/~grg1000/books/hammfest/13-hk.pdf) are starting points for the [manuscript](docs/paper.pdf). [Balister, Bollobás and Riordan](https://arxiv.org/abs/1402.0834) discuss pivotal changes in enhancement comparisons. [Benjamini, Gurel-Gurevich and Peled](https://arxiv.org/abs/1201.3261) discuss percolation with limited independence.
+The-Anh Vu-Le directs Formal Network Science and is the paper’s contributor on Hexagon. [Benjamini, Pemantle and Peres](https://arxiv.org/pdf/math/9701227#page=15) credit Rick Durrett for the question. Their second moment argument and [Kesten's block construction](https://www.statslab.cam.ac.uk/~grg1000/books/hammfest/13-hk.pdf) are starting points for the [manuscript](docs/paper.pdf). [Balister, Bollobás and Riordan](https://arxiv.org/abs/1402.0834) discuss pivotal changes in enhancement comparisons. [Benjamini, Gurel-Gurevich and Peled](https://arxiv.org/abs/1201.3261) discuss percolation with limited independence.
 
 Codex (GPT-6) assisted with literature searches, mathematical proofs, writing, Lean formalization and testing. Independent automated review considered the mathematical arguments and the principal Lean statements. The manuscript awaits expert review.
 
