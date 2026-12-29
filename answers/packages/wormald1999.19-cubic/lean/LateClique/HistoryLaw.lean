@@ -2,6 +2,7 @@ module
 
 public import LateClique.HistoryDefs
 public import LateClique.ScheduleTests
+public import LateClique.RankAsymptotic
 
 @[expose] public section
 open Finset
@@ -33,7 +34,8 @@ theorem rankTail {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he :
         Filter.atTop (nhds (S / (2 * normalizer E))) ∧
       Filter.Tendsto (fun r : ℕ => ∑ j ∈ range r, (1 - scaled E j / normalizer E))
         Filter.atTop Filter.atTop := by
-  sorry
+  obtain ⟨S,hs,ht,hb⟩ := source_limit hk hd he
+  exact ⟨S,hs,ht,rank_limit hk hd he hs ht hb,rank_diverges hk hd he⟩
 
 /-- Conditional on a regular finish with the prescribed isolated graph E, the full
 exterior edge history and internal schedule approach the independent model in total variation. -/

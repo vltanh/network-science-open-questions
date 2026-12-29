@@ -66,11 +66,9 @@ lemma rising_start (r : ℕ) : rising 0 0 r = r.factorial := by
     push_cast
     ring
 
-lemma rising_below (hd : 1 ≤ d) (he : Target d E) (hu : U ⊆ E) (hj : 1 ≤ j) :
-    rising k j (layer d #U) * outsidePairs j ≤
-      rising k (j-1) (layer d #U) * pairCount E U j := by
-  let r := layer d #U
-  obtain ⟨hr,hk⟩ := layer_bound hd he hu
+lemma rising_on_support (E : EdgeSet k) (hr : r ≤ #(support U)) (hj : 1 ≤ j) :
+    rising k j r * outsidePairs j ≤ rising k (j-1) r * pairCount E U j := by
+  have hk : #(support U) ≤ k := by simpa using card_le_univ (support U)
   have h1 : 2 ≤ 2*(j:ℝ) := by exact_mod_cast (show 2 ≤ 2*j by omega)
   have h := pairPoly_le h1 (Nat.cast_nonneg r) (by exact_mod_cast hr.trans hk : (r:ℝ) ≤ k)
   rw [pairPoly_two] at h
@@ -89,6 +87,11 @@ lemma rising_below (hd : 1 ≤ d) (he : Target d E) (hu : U ⊆ E) (hj : 1 ≤ j
   rw [← mul_assoc,mul_right_comm _ (pairPoly _)]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcount
     (rising_pos _ _ _).le) hpoly.le
+
+lemma rising_below (hd : 1 ≤ d) (he : Target d E) (hu : U ⊆ E) (hj : 1 ≤ j) :
+    rising k j (layer d #U) * outsidePairs j ≤
+      rising k (j-1) (layer d #U) * pairCount E U j :=
+  rising_on_support E (layer_bound hd he hu).1 hj
 
 lemma top_pairs (hk : 1 ≤ k) (hd : 1 ≤ d) (he : Target d E) (j : ℕ) :
     pairCount E E j = pairPoly (2*(j:ℝ)+k) := by
