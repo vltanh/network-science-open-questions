@@ -1,6 +1,7 @@
 module
 
 public import RangeTail.Certificate
+public import RangeTail.Concave
 public import RangeTail.Entropy
 public import RangeTail.Rare
 public import RangeTail.Sharp
@@ -229,5 +230,27 @@ theorem capDecomposition (f : ℕ → ℝ) (m : ℕ) (h0 : f 0 = 0) (h1 : f 1 �
     ∃ w : Fin m → ℝ, (∀ j, 0 ≤ w j) ∧ (∑ j, w j ≤ 1) ∧
       ∀ x : ℕ, f (min m x) = ∑ j, w j * (min (j.val+1) x : ℕ) := by
   exact RangeTail.capDecomposition f m h0 h1 hinc hdec
+
+theorem relativeCaps (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (T : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X T π P R →
+      n₀ ≤ Fintype.card V →
+      prob μ (fun ω => ∃ m ≤ T, ∃ k : ℕ,
+        (1 + ε) * Fintype.card V * poissonCap k ((m : ℝ) / Fintype.card V) <
+          ∑ v, (min k (visits X m ω v) : ℕ)) ≤ Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.relativeCaps ε hε
+
+theorem concaveRange (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (T : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X T π P R →
+      n₀ ≤ Fintype.card V →
+      prob μ (fun ω => ∃ m ≤ T, ∃ f : ℕ → ℝ, f 0 = 0 ∧
+        (∀ i, f i ≤ f (i+1)) ∧ (∀ i, f (i+2) - f (i+1) ≤ f (i+1) - f i) ∧
+        (1 + ε) * Fintype.card V * (∑ j ∈ range m,
+          (f (j+1) - f j) * (1 - cdf (j+1) ((m : ℝ) / Fintype.card V))) <
+          ∑ v, f (visits X m ω v)) ≤ Real.exp (-c * Fintype.card V) := by
+  exact RangeTail.concaveRange ε hε
 
 end RangeTailChallenge

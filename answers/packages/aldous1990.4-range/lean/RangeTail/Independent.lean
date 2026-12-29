@@ -11,14 +11,6 @@ noncomputable section
 
 namespace RangeTail
 
-@[simp] lemma cdf_parameter_zero (k : ℕ) : cdf (k+1) 0 = 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [cdf_succ (k+1),ih]; simp [atom]
-
-@[simp] lemma shortage_parameter_zero (k : ℕ) : shortage k 0 = k := by
-  simp [shortage]
-
 /-- Finite expectation formula for the Poisson law censored at k. -/
 lemma poissonCap_censored (k : ℕ) (s : ℝ) :
     poissonCap k s = (∑ j ∈ range k, (j : ℝ) * atom j s) + k * (1-cdf k s) := by
@@ -162,11 +154,11 @@ theorem iidRewardLower (V J : Type) [Fintype V] [Nonempty V] [Fintype J]
   simpa only [mul_sum, mul_assoc] using
     mul_le_mul_of_nonneg_left (single_lower X m (k v j) v (hπ.nonneg v) ω) (hw v j)
 
-/-- A normalized nondecreasing concave sequence is a mixture of caps after truncation. -/
-theorem capDecomposition (f : ℕ → ℝ) (m : ℕ) (h0 : f 0 = 0) (h1 : f 1 ≤ 1)
+/-- A nondecreasing concave sequence is a mixture of caps after truncation. -/
+lemma capWeights (f : ℕ → ℝ) (m : ℕ) (h0 : f 0 = 0)
     (hinc : ∀ i, f i ≤ f (i+1))
     (hdec : ∀ i, f (i+2) - f (i+1) ≤ f (i+1) - f i) :
-    ∃ w : Fin m → ℝ, (∀ j, 0 ≤ w j) ∧ (∑ j, w j ≤ 1) ∧
+    ∃ w : Fin m → ℝ, (∀ j, 0 ≤ w j) ∧ (∑ j, w j ≤ f 1) ∧
       ∀ x : ℕ, f (min m x) = ∑ j, w j * (min (j.val+1) x : ℕ) := by
   let d (i : ℕ) := if i < m then f (i+1) - f i else 0
   let w (j : ℕ) := d j - d (j+1)
@@ -184,8 +176,8 @@ theorem capDecomposition (f : ℕ → ℝ) (m : ℕ) (h0 : f 0 = 0) (h1 : f 1 �
   · rw [Fin.sum_univ_eq_sum_range w m, ht, hm, sub_zero]
     unfold d
     split
-    · simpa [h0] using h1
-    · exact zero_le_one
+    · simp [h0]
+    · simpa [h0] using hinc 0
   intro x
   rw [Fin.sum_univ_eq_sum_range (fun j => w j * (min (j+1) x : ℕ)) m]
   induction x with
@@ -212,5 +204,14 @@ theorem capDecomposition (f : ℕ → ℝ) (m : ℕ) (h0 : f 0 = 0) (h1 : f 1 �
         min_eq_left (not_lt.mp hx)] at hg
       rw [min_eq_left (by omega)]
       linarith
+
+/-- A normalized nondecreasing concave sequence is a mixture of caps after truncation. -/
+theorem capDecomposition (f : ℕ → ℝ) (m : ℕ) (h0 : f 0 = 0) (h1 : f 1 ≤ 1)
+    (hinc : ∀ i, f i ≤ f (i+1))
+    (hdec : ∀ i, f (i+2) - f (i+1) ≤ f (i+1) - f i) :
+    ∃ w : Fin m → ℝ, (∀ j, 0 ≤ w j) ∧ (∑ j, w j ≤ 1) ∧
+      ∀ x : ℕ, f (min m x) = ∑ j, w j * (min (j.val+1) x : ℕ) := by
+  obtain ⟨w,hw,ht,h⟩ := capWeights f m h0 hinc hdec
+  exact ⟨w,hw,ht.trans h1,h⟩
 
 end RangeTail

@@ -7,6 +7,7 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all RangeTail.Bridge
 import all RangeTail.Certificate
+import all RangeTail.Concave
 import all RangeTail.Defs
 import all RangeTail.Delayed
 import all RangeTail.Entropy
@@ -21,6 +22,7 @@ import all RangeTail.Product
 import all RangeTail.Profile
 import all RangeTail.Range
 import all RangeTail.Rare
+import all RangeTail.Relative
 import all RangeTail.Reverse
 import all RangeTail.Rounding
 import all RangeTail.Scales
@@ -45,23 +47,25 @@ meta def externalResults : List (String × Name) := []
 meta def paperResults : List (String × Name) :=
   [("Theorem 1", ``RangeTail.poissonTangent),
    ("Corollary 2", ``RangeTail.commonCap),
-   ("Theorem 3", ``RangeTail.aldous),
-   ("Corollary 4", ``RangeTail.dominatedRange),
-   ("Corollary 5", ``RangeTail.symmetricRange),
-   ("Corollary 6", ``RangeTail.graphRange),
-   ("Proposition 7", ``RangeTail.iidLowerTail),
-   ("Proposition 8", ``RangeTail.rareStart),
-   ("Theorem 9", ``RangeTail.poissonComparison),
-   ("Theorem 10", ``RangeTail.rewardUpper),
-   ("Theorem 11", ``RangeTail.iidRewardLower),
-   ("Lemma 12", ``RangeTail.delayed_tail),
-   ("Lemma 13", ``RangeTail.charge_sum),
-   ("Lemma 14", ``RangeTail.Forecast.reverse_identity),
-   ("Lemma 15", ``RangeTail.potential),
-   ("Lemma 16", ``RangeTail.budget_cover),
-   ("Lemma 17", ``RangeTail.cover_bound),
-   ("Lemma 18", ``RangeTail.scales),
-   ("Lemma 19", ``RangeTail.gap_large),
+   ("Proposition 3", ``RangeTail.relativeCaps),
+   ("Theorem 4", ``RangeTail.concaveRange),
+   ("Theorem 5", ``RangeTail.aldous),
+   ("Corollary 6", ``RangeTail.dominatedRange),
+   ("Corollary 7", ``RangeTail.symmetricRange),
+   ("Corollary 8", ``RangeTail.graphRange),
+   ("Proposition 9", ``RangeTail.iidLowerTail),
+   ("Proposition 10", ``RangeTail.rareStart),
+   ("Theorem 11", ``RangeTail.poissonComparison),
+   ("Theorem 12", ``RangeTail.rewardUpper),
+   ("Theorem 13", ``RangeTail.iidRewardLower),
+   ("Lemma 14", ``RangeTail.delayed_tail),
+   ("Lemma 15", ``RangeTail.charge_sum),
+   ("Lemma 16", ``RangeTail.Forecast.reverse_identity),
+   ("Lemma 17", ``RangeTail.potential),
+   ("Lemma 18", ``RangeTail.budget_cover),
+   ("Lemma 19", ``RangeTail.cover_bound),
+   ("Lemma 20", ``RangeTail.scales),
+   ("Lemma 21", ``RangeTail.gap_large),
    ("Word probabilities", ``RangeTail.wordWalk),
    ("Initial state", ``RangeTail.aldousStart),
    ("Uniform stationary law", ``RangeTail.aldousSymmetric),
@@ -91,7 +95,9 @@ meta def solutionResults : List Name :=
    ``RangeTailChallenge.aldousStart,
    ``RangeTailChallenge.aldousSymmetric,
    ``RangeTailChallenge.iidRewardLower,
-   ``RangeTailChallenge.capDecomposition]
+   ``RangeTailChallenge.capDecomposition,
+   ``RangeTailChallenge.relativeCaps,
+   ``RangeTailChallenge.concaveRange]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

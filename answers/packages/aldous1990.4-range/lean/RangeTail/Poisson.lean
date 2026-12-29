@@ -64,6 +64,14 @@ lemma shortage_succ (k : ℕ) (s : ℝ) :
   unfold shortage
   rw [sum_range_succ]
 
+@[simp] lemma cdf_parameter_zero (k : ℕ) : cdf (k+1) 0 = 1 := by
+  induction k with
+  | zero => simp
+  | succ k ih => rw [cdf_succ (k+1),ih]; simp [atom]
+
+@[simp] lemma shortage_parameter_zero (k : ℕ) : shortage k 0 = k := by
+  simp [shortage]
+
 lemma shortage_le (k : ℕ) {s : ℝ} (hs : 0 ≤ s) : shortage k s ≤ k := by
   exact (sum_le_sum (s := range k) (fun j _ => cdf_le_one (j+1) hs)).trans_eq (by simp)
 

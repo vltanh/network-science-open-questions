@@ -1,7 +1,7 @@
 module
 
 public import RangeTail.Words
-public import RangeTail.Range
+public import RangeTail.Relative
 
 @[expose] public section
 open Finset
