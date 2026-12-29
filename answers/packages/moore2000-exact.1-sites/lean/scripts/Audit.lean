@@ -18,16 +18,16 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:zero", ``SiteClusters.atZero),
-   ("lem:peel", ``SiteClusters.peel),
-   ("lem:step", ``SiteClusters.step),
-   ("thm:lagrange", ``SiteClusters.lagrange),
-   ("lem:prim", ``SiteClusters.primitive),
-   ("lem:power", ``SiteClusters.powers),
-   ("thm:compound", ``SiteClusters.compound),
-   ("lem:powers", ``SiteClusters.convolution),
-   ("thm:sum", ``SiteClusters.summation),
-   ("thm:law", ``SiteClusters.distribution)]
+  [("Lemma 1", ``SiteClusters.atZero),
+   ("Lemma 2", ``SiteClusters.peel),
+   ("Lemma 3", ``SiteClusters.step),
+   ("Theorem 4", ``SiteClusters.lagrange),
+   ("Lemma 5", ``SiteClusters.primitive),
+   ("Lemma 6", ``SiteClusters.powers),
+   ("Theorem 7", ``SiteClusters.compound),
+   ("Lemma 8", ``SiteClusters.convolution),
+   ("Theorem 9", ``SiteClusters.summation),
+   ("Theorem 10", ``SiteClusters.distribution)]
 
 meta def solutionResults : List Name :=
   [``SiteClustersChallenge.atZero,
