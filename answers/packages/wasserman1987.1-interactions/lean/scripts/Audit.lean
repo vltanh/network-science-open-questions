@@ -19,24 +19,24 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("thm:closure", ``DyadScores.feasible),
-   ("lem:forced", ``DyadScores.forced),
-   ("thm:apart", ``DyadScores.split),
-   ("lem:row", ``DyadScores.row),
-   ("lem:leverage", ``DyadScores.leverage),
-   ("thm:scalar", ``DyadScores.scalar),
-   ("lem:tetrad", ``DyadScores.tetrad),
-   ("lem:class", ``DyadScores.classValue),
-   ("lem:offset", ``DyadScores.offset),
-   ("lem:increment", ``DyadScores.step),
-   ("lem:signal", ``DyadScores.signal),
-   ("thm:floor", ``DyadScores.floorBound),
-   ("thm:decision", ``DyadScores.decision),
-   ("lem:error", ``DyadScores.perturb),
-   ("lem:round", ``DyadScores.roundUnique),
-   ("thm:recover", ``DyadScores.recovery),
-   ("lem:half", ``DyadScores.halfExample),
-   ("lem:split", ``DyadScores.splitExample)]
+  [("Theorem 1", ``DyadScores.feasible),
+   ("Lemma 2", ``DyadScores.forced),
+   ("Theorem 3", ``DyadScores.split),
+   ("Lemma 4", ``DyadScores.row),
+   ("Lemma 5", ``DyadScores.leverage),
+   ("Theorem 6", ``DyadScores.scalar),
+   ("Lemma 7", ``DyadScores.tetrad),
+   ("Lemma 8", ``DyadScores.classValue),
+   ("Lemma 9", ``DyadScores.perturb),
+   ("Lemma 10", ``DyadScores.roundUnique),
+   ("Theorem 11", ``DyadScores.recovery),
+   ("Lemma 12", ``DyadScores.halfExample),
+   ("Lemma 13", ``DyadScores.splitExample),
+   ("Lemma 14", ``DyadScores.offset),
+   ("Lemma 15", ``DyadScores.step),
+   ("Lemma 16", ``DyadScores.signal),
+   ("Theorem 17", ``DyadScores.floorBound),
+   ("Theorem 18", ``DyadScores.decision)]
 
 meta def solutionResults : List Name :=
   [``DyadScoresChallenge.feasible,

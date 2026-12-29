@@ -1,0 +1,222 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\U}{\mathcal U}
+\newcommand{\mean}{\mathbb E}
+\title[Thresholds for symmetric interactions]{Thresholds for symmetric dyad interactions\\and recovery from centered scores}
+\date{}
+\begin{document}
+\begin{abstract}
+Large positive pair interactions suggest grouping actors. A path of large scores may, however, connect the ends of a very small score. We describe the exact region of feasible cutoffs. For smoothed saturated binary scores, even a noiseless block table admits a single separating cutoff only under a block-size inequality. Alternating contrasts identify all partitions consistent with ideal scores, with sharp uniform error radii of one eighth in general and one quarter without singletons, in normalized units. A centered product of disjoint row differences yields a simultaneous finite-sample test on a single graph.
+\end{abstract}
+\maketitle
+\section{Thresholds for supplied scores}
+Wasserman and Anderson \cite[pp.~18--19]{WA} ask how to group actors by standardized symmetric interactions in a single binary relation. We first treat any supplied symmetric scores $z_{ij}$ on distinct actors. Then we give an explicit convention for finite scores and analyze the resulting procedure. A block here means a group with elevated internal ties. This target can differ from grouping by equal actor effects as in \cite{AWF}.
+
+Take cutoffs $\ell<u$. Require actors with $z_{ij}\ge u$ to be together and those with $z_{ij}\le\ell$ to be apart. Denote these relations by $H,L$. Allow any number of blocks. The following rules use the classical contraction of must-link components and constraints between them \cite[Section 3]{DR}.
+
+\begin{theorem}\label{thm:closure}
+An admissible partition exists exactly when the equivalence closure $C$ of $H$ is admissible, that is, no $L$ edge lies in a component of $H$.
+\end{theorem}
+\begin{proof}
+Every admissible equivalence contains $C$, by propagation along paths. Therefore it can avoid all $L$ edges only if $C$ avoids them. Conversely take $C$ itself.
+\end{proof}
+\begin{lemma}\label{lem:forced}
+In a feasible instance a pair must be together exactly when it belongs to $C$.
+\end{lemma}
+\begin{proof}
+Every admissible equivalence contains $C$. Theorem~\ref{thm:closure} supplies $C$ as a witness whenever a pair is outside it.
+\end{proof}
+\begin{theorem}\label{thm:apart}
+In a feasible instance two actors must be apart exactly when an $L$ edge joins their components.
+\end{theorem}
+\begin{proof}
+Such an edge prohibits merging. In its absence start with the partition of Theorem~\ref{thm:closure} and unite just those components. Every low edge still has distinct endpoint blocks.
+\end{proof}
+
+For fixed $u$ let $f(u)$ be the minimum score over distinct pairs inside high components, or $+\infty$ if there are none. The full feasible region is $\ell<\min(u,f(u))$. Process ties together in descending order to obtain the frontier. Returning the components chooses the finest allowed partition. Uniqueness requires a low edge between every two components.
+
+In the upper triangle of \cite[Table 2]{WA}, scores within the intended blocks of sizes $3,3,2$ are $0.67025$ and $0.69857$. Between blocks they are $-0.28384$ and $-0.14434$. Thus $-0.14434\le\ell<u\le0.67025$ forces exactly these blocks. This is a consistency calculation. The entries alone give no sampling calibration.
+
+\section{Which standardized scores?}
+Use $n\ge4$ actors, no loops, and independent Bernoulli observations $X_{ij}=X_{ji}$ for $i<j$. Equation (13) of \cite{WA} gives logits $\theta+\alpha_i+\alpha_j+\delta_{ij}$ with $\sum_i\alpha_i=0$ and symmetric interactions of zero off-diagonal row sums. For a hollow symmetric matrix $W$ put
+\[
+ r_i=\sum_{j\ne i}W_{ij},\qquad q=\frac{\sum_i r_i}{n-1},\qquad
+ (\U W)_{ij}=W_{ij}-\frac{r_i+r_j-q}{n-2}\quad(i\ne j)
+\]
+and keep the diagonal zero. This is the $U$-centering formula of \cite[Definition 2]{SR}.
+
+\begin{lemma}\label{lem:row}
+The residuals have zero row sums.
+\end{lemma}
+\begin{proof}
+In row $i$ the subtracted numerators sum to
+$(n-1)r_i+(n-1)q-r_i-(n-1)q=(n-2)r_i$.
+\end{proof}
+
+The removed part is additive, of the form $a_i+a_j$, and the residual is orthogonal to every such array in the ordinary edge inner product by its zero row sums. Thus $\U$ is an orthogonal projection. Centering $a$ and using its doubled mean for $\theta$ gives the required parameterization for every finite logit array. With one observation per pair the likelihood supremum is approached by logits $t(2X_{ij}-1)$ as $t\to\infty$, and no finite logits attain it. Ordinary saturated maximum likelihood alone therefore cannot prescribe finite Wald scores.
+
+\begin{lemma}\label{lem:leverage}
+The projection's diagonal coefficient in edge coordinates is $(n-3)/(n-1)$.
+\end{lemma}
+\begin{proof}
+For a unit edge the two incident row sums equal one and $q=2/(n-1)$. Substitution at that edge gives the result.
+\end{proof}
+
+Add a fixed $c>0$ to each success and failure count per unordered pair. The fitted logits become $h(2X_{ij}-1)$ with $h=\log((1+c)/c)$. Use as working variance the inverse curvature for these augmented binomial weights,
+$v=1/c+1/(1+c)$, the same for every edge. Projecting the diagonal working covariance gives $v\U$ by idempotence and symmetry. Hence the interaction divided by its working standard error is
+\[
+ z_{ij}=\lambda(\U X)_{ij},\qquad
+ \lambda=\frac{2h}{\sqrt{v(n-3)/(n-1)}}.
+\]
+The pseudocounts set a scale. Each unordered pair still contributes one observation. No Gaussian approximation or reconstruction of Table 2's fitting convention is needed. Below use normalized entries $Y=z/\lambda$.
+
+\section{Ideal tables and ambiguity}
+Let $C_{ij}$ indicate membership in the same block off the diagonal and take $Y=\U C$. If there is a nonsingleton block and at least two blocks, write $a$ for the largest size and $b,c$ for the two smallest sizes, counting ties. A member of a block of size $s$ has raw row sum $s-1$. The smallest within score thus occurs in a largest block and the largest between score occurs between two smallest blocks.
+
+\begin{theorem}\label{thm:scalar}
+A cutoff putting every within score at or above it and every between score strictly below it exists exactly when
+\[
+ 2a<n-2+b+c.
+\]
+\end{theorem}
+\begin{proof}
+Compare $1-(2a-2-q)/(n-2)$ against $-(b+c-2-q)/(n-2)$. The former must be strictly larger and can itself serve as cutoff.
+\end{proof}
+For instance sizes $6,2,2$ give equality and prevent separation. For a single block or all singletons only one kind of comparison arises.
+
+For distinct indices put $T_{ij;kl}(Y)=Y_{ik}-Y_{jk}-Y_{il}+Y_{jl}$.
+\begin{lemma}\label{lem:tetrad}
+$T_{ij;kl}(\U W)=T_{ij;kl}(W)$.
+\end{lemma}
+\begin{proof}
+Each removed row term occurs with opposite signs, as does each column term. The constant cancels too.
+\end{proof}
+
+Here is the full inversion for ideal data at known scale. Relate $i,j$ if every $T_{ij;kl}$ vanishes, including reflexive pairs by convention. For distinct actors this tests whether their difference on outside columns is constant. For actors in different blocks the raw differences outside the pair are $1$ on the first actor's remaining block, $-1$ on the second's and zero elsewhere. They are constant only if both actors are singletons or one block consists of everyone except a singleton.
+
+If all contrasts vanish, the possibilities are one block, all singletons, or a block of size $n-1$ and a singleton. Indeed a nonsingleton block with an outsider requires the last case by the difference test. All these arrays have zero residual, since their raw scores are additive. Otherwise the relation groups the true nonsingleton blocks separately and pools all singleton actors into one class if any. A class of size one must itself be the singleton pool and then every other class is genuine.
+
+For classes of size at least two, let $w_A$ equal one for a genuine block and zero for the singleton pool. For $i,k$ distinct in $A$ and $j,l$ distinct in $B$, the contrast is $w_A+w_B$.
+\begin{lemma}\label{lem:class}
+Three distinct classes with pair sums $s_{AB},s_{AC},s_{BC}$ determine $w_A=(s_{AB}+s_{AC}-s_{BC})/2$.
+\end{lemma}
+\begin{proof}
+Expand the sums and cancel.
+\end{proof}
+
+Thus the only remaining ambiguity with nonzero data is two classes of sizes at least two with sum one. Either class could be the singleton pool. The raw arrays differ by an additive array with actor terms $1/2$ on one side and $-1/2$ on the other, so even their full residuals agree. A sum of two means both classes are blocks. These ambiguities concern the centered representation of ideal tables. Singletons can be observationally interchangeable without forming a cohesive block.
+
+\section{Sharp uniform error radii}
+
+\begin{lemma}\label{lem:error}
+If $|Y_{ij}-(X_{ij}+u_i+u_j)|<r$ on distinct pairs, each alternating contrast differs from that of $X$ by less than $4r$.
+\end{lemma}
+\begin{proof}
+Expand the four errors. The additive terms cancel and the triangle inequality applies.
+\end{proof}
+\begin{lemma}\label{lem:round}
+At most one integer lies strictly within a half unit of a given real number.
+\end{lemma}
+\begin{proof}
+Any two such integers differ by less than one.
+\end{proof}
+Consequently entry errors strictly below $1/8$ from $\U C$ suffice to recover the entire set of compatible ideal partitions. Round each contrast to its nearest integer and use the preceding inversion.
+
+\begin{theorem}\label{thm:recover}
+Without singleton blocks, entry errors strictly below $1/4$ suffice. Put $i,j$ together exactly when $|T_{ij;kl}(Y)|\le1$ for every admissible $k,l$.
+\end{theorem}
+\begin{proof}
+In a common block all ideal contrasts vanish. In different blocks choose $k$ a blockmate of $i$ and $l$ a blockmate of $j$, each different from its partner. The ideal contrast is two. Lemma~\ref{lem:error} gives errors less than one in both cases.
+\end{proof}
+
+\begin{lemma}\label{lem:half}
+For $t\ge2$, the residual of the indicator of a clique on half of $2t$ actors is $t/(4t-2)$ within either half and $-(t-1)/(4t-2)$ across.
+\end{lemma}
+\begin{proof}
+Use row sums $0,t-1$ and $q=t(t-1)/(2t-1)$ in the centering formula.
+\end{proof}
+\begin{lemma}\label{lem:split}
+Take sets $A,B,D$ of sizes $t,t,2$ with $t\ge2$. For the indicator of edges from $A$ to $B$ in either orientation, the residual values within $A$ or $B$, across $A,B$, to $D$ and within $D$ are respectively
+\[
+ -\frac{t+1}{2t+1},\quad \frac{t}{2t+1},\quad
+ -\frac1{2(2t+1)},\quad \frac{t}{2t+1}.
+\]
+\end{lemma}
+\begin{proof}
+Use row sums $t$ on $A,B$ and zero on $D$, with $q=2t^2/(2t+1)$.
+\end{proof}
+
+Compare two equal blocks with the partition obtained by splitting one into singletons. The ideal residuals differ by the first example, and their compatible sets differ. Compare $\{A\cup B,D\}$ with $\{A,B,D\}$ for the second example, which avoids singletons. In each case the midpoint has error half the maximum absolute difference from either ideal array. The two limits are $1/8$ and $1/4$, proving that no larger constants work uniformly in $n$ under arbitrary bounded entry errors.
+
+\section{One random graph}
+
+For an ordered quadruple of distinct actors use only the $m=n-4>0$ remaining columns. Set $d_s=Y_{is}-Y_{js}$, $e_s=Y_{ks}-Y_{ls}$ and use the score
+\[
+ A_{ij;kl}=F(d,e)=\sum_s d_s e_s-\frac{\sum_s d_s\sum_s e_s}{m}.
+\]
+This adapts row comparisons by inner products \cite[eq.~(7)]{Z} to differences of disjoint pairs. For spectral membership tests see \cite{F}. Here $Y=\U X$ with the specified calibration.
+
+\begin{lemma}\label{lem:offset}
+Adding constants separately to $d$ and $e$ preserves $F$.
+\end{lemma}
+\begin{proof}
+Expand the products. The terms from the shifts in the first sum cancel those in the product of sums.
+\end{proof}
+
+Thus raw binary row differences give the same score. These vectors involve disjoint sets of independent edges, so $\mean A=F(\mean d_{\rm raw},\mean e_{\rm raw})$. In particular it is zero whenever $i,j$ have identical tie probabilities against each outsider.
+
+\begin{lemma}\label{lem:increment}
+Changing one coordinate of $d$ by at most one changes $F$ by at most two when $|e_s|\le1$.
+\end{lemma}
+\begin{proof}
+The coefficient of that coordinate is $e_s-\bar e$, of absolute value at most two.
+\end{proof}
+
+The same holds with vectors exchanged. Each score uses $4m$ independent binary edges. McDiarmid's bound \cite{M,W} gives a two-sided tail at distance $b$ of at most $2\exp(-b^2/(8m))$. For $0<\alpha<1$ choose
+\[
+ b=\sqrt{8m\log(2n^4/\alpha)} .
+\]
+With probability at least $1-\alpha$ every score differs from its mean by at most $b$, by a union bound.
+
+For within and between probabilities $p>q$ and a pair in distinct blocks of sizes $a,c$, choose $k,l$ from their respective blocks as above. The two mean difference vectors coincide. Both have $x=a-2$ entries equal to $g=p-q$, $y=c-2$ entries equal to $-g$ and the rest zero.
+\begin{lemma}\label{lem:signal}
+When $\sum_s d_s=g(x-y)$ and $\sum_s d_s^2=g^2(x+y)$,
+\[
+ F(d,d)=g^2\left(x+y-\frac{(x-y)^2}{m}\right).
+\]
+\end{lemma}
+\begin{proof}
+Substitute both sums in $F$.
+\end{proof}
+\begin{theorem}\label{thm:floor}
+For $0\le r\le\min(x,y)$ and $m\ge x+y$ positive, the displayed expression is at least $2rg^2$.
+\end{theorem}
+\begin{proof}
+We have $m(x+y-2r)\ge(x+y)(x+y-2r)\ge(x-y)^2$ since $2xy\ge r(x+y)$.
+\end{proof}
+
+\begin{theorem}\label{thm:decision}
+Declare a match when every absolute score for a pair is at most $b$. Suppose all score errors are at most $b$ and all within-block means vanish. Every within-block pair matches. If each between-block pair has a witness with mean greater than $2b$, the matches are precisely block membership.
+\end{theorem}
+\begin{proof}
+The bound gives the first implication directly. At a witness the observed score must exceed $b$.
+\end{proof}
+
+Return connected components of matches, allowing ties. On the simultaneous event no true block is split. With minimum block size $s\ge3$ the partition is recovered exactly if $(s-2)(p-q)^2>b$. The bound is conservative and can be vacuous for small graphs. For fixed positive block proportions and a fixed gap the left side grows linearly, while $b$ grows as $\sqrt{n\log n}$ at fixed risk. Without signal assumptions there is no uniform recovery from one table, since $p=q$ makes every partition give the same law. The ideal error radii concern deterministic perturbations and do not assume that one random graph is uniformly close to its mean.
+
+\begin{thebibliography}{99}
+\bibitem{AWF} C.~J. Anderson, S. Wasserman and K. Faust, \emph{Building stochastic blockmodels}, Social Networks \textbf{14} (1992), 137--161. \doi{10.1016/0378-8733(92)90017-2}.
+\bibitem{DR} I. Davidson and S.~S. Ravi, \href{https://web.cs.ucdavis.edu/~davidson/Publications/hierFinal.pdf}{\emph{Towards efficient and improved hierarchical clustering with instance and cluster level constraints}}, Section 3.
+\bibitem{F} J. Fan, Y. Fan, X. Han and J. Lv, \emph{SIMPLE: Statistical inference on membership profiles in large networks}, J. Roy. Statist. Soc. Ser. B \textbf{84} (2022), 630--653. \doi{10.1111/rssb.12505}.
+\bibitem{M} C. McDiarmid, \emph{On the method of bounded differences}, Surveys in Combinatorics (1989), 148--188. \doi{10.1017/CBO9781107359949.008}.
+\bibitem{SR} G.~J. Sz\'ekely and M.~L. Rizzo, \emph{Partial distance correlation with methods for dissimilarities}, Ann. Statist. \textbf{42} (2014), 2382--2412. \doi{10.1214/14-AOS1255}.
+\bibitem{W} L. Warnke, \emph{On the method of typical bounded differences}, \href{https://arxiv.org/abs/1212.5796v1}{arXiv:1212.5796v1}, Theorem 1.
+\bibitem{WA} S. Wasserman and C. Anderson, \emph{Stochastic a posteriori blockmodels: Construction and assessment}, Social Networks \textbf{9} (1987), 1--36. \doi{10.1016/0378-8733(87)90015-3}.
+\bibitem{Z} Y. Zhang, E. Levina and J. Zhu, \emph{Estimating network edge probabilities by neighbourhood smoothing}, Biometrika \textbf{104} (2017), 771--783. \doi{10.1093/biomet/asx042}.
+\end{thebibliography}
+\end{document}
