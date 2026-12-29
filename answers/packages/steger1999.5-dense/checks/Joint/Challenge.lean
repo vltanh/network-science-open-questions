@@ -174,4 +174,24 @@ theorem relativeUniform (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
       let w := ((targets (n i) (d i)).card:ℝ)*finish G G
       |w-1| ≤ ε ∧ |w/successMass (n i) (d i)-1| ≤ ε := by sorry
 
+theorem rootExtremeUpper (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      let B := Real.exp ((extremeRate c + ε)*d i)
+      w ≤ B ∧ w/successMass (n i) (d i) ≤ B := by sorry
+
+theorem growingExtremeUpper (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0))
+    (hs : ∀ᶠ i in atTop, n i ≤ d i ^ 2)
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      let B := Real.exp ((2+ε)*largeRate (n i) (d i))
+      w ≤ B ∧ w/successMass (n i) (d i) ≤ B := by sorry
+
 end RegularOrders
