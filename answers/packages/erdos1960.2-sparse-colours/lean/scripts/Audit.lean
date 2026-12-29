@@ -10,20 +10,26 @@ import all SparseColours.BlockTail
 import all SparseColours.BudgetRates
 import all SparseColours.BudgetStability
 import all SparseColours.Capping
+import all SparseColours.Carry
+import all SparseColours.CentralSpan
+import all SparseColours.Centre
 import all SparseColours.Chain
 import all SparseColours.ClassGrowth
 import all SparseColours.Clock
 import all SparseColours.ColourBans
 import all SparseColours.Colours
+import all SparseColours.CompactLaw
 import all SparseColours.Continuation
 import all SparseColours.CriticalDefs
 import all SparseColours.Cross
 import all SparseColours.CrossLaw
+import all SparseColours.CrossMark
 import all SparseColours.Crossing
 import all SparseColours.Definitions
 import all SparseColours.Degree
 import all SparseColours.Deletion
 import all SparseColours.Drift
+import all SparseColours.Endpoints
 import all SparseColours.Entropy
 import all SparseColours.Erasure
 import all SparseColours.Experiments
@@ -31,20 +37,27 @@ import all SparseColours.Exponential
 import all SparseColours.Extension
 import all SparseColours.Failure
 import all SparseColours.FiniteSplit
+import all SparseColours.Flux
 import all SparseColours.Fresh
+import all SparseColours.GaussianCost
 import all SparseColours.Graph
 import all SparseColours.Greedy
 import all SparseColours.Herbst
 import all SparseColours.Hitting
 import all SparseColours.Identify
+import all SparseColours.Interior
+import all SparseColours.IntervalRisk
 import all SparseColours.Isolated
 import all SparseColours.LateCondition
 import all SparseColours.LateEntropy
 import all SparseColours.LateSimple
+import all SparseColours.LeafErrors
 import all SparseColours.LeafStep
 import all SparseColours.Local
+import all SparseColours.LocalLower
 import all SparseColours.Locks
 import all SparseColours.Loss
+import all SparseColours.MarkedWindow
 import all SparseColours.Mass
 import all SparseColours.MeanGaps
 import all SparseColours.Means
@@ -89,6 +102,7 @@ import all SparseColours.Tiling
 import all SparseColours.TiltedTimes
 import all SparseColours.TransferMean
 import all SparseColours.Triangle
+import all SparseColours.TwoTails
 import all SparseColours.Uniform
 import all SparseColours.Variation
 import all SparseColours.Wedges
@@ -147,7 +161,12 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.critical_probabilities,
     `SparseColoursChallenge.quadratic_onset,
     `SparseColoursChallenge.palette_separation,
-    `SparseColoursChallenge.palette_bound]
+    `SparseColoursChallenge.palette_bound,
+    `SparseColoursChallenge.local_mass,
+    `SparseColoursChallenge.two_tails,
+    `SparseColoursChallenge.critical_extremes,
+    `SparseColoursChallenge.critical_interior,
+    `SparseColoursChallenge.floor_probability]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
