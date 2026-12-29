@@ -328,6 +328,42 @@ def coarseLoss (m q : ℕ) (W : ℝ) : ℝ :=
 def cliqueValue (n d m q : ℕ) (P : ℝ) : ℝ :=
   regularScale n d m * ((Nat.factorial (2*q):ℝ) * pairings q / (2^q * (m:ℝ)^q)) * P
 
+/-- The vertices in D induce a complete graph in the target. -/
+def cliqueOn (G : Finset (V × V)) (D : Finset V) : Prop :=
+  ∀ e : V × V, e.1 < e.2 → e.1 ∈ D → e.2 ∈ D → e ∈ G
+
+/-- Only the prescribed vertices may have nonzero degree. -/
+def localized (D : Finset V) (j : V → ℕ) : Prop := ∀ v, v ∉ D → j v = 0
+
+/-- Number of edges associated to an even degree sum. -/
+def profileSize (j : V → ℕ) : ℕ := (∑ v, j v)/2
+
+/-- Degree moment before normalizing by the number of clique vertices. -/
+def moment (j : V → ℕ) (r : ℕ) : ℝ := ∑ v, (j v:ℝ)^r
+
+/-- A uniform lower bound on the number of switch destinations. -/
+def margin (j : V → ℕ) : ℝ :=
+  let b := univ.sup j
+  2*(profileSize j:ℝ)-2*b*(b+1:ℝ)
+
+/-- Conditions on a degree profile used in the root window. -/
+def profileOk (m : ℕ) (D : Finset V) (j : V → ℕ) : Prop :=
+  let q := profileSize j
+  localized D j ∧ ∑ v, j v = 2*q ∧ 1 ≤ q ∧ 2*q ≤ m ∧ q+4 ≤ m ∧ 0 < margin j
+
+/-- Exponent for one profile, including the penalties for simplicity and interaction. -/
+def profileRate (n d m : ℕ) (j : V → ℕ) : ℝ :=
+  let q := profileSize j
+  let U := moment j 2
+  let A := U + moment j 3
+  cliqueRate m q - cliqueLoss n d m q - boundaryLoss n d m q U -
+    A/(2*margin j) - cliqueTilt n d q * (U^2/(2*margin j))
+
+/-- Exponent for a constant residual degree on the clique. -/
+def constantRate (n d m q k : ℕ) : ℝ :=
+  cliqueRate m q - cliqueLoss n d m q - coarseLoss m q (q*(k:ℝ)^2) -
+    ((k:ℝ)+(k:ℝ)^2) - 2*d*Real.log (k.factorial:ℝ)
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
 
@@ -693,5 +729,18 @@ theorem coarseGain (G I : Finset (V × V)) (n d m q : ℕ) (W : ℝ)
     (hw : 0 < W) (hw' : ∑ e ∈ I, ways I e ≤ W) :
     Real.exp (cliqueRate m q - cliqueLoss n d m q - coarseLoss m q W) ≤
       cliqueValue n d m q (forcedProduct G I d) := by sorry
+
+theorem maximalProfiles (G : Finset (V × V)) (D : Finset V) (n d m : ℕ)
+    (hg : simple G) (hr : regular G d) (hs : cliqueOn G D) (hc : D.card = d)
+    (hn : Fintype.card V = n) (hm : G.card = m) (hd : 2 ≤ d) (hh : 2*d ≤ n)
+    (J : Finset (V → ℕ)) (hj : ∀ j ∈ J, profileOk m D j) :
+    (∑ j ∈ J, Real.exp (profileRate n d m j) / degreeWeight j ^ 2) ≤
+      2 * regularCount n d m * finish G G := by sorry
+
+theorem constantProfile (G : Finset (V × V)) (D : Finset V) (n d m q k : ℕ)
+    (hg : simple G) (hr : regular G d) (hs : cliqueOn G D) (hc : D.card = d)
+    (hn : Fintype.card V = n) (hm : G.card = m) (hd : 2 ≤ d) (hh : 2*d ≤ n)
+    (hk : 1 ≤ k) (hk' : 8*k ≤ d) (hq : d*k = 2*q) :
+    Real.exp (constantRate n d m q k) ≤ regularCount n d m * finish G G := by sorry
 
 end EdgeOrdersChallenge
