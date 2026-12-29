@@ -179,5 +179,54 @@ def orderGain {I V : Type} (m r : ℕ) (R : ℕ → Finset I)
     (Δ : Finset V → ℝ) (π : I ≃ V) : ℝ :=
   ∑ t ∈ Ioc r m, gain (fraction Δ (sites R π t))
 
+/-- Regular undirected interactions in the tilt by live adjacent pairs. -/
+def pairModel {V : Type} (D : ℕ) (H : V → Finset V) : Prop :=
+  (∀ i, (H i).card = D) ∧ (∀ i, i ∉ H i) ∧ (∀ i j, j ∈ H i ↔ i ∈ H j)
+
+/-- Finite size and smallness hypotheses for the pair tilt. -/
+def pairRegime (m D : ℕ) (a : ℝ) : Prop :=
+  20 ≤ m ∧ 1 ≤ D ∧ 0 ≤ a ∧ 100 * a * D * harmonicTail m 0 ≤ 1
+
+/-- The rank of the label i is in the initial segment of length t. -/
+def present {V : Type} {m : ℕ} (π : Fin m ≃ V) (t : ℕ) (i : V) : ℝ :=
+  alive t (π.symm i).val
+
+/-- Centred live indicator at a site. -/
+def centredSite {V : Type} {m : ℕ} (π : Fin m ≃ V) (t : ℕ) (i : V) : ℝ :=
+  present π t i - (t:ℝ)/m
+
+/-- A statistic determined by the ranks assigned to the indicated labels. -/
+def rankSupport {V : Type} {m : ℕ} (U : Finset V) (g : (Fin m ≃ V) → ℝ) : Prop :=
+  ∀ π ρ, (∀ i ∈ U, π.symm i = ρ.symm i) → g π = g ρ
+
+/-- Permute the labels assigned to the ranks. -/
+def relabel {V : Type} (m : ℕ) (σ : Equiv.Perm V) : Equiv.Perm (Fin m ≃ V) :=
+  Equiv.equivCongr (Equiv.refl _) σ.symm
+
+/-- Harmonic contribution of a label summed over its live times. -/
+def rankCost {V : Type} {m : ℕ} (π : Fin m ≃ V) (i : V) : ℝ :=
+  harmonicTail m (π.symm i).val
+
+/-- The regular interaction indicator. -/
+def tie {V : Type} (H : V → Finset V) (i j : V) : ℝ := if j ∈ H i then 1 else 0
+
+/-- Signed number of interactions across the exchanged pairs. -/
+def crossSign {V : Type} (H : V → Finset V) (e h f j : V) : ℝ :=
+  tie H e f - tie H e j - tie H h f + tie H h j
+
+/-- The sign test at one time for disjoint exchanges. -/
+def signedTest {V : Type} {m : ℕ} (e h f j : V) (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  (present π t e - present π t h) * (present π t f - present π t j)
+
+/-- Unordered interaction pairs among the live labels. -/
+def livePairs {V : Type} [Fintype V] {m : ℕ} (H : V → Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  (∑ i, present π t i * ∑ j ∈ H i, present π t j) / 2
+
+/-- The exponent depending only on pairs at the different times. -/
+def pairExponent {V : Type} [Fintype V] (m : ℕ) (H : V → Finset V)
+    (a : ℝ) (π : Fin m ≃ V) : ℝ :=
+  -a * ∑ t ∈ Ioc 0 m, livePairs H t π / t
+
 end RankTilt
 -- END SHARED DEFINITIONS
