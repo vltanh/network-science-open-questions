@@ -334,6 +334,15 @@ theorem cliqueThreshold (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
     Fintype.card (Dart H) = 2*M ∧ Simple G ∧ Regular G (2*M-k-1) ∧
       (AtLeast G (M^2 - B) M ↔ Bisects H B) := by sorry
 
+/-- For a connected graph of maximum degree three, the complement itself suffices.
+See `thm:subcubic`. -/
+theorem subcubic (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
+    (hc : ∀ X : Finset V, X.Nonempty → Xᶜ.Nonempty → ∃ v ∈ X, ∃ w ∈ Xᶜ, H v w)
+    (hd : ∀ v, #(univ.filter (H v)) ≤ 3)
+    (M B : ℕ) (hn : Fintype.card V = 2*M) (hm : 12 ≤ M) (hb : B ≤ M^2) :
+    let G : Arc V := fun x y => x ≠ y ∧ ¬ H x y
+    AtLeast G (M^2 - B) M ↔ Bisects H B := by sorry
+
 /-- A loopless cut form attains its maximum on indicator vectors. See `lem:roundCut`. -/
 theorem roundCut (V : Type) [Fintype V] (H : Kernel V) (hH : ∀ i, H i i = 0)
     (x : V → ℝ) (hx : Box x) :
