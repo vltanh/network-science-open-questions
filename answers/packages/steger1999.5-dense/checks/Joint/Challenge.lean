@@ -319,4 +319,48 @@ theorem supercriticalTargets (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
       let w := ((targets (n i) (d i)).card:ℝ)*finish G G
       Real.exp (δ*d i) ≤ w ∧ w ≤ w/successMass (n i) (d i) := by sorry
 
+/-- Threshold for the likelihood of an individual graph after restarting. -/
+def tolerance (n d : ℕ) : ℝ := Real.sqrt (variation n d) + 1/((n:ℝ)+1)
+
+/-- The graphs whose relative error exceeds the tolerance. -/
+def exceptional (n d : ℕ) : Finset (Finset (Fin n × Fin n)) :=
+  (targets n d).filter (fun G => tolerance n d < |likelihood n d true G - 1|)
+
+theorem samplerProbability (n d : ℕ) (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    let a := draw G (n*d/2) ∅ (fun _ => (univ : Finset (Fin d)))
+    let s := successMass n d
+    a = finish G G ∧ 0 < s ∧ s ≤ 1 ∧ HasSum (fun k : ℕ => (1-s)^k * a) (finish G G / s) := by sorry
+
+theorem exactMatching (n m : ℕ) (he : n = 2*m) :
+    successMass n 1 = 1 ∧ ∀ G ∈ targets n 1, ((targets n 1).card:ℝ)*finish G G = 1 := by sorry
+
+theorem finitePairFloor (n d : ℕ) (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d)
+    (hd : 2 ≤ d) (hn : 0 < n)
+    (hs : 200*((d:ℝ)-1)^2 * harmonicTail G.card 0 ≤ G.card) :
+    pairFloor G.card d n ≤ finish G G := by sorry
+
+theorem relativeEvents (n d : ℕ) (ε : ℝ) :
+    (∀ G ∈ targets n d, |likelihood n d true G - 1| ≤ ε) ↔
+    ∀ B ⊆ targets n d, B.Nonempty →
+      |(∑ G ∈ B, finish G G) / successMass n d /
+        (B.card / ((targets n d).card:ℝ)) - 1| ≤ ε := by sorry
+
+theorem exceptionalBound (n d : ℕ) (ht : (targets n d).Nonempty) :
+    let N := ((targets n d).card:ℝ)
+    let B := exceptional n d
+    let h := tolerance n d
+    (B.card:ℝ)/N ≤ 2*h ∧
+      (∑ G ∈ B, finish G G)/successMass n d ≤ 2*h+variation n d ∧
+      ∀ G ∈ targets n d, G ∉ B → |likelihood n d true G - 1| ≤ h := by sorry
+
+theorem typicalRatios (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hs : Tendsto (fun i => (d i:ℝ)^3/(n i:ℝ)^2) atTop (𝓝 0))
+    (hw : regularEnumeration n d m) :
+    Tendsto (fun i => tolerance (n i) (d i)) atTop (𝓝 0) ∧
+    Tendsto (fun i => ((exceptional (n i) (d i)).card:ℝ) /
+      ((targets (n i) (d i)).card:ℝ)) atTop (𝓝 0) ∧
+    Tendsto (fun i => (∑ G ∈ exceptional (n i) (d i), finish G G) /
+      successMass (n i) (d i)) atTop (𝓝 0) := by sorry
+
 end RegularOrders
