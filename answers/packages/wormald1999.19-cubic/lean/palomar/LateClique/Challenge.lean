@@ -305,6 +305,39 @@ def costScale (d n : ℕ) : ℝ := n * (Real.log n)^(d-1)
 end LateClique
 -- END COMPONENT LAW DEFINITIONS
 
+-- BEGIN DISCONNECTION DEFINITIONS
+namespace LateClique
+
+def onePiece {V : Type} [Fintype V] (G : Graph V) (U : Finset V) : Prop :=
+  U.Nonempty ∧ ∀ S : Finset V, S.Nonempty → S ⊂ U →
+    ∃ x ∈ S, ∃ y ∈ U, y ∉ S ∧ G x y
+
+def leadingShape {V : Type} [Fintype V] (d k : ℕ) (G : Graph V) : Prop :=
+  disconnected G ∧ ∃ S : Finset V, #S = k ∧ smallFinish d S G ∧ onePiece G Sᶜ
+
+def raw (n d : ℕ) : ℝ := process (V := Fin n) d disconnected
+
+def rareRegularShape (n d : ℕ) : ℝ :=
+  process (V := Fin n) d (fun G => regular d G ∧ leadingShape d (d+1) G) / joint n d
+
+def minimumSize (n d : ℕ) : ℕ := if Even (d*(n-1)) then 1 else 2
+
+def rareShape (n d : ℕ) : ℝ :=
+  process (V := Fin n) d (leadingShape d (minimumSize n d)) / raw n d
+
+def regularConstant (d : ℕ) (L : ℝ) : ℝ :=
+  (((2:ℕ)*(d-1).factorial:ℕ):ℝ)^(d+1) * L / (d+1).factorial
+
+def smallConstant (d k : ℕ) : ℝ :=
+  ((d-1).factorial:ℝ)^k * (∏ i ∈ range k, ((2*i+1:ℕ):ℝ)) / k.factorial
+
+def emptyCut {V : Type} [Fintype V] (η : ℝ) (G : Graph V) : Prop :=
+  ∃ S : Finset V, η * Fintype.card V ≤ #S ∧
+    η * Fintype.card V ≤ #Sᶜ ∧ separated G S
+
+end LateClique
+-- END DISCONNECTION DEFINITIONS
+
 open LateClique
 open scoped Classical
 
@@ -478,5 +511,21 @@ theorem tinyLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (hkd : k ≤ d) :
     Filter.Tendsto (fun m : ℕ => costScale d (m+k)^k *
       process d (smallFinish d (leftSide k m))) (evenOrders d)
       (nhds (((d-1).factorial:ℝ)^k * ∏ i ∈ range k, ((2*i+1:ℕ):ℝ))) := by sorry
+
+theorem macroscopic (d : ℕ) (hd : 3 ≤ d) (η : ℝ) (hη : 0 < η) :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in Filter.atTop,
+      process (V := Fin n) d (emptyCut η) ≤ Real.exp (-c*n) := by sorry
+
+theorem disconnectionLaw (d : ℕ) (hd : 3 ≤ d) :
+    ∃ L : ℝ, Filter.Tendsto (fun j : ℕ =>
+      (j:ℝ)^(d+1) * tailProb (fullSet (d+1)) (fullSet (d+1)) j)
+        Filter.atTop (nhds L) ∧
+      ((d-1).factorial:ℝ)^(d+1) < regularConstant d L ∧
+      Filter.Tendsto (fun n => conditional n d * (Real.log n)^(d^2-1))
+        (evenOrders d) (nhds (regularConstant d L)) ∧
+      Filter.Tendsto (fun n => rareRegularShape n d) (evenOrders d) (nhds 1) ∧
+      Filter.Tendsto (fun n => raw n d * (Real.log n)^(minimumSize n d * (d-1)) /
+        smallConstant d (minimumSize n d)) Filter.atTop (nhds 1) ∧
+      Filter.Tendsto (fun n => rareShape n d) Filter.atTop (nhds 1) := by sorry
 
 end LateCliqueChallenge
