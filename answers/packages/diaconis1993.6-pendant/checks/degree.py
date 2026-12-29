@@ -1,0 +1,110 @@
+"""Exact checks of the discrete weighted exclusion inequalities with Python 3."""
+
+from fractions import Fraction as Q
+from itertools import combinations
+from math import comb, isqrt
+
+
+def operators(d, edges, r):
+    """Degree masses and unnormalized Dirichlet matrix from particle proposals."""
+    states = [frozenset(x) for x in combinations(range(len(d)), r)]
+    index = {a: i for i, a in enumerate(states)}
+    w = [sum(d[i] for i in a) for a in states]
+    L = []
+    for i, a in enumerate(states):
+        row = [0] * len(states)
+        for x, y in edges:
+            if (x in a) != (y in a):
+                row[i] += 1
+                row[index[a ^ {x, y}]] -= 1
+        assert 0 <= row[i] <= w[i] and sum(row) == 0
+        L.append(row)
+    assert L == list(map(list, zip(*L)))
+    return L, w, states
+
+
+def above(op, x):
+    """Test gap > x by anchoring the last value at zero and testing definiteness."""
+    L, w, _ = op
+    total = sum(w)
+    n = len(w) - 1
+    a = [[x.denominator * total * L[i][j] - x.numerator *
+          (int(i == j) * total - w[j]) * w[i] for j in range(n)] for i in range(n)]
+    # Fraction-free elimination. Pivots are the successive leading minors.
+    last = 1
+    for k in range(n):
+        pivot = a[k][k]
+        if pivot <= 0:
+            return False
+        for i in range(k + 1, n):
+            for j in range(k + 1, n):
+                q, rem = divmod(pivot * a[i][j] - a[i][k] * a[k][j], last)
+                assert rem == 0
+                a[i][j] = q
+        last = pivot
+    return True
+
+
+def bracket(op):
+    low, high = Q(0), Q(2)
+    for _ in range(22):
+        mid = (low + high) / 2
+        if above(op, mid):
+            low = mid
+        else:
+            high = mid
+    return low, high
+
+
+def root_floor(x):
+    scale = 10**6
+    return Q(isqrt(int(x * scale**2)), scale)
+
+
+def test_graph(n, edges):
+    d = [sum(i in e for e in edges) for i in range(n)]
+    if min(d) == 0:
+        return
+    walk = operators(d, edges, 1)
+    if not above(walk, Q(0)):
+        return
+    low, high = bracket(walk)
+    s, b = min(d), Q(sum(d), n)
+    u = root_floor(s * sum(Q(1, di) for di in d) / n)
+    for r in range(2, n):
+        op = operators(d, edges, r)
+        assert above(op, low * s / max(op[1]))
+        # Use an upper bound on the walk gap and round the denominator down.
+        assert above(op, high * s / (b * (root_floor(r) + u)**2))
+
+
+def attachment(m, s):
+    edges = list(combinations(range(m), 2)) + [(i, m) for i in range(s)]
+    d = [m - 1 + int(i < s) for i in range(m)] + [s]
+    walk = operators(d, edges, 1)
+    t = isqrt(m)
+    assert above(walk, Q(t, t + 2))
+    for r in range(2, m + 1):
+        op = operators(d, edges, r)
+        L, w, states = op
+        k = r - 1
+        x = [int(m in a) for a in states]
+        energy = sum(x[i] * x[j] * v for i, row in enumerate(L) for j, v in enumerate(row))
+        mass = sum(a * b for a, b in zip(x, w))
+        var = Q(mass * (sum(w) - mass), sum(w))
+        assert energy == s * comb(m - 1, k)
+        assert var >= (m - 1) * k * comb(m - 1, k)
+        assert not above(op, energy / var)
+        assert energy / var <= Q(s, k * (m - 1))
+
+
+if __name__ == "__main__":
+    for n in range(2, 6):
+        pairs = list(combinations(range(n), 2))
+        for size in range(n - 1, len(pairs) + 1):
+            for edges in combinations(pairs, size):
+                test_graph(n, edges)
+    for m in range(2, 8):
+        for s in range(1, m + 1):
+            attachment(m, s)
+    print("Exact comparisons, occupation costs and single-vacancy checks passed.")
