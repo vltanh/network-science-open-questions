@@ -1,0 +1,300 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\D}{\mathbin{\triangle}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bad}{\mathcal B}
+\title[Sampled flows at small bisection width]{Sampled terminal flows in regular graphs of small bisection width}
+\subjclass[2020]{Primary 05C85. Secondary 05C21, 05C80}
+\keywords{Bisection, network flow, random regular graph, blocking flow}
+\date{}
+\begin{document}
+\begin{abstract}
+For fixed $d\ge3$ let a simple labelled $d$-regular graph on $2n$ vertices have uniform law conditional on minimum bisection width $b=o(n^{1-1/\lceil d/2\rceil})$. A sampled upper-bound procedure using random terminal balls and exact minimum cuts recovers the minimum bisection with high probability in expected time $O_d(n\log(2+b))$. The width is unknown. A linear preliminary scan sets the scale. At small widths the shortest augmentations lie in a narrow interval of lengths. At larger widths expansion in both residual directions controls the number of blocking flows. Opposite terminal balls as printed by Bui et al.\ can overlap with high probability. The procedure splits overlaps by distance and uses the printed contractions on disjoint balls.
+\end{abstract}
+\maketitle
+
+\section{Which running time?}
+
+A bisection of a graph on $2n$ vertices is a split into equal halves. Its size counts edges crossing the split, and the width $b$ is the minimum size. Bui, Chaudhuri, Leighton and Sipser \cite[Section~3.3, pp.~186--187]{B} ask if finding an upper bound by sampled terminal cuts can take expected time $O(n\log b)$. Their Algorithm~2 on pp.~183--184 specifies full balls, a dyadic scale sweep, votes over all pairs and a verification phase. Section~3.3 considers sampling, and omits verification for the expected upper-bound question. It does not prescribe a stopping rule for that sample.
+
+\begin{main}
+Fix $d\ge3$, put $r=\lceil d/2\rceil$ and take
+\[
+                     b=o(n^{1-1/r}).
+\]
+For a uniform labelled simple $d$-regular graph of order $2n$ conditional on width $b$, the sampled procedure below returns a minimum bisection with probability tending to one. Its expected time, over both the input and internal randomness, is $O_d(n\log(2+b))$ on adjacency lists with word operations on $O_d(\log n)$ bits. No width is supplied.
+
+If also $b/n^{2/3}\to\infty$, then at any fixed scale $q=\Theta(b)$, full balls about uniformly sampled opposite seeds intersect with probability tending to one. This regime exists for $r\ge4$.
+\end{main}
+
+Here and below take sequences for which the width class is nonempty. Overlap prevents the two full contractions from defining separate terminals. The second assertion is a barrier to the literal prescription. The first uses a distance rule precisely when the balls intersect. It replaces the scale sweep by an estimate and takes a stopped sample of independent uniform pairs. All sampled flows, including those for same-side seeds, are computed on successful runs. The result concerns upper bounds only. It gives neither the cost for all pairs and verification nor a bound of $O(n/(b-i))$ for each individual augmentation. The key is to charge searches in phases.
+
+\section{Procedure}
+
+Use the following operations. Constants of the scale scan are specified in Section~4. The sign of a cut means a choice of one of its sides. For a vertex set $Y$ let $\cut(Y)$ count the edges with exactly one endpoint in $Y$.
+
+\begin{enumerate}
+\item Start breadth-first search at a uniform vertex. If its component has size $n$, output this zero cut. If smaller, abstain. Otherwise take the first $n$ vertices. The scale scan from this set returns a set $Y$, of cut size $k$. Balance it arbitrarily to obtain an estimate $A_0$ used only for sample stopping. Choose the least power of two
+\[
+                          q\ge 100d(k+1).
+\]
+Abstain if $q>n^{1-1/r}$.
+\item Draw independent uniform ordered pairs of distinct vertices. In batches of twelve, stop at the first sample size $12j$ with $j\ge r$ at which at least $4j$ pairs have opposite $A_0$-labels. If the condition has not held by $j=n$, abstain. For each pair use radius $R=\lfloor\log_{d-1}q\rfloor$. Keep both full balls if disjoint. Otherwise give each vertex of their union to the closer seed, breaking ties in favour of the first. This is simultaneous breadth-first search. Contract the two resulting sets $S,T$ separately, retaining every unit edge between distinct contracted vertices.
+\item Compute a minimum cut for each pair by Dinitz's blocking-flow method \cite{D}. Cap each call at $C_d\log(2n)$ phases, abstaining if more are required. Count votes on the original edges of the cuts. Return the split if the edges receiving at least $3j$ votes are precisely the crossing edges of a split into two connected halves. Otherwise abstain.
+\end{enumerate}
+
+The quarter threshold is the sample proportion suggested by $n^2/2$ votes among $\binom{2n}2$ pairs in \cite{B}. The distinction of order $1/n$ in that proportion is immaterial here. The cut check uses connected components after deleting the proposed crossing edges. The success assertion does not supply a lower-bound certificate. A fixed fallback bisection on abstention also gives the same probabilistic guarantee.
+
+\section{Planted estimates and conditioning}
+
+Take the ordered planted split $A,\bar A$ and the port model of \cite[Section~2.1]{B}. Each vertex has $d$ distinct ports. Mark $b$ ports uniformly in each half, independently, match marked ports across uniformly, and pair the remaining ports uniformly within each half. Necessarily $dn-b$ is even. We give quantitative transfer estimates because multiplying a runtime cap by an unspecified $o(1)$ failure probability could lose a logarithm at bounded $b$.
+
+\subsection*{Expansion with marked incidences}
+Consider one core of $N=n-O(b+1)$ vertices with $d$ ports each, $m=O(b+1)$ uniformly marked ports and a uniform internal pairing of the unmarked ports. For $U$ of size $s$ write $t(U)$ for its mark count, $e(U)$ for its internal edge count and $\partial U$ for the number of internal edges leaving $U$. With probability $1-o(1)$ the core is either nonsimple or satisfies
+\begin{equation}\label{eq:margin}
+ \partial U-t(U)=ds-2e(U)-2t(U)\ge a s
+               \qquad(1\le s\le N/2)
+\end{equation}
+for a constant $a=a_d>0$. Up to size $\eta n$ for some fixed $\eta>0$, one can take $a=1/10$ on simple cores. All failure probabilities in this subsection are $O(n^{-c})$ for some $c=c_d>0$ when $b\le n^{1/100}$. Constants may depend on fixed factors in the size bounds.
+
+Here are the estimates. For $s\le\eta n$, the probability of any $s$-set with more than $201s/200$ internal edges is bounded by
+\[
+ \binom Ns (ds)^{2l}(C/n)^l/l!\le[C'(s/n)^{1/200}]^s,
+ \qquad l=\lceil201s/200\rceil .
+\]
+Indeed $l$ specified disjoint pairs cost at most $(C/n)^l$. Summation gives polynomial decay by splitting at $\sqrt n$ and taking $\eta$ small. The same density bound holds on the full graph including crossing edges. For $u$ specified cross pairs among the $l$, the marks cost at most $(b/(dn))^{2u}$, and the matches at most $(\mathrm e/b)^u$ by the geometric mean of the largest $u$ factors of $b!$. The remaining pairs cost at most $(C/n)^{l-u}$. Infeasible prescriptions have probability zero.
+
+For $\eta n\le s\le N/2$, the internal boundary exceeds $\gamma s$ simultaneously except with exponentially small probability for some fixed $\gamma>0$. Conditional on marks put $P=dN-m$ and $x=ds-t(U)$. For exactly $h$ leaving edges the pairing probability is
+\[
+ \binom xh\binom{P-x}h h!\frac{(x-h-1)!!(P-x-h-1)!!}{(P-1)!!}
+\]
+when the parities allow, with $(-1)!!=1$. At $s/N\to z\in[\eta,1/2]$ and $h/N\to0$, Stirling's formula gives logarithm divided by $N$ tending to $-dH(z)/2$, with $H(z)=-z\log z-(1-z)\log(1-z)$. Counting the sets adds $H(z)$, leaving a negative rate since $d>2$. Continuity of the factorial rate using $0\log0=0$ and compactness give the assertion for small enough $\gamma$. In particular the bound is uniform in the mark positions. Take $a=\min(1/10,\gamma/2)$ since $m=o(n)$.
+
+With probability $1-O(n(m/n)^r)$ every internal ball of radius four contains at most $r-1$ marks. Indeed a violation has a witness tree on a bounded number $u$ of vertices, with $r$ distinct marked ports among them. Its possible embeddings and probabilities cost at most $C n^u (C m/n)^r(C/n)^{u-1}$ for each pattern. This covers repeated marks at a single vertex as well.
+
+\begin{lemma}\label{lem:cubic}
+If $s\ge0$, $200e\le201s$ and $3t\le s$, then $s\le10(3s-2e-2t)$.
+\end{lemma}
+\begin{proof}
+Substitute $2e\le201s/100$ and $2t\le2s/3$.
+\end{proof}
+\begin{lemma}\label{lem:higher}
+For integer $d\ge4$, $s\ge0$, $200e\le201s$ and $2t\le(r-1)s$, one has $s\le10(ds-2e-2t)$.
+\end{lemma}
+\begin{proof}
+Use $r-1\le d-3$ and substitute the upper bounds.
+\end{proof}
+
+For small $U$ work componentwise on simple outcomes. Singletons have at most $r-1$ marks. For $d=3$ a connected pair has at most one mark. In larger cubic components, the balls of radius two within the component about the marked vertices are disjoint, each containing at least three vertices. Apply Lemma~\ref{lem:cubic}. For $d\ge4$ and nonsingleton components, summing radius-one mark counts counts each mark at least twice. Apply Lemma~\ref{lem:higher}. This proves \eqref{eq:margin} on simple outcomes. In what follows, failure of a property required only on simple outcomes always means a simple outcome violating the property.
+
+\subsection*{Uniform width law}
+Apply \eqref{eq:margin} to each planted half with marks at crossing ports. Any split differing from $A$ by sets of size at most $n/2$ in each half, even without balance, has cut at least $b$ plus the sum of the two margins. Indeed all newly cut internal edges count, and at most the incident marks can be saved. Orient any other bisection to meet these size bounds. Thus the minimum is unique up to reversal on simple outcomes satisfying the margin estimates.
+
+The planted probability of simplicity is bounded below by a positive constant. Conditional on marks, ordinary degrees in each half are at most $d$ and all but $o(n)$ equal $d$. For clarity, the expected counts of loops and unordered pairs of parallel edges tend to $(d-1)/2$ and $(d-1)^2/4$. Choose the involved ports in their cyclic order, divide by $2l$ for length $l=1,2$, and prescribe the pairs. Joint factorial moments of fixed order tend to the corresponding products, since overlapping distinct cycles have more edges than vertices and thus contribute $O(1/n)$. Truncated inclusion-exclusion at even and odd orders gives the positive limiting probability of no such cycles, uniformly in the mark allocation. Cross duplications have expected count $O(b^2/n^2)$ by exposing pairs of cross edges and asking for common vertices at both ends. Hence simple outcomes with a unique planted optimum have probability bounded below.
+
+Each simple graph with a given ordered split of size $b$ has exactly $(d!)^{2n}$ port realizations. On graphs with unique minimum, counting both orientations therefore gives a common multiplicity. Every simple graph of width $b$ with nonunique minimum has at least that multiplicity, and its planted outcomes at that width fail the margin event. Consequently a planted failure bound on simple outcomes transfers to the width law up to a constant factor plus the analogous margin failure bound. This applies to independent algorithm coins as well. In particular polynomial failure estimates transfer for $b\le n^{1/100}$.
+
+\section{A linear scale scan}
+
+Write $\lambda=d-1$, $D=\log_\lambda n$. We first record an elementary search estimate for the internal pairing of a core. With uniform starting vertices, the distance between two vertices of the same core is at most $(1+\beta)D$ except with polynomially small probability for any fixed $0<\beta<1/2$. We need some details also for searches starting at specific ports.
+
+Grow breadth-first trees from one or two distinct vertices to depth $h$, with $\lambda^h=o(n)$. Given mark locations suppose each root has at least $d-1$ ordinary ports. As long as the trees have not met, a new pairing has conditional probability at most $C(m+\lambda^h)/n$ to hit an already seen vertex or a vertex with a mark. Count a collision as losing both branches and a marked arrival as losing the whole potential branch. In breadth-first order, a collision at level $i$ can consume a second pending port only at the same or a later level. At most $C\lambda^i$ attempts are made from level $i$, and a spoiled attempt loses at most $C\lambda^{h-i}$ prospective final ports. Thus the expected missing fraction, counting loss only until contact, is $O(h(m+\lambda^h)/n)$. In the absence of contact, each final frontier has at least $c\lambda^h$ unmatched ports except with this probability by Markov's inequality. Exposing one frontier then fails to hit the other with probability at most $\exp(-c'\lambda^{2h}/n)$, since even internal pairings permit at least half as many exposures. A uniform root has a mark with probability at most $m/N$. Taking $h=\lfloor(1+\beta/2)D/2\rfloor$ proves the stated estimate. For one tree the frontier estimate implies at least $\lambda^h/2$ distinct vertices at depth $h$ with the same error order, by counting lost child slots relative to the tree with $d-1$ initial ports.
+
+Take $\beta=1/(4r)$. For a uniform start, all but $o(n)$ vertices of its true half are reached internally within $(1+\beta)D$ steps, with polynomial failure by the distance bound and Markov's inequality. The number reached in the other half within this radius has expectation at most $C b D n^\beta=o(n)$ at a polynomial relative rate. Indeed for a fixed crossing edge and length $i$, at most $C i\lambda^{i-1}$ oriented nonbacktracking paths use it, counted over all starts by extending on both sides. Sum over lengths and edges, then divide by the number of starts. Thus the first $n$ vertices have $o(n)$ errors up to orientation except with polynomially small probability. The same conclusion holds if the search stops after exhausting exactly a half. On the margin event both halves are connected.
+
+\subsection*{The scan}
+Put $K=200$, $J=dK$ and $\delta=1/(100 d^2(d+1)J^2)$. While the current set $Y$ has positive cut $k$, scan its boundary to get a maximal family of connected sets of size at most $J$ with positive gain upon flipping all their labels. Require the selected sets to be disjoint and pairwise nonadjacent. Each improving set touches a cut edge, so enumerate from boundary endpoints and skip sets conflicting with an earlier choice. If the sum of the selected gains is below $\delta k$, stop without moving. Otherwise flip the whole family and repeat. The gains add. At zero cut stop as well.
+
+\begin{lemma}\label{lem:local}
+If $s\ge0$, $200x\le3s$, $s\le10g$ and $g-2x\le k'$, then $s\le20k'$.
+\end{lemma}
+\begin{proof}
+Substitute $g\ge s/10$ and $2x\le3s/100$.
+\end{proof}
+\begin{lemma}\label{lem:geometric}
+If $k_{i+1}\le(1-\delta)k_i$, then $\delta\sum_{i<l}k_i+k_l\le k_0$.
+\end{lemma}
+\begin{proof}
+Start with equality at $l=0$ and add the next inequality.
+\end{proof}
+
+Each pass takes $O_d(k)$ time with a linked boundary list and local flags cleared only where set. A fixed-degree ball of radius $J$ has bounded size. Update the boundary list only at flipped vertices. The total is linear by Lemma~\ref{lem:geometric}, including the final scan. Each selected move decreases cut by at least one and changes at most $J$ vertices. Thus from an $o(n)$-error start, with initial cost at most $b+o(n)$, all intermediate error counts remain $o(n)$.
+
+Let $E_0=Y\D A$ up to orientation and $s=|E_0|$. The small-set margins give $g=\cut(Y)-b\ge s/10$. Split the induced error graph into connected pieces of size at most $J$. Keep components of order less than $K$ intact. In each larger component take a rooted spanning tree and repeatedly remove the descendants including the root of a deepest remaining subtree of size at least $K$, leaving the small remainder as a piece. Such a removed subtree has size at most $1+d(K-1)\le J$. In a component of order $v$ at most $v/K$ tree edges and at most $v/200+1$ other edges run between pieces, using the full-graph small-set bound. Summing gives at most $3s/200$ interpiece edges. Flipping each piece individually and adding the gains loses at most twice that number compared with correcting everything, by considering both ends of each such edge. Lemma~\ref{lem:local} gives positive gains of total at least $s/20$.
+
+Each gain is at most $dJ$, and each selected set blocks at most $(d+1)J$ of these disjoint pieces. If $k>2b$, then $s\ge(k-b)/d>k/(2d)$. Maximality thus guarantees a selected gain of at least $\delta k$. At the end
+\[
+                  b\le k\le2b,\qquad |Y\D A|=O_d(b).
+\]
+Balancing changes at most $|Y\D A|$ labels. Thus $A_0$ has $O_d(b)$ errors and there are only a bounded number of possible dyadic scales on the good event. All failure bounds in this conclusion are polynomial for $b\le n^{1/100}$.
+
+The same argument gives a separate linear-time recovery method. Continue with individual improving connected moves of size at most $J$ until none exist. Maintain a queue of possible roots, initially all vertices, and after each move recheck all vertices within distance $J+1$ of it. Every gain is integral and strictly positive, so the total work is linear. The positive-gain argument forces $s=0$ at termination on the good event. The sampled procedure uses only the scale scan, which can stop before exactness.
+
+\section{The exterior of a sampled pair}
+
+For now fix one of the deterministic dyadic scales arising from $b\le k\le2b$, and a uniform random pair, with $b\ge1$. We do not condition on the scan having chosen this scale. Each ball has size $O_d(q)$, and its internal search in the seed's own half finds at least $\lambda^R/2\ge q/(2\lambda)$ vertices with high probability by the preceding frontier bound. The expected number of vertices in a ball from the wrong half is at most $C b R q/n=o(b)$ by the path count. A given vertex belongs to a uniform ball with probability $O_d(q/n)$ by reversing distances. Hence the expected number of crossing incidences touched by a ball is $O_d(bq/n)=o(b)$. With probability tending to one all these exceptional counts are $o(b)$. In particular they vanish with high probability when $b$ stays bounded.
+
+Reveal the simultaneous search and then all remaining pairs at the assigned vertices. No port at an exterior vertex was exposed during the search, since only levels strictly below $R$ needed to be explored. On each side call the exterior vertices a core. Mark every exterior port going to a terminal or the other core. Conditional on the search record, the core memberships and counts of each type of contact, with exterior port identities left unrecorded, the marked positions are uniform in each core and the ordinary internal matchings are uniform given the positions. This follows by permuting all as yet unseen ports in a core, which preserves the planted construction and the record. Indeed after revealing the actual external pairs the internal matchings are independent uniform pairings. There are $O_d(b+q)$ marks in each core. Apply \eqref{eq:margin} to them.
+
+\begin{lemma}\label{lem:core}
+If changing a cut saves $c$ edges internally and loses at most $m<c$ elsewhere, its new cost is strictly smaller.
+\end{lemma}
+\begin{proof}
+The difference is at most $m-c<0$.
+\end{proof}
+
+A minimum terminal cut labels each core constantly. Otherwise change a minority (either side in a tie) to the other label within that core. The internal savings exceed all marked incidences of the changed set by \eqref{eq:margin}, contradicting Lemma~\ref{lem:core}.
+
+If seed origins are opposite, the assigned part of each terminal in its own half contains at least $q/(2\lambda)-o(b)$ vertices. The other seed could have taken only $o(b)$ of them. By the original small-set margin, the number of edges from this part to its own exterior core is at least $q/(20\lambda)-o(b)$, subtracting at most $d$ edges per wrongly assigned vertex of the other terminal. The true split adjusted to meet the terminals costs at most $b+o(b)$. Since $q\ge100d(b+1)$, each core thus takes its corresponding terminal label.
+
+If both seeds originate on the same side, the far core has $o(b)$ terminal contacts, by the bounds on wrong-half vertices and touched crossing incidences. At least $b-o(b)$ edges still run between the two cores. The far core must take the label of the near one, since otherwise changing it saves more than it loses. In particular, away from the terminal vertices the cut votes exactly for the true crossing edges in an opposite-side trial and for no edges in a same-side trial. This conclusion holds for every choice of minimum cut. The algorithm does not need the core labels.
+
+\subsection*{Why the intersection rule matters}
+For a uniform opposite pair the full balls intersect only if a path of length at most $2R$ uses a crossing edge. Counting paths as before, this has probability $O_d(bR q^2/n^2)$, so in particular it tends to zero for opposite seeds if $b^3\log(2+b)=o(n^2)$ and $q=\Theta(b+1)$. For arbitrary seeds the simpler bound $O_d(q^2/n)$ follows by fixing the first seed.
+
+Conversely let $b/n^{2/3}\to\infty$ and $q=\Theta(b)$ in the range of the main result. Expose the internal balls of radius $R-1$ on opposite sides before matching the crossing ports. Each ball has at least $c q$ vertices with high probability. In each half all but $o(b)$ marked ports are at vertices with exactly one mark with high probability, since the expected number of pairs at a common vertex is $O_d(b^2/n)$. Conditional on these mark positions, sample the successive new vertices of the internal search. Each new vertex is selected in proportion to its unmarked degree among unseen vertices, by uniform pairing. Until $c' bq/n$ singly marked vertices have been found, the conditional chance of another at each new discovery is at least $c'' b/n$. Use a small enough $c'>0$ and the binomial lower tail bound for the first $\lfloor c q\rfloor-1$ discoveries. If a search ends early the sequence may be filled out by weighted draws among unseen vertices, and early termination is counted separately. Hence with high probability both balls contain at least $c' bq/n$ marked ports. The chance the uniform cross matching misses between these sets is at most
+\[
+                           \exp(-{c'}^2 b q^2/n^2)=o(1).
+\]
+A matched edge puts the seeds within distance $2R-1$. The full balls intersect. Transfer to width conditioning follows from Section~3. Thus even opposite seeds can give an infeasible pair of full terminals. The ordered distance rule changes no disjoint pair.
+
+\section{Blocking flows}
+
+Keep unit edges distinct, including parallel edges created by contraction. On an undirected edge the net flow in a chosen direction is $f\in[-1,1]$, with reverse value $-f$. Residual capacity in that direction is $1-f$. Start at zero and use integral flows throughout.
+
+\begin{lemma}\label{lem:sum}
+For a finite edge set $C$ the sum of residual capacities is $|C|-\sum_{e\in C} f_e$.
+\end{lemma}
+\begin{proof}
+Distribute the sum of differences.
+\end{proof}
+\begin{lemma}\label{lem:count}
+When $-1\le f_e\le1$, the sum of residual capacities is at most twice the number of edges with $f_e<1$.
+\end{lemma}
+\begin{proof}
+Each such edge contributes at most two and every other edge zero.
+\end{proof}
+\begin{theorem}\label{thm:growth}
+Let $C$ be a finite set with $-1\le f_e\le1$ for $e\in C$. If $\sum_{e\in C}f_e\le m$ and $m+g\le |C|$, then at least $g/2$ edges have $f_e<1$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:sum} gives a lower bound $g$ on the sum of residual capacities. Apply Lemma~\ref{lem:count}.
+\end{proof}
+
+For any $U$ in an exterior core of size at most half that core, let $C$ be its internal boundary, directed outward. Conservation bounds the absolute net flow on $C$ by $t(U)$. Theorem~\ref{thm:growth} and \eqref{eq:margin} give at least $a|U|/2$ available edges in each direction. Internal forward and reverse searches grow by a factor at least $1+a/(2d)$ until exceeding half the core. Thus each core has directed residual diameter at most $2\lceil\log(2n)/\log(1+a/(2d))\rceil+2$ at \emph{every} feasible integral flow. Any residual source-to-sink path can be shortened to use at most one segment in each core. If the first and last interior vertices are in the same core, connect them there. Otherwise keep a crossing of the path in the needed direction and connect inside the respective cores. A direct terminal edge needs no segments. This proves the logarithmic path bound with an explicit phase cap, for example $C_d=20+10/\log(1+a/(2d))$. The expansion proof allows any sufficiently small fixed $\gamma$ in Section~3, obtainable from the displayed factorial rate.
+
+A phase builds shortest-path levels by breadth-first search, then sends a blocking flow along level-increasing arcs by depth-first search with current-edge pointers \cite[Section~2]{BFW}. After an augmentation newly available reverse arcs decrease the old level. A path no longer than the old shortest length would still have to use level-increasing arcs throughout, impossible after blocking. Hence the shortest length increases strictly. Each phase takes $O_d(n)$ time. Failed arcs are skipped permanently within the phase and successful traversals consume residual capacity at most two per edge in the level direction. If no path exists, the reachable set gives a minimum cut.
+
+\begin{lemma}\label{lem:phases}
+For strictly increasing integer lengths $a_0,\ldots,a_k$ with $l\le a_0$ and $a_k\le u$, one has $k+l\le u$.
+\end{lemma}
+\begin{proof}
+Each increment is at least one. Sum, or induct on $k$.
+\end{proof}
+
+This already gives $O_d(n\log(2+b))$ time per capped call for $b>n^{1/100}$. Smaller widths require a sharper argument to exclude many short phases.
+
+\section{A narrow interval for small widths}
+
+Assume $1\le b\le n^{1/100}$ and $q=\Theta_d(b+1)$ as above. The following estimates are for a fixed candidate scale and independent uniform seeds. Except with polynomially small probability, both terminals stay in their own halves, are disjoint and avoid all crossing incidences, with no direct terminal edge. Indeed apply the path counts of Section~5 and the bound $O_d(q^2/n)$ for seed distance at most $2R+1$. No exterior vertex has more than one marked port except with probability $O_d((b+q)^2/n)$ by uniform positions. Call the resulting marked vertices \emph{roots} in each core. Their internal degrees are $d-1$ and every other internal degree is $d$. In this section distances between roots always mean internal distances in the same core.
+
+\subsection*{Distances}
+For two specified distinct roots, conditional on the mark positions and external pairs, the expected number of simple internal paths of length $l\le 2D$ between them is at most $C\lambda^l/n$. Indeed there are at most $N^{l-1}$ choices of internal vertices, $d^2[d(d-1)]^{l-1}$ choices of ports, and the prescribed pairs cost at most $(dN-m-2l)^{-l}$. The relative correction to using $(dN)^{-l}$ is bounded since $m=O(n^{1/100})$. This proves the lower tail at distance $D-w$ by summing. For the upper tail, grow the searches of Section~4 to $h=\lfloor(D+w-1)/2\rfloor$. At $0\le w\le D/20$ the frontier failure bound is $O(n^{-0.4})$, and the bridge failure probability is at most $\exp(-c\lambda^w)$. Consequently if $W$ is the largest absolute deviation from $D$ over distinct internal root pairs, taking zero for an empty list and infinity for any disconnected pair, then
+\begin{equation}\label{eq:tail}
+ \PP(W>w)\le C_d(b+1)^2
+       \big(\lambda^{-w}+\exp(-c\lambda^w)+n^{-0.4}\big)
+                         \qquad(0\le w\le D/20).
+\end{equation}
+In particular $W>D/20$ has polynomially small probability and $\EE[\min(W,D/20)]=O_d(\log(2+b))$ by integrating the smaller of one and the bound. The estimates are conditional on the indicated good exterior records only, without conditioning on any expansion property of the internal matchings.
+
+\subsection*{Intersections}
+Except with polynomially small probability, simple paths of length at most $6D/5$ joining disjoint pairs of distinct roots in a core are vertex disjoint. First exclude such a path through a third root. For specified distinct roots, prescribing the third at one internal position costs a further factor $O(1/n)$ in the preceding expectation. Summing lengths and positions gives $O(D^2 n^{-0.8})$ per triple. For specified disjoint pairs, expose a potential first path by prescribing its port pairs. A second path meeting it must have disjoint arms from its endpoints to the first and last contacts, with combined length at most $6D/5$. These contacts may coincide. Apart from the contacts the arms avoid the first path. Summing over contact vertices and positive lengths costs at most $O(D^4)$ choices. Conditional on the first path, the same path count for both arms gives at most $C\lambda^{6D/5}/n^2$ per choice. Only $O(D)$ additional port pairs were fixed, and using the same contact twice can only restrict its port choices. Multiply by $O(n^{0.2})$ for the expected number of first paths. The result $O(D^4 n^{-0.6})$ still has polynomial decay after summing over $O_d((b+1)^4)$ root choices.
+
+\subsection*{Shortest augmentations}
+Work on the good events just established. Every simple terminal path starts and ends with a terminal edge. Between these it alternates internal segments and crossing edges. The roots of every segment are distinct, since each root has just one external edge and a simple path cannot backtrack.
+
+\begin{lemma}\label{lem:detour}
+For $D>0$, $20W\le D$ and $x,y,z\ge D-W$,
+$2(D+W)<x+y+z$.
+\end{lemma}
+\begin{proof}
+Subtract the left side from $3(D-W)$ and use $D-5W>0$.
+\end{proof}
+\begin{lemma}\label{lem:segment}
+If $20W\le D$, $x\ge D-W$ and $x+y\le2(D+W)$, then $20y\le23D$.
+\end{lemma}
+\begin{proof}
+Use $y\le D+3W$.
+\end{proof}
+
+For same-side terminals the trivial flow bound is the smaller terminal degree. For opposite terminals include $b$ as a further bound. Until the indicated minimum is reached, one can use fresh terminal edges and, for opposite sides, a fresh crossing edge. More precisely, induct over unit shortest augmentations, including those within a blocking phase. Every earlier path used just one internal segment on the same side, or one on each side with one forward crossing for opposite terminals. Each of its segments had length at most $6D/5$. Thus there are unused edges as stated, and the roots of these edges are disjoint from earlier segment endpoints. Connecting them by internal shortest paths of length at most $D+W$ avoids all earlier segments by the intersection estimate. This supplies an available path with one or two segments as appropriate.
+
+The actual shortest residual path cannot profit from additional crossings. The parity of crossings is fixed by the seed sides, and two additional crossings would require at least three internal segments, excluded by Lemma~\ref{lem:detour}. A single crossing in the opposite case must go forward, so it too is fresh. Terminal edges are fresh because paths are simple and used terminal edges have zero remaining capacity in the required direction. For the single segment its length is at most $D+W$. For two segments apply Lemma~\ref{lem:segment} in both orders, giving lengths below $6D/5$. This proves the induction. Level paths during a phase are shortest whenever they exist, since residual distance cannot decrease during level augmentations.
+
+Consequently every successful phase length is in
+\[
+ [2+D-W,\,2+D+W]\quad\text{or}\quad
+ [3+2(D-W),\,3+2(D+W)]
+\]
+according to the case, with only one interval per call. Lemma~\ref{lem:phases} bounds the phase count by $1+4W$. Use \eqref{eq:tail} on the good events and the $O_d(\log n)$ cap on their polynomially unlikely complement. This gives the required expected time per uniform pair, including the last reachability test. No independence between lengths of successive augmentations is required.
+
+\section{The stopped vote}
+
+Conditional on the graph and preliminary scan, each pair is opposite according to $A_0$ with probability $n/(2n-1)\ge1/2$. Thus if $J_*$ is the stopping batch before the cap then, for $j\ge r$,
+\[
+ \PP(J_*>j\mid G,A_0)\le
+ \PP\{\operatorname{Bin}(12j,1/2)<4j\}\le\exp(-j/3).
+\]
+The last inequality is the multiplicative binomial bound. In particular the conditional expected sample size is bounded by a constant depending only on $d$. Truncating at $n$ batches keeps vote counters in single words and costs at most $\exp(-n/3)$ in success probability.
+
+For a fixed finite prefix of the sample, except with probability $o(1)$, all estimated side comparisons are correct and every minimum cut has the property in Section~5. Indeed, the balance estimate has $O_d(b)$ errors on the good event, and we may take a union bound over the bounded list of possible dyadic scales and these pairs. For each edge and each fixed such scale, the chance that a uniform pair puts either endpoint in a terminal is at most $C_d q/n$ by the deterministic ball size bound. Conditional on any graph the pairs in the prefix are independent. The chance of an edge touched in at least $r$ trials is thus at most
+\[
+                     C n ((b+1)/n)^r=o(1),
+\]
+where $C$ may depend on the prefix length. This accounts for repeated pairs as well. Take the prefix length large using the exponential tail, then take $n$ to infinity. More explicitly, for every fixed $l\ge r$ the limiting upper failure probability is at most $\exp(-l/3)$ by using the first $12l$ pairs of an infinite stream.
+
+\begin{theorem}\label{thm:vote}
+Let $P,B,V$ be finite sets of nonnegative integer indices, with $|P|\ge4j$ and $|B|<j$. Suppose that outside $B$ an index belongs to $V$ exactly when it belongs to $P$ and a fixed proposition holds. Then $|V|\ge3j$ exactly when that proposition holds.
+\end{theorem}
+\begin{proof}
+If false, $V\subseteq B$. If true, $P\subseteq V\cup B$ and the cardinality bound follows.
+\end{proof}
+
+For a fixed edge take $P$ to be the opposite comparisons, $B$ the terminal exceptions and $V$ the votes. Use the proposition that the edge crosses $A$. Since $j\ge r$, Theorem~\ref{thm:vote} proves exact recovery, and the connectivity check succeeds by the margins.
+
+Finally, the decision whether to begin a batch depends only on earlier draws and the provisional split. For a fixed graph and scan output, the expected total cost of pairs is bounded by the conditional expected sample size times the conditional mean cost of a fresh pair. To see this, extend the sample even after an abort and sum the expected costs multiplied by the indicators that their batches are begun under the stopping rule. On good scales the conditional mean of one pair is bounded by the sum of the means for the deterministic candidate scales. Integrating over graphs uses the planted estimates with the transfer in Section~3. At small $b$ the exceptional scan costs at most $O_d(n\log n)$ in conditional expectation and has polynomially small probability. At large $b$ this cap is already of the desired order. The preliminary scan itself is linear. Width zero costs linear time on the margin event and the same exceptional bound applies off it. This proves the main result.
+
+\section{Scope of the checks}
+
+The accompanying program checks the terminal convention on switched cliques by exhaustive minimization. It compares residual counts with the boundary calculation and records strictly increasing lengths in the blocking-flow implementation. Seeded regular examples use a deliberately imperfect provisional split and fixed radii to exercise both types of sampled pair. These are finite tests of the flow and voting steps. The expectation proof does not yield the proposed pointwise augmentation bound. An approach to that stronger question would require controlling the search work between successive paths within a single blocking flow.
+
+\begin{thebibliography}{9}
+\bibitem{BFW}
+T.~Bl\"asius, T.~Friedrich and C.~Weyand,
+\emph{Efficiently computing maximum flows in scale-free networks},
+ESA 2021, LIPIcs \textbf{204} (2021), Art.~21.
+\doi{10.4230/LIPIcs.ESA.2021.21}.
+\bibitem{B}
+T.~N.~Bui, S.~Chaudhuri, F.~T.~Leighton and M.~Sipser,
+\emph{Graph bisection algorithms with good average case behavior},
+Combinatorica \textbf{7} (1987), 171--191.
+\doi{10.1007/BF02579448}.
+\bibitem{D}
+Y.~Dinitz,
+\emph{Algorithm for solution of a problem of maximum flow in networks with power estimation},
+Soviet Math. Dokl. \textbf{11} (1970), 1277--1280.
+See also the author's account, \doi{10.1007/11685654_10}.
+\end{thebibliography}
+\end{document}
