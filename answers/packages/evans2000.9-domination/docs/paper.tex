@@ -1,0 +1,286 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,microtype}
+\usepackage[letterpaper,textwidth=6.15in,textheight=8.55in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\succeq_{\mathrm{path}}}
+\newcommand{\BW}{\succeq_t}
+\title[Domination of tree broadcasts]{A split-depth criterion for domination of tree broadcasts}
+\subjclass[2020]{Primary 62B15. Secondary 60K35, 94A17}
+\keywords{Comparison of experiments, broadcasting on trees, path events, binary symmetric channels}
+\date{}
+\begin{document}
+\begin{abstract}
+Consider two binary broadcasts on four leaves at a common depth $h$.
+Group the paths by their first edge. The blocks have sizes $3,1$ in
+one tree and $2,2$ in the other. Within each nonsingleton block the
+paths split at depth $a$ in the first tree and $b\ge a$ in the second.
+The first leaf experiment simulates the second at every common edge
+reliability if and only if $2b\ge h+a$. The reverse simulation fails at
+every interior reliability. Path-event domination holds only from the
+second tree to the first and only when $b=a$. These examples separate
+the orders simultaneously at all interior reliabilities with fixed leaf
+labels, equal leaf depths and equal root degrees.
+\end{abstract}
+\maketitle
+
+\section{The comparison}
+Evans, Kenyon, Peres and Schulman \cite[\S9, p.~431]{ekps} ask how their
+comparison in Theorem~6.1 relates to path domination in
+Pemantle and Peres \cite[Definition~1]{pp}.
+The Formal Phylogenetics draft \cite{fp} establishes general
+incomparability. It treats the height-two partitions $(2,2)$ and $(3,1)$,
+gives an eight-leaf converse example at one noise level and separates the
+orders in the converse direction at all noise levels using mixed depths.
+Here we give an exact condition for simulation at all noise levels
+in an equal-depth family. The proof supplies the channel.
+
+For finite rooted trees, write $U\PP V$ if, for every real i.i.d. vertex
+labeling law, level $n\ge1$ and Borel subset of $\mathbb R^n$, the
+probability of some path to level $n$ with its successive nonroot labels
+in the set is at least as large on $U$ as on $V$.
+Write $U\BW V$ if, in the binary broadcast with common edge flip
+probability $(1-t)/2$, a stochastic matrix sends the labeled leaf law
+of $U$ to that of $V$ conditional on either root sign. Edge flips are
+independent. The matrix can depend on $t$ but must serve both root signs.
+Both orders favor replacing all paths to leaves at one depth by copies
+sharing only the root \cite[Theorem~6.1]{ekps}, \cite[Theorem~1]{pp}.
+
+Fix integers $1\le a\le b<h$. In $A_a$, two paths from the root to
+depth $a$ share only the root. The first continues by disjoint arms to
+leaves $1,2,3$. The second continues by one arm to leaf $4$. In $B_b$, two paths
+to depth $b$ share only the root. Each continues by disjoint arms to a
+pair of leaves, respectively $1,2$ and $3,4$. All leaves are at depth $h$.
+Within this range of parameters the comparisons are
+\[
+\begin{array}{c|cc}
+& A_a\text{ to }B_b & B_b\text{ to }A_a\\ \hline
+\text{path events}&\text{never}& b=a\\
+\text{broadcasts at all }0<t<1 & 2b\ge h+a &\text{never}.
+\end{array}
+\]
+In particular take $h=3$ and $a=1$. Then $B_1\PP A_1$ but
+$B_1\not\BW A_1$ for every $0<t<1$, whereas $A_1\BW B_2$ for all
+these $t$ but $A_1\not\PP B_2$.
+
+\subsection*{Path events}
+At $b=a$ the level events through depth $a$ agree in law.
+At $a<n\le h$ let $Z$ be the conditional miss probability for one
+continuation given the initial $a$ labels of a path. Independence
+gives total miss probabilities $(\E Z^2)^2$ on $B_a$ and
+$(\E Z)(\E Z^3)$ on $A_a$. The former is at most the latter by
+Cauchy--Schwarz, as in the height-two calculation of \cite{fp}
+and the majorization criterion of \cite[Proposition~6]{pp}.
+For $b>a$ the event of a final label one at level $a+1$, with fair
+binary labels, has probability $15/16$ on $A_a$ and $3/4$ on $B_b$.
+Thus $B_b\not\PP A_a$. For any $b$ use fair labels and require
+ones in positions $1,h$, ignoring all others. Here $Z$ is equally
+likely to be $1$ or $1/2$ for either trunk length. The miss probabilities
+on $A_a,B_b$ are $27/64,25/64$, respectively. Levels above $h$
+give empty events.
+
+\section{Experiments with signed observations}
+
+Use a common positive scale throughout. Given root $s=\pm1$, write the
+scaled probability of observation $(i,u)$, $u=\pm1$, as $a_i+s u b_i$.
+Call $a_i$ its mass and $b_i$ its bias. The target has entries
+$c_j+s v d_j$. Denote simulation between these tables by
+$(a,b)\succeq(c,d)$.
+
+\begin{lemma}\label{lem:filling}
+Let $R$ have nonnegative entries and row sums at most one.
+Suppose
+\[
+ \sum_i a_i R_{ij}\le c_j,\qquad
+ \sum_i b_i R_{ij}= d_j,\qquad \sum_i a_i=\sum_j c_j.
+\]
+Set $r_i=1-\sum_j R_{ij}$ and $S=\sum_i a_i r_i$.
+If $S>0$, then $(a,b)\succeq(c,d)$.
+\end{lemma}
+\begin{proof}
+Put $\delta_j=c_j-\sum_i a_i R_{ij}$. The channel is
+\[
+ K(i,u\,;\,j,v)=R_{ij}\mathbf1_{\{u=v\}}+
+                   r_i\frac{\delta_j}{2S}.
+\]
+Each row sums to one since $\sum_j\delta_j=S$. The first term
+sends all the required bias. Summing the second against the input law
+gives exactly $\delta_j$ for each sign.
+\end{proof}
+
+\begin{lemma}\label{lem:test}
+Suppose $(a,b)\succeq(c,d)$, $0\le f_j\le1$, $U_i\ge0$ and
+$p b_i-q a_i\le U_i$, $-p b_i-q a_i\le0$. Then
+\[
+ \sum_j (p d_j-q c_j) f_j \le \sum_i U_i .
+\]
+\end{lemma}
+\begin{proof}
+On output $(j,+1)$ accept with probability $f_j$, rejecting all
+negative signs. Write $g_i^\pm$ for the resulting acceptance
+probabilities given input $(i,\pm1)$. Weight the two root-conditional
+acceptance totals by $(p-q)/2$ and $-(p+q)/2$. Their sum equals the
+left side and also
+\[
+ \sum_i\big[(p b_i-q a_i)g_i^+ +(-p b_i-q a_i)g_i^-\big].
+\]
+Both $g_i^\pm$ lie in $[0,1]$.
+\end{proof}
+
+\subsection*{Four labeled leaves}
+Take $0<t<1$ and put
+\[
+ x=t^h,\quad y=t^{2(h-a)},\quad w=t^{2(h-b)}.
+\]
+Thus $0<x$, $x^2<y\le w<1$. Scale probabilities by $16$.
+The experiments reduce without loss to the following tables.
+\[
+\begin{array}{c|cc}
+A_a & a_i & b_i\\ \hline
+1 &1+3y+x^2(3+y)&4x(1+y)\\
+2 &3(1-y)(1+x^2)&6x(1-y)\\
+3 &1+3y-x^2(3+y)&2x(1-y)\\
+4 &3(1-y)(1-x^2)&0
+\end{array}
+\qquad
+\begin{array}{c|cc}
+B_b & c_j & d_j\\ \hline
+1 &(1+w)^2+4x^2&4x(1+w)\\
+2 &4(1-w^2)&8x(1-w)\\
+3 &(1+w)^2-4x^2+2(1-w)^2&0
+\end{array}
+\]
+On $A_a$ report the majority sign $u$ of the triple. Rows 1 and 2
+have the singleton equal to $u$, with the triple unanimous and mixed,
+respectively. Rows 3 and 4 have the opposite singleton with the same
+ordering of the triple types. Given $s$, the probability that all three equal $u$ is
+$[1+3y+s u x(3+y)]/8$. The probability that exactly two equal $u$
+is $3(1-y)(1+s u x)/8$. Indeed the conditional means are $s x$, the pair
+moments are $y$ and the triple moment is $s x y$, by canceling
+repeated edge signs. Multiply by the independent singleton probability.
+
+On $B_b$ the first row reports complete agreement. The second reports
+exactly one unanimous pair and uses its sign. The third collects
+oppositely unanimous pairs and two mixed pairs, using the first leaf
+as sign. Each pair has probability $(1+w+2s u x)/4$ of equal
+signs $u$ and probability $(1-w)/4$ for each specified mixed outcome.
+Multiply the pair probabilities. Within a signed row the original
+arrangements are equiprobable, except in the last row of $B_b$.
+There each arrangement has probability independent of $s$. Thus the
+conditional distribution of the full word within every signed row
+is root-independent. Drawing from it recovers the labeled experiment.
+
+\section{Tests and construction}
+
+Use $A(x,y)$ and $B(x,w)$ for the displayed tables, with $0<x$,
+$x^2<y\le w<1$ throughout.
+
+\begin{lemma}\label{lem:necessary}
+If $A(x,y)\succeq B(x,w)$, then
+\[
+ G=w^2-y+x^2(1+y-2w)\ge0 .
+\]
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:test} with $p=1+x^2$, $q=2x$, accepting
+only row 1 with positive sign in $B$. On $A$ the positive-sign
+scores in order are
+\[
+ 2x(1-y)(1-x^2),\quad 0,\quad -8x(y-x^2),\quad -2x a_4 .
+\]
+The negative-sign scores are nonpositive. Subtracting the target
+score from the first input score gives $2xG$.
+\end{proof}
+
+\begin{theorem}\label{thm:reverse}
+$B(x,w)$ cannot simulate $A(x,y)$.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:test} with $p=1+y$, $q=2x$, accepting
+positive signs in rows 1 and 2 of $A$. In $B$, row 2 has score
+$8x(1-w)(y-w)\le0$. Row 1 has score
+$2x[(1+y)^2-4x^2-(w-y)^2]$, bounded above by the positive quantity
+$2x[(1+y)^2-4x^2]$. All other scores are nonpositive.
+The target score exceeds this bound by $4x(1-y)(y-x^2)>0$.
+\end{proof}
+
+\begin{theorem}\label{thm:channel}
+If $y\le w^2$, then $A(x,y)\succeq B(x,w)$.
+\end{theorem}
+\begin{proof}
+Put $g=\max(0,1+y-2w)$, $\beta=4(1-w)-g$. In
+Lemma~\ref{lem:filling} take
+\[
+ R=\begin{pmatrix}
+ 1&0&0\\
+ \dfrac{2(w-y)}{3(1-y)}&\dfrac{\beta}{3(1-y)}&0\\[4pt]
+ 0&\dfrac{g}{1-y}&0\\
+ 0&0&0
+ \end{pmatrix}.
+\]
+Indeed $0\le g\le1-y$ and $0\le\beta\le3-2w-y$.
+The unused fourth row has positive mass, and both mass totals are
+eight. The first column carries bias $4x(1+y)+4x(w-y)$, and the
+second carries $2x(\beta+g)$, as required. The mass shortfall
+in column 1 is
+\[
+ (1-x^2)(w^2-y)+x^2(1-w)^2\ge0 .
+\]
+For column 2, when $g=0$ it is $4(1-w)(w-x^2)\ge0$.
+When $g>0$, multiplying the shortfall by $(1-y)/4$ gives
+\[
+ (1-y)(w-y)(1-w)+(y-x^2)[w(1+y)-2y].
+\]
+This is nonnegative because
+$w(1+y)-2y=w(1-w)^2+(2-w)(w^2-y)$.
+Column 3 receives no mass through $R$. The lemma fills each
+shortfall with fair signs.
+\end{proof}
+
+\begin{theorem}\label{thm:threshold}
+For $1\le a\le b<h$,
+\[
+ \bigl(\forall\,0<t<1,\ A_a\BW B_b\bigr)
+ \quad\Longleftrightarrow\quad 2b\ge h+a .
+\]
+\end{theorem}
+\begin{proof}
+If $2b\ge h+a$, then $2(h-a)\ge4(h-b)$ and hence $y\le w^2$.
+Apply Theorem~\ref{thm:channel}. Otherwise take $t=1/2$.
+The exponent of $w^2$ exceeds that of $y$ by at least two,
+and $x^2/y=t^{2a}$. Hence $w^2\le y/4$, $x^2\le y/4$ and
+$1+y-2w\le1$. These contradict Lemma~\ref{lem:necessary}.
+\end{proof}
+
+When $a=b$, the same obstruction is strict at every interior
+reliability since $G=-(1-y)(y-x^2)$. At $t=0$ each leaf vector
+is uniform and independent of the root, and at $t=1$ every leaf
+equals the root. The endpoint experiments therefore agree. The
+criterion concerns simultaneous domination with a separate channel
+allowed at each reliability.
+
+\begin{thebibliography}{9}
+\bibitem{ekps}
+W. Evans, C. Kenyon, Y. Peres, and L. J. Schulman,
+\emph{Broadcasting on trees and the Ising model},
+Ann. Appl. Probab. \textbf{10} (2000), 410--433.
+\doi{10.1214/aoap/1019487349}.
+\bibitem{fp}
+Formal Phylogenetics project,
+\emph{Path-event and broadcast-channel domination of rooted trees},
+research draft (2026),
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/bcd891471428506432a7d20d1a81aa15d6480ec4/answers/packages/evans2000.9-domination-orders/docs/paper.tex}{source at bcd89147}, sections 3 and 4.
+\bibitem{pp}
+R. Pemantle and Y. Peres,
+\emph{Domination between trees and application to an explosion problem},
+Ann. Probab. \textbf{22} (1994), 180--194.
+\doi{10.1214/aop/1176988855}. \arx{math/0404044}.
+\end{thebibliography}
+\end{document}
