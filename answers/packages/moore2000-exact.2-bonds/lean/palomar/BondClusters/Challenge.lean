@@ -19,6 +19,14 @@ namespace BondClusters
 
 variable {E A D V : Type}
 
+def tie (e : V × V) := Relation.EqvGen.setoid (fun x y => x = e.1 ∧ y = e.2)
+
+def clusters (e : E → V × V) (w : E → Bool) :=
+  Relation.EqvGen.setoid (fun x y => ∃ i, w i = true ∧ x = (e i).1 ∧ y = (e i).2)
+
+def cross [Fintype E] (e : E → V × V) (a : Setoid V) :=
+  (univ.filter fun i => ¬ a (e i).1 (e i).2).card
+
 def mass [Fintype E] (p : ℝ) (w : E → Bool) :=
   ∏ i, if w i then p else 1-p
 
@@ -100,5 +108,17 @@ theorem cramer (p z : ℝ) :
 
 theorem pairCoeff (p : ℝ) :
     (1-p)^4 * ((-2*p+p^3) - (-4*p+4*p^2-p^3)) = 2*p*(1-p)^6 := by sorry
+
+theorem tie_le {V : Type} (e : V × V) (a : Setoid V) :
+    tie e ≤ a ↔ a e.1 e.2 := by sorry
+
+theorem generated {V E : Type} [Fintype E] (e : E → V × V) (w : E → Bool) :
+    joined (fun i => tie (e i)) w = clusters e w := by sorry
+
+theorem graph {E V : Type} [Fintype E] [Fintype V] [Fintype (Setoid V)]
+    [LocallyFiniteOrder (Setoid V)] (p : ℝ) (e : E → V × V) (r : V) (n : ℕ) :
+    (∑ w, if sizeAt r (clusters e w) = n then mass p w else 0) =
+      ∑ a : Setoid V, if sizeAt r a = n then
+        ∑ b ∈ Icc ⊥ a, IncidenceAlgebra.mu ℝ b a * (1-p)^cross e b else 0 := by sorry
 
 end BondClustersChallenge
