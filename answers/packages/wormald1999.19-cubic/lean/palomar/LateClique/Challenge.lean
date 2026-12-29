@@ -313,7 +313,7 @@ theorem tailLower {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he 
     scaled E J + rising 0 J k * (∑ p ∈ E, tailProb E (E.erase p) J) /
       (2*(J:ℝ)+k+1) < 2^k * L := by sorry
 
-theorem tailProcess {m k d j : ℕ} (hd : 1 ≤ d)
+theorem tailProcess {m k d j : ℕ}
     (E U : EdgeSet k) (he : Target d E) (hu : U ⊆ E)
     (R : Finset (Fin m)) (hr : #R = 2*j) (G : Graph (Fin k ⊕ Fin m))
     (hg : LastState d E U R G) :
