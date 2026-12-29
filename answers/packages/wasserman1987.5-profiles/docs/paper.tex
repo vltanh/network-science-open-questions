@@ -1,0 +1,595 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Dyad profiles and likelihood]{Joint selection of actor blocks and\\
+shared dyad distributions}
+\date{}
+\subjclass[2020]{Primary 62H30; Secondary 05C80, 62P25}
+\keywords{Dyad independence, likelihood, blockmodels}
+\begin{document}
+\begin{abstract}
+Clustering empirical distributions of ordered dyad states gives
+a likelihood criterion for comparing actor partitions with shared
+block parameters. The reversal of a dyad is determined by its state.
+The criterion respects this constraint even when a distribution
+is shared across diagonal and off-diagonal blocks. Separate penalties
+for actor groups and distinct ordered laws give finite-sample
+recovery bounds under independent unordered dyads, allowing
+structural zeros. With balanced classes and bounded alphabet and class counts,
+a sufficiently large multiple of $\log n$ in squared root distance
+summed over partners suffices for actor separation. The distinct laws can be selected on a
+finer scale governed by the number of observations in each cell.
+\end{abstract}
+\maketitle
+\enlargethispage{4pt}
+
+\section{Two partitions}
+
+Wasserman and Anderson \cite[p.~31]{wa} ask how exploratory
+clustering of empirical dyad distributions can reduce parameters
+and help choose an actor partition. They refer to Frank,
+Koma\'nska and Widaman \cite{fkw}. Frank's own accounts
+\cite[p.~28]{frank88} and \cite[\S3.10]{frank05} describe
+clustering distributions \emph{within and between} vertex categories.
+The latter treats categories as given, clusters the diagonal and
+off-diagonal frequencies separately and pools by sample size.
+In contrast to a vector of marginal counts for each actor, these
+profiles preserve the partner category. The choice of category
+system is itself a statistical problem.
+
+The vertex search in Anderson, Wasserman and Faust \cite{awf}
+uses stochastic blockmodel fit. Verdeyme and Olhede
+\cite[\S4.1]{vo} cluster binary block densities and select
+shapes by an information criterion. Dufour and Olhede
+\cite[\S3 and Appendix D]{do} use least squares for symmetric
+decorated networks. Penalized likelihood for the number of
+actor groups has been studied by Wang and Bickel \cite[\S2.4]{wb}
+and Hu et al.\ \cite[\S4]{hu}. For nonbinary observations,
+Jog and Loh \cite[\S3]{jl} and Avrachenkov, Dreveton and
+Leskel\"a \cite[Theorem 3.1]{adl} give recovery results for
+within-group and between-group laws using order-$1/2$ R\'enyi
+divergence. Here both partitions are unknown. The aim is exact
+selection of actor classes \emph{and} the equality pattern of
+their ordered pair laws in a single directed network.
+
+\subsection*{Model}
+Fix $n\ge2$ actors and a finite state set $\mathcal S$ of
+cardinality $D\ge2$ with involution $\rho$. The observations
+$X_{ij}$ for $i<j$ are independent. Set $X_{ji}=\rho X_{ij}$.
+There are no self observations. For binary arcs the states are
+$00,10,01,11$, with $\rho$ interchanging the middle states.
+Reciprocal arcs in the same dyad may be dependent. Write
+$\rho p$ for the distribution obtained by reversing a state.
+This is the pair-dependent setting of \cite[Definition 5]{wa}.
+
+An actor partition $z:[n]\to[k]$ is onto.
+A second partition $c$ groups ordered cells $(a,b)\in[k]^2$
+by a label called a color. Write $L$ for the number of colors.
+Transposition must permute colors, so
+$c(b,a)=\overline{c(a,b)}$ for an involution on the colors.
+For each color take a law $q_u$ subject to
+$q_{\bar u}=\rho q_u$. The law at $(i,j)$ is
+$q_{c(z_i,z_j)}$. A fixed color has an invariant law.
+A pair of colors interchanged by reversal permits one unrestricted
+law. If $d_\rho$ denotes the number of state orbits, the dimension
+of the product of simplexes is therefore
+\[
+ (\#\text{ fixed colors})(d_\rho-1)
+ +(\#\text{ exchanged pairs})(D-1).
+\]
+An orbit of colors with no observations supplies no estimable
+parameter. Its fitted law may be set to the uniform distribution.
+The penalty below counts ordered colors, so even with
+$\rho$ the identity it distinguishes a split into two formally
+distinct colors. In a minimal representation, colors are the
+actual distinct laws.
+
+\section{Fitting by clustering distributions}
+
+Count all orientations, setting
+\[
+ N_{ab}(s)=\#\{(i,j):i\ne j,\ z_i=a,\ z_j=b,\ X_{ij}=s\},
+ \quad N_{ab}=\sum_s N_{ab}(s).
+\]
+Write $w_{ab}=N_{ab}/2$, $f_{ab}(s)=N_{ab}(s)/N_{ab}$, omitting
+zero-weight cells in losses. Then $f_{ba}=\rho f_{ab}$.
+For fixed $z,c$ the weighted mean $r_u$ in a nonempty color $u$
+satisfies $r_{\bar u}=\rho r_u$ automatically.
+The log likelihood, with natural logarithms, is
+\[
+ \ell(z,c,q)=\sum_{a,b}w_{ab}\sum_s f_{ab}(s)\log q_{c(a,b)}(s).
+\]
+Both orientations have equal log contribution, explaining the half
+weight. A positive count assigned zero probability gives likelihood
+zero. Inactive terms have value zero.
+
+For laws $p,q$ put
+$h(p,q)=\sum_s(\sqrt{p_s}-\sqrt{q_s})^2$.
+For the algebraic identities write
+$K(p,q)=\sum_s p_s(\lambda(p_s)-\lambda(q_s))$,
+where $\lambda(t)=\log t$ for $t>0$ and $\lambda(0)=0$.
+When $q$ covers $p$ (positive wherever $p$ is positive),
+$K$ is precisely $\KL(p\Vert q)$. Use finite divergences in all
+score comparisons. For cell arrays write
+$F_w(p,q)=\sum_i w_i K(p_i,q_i)$.
+
+\begin{lemma}\label{lem:kl}
+For laws $p,q$ with $q$ covering $p$, $h(p,q)\le K(p,q)$.
+\end{lemma}
+\begin{proof}
+At $a=p_s>0$, $b=q_s$, use
+$\log(\sqrt b/\sqrt a)\le\sqrt b/\sqrt a-1$ to obtain
+$(\sqrt a-\sqrt b)^2\le a(\lambda(a)-\lambda(b))+b-a$.
+There is equality when $a=0$. Sum over states.
+\end{proof}
+
+\begin{theorem}\label{thm:pool}
+Let $c$ map cells to colors. Suppose for every $u,s$ that
+\[
+ \sum_{c(i)=u}w_i p_i(s)=\sum_{c(i)=u}w_i r_u(s).
+\]
+Then
+\[
+ F_w(p,q\circ c)=F_w(p,r\circ c)+F_w(r\circ c,q\circ c).
+\]
+\end{theorem}
+\begin{proof}
+Subtract the first right-hand term. The remaining sum pairs
+$w_i p_i(s)$ with a function only of $c(i)$ and $s$.
+Grouping by these indices replaces $p_i(s)$ by $r_{c(i)}(s)$.
+\end{proof}
+
+\begin{theorem}\label{thm:optimal}
+Under the pooling hypothesis, take nonnegative weights and
+laws $r_u,q_u$ such that $q_u$ covers $r_u$. Then
+\[
+ F_w(p,r\circ c)+\sum_i w_i h(r_{c(i)},q_{c(i)})
+ \le F_w(p,q\circ c).
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:pool} and Lemma~\ref{lem:kl}
+to each term of the last loss.
+\end{proof}
+
+In particular $r$ is the unique maximum likelihood fit on
+observed colors, including at boundaries of the simplex. Its
+score can be computed from the exploratory tables alone.
+With $H(f)=-\sum_s f_s\lambda(f_s)$ and penalties $A,B\ge0$,
+choose $z,c$ to minimize
+\[
+ \mathcal J(z,c)=
+ \underbrace{\sum_{a,b} w_{ab}H(f_{ab})}_{\text{separate cell fit}}
+ +\underbrace{F_w(f,r\circ c)}_{\text{loss from pooling}}
+ +2Ak+2BL.                                                   \tag{1}
+\]
+The first two terms equal $-\ell(z,c,r)$. Equivalently one
+can compare twice this criterion in likelihood-ratio units.
+For fixed $z$ the second term is weighted KL clustering with
+reversal constraints. The first term depends on $z$, so
+comparing just the pooling costs of different partitions can
+be misleading. A merge, including the required mirror merge,
+is favorable at fixed $z$ exactly when its additional loss is
+less than $2B$ times the number of colors saved. An actor merge
+requires recomputing the affected cells as well.
+
+A finite exact procedure enumerates actor partitions up to a chosen
+bound $K_0$, forms the tables, and enumerates partitions of the
+cell set retaining precisely those stable under transposition.
+Evaluate (1) by weighted pooling. An exploratory clustering can
+supply candidate partitions or an initial score. A restriction to
+a candidate family is valid for the recovery result below if the
+truth remains in the family. Exhaustive optimization is costly.
+A local minimum has no general guarantee here.
+
+\section{Separation of candidates}
+
+For laws $p_{ij}$ and fitted laws $q_{ij}$ set
+$p_{ii}=q_{ii}$ to a common dummy law. Define
+\[
+ R_i=\sum_t h(p_{it},q_{it}),\qquad
+ S_{ij}=\sum_{t\notin\{i,j\}}h(p_{it},p_{jt}).
+\]
+Here the subscripts are actor indices. A candidate grouping $i,j$
+fits identical laws against all other actors.
+
+\begin{lemma}\label{lem:triangle}
+For any state vectors $p,q,r$,
+$h(p,q)\le2(h(p,r)+h(q,r))$, using real square roots
+of the nonnegative parts.
+\end{lemma}
+\begin{proof}
+Apply $(u-v)^2\le 2((u-w)^2+(v-w)^2)$ in each coordinate.
+\end{proof}
+
+\begin{lemma}\label{lem:separated}
+If $q_{it}=q_{jt}$ for every $t\notin\{i,j\}$,
+then $S_{ij}\le2(R_i+R_j)$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:triangle} at every outside actor using the
+common fitted vector. The omitted terms in the row costs are
+nonnegative.
+\end{proof}
+
+\begin{theorem}\label{thm:minority}
+In a nonempty candidate block $U$, suppose fitted rows agree
+against outside partners for every pair in $U$. Let $a_i$ be
+true labels with $S_{ij}\ge S\ge0$ whenever $i,j\in U$ have
+different true labels. If for each label at least $e_U$ members
+of $U$ lack that label, then
+\[
+ \sum_{i\in U} R_i\ge e_U S/4.
+\]
+\end{theorem}
+\begin{proof}
+If some member has cost below $S/4$, every member with a
+different label has cost at least $S/4$ by
+Lemma~\ref{lem:separated}. Otherwise all members have such cost.
+\end{proof}
+
+Choose one most frequent true label per candidate block, breaking
+ties by a fixed rule, and let $e$ count all actors whose labels
+disagree with those choices. By reversal symmetry,
+\[
+ D(p,q):=\sum_{i<j} h(p_{ij},q_{ij})
+   =\tfrac12\sum_i R_i\ge eS/8.                             \tag{2}
+\]
+In particular $S>0$ implies that any partition representing the
+true laws refines the true actor partition. If every true block
+has at least two members, every true cell is observed and grouping
+identical laws gives the unique coarsest color partition at those
+actors. For such block sizes, a duplicated row of the true
+block matrix can be collapsed together with its column. Indeed
+reversal then forces its entire internal rectangle to have the
+same invariant law. Thus the question concerns distinguishable
+classes. Extra labels with identical rows need not be recoverable.
+
+\begin{theorem}\label{thm:collision}
+On a finite cell set take laws $f_i,p_i,q_i$ with $p_i,q_i$
+covering $f_i$ and weights $w_i\ge0$. If $i\ne j$, $q_i=q_j$
+and $w_i,w_j\ge u$, then
+\[
+ u h(p_i,p_j)\le4\bigl(F_w(f,p)+F_w(f,q)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Replace $u$ by its positive part and apply Lemma~\ref{lem:triangle}
+through the common fitted law. Each of the resulting terms is
+bounded using its own weight and Lemma~\ref{lem:triangle} through
+the empirical law. Lemma~\ref{lem:kl} bounds both distances by
+the corresponding divergences from the empirical law. The other
+cells contribute nonnegative terms.
+\end{proof}
+
+\section{Likelihood comparisons}
+
+\begin{lemma}\label{lem:affinity}
+For laws $p,q$,
+$\sum_s\sqrt{p_s}\sqrt{q_s}=1-h(p,q)/2$.
+\end{lemma}
+\begin{proof}
+Expand the squares and use the unit sums.
+\end{proof}
+
+Take a finite set of independent observations on the same state set,
+with laws $p_i$ and joint mass $P(x)=\prod_i p_i(x_i)$.
+Use $Q$ for the corresponding product under $q$.
+In the network these indices represent unordered dyads,
+each taken in one fixed orientation.
+
+\begin{theorem}\label{thm:test}
+For any real $t$,
+\[
+ \PP_P\{Q(X)\ge \ee^{2t}P(X)\}
+ \le \exp\left(-t-\tfrac12\sum_i h(p_i,q_i)\right).
+\]
+\end{theorem}
+\begin{proof}
+On the comparison event, $P(x)\le\ee^{-t}\sqrt{P(x)Q(x)}$,
+also at common zeros. Sum this bound over all outcomes. The sum
+of square roots factors by independence. By
+Lemma~\ref{lem:affinity} each factor is at most
+$\exp(-h(p_i,q_i)/2)$.
+\end{proof}
+
+\begin{theorem}\label{thm:family}
+Let $\mathcal A$ be a finite list of such product laws $Q_m$ with
+$\sum_i h(p_i,q_{mi})\ge d$ for all $m\in\mathcal A$. Then
+\[
+ \PP_P\{\exists m\in\mathcal A:\ Q_m(X)\ge\ee^{2t}P(X)\}
+       \le |\mathcal A|\exp(-t-d/2).
+\]
+\end{theorem}
+\begin{proof}
+Sum the bounds of Theorem~\ref{thm:test} over the list.
+\end{proof}
+
+\section{Joint recovery}
+
+The following finite guarantee gives one choice of penalties for
+(1). They are conservative. Let $K_0\ge2$ be an upper bound
+on candidate block counts, including the true count $k_*$. Take
+$L_*$ to count the distinct ordered true laws, and let $b\ge2$
+be the smallest true actor block size. Use
+\[
+ S=\min_{a_i\ne a_j} S_{ij},\qquad
+ \delta=\min_{p_u\ne p_v} h(p_u,p_v),
+\]
+where the latter minimum ranges over distinct laws at true
+ordered cells. Use $+\infty$ for an empty minimum, omitting
+comparisons requiring a nonexistent pair.
+
+Fix $0<\varepsilon<1$ and put $N=n(n-1)$. Set
+\begin{align*}
+ M&=K_0^{2K_0^2+K_0+1}(N+1)^{D K_0^2},&
+ R&=\log(4M/\varepsilon),\\
+ B&=D K_0^2\log(4D K_0^2/\varepsilon),&
+ A&=n\log K_0+R+K_0^2B .
+\end{align*}
+If
+\begin{align}
+ S &\ge16\bigl(\log(2nK_0)+R+A/b+K_0^2B\bigr),              \tag{3}\\
+ b(b-1)\delta &>16(1+K_0^2)B,                                \tag{4}
+\end{align}
+then with probability at least $1-\varepsilon$ every minimizer
+of (1) gives exactly the true actor partition and the equality
+partition of its ordered cells, up to names. Here is the argument.
+
+\subsection*{Different actors}
+For fixed $z,c$ the entire fitted model is determined by the
+integer cell counts. Every coordinate ranges from $0$ to $N$,
+so there are at most $(N+1)^{DK_0^2}$ possible fitted tables.
+Use only attainable tables, with the fixed uniform convention
+at unobserved colors. Listing all of them in
+Theorem~\ref{thm:family} handles the use of the same observations
+for estimation and comparison. The number of color partitions
+per assignment is at most $(K_0^2)^{K_0^2}$.
+A competitor as good as the truth in (1) has likelihood at least
+the likelihood of the actual generating laws times
+$\exp(2A(k-k_*)+2B(L-L_*))$.
+
+If $k>k_*$ this multiplier is at least
+$\exp(2A-2K_0^2 B)$. There are at most $K_0^n$ assignments for
+each block count, so the failure probability in this case is at
+most
+\[
+ M K_0^n \exp(-A+K_0^2B)=\varepsilon/4.
+\]
+If $k\le k_*$ and $e=0$, each block is pure and all true labels
+are represented, forcing equality up to names.
+For $e>0$ at least $k_*-k$ true labels are absent from the chosen
+majorities, implying $e\ge b(k_*-k)$.
+Even when $k=k_*$, duplicated majority labels leave a true label
+absent and force $e\ge b$.
+
+For fixed $k,e$, the chosen labels of the candidate blocks cost
+at most $K_0^{K_0}$ possibilities. The exceptional actors and
+their assignments cost at most $(nK_0)^e$. Let $u$ be the
+number of distinct chosen labels. Since $e\ge b(k_*-u)$,
+\[
+ A(k_*-k)+(k-u)n\log K_0\le A(k_*-u)\le Ae/b.
+\]
+When $u=k$, each nonexceptional actor has a unique possible
+block. When $u<k$, use a further factor $K_0^n$ for all
+nonexceptional assignments. Its logarithm is bounded by
+$(k-u)n\log K_0$. Thus even allowing the possible actor penalty
+saving $A(k_*-k)$, the extra cost is at most $Ae/b$ in
+the probability exponent.
+For each majority map apply (2) and Theorem~\ref{thm:family}
+before summing over maps and block counts. The remaining probability
+for wrong actors is bounded by
+\[
+ M\sum_{e=1}^n (nK_0)^e
+       \exp\bigl(Ae/b+K_0^2B-eS/16\bigr)
+ \le M\ee^{-R}\sum_{e\ge1}2^{-e}=\varepsilon/4
+\]
+by (3). The allowance $K_0^2B$ covers even competitors that save
+nearly the entire color penalty.
+
+\subsection*{Correct actors}
+All tables in this part are for the true actor partition. Its
+empirical arrays $f$ and weights $w$ satisfy, with probability
+at least $1-\varepsilon/2$,
+\[
+ F=F_w(f,p)\le B.                                             \tag{5}
+\]
+Indeed an off-diagonal pair of cells contributes once with
+sample size $N_{ab}$, because their profiles and laws reverse.
+In a diagonal cell, collapse states to orbits of $\rho$.
+The invariant empirical law splits each orbit uniformly, as does
+the true law, so the divergence is unchanged. The orbit counts
+are multinomial with sample size $N_{aa}/2$. Thus each contributing
+sample has at most $D$ categories, each with a binomial marginal.
+
+For a categorical profile $f$ and true law $p$, summing the
+binary divergences for the individual categories dominates
+$K(f,p)$. The extra sum is $D'-1$ times the divergence between
+the normalized complement vectors, where $D'$ is the number of
+categories. For $D'=1$ the claim is trivial. Every observed
+category is covered almost surely. For a binomial proportion
+$Y$ based on $m$ trials with success probability $p_0$,
+\[
+ \PP\{m\KL(\operatorname{Ber}(Y)\Vert\operatorname{Ber}(p_0))>x\}
+ \le 2\ee^{-x}\quad(x>0).
+\]
+Indeed the binary divergence increases away from $p_0$ on
+either side. For a threshold $y>p_0$, Markov's inequality on
+$\exp(t mY)$ gives
+$\exp(-tmy)(1-p_0+p_0\ee^t)^m$. Taking
+$\ee^t=y(1-p_0)/(p_0(1-y))$ gives the bound, with negative
+$t$ for the lower side. Limits handle the endpoints, and
+$p_0=0,1$ gives a deterministic sample. A union bound at
+$x=B/(DK_0^2)$ proves (5) without conditioning on successful
+actor selection.
+
+For a fitted color assignment matching or improving on the
+truth, write $q$ for its cell array. It must cover every
+empirical profile and satisfy
+\[
+ F_w(f,q)\le F+2B(L_*-L).
+\]
+On (5) this excludes $L>L_*$. If distinct true laws share a
+color, apply Theorem~\ref{thm:collision} with $u=b(b-1)/2$.
+It gives
+\[
+ \tfrac12 b(b-1)\delta\le 4(2B+2K_0^2 B),
+\]
+contrary to (4). With no such collision, $L\le L_*$ forces the
+true equality pattern. This proves the claimed probability by
+a union bound.
+
+\subsection*{Scales and limitations}
+With $K_0,D$ bounded and $b$ proportional to $n$, (3) needs at most
+a sufficiently large constant times $\log n+\log(1/\varepsilon)$.
+Condition (4) asks only that $b^2\delta$ exceed a constant
+times $1+\log(1/\varepsilon)$. Thus if $S$ exceeds a sufficiently
+large multiple of $\log n$ and $b^2\delta\to\infty$, one can
+take $\varepsilon\to0$ sufficiently slowly. For example
+$\varepsilon=1/\log n$ works for sufficiently large $n$ when
+$b^2\delta/\log\log n\to\infty$. An error target fixed in advance
+gives a finite guarantee. The bound on the number of states
+and groups enters the constants. Exact constants for the necessary
+signal are outside the claim.
+
+To see why actor separation matters, consider two equally sized
+classes of size $b$ with uniform balanced labels, between-class
+ties absent, and independent symmetric ties within classes of
+probability $p=(1-\eta)\log b/b$ with $0<\eta<1$ fixed.
+Then $S=2(b-1)h(\operatorname{Ber}(p),\operatorname{Ber}(0))$
+is asymptotic to $2(1-\eta)\log b$.
+The number of isolated actors in either class has mean
+$b(1-p)^{b-1}\sim b^\eta$. For two distinct actors in that class
+the joint isolation probability is $(1-p)^{2b-3}$. Dividing
+the variance by the squared mean therefore gives a bound by
+the reciprocal mean plus $p/(1-p)$, tending to zero.
+Even given the labels of the nonisolated actors, the remaining
+balanced completions are equiprobable. The number of within-class
+trials is fixed and every success stays within class.
+With high probability the number of completions grows without
+bound, defeating exact recovery even up to names.
+
+For the color scale, give the labels to the statistician, keep
+between-class ties absent, and take both internal laws to be
+$\operatorname{Ber}(1/2)$. In an alternative change just one
+to $\operatorname{Ber}(1/2+\gamma)$ with $0<\gamma\le1/4$.
+Now $\delta$ is the squared root distance between these internal
+laws, of order $\gamma^2$. The hypotheses require different
+color partitions. Their affinity is
+$(1-\delta/2)^{\binom b2}$, bounded away from zero if
+$b^2\delta$ stays bounded. Factoring the difference of two
+probabilities into the sum and difference of their square roots
+and applying Cauchy--Schwarz bounds total variation by the square
+root of one minus squared affinity. The sum of the two testing
+errors is therefore bounded away from zero.
+These examples are already symmetric submodels.
+
+\section{Exact comparisons on small data}
+
+Take the binary states $00,10,01,11$ in that order, coded
+$0,1,2,3$. For six actors the states in lexicographic order of
+$i<j$ are
+\[
+ (1,0,2,1,0,2,2,1,1,2,2,2,0,2,3).
+\]
+Allow at most two actor blocks and use $2A=0$, $2B=\log 2$
+to illustrate the score, independently of the sufficient
+recovery penalties. Write actor labels starting at zero and
+list cell labels in row order. The exact optima are
+\[
+ \begin{array}{lcc}
+ \text{rule}&\text{actors}&\text{cells}\\
+ \hline
+ \text{fit cells separately, then pool}&000110&0112\\
+ \text{joint selection}&000011&0001
+ \end{array}
+\]
+In the first rule, choose actors maximizing unrestricted cell
+likelihood, then apply the color penalty at that partition.
+The second rule pools the first three cells to
+$(3/14,11/28,11/28,0)$ and assigns the last cell to mutual ties.
+The squared ratio of penalized likelihoods in favor of the
+second rule is about $1.65624$. The accompanying exact enumeration
+compares rational products and verifies the same choices with
+all ties reversed.
+
+Finally, suppose two equal complete mutual cliques have no
+ties between them. Every actor has the same marginal histogram
+of dyad states against all partners. Changing the balanced
+partition leaves this input unchanged. The full network determines
+the partition by its components. This example concerns the
+loss from erasing partner categories. Profiles computed within
+and between supplied categories may retain this information,
+as do the tables in (1).
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{awf}
+C.~J. Anderson, S.~Wasserman and K.~Faust,
+\emph{Building stochastic blockmodels}, Social Networks
+\textbf{14} (1992), 137--161. \doi{10.1016/0378-8733(92)90017-2}.
+
+\bibitem{adl}
+K.~Avrachenkov, M.~Dreveton and L.~Leskel\"a,
+\emph{Community recovery in non-binary and temporal stochastic
+block models}, \arx{2008.04790v5}.
+
+\bibitem{do}
+C.~Dufour and S.~C.~Olhede,
+\emph{Graphon estimation beyond binary edges: inference for
+decorated graphs with applications to multiplex and weighted networks},
+\arx{2408.12339v2}.
+
+\bibitem{frank88}
+O.~Frank, \emph{Random sampling and social networks. A survey
+of various approaches}, Math. Sci. Hum. \textbf{104} (1988), 19--33.
+\href{https://www.numdam.org/item/MSH_1988__104__19_0/}{Numdam}.
+
+\bibitem{frank05}
+O.~Frank, \emph{Network sampling and model fitting}, in
+Models and Methods in Social Network Analysis,
+Cambridge University Press, 2005, 31--56.
+\doi{10.1017/CBO9780511811395.003}.
+
+\bibitem{fkw}
+O.~Frank, H.~Koma\'nska and K.~F.~Widaman,
+\emph{Cluster analysis of dyad distributions in networks},
+J. Classification \textbf{2} (1985), 219--238.
+\doi{10.1007/BF01908076}.
+
+\bibitem{hu}
+J.~Hu, H.~Qin, T.~Yan and Y.~Zhao,
+\emph{Corrected Bayesian information criterion for stochastic block models},
+J. Amer. Statist. Assoc. \textbf{115} (2020), 1771--1783.
+\doi{10.1080/01621459.2019.1637744}. \arx{1611.01238v5}.
+
+\bibitem{jl}
+V.~Jog and P.-L.~Loh, \emph{Information-theoretic bounds for exact
+recovery in weighted stochastic block models using the Renyi divergence},
+\arx{1509.06418}.
+
+\bibitem{vo}
+A.~Verdeyme and S.~Olhede, \emph{Hybrid of node and link communities
+for graphon estimation}, \arx{2401.05088}.
+
+\bibitem{wb}
+Y.~X.~R.~Wang and P.~J.~Bickel, \emph{Likelihood-based model
+selection for stochastic block models}, Ann. Statist. \textbf{45}
+(2017), 500--528. \doi{10.1214/16-AOS1457}. \arx{1502.02069}.
+
+\bibitem{wa}
+S.~Wasserman and C.~Anderson, \emph{Stochastic a posteriori
+blockmodels: Construction and assessment}, Social Networks
+\textbf{9} (1987), 1--36.
+\doi{10.1016/0378-8733(87)90015-3}.
+\end{thebibliography}
+\end{document}
