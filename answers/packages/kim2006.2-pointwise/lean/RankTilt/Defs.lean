@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.CardEmbedding
+public import Mathlib.Logic.Equiv.Fintype
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -106,6 +109,39 @@ The last term keeps the exact finite-size coefficient in the drift. -/
 def stepError (m t : ℕ) (ℓ a W z V R S : ℝ) : ℝ :=
   16 * V + (|1-2*ℓ*(t/m)| * R + S) / denominator t z
   + |a * W * kernel m t * ((2*ℓ*(t/m)-1)/denominator t z - a/t)|
+
+/-- A rank permutation moves only the selected ranks and their destinations. -/
+def localized {I : Type} (U : Finset I) (σ : Equiv.Perm I) : Prop :=
+  ∀ i, i ∉ U → (∀ j ∈ U, σ j ≠ i) → σ i = i
+
+/-- Uniform per-rank bound obtained from the cost constant C. -/
+def pinFactor (C : ℝ) (m : ℕ) : ℝ := (8 * Real.exp (8*C+3)) / m
+
+/-- A deterministic sufficient condition for simultaneous prescribed-rank estimates.
+For a small assignment the price of displacing its labels is charged to the new
+order. The sets of available destinations may depend on the original order. -/
+def displacementCost {I V : Type} [Fintype I] [Fintype V] (F : (I ≃ V) → ℝ)
+    (C : ℝ) : Prop :=
+  (∀ π, 0 ≤ F π ∧ F π ≤ C * Fintype.card I) ∧
+  ∀ U : Finset I, U.Nonempty → 8*U.card ≤ Fintype.card I → ∀ a : I → V,
+    ∃ (T : (I ≃ V) → Finset I) (y : I → V → ℝ),
+      (∀ i v, 0 ≤ y i v) ∧
+      pinFactor C (Fintype.card I) * (∑ i, ∑ v, y i v) ≤ U.card ∧
+      ∀ π : I ≃ V, (∀ i ∈ U, π i = a i) →
+        Fintype.card I ≤ 4*(T π).card ∧ Disjoint U (T π) ∧
+        ∀ σ : Equiv.Perm I, localized U σ → (∀ i ∈ U, σ i ∈ T π) →
+          F π - F (σ.symm.trans π) ≤ C * U.card +
+            ∑ i, Real.log (1 + y i (π (σ.symm i)))
+
+/-- Sites in the live set have ranks in T. -/
+def livePinned {I V : Type} [Fintype I] [Fintype V]
+    (T : Finset I) (J B : Finset V) (a : V → I) : Finset (I ≃ V) :=
+  univ.filter fun π => (∀ v ∈ J, π.symm v = a v) ∧ (∀ v ∈ B, π.symm v ∈ T)
+
+/-- A live rank has at least h live neighbours in the interaction graph H. -/
+def star {I V : Type} [Fintype I] [Fintype V] (T : Finset I)
+    (H : V → Finset V) (h : ℕ) : Finset (I ≃ V) :=
+  univ.filter fun π => ∃ i ∈ T, h ≤ ((T.erase i).filter fun j => π j ∈ H (π i)).card
 
 end RankTilt
 -- END SHARED DEFINITIONS
