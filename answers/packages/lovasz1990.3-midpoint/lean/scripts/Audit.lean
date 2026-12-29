@@ -20,21 +20,21 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:exposed", ``Midpoint.exposed),
-   ("thm:attrition", ``Midpoint.attrition),
-   ("thm:stationary", ``Midpoint.stationary),
-   ("lem:apex", ``Midpoint.apex),
-   ("lem:joins", ``Midpoint.joins),
-   ("lem:sandwich", ``Midpoint.sandwich),
-   ("lem:trap", ``Midpoint.trap),
-   ("thm:reference", ``Midpoint.reference),
-   ("lem:rounding", ``Midpoint.rounding),
-   ("thm:coding", ``Midpoint.coding),
-   ("lem:fibres", ``Midpoint.fibres),
-   ("lem:tally", ``Midpoint.tally),
-   ("thm:profile", ``Midpoint.profile),
-   ("lem:last", ``Midpoint.lastBin),
-   ("lem:change", ``Midpoint.endpointChange)]
+  [("Lemma 1", ``Midpoint.exposed),
+   ("Theorem 2", ``Midpoint.attrition),
+   ("Theorem 3", ``Midpoint.stationary),
+   ("Lemma 4", ``Midpoint.apex),
+   ("Lemma 5", ``Midpoint.joins),
+   ("Lemma 6", ``Midpoint.sandwich),
+   ("Lemma 7", ``Midpoint.trap),
+   ("Theorem 8", ``Midpoint.reference),
+   ("Lemma 9", ``Midpoint.rounding),
+   ("Theorem 10", ``Midpoint.coding),
+   ("Lemma 11", ``Midpoint.fibres),
+   ("Lemma 12", ``Midpoint.tally),
+   ("Theorem 13", ``Midpoint.profile),
+   ("Lemma 14", ``Midpoint.lastBin),
+   ("Lemma 15", ``Midpoint.endpointChange)]
 
 meta def solutionResults : List Name :=
   [``MidpointChallenge.exposed,

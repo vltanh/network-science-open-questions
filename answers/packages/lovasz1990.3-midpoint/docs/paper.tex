@@ -1,0 +1,252 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\addtolength{\textheight}{18pt}
+\setlength{\emergencystretch}{1.2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\title[The lattice midpoint walk]{The lattice midpoint walk loses uniformity}
+\date{}
+\begin{document}
+\begin{abstract}
+Lov\'asz and Simonovits suggested accelerating a lattice walk by moving halfway to an extremal even displacement. The stated uniform limit fails on every finite lattice set with more than one point. If any state can move, some moving state receives no mass from other states. The rule can have disjoint closed classes even on well-rounded convex bodies with connected grid graphs. On intervals the walk mixes rapidly on the interior. We compute its exact total variation profile there and from the endpoints. Rounding half steps outward instead gives uniform stationarity on every finite convex lattice set.
+\end{abstract}
+\maketitle
+
+\section{The proposed walk}
+
+Let $K\subset\mathbb R^d$ be a convex body, $d\ge1$, and $X=K\cap\mathbb Z^d$ nonempty. Write $\mathcal D=\{\pm e_i:1\le i\le d\}$. Lov\'asz and Simonovits \cite[Section 6, item 3, p.~354]{LS} propose drawing $e$ uniformly from $\mathcal D$ and moving from $x$ to
+\[
+ u(x,e)=x+s e,\qquad
+ s=\max\{j\in\mathbb Z_{\ge0}:x+2j e\in X\}.
+\]
+This is halfway to the farthest feasible even displacement. If the available distance in lattice steps in the chosen direction is odd, the move rounds toward $x$. The paper asserts a uniform limit and conjectures faster mixing than for adjacent steps. With the stated rounding, the uniform distribution is stationary only for the identity chain.
+
+Here time counts attempted transitions. The comparison walk of \cite[Section 4(f)]{LS} holds with probability $1/2$, otherwise attempting the unit step in a uniform signed coordinate direction and rejecting it if infeasible. The examples use exact membership, allowed in the weak oracle setup. They address the fixed-body walk of Section 6. The changing bodies and rounded initial point of the volume algorithm in Section 4 are separate from this question.
+
+The next proposal on p.~354, attributed to Frieze, samples a point uniformly along a coordinate chord. Laddha and Vempala \cite{LV} and Kook and Vempala \cite{KV} analyze continuous chord resampling. The later volume algorithm of Lov\'asz and Simonovits \cite{LS93} also uses continuous steps. The midpoint rule here chooses only the coordinate and sign.
+
+\section{An inaccessible moving state}
+
+The obstruction holds for any finite $X\subset\mathbb Z^d$ on which the displayed updates belong to $X$. Call $x$ active if $u(x,e)\ne x$ for some $e$.
+
+\begin{lemma}\label{lem:exposed}
+If there is an active state, there is an active $v$ such that $u(x,e)=v$ implies $x=v$.
+\end{lemma}
+\begin{proof}
+Choose an active $v$ maximizing the sum of its coordinates. Suppose $x\ne v$ moves to $v$ in direction $e$. For a negative direction the active source $x$ has larger coordinate sum. For a positive direction $x+2se$ has larger sum and is active since it has a feasible reverse displacement of length $2s$. Both alternatives contradict maximality.
+\end{proof}
+
+For an integer $h\ge0$, augment the signed directions by $h$ holding choices, all choices equiprobable. Write $c(x,z)$ for the number of directions taking $x$ to $z$. On nonnegative integer masses put
+\[
+  (A_h p)(z)=h p(z)+\sum_{x\in X}c(x,z)p(x).
+\]
+The probability update is $A_h/(2d+h)$, with $h=0$ for the printed rule and $h=2d$ for the half-lazy version.
+
+\begin{theorem}\label{thm:attrition}
+If any state is active, there exists $v$ with $c(v,v)<2d$ such that for every $h,t\ge0$ and integer mass function $p$,
+\[
+   (A_h^t p)(v)=(h+c(v,v))^t p(v).
+\]
+\end{theorem}
+\begin{proof}
+At the vertex from Lemma~\ref{lem:exposed} the sum defining $A_h$ has only its diagonal term. Activity gives the strict inequality. Iterate.
+\end{proof}
+
+\begin{theorem}\label{thm:stationary}
+For any $h\ge0$, uniform stationarity is equivalent to $u(x,e)=x$ for every $x,e$.
+\end{theorem}
+\begin{proof}
+The constant mass one must be sent to constant mass $2d+h$. Theorem~\ref{thm:attrition} at $t=1$ makes this impossible in the active case. Otherwise all choices hold.
+\end{proof}
+
+Thus no such walk on more than one state tends to the uniform law from every start. In the active case the probability of $v$ tends to zero from every start, including the uniform start. From any distribution omitting $v$, total variation distance to uniform stays at least $1/\card{X}$ at all times, by testing $\{v\}$. The uniform law on $X\setminus\{v\}$ is already $2$-warm, meaning its pointwise density relative to uniform is at most two. The same obstruction applies to any fixed extra holding probability less than one by scaling the escape probability.
+
+\section{A rounded body with a closed tip}
+
+For integer $L\ge1$ and $d\ge2$ take
+\[
+ K_L=\{x\in[0,2L]^d:x_i\le 2x_j+1\text{ for all }i,j\}.
+\]
+The tip $0$ and its complement are both closed for the midpoint walk. This prevents convergence to a common law even if the target is changed.
+
+\begin{lemma}\label{lem:apex}
+Let $x,y,z$ be nonnegative integral vectors, with $z\in K_L$, $z$ agreeing with $x$ outside one coordinate $i$, and $2y=x+z$. Then $y=0$ if and only if $x=0$.
+\end{lemma}
+\begin{proof}
+Nonnegativity gives one implication immediately. If $x=0$, take $j\ne i$. Then $z_j=0$, so each $z_k\le1$. Every $z_k=2y_k$ is even and hence zero.
+\end{proof}
+
+\begin{lemma}\label{lem:joins}
+Every lattice point in $K_L$ can reach $0$ by unit coordinate decreases within $K_L$.
+\end{lemma}
+\begin{proof}
+When the point is nonzero, reduce a largest coordinate $a$ by one. The inequalities with this coordinate on the right hold because $a\le 2(a-1)+1$. The others are preserved. Induct on the sum of coordinates.
+\end{proof}
+
+\begin{lemma}\label{lem:sandwich}
+Every lattice point of $[2L/3,4L/3]^d$ belongs to $K_L$.
+\end{lemma}
+\begin{proof}
+Each coordinate lies in $[0,2L]$ and is at most twice every other coordinate.
+\end{proof}
+
+The same inequalities for real points show that translating by $-L\mathbf 1$ puts a ball of radius $L/3$ inside this convex polytope and contains the polytope in the concentric ball of radius $\sqrt d L$. For the rounding assumption in \cite[Section 4(b)]{LS}, take any $d\ge4$, $\psi\ge1$ and $L=\lceil3\psi\rceil$. Then $L/3\ge\psi$ and $\sqrt d L\le d^{3/2}\psi$. Translation is integral. These examples allow arbitrarily fine relative grid spacing. The lazy adjacent walk is connected and symmetric. Indeed from any point one can go through the tip to any target in at most $4dL$ steps and pad by holds. All entries of that transition power are at least $(4d)^{-4dL}$. Subtracting this common mass in every column gives strict contraction in total variation at each block of $4dL$ steps, hence convergence to uniform.
+
+
+\section{A direct mixing comparison}
+
+On $X=\{0,1,2\}$ let $\rho\in[0,1]$ be the probability of taking the printed step, holding otherwise. For $p=(u,v,w)$ the update is
+\[
+ F_\rho p=\big((1-\rho/2)u,\ v+\rho(u+w)/2,\ (1-\rho/2)w\big)
+\]
+since each endpoint can move to the middle with just one sign.
+
+\begin{lemma}\label{lem:trap}
+$F_\rho^t(0,1,0)=(0,1,0)$ for all $t\ge0$.
+\end{lemma}
+\begin{proof}
+Each available distance from the middle is one. Both signs hold.
+\end{proof}
+
+The adjacent walk with its prescribed coin has update
+\[
+ Pp=\tfrac14(3u+v,\ u+2v+w,\ v+3w).
+\]
+
+\begin{theorem}\label{thm:reference}
+For any $a,b\in\mathbb R$ let
+\[
+ M_t=(1/3,1/3,1/3)+a(3/4)^t(1,0,-1)+b(1/4)^t(1,-2,1).
+\]
+Then $P^t M_0=M_t$.
+\end{theorem}
+\begin{proof}
+Substitution multiplies the displayed vectors by $1$, $3/4$ and $1/4$, respectively. Iterate the identity $P M_t=M_{t+1}$.
+\end{proof}
+
+Every initial law has this form with $a=(u-w)/2$ and $b=(1/3-v)/2$. Write $\TV(p,p')=\frac12\sum_x|p(x)-p'(x)|$. From the middle, the distance to uniform for the adjacent walk is $(2/3)4^{-t}$, whereas for the proposed walk it is always $2/3$. Thus for any tolerance below $2/3$ there is no finite comparison of mixing times to uniform even from this common start.
+
+\section{Intervals and a change of rounding}
+
+Consider the interval of lattice points from $0$ to $L$, with $L\ge2$. Use labels $x=i-1$ on the interior $1\le i<L$, so that $0\le x<q=L-1$. For comparison, one can round the distance travelled \emph{up} to the next integer when the available distance is odd. For that rule use labels $x=i$ on the full interval and $q=L+1$. In both cases put $D_b(x)=\floor{(x+qb)/2}$ for $b\in\{0,1\}$.
+
+\begin{lemma}\label{lem:rounding}
+For any $0\le x<q$ the identities for the two signs are
+\begin{align*}
+ (x+1)-\floor{(x+1)/2}&=1+D_0(x),&
+ (x+1)+\floor{(q-x)/2}&=1+D_1(x),\\
+ x-\floor{(x+1)/2}&=D_0(x),&
+ x+\floor{(q-x)/2}&=D_1(x).
+\end{align*}
+Both labels $D_b(x)$ lie in $[0,q)$.
+\end{lemma}
+\begin{proof}
+Subtracting $\lceil x/2\rceil$ leaves $\floor{x/2}$. Moving $x$ inside the other floor gives $\floor{(q+x)/2}$. The numerators lie between $0$ and $2q-1$.
+\end{proof}
+
+\begin{theorem}\label{thm:coding}
+Let $N=2^t$ and use the $t$ binary digits of $0\le b<N$ as successive signs, least significant first, including leading zeros. Starting at $x$, the final label is
+\[
+ \floor{\frac{x+qb}{N}}.
+\]
+\end{theorem}
+\begin{proof}
+At $t=0$ the code is zero. Appending a sign $e$ replaces $b$ by $b+Ne$. Applying $D_e$ to the displayed formula and using $\floor{(\floor{u}+k)/2}=\floor{(u+k)/2}$ for integral $k$ gives the formula with denominator $2N$.
+\end{proof}
+
+\begin{lemma}\label{lem:fibres}
+For every $0\le j<q$ and $c\in\{0,1\}$ exactly one input pair $0\le x<q$, $b\in\{0,1\}$ has $D_b(x)=j$ and $x+qb\equiv c\pmod 2$.
+\end{lemma}
+\begin{proof}
+The required equation is $x+qb=2j+c$. Divide by $q$ with remainder.
+\end{proof}
+
+Thus equiprobable signs preserve uniform mass on the label set. Reversing the arcs gives $j\mapsto (2j+c)\bmod q$, the binary generalized de Bruijn digraph for $q>2$ \cite[Section 2]{LG}. In higher dimensions each coordinate partitions a convex lattice set into intervals. The upward rule therefore preserves uniform mass on the whole set, even on singleton chords. It connects every pair on any one chord, since for $N\ge q$ the code outputs run from $0$ to $q-1$ in increments at most one. On a connected grid graph this gives irreducibility. A chord endpoint has a self-loop, so the finite chain converges to uniform.
+
+For the printed rule the interior calculation gives a stronger obstruction from a warm start. On $[0,4d+1]^d$ take the uniform law on the lattice points of $[1,4d]^d$. Each coordinate update preserves this law, including with extra holding. Its density on its support relative to full uniform is
+\[
+ R=(1+1/(2d))^d,\qquad 3/2\le R\le \exp(1/2)<2
+\]
+by Bernoulli's inequality and $1+u\le e^u$. Consequently this $2$-warm start remains at distance $1-1/R\ge1/3$ for all time.
+
+\section{Exact distance profiles}
+
+Let $0\le x<q$ and take any integer $N\ge1$. Define
+\[
+ C_j=\floor{\frac{Nj+q-1-x}{q}},\qquad
+ c_j=\card{\left\{0\le b<N:\floor{\frac{x+qb}{N}}=j\right\}},
+\]
+where $b$ is integral. Write $N=kq+r$ with $0\le r<q$.
+
+\begin{lemma}\label{lem:tally}
+For $0\le j<q$ one has $C_{j+1}=C_j+c_j$ and $c_j\in\{k,k+1\}$.
+\end{lemma}
+\begin{proof}
+For $0\le j\le q$ the output is below $j$ precisely when $b<C_j$. These cuts run from $C_0=0$ to $C_q=N$. Increasing the numerator of the cut by $N$ advances the quotient by $k$ plus a possible carry.
+\end{proof}
+
+\begin{theorem}\label{thm:profile}
+The absolute discrepancy satisfies
+\[
+ \sum_{j=0}^{q-1}|q c_j-N|=2r(q-r).
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:tally} the quantities $\delta_j=q c_j-N$ sum to zero by telescoping and belong to $\{-r,q-r\}$. For either value
+\[
+ q|\delta_j|=(q-2r)\delta_j+2r(q-r).
+\]
+Sum and divide by $q$.
+\end{proof}
+
+For $N=2^t$ the codes are equiprobable. Dividing the discrepancy by $2qN$ gives distance $r(q-r)/(qN)\le q/(4N)$ to uniform on the labels from any single label. This describes both the interior walk and the upward rule.
+
+\begin{lemma}\label{lem:last}
+For $x=q-1$ the last count $c_{q-1}$ is $\lceil N/q\rceil$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:tally} it is $N-\floor{N(q-1)/q}$.
+\end{proof}
+
+\begin{lemma}\label{lem:change}
+For $x=q-1$ put $c=c_{q-1}$. Then
+\[
+ q+|q(c-1)-N|-|qc-N|=
+ \begin{cases}
+ 2q,& r=0,\\
+ 2r,& r>0.
+ \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:last} gives $c=k$ when $r=0$ and $c=k+1$ otherwise. Substitute.
+\end{proof}
+
+For the printed rule the lower endpoint has label $-1$. The same floor update applies there by substitution, and the nested floor identity still holds. Hence the output is $\floor{(-1+qb)/N}$. For $b=1,\ldots,N-1$ this agrees with the output from $q-1$ at code $b-1$. The missing code $N-1$ there gives $q-1$, whereas code zero here stays at the endpoint. Thus the discrepancy changes by the expression in Lemma~\ref{lem:change}, where the initial $q$ counts the endpoint mass. By reflection, the distance from either endpoint to uniform on the interior is
+\[
+ \begin{cases}
+ 1/N,&r=0,\\
+ r(q+1-r)/(qN),&r>0 .
+ \end{cases}
+\]
+The interior uniform law is therefore the common limit on these intervals. Its distance from full uniform is $2/(L+1)$. For $L=1$ the printed walk holds at both states, and for $L=0$ the single state is uniform. These exact time formulas use one sign per step. With extra holding of fixed probability below one, the law is a mixture over a binomial number of sign choices. This preserves the limits.
+
+\begin{thebibliography}{99}
+
+\bibitem{KV} Y. Kook and S. S. Vempala, \emph{Spectral gaps of Hit-and-Run and Coordinate Hit-and-Run}, \href{https://arxiv.org/abs/2608.16878v1}{arXiv:2608.16878v1} (2026).
+
+\bibitem{LV} A. Laddha and S. Vempala, \emph{Convergence of Gibbs sampling: Coordinate Hit-and-Run mixes fast}, \href{https://arxiv.org/abs/2009.11338v4}{arXiv:2009.11338v4} (2022).
+
+\bibitem{LG} N. L\'opez and J. G\'omez, \emph{Radially Moore graphs of radius three and large odd degree}, \href{https://upcommons.upc.edu/server/api/core/bitstreams/dd403e17-a4d8-4052-b338-c81d1cf57bd0/content}{Universitat Polit\`ecnica de Catalunya repository}.
+
+\bibitem{LS} L. Lov\'asz and M. Simonovits, \emph{The mixing rate of Markov chains, an isoperimetric inequality, and computing the volume}, 31st Annual Symposium on Foundations of Computer Science, IEEE, 1990, pp.~346--354, doi:\doi{10.1109/FSCS.1990.89553}.
+
+\bibitem{LS93} L. Lov\'asz and M. Simonovits, \emph{Random walks in a convex body and an improved volume algorithm}, Random Structures Algorithms \textbf{4} (1993), 359--412, doi:\doi{10.1002/rsa.3240040402}.
+
+\end{thebibliography}
+\end{document}
