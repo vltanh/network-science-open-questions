@@ -11,7 +11,7 @@ namespace RangeTail
 
 variable {V : Type} [Fintype V]
 
-/-- A large forward probability forces a flow discrepancy unless the observed mass is small. See `lem:charge`. -/
+/-- A large forward probability forces a flow discrepancy unless the observed mass is small. -/
 theorem mass_charge (ρ b a d x y z : ℝ) (hr : 0 < ρ) (hb : 0 < b)
     (ha : ρ ≤ a) (hd : 0 ≤ d) (hu : d * ρ ≤ 1) (hx : b < x)
     (hy : 0 ≤ y) (hxy : x * y ≤ (ρ * b / 2)^2) :
@@ -30,7 +30,7 @@ theorem mass_charge (ρ b a d x y z : ℝ) (hr : 0 < ρ) (hb : 0 < b)
   linarith [neg_le_abs (z - a*x), le_abs_self (z - d*y),
     abs_nonneg (z - a*x), mul_nonneg hd hy]
 
-/-- A common scale follows by summing the column budgets. See `lem:scale`. -/
+/-- A common scale follows by summing the column budgets. -/
 theorem choose_scale {I V : Type} [Fintype I] [Fintype V] (D : I → V → ℝ)
     (w : I → ℝ) (B r : ℝ) (hd : ∀ i v, 0 ≤ D i v)
     (hB : ∀ v, ∑ i, D i v ≤ B) (hw : ∀ i, 0 < w i)

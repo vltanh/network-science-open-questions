@@ -33,7 +33,7 @@ private lemma tangent (x t : ℝ) : (x - t + 1) * exp t ≤ exp x := by
   have h := add_one_le_exp (x - t)
   rwa [exp_sub, le_div_iff₀ (exp_pos _)] at h
 
-/-- An exponential lower bound uses only the coordinate and time budgets. See `lem:profile`. -/
+/-- An exponential lower bound uses only the coordinate and time budgets. -/
 theorem profile_le {V : Type} [Fintype V] (p : V → ℕ → ℝ) (m : ℕ) (a b : ℝ)
     (ha : 0 ≤ a) (hab : a * b < 1)
     (hp : ∀ v, ∀ i < m, 0 ≤ p v i ∧ p v i ≤ b)

@@ -74,7 +74,7 @@ lemma budget_nonneg {m : ℕ} {T : D → V → ℝ} (hT : ∀ z v, 0 ≤ T z v)
     {q : ℝ} (hq : 0 ≤ q) (f : D → Fin (m+1)) (v : V) : 0 ≤ budget T q f v :=
   div_nonneg (sum_nonneg fun z _ => mul_nonneg (Nat.cast_nonneg _) (hT z v)) hq
 
-/-- The pathwise prediction budget admits a short histogram to linear accuracy. -/
+/-- The pathwise prediction budget admits a short histogram to linear accuracy. See `lem:budget`. -/
 theorem budget_cover (T : D → V → ℝ) (g : ℕ → D) (m : ℕ) {q δ ρ A : ℝ}
     (hq : 0 < q) (hq1 : q ≤ 1) (hδ : 0 < δ) (hρ : 0 < ρ)
     (hδA : 2 * δ * A ≤ ρ^2) (hm : (m : ℝ) ≤ A * Fintype.card V)
@@ -140,7 +140,7 @@ private lemma histogram_weight (D : Type) [Fintype D] (m : ℕ) {r : ℝ}
   exact pow_le_one₀ (sub_nonneg.mpr (pow_le_one₀ hr hr1)) (by linarith [pow_nonneg hr (m+1)])
 
 omit [Fintype V] in
-/-- Counting the short histograms with a geometric weight avoids factorial estimates. -/
+/-- Counting the short histograms with a geometric weight avoids factorial estimates. See `lem:count`. -/
 theorem cover_bound (D : Type) [Fintype D] (m : ℕ) (q : ℝ) {x : ℝ} (hx : 0 < x) :
     ((cover D m q).card : ℝ) ≤
       exp (Fintype.card D * log (1+x) + 2*q*m * log (1+1/x)) := by

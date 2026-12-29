@@ -17,7 +17,7 @@ private lemma pick (a b q : ℝ) (hq : 0 ≤ q) (hu : q ≤ 1) :
   · exact .inl (by nlinarith)
   · exact .inr (by nlinarith)
 
-/-- A subset realizes at least the mean penalized score under independent thinning. See `lem:thin`. -/
+/-- A subset realizes at least the mean penalized score under independent thinning. -/
 theorem thinning {V : Type} [Fintype V] (f : ℕ → V → ℝ) (M : V → ℝ)
     (s : Finset ℕ) (q c : ℝ) (hq : 0 ≤ q) (hu : q ≤ 1) :
     ∃ u ⊆ s, score M (mixed q f s) - c * q * s.card ≤

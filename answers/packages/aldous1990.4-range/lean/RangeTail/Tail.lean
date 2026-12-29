@@ -51,7 +51,7 @@ private lemma tilt {Ω : Type} [Fintype Ω] (μ w z : Ω → ℝ) (t d : ℝ)
       rw [sum_add_distrib, ← sum_mul, ← mul_sum]
       exact add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos (div_nonneg hs hd.le) hc)
 
-/-- A finite bounded-increment supermartingale has a Gaussian upper tail. See `lem:tail`. -/
+/-- A finite bounded-increment supermartingale has a Gaussian upper tail. -/
 theorem concentration {Ω : Type} [Fintype Ω] (μ : Ω → ℝ) (X : ℕ → Ω → ℝ)
     (m : ℕ) (d x : ℝ) (hm : 0 < m) (hd : 0 < d) (hx : 0 ≤ x)
     (hn : ∀ ω, 0 ≤ μ ω) (ht : ∑ ω, μ ω = 1) (hb : ∀ i < m, ∀ ω, |X i ω| ≤ d)

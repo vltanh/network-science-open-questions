@@ -33,7 +33,7 @@ lemma Z_anti (p : ℕ → ℝ) (m : ℕ) (a : ℝ) (ha : 1 ≤ a)
     exact (mul_le_of_le_one_right (Z_pos p m a ha hp u hu').le
       (sub_le_self _ (hp u hu).1)).trans (ih hu')
 
-/-- Bernoulli's inequality controls the tilted product by the survival product. See `lem:power`. -/
+/-- Bernoulli's inequality controls the tilted product by the survival product. -/
 theorem weight_power (p : ℕ → ℝ) (m : ℕ) (a : ℝ) (ha : 1 ≤ a)
     (hp : ∀ i < m, 0 ≤ p i ∧ a * p i < 1) :
     0 < weight p a m ∧ weight p a m ≤ (Z p m) ^ a := by

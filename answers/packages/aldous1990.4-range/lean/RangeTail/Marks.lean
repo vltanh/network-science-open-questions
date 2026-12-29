@@ -144,7 +144,7 @@ lemma charge_le (m K u i : ℕ) (ω : Ω) : charge X m K u i ω ≤ 1 := by
   · exact (Nat.mul_le_mul (mark_le _ _ _ _ _) (hit_le _ _)).trans_eq (one_mul _)
   · omega
 
-/-- Each earlier index is charged for at most K later visits, across all lags. -/
+/-- Each earlier index is charged for at most K later visits, across all lags. See `lem:charge`. -/
 theorem charge_sum (m K : ℕ) (S : Finset ℕ) (ω : Ω) :
     ∑ u ∈ S, ∑ i ∈ range m, charge X m K u i ω ≤ m * K := by
   let f (j i : ℕ) := mark X m K i ω * hit (X i ω) (X j ω)

@@ -27,7 +27,7 @@ private lemma step (W u v b y p z z' : ℝ)
       gcongr
       exact mul_le_of_le_one_left h ((div_le_one hz').mpr hw)
 
-/-- Stopping the survival product controls each state's contribution to the range. See `lem:survival`. -/
+/-- Stopping the survival product controls each state's contribution to the range. -/
 theorem survival (p U B Y : ℕ → ℝ) (m : ℕ) (a η : ℝ)
     (ha : 1 ≤ a) (he : 0 < η) (hp : ∀ i < m, 0 ≤ p i ∧ a * p i < 1)
     (h0 : U 0 = 1) (hU : ∀ i ≤ m, 0 ≤ U i ∧ U i ≤ 1)

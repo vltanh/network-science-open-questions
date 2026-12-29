@@ -178,7 +178,7 @@ lemma reverse_raw (h : Walk μ s.X m s.π s.P s.R) {i : ℕ} (hi : i < m)
     simpa [raw,hc] using h.reverse_restart hr hR hri hi f hf v
 
 /-- Given the suffix, raw prediction mass at the observation is the return probability
-from a second lag in the past. -/
+from a second lag in the past. See `lem:reverse`. -/
 lemma reverse_identity (h : Walk μ s.X m s.π s.P s.R) {i : ℕ} (hi : i < m)
     (hl : 2*s.u ≤ i) (f : Ω → ℝ) (hf : Future s.X m i f) :
     ∑ ω, μ ω * f ω * (hit (s.X i ω) (s.X (i-2*s.u) ω) : ℝ) =

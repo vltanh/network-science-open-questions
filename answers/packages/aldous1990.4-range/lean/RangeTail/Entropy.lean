@@ -101,7 +101,7 @@ private lemma comparison_calculus {A ε c t n : ℝ} {m : ℕ} {f : Ω → ℝ}
   linarith [mul_le_mul_of_nonneg_right hm (hν.prob_nonneg E), mul_le_mul_of_nonneg_right h1 hn.le]
 
 /-- Under a change of law of small relative entropy, the sum of the positive mean
-capped count gaps against Poisson variables at the new means is small. -/
+capped count gaps against Poisson variables at the new means is small. See `thm:entropy`. -/
 theorem poissonComparison (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
     ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
@@ -223,7 +223,7 @@ private lemma mix_expect {J : Type} [Fintype J] (ν : Ω → ℝ) (X : ℕ → �
   simp only [mul_left_comm (ν _) (w _ _)]
 
 /-- A family of concave rewards expressed as finite mixtures of capped counts is
-bounded by the best deterministic allocation of a Poisson budget. -/
+bounded by the best deterministic allocation of a Poisson budget. See `thm:reward`. -/
 theorem rewardUpper (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
     ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)

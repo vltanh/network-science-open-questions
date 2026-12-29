@@ -107,7 +107,7 @@ structure Scale (A ρ : ℝ) (K u : ℕ) (δ q : ℝ) : Prop where
     (Fintype.card D : ℝ) ≤ 3*n → (m : ℝ) ≤ A*n →
     ((cover D m q).card : ℝ) ≤ exp (rate A ρ u * n / 2)
 
-/-- A finite interval of lags has enough total clipping mass to amortize the marked returns. -/
+/-- A finite interval of lags has enough total clipping mass to amortize the marked returns. See `lem:scales`. -/
 theorem scales {A ρ : ℝ} (hA : 1 ≤ A) (hρ : 0 < ρ) (K : ℕ) :
     ∃ (δ : ℝ) (q : ℕ → ℝ) (U : ℕ), 0 < U ∧
       K * A + 1 < ρ * ∑ u ∈ Icc 1 U, q u * δ ∧

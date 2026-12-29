@@ -196,7 +196,7 @@ lemma truncate_caps (X : ℕ → Ω → V) (m : ℕ) (k : V → ℕ) (a w : V �
   rw [sum_add_distrib, ← mul_sum, visits_sum_real] at hs
   exact hs
 
-/-- Exponential tangent comparison for arbitrary vertex caps. -/
+/-- Exponential tangent comparison for arbitrary vertex caps. See `thm:tangent`. -/
 theorem poissonTangent (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
     ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)

@@ -108,7 +108,7 @@ private lemma shortage_telescope (m d k : ℕ) (p : ℕ → ℝ) (y : ℕ → �
   rw [h0] at hs
   linarith
 
-/-- A deterministic estimate for the contribution of one vertex to the tangent excess. -/
+/-- A deterministic estimate for the contribution of one vertex to the tangent excess. See `lem:potential`. -/
 theorem potential (m d k x : ℕ) (p : ℕ → ℝ) (y : ℕ → ℕ) {a b β : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hβ : 0 ≤ β) (hp : ∀ i < m, 0 ≤ p i ∧ p i ≤ β)
     (hy : ∀ i < m, y i ≤ 1) (hx : ∑ i ∈ range m, y i ≤ x) :

@@ -11,7 +11,7 @@ namespace RangeTail
 
 variable {V : Type} [Fintype V]
 
-/-- A survival deficit beyond the stated losses produces a sparse test with large score. See `thm:certificate`. -/
+/-- A survival deficit beyond the stated losses produces a sparse test with large score. -/
 theorem certificate {V : Type} [Fintype V] (p U B Y : V → ℕ → ℝ) (m : ℕ)
     (a b η c r K : ℝ) (ha : 1 ≤ a) (hb : 0 < b) (hab : a * b < 1)
     (he : 0 < η) (hc : 0 < c) (hr : 0 ≤ r)

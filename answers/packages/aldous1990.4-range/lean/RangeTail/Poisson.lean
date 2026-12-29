@@ -216,7 +216,7 @@ lemma atom_uniform {j r : ℕ} (hr : 0 < r) (hj : r^3 ≤ j) {s : ℝ} (hs : 0 �
   rw [le_div_iff₀ hr']
   linarith
 
-/-- Caps above a fixed cutoff contribute at most an arbitrarily small multiple of local time. -/
+/-- Caps above a fixed cutoff contribute at most an arbitrarily small multiple of local time. See `lem:caps`. -/
 theorem gap_large {δ : ℝ} (hδ : 0 < δ) :
     ∃ K : ℕ, ∀ k > K, ∀ (x : ℕ) (a : ℝ), 0 ≤ a → gap k a x ≤ δ * x := by
   obtain ⟨r,hr⟩ := exists_nat_gt (2 / δ)

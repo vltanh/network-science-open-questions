@@ -55,7 +55,7 @@ lemma absorb_square {A c : ℝ} (hA : 0 ≤ A) (hc : 0 < c) :
     _ ≤ ((A+1)*n)^2 := by gcongr; linarith
     _ ≤ _ := by linarith [mul_le_mul_of_nonneg_right h1 (sq_nonneg (n : ℝ))]
 
-/-- Simultaneous comparison for every observation prefix and every common cap. -/
+/-- Simultaneous comparison for every observation prefix and every common cap. See `cor:cap`. -/
 theorem commonCap (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
     ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
@@ -192,7 +192,7 @@ lemma range_reduction {m T : ℕ} (ω : Ω) (hm : m ≤ T) {ε : ℝ} (hε : 0 <
   change n * (1 - exp (-x)) + ε^2/(1+ε) * n < _
   linarith [mul_le_mul_of_nonneg_left h4 hn.le]
 
-/-- Exponential range comparison uniformly over every observation time of a finite walk. -/
+/-- Exponential range comparison uniformly over every observation time of a finite walk. See `thm:aldous`. -/
 theorem aldous (ε : ℝ) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
     ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (T : ℕ) (π : V → ℝ)

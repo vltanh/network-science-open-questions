@@ -13,6 +13,7 @@ import all RangeTail.Entropy
 import all RangeTail.Flow
 import all RangeTail.Forecast
 import all RangeTail.Forward
+import all RangeTail.Independent
 import all RangeTail.Marks
 import all RangeTail.Poisson
 import all RangeTail.Potential
@@ -52,17 +53,19 @@ meta def paperResults : List (String × Name) :=
    ("Proposition 8", ``RangeTail.rareStart),
    ("Theorem 9", ``RangeTail.poissonComparison),
    ("Theorem 10", ``RangeTail.rewardUpper),
-   ("Lemma 11", ``RangeTail.delayed_tail),
-   ("Lemma 12", ``RangeTail.charge_sum),
-   ("Lemma 13", ``RangeTail.Forecast.reverse_identity),
-   ("Lemma 14", ``RangeTail.potential),
-   ("Lemma 15", ``RangeTail.budget_cover),
-   ("Lemma 16", ``RangeTail.cover_bound),
-   ("Lemma 17", ``RangeTail.scales),
-   ("Lemma 18", ``RangeTail.gap_large),
+   ("Theorem 11", ``RangeTail.iidRewardLower),
+   ("Lemma 12", ``RangeTail.delayed_tail),
+   ("Lemma 13", ``RangeTail.charge_sum),
+   ("Lemma 14", ``RangeTail.Forecast.reverse_identity),
+   ("Lemma 15", ``RangeTail.potential),
+   ("Lemma 16", ``RangeTail.budget_cover),
+   ("Lemma 17", ``RangeTail.cover_bound),
+   ("Lemma 18", ``RangeTail.scales),
+   ("Lemma 19", ``RangeTail.gap_large),
    ("Word probabilities", ``RangeTail.wordWalk),
    ("Initial state", ``RangeTail.aldousStart),
-   ("Uniform stationary law", ``RangeTail.aldousSymmetric)]
+   ("Uniform stationary law", ``RangeTail.aldousSymmetric),
+   ("Concave decomposition", ``RangeTail.capDecomposition)]
 
 meta def solutionResults : List Name :=
   [``RangeTailChallenge.concentration,
@@ -86,7 +89,9 @@ meta def solutionResults : List Name :=
    ``RangeTailChallenge.rewardUpper,
    ``RangeTailChallenge.wordWalk,
    ``RangeTailChallenge.aldousStart,
-   ``RangeTailChallenge.aldousSymmetric]
+   ``RangeTailChallenge.aldousSymmetric,
+   ``RangeTailChallenge.iidRewardLower,
+   ``RangeTailChallenge.capDecomposition]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

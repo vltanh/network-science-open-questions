@@ -11,7 +11,7 @@ namespace RangeTail
 
 variable {V : Type} [Fintype V]
 
-/-- An excessive weighted discrepancy has a witness using few prediction factors. See `lem:test`. -/
+/-- An excessive weighted discrepancy has a witness using few prediction factors. -/
 theorem sparse_test {V : Type} [Fintype V] (p : V → ℕ → ℝ) (M : V → ℝ)
     (m : ℕ) (a b c r K : ℝ) (ha : 0 ≤ a) (hb : 0 < b) (hab : a * b < 1)
     (hc : 0 < c) (hr : 0 ≤ r)

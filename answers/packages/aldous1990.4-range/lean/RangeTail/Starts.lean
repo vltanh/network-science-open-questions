@@ -34,7 +34,7 @@ lemma word_bound (hp : ∀ v, Law (P v)) (T : ℕ) {C : ℝ} (hC : 1 ≤ C)
     rw [mul_left_comm C]
     exact mul_le_mul_of_nonneg_left (hd _) (prod_nonneg fun i _ => (hp _).nonneg _)
 
-/-- An exponentially bounded likelihood ratio at the starting state suffices. -/
+/-- An exponentially bounded likelihood ratio at the starting state suffices. See `cor:dominance`. -/
 theorem dominatedRange (ε : ℝ) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V] [Nonempty V],
     ∀ (T : ℕ) (ν π : V → ℝ) (P : V → V → ℝ),
@@ -68,7 +68,7 @@ private lemma polynomial_start (hν : Law ν) {c : ℝ}
   apply le_trans _ (mul_le_mul_of_nonneg_left (hc.trans (hπ x)) (exp_pos _).le)
   rw [← exp_add, neg_mul, add_neg_cancel, exp_zero]
 
-/-- A symmetric transition matrix admits any initial distribution in the range estimate. -/
+/-- A symmetric transition matrix admits any initial distribution in the range estimate. See `cor:symmetric`. -/
 theorem symmetricRange (ε : ℝ) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V] [Nonempty V],
     ∀ (T : ℕ) (ν : V → ℝ) (P : V → V → ℝ),
@@ -149,7 +149,7 @@ lemma simple_stationary (E : V → V → Prop) (he : ∀ x y, E x y → E y x) :
   · intro x
     exact (one_div_le_one_div_of_le hB hB').trans (div_le_div_of_nonneg_right (hd x) hB.le)
 
-/-- Uniformity over simple graphs, with holding at isolated vertices. -/
+/-- Uniformity over simple graphs, with holding at isolated vertices. See `cor:graph`. -/
 theorem graphRange (ε : ℝ) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V] [Nonempty V],
     ∀ (T : ℕ) (ν : V → ℝ) (E : V → V → Prop),

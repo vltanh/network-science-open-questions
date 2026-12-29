@@ -144,7 +144,7 @@ lemma delayed_mgf {D : ℕ → Ω → ℝ} {m d : ℕ} {t : ℝ}
 /-- Exponential rate at lag u before accounting for the net of budgets. -/
 def rate (A ρ : ℝ) (u : ℕ) := ρ^2 / (32 * exp 2 * A * u)
 
-/-- Finite delayed upper tail at delay twice u for increments bounded by two. -/
+/-- Finite delayed upper tail at delay twice u for increments bounded by two. See `lem:delay`. -/
 theorem delayed_tail {D : ℕ → Ω → ℝ} {u m : ℕ} {ρ A n : ℝ}
     (hμ : Law μ) (hu : 0 < u) (hA : 1 ≤ A) (hm : (m : ℝ) ≤ A * n)
     (hr : 0 < ρ) (hr1 : ρ ≤ 1)

@@ -101,7 +101,7 @@ private lemma overshoot : (1+1/4) * (1-exp (-1)) < 1 := by
   rw [one_div (exp 1)] at h2
   linarith
 
-/-- Positive reversibility alone permits a near-certain range excess from a chosen start. -/
+/-- Positive reversibility alone permits a near-certain range excess from a chosen start. See `prop:rare`. -/
 theorem rareStart (n : ℕ) (hn : 1 < n) (δ : ℝ) (hδ : 0 < δ) [NeZero n] :
     ∃ (ν π : Fin n → ℝ) (P : Fin n → Fin n → ℝ),
       Law ν ∧ Law π ∧ (∀ x, 0 < π x) ∧ (∀ x, Law (P x)) ∧
