@@ -1,3 +1,7 @@
+import EdgeOrders.RootProfiles
+import EdgeOrders.CliqueProfiles
+import EdgeOrders.Growing
+import RankTilt.DegreeSample
 import RankTilt.RateErrors
 import EdgeOrders.Factorial
 import RankTilt.FarMoments
@@ -1408,6 +1412,306 @@ theorem growingExtremeUpper (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     (show (2:ℝ)<2+ε by linarith)] with i hi hsi hwi hui
   exact broadCompare hi hsi hwi.le (by simpa only [one_div] using hui.le)
 
+/-- Restarting can only increase the probability of a fixed target. -/
+theorem afterRestarts {n d : ℕ} {G : Finset (Fin n × Fin n)} (hG : G ∈ targets n d) :
+    let w := ((targets n d).card:ℝ)*finish G G
+    w ≤ w/successMass n d := by
+  have hp (H) (hH : H ∈ targets n d) : 0 < finish H H := by
+    obtain ⟨hg,hr⟩ := target_mem.mp hH
+    exact lt_of_lt_of_le (div_pos (by positivity) (pairings_pos _))
+      (constantFloor H d hg hr)
+  have hs : 0 < successMass n d := sum_pos hp ⟨G,hG⟩
+  intro w
+  exact (le_div_iff₀ hs).mpr (mul_le_of_le_one_right
+    (mul_nonneg (Nat.cast_nonneg _) (hp G hG).le) (success_le n d))
+
+theorem activityMass {n d m : ℕ} {z b t : ℝ} (hz : 0 < z) (hb : 0 < b)
+    (hd : 2 ≤ d) (hh : 2*d ≤ n) (he : n*d = 2*m)
+    (hw : 1/2 ≤ ((targets n d).card:ℝ)/regularCount n d m)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) (D : Finset (Fin n))
+    (hc : D.card = d) (hs : cliqueOn G D) (J : Finset (Fin n → ℕ))
+    (hj : ∀ j ∈ J, profileOk m D j ∧ t ≤ profileRate n d m j - 2*profileSize j*Real.log z)
+    (hm : b*(series 0 z)^d ≤ ∑ j ∈ J, degreeMass z j) :
+    Real.exp (t+d*Real.log (series 0 z)+Real.log (b/4)) ≤
+      ((targets n d).card:ℝ)*finish G G := by
+  obtain ⟨hg,hr⟩ := target_mem.mp hG
+  have h1 (j) (h : j ∈ J) : Real.exp t * degreeMass z j ≤
+      Real.exp (profileRate n d m j)/degreeWeight j^2 := by
+    obtain ⟨ok,hu⟩ := hj j h
+    obtain ⟨_,hj',_⟩ := ok
+    rw [degreeMass,hj',← mul_div_assoc]
+    refine div_le_div_of_nonneg_right ?_ (sq_nonneg (degreeWeight j))
+    have h2 := Real.exp_le_exp.mpr (le_sub_iff_add_le.mp hu)
+    rw [Real.exp_add,← Nat.cast_ofNat (R:=ℝ) (n:=2),← Nat.cast_mul,Real.exp_natCast_mul,
+      Real.exp_log hz] at h2
+    exact h2
+  have h2 := maximalProfiles G D n d m hg hr hs hc (Fintype.card_fin _)
+    (target_card he hg hr) hd hh J (fun j h => (hj j h).1)
+  have h3 : Real.exp t * (b * series 0 z^d)/2 ≤ regularCount n d m * finish G G := by
+    have h := (mul_le_mul_of_nonneg_left hm (Real.exp_pos t).le)
+    rw [mul_sum] at h
+    linarith only [h.trans ((sum_le_sum h1).trans h2)]
+  have hs' := series_pos 0 hz.le
+  refine le_trans ?_ (actualLower (by omega) hh he G h3)
+  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right hw (by positivity))
+  rw [Real.exp_add,Real.exp_add, Real.exp_log (by positivity),Real.exp_natCast_mul,
+    Real.exp_log hs']
+  ring
+
+theorem rootData {n d m : ℕ → ℕ} {c : ℝ} (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hc : 0 < c) (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) :
+    Tendsto (fun i => (d i:ℝ)) atTop atTop ∧
+    ∀ᶠ i in atTop, 2 ≤ d i ∧ 2*d i ≤ n i ∧ n i*d i = 2*m i ∧
+      1/2 ≤ ((targets (n i) (d i)).card:ℝ)/regularCount (n i) (d i) (m i) := by
+  have hn' : Tendsto (fun i => (n i:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hn
+  have hs := Real.tendsto_sqrt_atTop.comp hn'
+  have ht : Tendsto (fun i => (d i:ℝ)) atTop atTop := by
+    refine (hx.pos_mul_atTop hc hs).congr' ?_
+    filter_upwards [hs.eventually_gt_atTop 0] with i hi
+    exact div_mul_cancel₀ _ hi.ne'
+  have hsub : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0) := by
+    refine (hx.div_atTop hs).congr' ?_
+    exact Eventually.of_forall fun i => by
+      simp only [Function.comp_def,div_div,← sq,Real.sq_sqrt (Nat.cast_nonneg _)]
+  have h := (pointScales n d m hn hd hsub).2
+  unfold regularEnumeration at hw
+  refine ⟨ht,?_⟩
+  filter_upwards [h,ht.eventually_ge_atTop 2,hw.eventually_const_lt (show (1:ℝ)/2<1 by norm_num)]
+    with i hi hi' hwi
+  exact ⟨by exact_mod_cast hi',hi.half,hi.shape,hwi.le⟩
+
+theorem activitySlope (c : ℝ) {z : ℝ} (hz : 0 < z) :
+    terminalSlope c (degreeMean z) z + Real.log (series 0 z) = objective c (degreeMean z) := by
+  have hp := (degreeMeanBounds z hz).1
+  rw [objective_stationary c hz,terminalSlope,rate]
+  field_simp
+  ring
+
+theorem tiltedGraphs (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) (z : ℝ) (hz : 0 < z) :
+    ∃ B b : ℝ, ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      ∀ D : Finset (Fin (n i)), D.card = d i → cliqueOn G D →
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      let c' := (d i:ℝ)/Real.sqrt (n i)
+      Real.exp (d i*(Real.log (series 0 z) - 3/2*windowMin c' z) -
+        z^2/(4*degreeMean z^2)*Real.log (d i) - B) ≤ w ∧
+      Real.exp (d i*(objective c (degreeMean z) - ε) + b) ≤ w := by
+  have hθ := (degreeMeanBounds z hz).1
+  obtain ⟨K,b,hK,hb,hT⟩ := typicalProfiles z hz
+  obtain ⟨B,hB⟩ := rootProfiles n d m hn hd c hc hx K (degreeMean z) z hK hθ hz
+  refine ⟨B-Real.log (b/4), Real.log (b/4), fun ε hε => ?_⟩
+  filter_upwards [(rootData hn hd hc hx hw).2,hB ε hε] with i hi hh
+  intro G hG D hc' hs
+  obtain ⟨J,hj,hm⟩ := hT (Fin (n i)) D (d i) hc' (by omega)
+  obtain ⟨h₁,h₂,h₃,h₄⟩ := hi
+  have ha := fun t (h : ∀ j ∈ J, profileOk (m i) D j ∧
+      t ≤ profileRate (n i) (d i) (m i) j - 2*profileSize j*Real.log z) =>
+    activityMass hz hb h₁ h₂ h₃ h₄ G hG D hc' hs J h hm
+  dsimp only
+  constructor
+  · refine le_trans (le_of_eq ?_) (ha
+      (-3*(d i:ℝ)/2 * windowMin (d i/Real.sqrt (n i)) z -
+        z^2/(4*degreeMean z^2)*Real.log (d i) - B) ?_)
+    · congr 1
+      ring
+    intro j h
+    obtain ⟨hl,he,hu⟩ := hj j h
+    have ht := hh j he hu
+    exact ⟨ht.1 D hl,ht.2.1⟩
+  refine le_trans (le_of_eq ?_) (ha (d i*(terminalSlope c (degreeMean z) z - ε)) ?_)
+  · rw [← activitySlope c hz]
+    congr 1
+    ring
+  intro j h
+  obtain ⟨hl,he,hu⟩ := hj j h
+  have ht := hh j he hu
+  exact ⟨ht.1 D hl,ht.2.2⟩
+
+/-- Lower envelope for clique-containing targets at every positive activity. -/
+theorem windowLower (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) (z : ℝ) (hz : 0 < z) :
+    ∃ B : ℝ, ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      ∀ D : Finset (Fin (n i)), D.card = d i → cliqueOn G D →
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      let c' := (d i:ℝ)/Real.sqrt (n i)
+      Real.exp (d i*(Real.log (series 0 z) - 3/2*windowMin c' z) -
+        z^2/(4*degreeMean z^2)*Real.log (d i) - B) ≤ w ∧
+      w ≤ w/successMass (n i) (d i) := by
+  obtain ⟨B,_,h⟩ := tiltedGraphs n d m hn hd c hc hx hw z hz
+  refine ⟨B,?_⟩
+  filter_upwards [h 1 one_pos] with i hi
+  exact fun G hG D hc' hs => ⟨(hi G hG D hc' hs).1,afterRestarts hG⟩
+
+theorem window_tangent {u C : ℝ} (hu : 0 < u) (hC : 0 < C)
+    (hcrit : 3*degreeMean u = 2*Real.log (series 0 u)) :
+    degreeMean u * (1 - multiplier u/C) ≤
+      Real.log (series 0 u) - 3/2 * windowMin C u := by
+  let θ := degreeMean u
+  let w := windowMin C u
+  have hw : 0 < w := Real.exp_pos _
+  have hθ : 0 < θ := (degreeMeanBounds u hu).1
+  have hw' : w*Real.sqrt w = u/(2*C) := by
+    apply Real.log_injOn_pos (by exact mul_pos hw (Real.sqrt_pos.mpr hw))
+      (by exact div_pos hu (mul_pos (show (0:ℝ)<2 by norm_num) hC))
+    rw [Real.log_mul hw.ne' (by positivity),Real.log_sqrt hw.le]
+    unfold w windowMin
+    rw [Real.log_exp]
+    ring
+  have ha : 0 < Real.sqrt θ := Real.sqrt_pos.mpr hθ
+  have h1 : 3*w/2 ≤ θ/2 + w*Real.sqrt w/Real.sqrt θ := by
+    apply le_of_mul_le_mul_left _ ha
+    have hh := mul_nonneg (sq_nonneg (Real.sqrt w - Real.sqrt θ))
+      (show 0 ≤ 2*Real.sqrt w + Real.sqrt θ by positivity)
+    rw [mul_add,mul_div_cancel₀ _ ha.ne']
+    have h₂ := Real.sq_sqrt hw.le
+    have h₃ := Real.sq_sqrt hθ.le
+    linear_combination hh/2 + (Real.sqrt w - 3*Real.sqrt θ/2)*h₂ + (Real.sqrt θ/2)*h₃
+  have h2 : w*Real.sqrt w/Real.sqrt θ = θ*(multiplier u/C) := by
+    rw [hw',multiplier]
+    change _ = θ*(u/(2*θ*Real.sqrt θ)/C)
+    field_simp
+  rw [h2] at h1
+  unfold θ w at *
+  linarith
+
+theorem criticalCost {u : ℝ} (hu : 0 < u) :
+    u^2/(4*degreeMean u^2) = degreeMean u * multiplier u^2 := by
+  have hp := (degreeMeanBounds u hu).1
+  rw [multiplier,div_pow,mul_pow,Real.sq_sqrt hp.le]
+  field_simp
+  ring
+
+/-- Critical tangent with an explicit coefficient for the logarithmic correction. -/
+theorem criticalLower (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) (u : ℝ) (hu : 0 < u)
+    (hcrit : 3*degreeMean u = 2*Real.log (series 0 u)) :
+    ∃ B : ℝ, ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      ∀ D : Finset (Fin (n i)), D.card = d i → cliqueOn G D →
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      Real.exp (degreeMean u *
+        (d i - multiplier u*Real.sqrt (n i) - multiplier u^2*Real.log (d i)) - B) ≤ w ∧
+      w ≤ w/successMass (n i) (d i) := by
+  obtain ⟨B,h⟩ := windowLower n d m hn hd c hc hx hw u hu
+  refine ⟨B,?_⟩
+  filter_upwards [h,hd,hn.eventually (eventually_gt_atTop 0)] with i hi hd' hn'
+  intro G hG D hc' hs
+  obtain ⟨ht,hr⟩ := hi G hG D hc' hs
+  have hd₀ : 0 < (d i:ℝ) := Nat.cast_pos.mpr hd'.1
+  have hC : 0 < (d i:ℝ)/Real.sqrt (n i) := by positivity
+  have h₁ := mul_le_mul_of_nonneg_left (window_tangent hu hC hcrit) hd₀.le
+  refine ⟨le_trans (Real.exp_le_exp.mpr ?_) ht,hr⟩
+  rw [criticalCost hu]
+  have h₂ : d i*(degreeMean u*(1-multiplier u/(d i/Real.sqrt (n i)))) =
+      degreeMean u*(d i - multiplier u*Real.sqrt (n i)) := by
+    rw [div_div_eq_mul_div]
+    field_simp
+  rw [h₂] at h₁
+  linarith only [h₁]
+
+/-- All targets with a clique of the prescribed size attain the optimized exponent. -/
+theorem rootExtremeLower (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      ∀ D : Finset (Fin (n i)), D.card = d i → cliqueOn G D →
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      Real.exp ((extremeRate c - ε)*d i) ≤ w ∧ w ≤ w/successMass (n i) (d i) := by
+  intro ε hε
+  obtain ⟨θ,hθ,hθ'⟩ : ∃ θ > 0, extremeRate c - ε/4 < objective c θ := by
+    by_contra! he
+    linarith [rate_sup_le he]
+  obtain ⟨z,hz,rfl⟩ := meanSurjective hθ
+  obtain ⟨_,b,h⟩ := tiltedGraphs n d m hn hd c hc hx hw z hz
+  have ht := (rootData hn hd hc hx hw).1
+  filter_upwards [h (ε/4) (by positivity),ht.eventually_ge_atTop (-2*b/ε)] with i hi hi'
+  intro G hG D hc' hs
+  refine ⟨le_trans (Real.exp_le_exp.mpr ?_) (hi G hG D hc' hs).2,afterRestarts hG⟩
+  rw [div_le_iff₀ hε] at hi'
+  linarith only [hi',mul_le_mul_of_nonneg_left hθ'.le (Nat.cast_nonneg (α:=ℝ) (d i))]
+
+theorem constantGraphs {n d m q k : ℕ} {T : ℝ}
+    (hd : 1 ≤ d) (hh : 2*d ≤ n) (he : n*d = 2*m)
+    (hw : Real.exp (-1) ≤ ((targets n d).card:ℝ)/regularCount n d m)
+    (hk : 1 ≤ k) (hk' : 8*k ≤ d) (hq : d*k = 2*q) (ht : T ≤ constantRate n d m q k)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) (D : Finset (Fin n))
+    (hc : D.card = d) (hs : cliqueOn G D) :
+    let w := ((targets n d).card:ℝ)*finish G G
+    Real.exp (T-1) ≤ w ∧ w ≤ w/successMass n d := by
+  obtain ⟨hg,hr⟩ := target_mem.mp hG
+  have h := constantProfile G D n d m q k hg hr hs hc (Fintype.card_fin _)
+    (target_card he hg hr) (by omega) hh hk hk' hq
+  refine ⟨le_trans ?_ (actualLower hd hh he G h),afterRestarts hG⟩
+  rw [sub_eq_neg_add,Real.exp_add]
+  exact mul_le_mul hw (Real.exp_le_exp.mpr ht) (Real.exp_pos _).le
+    ((Real.exp_pos _).le.trans hw)
+
+theorem largeScale_top {n d : ℕ → ℕ}
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop) :
+    Tendsto (fun i => largeRate (n i) (d i)) atTop atTop := by
+  refine tendsto_atTop_mono' _ ?_ hp
+  filter_upwards with i
+  unfold largeRate
+  exact div_le_div_of_nonneg_right (by exact_mod_cast (show d i^2 ≤ d i^3 from
+    by nlinarith [Nat.le_self_pow (show 2 ≠ 0 by decide) (d i)])) (by positivity)
+
+/-- Sharp lower exponent along growing sublinear degree sequences. -/
+theorem growingExtremeLower (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0))
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop)
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      ∀ D : Finset (Fin (n i)), D.card = d i → cliqueOn G D →
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      Real.exp ((2-ε)*largeRate (n i) (d i)) ≤ w ∧ w ≤ w/successMass (n i) (d i) := by
+  intro ε hε
+  have hs := (pointScales n d m hn hd hx).2
+  have hd' := hs.mono fun i h => And.intro h.positive (And.intro h.half h.shape)
+  have hl := growingProfiles n d m hn hd' hp hx (ε/2) (by positivity)
+  unfold regularEnumeration at hw
+  have h₀ := Real.exp_lt_one_iff.mpr (show (-1:ℝ)<0 by norm_num)
+  filter_upwards [hl,hd',hw.eventually_const_lt h₀,
+    (largeScale_top hp).eventually_ge_atTop (2/ε)] with i hi hh hw' ht
+  obtain ⟨q,k,hk,hk',hq,h⟩ := hi
+  obtain ⟨hd₁,hh',he⟩ := hh
+  intro G hG D hc hs'
+  have hu := constantGraphs hd₁ hh' he hw'.le hk hk' hq h G hG D hc hs'
+  refine ⟨le_trans (Real.exp_le_exp.mpr ?_) hu.1,hu.2⟩
+  rw [div_le_iff₀ hε] at ht
+  unfold largeRate at *
+  linarith only [ht]
+
+/-- Exponential obstruction throughout the range above the square-root scale up to half the order. -/
+theorem denseExtremeLower (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ 2*d i ≤ n i ∧ n i*d i = 2*m i)
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop)
+    (hw : regularEnumeration n d m) :
+    ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      ∀ D : Finset (Fin (n i)), D.card = d i → cliqueOn G D →
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      Real.exp (Real.exp (-64)*largeRate (n i) (d i) - 1) ≤ w ∧
+      w ≤ w/successMass (n i) (d i) := by
+  have hl := denseProfiles n d m hn hd hp
+  unfold regularEnumeration at hw
+  have h₀ := Real.exp_lt_one_iff.mpr (show (-1:ℝ)<0 by norm_num)
+  filter_upwards [hl,hd,hw.eventually_const_lt h₀] with i hi hh hw'
+  obtain ⟨q,k,hk,hk',hq,h⟩ := hi
+  obtain ⟨hd₁,hh',he⟩ := hh
+  exact fun G hG D hc hs' => constantGraphs hd₁ hh' he hw'.le hk hk' hq h G hG D hc hs'
+
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
@@ -1431,3 +1735,8 @@ end RegularOrders
 #print axioms RegularOrders.relativeUniform
 #print axioms RegularOrders.rootExtremeUpper
 #print axioms RegularOrders.growingExtremeUpper
+#print axioms RegularOrders.windowLower
+#print axioms RegularOrders.criticalLower
+#print axioms RegularOrders.rootExtremeLower
+#print axioms RegularOrders.growingExtremeLower
+#print axioms RegularOrders.denseExtremeLower
