@@ -10,6 +10,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
+public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Finset.Union
@@ -310,5 +311,17 @@ theorem boundaryMean (d l : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
       0 ≤ finalMoment d l 1 n - earlyMoment d l 1 n S ∧
         finalMoment d l 1 n - earlyMoment d l 1 n S ≤
           C * (Real.log (Real.log n)^l + max 0 (Real.log n - S)) / Real.log n^l := by sorry
+
+theorem catalanTail (d l : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
+    ∃ μ : ℝ, 0 < μ ∧
+      Filter.Tendsto (finalMoment d l 1) Filter.atTop (nhds μ) ∧
+      Filter.Tendsto (regularMoment d l 1) (evenOrders d) (nhds μ) ∧
+      ∀ R : Profile (Fin l), flow d R →
+        (∀ x : ℝ, 0 ≤ x → Filter.Tendsto (fun n => earlyMoment d l 1 n x)
+          Filter.atTop (nhds (cycleRate l R x))) ∧
+        Filter.Tendsto (fun x : ℝ => x^l * deriv (cycleRate l R) x) Filter.atTop
+          (nhds (((d:ℝ)-1)^l * catalan (l-1) / 2)) ∧
+        Filter.Tendsto (fun x : ℝ => x^(l-1) * (μ - cycleRate l R x)) Filter.atTop
+          (nhds (((d:ℝ)-1)^l * catalan (l-1) / (2*((l:ℝ)-1)))) := by sorry
 
 end LastCyclesChallenge
