@@ -126,6 +126,29 @@ def capDiff [Fintype Ω] (ν : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (k :
 end RangeTail
 -- END WALK DEFINITIONS
 
+-- BEGIN WORD DEFINITIONS
+namespace RangeTail
+
+variable {V : Type}
+
+/-- The coordinate process on finite words. Only indices below T are used. -/
+def coord (V : Type) [Nonempty V] (T : ℕ) (i : ℕ) (ω : Fin T → V) : V :=
+  if hi : i < T then ω ⟨i,hi⟩ else Classical.arbitrary V
+
+/-- Word probability under initial distribution ν and transition kernel P, with deterministic
+restarts to ν at all indices in R. -/
+def wordMass [Nonempty V] (ν : V → ℝ) (P : V → V → ℝ) (R : ℕ → Prop)
+    (T : ℕ) (ω : Fin T → V) : ℝ :=
+  ∏ i ∈ range T, trans ν P R i (coord V T (i-1) ω) (coord V T i ω)
+
+/-- Simple random walk, with holding at isolated vertices. -/
+def simpleWalk [Fintype V] (E : V → V → Prop) (x y : V) : ℝ :=
+  if (univ.filter (E x)).card = 0 then (hit x y : ℝ)
+  else if E x y then 1 / ((univ.filter (E x)).card : ℝ) else 0
+
+end RangeTail
+-- END WORD DEFINITIONS
+
 open RangeTail
 open scoped Classical
 
@@ -262,5 +285,43 @@ theorem aldousSymmetric (ε : ℝ) (hε : 0 < ε) :
       prob μ (fun ω => X 0 ω = x ∧ ∃ m ≤ T, (1 + ε) * Fintype.card V *
         (1 - Real.exp (-(m : ℝ) / Fintype.card V)) < discovered X m ω) ≤
         (1 / Fintype.card V : ℝ) * Real.exp (-c * Fintype.card V) := by sorry
+
+theorem wordWalk (V : Type) [Fintype V] [Nonempty V] (T : ℕ) (π : V → ℝ)
+    (P : V → V → ℝ) (R : ℕ → Prop) (hπ : Law π) (hp : ∀ x, Law (P x))
+    (hb : ∀ x y, π x * P x y = π y * P y x) :
+    Walk (wordMass π P R T) (coord V T) T π P R := by sorry
+
+theorem dominatedRange (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V] [Nonempty V],
+    ∀ (T : ℕ) (ν π : V → ℝ) (P : V → V → ℝ),
+      Law ν → Law π → (∀ x, Law (P x)) → (∀ x y, π x * P x y = π y * P y x) →
+      n₀ ≤ Fintype.card V → (∀ x, ν x ≤ Real.exp (c * Fintype.card V) * π x) →
+      prob (wordMass ν P (fun _ => False) T) (fun ω => ∃ m ≤ T,
+        (1 + ε) * Fintype.card V * (1 - Real.exp (-(m : ℝ) / Fintype.card V)) <
+          discovered (coord V T) m ω) ≤ Real.exp (-c * Fintype.card V) := by sorry
+
+theorem symmetricRange (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V] [Nonempty V],
+    ∀ (T : ℕ) (ν : V → ℝ) (P : V → V → ℝ),
+      Law ν → (∀ x, Law (P x)) → (∀ x y, P x y = P y x) → n₀ ≤ Fintype.card V →
+      prob (wordMass ν P (fun _ => False) T) (fun ω => ∃ m ≤ T,
+        (1 + ε) * Fintype.card V * (1 - Real.exp (-(m : ℝ) / Fintype.card V)) <
+          discovered (coord V T) m ω) ≤ Real.exp (-c * Fintype.card V) := by sorry
+
+theorem graphRange (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V] [Nonempty V],
+    ∀ (T : ℕ) (ν : V → ℝ) (E : V → V → Prop),
+      Law ν → (∀ x, ¬ E x x) → (∀ x y, E x y → E y x) → n₀ ≤ Fintype.card V →
+      prob (wordMass ν (simpleWalk E) (fun _ => False) T) (fun ω => ∃ m ≤ T,
+        (1 + ε) * Fintype.card V * (1 - Real.exp (-(m : ℝ) / Fintype.card V)) <
+          discovered (coord V T) m ω) ≤ Real.exp (-c * Fintype.card V) := by sorry
+
+theorem iidLowerTail (V : Type) [Fintype V] [Nonempty V] (T : ℕ) (hT : 0 < T)
+    (x : ℝ) (hx : 0 ≤ x) :
+    prob (wordMass (fun _ : V => 1 / Fintype.card V)
+      (fun _ _ => 1 / Fintype.card V) (fun _ => False) T) (fun ω =>
+      (discovered (coord V T) T ω : ℝ) ≤
+        Fintype.card V * (1 - Real.exp (-(T : ℝ) / Fintype.card V)) - x) ≤
+      Real.exp (-(x^2) / (2*T)) := by sorry
 
 end RangeTailChallenge
