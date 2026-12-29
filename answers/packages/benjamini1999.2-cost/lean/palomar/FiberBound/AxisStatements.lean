@@ -1,0 +1,53 @@
+module
+
+public import FiberBound.AxisDefs
+
+public section
+
+open Finset FiberBound FiberBound.Axis
+open scoped Classical
+
+namespace FiberBoundChallenge
+
+theorem axisGraph (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A) :
+    Virtual.treeChart (adjacent A) frame (jumps A) ∧
+    (jumps A).card = 2*A.card^2 := by sorry
+
+theorem gateEstimate (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) :
+    ∃ Q : Finset Words, fits A K Q ∧
+      2*(A.card:ℝ)*(K.card - (A.card:ℝ)*Q.card) ≤
+        (3*(A.card:ℝ)-2)*(2*(A.card:ℝ)*K.card - ∑ v ∈ K, induced (adjacent A) K v) := by sorry
+
+theorem axisFinite (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A) :
+    IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧
+    IsGLB (boundaryRatios frame (jumps A)) (2*(A.card:ℝ)^2-2*A.card) := by sorry
+
+theorem packingUpper (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A)
+    (L : ℕ) (hL : 0 < L) (ρ : ℝ) (hr : ∀ T, packing A T → covered A T L ≤ ρ) :
+    ∀ b ∈ bondScores (adjacent A) frame (jumps A),
+      2*(A.card:ℝ)*(1-ρ) ≤ (3*(A.card:ℝ)-2)*(2*(A.card:ℝ)-b) := by sorry
+
+theorem packingLower (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A)
+    (T : Set ℤ) (hp : packing A T) (P : ℕ) (hP : 0 < P) (ht : repeats T P)
+    (n : ℕ) (hn : 0 < n) :
+    ∃ b ∈ Virtual.periodic (adjacent A) frame,
+      (2+(2*(A.card:ℝ)-2)*covered A T P)*(1-1/(n:ℝ)) ≤ b := by sorry
+
+theorem tilePeriod (A : Finset ℕ) :
+    tiles A ↔ ∃ (T : Set ℤ) (P : ℕ), packing A T ∧ (∀ x, hit A T x) ∧
+      0 < P ∧ P ≤ 2^(A.sup id) ∧ repeats T P := by sorry
+
+theorem tilingCriterion (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A) :
+    ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
+      IsLUB (Virtual.periodic (adjacent A) frame) (b:ℝ) ∧
+      IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧
+      (b:ℝ) ≤ 2*A.card ∧ ((b:ℝ) = 2*A.card ↔ tiles A) := by sorry
+
+theorem rankTwo :
+    let A : Finset ℕ := {0,1,3}
+    cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧ ¬ tiles A ∧
+    IsGLB (boundaryRatios frame (jumps A)) 12 ∧ IsLUB (finiteScores (adjacent A)) 6 ∧
+    ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
+      5 ≤ (b:ℝ) ∧ (b:ℝ) ≤ 81/14 ∧ (b:ℝ) < 6 := by sorry
+
+end FiberBoundChallenge
