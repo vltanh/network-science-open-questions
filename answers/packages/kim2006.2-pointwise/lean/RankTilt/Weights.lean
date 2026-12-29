@@ -11,7 +11,7 @@ namespace RankTilt
 
 variable {V : Type}
 
-/-- Bound a product of perturbations by controlling every squarefree moment. See `lem:product`. -/
+/-- Bound a product of perturbations by controlling every squarefree moment. -/
 theorem product {V I : Type} [Fintype V] (s : Finset I)
     (w : V → ℝ) (y : I → V → ℝ) (a : I → ℝ)
     (h : ∀ u ∈ s.powerset, ∑ v, w v * ∏ i ∈ u, y i v ≤ ∏ i ∈ u, a i) :
@@ -31,7 +31,7 @@ theorem difference {V : Type} [Fintype V] (σ τ : Equiv.Perm V) (w F : V → �
   simp only [mixed, mul_add, mul_sub, sum_add_distrib, sum_sub_distrib]
   linarith
 
-/-- An exponential increment is controlled by its upper endpoint. See `lem:increment`. -/
+/-- An exponential increment is controlled by its upper endpoint. -/
 theorem increment (x y : ℝ) (h : y ≤ x) :
     Real.exp x - Real.exp y ≤ Real.exp x * (x-y) := by
   obtain rfl | h := h.eq_or_lt

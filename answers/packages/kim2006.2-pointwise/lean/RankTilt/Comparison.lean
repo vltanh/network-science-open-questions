@@ -11,7 +11,7 @@ namespace RankTilt
 
 variable {V : Type}
 
-/-- A bound on the reciprocal sum controls the total surviving weight. See `lem:cover`. -/
+/-- A bound on the reciprocal sum controls the total surviving weight. -/
 theorem cover {V : Type} (s : Finset V) (g : V → ℝ) (D R : ℝ)
     (hg : ∀ i ∈ s, 0 < g i) (hD : ∑ i ∈ s, g i ≤ D)
     (hR : ∑ i ∈ s, 1 / g i ≤ R) :
@@ -23,7 +23,7 @@ theorem cover {V : Type} (s : Finset V) (g : V → ℝ) (D R : ℝ)
   simpa only [sum_const, nsmul_eq_mul, mul_one] using
     h.trans (mul_le_mul hR hD (sum_nonneg hp) ((sum_nonneg hn).trans hR))
 
-/-- Compare relative probabilities after restarting. See `thm:normalize`. -/
+/-- Compare relative probabilities after restarting. -/
 theorem normalize {V : Type} [Fintype V] [Nonempty V] (w : V → ℝ) (u C : ℝ)
     (hu : 0 < u) (hC : 0 < C) (h : ∀ v, u ≤ w v ∧ w v ≤ C*u) (x : V) :
     1/C ≤ Fintype.card V * w x / (∑ i, w i) ∧ Fintype.card V * w x / (∑ i, w i) ≤ C := by

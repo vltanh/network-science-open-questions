@@ -10,7 +10,7 @@ noncomputable section
 
 namespace RankTilt
 
-/-- Average the auxiliary difference tests at a fixed order. See `eq:test`. -/
+/-- Average the auxiliary difference tests at a fixed order. -/
 theorem centeredTests {I : Type} [Fintype I] (X : I → ℝ) (p : ℝ)
     (h : ∑ i, X i = (Fintype.card I : ℝ) * p) (e f : I) (z : ℝ) :
     (∑ i, ∑ j, (X e-X i)*(X f-X j)*z) =
@@ -99,7 +99,7 @@ private theorem four_weights {Ω : Type} [Fintype Ω]
     sum_congr rfl (fun _ _ => mul_comm _ _)]
   ring
 
-/-- Signed first-order drift with a quadratic remainder under the tilted law. See `eq:swap`. -/
+/-- Signed first-order drift with a quadratic remainder under the tilted law. -/
 theorem mixedEstimate {Ω : Type} [Fintype Ω] [Nonempty Ω] (σ τ : Equiv.Perm Ω)
     (F B R : Ω → ℝ) (b : ℝ)
     (hs : ∀ x, B (σ x) = -B x) (ht : ∀ x, B (τ x) = -B x)

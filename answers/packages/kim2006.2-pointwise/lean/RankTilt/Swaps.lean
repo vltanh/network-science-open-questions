@@ -11,7 +11,7 @@ namespace RankTilt
 
 variable {V : Type}
 
-/-- Bound an alternating exponential difference at its maximal corner. See `lem:corners`. -/
+/-- Bound an alternating exponential difference at its maximal corner. -/
 theorem corners (x y z w : ℝ) (hy : y ≤ x) (hz : z ≤ x) (hw : w ≤ x) :
     |Real.exp x - Real.exp y - Real.exp z + Real.exp w| ≤
       Real.exp x * ((x-y)*(x-z) + |x-y-z+w|) := by
@@ -44,7 +44,7 @@ theorem corners (x y z w : ℝ) (hy : y ≤ x) (hz : z ≤ x) (hw : w ≤ x) :
   · linarith [(abs_le.mp delta).1, ulo.trans uhi]
   · linarith [(abs_le.mp delta).2]
 
-/-- Separate the centred factors of a triple. See `lem:centered`. -/
+/-- Separate the centred factors of a triple. -/
 theorem centered (p x y z : ℝ) :
     (p+x)*(p+y)*(p+z) =
       p^3 + p^2*(x+y+z) + p*(x*y+x*z+y*z) + x*y*z := by
