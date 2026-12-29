@@ -30,6 +30,7 @@ import all DisjointDensity.Scaling
 import all DisjointDensity.Solution
 import all DisjointDensity.Structure
 import all DisjointDensity.Threshold
+import all DisjointDensity.Core
 import all DisjointDensity.Transference
 
 open Lean Elab Command
@@ -70,6 +71,8 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 6.1", ``DisjointDensity.mixBound),
    ("Theorem 6.2", ``DisjointDensity.overlap),
    ("Lemma 6.3", ``DisjointDensity.enlarge),
+   ("Lemma 6.4", ``DisjointDensity.coreLift),
+   ("Theorem 6.5", ``DisjointDensity.coreBound),
    ("Lemma 7.1", ``DisjointDensity.angle),
    ("Lemma 7.2", ``DisjointDensity.oneLevel),
    ("Lemma 7.3", ``DisjointDensity.curve),
@@ -108,6 +111,8 @@ meta def solutionResults : List Name :=
    ``DisjointDensityChallenge.mixBound,
    ``DisjointDensityChallenge.overlap,
    ``DisjointDensityChallenge.enlarge,
+   ``DisjointDensityChallenge.coreLift,
+   ``DisjointDensityChallenge.coreBound,
    ``DisjointDensityChallenge.angle,
    ``DisjointDensityChallenge.oneLevel,
    ``DisjointDensityChallenge.curve,

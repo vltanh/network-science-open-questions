@@ -2,6 +2,7 @@ module
 
 public import DisjointDensity.Scaling
 public import DisjointDensity.Threshold
+public import DisjointDensity.Core
 public import DisjointDensity.Constants
 public import DisjointDensity.Realization
 public import DisjointDensity.Overlap
@@ -255,6 +256,27 @@ theorem enlarge (V : Type) [Fintype V] (G : Arc V) (S : Finset V)
     ∃ T : Finset V, #(S ∩ T) = k ∧ edges G S Sᶜ ≤ edges G S T ∧
       2 * scale S T ≤ (Fintype.card V : ℝ) + k := by
   exact DisjointDensity.enlarge V G S hs k hk
+
+/-- Putting the entire clique in both sets realizes the fixed-size score. See `lem:coreLift`. -/
+theorem coreLift (V : Type) (F : Arc V) (C X : Finset V) (h : Disjoint X C) :
+    let G : Arc V := fun i j =>
+      (i ∈ C ∧ j ∈ C ∧ i ≠ j) ∨ (i ∉ C ∧ j ∉ C ∧ F i j)
+    #(C ∪ X) = #C + #X ∧
+      edges G (C ∪ X) (C ∪ X) = #C * (#C - 1) + edges F X X := by
+  exact DisjointDensity.coreLift V F C X h
+
+/-- A lower bound on overlap reduces to an induced subgraph of prescribed size.
+See `thm:coreBound`. -/
+theorem coreBound (V : Type) (F : Arc V) (C W : Finset V) (k : ℕ)
+    (hw : ∀ i j, F i j → i ∈ W ∧ j ∈ W)
+    (hc : 6 * #W + 1 ≤ #C) (hk : k ≤ #C) (S T : Finset V)
+    (hst : #C + k ≤ #(S ∩ T)) :
+    let G : Arc V := fun i j =>
+      (i ∈ C ∧ j ∈ C ∧ i ≠ j) ∨ (i ∉ C ∧ j ∉ C ∧ F i j)
+    ∃ X : Finset V, Disjoint X C ∧ #X = k ∧
+      (edges G S T : ℝ) * (#C + k) ≤
+        ((#C : ℝ) * (#C - 1 : ℕ) + edges F X X) * scale S T := by
+  exact DisjointDensity.coreBound V F C W k hw hc hk S T hst
 
 /-- The hyperplane estimate for the contribution of one eligible arc. See `lem:angle`. -/
 theorem angle (z b ρ : ℝ) (hz : 0 ≤ z) (hz' : z ≤ 1) (hb : 0 ≤ b) (hb' : b ≤ 1/2)
