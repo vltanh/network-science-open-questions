@@ -1,3 +1,5 @@
+import EdgeOrders.Points
+import EdgeOrders.LayoutCount
 import EdgeOrders.ConnectedClique
 import EdgeOrders.RootProfiles
 import EdgeOrders.CliqueProfiles
@@ -2000,6 +2002,243 @@ theorem supercriticalTargets (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
   exact unbounded_obstruction (n:=n ∘ φ) (d:=d ∘ φ) (m:=m ∘ φ)
     (hn.comp hφ) (hφ.eventually hd) (hw.comp hφ) ht hr
 
+/-- Threshold for the likelihood of an individual graph after restarting. -/
+def tolerance (n d : ℕ) : ℝ := Real.sqrt (variation n d) + 1/((n:ℝ)+1)
+
+/-- The graphs whose relative error exceeds the tolerance. -/
+def exceptional (n d : ℕ) : Finset (Finset (Fin n × Fin n)) :=
+  (targets n d).filter (fun G => tolerance n d < |likelihood n d true G - 1|)
+
+/-- Uniform legal point choices give the one-run mass. Summing over the first successful run gives the output law. -/
+theorem samplerProbability (n d : ℕ) (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    let a := draw G (n*d/2) ∅ (fun _ => (univ : Finset (Fin d)))
+    let s := successMass n d
+    a = finish G G ∧ 0 < s ∧ s ≤ 1 ∧ HasSum (fun k : ℕ => (1-s)^k * a) (finish G G / s) := by
+  intro a s
+  obtain ⟨hg,hr⟩ := target_mem.mp hG
+  have he : a = finish G G := by simpa [a] using oneRun G d hg hr
+  have hs : 0 < s :=
+    sum_pos (fun H hH => (finishBounds H H (target_mem.mp hH).1 (Subset.refl _)).1) ⟨G,hG⟩
+  rw [he]
+  exact ⟨rfl,hs,success_le _ _,retryLaw _ _ hs (success_le _ _)⟩
+
+/-- Finite comparison for the regular sampler from the incident-pair tilt. -/
+theorem finitePairFloor (n d : ℕ) (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d)
+    (hd : 2 ≤ d) (hn : 0 < n)
+    (hs : 200*((d:ℝ)-1)^2 * harmonicTail G.card 0 ≤ G.card) :
+    pairFloor G.card d n ≤ finish G G := by
+  obtain ⟨hg,hr⟩ := target_mem.mp hG
+  have he := handshaking hg hr
+  rw [Fintype.card_fin] at he
+  have hm : 0 < G.card := by
+    have h : n*d = 2*G.card := by exact_mod_cast he
+    exact Nat.pos_of_mul_pos_left (h ▸ Nat.mul_pos hn (by omega))
+  obtain ⟨ha,hb⟩ := regime _ _ hm hd hs
+  simpa using individualFloor G d hg hr ha hb
+
+open Pairing in
+private theorem matching_full (n m : ℕ) :
+    full (fun _ : Fin n => 1) m = univ := by
+  apply filter_true_of_mem
+  intro π _
+  have hinj : Function.Injective (label π) := by
+    intro x y he
+    exact π.injective (Sigma.ext he (heq_of_eq (Subsingleton.elim _ _)))
+  have hnil : univ.filter (bad π) = ∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    intro x hx
+    rcases (mem_filter.mp hx).2 with h|⟨y,hy,h⟩
+    · exact mate_ne x (hinj h).symm
+    exact hy (hinj (congrArg Prod.fst h))
+  have h := bad_count π
+  rw [hnil,card_empty,defect] at h
+  have := support_le π
+  omega
+
+open Pairing in
+theorem matching_count (n m : ℕ) (he : n = 2*m) :
+    pairings m ≤ ((targets n 1).card:ℝ) := by
+  let j := fun _ : Fin n => 1
+  have hj : ∑ v, j v = 2*m := by simp [j,he]
+  have ht : realizations j = targets n 1 := by
+    ext G
+    rw [target_mem]
+    simp only [realizations,mem_filter,mem_univ,true_and,regular,j,funext_iff]
+  have hw : degreeWeight j = 1 := by simp [degreeWeight,j]
+  have h := layouts_le hj (fun _ => (1:ℝ)) (fun _ => zero_le_one)
+  rw [matching_full,ht,hw,mul_one,sum_const,card_univ,card_layout hj,
+    sum_const,nsmul_eq_mul,mul_one,nsmul_eq_mul,mul_one] at h
+  have heq := (div_eq_iff (show (2:ℝ)^m ≠ 0 by positivity)).mp (pairing_factorial m)
+  rw [heq] at h
+  exact le_of_mul_le_mul_left (by simpa [mul_assoc,mul_comm,mul_left_comm] using h)
+    (show 0 < (m.factorial:ℝ)*2^m by positivity)
+
+/-- Every assignment of the points realizes a matching at degree one. -/
+theorem exactMatching (n m : ℕ) (he : n = 2*m) :
+    successMass n 1 = 1 ∧ ∀ G ∈ targets n 1, ((targets n 1).card:ℝ)*finish G G = 1 := by
+  have hm := matching_count n m he
+  have h₁ : successMass n 1 = (targets n 1).card / pairings m := by
+    unfold successMass
+    rw [sum_congr rfl (fun G hG => matchingProbability (by omega : n*1 = 2*m) G hG),
+      sum_const,nsmul_eq_mul,mul_one_div]
+  have hs : successMass n 1 = 1 := le_antisymm (success_le _ _)
+    (h₁.symm ▸ (one_le_div (pairings_pos m)).mpr hm)
+  refine ⟨hs,fun G hG => ?_⟩
+  rw [matchingProbability (by omega : n*1 = 2*m) G hG,mul_one_div,←h₁,hs]
+
+theorem signedEvents {n d : ℕ} (ht : (targets n d).Nonempty)
+    (B : Finset (Finset (Fin n × Fin n))) :
+    (∑ G ∈ B, (likelihood n d true G - 1)) =
+      (targets n d).card * ((∑ G ∈ B, finish G G) / successMass n d -
+         B.card / ((targets n d).card:ℝ)) := by
+  have hn : 0 < ((targets n d).card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr ht)
+  simp only [likelihood,ite_true,sum_sub_distrib,sum_const,nsmul_eq_mul,mul_one,
+    div_eq_mul_inv,←sum_mul,←mul_sum]
+  field_simp
+
+/-- An upper bound on the relative error of every target is equivalent to the same bound for all nonempty events. -/
+theorem relativeEvents (n d : ℕ) (ε : ℝ) :
+    (∀ G ∈ targets n d, |likelihood n d true G - 1| ≤ ε) ↔
+    ∀ B ⊆ targets n d, B.Nonempty →
+      |(∑ G ∈ B, finish G G) / successMass n d /
+        (B.card / ((targets n d).card:ℝ)) - 1| ≤ ε := by
+  constructor
+  · intro h B hb hB
+    have ht := hB.mono hb
+    have hn : 0 < ((targets n d).card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr ht)
+    have hc : 0 < (B.card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr hB)
+    have hh := (abs_sum_le_sum_abs (fun G => likelihood n d true G - 1) B).trans
+      (sum_le_sum (fun G hG => h G (hb hG)))
+    rw [signedEvents ht B,sum_const,nsmul_eq_mul] at hh
+    have he : (∑ G ∈ B, finish G G) / successMass n d /
+        (B.card / ((targets n d).card:ℝ)) - 1 =
+        (targets n d).card * ((∑ G ∈ B, finish G G) / successMass n d -
+         B.card / ((targets n d).card:ℝ)) / B.card := by
+      field_simp
+    rw [he,abs_div,abs_of_pos hc,div_le_iff₀ hc,mul_comm ε]
+    exact hh
+  intro h G hG
+  have hh := h {G} (singleton_subset_iff.mpr hG) (singleton_nonempty _)
+  simp only [sum_singleton,card_singleton,Nat.cast_one] at hh
+  simpa [likelihood,div_eq_mul_inv,mul_assoc,mul_comm,mul_left_comm] using hh
+
+theorem event_le_variation {n d : ℕ} {B : Finset (Finset (Fin n × Fin n))}
+    (hb : B ⊆ targets n d) :
+    |(∑ G ∈ B, finish G G) / successMass n d -
+      B.card / ((targets n d).card:ℝ)| ≤ variation n d :=
+  le_sup' (fun C => |(∑ G ∈ C, finish G G) / successMass n d -
+    C.card / ((targets n d).card:ℝ)|) (mem_powerset.mpr hb)
+
+theorem variation_sum {n d : ℕ} (ht : (targets n d).Nonempty)
+    {B : Finset (Finset (Fin n × Fin n))} (hb : B ⊆ targets n d) :
+    (∑ G ∈ B, |likelihood n d true G - 1|) ≤
+      2 * (targets n d).card * variation n d := by
+  let F (G : Finset (Fin n × Fin n)) := likelihood n d true G - 1
+  have h (C : Finset (Finset (Fin n × Fin n))) (hc : C ⊆ B) :
+      |∑ G ∈ C, F G| ≤ (targets n d).card * variation n d := by
+    unfold F
+    rw [signedEvents ht C,abs_mul,Nat.abs_cast]
+    exact mul_le_mul_of_nonneg_left (event_le_variation (hc.trans hb)) (by positivity)
+  let A := B.filter (fun G => 0 ≤ F G)
+  let D := B.filter (fun G => ¬ 0 ≤ F G)
+  have ha := (abs_le.mp (h A (filter_subset _ _))).2
+  have hd := (abs_le.mp (h D (filter_subset _ _))).1
+  have he : ∑ G ∈ B, |F G| = ∑ G ∈ A, F G - ∑ G ∈ D, F G := by
+    rw [←sum_filter_add_sum_filter_not B (fun G => 0 ≤ F G),sub_eq_add_neg,←sum_neg_distrib]
+    exact congrArg₂ (· + ·)
+      (sum_congr rfl (fun G hG => abs_of_nonneg (mem_filter.mp hG).2))
+      (sum_congr rfl (fun G hG => abs_of_neg (lt_of_not_ge (mem_filter.mp hG).2)))
+  change ∑ G ∈ B, |F G| ≤ _
+  rw [he]
+  linarith only [ha,hd]
+
+/-- The tolerance controls both the uniform measure and the output measure of the exceptional set. -/
+theorem exceptionalBound (n d : ℕ) (ht : (targets n d).Nonempty) :
+    let N := ((targets n d).card:ℝ)
+    let B := exceptional n d
+    let h := tolerance n d
+    (B.card:ℝ)/N ≤ 2*h ∧
+      (∑ G ∈ B, finish G G)/successMass n d ≤ 2*h+variation n d ∧
+      ∀ G ∈ targets n d, G ∉ B → |likelihood n d true G - 1| ≤ h := by
+  intro N B h
+  have hb : B ⊆ targets n d := filter_subset _ _
+  have hn : 0 < N := Nat.cast_pos.mpr (card_pos.mpr ht)
+  have hh : 0 < h := by unfold h tolerance; positivity
+  have hs : variation n d ≤ h^2 := by
+    have hv := variation_nonnegative n d
+    simpa [Real.sq_sqrt hv] using pow_le_pow_left₀ (Real.sqrt_nonneg _)
+      (show Real.sqrt (variation n d) ≤ h from le_add_of_nonneg_right (by positivity)) 2
+  have hw : (B.card:ℝ)/N ≤ 2*h := by
+    have hc : (B.card:ℝ)*h ≤ ∑ G ∈ B, |likelihood n d true G - 1| := by
+      rw [←nsmul_eq_mul,←sum_const]
+      exact sum_le_sum fun G hG => le_of_lt (mem_filter.mp hG).2
+    have hv := (hc.trans (variation_sum ht hb)).trans
+      (mul_le_mul_of_nonneg_left hs (by positivity))
+    rw [div_le_iff₀ hn]
+    apply le_of_mul_le_mul_right _ hh
+    exact hv.trans_eq (by unfold N; ring)
+  refine ⟨hw,?_,?_⟩
+  · have hv := (abs_le.mp (event_le_variation hb)).2
+    unfold N at hw
+    linarith only [hv,hw]
+  intro G hG hg
+  exact le_of_not_gt (fun he => hg (mem_filter.mpr ⟨hG,he⟩))
+
+/-- Individual likelihoods converge uniformly outside a set of vanishing measure under both laws. -/
+theorem typicalRatios (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hs : Tendsto (fun i => (d i:ℝ)^3/(n i:ℝ)^2) atTop (𝓝 0))
+    (hw : regularEnumeration n d m) :
+    Tendsto (fun i => tolerance (n i) (d i)) atTop (𝓝 0) ∧
+    Tendsto (fun i => ((exceptional (n i) (d i)).card:ℝ) /
+      ((targets (n i) (d i)).card:ℝ)) atTop (𝓝 0) ∧
+    Tendsto (fun i => (∑ G ∈ exceptional (n i) (d i), finish G G) /
+      successMass (n i) (d i)) atTop (𝓝 0) := by
+  obtain ⟨h₁,h₂⟩ := totalVariation n d m hn hd hs hw
+  have ht : Tendsto (fun i => tolerance (n i) (d i)) atTop (𝓝 0) := by
+    simpa [Real.sqrt_zero,Function.comp_def,tolerance] using h₂.sqrt.add
+      (tendsto_one_div_add_atTop_nhds_zero_nat.comp hn)
+  have ht₂ := ht.const_mul 2
+  rw [mul_zero] at ht₂
+  unfold regularEnumeration at hw
+  have he := (hw.eventually_const_lt zero_lt_one).mono
+    fun i hi => exceptionalBound _ _ (nonempty_of_ratio hi)
+  refine ⟨ht,tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht₂
+    (.of_forall fun _ => by positivity) (he.mono fun _ h => h.1),?_⟩
+  have hx := ht₂.add h₂
+  rw [zero_add] at hx
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hx _
+    (he.mono fun _ h => h.2.1)
+  filter_upwards [h₁.eventually_const_lt zero_lt_one] with i hi
+  apply div_nonneg _ hi.le
+  exact sum_nonneg fun G hG => (finishBounds G G
+    (target_mem.mp (mem_filter.mp hG).1).1 (Subset.refl _)).1.le
+
+open Circle in
+/-- The number of admissible targets is positive and independent restarts define a probability law. -/
+theorem feasibleLaw (n d : ℕ) (hd : 1 ≤ d) (hn : d < n) (he : Even (n*d)) :
+    (targets n d).Nonempty ∧ 0 < successMass n d ∧ successMass n d ≤ 1 ∧
+      ∑ G ∈ targets n d, finish G G / successMass n d = 1 := by
+  have ht : (targets n d).Nonempty := by
+    rcases hd.eq_or_lt with rfl|hd'
+    · obtain ⟨m,hm⟩ := he
+      exact card_pos.mp (Nat.cast_pos.mp ((pairings_pos m).trans_le
+        (matching_count _ m (by omega))))
+    let : NeZero n := ⟨by omega⟩
+    have hp : d%2=1 → n%2=0 := by
+      rw [Nat.even_mul,Nat.even_iff,Nat.even_iff] at he
+      omega
+    let g := Equiv.refl (Fin n)
+    refine ⟨target g (relation d),target_mem.mpr ⟨target_simple _,?_⟩⟩
+    intro v
+    rw [target_degree g (loopless d) (symmetric d)]
+    exact ring_degree hd' hn hp v
+  obtain ⟨G,hG⟩ := ht
+  have hs := (samplerProbability n d G hG).2.1
+  refine ⟨⟨G,hG⟩,hs,success_le _ _,?_⟩
+  simp only [div_eq_mul_inv,←sum_mul]
+  exact mul_inv_cancel₀ hs.ne'
+
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
@@ -2034,3 +2273,10 @@ end RegularOrders
 #print axioms RegularOrders.growingClique
 #print axioms RegularOrders.criticalTargets
 #print axioms RegularOrders.supercriticalTargets
+#print axioms RegularOrders.samplerProbability
+#print axioms RegularOrders.exactMatching
+#print axioms RegularOrders.finitePairFloor
+#print axioms RegularOrders.relativeEvents
+#print axioms RegularOrders.exceptionalBound
+#print axioms RegularOrders.typicalRatios
+#print axioms RegularOrders.feasibleLaw
