@@ -552,6 +552,25 @@ def gridError (n d m : ℕ) : ℝ :=
 /-- Choice of generating parameter on the vertices outside a concentrating neighbourhood. -/
 def outerParameter (n d : ℕ) (z : ℝ) : ℝ := z*((d:ℝ)/n)^4
 
+/-- Optimized logarithmic gain for fixed average residual degree. -/
+def profile (θ : ℝ) : ℝ := sInf (rate θ '' Set.Ioi 0)
+
+/-- Exponent per target degree for a specified residual degree. -/
+def objective (c θ : ℝ) : ℝ := θ/2 * (2*Real.log c + profile θ)
+
+/-- Extreme exponent at the square-root degree scale. -/
+def extremeRate (c : ℝ) : ℝ := sSup (objective c '' Set.Ioi 0)
+
+/-- A cutoff beyond which the quadratic choice has negative exponent. -/
+def degreeCut (c : ℝ) : ℝ := Real.exp (2*Real.log c + 2 + 2*Real.log 2)
+
+/-- Error in the logarithmic degree ratio including the terminal comparison. -/
+def sizeError (n d : ℕ) (s c : ℝ) : ℝ :=
+  |Real.log ((d:ℝ)^2/n)-2*Real.log c|+100/s
+
+/-- Relatively scaled large-degree exponent. -/
+def largeRate (n d : ℕ) : ℝ := (d:ℝ)^3/n
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -1025,5 +1044,45 @@ theorem smoothFar {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b
       -(d:ℝ)^2/(12*n) + gridError n d m +
         smoothCorrection m (d-1) (2*d*(d+1)) k r 0 ((d:ℝ)/(n-1:ℝ)) 0 0 E ≤
       b^20 + y^8*((d:ℝ)^2/n) := by sorry
+
+theorem stationaryProfile {θ : ℝ} (hθ : 0 < θ) :
+    ∃ z : ℝ, 0 < z ∧ degreeMean z = θ ∧ profile θ = rate θ z := by sorry
+
+theorem extremeSign (u c : ℝ) (hu : 0 < u) (hc : 0 < c)
+    (h : 3 * degreeMean u = 2 * Real.log (series 0 u)) :
+    0 ≤ extremeRate c ∧ extremeRate c ≤ 2*c^2 ∧
+      (extremeRate c = 0 ↔ c ≤ multiplier u) ∧
+      (0 < extremeRate c ↔ multiplier u < c) := by sorry
+
+theorem rootExponent {n d q : ℕ} {s c : ℝ} (hd : 0 < d) (hq : 0 < q)
+    (hs : 0 < s) (hc : 0 < c) (hx : sizeError n d s c ≤ 1) :
+    let θ := 2*(q:ℝ)/d
+    ∃ z : ℝ, 0 < z ∧ z ≤ θ*(θ+1) ∧
+      q*(Real.log ((d:ℝ)^2/n)+rate θ z+100/s) ≤
+      d*(extremeRate c + degreeCut c*sizeError n d s c) := by sorry
+
+theorem growingExponent {n d q : ℕ} (hn : 0 < n) (hd : 0 < d) (hq : 0 < q) (s : ℝ) :
+    let θ := 2*(q:ℝ)/d
+    q*(Real.log ((d:ℝ)^2/n)+rate θ (θ^2)+100/s) ≤
+      2*Real.exp (100/s)*largeRate n d := by sorry
+
+theorem growingErrors {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hs : n ≤ d^2) :
+    2*(b^20+y^8*((d:ℝ)^2/n)) + 4*k + 3*s*k + b^6 + b + 1 ≤
+      (1/s)*largeRate n d := by sorry
+
+theorem rootApproach (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c)) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop,
+      let y := sparsityScale (n i) (d i)
+      let b := sizeScale (n i)
+      let s := Real.log y
+      pointData (n i) (d i) (m i) 0 (terminalCut (n i)) s y b ∧
+      2 ≤ d i ∧ b^8 ≤ d i ∧ (d i:ℝ)^2/n i ≤ s ∧
+      200*((d i:ℝ)-1)^2 * harmonicTail (m i) 0 ≤ m i ∧
+      bulkError (n i) (d i) (m i) ≤ 1 ∧ sizeError (n i) (d i) s c ≤ 1 ∧
+      degreeCut c*sizeError (n i) (d i) s c + 1/s ≤ ε := by sorry
 
 end RankTiltChallenge

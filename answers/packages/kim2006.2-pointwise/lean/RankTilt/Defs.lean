@@ -552,5 +552,24 @@ def gridError (n d m : ℕ) : ℝ :=
 /-- Choice of generating parameter on the vertices outside a concentrating neighbourhood. -/
 def outerParameter (n d : ℕ) (z : ℝ) : ℝ := z*((d:ℝ)/n)^4
 
+/-- Optimized logarithmic gain for fixed average residual degree. -/
+def profile (θ : ℝ) : ℝ := sInf (rate θ '' Set.Ioi 0)
+
+/-- Exponent per target degree for a specified residual degree. -/
+def objective (c θ : ℝ) : ℝ := θ/2 * (2*Real.log c + profile θ)
+
+/-- Extreme exponent at the square-root degree scale. -/
+def extremeRate (c : ℝ) : ℝ := sSup (objective c '' Set.Ioi 0)
+
+/-- A cutoff beyond which the quadratic choice has negative exponent. -/
+def degreeCut (c : ℝ) : ℝ := Real.exp (2*Real.log c + 2 + 2*Real.log 2)
+
+/-- Error in the logarithmic degree ratio including the terminal comparison. -/
+def sizeError (n d : ℕ) (s c : ℝ) : ℝ :=
+  |Real.log ((d:ℝ)^2/n)-2*Real.log c|+100/s
+
+/-- Relatively scaled large-degree exponent. -/
+def largeRate (n d : ℕ) : ℝ := (d:ℝ)^3/n
+
 end RankTilt
 -- END SHARED DEFINITIONS
