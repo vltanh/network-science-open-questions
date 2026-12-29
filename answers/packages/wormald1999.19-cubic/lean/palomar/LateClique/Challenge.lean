@@ -290,6 +290,21 @@ def clockSuccess (d m i : ℕ) (ε : ℝ) : ℝ :=
 end LateClique
 -- END CLOCK DEFINITIONS
 
+-- BEGIN COMPONENT LAW DEFINITIONS
+namespace LateClique
+
+/-- The even exterior volumes for the fixed degree. -/
+def evenOrders (d : ℕ) : Filter ℕ :=
+  Filter.atTop ⊓ Filter.principal {m | Even (d*m)}
+
+def leftSide (k m : ℕ) : Finset (Fin k ⊕ Fin m) :=
+  univ.image Sum.inl
+
+def costScale (d n : ℕ) : ℝ := n * (Real.log n)^(d-1)
+
+end LateClique
+-- END COMPONENT LAW DEFINITIONS
+
 open LateClique
 open scoped Classical
 
@@ -442,5 +457,26 @@ theorem clockLaw (d : ℕ) (hd : 2 ≤ d) (M : ℕ → ℕ)
       Filter.atTop (nhds 0)) (ε : ℝ) (he : 0 < ε) :
     Filter.Tendsto (fun m => clockSuccess d m (M m) ε)
       Filter.atTop (nhds 1) := by sorry
+
+theorem finishLaw (d : ℕ) (hd : 2 ≤ d) :
+    Filter.Tendsto (fun n => finish n d) (evenOrders d) (nhds 1) := by sorry
+
+theorem cutBound (d : ℕ) (hd : 3 ≤ d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ k m : ℕ, 1 ≤ k → C*k ≤ m →
+      process d (fun G => separated G (leftSide k m)) ≤
+        (C*k / (m * (Real.log ((m:ℝ)/k))^(d-1)))^k := by sorry
+
+theorem prescribedLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k)
+    (he : Target d E) :
+    ∃ L : ℝ, 0 < L ∧
+      Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb E E j) Filter.atTop (nhds L) ∧
+      Filter.Tendsto (fun m : ℕ => costScale d (m+k)^k *
+        process (V := Fin k ⊕ Fin m) d (realizes d E))
+        (evenOrders d) (nhds ((2*((d-1).factorial:ℝ))^k * L)) := by sorry
+
+theorem tinyLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (hkd : k ≤ d) :
+    Filter.Tendsto (fun m : ℕ => costScale d (m+k)^k *
+      process d (smallFinish d (leftSide k m))) (evenOrders d)
+      (nhds (((d-1).factorial:ℝ)^k * ∏ i ∈ range k, ((2*i+1:ℕ):ℝ))) := by sorry
 
 end LateCliqueChallenge
