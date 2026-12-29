@@ -7,6 +7,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FinCases
@@ -81,5 +82,9 @@ theorem smallMoment (h : ℚ) (n : ℕ) (hh : 0 ≤ h) (hn : n*h ≤ 1/2) :
 theorem momentBound (h : ℚ) (s : Finset ℕ)
     (hh : 0 ≤ h) (hs : s.card*h ≤ 1/2) :
     (∑ u ∈ s.powerset.erase ∅, h^u.card) ≤ 2*s.card*h := by sorry
+
+theorem quadratic (h : ℚ) (n : ℕ)
+    (hh : 0 ≤ h) (hn : n*h ≤ 1/2) :
+    (1+h)^n - 1 - n*h ≤ 2*(n*h)^2 := by sorry
 
 end PortParityChallenge
