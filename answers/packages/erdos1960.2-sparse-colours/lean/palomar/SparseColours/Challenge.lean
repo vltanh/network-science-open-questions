@@ -357,4 +357,8 @@ theorem palette_separation :
     (∀ (q : ℕ) [NeZero q], 3 ≤ q → threshold q 0 < threshold (q+1) 0) ∧
     Tendsto (fun q : ℕ => threshold (q+1) 0) atTop atTop := by sorry
 
+theorem palette_bound :
+    Real.sqrt 5 / 4 ≤ threshold 3 0 ∧ ∀ (q : ℕ) [NeZero q], 3 ≤ q →
+      Real.sqrt (threshold q 0 * (threshold q 0 + 1)) ≤ threshold (q+1) 0 := by sorry
+
 end SparseColoursChallenge
