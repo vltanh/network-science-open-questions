@@ -13,6 +13,7 @@ public import EdgeOrders.Prefix
 public import EdgeOrders.Lines
 public import EdgeOrders.GridDeficit
 public import EdgeOrders.SiteMatrix
+public import EdgeOrders.InnerContact
 
 public section
 open Finset
@@ -374,5 +375,12 @@ theorem independentDeficit (n d m t : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he :
     |(m*ℓ*p^2 + m*(1-p)*ℓ^2*p^2)/pairCount t - meanRatio m d t| ≤
       9*((d:ℝ)/(n-1:ℝ))/t := by
   exact EdgeOrders.independentDeficit n d m t hd hs he ht
+
+theorem innerCharge (G : Finset (V × V)) (hg : simple G)
+    (S T I : Finset ↥G) (hi : I ⊆ S) (ht : S \ I ⊆ T) :
+    siteDeficit G S - siteDeficit G T ≤ pairCount I.card +
+      4 * (∑ e ∈ I, ((siteH G e ∩ T).card : ℝ)) +
+        ∑ e ∈ T \ S, siteCharge G S e := by
+  exact EdgeOrders.innerCharge G hg S T I hi ht
 
 end EdgeOrdersChallenge
