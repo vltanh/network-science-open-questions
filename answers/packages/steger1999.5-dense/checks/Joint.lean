@@ -1,9 +1,9 @@
 import EdgeOrders.Model
 import EdgeOrders.Terminal
-import EdgeOrders.Deficit
+import EdgeOrders.Lines
 import EdgeOrders.Sampler
 import RankTilt.Displacement
-import RankTilt.Normalizer
+import RankTilt.Likelihood
 
 /-!
 Compose the graph and order estimates on the same finite space.
@@ -250,6 +250,115 @@ theorem lawFromLocal (T : Finset (Finset (V × V))) (m d : ℕ)
   subst m
   exact mul_le_mul_of_nonneg_left (graphLower _ _ hg hr hd hm hs _ _ _ hl) (Nat.cast_nonneg _)
 
+omit [Fintype V] in
+/-- The line graph of a regular target has the required split for pair tilting. -/
+theorem graphSplit (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    pairSplit (d-1) (lineSites G) (leftSites G) (rightSites G) := by
+  have dv : (fun a b : ↥G => Classical.propDecidable (a = b)) =
+        (inferInstance : DecidableEq ↥G) := Subsingleton.elim _ _
+  unfold pairSplit tie
+  rw [dv]
+  exact lineModel G d hg hr
+
+theorem graphRatio (G : Finset (V × V)) (hg : simple G) (t : ℕ) :
+    obstructionRatio (lineSites G) (leftSites G) (rightSites G) t = ratio G t := by
+  funext π
+  have hx (i : ↥G) : present π t i = live π t i.val := by
+    simp only [present,alive,live,residual_mem]
+  unfold obstructionRatio obstruction livePairs ratio pairCount
+  simp only [hx]
+  exact congrArg (· / (t*(2*(t:ℝ)-1))) (lineDeficit G t hg π)
+
+theorem graphMean (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hm : 3 ≤ G.card) (t : ℕ) (ht : t ≤ G.card) (F : (Fin G.card ≃ ↥G) → ℝ) :
+    mean F 0 (ratio G t) = z G.card d t := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  unfold ratio
+  rw [z, ← uniformDeficit G d t hg hr hm ht, mean_div, mean_zero,
+    Fintype.card_equiv e,Fintype.card_fin,orderMean]
+
+theorem graphRatio_lt (G : Finset (V × V)) (hg : simple G) {t : ℕ}
+    (ht : t ∈ Ioc 0 G.card) (π : Fin G.card ≃ ↥G) : ratio G t π < 1 := by
+  obtain ⟨ht₁,ht₂⟩ := mem_Ioc.mp ht
+  have hs := residual_subset π t
+  have hn : (residualSet π t).Nonempty := card_pos.mp (ht₁.trans_eq (residual_card π ht₂).symm)
+  have hb := pairPartition G _ hg hs
+  rw [residual_card π ht₂] at hb
+  have hp := available_pos hg hs hn
+  have h₁ : (1:ℝ) ≤ t := Nat.one_le_cast.mpr ht₁
+  have h₂ : 0 < pairCount t := by
+    unfold pairCount
+    exact mul_pos (by linarith) (by linarith)
+  exact (div_lt_one h₂).mpr (by linarith)
+
+/-- Lower bound on the one-run probability of an individual target. -/
+def pairFloor (m d n : ℕ) : ℝ :=
+  (d.factorial : ℝ)^n / pairings m * Real.exp
+    ((∑ t ∈ Ioc 0 m, -Real.log (1-z m d t)) + pairCorrection m (d-1))
+
+/-- The lower bound has only numerical hypotheses apart from simplicity and regularity. -/
+theorem individualFloor (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hs : d^2 ≤ G.card) (hc : pairRegime G.card (2*(d-1)) (((d-1:ℕ):ℝ)/G.card)) :
+    pairFloor G.card d (Fintype.card V) ≤ finish G G := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have hd : 1 ≤ d := by have := hc.2.1; omega
+  have hm : 3 ≤ G.card := by have := hc.1; omega
+  have dv : (fun a b : ↥G => Classical.propDecidable (a = b)) =
+      (inferInstance : DecidableEq ↥G) := Subsingleton.elim _ _
+  have ha := pairLaw (graphSplit G d hg hr) hc (z G.card d)
+  rw [dv] at ha
+  specialize ha
+    (fun t ht => by
+      rw [graphRatio G hg]
+      exact ⟨z_le hd hm hs (mem_Icc.mpr (mem_Ioc.mp ht)),graphMean G d hg hr hm t
+        (mem_Ioc.mp ht).2 _⟩)
+    (fun t ht => by rw [graphRatio G hg]; exact graphRatio_lt G hg ht)
+  simp only [graphRatio G hg,Fintype.card_equiv e,Fintype.card_fin] at ha
+  rw [fullOrder G d hg hr, likelihoodOrders G _ hg rfl]
+  apply mul_le_mul_of_nonneg_left _ (div_nonneg (by positivity) (pairings_pos _).le)
+  apply (Real.le_log_iff_exp_le _).mp ha
+  exact div_pos (sum_pos (fun _ _ => Real.exp_pos _) univ_nonempty)
+    (Nat.cast_pos.mpr (Nat.factorial_pos _))
+
+theorem regime (m d : ℕ) (hm : 0 < m) (hd : 2 ≤ d)
+    (hs : 200*((d:ℝ)-1)^2 * harmonicTail m 0 ≤ m) :
+    d^2 ≤ m ∧ pairRegime m (2*(d-1)) (((d-1:ℕ):ℝ)/m) := by
+  have hp : 0 < (m:ℝ) := Nat.cast_pos.mpr hm
+  have hl : (2:ℝ) ≤ d := by exact_mod_cast hd
+  have hg := (le_mul_of_one_le_right (show 0 ≤ 200*((d:ℝ)-1)^2 by positivity)
+    (harmonic_one hm)).trans hs
+  have hk : (d:ℝ)^2 ≤ m := by nlinarith
+  have hm' : (20:ℝ) ≤ m := by nlinarith
+  refine ⟨by exact_mod_cast hk,by exact_mod_cast hm',by omega,by positivity,?_⟩
+  rw [Nat.cast_mul,Nat.cast_ofNat,Nat.cast_sub (by omega : 1 ≤ d),Nat.cast_one]
+  field_simp
+  linarith
+
+/-- Success mass and uniform event error for every nonempty regular target family. -/
+theorem lawFromPairs (T : Finset (Finset (V × V))) (m d : ℕ)
+    (he : Fintype.card V * d = 2*m) (hm : 0 < m) (hd : 2 ≤ d)
+    (hs : 200*((d:ℝ)-1)^2 * harmonicTail m 0 ≤ m) (ht : T.Nonempty)
+    (h : ∀ G ∈ T, simple G ∧ regular G d)
+    (B : Finset (Finset (V × V))) (hb : B ⊆ T) :
+    let c := (T.card : ℝ) * pairFloor m d (Fintype.card V)
+    c ≤ ∑ G ∈ T, finish G G ∧
+    |(∑ G ∈ B, finish G G) / (∑ G ∈ T, finish G G) - B.card / (T.card : ℝ)| ≤ 1-c := by
+  have hc : 0 < (T.card:ℝ) * pairFloor m d (Fintype.card V) := by
+    have hp := pairings_pos m
+    have hT : 0 < (T.card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr ht)
+    have hf : 0 < (d.factorial:ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
+    unfold pairFloor
+    positivity
+  refine samplerRestart T d _ ht hc h ?_ B hb
+  intro G hG
+  obtain ⟨hg,hr⟩ := h G hG
+  have hs' : Fintype.card V * d = 2*G.card := by exact_mod_cast handshaking hg hr
+  have hh : m = G.card := by omega
+  subst m
+  obtain ⟨hl,hu⟩ := regime _ _ hm hd hs
+  exact mul_le_mul_of_nonneg_left (individualFloor _ _ hg hr hl hu) (Nat.cast_nonneg _)
+
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
@@ -257,3 +366,5 @@ end RegularOrders
 #print axioms RegularOrders.graphFloor
 #print axioms RegularOrders.graphEstimate
 #print axioms RegularOrders.lawFromLocal
+#print axioms RegularOrders.individualFloor
+#print axioms RegularOrders.lawFromPairs
