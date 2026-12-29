@@ -1,0 +1,247 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\title[Frieze's lattice chord walk]{How much faster is Frieze's lattice chord walk?}
+\date{}
+\begin{document}
+\begin{abstract}
+On a finite connected grid inside a convex body, resampling a uniform point on a random coordinate chord improves the worst-case exponential mixing rate over the half-lazy adjacent walk. The largest chord determines sharp Dirichlet form constants. Nevertheless, the ratio of spectral gaps can be arbitrarily close to one. The examples have alternating attachments to a common coordinate line. They also reverse the comparison when the holding coin is omitted from the adjacent walk. Even with the prescribed coin, a specified starting point can have larger total variation distance under chord resampling.
+\end{abstract}
+\maketitle
+
+\section{The rate comparison}
+
+Lov\'asz and Simonovits \cite[Section 6, p.~354]{LS} describe Frieze's proposal for sampling lattice points in a convex body and ask about its apparent mixing advantage. Take $X=K\cap\mathbb Z^d$ for a convex body $K$, with $N=|X|\ge2$. Use exact membership and measure time in attempted updates on a fixed body. Write $F$ for Frieze's walk. Select a uniform coordinate, then resample uniformly on its lattice chord, including the current point. A sign on the coordinate does not change the chord. The adjacent walk $A$ of \cite[Section 4(f)]{LS} holds with probability $1/2$. Otherwise it selects a uniform signed coordinate step and accepts it if feasible, holding on rejection.
+
+Both kernels are symmetric and have nonnegative spectrum. For $F$ each coordinate update is an orthogonal projection. For $A$ the half coin moves the spectrum of a symmetric stochastic matrix from $[-1,1]$ into $[0,1]$. Convexity makes every chord an integer interval. Consequently the classes of both walks are the grid components. Self-loops exclude periodicity. A disconnected grid precludes convergence to uniform from every start. For example the segment from $(0,0)$ to $(1,1)$ thickened by a ball of radius $1/10$ gives isolated points. A singleton needs no steps.
+
+Assume the grid is connected. For $P=A,F$ let $\gamma_P=1-\lambda_2(P)$, with eigenvalues ordered decreasingly. If $m\ge2$ is the largest number of lattice points on a coordinate chord, the comparison is
+\[
+ \sin^2\!\left(\frac{\pi}{2m}\right)\gamma_F
+ \ \le\ \gamma_A\ \le\
+ \cos^2\!\left(\frac{\pi}{2m}\right)\gamma_F .
+\]
+In particular $\gamma_F>\gamma_A$. Yet the infimum of $\gamma_F/\gamma_A$ over all such grids is one.
+
+For the worst-case distance $d_P(t)=\max_x\TV(P^t(x,\cdot),\pi_X)$, where $\pi_X$ is uniform and $\TV$ is half the $\ell^1$ distance,
+\[
+ \tfrac12(1-\gamma_P)^t\le d_P(t)
+ \le\tfrac12\sqrt{N-1}\,(1-\gamma_P)^t .
+\]
+For the lower bound start at an extremum of a second eigenfunction of supremum norm one and test its expectation. The upper bound follows from Euclidean contraction of a centered point mass and Cauchy--Schwarz. Thus $d_P(t)^{1/t}\to1-\gamma_P$ and $d_F(t)<d_A(t)$ for all sufficiently large $t$. The rate statement leaves room for a reversal from the same specified start.
+
+\subsection*{Relation to existing comparisons}
+The lattice kernel is a heat-bath walk as in Stanley and Windisch \cite[Algorithm 1 and Proposition 4.1]{SW}. The form comparison follows from the hybrid Gibbs theorem of Qin, Ju and Wang \cite[Theorem 2]{QJW} by computing the conditional path extremes. Their Corollary 4 gives the weak spectral ordering directly. Here the explicit factors, their sharpness and the obstruction to a uniform speedup are central. A direct proof below uses finite sums. Continuous coordinate Hit-and-Run \cite{LV,NS,KV} samples along real chords, so its mixing bounds do not account for discrete grid components or thin lattice examples.
+
+\section{Path estimates}
+
+Use the unnormalized quadratic forms $A(f)$ and $F(f)$, multiplying the usual Dirichlet forms for uniform probability by $4dN$. If $C$ runs over all coordinate chords, including their coordinate index, then
+\[
+ A(f)=\sum_{\{u,v\}\ {\rm grid\ edge}} (f(u)-f(v))^2,\quad
+ F(f)=4\sum_C\sum_{u\in C}(f(u)-\bar f_C)^2 .
+\]
+Indeed a directed grid edge has transition probability $1/(4d)$, and subtracting the chord average is the complementary projection. Write $V(f)=\sum_X(f-\bar f_X)^2$. The minima of $A/V$ and $F/V$ for $V>0$ equal $4d\gamma_A$ and $4d\gamma_F$.
+
+On a chord of $n+1$ points indexed from zero, let $x$ denote point values and $y$ edge values. Define $(Jx)_i=x_i-x_{i+1}$ and $(By)_i=y_i-y_{i-1}$, with $y_{-1}=y_n=0$. Put $(Hy)_i=y_{i-1}+y_{i+1}$ on edge indices. All norms and inner products use counting measure.
+
+\begin{lemma}\label{lem:parts}
+$\langle x,By\rangle=\langle Jx,y\rangle$.
+\end{lemma}
+\begin{proof}
+Shift the summation index in $\sum_i x_i y_{i-1}$ and discard the zero boundary terms.
+\end{proof}
+
+\begin{lemma}\label{lem:dirichlet}
+If $w$ is positive on edge indices and $Hw\le cw$ pointwise, then
+\[
+ (2-c)\|y\|^2\le\|By\|^2\le(2+c)\|y\|^2 .
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:parts} gives $B^*B=2I-H$. For each adjacent pair of edge indices $i,j$,
+\[
+ 2|y_i y_j|\le y_i^2 w_j/w_i+y_j^2 w_i/w_j .
+\]
+Summing over unordered pairs bounds $|\langle Hy,y\rangle|$ by $\sum_i y_i^2(Hw)_i/w_i\le c\|y\|^2$.
+\end{proof}
+
+\begin{theorem}\label{thm:chord}
+Under the preceding hypothesis with $0\le c<2$, if $x=By$ then
+\[
+ (2-c)\|x\|^2\le\|Jx\|^2\le(2+c)\|x\|^2 .
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:parts}, $\|x\|^2=\langle Jx,y\rangle$ and $\|Jx\|^2=\langle x,BJx\rangle$. Apply Cauchy--Schwarz and the lower and upper estimates of Lemma~\ref{lem:dirichlet}, respectively. The inequalities are immediate when the norm to be canceled is zero.
+\end{proof}
+
+\begin{lemma}\label{lem:aggregate}
+For a finite family of chords with $x_C=By_C$ and positive weights satisfying $Hw_C\le c w_C$ with common $0\le c<2$,
+\[
+ (2-c)\sum_C\|x_C\|^2\le\sum_C\|Jx_C\|^2\le (2+c)\sum_C\|x_C\|^2 .
+\]
+\end{lemma}
+\begin{proof}
+Sum Theorem~\ref{thm:chord} over the family.
+\end{proof}
+
+\begin{lemma}\label{lem:sine}
+Suppose $m\ge2$, $n+1\le m$ and $\theta=\pi/m$. Then $w_i=\sin((i+1)\theta)$ is positive for $0\le i<n$ and $Hw\le(2\cos\theta)w$.
+\end{lemma}
+\begin{proof}
+All internal angles belong to $(0,\pi)$. The addition formula gives equality before setting the right boundary to zero. The omitted sine at $(n+1)\theta$ is nonnegative.
+\end{proof}
+
+\begin{theorem}\label{thm:optimal}
+For any finite family of chords with at most $m\ge2$ points each, let $x_C$ sum to zero on its chord. Put $c=2\cos(\pi/m)$. Then $0\le c<2$ and
+\[
+ (2-c)\sum_C\|x_C\|^2\le\sum_C\|Jx_C\|^2\le (2+c)\sum_C\|x_C\|^2 .
+\]
+\end{theorem}
+\begin{proof}
+Use prefix sums for $y_C$, ending with zero at the right boundary, so $By_C=x_C$. Apply Lemma~\ref{lem:aggregate} with the weights of Lemma~\ref{lem:sine}. The angle lies in $(0,\pi/2]$.
+\end{proof}
+
+With $x_C=f-\bar f_C$, this gives $(2-c)F\le4A\le(2+c)F$. Both constants are attained on an interval of $m$ points. Indeed $Hw=cw$ for the sine vector on its edges, and alternating its signs gives eigenvalue $-c$. Applying $B$ to these vectors gives nonzero centered point values with $BJ$ eigenvalues $2-c$ and $2+c$, respectively. In particular, the lower factor for $\gamma_A/\gamma_F$ is attained on an interval since $F$ refreshes the entire point.
+
+\begin{theorem}\label{thm:comparison}
+Suppose $a$ and $b$ are attained minima of $A/V$ and $F/V$ over $V>0$, with $A\ge aV$ and $F\ge bV$ everywhere. If $c<2$ and $(2-c)F\le4A\le(2+c)F$, then
+\[
+ (2-c)b\le4a\le(2+c)b .
+\]
+\end{theorem}
+\begin{proof}
+Evaluate the lower bound at a minimizer of $A/V$ and the upper bound at a minimizer of $F/V$.
+\end{proof}
+
+Substituting the lattice forms yields the asserted gap inequalities by the half-angle identities. For $m=2$ the factor is exactly two. For a long interval the gap ratio grows quadratically in $m$. A finite-time comparison holds after averaging the squared error over all point starts. On the centered subspace the variational principle applies the same upper factor $\cos^2(\pi/(2m))<1$ to each ordered eigenvalue of $I-A$ relative to $I-F$. Hence $\lambda_j(F)<\lambda_j(A)$ for $2\le j\le N$. For $t\ge1$ the mean chi-squared distance
+\[
+ \frac1N\sum_{x\in X}\sum_{z\in X}
+ \frac{(P^t(x,z)-1/N)^2}{1/N}
+ =\sum_{j=2}^N\lambda_j(P)^{2t}
+\]
+is strictly smaller for $F$, by orthogonal diagonalization and nonnegative spectra.
+
+Sharpness of a quadratic form inequality alone need not produce a slow mode. The next construction addresses the other end of the range of possible gap ratios.
+
+\section{A vanishing relative improvement}
+
+Fix even $m\ge2$ and an integer $k\ge1$. Use one integer coordinate $i$ and binary coordinates, writing a binary vector as its support. The \emph{spine} consists of $(i,\varnothing)$ for $0\le i<m$. Give its vertices the color $p=i\bmod 2$.
+
+For each $p\in\{0,1\}$ attach $k$ copies of the following graph. Each copy has private binary coordinates $b,c$ and one further private coordinate $t_i$ per index $i$ of parity $p$. A \emph{rail} consists of $(i,\{b,c\})$ for every $0\le i<m$. For each $i$ of parity $p$ include the intermediate vertices in the path of supports
+\[
+ \varnothing,\quad \{t_i\},\quad \{t_i,b\},\quad
+ \{t_i,b,c\},\quad \{b,c\},
+\]
+at fixed $i$. Color the rail and the intermediate vertices $p$. Each copy contributes $m+3m/2=5m/2$ new points. Each color has
+\[
+ W=m/2+5km/2
+\]
+points, and the dimension is $d=1+2k(2+m/2)$.
+
+Take the convex hull of these points. In a convex combination with integral binary coordinates, every summand of positive weight has the same support. The section at each such support is a singleton or the full interval on the spine or a rail. Thus the hull contains precisely the specified lattice points. Each coordinate appears as a unit difference, so the hull has full dimension. At fixed $i$, nonempty supports of different copies have distance at least two in the binary cube. Inside one copy, the consecutive supports displayed above are exactly the pairs at distance one, since there is at most one gate index at that $i$. In particular the only grid edges between the colors lie on the spine. This construction allows dimension to grow and uses thin sections. It concerns the unrestricted fixed-body question, with no inradius promise in lattice units.
+
+\subsection*{Anchoring each color}
+Fix a function $f$. Let $a_p=f(p,\varnothing)$ and let $R$ be the sum over all vertices of $(f-a_p)^2$ using their own color $p$. Let $S$ be its restriction to the spine and put $E=A(f)$. The following estimates quantify how the many copies constrain values on the spine.
+
+\begin{lemma}\label{lem:copies}
+For $k$ pairs of copies suppose $S+r_j\le C e_j$ for each $j$, where $C\ge0$ and $\sum_j e_j\le E$. Then $kS+\sum_j r_j\le CE$.
+\end{lemma}
+\begin{proof}
+Sum the separate inequalities and use $C\ge0$.
+\end{proof}
+
+Pair the copies by their index across colors. Within a pair let $r_j$ be the residual off the spine and $e_j$ its grid energy excluding spine edges. From each vertex of the pair, including the spine vertices, a simple path to its anchor uses at most $m+7$ edges. One can go onto a rail, along at most $m-1$ rail edges and back to the spine. Shorten the walk if necessary. By Cauchy--Schwarz each residual square is at most $m+7$ times the energy of the edges of its own color in the pair. For a single color the $m/2+5m/2=3m$ points use only edges of their color. Summing the color bounds gives $S+r_j\le C e_j$ with
+\[
+ C=3m(m+7).
+\]
+The energy sums use disjoint edges. Thus $kS\le CE$ and $R\le CE$.
+
+\begin{lemma}\label{lem:split}
+For $m>0$ and $x,y\in\mathbb R$,
+\[
+ m(x+y)^2\le(m+1)x^2+m(m+1)y^2 .
+\]
+\end{lemma}
+\begin{proof}
+The difference is $(x-my)^2$.
+\end{proof}
+
+Put $D=(a_0-a_1)^2$ and $V=V(f)$. On each spine edge, express the difference of the anchors as the difference of the values plus the difference of their errors, with appropriate signs. Apply the preceding inequality. Each squared error is counted at most twice and $(u-v)^2\le2u^2+2v^2$, giving
+\[
+ m(m-1)D\le(m+1)E+4m(m+1)S .
+\]
+To bound $V$, center at $(a_0+a_1)/2$ instead of the minimizing mean. Split into the anchor displacement and the residual. The anchor squares sum to $WD/2$, so
+\[
+ 2mV\le(m+1)WD+2m(m+1)CE .
+\]
+
+\begin{theorem}\label{thm:chamber}
+Suppose $m\ge2$, $k,W>0$, $E\ge0$, $kS\le CE$ and the preceding bounds on $D,V$ hold. If $4m(m+1)C\le k$ and $2m(m-1)(m+1)C\le W$, then
+\[
+ 2m^2(m-1)V\le W\big((m+1)(m+2)+m\big)E .
+\]
+\end{theorem}
+\begin{proof}
+The first size hypothesis gives $4m(m+1)S\le E$, so $m(m-1)D\le(m+2)E$. Multiply the variance inequality by $m(m-1)$, substitute this bound and use the second size hypothesis to bound the error by $mWE$.
+\end{proof}
+
+Take $k=4m(m+1)C$, which satisfies both size inequalities. For the function $p$ taking opposite unit signs on the colors, $V(p)=2W$ and $F(p)=4m$ since only the spine chord contributes.
+
+\begin{theorem}\label{thm:sharpness}
+Write $H=(m+1)(m+2)+m$ with $m\ge2$. Suppose $a,b$ are attained minima of $A/V,F/V$ over $V>0$, respectively. If $W>0$, $2m^2(m-1)V\le WHA$ everywhere and $WF(p)\le2mV(p)$ for some $p$ with $V(p)>0$, then
+\[
+ m(m-1)b\le H a .
+\]
+\end{theorem}
+\begin{proof}
+The minimizer for $A$ gives $2m^2(m-1)\le WHa$, and the test for $F$ gives $Wb\le2m$. Combine the inequalities.
+\end{proof}
+
+Consequently on the constructed grids
+\[
+ 1<\frac{\gamma_F}{\gamma_A}\le\frac{m^2+4m+2}{m(m-1)}\longrightarrow1 .
+\]
+This proves the asserted infimum. It also explains why the coin matters. The adjacent proposal without the coin is $2A-I$ in kernel notation. Every grid degree is at most $\max(k+2,3)\le d$, so even this kernel has holding probability at least $1/2$ and nonnegative spectrum. Its gap is $2\gamma_A>\gamma_F$ for even $m\ge8$. Conversely, for a long one-dimensional interval even this proposal is slower than complete chord resampling. Adding a half coin to $F$ alone halves its gap as well.
+
+\section{A specified starting point}
+
+Take the triangle with vertices $(-1,0),(1,0),(0,1)$. Its lattice points are the origin followed, in the ordering here, by the displayed vertices. For a distribution $(u,v,w,z)$ the adjacent update is
+\[
+ \tfrac18(5u+v+w+z,\ u+7v,\ u+7w,\ u+7z).
+\]
+The chord update is
+\[
+ (a+b,\ a+v/2,\ a+w/2,\ b+z/2),\qquad
+ a=(u+v+w)/6,\quad b=(u+z)/4 .
+\]
+
+\begin{theorem}\label{thm:reversal}
+From the origin after five updates, the total variation distance to uniform is $3/128$ for $A$ and $7/216$ for $F$.
+\end{theorem}
+\begin{proof}
+For $A$, the deviation from uniform halves at each step by symmetry of the leaves. For $F$ put $x=v-1/4=w-1/4$ and $y=z-1/4$. Starting from $(-1/4,-1/4)$, the recursion
+\[
+ (x,y)\mapsto(x/2-y/6,\ y/2-x/2)
+\]
+gives successively $(-1/12,0)$, $(-1/24,1/24)$, $(-1/36,1/24)$, $(-1/48,5/144)$ and $(-7/432,1/36)$. The negative mass of the final deviation is $7/216$.
+\end{proof}
+
+The same reversal holds from the mixture of one third point mass and two thirds uniform, since both distances scale by one third. This start has density at most two relative to uniform. The example distinguishes the worst-case exponential rate from the distance after a specified number of attempts from a common start. It leaves open whether the worst-case total variation distances are ordered at every finite time.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{KV} Y. Kook and S. S. Vempala, \emph{Spectral gaps of Hit-and-Run and Coordinate Hit-and-Run}, \href{https://arxiv.org/abs/2608.16878v1}{arXiv:2608.16878v1} (2026).
+\bibitem{LV} A. Laddha and S. S. Vempala, \emph{Convergence of Gibbs sampling: Coordinate Hit-and-Run mixes fast}, Discrete Comput. Geom., doi:\doi{10.1007/s00454-023-00497-x}.
+\bibitem{LS} L. Lov\'asz and M. Simonovits, \emph{The mixing rate of Markov chains, an isoperimetric inequality, and computing the volume}, 31st Annual Symposium on Foundations of Computer Science, IEEE, 1990, pp.~346--354, doi:\doi{10.1109/FSCS.1990.89553}.
+\bibitem{NS} H. Narayanan and P. Srivastava, \emph{On the mixing time of coordinate Hit-and-Run}, Combin. Probab. Comput., doi:\doi{10.1017/S0963548321000328}.
+\bibitem{QJW} Q. Qin, N. Ju and G. Wang, \emph{Spectral gap bounds for reversible hybrid Gibbs chains}, Ann. Statist. \textbf{53} (2025), 1613--1638, doi:\doi{10.1214/25-AOS2516}. Numbering from \href{https://arxiv.org/abs/2312.12782v4}{arXiv:2312.12782v4}.
+\bibitem{SW} C. Stanley and T. Windisch, \emph{Heat-bath random walks with Markov bases}, Adv. Appl. Math. \textbf{92} (2018), 122--143, doi:\doi{10.1016/j.aam.2017.08.002}. Numbering from \href{https://arxiv.org/abs/1605.08386v1}{arXiv:1605.08386v1}.
+\end{thebibliography}
+\end{document}

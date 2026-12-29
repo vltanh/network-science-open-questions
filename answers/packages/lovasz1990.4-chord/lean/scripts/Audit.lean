@@ -20,18 +20,18 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:parts", ``Frieze.parts),
-   ("lem:dirichlet", ``Frieze.dirichlet),
-   ("thm:chord", ``Frieze.chord),
-   ("lem:aggregate", ``Frieze.aggregate),
-   ("thm:comparison", ``Frieze.comparison),
-   ("lem:sine", ``Frieze.sine),
-   ("thm:optimal", ``Frieze.optimal),
-   ("lem:copies", ``Frieze.copies),
-   ("lem:split", ``Frieze.splitSquare),
-   ("thm:chamber", ``Frieze.chamber),
-   ("thm:sharpness", ``Frieze.sharpness),
-   ("thm:reversal", ``Frieze.reversal)]
+  [("Lemma 1", ``Frieze.parts),
+   ("Lemma 2", ``Frieze.dirichlet),
+   ("Theorem 3", ``Frieze.chord),
+   ("Lemma 4", ``Frieze.aggregate),
+   ("Lemma 5", ``Frieze.sine),
+   ("Theorem 6", ``Frieze.optimal),
+   ("Theorem 7", ``Frieze.comparison),
+   ("Lemma 8", ``Frieze.copies),
+   ("Lemma 9", ``Frieze.splitSquare),
+   ("Theorem 10", ``Frieze.chamber),
+   ("Theorem 11", ``Frieze.sharpness),
+   ("Theorem 12", ``Frieze.reversal)]
 
 meta def solutionResults : List Name :=
   [``FriezeChallenge.parts,
