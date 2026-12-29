@@ -18,6 +18,7 @@ public import EdgeOrders.LastRank
 public import EdgeOrders.Factorial
 public import EdgeOrders.LayoutCount
 public import EdgeOrders.CliqueGain
+public import EdgeOrders.CliqueProfiles
 
 public section
 open Finset
@@ -447,5 +448,20 @@ theorem coarseGain (G I : Finset (V × V)) (n d m q : ℕ) (W : ℝ)
     Real.exp (cliqueRate m q - cliqueLoss n d m q - coarseLoss m q W) ≤
       cliqueValue n d m q (forcedProduct G I d) := by
   exact EdgeOrders.coarseGain G I n d m q W hg hr hi hs hn hm hd hh hq hp ht hc hu hw hw'
+
+theorem maximalProfiles (G : Finset (V × V)) (D : Finset V) (n d m : ℕ)
+    (hg : simple G) (hr : regular G d) (hs : cliqueOn G D) (hc : D.card = d)
+    (hn : Fintype.card V = n) (hm : G.card = m) (hd : 2 ≤ d) (hh : 2*d ≤ n)
+    (J : Finset (V → ℕ)) (hj : ∀ j ∈ J, profileOk m D j) :
+    (∑ j ∈ J, Real.exp (profileRate n d m j) / degreeWeight j ^ 2) ≤
+      2 * regularCount n d m * finish G G := by
+  exact EdgeOrders.maximalProfiles G D n d m hg hr hs hc hn hm hd hh J hj
+
+theorem constantProfile (G : Finset (V × V)) (D : Finset V) (n d m q k : ℕ)
+    (hg : simple G) (hr : regular G d) (hs : cliqueOn G D) (hc : D.card = d)
+    (hn : Fintype.card V = n) (hm : G.card = m) (hd : 2 ≤ d) (hh : 2*d ≤ n)
+    (hk : 1 ≤ k) (hk' : 8*k ≤ d) (hq : d*k = 2*q) :
+    Real.exp (constantRate n d m q k) ≤ regularCount n d m * finish G G := by
+  exact EdgeOrders.constantProfile G D n d m q k hg hr hs hc hn hm hd hh hk hk' hq
 
 end EdgeOrdersChallenge

@@ -10,6 +10,7 @@ import all EdgeOrders.Centered
 import all EdgeOrders.Clique
 import all EdgeOrders.CliqueFactor
 import all EdgeOrders.CliqueGain
+import all EdgeOrders.CliqueProfiles
 import all EdgeOrders.CliqueSums
 import all EdgeOrders.Comparison
 import all EdgeOrders.Contact
@@ -120,7 +121,9 @@ meta def paperResults : List (String × Name) :=
    ("§9, weighted count on the clique", ``EdgeOrders.weightedCount),
    ("§9, singular product", ``EdgeOrders.cliqueFactor),
    ("§9, maximal prefixes", ``EdgeOrders.boundaryGain),
-   ("§9, growing residual degrees", ``EdgeOrders.coarseGain)]
+   ("§9, growing residual degrees", ``EdgeOrders.coarseGain),
+   ("§9, degree-profile sum", ``EdgeOrders.maximalProfiles),
+   ("§9, regular residual graphs", ``EdgeOrders.constantProfile)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -187,7 +190,9 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.weightedCount,
    ``EdgeOrdersChallenge.cliqueFactor,
    ``EdgeOrdersChallenge.boundaryGain,
-   ``EdgeOrdersChallenge.coarseGain]
+   ``EdgeOrdersChallenge.coarseGain,
+   ``EdgeOrdersChallenge.maximalProfiles,
+   ``EdgeOrdersChallenge.constantProfile]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
