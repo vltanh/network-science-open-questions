@@ -1,15 +1,20 @@
 \documentclass[11pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amssymb,microtype}
-\usepackage[letterpaper,textwidth=6.23in,textheight=8.70in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.77in,headheight=14pt,headsep=18pt]{geometry}
 \usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={A pointwise threshold and total variation for the Steger\textendash Wormald sampler},
+  pdfauthor={The-Anh Vu-Le}, pdfsubject={Random regular graphs},
+  pdfkeywords={sequential sampling, relative error, total variation}}
 \setlength{\emergencystretch}{1em}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem*{bulk}{Total variation}
+\newtheorem*{threshold}{Pointwise threshold}
+\newtheorem*{extreme}{Extreme likelihoods}
 \newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
-\newtheorem*{result}{Main result}
 \newcommand{\E}{\mathbb E}
 \newcommand{\PP}{\mathbb P}
 \newcommand{\one}{\mathbf 1}
@@ -17,586 +22,1640 @@
 \newcommand{\dd}{\mathrm d}
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\calR}{\mathcal R}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calA}{\mathcal A}
 \newcommand{\TV}{d_{\rm TV}}
-\title[Uniformity beyond the square-root scale]{Asymptotic uniformity beyond the square-root scale\\ in the Steger--Wormald algorithm}
+\numberwithin{equation}{section}
+\title[The Steger--Wormald sampler]{A pointwise threshold and total variation\\ for the Steger--Wormald sampler}
+\author{The-Anh Vu-Le}
 \date{}
 \raggedbottom
 \subjclass[2020]{Primary 05C80. Secondary 05C85, 60C05.}
-\keywords{Random regular graph, sequential sampling, edge order, total variation}
+\keywords{Random regular graph, sequential sampling, likelihood ratio, total variation}
 \begin{document}
 \begin{abstract}
-The Steger--Wormald algorithm for labelled regular graphs succeeds
-in one run with probability tending to one and samples within
-vanishing total variation of the uniform law for $d=o(n^{2/3})$.
-This refutes the prediction of nonuniformity for $d\gg\sqrt n$
-in the total variation sense. The proof gives a uniform lower
-bound for the mass of every graph. The correction of order
-$d^2/n$ comes from changing the distribution of edge orders by
-a centred interaction on the line graph. Its entropy cost is
-computed by conditioning on the interacting pair, and two swaps
-control the ranks in the new distribution.
+The Steger--Wormald sampler for labelled regular graphs has a sharp
+threshold for uniform relative error at degree $c_*\sqrt n$, where
+$c_*=0.9548175\ldots$. Above this threshold by a fixed factor some
+output probabilities exceed their uniform values by a factor exponential
+in the degree for $d\le n/2$. When $d\sim c_*\sqrt n$ and
+$d-c_*\sqrt n-c_*^2\log d\to\infty$, the largest probability
+ratio tends to infinity. For $d=o(n^{2/3})$ one run succeeds with probability
+tending to one and the output law converges to uniform in total variation.
+We determine the exponential rate of the largest probability ratio
+at $d\sim c\sqrt n$ and show that its logarithm is asymptotic to
+$2d^3/n$ for $\sqrt n\ll d=o(n)$. A change of measure by the incident pairs in an edge order
+gives the lower bound. We control the smooth part of the likelihood
+from above by truncated exponential moments of quadratic forms.
+Almost blocked orders concentrate their remaining points in a vertex
+neighbourhood, and a clique realizes the resulting extremal rate.
 \end{abstract}
 \maketitle
 
-\section{Result}
+\section{Questions and answers}
 
-Let $\calR(n,d)$ be the set of simple $d$-regular graphs on
-$[n]$, and write $N=|\calR(n,d)|$. Assume $1\le d<n$ and
-$nd$ even. The algorithm of Steger and Wormald \cite{SW} starts
-with $d$ points in each vertex group. At each step it pairs
-a uniform unordered pair among those unmatched points in
-distinct groups not already joined. If all points are paired,
-output the graph. Otherwise start another independent run.
-Let $A(G)$ be the probability of producing $G$ in a single
-run, counting a failed run as no output, and
-$s=\sum_{G\in\calR(n,d)}A(G)$. The output law is $A/s$.
+Write $\calR(n,d)$ for the family of simple $d$-regular graphs on
+$[n]$, $N=|\calR(n,d)|$ and $U$ for its uniform law.
+Assume $1\le d<n$ and $nd$ even.
+The sampler of Steger and Wormald \cite{SW} gives each vertex $d$
+points. At a step it chooses a uniform unordered pair of unused
+points whose vertices are distinct and not yet adjacent. It joins
+their vertices and marks both points used. A run fails if no such
+pair exists while points remain. Independent runs continue up to
+the first success. In particular the probability of choosing an
+eligible vertex pair is proportional to the product of its remaining
+point counts.
 
-\begin{result}
-For $d=O(n^{2/3})$, uniformly over $G\in\calR(n,d)$,
+Let $A(G)$ be the probability that a single run produces $G$,
+$s=\sum_G A(G)$ its success probability, and $P=A/s$ the output law.
+There are two natural ways to ask how well $P$ approximates $U$.
+The largest absolute error over events is $\TV(P,U)$.
+The largest relative error over nonempty events is
+$\max_G|NP(G)-1|$. These criteria lead to different answers even
+at degrees proportional to $\sqrt n$.
+
+\smallskip
+\noindent\textit{Does the sampler lose approximate uniformity for
+$d\gg\sqrt n$, as predicted in \cite[p.~396]{SW}?}
+For simulation of events measured by absolute error, the answer is no.
+
+\begin{bulk}
+For $d=O(n^{2/3})$, uniformly in $G\in\calR(n,d)$,
 \begin{equation}\label{eq:main}
- N A(G)\ge\exp\{-O(d^3/n^2)-o(1)\}.
+ NA(G)\ \ge\ \exp\{-O(d^3/n^2)-o(1)\}.
 \end{equation}
-Consequently $s$ stays bounded away from zero in this range.
-For $d=o(n^{2/3})$,
+Consequently $\liminf s>0$ in this range. If $d=o(n^{2/3})$ then
+$s\to1$ and $\TV(P,U)\to0$.
+\end{bulk}
+
+\noindent\textit{Can individual graph probabilities remain uniformly
+close past $n^{1/3}$, as asked in \cite[\S9]{KV}?}
+Yes. To specify the threshold let
 \[
- s\longrightarrow1,\qquad \TV(A/s,\mathrm{Unif}(\calR(n,d)))
- \longrightarrow0 .
+ Z(z)=\sum_{j\ge0}\frac{z^j}{(j!)^2},\qquad
+ \mu(z)=\frac{z Z'(z)}{Z(z)} .
 \]
-\end{result}
-
-For example, take $d=2\lfloor n^{3/5}/2\rfloor$. This is above
-the square-root scale and below $n/2$, and directly contradicts
-the prediction on the last page of \cite{SW} under the total
-variation criterion of their Theorem~2.2. The lower estimate
-does not assert a matching upper estimate at every graph.
-It leaves the total variation question at degrees of order
-$n^{2/3}$ and larger unresolved.
-
-Kim and Vu \cite[Theorem 2.2]{KV} proved a two-sided pointwise
-estimate for $d\le n^{1/3-\epsilon}$. Bayati, Kim and Saberi
-\cite[Theorem 2 and Section 4.1]{BKS} obtained total variation
-convergence for $d=O(n^{1/2-\epsilon})$, for fixed $\epsilon>0$.
-Their sampling weights are constant across suitable pairs in
-the regular case. In a preprint, Kryven, Versendaal and de Vries
-\cite[Definition 2.2 and Theorem 2.3]{KVV} give a pointwise
-estimate for general degree sequences. With no forbidden edges,
-their hypothesis in the regular case reads
-$d^2=O(\sqrt{nd}/\log^2(nd))$.
-
-We use the path probability comparison of
-\cite{SW}, the lower-bound approach and residual degree centering
-of \cite{BKS}, and the enumeration formula of Liebenau and
-Wormald \cite{LW}. The path comparison at the mean number of
-forbidden pairs gives a deficit of $d^2/(12n)$ in log probability.
-We recover this amount by averaging over orders using a different
-density. The change of density is used only in the proof.
-
-\section{The path likelihood}
-
-The case $d=1$ is uniform by symmetry, with no failures.
-Take $d\ge2$, fix $G$, and write
-\[
- m=nd/2,\qquad l=d-1,\qquad W=ml,\qquad a=l/m,\qquad x=d/n.
-\]
-Here $W$ counts unordered adjacent pairs of edges of $G$.
-Two edges are adjacent when they share a vertex. Denote the
-corresponding line graph by $J$, of degree $2l$ on $m$ vertices.
-Use independent uniform marks $U_e\in[0,1]$ on the edges of $G$
-and insert edges in decreasing order of marks. At $t$ edges
-remaining, $1\le t\le m$, let $X_e$ indicate membership among
-the $t$ smallest marks and put $p=t/m$, $Y_e=X_e-p$. We usually
-suppress the dependence on $t$. Let
-$D_v=\sum_{e\ni v}X_e$ be the remaining degree. The number of
-unsuitable pairs among $B_t=\binom{2t}2$ pairs is
-\[
- \Delta_t=\sum_v\binom{D_v}{2}+
-           \sum_{g=uv\in E(G)}(1-X_g)D_u D_v .
-\]
-Since the order completes $G$, $\Delta_t<B_t$. Under the
-independent marks, with expectation denoted by $\E_0$,
-\begin{equation}\label{eq:z}
- B_t z_t:=\E_0\Delta_t=
-   \frac{l t(t-1)}{m-1}+
-   \frac{l^2 t(t-1)(m-t)}{(m-1)(m-2)} .
-\end{equation}
-For the first term, each adjacent pair has both members remaining
-with probability $(t)_2/(m)_2$, using falling factorials.
-For the second there are $ml^2$ choices of a middle edge $g$
-and one other edge at each end. The other edges are distinct
-by simplicity. The prescribed pattern has probability
-$(t)_2(m-t)/(m)_3$.
-
-In the unrestricted pairing model the probability of simplicity is
-$P_*=N(d!)^n/(2m-1)!!$. For any prescribed order of $G$ the
-product of the numerator factors in the transition probabilities
-equals $(d!)^n$. Comparing denominators with those for unrestricted
-pairing gives \cite[(1.5)]{SW}
-\begin{equation}\label{eq:ratio}
- N A(G)=P_*\E_0\exp(\Xi),\qquad
- \Xi=\sum_{t=1}^m-\log(1-\Delta_t/B_t).
+There is a unique positive root $z_*$ of $3\mu(z)=2\log Z(z)$.
+Put
+\begin{equation}\label{eq:critical}
+ c_*=\frac{z_*}{2\mu(z_*)^{3/2}}=0.9548175\ldots .
 \end{equation}
 
-\begin{lemma}\label{lem:tangent}
-If $u,z<1$ then
-$-\log(1-u)\ge-\log(1-z)+(u-z)/(1-z)$.
-\end{lemma}
-\begin{proof}
-Use $\log v\le v-1$ at $v=(1-u)/(1-z)$.
-\end{proof}
+\begin{threshold}
+If $\limsup d/\sqrt n<c_*$ then $\max_G|NA(G)-1|\to0$ and
+$\max_G|NP(G)-1|\to0$.
+If $\liminf d/\sqrt n>c_*$ and $d\le n/2$ then some
+$d$-vertex-connected $G$ satisfies $NP(G)\ge NA(G)\ge\exp(\Omega(d))$.
+If $d/\sqrt n\to c_*$ and $d-c_*\sqrt n-c_*^2\log d\to+\infty$,
+some $d$-vertex-connected $G$ satisfies $NA(G)\to\infty$.
+\end{threshold}
 
-\begin{lemma}\label{lem:logAverage}
-For positive $v_i$ and nonnegative weights $r_i$ of sum one on
-a finite set, $\sum r_i\log v_i\le\log\sum r_i v_i$.
-\end{lemma}
-\begin{proof}
-With $M=\sum r_i v_i$ apply $\log(v_i/M)\le v_i/M-1$ and sum.
-\end{proof}
-
-For any strictly positive continuous density $w$ on the mark
-cube with expectation one under the uniform law, write $\E_w$
-for the tilted expectation. Applying Lemmas~\ref{lem:tangent}
-and~\ref{lem:logAverage} to \eqref{eq:ratio}, the latter with
-$v=\exp(\Xi)/w$, yields
+For $\theta>0$ define
 \begin{align}
- \log(N A(G))&\ge H+\E_w F-\E_w\log w,\label{eq:lower}\\
- H&=\log P_*-\sum_t\log(1-z_t),\notag\\
- F&=\sum_t\frac{\Delta_t-\E_0\Delta_t}{B_t(1-z_t)}.\notag
+ \Phi(\theta)&=3\log\theta-3+2\log2+
+       \frac{2}{\theta}\inf_{z>0}\{\log Z(z)-\theta\log z\},\label{eq:phi}\\
+ J(c)&=\sup_{\theta>0}\frac{\theta}{2}
+                   \bigl(2\log c+\Phi(\theta)\bigr) .\label{eq:J}
 \end{align}
-For the integral version one can integrate the same scalar
-inequality, or pass from finite sums by approximation.
-Ties occur on a null set.
+In particular $J(c)=0$ for $0<c\le c_*$ and $J(c)>0$ for $c>c_*$.
+
+\begin{extreme}
+For $D=A$ or $P$, let $M_D=\max_G ND(G)$. Then
+\[
+ \frac{\log M_D}{d}\longrightarrow J(c)
+       \quad\text{if }d/\sqrt n\to c\in(0,\infty),\qquad
+ \log M_D\sim \frac{2d^3}{n}
+       \quad\text{if }\sqrt n\ll d=o(n).
+\]
+Here and below $a\ll b$ means $a/b\to0$.
+In both formulas one may replace $M_D$ by $ND(G)$ for any target
+containing a clique of order $d$.
+\end{extreme}
+
+For example at $d=2\lfloor n^{3/5}/2\rfloor$ the largest absolute
+error tends to zero while the largest probability ratio is
+$\exp((2+o(1))n^{4/5})$. At $d\sim\sqrt n$ the same contrast holds
+with an exponent proportional to $\sqrt n$.
+
+\subsection*{Earlier work}
+Steger and Wormald \cite[Theorems 2.1--2.3]{SW} distinguished
+individual graph probabilities, probabilities of events and
+one-run success. Their prediction holds for relative error.
+Wormald \cite[\S5]{W} discussed possible failure of close probability
+ratios past $n^{1/3}$. His Conjecture~5.1 concerns a positive lower
+bound for success for \emph{every} $d\le n/2$. The bound
+\eqref{eq:main} covers part of that range.
+
+Kim and Vu \cite[Theorem 4 and Corollary 5]{KV04} obtained a
+one-sided comparison yielding total variation convergence for
+$d=o(n^{1/3}/\log^2 n)$. Their two-sided pointwise theorem
+\cite[Theorem 2.2]{KV} holds up to $n^{1/3-\epsilon}$ for each
+fixed $\epsilon>0$. They also asked in \cite[\S9]{KV} about bounded
+probability ratios outside an exceptional set of vanishing measure.
+The total variation bound gives ratios $1+o(1)$ outside such a set
+for $d=o(n^{2/3})$.
+
+Bayati, Kim and Saberi \cite[Theorem 2 and \S4.1]{BKS} proved
+total variation convergence for $d=O(n^{1/2-\epsilon})$ by
+controlling one side of the likelihood. Their edge correction is
+constant on eligible pairs in the regular case. The pointwise
+result of Kryven, Versendaal and de Vries
+\cite[Definition 2.2 and Theorem 2.3]{KVV} for general degree
+sequences specializes here to
+$d^2=O(\sqrt{nd}/\log^2(nd))$ without forbidden edges.
+
+The project manuscripts \cite{NS} give a total variation
+argument for $d=o(n^{2/3})$ and a pointwise argument for
+$d=o(\sqrt{n/\log n})$. Locating the threshold requires
+matching upper and lower estimates on the exceptional orders.
+
+\subsection*{Where the scales come from}
+Fix a target $G$ and average the probability of forming it over
+all orders of its edges. Replacing the number of inadmissible pairs
+at each step by its mean leaves a logarithmic deficit of $d^2/(12n)$.
+Tilting the order by a sum over incident edge pairs recovers
+this deficit up to $O(d^3/n^2)+o(1)$, uniformly in the target.
+This proves the total variation assertion in
+Section~\ref{sec:pairs}. For an upper bound we separate the
+singularity from the rest of the likelihood. The same pair
+tilt accounts for the smooth part at $d=O(\sqrt n)$.
+To bound the remainder we compare a single live set with
+independent Bernoulli variables and estimate a quadratic
+exponential moment on the event of typical local degrees.
+
+The singular part has a different origin. At a step where almost
+all pairs are inadmissible, almost every remaining point lies in
+one closed vertex neighbourhood. We compare the cost of forcing
+the last $q$ edges into such a configuration with the gain from
+completing it. There is a further gain \emph{before} the final $q$
+steps. Its sharp logarithmic contribution is
+\[
+ q\int_1^\infty-\log(1-y^{-2})\,\dd y=2q\log2 .
+\]
+Summing over residual degrees introduces the weights $(j!)^{-2}$
+in $Z$. One factorial comes from counting simple configurations
+and the other from the transition probabilities. Optimizing over
+$\theta=2q/d$ yields \eqref{eq:phi}.
+
+\section{Likelihood of a target graph}\label{sec:likelihood}
+
+The case $d=1$ is exact by symmetry. Take $d\ge2$ and set
+\[
+ m=nd/2,\quad \ell=d-1,\quad W=m\ell,\quad a=\ell/m,\quad x=d/n,\]
+\[ L_k=1+\log(m/k),\quad L=L_1,\quad \lambda=1+\log(1/x).
+\]
+We use natural logarithms. Write $(u)_r=u(u-1)\cdots(u-r+1)$.
+A \emph{site} is an edge of $G$. An order $\pi$ assigns the ranks
+$1,\dots,m$ bijectively to the sites. Insert edges in decreasing
+rank order. Just before the step with $t$ edges remaining, the
+live set is $S_t=\{i:\pi(i)\le t\}$. Write $X_i(t)=\one_{i\in S_t}$,
+$p=t/m$, $Y_i(t)=X_i(t)-p$ and $D_v(t)=\sum_{i\ni v}X_i(t)$.
+We suppress $t$ where possible. Among the $B_t=\binom{2t}2$
+point pairs the number inadmissible is
+\begin{equation}\label{eq:delta}
+ \Delta_t=\sum_v\binom{D_v}2+
+             \sum_{g=uv\in E(G)}(1-X_g)D_u D_v,\qquad
+ v_t=\Delta_t/B_t .
+\end{equation}
+Each live edge supplies at least one admissible pair, so
+$B_t-\Delta_t\ge t$.
+
+Denote expectation for a uniform order by $\E_0$, set
+$f(v)=-\log(1-v)$ and put
+\[
+ \Xi=\sum_{t=1}^m f(v_t),\qquad
+ P_*=\frac{N(d!)^n}{(2m-1)!!}.
+\]
+Here $P_*$ is the probability of simplicity for a uniform pairing
+of the $nd$ points. The path comparison of \cite[(1.5)]{SW} gives
+\begin{equation}\label{eq:ratio}
+ NA(G)=P_*\E_0\ee^\Xi .
+\end{equation}
+Indeed the transition probability of a specified edge $uv$ is
+$D_uD_v/(B_t-\Delta_t)$. Over the order the numerators multiply to
+$(d!)^n$, and $\prod_t B_t=m!(2m-1)!!$.
+
+\subsection*{Pairs and triples}
+Write $i\sim j$ when the two distinct sites meet.
+There are $W$ unordered adjacent pairs. Order the ends of
+each edge $g=uv$ arbitrarily and form the triples $(i,g,j)$
+where $i\ne g$ meets $u$ and $j\ne g$ meets $v$.
+All sites of a triple are distinct. There are $m\ell^2$ triples.
+Equation \eqref{eq:delta} is the sum of $X_iX_j$ over adjacent
+pairs plus the sum of $(1-X_g)X_iX_j$ over triples. Equivalently
+it is the difference of a positive pair sum and a triple sum.
+The positive sum uses adjacent pairs and the two outer sites of
+each triple. A pair has multiplicity at most four in this sum.
+For disjoint edges the possible middle edges join their endpoints,
+and for incident edges there is at most one possible middle edge.
+
+Let $H$ join two distinct sites if an endpoint of one is equal
+or adjacent to an endpoint of the other. The positive pair sum
+is supported on its edges.
+Each site is in $2\ell$ adjacent pairs, is an outer site in
+$2\ell^2$ triples and a middle site in $\ell^2$ triples. In
+particular the maximum degree of $H$ is $O(d^2)$, and
+\begin{equation}\label{eq:degree}
+ v_t\le \min(1,C d^2/t),\qquad \sum_t v_t\le C d^2\lambda .
+\end{equation}
+Here and later $C$ denotes a positive constant which may change
+between occurrences.
+
+Each adjacent pair is live with probability $(t)_2/(m)_2$.
+The probability that just the outer sites of a triple are live
+is $(t)_2(m-t)/(m)_3$. Thus $z_t=\E_0 v_t$ is independent of $G$
+and satisfies
+\begin{equation}\label{eq:z}
+ B_t z_t=\frac{\ell t(t-1)}{m-1}
+       +\frac{\ell^2 t(t-1)(m-t)}{(m-1)(m-2)} .
+\end{equation}
+Put $P_t=\sum_{i\sim j}Y_iY_j$ with unordered pairs,
+$Q_t=\sum Y_iY_j$ over triples and $C_t=\sum Y_iY_gY_j$ over
+triples. For $\bar V=V-\E_0V$ we have
+\begin{equation}\label{eq:central}
+ \bar\Delta_t=(1-2\ell p)\bar P_t+(1-p)\bar Q_t-\bar C_t .
+\end{equation}
+Expand $(1-p-Y_g)(p+Y_i)(p+Y_j)$. The linear terms vanish
+on summing, by equal incidences and $\sum_i Y_i=0$.
+Every adjacent pair occurs $2\ell$ times as middle and outer
+sites, giving the coefficient $-2\ell p$.
 
 \subsection*{The deterministic deficit}
-
-Put $I(u)=\int_0^1-\log(1-uy)\,\dd y
-=1+(1-u)\log(1-u)/u$ and $\lambda=d/(n-1)$.
-With $M=\binom n2$, the regular enumeration of \cite[p.~2]{LW}
-and Stirling's formula give
-\[
- N=(1+o(1))\,\ee^{1/4}\binom{n-1}d^n
-       \frac{\binom M m}{\binom{2M}{2m}}
-  =(1+o(1))\sqrt2\,\ee^{1/4}
-      \binom{n-1}d^n\lambda^m(1-\lambda)^{M-m}.
-\]
-This includes bounded $d$ since $m\to\infty$.
-The trapezoidal rule on $[0,d]$ applied to $\log(1-y/(n-1))$
-has error $O(d/n^2)$. Thus
-\[
- n\log(n-1)_d=2m\log(n-1)-2mI(\lambda)
-                   -\tfrac n2\log(1-\lambda)+O(d/n).
-\]
-Use $\log((2m-1)!!)=m\log(2m)-m+\tfrac12\log2+O(1/m)$
-to obtain
-\[
- \log P_*=\tfrac14+m\log(1-1/n)-mI(\lambda)
-       -\tfrac n2\log(1-\lambda)+o(1)
-    =\tfrac14-mI(x)+O(d^3/n^2)+o(1).
-\]
-In the last step the two logarithms together contribute
-$d^2/(4n)+O(d^3/n^2+d/n)$, cancelled by
-$m(I(\lambda)-I(x))=d^2/(4n)+O(d^3/n^2+d/n)$
-using $I'(x)=1/2+O(x)$.
-
-By \eqref{eq:z}, $z_t=O(x)$ and, for $y=1-t/m$,
-\[
- z_t=\frac{l+l^2y}{nd}+O(x/t)
-     =xy+\frac{1-2y}{n}-\frac{1-y}{nd}+O(x/t).
-\]
-The cumulative first error is $O(x\log m)=o(1)$.
-Expanding about $xy$ leaves quadratic error $O(m/n^2)=o(1)$.
-Replacing the sums by integrals costs $O(x+1/n)$ by the bounded
-derivatives of the summands. Hence
-\begin{align*}
- \sum_t-\log(1-z_t)
- &=m I(x)+\frac d2\int_0^1\frac{1-2y}{1-xy}\,\dd y
-    -\frac12\int_0^1\frac{1-y}{1-xy}\,\dd y+o(1)\\
- &=m I(x)-\frac{d^2}{12n}-\frac14+O(d^3/n^2)+o(1),\\
- H&=-\frac{d^2}{12n}+O(d^3/n^2)+o(1).
-\end{align*}
-The first integral uses $\int_0^1 y(1-2y)\,\dd y=-1/6$.
-
-\subsection*{The centred fluctuations}
-
-Write $P_t=\sum_{\{e,f\}\in E(J)}Y_eY_f$. For each edge
-$g=uv$ choose an order of its ends and form triples $(e,g,f)$
-by taking $e\ne g$ at $u$ and $f\ne g$ at $v$.
-Let $Q_t=\sum Y_eY_f$ and $C_t=\sum Y_eY_gY_f$ over these
-$ml^2$ triples. For any statistic $Z$ write
-$\bar Z=Z-\E_0 Z$.
-
-\begin{lemma}\label{lem:expansion}
-For scalars $p,z,u,v$,
-\[
- (1-p-z)(p+u)(p+v)=(1-p)p^2+
- ((1-p)p(u+v)-zp^2)+(1-p)uv-pz(u+v)-zuv .
-\]
-\end{lemma}
-\begin{proof}
-Expand the factors and group by degree in $u,v,z$.
-\end{proof}
-
-The loop count has centred part $\bar P_t$. Apply
-Lemma~\ref{lem:expansion} with $z=Y_g,u=Y_e,v=Y_f$.
-The linear terms sum to zero since $\sum_e Y_e=0$ and all
-edges occur equally often as middle and equally often as one
-of the other two edges. The term in $z(u+v)$ sums to $2l P_t$
-before multiplication by $-p$, by choosing the middle edge of
-an adjacent pair and the opposite outer edge. Therefore
-\begin{equation}\label{eq:central}
- \bar\Delta_t=(1-2lp)\bar P_t+(1-p)\bar Q_t-\bar C_t .
+For $2\le d\le n/2$ we need
+\begin{equation}\label{eq:deficit}
+ \log P_*+\sum_t f(z_t)=
+ -\frac{d^2}{12n}+O(d^3/n^2+xL)+o(1).
 \end{equation}
-The term $-2lp\,\bar P_t/B_t$ has leading coefficient
-$-a/t$ on $\bar P_t$. This suggests the interaction used below.
-
-\section{A change of density for edge marks}
-
-On $[0,1]^2$ use the centred kernel
+Set $\rho=d/(n-1)$ and $M=\binom n2$. The regular enumeration
+formula of Liebenau and Wormald \cite[p.~2]{LW} gives
 \[
- K_0(u,v)=\int_0^1
-  (\one_{u\le p}-p)(\one_{v\le p}-p)\,\frac{\dd p}{p}
-  =-\log\max(u,v)+u+v-\tfrac32 .
+ N/N_0\to1,\qquad
+ N_0=\ee^{1/4}\binom{n-1}d^n\frac{\binom M m}{\binom{2M}{2m}} .
 \]
-Values at a null set may be ignored. It has zero integral in
-each coordinate. Moreover
-\begin{align}
- h(p)&=\int_0^p\!\int_0^p K_0(u,v)\,\dd u\,\dd v
-       =p^2(p-1-\log p),\label{eq:h}\\
- \|K_0\|_2^2&=\int_0^1 h(p)\frac{\dd p}{p}=\frac1{12}.
- \label{eq:norm}
-\end{align}
-For the second identity integrate the defining representation
-against $K_0$. This exchange is justified, for instance, by
-Cauchy--Schwarz since the product of the two centred indicators
-has $L^2$ norm $p(1-p)$.
+This applies throughout the stated range, including bounded $d$
+and $d\asymp\sqrt n$. Write $P_0=N_0(d!)^n/(2m-1)!!$.
 
-Replace the maximum inside the logarithm by
-$\max(u,v,n^{-10})$. Subtract each one-coordinate marginal
-and add the grand mean to obtain a symmetric continuous kernel
-$K$ with zero marginal integrals. Then
-\begin{equation}\label{eq:kernel}
- \|K-K_0\|_2=O(n^{-10}),\qquad
- \sup_u\|K(u,\cdot)\|_2=O(1),\qquad \|K\|_\infty\le B=C\log n .
-\end{equation}
-The first bound follows by scaling the square of side $n^{-10}$,
-and the second from the square integrability of $\log v$.
-Let
+The cancellation can be seen on a common grid. In $P_0$,
+the factors from the ratio of the last two binomial coefficients
+and the pairing count reduce to
+$\prod_{j=0}^{m-1}(n(n-1)-2j-1)^{-1}$.
+Let $S=\sum_{j=0}^{m-1} f(2j/(n(n-1)))$. Combining these even
+grid points with the odd ones from $P_0$ gives
 \[
- V=\sum_{\{e,f\}\in E(J)}K(U_e,U_f),\quad
- \psi(b)=\log\E_0\exp(-bV),\quad
- w_b=\exp(-bV-\psi(b)),\qquad 0\le b\le a .
+ \log P_0+S=\tfrac14+m\log(1-1/n)
+    +\sum_{i=0}^{d-1}\sum_{r=0}^{n-1}
+       \bigl[f(u_i+h_r)-f(u_i)\bigr],
+ \qquad u_i=\frac{i}{n-1},\quad h_r=\frac{r}{n(n-1)} .
 \]
-Write $\E_b$ for expectation under this density, and $w=w_a$.
-All bounds below are uniform in $G$ and $b$.
-We have $a\le 2/n$ and $adB=o(1)$.
-Given the other marks, the conditional density of any bounded
-number of marks relative to independent uniforms is between
-$1/2$ and $2$ for large $n$. Indeed only $O(d)$ interaction
-terms can vary, and the logarithmic oscillation is $O(adB)$.
-The same bounds hold on conditioning on just some of the
-remaining marks by averaging.
+Since $u_i+h_r\le\rho\le3/4$, each difference is between
+$h_r(1+u_i)$ and $h_r(1+u_i+1/(n-1)+4\rho^2)$.
+This follows by bounding $f'$ at the endpoints.
+The sum of the lower bounds is $d/2+(d-1)\rho/4$.
+Use $-n\rho/2\le m\log(1-1/n)\le-d/2$ to get
+\begin{equation}\label{eq:simplicity}
+ \left|\log P_0+S-\tfrac14-\tfrac{d\rho}4\right|
+       \le 2\rho+2d\rho^2 .
+\end{equation}
+In particular $\log P_*=-O(1+d^2)$ since $S\le4m\rho$.
 
-\subsection*{Local second moments}
-
-Let $R_j$ be the supremum of
-$\|\sum_{e\in S}g_e(U_e)\|_{L^2(w_b)}$ over sets of at most
-$j$ sites and functions with zero Lebesgue mean and Lebesgue
-$L^2$ norm at most one. This is finite by the density bound.
-
-\begin{lemma}\label{lem:absorb}
-If $R^2\le C L+C L a R^2$ and $C L a\le1/2$ then
-$R^2\le 2C L$.
-\end{lemma}
-\begin{proof}
-Move the final term to the left and bound its coefficient.
-\end{proof}
-
-For the neighbours of a site $e$ put
-$H_e(u)=\sum_{f\sim e}K(u,U_f)$. The conditional mean of
-$g_e(U_e)$ given all other marks is
+For $y=1-t/m$ put $w=\rho y$ and $v=(\ell+\ell^2 y)/(2m)$.
+Then $S=\sum_t f(w)$, $v\le\rho$ and $z_t\le\ell d/(2(m-1))\le\rho$
+by \eqref{eq:z}. That formula gives
+$1-1/t\le z_t/v\le m^2/((m-1)(m-2))\le1+8/m$.
+In particular $|f(z_t)-f(v)|\le32\rho/t$.
+The identity
 \[
- \frac{\int g_e(u)(\exp(-bH_e(u))-1)\,\dd u}
- {\int\exp(-bH_e(u))\,\dd u}.
+ v-w=\frac1n\left(1-w-2y-\frac{1-y}d\right)
 \]
-Its norm in $L^2(w_b)$ is $O(b R_{2d})$ by
-Cauchy--Schwarz, $b|H_e|\le 2adB$, and
-$\E_b H_e(u)^2\le C R_{2d}^2$ by \eqref{eq:kernel}.
-Expanding the second moment of a sum and conditioning each
-off-diagonal row at $e$ gives
+implies $|v-w|\le3/n$. Replacing $f(v)-f(w)$ by
+$(v-w)/(1-w)$ costs at most $16(v-w)^2$. Moreover,
 \[
- R_j^2\le Cj+Cj b R_{2d}R_j .
+ \left|\frac{v-w}{1-w}
+    -\frac1n\left(1-2y-\frac{1-y}d-2\rho y^2\right)\right|
+ \le \frac{8\rho^2+4\rho/d}n .
 \]
-Lemma~\ref{lem:absorb} and the quadratic inequality give
-\begin{equation}\label{eq:R}
- R_{2d}=O(\sqrt d),\qquad R_m/m=O(m^{-1/2}+a\sqrt d).
+The sum of the polynomial terms is
+$-1/4-d\rho/3+\bigl(1-1/(2d)+\rho(1-1/(3m))\bigr)/n$.
+Using $|d\rho-d^2/n|\le\rho$ and \eqref{eq:simplicity} yields
+\begin{equation}\label{eq:grid}
+ \left|\log P_0+\sum_t f(z_t)+\frac{d^2}{12n}\right|
+   \le 200\rho\left(1+\sum_{t=1}^m\frac1t\right)+10d\rho^2 .
 \end{equation}
-In particular, if $N_p$ counts marks at most $p$,
-\begin{equation}\label{eq:threshold}
- \E_b|N_p/m-p|\le C(m^{-1/2}+a\sqrt d)=:D_0 .
-\end{equation}
+This proves \eqref{eq:deficit}.
 
-\subsection*{Cost of the tilt}
-Fix a bounded set $S$ of marked sites. With their values denoted
-by $u$, let $H_S(u)$ be the sum of all kernel terms meeting $S$.
-Under the marginal law of the outside variables, uniformly in $u$,
-\begin{equation}\label{eq:local}
- \E_b H_S(u)^2\le C(d+B^2)=:C D_1.
-\end{equation}
-Indeed each outside sum incident to one fixed value has norm
-$O(\sqrt d)$ by \eqref{eq:R} and \eqref{eq:kernel}, while the
-bounded number of internal terms cost $O(B)$ each.
-The conditional density $w_S(u)$ given the outside variables
-is proportional to $\exp(-b H_S(u))$. Since the uniform integral
-of $H_S$ over $u$ vanishes, Taylor's formula gives
-\begin{equation}\label{eq:localdensity}
- w_S(u)=1-bH_S(u)+E_S(u),\qquad
- \sup_u \E_b|E_S(u)|\le C b^2 D_1 .
-\end{equation}
-In detail the conditional normalizer differs from one by at most
-$C b^2\int H_S^2$ and stays bounded away from zero. The pointwise
-error costs at most $Cb^2(H_S(u)^2+\int H_S^2)$.
-In particular the unconditional marginal density on $S$ differs
-from one by $O(b\sqrt{D_1})$ uniformly.
+\section{Tilting by incident pairs}\label{sec:pairs}
 
-For a line-graph edge $\{e,f\}$ condition on the outside of
-$S=\{e,f\}$ and integrate $K(u_e,u_f)$ against
-\eqref{eq:localdensity}. By centering only the internal
-interaction contributes at first order. Hence
-\[
- \E_b K(U_e,U_f)=-b\|K\|_2^2+O(b^2D_1).
-\]
-This uses the bounded $L^1$ norm in \eqref{eq:kernel} for the
-error. Since $\psi'(b)=-\E_b V$, integration gives
-\begin{equation}\label{eq:entropy}
- \E_a\log w=a\psi'(a)-\psi(a)
- =\tfrac12 W a^2\|K\|_2^2+O(W a^3 D_1)
- =\frac{W a^2}{24}+O(d^3/n^2)+o(1).
-\end{equation}
-Here $W a^3 B^2=O(d^2\log^2 n/n^2)=o(1)$.
-
-\section{Two swaps for the ranks}
-
-We estimate $\E_a F$ using \eqref{eq:central}. Here all rank
-indicators refer to the full set of $m$ marks. The local expansion
-\eqref{eq:localdensity} remains useful even though changing one
-mark can change the rank of another.
+Write $T_t=\sum_{s>t}1/s$, with sums ending at $m$,
+and $T=T_0$. We first record the cancellation used when two
+disjoint pairs of ranks are exchanged. For permutations
+$\sigma,\tau$ of a finite set and a function $w$ write
+$\delta w=w-w\circ\sigma-w\circ\tau+w\circ\sigma\circ\tau$.
 
 \begin{lemma}\label{lem:difference}
-Let $\sigma,\tau$ be permutations of a finite set, and suppose
-$F\circ\sigma=F\circ\tau=-F$. For any weights $w$,
+On a finite set let $\sigma,\tau$ be permutations and suppose
+$B\circ\sigma=B\circ\tau=-B$. For any weights $w$,
+$\sum B\,\delta w=4\sum B w$.
+\end{lemma}
+\begin{proof}
+Reindex the sums by the permutations and their composition.
+\end{proof}
+
+\subsection*{The pair kernel}
+The covariance for the live indicators of a uniform rank at
+times $s,t$ is $K_{st}=\min(s,t)/m-st/m^2$.
+Write $h_t=\sum_{s=1}^m K_{st}^2/s$.
+
+\begin{lemma}\label{lem:kernel}
+For $m\ge1$,
 \[
- 4\sum F w=\sum F\bigl(w-w\circ\sigma-w\circ\tau
-                                      +w\circ\sigma\circ\tau\bigr).
+ \sum_{t=1}^m\frac{h_t}{t}=\frac{1-m^{-2}}{12}.
 \]
 \end{lemma}
 \begin{proof}
-Change variables in each of the last three sums.
+For $s\le t$ the summand $K_{st}^2/(st)$ equals
+$(s/t)(1-t/m)^2/m^2$. Sum twice over $s<t$ and once over
+$s=t$. The result is $\sum_{t=1}^m t(1-t/m)^2/m^2$,
+which gives the formula by summing powers.
 \end{proof}
+The same split gives $h_t\le p^2(1+T_t)$ by bounding the
+part $s\le t$ by $p^2$ and the rest by $p^2 T_t$. Thus
+$\sum_t h_t/t^2\le2/m$, since $\sum_{t=1}^m T_t\le m$.
 
-\begin{lemma}\label{lem:cross}
-The alternating difference of
-$k_{11}+u+v+w$, $k_{21}+v+w$, $k_{12}+u+w$ and $k_{22}+w$
-is $k_{11}-k_{12}-k_{21}+k_{22}$.
-\end{lemma}
-\begin{proof}
-Subtract the middle terms and cancel.
-\end{proof}
-
-Set $T=\lceil C_0\log n\rceil$ with a sufficiently large absolute
-constant. We first work at $t\ge T$. For distinct $e,f$, and
-$Z=1$ or $Z=Y_g$ with $g$ distinct from $e,f$, use
-\begin{equation}\label{eq:aux}
- Y_eY_f Z=\frac1{m^2}\sum_{h,j}(X_e-X_h)(X_f-X_j)Z .
-\end{equation}
-This is exact since the empirical average of $X$ is $p$.
-The cases where $e,h,f,j$ and the possible $g$ are not all
-distinct have proportion $O(1/m)$.
-
-For each fixed set $S$ of at most five sites, except on an
-outside event of probability at most $n^{-20}$, the $t$th mark
-among the outside sites is at most $4p$ whenever $4p<1$.
-Indeed expose the outside sites successively. The conditional
-probability of falling in $[0,4p]$ is at least $2p$ by the
-density bound. Thus the count dominates a binomial variable
-with $m-|S|$ trials and success probability $2p$, by coupling
-the conditional indicators to independent uniforms. Its lower
-tail below $t$ costs $\exp(-\Omega(t))$ by the Chernoff bound.
-Call the outside good also when $4p\ge1$. On good outsides,
-membership in the first $t$ requires the given mark to be
-at most $4p$. Hence the terms with coincidences in
-\eqref{eq:aux} cost $O(p/m)$ in expectation, since at least
-one mark among the tested sites must be selected. The same
-estimates hold under $\E_0$.
-
-For distinct sites let $S$ consist of the displayed indices,
-let $\sigma$ exchange $U_e,U_h$, and let $\tau$ exchange
-$U_f,U_j$. The test
-$L=(X_e-X_h)(X_f-X_j)Z$ changes sign under each exchange
-because the multiset of marks stays fixed. Its support on
-good outsides has volume $O(p^2)$ in the uniform measure on
-$S$. In fact at least one mark from each of the disjoint pairs
-must be at most $4p$. Apply \eqref{eq:localdensity} conditionally,
-with $b=a$. The constant term integrates to zero. The error
-term averaged over good outsides costs $O(a^2 D_1 p^2)$, by
-integrating the uniform expectation bound over the indicated
-region of volume $O(p^2)$. On the exceptional outside event
-the density, constant and linear terms are uniformly bounded,
-so the extra cost is $O(n^{-20})$.
-
-In the linear term only kernel edges of $J$ joining the two
-pairs can contribute. Indeed apply Lemma~\ref{lem:difference}
-on the orbit under the two swaps, or change variables in the
-uniform integral. Lemma~\ref{lem:cross} gives the cancellation
-of the terms depending on at most one pair. The possible mark
-at $g$ is unchanged by both swaps. Each surviving interaction
-is bounded by $B$, and its integral against $L$ on good outsides
-is $O(Bp^2)$. Apart from the interaction $\{e,f\}$ itself,
-a cross interaction occurs for only $O(d/m)$ of the choices
-of auxiliary indices, since $J$ has degree $2l$.
-In the uniform law all distinct-index terms in \eqref{eq:aux}
-vanish by the same antisymmetry. Put
-\begin{equation}\label{eq:error}
- E_t=\frac p m+p^2\left(a^2 D_1+\frac{aBd}{m}\right)+n^{-18}.
-\end{equation}
-We have therefore proved
-\begin{equation}\label{eq:general}
- |(\E_a-\E_0)(Y_eY_f Z)|
- \le C\left(E_t+a B p^2\one_{\{e,f\}\in E(J)}\right).
-\end{equation}
-
-\subsection*{The main interaction}
-For $P_t$ retain the interaction $\{e,f\}$ rather than bounding
-it in absolute value. For the distinct indices in \eqref{eq:aux}
-with $Z=1$, its contribution is $-a$ times the integral of
+\subsection*{A finite lower bound}
+Let $D=2\ell$ denote the degree of the line graph. Put
+$R_t=1+T_t^2$ and
 \[
- K(U_e,U_f)(X_e-X_h)(X_f-X_j)
+ \eta=m^{-1}+a+a^2D^2,\qquad
+ \kappa=a^2D(1+D\eta),\qquad E=10^{13}(3m\kappa+T^2).
 \]
-against uniform marks on $S$ and the tilted outside law. Replace
-all four indicators in this integral by $\one_{U_i\le p}$.
-When averaged over the $W$ pairs and the $m^2$ auxiliary choices,
-the error before multiplication by $a$ is $O(B D_0)$.
-To see this, orient each pair uniformly for the averaging.
-The law used for each integral has density at most twice the
-full tilted law, since the conditional density is at least $1/2$.
-The product difference is bounded by the sum of the four
-indicator mismatches. Drop the distinctness restriction in
-this nonnegative upper bound. Each site index separately is
-then uniform by regularity of $J$. For a given array of marks
-the fraction of mismatches is exactly $|N_p/m-p|$, since the
-two selected sets are nested. Apply \eqref{eq:threshold}.
 
-With deterministic threshold $p$, integration of the two
-auxiliary marks and centering of $K$ give exactly
-$\int_{[0,p]^2}K=h(p)+O(n^{-10})$. The omitted fraction
-$O(1/m)$ of auxiliary choices changes this term by at most
-$O(Bp^2/m)$ before multiplication by $a$.
-Consequently
-\begin{equation}\label{eq:P}
- \frac1W\E_a\bar P_t=-a h(p)+O(E_t+a B D_0).
-\end{equation}
-Of the triples contributing to $Q_t$ and $C_t$, at most $ml$
-have adjacent outer edges. For each middle edge these require a
-common neighbour of its endpoints, with at most $l$ choices.
-Thus \eqref{eq:general} gives
-\begin{equation}\label{eq:QC}
- |\E_a\bar Q_t|+|\E_a\bar C_t|
- \le C(ml^2 E_t+ml\,a Bp^2).
-\end{equation}
+\begin{proposition}\label{prop:pairs}
+Suppose $d\ge2$ and $200\ell^2 T\le m$. Every simple regular
+target satisfies
+\[
+ A(G)\ \ge\ \frac{(d!)^n}{(2m-1)!!}
+   \exp\left\{\sum_t f(z_t)+\frac{\ell^3}{24m}(1-m^{-2})
+                  -\frac{\ell^2}m(16+44E)\right\}.
+\]
+\end{proposition}
 
-\section{Summation and restarts}
-
-The estimates below hold uniformly for $d\le C_* n^{2/3}$
-with any fixed $C_*$. For $t<T$, use $\Delta_t\ge0$.
-These terms of $F$ are bounded below by
-$-\sum_{t<T}z_t/(1-z_t)=-O(xT)=o(1)$.
-For $t\ge T$, write $\beta_t=1/(B_t(1-z_t))$.
-Then $\beta_t=O(t^{-2})$ and
-\begin{equation}\label{eq:beta}
- 2lp\beta_t=\frac{a}{t}\bigl(1+O(x+1/t)\bigr).
+\begin{proof}
+Here $\langle\,\cdot\,\rangle_b$ denotes expectation under weights
+proportional to $\ee^{bF_2}$ for $0\le b\le1$, where
+\[
+ F_2=-a\sum_t\frac{P_t+W(t/m)^2}{t}
+    =-a\sum_t\frac1t\sum_{i\sim j}X_i(t)X_j(t).
+\]
+The equality follows from regularity. We first establish, for
+distinct sites $e,f,g$, with $\epsilon_t=10^{13}(\kappa R_t+T/t)$,
+\begin{equation}\label{eq:pairlocal}
+ \left|\langle Y_eY_f\rangle_b+ba\one_{e\sim f}h_t\right|
+ \le p^2\epsilon_t,\qquad
+ |\langle Y_eY_fY_g\rangle_b|\le p^3\epsilon_t .
 \end{equation}
-For the terms $\bar P_t$, $(1-p)\bar Q_t$ and $-\bar C_t$
-of \eqref{eq:central}, bounds \eqref{eq:general} and
-\eqref{eq:QC} give total absolute expected contribution at most
+Throughout, $m\ge200$, $100aDT\le1$, and $p=t/m$.
+
+\smallskip\noindent
+\textit{Rank costs.}
+Let $c_i=\sum_{s\ge\pi(i)}1/s$ and $c_I=\sum_{i\in I}c_i$.
+Summing in the opposite order gives
+\[
+ \sum_i c_i=m,\quad \sum_i c_i^2\le2m,\quad
+ \sum_i X_i(t)c_i^2\le4tR_t.
+\]
+For the second estimate sum $\min(s,u)/(su)$ over $s,u$.
+For the third split $c_i$ at $t$ and use the second estimate
+with $m$ replaced by $t$.
+
+Permuting ranks within $I$ changes $F_2$ by at most $2aDc_I$,
+by counting the incident pairs of live sites in $I$ before
+and after the permutation. For $|I|\le20$ the ratio of weights
+is at most $2$ and differs from $1$ by at most $4aDc_I$.
+For any real function $B$ of the ranks on $I$ with $|I|\le10$,
+\begin{align}
+ \langle |B|\rangle_b&\le2\E_0|B|,\nonumber\\
+ |\langle B\rangle_b-\E_0 B|
+ &\le100aD\langle |B|(1+c_I)\rangle_b .\label{eq:paircompare}
+\end{align}
+Indeed randomize the ranks of $I$ by reading them on a uniform
+injection of $I$ into all sites. Extend this injection to a
+permutation supported on the union of $I$ and its image, independently
+of the order. Reindex the tilted sum by that permutation and
+compare weights. Averaging over the injection costs at most
+$c_I+|I|$ since $\sum_i c_i=m$.
+In addition, for $j\notin I$ and a nonnegative function $w$ of one rank,
+\begin{equation}\label{eq:pairoutside}
+ \langle |B|w(\pi(j))\rangle_b\le
+       4\langle |B|\rangle_b\,m^{-1}\sum_{r=1}^m w(r).
+\end{equation}
+Exchange $j$ with a uniform site outside $I$ and use the weight
+ratio and $m/(m-|I|)\le2$.
+
+\smallskip\noindent
+\textit{Covariance with a fixed set of ranks.}
+Take distinct sites $e,h,f,j$, and write
+\[
+ U_s=(X_e(s)-X_h(s))(X_f(s)-X_j(s)),\qquad K=\sum_s U_s/s,
+\]
+\[
+ \chi=\one_{e\sim f}-\one_{e\sim j}-\one_{h\sim f}+\one_{h\sim j}.
+\]
+For exchanges within $(e,h)$ and $(f,j)$ one has
+$\delta F_2=-a\chi K$. For $B=ZU_t$ with $Z$ depending only
+on other ranks, and any invariant bound $R$ for the change of
+$F_2$ under either or both exchanges,
+\begin{equation}\label{eq:pairtest}
+ |4\langle B\rangle_b+ba\chi\langle BK\rangle_b|
+     \le6\langle |B|R^2\rangle_b .
+\end{equation}
+Apply Lemma~\ref{lem:difference} to $\ee^{bF_2}$. Each of the
+three Taylor remainders contributes at most
+$\langle |B|R^2\rangle_b$ by
+\[
+ |\ee^y-\ee^z-(y-z)\ee^z|\le\tfrac12(y-z)^2(\ee^y+\ee^z)
+\]
+and invariance of $|B|$ and $R$ under both exchanges.
+
+Suppose $Z\ge0$ depends on at most five sites outside $e,f$.
+Then
+\begin{equation}\label{eq:paircov}
+ |\langle ZY_eY_f\rangle_b|\le2000\eta\langle Z\rangle_b .
+\end{equation}
+Indeed average $B$ over all $m^2$ choices of $h,j$. The average
+is $ZY_eY_f$. The fraction with a collision or a hit on the
+support of $Z$ is at most $15/m$, with $|B|\le Z$. For the
+remaining choices set $I=\{e,h,f,j\}$. Use $|K|\le c_I$,
+$R=2aDc_I$, $|\chi|\le2$ in \eqref{eq:pairtest}.
+By \eqref{eq:pairoutside},
+$\langle Z c_I\rangle_b\le16\langle Z\rangle_b$ and
+$\langle Z c_I^2\rangle_b\le128\langle Z\rangle_b$.
+This proves \eqref{eq:paircov}.
+
+\smallskip\noindent
+\textit{The cost after centring.}
+For any set $I$ of at most five sites put
+\[
+ M_s=\sum_{i\in I}X_i(s),\qquad
+ Q_{is}=\sum_{j\sim i,\ j\notin I} Y_j(s),\qquad
+ R=a\sum_s\frac{M_s}{s}\left(20+\sum_{i\in I}|Q_{is}|\right).
+\]
+This $R$ is invariant under permutations within $I$ and
+bounds the change of $F_2$. At time $s$ the pairs internal to
+$I$ contribute at most $5M_s$. For an external neighbour sum
+subtract the common term $Ds/m$, which cancels as $M_s$ is
+fixed. The remaining deterministic term at each site is
+bounded by $5$. The random terms cost at most
+$M_s\sum_{i\in I}|Q_{is}|$.
+For $B$ depending only on ranks in $I$ we have
+\begin{equation}\label{eq:pairsense}
+ \langle |B|R^2\rangle_b\le
+   3\cdot10^6\kappa\left\langle |B|\sum_{i\in I}c_i^2\right\rangle_b .
+\end{equation}
+Indeed Cauchy's inequality gives
+\[
+ R^2\le a^2 c_I\sum_s\frac{M_s}{s}
+                  \left(800+10\sum_{i\in I}Q_{is}^2\right).
+\]
+In the weighted expectation with $Z=|B|c_I M_s$,
+each $Q_{is}^2$ costs at most $D+2000D^2\eta$ by
+\eqref{eq:paircov} at time $s$. Use $\sum_s M_s/s=c_I$ and
+$c_I^2\le5\sum_{i\in I}c_i^2$.
+
+\smallskip\noindent
+\textit{The signed term.}
+Take $Z=1$ or $Z=Y_g$, writing $r=2$ or $3$ respectively.
+For choices with all sites distinct let $I$ contain the
+four exchanged sites and the site of $Z$ if present. Then
+\[
+ \left\langle |B|\left(1+\sum_{i\in I}c_i^2\right)\right\rangle_b
+       \le 1000 p^r R_t .
+\]
+By \eqref{eq:paircompare} and conditioning independent ranks on
+being distinct, the expectation is at most four times the
+corresponding independent expectation. Expand
+$(X_e+X_h)(X_f+X_j)$ times $1$ or $X_g+p$ into at most eight
+terms. Each costs $p^r$ and an extra $c_i^2$ costs a factor of
+at most $4R_t$ by the rank sums.
+
+Use \eqref{eq:pairsense} in \eqref{eq:pairtest} and replace
+$\langle BK\rangle_b$ by $\E_0 BK$ using
+\eqref{eq:paircompare}. Since $|K|(1+c_I)\le
+10(1+\sum_{i\in I}c_i^2)$ and $a^2D\le\kappa$, we get
+\[
+ \left|\langle B\rangle_b+\tfrac14 ba\chi\,\E_0 BK\right|
+       \le 10^{11}\kappa p^r R_t .
+\]
+For independent ranks, $\E BK=4\one_{r=2}h_t$ by independence
+between the exchanged pairs. The difference from $\E_0 BK$
+is at most $1000p^{r-1}T/m$. In fact $|K|\le T$ and a given
+collision has probability $1/m$, costing at most one live
+requirement in each of the eight terms. Sum over at most ten
+possible collisions and use that distinctness has probability
+at least $1/2$.
+
+Average again over $h,j$. The discarded choices cost at most
+$2000p^r/t$ in total. For $r=2$ use $|B|\le X_e+X_h$ on the
+discarded fraction of at most $5/m$. For $r=3$, unless
+$h=j=g$, one swapped pair avoids $g$. Its absolute difference
+times $X_g+p$ has expectation at most $8p^2$ by
+\eqref{eq:paircompare}. The fraction discarded is at most $7/m$,
+and the exceptional choice costs at most $3p/m^2$ using
+$\langle X_g+p\rangle_b\le3p$.
+For $r=2$ the average of $\chi$ with discarded choices set to
+zero differs from $\one_{e\sim f}$ by at most $20D/m$, since
+each other adjacency has frequency $D/m$. Use
+$h_t\le p^2(1+T_t)$ and $aD/m\le\kappa$. This proves
+\eqref{eq:pairlocal}.
+
+\smallskip\noindent
+\textit{Integration.}
+Write $K_0=(1-m^{-2})/12$. We have $\sum_t\epsilon_t\le E$
+by the rank sums. Subtracting \eqref{eq:pairlocal} at $b=0$
+gives
 \begin{align*}
- C\sum_{t\ge T}\frac{md^2 E_t+md\,a Bp^2}{t^2}
- &\le C\left(\frac{d^2\log m}{m}
-    +d^2 a^2 D_1+\frac{d^3 aB}{m}+d a B\right)+o(1)\\
- &=O(d^3/n^2)+o(1).
+ |\langle\bar P_t\rangle_b+baWh_t|&\le 2W p^2\epsilon_t,\\
+ |\langle\bar Q_t\rangle_b|&\le aW h_t+2m\ell^2p^2\epsilon_t,\\
+ |\langle\bar C_t\rangle_b|&\le 2m\ell^2p^3\epsilon_t .
 \end{align*}
-Here and below the summations stop at $m$.
-This leaves the term $-2lp\bar P_t$. The errors in
-\eqref{eq:P} multiplied by $2lp\beta_t W$ cost at most
+Indeed at most $W$ triples have adjacent outer sites. Thus
+by Lemma~\ref{lem:kernel},
+\[
+ \left|\langle F_2\rangle_b-\E_0F_2-b\frac{\ell^3}m K_0\right|
+      \le 2\frac{\ell^2}m E .
+\]
+Integrate in $b$ and subtract the upper bound at $b=1$. This yields
+\[
+ \log\E_0\ee^{F_2}-\langle F_2\rangle_1
+      \ge-\frac{\ell^3}{2m}K_0-4\frac{\ell^2}m E .
+\]
+Since $d^2\le m$, \eqref{eq:z} gives $0\le z_t\le3/4$.
+Insert the estimates for $\bar P_t,\bar Q_t,\bar C_t$ in
+\eqref{eq:central} and use the tangent to $f$ at $z_t$.
+From $t^2/4\le B_t(1-z_t)\le2t^2$ we obtain
+\[
+ \langle f(v_t)\rangle_1\ge f(z_t)
+    +\frac{\ell^3}m\frac{h_t}{t}
+    -8\ell^2\frac{h_t}{t^2}-40\frac{\ell^2}m\epsilon_t .
+\]
+Sum in $t$, using $\sum_t h_t/t^2\le2/m$ from
+$h_t\le p^2(1+T_t)$. Finally apply Jensen's inequality,
+\[
+ \log\E_0\ee^\Xi\ge \log\E_0\ee^{F_2}+
+                               \langle\Xi-F_2\rangle_1 ,
+\]
+and use \eqref{eq:ratio}.
+\end{proof}
+
+\subsection*{A centred moment}
+Put $D_2=-a\sum_t P_t/t$. It differs from $F_2$ by a constant.
+For $0\le c\le2$ and $400\ell^2 T\le m$ we have
+\begin{equation}\label{eq:raw}
+ \left|\log\E_0\ee^{cD_2}
+         -c^2\frac{\ell^3}{24m}(1-m^{-2})\right|
+      \le32\frac{\ell^2}m E .
+\end{equation}
+Indeed apply the argument through \eqref{eq:pairlocal} with
+$a$ replaced by $ca$, so $100caDT\le1$. This increases
+$\eta$ by a factor of at most four and $\kappa$ by at most
+sixteen. Sum the pair estimate in \eqref{eq:pairlocal}
+directly over adjacent pairs. Under the tilt by $bcD_2$,
+the expectation of $cD_2$ differs from $bc^2\ell^3K_0/m$
+by at most
+$16caW\sum_t p^2\epsilon_t/t\le32\ell^2 E/m$.
+Integration over $0\le b\le1$ gives \eqref{eq:raw}.
+
+\subsection*{Passage to the output law}
+The cancellation uses
+\begin{equation}\label{eq:constant}
+ \frac{d^2}{12n}-\frac{a^2W}{24}
+      =\frac{3d^2-3d+1}{12nd}.
+\end{equation}
+Under the hypothesis of Proposition~\ref{prop:pairs}, let $\sigma=d^3/n^2$ and
+\[
+ B(n,d)=10^{18}\bigl(x(1+T^2)+\sigma(1+\sigma)\bigr).
+\]
+Then
+\begin{equation}\label{eq:bulk}
+ N A(G)\ \ge\ (N/N_0)\exp\{-B(n,d)\}.
+\end{equation}
+Indeed let $u=\ell^2/m\le2x$. Since $T\ge1$, the hypothesis
+implies $d^2\le m$ and $d\le n/2$. Use
+$D\eta\le4u+8du^2\le4+32\sigma$ and
+$u m\kappa=2\ell u^2(1+D\eta)\le8\sigma(5+32\sigma)$.
+By \eqref{eq:constant} the difference between $d^2/(12n)$ and
+$\ell^3(1-m^{-2})/(24m)$ is at most $x$. Together with
+$\rho\le2x$ these bounds and \eqref{eq:grid} give \eqref{eq:bulk}.
+For $d=1$ this inequality follows directly from
+$\log P_0\ge-1/(4(n-1))$, by the same product formula and
+$f(v)\ge v$.
+
+For $d=O(n^{2/3})$ the hypothesis holds for all large $n$,
+and $B(n,d)=O(d^3/n^2)+o(1)$ since $T\le1+\log m$.
+Equation~\eqref{eq:bulk} gives \eqref{eq:main} by
+$N/N_0\to1$, and we pass to the output law by summing lower bounds.
+
+\begin{proposition}\label{prop:restart}
+On a finite set let $u$ be a probability mass function and
+suppose $p\ge c u$ pointwise with $c>0$ and $s=\sum p\le1$.
+Then $s\ge c$ and for every event $B$,
+$|p(B)/s-u(B)|\le1-c$.
+\end{proposition}
+\begin{proof}
+Sum the lower bounds. The inequality $p(B)/s\ge c u(B)$
+and its counterpart for $B^c$ bound both differences by $1-c$.
+\end{proof}
+
+Taking $p=A$ and $u=U$ in Proposition~\ref{prop:restart} gives
+\[
+ 1-s,\ \TV(P,U)\le 1-\exp(-C d^3/n^2-\eta_n)
+                 \le C d^3/n^2+\eta_n
+\]
+for $d=O(n^{2/3})$ and some $\eta_n\downarrow0$.
+If $\gamma_n=\max_G|NA(G)-1|<1$, then $s\ge1-\gamma_n$ and
+$\max_G|NP(G)-1|\le2\gamma_n/(1-\gamma_n)$.
+
+\section{Prescribed ranks under a smooth tilt}\label{sec:tilt}
+
+Assume $d=o(n)$ until stated otherwise. Let $\phi$ agree with $f$
+up to $3/4$ and with its tangent there above $3/4$.
+It is increasing, $0\le\phi\le f$ on $[0,1)$, and $\phi'$ is bounded
+by four and Lipschitz with constant sixteen. Put
+\begin{equation}\label{eq:tilt}
+ r_0=\lfloor m x^6\rfloor,\qquad F=\sum_{t>r_0}\phi(v_t),\qquad
+ \frac{\dd\PP_b}{\dd\PP_0}=
+            \frac{\ee^{bF}}{\E_0\ee^{bF}},\quad 0\le b\le1 .
+\end{equation}
+The cutoff $r_0$ is zero for $d=O(n^{2/3})$ and ensures
+$L_{r_0+1}=O(\lambda)$ even when $x$ tends slowly to zero.
+Estimates are uniform in $G$ and $b$.
+
+\subsection*{The cost of moving a prescribed set}
+Use $H(i)$ for the sites with an endpoint in either closed
+neighbourhood of the endpoints of $i$. This includes $i$ and
+has size at most $D=2d(d+1)$. For two live sets $S,T$ of equal
+size $t$, write $\Delta(S)$ for \eqref{eq:delta} and
+$D_v(S)$ for the degree at $v$ in $S$. Then
+\begin{equation}\label{eq:charge}
+ \Delta(S)-\Delta(T)\le
+    4\sum_{i\in S\setminus T}|H(i)\cap S|
+   +\sum_{h=uv\in T\setminus S}D_u(S)D_v(S).
+\end{equation}
+Indeed index the $2t$ points by the endpoints of the live
+sites. Pairs touching a new site of $S$ cost at most four per
+interacting pair of sites. Among retained sites an increase
+requires a newly blocking edge $h$.
+
+For an order $\pi$ and a site $h=uv$ define the blocking cost
+\[
+ c_\pi(h)=\sum_{t<\pi(h)} D_u(t)D_v(t)/B_t .
+\]
+By \eqref{eq:delta} and \eqref{eq:degree},
+$\sum_h c_\pi(h)\le C m x\lambda$.
+Call $h$ cheap if $c_\pi(h)\le\sqrt{x\lambda}$.
+All but $O(m\sqrt{x\lambda})=o(m)$ sites are cheap, for
+\emph{every} order.
+
+Fix distinct ranks for the sites of a set $I$ of size $q\le m/8$.
+From each order $\pi$ realizing these ranks, exchange them with
+distinct destinations in the upper half of the rank list outside
+the assigned ranks, occupied by cheap sites. There are at least
+$(m/8)^q$ choices. The image order $\rho$ determines both the
+destinations, by their labels in $I$, and $\pi$.
+Let $i_j$ denote the site of rank $j$ in $\rho$ and put
+\[
+ c(i)=|\{e\in I:i\in H(e)\}|,\qquad
+ w_j=\sum_{\substack{t>\max(q,r_0)\\t\ge j}} t^{-2}.
+\]
+We have $0\le c(i)\le q$, $\sum_i c(i)\le qD$, $w_j\le 1/q$
+and $\sum_j w_j\le L_{r_0+1}$. The interaction charge is
+\begin{equation}\label{eq:exchange}
+ b(F(\pi)-F(\rho))\le Cq+C\sum_j w_j c(i_j).
+\end{equation}
+For $t\le q$ use boundedness of $\phi$. For $t>m/2$ at most
+$O(qd^2)$ pair and triple terms change at a step, at a total cost
+$O(qd^2/m)$. In the remaining range use \eqref{eq:charge} with
+$S=S_t(\pi)$, $T=S_t(\rho)$. The new sites lie in $I$, so the
+first sum is at most $4(q^2+\sum_{j\le t}c(i_j))$.
+Divide by $B_t\ge t^2$ and sum. The second sum, after
+division by $B_t$, costs at most $\sum_h c_\pi(h)$ over the
+displaced cheap sites. The Lipschitz bound gives \eqref{eq:exchange}.
+
+\subsection*{A uniform bound for assignments}
+There is an absolute $K$ such that, for all sufficiently large $n$,
+every assignment $\calA$ of $q$ distinct ranks has
+\begin{equation}\label{eq:forced}
+ \PP_b(\calA)\le (K/m)^q,\qquad 1\le q\le m .
+\end{equation}
+To prove this let $M=M(b)$ be the maximum of
+$m\PP_b(\calA)^{1/q}$ over all such assignments. This finite
+maximum is continuous and $M(0)\le\ee$, since $(m)_q\ge(m/\ee)^q$
+by averaging the largest $q$ terms in
+$\log(m!)\ge m(\log m-1)$. For any nonnegative functions $y_j$
+of the site of rank $j$, summing over the distinct labels on any
+subset of ranks and then allowing repetitions gives
+\[
+ \E_b\prod_{j\in U} y_j(i_j)
+    \le\prod_{j\in U}\left(\frac M m\sum_i y_j(i)\right).
+\]
+Expand in subsets to obtain
+\begin{equation}\label{eq:product}
+ \E_b\prod_j (1+y_j(i_j))\le
+          \exp\left(\frac M m\sum_{j,i}y_j(i)\right).
+\end{equation}
+
+Set $y_j(i)=\exp(Cw_j c(i))-1$. Since $w_jc(i)\le1$,
+this is at most $C'w_j c(i)$. Hence the exponential moment of
+the last term of \eqref{eq:exchange} is at most
+$\exp(C M q x\lambda)$ by \eqref{eq:product} and
+$L_{r_0+1}=O(\lambda)$. Summing \eqref{eq:exchange} in
+exponential form over the distinct images gives
+$m^q\PP_b(\calA)\le8^q\exp(Cq+C M q x\lambda)$.
+For $q>m/8$ use $0\le F\le C m$ and the same falling
+factorial bound. Thus
+\[
+ M\le\exp(C_1+C_2 M x\lambda).
+\]
+At $M=K:=\exp(C_1+1)>\ee$ this fails for large $n$, since
+$x\lambda\to0$. Continuity prevents $M$ from reaching $K$,
+proving \eqref{eq:forced}.
+
+We will use the consequence
+\begin{equation}\label{eq:star}
+ \PP_b(v_t>\alpha)\le C^t x^{\alpha(t-1)}
+       \qquad(0<\alpha<1,\ t\ge2).
+\end{equation}
+Indeed $4|E(H[S_t])|\ge\Delta_t>\alpha B_t$ forces a site
+of degree at least $j=\lceil\alpha(t-1)\rceil$ in $H[S_t]$.
+Choose its rank and $j$ neighbour ranks in at most $t2^{t-1}$
+ways. Their labels have at most $m(Cd^2)^j$ choices.
+Apply \eqref{eq:forced}.
+
+\section{A truncated quadratic exponential moment}\label{sec:matrix}
+
+A single live set is uniform among all sets of size $t$. In this
+section we first work with independent Bernoulli variables and
+then condition on that size. The truncation will control the linear
+forms obtained by exposing a subset of the sites.
+
+\begin{lemma}\label{lem:quad}
+Let $X_1,\ldots,X_m$ be independent Bernoulli variables of mean
+$p\in[0,1]$ and put $Y_i=X_i-p$. Suppose
+$|B_{ij}|\le M_{ij}\le A$, and that the row and column sums of
+$M$ are at most $D$. For $I\subseteq[m]$, put
+$Y^I_j=Y_j\one_{j\in I}$ and
+\[
+ \mathcal W_I=\{\max_i\sum_j M_{ij}|Y^I_j|\le K\}.
+\]
+If $K\ge0$ and
+\begin{equation}\label{eq:regime}
+ |b|K,\quad |b|pD,\quad b^2pAD\ \le\ 10^{-3},
+\end{equation}
+then
+\[
+ \E\left[\one_{\mathcal W_I}
+    \exp\left(b\sum_{i\ne j\in I}B_{ij}Y_iY_j\right)\right]
+ \le\exp(256 b^2p^2ADm).
+\]
+\end{lemma}
+
+\begin{proof}
+The linear estimate $\E\exp(uY_i)\le\exp(2pu^2)$ for $|u|\le1$
+follows from $\ee^v\le1+v+2v^2$ on $[-1,1]$ and $\E Y_i^2\le p$.
+Put
+\[
+ \alpha=64 b^2p,\quad V_I=\|B Y^I\|_2^2,\quad
+ H_*=\max_{I\subseteq[m]}\E[\one_{\mathcal W_I}\ee^{\alpha V_I}].
+\]
+For fixed $Y$, colour the indices of $I$ independently red
+or blue with equal probabilities. Retain the terms with $i$
+red and $j$ blue and multiply by four. Their colour average
+is the full off-diagonal sum. Apply Jensen's inequality in the
+colours. For each colouring with blue set $J$, enlarge
+$\mathcal W_I$ to $\mathcal W_J$ \emph{before} integrating
+the red variables. On this event $|(BY^J)_i|\le K$ for every $i$.
+The linear estimate with $u_i=4b(BY^J)_i$ bounds the resulting
+conditional moment by $\exp(32 b^2pV_J)$. Thus the left hand
+side of the lemma is bounded by $H_*$.
+
+Write $C=B^{\mathsf T}B$. Then $V_I$ is the sum of a diagonal
+part $\sum_{j\in I}C_{jj}Y_j^2$ and an off-diagonal quadratic
+form with matrix $C$. Use
+$2\ee^{u+v}\le\ee^{2u}+\ee^{2v}$ to bound their joint moment.
+For the diagonal part $2\alpha C_{jj}\le2\alpha AD\le1$, so
+$\ee^v\le1+2v$ for $0\le v\le1$ and independence bound this
+term by $\exp(4\alpha pADm)$ without any restriction.
+
+For the off-diagonal part at parameter $2\alpha$, repeat
+the colouring argument. On $\mathcal W_J$,
+$|(CY^J)_i|\le DK$ by the column bound and
+$8\alpha DK\le512(|b|K)(|b|pD)\le1$.
+The conditional exponent is at most
+\[
+ 128p\alpha^2\|CY^J\|_2^2
+ \le128p\alpha^2D^2V_J\le\alpha V_J .
+\]
+Indeed Cauchy--Schwarz with the row and column bounds gives
+$\|B^{\mathsf T}\|_{2\to2}\le D$, and
+$128p\alpha D^2=8192(|b|pD)^2\le1$.
+Consequently $2H_*\le\exp(4\alpha pADm)+H_*$, as required.
+\end{proof}
+
+\subsection*{The outer pair of a triple}
+For the triples of Section~\ref{sec:likelihood} put
+\[
+ O_t=(1-p)Q_t-C_t=\sum_{(i,g,j)}(1-X_g)Y_iY_j .
+\]
+For independent Bernoulli variables set
+$M_{ij}=4\one_{j\in H(i)}$, so $A=4$ and
+$D=8d(d+1)$. The conclusion of Lemma~\ref{lem:quad} holds
+for $O_t$ with $I=[m]$ if we replace $b$ by $8b$ in
+\eqref{eq:regime} and on the right hand side.
+Indeed colour sites independently as before. Retain the triples
+with $g$ red and $i,j$ blue. Since the three sites are distinct,
+the colour average times eight gives $O_t$. Apply Jensen's
+inequality. Fix the red variables and retain only the restriction
+$\mathcal W_J$ for the blue set $J$. For every value of the red
+variables, the remaining coefficients are dominated by $M$
+since at most four middle sites complete a given ordered outer
+pair. Use Lemma~\ref{lem:quad} on $J$.
+For $P_t$ take $B_{ij}=\tfrac12 M_{ij}$ with
+$M_{ij}=\one_{i\sim j}$, $A=1$ and $D=2\ell$.
+
+\subsection*{Restriction and conditioning}
+For $p=t/m$ and independent variables the event
+$\sum_i X_i=t$ has probability at least $1/(m+1)$, by comparing
+successive binomial probabilities. Conditional on this event,
+the occupied sites have the law of $S_t$ under $\PP_0$.
+Thus each of the preceding estimates holds under $\PP_0$ with
+an extra factor $m+1$, for the full set of sites and the
+restriction at that time. We will apply convexity over times
+before charging this factor.
+
+\section{The smooth part of the likelihood}\label{sec:normal}
+
+Put $\mathcal N(G)=P_*\E_0\ee^F$. Uniformly over the target we have
+\begin{align}
+ \log\mathcal N(G)&=o(1) &&(d=O(\sqrt n)),\label{eq:normal}\\
+ \log\mathcal N(G)&=o(d^3/n) &&(\sqrt n\ll d=o(n)).\label{eq:large}
+\end{align}
+The small-degree lower bound follows by the proof of
+Proposition~\ref{prop:pairs}. In fact $r_0=0$ and the same
+tangent bound at $z_t$ holds with $f(v_t)$ replaced by
+$\phi(v_t)$. For the other lower bound use Jensen's inequality
+and convexity of $\phi$,
+\[
+ \log\mathcal N(G)\ge \log P_*+\sum_{t>r_0} f(z_t).
+\]
+The omitted terms cost $O(xr_0)=o(d^3/n)$, so \eqref{eq:deficit}
+suffices.
+
+\subsection*{Typical local degrees}
+Set $r=\max(r_0,\lceil L^{10}\rceil)$ and
+$J=\sum_{t>r}1/t=O(\lambda)$.
+Consider the event $\mathcal W$ that at every time $t$, every
+site has at most $C(dp+L)$ live neighbours in the line graph
+and at most $C(d^2p+L)$ live sites in its contact set $H(i)$.
+For $d=O(\sqrt n)$ additionally require no contacts between
+distinct sites in $S_r$. Then
+\begin{equation}\label{eq:typical}
+ \PP_1(\mathcal W)=1-o(1).
+\end{equation}
+Indeed for a set $A$ of $D$ sites the probability that a given
+subset $B$ lies in $S_t$ is at most $(Kp)^{|B|}$ by
+\eqref{eq:forced}, summing over assigned ranks. Hence
+\[
+ \E_1 2^{|A\cap S_t|}
+   =\sum_{B\subseteq A}\PP_1(B\subseteq S_t)
+   \le(1+Kp)^D\le \exp(KDp).
+\]
+Take $C$ large enough and sum the resulting tail bounds over
+sites and times. For the extra condition use the same
+prescribed-rank bound for a pair. The failure probability is
+$O(md^2(r/m)^2)=O(xr^2)=o(1)$.
+
+\subsection*{A one-sided comparison}
+The uncentred version of \eqref{eq:central} is
+\begin{equation}\label{eq:independent}
+ B_t v_t=W p^2+m(1-p)\ell^2p^2+(1-2at)P_t+O_t .
+\end{equation}
+The first two terms divided by $B_t$ differ from $z_t$ by
+at most $9\rho/t$. Indeed their ratio to $B_t$ is
+$v+v/(2t-1)$ with $v$ as in Section~\ref{sec:likelihood}.
+Write $s_t=\phi'(v_t)$. Then $1\le s_t\le4$ and $s_t-1\le4v_t$.
+For $0\le q\le1$ use the identity
+\[
+ \frac{s_t(1-2at)}{B_t}+\frac{qa}t
+       =\frac{s_t(1-a)}{B_t}-(s_t-q)\frac at .
+\]
+On $\mathcal W$ one has $t v_t\le C(d^2p+L)$ by counting
+contacts. Applying $\phi(v_t)-f(z_t)\le s_t(v_t-z_t)$ gives
+\begin{equation}\label{eq:res}
+ \phi(v_t)\le f(z_t)+36\rho/t-qaP_t/t+
+       (\gamma_t|P_t|+4|O_t|)/t^2,
+\end{equation}
+where one may take
+$\gamma_t=4+a\bigl(C(d^2p+L)+(1-q)t\bigr)$.
+
+In the range $d=O(\sqrt n)$ take $q=1$, so $\gamma_t=O(1)$.
+The first $r$ ranks have $v_t=0$ and $P_t=-Wp^2\le0$
+on $\mathcal W$, by the extra condition there.
+For $\sqrt n\ll d=o(n)$ take $q=0$, so
+$\gamma_t=O(1+dp)$, and pay at most
+$4(r-r_0)\le4\lceil L^{10}\rceil$ for the first retained ranks.
+Consequently on $\mathcal W$,
+\begin{equation}\label{eq:dom}
+ F\le S_*+q D_2+\sum_{t>r}(\gamma_t|P_t|+4|O_t|)/t^2,
+\end{equation}
+where
+\[
+ S_*=\sum_{t=1}^m f(z_t)+36\rho T +4(1-q)\lceil L^{10}\rceil .
+\]
+Here $T=\sum_{t=1}^m1/t$ as in Section~\ref{sec:pairs}.
+
+\subsection*{Averaging in time}
+Let $\beta=L^{-2}$ in the small-degree case and
+$\beta=1$ in the large-degree case. Write $u=1-\beta$ and
+$c=1/u$ in the first case, $c=0$ in the second, so $uc=q$.
+Use weights $w_t=\beta/(tJ)$ for $t>r$. Set
+\[
+ b_t=\frac{J\gamma_t}{\beta t},\qquad
+ b'_t=\frac{4J}{\beta t},\qquad
+ R_t'=b_t|P_t|+b'_t|O_t|.
+\]
+The final sum in \eqref{eq:dom} equals $\sum_{t>r}w_t R_t'$.
+
+For a fixed $t>r$, the restrictions $\mathcal W_{[m]}$
+of Lemma~\ref{lem:quad} hold on $\mathcal W$ with
+$K=C(dp+L)$ for $P_t$ and $K=C(d^2p+L)$ for $O_t$, since
+$|Y_i|\le X_i+p$. Apply that lemma and the outer-pair estimate,
+using both signs. By bounding the exponential of the sum by the
+sum of the exponentials at twice the parameters, we obtain
+\begin{equation}\label{eq:moment}
+ \E_0[\one_{\mathcal W}\exp R_t']\le4(m+1)\ee^{E_*},
+ \qquad E_*=
+ \begin{cases}
+   C L^6 x & (d=O(\sqrt n)),\\
+   C \lambda^2 d^2/n & (\sqrt n\ll d=o(n)).
+ \end{cases}
+\end{equation}
+Here we enlarge $\mathcal W$ to the relevant restriction at
+time $t$ and condition on the size as in Section~\ref{sec:matrix}.
+
+To check \eqref{eq:regime}, in the first case both parameters
+are $O(L^3/t)$, even after including all fixed multipliers.
+Thus $|b|K+|b|pD=O(L^3x+L^4/t)$ and
+$b^2 p A D=O(L^6 x/t)$, both $o(1)$.
+The exponential cost is $O(L^6 d^2/m)$.
+In the second case the outer pair uses $O(\lambda/t)$, giving
+the same bounds with $\lambda$ in place of $L^3$ and a cost
+$O(\lambda^2 x)$. For incident pairs the parameter is
+$O(\lambda(1+dp)/t)$. Here
+\[
+ |b|K+|b|pD=O\bigl(\lambda(x+L/n+L/t)\bigr),\qquad
+ b^2pAD=O\bigl(\lambda^2(1/t+d^2/m)/n\bigr).
+\]
+These tend to zero since $t>L^{10}$ and $x\lambda\to0$.
+The cost is $O(\lambda^2(1+d)^2d/m)$, proving \eqref{eq:moment}.
+
+Set $A_*=\log\E_0\exp(cD_2)$ and
+$B_*=\log(4(m+1))+E_*$. By convexity of the exponential,
+\[
+ \E_0\left[\one_{\mathcal W}
+      \exp\bigl(F-S_*-u A_*-\beta B_*\bigr)\right]\le1 .
+\]
+Indeed use \eqref{eq:dom} and weights $u,w_t$ on $cD_2-A_*$
+and $R_t'-B_*$, whose exponentials integrate to at most one
+on $\mathcal W$. Taking logarithms and using \eqref{eq:typical}
+gives
+\[
+ \log\E_0\ee^F\le S_*+u A_*+\beta B_*+o(1).
+\]
+At $d=O(\sqrt n)$, \eqref{eq:raw} gives
+$u A_*=d^2/(12n)+o(1)$ since $c\to1$ and
+$\ell^2 E/m=o(1)$. Also $\beta B_*=o(1)$.
+For $\sqrt n\ll d=o(n)$, $u=0$ and $B_*=o(d^3/n)$.
+Use \eqref{eq:deficit} to conclude \eqref{eq:normal} and
+\eqref{eq:large}.
+
+Since $NA(G)\ge\mathcal N(G)$, \eqref{eq:large} implies
+$-\log s=o(d^3/n)$ in the large-degree case.
+The difference $\log M_P-\log M_A=-\log s$ is therefore
+negligible on the stated scale in both ranges.
+
+\section{The last almost blocked step}\label{sec:last}
+
+Continue to assume $d=o(n)$. The remaining part of the likelihood
+is measured by
+\begin{equation}\label{eq:residual}
+ \frac{NA(G)}{\mathcal N(G)}=\E_1\ee^{\Xi-F}.
+\end{equation}
+Define
+\[
+ \epsilon=\lambda^{-3},\qquad
+ Q_*=\max\{t:v_t>1-\epsilon\},\qquad
+ T=\max\{t:v_t>1/2\},
+\]
+with empty maxima zero. The step $Q_*$ is the first almost blocked
+step in insertion order. By \eqref{eq:star}, for every fixed $C$,
+\begin{equation}\label{eq:moderate}
+ \E_1\exp(C T\log\lambda)=1+o(1).
+\end{equation}
+Indeed sum $\lambda^{Ct}C_1^t x^{(t-1)/2}$ over $t\ge2$.
+For $Q_*=0$ the integrand in \eqref{eq:residual} is at most
+$\exp(3(T+r_0)\log\lambda)$.
+For $Q_*=q>0$, use $(1-v_t)^{-1}\le 2t-1$ at $t\le q$
+to add a factor at most $(2q)^q$.
+
+Set $q_0=n^{1/24}$. For $d=O(\sqrt n)$ the total contribution
+to \eqref{eq:residual} from $Q_*\le q_0$ is at most $1+o(1)$.
+In fact $r_0=0$ and the part with $Q_*>0$ is at most
+\[
+ (1+o(1))\sum_{2\le q\le q_0}
+      (2q)^q C^q x^{(1-\epsilon)(q-1)/2}=o(1)
+\]
+by Cauchy--Schwarz, \eqref{eq:moderate} and \eqref{eq:star}.
+For $\sqrt n\ll d=o(n)$ the whole range $Q_*\le q_0$
+contributes at most
+$\exp(O(r_0\log\lambda+q_0 L)+o(1))=\exp(o(d^3/n))$.
+
+\subsection*{The contribution before the terminal set}
+Let $q_0<q\le Cd^2$, the upper limit following from
+\eqref{eq:degree} for $Q_*=q$. Fix the set $I=S_q$, hence the
+residual graph with $q$ edges. Uniformly in $I$ we have
+\begin{equation}\label{eq:early}
+ \frac{\E_0[\one_{\{Q_*=q\}}\exp(\sum_{t>q}f(v_t))\mid S_q=I]}
+      {\E_0\ee^F}
+ \le\exp\{(2\log 2+o(1))q+3r_0\log\lambda\}.
+\end{equation}
+Here it is essential to obtain the coefficient $2\log2$.
+A constant factor per forced rank from \eqref{eq:forced}
+would change the answer.
+
+Prescribe also the order on $I$. For $t\ge q$ the live set
+$S_t$ is determined by $I$ and the outside order. In particular
+$Q_*=q$ tests only $v_q$ and the values $v_t$ with $t>q$.
+Hence the conditional average is unchanged. From each qualifying order $\pi$ move the sites
+of $I$ to distinct ranks above $q$ occupied by cheap sites,
+by the exchanges of Section~\ref{sec:tilt}. There are at least
+$m^q\exp(-o(q))$ choices, since $q=O(d^2)=o(m)$.
+Again let $\rho$ denote the image, $i_j$ its site of rank $j$,
+and $c(i)=|H(i)\cap I|$.
+
+For $t>q$ put $u_t=(q/t)^2$ and $y_t=v_t(\rho)$.
+For $t>\max(q,r_0)$ we have the deterministic comparison
+\begin{equation}\label{eq:extswap}
+ v_t(\pi)\le y_t+u_t+w_t,\qquad
+ \sum_{t>\max(q,r_0)} w_t\le q\sqrt{x\lambda}
+          +C\sum_{j=1}^m\frac{c(i_j)}{\max(j,q,r_0+1)}
+\end{equation}
+with $w_t\ge0$. Indeed all live sites of $\pi$ outside $I$
+are live in $\rho$. Point pairs internal to $I$ cost at most
+$B_q/B_t\le u_t$. Mixed pairs use at most $4c(i_j)$ positive
+terms for a live outside site $i_j$. For pairs with both sites
+outside $I$, only newly blocking displaced sites can give a gain.
+Sum their costs $c_\pi(h)$ as in \eqref{eq:exchange}. Here
+displaced sites can themselves be live in $\pi$, so ranks
+$j\le q$ are included in the sum in \eqref{eq:extswap}.
+
+Since $Q_*=q$, each summand $f(v_t(\pi))$ for $t>q$ is at most
+$3\log\lambda$. Use this bound for $t\le r_0$, for
+$q<t<(1+\lambda^{-1/8})q$, and for $y_t>1/2$. The respective
+costs are bounded by $3r_0\log\lambda$, $o(q)$ and
+$3T(\rho)\log\lambda$. At the other ranks,
+\begin{equation}\label{eq:secant}
+ f(v_t(\pi))\le
+     \phi(y_t)+f(u_t)+C\lambda^{1/4}(y_t u_t+w_t).
+\end{equation}
+For this, $(1-y_t)(1-u_t)\ge c\lambda^{-1/8}$ and
+$1-v_t(\pi)\ge(1-y_t)(1-u_t)-(y_tu_t+w_t)$.
+If the subtracted quantity is at most half the product, use
+$-\log(1-z)\le2z$ for $0\le z\le1/2$. Otherwise the last term
+in \eqref{eq:secant} absorbs $3\log\lambda$.
+The singular factor has a finite product formula,
+\[
+ \prod_{t=q+1}^m(1-u_t)^{-1}
+ =\binom{2q}q\frac{(m!)^2}{(m-q)!(m+q)!}\le4^q .
+\]
+Equivalently one can use monotonicity and the integral
+\begin{equation}\label{eq:integral}
+ \sum_{t>q} f(u_t)\le q\int_1^\infty f(y^{-2})\,\dd y
+                       =2q\log2 .
+\end{equation}
+An antiderivative is
+$2y\log y-(y-1)\log(y-1)-(y+1)\log(y+1)$.
+
+It remains to bound the exponential cost of the errors as
+functions of the image order under $\PP_1$. Arbitrary fixed
+multipliers of those errors are allowed. The $T$ term is covered
+by \eqref{eq:moderate}. Since $\sum_{t>q}u_t\le q$,
+\[
+ \E_1\exp\left(C\lambda^{1/4}\sum_{t>q} y_t u_t\right)
+ \le \exp(Cq\lambda^{-1/4})+
+           \exp(Cq\lambda^{1/4})\PP_1(\max_{t>q} y_t>\lambda^{-1/2})
+ =\exp(o(q)).
+\]
+The probability is at most $\exp(-c q\sqrt\lambda)$ by
+\eqref{eq:star}. For the last term of \eqref{eq:extswap} use
+\eqref{eq:product} with $M\le K$. Since
+$c(i)/\max(j,q,r_0+1)\le1$, it gives
+\[
+ \E_1\exp\left(C\lambda^{1/4}
+       \sum_j\frac{c(i_j)}{\max(j,q,r_0+1)}\right)
+ \le \exp\left(\ee^{C'\lambda^{1/4}} q x\lambda\right)
+ =\exp(o(q)).
+\]
+Also $\lambda^{1/4}\sqrt{x\lambda}=o(1)$.
+H\"older's inequality combines these bounds. Sum over the
+distinct images, divide by the number of destination choices
+and multiply by $(m)_q\le m^q$ for conditioning on the assigned
+ranks. This proves \eqref{eq:early}.
+
+\subsection*{Exact contribution of a terminal graph}
+Let $j_v$ denote the degree of $v$ in $I$.
+Starting with the edges of $G\setminus I$ already inserted,
+let $p_G(I)$ be the probability of completing precisely $G$.
+Then
+\begin{equation}\label{eq:terminal}
+ \E_0\left[\one_{\{S_q=I\}}\exp\left(\sum_{t\le q}f(v_t)\right)\right]
+ =\frac{(2q)!}{2^q(m)_q}\,\frac{p_G(I)}{\prod_v j_v!}.
+\end{equation}
+For each order of $I$, the product of the transition numerators
+is $\prod_v j_v!$. Sum the order probabilities and use
+$\prod_{t\le q} B_t=(2q)!/2^q$. The factor $1/(m)_q$ is the
+uniform probability of the particular ordered terminal set.
+Always $p_G(I)\le1$. Equality holds whenever the vertices of
+positive residual degree span a clique of $G$. Indeed each
+eligible pair must then realize one of the missing edges, and
+each missing edge remains eligible until it is chosen.
+
+The order on $I$ and the outside order are conditionally
+independent given $S_q=I$. The conditional expression in
+\eqref{eq:early} vanishes unless $v_q>1-\epsilon$.
+Hence the contribution $D_q$ of $Q_*=q$ to \eqref{eq:residual}
+satisfies
+\begin{equation}\label{eq:D}
+ D_q\le
+ \exp\{(2\log2+o(1))q+3r_0\log\lambda\}
+ \frac{(2q)!}{2^q(m)_q}
+ \sum_{I:\,|I|=q,\ v_q>1-\epsilon}\ \prod_v\frac{1}{j_v!}.
+\end{equation}
+
+\section{Bounding the largest likelihood}\label{sec:upper}
+
+Put $\theta=2q/d$. If $v_q>1-\epsilon$, some closed vertex
+neighbourhood $A$ of $G$ contains at least $(1-\epsilon)2q$
+of the residual points. Indeed choose two residual points
+independently with replacement. The probability that their
+vertices are distinct nonneighbours in $G$ is at most
+$2(B_q-\Delta_q)/(2q)^2<\epsilon$, because every such pair
+is admissible. Average first over the second point.
+The set $A$ has size $d+1$, with at most $n$ choices.
+
+For prescribed degrees $(j_v)$ with sum $2q$, the number of
+simple graphs is at most $(2q-1)!!/\prod_v j_v!$ by the pairing
+model. Thus the sum in \eqref{eq:D}, for any $0<z'\le z$, is at
+most
+\begin{equation}\label{eq:gf}
+ n(2q-1)!!\,z^{-2q}(z/z')^{2q\epsilon}
+                 Z(z)^{d+1} Z(z')^{n-d-1}.
+\end{equation}
+Indeed take the product of the series, using $z$ on $A$ and
+$z'$ outside, and retain only the appropriate degree vectors.
+The loss from the outside degrees is at most
+$(z/z')^{2q\epsilon}$. There are two factors $1/j_v!$ per
+vertex, one from \eqref{eq:terminal} and one from counting graphs.
+
+Use $z'=z(x/\lambda)^2$. Then $2q\epsilon\log(z/z')=o(q)$.
+We will use
+\[
+ \log Z(z)\le\min(z,2\sqrt z)
+\]
+by comparison with $\ee^z$ and with the square of $\ee^{\sqrt z}$.
+For $z=\theta^2$ we get $n\log Z(z')\le 4q/\lambda=o(q)$.
+For $z=\theta$ use $n\log Z(z')\le2qx/\lambda^2=o(q)$.
+The same $o(q)$ estimate holds on any compact range of
+$(z,\theta)$ in $(0,\infty)^2$. Also $\log n+\log Z(z)=o(q)$
+in these cases, since $q>q_0$, $q=O(d^2)$ and hence $d\to\infty$.
+Stirling's formula, $q/m=O(x)$ and \eqref{eq:D} yield
+\begin{equation}\label{eq:up}
+ D_q\le\exp\left(3r_0\log\lambda+
+   q\bigl[\log(d^2/n)+\Phi_z(\theta)+o(1)\bigr]\right)
+\end{equation}
+for each of these choices, where
+\[
+ \Phi_z(\theta)=3\log\theta-3+2\log2+
+          (2/\theta)\log Z(z)-2\log z .
+\]
+In particular the factorial term satisfies
+\[
+ \frac1q\log\frac{(2q)!\,(2q-1)!!}{2^q(m)_q}
+ =3\log(2q)-3-\log(2m)+o(1)
+ =\log(d^2/n)+3\log\theta-3+o(1).
+\]
+
+\subsection*{Optimizing the rate}
+
+\begin{proposition}\label{prop:critical}
+The equation $3\mu(z)=2\log Z(z)$ has a unique positive root $z_*$,
+and
+\[
+ \sup_{\theta>0}\inf_{z>0}\Phi_z(\theta)=-2\log c_* .
+\]
+Both extrema are attained, with $\theta=\mu(z_*)$ and $z=z_*$.
+\end{proposition}
+
+\begin{proof}
+Under probabilities $z^j/((j!)^2 Z(z))$, the mean of $j$ is
+$\mu(z)$ and its variance is $z\mu'(z)>0$. The series for $Z$
+gives $\E j^2=z$. The mean starts at zero and increases to
+infinity since the mass below any fixed index tends to zero
+as $z\to\infty$. Differentiating in $z$ shows that
+$\Phi(\theta)=\inf_z\Phi_z(\theta)$ is attained at the
+continuous choice $z=z(\theta)$ given by $\mu(z)=\theta$.
+The elementary bounds
+\begin{equation}\label{eq:ends}
+ \Phi_\theta(\theta)\le\log\theta-1+2\log2,\qquad
+ \Phi_{\theta^2}(\theta)\le-\log\theta+1+2\log2
+\end{equation}
+show that $\Phi$ tends to $-\infty$ at both ends.
+Also $\theta\Phi(\theta)\to0$ at zero since $\mu(z)\sim z$ there.
+
+Put $g=3\mu-2\log Z$. Differentiation gives
+$\theta^2\Phi'(\theta)=g(z(\theta))$.
+By $Z'+zZ''=Z$,
+\[
+ Z^2g'=3Z^2-3z(Z')^2-2ZZ',\qquad
+ (Z^2 g')'=(Z')^2-2ZZ''<0 .
+\]
+Indeed $Z'/Z=\E[(j+1)^{-1}]$ and
+$Z''/Z=\E[((j+1)(j+2))^{-1}]$. Apply Cauchy--Schwarz
+and $(j+1)^{-2}\le 2/((j+1)(j+2))$, strict for $j>0$.
+Thus $g$ starts at zero with positive slope and can switch
+to decreasing at most once. It becomes negative somewhere since
+$\Phi$ tends to $-\infty$ at infinity. This proves uniqueness and
+places the maximum of $\Phi$ at $\mu(z_*)$. Substitution gives
+$\exp(-\max\Phi/2)=z_*/(2\mu(z_*)^{3/2})$.
+\end{proof}
+
+For the numerical value one may bracket $z_*$ between
+$7.085552745$ and $7.085552747$ by evaluating $g$ at the endpoints.
+Sum $Z$ and $zZ'$ through index $24$ and bound each tail by twice
+its first term. For the logarithm use
+$\log w=2\sum_{j\ge0}t^{2j+1}/(2j+1)$, $t=(w-1)/(w+1)$,
+on $w=2$ and $w=Z/32$ through $j=19$ with the geometric tail bound.
+These rational comparisons give $0.95481750<c_*<0.95481752$.
+
+\subsection*{Consequences of the upper bound}
+Suppose first that $d=O(\sqrt n)$, so $r_0=0$.
+If $\limsup d/\sqrt n<c_*$, \eqref{eq:ends} supplies
+$D_q\le\exp(-c_1q)$ near both ends of the $\theta$ range
+for some $c_1>0$. On the remaining compact interval use
+$z=z(\theta)$ in \eqref{eq:up} for the same conclusion,
+decreasing $c_1$ if necessary. Thus the sum over $q>q_0$
+tends to zero. The small $Q_*$ bound, \eqref{eq:residual} and
+\eqref{eq:normal} prove the subcritical assertion, including
+normalization by $s\to1$.
+
+If $d/\sqrt n\to c>0$, the same tail bounds and the optimized
+compact bound give
+\[
+ \limsup\frac{\log M_A}{d}\le J(c)
+\]
+since $J(c)\ge0$ and $\log m=o(d)$. Finally let
+$\sqrt n\ll d=o(n)$ and put $R_*=d^3/n$. Using $z=\theta^2$
+throughout gives
+\[
+ D_q\le\exp\{3r_0\log\lambda+
+                q[\log(2\ee R_*/q)+o(1)]\}.
+\]
+For any real $\eta$ the maximum over $q>0$ of
+$q[\log(2\ee R_*/q)+\eta]$ is $2R_*\ee^\eta$.
+Since $r_0\log\lambda+\log m=o(R_*)$, the small $Q_*$
+estimate and \eqref{eq:large} give $\log M_A\le(2+o(1))R_*$.
+
+\section{Clique targets attain the rates}\label{sec:clique}
+
+\subsection*{The conditional mean}
+Let $I\subseteq E(G)$ have $q$ edges with $m-q\ge3$, and write
+$\E_I$ for expectation under the uniform order given $S_q=I$.
+The number of loops in \eqref{eq:delta} is
+$A_t^\circ=\sum_v\binom{D_v(t)}2$.
+Write $A^\circ(I)$ and $\Delta(I)$ for the values at $I$.
+For $q\le t\le m$ put
+\[
+ R_k=\frac{(m-t)_k}{(m-q)_k},\qquad
+ a_t^\circ=\frac{\ell t(t-1)}{m-1}.
+\]
+Thus $\E_0 A_t^\circ=a_t^\circ$. The exact conditional means are
+\begin{align}
+ \E_I A_t^\circ-a_t^\circ
+ &=R_2(A^\circ(I)-a_q^\circ),\notag\\
+ \E_I\Delta_t-B_t z_t
+ &=R_3(\Delta(I)-B_qz_q)\label{eq:conditional}\\
+ &\quad -(2\ell-1)(R_2-R_3)(A^\circ(I)-a_q^\circ).\notag
+\end{align}
+Indeed, reveal the ranks in increasing order. Given $S_t$
+and $S_q=I$, the next site is uniform over $G\setminus S_t$.
+The sum of the increments of $A_t^\circ$ over these choices is
+\[
+ K=\sum_{uv\in G\setminus S_t}(D_u+D_v)
+   =2\ell t-2A_t^\circ .
+\]
+In the non-loop sum, the term at $uv\in G\setminus S_t$ is lost
+when this edge is chosen. The increments on the other choices sum to
+$(\ell-D_u)D_v+(\ell-D_v)D_u$, since no other edge meets both ends.
+Hence the sum of the increments of $\Delta_t$ is
+$(\ell+1)K-3(\Delta_t-A_t^\circ)$.
+Subtracting the unconditional evolution, the conditional excesses
+of $A_t^\circ$ and $\Delta_t+(2\ell-1)A_t^\circ$ get multiplied
+by $1-2/(m-t)$ and $1-3/(m-t)$, respectively.
+Iteration from $q$ gives \eqref{eq:conditional}.
+
+\begin{proposition}\label{prop:clique}
+Suppose $\mathcal I$ is a family of terminal sets $I$ with
+$|I|=q\le m-3$, each supported on a clique of $G$.
+Writing $j_v$ for the degrees in $I$, we have
+\[
+ A(G)\ge
+ \frac{(d!)^n}{(2m-1)!!}\frac{(2q)!}{2^q(m)_q}
+ \sum_{I\in\mathcal I}\frac{1}{\prod_v j_v!}
+      \prod_{t>q}(1-\E_I\Delta_t/B_t)^{-1}.
+\]
+\end{proposition}
+
+\begin{proof}
+Apply \eqref{eq:ratio}, \eqref{eq:terminal} with $p_G(I)=1$
+and conditional independence. Use Jensen's inequality for
+the exponential and then for $f$ at each $t>q$.
+\end{proof}
+
+\subsection*{The singular product}
+Take $2\le d\le n/2$ with $d\to\infty$, and fix a copy of $K_d$
+in $G$. Let $I$ be supported on this clique, with
+$1\le q\le m/2$. Then
+\[
+ \Delta(I)=B_q-W_I,\qquad W_I=\sum_{uv\in I}j_uj_v .
+\]
+Write $p=t/m$. The probability that at least one of three specified
+outside sites is in $S_t$ is $1-R_3\le3p$. Also
+$0\le R_2-R_3\le(t-q)/(m-q)\le p$, by requiring two sites to
+stay outside $S_t$ and the third to enter it.
+For $1\le q\le t$ we have $z_q-z_t\le 2p$. In \eqref{eq:z}
+the factor $(t-1)/(2t-1)$ increases and is at most $1/2$,
+so the difference is at most
+$\ell^2(t-q)/(2(m-1)(m-2))\le2p$, since $d^2\le m$.
+Consequently \eqref{eq:conditional} gives
+\begin{equation}\label{eq:prefix}
+ B_t-\E_I\Delta_t\le(B_t-B_q)(1-z_t)+W_I+
+       (5B_q+2d A^\circ(I))p .
+\end{equation}
+For an arbitrary prescribed $I$ the same bound holds with
+$W_I$ replaced by the available count $B_q-\Delta(I)$.
+As $z_t\le x(1+O(1/m))$, the factor $1-z_t$ is bounded below.
+For $u_t=(q/t)^2$ we have
+\[
+ \frac{1-B_q/B_t}{1-u_t}
+   =1+\frac{q}{(2t-1)(t+q)} .
+\]
+The logarithms of these corrections sum to $O(1)$.
+
+For $d/\sqrt n$ in a compact subinterval of $(0,\infty)$ and
+$q\asymp d$, suppose $\sum_v j_v^3=O(q)$. This implies
+$d A^\circ(I)=O(q^2)$ and
+$W_I\le\frac12\sum_v j_v^3=O(q)$.
+To sum over different $q$ without overlap, let $Q$ denote
+the edges of the fixed clique. Require the site $e$ of rank
+$q+1$ to lie in $G\setminus Q$. This makes $I$ maximal
+among the terminal sets contained in $Q$. For each such $e$,
+conditional on $S_q=I$ and this next site, the remaining
+ranks are uniform on the complement of $I+e$. Hence the
+mean deficit at $t>q$ is $\E_{I+e}\Delta_t$.
+The events for different $I,e$ are disjoint.
+The proof of Proposition~\ref{prop:clique} thus gives
+\begin{equation}\label{eq:maximal}
+ NA(G)\ge P_*\sum_I
+ \frac{(2q)!}{2^q(m)_{q+1}\prod_v j_v!}
+ \sum_{e\in G\setminus Q}\prod_{t>q}(1-\E_{I+e}v_t)^{-1},
+\end{equation}
+where $q=|I|$ may vary in the sum.
+
+At least one endpoint of $e$ has residual degree zero in $I$,
+so $\Delta(I+e)\ge\Delta(I)$. Its available count is at most
+$W_I+B_{q+1}-B_q$, and $A^\circ(I+e)=O(q)$.
+Apply \eqref{eq:prefix} to $I+e$ and collect the terms.
+Since $(B_{q+1}-B_q)z_t=O(qx)=O(1)$, this gives
+\[
+ B_t-\E_{I+e}\Delta_t
+ \le(B_t-B_q)(1-z_t)+W_I+O(1)+Cq^2p.
+\]
+Divide that bound by $(1-z_t)(B_t-B_q)$ and use
+$\log(1+y)\le y$. Since $z_t=O(1/d)$, the loss in
+the logarithm of the product due to $W_I$ is at most
+\[
+ (1+O(1/d))W_I\sum_{t>q}\frac1{(t-q)(2t+2q-1)}
+   =\frac{W_I}{4q}\log q+O(1).
+\]
+Here the sum through $2q$ equals $(\log q+O(1))/(4q)$
+by subtracting $1/(4q(t-q))$, and the rest is $O(1/q)$.
+The loss from $O(1)+Cq^2p$ is
+$O((\log q)/q+(q^2/m)\log m)=o(1)$.
+By the finite product formula in Section~\ref{sec:last},
+$\sum_{t>q} f(u_t)=2q\log2-\frac12\log q+O(1)$.
+Using $\sum_{t\le q} f(z_t)=O(qx)$ and \eqref{eq:deficit} gives
+\begin{equation}\label{eq:precision}
+ \log P_*+\sum_{t>q}f(\E_{I+e} v_t)
+ \ge 2q\log 2-\left(\tfrac12+\frac{W_I}{4q}\right)\log q-O(1).
+\end{equation}
+
+\subsection*{A bound at logarithmic distance from the threshold}
+For every fixed $z>0$ put $\theta=\mu(z)$.
+With $c=d/\sqrt n$ in a compact positive interval, we prove
+\begin{equation}\label{eq:window}
+ \log(NA(G))\ \ge\
+ d\left\{\log Z(z)-\tfrac32\left(\frac{z}{2c}\right)^{2/3}\right\}
+       -\frac{z^2}{4\theta^2}\log d-O(1).
+\end{equation}
+Assign independent degrees $j_v$ to the $d$ clique vertices
+with law $z^j/((j!)^2Z(z))$. With probability bounded away
+from zero, their sum $2q$ is even, the empirical first and
+second moments differ from $\theta$ and $z$ by at most $d^{-1/4}$,
+and the third moment is bounded. Indeed the moment conditions
+hold with high probability by Chebyshev's inequality and
+the probability of even sum tends to $1/2$, by taking the
+expectation of $(-1)^{\sum j_v}$.
+
+Given any such assignment, a uniform pairing of the $2q$ points
+is simple with probability bounded below uniformly by a
+positive constant by \cite[Theorem 1.1]{J}, since
+$\sum j_v^2=O(q)$. Assign weight $w_i=j_v$ to each point $i$
+at $v$. The sum of $w_i w_j$ over matched pairs has mean
+\[
+ \frac{(\sum_i w_i)^2-\sum_i w_i^2}{2(2q-1)}
+ = q\left(\frac{z^2}{\theta^2}+O(d^{-1/4})\right)
+\]
+and variance $O(q)$. Indeed $\sum_i w_i^2=\sum_v j_v^3=O(q)$.
+The diagonal terms in the variance sum are at most
+$(\sum_i w_i^2)^2/(2q-1)$, pairs with one common point have
+nonpositive covariance and disjoint pairs have covariance
+$O(q^{-3})$ for their matching indicators.
+Chebyshev's inequality therefore allows us to require simplicity
+and $W_I/q\le z^2/\theta^2+O(d^{-1/4})$ simultaneously with
+probability bounded below.
+
+Each simple realization accounts for $\prod_v j_v!$ pairings.
+For each degree assignment the sum of $\prod_v(j_v!)^{-1}$
+over the retained graphs is therefore at least
+$c_2(2q-1)!!\prod_v (j_v!)^{-2}$ with $c_2>0$.
+Apply \eqref{eq:maximal} to the retained sets and use
+\eqref{eq:precision} uniformly in $e$. There are
+$m-\binom d2=m(1-O(1/d))$ choices of $e$.
+After dividing each contribution by the probability of its degree
+assignment, the resulting lower bound on $NA(G)$ per unit of
+assignment probability is
+\[
+ c_3\frac{(2q)!(2q-1)!!}{2^q m^q}
+ \,4^q q^{-1/2}\,d^{-z^2/(4\theta^2)}Z(z)^d z^{-2q}
+\]
+for some $c_3>0$. Here $(m)_{q+1}\le m^{q+1}$, $q\asymp d$ and
+$d^{-1/4}\log d=o(1)$. With $h=2q/d$, Stirling's formula gives
+the logarithm of this expression as
+\[
+ d\left[\frac h2(2\log c+3\log h-3+2\log2)+\log Z(z)-h\log z\right]
+     -\frac{z^2}{4\theta^2}\log d+O(1).
+\]
+The bracket is minimized at $h=(z/(2c))^{2/3}$.
+Summation over the assignments proves \eqref{eq:window}.
+
+At $z=z_*$, write $\theta_*=\mu(z_*)$. Then
+$z_*^2/(4\theta_*^2)=c_*^2\theta_*$. Concavity gives
+$\tfrac32(1-y^{2/3})\ge1-y$ for $y>0$. Taking $y=c_*/c$,
+\eqref{eq:window} yields
+\begin{equation}\label{eq:border}
+ \log(NA(G))\ge
+ \theta_*\bigl(d-c_*\sqrt n-c_*^2\log d\bigr)-O(1).
+\end{equation}
+For any fixed $c>c_*$ the supremum in \eqref{eq:J} is attained
+at some $h>0$ by \eqref{eq:ends} and positivity. At this maximum
+differentiation gives $z(h)=2ch^{3/2}$.
+Thus the bracket in \eqref{eq:window} with $z=z(h)$ equals $J(c)$,
+which proves the matching lower rate when $d/\sqrt n\to c$.
+For $0<c\le c_*$ the matching lower rate follows from
+\eqref{eq:main}.
+
+\subsection*{Growing average residual degree}
+Take even $j\asymp d^2/n$, $q=jd/2$ and all $j$-regular residual
+graphs on the clique. Then $W_I=qj^2$ and $\ell A^\circ(I)\le2q^2$.
+Assume $q\le m/2$. We use \eqref{eq:prefix} without the
+extra conditioning. When $\sqrt n\ll d=o(n)$, the product satisfies
+\[
+ \log P_*+\sum_{t>q}f(\E_I v_t)\ge (2\log2-o(1))q .
+\]
+Indeed \eqref{eq:deficit} and the missing terms through $q$ cost
+$o(q)$. The singular product has logarithm $2q\log2+O(\log q+q^2/m)$.
+The remaining loss is at most
+\[
+ \sum_{t>q}\log\left(1+C\frac{qj^2+q^2t/m}{t^2-q^2}\right)=o(q).
+\]
+To see this, the part above $2q$ is $O(j^2+(q^2/m)\log(m/q))$.
+For $q<t\le2q$ divide by $q$ and bound by
+$\int_0^1\log(1+C(j^2/q+q/m)/y)\,\dd y$, which tends to zero.
+If $d/n$ is bounded away from zero and $j\le d/2$, the same
+estimates give a lower bound $-O(q)$ with absolute implied
+constant, since $j^2/q\le1$, $q/m\le1/2$ and the deficit
+in \eqref{eq:deficit} is $o(q)$.
+
+By the simplicity lower bound following \eqref{eq:simplicity}, applied with parameters $d,j$,
+the weighted sum $\sum_I\prod_v(j_v!)^{-1}$ is
+\[
+ (2q-1)!!\,(j!)^{-2d}\exp\{-O(1+j^2)\}.
+\]
+For $\sqrt n\ll d=o(n)$ take $j\sim4d^2/n$. Since $j^2=o(q)$,
+Proposition~\ref{prop:clique} and $(m)_q\le m^q$ give
 \begin{align*}
- C a W\sum_{t\ge T}\frac{E_t+aB D_0}{t}
- &\le C a W\left(\frac1m+a^2D_1+\frac{aBd}{m}
-               +aB D_0\log m\right)+o(1)\\
- &=O(d^3/n^2)+o(1).
+ \frac{\log(NA(G))}{q}
+ &\ge\log(d^2/n)+3\log j-3+2\log2-\frac4j\log(j!)-o(1)\\
+ &=\log(4\ee d^2/(nj))-o(1)=1-o(1).
 \end{align*}
-In particular
-$a^2 W B D_0\log m
- =O((d^2/n)\log^2 n((nd)^{-1/2}+\sqrt d/n))=o(1)$.
-Also $a^2d^2 B^2=o(1)$, so the bounded-kernel truncation
-does not cost a logarithmic factor at the boundary.
+As $q\sim2d^3/n$, this proves the extreme likelihood formulas
+for $A$. For $P$ use $s\to1$ in the bounded $d/\sqrt n$ range
+and \eqref{eq:large} for the larger degrees.
 
-The main term by \eqref{eq:P} and \eqref{eq:beta} is
+If $d/n$ is bounded away from zero, take even $j\sim\alpha d^2/n$
+for a sufficiently small fixed $\alpha\in(0,1/2)$. The estimates
+with $j^2\le q$ give
 \[
- a^2 W\sum_{t\ge T}\frac{h(t/m)}{t}
-       \bigl(1+O(x+1/t)\bigr)
-   =\frac{a^2 W}{12}+O(d^3/n^2)+o(1).
+ \frac{\log(NA(G))}{q}\ge \log(1/\alpha)-O(1)
 \]
-Indeed $h(p)/p=p(p-1-\log p)$ extends by zero at zero and has
-bounded variation. Its Riemann sum differs from \eqref{eq:norm}
-by $O(1/m)$, the discarded terms cost $O(T/m)$, and the $1/t$
-error inside parentheses costs $O(\log m/m)$ before multiplying
-by $a^2W$. The $x$ error contributes $O(d^3/n^2)$.
-This proves
-\[
- \E_a F\ge\frac{a^2W}{12}-O(d^3/n^2)-o(1).
-\]
+with an absolute implied constant. Choosing $\alpha$ sufficiently
+small gives $\log(NA(G))=\Omega(d^3/n)$. The trivial upper bound
+$\log N\le\binom n2\log2$ has the same order here.
+The supercritical lower bounds follow by passing to subsequences.
 
-\begin{lemma}\label{lem:constant}
-For $m=nd/2$, $a=(d-1)/m$, $W=m(d-1)$ and $n,d>0$,
-\[
- \frac{d^2}{12n}-\frac{a^2 W}{24}
-   =\frac{3d^2-3d+1}{12nd}.
-\]
-\end{lemma}
-\begin{proof}
-Substitute and expand $(d-1)^3$.
-\end{proof}
+\subsection*{Maximally connected targets}
+For every feasible $2\le d\le n/2$ a $d$-vertex-connected
+$d$-regular target containing $K_d$ exists. Start on $n-d+1$
+vertices in cyclic order. Join each vertex to its
+$k=\lfloor d/2\rfloor$ nearest neighbours on each side and
+add antipodal pairs for odd $d$, when this order is even.
+A separating deletion requires two gaps of at least $k$ deleted
+vertices. With fewer than $d$ deletions this can occur only for
+odd $d$, with exactly two gaps of length $k$ and no further
+deletions. Translating the shorter surviving interval by half
+the cycle then maps it into the longer one, so the antipodal
+edges connect the intervals.
 
-The lower bound \eqref{eq:lower}, the estimate for $H$,
-and \eqref{eq:entropy} give
-\[
- \log(N A(G))\ge-\frac{d^2}{12n}
-       +\frac{a^2 W}{24}-O(d^3/n^2)-o(1).
-\]
-Lemma~\ref{lem:constant} shows that the displayed difference
-is $O(d/n)=o(1)$ in absolute value, proving \eqref{eq:main}.
+Replace one vertex by $K_d$ and attach its neighbours bijectively
+to the clique vertices. If fewer than $d$ vertices are deleted,
+of which at most $d-2$ are outside the clique, the surviving
+outside vertices remain connected by connectivity of the original
+graph after deleting the replaced vertex as well. One of the
+disjoint attachments survives. If $d-1$ outside vertices are
+deleted, the intact clique contracts to the original vertex and
+connectivity follows again. This proves the threshold assertion.
 
-\begin{lemma}\label{lem:success}
-On a finite set suppose $\sum q=1$ and $p\ge c q$ pointwise.
-Then $\sum p\ge c$.
-\end{lemma}
-\begin{proof}
-Sum the inequalities and use $\sum q=1$.
-\end{proof}
+\section{Possible extensions}
 
-\begin{theorem}\label{thm:restart}
-If additionally $q\ge0$, $c>0$ and $s=\sum p\le1$, then for every
-event $B$,
-$\left|p(B)/s-q(B)\right|\le1-c$.
-\end{theorem}
-\begin{proof}
-By Lemma~\ref{lem:success}, $s\ge c>0$.
-Thus $p(B)/s\ge c q(B)$ and the same inequality holds on the
-complement. The two one-sided differences are bounded by
-$(1-c)q(B)$ and $(1-c)q(B^c)$, respectively.
-\end{proof}
+The logarithmic correction in \eqref{eq:border} comes from the
+number of admissible pairs left inside the terminal graph.
+Does $d-c_*\sqrt n-c_*^2\log d\to-\infty$ imply uniform relative
+error tending to zero? A matching upper bound would have to
+control the contribution of almost blocked terminal sets whose
+vertices of positive degree lack some clique edges.
 
-Apply Lemma~\ref{lem:success} and Theorem~\ref{thm:restart}
-with $p=A$, $q$ the uniform mass function and $c$ the lower
-bound in \eqref{eq:main}. At degrees $o(n^{2/3})$ this
-$c$ tends to one. This completes the proof.
+At $d\asymp n^{2/3}$ the error from the pair tilt in
+Proposition~\ref{prop:pairs} can contribute a bounded term after
+summation. Evaluating that term, including its dependence on
+the target, would test whether the total variation range can
+extend further. The one-run success question of
+\cite[Conjecture 5.1]{W} remains open here for general degrees
+up to $n/2$.
+
+\subsection*{Verification}
+The companion Lean projects in \texttt{anc/lean/} prove
+\eqref{eq:grid}, Proposition~\ref{prop:pairs}, and the finite
+sampler bounds from \eqref{eq:bulk}. The joint theorems
+\texttt{RegularOrders.bulkThroughScale} and
+\texttt{RegularOrders.totalVariation} give \eqref{eq:main}
+and the success and total variation conclusions.
+Apart from the size and degree conditions their hypothesis
+is $N/N_0\to1$, precisely the regular enumeration input in
+Section~\ref{sec:likelihood}. The graph recurrences, the split
+of the line graph and the deterministic comparison with $N_0$
+are in \texttt{EdgeOrders}. The pair tilt, including
+\eqref{eq:pairlocal}, and the convergence estimates for
+$B(n,d)$ are in \texttt{RankTilt}.
+
+For the pointwise analysis, \texttt{RankTilt.smoothUpper}
+proves the finite smooth partition bound from explicit graph
+and size conditions. Its proof uses the prescribed-rank bound,
+the centred moment \eqref{eq:raw}, Lemma~\ref{lem:quad} and
+the fixed-size transfer. The projects also treat the large-deficit
+bound, terminal enumeration, the variational characterization of
+$c_*$, the conditional means in \eqref{eq:conditional} and
+the fixed-size and maximal terminal set bounds in
+Section~\ref{sec:clique}. The asymptotic application of the
+smooth estimate, analysis of near-blocking orders and extremal
+asymptotics are manuscript arguments.
 
 \begin{thebibliography}{9}
 \bibitem{BKS}
@@ -604,6 +1663,15 @@ M. Bayati, J. H. Kim and A. Saberi,
 \emph{A sequential algorithm for generating random graphs},
 Algorithmica \textbf{58} (2010), 860--910,
 \doi{10.1007/s00453-009-9340-1}, \arx{cs/0702124}.
+\bibitem{J}
+S. Janson, \emph{The probability that a random multigraph is simple},
+Combin. Probab. Comput. \textbf{18} (2009), 205--225,
+\doi{10.1017/S0963548308009644}, \arx{math/0609802}.
+\bibitem{KV04}
+J. H. Kim and V. H. Vu,
+\emph{Sandwiching random graphs: universality between random graph models},
+Adv. Math. \textbf{188} (2004), 444--469,
+\doi{10.1016/j.aim.2003.10.007}.
 \bibitem{KV}
 J. H. Kim and V. H. Vu,
 \emph{Generating random regular graphs},
@@ -613,18 +1681,30 @@ Combinatorica \textbf{26} (2006), 683--708,
 I. Kryven, R. Versendaal and M. de Vries,
 \emph{Unified framework for asymptotically uniform iterative
 construction of generalised random graphs with local constraints},
-preprint (2026), \arx{2608.07239}.
+preprint (2026), \arx{2608.07239v1}.
 \bibitem{LW}
 A. Liebenau and N. Wormald,
 \emph{Asymptotic enumeration of graphs by degree sequence, and
 the degree sequence of a random graph},
 J. Eur. Math. Soc. \textbf{26} (2024), 1--40,
-\doi{10.4171/JEMS/1355}, \arx{1702.08373}.
+\doi{10.4171/JEMS/1355}, \arx{1702.08373v3}.
 Page reference to the preprint.
+\bibitem{NS}
+Network Science Open Questions,
+\href{https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/steger1999.5-dense/docs/paper.tex}{\emph{Asymptotic uniformity beyond the square-root scale}}
+and
+\href{https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/kim2006.2-pointwise/docs/paper.tex}{\emph{Pointwise uniformity beyond the cube-root scale}}
+\emph{in the Steger--Wormald algorithm},
+project manuscripts, revision \texttt{3b81f168} (2026).
 \bibitem{SW}
 A. Steger and N. C. Wormald,
 \emph{Generating random regular graphs quickly},
 Combin. Probab. Comput. \textbf{8} (1999), 377--396,
 \doi{10.1017/S0963548399003867}.
+\bibitem{W}
+N. C. Wormald, \emph{Models of random regular graphs},
+Surveys in Combinatorics, 1999,
+London Math. Soc. Lecture Note Ser. \textbf{267} (1999),
+239--298, \doi{10.1017/CBO9780511721335.010}.
 \end{thebibliography}
 \end{document}
