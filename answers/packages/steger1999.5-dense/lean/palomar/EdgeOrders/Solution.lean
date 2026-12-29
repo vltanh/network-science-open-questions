@@ -19,6 +19,7 @@ public import EdgeOrders.Factorial
 public import EdgeOrders.LayoutCount
 public import EdgeOrders.CliqueGain
 public import EdgeOrders.CliqueProfiles
+public import EdgeOrders.RootProfiles
 
 public section
 open Finset
@@ -463,5 +464,21 @@ theorem constantProfile (G : Finset (V × V)) (D : Finset V) (n d m q k : ℕ)
     (hk : 1 ≤ k) (hk' : 8*k ≤ d) (hq : d*k = 2*q) :
     Real.exp (constantRate n d m q k) ≤ regularCount n d m * finish G G := by
   exact EdgeOrders.constantProfile G D n d m q k hg hr hs hc hn hm hd hh hk hk' hq
+
+open Filter Topology in
+theorem rootProfiles (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (K θ z : ℝ) (hK : 0 < K) (hθ : 0 < θ) (hz : 0 < z) :
+    ∃ B : ℝ, ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ j : Fin (n i) → ℕ,
+      Even (∑ v, j v) → profileEnergy (d i) θ z j ≤ K*d i →
+      (∀ D, localized D j → profileOk (m i) D j) ∧
+      -3*(d i:ℝ)/2 * windowMin ((d i:ℝ)/Real.sqrt (n i)) z -
+        z^2/(4*θ^2)*Real.log (d i) - B ≤ profileRate (n i) (d i) (m i) j -
+        2*profileSize j*Real.log z ∧
+      d i*(terminalSlope c θ z - ε) ≤ profileRate (n i) (d i) (m i) j -
+        2*profileSize j*Real.log z := by
+  exact EdgeOrders.rootProfiles n d m hn hd c hc hx K θ z hK hθ hz
 
 end EdgeOrdersChallenge

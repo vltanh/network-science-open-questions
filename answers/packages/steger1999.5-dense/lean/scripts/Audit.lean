@@ -33,13 +33,17 @@ import all EdgeOrders.InnerContact
 import all EdgeOrders.LastRank
 import all EdgeOrders.LayoutCount
 import all EdgeOrders.Lines
+import all EdgeOrders.LogLimit
 import all EdgeOrders.Maximal
 import all EdgeOrders.Model
 import all EdgeOrders.Neighborhood
 import all EdgeOrders.PairSwitch
 import all EdgeOrders.Prefix
+import all EdgeOrders.ProfileLoss
+import all EdgeOrders.ProfilePath
 import all EdgeOrders.Propagation
 import all EdgeOrders.RankPaths
+import all EdgeOrders.RootProfiles
 import all EdgeOrders.Sampler
 import all EdgeOrders.SiteMatrix
 import all EdgeOrders.Slots
@@ -123,7 +127,8 @@ meta def paperResults : List (String × Name) :=
    ("§9, maximal prefixes", ``EdgeOrders.boundaryGain),
    ("§9, growing residual degrees", ``EdgeOrders.coarseGain),
    ("§9, degree-profile sum", ``EdgeOrders.maximalProfiles),
-   ("§9, regular residual graphs", ``EdgeOrders.constantProfile)]
+   ("§9, regular residual graphs", ``EdgeOrders.constantProfile),
+   ("§9, logarithmic threshold window", ``EdgeOrders.rootProfiles)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -192,7 +197,8 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.boundaryGain,
    ``EdgeOrdersChallenge.coarseGain,
    ``EdgeOrdersChallenge.maximalProfiles,
-   ``EdgeOrdersChallenge.constantProfile]
+   ``EdgeOrdersChallenge.constantProfile,
+   ``EdgeOrdersChallenge.rootProfiles]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
