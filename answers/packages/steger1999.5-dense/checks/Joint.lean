@@ -1,3 +1,4 @@
+import EdgeOrders.ConnectedClique
 import EdgeOrders.RootProfiles
 import EdgeOrders.CliqueProfiles
 import EdgeOrders.Growing
@@ -1712,6 +1713,293 @@ theorem denseExtremeLower (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
   obtain ⟨hd₁,hh',he⟩ := hh
   exact fun G hG D hc hs' => constantGraphs hd₁ hh' he hw'.le hk hk' hq h G hG D hc hs'
 
+/-- Probability of a target divided by its uniform probability. The flag
+selects independent restarts, or the mass in a single run. -/
+def likelihood (n d : ℕ) (retry : Bool) (G : Finset (Fin n × Fin n)) : ℝ :=
+  let w := ((targets n d).card:ℝ)*finish G G
+  if retry then w/successMass n d else w
+
+/-- Largest likelihood over the family of regular graphs. -/
+def maximumLikelihood (n d : ℕ) (retry : Bool) : ℝ :=
+  sSup (likelihood n d retry '' (targets n d : Set (Finset (Fin n × Fin n))))
+
+/-- Bounds at a fixed scale. Every target with the clique attains the lower bound. -/
+def controls (n d : ℕ) (retry : Bool) (a b : ℝ) : Prop :=
+  ∀ G ∈ targets n d, likelihood n d retry G ≤ b ∧
+    ∀ D : Finset (Fin n), D.card = d → cliqueOn G D → a ≤ likelihood n d retry G
+
+theorem controls_of_bounds {n d : ℕ} {a b : ℝ} (retry : Bool)
+    (h₁ : ∀ G ∈ targets n d, ∀ D : Finset (Fin n), D.card = d → cliqueOn G D →
+      let w := ((targets n d).card:ℝ)*finish G G
+      a ≤ w ∧ w ≤ w/successMass n d)
+    (h₂ : ∀ G ∈ targets n d,
+      let w := ((targets n d).card:ℝ)*finish G G
+      w ≤ b ∧ w/successMass n d ≤ b) : controls n d retry a b := by
+  intro G hG
+  cases retry
+  · exact ⟨(h₂ G hG).1,fun D hc hs => (h₁ G hG D hc hs).1⟩
+  exact ⟨(h₂ G hG).2,fun D hc hs => (h₁ G hG D hc hs).1.trans (h₁ G hG D hc hs).2⟩
+
+theorem witness {n d m : ℕ} (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+    ∃ G ∈ targets n d, robust G d ∧ ∃ D : Finset (Fin n), D.card = d ∧ cliqueOn G D := by
+  obtain ⟨G,hg,hr,hc,D,hD,ho⟩ := connectedClique n d hd hs ⟨m,by omega⟩
+  exact ⟨G,target_mem.mpr ⟨hg,hr⟩,hc,D,hD,ho⟩
+
+theorem controls_max {n d m : ℕ} {retry : Bool} {a b : ℝ}
+    (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) (h : controls n d retry a b) :
+    a ≤ maximumLikelihood n d retry ∧ maximumLikelihood n d retry ≤ b := by
+  obtain ⟨G,hG,_,D,hD,ho⟩ := witness hd hs he
+  have hu : ∀ w ∈ likelihood n d retry '' (targets n d : Set (Finset (Fin n × Fin n))),
+      w ≤ b := by
+    rintro _ ⟨H,hH,rfl⟩
+    exact (h H hH).1
+  have hw : likelihood n d retry G ∈
+      likelihood n d retry '' (targets n d : Set (Finset (Fin n × Fin n))) :=
+    ⟨G,hG,rfl⟩
+  exact ⟨((h G hG).2 D hD ho).trans (le_csSup ⟨b,hu⟩ hw),csSup_le ⟨_,hw⟩ hu⟩
+
+theorem rate_of_controls {a Z : ℕ → ℝ} {c : ℝ} (ha : ∀ᶠ i in atTop, 0 < a i)
+    (hz : ∀ ε > (0:ℝ), ∀ᶠ i in atTop, Real.exp ((c-ε)*a i) ≤ Z i ∧
+      Z i ≤ Real.exp ((c+ε)*a i)) :
+    Tendsto (fun i => Real.log (Z i)/a i) atTop (𝓝 c) := by
+  refine Metric.tendsto_nhds.mpr ?_
+  intro ε hε
+  filter_upwards [ha,hz (ε/2) (by positivity)] with i hi h
+  have hp := (Real.exp_pos _).trans_le h.1
+  have h₁ := Real.log_le_log (Real.exp_pos _) h.1
+  have h₂ := Real.log_le_log hp h.2
+  rw [Real.log_exp] at h₁ h₂
+  have h₁' := (le_div_iff₀ hi).mpr h₁
+  have h₂' := (div_le_iff₀ hi).mpr h₂
+  rw [Real.dist_eq,abs_lt]
+  constructor <;> linarith only [h₁',h₂',hε]
+
+theorem root_controls {n d m : ℕ → ℕ} {c : ℝ} (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hc : 0 < c) (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) (retry : Bool) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in atTop, controls (n i) (d i) retry (Real.exp ((extremeRate c-ε)*d i))
+      (Real.exp ((extremeRate c+ε)*d i)) := by
+  filter_upwards [rootExtremeLower n d m hn hd c hc hx hw ε hε,
+    rootExtremeUpper n d m hn hd c hc hx hw ε hε] with i h₁ h₂
+  exact controls_of_bounds retry h₁ h₂
+
+theorem beyondRoot {n d : ℕ → ℕ} (hn : Tendsto n atTop atTop)
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop) :
+    ∀ᶠ i in atTop, 2 ≤ d i ∧ n i ≤ d i^2 := by
+  filter_upwards [hn.eventually_ge_atTop 2,hp.eventually_ge_atTop 1] with i hn' hp'
+  have hn₁ : (0:ℝ) < n i := by exact_mod_cast (show 0 < n i by omega)
+  rw [le_div_iff₀ hn₁,one_mul] at hp'
+  have h : n i ≤ d i ^ 2 := by exact_mod_cast hp'
+  exact ⟨by nlinarith,h⟩
+
+theorem growing_controls {n d m : ℕ → ℕ} (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0))
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop)
+    (hw : regularEnumeration n d m) (retry : Bool) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in atTop, controls (n i) (d i) retry (Real.exp ((2-ε)*largeRate (n i) (d i)))
+      (Real.exp ((2+ε)*largeRate (n i) (d i))) := by
+  have hs := (beyondRoot hn hp).mono fun i h => h.2
+  filter_upwards [growingExtremeLower n d m hn hd hx hp hw ε hε,
+    growingExtremeUpper n d m hn hd hx hs hw ε hε] with i h₁ h₂
+  exact controls_of_bounds retry h₁ h₂
+
+/-- At the square-root scale the logarithm of the largest likelihood per vertex of the clique has limit J(c). -/
+theorem rootMaximum (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) (retry : Bool) :
+    Tendsto (fun i => Real.log (maximumLikelihood (n i) (d i) retry)/d i)
+      atTop (𝓝 (extremeRate c)) := by
+  obtain ⟨ht,hs⟩ := rootData hn hd hc hx hw
+  apply rate_of_controls (ht.eventually_gt_atTop 0)
+  intro ε hε
+  filter_upwards [hs,root_controls hn hd hc hx hw retry hε] with i hi h
+  exact controls_max hi.1 hi.2.1 hi.2.2.1 h
+
+/-- Above the square-root scale and for sublinear degree, the maximal log likelihood is asymptotic to 2d³/n. -/
+theorem growingMaximum (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0))
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop)
+    (hw : regularEnumeration n d m) (retry : Bool) :
+    Tendsto (fun i => Real.log (maximumLikelihood (n i) (d i) retry)/largeRate (n i) (d i))
+      atTop (𝓝 2) := by
+  apply rate_of_controls ((largeScale_top hp).eventually_gt_atTop 0)
+  intro ε hε
+  filter_upwards [beyondRoot hn hp,(pointScales n d m hn hd hx).2,
+    growing_controls hn hd hx hp hw retry hε] with i hi hh h
+  exact controls_max hi.1 hh.half hh.shape h
+
+/-- Every target containing a d-clique attains the root-scale rate. -/
+theorem rootClique (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) (retry : Bool)
+    (G : ∀ i, Finset (Fin (n i) × Fin (n i)))
+    (hG : ∀ᶠ i in atTop, G i ∈ targets (n i) (d i) ∧
+      ∃ D : Finset (Fin (n i)), D.card = d i ∧ cliqueOn (G i) D) :
+    Tendsto (fun i => Real.log (likelihood (n i) (d i) retry (G i))/d i)
+      atTop (𝓝 (extremeRate c)) := by
+  apply rate_of_controls ((rootData hn hd hc hx hw).1.eventually_gt_atTop 0)
+  intro ε hε
+  filter_upwards [hG,root_controls hn hd hc hx hw retry hε] with i hi h
+  obtain ⟨hg,D,hD,ho⟩ := hi
+  exact ⟨(h (G i) hg).2 D hD ho,(h (G i) hg).1⟩
+
+/-- Every target containing a d-clique attains the large-degree rate. -/
+theorem growingClique (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0))
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop)
+    (hw : regularEnumeration n d m) (retry : Bool)
+    (G : ∀ i, Finset (Fin (n i) × Fin (n i)))
+    (hG : ∀ᶠ i in atTop, G i ∈ targets (n i) (d i) ∧
+      ∃ D : Finset (Fin (n i)), D.card = d i ∧ cliqueOn (G i) D) :
+    Tendsto (fun i => Real.log (likelihood (n i) (d i) retry (G i))/largeRate (n i) (d i))
+      atTop (𝓝 2) := by
+  apply rate_of_controls ((largeScale_top hp).eventually_gt_atTop 0)
+  intro ε hε
+  filter_upwards [hG,growing_controls hn hd hx hp hw retry hε] with i hi h
+  obtain ⟨hg,D,hD,ho⟩ := hi
+  exact ⟨(h (G i) hg).2 D hD ho,(h (G i) hg).1⟩
+
+theorem multiplier_positive {u : ℝ} (hu : 0 < u) : 0 < multiplier u := by
+  have h := degreeMean_pos hu
+  unfold multiplier
+  positivity
+
+/-- The window lower bound gives divergent ratios on maximally connected targets. -/
+theorem criticalTargets (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (u : ℝ) (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u))
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 (multiplier u)))
+    (hs : Tendsto (fun i => (d i:ℝ) - multiplier u * Real.sqrt (n i) -
+      multiplier u^2*Real.log (d i)) atTop atTop)
+    (hw : regularEnumeration n d m) :
+    ∀ B : ℝ, ∀ᶠ i in atTop, ∃ G ∈ targets (n i) (d i), robust G (d i) ∧
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      B ≤ w ∧ w ≤ w/successMass (n i) (d i) := by
+  have hpos := multiplier_positive hu
+  obtain ⟨C,hh⟩ := criticalLower n d m hn hd _ hpos hx hw _ hu hc
+  have hd' := (rootData hn hd hpos hx hw).2
+  have ht := hs.const_mul_atTop (degreeMean_pos hu)
+  have h₁ : Tendsto (fun i => degreeMean u *
+      (d i - multiplier u * Real.sqrt (n i) - multiplier u^2*Real.log (d i)) - C)
+      atTop atTop := by
+    apply tendsto_atTop.mpr
+    intro b
+    filter_upwards [ht.eventually_ge_atTop (b+C)] with i hi
+    exact le_sub_iff_add_le.mpr hi
+  intro B
+  filter_upwards [hh,hd',(Real.tendsto_exp_atTop.comp h₁).eventually_ge_atTop B]
+    with i hi hd₁ hb
+  obtain ⟨G,hG,hg,D,hD,ho⟩ := witness hd₁.1 hd₁.2.1 hd₁.2.2.1
+  have hw' := hi G hG D hD ho
+  exact ⟨G,hG,hg,hb.trans hw'.1,hw'.2⟩
+
+/-- To prove a positive uniform rate on a half-line of scales, it suffices
+to handle positive finite limits and divergence along arbitrary subsequences. -/
+theorem half_line {x : ℕ → ℝ} {c : ℝ} (hx : ∀ᶠ i in atTop, c ≤ x i)
+    (P : ℕ → ℝ → Prop)
+    (hfin : ∀ (φ : ℕ → ℕ), Tendsto φ atTop atTop → ∀ C : ℝ, c ≤ C →
+      Tendsto (x ∘ φ) atTop (𝓝 C) → ∀ r : ℕ → ℝ, Tendsto r atTop (𝓝 0) →
+      ∀ᶠ i in atTop, P (φ i) (r i))
+    (hinf : ∀ (φ : ℕ → ℕ), Tendsto φ atTop atTop →
+      Tendsto (x ∘ φ) atTop atTop → ∀ r : ℕ → ℝ, Tendsto r atTop (𝓝 0) →
+      ∀ᶠ i in atTop, P (φ i) (r i)) :
+    ∃ δ > (0:ℝ), ∀ᶠ i in atTop, P i δ := by
+  by_contra h
+  let r (i : ℕ) := (1:ℝ)/(i+1)
+  have hr : Tendsto r atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have hbad (i : ℕ) : ∃ j, i ≤ j ∧ ¬P j (r i) := by
+    by_contra h'
+    push Not at h'
+    exact h ⟨r i,by unfold r; positivity,eventually_atTop.mpr ⟨i,h'⟩⟩
+  choose φ hφ hp using hbad
+  have htop : Tendsto φ atTop atTop := tendsto_atTop_mono hφ tendsto_id
+  by_cases h₁ : Tendsto (x ∘ φ) atTop atTop
+  · obtain ⟨i,hi⟩ := (hinf φ htop h₁ r hr).exists
+    exact hp i hi
+  rw [tendsto_atTop] at h₁
+  obtain ⟨B,hB⟩ := not_forall.mp h₁
+  have hb : ∃ᶠ i in atTop, (x ∘ φ) i ∈ Set.Icc c B := by
+    apply ((not_eventually.mp hB).and_eventually (htop.eventually hx)).mono
+    exact fun i hi => ⟨hi.2,le_of_not_ge hi.1⟩
+  obtain ⟨C,hC,ψ,hψ,ht⟩ := isCompact_Icc.tendsto_subseq' hb
+  have hs := hψ.tendsto_atTop
+  obtain ⟨i,hi⟩ := (hfin (φ ∘ ψ) (htop.comp hs) C hC.1 ht _ (hr.comp hs)).exists
+  exact hp (ψ i) hi
+
+theorem finite_obstruction {n d m : ℕ → ℕ} (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ 2*d i ≤ n i ∧ n i*d i = 2*m i)
+    (hw : regularEnumeration n d m)
+    {c : ℝ} (hc : 0 < c) (hpos : 0 < extremeRate c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    {r : ℕ → ℝ} (hr : Tendsto r atTop (𝓝 0)) :
+    ∀ᶠ i in atTop, ∃ G ∈ targets (n i) (d i), robust G (d i) ∧
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      Real.exp (r i*d i) ≤ w ∧ w ≤ w/successMass (n i) (d i) := by
+  have hd' := hd.mono fun i hi => And.intro hi.1 hi.2.2
+  have hh := rootExtremeLower n d m hn hd' c hc hx hw (extremeRate c/2) (by positivity)
+  filter_upwards [hh,(rootData hn hd' hc hx hw).2,
+    hr.eventually_le_const (show 0 < extremeRate c - extremeRate c/2 by linarith)]
+    with i hi hd₁ hb
+  obtain ⟨G,hG,hg,D,hD,ho⟩ := witness hd₁.1 hd₁.2.1 hd₁.2.2.1
+  have hw' := hi G hG D hD ho
+  exact ⟨G,hG,hg,(Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hb
+    (Nat.cast_nonneg _))).trans hw'.1,hw'.2⟩
+
+theorem unbounded_obstruction {n d m : ℕ → ℕ} (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ 2*d i ≤ n i ∧ n i*d i = 2*m i)
+    (hw : regularEnumeration n d m)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop atTop)
+    {r : ℕ → ℝ} (hr : Tendsto r atTop (𝓝 0)) :
+    ∀ᶠ i in atTop, ∃ G ∈ targets (n i) (d i), robust G (d i) ∧
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      Real.exp (r i*d i) ≤ w ∧ w ≤ w/successMass (n i) (d i) := by
+  have hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop := by
+    simpa only [← sq,div_pow,Real.sq_sqrt (Nat.cast_nonneg _)] using hx.atTop_mul_atTop₀ hx
+  have ht := hp.const_mul_atTop (Real.exp_pos (-64))
+  filter_upwards [denseExtremeLower n d m hn hd hp hw,hd,beyondRoot hn hp,
+    hr.eventually_le_const zero_lt_one,ht.eventually_ge_atTop 2] with i hi hd₁ he hr' ht'
+  obtain ⟨G,hG,hg,D,hD,ho⟩ := witness he.1 hd₁.2.1 hd₁.2.2
+  have hw' := hi G hG D hD ho
+  refine ⟨G,hG,hg,(Real.exp_le_exp.mpr ?_).trans hw'.1,hw'.2⟩
+  have hd₂ : (1:ℝ) ≤ d i := by exact_mod_cast hd₁.1
+  have hl := mul_le_mul_of_nonneg_right ht' (Nat.cast_nonneg (α:=ℝ) (d i))
+  have hb := mul_le_mul_of_nonneg_right hr' (Nat.cast_nonneg (α:=ℝ) (d i))
+  unfold largeRate
+  rw [show (d i:ℝ)^3/n i = ((d i:ℝ)^2/n i)*d i by ring]
+  linarith only [hl,hb,hd₂]
+
+/-- Failure of pointwise uniformity has exponential size for every degree sequence above the threshold by a fixed factor, up to degree n/2. -/
+theorem supercriticalTargets (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ 2*d i ≤ n i ∧ n i*d i = 2*m i)
+    (u c : ℝ) (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u))
+    (hlt : multiplier u < c)
+    (hs : ∀ᶠ i in atTop, c*Real.sqrt (n i) ≤ (d i:ℝ))
+    (hw : regularEnumeration n d m) :
+    ∃ δ > (0:ℝ), ∀ᶠ i in atTop, ∃ G ∈ targets (n i) (d i), robust G (d i) ∧
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      Real.exp (δ*d i) ≤ w ∧ w ≤ w/successMass (n i) (d i) := by
+  have hh : ∀ᶠ i in atTop, c ≤ (d i:ℝ)/Real.sqrt (n i) := by
+    filter_upwards [hs,hn.eventually_gt_atTop 0] with i hi hn'
+    exact (le_div_iff₀ (Real.sqrt_pos_of_pos (Nat.cast_pos.mpr hn'))).mpr hi
+  unfold regularEnumeration at hw
+  apply half_line hh
+  · intro φ hφ C hC ht r hr
+    have hu' := (multiplier_positive hu).trans (hlt.trans_le hC)
+    have hj := (extremeSign u C hu hu' hc).2.2.2.mpr (hlt.trans_le hC)
+    exact finite_obstruction (n:=n ∘ φ) (d:=d ∘ φ) (m:=m ∘ φ)
+      (hn.comp hφ) (hφ.eventually hd) (hw.comp hφ) hu' hj ht hr
+  intro φ hφ ht r hr
+  exact unbounded_obstruction (n:=n ∘ φ) (d:=d ∘ φ) (m:=m ∘ φ)
+    (hn.comp hφ) (hφ.eventually hd) (hw.comp hφ) ht hr
+
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
@@ -1740,3 +2028,9 @@ end RegularOrders
 #print axioms RegularOrders.rootExtremeLower
 #print axioms RegularOrders.growingExtremeLower
 #print axioms RegularOrders.denseExtremeLower
+#print axioms RegularOrders.rootMaximum
+#print axioms RegularOrders.growingMaximum
+#print axioms RegularOrders.rootClique
+#print axioms RegularOrders.growingClique
+#print axioms RegularOrders.criticalTargets
+#print axioms RegularOrders.supercriticalTargets
