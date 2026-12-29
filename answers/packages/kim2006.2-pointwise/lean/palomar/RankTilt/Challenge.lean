@@ -601,7 +601,7 @@ theorem pairCorrectionBound (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : 
 
 open Filter Topology in
 theorem bulkAtScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
-    (hd : ∀ᶠ k in atTop, 2 ≤ d k ∧ n k*d k = 2*m k) (C : ℝ)
+    (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k) (C : ℝ)
     (hs : ∀ᶠ k in atTop, (d k:ℝ)^3/(n k:ℝ)^2 ≤ C) :
     (∀ᶠ k in atTop, 2*d k ≤ n k ∧
       200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
@@ -611,7 +611,7 @@ theorem bulkAtScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
 
 open Filter Topology in
 theorem bulkLimit (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
-    (hd : ∀ᶠ k in atTop, 2 ≤ d k ∧ n k*d k = 2*m k)
+    (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k)
     (hs : Tendsto (fun k => (d k:ℝ)^3/(n k:ℝ)^2) atTop (𝓝 0)) :
     (∀ᶠ k in atTop, 2*d k ≤ n k ∧
       200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
