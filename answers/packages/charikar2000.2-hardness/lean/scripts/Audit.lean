@@ -30,6 +30,7 @@ import all DisjointDensity.Scaling
 import all DisjointDensity.Solution
 import all DisjointDensity.Structure
 import all DisjointDensity.Threshold
+import all DisjointDensity.Capped
 import all DisjointDensity.Core
 import all DisjointDensity.Transference
 
@@ -73,6 +74,8 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 6.3", ``DisjointDensity.enlarge),
    ("Lemma 6.4", ``DisjointDensity.coreLift),
    ("Theorem 6.5", ``DisjointDensity.coreBound),
+   ("Lemma 6.6", ``DisjointDensity.capDeficit),
+   ("Theorem 6.7", ``DisjointDensity.portCut),
    ("Lemma 7.1", ``DisjointDensity.angle),
    ("Lemma 7.2", ``DisjointDensity.oneLevel),
    ("Lemma 7.3", ``DisjointDensity.curve),
@@ -113,6 +116,8 @@ meta def solutionResults : List Name :=
    ``DisjointDensityChallenge.enlarge,
    ``DisjointDensityChallenge.coreLift,
    ``DisjointDensityChallenge.coreBound,
+   ``DisjointDensityChallenge.capDeficit,
+   ``DisjointDensityChallenge.portCut,
    ``DisjointDensityChallenge.angle,
    ``DisjointDensityChallenge.oneLevel,
    ``DisjointDensityChallenge.curve,
