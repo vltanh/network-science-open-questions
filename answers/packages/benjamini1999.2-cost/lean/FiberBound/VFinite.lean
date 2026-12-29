@@ -15,7 +15,8 @@ namespace Virtual
 
 open Patch
 
-/-- A finite score bound is equivalent to feasibility of the potential inequalities. -/
+/-- Companion Lemma 7 `lem:coneCriterion`.
+Feasible potentials characterize the upper bounds on mean degrees of finite sets. -/
 theorem coneCriterion {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
     (he : treeChart R e S) (B : Window A) (hb : covers R B) (t : ℝ) :
@@ -23,7 +24,8 @@ theorem coneCriterion {A H G : Type} [Fintype A] [Fintype H] [Group G]
   rw [scores_iff he hb]
   exact ⟨fun ⟨_,h⟩ _ hf => potential_upper h hf,fun h => potential_exists h⟩
 
-/-- A rational minimizer and rational edge-isoperimetric constant. -/
+/-- Companion Proposition 8 `prop:finiteExact`.
+A rational minimizing potential certifies the finite threshold and the boundary infimum. -/
 theorem finiteExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
     (he : treeChart R e S) (B : Window A) (hb : covers R B) :

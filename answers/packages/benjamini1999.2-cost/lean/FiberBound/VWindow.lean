@@ -55,7 +55,8 @@ lemma span_cover (T : Finset (FreeGroup A)) :
   obtain ⟨x,hx,h⟩ := mem_biUnion.mp hy
   exact (hu x y h).mono (fun z hz => mem_biUnion.mpr ⟨x,hx,hz⟩)
 
-/-- A finite window covers the neighbors of the central fiber. -/
+/-- Companion Lemma 5 `lem:windowExists`.
+A connected finite window covers the edge table. -/
 theorem windowExists {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
     (he : treeChart R e S) : ∃ B : Window A, covers R B := by

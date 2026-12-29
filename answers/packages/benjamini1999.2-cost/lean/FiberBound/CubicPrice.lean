@@ -90,8 +90,8 @@ end Price
 
 open Price
 
-/-- Split weight 22 along each cycle edge and 2 along each full port.
-The chosen full port saves 20 units at each of its ends. -/
+/-- Companion Lemma 13 `lem:portPrice`.
+The weight paid to a piece with a full port bounds its internal edges and full ports. -/
 theorem portPrice (M : Finset Seat) (h : (fullPorts M).Nonempty) :
     22 * cycleCount M + 2 * #(fullPorts M) + 40 ≤ 27 * M.card := by
   obtain ⟨i,hi⟩ := h

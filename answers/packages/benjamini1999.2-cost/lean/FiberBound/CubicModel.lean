@@ -163,7 +163,8 @@ end Symmetry
 
 open Symmetry
 
-/-- The dihedral action on the decagon permutes the tree generators. -/
+/-- Companion Lemma 12 `lem:decagonModel`.
+A dihedral permutation action realizes the decagon graph as a cubic Cayley graph. -/
 theorem decagonModel :
     ∃ (G : Type) (_ : Group G) (e : G ≃ Corner) (S : Finset G),
       decagonChart e S ∧ S.card = 3 := by

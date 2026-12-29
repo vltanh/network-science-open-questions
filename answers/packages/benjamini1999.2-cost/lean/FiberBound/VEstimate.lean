@@ -110,8 +110,8 @@ end Phase
 
 open Phase
 
-/-- Integer edge frequencies with modular phases yield finite periodic partitions.
-Averaging over cosets restores invariance under the full Cayley group. -/
+/-- Companion Lemma 10 `lem:phaseCut`.
+Rational frequencies give periodic finite-cell partitions with arbitrarily small loss in degree. -/
 theorem phaseCut {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
     (he : treeChart R e S) (B : Window A) (hb : covers R B)

@@ -9,6 +9,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.CoprodI
+public import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -22,7 +23,8 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 /-! # Invariant bond thresholds and finite subgraphs of Cayley graphs
 
 The direct bond formulation uses finite open clusters. The partition formulation
-uses finite cells and counts every induced edge in each cell.
+uses finite cells and counts every induced edge in each cell. The programs for
+virtually free groups use potentials on masks and balanced tag distributions.
 -/
 
 @[expose] public section
@@ -183,6 +185,226 @@ def bondScores (R : V → V → Prop) (e : G ≃ V) (S : Finset G) : Set ℝ :=
 def boundaryRatios (e : G ≃ V) (S : Finset G) : Set ℝ :=
   {c | ∃ K : Finset V, K.Nonempty ∧
     c = (∑ v ∈ K, ∑ s ∈ S, if e (e.symm v*s) ∉ K then (1:ℝ) else 0) / K.card}
+
+end FiberBound
+
+namespace FiberBound
+
+namespace Virtual
+
+/-- A free coordinate and an index of the coset. -/
+abbrev Site (A H : Type) := FreeGroup A × H
+
+/-- A finite window in the free coordinate containing the identity. -/
+abbrev Window (A : Type) := {B : Finset (FreeGroup A) // (1 : FreeGroup A) ∈ B}
+
+abbrev Dir (A : Type) := A × Bool
+abbrev Slot {A : Type} (B : Window A) (H : Type) := B.val × H
+abbrev Mask {A : Type} (B : Window A) (H : Type) := Slot B H → Bool
+
+/-- Part identifiers and a possible outgoing direction for each identifier. -/
+abbrev Tag {A : Type} (B : Window A) (H : Type) :=
+  (Slot B H → Slot B H) × (Slot B H → Option (Dir A))
+
+variable {A H G : Type}
+
+def back (d : Dir A) : Dir A := (d.1, !d.2)
+
+def letter (d : Dir A) : FreeGroup A := FreeGroup.mk [d]
+
+/-- The shift subgroup of this Cayley chart contains the free right translations. -/
+def treeChart [Group G] (R : Site A H → Site A H → Prop)
+    (e : G ≃ Site A H) (S : Finset G) : Prop :=
+  cayley R e S ∧ ∀ x : FreeGroup A, ∃ g, move e g = shift x
+
+/-- The window covers the edges at its center and contains paths from the identity
+to each of its elements, by right multiplication by letters. -/
+def covers (R : Site A H → Site A H → Prop) (B : Window A) : Prop :=
+  (∀ h v, R (1,h) v → v.1 ∈ B.val) ∧
+  ∀ x ∈ B.val, Relation.ReflTransGen (fun u v : FreeGroup A =>
+    v ∈ B.val ∧ ∃ d : Dir A, v = u * letter d) 1 x
+
+/-- Root degrees of uniform finite lists of partitions permuted by translations. -/
+def periodic [Group G] (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) : Set ℝ :=
+  {b | ∃ (Ω : Type) (_f : Fintype Ω) (C : Ω → Site A H → Finset (Site A H)),
+    Nonempty Ω ∧ (∀ ω, cells (C ω)) ∧
+    (∀ g : G, ∃ τ : Equiv.Perm Ω, ∀ ω v,
+      C (τ ω) (move e g v) = (C ω v).map (move e g).toEmbedding) ∧
+    b = (∑ ω, induced R (C ω (e 1)) (e 1)) / Fintype.card Ω}
+
+variable {B : Window A}
+
+def site (u : Slot B H) : Site A H := (u.1.val, u.2)
+
+def center (B : Window A) (h : H) : Slot B H := (⟨1,B.property⟩, h)
+
+/-- Occurrences of the same vertex in neighboring bags. -/
+def overlap (d : Dir A) (u v : Slot B H) : Prop :=
+  site u = shift (letter d) (site v)
+
+def agree (d : Dir A) (s t : Mask B H) : Prop :=
+  ∀ u v, overlap d u v → s u = t v
+
+/-- Compatible identifiers agree up to a permutation on the overlap.
+Exactly one end of each matched pair points across the tree edge. -/
+def linkedTags (d : Dir A) (s t : Tag B H) : Prop :=
+  ∃ π : Equiv.Perm (Slot B H), ∀ u v, overlap d u v →
+    π (s.1 u) = t.1 v ∧ (s.2 (s.1 u) = some d ↔ t.2 (t.1 v) ≠ some (back d))
+
+variable [Fintype H]
+
+def volume (s : Mask B H) : ℕ := #(univ.filter fun h => s (center B h))
+
+def edges (R : Site A H → Site A H → Prop) (s : Mask B H) : ℕ :=
+  ∑ h : H, if s (center B h) then #(univ.filter fun u : Slot B H =>
+    R (1,h) (site u) ∧ s u) else 0
+
+def reward (R : Site A H → Site A H → Prop) (s : Tag B H) : ℕ :=
+  ∑ h : H, #(univ.filter fun u : Slot B H =>
+    R (1,h) (site u) ∧ s.1 u = s.1 (center B h))
+
+def score (R : Site A H → Site A H → Prop) (t : ℝ) (s : Mask B H) : ℝ :=
+  edges R s - t * volume s
+
+variable [Fintype A]
+
+/-- Feasibility of the potential inequalities at a proposed finite score bound.
+An incoming direction at the top of a cone specifies its missing neighbor. -/
+def potential (R : Site A H → Site A H → Prop) (B : Window A)
+    (t : ℝ) (U : Dir A → Mask B H → ℝ) : Prop :=
+  (∀ d, 0 ≤ U d (fun _ => false)) ∧
+  (∀ d s (f : Dir A → Mask B H), (∀ i ≠ d, agree i s (f i)) →
+    score R t s + ∑ i ∈ univ.erase d, U (back i) (f i) ≤ U d s) ∧
+  (∀ s (f : Dir A → Mask B H), (∀ i, agree i s (f i)) →
+    score R t s + ∑ i, U (back i) (f i) ≤ 0)
+
+/-- Thresholds certified by the finite linear inequalities on cones. -/
+def finiteProgram (R : Site A H → Site A H → Prop) (B : Window A) : Set ℝ :=
+  {t | ∃ U, potential R B t U}
+
+/-- One-site probabilities and edge frequencies in the positive directions. -/
+def balanced (w : Tag B H → ℝ) (p : A → Tag B H → Tag B H → ℝ) : Prop :=
+  (∀ s, 0 ≤ w s) ∧ (∑ s, w s) = 1 ∧
+  (∀ a s t, 0 ≤ p a s t) ∧
+  (∀ a s t, ¬ linkedTags (a,true) s t → p a s t = 0) ∧
+  (∀ a s, ∑ t, p a s t = w s) ∧
+  (∀ a t, ∑ s, p a s t = w t)
+
+def value (R : Site A H → Site A H → Prop) (w : Tag B H → ℝ) : ℝ :=
+  (∑ s, w s * reward R s) / Fintype.card H
+
+/-- Scores in the finite linear program of oriented bag partitions. -/
+def invariantProgram (R : Site A H → Site A H → Prop) (B : Window A) : Set ℝ :=
+  {b | ∃ w p, balanced w p ∧ b = value R (B := B) w}
+
+end Virtual
+
+end FiberBound
+
+namespace FiberBound
+
+namespace Virtual
+
+namespace Marginal
+
+open MeasureTheory
+
+/-- Equality of cell labels on a finite list of sites. -/
+abbrev Shape (I : Type) := I → I → Bool
+
+variable {A H I V G : Type} {B : Window A}
+
+def pattern (q : I → V) (C : V → Finset V) : Shape I :=
+  fun i j => decide (q i ∈ C (q j))
+
+def coded (T : H → I → Slot B H) (s : Tag B H) (h : H) : Shape I :=
+  fun i j => decide (s.1 (T h i) = s.1 (T h j))
+
+variable [Group G]
+
+/-- Sites seen from every coset representative, expressed in a single bag. -/
+def table (e : G ≃ Site A H) (q : I → G) (T : H → I → Slot B H) : Prop :=
+  ∀ h i, site (T h i) = e (e.symm (1,h) * q i)
+
+/-- Distributions on the observed cell pattern for invariant finite-cell laws. -/
+def laws (e : G ≃ V) (q : I → G) : Set (Shape I → ℝ) :=
+  {d | ∃ (Ω : Type) (_m : MeasurableSpace Ω) (μ : Measure Ω) (C : Ω → V → Finset V),
+    IsProbabilityMeasure μ ∧ (∀ ω, cells (C ω)) ∧
+    (∀ v, ∀ U : Set (Finset V), MeasurableSet {ω | C ω v ∈ U}) ∧
+    (∀ g : G, ∃ τ : Ω ≃ᵐ Ω, MeasurePreserving τ μ μ ∧
+      ∀ ω v, C (τ ω) (move e g v) = (C ω v).map (move e g).toEmbedding) ∧
+    ∀ o, d o = ∫ ω, if pattern (e ∘ q) (C ω) = o then 1 else 0 ∂μ}
+
+/-- The same observations under uniform finite lists permuted by translations. -/
+def finiteLaws (e : G ≃ V) (q : I → G) : Set (Shape I → ℝ) :=
+  {d | ∃ (Ω : Type) (_f : Fintype Ω) (C : Ω → V → Finset V),
+    Nonempty Ω ∧ (∀ ω, cells (C ω)) ∧
+    (∀ g : G, ∃ τ : Equiv.Perm Ω, ∀ ω v,
+      C (τ ω) (move e g v) = (C ω v).map (move e g).toEmbedding) ∧
+    ∀ o, d o = (∑ ω, if pattern (e ∘ q) (C ω) = o then (1:ℝ) else 0) / Fintype.card Ω}
+
+variable [Fintype H]
+
+def weight (T : H → I → Slot B H) (s : Tag B H) (o : Shape I) : ℚ :=
+  (#(univ.filter fun h => coded T s h = o) : ℚ) / Fintype.card H
+
+variable [Fintype A]
+
+/-- The rational projection of the one-site marginals after averaging over cosets. -/
+def readout (T : H → I → Slot B H) (w : Tag B H → ℝ) (o : Shape I) : ℝ :=
+  ∑ s, w s * weight T s o
+
+def program (T : H → I → Slot B H) : Set (Shape I → ℝ) :=
+  {d | ∃ w p, balanced w p ∧ d = readout T w}
+
+/-- Expected score for an arbitrary signed rational test of the partition. -/
+def payoffs [Fintype I] (c : Shape I → ℚ) (D : Set (Shape I → ℝ)) : Set ℝ :=
+  (fun d => ∑ o, (c o:ℝ) * d o) '' D
+
+end Marginal
+
+end Virtual
+
+end FiberBound
+
+namespace FiberBound
+
+namespace Cubic
+
+/-- A decagon over each node of the tree. -/
+abbrev Direction := Fin 5
+abbrev Seat := Fin 10
+abbrev TreeNode := Base Direction
+abbrev Corner := TreeNode × Seat
+
+/-- The port with index i consists of the positions 2i and 2i+3 modulo ten. -/
+def port (u : Seat) : Direction :=
+  ⟨(u.val / 2 + 4 * (u.val % 2)) % 5,Nat.mod_lt _ (by decide)⟩
+
+/-- Edges of the decagon or a matching along a tree edge. -/
+def joined (v w : Corner) : Prop :=
+  (w.1 = v.1 ∧ (w.2 = v.2+1 ∨ w.2+1 = v.2)) ∨
+  w = (step (port v.2) * v.1, v.2)
+
+def cycleCount (M : Finset Seat) := #(M.filter fun u => u+1 ∈ M)
+
+def fullPorts (M : Finset Seat) :=
+  univ.filter fun i => #(M.filter fun u => port u = i) = 2
+
+variable {G : Type} [Group G]
+
+def decagonChart (e : G ≃ Corner) (S : Finset G) : Prop :=
+  cayley joined e S ∧ ∀ x : TreeNode, ∃ g, move e g = shift x
+
+/-- Root means under a finite uniform list of partitions permuted by translations. -/
+def periodicDecagon (e : G ≃ Corner) : Set ℝ :=
+  {b | ∃ (Ω : Type) (_f : Fintype Ω) (C : Ω → Corner → Finset Corner),
+    Nonempty Ω ∧ (∀ ω, cells (C ω)) ∧
+    (∀ g : G, ∃ τ : Equiv.Perm Ω, ∀ ω v,
+      C (τ ω) (move e g v) = (C ω v).map (move e g).toEmbedding) ∧
+    b = (∑ ω, induced joined (C ω (e 1)) (e 1)) / Fintype.card Ω}
+
+end Cubic
 
 end FiberBound
 -- END SHARED DEFINITIONS
@@ -438,5 +660,134 @@ theorem envelopeEstimate (r N q : ℕ) (hr : 2 ≤ r) (hn : r < N) (hq : N ≤ q
       IsLUB (finiteScores R) a ∧ IsLUB (bondScores R e S) b ∧
       r / (N:ℝ) ≤ a/S.card ∧
       b/S.card < (r/(N:ℝ))/(2-r/(N:ℝ)) + 3/(r*(r/(N:ℝ))^2) + 3*(r:ℝ)^2/(q-r:ℝ) + δ := by sorry
+
+open FiberBound.Virtual FiberBound.Virtual.Marginal FiberBound.Cubic
+
+/-- Companion Theorem 1 `thm:virtuallyFree`.
+Given a free subgroup and a transversal, finite programs determine both thresholds. -/
+theorem virtuallyFree {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (u : FreeGroup A →* G) (g : H → G)
+    (hg : Function.Bijective (fun v : Site A H => u v.1 * g v.2))
+    (S : Finset G) (hs : 1 ∉ S) (hi : ∀ x ∈ S, x⁻¹ ∈ S)
+    (ht : Subgroup.closure (S : Set G) = ⊤) :
+    ∃ (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (B : Window A) (a b : ℚ),
+      (∀ x j, e.symm (x,j) = u x⁻¹ * g j) ∧ treeChart R e S ∧ covers R B ∧
+      IsLeast (finiteProgram R B) a ∧ IsGreatest (invariantProgram R B) b ∧
+      IsGLB (boundaryRatios e S) (S.card-(a:ℝ)) ∧ IsLUB (finiteScores R) a ∧
+      IsLUB (periodic R e) b ∧ IsLUB (bondScores R e S) b := by sorry
+
+/-- Companion Theorem 2 `thm:marginalExact`.
+The compact projection of the balanced program equals the closures of both pattern sets. -/
+theorem marginalExact {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (q : I → G) (B : Window A) (hb : covers R B)
+    (T : H → I → Slot B H) (hT : table e q T) :
+    IsCompact (program T) ∧ closure (finiteLaws e q) = program T ∧
+      closure (laws e q) = program T := by sorry
+
+/-- Companion Corollary 3 `cor:signedOptimum`.
+A signed rational test has a rational maximum on the projection and the same supremum for both law classes. -/
+theorem signedOptimum {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (q : I → G) (B : Window A) (hb : covers R B)
+    (T : H → I → Slot B H) (hT : table e q T) (c : Shape I → ℚ) :
+    ∃ (b : ℚ) (w : Tag B H → ℚ) (p : A → Tag B H → Tag B H → ℚ),
+      balanced (fun s => (w s:ℝ)) (fun a s t => (p a s t:ℝ)) ∧
+      (b:ℝ) = ∑ o, (c o:ℝ) * readout T (fun s => w s) o ∧
+      IsGreatest (payoffs c (program T)) b ∧ IsLUB (payoffs c (finiteLaws e q)) b ∧
+      IsLUB (payoffs c (laws e q)) b := by sorry
+
+/-- Companion Theorem 4 `thm:degreeThree`.
+The decagon graph is cubic with boundary infimum 6/11 and bond threshold 12/5. -/
+theorem degreeThree :
+    Countable Corner ∧ Infinite Corner ∧
+    ∃ (G : Type) (_ : Group G) (e : G ≃ Corner) (S : Finset G),
+      decagonChart e S ∧ S.card = 3 ∧ IsGLB (boundaryRatios e S) (6/11) ∧
+      IsLUB (finiteScores joined) (27/11) ∧ IsLUB (bondScores joined e S) (12/5) ∧
+      12/5 ∉ bondScores joined e S ∧ 12/5 < (S.card:ℝ) - 6/11 := by sorry
+
+/-- Companion Lemma 5 `lem:windowExists`.
+A connected finite window covers the edge table. -/
+theorem windowExists {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) : ∃ B : Window A, covers R B := by sorry
+
+/-- Companion Lemma 6 `lem:queryWindow`.
+A common window covers all translates of the query by the coset representatives. -/
+theorem queryWindow {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (q : I → G) :
+    ∃ (B : Window A) (T : H → I → Slot B H), covers R B ∧ table e q T := by sorry
+
+/-- Companion Lemma 7 `lem:coneCriterion`.
+Feasible potentials characterize the upper bounds on mean degrees of finite sets. -/
+theorem coneCriterion {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B) (t : ℝ) :
+    t ∈ finiteProgram R B ↔ ∀ x ∈ finiteScores R, x ≤ t := by sorry
+
+/-- Companion Proposition 8 `prop:finiteExact`.
+A rational minimizing potential certifies the finite threshold and the boundary infimum. -/
+theorem finiteExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B) :
+    ∃ (a : ℚ) (U : Dir A → Mask B H → ℚ),
+      potential R B a (fun d s => U d s) ∧ IsLeast (finiteProgram R B) a ∧
+      IsLUB (finiteScores R) (a:ℝ) ∧ IsGLB (boundaryRatios e S) (S.card-(a:ℝ)) := by sorry
+
+/-- Companion Lemma 9 `lem:tagFrequencies`.
+An invariant finite-cell partition supplies balanced one-site and edge frequencies. -/
+theorem tagFrequencies {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B) :
+    lawScores R e ⊆ invariantProgram R B := by sorry
+
+/-- Companion Lemma 10 `lem:phaseCut`.
+Rational frequencies give periodic finite-cell partitions with arbitrarily small loss in degree. -/
+theorem phaseCut {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B)
+    (w : Tag B H → ℚ) (p : A → Tag B H → Tag B H → ℚ)
+    (hp : balanced (fun s => (w s:ℝ)) (fun a s t => (p a s t:ℝ)))
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ z ∈ periodic R e, value R (B := B) (fun s => w s) - ε < z := by sorry
+
+/-- Companion Proposition 11 `prop:invariantExact`.
+The rational maximum of the tag program equals the periodic, partition and bond suprema. -/
+theorem invariantExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B) :
+    ∃ (b : ℚ) (w : Tag B H → ℚ) (p : A → Tag B H → Tag B H → ℚ),
+      balanced (fun s => (w s:ℝ)) (fun a s t => (p a s t:ℝ)) ∧
+      (b:ℝ) = value R (B := B) (fun s => w s) ∧ IsGreatest (invariantProgram R B) b ∧
+      IsLUB (periodic R e) b ∧ IsLUB (lawScores R e) b ∧ IsLUB (bondScores R e S) b := by sorry
+
+/-- Companion Lemma 12 `lem:decagonModel`.
+A dihedral permutation action realizes the decagon graph as a cubic Cayley graph. -/
+theorem decagonModel :
+    ∃ (G : Type) (_ : Group G) (e : G ≃ Corner) (S : Finset G),
+      decagonChart e S ∧ S.card = 3 := by sorry
+
+/-- Companion Lemma 13 `lem:portPrice`.
+The weight paid to a piece with a full port bounds its internal edges and full ports. -/
+theorem portPrice (M : Finset Seat) (h : (fullPorts M).Nonempty) :
+    22 * cycleCount M + 2 * #(fullPorts M) + 40 ≤ 27 * M.card := by sorry
+
+/-- Companion Proposition 14 `prop:decagonFinite`.
+Tree balls with partial leaf decagons approach the finite upper bound 27/11. -/
+theorem decagonFinite : IsLUB (finiteScores joined) (27/11) := by sorry
+
+/-- Companion Proposition 15 `prop:decagonInvariant`.
+Packing the fiber costs and cutting periodic lines give the invariant threshold 12/5. -/
+theorem decagonInvariant {G : Type} [Group G] (e : G ≃ Corner) (S : Finset G)
+    (he : decagonChart e S) :
+    IsLUB (periodicDecagon e) (12/5) ∧ IsLUB (lawScores joined e) (12/5) ∧
+    IsLUB (bondScores joined e S) (12/5) := by sorry
+
+/-- Companion Proposition 16 `prop:lowDegree`.
+Cayley graphs of degree at most two have both suprema equal to their degree. -/
+theorem lowDegree {V G : Type} [Countable V] [Group G] (R : V → V → Prop)
+    (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hd : S.card ≤ 2) :
+    IsLUB (finiteScores R) S.card ∧ IsLUB (bondScores R e S) S.card := by sorry
 
 end FiberBoundChallenge

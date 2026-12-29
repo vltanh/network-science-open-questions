@@ -1,6 +1,9 @@
 module
 
+public import FiberBound.CubicSmall
 public import FiberBound.Threshold
+public import FiberBound.VInvariant
+public import FiberBound.VMarginal
 
 public section
 open Finset MeasureTheory FiberBound
@@ -286,5 +289,150 @@ theorem envelopeEstimate (r N q : ℕ) (hr : 2 ≤ r) (hn : r < N) (hq : N ≤ q
       r / (N:ℝ) ≤ a/S.card ∧
       b/S.card < (r/(N:ℝ))/(2-r/(N:ℝ)) + 3/(r*(r/(N:ℝ))^2) + 3*(r:ℝ)^2/(q-r:ℝ) + δ := by
   exact FiberBound.envelopeEstimate r N q hr hn hq δ hδ n
+
+open FiberBound.Virtual FiberBound.Virtual.Marginal FiberBound.Cubic
+
+/-- Companion Theorem 1 `thm:virtuallyFree`.
+Given a free subgroup and a transversal, finite programs determine both thresholds. -/
+theorem virtuallyFree {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (u : FreeGroup A →* G) (g : H → G)
+    (hg : Function.Bijective (fun v : Site A H => u v.1 * g v.2))
+    (S : Finset G) (hs : 1 ∉ S) (hi : ∀ x ∈ S, x⁻¹ ∈ S)
+    (ht : Subgroup.closure (S : Set G) = ⊤) :
+    ∃ (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (B : Window A) (a b : ℚ),
+      (∀ x j, e.symm (x,j) = u x⁻¹ * g j) ∧ treeChart R e S ∧ covers R B ∧
+      IsLeast (finiteProgram R B) a ∧ IsGreatest (invariantProgram R B) b ∧
+      IsGLB (boundaryRatios e S) (S.card-(a:ℝ)) ∧ IsLUB (finiteScores R) a ∧
+      IsLUB (periodic R e) b ∧ IsLUB (bondScores R e S) b := by
+  exact FiberBound.Virtual.virtuallyFree u g hg S hs hi ht
+
+/-- Companion Theorem 2 `thm:marginalExact`.
+The compact projection of the balanced program equals the closures of both pattern sets. -/
+theorem marginalExact {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (q : I → G) (B : Window A) (hb : covers R B)
+    (T : H → I → Slot B H) (hT : table e q T) :
+    IsCompact (program T) ∧ closure (finiteLaws e q) = program T ∧
+      closure (laws e q) = program T := by
+  exact FiberBound.Virtual.Marginal.marginalExact R e S he q B hb T hT
+
+/-- Companion Corollary 3 `cor:signedOptimum`.
+A signed rational test has a rational maximum on the projection and the same supremum for both law classes. -/
+theorem signedOptimum {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (q : I → G) (B : Window A) (hb : covers R B)
+    (T : H → I → Slot B H) (hT : table e q T) (c : Shape I → ℚ) :
+    ∃ (b : ℚ) (w : Tag B H → ℚ) (p : A → Tag B H → Tag B H → ℚ),
+      balanced (fun s => (w s:ℝ)) (fun a s t => (p a s t:ℝ)) ∧
+      (b:ℝ) = ∑ o, (c o:ℝ) * readout T (fun s => w s) o ∧
+      IsGreatest (payoffs c (program T)) b ∧ IsLUB (payoffs c (finiteLaws e q)) b ∧
+      IsLUB (payoffs c (laws e q)) b := by
+  exact FiberBound.Virtual.Marginal.signedOptimum R e S he q B hb T hT c
+
+/-- Companion Theorem 4 `thm:degreeThree`.
+The decagon graph is cubic with boundary infimum 6/11 and bond threshold 12/5. -/
+theorem degreeThree :
+    Countable Corner ∧ Infinite Corner ∧
+    ∃ (G : Type) (_ : Group G) (e : G ≃ Corner) (S : Finset G),
+      decagonChart e S ∧ S.card = 3 ∧ IsGLB (boundaryRatios e S) (6/11) ∧
+      IsLUB (finiteScores joined) (27/11) ∧ IsLUB (bondScores joined e S) (12/5) ∧
+      12/5 ∉ bondScores joined e S ∧ 12/5 < (S.card:ℝ) - 6/11 := by
+  exact FiberBound.Cubic.degreeThree
+
+/-- Companion Lemma 5 `lem:windowExists`.
+A connected finite window covers the edge table. -/
+theorem windowExists {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) : ∃ B : Window A, covers R B := by
+  exact FiberBound.Virtual.windowExists R e S he
+
+/-- Companion Lemma 6 `lem:queryWindow`.
+A common window covers all translates of the query by the coset representatives. -/
+theorem queryWindow {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (q : I → G) :
+    ∃ (B : Window A) (T : H → I → Slot B H), covers R B ∧ table e q T := by
+  exact FiberBound.Virtual.Marginal.queryWindow R e S he q
+
+/-- Companion Lemma 7 `lem:coneCriterion`.
+Feasible potentials characterize the upper bounds on mean degrees of finite sets. -/
+theorem coneCriterion {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B) (t : ℝ) :
+    t ∈ finiteProgram R B ↔ ∀ x ∈ finiteScores R, x ≤ t := by
+  exact FiberBound.Virtual.coneCriterion R e S he B hb t
+
+/-- Companion Proposition 8 `prop:finiteExact`.
+A rational minimizing potential certifies the finite threshold and the boundary infimum. -/
+theorem finiteExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B) :
+    ∃ (a : ℚ) (U : Dir A → Mask B H → ℚ),
+      potential R B a (fun d s => U d s) ∧ IsLeast (finiteProgram R B) a ∧
+      IsLUB (finiteScores R) (a:ℝ) ∧ IsGLB (boundaryRatios e S) (S.card-(a:ℝ)) := by
+  exact FiberBound.Virtual.finiteExact R e S he B hb
+
+/-- Companion Lemma 9 `lem:tagFrequencies`.
+An invariant finite-cell partition supplies balanced one-site and edge frequencies. -/
+theorem tagFrequencies {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B) :
+    lawScores R e ⊆ invariantProgram R B := by
+  exact FiberBound.Virtual.tagFrequencies R e S he B hb
+
+/-- Companion Lemma 10 `lem:phaseCut`.
+Rational frequencies give periodic finite-cell partitions with arbitrarily small loss in degree. -/
+theorem phaseCut {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B)
+    (w : Tag B H → ℚ) (p : A → Tag B H → Tag B H → ℚ)
+    (hp : balanced (fun s => (w s:ℝ)) (fun a s t => (p a s t:ℝ)))
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ z ∈ periodic R e, value R (B := B) (fun s => w s) - ε < z := by
+  exact FiberBound.Virtual.phaseCut R e S he B hb w p hp ε hε
+
+/-- Companion Proposition 11 `prop:invariantExact`.
+The rational maximum of the tag program equals the periodic, partition and bond suprema. -/
+theorem invariantExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
+    (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
+    (he : treeChart R e S) (B : Window A) (hb : covers R B) :
+    ∃ (b : ℚ) (w : Tag B H → ℚ) (p : A → Tag B H → Tag B H → ℚ),
+      balanced (fun s => (w s:ℝ)) (fun a s t => (p a s t:ℝ)) ∧
+      (b:ℝ) = value R (B := B) (fun s => w s) ∧ IsGreatest (invariantProgram R B) b ∧
+      IsLUB (periodic R e) b ∧ IsLUB (lawScores R e) b ∧ IsLUB (bondScores R e S) b := by
+  exact FiberBound.Virtual.invariantExact R e S he B hb
+
+/-- Companion Lemma 12 `lem:decagonModel`.
+A dihedral permutation action realizes the decagon graph as a cubic Cayley graph. -/
+theorem decagonModel :
+    ∃ (G : Type) (_ : Group G) (e : G ≃ Corner) (S : Finset G),
+      decagonChart e S ∧ S.card = 3 := by
+  exact FiberBound.Cubic.decagonModel
+
+/-- Companion Lemma 13 `lem:portPrice`.
+The weight paid to a piece with a full port bounds its internal edges and full ports. -/
+theorem portPrice (M : Finset Seat) (h : (fullPorts M).Nonempty) :
+    22 * cycleCount M + 2 * #(fullPorts M) + 40 ≤ 27 * M.card := by
+  exact FiberBound.Cubic.portPrice M h
+
+/-- Companion Proposition 14 `prop:decagonFinite`.
+Tree balls with partial leaf decagons approach the finite upper bound 27/11. -/
+theorem decagonFinite : IsLUB (finiteScores joined) (27/11) := by
+  exact FiberBound.Cubic.decagonFinite
+
+/-- Companion Proposition 15 `prop:decagonInvariant`.
+Packing the fiber costs and cutting periodic lines give the invariant threshold 12/5. -/
+theorem decagonInvariant {G : Type} [Group G] (e : G ≃ Corner) (S : Finset G)
+    (he : decagonChart e S) :
+    IsLUB (periodicDecagon e) (12/5) ∧ IsLUB (lawScores joined e) (12/5) ∧
+    IsLUB (bondScores joined e S) (12/5) := by
+  exact FiberBound.Cubic.decagonInvariant e S he
+
+/-- Companion Proposition 16 `prop:lowDegree`.
+Cayley graphs of degree at most two have both suprema equal to their degree. -/
+theorem lowDegree {V G : Type} [Countable V] [Group G] (R : V → V → Prop)
+    (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hd : S.card ≤ 2) :
+    IsLUB (finiteScores R) S.card ∧ IsLUB (bondScores R e S) S.card := by
+  exact FiberBound.Cubic.lowDegree R e S he hd
 
 end FiberBoundChallenge

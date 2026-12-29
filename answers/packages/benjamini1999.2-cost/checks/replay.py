@@ -26,7 +26,8 @@ def replay(project):
 
     script = project / "palomar" / name / "Challenge.lean"
     parts = []
-    for part in ("Defs", "TreeDefs", "FlagDefs", "BondDefs"):
+    for part in ("Defs", "TreeDefs", "FlagDefs", "BondDefs", "VDefs",
+                 "VMarginalDefs", "CubicDefs"):
         source = (project / name / (part + ".lean")).read_text()
         start = "namespace " + name
         stop = "end " + name
@@ -40,7 +41,8 @@ def replay(project):
     routes = (project / ".lake/route_deps.tsv").read_text().splitlines()
     if recorded != [line.rstrip() for line in routes]:
         raise ValueError("The formal dependency map does not match the Lean audit")
-    labels = set(re.findall(r"\\label\{([^}]+)\}", (docs / "paper.tex").read_text()))
+    papers = "\n".join((docs / p).read_text() for p in ("paper.tex", "virtual.tex"))
+    labels = set(re.findall(r"\\label\{([^}]+)\}", papers))
     entries = [line.split("\t") for line in routes]
     targets = {name + "Challenge." + row[1].split(".")[-1] for row in entries}
     if targets != set(config["theorem_names"]):

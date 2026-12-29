@@ -21,8 +21,8 @@ lemma periodic_nonempty {A H G : Type} [Group G] (R : Site A H → Site A H → 
     simp [cells,C]
   · exact fun _ => ⟨Equiv.refl _,by simp [C]⟩
 
-/-- The invariant threshold is the rational maximum of the balanced program.
-Uniform finite laws have the same supremum. -/
+/-- Companion Proposition 11 `prop:invariantExact`.
+The rational maximum of the tag program equals the periodic, partition and bond suprema. -/
 theorem invariantExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
     (he : treeChart R e S) (B : Window A) (hb : covers R B) :
@@ -46,8 +46,8 @@ theorem invariantExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
   let _ : Countable (FreeGroup A) := Virtual.Tree.countable
   exact ⟨b,w,p,hp,hb',hg,hper,hcell,bond_lub he.1 hcell⟩
 
-/-- The Cayley graph of a finitely generated virtually free group, specified
-by a free subgroup and a transversal, admits exact rational programs. -/
+/-- Companion Theorem 1 `thm:virtuallyFree`.
+Given a free subgroup and a transversal, finite programs determine both thresholds. -/
 theorem virtuallyFree {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (u : FreeGroup A →* G) (g : H → G)
     (hg : Function.Bijective (fun v : Site A H => u v.1 * g v.2))

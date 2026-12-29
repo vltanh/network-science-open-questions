@@ -20,6 +20,16 @@ import all FiberBound.Components
 import all FiberBound.Coordinates
 import all FiberBound.Copies
 import all FiberBound.Cover
+import all FiberBound.CubicBall
+import all FiberBound.CubicBudget
+import all FiberBound.CubicCount
+import all FiberBound.CubicDefs
+import all FiberBound.CubicLines
+import all FiberBound.CubicModel
+import all FiberBound.CubicPrice
+import all FiberBound.CubicSmall
+import all FiberBound.CubicTransport
+import all FiberBound.CubicWitness
 import all FiberBound.Defs
 import all FiberBound.Dispersion
 import all FiberBound.Edges
@@ -52,8 +62,8 @@ import all FiberBound.Region
 import all FiberBound.Sampling
 import all FiberBound.Segments
 import all FiberBound.Selection
-import all FiberBound.Solution
 import all FiberBound.Stars
+import all FiberBound.Solution
 import all FiberBound.Strict
 import all FiberBound.Sum
 import all FiberBound.Symmetry
@@ -65,6 +75,33 @@ import all FiberBound.Tree
 import all FiberBound.TreeDefs
 import all FiberBound.Twists
 import all FiberBound.Universal
+import all FiberBound.VAlarms
+import all FiberBound.VAnchor
+import all FiberBound.VAverage
+import all FiberBound.VCopies
+import all FiberBound.VDefs
+import all FiberBound.VDensity
+import all FiberBound.VEstimate
+import all FiberBound.VFinite
+import all FiberBound.VForms
+import all FiberBound.VFrequencies
+import all FiberBound.VGraft
+import all FiberBound.VInvariant
+import all FiberBound.VKey
+import all FiberBound.VMarginal
+import all FiberBound.VMarginalDefs
+import all FiberBound.VObservations
+import all FiberBound.VPhase
+import all FiberBound.VPoly
+import all FiberBound.VPrograms
+import all FiberBound.VReturns
+import all FiberBound.VSampling
+import all FiberBound.VTags
+import all FiberBound.VTrace
+import all FiberBound.VTree
+import all FiberBound.VUpper
+import all FiberBound.VViews
+import all FiberBound.VWindow
 import all FiberBound.Winners
 
 open Lean Elab Command
@@ -105,7 +142,23 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 18", ``FiberBound.flagFamily),
    ("Equation (12)", ``FiberBound.additiveExamples),
    ("Theorem 19", ``FiberBound.sharpEnvelope),
-   ("Equation (17)", ``FiberBound.envelopeEstimate)]
+   ("Equation (17)", ``FiberBound.envelopeEstimate),
+   ("Companion Theorem 1", ``FiberBound.Virtual.virtuallyFree),
+   ("Companion Theorem 2", ``FiberBound.Virtual.Marginal.marginalExact),
+   ("Companion Corollary 3", ``FiberBound.Virtual.Marginal.signedOptimum),
+   ("Companion Theorem 4", ``FiberBound.Cubic.degreeThree),
+   ("Companion Lemma 5", ``FiberBound.Virtual.windowExists),
+   ("Companion Lemma 6", ``FiberBound.Virtual.Marginal.queryWindow),
+   ("Companion Lemma 7", ``FiberBound.Virtual.coneCriterion),
+   ("Companion Proposition 8", ``FiberBound.Virtual.finiteExact),
+   ("Companion Lemma 9", ``FiberBound.Virtual.tagFrequencies),
+   ("Companion Lemma 10", ``FiberBound.Virtual.phaseCut),
+   ("Companion Proposition 11", ``FiberBound.Virtual.invariantExact),
+   ("Companion Lemma 12", ``FiberBound.Cubic.decagonModel),
+   ("Companion Lemma 13", ``FiberBound.Cubic.portPrice),
+   ("Companion Proposition 14", ``FiberBound.Cubic.decagonFinite),
+   ("Companion Proposition 15", ``FiberBound.Cubic.decagonInvariant),
+   ("Companion Proposition 16", ``FiberBound.Cubic.lowDegree)]
 
 meta def solutionResults : List Name :=
   [``FiberBoundChallenge.isoperimetry,
@@ -139,7 +192,23 @@ meta def solutionResults : List Name :=
    ``FiberBoundChallenge.flagFamily,
    ``FiberBoundChallenge.additiveExamples,
    ``FiberBoundChallenge.sharpEnvelope,
-   ``FiberBoundChallenge.envelopeEstimate]
+   ``FiberBoundChallenge.envelopeEstimate,
+   ``FiberBoundChallenge.virtuallyFree,
+   ``FiberBoundChallenge.marginalExact,
+   ``FiberBoundChallenge.signedOptimum,
+   ``FiberBoundChallenge.degreeThree,
+   ``FiberBoundChallenge.windowExists,
+   ``FiberBoundChallenge.queryWindow,
+   ``FiberBoundChallenge.coneCriterion,
+   ``FiberBoundChallenge.finiteExact,
+   ``FiberBoundChallenge.tagFrequencies,
+   ``FiberBoundChallenge.phaseCut,
+   ``FiberBoundChallenge.invariantExact,
+   ``FiberBoundChallenge.decagonModel,
+   ``FiberBoundChallenge.portPrice,
+   ``FiberBoundChallenge.decagonFinite,
+   ``FiberBoundChallenge.decagonInvariant,
+   ``FiberBoundChallenge.lowDegree]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

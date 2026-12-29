@@ -1,6 +1,6 @@
 # Formal correspondence
 
-[Manuscript](paper.pdf) · [Challenge](../lean/palomar/FiberBound/Challenge.lean) · [Solution](../lean/palomar/FiberBound/Solution.lean) · [Proof dependencies](paper_routes.tsv) · [Metadata](../lean/palomar/FiberBound/formalization.yaml)
+[Manuscript](paper.pdf) · [Companion](virtual.pdf) · [Challenge](../lean/palomar/FiberBound/Challenge.lean) · [Solution](../lean/palomar/FiberBound/Solution.lean) · [Proof dependencies](paper_routes.tsv) · [Metadata](../lean/palomar/FiberBound/formalization.yaml)
 
 ## Model
 
@@ -12,7 +12,7 @@ An element of [`bondScores R e S`](../lean/FiberBound/BondDefs.lean) is the expe
 
 The tree construction uses a free product of involutions indexed by $H$. A vertex consists of a tree element and a label in $H$. A compatible `presentation` is a Cayley chart whose left translations include all right translations of the tree. [`cayleyModel`](../lean/FiberBound/Cayley.lean) constructs such a chart by a semidirect product. The manuscript identifies this group with $H*C_2$. The [local budgets](../lean/FiberBound/Defs.lean) use a charge $u$ on a tree edge when the whole parent port is in the parent piece. The [flag graph](../lean/FiberBound/FlagDefs.lean) uses permutations to select subsets of a fixed size. The [mixed construction](../lean/FiberBound/Coordinates.lean) realizes directions with different supports using coordinates indexed by pairs.
 
-## Compared statements
+## Main manuscript
 
 The entries link to proofs in namespace `FiberBound`. The corresponding `FiberBoundChallenge` declarations use the same names.
 
@@ -66,6 +66,41 @@ The intermediate equations on flags occur in the following proofs.
 | (16) | [Selection](../lean/FiberBound/Selection.lean) bounds the errors outside the exposed set. [Ideal](../lean/FiberBound/Ideal.lean) bounds selector agreement under a random relabeling. [Dispersion](../lean/FiberBound/Dispersion.lean) averages these estimates using the overlap variance. |
 
 [Copies](../lean/FiberBound/Copies.lean) gives integer multiplicities for prescribed mixing weights. [Clique](../lean/FiberBound/Clique.lean) and [ProductLaws](../lean/FiberBound/ProductLaws.lean) compute the effect of a Cartesian product with a complete graph. [Segments](../lean/FiberBound/Segments.lean) handles the endpoints and interpolation. The literature comparison, including the identification with invariant isoperimetry on unimodular networks, is in the manuscript.
+
+## Virtually free groups
+
+The [companion manuscript](virtual.pdf) uses the same probability model. The [free coordinates](../lean/FiberBound/VDefs.lean) are $(x,h)\longleftrightarrow u(x^{-1})g_h$. The theorem `virtuallyFree` takes a homomorphism $u$ and representatives $g_h$ for which $(x,h)\mapsto u(x)g_h$ is bijective. The local statements require only a Cayley chart in which every right shift $x\mapsto xz$ is a left translation. They include the trivial free group. The model for `periodic` is a nonempty finite uniform list of finite-cell partitions permuted by the translations. A list may contain several orbits.
+
+[Potential inequalities](../lean/FiberBound/VDefs.lean) use arbitrarily large finite sets through legal assignments of finite support. [Grafting](../lean/FiberBound/VGraft.lean) permits independent child restrictions. [Cone returns](../lean/FiberBound/VReturns.lean) prove necessity by taking bounded suprema. [Affine elimination](../lean/FiberBound/VPoly.lean) gives rational feasible points and rational optima for bounded linear objectives.
+
+[Tags](../lean/FiberBound/VTags.lean) permit arrows to unmatched labels. Free shifts admit [equivariant roots](../lean/FiberBound/VAnchor.lean) of every finite cell. The converse uses [integer multiplicities](../lean/FiberBound/VCopies.lean), [phase permutations](../lean/FiberBound/VPhase.lean), [bounded travel](../lean/FiberBound/VKey.lean) to a common anchor and [coset averaging](../lean/FiberBound/VAverage.lean) to restore invariance. The [phase alarm](../lean/FiberBound/VAlarms.lean) controls the chance of breaking a required equality.
+
+The [observation model](../lean/FiberBound/VMarginalDefs.lean) permits any finite list, including repetitions and the empty list. The pattern is a Boolean matrix. A [transported label](../lean/FiberBound/VTrace.lean) distinguishes different labels in one bag. [Sampled observations](../lean/FiberBound/VSampling.lean) approximate the joint partition, and [rational density](../lean/FiberBound/VDensity.lean) removes the rational input restriction. The rational polytope is expressed as the compact linear image of the displayed finite system of nonnegative weights and rational equations. The optimization theorem gives a rational maximum on that image and suprema over actual laws.
+
+The [decagon chart](../lean/FiberBound/CubicDefs.lean) uses the same shift condition with a free product of involutions. [Piece counts](../lean/FiberBound/CubicCount.lean) and [mass transport](../lean/FiberBound/CubicTransport.lean) bound the degree of a finite-cell law. [Periodic lines](../lean/FiberBound/CubicLines.lean) give approximants. In the proof of `lowDegree`, the general comparison supplies the priority estimate used in the text.
+
+The names below are relative to `FiberBound`. Their final components are the corresponding names in `FiberBoundChallenge`.
+
+| Companion | Lean | Meaning |
+| --- | --- | --- |
+| Theorem 1 | [`Virtual.virtuallyFree`](../lean/FiberBound/VInvariant.lean) | Given a free subgroup and a transversal, finite programs determine both thresholds. |
+| Theorem 2 | [`Virtual.Marginal.marginalExact`](../lean/FiberBound/VMarginal.lean) | The compact projection of the balanced program equals the closures of both pattern sets. |
+| Corollary 3 | [`Virtual.Marginal.signedOptimum`](../lean/FiberBound/VMarginal.lean) | A signed rational test has a rational maximum on the projection and the same supremum for both law classes. |
+| Theorem 4 | [`Cubic.degreeThree`](../lean/FiberBound/CubicWitness.lean) | The decagon graph is cubic with boundary infimum 6/11 and bond threshold 12/5. |
+| Lemma 5 | [`Virtual.windowExists`](../lean/FiberBound/VWindow.lean) | A connected finite window covers the edge table. |
+| Lemma 6 | [`Virtual.Marginal.queryWindow`](../lean/FiberBound/VObservations.lean) | A common window covers all translates of the query by the coset representatives. |
+| Lemma 7 | [`Virtual.coneCriterion`](../lean/FiberBound/VFinite.lean) | Feasible potentials characterize the upper bounds on mean degrees of finite sets. |
+| Proposition 8 | [`Virtual.finiteExact`](../lean/FiberBound/VFinite.lean) | A rational minimizing potential certifies the finite threshold and the boundary infimum. |
+| Lemma 9 | [`Virtual.tagFrequencies`](../lean/FiberBound/VFrequencies.lean) | An invariant finite-cell partition supplies balanced one-site and edge frequencies. |
+| Lemma 10 | [`Virtual.phaseCut`](../lean/FiberBound/VEstimate.lean) | Rational frequencies give periodic finite-cell partitions with arbitrarily small loss in degree. |
+| Proposition 11 | [`Virtual.invariantExact`](../lean/FiberBound/VInvariant.lean) | The rational maximum of the tag program equals the periodic, partition and bond suprema. |
+| Lemma 12 | [`Cubic.decagonModel`](../lean/FiberBound/CubicModel.lean) | A dihedral permutation action realizes the decagon graph as a cubic Cayley graph. |
+| Lemma 13 | [`Cubic.portPrice`](../lean/FiberBound/CubicPrice.lean) | The weight paid to a piece with a full port bounds its internal edges and full ports. |
+| Proposition 14 | [`Cubic.decagonFinite`](../lean/FiberBound/CubicBall.lean) | Tree balls with partial leaf decagons approach the finite upper bound 27/11. |
+| Proposition 15 | [`Cubic.decagonInvariant`](../lean/FiberBound/CubicWitness.lean) | Packing the fiber costs and cutting periodic lines give the invariant threshold 12/5. |
+| Proposition 16 | [`Cubic.lowDegree`](../lean/FiberBound/CubicSmall.lean) | Cayley graphs of degree at most two have both suprema equal to their degree. |
+
+The companion article explains input enumeration, identifies the subgroup of even words and gives an alternative proof of rationality via semilinearity. Its discussion of amenable invariant equivalence relations and the binary-field obstruction is outside the Lean development. The last argument uses [Chazottes and coauthors](https://arxiv.org/abs/1011.2442) for the square lattice.
 
 ## Replay
 

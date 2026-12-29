@@ -1,6 +1,6 @@
 # Invariant bond thresholds and finite subgraphs of Cayley graphs
 
-[Manuscript](docs/paper.pdf) · [AMS source](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/FiberBound/comparator.json) · [Credits](CREDITS.md)
+[Manuscript](docs/paper.pdf) · [AMS source](docs/paper.tex) · [Companion](docs/virtual.pdf) · [Companion source](docs/virtual.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/FiberBound/comparator.json) · [Credits](CREDITS.md)
 
 For a Cayley graph of degree $d$, let $a=d-\iota_E$ be the supremum of the mean degrees of nonempty finite induced subgraphs. Let $b$ be the supremum of the expected root degrees of translation-invariant bond percolations with finite clusters almost surely. [Benjamini, Lyons, Peres and Schramm](https://doi.org/10.1007/s000390050080) [asked](../../../questions/benjamini1999.2.json) whether $a=b$ on every nonamenable Cayley graph.
 
@@ -32,6 +32,20 @@ In particular the infimum of $b/a$ is $1/2$ and the supremum of $(a-b)/d$ is $3-
 
 To obtain the lower estimate, let each vertex choose a translate of a fixed finite set by minimum random priority. The probability of agreement across an edge is the Jaccard similarity of the candidate sets. Reassigning isolated vertices gives the strict improvement. For sharpness, a family of Cayley graphs encodes a selection problem on sets with a random intersection size. The agreement bound uses the greedy assignment principle of [Angel and Spinka](https://arxiv.org/abs/1903.00632) and [Bavarian and coauthors](https://doi.org/10.4086/toc.2020.v016a012). Cartesian products with cliques give the rest of the region.
 
+## Virtually free groups
+
+The [companion article](docs/virtual.pdf) computes $a$ and $b$ by rational linear programs from the coset transitions of a free subgroup of finite index. In the least degree allowing a gap, a cubic tree of decagons has
+
+$$
+\iota_E=\frac6{11},\qquad a=\frac{27}{11},\qquad b=\frac{12}5 .
+$$
+
+For any finite list of group elements, observe which of them belong to the same cell of an invariant random partition into finite cells. The closure of the resulting pattern distributions is a computable rational polytope. Uniform finite lists permuted by translations have the same closure. No bound on cell diameter is needed to specify the program. A signed rational test attains its maximum on the polytope, even when no finite-cell law attains it.
+
+For finite-alphabet constraints, see [Bowen's periodic approximation](https://arxiv.org/abs/math/0304344), [Li's domino problem](https://hexagonmath.org/abs/2612.07733v1) and the [formalization for strongly irreducible subshifts](https://zenodo.org/records/24962501). The finite-cell program uses local orientations and periodic cuts to handle unbounded classes.
+
+The [linear programs](lean/FiberBound/VInvariant.lean), [marginal theorem](lean/FiberBound/VMarginal.lean) and [cubic example](lean/FiberBound/CubicWitness.lean) use the proof library of the main manuscript. The article explains the link to amenable invariant equivalence relations and why the polytope conclusion fails for groups containing $\mathbb Z^2$.
+
 ## Formal scope
 
 The [degree-four example](lean/FiberBound/Four.lean) and the [bond comparison and limit region](lean/FiberBound/Threshold.lean) use invariant laws on actual open edges. The [completion lemma](lean/FiberBound/Components.lean) relates them to finite-cell partitions. The [family calculation](lean/FiberBound/Main.lean) uses semidirect products acting on labeled fibers. The [statement guide](docs/alignment.md) describes the definitions, quantifiers and proofs. The identification with $H*C_2$, the canonical realization of an invariant law on its conull finite-cluster space and the interpretation via unimodular networks are in the manuscript.
@@ -43,10 +57,11 @@ Use Python 3.11 or later and the [pinned Lean toolchain](lean/lean-toolchain). F
 ~~~sh
 sha256sum -c MANIFEST.sha256
 python3 -B checks/fibers.py
+python3 -B checks/virtual.py
 (cd lean && lake build)
 python3 -B checks/replay.py
 ~~~
 
-The [finite checks](checks/fibers.py) test the local budgets, periodic states, priority orders on cycles, greedy assignment and balanced intersection weights.
+The [finite checks](checks/fibers.py) test the local budgets, periodic states, priority orders on cycles, greedy assignment and balanced intersection weights. The [companion checks](checks/virtual.py) exercise the tree potentials, phase matchings, decagon prices and periodic line cuts.
 
 For an isolated build, extract the [archive](submission.zip) into an empty directory and run `lake build` there. Run `python3 -B checks/replay.py /path/to/extracted/project` from this directory. Replay checks the shared definitions and dependency map, audits the solution's axioms, then compares fresh exports with the Lean kernel, Nanoda and verified Con-Ron. The standalone Challenge contains statement placeholders. The solution does not import it.

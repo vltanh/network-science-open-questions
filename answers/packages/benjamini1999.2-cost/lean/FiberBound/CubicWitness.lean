@@ -17,7 +17,8 @@ namespace Cubic
 
 open Lines
 
-/-- The line cuts attain the invariant supremum in the limit. -/
+/-- Companion Proposition 15 `prop:decagonInvariant`.
+Packing the fiber costs and cutting periodic lines give the invariant threshold 12/5. -/
 theorem decagonInvariant {G : Type} [Group G] (e : G ≃ Corner) (S : Finset G)
     (he : decagonChart e S) :
     IsLUB (periodicDecagon e) (12/5) ∧ IsLUB (lawScores joined e) (12/5) ∧
@@ -44,7 +45,8 @@ theorem decagonInvariant {G : Type} [Group G] (e : G ≃ Corner) (S : Finset G)
     ⟨hu,fun _ ht => hp.2 (fun _ hz => ht (h₁ hz))⟩
   exact ⟨hp,hl,bond_lub he.1 hl⟩
 
-/-- The cubic Cayley graph gives a strict answer in degree three. -/
+/-- Companion Theorem 4 `thm:degreeThree`.
+The decagon graph is cubic with boundary infimum 6/11 and bond threshold 12/5. -/
 theorem degreeThree :
     Countable Corner ∧ Infinite Corner ∧
     ∃ (G : Type) (_ : Group G) (e : G ≃ Corner) (S : Finset G),

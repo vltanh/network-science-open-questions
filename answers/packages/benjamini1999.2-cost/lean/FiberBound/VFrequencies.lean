@@ -137,7 +137,8 @@ lemma expected_degree (he : treeChart R e S)
 end Label
 open Label MeasureTheory
 
-/-- The one-site and edge frequencies of any invariant partition are feasible. -/
+/-- Companion Lemma 9 `lem:tagFrequencies`.
+An invariant finite-cell partition supplies balanced one-site and edge frequencies. -/
 theorem tagFrequencies {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
     (he : treeChart R e S) (B : Window A) (hb : covers R B) :
