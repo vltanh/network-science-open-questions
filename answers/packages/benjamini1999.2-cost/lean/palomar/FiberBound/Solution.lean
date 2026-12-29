@@ -1,5 +1,7 @@
 module
 
+public import FiberBound.AxisDensity
+public import FiberBound.AxisExact
 public import FiberBound.CubicSmall
 public import FiberBound.Threshold
 public import FiberBound.VInvariant
@@ -434,5 +436,109 @@ theorem lowDegree {V G : Type} [Countable V] [Group G] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hd : S.card ≤ 2) :
     IsLUB (finiteScores R) S.card ∧ IsLUB (bondScores R e S) S.card := by
   exact FiberBound.Cubic.lowDegree R e S he hd
+
+open FiberBound.Axis
+
+/-- Companion Theorem 17 `thm:tilingCriterion`.
+The invariant supremum reaches the finite bound exactly for integer tiles. -/
+theorem tilingCriterion (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
+    ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
+      IsLUB (Virtual.periodic (adjacent A) frame) (b:ℝ) ∧
+      IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧
+      (b:ℝ) ≤ 2*A.card ∧ ((b:ℝ) = 2*A.card ↔ tiles A) := by
+  exact FiberBound.Axis.tilingCriterion A h₀ h₁
+
+/-- Companion Corollary 18 `cor:packingBounds`.
+The supremum of periodic coverage bounds the gap from both sides. -/
+theorem packingBounds (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
+    (b : ℝ) (hb : IsLUB (bondScores (adjacent A) frame (jumps A)) b) :
+    ∃ δ ∈ Set.Icc (0:ℝ) 1,
+      IsLUB {ρ : ℝ | ∃ (T : Set ℤ) (P : ℕ), packing A T ∧ 0 < P ∧
+        repeats T P ∧ ρ = covered A T P} δ ∧
+      2+(2*(A.card:ℝ)-2)*δ ≤ b ∧
+      2*(A.card:ℝ)*(1-δ) ≤ (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)-b) ∧
+      (δ = 1 ↔ tiles A) := by
+  exact FiberBound.Axis.packingBounds A h₀ h₁ b hb
+
+/-- Companion Lemma 19 `lem:axisGraph`.
+Signed jumps for primitive offsets generate the free group and give degree 2k². -/
+theorem axisGraph (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
+    Virtual.treeChart (adjacent A) frame (jumps A) ∧
+    (jumps A).card = 2*A.card^2 := by
+  exact FiberBound.Axis.axisGraph A h₀ h₁
+
+/-- Companion Lemma 20 `lem:gateEstimate`.
+A dense finite set contains a packing with explicitly bounded uncovered size. -/
+theorem gateEstimate (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) :
+    ∃ Q : Finset Words, fits A K Q ∧
+      2*(A.card:ℝ)*(K.card - (A.card:ℝ)*Q.card) ≤
+        (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)*K.card - ∑ v ∈ K, induced (adjacent A) K v) := by
+  exact FiberBound.Axis.gateEstimate A h₀ K
+
+/-- Companion Proposition 21 `prop:axisFinite`.
+The finite degree supremum is 2k and the boundary infimum is 2k²−2k. -/
+theorem axisFinite (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
+    IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧
+    IsGLB (boundaryRatios frame (jumps A)) (2*(A.card:ℝ)^2-2*A.card) := by
+  exact FiberBound.Axis.axisFinite A h₀ h₁
+
+/-- Companion Proposition 22 `prop:packingUpper`.
+An interval packing bound controls every invariant finite-cluster law. -/
+theorem packingUpper (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
+    (L : ℕ) (hL : 0 < L) (ρ : ℝ) (hr : ∀ T, packing A T → covered A T L ≤ ρ) :
+    ∀ b ∈ bondScores (adjacent A) frame (jumps A),
+      2*(A.card:ℝ)*(1-ρ) ≤ (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)-b) := by
+  exact FiberBound.Axis.packingUpper A h₀ h₁ L hL ρ hr
+
+/-- Companion Proposition 23 `prop:packingLower`.
+A periodic packing gives periodic finite cells with an explicit degree guarantee. -/
+theorem packingLower (A : Finset ℕ) (h₀ : 0 ∈ A)
+    (T : Set ℤ) (hp : packing A T) (P : ℕ) (hP : 0 < P) (ht : repeats T P)
+    (n : ℕ) (hn : 0 < n) :
+    ∃ b ∈ Virtual.periodic (adjacent A) frame,
+      (2+(2*(A.card:ℝ)-2)*covered A T P)*(1-1/(n:ℝ)) ≤ b := by
+  exact FiberBound.Axis.packingLower A h₀ T hp P hP ht n hn
+
+/-- Companion Lemma 24 `lem:tilePeriod`.
+Newman's integer tiling period bound follows by repeating a finite state. -/
+theorem tilePeriod (A : Finset ℕ) :
+    tiles A ↔ ∃ (T : Set ℤ) (P : ℕ), packing A T ∧ (∀ x, hit A T x) ∧
+      0 < P ∧ P ≤ 2^(A.sup id) ∧ repeats T P := by
+  exact FiberBound.Axis.tilePeriod A
+
+/-- Companion Corollary 25 `cor:rankTwo`.
+The spacing obstruction for the triple gives bounds 5 and 57/10. -/
+theorem rankTwo :
+    let A : Finset ℕ := {0,1,3}
+    cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧ ¬ tiles A ∧
+    IsGLB (boundaryRatios frame (jumps A)) 12 ∧ IsLUB (finiteScores (adjacent A)) 6 ∧
+    ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
+      5 ≤ (b:ℝ) ∧ (b:ℝ) ≤ 57/10 ∧ (b:ℝ) < 6 := by
+  exact FiberBound.Axis.rankTwo
+
+/-- Companion Theorem 26 `thm:rankTwoExact`.
+The degree-18 example has unattained invariant threshold 104/19 and finite bound 6. -/
+theorem rankTwoExact :
+    let A : Finset ℕ := {0,1,3}
+    cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧ ¬ tiles A ∧
+    IsGLB (boundaryRatios frame (jumps A)) 12 ∧ IsLUB (finiteScores (adjacent A)) 6 ∧
+    IsLUB (Virtual.periodic (adjacent A) frame) (104/19) ∧
+    IsLUB (bondScores (adjacent A) frame (jumps A)) (104/19) ∧
+    104/19 ∉ bondScores (adjacent A) frame (jumps A) := by
+  exact FiberBound.Axis.rankTwoExact
+
+/-- Companion Proposition 27 `prop:chargeUpper`.
+Balancing the charges on horizontal pieces gives the upper bound 104/19. -/
+theorem chargeUpper :
+    let A : Finset ℕ := {0,1,3}
+    ∀ b ∈ bondScores (adjacent A) frame (jumps A), b ≤ 104/19 := by
+  exact FiberBound.Axis.chargeUpper
+
+/-- Companion Proposition 28 `prop:trackLower`.
+The explicit permutation action gives periodic laws approaching 104/19. -/
+theorem trackLower (n : ℕ) (hn : 0 < n) :
+    let A : Finset ℕ := {0,1,3}
+    ∃ b ∈ Virtual.periodic (adjacent A) frame, 104/19*(1-1/(n:ℝ)) ≤ b := by
+  exact FiberBound.Axis.trackLower n hn
 
 end FiberBoundChallenge

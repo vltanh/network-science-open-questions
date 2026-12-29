@@ -127,6 +127,8 @@ lemma lower (h₀ : 0 ∈ A) {b : ℝ} (hb : IsLUB (Virtual.periodic (adjacent A
 
 end Density
 
+/-- Companion Corollary 18 `cor:packingBounds`.
+The supremum of periodic coverage bounds the gap from both sides. -/
 theorem packingBounds (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
     (b : ℝ) (hb : IsLUB (bondScores (adjacent A) frame (jumps A)) b) :
     ∃ δ ∈ Set.Icc (0:ℝ) 1,

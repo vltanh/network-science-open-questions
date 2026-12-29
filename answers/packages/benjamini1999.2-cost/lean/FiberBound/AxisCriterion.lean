@@ -51,6 +51,8 @@ lemma misses {T : Set ℤ} {L : ℕ} (h : ¬ ∀ i ∈ range L, hit A T i) :
   rw [le_sub_iff_add_le]
   exact_mod_cast hc
 
+/-- Companion Theorem 17 `thm:tilingCriterion`.
+The invariant supremum reaches the finite bound exactly for integer tiles. -/
 theorem tilingCriterion (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
       IsLUB (Virtual.periodic (adjacent A) frame) (b:ℝ) ∧

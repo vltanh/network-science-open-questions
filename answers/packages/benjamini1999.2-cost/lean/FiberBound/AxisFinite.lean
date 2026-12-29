@@ -93,7 +93,8 @@ lemma to_limit (x y : ℝ) (h : ∀ n : ℕ, 0 < n → x*(1-1/(n:ℝ)) ≤ y) :
 
 end Rows
 
-/-- Finite arrays of successive whole ports approach the upper bound. -/
+/-- Companion Proposition 21 `prop:axisFinite`.
+The finite degree supremum is 2k and the boundary infimum is 2k²−2k. -/
 theorem axisFinite (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧
     IsGLB (boundaryRatios frame (jumps A)) (2*(A.card:ℝ)^2-2*A.card) := by

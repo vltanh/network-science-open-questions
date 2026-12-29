@@ -102,6 +102,8 @@ lemma repeat_window {A : Finset ℕ} (hp : packing A T)
 
 end Cycle
 
+/-- Companion Lemma 24 `lem:tilePeriod`.
+Newman's integer tiling period bound follows by repeating a finite state. -/
 theorem tilePeriod (A : Finset ℕ) :
     tiles A ↔ ∃ (T : Set ℤ) (P : ℕ), packing A T ∧ (∀ x, hit A T x) ∧
       0 < P ∧ P ≤ 2^(A.sup id) ∧ repeats T P := by

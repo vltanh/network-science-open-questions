@@ -102,6 +102,29 @@ The names below are relative to `FiberBound`. Their final components are the cor
 
 The companion article explains input enumeration, identifies the subgroup of even words and gives an alternative proof of rationality via semilinearity. Its discussion of amenable invariant equivalence relations and the binary-field obstruction is outside the Lean development. The last argument uses [Chazottes and coauthors](https://arxiv.org/abs/1011.2442) for the square lattice.
 
+## Integer packings on the free group
+
+Sections 6 and 7 of the [companion](virtual.pdf) use [inverse coordinates](../lean/FiberBound/AxisDefs.lean). The point for $g$ is $(g^{-1},\ast)$ and $u,v$ are the free generators for the Boolean symbols false and true. The set `jumps A` consists of $u^jv^{\pm1}u^{-i}$ for $i,j\in A$. Primitive offsets mean $0\in A\subset\mathbb N$ and $\gcd A=1$. The [generation proof](../lean/FiberBound/AxisModel.lean) uses the gcd identity. The article's reduction from arbitrary nonsingleton finite sets by translation and dilation is in the text.
+
+Membership in a packing tests the uniqueness of the offset for any covered integer. The fraction `covered A T L` counts covered sites in $[0,L)$, allowing starts in negative positions. [Periodization](../lean/FiberBound/AxisDensity.lean) keeps starts in $[-D,L)$ for $D=\max A$. The argument for [Newman's period bound](../lean/FiberBound/AxisPeriod.lean) proves that coverage of $2^D$ consecutive sites already suffices for a periodic tiling.
+
+For each occupied port the [vertical edge](../lean/FiberBound/AxisGates.lean) toward a root is unique on its horizontal line, if it exists at that start. The [finite inequality](../lean/FiberBound/AxisEstimate.lean) and [averaging](../lean/FiberBound/AxisUpper.lean) control the upper bound via an equivariant packing. The explicit example uses the [line charges](../lean/FiberBound/AxisPrice.lean) and [matching of witnesses](../lean/FiberBound/AxisWitness.lean). The proof of the upper bound first uses [finite averaging](../lean/FiberBound/AxisBalance.lean) for periodic partitions, then invokes equality of the periodic and invariant suprema. The lower bound uses the [state permutations](../lean/FiberBound/AxisTokens.lean) and [finite runs](../lean/FiberBound/AxisTrack.lean).
+
+| Statement | Declaration | Content |
+| --- | --- | --- |
+| Theorem 17 | [`Axis.tilingCriterion`](../lean/FiberBound/AxisCriterion.lean) | The invariant supremum reaches the finite bound exactly for integer tiles. |
+| Corollary 18 | [`Axis.packingBounds`](../lean/FiberBound/AxisDensity.lean) | The supremum of periodic coverage bounds the gap from both sides. |
+| Lemma 19 | [`Axis.axisGraph`](../lean/FiberBound/AxisModel.lean) | Signed jumps for primitive offsets generate the free group and give degree 2k². |
+| Lemma 20 | [`Axis.gateEstimate`](../lean/FiberBound/AxisEstimate.lean) | A dense finite set contains a packing with explicitly bounded uncovered size. |
+| Proposition 21 | [`Axis.axisFinite`](../lean/FiberBound/AxisFinite.lean) | The finite degree supremum is 2k and the boundary infimum is 2k²−2k. |
+| Proposition 22 | [`Axis.packingUpper`](../lean/FiberBound/AxisUpper.lean) | An interval packing bound controls every invariant finite-cluster law. |
+| Proposition 23 | [`Axis.packingLower`](../lean/FiberBound/AxisLower.lean) | A periodic packing gives periodic finite cells with an explicit degree guarantee. |
+| Lemma 24 | [`Axis.tilePeriod`](../lean/FiberBound/AxisPeriod.lean) | Newman's integer tiling period bound follows by repeating a finite state. |
+| Corollary 25 | [`Axis.rankTwo`](../lean/FiberBound/AxisExample.lean) | The spacing obstruction for the triple gives bounds 5 and 57/10. |
+| Theorem 26 | [`Axis.rankTwoExact`](../lean/FiberBound/AxisExact.lean) | The degree-18 example has unattained invariant threshold 104/19 and finite bound 6. |
+| Proposition 27 | [`Axis.chargeUpper`](../lean/FiberBound/AxisTariff.lean) | Balancing the charges on horizontal pieces gives the upper bound 104/19. |
+| Proposition 28 | [`Axis.trackLower`](../lean/FiberBound/AxisYield.lean) | The explicit permutation action gives periodic laws approaching 104/19. |
+
 ## Replay
 
 The [audit](../lean/scripts/Audit.lean) traverses the imported proof library and permits only `propext`, `Classical.choice` and `Quot.sound`. The [replay script](../checks/replay.py) compares the shared definitions verbatim, checks the labeled dependency table and compares Challenge and Solution exports using the [Comparator targets](../lean/palomar/FiberBound/comparator.json). See the [verification commands](../README.md#verification).

@@ -95,7 +95,8 @@ lemma score (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) (r : Words) :
 
 end Capacity
 
-/-- Full incoming pairs yield disjoint ports and a bound on the finite score. -/
+/-- Companion Lemma 20 `lem:gateEstimate`.
+A dense finite set contains a packing with explicitly bounded uncovered size. -/
 theorem gateEstimate (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) :
     ∃ Q : Finset Words, fits A K Q ∧
       2*(A.card:ℝ)*(K.card - (A.card:ℝ)*Q.card) ≤

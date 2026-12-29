@@ -46,6 +46,22 @@ For finite-alphabet constraints, see [Bowen's periodic approximation](https://ar
 
 The [linear programs](lean/FiberBound/VInvariant.lean), [marginal theorem](lean/FiberBound/VMarginal.lean) and [cubic example](lean/FiberBound/CubicWitness.lean) use the proof library of the main manuscript. The article explains the link to amenable invariant equivalence relations and why the polytope conclusion fails for groups containing $\mathbb Z^2$.
 
+## Integer tiles and a torsion-free example
+
+On $F_2=\langle u,v\rangle$ take a finite $A\subset\mathbb Z_{\ge0}$ with $0\in A$, $\gcd A=1$ and $k=|A|$. For the generators $u^jv^{\pm1}u^{-i}$ with $i,j\in A$, the [tiling criterion](lean/FiberBound/AxisCriterion.lean) gives
+
+$$
+a=2k,\qquad b=a\ \Longleftrightarrow\ A\text{ tiles }\mathbb Z\text{ by translations}.
+$$
+
+If $\delta$ is the supremal fraction covered by periodic packings of $A$, the [quantitative comparison](lean/FiberBound/AxisDensity.lean) is
+
+$$
+\frac{2k}{2k-1}(1-\delta)\le a-b\le(2k-2)(1-\delta).
+$$
+
+For $A=\{0,1,3\}$ the graph has degree $18$. It has [exact thresholds](lean/FiberBound/AxisExact.lean) $a=6$ and $b=104/19$. A charge on horizontal pieces balances special triples against their omitted points. A finite permutation action gives periodic laws approaching the upper bound.
+
 ## Formal scope
 
 The [degree-four example](lean/FiberBound/Four.lean) and the [bond comparison and limit region](lean/FiberBound/Threshold.lean) use invariant laws on actual open edges. The [completion lemma](lean/FiberBound/Components.lean) relates them to finite-cell partitions. The [family calculation](lean/FiberBound/Main.lean) uses semidirect products acting on labeled fibers. The [statement guide](docs/alignment.md) describes the definitions, quantifiers and proofs. The identification with $H*C_2$, the canonical realization of an invariant law on its conull finite-cluster space and the interpretation via unimodular networks are in the manuscript.
@@ -58,10 +74,11 @@ Use Python 3.11 or later and the [pinned Lean toolchain](lean/lean-toolchain). F
 sha256sum -c MANIFEST.sha256
 python3 -B checks/fibers.py
 python3 -B checks/virtual.py
+python3 -B checks/axis.py
 (cd lean && lake build)
 python3 -B checks/replay.py
 ~~~
 
-The [finite checks](checks/fibers.py) test the local budgets, periodic states, priority orders on cycles, greedy assignment and balanced intersection weights. The [companion checks](checks/virtual.py) exercise the tree potentials, phase matchings, decagon prices and periodic line cuts.
+The [finite checks](checks/fibers.py) test the local budgets, periodic states, priority orders on cycles, greedy assignment and balanced intersection weights. The [companion checks](checks/virtual.py) exercise the tree potentials, phase matchings, decagon prices and periodic line cuts. The [rank-two checks](checks/axis.py) test integer packing histories, charges and the explicit cells in free coordinates.
 
 For an isolated build, extract the [archive](submission.zip) into an empty directory and run `lake build` there. Run `python3 -B checks/replay.py /path/to/extracted/project` from this directory. Replay checks the shared definitions and dependency map, audits the solution's axioms, then compares fresh exports with the Lean kernel, Nanoda and verified Con-Ron. The standalone Challenge contains statement placeholders. The solution does not import it.

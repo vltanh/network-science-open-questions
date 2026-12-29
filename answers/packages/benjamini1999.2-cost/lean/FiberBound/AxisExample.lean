@@ -71,6 +71,8 @@ end Triple
 
 open Triple
 
+/-- Companion Corollary 25 `cor:rankTwo`.
+The spacing obstruction for the triple gives bounds 5 and 57/10. -/
 theorem rankTwo :
     let A : Finset ℕ := {0,1,3}
     cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧ ¬ tiles A ∧

@@ -27,7 +27,7 @@ def replay(project):
     script = project / "palomar" / name / "Challenge.lean"
     parts = []
     for part in ("Defs", "TreeDefs", "FlagDefs", "BondDefs", "VDefs",
-                 "VMarginalDefs", "CubicDefs"):
+                 "VMarginalDefs", "CubicDefs", "AxisDefs"):
         source = (project / name / (part + ".lean")).read_text()
         start = "namespace " + name
         stop = "end " + name

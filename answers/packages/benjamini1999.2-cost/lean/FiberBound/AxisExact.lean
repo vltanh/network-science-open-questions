@@ -15,6 +15,8 @@ namespace Axis
 
 open Triple
 
+/-- Companion Theorem 26 `thm:rankTwoExact`.
+The degree-18 example has unattained invariant threshold 104/19 and finite bound 6. -/
 theorem rankTwoExact :
     let A : Finset ℕ := {0,1,3}
     cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧ ¬ tiles A ∧

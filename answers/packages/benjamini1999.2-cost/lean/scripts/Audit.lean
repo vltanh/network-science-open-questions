@@ -9,6 +9,37 @@ import all FiberBound.Action
 import all FiberBound.Activity
 import all FiberBound.Adjacency
 import all FiberBound.Approximation
+import all FiberBound.AxisBalance
+import all FiberBound.AxisCoordinates
+import all FiberBound.AxisCriterion
+import all FiberBound.AxisDebit
+import all FiberBound.AxisDefs
+import all FiberBound.AxisDensity
+import all FiberBound.AxisDirections
+import all FiberBound.AxisEdges
+import all FiberBound.AxisEstimate
+import all FiberBound.AxisExact
+import all FiberBound.AxisExample
+import all FiberBound.AxisFinite
+import all FiberBound.AxisGates
+import all FiberBound.AxisLayer
+import all FiberBound.AxisLines
+import all FiberBound.AxisLower
+import all FiberBound.AxisModel
+import all FiberBound.AxisPacking
+import all FiberBound.AxisPeriod
+import all FiberBound.AxisPrice
+import all FiberBound.AxisRail
+import all FiberBound.AxisRows
+import all FiberBound.AxisSelection
+import all FiberBound.AxisSpare
+import all FiberBound.AxisSpoke
+import all FiberBound.AxisTariff
+import all FiberBound.AxisTokens
+import all FiberBound.AxisTrack
+import all FiberBound.AxisUpper
+import all FiberBound.AxisWitness
+import all FiberBound.AxisYield
 import all FiberBound.Bags
 import all FiberBound.Balls
 import all FiberBound.BondDefs
@@ -108,7 +139,8 @@ open Lean Elab Command
 
 namespace Audit
 
-meta def externalResults : List (String × Name) := []
+meta def externalResults : List (String × Name) :=
+  [("Newman (1977)", ``FiberBound.Axis.tilePeriod)]
 
 meta def paperResults : List (String × Name) :=
   [("Equation (1)", ``FiberBound.isoperimetry),
@@ -158,7 +190,19 @@ meta def paperResults : List (String × Name) :=
    ("Companion Lemma 13", ``FiberBound.Cubic.portPrice),
    ("Companion Proposition 14", ``FiberBound.Cubic.decagonFinite),
    ("Companion Proposition 15", ``FiberBound.Cubic.decagonInvariant),
-   ("Companion Proposition 16", ``FiberBound.Cubic.lowDegree)]
+   ("Companion Proposition 16", ``FiberBound.Cubic.lowDegree),
+   ("Companion Theorem 17", ``FiberBound.Axis.tilingCriterion),
+   ("Companion Corollary 18", ``FiberBound.Axis.packingBounds),
+   ("Companion Lemma 19", ``FiberBound.Axis.axisGraph),
+   ("Companion Lemma 20", ``FiberBound.Axis.gateEstimate),
+   ("Companion Proposition 21", ``FiberBound.Axis.axisFinite),
+   ("Companion Proposition 22", ``FiberBound.Axis.packingUpper),
+   ("Companion Proposition 23", ``FiberBound.Axis.packingLower),
+   ("Companion Lemma 24", ``FiberBound.Axis.tilePeriod),
+   ("Companion Corollary 25", ``FiberBound.Axis.rankTwo),
+   ("Companion Theorem 26", ``FiberBound.Axis.rankTwoExact),
+   ("Companion Proposition 27", ``FiberBound.Axis.chargeUpper),
+   ("Companion Proposition 28", ``FiberBound.Axis.trackLower)]
 
 meta def solutionResults : List Name :=
   [``FiberBoundChallenge.isoperimetry,
@@ -208,7 +252,19 @@ meta def solutionResults : List Name :=
    ``FiberBoundChallenge.portPrice,
    ``FiberBoundChallenge.decagonFinite,
    ``FiberBoundChallenge.decagonInvariant,
-   ``FiberBoundChallenge.lowDegree]
+   ``FiberBoundChallenge.lowDegree,
+   ``FiberBoundChallenge.tilingCriterion,
+   ``FiberBoundChallenge.packingBounds,
+   ``FiberBoundChallenge.axisGraph,
+   ``FiberBoundChallenge.gateEstimate,
+   ``FiberBoundChallenge.axisFinite,
+   ``FiberBoundChallenge.packingUpper,
+   ``FiberBoundChallenge.packingLower,
+   ``FiberBoundChallenge.tilePeriod,
+   ``FiberBoundChallenge.rankTwo,
+   ``FiberBoundChallenge.rankTwoExact,
+   ``FiberBoundChallenge.chargeUpper,
+   ``FiberBoundChallenge.trackLower]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

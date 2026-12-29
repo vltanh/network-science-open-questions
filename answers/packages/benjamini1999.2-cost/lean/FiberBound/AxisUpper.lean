@@ -75,7 +75,8 @@ lemma comparison (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
 
 end Selection
 
-/-- A density bound on every packing controls the invariant score. -/
+/-- Companion Proposition 22 `prop:packingUpper`.
+An interval packing bound controls every invariant finite-cluster law. -/
 theorem packingUpper (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
     (L : ℕ) (hL : 0 < L) (ρ : ℝ) (hr : ∀ T, packing A T → covered A T L ≤ ρ) :
     ∀ b ∈ bondScores (adjacent A) frame (jumps A),

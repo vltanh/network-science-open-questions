@@ -407,6 +407,57 @@ def periodicDecagon (e : G ≃ Corner) : Set ℝ :=
 end Cubic
 
 end FiberBound
+
+namespace FiberBound
+
+namespace Axis
+
+/-- Free group on the horizontal generator and the vertical generator. -/
+abbrev Words := FreeGroup Bool
+
+abbrev Point := Virtual.Site Bool Unit
+
+def horiz : Words := FreeGroup.of false
+
+def vert (d : Bool) : Words := Virtual.letter (true,d)
+
+def jump (i j : ℕ) (d : Bool) : Words := horiz^j * vert d * (horiz^i)⁻¹
+
+def jumps (A : Finset ℕ) : Finset Words :=
+  ((A ×ˢ A) ×ˢ (univ : Finset Bool)).image (fun p => jump p.1.1 p.1.2 p.2)
+
+/-- Coordinates inverted so left group translations act as right tree shifts. -/
+def frame : Words ≃ Point where
+  toFun x := (x⁻¹,())
+  invFun v := v.1⁻¹
+  left_inv _ := inv_inv _
+  right_inv _ := Prod.ext (inv_inv _) rfl
+
+def adjacent (A : Finset ℕ) (v w : Point) : Prop :=
+  w.1 * v.1⁻¹ ∈ jumps A
+
+/-- A packing of translates with start set T on the integer line. -/
+def packing (A : Finset ℕ) (T : Set ℤ) : Prop :=
+  ∀ x : ℤ, ∀ i ∈ A, ∀ j ∈ A, x-i ∈ T → x-j ∈ T → i = j
+
+def hit (A : Finset ℕ) (T : Set ℤ) (x : ℤ) : Prop := ∃ i ∈ A, x-i ∈ T
+
+def tiles (A : Finset ℕ) : Prop := ∃ T : Set ℤ, packing A T ∧ ∀ x, hit A T x
+
+def repeats (T : Set ℤ) (P : ℕ) : Prop := ∀ x : ℤ, x+P ∈ T ↔ x ∈ T
+
+/-- Fraction of sites covered in the interval from 0 through L−1. -/
+def covered (A : Finset ℕ) (T : Set ℤ) (L : ℕ) : ℝ :=
+  (#{i ∈ range L | hit A T (i : ℕ)} : ℝ) / L
+
+/-- Disjoint translates of A contained in K, one translate per selected start. -/
+def fits (A : Finset ℕ) (K : Finset Point) (Q : Finset Words) : Prop :=
+  (∀ x ∈ Q, ∀ i ∈ A, (horiz^i*x,()) ∈ K) ∧
+  (∀ x ∈ Q, ∀ y ∈ Q, ∀ i ∈ A, ∀ j ∈ A, horiz^i*x = horiz^j*y → x = y)
+
+end Axis
+
+end FiberBound
 -- END SHARED DEFINITIONS
 
 open FiberBound
@@ -789,5 +840,97 @@ Cayley graphs of degree at most two have both suprema equal to their degree. -/
 theorem lowDegree {V G : Type} [Countable V] [Group G] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hd : S.card ≤ 2) :
     IsLUB (finiteScores R) S.card ∧ IsLUB (bondScores R e S) S.card := by sorry
+
+open FiberBound.Axis
+
+/-- Companion Theorem 17 `thm:tilingCriterion`.
+The invariant supremum reaches the finite bound exactly for integer tiles. -/
+theorem tilingCriterion (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
+    ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
+      IsLUB (Virtual.periodic (adjacent A) frame) (b:ℝ) ∧
+      IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧
+      (b:ℝ) ≤ 2*A.card ∧ ((b:ℝ) = 2*A.card ↔ tiles A) := by sorry
+
+/-- Companion Corollary 18 `cor:packingBounds`.
+The supremum of periodic coverage bounds the gap from both sides. -/
+theorem packingBounds (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
+    (b : ℝ) (hb : IsLUB (bondScores (adjacent A) frame (jumps A)) b) :
+    ∃ δ ∈ Set.Icc (0:ℝ) 1,
+      IsLUB {ρ : ℝ | ∃ (T : Set ℤ) (P : ℕ), packing A T ∧ 0 < P ∧
+        repeats T P ∧ ρ = covered A T P} δ ∧
+      2+(2*(A.card:ℝ)-2)*δ ≤ b ∧
+      2*(A.card:ℝ)*(1-δ) ≤ (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)-b) ∧
+      (δ = 1 ↔ tiles A) := by sorry
+
+/-- Companion Lemma 19 `lem:axisGraph`.
+Signed jumps for primitive offsets generate the free group and give degree 2k². -/
+theorem axisGraph (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
+    Virtual.treeChart (adjacent A) frame (jumps A) ∧
+    (jumps A).card = 2*A.card^2 := by sorry
+
+/-- Companion Lemma 20 `lem:gateEstimate`.
+A dense finite set contains a packing with explicitly bounded uncovered size. -/
+theorem gateEstimate (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) :
+    ∃ Q : Finset Words, fits A K Q ∧
+      2*(A.card:ℝ)*(K.card - (A.card:ℝ)*Q.card) ≤
+        (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)*K.card - ∑ v ∈ K, induced (adjacent A) K v) := by sorry
+
+/-- Companion Proposition 21 `prop:axisFinite`.
+The finite degree supremum is 2k and the boundary infimum is 2k²−2k. -/
+theorem axisFinite (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
+    IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧
+    IsGLB (boundaryRatios frame (jumps A)) (2*(A.card:ℝ)^2-2*A.card) := by sorry
+
+/-- Companion Proposition 22 `prop:packingUpper`.
+An interval packing bound controls every invariant finite-cluster law. -/
+theorem packingUpper (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
+    (L : ℕ) (hL : 0 < L) (ρ : ℝ) (hr : ∀ T, packing A T → covered A T L ≤ ρ) :
+    ∀ b ∈ bondScores (adjacent A) frame (jumps A),
+      2*(A.card:ℝ)*(1-ρ) ≤ (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)-b) := by sorry
+
+/-- Companion Proposition 23 `prop:packingLower`.
+A periodic packing gives periodic finite cells with an explicit degree guarantee. -/
+theorem packingLower (A : Finset ℕ) (h₀ : 0 ∈ A)
+    (T : Set ℤ) (hp : packing A T) (P : ℕ) (hP : 0 < P) (ht : repeats T P)
+    (n : ℕ) (hn : 0 < n) :
+    ∃ b ∈ Virtual.periodic (adjacent A) frame,
+      (2+(2*(A.card:ℝ)-2)*covered A T P)*(1-1/(n:ℝ)) ≤ b := by sorry
+
+/-- Companion Lemma 24 `lem:tilePeriod`.
+Newman's integer tiling period bound follows by repeating a finite state. -/
+theorem tilePeriod (A : Finset ℕ) :
+    tiles A ↔ ∃ (T : Set ℤ) (P : ℕ), packing A T ∧ (∀ x, hit A T x) ∧
+      0 < P ∧ P ≤ 2^(A.sup id) ∧ repeats T P := by sorry
+
+/-- Companion Corollary 25 `cor:rankTwo`.
+The spacing obstruction for the triple gives bounds 5 and 57/10. -/
+theorem rankTwo :
+    let A : Finset ℕ := {0,1,3}
+    cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧ ¬ tiles A ∧
+    IsGLB (boundaryRatios frame (jumps A)) 12 ∧ IsLUB (finiteScores (adjacent A)) 6 ∧
+    ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
+      5 ≤ (b:ℝ) ∧ (b:ℝ) ≤ 57/10 ∧ (b:ℝ) < 6 := by sorry
+
+/-- Companion Theorem 26 `thm:rankTwoExact`.
+The degree-18 example has unattained invariant threshold 104/19 and finite bound 6. -/
+theorem rankTwoExact :
+    let A : Finset ℕ := {0,1,3}
+    cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧ ¬ tiles A ∧
+    IsGLB (boundaryRatios frame (jumps A)) 12 ∧ IsLUB (finiteScores (adjacent A)) 6 ∧
+    IsLUB (Virtual.periodic (adjacent A) frame) (104/19) ∧
+    IsLUB (bondScores (adjacent A) frame (jumps A)) (104/19) ∧
+    104/19 ∉ bondScores (adjacent A) frame (jumps A) := by sorry
+
+/-- Companion Proposition 27 `prop:chargeUpper`.
+Balancing the charges on horizontal pieces gives the upper bound 104/19. -/
+theorem chargeUpper :
+    let A : Finset ℕ := {0,1,3}
+    ∀ b ∈ bondScores (adjacent A) frame (jumps A), b ≤ 104/19 := by sorry
+
+/-- Companion Proposition 28 `prop:trackLower`.
+The explicit permutation action gives periodic laws approaching 104/19. -/
+theorem trackLower (n : ℕ) (hn : 0 < n) :
+    let A : Finset ℕ := {0,1,3}
+    ∃ b ∈ Virtual.periodic (adjacent A) frame, 104/19*(1-1/(n:ℝ)) ≤ b := by sorry
 
 end FiberBoundChallenge
