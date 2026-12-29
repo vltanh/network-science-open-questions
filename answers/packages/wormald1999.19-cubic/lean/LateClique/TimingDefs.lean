@@ -16,7 +16,7 @@ variable {k : ℕ}
 /-- The first internal rank for a specified set of labels. -/
 def siteRank (k m : ℕ) (S : Finset (Fin (m+k))) (h : #S = k)
     (w : EdgeHistory (Fin (m+k))) : ℕ :=
-  firstRank (readHistory (w.map fun a => a.image (siteLabels k m S h).symm)).1
+  firstRank (readHistory (w.map fun a => a.image (cliqueLabels k m S h).symm)).1
 
 /-- There is a clique component whose first edge has at most j exterior edges after it. -/
 def lateClique (d m j : ℕ) (G : Graph (Fin (m+(d+1)))) (w : EdgeHistory (Fin (m+(d+1)))) : Prop :=

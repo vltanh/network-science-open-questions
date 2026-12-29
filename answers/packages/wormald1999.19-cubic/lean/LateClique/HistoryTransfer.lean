@@ -2,6 +2,7 @@ module
 
 public import LateClique.HistoryComparison
 public import LateClique.RankAsymptotic
+public import LateClique.ComponentLaw
 
 @[expose] public section
 open Finset
@@ -29,15 +30,22 @@ lemma history_cost_limit (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) :
       (𝓝 (((d-1).factorial:ℝ)^k * normalizer E)) ∧
     ∀ ε : ℝ, Tendsto (fun m => historyFactor d E (cutoffIndex m) ε) atTop
       (𝓝 (exp (-(k:ℝ)*ε) * (((d-1).factorial:ℝ)^k * normalizer E))) := by
-  obtain ⟨L,_,ht,_⟩ := tailLaw hk hd E he
+  obtain ⟨L,_,ht,hp⟩ := prescribedLaw hk hd E he
   have ha : Tendsto (fun j : ℕ => ((2*j:ℕ):ℝ)^k * tailProb E E j)
       atTop (𝓝 (normalizer E)) := by
     rw [normalizer_agrees hk hd he ht]
     simpa only [Nat.cast_mul,Nat.cast_ofNat,mul_pow,mul_assoc] using ht.const_mul (2^k)
-  refine ⟨scaled_squeeze hd hk (fun m => realizes (m:=m) d E)
-    (fun m => realize_sides d m E)
-    (a := tailProb E E) (fun i m => endpoint_target (by omega) E he m i)
-    (fun i => (tail_pos he (Subset.refl _) i).le) ha,?_⟩
+  constructor
+  · have h := hp.div (((translate_cost d k).pow k).mono_left (evenOrders_le d))
+      (pow_ne_zero k one_ne_zero)
+    rw [one_pow,div_one,mul_pow,mul_comm (2^k:ℝ),mul_assoc,
+      ← normalizer_agrees hk hd he ht] at h
+    apply h.congr'
+    filter_upwards [(eventually_gt_atTop (1:ℕ)).filter_mono (evenOrders_le d)] with m hm
+    have hn := costScale_pos d hm
+    have hk' := costScale_pos d (by omega : 1 < m+k)
+    rw [Pi.div_apply,scaledMarked,div_pow]
+    field_simp
   intro ε
   have hw := weighted_limit d k (a:=tailProb E E) ha
   simpa only [historyFactor,neg_zero,Real.exp_zero,one_mul] using

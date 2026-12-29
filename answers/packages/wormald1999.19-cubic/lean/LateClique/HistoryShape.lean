@@ -1,6 +1,7 @@
 module
 
 public import LateClique.HistoryCount
+public import LateClique.Disconnection
 
 @[expose] public section
 open Finset
@@ -20,7 +21,7 @@ lemma clique_ratios (hd : 3 ≤ d) :
     (∀ᶠ n in evenOrders d, 0 < joint n d ∧ 0 < cliqueCount n d) ∧
     Tendsto (fun n => cliqueCount n d / joint n d) (evenOrders d) (𝓝 1) ∧
     Tendsto (fun n => shapeMass n d / joint n d) (evenOrders d) (𝓝 1) := by
-  obtain ⟨L,hL,_,hp⟩ := prescribedLaw (Nat.succ_pos d) hd _ (full_target d)
+  obtain ⟨L,hL,ht,hp⟩ := prescribedLaw (Nat.succ_pos d) hd _ (full_target d)
   have h0 : 0 < regularConstant d L := by unfold regularConstant; positivity
   let D := (d+1)*(d-1)
   have hc : Tendsto (fun n : ℕ => (log n)^D * cliqueCount n d)
@@ -29,10 +30,18 @@ lemma clique_ratios (hd : 3 ≤ d) :
     push_cast
     exact isolated_count_limit (evenOrders_le d) (exterior_even_regular d)
       (by simpa only [realizes_clique] using hp)
-  obtain ⟨hj,hs⟩ := event_limit (evenOrders_le d) hd (Nat.succ_pos d) h0
-    (fun _ => regular d) (.of_forall fun _ => regular_source _ _) hc
+  obtain ⟨L',ht',_,hj,hs,_⟩ := disconnectionLaw d hd
+  have heq := tendsto_nhds_unique ht ht'
+  subst L'
+  have hh := finishLaw d (by omega)
   have he : Tendsto (fun n : ℕ => joint n d * (log n)^D)
-      (evenOrders d) (𝓝 (regularConstant d L)) := hj
+      (evenOrders d) (𝓝 (regularConstant d L)) := by
+    have h := hj.mul hh
+    rw [mul_one] at h
+    apply h.congr'
+    filter_upwards [hh.eventually_const_lt zero_lt_one] with n hn
+    have hi : D = d^2-1 := by unfold D; rw [Nat.mul_comm,log_index (by omega)]
+    rw [hi,conditional,mul_right_comm,div_mul_cancel₀ _ hn.ne']
   refine ⟨?_,?_,hs⟩
   · filter_upwards [he.eventually_const_lt h0,hc.eventually_const_lt h0] with n hn hn'
     have h := pow_nonneg (Real.log_natCast_nonneg n) D
@@ -104,7 +113,7 @@ lemma disconnected_history_limit (hd : 3 ≤ d)
       disconnectedHistory (m+(d+1)) d (f m) -
         independentMean d (fullSet (d+1)) (uniformSites (d+1) m (f m)))
       (evenOrders d) (𝓝 0) := by
-  have h := history_limit (Nat.succ_pos d) hd (full_target d)
+  have h := (historyLaw (Nat.succ_pos d) hd _ (full_target d)).2
     (fun m => uniformSites (d+1) m (f m)) (fun m => uniform_range _ _ (hf m))
   have ha := (shape_test_limit hd f hf).add h
   rw [add_zero] at ha

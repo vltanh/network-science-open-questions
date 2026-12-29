@@ -1,7 +1,7 @@
 module
 
 public import LateClique.ScheduleAtoms
-public import LateClique.Enclosure
+public import LateClique.TailLaw
 
 @[expose] public section
 open Finset
@@ -90,9 +90,11 @@ lemma schedule_cdf (hk : 1 ≤ k) (hd : 1 ≤ d) (he : Target d E) (j : ℕ) :
 
 lemma scaled_bdd (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) :
     BddAbove (Set.range (scaled E)) := by
-  refine ⟨scaled E 1 + tailError d 1 E 1, ?_⟩
+  obtain ⟨L,_,_,h,_⟩ := tailLaw hk hd E he
+  refine ⟨2^k * L, ?_⟩
   rintro _ ⟨j,rfl⟩
-  exact enclosing hk hd he le_rfl j
+  exact ((scaled_strict hk (by omega) he).monotone (Nat.le_succ j)).trans
+    (h (j+1) (by omega)).1.le
 
 lemma normalizer_limit (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) :
     Tendsto (scaled E) atTop (nhds (normalizer E)) :=
@@ -141,5 +143,18 @@ lemma schedule_total (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) :
     exact Eventually.of_forall fun j =>
       hasSum_le (fun σ => by split; exact le_rfl; exact hn σ) (hc j) hs
   exact h1 ▸ hs
+
+/-- The schedule probabilities are positive precisely on the admissible schedules.
+Their first rank has distribution function given by the finite terminal recurrence. See `prop:schedule`. -/
+theorem scheduleLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    0 < normalizer E ∧
+    Filter.Tendsto (scaled E) Filter.atTop (nhds (normalizer E)) ∧
+    HasSum (scheduleProb E) 1 ∧
+    (∀ σ, 0 ≤ scheduleProb E σ) ∧
+    (∀ σ, 0 < scheduleProb E σ ↔ admissible E (firstRank σ) σ) ∧
+    ∀ j : ℕ, HasSum (fun σ => if firstRank σ ≤ j then scheduleProb E σ else 0)
+      (scaled E j / normalizer E) := by
+  exact ⟨normalizer_pos hk hd he,normalizer_limit hk hd he,schedule_total hk hd he,
+    scheduleProb_nonneg hk hd he,scheduleProb_pos hk hd he,schedule_cdf hk (by omega) he⟩
 
 end LateClique

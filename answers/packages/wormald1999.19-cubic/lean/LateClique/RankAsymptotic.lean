@@ -115,4 +115,16 @@ lemma rank_diverges (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) :
   exact div_le_div₀ (source_pos hk (by omega) he j).le (source_mono hk (by omega) he (Nat.zero_le j)) (by positivity)
     (by nlinarith [Nat.cast_nonneg (α:=ℝ) k,Nat.cast_nonneg (α:=ℝ) j])
 
+/-- The first insertion rank has a reciprocal tail with an explicit positive constant. See `prop:rank`. -/
+theorem rankTail {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    ∃ S : ℝ, 0 < S ∧
+      Filter.Tendsto (fun j : ℕ => rising 0 j k * ∑ p ∈ E, tailProb E (E.erase p) j)
+        Filter.atTop (nhds S) ∧
+      Filter.Tendsto (fun j : ℕ => (j:ℝ) * (1 - scaled E j / normalizer E))
+        Filter.atTop (nhds (S / (2 * normalizer E))) ∧
+      Filter.Tendsto (fun r : ℕ => ∑ j ∈ range r, (1 - scaled E j / normalizer E))
+        Filter.atTop Filter.atTop := by
+  obtain ⟨S,hs,ht,hb⟩ := source_limit hk hd he
+  exact ⟨S,hs,ht,rank_limit hk hd he hs ht hb,rank_diverges hk hd he⟩
+
 end LateClique

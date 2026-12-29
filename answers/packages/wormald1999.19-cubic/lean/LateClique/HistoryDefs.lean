@@ -92,19 +92,19 @@ def independentMean (d : ℕ) (E : EdgeSet k)
   historyMean d fun _ w => ∑' σ, scheduleProb E σ * g σ w
 
 /-- Label the internal vertices by S and the exterior vertices by its complement. -/
-def siteLabels (k m : ℕ) (S : Finset (Fin (m+k))) (hs : #S = k) :
+def cliqueLabels (k m : ℕ) (S : Finset (Fin (m+k))) (hs : #S = k) :
     Fin k ⊕ Fin m ≃ Fin (m+k) :=
   let e : Fin k ≃ ↥S := Fintype.equivOfCardEq (by simp [hs])
   let f : Fin m ≃ {v : Fin (m+k) // v ∉ S} :=
     Fintype.equivOfCardEq (by
-      rw [Fintype.card_fin,Fintype.card_subtype_compl,Fintype.card_coe,hs,Fintype.card_fin]
-      omega)
+      rw [Fintype.card_fin,Fintype.card_subtype_compl,Fintype.card_coe,hs,Fintype.card_fin,
+        Nat.add_sub_cancel])
   (e.sumCongr f).trans (Equiv.sumCompl (fun v => v ∈ S))
 
 def uniformSites (k m : ℕ) (f : EdgeHistory (Fin (m+k)) → ℝ)
     (σ : Schedule k) (w : EdgeHistory (Fin m)) : ℝ :=
   (∑ S ∈ (univ : Finset (Fin (m+k))).powersetCard k,
-    if h : #S = k then f ((insertSchedule σ w).map fun a => a.image (siteLabels k m S h))
+    if h : #S = k then f ((insertSchedule σ w).map fun a => a.image (cliqueLabels k m S h))
     else 0) / (m+k).choose k
 
 def disconnectedHistory (n d : ℕ) (f : EdgeHistory (Fin n) → ℝ) : ℝ :=

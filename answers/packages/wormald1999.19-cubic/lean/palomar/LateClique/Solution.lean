@@ -1,6 +1,8 @@
 module
 
 public import LateClique.Cut
+public import LateClique.HistoryLaw
+public import LateClique.TimingLaw
 public import LateClique.OutsideConditional
 public import LateClique.OutsideDefs
 public import LateClique.OutsideGeometry
@@ -364,5 +366,74 @@ theorem conditionedOutside (d k : ℕ) (hd : 3 ≤ d) (hk : 1 ≤ k)
         Filter.Tendsto (fun n => outsideShape n d F / outsideTail n d k)
           (evenOrders d) (nhds (L F / ∑ H ∈ shapes d k, L H)) := by
   exact LateClique.conditionedOutside d k hd hk hs
+
+open Filter Topology in
+theorem cubicConstant :
+    ∃ L : ℝ, Tendsto (fun j : ℕ => (j:ℝ)^4 * tailProb (fullSet 4) (fullSet 4) j)
+      atTop (𝓝 L) ∧
+      74310320052973 / 10^12 < regularConstant 3 L ∧ regularConstant 3 L < 74310320052978 / 10^12 ∧
+      Tendsto (fun n => conditional n 3 * (Real.log n)^8) (evenOrders 3)
+        (𝓝 (regularConstant 3 L)) := by
+  exact LateClique.cubicConstant
+
+theorem scheduleLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    0 < normalizer E ∧
+    Filter.Tendsto (scaled E) Filter.atTop (nhds (normalizer E)) ∧
+    HasSum (scheduleProb E) 1 ∧
+    (∀ σ, 0 ≤ scheduleProb E σ) ∧
+    (∀ σ, 0 < scheduleProb E σ ↔ admissible E (firstRank σ) σ) ∧
+    ∀ j : ℕ, HasSum (fun σ => if firstRank σ ≤ j then scheduleProb E σ else 0)
+      (scaled E j / normalizer E) := by
+  exact LateClique.scheduleLaw hk hd E he
+
+theorem rankTail {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    ∃ S : ℝ, 0 < S ∧
+      Filter.Tendsto (fun j : ℕ => rising 0 j k * ∑ p ∈ E, tailProb E (E.erase p) j)
+        Filter.atTop (nhds S) ∧
+      Filter.Tendsto (fun j : ℕ => (j:ℝ) * (1 - scaled E j / normalizer E))
+        Filter.atTop (nhds (S / (2 * normalizer E))) ∧
+      Filter.Tendsto (fun r : ℕ => ∑ j ∈ range r, (1 - scaled E j / normalizer E))
+        Filter.atTop Filter.atTop := by
+  exact LateClique.rankTail hk hd E he
+
+theorem historyLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    (∀ᶠ m in evenOrders d, 0 < process (V := Fin k ⊕ Fin m) d (realizes d E)) ∧
+    ∀ g : ∀ m, Schedule k → EdgeHistory (Fin m) → ℝ,
+      (∀ m σ w, 0 ≤ g m σ w ∧ g m σ w ≤ 1) →
+      Filter.Tendsto (fun m : ℕ => markedMean d E (g m) /
+        process (V := Fin k ⊕ Fin m) d (realizes d E) - independentMean d E (g m))
+        (evenOrders d) (nhds 0) := by
+  exact LateClique.historyLaw hk hd E he
+
+theorem meanRank {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    Filter.Tendsto (fun m : ℕ =>
+      markedMean (m:=m) d E (fun σ _ => firstRank σ) /
+        process (V := Fin k ⊕ Fin m) d (realizes d E))
+      (evenOrders d) Filter.atTop := by
+  exact LateClique.meanRank hk hd E he
+
+theorem disconnectedHistoryLaw (d : ℕ) (hd : 3 ≤ d) :
+    (∀ᶠ m in evenOrders d, 0 < joint (m+(d+1)) d) ∧
+    ∀ f : ∀ m, EdgeHistory (Fin (m+(d+1))) → ℝ,
+      (∀ m w, 0 ≤ f m w ∧ f m w ≤ 1) →
+      Filter.Tendsto (fun m : ℕ =>
+        disconnectedHistory (m+(d+1)) d (f m) -
+          independentMean d (fullSet (d+1)) (uniformSites (d+1) m (f m)))
+        (evenOrders d) (nhds 0) := by
+  exact LateClique.disconnectedHistoryLaw d hd
+
+theorem cliqueTiming (d : ℕ) (hd : 3 ≤ d) (j : ℕ) :
+    Filter.Tendsto (fun m => timing d m j) (evenOrders d)
+      (nhds (rankCDF (fullSet (d+1)) j)) := by
+  exact LateClique.cliqueTiming d hd j
+
+theorem cubicMedian :
+    ∃ C : ℝ, Filter.Tendsto (fun n => conditional n 3 * (Real.log n)^8)
+        (evenOrders 3) (nhds C) ∧
+      rankCDF (fullSet 4) 0 = 16 / C ∧
+      21531 / 10^5 < rankCDF (fullSet 4) 0 ∧ rankCDF (fullSet 4) 0 < 21532 / 10^5 ∧
+      46362 / 10^5 < rankCDF (fullSet 4) 2 ∧ rankCDF (fullSet 4) 2 < 46363 / 10^5 ∧
+      53754 / 10^5 < rankCDF (fullSet 4) 3 ∧ rankCDF (fullSet 4) 3 < 53755 / 10^5 := by
+  exact LateClique.cubicMedian
 
 end LateCliqueChallenge

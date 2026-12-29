@@ -49,19 +49,30 @@ lemma history_limit (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E)
   rw [marked_compl,independent_compl hk hd he (hf m),sub_div,div_self hp.ne'] at h
   linarith
 
+/-- Conditional on a regular finish with the prescribed isolated graph E, the full
+exterior edge history and internal schedule approach the independent model in total variation. See `main:history`. -/
+theorem historyLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    (∀ᶠ m in evenOrders d, 0 < process (V := Fin k ⊕ Fin m) d (realizes d E)) ∧
+    ∀ g : ∀ m, Schedule k → EdgeHistory (Fin m) → ℝ,
+      (∀ m σ w, 0 ≤ g m σ w ∧ g m σ w ≤ 1) →
+      Filter.Tendsto (fun m : ℕ => markedMean d E (g m) /
+        process (V := Fin k ⊕ Fin m) d (realizes d E) - independentMean d E (g m))
+        (evenOrders d) (nhds 0) := by
+  exact ⟨marked_eventually_pos hk hd he,history_limit hk hd he⟩
+
 def rankTest (j : ℕ) (σ : Schedule k) : ℝ := if firstRank σ ≤ j then 0 else 1
 
 lemma rankTest_limit (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) (j : ℕ) :
     Tendsto (fun m => markedMean (m:=m) d E (fun σ _ => rankTest j σ) /
       process (V:=Fin k ⊕ Fin m) d (realizes d E)) (evenOrders d) (𝓝 (missed E j)) := by
   have hsum : HasSum (fun σ => scheduleProb E σ * rankTest j σ) (missed E j) := by
-    apply ((schedule_total hk hd he).sub (schedule_cdf hk (by omega) he j)).congr_fun
+    apply ((scheduleLaw hk hd E he).2.2.1.sub ((scheduleLaw hk hd E he).2.2.2.2.2 j)).congr_fun
     intro σ
     unfold rankTest
     split <;> simp
   have htest (m : ℕ) : independentMean (m:=m) d E (fun σ _ => rankTest j σ) = missed E j := by
     rw [independentMean,historyMean,history_const,hsum.tsum_eq]
-  have ht := history_limit hk hd he (fun _ σ _ => rankTest j σ)
+  have ht := (historyLaw hk hd E he).2 (fun _ σ _ => rankTest j σ)
     (by intros; unfold rankTest; split <;> simp)
   simpa only [htest,sub_add_cancel,zero_add] using ht.add_const (missed E j)
 
@@ -102,7 +113,8 @@ lemma mean_rank_limit (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) :
       process (V:=Fin k ⊕ Fin m) d (realizes d E)) (evenOrders d) atTop := by
   apply tendsto_atTop.mpr
   intro a
-  obtain ⟨r,hr⟩ := ((rank_diverges hk hd he).eventually_gt_atTop a).exists
+  obtain ⟨_,_,_,_,hdv⟩ := rankTail hk hd E he
+  obtain ⟨r,hr⟩ := (hdv.eventually_gt_atTop a).exists
   have ht := tendsto_finsetSum (f:=fun j m =>
     markedMean (m:=m) d E (fun σ _ => rankTest j σ) /
       process (V:=Fin k ⊕ Fin m) d (realizes d E)) (a:=missed E)

@@ -41,7 +41,7 @@ lemma timed_subset : timedSites d m j G z ⊆ successes d (d+1) G := by
   exact successes_mem.mpr ⟨h,hs⟩
 
 lemma unlabel_rank (hs : #S = k) (w : EdgeHistory (Fin k ⊕ Fin m)) :
-    siteRank k m S hs (w.map fun a => a.image (siteLabels k m S hs)) =
+    siteRank k m S hs (w.map fun a => a.image (cliqueLabels k m S hs)) =
       firstRank (readHistory w).1 := by
   rw [siteRank,List.map_map]
   simp [Function.comp_def,image_image]
@@ -49,7 +49,7 @@ lemma unlabel_rank (hs : #S = k) (w : EdgeHistory (Fin k ⊕ Fin m)) :
 lemma site_timing {S : Finset (Fin (m+(d+1)))} (hs : #S = d+1) (j : ℕ) :
     historyMean d (fun G z => if timely d m j S G z then 1 else 0) =
       markedMean (m:=m) d (fullSet (d+1)) (fun σ _ => rankHit j σ) := by
-  let e := siteLabels (d+1) m S hs
+  let e := cliqueLabels (d+1) m S hs
   let f (w : EdgeHistory (Fin (m+(d+1)))) : ℝ := if siteRank (d+1) m S hs w ≤ j then 1 else 0
   have ha (H w) : (if timely d m j S H w then (1:ℝ) else 0) =
       indicator (smallFinish d S) H * f w := by

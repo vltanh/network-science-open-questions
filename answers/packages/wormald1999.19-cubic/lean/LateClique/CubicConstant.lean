@@ -1,6 +1,6 @@
 module
 
-public import LateClique.RegularDisconnection
+public import LateClique.Disconnection
 public import LateClique.NumericCertificate
 
 @[expose] public section
@@ -17,7 +17,7 @@ theorem cubicConstant :
       74310320052973 / 10^12 < regularConstant 3 L ∧ regularConstant 3 L < 74310320052978 / 10^12 ∧
       Tendsto (fun n => conditional n 3 * (Real.log n)^8) (evenOrders 3)
         (𝓝 (regularConstant 3 L)) := by
-  obtain ⟨L,hL,_,hc,_⟩ := regular_disconnection 3 (by decide)
+  obtain ⟨L,hL,_,hc,_⟩ := disconnectionLaw 3 (by decide)
   have hm : regularConstant 3 L = 32/3 * L := by
     norm_num [regularConstant,Nat.factorial]
     ring

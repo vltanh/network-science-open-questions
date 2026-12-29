@@ -20,7 +20,7 @@ lemma lawMean_sum (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) {f : Schedule 
     (hf : ∀ σ, 0 ≤ f σ ∧ f σ ≤ 1) :
     HasSum (fun σ => scheduleProb E σ * f σ) (lawMean E f) := by
   have hn := scheduleProb_nonneg hk hd he
-  exact ((schedule_total hk hd he).summable.of_nonneg_of_le
+  exact (((scheduleLaw hk hd E he).2.2.1).summable.of_nonneg_of_le
     (fun σ => mul_nonneg (hn σ) (hf σ).1)
     (fun σ => mul_le_of_le_one_right (hn σ) (hf σ).2)).hasSum
 
@@ -29,14 +29,14 @@ lemma lawMean_range (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) {f : Schedul
   have hn := scheduleProb_nonneg hk hd he
   exact ⟨tsum_nonneg (fun σ => mul_nonneg (hn _) (hf σ).1),
     hasSum_le (fun σ => mul_le_of_le_one_right (hn σ) (hf σ).2)
-      (lawMean_sum hk hd he hf) (schedule_total hk hd he)⟩
+      (lawMean_sum hk hd he hf) ((scheduleLaw hk hd E he).2.2.1)⟩
 
 lemma lawMean_compl (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) {f : Schedule k → ℝ}
     (hf : ∀ σ, 0 ≤ f σ ∧ f σ ≤ 1) :
     lawMean E (fun σ => 1 - f σ) = 1 - lawMean E f := by
   unfold lawMean
   apply HasSum.tsum_eq
-  apply ((schedule_total hk hd he).sub (lawMean_sum hk hd he hf)).congr_fun
+  apply (((scheduleLaw hk hd E he).2.2.1).sub (lawMean_sum hk hd he hf)).congr_fun
   intro σ
   rw [mul_sub,mul_one]
 
@@ -47,7 +47,7 @@ lemma lawMean_lower (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) (j : ℕ)
       scheduleMean E E j f := by
   have hd' : 1 ≤ d := by omega
   have h := (lawMean_sum hk hd he hf).sub (schedule_partial hk hd' he j f)
-  have h' := (schedule_total hk hd he).sub (schedule_cdf hk hd' he j)
+  have h' := ((scheduleLaw hk hd E he).2.2.1).sub (schedule_cdf hk hd' he j)
   have hlt : lawMean E f - rising 0 j k * scheduleMean E E j f / normalizer E ≤
       1 - scaled E j / normalizer E := by
     apply hasSum_le _ h h'

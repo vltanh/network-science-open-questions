@@ -12,7 +12,7 @@ noncomputable section
 namespace LateClique
 
 /-- The first rank of a clique component under the disconnection conditioning.
-See `main:timing`. -/
+See `cor:timing`. -/
 theorem cliqueTiming (d : ℕ) (hd : 3 ≤ d) (j : ℕ) :
     Filter.Tendsto (fun m => timing d m j) (evenOrders d)
       (nhds (rankCDF (fullSet (d+1)) j)) := by

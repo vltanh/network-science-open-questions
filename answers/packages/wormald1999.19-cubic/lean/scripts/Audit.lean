@@ -125,6 +125,40 @@ import all LateClique.TailDefs
 import all LateClique.TailLaw
 import all LateClique.TailRecurrence
 import all LateClique.Wormald
+import all LateClique.CubicConstant
+import all LateClique.Deletion
+import all LateClique.HistoryComparison
+import all LateClique.HistoryCount
+import all LateClique.HistoryDefs
+import all LateClique.HistoryLabels
+import all LateClique.HistoryLaw
+import all LateClique.HistoryLimit
+import all LateClique.HistoryPrice
+import all LateClique.HistoryShape
+import all LateClique.HistoryTests
+import all LateClique.HistoryTransfer
+import all LateClique.Marked
+import all LateClique.NumericCertificate
+import all LateClique.NumericClasses
+import all LateClique.NumericDual
+import all LateClique.NumericLimit
+import all LateClique.NumericPolynomial
+import all LateClique.NumericPrefix
+import all LateClique.NumericScale
+import all LateClique.RankAsymptotic
+import all LateClique.RankCredit
+import all LateClique.RankMedian
+import all LateClique.RankSource
+import all LateClique.Reinsert
+import all LateClique.ScheduleAtoms
+import all LateClique.ScheduleMass
+import all LateClique.ScheduleRecursion
+import all LateClique.ScheduleTests
+import all LateClique.TerminalMix
+import all LateClique.TimedSites
+import all LateClique.TimedTransfer
+import all LateClique.TimingDefs
+import all LateClique.TimingLaw
 
 import all LastCycles.Average
 import all LastCycles.BinCost
@@ -234,6 +268,8 @@ meta def paperResults : List (String × Name) :=
    ("Proposition 2", ``LateClique.tinyLaw),
    ("Theorem C", ``LateClique.outsideLaw),
    ("Corollary 3", ``LateClique.conditionedOutside),
+   ("Theorem D", ``LateClique.historyLaw),
+   ("Theorem E", ``LateClique.disconnectedHistoryLaw),
    ("Lemma 4", ``LateClique.terminal),
    ("Lemma 5", ``LateClique.completion),
    ("Lemma 6", ``LateClique.reservation),
@@ -255,6 +291,12 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 22", ``LateClique.smallProcess),
    ("Corollary 23", ``LateClique.smallLimit),
    ("Corollary 24", ``LateClique.smallLower),
+   ("Proposition 25", ``LateClique.scheduleLaw),
+   ("Proposition 26", ``LateClique.rankTail),
+   ("Corollary 27", ``LateClique.meanRank),
+   ("Corollary 28", ``LateClique.cliqueTiming),
+   ("Proposition 29", ``LateClique.cubicConstant),
+   ("Corollary 30", ``LateClique.cubicMedian),
    ("Theorem 1", ``LastCycles.boundedMoments),
    ("Theorem 2", ``LastCycles.lateMean),
    ("Corollary 3", ``LastCycles.lateMoments),
@@ -302,6 +344,14 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.componentMoments,
    ``LateCliqueChallenge.outsideLaw,
    ``LateCliqueChallenge.conditionedOutside,
+   ``LateCliqueChallenge.cubicConstant,
+   ``LateCliqueChallenge.scheduleLaw,
+   ``LateCliqueChallenge.rankTail,
+   ``LateCliqueChallenge.historyLaw,
+   ``LateCliqueChallenge.meanRank,
+   ``LateCliqueChallenge.disconnectedHistoryLaw,
+   ``LateCliqueChallenge.cliqueTiming,
+   ``LateCliqueChallenge.cubicMedian,
    ``LastCyclesChallenge.boundedMoments,
    ``LastCyclesChallenge.lateMean,
    ``LastCyclesChallenge.lateMoments,

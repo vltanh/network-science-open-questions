@@ -36,7 +36,7 @@ lemma pull_history {V W : Type} [Fintype V] [Fintype W]
     exact ih G f
 
 lemma label_membership (hs : #S = k) (x : Fin k ⊕ Fin m) :
-    x ∈ leftSide k m ↔ siteLabels k m S hs x ∈ S := by
+    x ∈ leftSide k m ↔ cliqueLabels k m S hs x ∈ S := by
   cases x with
   | inl a =>
     exact iff_of_true (inl_leftSide _ _) (by
@@ -61,14 +61,14 @@ lemma history_small (d m : ℕ) (f : EdgeHistory (Fin (d+1) ⊕ Fin m) → ℝ) 
 
 def siteTest (k m : ℕ) (S : Finset (Fin (m+k))) (f : EdgeHistory (Fin (m+k)) → ℝ)
     (σ : Schedule k) (w : EdgeHistory (Fin m)) :=
-  if h : #S = k then f ((insertSchedule σ w).map fun a => a.image (siteLabels k m S h))
+  if h : #S = k then f ((insertSchedule σ w).map fun a => a.image (cliqueLabels k m S h))
   else 0
 
 lemma site_marked {S : Finset (Fin (m+(d+1)))} (hs : #S = d+1)
     (f : EdgeHistory (Fin (m+(d+1))) → ℝ) :
     markedMean d (fullSet (d+1)) (siteTest (d+1) m S f) =
       historyMean d (fun H z => indicator (smallFinish d S) H * f z) := by
-  let e := siteLabels (d+1) m S hs
+  let e := cliqueLabels (d+1) m S hs
   let g (w : EdgeHistory (Fin (d+1) ⊕ Fin m)) := f (w.map (fun a => a.image e))
   have h : siteTest (d+1) m S f = fun σ w => g (insertSchedule σ w) := by
     funext σ w
