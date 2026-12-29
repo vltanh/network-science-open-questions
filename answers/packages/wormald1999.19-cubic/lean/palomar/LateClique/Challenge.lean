@@ -414,6 +414,8 @@ def outsideShape (n d : ℕ) (F : EdgeSet k) :=
 end LateClique
 -- END OUTSIDE MASS DEFINITIONS
 
+
+
 open LateClique
 open scoped Classical
 
@@ -629,5 +631,17 @@ theorem outsideLaw (d k : ℕ) (hd : 3 ≤ d) (hk : 1 ≤ k) :
         (evenOrders d) (nhds (∑ F ∈ shapes d k, A F)) ∧
       Filter.Tendsto (fun n => outsideTail n d k * (Real.log n)^(k*(d-1)))
         (evenOrders d) (nhds (∑ F ∈ shapes d k, A F)) := by sorry
+
+theorem conditionedOutside (d k : ℕ) (hd : 3 ≤ d) (hk : 1 ≤ k)
+    (hs : (shapes d k).Nonempty) :
+    (evenOrders d).NeBot ∧
+      (∀ᶠ n in evenOrders d, 0 < finish n d ∧ 0 < outsideTail n d k) ∧
+      Filter.Tendsto (fun n => outsideMass n d k / outsideTail n d k)
+        (evenOrders d) (nhds 1) ∧
+      ∃ L : EdgeSet k → ℝ, ∀ F ∈ shapes d k, 0 < L F ∧
+        Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb F F j)
+          Filter.atTop (nhds (L F)) ∧
+        Filter.Tendsto (fun n => outsideShape n d F / outsideTail n d k)
+          (evenOrders d) (nhds (L F / ∑ H ∈ shapes d k, L H)) := by sorry
 
 end LateCliqueChallenge
