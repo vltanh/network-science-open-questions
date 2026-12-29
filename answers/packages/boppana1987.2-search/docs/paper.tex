@@ -1,0 +1,435 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newtheorem*{dyer}{Corollary for the Dyer--Frieze model}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\dr}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\one}{\mathbf1}
+\newcommand{\near}{\mathcal N}
+\title[Exact graph bisection in polynomial expected time]{Exact graph bisection in polynomial expected time above a separation threshold}
+\subjclass[2020]{05C85, 05C80, 68W40}
+\keywords{Minimum bisection, branch and bound, expected running time, planted partition}
+\begin{document}
+\begin{abstract}
+A deterministic search finds and certifies a minimum bisection of every graph. On uniform graphs of given order, size and minimum bisection width, its expected time is polynomial throughout Boppana's spectral range. In logarithmic degree the sufficient separation has the leading constant of the planted recovery threshold. At stronger separation an initial spectral test gives expected bit complexity $O(n^{\log_2 7}\log^{O(1)}n)$. This also gives a cubic expected time bound in the Dyer--Frieze model for a vanishing relative separation. The search bounds the number of expanded prefixes by counting cuts with a small objective gap. An exponential change of measure controls the joint cost of these cuts and the exceptional eigenvalues.
+\end{abstract}
+\maketitle
+
+\section{Models and results}
+For even $n\ge4$ take simple graphs on $[n]$. The law $\mathcal G(n,m,b)$ in Boppana~\cite[\S1]{bop} is uniform given $m$ edges and minimum bisection width exactly $b<m/2$. Assume the class is nonempty. Define
+\[
+ p=\frac{4(m-b)}{n(n-2)},\quad q=\frac{4b}{n^2},\quad
+ a=\sqrt{p(1-q)},\quad c=\sqrt{q(1-p)} .
+\]
+Thus $1\ge p>q\ge0$. Use natural logarithms unless a base is indicated. Put
+\[
+ L=\log n,\qquad D=\frac n2(a-c)^2,\qquad \lambda=\frac n2(p-q).
+\]
+
+\begin{main}
+There are absolute constants $C,C'$ and a deterministic algorithm which takes just the graph and always gives a minimum bisection and a proof of optimality. Its expected bit cost under $\mathcal G(n,m,b)$ is polynomial in $n$ if
+\begin{equation}\label{eq:threshold}
+ D\ge L+C\sqrt L\log(2L).
+\end{equation}
+If $D\ge C'L$ the expected cost is $O(n^{\log_2 7}\log^{O(1)}n)$. The bounds include the cost of checking the proof.
+\end{main}
+
+For parameters $p\sim\alpha L/n$, $q\sim\beta L/n$, $\alpha>\beta>0$, condition~\eqref{eq:threshold} holds if $(\sqrt\alpha-\sqrt\beta)^2>2$. The same conclusion holds with $\beta=0$ for $q=o(L/n)$ and $\alpha>2$. This comparison concerns the leading constant. The condition here does not characterize the critical window. For example, width zero itself is easy at every density by a subset sum on component orders.
+
+\begin{dyer}
+Let the graph be uniform among all graphs on $n$ vertices whose minimum bisection width is at most $(1/2-\varepsilon)|E|$. If $C''\sqrt{\log n/n}\le\varepsilon\le1/2$ for an absolute $C''$, finding and proving a minimum bisection has expected bit cost $O(n^{\log_2 7}\log^{O(1)}n)$, in particular $O(n^3)$.
+\end{dyer}
+
+Dyer and Frieze~\cite[Theorem~4.10, p.~477]{df} prove a cubic expected bound for fixed $\varepsilon>0$ on this variable-size law and ask about letting $\varepsilon$ decrease to zero. Here $n$ is twice their half size. Boppana's question~\cite[\S6(2)]{bop} concerns the exact width law. Theorem~4.1 of~\cite{bop} gives a high-probability spectral bound for
+\begin{equation}\label{eq:bop}
+ b<m/2-(5/2)\sqrt{mn\log n}.
+\end{equation}
+Its proof sketch leaves a model transfer implicit. Section~\ref{sec:count} treats conditioning and multiplicity directly and shows that~\eqref{eq:bop} implies~\eqref{eq:threshold}. The question imposes no such quantitative separation in its wording. The full range $b<m/2$ remains open.
+
+Ku\v cera~\cite[Theorem~5.6 and ensuing remarks]{ku} studies fast classification with small failure probability and discusses the cost of verification. Coja-Oghlan~\cite[abstract]{cert} obtains a high-probability optimality certificate under independent planting, in particular for diverging $np$ with $n(p-q)\ge c_0\sqrt{np\log(np)}$ in our notation for a suitable constant $c_0$. Mossel, Neeman and Sly~\cite[Theorem~2.5 and Proposition~2.8]{mns} characterize consistency for the independent planted model and give efficient recovery. Schuster and Li\'skiewicz~\cite[Theorem~6.5 in the full version]{sl} show that Boppana's method attains the logarithmic-degree recovery threshold in that model. Coja-Oghlan et al.~\cite[Theorem~1.1]{co} analyze the minimum value at certain constant degrees. Exact recovery with high probability leaves open how to pay for the search when a certificate fails.
+
+\section{A deterministic bound on the search}\label{sec:search}
+Let $A$ be the adjacency matrix and let $V$ denote the balanced sign vectors. Maximizing $Q(x)=x^\top Ax$ over $V$ minimizes the cut since $Q(x)=2m-4\cut(x)$. Write $d(x,y)$ for the Hamming distance up to sign, that is $(n-|x^\top y|)/2$. The triangle inequality follows by choosing signs to give the two distances through a common vector.
+
+\subsection*{Approximation}
+Fix an integer $1\le t\le n$. In polynomial bit cost obtain
+\[
+ A=H+R,\qquad H=\sum_{\ell=1}^h b_\ell v_\ell v_\ell^\top,
+ \qquad \|R\|\le t,
+\]
+where $\|\cdot\|$ denotes the operator norm. The $b_\ell$ and entries of $v_\ell$ are polynomially bounded rationals on a common grid of mesh $n^{-6}$. One may ensure
+\begin{equation}\label{eq:h}
+ h\le\#\{i:\sigma_i(A)\ge t/3\}
+\end{equation}
+with singular values counted with multiplicity.
+
+Here are details to avoid exact algebraic eigenvector requirements. Apply orthogonal plane rotations on both sides by conjugation, choosing a largest off-diagonal entry in absolute value. A rotation through an angle of magnitude at most $\pi/4$ diagonalizes the corresponding two by two block. Search the rational circle points
+\[
+ \left((1-u^2)/(1+u^2),\,2u/(1+u^2)\right),
+ \qquad u\in n^{-8}\mathbb Z\cap[-1,1],
+\]
+for a rotation minimizing that entry's absolute value. Rounding the half-angle tangent gives an entry of order at most $O(n^{-7})$, by $\|A\|\le n$ and the bounded derivative of the parametrization. While the off-diagonal Frobenius norm exceeds $1/100$, the selected absolute entry is at least $1/(100n)$. The sum of squared off-diagonal entries decreases by twice the drop of its square, since all other affected pairs preserve their sums of squares. Thus $O(n^2\log n)$ steps suffice. The accumulated product of rotations has a common denominator of polynomial bit length by multiplying the individual denominators. All computations can use exact rationals.
+
+Retain diagonal entries of magnitude at least $t/2$ with their columns of the orthogonal change of basis. On the span of these columns $\|Av\|\ge(t/2-1/100)\|v\|$, proving~\eqref{eq:h} by dimension. The discarded diagonal and off-diagonal parts have combined norm at most $t/2+1/100$. Rounding the retained entries and columns to the stated mesh changes the matrix by $O(n^2\sqrt n\, n^{-6})$ in operator norm by the triangle inequality for the outer products. This proves the claim for all sufficiently large $n$. Bounded orders can use exhaustive search.
+
+\subsection*{A bound at a prefix}
+A node fixes a prefix of the labelled sign vector, in vertex order. Keep only prefixes with balanced completions. Given a completion $x$ in this node and a candidate $y$ there, take $y'=\pm y$ with $x^\top y'\ge0$, choosing $y$ in ties. Define
+\[
+ r(x,y)=(y'-x)^\top R(y'-x),\quad
+ U_x(y)=Q(y)-r(x,y)+4t\,d(x,y).
+\]
+The original $y$ retains its prefix throughout. The sign choice only affects the bound.
+
+\begin{lemma}\label{lem:sandwich}
+If $|r(x,y)|\le4t\,d(x,y)$ then
+$Q(y)\le U_x(y)\le Q(y)+8t\,d(x,y)$.
+\end{lemma}
+\begin{proof}
+Use the two sides of the absolute value bound.
+\end{proof}
+
+The hypothesis holds by $\|y'-x\|^2=4d(x,y)$. Compute a maximizer of $U_x$ in $n^{O(h+1)}$ bit operations. Indeed,
+\[
+ U_x(y)=\sum_\ell b_\ell(v_\ell^\top y)^2
+      +2x^\top R y'-x^\top R x+4t\,d(x,y).
+\]
+For successive positions tabulate the reachable totals of $\one^\top y$, $x^\top y$, $x^\top Ry$ and all $v_\ell^\top y$, adding the contribution of each allowed sign and saving a predecessor for reconstruction. These totals each have polynomial range on a grid of mesh $n^{-18}$. At the end enforce balance and use $x^\top y$ to select the sign in the displayed formula.
+
+Initialize $x$ arbitrarily in the node. If the maximizing $y$ has $Q(y)>Q(x)$, replace $x$ by $y$ and repeat. There are at most $m$ strict improvements. At termination the key $U_x(y)$ bounds all values at the node and $Q(x)\ge Q(y)$.
+
+\subsection*{Counting the expanded prefixes}
+Start with the empty prefix. Maintain a queue ordered by decreasing key. Remove a node of largest key and expand it by the feasible next signs. At the first full vector removed, return it. A leaf has its actual score as key. The queue covers all completions, so the returned vector is optimal. If $s$ is any optimum then every expanded node has key at least $Q(s)$.
+
+\begin{lemma}\label{lem:witness}
+Suppose $t\ge0$, $|r(x,y)|\le4t\,d(x,y)$,
+$Q(y)\le Q(x)$, $Q(s)\le U_x(y)$ and
+$d(x,y)\le d(s,x)+d(s,y)$. For the farther endpoint $w$ from $s$, choosing $y$ in ties,
+\[
+ Q(s)-Q(w)\le16t\,d(s,w).
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:sandwich} bounds either gap by $8t\,d(x,y)$. The triangle bound gives $d(x,y)\le2d(s,w)$.
+\end{proof}
+
+\begin{theorem}\label{thm:width}
+In a finite set $V$ with real scores, let $P$ be a finite set of prefix values. For each $j\in P$ suppose the endpoints $x_j,y_j$ both have prefix $j$ and satisfy the hypotheses of Lemma~\ref{lem:witness} for common $s,t$. Then
+\[
+ |P|\le|\near_s|,\qquad
+ \near_s=\{w\in V:Q(s)-Q(w)\le16t\,d(s,w)\}.
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:witness} the farther endpoint belongs to $\near_s$. Applying the prefix map to that endpoint recovers $j$, giving an injection.
+\end{proof}
+
+Apply Theorem~\ref{thm:width} separately at every depth. Each expansion generates at most two children. Heap operations cost polynomial overhead since the logarithm of the number of nodes is $O(n)$. On a bit-cost random-access machine the total work including verification is bounded by
+\begin{equation}\label{eq:work}
+ T\le n^{B(h+1)}|\near_s|
+\end{equation}
+for an absolute $B$. One certificate records a cover by the remaining prefixes and the returned leaf, and the final centers for computing each key. Check the cover in a prefix tree, the bound on $R$ by rational positive semidefiniteness tests for $tI\pm R$, and the keys by the same tables. Positive semidefiniteness can be tested by symmetric elimination with positive diagonal pivots, removing zero diagonal rows only if zero and rejecting negative diagonals or nonzero rows of zero diagonal. Cleared intermediate entries are ratios of minors of polynomial bit length. No proof of the search order is required for verification.
+
+The algorithm need not know the best $t$. Run the searches for all integer $t$ in the stated range and direct exhaustive search in round-robin order until the first answer. Polynomial overhead for this and verification can be included by increasing $B$ in~\eqref{eq:work} for each choice of $t$. In particular the worst-case cost is at most $2^n n^{O(1)}$. The initial test in Section~\ref{sec:fast} is run before this procedure.
+
+\begin{lemma}\label{lem:weight}
+For finite sets $S,V$, let $N_g\subseteq V$ for $g\in S$ and take real weights $w_g$. If $\sum_{g:i\in N_g}w_g\le b_i$ for each $i\in V$, then
+$\sum_g w_g |N_g|\le\sum_i b_i$.
+\end{lemma}
+\begin{proof}
+Sum the incidence weights first over the elements of $N_g$ and then in the opposite order.
+\end{proof}
+
+\section{The cost of exceptional eigenvalues}\label{sec:rank}
+Fix $s\in V$. Initially let $A$ have independent edges within the classes of $s$ with probability $p$ and across them with probability $q$. We will need estimates even after changing these probabilities. In this section allow edge probabilities in $[q,p]$ constant on the blocks of a partition into at most four classes, with independence preserved. The diagonal is zero.
+
+\begin{lemma}\label{lem:product}
+For $a^2=p(1-q)$, $c^2=q(1-p)$ one has
+$n(p-q)/2=n(a-c)(a+c)/2$.
+\end{lemma}
+\begin{proof}
+Subtract the two squares.
+\end{proof}
+\begin{lemma}\label{lem:variance}
+For $q\le v\le p$ with $0\le v\le1$, $v(1-v)\le a^2$.
+\end{lemma}
+\begin{proof}
+Use $v\le p$ and $1-v\le1-q$.
+\end{proof}
+\begin{lemma}\label{lem:signal}
+For $n\ge0$ and $0\le c\le a$,
+\[
+ D\le n(a-c)(a+c)/2,\qquad D n a^2\le 2(n(a-c)(a+c)/2)^2.
+\]
+\end{lemma}
+\begin{proof}
+Use $a-c\le a+c$ and $a^2\le(a+c)^2$.
+\end{proof}
+
+For any fixed $B_0>0$ take
+\begin{equation}\label{eq:t}
+ t=\left\lceil M(\sqrt n\,a+\sqrt L)\right\rceil
+\end{equation}
+with $M$ a sufficiently large constant depending on $B_0$. For large $n$ this is among the search choices. If $D\ge L$, Lemmas~\ref{lem:product} and~\ref{lem:signal} give
+$t/\lambda=O_M(1/\sqrt L)$. We claim, uniformly over the block laws above,
+\begin{equation}\label{eq:moment}
+ \EE n^{B_0(h+1)}\le n^{O_{B_0}(1)} .
+\end{equation}
+
+Put $Z=A-\EE A$. By Lemma~\ref{lem:variance} each edge variance is at most $a^2$, so
+\begin{equation}\label{eq:bvh}
+ \EE\|Z\|\le C_0(\sqrt n\,a+\sqrt L)
+\end{equation}
+by Bandeira and van Handel~\cite[Corollary~3.6]{bvh}. Indeed for an independent copy $Z'$ use Jensen's inequality to bound the expectation by $\EE\|Z-Z'\|$. This difference has symmetric independent entries on and above the diagonal, with row sums of variances at most $2na^2$ and absolute entries at most one. Their bound with fixed moment parameter applies by normalizing entries of positive variance and using zero coefficients elsewhere.
+
+For $1\le j\le n$ let $F_j$ be the sum of the $j$ largest singular values of $Z$. It is the maximum of
+$\sum_{\ell=1}^j \epsilon_\ell u_\ell^\top Z u_\ell$ over orthonormal vectors and signs. To see the upper bound, expand in an eigenbasis. The squared projection weights are at most one and sum to $j$, so their weighted sum against absolute eigenvalues is at most $F_j$. Choosing the corresponding eigenvectors attains equality. The coefficients on the independent upper-triangular edges of each linear form have squared norm at most $2j$, by the Frobenius norm of $\sum_\ell\epsilon_\ell u_\ell u_\ell^\top$.
+
+Here is a concentration argument for this maximum. Let $F=F_j$ and $F_i^-$ be its minimum when varying just input edge $i$. Evaluating a maximizing form at that change shows
+$\sum_i (F-F_i^-)^2\le2j$ pointwise. For a positive random variable $Y$ write
+$\operatorname{Ent}Y=\EE(Y\log Y)-\EE Y\log\EE Y$.
+Independence gives
+$\operatorname{Ent}Y\le\sum_i\EE\operatorname{Ent}_i Y$,
+where the subscript varies just one coordinate. Indeed splitting off one variable gives equality with its averaged conditional entropy plus the entropy of the average over that variable. Induct on the remaining coordinates using convexity of entropy as a function of its positive input vector. This convexity follows by Cauchy--Schwarz from the second variation $\EE(H^2/Y)-(\EE H)^2/\EE Y$.
+
+For $Y=e^{uF}$ with $u>0$, use
+\[
+ \operatorname{Ent}_i Y=\inf_{z>0}\EE_i[Y\log(Y/z)-Y+z]
+\]
+at $z=e^{uF_i^-}$. Since $v-1+e^{-v}\le v^2/2$ for $v\ge0$, the entropy is at most $j u^2\EE Y$ after summation. Thus for $g(u)=\log\EE e^{uF}$ one has $(g(u)/u)'\le j$. Integrating from zero and optimizing the exponential bound gives
+\begin{equation}\label{eq:fan}
+ \PP(F_j\ge\EE F_j+v)\le\exp(-v^2/(4j))\qquad(v>0).
+\end{equation}
+
+Filling the diagonal of $\EE A$ by the within-class probabilities gives a matrix of rank at most four with a correction of norm at most one. If $h\ge j+4$, restrict the subspace from~\eqref{eq:h} to the kernel of this filled matrix. A subspace of dimension at least $j$ remains, on which $\|Zv\|\ge(t/3-1)\|v\|$. Consequently $F_j\ge jt/4$ for large $n$. Choose $M$ large so that by~\eqref{eq:bvh}, $\EE F_j\le jt/8$. Now~\eqref{eq:fan} bounds the probability by $\exp(-jt^2/256)$. Since $t^2\ge M^2 L$, summing over $j$ proves~\eqref{eq:moment}. The variance bound applies also at the extremes $p=1$ and $q=0$.
+
+\section{Counting witnesses with a change of measure}\label{sec:count}
+Use first the independent law with split $s$ and probabilities $p,q$. For $y\in V$ orient toward $s$, and let $k=d(s,y)$. The number of mismatches in each half is $k/2$. Set
+$\Delta_y=(Q(s)-Q(y))/4=\cut(y)-\cut(s)$.
+Only pairs with exactly one mismatched endpoint contribute.
+
+\begin{lemma}\label{lem:pairs}
+For real $k,n$, $2(k/2)(n/2-k/2)=k(n-k)/2$.
+\end{lemma}
+\begin{proof}
+Expand the product.
+\end{proof}
+
+Thus $\Delta_y$ is the difference of independent binomial variables with common trial count $l=k(n-k)/2$ and parameters $p,q$ respectively, by counting the affected within-class and across-class pairs using Lemma~\ref{lem:pairs}.
+
+\begin{lemma}\label{lem:factor}
+For $a^2=p(1-q)$, $c^2=q(1-p)$ and $u>0$,
+\[
+ \psi(u)=(1-p+pu)(1-q+q/u)
+ =1-(a-c)^2+(au-c)^2/u.
+\]
+\end{lemma}
+\begin{proof}
+Multiply by $u$, substitute the squares and expand.
+\end{proof}
+
+\begin{lemma}\label{lem:clip}
+If $0<u\le1$ and $0\le c\le au$, then
+$(au-c)^2/u\le u(a-c)^2$.
+\end{lemma}
+\begin{proof}
+Use $0\le au-c\le u(a-c)$.
+\end{proof}
+
+Set $u=\max(c/a,L^{-1/2})$, $\theta=-\log u$. For sufficiently large $n$ we have $0<u<1$. The weight $u^{\Delta_y}/\psi(u)^l$ has expectation one. Under the resulting tilted law all edge variables remain independent. On affected pairs the probabilities become
+\[
+ \frac{pu}{1-p+pu},\qquad \frac{q}{q+(1-q)u},
+\]
+respectively. The first is at least the second since $u\ge c/a$. Both lie between $q$ and $p$, and all probabilities are constant on the partition by the signs of $s,y$. In particular~\eqref{eq:moment} applies even when the tilt strongly favors a particular competitor.
+
+Take $B_0=2B$ in~\eqref{eq:t} and $W=n^{B(h+1)}$. For $j=1,2$ and $k>0$,
+\begin{align}
+ \EE[W^j\one_{\{y\in\near_s\}}]
+ &\le e^{4t k\theta}\psi(u)^l\EE_{\rm tilt} W^j\notag\\
+ &\le n^{O(1)}\exp\left(-D k\left(1-\frac kn-
+ C_1\frac{\log(2L)}{\sqrt L}\right)\right).
+ \label{eq:weighted}
+\end{align}
+Indeed the event requires $\Delta_y\le4tk$. By Lemmas~\ref{lem:factor} and~\ref{lem:clip},
+$\log\psi(u)\le-(1-L^{-1/2})(a-c)^2$. Moreover by Lemma~\ref{lem:product},
+\[
+ \frac{\lambda\theta}{D}=\frac{1+c/a}{1-c/a}\theta=O(\log(2L)).
+\]
+If $c/a\le1/2$ this uses the clipping, and otherwise $-\log(c/a)\le2(1-c/a)$. This proves~\eqref{eq:weighted} since $t/\lambda=O(1/\sqrt L)$. For $k=0$ use~\eqref{eq:moment} directly.
+
+\subsection*{Specified totals}
+Let the distinguished model choose $s$ uniformly, then choose exactly $m-b$ of all possible internal edges uniformly and exactly $b$ cross edges independently and uniformly. This is conditioning the independent graph on the two edge counts. Each count is a binomial at its integral mean, hence at a mode of probability at least the reciprocal of the number of possible counts, including point masses. Conditioning therefore costs a polynomial factor in~\eqref{eq:weighted}.
+
+For uniqueness we avoid that loss. In the distinguished model,
+$\EE u^{\Delta_y}\le\psi(u)^l$. Indeed the affected $l$ places in each class of edges receive a sample without replacement from a fixed binary population. The expected product of positive weights on such a sample is at most the $l$th power of the mean weight. To see this, replace a largest and a smallest population weight by their average. The mean is fixed and the elementary symmetric sum of order $l$ cannot decrease by grouping terms containing both, one or neither entry. Iteration tends to equality of weights since the sum of squared deviations drops by half the squared range at each step. Apply this to $u^{\text{edge indicator}}$ and $u^{-\text{edge indicator}}$ respectively. In particular the upper bound in~\eqref{eq:weighted} without its polynomial prefactor holds for $\PP(y\in\near_s)$ in the distinguished model.
+
+There are at most $2\binom nk$ vectors at distance $k$. For $1\le k\le n/\sqrt L$, condition~\eqref{eq:threshold} with sufficiently large $C$ makes the coefficient of $k$ in the negative exponent in~\eqref{eq:weighted} at least $L+\sqrt L$ for all sufficiently large $n$. For $n/\sqrt L\le k\le n/2$ it is at least $L/3$ and $\log\binom nk\le k\log(e\sqrt L)$. Thus with probability $1-o(1)$ the distinguished split is the unique optimum up to reversal, by the unweighted bound. By Lemma~\ref{lem:weight} and the weighted bound,
+\[
+ \EE[W|\near_s|]\le n^{O(1)}
+\]
+in this same distinguished model. Further, if $D\ge 20L$, the coefficient in the exponent exceeds $8L$ throughout for large $n$. The triangle inequality in $L^2$ and~\eqref{eq:weighted} with $j=2$ then give
+\begin{equation}\label{eq:second}
+ \|W|\near_s|\|_{L^2}\le
+ \sum_{y\in V}\left(\EE[W^2\one_{\{y\in\near_s\}}]\right)^{1/2}
+ \le n^{C_2}.
+\end{equation}
+The estimates hold conditionally at each fixed $s$, hence also after averaging.
+
+\subsection*{Exact width}
+The distinguished law is uniform over graph and ordered split pairs of the specified counts. On a $1-o(1)$ fraction of pairs the graph has width $b$ and just two such ordered witnesses. Every graph of width $b$ contributes at least two. Thus the number of width-$b$ graphs is at least $(1-o(1))/2$ times the pair count. For an upper bound on a nonnegative cost moment, count each graph twice using minimizing witnesses. On those pairs the running time satisfies~\eqref{eq:work} even with ties. Bound the resulting sum of powers of $W|\near_s|$ by the sum over \emph{all} pairs, where $\near_s$ is still defined relative to the distinguished split. This transfers the expected bound and, when applicable,~\eqref{eq:second}. The transfer does not require that all pairs with correct edge totals already have width $b$.
+
+\begin{lemma}\label{lem:density}
+If $a\ge c\ge0$, $p,q\ge0$, $a^2=p(1-q)$ and $c^2=q(1-p)$, then
+$(p-q)^2\le4p(a-c)^2$.
+\end{lemma}
+\begin{proof}
+Use $(p-q)^2=(a-c)^2(a+c)^2$ and $(a+c)^2\le4a^2\le4p$.
+\end{proof}
+
+Since $(p-q)/p\ge(m-2b)/(m-b)$ and $p\ge4(m-b)/n^2$, Lemma~\ref{lem:density} gives
+\begin{equation}\label{eq:given}
+ D\ge\frac{n(p-q)^2}{8p}\ge\frac{(m-2b)^2}{2mn}.
+\end{equation}
+Hence~\eqref{eq:bop} gives $D>(25/2)L$. This proves the polynomial expected bound throughout that range.
+
+\section{A fast test with a certified fallback}\label{sec:fast}
+For a sufficiently large absolute separation constant, the following test succeeds except on a set small enough to use~\eqref{eq:second}. All arithmetic in the test can be exact. Let
+\[
+ P=I-\one\one^\top/n,\qquad M_0=PAP,\qquad l_0=\lceil 4\log_2 n\rceil .
+\]
+Choose a largest Euclidean norm column of $M_0^{l_0}$. If zero, use the search of Section~\ref{sec:search}. Otherwise assign $+1$ to the largest half of its entries and $-1$ to the rest. Apply the same balanced rounding to $Ax$ for the current sign vector $x$, repeating $l_0$ times. Break ties by index. Finally put
+\[
+ \Pi_x=P-xx^\top/n,\qquad
+ m_x=\min_i x_i(Ax)_i.
+\]
+Accept $x$ if
+\begin{equation}\label{eq:test}
+ m_x>0,\qquad \tr((\Pi_x A\Pi_x)^{2l_0})<m_x^{2l_0}.
+\end{equation}
+If the test fails, use the exact search. To verify acceptance, only~\eqref{eq:test} and balance need checking.
+
+\subsection*{Rounding}
+In the independent model with split $s$, put
+\[
+ Z_0=A-\frac{p+q}{2}\one\one^\top-\frac{\lambda}{n}ss^\top .
+\]
+For any fixed $J>0$, if $D\ge C_J L$ then with probability at least $1-n^{-J}$,
+\begin{equation}\label{eq:good}
+ \|Z_0\|\le\lambda/100,\qquad
+ \min_i s_i(As)_i\ge\lambda/2.
+\end{equation}
+Indeed $Z_0=Z-pI$ for the centered matrix $Z$. Apply~\eqref{eq:bvh} and~\eqref{eq:fan} with $j=1$, using $\lambda\ge D$ and $\lambda^2\ge D n a^2/2$. Each margin has mean $\lambda-p$, and its variance is at most $na^2$ by Lemma~\ref{lem:variance}. For a centered summand $X$ of magnitude at most one, $\EE e^{uX}\le\exp(u^2\EE X^2)$ for $|u|\le1$ by the series expansion. Taking a negative $u$ of magnitude $\lambda/(8(na^2+\lambda))$ gives a lower-tail bound $\exp(-c_0\lambda^2/(na^2+\lambda))$ with absolute $c_0>0$, sufficient by the same inequalities and a union bound. The mode bound for edge totals lets us retain any desired inverse power in the distinguished model by increasing $C_J$.
+
+On~\eqref{eq:good}, $M_0$ differs from $\lambda ss^\top/n$ by norm at most $\lambda/100$. Its largest eigenvalue is at least $.99\lambda$, and all others have magnitude at most $.01\lambda$ by restriction to $s^\perp$ and the lower quadratic bound. Projecting the leading unit eigenvector's equation onto $s^\perp$ bounds its projection there by $1/99$. A largest column of the power has norm at least $(.99\lambda)^{l_0}/\sqrt n$ by the Frobenius norm. Its component off the leading eigenvector has norm at most $(.01\lambda)^{l_0}$. Thus the normalized chosen column is within $1/20$ in Euclidean norm of $s/\sqrt n$ up to sign for large $n$. Balanced rounding is nearest among normalized balanced sign vectors, so the first rounded vector has at most $n/16$ errors after orienting $s$.
+
+\begin{lemma}\label{lem:contract}
+If $t>0$, $f\ge0$ and $(tf/4)^2\le(t/50)^2 e f$ then $4f\le e$ or $f=0$.
+\end{lemma}
+\begin{proof}
+For $f>0$ divide by $t^2f$.
+\end{proof}
+
+Suppose $x$ has $e\le n/16$ errors. Then
+\[
+ Ax=As-(2e/n)\lambda s+Z_0(x-s).
+\]
+The first two terms have signed margins at least $\lambda/4$ by~\eqref{eq:good}. If rounding $Ax$ has error set $F$ of size $f$, comparison with the feasible $s$ gives $\sum_{i\in F}s_i(Ax)_i\le0$. Therefore
+\[
+ \lambda f/4\le\sqrt f\,\|Z_0\|\,2\sqrt e\le(\lambda/50)\sqrt{ef}.
+\]
+Lemma~\ref{lem:contract} gives geometric contraction. The iterations reach $s$ and stay there.
+
+\subsection*{Certificate}
+The following finite comparison states the diagonal argument for a competitor $y$ with $z=y-rx$. In its application $a_i^x,a_i^y,a_i^z$ are the entries of $Ax,Ay,Az$.
+
+\begin{theorem}\label{thm:certificate}
+On a finite index set let $x,y$ have entries squaring to one. Suppose real entries satisfy
+\[
+ y_i=z_i+rx_i,\quad a_i^y=a_i^z+ra_i^x,\quad
+ a_i^x=D_i x_i,\quad \sum_i x_i a_i^z=\sum_i z_i a_i^x .
+\]
+If $D_i\ge\alpha>\beta$, $\sum_i z_i^2>0$ and $\sum_i z_i a_i^z\le\beta\sum_i z_i^2$, then
+$\sum_i y_i a_i^y<\sum_i x_i a_i^x$.
+\end{theorem}
+\begin{proof}
+Use $D_i x_i^2=D_i y_i^2$ and expand to get
+\[
+ x_i a_i^x-y_i a_i^y
+ = D_i z_i^2-z_i a_i^z-r(x_i a_i^z-z_i a_i^x).
+\]
+Summing cancels the last terms and leaves a lower bound $(\alpha-\beta)\sum_i z_i^2>0$.
+\end{proof}
+
+On acceptance use $D_i=x_i(Ax)_i$, $\alpha=m_x$ and $\beta=\|\Pi_x A\Pi_x\|$. The even trace bounds $\beta^{2l_0}$ from above, hence $\alpha>\beta$. Any other bisection $y\ne\pm x$ has nonzero $z=\Pi_x y$ and $r=x^\top y/n$. Symmetry gives the required sum identity. Theorem~\ref{thm:certificate} proves strict optimality up to sign. On~\eqref{eq:good} the test accepts $s$ since
+$\tr((\Pi_s A\Pi_s)^{2l_0})\le n(\lambda/100)^{2l_0}<(\lambda/2)^{2l_0}$.
+
+\subsection*{Expected time}
+After clearing the denominators, powers of exponent $O(\log n)$ used in the test have entries of $O(\log^2 n)$ bits. Indeed the base integer matrices have polynomial entries and exact common denominators of polynomial magnitude. Compute powers by successive products. Strassen's block multiplication~\cite{str} costs $O(n^{\log_2 7})$ ring operations per product after padding. Recursion adds only $O(\log n)$ bits to the operand and product size bounds as each level combines a constant number of entries linearly with bounded integer coefficients. With the sorting and matrix-vector steps this gives a bit bound $O(n^{\log_2 7}\log^{O(1)}n)$, including the certificate check.
+
+Under $\mathcal G(n,m,b)$ failure probability is at most $n^{-J}$ for any prescribed $J$ by the two-witness transfer of Section~\ref{sec:count}, taking $C_J$ larger if necessary. First fix the absolute exponent for the second moment of the search using~\eqref{eq:second} at $D\ge20L$. By Cauchy--Schwarz, its expected contribution on test failure is at most $O(n^{C_2-J/2})$. Take $J>2C_2+2$ and $C'$ sufficiently large. This proves the main result.
+
+\section{The variable-size law}
+Consider the Dyer--Frieze model in the corollary. Its denominator includes all graphs with no edges between a fixed pair of halves, hence at least $2^{n(n-2)/4}$ graphs. Graphs with fewer than $n^2/100$ edges have probability $\exp(-\Omega(n^2))$ under this law. Indeed, writing $N=\binom n2$, their total count is at most $(N+1)2^{N H_2(.03)}$ for large $n$ by the binomial bound, where $H_2$ is binary entropy in bits and $H_2(.03)<1/2$. The exhaustive time cap handles these graphs.
+
+Conditional on each remaining choice of size $m$ and width $b$, the law is precisely $\mathcal G(n,m,b)$ and~\eqref{eq:given} gives
+\[
+ D\ge 2\varepsilon^2 m/n\ge \varepsilon^2 n/50 .
+\]
+Taking $C''$ sufficiently large permits the fast bound uniformly on these classes. Averaging proves the corollary, including sequences $\varepsilon\to0$.
+
+\section{Limits}
+In the full exact-width question the class can contain graphs where the smallest cuts are close in size to ordinary random cuts. The estimate on the expected number of near competitors then fails. A possible next step at smaller separation is to factor the remaining search over connected components of vertices with small signed margins, together with a dynamic program enforcing balance. This would require bounds on the work conditional on exact width when a randomly distinguished cut is seldom optimal.
+
+The numbered results isolate the finite prefix argument, inequalities and the verification identity. Spectral approximation, probabilistic bounds, implementation costs, the algorithmic conclusions and the variable-size corollary are manuscript arguments.
+
+\begin{thebibliography}{99}
+
+\bibitem{bvh}
+A.~S. Bandeira and R.~van Handel, \emph{Sharp nonasymptotic bounds on the norm of random matrices with independent entries}, Ann. Probab. \textbf{44} (2016), 2479--2506.
+\doi{10.1214/15-AOP1025}.
+
+\bibitem{bop}
+R.~B. Boppana, \emph{Eigenvalues and graph bisection: an average-case analysis}, Proc. FOCS (1987), 280--285.
+\doi{10.1109/SFCS.1987.22}.
+
+\bibitem{cert}
+A.~Coja-Oghlan, \emph{A spectral heuristic for bisecting random graphs}, Random Structures Algorithms \textbf{29} (2006), 351--398.
+\doi{10.1002/rsa.20116}.
+
+\bibitem{co}
+A.~Coja-Oghlan, O.~Cooley, M.~Kang and K.~Skubch, \emph{The minimum bisection in the planted bisection model}, Theory Comput. \textbf{13} (2017), article 8.
+\doi{10.4086/toc.2017.v013a008}.
+
+\bibitem{df}
+M.~E. Dyer and A.~M. Frieze, \emph{The solution of some random NP-hard problems in polynomial expected time}, J. Algorithms \textbf{10} (1989), 451--489.
+\doi{10.1016/0196-6774(89)90001-1}.
+
+\bibitem{ku}
+L.~Ku\v cera, \emph{Expected complexity of graph partitioning problems}, Discrete Appl. Math. \textbf{57} (1995), 193--212.
+\doi{10.1016/0166-218X(94)00103-K}.
+\href{https://pure.mpg.de/rest/items/item_1834665_6/component/file_1887424/content}{Report MPI-I-93-107}.
+
+\bibitem{mns}
+E.~Mossel, J.~Neeman and A.~Sly, \emph{Consistency thresholds for the planted bisection model}, Electron. J. Probab. \textbf{21} (2016), article 21.
+\doi{10.1214/16-EJP4185}.
+
+\bibitem{sl}
+M.~R. Schuster and M.~Li\'skiewicz, \emph{New abilities and limitations of spectral graph bisection}, Proc. ESA (2017), article 66.
+\doi{10.4230/LIPIcs.ESA.2017.66}.
+\href{https://arxiv.org/abs/1701.01337v2}{Full version}.
+
+\bibitem{str}
+V.~Strassen, \emph{Gaussian elimination is not optimal}, Numer. Math. \textbf{13} (1969), 354--356.
+\doi{10.1007/BF02165411}.
+
+\end{thebibliography}
+\end{document}
