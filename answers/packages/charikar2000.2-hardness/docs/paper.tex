@@ -1,68 +1,142 @@
-\documentclass[10pt,reqno]{amsart}
-\usepackage{amssymb}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.15in,textheight=8.71in,headheight=14pt,headsep=17pt]{geometry}
 \usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Approximating directed density on disjoint vertex sets},
+  pdfauthor={The-Anh Vu-Le}}
 \setlength{\emergencystretch}{1em}
-\newtheorem{theorem}{Theorem}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\abs}[1]{\lvert#1\rvert}
 \newcommand{\comp}[1]{\overline{#1}}
 \newcommand{\opt}{d'}
-\title[Disjoint directed density]{The complexity of directed density\\ with disjoint vertex sets}
-\subjclass[2020]{Primary 05C85, Secondary 05C35, 68Q17}
-\keywords{Directed density, disjoint sets, maximum cut, bisection}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\mc}{\operatorname{mc}}
+\newcommand{\msc}{\mu_*}
+\newcommand{\off}{\lambda_*}
+\title[Directed density on disjoint sets]{Approximating directed density on disjoint vertex sets}
+\author{The-Anh Vu-Le}
+\subjclass[2020]{Primary 05C85, 68Q17. Secondary 68W25, 05C50}
+\keywords{Directed densest subgraph, maximum cut, inapproximability, regular graphs,
+semidefinite programming, expander graphs}
 \date{}
 \begin{document}
 \begin{abstract}
-The maximum number of arcs from one vertex set to another, divided
-by the geometric mean of their sizes, is computable in polynomial
-time. Charikar asked what happens if the sets must be disjoint.
-The rational threshold problem is NP-complete even on regular
-graphs with both directions of every edge present. In the reduction,
-every optimal pair is a balanced partition into whole blocks, and
-the missing arcs encode a minimum bisection. Uniform duplication of loopless graphs
-multiplies the disjoint optimum exactly by the number of copies.
-Consequently additive error $O(N^{1-\varepsilon})$ on $N$ vertices
-is NP-hard for every fixed $\varepsilon>0$.
+Charikar asked for the complexity of maximizing the number of arcs
+from one vertex set to another divided by the geometric mean of
+their sizes when the sets must be disjoint. The rational threshold
+problem is NP-complete even for symmetric graphs obtained from a
+complete graph by deleting a connected cubic bipartite graph.
+If at most two neighbors per vertex are missing, the optimum is
+computable in polynomial time.
+Approximating the maximum within any ratio
+greater than $(43+21\sqrt{10})/(47+21\sqrt{10})$ is NP-hard,
+even on simple regular expanders of fixed degree with both directions
+of every edge present. For every fixed rational fraction strictly
+between zero and one, a lower bound, an upper bound or equality
+constraint on the overlap at that fraction of the order gives an
+NP-complete threshold problem. A reduction from Max Cut uses a
+matching to control unbalanced cuts and a uniform edge weight to control omitted vertices.
+For arbitrary directed graphs we give a deterministic polynomial-time
+$0.51$-approximation. The algorithm derandomizes a hyperplane rounding
+rule with reciprocal thresholds for the two vertex sets.
 \end{abstract}
 \maketitle
 
-\section{Disjoint density}
+\section{The disjointness question}\label{sec:intro}
 
-For a finite directed graph $G$ with no parallel arcs let $e_G(S,T)$
-count the arcs from $S$ to $T$. Put
+Write $e_G(S,T)$ for the number of arcs from $S$ to $T$ in a finite
+directed graph without parallel arcs. For nonempty vertex sets define
 \[
- d_G(S,T)=\frac{e_G(S,T)}{\sqrt{\abs S\abs T}},\qquad
+ d_G(S,T)=\frac{e_G(S,T)}{\sqrt{|S||T|}},\qquad
+ d(G)=\max_{S,T}d_G(S,T),\qquad
  \opt(G)=\max_{S\cap T=\varnothing}d_G(S,T).
 \]
-Both sets must be nonempty. Write zero for the score of an empty
-side when convenient, and take the optimum to be zero on graphs of
-order less than two. A loop cannot contribute to a disjoint pair.
+An empty side has score zero by convention and an empty maximum
+is zero. A loop has no effect on $\opt$. A symmetric graph represents
+each undirected edge by a pair of opposite arcs.
 
-Charikar \cite[Definition 2 and Section 6]{C} gives a linear programming
-algorithm for the maximum $d(G)$ allowing overlap and asks for the
-complexity of $\opt(G)$. Khuller and Saha \cite{KS} solve the unrestricted
-problem by flows, using separate copies of the vertex set for the two
-roles. A vertex may be selected in both roles. Ma et al.\
-\cite[Section 10]{Ma} list disjointness among questions for further
-study.
-
-\medskip
-\noindent\textbf{Main result.}
-\emph{Given a graph and a nonnegative rational $b$, deciding whether
-$\opt(G)\ge b$ is NP-complete, even for simple regular undirected
-graphs represented by pairs of opposite arcs.}
+The geometric normalization, attributed to Kannan and Vinay by
+Charikar~\cite[Definition 2]{C}, treats a pair of sets as the sources
+and destinations of a family of arcs. With a separate copy of each
+vertex for each role, one can find $d(G)$ in polynomial time by
+linear programming~\cite{C} or flows~\cite{KS}. Both copies may be
+chosen. In the conclusion of his 2000 paper Charikar asks
+\cite[Section 6, p.~94]{C} for the complexity of computing
+$\opt(G)$, where at most one copy may be chosen. Ma et al.\
+\cite[Section 10]{Ma} ask about disjointness and more general
+bounds on $|S\cap T|$.
 
 \medskip
-The issue in reducing from a cut problem is that a disjoint pair
-need not cover all vertices, and the denominator depends on the
-choice of both sides. We start with equally sized independent blocks
-and put in all arcs between different blocks. A score close enough
-to half the order forces a bisection. To encode an instance in the
-missing arcs without disturbing degrees, we remove edges between
-pairs of blocks and insert edges inside them. A split block still
-has too many missing arcs to be competitive.
+\noindent\textbf{Answer to Charikar's question.}
+\emph{Deciding whether $\opt(G)\ge b$ for rational $b\ge0$ is
+NP-complete. This holds even on symmetric graphs whose complement
+is connected, bipartite and $k$-regular for any fixed $k\ge3$.
+The optimum is computable in polynomial time if the complement of
+a symmetric graph has maximum degree at most two.}
 
-\section{The construction}
+\medskip
+We use the convention that an $\alpha$-approximation to a maximum
+returns a feasible solution worth at least $\alpha$ times the
+optimum. There is a constant gap at fixed degree. Put
+\[
+ \msc=\frac{\sqrt{10}-3}{4},\qquad \off=\frac12+\msc,\qquad
+ \alpha_*=\frac{16/21+\off}{17/21+\off}
+          =\frac{43+21\sqrt{10}}{47+21\sqrt{10}}=0.964729\ldots .
+\]
+
+\noindent\textbf{Hardness of approximation.}
+\emph{For each $\alpha>\alpha_*$ it is NP-hard to obtain an
+$\alpha$-approximation on simple symmetric $D_0$-regular graphs,
+where $D_0$ is a constant depending on $\alpha$.
+Every adjacency eigenvalue on the orthogonal complement of the
+constants has magnitude at most $0.51D_0$. For some $\beta>0$
+depending on $\alpha$, the same conclusion holds when the disjointness
+condition is replaced by $|S\cap T|\le k$ or $|S\cap T|=k$, for any
+polynomial-time computable $k=k(N)$ with $0\le k\le\beta N$ on
+graphs of order $N$.}
+
+\medskip
+For symmetric graphs and fixed rational $0<\theta<1$,
+obtaining additive error $O(N^{1-\varepsilon})$ for any fixed
+$\varepsilon>0$ is NP-hard under any of the constraints
+$|S\cap T|\le\lfloor\theta N\rfloor$,
+$|S\cap T|=\lfloor\theta N\rfloor$ or
+$|S\cap T|\ge\lfloor\theta N\rfloor$.
+
+\medskip
+\noindent\textbf{Approximation algorithm.}
+\emph{A deterministic polynomial-time algorithm attains
+$0.51\,\opt(G)$ or more on every directed graph, including graphs
+with nonnegative rational arc weights.}
+
+\medskip
+The block reductions in Section~\ref{sec:exact} identify
+every optimal pair. Encoding a bisection in missing edges makes the gap
+in the score small. A different reduction gives a constant gap.
+Suppose a multigraph has maximum cut fraction $\gamma$.
+Sections~\ref{sec:calibrate} and~\ref{sec:sparse} construct
+a simple regular graph on which the optimum, to arbitrarily small
+absolute error after scaling, is $\gamma+\off$. A balanced cut attains
+the lower bound, while the upper bound holds for \emph{all} disjoint
+pairs. A disjoint pair can omit vertices and need not be balanced.
+Small sets may have high internal density, and the geometric mean
+rewards unequal sizes for a fixed total size.
+
+Section~\ref{sec:hardness} gives the hardness factors, distinguishing
+the published inputs from a sharper implication of recent Max Cut
+work. Section~\ref{sec:overlap} treats overlap. Section~\ref{sec:sdp}
+uses a distribution of relative thresholds to improve on the ratio
+$1/2$ attainable by separating the roles in an unrestricted optimum.
+
+\section{An exact reduction and uniform duplication}\label{sec:exact}
+
+\subsection{Encoding a bisection}
 
 Let $H$ be a directed graph on $V$ with $n=2a$ vertices, $a\ge1$.
 Write $\comp X=V\setminus X$. For a bisection, so that $\abs X=a$,
@@ -94,7 +168,7 @@ internal edge instead. The affected vertices are disjoint for
 different edges of $H$, so every degree is preserved.
 \end{proof}
 
-\section{Near the upper bound}
+\subsection{Near the upper bound}
 
 A disjoint pair with side sizes $s,t$ has $s+t\le2M$ and at most
 $st$ arcs. Write $q$ for the number of missing ordered pairs from
@@ -170,40 +244,53 @@ ordered sides of minimum bisections expanded into whole blocks, and
 For $a=1$ one has $L=M=12$. On symmetric input the single possible
 edge changes the optimum from $12$ to $12-1/6$.
 
-\section{Computational complexity}
+\subsection{Integer certificates and Max Cut}
 
-For membership in NP, a pair of nonempty disjoint sets is a witness.
-For a threshold $p/q_0$ with $p\ge0$ and $q_0>0$, check
-$q_0^2 e_G(S,T)^2\ge p^2\abs S\abs T$ using integer arithmetic.
-Graphs of order less than two can be decided directly. Even the exact
-squared optimum on $N$ vertices belongs to a polynomial list, given
-by $e^2/(st)$ for $1\le s,t\le N$, $0\le e\le N^2$. Binary search on
-this list uses $O(\log N)$ calls to an NP oracle for squared
-thresholds, whose verification uses the same calculation.
+\begin{lemma}\label{lem:squared}
+For integers $p\ge0$, $q_0>0$, there exists a disjoint nonempty
+pair of score at least $p/q_0$ if and only if such a pair satisfies
+\[
+ p^2|S||T|\le q_0^2e_G(S,T)^2 .
+\]
+\end{lemma}
+\begin{proof}
+Clear denominators and square the nonnegative quantities.
+\end{proof}
 
-For hardness start with Simple Max Cut, NP-complete by Garey,
-Johnson and Stockmeyer \cite[Theorem 1.2]{GJS}. Let $F$ have $a\ge1$
-vertices and target $k$ between zero and its number of edges.
-Trivial targets outside this range can be decided directly.
-Add $a$ isolated vertices. Every cut of $F$ extends to a bisection
-by distributing the isolates, and every bisection restricts to a
-cut of the same size. Take the simple complement of the padded graph
-and represent it symmetrically as $H$. Across any bisection there
-are $a^2$ possible edges. Hence $F$ has a cut of size at least $k$
-if and only if $H$ has a bisection of cost at most $B=a^2-k$.
+\begin{theorem}\label{thm:maxCut}
+Let $F$ be a simple undirected graph of order $a\ge1$ and
+$0\le k\le a^2$ an integer. Form $H$ by adding $a$ isolated vertices,
+taking the simple complement, and replacing each edge by opposite arcs.
+Then $G$ constructed from $H$ is simple symmetric, regular of degree
+$(2a-1)L$, and of order $2M$ with $M=4a^2(2a+1)>0$.
+It passes the integer test of Lemma~\ref{lem:squared} for
+\[
+ p=M^2-2(a^2-k),\qquad q_0=M
+\]
+if and only if $F$ has a cut of size at least $k$.
+\end{theorem}
+\begin{proof}
+The degree follows from Lemma~\ref{lem:regular} and the order from
+the definition of $L$. Each cut of $F$ extends to a bisection of the
+padded graph by distributing isolates. Conversely each bisection
+restricts to a cut of $F$ of the same size. Complementation replaces
+a bisection size $j$ by $a^2-j$. Apply Theorem~\ref{thm:reduction}
+with $B=a^2-k$ and then Lemma~\ref{lem:squared}.
+\end{proof}
 
-By Theorem~\ref{thm:reduction} this gives the required rational
-threshold instance. The graph has $2M=O(a^3)$ vertices and its
-adjacency matrix can be written in polynomial time. Its degrees are
-as in Lemma~\ref{lem:regular}. This proves the main result. Even
-computing the optimum value alone determines the maximum cut size
-via $a^2-c_*$. An algorithm returning an optimal pair would give
-the same information.
+Simple Max Cut is NP-complete~\cite[Theorem 1.2]{GJS}. The adjacency
+matrix of $G$ is writable in polynomial time. A proposed pair can
+be verified in polynomial time, with orders below two decided
+directly. This proves the answer in Section~\ref{sec:intro}. Even
+the exact squared optimum on $N$ vertices belongs to a polynomial
+list, given by $e^2/(st)$ for $1\le s,t\le N$, $0\le e\le N^2$.
+Binary search on the list uses $O(\log N)$ calls to an NP oracle
+for squared thresholds.
 
-\section{Uniform duplication}
+\subsection{Uniform duplication}
 
-For a graph $H$ on an arbitrary finite set $V$ and a finite set $C$
-of size $r\ge1$, form $H^{(r)}$ on $V\times C$ by replacing an arc
+For a graph $H$ on a finite set $V$ and a finite set $C$
+of size $r$, form $H^{(r)}$ on $V\times C$ by replacing an arc
 $uv$ by all arcs from copies of $u$ to copies of $v$. For
 $f\colon V\to C$ put $S_f=\{u:(u,f(u))\in S\}$ and define $T_f$
 in the same way. Write $K=r^{\abs V}$.
@@ -216,13 +303,14 @@ If $H$ is loopless, then for $S,T\subseteq V\times C$
 \]
 \end{lemma}
 \begin{proof}
-A uniform function selects a given copy with probability $1/r$.
+If $C$ is empty both identities reduce to $0=0$. Otherwise
+a uniform function selects a given copy with probability $1/r$.
 An arc uses distinct base vertices, so its specified pair of copies
 is selected with probability $1/r^2$. Sum these probabilities.
 \end{proof}
 
 \begin{theorem}\label{thm:scaling}
-For loopless $H$ and $d\ge0$, one has $\opt(H^{(r)})\le rd$
+For loopless $H$, $r\ge1$ and $d\ge0$, one has $\opt(H^{(r)})\le rd$
 if and only if $\opt(H)\le d$. In particular,
 $\opt(H^{(r)})=r\opt(H)$.
 \end{theorem}
@@ -270,9 +358,969 @@ Unless $\mathrm{P}=\mathrm{NP}$ such algorithms cannot exist.
 A fully polynomial time approximation scheme is ruled out too,
 since relative loss $1/N$ gives absolute loss at most $1/2$.
 
-\medskip
-\noindent\textbf{Allowing overlap.}
-Charikar observes that an approximation for the unrestricted problem
+\subsection{A fixed number of missing neighbors}
+
+There is a sharp transition for symmetric inputs close to complete.
+Deleting at most two neighbors per vertex leaves a polynomial
+problem. Deleting exactly three at every vertex gives NP-completeness,
+even if the deleted edges form a connected bipartite graph. We give
+short reductions from regular bisection first, then a direct
+construction that imposes bipartiteness and preserves every optimizer.
+
+For an undirected graph $J$ of order $2M$ write $G=\overline J$,
+with each edge of the complement represented by both arcs. Given
+a disjoint pair of positive sizes $s,t$, put
+\[
+ u=2M-s-t,\qquad d=|s-t|/2,\qquad z=\sqrt{st},\qquad q=e_J(S,T).
+\]
+The following estimate accounts separately for omissions and imbalance.
+\begin{equation}\label{eq:omission}
+ M(M-d_G(S,T))
+ = M(M-z)+Mq/z
+ \ge q+\frac{Mu}4+\frac{d^2}2.
+\end{equation}
+Indeed $M(M-z)\ge(M^2-z^2)/2$ and
+$M^2-z^2=Mu-u^2/4+d^2$ with $u\le2M$.
+
+Let $H$ be simple $k$-regular on $2a$ vertices, $k\ge3$ and
+$M=ak\ge12$. The \emph{darts} at $v$ are the pairs $(v,w)$ for
+its neighbors $w$. Form $J$ by making the darts at each vertex
+a clique and matching every dart with its reverse.
+
+\begin{lemma}\label{lem:cliqueLoss}
+For every disjoint pair with nonempty sides in $G$ there is a
+bisection of $H$ of cost at most $M(M-d_G(S,T))+1/2$.
+\end{lemma}
+\begin{proof}
+Round each clique to the side with more of its darts, breaking ties
+arbitrarily. Let $b$ be the sum of the minority counts and write
+$q=q_0+q_1$ for the crossings within cliques and on matching edges,
+respectively. Then $2b\le q_0+u$. In each clique the product of
+the counts is at least twice their minimum unless both are one,
+in which case there is an unused dart.
+
+Moving from the original pair to this assignment puts $b+u$ darts
+on sides to which they did not belong. If the larger side has $a+p$
+cliques then $M+kp\le\max(s,t)+b+u$. Move any $p$ of these cliques
+to the other side, at a cost of at most $kp$ further darts.
+Each matching edge crossing the final cut that did not cross the
+original pair uses at least one of these darts. This gives a
+bisection of cost at most
+\[
+ q_1+b+u+kp\le q_1+2b+2u+d\le q+3u+d.
+\]
+Apply \eqref{eq:omission} and $d-d^2/2\le1/2$.
+\end{proof}
+
+\begin{theorem}\label{thm:cliqueThreshold}
+The complement $G$ is simple regular of degree $2M-k-1$ on $2M$
+vertices. For each integer $0\le B\le M^2$ it passes the test
+of Lemma~\ref{lem:squared} with $p=M^2-B$, $q_0=M$ exactly when
+$H$ has a bisection of cost at most $B$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:squared} we have to test for score at least
+$M-B/M$. Each dart has $k-1$ neighbors in its clique and one outside in $J$.
+A bisection of cost $b$ lifts to whole cliques of score $M-b/M$.
+In the converse direction Lemma~\ref{lem:cliqueLoss} gives cost
+at most $B+1/2$, hence at most $B$.
+\end{proof}
+
+For connected cubic graphs Jel\'inek, Jel\'inkov\'a and
+Kratochv\'il~\cite[Lemma 1]{JJK} relate minimum bisection to
+ordinary Max Cut of the complement by moving a boundary vertex.
+The geometric normalization rewards unequal sides. A half-unit
+allowance lets us use the same move here.
+
+\begin{theorem}\label{thm:subcubic}
+Let $J$ be connected of maximum degree at most three on $2M$ vertices
+with $M\ge12$. For each integer $0\le B\le M^2$ the complement $G$
+passes the test of Lemma~\ref{lem:squared} for $p=M^2-B$, $q_0=M$
+if and only if $J$ has a bisection of cost at most $B$.
+\end{theorem}
+\begin{proof}
+Take a pair passing the test. Lemma~\ref{lem:squared} gives
+$M(M-d_G(S,T))\le B$. Assume $s\ge t$. Complete the pair to a partition with larger side
+of size $\max(s,M)$ by distributing the omitted vertices. This adds
+at most $3u$ crossing edges of $J$. While the larger side has more
+than $M$ vertices, move one of its vertices adjacent to the other
+side. Connectivity permits the move, and it gains at most one crossing
+edge since it loses at least one and adds at most two. There are at
+most $d$ moves. The cost is at most $q+3u+d$, which by
+\eqref{eq:omission} is at most $M(M-d_G(S,T))+1/2$.
+Use integrality for the forward direction and a bisection directly
+for the converse.
+\end{proof}
+
+In both reductions the minimum bisection cost is
+$\lceil M(M-\opt(G))\rceil$, with a margin of half a unit on the
+lower side. Together with the hardness of cubic minimum
+bisection~\cite{BCLS,JJK}, these results give the degree-three
+obstruction. The construction below needs only Simple Max Cut.
+
+\subsection{When the deleted graph is bipartite}
+
+Let $H$ be any simple symmetric graph on $V$, $|V|=2a\ge2$.
+Form a block of $m$ rows of $m$ points at every vertex. For
+$X\subseteq V$ write $[X]$ for all points in its blocks.
+Require the following properties of the simple undirected graph
+$J$ on these points.
+\begin{itemize}
+\item Each nontrivial cut of a row crosses at least two edges
+within the row.
+\item Each pair of distinct rows of one block has an edge between
+them. Each row has at most one edge to a different block.
+\item The number of edges between $[X]$ and $[\comp X]$ is
+$2e_H(X,\comp X)$ for every $X\subseteq V$.
+\end{itemize}
+
+\begin{lemma}\label{lem:rowConstruction}
+For $k\ge3$ and $m=2w$ with $w\ge\max(k,|V|)$, such a graph $J$
+can be chosen $k$-regular and bipartite. It is connected when $H$ is.
+\end{lemma}
+\begin{proof}
+Index both the rows of a block and the points of a row by
+$R=\{0,\ldots,w-1\}\times\{0,1\}$. The last bit of a point
+is its color. Within each row join $(i,1)$ to
+$(i+j\bmod w,0)$ for $0\le j\le k-2$. This gives degree $k-1$.
+The shifts zero and one give a Hamilton cycle, so any split costs
+at least two edges.
+
+We add a perfect matching. For each row $r$ designate the point
+indexed by $r$ as its port. The other $m-1$ points match to the other
+rows of the block, one per row, always between opposite colors.
+For an explicit assignment, write $r=(i,b)$ and $s=(j,c)$, and let
+$\oplus$ denote addition modulo two. The point of $r$ for $s$ is
+\[
+ \sigma_r(s)=
+ \begin{cases}
+ (j,c),&i=j,\\
+ (j,b\oplus c\oplus\ind_{\{i<j\}}),&i\ne j .
+ \end{cases}
+\]
+For fixed $r$ this permutes $R$ and fixes $r$.
+For $r\ne s$ the points $\sigma_r(s)$ in $r$ and $\sigma_s(r)$
+in $s$ have opposite colors. Match them.
+
+There are $w$ ports of each color per block. Assign distinct
+indices in $\{0,\ldots,w-1\}$ to the vertices of $H$.
+For each edge $uv$ match the ports indexed by $v$ at $u$ to
+those indexed by $u$ at $v$, in opposite colors. Pair any unused
+index's two ports within its block. Each new edge goes between
+different rows and the matching meets every point once. This proves
+all the degree and cut claims. A block is connected by its row
+cycles and the edges between rows. The connections between blocks
+give the last assertion.
+\end{proof}
+
+Put $G=\overline J$, $M=am^2$. The argument below uses only the
+listed properties of $J$ and works for any row size $m$.
+
+\begin{lemma}\label{lem:rowRound}
+Let $B\ge0$ be an integer with $5B<m$. If a disjoint pair with
+nonempty sides has score at least $M-2B/M$ in $G$, there is a
+bisection $X$ of $H$ of cost at most $B$. If this cost is $B$
+then $S=[X]$ and $T=[\comp X]$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:deficit} the pair is a partition,
+$q=e_J(S,T)\le2B$ and $(s-M)^2\le4B$. Write $b$ for the number
+of split rows. Since each split costs at least two, $b\le B$.
+Each block contains an intact row. If some block had intact rows
+on both sides, fix one on each side. Every intact row in the block
+would have an edge to the fixed row opposite it. Counting a crossing
+edge at most twice would give $m\le b+2q\le5B$.
+
+Assign all rows of each block to the common side of its intact rows.
+The resulting left side $[X]$ has size within
+$bm+2B<m^2$ of $M$, so $|X|=a$. Rounding removes all crossings
+inside blocks, including at least $2b$ within split rows. It creates
+at most $b$ crossings between blocks since each split row has at
+most one external edge. Thus
+$2e_H(X,\comp X)+b\le q\le2B$. Equality of the cost with $B$
+forces $b=0$.
+\end{proof}
+
+\begin{theorem}\label{thm:rowGap}
+Under these hypotheses, if $J$ is $k$-regular and bipartite, then
+$G$ is simple regular of degree $2M-k-1$ on $2M$ vertices with
+bipartite complement. It passes the test of Lemma~\ref{lem:squared}
+for $p=M^2-2B$, $q_0=M$ if and only if $H$ has a bisection of cost
+at most $B$.
+\end{theorem}
+\begin{proof}
+Each vertex loses $k$ neighbors from the complete graph.
+Lemma~\ref{lem:squared} converts the test to the threshold $M-2B/M$.
+Use Lemma~\ref{lem:rowRound} in one direction. In the other, a
+bisection of cost $b$ gives $M^2-2b$ arcs across the two lifted sides.
+\end{proof}
+
+\begin{theorem}\label{thm:fixedDegree}
+Let $F$ be simple of order $a\ge1$, $k\ge3$, $0\le b\le a^2$
+integers, and $w=3a^2+k$, $M=a(2w)^2$.
+There is a simple symmetric $(2M-k-1)$-regular graph $G$ of order
+$2M$ whose complement is connected, bipartite and $k$-regular,
+such that the test at $p=M^2-2(a^2-b)$, $q_0=M$ succeeds exactly
+when $F$ has a cut of size at least $b$.
+\end{theorem}
+\begin{proof}
+Add $a$ isolates to $F$ and take the complement $H$.
+Every added vertex is universal, so $H$ is connected.
+Since the isolates can balance any cut of $F$, the bisection
+budget in $H$ is $B=a^2-b$. Use Lemma~\ref{lem:rowConstruction}
+and Theorem~\ref{thm:rowGap}, since $w\ge2a$ and $2w>5B$.
+\end{proof}
+
+For fixed $k$ this construction is polynomial in $a$.
+At minimum bisection cost $c_*$, Lemma~\ref{lem:rowRound} identifies
+all optimizers and yields $\opt(G)=M-2c_*/M$. Equivalently
+$J$ has minimum bisection cost $2c_*$, with every minimum bisection
+made of whole blocks.
+
+For the algorithmic side, if $J$ has maximum degree at most two,
+scan its paths and cycles in order. Give each vertex a label
+$S,T$ or unused. At each step store, for each pair of running side
+sizes and each choice of first and last labels in the current
+component, the minimum number of edges of $J$ with ends labelled
+$S,T$ in either order. Appending a label charges the preceding edge,
+and closing a cycle charges its final edge. At a component boundary
+minimize over the endpoint labels and retain the sizes. The table
+enumerates exactly the attainable size pairs with their minimum
+losses. For $N$ vertices it takes $O(N^3)$ operations. Maximize
+$(st-q)/\sqrt{st}$ over positive terminal sizes using their stored
+losses $q$. This proves the transition at three missing neighbors.
+
+\section{Transferring a cut gap to disjoint density}\label{sec:calibrate}
+
+The exact construction works near the largest possible score for
+its order. To obtain a constant factor gap we will instead encode the
+fraction of edges cut, with an additive offset independent of the
+input. First allow real edge weights. For a matrix $H$ on a finite
+set $V$, write $H(S,T)=\sum_{i\in S,j\in T}H_{ij}$. We use
+\emph{stochastic} for a symmetric nonnegative matrix with row sums
+one. The order is $N=|V|$, and $J$ denotes the matrix with entries
+$1/N$. Statements involving normalization by $N$ use $N>0$.
+
+\subsection{Completing partial cuts}
+
+\begin{lemma}\label{lem:roundCut}
+If $H$ has zero diagonal and $x\in[0,1]^V$, some $X\subseteq V$ satisfies
+$x^{\mathsf T}H(\mathbf1-x)\le H(X,\comp X)$.
+\end{lemma}
+\begin{proof}
+The form is affine in each coordinate separately. Move each coordinate
+in turn to an endpoint without decreasing the value.
+\end{proof}
+
+\begin{lemma}\label{lem:completion}
+For a stochastic $H$ with zero diagonal and disjoint $S,T$ of sizes
+$s,t$ there is a set $X$ with
+\[
+ H(X,\comp X)\ge H(S,T)+(N-s-t)/4 .
+\]
+\end{lemma}
+\begin{proof}
+In Lemma~\ref{lem:roundCut} use $x_i=1$ on $S$, $x_i=0$ on $T$,
+and $x_i=1/2$ elsewhere. An unordered edge incident with the
+remaining set $U$ contributes half its weight, whether one or both
+endpoints are in $U$. The total weight of such edges is at least
+$|U|/2$ by regularity.
+\end{proof}
+
+\subsection{The matching weight}
+
+Let $R$ be another stochastic matrix and put
+\[
+ W=H+J+\mu R,\qquad
+ \mathcal M=\{\mu\ge0:16(1+\mu)(1/2+\mu)\ge9\}.
+\]
+In the construction $R$ will be a perfect matching.
+The term $J(S,T)=st/N$ rewards large products $st$, whereas
+$R(S,T)\le\min(s,t)$ limits the benefit of unequal sides.
+
+\begin{lemma}\label{lem:coefficient}
+$\mathcal M=[\msc,\infty)$.
+\end{lemma}
+\begin{proof}
+For $\mu\ge0$ the quadratic inequality is $(4\mu+3)^2\ge10$.
+\end{proof}
+
+\begin{lemma}\label{lem:calibration}
+For real $0\le s\le t$, $s+t\le N$, $e\le s$, $\mu\in\mathcal M$
+and $b=\sqrt{st}$,
+\[
+ Ne+st+N\mu s
+ \le \left(2e+\frac{N-s-t}{2}+N(1/2+\mu)\right)b .
+\]
+\end{lemma}
+\begin{proof}
+The right side minus the left side factors as
+\[
+ (N-2b)(s-e)+(b-s)
+ \left((1+\mu)(N-s-t)+(1+\mu)s+(1/2+\mu)t-\tfrac32b\right).
+\]
+The bracket is nonnegative by the arithmetic and geometric mean
+inequality and the definition of $\mathcal M$.
+\end{proof}
+
+\begin{theorem}\label{thm:transfer}
+Suppose $H,R$ are stochastic, $H$ has zero diagonal, $\mu\in\mathcal M$
+and $2H(X,\comp X)\le\gamma N$ for every $X$. For all disjoint $S,T$,
+\[
+ W(S,T)\le(\gamma+1/2+\mu)\sqrt{|S||T|}.
+\]
+\end{theorem}
+\begin{proof}
+By symmetry let $s=|S|\le t=|T|$ and set $e=H(S,T)\le s$.
+Lemma~\ref{lem:completion} gives $2e+(N-s-t)/2\le\gamma N$.
+Bound $R(S,T)$ by $s$ and apply Lemma~\ref{lem:calibration}.
+\end{proof}
+
+\begin{lemma}\label{lem:attainment}
+For arbitrary matrices $H,R$ and real $\mu,\gamma$, if
+$2|X|=N$, $2H(X,\comp X)=\gamma N$ and $R(X,\comp X)=|X|$, then
+\[
+ W(X,\comp X)=(\gamma+1/2+\mu)\sqrt{|X||\comp X|}.
+\]
+\end{lemma}
+\begin{proof}
+Each side has size $N/2$, and the uniform term contributes $N/4$.
+\end{proof}
+
+\begin{lemma}\label{lem:triangle}
+For $\mu<\msc$ there is a real $1<t<2$ such that
+\[
+ \left(\frac2{1+t}+\frac12+\mu\right)\sqrt t
+ <1+\frac{t}{1+t}+\mu .
+\]
+\end{lemma}
+\begin{proof}
+Take $\sqrt t=(\sqrt{10}+1)/3$. Equality holds at $\mu=\msc$
+by substitution, and the left side decreases faster as $\mu$ decreases.
+\end{proof}
+
+\subsection{From an arbitrary loopless graph to a balanced cut}
+
+Say that $H,R$ \emph{realize} $\gamma$ when they satisfy the
+stochastic, diagonal and cut hypotheses of Theorem~\ref{thm:transfer}
+and admit a set $X$ as in Lemma~\ref{lem:attainment}.
+Let $F$ be a loopless undirected multigraph with at least one edge.
+Write $\mc(F)$ for the maximum fraction of its edges crossing a cut.
+Replace each edge occurrence by the same positive number of copies.
+Each copy supplies a dart at each endpoint. On the set $I$ of darts
+let $\tau$ interchange opposite darts, and let $v(i)$ be the vertex
+of dart $i$. The darts at a vertex form its \emph{cloud}. Isolated
+vertices have no darts and can be ignored.
+
+Let $P_0$ average over each cloud and $B_0$ be the permutation
+matrix of $\tau$. On $V=\{0,1\}\times I$ let $P$ and $B$ act by
+$P_0$ and $B_0$ separately on each sheet, and let $R$ swap the
+sheets at every dart.
+
+\begin{theorem}\label{thm:dartProfile}
+$H=PBP$ and $R$ realize $\gamma=\mc(F)$. More generally this holds
+for any fixed-point-free involution $\tau$ on a finite dart set with
+$v(i)\ne v(\tau i)$, where opposite pairs define the edge occurrences.
+\end{theorem}
+\begin{proof}
+The matrices are stochastic, and $H$ has zero diagonal because
+$\tau$ sends a dart to a different cloud. For any set of darts on
+one sheet put $x_u$ equal to the fraction of the cloud at $u$ that
+is selected. The weight across this cut in $P_0B_0P_0$ is
+\[
+ \sum_{i\in I}x_{v(i)}(1-x_{v(\tau i)}) .
+\]
+By Lemma~\ref{lem:roundCut} on the vertex multiplicity matrix, this
+is bounded by $\gamma |I|/2$. Summing over the sheets gives the
+cut bound. Take all clouds on one side of a maximum cut on the
+first sheet, and the complementary clouds on the second. Exactly
+one endpoint of every matching edge is selected. Both sheet bounds
+are attained.
+\end{proof}
+
+This construction explains the value of $\msc$. For $0\le\mu<\msc$,
+choose a rational $t$ as in Lemma~\ref{lem:triangle} by continuity.
+Use a triangle on $A,B,C$ with edge weights
+$(3-t)/2$ on $AB$ and $(t-1)/2$ on each other edge. Clear denominators
+and use parallel edges. The degrees are proportional to $1,1,t-1$,
+so $\gamma=2/(1+t)$. Take the cloud of $A$ on the first sheet
+and of $B$ on the second, with all remaining darts on the other
+side of the cut. Its sizes are in ratio $1:t$. Both $H$ and $R$
+send all the mass of the smaller side to the larger. Its score is
+$(1+t/(1+t)+\mu)/\sqrt t$, strictly greater than the balanced
+value. Thus the coefficient is sharp for this choice of $H,J,R$.
+
+\section{A simple regular graph of fixed degree}\label{sec:sparse}
+
+Use $\|\cdot\|$ for the operator norm on Euclidean space. All matrices
+in a product have compatible index sets. We first replace the
+averages by sparse matrices, then remove parallel edges. The error
+must hold on the scale $\sqrt{|S||T|}$ even for very small rectangles.
+
+\begin{lemma}\label{lem:robust}
+If $\|A-B\|\le\delta$, then
+$|A(S,T)-B(S,T)|\le\delta\sqrt{|S||T|}$ for all $S,T$.
+\end{lemma}
+\begin{proof}
+Test against the two indicator vectors and use Cauchy's inequality.
+\end{proof}
+
+\begin{lemma}\label{lem:replacement}
+Let $A,P,B$ be stochastic, $\|A-P\|\le\delta$, $\|E-J\|\le\delta$.
+For any matrix $R$ and real $\mu$,
+\[
+ \|(ABA+E+\mu R)-(PBP+J+\mu R)\|\le3\delta .
+\]
+\end{lemma}
+\begin{proof}
+Stochastic matrices are contractions by Jensen's inequality and
+the column sums. Write $ABA-PBP=(A-P)BA+PB(A-P)$.
+\end{proof}
+
+In the dart construction $A$ is a normalized expander walk inside
+each cloud and $E$ a normalized expander walk on the whole of $V$.
+The local step, reversal and local step in $ABA$ are the zig-zag
+product of Reingold, Vadhan and Wigderson~\cite{RVW} with a separate
+local walk for each cloud. The two-sided norm estimate allows
+the cloud sizes to vary.
+
+\subsection{Replacing parallel edges}
+
+Let $\mathbb F$ be a finite field of order $q$ and put
+$Y=\mathbb F^2$. For $c\in\mathbb F$ let $C_c$ be the zero-one matrix
+on $Y$ whose entry at $(x,y),(u,v)$ is one if
+\begin{equation}\label{eq:plane}
+ y+v-xu=c .
+\end{equation}
+These are incidence matrices between points and lines of finite
+slope. The shift by $c$ makes their supports pairwise disjoint.
+
+\begin{lemma}\label{lem:incidence}
+Each $C_c$ has row sum $q$ and $\|C_c-qJ_Y\|\le\sqrt q$, where
+$J_Y$ averages on $Y$.
+\end{lemma}
+\begin{proof}
+For each $u$ there is one choice of $v$. Two rows with distinct
+first coordinates have one common entry equal to one, and distinct
+rows with the same first coordinate have none. By symmetry,
+\[
+ C_c^2=qI+\mathbf1\mathbf1^{\mathsf T}
+             -\operatorname{diag}_{x\in\mathbb F}(\mathbf1_q\mathbf1_q^{\mathsf T}).
+\]
+On vectors of sum zero the last term can only decrease the quadratic
+form. Both $C_c$ and $qJ_Y$ act by $q$ on constants.
+\end{proof}
+
+Let $L_{ij}=L_{ji}\subseteq\mathbb F$ be labels with
+$L_{ii}=\varnothing$, $M_{ij}=|L_{ij}|$ and $\sum_j M_{ij}=D$.
+Replace each site by a copy of $Y$. Between fibers $i$ and $j$ use
+the block $\sum_{c\in L_{ij}}C_c$, writing $G$ for the resulting graph
+and $A_G$ for its adjacency matrix.
+
+\begin{lemma}\label{lem:simplicity}
+$G$ is simple symmetric and $Dq$-regular.
+\end{lemma}
+\begin{proof}
+The left side of \eqref{eq:plane} is symmetric in the two points
+and determines a unique label. The diagonal blocks vanish, and
+each label contributes $q$ neighbors to each point.
+\end{proof}
+
+\begin{theorem}\label{thm:fiberError}
+$\|A_G-qM\otimes J_Y\|\le D\sqrt q$.
+\end{theorem}
+\begin{proof}
+Test the difference against vectors with fiber restrictions $f_i,g_j$.
+By Lemma~\ref{lem:incidence} its bilinear form is bounded in absolute
+value by
+\[
+ \sqrt q\sum_{i,j} M_{ij}\|f_i\|_2\|g_j\|_2
+ \le D\sqrt q\,\|f\|_2\|g\|_2 .
+\]
+The last inequality is Cauchy's inequality with weights $M_{ij}$,
+using both sets of marginal sums.
+\end{proof}
+
+\begin{lemma}\label{lem:inflation}
+If $\|H-R\|\le\delta$ and $Y$ is finite and nonempty, then
+$\|H\otimes J_Y-R\otimes J_Y\|\le\delta$.
+\end{lemma}
+\begin{proof}
+The tensor acts on vectors constant within fibers by the original
+matrix, under the isometric identification using normalized
+constant vectors, and vanishes on the orthogonal complement.
+\end{proof}
+
+\begin{lemma}\label{lem:blockCut}
+If $H$ has zero diagonal and $2H(X,\comp X)\le\gamma N$ for every $X$,
+then every cut in $H\otimes J_Y$ has twice its weight at most
+$\gamma N|Y|$.
+\end{lemma}
+\begin{proof}
+If $x_i$ is the fraction selected in the $i$th fiber, the weight is
+$|Y|x^{\mathsf T}H(\mathbf1-x)$. Apply Lemma~\ref{lem:roundCut}.
+\end{proof}
+
+\subsection{Uniform bounds for the output}
+
+Call a graph \emph{bounded by $[l,u]$} if every disjoint pair has
+$e_G(S,T)\le u\sqrt{|S||T|}$ and some bisection satisfies the reverse
+inequality with $l$ in place of $u$. Write $\Lambda(G)$ for the
+operator norm of a regular symmetric adjacency matrix on the
+orthogonal complement of the constants.
+
+\begin{theorem}\label{thm:transferGap}
+Assume the hypotheses of Lemma~\ref{lem:replacement}.
+Suppose $PBP,R$ realize $\gamma$ and $\mu\in\mathcal M$. Suppose $d\ge0$ and
+the labels above give
+\[
+ M=d(ABA+E+\mu R).
+\]
+Set $w=dq$, $\epsilon=3w\delta+D\sqrt q$, and $a=\gamma+1/2+\mu$.
+Then $G$ is simple symmetric, $Dq$-regular, bounded by
+$[wa-\epsilon,wa+\epsilon]$, and satisfies
+$\Lambda(G)\le w(1+\mu)+\epsilon$.
+\end{theorem}
+\begin{proof}
+Simplicity and regularity follow from Lemma~\ref{lem:simplicity}.
+Write $H=PBP$ and $W=H+J+\mu R$. By Theorem~\ref{thm:fiberError}
+and Lemmas~\ref{lem:replacement} and~\ref{lem:inflation},
+\[
+ \|A_G-wW\otimes J_Y\|\le D\sqrt q+3w\delta .
+\]
+The matrices $H\otimes J_Y,R\otimes J_Y$ realize $\gamma$ by
+Lemma~\ref{lem:blockCut} and by lifting a witnessing bisection to
+whole fibers. The uniform matrix on the product is $J\otimes J_Y$.
+Apply Theorem~\ref{thm:transfer} and Lemma~\ref{lem:attainment},
+then use Lemma~\ref{lem:robust} for the error. On the orthogonal
+complement of the constants the uniform term vanishes, while both
+remaining stochastic matrices are contractions.
+\end{proof}
+
+\begin{theorem}\label{thm:graphGap}
+Use the dart data of Theorem~\ref{thm:dartProfile}. Let $A,E$ be
+stochastic on $V$, with $A_{ij}=0$ if $i,j$ project to distinct
+vertices of $F$, and $E_{ii}=0$. Suppose
+$\|A-P\|,\|E-J\|\le\delta$. For nonnegative integers $h,b$ assume
+$hA,h^2 E$ have integral entries, $b=h^2\mu$, $\mu\ge\msc$ and
+$D=2h^2+b\le q$. Then there exists a simple symmetric $Dq$-regular
+graph on $V\times Y$ with the score and spectral bounds of
+Theorem~\ref{thm:transferGap} for $d=h^2$ and $\gamma=\mc(F)$.
+\end{theorem}
+\begin{proof}
+Use the matrices $P,B,R$ in Theorem~\ref{thm:dartProfile} and
+$\mu\in\mathcal M$ by Lemma~\ref{lem:coefficient}. The matrix
+\[
+ M=(hA)B(hA)+h^2E+bR
+\]
+is symmetric, integral, nonnegative and of row sum $D$.
+It has zero diagonal. Indeed $B$ changes the vertex of $F$, and
+neither adjacent step changes it. Choose $M_{ij}$ distinct labels
+for each unordered pair, possible since $q\ge D$.
+Apply Theorem~\ref{thm:transferGap}.
+\end{proof}
+
+\subsection{Choice of parameters and construction time}
+
+Fix $\eta>0$. Choose rational $\mu\ge\msc$ close enough to $\msc$
+and $\delta>0$ small. Choose a sufficiently large even $h$ divisible
+by the denominator of $\mu$. For fixed degree $r$ and all sufficiently
+large admissible orders, Alon~\cite[Theorem 1.3]{Alon} constructs
+a simple $r$-regular graph deterministically in polynomial time
+with nontrivial adjacency eigenvalues of magnitude at most
+$2\sqrt{r-1}+1$. Use $r=h$ locally and $r=h^2$ globally. In both
+cases the bound divided by $r$ can be made at most $\delta$.
+Repeating each edge a sufficiently large constant number of times
+ensures that every nonempty cloud and $V$ exceed the corresponding
+order cutoffs. The disjoint union of the local normalized walks,
+separate on each sheet, gives $A$, and the global normalized walk
+gives $E$. On each cloud the constant vector is fixed and the operator norm on its orthogonal complement is at most $\delta$.
+
+Choose a sufficiently large prime $q\ge D$ and apply
+Theorem~\ref{thm:graphGap}. With $D_0=Dq$ and $w=h^2q$,
+\[
+ \frac{D_0}{w}=2+\mu,\qquad
+ \frac{\epsilon}{w}=3\delta+\frac{2+\mu}{\sqrt q}.
+\]
+In particular, we can arrange that
+\begin{equation}\label{eq:normalized}
+ \left|\frac{\opt(G)}{w}-(\gamma+\off)\right|\le\eta,\qquad
+ \frac{\Lambda(G)}{D_0}\le0.51 .
+\end{equation}
+The lower bound is witnessed by a bisection. The spectral assertion
+uses $(1+\msc)/(2+\msc)<0.51$ with strict slack. The choices are
+constants for fixed $\eta$, independent of the input graph. The
+output order is linear in the number of input edge occurrences,
+and its construction takes polynomial time.
+
+\section{Hardness factors}\label{sec:hardness}
+
+Suppose it is NP-hard to distinguish $\gamma\ge Y-\xi$ from
+$\gamma\le Z+\xi$ for every sufficiently small constant $\xi>0$,
+where $\gamma=\mc(F)$ and $Y>Z$. By \eqref{eq:normalized}, every
+ratio
+\begin{equation}\label{eq:gap}
+ \alpha>\frac{Z+\off}{Y+\off}
+\end{equation}
+is NP-hard for disjoint density in the class stated in the
+introduction. Indeed, choose $\xi,\eta$ so that
+$\alpha(Y-\xi+\off-\eta)>Z+\xi+\off+\eta$. A rational threshold
+times $w$ strictly between the two bounds separates the instances.
+For a randomized algorithm returning feasible pairs with constant
+success probability, verification would give a one-sided randomized
+decision algorithm and hence $\mathrm{NP}=\mathrm{RP}$.
+The transformation starts with arbitrary loopless multigraphs.
+For general comparisons of regular and unrestricted constraint
+satisfaction problems see Stankovi\'c~\cite{St}. Here the construction
+also controls arbitrary partial cuts and the nontrivial spectrum.
+
+\subsection{A gap from published results}
+
+The absolute cut fractions matter because of the additive offset.
+We give the calculation using the parity gadgets of Trevisan, Sorkin,
+Sudan and Williamson~\cite[Lemmas 4.2 and 4.3]{TSSW}. By the proof
+of H{\aa}stad's Theorem~5.4~\cite{H}, it is NP-hard to distinguish
+systems of three-variable parity equations whose maximum satisfied
+fraction is at least $1-\xi$ from those with fraction at most
+$(1+\xi)/2$. One can use unweighted lists with repetitions. Start
+with smaller slack, round the normalized weights of $m$ equations
+to multiples of $1/L$ for $L=O(m/\xi)$, and distribute leftover
+units to make the sum one. The total absolute change is at most
+$2m/L$. The constants can be chosen to absorb this change.
+
+Take a copy on fresh variables with every right side complemented.
+Flipping all bits identifies the optima of the two systems. Their
+disjoint union has the same optimum fraction and equally many
+right sides of each parity. Use a common anchor vertex. A variable
+has value one if its vertex is opposite the anchor.
+
+For even parity take the three variable terminals and the anchor.
+For each terminal introduce a fresh center joined to each other
+terminal by a single edge and to its own terminal by a path of
+length two through a fresh vertex. For odd parity substitute a
+fresh terminal for the anchor in this construction and connect it
+to the anchor by two edges. The gadgets have 20 and 22 edges,
+respectively. Multiplicities are counted, even if terminal variables
+coincide.
+
+\begin{lemma}\label{lem:parity}
+For fixed variable bits and required parity $r\in\{0,1\}$, the
+maximum local cut size is $14+2r+2\ind_{\{\text{equation satisfied}\}}$.
+\end{lemma}
+\begin{proof}
+If $j$ of the other terminal positions differ from a given one, the
+best contribution of its center and path is $\max(2+j,4-j)$.
+Summing gives 16 for even parity of the four positions and 14 for
+odd parity. For the odd gadget optimize the fresh terminal bit,
+adding two if it differs from the anchor.
+\end{proof}
+
+All auxiliary choices are local. If $s$ is the maximum satisfied
+fraction, Lemma~\ref{lem:parity} gives
+$\gamma=(15+2s)/21$. Thus we may take $Y=17/21$, $Z=16/21$ in
+\eqref{eq:gap}, giving $\alpha_*$.
+
+\subsection{A sharper gap from optimal Max Cut hardness}
+
+The recent direct proof of optimal Max Cut hardness~\cite{Direct}
+and its exposition by Hadfield~\cite[Theorem 9.1 and Corollary 9.2]{Had}
+give a stronger input. We state the implication separately since
+this input is a preprint. For rational $0<t<1$ the gap in that
+corollary has
+\[
+ Y=\frac{1+t}{2},\qquad Z=\frac12+\frac{\arcsin t}{\pi}.
+\]
+This is the gap associated with the noise stability bound in the
+Unique Games approach of Khot, Kindler, Mossel and O'Donnell~\cite{KKMO}.
+Consequently the direct hardness result implies hardness above
+\begin{equation}\label{eq:optimalinput}
+ \inf_{0<t<1}
+ \frac{1/2+\arcsin(t)/\pi+\off}{(1+t)/2+\off}.
+\end{equation}
+Continuity allows rational $t$ arbitrarily close to $1/\sqrt2$.
+This choice already gives a bound below $0.926$.
+
+\begin{lemma}\label{lem:ratios}
+With $\off=1/2+\msc$ one has
+\[
+\begin{gathered}
+ \frac{16/21+\off}{17/21+\off}
+ =\frac{43+21\sqrt{10}}{47+21\sqrt{10}}<\frac{219}{227},\\
+ \frac{3/4+\off}{(1+1/\sqrt2)/2+\off}<\frac{463}{500},
+ \qquad \frac{1+\msc}{2+\msc}<\frac{51}{100}.
+\end{gathered}
+\]
+\end{lemma}
+\begin{proof}
+Clear the positive denominators. The bounds
+$3.162<\sqrt{10}<3.1623$ and $1/\sqrt2>0.707$ suffice by substitution.
+\end{proof}
+
+\subsection{Other normalizations and stronger expansion}
+
+The same gap holds if $\sqrt{st}$ is replaced by any denominator
+$g(s,t)\ge\sqrt{st}$ with $g(s,s)=s$, for example $(s+t)/2$
+or $\max(s,t)$. The upper bound can only decrease, and the
+lower bound uses a bisection. For the arithmetic mean there is a
+connection to Wang's matching constraints~\cite{Wang}. Take a
+bipartite graph on the two role copies with one edge per arc, and
+forbid simultaneous selection of the two copies of each vertex.
+The induced average degree is $2e_G(S,T)/(s+t)$. The restriction
+of this problem to these graphs is therefore hard to approximate.
+Wang studies an induced density with forbidden pairs. An induced
+average degree and the geometric score in Charikar's question give
+different rewards to unbalanced pairs.
+
+For every fixed $\rho>0$ there is still some constant hardness gap
+when $\Lambda(G)/D_0\le\rho$. To see this, add $jJ$ to the ideal
+matrix for a fixed nonnegative integer $j$. The disjoint upper
+bound increases by at most $j/2$, since $\sqrt{st}\le N/2$.
+A bisection gains exactly $j/2$. Add $j$ further copies of the
+global expander in the multigraph and take $q$ at least its new
+degree $(2+j+\mu)h^2$. The relative error on scale $w$ is at most
+\[
+ (3+j)\delta+(2+j+\mu)/\sqrt q.
+\]
+The limiting relative spectral bound is
+$(1+\msc)/(2+j+\msc)$, and the bound in \eqref{eq:gap} uses
+$\off+j/2$ in place of $\off$. First choose $j$ to get strict
+spectral slack and then choose the other parameters.
+The limiting hardness threshold remains strictly below one.
+
+\section{How much overlap is allowed?}\label{sec:overlap}
+
+On a $D_0$-regular symmetric graph, taking both sets equal to the
+whole vertex set attains $D_0$, an upper bound by the degree
+constraint. Thus a minimum overlap presents no difficulty on this
+class. A small upper bound or a small prescribed overlap preserves
+the hardness gap on the very same graphs.
+
+\subsection{A small upper bound or an exact requirement}
+
+\begin{lemma}\label{lem:mixBound}
+Let $G$ be simple symmetric $D_0$-regular of order $N>0$, with
+$\Lambda(G)\le\Lambda$ for $\Lambda\ge0$. For any $S,T$, writing
+$b=\sqrt{|S||T|}$, one has $e_G(S,T)\le(\Lambda+D_0 b/N)b$.
+\end{lemma}
+\begin{proof}
+Subtract the mean from each indicator. The constant terms give
+$D_0b^2/N$. The norms of the two centered indicators are at most
+$\sqrt{|S|}$ and $\sqrt{|T|}$. Apply the spectral bound.
+\end{proof}
+
+\begin{theorem}\label{thm:overlap}
+Under the hypotheses of Lemma~\ref{lem:mixBound}, let $u\ge\opt(G)$.
+For $a>0$, $\beta\ge0$, $|S\cap T|\le\beta N$,
+\[
+ e_G(S,T)\le\max\{\Lambda+D_0a,\ u+D_0\beta/a\}\sqrt{|S||T|}.
+\]
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:mixBound} for $b\le aN$. For $b>aN$ delete
+$S\cap T$ from $S$. This costs at most $D_0\beta N$ arcs,
+and the remaining disjoint pair contributes at most $ub$.
+\end{proof}
+
+\begin{lemma}\label{lem:enlarge}
+In any graph of even order $N$, let $|S|=N/2$ and $0\le k\le N/2$.
+There is a set $T$ with $|S\cap T|=k$,
+$e_G(S,T)\ge e_G(S,\comp S)$ and $2\sqrt{|S||T|}\le N+k$.
+\end{lemma}
+\begin{proof}
+Adjoin $k$ vertices of $S$ to $\comp S$ and use the arithmetic
+and geometric mean inequality.
+\end{proof}
+
+For the gap in Section~\ref{sec:hardness} take $a=1/20$.
+The first term in Theorem~\ref{thm:overlap} is at most $0.56D_0$,
+strictly below $w(16/21+\off)$ when $\mu$ is sufficiently close
+to $\msc$. The second term costs at most $20D_0\beta$ above
+the disjoint upper bound. By Lemma~\ref{lem:enlarge} the yes
+witness retains at least a fraction $1/(1+\beta)$ of its value.
+For any $\alpha>\alpha_*$ choose the errors in \eqref{eq:normalized}
+and then $\beta>0$ sufficiently small to preserve strict separation.
+This proves the asserted hardness for a small prescribed or maximum
+overlap.
+
+\subsection{A minimum overlap}
+
+For an undirected lower bound on the \emph{size} of an induced
+subgraph, Khuller and Saha~\cite[Theorem 3.1 in the extended
+version]{KS} use a large disjoint clique. A clique of linear order
+suffices for a lower bound on the \emph{intersection} of directed
+sets, even with arbitrarily many isolated vertices.
+
+Let $F$ be a directed graph on a finite set $V$. Choose $W\subseteq V$
+of size $n$ containing every endpoint of every arc of $F$, and
+$C\subseteq V$ of size $m$. Let $G$ consist of the complete loopless
+symmetric graph on $C$ and $F$ restricted to $V\setminus C$, with
+no arcs between them.
+
+\begin{lemma}\label{lem:coreLift}
+If $X\subseteq V\setminus C$, then $|C\cup X|=m+|X|$ and
+$e_G(C\cup X,C\cup X)=m(m-1)+e_F(X,X)$.
+\end{lemma}
+\begin{proof}
+The components contribute separately.
+\end{proof}
+
+\begin{theorem}\label{thm:coreBound}
+Suppose $m\ge6n+1$ and $0\le k\le m$. Write $K=m+k$.
+For $|S\cap T|\ge K$ there is an $X\subseteq V\setminus C$,
+$|X|=k$, satisfying
+\[
+ K e_G(S,T)\le (m(m-1)+e_F(X,X))\sqrt{|S||T|}.
+\]
+\end{theorem}
+\begin{proof}
+Choose any $k$ vertices of $(S\cap T)\setminus C$ as $X$.
+Put $u=|S|-K$, $v=|T|-K$, $p=m-|S\cap C|$ and $q=m-|T\cap C|$.
+The clique contributes at most $(m-(p+q)/2)(m-1)$ arcs, by
+averaging the bounds from each side. Outside the clique, arcs
+other than those in $X$ contribute at most $n(u+v+p+q)$, since
+each additional vertex in either role contributes at most $n$.
+The whole outside contribution is at most $n^2$. Hence with
+$B=m(m-1)+e_F(X,X)$, $r=\min(n,u+v)$,
+\[
+ e_G(S,T)\le B+nr .
+\]
+Indeed the losses in the clique absorb $n(p+q)$. Also
+$\sqrt{|S||T|}\ge\sqrt{K^2+Kr}\ge K+r/3$ since $r\le K$,
+and $B\ge3nK$ since $K\le2m$. This proves the claim.
+\end{proof}
+
+Apply Lemma~\ref{lem:coreLift} and Theorem~\ref{thm:coreBound}
+with disjoint $C,W$ and $k\le n$. The optimum under either
+$|S\cap T|\ge K$ or $|S\cap T|=K$ equals
+\begin{equation}\label{eq:induced}
+ \frac{m(m-1)+\max_{X\subseteq W,\ |X|=k}e_F(X,X)}{m+k}.
+\end{equation}
+Any isolated vertices in a witness outside $W$ may be replaced by
+unused vertices of $W$. For simple symmetric $F$ the inner maximum
+is $k(k-1)$ exactly when $F$ has a $k$-clique~\cite{Karp}.
+
+Fix any rational $0<\theta<1$. Choose $m=O_\theta(n)$ so that
+$m\ge6n+1$ and $m+k\ge\theta(m+n)$. Add isolates up to
+$N=\lceil (m+k)/\theta\rceil$, giving $\lfloor\theta N\rfloor=K$.
+Thus these rational threshold problems are NP-complete for every
+such fixed fraction, even on symmetric graphs.
+
+This hardness holds for additive error $O(N^{1-\varepsilon})$
+for every fixed $\varepsilon>0$. Before applying \eqref{eq:induced},
+replace each vertex of the clique instance by a clique of size $r$,
+each edge by a complete bipartite graph, and $k$ by $kr$.
+For selected proportions $x_i$ of total $k$, the induced arc count
+is $r^2 x^{\mathsf T}(I+A_F)x-kr$. This quadratic is convex along
+a transfer of mass between two coordinates, since the quadratic
+coefficient is $2-2(A_F)_{ij}\ge0$. Starting with two fractional
+coordinates, move to an endpoint of the feasible interval without
+decreasing the count. Iteration gives integral $x$. Thus the gap
+in the count between a clique and the no case is at least $2r^2$.
+The gap in \eqref{eq:induced} is $\Omega_\theta(r/n)$ on
+$N=\Theta_\theta(nr)$ vertices, where $n$ denotes the original order.
+Take $r=n^p$ with $(p+1)\varepsilon>2$.
+
+\subsection{An arbitrary fixed upper fraction}
+
+The preceding clique would be too attractive by itself under a cap
+on overlap. Instead use universal vertices. Nearly optimal solutions
+will spend nearly the entire overlap allowance there.
+
+\begin{lemma}\label{lem:capDeficit}
+Let $P,K,s,t,e,q,\delta,D$ be real with $P\ge4$, $s,t>0$,
+$e\le st$, $q,\delta\ge0$, $s+t+\delta=2P$ and
+$e+q+K-\delta\le st$. If
+\[
+ P^2\le K+D+Pe/\sqrt{st},
+\]
+then $q\le D$, $P\delta\le4D$ and $(P-s)^2,(P-t)^2\le4D$.
+\end{lemma}
+\begin{proof}
+Write $b=\sqrt{st}\le P-\delta/2$. Since $st-e\ge0$,
+\[
+ P(P-b)+q\le P(P-b)+P(st-e)/b-K+\delta\le D+\delta .
+\]
+Hence $(P/2-1)\delta+q\le D$, which gives the first bounds.
+Also $(P-s)^2=P^2-st-s\delta\le2P(P-b)\le4D$, and similarly for $t$.
+\end{proof}
+
+\begin{theorem}\label{thm:portCut}
+Let $H$ be a directed graph on $2a$ vertices, $a\ge1$, with
+integer $0\le B\le a^2$. Suppose $r\ge1$, $L\ge100a^4r$, $K\ge0$,
+$P=aL+K$ and $D=(B+1/2)r^2$. Under the hypotheses of
+Lemma~\ref{lem:capDeficit}, suppose there are reals $x_i,y_i\in[0,L]$
+on the vertices of $H$ satisfying
+\begin{gather*}
+ x_i+y_i\ge L-\delta,\qquad s\le K+\sum_i x_i,\qquad t\le K+\sum_i y_i,\\
+ \sum_i\min(x_i,y_i)(\max(x_i,y_i)-1)\le q,\qquad
+ \sum_{ij\in E(H)}(r+x_i-L)_+(r+y_j-L)_+\le q .
+\end{gather*}
+Then $H$ has a bisection of cost at most $B$.
+\end{theorem}
+\begin{proof}
+Write $u=\sum_i\min(x_i,y_i)$. The parameter bounds give
+$4D<(L/2)^2$ and $64a^2D<rL$. By Lemma~\ref{lem:capDeficit},
+$L\delta\le4D$, so $\delta<L/4$.
+Each maximum is at least $(L-\delta)/2$, hence at least $1+L/4$.
+The first sum bound gives $Lu\le4q\le4D$. Consequently
+\[
+ w=\delta+u\le8D/L<r/(8a^2),\qquad
+ \max(x_i,y_i)\ge L-w.
+\]
+Take $X=\{i:x_i\ge y_i\}$. Since
+$s\le K+|X|L+u$ and $s>P-L/2$, we must have $|X|\ge a$.
+Applying the same argument to $t$ and $\comp X$ shows $|X|=a$.
+Every arc of this cut contributes at least $(r-w)^2$ to the second
+sum. If the cost exceeded $B$ we would have
+\[
+ q\ge(B+1)(r-w)^2>(B+1/2)r^2,
+\]
+because $4(B+1)w<r$. This contradicts $q\le D$.
+\end{proof}
+
+Use the symmetric bisection instances in Theorem~\ref{thm:maxCut}.
+Take integral $r\ge1$, $L=100a^4r$, and $K\ge0$ universal vertices.
+Each of the $2a$ base vertices has an independent block of size $L$
+with $r$ marked vertices. Start with all arcs between distinct blocks
+and all arcs between distinct vertices incident with a universal
+vertex. For each arc $ij$ of $H$ delete all arcs from the marked
+vertices of block $i$ to those of block $j$. The graph has order
+$N=2aL+K$.
+
+A bisection of cost at most $B$ gives a pair $S,T$ containing all
+universal vertices on both sides and whole blocks on their assigned
+sides. It has overlap $K$ and score at least
+$P-(K+Br^2)/P$. Conversely suppose the overlap is at most $K$ and
+the score is at least $P-(K+(B+1/2)r^2)/P$.
+Write $s=|S|$, $t=|T|$, $e=e_G(S,T)$, and let $q$ count missing
+ordered pairs of \emph{distinct} vertices. Then
+\[
+ \delta=2P-s-t=(N-|S\cup T|)+(K-|S\cap T|)\ge0 .
+\]
+The missing loops give $e+q+K-\delta\le st$. Let $x_i,y_i$ be the
+two side counts in block $i$. At most $\delta$ vertices are omitted
+in total. Each block lacks at least $x_i y_i-\min(x_i,y_i)$
+nonloop pairs. Each deleted marked rectangle lacks at least the
+product of the positive parts in Theorem~\ref{thm:portCut}, and
+different arcs give disjoint rectangles. Thus that theorem recovers
+a bisection of cost at most $B$.
+
+For fixed rational $0<\theta<1$ take
+$K=\lfloor 2aL\theta/(1-\theta)\rfloor$, so
+$K=\lfloor\theta N\rfloor$. The separation $r^2/(2P)$ applies to
+both $|S\cap T|\le K$ and $|S\cap T|=K$. With $r=a^p$ it is
+$\Theta_\theta(a^{p-5})$ on $N=\Theta_\theta(a^{p+5})$ vertices.
+Choose $(p+5)\varepsilon>10$. Together with \eqref{eq:induced},
+this proves NP-completeness of the rational threshold test and
+NP-hardness of additive error $O(N^{1-\varepsilon})$ at every such
+fixed fraction for \emph{each} of the relations $\le$, $=$ and
+$\ge$. In the additive claims the separation eventually exceeds
+twice any specified error bound. Bounded exceptional instances can
+be solved by exhaustive search.
+
+\section{Rounding beyond one half}\label{sec:sdp}
+
+Charikar~\cite{C} observes that an approximation for the unrestricted problem
 transfers within a constant factor. Here the loss can be taken to be
 two on loopless graphs. Indeed, given $S,T$ with $e=e_G(S,T)>0$,
 $s=\abs S$, $t=\abs T$, color each vertex independently red or blue
@@ -294,22 +1342,501 @@ algorithm gives a deterministic factor two approximation.
 
 The comparison $\opt(G)\ge d(G)/2$ is asymptotically tight. In a
 complete symmetric loopless graph of even order $N$, using the whole
-vertex set twice gives $d(G)\ge N-1$, and $\opt(G)=N/2$. This
-comparison concerns the two optimum values. It gives no matching
-hardness of approximation by a constant factor.
+vertex set twice gives $d(G)\ge N-1$, and $\opt(G)=N/2$. The next argument competes directly with $\opt(G)$.
+
+\subsection{A semidefinite relaxation}
+
+The algorithm applies to any directed graph. Remove loops and isolated vertices, which cannot increase a positive score. Write $n$ for the remaining order. For each
+guess $s,t\ge1$, $s+t\le n$, of the optimal side sizes create a left
+and a right role for each vertex. Denote a role by $i$ and the other
+role of the same vertex by $\bar i$. Write $i\to j$ for a left and a
+right role whose vertices support the corresponding arc.
+
+Maximize $W=\sum_{i\to j}X_{ij}$ over a real positive semidefinite
+matrix $X$. With $x_i=X_{ii}$ impose
+\begin{align*}
+ &0\le x_i\le1,\qquad X_{i\bar i}=0,\qquad
+ \sum_{i\ \mathrm{left}}x_i=s,\qquad \sum_{i\ \mathrm{right}}x_i=t,\\
+ &X_{ij}\ge0,\qquad X_{ij}+X_{i\bar j}\le x_i
+                   \quad\text{for roles of distinct vertices}.
+\end{align*}
+For a feasible disjoint pair of these sizes the outer product of its
+role indicators is feasible and has objective its arc count. Write
+$X_{ij}=\langle v_i,v_j\rangle$.
+
+\subsection{The rounding rule}
+
+Fix $1/2\le c\le2$. At level $h\in(0,2]$ make a left role eligible
+if $x_i\ge ch$ and a right role eligible if $x_i\ge h/c$.
+Put $\kappa=c+c^{-1}$. For each eligible role form
+\[
+ d_i=\sqrt{\frac{h}{\kappa}}\left(\frac{v_i}{x_i}
+             -\ind_{\bar i\ \mathrm{eligible}}\frac{v_{\bar i}}{x_{\bar i}}\right),
+\]
+omitting the second term when ineligible. By orthogonality, the squared norm is $h/\kappa$
+times the sum of the reciprocals of the eligible diagonals at that
+vertex. Eligibility bounds this sum by $(1/c+c)/h$, so $\|d_i\|\le1$. Complete $d_i$ to a unit vector $u_i$ with one private
+coordinate per vertex, taking opposite signs for its two roles.
+Whenever both roles are eligible their unit vectors are antipodal.
+
+Choose an isotropic standard Gaussian vector $g$, retaining an
+eligible role if $\langle g,u_i\rangle>0$. The retained roles define
+disjoint sets $S,T$. Each eligible role survives with probability
+$1/2$. The random hyperplane identity of Goemans and Williamson
+\cite{GW} gives, for distinct vertices with eligible roles $i,j$,
+\begin{equation}\label{eq:hyper}
+ 2\Pr(i,j\text{ retained})=L(\rho):=\frac12+\frac{\arcsin\rho}{\pi},
+ \qquad \rho=\langle u_i,u_j\rangle=\langle d_i,d_j\rangle .
+\end{equation}
+Indeed the Gaussian projection onto the span has uniform angle
+in the nondegenerate case. Parallel and antipodal vectors give the
+endpoint values directly.
+
+\subsection{An arc estimate}
+
+\begin{lemma}\label{lem:angle}
+Suppose $0\le z\le1$, $0\le b\le1/2$, $\rho\le1$ and
+\[
+ \rho\ge -(1-z),\qquad \rho\ge b-\tfrac32(1-z).
+\]
+Then $L(\rho)\ge z(1/2+b/\pi)$.
+\end{lemma}
+\begin{proof}
+For $\rho\ge0$ use $\arcsin\rho\ge\rho$ and $\pi\ge3$.
+For $-1/2\le\rho\le0$ concavity gives $\arcsin\rho/\pi\ge\rho/3$,
+so $L(\rho)\ge z/2+b/3$. In the remaining case $z<1/2$ and
+\[
+ L(\rho)\ge\arccos(1-z)/\pi\ge 2z/3
+\]
+by concavity in $z$ on $[0,1/2]$. Since $1/2+b/\pi\le2/3$,
+this suffices.
+\end{proof}
+
+For an arc of positive weight $w=X_{ij}$ name the roles so that
+$x=x_i\ge y=x_j$. In this calculation $c$ is the multiplier in
+the eligibility threshold for $i$ and $1/c$ that for $j$.
+Thus $c$ is inverted if $i$ is the right role.
+Write $R=x/y$, $z=w/y$, $p=x_{\bar i}$, $q=x_{\bar j}$ and
+$m=\min(R/c,c)$. Both roles are eligible exactly up to level $my$.
+Let $P,Q$ indicate eligibility of $\bar i,\bar j$.
+Terms with zero indicator are omitted. Expanding
+$\langle d_i,d_j\rangle$ and dropping a nonnegative term gives
+\[
+ \kappa\rho\ge h\left(\frac z x-
+    Q\frac{\min(q,x-w)}{xq}-P\frac{y-w}{py}\right).
+\]
+Indeed $X_{i\bar j}\le\min(q,x-w)$ and $X_{\bar i j}\le y-w$
+by the matrix constraints. Put $r=h/y$ and $\sigma=Qh/q$ with the same
+zero convention. Since $Ph/p\le c$, this implies
+\begin{equation}\label{eq:correlation}
+ zr/R-\min(r/R,\sigma(1-z/R))-c(1-z)\le\kappa\rho .
+\end{equation}
+
+\begin{lemma}\label{lem:oneLevel}
+Suppose $c>0$, $R\ge1$, $0\le z\le1$, $0\le r\le m$,
+$0\le \sigma\le1/c$, $\rho\le1$ and \eqref{eq:correlation} holds. Then
+\[
+ L(\rho)\ge z(1/2+b/\pi),\qquad
+ b=\frac{r/R-\min(r/R,\sigma(1-1/R))}{\kappa}.
+\]
+\end{lemma}
+\begin{proof}
+Since $r/R\le\min(c,1/c)$ we have $0\le b\le1/2$.
+In \eqref{eq:correlation} bounding the minimum by $r/R$ gives
+$\rho\ge-(1-z)$. Replacing $z$ by one in the left side increases
+it by at most
+$(1-z)(r/R+\sigma/R+c)\le3\kappa(1-z)/2$. Thus
+$\rho\ge b-3(1-z)/2$. Apply Lemma~\ref{lem:angle}.
+\end{proof}
+
+\subsection{Integrating the arc bound by midpoints}
+
+For $c>0$, $R\ge1$, put $k_c=7/(44\kappa)$ and define
+\[
+ F_c(R)=
+ \begin{cases}
+   R/(2c)+k_c/c^2,& R\le c^2,\\
+   c/2-k_c+k_c(1+c^2)/R,& c^2\le R\le c^2+1,\\
+   c/2,& R\ge c^2+1.
+ \end{cases}
+\]
+The values agree at ties.
+\begin{lemma}\label{lem:curve}
+With $m=\min(R/c,c)$ as above,
+\begin{equation}\label{eq:profile}
+ F_c(R)=\frac m2+\frac{7m}{44\kappa R}
+                   \left(m-\frac{R-1}c\right)_+ .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $R\le c^2$ the positive part is $1/c$. Otherwise $m=c$,
+and the positive part vanishes exactly when $R\ge c^2+1$.
+\end{proof}
+
+\begin{theorem}\label{thm:arcScore}
+Let $c>0$, $R\ge1$, $0\le z\le1$, $\nu\ge0$, $0\le l\le m$,
+$c\nu l\le1$. Consider finitely many $r_i\in[0,m]$ with weights
+$w_i\ge0$ such that
+\[
+ \sum_i w_i=m,\qquad \sum_i w_i r_i=m^2/2,\qquad
+ \sum_{i:r_i\le l}w_i r_i=l^2/2.
+\]
+Suppose $\rho_i\le1$ satisfies \eqref{eq:correlation} at $r_i$ with
+$\sigma_i=\nu r_i\ind_{\{r_i\le l\}}$. Then
+$\sum_i w_i L(\rho_i)\ge z F_c(R)$.
+\end{theorem}
+\begin{proof}
+The condition $c\sigma_i\le1$ allows Lemma~\ref{lem:oneLevel}.
+Writing $b_i$ for its correction, the moment identities give
+\[
+ \sum_i w_i b_i
+ =\frac{m^2-\min(1,\nu(R-1))l^2}{2R\kappa}
+ \ge \frac{m}{2R\kappa}\left(m-\frac{R-1}{c}\right)_+.
+\]
+Indeed $l^2\le m^2$ and $\nu l^2\le m/c$. Sum the level estimates,
+use $\pi<22/7$ and apply Lemma~\ref{lem:curve}.
+\end{proof}
+
+For each $c$, partition $[0,2]$ at all eligibility thresholds,
+including both endpoints in the subdivision. Sample a midpoint with
+probability equal to half the length of its interval.
+In the analysis of one arc, restrict to $0<h<my$ and divide the
+midpoints and lengths by $y$ to obtain $r_i,w_i$. For $q>0$ set
+$\nu=y/q$, $l=\min(m,q/(cy))$. For $q=0$ use $\nu=l=0$.
+The additional endpoint $l$ in the scaled partition makes the
+moment conditions exact by the midpoint formula for affine
+functions. Thus the \emph{lower bound} for the hyperplane
+probability integrates exactly. Theorem~\ref{thm:arcScore}
+and \eqref{eq:hyper} give a retention probability of at least
+$yz F_c(R)/4=w F_c(R)/4$.
+
+\subsection{Mixing the thresholds}
+
+The baseline $m/2$ at $c=1$ gives one half for every arc.
+Hyperplane rounding gives extra weight when $R$ is small.
+When $R$ is large, averaging the baselines at $c$ and $1/c$
+already gives $(c+c^{-1})/4$.
+
+For $j=0,\ldots,10$ take $a_j=1+j/10$. Choose $j$ with probability
+$\omega_j/10^6$, with the weights in increasing order of $j$ given by
+\begin{equation}\label{eq:list}
+ \begin{gathered}
+ 531121,\quad90833,\quad102740,\quad69634,\quad142785,\quad27540,\\
+ 12616,\quad16867,\quad3113,\quad1114,\quad1637 .
+ \end{gathered}
+\end{equation}
+Give $a_j$ and $1/a_j$ equal probability conditional on $j$.
+
+\begin{lemma}\label{lem:certificate}
+For $R\ge1$ this distribution satisfies
+$\E_c F_c(R)\ge51001/100000$.
+\end{lemma}
+\begin{proof}
+Since $c\le2$, the last branch of $F_c$ applies for $R\ge5$.
+Let $\mathcal C$ be the support of the mixture. Sort the distinct
+numbers in $\{1,5\}\cup\{c^2,c^2+1\colon c\in\mathcal C\}$
+lying in $[1,5]$. For each consecutive pair $\ell,r$, choose the
+branch for each $c$ at $(\ell+r)/2$ and sum the weighted coefficients
+to write the average minus $51001/100000$ as $AR+B+C/R$. The
+following tests hold for these rational coefficients from \eqref{eq:list}.
+\[
+ \begin{gathered}
+ A\ell^2+B\ell+C\ge0,\qquad Ar^2+Br+C\ge0,\\
+ A\ell^2<C<Ar^2,\quad B<0\quad\Longrightarrow\quad B^2\le4AC .
+ \end{gathered}
+\]
+They suffice because $A,C\ge0$ and an interior strict minimum
+can only occur at $\sqrt{C/A}$. The accompanying
+\texttt{rounding.py} implements these tests with fractions.
+\end{proof}
+
+\subsection{Selecting the sets deterministically}
+
+For the correct guess of $s,t$, let $e_*\ge1$ be the arc count
+of an optimal disjoint pair, so $\opt=e_*/\sqrt{st}$.
+A graph without a nonloop arc is trivial. Make the additional guess
+$e_*\in\{1,\ldots,st\}$. Use the potential
+\begin{equation}\label{eq:potential}
+ U_c(S,T)=e_G(S,T)-
+ \frac{0.51e_*}{2}\left(\frac{c|S|}{s}+\frac{|T|}{ct}\right).
+\end{equation}
+
+\begin{lemma}\label{lem:penalty}
+For $s,t,c>0$, $e,x,y\ge0$ and real $f$,
+\[
+ f-\tfrac{51e}{200}(cx/s+y/(ct))>0
+ \quad\Longrightarrow\quad
+ f>\tfrac{51}{100}(e/\sqrt{st})\sqrt{xy}.
+\]
+\end{lemma}
+\begin{proof}
+Apply the arithmetic and geometric mean inequality to the two costs.
+\end{proof}
+
+\begin{lemma}\label{lem:trial}
+Let a finite distribution on trials $i$ have nonnegative weights
+summing to one. Let $e\ge1$ and suppose gains $g_i$, costs $b_i$
+and realized values $v_i$ satisfy
+\[
+ \E g_i\ge0.51001(e-10^{-6})/4,\qquad \E b_i\le1/2,\qquad
+ v_i\ge g_i-51e b_i/200-10^{-6}.
+\]
+Some realized value is positive.
+\end{lemma}
+\begin{proof}
+The mean of $g_i-51e b_i/200$ is at least
+$(0.51001(e-10^{-6})-0.51e)/4>2\cdot10^{-6}$.
+\end{proof}
+
+At fixed $c$, with levels weighted by interval lengths divided by two,
+the expected side sizes are $s/(4c)$ and $ct/4$. This follows by
+summing the eligibility lengths times $1/4$, since each eligible
+role survives with probability $1/2$. Thus the expected expression
+in parentheses in \eqref{eq:potential} is $1/2$.
+
+Solve the relaxation to additive precision $10^{-6}$ in the objective.
+By Theorem~\ref{thm:arcScore} and Lemma~\ref{lem:certificate}, the
+expected arc count, averaging also over the reciprocal mixture, is at
+least $0.51001(e_*-10^{-6})/4$. Interchanging the names of the
+endpoints in the analysis inverts $c$ and preserves its distribution.
+Try every $c$ and midpoint. For each such trial obtain a disjoint
+pair whose potential is within $10^{-6}$ from below of its Gaussian
+expectation, as detailed below. By Lemma~\ref{lem:trial} applied to
+the conditional expected arc counts and costs, some trial has
+strictly positive realized potential. Both sides must then be
+nonempty. Lemma~\ref{lem:penalty} gives the required ratio for the
+correct guesses. Return the highest scoring nonempty pair over all
+trials, comparing squared scores.
+
+\subsection{Bit complexity}
+
+The relaxation has a rational feasible point $X_0$ with a ball
+of Frobenius radius $r_0=1/(64n^2)$ in its affine space of
+equalities. Use diagonals $s/n,t/n$ on the respective roles and
+off-diagonal entries $1/(8n^2)$ between distinct vertices.
+Strict diagonal dominance gives least eigenvalue above $1/(2n)$,
+and the linear inequalities have slack at least $1/(8n^2)$.
+The body has outer radius at most $2n$ about zero.
+The equalities can be eliminated by solving for one diagonal of
+each type and setting the fixed zeros, distorting distances by
+at most a polynomial factor. Rational symmetric elimination gives
+a separation oracle for the semidefinite constraint. A negative
+pivot supplies a negative direction. At a zero pivot one can delete
+a zero row and column, or find a negative direction in an indefinite
+principal submatrix of order two. Lift the direction through the
+positive pivots. Schur complements have polynomial bit length by
+the determinant formula.
+
+Set $\tau=10^{-8}/n^2$. Rational weak optimization by the ellipsoid
+method~\cite{GLS} gives a point $Y$ in the affine space within
+$\tau r_0/2$ of the body and with objective at least the optimum
+minus $10^{-7}$. Indeed the objective has norm at most $n$, so an
+inverse polynomial inward tolerance also suffices by contraction
+towards $X_0$. Use $(1-\tau)Y+\tau X_0$. Writing $Y=X+E$ for a
+feasible $X$ and $\|E\|_{\mathrm F}\le\tau r_0/2$, this is a convex
+combination of $X$ and $X_0+(1-\tau)E/\tau$, both feasible. Since
+the optimum is at most $n^2$ the objective loss is below $10^{-6}$.
+
+\subsection{Fixing a hyperplane}
+
+The method of conditional expectations for semidefinite rounding
+goes back to Mahajan and Ramesh~\cite{MR}. We include details for
+the potential \eqref{eq:potential}, whose dependence on the
+hyperplane is especially simple. Use guesses $e_*\le st$.
+The potential is a rational linear combination of indicators of
+one or two strict linear inequalities, with sum of absolute
+coefficients at most $3n^2$.
+
+For each midpoint trial, the Gram matrix of the eligible unit
+vectors is rational of polynomial bit length. Between distinct
+vertices expand $\langle d_i,d_j\rangle$. Opposite eligible roles
+have inner product $-1$. There is an exact rational factorization
+of polynomial size. Perform rational $LDL^{\mathsf T}$ elimination
+omitting zero pivots with zero row. For each positive pivot $a/b$,
+write $ab$ as a sum of squares using its binary expansion.
+A power of two with odd exponent is twice the preceding square. Divide the
+square roots of the resulting square terms by $b$ to express
+$a/b$ as a sum of rational squares. Splitting columns accordingly
+gives rational vectors in some polynomial dimension $m$. Opposite
+roles remain antipodal.
+
+Fix the coordinates of a standard Gaussian in this dimension one
+at a time. Let $M=10^9(m+1)n^2$ and $\eta=1/M$. Use a rational
+grid law on $[-M,M]$ obtained by rounding to midpoints of intervals
+of length $\eta$, assigning the tail mass to an endpoint interval,
+and approximating these weights with total absolute error at most
+$\eta$. On any interval, including any convention at its endpoints,
+the grid probability differs from the Gaussian one by at most
+$4\eta$. Indeed at most two mesh intervals meet a boundary, the
+normal density is below one and the tail mass is at most $M^{-2}$.
+The weights can be computed in polynomial time. For example integrate
+the even-order Taylor polynomial of $\exp(-u)$ at zero with
+$u=x^2/2$, through an even degree $O(M^2+\log M)$ with sufficiently
+large constant. The factorial remainder gives uniform error below
+$M^{-6}$, and this polynomial is nonnegative on $u\ge0$.
+Normalize the resulting rational masses. The tail and integrated
+errors are together less than $\eta$ in total absolute error.
+All terms have polynomial bit length.
+
+Given the other coordinates, each indicator in \eqref{eq:potential}
+restricts the next coordinate to an interval, possibly empty.
+Thus averaging its conditional expectation on the grid instead
+of under the normal law costs at most $4\eta$. At each candidate
+midpoint the remaining conditional probability can be computed to
+within $8\eta$. Only the span of at most two remaining normals to
+the half-spaces matters. Use rational orthogonalization, dropping
+dependent directions, then normalize. By rotational invariance the
+coordinates in that span are independent standard normals. Use the
+product grid there, replacing one coordinate at a time. Membership
+tests at grid points reduce to signs of $a+b\sqrt u+c\sqrt v$ for
+rational parameters with $u,v\ge0$, decidable by sign checks and
+squaring. This procedure also handles constant inequalities and
+zero-dimensional spans.
+
+\begin{lemma}\label{lem:conditional}
+Suppose the mean of candidate values $f_i$ under a finite probability
+law is at least $v-\epsilon$, and approximations $\tilde f_i$ have
+$|f_i-\tilde f_i|\le\delta$. Any maximizer $j$ of $\tilde f_i$
+satisfies $f_j\ge v-\epsilon-2\delta$.
+\end{lemma}
+\begin{proof}
+Every $f_i$ is at most $\tilde f_j+\delta\le f_j+2\delta$.
+\end{proof}
+
+Choose a midpoint maximizing the estimated conditional potential.
+By Lemma~\ref{lem:conditional} the loss in expectation per coordinate is at most
+$(4+2\cdot8)\eta\cdot3n^2$, since the maximum dominates the grid
+average and the probability estimates may err in either direction.
+Summing over $m$ coordinates costs less than $10^{-6}$.
+The grid and the trials have polynomial size. This proves the
+deterministic guarantee.
+
+\subsection{Rational arc weights}
+
+For nonnegative rational weights remove loops and divide all weights
+by the largest positive weight, returning score zero if none remains.
+Replace arc counts by total weights, including in the linear objective.
+The best single arc has score one. Thus for the correct sizes the
+optimal arc weight lies in $[1,st]$. Guess its upper rounding to
+multiples of $1/(2\cdot10^6)$ in that interval, and use this guess
+in the penalty. Solve the relaxation to objective error at most
+$1/(2\cdot10^6)$, which the contraction estimate above permits.
+The objective is at least the guess minus $10^{-6}$. The arc bound
+is linear in the arc weights, and the coefficient sum remains at
+most $3n^2$. Lemma~\ref{lem:trial} gives a positive potential for
+the rounded guess, which is at least the optimal arc weight. The
+comparison of final scores and all rational computations require
+only polynomial bit length.
+
+\section{Questions and proof scope}
+
+What is the best polynomial-time approximation ratio for
+$\opt(G)$? A natural question is whether one can
+exploit both negative terms in the signed inner product at once.
+The estimate in \eqref{eq:correlation} discards a nonnegative
+cross term and bounds one opposing role by its worst permitted
+value. These losses matter for arcs with comparable diagonal entries.
+It would also be useful to determine the best possible guarantee of
+this relaxation, even for symmetric graphs.
+
+In the other direction, the triangle example rules out reducing
+the matching weight in the particular transfer used here.
+Can a different construction give an offset below $\off$ while
+retaining a uniform upper bound on all rectangles?
+For overlap, the constant factor gap under a small cap and the
+additive obstruction at arbitrary fixed fractions leave open the
+dependence of the optimal ratio on that fraction.
+
+The accompanying Lean library proves the numbered statements.
+It includes the reductions from Simple Max Cut, the connected
+bipartite complement construction and the score
+and spectral bounds from dart data with local and global mixing
+hypotheses. The rounding estimates use real correlations satisfying
+\eqref{eq:correlation} and finite level sums. They include a
+rational certificate for the mixture and the inequalities for
+deterministic selection. The complexity deductions, dynamic program, cited hardness
+and expander inputs, construction of the semidefinite relaxation,
+Gaussian probability formula and numerical implementation are
+arguments in the text. The Lean proofs concern finite structures
+and inequalities, with no computational complexity model assumed.
 
 \begin{thebibliography}{99}
+
+\bibitem{Alon} N. Alon,
+\href{https://doi.org/10.1007/s00493-020-4429-x}{Explicit expanders of every degree and size},
+Combinatorica \textbf{41} (2021), 447--463.
+
+\bibitem{BCLS} T. N. Bui, S. Chaudhuri, F. T. Leighton and M. Sipser,
+\href{https://doi.org/10.1007/BF02579448}{Graph bisection algorithms with good average case behavior},
+Combinatorica \textbf{7} (1987), 171--191.
+
 \bibitem{C} M. Charikar,
 \href{https://doi.org/10.1007/3-540-44436-X_10}{Greedy approximation algorithms for finding dense components in a graph},
 APPROX 2000, Lecture Notes in Comput. Sci. \textbf{1913}, Springer, 2000, 84--95.
+
 \bibitem{GJS} M. R. Garey, D. S. Johnson and L. Stockmeyer,
 \href{https://doi.org/10.1016/0304-3975(76)90059-1}{Some simplified NP-complete graph problems},
 Theoret. Comput. Sci. \textbf{1} (1976), 237--267.
+
+\bibitem{GW} M. X. Goemans and D. P. Williamson,
+\href{https://doi.org/10.1145/227683.227684}{Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming},
+J. ACM \textbf{42} (1995), 1115--1145.
+
+\bibitem{GLS} M. Gr\"otschel, L. Lov\'asz and A. Schrijver,
+\href{https://doi.org/10.1007/978-3-642-97881-4}{\emph{Geometric Algorithms and Combinatorial Optimization}},
+Algorithms and Combinatorics \textbf{2}, Springer, 1988.
+
+\bibitem{Had} S. Hadfield,
+\href{https://hexagonmath.org/2612.03595v1}{On the proof of optimal hardness of approximation for MaxCut},
+Hexagon 2612.03595v1 (2026).
+
+\bibitem{H} J. H{\aa}stad,
+\href{https://doi.org/10.1145/502090.502098}{Some optimal inapproximability results},
+J. ACM \textbf{48} (2001), 798--859.
+
+\bibitem{JJK} V. Jel\'inek, E. Jel\'inkov\'a and J. Kratochv\'il,
+\href{https://doi.org/10.1002/jgt.70063}{On the hardness of switching to a small number of edges},
+J. Graph Theory \textbf{113} (2026), 237--251.
+
+\bibitem{Karp} R. M. Karp,
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Reducibility among combinatorial problems},
+in \emph{Complexity of Computer Computations}, Plenum, 1972, 85--103.
+
+\bibitem{KKMO} S. Khot, G. Kindler, E. Mossel and R. O'Donnell,
+\href{https://doi.org/10.1137/S0097539705447372}{Optimal inapproximability results for MAX-CUT and other 2-variable CSPs?},
+SIAM J. Comput. \textbf{37} (2007), 319--357.
+
 \bibitem{KS} S. Khuller and B. Saha,
 \href{https://doi.org/10.1007/978-3-642-02927-1_50}{On finding dense subgraphs},
 ICALP 2009, Lecture Notes in Comput. Sci. \textbf{5555}, Springer, 2009, 597--608.
+\href{https://www.cs.umd.edu/~samir/grant/ICALP09.pdf}{Extended version}.
+
 \bibitem{Ma} C. Ma, Y. Fang, R. Cheng, L. V. S. Lakshmanan, W. Zhang and X. Lin,
 \href{https://doi.org/10.1145/3483940}{On directed densest subgraph discovery},
 ACM Trans. Database Syst. \textbf{46} (2021), no. 4, article 13, 1--45.
+
+\bibitem{MR} S. Mahajan and H. Ramesh,
+\href{https://doi.org/10.1137/S0097539796309326}{Derandomizing approximation algorithms based on semidefinite programming},
+SIAM J. Comput. \textbf{28} (1999), 1641--1663.
+
+\bibitem{Direct} OpenAI,
+\href{https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-Direct-Proof-of-Optimal-Max-Cut-Hardness-September-23-2026}{A direct proof of optimal Max-Cut hardness},
+preprint, 23 September 2026, public release 6 October 2026.
+
+\bibitem{RVW} O. Reingold, S. Vadhan and A. Wigderson,
+\href{https://doi.org/10.2307/3062153}{Entropy waves, the zig-zag graph product, and new constant-degree expanders},
+Ann. of Math. (2) \textbf{155} (2002), 157--187.
+
+\bibitem{St} A. Stankovi\'c,
+\href{https://doi.org/10.1016/j.ipl.2022.106244}{On regularity of Max-CSPs and Min-CSPs},
+Inform. Process. Lett. \textbf{176} (2022), 106244.
+
+\bibitem{TSSW} L. Trevisan, G. B. Sorkin, M. Sudan and D. P. Williamson,
+\href{https://doi.org/10.1137/S0097539797328847}{Gadgets, approximation, and linear programming},
+SIAM J. Comput. \textbf{29} (2000), 2074--2097.
+
+\bibitem{Wang} J. Wang,
+\href{https://doi.org/10.1016/j.dam.2025.10.060}{Approximation algorithm for extracting densest subgraph over matching-like constraints},
+Discrete Appl. Math. \textbf{380} (2026), 511--528.
 \end{thebibliography}
 \end{document}
