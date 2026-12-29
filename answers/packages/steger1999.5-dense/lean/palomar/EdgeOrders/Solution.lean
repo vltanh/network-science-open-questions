@@ -11,6 +11,7 @@ public import EdgeOrders.Clique
 public import EdgeOrders.Maximal
 public import EdgeOrders.Prefix
 public import EdgeOrders.Lines
+public import EdgeOrders.GridDeficit
 
 public section
 open Finset
@@ -333,5 +334,18 @@ theorem lineDeficit (G : Finset (V × V)) (t : ℕ) (hg : simple G) (π : Fin G.
       (∑ u, (1-X u) * (∑ i ∈ leftSites G u, X i) * ∑ j ∈ rightSites G u, X j) =
     blocked G (residualSet π t) := by
   exact EdgeOrders.lineDeficit G t hg π
+theorem gridScale (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+    0 < regularScale n d m ∧
+    Real.log (regularScale n d m) =
+      1/4 + m * Real.log (1-1/(n:ℝ)) +
+        (∑ j ∈ range m, -Real.log (1-(2*(j:ℝ)+1)/(n*(n-1:ℝ)))) -
+        n * (∑ i ∈ range d, -Real.log (1-(i:ℝ)/(n-1:ℝ))) := by
+  exact EdgeOrders.gridScale n d m hd hs he
+
+theorem gridDeficit (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+    let ρ := (d:ℝ)/(n-1:ℝ)
+    |Real.log (regularScale n d m) + meanLog m d + (d:ℝ)^2/(12*n)| ≤
+      200 * ρ * (1 + ∑ t ∈ Ioc 0 m, 1/(t:ℝ)) + 10 * d * ρ^2 := by
+  exact EdgeOrders.gridDeficit n d m hd hs he
 
 end EdgeOrdersChallenge

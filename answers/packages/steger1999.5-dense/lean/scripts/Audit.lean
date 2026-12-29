@@ -16,6 +16,11 @@ import all EdgeOrders.Enumeration
 import all EdgeOrders.Extremal
 import all EdgeOrders.Fiber
 import all EdgeOrders.Graph
+import all EdgeOrders.GridDeficit
+import all EdgeOrders.GridGain
+import all EdgeOrders.GridRatio
+import all EdgeOrders.GridScale
+import all EdgeOrders.GridStep
 import all EdgeOrders.Growth
 import all EdgeOrders.Lines
 import all EdgeOrders.Maximal
@@ -88,7 +93,9 @@ meta def paperResults : List (String × Name) :=
    ("§9, exterior edge", ``EdgeOrders.boundaryPairs),
    ("§7, singular product", ``EdgeOrders.singularFactor),
    ("Pair tilt, line graph", ``EdgeOrders.lineModel),
-   ("Pair tilt, forbidden count", ``EdgeOrders.lineDeficit)]
+   ("Pair tilt, forbidden count", ``EdgeOrders.lineDeficit),
+   ("§2, enumeration ratio", ``EdgeOrders.gridScale),
+   ("§2, deterministic deficit", ``EdgeOrders.gridDeficit)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -141,7 +148,9 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.boundaryPairs,
    ``EdgeOrdersChallenge.singularFactor,
    ``EdgeOrdersChallenge.lineModel,
-   ``EdgeOrdersChallenge.lineDeficit]
+   ``EdgeOrdersChallenge.lineDeficit,
+   ``EdgeOrdersChallenge.gridScale,
+   ``EdgeOrdersChallenge.gridDeficit]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
