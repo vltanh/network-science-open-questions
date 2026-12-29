@@ -32,6 +32,7 @@ theorem flagFamily (M Q : Type) [Group M] [Fintype M] [Fintype Q] (J : Finset Q)
     (hM : Fintype.card M = m) (hQ : Fintype.card Q = q) (hJ : J.card = r) :
     ∃ (G : Type) (_ : Group G) (e : G ≃ Flag M Q) (S : Finset G) (a b d : ℝ),
       cayley (joined J) e S ∧ d = S.card ∧ 0 < d ∧
+      d = r * (m-1:ℝ) * (Fintype.card (Equiv.Perm Q) * (r:ℝ) / q) ∧
       IsLUB (finiteScores (joined (M := M) J)) a ∧ IsLUB (lawScores (joined J) e) b ∧
       d / r ≤ a ∧ a ≤ d * ((m+1:ℝ) / (r*(m-1:ℝ))) ∧
       d / (2*r-1:ℝ) ≤ b ∧
