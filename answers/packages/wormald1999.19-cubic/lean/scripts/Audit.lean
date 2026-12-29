@@ -71,6 +71,30 @@ import all LateClique.CostComparison
 import all LateClique.ComponentBounds
 import all LateClique.ComponentLimit
 import all LateClique.ComponentLaw
+import all LateClique.DisconnectionDefs
+import all LateClique.Slot
+import all LateClique.Occupancy
+import all LateClique.Updates
+import all LateClique.BlockMass
+import all LateClique.Past
+import all LateClique.PrefixMean
+import all LateClique.CompareMass
+import all LateClique.Shuffle
+import all LateClique.Profiles
+import all LateClique.Pairs
+import all LateClique.Visits
+import all LateClique.Encode
+import all LateClique.Tally
+import all LateClique.Witnesses
+import all LateClique.Score
+import all LateClique.ScoreBounds
+import all LateClique.ScoreStep
+import all LateClique.Alignment
+import all LateClique.SparseWindow
+import all LateClique.Mixing
+import all LateClique.LowPatterns
+import all LateClique.MacroCost
+import all LateClique.Macro
 import all LateClique.Solution
 import all LateClique.TailDefs
 import all LateClique.TailLaw
@@ -113,7 +137,8 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 27", ``LateClique.finishLaw),
    ("Theorem 28", ``LateClique.cutBound),
    ("Theorem 29", ``LateClique.prescribedLaw),
-   ("Theorem 30", ``LateClique.tinyLaw)]
+   ("Theorem 30", ``LateClique.tinyLaw),
+   ("Theorem 31", ``LateClique.macroscopic)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -145,7 +170,8 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.finishLaw,
    ``LateCliqueChallenge.cutBound,
    ``LateCliqueChallenge.prescribedLaw,
-   ``LateCliqueChallenge.tinyLaw]
+   ``LateCliqueChallenge.tinyLaw,
+   ``LateCliqueChallenge.macroscopic]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

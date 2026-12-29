@@ -1,6 +1,30 @@
 module
 
 public import LateClique.Cut
+public import LateClique.DisconnectionDefs
+public import LateClique.Slot
+public import LateClique.Occupancy
+public import LateClique.Updates
+public import LateClique.BlockMass
+public import LateClique.Past
+public import LateClique.PrefixMean
+public import LateClique.CompareMass
+public import LateClique.Shuffle
+public import LateClique.Profiles
+public import LateClique.Pairs
+public import LateClique.Visits
+public import LateClique.Encode
+public import LateClique.Tally
+public import LateClique.Witnesses
+public import LateClique.Score
+public import LateClique.ScoreBounds
+public import LateClique.ScoreStep
+public import LateClique.Alignment
+public import LateClique.SparseWindow
+public import LateClique.Mixing
+public import LateClique.LowPatterns
+public import LateClique.MacroCost
+public import LateClique.Macro
 public import LateClique.ComponentDefs
 public import LateClique.Cutoff
 public import LateClique.ExactStage
@@ -256,5 +280,10 @@ theorem tinyLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (hkd : k ≤ d) :
       process d (smallFinish d (leftSide k m))) (evenOrders d)
       (nhds (((d-1).factorial:ℝ)^k * ∏ i ∈ range k, ((2*i+1:ℕ):ℝ))) := by
   exact LateClique.tinyLaw hk hd hkd
+
+theorem macroscopic (d : ℕ) (hd : 3 ≤ d) (η : ℝ) (hη : 0 < η) :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in Filter.atTop,
+      process (V := Fin n) d (emptyCut η) ≤ Real.exp (-c*n) := by
+  exact LateClique.macroscopic d hd η hη
 
 end LateCliqueChallenge
