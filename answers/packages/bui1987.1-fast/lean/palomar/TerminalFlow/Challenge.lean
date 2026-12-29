@@ -74,9 +74,9 @@ theorem segment (D W x y : ℝ)
     (hw : 20*W ≤ D) (hx : x ≥ D-W)
     (h : x+y ≤ 2*(D+W)) : 20*y ≤ 23*D := by sorry
 
-theorem majority (r : ℕ) (P B V : Finset ℕ) (truth : Prop)
-    (hr : 0 < r) (hp : P.card = 2*r-1) (hb : B.card < r)
-    (hv : V ⊆ P) (h : ∀ i ∈ P, i ∉ B → (i ∈ V ↔ truth)) :
-    decisions r V ↔ truth := by sorry
+theorem vote (j : ℕ) (P B V : Finset ℕ) (truth : Prop)
+    (hp : 4*j ≤ P.card) (hb : B.card < j)
+    (h : ∀ i, i ∉ B → (i ∈ V ↔ truth ∧ i ∈ P)) :
+    decisions (3*j) V ↔ truth := by sorry
 
 end TerminalFlowChallenge
