@@ -2,6 +2,7 @@ module
 
 public import LateClique.Cut
 public import LateClique.Wormald
+public import LateClique.TailLaw
 
 public section
 open Finset
@@ -105,5 +106,20 @@ theorem wormald :
     Filter.Tendsto (fun m : ℕ => ((2*m : ℕ) : ℝ)^2 * conditional (2*m) 3)
       Filter.atTop Filter.atTop := by
   exact LateClique.wormald
+
+theorem tailLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    ∃ L : ℝ, 0 < L ∧
+      Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb E E j) Filter.atTop (nhds L) ∧
+      (∀ J : ℕ, 1 ≤ J → scaled E J < 2^k * L ∧
+        2^k * L ≤ scaled E J + tailError d J E J) ∧
+      Filter.Tendsto (fun J => tailError d J E J) Filter.atTop (nhds 0) := by
+  exact LateClique.tailLaw hk hd E he
+
+theorem cliqueLimit (d : ℕ) (hd : 3 ≤ d) :
+    ∃ L : ℝ, ((d+1).factorial:ℝ) < 2^(d+1) * L ∧
+      Filter.Tendsto (fun j : ℕ =>
+        (j:ℝ)^(d+1) * tailProb (fullSet (d+1)) (fullSet (d+1)) j)
+        Filter.atTop (nhds L) := by
+  exact LateClique.cliqueLimit d hd
 
 end LateCliqueChallenge

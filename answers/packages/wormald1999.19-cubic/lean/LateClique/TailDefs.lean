@@ -29,10 +29,10 @@ def support (U : EdgeSet k) : Finset (Fin k) := univ.filter fun v => (star U v).
 def insidePairs (E U : EdgeSet k) : EdgeSet k :=
   (support U ×ˢ support U).filter fun p => p.1 < p.2 ∧ p ∉ E \ U
 
-def outsidePairs (j : ℕ) : ℝ := (j:ℝ) * (2*j-1)
+def outsidePairs (j : ℕ) : ℝ := (j:ℝ) * ((2:ℕ)*(j:ℝ)-1)
 
 def pairCount (E U : EdgeSet k) (j : ℕ) : ℝ :=
-  outsidePairs j + 2*(#(support U):ℝ)*j + #(insidePairs E U)
+  outsidePairs j + (2:ℕ)*(#(support U):ℝ)*j + #(insidePairs E U)
 
 /-- Exact terminal recurrence with 2j independent outside vertices of residual degree one.
 U consists of the target edges still missing on the prescribed side. -/
@@ -50,7 +50,7 @@ decreasing_by
 
 def layer (d e : ℕ) := (2*e+d-1)/d
 
-def rising (D j r : ℕ) : ℝ := ∏ i ∈ range r, (2*(j:ℝ)+D+i+1)
+def rising (D j r : ℕ) : ℝ := ∏ i ∈ range r, ((2:ℕ)*(j:ℝ)+D+i+1)
 
 def scaled (E : EdgeSet k) (j : ℕ) := rising 0 j k * tailProb E E j
 
@@ -58,8 +58,8 @@ def charge (d : ℕ) (E U : EdgeSet k) (j : ℕ) :=
   rising k j (layer d #U) * tailProb E U j
 
 def factor (d k J e : ℕ) : ℝ :=
-  if layer d e = layer d (e-1) then 1/(2*(J:ℝ)+1)
-  else (2*(J:ℝ)+2+k+layer d e)/(2*(J:ℝ)+1)
+  if layer d e = layer d (e-1) then 1/((2:ℕ)*(J:ℝ)+1)
+  else ((2:ℕ)*(J:ℝ)+(2:ℕ)+k+layer d e)/((2:ℕ)*(J:ℝ)+1)
 
 /-- An upper bound on the accumulated weighted contribution from a state. -/
 def allowance (d J : ℕ) (E U : EdgeSet k) (j : ℕ) : ℝ :=
@@ -74,7 +74,7 @@ decreasing_by
   omega
 
 def tailError (d J : ℕ) (E : EdgeSet k) (j : ℕ) : ℝ :=
-  (∑ p ∈ E, allowance d J E (E.erase p) j)/2
+  (∑ p ∈ E, allowance d J E (E.erase p) j)/(2:ℕ)
 
 end LateClique
 -- END TERMINAL DEFINITIONS
