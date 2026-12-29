@@ -7,6 +7,8 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all RankTilt.Auxiliaries
 import all RankTilt.Blockers
+import all RankTilt.BulkError
+import all RankTilt.BulkLimit
 import all RankTilt.Comparison
 import all RankTilt.ComparisonLocal
 import all RankTilt.Components
@@ -97,7 +99,10 @@ meta def paperResults : List (String × Name) :=
    ("Pair tilt, third moment", ``RankTilt.tripleDrift),
    ("Pair tilt, centred blockers", ``RankTilt.obstructionExpansion),
    ("Pair tilt, total error", ``RankTilt.pairErrorSum),
-   ("Pair tilt, finite likelihood", ``RankTilt.pairLaw)]
+   ("Pair tilt, finite likelihood", ``RankTilt.pairLaw),
+   ("Appendix A, deterministic correction", ``RankTilt.pairCorrectionBound),
+   ("Appendix A, bounded scale", ``RankTilt.bulkAtScale),
+   ("Appendix A, convergence", ``RankTilt.bulkLimit)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -146,7 +151,10 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.tripleDrift,
    ``RankTiltChallenge.obstructionExpansion,
    ``RankTiltChallenge.pairErrorSum,
-   ``RankTiltChallenge.pairLaw]
+   ``RankTiltChallenge.pairLaw,
+   ``RankTiltChallenge.pairCorrectionBound,
+   ``RankTiltChallenge.bulkAtScale,
+   ``RankTiltChallenge.bulkLimit]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

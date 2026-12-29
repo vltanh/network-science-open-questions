@@ -11,6 +11,7 @@ public import RankTilt.ComparisonLocal
 public import RankTilt.Sensitivity
 public import RankTilt.LocalDrift
 public import RankTilt.Likelihood
+public import RankTilt.BulkLimit
 
 public section
 open Finset
@@ -346,5 +347,31 @@ theorem pairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
         (∑ t ∈ Ioc 0 m, -Real.log (1-obstructionRatio H L R t π))) /
           Fintype.card (Fin m ≃ V)) := by
   exact RankTilt.pairLaw h hr z hz hv
+
+theorem pairCorrectionBound (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+    let ρ := (d:ℝ)/(n-1:ℝ)
+    (d:ℝ)^2/(12*n) + 200*ρ*(1+harmonicTail m 0) + 10*d*ρ^2 ≤
+      pairCorrection m (d-1) + bulkError n d m := by
+  exact RankTilt.pairCorrectionBound n d m hd hs he
+
+open Filter Topology in
+theorem bulkAtScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ k in atTop, 2 ≤ d k ∧ n k*d k = 2*m k) (C : ℝ)
+    (hs : ∀ᶠ k in atTop, (d k:ℝ)^3/(n k:ℝ)^2 ≤ C) :
+    (∀ᶠ k in atTop, 2*d k ≤ n k ∧
+      200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
+    ∀ ε > (0:ℝ), ∀ᶠ k in atTop,
+      bulkError (n k) (d k) (m k) ≤
+        1000000000000000000*(1+C)*((d k:ℝ)^3/(n k:ℝ)^2)+ε := by
+  exact RankTilt.bulkAtScale n d m hn hd C hs
+
+open Filter Topology in
+theorem bulkLimit (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ k in atTop, 2 ≤ d k ∧ n k*d k = 2*m k)
+    (hs : Tendsto (fun k => (d k:ℝ)^3/(n k:ℝ)^2) atTop (𝓝 0)) :
+    (∀ᶠ k in atTop, 2*d k ≤ n k ∧
+      200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
+    Tendsto (fun k => bulkError (n k) (d k) (m k)) atTop (𝓝 0) := by
+  exact RankTilt.bulkLimit n d m hn hd hs
 
 end RankTiltChallenge
