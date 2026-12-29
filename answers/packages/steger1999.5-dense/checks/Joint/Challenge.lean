@@ -97,4 +97,35 @@ theorem graphSmoothFloor {n d : ℕ} {G : Finset (Fin n × Fin n)}
     (hx : 200*((d:ℝ)-1)^2 * harmonicTail G.card 0 ≤ G.card) :
     -bulkError n d G.card ≤ Real.log (smoothMass G d 0) := by sorry
 
+/-- Numerical hypotheses for terminal rank removal and the generating parameters. -/
+def tailCondition (m d k j : ℕ) (L α γ δ τ : ℝ) (a b : ℕ → ℝ) : Prop :=
+  let D := 2*d*(d+1)
+  0 < m ∧ j ≤ m ∧ sparse m k D ∧ 1 ≤ L ∧ α ∈ Set.Ioc (0:ℝ) (1/2) ∧
+  ∀ q ∈ Ioc j (min (4*D) m),
+    moveRegime m D k q L α γ δ τ ∧ 0 < a q ∧ a q ≤ b q
+
+/-- Upper multiplicative correction from the smooth law to the exact likelihood. -/
+def pointPenalty (n d m k j : ℕ) (L α γ δ τ : ℝ) (a b : ℕ → ℝ) : ℝ :=
+  let D := 2*d*(d+1)
+  shortCost m D k j L α +
+    ∑ q ∈ Ioc j (min (4*D) m),
+      moveCost m D k q L α γ δ τ * terminalCost n d q L (a q) (b q)
+
+theorem graphPenalty {n d k j : ℕ} {G : Finset (Fin n × Fin n)}
+    {L α γ δ τ : ℝ} {a b : ℕ → ℝ}
+    (hd : 1 ≤ d) (hs : 2*d ≤ n) (hg : simple G) (hr : regular G d)
+    (h : tailCondition G.card d k j L α γ δ τ a b) :
+    regularCount n d G.card * finish G G ≤
+      smoothMass G d k * pointPenalty n d G.card k j L α γ δ τ a b := by sorry
+
+theorem graphUpper {n d k r h j : ℕ} {G : Finset (Fin n × Fin n)}
+    {c u E L α γ δ τ : ℝ} {a b : ℕ → ℝ}
+    (hd : 2 ≤ d) (hs : 2*d ≤ n) (hg : simple G) (hr : regular G d)
+    (hx : smoothRegime G.card (d-1) (2*d*(d+1)) k r h c u E)
+    (hy : tailCondition G.card d k j L α γ δ τ a b) :
+    regularCount n d G.card * finish G G ≤
+      Real.exp (-(d:ℝ)^2/(12*n)+gridLoss n d G.card+
+        smoothCorrection G.card (d-1) (2*d*(d+1)) k r h ((d:ℝ)/(n-1:ℝ)) c u E) *
+      pointPenalty n d G.card k j L α γ δ τ a b := by sorry
+
 end RegularOrders
