@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
@@ -50,7 +50,7 @@ theorem histories (C : ℕ → ℕ) (A B : ℕ) (hB : 0 < B)
     (hs : ∀ i, i < k → A*C i ≤ B*C (i+1)) : 2^k * C 0 ≤ C k := by sorry
 
 theorem projection (good bad tied : ℝ) (ε : ℝ) (he : 0 ≤ ε)
-    (hp : 0 ≤ good+bad) (ht : 0 ≤ tied) (hb : tied ≤ bad)
+    (hp : 0 ≤ good) (ht : 0 ≤ tied) (hb : tied ≤ bad)
     (hs : bad ≤ ε*(good+bad)) : tied ≤ ε*(good+tied) := by sorry
 
 theorem smallBoundary (d l h t e : ℝ) (hd : 20 ≤ d)
