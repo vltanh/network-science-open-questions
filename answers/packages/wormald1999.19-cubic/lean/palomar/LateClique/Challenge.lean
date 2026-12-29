@@ -239,6 +239,28 @@ def observe (d : ℕ) (f : Graph V → ℝ → ℝ) : ℕ → Graph V → ℝ �
 end LateClique
 -- END EXPOSURE DEFINITIONS
 
+-- BEGIN SMALL COMPONENT DEFINITIONS
+namespace LateClique
+
+variable {V : Type} [Fintype V]
+
+/-- The exterior active vertices are independent and each needs one edge. -/
+structure SmallState (d : ℕ) (S : Finset V) (G : Graph V) : Prop where
+  valid : Valid d univ G
+  separated : separated G S
+  residual : ∀ x ∈ active d Sᶜ G, deg G x + 1 = d
+  independent : ∀ x ∈ active d Sᶜ G, ∀ y ∈ active d Sᶜ G, ¬ G x y
+
+/-- A complete isolated set with a saturated exterior. -/
+def smallFinish (d : ℕ) (S : Finset V) (G : Graph V) : Prop :=
+  separated G S ∧ (∀ x ∈ S, ∀ y ∈ S, x ≠ y → G x y) ∧ ∀ x ∉ S, deg G x = d
+
+def smallProb (k j : ℕ) : ℝ :=
+  ∏ i ∈ range j, ((2*i+1:ℕ):ℝ) / ((2*i+1+2*k:ℕ):ℝ)
+
+end LateClique
+-- END SMALL COMPONENT DEFINITIONS
+
 open LateClique
 open scoped Classical
 
@@ -361,5 +383,22 @@ theorem exposureTail {V : Type} [Fintype V] (d M t : ℕ) (hd : 1 ≤ d)
     observe d (fun G x => if mass d 0 G x ≤ z then 1 else 0) t
         (emptyGraph : Graph V) T ≤
       Real.exp (c*z/(2*(1-c)) - c * (Fintype.card V * poisson d T)/2) := by sorry
+
+theorem smallProcess {V : Type} [Fintype V] {d k j t : ℕ}
+    (S : Finset V) (hs : #S = k) (hk : 1 ≤ k) (hd : k ≤ d)
+    (G : Graph V) (hg : SmallState d S G) (ha : #(active d Sᶜ G) = 2*j)
+    (ht : deficit d univ G / 2 ≤ t) :
+    run d (indicator (smallFinish d S)) t G = smallProb k j ∧
+      smallProb k j = ∏ i ∈ range k, ((2*i+1:ℕ):ℝ) / ((2*j+2*i+1:ℕ):ℝ) := by sorry
+
+theorem smallLimit (k : ℕ) :
+    Filter.Tendsto (fun j : ℕ => ((2*j:ℕ):ℝ)^k * smallProb k j)
+      Filter.atTop (nhds (∏ i ∈ range k, ((2*i+1:ℕ):ℝ))) := by sorry
+
+theorem smallLower (d k : ℕ) (hk : 1 ≤ k) (hd : k ≤ d) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, Even (d*(n-k)) →
+      c ≤ process (V := Fin n) d (fun G => disconnected G ∧
+        ∃ S : Finset (Fin n), #S = k ∧ smallFinish d S G) *
+          (Real.log n)^(k*(d-1)) := by sorry
 
 end LateCliqueChallenge
