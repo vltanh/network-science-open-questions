@@ -1,6 +1,7 @@
 module
 
 public import SparseColours.Predict
+public import SparseColours.Continuation
 
 public section
 
@@ -246,5 +247,74 @@ theorem quantile_gap {u v : ℝ} (hF : WindowKernel F) (hC : 0 ≤ C)
   exact SparseColours.quantile_gap hF hC hz hu huv hv hx hy
 
 end
+
+theorem exponential_occupation (Γ : ℕ) :
+    ∃ t : ℝ, 0 < t ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      avg (fun ω : Fin L → Pair V => Real.exp (t * total (activity q r) 0 ω)) ≤ 2 := by
+  exact SparseColours.Occ.exponential_occupation Γ
+
+theorem capped_variance (Γ : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      variance (fun ω : Fin L → Pair V => total (feasible q r) 0 ω) ≤ C * L := by
+  exact SparseColours.Occ.capped_variance Γ
+
+theorem simple_occupation (Γ : ℕ) :
+    ∃ t B : ℝ, 0 < t ∧ 0 < B ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      L ≤ (Fintype.card V).choose 2 →
+      avg (fun ω : Fresh V L => Real.exp (t * total (activity q r) 0 ω.val)) ≤ B := by
+  exact SparseColours.Occ.simple_occupation Γ
+
+theorem simple_variance (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ r : ℕ, r ≤ R * Fintype.card V →
+      variance (fun ω : Fresh V ((Fintype.card V).choose 2) =>
+        total (feasible q r) 0 ω.val) ≤ C * (Fintype.card V : ℝ) := by
+  exact SparseColours.Occ.simple_variance q hq R
+
+theorem simple_atom (Γ : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 4 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r m : ℕ, m ≤ Γ * Fintype.card V →
+      m < (Fintype.card V).choose 2 →
+      failureProb V q r (m+1) - failureProb V q r m ≤ C / Real.sqrt (Fintype.card V) := by
+  exact SparseColours.Occ.simple_atom Γ
+
+theorem sharp_window (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ)
+    {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b < 1) :
+    ∃ (c C : ℝ) (N : ℕ), 0 < c ∧ 0 < C ∧ ∀ {V : Type} [Fintype V],
+      N ≤ Fintype.card V → ∀ r : ℕ, r ≤ R * Fintype.card V →
+      c * Real.sqrt (Fintype.card V) ≤
+          (crossingQuantile V q r b : ℝ) - crossingQuantile V q r a ∧
+      (crossingQuantile V q r b : ℝ) - crossingQuantile V q r a ≤
+          C * Real.sqrt (Fintype.card V) := by
+  exact SparseColours.Occ.sharp_window q hq R ha hab hb
+
+theorem linear_lower (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ (c : ℝ) (N : ℕ), 0 < c ∧ ∀ {V : Type} [Fintype V],
+      N ≤ Fintype.card V → ∀ r : ℕ, r ≤ R * Fintype.card V →
+      c * (Fintype.card V : ℝ) ≤
+        variance (fun ω : Fresh V ((Fintype.card V).choose 2) =>
+          total (feasible q r) 0 ω.val) := by
+  exact SparseColours.Occ.linear_lower q hq R
+
+theorem uniform_occupation (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ t B : ℝ, 0 < t ∧ 0 < B ∧ ∀ {V : Type} [Fintype V], 2*q ≤ Fintype.card V →
+      ∀ r : ℕ, r ≤ R * Fintype.card V →
+      (∀ L : ℕ, avg (fun ω : Fin L → Pair V =>
+        Real.exp (t * total (activity q r) 0 ω)) ≤ B) ∧
+      (∀ L : ℕ, L ≤ (Fintype.card V).choose 2 → avg (fun ω : Fresh V L =>
+        Real.exp (t * total (activity q r) 0 ω.val)) ≤ B) := by
+  exact SparseColours.Occ.uniform_occupation q hq R
+
+theorem restart_mean (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2*q ≤ Fintype.card V →
+      ∀ r : ℕ, r ≤ R * Fintype.card V →
+      Tendsto (fun m => draws (feasible q r) m (0 : Multiset (Pair V))) atTop (𝓝 0) ∧
+      ∃ s : ℝ, s ≤ C ∧ IsLUB (Set.range (fun p : ℕ × ℕ =>
+        restartPart V q r p.1 p.2)) s ∧
+      Tendsto (fun m => restartPart V q r m m) atTop (𝓝 s) := by
+  exact SparseColours.Occ.restart_mean q hq R
 
 end SparseColoursChallenge

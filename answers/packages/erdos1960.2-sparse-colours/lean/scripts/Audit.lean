@@ -1,29 +1,63 @@
 module
 
 public meta import Lean.Elab.Command
+import all SparseColours.AllTimes
 import all SparseColours.Arcs
+import all SparseColours.Birthday
+import all SparseColours.Capping
 import all SparseColours.Chain
+import all SparseColours.ClassGrowth
 import all SparseColours.Clock
 import all SparseColours.Colours
+import all SparseColours.Continuation
 import all SparseColours.Cross
+import all SparseColours.Crossing
 import all SparseColours.Definitions
+import all SparseColours.Degree
 import all SparseColours.Deletion
+import all SparseColours.Drift
+import all SparseColours.Erasure
 import all SparseColours.Experiments
+import all SparseColours.Exponential
+import all SparseColours.Extension
+import all SparseColours.Failure
+import all SparseColours.Fresh
 import all SparseColours.Graph
 import all SparseColours.Hitting
+import all SparseColours.Identify
+import all SparseColours.Isolated
+import all SparseColours.LeafStep
+import all SparseColours.Local
 import all SparseColours.Locks
+import all SparseColours.Loss
+import all SparseColours.Mass
 import all SparseColours.Means
 import all SparseColours.Motifs
+import all SparseColours.NoRepeatTail
+import all SparseColours.Occupation
 import all SparseColours.Order
 import all SparseColours.Pairs
 import all SparseColours.Paths
 import all SparseColours.PeelDefs
 import all SparseColours.Peeling
+import all SparseColours.Potential
 import all SparseColours.Predict
+import all SparseColours.Pushforward
+import all SparseColours.QuantileBounds
+import all SparseColours.Quantiles
 import all SparseColours.Ranks
 import all SparseColours.Relations
+import all SparseColours.RestartDefs
+import all SparseColours.ReverseWeight
+import all SparseColours.RootPairs
+import all SparseColours.Selection
 import all SparseColours.Setup
+import all SparseColours.SimpleTest
+import all SparseColours.Slices
+import all SparseColours.Summation
+import all SparseColours.Tail
 import all SparseColours.Tests
+import all SparseColours.Uniform
 import all SparseColours.Variation
 import all SparseColours.Wedges
 import all SparseColours.Window
@@ -60,7 +94,16 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.arc_density,
     `SparseColoursChallenge.extreme_tests,
     `SparseColoursChallenge.interior_test,
-    `SparseColoursChallenge.quantile_gap]
+    `SparseColoursChallenge.quantile_gap,
+    `SparseColoursChallenge.exponential_occupation,
+    `SparseColoursChallenge.capped_variance,
+    `SparseColoursChallenge.simple_occupation,
+    `SparseColoursChallenge.simple_variance,
+    `SparseColoursChallenge.simple_atom,
+    `SparseColoursChallenge.sharp_window,
+    `SparseColoursChallenge.linear_lower,
+    `SparseColoursChallenge.uniform_occupation,
+    `SparseColoursChallenge.restart_mean]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
