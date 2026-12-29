@@ -33,6 +33,7 @@ import all DisjointDensity.Scaling
 import all DisjointDensity.Selection
 import all DisjointDensity.Solution
 import all DisjointDensity.Structure
+import all DisjointDensity.Subcubic
 import all DisjointDensity.Threshold
 import all DisjointDensity.Transference
 
@@ -54,6 +55,7 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 2.9", ``DisjointDensity.scaling),
    ("Lemma 2.10", ``DisjointDensity.cliqueLoss),
    ("Theorem 2.11", ``DisjointDensity.cliqueThreshold),
+   ("Theorem 2.12", ``DisjointDensity.subcubic),
    ("Lemma 3.1", ``DisjointDensity.roundCut),
    ("Lemma 3.2", ``DisjointDensity.completion),
    ("Lemma 3.3", ``DisjointDensity.coefficient),
@@ -101,6 +103,7 @@ meta def solutionResults : List Name :=
    ``DisjointDensityChallenge.scaling,
    ``DisjointDensityChallenge.cliqueLoss,
    ``DisjointDensityChallenge.cliqueThreshold,
+   ``DisjointDensityChallenge.subcubic,
    ``DisjointDensityChallenge.roundCut,
    ``DisjointDensityChallenge.completion,
    ``DisjointDensityChallenge.coefficient,

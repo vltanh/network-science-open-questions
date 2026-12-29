@@ -292,7 +292,7 @@ theorem recover {a k M : ℕ} (hh : Simple H) (hr : Regular H k)
 
 theorem numeric (M s t e q c : ℝ) (hm : 12 ≤ M)
     (hs : 0 < s) (ht : 0 < t) (hq : 0 ≤ q) (hn : s+t ≤ 2*M) (he : e+q = s*t)
-    (hc : c+M+3*(s+t) ≤ q + 3*(2*M) + max s t) :
+    (hc : c+M+3*(s+t) ≤ q + 3*(2*M) + max M (max s t)) :
     c ≤ M * (M - e/Real.sqrt (s*t)) + 1/2 := by
   let z := Real.sqrt (s*t)
   let u := 2*M-s-t
@@ -317,6 +317,10 @@ theorem numeric (M s t e q c : ℝ) (hm : 12 ≤ M)
     nlinarith only [mul_le_mul_of_nonneg_right hl hq]
   change c ≤ M * (M - e/z) + 1/2
   unfold u at hsq
+  rcases le_total (max s t) M with h|h
+  · rw [max_eq_left h] at hc
+    nlinarith only [hc,hsq,hq',sq_nonneg (s-t)]
+  rw [max_eq_right h] at hc
   rcases le_total s t with h|h
   · rw [max_eq_right h] at hc
     nlinarith only [hc,hsq,hq',sq_nonneg (t-s-2),hn]
@@ -353,7 +357,8 @@ theorem cliqueLoss (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
   · positivity
   · exact_mod_cast hst
   · exact_mod_cast total (cliqueComp H) S T
-  · exact_mod_cast hc
+  · apply le_trans _ (add_le_add le_rfl (le_max_right _ _))
+    exact_mod_cast hc
 
 
 /-- The dense graph obtained by complementing matched dart cliques.
