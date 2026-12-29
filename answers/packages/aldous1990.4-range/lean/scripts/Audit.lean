@@ -8,9 +8,12 @@ public meta import Lean.DocString
 import all RangeTail.Bridge
 import all RangeTail.Certificate
 import all RangeTail.Concave
+import all RangeTail.Cycle
 import all RangeTail.Defs
 import all RangeTail.Delayed
 import all RangeTail.Entropy
+import all RangeTail.FastCover
+import all RangeTail.FastTilt
 import all RangeTail.Flow
 import all RangeTail.Forecast
 import all RangeTail.Forward
@@ -66,6 +69,10 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 19", ``RangeTail.cover_bound),
    ("Lemma 20", ``RangeTail.scales),
    ("Lemma 21", ``RangeTail.gap_large),
+   ("Theorem 22", ``RangeTail.targetCover),
+   ("Corollary 23", ``RangeTail.fastestCover),
+   ("Corollary 24", ``RangeTail.graphCover),
+   ("Proposition 25", ``RangeTail.cycleCover),
    ("Word probabilities", ``RangeTail.wordWalk),
    ("Initial state", ``RangeTail.aldousStart),
    ("Uniform stationary law", ``RangeTail.aldousSymmetric),
@@ -105,7 +112,11 @@ meta def solutionResults : List Name :=
    ``RangeTailChallenge.budget_cover,
    ``RangeTailChallenge.cover_bound,
    ``RangeTailChallenge.scales,
-   ``RangeTailChallenge.gap_large]
+   ``RangeTailChallenge.gap_large,
+   ``RangeTailChallenge.targetCover,
+   ``RangeTailChallenge.fastestCover,
+   ``RangeTailChallenge.graphCover,
+   ``RangeTailChallenge.cycleCover]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -188,7 +188,7 @@ end Fast
 open Fast
 open scoped Topology
 
-/-- A finite bound for covering a prescribed target set, including the zero discount. -/
+/-- A finite bound for covering a prescribed target set, including the zero discount. See `thm:target`. -/
 theorem targetCover {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X : ℕ → Ω → V}
     {m : ℕ} {π : V → ℝ} {P : V → V → ℝ} (h : Walk μ X m π P (fun _ => False))
     (hm : 2 ≤ m) (B : Finset V) (hb : B.card ≤ m) (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1) :
@@ -224,7 +224,7 @@ lemma fullTarget {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X : �
   intro ω hw
   exact (eq_univ_of_card _ hw).symm.subset
 
-/-- Full coverage in the minimum number of observations. -/
+/-- Full coverage in the minimum number of observations. See `cor:fastest`. -/
 theorem fastestCover {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X : ℕ → Ω → V}
     {π : V → ℝ} {P : V → V → ℝ} (h : Walk μ X (Fintype.card V) π P (fun _ => False))
     (hn : 2 ≤ Fintype.card V) :
@@ -232,7 +232,7 @@ theorem fastestCover {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X
       (1/2:ℝ)^(Fintype.card V-2) := by
   simpa using fullTarget h hn le_rfl 0 le_rfl zero_le_one
 
-/-- Arbitrary starting laws in the simple graph case. -/
+/-- Arbitrary starting laws in the simple graph case. See `cor:graphfast`. -/
 theorem graphCover {V : Type} [Fintype V] [Nonempty V] (m : ℕ) (hm : 2 ≤ m)
     (hn : Fintype.card V ≤ m) (ν : V → ℝ) (hν : Law ν) (E : V → V → Prop)
     (he : ∀ v w, E v w → E w v) (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1) :
