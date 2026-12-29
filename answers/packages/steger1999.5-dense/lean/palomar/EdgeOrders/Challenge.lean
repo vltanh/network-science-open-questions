@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Logic.Equiv.Fintype
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Nat.Factorial.Basic
@@ -139,6 +141,42 @@ def contact (B : Finset (V × V)) (e g : V × V) : ℝ :=
   (forbidden B e.1 g.1 + forbidden B e.1 g.2) +
     (forbidden B e.2 g.1 + forbidden B e.2 g.2)
 
+/-- Initial segments of the rank set, indexed from zero. -/
+def ranks (m t : ℕ) : Finset (Fin m) := univ.filter fun i => i.val < t
+
+/-- Forget the proof that each element belongs to the target set. -/
+def project {E : Type} (G : Finset E) (S : Finset ↥G) : Finset E :=
+  S.map (Function.Embedding.subtype (· ∈ G))
+
+/-- The sites with ranks below t. -/
+def residualSet {E : Type} {m : ℕ} {G : Finset E} (π : Fin m ≃ ↥G) (t : ℕ) : Finset E :=
+  project G ((ranks m t).map π.toEmbedding)
+
+/-- A statistic determined by the inserted edges in their insertion order. -/
+def exterior {E : Type} {m : ℕ} {G : Finset E} (q : ℕ) (W : (Fin m ≃ ↥G) → ℝ) : Prop :=
+  ∀ π ρ, (∀ i : Fin m, q ≤ i.val → π i = ρ i) → W π = W ρ
+
+/-- Interaction lists as subsets of the site type. -/
+def siteH (G : Finset (V × V)) (i : ↥G) : Finset ↥G :=
+  (interaction G i.val).subtype (· ∈ G)
+
+/-- The forbidden count as a function on subsets of the site type. -/
+def siteDeficit (G : Finset (V × V)) (S : Finset ↥G) : ℝ := blocked G (project G S)
+
+/-- The number of point pairs blocked by the indicated site when inserted. -/
+def siteCharge (G : Finset (V × V)) (S : Finset ↥G) (e : ↥G) : ℝ :=
+  ways (project G S) e.val
+
+/-- Deterministic conditions for the prescribed-rank argument. -/
+def controlled {A : Type} [Fintype A] (D : ℕ) (H : A → Finset A)
+    (Δ : Finset A → ℝ) (charge : Finset A → A → ℝ) : Prop :=
+  (∀ e, (H e).card ≤ D) ∧
+  (∀ S, 0 ≤ Δ S ∧ Δ S ≤ S.card * (2 * (S.card : ℝ) - 1) ∧
+    Δ S ≤ 2 * ∑ e ∈ S, ((H e ∩ S.erase e).card : ℝ) ∧
+    (∀ e, 0 ≤ charge S e ∧ charge S e ≤ D) ∧ (∑ e ∈ Sᶜ, charge S e) ≤ Δ S) ∧
+  ∀ S T, S.card = T.card → Δ S - Δ T ≤
+    4 * ∑ e ∈ S \ T, ((H e ∩ S).card : ℝ) + ∑ e ∈ T \ S, charge S e
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
 
@@ -275,5 +313,23 @@ theorem interactionCost (G S T : Finset (V × V)) (hg : simple G) (hs : S ⊆ G)
 
 theorem chargeBudget (G S : Finset (V × V)) (d : ℕ) (hr : regular G d) (hs : S ⊆ G) :
     (∑ e ∈ G \ S, ways S e) ≤ blocked G S ∧ ∀ e, ways S e ≤ (d : ℝ)^2 := by sorry
+
+theorem terminalAverage {E : Type} [DecidableEq E] (G : Finset E) (m q : ℕ) (hq : q ≤ m)
+    (w : Finset E → ℝ) (W : (Fin m ≃ ↥G) → ℝ) (he : exterior q W) :
+    (q.factorial : ℝ) * (∑ π, W π * ∏ t ∈ Ioc 0 q, w (residualSet π t)) =
+      ∑ π, W π * orderSum (fun S _ => w S) (residualSet π q) := by sorry
+
+theorem orderRanks {E : Type} [DecidableEq E] (G : Finset E) (m : ℕ)
+    (hm : G.card = m) (w : Finset E → ℝ) :
+    orderSum (fun S _ => w S) G =
+      ∑ π : Fin m ≃ ↥G, ∏ t ∈ Ioc 0 m, w (residualSet π t) := by sorry
+
+theorem likelihoodOrders (G : Finset (V × V)) (m : ℕ) (hg : simple G) (hm : G.card = m) :
+    likelihood G G =
+      ∑ π : Fin m ≃ ↥G, Real.exp (∑ t ∈ Ioc 0 m,
+        -Real.log (1 - siteDeficit G ((ranks m t).map π.toEmbedding) / pairCount t)) := by sorry
+
+theorem graphModel (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    controlled (2*d*(d+1)) (siteH G) (siteDeficit G) (siteCharge G) := by sorry
 
 end EdgeOrdersChallenge
