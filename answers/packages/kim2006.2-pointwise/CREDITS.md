@@ -1,13 +1,11 @@
 # Credits
 
-[Steger and Wormald](https://doi.org/10.1017/S0963548399003867) introduced the algorithm and path comparison. [Wormald](https://doi.org/10.1017/CBO9780511721335.010) discussed the cube-root prediction. [Kim and Vu](https://doi.org/10.1007/s00493-006-0037-7) posed the pointwise question. [Bayati, Kim and Saberi](https://doi.org/10.1007/s00453-009-9340-1) studied centred residual degrees and bounds outside an exceptional set. [Kryven, Versendaal and de Vries](https://arxiv.org/abs/2608.07239v1) obtain a pointwise bound under a smaller maximum degree condition.
+The-Anh Vu-Le is the author and project maintainer. Codex (GPT-6) assisted with literature research, mathematical arguments, manuscript preparation, Lean proofs and verification at his request. The project uses [formalize-math-paper](https://github.com/vltanh/formalize-math-paper) version 4.8.3. Independent automated review examined the sampler law, enumeration scale, moment bounds, terminal likelihood estimates and extremal examples. Independent expert review remains open.
 
-The [companion draft](../steger1999.5-dense/docs/paper.pdf) uses simultaneous swaps for a pointwise lower bound. The [manuscript](docs/paper.pdf) controls the upper tail by exchanging prescribed ranks, estimating mixed differences of exponential weights and bounding the mass of nearly blocked orders.
+[Steger and Wormald](https://doi.org/10.1017/S0963548399003867) introduced the algorithm and path comparison. [Wormald](https://doi.org/10.1017/CBO9780511721335.010) and [Kim and Vu](https://doi.org/10.1007/s00493-006-0037-7) discussed the pointwise range. [Bayati, Kim and Saberi](https://doi.org/10.1007/s00453-009-9340-1) used residual centering and a one-sided likelihood bound. The [paper](docs/paper.pdf) cites the project manuscripts on total variation and pointwise error at revision `3b81f168`.
 
-The-Anh Vu-Le directs the project. Codex (GPT-6) assisted with research, writing, checks and formalization. Independent automated review examined the rank exchanges, moment estimates, singular ranges and normalization. Expert review remains open.
-
-The project follows the [formalize-math-paper skill](https://github.com/vltanh/formalize-math-paper), version 4.8.3. Verification uses Python, Lean, Mathlib, Nanoda and verified Con-Ron.
+[Liebenau and Wormald](https://arxiv.org/abs/1702.08373v3) supply the regular enumeration input. [Harary](https://doi.org/10.1073/pnas.48.7.1142) and [Bhasker, Samad and West](https://doi.org/10.1007/BF02986667) give the constructions used for the connected targets. For switching and simplicity estimates see [McKay](https://users.cecs.anu.edu.au/~bdm/papers/icm2010.pdf) and [Janson](https://arxiv.org/abs/math/0609802).
 
 ## Run log
 
-Research began on 29 December 2026 at 06:29 UTC. The formal targets were pinned at 06:33 UTC. Manuscript review, axiom audit and small graph checks passed by 06:42 UTC. Token use and cost were not measured.
+On 29 December 2026 UTC the initial project ran from 06:29 to 06:42. Work on the joint paper began at 07:31. Statement baselines preceded proof development. The joint likelihood comparisons passed kernel replay at 13:24. A clean build from the source archives with pinned dependencies ran from 13:32 to 13:36. Finite Python checks, Lean and Mathlib builds, axiom audits and comparisons with Lean, Nanoda and verified Con-Ron passed. Token use and cost were not measured.

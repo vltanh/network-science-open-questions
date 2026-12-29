@@ -1,9 +1,13 @@
 version: v0.4
 project:
-  name: Asymptotic uniformity beyond the square-root scale in the Steger–Wormald algorithm
-  description: One-run mass and total variation estimates for the Steger–Wormald regular graph sampler.
+  name: Edge orders and clique witnesses for the Steger–Wormald sampler
+  description: Uniform choices of legal labelled point pairs lead to an exact sum over the edge orders
+    of each target graph. Finite estimates control this sum through incident pairs and triples, prescribed
+    terminal edges and switched counts of simple realizations. A construction gives maximally connected
+    extremal targets. The companion asymptotic sampler conclusions assume the regular enumeration
+    estimate of Liebenau and Wormald.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -17,10 +21,10 @@ classification:
   - 05C85
   - 60C05
 sources:
-- title: Asymptotic uniformity beyond the square-root scale in the Steger–Wormald algorithm
+- title: A pointwise threshold and total variation for the Steger–Wormald sampler
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Accompanying manuscript, docs/paper.pdf
 - title: Generating random regular graphs quickly
   authors:
   - Angelika Steger
@@ -38,7 +42,8 @@ sources:
   location: Theorem 2 and Section 4.1
   relationship: background
   note: Lower bound method and residual centering.
-- title: Asymptotic enumeration of graphs by degree sequence, and the degree sequence of a random graph
+- title: Asymptotic enumeration of graphs by degree sequence, and the degree sequence of a random
+    graph
   authors:
   - Anita Liebenau
   - Nick Wormald
@@ -46,10 +51,67 @@ sources:
   location: Page 2 of the preprint
   relationship: background
   note: Uniform regular graph enumeration.
+- title: Generating random regular graphs
+  authors:
+  - Jeong Han Kim
+  - Van H. Vu
+  id: https://doi.org/10.1007/s00493-006-0037-7
+  location: Theorem 2.2 and Section 9
+  relationship: background
+  note: Pointwise estimate and the cube-root question.
+- title: Models of random regular graphs
+  authors:
+  - Nicholas C. Wormald
+  id: https://doi.org/10.1017/CBO9780511721335.010
+  location: Page 285
+  relationship: background
+  note: Prediction about graph probabilities.
+- title: Unified framework for asymptotically uniform iterative construction of generalised random
+    graphs with local constraints
+  authors:
+  - Ivan Kryven
+  - Rik Versendaal
+  - Mike de Vries
+  id: https://arxiv.org/abs/2608.07239v1
+  location: Definition 2.2 and Theorem 2.3
+  relationship: background
+  note: Preprint bound with a logarithmic loss from the cube-root scale.
+- title: The maximum connectivity of a graph
+  authors:
+  - Frank Harary
+  id: https://doi.org/10.1073/pnas.48.7.1142
+  location: Pages 1142 to 1146
+  relationship: background
+  note: Cyclic construction of maximally connected graphs.
+- title: Size, chromatic number, and connectivity
+  authors:
+  - J. Bhasker
+  - Tariq Samad
+  - Douglas B. West
+  id: https://doi.org/10.1007/BF02986667
+  location: Proof of Theorem 3
+  relationship: background
+  note: Replace a vertex by a clique with a matching to the former neighbours.
+- title: Subgraphs of random graphs with specified degrees
+  authors:
+  - Brendan D. McKay
+  id: https://users.cecs.anu.edu.au/~bdm/papers/icm2010.pdf
+  location: Figure 2
+  relationship: background
+  note: Switching on a simple graph with prescribed degrees.
+- title: The probability that a random multigraph is simple
+  authors:
+  - Svante Janson
+  id: https://doi.org/10.1017/S0963548308009644
+  location: Theorem 1.1
+  relationship: background
+  note: Asymptotic simplicity criterion. The weighted lower bound uses direct switching.
 related_formalizations: []
 status:
-  scope: Logarithmic inequalities, polynomial expansion, local absorption, finite swap identity, constant
-    cancellation and transfer through restarts.
+  scope: Finite graph identities, likelihood comparison, completion and restart laws, deterministic
+    estimates for the explicit reference count, weighted simplicity, clique optimization and vertex
+    connectivity. The joint proof with RankTilt uses the regular enumeration asymptotic of Liebenau
+    and Wormald as an explicit hypothesis. Earlier accuracy bounds on the sampler serve as context.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -58,72 +120,423 @@ automation:
   - method: agent
     models: []
     framework: Automated proof development with Lean 4
-    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
-      review. See CREDITS.md in the answer package.
+    tool_setup: Statement baselines, independent review, finite tests, Lean, Mathlib and kernel replay
+      using formalize-math-paper 4.8.3.
     cost:
       wall_time: See CREDITS.md in the answer package.
       spend_usd: not tracked
       hardware: local machine
-    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
-      and check proofs.
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger
+      statements and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: Assistance covers research, formalization, proof checks and manuscript preparation. See CREDITS.md
+    in the answer package.
 fidelity:
-  divergences: The path counting, graph enumeration, estimates of conditional expectations, entropy and
-    rank comparisons and summation are manuscript proofs.
+  divergences: Each edge is written with its smaller label first. A rank indexes an actual graph edge,
+    with rank zero corresponding to the final insertion. Vertex connectivity means that every Boolean
+    colouring constant along the surviving edges is constant after fewer than d deletions. The finite
+    reference count is a formula in n, d and m. Only the joint conversion to the cardinality of the
+    regular family uses the external enumeration asymptotic.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated review examined the normalization, second moments, change of measure, ranks
-    and error summation. Expert review remains open.
+  notes: Independent automated review covered path weights, terminal conditioning, the weighted switch,
+    the residual degree estimates and the connectivity construction. Exact checks use labelled pairings
+    and exhaustive small graphs. Expert review remains open.
 alignment:
   namespace: EdgeOrdersChallenge
   statements:
-  - source: Lemma 1
+  - source: §9, tangent bound
     lean: EdgeOrdersChallenge.tangent
     module: EdgeOrders.Solution
     status: proved
-    note: Bound the negative logarithm of the admissible pair fraction by its tangent.
-  - source: Lemma 2
+    note: Compare the logarithmic gain with its linearization at the uniform mean.
+  - source: §9, Jensen estimate
     lean: EdgeOrdersChallenge.logAverage
     module: EdgeOrders.Solution
     status: proved
-    note: Compare the logarithm of a finite weighted average with the mean logarithm.
-  - source: Lemma 3
+    note: Compare a positive weighted average with the exponential of the mean logarithm.
+  - source: §2, pair expansion
     lean: EdgeOrdersChallenge.expansion
     module: EdgeOrders.Solution
     status: proved
-    note: Expand a forbidden pair indicator about the sampling fraction.
-  - source: Lemma 4
+    note: Collect the linear, quadratic and cubic terms of a blocked pair.
+  - source: Auxiliary inequality
     lean: EdgeOrdersChallenge.absorption
     module: EdgeOrders.Solution
     status: proved
-    note: Absorb the quadratic interaction in the local second moment estimate.
-  - source: Lemma 5
+    note: Move a quadratic error term to the left under a small coefficient bound.
+  - source: Lemma 1
     lean: EdgeOrdersChallenge.difference
     module: EdgeOrders.Solution
     status: proved
     note: Average a sign-changing test against a mixed difference of weights.
-  - source: Lemma 6
+  - source: §3, crossing signs
     lean: EdgeOrdersChallenge.cross
     module: EdgeOrders.Solution
     status: proved
     note: Cancel terms involving at most one of the swapped pairs.
-  - source: Lemma 7
+  - source: §3, leading order cancellation
     lean: EdgeOrdersChallenge.constantMatch
     module: EdgeOrders.Solution
     status: proved
-    note: Evaluate the remaining difference between the leading normalization and tilt constants.
-  - source: Lemma 8
+    note: Identify the difference between the deterministic deficit and the integrated main term.
+  - source: Proposition 4, mass bound
     lean: EdgeOrdersChallenge.success
     module: EdgeOrders.Solution
     status: proved
-    note: Bound the success probability from below by summing a pointwise lower bound.
-  - source: Theorem 9
+    note: Sum a uniform lower bound to control the success probability.
+  - source: Proposition 4
     lean: EdgeOrdersChallenge.restart
     module: EdgeOrders.Solution
     status: proved
-    note: Deduce an eventwise total variation bound after conditioning on success.
-acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
-  background results.
+    note: Transfer lower bounds to probabilities of all events after restarts.
+  - source: §2, inadmissible pairs
+    lean: EdgeOrdersChallenge.pairPartition
+    module: EdgeOrders.Solution
+    status: proved
+    note: Split the point pairs into eligible, loop and previously joined vertex pairs.
+  - source: §2, remaining edges
+    lean: EdgeOrdersChallenge.remainingLower
+    module: EdgeOrders.Solution
+    status: proved
+    note: Lower bound the number of eligible point pairs by the number of remaining edges.
+  - source: §7, completion probability
+    lean: EdgeOrdersChallenge.finishBounds
+    module: EdgeOrders.Solution
+    status: proved
+    note: Show that the probability of completing a target is positive and at most one.
+  - source: §7, clique targets
+    lean: EdgeOrdersChallenge.cliqueCompletion
+    module: EdgeOrders.Solution
+    status: proved
+    note: Prove that every order supported on a clique completes the target with probability one.
+  - source: §7, terminal likelihood
+    lean: EdgeOrdersChallenge.terminal
+    module: EdgeOrders.Solution
+    status: proved
+    note: Relate the sum of denominator ratios to the probability of completing a specified residual
+      graph.
+  - source: §2, path comparison
+    lean: EdgeOrdersChallenge.fullOrder
+    module: EdgeOrders.Solution
+    status: proved
+    note: Compare the actual sampler with uniform averaging over orders of a regular graph.
+  - source: §3, one-run mass
+    lean: EdgeOrdersChallenge.successfulMass
+    module: EdgeOrders.Solution
+    status: proved
+    note: Bound the total probability of disjoint outcomes across an arbitrary family of regular targets.
+  - source: §3, restart law
+    lean: EdgeOrdersChallenge.samplerRestart
+    module: EdgeOrders.Solution
+    status: proved
+    note: Deduce an event bound for the sampler from its graph-specific lower likelihood bound.
+  - source: §2, centred identity
+    lean: EdgeOrdersChallenge.centeredCount
+    module: EdgeOrders.Solution
+    status: proved
+    note: Expand the graph's inadmissible pair count via adjacent, outer and triple products.
+  - source: §8, closed neighbourhood
+    lean: EdgeOrdersChallenge.neighborhood
+    module: EdgeOrders.Solution
+    status: proved
+    note: Find a vertex whose closed neighbourhood contains all but a bounded number of residual endpoints.
+  - source: §8, degree count
+    lean: EdgeOrdersChallenge.degreeBound
+    module: EdgeOrders.Solution
+    status: proved
+    note: Give a pairing upper bound for every simple graph family of specified degrees.
+  - source: §8, generating function
+    lean: EdgeOrdersChallenge.generating
+    module: EdgeOrders.Solution
+    status: proved
+    note: Control weighted degree sums using a vertex-dependent parameter.
+  - source: §8, exceptional terminals
+    lean: EdgeOrdersChallenge.terminalBound
+    module: EdgeOrders.Solution
+    status: proved
+    note: Bound the sum over all orders of the nearly blocked terminal sets by a product of degree
+      series.
+  - source: §2, interaction degree
+    lean: EdgeOrdersChallenge.interactionSize
+    module: EdgeOrders.Solution
+    status: proved
+    note: Bound the number of sites at distance at most one from the endpoints of a site.
+  - source: §4, endpoint representation
+    lean: EdgeOrdersChallenge.contactCount
+    module: EdgeOrders.Solution
+    status: proved
+    note: Compute the ordered pair count for a fixed blocker set.
+  - source: §4, live interaction
+    lean: EdgeOrdersChallenge.interactionStar
+    module: EdgeOrders.Solution
+    status: proved
+    note: Control the forbidden count by the sum of live interaction degrees.
+  - source: §4, moving prescribed ranks
+    lean: EdgeOrdersChallenge.interactionCost
+    module: EdgeOrders.Solution
+    status: proved
+    note: Bound the change in forbidden count under replacement by new interactions and new blockers.
+  - source: §4, cheap blockers
+    lean: EdgeOrdersChallenge.chargeBudget
+    module: EdgeOrders.Solution
+    status: proved
+    note: Control the sum and maximum of blocker charges.
+  - source: §7, conditioning outside a terminal set
+    lean: EdgeOrdersChallenge.terminalAverage
+    module: EdgeOrders.Solution
+    status: proved
+    note: Sum the order recurrence over all bijections while retaining any exterior weight.
+  - source: §2, deletion order
+    lean: EdgeOrdersChallenge.orderRanks
+    module: EdgeOrders.Solution
+    status: proved
+    note: Identify the recursive sum with the sum over all rank bijections.
+  - source: §2, logarithmic likelihood
+    lean: EdgeOrdersChallenge.likelihoodOrders
+    module: EdgeOrders.Solution
+    status: proved
+    note: Express the recursive graph likelihood as an exponential sum.
+  - source: §4, graph model
+    lean: EdgeOrdersChallenge.graphModel
+    module: EdgeOrders.Solution
+    status: proved
+    note: Verify the deterministic interaction hypotheses for the forbidden count on a regular target.
+  - source: §2, uniform order
+    lean: EdgeOrdersChallenge.livePair
+    module: EdgeOrders.Solution
+    status: proved
+    note: Compute the probability for two specified live sites.
+  - source: §2, uniform order
+    lean: EdgeOrdersChallenge.liveTriple
+    module: EdgeOrders.Solution
+    status: proved
+    note: Compute the probability that exactly the specified outer sites of a triple are live.
+  - source: §2, mean forbidden count
+    lean: EdgeOrdersChallenge.uniformDeficit
+    module: EdgeOrders.Solution
+    status: proved
+    note: Calculate the exact expected deficit from the incident pairs and triples.
+  - source: §2, fluctuation identity
+    lean: EdgeOrdersChallenge.centeredDeficit
+    module: EdgeOrders.Solution
+    status: proved
+    note: Subtract the exact mean to express the forbidden count through the centred statistics.
+  - source: §9, terminal sets
+    lean: EdgeOrdersChallenge.fiberCard
+    module: EdgeOrders.Solution
+    status: proved
+    note: Count orders with a specified terminal set by relabelling.
+  - source: §9, conditional evolution
+    lean: EdgeOrdersChallenge.extendFiber
+    module: EdgeOrders.Solution
+    status: proved
+    note: Average the next edge uniformly on the unrevealed set given the terminal set.
+  - source: §9, loop propagation
+    lean: EdgeOrdersChallenge.loopStep
+    module: EdgeOrders.Solution
+    status: proved
+    note: Compute the sum of loop increments over possible next edges.
+  - source: §9, deficit propagation
+    lean: EdgeOrdersChallenge.deficitStep
+    module: EdgeOrders.Solution
+    status: proved
+    note: Compute the sum of forbidden pair increments over possible next edges.
+  - source: §9, conditional expectation
+    lean: EdgeOrdersChallenge.conditionalLoops
+    module: EdgeOrders.Solution
+    status: proved
+    note: Give the exact mean loop count using two-site avoidance.
+  - source: §9, conditional expectation
+    lean: EdgeOrdersChallenge.conditionalDeficit
+    module: EdgeOrders.Solution
+    status: proved
+    note: Diagonalize the loop and deficit recurrences to obtain the conditional mean.
+  - source: Proposition 7
+    lean: EdgeOrdersChallenge.cliqueLower
+    module: EdgeOrders.Solution
+    status: proved
+    note: Give an unconditional lower bound on the one-run probability by averaging terminal sets
+      and applying Jensen's inequality.
+  - source: §9, prescribed exterior edge
+    lean: EdgeOrdersChallenge.boundaryAverage
+    module: EdgeOrders.Solution
+    status: proved
+    note: Average the suffix while specifying a single exterior edge on its boundary.
+  - source: §9, maximal terminal sets
+    lean: EdgeOrdersChallenge.maximalLower
+    module: EdgeOrders.Solution
+    status: proved
+    note: Sum the lower bounds over disjoint maximal terminal sets of varying size.
+  - source: §9, survival factors
+    lean: EdgeOrdersChallenge.avoidanceBounds
+    module: EdgeOrders.Solution
+    status: proved
+    note: Bound successive differences in the site avoidance probabilities.
+  - source: §9, mean proportions
+    lean: EdgeOrdersChallenge.ratioBounds
+    module: EdgeOrders.Solution
+    status: proved
+    note: Bound the mean deficit proportions and their decrease.
+  - source: §9, earlier steps
+    lean: EdgeOrdersChallenge.prefixEstimate
+    module: EdgeOrders.Solution
+    status: proved
+    note: Estimate the conditional mean number of admissible pairs using the prescribed terminal set.
+  - source: §9, exterior edge
+    lean: EdgeOrdersChallenge.boundaryPairs
+    module: EdgeOrders.Solution
+    status: proved
+    note: Bound the extra available pairs contributed by a site outside the clique.
+  - source: §9, singular product
+    lean: EdgeOrdersChallenge.singularFactor
+    module: EdgeOrders.Solution
+    status: proved
+    note: Compute the exact factorial ratio and bound the leading exponential factor.
+  - source: Pair tilt, line graph
+    lean: EdgeOrdersChallenge.lineModel
+    module: EdgeOrders.Solution
+    status: proved
+    note: Prove the endpoint partition and matching condition on each neighbourhood of the line graph.
+  - source: Pair tilt, forbidden count
+    lean: EdgeOrdersChallenge.lineDeficit
+    module: EdgeOrders.Solution
+    status: proved
+    note: Identify the split obstruction with the actual forbidden count on an ordered graph.
+  - source: §2, enumeration ratio
+    lean: EdgeOrdersChallenge.gridScale
+    module: EdgeOrders.Solution
+    status: proved
+    note: Rewrite the Liebenau and Wormald expression using alternating grid points.
+  - source: §2, deterministic deficit
+    lean: EdgeOrdersChallenge.gridDeficit
+    module: EdgeOrders.Solution
+    status: proved
+    note: Give an explicit error in the cancellation of the regular enumeration expression with the
+      sum of mean log gains.
+  - source: §2, matching case
+    lean: EdgeOrdersChallenge.matchingScale
+    module: EdgeOrders.Solution
+    status: proved
+    note: Lower bound the regular enumeration expression at degree one.
+  - source: Truncated exponential moments, contact graph
+    lean: EdgeOrdersChallenge.siteMatrix
+    module: EdgeOrders.Solution
+    status: proved
+    note: Prove symmetry of contact and the multiplicity bound for an ordered pair of outer edges.
+  - source: Truncated exponential moments, fixed size
+    lean: EdgeOrdersChallenge.subsetAverage
+    module: EdgeOrders.Solution
+    status: proved
+    note: Identify the distribution of a single live set as uniform on the subsets of the prescribed
+      size.
+  - source: Smooth upper bound, independent centering
+    lean: EdgeOrdersChallenge.independentDeficit
+    module: EdgeOrders.Solution
+    status: proved
+    note: Relate the independent-site mean of the forbidden count to the uniform order mean.
+  - source: §7, internal endpoint pairs
+    lean: EdgeOrdersChallenge.innerCharge
+    module: EdgeOrders.Solution
+    status: proved
+    note: Separate internal pairs within a prescribed set from the cost of new interactions and new
+      blockers.
+  - source: Terminal ranks, largest exceptional time
+    lean: EdgeOrdersChallenge.endContribution
+    module: EdgeOrders.Solution
+    status: proved
+    note: Average over the terminal order and combine the exterior weights with the degree generating
+      function.
+  - source: Factorial estimate
+    lean: EdgeOrdersChallenge.factorialWindow
+    module: EdgeOrders.Solution
+    status: proved
+    note: Bound the logarithm of a factorial by consecutive integral comparisons.
+  - source: Generating function, exponential rate
+    lean: EdgeOrdersChallenge.terminalLog
+    module: EdgeOrders.Solution
+    status: proved
+    note: Gather the terminal factorials and the generating function factors with explicit logarithmic
+      losses.
+  - source: Lemma 8
+    lean: EdgeOrdersChallenge.weightedCount
+    module: EdgeOrders.Solution
+    status: proved
+    note: A switching raises the support size from a bad slot. The generating polynomial bounds the
+      cost of simplicity. The same destination count controls the conditional mean of the edge interaction.
+  - source: §9, singular product
+    lean: EdgeOrdersChallenge.cliqueFactor
+    module: EdgeOrders.Solution
+    status: proved
+    note: Combine the central binomial coefficient and pairing terms, then bound their joint logarithm
+      by a factorial ratio.
+  - source: §9, maximal prefixes
+    lean: EdgeOrdersChallenge.boundaryGain
+    module: EdgeOrders.Solution
+    status: proved
+    note: Retain the edge interaction coefficient and explicit logarithmic rank losses after conditioning
+      on the first exterior edge.
+  - source: §9, growing residual degrees
+    lean: EdgeOrdersChallenge.coarseGain
+    module: EdgeOrders.Solution
+    status: proved
+    note: Control the conditional likelihood product for a clique prefix by summing a quadratic majorant.
+  - source: §9, degree-profile sum
+    lean: EdgeOrdersChallenge.maximalProfiles
+    module: EdgeOrders.Solution
+    status: proved
+    note: Sum over the profiles with the first exterior edge specified. Each summand includes the
+      explicit cost of simplicity and interaction.
+  - source: §9, regular residual graphs
+    lean: EdgeOrdersChallenge.constantProfile
+    module: EdgeOrders.Solution
+    status: proved
+    note: Use the uniform bound on the conditional product and sum over all regular terminal graphs
+      on the clique.
+  - source: §9, logarithmic threshold window
+    lean: EdgeOrdersChallenge.rootProfiles
+    module: EdgeOrders.Solution
+    status: proved
+    note: Under a bound on the degree moments derive a uniform logarithmic cost and the leading exponent
+      of the clique contribution.
+  - source: §9, extreme likelihood at growing degrees
+    lean: EdgeOrdersChallenge.growingProfiles
+    module: EdgeOrders.Solution
+    status: proved
+    note: Even residual degrees just below four times the scale d²/n attain the desired exponent.
+  - source: §9, exponential failure of pointwise uniformity
+    lean: EdgeOrdersChallenge.denseProfiles
+    module: EdgeOrders.Solution
+    status: proved
+    note: Even residual degrees with a sufficiently small fixed multiplier attain a positive exponential
+      rate up to half the vertex count.
+  - source: §9, clique targets
+    lean: EdgeOrdersChallenge.connectedClique
+    module: EdgeOrders.Solution
+    status: proved
+    note: A d-regular, d-connected graph on n vertices with a prescribed clique size exists by expanding
+      a vertex in a Harary graph.
+  - source: §1, residual law
+    lean: EdgeOrdersChallenge.targetDraw
+    module: EdgeOrders.Solution
+    status: proved
+    note: Identify the probability from uniform choices of legal point pairs with the completion sum
+      for each compatible residual state.
+  - source: §1, sampler
+    lean: EdgeOrdersChallenge.oneRun
+    module: EdgeOrders.Solution
+    status: proved
+    note: Start the uniform point process at the empty graph with d labelled points at each vertex.
+  - source: Proposition 4
+    lean: EdgeOrdersChallenge.restartBound
+    module: EdgeOrders.Solution
+    status: proved
+    note: Give simultaneous lower success and eventwise estimates.
+  - source: §1, restarting
+    lean: EdgeOrdersChallenge.retryLaw
+    module: EdgeOrders.Solution
+    status: proved
+    note: Sum the probabilities of independent runs up to the first success.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question
+  and background results.
