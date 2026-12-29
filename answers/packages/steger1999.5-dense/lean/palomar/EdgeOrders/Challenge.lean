@@ -207,6 +207,37 @@ def tripleStat (G : Finset (V × V)) (t : ℕ) (π : Fin G.card ≃ ↥G) : ℝ 
 def fluctuation {E : Type} [DecidableEq E] {G : Finset E}
     (f : (Fin G.card ≃ ↥G) → ℝ) (π : Fin G.card ≃ ↥G) : ℝ := f π - orderMean f
 
+/-- Residual point pairs at the same vertex. -/
+def loopCount (S : Finset (V × V)) : ℝ :=
+  ∑ v, (degree S v : ℝ) * ((degree S v : ℝ)-1) / 2
+
+/-- Mean loop count at time t. -/
+def loopMean (m d t : ℕ) : ℝ :=
+  ((d:ℝ)-1) * t * ((t:ℝ)-1) / ((m:ℝ)-1)
+
+/-- Probability that k specified sites outside the first q avoid the next t-q ranks. -/
+def survival (m q t k : ℕ) : ℝ :=
+  ((m-t).descFactorial k : ℝ) / ((m-q).descFactorial k : ℝ)
+
+/-- Orders with a prescribed terminal set. -/
+def fiber {E : Type} [DecidableEq E] (G I : Finset E) : Finset (Fin G.card ≃ ↥G) :=
+  univ.filter (fun π => residualSet π I.card = I)
+
+/-- Uniform mean with a prescribed terminal set. -/
+def conditioned {E : Type} [DecidableEq E] (G I : Finset E)
+    (f : (Fin G.card ≃ ↥G) → ℝ) : ℝ :=
+  (∑ π ∈ fiber G I, f π) / (fiber G I).card
+
+/-- Mean forbidden count with a prescribed terminal set I. -/
+def forcedMean (G I : Finset (V × V)) (d t : ℕ) : ℝ :=
+  let P := survival G.card I.card t
+  deficitMean G.card d t + P 3 * (blocked G I - deficitMean G.card d I.card) -
+    (2*(d:ℝ)-3) * (P 2-P 3) * (loopCount I - loopMean G.card d I.card)
+
+/-- Product bound from the earlier steps of the order conditional on I. -/
+def forcedProduct (G I : Finset (V × V)) (d : ℕ) : ℝ :=
+  ∏ t ∈ Ioc I.card G.card, (1 - forcedMean G I d t / pairCount t)⁻¹
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
 
@@ -384,5 +415,43 @@ theorem centeredDeficit (G : Finset (V × V)) (d t : ℕ) (hg : simple G) (hr : 
     blocked G (residualSet π t) - deficitMean G.card d t =
       (1-2*((d:ℝ)-1)*((t:ℝ)/G.card))*fluctuation (pairStat G t) π +
       (1-(t:ℝ)/G.card)*fluctuation (outerStat G t) π - fluctuation (tripleStat G t) π := by sorry
+
+theorem fiberCard {E : Type} [DecidableEq E] (G I : Finset E) (hi : I ⊆ G) :
+    (fiber G I).card = I.card.factorial * (G.card-I.card).factorial := by sorry
+
+theorem extendFiber {E : Type} [DecidableEq E] (G I : Finset E) (t : ℕ)
+    (hq : I.card ≤ t) (ht : t < G.card) (f : Finset E → ℝ) :
+    (G.card-t:ℝ) * conditioned G I (fun π => f (residualSet π (t+1))) =
+      conditioned G I (fun π => ∑ e ∈ G \ residualSet π t,
+        f (insert e (residualSet π t))) := by sorry
+
+theorem loopStep (G S : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hs : S ⊆ G) :
+    (∑ e ∈ G \ S, (loopCount (insert e S) - loopCount S)) =
+      2*S.card*((d:ℝ)-1) - 2*loopCount S := by sorry
+
+theorem deficitStep (G S : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hs : S ⊆ G) :
+    (∑ e ∈ G \ S, (blocked G (insert e S) - blocked G S)) =
+      d*(2*S.card*((d:ℝ)-1) - 2*loopCount S) - 3*(blocked G S - loopCount S) := by sorry
+
+theorem conditionalLoops (G I : Finset (V × V)) (d t : ℕ)
+    (hg : simple G) (hr : regular G d) (hi : I ⊆ G)
+    (hc : I.card+2 ≤ G.card) (hq : I.card ≤ t) (ht : t ≤ G.card) :
+    conditioned G I (fun π => loopCount (residualSet π t)) =
+      loopMean G.card d t + survival G.card I.card t 2 *
+        (loopCount I - loopMean G.card d I.card) := by sorry
+
+theorem conditionalDeficit (G I : Finset (V × V)) (d t : ℕ)
+    (hg : simple G) (hr : regular G d) (hi : I ⊆ G)
+    (hc : I.card+3 ≤ G.card) (hq : I.card ≤ t) (ht : t ≤ G.card) :
+    conditioned G I (fun π => blocked G (residualSet π t)) = forcedMean G I d t := by sorry
+
+theorem cliqueLower (G : Finset (V × V)) (d q : ℕ) (hg : simple G) (hr : regular G d)
+    (hc : q+3 ≤ G.card) (A : Finset (Finset (V × V)))
+    (ha : ∀ I ∈ A, I ⊆ G ∧ I.card = q ∧ saturated G I) :
+    (d.factorial : ℝ)^Fintype.card V / pairings G.card *
+      ((Nat.factorial (2*q) : ℝ) / (2^q * G.card.descFactorial q)) *
+      (∑ I ∈ A, forcedProduct G I d / degreeWeight (degree I)) ≤ finish G G := by sorry
 
 end EdgeOrdersChallenge
