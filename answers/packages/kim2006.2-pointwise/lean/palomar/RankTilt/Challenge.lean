@@ -298,6 +298,12 @@ def pairCorrection (m ℓ : ℕ) : ℝ :=
   (ℓ:ℝ)^3/m * (1-1/(m:ℝ)^2)/24 -
     (ℓ:ℝ)^2/m * (16+44*pairBudget m ℓ)
 
+/-- Explicit loss in the exponential comparison after deterministic cancellation. -/
+def bulkError (n d m : ℕ) : ℝ :=
+  let x := (d:ℝ)/n
+  let σ := (d:ℝ)^3/(n:ℝ)^2
+  1000000000000000000 * (x*(1+harmonicTail m 0 ^ 2)+σ*(1+σ))
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -587,5 +593,28 @@ theorem pairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
       Real.log ((∑ π : Fin m ≃ V, Real.exp
         (∑ t ∈ Ioc 0 m, -Real.log (1-obstructionRatio H L R t π))) /
           Fintype.card (Fin m ≃ V)) := by sorry
+
+theorem pairCorrectionBound (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+    let ρ := (d:ℝ)/(n-1:ℝ)
+    (d:ℝ)^2/(12*n) + 200*ρ*(1+harmonicTail m 0) + 10*d*ρ^2 ≤
+      pairCorrection m (d-1) + bulkError n d m := by sorry
+
+open Filter Topology in
+theorem bulkAtScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ k in atTop, 2 ≤ d k ∧ n k*d k = 2*m k) (C : ℝ) (hc : 0 < C)
+    (hs : ∀ᶠ k in atTop, (d k:ℝ)^3/(n k:ℝ)^2 ≤ C) :
+    (∀ᶠ k in atTop, 2*d k ≤ n k ∧
+      200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
+    ∀ ε > (0:ℝ), ∀ᶠ k in atTop,
+      bulkError (n k) (d k) (m k) ≤
+        1000000000000000000*(1+C)*((d k:ℝ)^3/(n k:ℝ)^2)+ε := by sorry
+
+open Filter Topology in
+theorem bulkLimit (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ k in atTop, 2 ≤ d k ∧ n k*d k = 2*m k)
+    (hs : Tendsto (fun k => (d k:ℝ)^3/(n k:ℝ)^2) atTop (𝓝 0)) :
+    (∀ᶠ k in atTop, 2*d k ≤ n k ∧
+      200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
+    Tendsto (fun k => bulkError (n k) (d k) (m k)) atTop (𝓝 0) := by sorry
 
 end RankTiltChallenge

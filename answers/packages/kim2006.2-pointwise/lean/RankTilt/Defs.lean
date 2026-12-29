@@ -298,5 +298,11 @@ def pairCorrection (m ℓ : ℕ) : ℝ :=
   (ℓ:ℝ)^3/m * (1-1/(m:ℝ)^2)/24 -
     (ℓ:ℝ)^2/m * (16+44*pairBudget m ℓ)
 
+/-- Explicit loss in the exponential comparison after deterministic cancellation. -/
+def bulkError (n d m : ℕ) : ℝ :=
+  let x := (d:ℝ)/n
+  let σ := (d:ℝ)^3/(n:ℝ)^2
+  1000000000000000000 * (x*(1+harmonicTail m 0 ^ 2)+σ*(1+σ))
+
 end RankTilt
 -- END SHARED DEFINITIONS
