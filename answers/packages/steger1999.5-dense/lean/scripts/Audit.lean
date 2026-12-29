@@ -7,6 +7,7 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all EdgeOrders.Centered
 import all EdgeOrders.Comparison
+import all EdgeOrders.Contact
 import all EdgeOrders.Defs
 import all EdgeOrders.Enumeration
 import all EdgeOrders.Extremal
@@ -32,8 +33,8 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 1", ``EdgeOrders.difference),
    ("§5, crossing signs", ``EdgeOrders.cross),
    ("§6, drift normalization", ``EdgeOrders.constantMatch),
-   ("Proposition 2, mass bound", ``EdgeOrders.success),
-   ("Proposition 2", ``EdgeOrders.restart),
+   ("Proposition 3, mass bound", ``EdgeOrders.success),
+   ("Proposition 3", ``EdgeOrders.restart),
    ("§2, inadmissible pairs", ``EdgeOrders.pairPartition),
    ("§2, remaining edges", ``EdgeOrders.remainingLower),
    ("§7, completion probability", ``EdgeOrders.finishBounds),
@@ -46,7 +47,12 @@ meta def paperResults : List (String × Name) :=
    ("§8, closed neighbourhood", ``EdgeOrders.neighborhood),
    ("§8, degree count", ``EdgeOrders.degreeBound),
    ("§8, generating function", ``EdgeOrders.generating),
-   ("§8, exceptional terminals", ``EdgeOrders.terminalBound)]
+   ("§8, exceptional terminals", ``EdgeOrders.terminalBound),
+   ("§2, interaction degree", ``EdgeOrders.interactionSize),
+   ("§3, endpoint representation", ``EdgeOrders.contactCount),
+   ("§3, live interaction", ``EdgeOrders.interactionStar),
+   ("§3, moving prescribed ranks", ``EdgeOrders.interactionCost),
+   ("§3, cheap blockers", ``EdgeOrders.chargeBudget)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -70,7 +76,12 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.neighborhood,
    ``EdgeOrdersChallenge.degreeBound,
    ``EdgeOrdersChallenge.generating,
-   ``EdgeOrdersChallenge.terminalBound]
+   ``EdgeOrdersChallenge.terminalBound,
+   ``EdgeOrdersChallenge.interactionSize,
+   ``EdgeOrdersChallenge.contactCount,
+   ``EdgeOrdersChallenge.interactionStar,
+   ``EdgeOrdersChallenge.interactionCost,
+   ``EdgeOrdersChallenge.chargeBudget]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -4,6 +4,7 @@ public import EdgeOrders.Comparison
 public import EdgeOrders.Centered
 public import EdgeOrders.Extremal
 public import EdgeOrders.Sampler
+public import EdgeOrders.Contact
 
 public section
 open Finset
@@ -140,5 +141,31 @@ theorem terminalBound (G : Finset (V × V)) (T : Finset (Finset (V × V)))
       ((Fintype.card V : ℝ) * pairings q * (z / a)^r / z^(2*q) *
         degreeSeries q z ^ (d+1) * degreeSeries q a ^ (Fintype.card V - (d+1))) := by
   exact EdgeOrders.terminalBound G T q d r a z hg hr hn ha haz h
+
+omit [Fintype V] in
+theorem interactionSize (G : Finset (V × V)) (d : ℕ) (hr : regular G d) (e : V × V) :
+    (interaction G e).card ≤ 2*d*(d+1) := by
+  exact EdgeOrders.interactionSize G d hr e
+
+theorem contactCount (B S : Finset (V × V)) (hs : simple S) :
+    (∑ e ∈ S, ∑ f ∈ S, contact B e f) =
+    2 * ((∑ v, (degree S v : ℝ) * ((degree S v : ℝ)-1) / 2) + ∑ g ∈ B, ways S g) +
+      2 * S.card := by
+  exact EdgeOrders.contactCount B S hs
+
+theorem interactionStar (G S : Finset (V × V)) (hg : simple G) (hs : S ⊆ G) :
+    blocked G S ≤ 2 * ∑ e ∈ S, ((interaction G e ∩ S.erase e).card : ℝ) := by
+  exact EdgeOrders.interactionStar G S hg hs
+
+theorem interactionCost (G S T : Finset (V × V)) (hg : simple G) (hs : S ⊆ G)
+    (ht : T ⊆ G) (hc : S.card = T.card) :
+    blocked G S - blocked G T ≤
+      4 * ∑ e ∈ S \ T, ((interaction G e ∩ S).card : ℝ) +
+        ∑ e ∈ T \ S, ways S e := by
+  exact EdgeOrders.interactionCost G S T hg hs ht hc
+
+theorem chargeBudget (G S : Finset (V × V)) (d : ℕ) (hr : regular G d) (hs : S ⊆ G) :
+    (∑ e ∈ G \ S, ways S e) ≤ blocked G S ∧ ∀ e, ways S e ≤ (d : ℝ)^2 := by
+  exact EdgeOrders.chargeBudget G S d hr hs
 
 end EdgeOrdersChallenge
