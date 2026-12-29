@@ -18,15 +18,15 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:recurrence", ``LatticeSeries.recurrence),
-   ("lem:frontier", ``LatticeSeries.frontier),
-   ("thm:bracket", ``LatticeSeries.bracket),
-   ("lem:scalar", ``LatticeSeries.scalar),
-   ("lem:dispersion", ``LatticeSeries.dispersion),
-   ("lem:curvature", ``LatticeSeries.curvature),
-   ("lem:diff", ``LatticeSeries.diff),
-   ("thm:stability", ``LatticeSeries.stability),
-   ("thm:error", ``LatticeSeries.error)]
+  [("Lemma 1", ``LatticeSeries.recurrence),
+   ("Lemma 2", ``LatticeSeries.frontier),
+   ("Theorem 3", ``LatticeSeries.bracket),
+   ("Lemma 4", ``LatticeSeries.scalar),
+   ("Lemma 5", ``LatticeSeries.dispersion),
+   ("Lemma 6", ``LatticeSeries.curvature),
+   ("Lemma 7", ``LatticeSeries.diff),
+   ("Theorem 8", ``LatticeSeries.stability),
+   ("Theorem 9", ``LatticeSeries.error)]
 
 meta def solutionResults : List Name :=
   [``LatticeSeriesChallenge.recurrence,
