@@ -296,5 +296,9 @@ def capped (G : Finset (V × V)) (q : ℕ) (L : ℝ) (π : Fin G.card ≃ ↥G) 
 def cappedWeight (G : Finset (V × V)) (q : ℕ) (L : ℝ) (π : Fin G.card ≃ ↥G) : ℝ :=
   if capped G q L π then Real.exp (∑ t ∈ Ioc q G.card, pathLog G π t) else 0
 
+/-- All simple graphs on the vertex set with a specified degree sequence. -/
+def realizations (j : V → ℕ) : Finset (Finset (V × V)) :=
+  univ.filter (fun I => simple I ∧ degree I = j)
+
 end EdgeOrders
 -- END SHARED DEFINITIONS

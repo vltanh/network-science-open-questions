@@ -296,6 +296,10 @@ def capped (G : Finset (V × V)) (q : ℕ) (L : ℝ) (π : Fin G.card ≃ ↥G) 
 def cappedWeight (G : Finset (V × V)) (q : ℕ) (L : ℝ) (π : Fin G.card ≃ ↥G) : ℝ :=
   if capped G q L π then Real.exp (∑ t ∈ Ioc q G.card, pathLog G π t) else 0
 
+/-- All simple graphs on the vertex set with a specified degree sequence. -/
+def realizations (j : V → ℕ) : Finset (Finset (V × V)) :=
+  univ.filter (fun I => simple I ∧ degree I = j)
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
 
@@ -631,5 +635,13 @@ theorem terminalLog (n d m q : ℕ) (L a z : ℝ)
       d*Real.log (degreeSeries q z) +
       (1 + 2*Real.log (2*q) + Real.log n + spill q L*Real.log (z/a) +
         Real.log (degreeSeries q z) + n*Real.log (degreeSeries q a)) := by sorry
+
+theorem weightedCount (j : V → ℕ) (q D : ℕ) (M η : ℝ)
+    (hj : ∑ v, j v = 2*q) (hd : ∀ v, j v ≤ D)
+    (hm : 0 < M) (hb : M + 2*D*(D+1:ℝ) ≤ 2*q) (hη : 0 ≤ η) :
+    let U := ∑ v, (j v:ℝ)^2
+    let A := ∑ v, ((j v:ℝ)^2 + (j v:ℝ)^3)
+    pairings q / degreeWeight j * Real.exp (-A/(2*M) - η * (U^2/(2*M))) ≤
+      ∑ I ∈ realizations j, Real.exp (-η * ∑ e ∈ I, ways I e) := by sorry
 
 end EdgeOrdersChallenge
