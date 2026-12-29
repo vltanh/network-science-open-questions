@@ -1,0 +1,234 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\title[Reflected Brownian motion with parabolic drift]{The maximum of reflected Brownian motion\\ with parabolic drift}
+\date{}
+\begin{document}
+\begin{abstract}
+The critical random graph encodes excursion lengths of a reflected Brownian motion with linearly decreasing drift. To compute the distribution of the all-time maximum, mark an excursion when its height exceeds the given threshold. A factorial moment expansion for the probability of no marks reduces each term to a convolution of a single function. An area moment recursion and a Dirichlet eigenvalue problem determine this function. Explicit error bounds control the order of the expansion, the range of excursion lengths and the numerical integrals.
+\end{abstract}
+\maketitle
+
+\section{Distribution formula}
+For standard Brownian motion $W$ and fixed $t\in\R$, let
+\[
+ X_s=W_s+ts-s^2/2,\qquad B^t(s)=X_s-\min_{0\le u\le s}X_u,\qquad
+ H_t=\sup_{s\ge0} B^t(s).
+\]
+Aldous~\cite[\S6.5, question (8)]{ald} asks for an expression for the distribution of $H_t$. Here a high value can occur after a deep minimum. Formulas for the free maximum of Brownian motion with parabolic drift, as in~\cite{jlm}, concern a different random variable.
+
+Write $A=\int_0^1 e(u)\,du$ and $M=\max e$ for the area and height of a standard Brownian excursion of duration one. Define $F_t(s)=((s-t)^3+t^3)/6$ and
+\[
+ G_h(x)=\EE\big[e^{x^{3/2}A}\ind_{\{\sqrt x M>h\}}\big],\quad
+ g_h(x)=\frac{G_h(x)}{\sqrt{2\pi}\,x^{5/2}}\qquad(x>0).
+\]
+For $h>0$ put $m_0=1$ and
+\begin{equation}\label{eq:moment}
+ m_j=\int_0^\infty e^{-F_t(s)} g_h^{*j}(s)\,ds,\qquad j\ge1,
+\end{equation}
+where $*$ denotes convolution on the positive half-line. The answer is
+\begin{equation}\label{eq:answer}
+ \boxed{\displaystyle \PP(H_t\le h)=\sum_{j=0}^{\infty}\frac{(-1)^j m_j}{j!}}
+ \quad(h>0).
+\end{equation}
+The series converges absolutely. The error through index $k$ is at most $m_{k+1}/(k+1)!$. For $h\le0$ the probability is zero by immediate positive oscillation at the origin, which persists under a smooth drift by local absolute continuity. The proof of~\eqref{eq:answer} occupies the next sections. Section~\ref{sec:kernel} eliminates the random excursion from $G_h$.
+
+\section{Marking the excursions}
+\begin{lemma}\label{lem:split}
+For real $t,x,y$, $F_t(x+y)=F_t(x)+F_{t-x}(y)$.
+\end{lemma}
+\begin{proof}
+The two terms in $(x-t)^3$ on the right cancel.
+\end{proof}
+\begin{lemma}\label{lem:mono}
+If $a\le b$ then $F_t(a)\le F_t(b)$.
+\end{lemma}
+\begin{proof}
+The difference is $(b-a)((b-a)^2+3(a+b-2t)^2)/24$.
+\end{proof}
+
+The lengths of the excursions of $B^t$ are the limiting component sizes in the critical window~\cite[Corollary 2]{ald}. Their point process has intensity $e^{-F_t(x)}g_0(x)\,dx$ by Janson and Spencer~\cite[Theorem 4.1]{js}. Their deletion identity~\cite[Theorem 8.2]{js} integrates a summand depending on one point $x$ and the remaining configuration by using this intensity and the process at parameter $t-x$ for the remainder. Iterate it on ordered tuples of distinct points. Lemma~\ref{lem:split} gives the density of their expected counting measure as
+\begin{equation}\label{eq:joint}
+ e^{-F_t(x_1+\cdots+x_j)} \prod_{i=1}^j g_0(x_i).
+\end{equation}
+One may first use nonnegative bounded test functions supported on lengths bounded away from zero and infinity, then take increasing limits. See also~\cite[Corollary 8.7]{js} for factorial moments on a common set.
+
+\subsection*{Joint law of the height marks}
+The conditional area tilt appears in Addario-Berry, Broutin and Goldschmidt~\cite[\S5]{abg}. To see why the marks multiply, work on a fixed interval $[0,T]$ with an ordinary Brownian driver $U$. Under the reference law let $L=-\min_{[0,\cdot]}U$ and $R=U+L$. Select all excursions of $R$ completed by $T$ with duration at least $a>0$.
+
+By the Brownian excursion theorem~\cite[Ch.~XII]{ry}, excursions indexed by regulator level are a Poisson point process. Conditional on the levels and lifetimes, its marks are independent standard excursions rescaled to their respective lifetimes. Indeed, the excursion measure disintegrates over the lifetime by Brownian scaling. The inverse regulator is the sum of the lifetimes, since $R$ spends zero Lebesgue time at zero. Thus the selection depends only on the levels and lifetimes. One may condition further on every unselected shape, including the one straddling $T$ if present. This leaves finitely many independent shapes. This conditioning can be taken on the whole reference process, using a density measurable up to $T$.
+
+The density that gives $U$ drift $t-s$ up to $T$ is
+\[
+ \exp\left((t-T)U_T+\int_0^T U_s\,ds-F_t(T)\right)
+\]
+by the deterministic Cameron--Martin formula and integration by parts. Given the preceding data, $L$ and $U_T$ are fixed. On substituting $U=R-L$, the shape-dependent part of this density is exactly the product of the exponentials of the selected areas. Normalizing therefore preserves independence and assigns mark probability $G_h(x)/G_0(x)$ at length $x$. The denominator is finite by the height estimate below.
+
+Let $N_h$ count all excursions attaining heights strictly larger than $h$. Sum the conditional product over ordered distinct tuples of selected excursions and take expectations. On both sides only the process through $T$ is needed after the selected shapes have been integrated out on the right. Its law is the law driven by $X$. Take $T\uparrow\infty$ and $a\downarrow0$. Every excursion ends almost surely since $X_s\to-\infty$. Monotone convergence on both sides gives the falling factorial moments of $N_h$ by integrating the product of the mark probabilities against~\eqref{eq:joint}. Cancellation replaces every $g_0$ by $g_h$, giving~\eqref{eq:moment} by Tonelli. This argument uses only finite-time changes of measure.
+
+\section{Bounds and inversion}
+Chung's height law~\cite{chung} gives, for $v>0$,
+\[
+ \PP(M>v)=2\sum_{n\ge1}(4n^2v^2-1)e^{-2n^2v^2}.
+\]
+It has no atoms. For $v\ge1$ this tail is at most $16v^2e^{-2v^2}$, since
+$\sum_{n\ge1}n^2e^{-2(n^2-1)}\le\sum_{n\ge1}n^2 e^{-6(n-1)}<2$.
+Using $\sup_{u\ge0}ue^{-u/4}=4/e$ and the trivial bound for $v<1$ gives $\PP(M>v)\le32e^{-7v^2/4}$ for $v\ge0$. Integration of the tail yields
+\begin{equation}\label{eq:tilt}
+ \EE[e^{5M^2/3}\ind_{\{M>v\}}]\le
+ 32\left(1+\frac{5/3}{7/4-5/3}\right)e^{-v^2/12}=672e^{-v^2/12}.
+\end{equation}
+
+\begin{lemma}\label{lem:tilt}
+For real $z,m$, $zm\le 3z^2/20+5m^2/3$.
+\end{lemma}
+\begin{proof}
+Subtract and multiply by $60$ to get $(3z-10m)^2$.
+\end{proof}
+Since $A\le M$, Lemma~\ref{lem:tilt} and~\eqref{eq:tilt} give
+\[
+ G_h(x)\le 672\exp(3x^3/20-q/x),\qquad q=h^2/12 .
+\]
+
+\begin{lemma}\label{lem:drift}
+For $s\ge0$, $F_t(s)\ge 19s^3/120-C(t)$, where $C(t)=800(t_+)^3/3$ and $t_+=\max(t,0)$.
+\end{lemma}
+\begin{proof}
+Bound $F_t(s)$ below by $s^3/6-t_+s^2/2$. The resulting difference from the stated lower bound is $(s-40t_+)^2(s+20t_+)/120$.
+\end{proof}
+\begin{theorem}\label{thm:envelope}
+For a finite list $x_i\ge0$ with $y_i\le3x_i^3/20$,
+\[
+ e^{-F_t(\sum_i x_i)}\prod_i e^{y_i}
+ \le e^{C(t)}\prod_i e^{-x_i^3/120}.
+\]
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:drift} with $(\sum_i x_i)^3\ge\sum_i x_i^3$ and compare exponents.
+\end{proof}
+Consequently the integrand on the product space in~\eqref{eq:moment} is bounded by $e^{C(t)}\prod_i d_h(x_i)$, where
+\[
+ d_h(x)=K x^{-5/2}e^{-q/x-x^3/120},\quad
+ K=\frac{672}{\sqrt{2\pi}},\qquad
+ B=K\Gamma(3/2)q^{-3/2}.
+\]
+Dropping the cubic damping and substituting $u=q/x$ gives $\int d_h\le B$. Thus $m_j\le e^{C(t)} B^j$. In particular $N_h$ is finite almost surely. Also $\PP(H_t>h)\le m_1\to0$ as $h\to\infty$.
+
+\begin{lemma}\label{lem:alt}
+For nonnegative integers $n,k$,
+$\sum_{j=0}^k(-1)^j\binom{n+1}j=(-1)^k\binom nk$.
+\end{lemma}
+\begin{proof}
+Induct on $k$ using Pascal's identity, with binomial coefficients zero beyond their range.
+\end{proof}
+\begin{theorem}\label{thm:trunc}
+For $p_n\ge0$ and finite $b_j=\sum_{n\ge0}p_n\binom nj$ for every $j$,
+\[
+ \left|\sum_{j=0}^k(-1)^j b_j-p_0\right|\le b_{k+1}.
+\]
+\end{theorem}
+\begin{proof}
+Interchange the finite sum with the absolutely convergent sums. The term at zero cancels. By Lemma~\ref{lem:alt} the absolute coefficient at $n+1$ is $\binom nk\le\binom{n+1}{k+1}$.
+\end{proof}
+\begin{theorem}\label{thm:inv}
+For the preceding nonnegative weights with finite binomial moments, suppose $b_j\le D B^j/j!$ for constants $D,B$. Then $\sum_{j\ge0}(-1)^j b_j=p_0$ absolutely.
+\end{theorem}
+\begin{proof}
+The majorant is summable and tends to zero. Apply Theorem~\ref{thm:trunc} to the partial sums.
+\end{proof}
+
+Take $p_n=\PP(N_h=n)$, $b_j=m_j/j!$ and $D=e^{C(t)}$. Since $H_t\le h$ exactly when $N_h=0$, this proves~\eqref{eq:answer} and its error bound. The explicit majorant ensures convergence even at small $h$. In computation a bound on the actual next term can be substantially smaller.
+
+\section{Computing the height kernel}\label{sec:kernel}
+Let $z=x^{3/2}$. Write $G_h(x)=\Psi(z)-J_h(x)$, where $\Psi(z)=\EE e^{zA}$ and $J_h$ restricts this expectation to $\sqrt{x}M\le h$. The moment recursion in~\cite[(6),(7)]{j} gives
+\[
+ \Psi(z)=\sum_{k\ge0}\frac{4\sqrt{\pi}\,2^{-k/2} K_k}{\Gamma((3k-1)/2)}z^k,\quad
+ K_0=-\tfrac12,
+\]
+\[
+ K_k=\frac{3k-4}{4}K_{k-1}+\sum_{i=1}^{k-1}K_iK_{k-i}\quad (k\ge1).
+\]
+The tail after degree $r$ is at most $2^{-r-1}\Psi(2z)\le 672\cdot 2^{-r-1}e^{3z^2/5}$ by positivity and~\eqref{eq:tilt} with Lemma~\ref{lem:tilt}.
+
+On $0<y<h$ take the Dirichlet operator $\frac12\partial_y^2+y$ with eigenvalues $\lambda_n$ in decreasing order and real eigenfunctions $f_n$ of unit $L^2$ norm. Then
+\begin{equation}\label{eq:dirichlet}
+ J_h(x)=\sqrt{\pi/2}\,x^{3/2}
+ \sum_{n\ge1} e^{\lambda_n x} f_n'(0)^2 .
+\end{equation}
+Indeed, take a duration-$x$ Brownian bridge from $\epsilon$ to $\epsilon$ conditioned to stay positive. This converges in the uniform topology in law to the Brownian excursion of duration $x$. One way to see this is the Bessel bridge representation. The Doob transform by $y$ of Brownian motion killed at zero is the radial part of three-dimensional Brownian motion. Endpoint factors cancel on bridges. Given the final direction, the radial bridge is the norm of a vector bridge between vectors of lengths $\epsilon$. Its difference from the norm of the centered bridge in the same coupling is at most $\epsilon$ uniformly. That centered norm has the Brownian excursion law~\cite[Ch.~XII]{ry}.
+
+The exponential area functional restricted by the cap is bounded by $e^{hx}$ and is continuous off a null set by the height law. By Feynman--Kac its bridge expectation is the Dirichlet heat kernel of the stated operator at $(\epsilon,\epsilon)$ divided by the untilted half-line kernel
+$(1-e^{-2\epsilon^2/x})/\sqrt{2\pi x}$.
+The latter is asymptotic to $\sqrt{2/\pi}\,\epsilon^2 x^{-3/2}$. Expanding the numerator and dividing by $\epsilon^2$ gives~\eqref{eq:dirichlet}. For the interchange, put $c=\pi^2/(2h^2)$. Minimax gives
+$-cn^2\le\lambda_n\le h-cn^2$. Rolle's theorem and the differential equation give
+\[
+ \|f_n'\|_\infty\le \int_0^h |f_n''(y)|\,dy\le 2\sqrt h(cn^2+2h).
+\]
+This controls $|f_n(\epsilon)|/\epsilon$. The tail inside the sum from $n=N$ is bounded by
+\[
+ \frac{4h(cN^2+2h)^2 e^{(h-cN^2)x}}{1-\rho},
+ \qquad \rho=(1+1/N)^4 e^{-c(2N+1)x}<1,
+\]
+by consecutive ratios of the majorants, taking $N$ large enough.
+
+For scalar evaluation let $u''=2(\lambda-y)u$, $u(0)=0$, $u'(0)=1$. The eigenvalues are the roots of $u(h)=0$ in $\lambda$. At a root,
+\[
+ f_n'(0)^2=\frac{2}{u'(h)^2-1}
+\]
+by integrating $(u'^2-2(\lambda-y)u^2)'=2u^2$. The solution is a linear combination of the Airy functions at $2^{1/3}(\lambda-y)$. Equivalently its power series satisfies
+$(k+2)(k+1)a_{k+2}=2(\lambda a_k-a_{k-1})$, with $a_{-1}=a_0=0$, $a_1=1$. Enclosures to arbitrary precision follow, for instance, by the Cauchy estimate on $|y|=2h$. There $|u|+|u'|\le\exp(2h(1+2|\lambda|+4h))$ by the first-order system along a radius. Thus either series for $u,u'$ has a geometric tail at $h$. Roots are simple by regular Sturm--Liouville theory. To isolate the first $N$ roots one may choose $m\ge N$ with $c(2m+1)>h$. Between $h-c(m+1)^2$ and $h$ there are exactly $m$ roots, since the potential lies strictly between $0$ and $h$ almost everywhere and the upper minimax bounds are strict on the corresponding finite-dimensional spectral subspaces. Search for $m$ disjoint sign-changing brackets in this interval by enumerating rational endpoints and increasing evaluation precision.
+
+\section{Finite enclosures}
+Restrict each length to $[\delta,R]$, $0<\delta<R$. The discarded mass for $d_h$ is at most
+\[
+ D_{\delta,R}= B\left(2^{3/2} e^{-q/(2\delta)}+e^{-R^3/120}\right),
+\]
+by reserving half the reciprocal exponent near zero and the cubic exponent at infinity.
+
+\begin{lemma}\label{lem:cut}
+If $0\le a\le b$ and $k\ge0$ is integral, then
+$b^{k+1}-a^{k+1}\le (k+1)(b-a)b^k$.
+\end{lemma}
+\begin{proof}
+Use $b^{k+2}-a^{k+2}=(b-a)b^{k+1}+a(b^{k+1}-a^{k+1})$ for induction.
+\end{proof}
+With $a$ the retained mass of $d_h$ and $b$ its total mass, Lemma~\ref{lem:cut} bounds the omitted integral in $m_j$ by
+$e^{C(t)}j D_{\delta,R}B^{j-1}$ for $j\ge1$.
+
+\begin{lemma}\label{lem:cells}
+For any finite list of cells $a_i\le x_i\le b_i$,
+\[
+ e^{-F_t(\sum b_i)}\le e^{-F_t(\sum x_i)}\le e^{-F_t(\sum a_i)}.
+\]
+\end{lemma}
+\begin{proof}
+Sum the endpoint inequalities and apply Lemma~\ref{lem:mono}.
+\end{proof}
+
+Use equal cells $[a_i,b_i]=[\delta+i\Delta,\delta+(i+1)\Delta]$ covering the retained interval. The function $G_h$ is increasing by its definition and continuous by dominated convergence and the height law. Bound the cell mass of $g_h$ by multiplying
+\[
+ \frac{2}{3\sqrt{2\pi}}(a_i^{-3/2}-b_i^{-3/2})
+\]
+by $G_h(a_i)$ and $G_h(b_i)$ respectively, using outward bounds on the latter values and clipping negative lower bounds at zero. Denote the resulting polynomials of cell weights by $P_-(u)$ and $P_+(u)$, the weight at index $i$ multiplying $u^i$. By Lemma~\ref{lem:cells}, multiply the coefficient of $u^\ell$ in $P_-^j$ by $e^{-F_t(j\delta+(\ell+j)\Delta)}$ and that in $P_+^j$ by $e^{-F_t(j\delta+\ell\Delta)}$. Summing yields lower and upper bounds for the retained integral. Uniform continuity on compact intervals makes the gap tend to zero as the mesh and the endpoint evaluation errors tend to zero. For a prescribed accuracy, truncate the factorial series, bound discarded lengths for each retained term, and refine the mesh with interval evaluations. Account for signs when combining the bounds.
+
+\subsection*{Numerical check}
+With $h=1$ the approximate CDF values at $t=-1,0,1$ are $0.678412$, $0.318581$ and $0.056962$. The accompanying script uses midpoint convolution and finite precision for this diagnostic. These rounded values carry no interval guarantee. Their order agrees with the pathwise monotonicity in $t$, since $H_t=\sup_{0\le u\le s}(X_s-X_u)$.
+
+\begin{thebibliography}{9}
+\bibitem{abg} L. Addario-Berry, N. Broutin and C. Goldschmidt, \emph{The continuum limit of critical random graphs}, Probab. Theory Related Fields \textbf{152} (2012), 367--406. \doi{10.1007/s00440-010-0325-4}.
+\bibitem{ald} D. Aldous, \emph{Brownian excursions, critical random graphs and the multiplicative coalescent}, Ann. Probab. \textbf{25} (1997), 812--854. \doi{10.1214/aop/1024404421}.
+\bibitem{chung} K. L. Chung, \emph{Excursions in Brownian motion}, Ark. Mat. \textbf{14} (1976), 155--177. \doi{10.1007/BF02385832}.
+\bibitem{j} S. Janson, \emph{Brownian excursion area, Wright's constants in graph enumeration, and other Brownian areas}, Probab. Surv. \textbf{4} (2007), 80--145. \doi{10.1214/07-PS104}.
+\bibitem{jlm} S. Janson, G. Louchard and A. Martin-L\"of, \emph{The maximum of Brownian motion with parabolic drift}, \href{https://arxiv.org/abs/1002.0497}{arXiv:1002.0497}.
+\bibitem{js} S. Janson and J. Spencer, \emph{A point process describing the component sizes in the critical window of the random graph evolution}, Combin. Probab. Comput. \textbf{16} (2007), 631--658. \doi{10.1017/S0963548306008327}.
+\bibitem{ry} D. Revuz and M. Yor, \emph{Continuous Martingales and Brownian Motion}, 3rd ed., Springer, Berlin, 1999.
+\end{thebibliography}
+\end{document}
