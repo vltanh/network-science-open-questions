@@ -5,14 +5,32 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all DisjointDensity.ArcRounding
 import all DisjointDensity.Arithmetic
 import all DisjointDensity.Blocks
+import all DisjointDensity.Bounds
+import all DisjointDensity.Certificate
+import all DisjointDensity.Constants
+import all DisjointDensity.Darts
 import all DisjointDensity.Defs
+import all DisjointDensity.Hyperplane
+import all DisjointDensity.Inflate
+import all DisjointDensity.Inherit
+import all DisjointDensity.Kernel
+import all DisjointDensity.Lift
+import all DisjointDensity.Mixing
+import all DisjointDensity.Overlap
+import all DisjointDensity.Plane
+import all DisjointDensity.Projection
+import all DisjointDensity.Realization
 import all DisjointDensity.Reduction
+import all DisjointDensity.Round
 import all DisjointDensity.Sampling
 import all DisjointDensity.Scaling
 import all DisjointDensity.Solution
 import all DisjointDensity.Structure
+import all DisjointDensity.Threshold
+import all DisjointDensity.Transference
 
 open Lean Elab Command
 
@@ -21,13 +39,42 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``DisjointDensity.regular),
-   ("Lemma 2", ``DisjointDensity.deficit),
-   ("Lemma 3", ``DisjointDensity.blocks),
-   ("Lemma 4", ``DisjointDensity.cost),
-   ("Theorem 5", ``DisjointDensity.reduction),
-   ("Lemma 6", ``DisjointDensity.sampleCounts),
-   ("Theorem 7", ``DisjointDensity.scaling)]
+  [("Lemma 2.1", ``DisjointDensity.regular),
+   ("Lemma 2.2", ``DisjointDensity.deficit),
+   ("Lemma 2.3", ``DisjointDensity.blocks),
+   ("Lemma 2.4", ``DisjointDensity.cost),
+   ("Theorem 2.5", ``DisjointDensity.reduction),
+   ("Lemma 2.6", ``DisjointDensity.squared),
+   ("Theorem 2.7", ``DisjointDensity.maxCut),
+   ("Lemma 2.8", ``DisjointDensity.sampleCounts),
+   ("Theorem 2.9", ``DisjointDensity.scaling),
+   ("Lemma 3.1", ``DisjointDensity.roundCut),
+   ("Lemma 3.2", ``DisjointDensity.completion),
+   ("Lemma 3.3", ``DisjointDensity.coefficient),
+   ("Lemma 3.4", ``DisjointDensity.calibration),
+   ("Theorem 3.5", ``DisjointDensity.transfer),
+   ("Lemma 3.6", ``DisjointDensity.attainment),
+   ("Lemma 3.7", ``DisjointDensity.triangle),
+   ("Theorem 3.8", ``DisjointDensity.dartProfile),
+   ("Lemma 4.1", ``DisjointDensity.robust),
+   ("Lemma 4.2", ``DisjointDensity.replacement),
+   ("Lemma 4.3", ``DisjointDensity.incidence),
+   ("Lemma 4.4", ``DisjointDensity.simplicity),
+   ("Theorem 4.5", ``DisjointDensity.fiberError),
+   ("Lemma 4.6", ``DisjointDensity.inflation),
+   ("Lemma 4.7", ``DisjointDensity.blockCut),
+   ("Theorem 4.8", ``DisjointDensity.transferGap),
+   ("Theorem 4.9", ``DisjointDensity.graphGap),
+   ("Lemma 5.1", ``DisjointDensity.parity),
+   ("Lemma 5.2", ``DisjointDensity.ratios),
+   ("Lemma 6.1", ``DisjointDensity.mixBound),
+   ("Theorem 6.2", ``DisjointDensity.overlap),
+   ("Lemma 6.3", ``DisjointDensity.enlarge),
+   ("Lemma 7.1", ``DisjointDensity.angle),
+   ("Lemma 7.2", ``DisjointDensity.oneLevel),
+   ("Lemma 7.3", ``DisjointDensity.curve),
+   ("Theorem 7.4", ``DisjointDensity.arcScore),
+   ("Lemma 7.5", ``DisjointDensity.certificate)]
 
 meta def solutionResults : List Name :=
   [``DisjointDensityChallenge.regular,
@@ -35,8 +82,37 @@ meta def solutionResults : List Name :=
    ``DisjointDensityChallenge.blocks,
    ``DisjointDensityChallenge.cost,
    ``DisjointDensityChallenge.reduction,
+   ``DisjointDensityChallenge.squared,
+   ``DisjointDensityChallenge.maxCut,
    ``DisjointDensityChallenge.sampleCounts,
-   ``DisjointDensityChallenge.scaling]
+   ``DisjointDensityChallenge.scaling,
+   ``DisjointDensityChallenge.roundCut,
+   ``DisjointDensityChallenge.completion,
+   ``DisjointDensityChallenge.coefficient,
+   ``DisjointDensityChallenge.calibration,
+   ``DisjointDensityChallenge.transfer,
+   ``DisjointDensityChallenge.attainment,
+   ``DisjointDensityChallenge.triangle,
+   ``DisjointDensityChallenge.dartProfile,
+   ``DisjointDensityChallenge.robust,
+   ``DisjointDensityChallenge.replacement,
+   ``DisjointDensityChallenge.incidence,
+   ``DisjointDensityChallenge.simplicity,
+   ``DisjointDensityChallenge.fiberError,
+   ``DisjointDensityChallenge.inflation,
+   ``DisjointDensityChallenge.blockCut,
+   ``DisjointDensityChallenge.transferGap,
+   ``DisjointDensityChallenge.graphGap,
+   ``DisjointDensityChallenge.parity,
+   ``DisjointDensityChallenge.ratios,
+   ``DisjointDensityChallenge.mixBound,
+   ``DisjointDensityChallenge.overlap,
+   ``DisjointDensityChallenge.enlarge,
+   ``DisjointDensityChallenge.angle,
+   ``DisjointDensityChallenge.oneLevel,
+   ``DisjointDensityChallenge.curve,
+   ``DisjointDensityChallenge.arcScore,
+   ``DisjointDensityChallenge.certificate]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

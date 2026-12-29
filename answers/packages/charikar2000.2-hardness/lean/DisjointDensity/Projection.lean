@@ -1,6 +1,6 @@
 module
 
-public import DisjointDensity.ProfileDefs
+public import DisjointDensity.Defs
 public import DisjointDensity.Inflate
 
 @[expose] public section

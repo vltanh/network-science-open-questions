@@ -1,6 +1,6 @@
 module
 
-public import DisjointDensity.LiftDefs
+public import DisjointDensity.Defs
 public import DisjointDensity.Mixing
 
 @[expose] public section

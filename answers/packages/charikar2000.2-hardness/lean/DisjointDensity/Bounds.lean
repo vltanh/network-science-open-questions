@@ -1,6 +1,6 @@
 module
 
-public import DisjointDensity.KernelDefs
+public import DisjointDensity.Defs
 
 @[expose] public section
 open Finset

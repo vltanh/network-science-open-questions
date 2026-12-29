@@ -1,6 +1,6 @@
 module
 
-public import DisjointDensity.RoundingDefs
+public import DisjointDensity.Defs
 public import Mathlib.Tactic.FieldSimp
 import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 
@@ -55,7 +55,7 @@ private theorem angle_aux {z b ρ : ℝ} (hz : 0 ≤ z) (hz' : z ≤ 1)
     linarith only [h, mul_le_mul_of_nonneg_left hmin pi_pos.le,
       mul_le_mul_of_nonneg_left (show b ≤ π/6 by linarith [pi_gt_three]) hz]
 
-/-- The hyperplane estimate for the contribution of one eligible arc. See `eq:angle`. -/
+/-- The hyperplane estimate for the contribution of one eligible arc. See `lem:angle`. -/
 theorem angle (z b ρ : ℝ) (hz : 0 ≤ z) (hz' : z ≤ 1) (hb : 0 ≤ b) (hb' : b ≤ 1/2)
     (hρ : ρ ≤ 1) (hmin : -(1 - z) ≤ ρ) (hjoint : b - 3/2 * (1-z) ≤ ρ) :
     z * (1/2 + b / Real.pi) ≤ hemisphere ρ := by
@@ -64,7 +64,7 @@ theorem angle (z b ρ : ℝ) (hz : 0 ≤ z) (hz' : z ≤ 1) (hb : 0 ≤ b) (hb' 
   rw [mul_assoc, add_mul, add_mul, div_mul_cancel₀ _ pi_pos.ne', div_mul_cancel₀ _ pi_pos.ne']
   linarith only [angle_aux hz hz' hb hb' hρ hmin hjoint]
 
-/-- Piecewise evaluation of the integrated lower bound for an arc. See `eq:profile`. -/
+/-- Piecewise evaluation of the integrated lower bound for an arc. See `lem:curve`. -/
 theorem curve (c R : ℝ) (hc : 0 < c) (hR : 1 ≤ R) :
     let m := min (R / c) c
     scoreCurve c R = m/2 + 7*m/(44*(c+1/c)*R) * max 0 (m - (R-1)/c) := by

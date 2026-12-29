@@ -1,6 +1,6 @@
 module
 
-public import DisjointDensity.ThresholdDefs
+public import DisjointDensity.Defs
 public import DisjointDensity.Reduction
 
 @[expose] public section
