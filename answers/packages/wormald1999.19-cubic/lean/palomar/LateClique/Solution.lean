@@ -1,6 +1,11 @@
 module
 
 public import LateClique.Cut
+public import LateClique.SmallDefs
+public import LateClique.SmallState
+public import LateClique.SmallLimit
+public import LateClique.SmallProcess
+public import LateClique.SmallLower
 public import LateClique.ExposureDefs
 public import LateClique.Poisson
 public import LateClique.Stage
@@ -162,5 +167,25 @@ theorem exposureTail {V : Type} [Fintype V] (d M t : ℕ) (hd : 1 ≤ d)
         (emptyGraph : Graph V) T ≤
       Real.exp (c*z/(2*(1-c)) - c * (Fintype.card V * poisson d T)/2) := by
   exact LateClique.exposureTail d M t hd hm ht T z c hT hc hc'
+
+theorem smallLimit (k : ℕ) :
+    Filter.Tendsto (fun j : ℕ => ((2*j:ℕ):ℝ)^k * smallProb k j)
+      Filter.atTop (nhds (∏ i ∈ range k, ((2*i+1:ℕ):ℝ))) := by
+  exact LateClique.smallLimit k
+
+theorem smallProcess {V : Type} [Fintype V] {d k j t : ℕ}
+    (S : Finset V) (hs : #S = k) (hk : 1 ≤ k) (hd : k ≤ d)
+    (G : Graph V) (hg : SmallState d S G) (ha : #(active d Sᶜ G) = 2*j)
+    (ht : deficit d univ G / 2 ≤ t) :
+    run d (indicator (smallFinish d S)) t G = smallProb k j ∧
+      smallProb k j = ∏ i ∈ range k, ((2*i+1:ℕ):ℝ) / ((2*j+2*i+1:ℕ):ℝ) := by
+  exact LateClique.smallProcess S hs hk hd G hg ha ht
+
+theorem smallLower (d k : ℕ) (hk : 1 ≤ k) (hd : k ≤ d) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, Even (d*(n-k)) →
+      c ≤ process (V := Fin n) d (fun G => disconnected G ∧
+        ∃ S : Finset (Fin n), #S = k ∧ smallFinish d S G) *
+          (Real.log n)^(k*(d-1)) := by
+  exact LateClique.smallLower d k hk hd
 
 end LateCliqueChallenge

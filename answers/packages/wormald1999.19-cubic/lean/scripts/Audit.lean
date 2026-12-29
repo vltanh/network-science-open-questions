@@ -37,6 +37,11 @@ import all LateClique.Mass
 import all LateClique.Root
 import all LateClique.Tilt
 import all LateClique.Exposure
+import all LateClique.SmallDefs
+import all LateClique.SmallState
+import all LateClique.SmallLimit
+import all LateClique.SmallProcess
+import all LateClique.SmallLower
 import all LateClique.Solution
 import all LateClique.TailDefs
 import all LateClique.TailLaw
@@ -70,7 +75,10 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 18", ``LateClique.tailLower),
    ("Theorem 19", ``LateClique.tailProcess),
    ("Theorem 20", ``LateClique.exposureMean),
-   ("Theorem 21", ``LateClique.exposureTail)]
+   ("Theorem 21", ``LateClique.exposureTail),
+   ("Theorem 22", ``LateClique.smallLimit),
+   ("Theorem 23", ``LateClique.smallProcess),
+   ("Theorem 24", ``LateClique.smallLower)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -93,7 +101,10 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.tailLower,
    ``LateCliqueChallenge.tailProcess,
    ``LateCliqueChallenge.exposureMean,
-   ``LateCliqueChallenge.exposureTail]
+   ``LateCliqueChallenge.exposureTail,
+   ``LateCliqueChallenge.smallLimit,
+   ``LateCliqueChallenge.smallProcess,
+   ``LateCliqueChallenge.smallLower]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
