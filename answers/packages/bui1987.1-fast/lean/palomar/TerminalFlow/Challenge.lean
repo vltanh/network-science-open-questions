@@ -72,7 +72,7 @@ theorem detour (D W x y z : ℝ)
 
 theorem segment (D W x y : ℝ)
     (hw : 20*W ≤ D) (hx : x ≥ D-W)
-    (h : x+y ≤ 2*(D+W)) : 5*y ≤ 6*D := by sorry
+    (h : x+y ≤ 2*(D+W)) : 20*y ≤ 23*D := by sorry
 
 theorem majority (r : ℕ) (P B V : Finset ℕ) (truth : Prop)
     (hr : 0 < r) (hp : P.card = 2*r-1) (hb : B.card < r)
