@@ -25,7 +25,7 @@ theorem harmonic_bound {m : ℕ} (hm : 0 < m) :
       show (m:ℝ)/(m+1:ℝ) - 1 = -1/(m+1:ℝ) by field_simp; ring,neg_div] at ht
     linarith
 
-private theorem size_top {n d m : ℕ} (hn : 0 < n) (hd : 2 ≤ d)
+private theorem size_top {n d m : ℕ} (hn : 0 < n) (hd : 1 ≤ d)
     (he : n*d = 2*m) {C : ℝ} (hc : C ≤ n) (hs : (d:ℝ)^3/(n:ℝ)^2 ≤ C) :
     d ≤ n ∧ 0 < m ∧ m ≤ n^2 := by
   have hn' : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
@@ -39,7 +39,7 @@ private theorem size_top {n d m : ℕ} (hn : 0 < n) (hd : 2 ≤ d)
   have h₅ : 0 < n*d := Nat.mul_pos hn (by omega)
   constructor <;> nlinarith
 
-theorem harmonic_loss {n d m : ℕ} (hn : 0 < n) (hd : 2 ≤ d)
+theorem harmonic_loss {n d m : ℕ} (hn : 0 < n) (hd : 1 ≤ d)
     (he : n*d = 2*m) {C : ℝ} (hc : C ≤ n) (hs : (d:ℝ)^3/(n:ℝ)^2 ≤ C)
     (hl : 1 ≤ Real.log n) :
     ((d:ℝ)/n*(1+harmonicTail m 0^2))^3 ≤
@@ -60,7 +60,7 @@ theorem harmonic_loss {n d m : ℕ} (hn : 0 < n) (hd : 2 ≤ d)
     _ ≤ _ := by gcongr
 
 private theorem small_factor (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
-    (hd : ∀ᶠ k in atTop, 2 ≤ d k ∧ n k*d k = 2*m k) (C : ℝ)
+    (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k) (C : ℝ)
     (hs : ∀ᶠ k in atTop, (d k:ℝ)^3/(n k:ℝ)^2 ≤ C) :
     Tendsto (fun k => (d k:ℝ)/n k*(1+harmonicTail (m k) 0 ^ 2)) atTop (𝓝 0) := by
   have hn' : Tendsto (fun k => (n k:ℝ)) atTop atTop :=
@@ -80,11 +80,11 @@ private theorem small_factor (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
   rw [Real.dist_eq,sub_zero,abs_of_nonneg (by positivity)]
   exact (pow_lt_pow_iff_left₀ (by positivity) hε.le (by decide : 3 ≠ 0)).mp (h.trans_lt hx)
 
-private theorem condition_of_loss {n d m : ℕ} (hn : 0 < n) (hd : 2 ≤ d)
+private theorem condition_of_loss {n d m : ℕ} (hn : 0 < n) (hd : 1 ≤ d)
     (he : n*d = 2*m) (hl : (d:ℝ)/n*(1+harmonicTail m 0 ^ 2) < 1/400) :
     2*d ≤ n ∧ 200*((d:ℝ)-1)^2 * harmonicTail m 0 ≤ m := by
   have hn' : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
-  have hd' : (2:ℝ) ≤ d := by exact_mod_cast hd
+  have hd' : (1:ℝ) ≤ d := by exact_mod_cast hd
   have he' : (n:ℝ)*d = 2*m := by exact_mod_cast he
   have hT : 0 ≤ harmonicTail m 0 := sum_nonneg fun _ _ => by positivity
   have h₁ : (d:ℝ)/n ≤ 1/400 :=
@@ -100,7 +100,7 @@ private theorem condition_of_loss {n d m : ℕ} (hn : 0 < n) (hd : 2 ≤ d)
 
 /-- Uniform control of the error through the degree scale where the cubic term stays bounded. -/
 theorem bulkAtScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
-    (hd : ∀ᶠ k in atTop, 2 ≤ d k ∧ n k*d k = 2*m k) (C : ℝ)
+    (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k) (C : ℝ)
     (hs : ∀ᶠ k in atTop, (d k:ℝ)^3/(n k:ℝ)^2 ≤ C) :
     (∀ᶠ k in atTop, 2*d k ≤ n k ∧
       200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
@@ -123,7 +123,7 @@ theorem bulkAtScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
 
 /-- The explicit error vanishes below the critical degree scale for the bulk estimate. -/
 theorem bulkLimit (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
-    (hd : ∀ᶠ k in atTop, 2 ≤ d k ∧ n k*d k = 2*m k)
+    (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k)
     (hs : Tendsto (fun k => (d k:ℝ)^3/(n k:ℝ)^2) atTop (𝓝 0)) :
     (∀ᶠ k in atTop, 2*d k ≤ n k ∧
       200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
