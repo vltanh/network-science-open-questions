@@ -1,0 +1,631 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb,microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{result}{Main result}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\CUT}{\textsc{Cut}}
+\title[Equitable cuts at vanishing separation]{Equitable cuts at vanishing separation\\ and the cost of a failed certificate}
+\subjclass[2020]{Primary 05C85, Secondary 05C80, 68W40}
+\keywords{Minimum bisection, average case, codegree, optimality certificate}
+\date{}
+\begin{document}
+\begin{abstract}
+Dyer and Frieze asked whether the expected cubic bound for
+finding and certifying a minimum equitable cut persists when
+the relative separation tends to zero. It does, including for
+their procedure with its overlap test. We determine up to
+constant factors the scale at which the cost of the enumerative
+second stage affects the expectation, both for this test with
+data-dependent tolerance and for a different test using the
+same degree and codegree data. For the latter test even a
+perfect verifier of the first candidate cannot improve the
+scale while retaining the same fallback.
+\end{abstract}
+\maketitle
+\raggedbottom
+
+\section{Statement}
+Use labelled simple graphs on $2m$ vertices. A bisection is an
+unordered pair of complementary halves. Its width is the number
+of edges between them. Write $\mathcal G_\eps$ for the uniform
+law on graphs with at least one bisection of width at most
+$(1/2-\eps)|E|$. Such a bisection will be called admissible.
+Throughout $\eps>0$ tends to zero. Put
+\[
+ H=m^{2/3}\log m,\qquad
+ t_4=(H/m)^{1/4},\qquad t_8=(H/m)^{1/8}.
+\]
+Logarithms are natural. We count word operations on
+$O(\log m)$-bit integers, as appropriate for degrees and
+codegrees. The algorithms always return a minimum bisection
+and a checkable proof. Costs include verifying that proof.
+
+Dyer and Frieze \cite[Section~4, Theorem~4.10, p.~477]{DF}
+prove expected cubic time for fixed positive separation and ask
+about letting it tend slowly to zero. Their \CUT\ chooses a
+candidate by sorting common-neighbour scores (\CUT~1).
+If certification fails it runs an enumeration (\CUT~2).
+Failure there leads to exhaustive search. We consider the
+overlap test of \cite[Theorem~4.4]{DF} with a choice of
+tolerance and a test by a single margin, specified below.
+Both use \CUT~1 and the full enumeration in \CUT~2.
+
+\begin{result}
+There are positive absolute constants $C,C_0,c$ such that the
+following holds for the algorithms specified here.
+\begin{enumerate}
+\item With $\nu=8$ for the overlap test and $\nu=4$ for the
+single margin, the expected cost under $\mathcal G_\eps$ is
+$O(m^3)$ if $\eps\ge C t_\nu$. No knowledge of $\eps$ is needed.
+\item With the fixed tolerance $m^{-\gamma}$ of \cite{DF}
+the overlap test has the same expected cubic bound if
+$\eps\ge m^{-\eta}$ for any fixed
+$0<\eta<1/24$ and rational $4\eta<\gamma<1/6$.
+\item If $C_0\sqrt{\log m/m}\le\eps\le c t_\nu$,
+the expected cost is at least $\exp(\Omega(H))$.
+For $\nu=8$ this applies to every choice of tolerance in
+the overlap test. For $\nu=4$ it applies to any sound
+certification test of the same candidate followed on failure
+by the full second stage.
+\end{enumerate}
+The minimum bisection is unique with probability tending to one
+whenever $\eps\ge C_0\sqrt{\log m/m}$.
+\end{result}
+
+The lower bounds concern the particular search structure.
+A separate argument \cite{B} uses a spectral certificate and a
+search over prefixes to give expected bit cost
+$O(m^{\log_2 7}\log^{O(1)}m)$ for
+$\eps\ge C_0\sqrt{\log m/m}$, increasing $C_0$ as needed.
+In the independent planted model Ku\v cera
+\cite[Theorem~5.6 of the report]{Ku} finds a bisection with
+high probability, and Coja-Oghlan \cite{Co} obtains a certificate
+with high probability. A small failure probability on its own
+does not control the cost of rare enumerations.
+
+\section{Counting graphs with a distinguished split}
+Fix a split $A,B$. Let $X$ count edges within the parts combined
+and $Y$ the edges between. Write $s=\eps$, $a=1/2-s$, $b=1/2+s$
+and $Z=aX-bY$, so admissibility means $Z\ge0$.
+Use the independent graph law with density proportional
+to $\exp(\theta Z)$ relative to the uniform law on all graphs.
+The edge probabilities inside and across are
+\[
+ p=(1+\exp(-a\theta))^{-1},\qquad
+ q=(1+\exp(b\theta))^{-1}.
+\]
+Choose $\theta>0$ to give $\EE Z=0$.
+Indeed $\EE Z$ increases strictly from a negative value to a
+positive limit. Dividing by $m^2$, the value at zero is
+$-s+O(1/m)$ and the derivative near zero is bounded above
+and below by positive constants. For $s\ge C_0\sqrt{\log m/m}$
+we thus have $\theta=\Theta(s)$ and $p,q\to1/2$.
+
+\begin{lemma}\label{lem:tilt}
+If $m>0$ and $a m(m-1)p=b m^2q$, then
+\[
+ m(p-q)=p+2s((m-1)p+mq).
+\]
+\end{lemma}
+\begin{proof}
+Substitute the coefficients and cancel $m$.
+\end{proof}
+
+Hence $g=p-q\sim 2s$ by Lemma~\ref{lem:tilt}.
+The uniform law on graphs admissible for this split is the
+tilted law reweighted by $\one_{\{Z\ge0\}}\exp(-\theta Z)$
+and normalized. This weight is at most one and bounded below
+by a positive constant at the counts
+\begin{equation}\label{eq:round}
+ X=\lceil m(m-1)p\rceil,\qquad Y=\lfloor m^2q\rfloor ,
+\end{equation}
+where $0\le Z\le1$. These counts have probability at least
+$c_1 m^{-2}$ under the tilted law. Here and below we use the
+following consequence of Stirling's bounds. For a binomial
+with $N$ trials and success probability $u$ bounded away
+from zero and one, a specified count $Nu+h$ with $h=o(N)$ has probability
+at least $c_2 N^{-1/2}\exp(-C_2 h^2/N)$. Indeed the exponential
+part of the mass is $\exp(-N D(u+h/N\Vert u))$ with $D$ the
+binary relative entropy, whose second derivative in the first
+argument is bounded near $u$ and whose value and first
+derivative vanish there. Thus any event under the uniform
+law for the split has probability at most $O(m^2)$ times the
+tilted probability. Lower bounds at \eqref{eq:round} transfer
+with a constant factor.
+
+Choosing the split uniformly first gives the uniform law on
+admissible graph and split pairs. For a competitor exchanging
+$k$ vertices each way, take the orientation with
+$1\le k\le m/2$. The difference in widths is a sum of
+$2k(m-k)$ independent Bernoulli variables of mean $p$ minus
+the same number of independent ones of mean $q$, all distinct.
+By Hoeffding's inequality \cite[Theorem~2]{H}, the probability
+of a nonpositive difference is at most $\exp(-c_3 k m g^2)$
+for some $c_3>0$. Even after the polynomial factor and the
+union bound over at most $m^{2k}$ choices per $k$, the sum
+is $o(1)$ for $C_0$ large enough.
+
+\begin{lemma}\label{lem:transfer}
+For real weights on a finite set let $0\le W_i$, $N_i\le M_i$,
+$r\ge0$, $s'>0$, $s'\sum_i M_i\le\sum_i N_i$ and
+$\sum_i M_i W_i\le r\sum_i M_i$. Then
+$s'\sum_i N_i W_i\le r\sum_i N_i$.
+\end{lemma}
+\begin{proof}
+Use $N_iW_i\le M_iW_i$ and multiply the given bounds.
+\end{proof}
+
+Take $N_i=1$ on the admissible graphs and $M_i$ their numbers
+of admissible splits. A fraction $1-o(1)$ of pairs have the
+distinguished split as unique minimum. Forgetting the split
+on these pairs is injective. Thus $s'=1-o(1)$ works in
+Lemma~\ref{lem:transfer}, transferring upper bounds for
+nonnegative expected costs. This proves uniqueness with high
+probability under $\mathcal G_\eps$ by taking $W_i$ to indicate
+nonuniqueness. For lower bounds any subfamily of pairs with the
+distinguished split uniquely minimum transfers with at least
+its pair probability by the same injection.
+
+\section{The candidate and its certificates}
+Choose a maximum degree vertex $w$. Rank vertices by their
+numbers of neighbours in $N(w)$, breaking ties in vertex order,
+and split at the median. This is \CUT~1
+\cite[p.~467]{DF}. For a fixed $w\in A$ the score means
+within $A$ off $w$ and in $B$ are
+$(m-2)p^2+mq^2$ and $2(m-1)pq$ under the tilted law.
+Their difference is $m g^2+O(1)$. Each score is a sum of
+independent indicators. The score at $w$ itself is its degree,
+with mean $(m-1)p+mq$, larger by order $m$. Apply Hoeffding
+to all ordered vertex pairs and all degrees, using symmetry
+for $w\in B$. Thus, without conditioning on which vertex is
+chosen, the planted split is found except with probability
+$O(m^2)\exp(-\Omega(m g^4))$.
+
+\subsection*{Block discrepancy}
+For each of the internal adjacency blocks of a candidate and
+both orientations of its cross block, use the $m$ by $m$
+zero-one matrix including zeros on internal diagonals.
+For a given block write $p_0$ for a lower bound on row sums
+divided by $m$. Use a common tolerance $\delta\ge 1/m$.
+Check that inner products of distinct rows are at most
+$m p_0^2 + m\delta$. Write $b_0=m\delta$.
+
+\begin{lemma}\label{lem:center}
+If vectors $x,y$ of length $m$ have sums at least $mp_0$,
+$p_0\ge0$, and $x\cdot y\le mp_0^2+b_0$, then
+$(x-p_0\mathbf1)\cdot(y-p_0\mathbf1)\le b_0$.
+\end{lemma}
+\begin{proof}
+The subtraction costs at least $2mp_0^2$ and the constant
+term contributes $mp_0^2$.
+\end{proof}
+
+For a finite real matrix $R$ and a row set $S$, put
+$z_j=\sum_{i\in S} R_{ij}$ and $k=|S|$.
+\begin{lemma}\label{lem:energy}
+If $R_i\cdot R_l\le b_0+m\one_{\{i=l\}}$ for all row pairs,
+$m\ge0$, then $\sum_j z_j^2\le km+k^2 b_0$.
+\end{lemma}
+\begin{proof}
+Expand the squares and sum the row bounds over $S\times S$.
+\end{proof}
+
+\begin{theorem}\label{thm:rectangle}
+Under the same hypotheses, every column set $T$ satisfies
+\[
+ \left(\sum_{j\in T} z_j\right)^2\le |T|(km+k^2b_0).
+\]
+\end{theorem}
+\begin{proof}
+Use Cauchy--Schwarz and Lemma~\ref{lem:energy}.
+\end{proof}
+
+\begin{lemma}\label{lem:scale}
+If $0\le k\le r\le m$, $t\le r$, $b_0\ge1$, $E\ge0$,
+$E^2=2b_0m$, and $z^2\le t(km+k^2 b_0)$, then $|z|\le Er$.
+\end{lemma}
+\begin{proof}
+Both $km$ and $k^2b_0$ are at most $b_0mr$.
+\end{proof}
+
+Subtract $p_0$ from every entry of the block to obtain $R$.
+Here $0\le p_0\le1$, so diagonal inner products are at most
+$m$. Lemma~\ref{lem:center}, Theorem~\ref{thm:rectangle}
+and Lemma~\ref{lem:scale} give the estimate
+\begin{equation}\label{eq:rectangle}
+ \left|e(S,T)-p_0 |S|\,|T|\right|
+ \le \sqrt{2\delta}\,m\max(|S|,|T|).
+\end{equation}
+Here $e(S,T)$ is the sum of the original matrix entries
+on $S\times T$, so internal edges of $S=T$ count twice.
+
+\subsection*{The overlap test}
+Write $u,v$ for the minimum internal degrees of the two
+parts divided by $m$ and $p_-,p_+$ for the minimum and maximum
+cross degrees divided by $m$, across both parts. Use $u,v,p_-$
+respectively as block lower bounds.
+Let $B_+=u+v-2p_+$ and $B_-=u+v-2p_-$.
+For a switch of $k$ vertices each way, write $d$ for the new
+width minus the candidate width.
+
+\begin{lemma}\label{lem:local}
+If $k>0$, $k<mB_+/2+1$ and $d\ge k(mB_+-2(k-1))$,
+then $d>0$.
+\end{lemma}
+\begin{proof}
+The second factor in the bound is positive.
+\end{proof}
+
+The lower bound holds since at most $k(k-1)$ ordered
+internal contacts in each moved set are lost from its
+internal degree sum, while the saving in cross contacts is
+at most $2kmp_+$.
+
+\begin{lemma}\label{lem:large}
+If $0<2k\le m$, $E'\ge0$, $7E'<kB_-/2$ and
+$d\ge k(m-k)B_- - 7mE'$, then $d>0$.
+\end{lemma}
+\begin{proof}
+Use $m-k\ge m/2$.
+\end{proof}
+
+For the large-switch estimate take $E'=m\sqrt{\delta}$.
+There are four changed rectangles between a moved set
+and an unmoved set, two inside and two across.
+By \eqref{eq:rectangle} their combined error is at most
+$4\sqrt{2}mE'<7mE'$. This gives the bound in
+Lemma~\ref{lem:large} with the error allowance of
+\cite[(4.7)]{DF}.
+
+The overlap test requires all block checks and $B_->0$.
+Put $k_1=\lceil mB_+/2+1\rceil$. Let $k_2$ be the smaller
+root of $k(m-k)B_-=7m^2\sqrt{\delta}$. Reject if there
+is no real root. Require $k_1>k_2$. Indeed integer $k<k_1$
+is covered by Lemma~\ref{lem:local}, and for $k_2<k\le m/2$
+the large-switch lower bound is positive.
+This is the threshold comparison of \cite[pp.~470--473]{DF}.
+In particular if $k_1\le m/2$ and $7E'<k_1 B_-/2$
+the strict overlap follows by evaluating at $k_1$.
+
+\subsection*{A single margin}
+For a finer test take $E=m\sqrt{2\delta}$ and require
+\begin{equation}\label{eq:margin}
+ 4E<m(B_+/2-(p_+-p_-)).
+\end{equation}
+
+\begin{lemma}\label{lem:margin}
+Suppose $0<2k\le m$, $p_-\le p_+$, $E\ge0$ and
+\eqref{eq:margin} holds. If
+$d\ge kmB_+-k^2 B_- -4kE$, then $d>0$.
+\end{lemma}
+\begin{proof}
+We have $B_->0$. Substitute $k^2\le km/2$ in the
+subtracted term and use $B_+-B_-/2=B_+/2-(p_+-p_-)$.
+\end{proof}
+
+\begin{theorem}\label{thm:switched}
+Suppose $0<2k\le m$, $p_-\le p_+$, $E\ge0$ and
+\eqref{eq:margin} holds. Let
+\begin{gather*}
+ a\ge kmu,\quad c\ge kmv,\quad a',c'\le kmp_+,\\
+ i\le k^2u+kE,\quad j\le k^2v+kE,\quad l\ge k^2p_--kE .
+\end{gather*}
+Then $d=a+c-i-j-a'-c'+2l>0$.
+\end{theorem}
+\begin{proof}
+Substitution gives the lower bound of Lemma~\ref{lem:margin}.
+\end{proof}
+
+Take $a,c$ to be the sums of internal degrees over the moved
+sets, $a',c'$ the sums of cross degrees. Let $i,j$ be the
+internal ordered counts on the moved sets and $l$ the cross
+count between them.
+Then $d$ has exactly the displayed form because only contacts
+with one moved endpoint change status. Apply
+\eqref{eq:rectangle} with both sides of size $k$ to get the
+bounds on $i,j,l$. Theorem~\ref{thm:switched} proves the
+test sound.
+
+\subsection*{Tolerance and cost}
+For either test use the smallest $\delta\ge1/m$ passing all
+the codegree checks, obtained by taking a maximum. One may
+instead prescribe $\delta$ in advance and reject if any check
+fails. Degree and common-neighbour counts take $O(m^3)$
+operations. The comparisons are exact after sign checks and
+raising to fixed powers, including for fixed rational $\gamma$.
+
+Under the tilted law the degree and codegree counts within
+the planted blocks are sums of independent indicators. Their
+means are the corresponding $mp,mq,mp^2,mq^2$ up to $O(1)$.
+For $1/m\ll D\ll g$, except with probability at most
+$O(m^2)\exp(-\Omega(mD^2))$, every normalized count is within
+$D/10$ of its benchmark by Hoeffding's inequality.
+In particular the tolerance needed is at most $D$ since
+squaring on $[0,1]$ is $2$-Lipschitz. Also
+$B_\pm\sim 2g$ and $p_+-p_-=o(g)$.
+
+For the single margin take $D=c_4 g^2$ with $c_4>0$
+small, so \eqref{eq:margin} holds. For the overlap test
+take $D=c_4 g^4$. Since $k_1\sim mg$ and
+$7\sqrt D<g^2/2$ for sufficiently small $c_4$,
+the test passes by Lemma~\ref{lem:large} and the evaluation
+at $k_1$. In the fixed tolerance case take $D=m^{-\gamma}$
+and note that $D=o(g^4)$.
+Combining with candidate selection and the counting argument,
+the first-stage failure probability under $\mathcal G_\eps$
+is at most $m^{O(1)}\exp(-\Omega(mg^\nu))$ in the adaptive
+cases and $m^{O(1)}\exp(-\Omega(m^{1-2\gamma}))$ in the fixed
+case. All uses of $D$ here are in the respective upper-bound
+ranges.
+
+\section{Paying for the second stage}
+Put $r=\lceil m^{2/3}\rceil$. We describe explicitly the
+enumeration and proof procedure of \cite[pp.~468, 473--474]{DF}.
+For a sample $U$ of $r$ vertices, try all its subsets $X$.
+Complete $X$ to a half $C$ by taking the $m-|X|$ vertices
+outside $U$ with most neighbours in $X$. Try all exchanges
+of at most $2r$ vertices each way from $C$. Take the best cut
+over the enumeration. The original $m^2$ samples can be used.
+The estimates even allow a single fixed sample. The search
+runs through the whole list, with no early stopping.
+Bounded orders may use exhaustive search.
+
+\begin{lemma}\label{lem:sample}
+Let $F,N$ be finite sets of the same size with scores $f$
+such that $f(i)\ge f(j)$ for all $i\in F,j\in N$.
+If at most $b$ elements of $F$ score at least $z$, and
+at most $b$ of $N$ score below $z$, then $|F|\le b$.
+\end{lemma}
+\begin{proof}
+Either all of $F$ reach $z$ or all of $N$ miss $z$.
+\end{proof}
+
+Fix the first sample before exposure. For the analysis name
+the part with more sampled vertices $B$, breaking a tie
+arbitrarily. Take $X=U\cap B$, of size at least $r/2$.
+At threshold $z=|X|(p+q)/2$ each outside vertex is on the
+wrong side with probability $\exp(-\Omega(rg^2))$ or less
+under the tilted law.
+The trials are independent, so the probability of more
+than $r$ errors on either side is at most
+$2\binom{2m}{r}\exp(-\Omega(r^2g^2))$.
+By Lemma~\ref{lem:sample} on the falsely selected and missed
+sets the completion differs from $B$ by at most $r$ exchanges
+outside this event.
+
+Let $h=\lfloor rg/100\rfloor$. The probability that any
+minimum bisection is more than $h$ exchanges from the
+distinguished one, up to orientation, is at most
+\[
+ \sum_{k>h}^{\lfloor m/2\rfloor}m^{2k}
+     \exp(-c_3 k m g^2)=\exp(-\Omega(rm g^3))
+\]
+as an upper bound, since $mg^2\gg\log m$ in the upper-bound
+ranges. On the complementary good events the search reaches
+a minimum since $r+h\le 2r$. Any returned minimum is within
+$h$ exchanges of the distinguished split.
+
+\subsection*{Verification by rectangles}
+Check all exchanges from the returned cut of size at most $r$
+directly. For disjoint sets of orders in
+$[\lceil r/2\rceil,r]$, compute the minimum internal edge
+densities $u',v'$ separately on the two sides and the maximum
+cross density $w'$. Require $2w'<u'+v'$.
+
+\begin{lemma}\label{lem:block}
+If $P>0$, $a\ge u'P$, $c\ge v'P$, $d\le2w'P$ and
+$2w'<u'+v'$, then $d<a+c$.
+\end{lemma}
+\begin{proof}
+Multiply by $P$ and compare.
+\end{proof}
+
+A set of size at least $r$ splits into pieces of allowed sizes.
+Indeed the integer intervals
+$[j\lceil r/2\rceil,jr]$, $j\ge1$, leave no gaps between
+successive intervals.
+For a larger exchange $r<k\le m/2$ split all moved and
+unmoved sets this way. Summing the rectangle bounds gives
+Lemma~\ref{lem:block} with $P=k(m-k)$, $a,c$ the new
+crossings on the internal rectangles and $d$ the old crossings
+on the other two. This excludes a better cut.
+
+\begin{lemma}\label{lem:contaminated}
+If $x,y\ge0$ and $a,b\le h$, then $ay+bx\le h(x+y)$.
+\end{lemma}
+\begin{proof}
+Multiply the bounds by the opposite side sizes.
+\end{proof}
+
+For every fixed pair of disjoint sets of the allowed sizes,
+Hoeffding bounds a departure of density from its tilted mean
+by more than $g/10$ with probability at most
+$2\exp(-\Omega(r^2g^2))$. There are $\exp(O(H))$ choices,
+including sets selected using the data. On a returned optimum
+within $h$ exchanges, a test rectangle of sizes $x,y$ has at
+most $h$ displaced vertices on either side.
+Lemma~\ref{lem:contaminated} bounds the affected fraction of
+positions by $4h/r\le g/25$. Thus the tilted mean for these
+fixed sets is within $g/25$ of the appropriate $p$ or $q$.
+Consequently the required strict inequality holds outside
+the union of the exceptional events. The argument uses a
+simultaneous event over fixed sets and needs no independence
+between the returned optimum and the tests.
+
+\subsection*{Expectation}
+In all upper-bound ranges $g\ge c_5 t_4$ for some $c_5>0$,
+so $r^2g^2\gg m$ and $rmg^3\gg m$.
+Even after the counting factors, the probability of needing
+the final exhaustive search is $\exp(-\omega(m))$. Its
+$4^m m^{O(1)}$ cost therefore contributes $o(1)$.
+The full second stage and verification cost $\exp(O(H))$
+by their loop bounds.
+Take $C$ sufficiently large so that $mg^\nu\ge (C/2)^\nu H$
+makes this contribution bounded after multiplication by the
+first failure probability. For fixed $\gamma<1/6$,
+$m^{1-2\gamma}\gg H$. This proves the upper bounds.
+In the random-sample implementation samples can be generated
+independently of the graph in expected polynomial time, or
+fixed in advance. The fallback on failure of verification
+ensures correctness on every input.
+
+\section{Lower bounds from prescribed stars}
+The second stage always takes at least $\exp(c_6 H)$ steps
+for an absolute $c_6>0$, by the $\binom mr^2$ exchanges of
+size $r$ alone. We give events of first-stage failure of
+probability at least
+\begin{equation}\label{eq:lower}
+ \exp\big(-O(mg^\nu+\log m)\big)
+\end{equation}
+under $\mathcal G_\eps$. Assume $\eps\to0$ and
+$\eps\ge C_0\sqrt{\log m/m}$ with $C_0$ sufficiently large.
+The constants in \eqref{eq:lower} are absolute. We can
+therefore choose $c$ sufficiently small to prove the stated
+lower bounds.
+
+\subsection*{A prescription with a unique optimum}
+Under the tilted law choose distinguished vertices $w,z$ in
+specified parts. Require $wz$ absent. Prescribe the counts
+from $w$ into each part excluding $w,z$, rounding their
+conditional means with a possible upward shift of
+$O(\sqrt{m\log m})$. Having exposed these edges, prescribe
+the corresponding counts at $z$ at their rounded means
+without the shift. Within one part we can ask for an extra
+overlap of $I=o(m)$ with the neighbourhood of $w$. In detail,
+prescribe the count at $z$ on the neighbours of $w$ there
+at its rounded mean plus the integer $I$, and on the
+nonneighbours use the remainder of the prescribed total.
+In the other part use the same rule with increment zero.
+
+All pools for the binomial prescriptions have size $\Theta(m)$,
+since $p,q\to1/2$. The total probability of these prescriptions
+is at least $\exp(-O(\log m+I^2/m))$ by the binomial bound.
+For any fixed realization satisfying them, the remaining edges
+are still independent. The additional probability of the totals
+\eqref{eq:round} is at least $c_7 m^{-2}$, since the remaining
+binomials have order $m^2$ trials and the requested counts
+differ from their means by $O(\sqrt{m\log m})$.
+
+We can simultaneously require the distinguished split to be
+the unique minimum. To see this, under the remaining product
+measure consider again a $k$-exchange. The mean difference
+in widths before prescription was $2k(m-k)g$. An unmoved
+special vertex affects at most $2k$ contacts with the moved
+vertices. For a moved special vertex, its contribution from
+all its contacts is its internal degree minus its cross degree
+up to $O(k)$ for contacts with the other moved vertices.
+These degrees differ from the original means by
+$O(\sqrt{m\log m})$ regardless of $I$. Counting the common
+edge only once changes the estimates by $O(1)$. Thus the new
+mean is at least
+\[
+ 2k(m-k)g-O(k+\sqrt{m\log m})\ge kmg/2
+\]
+when $C_0$ is large enough, with absolute constants for the
+shifts used below. There are at most $4km$ independent random
+terms. The previous tail argument makes the probability of
+any tie or improvement at most $m^{-6}$, by increasing $C_0$.
+We may subtract this and other conditional exceptional
+probabilities of order $O(m^{-6})$ before imposing the totals.
+The reweighting and injection of Section~2 therefore give
+a graph probability of at least
+$\exp(-O(\log m+I^2/m))$ for the resulting events.
+
+\subsection*{Failure of the candidate}
+Take $w\in A$, $z\in B$. Increase both counts at $w$ by
+$\lceil 100\sqrt{m\log m}\rceil$. Its degree is then strictly
+largest except with conditional probability $O(m^{-6})$,
+since at other ordinary vertices at most two edges are fixed,
+and the degree of $z$ is prescribed at its ordinary level.
+Let $a_0,b_0$ be the resulting numbers of neighbours of $w$
+in $A,B$. Put $e=1000\sqrt{m\log m}$.
+
+\begin{lemma}\label{lem:pivot}
+Let $w_0=a_0p+b_0q$, $z_0=a_0q+b_0p+I$. If
+$|(a_0-b_0)(p-q)-m(p-q)^2|\le e$ and $I>m(p-q)^2+3e$,
+then $w_0+e<z_0-e$.
+\end{lemma}
+\begin{proof}
+Subtract the nominal scores and use the upper error bound.
+\end{proof}
+
+Take $I=\lceil m g^2+4e\rceil$ in part $A$. We have
+$a_0-b_0=mg+O(1)$. The score of $z$ is $z_0+O(1)$.
+For a fixed other vertex of $A$ its conditional expected
+score is $w_0+O(1)$, accounting for the prescribed incidences
+and a possible diagonal. Its score is at most $w_0+e$ except
+with probability $O(m^{-6})$ by Hoeffding.
+By Lemma~\ref{lem:pivot} the score of $z$ is strictly higher.
+Yet $w$ has score equal to its degree, strictly above the score
+of $z$ since $z$ has smaller degree. Thus neither orientation
+of the sorted split gives the unique minimum.
+Here $I^2/m=O(mg^4+\log m)$, proving
+\eqref{eq:lower} for $\nu=4$.
+
+\subsection*{Failure of the overlap test}
+\begin{lemma}\label{lem:obstruction}
+If $0<x\le2g$, $0\le B\le4g$ and $7z<x(1-x)B$,
+then $7z<8g^2$.
+\end{lemma}
+\begin{proof}
+Bound $x(1-x)B$ by $xB$.
+\end{proof}
+
+Take both vertices in $A$, with no degree increases,
+and $I=\lceil 20mg^4+20\rceil$ inside $A$. The prescribed
+internal codegree is at least $mp^2+I-4$ since the first
+count rounds $(m-2)p$ and the second rounds the first count
+times $p$ before adding $I$. The minimum normalized internal
+degree $u$ in $A$ is at most $p+1/m$ by the star of $w$.
+Thus a passing tolerance must satisfy $\delta\ge 20g^4$.
+
+In the remaining product law, except with probability
+$O(m^{-6})$, every normalized degree into either part is
+within $g/8$ of its corresponding $p$ or $q$, using
+Hoeffding, the prescribed counts and sufficiently large $C_0$.
+Thus $0<B_-\le4g$ and $0<k_1/m\le 2g<1/2$ for large $m$.
+Passing the overlap test would imply
+\[
+ 7\sqrt\delta < (k_1/m)(1-k_1/m) B_-.
+\]
+This contradicts Lemma~\ref{lem:obstruction}. If the candidate
+misses the unique optimum it cannot be certified either.
+Here $I^2/m=O(mg^8+1)$, proving \eqref{eq:lower} for $\nu=8$.
+
+\section{Formal scope}
+Lean checks the numbered statements. The interpretation of
+the counts as graph statistics, concentration, change of
+measure, enumerations and expected costs are manuscript proofs.
+The lower bounds require the full enumerative fallback.
+They leave open what can be achieved by different search
+strategies or early termination.
+
+\begin{thebibliography}{9}
+\bibitem{Co}
+A.~Coja-Oghlan,
+\href{https://doi.org/10.1002/rsa.20116}{A spectral heuristic for bisecting random graphs},
+Random Structures Algorithms \textbf{29} (2006), 351--398.
+\bibitem{DF}
+M.~E. Dyer and A.~M. Frieze,
+\href{https://doi.org/10.1016/0196-6774(89)90001-1}{The solution of some random NP-hard problems in polynomial expected time},
+J. Algorithms \textbf{10} (1989), 451--489.
+\bibitem{B}
+\href{https://github.com/vltanh/network-science-open-questions/blob/7d17f997c84faf29f55efb17082765baf19ec26c/answers/packages/boppana1987.2-search/docs/paper.pdf}{Exact graph bisection in polynomial expected time above a separation threshold},
+companion manuscript, 2026.
+\bibitem{H}
+W.~Hoeffding,
+\href{https://doi.org/10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables},
+J. Amer. Statist. Assoc. \textbf{58} (1963), 13--30.
+\bibitem{Ku}
+L.~Ku\v cera,
+\href{https://doi.org/10.1016/0166-218X(94)00103-K}{Expected complexity of graph partitioning problems},
+Discrete Appl. Math. \textbf{57} (1995), 193--212.
+\href{https://pure.mpg.de/rest/items/item_1834665_6/component/file_1887424/content}{Report MPI-I-93-107}.
+\end{thebibliography}
+\end{document}
