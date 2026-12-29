@@ -304,6 +304,45 @@ def bulkError (n d m : ℕ) : ℝ :=
   let σ := (d:ℝ)^3/(n:ℝ)^2
   1000000000000000000 * (x*(1+harmonicTail m 0 ^ 2)+σ*(1+σ))
 
+/-- Product Bernoulli law on subsets of an index set. -/
+def bern {V : Type} (p : ℝ) (I : Finset V) (g : Finset V → ℝ) : ℝ :=
+  ∑ S ∈ I.powerset, (p^S.card * (1-p)^(I.card-S.card)) * g S
+
+/-- Centred coordinate of a subset. -/
+def bit {V : Type} [DecidableEq V] (p : ℝ) (S : Finset V) (i : V) : ℝ :=
+  (if i ∈ S then 1 else 0) - p
+
+/-- Entrywise and row and column bounds on a nonnegative matrix. -/
+def boundedMatrix {V : Type} [Fintype V] (M : V → V → ℝ) (A D : ℝ) : Prop :=
+  0 ≤ A ∧ 0 ≤ D ∧ (∀ i j, 0 ≤ M i j ∧ M i j ≤ A) ∧
+    (∀ i, (∑ j, M i j) ≤ D) ∧ (∀ j, (∑ i, M i j) ≤ D)
+
+/-- Truncation event for all absolute centred row sums. -/
+def tame {V : Type} [DecidableEq V] (M : V → V → ℝ)
+    (p K : ℝ) (I S : Finset V) : Prop :=
+  ∀ i, (∑ j ∈ I, M i j * |bit p S j|) ≤ K
+
+/-- Smallness conditions for the exponential moment estimate. -/
+def quadRegime (A D K p b : ℝ) : Prop :=
+  0 ≤ K ∧ p ∈ Set.Icc (0:ℝ) 1 ∧
+    |b| * K ≤ 1/1000 ∧ |b| * p*D ≤ 1/1000 ∧ b^2*p*A*D ≤ 1/1000
+
+/-- Off-diagonal quadratic form in centred subset coordinates. -/
+def quadForm {V : Type} [DecidableEq V] (B : V → V → ℝ)
+    (p : ℝ) (I S : Finset V) : ℝ :=
+  ∑ i ∈ I, ∑ j ∈ I, if i = j then 0 else B i j * bit p S i * bit p S j
+
+/-- A quadratic product of outer sites gated by an absent middle site. -/
+def outerForm {V : Type} [Fintype V] [DecidableEq V]
+    (W : V → V → V → ℝ) (p : ℝ) (S : Finset V) : ℝ :=
+  ∑ g, ∑ i, ∑ j, if g ∈ S then 0 else W g i j * bit p S i * bit p S j
+
+/-- Admissible triples of distinct sites with bounded outer-pair multiplicity. -/
+def outerMatrix {V : Type} [Fintype V] (M : V → V → ℝ)
+    (W : V → V → V → ℝ) : Prop :=
+  (∀ g i j, W g i j ≠ 0 → g ≠ i ∧ g ≠ j ∧ i ≠ j) ∧
+    ∀ i j, (∑ g, |W g i j|) ≤ M i j
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -616,5 +655,28 @@ theorem bulkLimit (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     (∀ᶠ k in atTop, 2*d k ≤ n k ∧
       200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
     Tendsto (fun k => bulkError (n k) (d k) (m k)) atTop (𝓝 0) := by sorry
+
+theorem bernLinear {V : Type} [DecidableEq V] {p : ℝ} (hp : p ∈ Set.Icc (0:ℝ) 1)
+    (I : Finset V) (a : V → ℝ) (ha : ∀ i ∈ I, |a i| ≤ 1) :
+    bern p I (fun S => Real.exp (∑ i ∈ I, a i * bit p S i)) ≤
+      Real.exp (2*p * ∑ i ∈ I, a i^2) := by sorry
+
+theorem quadraticBound {V : Type} [Fintype V] [DecidableEq V]
+    {M B : V → V → ℝ} {A D K p b : ℝ} (h : boundedMatrix M A D)
+    (hb : ∀ i j, |B i j| ≤ M i j) (hr : quadRegime A D K p b)
+    (I : Finset V) :
+    bern p I (fun S => if tame M p K I S then Real.exp (b * quadForm B p I S) else 0) ≤
+      Real.exp (256*b^2*p^2*A*D*Fintype.card V) := by sorry
+
+theorem outerBound {V : Type} [Fintype V] [DecidableEq V]
+    {M : V → V → ℝ} {W : V → V → V → ℝ} {A D K p b : ℝ} (h : boundedMatrix M A D)
+    (hw : outerMatrix M W) (hr : quadRegime A D K p (8*b)) :
+    bern p univ (fun S => if tame M p K univ S then Real.exp (b * outerForm W p S) else 0) ≤
+      Real.exp (256*(8*b)^2*p^2*A*D*Fintype.card V) := by sorry
+
+theorem subsetConditioning {V : Type} [Fintype V] {m t : ℕ} (hm : 0 < m)
+    (hc : Fintype.card V = m) (ht : t ≤ m) (g : Finset V → ℝ) (hg : ∀ S, 0 ≤ g S) :
+    (∑ S ∈ powersetCard t univ, g S) / (m.choose t : ℝ) ≤
+      (m+1:ℝ) * bern ((t:ℝ)/m) univ g := by sorry
 
 end RankTiltChallenge
