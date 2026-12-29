@@ -28,7 +28,7 @@ private theorem threshold (h : Profile G S m n a D) (hd : a < D) :
   by_contra hn
   obtain ⟨f,hf,hx,hy,i,hi,ho⟩ := cut h hd
   have force (j k l : ℕ) (h₁ : j ≤ k) (h₂ : k ≤ l) (h₃ : l ≤ a)
-      (hj : f j ∈ S) (hl : f l ∈ S) (ht : l-j+a ≤ n) : f k ∈ S := by
+      (hj : f j ∈ S) (hl : f l ∈ S) (ht : k-j+a ≤ n) (hu : l-k+a ≤ n) : f k ∈ S := by
     let U := {v | v ∈ S ∨ v = f k}
     have hh : Ambient G U n := by
       rintro x (hx'|rfl) y (hy'|rfl)
@@ -39,21 +39,11 @@ private theorem threshold (h : Profile G S m n a D) (hd : a < D) :
           (h.2.1 _ hl y hy')).pad (by omega)
       exact stay (Set.mem_univ _) _ _
     exact h.1.2.2.2.2.2.1 U (fun _ hv => Or.inl hv) hh (Or.inr rfl)
-  have mid : f (a/2) ∈ S := by
-    let U := {v | v ∈ S ∨ v = f (a/2)}
-    have hh : Ambient G U n := by
-      rintro x (hx'|rfl) y (hy'|rfl)
-      · exact h.1.2.2.2.1 x hx' y hy'
-      · exact ((h.2.1 x hx' _ hx).trans
-          (hf.segment (fun _ _ => Set.mem_univ _) (Nat.zero_le (a/2)) (by omega))).pad (by omega)
-      · exact ((hf.segment (fun _ _ => Set.mem_univ _)
-          (show a/2 ≤ a by omega) le_rfl).trans (h.2.1 _ hy y hy')).pad (by omega)
-      exact stay (Set.mem_univ _) _ _
-    exact h.1.2.2.2.2.2.1 U (fun _ hv => Or.inl hv) hh (Or.inr rfl)
+  have mid := force 0 (a/2) a (by omega) (by omega) le_rfl hx hy (by omega) (by omega)
   apply ho
   by_cases h' : i ≤ a/2
-  · exact force 0 i (a/2) (by omega) h' (by omega) hx mid (by omega)
-  exact force (a/2) i a (by omega) hi le_rfl mid hy (by omega)
+  · exact force 0 i (a/2) (by omega) h' (by omega) hx mid (by omega) (by omega)
+  exact force (a/2) i a (by omega) hi le_rfl mid hy (by omega) (by omega)
 
 private theorem onePath (h : Profile G S m n a D) (hd : a < D) :
     m+2 ≤ D+a := by

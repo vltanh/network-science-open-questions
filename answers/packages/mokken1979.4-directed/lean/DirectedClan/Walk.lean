@@ -90,19 +90,26 @@ theorem Near.leave (p : Near G S x y k) (hne : x ≠ y) :
 def Trace (G : V → V → Prop) (f : ℕ → V) (k : ℕ) :=
   ∀ i < k, f i = f (i+1) ∨ G (f i) (f (i+1))
 
-theorem Near.trace (p : Near G S x y k) : ∃ f, Trace G f k ∧ f 0 = x ∧ f k = y := by
+theorem Near.traceIn (p : Near G S x y k) : ∃ f, Trace G f k ∧ f 0 = x ∧ f k = y ∧ ∀ i ≤ k, f i ∈ S := by
   induction k generalizing x with
   | zero =>
-    exact ⟨fun _ => x, fun i hi => by omega, rfl, (show x ∈ S ∧ x = y from p).2⟩
+    exact ⟨fun _ => x, fun i hi => by omega, rfl, (show x ∈ S ∧ x = y from p).2,fun _ _ => p.start⟩
   | succ k ih =>
     rw [Near] at p
-    obtain ⟨_,z,hz,r⟩ := p
-    obtain ⟨g,hg,h₀,hk⟩ := ih r
-    refine ⟨(fun i => Nat.casesOn (motive := fun _ => V) i x g), ?_, rfl, hk⟩
+    obtain ⟨hx,z,hz,r⟩ := p
+    obtain ⟨g,hg,h₀,hk,hs⟩ := ih r
+    refine ⟨(fun i => Nat.casesOn (motive := fun _ => V) i x g), ?_, rfl, hk, ?_⟩
+    · rintro (_|i) hi
+      · change x = g 0 ∨ G x (g 0)
+        rwa [h₀]
+      exact hg i (by omega)
     rintro (_|i) hi
-    · change x = g 0 ∨ G x (g 0)
-      rwa [h₀]
-    exact hg i (by omega)
+    · exact hx
+    exact hs i (by omega)
+
+theorem Near.trace (p : Near G S x y k) : ∃ f, Trace G f k ∧ f 0 = x ∧ f k = y := by
+  obtain ⟨f,hf,h₀,hk,_⟩ := p.traceIn
+  exact ⟨f,hf,h₀,hk⟩
 
 theorem Trace.segment {f : ℕ → V} (p : Trace G f k) (hs : ∀ i ≤ k, f i ∈ S)
     {i j : ℕ} (h : i ≤ j) (hj : j ≤ k) : Near G S (f i) (f j) (j-i) := by

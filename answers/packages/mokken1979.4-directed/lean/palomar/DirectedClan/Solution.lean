@@ -1,6 +1,6 @@
 module
 
-public import DirectedClan.Lower
+public import DirectedClan.Order
 
 public section
 open Finset
@@ -8,6 +8,17 @@ open DirectedClan
 open scoped Classical
 
 namespace DirectedClanChallenge
+
+theorem ordinary {V : Type} {G : V → V → Prop} {S : Set V} {n : ℕ}
+    (hn : 0 < n) (hs : S.Nonempty) :
+    (Clan G S n n ↔ Clique G S n ∧ Inside G S n) ∧
+    (Clan G S n n ↔ Clique G S n ∧ Club G S n) := by
+  exact DirectedClan.ordinary hn hs
+
+theorem minimum {V : Type} {G : V → V → Prop} {S : Set V} {m n a D : ℕ}
+    (h : Profile G S m n a D) :
+    ∃ f : Core D → V, Function.Injective f ∧ ∀ i, f i ∈ S := by
+  exact DirectedClan.minimum h
 
 theorem ceiling {V : Type} {G : V → V → Prop} {S : Set V} {m n a D : ℕ}
     (h : Profile G S m n a D) : Admissible m n a D := by
