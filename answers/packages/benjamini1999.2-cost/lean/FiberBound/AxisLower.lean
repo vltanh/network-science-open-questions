@@ -31,7 +31,7 @@ end Layer
 
 open Layer
 
-theorem packingLower (A : Finset ℕ) (h₀ : 0 ∈ A) (_h₁ : 1 ∈ A)
+theorem packingLower (A : Finset ℕ) (h₀ : 0 ∈ A)
     (T : Set ℤ) (hp : packing A T) (P : ℕ) (hP : 0 < P) (ht : repeats T P)
     (n : ℕ) (hn : 0 < n) :
     ∃ b ∈ Virtual.periodic (adjacent A) frame,

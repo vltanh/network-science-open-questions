@@ -86,7 +86,7 @@ def degree (C : Cells) (v : Point) := induced (adjacent Triple.A₀) (C v) v
 
 lemma degree_local : localValue degree := by
   intro C D x h v
-  have he := (axisGraph Triple.A₀ (by simp [Triple.A₀]) (by simp [Triple.A₀])).1.1
+  have he := (axisGraph Triple.A₀ (by simp [Triple.A₀]) (by decide)).1.1
   rw [degree,h,←frame_shift,induced_map _ (he.move_iff _)]
   rfl
 

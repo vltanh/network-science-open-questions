@@ -76,9 +76,9 @@ theorem rankTwo :
     cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧ ¬ tiles A ∧
     IsGLB (boundaryRatios frame (jumps A)) 12 ∧ IsLUB (finiteScores (adjacent A)) 6 ∧
     ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
-      5 ≤ (b:ℝ) ∧ (b:ℝ) ≤ 81/14 ∧ (b:ℝ) < 6 := by
+      5 ≤ (b:ℝ) ∧ (b:ℝ) ≤ 57/10 ∧ (b:ℝ) < 6 := by
   have h₀ : 0 ∈ A₀ := by simp [A₀]
-  have h₁ : 1 ∈ A₀ := by simp [A₀]
+  have h₁ : A₀.gcd id = 1 := by decide
   have hc : A₀.card = 3 := by simp [A₀]
   have hg := axisGraph A₀ h₀ h₁
   obtain ⟨b,hb,hp,hf,_⟩ := tilingCriterion A₀ h₀ h₁
@@ -90,7 +90,7 @@ theorem rankTwo :
     exact h
   · norm_num [hc] at hf
     exact hf
-  have hl := atPeriodic h₀ h₁ hp pack 4 (by decide) periodic
+  have hl := atPeriodic h₀ hp pack 4 (by decide) periodic
   have hu := atSup h₀ h₁ hb 4 (by decide) ((((4:ℕ):ℝ)-1)/4)
     (fun T ht => misses (gap ht))
   rw [density] at hl

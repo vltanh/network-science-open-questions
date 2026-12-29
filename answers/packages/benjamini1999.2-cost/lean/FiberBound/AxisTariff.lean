@@ -70,7 +70,7 @@ open Triple
 theorem chargeUpper :
     let A : Finset ℕ := {0,1,3}
     ∀ b ∈ bondScores (adjacent A) frame (jumps A), b ≤ 104/19 := by
-  obtain ⟨b,hb,hp,_⟩ := tilingCriterion A₀ (by simp [A₀]) (by simp [A₀])
+  obtain ⟨b,hb,hp,_⟩ := tilingCriterion A₀ (by simp [A₀]) (by decide)
   exact fun _ hz => (hb.1 hz).trans (hp.2 fun _ hm => Tariff.list_bound hm)
 
 end Axis

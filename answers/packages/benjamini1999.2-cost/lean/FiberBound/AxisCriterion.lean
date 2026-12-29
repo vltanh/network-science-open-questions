@@ -17,25 +17,25 @@ namespace Axis
 
 variable {A : Finset ℕ} {b : ℝ}
 
-lemma atSup (h₀ : 0 ∈ A) (h₁ : 1 ∈ A)
+lemma atSup (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
     (hb : IsLUB (bondScores (adjacent A) frame (jumps A)) b)
     (L : ℕ) (hL : 0 < L) (ρ : ℝ) (hr : ∀ T, packing A T → covered A T L ≤ ρ) :
-    2*(A.card:ℝ)*(1-ρ) ≤ (3*(A.card:ℝ)-2)*(2*(A.card:ℝ)-b) := by
+    2*(A.card:ℝ)*(1-ρ) ≤ (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)-b) := by
   have h : (1:ℝ) ≤ A.card := by exact_mod_cast card_pos.mpr (show A.Nonempty from ⟨0,h₀⟩)
-  have hh : 0 < 3*(A.card:ℝ)-2 := by linarith
-  rw [mul_comm (3*(A.card:ℝ)-2),←div_le_iff₀ hh,le_sub_comm]
+  have hh : 0 < 2*(A.card:ℝ)-1 := by linarith
+  rw [mul_comm (2*(A.card:ℝ)-1),←div_le_iff₀ hh,le_sub_comm]
   apply hb.2
   intro z hz
-  rw [le_sub_comm,div_le_iff₀ hh,mul_comm _ (3*(A.card:ℝ)-2)]
+  rw [le_sub_comm,div_le_iff₀ hh,mul_comm _ (2*(A.card:ℝ)-1)]
   exact packingUpper A h₀ h₁ L hL ρ hr z hz
 
-lemma atPeriodic (h₀ : 0 ∈ A) (h₁ : 1 ∈ A)
+lemma atPeriodic (h₀ : 0 ∈ A)
     (hb : IsLUB (Virtual.periodic (adjacent A) frame) b)
     {T : Set ℤ} (hp : packing A T) (P : ℕ) (hP : 0 < P) (ht : repeats T P) :
     2+(2*(A.card:ℝ)-2)*covered A T P ≤ b := by
   apply Rows.to_limit
   intro n hn
-  obtain ⟨z,hz,hl⟩ := packingLower A h₀ h₁ _ hp P hP ht n hn
+  obtain ⟨z,hz,hl⟩ := packingLower A h₀ _ hp P hP ht n hn
   exact hl.trans (hb.1 hz)
 
 lemma misses {T : Set ℤ} {L : ℕ} (h : ¬ ∀ i ∈ range L, hit A T i) :
@@ -51,7 +51,7 @@ lemma misses {T : Set ℤ} {L : ℕ} (h : ¬ ∀ i ∈ range L, hit A T i) :
   rw [le_sub_iff_add_le]
   exact_mod_cast hc
 
-theorem tilingCriterion (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A) :
+theorem tilingCriterion (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
       IsLUB (Virtual.periodic (adjacent A) frame) (b:ℝ) ∧
       IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧
@@ -82,7 +82,7 @@ theorem tilingCriterion (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A) :
   obtain ⟨T,P,hm,hall,hP,_,hr⟩ := (tilePeriod A).mp ht'
   have hc : covered A T P = 1 := by
     rw [covered,filter_true_of_mem (fun _ _ => hall _),card_range,div_self (by positivity)]
-  have h := atPeriodic h₀ h₁ hp hm P hP hr
+  have h := atPeriodic h₀ hp hm P hP hr
   rw [hc] at h
   exact le_antisymm hu (by linarith)
 

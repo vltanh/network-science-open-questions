@@ -18,18 +18,18 @@ namespace Selection
 open MeasureTheory
 
 def difference (A : Finset ℕ) (K : Finset Point) (v : Point) :=
-  (2*(A.card:ℝ))*credit A K v - (3*(A.card:ℝ)-2)*induced (adjacent A) K v
+  (2*(A.card:ℝ))*credit A K v - (2*(A.card:ℝ)-1)*induced (adjacent A) K v
 
 lemma difference_bound {A : Finset ℕ} (h₀ : 0 ∈ A) {K : Finset Point} (hK : K.Nonempty) :
-    2*(A.card:ℝ) - (3*(A.card:ℝ)-2)*(2*(A.card:ℝ)) ≤ meanCell (difference A) K := by
+    2*(A.card:ℝ) - (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)) ≤ meanCell (difference A) K := by
   rw [meanCell,le_div_iff₀ (show (0:ℝ) < K.card by exact_mod_cast card_pos.mpr hK)]
   simp only [difference,sum_sub_distrib,←mul_sum,total_credit,pick]
   linarith [Capacity.score A h₀ K (Virtual.Label.pin K)]
 
-lemma comparison (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A)
+lemma comparison (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
     (L : ℕ) (hL : 0 < L) (ρ : ℝ) (hr : ∀ T, packing A T → covered A T L ≤ ρ) :
     ∀ b ∈ lawScores (adjacent A) frame,
-      2*(A.card:ℝ)*(1-ρ) ≤ (3*(A.card:ℝ)-2)*(2*(A.card:ℝ)-b) := by
+      2*(A.card:ℝ)*(1-ρ) ≤ (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)-b) := by
   rintro _ ⟨Ω,m,μ,C,hμ,hc,ho,ht,rfl⟩
   have he := (axisGraph A h₀ h₁).1.1
   let _ : Countable Words := Virtual.Tree.countable
@@ -44,7 +44,7 @@ lemma comparison (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A)
     rw [difference,shifted_credit h₀,←frame_shift,induced_map _ (he.move_iff _)]
     rfl
   have hb : ∀ K v, v ∈ K → ‖difference A K v‖ ≤
-      ‖2*(A.card:ℝ)‖*1 + ‖3*(A.card:ℝ)-2‖*(jumps A).card := by
+      ‖2*(A.card:ℝ)‖*1 + ‖2*(A.card:ℝ)-1‖*(jumps A).card := by
     intro K v _
     unfold difference
     apply (norm_sub_le _ _).trans
@@ -53,7 +53,7 @@ lemma comparison (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A)
       (mul_le_mul_of_nonneg_left (he.bound _ _) (norm_nonneg _))
   have heq := average_fiber hc hro hs (difference A) hshift _ hb
   rw [Fintype.sum_unique,Fintype.sum_unique] at heq
-  have hm : 2*(A.card:ℝ) - (3*(A.card:ℝ)-2)*(2*(A.card:ℝ)) ≤
+  have hm : 2*(A.card:ℝ) - (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)) ≤
       ∫ ω, difference A (C ω (1,())) (1,()) ∂μ := by
     rw [heq]
     have hs' := integral_mono (integrable_const (μ := μ) _)
@@ -76,10 +76,10 @@ lemma comparison (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A)
 end Selection
 
 /-- A density bound on every packing controls the invariant score. -/
-theorem packingUpper (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A)
+theorem packingUpper (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
     (L : ℕ) (hL : 0 < L) (ρ : ℝ) (hr : ∀ T, packing A T → covered A T L ≤ ρ) :
     ∀ b ∈ bondScores (adjacent A) frame (jumps A),
-      2*(A.card:ℝ)*(1-ρ) ≤ (3*(A.card:ℝ)-2)*(2*(A.card:ℝ)-b) := by
+      2*(A.card:ℝ)*(1-ρ) ≤ (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)-b) := by
   let _ : Countable Words := Virtual.Tree.countable
   intro b hb
   obtain ⟨z,hz,hb'⟩ := (completion _ _ _ (axisGraph A h₀ h₁).1.1).2 b hb

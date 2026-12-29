@@ -53,16 +53,14 @@ lemma second_sum (A : Finset ℕ) (K : Finset Point) (r : Words) :
       ←sum_add_distrib,←sum_add_distrib,←sum_add_distrib,←sum_add_distrib]
   exact sum_le_sum fun e _ => second (slots_le A K e.1) (slots_le A K (turn e).1)
 
-lemma double_le (A : Finset ℕ) (K : Finset Point) (r : Words) :
-    (double A K r).card ≤ (incoming A K r).card :=
-  card_le_card fun _ h => mem_filter.mpr
-    ⟨(mem_filter.mp h).1,(mem_filter.mp h).2.1⟩
-
 lemma upper (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) (r : Words) :
     edgeCount A K r ≤ A.card * K.card := by
   have hs : observed A K r + (loose A K r).card ≤ K.card := space h₀ _ _
   have h₁ := first_sum A K r
-  have h₂ := Nat.mul_le_mul_left A.card (double_le A K r)
+  have hd : (double A K r).card ≤ (incoming A K r).card :=
+    card_le_card fun _ h => mem_filter.mpr
+      ⟨(mem_filter.mp h).1,(mem_filter.mp h).2.1⟩
+  have h₂ := Nat.mul_le_mul_left A.card hd
   have h₃ := Nat.mul_le_mul_left A.card
     (show observed A K r ≤ K.card from le_trans (Nat.le_add_right _ _) hs)
   omega
@@ -70,23 +68,21 @@ lemma upper (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) (r : Words) :
 lemma estimate {k E M S J R T F B : ℝ} (hk : 1 ≤ k)
     (h₁ : E + k*J ≤ k*S + k*T) (h₂ : E + S + R ≤ k*S + k*R + T)
     (h₃ : S+B ≤ M) (h₄ : J+R ≤ 2*F)
-    (h₅ : B+J = F) (h₆ : T ≤ J) (hb : 0 ≤ B) :
-    2*k*(M-k*T) ≤ (3*k-2)*(2*k*M-2*E) := by
+    (h₅ : B+J = F) :
+    2*k*(M-k*T) ≤ (2*k-1)*(2*k*M-2*E) := by
   have hD : k*(F-T) ≤ k*M-E := by
     rw [←h₅]
     nlinarith [mul_le_mul_of_nonneg_left h₃ (by linarith : 0 ≤ k)]
-  have he : E ≤ (k-1)*M + 2*(k-1)*(F-T) + k*T := by
-    have hs : S ≤ M := by linarith
-    have hr : R ≤ 2*F-T := by linarith
-    have h : 0 ≤ k-1 := by linarith
-    linarith [mul_le_mul_of_nonneg_left hs h,mul_le_mul_of_nonneg_left hr h]
+  have he : E ≤ (k-1)*(M+F)+T := by
+    have hr : S+R ≤ M+F := by linarith
+    linarith [mul_le_mul_of_nonneg_left hr (by linarith : 0 ≤ k-1)]
   have h₇ := mul_le_mul_of_nonneg_left he (by linarith : 0 ≤ k)
   have h₈ := mul_le_mul_of_nonneg_left hD (by linarith : 0 ≤ k-1)
   linarith
 
 lemma score (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) (r : Words) :
     2*(A.card:ℝ)*(K.card - (A.card:ℝ)*(chosen A K r).card) ≤
-      (3*(A.card:ℝ)-2)*(2*(A.card:ℝ)*K.card - ∑ v ∈ K, induced (adjacent A) K v) := by
+      (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)*K.card - ∑ v ∈ K, induced (adjacent A) K v) := by
   rw [total_edges A K r, chosen_card]
   apply estimate (S := (observed A K r:ℝ)) (J := (incoming A K r).card)
     (R := (outgoing A K r).card) (F := (full A K).card) (B := (loose A K r).card)
@@ -96,8 +92,6 @@ lemma score (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) (r : Words) :
   · exact_mod_cast space h₀ K r
   · exact_mod_cast endpoints h₀ K r
   · exact_mod_cast start_count A K r
-  · exact_mod_cast double_le A K r
-  · positivity
 
 end Capacity
 
@@ -105,7 +99,7 @@ end Capacity
 theorem gateEstimate (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) :
     ∃ Q : Finset Words, fits A K Q ∧
       2*(A.card:ℝ)*(K.card - (A.card:ℝ)*Q.card) ≤
-        (3*(A.card:ℝ)-2)*(2*(A.card:ℝ)*K.card - ∑ v ∈ K, induced (adjacent A) K v) := by
+        (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)*K.card - ∑ v ∈ K, induced (adjacent A) K v) := by
   exact ⟨chosen A K 1,fits_chosen A K 1,Capacity.score A h₀ K 1⟩
 
 end Axis

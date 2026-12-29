@@ -26,15 +26,30 @@ lemma jumps_inv {x : Words} (hx : x ∈ jumps A) : x⁻¹ ∈ jumps A := by
   rw [jump_inv]
   exact jump_mem hj hi _
 
-lemma generate (h₀ : 0 ∈ A) (h₁ : 1 ∈ A) :
+lemma gcd_mem (B : Subgroup Words) (S : Finset ℕ)
+    (hm : ∀ i ∈ S, horiz^i ∈ B) : horiz^(S.gcd id) ∈ B := by
+  induction S using Finset.induction_on with
+  | empty => simp
+  | @insert i T _ ih =>
+    have hi := hm i (mem_insert_self _ _)
+    have ht := ih (fun j hj => hm j (mem_insert_of_mem hj))
+    rw [gcd_insert]
+    change horiz^(Nat.gcd i (T.gcd id)) ∈ B
+    rw [←zpow_natCast,Nat.gcd_eq_gcd_ab,zpow_add,zpow_mul,zpow_mul,zpow_natCast,zpow_natCast]
+    exact B.mul_mem (B.zpow_mem hi _) (B.zpow_mem ht _)
+
+lemma generate (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     Subgroup.closure (jumps A : Set Words) = ⊤ := by
   let B := Subgroup.closure (jumps A : Set Words)
   have hb : vert true ∈ B := by
     have h : jump 0 0 true ∈ B := Subgroup.subset_closure (jump_mem h₀ h₀ _)
     simpa [jump] using h
   have ha : horiz ∈ B := by
-    have h : jump 0 1 true ∈ B := Subgroup.subset_closure (jump_mem h₀ h₁ _)
-    simpa [jump,-vert_inv] using B.mul_mem h (B.inv_mem hb)
+    have h : ∀ j ∈ A, horiz^j ∈ B := by
+      intro j hj
+      have hm : jump 0 j true ∈ B := Subgroup.subset_closure (jump_mem h₀ hj _)
+      simpa [jump,-vert_inv] using B.mul_mem hm (B.inv_mem hb)
+    simpa [h₁] using gcd_mem B A h
   apply top_unique
   rw [← FreeGroup.closure_range_of Bool]
   apply (Subgroup.closure_le _).mpr
@@ -58,7 +73,7 @@ lemma frame_shift (x : Words) : move frame x⁻¹ = shift x := by
     simp
 
 /-- Distinct signed jumps give the indicated generating set in the free group. -/
-theorem axisGraph (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : 1 ∈ A) :
+theorem axisGraph (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     Virtual.treeChart (adjacent A) frame (jumps A) ∧
     (jumps A).card = 2*A.card^2 := by
   refine ⟨⟨⟨?_, fun _ => jumps_inv, generate h₀ h₁,?_⟩,fun x => ⟨_,frame_shift x⟩⟩,jump_count A⟩
