@@ -1,0 +1,75 @@
+import EdgeOrders.Defs
+import RankTilt.Defs
+
+set_option autoImplicit false
+open Finset EdgeOrders RankTilt
+open scoped Classical
+noncomputable section
+
+namespace RegularOrders
+
+variable {V : Type} [LinearOrder V] [Fintype V]
+
+def z (m d t : ℕ) : ℝ := deficitMean m d t / pairCount t
+
+def pairFloor (m d n : ℕ) : ℝ :=
+  (d.factorial : ℝ)^n / pairings m * Real.exp
+    ((∑ t ∈ Ioc 0 m, -Real.log (1-z m d t)) + pairCorrection m (d-1))
+
+theorem individualFloor (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hs : d^2 ≤ G.card) (hc : pairRegime G.card (2*(d-1)) (((d-1:ℕ):ℝ)/G.card)) :
+    pairFloor G.card d (Fintype.card V) ≤ finish G G := by sorry
+
+theorem lawFromPairs (T : Finset (Finset (V × V))) (m d : ℕ)
+    (he : Fintype.card V * d = 2*m) (hm : 0 < m) (hd : 2 ≤ d)
+    (hs : 200*((d:ℝ)-1)^2 * harmonicTail m 0 ≤ m) (ht : T.Nonempty)
+    (h : ∀ G ∈ T, simple G ∧ regular G d)
+    (B : Finset (Finset (V × V))) (hb : B ⊆ T) :
+    let c := (T.card : ℝ) * pairFloor m d (Fintype.card V)
+    c ≤ ∑ G ∈ T, finish G G ∧
+    |(∑ G ∈ B, finish G G) / (∑ G ∈ T, finish G G) - B.card / (T.card : ℝ)| ≤ 1-c := by sorry
+
+open Filter Topology
+
+/-- All labelled simple regular graphs on the fixed vertex set. -/
+def targets (n d : ℕ) : Finset (Finset (Fin n × Fin n)) :=
+  univ.filter (fun G => simple G ∧ regular G d)
+
+/-- Success probability in a single run. -/
+def successMass (n d : ℕ) : ℝ := ∑ G ∈ targets n d, finish G G
+
+/-- Largest absolute error over all events after restarting until success. -/
+def variation (n d : ℕ) : ℝ :=
+  (targets n d).powerset.sup' (powerset_nonempty _) fun B =>
+    |(∑ G ∈ B, finish G G) / successMass n d - B.card / ((targets n d).card : ℝ)|
+
+/-- The regular case of the enumeration formula of Liebenau and Wormald. -/
+def regularEnumeration (n d m : ℕ → ℕ) : Prop :=
+  Tendsto (fun k => ((targets (n k) (d k)).card : ℝ) / regularCount (n k) (d k) (m k))
+    atTop (𝓝 1)
+
+theorem finiteBulk (n d m : ℕ) (hd : 1 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m)
+    (hr : 200*((d:ℝ)-1)^2 * harmonicTail m 0 ≤ m) (ht : (targets n d).Nonempty) :
+    let r := Real.exp (-bulkError n d m)
+    let c := (targets n d).card / regularCount n d m * r
+    (∀ G ∈ targets n d, r ≤ regularCount n d m * finish G G) ∧
+      c ≤ successMass n d ∧ variation n d ≤ 1-c := by sorry
+
+theorem bulkThroughScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k)
+    (C : ℝ) (hs : ∀ᶠ k in atTop, (d k:ℝ)^3/(n k:ℝ)^2 ≤ C)
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ k in atTop,
+      let c := Real.exp (-(1000000000000000000*(1+C)*((d k:ℝ)^3/(n k:ℝ)^2)+ε))
+      let T := targets (n k) (d k)
+      (∀ G ∈ T, c ≤ T.card * finish G G) ∧
+        c ≤ successMass (n k) (d k) ∧ variation (n k) (d k) ≤ 1-c := by sorry
+
+theorem totalVariation (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k)
+    (hs : Tendsto (fun k => (d k:ℝ)^3/(n k:ℝ)^2) atTop (𝓝 0))
+    (hw : regularEnumeration n d m) :
+    Tendsto (fun k => successMass (n k) (d k)) atTop (𝓝 1) ∧
+      Tendsto (fun k => variation (n k) (d k)) atTop (𝓝 0) := by sorry
+
+end RegularOrders
