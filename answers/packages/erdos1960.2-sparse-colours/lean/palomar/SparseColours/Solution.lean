@@ -1,7 +1,7 @@
 module
 
 public import SparseColours.Predict
-public import SparseColours.ChromaticLimit
+public import SparseColours.RelativeMass
 
 public section
 
@@ -479,5 +479,35 @@ theorem critical_mixture (q : ℕ) [NeZero q] (hq : 3 ≤ q) {u : ℝ}
 theorem floor_chromatic (q : ℕ) [NeZero q] (hq : 3 ≤ q) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, c ≤ chromaticProb n ⌊threshold q 0 * n⌋₊ (q+1) := by
   exact SparseColours.Occ.floor_chromatic q hq
+
+theorem sensitivity (Γ : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, m < Γ*n →
+      ∀ F : Multiset (Pair (Fin n)) → ℝ, ignoresLeaves F →
+      let X := fun ω : Fresh (Fin n) m => F (edgeBag ω)
+      let Y := fun ω : Fresh (Fin n) (m+1) => F (edgeBag ω)
+      n * (avg X - avg Y)^2 ≤ C * (variance X + variance Y) := by
+  exact SparseColours.Occ.sensitivity Γ
+
+theorem hellinger (Γ : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, m < Γ*n →
+      ∀ {A : Type} [Fintype A] (F : Multiset (Pair (Fin n)) → A), ignoresLeaves F →
+      n * ∑ a : A, (Real.sqrt (statLaw m F a) - Real.sqrt (statLaw (m+1) F a))^2 ≤ C := by
+  exact SparseColours.Occ.hellinger Γ
+
+theorem relative_mass (Γ : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, m < Γ*n →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r : ℕ,
+      let p := failureProb (Fin n) q r m
+      let p' := failureProb (Fin n) q r (m+1)
+      n * (p' - p)^2 ≤ C * min p' (1-p) := by
+  exact SparseColours.Occ.relative_mass Γ
+
+theorem late_mass (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ c C δ : ℝ, 0 < c ∧ 0 < C ∧ 0 < δ ∧ ∀ᶠ n : ℕ in atTop, ∀ r : ℕ, r ≤ R*n →
+      ∀ m : ℕ, meanAt q n r ≤ m → (m:ℝ) - meanAt q n r ≤ δ*n →
+      let p := failureProb (Fin n) q r (m+1) - failureProb (Fin n) q r m
+      let z := ((m:ℝ) - meanAt q n r)^2/n
+      c * Real.exp (-C*z) ≤ Real.sqrt n * p ∧ Real.sqrt n * p ≤ C * Real.exp (-c*z) := by
+  exact SparseColours.Occ.late_mass q hq R
 
 end SparseColoursChallenge

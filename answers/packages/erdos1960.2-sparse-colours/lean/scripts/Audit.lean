@@ -24,6 +24,7 @@ import all SparseColours.Colours
 import all SparseColours.CompactLaw
 import all SparseColours.Continuation
 import all SparseColours.CopyPairs
+import all SparseColours.Correlation
 import all SparseColours.CriticalDefs
 import all SparseColours.Cross
 import all SparseColours.CrossLaw
@@ -46,6 +47,7 @@ import all SparseColours.Fresh
 import all SparseColours.GaussianCost
 import all SparseColours.Graph
 import all SparseColours.Greedy
+import all SparseColours.Hellinger
 import all SparseColours.Herbst
 import all SparseColours.Hitting
 import all SparseColours.Identify
@@ -95,11 +97,13 @@ import all SparseColours.Ranks
 import all SparseColours.RateLimit
 import all SparseColours.Reach
 import all SparseColours.Relations
+import all SparseColours.RelativeMass
 import all SparseColours.Reserve
 import all SparseColours.RestartDefs
 import all SparseColours.ReverseWeight
 import all SparseColours.RootPairs
 import all SparseColours.Selection
+import all SparseColours.Sensitivity
 import all SparseColours.Setup
 import all SparseColours.SharedEdges
 import all SparseColours.SimpleTest
@@ -107,6 +111,7 @@ import all SparseColours.Slices
 import all SparseColours.SplitRate
 import all SparseColours.StagePair
 import all SparseColours.StageSquare
+import all SparseColours.StatisticDefs
 import all SparseColours.Summation
 import all SparseColours.Tail
 import all SparseColours.Tests
@@ -183,7 +188,11 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.typical,
     `SparseColoursChallenge.critical_choices,
     `SparseColoursChallenge.critical_mixture,
-    `SparseColoursChallenge.floor_chromatic]
+    `SparseColoursChallenge.floor_chromatic,
+    `SparseColoursChallenge.sensitivity,
+    `SparseColoursChallenge.hellinger,
+    `SparseColoursChallenge.relative_mass,
+    `SparseColoursChallenge.late_mass]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
