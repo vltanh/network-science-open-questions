@@ -1,0 +1,278 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb,microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tp}{\textsc{3-Partition}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\tagset}{\{0,1,2,-3\}}
+\title[Linear targets for 3-Partition]{Linear targets for 3-Partition\\with distinct integers}
+\subjclass[2020]{Primary 68Q17, Secondary 05A17, 68R05}
+\keywords{3-Partition, NP-completeness, parsimonious reduction}
+\date{}
+\begin{document}
+\begin{abstract}
+Dyer and Frieze asked whether \tp\ remains NP-hard with target
+at most $m^{2+\varepsilon}$ for $m$ triples. Even with distinct
+integers strictly between one quarter and one half of the target,
+the problem is NP-complete for target exactly $84m$. The reduction
+preserves the solution set. Although padding creates many admissible
+triples, a sum of squares forces every partition to use the prescribed
+ones. With repetitions the target can instead be $m^{1/d}$ for any
+fixed positive integer $d$.
+\end{abstract}
+\maketitle
+\raggedbottom
+
+\section{The target as a function of the number of triples}
+
+The input consists of $3m$ indexed nonnegative integers of total
+$mB'$. A solution partitions the indices into triples of sum $B'$.
+Both the blocks and their contents are unordered. Dyer and Frieze
+\cite[Section~6, p.~484]{DF} ask about worst-case hardness at
+$B'\le m^{2+\varepsilon}$ for every $\varepsilon>0$. Their question
+arises from the range in which a random input is easy to solve.
+The reductions here concern worst-case inputs.
+
+\medskip
+\noindent\textbf{Result.}
+\emph{For $B'=84m$ and distinct integers in $(B'/4,B'/2)$,
+the decision problem is NP-complete, counting solutions is
+$\#\mathrm P$-complete, and the search problem is ASP-complete.
+With repetitions permitted and the same strict interval, decision
+is NP-complete under $m=(B')^d$ for each fixed integer $d\ge1$.}
+
+Here ASP refers to the another solution problem, with reductions
+giving efficiently computable bijections of solution sets. The
+order of the target in the distinct case is best possible.
+Indeed the mean of $3m$ distinct integers strictly above $B'/4$
+exceeds $B'/4+(3m-1)/2$. The mean must equal $B'/3$,
+so $B'>18m-6$.
+
+\section{The padding}
+
+Let $a_x$ for $x\in I$ be the source values, with target $B$.
+All parameters and values in this section are integers, and all
+sets are finite. Take an auxiliary set $D$, coordinates
+$z_i$ for $i\in D$, and a scale $T$. Retain each original index
+and add indices $A_i,C_i,E_i$ for each $i\in D$. The output target
+is $3T$. The table gives the value $v$ and an auxiliary charge $f$.
+\[
+\begin{array}{c|rc}
+ \text{index}&v& f\\ \hline
+ x   & T+7(3a_x-B) & 0\\
+ A_i & T+7z_i+1    & z_i^2\\
+ C_i & T+7z_i+2    & z_i^2\\
+ E_i & T-14z_i-3   & -2z_i^2
+\end{array}
+\]
+A solution can be specified by the relation $R$ of belonging to
+the same block. Equivalently, each row $R(u)$ is a target triple
+containing $u$, and $w\in R(u)$ implies $R(w)=R(u)$. These
+requirements imply that intersecting rows are identical.
+
+\begin{lemma}\label{lem:zero}
+Suppose a charge on the indices sums to zero and is nonnegative in
+total on each target triple. In any solution each row has charge zero.
+\end{lemma}
+\begin{proof}
+Summing the charges of the rows counts each index exactly three times.
+The resulting sum is zero and each term is nonnegative.
+\end{proof}
+
+The residues of $v-T$ come from $\tagset$. The only multisets of
+three of these residues summing to zero modulo $7$ are
+$\{0,0,0\}$ and $\{1,2,-3\}$. Indeed, with no negative term the
+sum is between zero and six. One negative term requires the other
+two to sum to three, while two or three negative terms give no
+multiple of seven.
+
+\begin{lemma}\label{lem:charge}
+Every triple of output indices of value sum $3T$ has nonnegative
+total charge.
+\end{lemma}
+\begin{proof}
+An original triple has zero charge. In the other case write
+the triple as $A_i,C_j,E_k$. Then $z_i+z_j=2z_k$, whence
+\[
+ z_i^2+z_j^2-2z_k^2=\tfrac12(z_i-z_j)^2.
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:aligned}
+Suppose $i\mapsto z_i$ is injective. A triple containing $A_i$,
+with value sum $3T$ and zero charge, contains $C_i$ and $E_i$.
+\end{lemma}
+\begin{proof}
+The other indices are $C_j,E_k$ in some order.
+The equations $z_i+z_j=2z_k$ and $z_i^2+z_j^2=2z_k^2$ give
+$(z_i-z_j)^2=0$, hence $z_i=z_j=z_k$. Apply injectivity.
+\end{proof}
+
+\begin{lemma}\label{lem:restriction}
+Every output solution restricts to an input solution. No original
+index shares a block with a padding index.
+\end{lemma}
+\begin{proof}
+By the residue calculation any triple meeting $I$ lies in $I$.
+Its sum is $3T+21(a_x+a_y+a_w-B)$, which equals $3T$ exactly
+when $a_x+a_y+a_w=B$.
+\end{proof}
+
+\begin{lemma}\label{lem:extension}
+Adjoining the blocks $\{A_i,C_i,E_i\}$ to an input solution
+gives an output solution.
+\end{lemma}
+\begin{proof}
+Each input block has output sum $3T$ by substitution. Each
+adjoined block has sum $3T$ since both its coordinates and its
+residue shifts cancel with their indicated coefficients. These
+blocks partition the added indices.
+\end{proof}
+
+\begin{theorem}\label{thm:bijection}
+For injective coordinates, adjoining these blocks is a bijection
+from input solutions to output solutions.
+\end{theorem}
+\begin{proof}
+The extension of Lemma~\ref{lem:extension} and the restriction of
+Lemma~\ref{lem:restriction} compose to the identity on input
+solutions. In any output solution the total charge is zero by
+cancellation at each $i$. By Lemmas~\ref{lem:charge}
+and~\ref{lem:zero} each block has zero charge.
+Lemma~\ref{lem:aligned} therefore prescribes the block of every
+$A_i$. This accounts for all padding indices, so restriction
+followed by extension recovers the output solution.
+\end{proof}
+
+\section{Choice of parameters}
+
+\begin{lemma}\label{lem:total}
+If $|I|=3r$, $\sum_{x\in I}a_x=rB$ and $|D|=p$, there are
+$3(r+p)$ output indices with value sum $(r+p)3T$.
+\end{lemma}
+\begin{proof}
+The summands $7(3a_x-B)$ sum to zero. Each $i\in D$ adds
+three indices of total value $3T$.
+\end{proof}
+
+\begin{lemma}\label{lem:linear}
+Let $r\ge1$, $p\ge2B$ and let the $a_x$ be distinct in $[0,B]$.
+Set $m=r+p$ and take
+\[
+  T=28m,\qquad D=\{0,\ldots,p-1\},\qquad
+  z_i=i-\lfloor p/2\rfloor.
+\]
+The coordinates are injective. All output values are distinct
+and belong to $(21m,42m)$.
+\end{lemma}
+\begin{proof}
+The coordinates are distinct with $|z_i|\le p/2$.
+Distinct residues separate the rows of the table, and the value
+map within each row is injective. The original deviations from
+$T$ are between $-7B$ and $14B$. All deviations have absolute
+value at most $7p+3<7m$.
+\end{proof}
+
+\begin{theorem}\label{thm:repetition}
+Let $r\ge1$, $B\ge0$ and $0\le 2a_x\le B$.
+For $T=28(r+B)$ and all $z_i=0$, the output values lie in
+$(21(r+B),42(r+B))$ for every choice of $D$. The output has a
+solution of target $84(r+B)$ if and only if the input has a
+solution of target $B$.
+\end{theorem}
+\begin{proof}
+The original deviations are in $[-7B,7B/2]$, and each padding
+deviation has absolute value at most three. The equivalence follows
+from Lemmas~\ref{lem:restriction} and~\ref{lem:extension}.
+\end{proof}
+
+\section{Complexity consequences}
+
+\noindent\textit{Source problem.}
+Use Numerical 3-Dimensional Matching with Distinct Integers,
+strongly ASP-complete by \cite[Problem~2 and Theorem~3]{DHL}.
+The theorem gives a chain of parsimonious reductions from
+\textsc{3-Sat}. Write $t$ for the required sum and $r\ge1$ for
+the common size of the three classes. All numbers are positive
+and have total $rt$. We may assume that $t$ is integral and
+every number is less than $t$. Failing either check gives an
+instance with no solution, for which one may use the fixed source
+list $26,27,28,38,40,41$ with $B=100$ and $r=2$ below. Indeed,
+a triple with at most one entry above $30$ sums to at most $96$,
+and one with at least two sums to at least $104$.
+
+For a valid instance use the tags of \cite[proof of Theorem~3]{DHL}.
+Replace an entry $a$ by $8a+1$, $8a+2$ or $8a-3$ according
+to its class, and set $B=8t$. These distinct values lie in
+$[0,B]$ and have total $rB$. The only permitted tag sum modulo
+eight is attained by one of each class. Thus restriction to
+triples of sum $B$ retains precisely the numerical matchings.
+This step requires no interval restriction beyond $[0,B]$.
+
+\medskip
+\noindent\textit{Distinct values.}
+Take $p=2B+84$ and use Lemma~\ref{lem:linear}.
+By Lemma~\ref{lem:total} the output target is $B'=84m$
+with $m=r+p$. In particular $B'\le m^2$.
+Theorem~\ref{thm:bijection} gives maps in both directions by
+inserting and deleting prescribed blocks. They run in polynomial
+time, since the source uses unary integers. The output has
+$O(r+B)$ entries, each of magnitude $O(r+B)$.
+
+For membership in the corresponding classes, sort each block of
+indices and order the blocks by their least elements. Every solution
+has one such description and can be verified in polynomial time.
+The decision, counting and ASP conclusions follow by composition
+with the source reductions.
+
+\newpage
+\noindent\textit{Repetitions.}
+Starting with the same list in $[0,B]$, translate every value by
+$B$ and put $\widehat B=4B$. Each translated value is at most
+$\widehat B/2$, and this translation preserves solutions.
+Put $B'=84(r+\widehat B)$ and $p=(B')^d-r$.
+Use Theorem~\ref{thm:repetition} with $\widehat B$ in place of
+$B$ and $|D|=p$. Lemma~\ref{lem:total} gives $m=(B')^d$.
+The size remains polynomial for fixed $d$. Here each original
+solution has $(p!)^2$ extensions, since the indices of types
+$C$ and $E$ can be matched independently to those of type $A$.
+This proves the decision assertion.
+
+\medskip
+\noindent\textit{Local choices.}
+For instance, at coordinates $-1,0,1$ the item $E$ at zero
+can join the $A$ at $-1$ and the $C$ at $1$. This valid
+triple has charge two and cannot occur in a partition.
+For injective coordinates there is a second way to see the
+obstruction. The item $E_k$ of least remaining coordinate must
+use both other types at that same coordinate, since the average
+of their coordinates is the minimum. Delete the resulting block
+and repeat. This argument explains why the reduction can leave
+many locally admissible triples while preserving the number of
+solutions.
+
+\medskip
+\noindent\textit{Formal scope.}
+The Lean development proves the numbered statements, using
+integer-valued inputs and relations for partitions. The source
+hardness theorem, the encoding and running-time arguments, and
+the complexity classifications are outside the formalization.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{DF}
+M.~E. Dyer and A.~M. Frieze,
+\emph{The solution of some random NP-hard problems in polynomial expected time},
+J. Algorithms \textbf{10} (1989), 451--489.
+\href{https://doi.org/10.1016/0196-6774(89)90001-1}{doi:10.1016/0196-6774(89)90001-1}.
+
+\bibitem{DHL}
+MIT Hardness Group, E.~D. Demaine, H. Hall, and J. Li,
+\emph{Tetris with few piece types},
+12th International Conference on Fun with Algorithms,
+LIPIcs, Schloss Dagstuhl, 2024, Art.~24, 24:1--24:18.
+\href{https://doi.org/10.4230/LIPIcs.FUN.2024.24}{doi:10.4230/LIPIcs.FUN.2024.24}.
+\end{thebibliography}
+\end{document}
