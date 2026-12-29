@@ -24,7 +24,7 @@ theorem conditioned_nonneg (S : Finset Ω) (w : Ω → ℝ) (A : Ω → Prop)
   div_nonneg (mul_nonneg (hw x hx) (hit_nonneg _)) (eventMass_nonneg S w A hw)
 
 /-- A finite collection of independent good blocks with conditionally independent
-accepted bridges is a probability law. -/
+accepted bridges is a probability law. See `sec:blocks`. -/
 theorem blockLaw_total {B R : Type} (n : ℕ) (U : Finset B) (V : Finset R)
     (b : B → ℝ) (r : R → ℝ) (good : B → Prop) (accept : B → B → R → Prop)
     (hb : ∀ x ∈ U, 0 ≤ b x) (hr : ∀ y ∈ V, 0 ≤ r y)
@@ -150,7 +150,7 @@ theorem series_recursion (A : Finset M) (f : M → ℝ) (K : M → M → ℝ) (z
 
 end Ordered
 
-/-- Summing the transition weights over arbitrary increasing lists. -/
+/-- Summing the transition weights over arbitrary increasing lists. See `sec:contacts`. -/
 theorem rowSeries {M : Type} [LinearOrder M] (A : Finset M)
     (f : M → ℝ) (K : M → M → ℝ) (F L z : ℝ)
     (h : rowBound A f K F L) (hz : 0 ≤ z) (hc : z * L < 1) :
@@ -194,7 +194,7 @@ theorem rowSeries {M : Type} [LinearOrder M] (A : Finset M)
       (mul_le_mul_of_nonneg_left hf' hz) hd.le) _)
 
 /-- A finite-horizon estimate for the sample of blocks and bridges, uniform in
-the number of units when the row bounds are uniform. -/
+the number of units when the row bounds are uniform. See `thm:upper`. -/
 theorem blockMoment {B R E M : Type} [LinearOrder M] (n : ℕ)
     (U : Finset B) (V : Finset R) (b : B → ℝ) (r : R → ℝ)
     (good : B → Prop) (accept : B → B → R → Prop)
@@ -229,7 +229,7 @@ theorem blockMoment {B R E M : Type} [LinearOrder M] (n : ℕ)
       sum_le_sum fun J hJ => mul_le_mul_of_nonneg_left (hj J hJ) (pow_nonneg hz _)
     _ ≤ _ := rowSeries _ _ _ _ _ _ hrows hz hc
 
-/-- Cubic error allowance in the row test with x = 1/(D-1). -/
+/-- Cubic error allowance in the row test with x = 1/(D-1). See `eq:rows`. -/
 theorem rowContraction (x e p L : ℝ) (hx : 0 < x) (he : 0 ≤ e)
     (hp : x+e ≤ p) (hp' : p < 1) (hl : L ≤ x+x^2+e) : (p⁻¹-1)*L < 1 := by
   have hxp : x ≤ p := by linarith

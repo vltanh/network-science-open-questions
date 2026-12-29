@@ -53,7 +53,7 @@ theorem fans_cost (U : Finset V) (P : Finset V → Prop) (hp : colors U P)
       rcases hp.2.2 F hF with hm | hm <;>
         exact mul_le_mul_of_nonneg_right (by norm_num [hm]) (sq_nonneg _)
 
-/-- Upper bound after summing the squares over all connecting pairs. -/
+/-- Upper bound after summing the squares over all connecting pairs. See `eq:loss`. -/
 theorem starLoss {V : Type} (U : Finset V) (t : ℝ) (h : Finset V → ℝ)
     (hm : 3 ≤ #U) (ht : 0 < t) (ht' : t < 1) (P : Finset V → Prop) (hp : colors U P) :
     eventMass U.powerset (tilted U t h) P - eventMass U.powerset (atom U t) P ≤
@@ -66,7 +66,8 @@ theorem starLoss {V : Type} (U : Finset V) (t : ℝ) (h : Finset V → ℝ)
   linarith only [mul_le_mul_of_nonneg_left (fans_cost U P hp h)
     (show 0 ≤ t / (1-t) from by positivity)]
 
-/-- The exact constant-tilt identity with the number of double triples left explicit. -/
+/-- The exact constant-tilt identity with the number of double triples left explicit.
+See `eq:flat`. -/
 theorem constantDelta {V : Type} (U : Finset V) (t ε : ℝ)
     (hm : 3 ≤ #U) (ht : t < 1) (P : Finset V → Prop) (hp : colors U P) :
     let k := (↑(#U-2) : ℝ)
@@ -120,7 +121,8 @@ theorem links_bound (U : Finset V) (P : Finset V → Prop) (hp : colors U P)
         _ ≤ _ := add_le_add_left hg _
         _ = _ := by field_simp
 
-/-- A larger tilt on linked triples produces a first-order saving at those triples. -/
+/-- A larger tilt on linked triples produces a first-order saving at those triples.
+See `eq:saving`. -/
 theorem linkedDelta {V : Type} (U : Finset V) (t D ξ : ℝ) (hm : 3 ≤ #U)
     (hd : (#U : ℝ) ≤ D) (ht : 0 < t) (ht' : t < 1)
     (P : Finset V → Prop) (hp : colors U P)
@@ -159,7 +161,7 @@ theorem repair_identity (S : Finset Ω) (w : Ω → ℝ)
 
 /-- The repair inequality averaged over exteriors, given the weight bound
 on marked preimages. M is the number of connecting pairs, J twice the number
-of double triples and L the number of linked connecting triples. -/
+of double triples and L the number of linked connecting triples. See `eq:square`. -/
 theorem squareMass {Ω V : Type} (S : Finset Ω) (w : Ω → ℝ)
     (choices : Ω → Finset V) (repair : Ω → V → Ω)
     (M J L : Ω → ℝ) (D C : ℝ) (hd : 6 ≤ D) (hc : 0 ≤ C)
@@ -198,7 +200,7 @@ theorem squareMass {Ω V : Type} (S : Finset Ω) (w : Ω → ℝ)
     mul_nonneg (mul_nonneg hc (sub_nonneg.mpr hd)) hA]
 
 /-- A tilt depending on a first round of sampling leaves the entire mixed
-moment unchanged, including factors from that first round. -/
+moment unchanged, including factors from that first round. See `sec:quantitative`. -/
 theorem conditionalProduct {Ω B V : Type} [Fintype B]
     (S : Finset Ω) (w g k : Ω → ℝ) (U : B → Finset V) (t : ℝ)
     (h : Ω → B → Finset V → ℝ)

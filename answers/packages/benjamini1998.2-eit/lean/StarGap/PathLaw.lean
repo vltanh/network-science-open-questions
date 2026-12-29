@@ -136,7 +136,8 @@ theorem subcritical_region (N : Finset G) (r : ℝ) (hr : 0 < r) (hrp : r < pBon
   · exact hb.1.le
 
 /-- The critical bond probability is strictly below every attainable intersection
-rate, with a uniform gap. The coloring identifies the root component of the cover. -/
+rate, with a uniform gap. The coloring identifies the root component of the cover.
+See `eq:abelian`. -/
 theorem criticalGap {G : Type} [AddCommGroup G] (N : Finset G)
     (hN : 4 ≤ #N) (hsym : ∀ d ∈ N, -d ∈ N)
     (C : G → Prop) (hc : C 0) (hflip : ∀ u, ∀ d ∈ N, C (u+d) ↔ ¬ C u)
@@ -195,7 +196,7 @@ theorem lattice_flip (d : ℕ) (u : Fin d → ℤ) (v) (hv : v ∈ latticeSteps 
   omega
 
 /-- Strict separation on the nearest-neighbor integer lattice, given
-nontriviality of its bond threshold. -/
+nontriviality of its bond threshold. See `thm:lattice`. -/
 theorem latticeGap (d : ℕ) (hd : 2 ≤ d)
     (hp : 0 < pBond (latticeSteps d)) (hp' : pBond (latticeSteps d) < 1) :
     pBond (latticeSteps d) < pEIT (latticeSteps d) := by

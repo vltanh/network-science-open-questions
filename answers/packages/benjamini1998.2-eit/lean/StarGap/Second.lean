@@ -11,7 +11,7 @@ namespace StarGap
 
 variable {V : Type}
 
-/-- Compare the simultaneous open probabilities with independent ports. See `lem:cylinders`. -/
+/-- Compare the simultaneous open probabilities with independent ports. See `sec:parity`. -/
 theorem cylinders {J : Type} (S : Finset J) (m n : J → ℕ) (r s : ℝ)
     (hs : 0 ≤ s) (hk : ∀ j ∈ S, m j ≤ 4)
     (hd : ∀ j ∈ S, 4 ≤ m j + n j)
@@ -35,7 +35,7 @@ theorem cylinders {J : Type} (S : Finset J) (m n : J → ℕ) (r s : ℝ)
     rw [cylinder]
     simp [hn]
 
-/-- Charge at most two common ports per common edge. See `lem:overlap`. -/
+/-- Charge at most two common ports per common edge. See `sec:parity`. -/
 theorem overlap (r z : ℝ) (i j k e : ℕ) (hr : 0 < r) (hr' : r ≤ 1)
     (hz : z ≤ r ^ k) (he : i+j ≤ k+2*e) :
     z / (r^i * r^j) ≤ (1/(r^2))^e := by
@@ -45,7 +45,7 @@ theorem overlap (r z : ℝ) (i j k e : ℕ) (hr : 0 < r) (hr' : r ≤ 1)
   rw [← pow_add]
   exact pow_le_pow_of_le_one hr.le hr' he
 
-/-- Expand the first and second moments of a path mixture. See `lem:mixture`. -/
+/-- Expand the first and second moments of a path mixture. See `sec:parity`. -/
 theorem mixture {I Ω : Type} [Fintype I] [Fintype Ω]
     (w : Ω → ℝ) (μ : I → ℝ) (Y : I → Ω → ℝ) (K : I → I → ℝ)
     (hμ : ∀ i, 0 ≤ μ i) (hn : ∑ i, μ i = 1)

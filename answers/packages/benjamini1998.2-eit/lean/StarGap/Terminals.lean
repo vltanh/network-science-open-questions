@@ -57,7 +57,7 @@ theorem terminal_local (X : B → Finset V)
     exact sum_nonneg fun S _ => mul_nonneg (atom_nonneg R S hr hr')
       (sum_nonneg fun F _ => mul_nonneg (atom_nonneg Z F hr hr') (hit_nonneg _))
 
-/-- Endpoint sampling costs at most the two factors associated with a witness. -/
+/-- Endpoint sampling costs at most the two factors associated with a witness. See `eq:abelian`. -/
 theorem restoreTerminals {V B C : Type} [Fintype B] (U : B → Finset V)
     (R : Finset V) (Z : Finset C) (f : C → V) (r : ℝ) (hr : 0 ≤ r) (hr' : r ≤ 1) :
     r^2 * connectProb U (· ∈ R) (· ∈ Z.image f) r ≤ terminalProb U R Z f r := by
@@ -125,7 +125,8 @@ theorem square_region (N Λ : Finset G)
         hsym _ ha⟩
     · simpa only [hout] using And.intro hu0 hmem
 
-/-- Signed connection estimate on arbitrary finite regions of an abelian double cover. -/
+/-- Signed connection estimate on arbitrary finite regions of an abelian double cover.
+See `eq:abelian`. -/
 theorem cayleyGap {G : Type} [AddCommGroup G] (N : Finset G)
     (hN : 4 ≤ #N) (hsym : ∀ d ∈ N, -d ∈ N) (p : ℝ) (hp : 0 < p) (hp' : p < 1) :
     ∃ r t : ℝ, 0 < r ∧ r < p ∧ p < t ∧ t < 1 ∧
@@ -189,7 +190,7 @@ theorem tail_energy [Fintype I] (a : I → ℝ) (count : I → I → ℕ)
       (finite_geometric _ (by positivity) ((div_lt_one htp).mpr ht)) hk.le
 
 /-- For any rate below t and common multiplier, a finite region obstructs every law.
-No consistency between the laws on different regions is required. -/
+No consistency between the laws on different regions is required. See `eq:abelian`. -/
 theorem cayleyTailGap {G : Type} [AddCommGroup G] (N : Finset G)
     (hN : 4 ≤ #N) (hsym : ∀ d ∈ N, -d ∈ N) (p : ℝ) (hp : 0 < p) (hp' : p < 1)
     (hsub : ∀ r : ℝ, 0 < r → r < p → ∀ ε : ℝ, 0 < ε →

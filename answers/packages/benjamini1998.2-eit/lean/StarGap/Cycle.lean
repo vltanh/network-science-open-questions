@@ -10,7 +10,7 @@ noncomputable section
 
 namespace StarGap
 
-/-- Summing alternating signs over all supersets leaves only the full cycle. -/
+/-- Summing alternating signs over all supersets leaves only the full cycle. See `eq:cycle`. -/
 theorem parityCover {E : Type} (C F : Finset E) (hF : F ⊆ C) :
     ∑ T ∈ C.powerset, parity C T * hit (F ⊆ T) = hit (F = C) := by
   let g : E → ℝ := fun v => if v ∈ F then 0 else -1
@@ -220,7 +220,7 @@ theorem reweighted_exit {H : Ω → ℝ} {A Z : Ω → Prop} {δ : ℝ}
       linarith only [mul_le_mul_of_nonneg_left hev hd.le]
 
 /-- Simultaneous cycle variation for all nonempty path events and all exits.
-Raw indicators keep their means and inner products under the reweighting. -/
+Raw indicators keep their means and inner products under the reweighting. See `eq:cycle`. -/
 theorem cycleVariation {E Ω : Type} (C : Finset E) (S : Finset Ω) (w : Ω → ℝ)
     (Q : Finset E → Ω → Prop) (hC : C.Nonempty)
     (hw : ∀ x ∈ S, 0 ≤ w x) (hn : ∑ x ∈ S, w x = 1)

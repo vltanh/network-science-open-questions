@@ -22,7 +22,7 @@ theorem hit_mono {P Q : Prop} (h : P → Q) : hit P ≤ hit Q := by
   · rw [hit_false hp]
     exact hit_nonneg _
 
-/-- Probability of opening a prescribed subset under the independent law. -/
+/-- Probability of opening a prescribed subset under the independent law. See `eq:change`. -/
 theorem atomCylinder {V : Type} (U e : Finset V) (t : ℝ) (he : e ⊆ U) :
     (∑ S ∈ U.powerset, atom U t S * hit (e ⊆ S)) = t ^ #e := by
   let g : V → ℝ := fun v => if v ∈ e then 0 else 1-t

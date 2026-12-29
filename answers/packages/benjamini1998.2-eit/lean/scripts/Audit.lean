@@ -5,12 +5,29 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all StarGap.Atom
+import all StarGap.Bounds
 import all StarGap.Compare
+import all StarGap.ContactDefs
+import all StarGap.Contacts
+import all StarGap.Cycle
+import all StarGap.CycleDefs
 import all StarGap.Defs
 import all StarGap.Gap
+import all StarGap.IncidenceDefs
+import all StarGap.PathDefs
+import all StarGap.PathLaw
+import all StarGap.Product
+import all StarGap.QuantDefs
+import all StarGap.Quantitative
+import all StarGap.Reach
 import all StarGap.Second
-import all StarGap.Solution
+import all StarGap.Signed
+import all StarGap.Square
 import all StarGap.Stars
+import all StarGap.Terminals
+import all StarGap.Thinning
+import all StarGap.Solution
 
 open Lean Elab Command
 
@@ -19,15 +36,39 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``StarGap.atoms),
-   ("Lemma 2", ``StarGap.cylinder),
-   ("Lemma 3", ``StarGap.ports),
-   ("Lemma 4", ``StarGap.localBound),
-   ("Lemma 5", ``StarGap.comparison),
-   ("Lemma 6", ``StarGap.cylinders),
-   ("Lemma 7", ``StarGap.overlap),
-   ("Lemma 8", ``StarGap.mixture),
-   ("Theorem 9", ``StarGap.threshold)]
+  [("Parity atom bound", ``StarGap.atoms),
+   ("Parity cylinders", ``StarGap.cylinder),
+   ("Parity connection", ``StarGap.ports),
+   ("Parity comparison", ``StarGap.localBound),
+   ("Parity averaging", ``StarGap.comparison),
+   ("Parity pair estimate", ``StarGap.cylinders),
+   ("Parity normalization", ``StarGap.overlap),
+   ("Nonnegative mixture", ``StarGap.mixture),
+   ("Nonnegative transfer", ``StarGap.threshold),
+   ("Independent opening probability", ``StarGap.atomCylinder),
+   ("Lemma 5", ``StarGap.starGram),
+   ("Lemma 6, equation (5)", ``StarGap.starDelta),
+   ("Lemma 7", ``StarGap.signedTransfer),
+   ("Proposition 8", ``StarGap.squareGap),
+   ("Source and exit sampling", ``StarGap.restoreTerminals),
+   ("Equation (11)", ``StarGap.cayleyGap),
+   ("Finite-region tail test", ``StarGap.cayleyTailGap),
+   ("Thinning to pairs", ``StarGap.thinTrace),
+   ("Infinite-range crossings", ``StarGap.pathCrosses),
+   ("Thresholds on bipartite abelian graphs", ``StarGap.criticalGap),
+   ("Theorem 1, strict lower bound", ``StarGap.latticeGap),
+   ("Lemma 6, equation (6)", ``StarGap.starLoss),
+   ("Lemma 6, equation (7)", ``StarGap.constantDelta),
+   ("Equation (14)", ``StarGap.linkedDelta),
+   ("Lemma 9, counting step", ``StarGap.squareMass),
+   ("Conditional path moments", ``StarGap.conditionalProduct),
+   ("Block and bridge law", ``StarGap.blockLaw_total),
+   ("Equation (19), finite horizon", ``StarGap.contactExpansion),
+   ("Transition summation", ``StarGap.rowSeries),
+   ("Theorem 3, finite moment estimate", ``StarGap.blockMoment),
+   ("Transition contraction", ``StarGap.rowContraction),
+   ("Cycle cancellation", ``StarGap.parityCover),
+   ("Isolated cycle variation", ``StarGap.cycleVariation)]
 
 meta def solutionResults : List Name :=
   [``StarGapChallenge.atoms,
@@ -38,7 +79,31 @@ meta def solutionResults : List Name :=
    ``StarGapChallenge.cylinders,
    ``StarGapChallenge.overlap,
    ``StarGapChallenge.mixture,
-   ``StarGapChallenge.threshold]
+   ``StarGapChallenge.threshold,
+   ``StarGapChallenge.atomCylinder,
+   ``StarGapChallenge.starGram,
+   ``StarGapChallenge.starDelta,
+   ``StarGapChallenge.signedTransfer,
+   ``StarGapChallenge.squareGap,
+   ``StarGapChallenge.restoreTerminals,
+   ``StarGapChallenge.cayleyGap,
+   ``StarGapChallenge.cayleyTailGap,
+   ``StarGapChallenge.thinTrace,
+   ``StarGapChallenge.pathCrosses,
+   ``StarGapChallenge.criticalGap,
+   ``StarGapChallenge.latticeGap,
+   ``StarGapChallenge.starLoss,
+   ``StarGapChallenge.constantDelta,
+   ``StarGapChallenge.linkedDelta,
+   ``StarGapChallenge.squareMass,
+   ``StarGapChallenge.conditionalProduct,
+   ``StarGapChallenge.blockLaw_total,
+   ``StarGapChallenge.contactExpansion,
+   ``StarGapChallenge.rowSeries,
+   ``StarGapChallenge.blockMoment,
+   ``StarGapChallenge.rowContraction,
+   ``StarGapChallenge.parityCover,
+   ``StarGapChallenge.cycleVariation]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

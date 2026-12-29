@@ -19,7 +19,8 @@ private theorem steps (P : ℕ → ℝ) (n : ℕ) (h : ∀ l < n, P (l+1) ≤ P 
     exact (h n (Nat.lt_succ_self _)).trans
       (ih fun l hl => h l (hl.trans (Nat.lt_succ_self _)))
 
-/-- A uniform bound on intersection moments forces a base crossing probability. See `thm:threshold`. -/
+/-- A uniform bound on intersection moments forces a base crossing probability.
+See `sec:parity`. -/
 theorem threshold {I Ω : Type} [Fintype I] [Fintype Ω]
     (w : Ω → ℝ) (μ : I → ℝ) (Y : I → Ω → ℝ) (K : I → I → ℝ)
     (A : Finset Ω) (C : ℝ) (P : ℕ → ℝ) (n : ℕ)

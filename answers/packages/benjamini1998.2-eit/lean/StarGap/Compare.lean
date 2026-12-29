@@ -23,7 +23,7 @@ theorem power_change (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) (
     rw [pow_succ, pow_succ, Nat.cast_succ]
     linarith
 
-/-- Compare the two parameter choices for fixed outside data. -/
+/-- Compare the two parameter choices for fixed outside data. See `sec:parity`. -/
 theorem localBound (a b c : ℕ) (r t s : ℝ) (ha : 0 < a) (hb : 0 < b)
     (hr : 0 ≤ r) (ht : r ≤ t) (ht' : t ≤ 1) :
     joinMass a b c t s - joinMass a b c r 0 ≤
@@ -39,7 +39,7 @@ theorem localBound (a b c : ℕ) (r t s : ℝ) (ha : 0 < a) (hb : 0 < b)
   have hn := mul_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ h₀ h₁ b)) (pow_nonneg h₀ a)
   split <;> linarith
 
-/-- Replace one star while averaging over the local exterior. -/
+/-- Replace one star while averaging over the local exterior. See `sec:parity`. -/
 theorem comparison {I : Type} (A : Finset I) (w : I → ℝ) (a b c : I → ℕ)
     (r t s L D : ℝ) (hr : 0 ≤ r) (ht : r ≤ t) (ht' : t ≤ 1)
     (hs : 0 ≤ s) (hd : 0 ≤ D)

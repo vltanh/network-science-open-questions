@@ -12,7 +12,7 @@ namespace StarGap
 
 open Function
 
-/-- Thin a crossing to a trace of pairs without adding an incidence. -/
+/-- Thin a crossing to a trace of pairs without adding an incidence. See `eq:abelian`. -/
 theorem thinTrace {B V : Type} [Fintype B] (U X : B → Finset V) (A Z : V → Prop)
     (h : crosses A Z X) (hx : ∀ b, X b ⊆ U b) :
     ∃ P, trace U A Z P ∧ ∀ b, P b ⊆ X b := by
@@ -48,7 +48,7 @@ theorem thinTrace {B V : Type} [Fintype B] (U X : B → Finset V) (A Z : V → P
       · rw [update_of_ne hxb]
         exact hx' _
 
-/-- A path of infinite range from the root crosses every finite interior. -/
+/-- A path of infinite range from the root crosses every finite interior. See `eq:abelian`. -/
 theorem pathCrosses {G : Type} [AddCommGroup G] (N Λ : Finset G)
     (hsym : ∀ d ∈ N, -d ∈ N)
     (C : G → Prop) (hc : C 0) (hflip : ∀ u, ∀ d ∈ N, C (u+d) ↔ ¬ C u)

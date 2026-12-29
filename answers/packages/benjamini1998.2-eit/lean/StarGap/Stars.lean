@@ -11,7 +11,7 @@ namespace StarGap
 
 variable {V : Type}
 
-/-- All atom weights have a uniform positive lower bound. See `lem:atoms`. -/
+/-- All atom weights have a uniform positive lower bound. See `sec:parity`. -/
 theorem atoms (a b d : ℕ) (r s h : ℝ) (ha : a+b ≤ d)
     (hh : 0 < h) (hr : h ≤ r) (hr' : h ≤ 1-r) (hs : 0 ≤ s) (hs' : s ≤ h^d / 2) :
     h^d / 2 ≤ weight a b r s := by
@@ -25,7 +25,7 @@ theorem atoms (a b d : ℕ) (r s h : ℝ) (ha : a+b ≤ d)
   unfold weight
   linarith [mul_le_mul_of_nonneg_left hneg hs]
 
-/-- Sum out every unspecified port. See `lem:cylinder`. -/
+/-- Sum out every unspecified port. See `sec:parity`. -/
 theorem cylinder (a b n : ℕ) (r s : ℝ) :
     cyl a b n r s = r^a * (1-r)^b - if n = 0 then s * (-1)^a else 0 := by
   calc
@@ -44,7 +44,7 @@ theorem cylinder (a b n : ℕ) (r s : ℝ) :
       · rename_i h
         simp [zero_pow h]
 
-/-- Compute the probability of joining two nonempty groups of ports. See `lem:ports`. -/
+/-- Compute the probability of joining two nonempty groups of ports. See `sec:parity`. -/
 theorem ports (a b c : ℕ) (r s : ℝ) (ha : 0 < a) (hb : 0 < b) :
     joinMass a b c r s = (1-(1-r)^a) * (1-(1-r)^b) - if c = 0 then s else 0 := by
   have hac : a+c ≠ 0 := by omega

@@ -53,7 +53,7 @@ theorem Control.square_bound (p : Control D r t b ε η) : squareBound D r t := 
     exact (not_lt_of_ge hlow) ((mul_nonpos_of_nonneg_of_nonpos hh h.le).trans_lt zero_lt_one)
   exact hlow.trans (mul_le_mul_of_nonneg_right (p.product_switch U A Z hU hsq) hnonneg)
 
-/-- A uniform strict comparison for the finite square condition. -/
+/-- A uniform strict comparison for the finite square condition. See `prop:square`. -/
 theorem squareGap (D : ℕ) (p : ℝ) (hD : 3 ≤ D) (hp : 0 < p) (hp' : p < 1) :
     ∃ r t : ℝ, 0 < r ∧ r < p ∧ p < t ∧ t < 1 ∧ squareBound D r t := by
   let b := min p (1-p) / 2
