@@ -31,8 +31,7 @@ open scoped Classical
 
 namespace RankTiltChallenge
 
-theorem product {V I : Type} [Fintype V] (s : Finset I)
-    (w : V → ℝ) (y : I → V → ℝ) (a : I → ℝ)
+theorem product {V I : Type} [Fintype V] (s : Finset I) (w : V → ℝ) (y : I → V → ℝ) (a : I → ℝ)
     (h : ∀ u ∈ s.powerset, ∑ v, w v * ∏ i ∈ u, y i v ≤ ∏ i ∈ u, a i) :
     ∑ v, w v * ∏ i ∈ s, (1 + y i v) ≤ ∏ i ∈ s, (1 + a i) := by
   exact RankTilt.product s w y a h
@@ -51,14 +50,12 @@ theorem corners (x y z w : ℝ) (hy : y ≤ x) (hz : z ≤ x) (hw : w ≤ x) :
       Real.exp x * ((x-y)*(x-z) + |x-y-z+w|) := by
   exact RankTilt.corners x y z w hy hz hw
 
-theorem centered (p x y z : ℝ) :
-    (p+x)*(p+y)*(p+z) =
+theorem centered (p x y z : ℝ) : (p+x)*(p+y)*(p+z) =
       p^3 + p^2*(x+y+z) + p*(x*y+x*z+y*z) + x*y*z := by
   exact RankTilt.centered p x y z
 
 theorem cover {V : Type} (s : Finset V) (g : V → ℝ) (D R : ℝ)
-    (hg : ∀ i ∈ s, 0 < g i) (hD : ∑ i ∈ s, g i ≤ D)
-    (hR : ∑ i ∈ s, 1 / g i ≤ R) :
+    (hg : ∀ i ∈ s, 0 < g i) (hD : ∑ i ∈ s, g i ≤ D) (hR : ∑ i ∈ s, 1 / g i ≤ R) :
     (s.card : ℝ)^2 ≤ R * D := by
   exact RankTilt.cover s g D R hg hD hR
 
@@ -71,13 +68,11 @@ theorem rankMoment {Ω I V : Type} [Fintype Ω] [Fintype I] [Fintype V] [Nonempt
     (label : Ω → I → V) (w : Ω → ℝ) (y : I → V → ℝ) (K : ℝ)
     (hk : 0 ≤ K) (hy : ∀ i v, 0 ≤ y i v)
     (h : ∀ (U : Finset I) (a : I → V), (∑ x ∈ assigned label U a, w x) ≤ K^U.card) :
-    (∑ x, w x * ∏ i, (1 + y i (label x i))) ≤
-      Real.exp (K * ∑ i, ∑ v, y i v) := by
+    (∑ x, w x * ∏ i, (1 + y i (label x i))) ≤ Real.exp (K * ∑ i, ∑ v, y i v) := by
   exact RankTilt.rankMoment label w y K hk hy h
 
 theorem assignmentBound {Ω I V : Type} [Fintype Ω] [Fintype I] [Fintype V]
-    [Nonempty Ω] [Nonempty V] (D : Type) (label : Ω → I → V) (F : Ω → ℝ) (K : ℝ)
-    (hk : 0 < K)
+    [Nonempty Ω] [Nonempty V] (D : Type) (label : Ω → I → V) (F : Ω → ℝ) (K : ℝ) (hk : 0 < K)
     (h : ∀ (U : Finset I), U.Nonempty → ∀ a : I → V,
       exchanges D label F K (assigned label U a) U.card)
     (b : ℝ) (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset I) (a : I → V) :
@@ -86,21 +81,17 @@ theorem assignmentBound {Ω I V : Type} [Fintype Ω] [Fintype I] [Fintype V]
 
 theorem centeredTests {I : Type} [Fintype I] (X : I → ℝ) (p : ℝ)
     (h : ∑ i, X i = (Fintype.card I : ℝ) * p) (e f : I) (z : ℝ) :
-    (∑ i, ∑ j, (X e-X i)*(X f-X j)*z) =
-      (Fintype.card I : ℝ)^2 * (X e-p)*(X f-p)*z := by
+    (∑ i, ∑ j, (X e-X i)*(X f-X j)*z) = (Fintype.card I : ℝ)^2 * (X e-p)*(X f-p)*z := by
   exact RankTilt.centeredTests X p h e f z
 
-theorem exponentialError (x y : ℝ) :
-    |Real.exp y - Real.exp x - (y-x)*Real.exp x| ≤
+theorem exponentialError (x y : ℝ) : |Real.exp y - Real.exp x - (y-x)*Real.exp x| ≤
       (y-x)^2 * (Real.exp y + Real.exp x) := by
   exact RankTilt.exponentialError x y
 
 theorem mixedEstimate {Ω : Type} [Fintype Ω] [Nonempty Ω] (σ τ : Equiv.Perm Ω)
-    (F B R : Ω → ℝ) (b : ℝ)
-    (hs : ∀ x, B (σ x) = -B x) (ht : ∀ x, B (τ x) = -B x)
+    (F B R : Ω → ℝ) (b : ℝ) (hs : ∀ x, B (σ x) = -B x) (ht : ∀ x, B (τ x) = -B x)
     (hr : ∀ x, R (σ x) = R x ∧ R (τ x) = R x)
-    (h : ∀ x, |F (σ x) - F x| ≤ R x ∧ |F (τ x) - F x| ≤ R x ∧
-      |F (σ (τ x)) - F x| ≤ R x) :
+    (h : ∀ x, |F (σ x) - F x| ≤ R x ∧ |F (τ x) - F x| ≤ R x ∧ |F (σ (τ x)) - F x| ≤ R x) :
     |4 * mean F b B - b * mean F b (fun x => B x * mixed σ τ F x)| ≤
       6*b^2 * mean F b (fun x => |B x| * R x ^ 2) := by
   exact RankTilt.mixedEstimate σ τ F B R b hs ht hr h
@@ -110,8 +101,7 @@ theorem integrateDrift {Ω : Type} [Fintype Ω] [Nonempty Ω] (F : Ω → ℝ) (
     |Real.log ((∑ x, Real.exp (F x)) / (Fintype.card Ω : ℝ)) - (L + V/2)| ≤ ε := by
   exact RankTilt.integrateDrift F L V ε h
 
-theorem seriesDerivative (k : ℕ) (z : ℝ) :
-    HasDerivAt (series k) (series (k+1) z) z := by
+theorem seriesDerivative (k : ℕ) (z : ℝ) : HasDerivAt (series k) (series (k+1) z) z := by
   exact RankTilt.seriesDerivative k z
 
 theorem seriesBounds (z : ℝ) (hz : 0 ≤ z) :
@@ -126,8 +116,7 @@ theorem criticalPoint :
     ∃! z : ℝ, 0 < z ∧ 3 * degreeMean z = 2 * Real.log (series 0 z) := by
   exact RankTilt.criticalPoint
 
-theorem variational (u : ℝ) (hu : 0 < u)
-    (hc : 3 * degreeMean u = 2 * Real.log (series 0 u)) :
+theorem variational (u : ℝ) (hu : 0 < u) (hc : 3 * degreeMean u = 2 * Real.log (series 0 u)) :
     0 < multiplier u ∧
     (∀ θ : ℝ, 0 < θ → ∃ z : ℝ, 0 < z ∧ rate θ z ≤ -2 * Real.log (multiplier u)) ∧
     (∀ z : ℝ, 0 < z → -2 * Real.log (multiplier u) ≤ rate (degreeMean u) z) := by
@@ -163,15 +152,13 @@ theorem gainBounds (x : ℝ) (h : 0 ≤ x) (hx : x < 1) :
     0 ≤ gain x ∧ gain x ≤ -Real.log (1-x) ∧ gain x ≤ 4*x := by
   exact RankTilt.gainBounds x h hx
 
-theorem gainRemainder (x z : ℝ) :
-    0 ≤ gain x - gain z - gainSlope z * (x-z) ∧
+theorem gainRemainder (x z : ℝ) : 0 ≤ gain x - gain z - gainSlope z * (x-z) ∧
       gain x - gain z - gainSlope z * (x-z) ≤ 16 * (x-z)^2 := by
   exact RankTilt.gainRemainder x z
 
 theorem gainMixed (x y z w R : ℝ) (hx : 0 ≤ x)
     (hy : |y-x| ≤ R) (hz : |z-x| ≤ R) (hw : |w-x| ≤ R) :
-    |gain x - gain y - gain z + gain w - (x-y-z+w)| ≤
-      4*x*|x-y-z+w| + 48*R^2 := by
+    |gain x - gain y - gain z + gain w - (x-y-z+w)| ≤ 4*x*|x-y-z+w| + 48*R^2 := by
   exact RankTilt.gainMixed x y z w R hx hy hz hw
 
 theorem normalizer {Ω : Type} [Fintype Ω] [Nonempty Ω]
@@ -193,14 +180,12 @@ theorem normalizer {Ω : Type} [Fintype Ω] [Nonempty Ω]
 theorem pinBound {I V : Type} [Fintype I] [Fintype V] [Nonempty I] [Nonempty V]
     [Nonempty (I ≃ V)] (F : (I ≃ V) → ℝ) (C : ℝ)
     (hc : 0 ≤ C) (hd : displacementCost F C) (b : ℝ) (hb : b ∈ Set.Icc (0:ℝ) 1)
-    (U : Finset I) (a : I → V) :
-    (∑ π ∈ assigned (fun σ : I ≃ V => σ) U a, tilted F b π) ≤
+    (U : Finset I) (a : I → V) : (∑ π ∈ assigned (fun σ : I ≃ V => σ) U a, tilted F b π) ≤
       pinFactor C (Fintype.card I) ^ U.card := by
   exact RankTilt.pinBound F C hc hd b hb U a
 
 theorem liveBound {I V : Type} [Fintype I] [Fintype V] [Nonempty I] [Nonempty V]
-    (w : (I ≃ V) → ℝ) (K : ℝ) (hk : 0 ≤ K)
-    (h : ∀ (U : Finset I) (a : I → V),
+    (w : (I ≃ V) → ℝ) (K : ℝ) (hk : 0 ≤ K) (h : ∀ (U : Finset I) (a : I → V),
       (∑ π ∈ assigned (fun σ : I ≃ V => σ) U a, w π) ≤ K^U.card)
     (T : Finset I) (J B : Finset V) (a : V → I) (hj : Disjoint J B) :
     (∑ π ∈ livePinned T J B a, w π) ≤ K^J.card * (T.card * K)^B.card := by
@@ -259,8 +244,7 @@ theorem pairOscillation {V : Type} [Fintype V] {m D : ℕ} {H : V → Finset V}
 theorem pairExchange {V : Type} [Fintype V] [DecidableEq V] {m D : ℕ} {H : V → Finset V}
     (h : pairModel D H) (a : ℝ) (e i f j : V) (h₁ : e ≠ i) (h₂ : f ≠ j)
     (h₃ : e ≠ f) (h₄ : e ≠ j) (h₅ : i ≠ f) (h₆ : i ≠ j) (π : Fin m ≃ V) :
-    mixed (relabel m (Equiv.swap e i)) (relabel m (Equiv.swap f j))
-        (pairExponent m H a) π =
+    mixed (relabel m (Equiv.swap e i)) (relabel m (Equiv.swap f j)) (pairExponent m H a) π =
       -a * crossSign H e i f j * ∑ t ∈ Ioc 0 m, signedTest e i f j t π / t := by
   exact RankTilt.pairExchange h a e i f j h₁ h₂ h₃ h₄ h₅ h₆ π
 
@@ -305,8 +289,7 @@ theorem pairSensitivityMoment {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin 
     (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset V) (hu : U.card ≤ 5)
     (g : (Fin m ≃ V) → ℝ) (hg : rankSupport U g) (hp : ∀ π, 0 ≤ g π) :
     let F := pairExponent m H a
-    mean F b (fun π => g π * oscillation H a U π ^ 2) ≤
-      3000000 * pairVariance m D a *
+    mean F b (fun π => g π * oscillation H a U π ^ 2) ≤ 3000000 * pairVariance m D a *
         mean F b (fun π => g π * ∑ i ∈ U, rankCost π i ^ 2) := by
   exact RankTilt.pairSensitivityMoment h hr hb U hu g hg hp
 
@@ -328,8 +311,7 @@ theorem pairDrift {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
 theorem tripleDrift {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
     {H : V → Finset V} {a b : ℝ} (h : pairModel D H) (hr : pairRegime m D a)
     (hb : b ∈ Set.Icc (0:ℝ) 1) (t : ℕ) (ht : t ∈ Ioc 0 m)
-    (e f g : V) (hef : e ≠ f) (heg : e ≠ g) (hfg : f ≠ g) :
-    |mean (pairExponent m H a) b
+    (e f g : V) (hef : e ≠ f) (heg : e ≠ g) (hfg : f ≠ g) : |mean (pairExponent m H a) b
       (fun π => centredSite π t e * centredSite π t f * centredSite π t g)| ≤
         ((t:ℝ)/m)^3 * pairError m D t a := by
   exact RankTilt.tripleDrift h hr hb t ht e f g hef heg hfg
@@ -337,9 +319,7 @@ theorem tripleDrift {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
 theorem obstructionExpansion {V : Type} [Fintype V] {m ℓ t : ℕ} {H L R : V → Finset V}
     (h : pairSplit ℓ H L R) (hm : 0 < m) (ht : t ≤ m) (π : Fin m ≃ V) :
     let p := (t:ℝ)/m
-    obstruction H L R t π =
-      m*ℓ*p^2 + m*(1-p)*(ℓ:ℝ)^2*p^2 +
-        (1-2*ℓ*p)*pairComponent H t π +
+    obstruction H L R t π = m*ℓ*p^2 + m*(1-p)*(ℓ:ℝ)^2*p^2 + (1-2*ℓ*p)*pairComponent H t π +
         (1-p)*outerComponent L R t π - tripleComponent L R t π := by
   exact RankTilt.obstructionExpansion h hm ht π
 
@@ -349,8 +329,7 @@ theorem pairErrorSum (m ℓ : ℕ) :
 
 theorem pairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
     {H L R : V → Finset V} (h : pairSplit ℓ H L R)
-    (hr : pairRegime m (2*ℓ) ((ℓ:ℝ)/m)) (z : ℕ → ℝ)
-    (hz : ∀ t ∈ Ioc 0 m, z t ≤ 3/4 ∧
+    (hr : pairRegime m (2*ℓ) ((ℓ:ℝ)/m)) (z : ℕ → ℝ) (hz : ∀ t ∈ Ioc 0 m, z t ≤ 3/4 ∧
       mean (pairExponent m H ((ℓ:ℝ)/m)) 0 (obstructionRatio H L R t) = z t)
     (hv : ∀ t ∈ Ioc 0 m, ∀ π : Fin m ≃ V, obstructionRatio H L R t π < 1) :
     (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) + pairCorrection m ℓ ≤
@@ -368,10 +347,8 @@ theorem pairCorrectionBound (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : 
 open Filter Topology in
 theorem bulkAtScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k) (C : ℝ)
-    (hs : ∀ᶠ k in atTop, (d k:ℝ)^3/(n k:ℝ)^2 ≤ C) :
-    (∀ᶠ k in atTop, 2*d k ≤ n k ∧
-      200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
-    ∀ ε > (0:ℝ), ∀ᶠ k in atTop,
+    (hs : ∀ᶠ k in atTop, (d k:ℝ)^3/(n k:ℝ)^2 ≤ C) : (∀ᶠ k in atTop, 2*d k ≤ n k ∧
+      200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧ ∀ ε > (0:ℝ), ∀ᶠ k in atTop,
       bulkError (n k) (d k) (m k) ≤
         1000000000000000000*(1+C)*((d k:ℝ)^3/(n k:ℝ)^2)+ε := by
   exact RankTilt.bulkAtScale n d m hn hd C hs
@@ -379,8 +356,7 @@ theorem bulkAtScale (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
 open Filter Topology in
 theorem bulkLimit (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     (hd : ∀ᶠ k in atTop, 1 ≤ d k ∧ n k*d k = 2*m k)
-    (hs : Tendsto (fun k => (d k:ℝ)^3/(n k:ℝ)^2) atTop (𝓝 0)) :
-    (∀ᶠ k in atTop, 2*d k ≤ n k ∧
+    (hs : Tendsto (fun k => (d k:ℝ)^3/(n k:ℝ)^2) atTop (𝓝 0)) : (∀ᶠ k in atTop, 2*d k ≤ n k ∧
       200*((d k:ℝ)-1)^2 * harmonicTail (m k) 0 ≤ m k) ∧
     Tendsto (fun k => bulkError (n k) (d k) (m k)) atTop (𝓝 0) := by
   exact RankTilt.bulkLimit n d m hn hd hs
@@ -393,8 +369,7 @@ theorem bernLinear {V : Type} [DecidableEq V] {p : ℝ} (hp : p ∈ Set.Icc (0:�
 
 theorem quadraticBound {V : Type} [Fintype V] [DecidableEq V]
     {M B : V → V → ℝ} {A D K p b : ℝ} (h : boundedMatrix M A D)
-    (hb : ∀ i j, |B i j| ≤ M i j) (hr : quadRegime A D K p b)
-    (I : Finset V) :
+    (hb : ∀ i j, |B i j| ≤ M i j) (hr : quadRegime A D K p b) (I : Finset V) :
     bern p I (fun S => if tame M p K I S then Real.exp (b * quadForm B p I S) else 0) ≤
       Real.exp (256*b^2*p^2*A*D*Fintype.card V) := by
   exact RankTilt.quadraticBound h hb hr I
@@ -415,8 +390,7 @@ theorem rawPairMoment {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ 
     {H : V → Finset V} {c : ℝ} (h : pairModel (2*ℓ) H)
     (hc : c ∈ Set.Icc (0:ℝ) 2) (hr : pairRegime m (2*ℓ) (c*((ℓ:ℝ)/m))) :
     |Real.log ((∑ π : Fin m ≃ V, Real.exp (rawPairs m H (c*((ℓ:ℝ)/m)) π)) /
-        Fintype.card (Fin m ≃ V)) -
-      c^2 * ((ℓ:ℝ)^3/m) * (1-1/(m:ℝ)^2)/24| ≤
+        Fintype.card (Fin m ≃ V)) - c^2 * ((ℓ:ℝ)^3/m) * (1-1/(m:ℝ)^2)/24| ≤
         32 * ((ℓ:ℝ)^2/m) * pairBudget m ℓ := by
   exact RankTilt.rawPairMoment h hc hr
 
@@ -442,8 +416,7 @@ theorem controlledMass {V : Type} [Fintype V] {m ℓ D h : ℕ} [Nonempty (Fin m
 theorem oneMoment {V : Type} [Fintype V] {m ℓ D h t : ℕ} [Nonempty (Fin m ≃ V)]
     {H J L R : V → Finset V} {x y E : ℝ} (hm : 0 < m) (ht : t ∈ Ioc 0 m)
     (hH : pairSplit ℓ H L R) (hJ : contactModel D J L R)
-    (hu : liveUniform m V) (hr : momentRegime m ℓ D t x y E)
-    (F : (Fin m ≃ V) → ℝ) :
+    (hu : liveUniform m V) (hr : momentRegime m ℓ D t x y E) (F : (Fin m ≃ V) → ℝ) :
     mean F 0 (fun π => if controlled ℓ D h H J π then
       Real.exp (x*|pairComponent H t π| + y*|gated L R t π|) else 0) ≤
         4*((m:ℝ)+1)*Real.exp E := by
@@ -460,8 +433,7 @@ theorem smoothUpper {V : Type} [Fintype V] {m ℓ D k r h : ℕ} [Nonempty (Fin 
 
 theorem truncatedPairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
     {H L R : V → Finset V} (h : pairSplit ℓ H L R)
-    (hr : pairRegime m (2*ℓ) ((ℓ:ℝ)/m)) (z : ℕ → ℝ)
-    (hz : ∀ t ∈ Ioc 0 m, z t ≤ 3/4 ∧
+    (hr : pairRegime m (2*ℓ) ((ℓ:ℝ)/m)) (z : ℕ → ℝ) (hz : ∀ t ∈ Ioc 0 m, z t ≤ 3/4 ∧
       mean (pairExponent m H ((ℓ:ℝ)/m)) 0 (obstructionRatio H L R t) = z t) :
     (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) + pairCorrection m ℓ ≤
       Real.log ((∑ π : Fin m ≃ V, Real.exp
@@ -473,8 +445,7 @@ theorem trimmedLower {Ω : Type} [Fintype Ω] [Nonempty Ω] {m k : ℕ} (hk : k 
     (v : ℕ → Ω → ℝ) (z : ℕ → ℝ)
     (hz : ∀ t ∈ Ioc 0 m, 0 ≤ z t ∧ z t ≤ 3/4 ∧ mean (fun _ => 0) 0 (v t) = z t) :
     (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) - 4*k ≤
-      Real.log ((∑ π, Real.exp (∑ t ∈ Ioc k m, gain (v t π))) /
-        Fintype.card Ω) := by
+      Real.log ((∑ π, Real.exp (∑ t ∈ Ioc k m, gain (v t π))) / Fintype.card Ω) := by
   exact RankTilt.trimmedLower hk v z hz
 
 theorem levelTail {V : Type} [Fintype V] {m D t : ℕ} [Nonempty (Fin m ≃ V)]
@@ -506,8 +477,7 @@ theorem exteriorFiber {V : Type} [Fintype V] {m D k q : ℕ} [Nonempty (Fin m �
     {L α γ δ τ : ℝ} (hd : terminalModel D H Δ charge) (hs : moveRegime m D k q L α γ δ τ)
     (I : Finset V) (hi : I.card = q) :
     (∑ π ∈ univ.filter (fun π : Fin m ≃ V => sites (block m) π q = I),
-        exteriorWeight Δ q L π) ≤
-      q.factorial * (partition (orderGain m k (block m) Δ) 1 *
+        exteriorWeight Δ q L π) ≤ q.factorial * (partition (orderGain m k (block m) Δ) 1 *
         moveCost m D k q L α γ δ τ) := by
   exact RankTilt.exteriorFiber hd hs I hi
 
@@ -516,8 +486,7 @@ open Filter Topology
 theorem pointScales (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
     (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0)) :
-    Tendsto (fun i => Real.log (sparsityScale (n i) (d i))) atTop atTop ∧
-    ∀ᶠ i in atTop,
+    Tendsto (fun i => Real.log (sparsityScale (n i) (d i))) atTop atTop ∧ ∀ᶠ i in atTop,
       let y := sparsityScale (n i) (d i)
       pointData (n i) (d i) (m i) (initialCut (n i) (d i) (m i)) (terminalCut (n i))
         (Real.log y) y (sizeScale (n i)) := by
@@ -525,20 +494,17 @@ theorem pointScales (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
 
 theorem terminalScales {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b) :
     let D := 2*d*(d+1)
-    j ≤ m ∧ sparse m k D ∧
-      ∀ q ∈ Ioc j (min (4*D) m),
+    j ≤ m ∧ sparse m k D ∧ ∀ q ∈ Ioc j (min (4*D) m),
         moveRegime m D k q (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2) := by
   exact RankTilt.terminalScales h
 
 theorem shortScale {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b) :
     let A := shortCost m (2*d*(d+1)) k j (3*s) (1/s^5)
-    A ≤ Real.exp (3*s*k + b^6) ∧
-      ((d:ℝ)^2/n ≤ s → k = 0 ∧ A ≤ (1+1/s)^2) := by
+    A ≤ Real.exp (3*s*k + b^6) ∧ ((d:ℝ)^2/n ≤ s → k = 0 ∧ A ≤ (1+1/s)^2) := by
   exact RankTilt.shortScale h
 
 theorem moveScale {n d m k j q : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
-    (hq : q ∈ Ioc j (min (4*(2*d*(d+1))) m))
-    (hi : innerProduct m q ≤ (4:ℝ)^q) :
+    (hq : q ∈ Ioc j (min (4*(2*d*(d+1))) m)) (hi : innerProduct m q ≤ (4:ℝ)^q) :
     let W := moveCost m (2*d*(d+1)) k q (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2)
     0 < W ∧ Real.log W + q*Real.log m ≤ 3*s*k + q*(2*Real.log 2 + 10/s) := by
   exact RankTilt.moveScale h hq hi
@@ -574,34 +540,29 @@ theorem stationaryProfile {θ : ℝ} (hθ : 0 < θ) :
 
 theorem extremeSign (u c : ℝ) (hu : 0 < u) (hc : 0 < c)
     (h : 3 * degreeMean u = 2 * Real.log (series 0 u)) :
-    0 ≤ extremeRate c ∧ extremeRate c ≤ 2*c^2 ∧
-      (extremeRate c = 0 ↔ c ≤ multiplier u) ∧
+    0 ≤ extremeRate c ∧ extremeRate c ≤ 2*c^2 ∧ (extremeRate c = 0 ↔ c ≤ multiplier u) ∧
       (0 < extremeRate c ↔ multiplier u < c) := by
   exact RankTilt.extremeSign u c hu hc h
 
 theorem rootExponent {n d q : ℕ} {s c : ℝ} (hd : 0 < d) (hq : 0 < q)
     (hs : 0 < s) (hc : 0 < c) (hx : sizeError n d s c ≤ 1) :
     let θ := 2*(q:ℝ)/d
-    ∃ z : ℝ, 0 < z ∧ z ≤ θ*(θ+1) ∧
-      q*(Real.log ((d:ℝ)^2/n)+rate θ z+100/s) ≤
+    ∃ z : ℝ, 0 < z ∧ z ≤ θ*(θ+1) ∧ q*(Real.log ((d:ℝ)^2/n)+rate θ z+100/s) ≤
       d*(extremeRate c + degreeCut c*sizeError n d s c) := by
   exact RankTilt.rootExponent hd hq hs hc hx
 
 theorem growingExponent {n d q : ℕ} (hn : 0 < n) (hd : 0 < d) (hq : 0 < q) (s : ℝ) :
     let θ := 2*(q:ℝ)/d
-    q*(Real.log ((d:ℝ)^2/n)+rate θ (θ^2)+100/s) ≤
-      2*Real.exp (100/s)*largeRate n d := by
+    q*(Real.log ((d:ℝ)^2/n)+rate θ (θ^2)+100/s) ≤ 2*Real.exp (100/s)*largeRate n d := by
   exact RankTilt.growingExponent hn hd hq s
 
 theorem growingErrors {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
-    (hs : n ≤ d^2) :
-    2*(b^20+y^8*((d:ℝ)^2/n)) + 4*k + 3*s*k + b^6 + b + 1 ≤
+    (hs : n ≤ d^2) : 2*(b^20+y^8*((d:ℝ)^2/n)) + 4*k + 3*s*k + b^6 + b + 1 ≤
       (1/s)*largeRate n d := by
   exact RankTilt.growingErrors h hs
 
 theorem rootApproach (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
-    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
-    (c : ℝ) (hc : 0 < c)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i) (c : ℝ) (hc : 0 < c)
     (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c)) :
     ∀ ε > (0:ℝ), ∀ᶠ i in atTop,
       let y := sparsityScale (n i) (d i)
@@ -614,25 +575,21 @@ theorem rootApproach (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
       degreeCut c*sizeError (n i) (d i) s c + 1/s ≤ ε := by
   exact RankTilt.rootApproach n d m hn hd c hc hx
 
-theorem typicalProfiles (z : ℝ) (hz : 0 < z) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
-      ∀ (V : Type) [Fintype V] [LinearOrder V] (D : Finset V) (d : ℕ),
-        D.card = d → 1 ≤ d →
+theorem typicalProfiles (z : ℝ) (hz : 0 < z) : ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
+      ∀ (V : Type) [Fintype V] [LinearOrder V] (D : Finset V) (d : ℕ), D.card = d → 1 ≤ d →
         ∃ T : Finset (V → ℕ),
           (∀ j ∈ T, (∀ v, v ∉ D → j v = 0) ∧ Even (∑ v,j v) ∧ degreeEnergy z d j ≤ C*d) ∧
           c*(series 0 z)^d ≤ ∑ j ∈ T, degreeMass z j := by
   exact RankTilt.typicalProfiles z hz
 
-theorem criticalOptimization :
-    ∃ u : ℝ, (0 < u ∧ 3*degreeMean u = 2*Real.log (series 0 u)) ∧
+theorem criticalOptimization : ∃ u : ℝ, (0 < u ∧ 3*degreeMean u = 2*Real.log (series 0 u)) ∧
       (∀ z : ℝ, 0 < z ∧ 3*degreeMean z = 2*Real.log (series 0 z) → z = u) ∧
       sSup (profile '' Set.Ioi 0) = -2*Real.log (multiplier u) ∧
       profile (degreeMean u) = -2*Real.log (multiplier u) ∧
       rate (degreeMean u) u = -2*Real.log (multiplier u) := by
   exact RankTilt.criticalOptimization
 
-theorem criticalBracket {u : ℝ} (hu : 0 < u)
-    (hc : 3*degreeMean u = 2*Real.log (series 0 u)) :
+theorem criticalBracket {u : ℝ} (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u)) :
     7.085552745 < u ∧ u < 7.085552747 ∧
       0.95481750 < multiplier u ∧ multiplier u < 0.95481752 := by
   exact RankTilt.criticalBracket hu hc

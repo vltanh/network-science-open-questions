@@ -1,32 +1,35 @@
-import EdgeOrders.Points
-import EdgeOrders.LayoutCount
-import EdgeOrders.ConnectedClique
-import EdgeOrders.RootProfiles
-import EdgeOrders.CliqueProfiles
-import EdgeOrders.Growing
-import RankTilt.DegreeSample
-import RankTilt.RateErrors
-import EdgeOrders.Factorial
-import RankTilt.FarMoments
-import EdgeOrders.InnerContact
-import EdgeOrders.LastRank
-import RankTilt.Exterior
-import EdgeOrders.Model
-import EdgeOrders.SiteMatrix
-import RankTilt.SmoothLaw
-import EdgeOrders.Terminal
-import EdgeOrders.Lines
-import EdgeOrders.Sampler
-import EdgeOrders.GridDeficit
-import RankTilt.Displacement
-import RankTilt.Likelihood
-import RankTilt.BulkLimit
+module
+
+public import EdgeOrders.Points
+public import EdgeOrders.LayoutCount
+public import EdgeOrders.ConnectedClique
+public import EdgeOrders.RootProfiles
+public import EdgeOrders.CliqueProfiles
+public import EdgeOrders.Growing
+public import RankTilt.DegreeSample
+public import RankTilt.RateErrors
+public import EdgeOrders.Factorial
+public import RankTilt.FarMoments
+public import EdgeOrders.InnerContact
+public import EdgeOrders.LastRank
+public import RankTilt.Exterior
+public import EdgeOrders.Model
+public import EdgeOrders.SiteMatrix
+public import RankTilt.SmoothLaw
+public import EdgeOrders.Terminal
+public import EdgeOrders.Lines
+public import EdgeOrders.Sampler
+public import EdgeOrders.GridDeficit
+public import RankTilt.Displacement
+public import RankTilt.Likelihood
+public import RankTilt.BulkLimit
 
 /-!
 Compose the graph and order estimates on the same finite space.
 The orders here are bijections from ranks to the actual edges of the target.
 -/
 
+@[expose] public section
 set_option autoImplicit false
 open Finset EdgeOrders RankTilt
 open scoped Classical
@@ -447,11 +450,11 @@ theorem matchingFloor {n m : ℕ} (hn : 2 ≤ n) (he : n = 2*m)
   have h₀ : 1/(4*(n-1:ℝ)) ≤ 1/(n:ℝ) :=
     div_le_div_of_nonneg_left zero_le_one (by positivity) (by linarith)
   have h₁ : 1/(n:ℝ) ≤ bulkError n 1 m := by
-    unfold bulkError
-    dsimp only [Nat.cast_one]
+    simp only [bulkError,Nat.cast_one]
     apply le_trans _ (le_mul_of_one_le_left (by positivity) (by norm_num))
     apply le_add_of_le_of_nonneg
-    · exact le_mul_of_one_le_right (by positivity) (le_add_of_nonneg_right (sq_nonneg _))
+    · exact le_mul_of_one_le_right (by positivity : 0 ≤ (1:ℝ)/n)
+        (le_add_of_nonneg_right (sq_nonneg (harmonicTail m 0)))
     · positivity
   have h₂ := (Real.le_log_iff_exp_le hp).mp
     (show -bulkError n 1 m ≤ Real.log (regularScale n 1 m) by rw [neg_div] at hs; linarith)

@@ -19,6 +19,23 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
+/-!
+# Labelled graph sampling and the likelihood of a regular target
+
+Edges use increasing labels. At every legal draw one of the unused pairs is chosen
+uniformly. Target completion equals the sum over orders with transition weights
+given by residual degrees. Restricting the order to a final set gives exact
+conditional means for the loops and the total forbidden count.
+
+The interaction estimates count contacts, crossings and the cost of blocking edges.
+Terminal bounds group residual sets by their degrees. A weighted simplicity bound
+uses point exchanges to estimate the realization count and the edge interaction.
+The connectedClique construction gives targets supporting the residual profiles.
+
+The deterministic grid bounds compare order sums with the explicit regularCount.
+No asymptotic enumeration law is needed for these finite estimates.
+-/
+
 @[expose] public section
 open Finset
 open scoped Classical

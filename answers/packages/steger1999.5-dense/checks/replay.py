@@ -12,7 +12,35 @@ import tomllib
 def replay(project):
     name = tomllib.loads((project / "lakefile.toml").read_text())["name"]
     config = json.loads((project / "palomar" / name / "comparator.json").read_text())
+
+    def definitions(path):
+        begin = "-- BEGIN SHARED DEFINITIONS\n"
+        end = "-- END SHARED DEFINITIONS\n"
+        text = path.read_text()
+        if text.count(begin) != 1 or text.count(end) != 1:
+            raise ValueError(f"Missing shared definition block in {path}")
+        return text.split(begin, 1)[1].split(end, 1)[0]
+
+    challenge = project / "palomar" / name / "Challenge.lean"
+    if definitions(challenge) != definitions(project / name / "Defs.lean"):
+        raise ValueError("The shared definition blocks differ")
     subprocess.run(["lake", "env", "lean", "scripts/Audit.lean"], cwd=project, check=True)
+
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    recorded = (docs / "paper_routes.tsv").read_text().splitlines()[1:]
+    routes = (project / ".lake/route_deps.tsv").read_text().splitlines()
+    if recorded != [row.rstrip() for row in routes]:
+        raise ValueError("The theorem dependency map differs from the Lean audit")
+    entries = [row.split("\t") for row in routes]
+    compared = [name + "Challenge." + row[1].rsplit(".", 1)[-1] for row in entries]
+    if compared != config["theorem_names"]:
+        raise ValueError("The audited declarations differ from the comparator list")
+    paper = docs / "paper.tex"
+    if paper.is_file():
+        labels = set(re.findall(r"\\label\{([^}]+)\}", paper.read_text()))
+        for row in entries:
+            if row[2] and not set(row[2].split(",")) <= labels:
+                raise ValueError(f"Missing manuscript reference for {row[1]}")
     compare_exports(project, name, config)
 
 

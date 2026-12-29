@@ -1,6 +1,22 @@
-import EdgeOrders.Defs
-import RankTilt.Defs
+module
 
+public import EdgeOrders.Defs
+public import RankTilt.Defs
+
+/-!
+# Joint sampler statements
+
+The vertices of a labelled simple graph are Fin n. The regular targets have even n*d
+and m edges, and their one-run masses sum to successMass. Independent restarts
+give the conditional law. The likelihood flag is true for that law, false for one run.
+
+The asymptotic input regularEnumeration is the regular case of the enumeration
+formula of Liebenau and Wormald, arXiv:1702.08373v3, page 2. For every sequence of
+legal degrees with n tending to infinity, the target count divided by regularCount
+tends to one. The finite comparisons with regularCount use no enumeration hypothesis.
+-/
+
+@[expose] public section
 set_option autoImplicit false
 open Finset EdgeOrders RankTilt
 open scoped Classical

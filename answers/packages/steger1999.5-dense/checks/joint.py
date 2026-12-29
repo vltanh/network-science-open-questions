@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 from replay import compare_exports
@@ -19,9 +20,20 @@ def main():
     parser.add_argument("--tilt", type=Path, default=default)
     parser.add_argument("--replay", action="store_true",
                         help="Compare the joint theorem statements and replay their proofs.")
+    parser.add_argument("--all", action="store_true",
+                        help="Run finite checks, build both libraries and replay all comparisons.")
     args = parser.parse_args()
     orders = args.orders.resolve()
     tilt = args.tilt.resolve()
+    if args.all:
+        for package, project, tests in (
+                (checks, orders, ("orders", "extremes")),
+                (default.parent / "checks", tilt, ("orders", "critical"))):
+            for test in tests:
+                subprocess.run([sys.executable, "-B", str(package / f"{test}.py")], check=True)
+            subprocess.run(["lake", "build"], cwd=project, check=True)
+            subprocess.run([sys.executable, "-B", str(package / "replay.py"), str(project)],
+                           check=True)
     source = checks / "Joint.lean"
     expected = set(re.findall(r"^#print axioms ([\w.]+)$", source.read_text(), re.M))
     if not expected:
@@ -45,7 +57,7 @@ def main():
     if expected != accepted:
         raise ValueError(f"Missing axiom output for {sorted(expected - accepted)}")
 
-    if args.replay:
+    if args.replay or args.all:
         settings = json.loads((checks / "Joint/comparator.json").read_text())
         if not set(settings["theorem_names"]) <= accepted:
             raise ValueError("The axiom audit must include all joint comparison theorems")
