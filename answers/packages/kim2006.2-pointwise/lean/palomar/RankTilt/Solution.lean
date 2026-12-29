@@ -16,6 +16,7 @@ public import RankTilt.OuterForm
 public import RankTilt.FixedSize
 public import RankTilt.RawMoment
 public import RankTilt.Weighted
+public import RankTilt.MomentTime
 
 public section
 open Finset
@@ -424,4 +425,22 @@ theorem weightedTransfer {Ω J : Type} [Fintype Ω] [Nonempty Ω]
     Real.log ((∑ x, Real.exp (F x)) / (Fintype.card Ω : ℝ)) ≤
       L + u*A + (1-u)*B - Real.log (1-δ) := by
   exact RankTilt.weightedTransfer F D T R W u w A B L δ hu hw hs hδ hW hD hR hF
+
+theorem controlledMass {V : Type} [Fintype V] {m ℓ D h : ℕ} [Nonempty (Fin m ≃ V)]
+    {H J : V → Finset V} {F : (Fin m ≃ V) → ℝ} (hm : 0 < m) (hh : h ≤ m)
+    (hH : pairModel (2*ℓ) H) (hJ : ∀ i, (J i).card ≤ D) (hf : pinned F) :
+    1 - exceptional m D h ≤ mean F 1
+      (fun π => if controlled ℓ D h H J π then 1 else 0) := by
+  exact RankTilt.controlledMass hm hh hH hJ hf
+
+theorem oneMoment {V : Type} [Fintype V] {m ℓ D h t : ℕ} [Nonempty (Fin m ≃ V)]
+    {H J L R : V → Finset V} {x y E : ℝ} (hm : 0 < m) (ht : t ∈ Ioc 0 m)
+    (hH : pairSplit ℓ H L R) (hJ : contactModel D J L R)
+    (hu : liveUniform m V) (hr : momentRegime m ℓ D t x y E)
+    (F : (Fin m ≃ V) → ℝ) :
+    mean F 0 (fun π => if controlled ℓ D h H J π then
+      Real.exp (x*|pairComponent H t π| + y*|gated L R t π|) else 0) ≤
+        4*((m:ℝ)+1)*Real.exp E := by
+  exact RankTilt.oneMoment hm ht hH hJ hu hr F
+
 end RankTiltChallenge

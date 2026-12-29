@@ -32,9 +32,11 @@ import all RankTilt.LiveMoments
 import all RankTilt.Loads
 import all RankTilt.LocalDrift
 import all RankTilt.Marginal
+import all RankTilt.MomentTime
 import all RankTilt.Moments
 import all RankTilt.Normalizer
 import all RankTilt.Obstruction
+import all RankTilt.Occupancy
 import all RankTilt.OuterForm
 import all RankTilt.PairKernel
 import all RankTilt.Quadratic
@@ -45,6 +47,7 @@ import all RankTilt.Replacement
 import all RankTilt.Sensitivity
 import all RankTilt.Series
 import all RankTilt.SignedDrift
+import all RankTilt.SiteForms
 import all RankTilt.Solution
 import all RankTilt.Stationary
 import all RankTilt.Swaps
@@ -117,7 +120,9 @@ meta def paperResults : List (String × Name) :=
    ("Quadratic forms, absent middle site", ``RankTilt.outerBound),
    ("Quadratic forms, fixed size", ``RankTilt.subsetConditioning),
    ("Pair tilt, centred exponent", ``RankTilt.rawPairMoment),
-   ("Smooth partition, weighted exponential transfer", ``RankTilt.weightedTransfer)]
+   ("Smooth partition, weighted exponential transfer", ``RankTilt.weightedTransfer),
+   ("Smooth partition, typical orders", ``RankTilt.controlledMass),
+   ("Smooth partition, fixed time", ``RankTilt.oneMoment)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -175,7 +180,9 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.outerBound,
    ``RankTiltChallenge.subsetConditioning,
    ``RankTiltChallenge.rawPairMoment,
-   ``RankTiltChallenge.weightedTransfer]
+   ``RankTiltChallenge.weightedTransfer,
+   ``RankTiltChallenge.controlledMass,
+   ``RankTiltChallenge.oneMoment]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
