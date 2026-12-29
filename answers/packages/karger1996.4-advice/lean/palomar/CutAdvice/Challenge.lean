@@ -153,4 +153,17 @@ theorem halfUnit (k c : ℤ) : (k : ℝ) - 1/2 < c ↔ k ≤ c := by sorry
 theorem returnValue (k m : ℤ) (hc : -(m : ℝ) ≤ -((k : ℝ)-1/2))
     (hu : m ≤ k) : m = k := by sorry
 
+theorem pathProjection (I : Type) (U : I → Prop) (v : I → ℝ) (u : I)
+    (r b : ℝ) (hr : 0 ≤ r) (hu : U u) (hb : b ≤ r) :
+    (∀ i, U i → ∀ z : ℝ, -r ≤ z → z ≤ r → v i + z ≤ v u + b) ↔
+    b = r ∧ ∀ i, U i → v i ≤ v u := by sorry
+
+theorem maximum (I : Type) [Fintype I] (w : I → I → ℝ)
+    (x y h F G : I → ℝ) (z D V M : ℝ) (R : I → I → ℝ)
+    (hh : ∀ i, 0 ≤ h i) (hd : 0 ≤ D)
+    (hmax : ∀ r f g v, feasible w (x+h) (y+h) (z+D) r f g v → value f v ≤ M)
+    (hp : feasible w x y z R F G V ∧ value F V = M - (D + ∑ i, h i)) :
+    feasible w x y z R F G V ∧
+    ∀ r f g v, feasible w x y z r f g v → value f v ≤ value F V := by sorry
+
 end CutAdviceChallenge
