@@ -1,7 +1,7 @@
 module
 
 public import SparseColours.Paths
-public import SparseColours.CriticalDefs
+public import SparseColours.ChromaticDefs
 
 public section
 
@@ -392,5 +392,36 @@ theorem critical_interior (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ)
 theorem floor_probability (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ s : ℝ, 0 ≤ s → s ≤ R →
       c ≤ failureProb (Fin n) q ⌊s*n⌋₊ ⌊threshold q s*n⌋₊ := by sorry
+
+theorem odd_obstruction {m : ℕ → ℕ} {c : ℝ} (hc : 1/2 < c)
+    (hm : Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 c)) :
+    Tendsto (fun n => failureProb (Fin n) 2 0 (m n)) atTop (𝓝 1) := by sorry
+
+theorem typical (q : ℕ) [NeZero q] (hq : 3 ≤ q) {m : ℕ → ℕ} {c : ℝ}
+    (hm : Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 c))
+    (hl : lowerBoundary q < c) (hu : c < threshold q 0) :
+    Tendsto (fun n => chromaticProb n (m n) q) atTop (𝓝 1) := by sorry
+
+theorem critical_choices (q : ℕ) [NeZero q] (hq : 3 ≤ q) {m : ℕ → ℕ}
+    (hm : Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 (threshold q 0))) :
+    Tendsto (fun n => chromaticProb n (m n) q + chromaticProb n (m n) (q+1)) atTop (𝓝 1) ∧
+    (Tendsto (fun n => chromaticProb n (m n) q) atTop (𝓝 1) ↔
+      Tendsto (fun n => ((m n:ℝ) - meanAt q n 0) / Real.sqrt n) atTop atBot) ∧
+    (Tendsto (fun n => chromaticProb n (m n) (q+1)) atTop (𝓝 1) ↔
+      Tendsto (fun n => ((m n:ℝ) - meanAt q n 0) / Real.sqrt n) atTop atTop) ∧
+    ∀ u : ℝ, 0 < u → u < 1 →
+      (Tendsto (fun n => chromaticProb n (m n) (q+1)) atTop (𝓝 u) ↔
+        Tendsto (fun n => ((m n:ℝ) - crossingQuantile (Fin n) q 0 u) /
+          Real.sqrt n) atTop (𝓝 0)) := by sorry
+
+theorem critical_mixture (q : ℕ) [NeZero q] (hq : 3 ≤ q) {u : ℝ}
+    (hu : 0 ≤ u) (hu' : u ≤ 1) :
+    ∃ m : ℕ → ℕ, (∀ n, m n ≤ n.choose 2) ∧
+      Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 (threshold q 0)) ∧
+      Tendsto (fun n => chromaticProb n (m n) q) atTop (𝓝 (1-u)) ∧
+      Tendsto (fun n => chromaticProb n (m n) (q+1)) atTop (𝓝 u) := by sorry
+
+theorem floor_chromatic (q : ℕ) [NeZero q] (hq : 3 ≤ q) :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, c ≤ chromaticProb n ⌊threshold q 0 * n⌋₊ (q+1) := by sorry
 
 end SparseColoursChallenge
