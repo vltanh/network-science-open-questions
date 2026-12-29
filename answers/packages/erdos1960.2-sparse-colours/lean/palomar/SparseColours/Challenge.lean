@@ -1,6 +1,7 @@
 module
 
 public import SparseColours.Paths
+public import SparseColours.Fresh
 
 public section
 
@@ -221,5 +222,27 @@ theorem quantile_gap {u v : ℝ} (hF : WindowKernel F) (hC : 0 ≤ C)
     ∃ a b : ℝ, 0 < a ∧ ∀ᶠ n in atTop, a ≤ y n - x n ∧ y n - x n ≤ b := by sorry
 
 end
+
+theorem exponential_occupation (Γ : ℕ) :
+    ∃ t : ℝ, 0 < t ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      avg (fun ω : Fin L → Pair V => Real.exp (t * total (activity q r) 0 ω)) ≤ 2 := by sorry
+
+theorem capped_variance (Γ : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      variance (fun ω : Fin L → Pair V => total (feasible q r) 0 ω) ≤ C * L := by sorry
+
+theorem simple_occupation (Γ : ℕ) :
+    ∃ t B : ℝ, 0 < t ∧ 0 < B ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      L ≤ (Fintype.card V).choose 2 →
+      avg (fun ω : Fresh V L => Real.exp (t * total (activity q r) 0 ω.val)) ≤ B := by sorry
+
+theorem simple_variance (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ r : ℕ, r ≤ R * Fintype.card V →
+      variance (fun ω : Fresh V ((Fintype.card V).choose 2) =>
+        total (feasible q r) 0 ω.val) ≤ C * (Fintype.card V : ℝ) := by sorry
 
 end SparseColoursChallenge
