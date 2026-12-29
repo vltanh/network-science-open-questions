@@ -584,6 +584,7 @@ theorem coverRigidity {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {
     (hn : 3 ≤ Fintype.card V)
     (he : prob μ (fun ω => discovered X (Fintype.card V) ω = Fintype.card V) =
       (1/2:ℝ)^(Fintype.card V-2)) :
-    (∀ v, 0 < π v) ∧ ∀ v w, 0 < P v w → v ≠ w ∧ P v w = 1/2 := by sorry
+    (∀ v, 0 < π v) ∧ (∀ v w, 0 < P v w → v ≠ w ∧ P v w = 1/2) ∧
+    (∀ v w, π v = π w) ∧ ∀ v w, Relation.ReflTransGen (fun v w => 0 < P v w) v w := by sorry
 
 end RangeTailChallenge
