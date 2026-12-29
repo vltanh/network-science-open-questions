@@ -252,6 +252,18 @@ def meanRatio (m d t : ℕ) : ℝ := deficitMean m d t / pairCount t
 /-- Singular factor in the likelihood of a q-edge terminal set. -/
 def singularProduct (q m : ℕ) : ℝ :=
   ∏ t ∈ Ioc q m, (1 - ((q:ℝ) / t)^2)⁻¹
+/-- Other edges incident to a specified endpoint. -/
+def sideSites (G : Finset (V × V)) (u : ↥G) (v : V) : Finset ↥G :=
+  univ.filter fun i => i.val ∈ (incident G v).erase u.val
+
+/-- Other edges incident to the lower endpoint. -/
+def leftSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := sideSites G u u.val.1
+
+/-- Other edges incident to the higher endpoint. -/
+def rightSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := sideSites G u u.val.2
+
+/-- Neighbours in the line graph. -/
+def lineSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := leftSites G u ∪ rightSites G u
 
 end EdgeOrders
 -- END SHARED DEFINITIONS
@@ -513,5 +525,17 @@ theorem singularFactor (q m : ℕ) (h : q ≤ m) :
       ((2*q).choose q : ℝ) * (m.factorial : ℝ)^2 /
         ((m-q).factorial * ((m+q).factorial : ℝ)) ∧
     singularProduct q m ≤ (4:ℝ)^q := by sorry
+theorem lineModel (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    ((∀ u, (lineSites G u).card = 2*(d-1)) ∧ (∀ u, u ∉ lineSites G u) ∧
+      (∀ u i, i ∈ lineSites G u ↔ u ∈ lineSites G i)) ∧
+    ∀ u, (leftSites G u).card = d-1 ∧ (rightSites G u).card = d-1 ∧
+      Disjoint (leftSites G u) (rightSites G u) ∧ lineSites G u = leftSites G u ∪ rightSites G u ∧
+      ∀ i ∈ leftSites G u, (∑ j ∈ rightSites G u, if j ∈ lineSites G i then (1:ℝ) else 0) ≤ 1 := by sorry
+
+theorem lineDeficit (G : Finset (V × V)) (t : ℕ) (hg : simple G) (π : Fin G.card ≃ ↥G) :
+    let X (i : ↥G) := live π t i.val
+    (∑ i, X i * ∑ j ∈ lineSites G i, X j) / 2 +
+      (∑ u, (1-X u) * (∑ i ∈ leftSites G u, X i) * ∑ j ∈ rightSites G u, X j) =
+    blocked G (residualSet π t) := by sorry
 
 end EdgeOrdersChallenge

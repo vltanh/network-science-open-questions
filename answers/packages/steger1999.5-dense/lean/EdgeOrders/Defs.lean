@@ -252,6 +252,18 @@ def meanRatio (m d t : ℕ) : ℝ := deficitMean m d t / pairCount t
 /-- Singular factor in the likelihood of a q-edge terminal set. -/
 def singularProduct (q m : ℕ) : ℝ :=
   ∏ t ∈ Ioc q m, (1 - ((q:ℝ) / t)^2)⁻¹
+/-- Other edges incident to a specified endpoint. -/
+def sideSites (G : Finset (V × V)) (u : ↥G) (v : V) : Finset ↥G :=
+  univ.filter fun i => i.val ∈ (incident G v).erase u.val
+
+/-- Other edges incident to the lower endpoint. -/
+def leftSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := sideSites G u u.val.1
+
+/-- Other edges incident to the higher endpoint. -/
+def rightSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := sideSites G u u.val.2
+
+/-- Neighbours in the line graph. -/
+def lineSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := leftSites G u ∪ rightSites G u
 
 end EdgeOrders
 -- END SHARED DEFINITIONS
