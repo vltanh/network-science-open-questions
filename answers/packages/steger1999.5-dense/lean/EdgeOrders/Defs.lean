@@ -1,5 +1,9 @@
 module
 
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Topology.Algebra.Field
@@ -23,6 +27,103 @@ def mass {V : Type} (p : V → ℝ) (A : Finset V) : ℝ := ∑ x ∈ A, p x
 /-- Density difference for simultaneous swaps. -/
 def mixed {V : Type} (σ τ : Equiv.Perm V) (w : V → ℝ) (x : V) : ℝ :=
   w x - w (σ x) - w (τ x) + w (σ (τ x))
+
+/-- Sum the products of transition factors over all possible successive choices.
+The order has length n and contains no repetitions. -/
+def peel {E : Type} [DecidableEq E] (w : Finset E → E → ℝ) : ℕ → Finset E → ℝ
+  | 0, _ => 1
+  | k + 1, S => ∑ e ∈ S, w S e * peel w k (S.erase e)
+
+/-- Sum over all orders of a given set, inserting an edge at each step. -/
+def orderSum {E : Type} [DecidableEq E] (w : Finset E → E → ℝ) (S : Finset E) : ℝ :=
+  peel w S.card S
+
+/-- Number of unordered pairs of the remaining points. -/
+def pairCount (t : ℕ) : ℝ := (t : ℝ) * (2 * (t : ℝ) - 1)
+
+/-- Number of unrestricted pairings on twice q labelled points. -/
+def pairings (q : ℕ) : ℝ := ∏ i ∈ range q, (2 * (i : ℝ) + 1)
+
+/-- The factorial weight of a degree vector. -/
+def degreeWeight {V : Type} [Fintype V] (j : V → ℕ) : ℝ :=
+  ∏ v, (Nat.factorial (j v) : ℝ)
+
+/-- Truncation of the degree generating function at the greatest possible degree. -/
+def degreeSeries (q : ℕ) (z : ℝ) : ℝ :=
+  ∑ j : Fin (q + 1), z ^ j.val / (Nat.factorial j.val : ℝ)^2
+
+variable {V : Type}
+
+/-- Edges of the undirected graph have their smaller endpoint first. -/
+def simple [LinearOrder V] (G : Finset (V × V)) : Prop :=
+  ∀ e ∈ G, e.1 < e.2
+
+/-- Sites incident to the vertex. -/
+def incident (G : Finset (V × V)) (v : V) : Finset (V × V) :=
+  G.filter (fun e => e.1 = v ∨ e.2 = v)
+
+/-- Number of sites at a vertex. -/
+def degree (G : Finset (V × V)) (v : V) : ℕ := (incident G v).card
+
+/-- Every vertex has the given degree. -/
+def regular (G : Finset (V × V)) (d : ℕ) : Prop := ∀ v, degree G v = d
+
+/-- Number of point pairs on a specified vertex pair. -/
+def ways (S : Finset (V × V)) (e : V × V) : ℝ :=
+  (degree S e.1 : ℝ) * (degree S e.2 : ℝ)
+
+/-- The vertices meeting a remaining edge span a clique of the target. -/
+def saturated [LinearOrder V] (G S : Finset (V × V)) : Prop :=
+  ∀ e : V × V, e.1 < e.2 → 0 < degree S e.1 → 0 < degree S e.2 → e ∈ G
+
+/-- Centred indicator of membership in the live edge set. -/
+def residual [DecidableEq V] (S : Finset (V × V)) (p : ℝ) (e : V × V) : ℝ :=
+  (if e ∈ S then 1 else 0) - p
+
+/-- Sum of edge variables around a vertex. -/
+def around (G : Finset (V × V)) (y : V × V → ℝ) (v : V) : ℝ :=
+  ∑ e ∈ incident G v, y e
+
+/-- Sum of products over distinct incident pairs, by vertex expansion. -/
+def adjacent [Fintype V] (G : Finset (V × V)) (y : V × V → ℝ) : ℝ :=
+  ((∑ v, (around G y v)^2) - 2 * ∑ e ∈ G, (y e)^2) / 2
+
+/-- Product sum on opposite endpoints of a middle edge. -/
+def outer (G : Finset (V × V)) (y : V × V → ℝ) (g : V × V) : ℝ :=
+  (around G y g.1 - y g) * (around G y g.2 - y g)
+
+variable [LinearOrder V]
+
+/-- A vertex and its neighbours. -/
+def closed (G : Finset (V × V)) (v : V) : Finset V :=
+  insert v ((incident G v).image (fun e => if e.1 = v then e.2 else e.1))
+
+variable [Fintype V]
+
+/-- Candidate vertex pairs when the previously inserted edges are F. -/
+def eligible (F : Finset (V × V)) : Finset (V × V) :=
+  univ.filter (fun e => e.1 < e.2 ∧ e ∉ F)
+
+/-- Denominator in the transition to the next edge. -/
+def available (G S : Finset (V × V)) : ℝ :=
+  ∑ e ∈ eligible (G \ S), ways S e
+
+/-- Inadmissible pairs from loops and pairs on inserted edges. -/
+def blocked (G S : Finset (V × V)) : ℝ :=
+  (∑ v, (degree S v : ℝ) * ((degree S v : ℝ) - 1) / 2) +
+    ∑ e ∈ G \ S, ways S e
+
+/-- Probability of completing the target from its remaining edge set S. -/
+def finish (G S : Finset (V × V)) : ℝ :=
+  orderSum (fun T e => ways T e / available G T) S
+
+/-- Product of unrestricted to restricted denominator ratios, summed over orders. -/
+def likelihood (G S : Finset (V × V)) : ℝ :=
+  orderSum (fun T _ => pairCount T.card / available G T) S
+
+/-- Remaining points outside a closed vertex neighbourhood. -/
+def outside (G S : Finset (V × V)) (v : V) : ℕ :=
+  ∑ u ∈ (closed G v)ᶜ, degree S u
 
 end EdgeOrders
 -- END SHARED DEFINITIONS
