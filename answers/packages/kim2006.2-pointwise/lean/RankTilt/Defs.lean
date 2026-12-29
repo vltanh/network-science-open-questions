@@ -343,5 +343,10 @@ def outerMatrix {V : Type} [Fintype V] (M : V → V → ℝ)
   (∀ g i j, W g i j ≠ 0 → g ≠ i ∧ g ≠ j ∧ i ≠ j) ∧
     ∀ i j, (∑ g, |W g i j|) ≤ M i j
 
+/-- The pair exponent built from centred indicators at every time. -/
+def rawPairs {V : Type} [Fintype V] (m : ℕ) (H : V → Finset V)
+    (a : ℝ) (π : Fin m ≃ V) : ℝ :=
+  -a * ∑ t ∈ Ioc 0 m, pairComponent H t π / t
+
 end RankTilt
 -- END SHARED DEFINITIONS

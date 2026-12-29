@@ -343,6 +343,11 @@ def outerMatrix {V : Type} [Fintype V] (M : V → V → ℝ)
   (∀ g i j, W g i j ≠ 0 → g ≠ i ∧ g ≠ j ∧ i ≠ j) ∧
     ∀ i j, (∑ g, |W g i j|) ≤ M i j
 
+/-- The pair exponent built from centred indicators at every time. -/
+def rawPairs {V : Type} [Fintype V] (m : ℕ) (H : V → Finset V)
+    (a : ℝ) (π : Fin m ≃ V) : ℝ :=
+  -a * ∑ t ∈ Ioc 0 m, pairComponent H t π / t
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -678,5 +683,22 @@ theorem subsetConditioning {V : Type} [Fintype V] {m t : ℕ} (hm : 0 < m)
     (hc : Fintype.card V = m) (ht : t ≤ m) (g : Finset V → ℝ) (hg : ∀ S, 0 ≤ g S) :
     (∑ S ∈ powersetCard t univ, g S) / (m.choose t : ℝ) ≤
       (m+1:ℝ) * bern ((t:ℝ)/m) univ g := by sorry
+theorem rawPairMoment {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {c : ℝ} (h : pairModel (2*ℓ) H)
+    (hc : c ∈ Set.Icc (0:ℝ) 2) (hr : pairRegime m (2*ℓ) (c*((ℓ:ℝ)/m))) :
+    |Real.log ((∑ π : Fin m ≃ V, Real.exp (rawPairs m H (c*((ℓ:ℝ)/m)) π)) /
+        Fintype.card (Fin m ≃ V)) -
+      c^2 * ((ℓ:ℝ)^3/m) * (1-1/(m:ℝ)^2)/24| ≤
+        32 * ((ℓ:ℝ)^2/m) * pairBudget m ℓ := by sorry
 
+theorem weightedTransfer {Ω J : Type} [Fintype Ω] [Nonempty Ω]
+    (F D : Ω → ℝ) (T : Finset J) (R : J → Ω → ℝ) (W : Ω → Prop)
+    (u : ℝ) (w : J → ℝ) (A B L δ : ℝ) (hu : 0 ≤ u) (hw : ∀ j ∈ T, 0 ≤ w j)
+    (hs : u + ∑ j ∈ T, w j = 1) (hδ : δ < 1)
+    (hW : 1 - δ ≤ mean F 1 (fun x => if W x then 1 else 0))
+    (hD : mean F 0 (fun x => Real.exp (D x)) ≤ Real.exp A)
+    (hR : ∀ j ∈ T, mean F 0 (fun x => if W x then Real.exp (R j x) else 0) ≤ Real.exp B)
+    (hF : ∀ x, W x → F x ≤ L + u*D x + ∑ j ∈ T, w j * R j x) :
+    Real.log ((∑ x, Real.exp (F x)) / (Fintype.card Ω : ℝ)) ≤
+      L + u*A + (1-u)*B - Real.log (1-δ) := by sorry
 end RankTiltChallenge
