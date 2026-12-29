@@ -8,6 +8,7 @@ public import RankTilt.Normalizer
 public import RankTilt.Live
 public import RankTilt.Displacement
 public import RankTilt.ComparisonLocal
+public import RankTilt.Sensitivity
 
 public section
 open Finset
@@ -266,5 +267,33 @@ theorem localComparison {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ 
       100 * a * D * mean (pairExponent m H a) b
         (fun π => |g π| * (1 + ∑ i ∈ U, rankCost π i)) := by
   exact RankTilt.localComparison h hr hb U hu g hg
+
+theorem pairCorrelation {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {a b : ℝ} (h : pairModel D H) (hr : pairRegime m D a)
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset V) (hu : U.card ≤ 5)
+    (g : (Fin m ≃ V) → ℝ) (hg : rankSupport U g) (hp : ∀ π, 0 ≤ g π)
+    (t : ℕ) (ht : t ≤ m) (e f : V) (he : e ∉ U) (hf : f ∉ U) (hne : e ≠ f) :
+    let F := pairExponent m H a
+    |mean F b (fun π => g π * (centredSite π t e * centredSite π t f))| ≤
+      2000 * pairNoise m D a * mean F b g := by
+  exact RankTilt.pairCorrelation h hr hb U hu g hg hp t ht e f he hf hne
+
+theorem pairSensitivity {V : Type} [Fintype V] {m D : ℕ} {H : V → Finset V}
+    {a : ℝ} (h : pairModel D H) (ha : 0 ≤ a) (U : Finset V) (σ : Equiv.Perm V)
+    (hs : ∀ i, i ∉ U → σ i = i) (π : Fin m ≃ V) :
+    oscillation H a U (relabel m σ π) = oscillation H a U π ∧
+    |pairExponent m H a (relabel m σ π) - pairExponent m H a π| ≤
+      oscillation H a U π := by
+  exact RankTilt.pairSensitivity h ha U σ hs π
+
+theorem pairSensitivityMoment {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {a b : ℝ} (h : pairModel D H) (hr : pairRegime m D a)
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset V) (hu : U.card ≤ 5)
+    (g : (Fin m ≃ V) → ℝ) (hg : rankSupport U g) (hp : ∀ π, 0 ≤ g π) :
+    let F := pairExponent m H a
+    mean F b (fun π => g π * oscillation H a U π ^ 2) ≤
+      3000000 * pairVariance m D a *
+        mean F b (fun π => g π * ∑ i ∈ U, rankCost π i ^ 2) := by
+  exact RankTilt.pairSensitivityMoment h hr hb U hu g hg hp
 
 end RankTiltChallenge

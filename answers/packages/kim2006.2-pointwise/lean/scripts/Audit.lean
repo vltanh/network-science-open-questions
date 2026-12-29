@@ -5,9 +5,11 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all RankTilt.Auxiliaries
 import all RankTilt.Blockers
 import all RankTilt.Comparison
 import all RankTilt.ComparisonLocal
+import all RankTilt.Correlation
 import all RankTilt.Critical
 import all RankTilt.Crossing
 import all RankTilt.Defs
@@ -24,11 +26,13 @@ import all RankTilt.Normalizer
 import all RankTilt.RankCost
 import all RankTilt.Relocation
 import all RankTilt.Replacement
+import all RankTilt.Sensitivity
 import all RankTilt.Series
 import all RankTilt.Solution
 import all RankTilt.Stationary
 import all RankTilt.Swaps
 import all RankTilt.Tilt
+import all RankTilt.TwoExchanges
 import all RankTilt.Weights
 
 open Lean Elab Command
@@ -75,7 +79,10 @@ meta def paperResults : List (String × Name) :=
    ("Pair tilt, variation", ``RankTilt.pairOscillation),
    ("Pair tilt, signed test", ``RankTilt.pairExchange),
    ("Pair tilt, exterior labels", ``RankTilt.exteriorCost),
-   ("Pair tilt, local comparison", ``RankTilt.localComparison)]
+   ("Pair tilt, local comparison", ``RankTilt.localComparison),
+   ("Pair tilt, exterior correlations", ``RankTilt.pairCorrelation),
+   ("Pair tilt, centred variation", ``RankTilt.pairSensitivity),
+   ("Pair tilt, second moment", ``RankTilt.pairSensitivityMoment)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -115,7 +122,10 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.pairOscillation,
    ``RankTiltChallenge.pairExchange,
    ``RankTiltChallenge.exteriorCost,
-   ``RankTiltChallenge.localComparison]
+   ``RankTiltChallenge.localComparison,
+   ``RankTiltChallenge.pairCorrelation,
+   ``RankTiltChallenge.pairSensitivity,
+   ``RankTiltChallenge.pairSensitivityMoment]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
