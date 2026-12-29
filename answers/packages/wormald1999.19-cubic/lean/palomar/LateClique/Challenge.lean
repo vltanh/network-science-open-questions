@@ -381,6 +381,39 @@ def mixedMoment (n d : ℕ) (r : Fin s → ℕ) (E : ∀ i, EdgeSet (m i)) : ℝ
 end LateClique
 -- END COMPONENT MOMENT DEFINITIONS
 
+-- BEGIN OUTSIDE MASS DEFINITIONS
+namespace LateClique
+
+variable {k K n : ℕ}
+
+def occurrence (F : EdgeSet K) (f : Fin K ↪ Fin n) (G : Graph (Fin n)) : Prop :=
+  (∀ x y, G (f x) (f y) ↔ adjacency F x y) ∧
+  ∀ x v, G (f x) v → ∃ y, f y = v
+
+abbrev Occurrences (F : EdgeSet K) (G : Graph (Fin n)) :=
+  {f : Fin K ↪ Fin n // occurrence F f G}
+
+def outsideSize (G : Graph (Fin n)) :=
+  n - (univ.filter (onePiece G)).sup card
+
+def shapes (d k : ℕ) := univ.filter (Target (k:=k) d)
+
+def outsideMass (n d k : ℕ) :=
+  process (V:=Fin n) d (fun G => regular d G ∧ outsideSize G = k) / finish n d
+
+def outsideTail (n d k : ℕ) :=
+  process (V:=Fin n) d (fun G => regular d G ∧ k ≤ outsideSize G) / finish n d
+
+def outsideLabel (d : ℕ) (F : EdgeSet k) (G : Graph (Fin n)) : ℝ :=
+  if regular d G ∧ outsideSize G = k then
+    (Fintype.card (Occurrences F G):ℝ) / k.factorial else 0
+
+def outsideShape (n d : ℕ) (F : EdgeSet k) :=
+  run d (outsideLabel (n:=n) d F) (d*n / 2) emptyGraph / finish n d
+
+end LateClique
+-- END OUTSIDE MASS DEFINITIONS
+
 open LateClique
 open scoped Classical
 
@@ -582,5 +615,19 @@ theorem componentMoments {s K d : ℕ} (hd : 3 ≤ d) (hk : 1 ≤ K)
       Filter.Tendsto (fun n => mixedMoment n d r E * (Real.log n)^(K*(d-1)))
         (evenOrders d)
         (nhds ((2*((d-1).factorial:ℝ))^K * L / automorphismFactor r E)) := by sorry
+
+theorem outsideLaw (d k : ℕ) (hd : 3 ≤ d) (hk : 1 ≤ k) :
+    (∀ n : ℕ, 4*k ≤ n → ∑ F ∈ shapes d k, outsideShape n d F = outsideMass n d k) ∧
+    ∃ A : EdgeSet k → ℝ,
+      (∀ F ∈ shapes d k, ∃ L : ℝ, 0 < L ∧
+        Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb F F j)
+          Filter.atTop (nhds L) ∧
+        A F = (2*((d-1).factorial:ℝ))^k * L / k.factorial ∧
+        Filter.Tendsto (fun n => outsideShape n d F * (Real.log n)^(k*(d-1)))
+          (evenOrders d) (nhds (A F))) ∧
+      Filter.Tendsto (fun n => outsideMass n d k * (Real.log n)^(k*(d-1)))
+        (evenOrders d) (nhds (∑ F ∈ shapes d k, A F)) ∧
+      Filter.Tendsto (fun n => outsideTail n d k * (Real.log n)^(k*(d-1)))
+        (evenOrders d) (nhds (∑ F ∈ shapes d k, A F)) := by sorry
 
 end LateCliqueChallenge
