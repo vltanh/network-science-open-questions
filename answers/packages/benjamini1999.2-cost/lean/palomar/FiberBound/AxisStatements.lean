@@ -50,4 +50,20 @@ theorem rankTwo :
     ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
       5 ≤ (b:ℝ) ∧ (b:ℝ) ≤ 81/14 ∧ (b:ℝ) < 6 := by sorry
 
+theorem chargeUpper :
+    let A : Finset ℕ := {0,1,3}
+    ∀ b ∈ bondScores (adjacent A) frame (jumps A), b ≤ 104/19 := by sorry
+
+theorem trackLower (n : ℕ) (hn : 0 < n) :
+    let A : Finset ℕ := {0,1,3}
+    ∃ b ∈ Virtual.periodic (adjacent A) frame, 104/19*(1-1/(n:ℝ)) ≤ b := by sorry
+
+theorem rankTwoExact :
+    let A : Finset ℕ := {0,1,3}
+    cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧
+    IsGLB (boundaryRatios frame (jumps A)) 12 ∧ IsLUB (finiteScores (adjacent A)) 6 ∧
+    IsLUB (Virtual.periodic (adjacent A) frame) (104/19) ∧
+    IsLUB (bondScores (adjacent A) frame (jumps A)) (104/19) ∧
+    104/19 ∉ bondScores (adjacent A) frame (jumps A) := by sorry
+
 end FiberBoundChallenge
