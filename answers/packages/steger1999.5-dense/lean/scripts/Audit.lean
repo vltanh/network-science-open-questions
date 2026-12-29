@@ -7,18 +7,22 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all EdgeOrders.Boundary
 import all EdgeOrders.Centered
+import all EdgeOrders.Circle
+import all EdgeOrders.CircleCuts
 import all EdgeOrders.Clique
 import all EdgeOrders.CliqueFactor
 import all EdgeOrders.CliqueGain
 import all EdgeOrders.CliqueProfiles
 import all EdgeOrders.CliqueSums
 import all EdgeOrders.Comparison
+import all EdgeOrders.ConnectedClique
 import all EdgeOrders.ConstantCost
 import all EdgeOrders.Contact
 import all EdgeOrders.Defect
 import all EdgeOrders.Deficit
 import all EdgeOrders.Defs
 import all EdgeOrders.Enumeration
+import all EdgeOrders.Expansion
 import all EdgeOrders.Extremal
 import all EdgeOrders.Factorial
 import all EdgeOrders.Fiber
@@ -132,7 +136,8 @@ meta def paperResults : List (String × Name) :=
    ("§9, regular residual graphs", ``EdgeOrders.constantProfile),
    ("§9, logarithmic threshold window", ``EdgeOrders.rootProfiles),
    ("§9, extreme likelihood at growing degrees", ``EdgeOrders.growingProfiles),
-   ("§9, exponential failure of pointwise uniformity", ``EdgeOrders.denseProfiles)]
+   ("§9, exponential failure of pointwise uniformity", ``EdgeOrders.denseProfiles),
+   ("§9, clique targets", ``EdgeOrders.connectedClique)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -204,7 +209,8 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.constantProfile,
    ``EdgeOrdersChallenge.rootProfiles,
    ``EdgeOrdersChallenge.growingProfiles,
-   ``EdgeOrdersChallenge.denseProfiles]
+   ``EdgeOrdersChallenge.denseProfiles,
+   ``EdgeOrdersChallenge.connectedClique]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

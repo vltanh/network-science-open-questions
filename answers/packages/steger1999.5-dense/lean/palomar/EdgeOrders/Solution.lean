@@ -21,6 +21,7 @@ public import EdgeOrders.CliqueGain
 public import EdgeOrders.CliqueProfiles
 public import EdgeOrders.RootProfiles
 public import EdgeOrders.Growing
+public import EdgeOrders.ConnectedClique
 
 public section
 open Finset
@@ -498,5 +499,10 @@ theorem denseProfiles (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     ∀ᶠ i in atTop, ∃ q k : ℕ, 1 ≤ k ∧ 8*k ≤ d i ∧ d i*k = 2*q ∧
       Real.exp (-64) * ((d i:ℝ)^3/n i) ≤ constantRate (n i) (d i) (m i) q k := by
   exact EdgeOrders.denseProfiles n d m hn hd hp
+
+theorem connectedClique (n d : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : Even (n*d)) :
+    ∃ G : Finset (Fin n × Fin n), simple G ∧ regular G d ∧ robust G d ∧
+      ∃ D : Finset (Fin n), D.card = d ∧ cliqueOn G D := by
+  exact EdgeOrders.connectedClique n d hd hs he
 
 end EdgeOrdersChallenge
