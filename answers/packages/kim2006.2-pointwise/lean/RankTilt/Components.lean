@@ -24,35 +24,47 @@ theorem pair_offset (h : pairModel (2*ℓ) H) (hr : pairRegime m (2*ℓ) a)
   rw [sub_add_eq_add_sub]
   exact (abs_sub _ _).trans ((add_le_add h₁ h₂).trans_eq (by ring))
 
-theorem adjacent_offset (h : pairModel (2*ℓ) H) (hr : pairRegime m (2*ℓ) a)
+theorem adjacent_mean (h : pairModel (2*ℓ) H) (hr : pairRegime m (2*ℓ) a)
     (hb : b ∈ Set.Icc (0:ℝ) 1) (ht : t ∈ Ioc 0 m) :
-    |offset (pairExponent m H a) b (pairComponent H t) +
+    |mean (pairExponent m H a) b (pairComponent H t) +
       b*a*(m*ℓ) * kernel m t| ≤
-       2 * (m*ℓ) * ((t:ℝ)/m)^2 * pairError m (2*ℓ) t a := by
+       (m*ℓ) * ((t:ℝ)/m)^2 * pairError m (2*ℓ) t a := by
   let F := pairExponent m H a
   let Y := fun i j (π : Fin m ≃ V) => centredSite π t i * centredSite π t j
-  let r := 2 * ((t:ℝ)/m)^2 * pairError m (2*ℓ) t a
+  let r := ((t:ℝ)/m)^2 * pairError m (2*ℓ) t a
   let u := b*a*kernel m t
   have hc : Fintype.card V = m := regime_card
-  have hh (i : V) (j) (hj : j ∈ H i) : |offset F b (Y i j) + u| ≤ r := by
-    have he := pair_offset h hr hb ht i j (by intro he; subst j; exact h.2.1 i hj)
+  have hh (i : V) (j) (hj : j ∈ H i) : |mean F b (Y i j) + u| ≤ r := by
+    have he := pairDrift h hr hb t ht i j (by intro he; subst j; exact h.2.1 i hj)
     rw [tie,ite_eq_left hj,mul_one] at he
     exact he
-  have hh' (i : V) : |∑ j ∈ H i, (offset F b (Y i j) + u)| ≤ (2*ℓ:ℕ)*r := by
+  have hh' (i : V) : |∑ j ∈ H i, (mean F b (Y i j) + u)| ≤ (2*ℓ:ℕ)*r := by
     rw [← h.1 i]
     exact sum_abs_bound _ (hh i)
   have hs := sum_abs_bound univ (fun i _ => hh' i)
   simp only [sum_add_distrib,sum_const,nsmul_eq_mul,card_univ,hc,h.1,Nat.cast_mul,
     Nat.cast_ofNat] at hs
-  have he : offset F b (pairComponent H t) = (∑ i, ∑ j ∈ H i, offset F b (Y i j))/2 := by
+  have he : mean F b (pairComponent H t) = (∑ i, ∑ j ∈ H i, mean F b (Y i j))/2 := by
     unfold Y pairComponent
-    simp only [offset_div,offset_sum]
+    simp only [mean_div,mean_sum]
   rw [he]
   unfold r u at hs
   rw [abs_le] at hs ⊢
   constructor
   · linear_combination hs.1/2
   · linear_combination hs.2/2
+
+theorem adjacent_offset (h : pairModel (2*ℓ) H) (hr : pairRegime m (2*ℓ) a)
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (ht : t ∈ Ioc 0 m) :
+    |offset (pairExponent m H a) b (pairComponent H t) +
+      b*a*(m*ℓ) * kernel m t| ≤
+       2 * (m*ℓ) * ((t:ℝ)/m)^2 * pairError m (2*ℓ) t a := by
+  have h₁ := adjacent_mean h hr hb ht
+  have h₂ := adjacent_mean h hr (b:=0) ⟨le_rfl,zero_le_one⟩ ht
+  unfold offset
+  simp only [zero_mul,add_zero] at h₂
+  rw [sub_add_eq_add_sub]
+  exact (abs_sub _ _).trans ((add_le_add h₁ h₂).trans_eq (by ring))
 
 omit [Fintype V] in
 theorem pairSplit.distinct (h : pairSplit ℓ H L R) {u i j : V}

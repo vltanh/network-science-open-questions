@@ -39,6 +39,7 @@ import all RankTilt.OuterForm
 import all RankTilt.PairKernel
 import all RankTilt.Quadratic
 import all RankTilt.RankCost
+import all RankTilt.RawMoment
 import all RankTilt.Relocation
 import all RankTilt.Replacement
 import all RankTilt.Sensitivity
@@ -51,6 +52,7 @@ import all RankTilt.Tangent
 import all RankTilt.Tilt
 import all RankTilt.TwoExchanges
 import all RankTilt.UniformRanks
+import all RankTilt.Weighted
 import all RankTilt.Weights
 
 open Lean Elab Command
@@ -113,7 +115,9 @@ meta def paperResults : List (String × Name) :=
    ("Bernoulli coordinates, linear exponent", ``RankTilt.bernLinear),
    ("Quadratic forms, truncation", ``RankTilt.quadraticBound),
    ("Quadratic forms, absent middle site", ``RankTilt.outerBound),
-   ("Quadratic forms, fixed size", ``RankTilt.subsetConditioning)]
+   ("Quadratic forms, fixed size", ``RankTilt.subsetConditioning),
+   ("Pair tilt, centred exponent", ``RankTilt.rawPairMoment),
+   ("Smooth partition, weighted exponential transfer", ``RankTilt.weightedTransfer)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -169,7 +173,9 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.bernLinear,
    ``RankTiltChallenge.quadraticBound,
    ``RankTiltChallenge.outerBound,
-   ``RankTiltChallenge.subsetConditioning]
+   ``RankTiltChallenge.subsetConditioning,
+   ``RankTiltChallenge.rawPairMoment,
+   ``RankTiltChallenge.weightedTransfer]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

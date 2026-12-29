@@ -14,6 +14,8 @@ public import RankTilt.Likelihood
 public import RankTilt.BulkLimit
 public import RankTilt.OuterForm
 public import RankTilt.FixedSize
+public import RankTilt.RawMoment
+public import RankTilt.Weighted
 
 public section
 open Finset
@@ -402,5 +404,24 @@ theorem subsetConditioning {V : Type} [Fintype V] {m t : ℕ} (hm : 0 < m)
     (∑ S ∈ powersetCard t univ, g S) / (m.choose t : ℝ) ≤
       (m+1:ℝ) * bern ((t:ℝ)/m) univ g := by
   exact RankTilt.subsetConditioning hm hc ht g hg
+theorem rawPairMoment {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {c : ℝ} (h : pairModel (2*ℓ) H)
+    (hc : c ∈ Set.Icc (0:ℝ) 2) (hr : pairRegime m (2*ℓ) (c*((ℓ:ℝ)/m))) :
+    |Real.log ((∑ π : Fin m ≃ V, Real.exp (rawPairs m H (c*((ℓ:ℝ)/m)) π)) /
+        Fintype.card (Fin m ≃ V)) -
+      c^2 * ((ℓ:ℝ)^3/m) * (1-1/(m:ℝ)^2)/24| ≤
+        32 * ((ℓ:ℝ)^2/m) * pairBudget m ℓ := by
+  exact RankTilt.rawPairMoment h hc hr
 
+theorem weightedTransfer {Ω J : Type} [Fintype Ω] [Nonempty Ω]
+    (F D : Ω → ℝ) (T : Finset J) (R : J → Ω → ℝ) (W : Ω → Prop)
+    (u : ℝ) (w : J → ℝ) (A B L δ : ℝ) (hu : 0 ≤ u) (hw : ∀ j ∈ T, 0 ≤ w j)
+    (hs : u + ∑ j ∈ T, w j = 1) (hδ : δ < 1)
+    (hW : 1 - δ ≤ mean F 1 (fun x => if W x then 1 else 0))
+    (hD : mean F 0 (fun x => Real.exp (D x)) ≤ Real.exp A)
+    (hR : ∀ j ∈ T, mean F 0 (fun x => if W x then Real.exp (R j x) else 0) ≤ Real.exp B)
+    (hF : ∀ x, W x → F x ≤ L + u*D x + ∑ j ∈ T, w j * R j x) :
+    Real.log ((∑ x, Real.exp (F x)) / (Fintype.card Ω : ℝ)) ≤
+      L + u*A + (1-u)*B - Real.log (1-δ) := by
+  exact RankTilt.weightedTransfer F D T R W u w A B L δ hu hw hs hδ hW hD hR hF
 end RankTiltChallenge
