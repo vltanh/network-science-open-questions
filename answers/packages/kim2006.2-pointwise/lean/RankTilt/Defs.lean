@@ -251,5 +251,10 @@ def oscillation {V : Type} {m : ℕ} (H : V → Finset V) (a : ℝ)
     (U : Finset V) (π : Fin m ≃ V) : ℝ :=
   2*a * ∑ t ∈ Ioc 0 m, ((∑ i ∈ U, present π t i) / t) * priceAt H U t π
 
+/-- Explicit error scale for a local moment at time t under the pair tilt. -/
+def pairError (m D t : ℕ) (a : ℝ) : ℝ :=
+  10000000000000 * (pairVariance m D a * (1 + harmonicTail m t ^ 2) +
+    harmonicTail m 0 / t)
+
 end RankTilt
 -- END SHARED DEFINITIONS

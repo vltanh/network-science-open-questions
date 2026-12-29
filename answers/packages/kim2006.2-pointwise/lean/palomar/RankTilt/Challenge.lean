@@ -251,6 +251,11 @@ def oscillation {V : Type} {m : ℕ} (H : V → Finset V) (a : ℝ)
     (U : Finset V) (π : Fin m ≃ V) : ℝ :=
   2*a * ∑ t ∈ Ioc 0 m, ((∑ i ∈ U, present π t i) / t) * priceAt H U t π
 
+/-- Explicit error scale for a local moment at time t under the pair tilt. -/
+def pairError (m D t : ℕ) (a : ℝ) : ℝ :=
+  10000000000000 * (pairVariance m D a * (1 + harmonicTail m t ^ 2) +
+    harmonicTail m 0 / t)
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -497,5 +502,26 @@ theorem pairSensitivityMoment {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin 
     mean F b (fun π => g π * oscillation H a U π ^ 2) ≤
       3000000 * pairVariance m D a *
         mean F b (fun π => g π * ∑ i ∈ U, rankCost π i ^ 2) := by sorry
+
+theorem uniformKernel {V : Type} [Fintype V] {m : ℕ} [Nonempty (Fin m ≃ V)]
+    (F : (Fin m ≃ V) → ℝ) (hm : 0 < m) (s t : ℕ) (hs : s ≤ m) (ht : t ≤ m)
+    (e i f j : V) (h₁ : e ≠ i) (h₂ : f ≠ j) (h₃ : e ≠ f)
+    (h₄ : e ≠ j) (h₅ : i ≠ f) (h₆ : i ≠ j) :
+    |mean F 0 (fun π => signedTest e i f j t π * signedTest e i f j s π) -
+      4 * covariance m s t ^ 2| ≤ 100 * ((t:ℝ)/m) / m := by sorry
+
+theorem pairDrift {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {a b : ℝ} (h : pairModel D H) (hr : pairRegime m D a)
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (t : ℕ) (ht : t ∈ Ioc 0 m) (e f : V) (hne : e ≠ f) :
+    |mean (pairExponent m H a) b (fun π => centredSite π t e * centredSite π t f) +
+      b*a*tie H e f*kernel m t| ≤ ((t:ℝ)/m)^2 * pairError m D t a := by sorry
+
+theorem tripleDrift {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {a b : ℝ} (h : pairModel D H) (hr : pairRegime m D a)
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (t : ℕ) (ht : t ∈ Ioc 0 m)
+    (e f g : V) (hef : e ≠ f) (heg : e ≠ g) (hfg : f ≠ g) :
+    |mean (pairExponent m H a) b
+      (fun π => centredSite π t e * centredSite π t f * centredSite π t g)| ≤
+        ((t:ℝ)/m)^3 * pairError m D t a := by sorry
 
 end RankTiltChallenge
