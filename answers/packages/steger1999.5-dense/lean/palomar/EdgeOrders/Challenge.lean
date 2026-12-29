@@ -264,6 +264,16 @@ def rightSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := sideSites G u u
 
 /-- Neighbours in the line graph. -/
 def lineSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := leftSites G u ∪ rightSites G u
+/-- The Liebenau and Wormald asymptotic expression for the count of regular targets. -/
+def regularCount (n d m : ℕ) : ℝ :=
+  Real.exp (1/4) * ((n-1).choose d : ℝ)^n *
+    ((n*(n-1)/2).choose m : ℝ) / ((n*(n-1)).choose (2*m) : ℝ)
+
+/-- Pairing probability with regularCount in place of the exact number of targets. -/
+def regularScale (n d m : ℕ) : ℝ := regularCount n d m * (d.factorial : ℝ)^n / pairings m
+
+/-- Sum of log gains evaluated at the mean forbidden proportions. -/
+def meanLog (m d : ℕ) : ℝ := ∑ t ∈ Ioc 0 m, -Real.log (1-meanRatio m d t)
 
 end EdgeOrders
 -- END SHARED DEFINITIONS
@@ -537,5 +547,16 @@ theorem lineDeficit (G : Finset (V × V)) (t : ℕ) (hg : simple G) (π : Fin G.
     (∑ i, X i * ∑ j ∈ lineSites G i, X j) / 2 +
       (∑ u, (1-X u) * (∑ i ∈ leftSites G u, X i) * ∑ j ∈ rightSites G u, X j) =
     blocked G (residualSet π t) := by sorry
+theorem gridScale (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+    0 < regularScale n d m ∧
+    Real.log (regularScale n d m) =
+      1/4 + m * Real.log (1-1/(n:ℝ)) +
+        (∑ j ∈ range m, -Real.log (1-(2*(j:ℝ)+1)/(n*(n-1:ℝ)))) -
+        n * (∑ i ∈ range d, -Real.log (1-(i:ℝ)/(n-1:ℝ))) := by sorry
+
+theorem gridDeficit (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+    let ρ := (d:ℝ)/(n-1:ℝ)
+    |Real.log (regularScale n d m) + meanLog m d + (d:ℝ)^2/(12*n)| ≤
+      200 * ρ * (1 + ∑ t ∈ Ioc 0 m, 1/(t:ℝ)) + 10 * d * ρ^2 := by sorry
 
 end EdgeOrdersChallenge

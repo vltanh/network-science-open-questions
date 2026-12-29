@@ -264,6 +264,16 @@ def rightSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := sideSites G u u
 
 /-- Neighbours in the line graph. -/
 def lineSites (G : Finset (V × V)) (u : ↥G) : Finset ↥G := leftSites G u ∪ rightSites G u
+/-- The Liebenau and Wormald asymptotic expression for the count of regular targets. -/
+def regularCount (n d m : ℕ) : ℝ :=
+  Real.exp (1/4) * ((n-1).choose d : ℝ)^n *
+    ((n*(n-1)/2).choose m : ℝ) / ((n*(n-1)).choose (2*m) : ℝ)
+
+/-- Pairing probability with regularCount in place of the exact number of targets. -/
+def regularScale (n d m : ℕ) : ℝ := regularCount n d m * (d.factorial : ℝ)^n / pairings m
+
+/-- Sum of log gains evaluated at the mean forbidden proportions. -/
+def meanLog (m d : ℕ) : ℝ := ∑ t ∈ Ioc 0 m, -Real.log (1-meanRatio m d t)
 
 end EdgeOrders
 -- END SHARED DEFINITIONS
