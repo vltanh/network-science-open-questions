@@ -11,6 +11,7 @@ import all DisjointDensity.Blocks
 import all DisjointDensity.Bounds
 import all DisjointDensity.Capped
 import all DisjointDensity.Certificate
+import all DisjointDensity.Cliques
 import all DisjointDensity.Constants
 import all DisjointDensity.Core
 import all DisjointDensity.Darts
@@ -51,6 +52,8 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 2.7", ``DisjointDensity.maxCut),
    ("Lemma 2.8", ``DisjointDensity.sampleCounts),
    ("Theorem 2.9", ``DisjointDensity.scaling),
+   ("Lemma 2.10", ``DisjointDensity.cliqueLoss),
+   ("Theorem 2.11", ``DisjointDensity.cliqueThreshold),
    ("Lemma 3.1", ``DisjointDensity.roundCut),
    ("Lemma 3.2", ``DisjointDensity.completion),
    ("Lemma 3.3", ``DisjointDensity.coefficient),
@@ -96,6 +99,8 @@ meta def solutionResults : List Name :=
    ``DisjointDensityChallenge.maxCut,
    ``DisjointDensityChallenge.sampleCounts,
    ``DisjointDensityChallenge.scaling,
+   ``DisjointDensityChallenge.cliqueLoss,
+   ``DisjointDensityChallenge.cliqueThreshold,
    ``DisjointDensityChallenge.roundCut,
    ``DisjointDensityChallenge.completion,
    ``DisjointDensityChallenge.coefficient,

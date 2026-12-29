@@ -5,6 +5,7 @@ public import DisjointDensity.Threshold
 public import DisjointDensity.Selection
 public import DisjointDensity.Capped
 public import DisjointDensity.Core
+public import DisjointDensity.Cliques
 public import DisjointDensity.Constants
 public import DisjointDensity.Realization
 public import DisjointDensity.Overlap
@@ -72,6 +73,26 @@ theorem scaling (V C : Type) [Fintype V] [Fintype C] [Nonempty C]
     (H : Arc V) (h : ∀ u, ¬ H u u) (d : ℝ) (hd : 0 ≤ d) :
     Upper (blow C H) (Fintype.card C * d) ↔ Upper H d := by
   exact DisjointDensity.scaling V C H h d hd
+
+/-- Majority in the dart cliques followed by balancing loses at most half a unit.
+See `lem:cliqueLoss`. -/
+theorem cliqueLoss (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
+    (a k M : ℕ) (hn : Fintype.card V = 2*a) (hr : Regular H k)
+    (hk : 3 ≤ k) (hm : M = a*k) (hm' : 12 ≤ M)
+    (S T : Finset (Dart H)) (hs : S.Nonempty) (ht : T.Nonempty) (hd : Disjoint S T) :
+    ∃ X : Finset V, #X = a ∧
+      (edges H X Xᶜ : ℝ) ≤ (M:ℝ) * (M - density (cliqueComp H) S T) + 1/2 := by
+  exact DisjointDensity.cliqueLoss V H hh a k M hn hr hk hm hm' S T hs ht hd
+
+/-- The dense graph obtained by complementing matched dart cliques.
+See `thm:cliqueThreshold`. -/
+theorem cliqueThreshold (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
+    (a k M B : ℕ) (hn : Fintype.card V = 2*a) (hr : Regular H k)
+    (hk : 3 ≤ k) (hm : M = a*k) (hm' : 12 ≤ M) (hb : B ≤ M^2) :
+    let G := cliqueComp H
+    Fintype.card (Dart H) = 2*M ∧ Simple G ∧ Regular G (2*M-k-1) ∧
+      (AtLeast G (M^2 - B) M ↔ Bisects H B) := by
+  exact DisjointDensity.cliqueThreshold V H hh a k M B hn hr hk hm hm' hb
 
 /-- A loopless cut form attains its maximum on indicator vectors. See `lem:roundCut`. -/
 theorem roundCut (V : Type) [Fintype V] (H : Kernel V) (hH : ∀ i, H i i = 0)
