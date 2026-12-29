@@ -230,6 +230,33 @@ def mixedRegular (d n : ℕ) (L : List ℕ) :=
 end LastCycles
 -- END LIMIT DEFINITIONS
 
+-- BEGIN COUNT DEFINITIONS
+namespace LastCycles
+
+open LateClique
+
+variable {V : Type} [Fintype V] {r : ℕ}
+
+def countEvent (a : Fin r ↪ ℕ) (z : Fin r → ℕ) (G : Graph V) : Prop :=
+  ∀ i, cycles (a i) G = z i
+
+def countMass (d n : ℕ) (a : Fin r ↪ ℕ) (z : Fin r → ℕ) : ℝ :=
+  run d (V:=Fin n) (indicator (countEvent a z)) (d*n/2) emptyGraph
+
+def countMassRegular (d n : ℕ) (a : Fin r ↪ ℕ) (z : Fin r → ℕ) : ℝ :=
+  run d (fun G : Graph (Fin n) => indicator (countEvent a z) G * indicator (regular d) G)
+    (d*n/2) emptyGraph / finish n d
+
+def independent (μ : ℕ → ℝ) (a : Fin r ↪ ℕ) (z : Fin r → ℕ) : ℝ :=
+  ∏ i, Real.exp (-μ (a i)) * μ (a i)^(z i) / (z i).factorial
+
+/-- Polynomially weighted variation, expressed using arbitrary finite test sets. -/
+def variation (s : ℕ) (T : Finset (Fin r → ℕ)) (p q : (Fin r → ℕ) → ℝ) : ℝ :=
+  ∑ z ∈ T, (1 + ∑ i, (z i:ℝ))^s * |p z - q z|
+
+end LastCycles
+-- END COUNT DEFINITIONS
+
 open LateClique LastCycles
 open scoped Classical
 
@@ -268,5 +295,14 @@ theorem poissonMoments (d : ℕ) (hd : 2 ≤ d) :
       (∀ L : List ℕ, (∀ l ∈ L, 3 ≤ l) →
         Filter.Tendsto (fun n => mixed d n L) Filter.atTop (nhds (L.map μ).prod) ∧
         Filter.Tendsto (fun n => mixedRegular d n L) (evenOrders d) (nhds (L.map μ).prod)) := by sorry
+
+theorem poissonLaw (d : ℕ) (hd : 2 ≤ d) :
+    ∃ μ : ℕ → ℝ,
+      (∀ l : ℕ, 3 ≤ l → 0 < μ l ∧ ∀ R : Profile (Fin l), flow d R →
+        Filter.Tendsto (cycleRate l R) Filter.atTop (nhds (μ l))) ∧
+      ∀ (r : ℕ) (a : Fin r ↪ ℕ), (∀ i, 3 ≤ a i) → ∀ s : ℕ, ∀ ε : ℝ, 0 < ε →
+        (∀ᶠ n in Filter.atTop, ∀ T, variation s T (countMass d n a) (independent μ a) ≤ ε) ∧
+        (∀ᶠ n in evenOrders d, ∀ T,
+          variation s T (countMassRegular d n a) (independent μ a) ≤ ε) := by sorry
 
 end LastCyclesChallenge
