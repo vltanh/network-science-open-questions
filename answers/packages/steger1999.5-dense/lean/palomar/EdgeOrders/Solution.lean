@@ -22,6 +22,7 @@ public import EdgeOrders.CliqueProfiles
 public import EdgeOrders.RootProfiles
 public import EdgeOrders.Growing
 public import EdgeOrders.ConnectedClique
+public import EdgeOrders.Points
 
 public section
 open Finset
@@ -504,5 +505,25 @@ theorem connectedClique (n d : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : Even (
     ∃ G : Finset (Fin n × Fin n), simple G ∧ regular G d ∧ robust G d ∧
       ∃ D : Finset (Fin n), D.card = d ∧ cliqueOn G D := by
   exact EdgeOrders.connectedClique n d hd hs he
+
+theorem targetDraw {P : Type} [DecidableEq P] (G S : Finset (V × V))
+    (hg : simple G) (hs : S ⊆ G) (U : V → Finset P)
+    (hu : ∀ v, (U v).card = degree S v) :
+    draw G S.card (G \ S) U = finish G S := by
+  exact EdgeOrders.targetDraw G S hg hs U hu
+
+theorem oneRun (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    draw G (Fintype.card V * d / 2) ∅ (fun _ => (univ : Finset (Fin d))) = finish G G := by
+  exact EdgeOrders.oneRun G d hg hr
+
+theorem restartBound {W : Type} [Fintype W] (p q : W → ℝ) (c : ℝ)
+    (hc : 0 < c) (hq : mass q univ = 1) (hp : mass p univ ≤ 1)
+    (hn : ∀ x, 0 ≤ q x) (h : ∀ x, c*q x ≤ p x) :
+    c ≤ mass p univ ∧ ∀ B : Finset W, |mass p B / mass p univ - mass q B| ≤ 1-c := by
+  exact EdgeOrders.restartBound p q c hc hq hp hn h
+
+theorem retryLaw (a s : ℝ) (hs : 0 < s) (hu : s ≤ 1) :
+    HasSum (fun k : ℕ => (1-s)^k * a) (a/s) := by
+  exact EdgeOrders.retryLaw a s hs hu
 
 end EdgeOrdersChallenge

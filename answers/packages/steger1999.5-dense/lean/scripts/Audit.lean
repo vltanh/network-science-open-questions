@@ -44,6 +44,7 @@ import all EdgeOrders.Maximal
 import all EdgeOrders.Model
 import all EdgeOrders.Neighborhood
 import all EdgeOrders.PairSwitch
+import all EdgeOrders.Points
 import all EdgeOrders.Prefix
 import all EdgeOrders.ProfileLoss
 import all EdgeOrders.ProfilePath
@@ -72,32 +73,32 @@ meta def paperResults : List (String × Name) :=
    ("§2, pair expansion", ``EdgeOrders.expansion),
    ("Auxiliary inequality", ``EdgeOrders.absorption),
    ("Lemma 1", ``EdgeOrders.difference),
-   ("§5, crossing signs", ``EdgeOrders.cross),
-   ("§6, drift normalization", ``EdgeOrders.constantMatch),
-   ("Proposition 3, mass bound", ``EdgeOrders.success),
-   ("Proposition 3", ``EdgeOrders.restart),
+   ("§3, crossing signs", ``EdgeOrders.cross),
+   ("§3, leading order cancellation", ``EdgeOrders.constantMatch),
+   ("Proposition 4, mass bound", ``EdgeOrders.success),
+   ("Proposition 4", ``EdgeOrders.restart),
    ("§2, inadmissible pairs", ``EdgeOrders.pairPartition),
    ("§2, remaining edges", ``EdgeOrders.remainingLower),
    ("§7, completion probability", ``EdgeOrders.finishBounds),
    ("§7, clique targets", ``EdgeOrders.cliqueCompletion),
    ("§7, terminal likelihood", ``EdgeOrders.terminal),
    ("§2, path comparison", ``EdgeOrders.fullOrder),
-   ("§6, one-run mass", ``EdgeOrders.successfulMass),
-   ("§6, restart law", ``EdgeOrders.samplerRestart),
+   ("§3, one-run mass", ``EdgeOrders.successfulMass),
+   ("§3, restart law", ``EdgeOrders.samplerRestart),
    ("§2, centred identity", ``EdgeOrders.centeredCount),
    ("§8, closed neighbourhood", ``EdgeOrders.neighborhood),
    ("§8, degree count", ``EdgeOrders.degreeBound),
    ("§8, generating function", ``EdgeOrders.generating),
    ("§8, exceptional terminals", ``EdgeOrders.terminalBound),
    ("§2, interaction degree", ``EdgeOrders.interactionSize),
-   ("§3, endpoint representation", ``EdgeOrders.contactCount),
-   ("§3, live interaction", ``EdgeOrders.interactionStar),
-   ("§3, moving prescribed ranks", ``EdgeOrders.interactionCost),
-   ("§3, cheap blockers", ``EdgeOrders.chargeBudget),
+   ("§4, endpoint representation", ``EdgeOrders.contactCount),
+   ("§4, live interaction", ``EdgeOrders.interactionStar),
+   ("§4, moving prescribed ranks", ``EdgeOrders.interactionCost),
+   ("§4, cheap blockers", ``EdgeOrders.chargeBudget),
    ("§7, conditioning outside a terminal set", ``EdgeOrders.terminalAverage),
    ("§2, deletion order", ``EdgeOrders.orderRanks),
    ("§2, logarithmic likelihood", ``EdgeOrders.likelihoodOrders),
-   ("§3, graph model", ``EdgeOrders.graphModel),
+   ("§4, graph model", ``EdgeOrders.graphModel),
    ("§2, uniform order", ``EdgeOrders.livePair),
    ("§2, uniform order", ``EdgeOrders.liveTriple),
    ("§2, mean forbidden count", ``EdgeOrders.uniformDeficit),
@@ -108,14 +109,14 @@ meta def paperResults : List (String × Name) :=
    ("§9, deficit propagation", ``EdgeOrders.deficitStep),
    ("§9, conditional expectation", ``EdgeOrders.conditionalLoops),
    ("§9, conditional expectation", ``EdgeOrders.conditionalDeficit),
-   ("Proposition 5", ``EdgeOrders.cliqueLower),
+   ("Proposition 7", ``EdgeOrders.cliqueLower),
    ("§9, prescribed exterior edge", ``EdgeOrders.boundaryAverage),
    ("§9, maximal terminal sets", ``EdgeOrders.maximalLower),
    ("§9, survival factors", ``EdgeOrders.avoidanceBounds),
    ("§9, mean proportions", ``EdgeOrders.ratioBounds),
    ("§9, earlier steps", ``EdgeOrders.prefixEstimate),
    ("§9, exterior edge", ``EdgeOrders.boundaryPairs),
-   ("§7, singular product", ``EdgeOrders.singularFactor),
+   ("§9, singular product", ``EdgeOrders.singularFactor),
    ("Pair tilt, line graph", ``EdgeOrders.lineModel),
    ("Pair tilt, forbidden count", ``EdgeOrders.lineDeficit),
    ("§2, enumeration ratio", ``EdgeOrders.gridScale),
@@ -128,7 +129,7 @@ meta def paperResults : List (String × Name) :=
    ("Terminal ranks, largest exceptional time", ``EdgeOrders.endContribution),
    ("Factorial estimate", ``EdgeOrders.factorialWindow),
    ("Generating function, exponential rate", ``EdgeOrders.terminalLog),
-   ("§9, weighted count on the clique", ``EdgeOrders.weightedCount),
+   ("Lemma 8", ``EdgeOrders.weightedCount),
    ("§9, singular product", ``EdgeOrders.cliqueFactor),
    ("§9, maximal prefixes", ``EdgeOrders.boundaryGain),
    ("§9, growing residual degrees", ``EdgeOrders.coarseGain),
@@ -137,7 +138,11 @@ meta def paperResults : List (String × Name) :=
    ("§9, logarithmic threshold window", ``EdgeOrders.rootProfiles),
    ("§9, extreme likelihood at growing degrees", ``EdgeOrders.growingProfiles),
    ("§9, exponential failure of pointwise uniformity", ``EdgeOrders.denseProfiles),
-   ("§9, clique targets", ``EdgeOrders.connectedClique)]
+   ("§9, clique targets", ``EdgeOrders.connectedClique),
+   ("§1, residual law", ``EdgeOrders.targetDraw),
+   ("§1, sampler", ``EdgeOrders.oneRun),
+   ("Proposition 4", ``EdgeOrders.restartBound),
+   ("§1, restarting", ``EdgeOrders.retryLaw)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -210,7 +215,11 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.rootProfiles,
    ``EdgeOrdersChallenge.growingProfiles,
    ``EdgeOrdersChallenge.denseProfiles,
-   ``EdgeOrdersChallenge.connectedClique]
+   ``EdgeOrdersChallenge.connectedClique,
+   ``EdgeOrdersChallenge.targetDraw,
+   ``EdgeOrdersChallenge.oneRun,
+   ``EdgeOrdersChallenge.restartBound,
+   ``EdgeOrdersChallenge.retryLaw]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

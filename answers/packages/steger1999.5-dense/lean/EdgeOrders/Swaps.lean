@@ -11,7 +11,7 @@ namespace EdgeOrders
 
 variable {V : Type}
 
-/-- Absorb the interaction in the local second moment estimate. See `lem:absorb`. -/
+/-- Absorb the interaction in the local second moment estimate. -/
 theorem absorption (R C L a : ℝ)
     (h : R^2 ≤ C*L + C*L*a*R^2) (ha : C*L*a ≤ 1/2) :
     R^2 ≤ 2*C*L := by
@@ -28,7 +28,7 @@ theorem difference {V : Type} [Fintype V] (σ τ : Equiv.Perm V) (w F : V → �
   simp only [mixed, mul_add, mul_sub, sum_add_distrib, sum_sub_distrib]
   linarith
 
-/-- Terms not joining the two swapped pairs cancel. See `lem:cross`. -/
+/-- Terms not joining the two swapped pairs cancel. -/
 theorem cross (k11 k12 k21 k22 u v w : ℝ) :
     let h := k11 + u + v + w
     let h₁ := k21 + v + w
@@ -38,7 +38,7 @@ theorem cross (k11 k12 k21 k22 u v w : ℝ) :
   dsimp
   ring
 
-/-- Variance and normalization constants. See `lem:constant`. -/
+/-- Variance and normalization constants. -/
 theorem constantMatch (n d : ℝ) (hn : 0 < n) (hd : 0 < d) :
     let m := n*d/2
     let a := (d-1)/m

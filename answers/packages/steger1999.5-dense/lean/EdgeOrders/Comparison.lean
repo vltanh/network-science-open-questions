@@ -17,13 +17,13 @@ private theorem localMass {V : Type} (p q : V → ℝ) (c : ℝ)
   rw [mul_sum]
   exact sum_le_sum fun i _ => h i
 
-/-- A pointwise lower bound ensures one-run success. See `lem:success`. -/
+/-- A pointwise lower bound ensures one-run success. -/
 theorem success {V : Type} [Fintype V] (p q : V → ℝ) (c : ℝ)
     (hq : mass q univ = 1) (h : ∀ x, c*q x ≤ p x) :
     c ≤ mass p univ := by
   simpa [hq] using localMass p q c h univ
 
-/-- Total variation bound after conditioning on success. See `thm:restart`. -/
+/-- Total variation bound after conditioning on success. -/
 theorem restart {V : Type} [Fintype V] (p q : V → ℝ) (c : ℝ)
     (hc : 0 < c) (hq : mass q univ = 1) (hp : mass p univ ≤ 1)
     (hn : ∀ x, 0 ≤ q x) (h : ∀ x, c*q x ≤ p x)

@@ -11,7 +11,7 @@ namespace EdgeOrders
 
 variable {V : Type}
 
-/-- Tangent inequality for a bad-pair fraction. See `lem:tangent`. -/
+/-- Tangent inequality for a bad-pair fraction. -/
 theorem tangent (x z : ℝ) (hx : x < 1) (hz : z < 1) :
     -Real.log (1-z) + (x-z)/(1-z) ≤ -Real.log (1-x) := by
   have h := Real.log_le_sub_one_of_pos (div_pos (sub_pos.mpr hx) (sub_pos.mpr hz))
@@ -21,7 +21,7 @@ theorem tangent (x z : ℝ) (hx : x < 1) (hz : z < 1) :
     ring
   linarith
 
-/-- The logarithm of a finite average. See `lem:logAverage`. -/
+/-- The logarithm of a finite average. -/
 theorem logAverage {V : Type} [Fintype V] (r x : V → ℝ)
     (hr : ∀ i, 0 ≤ r i) (hs : ∑ i, r i = 1)
     (hx : ∀ i, 0 < x i) (ha : 0 < ∑ i, r i * x i) :
@@ -43,7 +43,7 @@ theorem logAverage {V : Type} [Fintype V] (r x : V → ℝ)
       rw [div_self hM.ne']
       ring
 
-/-- Decompose a forbidden pair about the sampling fraction. See `lem:expansion`. -/
+/-- Decompose a forbidden pair about the sampling fraction. -/
 theorem expansion (p z x y : ℝ) :
     (1-p-z)*(p+x)*(p+y) =
       (1-p)*p^2 + ((1-p)*p*(x+y)-z*p^2)
