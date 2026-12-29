@@ -547,7 +547,7 @@ theorem lineDeficit (G : Finset (V × V)) (t : ℕ) (hg : simple G) (π : Fin G.
     (∑ i, X i * ∑ j ∈ lineSites G i, X j) / 2 +
       (∑ u, (1-X u) * (∑ i ∈ leftSites G u, X i) * ∑ j ∈ rightSites G u, X j) =
     blocked G (residualSet π t) := by sorry
-theorem gridScale (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+theorem gridScale (n d m : ℕ) (hd : 1 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
     0 < regularScale n d m ∧
     Real.log (regularScale n d m) =
       1/4 + m * Real.log (1-1/(n:ℝ)) +
@@ -558,5 +558,8 @@ theorem gridDeficit (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*
     let ρ := (d:ℝ)/(n-1:ℝ)
     |Real.log (regularScale n d m) + meanLog m d + (d:ℝ)^2/(12*n)| ≤
       200 * ρ * (1 + ∑ t ∈ Ioc 0 m, 1/(t:ℝ)) + 10 * d * ρ^2 := by sorry
+
+theorem matchingScale (n m : ℕ) (hn : 2 ≤ n) (he : n = 2*m) :
+    -1/(4*(n-1:ℝ)) ≤ Real.log (regularScale n 1 m) := by sorry
 
 end EdgeOrdersChallenge
