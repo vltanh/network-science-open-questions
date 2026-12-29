@@ -19,6 +19,7 @@ public import RankTilt.Weighted
 public import RankTilt.MomentTime
 public import RankTilt.SmoothLaw
 public import RankTilt.Exterior
+public import RankTilt.FarMoments
 
 public section
 open Finset
@@ -506,5 +507,62 @@ theorem exteriorFiber {V : Type} [Fintype V] {m D k q : ℕ} [Nonempty (Fin m �
       q.factorial * (partition (orderGain m k (block m) Δ) 1 *
         moveCost m D k q L α γ δ τ) := by
   exact RankTilt.exteriorFiber hd hs I hi
+
+open Filter Topology
+
+theorem pointScales (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0)) :
+    Tendsto (fun i => Real.log (sparsityScale (n i) (d i))) atTop atTop ∧
+    ∀ᶠ i in atTop,
+      let y := sparsityScale (n i) (d i)
+      pointData (n i) (d i) (m i) (initialCut (n i) (d i) (m i)) (terminalCut (n i))
+        (Real.log y) y (sizeScale (n i)) := by
+  exact RankTilt.pointScales n d m hn hd hx
+
+theorem terminalScales {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b) :
+    let D := 2*d*(d+1)
+    j ≤ m ∧ sparse m k D ∧
+      ∀ q ∈ Ioc j (min (4*D) m),
+        moveRegime m D k q (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2) := by
+  exact RankTilt.terminalScales h
+
+theorem shortScale {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b) :
+    let A := shortCost m (2*d*(d+1)) k j (3*s) (1/s^5)
+    A ≤ Real.exp (3*s*k + b^6) ∧
+      ((d:ℝ)^2/n ≤ s → k = 0 ∧ A ≤ (1+1/s)^2) := by
+  exact RankTilt.shortScale h
+
+theorem moveScale {n d m k j q : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hq : q ∈ Ioc j (min (4*(2*d*(d+1))) m))
+    (hi : innerProduct m q ≤ (4:ℝ)^q) :
+    let W := moveCost m (2*d*(d+1)) k q (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2)
+    0 < W ∧ Real.log W + q*Real.log m ≤ 3*s*k + q*(2*Real.log 2 + 10/s) := by
+  exact RankTilt.moveScale h hq hi
+
+theorem terminalLoss {n d m k j q : ℕ} {s y b z : ℝ} (h : pointData n d m k j s y b)
+    (hq : q ∈ Ioc j (min (4*(2*d*(d+1))) m))
+    (hz : 0 < z) (hu : z ≤ (2*(q:ℝ)/d)*(2*(q:ℝ)/d+1)) :
+    let a := outerParameter n d z
+    let r := ⌈2*(q:ℝ)*Real.exp (-(3*s))⌉₊
+    0 < a ∧ a ≤ z ∧ 1 + 2*Real.log (2*q) + Real.log n + r*Real.log (z/a) +
+      Real.log (series 0 z) + n*Real.log (series 0 a) ≤ 90*q/s := by
+  exact RankTilt.terminalLoss h hq hz hu
+
+theorem smoothRoot {n d m j : ℕ} {s y b : ℝ} (h : pointData n d m 0 j s y b)
+    (hd : 2 ≤ d) (hs : (d:ℝ)^2/n ≤ s) :
+    ∃ (r : ℕ) (c u : ℝ), smoothRegime m (d-1) (2*d*(d+1)) 0 r r c u 1 ∧
+      -(d:ℝ)^2/(12*n) + gridError n d m +
+        smoothCorrection m (d-1) (2*d*(d+1)) 0 r r ((d:ℝ)/(n-1:ℝ)) c u 1 ≤
+      10*bulkError n d m + 10/s := by
+  exact RankTilt.smoothRoot h hd hs
+
+theorem smoothFar {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : n ≤ d^2) :
+    ∃ (r : ℕ) (E : ℝ), smoothRegime m (d-1) (2*d*(d+1)) k r 0 0 0 E ∧
+      -(d:ℝ)^2/(12*n) + gridError n d m +
+        smoothCorrection m (d-1) (2*d*(d+1)) k r 0 ((d:ℝ)/(n-1:ℝ)) 0 0 E ≤
+      b^20 + y^8*((d:ℝ)^2/n) := by
+  exact RankTilt.smoothFar h hd hs
 
 end RankTiltChallenge

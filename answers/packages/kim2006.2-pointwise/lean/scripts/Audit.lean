@@ -23,6 +23,7 @@ import all RankTilt.Defs
 import all RankTilt.Displacement
 import all RankTilt.Exposure
 import all RankTilt.Exterior
+import all RankTilt.FarMoments
 import all RankTilt.FixedSize
 import all RankTilt.Gain
 import all RankTilt.GainControl
@@ -41,6 +42,7 @@ import all RankTilt.Marginal
 import all RankTilt.MomentTime
 import all RankTilt.Moments
 import all RankTilt.Motion
+import all RankTilt.MoveScale
 import all RankTilt.Normalizer
 import all RankTilt.Obstruction
 import all RankTilt.Occupancy
@@ -51,6 +53,11 @@ import all RankTilt.RankCost
 import all RankTilt.RawMoment
 import all RankTilt.Relocation
 import all RankTilt.Replacement
+import all RankTilt.RootMoments
+import all RankTilt.ScaleData
+import all RankTilt.ScaleLimit
+import all RankTilt.ScaleMatrix
+import all RankTilt.ScaleTail
 import all RankTilt.Secant
 import all RankTilt.Sensitivity
 import all RankTilt.Series
@@ -58,13 +65,16 @@ import all RankTilt.ShortRange
 import all RankTilt.SignedDrift
 import all RankTilt.SiteForms
 import all RankTilt.SmoothLaw
+import all RankTilt.SmoothScales
 import all RankTilt.Solution
 import all RankTilt.Stationary
 import all RankTilt.Swaps
 import all RankTilt.Tangent
+import all RankTilt.TerminalScale
 import all RankTilt.Tilt
 import all RankTilt.TwoExchanges
 import all RankTilt.UniformRanks
+import all RankTilt.VisitScale
 import all RankTilt.Weighted
 import all RankTilt.Weights
 
@@ -139,7 +149,14 @@ meta def paperResults : List (String × Name) :=
    ("Terminal ranks, visit probability", ``RankTilt.levelTail),
    ("Terminal ranks, short tails", ``RankTilt.shortOrders),
    ("Terminal ranks, displacement", ``RankTilt.exteriorAssignment),
-   ("Terminal ranks, exterior sum", ``RankTilt.exteriorFiber)]
+   ("Terminal ranks, exterior sum", ``RankTilt.exteriorFiber),
+   ("Logarithmic scales", ``RankTilt.pointScales),
+   ("Terminal parameters", ``RankTilt.terminalScales),
+   ("Small terminal ranks", ``RankTilt.shortScale),
+   ("Exterior exponent", ``RankTilt.moveScale),
+   ("Terminal generating parameters", ``RankTilt.terminalLoss),
+   ("Square-root scale, smooth estimate", ``RankTilt.smoothRoot),
+   ("Large degrees, smooth estimate", ``RankTilt.smoothFar)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -206,7 +223,14 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.levelTail,
    ``RankTiltChallenge.shortOrders,
    ``RankTiltChallenge.exteriorAssignment,
-   ``RankTiltChallenge.exteriorFiber]
+   ``RankTiltChallenge.exteriorFiber,
+   ``RankTiltChallenge.pointScales,
+   ``RankTiltChallenge.terminalScales,
+   ``RankTiltChallenge.shortScale,
+   ``RankTiltChallenge.moveScale,
+   ``RankTiltChallenge.terminalLoss,
+   ``RankTiltChallenge.smoothRoot,
+   ``RankTiltChallenge.smoothFar]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
