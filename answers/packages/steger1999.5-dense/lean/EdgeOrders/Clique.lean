@@ -75,31 +75,31 @@ theorem terminal_on_fiber {E : Type} [DecidableEq E] (G I : Finset E)
 
 variable {V : Type} [LinearOrder V] [Fintype V] {G I : Finset (V × V)} {d : ℕ}
 
-private def ratio (G S : Finset (V × V)) : ℝ := pairCount S.card / available G S
+def ratio (G S : Finset (V × V)) : ℝ := pairCount S.card / available G S
 
 theorem pairCount_pos {t : ℕ} (ht : 0 < t) : 0 < pairCount t := by
   have h : (1:ℝ) ≤ t := Nat.one_le_cast.mpr ht
   unfold pairCount
   exact mul_pos (by linarith) (by linarith)
 
-private theorem prefix_bound (hg : simple G) (hr : regular G d) (hi : I ⊆ G)
-    (hc : I.card+3 ≤ G.card) :
-    (fiber G I).card * forcedProduct G I d ≤
-      ∑ π ∈ fiber G I, ∏ t ∈ Ioc I.card G.card, ratio G (residualSet π t) := by
+theorem prefix_bound (hg : simple G) (hr : regular G d) (hi : I ⊆ G)
+    (hc : I.card+3 ≤ G.card) (T : Finset ℕ)
+    (hT : ∀ t ∈ T, 0 < t ∧ I.card ≤ t ∧ t ≤ G.card) :
+    (fiber G I).card * (∏ t ∈ T, (1 - forcedMean G I d t / pairCount t)⁻¹) ≤
+      ∑ π ∈ fiber G I, ∏ t ∈ T, ratio G (residualSet π t) := by
   let x := fun (π : Fin G.card ≃ ↥G) (t : ℕ) =>
     available G (residualSet π t) / pairCount t
   let z := fun (t : ℕ) => 1 - forcedMean G I d t / pairCount t
-  have hp (π : Fin G.card ≃ ↥G) (t : ℕ) (ht : t ∈ Ioc I.card G.card) : 0 < x π t := by
-    obtain ⟨hl,hu⟩ := mem_Ioc.mp ht
-    have ht' := (Nat.zero_le _).trans_lt hl
+  have hp (π : Fin G.card ≃ ↥G) (t : ℕ) (ht : t ∈ T) : 0 < x π t := by
+    obtain ⟨ht',_,hu⟩ := hT t ht
     have hn := card_pos.mp (ht'.trans_eq (residual_card π hu).symm)
     exact div_pos (available_pos hg (residual_subset π t) hn) (pairCount_pos ht')
   have ha := fiber_pos hi
-  have hz (t : ℕ) (ht : t ∈ Ioc I.card G.card) :
+  have hz (t : ℕ) (ht : t ∈ T) :
       (∑ π ∈ fiber G I, x π t) = (fiber G I).card * z t := by
-    obtain ⟨hl,hu⟩ := mem_Ioc.mp ht
-    have hp' := pairCount_pos ((Nat.zero_le _).trans_lt hl)
-    have hh := conditionalDeficit G I d t hg hr hi hc hl.le hu
+    obtain ⟨ht',hl,hu⟩ := hT t ht
+    have hp' := pairCount_pos ht'
+    have hh := conditionalDeficit G I d t hg hr hi hc hl hu
     rw [conditioned,div_eq_iff (Nat.cast_ne_zero.mpr ha.ne')] at hh
     have hx (π : Fin G.card ≃ ↥G) :
         x π t = 1 - blocked G (residualSet π t) * (pairCount t)⁻¹ := by
@@ -113,7 +113,7 @@ private theorem prefix_bound (hg : simple G) (hr : regular G d) (hi : I ⊆ G)
     ring
   apply (reciprocal_mean _ _ x z (card_pos.mp ha) (fun π _ => hp π) hz).trans_eq
   refine sum_congr rfl (fun π _ => prod_congr rfl (fun t ht => ?_))
-  rw [ratio,residual_card π (mem_Ioc.mp ht).2]
+  rw [ratio,residual_card π (hT t ht).2.2]
   exact inv_div _ _
 
 
@@ -133,9 +133,12 @@ private theorem clique_fiber_bound (hg : simple G) (hr : regular G d) (hi : I �
   rw [terminal_on_fiber G I hi (ratio G)]
   change _ ≤ _ * likelihood G I
   rw [heq]
-  apply le_trans _ (mul_le_mul_of_nonneg_right (prefix_bound hg hr hi hc) (by positivity))
+  have ht (t) (h : t ∈ Ioc I.card G.card) : 0 < t ∧ I.card ≤ t ∧ t ≤ G.card :=
+    ⟨(Nat.zero_le _).trans_lt (mem_Ioc.mp h).1,(mem_Ioc.mp h).1.le,(mem_Ioc.mp h).2⟩
+  apply le_trans _ (mul_le_mul_of_nonneg_right (prefix_bound hg hr hi hc _ ht) (by positivity))
   rw [fiberCard G I hi, ← Nat.factorial_mul_descFactorial (card_le_card hi),Nat.cast_mul,
       Nat.cast_mul]
+  unfold forcedProduct
   field_simp
   exact le_rfl
 

@@ -126,4 +126,13 @@ theorem deficitStep (G S : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regu
   ring
 
 
+/-- Restoring an edge whose endpoints had no available pair preserves every prior deficit. -/
+theorem blocked_mono_insert (hg : simple G) {e : V × V} (he : e ∈ G \ S)
+    (hz : ways S e = 0) : blocked G S ≤ blocked G (insert e S) := by
+  rw [← sub_nonneg,blocked_add hg he,hz,sub_zero]
+  refine sum_nonneg (fun f _ => ?_)
+  unfold gain hit
+  split_ifs <;> positivity
+
+
 end EdgeOrders

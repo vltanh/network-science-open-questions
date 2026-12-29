@@ -8,6 +8,8 @@ public import EdgeOrders.Contact
 public import EdgeOrders.Model
 public import EdgeOrders.Deficit
 public import EdgeOrders.Clique
+public import EdgeOrders.Maximal
+public import EdgeOrders.Prefix
 
 public section
 open Finset
@@ -264,5 +266,57 @@ theorem cliqueLower (G : Finset (V × V)) (d q : ℕ) (hg : simple G) (hr : regu
       ((Nat.factorial (2*q) : ℝ) / (2^q * G.card.descFactorial q)) *
       (∑ I ∈ A, forcedProduct G I d / degreeWeight (degree I)) ≤ finish G G := by
   exact EdgeOrders.cliqueLower G d q hg hr hc A ha
+
+theorem boundaryAverage {E : Type} [DecidableEq E] (G I : Finset E) (e : E)
+    (hi : I ⊆ G) (he : e ∈ G \ I) (w : Finset E → ℝ) :
+    ((I.card+1).factorial : ℝ) *
+      (∑ π ∈ boundary G I e, ∏ t ∈ Ioc 0 G.card, w (residualSet π t)) =
+    (∑ π ∈ fiber G (insert e I), ∏ t ∈ Ioc I.card G.card, w (residualSet π t)) *
+      orderSum (fun S _ => w S) I := by
+  exact EdgeOrders.boundaryAverage G I e hi he w
+
+theorem maximalLower (G Q : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hq : Q ⊆ G) (A : Finset (Finset (V × V)))
+    (ha : ∀ I ∈ A, I ⊆ Q ∧ I.card+4 ≤ G.card ∧ saturated G I) :
+    (d.factorial : ℝ)^Fintype.card V / pairings G.card *
+      (∑ I ∈ A, (Nat.factorial (2*I.card) : ℝ) /
+        (2^I.card * G.card.descFactorial (I.card+1) * degreeWeight (degree I)) *
+          ∑ e ∈ G \ Q, boundaryProduct G (insert e I) d) ≤ finish G G := by
+  exact EdgeOrders.maximalLower G Q d hg hr hq A ha
+
+theorem avoidanceBounds (m q t : ℕ) (hq : q ≤ t) (ht : t ≤ m) (hm : q+3 ≤ m) :
+    0 ≤ survival m q t 3 ∧ survival m q t 3 ≤ 1 ∧
+    1 - survival m q t 3 ≤ 3 * (t:ℝ) / m ∧
+    0 ≤ survival m q t 2 - survival m q t 3 ∧
+    survival m q t 2 - survival m q t 3 ≤ (t:ℝ) / m := by
+  exact EdgeOrders.avoidanceBounds m q t hq ht hm
+
+theorem ratioBounds (m d q t : ℕ) (hd : 1 ≤ d) (hm : 4 ≤ m) (hs : d^2 ≤ m)
+    (hq : 1 ≤ q) (hqt : q ≤ t) (ht : t ≤ m) :
+    0 ≤ meanRatio m d t ∧ meanRatio m d t ≤ ((d:ℝ)-1)*d/(2*(m-1:ℝ)) ∧
+    meanRatio m d q - meanRatio m d t ≤ 2 * (t:ℝ) / m := by
+  exact EdgeOrders.ratioBounds m d q t hd hm hs hq hqt ht
+
+theorem prefixEstimate (G I : Finset (V × V)) (d t : ℕ) (hg : simple G)
+    (hi : I ⊆ G) (hd : 2 ≤ d) (hs : d^2 ≤ G.card)
+    (hq : 1 ≤ I.card) (hc : I.card+3 ≤ G.card) (hqt : I.card ≤ t) (ht : t ≤ G.card) :
+    pairCount t - forcedMean G I d t ≤
+      (pairCount t - pairCount I.card) * (1 - meanRatio G.card d t) + available G I +
+        (5 * pairCount I.card + 2 * d * loopCount I) * (t:ℝ) / G.card := by
+  exact EdgeOrders.prefixEstimate G I d t hg hi hd hs hq hc hqt ht
+
+theorem boundaryPairs (G I : Finset (V × V)) (e : V × V)
+    (hg : simple G) (hi : I ⊆ G) (hc : saturated G I) (he : e ∈ G \ I)
+    (hz : ways I e = 0) :
+    available G (insert e I) ≤ pairCount (I.card+1) - pairCount I.card +
+      ∑ f ∈ I, ways I f := by
+  exact EdgeOrders.boundaryPairs G I e hg hi hc he hz
+
+theorem singularFactor (q m : ℕ) (h : q ≤ m) :
+    singularProduct q m =
+      ((2*q).choose q : ℝ) * (m.factorial : ℝ)^2 /
+        ((m-q).factorial * ((m+q).factorial : ℝ)) ∧
+    singularProduct q m ≤ (4:ℝ)^q := by
+  exact EdgeOrders.singularFactor q m h
 
 end EdgeOrdersChallenge

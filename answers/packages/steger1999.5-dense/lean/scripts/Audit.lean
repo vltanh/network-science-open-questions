@@ -5,6 +5,7 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all EdgeOrders.Boundary
 import all EdgeOrders.Centered
 import all EdgeOrders.Clique
 import all EdgeOrders.Comparison
@@ -16,8 +17,10 @@ import all EdgeOrders.Extremal
 import all EdgeOrders.Fiber
 import all EdgeOrders.Graph
 import all EdgeOrders.Growth
+import all EdgeOrders.Maximal
 import all EdgeOrders.Model
 import all EdgeOrders.Neighborhood
+import all EdgeOrders.Prefix
 import all EdgeOrders.Propagation
 import all EdgeOrders.RankPaths
 import all EdgeOrders.Sampler
@@ -75,7 +78,14 @@ meta def paperResults : List (String × Name) :=
    ("§9, deficit propagation", ``EdgeOrders.deficitStep),
    ("§9, conditional expectation", ``EdgeOrders.conditionalLoops),
    ("§9, conditional expectation", ``EdgeOrders.conditionalDeficit),
-   ("§9, clique lower bound", ``EdgeOrders.cliqueLower)]
+   ("Proposition 5", ``EdgeOrders.cliqueLower),
+   ("§9, prescribed exterior edge", ``EdgeOrders.boundaryAverage),
+   ("§9, maximal terminal sets", ``EdgeOrders.maximalLower),
+   ("§9, survival factors", ``EdgeOrders.avoidanceBounds),
+   ("§9, mean proportions", ``EdgeOrders.ratioBounds),
+   ("§9, earlier steps", ``EdgeOrders.prefixEstimate),
+   ("§9, exterior edge", ``EdgeOrders.boundaryPairs),
+   ("§7, singular product", ``EdgeOrders.singularFactor)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -119,7 +129,14 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.deficitStep,
    ``EdgeOrdersChallenge.conditionalLoops,
    ``EdgeOrdersChallenge.conditionalDeficit,
-   ``EdgeOrdersChallenge.cliqueLower]
+   ``EdgeOrdersChallenge.cliqueLower,
+   ``EdgeOrdersChallenge.boundaryAverage,
+   ``EdgeOrdersChallenge.maximalLower,
+   ``EdgeOrdersChallenge.avoidanceBounds,
+   ``EdgeOrdersChallenge.ratioBounds,
+   ``EdgeOrdersChallenge.prefixEstimate,
+   ``EdgeOrdersChallenge.boundaryPairs,
+   ``EdgeOrdersChallenge.singularFactor]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
