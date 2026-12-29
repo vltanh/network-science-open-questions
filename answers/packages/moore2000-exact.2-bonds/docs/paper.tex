@@ -1,0 +1,241 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Part}{\mathcal P}
+\title[Bond clusters on a line and a ring]{Bond cluster sizes on a line and a ring\\with arbitrary finite interaction range}
+\date{}
+\begin{document}
+\begin{abstract}
+A sum over successive gaps and set partitions gives the probability that a site belongs to a bond cluster of size $n$. For range $k$ the formula is exact on a ring of length $L>\max(2k,kn)$. We compute the first correction at $L=kn$ and give a separate formula for rings of every length. A transfer matrix indexed by partitions of subsets of a moving window yields an exponential-polynomial expression in $n$ and a sharp exponential tail with a linear prefactor. At range two a published generating function counts clusters per site and requires size weighting to give the law seen from a site.
+\end{abstract}
+\maketitle
+
+\section{A finite sum for all ranges}
+
+Fix an integer $k\ge1$. In the graph on $\Z$ join distinct sites of distance at most $k$. Open each edge independently with probability $p$ and put $q=1-p$. Write $P_0(n)$ for the probability that the open component of the origin has $n$ sites. In particular $P_0(0)=0$. This is the local distribution before shortcuts in the question of Moore and Newman \cite[Section III, p.~7063]{MN}, also posed in \cite[preprint, p.~9]{MN}.
+
+For $n\ge1$ let $d=(d_1,\ldots,d_{n-1})$ run through $\{1,\ldots,k\}^{n-1}$. Put $x_1=0$ and $x_j=\sum_{i<j}d_i$. Let $E_d$ consist of pairs $i<j$ with $x_j-x_i\le k$. Write $e_d=|E_d|$ and $c_d(\pi)$ for the number of these pairs separated by a set partition $\pi$ of $[n]$. With $\Part_n$ the set of all such partitions, the answer is
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle P_0(n)=n\sum_d\sum_{\pi\in\Part_n}
+ (-1)^{|\pi|-1}(|\pi|-1)!\ q^{\,2kn-2e_d+c_d(\pi)}.}
+\end{equation}
+All sums are finite, with the empty gap string allowed and $0^0=1$. No connectivity decisions or auxiliary coefficients need to be supplied. For example $P_0(1)=q^{2k}$ and $P_0(2)=2kpq^{4k-2}$. At $k=1$ only the consecutive support occurs and its path must be open, giving $np^{n-1}q^2$.
+
+The derivation below gives a finite graph formula, proves \eqref{eq:main}, and gives a fixed-size matrix for varying $n$. The earlier calculation in \cite{E} treats range two. Peng et al.\ \cite{P} report a range-three bond threshold. Transfer methods for percolation include the square-lattice series of \cite[Section III]{NJZ}. Here each matrix step adds exactly one site to the proposed cluster.
+
+\section{Connectivity and inversion}
+
+Let $E$ be a finite bond index set. Write $w_i=1$ for an open bond. The weight $m(w)$ of a configuration is the product of factors $p$ for open and $q$ for closed bonds.
+\begin{lemma}\label{lem:mass}
+The weights sum to one.
+\end{lemma}
+\begin{proof}
+Summing over all binary choices expands $\prod_{i\in E}(p+q)$.
+\end{proof}
+
+Give bond $i$ a value $U_i$ in a finite join semilattice with least element $\bot$. Put $J(w)=\bigvee_{i:w_i=1}U_i$, taking the empty join to be $\bot$. Define $c(a)=|\{i:U_i\not\le a\}|$.
+
+\begin{theorem}\label{thm:cut}
+The mass of configurations with $J(w)\le a$ is $q^{c(a)}$.
+\end{theorem}
+\begin{proof}
+Each bond whose value fails the comparison must be closed, contributing $q$. Each other bond can take either value, contributing $p+q=1$. Multiply the factors.
+\end{proof}
+
+Write $\mu$ for the M\"obius function of the order. Thus
+$\sum_{b:x\le b\le a}\mu(b,a)=\mathbf1_{\{x=a\}}$.
+\begin{theorem}\label{thm:inversion}
+The mass of configurations with $J(w)=a$ is
+\[
+ R(a)=\sum_{b\le a}\mu(b,a)q^{c(b)}.
+\]
+\end{theorem}
+\begin{proof}
+Expand each power using Theorem~\ref{thm:cut}. Interchanging the sums gives each configuration weight the multiplier $\sum_{J(w)\le b\le a}\mu(b,a)$, exactly the required indicator.
+\end{proof}
+
+Take partitions of a nonempty finite vertex set $V$, ordered by refinement. Let $U_i$ identify the two endpoints of bond $i$ and leave every other vertex alone.
+\begin{lemma}\label{lem:tie}
+$U_i\le b$ holds precisely when both endpoints belong to the same block of $b$.
+\end{lemma}
+\begin{proof}
+The only identification required beyond equality is between the endpoints.
+\end{proof}
+\begin{lemma}\label{lem:components}
+The join of the open bond partitions is the partition into open components.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:tie}, the component partition is an upper bound. Every upper bound identifies the ends of every open edge and hence the ends of every open path.
+\end{proof}
+
+\begin{theorem}\label{thm:root}
+For arbitrary partition-valued bond labels, the mass where the block of $r$ in $J(w)$ has size $n$ is the sum of $R(a)$ over partitions $a$ having this block size.
+\end{theorem}
+\begin{proof}
+Sum Theorem~\ref{thm:inversion} over the indicated partitions. Each configuration contributes once if its join has the stated property and zero times otherwise.
+\end{proof}
+
+\begin{theorem}\label{thm:graph}
+For any finite graph the probability of component size $n$ at $r$ is
+\[
+  \sum_{\substack{a\in\Part(V)\\ |[r]_a|=n}}
+  \sum_{b\le a}\mu(b,a)q^{\,\#\{\text{bonds crossing }b\}}.
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:root} with edge partitions. Lemma~\ref{lem:components} identifies the component and Lemma~\ref{lem:tie} gives the exponent.
+\end{proof}
+
+This already answers the finite problem, even for a short ring. It also gives an independent line formula on the induced interval $[-kn,kn]$. A component of size $n$ in that interval reaches distance at most $k(n-1)$ by simple paths, so every edge incident with it lies in the interval. The same distance bound holds for a size-$n$ component in the whole line.
+
+\subsection*{All-terminal coefficients}
+For a partition $\pi$ with $h$ blocks, $\mu(\pi,\top)=(-1)^{h-1}(h-1)!$, where $\top$ is the single block. Indeed, for $m\ge1$ distinguishable objects,
+\[
+ x^m=\sum_{\pi\in\Part_m}x(x-1)\cdots(x-|\pi|+1)
+\]
+by grouping colorings into their color classes for positive integer $x$. As a polynomial identity its linear coefficient gives the defining sum for the proposed weights over all coarsenings of an $m$-block partition. A general interval factors over the upper blocks, so the general M\"obius coefficient is the product of the corresponding weights, as is also seen by multiplying the defining sums.
+
+\subsection*{Marking a site}
+For supports $d$ let $b_d$ be the number of boundary bonds and use the internal edge joins on the proposed vertices. Edge index sets may be padded to a common set by assigning $\bot$ to unused bonds.
+
+\begin{theorem}\label{thm:gaps}
+For each support take the internal connected mass times $q^{b_d}$ and sum over all $n$ choices of the marked vertex. Summing these quantities over supports gives
+\[
+ n\sum_d q^{b_d}R_d(\top).
+\]
+\end{theorem}
+\begin{proof}
+The inner connected mass is $R_d(\top)$ by Theorem~\ref{thm:inversion}. Its product with the boundary factor is independent of the mark.
+\end{proof}
+
+To apply this identity on the line, list a component's vertices from left to right. Consecutive gaps cannot exceed $k$ since no bond could bridge a larger gap. Translating the marked vertex to the origin bijects gap strings with a choice of mark to the possible supports containing the origin. For a given support the internal graph must be connected and every boundary bond closed. These requirements involve disjoint edge sets. All other edges are unrestricted. Summing degrees gives $b_d=2kn-2e_d$, and the support events are disjoint. The preceding identities give \eqref{eq:main}.
+
+\section{Finite circumference}
+
+Use the simple graph of cyclic distance at most $k$ on $L\ge1$ sites. It has degree $D=\min(2k,L-1)$, and $P_L(n)=0$ outside $1\le n\le L$. In this range take all ordered positive compositions $g_1+\cdots+g_n=L$. Starting at the origin, place successive sites clockwise using these gaps. The last step returns to the origin. Write $E_g$ for all pairs within cyclic distance $k$, and use $e_g,c_g$ as before. Then
+\[
+ P_L(n)=\sum_g\sum_{\pi\in\Part_n}
+ (-1)^{|\pi|-1}(|\pi|-1)!\ q^{\,Dn-2e_g+c_g(\pi)} .
+\]
+Each rooted support determines exactly one composition, so there is no further factor of $n$. The internal and boundary calculation is unchanged. This includes complete graphs when $L\le2k+1$ and avoids duplicating antipodal bonds. In particular $P_L(1)=q^D$, and for $L\ge2$, $P_L(2)=Dpq^{2D-2}$.
+
+\begin{lemma}\label{lem:gap}
+If $L>kn$, some gap exceeds $k$.
+\end{lemma}
+\begin{proof}
+Otherwise the sum is at most $kn$.
+\end{proof}
+\begin{lemma}\label{lem:equal}
+If $L=kn$ and every gap is at most $k$, every gap equals $k$.
+\end{lemma}
+\begin{proof}
+One strict inequality would make the sum strictly smaller than $kn$.
+\end{proof}
+
+No path in the support can cross a gap exceeding $k$. Two such gaps make the support disconnected. For $L>\max(2k,kn)$, cutting at the unique long gap of a connected support produces the line representation. Conversely any marked line support leaves a closing gap at least $L-(n-1)k>k$. No new internal edges appear and the degree stays $2k$. Therefore $P_L(n)=P_0(n)$ exactly.
+
+At $L=kn$ with $n\ge3$, only the line string with all gaps $k$ fails this correspondence. It contributes $n p^{n-1}q^{b+2}$, where $b=2n(k-1)$. On the ring the exceptional rooted support is unique and induces a cycle, including the triangle when $n=3$. It contributes $q^b(p^n+np^{n-1}q)$ since at most one cycle bond may be closed.
+
+\begin{theorem}\label{thm:wrap}
+The cycle contribution less the marked path contribution gives
+\[
+ P_{kn}(n)-P_0(n)=(1+nq)p^n q^{2n(k-1)},\qquad n\ge3 .
+\]
+\end{theorem}
+\begin{proof}
+After removing the common factor $q^b$ the difference is
+$p^n+np^{n-1}(q-q^2)=(1+nq)p^n$.
+\end{proof}
+The difference is positive for $0<p<1$, so the strict circumference bound is sharp. For $n=1,2$ use the degree formulas, including at $L=kn$.
+
+\section{A fixed matrix for varying cluster size}
+
+Record the ages of all cluster sites less than $k$ units behind the newest one, including the newest site at age zero. A state partitions this subset of $\{0,\ldots,k-1\}$ by connectivity through the entire prefix. Every component of the prefix must be represented. There are
+\[
+ s=\sum_{j=1}^k\binom{k-1}{j-1}B_j=B_{k+1}-B_k
+\]
+states, with $B_j$ the Bell numbers. The last equality follows by adjoining a dummy element whose block contains all omitted ages, excluding partitions where it contains zero.
+
+Construct a matrix $T$ with old states indexing rows. In each row try every new gap $d\in[1,k]$. Increase the old ages by $d$. Of the $m$ old sites now of age at most $k$, choose any subset of size $o$ to connect to the new site. Join their blocks to the new singleton, then discard all ages at least $k$. Reject a choice if any block disappears entirely. Otherwise add
+\[
+ q^{2k-2m}p^o q^{m-o}
+\]
+to the entry for the resulting state. In particular age $k$ is eligible for the current edge before it expires.
+
+\begin{lemma}\label{lem:cost}
+An insertion with $m$ eligible earlier sites increases the boundary exponent by $2k-2m$.
+\end{lemma}
+\begin{proof}
+If there were $j$ sites and $e$ internal edges, the new count is $2k(j+1)-2(e+m)$. Subtract $2kj-2e$. All differences are nonnegative since $e\le kj$ and $m\le k$.
+\end{proof}
+
+The matrix rule is exact by induction on the prefix. Only the indicated edges to earlier sites are possible, and their independent choice has weight $p^o q^{m-o}$. Merging before forgetting preserves all paths through the prefix. A disappearing component has no possible future connection and is separate from the newest site, so the rejection discards precisely histories with such a loss. Every connected final configuration survives and its chronological edge choices are unique. The initial boundary exponent is $2k$ and the increments telescope. At termination a surviving history is connected exactly when its state has one block.
+
+Let $a$ be the unit column for the state consisting of zero alone and $b$ the column indicating one-block states. Thus, for $n\ge1$,
+\begin{equation}\label{eq:matrix}
+ P_0(n)=n q^{2k}a^{\mathsf T}T^{n-1}b,\qquad
+ G(z)=q^{2k}z a^{\mathsf T}(I-zT)^{-1}b,\qquad H_0(z)=zG'(z).
+\end{equation}
+Here $G$ counts clusters per site, equivalently by their leftmost sites. For a scalar closed form at fixed $p,k$, decompose the explicit rational function $G$ over $\mathbb C$ as a polynomial $F$ plus terms $c_{\rho j}(1-\rho z)^{-j}$, grouped at distinct poles with orders $1\le j\le m_\rho$. Then
+\[
+ P_0(n)=n\left(F_n+\sum_{\rho}\sum_{j=1}^{m_\rho}
+ c_{\rho j}\binom{n+j-1}{j-1}\rho^n\right),
+\]
+where $F_n$ are the coefficients of the fixed polynomial, extended by zero. The finite sum \eqref{eq:main} needs no root finding.
+
+\subsection*{Tail}
+For $0<p<1$, all states are reachable from $a$ using only the displayed sites. Their span is at most $k-1$, so all internal pairs are available and any partition can be realized. From any state take a unit step and open all eligible edges, then a step of length $k$ opening the edge to the latest site. This returns to $a$, which also has a self-loop. Thus $T$ is primitive. Perron--Frobenius gives
+\[
+ P_0(n)\sim C n \rho^{n-1},\qquad
+ C=q^{2k}(a^{\mathsf T}v)(u^{\mathsf T}b)>0,
+\]
+where $\rho$ is its spectral radius and the positive right and left eigenvectors satisfy $u^{\mathsf T}v=1$. Necessarily $0<\rho<1$ since the finite probabilities sum to at most one. In fact they sum to one for $p<1$. Disjoint cuts spaced $k$ apart have independent positive probabilities $q^{k(k+1)/2}$ of having all crossing bonds closed. Almost surely such cuts occur on both sides. At $p=0$ the size is one and at $p=1$ the line component is infinite.
+
+\section{The range-two normalization}
+
+For $k=2$ order the states as zero alone, both ages joined, both ages separate. The rule gives
+\[
+ T=\begin{pmatrix}
+ pq^2&pq^2&q^3\\
+ pq^2&1-q^2&q^2\\
+ 0&p^2&pq
+ \end{pmatrix},\qquad b=(1,1,0)^{\mathsf T}.
+\]
+In the last row the older of the two separate ages must connect before disappearing.
+
+\begin{lemma}\label{lem:det}
+The determinant of $I-zT$ and the determinant with its first column replaced by $b$ are respectively
+\begin{align*}
+ D={}&1-4pz+p^5(2-3z)z^2-p^6(1-z)z^2\\
+     &+p^4z^2(1+3z)+p^2z(4+3z)-p^3z(1+5z+z^2),\\
+ N={}&1-2pz+p^3(1-z)z+p^2z^2 .
+\end{align*}
+\end{lemma}
+\begin{proof}
+Expand along the first row and substitute $q=1-p$ in each cofactor.
+\end{proof}
+
+Cramer's rule gives $G=zq^4N/D$. This agrees with the cluster density in \cite[eq.~(20)]{E}. The same expression is printed as $H_0$ in \cite[eq.~(31)]{MN}, equation (22) of its preprint. For the stated site probability it requires the operator $z\,d/dz$ in \eqref{eq:matrix}.
+
+\begin{lemma}\label{lem:pair}
+The coefficient of $z^2$ in $zq^4N/D$ is $2pq^6$.
+\end{lemma}
+\begin{proof}
+The coefficient is $q^4[(-2p+p^3)-(-4p+4p^2-p^3)]=2pq^6$.
+\end{proof}
+
+A marked site has four possible partners, each requiring one open edge and six closed boundary edges. These disjoint events give $4pq^6$. This direct check distinguishes the two normalizations without any limiting argument.
+
+\begin{thebibliography}{99}
+\bibitem{E} C. Moore and M.~E.~J. Newman, \emph{Epidemics and percolation in small-world networks}, Phys. Rev. E \textbf{61} (2000), 5678--5682. \doi{10.1103/PhysRevE.61.5678}, \href{https://arxiv.org/abs/cond-mat/9911492}{arXiv:cond-mat/9911492}.
+\bibitem{MN} C. Moore and M.~E.~J. Newman, \emph{Exact solution of site and bond percolation on small-world networks}, Phys. Rev. E \textbf{62} (2000), 7059--7064. \doi{10.1103/PhysRevE.62.7059}, \href{https://arxiv.org/abs/cond-mat/0001393}{arXiv:cond-mat/0001393}.
+\bibitem{NJZ} M.~E.~J. Newman, I. Jensen and R.~M. Ziff, \emph{Percolation and epidemics in a two-dimensional small world}, Phys. Rev. E \textbf{65} (2002), 021904. \doi{10.1103/PhysRevE.65.021904}.
+\bibitem{P} X.-L. Peng, S.-Y. Chang, S. Chen and G.-Q. Sun, \emph{Percolation thresholds and epidemic spreading on small-world networks: Exact results and critical dynamics}, Math. Comput. Simulation \textbf{245} (2026), 192--211. \doi{10.1016/j.matcom.2026.01.011}.
+\end{thebibliography}
+\end{document}
