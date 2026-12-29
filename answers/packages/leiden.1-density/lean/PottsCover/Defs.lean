@@ -73,7 +73,7 @@ def CostBound [Fintype V] (G : SimpleGraph V) (g : ℝ) (P : Finset (Finset V)) 
 def path : SimpleGraph (Fin 4) where
   Adj u v := u.val + 1 = v.val ∨ v.val + 1 = u.val
   symm := ⟨fun _ _ h => Or.symm h⟩
-  loopless := ⟨by intro u; simp⟩
+  loopless := ⟨fun u h => h.elim (Nat.succ_ne_self u.val) (Nat.succ_ne_self u.val)⟩
 
 def pathParts : Finset (Finset (Fin 4)) := {{1,2}, {0}, {3}}
 
@@ -87,8 +87,16 @@ def starAdj {n : ℕ} : StarVertex n → StarVertex n → Prop
 
 def doubleStar (n : ℕ) : SimpleGraph (StarVertex n) where
   Adj := starAdj
-  symm := ⟨by intro u v; cases u <;> cases v <;> simp [starAdj, ne_comm]⟩
-  loopless := ⟨by intro u; cases u <;> simp [starAdj]⟩
+  symm := ⟨by
+    rintro (a|b) (c|d) h
+    · exact Ne.symm h
+    · exact h
+    · exact h
+    · exact h⟩
+  loopless := ⟨by
+    rintro (a|b)
+    · exact fun h => h rfl
+    · exact fun h => h⟩
 
 def spine (n : ℕ) : Finset (StarVertex n) := {.inl false, .inl true}
 

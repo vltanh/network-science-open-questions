@@ -1,0 +1,198 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,microtype}
+\usepackage[letterpaper,textwidth=6.05in,textheight=9in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\tauF}{\tau_{\!f}}
+\title[Fractional covers and Potts quality]{Fractional vertex covers and sharp edge bounds\\ for locally optimal Potts partitions}
+\subjclass[2020]{Primary 05C85. Secondary 05C70, 68W25}
+\keywords{Leiden algorithm, community detection, Constant Potts Model, fractional vertex cover}
+\date{}
+\begin{document}
+\begin{abstract}
+In the Constant Potts Model, uniform density alone permits quality zero. Suppose also that no vertex can improve quality by changing communities. On a simple unweighted graph, at resolution $0<\gamma<1$, the quality is at least $(1-\gamma)\tauF/2$, where $\tauF$ is the fractional vertex cover number. With $m$ edges and degree cap $\Delta\ge1$, it is also at least $(1-\gamma)m/(2\Delta-1)$. Both estimates are attained for every $\gamma\ge1/2$ in this range. The bounds apply to subset optimal partitions and require no information about the partition itself.
+\end{abstract}
+\maketitle
+
+\section{What a split can certify}
+Let $G=(V,E)$ be a finite simple undirected graph, $m=|E|$. Write $d_C(v)$ for the number of neighbors of $v$ in $C$ and $d(v)=d_V(v)$. Put $a(S,D)=\sum_{v\in S}d_D(v)$. Thus $a(C,C)=2e(C)$ counts internal edges twice. At resolution $\gamma$ the Constant Potts Model assigns quality
+\[
+ H(P)=\sum_{C\in P}H(C),\qquad
+ H(C)=e(C)-\gamma\binom{|C|}{2}
+\]
+to a partition $P$ of $V$ into nonempty blocks. For disjoint sets let
+$w(S,D)=a(S,D)-\gamma |S||D|$. Transferring $S\subseteq C$ to a distinct block $D$ changes quality by $w(S,D)-w(S,C\setminus S)$. The empty destination makes a new block.
+
+Traag, Waltman and van Eck \cite[Definitions 8 to 10]{TW} use \emph{uniform density} for $w(S,C\setminus S)\ge0$ for every such split. \emph{Node optimality} rules out a positive change for transfers of a single vertex. \emph{Subset optimality} rules it out for transfers of arbitrary subsets of any one block. Both transfer tests allow the empty destination. These distinctions matter for the question at the end of Appendix~E of \cite{TW}. For uniform density alone, the exact minimum is zero on every graph. Indeed, summing the singleton split inequalities gives $2H(P)\ge0$, and the partition into singletons attains zero \cite[Section 1.1]{quality}. The general minimum at the singleton partition also has a Lean proof \cite{formal}.
+
+For uniform density with no profitable whole-block merge, Vu-Le \cite[Theorem 2.1]{quality} obtains $H(P)\ge(1-\gamma)N/3$, where $N$ counts vertices in nonsingleton blocks, and $H(Q)\le3\Delta H(P)$ for every partition $Q$ under degree cap $\Delta$. Theorem 2.5 there uses cuts of vertices and pairs and moves \emph{from} singleton blocks. The argument below exploits moves \emph{to} singleton blocks. It constructs a fractional vertex cover, then deducts the excess assigned to internal edges. The resulting edge bound gives $H(Q)\le(2\Delta-1)H(P)$.
+
+The question here concerns the score at a local optimum. Felipe, Avrachenkov and Menasch\'e \cite[Theorem 1]{game} study the number of vertex moves needed to reach an equilibrium. Cohen-Addad et al.~\cite[Lemma 14]{cc} compare disagreement costs for a different move that can take vertices from several blocks simultaneously. Neither comparison is needed below. Throughout the proof write $b=1-\gamma$.
+
+\section{Paying for the vertices}
+
+Fix a block $C$ of size $c$ and put $h_v=d_C(v)-\gamma(c-1)$ for $v\in C$. This is the loss on splitting off $v$.
+
+\begin{lemma}\label{lem:accounting}
+For every real $\gamma$, $\sum_{v\in C}h_v=2H(C)$.
+\end{lemma}
+\begin{proof}
+Each internal edge occurs twice and the total subtraction is $\gamma c(c-1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:cuts}
+In a uniformly dense block, $h_v\ge0$ for every vertex and $h_u+h_v\ge2b$ for every internal edge $uv$.
+\end{lemma}
+\begin{proof}
+The split loss on $S$ is $\sum_{v\in S}h_v-2H(S)$. Take a singleton, then the endpoints of an edge.
+\end{proof}
+
+\begin{lemma}\label{lem:spanning}
+If $\gamma>0$ and $C$ is uniformly dense then $a(C,C)\ge2(c-1)$.
+\end{lemma}
+\begin{proof}
+For nonempty $C$ begin with one vertex. Every proper nonempty subset has a positive number of edges to its complement in $C$. Each extension along such an edge adds at least two ordered incidences. The empty case is immediate.
+\end{proof}
+
+From here assume $0<\gamma<1$ unless specified otherwise. Inside a nonsingleton block set $L=\{v\in C:h_v<b\}$ and call its vertices low. The vertices of $C\setminus L$ are high. The price $x_v$ is $1/2$ on low vertices and $1$ on high vertices. Give vertices in singleton blocks price zero.
+
+\begin{theorem}\label{thm:cost}
+In a uniformly dense block $C$ these prices satisfy
+\[
+ b\sum_{v\in C}x_v\le 2H(C).
+\]
+\end{theorem}
+\begin{proof}
+Singletons and the empty set have zero on both sides. Let $c\ge2$. By Lemma~\ref{lem:accounting} it suffices to pay each price times $b$ out of the surpluses $h_v$. High vertices can pay their own charges. Suppose there is a low vertex. Lemma~\ref{lem:cuts} gives $0\le h_v<b<1$ on $L$. Since the internal degrees are integers, all low vertices have the same degree $d$ and surplus $t=d-\gamma(c-1)$. Also $d\ge1$. No low vertices are adjacent to each other.
+
+Let $\ell=|L|$, and let $R$ consist of their neighbors in $C$, with $q=|R|\ge1$. Each vertex of $R$ has surplus at least $2b-t$. When $\ell\le2q$,
+\[
+ \sum_{v\in L\cup R}h_v
+ \ge q(2b-t)+\ell t\ge b(q+\ell/2).
+\]
+Indeed the middle expression is affine in $t\in[0,b]$ and the claim holds at both endpoints. This pays for $L\cup R$.
+
+Suppose $\ell>2q$. If $d\ge2$, the degree sum over $R$ is at least $\ell d$ by counting edges from $L$. It follows that
+\[
+ \sum_{v\in L\cup R}h_v\ge \ell d-q(d-t)+\ell t
+ \ge2(\ell-q)\ge b(q+\ell/2).
+\]
+In both cases every vertex outside $L\cup R$ pays for itself.
+
+In the remaining case $d=1$ and $\ell>2q$, hence $\gamma(c-1)\le1$ and $\ell\ge3$. Lemma~\ref{lem:spanning} yields
+\[
+ 2H(C)\ge 2(c-1)-\gamma c(c-1)
+ \ge b(c-1)\ge b(c-\ell/2).
+\]
+The difference in the middle inequality is $(c-1)(1-\gamma(c-1))$.
+\end{proof}
+
+A fractional vertex cover is a vector $x\in[0,1]^V$ satisfying $x_u+x_v\ge1$ on every edge $uv$. Write $\tauF(G)$ for the minimum of $\sum_v x_v$ over these vectors. The bound is useful even without solving this linear program. For instance disjoint edges require disjoint units of cover weight.
+
+\begin{theorem}\label{thm:cover}
+If $P$ is uniformly dense and node optimal, there exists a fractional vertex cover $x$ with $b\sum_{v\in V}x_v\le2H(P)$.
+\end{theorem}
+\begin{proof}
+Use the prices of Theorem~\ref{thm:cost}. An edge with both endpoints in nonsingleton blocks is covered since both prices are at least $1/2$. If $v$ is a singleton neighboring $u$, moving $u$ into $\{v\}$ offers $b$. Thus $h_u\ge b$ by node optimality, so $u$ belongs to a nonsingleton block and has price one. Sum the block inequalities.
+\end{proof}
+
+\begin{corollary}\label{cor:subset}
+For every subset optimal partition $P$ there exists a fractional vertex cover $x$ with $b\sum_{v\in V}x_v\le2H(P)$.
+\end{corollary}
+\begin{proof}
+Empty destinations and singleton transfers give the hypotheses of Theorem~\ref{thm:cover}.
+\end{proof}
+Consequently $H(P)\ge b\tauF(G)/2$ under either set of hypotheses.
+
+\section{Degree bounds}
+
+\begin{lemma}\label{lem:charge}
+For $0\le\gamma\le1$, every fractional vertex cover $x$ and every partition $Q$ satisfy $H(Q)\le b\sum_{v\in V}d(v)x_v$.
+\end{lemma}
+\begin{proof}
+For $D\in Q$, simplicity gives $H(D)\le b e(D)$. Summing the cover constraint on the internal edges gives $e(D)\le\sum_{v\in D}d_D(v)x_v$. Use $d_D(v)\le d(v)$ and sum.
+\end{proof}
+
+\begin{corollary}\label{cor:degree}
+For $0\le\gamma\le1$, if some fractional cover $x$ satisfies $b\sum_v x_v\le2H(P)$ and $d(v)\le\Delta$ for every vertex, $\Delta\ge0$, then $H(Q)\le2\Delta H(P)$ for every $Q$.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:charge} and the degree cap.
+\end{proof}
+
+The particular prices used above pay more than one unit on many edges. On an edge $uv$ define the excess payment to be $x_u+x_v-1$.
+
+\begin{lemma}\label{lem:returned}
+For $\gamma>0$, the prices in a uniformly dense block $C$ satisfy
+\[
+ \sum_{v\in C}x_v+2e(C)\le 2\sum_{v\in C}d_C(v)x_v .
+\]
+\end{lemma}
+\begin{proof}
+Take $c\ge2$, since otherwise both sides vanish. Twice the total excess payment on internal edges equals $\sum_{v\in C}d_C(v)(2x_v-1)$, the sum of the high degrees within $C$. If every vertex is high, each has positive degree by Lemma~\ref{lem:cuts} and the definition of $h_v$. Otherwise every high vertex has degree at least two, since its degree strictly exceeds that of a low vertex. Moreover every neighbor in $C$ of a low vertex is high by the pair inequality in Lemma~\ref{lem:cuts}. With $r$ high and $\ell$ low vertices, the sum of high degrees is at least $\max(2r,\ell)\ge r+\ell/2=\sum_{v\in C}x_v$.
+\end{proof}
+
+\begin{theorem}\label{thm:budget}
+For a uniformly dense, node optimal $P$ there exists a fractional vertex cover $x$ satisfying both
+\[
+ b\sum_v x_v\le2H(P),\qquad 2m\le\sum_v(2d(v)-1)x_v .
+\]
+\end{theorem}
+\begin{proof}
+The prices of Theorem~\ref{thm:cost} form a cover because any neighbor of a singleton must earn at least $b$ on its own block. The total excess payment on all edges is $\sum_v d(v)x_v-m$. By Lemma~\ref{lem:returned}, the internal edges alone give at least $\tfrac12\sum_v x_v$, and every other excess is nonnegative.
+\end{proof}
+
+\begin{theorem}\label{thm:floor}
+Suppose $P$ is uniformly dense and node optimal, and $\Delta\ge1$ bounds the vertex degrees. For every partition $Q$,
+\[
+ H(Q)\le (1-\gamma)m\le (2\Delta-1) H(P).
+\]
+\end{theorem}
+\begin{proof}
+Each internal edge of $Q$ contributes $1-\gamma$ and each internal nonedge contributes $-\gamma$. In Theorem~\ref{thm:budget}, replace $2d(v)-1$ by $2\Delta-1$ and apply the cost bound.
+\end{proof}
+
+\section{Attainment}
+
+\begin{theorem}\label{thm:sharp}
+On the path $0,1,2,3$ take the blocks $\{0\}$, $\{1,2\}$ and $\{3\}$. For $1/2\le\gamma<1$ this partition is subset optimal, its quality is $b$, and every fractional cover has weight at least two.
+\end{theorem}
+\begin{proof}
+A single vertex leaving the middle edge loses $b$ and can earn at most $b$. A transfer of that whole edge to a singleton or of a singleton to that edge offers $1-2\gamma\le0$. The endpoints are nonadjacent. The middle edge accounts for the full score. Sum the cover constraints on $01$ and $23$.
+\end{proof}
+The middle vertices alone give a cover of weight two. Thus the coefficient $1/2$ of $b\tauF$ is sharp. This path also occurs in the ratio construction of \cite[Theorem 2.3]{quality}.
+
+\begin{theorem}\label{thm:stars}
+Join two centers by an edge and give each $n\ge0$ private leaves. The partition with the centers together and each leaf alone is subset optimal for $1/2\le\gamma<1$. Its score is $b$, its maximum degree is $n+1$ and its graph has $2n+1$ edges.
+\end{theorem}
+\begin{proof}
+Each leaf belongs to just its singleton, and each center to just the central block. A center that exchanges its partner for a private leaf earns the same score. Sending the central block to a leaf or a leaf to that block offers $1-2\gamma\le0$. Distinct leaves are nonadjacent and splitting the central edge costs $b$. Only that edge contributes to quality. Each center has $n+1$ neighbors, and the leaves have degree one.
+\end{proof}
+
+This gives equality in the edge-count lower bound at every positive integral degree cap. The example concerns $H(P)$ against $(1-\gamma)m$. The sharp comparison with $H(Q)$ when $Q$ is optimal remains a separate question.
+
+\begin{thebibliography}{9}
+\bibitem{cc}
+V. Cohen-Addad, D. R. Lolck, M. Pilipczuk, M. Thorup, S. Yan and H. Zhang,
+Combinatorial correlation clustering, STOC (2024). \doi{10.1145/3618260.3649712}. \arx{2404.05433v2}.
+\bibitem{game}
+L. L. Felipe, K. Avrachenkov and D. S. Menasch\'e,
+From Leiden to Pleasure Island: The Constant Potts Model for community detection as a hedonic game,
+\emph{Physica A} 680 (2025), 130989. \doi{10.1016/j.physa.2025.130989}. \arx{2509.03834v1}.
+\bibitem{TW}
+V. A. Traag, L. Waltman and N. J. van Eck,
+From Louvain to Leiden: guaranteeing well-connected communities,
+\emph{Scientific Reports} 9 (2019), 5233, Supplementary Information, Appendices A, D and E.
+\doi{10.1038/s41598-019-41695-z}. \arx{1810.08473v3}.
+\bibitem{quality}
+T.-A. Vu-Le, \href{https://github.com/vltanh/lean4-leiden-quality/blob/230a7af8fb1b7793fe10fc5459873c1b8931f353/docs/paper/main.pdf}{Approximation guarantees for Leiden community detection}, preprint, 25 December 2026.
+\bibitem{formal}
+T.-A. Vu-Le, \href{https://github.com/formal-network-science/lean4-leiden/blob/b81b2c01d50de3dd81d659397be0e42a90276f72/Leiden/Bounds/Optimality.lean\#L193-L211}{Leiden: guaranteeing well-connected communities}, Lean formalization, 2026, proof of the minimum at the singleton partition, lines 193 to 211.
+\end{thebibliography}
+\end{document}
