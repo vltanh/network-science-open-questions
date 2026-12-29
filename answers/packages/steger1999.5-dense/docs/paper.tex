@@ -9,8 +9,11 @@
 \setlength{\emergencystretch}{1.5em}
 \allowdisplaybreaks[1]
 \raggedbottom
+\setcounter{secnumdepth}{3}
 
 \newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -70,55 +73,106 @@ edge pairs from that of nearly blocked final steps.
 
 \subsection{The question}
 
-In 1999 Steger and Wormald~\cite[p.~396]{SW} predicted a
-loss of approximate uniformity for their regular graph sampler
-when $d/\sqrt n\to\infty$. In 2006 Kim and Vu~\cite[Section~9]{KV}
-asked whether a uniform relative estimate for individual graph
-probabilities could extend beyond $n^{1/3}$. The distinction
-between errors in event probabilities and errors in probability
-ratios matters for both questions.
+Suppose each of $n$ teams must play $d$ different opponents.
+We want every possible list of matchups to be equally likely.
+The order of play does not matter. Each team has $d$ places to
+fill. The Steger--Wormald sampler picks a pair of unfilled places
+uniformly among those on distinct teams that have yet to meet.
+It schedules the match and repeats. If it gets stuck before
+every place is filled, it starts over.
 
-Write $\calR(n,d)$ for the family of simple $d$-regular graphs on
-$[n]$, $N=|\calR(n,d)|$ and $U$ for its uniform law.
-Assume $1\le d<n$ and $nd$ even.
-The sampler of Steger and Wormald \cite{SW} gives each vertex $d$
-points. At a step it chooses a uniform unordered pair of unused
-points whose vertices are distinct and not yet adjacent. It joins
-their vertices and marks both points used. A run fails if no such
-pair exists while points remain. Independent runs continue up to
-the first success. In particular the probability of choosing an
-eligible vertex pair is proportional to the product of its remaining
-point counts.
+The possible outcomes are the simple $d$-regular graphs on $n$
+labeled vertices. Assume $1\le d<n$ and $nd$ even. If there are
+$N$ such graphs, the uniform law $U$ gives each graph probability
+$1/N$. Let $P$ be the law of the final output. There are two
+ways to measure error. Total variation $\TV(P,U)$ is the largest
+absolute error $|P(B)-U(B)|$ over all events $B$. For an individual
+graph $G$, the ratio $NP(G)$ compares its probability with $1/N$.
+Doubling a tiny probability makes a tiny absolute error but a
+relative error of $100\%$.
 
-Let $A(G)$ be the probability that a single run produces $G$,
-$s=\sum_G A(G)$ its success probability, and $P=A/s$ the output law.
-There are two natural ways to ask how well $P$ approximates $U$.
-The largest absolute error over events is $\TV(P,U)$.
-The largest relative error over nonempty events is
-$\max_G|NP(G)-1|$, since $P(B)/U(B)$ averages $NP(G)$ over $G\in B$.
+Steger and Wormald~\cite[p.~396]{SW} predicted in 1999 that
+approximate uniformity would fail when $d$ grows faster than
+$\sqrt n$. Kim and Vu~\cite[Section~9]{KV} asked in 2006 whether
+accurate probability ratios for \emph{every} graph could persist
+beyond $n^{1/3}$.
 
-\subsection{Main results}
+\subsection{The answer}
 
-We prove that uniformity in total variation persists beyond the
-range predicted by Steger and Wormald. For the pointwise question
-of Kim and Vu, we determine the sharp threshold.
+Both scales can be exceeded. We measure absolute error for
+the prediction and relative error for the question about individual
+graphs. Write $d=o(b_n)$ if $d/b_n\to0$ as $n\to\infty$.
 
 \begin{mainanswer}
-Let $c_*=0.9548175\ldots$ be the constant in \eqref{eq:critical}.
-If $d=o(n^{2/3})$, then $s\to1$ and $\TV(P,U)\to0$.
-If $\limsup d/\sqrt n<c_*$, then $\max_G{\lvert NP(G)-1\rvert}\to0$.
-If $\liminf d/\sqrt n>c_*$ and $d\le n/2$, then some
-$d$-vertex-connected graph $G$ satisfies $NP(G)\ge\exp(\Omega(d))$.
+If $d=o(n^{2/3})$, a single run succeeds with probability tending
+to one and $\TV(P,U)\to0$. If $d=o(\sqrt n)$, then
+$\max_G\lvert NP(G)-1\rvert\to0$.
 \end{mainanswer}
 
-Theorems~\ref{thm:bulk} and~\ref{thm:threshold} give these
-estimates and bounds for a single run. Theorem~\ref{thm:extreme}
-determines the growth of the largest probability ratio.
+Take $d$ close to $n^{3/5}$, rounding to an even integer. This
+exceeds the square-root scale, yet the absolute error on every
+event tends to zero. This disproves the prediction in total variation.
+Taking $d$ close to $n^{2/5}$ exceeds the cube-root scale while
+keeping every probability ratio close to one. This answers the
+question of Kim and Vu affirmatively.
 
-For example, at $d=2\lfloor n^{3/5}/2\rfloor$ the largest absolute
-error tends to zero while the largest probability ratio is
-$\exp((2+o(1))n^{4/5})$. At $d\sim\sqrt n$ the same contrast holds
-with an exponent proportional to $\sqrt n$.
+\subsection{Extensions}
+
+Where do individual probabilities first become unreliable?
+The answer depends on the constant multiplying $\sqrt n$.
+
+\begin{extension}[Sharp pointwise threshold, Section~\ref{sec:threshold}]\label{ext:threshold}
+Let $c_*=0.9548175\ldots$ be the constant in \eqref{eq:critical}.
+For each fixed $\delta>0$,
+\begin{itemize}
+\item if $d\le(c_*-\delta)\sqrt n$, then
+$\max_G\lvert NP(G)-1\rvert\to0$,
+\item if $(c_*+\delta)\sqrt n\le d\le n/2$, then some graph has
+$NP(G)\ge\exp(\Omega(d))$.
+\end{itemize}
+Here $\exp(\Omega(d))$ means at least $e^{bd}$ for some $b>0$.
+The graph can be chosen to remain connected after deleting any
+set of fewer than $d$ vertices.
+\end{extension}
+
+For $d$ close to $0.9\sqrt n$, every list of matchups is sampled
+with small relative error. For $d$ close to $\sqrt n$, some lists
+are too likely by a factor exponential in $d$. Total variation
+still tends to zero in both examples. Even when the ratio is
+large, the list itself can be extremely rare.
+
+\begin{extension}[Near the threshold, Section~\ref{sec:window}]\label{ext:window}
+If $d/\sqrt n\to c_*$ and
+\[
+ d-c_*\sqrt n-c_*^2\log d\longrightarrow+\infty,
+\]
+there are $d$-vertex-connected graphs for which $NP(G)\to\infty$.
+\end{extension}
+
+Even a surplus of order $\log d$ above $c_*\sqrt n$ can make a
+schedule far too likely. For example, a surplus of $2\log d$
+suffices. It remains open how close to the threshold all the
+ratios stay near one.
+
+\begin{extension}[Largest probability ratio, Section~\ref{sec:rates}]\label{ext:rates}
+Put $M_P=\max_G NP(G)$. For fixed $c>0$,
+\[
+ \frac{\log M_P}{d}\longrightarrow J(c)
+       \quad\text{if }d/\sqrt n\to c,\qquad
+ \log M_P\sim 2d^3/n
+       \quad\text{if }d/\sqrt n\to\infty,\ d=o(n).
+\]
+The function $J$ in \eqref{eq:J} is positive exactly for $c>c_*$.
+Both formulas hold with $NP(G)$ in place of $M_P$ for every
+target containing a clique of size $d$.
+\end{extension}
+
+A clique of size $d$ is a group of $d$ teams that all play one
+another. Each has only one match left outside the group.
+Such schedules attain the largest bias on the logarithmic scales
+above. In the example $d\sim n^{3/5}$ the largest ratio is
+$\exp((2+o(1))n^{4/5})$, even though the absolute error on
+every event tends to zero.
 
 \subsection{Prior work}
 
@@ -151,39 +205,50 @@ $d^2=O(\sqrt{nd}/\log^2(nd))$ without forbidden edges.
 
 \subsection{Proof strategy}
 
-Fix a target $G$ and average the probability of forming it over
-all orders of its edges. Replacing the number of inadmissible pairs
-at each step by its mean leaves a logarithmic deficit of $d^2/(12n)$.
-Tilting the order by a sum over incident edge pairs recovers
-this deficit up to $O(d^3/n^2)+o(1)$, uniformly in the target.
-A common lower bound near $1/N$ limits the total probability
-that can be missing from any event. This proves Theorem~\ref{thm:bulk} in
-Section~\ref{sec:pairs}. It still permits large ratios on rare
-targets. To bound each ratio from above we separate the
-singularity from the rest of the likelihood. The same pair
-tilt accounts for the smooth part at $d=O(\sqrt n)$.
-To bound the remainder we compare a single live set with
-independent Bernoulli variables and estimate a quadratic
-exponential moment on the event of typical local degrees.
+Fix a target graph. It can be built in any order of its edges.
+We average over these orders, taking account of how many pairs of
+places are still available at each step. For total variation it
+suffices to show that no graph gets much \emph{less} than its
+uniform share. The sum of these shortfalls controls the error on
+any event. Estimating the number of available pairs by its mean
+leaves a deficit of $d^2/(12n)$ in the logarithm. Giving extra
+weight to certain orders of edges that meet at a vertex recovers
+this deficit to within $O(d^3/n^2)+o(1)$.
 
-The singular part has a different origin. At a step where almost
-all pairs are inadmissible, almost every remaining point lies in
-one closed vertex neighborhood. We compare the cost of forcing
-the last $q$ edges into such a configuration with the gain from
-completing it. There is a further gain \emph{before} the final $q$
-steps. Its sharp logarithmic contribution is
-\[
- q\int_1^\infty-\log(1-y^{-2})\,\dd y=2q\log2 .
-\]
-Summing over residual degrees introduces the weights $(j!)^{-2}$
-in the series $Z$ of Section~\ref{sec:pointwise}. One factorial comes from counting simple configurations
-and the other from the transition probabilities. Optimizing over
-$\theta=2q/d$ gives the rate $J(c)$ in \eqref{eq:J}.
-A clique on $d$ vertices realizes the extremal rates. Thus the
-same calculation identifies both the onset of large ratios in
-Theorem~\ref{thm:threshold} and their exponential scale in Theorem~\ref{thm:extreme}.
+To control each individual ratio we also need upper bounds.
+The danger comes near the end, when very few pairs are allowed.
+If almost every pair is forbidden, most of the remaining places
+belong to one team and its neighbors. Section~\ref{sec:proof}
+bounds the contribution from such steps by counting the possible
+remaining graphs. A coarse count suffices below the square-root
+scale. Optimizing it in Section~\ref{sec:threshold} gives the
+constant $c_*$.
 
-\section{Results and notation}\label{sec:statements}
+For a matching lower bound, we arrange for the final edges to lie
+inside a clique. The remaining places then force the completion.
+Section~\ref{sec:threshold} measures the gain both during and
+just before these final steps. Section~\ref{sec:window} keeps a
+logarithmic correction. Section~\ref{sec:rates} matches the
+upper and lower estimates for the largest ratio.
+
+\section{Proof of the main theorem}\label{sec:proof}
+
+\subsection{The sampler and the comparison law}\label{sec:sampler}
+Write $\calR(n,d)$ for the family of simple $d$-regular graphs
+on $[n]$ and $N=|\calR(n,d)|$. A vertex begins with $d$ points,
+one per place. At each step choose a uniform unordered pair of
+unused points whose vertices are distinct and not yet adjacent,
+join those vertices, and mark the points used. Thus the chance
+of choosing an eligible vertex pair is proportional to the product
+of its remaining point counts. A run fails if unused points remain
+but no pair is eligible. Runs are independent until success.
+
+Let $A(G)$ be the probability that a single run produces $G$,
+$s=\sum_G A(G)$ its success probability, and $P=A/s$. For $D=A$
+or $P$, write $M_D=\max_G ND(G)$. For a nonempty event $B$,
+$P(B)/U(B)$ averages $NP(G)$ over $G\in B$. Thus the largest
+relative error over all nonempty events equals the largest
+relative error on individual graphs. Write $a\ll b$ for $a/b\to0$.
 
 \subsection{Success probability and total variation}
 A common lower bound for $NA(G)$ controls the probability of
@@ -198,53 +263,7 @@ Consequently $\liminf s>0$ in this range. If $d=o(n^{2/3})$ then
 $s\to1$ and $\TV(P,U)\to0$.
 \end{theorem}
 
-\subsection{The pointwise threshold}\label{sec:pointwise}
-
-To specify the threshold let
-\[
- Z(z)=\sum_{j\ge0}\frac{z^j}{(j!)^2},\qquad
- \mu(z)=\frac{z Z'(z)}{Z(z)} .
-\]
-There is a unique positive root $z_*$ of $3\mu(z)=2\log Z(z)$.
-Put
-\begin{equation}\label{eq:critical}
- c_*=\frac{z_*}{2\mu(z_*)^{3/2}}=0.9548175\ldots .
-\end{equation}
-
-\begin{theorem}[Pointwise threshold]\label{thm:threshold}
-If $\limsup d/\sqrt n<c_*$ then $\max_G|NA(G)-1|\to0$ and
-$\max_G|NP(G)-1|\to0$.
-If $\liminf d/\sqrt n>c_*$ and $d\le n/2$ then some
-$d$-vertex-connected $G$ satisfies $NP(G)\ge NA(G)\ge\exp(\Omega(d))$.
-If $d/\sqrt n\to c_*$ and $d-c_*\sqrt n-c_*^2\log d\to+\infty$,
-some $d$-vertex-connected $G$ satisfies $NA(G)\to\infty$.
-\end{theorem}
-
-\subsection{The largest probability ratio}
-
-How large can a single probability ratio be? Write $a\ll b$
-for $a/b\to0$. For $\theta>0$ define
-\begin{align}
- \Phi(\theta)&=3\log\theta-3+2\log2+
-       \frac{2}{\theta}\inf_{z>0}\{\log Z(z)-\theta\log z\},\label{eq:phi}\\
- J(c)&=\sup_{\theta>0}\frac{\theta}{2}
-                   \bigl(2\log c+\Phi(\theta)\bigr) .\label{eq:J}
-\end{align}
-In particular $J(c)=0$ for $0<c\le c_*$ and $J(c)>0$ for $c>c_*$.
-
-\begin{theorem}[Extreme likelihoods]\label{thm:extreme}
-For $D=A$ or $P$, let $M_D=\max_G ND(G)$. Then
-\[
- \frac{\log M_D}{d}\longrightarrow J(c)
-       \quad\text{if }d/\sqrt n\to c\in(0,\infty),\qquad
- \log M_D\sim \frac{2d^3}{n}
-       \quad\text{if }\sqrt n\ll d=o(n).
-\]
-In both formulas one may replace $M_D$ by $ND(G)$ for any target
-containing a clique of order $d$.
-\end{theorem}
-
-\section{Likelihood of a target graph}\label{sec:likelihood}
+\subsection{Likelihood of a target graph}\label{sec:likelihood}
 
 The target family is nonempty. On a cycle of labels join each
 vertex to its $\lfloor d/2\rfloor$ nearest neighbors on each
@@ -287,7 +306,7 @@ Indeed the transition probability of a specified edge $uv$ is
 $D_uD_v/(B_t-\Delta_t)$. Over the order the numerators multiply to
 $(d!)^n$, and $\prod_t B_t=m!(2m-1)!!$.
 
-\subsection{Pairs and triples}
+\subsubsection{Pairs and triples}
 Write $i\sim j$ when the two distinct sites meet.
 There are $W$ unordered adjacent pairs. Order the ends of
 each edge $g=uv$ arbitrarily and form the triples $(i,g,j)$
@@ -332,7 +351,7 @@ on summing, by equal incidences and $\sum_i Y_i=0$.
 Every adjacent pair occurs $2\ell$ times as middle and outer
 sites, giving the coefficient $-2\ell p$.
 
-\subsection{The deterministic deficit}
+\subsubsection{The deterministic deficit}
 For $2\le d\le n/2$ we need
 \begin{equation}\label{eq:deficit}
  \log P_*+\sum_t f(z_t)=
@@ -395,7 +414,7 @@ Using $|d\rho-d^2/n|\le\rho$ and \eqref{eq:simplicity} yields
 \end{equation}
 This proves \eqref{eq:deficit}.
 
-\section{Tilting by incident pairs}\label{sec:pairs}
+\subsection{Tilting by incident pairs}\label{sec:pairs}
 
 Write $T_t=\sum_{s>t}1/s$, with sums ending at $m$,
 and $T=T_0$. We first record the cancellation used when two
@@ -412,7 +431,7 @@ $\sum B\,\delta w=4\sum B w$.
 Reindex the sums by the permutations and their composition.
 \end{proof}
 
-\subsection{The pair kernel}
+\subsubsection{The pair kernel}
 The covariance for the live indicators of a uniform rank at
 times $s,t$ is $K_{st}=\min(s,t)/m-st/m^2$.
 Write $h_t=\sum_{s=1}^m K_{st}^2/s$.
@@ -433,7 +452,7 @@ The same split gives $h_t\le p^2(1+T_t)$ by bounding the
 part $s\le t$ by $p^2$ and the rest by $p^2 T_t$. Thus
 $\sum_t h_t/t^2\le2/m$, since $\sum_{t=1}^m T_t\le m$.
 
-\subsection{A finite lower bound}
+\subsubsection{A finite lower bound}
 Let $D=2\ell$ denote the degree of the line graph. Put
 $R_t=1+T_t^2$ and
 \[
@@ -653,7 +672,7 @@ $h_t\le p^2(1+T_t)$. Finally apply Jensen's inequality,
 and use \eqref{eq:ratio}.
 \end{proof}
 
-\subsection{A centered moment}
+\subsubsection{A centered moment}
 Put $D_2=-a\sum_t P_t/t$. It differs from $F_2$ by a constant.
 For $0\le c\le2$ and $400\ell^2 T\le m$ we have
 \begin{equation}\label{eq:raw}
@@ -672,7 +691,7 @@ by at most
 $16caW\sum_t p^2\epsilon_t/t\le32\ell^2 E/m$.
 Integration over $0\le b\le1$ gives \eqref{eq:raw}.
 
-\subsection{Passage to the output law}
+\subsubsection{Passage to the output law}
 The cancellation uses
 \begin{equation}\label{eq:constant}
  \frac{d^2}{12n}-\frac{a^2W}{24}
@@ -732,7 +751,13 @@ Consequently $U(B)\le2h$ and $P(B)\le2h+\TV(P,U)$.
 Thus for $d=o(n^{2/3})$ the ratios converge uniformly to one
 outside a set of vanishing probability under both laws.
 
-\section{Prescribed ranks under a smooth tilt}\label{sec:tilt}
+This proves Theorem~\ref{thm:bulk} and the assertion about
+total variation in the main theorem. To prove the assertion on
+individual graphs we next bound $NA(G)$ from above. The estimates
+are stated for all $d=o(n)$ where possible so that they also
+apply to the largest ratios in Theorem~\ref{ext:rates}.
+
+\subsection{Prescribed ranks under a smooth tilt}\label{sec:tilt}
 
 Assume $d=o(n)$ until stated otherwise. Let $\phi$ agree with $f$
 up to $3/4$ and with its tangent there above $3/4$.
@@ -747,7 +772,7 @@ The cutoff $r_0$ is zero for $d=O(n^{2/3})$ and ensures
 $L_{r_0+1}=O(\lambda)$ even when $x$ tends slowly to zero.
 Estimates are uniform in $G$ and $b$.
 
-\subsection{The cost of moving a prescribed set}
+\subsubsection{The cost of moving a prescribed set}
 Use $H(i)$ for the sites with an endpoint in either closed
 neighborhood of the endpoints of $i$. This includes $i$ and
 has size at most $D=2d(d+1)$. For two live sets $S,T$ of equal
@@ -798,7 +823,7 @@ Divide by $B_t\ge t^2$ and sum. The second sum, after
 division by $B_t$, costs at most $\sum_h c_\pi(h)$ over the
 displaced cheap sites. The Lipschitz bound gives \eqref{eq:exchange}.
 
-\subsection{A uniform bound for assignments}
+\subsubsection{A uniform bound for assignments}
 There is an absolute $K$ such that, for all sufficiently large $n$,
 every assignment $\calA$ of $q$ distinct ranks has
 \begin{equation}\label{eq:forced}
@@ -849,7 +874,7 @@ Choose its rank and $j$ neighbor ranks in at most $t2^{t-1}$
 ways. Their labels have at most $m(Cd^2)^j$ choices.
 Apply \eqref{eq:forced}.
 
-\section{A truncated quadratic exponential moment}\label{sec:matrix}
+\subsection{A truncated quadratic exponential moment}\label{sec:matrix}
 
 A single live set is uniform among all sets of size $t$. In this
 section we first work with independent Bernoulli variables and
@@ -919,7 +944,7 @@ $128p\alpha D^2=8192(|b|pD)^2\le1$.
 Consequently $2H_*\le\exp(4\alpha pADm)+H_*$, as required.
 \end{proof}
 
-\subsection{The outer pair of a triple}
+\subsubsection{The outer pair of a triple}
 For the triples of Section~\ref{sec:likelihood} put
 \[
  O_t=(1-p)Q_t-C_t=\sum_{(i,g,j)}(1-X_g)Y_iY_j .
@@ -940,7 +965,7 @@ pair. Use Lemma~\ref{lem:quad} on $J$.
 For $P_t$ take $B_{ij}=\tfrac12 M_{ij}$ with
 $M_{ij}=\one_{i\sim j}$, $A=1$ and $D=2\ell$.
 
-\subsection{Restriction and conditioning}
+\subsubsection{Restriction and conditioning}
 For $p=t/m$ and independent variables the event
 $\sum_i X_i=t$ has probability at least $1/(m+1)$, by comparing
 successive binomial probabilities. Conditional on this event,
@@ -950,7 +975,7 @@ an extra factor $m+1$, for the full set of sites and the
 restriction at that time. We will apply convexity over times
 before charging this factor.
 
-\section{The smooth part of the likelihood}\label{sec:normal}
+\subsection{The smooth part of the likelihood}\label{sec:normal}
 
 Put $\mathcal N(G)=P_*\E_0\ee^F$. Uniformly over the target we have
 \begin{align}
@@ -968,7 +993,7 @@ and convexity of $\phi$,
 The omitted terms cost $O(xr_0)=o(d^3/n)$, so \eqref{eq:deficit}
 suffices.
 
-\subsection{Typical local degrees}
+\subsubsection{Typical local degrees}
 Set $r=\max(r_0,\lceil L^{10}\rceil)$ and
 $J=\sum_{t>r}1/t=O(\lambda)$.
 Consider the event $\mathcal W$ that at every time $t$, every
@@ -992,7 +1017,7 @@ sites and times. For the extra condition use the same
 prescribed-rank bound for a pair. The failure probability is
 $O(md^2(r/m)^2)=O(xr^2)=o(1)$.
 
-\subsection{A one-sided comparison}
+\subsubsection{A one-sided comparison}
 The uncentered version of \eqref{eq:central} is
 \begin{equation}\label{eq:independent}
  B_t v_t=W p^2+m(1-p)\ell^2p^2+(1-2at)P_t+O_t .
@@ -1031,7 +1056,7 @@ where
 \]
 Here $T=\sum_{t=1}^m1/t$ as in Section~\ref{sec:pairs}.
 
-\subsection{Averaging in time}
+\subsubsection{Averaging in time}
 Let $\beta=L^{-2}$ in the small-degree case and
 $\beta=1$ in the large-degree case. Write $u=1-\beta$ and
 $c=1/u$ in the first case, $c=0$ in the second, so $uc=q$.
@@ -1101,7 +1126,7 @@ $-\log s=o(d^3/n)$ in the large-degree case.
 The difference $\log M_P-\log M_A=-\log s$ is therefore
 negligible on the stated scale in both ranges.
 
-\section{The last almost blocked step}\label{sec:last}
+\subsection{The last almost blocked step}\label{sec:last}
 
 Continue to assume $d=o(n)$. It remains to bound
 \begin{equation}\label{eq:residual}
@@ -1141,7 +1166,7 @@ For $\sqrt n\ll d=o(n)$ the whole range $Q_*\le q_0$
 contributes at most
 $\exp(Ur_0+O(q_0 L)+o(1))=\exp(o(d^3/n))$.
 
-\subsection{The contribution before the terminal set}
+\subsubsection{The contribution before the terminal set}
 For $Q_*=q>0$ we have $q\le4D$, since
 $\Delta_q\le 2Dq$ and $\Delta_q>B_q/2$.
 Fix $q_0<q\le\min(4D,m)$ and a set $I$ of $q$ edges.
@@ -1204,7 +1229,7 @@ $1-v_t(\pi)\ge(1-y_t)(1-u_t)-(\alpha u_t+b_t)$.
 If the subtracted quantity is at most half the product, use
 $-\log(1-z)\le2z$ for $0\le z\le1/2$.
 Otherwise the last term in \eqref{eq:secant} absorbs $U$.
-Now $\sum_{t>q}u_t\le q$ and
+We have $\sum_{t>q}u_t\le q$ and
 \begin{equation}\label{eq:integral}
  \prod_{t=q+1}^m(1-u_t)^{-1}
  =\binom{2q}q\frac{(m!)^2}{(m-q)!(m+q)!}\le4^q .
@@ -1233,7 +1258,7 @@ divide by the number of destination choices and multiply by
 $(m)_q$ for conditioning on the assigned ranks. This proves
 \eqref{eq:early}.
 
-\subsection{Exact contribution of a terminal graph}
+\subsubsection{Exact contribution of a terminal graph}
 Let $j_v$ denote the degree of $v$ in $I$.
 Starting with the edges of $G\setminus I$ already inserted,
 let $p_G(I)$ be the probability of completing precisely $G$.
@@ -1263,7 +1288,13 @@ satisfies
  \sum_{I:\,|I|=q,\ v_q>1-\epsilon}\ \prod_v\frac{1}{j_v!}.
 \end{equation}
 
-\section{Bounding the largest likelihood}\label{sec:upper}
+\subsection{Counting the possible final graphs}\label{sec:upper}
+The count involves two factors $1/j!$ at a vertex of residual
+degree $j$. We use the generating function
+\[
+ Z(z)=\sum_{j\ge0}\frac{z^j}{(j!)^2},\qquad
+ \mu(z)=\frac{z Z'(z)}{Z(z)} .
+\]
 
 Put $\theta=2q/d$. If $v_q>1-\epsilon$, some closed vertex
 neighborhood $A$ of $G$ contains at least $(1-\epsilon)2q$
@@ -1316,7 +1347,60 @@ In particular the factorial term satisfies
  =\log(d^2/n)+3\log\theta-3+o(1).
 \]
 
-\subsection{Optimizing the rate}
+\subsection{Completing the main proof}
+Suppose $d=o(\sqrt n)$. Then $r_0=0$. In \eqref{eq:up} take
+$z=\theta$ for $\theta\le1$ and $z=\theta^2$ for $\theta>1$.
+The bounds $\log Z(z)\le z$ and $\log Z(z)\le 2\sqrt z$ give,
+respectively,
+\[
+ \Phi_\theta(\theta)\le\log\theta-1+2\log2,\qquad
+ \Phi_{\theta^2}(\theta)\le-\log\theta+1+2\log2.
+\]
+In particular our choice makes $\Phi_z(\theta)\le1+2\log2$.
+Since $\log(d^2/n)\to-\infty$, every nonzero contribution
+$D_q$ with $q>q_0$ is at most $e^{-q}$ for all large $n$.
+Their sum tends to zero. The part with $Q_*\le q_0$ is at most
+$1+o(1)$ by Section~\ref{sec:last}. Equations~\eqref{eq:normal}
+and~\eqref{eq:residual} therefore give $NA(G)\le1+o(1)$ uniformly.
+Equation~\eqref{eq:main} gives the matching lower bound.
+Dividing by $s\to1$ proves the main theorem.
+
+\section{The sharp threshold for individual graphs}\label{sec:threshold}
+We prove Theorem~\ref{ext:threshold} by finding when the exponent
+in \eqref{eq:up} can first become positive and constructing
+targets that realize this gain. The same construction will give
+the estimate near the threshold in Theorem~\ref{ext:window}.
+
+\subsection{The critical constant}\label{sec:pointwise}
+Use the functions $Z$ and $\mu$ of Section~\ref{sec:upper}.
+
+There is a unique positive root $z_*$ of $3\mu(z)=2\log Z(z)$.
+Put
+\begin{equation}\label{eq:critical}
+ c_*=\frac{z_*}{2\mu(z_*)^{3/2}}=0.9548175\ldots .
+\end{equation}
+
+\begin{theorem}[Pointwise threshold]\label{thm:threshold}
+If $\limsup d/\sqrt n<c_*$ then $\max_G|NA(G)-1|\to0$ and
+$\max_G|NP(G)-1|\to0$.
+If $\liminf d/\sqrt n>c_*$ and $d\le n/2$ then some
+$d$-vertex-connected $G$ satisfies $NP(G)\ge NA(G)\ge\exp(\Omega(d))$.
+If $d/\sqrt n\to c_*$ and $d-c_*\sqrt n-c_*^2\log d\to+\infty$,
+some $d$-vertex-connected $G$ satisfies $NA(G)\to\infty$.
+\end{theorem}
+
+We prove the first two assertions here and the third in
+Section~\ref{sec:window}. For $\theta>0$ define
+
+\begin{align}
+ \Phi(\theta)&=3\log\theta-3+2\log2+
+       \frac{2}{\theta}\inf_{z>0}\{\log Z(z)-\theta\log z\},\label{eq:phi}\\
+ J(c)&=\sup_{\theta>0}\frac{\theta}{2}
+                   \bigl(2\log c+\Phi(\theta)\bigr) .\label{eq:J}
+\end{align}
+In particular $J(c)=0$ for $0<c\le c_*$ and $J(c)>0$ for $c>c_*$.
+
+\subsection{Optimizing the rate}\label{sec:optimization}
 
 \begin{proposition}\label{prop:critical}
 The equation $3\mu(z)=2\log Z(z)$ has a unique positive root $z_*$,
@@ -1368,7 +1452,7 @@ $\log w=2\sum_{j\ge0}t^{2j+1}/(2j+1)$, $t=(w-1)/(w+1)$,
 on $w=2$ and $w=Z/32$ through $j=19$ with the geometric tail bound.
 These rational comparisons give $0.95481750<c_*<0.95481752$.
 
-\subsection{Consequences of the upper bound}
+\subsection{Consequences of the upper bound}\label{sec:subcritical}
 Suppose first that $d=O(\sqrt n)$, so $r_0=0$.
 If $\limsup d/\sqrt n<c_*$, \eqref{eq:ends} supplies
 $D_q\le\exp(-c_1q)$ near both ends of the $\theta$ range
@@ -1379,26 +1463,19 @@ tends to zero. The small $Q_*$ bound, \eqref{eq:residual} and
 \eqref{eq:normal} prove the subcritical assertion, including
 normalization by $s\to1$.
 
-If $d/\sqrt n\to c>0$, the same tail bounds and the optimized
-compact bound give
+\subsection{Forcing the last edges into a clique}\label{sec:clique}
+For the lower bound fix a target $G$ containing $K_d$. If the
+last $q$ edges lie in this clique, their conditional probability
+of completion is one. The steps preceding those $q$ edges give an
+additional gain. For example, the leading logarithmic term from
+the singular product is
 \[
- \limsup\frac{\log M_A}{d}\le J(c)
+ q\int_1^\infty-\log(1-y^{-2})\,\dd y=2q\log2 .
 \]
-since $J(c)\ge0$ and $\log m=o(d)$. Finally let
-$\sqrt n\ll d=o(n)$ and put $R_*=d^3/n$. Using $z=\theta^2$
-throughout gives
-\[
- D_q\le\exp\{3r_0\log\lambda+
-                q[\log(2\ee R_*/q)+o(1)]\}.
-\]
-For any real $\eta$ the maximum over $q>0$ of
-$q[\log(2\ee R_*/q)+\eta]$ is $2R_*\ee^\eta$.
-Since $r_0\log\lambda+\log m=o(R_*)$, the small $Q_*$
-estimate and \eqref{eq:large} give $\log M_A\le(2+o(1))R_*$.
+We control the error closely enough to keep the next logarithmic
+term as well.
 
-\section{Clique targets attain the rates}\label{sec:clique}
-
-\subsection{The conditional mean}
+\subsubsection{The conditional mean}
 Let $I\subseteq E(G)$ have $q$ edges with $m-q\ge3$, and write
 $\E_I$ for expectation under the uniform order given $S_q=I$.
 The number of loops in \eqref{eq:delta} is
@@ -1452,7 +1529,7 @@ and conditional independence. Use Jensen's inequality for
 the exponential and then for $f$ at each $t>q$.
 \end{proof}
 
-\subsection{The singular product}
+\subsubsection{The singular product}
 Take $2\le d\le n/2$ with $d\to\infty$, and fix a copy of $K_d$
 in $G$. Let $I$ be supported on this clique, with
 $1\le q\le m/2$. Then
@@ -1518,7 +1595,7 @@ $f(z_t)\le2x$, give
  &{}-O(1+q^2/m+qx+d^2/n+xL).\notag
 \end{align}
 
-\subsection{Maximal terminal sets}
+\subsubsection{Maximal terminal sets}
 Suppose $d/\sqrt n$ belongs to a compact subinterval of $(0,\infty)$,
 $q\asymp d$ and $\sum_v j_v^3=O(q)$. Write $U_I=\sum_v j_v^2$.
 To sum over different $q$ without overlap, let $Q$ denote
@@ -1560,7 +1637,7 @@ and $x=O(1/d)$, summing $\log(1+\xi_u)\le\xi_u$ gives
  \eta=\frac{(1+2x)(1+\log(4q))}{4q}.
 \end{equation}
 
-\subsection{A weighted count on the clique}
+\subsubsection{A weighted count on the clique}
 The simplicity criterion of Janson \cite[Theorem~1.1]{J}
 gives a positive lower bound on the probability of a simple
 pairing when $\sum_v j_v^2=O(q)$. Here we need a weight as well,
@@ -1625,7 +1702,8 @@ Each simple realization occurs $q!2^q\prod_v j_v!$ times.
 Jensen's inequality proves the claim.
 \end{proof}
 
-\subsection{A bound at logarithmic distance from the threshold}
+\subsection{Lower bounds near the square-root scale}\label{sec:root}
+
 For every fixed $z>0$ put $\theta=\mu(z)$.
 With $c=d/\sqrt n$ in a compact positive interval, we prove
 \begin{equation}\label{eq:window}
@@ -1675,22 +1753,17 @@ to $NA(G)$. With $h=2q/d$ we have
 Minimizing the right-hand side over $h>0$ gives
 $h=(z/(2c))^{2/3}$. Summing over profiles proves \eqref{eq:window}.
 
-At $z=z_*$, write $\theta_*=\mu(z_*)$. Then
-$z_*^2/(4\theta_*^2)=c_*^2\theta_*$. Concavity gives
-$\tfrac32(1-y^{2/3})\ge1-y$ for $y>0$. Taking $y=c_*/c$,
-\eqref{eq:window} yields
-\begin{equation}\label{eq:border}
- \log(NA(G))\ge
- \theta_*\bigl(d-c_*\sqrt n-c_*^2\log d\bigr)-O(1).
-\end{equation}
-To find the extreme rate at a fixed limiting multiplier $c>0$,
-use \eqref{eq:scalar} directly. As $d/\sqrt n\to c$, its value
-at the profiles above tends uniformly to
-$\theta(2\log c+\Phi(\theta))/2$ for each fixed $z>0$,
-by the minimizing property of $z$ at $\theta=\mu(z)$.
-Taking the supremum over $z$ gives the lower bound $J(c)$.
+When $d/\sqrt n\to c>c_*$, take $z=z_*$ and
+$\theta_*=\mu(z_*)$ in \eqref{eq:window}. The identity
+$\log Z(z_*)=3\theta_*/2$ makes the limiting coefficient of $d$
+equal to
+\[
+ \tfrac32\theta_*\big(1-(c_*/c)^{2/3}\big)>0.
+\]
+Thus $\log(NA(G))=\Omega(d)$ for such sequences.
 
-\subsection{Growing average residual degree}
+\subsection{Growing average residual degree}\label{sec:growing}
+Suppose $d/\sqrt n\to\infty$ and $d\le n/2$.
 Take even $j\asymp d^2/n$, $1\le j\le d/8$, $q=jd/2$, and
 all $j$-regular residual graphs on the clique.
 Then $W_I=qj^2$ and $dA^\circ(I)\le 2q^2$.
@@ -1722,19 +1795,8 @@ Proposition~\ref{prop:clique}, $(m)_q\le m^q$ and
  -O\left(1+\frac{q^2}{m}+qx+\frac{d^2}{n}+xL
                  +q\sqrt{j/d}+j^2\right).
 \]
-When $\sqrt n\ll d=o(n)$, take $j\sim4d^2/n$.
-Every error here is $o(q)$. Since $\log(j!)=j\log j-j+O(\log j)$,
-\begin{align*}
- \frac{\log(NA(G))}{q}
- &\ge\log(d^2/n)+3\log j-3+2\log2-\frac4j\log(j!)-o(1)\\
- &=\log(4\ee d^2/(nj))-o(1)=1-o(1).
-\end{align*}
-As $q\sim2d^3/n$, this proves the extreme likelihood formulas
-for $A$. For $P$ use $s\to1$ in the bounded $d/\sqrt n$ range
-and \eqref{eq:large} for the larger degrees.
 
-More generally, if $d/\sqrt n\to\infty$ and $d\le n/2$, take
-$j\sim\alpha d^2/n$ for a sufficiently small fixed
+Take $j\sim\alpha d^2/n$ for a sufficiently small fixed
 $\alpha\in(0,1/8)$. All errors divided by $q$ are bounded by
 an absolute constant for large $n$. Hence
 \[
@@ -1742,13 +1804,16 @@ an absolute constant for large $n$. Hence
 \]
 and $\log(NA(G))=\Omega(d^3/n)$. For $d/n$ bounded away from
 zero the upper bound $\log N\le\binom n2\log2$ has the same order.
-For the full supercritical range, any sequence has a subsequence
-along which $d/\sqrt n$ tends to infinity or has a finite limit
-above $c_*$. In the latter case \eqref{eq:border} applies.
-Thus $\log(NA(G))=\Omega(d)$ whenever $\liminf d/\sqrt n>c_*$
-and $d\le n/2$.
 
-\subsection{Maximally connected targets}
+Thus whenever $\liminf d/\sqrt n>c_*$ and $d\le n/2$,
+the ratio $\log(NA(G))/d$ is bounded below by a positive
+constant for all large $n$. Indeed, if the lower bound failed
+we could choose a subsequence on which this ratio has limsup at
+most zero. On a further subsequence $d/\sqrt n$ either tends
+to a finite $c>c_*$ or tends to infinity. The lower bounds
+just proved exclude both cases.
+
+\subsection{Maximally connected targets}\label{sec:connected}
 For every feasible $2\le d\le n/2$ a $d$-vertex-connected
 $d$-regular target containing $K_d$ exists. Use the construction
 of Bhasker, Samad and West \cite[proof of Theorem~3]{BSW} with
@@ -1771,32 +1836,138 @@ disjoint attachments survives. If $d-1$ outside vertices are
 deleted, the intact clique contracts to the original vertex and
 connectivity follows again. This proves the threshold assertion.
 
-\section{Conclusion}\label{sec:conclusion}
+Since $NP(G)=NA(G)/s\ge NA(G)$, these targets prove the
+second assertion of Theorem~\ref{thm:threshold} and complete
+Theorem~\ref{ext:threshold}.
 
-The Steger--Wormald sampler has vanishing absolute error on
-every event for $d=o(n^{2/3})$. Uniform relative error extends
-past the cube-root scale in Kim and Vu's question and has a sharp
-threshold at $c_*\sqrt n$. For $d\sim c\sqrt n$ with $c>c_*$,
-even a $d$-vertex-connected graph can have a probability ratio
-exponential in $d$. The large ratio comes from the orders of
-edges inside a clique.
+\section{A logarithmic correction at the threshold}\label{sec:window}
+To prove Theorem~\ref{ext:window} we retain the logarithmic loss
+in \eqref{eq:window}. The leading term alone vanishes at $c_*$.
+Let $G$ be one of the connected clique targets just constructed
+and write $c=d/\sqrt n$.
 
-\subsection{Further questions}
+At $z=z_*$, write $\theta_*=\mu(z_*)$. Then
+$z_*^2/(4\theta_*^2)=c_*^2\theta_*$. Concavity gives
+$\tfrac32(1-y^{2/3})\ge1-y$ for $y>0$. Taking $y=c_*/c$,
+\eqref{eq:window} yields
+\begin{equation}\label{eq:border}
+ \log(NA(G))\ge
+ \theta_*\bigl(d-c_*\sqrt n-c_*^2\log d\bigr)-O(1).
+\end{equation}
 
-The logarithmic correction in \eqref{eq:border} comes from the
-number of admissible pairs left inside the terminal graph.
-Does $d-c_*\sqrt n-c_*^2\log d\to-\infty$ imply uniform relative
-error tending to zero? A matching upper bound would have to
-control the contribution of almost blocked terminal sets whose
-vertices of positive degree lack some clique edges.
+Indeed, the leading term at $z_*$ is
+$d(3\theta_*/2)(1-(c_*/c)^{2/3})$, and $d(c_*/c)=c_*\sqrt n$.
+The right side of \eqref{eq:border} tends to infinity under
+the hypotheses of Theorem~\ref{ext:window}. This proves the last
+assertion of Theorem~\ref{thm:threshold} for a single run,
+and $NP(G)\ge NA(G)$ gives Theorem~\ref{ext:window}.
+The inequality controls just one side of the transition.
 
-At $d\asymp n^{2/3}$ the error from the pair tilt in
-Proposition~\ref{prop:pairs} can contribute a bounded term after
-summation. Evaluating that term, including its dependence on
-the target, would test whether the total variation range can
-extend further. The one-run success question of
-\cite[Conjecture~5.1]{W} remains open here for general degrees
-up to $n/2$.
+\section{The largest probability ratio}\label{sec:rates}
+We prove Theorem~\ref{ext:rates} together with its single-run
+version. Recall the rate function $J$ from \eqref{eq:J}.
+
+\begin{theorem}[Extreme likelihoods]\label{thm:extreme}
+For $D=A$ or $P$, let $M_D=\max_G ND(G)$. Then
+\[
+ \frac{\log M_D}{d}\longrightarrow J(c)
+       \quad\text{if }d/\sqrt n\to c\in(0,\infty),\qquad
+ \log M_D\sim \frac{2d^3}{n}
+       \quad\text{if }\sqrt n\ll d=o(n).
+\]
+In both formulas one may replace $M_D$ by $ND(G)$ for any target
+containing a clique of order $d$.
+\end{theorem}
+
+\subsection{Upper bounds for arbitrary targets}
+
+If $d/\sqrt n\to c>0$, the tail bounds of \eqref{eq:ends} and the
+optimized compact bound of \eqref{eq:up} give
+\[
+ \limsup\frac{\log M_A}{d}\le J(c)
+\]
+since $J(c)\ge0$ and $\log m=o(d)$. Finally let
+$\sqrt n\ll d=o(n)$ and put $R_*=d^3/n$. Using $z=\theta^2$
+throughout gives
+\[
+ D_q\le\exp\{3r_0\log\lambda+
+                q[\log(2\ee R_*/q)+o(1)]\}.
+\]
+For any real $\eta$ the maximum over $q>0$ of
+$q[\log(2\ee R_*/q)+\eta]$ is $2R_*\ee^\eta$.
+Since $r_0\log\lambda+\log m=o(R_*)$, the small $Q_*$
+estimate and \eqref{eq:large} give $\log M_A\le(2+o(1))R_*$.
+
+\subsection{Matching lower bounds from clique targets}
+Assume $G$ contains a clique of order $d$.
+
+To find the extreme rate at a fixed limiting multiplier $c>0$,
+use \eqref{eq:scalar} directly. As $d/\sqrt n\to c$, its value
+at the profiles used for \eqref{eq:window} tends uniformly to
+$\theta(2\log c+\Phi(\theta))/2$ for each fixed $z>0$,
+by the minimizing property of $z$ at $\theta=\mu(z)$.
+Taking the supremum over $z$ gives the lower bound $J(c)$.
+
+For the larger degrees take the $j$-regular residual graphs
+on the clique from Section~\ref{sec:threshold}. Their lower
+bound on $\log(NA(G))$ applies as follows.
+
+When $\sqrt n\ll d=o(n)$, take $j\sim4d^2/n$.
+In the lower bound of Section~\ref{sec:growing}, every error is $o(q)$. Since $\log(j!)=j\log j-j+O(\log j)$,
+\begin{align*}
+ \frac{\log(NA(G))}{q}
+ &\ge\log(d^2/n)+3\log j-3+2\log2-\frac4j\log(j!)-o(1)\\
+ &=\log(4\ee d^2/(nj))-o(1)=1-o(1).
+\end{align*}
+As $q\sim2d^3/n$, this proves the extreme likelihood formulas
+for $A$. For $P$ use $s\to1$ in the bounded $d/\sqrt n$ range
+and \eqref{eq:large} for the larger degrees.
+
+Together the bounds prove Theorem~\ref{thm:extreme}, hence
+Theorem~\ref{ext:rates}. Thus $\log(NP(G))$ and $\log M_P$ agree to within $o(d)$ in
+the first regime and $o(d^3/n)$ in the second for each such
+clique target.
+
+\section{Discussion}\label{sec:discussion}
+
+At $d\sim\sqrt n$, every event has small absolute error, yet
+some individual graphs occur exponentially more often than under
+uniform sampling. A rare schedule can be greatly overrepresented
+and still be rare enough to escape detection in total variation.
+
+\subsection{Open questions}
+
+Where does total variation first stay away from zero? Does a
+single run have a probability of success bounded away from zero
+for all $d\le n/2$, as asked in~\cite[Conjecture~5.1]{W}?
+When $d/\sqrt n\to c_*$, does
+$d-c_*\sqrt n-c_*^2\log d\to-\infty$ imply vanishing uniform
+relative error?
+
+\subsection{Directions for further work}
+
+At $d\asymp n^{2/3}$ the accumulated error in the pair
+estimate of Proposition~\ref{prop:pairs} may be of constant
+order. Computing the first such term and testing whether it
+depends on the target graph would help separate a change in
+success probability from a change in the output distribution.
+
+For the pointwise question, \eqref{eq:border} keeps the cost
+of the admissible pairs left inside a clique. An upper bound
+with the same precision must also handle sets that are nearly
+cliques. A useful first case is a terminal set for which only
+a bounded number of edges among vertices of positive residual
+degree are missing.
+
+\subsection{AI use}
+
+Generative AI was used extensively for literature searches,
+mathematical arguments, writing, Lean proofs and tests.
+It helped develop the likelihood estimates and extremal
+constructions. Separate automated reviews examined the sampler
+law, enumeration input, moment bounds and examples.
+Kernel checks apply to the formal statements under their stated
+hypotheses. No human verification is claimed.
 
 \subsection{Lean formalization}
 
@@ -1809,7 +1980,7 @@ $N/N_0\to1$ of Liebenau and Wormald~\cite[p.~2]{LW}.
 The finite proofs cover uniform choice of legal point pairs, the
 restart law, the case $d=1$ and the construction of maximally
 connected targets. The declaration \texttt{RankTilt.criticalBracket}
-checks the numerical bounds in Section~\ref{sec:upper}.
+checks the numerical bounds in Section~\ref{sec:threshold}.
 
 In the namespace \texttt{RegularOrders}, the declarations
 \texttt{bulkThroughScale} and \texttt{totalVariation} give
@@ -1826,16 +1997,6 @@ when false.
 The source archive includes the Lean proofs and a guide matching
 them to the paper. The file \texttt{anc/README.md} gives the build
 and verification commands.
-
-\subsection{AI use}
-
-Generative AI was used extensively for literature searches,
-mathematical arguments, writing, Lean proofs and tests.
-It helped develop the likelihood estimates and extremal
-constructions. Separate automated reviews examined the sampler
-law, enumeration input, moment bounds and examples.
-Kernel checks apply to the formal statements under their stated
-hypotheses. No human verification is claimed.
 
 \begin{thebibliography}{99}
 \raggedright

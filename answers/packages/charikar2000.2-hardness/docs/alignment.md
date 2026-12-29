@@ -4,6 +4,16 @@
 
 The table gives the theorem names in `DisjointDensity`. The comparator checks the same names in `DisjointDensityChallenge` against a separate statement file containing the shared definitions. Each arc relation lives on a finite type. `edges` counts ordered pairs, so a symmetric edge crossing a cut contributes once from its first side to its second.
 
+## Results in the introduction
+
+| Result | Proof | Lean declarations and scope |
+| --- | --- | --- |
+| Main theorem, exact complexity | Section 2 | `squared` and `fixedDegree` give the integer certificate and the reduction. The paper gives the complexity conclusions and the algorithm for paths and cycles. |
+| Theorem A, additive error | Section 3 | `scaling` gives the duplication identity used to enlarge the score difference. |
+| Theorem B, fixed degree | Section 4 | `graphGap` gives the score and spectral bounds under the hypotheses on the kernels. The paper supplies the hardness inputs. |
+| Theorem C, shared vertices | Section 5 | `overlap`, `enlarge`, `coreBound` and `portCut` control the scores under the overlap constraints. |
+| Theorem D, approximation algorithm | Section 6 | `arcScore`, `certificate` and `conditional` supply inequalities for rounding and deterministic selection. The relaxation and the running time are treated in the paper. |
+
 ## Exact decision problems
 
 `AtLeast G p q` asks for disjoint nonempty $S,T$ with $p^2|S||T|\le q^2 e_G(S,T)^2$. For $q>0$ this tests the rational threshold $p/q$. The switched construction uses the predicate `Meets M B` for score at least $M-2B/M$. Its copy type uses `none` for the special port index. In the uniform duplication result, `Upper` clears the denominator on every disjoint pair, including empty sides. The optimum is the least nonnegative upper bound.
@@ -12,7 +22,7 @@ For `fixedDegree` the input is any simple symmetric finite graph, a prescribed m
 
 ## Approximation
 
-A symmetric nonnegative kernel with unit row sums represents a stochastic matrix. `Near` bounds differences of bilinear forms on arbitrary real vectors in Euclidean norm. `SpectralBound` tests real quadratic forms on the subspace of zero sum. `Sandwich` states the disjoint upper bound and the lower bisection witness. The transfer uses an involution on darts, the map from darts to vertices, and explicit maximum cut data. `graphGap` assumes approximating kernels of the specified accuracy, support and integrality. The manuscript selects such kernels using [Alon's expander construction](https://doi.org/10.1007/s00493-020-4429-x).
+A symmetric nonnegative kernel with unit row sums represents a stochastic matrix. `Near` bounds differences of bilinear forms on arbitrary real vectors in Euclidean norm. `SpectralBound` tests real quadratic forms on the subspace of zero sum. `Sandwich` states the disjoint upper bound and the lower bisection witness. The transfer uses an involution on darts, the map from darts to vertices, and explicit maximum cut data. `graphGap` assumes approximating kernels of the specified accuracy, support and integrality. The paper selects such kernels using [Alon's expander construction](https://doi.org/10.1007/s00493-020-4429-x).
 
 The hyperplane estimates begin with the real correlation inequality and the finite sums of the midpoint rule. For the mixture, the [fraction calculation](../checks/rounding.py) uses the exact breakpoints. The [Lean certificate](../lean/DisjointDensity/Certificate.lean) bounds the same piecewise functions from below on rational intervals, rounds coefficients down and tests the resulting quadratics in the kernel. The deterministic choice lemmas assume bounds on the conditional means and their numerical errors.
 
@@ -22,7 +32,7 @@ Complexity classes, the construction times, the path and cycle dynamic program a
 
 ## Statements
 
-| Statement | Lean | Statement |
+| Result | Lean | Content |
 | --- | --- | --- |
 | Lemma 1 | `regular` | Replacing two matched edges by internal edges at active ports preserves symmetry, simplicity and degree. |
 | Lemma 2 | `deficit` | A near-maximum score forces coverage and bounds the missing pairs and imbalance. |
@@ -31,15 +41,15 @@ Complexity classes, the construction times, the path and cycle dynamic program a
 | Theorem 5 | `reduction` | Threshold feasibility in the switched graph is equivalent to a bisection within budget. |
 | Lemma 6 | `squared` | Nonnegative rational thresholds have an equivalent integer certificate. |
 | Theorem 7 | `maxCut` | From a simple input the padded complement and switches give the regular output, order, degree and equivalence to the Simple Max Cut decision. |
-| Lemma 8 | `sampleCounts` | Summing over copy selections counts vertices and loopless arcs with the stated multiplicities. |
-| Theorem 9 | `scaling` | Every nonnegative upper bound on disjoint density scales exactly under uniform duplication. |
-| Lemma 10 | `cliqueLoss` | A disjoint pair in the complement of matched dart cliques yields a bisection within half a unit of the scaled deficit. |
-| Theorem 11 | `cliqueThreshold` | The dart construction preserves the integer budget and fixes the complement degree. |
-| Theorem 12 | `subcubic` | The direct complement test holds for a connected graph of maximum degree at most three. |
-| Lemma 13 | `rowConstruction` | The explicit row cycles, offsets, sockets and external matching realize a regular bipartite graph, connected for connected input. |
-| Lemma 14 | `rowRound` | A feasible disjoint pair gives a bisection. At equality with the budget the sides are whole blocks. |
-| Theorem 15 | `rowGap` | Row data and regular bipartiteness give the exact integer test and the degree of the output. |
-| Theorem 16 | `fixedDegree` | The reduction from Simple Max Cut yields a connected bipartite regular complement of any prescribed degree at least three. |
+| Lemma 8 | `cliqueLoss` | A disjoint pair in the complement of matched dart cliques yields a bisection within half a unit of the scaled deficit. |
+| Theorem 9 | `cliqueThreshold` | The dart construction preserves the integer budget and fixes the complement degree. |
+| Theorem 10 | `subcubic` | The direct complement test holds for a connected graph of maximum degree at most three. |
+| Lemma 11 | `rowConstruction` | The explicit row cycles, offsets, sockets and external matching realize a regular bipartite graph, connected for connected input. |
+| Lemma 12 | `rowRound` | A feasible disjoint pair gives a bisection. At equality with the budget the sides are whole blocks. |
+| Theorem 13 | `rowGap` | Row data and regular bipartiteness give the exact integer test and the degree of the output. |
+| Theorem 14 | `fixedDegree` | The reduction from Simple Max Cut yields a connected bipartite regular complement of any prescribed degree at least three. |
+| Lemma 15 | `sampleCounts` | Summing over copy selections counts vertices and loopless arcs with the stated multiplicities. |
+| Theorem 16 | `scaling` | Every nonnegative upper bound on disjoint density scales exactly under uniform duplication. |
 | Lemma 17 | `roundCut` | Rounding separate coordinates of a fractional cut preserves a lower bound on its value. |
 | Lemma 18 | `completion` | An unbiased completion earns at least a quarter of the omitted mass in addition to the partial cut. |
 | Lemma 19 | `coefficient` | Solving the matching coefficient inequality gives the stated radical. |

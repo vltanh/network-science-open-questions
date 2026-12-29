@@ -9,8 +9,11 @@
 \setlength{\emergencystretch}{1.5em}
 \allowdisplaybreaks[1]
 \raggedbottom
+\setcounter{secnumdepth}{3}
 
 \newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -72,58 +75,108 @@ probability less than one, equality holds precisely on trees.
 
 \subsection{The question}
 
-Two independent paths from the origin can certify percolation if
-they rarely use the same edges. How close can
-this method get to the critical probability? In 1998 Benjamini, Pemantle and Peres
-\cite[Section~5, Question~2]{BPP} asked whether it reaches every
-supercritical parameter on $\Z^d$ for $d\ge3$. They attribute the
-question to Rick Durrett.
+On the infinite grid $\Z^d$, a road joins each pair of
+nearest neighbors. Each road is open independently with
+probability $p$. Below the \emph{percolation threshold} $\pc$,
+the chance of an open route from the origin to infinity is zero.
+Above it, that chance is positive.
 
-Let $G$ be a connected infinite simple graph of bounded degree
-with root $o$. Write $I(P,Q)=|E(P)\cap E(Q)|$ for the number of
-distinct common unoriented edges of paths $P,Q$. A Borel law on paths from
-$o$ tending to infinity has $\eit(\theta)$, $0<\theta<1$, if
-independent samples satisfy
+One way to prove that $p$ is large enough is to propose routes
+before seeing which roads are open. A single closure can block
+many routes that share a long stretch. How often do two randomly
+chosen routes share many roads?
+
+Choose a probability law on paths from the origin to infinity.
+Let $I(P,Q)$ count the distinct edges used by both paths, ignoring
+direction. The law has \emph{exponential intersection tails} at
+rate $\theta$, written $\eit(\theta)$, if independent samples
+$P,Q$ satisfy
 \[
  \PP(I(P,Q)\ge k)\le C\theta^k\qquad(k\ge0)
 \]
-for some finite $C$. Paths tending to infinity visit each vertex only
-finitely often. Write $\pe$ for the infimum of admissible $\theta$,
-with value one for an empty set. This number is independent of $o$,
-since prepending a fixed finite path adds at most its length to $I$.
-Equivalently, one can take the infimum over $p\in(0,1)$ for which
-some such law gives $\E p^{-I}<\infty$, by Markov's inequality
-in one direction and summation for $p>\theta$ in the other.
+for some finite $C$ and $0<\theta<1$. For example, at
+$\theta=1/2$ the upper bound halves with each additional shared
+road. Such a law proves percolation for every $p>\theta$ by the
+second moment method~\cite[Proposition~1.2]{BPP}.
 
-Write $\pc$ for the ordinary bond percolation threshold.
-Benjamini, Pemantle and Peres \cite[Proposition~1.2]{BPP} show
-that $\pc\le\pe$. Their Theorem~1.3 and the discussion preceding
-it give $\pe<1$ on $\Z^d$ for $d\ge3$. Durrett's question is
-whether each $\theta\in(\pc,1)$ is admissible, or equivalently
-whether $\pe=\pc$.
+Benjamini, Pemantle and Peres~\cite[Section~5, Question~2]{BPP}
+recorded a question of Rick Durrett in 1998. For $d\ge3$, can one
+find a law for every $\theta$ strictly between $\pc$ and one?
 
-\subsection{Main results}
+\subsection{The answer}
 
-We answer Durrett's question in the negative. In every dimension
-$d\ge3$ the method misses an interval of supercritical parameters.
+How low can the rate go? Write $\pe$ for the infimum of the
+achievable rates, with value one if there are none.
 
 \begin{mainanswer}
-On the nearest-neighbor lattice $\Z^d$ for $d\ge3$,
-\[
- \pc<\pe<1,\qquad \pe-\pc=\Theta(d^{-3})\quad(d\to\infty).
-\]
-In particular no law on paths to infinity has $\eit(\theta)$
-for $\pc<\theta<\pe$.
+On $\Z^d$ in every dimension $d\ge3$, we have $\pc<\pe<1$.
 \end{mainanswer}
 
-Theorem~\ref{thm:lattice} gives quantitative bounds in terms of
-the degree $D=2d$ and an explicit gap in dimension three. Even
-signed weights chosen separately at each radius leave a strict gap
-(Theorem~\ref{thm:signed}). Among infinite connected
-vertex-transitive graphs of finite degree with $\pc<1$, the
-identity $\pe=\pc$ characterizes trees (Theorem~\ref{thm:transitive}).
+For every $\pc<p<\pe$, an infinite open route has positive
+probability, yet no choice of routes achieves $\eit(p)$.
+Thus Durrett's question has a negative answer on an entire
+interval above the threshold.
+
+\subsection{Extensions}
+
+What if one only asks for a route to a finite distance and
+chooses new weights for every distance? One can even allow negative
+weights in a linear combination of the indicators of open paths.
+Give each open path a score equal to the reciprocal of its
+chance of being open and each blocked path a score of zero.
+If the weights sum to one, the weighted score has mean one.
+The \emph{second moment} is the mean of its square. Let $\ps$
+be the infimum of the values of $p$ for which this second moment
+can be kept bounded as the distance grows, as defined in
+Section~\ref{sec:weights}.
+
+\begin{extension}[Signed path weights, Section~\ref{sec:detours}]\label{ext:signed}
+Suppose $0<\pc<1$ on an infinite connected simple graph of
+bounded degree. If any two neighbors of a vertex can be joined
+while avoiding that vertex in a uniformly bounded number of
+steps, then $\pc<\ps\le\pe$. On $\Z^3$ one has
+$\ps\ge\pc+10^{-6}$.
+\end{extension}
+
+The lattice allows these short detours around a blocked junction.
+Even with cancellations and a separate choice at each distance,
+the weighted path method cannot certify the whole percolating
+region. The restriction here is to linear combinations of path
+indicators.
+
+\begin{extension}[Size of the gap, Section~\ref{sec:high}]\label{ext:scale}
+As $d\to\infty$ on $\Z^d$,
+\[
+ \pe-\pc=\Theta(d^{-3}),\qquad \ps-\pc=\Theta(d^{-3}).
+\]
+\end{extension}
+
+Both differences lie between positive constant multiples of
+$1/d^3$ for large $d$. The lower bound limits every choice of
+routes. The upper bound comes from actually constructing routes
+with sufficiently few shared edges.
+
+A graph is \emph{vertex-transitive} if a symmetry of the graph
+can take any vertex to any other. A tree is a connected graph
+without cycles.
+
+\begin{extension}[When the method is exact, Section~\ref{sec:cut}]\label{ext:trees}
+On an infinite connected vertex-transitive graph of finite
+degree with $\pc<1$, the equalities $\pe=\pc$ and $\ps=\pc$
+are each equivalent to the graph being a tree.
+\end{extension}
+
+On a tree, two simple routes that separate cannot meet again.
+Among these symmetric graphs, the presence of even one cycle
+forces a strict gap. This answers the related question in
+\cite[Section~5]{BPP} for transient Cayley graphs with $\pc<1$.
 
 \subsection{Prior work}
+
+Benjamini, Pemantle and Peres~\cite[Theorem~1.3 and the
+preceding discussion]{BPP} give $\pe<1$ on $\Z^d$ for $d\ge3$.
+The issue is how far below one the rate can be taken.
+Write $D=2d$ for the number of neighbors of a lattice vertex.
 
 Cox and Durrett \cite{CD} used path intersections to bound the
 oriented percolation threshold. For unoriented paths a useful
@@ -159,73 +212,56 @@ study transport in slightly supercritical percolation. A rate
 below one suffices there. Here we seek the optimal exponent for
 the original lattice edges.
 
+The local comparison below uses changes of edge probabilities
+as in pivotal comparisons for enhancements~\cite{BBR}. Here we
+reweight the variables associated with paths, whereas limited
+independence conditions~\cite{BGP} constrain the distribution of
+the percolation variables themselves.
+
 \subsection{Proof strategy}
 
-For nonnegative path weights, an upper bound on each path inner
-product gives an upper bound on the second moment of the mixture.
-Section~\ref{sec:parity} illustrates this comparison on a star.
-For signed weights a cross term can have a negative coefficient.
-We therefore construct variables of mean one with inner products
-exactly $p^{-I(P,Q)}$, all supported on a rare connection event. If this
-event has probability $\delta$, any linear combination with
-coefficients summing to one has second moment at least $1/\delta$.
-This is the source of the signed bound in Theorem~\ref{thm:signed}.
+Stop paths when they leave a finite region. An intersection
+bound would keep a certain second moment bounded as the region
+grows. We construct a different random experiment in which
+the same second moment is realized by a variable of mean one
+that vanishes unless a connection occurs. We make that connection
+as rare as it would be below the percolation threshold. A variable
+that is usually zero must sometimes be large to keep its mean
+equal to one. Its second moment must therefore grow.
 
-A change of density on pairs
-and triples of ports at a vertex makes this possible. For a uniform
-perturbation the gain to first order requires a third port connected
-to the terminals, which a detour can supply. For a sharp estimate
-in high dimensions we expose some stars first and use a larger
-perturbation on triples containing a visible connection around a
-square. The argument uses local changes as in pivotal comparisons
-for enhancements \cite{BBR}. It differs from imposing limited
-independence on the percolation variables \cite{BGP} in that the
-path variables themselves are reweighted.
+Section~\ref{sec:proof} carries out the construction on the grid.
+At one vertex we change the probabilities of opening pairs and
+triples of incident edges. A detour around a square makes the
+connection less likely, while a compensating weight preserves
+the mean product for each pair of paths.
+Section~\ref{sec:detours} treats
+general bounded detours and quantifies the change in dimension
+three. Section~\ref{sec:high} uses visible square detours for
+the lower bound in high dimensions. For the upper bound it joins
+long pieces of random walk that never immediately retrace a step.
+Finally, Section~\ref{sec:cut} separates a transitive graph at
+vertices whose removal disconnects it and studies the cycles
+inside the resulting pieces.
 
-For the upper bound an oriented path using just the positive axes
-has too few choices. We use all $D$ directions, conditioning long
-pieces of nonbacktracking walk to make moderate progress in height.
-Short random bridges give a summable estimate for contacts far
-apart in time. For nearby contacts, a single chord in a fixed path
-can spoil a pointwise estimate at second order. We charge the
-excess only where a chord occurs and bound the total charge on
-each piece.
+\section{Proof of the main theorem}\label{sec:proof}
 
-For Theorem~\ref{thm:transitive}, transitivity supplies bounded
-detours unless the graph has cut vertices. In that case we use the
-tree of blocks. Isolating a cycle through the entrance of a cyclic
-block and changing its configuration weights by parity preserves the
-path inner products but reduces the expected number of reachable
-vertices of the relevant types.
+We show that a sufficiently fast decay of intersection tails
+would force a positive chance of escape below $\pc$. The proof uses a
+finite region at a time, so the comparison can be made before
+taking any infinite-volume limit.
 
-\section{Results and notation}\label{sec:statements}
+\subsection{From intersections to a second moment}\label{sec:weights}
+Let $G$ be an infinite connected simple graph of bounded degree
+with root $o$. Write $\pc$ for the infimum of parameters giving a positive
+probability of an infinite open cluster at $o$, with default
+value one. We use Borel laws on paths starting at $o$ that
+visit each vertex only finitely often. The infimum $\pe$ is
+independent of $o$ since prepending a fixed finite path adds at
+most its length to $I$. Equivalently, $\pe$ is the infimum of
+$p\in(0,1)$ for which some such law gives $\E p^{-I}<\infty$,
+by Markov's inequality in one direction and summation for
+$p>\theta$ in the other. Write $B_n$ for the ball of radius $n$.
 
-\subsection{Bounds on the lattice}
-For $D=2d$, the tree bound $1/(D-1)$ gives a useful reference
-point for comparing $\pc$ and $\pe$.
-
-\begin{theorem}[Lattice intersection gap]\label{thm:lattice}
-On the nearest-neighbor lattice $\Z^d$, $\pc<\pe<1$ for $d\ge3$.
-There are absolute constants $c,C>0$ such that for $D=2d$
-sufficiently large,
-\begin{equation}\label{eq:main}
- \pc+cD^{-3}\le \pe\le\frac1{D-1}+CD^{-3}.
-\end{equation}
-In particular $\pe-\pc=\Theta(d^{-3})$. In dimension three,
-$\pe\ge\pc+10^{-6}$.
-\end{theorem}
-
-Counting nonbacktracking paths gives $\pc\ge1/(D-1)$.
-The expansion of Hara and Slade \cite{HS}, see also
-\cite[Theorem~1.1]{vHS}, gives
-\[
- \pc=D^{-1}+D^{-2}+\tfrac72D^{-3}+O(D^{-4}).
-\]
-Thus the error from using the best intersection tail in place of
-$\pc$ has the same order as the first correction to the tree bound.
-The proof of \eqref{eq:main} does not require the expansion.
-
-\subsection{A signed obstruction}
 Let $S_n$ be the sphere of radius $n$ about $o$, $\pi_n(p)$ the
 probability of an open connection from $o$ to $S_n$ in independent
 bond percolation of density $p$, and $\cP_n$ the finite set of simple
@@ -255,82 +291,14 @@ stop each sample at $S_n$ and erase its loops. These operations
 only delete edges, so the resulting probability vectors have
 energy bounded by the original exponential moment.
 
-Say $G$ has \emph{bounded detours} if for some $L<\infty$, any two
-neighbors of any vertex $x$ can be joined in $G-\{x\}$ by a path
-of length at most $L$.
-
-\begin{theorem}\label{thm:signed}
-If $0<\pc<1$ and $G$ has bounded detours, there are
-$0<q<\pc<T<1$ such that for all $n\ge2$ and real $a$ of sum one
-on $\cP_n$,
-\begin{equation}\label{eq:finite}
- \cE_T(a)\ge q/\pi_n(q).
-\end{equation}
-On $\Z^d$ for $D=2d$ sufficiently large, one can take
-$q=\pc-cD^{-3}$ and $T=\pc+cD^{-3}$ for some absolute $c>0$
-if the numerator in \eqref{eq:finite} is replaced by $q^2$.
-\end{theorem}
-
-Since $\pi_n(q)\to0$, \eqref{eq:mono} gives $\ps\ge T$.
-On transitive graphs the lower bound on the energy grows at least
-exponentially in $n$ by subcritical sharpness
-\cite[Theorem~1.1]{DCT}. For probability laws the same bound holds
-for paths with repetitions, by stopping and erasing loops.
-The signed assertion concerns the particular linear span above.
-It imposes no restriction on second moments of arbitrary functions
-of the configuration.
-
-Every transitive graph without a cut vertex has bounded detours,
-by transporting the paths around one vertex. For $\Z^d$, $d\ge2$,
-one may take $L=4$, by using a square for neighbors on distinct
-axes and an intermediate neighbor for opposite vertices.
-Here $0<\pc<1$ by the counting bound and comparison with the
-square lattice \cite{BR}. Thus Theorem~\ref{thm:signed} gives
-the strict gap and the asymptotic lower bound of
-Theorem~\ref{thm:lattice}, even with $\ps$ in place of $\pe$.
-The explicit bound in dimension three follows from
-Proposition~\ref{prop:three}. In particular
-$\ps-\pc=\Theta(d^{-3})$ as well.
-
-\subsection{An upper bound for path laws}
-For ordinary probability laws the upper bound comes from the
-following stronger statement.
-
-\begin{theorem}\label{thm:upper}
-For $D=2d$ sufficiently large there is a law $\nu$ on infinite
-simple paths from the origin in $\Z^d$ and a set $\mathcal G$ of
-full $\nu$-measure such that, for $p=(D-1)^{-1}+CD^{-3}$ with an
-absolute $C$,
-\[
- \sup_{P\in\mathcal G}\int p^{-I(P,Q)}\,d\nu(Q)<\infty .
-\]
-\end{theorem}
-
-\subsection{Equality on transitive graphs}
-In the transitive case one can identify exactly when equality
-holds, even in the presence of cut vertices.
-
-\begin{theorem}\label{thm:transitive}
-On every infinite connected vertex-transitive graph of finite
-degree with $\pc<1$,
-\[
- \ps=\pc\quad\Longleftrightarrow\quad\pe=\pc
- \quad\Longleftrightarrow\quad G\text{ is a tree}.
-\]
-If $G$ contains a cycle there are $p>\pc$ and $c,C>0$ such that
-$\cE_p(a)\ge c\exp(Cn)$ for every $n\ge2$ and real $a$ of sum
-one on $\cP_n$.
-\end{theorem}
-
-\section{A local change preserving the path inner products}
-\label{sec:star}
-
+\subsection{Changing the law at one vertex}\label{sec:star}
 In $B_n$ take $o$ and the vertices of $S_n$ as terminals.
-A star consists of a collection of ports at a vertex, one for
-each incident edge under its control. At first each edge will need
-a port at each end to be open. For the lattice estimate each edge
-will instead have a single port at its even endpoint. At a terminal
-all ports are open deterministically.
+A star is a set of ports at a vertex, one for each incident edge
+under its control. A bond is open when every port controlling it
+is open. For the lattice proof we use a single port at the even
+endpoint of each bond. In Section~\ref{sec:detours} we use a port
+at each end. At a terminal the controlled ports are initially
+open deterministically.
 
 \subsection{Pair and triple weights}
 Consider a star with $m\ge3$ ports. In the product law of parameter
@@ -482,8 +450,176 @@ Apply Cauchy--Schwarz to
 $1=\E[\ind_A\sum_P a_P V_P]$.
 \end{proof}
 
-\section{Bounded detours}
-\label{sec:detours}
+\subsection{A finite criterion with one port per bond}
+There is a useful version for bipartite graphs in which a bond
+has just its black endpoint as a random port. It allows arbitrary
+finite regions and paths specified by the sets of incidences they
+use, without recording their order.
+
+Let $U_x$ be the finite set of white neighbors of each of finitely
+many black vertices $x$. The open subset $X_x\subseteq U_x$
+joins all its members. For terminal sets $A,Z$ of white vertices
+call a family $X=(X_x)$ \emph{crossing} if every union of its
+components containing $A$ meets $Z$. Equivalently some member of
+$A$ is connected to some member of $Z$. Write $\Pi(r)$ for this
+probability with all incidences independent of density $r$.
+A trace $P$ is a crossing family with each $P_x$ empty or of
+size two. Allow arbitrary extra finite edge sets $E_P$ on a
+separate ground set and count
+\[
+ I(P,Q)=\sum_x|P_x\cap Q_x|+|E_P\cap E_Q|.
+\]
+Use the same energy formula on any finite indexed family of traces.
+
+\begin{proposition}\label{prop:square}
+Fix $D\ge3$ and $p\in(0,1)$. There exist $0<r<p<t<1$ such
+that $\Pi(r)\cE_t(a)\ge1$ for all such systems and signed
+coefficients of sum one under the following conditions.
+\begin{enumerate}
+\item $3\le|U_x|\le D$ for all $x$.
+\item For distinct $w,z\in U_x$ there is $y\in U_x\setminus\{w,z\}$
+with $y\in A\cup Z$ or with $w,y\in U_u$ for some $u\ne x$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Place $r<p<t$ in a fixed compact subinterval of $(0,1)$
+containing $p$ in its interior. Switch the stars one by one
+from the product law at $r$ to \eqref{eq:change} at $t$ with
+$h_F=\varepsilon$. For all sufficiently small
+$\varepsilon\ge0$ every atom of either law has mass at least
+$\kappa>0$, uniformly for $3\le m\le D$. This follows by
+continuity from strict positivity at $\varepsilon=0$, including
+the empty atom. The factors $s_S$ remain positive too.
+
+For the next star use the red and blue components attached to
+$A$ and $Z$ in its absence. Call an active exterior rich
+if it has at least three colored ports. For fixed red $w$ and blue
+$z$ use the $y$ in the hypothesis. If it is neutral, in the star
+$u$ open the port to $y$ and, if that star touches no blue component,
+open the port to $w$ as well. This preserves separation and colors
+$y$. Conditional on all other exterior states the rich event
+therefore has probability at least the atom bound $\kappa$ if the
+given red and blue pair is possible. For $y\in A\cup Z$ the
+exterior is rich already. Summing over ordered pairs gives
+\[
+ \kappa\PP(\text{active})\le D^2\PP(\text{rich}).
+\]
+On a rich exterior $M(a+b-2)\ge1$, and $M\le D^2$ on every
+exterior. Since $A_3$ is uniformly bounded below,
+\eqref{eq:flat} and \eqref{eq:J} bound the mean change by
+\[
+ \PP(\text{active})\big(C_1(t-r)+C_2\varepsilon^2
+                        -c_1\varepsilon\big)
+\]
+with positive constants depending only on $p,D$ and the chosen
+interval. Fix $\varepsilon>0$ small and then $r,t$ close enough
+to $p$ that the bracket is negative. The crossing probability
+after all switches is at most $\Pi(r)$.
+Every trace product has mean one, vanishes off the crossing event
+and charges $t^{-1}$ for each common incidence. Lemma~\ref{lem:transfer}
+handles the extra edges at unit cost before correction.
+\end{proof}
+
+\subsection{Applying the comparison to the lattice}\label{sec:grid}
+
+Let $N$ be a finite symmetric set of size $D\ge4$ in
+an additive abelian group. Join black $x$ to white $x+a$ for
+$a\in N$, using separate copies of the group. Take a finite set
+$\Lambda$ of black vertices excluding the source $0$.
+The internal stars have $U_x=x+N$ for $x\in\Lambda$.
+The source ports are $A=N$. Exit bonds join white vertices in
+$A\cup\bigcup_{x\in\Lambda}U_x$ to black vertices outside
+$\Lambda\cup\{0\}$, and $Z$ consists of their white endpoints.
+For $w=x+a,\ z=x+b$ choose $c\in N\setminus\{a,b,-a\}$
+and put $y=x+c$. The black vertex $u=x+a+c\ne x$ is adjacent
+to $w,y$, so either it supplies the required star or $y\in A\cup Z$.
+
+Let $\Pi_\Lambda^{\rm bond}(r)$ include independent sampling of
+the source and exit bonds. Any successful crossing before this
+sampling needs just one source and one exit bond on a chosen witness.
+Thus
+\begin{equation}\label{eq:abelian}
+ r^2\le\Pi_\Lambda^{\rm bond}(r)\cE_t(a).
+\end{equation}
+If $\inf_\Lambda\Pi_\Lambda^{\rm bond}(r)=0$ at every $0<r<p$,
+then for each $0<\theta<t$ and finite $K>0$ some finite region
+excludes every probability vector with
+$\PP(I\ge k)\le K\theta^k$ for all $k$, since that bound gives
+$\cE_t\le K/(1-\theta/t)$.
+
+For the signed coordinate directions in $\Z^d$, the component of
+the source is the usual lattice, with the even coordinate sums
+black. The event counted by $\Pi_\Lambda^{\rm bond}(r)$ is that
+the cluster of the source meets a black vertex outside
+$\Lambda\cup\{0\}$. An infinite cluster meets every such exterior,
+by local finiteness. Along an exhaustion by finite black regions,
+every finite cluster eventually misses the exterior. Hence
+$\inf_\Lambda\Pi_\Lambda^{\rm bond}(r)$ is the probability of an
+infinite root cluster. The obstruction applies at $p=\pc$.
+
+In fact the obstruction works for paths of infinite range, even
+with infinitely many returns to the origin. Record at each black
+vertex in $\Lambda$ the set of all incidences used by the path.
+These sets are crossing, as seen by following the path to its first
+exterior black vertex. Thin them to a trace one star at a time.
+Delete the star if crossing survives. Otherwise retain just the
+two ports on a witness, one of each color in the deleted graph.
+This only removes edges. The observation takes finitely many
+values, with measurable fibers since visiting an edge is a
+countable union of cylinder events. Fix the thinning for each value.
+Independent samples then induce a law on traces with the same tail
+bound, taking the extra sets empty. Indeed the coloring identifies
+each observed incidence with a distinct unoriented edge. This
+contradicts the obstruction for $\theta<t$.
+
+To conclude, take $p=\pc$ and $D=2d$. We have
+$0<\pc<1$ by the nonbacktracking path count and comparison
+with the square lattice~\cite{BR}. Proposition~\ref{prop:square}
+then gives a single $t>\pc$, independent of the finite region.
+The contradiction excludes every $\theta<t$, so $\pe\ge t>\pc$.
+Together with $\pe<1$ from~\cite{BPP}, this proves the main
+theorem.
+
+\section{Signed weights and short detours}\label{sec:detours}
+The grid proof used squares to supply a third colored port.
+For Theorem~\ref{ext:signed} we allow longer detours, and we
+must also account for strings of degree-two vertices.
+
+Say $G$ has \emph{bounded detours} if for some $L<\infty$, any two
+neighbors of any vertex $x$ can be joined in $G-\{x\}$ by a path
+of length at most $L$.
+
+\begin{theorem}\label{thm:signed}
+If $0<\pc<1$ and $G$ has bounded detours, there are
+$0<q<\pc<T<1$ such that for all $n\ge2$ and real $a$ of sum one
+on $\cP_n$,
+\begin{equation}\label{eq:finite}
+ \cE_T(a)\ge q/\pi_n(q).
+\end{equation}
+On $\Z^d$ for $D=2d$ sufficiently large, one can take
+$q=\pc-cD^{-3}$ and $T=\pc+cD^{-3}$ for some absolute $c>0$
+if the numerator in \eqref{eq:finite} is replaced by $q^2$.
+\end{theorem}
+
+Since $\pi_n(q)\to0$, \eqref{eq:mono} gives $\ps\ge T$.
+On transitive graphs the lower bound on the energy grows at least
+exponentially in $n$ by subcritical sharpness
+\cite[Theorem~1.1]{DCT}. For probability laws the same bound holds
+for paths with repetitions, by stopping and erasing loops.
+The signed assertion concerns the particular linear span above.
+It imposes no restriction on second moments of arbitrary functions
+of the configuration.
+
+Every transitive graph without a cut vertex has bounded detours,
+by transporting the paths around one vertex. For $\Z^d$, $d\ge2$,
+one may take $L=4$, by using a square for neighbors on distinct
+axes and an intermediate neighbor for opposite vertices.
+
+The bounded-detour estimate follows below. We prove the
+large-$D$ refinement of Theorem~\ref{thm:signed} in
+Section~\ref{sec:quantitative}.
+
+\subsection{The comparison at a vertex}
 
 We prove \eqref{eq:finite}. Let $D$ bound the degrees and $L$
 the lengths of the detours. There are no leaves, since otherwise
@@ -575,109 +711,6 @@ close to $\rho$. Thus $B_cT^j\le1$. Lemma~\ref{lem:transfer}
 and \eqref{eq:detconn} prove the first part of
 Theorem~\ref{thm:signed}.
 
-
-\subsection{A finite criterion with one port per bond}
-There is a useful version for bipartite graphs in which a bond
-has just its black endpoint as a random port. It allows arbitrary
-finite regions and paths specified by the sets of incidences they
-use, without recording their order.
-
-Let $U_x$ be the finite set of white neighbors of each of finitely
-many black vertices $x$. The open subset $X_x\subseteq U_x$
-joins all its members. For terminal sets $A,Z$ of white vertices
-call a family $X=(X_x)$ \emph{crossing} if every union of its
-components containing $A$ meets $Z$. Equivalently some member of
-$A$ is connected to some member of $Z$. Write $\Pi(r)$ for this
-probability with all incidences independent of density $r$.
-A trace $P$ is a crossing family with each $P_x$ empty or of
-size two. Allow arbitrary extra finite edge sets $E_P$ on a
-separate ground set and count
-\[
- I(P,Q)=\sum_x|P_x\cap Q_x|+|E_P\cap E_Q|.
-\]
-Use the same energy formula on any finite indexed family of traces.
-
-\begin{proposition}\label{prop:square}
-Fix $D\ge3$ and $p\in(0,1)$. There exist $0<r<p<t<1$ such
-that $\Pi(r)\cE_t(a)\ge1$ for all such systems and signed
-coefficients of sum one under the following conditions.
-\begin{enumerate}
-\item $3\le|U_x|\le D$ for all $x$.
-\item For distinct $w,z\in U_x$ there is $y\in U_x\setminus\{w,z\}$
-with $y\in A\cup Z$ or with $w,y\in U_u$ for some $u\ne x$.
-\end{enumerate}
-\end{proposition}
-\begin{proof}
-Switch each star from the product at $r$ to the constant tilt
-$h_F=\varepsilon$ at $t$ as before. Call an active exterior rich
-if it has at least three colored ports. For fixed red $w$ and blue
-$z$ use the $y$ in the hypothesis. If it is neutral, in the star
-$u$ open the port to $y$ and, if that star touches no blue component,
-open the port to $w$ as well. This preserves separation and colors
-$y$. Conditional on all other exterior states the rich event
-therefore has probability at least the atom bound $\kappa$ if the
-given red and blue pair is possible. For $y\in A\cup Z$ the
-exterior is rich already. Summing over ordered pairs gives
-\[
- \kappa\PP(\text{active})\le D^2\PP(\text{rich}).
-\]
-Equations \eqref{eq:flat} and \eqref{eq:J} give a nonpositive mean
-change by choosing $\varepsilon$ small, then $r,t$ close to $p$.
-Every trace product has mean one, vanishes off the crossing event
-and charges $t^{-1}$ for each common incidence. Lemma~\ref{lem:transfer}
-handles the extra edges at unit cost before correction.
-\end{proof}
-
-For example, let $N$ be a finite symmetric set of size $D\ge4$ in
-an additive abelian group. Join black $x$ to white $x+a$ for
-$a\in N$, using separate copies of the group. Take a finite set
-$\Lambda$ of black vertices excluding the source $0$.
-The internal stars have $U_x=x+N$ for $x\in\Lambda$.
-The source ports are $A=N$. Exit bonds join white vertices in
-$A\cup\bigcup_{x\in\Lambda}U_x$ to black vertices outside
-$\Lambda\cup\{0\}$, and $Z$ consists of their white endpoints.
-For $w=x+a,\ z=x+b$ choose $c\in N\setminus\{a,b,-a\}$
-and put $y=x+c$. The black vertex $u=x+a+c\ne x$ is adjacent
-to $w,y$, so either it supplies the required star or $y\in A\cup Z$.
-
-Let $\Pi_\Lambda^{\rm bond}(r)$ include independent sampling of
-the source and exit bonds. Any successful crossing before this
-sampling needs just one source and one exit bond on a chosen witness.
-Thus
-\begin{equation}\label{eq:abelian}
- r^2\le\Pi_\Lambda^{\rm bond}(r)\cE_t(a).
-\end{equation}
-If $\inf_\Lambda\Pi_\Lambda^{\rm bond}(r)=0$ at every $0<r<p$,
-then for each $0<\theta<t$ and finite $K>0$ some finite region
-excludes every probability vector with
-$\PP(I\ge k)\le K\theta^k$ for all $k$, since that bound gives
-$\cE_t\le K/(1-\theta/t)$.
-
-For the signed coordinate directions in $\Z^d$, the component of
-the source is the usual lattice, with the even coordinate sums
-black. The event counted by $\Pi_\Lambda^{\rm bond}(r)$ is that
-the cluster of the source meets a black vertex outside
-$\Lambda\cup\{0\}$. An infinite cluster meets every such exterior,
-by local finiteness. Along an exhaustion by finite black regions,
-every finite cluster eventually misses the exterior. Hence
-$\inf_\Lambda\Pi_\Lambda^{\rm bond}(r)$ is the probability of an
-infinite root cluster. The obstruction applies at $p=\pc$.
-
-In fact the obstruction works for paths of infinite range, even
-with infinitely many returns to the origin. Record at each black
-vertex in $\Lambda$ the set of all incidences used by the path.
-These sets are crossing, as seen by following the path to its first
-exterior black vertex. Thin them to a trace one star at a time.
-Delete the star if crossing survives. Otherwise retain just the
-two ports on a witness, one of each color in the deleted graph.
-This only removes edges. The observation takes finitely many
-values, with measurable fibers since visiting an edge is a
-countable union of cylinder events. Fix the thinning for each value.
-Independent samples then induce a law on traces with the same tail
-bound, taking the extra sets empty. Indeed the coloring identifies
-each observed incidence with a distinct unoriented edge. This
-contradicts the obstruction for $\theta<t$.
-
 \subsection{An explicit bound in dimension three}
 \label{sec:three}
 
@@ -763,7 +796,55 @@ costs at most a factor $r^{-2}$. Hence
 $\cE_t(a)\pi_n(r)\ge r^2$, which proves the result.
 \end{proof}
 
-\section{A lattice comparison on the scale \texorpdfstring{$D^{-3}$}{D to the power minus three}}
+The first assertion of Theorem~\ref{thm:signed}, the monotonicity
+in \eqref{eq:mono} and Proposition~\ref{prop:three} prove
+Theorem~\ref{ext:signed}.
+
+\section{The size of the gap in high dimensions}\label{sec:high}
+We prove Theorem~\ref{ext:scale} by bounding the two thresholds
+separately. The lower bound applies even to signed coefficients.
+For the upper bound we construct a probability law on paths.
+
+\subsection{Bounds on the lattice}
+For $D=2d$, the tree bound $1/(D-1)$ gives a useful reference
+point for comparing $\pc$ and $\pe$.
+
+\begin{theorem}[Lattice intersection gap]\label{thm:lattice}
+On the nearest-neighbor lattice $\Z^d$, $\pc<\pe<1$ for $d\ge3$.
+There are absolute constants $c,C>0$ such that for $D=2d$
+sufficiently large,
+\begin{equation}\label{eq:main}
+ \pc+cD^{-3}\le \pe\le\frac1{D-1}+CD^{-3}.
+\end{equation}
+In particular $\pe-\pc=\Theta(d^{-3})$. In dimension three,
+$\pe\ge\pc+10^{-6}$.
+\end{theorem}
+
+Counting nonbacktracking paths gives $\pc\ge1/(D-1)$.
+The expansion of Hara and Slade \cite{HS}, see also
+\cite[Theorem~1.1]{vHS}, gives
+\[
+ \pc=D^{-1}+D^{-2}+\tfrac72D^{-3}+O(D^{-4}).
+\]
+Thus the error from using the best intersection tail in place of
+$\pc$ has the same order as the first correction to the tree bound.
+The proof of \eqref{eq:main} does not require the expansion.
+
+\subsection{An upper bound for path laws}
+For ordinary probability laws the upper bound comes from the
+following stronger statement.
+
+\begin{theorem}\label{thm:upper}
+For $D=2d$ sufficiently large there is a law $\nu$ on infinite
+simple paths from the origin in $\Z^d$ and a set $\mathcal G$ of
+full $\nu$-measure such that, for $p=(D-1)^{-1}+CD^{-3}$ with an
+absolute $C$,
+\[
+ \sup_{P\in\mathcal G}\int p^{-I(P,Q)}\,d\nu(Q)<\infty .
+\]
+\end{theorem}
+
+\subsection{A lattice comparison on the scale \texorpdfstring{$D^{-3}$}{D to the power minus three}}
 \label{sec:quantitative}
 
 We prove the second part of Theorem~\ref{thm:signed}. Throughout,
@@ -780,7 +861,7 @@ colored neighbors. A square detour can supply one, but only at
 a price depending on $D$. We use \eqref{eq:change} to concentrate
 the gain on triples for which the detour is visible.
 
-\subsection{A random choice of stars}
+\subsubsection{A random choice of stars}
 Take parameters
 \[
  \delta=\alpha D^{-3},\qquad
@@ -804,7 +885,7 @@ and $a+b\le D$. Thus
 $(J_{a,b}(t)+J_{a,b}(r))/2\le J_{a,b}(q)$ for a fixed sufficiently
 large $K$, on every active exterior. Replace each mixture by the
 product law at $q$ in turn. At that end, resampling the black
-terminal stars as in Section~\ref{sec:detours} costs at most
+terminal stars as in Section~\ref{sec:grid} costs at most
 $q^{-2}$ in probability since a simple stopped path uses at most
 two terminal bonds. Hence the initial probability is at most
 $\pi_n(q)/q^2$.
@@ -834,7 +915,7 @@ $t$. For the comparison with $r$ use
 $|r-t|=O(D^{-3})$ on at most $D$ factors.
 All comparisons are uniform in the exposed data.
 
-\subsection{The gain from links}
+\subsubsection{The gain from links}
 Consider the next switch, conditioning only on $x$ being a test
 star. In the exterior let $L_x$ be the number of connecting triples
 containing a linked pair, zero on inactive exteriors. The linked
@@ -920,7 +1001,7 @@ Choose $\xi$ small, then $\alpha>0$ small. The change is nonpositive
 given that $x$ is a test star, and zero otherwise. Consequently
 the final connection probability is at most $\pi_n(q)/q^2$.
 
-\subsection{The path variables}
+\subsubsection{The path variables}
 At the black nonterminal vertices use the variables of
 Lemma~\ref{lem:gram} for test stars and the same formula with
 $s_S=1$ for plain stars. For any path or pair of paths first
@@ -933,7 +1014,7 @@ terminals. Apply Lemma~\ref{lem:transfer} with single edges as
 pieces, $T=t$, and $B_c=t^{-1}$ or $1$ accordingly. It gives
 $\cE_t(a)\ge q^2/\pi_n(q)$, completing Theorem~\ref{thm:signed}.
 
-\section{Paths built from nonbacktracking walks}
+\subsection{Paths built from nonbacktracking walks}
 \label{sec:blocks}
 
 We turn to Theorem~\ref{thm:upper}. A nonbacktracking walk chooses
@@ -944,7 +1025,7 @@ may impose the exclusion also on the first step. Use height
 $H(x)=\sum_{i=1}^d x_i$ and distance $\norm{x-y}$.
 The numerical cutoffs below are fixed independently of $D$.
 
-\subsection{Short displacements}
+\subsubsection{Short displacements}
 For fixed $k\ge1$ the displacement $X_k$ of $k$ nonbacktracking
 steps satisfies
 \begin{equation}\label{eq:small}
@@ -961,7 +1042,7 @@ steps. A displacement of norm at most $s\le k$ requires at least
 $(k-s)/2$ canceling pairs and thus has probability at most
 $C_k D^{-(k-s)/2}$ for fixed $k$, without prescribing its location.
 
-\subsection{The long blocks}
+\subsubsection{The long blocks}
 Fix a small constant $\eta>0$ and let $N=\lfloor\eta D^2\rfloor$.
 Call a path vertex \emph{bad} if it is adjacent to a vertex of
 the same path at a nonconsecutive time.
@@ -1010,7 +1091,7 @@ and the contribution of larger separations is $o(1)$. Markov's
 inequality with $C_*$ sufficiently large completes the proof.
 \end{proof}
 
-\subsection{Joining the blocks}
+\subsubsection{Joining the blocks}
 Sample independent blocks $B_1,B_2,\ldots$, recorded as increment
 lists. Between $B_i$ and $B_{i+1}$ insert a bridge $R_i$ of
 $64$ independent uniform steps, conditioned on the concatenation
@@ -1071,7 +1152,7 @@ of any specified site is at most
 Indeed, partition the corresponding height interval into intervals
 of length $\sqrt N$ and use $U=O(D^2)$.
 
-\subsection{Sums of bridge displacements}
+\subsubsection{Sums of bridge displacements}
 Although the bridge law depends on its neighbors, its acceptance
 probability gives a uniform estimate for long times.
 
@@ -1108,7 +1189,7 @@ prove the claim, the integral bound following by comparison with
 a Gaussian near the zeros of the sine.
 \end{proof}
 
-\section{Summing the contacts}
+\subsection{Summing the contacts}
 \label{sec:contacts}
 
 Fix $P\in\mathcal G$ and sample $Q$ according to the construction.
@@ -1127,7 +1208,7 @@ where the inner sum uses distinct underlying edges. One can first
 stop $Q$ at a deterministic time and then use monotone convergence.
 Call a list feasible if some $Q\in\mathcal G$ realizes it.
 
-\subsection{Separating the gaps}
+\subsubsection{Separating the gaps}
 Write $g_1=n_1$ and $g_i=n_i-n_{i-1}$ for $i\ge2$.
 Gaps of length at most $10U$ are short, the others long.
 Separate the marks into runs at the long gaps $g_i$, $i\ge2$.
@@ -1209,7 +1290,7 @@ property gives exactly the product of the short-gap transitions
 in \eqref{eq:list}.
 \end{proof}
 
-\subsection{The local transition sum}
+\subsubsection{The local transition sum}
 Write $b(e)=1$ if the head of $e$ is bad in $P$, and $0$ otherwise.
 
 \begin{lemma}\label{lem:rows}
@@ -1251,7 +1332,7 @@ term at $g=2$ into the reduction of the first term. This gives
 \eqref{eq:rows}.
 \end{proof}
 
-\subsection{Paying for the conditioning}
+\subsubsection{Paying for the conditioning}
 For a feasible list each active unit of $Q$ has its heights in
 an interval of length $O(\sqrt N)$ and so meets only $O(1)$ units
 of $P$, by Lemma~\ref{lem:bridge}. In these units of $P$ there
@@ -1296,9 +1377,35 @@ For $p=(D-1)^{-1}+CD^{-3}$ with $C>C_1$ and large $D$ we have
 $p/(1-p)\ge p+p^2>R_D$. Hence $zR_D<1$, proving
 Theorem~\ref{thm:upper} and completing Theorem~\ref{thm:lattice}.
 
+Indeed, Theorem~\ref{thm:upper} gives
+$\pe\le(D-1)^{-1}+CD^{-3}$ by integrating over $P$.
+Theorem~\ref{thm:signed} and \eqref{eq:mono} give the lower bound
+for $\ps$. Since $\pc\ge(D-1)^{-1}$,
+\[
+ cD^{-3}\le\ps-\pc\le\pe-\pc\le CD^{-3}.
+\]
+This proves Theorem~\ref{ext:scale}. The explicit bound in
+Theorem~\ref{thm:lattice} follows from Proposition~\ref{prop:three}.
 
-\section{Transitive graphs with cut vertices}
+\section{When the intersection method is exact}
 \label{sec:cut}
+
+For Theorem~\ref{ext:trees} we prove an exponential lower
+bound on the signed second moment whenever the graph has a
+cycle. It remains to cover the case where deleting a vertex can
+disconnect the graph.
+
+\begin{theorem}\label{thm:transitive}
+On every infinite connected vertex-transitive graph of finite
+degree with $\pc<1$,
+\[
+ \ps=\pc\quad\Longleftrightarrow\quad\pe=\pc
+ \quad\Longleftrightarrow\quad G\text{ is a tree}.
+\]
+If $G$ contains a cycle there are $p>\pc$ and $c,C>0$ such that
+$\cE_p(a)\ge c\exp(Cn)$ for every $n\ge2$ and real $a$ of sum
+one on $\cP_n$.
+\end{theorem}
 
 We prove Theorem~\ref{thm:transitive}. The tree case follows from
 the uniform ray and the inequalities $\pc\le\ps\le\pe$.
@@ -1505,28 +1612,36 @@ moments $p^{-I(P,Q)}$. Applying Cauchy--Schwarz to the signed
 mixture as in Lemma~\ref{lem:transfer} proves
 Theorem~\ref{thm:transitive}.
 
-\section{Conclusion}\label{sec:conclusion}
+The equivalences in Theorem~\ref{thm:transitive} give
+Theorem~\ref{ext:trees}.
 
-Durrett's question has a negative answer on every $\Z^d$ with
-$d\ge3$. Even signed weights chosen separately at each radius
-leave a gap of order $d^{-3}$ above the bond critical probability
-in high dimensions. On infinite connected vertex-transitive graphs
-of finite degree with $\pc<1$, the presence of a cycle is precisely
-what forces a strict gap.
+\section{Discussion}\label{sec:discussion}
 
-\subsection{Further questions}
+On the integer lattice there is a genuine interval where
+percolation occurs and no choice of routes achieves the desired
+intersection rate. Even signed combinations of path indicators
+miss an interval of the same order in high dimensions.
 
-The bounds leave open whether $D^3(\pe-\pc)$ has a limit, and
-whether signed coefficients can change it. An exact third-order
-calculation would need to distinguish the contributions of short
-cycles from the cost of conditioning the walks. The lower bound
-uses the freedom to raise the weight of a triple when its neighbors
-are visibly linked. More generally the local inner-product identity
-holds for any choice of the $h_F$ measurable with respect to an
-earlier stage of exposure, provided the resulting masses and $s_S$
-are positive. Indeed, integrating stars in reverse exposure order
-removes each local factor by Lemma~\ref{lem:gram}. Which exposure
-rules give the strongest comparison?
+\subsection{Open questions}
+
+Does $D^3(\pe-\pc)$ have a limit as $D=2d\to\infty$?
+Can signed coefficients change that leading constant, or even
+give $\ps<\pe$ in a single dimension? Which infinite connected graphs
+of bounded degree with $\pc<1$ and finitely many vertex orbits
+under their automorphisms satisfy $\pe=\pc$?
+
+\subsection{Directions for further work}
+
+An exact third-order calculation would need to separate the
+contributions of short cycles from the cost of conditioning the
+walks. The lower bound uses a larger weight for a triple when
+its neighbors are visibly linked. More generally, one can
+choose $h_F$ using all information available at an earlier
+stage of exposure, provided the resulting masses and $s_S$
+are positive. Integrating the stars in reverse exposure order
+removes each local factor by Lemma~\ref{lem:gram}. Optimizing
+these choices on finite neighborhoods could give a sharper
+lower bound.
 
 Theorem~\ref{thm:transitive} uses transitivity to obtain finitely
 many block types. For quasi-transitive graphs a cycle can occur in
@@ -1535,10 +1650,22 @@ no role in paths to infinity. A classification in that setting
 would need to distinguish the cycles a path can traverse on its
 way to infinity.
 
+\subsection{AI use}
+
+Generative AI was used extensively for literature searches,
+mathematical arguments, writing, Lean proofs and tests.
+It helped develop the path comparisons and the estimates in high
+dimensions. Separate automated reviews examined the comparisons
+and the principal Lean statements.
+Kernel checks apply to the formal statements under their stated
+hypotheses. No human verification is claimed.
+
 \subsection{Lean formalization}
 
 The Lean~4 library \texttt{StarGap}~\cite{leanStarGap} proves
-$\pc<\pe$ for $d\ge2$ given $0<\pc<1$. The declaration
+the strict lower bound $\pc<\pe$ in the main theorem for
+$d\ge2$ given $0<\pc<1$. The upper bound $\pe<1$ for $d\ge3$
+comes from~\cite{BPP}. The declaration
 \texttt{latticeGap} uses Proposition~\ref{prop:square}, the
 finite-region definition following \eqref{eq:abelian} and an
 infimum over measurable samplers of paths of infinite range.
@@ -1560,16 +1687,6 @@ are arguments in the text.
 The source archive includes the Lean proofs and a guide matching
 them to the paper. The file \texttt{anc/README.md} gives the build
 and verification commands.
-
-\subsection{AI use}
-
-Generative AI was used extensively for literature searches,
-mathematical arguments, writing, Lean proofs and tests.
-It helped develop the path comparisons and the estimates in high
-dimensions. Separate automated reviews examined the comparisons
-and the principal Lean statements.
-Kernel checks apply to the formal statements under their stated
-hypotheses. No human verification is claimed.
 
 \begin{thebibliography}{99}
 \raggedright

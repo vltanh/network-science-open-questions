@@ -9,8 +9,11 @@
 \setlength{\emergencystretch}{1.5em}
 \allowdisplaybreaks[1]
 \raggedbottom
+\setcounter{secnumdepth}{3}
 
 \newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -55,8 +58,8 @@ We prove that, for each fixed $\varepsilon>0$, the probability of
 visiting more than $(1+\varepsilon)n(1-e^{-m/n})$ distinct states
 in the first $m$ observations for some $m$ is exponentially small
 in $n$. This holds from every initial law for symmetric chains
-and from stationarity for all reversible chains. A single event controls all nondecreasing
-concave rewards of the local times that vanish at zero, at every
+and from stationarity for all reversible chains. A single event controls
+all nondecreasing concave rewards of the local times that vanish at zero, at every
 observation time. The proof uses time reversal to bound
 large predictions and a Poisson comparison for the remaining visits.
 For a stationary reversible walk on $n\ge3$ states, the maximum
@@ -69,58 +72,132 @@ Only simple random walk on a cycle attains it.
 
 \subsection{The question}
 
-How many states can a walk discover in its first $m$ observations?
-Write $C_m$ for the number of distinct states among
-$X_0,\ldots,X_{m-1}$, including the initial state. Independent uniform
-sampling from $n$ states gives $\E C_m=n(1-(1-1/n)^m)$. At time
-$m=\lfloor an\rfloor$ the expected fraction seen tends to $1-e^{-a}$.
-Can a symmetric transition rule improve substantially on this curve
-at any time?
+Suppose a collector draws one of $n$ different cards at random,
+records its name and puts it back. After $n$ independent draws the
+collector has seen, on average, about $63\%$ of the names. Could a
+rule that uses the current card to choose the next one help the
+collector see substantially more?
 
-In 1990 Aldous~\cite[Conjecture~14, p.~460]{A} conjectured that for
-every fixed $\varepsilon>0$ the probability
+Let $X_0,X_1,\ldots$ be a Markov chain on $n$ states. Given the
+current state $x$, the next state is $y$ with probability $P(x,y)$,
+independently of the earlier history. The rule is \emph{symmetric}
+if $P(x,y)=P(y,x)$ for each pair. Write $C_m$ for the number of
+distinct states among $X_0,\ldots,X_{m-1}$, counting the initial
+state. For independent uniform draws a particular state is missed
+with probability $(1-1/n)^m$. Hence
+\[
+ \E C_m=n\big(1-(1-1/n)^m\big),\qquad
+ \frac{\E C_{\lfloor an\rfloor}}n\longrightarrow 1-e^{-a}
+ \quad(a>0).
+\]
+The collector's percentage comes from $a=1$.
+
+Aldous~\cite[Conjecture~14, p.~460]{A} asked in 1990 whether,
+for every fixed $\varepsilon>0$, the probability
 \begin{equation}\label{eq:aldous}
  \Pp\big\{\exists\,m\ge1:\ C_m>(1+\varepsilon)n(1-e^{-m/n})\big\}
 \end{equation}
-tends to zero uniformly over symmetric transition matrices. The
-question arose from observing a random walk on successive visits to
-the neighbors of a vertex in a regular graph. Reversing the excursions
-shows that this induced chain is symmetric. Aldous related its range
-to the degree of the vertex in a uniform spanning tree
-\cite[Corollary~6 and Section~5]{A}.
+tends to zero uniformly over symmetric rules and starting
+distributions. The collector may look back at the whole record
+and choose the most favorable time.
 
-\subsection{Main results}
+\subsection{The answer}
 
-We prove Aldous's Conjecture~14 with an exponential bound
-that holds simultaneously at all observation times.
+We prove Aldous's conjecture with an exponential bound.
 
 \begin{mainanswer}
-For every $\varepsilon>0$ there exist $c_\varepsilon>0$ and
-$n_0(\varepsilon)$ such that for $n\ge n_0(\varepsilon)$ the
-probability in \eqref{eq:aldous} is at most $e^{-c_\varepsilon n}$,
-uniformly over symmetric stochastic matrices on $n$ states and
-all initial laws. The same bound holds for every reversible chain
-started in stationarity.
+For each $\varepsilon>0$ there are $c_\varepsilon>0$ and
+$n_0(\varepsilon)$ such that, for $n\ge n_0(\varepsilon)$,
+\eqref{eq:aldous} is at most $e^{-c_\varepsilon n}$ for every
+symmetric chain and every initial law.
 \end{mainanswer}
 
-Theorem~\ref{thm:aldous} and Corollary~\ref{cor:symmetric} give
-these assertions. For simple random walk on any simple graph,
-Corollary~\ref{cor:graph} allows every start. For a general reversible
-chain, a rare initial state can invalidate the bound even at $m=n$
-(Proposition~\ref{prop:rare}). For the chains and starts in the main
-theorem, at least $(e^{-a}-\eta)n$ states remain unseen at
-$\lfloor an\rfloor$ except with exponentially small probability, for
-fixed $a,\eta>0$. Under independent uniform sampling the unseen
-fraction converges in probability to $e^{-a}$ by this bound and
-Proposition~\ref{prop:iid}.
+The bound tends to zero for every choice of starting card,
+even if we look back to find the best time to stop. This proves
+the conjecture. For example, seeing $70\%$ of the states in $n$ observations beats
+$1-e^{-1}$ by more than a tenth in relative terms. Taking
+$\varepsilon=0.1$ makes the probability of that outcome exponentially
+small, even for the best choice of symmetric rule.
 
-The same comparison extends to local times. A single event
-controls every nondecreasing concave reward, even if the reward
-is chosen after observing the walk. For rewards that vary by
-state, the comparison becomes an allocation problem for Poisson
-means (Section~\ref{sec:statements}).
+\subsection{Extensions}
+
+A chain is \emph{stationary} if its state has the same distribution
+$\pi$ at each step. It is \emph{reversible} under $\pi$ if the
+probability $\pi_xP(x,y)$ of a step from $x$ to $y$ equals
+$\pi_yP(y,x)$. In this case a stationary walk read backwards has
+the same law as the original walk.
+
+\begin{extension}[Reversible walks, Section~\ref{sec:starts}]\label{ext:starts}
+The bound in the main theorem holds for a stationary reversible
+walk, including independent restarts from $\pi$ at prescribed
+times. For simple random walk on any simple undirected graph it
+holds from every initial law, with holding at isolated vertices.
+For general reversible chains the latter assertion can fail.
+\end{extension}
+
+Thus several independent stationary collectors using the same rule
+cannot beat the curve by pooling their records. Every starting
+card counts as an observation. Starting a reversible walk at an
+exceptionally rare state can send it through almost the entire
+state space in one direction.
+
+Write $N_v(m)$ for the number of visits to state $v$ in the first
+$m$ observations. A reward $f$ has diminishing returns if $f(0)=0$
+and its successive increments are nonnegative and nonincreasing.
+Let $Z_s$ have a Poisson distribution of mean $s$.
+
+\begin{extension}[Repeat visits, Section~\ref{sec:rewards}]\label{ext:rewards}
+For the stationary walks with restarts in Theorem~\ref{ext:starts}
+and fixed $\varepsilon>0$, outside an event of probability at most
+$e^{-c_\varepsilon n}$ for all large $n$,
+\begin{equation}\label{eq:intro}
+ \sum_v f(N_v(m))\le (1+\varepsilon)n\,\E f\big(\min\{m,Z_{m/n}\}\big)
+\end{equation}
+simultaneously for every $m$ and every reward with diminishing returns.
+\end{extension}
+
+Counting each card once uses $f(j)=\min\{1,j\}$. Paying for the
+first two copies uses $f(j)=\min\{2,j\}$. One may choose the reward
+after seeing the entire record. The Poisson variable describes the
+reference count for one card.
+
+\begin{extension}[Different rewards for different states, Section~\ref{sec:allocation}]\label{ext:allocation}
+Fix $A\ge1$, $\varepsilon>0$ and $1\le m\le An$. At each state
+fix a reward $f_v$ with diminishing returns and $f_v(1)\le1$. Put
+\[
+ B(m)=\max_{\substack{a_v\ge0\\\sum_v a_v=m}}
+      \sum_v \E f_v\big(\min\{m,Z_{a_v}\}\big).
+\]
+For the same stationary walks, the chance that the total reward
+exceeds $B(m)+\varepsilon n$ is at most $e^{-cn}$ for large $n$,
+with $c=c(A,\varepsilon)>0$. Some independent sampling law attains
+at least $B(m)-\varepsilon n$ with exponentially high probability.
+\end{extension}
+
+Here the rewards are fixed in advance. If some cards are more
+valuable than others, the best allocation of expected visits
+$a_v$ tells us how often to draw each one. A distribution that
+draws $v$ with probability $a_v/m$ achieves the bound to this
+precision.
+
+\begin{extension}[Full coverage in the minimum time, Section~\ref{sec:fast}]\label{ext:cycle}
+For a single stationary reversible walk on $n\ge3$ states,
+$\Pp(C_n=n)\le2^{2-n}$. Equality holds precisely for simple random
+walk on a cycle, up to relabeling.
+\end{extension}
+
+To see every state in $n$ observations, every step must visit a
+new state. On a cycle the first step chooses a direction and each
+of the remaining $n-2$ steps must follow it. The theorem says that
+no other stationary reversible rule is as likely to succeed.
 
 \subsection{Prior work}
+
+Aldous's question arose from a random walk observed on successive
+visits to the neighbors of a vertex in a regular graph. Reversing
+the excursions shows that this induced chain is symmetric. Aldous
+related its range to the degree of the vertex in a uniform spanning
+tree~\cite[Corollary~6 and Section~5]{A}.
 
 Benjamini, Gurel-Gurevich and Morris \cite{BGM} proved that covering all vertices in
 linear time has exponentially small probability on graphs of bounded degree.
@@ -132,71 +209,54 @@ fraction one can see. Dubroff and Kahn \cite[Question~1.8]{DK} ask for the size
 of the best exponent for full coverage. They point out that with a budget of $n$
 a path can outperform the complete graph. Section~\ref{sec:fast} gives the optimal
 exponent $\log 2$ for $n+o(n)$ observations and an explicit bound up to twice the
-minimum time. For a single stationary reversible walk on $n\ge3$ states, the probability
-of full coverage in $n$ observations is at most $2^{2-n}$. A quantitative stability
-estimate singles out the cycle as the unique maximizer.
+minimum time.
 
 The expected time to full coverage from stationarity is the subject of a different
 problem of Aldous and Fill \cite[Open Problem~6.30]{AF}. Recent preprints of Goel
 \cite{Goel} and Rozho\v{n} \cite{Roz} address the asymptotic and exact stationary
 minimum, respectively. Peronvuo \cite{Per} gives a lower bound in probability on the
 $n\log n$ scale. For multiple independent walks, Rivera, Sauerwald and Sylvester
-\cite{RSS} and Peronvuo \cite{Par} study cover times and speedup. Our results concern
-partial coverage and local times. For any predetermined division of observations
-among independent stationary walks with the same kernel, the bounds below apply
-to their combined counts. Initial states cost one observation each.
+\cite{RSS} and Peronvuo \cite{Par} study cover times and speedup.
+
+Here we bound the number of distinct states at every time.
+Independent uniform observations attain the limiting fraction
+$1-e^{-a}$ at $m=\lfloor an\rfloor$, by the main theorem and
+Proposition~\ref{prop:iid}. The benchmark is therefore sharp.
 
 \subsection{Proof strategy}
 
-Capping the local time at one records whether the state was visited.
-On $\{0,\ldots,m\}$ every nondecreasing concave reward that vanishes
-at zero is a nonnegative
-linear combination of the functions $x\mapsto\min\{k,x\}$.
-Thus it suffices to establish a single event on which the comparison
-holds for every cap and every observation time.
+A walk may spend a long time in a small part of the state space.
+An argument that waits for it to forget its starting point could
+miss the time of interest. We instead predict each visit from
+several possible distances in the past. A very predictable return
+is of little use to a collector looking for new cards. Reversing
+the walk makes this observation quantitative.
 
-Even under stationarity the observations need not mix on any relevant time scale.
-Two difficulties arise when predicting an observation from an earlier state.
-A large entry of the prediction vector can account for a substantial fraction of
-the discoveries. Also, the total amount of probability assigned to a vertex depends
-on future observations. Choosing a prediction lag and replacing the random totals
-by deterministic vectors must both cost less than the exponential tail being proved.
+Section~\ref{sec:proof} marks the last visits to each state and
+charges large predictions at those visits to actual returns.
+This gives a distance at which discarding large predictions is
+inexpensive. For the remaining predictions we track the expected
+number of visits still needed to fill a cap under a Poisson law.
+We approximate the random prediction totals by a short list of
+deterministic possibilities and control them simultaneously.
+A cap of one gives the main theorem.
 
-For a bounded reward, mark the last few visits to each state. Seen backwards, these
-marks are known when their visits occur. Reversibility converts a large prediction
-at a mark into a charge for a possible return over twice the lag. Summed over all
-lags, actual returns at marks have a deterministic linear bound. This leaves a lag
-at which one can discard the large predictions at little cost. For the remaining
-predictions, a potential equal to the mean unfilled part of a cap under a Poisson law
-compares visits with predicted counts. A histogram of a small subset of the
-prediction vectors approximates their total. Its logarithmic cost is low enough
-to apply a tail bound simultaneously to all such approximations. The proof requires
-neither a spectral estimate nor a bound on the smallest positive stationary mass.
+Section~\ref{sec:starts} treats changes of starting distribution.
+In Section~\ref{sec:rewards}, taking nonnegative combinations of
+caps proves Theorem~\ref{ext:rewards}. Section~\ref{sec:allocation}
+conditions on an unusually high reward and uses the resulting
+mean visit counts as a candidate allocation. For the exact
+coverage problem in Section~\ref{sec:fast}, a state still missing
+in one direction must already have appeared in the other.
+Multiplying the forward and backward bounds gives the sharp
+constant in Theorem~\ref{ext:cycle}.
 
-For full coverage in the minimum time, Section~\ref{sec:fast} uses
-a separate reversal argument. On a covering path, a state that is
-still missing in one direction has already appeared in the other.
-Multiplying the resulting forward and backward bounds gives the sharp
-probability $2^{2-n}$ for $n\ge3$. Equality forces each state to
-have two equally likely neighbors.
+\section{Proof of the main theorem}\label{sec:proof}
 
-\section{Results and notation}\label{sec:statements}
-
-\subsection{Local times and rewards}
-
-Only first visits contribute to the range. Giving a diminishing reward for each
-successive visit leads to a more general extremal problem. Let
-$N_v(m)=\sum_{i<m}\one_{\{X_i=v\}}$ be the local time at $v$ and let $Z_s$ have the
-Poisson law of mean $s$. For a stationary reversible chain, outside one
-exceptional event of probability at most $e^{-c_\varepsilon n}$ we have
-\begin{equation}\label{eq:intro}
- \sum_v f(N_v(m))\le (1+\varepsilon)n\,\E f\big(\min\{m,Z_{m/n}\}\big)
-\end{equation}
-for \emph{every} $m$ and \emph{every} nondecreasing concave sequence $f$ with $f(0)=0$.
-Thus the reward may even be selected after observing the counts. For rewards that vary
-with $v$ we obtain a different result. Given a deterministic reward at each state, one
-optimizes the Poisson means subject to a total budget of $m$. The resulting value
-is sharp up to $o(n)$ when $m=O(n)$ and unit reward increments are bounded by one.
+We first work in stationarity, where we can reverse time.
+The argument permits a nonuniform stationary law. At the end
+we use the uniform law for a symmetric chain and remove the
+restriction on the starting state.
 
 \subsection{Stationarity and restarts}
 
@@ -209,6 +269,11 @@ The set of restart indices is deterministic. In particular it may be empty.
 We can work throughout up to an arbitrary finite horizon $T$. Constants do not
 depend on $T$, $P$, $\pi$ or the restart schedule. Statements about all times follow
 by increasing $T$, or by the finite reductions below.
+
+Write $N_v(m)=\sum_{i<m}\one_{\{X_i=v\}}$. The range is
+$\sum_v\min\{1,N_v(m)\}$. The proof allows a separate cap on
+each count because the resulting estimates can be compared to
+tangent lines one state at a time.
 
 \subsection{Poisson comparisons}
 For $k\in\N=\{0,1,\ldots\}$ and $s\ge0$ put
@@ -237,137 +302,8 @@ $k_v\in\N$, $a_v\ge0$ and $0\le w_v\le1$,
 
 The weights, caps and tangency points need not agree across states. The constants
 are independent of all these choices. The event is for \emph{fixed} choices.
-When the rewards are the same at every state, there is a simultaneous result.
 
-\begin{corollary}\label{cor:cap}
-For $A\ge1$ and $\varepsilon>0$ there are $c>0$ and $n_0$ such that for
-$n\ge n_0$, $T\le An$,
-\[
- \mu\left\{\exists\,m\le T,\ k\in\N:\
-  \sum_v\min\{k,N_v(m)\}>nM_k(m/n)+\varepsilon n\right\}\le e^{-cn}.
-\]
-\end{corollary}
-
-\begin{proposition}\label{prop:relative}
-For $\varepsilon>0$ there are $c>0$ and $n_0$ such that for $n\ge n_0$,
-\[
- \mu\left\{\exists\,m,\ k\in\N:\
-  \sum_v\min\{k,N_v(m)\}>(1+\varepsilon)nM_k(m/n)\right\}\le e^{-cn}.
-\]
-\end{proposition}
-
-\begin{theorem}[Simultaneous concave rewards]\label{thm:concavity}
-For $\varepsilon>0$ and $n\ge n_0(\varepsilon)$, with $\mu$-probability at least
-$1-e^{-c_\varepsilon n}$, $c_\varepsilon>0$, inequality \eqref{eq:intro}
-holds simultaneously for all $m\in\N$ and all $f:\N\to\mathbb R$ such that $f(0)=0$
-and the increments $f(j+1)-f(j)$ are nonnegative and nonincreasing.
-\end{theorem}
-
-The expectation on the right of \eqref{eq:intro} is the finite sum
-$\sum_{j<m}(f(j+1)-f(j))(1-Q_{j+1}(m/n))$. Omitting the truncation at $m$
-gives a weaker bound with $\E f(Z_{m/n})$.
-
-\subsection{The range and the initial law}
-For the range, the reward is $f(x)=\min\{1,x\}$.
-\begin{theorem}[Range]\label{thm:aldous}
-For $\varepsilon>0$ there are $c>0$ and $n_0$ such that for $n\ge n_0$
-the probability \eqref{eq:aldous} under $\mu$ is at most $e^{-cn}$.
-\end{theorem}
-
-The next statements concern one walk without restarts.
-
-\begin{corollary}\label{cor:dominance}
-For each $\varepsilon>0$ there exist $c>0$ and $n_0$ such that if $n\ge n_0$
-and the initial law $\lambda$ satisfies $\lambda_v\le e^{cn}\pi_v$ for all $v$,
-then \eqref{eq:aldous} is at most $e^{-cn}$.
-\end{corollary}
-
-\begin{corollary}[Symmetric chains]\label{cor:symmetric}
-For each $\varepsilon>0$ and all sufficiently large $n$,
-\eqref{eq:aldous} is at most $e^{-c_\varepsilon n}$, $c_\varepsilon>0$, uniformly
-over symmetric stochastic matrices and all initial laws.
-\end{corollary}
-
-\begin{corollary}\label{cor:graph}
-The conclusion of Corollary~\ref{cor:symmetric} holds for simple random walk
-on any simple undirected graph, with holding at isolated vertices.
-\end{corollary}
-
-\begin{proposition}[Sharpness]\label{prop:iid}
-For $m\ge1$ independent uniform observations from $V$ and $x\ge0$,
-\[
- \Pp\{C_m\le n(1-e^{-m/n})-x\}\le e^{-x^2/(2m)} .
-\]
-\end{proposition}
-
-\begin{proposition}[Exceptional starts]\label{prop:rare}
-For $n\ge2$ and $\delta>0$ there exist a chain reversible with respect to a
-strictly positive probability vector and an initial law such that
-\[
- \Pp\{ C_n>\tfrac54 n(1-e^{-1})\}\ge1-\delta .
-\]
-\end{proposition}
-
-\subsection{Changed laws and different rewards}
-
-On the finite observation space let $\nu\ll\mu$ be a probability law
-with relative entropy $D(\nu\Vert\mu)=\sum_{\nu(\omega)>0}\nu(\omega)
-\log(\nu(\omega)/\mu(\omega))$. The tangent estimate can be centered
-at the local time means \emph{under the changed law}.
-
-\begin{theorem}[Entropy comparison]\label{thm:entropy}
-For $A\ge1$ and $\varepsilon>0$ there are $c>0$ and $n_0$ such that if $n\ge n_0$,
-$m\le An$ and $D(\nu\Vert\mu)\le cn$, then, writing $a_v=\E_\nu N_v(m)$,
-\[
- \sum_v \big(\E_\nu \min\{k_v,N_v(m)\}-M_{k_v}(a_v)\big)_+
- \le\varepsilon n
-\]
-for every choice of $k_v\in\N$.
-\end{theorem}
-
-Taking the positive part before summing prevents cancellation between states. It allows one to choose at each state
-the cap giving the largest excess. For a finite set $J$, choose $k_{vj}\in\N$,
-$w_{vj}\ge0$ with $\sum_jw_{vj}\le1$, and set
-\begin{equation}\label{eq:mixture}
- f_v(x)=\sum_j w_{vj}\min\{k_{vj},x\},\qquad
- B_v(s)=\E f_v(Z_s)=\sum_j w_{vj}M_{k_{vj}}(s).
-\end{equation}
-On the possible counts $0,\ldots,m$ this includes every nondecreasing concave
-sequence starting at zero with $f_v(1)\le1$, by keeping it constant after $m$.
-Let
-\[
- Y=\sum_v f_v(N_v(m)),\qquad
- B(m)=\max_{\substack{a_v\ge0\\ \sum_v a_v=m}}\sum_v B_v(a_v).
-\]
-The maximum exists by continuity on a compact simplex.
-
-\begin{theorem}[Optimal allocation]\label{thm:reward}
-For $A\ge1$ and $\varepsilon>0$ there are $c>0$ and $n_0$ such that for
-$n\ge n_0$ and $m\le An$, for any fixed family \eqref{eq:mixture},
-\[
-                  \mu\{Y>B(m)+\varepsilon n\}\le e^{-cn}.
-\]
-\end{theorem}
-
-\begin{theorem}[Independent sampling]\label{thm:iidreward}
-For $m\ge1$ independent observations with common law $\pi$ and any family
-\eqref{eq:mixture}, for every $x\ge0$,
-\[
-           \Pp\left\{Y\le\sum_v B_v(m\pi_v)-x\right\}\le e^{-x^2/(2m)} .
-\]
-\end{theorem}
-
-In particular, for any maximizing allocation $a$ take $\pi_v=a_v/m$ and let each
-row of $P$ equal $\pi$. This kernel is reversible and every schedule gives independent
-samples. Thus for $1\le m\le An$, this choice attains $B(m)$ to within any fixed
-positive multiple of $n$, with exponentially high probability. For example, if a first
-visit to $v$ pays $w_v\in[0,1]$ and later visits pay zero, the minimum feasible total
-weight of unseen states, to this precision, is
-\[
-          \min_{\substack{a_v\ge0\\ \sum_v a_v=m}}\sum_v w_ve^{-a_v}.
-\]
-
-\section{Delayed predictions and marked returns}
+\subsection{Delayed predictions and marked returns}
 
 Throughout the proof of Theorem~\ref{thm:tangent} fix $m\le An$.
 Write $\FF_j=\sigma(X_t:0\le t<j)$ for the prefix of length $j$, and
@@ -403,7 +339,7 @@ $\E e^{tS_m}\le \exp(4e^2t^2dm)$. Use Markov's inequality with
 $t=\rho/(8e^2Ad)$.
 \end{proof}
 
-\subsection{Discarding large predictions}
+\subsubsection{Discarding large predictions}
 First suppose $k_v\le K$ for all $v$, with $K$ fixed.
 Mark the last $K$ visits to each state, or all its visits if it has fewer.
 Thus the mark
@@ -483,7 +419,7 @@ Hence the delayed difference bound in reverse order gives, for $0<\lambda\le1$,
  \le \exp(-\Lambda(\lambda)n/u).
 \end{equation}
 
-\subsection{What is known at prediction time}
+\subsubsection{What is known at prediction time}
 For every $i<m$ there is a deterministic prefix length $j$ with
 $(i+1-2u)_+\le j\le i$ such that
 \begin{equation}\label{eq:cut}
@@ -498,7 +434,7 @@ Earlier predictions are known from the prefix, and $X_i$ is independent of that
 prefix with law $\pi$. In each case the decision to retain a coordinate is
 made using information already available in $\FF_j$.
 
-\section{A Poisson potential and the cost of the prediction totals}
+\subsection{A Poisson potential and the cost of the prediction totals}
 
 For one state, imagine spending a fixed budget $b$ according to the retained
 predictions. The expected shortage if the remaining budget were spent on Poisson
@@ -578,7 +514,7 @@ Multiplying \eqref{eq:potential} by $w_v$ and summing, using
 We cannot simply substitute $b=\ell$ in the probability estimate
 \eqref{eq:fwd}. The next step constructs a finite set of deterministic choices.
 
-\subsection{Approximating the prediction totals}
+\subsubsection{Approximating the prediction totals}
 Let $D$ be a finite index set for vectors $T_z\in\mathbb R^V$, $z\in D$.
 For $q>0$ define
 \[
@@ -632,7 +568,7 @@ The retained vectors at any fixed lag have a deterministic table with at most
 $n+2$ rows, namely the clipped rows of $P^u$, the clipped vector $\pi$ and zero.
 The number of restarts has no bearing on this bound.
 
-\section{Choosing the lags and proving the tangent bound}
+\subsection{Choosing the lags and proving the tangent bound}
 
 The reverse estimate \eqref{eq:back} needs the sum of the thresholds over the
 lags to be large. The estimate \eqref{eq:fwd} permits only $O(n/u)$ in the
@@ -733,7 +669,21 @@ Apply the bounded result with margin $\varepsilon/2$.
 The choice of $U$ may be very large. This argument is intended for a fixed
 relative error and gives no useful estimate of the optimal exponent.
 
-\section{From tangents to all times}
+\subsection{From tangent bounds to all observation times}
+
+When the caps and tangency points agree across states, the
+linear parts of the tangent bounds cancel. We first pay an additive
+error over a bounded time interval, then show that a relative error
+could occur only on such an interval.
+
+\begin{corollary}\label{cor:cap}
+For $A\ge1$ and $\varepsilon>0$ there are $c>0$ and $n_0$ such that for
+$n\ge n_0$, $T\le An$,
+\[
+ \mu\left\{\exists\,m\le T,\ k\in\N:\
+  \sum_v\min\{k,N_v(m)\}>nM_k(m/n)+\varepsilon n\right\}\le e^{-cn}.
+\]
+\end{corollary}
 
 \begin{proof}[Proof of Corollary~\ref{cor:cap}]
 Apply Theorem~\ref{thm:tangent} with all $w_v=1$, tangency points $m/n$
@@ -742,6 +692,14 @@ by $m$ leaves the observed sum unchanged and can only decrease the comparison
 value. The union over $0\le m,k\le T$ costs at most $(An+1)^2$ and can be
 absorbed by decreasing the exponent.
 \end{proof}
+
+\begin{proposition}\label{prop:relative}
+For $\varepsilon>0$ there are $c>0$ and $n_0$ such that for $n\ge n_0$,
+\[
+ \mu\left\{\exists\,m,\ k\in\N:\
+  \sum_v\min\{k,N_v(m)\}>(1+\varepsilon)nM_k(m/n)\right\}\le e^{-cn}.
+\]
+\end{proposition}
 
 \begin{proof}[Proof of Proposition~\ref{prop:relative}]
 Write $x=m/n$. A violation requires $k\ge1$ and
@@ -763,16 +721,12 @@ $A=1+K(1+\varepsilon)/\varepsilon$ and additive margin
 $\varepsilon^2/(1+\varepsilon)$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:concavity}]
-For a fixed $m$ put $d_j=f(j+1)-f(j)$ for $j<m$ and $d_m=0$. Then
-\begin{equation}\label{eq:decomp}
- f(\min\{m,x\})=\sum_{j=0}^{m-1}(d_j-d_{j+1})\min\{j+1,x\}.
-\end{equation}
-Both sides vanish at zero and have the same first differences.
-All coefficients are nonnegative. On the event in Proposition~\ref{prop:relative}
-where every cap satisfies the desired bound, take this linear combination
-for each $m$ and $f$. As $N_v(m)\le m$, this gives \eqref{eq:intro}.
-\end{proof}
+\subsection{The range and the initial law}
+For the range, the reward is $f(x)=\min\{1,x\}$.
+\begin{theorem}[Range]\label{thm:aldous}
+For $\varepsilon>0$ there are $c>0$ and $n_0$ such that for $n\ge n_0$
+the probability \eqref{eq:aldous} under $\mu$ is at most $e^{-cn}$.
+\end{theorem}
 
 \begin{proof}[Proof of Theorem~\ref{thm:aldous}]
 Take $k=1$ in Proposition~\ref{prop:relative} and use
@@ -781,16 +735,46 @@ Take $k=1$ in Proposition~\ref{prop:relative} and use
 \]
 \end{proof}
 
+The next statements concern one walk without restarts.
+
+\begin{corollary}\label{cor:dominance}
+For each $\varepsilon>0$ there exist $c>0$ and $n_0$ such that if $n\ge n_0$
+and the initial law $\lambda$ satisfies $\lambda_v\le e^{cn}\pi_v$ for all $v$,
+then \eqref{eq:aldous} is at most $e^{-cn}$.
+\end{corollary}
+
 \begin{proof}[Proof of Corollary~\ref{cor:dominance}]
 Use Theorem~\ref{thm:aldous} with exponent $2c$. Changing the initial
 law multiplies the probability of each word of positive stationary mass by
 $\lambda_{X_0}/\pi_{X_0}\le e^{cn}$. Zero-mass words remain null.
 \end{proof}
 
+\begin{corollary}[Symmetric chains]\label{cor:symmetric}
+For each $\varepsilon>0$ and all sufficiently large $n$,
+\eqref{eq:aldous} is at most $e^{-c_\varepsilon n}$, $c_\varepsilon>0$, uniformly
+over symmetric stochastic matrices and all initial laws.
+\end{corollary}
+
 \begin{proof}[Proof of Corollary~\ref{cor:symmetric}]
 Use the uniform stationary law in Corollary~\ref{cor:dominance}. The initial
 likelihood ratio is at most $n$.
 \end{proof}
+
+Corollary~\ref{cor:symmetric} proves the main theorem. The
+likelihood ratio costs a factor of at most $n$ even if we choose
+the best single initial state.
+
+\section{Starting laws and independent restarts}\label{sec:starts}
+Theorem~\ref{thm:aldous} gives the stationary assertion of
+Theorem~\ref{ext:starts}, since the choice of restart times in
+the definition of $\mu$ was arbitrary. We prove the remaining
+assertions by comparing the mass of a starting state with its
+stationary mass.
+
+\begin{corollary}\label{cor:graph}
+The conclusion of Corollary~\ref{cor:symmetric} holds for simple random walk
+on any simple undirected graph, with holding at isolated vertices.
+\end{corollary}
 
 \begin{proof}[Proof of Corollary~\ref{cor:graph}]
 The stationary law proportional to $\max\{1,\deg v\}$ satisfies detailed
@@ -798,15 +782,17 @@ balance and has minimum mass at least $n^{-2}$.
 Apply Corollary~\ref{cor:dominance}.
 \end{proof}
 
-The same change of initial law applies to \eqref{eq:intro}. For prescribed
-starts $x_1,\ldots,x_l$ of independent walks, conditioning on the initial
-states costs a factor at most $\prod_{i=1}^l\pi_{x_i}^{-1}$, so all the
-exponential comparisons persist if $\sum_i\log(1/\pi_{x_i})=o(n)$.
+The comparison can fail when the starting state has exponentially
+small stationary mass. A walk with a strong bias along a path
+gives an example.
 
-\begin{proof}[Proof of Proposition~\ref{prop:iid}]
-Apply Theorem~\ref{thm:iidreward} with the uniform distribution and with the same
-reward $f_v(x)=\min\{1,x\}$ at each state.
-\end{proof}
+\begin{proposition}[Exceptional starts]\label{prop:rare}
+For $n\ge2$ and $\delta>0$ there exist a chain reversible with respect to a
+strictly positive probability vector and an initial law such that
+\[
+ \Pp\{ C_n>\tfrac54 n(1-e^{-1})\}\ge1-\delta .
+\]
+\end{proposition}
 
 \begin{proof}[Proof of Proposition~\ref{prop:rare}]
 On the path $\{0,\ldots,n-1\}$, step right with probability
@@ -818,7 +804,66 @@ by Bernoulli's inequality. Its range is $n$ and $\tfrac54(1-e^{-1})<1$.
 For a related example with fixed bias see \cite[Section~1.1]{Per}.
 \end{proof}
 
-\section{Entropy and the allocation problem}
+This proves Theorem~\ref{ext:starts}. For graphs, the polynomial
+cost $n^2$ in the change of measure is harmless. In the path
+example the ratio of the starting mass at zero to its stationary
+mass grows faster than any fixed exponential in $n$.
+
+\section{Rewards for repeated visits}\label{sec:rewards}
+We prove Theorem~\ref{ext:rewards} by decomposing a reward into
+payments for the first visit, the first two visits and so on.
+The event in Proposition~\ref{prop:relative} works for every such
+payment schedule.
+
+\begin{theorem}[Simultaneous concave rewards]\label{thm:concavity}
+For $\varepsilon>0$ and $n\ge n_0(\varepsilon)$, with $\mu$-probability at least
+$1-e^{-c_\varepsilon n}$, $c_\varepsilon>0$, inequality \eqref{eq:intro}
+holds simultaneously for all $m\in\N$ and all $f:\N\to\mathbb R$ such that $f(0)=0$
+and the increments $f(j+1)-f(j)$ are nonnegative and nonincreasing.
+\end{theorem}
+
+The expectation on the right of \eqref{eq:intro} is the finite sum
+$\sum_{j<m}(f(j+1)-f(j))(1-Q_{j+1}(m/n))$. Omitting the truncation at $m$
+gives a weaker bound with $\E f(Z_{m/n})$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:concavity}]
+For a fixed $m$ put $d_j=f(j+1)-f(j)$ for $j<m$ and $d_m=0$. Then
+\begin{equation}\label{eq:decomp}
+ f(\min\{m,x\})=\sum_{j=0}^{m-1}(d_j-d_{j+1})\min\{j+1,x\}.
+\end{equation}
+Both sides vanish at zero and have the same first differences.
+All coefficients are nonnegative. On the event in Proposition~\ref{prop:relative}
+where every cap satisfies the desired bound, take this linear combination
+for each $m$ and $f$. As $N_v(m)\le m$, this gives \eqref{eq:intro}.
+\end{proof}
+
+This proves Theorem~\ref{ext:rewards}. The change of initial law
+in Corollary~\ref{cor:dominance} applies to \eqref{eq:intro}. For prescribed
+starts $x_1,\ldots,x_l$ of independent walks, conditioning on the initial
+states costs a factor at most $\prod_{i=1}^l\pi_{x_i}^{-1}$, so all the
+exponential comparisons persist if $\sum_i\log(1/\pi_{x_i})=o(n)$.
+
+\section{Allocating visits across states}\label{sec:allocation}
+For Theorem~\ref{ext:allocation} the best reference means need not
+be equal. A change of probability law identifies the means to use
+if there were too many high-reward paths.
+
+\subsection{Comparison under a change of law}
+
+On the finite observation space let $\nu\ll\mu$ be a probability law
+with relative entropy $D(\nu\Vert\mu)=\sum_{\nu(\omega)>0}\nu(\omega)
+\log(\nu(\omega)/\mu(\omega))$. The tangent estimate can be centered
+at the local time means \emph{under the changed law}.
+
+\begin{theorem}[Entropy comparison]\label{thm:entropy}
+For $A\ge1$ and $\varepsilon>0$ there are $c>0$ and $n_0$ such that if $n\ge n_0$,
+$m\le An$ and $D(\nu\Vert\mu)\le cn$, then, writing $a_v=\E_\nu N_v(m)$,
+\[
+ \sum_v \big(\E_\nu \min\{k_v,N_v(m)\}-M_{k_v}(a_v)\big)_+
+ \le\varepsilon n
+\]
+for every choice of $k_v\in\N$.
+\end{theorem}
 
 \begin{proof}[Proof of Theorem~\ref{thm:entropy}]
 Let $t>0$ be the exponent in Theorem~\ref{thm:tangent} for margin
@@ -844,6 +889,32 @@ using the tangent estimate with these deterministic choices. We get
 \]
 \end{proof}
 
+\subsection{An upper bound for fixed rewards}
+
+Taking the positive part before summing prevents cancellation between states. It allows one to choose at each state
+the cap giving the largest excess. For a finite set $J$, choose $k_{vj}\in\N$,
+$w_{vj}\ge0$ with $\sum_jw_{vj}\le1$, and set
+\begin{equation}\label{eq:mixture}
+ f_v(x)=\sum_j w_{vj}\min\{k_{vj},x\},\qquad
+ B_v(s)=\E f_v(Z_s)=\sum_j w_{vj}M_{k_{vj}}(s).
+\end{equation}
+On the possible counts $0,\ldots,m$ this includes every nondecreasing concave
+sequence starting at zero with $f_v(1)\le1$, by keeping it constant after $m$.
+Let
+\[
+ Y=\sum_v f_v(N_v(m)),\qquad
+ B(m)=\max_{\substack{a_v\ge0\\ \sum_v a_v=m}}\sum_v B_v(a_v).
+\]
+The maximum exists by continuity on a compact simplex.
+
+\begin{theorem}[Optimal allocation]\label{thm:reward}
+For $A\ge1$ and $\varepsilon>0$ there are $c>0$ and $n_0$ such that for
+$n\ge n_0$ and $m\le An$, for any fixed family \eqref{eq:mixture},
+\[
+                  \mu\{Y>B(m)+\varepsilon n\}\le e^{-cn}.
+\]
+\end{theorem}
+
 \begin{proof}[Proof of Theorem~\ref{thm:reward}]
 Use the constants of Theorem~\ref{thm:entropy}. If the event in question has
 probability greater than $e^{-cn}$, condition $\mu$ on it to obtain a law $\nu$
@@ -855,6 +926,16 @@ Choosing such a cap for each state gives
 $\E_\nu Y\le\sum_v B_v(a_v)+\varepsilon n\le B(m)+\varepsilon n$,
 a contradiction. An empty mixture has zero reward.
 \end{proof}
+
+\subsection{Attaining the bound by independent sampling}
+
+\begin{theorem}[Independent sampling]\label{thm:iidreward}
+For $m\ge1$ independent observations with common law $\pi$ and any family
+\eqref{eq:mixture}, for every $x\ge0$,
+\[
+           \Pp\left\{Y\le\sum_v B_v(m\pi_v)-x\right\}\le e^{-x^2/(2m)} .
+\]
+\end{theorem}
 
 \begin{proof}[Proof of Theorem~\ref{thm:iidreward}]
 For a state $v$ and cap $k$ let $p=\pi_v$, $y=\one_{\{X_i=v\}}$,
@@ -880,7 +961,38 @@ bounds the conditional mean of $e^{tD}$ by $\cosh t\le e^{t^2/2}$.
 Iterate and apply Markov's inequality at $t=x/m$.
 \end{proof}
 
+In particular, for any maximizing allocation $a$ take $\pi_v=a_v/m$ and let each
+row of $P$ equal $\pi$. This kernel is reversible and every schedule gives independent
+samples. Thus for $1\le m\le An$, this choice attains $B(m)$ to within any fixed
+positive multiple of $n$, with exponentially high probability. For example, if a first
+visit to $v$ pays $w_v\in[0,1]$ and later visits pay zero, the minimum feasible total
+weight of unseen states, to this precision, is
+\[
+          \min_{\substack{a_v\ge0\\ \sum_v a_v=m}}\sum_v w_ve^{-a_v}.
+\]
+
+This proves Theorem~\ref{ext:allocation}. In particular we can
+quantify how closely uniform sampling approaches the range bound.
+
+\begin{proposition}[Sharpness]\label{prop:iid}
+For $m\ge1$ independent uniform observations from $V$ and $x\ge0$,
+\[
+ \Pp\{C_m\le n(1-e^{-m/n})-x\}\le e^{-x^2/(2m)} .
+\]
+\end{proposition}
+
+\begin{proof}[Proof of Proposition~\ref{prop:iid}]
+Apply Theorem~\ref{thm:iidreward} with the uniform distribution and with the same
+reward $f_v(x)=\min\{1,x\}$ at each state.
+\end{proof}
+
 \section{Fast coverage and its extremizers}\label{sec:fast}
+
+To prove Theorem~\ref{ext:cycle}, we first give a bound for visiting
+a prescribed set of states. We then identify every case of equality
+for full coverage.
+
+\subsection{The forward and backward estimates}
 
 Here we work with a single stationary reversible walk, without restarts.
 Write $R_m=\{X_0,\ldots,X_{m-1}\}$. When $m$ is close to the size of a set
@@ -934,7 +1046,8 @@ For $r\le s\le\min\{m,n\}$, summing over the $r$-subsets of $V$ gives
  \le \E\binom{C_m}{r}x^{m-r}
  \le \binom{n}{r}\left(\frac{1+x}{2}\right)^{m-2}.
 \]
-Full coverage gives the following sharp estimate.
+
+\subsection{Full coverage and the cycle}
 
 \begin{corollary}\label{cor:fastest}
 For $n\ge2$ we have $\Pp(C_n=n)\le 2^{2-n}$.
@@ -967,9 +1080,11 @@ of conditional probability $2^{1-n}$. Theorem~\ref{thm:target} with $m=n$,
 $B=V$ and $x=0$ gives the upper bound.
 \end{proof}
 
-At $n=2$ the alternating walk attains equality. For larger $n$ the following
-estimate quantifies the loss when a typical transition fails to have
-probability $1/2$ in reverse.
+At $n=2$ the alternating walk attains equality.
+
+\subsection{Stability and equality}
+For larger $n$ the next estimate quantifies the loss when a typical
+transition fails to have probability $1/2$ in reverse.
 
 \begin{theorem}[Stability]\label{thm:stable}
 Suppose $n\ge3$. Put $p=P(X_1,X_0)$ and
@@ -1023,6 +1138,9 @@ In fact if the probability of full coverage is at least $(1-\delta)2^{2-n}$
 for $0\le\delta\le1$, then the loop probability plus
 $\E[(2p-1)^2\one_{\{X_0\ne X_1\}}]$ is at most $2\delta$.
 
+Corollary~\ref{cor:fastest}, Proposition~\ref{prop:cycle}
+and Corollary~\ref{cor:rigidity} prove Theorem~\ref{ext:cycle}.
+
 \subsection{The exponent near the minimum time}
 For $n\ge3$ and $n\le m<2n-2$, take $x=(m-n)/(n-2)$ in
 \eqref{eq:target} with $B=V$. Writing
@@ -1038,29 +1156,56 @@ stationary reversible chains and for simple graphs with arbitrary starts.
 The cycle supplies the lower bound in each case. This gives the endpoint
 rate in \cite[Question~1.8]{DK}.
 
-\section{Conclusion}\label{sec:conclusion}
+\section{Discussion}\label{sec:discussion}
 
-Aldous's upper profile holds simultaneously at all times.
-Independent uniform sampling attains it to first order at linear
-times. For full coverage in the minimum time, simple random walk
-on the cycle is the unique maximizer among stationary reversible
-walks on $n\ge3$ states. Its covering probability is $2^{2-n}$,
-the probability of continuing in the direction of the first step
-on every remaining transition.
+On a linear time scale, independent uniform draws attain the
+largest typical fraction of states allowed by the main theorem.
+A different rule is best for the rare event of seeing every state
+in the minimum possible time. The cycle is the unique stationary
+reversible maximizer in that problem.
 
-\subsection{Further questions}
+\subsection{Open questions}
 
-What is the optimal exponent in \cite[Question~1.8]{DK} when
-$m=\lfloor an\rfloor$ for fixed $a>1$? For which values of $a$,
-if any, does the complete graph attain it? For partial coverage,
-one can ask how the best exponential bound depends on a margin
-$\varepsilon$ that tends to zero with $n$. The fixed-margin proof
-chooses the prediction lags using $\varepsilon$.
+Among simple random walks on connected $n$-vertex graphs with
+an arbitrary start, what is the best exponential rate of full
+coverage in $\lfloor an\rfloor$ observations for fixed $a>1$?
+This asks for the sharp exponent in~\cite[Question~1.8]{DK}.
+For which $a$, if any, does the complete graph attain it?
+Does allowing all stationary reversible chains improve that rate?
+
+For partial coverage, how fast may the margin $\varepsilon$
+tend to zero before a symmetric walk can beat the reference curve
+with nonvanishing probability?
+
+\subsection{Directions for further work}
+
+Theorem~\ref{thm:target} gives an explicit bound
+when $n\le m<2n-2$. To test its sharpness one can compare the
+cost of revisiting a state on the cycle with that under uniform
+sampling. The stability estimate of Theorem~\ref{thm:stable}
+suggests keeping the transition probabilities at several early
+steps in the forward and backward products when repeats are allowed.
+
+For a shrinking margin, the present bounds lose information
+in the choice of prediction lags and the count of possible
+prediction totals. A quantitative estimate that uses the
+distribution of the large entries of $P^u$, instead of a single
+cutoff at each lag $u$, could reduce both losses.
+
+\subsection{AI use}
+
+Generative AI was used extensively for literature searches,
+mathematical arguments, writing, Lean proofs and tests.
+It helped develop the time reversal and Poisson comparison
+arguments. Automated checks included exact calculations on
+finite paths.
+Kernel checks apply to the formal statements under their stated
+hypotheses. No human verification is claimed.
 
 \subsection{Lean formalization}
 
 The Lean~4 library \texttt{RangeTail}~\cite{leanRangeTail} proves the
-numbered statements on finite probability spaces. The declaration
+numbered results of the proof sections on finite probability spaces. The declaration
 \texttt{wordWalk} derives the transition law from product weights on
 finite words. The declarations \texttt{aldous} and
 \texttt{symmetricRange} give the range bounds on an arbitrary
@@ -1077,16 +1222,6 @@ cycle and the asymptotic rate calculation are deductions in the text.
 The source archive includes the Lean proofs and a guide matching
 them to the paper. The file \texttt{anc/README.md} gives the build
 and verification commands.
-
-\subsection{AI use}
-
-Generative AI was used extensively for literature searches,
-mathematical arguments, writing, Lean proofs and tests.
-It helped develop the time reversal and Poisson comparison
-arguments. Automated checks included exact calculations on
-finite paths.
-Kernel checks apply to the formal statements under their stated
-hypotheses. No human verification is claimed.
 
 \begin{thebibliography}{99}
 \raggedright

@@ -9,8 +9,11 @@
 \setlength{\emergencystretch}{1.5em}
 \allowdisplaybreaks[1]
 \raggedbottom
+\setcounter{secnumdepth}{3}
 
 \newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -72,67 +75,132 @@ is assigned length zero.
 
 \subsection{The question}
 
-Start with $n$ isolated labeled vertices. Choose uniformly among
-missing edges whose endpoints both have degree below $d$, add the
-chosen edge, and repeat until no eligible edge remains. Write $G_n$
-for the terminal graph of this \emph{random $d$-process}, $\Rn$ for
-the event that $G_n$ is $d$-regular, and $\D$ for disconnection.
-A vertex of degree less than $d$ is \emph{active}. All graphs are
-simple, $d$ is fixed and logarithms are natural. Limits conditional
-on $\Rn$ are taken along $dn$ even.
+Imagine arranging introductions at a meeting. Everyone can meet
+up to three people. At each step choose uniformly among pairs who
+have not met and who both have room for another meeting. Stop
+when no such pair remains.
 
-How likely is a disconnected graph if the process finishes cubic?
-Ruci\'nski and Wormald \cite{connected} predicted the following
-asymptotic, recorded as Conjecture~6.1 in Wormald's 1999 survey
-\cite{survey}. For $d=3$ and even $n$ they proposed
-\[
- p_n=\PP(\D\mid\Rn)\sim c n^{-2},\qquad c\approx0.25.
-\]
-This is the correct power of $n$ for a uniform cubic graph. The
-simulations in \cite[pp.~68--69]{connected}
-gave nearly a straight line of slope $2$ on plotting $-\log p_n$
-against $\log n$ for orders from $20$ to $80$.
+Even if everyone meets three people, the group can split into
+separate circles. Four people might each meet the other three
+and nobody else. How often does the group split so that some
+people cannot reach one another by any chain of introductions?
 
-\subsection{Main results}
+Represent the $n$ people by labeled vertices and each meeting by
+an edge. A graph in which every vertex has three neighbors is
+\emph{cubic}. For even $n$ let $p_n$ be the chance of disconnection
+given a cubic finish. Ruci\'nski and Wormald~\cite{connected}
+predicted $p_n\sim c n^{-2}$ for $c\approx0.25$. Wormald recorded
+this as Conjecture~6.1 in his 1999 survey~\cite{survey}.
 
-We disprove Conjecture~6.1. Four vertices can remain untouched
-until the rest of the graph is nearly full, then form a clique
-in the final steps.
+Thus doubling the group size should eventually cut the probability
+by a factor close to four. This is the right power of $n$ for a
+uniformly sampled cubic graph. Simulations of the sequential rule
+for $20$ to $80$ people supported it~\cite[pp.~68--69]{connected}.
+
+\subsection{The answer}
+
+We disprove Conjecture~6.1. The chance that four vertices stay
+untouched until all other vertices have filled their places is
+already too large for the prediction.
 
 \begin{mainanswer}
-For the cubic process along even orders,
+For some constant $b>0$ and all sufficiently large even $n$, the
+probability of a cubic finish is positive and
 \[
- p_n\sim\frac{C_3}{(\log n)^8},\qquad
- 74.310320052973<C_3<74.310320052978.
+ p_n\ge\frac{b}{(\log n)^8}.
+ \qquad\text{In particular,}\qquad n^2p_n\longrightarrow\infty .
 \]
-Given a disconnected cubic finish, the graph consists of a $K_4$
-and a connected remainder with probability tending to one.
 \end{mainanswer}
 
-In particular $n^2p_n\to\infty$. Section~\ref{sec:finite}
-proves this divergence directly. The asymptotic formula follows
-from Theorem~\ref{main:disconnection} and the bounds on $C_3$
-from Proposition~\ref{prop:cubic-constant}.
-For every fixed $d\ge3$ the conditional probability has order
-$(\log n)^{1-d^2}$, and the clique has $d+1$ vertices.
+The conjecture would make $n^2p_n$ approach a number near $0.25$.
+But $n^2$ grows faster than $(\log n)^8$, so the lower bound
+forces $n^2p_n$ to grow without limit. This rules out every
+constant in the proposed inverse-square law. Theorem~\ref{ext:law}
+gives the actual rate of decay.
 
-The logarithmic formula has local slope $8/\log n$ on the
-plot above, equal to $2$ at $n=\ee^4\approx54.6$. The levels are
-quite different at these orders. At $n=50$ the leading term gives
-about $0.00135$, whereas the reported estimate is $0.000086122$.
+\subsection{Extensions}
 
-The law of the edge order gives a more detailed prediction.
-Given a disconnected cubic finish, the shortest final segment
-containing all edges of a clique component has median length
-nine for all sufficiently large even orders. Its mean diverges
-even if we assign length zero when the clique is absent
-(Corollary~\ref{cor:span}).
+The lower bound uses just one way for the graph to split.
+To count all ways, allow a fixed degree limit $d\ge3$ and call
+a finish \emph{regular} when every vertex has degree $d$.
+When conditioning on regularity we take $n$ with $dn$ even.
+Write $K_s$ for the complete graph on $s$ vertices, in which
+every pair is joined. Logarithms are natural.
+
+\begin{extension}[A prescribed group, Section~\ref{sec:prescribed}]\label{ext:shape}
+Fix a $d$-regular graph $F$ on $k$ specified vertices. The
+probability of a regular finish in which these vertices induce
+exactly $F$ and have no links to the rest is asymptotic to
+\[
+ b_F\big[n(\log n)^{d-1}\big]^{-k}
+\]
+for a computable constant $b_F>0$.
+\end{extension}
+
+This lets us compare the shapes of rare isolated groups. For
+example, given a cubic finish with a component of size six, the
+probability of a triangular prism component tends to about
+$0.8703$. The only other possible shape on six vertices has
+two groups of three with all nine links between them.
+
+The smallest isolated regular group has $d+1$ people, all of
+whom must meet one another. Summing over the possible locations
+of such a group accounts for almost all disconnections among
+regular finishes.
+
+\begin{extension}[Disconnection and the typical split, Section~\ref{sec:law}]\label{ext:law}
+For each fixed $d\ge3$, with $C_d=b_{K_{d+1}}/(d+1)!$,
+\[
+ \PP(\text{disconnected}\mid\text{regular})
+       \sim\frac{C_d}{(\log n)^{d^2-1}} .
+\]
+Given disconnection and regularity, the graph consists of a
+$K_{d+1}$ and a connected remainder with probability tending to one.
+Without conditioning on regularity, the probability of disconnection
+for $d=3$ and even $n$ is asymptotic to $6/(\log n)^4$.
+\end{extension}
+
+In the cubic case $p_{2n}/p_n$ tends to one, far from the
+predicted $1/4$. Almost every disconnected cubic finish has a
+group of four as in the meeting example. Without the regularity
+condition, the small group usually has just two people for even
+$n$. Theorem~\ref{main:disconnection} gives the law for every
+fixed $d\ge3$ and both parities.
+
+\begin{extension}[Reconstructing the edge order, Section~\ref{sec:order}]\label{ext:order}
+Given disconnection and regularity, the law of the entire ordered
+edge list is within $o(1)$ in total variation of the following
+experiment. Choose $d+1$ vertices uniformly, run the ordinary
+process on the remaining vertices and insert the clique edges
+according to an independent schedule with law $\mu_{K_{d+1}}$
+defined in Section~\ref{sec:schedules}.
+\end{extension}
+
+No test of the recorded order can distinguish the two experiments
+with a probability difference bounded away from zero. In particular,
+the run on the remaining vertices needs no conditioning.
+
+\begin{extension}[The cubic constant and the last edges, Section~\ref{sec:cubic}]\label{ext:median}
+The constant in Theorem~\ref{ext:law} satisfies
+$74.310320052973<C_3<74.310320052978$.
+Given a disconnected cubic finish, count backwards from the end
+until all six edges of some $K_4$ component have appeared. Assign
+zero if there is no such component. For all sufficiently large even
+$n$ the unique median of this count is nine, while its mean tends
+to infinity.
+\end{extension}
+
+In more than half of these runs, the last nine edges contain the
+whole clique. Looking only at the last eight misses it more than
+half the time. A small probability that its first edge came much
+earlier makes the average grow.
 
 \subsection{Prior work}
 
 Ruci\'nski and Wormald \cite{orig,connected} proved that for
 $d\ge3$ the terminal graph is connected with high probability
-and that $\PP(\Rn)\to1$ along $dn$ even. In
+and that the probability of a regular finish tends to one
+along $dn$ even. In
 \cite[Section~2]{connected} they indexed a prescribed $K_4$ by its
 edge order and its insertion times, obtaining an upper bound
 sufficient to exclude such a component with high probability.
@@ -155,6 +223,15 @@ that rules out the inverse-square prediction. Section~\ref{sec:counts}
 gives the deduction, including the passage to a fixed number
 of remaining steps.
 
+The simulations in~\cite{connected} plotted $-\log p_n$
+against $\log n$.
+The leading term in Theorem~\ref{ext:law} has slope $8/\log n$
+on this plot, equal to $2$ at $n=\ee^4\approx54.6$. This helps
+explain why a short range can suggest the inverse-square power.
+It does not give a reliable numerical approximation at these
+sizes. At $n=50$ the leading term gives about $0.00135$, whereas
+the reported estimate is $0.000086122$.
+
 Other comparisons probe different aspects of the process. The
 local limit of R\'ath, Sz\H oke and Warnke \cite{local} describes
 typical neighborhoods. Molloy, Surya and Warnke \cite{msw}
@@ -167,260 +244,40 @@ so the different rates alone cannot decide contiguity.
 
 \subsection{Proof strategy}
 
-Put $D=d-1$ and $Z_n=n(\log n)^D$.
-A specified set of $k$ untouched vertices competes for partners
-with the active vertices of its exterior. If $A$ exterior vertices
-are active and $F$ exterior pairs are eligible, the probability
-of another exterior edge is $F/(F+kA+\binom k2)$. The sum of the
-ratios $A/F$, with a small quadratic correction, measures how
-much opportunity the set has had to receive an edge.
+The main proof reserves a specified set of vertices by requiring
+each new edge to avoid it. We bound the probability of finishing
+the rest of the graph under this restriction. When four vertices
+are left untouched in the cubic case, the remaining edges must
+join them into a clique. At the moment when the rest is full,
+the untouched vertices identify the reserved set, so we can add
+the probabilities over all its possible locations.
 
-Suppose $d(n-k)$ is even and $k$ is fixed. When the exterior
-is $M=\lfloor\log\log(n-k)\rfloor$ edges short of regularity,
-typically its remaining work is to match $2M$ vertices. The chance of leaving the prescribed set
-untouched
-until then is about $(2D!\,M/Z_n)^k$ along a typical exterior
-history. A finite recurrence gives a further factor of order
-$M^{-k}$ for success from that point. The powers of $M$ cancel.
+To get the leading constant, we must allow edges inside the group
+before the rest of the graph fills up. Section~\ref{sec:prescribed}
+proves Theorem~\ref{ext:shape} by tracking the opportunities for
+an edge to leave the group and solving a recurrence for the last
+steps. Section~\ref{sec:law} bounds the probability of larger
+splits and derives the asymptotic in Theorem~\ref{ext:law}.
+Keeping the edge labels and times in the recurrence gives
+Theorem~\ref{ext:order} in Section~\ref{sec:order}. A backward
+calculation in Section~\ref{sec:cubic} bounds $C_3$ and determines
+the median in Theorem~\ref{ext:median}.
 
-The difficulty is that conditioning on an empty cut favors exterior
-histories with unusually little exposure. An exceptional probability
-of $o(1)$ can swamp the desired probability of order $Z_n^{-k}$.
-Section~\ref{sec:exposure} bounds the lower tail of exposure by a
-product supermartingale. Section~\ref{sec:small} combines this
-bound with the cost of avoiding crossings, including histories with
-early internal edges. Section~\ref{sec:large} treats large cuts by
-permuting blocks of endpoints. Sections~\ref{sec:terminal}
-and~\ref{sec:assembly} derive the recurrence and the leading terms.
-Retaining the edge labels and times in the recurrence gives the
-conditional history law in Section~\ref{sec:order}. A backwards
-calculation in Section~\ref{sec:cubic} bounds the cubic constant.
+\section{Proof of the main theorem}\label{sec:proof}
 
-\section{Results and notation}\label{sec:statements}
-
-\subsection{Disconnection with and without regularity}
-The smallest possible component has order $d+1$ on a regular
-finish. Without conditioning, a single vertex or a single edge
-can form an entire component, depending on parity.
-
-\begin{theorem}\label{main:disconnection}
-For $d\ge3$ put $s=d+1$, $D=d-1$. The constants $L_F$ of
-Theorem~\ref{main:components} give
-$C_d=[2D!]^s L_{K_s}/s!>(D!)^s$. Along $dn$ even,
-\begin{equation}\label{eq:conditional}
- \PP(\D\mid\Rn)\sim C_d(\log n)^{-sD}.
-\end{equation}
-Given $\D\cap\Rn$, with probability tending to one $G_n$ consists of
-$K_s$ and a connected remainder. Without conditioning, put $a=1$ when
-$d(n-1)$ is even and $a=2$ otherwise. Then
-\begin{equation}\label{eq:unconditional}
- \PP(\D)\sim \frac{(2a-1)!!}{a!}
-           \left(\frac{D!}{(\log n)^D}\right)^a .
-\end{equation}
-Given $\D$, with probability tending to one $G_n$ consists of
-$K_a$ and a connected $d$-regular remainder.
-\end{theorem}
-
-Conditioning matters. Without it, the cubic probability is
-asymptotic to $6/(\log n)^4$ for even $n$, typically due to an
-isolated edge. A triangle beside a cubic remainder, suggested in
-\cite[p.~68]{connected}, is impossible at even orders by parity.
-For odd $n$ the leading term is $2/(\log n)^2$, due to an isolated
-vertex. The isolated-vertex probability follows from the sharp
-analysis of saturation in \cite[Theorem~1.2, Claim~7.1 and (7.3),
-preprint]{sharp}. The cut estimates below show that disconnection
-without an isolated vertex has smaller order in this case.
-
-The order of the accepted edges carries further information. Given
-a disconnected cubic finish, the limiting probability that the
-\emph{last six edges} form a $K_4$ is $16/C_3$, about $0.2153$.
-The chance that some $K_4$ component is made entirely in the final
-nine steps tends to about $0.5375$, up from about $0.4636$ for
-eight steps. Theorems~\ref{main:history} and~\ref{main:reconstruct}
-describe the whole edge order. Corollaries~\ref{cor:timing}
-and~\ref{cor:median} give these probabilities. Corollary~\ref{cor:span}
-locates the median and shows that the mean diverges.
-
-\subsection{Components of prescribed shape}\label{sec:shapes}
-For a fixed labeled graph $F$ on a prescribed $k$-set, let $[F]$
-mean that the induced graph is $F$ and there are no edges from the
-set to its complement. For a nonnegative
-integer $r$ write $\fall xr=x(x-1)\cdots(x-r+1)$, with $\fall x0=1$.
-
-\begin{theorem}\label{main:components}
-Let $d\ge3$. For every fixed $d$-regular graph $F$ of order $k\ge1$,
-possibly disconnected, there is a finite $L_F>0$ such that for $dn$ even
-\begin{equation}\label{eq:prescribed}
- \PP([F]\cap\Rn)\sim [2D!]^k L_F Z_n^{-k}.
-\end{equation}
-Here $L_F$ is the limit of $j^kP_{E(F)}(j)$ for the terminal
-recurrence \eqref{eq:rec}.
-\end{theorem}
-
-Section~\ref{sec:terminal} gives shrinking rational intervals for
-$L_F$. Take a fixed finite list of pairwise nonisomorphic
-connected $d$-regular graphs $F_i$. Let $X_i$ count the components
-of $G_n$ isomorphic to $F_i$.
-
-\begin{corollary}\label{cor:mixed}
-For $d\ge3$ and fixed nonnegative integer multiplicities $r_i$, let
-$F$ be the disjoint union of $r_i$ copies of each $F_i$, of total
-order $k>0$. Then, along $dn$ even,
-\begin{equation}\label{eq:mixed}
- \E\left[\prod_i \fall{X_i}{r_i}\,\middle|\,\Rn\right]
- \sim \frac{[2D!]^k L_F}{\prod_i |\Aut F_i|^{r_i}}(\log n)^{-kD}.
-\end{equation}
-\end{corollary}
-
-When every $r_i=0$ the product in \eqref{eq:mixed} is identically
-one, so its conditional mean is one whenever $\PP(\Rn)>0$.
-
-Small nonregular components have a different parity constraint.
-Every terminal component of order $k\le d$ must be complete with
-a regular exterior, since all vertices of that component are
-active and every pair of active vertices is adjacent. In particular
-$d(n-k)$ must be even.
-
-\begin{proposition}\label{prop:tiny}
-For $d\ge3$, $1\le k\le d$ and $d(n-k)$ even, a prescribed
-$k$-set satisfies
-\begin{equation}\label{eq:tiny}
- \PP([K_k])\sim (2k-1)!!\,(D!)^k Z_n^{-k}.
-\end{equation}
-\end{proposition}
-
-The constants in \eqref{eq:mixed} need not factor over components.
-For cubic graphs, writing $X$ for the number of $K_4$ components,
+We use the same rule for every integer degree limit $d\ge1$.
+Start with a simple graph on $n$ labeled vertices and no edges.
+At each step choose uniformly among missing edges with both
+endpoints of degree less than $d$. Such vertices are called
+\emph{active}. Write $G_n$ for the graph when no eligible edge
+remains, $\Rn$ for a $d$-regular finish and $\D$ for disconnection.
+Thus $p_n=\PP(\D\mid\Rn)$ when $d=3$. Put
 \[
- 0.01826307<
- \lim_{n\to\infty}\frac{\E[\fall X2\mid\Rn]}{\E[X\mid\Rn]^2}
- <0.01826309.
+ D=d-1,\qquad Z_n=n(\log n)^D .
 \]
-Conditional on regularity and the presence of a component of order
-six, the probability of a triangular prism tends to a number in
-$(0.87027675,0.87027677)$. A more general description uses the
-entire graph outside the largest component.
-
-\subsection{The vertices outside the largest component}
-Let $J_n$ be the number of vertices outside a largest component.
-On $J_n=k<n/2$ this component is unique. Give the remaining
-vertices a uniform independent labeling by $1,\ldots,k$ and
-denote their graph by $Y_n$. Write $\mathcal F_{d,k}$ for the
-set of all simple $d$-regular graphs with these labels, and put
-\[
- A_F=\frac{[2D!]^k L_F}{k!},\qquad
- A_{d,k}=\sum_{F\in\mathcal F_{d,k}} A_F.
-\]
-
-\begin{theorem}\label{main:outside}
-Let $d\ge3$ and $k\ge1$ be fixed. For $n\ge4k$ and
-$\PP(\Rn)>0$, the probabilities of the labeled outcomes sum
-to $\PP(J_n=k\mid\Rn)$. Along $dn$ even,
-\begin{align*}
- (\log n)^{kD}\,\PP(J_n=k,\ Y_n=F\mid\Rn)&\longrightarrow A_F
-                   &&(F\in\mathcal F_{d,k}),\\
- (\log n)^{kD}\,\PP(J_n=k\mid\Rn)&\longrightarrow A_{d,k},\\
- (\log n)^{kD}\,\PP(J_n\ge k\mid\Rn)&\longrightarrow A_{d,k}.
-\end{align*}
-\end{theorem}
-
-When $\mathcal F_{d,k}$ is empty the tail is
-$o((\log n)^{-kD})$. Otherwise the constants give the entire
-limiting distribution under tail conditioning.
-
-\begin{corollary}\label{cor:conditional}
-Fix $d\ge3$ and $k\ge1$ with $\mathcal F_{d,k}\ne\varnothing$.
-Along $dn$ even, the event $\Rn\cap\{J_n\ge k\}$ has positive
-probability for all sufficiently large $n$. Given this event,
-$J_n=k$ with probability tending to one and
-\[
- \PP(J_n=k,\ Y_n=F\mid\Rn,\ J_n\ge k)
- \longrightarrow \frac{L_F}{\sum_{H\in\mathcal F_{d,k}}L_H}
- \qquad(F\in\mathcal F_{d,k}).
-\]
-\end{corollary}
-\begin{proof}
-There are arbitrarily large admissible orders, since every even
-$n$ qualifies. Use Corollary~\ref{cor:saturation} for positivity
-of $\PP(\Rn)$ and divide the limits in Theorem~\ref{main:outside}
-by the last one, whose constant is strictly positive.
-\end{proof}
-
-\subsection{Conditional edge order}\label{sec:schedules}
-Keep the chronological list of accepted edges. On
-$\mathcal A_F=[F]\cap\Rn$ each edge lies either inside the
-prescribed set or in its exterior of order $m=n-k$. Let $W$ be
-the exterior list. For each internal edge $p$, let its \emph{rank}
-$j$ be the number of exterior edges strictly after it. The internal
-\emph{schedule} $\Sigma$ is the list of pairs $(j,p)$ in order of
-acceptance. In an admissible schedule each edge of $F$ appears
-once, with nonincreasing nonnegative integer ranks. The first
-rank $B$ is the largest. For instance, ranks $3,3,1$ on successive
-internal edges mean that the first two occur consecutively, then
-two exterior edges occur before the third internal one.
-
-Write $\nu_m$ for the law of the accepted edge list of an ordinary
-$d$-process on the exterior, with no conditioning on its finish.
-For $E=E(F)$, put
-\[
- R=2^k L_F,\quad R_0(j,k)=\prod_{l=1}^k(2j+l),\quad
- G(j)=R_0(j,k)P_E(j).
-\]
-Here $P_E(j)$ is the probability of realizing $F$ starting with
-the entire set untouched and $2j$ pairwise nonadjacent exterior
-vertices each needing one more edge, all other exterior vertices
-being saturated. Write $P_E(j;g)$ for the expectation of $g$ of
-the schedule times the indicator of success in this experiment.
-Section~\ref{sec:order} defines it by recurrence and proves that
-the masses
-\[
- \mu_F(\sigma)=\frac{R_0(b,k)}{R}\,P_E(b;\one_{\{\sigma\}}),
- \qquad b=B(\sigma),
-\]
-give a probability law on admissible schedules. Fix labelings
-of the prescribed vertices and their complement throughout.
-
-\begin{theorem}\label{main:history}
-Let $d\ge3$ and let $F$ be a fixed labeled $d$-regular graph of
-order $k\ge1$. As $m\to\infty$ along $dm$ even, $\mathcal A_F$
-has positive probability eventually and
-\[
- d_{\rm TV}\bigl(\mathcal L((\Sigma,W)\mid\mathcal A_F),
-                       \mu_F\otimes\nu_m\bigr)\longrightarrow0 .
-\]
-\end{theorem}
-
-In this statement total variation tests the entire exterior list,
-whose length grows with $m$. Equivalently the difference of
-expectations tends to zero for every sequence of $[0,1]$-valued
-tests, which may depend on $m$. Indeed, for each $m$ the indicator
-of the points where one mass exceeds the other attains the supremum.
-
-\begin{theorem}\label{main:reconstruct}
-Fix $d\ge3$, $s=d+1$ and $n=m+s$. Along $dm$ even, the event
-$\D\cap\Rn$ has positive probability eventually. The conditional
-law of the full accepted edge list given this event has total
-variation distance $o(1)$ from the following experiment.
-\begin{enumerate}
-\item Choose a uniform $s$-set and use fixed labelings of this set
-and its complement.
-\item Draw a schedule from $\mu_{K_s}$ on the set and independently
-draw a list from $\nu_m$ on its complement.
-\item Insert each clique edge with the indicated number of exterior
-edges after it. Preserve schedule order at ties and place ranks
-exceeding the exterior length before the entire exterior list.
-\end{enumerate}
-\end{theorem}
-
-Thus the ordinary exterior run can be used even though the
-conditioning event forces a regular exterior whenever exactly
-one separated clique is present. The limiting first rank has a
-tail proportional to $1/j$ (Proposition~\ref{prop:rank}). For a
-prescribed isolated regular graph the rank stays bounded in
-probability while its conditional expectation tends to infinity
-(Corollary~\ref{cor:mean}).
-
-\section{An elementary disproof}\label{sec:finite}
+For a specified set of $k$ vertices we seek a probability at
+least a constant times $Z_n^{-k}$ of keeping them untouched
+until all other vertices have degree $d$.
 
 \subsection{Completing a partial graph}
 Here $d\ge1$ suffices. Write $r_v=d-\deg(v)$ for the residual
@@ -524,6 +381,8 @@ Initially $i=d|U|/2$. Take $B=1+\log i$. Then $M_i\ge\ee^{-2H}$
 and $L=|U|B^{d-1}\le 3^{d-1}Z_n$ for all large $n$.
 \end{proof}
 
+\subsection{From one reserved set to disconnection}
+
 \begin{corollary}\label{cor:fixed}
 For $dn$ even and any prescribed $d$-regular $F$ of fixed order $k$,
 the probability of finishing regular with all edges of $F$ present
@@ -569,6 +428,9 @@ Use Proposition~\ref{thm:lower} and $(\log n)^8\le8!\,n$ from the
 exponential series.
 \end{proof}
 
+For $d=3$, Proposition~\ref{thm:lower} and
+Corollary~\ref{cor:wormald} prove the main theorem.
+
 \subsection{A lower bound from degree counts}\label{sec:counts}
 
 The degree counts of Ruci\'nski and Wormald give a second proof
@@ -598,7 +460,89 @@ A related
 completion switching occurs in \cite[Appendix~A.3, proof of
 Lemma~22]{msw}.
 
-\section{A discrete exposure variable}\label{sec:exposure}
+\section{The probability of a prescribed group}\label{sec:prescribed}
+From here on $d\ge3$ is fixed unless stated otherwise. To prove
+Theorem~\ref{ext:shape}, we first estimate the chance of avoiding
+the group. We then account for all the orders in which a prescribed
+internal graph can form.
+
+\subsection{Components of prescribed shape}\label{sec:shapes}
+For a fixed labeled graph $F$ on a prescribed $k$-set, let $[F]$
+mean that the induced graph is $F$ and there are no edges from the
+set to its complement. For a nonnegative
+integer $r$ write $\fall xr=x(x-1)\cdots(x-r+1)$, with $\fall x0=1$.
+
+\begin{theorem}\label{main:components}
+Let $d\ge3$. For every fixed $d$-regular graph $F$ of order $k\ge1$,
+possibly disconnected, there is a finite $L_F>0$ such that for $dn$ even
+\begin{equation}\label{eq:prescribed}
+ \PP([F]\cap\Rn)\sim [2D!]^k L_F Z_n^{-k}.
+\end{equation}
+Here $L_F$ is the limit of $j^kP_{E(F)}(j)$ for the terminal
+recurrence \eqref{eq:rec}.
+\end{theorem}
+
+Section~\ref{sec:terminal} gives shrinking rational intervals for
+$L_F$. Take a fixed finite list of pairwise nonisomorphic
+connected $d$-regular graphs $F_i$. Let $X_i$ count the components
+of $G_n$ isomorphic to $F_i$.
+
+\begin{corollary}\label{cor:mixed}
+For $d\ge3$ and fixed nonnegative integer multiplicities $r_i$, let
+$F$ be the disjoint union of $r_i$ copies of each $F_i$, of total
+order $k>0$. Then, along $dn$ even,
+\begin{equation}\label{eq:mixed}
+ \E\left[\prod_i \fall{X_i}{r_i}\,\middle|\,\Rn\right]
+ \sim \frac{[2D!]^k L_F}{\prod_i |\Aut F_i|^{r_i}}(\log n)^{-kD}.
+\end{equation}
+\end{corollary}
+
+When every $r_i=0$ the product in \eqref{eq:mixed} is identically
+one, so its conditional mean is one whenever $\PP(\Rn)>0$.
+
+Small nonregular components have a different parity constraint.
+Every terminal component of order $k\le d$ must be complete with
+a regular exterior, since all vertices of that component are
+active and every pair of active vertices is adjacent. In particular
+$d(n-k)$ must be even.
+
+\begin{proposition}\label{prop:tiny}
+For $d\ge3$, $1\le k\le d$ and $d(n-k)$ even, a prescribed
+$k$-set satisfies
+\begin{equation}\label{eq:tiny}
+ \PP([K_k])\sim (2k-1)!!\,(D!)^k Z_n^{-k}.
+\end{equation}
+\end{proposition}
+
+\subsection{How long the prescribed group waits}
+
+A specified set of $k$ untouched vertices competes for partners
+with the active vertices of its exterior. If $A$ exterior vertices
+are active and $F$ unordered exterior pairs are eligible, the probability
+of another exterior edge is $F/(F+kA+\binom k2)$. The sum of the
+ratios $A/F$, with a small quadratic correction, measures how
+much opportunity the set has had to receive an edge.
+
+Suppose $d(n-k)$ is even and $k$ is fixed. When the exterior
+is $M=\lfloor\log\log(n-k)\rfloor$ edges short of regularity,
+typically its remaining work is to match $2M$ vertices. The
+chance of leaving the prescribed set untouched
+until then is about $(2D!\,M/Z_n)^k$ along a typical exterior
+history. A finite recurrence gives a further factor of order
+$M^{-k}$ for success from that point. The powers of $M$ cancel.
+
+The difficulty is that conditioning on an empty cut favors exterior
+histories with unusually little exposure. An exceptional probability
+of $o(1)$ can swamp the desired probability of order $Z_n^{-k}$.
+Section~\ref{sec:exposure} bounds the lower tail of exposure by a
+product supermartingale. Section~\ref{sec:small} combines this
+bound with the cost of avoiding crossings, including histories with
+early internal edges.
+
+The recurrence in Section~\ref{sec:terminal} then gives the
+constant for each shape.
+
+\subsection{A discrete exposure variable}\label{sec:exposure}
 
 Consider the process on $m$ vertices. In this and the following
 sections $F_i$ counts eligible \emph{unordered} pairs at index $i$,
@@ -713,7 +657,7 @@ Use $M=i$ in Lemma~\ref{lem:tailtest}. On the indicated event the
 index is reached and $Y_0\le A_i\le2i+1$.
 \end{proof}
 
-\subsection{The population near saturation}
+\subsubsection{The population near saturation}
 Let $D=d-1$, $d\ge2$, and
 \[
  \beta_r=\log m+D\log\log m-\log(2D!\,r).
@@ -786,7 +730,7 @@ vertices pair off until all are saturated.
 Finer information about the disappearance of low degrees appears in
 \cite{hof,sharp}.
 
-\section{Small cuts and exceptional exterior histories}\label{sec:small}
+\subsection{Small cuts and exceptional exterior histories}\label{sec:small}
 
 Fix $d\ge3$. Partition the vertices into a prescribed $k$-set
 $S$ and an exterior of size $m=n-k$. Write $\mathcal B$ for the
@@ -900,7 +844,7 @@ is $\exp(O_d(k)-ky)\sqrt{W_{i_0}(J_0,y)}$.
 Equation~\eqref{eq:uniform} gives \eqref{eq:small}.
 \end{proof}
 
-\subsection{Isolating the dominant histories}
+\subsubsection{Isolating the dominant histories}
 Fix $k$ and let $M\ge I$ tend to infinity. Requiring an internal
 step before the exterior reaches $M$ reduces the upper bound on
 $\PP(\mathcal B)$ to
@@ -941,7 +885,7 @@ probability is $o(Z_n^{-k})$ by first taking $n\to\infty$
 and then $\delta\downarrow0$. Measurability through $M$ leaves
 the subsequent competition for partners unconditioned.
 
-\subsection{Summation over sizes}
+\subsubsection{Summation over sizes}
 By $\binom nk\le(\ee n/k)^k$, the expected number of empty
 cuts with a designated side of size $k\le\eta n$ is at most
 $(K_d/\log^D(n/k))^k$, for $\eta>0$ sufficiently small.
@@ -953,7 +897,321 @@ fixed $r\ge1$ the expected number with $r\le k\le\eta n$ is
 For $k\le\sqrt n$ sum with base $2^D K_d/(\log n)^D$.
 Above $\sqrt n$ sum the geometric bound with base $1/2$.
 
-\section{Cuts with both sides of linear order}\label{sec:large}
+\subsection{A terminal recurrence and rational bounds}\label{sec:terminal}
+
+Fix a labeled $d$-regular target $F$ on $k$ vertices with edge set
+$E$. For a set $U\subseteq E$ of edges still to be added, let $a(U)$
+count the vertices incident to $U$ and put $e=|U|$. Let $z(U)$ be the
+number of pairs in this support that are absent from $E\setminus U$.
+In addition to the $e$ required edges, this counts any nonedges of
+the target whose endpoints are still active. Put
+\[
+ b_j=j(2j-1),\qquad D_U(j)=b_j+2ja(U)+z(U).
+\]
+Define $P_\varnothing(j)=1$ for $j\ge0$. For $U\ne\varnothing$ use
+\begin{equation}\label{eq:rec}
+ D_U(j)P_U(j)=b_jP_U(j-1)+\sum_{p\in U}P_{U\setminus\{p\}}(j),
+\end{equation}
+omitting the first term at $j=0$. These rational numbers are
+strictly positive by induction on $e+j$ since $z(U)\ge e$.
+In particular $P_U(0)=1$ for a clique target.
+
+\begin{lemma}\label{lem:identity}
+Suppose a simple partial graph of maximum degree at most $d$
+has induced edge set $E\setminus U$ on the prescribed side,
+no crossing, and exactly $2j$ active vertices outside. Suppose
+the latter have residual degree one and are pairwise nonadjacent.
+The probability of realizing $[F]$ and regularity after $e+j$
+further steps is $P_U(j)$.
+\end{lemma}
+\begin{proof}
+The active vertices inside are exactly the support of $U$.
+There are $b_j$ exterior choices, each removing its endpoints
+from the active set, and $2ja(U)$ crossing choices, each fatal.
+Among the $z(U)$ internal choices, precisely those in $U$
+can succeed. After any such choice the state has $U$ replaced
+by $U\setminus\{p\}$. If $U=\varnothing$, the exterior vertices
+match among themselves. Induct on $e+j$.
+\end{proof}
+
+For the remainder of this recurrence analysis take $d\ge3$ and $k\ge1$.
+For $j,r,h\ge0$ set
+\[
+ R_h(j,r)=\prod_{l=1}^r(2j+h+l),\qquad r_e=\lceil2e/d\rceil,
+ \qquad Q_U(j)=R_k(j,r_e)P_U(j).
+\]
+Write $G(j)=R_0(j,k)P_E(j)$. For a fixed integer $J\ge1$ and
+$e>0$ define
+\[
+ \lambda_e(J)=
+ \begin{cases}
+  1/(2J+1),&r_e=r_{e-1},\\
+  (2J+2+k+r_e)/(2J+1),&r_e=r_{e-1}+1 .
+ \end{cases}
+\]
+For $j\ge J$ define recursively
+\begin{align*}
+ A_U(j)&=\frac{Q_U(j)}{j}+
+             \lambda_e(J)\sum_{p\in U}A_{U\setminus\{p\}}(j),\\
+ B_J(j)&=\tfrac12\sum_{p\in E}A_{E\setminus\{p\}}(j).
+\end{align*}
+Here $A_\varnothing(j)=1/j$, and the dependence of $A_U$
+on $J$ is suppressed.
+
+\begin{proposition}\label{prop:tail}
+The limit $L_F=\lim_{j\to\infty}j^kP_E(j)$ exists and lies in
+$(0,\infty)$. For $J\ge1$,
+\[
+ G(J)<2^k L_F\le G(J)+B_J(J),\qquad \lim_{J\to\infty} B_J(J)=0 .
+\]
+\end{proposition}
+\begin{proof}
+Write $C(t)=t(t-1)/2$. By the degree bound on the missing edges,
+$r_e\le a(U)\le k$. For $j\ge1$ and $h\ge r$,
+\begin{equation}\label{eq:rise}
+ \frac{R_h(j,r)}{R_h(j-1,r)}
+  =\frac{C(2j+h+r)}{C(2j+h)}
+  =1+\frac{r(4j+2h+r-1)}{(2j+h)(2j+h-1)}
+  \le 1+\frac{2jr}{b_j}.
+\end{equation}
+The last inequality follows by multiplying out. With $h=k,r=r_e$
+the right side is at most $D_U(j)/b_j$. Since $r_e-r_{e-1}$ is
+zero or one,
+\[
+ \frac{R_k(j,r_e)}{b_jR_k(j,r_{e-1})}\le\frac{\lambda_e(J)}j
+ \qquad (j>J).
+\]
+Multiplying \eqref{eq:rec} by the normalizing factor gives
+\[
+ Q_U(j)-Q_U(j-1)\le
+ \frac{\lambda_e(J)}j\sum_{p\in U}Q_{U\setminus\{p\}}(j).
+\]
+Consequently
+\begin{equation}\label{eq:allow}
+ A_U(j-1)-A_U(j)\ge\frac{Q_U(j)}{j(j-1)}.
+\end{equation}
+Indeed, in the difference of the first terms defining $A_U$,
+the loss from $Q_U(j)-Q_U(j-1)$ is divided by $j-1$ and is covered
+by the differences for smaller sets, by induction from the empty set.
+
+At $U=E$ we have $D_E(j)=C(2j+k)$. Hence for $j\ge1$
+\begin{equation}\label{eq:gain}
+ G(j)-G(j-1)=\frac{S(j)}{D_E(j)}>0,\qquad
+ S(j)=R_0(j,k)\sum_{p\in E}P_{E\setminus\{p\}}(j).
+\end{equation}
+Every set $E\setminus\{p\}$ still has $r_{|E|-1}=k$, as $d\ge3$.
+Thus $S(j)$ is at most the sum of their $Q$ values. Since
+$D_E(j)\ge2j(j-1)$, inequality \eqref{eq:allow} makes
+$G(j)+B_J(j)$ nonincreasing for $j\ge J$. This proves the
+existence and the bounds, using $R_0(j,k)/j^k\to2^k$.
+
+Finally $Q_U(j)/j\to0$ by induction on $e$. For the empty set it
+is $1/j$. With $J=1$, the upper bound on successive increments is
+$o(1)$ by induction, which suffices by averaging and nonnegativity.
+The $\lambda_e(J)$ are bounded uniformly in $J$ for fixed $F$.
+Thus the finite recursion for $A$ gives $B_J(J)\to0$.
+\end{proof}
+
+\begin{corollary}\label{cor:clique}
+For $k=d+1$, $2^k L_{K_k}>k!$.
+\end{corollary}
+\begin{proof}
+For a clique target $G(0)=k!$, so use \eqref{eq:gain}.
+\end{proof}
+
+\begin{proposition}\label{prop:correction}
+For $J\ge0$,
+\[
+ G(J)+\frac{S(J)}{2J+k+1}<2^k L_F.
+\]
+\end{proposition}
+\begin{proof}
+For all $U$, $D_U(j)\le C(2j+k)$. Thus $R_0(j,k)P_U(j)$ is
+nondecreasing, by \eqref{eq:rec} and the first equality in
+\eqref{eq:rise}, which holds for any $h\ge0$. In particular
+$S(j)\ge S(J)$ for $j>J$. Sum \eqref{eq:gain} using
+\[
+ \frac{1}{D_E(j)}>
+ \frac1{2j+k-1}-\frac1{2j+k+1}.\qedhere
+\]
+\end{proof}
+
+\subsubsection{Computing the constants}
+For $s=d+1$ set $C_d=[2D!]^s L_{K_s}/s!$. The bounds give
+\[
+\begin{array}{rcrcl}
+61654.2427 &<& C_4 &<& 61654.2434,\\
+2761926236 &<& C_5 &<& 2761926296 .
+\end{array}
+\]
+For $C_3$ see Section~\ref{sec:cubic}. For $C_4,C_5$ and the
+cubic component ratios the following procedure
+uses only integer arithmetic. Group sets $U$ in increasing order
+of $e$ by the tuple consisting of $e,a(U),z(U)$ and the multiset
+of classes of $U\setminus\{p\}$, $p\in U$. The probabilities in
+\eqref{eq:rec} agree within classes by induction. At each
+$j=0,\ldots,100000$ evaluate \eqref{eq:rec} in this order. For
+lower bounds replace each division by a rounding down to a
+multiple of $2^{-256}$, and for upper bounds round up. The
+coefficients are nonnegative. Use the resulting bounds at
+$J=100000$ in Propositions~\ref{prop:tail} and~\ref{prop:correction}
+with exact rational operations. The accompanying
+\texttt{checks/bounds.py} implements this calculation.
+
+\subsection{The leading terms}\label{sec:assembly}
+
+\begin{lemma}\label{lem:tiny}
+Fix $d\ge1$ and $1\le k\le d$. In a simple partial graph of
+maximum degree $d$ or less, suppose a $k$-set has no edges to
+the exterior, where the active vertices are $2j$ pairwise
+nonadjacent vertices of residual degree one. For every horizon
+at least half the total deficit rounded down, the probability of
+finishing with this cut empty is
+\begin{equation}\label{eq:tinyproduct}
+ p_k(j)=\prod_{i=1}^j\frac{2i-1}{2i-1+2k}
+       =\prod_{l=1}^k\frac{2l-1}{2j+2l-1}.
+\end{equation}
+On success the set forms $K_k$ and the exterior is regular.
+\end{lemma}
+\begin{proof}
+Until a crossing, every vertex of the set stays active since
+$k-1<d$. Skip internal choices. At index $i>0$ the remaining
+choices comprise $i(2i-1)$ exterior pairs and $2ik$ crossings,
+unaffected by the skipped choices. At $i=0$ all missing
+internal edges are added. The second product follows by cancellation.
+\end{proof}
+
+\begin{corollary}\label{cor:smalllimit}
+For fixed $k$,
+$\lim_{j\to\infty}(2j)^k p_k(j)=(2k-1)!!$.
+\end{corollary}
+\begin{proof}
+Multiply every factor of the second product in \eqref{eq:tinyproduct}
+by $2j$ and take limits.
+\end{proof}
+
+\begin{corollary}\label{cor:smalllower}
+Fix $1\le k\le d$. For all sufficiently large $n$ with $d(n-k)$
+even, the probability of finishing with a $K_k$ component and
+a regular exterior is at least $c_{d,k}(\log n)^{-kD}$ for some
+$c_{d,k}>0$.
+\end{corollary}
+\begin{proof}
+Reserve a $k$-set by Lemma~\ref{lem:reservation}. On its reservation
+event the exterior has no active vertices. Apply Lemma~\ref{lem:tiny}
+with $j=0$ and sum the mutually exclusive reservation probabilities
+over locations.
+\end{proof}
+
+\subsubsection{From the exterior to the terminal recurrence}
+Suppose $d\ge3$, $k\ge1$ is fixed and $dm$ is even, with
+$m=n-k$. Consider a terminal event requiring that a prescribed
+$k$-set be separated from the exterior. Suppose its conditional
+probability is $q(j)$ whenever the prescribed set is untouched,
+there are $2j$ active exterior vertices, all of residual degree
+one, and these form an independent set. Suppose further
+$j^k q(j)\to L>0$. We show that the event has probability
+\begin{equation}\label{eq:transfer}
+ (1+o(1))[2D!]^k L Z_n^{-k}.
+\end{equation}
+
+Take $M=\lfloor\log\log m\rfloor$ in
+Proposition~\ref{prop:population}. Restrict the exterior history
+through index $M$ to $|H_M-\beta_M|\le\varepsilon_m$ and to the
+specified active set condition with $j=M$. One can take
+$\varepsilon_m\downarrow0$ slowly enough that the restrictions
+hold with probability tending to one. The estimates following
+Proposition~\ref{prop:cut} show that histories failing these
+restrictions, or with an internal edge before the exterior
+reaches $M$, contribute only $o(Z_n^{-k})$.
+
+Conditionally on a restricted exterior history through $M$, the
+probability of reaching $M$ with the $k$ vertices still
+untouched is asymptotic, uniformly, to
+\[
+ \ee^{-k\beta_M}\sim(2D!\,M/Z_n)^k
+\]
+by \eqref{eq:untouched}. Subsequent choices are fresh.
+Multiplying by $q(M)\sim L M^{-k}$ proves \eqref{eq:transfer}.
+
+\begin{proof}[Proof of Theorem~\ref{main:components}]
+For a regular target $F$, the parity of $dk$ is even, so $dn$
+even gives the required exterior parity. By Lemma~\ref{lem:identity}
+and Proposition~\ref{prop:tail}, $q(j)=P_{E(F)}(j)$ and $L=L_F$.
+In \eqref{eq:transfer} the upper estimate for rare histories
+uses Corollary~\ref{cor:fast} through \eqref{eq:uniform}, and
+Proposition~\ref{prop:population} gives the typical state needed
+for this recurrence.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:tiny}]
+By Lemma~\ref{lem:tiny} and Corollary~\ref{cor:smalllimit},
+$q(j)=p_k(j)$ and $L=(2k-1)!!/2^k$. Even when $dk$ is odd, $dm$ is
+even by hypothesis. Hence Corollary~\ref{cor:fast} and
+Proposition~\ref{prop:population} apply to the exterior through
+$M$, giving \eqref{eq:transfer}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:mixed}]
+By connectedness, two occurrences of the prescribed component
+types are disjoint unless they have the same vertex set. In
+the latter case they have the same type. Thus on a regular finish
+the number of injections of the labeled union $F$ realizing
+$[F]$ is exactly
+\[
+ \prod_i \fall{X_i}{r_i} |\Aut F_i|^{r_i}.
+\]
+Indeed choose the components in order within each type, then
+an isomorphism from each labeled copy onto its chosen component.
+Conversely, the restriction to each copy recovers these choices.
+Sum \eqref{eq:prescribed} from Theorem~\ref{main:components}
+over the $\fall nk\sim n^k$ injections and use
+Corollary~\ref{cor:saturation}.
+\end{proof}
+
+Equation~\eqref{eq:prescribed} proves Theorem~\ref{ext:shape}
+with $b_F=[2D!]^k L_F$. Proposition~\ref{prop:tail} gives
+converging rational bounds for $L_F$.
+
+\section{The asymptotic probability of disconnection}\label{sec:law}
+To prove Theorem~\ref{ext:law} we compare the contribution of
+the smallest possible component with that of all larger splits.
+We treat regular finishes and unrestricted finishes together.
+
+\subsection{Disconnection with and without regularity}
+The smallest possible component has order $d+1$ on a regular
+finish. Without conditioning, a single vertex or a single edge
+can form an entire component, depending on parity.
+
+\begin{theorem}\label{main:disconnection}
+For $d\ge3$ put $s=d+1$, $D=d-1$. The constants $L_F$ of
+Theorem~\ref{main:components} give
+$C_d=[2D!]^s L_{K_s}/s!>(D!)^s$. Along $dn$ even,
+\begin{equation}\label{eq:conditional}
+ \PP(\D\mid\Rn)\sim C_d(\log n)^{-sD}.
+\end{equation}
+Given $\D\cap\Rn$, with probability tending to one $G_n$ consists of
+$K_s$ and a connected remainder. Without conditioning, put $a=1$ when
+$d(n-1)$ is even and $a=2$ otherwise. Then
+\begin{equation}\label{eq:unconditional}
+ \PP(\D)\sim \frac{(2a-1)!!}{a!}
+           \left(\frac{D!}{(\log n)^D}\right)^a .
+\end{equation}
+Given $\D$, with probability tending to one $G_n$ consists of
+$K_a$ and a connected $d$-regular remainder.
+\end{theorem}
+
+Conditioning matters. Without it, the cubic probability is
+asymptotic to $6/(\log n)^4$ for even $n$, typically due to an
+isolated edge. A triangle beside a cubic remainder, suggested in
+\cite[p.~68]{connected}, is impossible at even orders by parity.
+For odd $n$ the leading term is $2/(\log n)^2$, due to an isolated
+vertex. The isolated-vertex probability follows from the sharp
+analysis of saturation in \cite[Theorem~1.2, Claim~7.1 and (7.3),
+preprint]{sharp}. The cut estimates below show that disconnection
+without an isolated vertex has smaller order in this case.
+
+\subsection{Cuts with both sides of linear order}\label{sec:large}
 
 \begin{proposition}\label{prop:macro}
 Fix $d\ge3$ and $\eta>0$. There is $c>0$ such that for all
@@ -1122,279 +1380,34 @@ visits and the order of the endpoints. A switching argument on matchings
 for expansion and connectivity after vertex deletion appears in
 \cite{connectivity}.
 
-\section{A terminal recurrence and rational bounds}\label{sec:terminal}
-
-Fix a labeled $d$-regular target $F$ on $k$ vertices with edge set
-$E$. For a set $U\subseteq E$ of edges still to be added, let $a(U)$
-count the vertices incident to $U$ and put $e=|U|$. Let $z(U)$ be the
-number of pairs in this support that are absent from $E\setminus U$.
-In addition to the $e$ required edges, this counts any nonedges of
-the target whose endpoints are still active. Put
+\subsection{The vertices outside the largest component}
+Let $J_n$ be the number of vertices outside a largest component.
+On $J_n=k<n/2$ this component is unique. Give the remaining
+vertices a uniform independent labeling by $1,\ldots,k$ and
+denote their graph by $Y_n$. Write $\mathcal F_{d,k}$ for the
+set of all simple $d$-regular graphs with these labels, and put
 \[
- b_j=j(2j-1),\qquad D_U(j)=b_j+2ja(U)+z(U).
+ A_F=\frac{[2D!]^k L_F}{k!},\qquad
+ A_{d,k}=\sum_{F\in\mathcal F_{d,k}} A_F.
 \]
-Define $P_\varnothing(j)=1$ for $j\ge0$. For $U\ne\varnothing$ use
-\begin{equation}\label{eq:rec}
- D_U(j)P_U(j)=b_jP_U(j-1)+\sum_{p\in U}P_{U\setminus\{p\}}(j),
-\end{equation}
-omitting the first term at $j=0$. These rational numbers are
-strictly positive by induction on $e+j$ since $z(U)\ge e$.
-In particular $P_U(0)=1$ for a clique target.
 
-\begin{lemma}\label{lem:identity}
-Suppose a simple partial graph of maximum degree at most $d$
-has induced edge set $E\setminus U$ on the prescribed side,
-no crossing, and exactly $2j$ active vertices outside. Suppose
-the latter have residual degree one and are pairwise nonadjacent.
-The probability of realizing $[F]$ and regularity after $e+j$
-further steps is $P_U(j)$.
-\end{lemma}
-\begin{proof}
-The active vertices inside are exactly the support of $U$.
-There are $b_j$ exterior choices, each removing its endpoints
-from the active set, and $2ja(U)$ crossing choices, each fatal.
-Among the $z(U)$ internal choices, precisely those in $U$
-can succeed. After any such choice the state has $U$ replaced
-by $U\setminus\{p\}$. If $U=\varnothing$, the exterior vertices
-match among themselves. Induct on $e+j$.
-\end{proof}
-
-For the rest of the section take $d\ge3$ and $k\ge1$.
-For $j,r,h\ge0$ set
-\[
- R_h(j,r)=\prod_{l=1}^r(2j+h+l),\qquad r_e=\lceil2e/d\rceil,
- \qquad Q_U(j)=R_k(j,r_e)P_U(j).
-\]
-Write $G(j)=R_0(j,k)P_E(j)$. For a fixed integer $J\ge1$ and
-$e>0$ define
-\[
- \lambda_e(J)=
- \begin{cases}
-  1/(2J+1),&r_e=r_{e-1},\\
-  (2J+2+k+r_e)/(2J+1),&r_e=r_{e-1}+1 .
- \end{cases}
-\]
-For $j\ge J$ define recursively
+\begin{theorem}\label{main:outside}
+Let $d\ge3$ and $k\ge1$ be fixed. For $n\ge4k$ and
+$\PP(\Rn)>0$, the probabilities of the labeled outcomes sum
+to $\PP(J_n=k\mid\Rn)$. Along $dn$ even,
 \begin{align*}
- A_U(j)&=\frac{Q_U(j)}{j}+
-             \lambda_e(J)\sum_{p\in U}A_{U\setminus\{p\}}(j),\\
- B_J(j)&=\tfrac12\sum_{p\in E}A_{E\setminus\{p\}}(j).
+ (\log n)^{kD}\,\PP(J_n=k,\ Y_n=F\mid\Rn)&\longrightarrow A_F
+                   &&(F\in\mathcal F_{d,k}),\\
+ (\log n)^{kD}\,\PP(J_n=k\mid\Rn)&\longrightarrow A_{d,k},\\
+ (\log n)^{kD}\,\PP(J_n\ge k\mid\Rn)&\longrightarrow A_{d,k}.
 \end{align*}
-Here $A_\varnothing(j)=1/j$, and the dependence of $A_U$
-on $J$ is suppressed.
+\end{theorem}
 
-\begin{proposition}\label{prop:tail}
-The limit $L_F=\lim_{j\to\infty}j^kP_E(j)$ exists and lies in
-$(0,\infty)$. For $J\ge1$,
-\[
- G(J)<2^k L_F\le G(J)+B_J(J),\qquad \lim_{J\to\infty} B_J(J)=0 .
-\]
-\end{proposition}
-\begin{proof}
-Write $C(t)=t(t-1)/2$. By the degree bound on the missing edges,
-$r_e\le a(U)\le k$. For $j\ge1$ and $h\ge r$,
-\begin{equation}\label{eq:rise}
- \frac{R_h(j,r)}{R_h(j-1,r)}
-  =\frac{C(2j+h+r)}{C(2j+h)}
-  =1+\frac{r(4j+2h+r-1)}{(2j+h)(2j+h-1)}
-  \le 1+\frac{2jr}{b_j}.
-\end{equation}
-The last inequality follows by multiplying out. With $h=k,r=r_e$
-the right side is at most $D_U(j)/b_j$. Since $r_e-r_{e-1}$ is
-zero or one,
-\[
- \frac{R_k(j,r_e)}{b_jR_k(j,r_{e-1})}\le\frac{\lambda_e(J)}j
- \qquad (j>J).
-\]
-Multiplying \eqref{eq:rec} by the normalizing factor gives
-\[
- Q_U(j)-Q_U(j-1)\le
- \frac{\lambda_e(J)}j\sum_{p\in U}Q_{U\setminus\{p\}}(j).
-\]
-Consequently
-\begin{equation}\label{eq:allow}
- A_U(j-1)-A_U(j)\ge\frac{Q_U(j)}{j(j-1)}.
-\end{equation}
-Indeed, in the difference of the first terms defining $A_U$,
-the loss from $Q_U(j)-Q_U(j-1)$ is divided by $j-1$ and is covered
-by the differences for smaller sets, by induction from the empty set.
+When $\mathcal F_{d,k}$ is empty the tail is
+$o((\log n)^{-kD})$. Otherwise the constants give the entire
+limiting distribution under tail conditioning.
 
-At $U=E$ we have $D_E(j)=C(2j+k)$. Hence for $j\ge1$
-\begin{equation}\label{eq:gain}
- G(j)-G(j-1)=\frac{S(j)}{D_E(j)}>0,\qquad
- S(j)=R_0(j,k)\sum_{p\in E}P_{E\setminus\{p\}}(j).
-\end{equation}
-Every set $E\setminus\{p\}$ still has $r_{|E|-1}=k$, as $d\ge3$.
-Thus $S(j)$ is at most the sum of their $Q$ values. Since
-$D_E(j)\ge2j(j-1)$, inequality \eqref{eq:allow} makes
-$G(j)+B_J(j)$ nonincreasing for $j\ge J$. This proves the
-existence and the bounds, using $R_0(j,k)/j^k\to2^k$.
-
-Finally $Q_U(j)/j\to0$ by induction on $e$. For the empty set it
-is $1/j$. With $J=1$, the upper bound on successive increments is
-$o(1)$ by induction, which suffices by averaging and nonnegativity.
-The $\lambda_e(J)$ are bounded uniformly in $J$ for fixed $F$.
-Thus the finite recursion for $A$ gives $B_J(J)\to0$.
-\end{proof}
-
-\begin{corollary}\label{cor:clique}
-For $k=d+1$, $2^k L_{K_k}>k!$.
-\end{corollary}
-\begin{proof}
-For a clique target $G(0)=k!$, so use \eqref{eq:gain}.
-\end{proof}
-
-\begin{proposition}\label{prop:correction}
-For $J\ge0$,
-\[
- G(J)+\frac{S(J)}{2J+k+1}<2^k L_F.
-\]
-\end{proposition}
-\begin{proof}
-For all $U$, $D_U(j)\le C(2j+k)$. Thus $R_0(j,k)P_U(j)$ is
-nondecreasing, by \eqref{eq:rec} and the first equality in
-\eqref{eq:rise}, which holds for any $h\ge0$. In particular
-$S(j)\ge S(J)$ for $j>J$. Sum \eqref{eq:gain} using
-\[
- \frac{1}{D_E(j)}>
- \frac1{2j+k-1}-\frac1{2j+k+1}.\qedhere
-\]
-\end{proof}
-
-\subsection{Computing the constants}
-For $s=d+1$ set $C_d=[2D!]^s L_{K_s}/s!$. The bounds give
-\[
-\begin{array}{rcrcl}
-61654.2427 &<& C_4 &<& 61654.2434,\\
-2761926236 &<& C_5 &<& 2761926296 .
-\end{array}
-\]
-For $C_3$ see Section~\ref{sec:cubic}. For $C_4,C_5$ and the
-cubic component ratios the following procedure
-uses only integer arithmetic. Group sets $U$ in increasing order
-of $e$ by the tuple consisting of $e,a(U),z(U)$ and the multiset
-of classes of $U\setminus\{p\}$, $p\in U$. The probabilities in
-\eqref{eq:rec} agree within classes by induction. At each
-$j=0,\ldots,100000$ evaluate \eqref{eq:rec} in this order. For
-lower bounds replace each division by a rounding down to a
-multiple of $2^{-256}$, and for upper bounds round up. The
-coefficients are nonnegative. Use the resulting bounds at
-$J=100000$ in Propositions~\ref{prop:tail} and~\ref{prop:correction}
-with exact rational operations. The accompanying
-\texttt{checks/bounds.py} implements this calculation.
-
-\section{The leading terms}\label{sec:assembly}
-
-\begin{lemma}\label{lem:tiny}
-Fix $d\ge1$ and $1\le k\le d$. In a simple partial graph of
-maximum degree $d$ or less, suppose a $k$-set has no edges to
-the exterior, where the active vertices are $2j$ pairwise
-nonadjacent vertices of residual degree one. For every horizon
-at least half the total deficit rounded down, the probability of
-finishing with this cut empty is
-\begin{equation}\label{eq:tinyproduct}
- p_k(j)=\prod_{i=1}^j\frac{2i-1}{2i-1+2k}
-       =\prod_{l=1}^k\frac{2l-1}{2j+2l-1}.
-\end{equation}
-On success the set forms $K_k$ and the exterior is regular.
-\end{lemma}
-\begin{proof}
-Until a crossing, every vertex of the set stays active since
-$k-1<d$. Skip internal choices. At index $i>0$ the remaining
-choices comprise $i(2i-1)$ exterior pairs and $2ik$ crossings,
-unaffected by the skipped choices. At $i=0$ all missing
-internal edges are added. The second product follows by cancellation.
-\end{proof}
-
-\begin{corollary}\label{cor:smalllimit}
-For fixed $k$,
-$\lim_{j\to\infty}(2j)^k p_k(j)=(2k-1)!!$.
-\end{corollary}
-\begin{proof}
-Multiply every factor of the second product in \eqref{eq:tinyproduct}
-by $2j$ and take limits.
-\end{proof}
-
-\begin{corollary}\label{cor:smalllower}
-Fix $1\le k\le d$. For all sufficiently large $n$ with $d(n-k)$
-even, the probability of finishing with a $K_k$ component and
-a regular exterior is at least $c_{d,k}(\log n)^{-kD}$ for some
-$c_{d,k}>0$.
-\end{corollary}
-\begin{proof}
-Reserve a $k$-set by Lemma~\ref{lem:reservation}. On its reservation
-event the exterior has no active vertices. Apply Lemma~\ref{lem:tiny}
-with $j=0$ and sum the mutually exclusive reservation probabilities
-over locations.
-\end{proof}
-
-\subsection{From the exterior to the terminal recurrence}
-Suppose $d\ge3$, $k\ge1$ is fixed and $dm$ is even, with
-$m=n-k$. Consider a terminal event requiring that a prescribed
-$k$-set be separated from the exterior. Suppose its conditional
-probability is $q(j)$ whenever the prescribed set is untouched,
-there are $2j$ active exterior vertices, all of residual degree
-one, and these form an independent set. Suppose further
-$j^k q(j)\to L>0$. We show that the event has probability
-\begin{equation}\label{eq:transfer}
- (1+o(1))[2D!]^k L Z_n^{-k}.
-\end{equation}
-
-Take $M=\lfloor\log\log m\rfloor$ in
-Proposition~\ref{prop:population}. Restrict the exterior history
-through index $M$ to $|H_M-\beta_M|\le\varepsilon_m$ and to the
-specified active set condition with $j=M$. One can take
-$\varepsilon_m\downarrow0$ slowly enough that the restrictions
-hold with probability tending to one. The estimates following
-Proposition~\ref{prop:cut} show that histories failing these
-restrictions, or with an internal edge before the exterior
-reaches $M$, contribute only $o(Z_n^{-k})$.
-
-Conditionally on a restricted exterior history through $M$, the
-probability of reaching $M$ with the $k$ vertices still
-untouched is asymptotic, uniformly, to
-\[
- \ee^{-k\beta_M}\sim(2D!\,M/Z_n)^k
-\]
-by \eqref{eq:untouched}. Subsequent choices are fresh.
-Multiplying by $q(M)\sim L M^{-k}$ proves \eqref{eq:transfer}.
-
-\begin{proof}[Proof of Theorem~\ref{main:components}]
-For a regular target $F$, the parity of $dk$ is even, so $dn$
-even gives the required exterior parity. By Lemma~\ref{lem:identity}
-and Proposition~\ref{prop:tail}, $q(j)=P_{E(F)}(j)$ and $L=L_F$.
-In \eqref{eq:transfer} the upper estimate for rare histories
-uses Corollary~\ref{cor:fast} through \eqref{eq:uniform}, and
-Proposition~\ref{prop:population} gives the typical state needed
-for this recurrence.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:tiny}]
-By Lemma~\ref{lem:tiny} and Corollary~\ref{cor:smalllimit},
-$q(j)=p_k(j)$ and $L=(2k-1)!!/2^k$. Even when $dk$ is odd, $dm$ is
-even by hypothesis. Hence Corollary~\ref{cor:fast} and
-Proposition~\ref{prop:population} apply to the exterior through
-$M$, giving \eqref{eq:transfer}.
-\end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:mixed}]
-By connectedness, two occurrences of the prescribed component
-types are disjoint unless they have the same vertex set. In
-the latter case they have the same type. Thus on a regular finish
-the number of injections of the labeled union $F$ realizing
-$[F]$ is exactly
-\[
- \prod_i \fall{X_i}{r_i} |\Aut F_i|^{r_i}.
-\]
-Indeed choose the components in order within each type, then
-an isomorphism from each labeled copy onto its chosen component.
-Conversely, the restriction to each copy recovers these choices.
-Sum \eqref{eq:prescribed} from Theorem~\ref{main:components}
-over the $\fall nk\sim n^k$ injections and use
-Corollary~\ref{cor:saturation}.
-\end{proof}
-
-\subsection{The graph outside the largest component}
+\subsection{Controlling larger splits}
 For $k\ge1$, let $N_k$ be the number of $k$-sets whose cuts
 are empty. For sufficiently small fixed $\eta>0$, put
 \[
@@ -1446,6 +1459,26 @@ $\PP(J_n>k)\le\E M_k$. Division by $\PP(\Rn)$ using
 Corollary~\ref{cor:saturation} proves all the limits.
 \end{proof}
 
+\begin{corollary}\label{cor:conditional}
+Fix $d\ge3$ and $k\ge1$ with $\mathcal F_{d,k}\ne\varnothing$.
+Along $dn$ even, the event $\Rn\cap\{J_n\ge k\}$ has positive
+probability for all sufficiently large $n$. Given this event,
+$J_n=k$ with probability tending to one and
+\[
+ \PP(J_n=k,\ Y_n=F\mid\Rn,\ J_n\ge k)
+ \longrightarrow \frac{L_F}{\sum_{H\in\mathcal F_{d,k}}L_H}
+ \qquad(F\in\mathcal F_{d,k}).
+\]
+\end{corollary}
+\begin{proof}
+There are arbitrarily large admissible orders, since every even
+$n$ qualifies. Use Corollary~\ref{cor:saturation} for positivity
+of $\PP(\Rn)$ and divide the limits in Theorem~\ref{main:outside}
+by the last one, whose constant is strictly positive.
+\end{proof}
+
+\subsection{The smallest possible component}
+
 \begin{proof}[Proof of Theorem~\ref{main:disconnection}]
 At a regular finish, every component has size at least $s=d+1$
 and the only possibility at size $s$ is $K_s$. By
@@ -1474,9 +1507,25 @@ $K_a$, or a $K_a$ with disconnected exterior, forces $M_a\ge1$.
 Its probability is negligible by \eqref{eq:medium}.
 \end{proof}
 
+Since $sD=d^2-1$ and $C_d=b_{K_s}/s!$, the conditional formula
+gives the first assertion of Theorem~\ref{ext:law}. For $d=3$
+and even $n$ we have $a=2$ and $D=2$. Substitution into
+\eqref{eq:unconditional} gives the remaining assertion.
+
 \subsection{Cubic examples}
-For the examples in Section~\ref{sec:shapes}, the limiting
-normalized second factorial moment is $L_{K_4\sqcup K_4}/L_{K_4}^2$
+
+The constants in \eqref{eq:mixed} need not factor over components.
+For cubic graphs, writing $X$ for the number of $K_4$ components,
+\[
+ 0.01826307<
+ \lim_{n\to\infty}\frac{\E[\fall X2\mid\Rn]}{\E[X\mid\Rn]^2}
+ <0.01826309.
+\]
+Conditional on regularity and the presence of a component of order
+six, the probability of a triangular prism tends to a number in
+$(0.87027675,0.87027677)$.
+
+The limiting normalized second factorial moment is $L_{K_4\sqcup K_4}/L_{K_4}^2$
 by \eqref{eq:mixed}. A simple cubic graph of order six has
 complement a six-cycle or two triangles. Thus it is a triangular
 prism $P$ or $K_{3,3}$, with automorphism group of order $12$
@@ -1494,6 +1543,85 @@ Substitution of the rational bounds of Section~\ref{sec:terminal}
 gives the numerical intervals.
 
 \section{The edge order under conditioning}\label{sec:order}
+
+To prove Theorem~\ref{ext:order} we first keep the vertex set
+of the small component fixed. The recurrence separates the
+times of its edges from the order of the exterior edges. We can
+then average over the possible locations of the clique.
+
+\subsection{Conditional edge order}\label{sec:schedules}
+Keep the chronological list of accepted edges. On
+$\mathcal A_F=[F]\cap\Rn$ each edge lies either inside the
+prescribed set or in its exterior of order $m=n-k$. Let $W$ be
+the exterior list. For each internal edge $p$, let its \emph{rank}
+$j$ be the number of exterior edges strictly after it. The internal
+\emph{schedule} $\Sigma$ is the list of pairs $(j,p)$ in order of
+acceptance. In an admissible schedule each edge of $F$ appears
+once, with nonincreasing nonnegative integer ranks. The first
+rank $B$ is the largest. For instance, ranks $3,3,1$ on successive
+internal edges mean that the first two occur consecutively, then
+two exterior edges occur before the third internal one.
+
+Write $\nu_m$ for the law of the accepted edge list of an ordinary
+$d$-process on the exterior, with no conditioning on its finish.
+For $E=E(F)$, put
+\[
+ R=2^k L_F,\quad R_0(j,k)=\prod_{l=1}^k(2j+l),\quad
+ G(j)=R_0(j,k)P_E(j).
+\]
+Here $P_E(j)$ is the probability of realizing $F$ starting with
+the entire set untouched and $2j$ pairwise nonadjacent exterior
+vertices each needing one more edge, all other exterior vertices
+being saturated. Write $P_E(j;g)$ for the expectation of $g$ of
+the schedule times the indicator of success in this experiment.
+The recurrence in \eqref{eq:marked} below will show that
+the masses
+\[
+ \mu_F(\sigma)=\frac{R_0(b,k)}{R}\,P_E(b;\one_{\{\sigma\}}),
+ \qquad b=B(\sigma),
+\]
+give a probability law on admissible schedules. Fix labelings
+of the prescribed vertices and their complement throughout.
+
+\begin{theorem}\label{main:history}
+Let $d\ge3$ and let $F$ be a fixed labeled $d$-regular graph of
+order $k\ge1$. As $m\to\infty$ along $dm$ even, $\mathcal A_F$
+has positive probability eventually and
+\[
+ d_{\rm TV}\bigl(\mathcal L((\Sigma,W)\mid\mathcal A_F),
+                       \mu_F\otimes\nu_m\bigr)\longrightarrow0 .
+\]
+\end{theorem}
+
+In this statement total variation tests the entire exterior list,
+whose length grows with $m$. Equivalently the difference of
+expectations tends to zero for every sequence of $[0,1]$-valued
+tests, which may depend on $m$. Indeed, for each $m$ the indicator
+of the points where one mass exceeds the other attains the supremum.
+
+\begin{theorem}\label{main:reconstruct}
+Fix $d\ge3$, $s=d+1$ and $n=m+s$. Along $dm$ even, the event
+$\D\cap\Rn$ has positive probability eventually. The conditional
+law of the full accepted edge list given this event has total
+variation distance $o(1)$ from the following experiment.
+\begin{enumerate}
+\item Choose a uniform $s$-set and use fixed labelings of this set
+and its complement.
+\item Draw a schedule from $\mu_{K_s}$ on the set and independently
+draw a list from $\nu_m$ on its complement.
+\item Insert each clique edge with the indicated number of exterior
+edges after it. Preserve schedule order at ties and place ranks
+exceeding the exterior length before the entire exterior list.
+\end{enumerate}
+\end{theorem}
+
+Thus the ordinary exterior run can be used even though the
+conditioning event forces a regular exterior whenever exactly
+one separated clique is present. The limiting first rank has a
+tail proportional to $1/j$ (Proposition~\ref{prop:rank}). For a
+prescribed isolated regular graph the rank stays bounded in
+probability while its conditional expectation tends to infinity
+(Corollary~\ref{cor:mean}).
 
 \subsection{A probability law on schedules}
 Take $d\ge3$ and a fixed labeled $d$-regular target $F$ of order
@@ -1699,6 +1827,14 @@ conditional law by $\mu_{K_s}\otimes\nu_m$ at cost $o(1)$.
 This gives the stated experiment.
 \end{proof}
 
+Since $d(d+1)$ is even, the condition on $dm$ in
+Theorem~\ref{main:reconstruct} is exactly the parity condition
+on $dn$ in Theorem~\ref{ext:order}. Thus the reconstruction
+proves that theorem. The schedule gives a direct probability
+for observing an entire clique at the end.
+
+\subsection{The final edges}
+
 For a terminal history let $B_*$ be the minimum first rank among
 $K_s$ components, with $B_*=\infty$ if there is none. The event
 $B_*\le j$ says that some such component has all its edges among
@@ -1733,6 +1869,19 @@ accounts for a limiting fraction $(D!)^s/C_d$ of all disconnected
 regular finishes.
 
 \section{The cubic constant and the last nine edges}\label{sec:cubic}
+
+Theorem~\ref{ext:median} concerns the numerical value of $C_3$
+and the appearance of the small clique in the last few steps.
+
+The order of the accepted edges carries further information. Given
+a disconnected cubic finish, the limiting probability that the
+\emph{last six edges} form a $K_4$ is $16/C_3$, about $0.2153$.
+The chance that some $K_4$ component is made entirely in the final
+nine steps tends to about $0.5375$, up from about $0.4636$ for
+eight steps. Theorems~\ref{main:history} and~\ref{main:reconstruct}
+describe the whole edge order. Corollaries~\ref{cor:timing}
+and~\ref{cor:median} give these probabilities. Corollary~\ref{cor:span}
+locates the median and shows that the mean diverges.
 
 \subsection{An adjoint bound}
 Direct truncation controls the error by summing future gains.
@@ -1822,6 +1971,9 @@ The script \texttt{checks/adjoint.py} constructs the polynomials.
 In Lean, \texttt{cubicConstant} verifies the coefficient signs,
 the rounded recursion and the comparison with the limit.
 
+Proposition~\ref{prop:cubic-constant} proves the first assertion
+of Theorem~\ref{ext:median}.
+
 \subsection{Location of the median}
 Put $F_4(j)=G_4(j)/R_4$, the limiting distribution function
 in Corollary~\ref{cor:timing} for $d=3$.
@@ -1887,31 +2039,56 @@ Proposition~\ref{prop:rank}. For $q=6$ apply
 Corollary~\ref{cor:median} at $j=2,3$.
 \end{proof}
 
-\section{Conclusion}\label{sec:conclusion}
+This proves Theorem~\ref{ext:median}.
 
-The disconnection probability given a cubic finish is asymptotic
-to $C_3/(\log n)^8$, disproving Wormald's inverse-square prediction.
-For any fixed $d\ge3$ the main contribution comes from a set of
-$d+1$ vertices that escapes the early edges and forms a clique
-near the end. The first rank of this clique has a limiting tail
-proportional to the reciprocal of the rank. This explains how
-the mean can diverge despite the short median in the cubic case.
+\section{Discussion}\label{sec:discussion}
 
-\subsection{Further questions}
+The sequential rule makes disconnection much more likely than
+the proposed inverse-square law predicts. A disconnected regular
+finish usually separates the smallest possible regular group.
+Its edges tend to appear near the end, but the time of the first
+one has a long tail.
 
-How large can $j$ be as a function of $n$ before the tail estimate
-in Proposition~\ref{prop:rank} loses accuracy? A uniform estimate
-could give the growth rates of the means in
-Corollaries~\ref{cor:mean} and~\ref{cor:span}. A next term in
-\eqref{eq:conditional} could help explain the simulation results.
-How fast may $k$ grow while \eqref{eq:prescribed} holds with
-uniform relative error over regular $F$? The cut estimate
-\eqref{eq:small} is uniform, but the transfer uses fixed $k$.
+\subsection{Open questions}
+
+How fast does the conditional mean in Corollary~\ref{cor:span}
+grow? What is the next term in \eqref{eq:conditional}, and
+when does its leading term become a reliable numerical estimate?
+For which growing sizes $k=k(n)$ does \eqref{eq:prescribed}
+hold with small relative error uniformly over the possible
+regular graphs $F$?
+
+\subsection{Directions for further work}
+
+Proposition~\ref{prop:rank} gives a tail proportional to $1/j$
+for the limiting first rank. A comparison uniform in $j$ and $n$
+would let one sum the probabilities over a growing interval of
+ranks. A bound on the contribution beyond that interval could
+then turn the divergence proof into a rate for the mean.
+
+For a correction to the disconnection law, one can separate
+the error in the exposure estimate from the truncation error in
+the terminal recurrence. This would help distinguish the effect
+of small sample sizes in the simulations from a genuine correction
+to the leading term. For growing $k$, the cut estimate
+\eqref{eq:small} is uniform. The remaining problem is to control
+the dependence on $k$ in the passage to \eqref{eq:transfer}.
+
+\subsection{AI use}
+
+Generative AI was used extensively for literature searches,
+mathematical arguments, writing, Lean proofs and tests.
+It helped develop the probability estimates and numerical
+certificates. Separate automated reviews compared the mathematical
+statements with the formalization. The interpretation of the
+simulations requires separate judgment.
+Kernel checks apply to the formal statements under their stated
+hypotheses. No human verification is claimed.
 
 \subsection{Lean formalization}
 
 The Lean~4 library \texttt{LateClique}~\cite{leanLateClique}
-proves the numbered statements from the finite process, sampling
+proves the numbered results in the proof sections from the finite process, sampling
 ordered pairs and recording unordered edges. The declaration
 \texttt{wormald} gives the elementary disproof and
 \texttt{disconnectionLaw} gives Theorem~\ref{main:disconnection}.
@@ -1926,17 +2103,6 @@ The component ratios and higher-degree decimals from
 The source archive includes the Lean proofs and a guide matching
 them to the paper. The file \texttt{anc/README.md} gives the build
 and verification commands.
-
-\subsection{AI use}
-
-Generative AI was used extensively for literature searches,
-mathematical arguments, writing, Lean proofs and tests.
-It helped develop the probability estimates and numerical
-certificates. Separate automated reviews compared the mathematical
-statements with the formalization. The interpretation of the
-simulations requires separate judgment.
-Kernel checks apply to the formal statements under their stated
-hypotheses. No human verification is claimed.
 
 \begin{thebibliography}{99}
 \raggedright

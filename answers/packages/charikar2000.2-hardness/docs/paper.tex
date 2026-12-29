@@ -9,8 +9,11 @@
 \setlength{\emergencystretch}{1.5em}
 \allowdisplaybreaks[1]
 \raggedbottom
+\setcounter{secnumdepth}{3}
 
 \newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -58,7 +61,8 @@ a connected cubic bipartite graph from a complete graph. If at most
 two neighbors per vertex are missing, a polynomial-time algorithm
 finds the optimum. The reduction encodes a bisection in the missing
 edges. On regular expanders of fixed degree, a separate reduction
-gives hardness of approximation above $0.964729\ldots$. For arbitrary directed graphs with nonnegative rational
+gives hardness of approximation above $0.964729\ldots$.
+For arbitrary directed graphs with nonnegative rational
 weights, deterministic semidefinite rounding gives a
 $0.51$-approximation.
 \end{abstract}
@@ -68,52 +72,114 @@ $0.51$-approximation.
 
 \subsection{The question}
 
-A vertex in a directed network may belong to both the source set
-and the destination set of a dense family of arcs. Charikar
-\cite[Section~6, p.~94]{C} asked in 2000 what happens to the
-complexity of finding the densest pair when the sets must be disjoint.
+Which groups communicate most densely? Draw an arrow from
+Alice to Bob if she has written to him. Counting arrows from senders
+$S$ to recipients $T$ favors putting everyone on both lists.
+To measure how densely the groups communicate, divide the count
+$e_G(S,T)$ by the geometric mean of their sizes.
 
-Write $e_G(S,T)$ for the number of arcs from $S$ to $T$ in a finite
-directed graph without parallel arcs. For nonempty vertex sets define
+For a finite directed graph $G$ without parallel arcs, write
 \[
  d_G(S,T)=\frac{e_G(S,T)}{\sqrt{|S||T|}},\qquad
  d(G)=\max_{S,T}d_G(S,T),\qquad
  \opt(G)=\max_{S\cap T=\varnothing}d_G(S,T).
 \]
-An empty side has score zero by convention and an empty maximum
-is zero. A loop has no effect on $\opt$. A symmetric graph represents
-each undirected edge by a pair of opposite arcs.
+An empty side has score zero, and an empty maximum is zero. Loops
+do not contribute to $\opt$. In a \emph{symmetric} graph each link
+gives an arrow in each direction.
 
-For example, in the complete loopless symmetric graph of even order
-$N$, taking both sets equal to the vertex set gives score $N-1$.
-Under disjointness the score is $\sqrt{|S||T|}\le N/2$, with equality
-exactly for a bisection. Allowing some missing edges makes the choice
-of bisection significant.
+Suppose four people each write to the other three. Taking
+everyone twice gives $12/4=3$. With disjoint lists the best split
+has two people on each side and scores $4/2=2$.
 
-\subsection{Main results}
+Charikar~\cite[Section~6, p.~94]{C} gave a polynomial-time
+algorithm for $d(G)$ and asked in 2000 whether one can compute
+$\opt(G)$ efficiently too. Can we still find the best score
+quickly if nobody may play both roles?
 
-We answer Charikar's question by proving NP-completeness.
-For symmetric graphs, the complexity changes when the maximum
-number of missing neighbors goes from two to three.
+\subsection{The answer}
+
+The disjointness rule makes the problem NP-hard even when
+nearly everyone is linked to everyone else.
 
 \begin{mainanswer}
-Given a directed graph $G$ and a nonnegative rational $b$, deciding
-whether $\opt(G)\ge b$ is NP-complete. For each fixed $k\ge3$ this
+Given $G$ and a nonnegative rational $b$, deciding whether
+$\opt(G)\ge b$ is NP-complete. For each fixed $k\ge3$ this
 holds even for symmetric graphs obtained by deleting a connected
-$k$-regular bipartite graph from a complete graph. If the deleted
-graph has maximum degree at most two, the optimum is computable in
-polynomial time.
+spanning $k$-regular bipartite graph from a complete graph. If the deleted
+graph has maximum degree at most two, one can compute the optimum
+in polynomial time.
 \end{mainanswer}
 
-The reduction is Theorem~\ref{thm:fixedDegree}. The algorithm following
-it takes $O(N^3)$ operations. Thus computing $\opt(G)$ is NP-hard
-even for the case $k=3$.
+An exact optimizer would settle the test by comparing its score
+with $b$. Since the test is NP-complete, an efficient optimizer
+would let us solve every decision problem whose yes answers have
+short, efficiently checkable proofs. In symbols, it would imply
+$\mathrm{P}=\mathrm{NP}$. Two missing neighbors per person still
+allow an efficient algorithm, but three suffice for hardness.
 
-Section~\ref{sec:statements} gives the approximation guarantees
-and the effect of permitting overlap. A constant approximation gap
-persists on regular expanders of fixed degree. For arbitrary
-directed graphs a deterministic algorithm attains at least $0.51$
-of the optimum.
+\subsection{Extensions}
+
+How much easier is it to get close to the best score? An
+\emph{additive} error measures the difference in score. A
+\emph{ratio} measures the fraction of the optimum that a pair
+achieves. For example, on an even number $N$ of vertices, a
+disjoint pair can score as much as $N/2$.
+
+\begin{extension}[Additive error, Section~\ref{sec:additive}]\label{ext:additive}
+For every fixed $\varepsilon>0$, estimating $\opt(G)$ within
+$O(N^{1-\varepsilon})$ is NP-hard even on regular symmetric
+graphs.
+\end{extension}
+
+For example, an error allowance of $\sqrt N$ grows with the
+network, yet a sufficiently large replication of each vertex
+still lets us read off the exact solution of a smaller instance.
+
+\begin{extension}[Hardness at fixed degree, Section~\ref{sec:approx}]\label{ext:gap}
+For each fixed $\alpha$ with $\alpha_*<\alpha\le1$, where
+\[
+ \alpha_*=\frac{43+21\sqrt{10}}{47+21\sqrt{10}}
+                  =0.964729\ldots,
+\]
+it is NP-hard to find a pair of score at least $\alpha\opt(G)$
+on simple symmetric $D_0$-regular graphs for a constant
+$D_0=D_0(\alpha)$. On the orthogonal complement of the constant
+vector, every eigenvalue of the adjacency matrix has magnitude
+at most $0.51D_0$.
+\end{extension}
+
+Thus even a $97\%$ guarantee is hard when every person has the
+same fixed number of neighbors. The eigenvalue condition says
+that the network is well connected. Hardness persists without
+a sparse cut separating large groups.
+
+\begin{extension}[Shared vertices, Section~\ref{sec:overlap}]\label{ext:overlap}
+For each $\alpha_*<\alpha\le1$ there is a $\beta>0$ such that the
+hardness in Theorem~\ref{ext:gap} persists under either
+$|S\cap T|\le k$ or $|S\cap T|=k$, for any polynomial-time
+computable $k=k(N)$ with $0\le k\le\beta N$. On symmetric graphs,
+for fixed rational $0<\theta<1$ and fixed $\varepsilon>0$,
+additive error $O(N^{1-\varepsilon})$ is NP-hard if
+$|S\cap T|$ must be at most, exactly, or at least
+$\lfloor\theta N\rfloor$.
+\end{extension}
+
+Even if a small fraction of people can play both roles, it is
+still hard to guarantee $97\%$ of the best score allowed by that
+rule. Requiring exactly half the population to play both roles
+can encode a hard problem for additive error.
+
+\begin{extension}[A guaranteed fraction, Section~\ref{sec:sdp}]\label{ext:round}
+A deterministic polynomial-time algorithm returns disjoint sets
+with score at least $0.51\opt(G)$ on every directed graph, including
+graphs with nonnegative rational arc weights.
+\end{extension}
+
+Even with weights, this guarantees more than half the best possible
+score. Splitting an unrestricted solution at random gives a natural
+half-score comparison. To go further, the algorithm accounts for the
+conflict between a person's two roles from the start.
 
 \subsection{Prior work}
 
@@ -130,81 +196,37 @@ smaller when the sets have unequal sizes.
 
 \subsection{Proof strategy}
 
-On a graph of order $2M$ close to complete, the deficit from $M$
-charges for omitted vertices, unequal side sizes and missing arcs
-between the sides. In Section~\ref{sec:exact} the missing edges
-encode a bisection. Each row has at most one edge leaving its
-block. Splitting a row across the two sides costs at least two
-crossings inside the row. Rounding rows and blocks recovers a
-bisection of the input. If the deleted graph has maximum degree
-two, it consists of paths and cycles. A dynamic program then needs
-only the side sizes and the endpoint labels.
+In a complete symmetric graph on $2M$ vertices the score of a
+disjoint pair is $\sqrt{|S||T|}\le M$. Equality requires a
+\emph{bisection}, a partition into equal halves. Each missing
+link across a bisection costs exactly $1/M$ in score. The proof
+of the main theorem encodes a cut problem in these missing links.
+It has to rule out taking unequal sides or leaving people out
+to avoid paying for a cut. Large blocks force a nearly optimal
+pair to encode a genuine bisection. For a bounded number of
+missing links per vertex, rows inside each block enforce the
+same rule. With at most two missing neighbors the missing links
+form paths and cycles, which can be processed in order.
 
-A single crossing changes the score of a bisection by only $1/M$.
-To obtain a constant relative gap, let $\gamma$ be the maximum
-fraction of edges cut in a multigraph. Sections~\ref{sec:calibrate}
-and~\ref{sec:sparse} construct a simple regular graph whose
-optimum, after scaling, is arbitrarily close to $\gamma+\off$. A matching controls imbalance
-and a uniform weight penalizes omitted vertices. The resulting upper
-bound holds for every disjoint pair, and a bisection attains the
-lower bound. Section~\ref{sec:hardness} applies the cut gaps and
-Section~\ref{sec:overlap} accounts for vertices in both sets.
+Section~\ref{sec:additive} enlarges an additive gap by duplicating
+vertices. Duplication preserves ratios, so Section~\ref{sec:approx}
+uses a different construction for Theorem~\ref{ext:gap}. It turns
+the largest fraction of edges crossing a cut into a density score,
+paying a fixed offset to control imbalance and omissions.
+Section~\ref{sec:overlap} separates the contribution of shared
+vertices. In Section~\ref{sec:sdp}, opposite vectors represent
+conflicting roles. A hyperplane can select at most one of them.
+Mixing thresholds gives the gain over $1/2$, and conditional
+expectations make the choices deterministic.
 
-On a loopless graph, color the vertices red or blue and retain
-only red sources and blue destinations from an unrestricted
-optimum. Conditional expectations give a coloring with score at
-least $d(G)/2$. The complete graph example shows that this comparison
-is asymptotically sharp. To improve the approximation ratio,
-Section~\ref{sec:sdp} rounds a semidefinite relaxation of the
-disjoint problem. When both roles of a vertex are eligible, their unit
-vectors are antipodal, so a hyperplane selects at most one role.
-A mixture of reciprocal thresholds for the roles gives the gain
-over $1/2$. Conditional expectations make the choices deterministic.
+\section{Proof of the main theorem}\label{sec:proof}
 
-\section{Results and notation}\label{sec:statements}
-
-\subsection{Hardness of approximation}\label{sec:approx}
-
-We use the convention that an $\alpha$-approximation to a maximum
-returns a feasible solution worth at least $\alpha$ times the
-optimum. There is a constant gap at fixed degree. Put
-\[
- \msc=\frac{\sqrt{10}-3}{4},\qquad \off=\frac12+\msc,\qquad
- \alpha_*=\frac{16/21+\off}{17/21+\off}
-          =\frac{43+21\sqrt{10}}{47+21\sqrt{10}}=0.964729\ldots .
-\]
-
-For each $\alpha>\alpha_*$ it is NP-hard to obtain an
-$\alpha$-approximation on simple symmetric $D_0$-regular graphs,
-where $D_0$ is a constant depending on $\alpha$.
-Every adjacency eigenvalue on the orthogonal complement of the
-constants has magnitude at most $0.51D_0$. The reduction and
-choice of constants appear in Sections~\ref{sec:calibrate}
-through~\ref{sec:hardness}.
-
-\subsection{Overlap constraints}
-For each $\alpha>\alpha_*$ there is a constant $\beta>0$ such that
-the hardness result in Section~\ref{sec:approx} holds when the disjointness
-condition is replaced by $|S\cap T|\le k$ or $|S\cap T|=k$, for any
-polynomial-time computable $k=k(N)$ with $0\le k\le\beta N$ on
-graphs of order $N$.
-
-For symmetric graphs and fixed rational $0<\theta<1$,
-obtaining additive error $O(N^{1-\varepsilon})$ for any fixed
-$\varepsilon>0$ is NP-hard under any of the constraints
-$|S\cap T|\le\lfloor\theta N\rfloor$,
-$|S\cap T|=\lfloor\theta N\rfloor$ or
-$|S\cap T|\ge\lfloor\theta N\rfloor$.
-
-Section~\ref{sec:overlap} gives the reductions for these constraints.
-
-\subsection{Approximation on general directed graphs}
-A deterministic polynomial-time algorithm attains $0.51\,\opt(G)$
-or more on every directed graph, including graphs with nonnegative
-rational arc weights. Section~\ref{sec:sdp} gives the algorithm
-and its analysis.
-
-\section{An exact reduction and uniform duplication}\label{sec:exact}
+The reduction starts with Max Cut, which asks whether one can
+partition a graph so that at least a given number of edges cross
+the partition. We first allow the number of missing neighbors to
+grow. This gives the basic reduction and the exact score used
+in Section~\ref{sec:additive}. We then enforce the fixed degree
+condition and give the algorithm for the remaining case.
 
 \subsection{Encoding a bisection}
 
@@ -356,76 +378,6 @@ Even the exact squared optimum on $N$ vertices belongs to a polynomial
 list, given by $e^2/(st)$ for $1\le s,t\le N$, $0\le e\le N^2$.
 Binary search on the list uses $O(\log N)$ calls to an NP oracle
 for squared thresholds.
-
-\subsection{Uniform duplication}
-
-For a graph $H$ on a finite set $V$ and a finite set $C$
-of size $r$, form $H^{(r)}$ on $V\times C$ by replacing an arc
-$uv$ by all arcs from copies of $u$ to copies of $v$. For
-$f\colon V\to C$ put $S_f=\{u:(u,f(u))\in S\}$ and define $T_f$
-in the same way. Write $K=r^{\abs V}$.
-
-\begin{lemma}\label{lem:sample}
-If $H$ is loopless, then for $S,T\subseteq V\times C$
-\[
- r\sum_f\abs{S_f}=K\abs S,\qquad
- r^2\sum_f e_H(S_f,T_f)=K e_{H^{(r)}}(S,T).
-\]
-\end{lemma}
-\begin{proof}
-If $C$ is empty both identities reduce to $0=0$. Otherwise
-a uniform function selects a given copy with probability $1/r$.
-An arc uses distinct base vertices, so its specified pair of copies
-is selected with probability $1/r^2$. Sum these probabilities.
-\end{proof}
-
-\begin{theorem}\label{thm:scaling}
-For loopless $H$, $r\ge1$ and $d\ge0$, one has $\opt(H^{(r)})\le rd$
-if and only if $\opt(H)\le d$. In particular,
-$\opt(H^{(r)})=r\opt(H)$.
-\end{theorem}
-\begin{proof}
-Lifting disjoint sets to all their copies multiplies their sizes
-by $r$ and the arc count by $r^2$. This proves the forward implication.
-Conversely let $\opt(H)\le d$. A disjoint pair $S,T$ projects to
-disjoint sets $S_f,T_f$ for every $f$. By Lemma~\ref{lem:sample}
-and Cauchy's inequality,
-\[
- \frac{K}{r^2}e_{H^{(r)}}(S,T)
- \le d\sum_f\sqrt{\abs{S_f}\abs{T_f}}
- \le d\sqrt{\sum_f\abs{S_f}\sum_f\abs{T_f}}
- =\frac{Kd}{r}\sqrt{\abs S\abs T}.
-\]
-An empty projected side contributes zero.
-\end{proof}
-
-The loopless hypothesis matters. Duplicating a loop creates arcs
-between distinct copies of the same vertex. For the single loop on
-one vertex, duplication with $r=2$ changes the optimum from zero
-to one. The use of the same function for both roles is equally
-important, since two independent choices at a vertex might place it
-on both projected sides.
-
-\subsection{Additive approximation}
-Fix $\varepsilon>0$. Duplicate the reduction graph uniformly
-$r=a^p$ times, with a fixed positive integer $p$ satisfying
-$(p+3)\varepsilon>6$. Regularity and symmetry persist. On the
-resulting $N=2Mr=\Theta(a^{p+3})$ vertices, distinct possible
-minimum costs give optimum values separated by at least
-\[
- \frac{2r}{M}=\Theta(a^{p-3}),\qquad
- \frac{2r/M}{N^{1-\varepsilon}}
- =\Theta(a^{(p+3)\varepsilon-6}).
-\]
-Thus the separation exceeds twice any prescribed error bound
-$C_0N^{1-\varepsilon}$ for all sufficiently large $a$. A polynomial
-algorithm giving a value within that two-sided error would recover
-$c_*$ by rounding, with the bounded exceptional sizes handled by
-exhaustive search. A feasible pair of that quality would suffice
-as well, by comparing squared scores to squared midpoints.
-Unless $\mathrm{P}=\mathrm{NP}$ such algorithms cannot exist.
-A fully polynomial time approximation scheme is ruled out too,
-since relative loss $1/N$ gives absolute loss at most $1/2$.
 
 \subsection{A fixed number of missing neighbors}
 
@@ -646,6 +598,8 @@ all optimizers and yields $\opt(G)=M-2c_*/M$. Equivalently
 $J$ has minimum bisection cost $2c_*$, with every minimum bisection
 made of whole blocks.
 
+\subsection{The algorithm for paths and cycles}
+
 For the algorithmic side, if $J$ has maximum degree at most two,
 scan its paths and cycles in order. Give each vertex a label
 $S,T$ or unused. At each step store, for each pair of running side
@@ -657,9 +611,104 @@ minimize over the endpoint labels and retain the sizes. The table
 enumerates exactly the attainable size pairs with their minimum
 losses. For $N$ vertices it takes $O(N^3)$ operations. Maximize
 $(st-q)/\sqrt{st}$ over positive terminal sizes using their stored
-losses $q$. This proves the transition at three missing neighbors.
+losses $q$, or return zero if there is no such size pair. Compare
+scores exactly by comparing their squares.
 
-\section{Transferring a cut gap to disjoint density}\label{sec:calibrate}
+Together, Lemma~\ref{lem:squared}, Theorem~\ref{thm:fixedDegree}
+and this algorithm prove the main theorem.
+
+\section{Additive error by duplicating vertices}\label{sec:additive}
+To prove Theorem~\ref{ext:additive}, we need a way to enlarge the
+gap between successive scores without introducing better solutions.
+The key is to project both sides using the same random copy of
+each vertex.
+
+\subsection{Uniform duplication}
+
+For a graph $H$ on a finite set $V$ and a finite set $C$
+of size $r$, form $H^{(r)}$ on $V\times C$ by replacing an arc
+$uv$ by all arcs from copies of $u$ to copies of $v$. For
+$f\colon V\to C$ put $S_f=\{u:(u,f(u))\in S\}$ and define $T_f$
+in the same way. Write $K=r^{\abs V}$.
+
+\begin{lemma}\label{lem:sample}
+If $H$ is loopless, then for $S,T\subseteq V\times C$
+\[
+ r\sum_f\abs{S_f}=K\abs S,\qquad
+ r^2\sum_f e_H(S_f,T_f)=K e_{H^{(r)}}(S,T).
+\]
+\end{lemma}
+\begin{proof}
+If $C$ is empty both identities reduce to $0=0$. Otherwise
+a uniform function selects a given copy with probability $1/r$.
+An arc uses distinct base vertices, so its specified pair of copies
+is selected with probability $1/r^2$. Sum these probabilities.
+\end{proof}
+
+\begin{theorem}\label{thm:scaling}
+For loopless $H$, $r\ge1$ and $d\ge0$, one has $\opt(H^{(r)})\le rd$
+if and only if $\opt(H)\le d$. In particular,
+$\opt(H^{(r)})=r\opt(H)$.
+\end{theorem}
+\begin{proof}
+Lifting disjoint sets to all their copies multiplies their sizes
+by $r$ and the arc count by $r^2$. This proves the forward implication.
+Conversely let $\opt(H)\le d$. A disjoint pair $S,T$ projects to
+disjoint sets $S_f,T_f$ for every $f$. By Lemma~\ref{lem:sample}
+and Cauchy's inequality,
+\[
+ \frac{K}{r^2}e_{H^{(r)}}(S,T)
+ \le d\sum_f\sqrt{\abs{S_f}\abs{T_f}}
+ \le d\sqrt{\sum_f\abs{S_f}\sum_f\abs{T_f}}
+ =\frac{Kd}{r}\sqrt{\abs S\abs T}.
+\]
+An empty projected side contributes zero.
+\end{proof}
+
+The loopless hypothesis matters. Duplicating a loop creates arcs
+between distinct copies of the same vertex. For the single loop on
+one vertex, duplication with $r=2$ changes the optimum from zero
+to one. The use of the same function for both roles is equally
+important, since two independent choices at a vertex might place it
+on both projected sides.
+
+\subsection{Additive approximation}
+Fix $\varepsilon>0$. Take the graph of Theorem~\ref{thm:maxCut},
+where $M=4a^2(2a+1)$, and duplicate each vertex $r=a^p$ times
+for a fixed positive integer $p$ satisfying
+$(p+3)\varepsilon>6$. Regularity and symmetry persist. On the
+resulting $N=2Mr=\Theta(a^{p+3})$ vertices, distinct possible
+minimum costs give optimum values separated by at least
+\[
+ \frac{2r}{M}=\Theta(a^{p-3}),\qquad
+ \frac{2r/M}{N^{1-\varepsilon}}
+ =\Theta(a^{(p+3)\varepsilon-6}).
+\]
+Thus the separation exceeds twice any prescribed error bound
+$C_0N^{1-\varepsilon}$ for all sufficiently large $a$. A polynomial
+algorithm giving a value within that two-sided error would recover
+$c_*$ by rounding, with the bounded exceptional sizes handled by
+exhaustive search. A feasible pair of that quality would suffice
+as well, by comparing squared scores to squared midpoints.
+Unless $\mathrm{P}=\mathrm{NP}$ such algorithms cannot exist.
+A fully polynomial time approximation scheme is ruled out too,
+since relative loss $1/N$ gives absolute loss at most $1/2$.
+
+This proves Theorem~\ref{ext:additive}.
+
+\section{Hardness of approximation at fixed degree}\label{sec:approx}
+We prove Theorem~\ref{ext:gap} by transferring a gap for Max Cut,
+realizing the weighted construction by a simple graph and choosing
+the parameters of the reduction. Put
+\[
+ \msc=\frac{\sqrt{10}-3}{4},\qquad \off=\frac12+\msc,\qquad
+ \alpha_*=\frac{16/21+\off}{17/21+\off}.
+\]
+The last ratio equals the constant in Theorem~\ref{ext:gap}.
+An $\alpha$-approximation returns a feasible solution of value at
+least $\alpha$ times the optimum.
+
+\subsection{Transferring a cut gap to disjoint density}\label{sec:calibrate}
 
 The exact construction works near the largest possible score for
 its order. To obtain a constant factor gap we will instead encode the
@@ -670,7 +719,7 @@ set $V$, write $H(S,T)=\sum_{i\in S,j\in T}H_{ij}$. We use
 one. The order is $N=|V|$, and $J$ denotes the matrix with entries
 $1/N$. Statements involving normalization by $N$ use $N>0$.
 
-\subsection{Completing partial cuts}
+\subsubsection{Completing partial cuts}
 
 \begin{lemma}\label{lem:roundCut}
 If $H$ has zero diagonal and $x\in[0,1]^V$, some $X\subseteq V$ satisfies
@@ -696,7 +745,7 @@ endpoints are in $U$. The total weight of such edges is at least
 $|U|/2$ by regularity.
 \end{proof}
 
-\subsection{The matching weight}
+\subsubsection{The matching weight}
 
 Let $R$ be another stochastic matrix and put
 \[
@@ -768,7 +817,7 @@ Take $\sqrt t=(\sqrt{10}+1)/3$. Equality holds at $\mu=\msc$
 by substitution, and the left side decreases faster as $\mu$ decreases.
 \end{proof}
 
-\subsection{From an arbitrary loopless graph to a balanced cut}
+\subsubsection{From an arbitrary loopless graph to a balanced cut}
 
 Say that $H,R$ \emph{realize} $\gamma$ when they satisfy the
 stochastic, diagonal and cut hypotheses of Theorem~\ref{thm:transfer}
@@ -819,7 +868,7 @@ send all the mass of the smaller side to the larger. Its score is
 $(1+t/(1+t)+\mu)/\sqrt t$, strictly greater than the balanced
 value. Thus the coefficient is sharp for this choice of $H,J,R$.
 
-\section{A simple regular graph of fixed degree}\label{sec:sparse}
+\subsection{A simple regular graph of fixed degree}\label{sec:sparse}
 
 Use $\|\cdot\|$ for the operator norm on Euclidean space. All matrices
 in a product have compatible index sets. We first replace the
@@ -853,7 +902,7 @@ product of Reingold, Vadhan and Wigderson~\cite{RVW} with a separate
 local walk for each cloud. The two-sided norm estimate allows
 the cloud sizes to vary.
 
-\subsection{Replacing parallel edges}
+\subsubsection{Replacing parallel edges}
 
 Let $\mathbb F$ be a finite field of order $q$ and put
 $Y=\mathbb F^2$. For $c\in\mathbb F$ let $C_c$ be the zero-one matrix
@@ -930,7 +979,7 @@ If $x_i$ is the fraction selected in the $i$th fiber, the weight is
 $|Y|x^{\mathsf T}H(\mathbf1-x)$. Apply Lemma~\ref{lem:roundCut}.
 \end{proof}
 
-\subsection{Uniform bounds for the output}
+\subsubsection{Uniform bounds for the output}
 
 Call a graph \emph{bounded by $[l,u]$} if every disjoint pair has
 $e_G(S,T)\le u\sqrt{|S||T|}$ and some bisection satisfies the reverse
@@ -989,7 +1038,7 @@ for each unordered pair, possible since $q\ge D$.
 Apply Theorem~\ref{thm:transferGap}.
 \end{proof}
 
-\subsection{Choice of parameters and construction time}
+\subsubsection{Choice of parameters and construction time}
 
 Fix $\eta>0$. Choose rational $\mu\ge\msc$ close enough to $\msc$
 and $\delta>0$ small. Choose a sufficiently large even $h$ divisible
@@ -1022,7 +1071,7 @@ constants for fixed $\eta$, independent of the input graph. The
 output order is linear in the number of input edge occurrences,
 and its construction takes polynomial time.
 
-\section{Hardness factors}\label{sec:hardness}
+\subsection{Hardness factors}\label{sec:hardness}
 
 Suppose it is NP-hard to distinguish $\gamma\ge Y-\xi$ from
 $\gamma\le Z+\xi$ for every sufficiently small constant $\xi>0$,
@@ -1031,7 +1080,7 @@ ratio
 \begin{equation}\label{eq:gap}
  \alpha>\frac{Z+\off}{Y+\off}
 \end{equation}
-is NP-hard for disjoint density in the class of graphs in Section~\ref{sec:approx}. Indeed, choose $\xi,\eta$ so that
+is NP-hard for disjoint density on the graphs of Theorem~\ref{ext:gap}. Indeed, choose $\xi,\eta$ so that
 $\alpha(Y-\xi+\off-\eta)>Z+\xi+\off+\eta$. A rational threshold
 times $w$ strictly between the two bounds separates the instances.
 For a randomized algorithm returning feasible pairs with constant
@@ -1042,7 +1091,7 @@ For general comparisons of regular and unrestricted constraint
 satisfaction problems see Stankovi\'c~\cite{St}. Here the construction
 also controls arbitrary partial cuts and the nontrivial spectrum.
 
-\subsection{A gap from published results}
+\subsubsection{A gap from published results}
 
 The absolute cut fractions matter because of the additive offset.
 We give the calculation using the parity gadgets of Trevisan, Sorkin,
@@ -1086,9 +1135,10 @@ adding two if it differs from the anchor.
 All auxiliary choices are local. If $s$ is the maximum satisfied
 fraction, Lemma~\ref{lem:parity} gives
 $\gamma=(15+2s)/21$. Thus we may take $Y=17/21$, $Z=16/21$ in
-\eqref{eq:gap}, giving $\alpha_*$.
+\eqref{eq:gap}, giving $\alpha_*$. This proves Theorem~\ref{ext:gap}
+from published hardness results.
 
-\subsection{A sharper gap from optimal Max Cut hardness}
+\subsubsection{A sharper gap from optimal Max Cut hardness}
 
 The recent direct proof of optimal Max Cut hardness~\cite{Direct}
 and its exposition by Hadfield~\cite[Theorem~9.1 and Corollary~9.2]{Had}
@@ -1124,7 +1174,7 @@ Clear the positive denominators. The bounds
 $3.162<\sqrt{10}<3.1623$ and $1/\sqrt2>0.707$ suffice by substitution.
 \end{proof}
 
-\subsection{Other normalizations and stronger expansion}
+\subsubsection{Other normalizations and stronger expansion}
 
 The same gap holds if $\sqrt{st}$ is replaced by any denominator
 $g(s,t)\ge\sqrt{st}$ with $g(s,s)=s$, for example $(s+t)/2$
@@ -1156,6 +1206,11 @@ spectral slack and then choose the other parameters.
 The limiting hardness threshold remains strictly below one.
 
 \section{How much overlap is allowed?}\label{sec:overlap}
+
+Theorem~\ref{ext:overlap} concerns the same score with
+a constraint on how many vertices occupy both roles. We use the
+regular graphs above for small overlaps and separate constructions
+for a prescribed fraction of the population.
 
 On a $D_0$-regular symmetric graph, taking both sets equal to the
 whole vertex set attains $D_0$, an upper bound by the degree
@@ -1386,7 +1441,13 @@ $\ge$. In the additive claims the separation eventually exceeds
 twice any specified error bound. Bounded exceptional instances can
 be solved by exhaustive search.
 
+These reductions prove Theorem~\ref{ext:overlap}.
+
 \section{Rounding beyond one half}\label{sec:sdp}
+
+We first derive a guarantee of $1/2$ and identify its limitation.
+We then prove Theorem~\ref{ext:round} by optimizing over vectors
+that represent the two roles of each vertex.
 
 Charikar~\cite{C} observes that an approximation for the unrestricted problem
 transfers within a constant factor. Here the loss can be taken to be
@@ -1796,56 +1857,41 @@ the rounded guess, which is at least the optimal arc weight. The
 comparison of final scores and all rational computations require
 only polynomial bit length.
 
-\section{Conclusion}\label{sec:conclusion}
+This completes the proof of Theorem~\ref{ext:round}.
 
-Charikar's disjointness condition makes exact optimization NP-hard,
-even if the only edges missing from a complete symmetric graph
-form a connected cubic bipartite graph. With at most two missing
-neighbors per vertex the problem is polynomial-time solvable.
-At fixed degree there is a constant approximation gap. On arbitrary
-directed graphs the rounding algorithm guarantees at least $0.51$
-of the optimum.
+\section{Discussion}\label{sec:discussion}
 
-\subsection{Further questions}
+Allowing the same person to send and receive gives a polynomial-time
+problem. Requiring distinct roles makes the threshold test
+NP-complete. For exact optimization on symmetric graphs, the distinction
+between two and three missing neighbors per vertex is decisive.
 
-What is the best polynomial-time approximation ratio for
-$\opt(G)$? A natural question is whether one can
-exploit both negative terms in the signed inner product at once.
-The estimate in \eqref{eq:correlation} discards a nonnegative
-cross term and bounds one opposing role by its worst permitted
-value. These losses matter for arcs with comparable diagonal entries.
-It would also be useful to determine the best possible guarantee of
-this relaxation, even for symmetric graphs.
+\subsection{Open questions}
 
-In the other direction, the triangle example rules out reducing
-the matching weight in the particular transfer used here.
-Can a different construction give an offset below $\off$ while
-retaining a uniform upper bound on all rectangles?
-For overlap, the constant factor gap under a small cap and the
-additive obstruction at arbitrary fixed fractions leave open the
-dependence of the optimal ratio on that fraction.
+What is the best fraction of $\opt(G)$ that a polynomial-time
+algorithm can guarantee? Theorems~\ref{ext:gap} and~\ref{ext:round}
+leave a gap between $0.51$ and $\alpha_*$ under
+$\mathrm P\ne\mathrm{NP}$. The conditional improvement
+\eqref{eq:optimalinput} still leaves room on both sides.
+How does the optimal fraction depend on a cap on $|S\cap T|$?
+Theorem~\ref{ext:overlap} gives a ratio obstruction for small caps
+and an additive obstruction for all fixed fractions.
 
-\subsection{Lean formalization}
+\subsection{Directions for further work}
 
-The Lean~4 library \texttt{DisjointDensity}~\cite{leanDisjointDensity}
-proves the numbered statements. The declaration \texttt{fixedDegree}
-verifies the reduction from Simple Max Cut and the integer threshold
-test in Theorem~\ref{thm:fixedDegree}. The declaration
-\texttt{graphGap} gives the score and spectral bounds under the
-stated incidence and mixing hypotheses. The rounding proofs start
-from \eqref{eq:correlation} and finite level sums. They include the
-rational certificate for the threshold mixture and the inequalities
-used in deterministic selection.
+On the algorithmic side, the estimate in
+\eqref{eq:correlation} discards a nonnegative cross term and
+bounds one opposing role by its worst permitted value. A joint
+bound on both roles could improve the guarantee for arcs whose
+diagonal entries are comparable. An example where the relaxation
+itself overestimates the optimum by a large factor would put a
+limit on this approach.
 
-The complexity deductions, the algorithm for paths and cycles,
-the hardness and expander inputs, the semidefinite relaxation,
-the Gaussian probability formula and the numerical implementation
-are arguments in the text. The formalization does not model
-computational complexity.
-
-The source archive includes the Lean proofs and a guide matching
-them to the paper. The file \texttt{anc/README.md} gives the build
-and verification commands.
+For hardness, the triangle example limits how far the matching
+weight can be reduced in the present construction. A different
+way to control omitted vertices and unequal side sizes might
+lower the offset $\off$. Formula~\eqref{eq:gap} shows directly
+how much each reduction in that offset would improve the bound.
 
 \subsection{AI use}
 
@@ -1856,6 +1902,29 @@ and compute numerical certificates. Separate automated reviews
 examined the reductions and the approximation analysis.
 Kernel checks apply to the formal statements under their stated
 hypotheses. No human verification is claimed.
+
+\subsection{Lean formalization}
+
+The Lean~4 library \texttt{DisjointDensity}~\cite{leanDisjointDensity}
+proves the numbered results in the proof sections. The declaration \texttt{fixedDegree}
+verifies the reduction from Simple Max Cut and the integer threshold
+test in Theorem~\ref{thm:fixedDegree}. The declaration
+\texttt{graphGap} gives the score and spectral bounds under the
+stated incidence and mixing hypotheses. The rounding proofs start
+from \eqref{eq:correlation} and finite level sums. They include the
+rational certificate for the threshold mixture and the inequalities
+used in deterministic selection.
+
+The complexity deductions for the main theorem and its
+extensions, the algorithm for paths and cycles,
+the hardness and expander inputs, the semidefinite relaxation,
+the Gaussian probability formula and the numerical implementation
+are arguments in the text. The formalization does not model
+computational complexity.
+
+The source archive includes the Lean proofs and a guide matching
+them to the paper. The file \texttt{anc/README.md} gives the build
+and verification commands.
 
 \begin{thebibliography}{99}
 \raggedright

@@ -14,7 +14,7 @@ Suppose $1\le d<n$ and $nd$ is even. Let $N$ count labelled simple $d$-regular g
 | $\liminf d/\sqrt n>c_*$, $d\le n/2$ | Some $d$-vertex-connected $G$ has $NP(G)\ge NA(G)\ge\exp(\Omega(d))$. |
 | $d\sim c_*\sqrt n$, $d-c_*\sqrt n-c_*^2\log d\to+\infty$ | Some $d$-vertex-connected $G$ has $NA(G)\to\infty$. |
 
-For $D=A$ or $P$ and $M_D=\max_G ND(G)$, the limit of $(\log M_D)/d$ at $d\sim c\sqrt n$ is the variational function $J(c)$ in Section 2.3 for every $c>0$. When $d/\sqrt n\to\infty$ and $d=o(n)$, $\log M_D\sim 2d^3/n$. Every target containing a clique of order $d$ realizes these logarithmic rates.
+For $D=A$ or $P$ and $M_D=\max_G ND(G)$, the limit of $(\log M_D)/d$ at $d\sim c\sqrt n$ is the variational function $J(c)$ in Section 3.1 for every $c>0$. When $d/\sqrt n\to\infty$ and $d=o(n)$, $\log M_D\sim 2d^3/n$. Every target containing a clique of order $d$ realizes these logarithmic rates.
 
 The upper bound separates nearly blocked orders from the smooth part of the likelihood. Prescribed-rank estimates and quadratic exponential moments control the smooth part. In the exceptional orders, residual degree $j$ carries weight $1/(j!)^2$ from counting simple graphs and their completions. Optimizing the generating series gives $c_*$.
 

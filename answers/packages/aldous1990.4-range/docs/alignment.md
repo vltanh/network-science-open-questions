@@ -2,6 +2,16 @@
 
 [Paper](paper.pdf) · [Challenge](../lean/palomar/RangeTail/Challenge.lean) · [Solution](../lean/palomar/RangeTail/Solution.lean) · [Proof dependencies](paper_routes.tsv)
 
+## Results in the introduction
+
+| Result | Proof | Lean declarations and scope |
+| --- | --- | --- |
+| Main theorem, symmetric chains | Section 2 | `symmetricRange` bounds all prefixes up to an arbitrary finite horizon. `relativeCaps` supplies the cutoff argument. |
+| Theorem A, reversibility | Section 3 | `aldous` allows restarts. `graphRange` treats graph walks and `rareStart` constructs the exceptional start. |
+| Theorem B, repeat visits | Section 4 | `concaveRange` quantifies over the reward and the time on a common event. |
+| Theorem C, state-dependent rewards | Section 5 | `rewardUpper` and `iidRewardLower` give the upper and lower bounds for a fixed family of rewards. |
+| Theorem D, fast coverage | Section 6 | `fastestCover`, `cycleCover` and `coverRigidity` give the probability bound, the cycle example and the transition structure at equality. |
+
 ## Probability model
 
 A finite state type `V` has size $n$. A finite sample type carries a nonnegative mass function summing to one. In [Walk.lean](../lean/RangeTail/Walk.lean), `Known X j` means determined by the observations at indices strictly below $j$. The structure `Walk` assumes detailed balance, probability laws for each transition row and the stationary vector, and the conditional distribution of each observation tested against all real functions of its prefix. At index zero and at prescribed restart indices this distribution is the stationary vector. All other observations use the preceding state and the same transition matrix. These tests determine all word probabilities by induction.
@@ -17,26 +27,26 @@ Each row names a declaration in the `RangeTail` namespace. In the Challenge and 
 | Statement | Declaration | Interpretation |
 | --- | --- | --- |
 | Theorem 1 | [`poissonTangent`](../lean/RangeTail/Tangent.lean) | Fixed local caps, tangency points and weights are arbitrary. Constants depend on the margin and observation budget. |
-| Corollary 2 | [`commonCap`](../lean/RangeTail/Range.lean) | The additive comparison holds simultaneously over all prefixes of a linear horizon and all common caps. |
-| Proposition 3 | [`relativeCaps`](../lean/RangeTail/Relative.lean) | The relative comparison holds simultaneously over all common caps on an arbitrary finite horizon. |
-| Theorem 4 | [`concaveRange`](../lean/RangeTail/Concave.lean) | Each path in the good event satisfies the inequality for every prefix and every nondecreasing concave sequence starting at zero. |
-| Theorem 5 | [`aldous`](../lean/RangeTail/Relative.lean) | The range counts the initial visit and every distinct observation by the chosen prefix. |
-| Corollary 6 | [`dominatedRange`](../lean/RangeTail/Starts.lean) | A bounded initial likelihood ratio suffices for a single walk. |
-| Corollary 7 | [`symmetricRange`](../lean/RangeTail/Starts.lean) | Any initial law is allowed for a symmetric stochastic matrix. |
-| Corollary 8 | [`graphRange`](../lean/RangeTail/Starts.lean) | Any initial law is allowed for a simple graph, with holding at isolated vertices. |
-| Proposition 9 | [`iidLowerTail`](../lean/RangeTail/Sharp.lean) | Independent uniform draws achieve the range profile with a Gaussian lower tail. |
-| Proposition 10 | [`rareStart`](../lean/RangeTail/Rare.lean) | A biased path has a rare endpoint from which almost certain full coverage is possible in a linear budget. |
-| Theorem 11 | [`poissonComparison`](../lean/RangeTail/Entropy.lean) | The changed law need only be absolutely continuous with bounded relative entropy. Poisson means are computed under that law. |
-| Theorem 12 | [`rewardUpper`](../lean/RangeTail/Entropy.lean) | The bad event exceeds every feasible Poisson allocation by the margin. |
-| Theorem 13 | [`iidRewardLower`](../lean/RangeTail/Independent.lean) | Independent observations have a Gaussian lower tail relative to their Poisson allocation. |
-| Lemma 14 | [`delayed_tail`](../lean/RangeTail/Delayed.lean) | Mean conditions are tested against nonnegative functions of the increment history up to the delay. |
-| Lemma 15 | [`charge_sum`](../lean/RangeTail/Marks.lean) | Across the specified lags, each earlier index pays for at most the cap on marked returns. |
-| Lemma 16 | [`Forecast.reverse_identity`](../lean/RangeTail/Forecast.lean) | The reverse identity holds against all suffix functions, including windows with restarts. |
-| Lemma 17 | [`potential`](../lean/RangeTail/Potential.lean) | A pathwise inequality charges shortfall, approximation error, lag and a weighted sum of prediction errors. |
-| Lemma 18 | [`budget_cover`](../lean/RangeTail/Rounding.lean) | A short histogram approximates the pathwise total in the sum of absolute errors. |
-| Lemma 19 | [`cover_bound`](../lean/RangeTail/Rounding.lean) | Geometric weights bound the cardinality of the histogram family. |
-| Lemma 20 | [`scales`](../lean/RangeTail/Scales.lean) | The lag thresholds have enough total mass for marked returns and satisfy the bound on histogram counts. |
-| Lemma 21 | [`gap_large`](../lean/RangeTail/Poisson.lean) | The excess above any tangent is a small fraction of the realized count for sufficiently large caps. |
+| Lemma 2 | [`delayed_tail`](../lean/RangeTail/Delayed.lean) | Mean conditions are tested against nonnegative functions of the increment history up to the delay. |
+| Lemma 3 | [`charge_sum`](../lean/RangeTail/Marks.lean) | Across the specified lags, each earlier index pays for at most the cap on marked returns. |
+| Lemma 4 | [`Forecast.reverse_identity`](../lean/RangeTail/Forecast.lean) | The reverse identity holds against all suffix functions, including windows with restarts. |
+| Lemma 5 | [`potential`](../lean/RangeTail/Potential.lean) | A pathwise inequality charges shortfall, approximation error, lag and a weighted sum of prediction errors. |
+| Lemma 6 | [`budget_cover`](../lean/RangeTail/Rounding.lean) | A short histogram approximates the pathwise total in the sum of absolute errors. |
+| Lemma 7 | [`cover_bound`](../lean/RangeTail/Rounding.lean) | Geometric weights bound the cardinality of the histogram family. |
+| Lemma 8 | [`scales`](../lean/RangeTail/Scales.lean) | The lag thresholds have enough total mass for marked returns and satisfy the bound on histogram counts. |
+| Lemma 9 | [`gap_large`](../lean/RangeTail/Poisson.lean) | The excess above any tangent is a small fraction of the realized count for sufficiently large caps. |
+| Corollary 10 | [`commonCap`](../lean/RangeTail/Range.lean) | The additive comparison holds simultaneously over all prefixes of a linear horizon and all common caps. |
+| Proposition 11 | [`relativeCaps`](../lean/RangeTail/Relative.lean) | The relative comparison holds simultaneously over all common caps on an arbitrary finite horizon. |
+| Theorem 12 | [`aldous`](../lean/RangeTail/Relative.lean) | The range counts the initial visit and every distinct observation by the chosen prefix. |
+| Corollary 13 | [`dominatedRange`](../lean/RangeTail/Starts.lean) | A bounded initial likelihood ratio suffices for a single walk. |
+| Corollary 14 | [`symmetricRange`](../lean/RangeTail/Starts.lean) | Any initial law is allowed for a symmetric stochastic matrix. |
+| Corollary 15 | [`graphRange`](../lean/RangeTail/Starts.lean) | Any initial law is allowed for a simple graph, with holding at isolated vertices. |
+| Proposition 16 | [`rareStart`](../lean/RangeTail/Rare.lean) | A biased path has a rare endpoint from which almost certain full coverage is possible in a linear budget. |
+| Theorem 17 | [`concaveRange`](../lean/RangeTail/Concave.lean) | Each path in the good event satisfies the inequality for every prefix and every nondecreasing concave sequence starting at zero. |
+| Theorem 18 | [`poissonComparison`](../lean/RangeTail/Entropy.lean) | The changed law need only be absolutely continuous with bounded relative entropy. Poisson means are computed under that law. |
+| Theorem 19 | [`rewardUpper`](../lean/RangeTail/Entropy.lean) | The bad event exceeds every feasible Poisson allocation by the margin. |
+| Theorem 20 | [`iidRewardLower`](../lean/RangeTail/Independent.lean) | Independent observations have a Gaussian lower tail relative to their Poisson allocation. |
+| Proposition 21 | [`iidLowerTail`](../lean/RangeTail/Sharp.lean) | Independent uniform draws achieve the range profile with a Gaussian lower tail. |
 | Theorem 22 | [`targetCover`](../lean/RangeTail/FastCover.lean) | A discount on departures controls the probability of visiting a prescribed set within a given number of observations. |
 | Corollary 23 | [`fastestCover`](../lean/RangeTail/FastCover.lean) | The full-coverage bound at the minimum number of observations is a power of one half. |
 | Corollary 24 | [`graphCover`](../lean/RangeTail/FastCover.lean) | For a simple random walk the bound holds from any initial law with a loss at most the square of the order. |
@@ -50,7 +60,7 @@ Each row names a declaration in the `RangeTail` namespace. In the Challenge and 
 
 ## Quantifiers and proof scope
 
-The time-uniform statements quantify over arbitrary finite horizons with constants independent of the horizon. The proof of `relative_height` gives a deterministic linear cutoff beyond which violations are impossible. In particular, the assertion about all observation times is already decided on a finite prefix. The arbitrary-start range corollaries use the explicit word law.
+The time-uniform statements quantify over arbitrary finite horizons with constants independent of the horizon. The proof of `relative_height` gives a deterministic linear cutoff beyond which violations are impossible. In particular, the assertion about all observation times is decided on a finite prefix. The arbitrary-start range corollaries use the explicit word law.
 
 The concave comparison uses the finite tail sum for the expectation of the reward at a Poisson count truncated at $m$. Its event quantifies over all rewards and all prefixes. State-dependent rewards in `rewardUpper` are fixed before sampling. Its event uses a universal quantifier over feasible allocations, which agrees with exceeding the maximum by continuity and compactness. The statements about optimizers and several prescribed starts follow in the text by choosing the independent law and by multiplying likelihood ratios, respectively. The project contains no construction of a probability measure on infinite paths.
 
