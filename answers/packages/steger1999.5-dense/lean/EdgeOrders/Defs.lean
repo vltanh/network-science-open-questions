@@ -59,17 +59,17 @@ def simple [LinearOrder V] (G : Finset (V × V)) : Prop :=
   ∀ e ∈ G, e.1 < e.2
 
 /-- Sites incident to the vertex. -/
-def incident (G : Finset (V × V)) (v : V) : Finset (V × V) :=
+def incident [DecidableEq V] (G : Finset (V × V)) (v : V) : Finset (V × V) :=
   G.filter (fun e => e.1 = v ∨ e.2 = v)
 
 /-- Number of sites at a vertex. -/
-def degree (G : Finset (V × V)) (v : V) : ℕ := (incident G v).card
+def degree [DecidableEq V] (G : Finset (V × V)) (v : V) : ℕ := (incident G v).card
 
 /-- Every vertex has the given degree. -/
-def regular (G : Finset (V × V)) (d : ℕ) : Prop := ∀ v, degree G v = d
+def regular [DecidableEq V] (G : Finset (V × V)) (d : ℕ) : Prop := ∀ v, degree G v = d
 
 /-- Number of point pairs on a specified vertex pair. -/
-def ways (S : Finset (V × V)) (e : V × V) : ℝ :=
+def ways [DecidableEq V] (S : Finset (V × V)) (e : V × V) : ℝ :=
   (degree S e.1 : ℝ) * (degree S e.2 : ℝ)
 
 /-- The vertices meeting a remaining edge span a clique of the target. -/
@@ -81,15 +81,15 @@ def residual [DecidableEq V] (S : Finset (V × V)) (p : ℝ) (e : V × V) : ℝ 
   (if e ∈ S then 1 else 0) - p
 
 /-- Sum of edge variables around a vertex. -/
-def around (G : Finset (V × V)) (y : V × V → ℝ) (v : V) : ℝ :=
+def around [DecidableEq V] (G : Finset (V × V)) (y : V × V → ℝ) (v : V) : ℝ :=
   ∑ e ∈ incident G v, y e
 
 /-- Sum of products over distinct incident pairs, by vertex expansion. -/
-def adjacent [Fintype V] (G : Finset (V × V)) (y : V × V → ℝ) : ℝ :=
+def adjacent [DecidableEq V] [Fintype V] (G : Finset (V × V)) (y : V × V → ℝ) : ℝ :=
   ((∑ v, (around G y v)^2) - 2 * ∑ e ∈ G, (y e)^2) / 2
 
 /-- Product sum on opposite endpoints of a middle edge. -/
-def outer (G : Finset (V × V)) (y : V × V → ℝ) (g : V × V) : ℝ :=
+def outer [DecidableEq V] (G : Finset (V × V)) (y : V × V → ℝ) (g : V × V) : ℝ :=
   (around G y g.1 - y g) * (around G y g.2 - y g)
 
 variable [LinearOrder V]
