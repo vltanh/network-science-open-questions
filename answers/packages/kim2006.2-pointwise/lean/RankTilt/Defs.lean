@@ -405,5 +405,51 @@ def momentRegime (m ℓ D t : ℕ) (x y E : ℝ) : Prop :=
   256*(2*x)^2*p^2*1*(2*ℓ)*m ≤ E ∧
   256*(16*y)^2*p^2*4*(4*D)*m ≤ E
 
+/-- Combinatorial hypotheses and the deterministic reference curve of the smooth law. -/
+structure smoothData {V : Type} [Fintype V] (m ℓ D : ℕ) (ρ : ℝ)
+    (H J L R : V → Finset V) (Δ : Finset V → ℝ) (charge : Finset V → V → ℝ)
+    (z : ℕ → ℝ) : Prop where
+  uniform : liveUniform m V
+  pairs : pairSplit ℓ H L R
+  contacts : contactModel D J L R
+  interaction : interactionModel D J Δ charge
+  count : ∀ t ∈ Ioc 0 m, ∀ π : Fin m ≃ V,
+    Δ (sites (block m) π t) = obstruction H L R t π
+  positive : 0 ≤ ρ
+  curve : ∀ t ∈ Ioc 0 m, 0 ≤ z t ∧ z t ≤ 3/4 ∧
+    |(m*ℓ*((t:ℝ)/m)^2 + m*(1-(t:ℝ)/m)*(ℓ:ℝ)^2*((t:ℝ)/m)^2)/(t*(2*(t:ℝ)-1)) - z t| ≤
+      9*ρ/t
+
+/-- Incident-pair coefficient remaining after removal of a fraction q of the pair exponent. -/
+def residualCoeff (m ℓ D t : ℕ) (q : ℝ) : ℝ :=
+  4 + (8*loadCap m D t + (1-q)*t)*((ℓ:ℝ)/m)
+
+/-- Common scale of the single time exponential parameters at mixing weight u. -/
+def timeScale (m r t : ℕ) (u : ℝ) : ℝ :=
+  harmonicTail m r / ((1-u)*t)
+
+/-- Numerical smallness conditions for the smooth upper bound. The exponent starts after
+rank k. The matrix estimates start after rank r. -/
+structure smoothRegime (m ℓ D k r h : ℕ) (c u E : ℝ) : Prop where
+  start : k ≤ r
+  tail : r < m
+  degree : ℓ ≤ m
+  early : h = r ∨ (h = 0 ∧ u = 0)
+  mix : u ∈ Set.Ico (0:ℝ) 1
+  tilt : c ∈ Set.Icc (0:ℝ) 2
+  fraction : u*c ≤ 1
+  cost : exceptional m D h < 1
+  pair : pairRegime m (2*ℓ) (c*((ℓ:ℝ)/m))
+  pins : sparse m k D
+  moment : ∀ t ∈ Ioc r m, momentRegime m ℓ D t
+    (timeScale m r t u * residualCoeff m ℓ D t (u*c))
+    (timeScale m r t u * 4) E
+
+/-- Finite upper correction for the smooth exponent relative to the reference curve. -/
+def smoothCorrection (m ℓ D k r h : ℕ) (ρ c u E : ℝ) : ℝ :=
+  36*ρ*harmonicTail m 0 + 4*((r-k-h:ℕ):ℝ) +
+    u*(c^2*((ℓ:ℝ)^3/m)*(1-1/(m:ℝ)^2)/24 + 32*((ℓ:ℝ)^2/m)*pairBudget m ℓ) +
+    (1-u)*(Real.log (4*((m:ℝ)+1)) + E) - Real.log (1-exceptional m D h)
+
 end RankTilt
 -- END SHARED DEFINITIONS
