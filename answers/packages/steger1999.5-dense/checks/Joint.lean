@@ -139,24 +139,121 @@ def totalError (m d : ℕ) (V₀ R S : ℕ → ℝ) : ℝ :=
 def lower (m d n : ℕ) (V₀ R S : ℕ → ℝ) : ℝ :=
   (d.factorial:ℝ)^n / pairings m * Real.exp (centralTerm m d - totalError m d V₀ R S)
 
+theorem z_le {m d t : ℕ} (hd : 1 ≤ d) (hm : 3 ≤ m) (hs : d^2 ≤ m)
+    (ht : t ∈ Icc 1 m) : z m d t ≤ 3/4 := by
+  by_cases h1 : t = 1
+  · subst t
+    norm_num [z, deficitMean, pairCount]
+  have ht₀ : (2:ℝ) ≤ t := by
+    exact_mod_cast (show 2 ≤ t from by have := (mem_Icc.mp ht).1; omega)
+  have hm₀ : (3:ℝ) ≤ m := by exact_mod_cast hm
+  have hm₁ : 0 < (m:ℝ)-1 := by linarith
+  have hm₂ : 0 < (m:ℝ)-2 := by linarith
+  have hd₁ : (1:ℝ) ≤ d := Nat.one_le_cast.mpr hd
+  have hd₂ : (d:ℝ)^2 ≤ m := by exact_mod_cast hs
+  have ht₁ : 0 < (t:ℝ)-1 := by linarith
+  have he : 0 < pairCount t := by
+    unfold pairCount
+    exact mul_pos (by linarith) (by linarith)
+  let y := (t:ℝ)*(t-1:ℝ)
+  let ℓ := (d:ℝ)-1
+  have hy : 0 ≤ y := by unfold y; positivity
+  have hk : ((m:ℝ)-t)/(m-2:ℝ) ≤ 1 := (div_le_one hm₂).mpr (by linarith)
+  rw [z,div_le_iff₀ he]
+  calc
+    _ = (ℓ + ℓ^2*(((m:ℝ)-t)/(m-2:ℝ))) * (y/(m-1:ℝ)) := by
+      unfold deficitMean y ℓ
+      field_simp
+    _ ≤ (m:ℝ) * (y/(m-1:ℝ)) := by
+      refine mul_le_mul_of_nonneg_right ?_ (div_nonneg hy hm₁.le)
+      have hh := mul_le_of_le_one_right (sq_nonneg ℓ) hk
+      unfold ℓ at *
+      nlinarith
+    _ ≤ (3/2:ℝ) * y := by
+      rw [← mul_div_assoc, div_le_iff₀ hm₁]
+      linarith only [mul_le_mul_of_nonneg_right hm₀ hy]
+    _ ≤ _ := by unfold y pairCount; nlinarith
 
-def graphEstimate : Prop := ∀ (G : Finset (V × V)) (d : ℕ) (_hg : simple G) (_hr : regular G d)
-    (_hd : 1 ≤ d) (_hm : 3 ≤ G.card) (_hs : d^2 ≤ G.card)
-    (V₀ R S : ℕ → ℝ) (_h : estimates G d V₀ R S),
+theorem smoothFormula (G : Finset (V × V)) : smooth G.card (ratio G) = exponent G 0 := by
+  funext π
+  rw [exponent_formula, smooth]
+  have hset : Icc 1 G.card = Ioc 0 G.card := by
+    ext t
+    simp only [mem_Icc, mem_Ioc]
+    omega
+  rw [hset]
+  rfl
+
+theorem fluctuationFormula (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hm : 3 ≤ G.card) (t : ℕ) (ht : t ∈ Icc 1 G.card) (π : Fin G.card ≃ ↥G) :
+    pairCount t * (ratio G t π - z G.card d t) =
+      (1-2*((d:ℝ)-1)*((t:ℝ)/G.card))*fluctuation (pairStat G t) π +
+      (1-(t:ℝ)/G.card)*fluctuation (outerStat G t) π - fluctuation (tripleStat G t) π := by
+  have h₁ : (1:ℝ) ≤ t := Nat.one_le_cast.mpr (mem_Icc.mp ht).1
+  have hp : 0 < pairCount t := by
+    unfold pairCount
+    exact mul_pos (by linarith) (by linarith)
+  rw [ratio, z, ← sub_div, mul_div_cancel₀ _ hp.ne']
+  exact centeredDeficit _ _ _ hg hr hm (mem_Icc.mp ht).2 π
+
+theorem graphEstimate (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hd : 1 ≤ d) (hm : 3 ≤ G.card) (hs : d^2 ≤ G.card)
+    (V₀ R S : ℕ → ℝ) (h : estimates G d V₀ R S) :
     |Real.log ((∑ π, Real.exp (exponent G 0 π)) / G.card.factorial) - centralTerm G.card d| ≤
-      totalError G.card d V₀ R S
+      totalError G.card d V₀ R S := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have hp : 1 ≤ G.card := by omega
+  have hx := normalizer G.card hp ((d:ℝ)-1) (slope G.card d) (wedges G.card d)
+    (ratio G) (fun t => fluctuation (pairStat G t)) (fun t => fluctuation (outerStat G t))
+    (fun t => fluctuation (tripleStat G t)) (z G.card d) V₀ R S
+    (fun _ ht => z_le hd hm hs ht) (fluctuationFormula G d hg hr hm)
+    (by rw [smoothFormula]; exact fun b hb t ht => (h b hb t ht).1)
+    (by rw [smoothFormula]; exact fun b hb t ht => (h b hb t ht).2.1)
+    (by rw [smoothFormula]; exact fun b hb t ht => (h b hb t ht).2.2)
+  rw [smoothFormula, Fintype.card_equiv e, Fintype.card_fin] at hx
+  exact hx
 
-def lawFromLocal : Prop := ∀ (T : Finset (Finset (V × V))) (m d : ℕ)
-    (_hd : 1 ≤ d) (_hm : 3 ≤ m) (_hs : d^2 ≤ m)
-    (V₀ R S : ℕ → ℝ) (_ht : T.Nonempty)
-    (_h : ∀ G ∈ T, simple G ∧ regular G d ∧ G.card = m ∧ estimates G d V₀ R S)
-    (B : Finset (Finset (V × V))) (_hb : B ⊆ T),
+theorem graphLower (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hd : 1 ≤ d) (hm : 3 ≤ G.card) (hs : d^2 ≤ G.card)
+    (V₀ R S : ℕ → ℝ) (h : estimates G d V₀ R S) :
+    lower G.card d (Fintype.card V) V₀ R S ≤ finish G G := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have h₁ := (abs_le.mp (graphEstimate G d hg hr hd hm hs V₀ R S h)).1
+  have h₂ : 0 < (∑ π, Real.exp (exponent G 0 π)) / (G.card.factorial:ℝ) :=
+    div_pos (sum_pos (fun _ _ => Real.exp_pos _) univ_nonempty)
+      (Nat.cast_pos.mpr (Nat.factorial_pos _))
+  exact le_trans (mul_le_mul_of_nonneg_left ((Real.le_log_iff_exp_le h₂).mp (by linarith))
+      (div_nonneg (by positivity) (pairings_pos _).le))
+    (graphFloor G d 0 hg hr)
+
+/-- A finite estimate for every event after restarts, conditional only on the
+local variance and mean estimates for the tilted orders. -/
+theorem lawFromLocal (T : Finset (Finset (V × V))) (m d : ℕ)
+    (hd : 1 ≤ d) (hm : 3 ≤ m) (hs : d^2 ≤ m)
+    (V₀ R S : ℕ → ℝ) (ht : T.Nonempty)
+    (h : ∀ G ∈ T, simple G ∧ regular G d ∧ G.card = m ∧ estimates G d V₀ R S)
+    (B : Finset (Finset (V × V))) (hb : B ⊆ T) :
     (T.card : ℝ) * lower m d (Fintype.card V) V₀ R S ≤ ∑ G ∈ T, finish G G ∧
     |(∑ G ∈ B, finish G G) / (∑ G ∈ T, finish G G) - B.card / (T.card : ℝ)| ≤
-      1 - (T.card : ℝ) * lower m d (Fintype.card V) V₀ R S
+      1 - (T.card : ℝ) * lower m d (Fintype.card V) V₀ R S := by
+  have hc : 0 < (T.card:ℝ) * lower m d (Fintype.card V) V₀ R S := by
+    have hp := pairings_pos m
+    have hT : 0 < (T.card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr ht)
+    have hf : 0 < (d.factorial:ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
+    unfold lower
+    positivity
+  refine samplerRestart T d _ ht hc (fun G hG => ⟨(h G hG).1,(h G hG).2.1⟩) ?_ B hb
+  intro G hG
+  obtain ⟨hg,hr,he,hl⟩ := h G hG
+  subst m
+  exact mul_le_mul_of_nonneg_left (graphLower _ _ hg hr hd hm hs _ _ _ hl) (Nat.cast_nonneg _)
 
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
 #print axioms RegularOrders.graphTail
 #print axioms RegularOrders.graphFloor
+#print axioms RegularOrders.graphEstimate
+#print axioms RegularOrders.lawFromLocal
