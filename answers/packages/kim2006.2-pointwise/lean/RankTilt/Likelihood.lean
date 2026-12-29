@@ -99,6 +99,35 @@ theorem exponent_drift (h : pairModel (2*ℓ) H)
   rw [← sub_sub, ← offset, hh, ← mul_assoc b]
   exact hi.trans (mul_le_mul_of_nonneg_left (pairErrorSum m ℓ) (by positivity))
 
+/-- The adjacent-pair drift bounds the smooth log partition from below. -/
+theorem truncatedPairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
+    {H L R : V → Finset V} (h : pairSplit ℓ H L R)
+    (hr : pairRegime m (2*ℓ) ((ℓ:ℝ)/m)) (z : ℕ → ℝ)
+    (hz : ∀ t ∈ Ioc 0 m, z t ≤ 3/4 ∧
+      mean (pairExponent m H ((ℓ:ℝ)/m)) 0 (obstructionRatio H L R t) = z t) :
+    (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) + pairCorrection m ℓ ≤
+      Real.log ((∑ π : Fin m ≃ V, Real.exp
+        (∑ t ∈ Ioc 0 m, gain (obstructionRatio H L R t π))) /
+          Fintype.card (Fin m ≃ V)) := by
+  let F := pairExponent m H ((ℓ:ℝ)/m)
+  let G (π : Fin m ≃ V) := ∑ t ∈ Ioc 0 m, gain (obstructionRatio H L R t π)
+  have hd := integrateDrift F (mean F 0 F) ((ℓ:ℝ)^3/m * ((1 - 1/(m:ℝ)^2)/12))
+      (2 * ((ℓ:ℝ)^2/m) * pairBudget m ℓ) fun b hb =>
+    exponent_drift h.1 hr ⟨hb.1.le,hb.2.le⟩
+  have he := exponent_drift h.1 hr (b:=1) ⟨zero_le_one,le_rfl⟩
+  have hk := kernels m (by have := hr.1; omega)
+  have hs := sum_le_sum fun t ht => kernel_offset_lower h hr ht (hz t ht).1 (hz t ht).2
+  rw [sum_add_distrib,sum_sub_distrib,sum_sub_distrib,← mul_sum,← mul_sum,← mul_sum,
+    hk.1,← mean_sum] at hs
+  have hc := mul_le_mul_of_nonneg_left hk.2 (show (0:ℝ) ≤ 8*(ℓ:ℝ)^2 by positivity)
+  have hb := mul_le_mul_of_nonneg_left (pairErrorSum m ℓ)
+    (show (0:ℝ) ≤ 40*((ℓ:ℝ)^2/m) by positivity)
+  have hj := tilt_jensen F G
+  change _ ≤ mean F 1 G at hs
+  dsimp only [G,F] at *
+  unfold pairCorrection
+  linear_combination hj + hs + hc + hb + (abs_le.mp hd).1 + (abs_le.mp he).2
+
 /-- A finite lower bound for the exponential moment of the log likelihood. -/
 theorem pairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
     {H L R : V → Finset V} (h : pairSplit ℓ H L R)
@@ -110,23 +139,48 @@ theorem pairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
       Real.log ((∑ π : Fin m ≃ V, Real.exp
         (∑ t ∈ Ioc 0 m, -Real.log (1-obstructionRatio H L R t π))) /
           Fintype.card (Fin m ≃ V)) := by
-  let F := pairExponent m H ((ℓ:ℝ)/m)
-  let G (π : Fin m ≃ V) := ∑ t ∈ Ioc 0 m, -Real.log (1-obstructionRatio H L R t π)
-  have hd := integrateDrift F (mean F 0 F) ((ℓ:ℝ)^3/m * ((1 - 1/(m:ℝ)^2)/12))
-      (2 * ((ℓ:ℝ)^2/m) * pairBudget m ℓ) fun b hb =>
-    exponent_drift h.1 hr ⟨hb.1.le,hb.2.le⟩
-  have he := exponent_drift h.1 hr (b:=1) ⟨zero_le_one,le_rfl⟩
-  have hk := kernels m (by have := hr.1; omega)
-  have hs := sum_le_sum fun t ht => kernel_offset_lower h hr ht (hz t ht).1 (hz t ht).2 (hv t ht)
-  rw [sum_add_distrib,sum_sub_distrib,sum_sub_distrib,← mul_sum,← mul_sum,← mul_sum,
-    hk.1,← mean_sum] at hs
-  have hc := mul_le_mul_of_nonneg_left hk.2 (show (0:ℝ) ≤ 8*(ℓ:ℝ)^2 by positivity)
-  have hb := mul_le_mul_of_nonneg_left (pairErrorSum m ℓ)
-    (show (0:ℝ) ≤ 40*((ℓ:ℝ)^2/m) by positivity)
-  have hj := tilt_jensen F G
-  change _ ≤ mean F 1 G at hs
-  dsimp only [G,F] at *
-  unfold pairCorrection
-  linear_combination hj + hs + hc + hb + (abs_le.mp hd).1 + (abs_le.mp he).2
+  refine (truncatedPairLaw h hr z hz).trans (Real.log_le_log ?_ ?_)
+  · exact div_pos (sum_pos (fun _ _ => Real.exp_pos _) univ_nonempty)
+      (Nat.cast_pos.mpr Fintype.card_pos)
+  refine div_le_div_of_nonneg_right (sum_le_sum fun π _ => Real.exp_le_exp.mpr
+    (sum_le_sum fun t ht => ?_)) (Nat.cast_nonneg _)
+  have hp : (1:ℝ) ≤ t := Nat.one_le_cast.mpr (mem_Ioc.mp ht).1
+  have hn : 0 ≤ obstructionRatio H L R t π :=
+    div_nonneg (obstruction_nonneg _ _ _ _ _) (mul_nonneg (by positivity) (by linarith))
+  exact (gainBounds _ hn (hv t ht π)).2.1
+
+/-- The supporting line at the uniform mean bounds the smooth partition with a cutoff. -/
+theorem trimmedLower {Ω : Type} [Fintype Ω] [Nonempty Ω] {m k : ℕ} (hk : k ≤ m)
+    (v : ℕ → Ω → ℝ) (z : ℕ → ℝ)
+    (hz : ∀ t ∈ Ioc 0 m, 0 ≤ z t ∧ z t ≤ 3/4 ∧ mean (fun _ => 0) 0 (v t) = z t) :
+    (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) - 4*k ≤
+      Real.log ((∑ π, Real.exp (∑ t ∈ Ioc k m, gain (v t π))) /
+        Fintype.card Ω) := by
+  let F := fun _ : Ω => (0:ℝ)
+  let G := fun π => ∑ t ∈ Ioc k m, gain (v t π)
+  have hh := tilt_jensen F G
+  have he : mean F 1 G = mean F 0 G := by simp only [mean,tilted,partition,F,mul_zero]
+  have hu : Real.log ((∑ x, Real.exp (F x)) / (Fintype.card Ω : ℝ)) = 0 := by
+    simp [F]
+  have hf : mean F 1 F = 0 := mean_const F 1 0
+  rw [he,hu,hf,zero_add,sub_zero] at hh
+  refine le_trans ?_ hh
+  have ha (t : ℕ) (ht : t ∈ Ioc k m) :
+      -Real.log (1-z t) ≤ mean F 0 (fun π => gain (v t π)) := by
+    obtain ⟨_,hz',he⟩ := hz _ (Ioc_subset_Ioc (Nat.zero_le k) le_rfl ht)
+    have h₁ := mean_mono F 0 fun π => gainTangent (v t π) (z t)
+    rw [mean_scale,mean_sub,mean_const,mean_sub,mean_const,he,sub_self,mul_zero,
+      show gain (z t) = -Real.log (1-z t) by simp [gain,hz']] at h₁
+    linarith
+  have hb (t : ℕ) (ht : t ∈ Ioc 0 k) : -Real.log (1-z t) ≤ 4 := by
+    obtain ⟨h₁,h₂,_⟩ := hz _ (Ioc_subset_Ioc le_rfl hk ht)
+    have h₃ := (gainBounds _ h₁ (by linarith)).2.2
+    rw [gain,ite_eq_left h₂] at h₃
+    linarith
+  have hw := sum_le_sum hb
+  rw [sum_const,nsmul_eq_mul,Nat.card_Ioc,Nat.sub_zero] at hw
+  unfold G
+  rw [←sum_Ioc_consecutive _ (Nat.zero_le k) hk,mean_sum]
+  linarith [sum_le_sum ha]
 
 end RankTilt

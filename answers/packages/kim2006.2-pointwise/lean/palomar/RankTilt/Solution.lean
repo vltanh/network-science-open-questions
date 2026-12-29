@@ -453,4 +453,23 @@ theorem smoothUpper {V : Type} [Fintype V] {m ℓ D k r h : ℕ} [Nonempty (Fin 
       (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) + smoothCorrection m ℓ D k r h ρ c u E := by
   exact RankTilt.smoothUpper hd hs
 
+theorem truncatedPairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
+    {H L R : V → Finset V} (h : pairSplit ℓ H L R)
+    (hr : pairRegime m (2*ℓ) ((ℓ:ℝ)/m)) (z : ℕ → ℝ)
+    (hz : ∀ t ∈ Ioc 0 m, z t ≤ 3/4 ∧
+      mean (pairExponent m H ((ℓ:ℝ)/m)) 0 (obstructionRatio H L R t) = z t) :
+    (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) + pairCorrection m ℓ ≤
+      Real.log ((∑ π : Fin m ≃ V, Real.exp
+        (∑ t ∈ Ioc 0 m, gain (obstructionRatio H L R t π))) /
+          Fintype.card (Fin m ≃ V)) := by
+  exact RankTilt.truncatedPairLaw h hr z hz
+
+theorem trimmedLower {Ω : Type} [Fintype Ω] [Nonempty Ω] {m k : ℕ} (hk : k ≤ m)
+    (v : ℕ → Ω → ℝ) (z : ℕ → ℝ)
+    (hz : ∀ t ∈ Ioc 0 m, 0 ≤ z t ∧ z t ≤ 3/4 ∧ mean (fun _ => 0) 0 (v t) = z t) :
+    (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) - 4*k ≤
+      Real.log ((∑ π, Real.exp (∑ t ∈ Ioc k m, gain (v t π))) /
+        Fintype.card Ω) := by
+  exact RankTilt.trimmedLower hk v z hz
+
 end RankTiltChallenge

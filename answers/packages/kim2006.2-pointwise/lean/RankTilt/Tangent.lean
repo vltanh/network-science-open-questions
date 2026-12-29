@@ -62,20 +62,19 @@ private theorem coefficient_lower (m ℓ t z h e : ℝ) (hm : 0 < m) (hl : 1 ≤
 variable {V : Type} [Fintype V] {m ℓ t : ℕ} [Nonempty (Fin m ≃ V)]
 variable {H L R : V → Finset V} {a z : ℝ}
 
-private theorem log_lower (F : (Fin m ≃ V) → ℝ) (ht : t ∈ Ioc 0 m)
-    (hz : z ≤ 3/4) (hm : mean F 0 (obstructionRatio H L R t) = z)
-    (hv : ∀ π : Fin m ≃ V, obstructionRatio H L R t π < 1) :
+private theorem gain_lower (F : (Fin m ≃ V) → ℝ) (ht : t ∈ Ioc 0 m)
+    (hz : z ≤ 3/4) (hm : mean F 0 (obstructionRatio H L R t) = z) :
     0 ≤ z ∧ -Real.log (1-z) + offset F 1 (obstruction H L R t) / denominator t z ≤
-      mean F 1 (fun π => -Real.log (1-obstructionRatio H L R t π)) := by
+      mean F 1 (fun π => gain (obstructionRatio H L R t π)) := by
   have hp : (1:ℝ) ≤ t := Nat.one_le_cast.mpr (mem_Ioc.mp ht).1
   have hn (π : Fin m ≃ V) : 0 ≤ obstructionRatio H L R t π :=
     div_nonneg (obstruction_nonneg _ _ _ _ _) (mul_nonneg (by positivity) (by linarith))
   have hg (π : Fin m ≃ V) : -Real.log (1-z) + gainSlope z * (obstructionRatio H L R t π - z) ≤
-      -Real.log (1-obstructionRatio H L R t π) := by
+      gain (obstructionRatio H L R t π) := by
     have hx := (gainRemainder (obstructionRatio H L R t π) z).1
     have he : gain z = -Real.log (1-z) := by rw [gain,ite_eq_left hz]
     rw [he] at hx
-    linarith [(gainBounds _ (hn π) (hv π)).2.1]
+    linarith
   refine ⟨hm ▸ mean_nonneg hn,?_⟩
   apply le_of_eq_of_le _ (mean_mono F 1 hg)
   rw [mean_add,mean_const,mean_scale,mean_sub,mean_const,gainSlope,min_eq_left hz]
@@ -86,13 +85,12 @@ private theorem log_lower (F : (Fin m ≃ V) → ℝ) (ht : t ∈ Ioc 0 m)
 
 theorem kernel_offset_lower (h : pairSplit ℓ H L R)
     (hr : pairRegime m (2*ℓ) ((ℓ:ℝ)/m)) (ht : t ∈ Ioc 0 m)
-    (hz : z ≤ 3/4) (hm : mean (pairExponent m H ((ℓ:ℝ)/m)) 0 (obstructionRatio H L R t) = z)
-    (hv : ∀ π : Fin m ≃ V, obstructionRatio H L R t π < 1) :
+    (hz : z ≤ 3/4) (hm : mean (pairExponent m H ((ℓ:ℝ)/m)) 0 (obstructionRatio H L R t) = z) :
     let F := pairExponent m H ((ℓ:ℝ)/m)
     (-Real.log (1-z)) + ((ℓ:ℝ)^3/m * (kernel m t/t)
       - 8*(ℓ:ℝ)^2*(kernel m t/(t:ℝ)^2)
       - 40*((ℓ:ℝ)^2/m)*pairError m (2*ℓ) t ((ℓ:ℝ)/m)) ≤
-        mean F 1 (fun π => -Real.log (1-obstructionRatio H L R t π)) := by
+        mean F 1 (fun π => gain (obstructionRatio H L R t π)) := by
   let F := pairExponent m H ((ℓ:ℝ)/m)
   have hm' : 0 < m := by have := hr.1; omega
   have hp : 0 < (m:ℝ) := Nat.cast_pos.mpr hm'
@@ -100,7 +98,7 @@ theorem kernel_offset_lower (h : pairSplit ℓ H L R)
   have ht' : (1:ℝ) ≤ t := Nat.one_le_cast.mpr (mem_Ioc.mp ht).1
   have hk := (kernel_upper hm' (mem_Ioc.mp ht).2).1
   have he := pairError_nonneg m (2*ℓ) t hr.2.2.1
-  obtain ⟨hz',hx⟩ := log_lower F ht hz hm hv
+  obtain ⟨hz',hx⟩ := gain_lower F ht hz hm
   have hP := adjacent_offset h.1 hr (b:=1) ⟨zero_le_one,le_rfl⟩ ht
   have hQ := outer_offset h hr ht
   have hT := triple_offset h hr ht
@@ -113,6 +111,5 @@ theorem kernel_offset_lower (h : pairSplit ℓ H L R)
   exact (coefficient_lower m ℓ t z _ _ hp hl ht' hz' hz hk he).trans
     (numerator_lower m ℓ ((t:ℝ)/m) _ _ _ _ _ hp hl (by positivity)
       (probability_le (mem_Ioc.mp ht).2 hm') he hP hQ hT)
-
 
 end RankTilt

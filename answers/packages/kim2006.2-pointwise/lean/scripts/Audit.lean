@@ -126,7 +126,9 @@ meta def paperResults : List (String × Name) :=
    ("Smooth partition, weighted exponential transfer", ``RankTilt.weightedTransfer),
    ("Smooth partition, typical orders", ``RankTilt.controlledMass),
    ("Smooth partition, fixed time", ``RankTilt.oneMoment),
-   ("Smooth partition, log moment", ``RankTilt.smoothUpper)]
+   ("Smooth partition, log moment", ``RankTilt.smoothUpper),
+   ("Smooth partition, pair lower bound", ``RankTilt.truncatedPairLaw),
+   ("Smooth partition, Jensen lower bound", ``RankTilt.trimmedLower)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -187,7 +189,9 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.weightedTransfer,
    ``RankTiltChallenge.controlledMass,
    ``RankTiltChallenge.oneMoment,
-   ``RankTiltChallenge.smoothUpper]
+   ``RankTiltChallenge.smoothUpper,
+   ``RankTiltChallenge.truncatedPairLaw,
+   ``RankTiltChallenge.trimmedLower]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
