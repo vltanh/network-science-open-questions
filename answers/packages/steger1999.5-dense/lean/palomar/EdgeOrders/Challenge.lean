@@ -618,4 +618,18 @@ theorem endContribution (G : Finset (V × V)) (d q : ℕ) (L a z Z : ℝ)
       Real.exp (∑ t ∈ Ioc 0 G.card, pathLog G π t) else 0) ≤
       Z * terminalCost (Fintype.card V) d q L a z := by sorry
 
+theorem factorialWindow (q : ℕ) (hq : 0 < q) :
+    let A := (q:ℝ)*Real.log q - q + 1
+    A ≤ Real.log (q.factorial:ℝ) ∧ Real.log (q.factorial:ℝ) ≤ A + Real.log q := by sorry
+
+theorem terminalLog (n d m q : ℕ) (L a z : ℝ)
+    (hd : 1 ≤ d) (he : n*d = 2*m) (hn : d < n) (hq : 0 < q) (ha : 0 < a) (haz : a ≤ z) :
+    let θ := 2*(q:ℝ)/d
+    let T := terminalCost n d q L a z
+    0 < T ∧ Real.log T - q*Real.log m ≤
+      q*(Real.log ((d:ℝ)^2/n)+3*Real.log θ-3-2*Real.log z) +
+      d*Real.log (degreeSeries q z) +
+      (1 + 2*Real.log (2*q) + Real.log n + spill q L*Real.log (z/a) +
+        Real.log (degreeSeries q z) + n*Real.log (degreeSeries q a)) := by sorry
+
 end EdgeOrdersChallenge
