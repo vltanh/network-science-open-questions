@@ -3,6 +3,9 @@ module
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Topology.Algebra.Field
@@ -53,6 +56,21 @@ def exchanges {Ω I V : Type} [Fintype Ω] [Fintype I] [Fintype V]
     (∀ x ∈ A, ∀ d ∈ dest x, F x - F (move x d) ≤ C +
       ∑ i, Real.log (1 + y i (label (move x d) i))) ∧
     Real.exp (C + K * ∑ i, ∑ v, y i v) < B * K^q
+
+/-- Exponential generating series for residual degrees, with a shift for derivatives. -/
+def series (k : ℕ) (z : ℝ) : ℝ :=
+  ∑' n : ℕ, z^n / ((Nat.factorial n : ℝ) * Nat.factorial (n+k))
+
+/-- Mean degree at a given positive parameter. -/
+def degreeMean (z : ℝ) : ℝ := z * series 1 z / series 0 z
+
+/-- Logarithmic contribution per residual edge before minimization in z. -/
+def rate (θ z : ℝ) : ℝ :=
+  3 * Real.log θ - 3 + 2 * Real.log 2 + 2 / θ * Real.log (series 0 z) - 2 * Real.log z
+
+/-- Degree multiplier evaluated at a positive solution of the stationary equation. -/
+def multiplier (z : ℝ) : ℝ :=
+  z / (2 * degreeMean z * Real.sqrt (degreeMean z))
 
 end RankTilt
 -- END SHARED DEFINITIONS
@@ -128,5 +146,33 @@ theorem mixedEstimate {Ω : Type} [Fintype Ω] [Nonempty Ω] (σ τ : Equiv.Perm
 theorem integrateDrift {Ω : Type} [Fintype Ω] [Nonempty Ω] (F : Ω → ℝ) (L V ε : ℝ)
     (h : ∀ b ∈ Set.Ioo (0:ℝ) 1, |mean F b F - (L+b*V)| ≤ ε) :
     |Real.log ((∑ x, Real.exp (F x)) / (Fintype.card Ω : ℝ)) - (L + V/2)| ≤ ε := by sorry
+
+theorem seriesDerivative (k : ℕ) (z : ℝ) :
+    HasDerivAt (series k) (series (k+1) z) z := by sorry
+
+theorem seriesBounds (z : ℝ) (hz : 0 ≤ z) :
+    1 ≤ series 0 z ∧ Real.log (series 0 z) ≤ min z (2 * Real.sqrt z) := by sorry
+
+theorem degreeMeanBounds (z : ℝ) (hz : 0 < z) :
+    0 < degreeMean z ∧ degreeMean z ^ 2 < z ∧ z ≤ degreeMean z * (degreeMean z + 1) := by sorry
+
+theorem criticalPoint :
+    ∃! z : ℝ, 0 < z ∧ 3 * degreeMean z = 2 * Real.log (series 0 z) := by sorry
+
+theorem variational (u : ℝ) (hu : 0 < u)
+    (hc : 3 * degreeMean u = 2 * Real.log (series 0 u)) :
+    0 < multiplier u ∧
+    (∀ θ : ℝ, 0 < θ → ∃ z : ℝ, 0 < z ∧ rate θ z ≤ -2 * Real.log (multiplier u)) ∧
+    (∀ z : ℝ, 0 < z → -2 * Real.log (multiplier u) ≤ rate (degreeMean u) z) := by sorry
+
+theorem subcritical (u c : ℝ) (hu : 0 < u) (hc : 0 < c)
+    (h : 3 * degreeMean u = 2 * Real.log (series 0 u)) :
+    c < multiplier u ↔ ∃ ε : ℝ, 0 < ε ∧ ∀ θ : ℝ, 0 < θ →
+      ∃ z : ℝ, 0 < z ∧ 2 * Real.log c + rate θ z ≤ -ε := by sorry
+
+theorem supercritical (u c : ℝ) (hu : 0 < u) (hc : 0 < c)
+    (h : 3 * degreeMean u = 2 * Real.log (series 0 u)) :
+    multiplier u < c ↔ ∃ θ : ℝ, 0 < θ ∧ ∃ ε : ℝ, 0 < ε ∧ ∀ z : ℝ, 0 < z →
+      ε ≤ 2 * Real.log c + rate θ z := by sorry
 
 end RankTiltChallenge

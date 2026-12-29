@@ -3,6 +3,9 @@ module
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Topology.Algebra.Field
@@ -53,6 +56,21 @@ def exchanges {Ω I V : Type} [Fintype Ω] [Fintype I] [Fintype V]
     (∀ x ∈ A, ∀ d ∈ dest x, F x - F (move x d) ≤ C +
       ∑ i, Real.log (1 + y i (label (move x d) i))) ∧
     Real.exp (C + K * ∑ i, ∑ v, y i v) < B * K^q
+
+/-- Exponential generating series for residual degrees, with a shift for derivatives. -/
+def series (k : ℕ) (z : ℝ) : ℝ :=
+  ∑' n : ℕ, z^n / ((Nat.factorial n : ℝ) * Nat.factorial (n+k))
+
+/-- Mean degree at a given positive parameter. -/
+def degreeMean (z : ℝ) : ℝ := z * series 1 z / series 0 z
+
+/-- Logarithmic contribution per residual edge before minimization in z. -/
+def rate (θ z : ℝ) : ℝ :=
+  3 * Real.log θ - 3 + 2 * Real.log 2 + 2 / θ * Real.log (series 0 z) - 2 * Real.log z
+
+/-- Degree multiplier evaluated at a positive solution of the stationary equation. -/
+def multiplier (z : ℝ) : ℝ :=
+  z / (2 * degreeMean z * Real.sqrt (degreeMean z))
 
 end RankTilt
 -- END SHARED DEFINITIONS
