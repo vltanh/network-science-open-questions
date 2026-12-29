@@ -571,5 +571,14 @@ def sizeError (n d : ℕ) (s c : ℝ) : ℝ :=
 /-- Relatively scaled large-degree exponent. -/
 def largeRate (n d : ℕ) : ℝ := (d:ℝ)^3/n
 
+/-- Weight of a degree vector at activity z. -/
+def degreeMass {V : Type} [Fintype V] (z : ℝ) (j : V → ℕ) : ℝ :=
+  z^(∑ v, j v) / (∏ v, ((j v).factorial:ℝ))^2
+
+/-- Simultaneous error bound for the degree sum and its quadratic and cubic moments. -/
+def degreeEnergy {V : Type} [Fintype V] (z : ℝ) (d : ℕ) (j : V → ℕ) : ℝ :=
+  (((∑ v, j v):ℝ) - d*degreeMean z)^2 + ((∑ v, (j v:ℝ)^2) - d*z)^2 +
+    ∑ v, (j v:ℝ)^3
+
 end RankTilt
 -- END SHARED DEFINITIONS

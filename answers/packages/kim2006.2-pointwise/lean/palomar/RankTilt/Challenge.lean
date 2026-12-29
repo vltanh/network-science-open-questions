@@ -571,6 +571,15 @@ def sizeError (n d : ℕ) (s c : ℝ) : ℝ :=
 /-- Relatively scaled large-degree exponent. -/
 def largeRate (n d : ℕ) : ℝ := (d:ℝ)^3/n
 
+/-- Weight of a degree vector at activity z. -/
+def degreeMass {V : Type} [Fintype V] (z : ℝ) (j : V → ℕ) : ℝ :=
+  z^(∑ v, j v) / (∏ v, ((j v).factorial:ℝ))^2
+
+/-- Simultaneous error bound for the degree sum and its quadratic and cubic moments. -/
+def degreeEnergy {V : Type} [Fintype V] (z : ℝ) (d : ℕ) (j : V → ℕ) : ℝ :=
+  (((∑ v, j v):ℝ) - d*degreeMean z)^2 + ((∑ v, (j v:ℝ)^2) - d*z)^2 +
+    ∑ v, (j v:ℝ)^3
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -1084,5 +1093,13 @@ theorem rootApproach (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
       200*((d i:ℝ)-1)^2 * harmonicTail (m i) 0 ≤ m i ∧
       bulkError (n i) (d i) (m i) ≤ 1 ∧ sizeError (n i) (d i) s c ≤ 1 ∧
       degreeCut c*sizeError (n i) (d i) s c + 1/s ≤ ε := by sorry
+
+theorem typicalProfiles (z : ℝ) (hz : 0 < z) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
+      ∀ (V : Type) [Fintype V] [LinearOrder V] (D : Finset V) (d : ℕ),
+        D.card = d → 1 ≤ d →
+        ∃ T : Finset (V → ℕ),
+          (∀ j ∈ T, (∀ v, v ∉ D → j v = 0) ∧ Even (∑ v,j v) ∧ degreeEnergy z d j ≤ C*d) ∧
+          c*(series 0 z)^d ≤ ∑ j ∈ T, degreeMass z j := by sorry
 
 end RankTiltChallenge
