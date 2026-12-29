@@ -1102,4 +1102,16 @@ theorem typicalProfiles (z : ℝ) (hz : 0 < z) :
           (∀ j ∈ T, (∀ v, v ∉ D → j v = 0) ∧ Even (∑ v,j v) ∧ degreeEnergy z d j ≤ C*d) ∧
           c*(series 0 z)^d ≤ ∑ j ∈ T, degreeMass z j := by sorry
 
+theorem criticalOptimization :
+    ∃ u : ℝ, (0 < u ∧ 3*degreeMean u = 2*Real.log (series 0 u)) ∧
+      (∀ z : ℝ, 0 < z ∧ 3*degreeMean z = 2*Real.log (series 0 z) → z = u) ∧
+      sSup (profile '' Set.Ioi 0) = -2*Real.log (multiplier u) ∧
+      profile (degreeMean u) = -2*Real.log (multiplier u) ∧
+      rate (degreeMean u) u = -2*Real.log (multiplier u) := by sorry
+
+theorem criticalBracket {u : ℝ} (hu : 0 < u)
+    (hc : 3*degreeMean u = 2*Real.log (series 0 u)) :
+    7.085552745 < u ∧ u < 7.085552747 ∧
+      0.95481750 < multiplier u ∧ multiplier u < 0.95481752 := by sorry
+
 end RankTiltChallenge
