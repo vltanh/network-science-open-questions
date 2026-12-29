@@ -19,20 +19,20 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("thm:swaps", ``ActorMerge.swaps),
-   ("lem:pairing", ``ActorMerge.pairing),
-   ("lem:tilt", ``ActorMerge.tilt),
-   ("thm:support", ``ActorMerge.support),
-   ("lem:reversal", ``ActorMerge.reversal),
-   ("lem:diagonal", ``ActorMerge.diagonal),
-   ("lem:signs", ``ActorMerge.signLaw),
-   ("thm:odds", ``ActorMerge.commonOdds),
-   ("lem:rank", ``ActorMerge.rank),
-   ("thm:conditioning", ``ActorMerge.conditional),
-   ("thm:family", ``ActorMerge.simultaneous),
-   ("lem:monotone", ``ActorMerge.monotone),
-   ("lem:grid", ``ActorMerge.grid),
-   ("lem:rays", ``ActorMerge.recession)]
+  [("Theorem 1", ``ActorMerge.swaps),
+   ("Lemma 2", ``ActorMerge.pairing),
+   ("Lemma 3", ``ActorMerge.tilt),
+   ("Theorem 4", ``ActorMerge.support),
+   ("Lemma 5", ``ActorMerge.reversal),
+   ("Lemma 6", ``ActorMerge.diagonal),
+   ("Lemma 7", ``ActorMerge.signLaw),
+   ("Theorem 8", ``ActorMerge.commonOdds),
+   ("Lemma 9", ``ActorMerge.rank),
+   ("Theorem 10", ``ActorMerge.conditional),
+   ("Theorem 11", ``ActorMerge.simultaneous),
+   ("Lemma 12", ``ActorMerge.monotone),
+   ("Lemma 13", ``ActorMerge.grid),
+   ("Lemma 14", ``ActorMerge.recession)]
 
 meta def solutionResults : List Name :=
   [``ActorMergeChallenge.swaps,
