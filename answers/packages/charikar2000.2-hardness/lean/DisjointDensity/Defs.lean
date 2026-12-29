@@ -232,6 +232,11 @@ namespace DisjointDensity
 
 variable {V : Type}
 
+abbrev Dart (H : Arc V) := {p : V × V // H p.1 p.2}
+
+def cliqueComp (H : Arc V) : Arc (Dart H) := fun p q =>
+  p.val.1 ≠ q.val.1 ∧ p.val.swap ≠ q.val
+
 def padCompl (F : Arc V) : Arc (V × Bool) := fun p q =>
   p ≠ q ∧ ¬ (p.2 = false ∧ q.2 = false ∧ F p.1 q.1)
 

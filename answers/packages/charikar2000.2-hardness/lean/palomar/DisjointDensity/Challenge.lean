@@ -232,6 +232,11 @@ namespace DisjointDensity
 
 variable {V : Type}
 
+abbrev Dart (H : Arc V) := {p : V × V // H p.1 p.2}
+
+def cliqueComp (H : Arc V) : Arc (Dart H) := fun p q =>
+  p.val.1 ≠ q.val.1 ∧ p.val.swap ≠ q.val
+
 def padCompl (F : Arc V) : Arc (V × Bool) := fun p q =>
   p ≠ q ∧ ¬ (p.2 = false ∧ q.2 = false ∧ F p.1 q.1)
 
@@ -310,6 +315,24 @@ theorem sampleCounts (V C : Type) [Fintype V] [Fintype C] (H : Arc V)
 theorem scaling (V C : Type) [Fintype V] [Fintype C] [Nonempty C]
     (H : Arc V) (h : ∀ u, ¬ H u u) (d : ℝ) (hd : 0 ≤ d) :
     Upper (blow C H) (Fintype.card C * d) ↔ Upper H d := by sorry
+
+/-- Majority in the dart cliques followed by balancing loses at most half a unit.
+See `lem:cliqueLoss`. -/
+theorem cliqueLoss (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
+    (a k M : ℕ) (hn : Fintype.card V = 2*a) (hr : Regular H k)
+    (hk : 3 ≤ k) (hm : M = a*k) (hm' : 12 ≤ M)
+    (S T : Finset (Dart H)) (hs : S.Nonempty) (ht : T.Nonempty) (hd : Disjoint S T) :
+    ∃ X : Finset V, #X = a ∧
+      (edges H X Xᶜ : ℝ) ≤ (M:ℝ) * (M - density (cliqueComp H) S T) + 1/2 := by sorry
+
+/-- The dense graph obtained by complementing matched dart cliques.
+See `thm:cliqueThreshold`. -/
+theorem cliqueThreshold (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
+    (a k M B : ℕ) (hn : Fintype.card V = 2*a) (hr : Regular H k)
+    (hk : 3 ≤ k) (hm : M = a*k) (hm' : 12 ≤ M) (hb : B ≤ M^2) :
+    let G := cliqueComp H
+    Fintype.card (Dart H) = 2*M ∧ Simple G ∧ Regular G (2*M-k-1) ∧
+      (AtLeast G (M^2 - B) M ↔ Bisects H B) := by sorry
 
 /-- A loopless cut form attains its maximum on indicator vectors. See `lem:roundCut`. -/
 theorem roundCut (V : Type) [Fintype V] (H : Kernel V) (hH : ∀ i, H i i = 0)
