@@ -51,6 +51,26 @@ import all LateClique.Window
 import all LateClique.Arrival
 import all LateClique.Duration
 import all LateClique.ClockLaw
+import all LateClique.ComponentDefs
+import all LateClique.Cutoff
+import all LateClique.ExactStage
+import all LateClique.Loss
+import all LateClique.TimeScale
+import all LateClique.InitialLoss
+import all LateClique.SplitGraph
+import all LateClique.Exterior
+import all LateClique.Interleave
+import all LateClique.Envelope
+import all LateClique.Anchor
+import all LateClique.Isolation
+import all LateClique.Endpoint
+import all LateClique.Continuation
+import all LateClique.InterleavingError
+import all LateClique.TerminalError
+import all LateClique.CostComparison
+import all LateClique.ComponentBounds
+import all LateClique.ComponentLimit
+import all LateClique.ComponentLaw
 import all LateClique.Solution
 import all LateClique.TailDefs
 import all LateClique.TailLaw
@@ -89,7 +109,11 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 23", ``LateClique.smallProcess),
    ("Theorem 24", ``LateClique.smallLower),
    ("Theorem 25", ``LateClique.rapidExposure),
-   ("Theorem 26", ``LateClique.clockLaw)]
+   ("Theorem 26", ``LateClique.clockLaw),
+   ("Theorem 27", ``LateClique.finishLaw),
+   ("Theorem 28", ``LateClique.cutBound),
+   ("Theorem 29", ``LateClique.prescribedLaw),
+   ("Theorem 30", ``LateClique.tinyLaw)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -117,7 +141,11 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.smallProcess,
    ``LateCliqueChallenge.smallLower,
    ``LateCliqueChallenge.rapidExposure,
-   ``LateCliqueChallenge.clockLaw]
+   ``LateCliqueChallenge.clockLaw,
+   ``LateCliqueChallenge.finishLaw,
+   ``LateCliqueChallenge.cutBound,
+   ``LateCliqueChallenge.prescribedLaw,
+   ``LateCliqueChallenge.tinyLaw]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

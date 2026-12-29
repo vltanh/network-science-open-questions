@@ -1,6 +1,26 @@
 module
 
 public import LateClique.Cut
+public import LateClique.ComponentDefs
+public import LateClique.Cutoff
+public import LateClique.ExactStage
+public import LateClique.Loss
+public import LateClique.TimeScale
+public import LateClique.InitialLoss
+public import LateClique.SplitGraph
+public import LateClique.Exterior
+public import LateClique.Interleave
+public import LateClique.Envelope
+public import LateClique.Anchor
+public import LateClique.Isolation
+public import LateClique.Endpoint
+public import LateClique.Continuation
+public import LateClique.InterleavingError
+public import LateClique.TerminalError
+public import LateClique.CostComparison
+public import LateClique.ComponentBounds
+public import LateClique.ComponentLimit
+public import LateClique.ComponentLaw
 public import LateClique.Track
 public import LateClique.LastMass
 public import LateClique.LastBounds
@@ -211,5 +231,30 @@ theorem clockLaw (d : ℕ) (hd : 2 ≤ d) (M : ℕ → ℕ)
     Filter.Tendsto (fun m => clockSuccess d m (M m) ε)
       Filter.atTop (nhds 1) := by
   exact LateClique.clockLaw d hd M hm hs ε he
+
+theorem finishLaw (d : ℕ) (hd : 2 ≤ d) :
+    Filter.Tendsto (fun n => finish n d) (evenOrders d) (nhds 1) := by
+  exact LateClique.finishLaw d hd
+
+theorem cutBound (d : ℕ) (hd : 3 ≤ d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ k m : ℕ, 1 ≤ k → C*k ≤ m →
+      process d (fun G => separated G (leftSide k m)) ≤
+        (C*k / (m * (Real.log ((m:ℝ)/k))^(d-1)))^k := by
+  exact LateClique.cutBound d hd
+
+theorem prescribedLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k)
+    (he : Target d E) :
+    ∃ L : ℝ, 0 < L ∧
+      Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb E E j) Filter.atTop (nhds L) ∧
+      Filter.Tendsto (fun m : ℕ => costScale d (m+k)^k *
+        process (V := Fin k ⊕ Fin m) d (realizes d E))
+        (evenOrders d) (nhds ((2*((d-1).factorial:ℝ))^k * L)) := by
+  exact LateClique.prescribedLaw hk hd E he
+
+theorem tinyLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (hkd : k ≤ d) :
+    Filter.Tendsto (fun m : ℕ => costScale d (m+k)^k *
+      process d (smallFinish d (leftSide k m))) (evenOrders d)
+      (nhds (((d-1).factorial:ℝ)^k * ∏ i ∈ range k, ((2*i+1:ℕ):ℝ))) := by
+  exact LateClique.tinyLaw hk hd hkd
 
 end LateCliqueChallenge
