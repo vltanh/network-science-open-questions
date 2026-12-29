@@ -275,6 +275,27 @@ def regularScale (n d m : ℕ) : ℝ := regularCount n d m * (d.factorial : ℝ)
 /-- Sum of log gains evaluated at the mean forbidden proportions. -/
 def meanLog (m d : ℕ) : ℝ := ∑ t ∈ Ioc 0 m, -Real.log (1-meanRatio m d t)
 
+/-- Logarithmic likelihood gain at a rank, indexed by remaining edges. -/
+def pathLog (G : Finset (V × V)) (π : Fin G.card ≃ ↥G) (t : ℕ) : ℝ :=
+  -Real.log (1 - blocked G (residualSet π t) / pairCount t)
+
+/-- Allowed number of stubs outside one closed neighbourhood. -/
+def spill (q : ℕ) (L : ℝ) : ℕ := ⌈2*(q:ℝ)*Real.exp (-L)⌉₊
+
+/-- Generating function bound on the total likelihood of almost blocked terminal sets. -/
+def terminalCost (n d q : ℕ) (L a z : ℝ) : ℝ :=
+  (Nat.factorial (2*q) : ℝ) / 2^q *
+    ((n:ℝ) * pairings q * (z / a)^spill q L / z^(2*q) *
+      degreeSeries q z ^ (d+1) * degreeSeries q a ^ (n - (d+1)))
+
+/-- Steps before reaching a terminal set, confined to the log cap. -/
+def capped (G : Finset (V × V)) (q : ℕ) (L : ℝ) (π : Fin G.card ≃ ↥G) : Prop :=
+  ∀ t ∈ Ioc q G.card, pathLog G π t ≤ L
+
+/-- Weight of the steps above the cap index, restricted to the exterior event. -/
+def cappedWeight (G : Finset (V × V)) (q : ℕ) (L : ℝ) (π : Fin G.card ≃ ↥G) : ℝ :=
+  if capped G q L π then Real.exp (∑ t ∈ Ioc q G.card, pathLog G π t) else 0
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
 
@@ -586,5 +607,15 @@ theorem innerCharge (G : Finset (V × V)) (hg : simple G)
     siteDeficit G S - siteDeficit G T ≤ pairCount I.card +
       4 * (∑ e ∈ I, ((siteH G e ∩ T).card : ℝ)) +
         ∑ e ∈ T \ S, siteCharge G S e := by sorry
+
+theorem endContribution (G : Finset (V × V)) (d q : ℕ) (L a z Z : ℝ)
+    (hg : simple G) (hr : regular G d) (hq : q ∈ Ioc 0 G.card)
+    (ha : 0 < a) (haz : a ≤ z) (hZ : 0 ≤ Z)
+    (h : ∀ I : Finset ↥G, I.card = q →
+      (∑ π ∈ univ.filter (fun π : Fin G.card ≃ ↥G => (ranks G.card q).map π.toEmbedding = I),
+        cappedWeight G q L π) ≤ q.factorial*Z) :
+    (∑ π : Fin G.card ≃ ↥G, if L < pathLog G π q ∧ capped G q L π then
+      Real.exp (∑ t ∈ Ioc 0 G.card, pathLog G π t) else 0) ≤
+      Z * terminalCost (Fintype.card V) d q L a z := by sorry
 
 end EdgeOrdersChallenge
