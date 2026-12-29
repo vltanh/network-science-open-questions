@@ -173,4 +173,8 @@ theorem cover_bound (D : Type) [Fintype D] (m : ℕ) (q : ℝ) {x : ℝ} (hx : 0
   rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _), one_mul] at h3
   exact h3
 
+omit [Fintype V] in
+lemma mem_cover {m : ℕ} {f : D → Fin (m+1)} {q : ℝ} (hf : (length f : ℝ) ≤ 2*q*m) :
+    f ∈ cover D m q := mem_filter.mpr ⟨mem_univ _,hf⟩
+
 end RangeTail
