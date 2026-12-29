@@ -7,6 +7,7 @@ public import RankTilt.Critical
 public import RankTilt.Normalizer
 public import RankTilt.Live
 public import RankTilt.Displacement
+public import RankTilt.ComparisonLocal
 
 public section
 open Finset
@@ -226,5 +227,44 @@ theorem highDeficit {I V : Type} [Fintype I] [Fintype V] [Nonempty I]
         tilted (orderGain m r R Δ) b π) ≤
       t * (2:ℝ)^t * (m * pinFactor 200 m) * (D * pinFactor 200 m)^k := by
   exact RankTilt.highDeficit m r D hm R hr H Δ charge h hs b hb t k ht
+
+theorem rankCosts {V : Type} [Fintype V] {m : ℕ} (π : Fin m ≃ V) (t : ℕ) (ht : t ≤ m) :
+    (∑ i, rankCost π i) = m ∧ (∑ i, rankCost π i ^ 2) ≤ 2 * (m:ℝ) ∧
+    (∑ i, present π t i * rankCost π i ^ 2) ≤
+      4 * (t:ℝ) * (1 + harmonicTail m t ^ 2) := by
+  exact RankTilt.rankCosts π t ht
+
+theorem pairOscillation {V : Type} [Fintype V] {m D : ℕ} {H : V → Finset V}
+    {a : ℝ} (h : pairModel D H) (ha : 0 ≤ a) (U : Finset V) (σ : Equiv.Perm V)
+    (hs : ∀ i, i ∉ U → σ i = i) (π : Fin m ≃ V) :
+    |pairExponent m H a (relabel m σ π) - pairExponent m H a π| ≤
+      2*a*D * ∑ i ∈ U, rankCost π i := by
+  exact RankTilt.pairOscillation h ha U σ hs π
+
+theorem pairExchange {V : Type} [Fintype V] [DecidableEq V] {m D : ℕ} {H : V → Finset V}
+    (h : pairModel D H) (a : ℝ) (e i f j : V) (h₁ : e ≠ i) (h₂ : f ≠ j)
+    (h₃ : e ≠ f) (h₄ : e ≠ j) (h₅ : i ≠ f) (h₆ : i ≠ j) (π : Fin m ≃ V) :
+    mixed (relabel m (Equiv.swap e i)) (relabel m (Equiv.swap f j))
+        (pairExponent m H a) π =
+      -a * crossSign H e i f j * ∑ t ∈ Ioc 0 m, signedTest e i f j t π / t := by
+  exact RankTilt.pairExchange h a e i f j h₁ h₂ h₃ h₄ h₅ h₆ π
+
+theorem exteriorCost {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {a b : ℝ} (h : pairModel D H) (hr : pairRegime m D a)
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset V) (hu : U.card ≤ 10)
+    (g : (Fin m ≃ V) → ℝ) (hg : rankSupport U g) (hp : ∀ π, 0 ≤ g π)
+    (i : V) (hi : i ∉ U) (f : Fin m → ℝ) (hf : ∀ r, 0 ≤ f r) :
+    mean (pairExponent m H a) b (fun π => g π * f (π.symm i)) ≤
+      6 * ((∑ r, f r)/(m:ℝ)) * mean (pairExponent m H a) b g := by
+  exact RankTilt.exteriorCost h hr hb U hu g hg hp i hi f hf
+
+theorem localComparison {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {a b : ℝ} (h : pairModel D H) (hr : pairRegime m D a)
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset V) (hu : U.card ≤ 10)
+    (g : (Fin m ≃ V) → ℝ) (hg : rankSupport U g) :
+    |mean (pairExponent m H a) b g - mean (pairExponent m H a) 0 g| ≤
+      100 * a * D * mean (pairExponent m H a) b
+        (fun π => |g π| * (1 + ∑ i ∈ U, rankCost π i)) := by
+  exact RankTilt.localComparison h hr hb U hu g hg
 
 end RankTiltChallenge
