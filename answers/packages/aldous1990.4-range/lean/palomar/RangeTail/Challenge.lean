@@ -53,6 +53,79 @@ def profile (N m : ℕ) (a b : ℝ) : ℝ :=
 end RangeTail
 -- END SHARED DEFINITIONS
 
+-- BEGIN WALK DEFINITIONS
+namespace RangeTail
+
+variable {V Ω : Type}
+
+/-- Probability of a finite event under a mass function. -/
+def prob [Fintype Ω] (μ : Ω → ℝ) (E : Ω → Prop) : ℝ := ∑ ω ∈ univ.filter E, μ ω
+
+/-- A probability mass function on a finite space. -/
+structure Law [Fintype Ω] (μ : Ω → ℝ) : Prop where
+  nonneg : ∀ ω, 0 ≤ μ ω
+  total : ∑ ω, μ ω = 1
+
+/-- A function of the observations at indices strictly less than t. -/
+def Known {B : Type} (X : ℕ → Ω → V) (t : ℕ) (f : Ω → B) : Prop :=
+  ∀ ω ω', (∀ i < t, X i ω = X i ω') → f ω = f ω'
+
+/-- Unit mass at the current state. -/
+def hit (x v : V) : ℕ := if x = v then 1 else 0
+
+/-- The first observation and each deterministic restart have distribution π.
+At every other step the transition probabilities are given by P. -/
+def trans (π : V → ℝ) (P : V → V → ℝ) (R : ℕ → Prop) (t : ℕ) (x v : V) : ℝ :=
+  if t = 0 ∨ R t then π v else P x v
+
+/-- A stationary reversible Markov chain up to a finite horizon. The step identity
+is the usual conditional transition law tested against all functions of the past. -/
+structure Walk [Fintype V] [Fintype Ω] (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ)
+    (π : V → ℝ) (P : V → V → ℝ) (R : ℕ → Prop) : Prop extends Law μ where
+  stationaryLaw : Law π
+  rowLaw : ∀ x, Law (P x)
+  balance : ∀ x y, π x * P x y = π y * P y x
+  step : ∀ t < m, ∀ f : Ω → ℝ, Known X t f → ∀ v,
+    ∑ ω, μ ω * f ω * (hit (X t ω) v : ℝ) =
+      ∑ ω, μ ω * f ω * trans π P R t (X (t-1) ω) v
+
+/-- Local time in the first m observations, including time zero. -/
+def visits (X : ℕ → Ω → V) (m : ℕ) (ω : Ω) (v : V) : ℕ :=
+  ∑ i ∈ range m, hit (X i ω) v
+
+/-- The number of distinct states observed. -/
+def discovered (X : ℕ → Ω → V) (m : ℕ) (ω : Ω) : ℕ :=
+  ((range m).image fun i => X i ω).card
+
+/-- Probability that a Poisson variable with parameter s is strictly below k. -/
+def cdf (k : ℕ) (s : ℝ) : ℝ :=
+  ∑ j ∈ range k, Real.exp (-s) * s ^ j / (j.factorial : ℝ)
+
+/-- Mean shortage relative to a cap k for a Poisson variable. -/
+def shortage (k : ℕ) (s : ℝ) : ℝ := ∑ j ∈ range k, cdf (j+1) s
+
+/-- Mean capped Poisson count. -/
+def poissonCap (k : ℕ) (s : ℝ) : ℝ := k - shortage k s
+
+/-- Excess of a capped count over the tangent at a to the mean capped Poisson count. -/
+def gap (k : ℕ) (a : ℝ) (x : ℕ) : ℝ :=
+  (min k x : ℕ) - (poissonCap k a + cdf k a * ((x : ℝ) - a))
+
+/-- Weighted sum of excesses for vertex dependent caps and tangency points. -/
+def excess [Fintype V] (X : ℕ → Ω → V) (m : ℕ) (k : V → ℕ)
+    (a w : V → ℝ) (ω : Ω) : ℝ := ∑ v, w v * gap (k v) (a v) (visits X m ω v)
+
+/-- Relative entropy on a finite space, used when ν is absolutely continuous with respect to μ. -/
+def entropy [Fintype Ω] (ν μ : Ω → ℝ) : ℝ := ∑ ω, ν ω * Real.log (ν ω / μ ω)
+
+/-- Excess in mean capped count over the Poisson law at the same mean. -/
+def capDiff [Fintype Ω] (ν : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (k : ℕ) (v : V) : ℝ :=
+  (∑ ω, ν ω * (min k (visits X m ω v) : ℕ)) -
+    poissonCap k (∑ ω, ν ω * (visits X m ω v : ℝ))
+
+end RangeTail
+-- END WALK DEFINITIONS
+
 open RangeTail
 open scoped Classical
 
@@ -123,5 +196,71 @@ theorem certificate {V : Type} [Fintype V] (p U B Y : V → ℕ → ℝ) (m : �
       profile (Fintype.card V) m a b) :
     ∃ u ⊆ range m, (u.card : ℝ) ≤ K / c ∧
       r < score (fun v => deviation (p v) (B v) (Y v) η m) (test p b u) := by sorry
+
+theorem poissonTangent (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X m π P R →
+      n₀ ≤ Fintype.card V → (m : ℝ) ≤ A * Fintype.card V →
+      ∀ (k : V → ℕ) (a w : V → ℝ), (∀ v, 0 ≤ a v) → (∀ v, 0 ≤ w v ∧ w v ≤ 1) →
+      prob μ (fun ω => ε * Fintype.card V < excess X m k a w ω) ≤
+        Real.exp (-c * Fintype.card V) := by sorry
+
+theorem poissonComparison (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X m π P R →
+      n₀ ≤ Fintype.card V → (m : ℝ) ≤ A * Fintype.card V →
+      ∀ ν : Ω → ℝ, Law ν → (∀ ω, 0 < ν ω → 0 < μ ω) →
+      entropy ν μ ≤ c * Fintype.card V → ∀ k : V → ℕ,
+      (∑ v, max 0 (capDiff ν X m (k v) v)) ≤ ε * Fintype.card V := by sorry
+
+theorem rewardUpper (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X m π P R →
+      n₀ ≤ Fintype.card V → (m : ℝ) ≤ A * Fintype.card V →
+      ∀ (J : Type) [Fintype J] (k : V → J → ℕ) (w : V → J → ℝ),
+      (∀ v j, 0 ≤ w v j) → (∀ v, ∑ j, w v j ≤ 1) →
+      prob μ (fun ω => ∀ a : V → ℝ, (∀ v, 0 ≤ a v) → ∑ v, a v = m →
+        (∑ v, ∑ j, w v j * poissonCap (k v j) (a v)) + ε * Fintype.card V <
+          ∑ v, ∑ j, w v j * (min (k v j) (visits X m ω v) : ℕ)) ≤
+        Real.exp (-c * Fintype.card V) := by sorry
+
+theorem commonCap (A ε : ℝ) (hA : 1 ≤ A) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (m : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X m π P R →
+      n₀ ≤ Fintype.card V → (m : ℝ) ≤ A * Fintype.card V →
+      prob μ (fun ω => ∃ i ≤ m, ∃ k : ℕ,
+        Fintype.card V * poissonCap k ((i : ℝ) / Fintype.card V) + ε * Fintype.card V <
+          ∑ v, (min k (visits X i ω v) : ℕ)) ≤ Real.exp (-c * Fintype.card V) := by sorry
+
+theorem aldous (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (T : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X T π P R →
+      n₀ ≤ Fintype.card V →
+      prob μ (fun ω => ∃ m ≤ T, (1 + ε) * Fintype.card V *
+        (1 - Real.exp (-(m : ℝ) / Fintype.card V)) < discovered X m ω) ≤
+        Real.exp (-c * Fintype.card V) := by sorry
+
+theorem aldousStart (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (T : ℕ) (π : V → ℝ)
+      (P : V → V → ℝ) (R : ℕ → Prop), Walk μ X T π P R →
+      n₀ ≤ Fintype.card V → ∀ x : V, Real.exp (-c * Fintype.card V) ≤ π x →
+      prob μ (fun ω => X 0 ω = x ∧ ∃ m ≤ T, (1 + ε) * Fintype.card V *
+        (1 - Real.exp (-(m : ℝ) / Fintype.card V)) < discovered X m ω) ≤
+        π x * Real.exp (-c * Fintype.card V) := by sorry
+
+theorem aldousSymmetric (ε : ℝ) (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V Ω : Type) [Fintype V] [Fintype Ω],
+    ∀ (μ : Ω → ℝ) (X : ℕ → Ω → V) (T : ℕ) (P : V → V → ℝ),
+      Walk μ X T (fun _ => 1 / Fintype.card V) P (fun _ => False) →
+      n₀ ≤ Fintype.card V → ∀ x : V,
+      prob μ (fun ω => X 0 ω = x ∧ ∃ m ≤ T, (1 + ε) * Fintype.card V *
+        (1 - Real.exp (-(m : ℝ) / Fintype.card V)) < discovered X m ω) ≤
+        (1 / Fintype.card V : ℝ) * Real.exp (-c * Fintype.card V) := by sorry
 
 end RangeTailChallenge
