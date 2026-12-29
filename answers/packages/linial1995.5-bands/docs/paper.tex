@@ -1,0 +1,255 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\bw}{\operatorname{bw}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\title[Bandwidth of separated sets]{Sharp bandwidth bounds for separated points in normed spaces}
+\date{}
+\subjclass[2020]{Primary 05C78, Secondary 52C17, 60C05}
+\keywords{Graph bandwidth, metric embedding, packing, random Lipschitz function}
+\begin{document}
+\begin{abstract}
+Let $n$ points in a $d$-dimensional normed space have mutual distances at least one. We construct an ordering in which points at distance $L$ have ranks at distance $O_d((1+L)n^{1-1/d})$, simultaneously for all pairs. For isometric graph embeddings this gives the grid exponent in the bandwidth conjecture of Linial, London and Rabinovich without a logarithmic factor. The construction sorts a random sum of local functions. Cancellation in a sixth moment controls the largest bin of the resulting histogram.
+\end{abstract}
+\maketitle
+
+\section{Bandwidth and density}
+
+The bandwidth $\bw(G)$ of a finite graph is the least possible maximum edge span in a linear ordering of its vertices. Linial, London and Rabinovich \cite[Conjecture 8.4]{LLR} ask whether isometric embeddability of the graph metric in a normed space of dimension $d$ implies
+\[
+ \bw(G)=O_d(n^{1-1/d}\operatorname{polylog}n),\qquad n=|V(G)|.
+\]
+We take $d\ge1$. A singleton has bandwidth zero.
+
+The conjectured estimate follows from published results. For $r\ge1$ a graph ball has size at most $\min(n,(1+2r)^d)$ by disjoint open balls of radius $1/2$ in the ambient space. Interpolating the bounds with weights $1-1/d$ and $1/d$ gives
+\[
+ D=\sup_{x,r>0}\frac{|B_G(x,r)|-1}{r}\le 3n^{1-1/d},
+\]
+where $x$ ranges over vertices and balls of radius below one contribute zero. Feige's local density bound \cite{F}, in the form of \cite[Theorem 12]{D}, suffices.
+
+For an explicit route, apply \cite[Theorem 24 and Appendix B]{D} to the graph metric with diameter bound $\Delta=\max(2,n)$. For $n\ge 2$ choose $k=\max(2,\lceil\log n\rceil)$. Measured descent \cite[Theorem 1.5 in the preprint]{K} gives a Euclidean contraction preserving the volume of every $k$-point simplex to within a factor $\eta^{k-1}$ for $\eta=O(\log n)$. Both results measure volume against the supremum over contractions of that subset. Thus
+\[
+ \bw(G)=O\big((nk\log\Delta)^{1/k} Dk\eta\log^{3/2}n\big)
+       =O(D\log^{7/2}n).
+\]
+One can treat connected components separately.
+
+We prove a bound with no logarithmic factor. After scaling the point set, we construct a Lipschitz function whose values put few points in any interval of a prescribed length. A linear functional would force the use of parallel slabs. In the plane, even the best direction for cutting disjoint congruent disks by parallel lines can incur $\Theta(\sqrt{n\log n})$ intersections \cite[Theorem 1.1]{A}. That obstruction concerns the slab method alone.
+
+\section{Finite differences and moments}
+
+Write $I_u(t)=\ind_{\{t=u\}}$ for integer bins. For nonnegative integers $m,u,v,z$ put
+\[
+ W_m(u,z)=\sum_{i=0}^{m-1}I_u(z+i),\qquad
+ V_m(u,v,z)=\sum_{i=0}^{m-1}|W_m(u,z+i)-W_m(v,z+i)|.
+\]
+
+\begin{lemma}\label{lem:window}
+For $s\ge0$ integral, $V_m(u,u+s,z)\le 2\min(m,s)$.
+\end{lemma}
+\begin{proof}
+For every $k$, $\sum_{0\le i<m}W_k(u,z+i)\le k$ by fixing the summation index in $W_k$. The triangle inequality gives $2m$. Splitting a window of length $m+s$ at $s$ and at $m$ gives
+\[
+ W_m(u,z)-W_m(u+s,z)=W_s(u+s,z+m)-W_s(u+s,z).
+\]
+The same sum bound on the right gives $2s$.
+\end{proof}
+
+\begin{lemma}\label{lem:saving}
+If $m\ge1$, $\eps,y>0$ and $\eps m y^9\ge1$, then
+\[
+ V_m(u,u+s,z)^3\le(2m^2\eps y^{15})^3(\eps s)^2.
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:window} bounds the cube by $2m(2s)^2$. Multiply this upper bound by $(\eps m y^9)^5$.
+\end{proof}
+
+Consider a nonempty finite probability space $\Omega$ with uniform law. For each outcome let $B$ assign a nonnegative integer to each point of a finite set $X$. Define
+\[
+ Z_u=\sum_{x\in X}I_u(B(x)),\qquad D_x=I_u(B(x))-I_v(B(x)).
+\]
+We use ordered tuples, including repetitions.
+
+\begin{lemma}\label{lem:orientation}
+If each position in a tuple of length six chooses a position other than itself, in the given order or its reverse at least three choices point backwards.
+\end{lemma}
+\begin{proof}
+Each choice points backwards in exactly one of the orders. Count the choices in each order.
+\end{proof}
+
+For a prefix $p$ and tuple $x$ let $T_p(x)$ be the product of weights obtained by reading $x$ from left to right, starting from $p$. Each step contributes $w(p,t)$ and prepends the new point $t$ to the stored list $p$. Write $T=T_{\varnothing}$.
+
+\begin{lemma}\label{lem:packing}
+If $w\ge0$ and $\sum_{t\in X}w(p,t)\le b$ for all lists $p$, with $b\ge0$, then $\sum_{x\in X^k} T_p(x)\le b^k$.
+\end{lemma}
+\begin{proof}
+The empty product gives the base case. Fixing the first entry leaves a sum bounded by $b^{k-1}$ by induction. Sum its weighted bound over that entry.
+\end{proof}
+
+\begin{lemma}\label{lem:sixth}
+Under the weight hypotheses above, let $\sigma$ permute $X^6$ and $H\ge0$. If for every $x\in X^6$,
+\[
+ \sum_{\omega\in\Omega}\prod_{i=1}^6 D_{x_i}(\omega)
+       \le H\big(T(x)+T(\sigma x)\big),
+\]
+then $\sum_{\omega\in\Omega}(Z_u-Z_v)^6\le 2Hb^6$.
+\end{lemma}
+\begin{proof}
+Expand the power of $\sum_x D_x$ and interchange the finite sums. The permutation preserves the sum of the weights. Apply Lemma~\ref{lem:packing}.
+\end{proof}
+
+\section{From increments to an ordering}
+
+Let $S_j$ be finite sets of ordered bin pairs for $0\le j<q$. For $e=(u,v)$ put $\ell(e)=Z_u-Z_v$. Suppose that in every outcome each occupied bin $u$ admits a representation $Z_u=\sum_{j<q}\ell(e_j)$ with $e_j\in S_j$. The choices of $e_j$ may depend on the outcome. Write
+\[
+ E_j=\sum_{e\in S_j}(2^j\ell(e))^6.
+\]
+\begin{lemma}\label{lem:chain}
+If $A>0$ and $\E E_j\le A^6 2^{-j}$ for all $j<q$, some outcome has all occupied loads at most $4A$.
+\end{lemma}
+\begin{proof}
+Some outcome has $\sum_{j<q}E_j\le2A^6$. Every summand is nonnegative, so $|\ell(e)|\le 2A\,2^{-j}$ at level $j$. Sum along the representation of each load.
+\end{proof}
+
+\begin{lemma}\label{lem:order}
+Suppose every occupied bin has load at most $a\ge0$. Sorting the points by bin, with ties broken by distinct indices, gives distinct ranks in $\{0,\ldots,|X|-1\}$ satisfying
+\[
+ r(y)\le r(x)+(B(y)-B(x)+1)a\quad\text{if } B(x)\le B(y).
+\]
+\end{lemma}
+\begin{proof}
+Number the points by distinct indices starting at zero. The keys $|X|B(x)+\operatorname{index}(x)$ are distinct and respect strict bin order. Count smaller keys to obtain the rank. Keys between the specified endpoints lie in the indicated inclusive interval of bins, whose total load bounds the difference.
+\end{proof}
+
+\begin{theorem}\label{thm:layout}
+Suppose the load representations hold and there are $C,A>0$ with
+\[
+ |S_j|\le C\,256^j,\qquad
+ C\,256^{2j}\E\ell(e)^6\le A^6\qquad(e\in S_j).
+\]
+Some outcome gives an ordering as in Lemma~\ref{lem:order} with $a=4A$.
+\end{theorem}
+\begin{proof}
+Summing over $S_j$ yields $\E E_j\le A^6(64/256)^j\le A^6 2^{-j}$. Apply Lemmas~\ref{lem:chain} and~\ref{lem:order}.
+\end{proof}
+
+\section{A random function on a separated set}
+
+Let $X$ consist of $n\ge1$ points separated by at least one in a $d$-dimensional normed space, $d\ge2$. Set
+\[
+ J=\lfloor\log_{256}(n^{1/d})\rfloor,\qquad \eps=256^{-J},\qquad
+ \rho(x,y)=\eps\|x-y\|.
+\]
+Thus $\eps^{-d}\le n$ and $n\eps<256 n^{1-1/d}$. Use the scaled metric $\rho$ throughout the construction.
+
+For $1\le j\le J+1$, let $R_j=256^{-j}$ and choose a maximal $R_j/4$-separated set $N_j\subset X$. Every point is within $R_j/4$ of a center in $N_j$. At most $9^d$ centers lie within $R_j$ of any point, by packing disjoint open balls of radius $R_j/8$. Put
+\[
+ \psi_{jc}(x)=\max(0,\min(1,2-4\rho(x,c)/R_j)),\qquad
+ M_j=\left\lceil 2^{-9j}/\eps\right\rceil.
+\]
+Independently for each pair $(j,c)$ with $c\in N_j$, choose independent integers $a_{jc}, b_{jc}$ uniform on $\{0,\ldots,M_j-1\}$. Define
+\[
+ F(x)=\eps\sum_{j,c}\psi_{jc}(x)(a_{jc}+b_{jc}),\qquad
+ B(x)=1+\lfloor F(x)/\eps\rfloor .
+\]
+Since $\eps(M_j-1)<2^{-9j}=R_j\,2^{-j}$, we have $0\le F(x)\le 2\cdot9^d$. Across a pair of points at most $2\cdot9^d$ functions at each scale contribute, each with Lipschitz constant $4/R_j$. Hence
+\begin{equation}\label{eq:lip}
+ 1\le B(x)\le W/\eps,\qquad
+ |B(x)-B(y)|\le 1+16\cdot9^d\|x-y\|,\qquad W=1+2\cdot9^d.
+\end{equation}
+
+\begin{lemma}\label{lem:geometric}
+For all nonnegative integers $u<v$ and $h=\eps(v-u)$,
+\[
+ \E(Z_u-Z_v)^6\le C_d (n\eps)^6 h^2
+\]
+with a constant depending only on $d$.
+\end{lemma}
+\begin{proof}
+For a list $p$ of at most five points and a new point $t$, put
+\[
+ \delta=\min\big(\{1\}\cup\{\rho(t,x):x\in p\}\big).
+\]
+Take $j$ least in $\{1,\ldots,J+1\}$ with $R_j<\delta$. If $\delta=0$ use $j=J+1$. All nonzero distances are at least $\eps$, so the rule is defined. Put $w(p,t)=2^{15j}$ and set the weight to zero for longer lists.
+
+When $j\ge2$, some previous point is within $R_{j-1}$ of $t$. As $R_{j-1}\ge\eps$, a ball of this radius contains at most
+\[
+ (1+2R_{j-1}/\eps)^d\le n(3R_{j-1})^d\le 9n R_{j-1}^2
+\]
+points, by packing and $d\ge2$. This includes possible repeats. Thus the row sums of the weights are at most
+\[
+ b=n\left(2^{15}+45\sum_{j=2}^{\infty}2^{15j-16(j-1)}\right)=O(n).
+\]
+
+Fix an ordered tuple of length six. Each position chooses a nearest other position in the metric $\rho$, with ties fixed before considering the order. By Lemma~\ref{lem:orientation}, read the tuple in the given order or its reverse, marking exactly three positions with an earlier chosen neighbor. All choices depend only on the tuple.
+
+At a position $i$ with a point $x_i$ that has not appeared earlier in the chosen order, take $j_i$ by the weight rule and select a center at that scale within $R_{j_i}/4$ of $x_i$. Its function is one at $x_i$ and vanishes at all preceding points, since their distances from $x_i$ exceed $R_{j_i}$. In particular the selected pairs of scale and center are distinct. If $i$ is marked, its chosen nearest position is earlier. Consequently the selected function vanishes at \emph{every} other position. Call such a function private. A repeated position requires no selection.
+
+Write $m=M_{j_i}$ and $y=2^{j_i}$ at each position. Then $\eps m y^9\ge1$. Fix every coefficient except the selected $a$'s and the $b$'s of the private selections. For a private selection the bin has the form $z+a+b$ with $z$ integral, since both coefficients multiply one. Average the signed product $\prod_i D_{x_i}$ over the private $b$'s first. Each affects its own factor alone, replacing it by
+\[
+ \frac{W_m(u,z+a)-W_m(v,z+a)}m.
+\]
+Take absolute values at this stage. A repeated position costs at most one. Average the selected $a$'s in reverse order. At each step the earlier factors are independent of the current coefficient, and all later factors have been bounded uniformly. An unmarked first occurrence costs at most $2/m\le 2\eps y^{15}$, since each target bin can be hit at most once. A marked first occurrence costs at most
+\[
+ \frac{V_m(u,v,z)}{m^2}\le 2\eps y^{15} h^{2/3}
+\]
+by Lemma~\ref{lem:saving}. The same respective bounds cover repeated positions, since then $j_i=J+1$, $h\ge\eps$ and
+$\eps^{5/3}2^{15(J+1)}\ge1$.
+
+Multiplication yields $2^6\eps^6 h^2$ times the weight product in the chosen order. Bound that product by the sum for both orders. Lemma~\ref{lem:sixth} with reversal as $\sigma$ and $H=|\Omega|2^6\eps^6 h^2$ gives the assertion upon division by $|\Omega|$.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+For every $n$-point set of minimum separation at least one in a $d$-dimensional normed space there is a bijection $r$ to $\{0,\ldots,n-1\}$ with
+\[
+ |r(x)-r(y)|\le K_d(1+\|x-y\|)n^{1-1/d}
+\]
+for all $x,y$. In particular $\bw(G)\le 2K_dn^{1-1/d}$ for any graph embedded isometrically in that space.
+\end{theorem}
+\begin{proof}
+In dimension one, sorting along the line gives $|r(x)-r(y)|\le\|x-y\|$. For $d\ge2$ use the bins above. At level $j=0,\ldots,J$ take the integer grid of multiples of $256^{J-j}$ in $[0,W/\eps]$. Link each grid point to the largest grid point at the preceding level no greater than itself, linking level zero to bin zero. Take $S_j$ to consist of the resulting ordered pairs (child, parent). Self-links have zero increment. Bin zero is empty by \eqref{eq:lip}. Following the parents from any occupied bin at level $J$ gives the required telescoping representation.
+
+There are at most $(W+1)256^j$ links at level $j$. Their scaled lengths are at most $\max(W,256)256^{-j}$. Lemma~\ref{lem:geometric} applies in either direction because the power is even. Thus Theorem~\ref{thm:layout} applies with $C=W+1$ and $A$ a sufficiently large constant depending only on $d$ times $n\eps$. The rank bound follows from \eqref{eq:lip} and $n\eps<256n^{1-1/d}$. Edge lengths equal one in an isometric embedding.
+\end{proof}
+
+The exponent is sharp. The grid $\{1,\ldots,m\}^d$ with unit coordinate edges embeds isometrically in $\ell_1^d$. For $m\ge2$ a path of length at most $d(m-1)$ between the extreme ranks forces some edge to span at least $(m^d-1)/(d(m-1))$ positions.
+
+\begin{thebibliography}{9}
+\bibitem{A}
+N.~Alon, M.~Katchalski, and W.~R. Pulleyblank,
+\emph{Cutting disjoint disks by straight lines},
+Discrete Comput. Geom. \textbf{4} (1989), 239--243.
+\doi{10.1007/BF02187724}.
+
+\bibitem{D}
+M.~Distel, V.~Dujmovi\'c, G.~Joret, P.~Micek, P.~Morin, and D.~R. Wood,
+\emph{Planar graphs in blowups of fans},
+Adv. Comb. (2026), Paper No.~1.
+\doi{10.19086/aic.2026.1}.
+
+\bibitem{F}
+U.~Feige, \emph{Approximating the bandwidth via volume respecting embeddings},
+J. Comput. System Sci. \textbf{60} (2000), 510--539.
+\doi{10.1006/jcss.1999.1682}.
+
+\bibitem{K}
+R.~Krauthgamer, J.~R. Lee, M.~Mendel, and A.~Naor,
+\emph{Measured descent: A new embedding method for finite metrics},
+Geom. Funct. Anal. \textbf{15} (2005), 839--858.
+\doi{10.1007/s00039-005-0527-6}.
+\href{https://arxiv.org/abs/cs/0412008v2}{arXiv:cs/0412008v2}.
+
+\bibitem{LLR}
+N.~Linial, E.~London, and Y.~Rabinovich,
+\emph{The geometry of graphs and some of its algorithmic applications},
+Combinatorica \textbf{15} (1995), 215--245.
+\doi{10.1007/BF01200757}.
+\end{thebibliography}
+\end{document}
