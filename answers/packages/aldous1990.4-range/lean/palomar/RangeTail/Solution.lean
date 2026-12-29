@@ -9,6 +9,7 @@ public import RangeTail.Sharp
 public section
 open Finset
 open RangeTail
+open Real (exp log)
 open scoped Classical
 
 namespace RangeTailChallenge
@@ -252,5 +253,59 @@ theorem concaveRange (ε : ℝ) (hε : 0 < ε) :
           (f (j+1) - f j) * (1 - cdf (j+1) ((m : ℝ) / Fintype.card V))) <
           ∑ v, f (visits X m ω v)) ≤ Real.exp (-c * Fintype.card V) := by
   exact RangeTail.concaveRange ε hε
+
+theorem delayed_tail {Ω : Type} [Fintype Ω] {μ : Ω → ℝ}
+    {D : ℕ → Ω → ℝ} {u m : ℕ} {ρ A n : ℝ}
+    (hμ : Law μ) (hu : 0 < u) (hA : 1 ≤ A) (hm : (m : ℝ) ≤ A * n)
+    (hr : 0 < ρ) (hr1 : ρ ≤ 1)
+    (hb : ∀ i < m, ∀ ω, |D i ω| ≤ 2) (hc : Delayed μ D m (2*u)) :
+    prob μ (fun ω => ρ * n < ∑ i ∈ range m, D i ω) ≤ exp (-rate A ρ u * n) := by
+  exact RangeTail.delayed_tail hμ hu hA hm hr hr1 hb hc
+
+theorem charge_sum {V Ω : Type} (X : ℕ → Ω → V)
+    (m K : ℕ) (S : Finset ℕ) (ω : Ω) :
+    ∑ u ∈ S, ∑ i ∈ range m, charge X m K u i ω ≤ m * K := by
+  exact RangeTail.charge_sum X m K S ω
+
+theorem reverse_identity {V Ω : Type} [Fintype V] (s : Forecast V Ω)
+    [Fintype Ω] {μ : Ω → ℝ} {m : ℕ}
+    (h : Walk μ s.X m s.π s.P s.R) {i : ℕ} (hi : i < m)
+    (hl : 2*s.u ≤ i) (f : Ω → ℝ) (hf : Future s.X m i f) :
+    ∑ ω, μ ω * f ω * (hit (s.X i ω) (s.X (i-2*s.u) ω) : ℝ) =
+      ∑ ω, μ ω * f ω * s.raw i ω (s.X i ω) := by
+  exact RangeTail.Forecast.reverse_identity s h hi hl f hf
+
+theorem potential (m d k x : ℕ) (p : ℕ → ℝ) (y : ℕ → ℕ) {a b β : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hβ : 0 ≤ β) (hp : ∀ i < m, 0 ≤ p i ∧ p i ≤ β)
+    (hy : ∀ i < m, y i ≤ 1) (hx : ∑ i ∈ range m, y i ≤ x) :
+    gap k a x ≤ ((residual k y m : ℝ) - ↑(k-x)) +
+      2 * |(∑ i ∈ range m, p i) - b| + β * ∑ i ∈ range m, p i + β * (d * k) +
+      ∑ i ∈ range m, (factor d k b p y i - cdf k a) * ((y i : ℝ) - p i) := by
+  exact RangeTail.potential m d k x p y ha hb hβ hp hy hx
+
+theorem budget_cover {V D : Type} [Fintype V] [Fintype D]
+    (T : D → V → ℝ) (g : ℕ → D) (m : ℕ) {q δ ρ A : ℝ}
+    (hq : 0 < q) (hq1 : q ≤ 1) (hδ : 0 < δ) (hρ : 0 < ρ)
+    (hδA : 2 * δ * A ≤ ρ^2) (hm : (m : ℝ) ≤ A * Fintype.card V)
+    (hp : ∀ i < m, ∀ v, 0 ≤ T (g i) v ∧ T (g i) v ≤ q * δ)
+    (hs : ∀ i < m, ∑ v, T (g i) v ≤ 1) :
+    ∃ f : D → Fin (m+1), (length f : ℝ) ≤ 2 * q * m ∧
+      ∑ v, |(∑ i ∈ range m, T (g i) v) - budget T q f v| ≤ ρ * Fintype.card V := by
+  exact RangeTail.budget_cover T g m hq hq1 hδ hρ hδA hm hp hs
+
+theorem cover_bound (D : Type) [Fintype D] (m : ℕ) (q : ℝ) {x : ℝ} (hx : 0 < x) :
+    ((cover D m q).card : ℝ) ≤
+      exp (Fintype.card D * log (1+x) + 2*q*m * log (1+1/x)) := by
+  exact RangeTail.cover_bound D m q hx
+
+theorem scales {A ρ : ℝ} (hA : 1 ≤ A) (hρ : 0 < ρ) (K : ℕ) :
+    ∃ (δ : ℝ) (q : ℕ → ℝ) (U : ℕ), 0 < U ∧
+      K * A + 1 < ρ * ∑ u ∈ Icc 1 U, q u * δ ∧
+      ∀ u > 0, Scale A ρ K u δ (q u) := by
+  exact RangeTail.scales hA hρ K
+
+theorem gap_large {δ : ℝ} (hδ : 0 < δ) :
+    ∃ K : ℕ, ∀ k > K, ∀ (x : ℕ) (a : ℝ), 0 ≤ a → gap k a x ≤ δ * x := by
+  exact RangeTail.gap_large hδ
 
 end RangeTailChallenge

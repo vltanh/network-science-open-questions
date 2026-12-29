@@ -149,6 +149,136 @@ def simpleWalk [Fintype V] (E : V → V → Prop) (x y : V) : ℝ :=
 end RangeTail
 -- END WORD DEFINITIONS
 
+open Real (exp log)
+
+-- BEGIN ESTIMATE DEFINITIONS
+namespace RangeTail
+
+section
+variable {Ω : Type} [Fintype Ω]
+
+/-- Delayed differences need a nonpositive conditional mean only against tests
+depending on increments strictly before the delay window. -/
+def Delayed (μ : Ω → ℝ) (D : ℕ → Ω → ℝ) (m d : ℕ) : Prop :=
+  ∀ i < m, ∀ w : Ω → ℝ, (∀ ω, 0 ≤ w ω) →
+    (∀ ω ω', (∀ j < i+1-d, D j ω = D j ω') → w ω = w ω') →
+      ∑ ω, μ ω * w ω * D i ω ≤ 0
+
+/-- Exponential rate at lag u before accounting for the net of budgets. -/
+def rate (A ρ : ℝ) (u : ℕ) := ρ^2 / (32 * exp 2 * A * u)
+
+end
+
+section
+variable {V Ω : Type} (X : ℕ → Ω → V)
+
+/-- A mark on the last K visits to each state, determined by the suffix from i. -/
+def mark (m K i : ℕ) (ω : Ω) : ℕ :=
+  if visits X m ω (X i ω) - visits X i ω (X i ω) ≤ K then 1 else 0
+
+/-- A charged match of an observation with a marked return after lag twice u. -/
+def charge (m K u i : ℕ) (ω : Ω) : ℕ :=
+  if 2*u ≤ i then mark X m K i ω * hit (X i ω) (X (i-2*u) ω) else 0
+
+end
+
+section
+variable {V Ω : Type}
+
+/-- Agreement on an interval of observation indices. -/
+def Agree (X : ℕ → Ω → V) (l r : ℕ) (ω η : Ω) : Prop :=
+  ∀ j, l ≤ j → j < r → X j ω = X j η
+
+/-- A function of the observations from i through the final index m-1. -/
+def Future (X : ℕ → Ω → V) (m i : ℕ) (f : Ω → ℝ) : Prop :=
+  ∀ ω η, Agree X i m ω η → f ω = f η
+
+/-- A stretch of ordinary steps from i through j, with the starting state unrestricted. -/
+def Clear (R : ℕ → Prop) (i j : ℕ) : Prop := ∀ r, i < r → r ≤ j → ¬ R r
+
+variable [Fintype V]
+
+/-- The transition probabilities across u ordinary steps. -/
+def kernel (P : V → V → ℝ) : ℕ → V → V → ℝ
+  | 0, x, y => hit x y
+  | u+1, x, y => ∑ z, kernel P u x z * P z y
+
+end
+
+section
+
+/-- Data for a clipped prediction at lag u. -/
+structure Forecast (V Ω : Type) where
+  X : ℕ → Ω → V
+  π : V → ℝ
+  P : V → V → ℝ
+  R : ℕ → Prop
+  u : ℕ
+  β : ℝ
+
+namespace Forecast
+
+variable {V Ω : Type} [Fintype V] (s : Forecast V Ω)
+
+/-- A restart inside the double lag window calls for the stationary prediction. -/
+def raw (i : ℕ) (ω : Ω) (v : V) : ℝ :=
+  if 2*s.u ≤ i ∧ Clear s.R (i-2*s.u) i
+  then kernel s.P s.u (s.X (i-s.u) ω) v else s.π v
+
+end Forecast
+
+end
+
+section
+
+/-- Unsatisfied cap after processing the first i retained observations. -/
+def residual (k : ℕ) (y : ℕ → ℕ) (i : ℕ) : ℕ := k - ∑ t ∈ range i, y t
+
+/-- Unspent part of a fixed prediction budget. -/
+def unspent (b : ℝ) (p : ℕ → ℝ) (i : ℕ) : ℝ := max 0 (b - ∑ t ∈ range i, p t)
+
+/-- The coefficient only uses retained observations at indices below i-d. -/
+def factor (d k : ℕ) (b : ℝ) (p : ℕ → ℝ) (y : ℕ → ℕ) (i : ℕ) : ℝ :=
+  cdf (residual k y (i-d)) (unspent b p (i+1))
+
+end
+
+section
+variable {V D : Type} [Fintype V] [Fintype D]
+
+/-- Histogram length counts retained rows with multiplicity. -/
+def length {m : ℕ} (f : D → Fin (m+1)) : ℕ := ∑ z, (f z).val
+
+/-- A budget determined by a deterministic dictionary and a histogram. -/
+def budget {m : ℕ} (T : D → V → ℝ) (q : ℝ) (f : D → Fin (m+1)) (v : V) : ℝ :=
+  (∑ z, ((f z).val : ℝ) * T z v) / q
+
+/-- The deterministic list of short histograms. -/
+def cover (D : Type) [Fintype D] (m : ℕ) (q : ℝ) : Finset (D → Fin (m+1)) :=
+  univ.filter fun f => (length f : ℝ) ≤ (2 : ℕ) * q * m
+
+end
+
+section
+
+/-- Parameters of a single lag, with the logarithmic cost of enumerating its budgets. -/
+structure Scale (A ρ : ℝ) (K u : ℕ) (δ q : ℝ) : Prop where
+  pos : 0 < u
+  delta : 0 < δ
+  accuracy : 2 * δ * A ≤ ρ^2
+  qpos : 0 < q
+  qle : q ≤ 1
+  clip : q * δ ≤ 1
+  cost : q * δ * (A + (2*u : ℕ) * (K : ℝ)) ≤ ρ
+  count : ∀ (D : Type) [Fintype D] (m : ℕ) (n : ℝ), 0 ≤ n →
+    (Fintype.card D : ℝ) ≤ 3*n → (m : ℝ) ≤ A*n →
+    ((cover D m q).card : ℝ) ≤ exp (rate A ρ u * n / 2)
+
+end
+
+end RangeTail
+-- END ESTIMATE DEFINITIONS
+
 open RangeTail
 open scoped Classical
 
@@ -367,5 +497,51 @@ theorem concaveRange (ε : ℝ) (hε : 0 < ε) :
         (1 + ε) * Fintype.card V * (∑ j ∈ range m,
           (f (j+1) - f j) * (1 - cdf (j+1) ((m : ℝ) / Fintype.card V))) <
           ∑ v, f (visits X m ω v)) ≤ Real.exp (-c * Fintype.card V) := by sorry
+
+theorem delayed_tail {Ω : Type} [Fintype Ω] {μ : Ω → ℝ}
+    {D : ℕ → Ω → ℝ} {u m : ℕ} {ρ A n : ℝ}
+    (hμ : Law μ) (hu : 0 < u) (hA : 1 ≤ A) (hm : (m : ℝ) ≤ A * n)
+    (hr : 0 < ρ) (hr1 : ρ ≤ 1)
+    (hb : ∀ i < m, ∀ ω, |D i ω| ≤ 2) (hc : Delayed μ D m (2*u)) :
+    prob μ (fun ω => ρ * n < ∑ i ∈ range m, D i ω) ≤ exp (-rate A ρ u * n) := by sorry
+
+theorem charge_sum {V Ω : Type} (X : ℕ → Ω → V)
+    (m K : ℕ) (S : Finset ℕ) (ω : Ω) :
+    ∑ u ∈ S, ∑ i ∈ range m, charge X m K u i ω ≤ m * K := by sorry
+
+theorem reverse_identity {V Ω : Type} [Fintype V] (s : Forecast V Ω)
+    [Fintype Ω] {μ : Ω → ℝ} {m : ℕ}
+    (h : Walk μ s.X m s.π s.P s.R) {i : ℕ} (hi : i < m)
+    (hl : 2*s.u ≤ i) (f : Ω → ℝ) (hf : Future s.X m i f) :
+    ∑ ω, μ ω * f ω * (hit (s.X i ω) (s.X (i-2*s.u) ω) : ℝ) =
+      ∑ ω, μ ω * f ω * s.raw i ω (s.X i ω) := by sorry
+
+theorem potential (m d k x : ℕ) (p : ℕ → ℝ) (y : ℕ → ℕ) {a b β : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hβ : 0 ≤ β) (hp : ∀ i < m, 0 ≤ p i ∧ p i ≤ β)
+    (hy : ∀ i < m, y i ≤ 1) (hx : ∑ i ∈ range m, y i ≤ x) :
+    gap k a x ≤ ((residual k y m : ℝ) - ↑(k-x)) +
+      2 * |(∑ i ∈ range m, p i) - b| + β * ∑ i ∈ range m, p i + β * (d * k) +
+      ∑ i ∈ range m, (factor d k b p y i - cdf k a) * ((y i : ℝ) - p i) := by sorry
+
+theorem budget_cover {V D : Type} [Fintype V] [Fintype D]
+    (T : D → V → ℝ) (g : ℕ → D) (m : ℕ) {q δ ρ A : ℝ}
+    (hq : 0 < q) (hq1 : q ≤ 1) (hδ : 0 < δ) (hρ : 0 < ρ)
+    (hδA : 2 * δ * A ≤ ρ^2) (hm : (m : ℝ) ≤ A * Fintype.card V)
+    (hp : ∀ i < m, ∀ v, 0 ≤ T (g i) v ∧ T (g i) v ≤ q * δ)
+    (hs : ∀ i < m, ∑ v, T (g i) v ≤ 1) :
+    ∃ f : D → Fin (m+1), (length f : ℝ) ≤ 2 * q * m ∧
+      ∑ v, |(∑ i ∈ range m, T (g i) v) - budget T q f v| ≤ ρ * Fintype.card V := by sorry
+
+theorem cover_bound (D : Type) [Fintype D] (m : ℕ) (q : ℝ) {x : ℝ} (hx : 0 < x) :
+    ((cover D m q).card : ℝ) ≤
+      exp (Fintype.card D * log (1+x) + 2*q*m * log (1+1/x)) := by sorry
+
+theorem scales {A ρ : ℝ} (hA : 1 ≤ A) (hρ : 0 < ρ) (K : ℕ) :
+    ∃ (δ : ℝ) (q : ℕ → ℝ) (U : ℕ), 0 < U ∧
+      K * A + 1 < ρ * ∑ u ∈ Icc 1 U, q u * δ ∧
+      ∀ u > 0, Scale A ρ K u δ (q u) := by sorry
+
+theorem gap_large {δ : ℝ} (hδ : 0 < δ) :
+    ∃ K : ℕ, ∀ k > K, ∀ (x : ℕ) (a : ℝ), 0 ≤ a → gap k a x ≤ δ * x := by sorry
 
 end RangeTailChallenge

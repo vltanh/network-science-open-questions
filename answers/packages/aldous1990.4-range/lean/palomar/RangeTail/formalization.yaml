@@ -1,11 +1,12 @@
 version: v0.4
 project:
-  name: An exponential upper tail for the range of a reversible Markov chain
-  description: Finite concentration and a deterministic certificate for a range estimate. If survival
-    falls below an exponential lower envelope beyond the explicit losses, a sparse product of prediction
-    factors has a large discrepancy. The manuscript applies the estimates to Conjecture 14 of Aldous.
+  name: Aldous's range conjecture and Poisson bounds for local times
+  description: For every fixed relative margin, exceeding the occupancy curve at any observation time
+    has exponentially small probability in the size of the state space, uniformly for stationary reversible
+    chains. A common concave occupation reward obeys a simultaneous Poisson bound. State-dependent rewards
+    obey an optimal allocation bound.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -20,10 +21,10 @@ classification:
   - 60G42
   - 60C05
 sources:
-- title: An exponential upper tail for the range of a reversible Markov chain
+- title: Aldous's range conjecture and Poisson bounds for local times
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Accompanying manuscript, docs/paper.pdf
 - title: The Random Walk Construction of Uniform Spanning Trees and Uniform Labelled Trees
   authors:
   - David J. Aldous
@@ -64,14 +65,47 @@ sources:
   location: Open Problem 6.30
   relationship: background
   note: Comparison problem on the expected time to full coverage.
+- title: The Aldous–Fill (1994) Cover-Time Conjecture Holds Asymptotically for All Weighted Chains and
+    Exactly for Trees, Cycles, and Unicyclic Graphs
+  authors:
+  - Dave Goel
+  id: https://hexagonmath.org/abs/2612.00837v2
+  relationship: background
+  note: Stationary expected time to full coverage.
+- title: The minimum stationary cover time of a reversible Markov chain
+  authors:
+  - Václav Rozhoň
+  id: https://hexagonmath.org/abs/2612.08277v1
+  relationship: background
+  note: Stationary expected time to full coverage.
+- title: A sharp lower bound in probability for the cover time of every graph
+  authors:
+  - Tuomas Peronvuo
+  id: https://hexagonmath.org/abs/2612.09398v1
+  relationship: background
+  note: Full coverage at the coupon collector time scale and a biased path example.
+- title: 'Multiple random walks on graphs: mixing few to cover many'
+  authors:
+  - Nicolás Rivera
+  - Thomas Sauerwald
+  - John Sylvester
+  id: https://doi.org/10.1017/S0963548322000372
+  relationship: background
+  note: Stationary cover times for several independent walks.
+- title: How much faster can independent walks cover a graph?
+  authors:
+  - Tuomas Peronvuo
+  id: https://hexagonmath.org/abs/2612.09396v1
+  relationship: background
+  note: Cover times and speedup for independent walks.
 related_formalizations:
 - id: PALOMAR-2026-12-14-000049
   relationship: Dave Goel's weighted Feige estimate concerns the expected time to full coverage.
   note: The finite estimates here address the probability of an unusually large range.
 status:
-  scope: Finite real inequalities, including bounded differences for a finite probability space and a
-    deterministic range certificate for arrays of discovery indicators and predictions. The comparator
-    concerns the numbered statements of the manuscript.
+  scope: Exponential range, common concave reward, tangent, entropy and allocation inequalities on arbitrary
+    finite horizons. Product word laws, stationary restarts, nonstationary starts for symmetric and graph
+    walks, independent sampling bounds and an exceptional-start example are included.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -89,65 +123,202 @@ automation:
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
       and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: The project maintainer directs the work. Automated assistance covers research, proofs, verification
+    and manuscript preparation. See CREDITS.md for the dated run log.
 fidelity:
-  divergences: The finite results use indices starting at zero for observations and ordinary elapsed time
-    for the survival products. The main theorem for Markov chains is a manuscript argument. Conditioning,
-    reversal, diagonal estimates, prediction construction, application of concentration to stopping times,
-    loss accounting, counting the tests and taking limits are outside the Lean comparison.
+  divergences: The range counts observations from index zero. The finite-horizon bounds are uniform in
+    the horizon. A deterministic linear cutoff suffices to witness any violation of the all-time bound.
+    Poisson quantities use finite sums for capped variables. Exceeding the optimal allocation is expressed
+    by quantifying over the feasible simplex. The partial-coverage result strengthens the conjectured
+    vanishing probability to an exponential upper bound.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated reviews examined the time reversal argument, stopping times, path comparison,
-    sparse test bounds, quantitative parameters and Lean statements. Expert review remains open.
+  notes: The local audit checks declarations for nonstandard axioms. The comparator independently replays
+    the Solution and compares the formal statements. Exact path enumeration tests prediction, reversal
+    and restart windows. Mathematical peer review remains open.
 alignment:
   namespace: RangeTailChallenge
   statements:
-  - source: Lemma 1
+  - source: Theorem 1
+    lean: RangeTailChallenge.poissonTangent
+    module: RangeTail.Solution
+    status: proved
+    note: Fixed local caps, tangency points and weights are arbitrary. Constants depend on the margin
+      and observation budget.
+  - source: Corollary 2
+    lean: RangeTailChallenge.commonCap
+    module: RangeTail.Solution
+    status: proved
+    note: The additive comparison holds simultaneously over all prefixes of a linear horizon and all common
+      caps.
+  - source: Proposition 3
+    lean: RangeTailChallenge.relativeCaps
+    module: RangeTail.Solution
+    status: proved
+    note: The relative comparison holds simultaneously over all common caps on an arbitrary finite horizon.
+  - source: Theorem 4
+    lean: RangeTailChallenge.concaveRange
+    module: RangeTail.Solution
+    status: proved
+    note: Each path in the good event satisfies the inequality for every prefix and every nondecreasing
+      concave sequence starting at zero.
+  - source: Theorem 5
+    lean: RangeTailChallenge.aldous
+    module: RangeTail.Solution
+    status: proved
+    note: The range counts the initial visit and every distinct observation by the chosen prefix.
+  - source: Corollary 6
+    lean: RangeTailChallenge.dominatedRange
+    module: RangeTail.Solution
+    status: proved
+    note: A bounded initial likelihood ratio suffices for a single walk.
+  - source: Corollary 7
+    lean: RangeTailChallenge.symmetricRange
+    module: RangeTail.Solution
+    status: proved
+    note: Any initial law is allowed for a symmetric stochastic matrix.
+  - source: Corollary 8
+    lean: RangeTailChallenge.graphRange
+    module: RangeTail.Solution
+    status: proved
+    note: Any initial law is allowed for a simple graph, with holding at isolated vertices.
+  - source: Proposition 9
+    lean: RangeTailChallenge.iidLowerTail
+    module: RangeTail.Solution
+    status: proved
+    note: Independent uniform draws achieve the range profile with a Gaussian lower tail.
+  - source: Proposition 10
+    lean: RangeTailChallenge.rareStart
+    module: RangeTail.Solution
+    status: proved
+    note: A biased path has a rare endpoint from which almost certain full coverage is possible in a linear
+      budget.
+  - source: Theorem 11
+    lean: RangeTailChallenge.poissonComparison
+    module: RangeTail.Solution
+    status: proved
+    note: The changed law need only be absolutely continuous with bounded relative entropy. Poisson means
+      are computed under that law.
+  - source: Theorem 12
+    lean: RangeTailChallenge.rewardUpper
+    module: RangeTail.Solution
+    status: proved
+    note: The bad event exceeds every feasible Poisson allocation by the margin.
+  - source: Theorem 13
+    lean: RangeTailChallenge.iidRewardLower
+    module: RangeTail.Solution
+    status: proved
+    note: Independent observations have a Gaussian lower tail relative to their Poisson allocation.
+  - source: Lemma 14
+    lean: RangeTailChallenge.delayed_tail
+    module: RangeTail.Solution
+    status: proved
+    note: Mean conditions are tested against nonnegative functions of the increment history up to the
+      delay.
+  - source: Lemma 15
+    lean: RangeTailChallenge.charge_sum
+    module: RangeTail.Solution
+    status: proved
+    note: Across the specified lags, each earlier index pays for at most the cap on marked returns.
+  - source: Lemma 16
+    lean: RangeTailChallenge.reverse_identity
+    module: RangeTail.Solution
+    status: proved
+    note: The reverse identity holds against all suffix functions, including windows with restarts.
+  - source: Lemma 17
+    lean: RangeTailChallenge.potential
+    module: RangeTail.Solution
+    status: proved
+    note: A pathwise inequality charges shortfall, approximation error, lag and a weighted sum of prediction
+      errors.
+  - source: Lemma 18
+    lean: RangeTailChallenge.budget_cover
+    module: RangeTail.Solution
+    status: proved
+    note: A short histogram approximates the pathwise total in the sum of absolute errors.
+  - source: Lemma 19
+    lean: RangeTailChallenge.cover_bound
+    module: RangeTail.Solution
+    status: proved
+    note: Geometric weights bound the cardinality of the histogram family.
+  - source: Lemma 20
+    lean: RangeTailChallenge.scales
+    module: RangeTail.Solution
+    status: proved
+    note: The lag thresholds have enough total mass for marked returns and satisfy the bound on histogram
+      counts.
+  - source: Lemma 21
+    lean: RangeTailChallenge.gap_large
+    module: RangeTail.Solution
+    status: proved
+    note: The excess above any tangent is a small fraction of the realized count for sufficiently large
+      caps.
+  - source: Word probabilities
+    lean: RangeTailChallenge.wordWalk
+    module: RangeTail.Solution
+    status: proved
+    note: The product mass on finite words induces the stated transition law, including deterministic
+      restarts.
+  - source: Initial state
+    lean: RangeTailChallenge.aldousStart
+    module: RangeTail.Solution
+    status: proved
+    note: Conditioning at a specified first state costs its reciprocal stationary mass.
+  - source: Uniform stationary law
+    lean: RangeTailChallenge.aldousSymmetric
+    module: RangeTail.Solution
+    status: proved
+    note: A fixed start of the uniform stationary walk obeys the range inequality.
+  - source: Concave decomposition
+    lean: RangeTailChallenge.capDecomposition
+    module: RangeTail.Solution
+    status: proved
+    note: Every normalized nondecreasing concave sequence admits a finite cap mixture after truncation.
+  - source: Auxiliary estimate concentration
     lean: RangeTailChallenge.concentration
     module: RangeTail.Solution
     status: proved
     note: A finite probability mass, bounded increments and nonpositive means against nonnegative functions
       of the preceding increments give the stated tail.
-  - source: Lemma 2
+  - source: Auxiliary estimate mass_charge
     lean: RangeTailChallenge.mass_charge
     module: RangeTail.Solution
     status: proved
     note: The observed mass on a large forward transition is bounded by discrepancies in both directions.
-  - source: Lemma 3
+  - source: Auxiliary estimate choose_scale
     lean: RangeTailChallenge.choose_scale
     module: RangeTail.Solution
     status: proved
     note: A budget per vertex and positive thresholds give one index with few exceptions.
-  - source: Lemma 4
+  - source: Auxiliary estimate weight_power
     lean: RangeTailChallenge.weight_power
     module: RangeTail.Solution
     status: proved
     note: For a single state the tilted product is positive and at most the ordinary survival product
       raised to the tilt.
-  - source: Lemma 5
+  - source: Auxiliary estimate survival
     lean: RangeTailChallenge.survival
     module: RangeTail.Solution
     status: proved
     note: A stopped reciprocal product gives the survival comparison for one state with missed and delayed
       observations.
-  - source: Lemma 6
+  - source: Auxiliary estimate profile_le
     lean: RangeTailChallenge.profile_le
     module: RangeTail.Solution
     status: proved
     note: The tangent inequality for the exponential gives the lower envelope for total tilted weight.
-  - source: Lemma 7
+  - source: Auxiliary estimate thinning
     lean: RangeTailChallenge.thinning
     module: RangeTail.Solution
     status: proved
     note: Successively fixing binary decisions produces a subset attaining the mean penalized score.
-  - source: Lemma 8
+  - source: Auxiliary estimate sparse_test
     lean: RangeTailChallenge.sparse_test
     module: RangeTail.Solution
     status: proved
     note: A large scalar product has a witness using at most the score bound divided by the cost.
-  - source: Theorem 9
+  - source: Auxiliary estimate certificate
     lean: RangeTailChallenge.certificate
     module: RangeTail.Solution
     status: proved

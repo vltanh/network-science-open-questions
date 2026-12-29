@@ -123,7 +123,7 @@ theorem budget_cover (T : D → V → ℝ) (g : ℕ → D) (m : ℕ) {q δ ρ A 
 
 /-- The deterministic list of short histograms. -/
 def cover (D : Type) [Fintype D] (m : ℕ) (q : ℝ) : Finset (D → Fin (m+1)) :=
-  univ.filter fun f => (length f : ℝ) ≤ 2 * q * m
+  univ.filter fun f => (length f : ℝ) ≤ (2 : ℕ) * q * m
 
 omit [Fintype V] in
 private lemma histogram_weight (D : Type) [Fintype D] (m : ℕ) {r : ℝ}

@@ -97,7 +97,15 @@ meta def solutionResults : List Name :=
    ``RangeTailChallenge.iidRewardLower,
    ``RangeTailChallenge.capDecomposition,
    ``RangeTailChallenge.relativeCaps,
-   ``RangeTailChallenge.concaveRange]
+   ``RangeTailChallenge.concaveRange,
+   ``RangeTailChallenge.delayed_tail,
+   ``RangeTailChallenge.charge_sum,
+   ``RangeTailChallenge.reverse_identity,
+   ``RangeTailChallenge.potential,
+   ``RangeTailChallenge.budget_cover,
+   ``RangeTailChallenge.cover_bound,
+   ``RangeTailChallenge.scales,
+   ``RangeTailChallenge.gap_large]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

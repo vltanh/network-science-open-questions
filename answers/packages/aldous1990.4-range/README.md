@@ -1,26 +1,39 @@
-# An exponential upper tail for the range of a reversible Markov chain
+# Aldous's range conjecture and Poisson bounds for local times
 
-[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal scope](docs/alignment.md) · [Comparator](lean/palomar/RangeTail/comparator.json)
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal statements](docs/alignment.md) · [Lean project](lean) · [Comparator](lean/palomar/RangeTail/comparator.json)
 
-Aldous's [Conjecture 14](../../../questions/aldous1990.4.json) asks how quickly a symmetric Markov chain can visit new states. Let $C_m$ count distinct states among $m$ observations, including the initial visit. The manuscript proposes that for each fixed $\epsilon>0$ and all sufficiently large $n$,
+For any stationary reversible chain on $n$ states, let $C_m$ be the number of distinct states in the first $m$ observations, including the initial one. For each $\varepsilon>0$, there is $c_\varepsilon>0$ such that for all sufficiently large $n$,
 
-$$\Pr\left(\exists m\ge1:\ C_m>(1+\epsilon)n(1-e^{-m/n})\right)\le e^{-cn}$$
+$$\Pr\left(\exists m\ge1,\ C_m>(1+\varepsilon)n(1-e^{-m/n})\right)\le e^{-c_\varepsilon n}.$$
 
-with $c>0$ uniform over stationary reversible chains on $n$ states. For symmetric matrices and for simple walks on simple graphs the estimate holds for every initial law. A biased walk started at a rare endpoint shows why the starting law matters in general.
+For symmetric matrices this holds from every initial law, answering [Aldous's Conjecture 14](https://doi.org/10.1137/0403039). The same is true on simple graphs. A biased path shows why the general reversible case needs control of the initial law.
 
-The proof uses forward and reversed transition counts under conditioning, a delay chosen from diagonal return probabilities, and a comparison of discoveries with products of predicted miss probabilities. A large discrepancy admits a test involving few factors. Counting those tests makes it possible to apply a concentration inequality despite the dependence of the weights on the path.
+Let $N_v(m)$ count visits to state $v$, and let $Z_s$ be Poisson of mean $s$. Except with exponentially small probability, the inequality
+
+$$\sum_v f(N_v(m))\le (1+\varepsilon)n\,\mathbb E f(\min\{m,Z_{m/n}\})$$
+
+holds simultaneously for every $m$ and every nondecreasing concave sequence $f$ with $f(0)=0$. These estimates allow any deterministic splitting of the observations among independent stationary copies of the same chain.
+
+For fixed state-dependent rewards with unit increments bounded by one, the optimal value to linear accuracy for $m=O(n)$ is the maximum of the sum of Poisson expectations over allocations of total mean $m$. An independent sampling law attains this value to the same accuracy. The [formal correspondence](docs/alignment.md) gives the finite statements and the change-of-law bound.
+
+## Proof and related work
+
+Mark the last visits needed to fill bounded caps. Reversibility bounds the cost of discarding large predictions at those visits by charging actual returns over twice the prediction lag. A Poisson shortage potential compares retained counts with their predicted totals. Histograms of a small subset of predictions give deterministic approximations to the totals, allowing simultaneous concentration. A pointwise estimate removes the restriction on cap size.
+
+[Dubroff and Kahn](https://doi.org/10.1214/24-AOP1699) prove exponential rarity of full coverage in linear time. The partial-coverage estimate here identifies the extremal fraction visited, leaving the optimal exponential rate open. The [manuscript](docs/paper.pdf) compares the stationary full-cover results of [Goel](https://hexagonmath.org/abs/2612.00837v2), [Rozhoň](https://hexagonmath.org/abs/2612.08277v1) and [Peronvuo](https://hexagonmath.org/abs/2612.09398v1), and the multiple-walk literature.
 
 ## Verification
 
-Run from this directory with Python 3.11 or later and the pinned Lean toolchain.
+Run from this directory with Python 3.11 or later and the [pinned toolchain](lean/lean-toolchain).
 
 ~~~sh
 sha256sum -c MANIFEST.sha256
+python3 -B checks/predictions.py
 python3 -B checks/verify.py
 (cd lean && lake build)
 python3 -B checks/replay.py
 ~~~
 
-For an independent build, extract [the Lean archive](submission.zip) into an empty directory, run `lake build` there, then run `python3 -B checks/replay.py /path/to/extracted/project` here. The replay checks allowed axioms and compares fresh exports with Lean, Nanoda and verified Con-Ron.
+For an independent build extract [the Lean archive](submission.zip) into an empty directory, run `lake build` there, then run `python3 -B checks/replay.py /path/to/extracted/project` here. The replay audits axioms and compares fresh exports using Lean, Nanoda and verified Con-Ron. The expected statement placeholders are confined to [Challenge](lean/palomar/RangeTail/Challenge.lean).
 
-The [exact checks](checks/verify.py) test all binary eligibility patterns of length eleven at several delays, all symmetric stochastic matrices on three states with entries in thirds, a periodic chain and a reflected biased walk. They verify path reversal, predictability, conditional discovery inequalities, delay charges, the stopped product and penalized thinning. The [scope report](docs/alignment.md) distinguishes the finite Lean results from the stochastic argument. See [credits](CREDITS.md) for sources and review.
+[Prediction checks](checks/predictions.py) use exact rational arithmetic to test conditional identities on prefixes and suffixes, including restart windows, periodic chains and zero stationary weights. They check marked losses, return charges and histogram rounding. [Product checks](checks/verify.py) cover auxiliary discovery and survival estimates. See [credits](CREDITS.md) for the research and verification record.

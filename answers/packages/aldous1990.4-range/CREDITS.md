@@ -1,11 +1,11 @@
 # Credits
 
-David J. Aldous posed the [range conjecture](https://doi.org/10.1137/0403039). The [manuscript](docs/paper.pdf) describes the reciprocal survival product of Aldous and its role in the work of Quentin Dubroff and Jeff Kahn on full coverage.
+The-Anh Vu-Le is the author and project maintainer. David J. Aldous posed the [range conjecture](https://doi.org/10.1137/0403039) in the context of uniform spanning trees. The [references](docs/paper.pdf) credit the work on full coverage and independent walks. The supplementary stopped-product estimates draw on the reciprocal survival martingale in [Aldous, Technical Report 145](https://digicoll.lib.berkeley.edu/record/85748/files/145.pdf) and [Dubroff and Kahn](https://arxiv.org/abs/2109.01237).
 
-The-Anh Vu-Le directs the project. Codex (GPT-6) assisted with source research, proof development, Lean, checks and writing. Independent automated reviews covered the stopping times, the product comparison, sparse tests, stationary reversal and the formal statements. Expert review remains open.
+Codex (GPT-6) assisted with source research, proof development, checking, Lean and manuscript preparation. The mathematical claims and their interpretation await independent expert review.
 
-The proofs use Lean and Mathlib. The audit derives from the [formalize-math-paper skill](https://github.com/vltanh/formalize-math-paper), version 4.8.3. The checks use the Python standard library, Lean, Nanoda and verified Con-Ron.
+The project uses Lean and Mathlib. The audit derives from the [formalize-math-paper skill](https://github.com/vltanh/formalize-math-paper), version 4.8.3. Verification uses the Python standard library, Lean, Nanoda and verified Con-Ron.
 
-## Run log
+## Dated run log
 
-Research began on 28 December 2026 at 03:39 UTC. The Lean statements were pinned at 03:55 UTC. The manuscript and path checks were reviewed at 04:09 UTC. Token usage and monetary cost were not measured.
+The research draft of 28 December 2026 used a stopped survival product and sparse tests. On 29 December 2026 work on the local-time proof began at 07:31 UTC. The finite walk and comparison statements were pinned at 07:46 UTC. The canonical word and initial-law statements were checked before their proofs. The simultaneous concave comparison was specified at 08:35 UTC. At 08:48 UTC the expanded comparator, the axiom audit and the exact path checks passed locally. The manuscript was compiled with pdfLaTeX. Token usage and monetary cost were not measured.
