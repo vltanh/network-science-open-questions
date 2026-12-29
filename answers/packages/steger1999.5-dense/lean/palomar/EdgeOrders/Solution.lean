@@ -1,6 +1,9 @@
 module
 
 public import EdgeOrders.Comparison
+public import EdgeOrders.Centered
+public import EdgeOrders.Extremal
+public import EdgeOrders.Sampler
 
 public section
 open Finset
@@ -60,5 +63,82 @@ theorem restart {V : Type} [Fintype V] (p q : V → ℝ) (c : ℝ)
     (hn : ∀ x, 0 ≤ q x) (h : ∀ x, c*q x ≤ p x)
     (A : Finset V) : |mass p A / mass p univ - mass q A| ≤ 1-c := by
   exact EdgeOrders.restart p q c hc hq hp hn h A
+
+variable {V : Type} [LinearOrder V] [Fintype V]
+
+theorem pairPartition (G S : Finset (V × V)) (hg : simple G) (hs : S ⊆ G) :
+    available G S + blocked G S = pairCount S.card := by
+  exact EdgeOrders.pairPartition G S hg hs
+
+theorem remainingLower (G S : Finset (V × V)) (hg : simple G) (hs : S ⊆ G) :
+    (S.card : ℝ) ≤ available G S := by
+  exact EdgeOrders.remainingLower G S hg hs
+
+theorem finishBounds (G S : Finset (V × V)) (hg : simple G) (hs : S ⊆ G) :
+    0 < finish G S ∧ finish G S ≤ 1 := by
+  exact EdgeOrders.finishBounds G S hg hs
+
+theorem cliqueCompletion (G S : Finset (V × V)) (hg : simple G) (hs : S ⊆ G)
+    (hc : saturated G S) : finish G S = 1 := by
+  exact EdgeOrders.cliqueCompletion G S hg hs hc
+
+theorem terminal (G S : Finset (V × V)) (hg : simple G) (hs : S ⊆ G) :
+    likelihood G S * degreeWeight (degree S) =
+      (Nat.factorial (2 * S.card) : ℝ) / 2^S.card * finish G S := by
+  exact EdgeOrders.terminal G S hg hs
+
+theorem fullOrder (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    finish G G =
+      (Nat.factorial d : ℝ) ^ Fintype.card V / pairings G.card *
+        (likelihood G G / (Nat.factorial G.card : ℝ)) := by
+  exact EdgeOrders.fullOrder G d hg hr
+
+theorem successfulMass (T : Finset (Finset (V × V))) (d : ℕ)
+    (h : ∀ G ∈ T, simple G ∧ regular G d) :
+    (∑ G ∈ T, finish G G) ≤ 1 := by
+  exact EdgeOrders.successfulMass T d h
+
+theorem samplerRestart (T : Finset (Finset (V × V))) (d : ℕ) (c : ℝ)
+    (ht : T.Nonempty) (hc : 0 < c) (h : ∀ G ∈ T, simple G ∧ regular G d)
+    (hl : ∀ G ∈ T, c ≤ (T.card : ℝ) * finish G G)
+    (B : Finset (Finset (V × V))) (hb : B ⊆ T) :
+    c ≤ ∑ G ∈ T, finish G G ∧
+    |(∑ G ∈ B, finish G G) / (∑ G ∈ T, finish G G) - B.card / (T.card : ℝ)| ≤ 1 - c := by
+  exact EdgeOrders.samplerRestart T d c ht hc h hl B hb
+
+theorem centeredCount (G S : Finset (V × V)) (d : ℕ) (p : ℝ) (hg : simple G)
+    (hr : regular G d) (hs : S ⊆ G) (hp : (S.card : ℝ) = (G.card : ℝ) * p) :
+    let y := residual S p
+    let l := (d : ℝ) - 1
+    blocked G S = (G.card : ℝ) * (l*p^2 + (1-p)*l^2*p^2) +
+      (1-2*l*p) * adjacent G y + (1-p) * (∑ e ∈ G, outer G y e) -
+      ∑ e ∈ G, y e * outer G y e := by
+  exact EdgeOrders.centeredCount G S d p hg hr hs hp
+
+theorem neighborhood (G S : Finset (V × V)) (r : ℕ) (hg : simple G) (hs : S ⊆ G)
+    (hne : S.Nonempty) (h : available G S ≤ (S.card : ℝ) * r) :
+    ∃ v, outside G S v ≤ r := by
+  exact EdgeOrders.neighborhood G S r hg hs hne h
+
+theorem degreeBound (T : Finset (Finset (V × V))) (j : V → ℕ) (q : ℕ)
+    (h : ∀ G ∈ T, simple G ∧ G.card = q ∧ degree G = j) :
+    (T.card : ℝ) * degreeWeight j ≤ pairings q := by
+  exact EdgeOrders.degreeBound T j q h
+
+theorem generating (T : Finset (Finset (V × V))) (q : ℕ) (z : V → ℝ)
+    (h : ∀ G ∈ T, simple G ∧ G.card = q) (hz : ∀ v, 0 < z v) :
+    (∑ G ∈ T, (∏ v, z v ^ degree G v) / degreeWeight (degree G)) ≤
+      pairings q * ∏ v, degreeSeries q (z v) := by
+  exact EdgeOrders.generating T q z h hz
+
+theorem terminalBound (G : Finset (V × V)) (T : Finset (Finset (V × V)))
+    (q d r : ℕ) (a z : ℝ) (hg : simple G) (hr : regular G d)
+    (hn : 0 < q) (ha : 0 < a) (haz : a ≤ z)
+    (h : ∀ S ∈ T, S ⊆ G ∧ S.card = q ∧ available G S ≤ (q : ℝ) * r) :
+    (∑ S ∈ T, likelihood G S) ≤
+      (Nat.factorial (2*q) : ℝ) / 2^q *
+      ((Fintype.card V : ℝ) * pairings q * (z / a)^r / z^(2*q) *
+        degreeSeries q z ^ (d+1) * degreeSeries q a ^ (Fintype.card V - (d+1))) := by
+  exact EdgeOrders.terminalBound G T q d r a z hg hr hn ha haz h
 
 end EdgeOrdersChallenge

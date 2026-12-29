@@ -5,10 +5,17 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all EdgeOrders.Centered
 import all EdgeOrders.Comparison
 import all EdgeOrders.Defs
+import all EdgeOrders.Enumeration
+import all EdgeOrders.Extremal
+import all EdgeOrders.Graph
+import all EdgeOrders.Neighborhood
+import all EdgeOrders.Sampler
 import all EdgeOrders.Solution
 import all EdgeOrders.Swaps
+import all EdgeOrders.Terminal
 import all EdgeOrders.Weights
 
 open Lean Elab Command
@@ -18,15 +25,28 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``EdgeOrders.tangent),
-   ("Lemma 2", ``EdgeOrders.logAverage),
-   ("Lemma 3", ``EdgeOrders.expansion),
-   ("Lemma 4", ``EdgeOrders.absorption),
-   ("Lemma 5", ``EdgeOrders.difference),
-   ("Lemma 6", ``EdgeOrders.cross),
-   ("Lemma 7", ``EdgeOrders.constantMatch),
-   ("Lemma 8", ``EdgeOrders.success),
-   ("Theorem 9", ``EdgeOrders.restart)]
+  [("§9, tangent bound", ``EdgeOrders.tangent),
+   ("§9, Jensen estimate", ``EdgeOrders.logAverage),
+   ("§2, pair expansion", ``EdgeOrders.expansion),
+   ("Auxiliary inequality", ``EdgeOrders.absorption),
+   ("Lemma 1", ``EdgeOrders.difference),
+   ("§5, crossing signs", ``EdgeOrders.cross),
+   ("§6, drift normalization", ``EdgeOrders.constantMatch),
+   ("Proposition 2, mass bound", ``EdgeOrders.success),
+   ("Proposition 2", ``EdgeOrders.restart),
+   ("§2, inadmissible pairs", ``EdgeOrders.pairPartition),
+   ("§2, remaining edges", ``EdgeOrders.remainingLower),
+   ("§7, completion probability", ``EdgeOrders.finishBounds),
+   ("§7, clique targets", ``EdgeOrders.cliqueCompletion),
+   ("§7, terminal likelihood", ``EdgeOrders.terminal),
+   ("§2, path comparison", ``EdgeOrders.fullOrder),
+   ("§6, one-run mass", ``EdgeOrders.successfulMass),
+   ("§6, restart law", ``EdgeOrders.samplerRestart),
+   ("§2, centred identity", ``EdgeOrders.centeredCount),
+   ("§8, closed neighbourhood", ``EdgeOrders.neighborhood),
+   ("§8, degree count", ``EdgeOrders.degreeBound),
+   ("§8, generating function", ``EdgeOrders.generating),
+   ("§8, exceptional terminals", ``EdgeOrders.terminalBound)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -37,7 +57,20 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.cross,
    ``EdgeOrdersChallenge.constantMatch,
    ``EdgeOrdersChallenge.success,
-   ``EdgeOrdersChallenge.restart]
+   ``EdgeOrdersChallenge.restart,
+   ``EdgeOrdersChallenge.pairPartition,
+   ``EdgeOrdersChallenge.remainingLower,
+   ``EdgeOrdersChallenge.finishBounds,
+   ``EdgeOrdersChallenge.cliqueCompletion,
+   ``EdgeOrdersChallenge.terminal,
+   ``EdgeOrdersChallenge.fullOrder,
+   ``EdgeOrdersChallenge.successfulMass,
+   ``EdgeOrdersChallenge.samplerRestart,
+   ``EdgeOrdersChallenge.centeredCount,
+   ``EdgeOrdersChallenge.neighborhood,
+   ``EdgeOrdersChallenge.degreeBound,
+   ``EdgeOrdersChallenge.generating,
+   ``EdgeOrdersChallenge.terminalBound]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
