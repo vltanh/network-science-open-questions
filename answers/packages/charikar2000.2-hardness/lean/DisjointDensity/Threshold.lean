@@ -86,6 +86,7 @@ private theorem pad_bisects (F : Arc V) (k : ℕ) (hk : k ≤ (Fintype.card V)^2
   constructor
   · rintro ⟨S,hs,hc⟩
     have hh := he S (by omega)
+    change edges (padCompl F) S Sᶜ ≤ (Fintype.card V)^2-k at hc
     exact ⟨originals S, by omega⟩
   · rintro ⟨X,hX⟩
     let S := (X ×ˢ {false}) ∪ (Xᶜ ×ˢ {true})
@@ -99,7 +100,9 @@ private theorem pad_bisects (F : Arc V) (k : ℕ) (hk : k ≤ (Fintype.card V)^2
     have hh := he S hs
     have hu : originals S = X := by ext; simp [originals, S]
     rw [hu] at hh
-    exact ⟨S, by omega, by omega⟩
+    refine ⟨S, by omega, ?_⟩
+    change edges (padCompl F) S Sᶜ ≤ (Fintype.card V)^2-k
+    omega
 
 /-- The transformation from Simple Max Cut to a regular simple graph with integral test.
 See `thm:maxCut`. -/
