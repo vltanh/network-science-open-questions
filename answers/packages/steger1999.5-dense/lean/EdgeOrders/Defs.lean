@@ -238,5 +238,20 @@ def forcedMean (G I : Finset (V × V)) (d t : ℕ) : ℝ :=
 def forcedProduct (G I : Finset (V × V)) (d : ℕ) : ℝ :=
   ∏ t ∈ Ioc I.card G.card, (1 - forcedMean G I d t / pairCount t)⁻¹
 
+/-- Orders with a given terminal set and a prescribed site just before it. -/
+def boundary {E : Type} [DecidableEq E] (G I : Finset E) (e : E) :
+    Finset (Fin G.card ≃ ↥G) := fiber G I ∩ fiber G (insert e I)
+
+/-- Product beginning with the prescribed boundary step. -/
+def boundaryProduct (G J : Finset (V × V)) (d : ℕ) : ℝ :=
+  ∏ t ∈ Icc J.card G.card, (1 - forcedMean G J d t / pairCount t)⁻¹
+
+/-- Mean proportion of forbidden pairs at time t. -/
+def meanRatio (m d t : ℕ) : ℝ := deficitMean m d t / pairCount t
+
+/-- Singular factor in the likelihood of a q-edge terminal set. -/
+def singularProduct (q m : ℕ) : ℝ :=
+  ∏ t ∈ Ioc q m, (1 - ((q:ℝ) / t)^2)⁻¹
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
