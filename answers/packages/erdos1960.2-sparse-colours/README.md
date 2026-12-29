@@ -40,7 +40,7 @@ python3 -B checks/histories.py
 python3 -B checks/cores.py
 python3 -B checks/clock.py
 python3 -B checks/prediction.py
-python3 -B checks/warnings.py
+python3 -B checks/warning_assignments.py
 python3 -B checks/score.py
 (cd lean && lake build)
 python3 -B checks/replay.py
