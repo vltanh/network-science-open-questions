@@ -1,0 +1,467 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb,microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{result}{Reduction theorem}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\val}{\operatorname{val}}
+\title[Maximum flow with known minimum cuts]{Maximum flow with known minimum cuts}
+\subjclass[2020]{Primary 05C21, Secondary 05C85, 68Q25}
+\keywords{maximum flow, minimum cut, cut tree, reduction}
+\date{}
+\begin{document}
+\begin{abstract}
+Karger and Stein asked whether knowing one or all global
+minimum cuts helps in constructing a specified maximum flow.
+A parallel path gives a linear-overhead reduction. A stronger
+reduction preserves the vertex set and supplies every minimum
+cut for every pair except the requested pair. For integral
+capacities, a threshold construction goes further. On each
+valid instance every pair has as its minimum cuts precisely
+the stars of its lower-degree endpoints, and the two highest
+degree vertices have equal degree. A maximum flow between
+them encodes a flow of the prescribed size in the input.
+\end{abstract}
+\maketitle
+\raggedbottom
+
+\section{The question and the reductions}
+The graph is undirected with nonnegative capacities. Combine
+parallel edges by addition, ignore loops and regard missing
+edges as having capacity zero. Write $n,m$ for the vertex and
+edge counts, and $d(v)$ for the capacity of the star at $v$.
+A cut is an unordered bipartition into nonempty sets. For a
+pair $s,t$ of distinct vertices, the task is to output an edge
+flow, with conservation off $s,t$, of maximum value from $s$ to $t$.
+All algorithms use explicit edge flows. A flow is signed and skew-symmetric, with absolute value at most
+capacity on each edge. Write $\lambda$ for the maximum value.
+
+Karger \cite[p.~70]{thesis} and Karger and Stein
+\cite[Section~12]{ks} ask whether supplying global minimum
+cuts can help. They cite a manuscript of Ramachandran for
+the related question of a given terminal cut. The arguments
+here do not require that manuscript. The comparison is by
+worst-case reductions, with cuts specified by their shores.
+An indexed description answering a pair query by returning the
+appropriate vertex names suffices for a family of star cuts.
+
+\begin{result}
+The following reductions use $O(n+m)$ space apart from the
+solver and count exact arithmetic operations.
+\begin{enumerate}
+\item A maximum flow solver given every global minimum cut
+solves the ordinary problem with one call, at most one extra
+vertex and two extra edges, and $O(n+m)$ overhead. The call
+has a unique global minimum cut.
+\item With $n\ge3$ one may keep the vertex set, add $O(n)$
+edges, and supply all global minimum cuts and every minimum
+cut for every pair other than $s,t$. The overhead is
+$O((n+m)\log n)$. Even maximum flows for the other pairs have
+a short common description.
+\item For integral input capacities, suppose a solver is
+given every minimum cut for every pair, including the requested
+pair. If $\lambda$ is supplied, one valid call suffices for
+flow construction. Without $\lambda$, a time-bounded solver
+gives a threshold test and hence a search using
+$O(\log(2+U))$ calls, where $U$ bounds the total capacity.
+Each instance has at most $n+2$ vertices and $m+O(n)$ edges.
+The overhead per call is $O((n+m)\log n)$.
+\end{enumerate}
+\end{result}
+
+The first two reductions make only valid queries. In the last
+search, a false threshold may lead to a query with incorrect
+advice. The construction specifies how to verify the answer
+and bound the waiting time. No conclusion about savings on
+particular inputs is implied.
+For perspective, Wice \cite[Corollary~5.1]{wice} claims
+near-linear expected time for integral maximum flow in a
+word model with polynomially bounded data. The reductions do
+not depend on a running time for ordinary maximum flow.
+
+\section{A parallel path}
+Work in the positive-capacity component of $s$ if it contains
+$t$ and extend flows by zero elsewhere. Otherwise return zero.
+Thus one can assume connected positive support.
+
+\begin{lemma}\label{lem:parallel}
+If $v\le u$, $b\le r$ and $u+r\le v+b$, then
+$v=u$ and $b=r$.
+\end{lemma}
+\begin{proof}
+The nonnegative differences have nonpositive sum.
+\end{proof}
+
+\begin{theorem}\label{thm:path}
+Let $U$ be a set of feasible objects with value function $v$,
+let $u\in U$, $r\ge0$, and $b\le r$. Then
+\[
+ (\forall i\in U)(\forall z\in[-r,r])\quad v(i)+z\le v(u)+b
+\]
+holds precisely when $b=r$ and $u$ maximizes $v$ on $U$.
+\end{theorem}
+\begin{proof}
+Use $i=u$, $z=r$ and Lemma~\ref{lem:parallel} to get $b=r$.
+The remaining inequalities at $z=r$ give optimality.
+The converse follows by addition.
+\end{proof}
+
+Add a vertex $z$ and edges $sz,zt$ of capacity $r>0$ with
+$2r$ below the least positive capacity. The only global minimum
+cut isolates $z$, since every cut separating original vertices
+crosses an original positive edge. Conservation gives a free
+coordinate in $[-r,r]$ on the new path, so
+Theorem~\ref{thm:path} recovers an optimum simply by restriction.
+For integral input one can multiply original capacities by three,
+use $r=1$, then divide the restricted flow by three.
+The output here may be fractional.
+
+\section{Equalizing the other degrees}
+
+Use terminals $a,b$ and a nonempty finite set $I$ of other
+vertices. Let $w_{ij}$ be the internal capacities, symmetric
+and nonnegative with zero diagonal, and write $x_i,y_i,z$
+for the capacities on $ai,ib,ab$. Set
+\[
+ d_i=x_i+y_i+\sum_j w_{ij},\qquad
+ h_i=(D-d_i)/2,\qquad B=D+\sum_i h_i ,
+\]
+where $D>0$ and $\max_i d_i\le D/4$. Increase the terminal
+capacities to $x_i+h_i,y_i+h_i,z+D$.
+
+\begin{lemma}\label{lem:height}
+For each $i$, $h_i\ge3D/8$ and the resulting degree is $D$.
+\end{lemma}
+\begin{proof}
+Substitute $d_i\le D/4$ in $h_i$ and evaluate $d_i+2h_i$.
+\end{proof}
+
+Write $c(S)=\sum_{i\in S,j\notin S}w_{ij}$ for the internal
+boundary of $S\subseteq I$. A cut keeping $a,b$ together
+has a nonempty opposite shore $S\subseteq I$.
+
+\begin{lemma}\label{lem:away}
+The resulting capacity of this cut is
+$|S|D-\sum_{i,j\in S}w_{ij}$.
+\end{lemma}
+\begin{proof}
+In $c(S)+\sum_{i\in S}(x_i+y_i+2h_i)$ substitute the formula
+for $h_i$ and cancel the crossing terms.
+\end{proof}
+
+\begin{theorem}\label{thm:stars}
+The capacity in Lemma~\ref{lem:away} is at least $D$ and equals
+$D$ exactly when $S$ is a singleton.
+\end{theorem}
+\begin{proof}
+The subtracted sum in Lemma~\ref{lem:away} vanishes for a
+singleton and is bounded by $|S|D/4$ in general.
+For $|S|\ge2$ this gives at least $3D/2$.
+\end{proof}
+
+For a cut separating $a$ from $b$, take $S$ to be the internal
+vertices on the side of $a$. Its capacity before the increases is
+\[
+ C(S)=z+\sum_{i\notin S}x_i+\sum_{i\in S} y_i+c(S).
+\]
+
+\begin{lemma}\label{lem:translate}
+After the increases its capacity is $C(S)+B$.
+\end{lemma}
+\begin{proof}
+The cut takes the direct edge and one port at each $i$.
+\end{proof}
+
+By Lemma~\ref{lem:height} one has $B>D$. Thus all global minima
+are exactly the singleton cuts at $I$, and every pair other than
+$a,b$ has as minimum cuts just those singletons that separate it.
+This describes the entire family in constant time per pair, with
+the capacity $D$ common to all. In particular every vertex except
+the requested terminals is exposed by a global minimum cut.
+
+One can also supply an explicit rule for maximum flows of all
+these other pairs. For $i$ to $j$ in $I$, saturate the star at
+$i$ outwards and the star at $j$ inwards, counting $ij$ once.
+At every other $k\in I$ pass the signed excess $w_{ik}-w_{kj}$
+to $a$ on $ka$. Its magnitude is at most $D/4$, within capacity.
+The net amount arriving at $b$ is
+$(y_i+h_i)-(y_j+h_j)$, of magnitude at most $D$. Send it to
+$a$ over $ba$. Conservation at $a$ follows by summation.
+For $i$ to $a$, saturate the star at $i$ and for each other
+internal vertex send its receipt straight to $a$. The receipt
+at $b$ goes to $a$ over $ba$. Interchange the terminals or
+reverse the flow as needed. Only the incident lists of the
+requested outside vertices are needed, besides the terminal data.
+
+\section{Projection on the same vertex set}
+Write $r_{ij}$ for internal flow, $f_i,g_i$ for flow from
+$a$ to $i$ and from $i$ to $b$, and $v$ for flow from $a$ to $b$.
+Feasibility means skew-symmetry of $r$, the individual
+capacity bounds and $\sum_j r_{ij}=f_i-g_i$.
+The value is $\val(f,v)=v+\sum_i f_i$.
+
+\begin{lemma}\label{lem:lift}
+For nonnegative $D,h_i$, replacing $f,g,v$ by $f+h,g+h,v+D$
+lifts every feasible flow through the capacity increases of
+Section~3. Its value rises by $B$.
+\end{lemma}
+\begin{proof}
+At each vertex the added incoming and outgoing amounts agree.
+Each absolute flow increases by at most the capacity increment.
+Summing at the source gives the value.
+\end{proof}
+
+Simply subtracting the added paths can violate the reverse
+capacity bounds. For example, use a path $a,i,j,b$ of respective
+capacities $2,1,1$ and a pendant edge $ik$ of capacity one.
+Lift a unit path flow and add a unit circulation around $a,i,k,a$.
+This is feasible for $D\ge16$ and maximum by the cut at $ij$
+translated by Lemma~\ref{lem:translate}. After subtraction, a unit
+runs from $k$ to $a$ on an absent original edge.
+
+\begin{lemma}\label{lem:initial}
+Let $r$ be a skew-symmetric array on a finite vertex set. Suppose
+there is a real rank $p$ such that $r_{ij}>0$ implies $p_i<p_j$.
+If row sums off $a$ are nonpositive, then $r_{ai}\ge0$ for all $i$.
+\end{lemma}
+\begin{proof}
+If a positive edge enters $a$, among vertices with a positive
+outgoing edge choose one of least rank. Its rank is below $p_a$.
+It has no incoming positive edge, contradicting its row sum.
+\end{proof}
+
+For signed entries write $u'\preceq u$ if $u'$ lies between
+zero and $u$. Use this notation entrywise.
+
+\begin{theorem}\label{thm:restore}
+Let $(r,f,g,v)$ be feasible for the increased capacities.
+Suppose $(R,F,G,V)$ is conserved internally with skew internal
+array $R$, has value $\val(f-h,v-D)$, and satisfies
+\[
+ R\preceq r,\quad F\preceq f-h,\quad
+ G\preceq g-h,\quad V\preceq v-D,\qquad F,G,V\ge0.
+\]
+It is feasible for the original nonnegative capacities with
+value $\val(f,v)-B$.
+\end{theorem}
+\begin{proof}
+For example $0\le F_i\le\max(0,f_i-h_i)\le x_i$.
+Apply the same argument at $b$ and to the direct edge.
+Internal magnitudes only decrease. Expand the value.
+\end{proof}
+
+\begin{theorem}\label{thm:opt}
+With nonnegative increments, if $M$ bounds all values in
+the increased graph from above, any feasible original flow
+of value $M-B$ is maximum.
+\end{theorem}
+\begin{proof}
+Lift every competitor by Lemma~\ref{lem:lift} and subtract $B$
+from the resulting inequality.
+\end{proof}
+
+For the reduction take $a=s$, $b=t$, and use the remaining
+vertices for $I$. Choose $D=4(1+\sum_e c_e)$ with $c_e$
+the original capacities. Let $M$ be the value returned by the
+advised solver. It is at least $B$ by lifting the zero flow.
+Subtract the added paths, retaining conservation and value $M-B$.
+On each edge orient the resulting signed amount positively and
+temporarily take its magnitude as capacity. This is a feasible
+flow in the temporary network. Cancel cycles, preserving every
+divergence and only decreasing magnitudes, by the dynamic tree
+algorithm of Sleator and Tarjan \cite[p.~389]{st} in
+$O((n+m)\log n)$ time. All components can be processed by
+continuing the search from unprocessed vertices. A topological
+order gives the ranks of Lemma~\ref{lem:initial}. Apply the
+lemma also to the reversed flow, with the order reversed and
+$b$ as source. Thus all terminal amounts have the required sign.
+Theorems~\ref{thm:restore} and~\ref{thm:opt} complete the second
+reduction.
+
+\section{Complete pairwise information}
+Start with a connected graph on $I$ of capacities $w$ and
+distinct old terminals $s,t\in I$. Introduce $a,b$ and attach
+$a$ to $s$ and $b$ to $t$, each by an edge of capacity $K>0$.
+Write $p_s$ for the vector with entry $K$ at $s$ and zero
+elsewhere. Thus $x=p_s$, $y=p_t$, $z=0$ before the increases
+of Section~3. Choose $D$ as in Section~4 counting the new links.
+The old vertices have final degree $D$ and both new vertices
+have degree $B+K>D$.
+
+\begin{lemma}\label{lem:leaves}
+Before increasing capacities, the $a,b$ cut indexed by $S$ has
+value $c(S)+K\mathbf1_{\{s\notin S\}}+K\mathbf1_{\{t\in S\}}$.
+\end{lemma}
+\begin{proof}
+The two indicators record exactly which terminal links cross.
+\end{proof}
+
+\begin{theorem}\label{thm:terminal}
+If every old $s,t$ cut has capacity strictly above $K$,
+the $a,b$ minimum value is $B+K$. Its only minimizers are
+$S=\varnothing,I$.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:translate} and~\ref{lem:leaves} the two
+displayed choices have this value. For a nonempty proper $S$,
+connectedness gives $c(S)>0$. If neither terminal link crosses,
+$s\in S$ and $t\notin S$, so $c(S)>K$. Otherwise the link alone
+contributes at least $K$ before translation.
+\end{proof}
+
+Together with Theorem~\ref{thm:stars}, this yields all cuts for
+all pairs by the lower-degree endpoint rule. A Gomory--Hu tree
+is the star centred at $b$ with weight $B+K$ to $a$ and $D$
+at the other leaves.
+
+\begin{lemma}\label{lem:sink}
+For skew $r$ with $\sum_j r_{ij}=f_i-g_i$,
+$\sum_i f_i=\sum_i g_i$.
+\end{lemma}
+\begin{proof}
+Sum the equations and cancel the internal contributions in pairs.
+\end{proof}
+
+\begin{lemma}\label{lem:tight}
+If $|v|\le z$, $|f_i|\le x_i$ and
+$z+\sum_i x_i\le v+\sum_i f_i$, then $v=z$ and $f=x$.
+\end{lemma}
+\begin{proof}
+Every slack is nonnegative and the total is nonpositive.
+\end{proof}
+
+\begin{theorem}\label{thm:both}
+In this construction any feasible flow of value at least $B+K$
+has $v=D$, $f=p_s+h$, $g=p_t+h$ and its restriction $r$ is an
+old $s,t$ flow of value $K$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:sink} identifies the values at both ends.
+Apply Lemma~\ref{lem:tight} at each. The internal row sums
+are then $(p_s+h)-(p_t+h)=p_s-p_t$.
+\end{proof}
+
+\begin{theorem}\label{thm:restriction}
+For $K,D,h_i\ge0$ the internal restrictions of feasible flows
+of value $B+K$ are exactly the old flows of value $K$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:both} gives one inclusion. In the other
+direction, attach the two links at their full capacities
+to any old flow of value $K$. Apply Lemma~\ref{lem:lift}.
+\end{proof}
+
+\section{Searching with complete advice}
+
+\begin{lemma}\label{lem:weak}
+An old $s,t$ flow of value $K$ implies $K\le c(S)$ whenever
+$s\in S$, $t\notin S$.
+\end{lemma}
+\begin{proof}
+Sum the row sums over $S$ and cancel internal terms. Bound
+each remaining amount by its capacity.
+\end{proof}
+
+\begin{lemma}\label{lem:half}
+For integers $k,c$, $k-1/2<c$ if and only if $k\le c$.
+\end{lemma}
+\begin{proof}
+If $c<k$ then $c\le k-1$, and the converse implication
+uses $k-1/2<k$.
+\end{proof}
+
+Assume integral input. By max-flow min-cut, $\lambda$ is an
+integer. To test $\lambda\ge k$ for $1\le k\le U$ integral,
+take $K=k-1/2$ in Section~5. Scale all constructed capacities by
+four if integral input is required and divide the response by
+four. This clears the halves in $K$ and the halves in $h_i$.
+All new capacities have $O(\log(2+U))$ bits when $U$ is an
+integral upper bound on total capacity.
+
+For a positive answer all old terminal cuts are strictly above
+$K$ by Lemma~\ref{lem:half}. Thus the supplied list is exact.
+The requested value is $B+K$ and every maximizing response
+restricts to a flow of value $K$ by Theorem~\ref{thm:both}.
+For a negative answer, even an arbitrary response cannot exhibit
+a feasible old flow of this value by Lemma~\ref{lem:weak},
+since some old cut has capacity at most $k-1$.
+
+Use a deterministic solver with a known time bound on valid
+queries. Reject a timeout, malformed response or failure of
+the direct check of the restricted flow, including conservation,
+capacity and value. Equivalently this is a bounded simulation
+of a promise solver. It does not require the solver to detect
+an invalid list. Binary search gives the greatest successful $k$.
+Retain its restricted flow. At $\lambda=0$ return zero instead.
+If $\lambda$ is supplied and positive, use only $k=\lambda$.
+The test also works on real capacities at arbitrary thresholds
+$K$ with the strict promise $\lambda>K$ versus $\lambda<K$.
+
+\begin{lemma}\label{lem:return}
+For integral $j\le k$, if $-j\le-(k-1/2)$ then $j=k$.
+\end{lemma}
+\begin{proof}
+Equality $j=k-1/2$ is impossible by integrality. Apply
+Lemma~\ref{lem:half} with $c=j$.
+\end{proof}
+
+To recover a value $k$ flow from a successful response, orient
+the old edges in the direction of the returned internal flow.
+Keep their original integral capacities and give them cost zero.
+Close the flow by a separate return arc from $t$ to $s$ of
+capacity $k$ and cost $-1$ carrying $k-1/2$. Subdivide this
+arc if necessary. Integral circulation rounding without increase
+in cost forces its new amount to be $k$ by Lemma~\ref{lem:return}.
+Deleting the return arc gives the desired flow. In Sections~2
+and~4 the same rounding applies if a fractional optimum is to be
+made integral on integral input, using its integral value as cap.
+
+For the overhead bound, the costed flow rounding algorithm
+of Kang and Payor \cite[Sections~3.2 and~4]{kp} suffices.
+The relevant argument is short. Insert nonintegral edges in
+a forest, remembering the distances to the integers immediately
+above and below each flow. Inserting within a tree creates a
+cycle. Choose a direction of nonpositive cost and push to the
+first integer in that direction. This operation conserves flow
+and fixes at least one more edge permanently. A remaining
+nonempty forest of fractional edges is impossible by balance at
+a leaf. Path costs, minimum distances in either direction and
+updates use logarithmic time in dynamic trees. There are linearly
+many insertions and deletions, including ties. This proves the
+claimed overhead, with integer parts available as in costed
+rounding. With an integral solver on the scaled instance the
+flow before rounding has only quarter-unit fractions.
+
+\section{Scope}
+The numbered results are finite statements checked in Lean.
+The graph constructions, advice representation, algorithmic
+steps including cycle cancellation and rounding, and the time
+bounds are manuscript arguments. The reductions concern ordinary
+specified terminals. Requiring that those terminals themselves be
+separated by a global minimum cut is a different restriction.
+
+\begin{thebibliography}{9}
+\bibitem{kp}
+D.~Kang and J.~Payor,
+\href{https://arxiv.org/abs/1507.08139}{Flow rounding},
+arXiv:1507.08139 (2015).
+\bibitem{thesis}
+D.~R. Karger,
+\href{https://people.csail.mit.edu/karger/Papers/thesis.pdf}{Random sampling in graph optimization problems},
+Ph.D. thesis, Stanford University, 1995.
+\bibitem{ks}
+D.~R. Karger and C.~Stein,
+\href{https://doi.org/10.1145/234533.234534}{A new approach to the minimum cut problem},
+J. ACM \textbf{43} (1996), 601--640.
+\bibitem{st}
+D.~D. Sleator and R.~E. Tarjan,
+\href{https://doi.org/10.1016/0022-0000(83)90006-5}{A data structure for dynamic trees},
+J. Comput. System Sci. \textbf{26} (1983), 362--391.
+\bibitem{wice}
+A.~Wice,
+\href{https://arxiv.org/abs/2612.21496v2}{Maximum flow and minimum-cost flow in near-linear time},
+arXiv:2612.21496v2 (2026).
+\end{thebibliography}
+\end{document}
