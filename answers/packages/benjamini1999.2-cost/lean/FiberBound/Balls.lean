@@ -180,6 +180,7 @@ theorem finiteThreshold (H : Type) [Fintype H]
     obtain ⟨x,hx,_⟩ := mem_image.mp h
     exact ⟨x,hx⟩
   refine ⟨filled H n,hne,?_⟩
+  change _ = (∑ v ∈ filled H n, inside (filled H n) v) / (filled H n).card
   rw [filled_edges H k hk hH, filled_card H k hk hH, mul_div_assoc]
   rfl
 

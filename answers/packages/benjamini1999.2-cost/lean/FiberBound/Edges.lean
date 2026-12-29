@@ -89,7 +89,7 @@ lemma inside_formula (K : Finset (Vertex H)) (x : Base H) (a : H) :
       subst y
       exact ⟨⟨i,b⟩, mem_sigma.mpr ⟨mem_filter.mpr ⟨mem_univ _,ha⟩,
         mem_erase.mpr ⟨hb,mem_slice.mpr hk⟩⟩,rfl⟩
-  rw [inside, ← hc, card_sigma, Nat.cast_sum, ← sum_filter]
+  rw [inside,induced, ← hc, card_sigma, Nat.cast_sum, ← sum_filter]
   rfl
 
 lemma degree_sum (K : Finset (Vertex H)) :
@@ -249,6 +249,7 @@ lemma finiteUpper (H : Type) [Fintype H] (k : ℕ) (hk : 2 ≤ k)
     (hH : Fintype.card H = k+1) (d : ℝ) (hd : d ∈ finiteMeans H) :
     d < 2 * single k := by
   obtain ⟨K,hne,rfl⟩ := hd
+  change (∑ v ∈ K, inside K v) / K.card < _
   rw [div_lt_iff₀ (by exact_mod_cast card_pos.mpr hne)]
   have hs : (k:ℝ)^2 / (k^2+1) < 1 := by
     rw [div_lt_iff₀ (by positivity)]

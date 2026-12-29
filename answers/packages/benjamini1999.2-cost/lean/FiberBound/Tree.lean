@@ -126,27 +126,27 @@ lemma linked_irrefl (v : Vertex H) : ¬linked v v := by
   rintro ⟨i, e, _⟩
   exact step_ne _ _ e.symm
 
-@[simp] lemma shift_apply (x : Base H) (v : Vertex H) :
+@[simp] lemma shift_apply {A : Type} [Group A] (x : A) (v : A × H) :
     shift x v = (v.1 * x,v.2) := rfl
 
 lemma linked_shift (x : Base H) (v w : Vertex H) :
     linked (shift x v) (shift x w) ↔ linked v w := by
   simp only [linked, shift_apply, ← mul_assoc, mul_left_inj]
 
-@[simp] lemma shift_one : shift (1 : Base H) = Equiv.refl (Vertex H) := by
+@[simp] lemma shift_one {A : Type} [Group A] : shift (1 : A) = Equiv.refl (A × H) := by
   ext ⟨x,a⟩ <;> simp
 
-lemma shift_trans (x y : Base H) : (shift x).trans (shift y) = shift (x*y) := by
+lemma shift_trans {A : Type} [Group A] (x y : A) : (shift (H := H) x).trans (shift y) = shift (x*y) := by
   ext ⟨u,a⟩ <;> simp [mul_assoc]
 
-lemma move_apply {G : Type} [Group G] (e : G ≃ Vertex H) (g : G) (v : Vertex H) :
+lemma move_apply {G V : Type} [Group G] (e : G ≃ V) (g : G) (v : V) :
     move e g v = e (g * e.symm v) := rfl
 
-@[simp] lemma move_one {G : Type} [Group G] (e : G ≃ Vertex H) :
-    move e 1 = Equiv.refl (Vertex H) := by
-  ext v <;> simp [move_apply]
+@[simp] lemma move_one {G V : Type} [Group G] (e : G ≃ V) :
+    move e 1 = Equiv.refl (V) := by
+  exact Equiv.ext fun v => by simp [move_apply]
 
-@[simp] lemma move_mul {G : Type} [Group G] (e : G ≃ Vertex H) (g t : G) (v : Vertex H) :
+@[simp] lemma move_mul {G V : Type} [Group G] (e : G ≃ V) (g t : G) (v : V) :
     move e g (move e t v) = move e (g*t) v := by
   simp [move_apply, mul_assoc]
 
@@ -160,7 +160,7 @@ lemma presentation.linked_move {G : Type} [Group G] {e : G ≃ Vertex H} {S : Fi
 lemma inside_equiv (e : Equiv.Perm (Vertex H))
     (he : ∀ v w, linked (e v) (e w) ↔ linked v w) (K : Finset (Vertex H)) (v : Vertex H) :
     inside (K.map e.toEmbedding) (e v) = inside K v := by
-  unfold inside
+  unfold inside induced
   rw [filter_map]
   simp [he]
 

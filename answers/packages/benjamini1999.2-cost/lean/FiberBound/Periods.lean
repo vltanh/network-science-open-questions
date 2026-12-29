@@ -37,7 +37,7 @@ theorem periodicInvariant {H : Type} {G : Type} [Group G] (e : G ≃ Vertex H) :
     rw [Measure.map_apply t.measurable hs, Measure.count_apply (t.measurable hs),
       Measure.count_apply hs, Set.encard_preimage_of_bijective t.bijective]
   · rw [integral_smul_measure,integral_count,smul_eq_mul,div_eq_inv_mul]
-    simp [z]
+    simp [z,inside]
 
 variable {H : Type} {G : Type} [Group G] {Ω : Type}
 
@@ -62,7 +62,7 @@ lemma chart_move {e : G ≃ Vertex H} {S : Finset G} (he : presentation e S)
     simp
   refine ⟨w.1⁻¹, fun v => ?_⟩
   apply (shift w.1).injective
-  have hc : ∀ z, shift w.1 (shift w.1⁻¹ z) = z := by simp
+  have hc : ∀ z : Vertex H, shift w.1 (shift w.1⁻¹ z) = z := by simp
   rw [hc,← hp]
   unfold chart quotientMove
   change move e p (move e (e.symm (1,w.2)) (move e g v)) = _

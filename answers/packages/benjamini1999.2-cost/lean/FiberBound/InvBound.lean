@@ -86,7 +86,7 @@ lemma degree_bounded (H : Type) [Fintype H] (k : ℕ) (hH : Fintype.card H = k+1
     (K : Finset (Vertex H)) (v : Vertex H) :
     ‖inside K v‖ ≤ (Fintype.card H : ℝ) * k := by
   obtain ⟨x,a⟩ := v
-  rw [Real.norm_of_nonneg (by unfold inside; positivity), inside_formula]
+  rw [Real.norm_of_nonneg (by unfold inside induced; positivity), inside_formula]
   have h := sum_le_card_nsmul (univ : Finset H)
     (fun i => if a ≠ i then (width K (step i*x) i : ℝ) else 0) (k:ℝ) (by
       intro i _
@@ -102,6 +102,8 @@ theorem invariantUpper {H : Type} [Fintype H] {G : Type} [Group G]
     (d : ℝ) (hd : d ∈ invariantMeans e) :
     d < 2 * packed k / (k+1) := by
   obtain ⟨Ω,m,μ,C,hμ,hc,hr,hs,rfl⟩ := hd
+  change (∫ ω, inside (C ω (e 1)) (e 1) ∂μ) < _
+  let : Countable (Base H) := base_countable H
   have hstable : stable μ C := by
     intro x
     obtain ⟨g,hg⟩ := he.2.2.2.2 x
