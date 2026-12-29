@@ -1,0 +1,345 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,microtype}
+\usepackage[letterpaper,textwidth=6.05in,textheight=8.4in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\MTP}{\mathrm{MTP}_2}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sm}{\succeq_{\mathrm{sm}}}
+\title[Information from ordered observations]{Subadditivity of information\\from ordered observations}
+\subjclass[2020]{Primary 94A17. Secondary 60E15, 60K35}
+\keywords{Mutual information, supermodular order, association, attractive interactions}
+\date{}
+\begin{document}
+\begin{abstract}
+When do dependent observations carry at most the sum of their individual
+mutual informations with a target? For positive laws on finite alphabets, it
+suffices that the observations be positively associated given each target
+value and that each log posterior probability be submodular.
+A stronger comparison with every conditionally less dependent channel
+in supermodular order holds exactly when the posterior condition holds.
+It admits a quantitative error bound. Applications include attractive
+pair interactions on graphs with cycles when the observed spins contain
+the neighbors of the target.
+\end{abstract}
+\maketitle
+
+\section{The information inequality}
+For a target $X$ and observations $Y=(Y_1,\ldots,Y_n)$, Evans, Kenyon,
+Peres and Schulman \cite[Section~9, p.~431]{EKPS} ask for natural
+hypotheses implying
+\[
+ I(X;Y)\le\sum_i I(X;Y_i).
+ \tag{1}
+\]
+Their Lemma 4.1(iii) assumes conditional independence given $X$.
+Their Theorem 1.3 treats the binary symmetric broadcast on trees.
+Here we use ordinary Shannon information with natural logarithms.
+
+Take a strictly positive joint law on a finite product. Order each observation
+alphabet linearly. Our sufficient conditions are
+\begin{itemize}
+\item given $X=x$, increasing functions of $Y$ have nonnegative covariance,
+\item for each $x$, the function $y\mapsto\log\Pr(X=x\mid Y=y)$ is submodular.
+\end{itemize}
+Increasing means nondecreasing in the product order. The second condition
+holds, for example, for a logistic posterior with additive increasing scores.
+The first permits strong dependence, including that caused by attractive
+interactions among observations. Under these hypotheses, replacing the
+observations by independent draws from their respective conditional
+laws can only increase the information. We characterize the posterior
+condition by a family of such comparisons and give examples showing
+that neither condition suffices alone.
+
+\section{Comparing channels}
+Let $a_x>0$ be the law of $X$. Write $p_x(y)>0$ for the channel from
+$X$ to $Y$ and define
+\[
+ m_p(y)=\sum_x a_xp_x(y),\qquad
+ s_p(x,y)=\log p_x(y)-\log m_p(y),\qquad
+ I_p=\E_p s_p(X,Y).
+\]
+Here $\E_p$ uses the joint law $a_x p_x(y)$ and $I_p=I(X;Y)$.
+For fixed $x$, $s_p$ differs from the log posterior by $-\log a_x$.
+Use the same prior for every channel below.
+
+\begin{lemma}\label{lem:score}
+For positive channels $p,q$, $\E_q s_p\le I_q$.
+\end{lemma}
+\begin{proof}
+The difference $I_q-\E_q s_p$ is the average, under $m_q$, of the
+relative entropy of the $q$-posterior from the $p$-posterior.
+Nonnegativity follows by applying $\log u\le u-1$ to the ratio of the
+$p$-posterior to the $q$-posterior and averaging under the latter.
+\end{proof}
+
+On a finite lattice write $l=y\wedge z$ and $r=y\vee z$.
+A function $f$ is submodular if
+$f(l)+f(r)\le f(y)+f(z)$ for all $y,z$.
+Write $p\sm q$ when
+\[
+ \sum_y p_x(y)f(y)\le\sum_y q_x(y)f(y)
+ \quad\text{for every $x$ and every submodular $f$}.
+\]
+This is the usual supermodular order, applied separately to each row
+and written with the negative test functions. On products of chains
+it forces equal one-coordinate marginals in each row, since any function
+of one coordinate and its negative are submodular.
+
+\begin{theorem}\label{thm:comparison}
+If $p\sm q$ and each $s_p(x,\cdot)$ is submodular, then $I_p\le I_q$.
+\end{theorem}
+\begin{proof}
+By the order and Lemma~\ref{lem:score},
+$I_p=\E_p s_p\le\E_q s_p\le I_q$.
+\end{proof}
+
+\begin{theorem}\label{thm:defect}
+Let $p\sm q$. If each $s_p(x,\cdot)-b(x,\cdot)$ is submodular, then
+\[
+ I_p-I_q\le \E_p b-\E_q b .
+\]
+\end{theorem}
+\begin{proof}
+Test the order with $s_p-b$ in each row and apply Lemma~\ref{lem:score}
+to $\E_q s_p$.
+\end{proof}
+
+\begin{theorem}\label{thm:exact}
+For a positive channel $p$, the functions $s_p(x,\cdot)$ are submodular
+for all $x$ if and only if $I_p\le I_q$ for every positive channel $q$
+such that $p\sm q$.
+\end{theorem}
+\begin{proof}
+The forward implication is Theorem~\ref{thm:comparison}.
+Fix $x,y,z$ and modify only row $x$, adding
+$t(\delta_y+\delta_z-\delta_l-\delta_r)$, where $\delta_y$ denotes a
+point mass. The result $q_t$ is a positive channel for all sufficiently
+small $t>0$ and $p\sm q_t$. By hypothesis and Lemma~\ref{lem:score},
+\[
+ 0\le I_{q_t}-I_p
+ \le \E_{q_t}s_{q_t}-\E_p s_{q_t}
+ =t a_x\big[s_{q_t}(x,y)+s_{q_t}(x,z)-s_{q_t}(x,l)-s_{q_t}(x,r)\big].
+\]
+Divide by $t a_x$ and use continuity as $t\downarrow0$.
+\end{proof}
+
+The quantifier over channels is essential to this converse. For example,
+conditionally independent binary observations may be noisy copies of
+$X$ and $1-X$ respectively, each correct with probability $3/4$ and
+with a fair prior. The channel equals its product. Yet the posterior
+of $X=1$ takes values $1/2,1/10,9/10,1/2$ at $00,01,10,11$,
+violating log submodularity.
+
+\section{Separating observations}
+Let $p_{xi}$ be the $i$th coordinate marginal of row $p_x$ and put
+\[
+ q_x(y)=\prod_i p_{xi}(y_i),\qquad m_i(z)=\sum_x a_xp_{xi}(z).
+\]
+Write $I_i$ for $I(X;Y_i)$, the same in both models.
+
+\begin{lemma}\label{lem:product}
+For this product channel, $I_q\le\sum_i I_i$.
+\end{lemma}
+\begin{proof}
+Expand the logarithm in the first expectation using the product law.
+The coordinate marginals give
+\[
+ \sum_i I_i-I_q
+ =\E_q\log\frac{q_X(Y)}{\prod_i m_i(Y_i)}-I_q
+ =D\left(m_q\Big\Vert\prod_i m_i\right)\ge0 .
+ \qedhere
+\]
+\end{proof}
+
+\newpage
+\begin{theorem}\label{thm:subadditive}
+If $p\sm q$ for the product channel and each $s_p(x,\cdot)$ is
+submodular, then (1) holds.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:comparison} and Lemma~\ref{lem:product} in order.
+\end{proof}
+
+There is a useful error estimate for integer ranks $Y_i$ starting at zero.
+Let $c_{ij}(x)$ bound from above every adjacent mixed difference
+$\Delta_i\Delta_j s_p(x,\cdot)$, where $\Delta_i$ is the forward
+unit difference in coordinate $i$. Take $b(x,y)=\sum_{i<j}c_{ij}(x)y_iy_j$.
+Then $s_p-b$ is submodular. Indeed all its unit increments in one
+coordinate decrease as other coordinates increase. Sum the increments
+along a path from $l$ to $y$ and along its translate from $z$ to $r$.
+Theorem~\ref{thm:defect} gives, under $p\sm q$,
+\[
+ I_p-\sum_i I_i\le
+ \sum_x a_x\sum_{i<j}c_{ij}(x)\Cov_p(Y_i,Y_j\mid X=x)
+ -D(m_q\Vert\textstyle\prod_i m_i).
+ \tag{2}
+\]
+This allows local violations when the right hand side remains nonpositive.
+
+\subsection*{Association}
+Christofides and Vaggelatou \cite{CV} show that an associated vector
+dominates its independent copies in supermodular order. Here is a
+finite proof of the step that separates one coordinate.
+
+\begin{lemma}\label{lem:decouple}
+Let $U$ take values in a finite partially ordered set, let
+$V\in\{0,\ldots,m\}$ and let $V'$ be a copy of $V$ independent of $U$.
+Suppose $\Cov(g(U),\ind_{\{V>k\}})\ge0$ for every increasing $g$
+and $0\le k<m$. If
+$f(u,k+1)-f(u,k)$ decreases in $u$ for each $k$, then
+$\E f(U,V)\le\E f(U,V')$.
+\end{lemma}
+\begin{proof}
+Write $g_k(u)=f(u,k)-f(u,k+1)$ and expand
+$f(U,V)=f(U,0)-\sum_{k<m}g_k(U)\ind_{\{V>k\}}$.
+Each subtracted expectation is at least the corresponding product
+of expectations by the hypothesis.
+\end{proof}
+
+In each conditional law take $U$ to be all but the last coordinate
+and $V$ the rank of the last one. Association supplies the covariance
+hypothesis. Submodularity supplies the decreasing differences by
+comparing $(u,k+1)$ to $(u',k)$ for $u\le u'$.
+After averaging $f$ against the separated coordinate it is still
+submodular on the remaining coordinates, whose joint law is still
+associated. Induction yields $p\sm q$ and proves the assertion of
+Section~1.
+
+\section{Attractive interactions}
+For fixed $x$ let $w_x(y)>0$ be unnormalized posterior weights, so
+$\Pr(X=x\mid Y=y)=w_x(y)/\sum_j w_j(y)$.
+\begin{theorem}\label{thm:factors}
+Assume that $w_x(l)w_x(r)=w_x(y)w_x(z)$ for every $x,y,z$.
+Suppose also that for each $x,j,y,z$ the quantities
+\[
+ w_x(y)w_j(l)-w_j(y)w_x(l),\qquad
+ w_x(z)w_j(l)-w_j(z)w_x(l)
+\]
+have nonnegative product. Then every $s_p(x,\cdot)$ is submodular.
+\end{theorem}
+\begin{proof}
+Divide the product by $w_x(l)w_j(l)$ and use the assumed identities.
+The resulting inequality is
+\[
+ w_x(y)w_j(z)+w_j(y)w_x(z)
+ \le w_x(l)w_j(r)+w_j(l)w_x(r).
+\]
+Sum over $x,j$ to see that the log normalizing factor is supermodular.
+Subtract it from the modular function $\log w_x$.
+\end{proof}
+
+In particular, on a product of chains take
+$w_x(y)=b_x\prod_i K_i(x,y_i)$, where $X$ is ordered and
+$K_i(x',s)/K_i(x,s)$ is increasing in $s$ whenever $x'>x$.
+All factors are positive. Products over separate coordinates give the
+multiplicative identity and the ratios $w_{x'}/w_x$ are increasing,
+which gives the sign condition. This includes a binary logistic
+posterior whose log odds is a sum of increasing functions and a constant.
+
+\subsection*{Graphical models}
+A positive mass function $u$ is $\MTP$ if
+$u(l)u(r)\ge u(y)u(z)$ for all $y,z$. This property implies
+association by the FKG inequality and is preserved by conditioning
+and marginalization \cite[Proposition 3.4 and (3.5) in the arXiv
+version]{F}. Consider a finite undirected graph with ordered spins,
+positive vertex factors, and positive pair factors on edges satisfying
+the ratio condition above. Their product is $\MTP$, since each
+factor is. This includes ferromagnetic Ising interactions
+$\exp(J_{ij}s_i s_j)$ with $J_{ij}\ge0$ and arbitrary external fields.
+
+Take $X$ at a vertex $v$ and observe a set $W$ containing its neighbors
+and excluding $v$. The conditional law on $W$ given $X$ is associated.
+In the posterior at $v$ only the vertex factor and incident edge factors
+remain, so the weight criterion applies. Consequently (1) holds even
+when the observations interact around cycles. For example, on a
+triangle of binary spins put weight two on agreeing endpoints and one
+on disagreeing endpoints of each edge, without vertex bias.
+Given $X=1$ the two neighbors have weights $2,2,2,8$ in lexicographic
+order. This row is dependent. Under the product replacement each
+neighbor has probability $5/7$ of matching the target. Their covariance
+after averaging over the fair target is positive, so the relative entropy
+in (2) is strictly positive. Taking $c_{ij}=0$ gives strict inequality
+in (1).
+
+More generally, sum out each connected component of the unobserved
+vertices other than $v$. Its boundary is in $\{v\}\cup W$. Its factor
+on that boundary is $\MTP$ by marginalization, using the product of
+the component factors and edges to the boundary. Components missing
+$v$ on the boundary do not affect the posterior. The same argument
+therefore works if every component touching $v$ meets at most one
+vertex of $W$ by an edge.
+
+For zero-field Ising spins this last allowance rises to two vertices.
+A component factor on $x,y,z\in\{-1,1\}$ is invariant under simultaneous
+sign reversal. Its logarithm is therefore
+$c+Jxy+Kxz+Lyz$ by expansion in sign monomials. Each coefficient of a
+pair is nonnegative by $\MTP$, since four times the coefficient is
+the rectangular log difference in that pair. Thus these factors still
+give the required posterior. The case of arbitrary $W$ in the general
+Ising question of \cite{EKPS} remains outside this argument.
+
+\section{Limits of the hypotheses}
+For a binary example of submodular log posteriors without conditional
+association, let $Y=00,11$ each have probability $1/8$ and $Y=01,10$
+each have probability $3/8$. Given $Y$, let $X=1$ with probability
+$1/4,1/2,3/4$ according as $Y_1+Y_2=0,1,2$. The posterior log odds is
+$(Y_1+Y_2-1)\log 3$. With
+\[
+ F(t)=\tfrac12((1+t)\log(1+t)+(1-t)\log(1-t)),
+\]
+the target is fair, $I_p=F(1/2)/4$ and $I_1=I_2=F(1/8)$.
+Since $F(0)=F'(0)=0$ and $F''(t)=1/(1-t^2)$,
+$I_p\ge1/32>1/63\ge I_1+I_2$.
+
+\newpage
+In the other direction, Vu-Le \cite{V} gives a positive $\MTP$ example
+with unbounded ratio of joint to summed singleton information.
+For the four-bit case, give the two constant words weight two and the
+other words weight one. This law is $\MTP$ because its log mass is,
+up to an additive constant, a positive multiple of the sum of the
+indicators of the top and bottom elements. Given three observations,
+the posterior for the target to be one is $1/3$ at $000$, $2/3$
+at $111$, and $1/2$ elsewhere. At $110,101$ the posterior product is
+$1/4$, less than the product $1/3$ at their meet and join.
+This locates the obstruction to the posterior hypothesis.
+
+\subsection*{Related inequalities}
+Abbe and Boix-Adser\`a \cite{AB} study a path inequality for
+chi-squared information in spin synchronization. Abin and Gohari
+\cite{AG} study generalized informations under conditional independence.
+These are distinct from comparing a dependent observation channel with the product of its conditional marginals.
+
+\begin{thebibliography}{EKPS}
+\bibitem{AB} E.~Abbe and E.~Boix-Adser\`a,
+\emph{Subadditivity beyond trees and the chi-squared mutual information},
+IEEE Int. Sympos. Inform. Theory (2019), 697--701.
+\doi{10.1109/ISIT.2019.8849658}. \arx{1902.02431}.
+\bibitem{AG} H.~Abin and A.~Gohari, \emph{On the subadditivity of mutual
+$f$-information}, \arx{2610.21231}.
+\bibitem{CV} T.~C.~Christofides and E.~Vaggelatou,
+\emph{A connection between supermodular ordering and positive/negative
+association}, J. Multivariate Anal. \textbf{88} (2004), 138--151.
+\doi{10.1016/S0047-259X(03)00064-2}.
+\bibitem{EKPS} W.~Evans, C.~Kenyon, Y.~Peres and L.~J.~Schulman,
+\emph{Broadcasting on trees and the Ising model},
+Ann. Appl. Probab. \textbf{10} (2000), 410--433.
+\doi{10.1214/aoap/1019487349}.
+\bibitem{F} S.~Fallat, S.~Lauritzen, K.~Sadeghi, C.~Uhler, N.~Wermuth
+and P.~Zwiernik, \emph{Total positivity in Markov structures},
+Ann. Statist. \textbf{45} (2017), 1152--1184.
+\doi{10.1214/16-AOS1478}. \arx{1510.01290}.
+\bibitem{V} T.-A.~Vu-Le, \emph{Positive dependence does not force
+information subadditivity}, research draft (2026),
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/9261cc2f1f9e2e2b155095cd61920f4671f1a38e/evans2000.7-mtp2-information-obstruction/docs/paper.tex}{source at revision \texttt{9261cc2f}}.
+\end{thebibliography}
+\end{document}
