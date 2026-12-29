@@ -68,6 +68,17 @@ def sortedFour (q : Fin 4 → ℝ) : Prop := q 1 ≤ q 0 ∧ q 2 ≤ q 1 ∧ q 3
 
 def strictFour (q : Fin 4 → ℝ) : Prop := q 1 < q 0 ∧ q 2 < q 1 ∧ q 3 < q 2
 
+def Q (i j : Fin 4) :=
+  (if i = j then (1:ℝ)/2 else 0) + 1/8 + (v i * v j + 4*w i*w j)/200
+
+def U (n : ℕ) := (3/5:ℝ)^n - (1/2:ℝ)^n
+
+def T (n : ℕ) := (31/50:ℝ)^n - (1/2:ℝ)^n
+
+def R (n : ℕ) := T (n+1) / U (n+1)
+
+def start (s : ℝ) : Fin 4 → ℝ := ![1-s,s,0,0]
+
 end RatioOrbit
 -- END SHARED DEFINITIONS
 
@@ -139,5 +150,21 @@ theorem fourEndpoint (t : ℝ) (ht : 0 < t) :
 theorem fourFailure (t : ℝ) :
     let p : Fin 4 → ℝ := ![1/2,1/2,0,0]
     law p ∧ sortedFour p ∧ applyTo (L t) p 2 - applyTo (L t) p 3 = -t/2 := by sorry
+
+theorem delayChain :
+    symmetricChain Q ∧ ∀ i, 1/2 < Q i i := by sorry
+
+theorem ratioGrowth : StrictMono R := by sorry
+
+theorem gapFormula (s : ℝ) (n : ℕ) :
+    let p := evolve Q (start s) n
+    p 0 - p 1 = (1/2)^n*(1-2*s)+(3-2*s)/10*U n - s/6*T n ∧
+    p 1 - p 2 = (1/2)^n*s+(3-2*s)/10*U n + s/2*T n ∧
+    p 2 - p 3 = (3-2*s)/10*U n - s/2*T n := by sorry
+
+theorem delay (N : ℕ) (hN : 0 < N) :
+    ∃ q : Fin 4 → ℝ, law q ∧ sortedFour q ∧
+      (∀ n < N, strictFour (evolve Q q (n+1))) ∧
+      evolve Q q (N+1) 2 < evolve Q q (N+1) 3 := by sorry
 
 end RatioOrbitChallenge

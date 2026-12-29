@@ -68,5 +68,16 @@ def sortedFour (q : Fin 4 → ℝ) : Prop := q 1 ≤ q 0 ∧ q 2 ≤ q 1 ∧ q 3
 
 def strictFour (q : Fin 4 → ℝ) : Prop := q 1 < q 0 ∧ q 2 < q 1 ∧ q 3 < q 2
 
+def Q (i j : Fin 4) :=
+  (if i = j then (1:ℝ)/2 else 0) + 1/8 + (v i * v j + 4*w i*w j)/200
+
+def U (n : ℕ) := (3/5:ℝ)^n - (1/2:ℝ)^n
+
+def T (n : ℕ) := (31/50:ℝ)^n - (1/2:ℝ)^n
+
+def R (n : ℕ) := T (n+1) / U (n+1)
+
+def start (s : ℝ) : Fin 4 → ℝ := ![1-s,s,0,0]
+
 end RatioOrbit
 -- END SHARED DEFINITIONS
