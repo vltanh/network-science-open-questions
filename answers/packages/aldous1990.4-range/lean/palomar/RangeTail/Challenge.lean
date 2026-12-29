@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
@@ -543,5 +544,31 @@ theorem scales {A ρ : ℝ} (hA : 1 ≤ A) (hρ : 0 < ρ) (K : ℕ) :
 
 theorem gap_large {δ : ℝ} (hδ : 0 < δ) :
     ∃ K : ℕ, ∀ k > K, ∀ (x : ℕ) (a : ℝ), 0 ≤ a → gap k a x ≤ δ * x := by sorry
+
+theorem targetCover {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X : ℕ → Ω → V}
+    {m : ℕ} {π : V → ℝ} {P : V → V → ℝ} (h : Walk μ X m π P (fun _ => False))
+    (hm : 2 ≤ m) (B : Finset V) (hb : B.card ≤ m) (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1) :
+    prob μ (fun ω => B ⊆ (range m).image (fun i => X i ω)) * x^(m - B.card) ≤
+      ((1+x)/2)^(m-2) := by sorry
+
+theorem fastestCover {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X : ℕ → Ω → V}
+    {π : V → ℝ} {P : V → V → ℝ} (h : Walk μ X (Fintype.card V) π P (fun _ => False))
+    (hn : 2 ≤ Fintype.card V) :
+    prob μ (fun ω => discovered X (Fintype.card V) ω = Fintype.card V) ≤
+      (1/2:ℝ)^(Fintype.card V-2) := by sorry
+
+theorem graphCover {V : Type} [Fintype V] [Nonempty V] (m : ℕ) (hm : 2 ≤ m)
+    (hn : Fintype.card V ≤ m) (ν : V → ℝ) (hν : Law ν) (E : V → V → Prop)
+    (he : ∀ v w, E v w → E w v) (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1) :
+    prob (wordMass ν (simpleWalk E) (fun _ => False) m) (fun ω =>
+      discovered (coord V m) m ω = Fintype.card V) * x^(m - Fintype.card V) ≤
+      (Fintype.card V : ℝ)^2 * ((1+x)/2)^(m-2) := by sorry
+
+theorem cycleCover (n : ℕ) (hn : 3 ≤ n) [NeZero n] :
+    let E : ZMod n → ZMod n → Prop := fun v w => w = v + 1 ∨ w = v - 1
+    let π : ZMod n → ℝ := fun _ => 1 / (n:ℝ)
+    Law π ∧ (∀ v, Law (simpleWalk E v)) ∧ (∀ v w, simpleWalk E v w = simpleWalk E w v) ∧
+      prob (wordMass π (simpleWalk E) (fun _ => False) n)
+        (fun ω => discovered (coord (ZMod n) n) n ω = n) = (1/2:ℝ)^(n-2) := by sorry
 
 end RangeTailChallenge
