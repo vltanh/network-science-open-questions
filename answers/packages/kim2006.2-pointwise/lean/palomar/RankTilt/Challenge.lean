@@ -228,6 +228,29 @@ def pairExponent {V : Type} [Fintype V] (m : ℕ) (H : V → Finset V)
     (a : ℝ) (π : Fin m ≃ V) : ℝ :=
   -a * ∑ t ∈ Ioc 0 m, livePairs H t π / t
 
+/-- First bound on correlations of different sites outside a prescribed set. -/
+def pairNoise (m D : ℕ) (a : ℝ) : ℝ :=
+  1/(m:ℝ) + a + a^2 * (D:ℝ)^2
+
+/-- Variance scale for the change of the pair exponent under a bounded permutation. -/
+def pairVariance (m D : ℕ) (a : ℝ) : ℝ :=
+  a^2 * D * (1 + D * pairNoise m D a)
+
+/-- External centred neighbour sum of a label whose rank may be moved. -/
+def outsideSum {V : Type} {m : ℕ} (H : V → Finset V) (U : Finset V)
+    (i : V) (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  ∑ j ∈ H i \ U, centredSite π t j
+
+/-- Time-dependent variation bound before the harmonic weight. -/
+def priceAt {V : Type} {m : ℕ} (H : V → Finset V) (U : Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  (U.card:ℝ) + ∑ i ∈ U, |outsideSum H U i t π|
+
+/-- An invariant bound on the change of the pair exponent when permuting U. -/
+def oscillation {V : Type} {m : ℕ} (H : V → Finset V) (a : ℝ)
+    (U : Finset V) (π : Fin m ≃ V) : ℝ :=
+  2*a * ∑ t ∈ Ioc 0 m, ((∑ i ∈ U, present π t i) / t) * priceAt H U t π
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -449,5 +472,30 @@ theorem localComparison {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ 
     |mean (pairExponent m H a) b g - mean (pairExponent m H a) 0 g| ≤
       100 * a * D * mean (pairExponent m H a) b
         (fun π => |g π| * (1 + ∑ i ∈ U, rankCost π i)) := by sorry
+
+theorem pairCorrelation {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {a b : ℝ} (h : pairModel D H) (hr : pairRegime m D a)
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset V) (hu : U.card ≤ 5)
+    (g : (Fin m ≃ V) → ℝ) (hg : rankSupport U g) (hp : ∀ π, 0 ≤ g π)
+    (t : ℕ) (ht : t ≤ m) (e f : V) (he : e ∉ U) (hf : f ∉ U) (hne : e ≠ f) :
+    let F := pairExponent m H a
+    |mean F b (fun π => g π * (centredSite π t e * centredSite π t f))| ≤
+      2000 * pairNoise m D a * mean F b g := by sorry
+
+theorem pairSensitivity {V : Type} [Fintype V] {m D : ℕ} {H : V → Finset V}
+    {a : ℝ} (h : pairModel D H) (ha : 0 ≤ a) (U : Finset V) (σ : Equiv.Perm V)
+    (hs : ∀ i, i ∉ U → σ i = i) (π : Fin m ≃ V) :
+    oscillation H a U (relabel m σ π) = oscillation H a U π ∧
+    |pairExponent m H a (relabel m σ π) - pairExponent m H a π| ≤
+      oscillation H a U π := by sorry
+
+theorem pairSensitivityMoment {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {a b : ℝ} (h : pairModel D H) (hr : pairRegime m D a)
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset V) (hu : U.card ≤ 5)
+    (g : (Fin m ≃ V) → ℝ) (hg : rankSupport U g) (hp : ∀ π, 0 ≤ g π) :
+    let F := pairExponent m H a
+    mean F b (fun π => g π * oscillation H a U π ^ 2) ≤
+      3000000 * pairVariance m D a *
+        mean F b (fun π => g π * ∑ i ∈ U, rankCost π i ^ 2) := by sorry
 
 end RankTiltChallenge

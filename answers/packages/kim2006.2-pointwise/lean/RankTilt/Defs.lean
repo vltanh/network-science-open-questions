@@ -228,5 +228,28 @@ def pairExponent {V : Type} [Fintype V] (m : ℕ) (H : V → Finset V)
     (a : ℝ) (π : Fin m ≃ V) : ℝ :=
   -a * ∑ t ∈ Ioc 0 m, livePairs H t π / t
 
+/-- First bound on correlations of different sites outside a prescribed set. -/
+def pairNoise (m D : ℕ) (a : ℝ) : ℝ :=
+  1/(m:ℝ) + a + a^2 * (D:ℝ)^2
+
+/-- Variance scale for the change of the pair exponent under a bounded permutation. -/
+def pairVariance (m D : ℕ) (a : ℝ) : ℝ :=
+  a^2 * D * (1 + D * pairNoise m D a)
+
+/-- External centred neighbour sum of a label whose rank may be moved. -/
+def outsideSum {V : Type} {m : ℕ} (H : V → Finset V) (U : Finset V)
+    (i : V) (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  ∑ j ∈ H i \ U, centredSite π t j
+
+/-- Time-dependent variation bound before the harmonic weight. -/
+def priceAt {V : Type} {m : ℕ} (H : V → Finset V) (U : Finset V)
+    (t : ℕ) (π : Fin m ≃ V) : ℝ :=
+  (U.card:ℝ) + ∑ i ∈ U, |outsideSum H U i t π|
+
+/-- An invariant bound on the change of the pair exponent when permuting U. -/
+def oscillation {V : Type} {m : ℕ} (H : V → Finset V) (a : ℝ)
+    (U : Finset V) (π : Fin m ≃ V) : ℝ :=
+  2*a * ∑ t ∈ Ioc 0 m, ((∑ i ∈ U, present π t i) / t) * priceAt H U t π
+
 end RankTilt
 -- END SHARED DEFINITIONS
