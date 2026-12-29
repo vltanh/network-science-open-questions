@@ -148,9 +148,9 @@ lemma enter (he : 0 < ε) (hx : opt p.q x ≠ r) (u : V) (e : Pair V) :
   · have hm := opt_mono p.q (Multiset.le_cons_self x e)
     have hs := opt_succ p.q x e
     have hc : opt p.q x = r-1 ∧ fatal p.q x e := by unfold fatal; omega
-    have ho : p.off r u x = 1 := p.D_low ((opt_mono p.q (rest_le _ _)).trans_lt (by omega))
-    rw [ho,one_mul,charged,ite_eq_left hc,mul_one]
-    exact (p.hazard_le _ _ _).trans (p.D_ge _ _)
+    rw [charged,ite_eq_left hc,mul_one]
+    exact (mul_le_of_le_one_right (p.off_nn _ _ _) (p.hazard_le _ _ _)).trans
+      (p.D_step _ _)
   · rw [hazard,ite_eq_right hh,mul_zero]
     exact mul_nonneg (p.off_nn _ _ _) (charged_nonneg _ _ _ _)
 

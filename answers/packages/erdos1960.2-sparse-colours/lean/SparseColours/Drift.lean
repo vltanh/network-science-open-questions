@@ -28,13 +28,14 @@ lemma reserve_nn (r i : ℕ) (u : V) (he : 0 < ε) (x : Graph V) :
     (p.potential_le r u he _))) x
 
 lemma reserve_zero (r i : ℕ) (u : V) (he : 0 < ε) :
-    p.reserve r i u ε 0 ≤ top ε * term p.A i := by
+    p.reserve r i u ε 0 ≤ top ε * term p.A i * p.W 0 := by
   by_cases hi : i = 0
   · subst i
-    simpa [reserve,slice,degree,removed,rest,off,term] using
-      (sub_le_self (top ε) (p.potential_nn r u he 0))
+    have hh := mul_le_mul (p.D_zero r) (sub_le_self (top ε) (p.potential_nn r u he 0))
+      (sub_nonneg.mpr (p.potential_le r u he 0)) p.h0
+    simpa [reserve,slice,degree,removed,rest,off,term,mul_comm (p.W 0)] using hh
   · simpa [reserve,slice,degree,removed,Ne.symm hi] using
-      mul_nonneg (top_nn he) (term_nn p.apos.le i)
+      mul_nonneg (mul_nonneg (top_nn he) (term_nn p.apos.le i)) p.h0
 
 lemma reserve_left (r : ℕ) (u : V) (he : 0 < ε) (x : Graph V) :
     p.off r u x * (top ε - p.potential r u ε x) ≤
@@ -142,7 +143,7 @@ lemma growth_mass (r i : ℕ) (u : V) (he : 0 < ε) :
       (p.inc_step r) (term_nn p.apos.le i))
   have hh := h.trans (mul_le_mul_of_nonneg_left (add_le_add hi (p.arrival_mass r i u))
     (top_nn he))
-  have hq : p.t * p.M = p.Q - 1 := by rw [Q]; ring
+  have hq : p.variation = p.Q - p.W 0 := by rw [Q]; ring
   rw [hq] at hh
   linarith only [hh,p.reserve_zero r i u he,
     draws_nonneg (p.reserve_nn r i u he) (p.L-1) 0]

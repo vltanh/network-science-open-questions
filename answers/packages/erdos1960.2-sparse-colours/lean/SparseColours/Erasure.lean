@@ -50,7 +50,7 @@ lemma erasure (r : ℕ) (b : Pair V → Bool)
 lemma average_erasure {I : Type} [Fintype I] (r : ℕ) (b : I → Pair V → Bool)
     (hk : ∀ a, p.L * rate (b a) ≤ K)
     (hj : ∀ e, p.L * (avg fun a => flag (b a) e) ≤ J) (hj0 : 0 ≤ J) :
-    avg (fun a => mass p.L (p.loss r (b a))) ≤ Real.exp K * (J * (p.t * p.M)) := by
+    avg (fun a => mass p.L (p.loss r (b a))) ≤ Real.exp K * (J * p.variation) := by
   refine (avg_le (fun a => p.erasure r (b a) (hk a))).trans ?_
   rw [mul_avg,mul_avg,← mass_avg (p.L-1)
     (fun x a => avg fun e => flag (b a) e * p.inc r x e)]
@@ -67,7 +67,7 @@ lemma average_erasure {I : Type} [Fintype I] (r : ℕ) (b : I → Pair V → Boo
 
 lemma root_erasure (r : ℕ) :
     avg (fun u => mass p.L (p.loss r (incident u))) ≤
-      Real.exp p.A * (p.A * (p.t * p.M)) :=
+      Real.exp p.A * (p.A * p.variation) :=
   p.average_erasure r incident (fun u => by rw [incident_rate p.hn]; exact p.hL)
     (fun e => by rw [incident_prob]; exact p.hL) p.apos.le
 
@@ -139,7 +139,7 @@ lemma neighbour_hit (u : V) (e : Pair V) (j : ℕ) :
 lemma neighbour_erasure (r : ℕ) (u : V) (j : ℕ) :
     avg (fun ω : Stars u j => mass p.L (p.loss r (meets (neighbours u
       (bundle (incident u) ω))))) ≤
-    Real.exp (j * p.A) * ((2 * j * p.A) * (p.t * p.M)) := by
+    Real.exp (j * p.A) * ((2 * j * p.A) * p.variation) := by
   refine p.average_erasure r _ (fun ω => p.touches _ (label_count ω)) (fun e => ?_)
     (by have := p.apos; positivity)
   refine (mul_le_mul_of_nonneg_left (p.neighbour_hit u e j) (Nat.cast_nonneg _)).trans ?_
@@ -161,10 +161,10 @@ def neighbourLoss (r : ℕ) (u : V) (x : Graph V) :=
 
 lemma all_neighbours (r : ℕ) (u : V) :
     mass p.L (p.neighbourLoss r u) ≤
-    Real.exp (Real.exp (p.A+1)*p.A) * (2*p.A * (p.t * p.M)) := by
+    Real.exp (Real.exp (p.A+1)*p.A) * (2*p.A * p.variation) := by
   rw [slices (incident u)]
   have ha := p.apos
-  have hm := mul_nonneg p.ht p.M_nn
+  have hm := p.var_nn
   refine le_trans ?_ (p.series_mul (Real.exp_pos (p.A+1)).le _ (by positivity) p.L)
   apply sum_le_sum
   intro j _
@@ -173,7 +173,7 @@ lemma all_neighbours (r : ℕ) (u : V) :
   rw [incident_rate p.hn]
   refine mul_le_mul (term_mono (by positivity) p.hL _) ((p.neighbour_erasure r u j).trans ?_)
     (avg_nonneg fun ω => mass_nonneg _ (p.loss_nn _ _)) (term_nn ha.le j)
-  have hp : 0 ≤ 2 * p.A * (p.t * p.M) := by positivity
+  have hp : 0 ≤ 2 * p.A * p.variation := by positivity
   linarith only [mul_le_mul_of_nonneg_right (power_factor p.A j) hp]
 
 end Frame

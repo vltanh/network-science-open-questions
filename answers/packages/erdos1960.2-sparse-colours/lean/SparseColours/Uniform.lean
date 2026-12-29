@@ -45,7 +45,7 @@ lemma constant_ge {A : ℝ} (h : 0 ≤ A) : 1 ≤ constant A := by
   unfold constant
   exact le_add_of_nonneg_right (by positivity)
 
-lemma self_bound (hδ : 0 < δ) (h₁ : δ ≤ 1) (ht : p.t ≤ δ) :
+lemma self_bound (hδ : 0 < δ) (h₁ : δ ≤ 1) :
     p.M ≤ constant p.A * p.scale δ := by
   have := p.inhabited
   obtain ⟨r,hr⟩ := p.M_attained
@@ -61,7 +61,7 @@ lemma self_bound (hδ : 0 < δ) (h₁ : δ ≤ 1) (ht : p.t ≤ δ) :
   rw [hr,he]
   refine hh.trans ((add_le_add (add_le_add (p.root_erasure r) hn)
     (p.all_witness r hδ h₁)).trans ?_)
-  have hm := (mul_le_mul_of_nonneg_right ht p.M_nn).trans (p.scale_left hδ)
+  have hm := show p.variation ≤ p.scale δ from (le_add_of_nonneg_left p.h0).trans (p.scale_Q hδ)
   have ha := p.apos
   unfold constant
   linarith only [p.scale_nn hδ,
@@ -71,7 +71,6 @@ lemma self_bound (hδ : 0 < δ) (h₁ : δ ≤ 1) (ht : p.t ≤ δ) :
 
 
 def cut (A : ℝ) := 1 / (2 * constant A)
-def parameter (A : ℝ) := 1 / (4 * constant A * (top (cut A) + 1))
 
 lemma cut_pos {A : ℝ} (h : 0 ≤ A) : 0 < cut A := by
   have := constant_ge h
@@ -81,37 +80,51 @@ lemma cut_le {A : ℝ} (h : 0 ≤ A) : cut A ≤ 1 := by
   have := constant_ge h
   exact div_le_one_of_le₀ (by linarith) (by linarith)
 
-lemma parameter_pos {A : ℝ} (h : 0 ≤ A) : 0 < parameter A := by
+def coefficient (A : ℝ) := 2 * constant A * (top (cut A) + 1)
+
+lemma coefficient_pos {A : ℝ} (h : 0 ≤ A) : 0 < coefficient A := by
   have hc := zero_lt_one.trans_le (constant_ge h)
   have := top_nn (cut_pos h)
-  unfold parameter
+  unfold coefficient
   positivity
 
-lemma Q_le (h : p.t = parameter p.A) : p.Q ≤ 2 := by
+lemma max_bound : p.M ≤ coefficient p.A * p.Q := by
   have hc := zero_lt_one.trans_le (constant_ge p.apos.le)
-  have hd := cut_pos p.apos.le
-  have hh := top_nn hd
-  have ht : p.t ≤ cut p.A := by
-    rw [h]
-    exact div_le_div_of_nonneg_left zero_le_one (by positivity)
-      (by nlinarith only [hc,mul_nonneg hc.le hh])
-  have hm := mul_le_mul_of_nonneg_left (p.self_bound hd (cut_le p.apos.le) ht) p.ht
-  have he : p.t * (constant p.A * p.scale (cut p.A)) =
-      p.t * p.M / 2 + p.Q / 4 := by
-    have he₁ : constant p.A * cut p.A = 1/2 := by
-      unfold cut
-      field_simp
-    have he₂ : p.t * (constant p.A * (top (cut p.A) + 1)) = 1/4 := by
-      rw [h,parameter]
-      have hp : 0 < top (cut p.A) + 1 := by positivity
-      field_simp
-    unfold scale
-    linarith only [congrArg (fun x : ℝ => x * p.t * p.M) he₁,
-      congrArg (fun x : ℝ => x * p.Q) he₂]
-  rw [he,Q] at hm
-  unfold Q
-  linarith only [hm]
+  have he : constant p.A * cut p.A = 1 / 2 := by
+    unfold cut
+    field_simp
+  have hm := p.self_bound (cut_pos p.apos.le) (cut_le p.apos.le)
+  unfold coefficient
+  unfold scale at hm
+  linarith only [hm,congrArg (fun y : ℝ => y * p.M) he]
 
 end Frame
+
+open SparseColours.Occ.Frame
+
+/-- Occupation charged to the increments of a monotone observable
+while the graph still admits a colouring within budget. -/
+theorem increasing_occupation (Γ : ℕ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      ∀ W : Multiset (Pair V) → ℝ, Monotone W → 0 ≤ W 0 →
+      (∑ m ∈ Finset.range (L+1), draws (fun x => activity q r x * W x) m 0) ≤
+        K * (W 0 + ∑ m ∈ Finset.range L, draws (fun x =>
+          avg fun e => if opt q (e ::ₘ x) ≤ r then W (e ::ₘ x) - W x else 0) m 0) := by
+  let A := 2*(Γ:ℝ)+1
+  have ha : 1 ≤ A := by unfold A; simp
+  refine ⟨coefficient A,coefficient_pos (zero_le_one.trans ha),?_⟩
+  intro V _ hn q _ hq r L hL W hw h0
+  have hn' : (2:ℝ) ≤ Fintype.card V := by exact_mod_cast hn
+  have hp : (0:ℝ) < Fintype.card V := by linarith
+  have h : ((L+1:ℕ):ℝ) * (2 / Fintype.card V) ≤ A := by
+    have hl : (L:ℝ) ≤ Γ * (Fintype.card V:ℝ) := by exact_mod_cast hL
+    rw [Nat.cast_succ,← mul_div_assoc, div_le_iff₀ hp]
+    unfold A
+    linarith only [hn',hl]
+  let p : Frame V := ⟨hn,q,hq,L+1,A,r,W,ha,h,hw,h0⟩
+  have hm := (p.bill_bound r).trans p.max_bound
+  unfold bill Q variation inc D at hm
+  simpa only [p,le_refl,ite_true,Nat.succ_sub_one,mass] using hm
 
 end SparseColours.Occ

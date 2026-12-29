@@ -22,10 +22,12 @@ structure Frame (V : Type) [Fintype V] where
   hq : 3 ≤ q
   L : ℕ
   A : ℝ
-  t : ℝ
+  R : ℕ
+  W : Graph V → ℝ
   ha : 1 ≤ A
   hL : L * (2 / (Fintype.card V : ℝ)) ≤ A
-  ht : 0 ≤ t
+  hw : Monotone W
+  h0 : 0 ≤ W 0
 
 namespace Frame
 
@@ -46,53 +48,44 @@ lemma n2 : (2:ℝ) ≤ Fintype.card V := by exact_mod_cast p.hn
 include p in
 lemma inhabited : Nonempty V := Fintype.card_pos_iff.mp (by have := p.hn; omega)
 
-def D (r : ℕ) := weight (E := Pair V) (fun x => p.t * stage p.q r x)
+/-- Use the same weight at all levels up to the target budget. -/
+def D (r : ℕ) (x : Graph V) : ℝ := if r ≤ p.R then p.W x else 0
 
 def bill (r : ℕ) (x : Graph V) := activity p.q r x * p.D r x
 
 def M : ℝ := (range (p.L+1)).sup' (by simp) (fun r => mass p.L (p.bill r))
 
-def Q : ℝ := 1 + p.t * p.M
+lemma mono (r : ℕ) : Monotone (p.D r) := by
+  intro x y h
+  unfold D
+  split
+  · exact p.hw h
+  · exact le_rfl
 
-lemma mono (r : ℕ) : Monotone (p.D r) :=
-  weight_mono (fun _ _ h => mul_le_mul_of_nonneg_left (stage_mono p.q r h) p.ht)
-    (fun x => mul_nonneg p.ht (stage_nonneg p.q r x))
+lemma D_zero (r : ℕ) : p.D r 0 ≤ p.W 0 := by
+  unfold D
+  split
+  · exact le_rfl
+  · exact p.h0
 
-@[simp] lemma D_zero (r : ℕ) : p.D r 0 = 1 := rfl
+lemma D_nn (r : ℕ) (x : Graph V) : 0 ≤ p.D r x := by
+  unfold D
+  split
+  · exact p.h0.trans (p.hw (by simp))
+  · exact le_rfl
 
-lemma D_ge (r : ℕ) (x : Graph V) : 1 ≤ p.D r x :=
-  p.D_zero r ▸ p.mono r (show (0 : Graph V) ≤ x by simp)
-
-lemma D_nn (r : ℕ) (x : Graph V) : 0 ≤ p.D r x := zero_le_one.trans (p.D_ge r x)
-
-lemma D_low {x : Graph V} (h : opt p.q x < r) : p.D r x = 1 := by
-  apply weight_eq_one
-  intro y hy
-  have hh := (opt_mono p.q hy).trans_lt h
-  simp [stage, hh]
-
-lemma D_eq {x : Graph V} (h : opt p.q x ≤ r) :
-    p.D r x = weight (fun y => p.t * activity p.q r y) x := by
-  apply weight_congr
-  intro y hy
-  simp [activity, feasible,(opt_mono p.q hy).trans h]
+lemma D_step (r : ℕ) (x : Graph V) : p.D r x ≤ p.D (r-1) x := by
+  by_cases h : r ≤ p.R
+  · simp [D,h,show r-1 ≤ p.R by omega]
+  · rw [D,ite_eq_right h]
+    exact p.D_nn _ _
 
 lemma bill_nn (r : ℕ) (x : Graph V) : 0 ≤ p.bill r x :=
   mul_nonneg (activity_nonneg _ _ _) (p.D_nn r x)
 
-lemma bill_eq (r : ℕ) (x : Graph V) :
-    p.bill r x = activity p.q r x * weight (fun y => p.t * activity p.q r y) x := by
-  by_cases h : opt p.q x ≤ r
-  · rw [bill,p.D_eq h]
-  · simp [bill,activity,feasible,h]
-
 lemma M_nn : 0 ≤ p.M :=
   le_trans (mass_nonneg p.L (p.bill_nn 0)) (le_sup' (fun r => mass p.L (p.bill r))
     (mem_range.mpr (Nat.succ_pos p.L)))
-
-lemma Q_ge : 1 ≤ p.Q := le_add_of_nonneg_right (mul_nonneg p.ht p.M_nn)
-
-lemma Q_nn : 0 ≤ p.Q := zero_le_one.trans p.Q_ge
 
 lemma M_attained : ∃ r, p.M = mass p.L (p.bill r) := by
   obtain ⟨i, _, hi⟩ := exists_mem_eq_sup' (s := range (p.L+1)) (by simp)
@@ -119,33 +112,6 @@ lemma bill_bound (r : ℕ) : mass p.L (p.bill r) ≤ p.M := by
     rw [h0,mass_zero]
     exact p.M_nn
 
-lemma active_empty : active p.q (0 : Graph V) = ∅ := by
-  apply eq_empty_of_forall_notMem
-  intro u hu
-  apply identify_fails p.q p.hq _ u hu
-  exact ⟨fun _ => 0, 0, by simp [dropAt,cost], by simp⟩
-
-lemma initial (r : ℕ) : activity p.q r (0 : Graph V) = 0 := by
-  simp [active_at,fraction,p.active_empty]
-
-lemma weight_bound (r : ℕ) {m : ℕ} (hm : m < p.L) :
-    draws (weight (fun y => p.t * activity p.q r y)) m (0 : Graph V) ≤ p.Q := by
-  let _ := pair_nonempty p.hn
-  have hh := draws_product_bound (fun y : Graph V => p.t * activity p.q r y)
-    (by simp [p.initial]) m
-  simp only [mul_assoc, ← p.bill_eq, mass_mul] at hh
-  exact hh.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left
-    ((mass_mono (p.bill_nn r) hm).trans (p.bill_bound r)) p.ht))
-
-lemma exponential (r : ℕ) {m : ℕ} (hm : m < p.L) :
-    avg (fun ω : Fin m → Pair V => Real.exp (p.t * total (activity p.q r) 0 ω)) ≤ p.Q := by
-  have hw := total_weight (fun y : Graph V => p.t * activity p.q r y)
-    (by simp [p.initial]) m
-  simp only [total,← mul_sum] at hw
-  unfold total
-  rw [hw]
-  exact p.weight_bound r hm
-
 def paid (r : ℕ) (x : Graph V) : ℝ := if opt p.q x ≤ r then p.D r x else 0
 
 lemma paid_nn (r : ℕ) (x : Graph V) : 0 ≤ p.paid r x := by
@@ -153,18 +119,6 @@ lemma paid_nn (r : ℕ) (x : Graph V) : 0 ≤ p.paid r x := by
   split
   · exact p.D_nn r x
   · exact le_rfl
-
-lemma base_bound (r : ℕ) : mass p.L (p.paid r) ≤ p.L * p.Q := by
-  have h : ∀ x : Graph V, p.paid r x ≤ weight (fun y => p.t * activity p.q r y) x := by
-    intro x
-    unfold paid
-    split
-    · exact (p.D_eq (by assumption)).le
-    · exact weight_nonneg _ _
-  refine (mass_le p.L h).trans ?_
-  unfold mass
-  exact (sum_le_sum (fun m hm => p.weight_bound r (mem_range.mp hm))).trans_eq
-    (by simp)
 
 def inc (r : ℕ) (x : Graph V) (e : Pair V) :=
   if opt p.q (e ::ₘ x) ≤ r then p.D r (e ::ₘ x) - p.D r x else 0
@@ -175,45 +129,57 @@ lemma inc_nn (r : ℕ) (x : Graph V) (e : Pair V) : 0 ≤ p.inc r x e := by
   · exact sub_nonneg.mpr (p.mono r (Multiset.le_cons_self _ _))
   · exact le_rfl
 
-lemma inc_bound (r : ℕ) (x : Graph V) :
-    mark (p.inc r) x ≤ (x.card:ℝ) * (p.t * p.bill r x) := by
-  by_cases h : opt p.q x ≤ r
-  · have he : mark (p.inc r) x =
-        mark (fun y e => p.D r (e ::ₘ y) - p.D r y) x := by
-      apply mark_congr
-      intro y e hy
-      simp [inc,hy,h]
-    rw [he]
-    have hh := weight_deficit (fun y => p.t * stage p.q r y) x
-    simpa only [D,bill,activity,feasible,ite_eq_left h,mul_one,mul_assoc] using hh
-  · have he : mark (p.inc r) x = mark (fun _ _ => 0) x := by
-      apply mark_congr
-      intro y e hy
-      simp [inc,hy,h]
-    rw [he,mark_full (fun _ => 0)]
-    simp [bill,activity,feasible,h]
+def variation := mass (p.L-1) (fun x => avg (p.inc p.R x))
+
+def Q := p.W 0 + p.variation
+
+lemma var_nn : 0 ≤ p.variation :=
+  mass_nonneg _ (fun x => avg_nonneg (p.inc_nn _ x))
+
+lemma Q_nn : 0 ≤ p.Q := add_nonneg p.h0 p.var_nn
 
 lemma inc_step (r : ℕ) :
-    mass (p.L-1) (fun x => avg (p.inc r x)) ≤ p.t * p.M := by
-  have hh (m : ℕ) :
-      draws (fun x => avg (p.inc r x)) m 0 ≤ draws (fun x => p.t * p.bill r x) (m+1) 0 := by
-    apply le_of_mul_le_mul_left _ (by positivity : 0 < (m+1:ℝ))
-    rw [← draws_mark,← draws_mul]
-    refine (draws_le (p.inc_bound r) _ _).trans_eq ?_
-    refine draws_congr _ _ fun y hy => ?_
-    simp only [hy,Multiset.card_zero,zero_add,Nat.cast_succ]
-  have h := sum_le_sum (s := range (p.L-1)) fun m _ => hh m
-  let f := fun x => p.t * p.bill r x
-  have hs : 0 ≤ f 0 := mul_nonneg p.ht (p.bill_nn r _)
-  have hb : mass p.L f ≤ p.t * p.M := by
-    rw [show mass p.L f = p.t * mass p.L (p.bill r) from mass_mul _ _ _]
-    exact mul_le_mul_of_nonneg_left (p.bill_bound r) p.ht
-  refine h.trans (le_trans ?_ hb)
-  cases hl : p.L with
-  | zero => simp [mass]
-  | succ L =>
-    rw [Nat.succ_sub_one,mass,sum_range_succ',draws]
-    exact le_add_of_nonneg_right hs
+    mass (p.L-1) (fun x => avg (p.inc r x)) ≤ p.variation := by
+  apply mass_le
+  intro x
+  apply avg_le
+  intro e
+  by_cases h : opt p.q (e ::ₘ x) ≤ r ∧ r ≤ p.R
+  · simp [inc,D,h.1,h.2,h.1.trans h.2]
+  · have hh : p.inc r x e = 0 := by
+      unfold inc
+      split
+      · rename_i he
+        simp [D,show ¬ r ≤ p.R from fun hr => h ⟨he,hr⟩]
+      · rfl
+    rw [hh]
+    exact p.inc_nn _ _ _
+
+lemma paid_step (r : ℕ) (x : Graph V) :
+    (avg fun e => p.paid r (e ::ₘ x)) - p.paid r x ≤ avg (p.inc r x) := by
+  let _ := pair_nonempty p.hn
+  have h (e : Pair V) : p.paid r (e ::ₘ x) - p.paid r x ≤ p.inc r x e := by
+    by_cases he : opt p.q (e ::ₘ x) ≤ r
+    · simp [paid,inc,he,(opt_mono p.q (Multiset.le_cons_self x e)).trans he]
+    · rw [paid,ite_eq_right he,inc,ite_eq_right he]
+      exact sub_nonpos.mpr (p.paid_nn _ _)
+  simpa only [avg_sub,avg_const] using avg_le h
+
+lemma base_bound (r : ℕ) : mass p.L (p.paid r) ≤ p.L * p.Q := by
+  refine (sum_le_sum (s := range p.L) (g := fun _ => p.Q) ?_).trans_eq (by simp)
+  intro m hm
+  have h := (mass_le m (p.paid_step r)).trans ((mass_mono
+    (fun x => avg_nonneg (p.inc_nn r x)) (show m ≤ p.L-1 by
+      have := mem_range.mp hm
+      omega)).trans (p.inc_step r))
+  rw [telescope] at h
+  have h' : p.paid r 0 ≤ p.W 0 := by
+    unfold paid
+    split
+    · exact p.D_zero r
+    · exact p.h0
+  unfold Q
+  linarith only [h,h']
 
 end Frame
 
