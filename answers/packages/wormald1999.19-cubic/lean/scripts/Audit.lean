@@ -131,25 +131,38 @@ import all LastCycles.BinCost
 import all LastCycles.BinGeometry
 import all LastCycles.BinSum
 import all LastCycles.BirthRate
+import all LastCycles.BlankProfile
 import all LastCycles.Bonferroni
+import all LastCycles.Boundary
 import all LastCycles.Bulk
+import all LastCycles.Capacity
+import all LastCycles.Catalan
+import all LastCycles.CatalanCut
 import all LastCycles.Charges
 import all LastCycles.Conditional
 import all LastCycles.ConditionalMass
 import all LastCycles.Contacts
 import all LastCycles.CountDefs
+import all LastCycles.Damping
 import all LastCycles.Defs
 import all LastCycles.Draw
 import all LastCycles.Dynamics
 import all LastCycles.EarlyError
 import all LastCycles.EdgeCost
+import all LastCycles.EdgePrice
 import all LastCycles.EdgeStep
+import all LastCycles.EdgeWindow
 import all LastCycles.EmbeddingLaw
 import all LastCycles.Energy
 import all LastCycles.Envelope
 import all LastCycles.Falling
+import all LastCycles.FlowScale
+import all LastCycles.Forest
+import all LastCycles.ForestLimit
 import all LastCycles.Fund
 import all LastCycles.Hits
+import all LastCycles.InitialScale
+import all LastCycles.IntegrateTail
 import all LastCycles.Intensities
 import all LastCycles.Interpolation
 import all LastCycles.LateFirst
@@ -161,6 +174,7 @@ import all LastCycles.LossRate
 import all LastCycles.MassMoment
 import all LastCycles.MixedLimit
 import all LastCycles.ODE
+import all LastCycles.OpenPerimeter
 import all LastCycles.Orbit
 import all LastCycles.Overlap
 import all LastCycles.PackingCount
@@ -168,6 +182,7 @@ import all LastCycles.Packs
 import all LastCycles.PatSum
 import all LastCycles.PatternLimit
 import all LastCycles.PointMass
+import all LastCycles.PoissonAsymptotic
 import all LastCycles.PoissonMoments
 import all LastCycles.PoissonPrice
 import all LastCycles.PopulationDrift
@@ -188,6 +203,8 @@ import all LastCycles.SmoothWeight
 import all LastCycles.SpanBound
 import all LastCycles.SquareError
 import all LastCycles.StoppingLevel
+import all LastCycles.Strand
+import all LastCycles.StrandCut
 import all LastCycles.Thaw
 import all LastCycles.TotalSize
 import all LastCycles.Trace
@@ -245,7 +262,9 @@ meta def paperResults : List (String × Name) :=
    ("Proposition 5", ``LastCycles.flowExists),
    ("Theorem 6", ``LastCycles.patternLimit),
    ("Theorem 7", ``LastCycles.poissonMoments),
-   ("Theorem 8", ``LastCycles.poissonLaw)]
+   ("Theorem 8", ``LastCycles.poissonLaw),
+   ("Theorem 9", ``LastCycles.boundaryMean),
+   ("Theorem 10", ``LastCycles.catalanTail)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -290,7 +309,9 @@ meta def solutionResults : List Name :=
    ``LastCyclesChallenge.flowExists,
    ``LastCyclesChallenge.patternLimit,
    ``LastCyclesChallenge.poissonMoments,
-   ``LastCyclesChallenge.poissonLaw]
+   ``LastCyclesChallenge.poissonLaw,
+   ``LastCyclesChallenge.boundaryMean,
+   ``LastCyclesChallenge.catalanTail]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
