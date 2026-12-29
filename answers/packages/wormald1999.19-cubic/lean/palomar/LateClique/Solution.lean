@@ -1,6 +1,7 @@
 module
 
 public import LateClique.Cut
+public import LateClique.Wormald
 
 public section
 open Finset
@@ -61,5 +62,48 @@ theorem tailLimit (p b d g h : ℕ → ℝ) (c : ℝ)
     Filter.Tendsto (fun j : ℕ => (j:ℝ)^4 * p j) Filter.atTop
       (nhds (c * (1 + ∑' j, g j * h j / b j))) := by
   exact LateClique.tailLimit p b d g h c hb hp h0 hd hg hc hs hn
+
+theorem terminal (V : Type) [Fintype V] (d : ℕ) (f : Graph V → ℝ) (t : ℕ) :
+    run d f (d * Fintype.card V / 2 + t) emptyGraph =
+      run d f (d * Fintype.card V / 2) emptyGraph := by
+  exact LateClique.terminal V d f t
+
+theorem completion (V : Type) [Fintype V] (d : ℕ) (U : Finset V) (G : Graph V)
+    (hd : 1 ≤ d) (hg : Valid d U G) (he : Even (deficit d U G))
+    (ht : 4 * (d+1)^3 ≤ deficit d U G) :
+    ∃ J : Graph V, prepared d U J ∧ ∀ x y, G x y → J x y := by
+  exact LateClique.completion V d U G hd hg he ht
+
+theorem reservation (d k : ℕ) (hd : 1 ≤ d) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, ∀ U : Finset (Fin n), #Uᶜ = k →
+      Even (d * #U) →
+      c ≤ run d (indicator (prepared d U)) (d * #U / 2) emptyGraph *
+        ((n:ℝ) * (Real.log n)^(d-1))^k := by
+  exact LateClique.reservation d k hd
+
+theorem fixedFinish (d k : ℕ) (hd : 1 ≤ d) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, Even (d*n) → ∀ S : Finset (Fin n), #S = k →
+      Even (d*k) → ∀ F : Graph (Fin n), prepared d S F →
+      c ≤ process d (fun G => regular d G ∧ ∀ x y, F x y → G x y) *
+        ((n:ℝ) * (Real.log n)^(d-1))^k := by
+  exact LateClique.fixedFinish d k hd
+
+theorem cliqueLower (d : ℕ) (hd : 1 ≤ d) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, Even (d*n) →
+      c ≤ process (V := Fin n) d (fun G => regular d G ∧ disconnected G ∧
+        ∃ S : Finset (Fin n), #S = d+1 ∧ separated G S ∧
+          ∀ x ∈ S, ∀ y ∈ S, x ≠ y → G x y) * (Real.log n)^(d^2-1) := by
+  exact LateClique.cliqueLower d hd
+
+theorem logarithmicLower (d : ℕ) (hd : 1 ≤ d) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, Even (d*n) →
+      0 < finish n d ∧ c ≤ joint n d * (Real.log n)^(d^2-1) ∧
+        c ≤ conditional n d * (Real.log n)^(d^2-1) := by
+  exact LateClique.logarithmicLower d hd
+
+theorem wormald :
+    Filter.Tendsto (fun m : ℕ => ((2*m : ℕ) : ℝ)^2 * conditional (2*m) 3)
+      Filter.atTop Filter.atTop := by
+  exact LateClique.wormald
 
 end LateCliqueChallenge

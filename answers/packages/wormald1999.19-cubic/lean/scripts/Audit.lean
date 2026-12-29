@@ -10,7 +10,17 @@ import all LateClique.Cut
 import all LateClique.Defs
 import all LateClique.Lower
 import all LateClique.Product
+import all LateClique.Attenuation
+import all LateClique.Clique
+import all LateClique.Completion
+import all LateClique.Join
+import all LateClique.Partial
+import all LateClique.Potential
+import all LateClique.Process
+import all LateClique.Reservation
+import all LateClique.Run
 import all LateClique.Solution
+import all LateClique.Wormald
 
 open Lean Elab Command
 
@@ -26,7 +36,14 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 5", ``LateClique.separation),
    ("Lemma 6", ``LateClique.generator),
    ("Lemma 7", ``LateClique.switchBound),
-   ("Lemma 8", ``LateClique.tailLimit)]
+   ("Lemma 8", ``LateClique.tailLimit),
+   ("Theorem 9", ``LateClique.terminal),
+   ("Theorem 10", ``LateClique.completion),
+   ("Theorem 11", ``LateClique.reservation),
+   ("Theorem 12", ``LateClique.fixedFinish),
+   ("Theorem 13", ``LateClique.cliqueLower),
+   ("Theorem 14", ``LateClique.logarithmicLower),
+   ("Theorem 15", ``LateClique.wormald)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -36,7 +53,14 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.separation,
    ``LateCliqueChallenge.generator,
    ``LateCliqueChallenge.switchBound,
-   ``LateCliqueChallenge.tailLimit]
+   ``LateCliqueChallenge.tailLimit,
+   ``LateCliqueChallenge.terminal,
+   ``LateCliqueChallenge.completion,
+   ``LateCliqueChallenge.reservation,
+   ``LateCliqueChallenge.fixedFinish,
+   ``LateCliqueChallenge.cliqueLower,
+   ``LateCliqueChallenge.logarithmicLower,
+   ``LateCliqueChallenge.wormald]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

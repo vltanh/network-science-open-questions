@@ -9,7 +9,7 @@ import tempfile
 import tomllib
 
 
-def replay(project):
+def replay(project, scratch=None):
     def run(*cmd, **kwargs):
         return subprocess.run(cmd, cwd=project, check=True, **kwargs)
 
@@ -29,7 +29,8 @@ def replay(project):
         "nanoda": [str(prefix / "bin/nanoda_bin")],
         "con-ron": [str(prefix / "bin/con-ron"), "--verified", "--jobs=2"],
     }
-    scratch = Path.home() / ".local/state/agent-scratch" / name
+    if scratch is None:
+        scratch = Path.home() / ".local/state/agent-scratch" / name
     scratch.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch) as tmp:
         folder = Path(tmp)
@@ -48,4 +49,6 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("project", type=Path, nargs="?",
                         default=Path(__file__).resolve().parents[1] / "lean")
-    replay(parser.parse_args().project.resolve())
+    parser.add_argument("--scratch", type=Path, help="Parent directory for temporary exports")
+    args = parser.parse_args()
+    replay(args.project.resolve(), args.scratch.resolve() if args.scratch else None)
