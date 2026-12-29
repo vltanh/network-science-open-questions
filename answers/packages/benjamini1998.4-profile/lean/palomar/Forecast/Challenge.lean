@@ -56,7 +56,7 @@ theorem blockBound (r : ℝ) (b s t : ℕ → ℝ) (hr : 0 < r) (hr2 : 2*r^2 = 1
     (htn : ∀ i, 2*t (i+1) ≤ t i + b i) (m : ℕ) :
     s m ≤ 6 * envelope r b m := by sorry
 
-theorem maxGap (f a b c d : ℝ) (hf : 0 ≤ f) :
+theorem maxGap (f a b c d : ℝ) :
     f/8 * separated f a b * separated f c d ≤ max a b + max c d - paired a b c d := by sorry
 
 theorem pairCost (I : Type) [Fintype I] (w x y : I → ℝ) (f : ℝ)
