@@ -48,15 +48,15 @@ lemma alarm_sum (M : Model B H (Lift Ω B H n) n) (hc : M.clock = Prod.snd) (a :
   exact (Equiv.sum_comp (M.act (a.1.val⁻¹ * a.2.1.val)) (fun ω => bit (ω.2 a.2.2 = 0))).trans
     (zero_mean (n := n) (Ω := Ω) a.2.2)
 
-lemma reward_sum (M : Model B H (Lift Ω B H n) n)
+lemma lifted_sum (f : Tag B H → ℝ) (M : Model B H (Lift Ω B H n) n)
     (w : Tag B H → ℚ) (T : Ω → Tag B H) (hT : M.tag = T ∘ Prod.fst)
     (h : ∀ f : Tag B H → ℝ, (∑ x, f (T x)) =
       (Fintype.card Ω:ℝ) * ∑ s, (w s:ℝ) * f s) :
-    (∑ ω, (reward R (M.tag ω) : ℝ)) =
-      (Fintype.card (Lift Ω B H n) : ℝ) * ∑ s, (w s:ℝ) * reward R s := by
+    (∑ ω, f (M.tag ω)) =
+      (Fintype.card (Lift Ω B H n) : ℝ) * ∑ s, (w s:ℝ) * f s := by
   rw [hT,Fintype.sum_prod_type,Fintype.card_prod,Nat.cast_mul]
   simp only [Function.comp_apply,sum_const,card_univ,nsmul_eq_mul,← mul_sum]
-  rw [h (fun s => (reward R s : ℝ)),mul_left_comm,mul_assoc]
+  rw [h f,mul_left_comm,mul_assoc]
 
 
 lemma distribute {h N n : ℝ} (hh : 0 < h) (hN : 0 < N) (hn : 0 < n)
@@ -75,13 +75,36 @@ lemma estimate [Nonempty H] [Nonempty Ω] [Fact (1 < n)]
       (ceiling B H * Fintype.card (Alarm B H) / Fintype.card H) / n ≤ z := by
   refine ⟨_,Period.liftPeriodic he M.assign M.valid M.covariance,?_⟩
   have ha := sum_le_sum (s := univ) (fun ω _ => M.error he hb ω)
-  rw [reward_sum M w T hT h,sum_add_distrib,← mul_sum] at ha
+  rw [lifted_sum (fun s => (reward R s:ℝ)) M w T hT h,sum_add_distrib,← mul_sum] at ha
   have hq : 0 < (Fintype.card (Lift Ω B H n) : ℝ) := by positivity
   have hn : 0 < (n:ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
   refine distribute (by positivity) hq hn ?_
   rw [sum_comm] at ha
   simp only [alarm_sum M hc,sum_const,card_univ,nsmul_eq_mul] at ha
   exact ha
+
+lemma tolerance (D ε : ℝ) (hε : 0 < ε) :
+    ∃ n : ℕ, 1 < n ∧ D / n < ε := by
+  obtain ⟨n,hn⟩ := exists_nat_gt (max (D / ε) 1)
+  have hd : D / ε < n := lt_of_le_of_lt (le_max_left _ _) hn
+  have hn' : (1 : ℝ) < n := lt_of_le_of_lt (le_max_right _ _) hn
+  exact ⟨n,by exact_mod_cast hn',
+    (div_lt_iff₀ (by linarith : 0 < (n:ℝ))).mpr
+      (by rw [mul_comm]; exact (div_lt_iff₀ hε).mp hd)⟩
+
+lemma realize (n : ℕ) [NeZero n] (w : Tag B H → ℚ) (p : A → Tag B H → Tag B H → ℚ)
+    (hp : balanced (fun s => (w s:ℝ)) (fun a s t => (p a s t:ℝ))) :
+    ∃ (Ω : Type) (_ : Fintype Ω) (_ : Nonempty Ω)
+      (T : Ω → Tag B H) (M : Model B H (Lift Ω B H n) n),
+      M.tag = T ∘ Prod.fst ∧ M.clock = Prod.snd ∧
+      ∀ f : Tag B H → ℝ, (∑ x, f (T x)) =
+        (Fintype.card Ω:ℝ) * ∑ s, (w s:ℝ) * f s := by
+  obtain ⟨hw,hw',hp,hm,hr,hc⟩ := hp
+  obtain ⟨Ω,f,hΩ,T,σ,hσ,hT⟩ := FiniteModel.frequencies w p hw hw' hp hr hc
+  have hh : ∀ a ω, linkedTags (a,true) (T ω) (T (σ a ω)) :=
+    fun a ω => by_contra fun hn => (hσ a ω).ne' (hm _ _ _ hn)
+  obtain ⟨M,ht,hc'⟩ := Phase.build n T σ hh
+  exact ⟨Ω,f,hΩ,T,M,ht,hc',hT⟩
 
 end Phase
 
@@ -98,20 +121,11 @@ theorem phaseCut {A H G : Type} [Fintype A] [Fintype H] [Group G]
     ∃ z ∈ periodic R e, value R (B := B) (fun s => w s) - ε < z := by
   let _ : Nonempty H := ⟨(e 1).2⟩
   let D := Model.ceiling B H * Fintype.card (Alarm B H) / Fintype.card H
-  obtain ⟨n,hn⟩ := exists_nat_gt (max (D / ε) 1)
-  have hd : D / ε < n := lt_of_le_of_lt (le_max_left _ _) hn
-  have hn' : (1 : ℝ) < n := lt_of_le_of_lt (le_max_right _ _) hn
-  have hn'' : 1 < n := by exact_mod_cast hn'
-  let _ : Fact (1 < n) := ⟨hn''⟩
+  obtain ⟨n,hn,hlt⟩ := tolerance D ε hε
+  let _ : Fact (1 < n) := ⟨hn⟩
   let _ : NeZero n := ⟨by omega⟩
-  obtain ⟨hw,hw',hp,hm,hr,hc⟩ := hp
-  obtain ⟨Ω,f,hΩ,T,σ,hσ,hT⟩ := FiniteModel.frequencies w p hw hw' hp hr hc
-  have hh : ∀ a ω, linkedTags (a,true) (T ω) (T (σ a ω)) :=
-    fun a ω => by_contra fun hn => (hσ a ω).ne' (hm _ _ _ hn)
-  obtain ⟨M,ht,hc'⟩ := Phase.build n T σ hh
-  obtain ⟨z,hz,hle⟩ := estimate he hb M hc' w T ht hT
-  have hlt : D / n < ε := (div_lt_iff₀ (by linarith : 0 < (n:ℝ))).mpr
-    (by rw [mul_comm]; exact (div_lt_iff₀ hε).mp hd)
+  obtain ⟨Ω,f,hΩ,T,M,ht,hc,hT⟩ := realize n w p hp
+  obtain ⟨z,hz,hle⟩ := estimate he hb M hc w T ht hT
   exact ⟨z,hz,lt_of_lt_of_le (sub_lt_sub_left hlt _) hle⟩
 
 end Virtual

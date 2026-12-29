@@ -93,45 +93,48 @@ variable (B)
 def inspect (x : LawVars B H → ℝ) :=
   balanced (weights x) (pairs x) ∧ x none = -(∑ s, weights x s * reward R s)
 
-lemma law_poly : poly (inspect R B) := by
+lemma balanced_poly : poly (fun x : LawVars B H → ℝ => balanced (weights x) (pairs x)) := by
   have hw (s : Tag B H) : affine (fun x : LawVars B H → ℝ => weights x s) := coord _
   have hp (a : A) (s t : Tag B H) :
       affine (fun x : LawVars B H → ℝ => pairs x a s t) := coord _
-  unfold inspect balanced
+  unfold balanced
   apply poly.and
-  · apply poly.and
-    · apply poly_all
-      exact fun s => zero.le (hw s)
-    apply poly.and
-    · exact (affine_sum _ (u := fun s x => weights x s) hw).eq one
-    apply poly.and
-    · apply poly_all
-      intro a
-      apply poly_all
-      intro s
-      apply poly_all
-      exact fun t => zero.le (hp a s t)
-    apply poly.and
-    · apply poly_all
-      intro a
-      apply poly_all
-      intro s
-      apply poly_all
-      intro t
-      exact poly_imp _ ((hp a s t).eq zero)
-    apply poly.and
-    · apply poly_all
-      intro a
-      apply poly_all
-      intro s
-      exact (affine_sum _ (u := fun t x => pairs x a s t) (hp a s)).eq (hw s)
-    · apply poly_all
-      intro a
-      apply poly_all
-      intro t
-      exact (affine_sum _ (u := fun s x => pairs x a s t) (fun s => hp a s t)).eq (hw t)
-  · exact (coord none).eq (affine_sum _ (u := fun s x => weights x s * reward R s)
-      (fun s => (hw s).times _)).neg
+  · apply poly_all
+    exact fun s => zero.le (hw s)
+  apply poly.and
+  · exact (affine_sum _ (u := fun s x => weights x s) hw).eq one
+  apply poly.and
+  · apply poly_all
+    intro a
+    apply poly_all
+    intro s
+    apply poly_all
+    exact fun t => zero.le (hp a s t)
+  apply poly.and
+  · apply poly_all
+    intro a
+    apply poly_all
+    intro s
+    apply poly_all
+    intro t
+    exact poly_imp _ ((hp a s t).eq zero)
+  apply poly.and
+  · apply poly_all
+    intro a
+    apply poly_all
+    intro s
+    exact (affine_sum _ (u := fun t x => pairs x a s t) (hp a s)).eq (hw s)
+  · apply poly_all
+    intro a
+    apply poly_all
+    intro t
+    exact (affine_sum _ (u := fun s x => pairs x a s t) (fun s => hp a s t)).eq (hw t)
+
+lemma law_poly : poly (inspect R B) := by
+  unfold inspect
+  apply (balanced_poly B).and
+  exact (coord none).eq (affine_sum _ (u := fun s x => weights x s * reward R s)
+    (fun _ => (coord _).times _)).neg
 
 
 lemma rational_law (hn : (invariantProgram R B).Nonempty) :

@@ -98,6 +98,34 @@ lemma pullCells_valid (p : Equiv.Perm (T × H)) {c : (T × H) → Finset (T × H
   simp only [cells,pullCells,mem_map_equiv,Equiv.symm_symm]
   exact ⟨fun v => hc.1 _, fun v w h => by rw [hc.2 _ _ h]⟩
 
+lemma induce
+    {e : G ≃ T × H} {S : Finset G} (he : cayley R e S ∧ ∀ x : T, ∃ g, move e g = shift x)
+    (C : Ω → (T × H) → Finset (T × H))
+    (ht : ∀ x, ∃ τ : Equiv.Perm Ω, ∀ ω v,
+      C (τ ω) (shift x v) = (C ω v).map (shift x).toEmbedding) :
+    let D := fun pair : H × Ω => pullCells (chart e pair.1) (C pair.2)
+    ∀ g, ∃ τ : Equiv.Perm (H × Ω), ∀ a v,
+      D (τ a) (move e g v) = (D a v).map (move e g).toEmbedding := by
+  intro D g
+  let ρ : Equiv.Perm H := ⟨quotientMove e g,quotientMove e g⁻¹,quotientMove_inverse he g,
+    by simpa [Function.RightInverse,Function.LeftInverse] using quotientMove_inverse he g⁻¹⟩
+  choose x hx using chart_move he g
+  choose τ hτ using ht
+  refine ⟨Equiv.prodShear ρ (fun a => τ (x a)), ?_⟩
+  rintro ⟨a,ω⟩ v
+  change (C (τ (x a) ω) (chart e (quotientMove e g a) (move e g v))).map
+    (chart e (quotientMove e g a)).symm.toEmbedding = _
+  rw [hx,hτ,map_map]
+  unfold D pullCells
+  rw [map_map]
+  congr 1
+  refine Function.Embedding.ext fun z => ?_
+  change (chart e (quotientMove e g a)).symm (shift (x a) z) = _
+  have hz := hx a ((chart e a).symm z)
+  rw [Equiv.apply_symm_apply] at hz
+  rw [← hz,Equiv.symm_apply_apply]
+  rfl
+
 lemma liftPeriodic [Fintype H] [Nonempty H] [Fintype Ω] [Nonempty Ω]
     {e : G ≃ T × H} {S : Finset G} (he : cayley R e S ∧ ∀ x : T, ∃ g, move e g = shift x)
     (C : Ω → (T × H) → Finset (T × H)) (hc : ∀ ω, cells (C ω))
@@ -107,39 +135,20 @@ lemma liftPeriodic [Fintype H] [Nonempty H] [Fintype Ω] [Nonempty Ω]
       ((Fintype.card H : ℝ) * Fintype.card Ω) ∈ lists R e := by
   let D := fun pair : H × Ω => pullCells (chart e pair.1) (C pair.2)
   refine ⟨H × Ω, inferInstance, D, inferInstance,
-    (fun p => pullCells_valid _ (hc p.2)), ?_, ?_⟩
-  · intro g
-    let ρ : Equiv.Perm H := ⟨quotientMove e g,quotientMove e g⁻¹,quotientMove_inverse he g,
-      by simpa [Function.RightInverse,Function.LeftInverse] using quotientMove_inverse he g⁻¹⟩
-    choose x hx using chart_move he g
-    choose τ hτ using ht
-    refine ⟨Equiv.prodShear ρ (fun a => τ (x a)), ?_⟩
-    rintro ⟨a,ω⟩ v
-    change (C (τ (x a) ω) (chart e (quotientMove e g a) (move e g v))).map
-      (chart e (quotientMove e g a)).symm.toEmbedding = _
-    rw [hx,hτ,map_map]
-    unfold D pullCells
-    rw [map_map]
-    congr 1
-    refine Function.Embedding.ext fun z => ?_
-    change (chart e (quotientMove e g a)).symm (shift (x a) z) = _
-    have hz := hx a ((chart e a).symm z)
-    rw [Equiv.apply_symm_apply] at hz
-    rw [← hz,Equiv.symm_apply_apply]
-    rfl
-  · rw [Fintype.card_prod,Nat.cast_mul,Fintype.sum_prod_type,sum_comm]
-    congr 1
-    refine sum_congr rfl fun a _ => sum_congr rfl fun ω _ => ?_
-    change _ = induced R ((C ω (chart e a (e 1))).map (chart e a).symm.toEmbedding) (e 1)
-    have h := induced_map (chart e a) (he.1.move_iff _)
-      (pullCells (chart e a) (C ω) (e 1)) (e 1)
-    have hmap (K : Finset (T × H)) :
-        (K.map (chart e a).symm.toEmbedding).map (chart e a).toEmbedding = K := by
-      ext v
-      simp only [mem_map_equiv, Equiv.symm_symm, Equiv.apply_symm_apply]
-    unfold pullCells at h
-    rw [hmap,chart_root] at h
-    simpa [chart_root] using h
+    (fun p => pullCells_valid _ (hc p.2)), induce he C ht, ?_⟩
+  rw [Fintype.card_prod,Nat.cast_mul,Fintype.sum_prod_type,sum_comm]
+  congr 1
+  refine sum_congr rfl fun a _ => sum_congr rfl fun ω _ => ?_
+  change _ = induced R ((C ω (chart e a (e 1))).map (chart e a).symm.toEmbedding) (e 1)
+  have h := induced_map (chart e a) (he.1.move_iff _)
+    (pullCells (chart e a) (C ω) (e 1)) (e 1)
+  have hmap (K : Finset (T × H)) :
+      (K.map (chart e a).symm.toEmbedding).map (chart e a).toEmbedding = K := by
+    ext v
+    simp only [mem_map_equiv, Equiv.symm_symm, Equiv.apply_symm_apply]
+  unfold pullCells at h
+  rw [hmap,chart_root] at h
+  simpa [chart_root] using h
 
 end Period
 
