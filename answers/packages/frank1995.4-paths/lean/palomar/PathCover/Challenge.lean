@@ -77,6 +77,10 @@ def Linear (H : Arc V) :=
   (∀ x y z w, H x y → H x z → H x w → y = z ∨ y = w ∨ z = w) ∧
   (∀ S : Finset V, S.Nonempty → ∃ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, H x y → H x z → y = z)
 
+def Short (H : Arc V) (m : ℕ) :=
+  ∀ (n : ℕ) (x : ℕ → V), (∀ i ≤ n, H (x i) (x (i+1))) →
+    (∀ i < n, x i ≠ x (i+2)) → n+1 < m
+
 def Raises (G H : Arc V) (k : ℕ) :=
   ∀ p, Gap (fun x y => G x y ∨ H x y) p → spanOf p + (k+1) ≤ Fintype.card V
 
@@ -112,11 +116,12 @@ theorem prune (V : Type) [Fintype V] (G H : Arc V) (m : ℕ)
     (hs : (∀ ⦃x y⦄, G x y → G y x)) (hb : Bound G m) (hh : (∀ ⦃x y⦄, H x y → H y x))
     (hn : Fresh G H) (hc : Spans G H m)
     (hd : ∀ x y z w, H x y → H x z → H x w → y = z ∨ y = w ∨ z = w) :
-    ∃ F : Arc V, (∀ x y, F x y → H x y) ∧ (∀ ⦃x y⦄, F x y → F y x) ∧ Spans G F m ∧ Linear F := by sorry
+    ∃ F : Arc V, (∀ x y, F x y → H x y) ∧ (∀ ⦃x y⦄, F x y → F y x) ∧ Spans G F m ∧ Linear F ∧ Short F m := by sorry
 
 theorem paths (V : Type) [Fintype V] (G : Arc V) (k : ℕ)
     (hs : (∀ ⦃x y⦄, G x y → G y x)) (hn : k + 2 ≤ Fintype.card V)
     (hg : ∀ p, Gap G p → spanOf p + k ≤ Fintype.card V) :
-    ∃ H : Arc V, (∀ ⦃x y⦄, H x y → H y x) ∧ Fresh G H ∧ Linear H ∧ Raises G H k := by sorry
+    ∃ H : Arc V, (∀ ⦃x y⦄, H x y → H y x) ∧ Fresh G H ∧ Linear H ∧ Raises G H k ∧
+      Short H (Fintype.card V - k) := by sorry
 
 end PathCoverChallenge

@@ -77,6 +77,10 @@ def Linear (H : Arc V) :=
   (∀ x y z w, H x y → H x z → H x w → y = z ∨ y = w ∨ z = w) ∧
   (∀ S : Finset V, S.Nonempty → ∃ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, H x y → H x z → y = z)
 
+def Short (H : Arc V) (m : ℕ) :=
+  ∀ (n : ℕ) (x : ℕ → V), (∀ i ≤ n, H (x i) (x (i+1))) →
+    (∀ i < n, x i ≠ x (i+2)) → n+1 < m
+
 def Raises (G H : Arc V) (k : ℕ) :=
   ∀ p, Gap (fun x y => G x y ∨ H x y) p → spanOf p + (k+1) ≤ Fintype.card V
 
