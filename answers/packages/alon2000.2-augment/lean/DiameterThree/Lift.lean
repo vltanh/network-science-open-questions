@@ -11,7 +11,7 @@ namespace DiameterThree
 
 variable {V : Type} [Fintype V]
 
-private lemma cost (o : V) (B : Finset V) (H : SimpleGraph V)
+lemma cost (o : V) (B : Finset V) (H : SimpleGraph V)
     (h : ∀ x y, H.Adj x y → (x = o ∧ y ∈ B) ∨ (y = o ∧ x ∈ B)) :
     #H.edgeFinset ≤ B.card := by
   have sub : H.edgeFinset ⊆ B.image (fun x => s(o,x)) := by
@@ -26,13 +26,13 @@ private lemma cost (o : V) (B : Finset V) (H : SimpleGraph V)
   exact (card_le_card sub).trans card_image_le
 
 omit [Fintype V] in
-private lemma back {G : SimpleGraph V} {x y : V} (h : Step G x y) : Step G y x := by
+lemma back {G : SimpleGraph V} {x y : V} (h : Step G x y) : Step G y x := by
   rcases h with rfl | h
   · exact Or.inl rfl
   · exact Or.inr h.symm
 
 omit [Fintype V] in
-private lemma cover {W : Type} (R : SimpleGraph W) (G : SimpleGraph V) (h : Three G)
+lemma cover {W : Type} (R : SimpleGraph W) (G : SimpleGraph V) (h : Three G)
     (i : V → W) (o : W)
     (mapped : ∀ x y, Step G x y → Step R (i x) (i y))
     (dich : ∀ x, (∃ u, x = i u) ∨ Step R x o)
