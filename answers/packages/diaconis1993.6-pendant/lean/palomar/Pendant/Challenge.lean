@@ -112,4 +112,24 @@ theorem noUniversal (c : ℝ) (hc : 0 < c) :
         Controls (walkMass {h}) (walkEnergy {h}) (1/3) ∧
         ¬ Controls (sliceMass {h} k) (sliceEnergy {h} k) (c*(1/3)/(k+1)) := by sorry
 
+theorem fiber {V : Type} [Fintype V] (f g : V → ℝ) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hf : ∑ i, f i ^ 2 = a^2) (hg : ∑ i, g i ^ 2 = b^2) :
+    (a-b)^2 ≤ ∑ i, (f i - g i)^2 := by sorry
+
+theorem recenter {V : Type} [Fintype V] (d g : V → ℝ) (n b a c : ℝ)
+    (hn : (Fintype.card V : ℝ) = n) (hp : 0 < n) (hb : 0 < b)
+    (hd : ∀ i, 0 < d i) (hvol : ∑ i, d i = n*b)
+    (ha : ∑ i, g i = n*a) (hc : ∑ i, d i * (g i - c) = 0) :
+    n * (∑ i, d i * (g i-a)^2) ≤ b * (∑ i, (d i)⁻¹) * ∑ i, d i * (g i-c)^2 := by sorry
+
+theorem moment {V : Type} [Fintype V] (d g : V → ℝ) (n b s a c t u γ E : ℝ)
+    (hn : (Fintype.card V : ℝ) = n) (hp : 0 < n) (hb : 0 < b)
+    (hd : ∀ i, 0 < d i) (hvol : ∑ i, d i = n*b)
+    (ha : ∑ i, g i = n*a) (hc : ∑ i, d i * (g i - c) = 0)
+    (hs : 0 < s) (ht : 0 < t) (hu : 0 < u) (hγ : 0 < γ)
+    (hr : s * (∑ i, (d i)⁻¹) = n*u^2)
+    (hL : s*γ*(∑ i, g i^2) ≤ t^2*E)
+    (hP : γ*(∑ i, d i*(g i-c)^2) ≤ E) :
+    s*γ*(∑ i, d i*g i^2) ≤ b*(t+u)^2*E := by sorry
+
 end PendantChallenge
