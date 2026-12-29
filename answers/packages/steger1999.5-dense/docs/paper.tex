@@ -1473,6 +1473,74 @@ Using $\sum_{t\le q} f(z_t)=O(qx)$ and \eqref{eq:deficit} gives
  \ge 2q\log 2-\left(\tfrac12+\frac{W_I}{4q}\right)\log q-O(1).
 \end{equation}
 
+\subsection*{A weighted count on the clique}
+The simplicity criterion of Janson \cite[Theorem~1.1]{J}
+gives a positive lower bound on the probability of a simple
+pairing when $\sum_v j_v^2=O(q)$. Here we need a weight as well,
+and later we allow a growing average degree. A switching of the type
+illustrated by McKay \cite[Fig.~2]{McK} handles both tasks.
+
+\begin{lemma}\label{lem:weighted}
+Fix nonnegative integer degrees $j_v$ summing to $2q$. Put
+\[
+ D_*=\max_v j_v,\qquad M=2q-2D_*(D_*+1),\qquad
+ A_*=\sum_v(j_v^2+j_v^3).
+\]
+If $M>0$, then for $\eta\ge0$ the sum over all simple realizations
+of these degrees satisfies
+\[
+ \sum_I\frac{\exp(-\eta W_I)}{\prod_v j_v!}
+ \ \ge\
+ \frac{(2q-1)!!}{\prod_v(j_v!)^2}
+ \exp\left(-\frac{A_*}{2M}-\eta\,\frac{(\sum_v j_v^2)^2}{2M}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Permute the $2q$ distinct points into slots equipped with a fixed
+pairing $x\mapsto p(x)$. Let $T$ be the set of distinct non-loop
+edges so obtained, and let $C_k$ count the permutations with
+$q-|T|=k$. Call a slot bad if its pair is a loop or its edge occurs
+more than once. There are at least $2k$ such slots.
+
+For a given $x$, exchange the points in $x$ and $y$ if the
+vertex at $y$ lies outside the closed $T$-neighbourhood of the
+vertex at $p(x)$ and that at $p(y)$ lies outside the corresponding
+neighbourhood of the vertex at $x$. At least $M$ choices of $y$
+satisfy this rule. The two old pairs use disjoint vertex sets,
+and the new edges lie outside $T$. They coincide only if the old
+pairs were both loops.
+
+When $x$ is bad, the first old pair accounts for no loss of
+support, since any duplicate survives. Thus $k$ decreases by one
+or two. In the image the vertices at $y$ and $p(x)$ are equal
+or adjacent. For each image the number of possible ordered
+reverse choices $x,y$ is at most
+\[
+ \sum_v j_v^2 + 2\sum_{uv\in T_{\rm image}} j_u j_v
+ \le A_* ,
+\]
+as the support degrees are at most $j_v$.
+The image and $x,y$ determine the original permutation.
+Put $P(t)=\sum C_k t^k$. For $0<t\le1$, weight each exchange
+from a bad slot by $t^{k-1}$. Its image with defect $k'$ has
+$t^{k'}\ge t^{k-1}$. Counting in both directions gives
+$2MP'(t)\le A_*P(t)$. Consequently $P(t)\exp(-tA_*/(2M))$
+is nonincreasing on $[0,1]$ and
+$C_0\ge\exp(-A_*/(2M))(2q)!$.
+
+For a simple pairing every exchange under the same rule
+preserves simplicity. Put $w_x=j_v$ if the point at $x$ is at $v$.
+Sum $w_x w_{p(x)}$ over all simple permutations, all slots $x$
+and allowed destinations $y$. The result is at least
+$2M\sum_{\rm simple}W_T$. In the image the summand is
+$w_y w_{p(x)}$. Dropping the destination restriction gives at
+most $C_0(\sum_v j_v^2)^2$. Thus the average of $W_T$ over
+simple permutations is at most $(\sum_v j_v^2)^2/(2M)$.
+Each simple realization occurs $q!2^q\prod_v j_v!$ times.
+Jensen's inequality proves the claim.
+\end{proof}
+
 \subsection*{A bound at logarithmic distance from the threshold}
 For every fixed $z>0$ put $\theta=\mu(z)$.
 With $c=d/\sqrt n$ in a compact positive interval, we prove
@@ -1490,31 +1558,17 @@ hold with high probability by Chebyshev's inequality and
 the probability of even sum tends to $1/2$, by taking the
 expectation of $(-1)^{\sum j_v}$.
 
-Given any such assignment, a uniform pairing of the $2q$ points
-is simple with probability bounded below uniformly by a
-positive constant by \cite[Theorem 1.1]{J}, since
-$\sum j_v^2=O(q)$. Assign weight $w_i=j_v$ to each point $i$
-at $v$. The sum of $w_i w_j$ over matched pairs has mean
+For every such assignment $\sum_v j_v^3=O(q)$.
+Thus in Lemma~\ref{lem:weighted} we have $D_*=O(q^{1/3})$,
+$M=2q(1-O(q^{-1/3}))$ and $A_*=O(q)$. In particular
 \[
- \frac{(\sum_i w_i)^2-\sum_i w_i^2}{2(2q-1)}
- = q\left(\frac{z^2}{\theta^2}+O(d^{-1/4})\right)
+ \frac{(\sum_v j_v^2)^2}{2M}
+ =q\left(\frac{z^2}{\theta^2}+O(d^{-1/4})\right).
 \]
-and variance $O(q)$. Indeed $\sum_i w_i^2=\sum_v j_v^3=O(q)$.
-The diagonal terms in the variance sum are at most
-$(\sum_i w_i^2)^2/(2q-1)$, pairs with one common point have
-nonpositive covariance and disjoint pairs have covariance
-$O(q^{-3})$ for their matching indicators.
-Chebyshev's inequality therefore allows us to require simplicity
-and $W_I/q\le z^2/\theta^2+O(d^{-1/4})$ simultaneously with
-probability bounded below.
-
-Each simple realization accounts for $\prod_v j_v!$ pairings.
-For each degree assignment the sum of $\prod_v(j_v!)^{-1}$
-over the retained graphs is therefore at least
-$c_2(2q-1)!!\prod_v (j_v!)^{-2}$ with $c_2>0$.
-Apply \eqref{eq:maximal} to the retained sets and use
-\eqref{eq:precision} uniformly in $e$. There are
-$m-\binom d2=m(1-O(1/d))$ choices of $e$.
+Use \eqref{eq:maximal} for all the corresponding realizations
+and \eqref{eq:precision} uniformly in $e$. Apply
+Lemma~\ref{lem:weighted} with $\eta=(\log q)/(4q)$.
+There are $m-\binom d2=m(1-O(1/d))$ choices of $e$.
 After dividing each contribution by the probability of its degree
 assignment, the resulting lower bound on $NA(G)$ per unit of
 assignment probability is
@@ -1570,8 +1624,9 @@ estimates give a lower bound $-O(q)$ with absolute implied
 constant, since $j^2/q\le1$, $q/m\le1/2$ and the deficit
 in \eqref{eq:deficit} is $o(q)$.
 
-By the simplicity lower bound following \eqref{eq:simplicity}, applied with parameters $d,j$,
-the weighted sum $\sum_I\prod_v(j_v!)^{-1}$ is
+For $j\le d/8$, Lemma~\ref{lem:weighted} with $\eta=0$
+has $M\ge q$ and $A_*/M=O(1+j^2)$. Together with the pairing
+upper bound it gives the weighted sum $\sum_I\prod_v(j_v!)^{-1}$ as
 \[
  (2q-1)!!\,(j!)^{-2d}\exp\{-O(1+j^2)\}.
 \]
@@ -1587,7 +1642,7 @@ for $A$. For $P$ use $s\to1$ in the bounded $d/\sqrt n$ range
 and \eqref{eq:large} for the larger degrees.
 
 If $d/n$ is bounded away from zero, take even $j\sim\alpha d^2/n$
-for a sufficiently small fixed $\alpha\in(0,1/2)$. The estimates
+for a sufficiently small fixed $\alpha\in(0,1/8)$. The estimates
 with $j^2\le q$ give
 \[
  \frac{\log(NA(G))}{q}\ge \log(1/\alpha)-O(1)
@@ -1658,14 +1713,28 @@ the centred moment \eqref{eq:raw}, Lemma~\ref{lem:quad} and
 the fixed-size transfer. The finite bounds in
 \texttt{RegularOrders.graphSmooth} and \texttt{RegularOrders.graphUpper}
 apply to every regular target. The latter uses the displacement
-estimate, secant comparison and terminal enumeration. The
-projects cover the variational characterization of $c_*$,
-the conditional means in \eqref{eq:conditional} and the
-fixed-size and maximal terminal set bounds in
-Section~\ref{sec:clique}. The parameter limits in the upper
-bounds and the extremal lower asymptotics are manuscript arguments.
+estimate, secant comparison and terminal enumeration, with $N_0$
+in place of $N$. The formal displacement bound permits an
+independent fraction $\tau$ of unavailable sites, which can be
+taken equal to $\gamma$. The bound \texttt{spill} rounds the
+allowed number of outside points up, costing $O(\log n)=o(q)$
+in the logarithm for $q>q_0$. Choices of logarithmic powers
+differ between the proofs. For example, the formal estimates
+take $\alpha=\delta=(\log(8\lambda))^{-5}$ and
+$\gamma=(\log(8\lambda))^{-2}$.
 
-\begin{thebibliography}{9}
+In the namespace \texttt{RegularOrders} the results
+\texttt{relativeUniform}, \texttt{rootExtremeUpper} and
+\texttt{growingExtremeUpper} give subcritical pointwise uniformity
+and both upper rates for $A$ and $P$, under the enumeration input
+above. The projects cover the variational characterization of
+$c_*$, the conditional means in \eqref{eq:conditional} and the
+fixed-size and maximal terminal set bounds in
+Section~\ref{sec:clique}. The theorem \texttt{EdgeOrders.weightedCount}
+proves Lemma~\ref{lem:weighted} by counting labelled point
+assignments. The extremal lower asymptotics are manuscript arguments.
+
+\begin{thebibliography}{99}
 \bibitem{BKS}
 M. Bayati, J. H. Kim and A. Saberi,
 \emph{A sequential algorithm for generating random graphs},
@@ -1697,6 +1766,10 @@ the degree sequence of a random graph},
 J. Eur. Math. Soc. \textbf{26} (2024), 1--40,
 \doi{10.4171/JEMS/1355}, \arx{1702.08373v3}.
 Page reference to the preprint.
+\bibitem{McK}
+B. D. McKay, \emph{Subgraphs of random graphs with specified degrees},
+Proc. Int. Congr. Math., Hyderabad, vol.~IV (2010), 2489--2501,
+\href{https://users.cecs.anu.edu.au/~bdm/papers/icm2010.pdf}{author's version}.
 \bibitem{NS}
 Network Science Open Questions,
 \href{https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/steger1999.5-dense/docs/paper.tex}{\emph{Asymptotic uniformity beyond the square-root scale}}
