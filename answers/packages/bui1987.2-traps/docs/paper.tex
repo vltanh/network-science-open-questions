@@ -1,0 +1,433 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\D}{\mathbin{\triangle}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bad}{\mathcal B}
+\title[Local minima and biased starts]{Local minima and biased starts in regular graph bisection}
+\subjclass[2020]{05C80, 05C85, 60C05}
+\keywords{Bisection, greedy algorithm, Kernighan--Lin, simulated annealing}
+\newcommand{\gain}{\operatorname{gain}}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\ee}{\mathrm e}
+\begin{document}
+\begin{abstract}
+On uniform regular graphs conditioned on small bisection width, a nonglobal local minimum under vertex exchanges occurs with probability bounded away from zero at every sufficiently large fixed degree, along even half sizes and fixed even widths. An expected count of strict local minima has limiting exponential rate about $0.19923$ per vertex as the degree grows. With high probability all nonglobal local minima have small overlap with the optimum. For greedy and Kernighan--Lin, an initial advantage $C d^{-2/3}$ in the fraction correctly labelled suffices for exact recovery from a uniform start at that overlap. The proof compares upper tails of the initial gains with their adaptive changes along a pass. The case of an unbiased start remains open.
+\end{abstract}
+\maketitle
+
+\section{Problem and statements}
+Bui, Chaudhuri, Leighton and Sipser~\cite[\S5, p.~189]{bui} ask whether local heuristics typically find the minimum bisection at large degrees and suggest that locally optimal bisections might be rare or unique. Consider a uniform simple labelled $d$-regular graph on $2n$ vertices conditional on minimum bisection width
+\[
+ b=o(n^{1-1/r}),\qquad r=\lceil d/2\rceil .
+\]
+Fix $d$ sufficiently large and let $n$ tend to infinity through nonempty classes. In particular $dn-b$ is even. With high probability the minimizing split $A,B$ is unique up to order. For any bisection choose its better orientation. Its \emph{advantage} is the fraction correctly labelled minus $1/2$. Each half then has $(1/2-\text{advantage})n$ errors. A local minimum permits no strictly improving exchange across the bisection.
+
+\begin{main}
+There are absolute constants $C,C_1,C_2$ with the following properties.
+\begin{enumerate}
+\item With high probability all nonglobal local minima have advantage at most $C_1/\sqrt d$. For every fixed even $b\ge0$ along even $n$, the probability of a nonglobal local minimum of advantage zero is bounded below by a positive constant depending on $d,b$.
+\item In this same even regime let $Z$ count unordered bisections which split both halves of some minimum bisection evenly and give each vertex strictly more neighbors on its own side. Then
+\[
+ \lim_{d\to\infty}\lim_{n\to\infty}\frac{\log\EE Z}{2n}
+ =\log(2\Phi(\lambda))-\lambda^2/2\simeq0.19923,
+ \qquad \lambda\Phi(\lambda)=\phi(\lambda),
+\]
+where $\Phi,\phi$ are the standard normal distribution function and density and $\lambda>0$. These are strict exchange minima. The lower estimate already counts graphs with a unique minimum bisection distinct from the counted cuts.
+\item Throughout the stated width range, take a uniform starting bisection at advantage $\alpha=C d^{-2/3}$ rounded up to an attainable value. With high probability both greedy and Kernighan--Lin find the optimum, for all tie choices. Consequently $\exp(O(nd^{-4/3}))$ independent uniform starts suffice with high probability, retaining the best answer.
+\item At advantage at least $C_2 d^{-1/4}$ every start works with high probability for those exchange rules. From any such start, single-vertex Metropolis annealing with the quadratic penalty and geometric cooling below also recovers the optimum with high probability if allowed to continue through a prescribed polynomial budget.
+\end{enumerate}
+\end{main}
+
+An expectation need not describe the count on typical graphs. The positive-probability switching result in the first assertion is separate. No assertion of failure from a random start follows from nonuniqueness.
+
+\subsection*{Algorithms}
+A vertex with $i$ cut edges has individual gain $2i-d$. A pair with gains $x,y$ and adjacency indicator $e$ has exchange gain $S(x,y,e)=x+y-2e$. A pass locks both endpoints of each exchange. Allow either a maximum-gain unlocked pair or independent maxima of the individual gains on the two sides. Greedy takes positive exchanges. Kernighan--Lin~\cite[\S2.2]{kl} runs to exhaustion and takes the best improving prefix, retaining the incumbent if there is none. Repeat passes to termination. The independent shortcut is discussed in~\cite[\S4]{bui} and used for both algorithms in~\cite[p.~50]{thesis}. The proof allows stopping greedy on a nonpositive shortcut pair or checking for any positive exchange before ending the pass. Bui et al. report trying three or five initial bisections. Annealing uses the single-vertex rule described in~\cite[\S3.3]{thesis} and~\cite[\S3.1]{johnson} with the parameters specified in Section~\ref{sec:anneal}.
+
+Jerrum and Sorkin~\cite[Theorem~6.1]{js} analyze a fixed-temperature exchange chain and Carson and Impagliazzo~\cite[Theorems~6.1 and 6.14]{ci} analyze randomized hill climbing under independent edge sampling. These models permit different degree fluctuations. Li and Sly~\cite[Theorem~1.2]{ls} study phase ordering under single-spin Glauber dynamics on random regular graphs. A constrained bisection pass selects extreme gains and excludes already moved vertices. Behrens et al.~\cite{assort} study regular assortative partitions by statistical physics and report the large-degree entropy value above. Here the rate is for a first moment, with the additional width conditioning. Anastos et al.~\cite[Theorem~1.4]{process} find bisections with few exceptional vertices in bounded-degree graphs. Exact local optimality under exchanges is a different condition.
+
+\section{Switching a minimum bisection}
+Start with a uniform simple $d$-regular graph on $n$ vertices, $n$ even. Choose its minimum bisection by a fixed lexicographic rule. The following finite facts concern this choice.
+\begin{lemma}\label{lem:parity}
+For integers $d,i,j,e$ with $e\le1$, if $S(2i-d,2j-d,e)\le0$ then $2i+2j-2d\le0$ or else $2i+2j-2d=2$ and $e=1$.
+\end{lemma}
+\begin{proof}
+The sum is even and at most $2e$.
+\end{proof}
+\begin{lemma}\label{lem:preserve}
+Let an index $i$ minimize an integer cost $c$, breaking ties by a least natural priority. If $c'(i)=c(i)-a$ and $c'(j)\ge c(j)-a$ for all $j$, then $i$ still minimizes with that tie rule.
+\end{lemma}
+\begin{proof}
+A strict comparison remains strict and a tie can only favor $i$ or persist.
+\end{proof}
+\begin{lemma}\label{lem:drop}
+Suppose $u+v=2$ and each integer $f(i)$ equals $u$ or is at most $u-2$. If $g\le f$ and $g(i)\le u-2$ wherever $f(i)=u$, then $g(i)+v\le0$ for every $i$.
+\end{lemma}
+\begin{proof}
+In either case $g(i)\le u-2$.
+\end{proof}
+\begin{lemma}\label{lem:combine}
+If $x\le u$, $y\le v$, $u+v\le0$ and $e\ge0$, then $S(x,y,e)\le0$.
+\end{lemma}
+\begin{proof}
+The sum is at most zero and the penalty is nonnegative.
+\end{proof}
+\begin{lemma}\label{lem:change}
+For four bits $a,b,c,d$ write $[a\ne b]$ for the indicator of disagreement. Then
+\[
+ [a\ne c]+[b\ne d]\ge [a\ne b]+[c\ne d]-2.
+\]
+\end{lemma}
+\begin{proof}
+The left side is nonnegative and the sum on the right before subtraction is at most two.
+\end{proof}
+
+Call the chosen minimum \emph{compatible} if its two maximum individual gains $u,v$ sum to at most zero. We claim compatibility has probability bounded below by a positive constant. The following graph estimates used here are proved in Section~\ref{sec:est}. With high probability every half-size cut has order at least $cdn$ for an absolute $c>0$, and every set of size $s\le n/2$ has boundary at least $cds$.
+
+If the minimum is incompatible, orient so $u\ge v$. By Lemma~\ref{lem:parity} we have $u+v=2$ and every maximizer $x$ on the first side is adjacent to every maximizer on the other. Both sets have size at most $d$. Keep a fixed maximizer $y$ on the other side. For each first-side maximizer $x$, choose a crossing edge $xz$ with $z\ne y$, possible since $u\ge1$. Fix these choices before switching. In turn switch $xz$ with a crossing edge $ab$, where $a$ lies on the first side, to $xa,zb$. Choose all donor edges away from the fixed vertices and earlier changes, forbidding also adjacency that would create an existing edge. Only $O_d(1)$ choices are lost at a step. The $z$'s need not be distinct. Each switch preserves simplicity and degree and lowers the chosen cut by two. By Lemmas~\ref{lem:change} and~\ref{lem:preserve} it remains the lexicographic minimum. Individual gains never increase, the first-side maxima drop by two and $y$ keeps gain $v$. Compatibility follows by Lemma~\ref{lem:drop}.
+
+With $k\le d$ first-side maximizers this construction has at least $(c_d n)^k$ histories per typical incompatible input. In a final graph recover its lexicographic minimum, allowing both orientations. Guess $y$ among the at most $d$ second-side maximizers, since that maximum stayed at $v$ and no gain increased. All the $x$'s are still neighbors of $y$. Guess their order and the new neighbors $a$ at bounded cost. Only the edges $zb$ need global guesses, at most $O_d(n^k)$ possibilities. This bounds inverse histories even if some maximizers disappeared. Summing the count comparison over the bounded choices of $k$ proves the claim.
+
+Take independent such graphs on $A,B$. With probability bounded below they have compatible minima of the same ordered type $(u,v)$, by summing squares over finitely many types. Align the sides of higher maximum. The resulting bisection of their union splits both halves evenly, and is a local minimum by Lemma~\ref{lem:combine}. Its cost is linear. The next section gives the counting transfer to the conditioned law including fixed positive even widths.
+
+\section{Pairings, gains and the central band}\label{sec:est}
+Choose a uniform ordered equipartition of the $2n$ vertices. Give each vertex $d$ labelled ports. In each half choose $b$ ports uniformly as marks, match these across the split by a uniform bijection, and pair all others independently within each half. Conditional on simplicity every graph with a distinguished ordered split of cost $b$ has $(d!)^{2n}$ port realizations.
+
+\subsection*{Pairing estimates}
+Simplicity has probability bounded below. Indeed crossing repetitions have expectation $O_d(b^2/n^2)=o(1)$, and after any marks the internal degrees equal $d$ at all but $o(n)$ vertices. In a uniform pairing with fixed bounded degrees and linearly many ports, loop and double-edge patterns have bounded means. For joint factorial moments of any fixed orders the disjoint patterns give products of means up to $o(1)$ by exposing specified pairs; compatible distinct patterns with a shared vertex contribute $o(1)$, since their union contains a component with more edges than vertices. Precisely, patterns on $v$ vertices with $e$ pairs cost $O(n^{v-e})$ including choices. Thus by truncated inclusion-exclusion along any subsequence with convergent means, simplicity tends to the exponential of minus their sum. The same argument for bipartite port matchings uses only double edges.
+
+We need a tail inequality that allows small sets of ports. In a uniform pairing let $X$ be the sum over its pairs of predetermined nonnegative weights at most two. Write $\mu=\EE X$. Then for an absolute $c>0$,
+\begin{equation}\label{eq:tail}
+ \PP(|X-\mu|\ge t)\le2\exp(-ct^2/(\mu+t))\qquad(t>0).
+\end{equation}
+If $\mu>0$ select a possible unordered pair in proportion to weight. Force it by pairing its former partners together if necessary. This yields the conditional uniform pairing given the selected pair by symmetry. The new sum $X^*$ has $|X^*-X|\le4$ and $\EE[X f(X)]=\mu\EE f(X^*)$. For the moment generating function $M$, $M'/M\le\mu e^{4s}$ at $s\ge0$ and $M'/M\ge\mu e^{4s}$ at $s\le0$. Integrating yields $\log M(s)-s\mu\le C\mu s^2$ for $|s|\le1/4$. Take either sign with magnitude a sufficiently small multiple of $t/(\mu+t)$. The case $\mu=0$ is immediate.
+
+For a set of $u$ vertices in one true half, its internal boundary has conditional mean $du(1-u/n)+O_d(b+1)$ by counting ports. Apply \eqref{eq:tail} and sum over $2^n$ sets. With high probability every such boundary differs from $du(1-u/n)$ by at most $C_0\sqrt d\,n$ with $C_0$ absolute. Also, for some absolute $\eta>0$ every $u\le\eta n$ spans at most $du/16$ edges. Exposing partners successively from that set gives per-step internal hit probability at most $4u/n$. Sum
+\[
+ \binom nu 2^{du}(4u/n)^{du/16}
+\]
+over $u$, first up to $\sqrt n$ and then to $\eta n$, taking $\eta$ sufficiently small and $d$ sufficiently large. In particular without marks, small sets have boundary at least $7du/8$, and on $[\eta n,n/2]$ the uniform estimate gives boundary at least $du/3$ for large enough $d$. These prove the estimates used in Section~2.
+
+We will also use expansion on $N$ vertices with fixed degrees between $d/2$ and $d$ and uniformly paired ports. The same small-set proof works with $8u/N$. For $\eta N\le u\le N/2$ the expected boundary is the product of the two port volumes divided by total volume minus one, hence at least $du/8$. The same tail argument gives boundary at least $du/16$ on every set of size $u\le N/2$ with high probability.
+
+\subsection*{Marks and individual gains}
+With high probability no internal closed radius-one ball has $r$ marks, counting ports. Otherwise some connected set of $u\le d+1$ vertices has that many. A fixed such set receives the marks with probability $O_d((b/n)^r)$ and, conditional on any marks, connectivity costs $O_d(n^{1-u})$ by exposing spanning trees. Summing gives $O_d(n(b/n)^r)=o(1)$.
+
+\begin{lemma}\label{lem:sparse}
+For integers $u>0$, $d\ge32$, $16e\le du$, $4t\le du$, we have $du-4e-2t>3u$.
+\end{lemma}
+\begin{proof}
+The left side is at least $du/4$.
+\end{proof}
+
+Set $L=(1/2-C_1/\sqrt d)n$ with $C_1$ a sufficiently large absolute constant. For any assignment let $U$ be the erroneous vertices of a true half, $u=|U|$, with $e$ internal edges and $t$ marks. For $v\in U$ its individual gain is at least $d-2\deg_U(v)-2t_v$ where $t_v$ is its mark count. The gains sum to at least $du-4e-2t$. When $\eta n\le u\le L$, this is twice the internal boundary minus $du$, hence exceeds $3u$ by the uniform deviation estimate for large $C_1$. For $u\le\eta n$ consider the induced components individually. On any nonsingleton component, summing the radius-one mark bound counts each mark at least twice. Thus $2t\le(r-1)u$ there, giving $4t\le du$ and the assertion by Lemma~\ref{lem:sparse}. An isolated error has gain at least $d-2(r-1)>0$.
+
+Consequently any nonempty wrong set of size at most $L$ supplies a positive gain. For a balanced assignment with equal such error counts the two maxima give an improving swap, even with the independent shortcut. The only concern is that both maxima are one and the selected vertices adjacent. This requires odd $d$, and all wrong vertices are then isolated in their own true half with exactly $r-1$ marks. A correct vertex cannot have positive gain, since the sum of its own marks and its erroneous internal neighbor count is at most $r-1$ by the radius-one bound. Here each such erroneous neighbor has at least one mark. Two adjacent errors across the true split would still cut their common edge, giving an extra two in the gain bound. Thus the concern cannot occur.
+
+\begin{lemma}\label{lem:choice}
+If $x\le a$, $y\le b$, $e\le1$, $f\ge0$ and $S(a,b,e)\le S(x,y,f)$ then $x\ge a-2$ and $y\ge b-2$.
+\end{lemma}
+\begin{proof}
+The nonnegative deficits sum to at most $2(e-f)$.
+\end{proof}
+
+\begin{lemma}\label{lem:barrier}
+For $n>0$ and real $d,x,y$,
+\[
+ d(x(1-x/n)+y(1-y/n))
+ =dn/2-d(n-x-y)^2/(2n)-d(x-y)^2/(2n).
+\]
+\end{lemma}
+\begin{proof}
+Expand the squares.
+\end{proof}
+
+With errors $x,y$ in the true halves write $a=|x-y|$ and
+$\rho=(n-x-y)/(2n)$, allowing either orientation. For energy
+$H=\cut+(2/5)a^2$, the uniform estimates and Lemma~\ref{lem:barrier} give
+\begin{equation}\label{eq:energy}
+ |H-(dn/2-2dn\rho^2+(2/5-d/(2n))a^2)|\le C_3\sqrt d\,n
+\end{equation}
+for an absolute $C_3$. Thus every balanced state in the central band $|\rho|\le C_1/\sqrt d$ has linear cost strictly above $b$. Together with the positive swap argument, this proves unique optimality of the planted split and the central band assertion. A balanced start at advantage $C_2 d^{-1/4}$ or larger has cost below every central state by at least $c'\sqrt d\,n$ for a suitable $C_2$. Hence every improving sequence of completed passes from there ends at the optimum. For Kernighan--Lin a positive first swap suffices for improvement. Both rules terminate after at most $dn$ strict pass improvements.
+
+\subsection*{Transfer and fixed-width extension}
+A graph with a unique minimizing split of width $b$ has precisely two ordered witnesses. Every graph of minimum width $b$ has at least two. The simple pairings failing the preceding high probability estimates are negligible compared with the good ones. Counting ordered witnesses therefore transfers the conclusions to uniform graphs conditioned on width, also for experiments conditional on the unique split.
+
+For fixed even $b$ and even $n$ start with the two simple unmarked graphs of Section~2. In each choose $b/2$ disjoint edges internal to the first label of its compatible minimum. There are linearly many such edges since a random bisection has expected cost $dn^2/(4(n-1))$ and regularity gives equal internal counts in its labels. Delete the chosen edges and pair their freed ports across the true halves. The $b$ resulting edges have distinct endpoints within each half. The spurious bisection's individual gains are unchanged because all affected edges stay internal to its first label. It remains locally optimal. Expansion in each true half loses at most $u$ at a set of size $u$, and its marks cost at most another $u$. Thus the planted split is uniquely optimal by exchanging minorities, and for positive $b$ the graph is connected.
+
+This construction has probability bounded below in the marked pairing count. Indeed, per ordered true split use the unmarked pairing measure, keeping only simple connected compatible halves of matching type with the expansion estimates. Each retained input has $\Omega_{d,b}(n^b)$ choices, with inverse multiplicity bounded in terms of $b$ since only the freed ports need to be paired back. For $M(D)=(D-1)!!$, the ratio of the full marked pairing count to the unmarked one is
+\[
+ \binom{dn}b^2 b!\,\frac{M(dn-b)^2}{M(dn)^2}
+ =\Theta_{d,b}(n^b).
+\]
+The two-witness count completes the first assertion.
+
+\section{An expected count of strict minima}
+For fixed even $b$ and even $n$, set $P_d(j)=2^{-d}\binom dj$ and let $Q$ range over probability distributions on integers $0\le j<d/2$. Put $p=\sum_j jQ(j)/d$. With $\mathcal H$ binary entropy and $D$ relative entropy, both in nats, define
+\[
+ F_d(Q)=\log2-D(Q\Vert P_d)+\frac d2(\log2-\mathcal H(p)).
+\]
+We claim
+\begin{equation}\label{eq:type}
+ \lim_{n\to\infty}\frac{\log\EE Z}{2n}=\max_Q F_d(Q).
+\end{equation}
+
+First take one unmarked true half on $n$ vertices. Fix a bisection of it and prescribe on each side the empirical distribution $Q_1,Q_2$ of the numbers $j$ of opposite-label neighbors, counting ports. The means must agree, say $dp$. Choosing the vertex types and their crossing ports contributes the product over $i=1,2$ of
+\[
+ \binom{n/2}{(nQ_i(j)/2)_j}\prod_j\binom dj^{nQ_i(j)/2}.
+\]
+The pairing fraction is
+\[
+ \frac{(pD_0)!\,M((1-p)D_0)^2}{M(2D_0)},\qquad D_0=dn/2,
+\]
+with infeasible terms zero and $M(0)=1$. Stirling's formula gives the logarithmic rate per vertex $-(d/2)(\log 2+\mathcal H(p))$ for this fraction. Including the bisection choices and port factors gives $(F_d(Q_1)+F_d(Q_2))/2+o(1)$. There are polynomially many types for fixed $d$. The two halves contribute independent factors. Any marked pairing can be closed to an unmarked pairing by pairing its freed ports back within the halves. At most $2b$ vertices then violate the strict condition. Allowing these exceptions changes the upper rate by $o(1)$, by compactness of the full type simplex and continuity of entropy. The number of ways to reopen is polynomial. Since every counted graph and cut has an ordered witness and the denominator of simple graphs of width $b$ is comparable to the pairing count after dividing by port permutations and orientations, this gives the upper bound.
+
+For a lower bound approximate a maximizing distribution by a full-support one. Use identical empirical types on both sides of each half, rounded with $(1-p)D_0$ even by moving at most one vertex per side between neighboring types after integer rounding. The internal graphs of the four label classes have minimum prescribed degree at least $d/2$ and random pairings. By the estimates in Section~\ref{sec:est} each has expansion at least $d/16$ times minority size with high probability. The bipartite edges between labels in each true half have linear total since $p>0$. Simplicity costs only a bounded factor. Thus each true half is connected. Reopen $b/2$ disjoint internal edges in the first label of each half and join across as before. Individual gains remain strictly negative. For uniqueness, a minority subset in one true half of size $u\le n/4$ has boundary at least $(d/16-1)u$ after deletion by adding the label bounds. A subset of size between $n/4$ and $n/2$ has linear boundary. Indeed a sequence violating this would split each label by only $o(n)$ vertices from empty or full, hence coincide with one label up to $o(n)$, which leaves a linear number of its opposite-label edges across the subset boundary. This proves uniqueness by the minority exchange argument. The counted cuts have linear cost and remain distinct from the planted optimum. Multiplicity in counting each graph with such a cut is bounded by the port permutation and orientation factors and a constant depending on $b$ for the inverse construction. Letting the type approximation error tend to zero proves \eqref{eq:type}.
+
+For the large-degree limit put $X=(d-2j)/\sqrt d$, $z=\EE_Q X$. Comparing to the binomial law of parameter $p$ gives
+\[
+ D(Q\Vert P_d)\ge d(\log2-\mathcal H(p))\ge z^2/2
+\]
+by nonnegativity of relative entropy and the second derivative of binary entropy. Thus $F_d\le\log2-z^2/4$. Maximizers have bounded $z$ since conditioning $P_d$ on $X>0$ gives a bounded lower estimate. On bounded $z$, $d(\log2-\mathcal H(p))/2=z^2/4+o(1)$ uniformly.
+
+Write $Z_d(t)=\EE_{P_d}[\exp(tX)\mathbf1_{X>0}]$. Uniformly for bounded $t$ this tends to $e^{t^2/2}\Phi(t)$, also with first derivatives. This follows by the central limit theorem and uniform exponential integrability from $\cosh(t/\sqrt d)^d\le e^{t^2/2}$. Comparing to this tilted distribution gives $D(Q\Vert P_d)\ge tz-\log Z_d(t)$. Take $t=z/2$ to get
+\[
+ F_d(Q)\le\log(2\Phi(t))-t^2/2+o(1).
+\]
+The right-hand main term on $[0,\infty)$ is maximized at the unique $\lambda$ in the statement by differentiation. Taking the tilted distribution with $t=\lambda$ realizes equality in the entropy comparison and has $z\to\lambda+\phi(\lambda)/\Phi(\lambda)=2\lambda$. This proves the stated rate.
+
+\section{Amplification in a locked exchange pass}
+Fix a sufficiently large absolute $C$ and use $\alpha=C d^{-2/3}$ rounded up as in the statement. All large-$d$ comparisons below hold for every sufficiently large fixed $d$ and then all sufficiently large $n$. Define
+\[
+ K=d^{-1/20},\qquad \epsilon=\alpha\sqrt{d\log d}/1000,\qquad
+ k_0=\lceil\alpha n/8\rceil,\quad k_*=\lfloor Kn\rfloor .
+\]
+The starting bisection is uniform given its oriented overlap with the distinguished split. The two initial sides have the same number of errors. On a side let a true candidate mean an initially erroneous vertex and a false candidate an initially correct vertex. Let $g_0$ denote the initial individual gain. For $k_0\le k\le k_*$ put $z_k=\lfloor\epsilon k\rfloor$.
+
+\subsection*{Initial tails}
+With high probability there are real thresholds $h_k\ge 2d\alpha$ such that, on either initial side, the sets
+\[
+ \begin{aligned}
+ G_k&=\{\text{true candidates with } g_0\ge h_k\},\\
+ B_k&=\{\text{false candidates with } g_0\ge h_k-3d\alpha\}
+ \end{aligned}
+\]
+satisfy
+\begin{equation}\label{eq:gap}
+ 2|G_k|>k+10z_k,\qquad 2|B_k|<k-10z_k .
+\end{equation}
+There are also more than $3k_*/2$ true candidates per side of gain at least $2d\alpha$.
+
+To prove this, work before conditioning on simplicity, fixing the starting labels and true halves. Within each type the empirical initial gains converge in probability to the law of $2J-d$, with $J$ binomial of parameters $d,1/2+\alpha$ for true candidates and $d,1/2-\alpha$ for false ones, using the limiting rounded parameter. Exclude the $o(n)$ marked vertices. Exposure at two unmarked vertices of a given type gives independent binomial limits since degrees are fixed and the port proportions differ from the indicated values by $o(1)$. Use the second moment for each of the finitely many values. Thus errors are $o_{\PP}(1)$ in empirical proportions simultaneously over all thresholds.
+
+Write $\bar\Phi=1-\Phi$. For $w=k/n$ choose $z$ by $\bar\Phi(z)=(1+40\epsilon)w$ and set $h_k=2d\alpha+\sqrt d\,z$. Uniformly for our $w$, $.2\sqrt{\log d}\le z\le2\sqrt{\log d}$ for large $d$ by Gaussian tail bounds. For the true candidates the tail probability is $(1+o(\epsilon))\bar\Phi(z)$. For the false ones at the lower threshold it is $(1+o(\epsilon))\bar\Phi(z+\alpha\sqrt d)$. To justify the relative errors, Stirling's formula for $J$ with parameter $p=1/2\pm\alpha$ gives at $u=2(J-dp)/\sqrt d$ in $|u|\le5\sqrt{\log d}$ the mass
+\[
+ \frac{2}{\sqrt d}\phi(u)
+ \left[1+O\!\left(\frac{1+|u|^3}{\sqrt d}
+                    +\alpha^2(1+u^2)\right)\right].
+\]
+This follows by expanding the binomial entropy at $p$, with quadratic exponent $-u^2/(8p(1-p))$ and bounded third derivative near $1/2$. The relative mesh error is $O((1+z)/\sqrt d)$ by monotonicity and the normal tail ratio. The omitted upper tail is $O(d^{-12})$ by the binomial exponential bound. These errors suffice since $w\ge\alpha/8$. Translating the Gaussian integral gives
+$\bar\Phi(z+\alpha\sqrt d)\le e^{-z\alpha\sqrt d}\bar\Phi(z)$ with exponent at most $-200\epsilon$. Multiply by the respective type fractions $1/2-\alpha$ and $1/2+\alpha$ to obtain \eqref{eq:gap}. The last assertion follows from the binomial central limit theorem.
+
+\subsection*{Uniform control of gain changes}
+At prefix length $j$ let $p_j,q_j$ be the true candidates moved from the respective initial sides. Put $s_j=p_j+q_j-j$. The number corrected minus the number spoiled in each true half equals $s_j$, and the oriented advantage is $\alpha+s_j/n$. In one true half let $P_j$ consist of the corrected vertices and $Q_j$ of the spoiled vertices. Both grow during a pass, by at most two per exchange altogether. For a vertex $v$ of that half put
+\[
+ D_j(v)=\deg(v,P_j)-\deg(v,Q_j),\qquad A_j=\alpha+\epsilon j/n,
+\]
+counting edges to the given sets. For an unlocked unmarked vertex its gain is $g_0(v)+2D_j(v)$ if true and $g_0(v)-2D_j(v)$ if false.
+
+\begin{lemma}\label{lem:scale}
+For real $a,e$ and $r'>0$, $4ae\le(a+er')^2/r'$.
+\end{lemma}
+\begin{proof}
+Use $(a-er')^2\ge0$.
+\end{proof}
+
+With high probability the following holds for every history of disjoint exchanges and every prefix $k_0\le k\le k_*$. Call a vertex exceptional at time $j$ if it is marked or
+\begin{equation}\label{eq:error}
+ |D_j(v)-ds_j/n|>d A_j/16 .
+\end{equation}
+Among vertices selected at steps $j+1$ for $0\le j<k$, at most $z_k$ are exceptional at their respective selection times. Also at each common time $0\le j\le k$, at most $z_k$ vertices are exceptional. Both assertions include both halves.
+
+We prove the stronger bound for vertices exceptional at \emph{any} time in the prefix. Split the times into $[0,k_0]$ and successive intervals $(m,2m]$, $m=k_0,2k_0,\ldots$, clipping the last interval at $k_*$. For the first interval use $m=k_0$. Write $r'=m/n$ and $A=\alpha+\epsilon r'$. Throughout an interval $A_j\ge A/2$, and $r'\ge\alpha/8$, $A\le9r'$. We show that for each half and either growing set $W_j=P_j,Q_j$, fewer than
+\[
+ l=\left\lceil\epsilon m/1000\right\rceil
+\]
+vertices have
+\begin{equation}\label{eq:degree}
+ \left|\deg(v,W_j)-d|W_j|/n\right|> d A/64
+\end{equation}
+at any time of the interval. In this assertion a marked vertex may simply be omitted. These estimates imply the claim by summing the geometric sizes $m$ up to the last interval meeting the prefix, whose total is at most $3k$ for $k\ge k_0$. The $2b=o(n)$ marked endpoints and fixed-$d$ rounding errors are absorbed by $z_k$.
+
+For the estimate, a violation at $l$ vertices yields $l'=\lceil l/2\rceil$ distinct vertices with deviations of the same sign, each at a possibly different time. Round the observation times up for upward deviations and down for downward deviations, using a grid from time zero of spacing $\lfloor An/4096\rfloor$ and including the terminal time of the history considered. The sets are nested. Their cardinalities change by at most twice the spacing, so the signed deviations at the new times exceed $dA/128$ in the same direction. For fixed rounded data form the sum
+\[
+ X=\sum_{v\in U}\deg(v,W_{j_v})
+\]
+over these $l'$ witnesses. Conditional on fixed marks, the internal pairing weights are $0,1,2$ according to the number of directed incidences counted. The conditional mean differs from $\sum_{v\in U} d|W_{j_v}|/n$ by $O_d(b+1)$, since each unmarked vertex has $d$ ports and the omissions from each target are at most $b$. Self-pair incidences, if present, may be counted by port. Thus $\mu=O(dl'r')$ and a signed failure requires $|X-\mu|\ge dl'A/256$ for all sufficiently large $n$. Equation~\eqref{eq:tail} bounds its probability by
+\[
+ 2\exp(-c d l' A^2/r')
+\]
+with an absolute $c>0$.
+
+For clarity, this union bound need not count orderings of all the moves. A growing family on the rounded grid is determined by its last set, of size at most $4m$, and the first grid membership of each of its vertices. There are $O(1+r'/A)$ grid points, polynomial in $d$ since $A\ge\alpha$. Choose the witnesses and their grid times as well. Using $\binom ns\le(\ee n/s)^s$, $m/n\ge\alpha/8$ and $l'\le m$ gives at most $\exp(C_4 m\log d)$ possibilities for an absolute $C_4$ for large $d$. The terminal time contributes at most $n+1$. By Lemma~\ref{lem:scale},
+\[
+ \frac{d\epsilon A^2}{r'}\ge4d\alpha\epsilon^2
+ =4d^2\alpha^3\log d/10^6 .
+\]
+Taking $C$ sufficiently large makes the exponent dominate the enumeration since $l'\ge\epsilon m/2000$. The number of time intervals is bounded for fixed $d$. This proves the assertions, allowing fully adaptive ties and choices.
+
+\subsection*{A prefix with growing advantage}
+\begin{lemma}\label{lem:margin}
+Let $t,d\ge0$ and $s\ge-a/2+t$. If both $u,v$ are at least $d(s-(a+t)/16)$ then $2(u+v)\ge-9da/4$.
+\end{lemma}
+\begin{proof}
+Substitution gives the lower bound $-9da/4+15dt/4$.
+\end{proof}
+\begin{lemma}\label{lem:dominate}
+If $da\ge8$, $2(u+v)\ge-9da/4$ and $x+2u-2\le y-2v$, then $y\ge x-3da$.
+\end{lemma}
+\begin{proof}
+Use $y\ge x-9da/4-2$.
+\end{proof}
+
+\begin{theorem}\label{thm:surplus}
+On a finite ground set take $T,G,B,E$ with $|T|=k$, and nonnegative integers $p,z$. Suppose
+\[
+ k+10z<2|G|,\quad 2|B|+10z<k,\quad |E|\le z,\quad |G\cap T|\le p.
+\]
+If $|G\setminus T|>z$ implies $k\le p+|B\cup E|$, then $k+2z<2p$.
+\end{theorem}
+\begin{proof}
+For $|G\setminus T|\le z$ use $p\ge |G|-z$. Otherwise use $p\ge k-|B|-z$.
+\end{proof}
+
+\begin{lemma}\label{lem:amplify}
+If $k+2z<2p$ and $k+2z<2q$, then $p+q-k>2z$.
+\end{lemma}
+\begin{proof}
+Add the inequalities.
+\end{proof}
+
+We claim the pass reaches $k_*$ and for every $0\le j\le k_*$,
+\begin{equation}\label{eq:invariant}
+ s_j/n\ge-\alpha/2+\epsilon j/n.
+\end{equation}
+For $j<k_0$ the bound follows just from $s_j\ge-j$. Whenever the bound holds through $j<k_*$, there is a nonexceptional unlocked true candidate of initial gain at least $2d\alpha$ on each side, using the large supply, at most $k_*$ locks per side and the common-time exception bound. For a shorter history the same concentration proof applies with the terminal time clipped, or extend by arbitrary disjoint exchanges. Its current gain is at least
+\[
+ 2d\alpha+2d(-\alpha/2+\epsilon j/n-A_j/16)
+ \ge 7d\alpha/8>2 .
+\]
+Thus either rule makes a strictly positive exchange and each endpoint chosen is within two of its side maximum by Lemma~\ref{lem:choice}.
+
+Suppose the invariant holds up to but excluding $k$, where $k_0\le k\le k_*$. On either initial side let $T$ be its first $k$ selected vertices, $p$ the number of true ones, $G=G_k$, $B=B_k$, $z=z_k$, and $E$ the selected vertices exceptional at selection. If $|G\setminus T|>z$, at every one of these selections there is a nonexceptional true competitor in $G\setminus T$. A nonexceptional false selection must then have initial gain at least $h_k-3d\alpha$. Indeed use Lemmas~\ref{lem:margin} and~\ref{lem:dominate} with $a=\alpha$, $s=s_j/n$, $t=\epsilon j/n$, and $u,v$ the respective $D_j$ values in the two true halves. The current gains compare up to two. Thus $k\le p+|B\cup E|$. Apply Theorem~\ref{thm:surplus} and Lemma~\ref{lem:amplify} across the two sides to get $s_k>2z_k\ge\epsilon k$ for large $n$. This closes the induction.
+
+Finally $\epsilon k_*/n$ is of order $d^{-13/60}\sqrt{\log d}$, larger than $C_2 d^{-1/4}$ for all sufficiently large $d$. Equation~\eqref{eq:energy} places the cut at this prefix strictly below the central band. Greedy retains at least this improvement, as does the best-prefix rule. Further passes therefore reach the optimum. All estimates concern events with probability tending to one in the distinguished model and transfer by Section~\ref{sec:est}.
+
+The exact prescribed overlap has probability at least
+$\binom n{(1/2-\alpha)n}^2/\binom{2n}n=\exp(-O(n\alpha^2))$
+from a uniform bisection for fixed $d$ and large $n$, by Stirling's formula. For almost every graph the conditional success probability at that overlap is at least $1/2$ by averaging the failure bound. Independent trials give the asserted restart guarantee. This is exponential in $n$ at fixed $d$.
+
+\section{Annealing with a prescribed budget}\label{sec:anneal}
+Take uniform single-vertex proposals with energy
+\[
+ H(c,a)=c+\tfrac25a^2
+       =c+0.1\,(\text{difference of side sizes})^2
+\]
+for cut $c$ and absolute excess $a$ over $n$. Accept nonincreases and accept a positive increment $z$ with probability $\exp(-z/T)$. Following the parameters on pp.~27--28 of~\cite{thesis}, take initial temperature one, multiplier $.95$ and $16(2n)$ steps per epoch. Start from the prescribed biased bisection and run $n^2$ epochs. Return the terminal state with a greedy balancing step if necessary. The thesis uses a random partition that may be unbalanced and stops when cooling yields no improvement. Either acceptance convention on ties works here.
+
+\begin{lemma}\label{lem:inward}
+For integers $a>0$, $g>0$, $H(c-g,a-1)<H(c,a)$.
+\end{lemma}
+\begin{proof}
+The cut and the penalty both decrease.
+\end{proof}
+\begin{lemma}\label{lem:outward}
+For integer $g>0$, $H(c-g,1)<H(c,0)$.
+\end{lemma}
+\begin{proof}
+The cost increment is at most $-1+2/5$.
+\end{proof}
+\begin{lemma}\label{lem:trim}
+For integer $d\ge1$, $a\ge2d$ and $g\ge-d$, $H(c-g,a-1)<H(c,a)$.
+\end{lemma}
+\begin{proof}
+The cost increment is at most $d-(2/5)(4d-1)<0$.
+\end{proof}
+
+For a single update let $U$ denote the accepted positive energy increment, zero otherwise. Every positive increment is at least $1/5$. Conditional even on the proposal,
+\[
+ \EE e^{U/2}\le1+\exp(-1/(10T))
+\]
+since $T\le1$. The sum over epoch indices $i\ge0$ of $\exp(-.95^{-i}/10)$ converges. Iterating the conditional bounds gives $\EE\exp(\sum U/2)\le\exp(C_5 n)$ for an absolute $C_5$. With high probability the total uphill expenditure is therefore at most $(2C_5+2)n$. By choosing $C_2$ sufficiently large in \eqref{eq:energy}, no state of the run can enter $|\rho|\le C_1/\sqrt d$ from the prescribed initial advantage. In fact the same comparison excludes $|\rho|\le 2C_1/\sqrt d$ for sufficiently large fixed $d$. A single step cannot jump the band.
+
+After the first $n$ epochs a union bound excludes further uphill acceptances with high probability. The chain may move on ties. The argument only requires a strictly improving choice at every nonoptimal state.
+
+At $a\ge2d$ every inward move improves by Lemma~\ref{lem:trim}. Otherwise orient to the true split. The larger labelled side contains the larger number of errors, at most $(1/2-2C_1/\sqrt d)n+d\le L$ for large $n$. Unless at the optimum it has an error of positive gain by Section~\ref{sec:est}. Use Lemma~\ref{lem:inward} or Lemma~\ref{lem:outward}. Thus each step of the chain rejecting uphill moves, before hitting the optimum, has conditional probability at least $1/(2n)$ to decrease energy by at least $1/5$, even if ties move. The energy is $O_d(n)$ by the uphill bound. Take blocks of $\lceil 10n\log n\rceil$ steps with conditional probability at most $n^{-5}$ of missing both the optimum and any strict decrease. The remaining budget contains more than enough blocks for fixed $d$. Thus the optimum occurs in the final phase with high probability. At the optimum each vertex has at most $r-1$ crossing edges and strictly negative gain. Every move is uphill, so the terminal state is optimal and requires no balancing.
+
+\section{Open questions}
+The probability of a bad local optimum for fixed even widths is a lower bound on an existence event. Its basin under the actual search rules could still be negligible. The biased-start proof lacks a way to amplify the much smaller random fluctuation of an ordinary initial bisection. In particular, the cost of enumerating possible adaptive histories in Section~5 matters at that scale. A sharper estimate could exploit the distribution of the gain order under the actual tie rule. For the annealing experiment one would also need to rule out premature stopping. The exponential rate of the expected count in Section~4 does not settle the typical count.
+
+The numbered results isolate finite inequalities. Enumeration, concentration, selection along the pass, probability and the performance guarantees are manuscript arguments.
+
+\begin{thebibliography}{99}
+\bibitem{process}
+M.~Anastos, O.~Cooley, M.~Kang and M.~Kwan,
+\emph{Partitioning problems via random processes},
+\href{https://arxiv.org/abs/2307.06453v2}{arXiv:2307.06453v2}.
+
+\bibitem{assort}
+F.~Behrens, G.~Arpino, Y.~Kivva and L.~Zdeborov\'a,
+\emph{(Dis)assortative partitions on random regular graphs},
+J. Phys. A \textbf{55} (2022).
+\doi{10.1088/1751-8121/ac8b46}.
+
+\bibitem{thesis}
+T.~N. Bui, \emph{Graph bisection algorithms}, Ph.D. thesis, MIT, 1986.
+\href{https://hdl.handle.net/1721.1/7582}{MIT Libraries, 1721.1/7582}.
+
+\bibitem{bui}
+T.~N. Bui, S.~Chaudhuri, F.~T. Leighton and M.~Sipser,
+\emph{Graph bisection algorithms with good average case behavior},
+Combinatorica \textbf{7} (1987), 171--191.
+\doi{10.1007/BF02579448}.
+
+\bibitem{ci}
+T.~Carson and R.~Impagliazzo,
+\emph{Hill-climbing finds random planted bisections},
+\href{https://cseweb.ucsd.edu/~russell/hillclimb.ps}{author manuscript}, October 24, 2002.
+
+\bibitem{js}
+M.~Jerrum and G.~B. Sorkin,
+\emph{The Metropolis algorithm for graph bisection},
+Discrete Appl. Math. \textbf{82} (1998), 155--175.
+\doi{10.1016/S0166-218X(97)00133-9}.
+
+\bibitem{johnson}
+D.~S. Johnson, C.~R. Aragon, L.~A. McGeoch and C.~Schevon,
+\emph{Optimization by simulated annealing: an experimental evaluation, part I, graph partitioning},
+Oper. Res. \textbf{37} (1989), 865--892.
+\doi{10.1287/opre.37.6.865}.
+
+\bibitem{kl}
+B.~W. Kernighan and S.~Lin,
+\emph{An efficient heuristic procedure for partitioning graphs},
+Bell System Tech. J. \textbf{49} (1970), 291--307.
+\doi{10.1002/j.1538-7305.1970.tb01770.x}.
+
+\bibitem{ls}
+Z.~Li and A.~Sly,
+\emph{Improved rapid phase ordering for Ising and Potts dynamics on random regular graphs},
+\href{https://arxiv.org/abs/2610.27673v3}{arXiv:2610.27673v3}.
+\end{thebibliography}
+\end{document}
