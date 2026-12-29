@@ -1,0 +1,587 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\N}{\mathbb N}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Degree-greedy independent sets]{Degree-greedy independent sets at high degree}
+\subjclass[2020]{Primary 05C80, Secondary 05C69, 60C05}
+\keywords{Independent set, random regular graph, greedy algorithm, configuration
+model, differential equations, reflection}
+\date{}
+\begin{document}
+\begin{abstract}
+On a uniform random regular graph of degree $d$, the limiting density
+of the independent set obtained by repeatedly choosing a vertex of minimum
+residual degree is $(\log d+O(1))/d$. The same estimate holds for a sparse
+Erd\H{o}s--R\'enyi graph of mean degree $d$. In fact, a bounded error on the
+scale $n/d$ holds uniformly over rules that may use the residual degrees
+and the history of deletions to choose the next vertex. A characteristic
+of the degree generating function turns the choice of degrees into a
+positive integral. Evaluating it on opposite sides of the unit argument
+controls the time spent at atypical degrees. A reflected system gives
+uniqueness of the limiting trajectory for minimum degree.
+\end{abstract}
+\maketitle
+
+\section{The question and the observation rule}
+
+Choose a vertex, put it into an independent set, and delete it together
+with all its current neighbours. Repeat until the graph is empty. Call
+the chosen vertex the \emph{pivot}. Wormald \cite[\S 2.8.1, p.~259]{W}
+asks for the large degree behaviour of the constants from choosing
+uniformly among the vertices of minimum current degree. Write
+$\beta_1(d)$ for the limiting fraction selected by this rule on the
+uniform simple $d$-regular graph $G_{n,d}$. This specifies the constant by
+the full run, independently of numerical lower bounds from stopping an
+analysis partway through it.
+
+A rule can see all vertex labels and initial degrees. At each deletion
+it learns all edges incident with the deleted vertices, hence all
+remaining degrees. Its choice is measurable with respect to this history
+and auxiliary randomness independent of the graph. In particular, it must
+commit to the pivot before seeing its neighbours. It may remember the
+whole history, and need not give priority to low degrees. Write
+$A_n$ for its output size.
+
+\medskip
+\noindent\textbf{Main result.}
+\emph{Take $G_{n,d}$, with $dn$ even, or $G(n,d/n)$. For every fixed
+$d\ge1$ (integral in the regular case) and $\epsilon>0$,}
+\begin{equation}\label{eq:uniform}
+  \lim_{n\to\infty}\ \sup_{\rm rules}
+  \PP\left(\left|d A_n/n-\log d\right|>1301+\epsilon\right)=0 .
+\end{equation}
+\emph{For minimum degree, $A_n/n$ converges in probability to a
+deterministic constant in each model. In particular}
+\[
+  \abs{d\beta_1(d)-\log d}\le1301,\qquad
+  \beta_1(d)\sim\frac{\log d}{d}.
+\]
+All logarithms are natural. The supremum concerns the failure probability
+of an individual rule, which may depend on $n$. The estimates give
+neither a simultaneous assertion over rules on a single sample nor a
+joint limit with $d$ growing with $n$. The numerical constant is chosen
+for simplicity. It comes from bounding the entire contribution of a
+terminal interval by the number of vertices left at its start.
+
+\subsection*{Background}
+Wormald's differential equation analysis \cite{W95,W} gives numerical
+bounds at fixed degree. Hoppen \cite[\S 4.4]{H} explains how the
+size bias of discovered neighbours enters this calculation. Local
+deletion procedures and transfer to graphs of large girth are discussed
+in \cite[\S 8.2.1]{HW}. A procedure which looks inside a candidate's
+neighbourhood before choosing its pivot can have more information than
+is allowed here. The factor of independent labels bound on the regular
+tree \cite[Theorem 2.1]{RV} has the same leading coefficient. Its
+locality hypothesis is absent from \eqref{eq:uniform}.
+
+For general degree sequences, Jonckheere and S\'aenz
+\cite[Propositions 2.1 and 2.2]{JS} give an optimality criterion based
+on low degree selections. For the distinction between degree-greedy
+and approximations to its performance see \cite[\S\S 2.3 and 4.1]{BJLS}.
+Umar et al.\ \cite[\S 2.2 and Theorem 1]{UBJS} distinguish the dynamic
+choice from ordering by initial degree and give a limit theorem for the
+static order. Here the exposure calculation treats the pivot degree
+as a control. Only the uniqueness argument uses the priority rule.
+
+\section{An equation for every subsequential limit}
+
+\subsection*{Pairing and conditioning}
+Start with $d$ half-edges at every vertex and pair them uniformly. In
+the second model first fix $m$ with $2m/n\to d$, give $2m$ half-edges
+independent uniform vertex labels and pair uniformly. In each case,
+conditional on the degrees, the pairing is uniform. Simplicity has
+limiting probability $\exp((1-d^2)/4)$ in the regular case
+\cite[(3)]{W}. In the second case the pairs have independent uniform
+endpoints before conditioning, so the probability is
+\[
+  \prod_{\ell=0}^{m-1}(1-1/n-2\ell/n^2)
+      \longrightarrow \exp(-d/2-d^2/4).
+\]
+Conditional on simplicity the respective simple graphs are uniform
+given regularity or the number of edges. A rule can be extended
+arbitrarily on impossible histories while retaining its information
+restriction. In a multigraph delete the pivot and its distinct remaining
+neighbours. All estimates on the unconditioned pairing with error
+probability $o(1)$ pass to the simple graph. For $G(n,d/n)$ condition
+on the edge count, since $2m/n\to d$ in probability and the argument
+applies to every deterministic sequence with this limit.
+
+Let $D_v$ be the initial degrees. In the random endpoint model their
+empirical law tends in probability to Poisson$(d)$, with convergence
+of every fixed exponential moment. Indeed for fixed $a,b>0$,
+\[
+ \E[a^{D_1}b^{D_2}]=(1+(a+b-2)/n)^{2m}\longrightarrow
+    \exp(d(a+b-2)).
+\]
+The corresponding one-vertex identity and the second moment method
+give the assertion for moments, and the multinomial probabilities give
+it for individual degrees. A union bound gives $\max D_v=O(\log n)$
+with high probability. In particular exponential tails of any fixed
+rate can be used throughout by taking a larger moment at time zero.
+
+\subsection*{Scaling}
+Use time $t=di/n$ after $i$ pivots. Write $x_j$ for the number of
+remaining vertices of degree $j$ multiplied by $d/n$, and $C_k$ for
+the number of pivots so far of degree $k$ in the same units.
+Interpolate linearly and extend the paths constantly to $t=d$ after
+exhaustion. Use the same letters for their subsequential limits. Set
+\[
+ P(t,z)=\sum_{j\ge0}x_j(t)z^j,\quad M=w^2=P_z(t,1),\quad
+ r=\frac{P_{zz}(t,1)}{M},\qquad w\ge0.
+\]
+The initial generating function is $P_0(z)=dz^d$ or
+$P_0(z)=d\exp(d(z-1))$, respectively. Thus $w(0)=d$.
+Up to the first zero of $M$ the limits satisfy, almost everywhere,
+\begin{align}
+ \alpha_k&=\dot C_k\ge0,\qquad \sum_k\alpha_k=1,\qquad
+ q=\sum_k k\alpha_k, \notag\\
+ \dot x_j&=-\alpha_j+\frac qM
+   \big\{r((j+1)x_{j+1}-jx_j)-jx_j\big\}.
+ \label{eq:drift}
+\end{align}
+
+Here are details justifying this limit even for rules varying with $n$.
+Given the exposed history and the choice of degree $k$, all unpaired
+half-edges still have a uniform matching. The $k$ discoveries at the
+pivot sample degrees with probabilities $jx_j/M$ to first order.
+Their mean number of other half-edges is $kr$ in total. Exposing these
+decreases the degrees at their other ends by one, with the same size
+bias. This gives the right side of \eqref{eq:drift} for the expected
+change in the unscaled counts, with $\alpha$ replaced by the unit
+mass at $k$. To bound the error when $M\ge c>0$, write
+$\Delta=1+\max_v D_v$. At most $2\Delta^2$ partners are sampled.
+Couple the samples with independent draws from the initial pool of
+that step, declaring failure for a used half-edge or a repeated vertex,
+including a hit on the pivot. At any draw $O(\Delta^3)$ half-edges
+are forbidden among $\Omega_{c,d}(n)$, and the change in any count
+in either experiment is $O(\Delta^2)$. Thus the error per step is
+$O_{c,d}(\Delta^7/n)=o(1)$, uniformly including $k=0$.
+
+Subtract the conditional means given each pivot choice. The resulting
+martingale sums divided by $n$ tend to zero uniformly in time for
+each coordinate by the maximal second moment inequality, with squared
+error $O(\Delta^4/n)$ conditional on the initial degrees. The degree
+bound and moment estimates apply with probability tending to one.
+For a precise subsequence argument, if any asserted convergence fails
+with probability bounded away from zero, select violating simple
+realisations on which the initial moments converge, the maximum degree
+bound holds and these martingale errors vanish. Use a diagonal choice
+over integer exponential bases, coordinates and thresholds $c=1/l$.
+This is possible by the positive simplicity probabilities.
+
+The $C_k$ are uniformly Lipschitz. The mass of their increments
+weighted by $a^k$ on indices $k>K$ is bounded for $a\ge1$ by
+\[
+   \frac dn\sum_{v:D_v>K}a^{D_v},
+\]
+since each vertex is chosen at most once. The same bound holds for
+the state tails at any time. Total variation of the unscaled degree
+counts during a step is bounded by a constant times one plus the
+sum of the initial degrees of the vertices deleted in that step.
+In $l$ steps the number of deleted vertices is at most
+$l+\sqrt{l\sum_vD_v^2}$, by summing the degrees of the pivots. A
+second application of Cauchy--Schwarz to the deleted set proves
+equicontinuity in the limit on the scaled time axis.
+Consequently a subsequence converges uniformly coordinatewise, and
+the tail estimates give uniform convergence for moments and generating
+functions on compact sets of arguments.
+
+On any closed interval before the first zero of $M$, sum the drift
+estimates. Continuous functions of the state converge uniformly there,
+and the increments of $C_k$ converge weakly to $\alpha_k\dd t$.
+The tail bound permits summation with the factor $k$, or with any
+fixed exponential weight. This proves \eqref{eq:drift} in integral form
+and hence almost everywhere. The same bounds justify summing the
+equations and differentiating in the generating variable there. In
+particular
+\begin{equation}\label{eq:moment}
+  \dot M=-2(1+r)q,\qquad \dot w=-(1+r)q/w .
+\end{equation}
+
+\section{A characteristic and a stopping rule}
+
+Set $H(0)=0$, $\dot H=q/w$. This clock need not be strictly increasing.
+Let $A(t,z)=\sum_k\alpha_k(t)z^k$. Summing \eqref{eq:drift} gives
+\begin{equation}\label{eq:pde}
+ P_t=-A+\frac{q}{w^2}\big(r-(1+r)z\big)P_z .
+\end{equation}
+The following calculation isolates the contribution of the pivot.
+
+\begin{lemma}\label{lem:transport}
+Let $P(t,z)=\sum_{k<N}x_k(t)z^k$. Fix $y\in\R$ and set
+$Z(t)=1+(H(t)-y)/w(t)$. At a time $t$ with $w(t)\ne0$, suppose that
+the coefficients, $H$ and $w$ are differentiable, that
+$\dot H=q/w$, $\dot w=-(1+r)q/w$, and that \eqref{eq:pde} holds at
+$(t,Z(t))$ with $A(t,Z(t))=a$. Then
+$\frac{\mathrm d}{\mathrm dt}P(t,Z(t))=-a$ there.
+\end{lemma}
+\begin{proof}
+Differentiating $Z$ gives
+$\dot Z=(q/w^2)((1+r)Z-r)$. The product rule for each term contributes
+$\dot x_k Z^k+x_k kZ^{k-1}\dot Z$, with zero second term at $k=0$.
+Summing cancels the transport term in \eqref{eq:pde}.
+\end{proof}
+
+By Lemma~\ref{lem:transport} and integration, for $M(t)>0$,
+\begin{equation}\label{eq:identity}
+ P(t,Z(t))+\int_0^t A(s,Z(s))\dd s=F(y),\qquad
+ F(y)=P_0(1-y/d).
+\end{equation}
+For the Poisson initial law the same chain rule follows by summing
+the differentiated series. On compact time intervals with $M>0$,
+$Z$ is bounded and absolutely continuous. The $x_j$ tails bound the
+terms containing $\dot Z$, and \eqref{eq:drift} and the integrated
+exponential moments bound the terms containing $\dot x_j$. These
+estimates hold locally uniformly in $y$ and for derivatives in $y$.
+
+Put $h=H(t)$. Differentiate \eqref{eq:identity} with respect to the
+fixed parameter $y$, then set $y=h$. With $v=h-H(s)$ this gives
+\begin{equation}\label{eq:balance}
+ -F'(h)=w(t)+
+ \int_0^t\sum_{k\ge0}\alpha_k(s)
+   \frac{k}{w(s)}\left(1-\frac{v}{w(s)}\right)^{k-1}\dd s ,
+\end{equation}
+where the $k=0$ summand is zero. Call the factor multiplying $\alpha_k$
+inside the integral $D(w,v,k)$. For $y\le d$,
+$F(y)\le d\exp(-y)$. In the Poisson case this is an identity and
+$-F'(h)=d\exp(-h)$. The regular case has a bounded error.
+
+\begin{lemma}\label{lem:initial}
+For a positive integer $d$ and $0\le h\le d/2$,
+\[
+ d\exp(-h)-4\le d(1-h/d)^{d-1}.
+\]
+\end{lemma}
+\begin{proof}
+The inequality $\log z\ge1-1/z$ for $z>0$ gives
+$d\log(1-h/d)\ge-h-2h^2/d$. Use $\exp(-u)\ge1-u$,
+$h^2\le2\exp h$ and $(1-h/d)^{d-1}\ge(1-h/d)^d$.
+\end{proof}
+
+Assume $d\ge1296=6^4$. Write $a(s)=d\exp(-H(s))$ and stop at the
+first time $t$ for which
+\begin{equation}\label{eq:stop}
+ a(t)=1296 \quad\text{or}\quad 2w(t)\le a(t).
+\end{equation}
+Such a time occurs before $M$ vanishes. Indeed, in the absence of a
+stop, $w>648$ up to the first zero, contradicting continuity and
+$M(d)=0$. At $d=1296$ the stop is immediate. Throughout $0\le s\le t$,
+\begin{equation}\label{eq:safe}
+ w(s)\ge a(s)/2=a(t)\exp(h-H(s))/2>h-H(s).
+\end{equation}
+Thus all terms in \eqref{eq:identity} for $y=h$ are nonnegative,
+and in particular $P(t,1)\le a(t)$. To exclude the second stopping
+condition we must control the integral in \eqref{eq:balance}. To
+estimate the output we must compare $t$ with $h$. Both estimates
+come from the same evaluations of \eqref{eq:identity}.
+
+\section{Control of the pivot degree}
+
+For $R\ge6$, put $L=R^3/2$. For $w\ge R^4/2$, $u\le1$ and
+$k\in\N$ (including zero), set
+\[
+ x=k/w,\quad U=\left(1-\frac{L-1+u}{w}\right)^k,\quad
+ V=\left(1+\frac{L+1-u}{w}\right)^k .
+\]
+Both bases are positive since $L/w\le1/R$. These quantities will be
+evaluated inside intervals of unit clock length.
+
+\begin{lemma}\label{lem:low}
+If $x\le1-2/R$, then $1\le\exp(L-R^2/2)U$.
+\end{lemma}
+\begin{proof}
+For $\eta=L/w$, the bound $\log(1-\eta)\ge-\eta/(1-\eta)$ yields
+\[
+ -\log U\le \frac{xL}{1-\eta}\le
+ \frac{(1-2/R)L}{1-1/R}\le L-R^2/2 .
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:high}
+If $x\ge1+2/R$, then $x\le2\exp(-L-R^2/2)V$.
+\end{lemma}
+\begin{proof}
+By $\log(1+\eta)\ge2\eta/(2+\eta)$ for $\eta\ge0$, applied at
+$\eta=L/w$, we have $\log V\ge cx$ with $c=2L/(2+\eta)$.
+Now $c\ge1/2$ and $(1+2/R)c\ge L+R^2/2$, using $\eta\le1/R$.
+It follows that $cx-L-R^2/2\ge(x-1-2/R)/2\ge x/2-1$.
+Use $\exp z\ge1+z$.
+\end{proof}
+
+Combine the costs as
+$E=\exp(L-R^2/2)U+2\exp(-L-R^2/2)V$.
+
+\begin{lemma}\label{lem:cost}
+For real $0\le j\le v\le w$,
+\[
+ \abs{1-x}\le 2/R+E,\qquad
+ D(w,v,k)\le\exp(-j/3)x+E .
+\]
+\end{lemma}
+\begin{proof}
+Between $1-2/R$ and $1+2/R$ the first assertion is immediate.
+Outside, apply Lemmas~\ref{lem:low} and~\ref{lem:high} on the
+respective sides. If $x<1/2$, then $D\le x\le1\le E$ by
+Lemma~\ref{lem:low}. Otherwise $w\ge6$ implies $(k-1)/w\ge1/3$,
+so $(1-v/w)^{k-1}\le\exp(-v/3)$.
+\end{proof}
+
+For $R,j$ as above, say $(T,H_*,B)$ is a \emph{window} if there
+is a measure space carrying functions $w,u,v,k$ satisfying the above
+pointwise bounds with $0\le u\le1$. Require $1,x,D,U,V$ to be
+integrable and
+\begin{equation}\label{eq:window}
+\begin{gathered}
+ T=\int 1,\qquad H_*=\int x,\qquad B=\int D,\\
+ \int U\le R^4\exp(1-L),\qquad \int V\le R^4\exp(1+L).
+\end{gathered}
+\end{equation}
+The integrals are over this space.
+
+\begin{lemma}\label{lem:window}
+For such a window with $H_*\le1$,
+\[
+ \abs{T-H_*}\le 5/R,\qquad B\le\exp(-j/3)+1/R .
+\]
+\end{lemma}
+\begin{proof}
+Equation \eqref{eq:window} gives
+$\int E\le3R^4\exp(1-R^2/2)\le1/R$. For the last inequality take
+logarithms and use $\log 3\le2$, $\log R\le R/2$ and $R\ge6$.
+Here $\log R\le R/2$ follows by applying $\log z\le z-1$ to $R/2$
+and $2$. Integrate Lemma~\ref{lem:cost}. This proves the assertion for
+$B$ and gives $R\abs{T-H_*}\le2T+1$. Since $H_*\le1$ and $R\ge6$,
+this forces $T\le2$, giving the stated bound.
+\end{proof}
+
+\begin{lemma}\label{lem:sum}
+Let $(T_j,H_j,B_j)$ be windows at $(R_j,j)$ for $0\le j<N$,
+with $R_j\ge6\exp(j/4)$ and $H_j\le1$. Then
+\[
+ \left|\sum_{j<N}T_j-\sum_{j<N}H_j\right|\le5,\qquad
+ \sum_{j<N}B_j\le5 .
+\]
+\end{lemma}
+\begin{proof}
+For $a>0$,
+$\sum_{j<N}\exp(-j/a)\le(a+1)(1-\exp(-N/a))\le a+1$.
+Indeed $(a+1)\exp(-1/a)\le a$ by the tangent bound for the
+exponential, giving the first inequality by induction.
+Sum Lemma~\ref{lem:window} and use the triangle inequality,
+$\sum 1/R_j\le5/6$ and $\sum\exp(-j/3)\le4$.
+\end{proof}
+
+\section{The clock estimate}
+
+\begin{theorem}\label{thm:clock}
+Let $d$ be a positive integer. Take windows as in
+Lemma~\ref{lem:sum}, $h=\sum H_j\ge0$, $a=d\exp(-h)\ge1296$,
+and real $w,z$ with $0\le z\le a$. Suppose that
+\[
+ d(1-h/d)^{d-1}=w+\sum B_j,\qquad
+ a=1296\ \text{or}\ 2w\le a.
+\]
+Then $a=1296$, $2w>a$, and
+$\abs{\sum T_j+z-\log d}\le1301$.
+\end{theorem}
+\begin{proof}
+Since $h=\log d-\log a\le\log d\le d/2$,
+Lemmas~\ref{lem:initial} and~\ref{lem:sum} give $w\ge a-9>a/2$.
+Thus $a=1296$. Both $z$ and $\log a$ belong to $[0,1296]$,
+and $\abs{\sum T_j-h}\le5$ by Lemma~\ref{lem:sum}.
+\end{proof}
+
+For the Poisson case take any real $d\ge1$ and replace the left side
+of the balance by $a$. The same proof gives $w\ge a-5$, hence the same
+conclusion.
+
+\subsection*{Realising the windows}
+Use the stop $t$ in \eqref{eq:stop}, and put $N=\lfloor h\rfloor+1$.
+Partition $[0,t]$ by $j\le v=h-H(s)<j+1$. Within each part set
+\[
+ b=h-j,\quad u=b-H(s),\quad R_j=(d\exp(-b))^{1/4}.
+\]
+In particular $R_j\ge6\exp(j/4)$. Equip the product of this part
+and the possible degrees $k$ with measure $\alpha_k(s)\dd s$ summed
+over $k$, choosing values on null sets arbitrarily. By
+\eqref{eq:safe}, $w(s)\ge R_j^4/2$ and $v\le w(s)$. All integrability
+conditions follow from the bounds on pivot moments. Define $T_j,H_j,B_j$
+by the first line of \eqref{eq:window}. We have
+\[
+  \sum T_j=t,\qquad \sum H_j=h,\qquad
+  0\le H_j=\int_{\{j\le v<j+1\}}\dot H(s)\dd s\le1 .
+\]
+This last inequality uses monotonicity and absolute continuity.
+Flat portions contribute to time and have zero clock increment.
+Equation \eqref{eq:balance} gives $-F'(h)=w(t)+\sum B_j$.
+
+For each $j$ take the \emph{last} $t_j\le t$ at which $H(t_j)=b$.
+This includes the entire part in question in $[0,t_j]$. In
+\eqref{eq:identity} at $t_j$ use in turn
+\[
+ y=b+L-1,\qquad y=b-L-1,\qquad L=R_j^3/2 .
+\]
+The two powers $Z(s)^k$ on the part are exactly $U$ and $V$.
+It is essential that the terms outside this part also be nonnegative.
+For every $s\le t_j$ we have $u=b-H(s)\ge0$ and
+\[
+  L-1+u\le L\exp u\le (R_j^4/2)\exp u\le w(s).
+\]
+Thus $Z(s)\ge0$ in both evaluations, including at $s=0$, so $y\le d$.
+Dropping the state term and the rest of the integral leaves upper
+bounds $F(y)\le d\exp(-y)=R_j^4\exp(1\mp L)$. This proves the
+remaining assertions in \eqref{eq:window}.
+
+Along a further subsequence let $dA_n/n$ converge. Its limit is
+$t+z$ with $0\le z\le P(t,1)$, since the stop has $M(t)>0$ and at
+most all remaining vertices can be selected. We have $P(t,1)\le a(t)$.
+Theorem~\ref{thm:clock} and its Poisson version therefore preclude
+any subsequence violating \eqref{eq:uniform}. For $1\le d<1296$ use
+$0\le d A_n/n\le d$ directly.
+
+\section{The limit for minimum degree}
+
+It remains to justify the definition of $\beta_1$. Postpone isolated
+pivots to the end, choosing minimum positive degree as long as edges
+remain. This gives exactly the same positive-degree process in law
+under uniform tie breaking. Work before $M$ vanishes. Since $q\ge1$,
+we may change time to
+\[
+  s=\int_0^t q(u)\dd u,\qquad
+  p_j=j\alpha_j/q\quad(j\ge1),\qquad
+  Y_i=\sum_{j=1}^i jx_j .
+\]
+The inverse change is Lipschitz, and $\sum p_j=1$. Write
+$U_j=Y_j-Y_{j-1}$ with $Y_0=0$, so $M=\lim_iY_i$ and
+$r=M^{-1}\sum_{j\ge1}(j-1)U_j$. Equation \eqref{eq:drift} gives
+\begin{align}
+ \frac{\mathrm dY_i}{\mathrm ds}
+    &=D_i(Y)-1+\frac{\mathrm dK_i}{\mathrm ds},\qquad
+    \frac{\mathrm dK_i}{\mathrm ds}=\sum_{j>i}p_j,\quad K_i(0)=0,
+      \label{eq:reflect}\\
+ D_i(Y)&=\frac{r(iU_{i+1}-Y_i)-\sum_{j=1}^i jU_j}{M}.
+ \notag
+\end{align}
+Here $K_i$ is nondecreasing and is constant on each interval where
+$Y_i>0$. Indeed on every compact subinterval of that open set the
+discrete process has vertices of degrees in $[1,i]$ for all sufficiently
+large $n$, so it takes no pivot of higher degree there.
+
+For a continuous input $f$ starting nonnegative the only representation
+$Y=f+K\ge0$ with $K$ continuous, nondecreasing from zero and increasing
+only at $Y=0$ is
+\[
+  K(s)=\max_{0\le u\le s}(-f(u))_+ .
+\]
+The right side is necessary as a lower bound, and any positive value
+of $K(s)$ is attained at a zero of $Y$ by considering the last such
+zero. Thus the map from $f$ to $Y$ is $2$-Lipschitz in the uniform
+norm. Apply it coordinatewise to $Y_i(0)+\int_0^s D_i(Y(v))\dd v-s$.
+For bounded degrees the drift is Lipschitz away from $M=0$ and
+uniqueness follows immediately by Gronwall's inequality.
+
+For clarity, the same uniqueness holds with the Poisson tails. Compare
+two trajectories $Y,\widetilde Y$ while both masses are at least $c>0$.
+For every integer $I\ge1$ there is a constant $C$ independent of $I$
+such that
+\[
+ \sup_i\abs{D_i(Y)-D_i(\widetilde Y)}
+ \le CI\sup_j\abs{Y_j-\widetilde Y_j}+C\exp(-I).
+\]
+Indeed $|M-\widetilde M|$ is bounded by the supremum on the right.
+For $i\le I$ use $\sum_{j\le i}jU_j=iY_i-\sum_{j<i}Y_j$ and bound
+the difference of $iU_{i+1}$ by $2i$ times that supremum.
+Beyond $I$ the tails of both weighted sums and the terms $iU_{i+1}$
+are uniformly $O(\exp(-I))$, by the initial exponential moments.
+Truncating the numerator of $r$ the same way proves the estimate.
+On an interval of length $\delta$ starting with equal states,
+reflection can be restarted with the common input at the left endpoint.
+The supremum difference up to elapsed time $l\le\delta$ is at most
+\[
+  2C\delta\exp(-I)\exp(2CIl)
+\]
+by Gronwall's inequality. Choose $2C\delta<1$ and let $I\to\infty$.
+Iteration proves uniqueness on every common compact interval with
+positive mass.
+
+By \eqref{eq:moment}, $\mathrm d M/\mathrm ds=-2(1+r)\le-2$.
+The effort at exhaustion $s_*$ is therefore unique as well. In detail,
+every level $c\in(0,d^2)$ has a unique hitting effort and the remaining
+effort is at most $c/2$. In the discrete simple graph the corresponding
+tail is bounded by half the scaled residual degree sum because each
+edge incident with the pivot disappears. Uniform convergence of the
+state and cumulative pivot degrees up to positive thresholds, followed
+by $c\downarrow0$, gives convergence of total effort. On a simple
+graph every pivot of degree $k$ removes exactly $k$ other vertices,
+so total effort is $d(n-A_n)/n$. Thus $A_n/n\to1-s_*/d$ in
+probability. Together with \eqref{eq:uniform} this proves the main
+result.
+
+\subsection*{Small degrees}
+For $d=1$ the graph is a matching and the output fraction is $1/2$.
+For $d=2$ the reflected trajectory $Y_1=0$, $M=4-4s$ has
+$D_1=1$ and gives the same limit. For $d=3$, put $u=\sqrt M/3$.
+The trajectory has $Y_1=0$, $Y_2=M(1-u)$, $U_3=Mu$ and
+$r=1+u$. Indeed $D_1=1-u^2$ gives the required reflection at zero.
+With $M'=-2(2+u)$ the derivative of $U_3$ is $-3(2+u)u$,
+as required without any degree-three pivots in positive measure.
+This verifies \eqref{eq:reflect} with $p_1=1-u^2$, $p_2=u^2$.
+It yields $s_*=\int_0^3 w/(2+w/3)\dd w=9(1-2\log(3/2))$
+and $\beta_1(3)=6\log(3/2)-2$, the value in \cite{W}.
+
+\subsection*{Verification scope}
+The companion Lean development proves the numbered statements,
+from the finite characteristic calculation through the deterministic
+window theorem. Pairing, limit passage, construction of the windows,
+the Poisson extension and uniqueness by reflection are manuscript
+arguments. The coefficient of a possible second term in the
+high-degree expansion is left open.
+
+\begin{thebibliography}{99}
+
+\bibitem{BJLS} P. Bermolen, M. Jonckheere, F. Larroca and M. S\'aenz,
+\emph{Sequential algorithms and independent sets discovering on large
+sparse random graphs}, \arx{2009.14574} (2020).
+
+\bibitem{H} C. Hoppen,
+\href{https://dspacemainprd01.lib.uwaterloo.ca/server/api/core/bitstreams/1c5e48d9-ee45-442b-a474-9ddb49f71ea9/content}{\emph{Properties of graphs with large girth}},
+Ph.D. thesis, University of Waterloo, 2008.
+
+\bibitem{HW} C. Hoppen and N. Wormald, \emph{Local algorithms,
+regular graphs of large girth, and random regular graphs},
+\arx{1308.0266}, version 3 (2017).
+
+\bibitem{JS} M. Jonckheere and M. S\'aenz, \emph{Asymptotic optimality
+of degree-greedy discovering of independent sets in configuration model
+graphs}, \arx{1808.10358}, version 3 (2019).
+
+\bibitem{RV} Mustazee Rahman and B\'alint Vir\'ag, \emph{Local algorithms for
+independent sets are half-optimal}, \arx{1402.0485}, version 2 (2015).
+
+\bibitem{UBJS} A. H. Umar, J. Barbier, M. Jonckheere and M. S\'aenz,
+\emph{On the slow convergence to trivial solutions of algorithms for
+hard optimization problems}, \arx{2608.18910} (2026).
+
+\bibitem{W95} N. C. Wormald,
+\href{https://doi.org/10.1214/aoap/1177004612}{\emph{Differential equations
+for random processes and random graphs}}, Ann. Appl. Probab.
+\textbf{5} (1995), 1217--1235.
+
+\bibitem{W} N. C. Wormald,
+\href{https://doi.org/10.1017/CBO9780511721335.010}{\emph{Models of random
+regular graphs}}, in \emph{Surveys in Combinatorics, 1999}, London Math.
+Soc. Lecture Note Ser. \textbf{267}, Cambridge University Press, 1999,
+239--298.
+
+\end{thebibliography}
+\end{document}
