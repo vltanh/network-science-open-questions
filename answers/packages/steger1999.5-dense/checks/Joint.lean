@@ -1,3 +1,6 @@
+import EdgeOrders.InnerContact
+import EdgeOrders.LastRank
+import RankTilt.Exterior
 import EdgeOrders.Model
 import EdgeOrders.SiteMatrix
 import RankTilt.SmoothLaw
@@ -688,6 +691,201 @@ theorem graphSmoothFloor {n d : ℕ} {G : Finset (Fin n × Fin n)}
   rw [smooth_log (by omega) hs hg hr]
   linarith only [hl,h₁,h₂]
 
+/-- Numerical hypotheses for terminal rank removal and the generating parameters. -/
+def tailCondition (m d k j : ℕ) (L α γ δ τ : ℝ) (a b : ℕ → ℝ) : Prop :=
+  let D := 2*d*(d+1)
+  0 < m ∧ j ≤ m ∧ sparse m k D ∧ 1 ≤ L ∧ α ∈ Set.Ioc (0:ℝ) (1/2) ∧
+  ∀ q ∈ Ioc j (min (4*D) m),
+    moveRegime m D k q L α γ δ τ ∧ 0 < a q ∧ a q ≤ b q
+
+/-- Upper multiplicative correction from the smooth law to the exact likelihood. -/
+def pointPenalty (n d m k j : ℕ) (L α γ δ τ : ℝ) (a b : ℕ → ℝ) : ℝ :=
+  let D := 2*d*(d+1)
+  shortCost m D k j L α +
+    ∑ q ∈ Ioc j (min (4*D) m),
+      moveCost m D k q L α γ δ τ * terminalCost n d q L (a q) (b q)
+
+theorem terminalGraph (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    terminalModel (2*d*(d+1)) (siteH G) (siteDeficit G) (siteCharge G) := by
+  refine ⟨graphInteraction G d hg hr,?_,?_⟩
+  · intro S
+    have hx := pairPartition G _ hg (project_subset G S)
+    have hy := remainingLower G _ hg (project_subset G S)
+    rw [project_card] at hx hy
+    unfold siteDeficit
+    rw [pairCount] at hx
+    linarith
+  have dv : (fun a b : ↥G => Classical.propDecidable (a = b)) =
+      (inferInstance : DecidableEq ↥G) := Subsingleton.elim _ _
+  rw [dv]
+  exact innerCharge G hg
+
+theorem logFormula (G : Finset (V × V)) (π : Fin G.card ≃ ↥G) {t : ℕ} (ht : t ≤ G.card) :
+    stepLog (siteDeficit G) π t = pathLog G π t := by
+  rw [stepLog,level_def _ _ ht]
+  rfl
+
+theorem capFormula (G : Finset (V × V)) (π : Fin G.card ≃ ↥G) (q : ℕ) (L : ℝ) :
+    moderate (siteDeficit G) q L π ↔ EdgeOrders.capped G q L π :=
+  forall_congr' fun t => forall_congr' fun ht => by rw [logFormula G π (mem_Ioc.mp ht).2]
+
+theorem exteriorFormula (G : Finset (V × V)) (π : Fin G.card ≃ ↥G) (q : ℕ) (L : ℝ) :
+    exteriorWeight (siteDeficit G) q L π = cappedWeight G q L π := by
+  have hh := sum_congr (s₁:=Ioc q G.card) rfl (fun _ ht => logFormula G π (mem_Ioc.mp ht).2)
+  rw [exteriorWeight,cappedWeight,capFormula,hh]
+
+theorem largestRank {m D q : ℕ} {V : Type} [Fintype V] {H : V → Finset V}
+    {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ} (hd : interactionModel D H Δ charge)
+    (π : Fin m ≃ V) (hq : q ∈ Ioc 0 m) (h : 1/2 < level Δ π q) :
+    q ≤ 4*D := by
+  have hu := deficit_upper hd (sites (block m) π q)
+  rw [sites_card (block_windows _) _ (mem_Ioc.mp hq).2] at hu
+  have h₀ : (1:ℝ) ≤ q := Nat.one_le_cast.mpr (mem_Ioc.mp hq).1
+  have hq' : 0 < (q:ℝ) := by linarith
+  rw [level_def _ _ (mem_Ioc.mp hq).2,lt_div_iff₀ (by nlinarith)] at h
+  have hh : (q:ℝ) ≤ 4*(D:ℝ) := by
+    apply le_of_mul_le_mul_right _ hq'
+    nlinarith
+  exact_mod_cast hh
+
+theorem endSplit {G : Finset (V × V)} {d j : ℕ} {L : ℝ}
+    (hd : terminalModel (2*d*(d+1)) (siteH G) (siteDeficit G) (siteCharge G))
+    (hL : 1 ≤ L) (π : Fin G.card ≃ ↥G) :
+    Real.exp (∑ t ∈ Ioc 0 G.card, pathLog G π t) ≤
+      (if moderate (siteDeficit G) j L π then
+        Real.exp (∑ t ∈ Ioc 0 G.card, stepLog (siteDeficit G) π t) else 0) +
+      ∑ q ∈ Ioc j (min (4*(2*d*(d+1))) G.card), if L < pathLog G π q ∧
+          EdgeOrders.capped G q L π then Real.exp (∑ t ∈ Ioc 0 G.card, pathLog G π t) else 0 := by
+  let w (q : ℕ) := if L < pathLog G π q ∧ EdgeOrders.capped G q L π then
+      Real.exp (∑ t ∈ Ioc 0 G.card, pathLog G π t) else 0
+  have hn (q : ℕ) : 0 ≤ w q := by unfold w; split <;> positivity
+  by_cases hm : moderate (siteDeficit G) j L π
+  · rw [ite_eq_left hm,sum_congr (s₁:=Ioc 0 G.card) rfl
+      (fun _ ht => logFormula G π (mem_Ioc.mp ht).2)]
+    exact le_add_of_nonneg_right (sum_nonneg fun q _ => hn q)
+  rw [ite_eq_right hm,zero_add]
+  obtain ⟨q,hq,hx,hc⟩ := split_moderate j (siteDeficit G) L π hm
+  have hi := Ioc_subset_Ioc (Nat.zero_le j) le_rfl hq
+  have ht := largestRank hd.model π hi (log_high hd π hi hL hx)
+  rw [logFormula _ _ (mem_Ioc.mp hq).2] at hx
+  have he := And.intro hx ((capFormula _ _ _ _).mp hc)
+  have hq' := mem_Ioc.mp hq
+  refine le_trans ?_ (single_le_sum (f:=w) (fun q _ => hn q) (mem_Ioc.mpr
+    ⟨hq'.1,le_min ht hq'.2⟩))
+  unfold w
+  rw [ite_eq_left he]
+
+theorem move_nonnegative {m D k q : ℕ} {L α γ δ τ : ℝ}
+    (hs : moveRegime m D k q L α γ δ τ) : 0 ≤ moveCost m D k q L α γ δ τ := by
+  have hi := innerProduct_pos m q
+  have hv := zero_le_one.trans (visitCost_one m D L α)
+  have ht := sub_nonneg.mpr hs.loss.2.le
+  unfold moveCost
+  positivity
+
+theorem graphEnd {n d k q : ℕ} {G : Finset (Fin n × Fin n)}
+    {L α γ δ τ a b : ℝ} (hg : simple G) (hr : regular G d)
+    (hs : moveRegime G.card (2*d*(d+1)) k q L α γ δ τ) (ha : 0 < a) (hb : a ≤ b) :
+    (∑ π : Fin G.card ≃ ↥G, if L < pathLog G π q ∧ EdgeOrders.capped G q L π then
+      Real.exp (∑ t ∈ Ioc 0 G.card, pathLog G π t) else 0) ≤
+      partition (exponent G k) 1 *
+        (moveCost G.card (2*d*(d+1)) k q L α γ δ τ * terminalCost n d q L a b) := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have dv : (fun a b : ↥G => Classical.propDecidable (a = b)) =
+      (inferInstance : DecidableEq ↥G) := Subsingleton.elim _ _
+  rw [←mul_assoc]
+  refine (endContribution G d q L a b _ hg hr (mem_Ioc.mpr ⟨hs.start,hs.stop⟩) ha hb
+    (mul_nonneg (partition_pos (exponent G k) 1).le (move_nonnegative hs)) ?_).trans_eq
+    (by rw [Fintype.card_fin])
+  intro I hi
+  have h := exteriorFiber (terminalGraph G d hg hr) hs I hi
+  rw [dv] at h
+  simp_rw [exteriorFormula] at h
+  exact h
+
+theorem graphTailBound {n d k j : ℕ} {G : Finset (Fin n × Fin n)}
+    {L α γ δ τ : ℝ} {a b : ℕ → ℝ}
+    (hg : simple G) (hr : regular G d)
+    (h : tailCondition G.card d k j L α γ δ τ a b) :
+    likelihood G G ≤ partition (exponent G k) 1 *
+      pointPenalty n d G.card k j L α γ δ τ a b := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have dv : (fun a b : ↥G => Classical.propDecidable (a = b)) =
+      (inferInstance : DecidableEq ↥G) := Subsingleton.elim _ _
+  obtain ⟨hm,hj,hs,hL,hα,he⟩ := h
+  have hd := terminalGraph G d hg hr
+  have h₁ := shortOrders hd hs hm hj hL hα
+  rw [dv] at h₁
+  have hw := sum_le_sum (s:=univ) fun π _ => endSplit (j:=j) hd hL π
+  rw [sum_add_distrib,sum_comm (s:=univ) (t:=Ioc _ _)] at hw
+  rw [likelihoodOrders _ _ hg rfl]
+  refine hw.trans ?_
+  dsimp only [pointPenalty]
+  rw [mul_add (partition _ _),mul_sum]
+  refine add_le_add h₁ (sum_le_sum fun q hq => ?_)
+  obtain ⟨hr',ha,hb⟩ := he q hq
+  exact graphEnd hg hr hr' ha hb
+
+theorem partition_formula {G : Finset (V × V)} (k : ℕ) :
+    orderMean (fun π => Real.exp (exponent G k π)) =
+      partition (exponent G k) 1 / G.card.factorial := by
+  simp only [orderMean,partition,one_mul]
+
+/-- Pass from the smooth partition to the exact one-run mass. -/
+theorem graphPenalty {n d k j : ℕ} {G : Finset (Fin n × Fin n)}
+    {L α γ δ τ : ℝ} {a b : ℕ → ℝ}
+    (hd : 1 ≤ d) (hs : 2*d ≤ n) (hg : simple G) (hr : regular G d)
+    (h : tailCondition G.card d k j L α γ δ τ a b) :
+    regularCount n d G.card * finish G G ≤
+      smoothMass G d k * pointPenalty n d G.card k j L α γ δ τ a b := by
+  have ht := graphTailBound hg hr h
+  have hh := (gridScale n d G.card hd hs (order_card hg hr)).1
+  have hn := mul_le_mul_of_nonneg_left
+    (div_le_div_of_nonneg_right ht (Nat.cast_nonneg (α:=ℝ) G.card.factorial)) hh.le
+  rw [fullOrder _ _ hg hr,Fintype.card_fin]
+  change _ ≤ (regularScale n d G.card * orderMean (fun π => Real.exp (exponent G k π))) * _
+  rw [partition_formula]
+  convert hn using 1 <;> unfold regularScale <;> ring
+
+theorem pointPenalty_nonnegative {n d m k j : ℕ} {L α γ δ τ : ℝ} {a b : ℕ → ℝ}
+    (h : tailCondition m d k j L α γ δ τ a b) :
+    0 ≤ pointPenalty n d m k j L α γ δ τ a b := by
+  refine add_nonneg ?_ (sum_nonneg fun q hq => ?_)
+  · unfold shortCost
+    exact mul_nonneg (by positivity) (add_nonneg zero_le_one
+      (sum_nonneg fun _ _ => by positivity))
+  obtain ⟨hx,ha,hb⟩ := h.2.2.2.2.2 q hq
+  refine mul_nonneg (move_nonnegative hx) ?_
+  have hi := pairings_pos q
+  have hj := zero_le_one.trans (degreeSeries_ge_one q ha)
+  have hp := ha.trans_le hb
+  have hh := zero_le_one.trans (degreeSeries_ge_one q hp)
+  unfold terminalCost
+  positivity
+
+/-- A target-uniform bound with parameters depending only on the sizes. -/
+theorem graphUpper {n d k r h j : ℕ} {G : Finset (Fin n × Fin n)}
+    {c u E L α γ δ τ : ℝ} {a b : ℕ → ℝ}
+    (hd : 2 ≤ d) (hs : 2*d ≤ n) (hg : simple G) (hr : regular G d)
+    (hx : smoothRegime G.card (d-1) (2*d*(d+1)) k r h c u E)
+    (hy : tailCondition G.card d k j L α γ δ τ a b) :
+    regularCount n d G.card * finish G G ≤
+      Real.exp (-(d:ℝ)^2/(12*n)+gridLoss n d G.card+
+        smoothCorrection G.card (d-1) (2*d*(d+1)) k r h ((d:ℝ)/(n-1:ℝ)) c u E) *
+      pointPenalty n d G.card k j L α γ δ τ a b := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have hh : 1 ≤ d := by omega
+  have ht := (graphSmooth hd hs hg hr hx).2.2
+  have hp : 0 < smoothMass G d k := mul_pos
+    (gridScale n d G.card hh hs (order_card hg hr)).1
+    (div_pos (sum_pos (fun _ _ => Real.exp_pos _) univ_nonempty)
+      (Nat.cast_pos.mpr (Nat.factorial_pos _)))
+  exact (graphPenalty hh hs hg hr hy).trans (mul_le_mul_of_nonneg_right
+    ((Real.log_le_iff_le_exp hp).mp ht) (pointPenalty_nonnegative hy))
+
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
@@ -702,3 +900,5 @@ end RegularOrders
 #print axioms RegularOrders.totalVariation
 #print axioms RegularOrders.graphSmooth
 #print axioms RegularOrders.graphSmoothFloor
+#print axioms RegularOrders.graphPenalty
+#print axioms RegularOrders.graphUpper
