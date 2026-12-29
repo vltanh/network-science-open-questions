@@ -1,6 +1,6 @@
-# Mathematical statements in Lean
+# Lean formalization
 
-[Manuscript](paper.pdf) · [Challenge](../lean/palomar/RangeTail/Challenge.lean) · [Solution](../lean/palomar/RangeTail/Solution.lean) · [Proof dependencies](paper_routes.tsv)
+[Paper](paper.pdf) · [Challenge](../lean/palomar/RangeTail/Challenge.lean) · [Solution](../lean/palomar/RangeTail/Solution.lean) · [Proof dependencies](paper_routes.tsv)
 
 ## Probability model
 

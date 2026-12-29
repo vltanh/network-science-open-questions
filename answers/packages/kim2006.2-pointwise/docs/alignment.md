@@ -1,4 +1,4 @@
-# Formal correspondence
+# Lean formalization
 
 [Paper](paper.pdf) · [Joint statements](../../steger1999.5-dense/checks/Joint/Challenge.lean) · [Joint proof](../../steger1999.5-dense/checks/Joint.lean) · [Joint comparator](../../steger1999.5-dense/checks/Joint/comparator.json) · [Replay instructions](../README.md#formal-scope-and-verification)
 
@@ -21,34 +21,34 @@ The finite estimates [`finiteBulk`](../../steger1999.5-dense/checks/Joint.lean#L
 
 These comparisons are in `RegularOrders`. The threshold assumptions with a strict limsup or liminf are expressed by an eventual fixed margin in $d/\sqrt n$.
 
-| Statement in §1 | Lean | Conclusion |
+| Statement | Lean | Conclusion |
 | --- | --- | --- |
 | Sampling law | [`feasibleLaw`](../../steger1999.5-dense/checks/Joint.lean#L2222), [`samplerProbability`](../../steger1999.5-dense/checks/Joint.lean#L2016), [`exactMatching`](../../steger1999.5-dense/checks/Joint.lean#L2080) | Nonempty family, positive success, normalization and exact degree-one law. |
 | Relative error | [`relativeEvents`](../../steger1999.5-dense/checks/Joint.lean#L2103) | Uniform bounds for individual graphs and for all nonempty events are equivalent. |
-| Total variation | [`bulkThroughScale`](../../steger1999.5-dense/checks/Joint.lean#L524), [`totalVariation`](../../steger1999.5-dense/checks/Joint.lean#L551) | A uniform floor through $d=O(n^{2/3})$, then success tending to one and variation tending to zero if $d=o(n^{2/3})$. |
+| Theorem 1, total variation | [`bulkThroughScale`](../../steger1999.5-dense/checks/Joint.lean#L524), [`totalVariation`](../../steger1999.5-dense/checks/Joint.lean#L551) | A uniform floor through $d=O(n^{2/3})$, then success tending to one and variation tending to zero if $d=o(n^{2/3})$. |
 | Exceptional set | [`exceptionalBound`](../../steger1999.5-dense/checks/Joint.lean#L2159), [`typicalRatios`](../../steger1999.5-dense/checks/Joint.lean#L2191) | Uniform mass at most $2h$ and output mass at most $2h+\mathrm{TV}$ for $h=\sqrt{\mathrm{TV}}+1/(n+1)$. Elsewhere the relative error is at most $h$. |
-| Below $c_*$ | [`relativeUniform`](../../steger1999.5-dense/checks/Joint.lean#L1181) | Uniform relative convergence for $A$ and $P$. |
-| Above $c_*$ | [`supercriticalTargets`](../../steger1999.5-dense/checks/Joint.lean#L1985) | Exponential overrepresentation for a $d$-vertex-connected target when $d\le n/2$. |
-| At $c_*$ | [`criticalTargets`](../../steger1999.5-dense/checks/Joint.lean#L1881) | Unbounded likelihood on $d$-vertex-connected targets when $d-c_*\sqrt n-c_*^2\log d\to+\infty$. |
-| $d\sim c\sqrt n$, $c>0$ | [`rootMaximum`](../../steger1999.5-dense/checks/Joint.lean#L1814), [`rootClique`](../../steger1999.5-dense/checks/Joint.lean#L1842) | The limiting logarithmic rate per degree is $J(c)$ for the maximum and for every sequence containing a clique of size $d$. |
-| $d/\sqrt n\to\infty$, $d=o(n)$ | [`growingMaximum`](../../steger1999.5-dense/checks/Joint.lean#L1828), [`growingClique`](../../steger1999.5-dense/checks/Joint.lean#L1859) | The logarithm divided by $d^3/n$ tends to $2$ in each case. |
+| Theorem 2, below $c_*$ | [`relativeUniform`](../../steger1999.5-dense/checks/Joint.lean#L1181) | Uniform relative convergence for $A$ and $P$. |
+| Theorem 2, above $c_*$ | [`supercriticalTargets`](../../steger1999.5-dense/checks/Joint.lean#L1985) | Exponential overrepresentation for a $d$-vertex-connected target when $d\le n/2$. |
+| Theorem 2, at $c_*$ | [`criticalTargets`](../../steger1999.5-dense/checks/Joint.lean#L1881) | Unbounded likelihood on $d$-vertex-connected targets when $d-c_*\sqrt n-c_*^2\log d\to+\infty$. |
+| Theorem 3, $d\sim c\sqrt n$, $c>0$ | [`rootMaximum`](../../steger1999.5-dense/checks/Joint.lean#L1814), [`rootClique`](../../steger1999.5-dense/checks/Joint.lean#L1842) | The limiting logarithmic rate per degree is $J(c)$ for the maximum and for every sequence containing a clique of size $d$. |
+| Theorem 3, $d/\sqrt n\to\infty$, $d=o(n)$ | [`growingMaximum`](../../steger1999.5-dense/checks/Joint.lean#L1828), [`growingClique`](../../steger1999.5-dense/checks/Joint.lean#L1859) | The logarithm divided by $d^3/n$ tends to $2$ in each case. |
 
 ## Proof guide
 
 | Paper | Lean | Content |
 | --- | --- | --- |
-| Lemma 1 | [`EdgeOrders.difference`](../../steger1999.5-dense/lean/EdgeOrders/Swaps.lean#L21), [`RankTilt.difference`](../lean/RankTilt/Weights.lean#L24) | Mixed-difference identity for sign-changing tests. |
-| Lemma 2 | [`RankTilt.kernelSum`](../lean/RankTilt/Kernel.lean#L115) | Exact covariance sum $(1-m^{-2})/12$. |
-| Proposition 3 | [`finitePairFloor`](../../steger1999.5-dense/checks/Joint.lean#L2029) | [`RankTilt.pairLaw`](../lean/RankTilt/Likelihood.lean#L132) applied to the line graph under $200(d-1)^2\sum_{t=1}^m 1/t\le m$. |
-| Proposition 4 | [`EdgeOrders.restartBound`](../../steger1999.5-dense/lean/EdgeOrders/Points.lean#L83) | A pointwise floor gives success and total variation bounds. |
-| Lemma 5 | [`RankTilt.quadraticBound`](../lean/RankTilt/Quadratic.lean#L100) | Truncated exponential moment for a Bernoulli quadratic form. |
-| Proposition 6 | [`RankTilt.criticalOptimization`](../lean/RankTilt/Bracket.lean#L13), [`RankTilt.criticalBracket`](../lean/RankTilt/Bracket.lean#L127) | Uniqueness, attainment and rational bounds for $z_*$ and $c_*$. |
-| Proposition 7 | [`EdgeOrders.cliqueLower`](../../steger1999.5-dense/lean/EdgeOrders/Clique.lean#L146) | Likelihood floor from terminal sets supported on cliques. |
-| Lemma 8 | [`EdgeOrders.weightedCount`](../../steger1999.5-dense/lean/EdgeOrders/LayoutCount.lean#L150) | Weighted count of simple realizations of residual degrees. |
+| Lemma 4 | [`EdgeOrders.difference`](../../steger1999.5-dense/lean/EdgeOrders/Swaps.lean#L21), [`RankTilt.difference`](../lean/RankTilt/Weights.lean#L24) | Mixed-difference identity for sign-changing tests. |
+| Lemma 5 | [`RankTilt.kernelSum`](../lean/RankTilt/Kernel.lean#L115) | Exact covariance sum $(1-m^{-2})/12$. |
+| Proposition 6 | [`finitePairFloor`](../../steger1999.5-dense/checks/Joint.lean#L2029) | [`RankTilt.pairLaw`](../lean/RankTilt/Likelihood.lean#L132) applied to the line graph under $200(d-1)^2\sum_{t=1}^m 1/t\le m$. |
+| Proposition 7 | [`EdgeOrders.restartBound`](../../steger1999.5-dense/lean/EdgeOrders/Points.lean#L83) | A pointwise floor gives success and total variation bounds. |
+| Lemma 8 | [`RankTilt.quadraticBound`](../lean/RankTilt/Quadratic.lean#L100) | Truncated exponential moment for a Bernoulli quadratic form. |
+| Proposition 9 | [`RankTilt.criticalOptimization`](../lean/RankTilt/Bracket.lean#L13), [`RankTilt.criticalBracket`](../lean/RankTilt/Bracket.lean#L127) | Uniqueness, attainment and rational bounds for $z_*$ and $c_*$. |
+| Proposition 10 | [`EdgeOrders.cliqueLower`](../../steger1999.5-dense/lean/EdgeOrders/Clique.lean#L146) | Likelihood floor from terminal sets supported on cliques. |
+| Lemma 11 | [`EdgeOrders.weightedCount`](../../steger1999.5-dense/lean/EdgeOrders/LayoutCount.lean#L150) | Weighted count of simple realizations of residual degrees. |
 
 [`graphSmooth`](../../steger1999.5-dense/checks/Joint.lean#L636) and [`graphPenalty`](../../steger1999.5-dense/checks/Joint.lean#L850) lead to [`graphUpper`](../../steger1999.5-dense/checks/Joint.lean#L882) under explicit parameter conditions. In `moveRegime` a fraction $\tau$ of sites may be unavailable for displacement. [`pointEnvelope`](../../steger1999.5-dense/checks/Joint.lean#L955) takes $\alpha=\delta=(\log(8\lambda))^{-5}$ and $\tau=\gamma=(\log(8\lambda))^{-2}$. The ceiling in `EdgeOrders.spill` costs $O(\log n)=o(q)$ in the exponent for $q>q_0$. [`finiteSubcritical`](../../steger1999.5-dense/checks/Joint.lean#L1061), [`rootExtremeUpper`](../../steger1999.5-dense/checks/Joint.lean#L1313) and [`growingExtremeUpper`](../../steger1999.5-dense/checks/Joint.lean#L1401) give uniform bounds.
 
-[`RankTilt.typicalProfiles`](../lean/RankTilt/DegreeSample.lean#L257) and [`EdgeOrders.weightedCount`](../../steger1999.5-dense/lean/EdgeOrders/LayoutCount.lean#L150) supply even residual degree sums and simple realizations. [`windowLower`](../../steger1999.5-dense/checks/Joint.lean#L1542) and [`criticalLower`](../../steger1999.5-dense/checks/Joint.lean#L1599) retain the logarithmic correction. The clique estimates [`rootExtremeLower`](../../steger1999.5-dense/checks/Joint.lean#L1629), [`growingExtremeLower`](../../steger1999.5-dense/checks/Joint.lean#L1677) and [`denseExtremeLower`](../../steger1999.5-dense/checks/Joint.lean#L1704) cover fixed multipliers, diverging multipliers at $d=o(n)$ and the remaining range up to $n/2$. [`EdgeOrders.connectedClique`](../../steger1999.5-dense/lean/EdgeOrders/ConnectedClique.lean#L117) constructs the targets. The predicate `robust G d` excludes a cut after deleting fewer than $d$ vertices by testing Boolean colourings constant along surviving edges.
+[`RankTilt.typicalProfiles`](../lean/RankTilt/DegreeSample.lean#L257) and [`EdgeOrders.weightedCount`](../../steger1999.5-dense/lean/EdgeOrders/LayoutCount.lean#L150) supply even residual degree sums and simple realizations. [`windowLower`](../../steger1999.5-dense/checks/Joint.lean#L1542) and [`criticalLower`](../../steger1999.5-dense/checks/Joint.lean#L1599) retain the logarithmic correction. The clique estimates [`rootExtremeLower`](../../steger1999.5-dense/checks/Joint.lean#L1629), [`growingExtremeLower`](../../steger1999.5-dense/checks/Joint.lean#L1677) and [`denseExtremeLower`](../../steger1999.5-dense/checks/Joint.lean#L1704) cover fixed multipliers, diverging multipliers at $d=o(n)$ and the remaining range up to $n/2$. [`EdgeOrders.connectedClique`](../../steger1999.5-dense/lean/EdgeOrders/ConnectedClique.lean#L117) constructs the targets. The predicate `robust G d` excludes a cut after deleting fewer than $d$ vertices by testing Boolean colorings constant along surviving edges.
 
 ## RankTilt
 

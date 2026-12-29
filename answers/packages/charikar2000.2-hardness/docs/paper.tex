@@ -2,15 +2,27 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amssymb}
 \usepackage[expansion=false]{microtype}
-\usepackage[letterpaper,textwidth=6.15in,textheight=8.71in,headheight=14pt,headsep=17pt]{geometry}
-\usepackage[unicode,hidelinks]{hyperref}
-\hypersetup{pdftitle={Approximating directed density on disjoint vertex sets},
-  pdfauthor={The-Anh Vu-Le}}
-\setlength{\emergencystretch}{1em}
-\allowdisplaybreaks[2]
-\newtheorem{theorem}{Theorem}[section]
-\newtheorem{lemma}[theorem]{Lemma}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+
 \newtheorem*{mainanswer}{Main theorem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \newline\url{#3}.}
+
 \newcommand{\abs}[1]{\lvert#1\rvert}
 \newcommand{\comp}[1]{\overline{#1}}
 \newcommand{\opt}{d'}
@@ -20,41 +32,45 @@
 \newcommand{\mc}{\operatorname{mc}}
 \newcommand{\msc}{\mu_*}
 \newcommand{\off}{\lambda_*}
-\title[Directed density on disjoint sets]{Approximating directed density on disjoint vertex sets}
+
+\hypersetup{
+  pdftitle={Approximating directed density on disjoint vertex sets},
+  pdfauthor={The-Anh Vu-Le},
+  pdfsubject={Charikar's question on the complexity of disjoint directed density},
+  pdfkeywords={Directed densest subgraph, maximum cut, hardness of approximation, semidefinite programming, expander graphs}
+}
+
+\title[Directed density on disjoint sets]{Approximating directed density\\on disjoint vertex sets}
 \author{The-Anh Vu-Le}
 \subjclass[2020]{Primary 05C85, 68Q17. Secondary 68W25, 05C50}
-\keywords{Directed densest subgraph, maximum cut, inapproximability, regular graphs,
-semidefinite programming, expander graphs}
+\keywords{Directed densest subgraph, maximum cut, hardness of approximation, semidefinite programming, expander graphs}
 \date{}
+
 \begin{document}
+
 \begin{abstract}
-Charikar asked for the complexity of maximizing the number of arcs
-from one vertex set to another divided by the geometric mean of
-their sizes when the sets must be disjoint. The rational threshold
-problem is NP-complete even for symmetric graphs obtained from a
-complete graph by deleting a connected cubic bipartite graph.
-If at most two neighbors per vertex are missing, the optimum is
-computable in polynomial time.
-Approximating the maximum within any ratio
-greater than $(43+21\sqrt{10})/(47+21\sqrt{10})$ is NP-hard,
-even on simple regular expanders of fixed degree with both directions
-of every edge present. For every fixed rational fraction strictly
-between zero and one, a lower bound, an upper bound or equality
-constraint on the overlap at that fraction of the order gives an
-NP-complete threshold problem. A reduction from Max Cut uses a
-matching to control unbalanced cuts and a uniform edge weight to control omitted vertices.
-For arbitrary directed graphs we give a deterministic polynomial-time
-$0.51$-approximation. The algorithm derandomizes a hyperplane rounding
-rule with reciprocal thresholds for the two vertex sets.
+Charikar asked whether the densest pair of vertex sets in a directed
+graph can be found efficiently when the sets must be disjoint. The
+density is the number of arcs from the first set to the second divided
+by the geometric mean of their sizes. We prove that the threshold
+problem is NP-complete even on symmetric graphs obtained by deleting
+a connected cubic bipartite graph from a complete graph. If at most
+two neighbors per vertex are missing, a polynomial-time algorithm
+finds the optimum. The reduction encodes a bisection in the missing
+edges. On regular expanders of fixed degree, a separate reduction
+gives hardness of approximation above $0.964729\ldots$. For arbitrary directed graphs with nonnegative rational
+weights, deterministic semidefinite rounding gives a
+$0.51$-approximation.
 \end{abstract}
 \maketitle
 
 \section{Introduction}\label{sec:intro}
 
-\subsection{Charikar's question and the answer}
+\subsection{The question}
+
 A vertex in a directed network may belong to both the source set
 and the destination set of a dense family of arcs. Charikar
-\cite[Section 6, p.~94]{C} asked in 2000 what happens to the
+\cite[Section~6, p.~94]{C} asked in 2000 what happens to the
 complexity of finding the densest pair when the sets must be disjoint.
 
 Write $e_G(S,T)$ for the number of arcs from $S$ to $T$ in a finite
@@ -72,10 +88,15 @@ For example, in the complete loopless symmetric graph of even order
 $N$, taking both sets equal to the vertex set gives score $N-1$.
 Under disjointness the score is $\sqrt{|S||T|}\le N/2$, with equality
 exactly for a bisection. Allowing some missing edges makes the choice
-of bisection significant. The complexity changes when the number of missing neighbors
-per vertex goes from two to three.
+of bisection significant.
 
-\begin{mainanswer}[Disjoint directed density]
+\subsection{Main results}
+
+We answer Charikar's question by proving NP-completeness.
+For symmetric graphs, the complexity changes when the maximum
+number of missing neighbors goes from two to three.
+
+\begin{mainanswer}
 Given a directed graph $G$ and a nonnegative rational $b$, deciding
 whether $\opt(G)\ge b$ is NP-complete. For each fixed $k\ge3$ this
 holds even for symmetric graphs obtained by deleting a connected
@@ -88,54 +109,27 @@ The reduction is Theorem~\ref{thm:fixedDegree}. The algorithm following
 it takes $O(N^3)$ operations. Thus computing $\opt(G)$ is NP-hard
 even for the case $k=3$.
 
-\subsection{Approximation and overlap}
-We use the convention that an $\alpha$-approximation to a maximum
-returns a feasible solution worth at least $\alpha$ times the
-optimum. There is a constant gap at fixed degree. Put
-\[
- \msc=\frac{\sqrt{10}-3}{4},\qquad \off=\frac12+\msc,\qquad
- \alpha_*=\frac{16/21+\off}{17/21+\off}
-          =\frac{43+21\sqrt{10}}{47+21\sqrt{10}}=0.964729\ldots .
-\]
-
-\noindent\textbf{Hardness of approximation.}
-\emph{For each $\alpha>\alpha_*$ it is NP-hard to obtain an
-$\alpha$-approximation on simple symmetric $D_0$-regular graphs,
-where $D_0$ is a constant depending on $\alpha$.
-Every adjacency eigenvalue on the orthogonal complement of the
-constants has magnitude at most $0.51D_0$. For some $\beta>0$
-depending on $\alpha$, the same conclusion holds when the disjointness
-condition is replaced by $|S\cap T|\le k$ or $|S\cap T|=k$, for any
-polynomial-time computable $k=k(N)$ with $0\le k\le\beta N$ on
-graphs of order $N$.}
-
-\medskip
-For symmetric graphs and fixed rational $0<\theta<1$,
-obtaining additive error $O(N^{1-\varepsilon})$ for any fixed
-$\varepsilon>0$ is NP-hard under any of the constraints
-$|S\cap T|\le\lfloor\theta N\rfloor$,
-$|S\cap T|=\lfloor\theta N\rfloor$ or
-$|S\cap T|\ge\lfloor\theta N\rfloor$.
-
-\medskip
-\noindent\textbf{Approximation algorithm.}
-\emph{A deterministic polynomial-time algorithm attains
-$0.51\,\opt(G)$ or more on every directed graph, including graphs
-with nonnegative rational arc weights.}
+Section~\ref{sec:statements} gives the approximation guarantees
+and the effect of permitting overlap. A constant approximation gap
+persists on regular expanders of fixed degree. For arbitrary
+directed graphs a deterministic algorithm attains at least $0.51$
+of the optimum.
 
 \subsection{Prior work}
-Charikar~\cite[Definition 2]{C} attributes the geometric
+
+Charikar~\cite[Definition~2]{C} attributes the geometric
 normalization to Kannan and Vinay. Charikar's linear program
 \cite{C} and the flow algorithm of Khuller and Saha~\cite{KS}
 compute $d(G)$ in polynomial time. They use separate copies of a
 vertex for the source and destination roles and may select both.
-Ma et al.~\cite[Section 10]{Ma} ask about restrictions on the
+Ma et al.~\cite[Section~10]{Ma} ask about restrictions on the
 overlap. In the related problem of Wang~\cite{Wang}, forbidding the
 selection of both copies gives the denominator $(|S|+|T|)/2$
 up to a constant factor. Charikar's geometric mean can be much
 smaller when the sets have unequal sizes.
 
 \subsection{Proof strategy}
+
 On a graph of order $2M$ close to complete, the deficit from $M$
 charges for omitted vertices, unequal side sizes and missing arcs
 between the sides. In Section~\ref{sec:exact} the missing edges
@@ -150,8 +144,7 @@ A single crossing changes the score of a bisection by only $1/M$.
 To obtain a constant relative gap, let $\gamma$ be the maximum
 fraction of edges cut in a multigraph. Sections~\ref{sec:calibrate}
 and~\ref{sec:sparse} construct a simple regular graph whose
-optimum, after scaling, is
-arbitrarily close to $\gamma+\off$. A matching controls imbalance
+optimum, after scaling, is arbitrarily close to $\gamma+\off$. A matching controls imbalance
 and a uniform weight penalizes omitted vertices. The resulting upper
 bound holds for every disjoint pair, and a bisection attains the
 lower bound. Section~\ref{sec:hardness} applies the cut gaps and
@@ -167,6 +160,49 @@ disjoint problem. When both roles of a vertex are eligible, their unit
 vectors are antipodal, so a hyperplane selects at most one role.
 A mixture of reciprocal thresholds for the roles gives the gain
 over $1/2$. Conditional expectations make the choices deterministic.
+
+\section{Results and notation}\label{sec:statements}
+
+\subsection{Hardness of approximation}\label{sec:approx}
+
+We use the convention that an $\alpha$-approximation to a maximum
+returns a feasible solution worth at least $\alpha$ times the
+optimum. There is a constant gap at fixed degree. Put
+\[
+ \msc=\frac{\sqrt{10}-3}{4},\qquad \off=\frac12+\msc,\qquad
+ \alpha_*=\frac{16/21+\off}{17/21+\off}
+          =\frac{43+21\sqrt{10}}{47+21\sqrt{10}}=0.964729\ldots .
+\]
+
+For each $\alpha>\alpha_*$ it is NP-hard to obtain an
+$\alpha$-approximation on simple symmetric $D_0$-regular graphs,
+where $D_0$ is a constant depending on $\alpha$.
+Every adjacency eigenvalue on the orthogonal complement of the
+constants has magnitude at most $0.51D_0$. The reduction and
+choice of constants appear in Sections~\ref{sec:calibrate}
+through~\ref{sec:hardness}.
+
+\subsection{Overlap constraints}
+For each $\alpha>\alpha_*$ there is a constant $\beta>0$ such that
+the hardness result in Section~\ref{sec:approx} holds when the disjointness
+condition is replaced by $|S\cap T|\le k$ or $|S\cap T|=k$, for any
+polynomial-time computable $k=k(N)$ with $0\le k\le\beta N$ on
+graphs of order $N$.
+
+For symmetric graphs and fixed rational $0<\theta<1$,
+obtaining additive error $O(N^{1-\varepsilon})$ for any fixed
+$\varepsilon>0$ is NP-hard under any of the constraints
+$|S\cap T|\le\lfloor\theta N\rfloor$,
+$|S\cap T|=\lfloor\theta N\rfloor$ or
+$|S\cap T|\ge\lfloor\theta N\rfloor$.
+
+Section~\ref{sec:overlap} gives the reductions for these constraints.
+
+\subsection{Approximation on general directed graphs}
+A deterministic polynomial-time algorithm attains $0.51\,\opt(G)$
+or more on every directed graph, including graphs with nonnegative
+rational arc weights. Section~\ref{sec:sdp} gives the algorithm
+and its analysis.
 
 \section{An exact reduction and uniform duplication}\label{sec:exact}
 
@@ -312,11 +348,11 @@ a bisection size $j$ by $a^2-j$. Apply Theorem~\ref{thm:reduction}
 with $B=a^2-k$ and then Lemma~\ref{lem:squared}.
 \end{proof}
 
-Simple Max Cut is NP-complete~\cite[Theorem 1.2]{GJS}. The adjacency
+Simple Max Cut is NP-complete~\cite[Theorem~1.2]{GJS}. The adjacency
 matrix of $G$ is writable in polynomial time. A proposed pair can
 be verified in polynomial time, with orders below two decided
-directly. This proves the answer in Section~\ref{sec:intro}. Even
-the exact squared optimum on $N$ vertices belongs to a polynomial
+directly. This proves NP-completeness on regular symmetric graphs.
+Even the exact squared optimum on $N$ vertices belongs to a polynomial
 list, given by $e^2/(st)$ for $1\le s,t\le N$, $0\le e\le N^2$.
 Binary search on the list uses $O(\log N)$ calls to an NP oracle
 for squared thresholds.
@@ -370,8 +406,7 @@ to one. The use of the same function for both roles is equally
 important, since two independent choices at a vertex might place it
 on both projected sides.
 
-\medskip
-\noindent\textbf{Additive approximation.}
+\subsection{Additive approximation}
 Fix $\varepsilon>0$. Duplicate the reduction graph uniformly
 $r=a^p$ times, with a fixed positive integer $p$ satisfying
 $(p+3)\varepsilon>6$. Regularity and symmetry persist. On the
@@ -461,7 +496,7 @@ at most $B+1/2$, hence at most $B$.
 \end{proof}
 
 For connected cubic graphs Jel\'inek, Jel\'inkov\'a and
-Kratochv\'il~\cite[Lemma 1]{JJK} relate minimum bisection to
+Kratochv\'il~\cite[Lemma~1]{JJK} relate minimum bisection to
 ordinary Max Cut of the complement by moving a boundary vertex.
 The geometric normalization rewards unequal sides. A half-unit
 allowance lets us use the same move here.
@@ -615,7 +650,7 @@ For the algorithmic side, if $J$ has maximum degree at most two,
 scan its paths and cycles in order. Give each vertex a label
 $S,T$ or unused. At each step store, for each pair of running side
 sizes and each choice of first and last labels in the current
-component, the minimum number of edges of $J$ with ends labelled
+component, the minimum number of edges of $J$ with ends labeled
 $S,T$ in either order. Appending a label charges the preceding edge,
 and closing a cycle charges its final edge. At a component boundary
 minimize over the endpoint labels and retain the sizes. The table
@@ -959,7 +994,7 @@ Apply Theorem~\ref{thm:transferGap}.
 Fix $\eta>0$. Choose rational $\mu\ge\msc$ close enough to $\msc$
 and $\delta>0$ small. Choose a sufficiently large even $h$ divisible
 by the denominator of $\mu$. For fixed degree $r$ and all sufficiently
-large admissible orders, Alon~\cite[Theorem 1.3]{Alon} constructs
+large admissible orders, Alon~\cite[Theorem~1.3]{Alon} constructs
 a simple $r$-regular graph deterministically in polynomial time
 with nontrivial adjacency eigenvalues of magnitude at most
 $2\sqrt{r-1}+1$. Use $r=h$ locally and $r=h^2$ globally. In both
@@ -996,8 +1031,7 @@ ratio
 \begin{equation}\label{eq:gap}
  \alpha>\frac{Z+\off}{Y+\off}
 \end{equation}
-is NP-hard for disjoint density in the class stated in the
-introduction. Indeed, choose $\xi,\eta$ so that
+is NP-hard for disjoint density in the class of graphs in Section~\ref{sec:approx}. Indeed, choose $\xi,\eta$ so that
 $\alpha(Y-\xi+\off-\eta)>Z+\xi+\off+\eta$. A rational threshold
 times $w$ strictly between the two bounds separates the instances.
 For a randomized algorithm returning feasible pairs with constant
@@ -1012,7 +1046,7 @@ also controls arbitrary partial cuts and the nontrivial spectrum.
 
 The absolute cut fractions matter because of the additive offset.
 We give the calculation using the parity gadgets of Trevisan, Sorkin,
-Sudan and Williamson~\cite[Lemmas 4.2 and 4.3]{TSSW}. By the proof
+Sudan and Williamson~\cite[Lemmas~4.2 and 4.3]{TSSW}. By the proof
 of H{\aa}stad's Theorem~5.4~\cite{H}, it is NP-hard to distinguish
 systems of three-variable parity equations whose maximum satisfied
 fraction is at least $1-\xi$ from those with fraction at most
@@ -1057,7 +1091,7 @@ $\gamma=(15+2s)/21$. Thus we may take $Y=17/21$, $Z=16/21$ in
 \subsection{A sharper gap from optimal Max Cut hardness}
 
 The recent direct proof of optimal Max Cut hardness~\cite{Direct}
-and its exposition by Hadfield~\cite[Theorem 9.1 and Corollary 9.2]{Had}
+and its exposition by Hadfield~\cite[Theorem~9.1 and Corollary~9.2]{Had}
 give a stronger input. We state the implication separately since
 this input is a preprint. For rational $0<t<1$ the gap in that
 corollary has
@@ -1179,7 +1213,7 @@ overlap.
 \subsection{A minimum overlap}
 
 For an undirected lower bound on the \emph{size} of an induced
-subgraph, Khuller and Saha~\cite[Theorem 3.1 in the extended
+subgraph, Khuller and Saha~\cite[Theorem~3.1 in the extended
 version]{KS} use a large disjoint clique. A clique of linear order
 suffices for a lower bound on the \emph{intersection} of directed
 sets, even with arbitrarily many isolated vertices.
@@ -1762,15 +1796,18 @@ the rounded guess, which is at least the optimal arc weight. The
 comparison of final scores and all rational computations require
 only polynomial bit length.
 
-\section{Conclusion}
+\section{Conclusion}\label{sec:conclusion}
 
-Charikar's disjointness requirement changes the complexity of exact
-optimization. Even deleting a connected cubic bipartite graph from a
-complete graph suffices for NP-hardness. A separate reduction gives
-a constant approximation gap at fixed degree, while the rounding
-algorithm guarantees $0.51$ of the optimum on general directed graphs.
+Charikar's disjointness condition makes exact optimization NP-hard,
+even if the only edges missing from a complete symmetric graph
+form a connected cubic bipartite graph. With at most two missing
+neighbors per vertex the problem is polynomial-time solvable.
+At fixed degree there is a constant approximation gap. On arbitrary
+directed graphs the rounding algorithm guarantees at least $0.51$
+of the optimum.
 
-\subsection*{Further questions}
+\subsection{Further questions}
+
 What is the best polynomial-time approximation ratio for
 $\opt(G)$? A natural question is whether one can
 exploit both negative terms in the signed inner product at once.
@@ -1788,116 +1825,158 @@ For overlap, the constant factor gap under a small cap and the
 additive obstruction at arbitrary fixed fractions leave open the
 dependence of the optimal ratio on that fraction.
 
-\subsection*{Lean formalization}
-The Lean~4 library \texttt{DisjointDensity}~\cite{leanDisjointDensity} proves the numbered
-results. In particular, \texttt{fixedDegree} verifies the reduction
-from Simple Max Cut and the exact integer threshold test in
-Theorem~\ref{thm:fixedDegree}. The theorem \texttt{graphGap} gives
-the score and spectral bounds from the stated incidence and mixing
-hypotheses. The rounding proofs start from real correlations satisfying
-\eqref{eq:correlation} and finite level sums. They include a rational
-certificate for the threshold mixture and the inequalities used in
-deterministic selection.
+\subsection{Lean formalization}
 
-The complexity deductions, path and cycle algorithm, cited hardness
-and expander inputs, semidefinite relaxation, Gaussian probability
-formula and numerical implementation are arguments in the paper.
-The formalization has no model of computational complexity.
+The Lean~4 library \texttt{DisjointDensity}~\cite{leanDisjointDensity}
+proves the numbered statements. The declaration \texttt{fixedDegree}
+verifies the reduction from Simple Max Cut and the integer threshold
+test in Theorem~\ref{thm:fixedDegree}. The declaration
+\texttt{graphGap} gives the score and spectral bounds under the
+stated incidence and mixing hypotheses. The rounding proofs start
+from \eqref{eq:correlation} and finite level sums. They include the
+rational certificate for the threshold mixture and the inequalities
+used in deterministic selection.
 
-The Hexagon source archive contains the library in \texttt{anc/lean/}.
-Run \mbox{\texttt{lake build}} there, then \mbox{\texttt{python3 -B checks/replay.py}}
-from \texttt{anc/} to audit the axioms and compare the statements in
-\texttt{palomar/DisjointDensity/} with their proofs.
+The complexity deductions, the algorithm for paths and cycles,
+the hardness and expander inputs, the semidefinite relaxation,
+the Gaussian probability formula and the numerical implementation
+are arguments in the text. The formalization does not model
+computational complexity.
 
-\subsection*{AI use}
-Generative AI was used extensively for literature searches, the
-reductions and rounding arguments, numerical certificates, writing,
-Lean proofs and tests. Separate automated reviews examined the
-reductions and the approximation analysis. The kernel checks cover
-the formal statements. No human verification is claimed.
+The source archive includes the Lean proofs and a guide matching
+them to the paper. The file \texttt{anc/README.md} gives the build
+and verification commands.
+
+\subsection{AI use}
+
+Generative AI was used extensively for literature searches,
+mathematical arguments, writing, Lean proofs and tests.
+It helped construct the reductions, design the rounding argument
+and compute numerical certificates. Separate automated reviews
+examined the reductions and the approximation analysis.
+Kernel checks apply to the formal statements under their stated
+hypotheses. No human verification is claimed.
 
 \begin{thebibliography}{99}
+\raggedright
 
-\bibitem{Alon} N. Alon,
-\href{https://doi.org/10.1007/s00493-020-4429-x}{Explicit expanders of every degree and size},
+\bibitem{Alon}
+N. Alon,
+\emph{Explicit expanders of every degree and size},
 Combinatorica \textbf{41} (2021), 447--463.
+\doi{10.1007/s00493-020-4429-x}.
 
-\bibitem{BCLS} T. N. Bui, S. Chaudhuri, F. T. Leighton and M. Sipser,
-\href{https://doi.org/10.1007/BF02579448}{Graph bisection algorithms with good average case behavior},
+\bibitem{BCLS}
+T. N. Bui, S. Chaudhuri, F. T. Leighton and M. Sipser,
+\emph{Graph bisection algorithms with good average case behavior},
 Combinatorica \textbf{7} (1987), 171--191.
+\doi{10.1007/BF02579448}.
 
-\bibitem{C} M. Charikar,
-\href{https://doi.org/10.1007/3-540-44436-X_10}{Greedy approximation algorithms for finding dense components in a graph},
+\bibitem{C}
+M. Charikar,
+\emph{Greedy approximation algorithms for finding dense components in a graph},
 APPROX 2000, Lecture Notes in Comput. Sci. \textbf{1913}, Springer, 2000, 84--95.
+\doi{10.1007/3-540-44436-X_10}.
 
-\bibitem{GJS} M. R. Garey, D. S. Johnson and L. Stockmeyer,
-\href{https://doi.org/10.1016/0304-3975(76)90059-1}{Some simplified NP-complete graph problems},
+\bibitem{GJS}
+M. R. Garey, D. S. Johnson and L. Stockmeyer,
+\emph{Some simplified NP-complete graph problems},
 Theoret. Comput. Sci. \textbf{1} (1976), 237--267.
+\doi{10.1016/0304-3975(76)90059-1}.
 
-\bibitem{GW} M. X. Goemans and D. P. Williamson,
-\href{https://doi.org/10.1145/227683.227684}{Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming},
+\bibitem{GW}
+M. X. Goemans and D. P. Williamson,
+\emph{Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming},
 J. ACM \textbf{42} (1995), 1115--1145.
+\doi{10.1145/227683.227684}.
 
-\bibitem{GLS} M. Gr\"otschel, L. Lov\'asz and A. Schrijver,
-\href{https://doi.org/10.1007/978-3-642-97881-4}{\emph{Geometric Algorithms and Combinatorial Optimization}},
+\bibitem{GLS}
+M. Gr\"otschel, L. Lov\'asz and A. Schrijver,
+\emph{Geometric Algorithms and Combinatorial Optimization},
 Algorithms and Combinatorics \textbf{2}, Springer, 1988.
+\doi{10.1007/978-3-642-97881-4}.
 
-\bibitem{Had} S. Hadfield,
-\href{https://hexagonmath.org/2612.03595v1}{On the proof of optimal hardness of approximation for MaxCut},
-Hexagon 2612.03595v1 (2026).
+\bibitem{Had}
+S. Hadfield,
+\emph{On the proof of optimal hardness of approximation for MaxCut},
+preprint (2026). \hexref{2612.03595v1}.
 
-\bibitem{H} J. H{\aa}stad,
-\href{https://doi.org/10.1145/502090.502098}{Some optimal inapproximability results},
+\bibitem{H}
+J. H{\aa}stad,
+\emph{Some optimal inapproximability results},
 J. ACM \textbf{48} (2001), 798--859.
+\doi{10.1145/502090.502098}.
 
-\bibitem{JJK} V. Jel\'inek, E. Jel\'inkov\'a and J. Kratochv\'il,
-\href{https://doi.org/10.1002/jgt.70063}{On the hardness of switching to a small number of edges},
+\bibitem{JJK}
+V. Jel\'inek, E. Jel\'inkov\'a and J. Kratochv\'il,
+\emph{On the hardness of switching to a small number of edges},
 J. Graph Theory \textbf{113} (2026), 237--251.
+\doi{10.1002/jgt.70063}.
 
-\bibitem{Karp} R. M. Karp,
-\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Reducibility among combinatorial problems},
+\bibitem{Karp}
+R. M. Karp,
+\emph{Reducibility among combinatorial problems},
 in \emph{Complexity of Computer Computations}, Plenum, 1972, 85--103.
+\doi{10.1007/978-1-4684-2001-2_9}.
 
-\bibitem{KKMO} S. Khot, G. Kindler, E. Mossel and R. O'Donnell,
-\href{https://doi.org/10.1137/S0097539705447372}{Optimal inapproximability results for MAX-CUT and other 2-variable CSPs?},
+\bibitem{KKMO}
+S. Khot, G. Kindler, E. Mossel and R. O'Donnell,
+\emph{Optimal inapproximability results for MAX-CUT and other 2-variable CSPs?},
 SIAM J. Comput. \textbf{37} (2007), 319--357.
+\doi{10.1137/S0097539705447372}.
 
-\bibitem{KS} S. Khuller and B. Saha,
-\href{https://doi.org/10.1007/978-3-642-02927-1_50}{On finding dense subgraphs},
+\bibitem{KS}
+S. Khuller and B. Saha,
+\emph{On finding dense subgraphs},
 ICALP 2009, Lecture Notes in Comput. Sci. \textbf{5555}, Springer, 2009, 597--608.
-\href{https://www.cs.umd.edu/~samir/grant/ICALP09.pdf}{Extended version}.
+\doi{10.1007/978-3-642-02927-1_50}. \href{https://www.cs.umd.edu/~samir/grant/ICALP09.pdf}{Extended version}.
 
-\bibitem{Ma} C. Ma, Y. Fang, R. Cheng, L. V. S. Lakshmanan, W. Zhang and X. Lin,
-\href{https://doi.org/10.1145/3483940}{On directed densest subgraph discovery},
+\bibitem{Ma}
+C. Ma, Y. Fang, R. Cheng, L. V. S. Lakshmanan, W. Zhang and X. Lin,
+\emph{On directed densest subgraph discovery},
 ACM Trans. Database Syst. \textbf{46} (2021), no. 4, article 13, 1--45.
+\doi{10.1145/3483940}.
 
-\bibitem{MR} S. Mahajan and H. Ramesh,
-\href{https://doi.org/10.1137/S0097539796309326}{Derandomizing approximation algorithms based on semidefinite programming},
+\bibitem{MR}
+S. Mahajan and H. Ramesh,
+\emph{Derandomizing approximation algorithms based on semidefinite programming},
 SIAM J. Comput. \textbf{28} (1999), 1641--1663.
+\doi{10.1137/S0097539796309326}.
 
-\bibitem{Direct} OpenAI,
-\href{https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-Direct-Proof-of-Optimal-Max-Cut-Hardness-September-23-2026}{A direct proof of optimal Max-Cut hardness},
+\bibitem{Direct}
+OpenAI,
+\emph{A direct proof of optimal Max-Cut hardness},
 preprint, 23 September 2026, public release 6 October 2026.
+\href{https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-Direct-Proof-of-Optimal-Max-Cut-Hardness-September-23-2026}{Preprint}.
 
-\bibitem{RVW} O. Reingold, S. Vadhan and A. Wigderson,
-\href{https://doi.org/10.2307/3062153}{Entropy waves, the zig-zag graph product, and new constant-degree expanders},
+\bibitem{RVW}
+O. Reingold, S. Vadhan and A. Wigderson,
+\emph{Entropy waves, the zig-zag graph product, and new constant-degree expanders},
 Ann. of Math. (2) \textbf{155} (2002), 157--187.
+\doi{10.2307/3062153}.
 
-\bibitem{St} A. Stankovi\'c,
-\href{https://doi.org/10.1016/j.ipl.2022.106244}{On regularity of Max-CSPs and Min-CSPs},
+\bibitem{St}
+A. Stankovi\'c,
+\emph{On regularity of Max-CSPs and Min-CSPs},
 Inform. Process. Lett. \textbf{176} (2022), 106244.
+\doi{10.1016/j.ipl.2022.106244}.
 
-\bibitem{TSSW} L. Trevisan, G. B. Sorkin, M. Sudan and D. P. Williamson,
-\href{https://doi.org/10.1137/S0097539797328847}{Gadgets, approximation, and linear programming},
+\bibitem{TSSW}
+L. Trevisan, G. B. Sorkin, M. Sudan and D. P. Williamson,
+\emph{Gadgets, approximation, and linear programming},
 SIAM J. Comput. \textbf{29} (2000), 2074--2097.
+\doi{10.1137/S0097539797328847}.
 
 \bibitem{leanDisjointDensity}
-{\raggedright T.-A. Vu-Le, \emph{DisjointDensity},
-Lean~4 formalization of directed density on disjoint sets (2026).
-\newline\url{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/charikar2000.2-hardness/lean}.\par}
+\leansource{DisjointDensity}{directed density on disjoint sets}
+  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/charikar2000.2-hardness/lean}
 
-\bibitem{Wang} J. Wang,
-\href{https://doi.org/10.1016/j.dam.2025.10.060}{Approximation algorithm for extracting densest subgraph over matching-like constraints},
+\bibitem{Wang}
+J. Wang,
+\emph{Approximation algorithm for extracting densest subgraph over matching-like constraints},
 Discrete Appl. Math. \textbf{380} (2026), 511--528.
+\doi{10.1016/j.dam.2025.10.060}.
+
 \end{thebibliography}
+
 \end{document}

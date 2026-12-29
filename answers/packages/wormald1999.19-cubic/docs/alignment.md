@@ -1,6 +1,6 @@
-# Formal correspondence
+# Lean formalization
 
-[Manuscript](paper.pdf) · [Challenge](../lean/palomar/LateClique/Challenge.lean) · [Solution](../lean/palomar/LateClique/Solution.lean) · [Comparator](../lean/palomar/LateClique/comparator.json) · [Proof dependencies](paper_routes.tsv)
+[Paper](paper.pdf) · [Challenge](../lean/palomar/LateClique/Challenge.lean) · [Solution](../lean/palomar/LateClique/Solution.lean) · [Comparator](../lean/palomar/LateClique/comparator.json) · [Proof dependencies](paper_routes.tsv)
 
 ## The process and its events
 
@@ -18,52 +18,52 @@ The [moment definitions](../lean/LateClique/MomentDefs.lean) use falling factori
 
 The [history recursion](../lean/LateClique/HistoryDefs.lean) records accepted edges as unordered pairs in chronological order. After a stop the list stays fixed. On the event `realizes d E`, `readHistory` separates the exterior list from the internal schedule. An internal rank is the number of later exterior edges. [Insertion](../lean/LateClique/Reinsert.lean) preserves the order of ties. A rank greater than the length of an independent exterior run places its edge before that run.
 
-The [schedule law](../lean/LateClique/ScheduleMass.lean) assigns mass to every admissible ordered list. The expectation `markedMean` divided by the probability of `realizes d E` represents conditioning on a prescribed isolated graph and a regular finish. The comparison `independentMean` averages against the schedule and an unconditioned exterior run. Total variation means the difference tends to zero for every family of tests taking values in $[0,1]$, including ones that depend on $m$. For Theorem E, `uniformSites` averages the reconstructed word over all sets of size $d+1$.
+The [schedule law](../lean/LateClique/ScheduleMass.lean) assigns mass to every admissible ordered list. The expectation `markedMean` divided by the probability of `realizes d E` represents conditioning on a prescribed isolated graph and a regular finish. The comparison `independentMean` averages against the schedule and an unconditioned exterior run. Total variation means the difference tends to zero for every family of tests taking values in $[0,1]$, including ones that depend on $m$. For Theorem 8, `uniformSites` averages the reconstructed word over all sets of size $d+1$.
 
-The [timing event](../lean/LateClique/TimingDefs.lean) tests for at least one clique with first rank at most $j$. When several cliques occur, $B_*$ is the minimum of their ranks. The event is false if no clique occurs. For a clique of size $s=d+1$ the shortest final segment has length $T_n=\binom{s}{2}+B_*$ on clique existence. [Corollary 31](../lean/LateClique/FinalSpan.lean) assigns zero to $T_n$ on the complementary event, so absence cannot inflate the mean. Its median test uses strict tail probabilities at eight and nine.
+The [timing event](../lean/LateClique/TimingDefs.lean) tests for at least one clique with first rank at most $j$. When several cliques occur, $B_*$ is the minimum of their ranks. The event is false if no clique occurs. For a clique of size $s=d+1$ the shortest final segment has length $T_n=\binom{s}{2}+B_*$ on clique existence. [Corollary 36](../lean/LateClique/FinalSpan.lean) assigns zero to $T_n$ on the complementary event, so absence cannot inflate the mean. Its median test uses strict tail probabilities at eight and nine.
 
 ## Results
 
 The declarations below are in the namespace `LateClique`. The Solution has matching declarations in `LateCliqueChallenge`.
 
-| Manuscript | Lean | Scope |
+| Statement | Lean | Scope |
 | --- | --- | --- |
-| Theorem A | [`disconnectionLaw`](../lean/LateClique/Disconnection.lean) | Disconnection probabilities and the typical disconnection in each parity class and under regularity. |
-| Theorem B | [`prescribedLaw`](../lean/LateClique/ComponentLaw.lean) | Probability of a prescribed regular graph on a fixed isolated set with regular exterior. |
-| Corollary 1 | [`componentMoments`](../lean/LateClique/ComponentMoments.lean) | Joint factorial moments of distinct connected regular component counts. |
-| Proposition 2 | [`tinyLaw`](../lean/LateClique/ComponentLaw.lean) | Probability of a prescribed deficient clique with regular exterior. |
-| Theorem C | [`outsideLaw`](../lean/LateClique/OutsideLaw.lean) | Labelled shape probabilities and both the point and tail probabilities of the mass outside the largest component. |
-| Corollary 3 | [`conditionedOutside`](../lean/LateClique/OutsideConditional.lean) | Labelled shape given a regular finish and at least k vertices outside the largest component. |
-| Theorem D | [`historyLaw`](../lean/LateClique/HistoryLimit.lean) | Joint total variation law of the internal ranks and the entire exterior edge list for a prescribed isolated regular graph. |
-| Theorem E | [`disconnectedHistoryLaw`](../lean/LateClique/HistoryLaw.lean) | Total variation reconstruction of the full edge list conditional on disconnection and regularity. |
-| Lemma 4 | [`terminal`](../lean/LateClique/Run.lean) | The deterministic edge bound suffices to run the process to termination. |
-| Lemma 5 | [`completion`](../lean/LateClique/Completion.lean) | A partial graph with large even deficit admits a regular completion. |
-| Lemma 6 | [`reservation`](../lean/LateClique/Reservation.lean) | Probability of saturating an exterior set while leaving a fixed set untouched. |
-| Corollary 7 | [`fixedFinish`](../lean/LateClique/Join.lean) | Lower bound for a prescribed regular subgraph and regular finish. |
-| Proposition 8 | [`cliqueLower`](../lean/LateClique/Clique.lean) | Lower bound for a regular finish with a clique component. |
-| Proposition 9 | [`logarithmicLower`](../lean/LateClique/Wormald.lean) | Joint and conditional lower bounds on the logarithmic scale. |
-| Corollary 10 | [`wormald`](../lean/LateClique/Wormald.lean) | Divergence of the rescaled probability in Wormald's cubic conjecture. |
-| Lemma 11 | [`exposureMean`](../lean/LateClique/Exposure.lean) | Expected Poisson mass for the stopped discrete exposure. |
-| Lemma 12 | [`exposureTail`](../lean/LateClique/Exposure.lean) | Exponential lower deviation bound for the stopped mass. |
-| Corollary 13 | [`rapidExposure`](../lean/LateClique/Track.lean) | Lower tail of the exposure at a fixed index. |
-| Proposition 14 | [`clockLaw`](../lean/LateClique/ClockLaw.lean) | Joint concentration of exposure and the configuration of the active vertices. |
-| Corollary 15 | [`finishLaw`](../lean/LateClique/ExactStage.lean) | A regular finish has probability tending to one for even total capacity. |
-| Proposition 16 | [`cutBound`](../lean/LateClique/Isolation.lean) | A uniform bound for a prescribed cut with a small side. |
-| Proposition 17 | [`macroscopic`](../lean/LateClique/Macro.lean) | Exponential exclusion of a cut with both sides of positive density. |
-| Lemma 18 | [`tailProcess`](../lean/LateClique/Identification.lean) | Identification of the terminal recurrence with the success probability from a specified state. |
-| Proposition 19 | [`tailLaw`](../lean/LateClique/TailLaw.lean) | Convergence, positivity and rational error bounds for the terminal recurrence. |
-| Corollary 20 | [`cliqueLimit`](../lean/LateClique/TailLaw.lean) | Strict factorial lower bound for the limiting clique constant. |
-| Proposition 21 | [`tailLower`](../lean/LateClique/Correction.lean) | A strict lower bound including the contribution from one internal transition. |
-| Lemma 22 | [`smallProcess`](../lean/LateClique/SmallProcess.lean) | Exact product for a deficient clique and a regular exterior. |
-| Corollary 23 | [`smallLimit`](../lean/LateClique/SmallLimit.lean) | Scaled limit of the deficient clique product. |
-| Corollary 24 | [`smallLower`](../lean/LateClique/SmallLower.lean) | Lower bound for disconnection with a deficient clique. |
-| Proposition 25 | [`scheduleLaw`](../lean/LateClique/ScheduleMass.lean) | Positive masses, normalization and first-rank distribution of the insertion schedule. |
-| Proposition 26 | [`rankTail`](../lean/LateClique/RankAsymptotic.lean) | Reciprocal tail of the limiting first rank and divergence of its mean. |
-| Corollary 27 | [`meanRank`](../lean/LateClique/HistoryLaw.lean) | Divergence of the first-rank expectation for a prescribed isolated regular graph. |
-| Corollary 28 | [`cliqueTiming`](../lean/LateClique/TimingLaw.lean) | Limiting distribution of the first rank of a clique given disconnection and regularity. |
-| Proposition 29 | [`cubicConstant`](../lean/LateClique/CubicConstant.lean) | A rational enclosure of the limiting cubic disconnection constant. |
-| Corollary 30 | [`cubicMedian`](../lean/LateClique/TimingLaw.lean) | Cubic first-rank probabilities on either side of the median and the probability of a final clique block. |
-| Corollary 31 | [`finalSpanLaw`](../lean/LateClique/FinalSpan.lean) | Divergent mean of the shortest final segment containing a clique and the eventual cubic median of nine. |
+| Theorem 1 | [`disconnectionLaw`](../lean/LateClique/Disconnection.lean) | Disconnection probabilities and the typical disconnection in each parity class and under regularity. |
+| Theorem 2 | [`prescribedLaw`](../lean/LateClique/ComponentLaw.lean) | Probability of a prescribed regular graph on a fixed isolated set with regular exterior. |
+| Corollary 3 | [`componentMoments`](../lean/LateClique/ComponentMoments.lean) | Joint factorial moments of distinct connected regular component counts. |
+| Proposition 4 | [`tinyLaw`](../lean/LateClique/ComponentLaw.lean) | Probability of a prescribed deficient clique with regular exterior. |
+| Theorem 5 | [`outsideLaw`](../lean/LateClique/OutsideLaw.lean) | Labelled shape probabilities and both the point and tail probabilities of the mass outside the largest component. |
+| Corollary 6 | [`conditionedOutside`](../lean/LateClique/OutsideConditional.lean) | Labelled shape given a regular finish and at least k vertices outside the largest component. |
+| Theorem 7 | [`historyLaw`](../lean/LateClique/HistoryLimit.lean) | Joint total variation law of the internal ranks and the entire exterior edge list for a prescribed isolated regular graph. |
+| Theorem 8 | [`disconnectedHistoryLaw`](../lean/LateClique/HistoryLaw.lean) | Total variation reconstruction of the full edge list conditional on disconnection and regularity. |
+| Lemma 9 | [`terminal`](../lean/LateClique/Run.lean) | The deterministic edge bound suffices to run the process to termination. |
+| Lemma 10 | [`completion`](../lean/LateClique/Completion.lean) | A partial graph with large even deficit admits a regular completion. |
+| Lemma 11 | [`reservation`](../lean/LateClique/Reservation.lean) | Probability of saturating an exterior set while leaving a fixed set untouched. |
+| Corollary 12 | [`fixedFinish`](../lean/LateClique/Join.lean) | Lower bound for a prescribed regular subgraph and regular finish. |
+| Proposition 13 | [`cliqueLower`](../lean/LateClique/Clique.lean) | Lower bound for a regular finish with a clique component. |
+| Proposition 14 | [`logarithmicLower`](../lean/LateClique/Wormald.lean) | Joint and conditional lower bounds on the logarithmic scale. |
+| Corollary 15 | [`wormald`](../lean/LateClique/Wormald.lean) | Divergence of the rescaled probability in Wormald's cubic conjecture. |
+| Lemma 16 | [`exposureMean`](../lean/LateClique/Exposure.lean) | Expected Poisson mass for the stopped discrete exposure. |
+| Lemma 17 | [`exposureTail`](../lean/LateClique/Exposure.lean) | Exponential lower deviation bound for the stopped mass. |
+| Corollary 18 | [`rapidExposure`](../lean/LateClique/Track.lean) | Lower tail of the exposure at a fixed index. |
+| Proposition 19 | [`clockLaw`](../lean/LateClique/ClockLaw.lean) | Joint concentration of exposure and the configuration of the active vertices. |
+| Corollary 20 | [`finishLaw`](../lean/LateClique/ExactStage.lean) | A regular finish has probability tending to one for even total capacity. |
+| Proposition 21 | [`cutBound`](../lean/LateClique/Isolation.lean) | A uniform bound for a prescribed cut with a small side. |
+| Proposition 22 | [`macroscopic`](../lean/LateClique/Macro.lean) | Exponential exclusion of a cut with both sides of positive density. |
+| Lemma 23 | [`tailProcess`](../lean/LateClique/Identification.lean) | Identification of the terminal recurrence with the success probability from a specified state. |
+| Proposition 24 | [`tailLaw`](../lean/LateClique/TailLaw.lean) | Convergence, positivity and rational error bounds for the terminal recurrence. |
+| Corollary 25 | [`cliqueLimit`](../lean/LateClique/TailLaw.lean) | Strict factorial lower bound for the limiting clique constant. |
+| Proposition 26 | [`tailLower`](../lean/LateClique/Correction.lean) | A strict lower bound including the contribution from one internal transition. |
+| Lemma 27 | [`smallProcess`](../lean/LateClique/SmallProcess.lean) | Exact product for a deficient clique and a regular exterior. |
+| Corollary 28 | [`smallLimit`](../lean/LateClique/SmallLimit.lean) | Scaled limit of the deficient clique product. |
+| Corollary 29 | [`smallLower`](../lean/LateClique/SmallLower.lean) | Lower bound for disconnection with a deficient clique. |
+| Proposition 30 | [`scheduleLaw`](../lean/LateClique/ScheduleMass.lean) | Positive masses, normalization and first-rank distribution of the insertion schedule. |
+| Proposition 31 | [`rankTail`](../lean/LateClique/RankAsymptotic.lean) | Reciprocal tail of the limiting first rank and divergence of its mean. |
+| Corollary 32 | [`meanRank`](../lean/LateClique/HistoryLaw.lean) | Divergence of the first-rank expectation for a prescribed isolated regular graph. |
+| Corollary 33 | [`cliqueTiming`](../lean/LateClique/TimingLaw.lean) | Limiting distribution of the first rank of a clique given disconnection and regularity. |
+| Proposition 34 | [`cubicConstant`](../lean/LateClique/CubicConstant.lean) | A rational enclosure of the limiting cubic disconnection constant. |
+| Corollary 35 | [`cubicMedian`](../lean/LateClique/TimingLaw.lean) | Cubic first-rank probabilities on either side of the median and the probability of a final clique block. |
+| Corollary 36 | [`finalSpanLaw`](../lean/LateClique/FinalSpan.lean) | Divergent mean of the shortest final segment containing a clique and the eventual cubic median of nine. |
 
 The auxiliary comparison statements `eligible`, `hazard`, `cutoff`, `lower`, `separation`, `generator`, `switchBound` and `tailLimit` are analytic estimates under their displayed hypotheses. The disproof of the cubic conjecture uses the discrete graph argument in `wormald`. The proof of `disconnectionLaw` includes the exposure, cut, transfer and terminal estimates. Prior results on threshold behavior and cycle counts provide context in the article.
 

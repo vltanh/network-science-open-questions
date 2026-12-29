@@ -14,7 +14,7 @@ Suppose $1\le d<n$ and $nd$ is even. Let $N$ count labelled simple $d$-regular g
 | $\liminf d/\sqrt n>c_*$, $d\le n/2$ | Some $d$-vertex-connected $G$ has $NP(G)\ge NA(G)\ge\exp(\Omega(d))$. |
 | $d\sim c_*\sqrt n$, $d-c_*\sqrt n-c_*^2\log d\to+\infty$ | Some $d$-vertex-connected $G$ has $NA(G)\to\infty$. |
 
-For $D=A$ or $P$ and $M_D=\max_G ND(G)$, the limit of $(\log M_D)/d$ at $d\sim c\sqrt n$ is the variational function $J(c)$ in §1 for every $c>0$. When $d/\sqrt n\to\infty$ and $d=o(n)$, $\log M_D\sim 2d^3/n$. Every target containing a clique of order $d$ realizes these logarithmic rates.
+For $D=A$ or $P$ and $M_D=\max_G ND(G)$, the limit of $(\log M_D)/d$ at $d\sim c\sqrt n$ is the variational function $J(c)$ in Section 2.3 for every $c>0$. When $d/\sqrt n\to\infty$ and $d=o(n)$, $\log M_D\sim 2d^3/n$. Every target containing a clique of order $d$ realizes these logarithmic rates.
 
 A change of measure on edge orders recovers a deficit of $d^2/(12n)$ in the log likelihood. The upper bound singles out orders in which almost every remaining point lies in a closed neighbourhood. Counting weighted terminal graphs inside a clique gives matching exponents.
 

@@ -2,22 +2,27 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amssymb}
 \usepackage[expansion=false]{microtype}
-\usepackage[letterpaper,textwidth=6.15in,textheight=8.8in,headheight=14pt,headsep=18pt]{geometry}
-\usepackage[unicode,hidelinks]{hyperref}
-\hypersetup{
-  pdftitle={Disconnection in the random d-process and Wormald's cubic conjecture},
-  pdfauthor={The-Anh Vu-Le},
-  pdfsubject={The conditional disconnection probability in Wormald's Conjecture 6.1},
-  pdfkeywords={random graph process, bounded degrees, connectivity, conditional edge order}
-}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
 \setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\newtheorem*{mainanswer}{Main theorem}
 \newtheorem{theorem}{Theorem}
-\renewcommand{\thetheorem}{\Alph{theorem}}
-\newtheorem{lemma}{Lemma}
-\newtheorem{proposition}[lemma]{Proposition}
-\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
 \newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \newline\url{#3}.}
+
 \newcommand{\E}{\mathbb E}
 \newcommand{\PP}{\mathbb P}
 \newcommand{\one}{\mathbf 1}
@@ -28,35 +33,46 @@
 \newcommand{\Aut}{\operatorname{Aut}}
 \newcommand{\Pois}{\operatorname{Pois}}
 \newcommand{\fall}[2]{(#1)_{#2}}
+
+\hypersetup{
+  pdftitle={Disconnection in the random d-process and Wormald's cubic conjecture},
+  pdfauthor={The-Anh Vu-Le},
+  pdfsubject={Wormald's Conjecture~6.1 on disconnection given a cubic finish},
+  pdfkeywords={Random graph process, degree restriction, connectivity, conditional edge order, small components}
+}
+
 \title[Disconnection in the random $d$-process]{Disconnection in the random $d$-process\\and Wormald's cubic conjecture}
 \author{The-Anh Vu-Le}
 \subjclass[2020]{Primary 05C80. Secondary 60C05, 60J10}
-\keywords{Random graph process, bounded degrees, connectivity, conditional edge order, small components}
+\keywords{Random graph process, degree restriction, connectivity, conditional edge order, small components}
 \date{}
+
 \begin{document}
+
 \begin{abstract}
-In the random $d$-process each step adds a uniformly chosen missing edge
-whose endpoints have degree below $d$. Wormald's Conjecture 6.1 predicts
-that, given a cubic finish, the probability of disconnection is asymptotic
-to $cn^{-2}$ with $c$ near $0.25$. We prove that it is asymptotic to
-$C_3/(\log n)^8$, where $74.310320052973<C_3<74.310320052978$.
-For every fixed $d\ge 3$ the corresponding probability given a regular
-finish is asymptotic to $C_d/(\log n)^{d^2-1}$. A disconnected regular
-finish typically consists of a clique on $d+1$ vertices and a connected
-remainder. We recover the conditional law of the entire edge order
-in total variation by inserting the clique edges into an independent
-ordinary process. Given disconnection and a cubic finish, the shortest
-final segment containing a clique component has median length nine
-for all sufficiently large even orders. Its mean diverges even when
-we assign length zero to runs without such a clique. We also determine
-the unconditioned disconnection probability and the law of prescribed
-isolated regular graphs.
+Wormald conjectured that the random degree-restricted graph process,
+given a cubic finish, ends disconnected with probability asymptotic
+to $cn^{-2}$ for $c$ near $0.25$. We prove that the probability is
+asymptotic to $C_3/(\log n)^8$, with
+$74.310320052973<C_3<74.310320052978$. For each fixed $d\ge3$,
+the corresponding probability given a $d$-regular finish is
+asymptotic to $C_d/(\log n)^{d^2-1}$ along $dn$ even. Typically
+a disconnected regular finish consists of a clique on $d+1$ vertices
+and a connected remainder. We derive the law of the accepted edge
+order by tracking vertices that remain untouched until near the end
+and solving a finite recurrence for the remaining edges. Given a
+disconnected cubic finish, the shortest final segment containing a
+clique component has median length nine for all sufficiently large
+even orders. Its mean diverges even if a run without such a clique
+is assigned length zero.
 \end{abstract}
 \maketitle
 
 \section{Introduction}\label{sec:intro}
 
-Start with $n$ isolated labelled vertices. Choose uniformly among
+\subsection{The question}
+
+Start with $n$ isolated labeled vertices. Choose uniformly among
 missing edges whose endpoints both have degree below $d$, add the
 chosen edge, and repeat until no eligible edge remains. Write $G_n$
 for the terminal graph of this \emph{random $d$-process}, $\Rn$ for
@@ -65,7 +81,6 @@ A vertex of degree less than $d$ is \emph{active}. All graphs are
 simple, $d$ is fixed and logarithms are natural. Limits conditional
 on $\Rn$ are taken along $dn$ even.
 
-\subsection{Wormald's conjecture and the answer}
 How likely is a disconnected graph if the process finishes cubic?
 Ruci\'nski and Wormald \cite{connected} predicted the following
 asymptotic, recorded as Conjecture~6.1 in Wormald's 1999 survey
@@ -78,12 +93,115 @@ simulations in \cite[pp.~68--69]{connected}
 gave nearly a straight line of slope $2$ on plotting $-\log p_n$
 against $\log n$ for orders from $20$ to $80$.
 
-The conjecture is false. Disconnection is much more likely in the
-process. The smallest possible $d$-regular component is a clique, and
-its vertices can wait untouched until the rest of the graph is
-almost full. This costs a power of $1/\log n$ after summing over
-their possible locations. The same mechanism applies at every
-fixed degree $d\ge3$.
+\subsection{Main results}
+
+We disprove Conjecture~6.1. Four vertices can remain untouched
+until the rest of the graph is nearly full, then form a clique
+in the final steps.
+
+\begin{mainanswer}
+For the cubic process along even orders,
+\[
+ p_n\sim\frac{C_3}{(\log n)^8},\qquad
+ 74.310320052973<C_3<74.310320052978.
+\]
+Given a disconnected cubic finish, the graph consists of a $K_4$
+and a connected remainder with probability tending to one.
+\end{mainanswer}
+
+In particular $n^2p_n\to\infty$. Section~\ref{sec:finite}
+proves this divergence directly. The asymptotic formula follows
+from Theorem~\ref{main:disconnection} and the bounds on $C_3$
+from Proposition~\ref{prop:cubic-constant}.
+For every fixed $d\ge3$ the conditional probability has order
+$(\log n)^{1-d^2}$, and the clique has $d+1$ vertices.
+
+The logarithmic formula has local slope $8/\log n$ on the
+plot above, equal to $2$ at $n=\ee^4\approx54.6$. The levels are
+quite different at these orders. At $n=50$ the leading term gives
+about $0.00135$, whereas the reported estimate is $0.000086122$.
+
+The law of the edge order gives a more detailed prediction.
+Given a disconnected cubic finish, the shortest final segment
+containing all edges of a clique component has median length
+nine for all sufficiently large even orders. Its mean diverges
+even if we assign length zero when the clique is absent
+(Corollary~\ref{cor:span}).
+
+\subsection{Prior work}
+
+Ruci\'nski and Wormald \cite{orig,connected} proved that for
+$d\ge3$ the terminal graph is connected with high probability
+and that $\PP(\Rn)\to1$ along $dn$ even. In
+\cite[Section~2]{connected} they indexed a prescribed $K_4$ by its
+edge order and its insertion times, obtaining an upper bound
+sufficient to exclude such a component with high probability.
+The recurrence in Section~\ref{sec:terminal} sums over insertion
+times by tracking the missing clique edges and the remaining
+deficit outside the clique. It yields the asymptotic probability
+in Theorem~\ref{main:disconnection} and, in Section~\ref{sec:order},
+the conditional distribution of the insertion times.
+
+Hofstad \cite{hof} determined the limiting times at which the minimum
+degree increases. Ruci\'nski and Wormald \cite{sharp} obtained sharp
+degree counts and saturation probabilities. For $dn$ even the
+probability of failing to finish regular is asymptotic to
+$(d-1)/\log n$, much larger than \eqref{eq:unconditional}.
+For $dn$ odd their proof identifies a vertex of final degree $d-3$
+as the dominant cause of failure to saturate.
+
+Their factorial moment estimate already implies a lower bound
+that rules out the inverse-square prediction. Section~\ref{sec:counts}
+gives the deduction, including the passage to a fixed number
+of remaining steps.
+
+Other comparisons probe different aspects of the process. The
+local limit of R\'ath, Sz\H oke and Warnke \cite{local} describes
+typical neighborhoods. Molloy, Surya and Warnke \cite{msw}
+distinguish the process from uniform sampling for bounded degree
+sequences far from regularity. For fixed regular degree $d\ge31$,
+Harangi and M\'arton \cite{hm} distinguish the laws by cycle
+counts, settling a separate contiguity question in that range.
+Disconnection has probability tending to zero in both models,
+so the different rates alone cannot decide contiguity.
+
+\subsection{Proof strategy}
+
+Put $D=d-1$ and $Z_n=n(\log n)^D$.
+A specified set of $k$ untouched vertices competes for partners
+with the active vertices of its exterior. If $A$ exterior vertices
+are active and $F$ exterior pairs are eligible, the probability
+of another exterior edge is $F/(F+kA+\binom k2)$. The sum of the
+ratios $A/F$, with a small quadratic correction, measures how
+much opportunity the set has had to receive an edge.
+
+Suppose $d(n-k)$ is even and $k$ is fixed. When the exterior
+is $M=\lfloor\log\log(n-k)\rfloor$ edges short of regularity,
+typically its remaining work is to match $2M$ vertices. The chance of leaving the prescribed set
+untouched
+until then is about $(2D!\,M/Z_n)^k$ along a typical exterior
+history. A finite recurrence gives a further factor of order
+$M^{-k}$ for success from that point. The powers of $M$ cancel.
+
+The difficulty is that conditioning on an empty cut favors exterior
+histories with unusually little exposure. An exceptional probability
+of $o(1)$ can swamp the desired probability of order $Z_n^{-k}$.
+Section~\ref{sec:exposure} bounds the lower tail of exposure by a
+product supermartingale. Section~\ref{sec:small} combines this
+bound with the cost of avoiding crossings, including histories with
+early internal edges. Section~\ref{sec:large} treats large cuts by
+permuting blocks of endpoints. Sections~\ref{sec:terminal}
+and~\ref{sec:assembly} derive the recurrence and the leading terms.
+Retaining the edge labels and times in the recurrence gives the
+conditional history law in Section~\ref{sec:order}. A backwards
+calculation in Section~\ref{sec:cubic} bounds the cubic constant.
+
+\section{Results and notation}\label{sec:statements}
+
+\subsection{Disconnection with and without regularity}
+The smallest possible component has order $d+1$ on a regular
+finish. Without conditioning, a single vertex or a single edge
+can form an entire component, depending on parity.
 
 \begin{theorem}\label{main:disconnection}
 For $d\ge3$ put $s=d+1$, $D=d-1$. The constants $L_F$ of
@@ -102,17 +220,6 @@ $d(n-1)$ is even and $a=2$ otherwise. Then
 Given $\D$, with probability tending to one $G_n$ consists of
 $K_a$ and a connected $d$-regular remainder.
 \end{theorem}
-
-In particular, for the cubic process on even orders,
-\[
- p_n\sim\frac{C_3}{(\log n)^8},
- \qquad 74.310320052973<C_3<74.310320052978
-\]
-by Proposition~\ref{prop:cubic-constant}. Thus $n^2p_n\to\infty$.
-The logarithmic formula has local slope $8/\log n$ on the
-plot above, equal to $2$ at $n=\ee^4\approx54.6$. The levels are
-quite different at these orders. At $n=50$ the leading term gives
-about $0.00135$, whereas the reported estimate is $0.000086122$.
 
 Conditioning matters. Without it, the cubic probability is
 asymptotic to $6/(\log n)^4$ for even $n$, typically due to an
@@ -134,94 +241,8 @@ describe the whole edge order. Corollaries~\ref{cor:timing}
 and~\ref{cor:median} give these probabilities. Corollary~\ref{cor:span}
 locates the median and shows that the mean diverges.
 
-\subsection{Prior work}
-Ruci\'nski and Wormald \cite{orig,connected} proved that for
-$d\ge3$ the terminal graph is connected with high probability
-and that $\PP(\Rn)\to1$ along $dn$ even. In
-\cite[Section~2]{connected} they indexed a prescribed $K_4$ by its
-edge order and its insertion times, obtaining an upper bound
-sufficient to exclude such a component with high probability.
-The recurrence in Section~\ref{sec:terminal} sums over insertion
-times by tracking the missing clique edges and the remaining
-deficit outside the clique. It yields the asymptotic probability
-in Theorem~\ref{main:disconnection} and, in Section~\ref{sec:order},
-the conditional distribution of the insertion times.
-
-Hofstad \cite{hof} determined the limiting times at which the minimum
-degree increases. Ruci\'nski and Wormald \cite{sharp} obtained sharp
-degree counts and saturation probabilities. For $dn$ even the
-probability of failing to finish regular is asymptotic to
-$(d-1)/\log n$, much larger than \eqref{eq:unconditional}.
-For $dn$ odd their proof identifies a vertex of final degree $d-3$
-as the dominant cause of failure to saturate.
-
-In fact, a disproof of the inverse-square prediction can be deduced
-from their degree counts. Put $k=d+1$, $dn$ even, $N=dn/2$ and
-$Z_n=n(\log n)^D$. By \cite[Theorem~1.5]{sharp}, the probability
-that a specified $k$-set is untouched after $N-t$ steps is
-asymptotic to $(2D!\,t/Z_n)^k$ whenever $t\to\infty$ and
-$t<\log n$. Indeed, divide the $k$th falling factorial moment of
-the isolated-vertex count by $n(n-1)\cdots(n-k+1)$. The process
-reaches $N-t$ for $2t>d^2$, since at termination the active
-vertices form a clique of order at most $d$ and the total deficit
-is at most $d^2$. For every sufficiently large \emph{fixed} $t$,
-the probability is at least $\tfrac12(2D!\,t/Z_n)^k$ for all
-sufficiently large $n$ depending on $t$.
-Otherwise one could take successive counterexamples with
-$t\to\infty$, choosing $n$ large enough that $t<\log n$ and filling
-the gaps with $t=\lfloor\sqrt{\log n}\rfloor$.
-
-Fix such a $t=M+dk/2$ with $2M\ge4(d+1)^3$. If the set is untouched,
-the exterior has deficit $2M$, the sum of its remaining degrees.
-By Lemma~\ref{lem:completion} it can be filled in $M$ further steps
-with probability at least $(2M+k)^{-2M}$, since at most $2M+k$
-vertices are active. At step $N-dk/2$ the untouched set is then
-identified by the active vertices and must fill to a clique. Summing these
-disjoint events gives a lower bound of order $(\log n)^{-kD}$.
-Section~\ref{sec:finite} gives a self-contained proof. A related
-completion switching occurs in \cite[Appendix~A.3, proof of
-Lemma~22]{msw}.
-
-Other comparisons probe different aspects of the process. The
-local limit of R\'ath, Sz\H oke and Warnke \cite{local} describes
-typical neighborhoods. Molloy, Surya and Warnke \cite{msw}
-distinguish the process from uniform sampling for bounded degree
-sequences far from regularity. For fixed regular degree $d\ge31$,
-Harangi and M\'arton \cite{hm} distinguish the laws by cycle
-counts, settling a separate contiguity question in that range.
-Disconnection has probability tending to zero in both models,
-so the different rates alone cannot decide contiguity.
-
-\subsection{Proof strategy}
-A specified set of $k$ untouched vertices competes for partners
-with the active vertices of its exterior. If $A$ exterior vertices
-are active and $F$ exterior pairs are eligible, the probability
-of another exterior edge is $F/(F+kA+\binom k2)$. The sum of the
-ratios $A/F$, with a small quadratic correction, measures how
-much opportunity the set has had to receive an edge.
-
-Suppose $d(n-k)$ is even and $k$ is fixed. When the exterior
-is $M=\lfloor\log\log(n-k)\rfloor$ edges short of regularity,
-typically its remaining work is to match $2M$ vertices. The chance of leaving the prescribed set untouched
-until then is about $(2D!\,M/Z_n)^k$ along a typical exterior
-history. A finite recurrence gives a further factor of order
-$M^{-k}$ for success from that point. The powers of $M$ cancel.
-
-The difficulty is that conditioning on an empty cut favors exterior
-histories with unusually little exposure. An exceptional probability
-of $o(1)$ can swamp the desired probability of order $Z_n^{-k}$.
-Section~\ref{sec:exposure} bounds the lower tail of exposure by a
-product supermartingale. Section~\ref{sec:small} combines this
-bound with the cost of avoiding crossings, including histories with
-early internal edges. Section~\ref{sec:large} treats large cuts by
-permuting blocks of endpoints. Sections~\ref{sec:terminal}
-and~\ref{sec:assembly} derive the recurrence and the leading terms.
-Retaining the edge labels and times in the recurrence gives the
-conditional history law in Section~\ref{sec:order}. A backwards
-calculation in Section~\ref{sec:cubic} bounds the cubic constant.
-
-\subsection{Components of prescribed shape}
-For a fixed labelled graph $F$ on a prescribed $k$-set, let $[F]$
+\subsection{Components of prescribed shape}\label{sec:shapes}
+For a fixed labeled graph $F$ on a prescribed $k$-set, let $[F]$
 mean that the induced graph is $F$ and there are no edges from the
 set to its complement. For a nonnegative
 integer $r$ write $\fall xr=x(x-1)\cdots(x-r+1)$, with $\fall x0=1$.
@@ -283,7 +304,7 @@ entire graph outside the largest component.
 \subsection{The vertices outside the largest component}
 Let $J_n$ be the number of vertices outside a largest component.
 On $J_n=k<n/2$ this component is unique. Give the remaining
-vertices a uniform independent labelling by $1,\ldots,k$ and
+vertices a uniform independent labeling by $1,\ldots,k$ and
 denote their graph by $Y_n$. Write $\mathcal F_{d,k}$ for the
 set of all simple $d$-regular graphs with these labels, and put
 \[
@@ -293,7 +314,7 @@ set of all simple $d$-regular graphs with these labels, and put
 
 \begin{theorem}\label{main:outside}
 Let $d\ge3$ and $k\ge1$ be fixed. For $n\ge4k$ and
-$\PP(\Rn)>0$, the probabilities of the labelled outcomes sum
+$\PP(\Rn)>0$, the probabilities of the labeled outcomes sum
 to $\PP(J_n=k\mid\Rn)$. Along $dn$ even,
 \begin{align*}
  (\log n)^{kD}\,\PP(J_n=k,\ Y_n=F\mid\Rn)&\longrightarrow A_F
@@ -325,7 +346,7 @@ of $\PP(\Rn)$ and divide the limits in Theorem~\ref{main:outside}
 by the last one, whose constant is strictly positive.
 \end{proof}
 
-\subsection{Conditional edge order}
+\subsection{Conditional edge order}\label{sec:schedules}
 Keep the chronological list of accepted edges. On
 $\mathcal A_F=[F]\cap\Rn$ each edge lies either inside the
 prescribed set or in its exterior of order $m=n-k$. Let $W$ be
@@ -356,11 +377,11 @@ the masses
  \mu_F(\sigma)=\frac{R_0(b,k)}{R}\,P_E(b;\one_{\{\sigma\}}),
  \qquad b=B(\sigma),
 \]
-give a probability law on admissible schedules. Fix labellings
+give a probability law on admissible schedules. Fix labelings
 of the prescribed vertices and their complement throughout.
 
 \begin{theorem}\label{main:history}
-Let $d\ge3$ and let $F$ be a fixed labelled $d$-regular graph of
+Let $d\ge3$ and let $F$ be a fixed labeled $d$-regular graph of
 order $k\ge1$. As $m\to\infty$ along $dm$ even, $\mathcal A_F$
 has positive probability eventually and
 \[
@@ -381,7 +402,7 @@ $\D\cap\Rn$ has positive probability eventually. The conditional
 law of the full accepted edge list given this event has total
 variation distance $o(1)$ from the following experiment.
 \begin{enumerate}
-\item Choose a uniform $s$-set and use fixed labellings of this set
+\item Choose a uniform $s$-set and use fixed labelings of this set
 and its complement.
 \item Draw a schedule from $\mu_{K_s}$ on the set and independently
 draw a list from $\nu_m$ on its complement.
@@ -401,6 +422,7 @@ probability while its conditional expectation tends to infinity
 
 \section{An elementary disproof}\label{sec:finite}
 
+\subsection{Completing a partial graph}
 Here $d\ge1$ suffices. Write $r_v=d-\deg(v)$ for the residual
 degree. The \emph{deficit} on a vertex set is the sum of its residual
 degrees. We count ordered pairs in this section. Each eligible edge
@@ -434,6 +456,7 @@ Replace $uv$ by $xu,yv$. This preserves simplicity and the degree
 bound and increases the number of added edges.
 \end{proof}
 
+\subsection{Reserving a set of vertices}
 Fix a set $S$ of size $k$, put $U=S^c$, and let $B_U$ be the
 event that at step $d|U|/2$ the vertices of $U$ are all saturated
 and those of $S$ are untouched. We use this event only for even
@@ -545,6 +568,35 @@ For $d=3$, along even orders, $n^2\PP(\D\mid\Rn)\to\infty$.
 Use Proposition~\ref{thm:lower} and $(\log n)^8\le8!\,n$ from the
 exponential series.
 \end{proof}
+
+\subsection{A lower bound from degree counts}\label{sec:counts}
+
+The degree counts of Ruci\'nski and Wormald give a second proof
+of the lower bound for $d\ge3$. Put $k=d+1$, $dn$ even and
+$N=dn/2$. By \cite[Theorem~1.5]{sharp}, the probability
+that a specified $k$-set is untouched after $N-t$ steps is
+asymptotic to $(2D!\,t/Z_n)^k$ whenever $t\to\infty$ and
+$t<\log n$. Indeed, divide the $k$th falling factorial moment of
+the isolated-vertex count by $n(n-1)\cdots(n-k+1)$. The process
+reaches $N-t$ for $2t>d^2$, since at termination the active
+vertices form a clique of order at most $d$ and the total deficit
+is at most $d^2$. For every sufficiently large \emph{fixed} $t$,
+the probability is at least $\tfrac12(2D!\,t/Z_n)^k$ for all
+sufficiently large $n$ depending on $t$.
+Otherwise one could take successive counterexamples with
+$t\to\infty$, choosing $n$ large enough that $t<\log n$ and filling
+the gaps with $t=\lfloor\sqrt{\log n}\rfloor$.
+
+Fix such a $t=M+dk/2$ with $2M\ge4(d+1)^3$. If the set is untouched,
+the exterior has deficit $2M$, the sum of its remaining degrees.
+By Lemma~\ref{lem:completion} it can be filled in $M$ further steps
+with probability at least $(2M+k)^{-2M}$, since at most $2M+k$
+vertices are active. At step $N-dk/2$ the untouched set is then
+identified by the active vertices and must fill to a clique. Summing these
+disjoint events gives a lower bound of order $(\log n)^{-kD}$.
+A related
+completion switching occurs in \cite[Appendix~A.3, proof of
+Lemma~22]{msw}.
 
 \section{A discrete exposure variable}\label{sec:exposure}
 
@@ -1072,7 +1124,7 @@ for expansion and connectivity after vertex deletion appears in
 
 \section{A terminal recurrence and rational bounds}\label{sec:terminal}
 
-Fix a labelled $d$-regular target $F$ on $k$ vertices with edge set
+Fix a labeled $d$-regular target $F$ on $k$ vertices with edge set
 $E$. For a set $U\subseteq E$ of edges still to be added, let $a(U)$
 count the vertices incident to $U$ and put $e=|U|$. Let $z(U)$ be the
 number of pairs in this support that are absent from $E\setminus U$.
@@ -1329,13 +1381,13 @@ $M$, giving \eqref{eq:transfer}.
 By connectedness, two occurrences of the prescribed component
 types are disjoint unless they have the same vertex set. In
 the latter case they have the same type. Thus on a regular finish
-the number of injections of the labelled union $F$ realizing
+the number of injections of the labeled union $F$ realizing
 $[F]$ is exactly
 \[
  \prod_i \fall{X_i}{r_i} |\Aut F_i|^{r_i}.
 \]
 Indeed choose the components in order within each type, then
-an isomorphism from each labelled copy onto its chosen component.
+an isomorphism from each labeled copy onto its chosen component.
 Conversely, the restriction to each copy recovers these choices.
 Sum \eqref{eq:prescribed} from Theorem~\ref{main:components}
 over the $\fall nk\sim n^k$ injections and use
@@ -1383,8 +1435,8 @@ Theorem~\ref{main:components} gives
  \E U_F\sim A_F(\log n)^{-kD}.
 \]
 Moreover $\sum_F U_F=\one_{\Rn} N_k$, since each separated set
-on a regular finish admits $k!$ labellings. On $J_n=k$ and
-$\Rn$, $U_F$ is the probability of the labelled outcome $F$
+on a regular finish admits $k!$ labelings. On $J_n=k$ and
+$\Rn$, $U_F$ is the probability of the labeled outcome $F$
 given the graph. This proves the finite normalization. On
 $J_n<k$ it is zero. When $J_n>k$, we have $M_k\ge1$, so
 \eqref{eq:multiplicity} gives $U_F\le(1+2^k)M_k$. By the cut estimates of Propositions~\ref{prop:cut}
@@ -1423,7 +1475,7 @@ Its probability is negligible by \eqref{eq:medium}.
 \end{proof}
 
 \subsection{Cubic examples}
-For the examples in Section~\ref{sec:intro}, the limiting
+For the examples in Section~\ref{sec:shapes}, the limiting
 normalized second factorial moment is $L_{K_4\sqcup K_4}/L_{K_4}^2$
 by \eqref{eq:mixed}. A simple cubic graph of order six has
 complement a six-cycle or two triangles. Thus it is a triangular
@@ -1444,7 +1496,7 @@ gives the numerical intervals.
 \section{The edge order under conditioning}\label{sec:order}
 
 \subsection{A probability law on schedules}
-Take $d\ge3$ and a fixed labelled $d$-regular target $F$ of order
+Take $d\ge3$ and a fixed labeled $d$-regular target $F$ of order
 $k\ge1$. Use the notation of Section~\ref{sec:terminal}. To retain
 the schedule in \eqref{eq:rec}, put $P_\varnothing(j;g)=g(\varnothing)$
 for the empty list, and for $U\ne\varnothing$ set
@@ -1459,7 +1511,7 @@ incorrect internal choices contribute zero to the numerator.
 
 \begin{proposition}\label{prop:schedule}
 We have $0<R=\lim_j G(j)<\infty$. The masses $\mu_F$ in
-Section~\ref{sec:intro}, extended by zero off the admissible
+Section~\ref{sec:schedules}, extended by zero off the admissible
 schedules, are positive on every admissible schedule, sum to one
 and satisfy
 \[
@@ -1629,7 +1681,7 @@ Corollary~\ref{cor:saturation} give eventual positivity.
 Averaging the conditional laws for a prescribed clique over
 uniform locations weights an ordinary history by $X/\E X$.
 Indeed, the probability of each prescribed event is the same by
-relabelling. The desired weight is $I/\E I$. The difference of
+relabeling. The desired weight is $I/\E I$. The difference of
 the two weighted expectations of any test in $[0,1]$ is $o(1)$
 uniformly, since both measures dominate the one with density
 $H/\max(\E I,\E X)$, whose mass tends to one by
@@ -1640,7 +1692,7 @@ the extraction of $(\Sigma,W)$. For each internal edge, take the
 exterior prefix leaving its specified number of exterior edges
 and continue from there. Pull back a test of the full list by
 this rule and average the test over the locations. By symmetry
-the resulting test on a fixed labelled clique and exterior can
+the resulting test on a fixed labeled clique and exterior can
 be used in Theorem~\ref{main:history}. The latter, with
 $F=K_s$ as in Theorem~\ref{main:components}, replaces the
 conditional law by $\mu_{K_s}\otimes\nu_m$ at cost $o(1)$.
@@ -1835,16 +1887,18 @@ Proposition~\ref{prop:rank}. For $q=6$ apply
 Corollary~\ref{cor:median} at $j=2,3$.
 \end{proof}
 
-\section{Conclusion}
+\section{Conclusion}\label{sec:conclusion}
 
-The main contribution to disconnection comes from a set that
-escapes the early edges and then fills internally near the end.
-Given regularity, the smallest such set is a clique on $d+1$
-vertices. Its first rank has a limiting tail proportional to
-the reciprocal of the rank. This accounts for the divergence
-of the mean despite the short median in the cubic case.
+The disconnection probability given a cubic finish is asymptotic
+to $C_3/(\log n)^8$, disproving Wormald's inverse-square prediction.
+For any fixed $d\ge3$ the main contribution comes from a set of
+$d+1$ vertices that escapes the early edges and forms a clique
+near the end. The first rank of this clique has a limiting tail
+proportional to the reciprocal of the rank. This explains how
+the mean can diverge despite the short median in the cubic case.
 
-\subsection*{Further questions}
+\subsection{Further questions}
+
 How large can $j$ be as a function of $n$ before the tail estimate
 in Proposition~\ref{prop:rank} loses accuracy? A uniform estimate
 could give the growth rates of the means in
@@ -1854,80 +1908,96 @@ How fast may $k$ grow while \eqref{eq:prescribed} holds with
 uniform relative error over regular $F$? The cut estimate
 \eqref{eq:small} is uniform, but the transfer uses fixed $k$.
 
-\subsection*{Lean formalization}
-The Lean~4 proofs in \texttt{LateClique}~\cite{leanLateClique} start from the finite
-process, sampling ordered pairs and recording unordered edges.
-They cover the numbered results. In particular, \texttt{wormald}
-gives the elementary disproof, \texttt{disconnectionLaw} gives
-Theorem~\ref{main:disconnection}, and \texttt{historyLaw} and
-\texttt{disconnectedHistoryLaw} cover the entire edge order.
+\subsection{Lean formalization}
+
+The Lean~4 library \texttt{LateClique}~\cite{leanLateClique}
+proves the numbered statements from the finite process, sampling
+ordered pairs and recording unordered edges. The declaration
+\texttt{wormald} gives the elementary disproof and
+\texttt{disconnectionLaw} gives Theorem~\ref{main:disconnection}.
+The declarations \texttt{historyLaw} and
+\texttt{disconnectedHistoryLaw} describe the entire edge order.
+
 The proofs in Section~\ref{sec:cubic} correspond to
 \texttt{cubicConstant}, \texttt{cubicMedian} and \texttt{finalSpanLaw}.
 The component ratios and higher-degree decimals from
 \texttt{checks/bounds.py} are separate calculations.
 
-The article's source archive includes the matching proofs, dependency
-pins, proof map and checks. Run \texttt{python3 anc/unpack.py}
-from the extracted root and follow \texttt{anc/README.md} to build,
-audit and replay the proofs.
+The source archive includes the Lean proofs and a guide matching
+them to the paper. The file \texttt{anc/README.md} gives the build
+and verification commands.
 
-\subsection*{AI use}
-Generative AI was used extensively for literature searches, mathematical
-arguments, writing, numerical certificates, Lean proofs and tests.
-Separate AI reviews compared the statements with the formalization.
-Kernel checks certify the formal proofs. Priority, the interpretation
-of simulations and fidelity to the original question require separate
-judgment. No human verification is claimed.
+\subsection{AI use}
 
-\begin{thebibliography}{10}
+Generative AI was used extensively for literature searches,
+mathematical arguments, writing, Lean proofs and tests.
+It helped develop the probability estimates and numerical
+certificates. Separate automated reviews compared the mathematical
+statements with the formalization. The interpretation of the
+simulations requires separate judgment.
+Kernel checks apply to the formal statements under their stated
+hypotheses. No human verification is claimed.
 
-\bibitem{connectivity} Formal Network Science,
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{connectivity}
+Formal Network Science,
 \emph{Vertex connectivity and expansion of the random $d$-process},
 preprint (2026).
 
-\bibitem{hm} V. Harangi and K. M\'arton,
+\bibitem{hm}
+V. Harangi and K. M\'arton,
 \emph{An excess of cycles in the random $d$-process},
-preprint (2026), \arx{2612.10804}.
+preprint (2026). \arx{2612.10804}.
 
-\bibitem{hof} J. Hofstad,
+\bibitem{hof}
+J. Hofstad,
 \emph{Behaviour of the minimum degree throughout the $d$-process},
-Combin. Probab. Comput. \textbf{33} (2024), 564--582,
+Combin. Probab. Comput. \textbf{33} (2024), 564--582.
 \doi{10.1017/S0963548324000105}.
 
-\bibitem{msw} M. Molloy, E. Surya and L. Warnke,
+\bibitem{msw}
+M. Molloy, E. Surya and L. Warnke,
 \emph{The degree-restricted random process is far from uniform},
-J. Combin. Theory Ser. B \textbf{176} (2026), 111--162,
+J. Combin. Theory Ser. B \textbf{176} (2026), 111--162.
 \doi{10.1016/j.jctb.2025.08.001}.
 
-\bibitem{local} B. R\'ath, M. Sz\H oke and L. Warnke,
+\bibitem{local}
+B. R\'ath, M. Sz\H oke and L. Warnke,
 \emph{Local limit of the random degree constrained process},
-Electron. J. Probab. \textbf{31} (2026), Paper No.~10, 1--65,
+Electron. J. Probab. \textbf{31} (2026), Paper No.~10, 1--65.
 \doi{10.1214/25-EJP1471}.
 
-\bibitem{orig} A. Ruci\'nski and N. C. Wormald,
+\bibitem{orig}
+A. Ruci\'nski and N. C. Wormald,
 \emph{Random graph processes with degree restrictions},
-Combin. Probab. Comput. \textbf{1} (1992), 169--180,
+Combin. Probab. Comput. \textbf{1} (1992), 169--180.
 \doi{10.1017/S0963548300000183}.
 
-\bibitem{connected} A. Ruci\'nski and N. C. Wormald,
+\bibitem{connected}
+A. Ruci\'nski and N. C. Wormald,
 \emph{Connectedness of graphs generated by a random $d$-process},
-J. Aust. Math. Soc. \textbf{72} (2002), 67--85,
+J. Aust. Math. Soc. \textbf{72} (2002), 67--85.
 \doi{10.1017/S1446788700003591}.
 
-\bibitem{sharp} A. Ruci\'nski and N. C. Wormald,
+\bibitem{sharp}
+A. Ruci\'nski and N. C. Wormald,
 \emph{Sharper analysis of the random graph $d$-process via a balls-in-bins model},
-Ann. Appl. Probab. \textbf{36} (2026), 2097--2131,
-\doi{10.1214/25-AAP2274}, \arx{2311.04743}.
+Ann. Appl. Probab. \textbf{36} (2026), 2097--2131.
+\doi{10.1214/25-AAP2274}. \arx{2311.04743}.
 
 \bibitem{leanLateClique}
-{\raggedright T.-A. Vu-Le, \emph{LateClique},
-Lean~4 formalization of disconnection in the random $d$-process (2026).
-\newline\url{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/wormald1999.19-cubic/lean}.\par}
+\leansource{LateClique}{disconnection in the random $d$-process}
+  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/wormald1999.19-cubic/lean}
 
-\bibitem{survey} N. C. Wormald,
+\bibitem{survey}
+N. C. Wormald,
 \emph{Models of random regular graphs},
-in Surveys in Combinatorics, 1999, London Math. Soc. Lecture Note Ser.
-\textbf{267}, Cambridge Univ. Press, 1999, pp.~239--298,
+in \emph{Surveys in Combinatorics, 1999}, London Math. Soc. Lecture
+Note Ser. \textbf{267}, Cambridge Univ. Press, 1999, 239--298.
 \doi{10.1017/CBO9780511721335.010}.
+
 \end{thebibliography}
+
 \end{document}

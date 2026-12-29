@@ -10,7 +10,7 @@ $$
 \Pr(D_n\mid R_n)\sim C_d(\log n)^{1-d^2},\qquad ((d-1)!)^{d+1}<C_d<\infty.
 $$
 
-For $d=3$, $74.310320052973<C_3<74.310320052978$. The probability times $n^2$ tends to infinity even by the elementary reservation argument in Section 2. A prescribed set of $d+1$ vertices can wait untouched until the others have degree $d$. Given disconnection and a regular finish, a clique on $d+1$ vertices and a connected remainder occur with probability tending to one.
+For $d=3$, $74.310320052973<C_3<74.310320052978$. The probability times $n^2$ tends to infinity even by the elementary reservation argument in Section 3. A prescribed set of $d+1$ vertices can wait untouched until the others have degree $d$. Given disconnection and a regular finish, a clique on $d+1$ vertices and a connected remainder occur with probability tending to one.
 
 Without conditioning, put $a=1$ if $d(n-1)$ is even and $a=2$ otherwise. Then
 
@@ -18,11 +18,11 @@ $$
 \Pr(D_n)\sim\frac{(2a-1)!!}{a!}\left(\frac{(d-1)!}{(\log n)^{d-1}}\right)^a.
 $$
 
-Given disconnection, the typical graph consists of $K_a$ and a connected regular remainder. For a regular finish, Theorems B and C and Corollaries 1 and 3 give asymptotics for every prescribed fixed regular graph isolated from the remaining vertices, joint factorial moments of component counts, and the tail and labelled shape of the graph outside the largest component. For example, given a regular finish with at least six vertices outside the largest component in the cubic process, the probability that those vertices form a triangular prism tends to a value between $0.87027675$ and $0.87027677$.
+Given disconnection, the typical graph consists of $K_a$ and a connected regular remainder. For a regular finish, Theorems 2 and 5 and Corollaries 3 and 6 give asymptotics for every prescribed fixed regular graph isolated from the remaining vertices, joint factorial moments of component counts, and the tail and labelled shape of the graph outside the largest component. For example, given a regular finish with at least six vertices outside the largest component in the cubic process, the probability that those vertices form a triangular prism tends to a value between $0.87027675$ and $0.87027677$.
 
 ## The order of the edges
 
-Given disconnection and a regular finish, one can reconstruct the entire list of accepted edges up to an error tending to zero in total variation. Choose a uniform set of $d+1$ vertices, run the ordinary process on the complement without conditioning it and insert the clique edges according to an independent random schedule. Theorem D gives the joint limit for every prescribed isolated regular graph. Theorem E gives the reconstruction for a random location.
+Given disconnection and a regular finish, one can reconstruct the entire list of accepted edges up to an error tending to zero in total variation. Choose a uniform set of $d+1$ vertices, run the ordinary process on the complement without conditioning it and insert the clique edges according to an independent random schedule. Theorem 7 gives the joint limit for every prescribed isolated regular graph. Theorem 8 gives the reconstruction for a random location.
 
 A clique edge's rank is the number of exterior edges accepted later. The first rank has a limiting tail proportional to the reciprocal of the rank. In the cubic case, conditional on a disconnected cubic finish, the limiting probability that some $K_4$ lies entirely in a final segment is
 
@@ -73,6 +73,6 @@ The [finite enumeration](checks/tail.py) tests cubic reservation and disconnecti
 
 ## Literature
 
-[Ruciński and Wormald](https://doi.org/10.1017/S0963548300000183) established saturation with high probability. Their [connectedness theorem and simulations](https://www.austms.org.au/Publ/JAustMS/V72P1/pdf/y11.pdf#page=2) concern this process, including the conditional cubic statistic. Their [sharp saturation analysis](https://arxiv.org/abs/2311.04743) gives the leading failure probabilities. Their Theorem 1.5 implies a lower bound that already refutes the inverse-square scale after a diagonal argument and a completion step, as explained in Section 1.2. In the odd cubic case, their Theorem 1.2, Claim 7.1 and equation (7.3) imply the isolated-vertex asymptotic. The cut estimates show that other disconnections have smaller order.
+[Ruciński and Wormald](https://doi.org/10.1017/S0963548300000183) established saturation with high probability. Their [connectedness theorem and simulations](https://www.austms.org.au/Publ/JAustMS/V72P1/pdf/y11.pdf#page=2) concern this process, including the conditional cubic statistic. Their [sharp saturation analysis](https://arxiv.org/abs/2311.04743) gives the leading failure probabilities. Their Theorem 1.5 implies a lower bound that already refutes the inverse-square scale after a diagonal argument and a completion step, as explained in Section 3.3. In the odd cubic case, their Theorem 1.2, Claim 7.1 and equation (7.3) imply the isolated-vertex asymptotic. The cut estimates show that other disconnections have smaller order.
 
 [Harangi and Márton](https://arxiv.org/abs/2612.10804) use cycles to distinguish the process from the uniform regular model for $d\ge31$. The rates here concern events of vanishing probability in both models. The paper *Vertex connectivity and expansion of the random $d$-process* studies expansion and connectivity after vertex deletions.

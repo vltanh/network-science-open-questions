@@ -2,17 +2,27 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amssymb}
 \usepackage[expansion=false]{microtype}
-\usepackage[letterpaper,textwidth=6.15in,textheight=8.8in,headheight=14pt,headsep=17pt]{geometry}
-\usepackage[unicode,hidelinks]{hyperref}
-\hypersetup{pdftitle={Exponential intersection tails above the bond percolation threshold},
-  pdfauthor={The-Anh Vu-Le}}
-\setlength{\emergencystretch}{1em}
-\allowdisplaybreaks[2]
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\newtheorem*{mainanswer}{Main theorem}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
 \newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \newline\url{#3}.}
+
 \newcommand{\E}{\mathbb E}
 \newcommand{\PP}{\mathbb P}
 \newcommand{\Z}{\mathbb Z}
@@ -26,30 +36,42 @@
 \newcommand{\cL}{\mathcal L}
 \newcommand{\norm}[1]{\lVert #1\rVert_1}
 \DeclareMathOperator{\dist}{dist}
-\title[Intersection tails and percolation]{Exponential intersection tails above the bond percolation threshold}
+
+\hypersetup{
+  pdftitle={Exponential intersection tails above the bond percolation threshold},
+  pdfauthor={The-Anh Vu-Le},
+  pdfsubject={Durrett's question on exponential intersection tails above the percolation threshold},
+  pdfkeywords={Exponential intersection tails, bond percolation, second moment method, nonbacktracking walk}
+}
+
+\title[Intersection tails and percolation]{Exponential intersection tails\\above the bond percolation threshold}
 \author{The-Anh Vu-Le}
 \subjclass[2020]{Primary 60K35. Secondary 60G50, 82B43, 05C80}
-\keywords{Intersection tails, bond percolation, nonbacktracking walk}
+\keywords{Exponential intersection tails, bond percolation, second moment method, nonbacktracking walk}
 \date{}
+
 \begin{document}
+
 \begin{abstract}
-Benjamini, Pemantle and Peres asked how fast the tail of the
-number of common edges of two independent paths to infinity can
-decay on $\Z^d$. For every $d\ge3$ the optimal exponential rate
-strictly exceeds the bond critical probability. The gap has order
-$d^{-3}$ as $d\to\infty$. We prove the lower bound even for signed
-mixtures in the second moment method by changing the law of open
-stars while preserving the inner products of reweighted path
-variables. For the upper bound we construct paths from long pieces
-of nonbacktracking walk. Among infinite vertex-transitive graphs
-of finite degree with critical probability less than one, equality
-holds precisely on trees.
+Benjamini, Pemantle and Peres recorded a question of Durrett.
+Can paths with exponential intersection tails certify bond
+percolation on $\Z^d$ at every supercritical parameter? We give
+a negative answer for every $d\ge3$. The infimum of admissible
+exponential bases exceeds the bond critical probability by a
+quantity of order $d^{-3}$ as $d\to\infty$. The lower bound
+holds even for signed path weights in the second moment method.
+We change the law of the open edges at a vertex while preserving
+the inner products of reweighted path variables. For the upper
+bound we join long pieces of nonbacktracking walk. Among infinite
+connected vertex-transitive graphs of finite degree with critical
+probability less than one, equality holds precisely on trees.
 \end{abstract}
 \maketitle
 
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 
-\subsection{Durrett's question and the answer}
+\subsection{The question}
+
 Two independent paths from the origin can certify percolation if
 they rarely use the same edges. How close can
 this method get to the critical probability? In 1998 Benjamini, Pemantle and Peres
@@ -78,7 +100,109 @@ Benjamini, Pemantle and Peres \cite[Proposition~1.2]{BPP} show
 that $\pc\le\pe$. Their Theorem~1.3 and the discussion preceding
 it give $\pe<1$ on $\Z^d$ for $d\ge3$. Durrett's question is
 whether each $\theta\in(\pc,1)$ is admissible, or equivalently
-whether $\pe=\pc$. The answer is no for every $d\ge3$.
+whether $\pe=\pc$.
+
+\subsection{Main results}
+
+We answer Durrett's question in the negative. In every dimension
+$d\ge3$ the method misses an interval of supercritical parameters.
+
+\begin{mainanswer}
+On the nearest-neighbor lattice $\Z^d$ for $d\ge3$,
+\[
+ \pc<\pe<1,\qquad \pe-\pc=\Theta(d^{-3})\quad(d\to\infty).
+\]
+In particular no law on paths to infinity has $\eit(\theta)$
+for $\pc<\theta<\pe$.
+\end{mainanswer}
+
+Theorem~\ref{thm:lattice} gives quantitative bounds in terms of
+the degree $D=2d$ and an explicit gap in dimension three. Even
+signed weights chosen separately at each radius leave a strict gap
+(Theorem~\ref{thm:signed}). Among infinite connected
+vertex-transitive graphs of finite degree with $\pc<1$, the
+identity $\pe=\pc$ characterizes trees (Theorem~\ref{thm:transitive}).
+
+\subsection{Prior work}
+
+Cox and Durrett \cite{CD} used path intersections to bound the
+oriented percolation threshold. For unoriented paths a useful
+comparison is implicit in Kesten's proof of the high-dimensional
+asymptotic for site percolation
+\cite[Section~2, equations (2.1), (2.8), (2.44), (2.47)]{Kesten}.
+His paths take a positive step in a reserved set of coordinates
+at regular intervals, moving freely on the other coordinates
+between those steps. At
+\[
+ p=D^{-1}\big(1+C(\log\log d)^2/\log d\big)
+\]
+he bounds $\E p^{-J}$ uniformly in the length, where $J$ sums over
+vertices the smaller of the two visit counts, excluding time zero.
+Since the degree in the common edge set at a vertex is at most
+twice its visit count in either path, including time zero, $I\le J+1$.
+The laws are restrictions of a single infinite path law.
+Monotone convergence thus gives $\pe\le p$.
+
+On trees the method is sharp by the energy
+criterion of Lyons \cite{Lyons}, as observed in \cite{BPP}.
+See also \cite[Sections~5.5 and~5.6]{LP}. Indeed the uniform ray on the
+$D$-regular tree gives
+$\PP(I\ge k)=1/[D(D-1)^{k-1}]$ for $k\ge1$, and the branching
+process criterion gives $\pc=1/(D-1)$ for $D\ge3$.
+Hoffman \cite[Theorem~1.3]{Hof} exhibits a graph with transient
+percolation clusters and no exponential intersection tails.
+Benjamini and Schramm \cite[Theorem~1.2]{BS} give exponential
+tails for an oriented walk on the Heisenberg group.
+Gu, Hutchcroft and Li \cite[Proposition~10.20]{GHL} use an
+intersection estimate for oriented routes on a coarse lattice to
+study transport in slightly supercritical percolation. A rate
+below one suffices there. Here we seek the optimal exponent for
+the original lattice edges.
+
+\subsection{Proof strategy}
+
+For nonnegative path weights, an upper bound on each path inner
+product gives an upper bound on the second moment of the mixture.
+Section~\ref{sec:parity} illustrates this comparison on a star.
+For signed weights a cross term can have a negative coefficient.
+We therefore construct variables of mean one with inner products
+exactly $p^{-I(P,Q)}$, all supported on a rare connection event. If this
+event has probability $\delta$, any linear combination with
+coefficients summing to one has second moment at least $1/\delta$.
+This is the source of the signed bound in Theorem~\ref{thm:signed}.
+
+A change of density on pairs
+and triples of ports at a vertex makes this possible. For a uniform
+perturbation the gain to first order requires a third port connected
+to the terminals, which a detour can supply. For a sharp estimate
+in high dimensions we expose some stars first and use a larger
+perturbation on triples containing a visible connection around a
+square. The argument uses local changes as in pivotal comparisons
+for enhancements \cite{BBR}. It differs from imposing limited
+independence on the percolation variables \cite{BGP} in that the
+path variables themselves are reweighted.
+
+For the upper bound an oriented path using just the positive axes
+has too few choices. We use all $D$ directions, conditioning long
+pieces of nonbacktracking walk to make moderate progress in height.
+Short random bridges give a summable estimate for contacts far
+apart in time. For nearby contacts, a single chord in a fixed path
+can spoil a pointwise estimate at second order. We charge the
+excess only where a chord occurs and bound the total charge on
+each piece.
+
+For Theorem~\ref{thm:transitive}, transitivity supplies bounded
+detours unless the graph has cut vertices. In that case we use the
+tree of blocks. Isolating a cycle through the entrance of a cyclic
+block and changing its configuration weights by parity preserves the
+path inner products but reduces the expected number of reachable
+vertices of the relevant types.
+
+\section{Results and notation}\label{sec:statements}
+
+\subsection{Bounds on the lattice}
+For $D=2d$, the tree bound $1/(D-1)$ gives a useful reference
+point for comparing $\pc$ and $\pe$.
 
 \begin{theorem}[Lattice intersection gap]\label{thm:lattice}
 On the nearest-neighbor lattice $\Z^d$, $\pc<\pe<1$ for $d\ge3$.
@@ -166,8 +290,11 @@ the strict gap and the asymptotic lower bound of
 Theorem~\ref{thm:lattice}, even with $\ps$ in place of $\pe$.
 The explicit bound in dimension three follows from
 Proposition~\ref{prop:three}. In particular
-$\ps-\pc=\Theta(d^{-3})$ as well. For ordinary probability
-laws the upper bound comes from the following stronger statement.
+$\ps-\pc=\Theta(d^{-3})$ as well.
+
+\subsection{An upper bound for path laws}
+For ordinary probability laws the upper bound comes from the
+following stronger statement.
 
 \begin{theorem}\label{thm:upper}
 For $D=2d$ sufficiently large there is a law $\nu$ on infinite
@@ -179,6 +306,7 @@ absolute $C$,
 \]
 \end{theorem}
 
+\subsection{Equality on transitive graphs}
 In the transitive case one can identify exactly when equality
 holds, even in the presence of cut vertices.
 
@@ -193,79 +321,6 @@ If $G$ contains a cycle there are $p>\pc$ and $c,C>0$ such that
 $\cE_p(a)\ge c\exp(Cn)$ for every $n\ge2$ and real $a$ of sum
 one on $\cP_n$.
 \end{theorem}
-
-\subsection{Prior work}
-Cox and Durrett \cite{CD} used path intersections to bound the
-oriented percolation threshold. For unoriented paths a useful
-comparison is implicit in Kesten's proof of the high-dimensional
-asymptotic for site percolation
-\cite[Section~2, equations (2.1), (2.8), (2.44), (2.47)]{Kesten}.
-His paths take a positive step in a reserved set of coordinates
-at regular intervals, moving freely on the other coordinates
-between those steps. At
-\[
- p=D^{-1}\big(1+C(\log\log d)^2/\log d\big)
-\]
-he bounds $\E p^{-J}$ uniformly in the length, where $J$ sums over
-vertices the smaller of the two visit counts, excluding time zero.
-Since the degree in the common edge set at a vertex is at most
-twice its visit count in either path, including time zero, $I\le J+1$.
-The laws are restrictions of a single infinite path law.
-Monotone convergence thus gives $\pe\le p$.
-
-On trees the method is sharp by the energy
-criterion of Lyons \cite{Lyons}, as observed in \cite{BPP}.
-See also \cite[Sections~5.5 and~5.6]{LP}. Indeed the uniform ray on the
-$D$-regular tree gives
-$\PP(I\ge k)=1/[D(D-1)^{k-1}]$ for $k\ge1$, and the branching
-process criterion gives $\pc=1/(D-1)$ for $D\ge3$.
-Hoffman \cite[Theorem~1.3]{Hof} exhibits a graph with transient
-percolation clusters and no exponential intersection tails.
-Benjamini and Schramm \cite[Theorem~1.2]{BS} give exponential
-tails for an oriented walk on the Heisenberg group.
-Gu, Hutchcroft and Li \cite[Proposition~10.20]{GHL} use an
-intersection estimate for oriented routes on a coarse lattice to
-study transport in slightly supercritical percolation. A rate
-below one suffices there. Here we seek the optimal exponent for
-the original lattice edges.
-
-\subsection{Proof strategy}
-For nonnegative path weights, an upper bound on each path inner
-product gives an upper bound on the second moment of the mixture.
-Section~\ref{sec:parity} illustrates this comparison on a star.
-For signed weights a cross term can have a negative coefficient.
-We therefore construct variables of mean one with inner products
-exactly $p^{-I(P,Q)}$, all supported on a rare connection event. If this
-event has probability $\delta$, any linear combination with
-coefficients summing to one has second moment at least $1/\delta$.
-This is the source of the signed bound in Theorem~\ref{thm:signed}.
-
-A change of density on pairs
-and triples of ports at a vertex makes this possible. For a uniform
-perturbation the gain to first order requires a third port connected
-to the terminals, which a detour can supply. For a sharp estimate
-in high dimensions we expose some stars first and use a larger
-perturbation on triples containing a visible connection around a
-square. The argument uses local changes as in pivotal comparisons
-for enhancements \cite{BBR}. It differs from imposing limited
-independence on the percolation variables \cite{BGP} in that the
-path variables themselves are reweighted.
-
-For the upper bound an oriented path using just the positive axes
-has too few choices. We use all $D$ directions, conditioning long
-pieces of nonbacktracking walk to make moderate progress in height.
-Short random bridges give a summable estimate for contacts far
-apart in time. For nearby contacts, a single chord in a fixed path
-can spoil a pointwise estimate at second order. We charge the
-excess only where a chord occurs and bound the total charge on
-each piece.
-
-For Theorem~\ref{thm:transitive}, transitivity supplies bounded
-detours unless the graph has cut vertices. In that case we use the
-tree of blocks. Isolating a cycle through the entrance of a cyclic
-block and changing its configuration weights by parity preserves the
-path inner products but reduces the expected number of reachable
-vertices of the relevant types.
 
 \section{A local change preserving the path inner products}
 \label{sec:star}
@@ -715,7 +770,7 @@ We prove the second part of Theorem~\ref{thm:signed}. Throughout,
 $D=2d$ is sufficiently large. Constants in $O(\cdot)$,
 $\asymp$ and inequalities denoted by $c,C$ are positive and absolute
 unless otherwise indicated. We use only that $D\pc\to1$. This
-follows either from \cite{HS} or from Theorem~\ref{thm:upper} below
+follows either from \cite{HS} or from Theorem~\ref{thm:upper}
 and the bounds $(D-1)^{-1}\le\pc\le\pe$.
 
 Let the origin be black and color the lattice bipartitely. Each
@@ -897,13 +952,13 @@ steps satisfies
 \end{equation}
 The estimate holds uniformly in any incoming direction, and for
 independent uniform steps as well. Indeed, after cancellations the
-$\norm{x}$ remaining steps are specified up to order. Each cancelling
+$\norm{x}$ remaining steps are specified up to order. Each canceling
 pair has $D$ choices. The possible ways of pairing and ordering
 cost a factor depending only on $k$, and any prescribed list has
 probability at most $(D-1)^{-k}$. For $k\ge k_0$ the largest atom
 is at most $C_{k_0}D^{-k_0/2}$ by conditioning before the last $k_0$
 steps. A displacement of norm at most $s\le k$ requires at least
-$(k-s)/2$ cancelling pairs and thus has probability at most
+$(k-s)/2$ canceling pairs and thus has probability at most
 $C_k D^{-(k-s)/2}$ for fixed $k$, without prescribing its location.
 
 \subsection{The long blocks}
@@ -1450,17 +1505,16 @@ moments $p^{-I(P,Q)}$. Applying Cauchy--Schwarz to the signed
 mixture as in Lemma~\ref{lem:transfer} proves
 Theorem~\ref{thm:transitive}.
 
-\section{Conclusion}
+\section{Conclusion}\label{sec:conclusion}
 
-On $\Z^d$ for $d\ge3$ there is an interval of supercritical
-parameters for which no path law has the requested intersection
-tail. Even a signed choice of weights on the stopped paths at
-each radius leaves a gap of order $d^{-3}$ in high dimensions.
-Among infinite connected vertex-transitive graphs of finite degree
-with $\pc<1$, the presence of a cycle is precisely what forces a
-strict gap.
+Durrett's question has a negative answer on every $\Z^d$ with
+$d\ge3$. Even signed weights chosen separately at each radius
+leave a gap of order $d^{-3}$ above the bond critical probability
+in high dimensions. On infinite connected vertex-transitive graphs
+of finite degree with $\pc<1$, the presence of a cycle is precisely
+what forces a strict gap.
 
-\subsection*{Further questions}
+\subsection{Further questions}
 
 The bounds leave open whether $D^3(\pe-\pc)$ has a limit, and
 whether signed coefficients can change it. An exact third-order
@@ -1481,55 +1535,56 @@ no role in paths to infinity. A classification in that setting
 would need to distinguish the cycles a path can traverse on its
 way to infinity.
 
-\subsection*{Lean formalization}
-In the Lean~4 library \texttt{StarGap}~\cite{leanStarGap},
-\texttt{StarGap.latticeGap} proves $\pc<\pe$ for $d\ge2$ given
-$0<\pc<1$. It uses Proposition~\ref{prop:square}, the finite-region
-definition of $\pc$ just after \eqref{eq:abelian}, and an infimum
-over measurable samplers of paths of infinite range. This class
-includes every Borel law in the question, so the lower bound applies
-to its infimum as well. For a Borel law take its path space as the
-sample space. Coordinate singletons are measurable and suffice
+\subsection{Lean formalization}
+
+The Lean~4 library \texttt{StarGap}~\cite{leanStarGap} proves
+$\pc<\pe$ for $d\ge2$ given $0<\pc<1$. The declaration
+\texttt{latticeGap} uses Proposition~\ref{prop:square}, the
+finite-region definition following \eqref{eq:abelian} and an
+infimum over measurable samplers of paths of infinite range.
+Every Borel law in the question is such a sampler on its own
+path space. Coordinate singletons are measurable and suffice
 because each time has only finitely many possible locations.
-In dimension three, \texttt{StarGap.threeGap} proves
-$\pe\ge\pc+10^{-6}$ given $1/5\le\pc\le1/2$, using the
-finite signed comparison \texttt{StarGap.threeSigned}.
+The declaration \texttt{threeGap} proves $\pe\ge\pc+10^{-6}$
+given $1/5\le\pc\le1/2$, using \texttt{threeSigned}.
 
 The formal proofs include the signed finite comparison
-\eqref{eq:abelian}, local perturbation identities, the weighted
-count in Lemma~\ref{lem:square} given the preimage estimates,
-a finite block and bridge law, the contact series bound given
-transition estimates, and the variation on an isolated cycle for
-finite laws. The high-dimensional estimates, the
-general detour argument and the classification on transitive
-graphs rely on the proofs in the text. The passage from the
-finite signed bounds to the threshold $\ps$ is a paper argument.
+\eqref{eq:abelian}, the local identities, the weighted count
+in Lemma~\ref{lem:square} given the preimage estimates, a finite
+block and bridge law, the contact series bound given transition
+estimates and the variation on an isolated cycle for finite laws.
+The passage to $\ps$, the high-dimensional estimates, the general
+detour argument and the classification of transitive graphs
+are arguments in the text.
 
-The Hexagon source archive contains the library in \texttt{anc/lean/}.
-Run \mbox{\texttt{lake build}} there, then \mbox{\texttt{python3 -B checks/replay.py}}
-from \texttt{anc/} to audit the axioms and compare the statements in
-\texttt{palomar/StarGap/} with their proofs.
+The source archive includes the Lean proofs and a guide matching
+them to the paper. The file \texttt{anc/README.md} gives the build
+and verification commands.
 
-\subsection*{AI use}
-Generative AI was used extensively for literature searches, the
-mathematical arguments, writing, Lean formalization and tests.
-Separate automated reviews examined the path comparisons and the
-principal Lean statements. Kernel checks apply to the formal proofs.
-No human verification is claimed.
+\subsection{AI use}
+
+Generative AI was used extensively for literature searches,
+mathematical arguments, writing, Lean proofs and tests.
+It helped develop the path comparisons and the estimates in high
+dimensions. Separate automated reviews examined the comparisons
+and the principal Lean statements.
+Kernel checks apply to the formal statements under their stated
+hypotheses. No human verification is claimed.
 
 \begin{thebibliography}{99}
 \raggedright
+
 \bibitem{BBR}
-P. Balister, B. Bollob\'as, and O. Riordan,
+P. Balister, B. Bollob\'as and O. Riordan,
 \emph{Essential enhancements revisited}. \arx{1402.0834}.
 
 \bibitem{BGP}
-I. Benjamini, O. Gurel-Gurevich, and R. Peled,
+I. Benjamini, O. Gurel-Gurevich and R. Peled,
 \emph{On $k$-wise independent distributions and Boolean functions}.
 \arx{1201.3261}.
 
 \bibitem{BPP}
-I. Benjamini, R. Pemantle, and Y. Peres,
+I. Benjamini, R. Pemantle and Y. Peres,
 \emph{Unpredictable paths and percolation},
 Ann. Probab. \textbf{26} (1998), 1198--1211.
 \doi{10.1214/aop/1022855749}. \arx{math/9701227}.
@@ -1540,7 +1595,8 @@ I. Benjamini and O. Schramm,
 \arx{2202.01519}.
 
 \bibitem{Billingsley}
-P. Billingsley, \emph{Convergence of Probability Measures},
+P. Billingsley,
+\emph{Convergence of Probability Measures},
 2nd ed., Wiley, New York, 1999.
 
 \bibitem{BR}
@@ -1550,7 +1606,8 @@ Bull. London Math. Soc. \textbf{38} (2006), 470--484.
 \arx{math/0410359}.
 
 \bibitem{CD}
-J. T. Cox and R. Durrett, \emph{Oriented percolation in dimensions
+J. T. Cox and R. Durrett,
+\emph{Oriented percolation in dimensions
 $d\ge4$: bounds and asymptotic formulas}, Math. Proc. Cambridge
 Philos. Soc. \textbf{93} (1983), 151--162.
 \doi{10.1017/S0305004100060436}.
@@ -1563,12 +1620,13 @@ Comm. Math. Phys. \textbf{343} (2016), 725--745.
 \doi{10.1007/s00220-015-2480-z}.
 
 \bibitem{GHL}
-C. Gu, T. Hutchcroft, and X. Li,
+C. Gu, T. Hutchcroft and X. Li,
 \emph{Diffusivity and metric exponents for slightly supercritical
 percolation in high dimensions}. \arx{2611.30115}.
 
 \bibitem{GW}
-J. E. Graver and M. E. Watkins, \emph{Lobe, edge, and arc transitivity
+J. E. Graver and M. E. Watkins,
+\emph{Lobe, edge, and arc transitivity
 of graphs of connectivity 1}. \arx{1811.12528}.
 
 \bibitem{HS}
@@ -1578,45 +1636,52 @@ dimensions}, Combin. Probab. Comput. \textbf{4} (1995), 197--215.
 \doi{10.1017/S0963548300001607}.
 
 \bibitem{Hof}
-C. Hoffman, \emph{Energy of flows on $\Z^2$ percolation clusters},
+C. Hoffman,
+\emph{Energy of flows on $\Z^2$ percolation clusters},
 Random Structures Algorithms \textbf{16} (2000), 143--155.
 \href{https://sites.math.washington.edu/~hoffman/publications/eit.pdf}{Author's version}.
 
 \bibitem{Kesten}
-H. Kesten, \emph{Asymptotics in high dimensions for percolation},
+H. Kesten,
+\emph{Asymptotics in high dimensions for percolation},
 in \emph{Disorder in Physical Systems} (G. R. Grimmett and D. J. A.
 Welsh, eds.), Clarendon Press, Oxford, 1990, 219--240.
 \href{https://www.statslab.cam.ac.uk/~grg1000/books/hammfest/13-hk.pdf}{Online edition}.
 
 \bibitem{Koz}
-I. Koz\'akov\'a, \emph{Critical percolation of free product of groups},
+I. Koz\'akov\'a,
+\emph{Critical percolation of free product of groups},
 Internat. J. Algebra Comput. \textbf{18} (2008), 683--704.
 \doi{10.1142/S0218196708004524}. \arx{math/0611668}.
 
 \bibitem{Lyons}
-R. Lyons, \emph{Random walks and percolation on trees},
+R. Lyons,
+\emph{Random walks and percolation on trees},
 Ann. Probab. \textbf{18} (1990), 931--958.
 
 \bibitem{LP}
-R. Lyons and Y. Peres, \emph{Probability on Trees and Networks},
+R. Lyons and Y. Peres,
+\emph{Probability on Trees and Networks},
 Cambridge University Press, Cambridge, 2016.
 \href{https://rdlyons.pages.iu.edu/prbtree/book.pdf}{Online edition}.
 
 \bibitem{Spa}
-I. \v Spakulov\'a, \emph{Critical percolation of virtually free groups
+I. \v Spakulov\'a,
+\emph{Critical percolation of virtually free groups
 and other tree-like graphs}, Ann. Probab. \textbf{37} (2009),
 2262--2296. \doi{10.1214/09-AOP458}. \arx{0801.4153}.
 
 \bibitem{vHS}
-R. van der Hofstad and G. Slade, \emph{Expansion in $n^{-1}$ for
+R. van der Hofstad and G. Slade,
+\emph{Expansion in $n^{-1}$ for
 percolation critical values on the $n$-cube and $\Z^n\!$: the first
 three terms}, Combin. Probab. Comput. \textbf{15} (2006), 695--713.
 \doi{10.1017/S0963548306007498}. \arx{math/0401072}.
 
 \bibitem{leanStarGap}
-{\raggedright T.-A. Vu-Le, \emph{StarGap},
-Lean~4 formalization of intersection tails and percolation (2026).
-\newline\url{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/benjamini1998.2-eit/lean}.\par}
+\leansource{StarGap}{intersection tails and percolation}
+  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/benjamini1998.2-eit/lean}
 
 \end{thebibliography}
+
 \end{document}

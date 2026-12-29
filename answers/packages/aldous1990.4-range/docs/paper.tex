@@ -2,17 +2,27 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amssymb}
 \usepackage[expansion=false]{microtype}
-\usepackage[letterpaper,textwidth=6.15in,textheight=8.8in,headheight=14pt,headsep=18pt]{geometry}
-\usepackage[unicode,hidelinks]{hyperref}
-\hypersetup{pdftitle={Aldous's range conjecture and Poisson bounds for local times},
-  pdfauthor={The-Anh Vu-Le}}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
 \setlength{\emergencystretch}{1.5em}
 \allowdisplaybreaks[1]
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
+\raggedbottom
+
 \newtheorem*{mainanswer}{Main theorem}
+\newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \newline\url{#3}.}
+
 \newcommand{\Pp}{\mathbb P}
 \newcommand{\E}{\mathbb E}
 \newcommand{\one}{\mathbf 1}
@@ -22,34 +32,43 @@
 \newcommand{\FF}{\mathcal F}
 \newcommand{\abs}[1]{\lvert#1\rvert}
 \newcommand{\norm}[1]{\lVert#1\rVert}
-\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
-\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
-\title[Aldous's range conjecture]{Aldous's range conjecture and Poisson bounds for local times}
+
+\hypersetup{
+  pdftitle={Aldous's range conjecture and Poisson bounds for local times},
+  pdfauthor={The-Anh Vu-Le},
+  pdfsubject={Aldous's Conjecture~14 on the range of a symmetric Markov chain},
+  pdfkeywords={Reversible Markov chain, range, local time, cover time, Poisson comparison}
+}
+
+\title[Aldous's range conjecture]{Aldous's range conjecture and\\Poisson bounds for local times}
 \author{The-Anh Vu-Le}
-\date{}
 \subjclass[2020]{Primary 60J10. Secondary 05C81, 60C05, 60G42}
-\keywords{Range, reversible Markov chain, occupation counts, partial cover time, Poisson comparison}
+\keywords{Reversible Markov chain, range, local time, cover time, Poisson comparison}
+\date{}
 
 \begin{document}
+
 \begin{abstract}
-For a stationary reversible Markov chain on $n$ states, the probability that for some $m$ the first $m$
-observations include more than $(1+\varepsilon)n(1-e^{-m/n})$ distinct states is exponentially small in $n$,
-for each fixed $\varepsilon>0$. This proves Aldous's 1990 Conjecture~14 for symmetric chains,
-from any initial distribution. On the same probability scale, one event controls the sum
-of every nondecreasing concave function of the local times, simultaneously at all times.
-The comparison is with a Poisson variable of mean $m/n$. For different rewards at different
-states, the sharp linear-scale value is a deterministic allocation problem attained to first
-order by independent sampling. The estimates allow arbitrary deterministic restarts from
-stationarity. The proof uses time reversal to charge large predictions to marked returns
-and a short histogram of predictions to estimate a Poisson potential. For a single
-stationary reversible walk on $n\ge 3$ states, the maximum probability of visiting all
-states in $n$ observations is $2^{2-n}$. Only simple random walk on a cycle attains it.
+Aldous conjectured that a symmetric Markov chain cannot discover
+substantially more states than independent uniform sampling.
+We prove that, for each fixed $\varepsilon>0$, the probability of
+visiting more than $(1+\varepsilon)n(1-e^{-m/n})$ distinct states
+in the first $m$ observations for some $m$ is exponentially small
+in $n$. This holds from every initial law for symmetric chains
+and from stationarity for all reversible chains. A single event controls all nondecreasing
+concave rewards of the local times that vanish at zero, at every
+observation time. The proof uses time reversal to bound
+large predictions and a Poisson comparison for the remaining visits.
+For a stationary reversible walk on $n\ge3$ states, the maximum
+probability of full coverage in $n$ observations is $2^{2-n}$.
+Only simple random walk on a cycle attains it.
 \end{abstract}
 \maketitle
 
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 
-\subsection{Aldous's conjecture and the answer}
+\subsection{The question}
+
 How many states can a walk discover in its first $m$ observations?
 Write $C_m$ for the number of distinct states among
 $X_0,\ldots,X_{m-1}$, including the initial state. Independent uniform
@@ -65,12 +84,17 @@ every fixed $\varepsilon>0$ the probability
 \end{equation}
 tends to zero uniformly over symmetric transition matrices. The
 question arose from observing a random walk on successive visits to
-the neighbours of a vertex in a regular graph. Reversing the excursions
+the neighbors of a vertex in a regular graph. Reversing the excursions
 shows that this induced chain is symmetric. Aldous related its range
 to the degree of the vertex in a uniform spanning tree
 \cite[Corollary~6 and Section~5]{A}.
 
-\begin{mainanswer}[Aldous's Conjecture~14]
+\subsection{Main results}
+
+We prove Aldous's Conjecture~14 with an exponential bound
+that holds simultaneously at all observation times.
+
+\begin{mainanswer}
 For every $\varepsilon>0$ there exist $c_\varepsilon>0$ and
 $n_0(\varepsilon)$ such that for $n\ge n_0(\varepsilon)$ the
 probability in \eqref{eq:aldous} is at most $e^{-c_\varepsilon n}$,
@@ -90,22 +114,14 @@ fixed $a,\eta>0$. Under independent uniform sampling the unseen
 fraction converges in probability to $e^{-a}$ by this bound and
 Proposition~\ref{prop:iid}.
 
-\subsection{Local times}
-Only first visits contribute to the range. Giving a diminishing reward for each
-successive visit leads to a more general extremal problem. Let
-$N_v(m)=\sum_{i<m}\one_{\{X_i=v\}}$ be the local time at $v$ and let $Z_s$ have the
-Poisson law of mean $s$. For a stationary reversible chain, outside one
-exceptional event of probability at most $e^{-c_\varepsilon n}$ we have
-\begin{equation}\label{eq:intro}
- \sum_v f(N_v(m))\le (1+\varepsilon)n\,\E f\big(\min\{m,Z_{m/n}\}\big)
-\end{equation}
-for \emph{every} $m$ and \emph{every} nondecreasing concave sequence $f$ with $f(0)=0$.
-Thus the reward may even be selected after observing the counts. For rewards that vary
-with $v$ we obtain a different result. Given a deterministic reward at each state, one
-optimizes the Poisson means subject to a total budget of $m$. The resulting value
-is sharp up to $o(n)$ when $m=O(n)$ and unit reward increments are bounded by one.
+The same comparison extends to local times. A single event
+controls every nondecreasing concave reward, even if the reward
+is chosen after observing the walk. For rewards that vary by
+state, the comparison becomes an allocation problem for Poisson
+means (Section~\ref{sec:statements}).
 
 \subsection{Prior work}
+
 Benjamini, Gurel-Gurevich and Morris \cite{BGM} proved that covering all vertices in
 linear time has exponentially small probability on graphs of bounded degree.
 Dubroff and Kahn \cite[Theorems~1.1 and~1.7]{DK} proved this on all simple graphs
@@ -131,8 +147,10 @@ among independent stationary walks with the same kernel, the bounds below apply
 to their combined counts. Initial states cost one observation each.
 
 \subsection{Proof strategy}
+
 Capping the local time at one records whether the state was visited.
-On $\{0,\ldots,m\}$ every reward in \eqref{eq:intro} is a nonnegative
+On $\{0,\ldots,m\}$ every nondecreasing concave reward that vanishes
+at zero is a nonnegative
 linear combination of the functions $x\mapsto\min\{k,x\}$.
 Thus it suffices to establish a single event on which the comparison
 holds for every cap and every observation time.
@@ -160,9 +178,27 @@ a separate reversal argument. On a covering path, a state that is
 still missing in one direction has already appeared in the other.
 Multiplying the resulting forward and backward bounds gives the sharp
 probability $2^{2-n}$ for $n\ge3$. Equality forces each state to
-have two equally likely neighbours.
+have two equally likely neighbors.
 
-\section{Statements}\label{sec:statements}
+\section{Results and notation}\label{sec:statements}
+
+\subsection{Local times and rewards}
+
+Only first visits contribute to the range. Giving a diminishing reward for each
+successive visit leads to a more general extremal problem. Let
+$N_v(m)=\sum_{i<m}\one_{\{X_i=v\}}$ be the local time at $v$ and let $Z_s$ have the
+Poisson law of mean $s$. For a stationary reversible chain, outside one
+exceptional event of probability at most $e^{-c_\varepsilon n}$ we have
+\begin{equation}\label{eq:intro}
+ \sum_v f(N_v(m))\le (1+\varepsilon)n\,\E f\big(\min\{m,Z_{m/n}\}\big)
+\end{equation}
+for \emph{every} $m$ and \emph{every} nondecreasing concave sequence $f$ with $f(0)=0$.
+Thus the reward may even be selected after observing the counts. For rewards that vary
+with $v$ we obtain a different result. Given a deterministic reward at each state, one
+optimizes the Poisson means subject to a total budget of $m$. The resulting value
+is sharp up to $o(n)$ when $m=O(n)$ and unit reward increments are bounded by one.
+
+\subsection{Stationarity and restarts}
 
 Let $V$ have size $n\ge1$. Let $P$ be a stochastic matrix and $\pi$ a probability
 vector on $V$ with $\pi_xP(x,v)=\pi_vP(v,x)$ for all $x,v$. Zeros in $\pi$ are allowed.
@@ -174,6 +210,7 @@ We can work throughout up to an arbitrary finite horizon $T$. Constants do not
 depend on $T$, $P$, $\pi$ or the restart schedule. Statements about all times follow
 by increasing $T$, or by the finite reductions below.
 
+\subsection{Poisson comparisons}
 For $k\in\N=\{0,1,\ldots\}$ and $s\ge0$ put
 \begin{align*}
  \phi_j(s)&=e^{-s}s^j/j!,&
@@ -230,6 +267,8 @@ The expectation on the right of \eqref{eq:intro} is the finite sum
 $\sum_{j<m}(f(j+1)-f(j))(1-Q_{j+1}(m/n))$. Omitting the truncation at $m$
 gives a weaker bound with $\E f(Z_{m/n})$.
 
+\subsection{The range and the initial law}
+For the range, the reward is $f(x)=\min\{1,x\}$.
 \begin{theorem}[Range]\label{thm:aldous}
 For $\varepsilon>0$ there are $c>0$ and $n_0$ such that for $n\ge n_0$
 the probability \eqref{eq:aldous} under $\mu$ is at most $e^{-cn}$.
@@ -243,7 +282,7 @@ and the initial law $\lambda$ satisfies $\lambda_v\le e^{cn}\pi_v$ for all $v$,
 then \eqref{eq:aldous} is at most $e^{-cn}$.
 \end{corollary}
 
-\begin{corollary}[Aldous's Conjecture~14]\label{cor:symmetric}
+\begin{corollary}[Symmetric chains]\label{cor:symmetric}
 For each $\varepsilon>0$ and all sufficiently large $n$,
 \eqref{eq:aldous} is at most $e^{-c_\varepsilon n}$, $c_\varepsilon>0$, uniformly
 over symmetric stochastic matrices and all initial laws.
@@ -770,9 +809,9 @@ reward $f_v(x)=\min\{1,x\}$ at each state.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:rare}]
-Use the path $\{0,\ldots,n-1\}$ with right probability
-$q=1-\min\{\delta,1/2\}/n$ and left probability $1-q$, holding on an
-attempted move past an endpoint. The stationary masses are proportional to
+On the path $\{0,\ldots,n-1\}$, step right with probability
+$q=1-\min\{\delta,1/2\}/n$ and left with probability $1-q$.
+Stay put on an attempted move past an endpoint. The stationary masses are proportional to
 $(q/(1-q))^i$ at $i$, by detailed balance. Start at zero.
 The probability of the increasing path is $q^{n-1}\ge q^n\ge1-\delta$
 by Bernoulli's inequality. Its range is $n$ and $\tfrac54(1-e^{-1})<1$.
@@ -968,7 +1007,7 @@ The expectation is therefore at most $\E H/4+x$. Let $x$ decrease to zero.
 \begin{corollary}\label{cor:rigidity}
 Suppose $n\ge3$ and $\Pp(C_n=n)=2^{2-n}$. Then $\pi$ is uniform, and the
 support of $P$ is connected and loopless with every positive entry equal to
-$1/2$. Thus the walk is simple random walk on a cycle up to relabelling.
+$1/2$. Thus the walk is simple random walk on a cycle up to relabeling.
 \end{corollary}
 \begin{proof}
 A covering word of positive probability visits every state. By stationarity
@@ -999,16 +1038,18 @@ stationary reversible chains and for simple graphs with arbitrary starts.
 The cycle supplies the lower bound in each case. This gives the endpoint
 rate in \cite[Question~1.8]{DK}.
 
-\section{Conclusion}
+\section{Conclusion}\label{sec:conclusion}
 
-Independent uniform sampling attains the sharp upper profile for
-the range at linear times. Full coverage in the minimum time has
-a different maximizer. Among stationary reversible walks on $n\ge3$
-states, simple random walk on the cycle is optimal. The covering
-probability $2^{2-n}$ comes from continuing in the direction of the first step
-on each of the remaining $n-2$ transitions.
+Aldous's upper profile holds simultaneously at all times.
+Independent uniform sampling attains it to first order at linear
+times. For full coverage in the minimum time, simple random walk
+on the cycle is the unique maximizer among stationary reversible
+walks on $n\ge3$ states. Its covering probability is $2^{2-n}$,
+the probability of continuing in the direction of the first step
+on every remaining transition.
 
-\subsection*{Further questions}
+\subsection{Further questions}
+
 What is the optimal exponent in \cite[Question~1.8]{DK} when
 $m=\lfloor an\rfloor$ for fixed $a>1$? For which values of $a$,
 if any, does the complete graph attain it? For partial coverage,
@@ -1016,15 +1057,16 @@ one can ask how the best exponential bound depends on a margin
 $\varepsilon$ that tends to zero with $n$. The fixed-margin proof
 chooses the prediction lags using $\varepsilon$.
 
-\subsection*{Lean formalization}
-The Lean~4 library \texttt{RangeTail}~\cite{leanRangeTail} proves the numbered results on
-finite probability spaces. The declaration \texttt{wordWalk} derives
-the conditional transition law from the product weights on finite
-words. The declarations \texttt{aldous} and \texttt{symmetricRange}
-give the range bounds on an arbitrary finite horizon. The reduction
-in Proposition~\ref{prop:relative} bounds the time needed to witness
-a violation. The declaration \texttt{concaveRange} uses the finite
-sum following Theorem~\ref{thm:concavity}. The comparison in
+\subsection{Lean formalization}
+
+The Lean~4 library \texttt{RangeTail}~\cite{leanRangeTail} proves the
+numbered statements on finite probability spaces. The declaration
+\texttt{wordWalk} derives the transition law from product weights on
+finite words. The declarations \texttt{aldous} and
+\texttt{symmetricRange} give the range bounds on an arbitrary
+finite horizon. Proposition~\ref{prop:relative} bounds the time
+needed to witness a violation. The declaration \texttt{concaveRange}
+uses the finite sum following Theorem~\ref{thm:concavity}.
 Theorem~\ref{thm:reward} quantifies over feasible allocations.
 
 For Corollary~\ref{cor:rigidity}, \texttt{coverRigidity} gives the
@@ -1032,66 +1074,79 @@ support, connectivity and transition probabilities of an extremizer.
 The identification of a connected simple graph of degree two as a
 cycle and the asymptotic rate calculation are deductions in the text.
 
-The Hexagon source archive contains the library in \texttt{anc/lean/}.
-Run \mbox{\texttt{lake build}} there, then \mbox{\texttt{python3 -B checks/replay.py}}
-from \texttt{anc/} to audit the axioms and compare the statements in
-\texttt{palomar/RangeTail/} with their proofs.
+The source archive includes the Lean proofs and a guide matching
+them to the paper. The file \texttt{anc/README.md} gives the build
+and verification commands.
 
-\subsection*{AI use}
+\subsection{AI use}
+
 Generative AI was used extensively for literature searches,
-mathematical arguments, writing, Lean formalization and tests.
-Automated checks included exact path calculations and kernel replay
-of the formal proofs. No human verification is claimed.
+mathematical arguments, writing, Lean proofs and tests.
+It helped develop the time reversal and Poisson comparison
+arguments. Automated checks included exact calculations on
+finite paths.
+Kernel checks apply to the formal statements under their stated
+hypotheses. No human verification is claimed.
 
 \begin{thebibliography}{99}
+\raggedright
 
-\bibitem{A} D. J. Aldous,
+\bibitem{A}
+D. J. Aldous,
 \emph{The random walk construction of uniform spanning trees and uniform labelled trees},
 SIAM J. Discrete Math. \textbf{3} (1990), 450--465.
 \doi{10.1137/0403039}.
 
-\bibitem{AF} D. Aldous and J. A. Fill,
+\bibitem{AF}
+D. Aldous and J. A. Fill,
 \emph{Reversible Markov chains and random walks on graphs},
 unfinished monograph, 2002, recompiled 2014.
 \href{https://www.stat.berkeley.edu/users/aldous/RWG/book.pdf}{Author's edition}.
 
-\bibitem{BGM} I. Benjamini, O. Gurel-Gurevich and B. Morris,
+\bibitem{BGM}
+I. Benjamini, O. Gurel-Gurevich and B. Morris,
 \emph{Linear cover time is exponentially unlikely},
 Probab. Theory Related Fields \textbf{155} (2013), 451--461.
 \doi{10.1007/s00440-011-0403-2}.
 
-\bibitem{DK} Q. Dubroff and J. Kahn,
+\bibitem{DK}
+Q. Dubroff and J. Kahn,
 \emph{Linear cover time is exponentially unlikely},
 Ann. Probab. \textbf{53} (2025), 1--22.
 \doi{10.1214/24-AOP1699}. Numbering follows
-\href{https://arxiv.org/abs/2109.01237v2}{arXiv:2109.01237v2}.
+\arx{2109.01237v2}.
 
-\bibitem{Goel} D. Goel,
+\bibitem{Goel}
+D. Goel,
 \emph{The Aldous--Fill (1994) cover-time conjecture holds asymptotically for all
 weighted chains and exactly for trees, cycles, and unicyclic graphs},
-preprint, 2026. \hexref{2612.00837v2}.
+preprint (2026). \hexref{2612.00837v2}.
 
-\bibitem{Per} T. Peronvuo,
+\bibitem{Per}
+T. Peronvuo,
 \emph{A sharp lower bound in probability for the cover time of every graph},
-preprint, 2026. \hexref{2612.09398v1}.
+preprint (2026). \hexref{2612.09398v1}.
 
-\bibitem{Par} T. Peronvuo,
+\bibitem{Par}
+T. Peronvuo,
 \emph{How much faster can independent walks cover a graph?},
-preprint, 2026. \hexref{2612.09396v1}.
+preprint (2026). \hexref{2612.09396v1}.
 
-\bibitem{RSS} N. Rivera, T. Sauerwald and J. Sylvester,
+\bibitem{RSS}
+N. Rivera, T. Sauerwald and J. Sylvester,
 \emph{Multiple random walks on graphs: mixing few to cover many},
 Combin. Probab. Comput. \textbf{32} (2023), 594--637.
 \doi{10.1017/S0963548322000372}.
 
-\bibitem{Roz} V. Rozho\v{n},
+\bibitem{Roz}
+V. Rozho\v{n},
 \emph{The minimum stationary cover time of a reversible Markov chain},
-preprint, 2026. \hexref{2612.08277v1}.
+preprint (2026). \hexref{2612.08277v1}.
 
 \bibitem{leanRangeTail}
-{\raggedright T.-A. Vu-Le, \emph{RangeTail},
-Lean~4 formalization of range and local times of reversible chains (2026).
-\newline\url{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/aldous1990.4-range/lean}.\par}
+\leansource{RangeTail}{range and local times of reversible chains}
+  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/aldous1990.4-range/lean}
 
 \end{thebibliography}
+
 \end{document}
