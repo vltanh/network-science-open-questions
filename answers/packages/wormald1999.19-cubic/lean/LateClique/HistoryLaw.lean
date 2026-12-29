@@ -4,6 +4,7 @@ public import LateClique.HistoryDefs
 public import LateClique.ScheduleTests
 public import LateClique.RankAsymptotic
 public import LateClique.HistoryLimit
+public import LateClique.HistoryShape
 
 @[expose] public section
 open Finset
@@ -68,6 +69,6 @@ theorem disconnectedHistoryLaw (d : ℕ) (hd : 3 ≤ d) :
         disconnectedHistory (m+(d+1)) d (f m) -
           independentMean d (fullSet (d+1)) (uniformSites (d+1) m (f m)))
         (evenOrders d) (nhds 0) := by
-  sorry
+  exact ⟨disconnected_mass_pos hd,disconnected_history_limit hd⟩
 
 end LateClique
