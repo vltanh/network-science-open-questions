@@ -1,7 +1,7 @@
 module
 
 public import SparseColours.Predict
-public import SparseColours.Interior
+public import SparseColours.ChromaticLimit
 
 public section
 
@@ -443,5 +443,41 @@ theorem floor_probability (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ s : ℝ, 0 ≤ s → s ≤ R →
       c ≤ failureProb (Fin n) q ⌊s*n⌋₊ ⌊threshold q s*n⌋₊ := by
   exact SparseColours.Occ.floor_probability q hq R
+
+theorem odd_obstruction {m : ℕ → ℕ} {c : ℝ} (hc : 1/2 < c)
+    (hm : Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 c)) :
+    Tendsto (fun n => failureProb (Fin n) 2 0 (m n)) atTop (𝓝 1) := by
+  exact SparseColours.Occ.odd_obstruction hc hm
+
+theorem typical (q : ℕ) [NeZero q] (hq : 3 ≤ q) {m : ℕ → ℕ} {c : ℝ}
+    (hm : Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 c))
+    (hl : lowerBoundary q < c) (hu : c < threshold q 0) :
+    Tendsto (fun n => chromaticProb n (m n) q) atTop (𝓝 1) := by
+  exact SparseColours.Occ.typical q hq hm hl hu
+
+theorem critical_choices (q : ℕ) [NeZero q] (hq : 3 ≤ q) {m : ℕ → ℕ}
+    (hm : Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 (threshold q 0))) :
+    Tendsto (fun n => chromaticProb n (m n) q + chromaticProb n (m n) (q+1)) atTop (𝓝 1) ∧
+    (Tendsto (fun n => chromaticProb n (m n) q) atTop (𝓝 1) ↔
+      Tendsto (fun n => ((m n:ℝ) - meanAt q n 0) / Real.sqrt n) atTop atBot) ∧
+    (Tendsto (fun n => chromaticProb n (m n) (q+1)) atTop (𝓝 1) ↔
+      Tendsto (fun n => ((m n:ℝ) - meanAt q n 0) / Real.sqrt n) atTop atTop) ∧
+    ∀ u : ℝ, 0 < u → u < 1 →
+      (Tendsto (fun n => chromaticProb n (m n) (q+1)) atTop (𝓝 u) ↔
+        Tendsto (fun n => ((m n:ℝ) - crossingQuantile (Fin n) q 0 u) /
+          Real.sqrt n) atTop (𝓝 0)) := by
+  exact SparseColours.Occ.critical_choices q hq hm
+
+theorem critical_mixture (q : ℕ) [NeZero q] (hq : 3 ≤ q) {u : ℝ}
+    (hu : 0 ≤ u) (hu' : u ≤ 1) :
+    ∃ m : ℕ → ℕ, (∀ n, m n ≤ n.choose 2) ∧
+      Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 (threshold q 0)) ∧
+      Tendsto (fun n => chromaticProb n (m n) q) atTop (𝓝 (1-u)) ∧
+      Tendsto (fun n => chromaticProb n (m n) (q+1)) atTop (𝓝 u) := by
+  exact SparseColours.Occ.critical_mixture q hq hu hu'
+
+theorem floor_chromatic (q : ℕ) [NeZero q] (hq : 3 ≤ q) :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, c ≤ chromaticProb n ⌊threshold q 0 * n⌋₊ (q+1) := by
+  exact SparseColours.Occ.floor_chromatic q hq
 
 end SparseColoursChallenge

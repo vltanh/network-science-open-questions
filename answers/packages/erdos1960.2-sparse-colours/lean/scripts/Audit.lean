@@ -14,12 +14,16 @@ import all SparseColours.Carry
 import all SparseColours.CentralSpan
 import all SparseColours.Centre
 import all SparseColours.Chain
+import all SparseColours.ChromaticDefs
+import all SparseColours.ChromaticLimit
+import all SparseColours.ChromaticOrder
 import all SparseColours.ClassGrowth
 import all SparseColours.Clock
 import all SparseColours.ColourBans
 import all SparseColours.Colours
 import all SparseColours.CompactLaw
 import all SparseColours.Continuation
+import all SparseColours.CopyPairs
 import all SparseColours.CriticalDefs
 import all SparseColours.Cross
 import all SparseColours.CrossLaw
@@ -65,15 +69,22 @@ import all SparseColours.Motifs
 import all SparseColours.NearCritical
 import all SparseColours.NoRepeatTail
 import all SparseColours.Occupation
+import all SparseColours.OddCycle
+import all SparseColours.OddLimit
 import all SparseColours.Order
 import all SparseColours.OrderSum
+import all SparseColours.OverlapBound
 import all SparseColours.Pairs
 import all SparseColours.PaletteLimit
+import all SparseColours.PartialOverlap
 import all SparseColours.Partitions
 import all SparseColours.Paths
 import all SparseColours.PeelDefs
 import all SparseColours.Peeling
 import all SparseColours.PhiDelay
+import all SparseColours.Planted
+import all SparseColours.Polygon
+import all SparseColours.PolygonMoment
 import all SparseColours.Potential
 import all SparseColours.Predict
 import all SparseColours.Pushforward
@@ -90,6 +101,7 @@ import all SparseColours.ReverseWeight
 import all SparseColours.RootPairs
 import all SparseColours.Selection
 import all SparseColours.Setup
+import all SparseColours.SharedEdges
 import all SparseColours.SimpleTest
 import all SparseColours.Slices
 import all SparseColours.SplitRate
@@ -166,7 +178,12 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.two_tails,
     `SparseColoursChallenge.critical_extremes,
     `SparseColoursChallenge.critical_interior,
-    `SparseColoursChallenge.floor_probability]
+    `SparseColoursChallenge.floor_probability,
+    `SparseColoursChallenge.odd_obstruction,
+    `SparseColoursChallenge.typical,
+    `SparseColoursChallenge.critical_choices,
+    `SparseColoursChallenge.critical_mixture,
+    `SparseColoursChallenge.floor_chromatic]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
