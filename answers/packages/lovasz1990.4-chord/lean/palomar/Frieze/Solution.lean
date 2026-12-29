@@ -31,6 +31,20 @@ theorem aggregate {I : Type} [Fintype I] (n : I → ℕ) (x y w : I → Vec)
     (∑ i, mass2 (n i) (jump (x i))) ≤ (2+c) * (∑ i, mass2 (n i+1) (x i)) := by
   exact Frieze.aggregate n x y w hc hc' hw h
 
+theorem sine {m n : ℕ} (hm : 2 ≤ m) (hn : n+1 ≤ m) :
+    Ground n (2 * Real.cos (Real.pi / m))
+      (fun i => Real.sin (((i : ℝ)+1) * (Real.pi / m))) := by
+  exact Frieze.sine hm hn
+
+theorem optimal {I : Type} [Fintype I] {m : ℕ} (hm : 2 ≤ m)
+    (n : I → ℕ) (x : I → Vec) (hn : ∀ i, n i+1 ≤ m)
+    (hz : ∀ i, ∑ j ∈ range (n i+1), x i j = 0) :
+    let c := 2 * Real.cos (Real.pi / m)
+    0 ≤ c ∧ c < 2 ∧
+    (2-c) * (∑ i, mass2 (n i+1) (x i)) ≤ ∑ i, mass2 (n i) (jump (x i)) ∧
+    (∑ i, mass2 (n i) (jump (x i))) ≤ (2+c) * (∑ i, mass2 (n i+1) (x i)) := by
+  exact Frieze.optimal hm n x hn hz
+
 theorem comparison {X : Type} {V A F : X → ℝ} {a b c : ℝ}
     (ha : IsGap V A a) (hb : IsGap V F b) (hc' : c < 2)
     (h : ∀ f, (2-c) * F f ≤ 4 * A f ∧ 4 * A f ≤ (2+c) * F f) :

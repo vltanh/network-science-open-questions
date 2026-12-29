@@ -1,6 +1,6 @@
 module
 
-public import Frieze.Comparison
+public import Frieze.Optimal
 
 @[expose] public section
 open Finset

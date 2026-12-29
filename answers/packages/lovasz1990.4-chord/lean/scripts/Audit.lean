@@ -9,6 +9,7 @@ import all Frieze.Chamber
 import all Frieze.Comparison
 import all Frieze.Defs
 import all Frieze.Forms
+import all Frieze.Optimal
 import all Frieze.Solution
 import all Frieze.Triangle
 
@@ -24,6 +25,8 @@ meta def paperResults : List (String × Name) :=
    ("thm:chord", ``Frieze.chord),
    ("lem:aggregate", ``Frieze.aggregate),
    ("thm:comparison", ``Frieze.comparison),
+   ("lem:sine", ``Frieze.sine),
+   ("thm:optimal", ``Frieze.optimal),
    ("lem:copies", ``Frieze.copies),
    ("lem:split", ``Frieze.splitSquare),
    ("thm:chamber", ``Frieze.chamber),
@@ -35,6 +38,8 @@ meta def solutionResults : List Name :=
    ``FriezeChallenge.dirichlet,
    ``FriezeChallenge.chord,
    ``FriezeChallenge.aggregate,
+   ``FriezeChallenge.sine,
+   ``FriezeChallenge.optimal,
    ``FriezeChallenge.comparison,
    ``FriezeChallenge.copies,
    ``FriezeChallenge.splitSquare,
