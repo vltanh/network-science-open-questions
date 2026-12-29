@@ -73,6 +73,7 @@ lemma cut_price (hd : 3 ≤ d) (hk : 1 ≤ k) (h : ample d*k ≤ m) (he : onSide
   rw [remaining,empty_split] at hb
   exact hb.trans (envelope_initial hd hk h)
 
+/-- A uniform bound for a prescribed cut with a small side. See `prop:cut`. -/
 theorem cutBound (d : ℕ) (hd : 3 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ k m : ℕ, 1 ≤ k → C*k ≤ m →
       process d (fun G => separated G (leftSide k m)) ≤

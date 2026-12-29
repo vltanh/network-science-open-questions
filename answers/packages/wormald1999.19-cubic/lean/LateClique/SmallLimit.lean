@@ -31,6 +31,7 @@ lemma small_step (k j : ℕ) :
   push_cast
   rw [div_mul_cancel₀ _ (by positivity)]
 
+/-- Scaled limit of the deficient clique product. See `cor:smalllimit`. -/
 theorem smallLimit (k : ℕ) :
     Filter.Tendsto (fun j : ℕ => ((2*j:ℕ):ℝ)^k * smallProb k j)
       Filter.atTop (nhds (∏ i ∈ range k, ((2*i+1:ℕ):ℝ))) := by

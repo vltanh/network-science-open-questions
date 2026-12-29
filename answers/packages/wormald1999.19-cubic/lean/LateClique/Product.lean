@@ -11,7 +11,7 @@ namespace LateClique
 
 variable {V : Type}
 
-/-- Bound the simultaneous jumps by the sum of the single-vertex terms. See `lem:generator`. -/
+/-- Bound the simultaneous jumps by the sum of the single-vertex terms. -/
 theorem generator {I V : Type} (E : Finset I) (U : Finset V)
     (x y : I → V) (w : I → ℝ) (q r : V → ℝ)
     (hw : ∀ e ∈ E, 0 ≤ w e)

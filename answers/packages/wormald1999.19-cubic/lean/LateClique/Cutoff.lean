@@ -43,6 +43,19 @@ lemma evenOrders_even (d : ℕ) : ∀ᶠ m in evenOrders d, Even (d*m) :=
 lemma cutoff_ready (hd : 2 ≤ d) :
     Tendsto (fun m => run d (indicator (fun G => ¬ ready d G)) (d*m/2-cutoffIndex m)
       (emptyGraph : Graph (Fin m))) atTop (𝓝 0) :=
-  cutoff_window.ready_law (windows_cube cutoff_large cutoff_small).2 hd
+by
+  have hh := (clockLaw d hd cutoffIndex cutoff_large cutoff_small 1 zero_lt_one).const_sub 1
+  rw [sub_self] at hh
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hh
+    (.of_forall fun _ => (prob_bounds _ _ _ _).1) (.of_forall fun m => ?_)
+  let fail := indicator (fun G : Graph (Fin m) => ¬ ready d G)
+  let ok (G : Graph (Fin m)) (x : ℝ) : ℝ := if ready d G ∧ |x| ≤ 1 then 1 else 0
+  have h (G : Graph (Fin m)) (x : ℝ) : fail G + ok G x ≤ 1 := by
+    unfold fail ok indicator
+    by_cases hg : ready d G <;> simp [hg]
+    split <;> norm_num
+  have ht := track_mono d (d*m/2-cutoffIndex m) emptyGraph (center d m (cutoffIndex m)) h
+  rw [track_plus,track_run,track_const] at ht
+  exact le_sub_iff_add_le.mpr ht
 
 end LateClique

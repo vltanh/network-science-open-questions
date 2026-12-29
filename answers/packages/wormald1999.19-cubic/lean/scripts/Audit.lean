@@ -119,6 +119,7 @@ import all LateClique.Records
 import all LateClique.OutsideLabel
 import all LateClique.OutsideLimit
 import all LateClique.OutsideLaw
+import all LateClique.OutsideConditional
 import all LateClique.Solution
 import all LateClique.TailDefs
 import all LateClique.TailLaw
@@ -132,40 +133,33 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``LateClique.eligible),
-   ("Lemma 2", ``LateClique.hazard),
-   ("Lemma 3", ``LateClique.cutoff),
-   ("Lemma 4", ``LateClique.lower),
-   ("Theorem 5", ``LateClique.separation),
-   ("Lemma 6", ``LateClique.generator),
-   ("Lemma 7", ``LateClique.switchBound),
-   ("Lemma 8", ``LateClique.tailLimit),
-   ("Theorem 9", ``LateClique.terminal),
-   ("Theorem 10", ``LateClique.completion),
-   ("Theorem 11", ``LateClique.reservation),
-   ("Theorem 12", ``LateClique.fixedFinish),
-   ("Theorem 13", ``LateClique.cliqueLower),
-   ("Theorem 14", ``LateClique.logarithmicLower),
-   ("Theorem 15", ``LateClique.wormald),
-   ("Theorem 16", ``LateClique.tailLaw),
-   ("Theorem 17", ``LateClique.cliqueLimit),
-   ("Theorem 18", ``LateClique.tailLower),
-   ("Theorem 19", ``LateClique.tailProcess),
-   ("Theorem 20", ``LateClique.exposureMean),
-   ("Theorem 21", ``LateClique.exposureTail),
-   ("Theorem 22", ``LateClique.smallLimit),
-   ("Theorem 23", ``LateClique.smallProcess),
-   ("Theorem 24", ``LateClique.smallLower),
-   ("Theorem 25", ``LateClique.rapidExposure),
-   ("Theorem 26", ``LateClique.clockLaw),
-   ("Theorem 27", ``LateClique.finishLaw),
-   ("Theorem 28", ``LateClique.cutBound),
-   ("Theorem 29", ``LateClique.prescribedLaw),
-   ("Theorem 30", ``LateClique.tinyLaw),
-   ("Theorem 31", ``LateClique.macroscopic),
-   ("Theorem 32", ``LateClique.disconnectionLaw),
-   ("Theorem 33", ``LateClique.componentMoments),
-   ("Theorem 34", ``LateClique.outsideLaw)]
+  [("Theorem A", ``LateClique.disconnectionLaw),
+   ("Theorem B", ``LateClique.prescribedLaw),
+   ("Corollary 1", ``LateClique.componentMoments),
+   ("Proposition 2", ``LateClique.tinyLaw),
+   ("Theorem C", ``LateClique.outsideLaw),
+   ("Corollary 3", ``LateClique.conditionedOutside),
+   ("Lemma 4", ``LateClique.terminal),
+   ("Lemma 5", ``LateClique.completion),
+   ("Lemma 6", ``LateClique.reservation),
+   ("Corollary 7", ``LateClique.fixedFinish),
+   ("Proposition 8", ``LateClique.cliqueLower),
+   ("Proposition 9", ``LateClique.logarithmicLower),
+   ("Corollary 10", ``LateClique.wormald),
+   ("Lemma 11", ``LateClique.exposureMean),
+   ("Lemma 12", ``LateClique.exposureTail),
+   ("Corollary 13", ``LateClique.rapidExposure),
+   ("Proposition 14", ``LateClique.clockLaw),
+   ("Corollary 15", ``LateClique.finishLaw),
+   ("Proposition 16", ``LateClique.cutBound),
+   ("Proposition 17", ``LateClique.macroscopic),
+   ("Lemma 18", ``LateClique.tailProcess),
+   ("Proposition 19", ``LateClique.tailLaw),
+   ("Corollary 20", ``LateClique.cliqueLimit),
+   ("Proposition 21", ``LateClique.tailLower),
+   ("Lemma 22", ``LateClique.smallProcess),
+   ("Corollary 23", ``LateClique.smallLimit),
+   ("Corollary 24", ``LateClique.smallLower)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -201,7 +195,8 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.macroscopic,
    ``LateCliqueChallenge.disconnectionLaw,
    ``LateCliqueChallenge.componentMoments,
-   ``LateCliqueChallenge.outsideLaw]
+   ``LateCliqueChallenge.outsideLaw,
+   ``LateCliqueChallenge.conditionedOutside]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

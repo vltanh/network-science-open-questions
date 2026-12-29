@@ -18,7 +18,7 @@ private theorem expBudget (m : ℝ) (hm : 0 < m) (hl : 8 ≤ log m) :
   have hl' : 0 < log m := by linarith
   rw [budget, exp_add, exp_add, exp_log hm, two_mul, exp_add, exp_log hl', sq]
 
-/-- Evaluate the union bound at the prescribed cutoff. See `lem:cutoff`. -/
+/-- Evaluate the union bound at the prescribed cutoff. -/
 theorem cutoff (m : ℝ) (hm : 0 < m) (hl : 8 ≤ Real.log m) :
     m * miss (budget m) ≤ 1/8 := by
   have hl' : 0 < log m := by linarith
@@ -38,7 +38,7 @@ theorem cutoff (m : ℝ) (hm : 0 < m) (hl : 8 ≤ Real.log m) :
   rw [miss, ← mul_div_assoc, div_le_div_iff₀ (exp_pos _) (by norm_num), expBudget m hm hl]
   linarith [mul_le_mul_of_nonneg_left hp hm.le]
 
-/-- Convert the reservation probability to an inverse logarithm bound. See `lem:lower`. -/
+/-- Convert the reservation probability to an inverse logarithm bound. -/
 theorem lower (m T : ℝ) (hm : 0 < m) (hl : 8 ≤ Real.log m) :
     1/(64 * Real.exp (32 + 18*T)) ≤ reserve m T * (Real.log m)^8 := by
   have h := cutoff m hm hl
@@ -52,7 +52,7 @@ theorem lower (m T : ℝ) (hm : 0 < m) (hl : 8 ≤ Real.log m) :
   field_simp
   linarith
 
-/-- Any probabilities satisfying the eventual reservation bound violate the proposed scale. See `thm:separation`. -/
+/-- Any probabilities satisfying the eventual reservation bound violate the proposed scale. -/
 theorem separation (m p : ℕ → ℝ) (T : ℝ)
     (hm : Filter.Tendsto m Filter.atTop Filter.atTop)
     (hp : ∀ᶠ n in Filter.atTop, reserve (m n) T ≤ p n) :

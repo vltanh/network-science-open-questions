@@ -116,6 +116,7 @@ lemma observed_mass (s : Stage d (M+t) G) (hm : 100*d^2 ≤ M) (hx : 0 ≤ x) (b
       exact mul_le_mul_of_nonneg_right (growth_step d M (by omega : 0 < M+t)) (mass_nonneg _ _ _ hx)
     exact le_mul_of_one_le_left (mass_nonneg _ _ _ hx) (growth_lower d hm0 (by omega))
 
+/-- Expected Poisson mass for the stopped discrete exposure. See `lem:mean`. -/
 theorem exposureMean {V : Type} [Fintype V] (d b M t : ℕ) (hd : 1 ≤ d)
     (hm : 100*d^2 ≤ M) (ht : t+M = d * Fintype.card V / 2) (T : ℝ) (hT : 0 ≤ T) :
     observe d (mass d b) t (emptyGraph : Graph V) T ≤
@@ -125,6 +126,7 @@ theorem exposureMean {V : Type} [Fintype V] (d b M t : ℕ) (hd : 1 ≤ d)
   exact h.trans <| mul_le_mul_of_nonneg_right (growth_upper _ _ _)
     (mul_nonneg (by positivity) (poisson_nonneg _ hT))
 
+/-- Exponential lower deviation bound for the stopped mass. See `lem:tailtest`. -/
 theorem exposureTail {V : Type} [Fintype V] (d M t : ℕ) (hd : 1 ≤ d)
     (hm : 100*d^2 ≤ M) (ht : t+M = d * Fintype.card V / 2)
     (T z c : ℝ) (hT : 0 ≤ T) (hc : 0 < c) (hc' : c ≤ 1/2) :

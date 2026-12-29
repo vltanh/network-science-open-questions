@@ -99,6 +99,7 @@ lemma small_run (hg : SmallState d S G) (hs : #S = k) (hk : 1 ≤ k)
     rw [no_steps hn]
     simp [indicator,ho,hj,smallProb]
 
+/-- Exact product for a deficient clique and a regular exterior. See `lem:tiny`. -/
 theorem smallProcess {V : Type} [Fintype V] {d k j t : ℕ}
     (S : Finset V) (hs : #S = k) (hk : 1 ≤ k) (hd : k ≤ d)
     (G : Graph V) (hg : SmallState d S G) (ha : #(active d Sᶜ G) = 2*j)

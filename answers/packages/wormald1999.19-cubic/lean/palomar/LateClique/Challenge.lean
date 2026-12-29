@@ -414,8 +414,6 @@ def outsideShape (n d : ℕ) (F : EdgeSet k) :=
 end LateClique
 -- END OUTSIDE MASS DEFINITIONS
 
-
-
 open LateClique
 open scoped Classical
 

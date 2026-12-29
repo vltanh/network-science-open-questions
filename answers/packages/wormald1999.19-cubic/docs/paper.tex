@@ -1,593 +1,1333 @@
 \documentclass[11pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amssymb,microtype}
-\usepackage[letterpaper,textwidth=6.15in,textheight=8.55in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.15in,textheight=8.8in,headheight=14pt,headsep=18pt]{geometry}
 \usepackage[unicode,hidelinks]{hyperref}
-\setlength{\emergencystretch}{1em}
+\setlength{\emergencystretch}{1.5em}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
 \newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
-\newtheorem*{result}{Main result}
 \newcommand{\E}{\mathbb E}
 \newcommand{\PP}{\mathbb P}
 \newcommand{\one}{\mathbf 1}
 \newcommand{\ee}{\mathrm e}
 \newcommand{\dd}{\mathrm d}
-\newcommand{\calR}{\mathcal R}
-\title[Disconnection in the cubic process]{Disconnection in the cubic degree-restricted graph process}
-\subjclass[2020]{Primary 05C80. Secondary 60C05}
-\keywords{Random graph process, degree restriction, disconnection, switching}
+\newcommand{\Rn}{\mathcal R_n}
+\newcommand{\D}{\mathcal D_n}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\fall}[2]{(#1)_{#2}}
+\title[Disconnection in the random $d$-process]{Disconnection and small components\\in the random $d$-process}
+\author{The-Anh Vu-Le}
+\subjclass[2020]{Primary 05C80. Secondary 60C05, 60J10}
+\keywords{Random graph process, bounded degrees, connectivity, small components}
 \date{}
 \begin{document}
 \begin{abstract}
-In the random $3$-process conditioned to finish with a cubic graph, the
-probability of disconnection is asymptotic to $C/(\log n)^8$ for a finite
-positive constant $C$. This contradicts a proposed inverse-square law.
-The main contribution comes from a copy of $K_4$ whose edges arrive
-late. A lower bound follows by keeping its vertices untouched until the
-rest of the graph is cubic. For the asymptotic equivalent we use a
-change of clock, a product estimate for the active population and
-switchings on a sparse matching. A recurrence over the edge subsets of
-$K_4$ determines $C$.
+In the random $d$-process an edge is chosen uniformly among missing pairs
+whose endpoints still have degree below $d$. For fixed $d\ge3$, conditional
+on finishing regular, the probability of disconnection is asymptotic to
+$C_d/(\log n)^{d^2-1}$. This disproves the inverse-square prediction
+in Wormald's Conjecture~6.1 for the cubic case, where
+$74.310319<C_3<74.310321$. A disconnected regular finish typically
+consists of $K_{d+1}$ and a connected remainder. Without conditioning,
+the typical obstruction is an isolated vertex or edge, according to
+parity. For a regular finish we find the probability that at least
+$k$ vertices lie outside the largest component, for each fixed
+$k\ge1$. We determine the limiting law of their graph and joint
+factorial moments of counts of prescribed regular components. A terminal recurrence gives the
+constants with rational error bounds.
 \end{abstract}
 \maketitle
 
-\section{The question}
+\section{The questions and the answers}\label{sec:intro}
 
-Start with $n$ isolated vertices, $n$ even. At each step add a uniformly
-chosen missing edge whose endpoints have degree below three, stopping
-when no such edge remains. Write $\calR_n$ for the event that the final
-graph is cubic, and $D_n$ for disconnection. All logarithms are natural.
+Start with $n$ isolated labelled vertices. Call a vertex \emph{active} if
+its degree is below $d$. Choose a missing edge between active vertices
+uniformly, add it, and repeat until no eligible edge remains. Write
+$G_n$ for the terminal graph, $\Rn$ for the event that $G_n$ is
+$d$-regular, and $\D$ for the event that it is disconnected.
+All graphs are simple. The degree bound $d$ is fixed, $D=d-1$, and logarithms
+are natural. Statements conditional on $\Rn$ refer to $dn$ even.
 
-Ruci\'nski and Wormald \cite[pp.~68--69]{connected} simulated the
-conditional probability $\PP(D_n\mid\calR_n)$ and proposed the scale
-$cn^{-2}$ with $c\approx 0.25$. This is Conjecture~6.1 of
-\cite[p.~286]{survey}. The connectedness theorem of \cite{connected} gives $o(1)$, and
-Section~2 there examines a fixed set of four vertices. The distinction
-between a statement holding with high probability and an estimate on
-a rare event matters here. In particular, an exceptionally late first
-edge of the four vertices contributes to the leading term.
+\subsection{A prediction from simulation}
+Ruci\'nski and Wormald \cite{orig,connected} proved that
+$\PP(\Rn)\to1$ for $dn$ even and that $G_n$ is connected with
+probability tending to one for $d\ge3$. The simulations in
+\cite[pp.~68--69]{connected} were much more specific. In the cubic
+case the conditional disconnection probabilities at the sampled orders
+lay close to a line of slope $-2$ on a logarithmic plot. Wormald
+\cite[Conjecture~6.1]{survey} predicted an asymptotic
+probability near $0.25n^{-2}$. In the uniform cubic graph the order
+$n^{-2}$ is correct \cite[p.~68]{connected}.
 
-\begin{result}
-As $n$ tends to infinity through even integers,
-\[
- \PP(D_n\mid\calR_n)\sim\frac{C}{(\log n)^8},
- \qquad 0<C<\infty .
-\]
-Conditional on $\calR_n\cap D_n$, with probability tending to one
-the components are $K_4$ and a connected graph on $n-4$ vertices.
-Formula~\eqref{eq:constant} specifies $C$.
-\end{result}
+The process has another way to create a small component. A prescribed
+set of $d+1$ vertices can remain untouched until the rest of the graph
+is nearly saturated. The last few active vertices can then pair off
+outside the set, forcing a clique inside it. More generally the
+cost of waiting depends on the number of vertices in a target graph.
+Its edges affect the final competition for partners.
 
-Section~\ref{sec:lower} alone rules out every constant on the
-inverse-square scale. The rest of the paper establishes the equivalent.
-We use the saturation theorem $\PP(\calR_n)\to1$
-\cite[Theorem~1]{connected}. In fact the failure probability is
-asymptotic to $2/\log n$ \cite[Theorem~1.2]{sharp}.
-Ruci\'nski and Wormald \cite[Theorem~1.5]{sharp} and Hofstad
-\cite[Theorem~1]{hof} give detailed information on the disappearance
-of low degrees. The time estimates below control small exceptional
-probabilities even after summing over candidate components.
-The use of weighted switchings on ordered histories has a precedent
-in Molloy, Surya and Warnke \cite[Section~1.2]{msw} for nonconstant
-degree bounds. The separation from the uniform model by cycle counts
-in Harangi and M\'arton \cite[Theorem~1.1]{hm} concerns $d\ge31$.
-The present probability tends to zero in both cubic models, so its
-different rates give no decision on contiguity.
-
-\section{Four reserved vertices}\label{sec:lower}
-
-Give each pair an independent exponential time of rate one. Consider
-pairs in increasing time order, accepting a pair if both vertices are
-active (of degree below three). Eligibility only decreases, so the
-memoryless property gives the required uniform next edge. In ordinary
-time $t$ write $A(t)$ for the number active. Continue a stopped chain
-with its terminal graph fixed. Let $\tau$ be the time of the last
-accepted edge, with $\tau=0$ if there are none. Put
-\[
- H(t)=\int_0^t A(u)\,\dd u,\qquad
- Z(t)=\int_0^t (A(u)-3)_+\,\dd u .
-\]
-The following bounds apply on any even order $m$.
-
-\begin{lemma}\label{lem:eligible}
-If the sum of remaining degrees is $2i>0$, the active count is
-$a\ge4$ and $F$ pairs are eligible, then $1/F\le18/i^2$.
-\end{lemma}
-\begin{proof}
-We have $2i\le3a$ and $F\ge a(a-3)/2\ge a^2/8$, since each
-active vertex has at most two neighbors.
-\end{proof}
-
-Each value of $i$ occurs at most once. With fewer than four active
-vertices at most four steps remain, each having mean holding time at
-most one if taken. Thus $\E\tau$ is bounded uniformly in $m$.
-
-\begin{lemma}\label{lem:hazard}
-Suppose $b_0,b_1,b_2$ are differentiable on $[0,\infty)$, with
-$b_j(0)\le1$ and $b'_j\le b_{j-1}-b_j$ for $j=0,1,2$, where
-$b_{-1}=0$. Then
-\[
- b_2(z)\le f(z):=\ee^{-z}(1+z+z^2/2).
-\]
-\end{lemma}
-\begin{proof}
-Bound $(\ee^z b_j(z))'$ successively by $0,1,1+z$ and integrate.
-\end{proof}
-
-Use $z=Z(t)$ as clock and kill the chain on reaching $A\le3$.
-For a fixed vertex let $b_j(z)$ be the probability of being alive
-with that vertex of degree at most $j$. In a live state each active
-vertex has incident jump rate at least $(A-3)/(A-3)=1$.
-Thus mass in degree $j$ leaves the event at rate at least one, with
-no entries. The finite state forward equations give the hypotheses of
-Lemma~\ref{lem:hazard} (at zero one may extend the matrix exponential).
-Consequently $\PP(Z(\tau)>z)\le m f(z)$ by a union bound.
-
-\begin{lemma}\label{lem:cutoff}
-If $m>0$, $\log m\ge8$ and $z_m=\log m+2\log\log m+8$, then
-$m f(z_m)\le1/8$.
-\end{lemma}
-\begin{proof}
-Write $l=\log m$. Then $0\le z_m\le4l$ and
-$\ee^{z_m}=m l^2\ee^8$. Use $8(1+4l+8l^2)\le128l^2$
-and $\ee^8\ge8^5/5!\ge128$.
-\end{proof}
-
-Set $m=n-4$. Fix a set of four vertices and run the process on the
-remaining $m$ vertices first. On $\calR_m$, require each pair from a
-reserved vertex to a remaining vertex $v$ to ring after $v$ saturates,
-and all six internal pairs of the reserved set to ring after $\tau$.
-Given the run, the probability of these restrictions is
-\[
- \exp\{-4H(\tau)-6\tau\}.
-\]
-Indeed $H(\tau)$ is the sum of saturation times. The reserved
-vertices then span a separate $K_4$, and the last six accepted edges
-recover its vertex set. Thus the reservation events for different sets
-are disjoint.
-
-Take $T$ fixed with $\PP(\tau>T)\le1/4$ by the uniform mean bound.
-For large $m$, $\PP(\calR_m)\ge3/4$. On $\tau\le T$ and
-$Z(\tau)\le z_m$, we have $H(\tau)\le z_m+3T$. Since
-$\binom n4\ge m^4/24$, the joint probability, hence also the
-conditional probability, is at least
-\[
- B(m,T)=\frac{m^4}{24}\exp\{-(4z_m+18T)\}
-                 \bigl(1/2-m f(z_m)\bigr).
-\]
-
-\begin{lemma}\label{lem:lower}
-For $m>0$ with $\log m\ge8$,
-$B(m,T)(\log m)^8\ge1/(64\exp(32+18T))$.
-\end{lemma}
-\begin{proof}
-By Lemma~\ref{lem:cutoff} the last factor is at least $3/8$.
-Use $\ee^{4z_m}=m^4(\log m)^8\ee^{32}$.
-\end{proof}
-
-\begin{theorem}\label{thm:separation}
-If $m\to\infty$ along any sequence and eventually $p\ge B(m,T)$
-with fixed $T$, then $(m+4)^2p\to\infty$.
+\begin{theorem}\label{main:disconnection}
+For $d\ge3$ put $s=d+1$, $D=d-1$. The constants $L_F$ of
+Theorem~\ref{main:components} give
+$C_d=[2D!]^s L_{K_s}/s!>(D!)^s$. Along $dn$ even,
+\begin{equation}\label{eq:conditional}
+ \PP(\D\mid\Rn)\sim C_d(\log n)^{-sD}.
+\end{equation}
+Given $\D\cap\Rn$, with probability tending to one $G_n$ consists of
+$K_s$ and a connected remainder. Without conditioning, put $a=1$ when
+$d(n-1)$ is even and $a=2$ otherwise. Then
+\begin{equation}\label{eq:unconditional}
+ \PP(\D)\sim \frac{(2a-1)!!}{a!}
+           \left(\frac{D!}{(\log n)^D}\right)^a .
+\end{equation}
+Given $\D$, with probability tending to one $G_n$ consists of
+$K_a$ and a connected $d$-regular remainder.
 \end{theorem}
+
+For even $n$ and $d=3$, the respective answers are
+$C_3/(\log n)^8$ and $6/(\log n)^4$. The small nonregular
+component is an isolated edge. The informal suggestion of a triangle
+beside a cubic graph in \cite[p.~68]{connected} is excluded by parity
+at even orders. For odd $n$ the leading probability is $2/(\log n)^2$.
+The isolated-vertex asymptotic in this last case already follows from
+the odd case of \cite[Theorem~1.2, Claim~7.1 and (7.3), preprint]{sharp}.
+Their proof identifies a vertex of final degree $d-3$ as the dominant
+cause of failure to saturate for odd $dn$. For even $dn$ the probability
+of failure to finish regular is asymptotic to $(d-1)/\log n$
+\cite[Theorem~1.2]{sharp}.
+
+\subsection{Components of prescribed shape}
+For a fixed labelled graph $F$ on a prescribed $k$-set, let $[F]$
+mean that the induced graph is $F$ and there are no edges from the
+set to its complement. Put $Z_n=n(\log n)^D$. For a nonnegative
+integer $r$ write $\fall xr=x(x-1)\cdots(x-r+1)$, with $\fall x0=1$.
+
+\begin{theorem}\label{main:components}
+Let $d\ge3$. For every fixed $d$-regular graph $F$ of order $k\ge1$,
+possibly disconnected, there is a finite $L_F>0$ such that for $dn$ even
+\begin{equation}\label{eq:prescribed}
+ \PP([F]\cap\Rn)\sim [2D!]^k L_F Z_n^{-k}.
+\end{equation}
+Here $L_F$ is the limit of $j^kP_{E(F)}(j)$ for the terminal
+recurrence \eqref{eq:rec}.
+\end{theorem}
+
+Section~\ref{sec:terminal} gives shrinking rational intervals for
+$L_F$. Take a fixed finite list of pairwise nonisomorphic
+connected $d$-regular graphs $F_i$. Let $X_i$ count the components
+of $G_n$ isomorphic to $F_i$.
+
+\begin{corollary}\label{cor:mixed}
+For $d\ge3$ and fixed nonnegative integer multiplicities $r_i$, let
+$F$ be the disjoint union of $r_i$ copies of each $F_i$, of total
+order $k>0$. Then, along $dn$ even,
+\begin{equation}\label{eq:mixed}
+ \E\left[\prod_i \fall{X_i}{r_i}\,\middle|\,\Rn\right]
+ \sim \frac{[2D!]^k L_F}{\prod_i |\Aut F_i|^{r_i}}(\log n)^{-kD}.
+\end{equation}
+\end{corollary}
+
+When every $r_i=0$ the product in \eqref{eq:mixed} is identically
+one, so its conditional mean is one whenever $\PP(\Rn)>0$.
+
+Small nonregular components have a different parity constraint.
+Every terminal component of order $k\le d$ must be complete with
+a regular exterior, since all vertices of that component are
+active and every pair of active vertices is adjacent. In particular
+$d(n-k)$ must be even.
+
+\begin{proposition}\label{prop:tiny}
+For $d\ge3$, $1\le k\le d$ and $d(n-k)$ even, a prescribed
+$k$-set satisfies
+\begin{equation}\label{eq:tiny}
+ \PP([K_k])\sim (2k-1)!!\,(D!)^k Z_n^{-k}.
+\end{equation}
+\end{proposition}
+
+The constants in \eqref{eq:mixed} need not factor over components.
+For cubic graphs, writing $X$ for the number of $K_4$ components,
+\[
+ 0.01826307<
+ \lim_{n\to\infty}\frac{\E[\fall X2\mid\Rn]}{\E[X\mid\Rn]^2}
+ <0.01826309.
+\]
+Conditional on regularity and the presence of a component of order
+six, the probability of a triangular prism tends to a number in
+$(0.87027675,0.87027677)$. A more general description uses the
+entire graph outside the largest component.
+
+\subsection{The vertices outside the largest component}
+Let $J_n$ be the number of vertices outside a largest component.
+On $J_n=k<n/2$ this component is unique. Give the remaining
+vertices a uniform independent labelling by $1,\ldots,k$ and
+denote their graph by $Y_n$. Write $\mathcal F_{d,k}$ for the
+set of all simple $d$-regular graphs with these labels, and put
+\[
+ A_F=\frac{[2D!]^k L_F}{k!},\qquad
+ A_{d,k}=\sum_{F\in\mathcal F_{d,k}} A_F.
+\]
+
+\begin{theorem}\label{main:outside}
+Let $d\ge3$ and $k\ge1$ be fixed. For $n\ge4k$ and
+$\PP(\Rn)>0$, the probabilities of the labelled outcomes sum
+to $\PP(J_n=k\mid\Rn)$. Along $dn$ even,
+\begin{align*}
+ (\log n)^{kD}\,\PP(J_n=k,\ Y_n=F\mid\Rn)&\longrightarrow A_F
+                   &&(F\in\mathcal F_{d,k}),\\
+ (\log n)^{kD}\,\PP(J_n=k\mid\Rn)&\longrightarrow A_{d,k},\\
+ (\log n)^{kD}\,\PP(J_n\ge k\mid\Rn)&\longrightarrow A_{d,k}.
+\end{align*}
+\end{theorem}
+
+When $\mathcal F_{d,k}$ is empty the tail is
+$o((\log n)^{-kD})$. Otherwise the constants give the entire
+limiting distribution under tail conditioning.
+
+\begin{corollary}\label{cor:conditional}
+Fix $d\ge3$ and $k\ge1$ with $\mathcal F_{d,k}\ne\varnothing$.
+Along $dn$ even, the event $\Rn\cap\{J_n\ge k\}$ has positive
+probability for all sufficiently large $n$. Given this event,
+$J_n=k$ with probability tending to one and
+\[
+ \PP(J_n=k,\ Y_n=F\mid\Rn,\ J_n\ge k)
+ \longrightarrow \frac{L_F}{\sum_{H\in\mathcal F_{d,k}}L_H}
+ \qquad(F\in\mathcal F_{d,k}).
+\]
+\end{corollary}
 \begin{proof}
-Lemma~\ref{lem:lower} and $(\log m)^9/9!\le m$ give a positive
-constant times $\log m$ as a lower bound.
+There are arbitrarily large admissible orders, since every even
+$n$ qualifies. Use Corollary~\ref{cor:saturation} for positivity
+of $\PP(\Rn)$ and divide the limits in Theorem~\ref{main:outside}
+by the last one, whose constant is strictly positive.
 \end{proof}
 
-Applying Theorem~\ref{thm:separation} to the conditional probability
-disproves Conjecture~6.1 of \cite{survey}.
+\subsection{Related work and proof outline}
+For nonconstant degree sequences the sequential process can be
+far from uniform \cite{msw}. In the regular case Harangi and
+M\'arton \cite{hm} distinguish the two models via cycle counts
+for $d\ge31$. The different orders of a vanishing disconnection
+probability do not decide contiguity. The local limits of
+degree constrained processes \cite{local} describe a typical
+neighborhood. A fixed component on a prescribed set concerns
+an event of much smaller probability.
 
-\section{An estimate for a specified cut}
+Section~\ref{sec:finite} gives an elementary disproof of the
+cubic prediction. Section~\ref{sec:exposure} estimates the
+accumulated rate at which an active vertex receives edges.
+For small cuts the main difficulty is a rare exterior history
+with too little exposure. Section~\ref{sec:small} bounds the
+contribution of these histories even after the cost of separating
+the sides is taken into account. Section~\ref{sec:large} uses
+permutations of the endpoint order to handle large cuts.
+Section~\ref{sec:terminal} analyzes competition for partners
+at the end of the process. Section~\ref{sec:assembly} derives
+Theorems~\ref{main:disconnection}, \ref{main:components}
+and~\ref{main:outside}.
 
-We need exponential lower tails for active counts. Use the clock $H$,
-continuing with $A=0$ on saturation. If the process stops with
-$A>0$ it remains at that value and $H$ keeps increasing. Denote the
-population in this clock by $A_H(z)$. Also use $A_Z(z)$ for the killed
-clock above, assigning zero after killing.
+\section{An elementary disproof}\label{sec:finite}
 
-\begin{lemma}\label{lem:generator}
-For finite sets of edges and vertices let $w_e\ge0$ be jump rates
-and $q_v$ their incident sums. If
-$(q_v-1)(r_v^2-1)\le0$ at every vertex, then
+Here $d\ge1$ suffices. Write $r_v=d-\deg(v)$ for the residual
+degree. The \emph{deficit} on a vertex set is the sum of its residual
+degrees. We count ordered pairs in this section. Each eligible edge
+appears in both orientations and either gives the same next graph.
+
+\begin{lemma}\label{lem:terminal}
+If the process is held fixed after stopping, its law after
+$\lfloor dn/2\rfloor$ steps is unchanged by any further number of
+steps.
+\end{lemma}
+\begin{proof}
+Every accepted edge decreases total deficit by two. Either the
+process has already stopped or the remaining deficit is at most one.
+\end{proof}
+
+\begin{lemma}\label{lem:completion}
+A simple graph on $U$ of maximum degree at most $d$ with even
+deficit at least $4(d+1)^3$ extends on $U$ to a simple $d$-regular graph.
+\end{lemma}
+\begin{proof}
+Choose an extension maximizing the number of added edges subject to
+the degree bound. If some deficit remains, the active vertices form a
+clique of order at most $d$. Choose two units of remaining deficit,
+at $x,y$ say, allowing $x=y$. The initial active population was at
+least $4(d+1)^3/d>d+2(d+1)^2$. Every initially active vertex except
+possibly the final active ones meets an added edge. The union of
+the closed neighborhoods of $x,y$ has size at most $2(d+1)$, so
+at most $2(d+1)^2$ vertices are in this union or adjacent to it.
+Some added edge $uv$ therefore avoids both closed neighborhoods.
+Replace $uv$ by $xu,yv$. This preserves simplicity and the degree
+bound and increases the number of added edges.
+\end{proof}
+
+Fix a set $S$ of size $k$, put $U=S^c$, and let $B_U$ be the
+event that at step $d|U|/2$ the vertices of $U$ are all saturated
+and those of $S$ are untouched. We use this event only for even
+$d|U|$.
+
+\begin{lemma}\label{lem:reservation}
+For fixed $d\ge1$ and $k\ge0$ there are $c>0,n_0$ such that for
+$n\ge n_0$ and every $U$ as above,
 \[
- \sum_{e=xy} w_e(r_xr_y-1)\le\frac12\sum_v(r_v^2-1).
+ \PP(B_U)\ge c Z_n^{-k}.
 \]
 \end{lemma}
 \begin{proof}
-Use $2r_xr_y\le r_x^2+r_y^2$, sum by incidence and replace
-$q_v(r_v^2-1)$ by its upper bound $r_v^2-1$.
-\end{proof}
-
-For $\lambda<0$ take $Y=A_H$, and for $\lambda>0$ take $Y=A_Z$.
-For $z\ge0$,
-\begin{equation}\label{eq:mgf}
- \E\exp(\lambda Y(z))\le
- \bigl(1+(\ee^{2\lambda}-1) f(z)\bigr)^{m/2}
- \le\exp\bigl((\ee^{2\lambda}-1)m f(z)/2\bigr).
+Consider a partial graph confined to $U$, with deficit $2i$
+there. Write $a$ for its active population in $U$, $F$ for the
+number of eligible ordered pairs there, and $T$ for the total
+number of eligible ordered pairs. Then
+\begin{equation}\label{eq:basic}
+ 2i/d\le a\le 2i,\qquad F\ge a(a-d),\qquad T\le F+2ka+k^2 .
 \end{equation}
-To see this, at time $s\le z$ put
+Indeed each active vertex excludes itself and at most $d-1$
+neighbors. Put $t=2(d+1)^3$. For $i\ge t$, we have $a\ge2d$
+and $F\ge i^2/d^2$.
+
+Choose $B\ge1$ and assign an active vertex of $U$ weight
+$w_v=B^{r_v-1}$, giving weight zero to saturated vertices. Let
+$L=\sum_{v\in U}w_v$. After an eligible pair $xy$ within $U$
+the new weight sum $L_{xy}$ satisfies
 \[
- u_j=1+(\ee^{2\lambda}-1)\PP(\operatorname{Pois}(z-s)<j),
- \quad 0\le j\le3 .
+ L-L_{xy}\ge (1-1/B)(w_x+w_y).
 \]
-Here $j$ is residual degree and $u_0=1$. Take the product of
-$\sqrt{u_j}$ over vertices, with value one after killing. A jump
-on $xy$ multiplies the product by $r_x r_y$, with
-$r_v=\sqrt{u_{j-1}/u_j}$ for a vertex of positive residual degree,
-and $r_v=1$ otherwise. A killing jump gives at most this multiplier
-because it occurs only for $\lambda>0$. The logarithmic time derivative
-of the product in a fixed live state is
-$\frac12\sum_v(1-r_v^2)$ since $\partial_s u_j=u_j-u_{j-1}$ for
-$j>0$. In the $H$ clock $q_v\le1$ and $r_v\ge1$. In the live $Z$
-clock active vertices satisfy $q_v\ge1$ and $r_v\le1$.
-Lemma~\ref{lem:generator} therefore gives a nonpositive derivative
-of the expectation by the finite state equations. Comparing $s=0,z$
-proves \eqref{eq:mgf} (we use $m\ge4$).
-In particular for fixed $0<\epsilon<1$,
-\begin{align}
- \PP\{A_H(z)<(1-\epsilon)m f(z)\}
-   &\le \exp(-c_\epsilon m f(z)),\label{eq:low}\\
- \PP\{A_Z(z)>(1+\epsilon)m f(z)\}
-   &\le \exp(-c_\epsilon m f(z)).\label{eq:high}
-\end{align}
-Take $\lambda$ sufficiently close to zero of the indicated sign
-and apply Markov's inequality.
-
-Fix a partition $S,B$ of sizes $k,m=n-k$ with $4\le k\le n/2$,
-both even. Run independent internal processes on the two sides.
-Write $T_v$ for the saturation time of $v\in S$, and use $H$ for the
-clock on $B$. Given the interior runs, the probability that the full
-process finishes cubic with no crossing edge is
-\begin{equation}\label{eq:weight}
- W=\one_{\calR_k}\one_{\calR_m}\prod_{v\in S}\exp(-H(T_v)),
-\end{equation}
-defined as zero if either run fails. On success each cross clock
-must exceed the smaller of its endpoints' saturation times. These
-conditions suffice by chronological induction, and summing the minima
-gives the displayed exponent. The interior runs here are sampled without conditioning.
-
-We claim that with $p=5/4$ and absolute $C_0$,
-\begin{equation}\label{eq:small}
- \|W\|_p\le \left(\frac{C_0 k}{m\log^2(m/k)}\right)^k
- \qquad (m/k\text{ sufficiently large}).
-\end{equation}
-The extra integrability will allow exceptional interior histories to
-be discarded for fixed $k$. Choose $y>0$ with $mf(y)=k$.
-Then $y\ge\log(m/k)$ and
-$\ee^{-y}\le2k/(m\log^2(m/k))$. Uniformly for $0\le x\le y$
+For $i>t$ each $L_{xy}$ is positive. The tangent inequality
+$(1-u)^{-k}\ge1+ku$ and the partner count give
+\[
+ \sum_{xy}\left(\frac L{L_{xy}}\right)^k
+   \ge F+2k(1-1/B)(a-d).
+\]
+The sum ranges over the $F$ ordered pairs. Its shortfall from $T$
+is at most $k^2+2kd+4ki/B$. For
+\[
+ H=d^2(k^2+2kd+4k),\quad
+ M_i=\exp[-H(1-1/i+\log(i)/B)]
+\]
 we have
-\begin{equation}\label{eq:ratio}
- f(x)/f(y)\ge c\exp(0.9(y-x)).
-\end{equation}
-Indeed $-(\log f)'(x)=x^2/(x^2+2x+2)$ is at least $0.9$ for
-$x$ sufficiently large, and the initial interval costs a constant.
-
-Let $J+1$ be the first positive integer $j$ with
-$A_H(j)<mf(j)/2$, putting $J=\infty$ if there is none.
-For any integer $j\ge0$, \eqref{eq:low} gives
-$\PP(J=j)\le\exp(-cm f(j+1))$. Consequently
-\begin{equation}\label{eq:cutmoment}
- \|\ee^{-J}\|_{kp}\le C_1\ee^{-y}.
-\end{equation}
-In fact the contribution of $J\ge y-1$ to
-$\E\exp(kp(y-J))$ is at most $\exp(kp)$, and the rest is bounded
-by a sum of $\exp(k[p(y-j)-c'\exp(0.9(y-j))])$ over $j<y-1$
-by \eqref{eq:ratio}. This sum is $O(C_2^k)$ uniformly, since the
-bracket is at most $-(y-j)$ for all sufficiently large $y-j$.
-
-Condition on the run on $B$. For each integer $0\le j\le J$ the
-time $t_j$ to reach $H=j$ satisfies
-\begin{equation}\label{eq:physical}
- t_j\le\sum_{i=1}^j\frac{2}{mf(i)}\le \frac{C_3}{mf(j)}.
-\end{equation}
-This uses monotonicity on each clock interval and
-\eqref{eq:ratio} with $y=j$. Let $R_v$ be the third smallest
-among the $k-1$ internal clock times incident with $v$ in $S$.
-Then $T_v\ge R_v$ on success and
-$\PP(R_v\le t)\le(kt)^3$ by a union bound. For
-$Z_v=\exp(-H(R_v))$ we obtain
-\begin{equation}\label{eq:individual}
- \bigl(\E[Z_v^{2p}\mid B]\bigr)^{1/(2p)}
-     \le \ee^{-J}+C_4\ee^{-y}.
-\end{equation}
-Indeed on $H(R_v)\ge J$ the first term suffices. Values
-$H(R_v)\ge y-1$ cost at most $\ee^{1-y}$. For the remaining
-values in $[j-1,j)$ with $1\le j\le J$, $j\le y$, the contribution
-to the conditional $2p$ moment is at most
 \[
- \ee^{-2p(j-1)} (kt_j)^3
- \le C_5\ee^{-2py}\exp(-(2.7-2p)(y-j)).
+ \frac{M_{i-1}}{M_i}\ge
+ 1+H\left(\frac1{i^2}+\frac1{iB}\right).
 \]
-Sum the geometric bound using $2p<2.7$.
+This follows by subtracting exponents, using
+$\log(i/(i-1))\ge1/i$. Multiplying the lower bound on the sum
+by $M_{i-1}/M_i$ covers the shortfall by \eqref{eq:basic}.
 
-Each independent internal clock occurs in only two of the functions
-$Z_v$. Integrating one clock at a time and applying Cauchy--Schwarz
-to the two factors involving it gives
-$\E[\prod_v Z_v^p\mid B]\le\prod_v(\E[Z_v^{2p}\mid B])^{1/2}$.
-At each step the two factors are replaced by their conditional
-$L^2$ norms, so successive integrations simply enlarge the set of
-variables in these norms. Applying \eqref{eq:individual}, then
-\eqref{eq:cutmoment} and the triangle inequality in $L^{kp}$, gives
-$\|W\|_p\le(C_6\ee^{-y})^k$. This proves \eqref{eq:small}.
+It follows by induction that the chance of saturating $U$ in the next
+$i$ steps without touching $S$ is at least
+\[
+ (2t+k)^{-2t} M_i L^{-k}.
+\]
+For $i=t$, follow a fixed completion supplied by
+Lemma~\ref{lem:completion}. At most $2t+k$ vertices are active,
+so this path alone has probability at least $(2t+k)^{-2t}$.
+Also $M_t\le1$ and $L\ge1$. For the induction step sum the
+bounds at the $F$ children and divide by $T$.
 
-Using $\binom nk\le(\ee n/k)^k$, the sum of the probabilities over
-cuts of a given size $k\le\delta n$ is at most
-$(C_7/\log^2(n/k))^k$ for sufficiently small fixed $\delta>0$.
-Choose $\delta$ so this base is at most $1/2$. For
-$6\le k\le\sqrt n$ sum with base $4C_7/\log^2 n$, and for
-$\sqrt n<k\le\delta n$ use $1/2$. Thus all these sizes together
-contribute $O((\log n)^{-12})$.
-
-\section{Cuts with both sides linear in order}
-
-For fixed $0<\delta<1/2$ we show that the joint event of cubicity
-and an empty cut with both sides of size at least $\delta n$
-has probability $O_\delta(1/n)$. A matching chosen from early edges
-serves as the set of edges to switch. Deleting it leaves a graph of
-minimum degree at least two. This controls the number of candidate
-cuts without a union bound over all vertex sets.
-
-\begin{lemma}\label{lem:switch}
-Suppose finite layers have weights $p_i,q_j$ with $q_j\ge0$, and
-transition weights $s_{ij}$ satisfy
-$\sum_j s_{ij}\ge Lp_i$, $\sum_i s_{ij}\le Rq_j$ with
-$L>0$, $L\ge2R$. Then $2\sum_i p_i\le\sum_j q_j$.
-\end{lemma}
-\begin{proof}
-Sum first by rows, then by columns, and divide by $L$.
+Initially $i=d|U|/2$. Take $B=1+\log i$. Then $M_i\ge\ee^{-2H}$
+and $L=|U|B^{d-1}\le 3^{d-1}Z_n$ for all large $n$.
 \end{proof}
 
-Put $N=3n/2$. A cubic history is an ordered list of the $N$ edges of
-a simple cubic graph. Every ordering is feasible, and its probability
-is the product of the reciprocals of the eligible counts at its steps.
-Choose $q=\lfloor\eta n\rfloor$ distinct indices uniformly without
-replacement among the first $N-\lfloor\delta n/2\rfloor$ positions,
-independently of the process. Call those positions marked.
-Here $\eta>0$ will be sufficiently small depending only on
-$\delta$.
+\begin{corollary}\label{cor:fixed}
+For $dn$ even and any prescribed $d$-regular $F$ of fixed order $k$,
+the probability of finishing regular with all edges of $F$ present
+is at least $c_{d,k}Z_n^{-k}$ for all large $n$, with $c_{d,k}>0$.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:reservation} with $S=V(F)$. The only
+remaining active vertices are in $S$. Following any fixed ordering
+of the $dk/2$ target edges has probability at least
+$(k+1)^{-dk}$. Each is eligible when its turn comes.
+\end{proof}
 
-First fix a cubic history and an empty cut as above. At least
-$\delta n$ eligible positions for marking contain edges of each side,
-since each side has at least $3\delta n/2$ edges in all.
-With probability at least
-\begin{equation}\label{eq:mark}
- \tfrac12\exp(-C_8 q^2/n)
-\end{equation}
-the marked edges form a matching and each side contains at least
-$\alpha q$ of them, for $\alpha=\delta/8$ and all large $n$.
-Indeed consider the auxiliary sequential sampling which avoids all
-previously marked endpoints. After $i$ draws it excludes at most
-$6i$ positions. Thus each side has conditional probability at least
-$\delta/4$ for small $\eta$. Each side's count stochastically dominates
-a binomial variable of parameters $q,\delta/4$ by coupling with
-independent uniform draws, so both bounds hold with probability at
-least $1/2$. The original probability of each such ordered sample is
-at least its auxiliary probability times
-$\prod_{i<q}(1-6i/n)$, giving \eqref{eq:mark} with an absolute $C_8$.
-
-We also need a property uniform over matching deletions. Fix a large
-integer $K$. Except on an event of probability $O_K(1/n)$, every
-cubic history sampled by the process has the following property.
-After deleting any matching, the number of components is at most
-$3n/K$. To prove it, count cycles of length at most $K$ using
-only edges among the first $N-\lfloor n/K\rfloor$ positions.
-Their expected number is $O_K(1)$ even without conditioning on
-cubicity. In this range there are $\Omega_K(n^2)$ eligible edges
-by the deficit bound in Lemma~\ref{lem:eligible}. For a prescribed
-cycle of length $l$ and prescribed distinct times for its edges
-the probability is at most $(C_K/n^2)^l$ by sequential conditioning,
-and there are at most $n^lN^l$ choices. Thus with the stated error
-there are at most $n/K$ such cycles. Each remaining component of
-order at most $K$ contains a cycle. It can be charged to a distinct
-counted cycle or a distinct edge in the last $\lfloor n/K\rfloor$
-positions. Larger components number at most $n/K$.
-
-Fix marked positions and all unmarked edges in their order, considering
-only cubic completions in which the marked edges are a matching.
-The marked endpoints are determined by the degree deficits. For a cut
-of the residual graph with no residual crossing edge, suppose at least
-$2\alpha q$ marked endpoints lie on each side. Layer $t$ consists of
-completions with $2t$ marked crossing edges. If layer zero is empty
-there is nothing to bound. Otherwise the number of internal marked
-edges on each side at layer $t$ is at least $\alpha q-t$.
-For $t<\alpha q/2$ choose an internal marked edge on each side and
-switch the pair to two crossing edges in those positions, using a
-fixed rule for endpoints. The residual graph has no crossing edge,
-and all other marks have disjoint endpoints. Thus both new pairs are
-available. The number of forward choices
-is at least $(\alpha q/2)^2$. There are at most $8(2t+2)^2$ inverse
-choices at a resulting history, by choosing two crossing edges and
-allowing either assignment of the internal pairs to their positions.
-
-A single switch changes the probability weight by a factor in
-$[1/M_\delta,M_\delta]$ for a constant independent of $n$.
-Only prefixes between the two positions can change the active set,
-and then only at the four endpoints. Eligible counts differ by
-$O(n)$ there and are $\Omega_\delta(n^2)$ in both histories.
-After the later position all degrees agree. The two lists of occupied
-pairs still differ, but by at most four pairs. With $i$ steps remaining the eligible counts
-are at least $i^2/18$ when $i\ge6$, and at least one otherwise.
-Thus the sum of absolute log ratios after the later position is
-$O(1+\sum_{i\ge6}i^{-2})$. The earlier ratios contribute $O_\delta(1)$.
-
-Weight each switch by the probability of its starting history.
-Lemma~\ref{lem:switch} applies with
-$L=(\alpha q/2)^2$, $R=8M_\delta(2t+2)^2$ whenever
-$0\le t<\lfloor\rho q\rfloor$ for a sufficiently small constant
-$0<\rho<\alpha/2$ depending only on $\delta$. Iteration bounds the weight
-of layer zero by $2^{-\lfloor\rho q\rfloor}$ times the total weight
-of completions.
-
-For residual graphs with at most $3n/K$ components there are at most
-$2^{3n/K}$ candidate cuts. Summing over the fixed data and averaging
-the marked positions shows that the probability of any such marked
-witness is at most $2^{3n/K-\lfloor\rho q\rfloor}$. Conversely, for
-each cubic history with the uniform deletion property and an empty
-cut of the required size, fix one such cut and apply \eqref{eq:mark}.
-The probability of the original joint event is therefore at most
+\begin{proposition}\label{prop:clique}
+For fixed $d\ge1$, all sufficiently large $n$ with $dn$ even satisfy
 \[
- O_K(1/n)+ 2\exp(C_8 q^2/n)2^{3n/K-\lfloor\rho q\rfloor}.
+ \PP(\Rn\cap\D\cap\{G_n\text{ has a }K_{d+1}\text{ component}\})
+   \ge c_d(\log n)^{-(d^2-1)}
 \]
-Take $\eta$ sufficiently small compared with $\rho$, then $K$
-sufficiently large compared with $1/(\eta\rho)$. This proves the
-claimed bound.
+for some $c_d>0$.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:reservation} with $k=d+1$. The events $B_U$
+for different choices of the $k$-set are disjoint, since the active
+set at the common step identifies $S$. The remaining graph on
+$S$ necessarily fills to a clique. Sum over locations, using
+$\binom nk\ge(n/2)^k/k!$ for $n\ge2k$.
+\end{proof}
 
-\section{The late clique and the constant}
+\begin{proposition}\label{thm:lower}
+For fixed $d\ge1$, both $\PP(\Rn\cap\D)$ and $\PP(\D\mid\Rn)$
+are at least $c_d(\log n)^{-(d^2-1)}$ for all sufficiently large
+$n$ with $dn$ even. In particular $\PP(\Rn)>0$ there.
+\end{proposition}
+\begin{proof}
+Apply Proposition~\ref{prop:clique} and $\PP(\Rn)\le1$.
+\end{proof}
 
-Take $k=4$, $m=n-4$, $M=\lfloor(\log m)^{1/5}\rfloor$.
-For the process on $B$ let $\sigma_j$ be the time just after
-$3m/2-j$ accepted edges. This step is reached for $j\ge6$ since a
-stopped chain has at most three active vertices.
-Lemma~\ref{lem:eligible} gives $\E\sigma_M=O(1/M)$.
+\begin{corollary}\label{cor:wormald}
+For $d=3$, along even orders, $n^2\PP(\D\mid\Rn)\to\infty$.
+\end{corollary}
+\begin{proof}
+Use Proposition~\ref{thm:lower} and $(\log n)^8\le8!\,n$ from the
+exponential series.
+\end{proof}
 
-With probability tending to one, at $\sigma_{M^3}$ all active
-vertices have degree two. Indeed the expected counts of degrees zero
-and one there are respectively asymptotic to $4M^3/\log^2 m$ and
-$4M^3/\log m$ by \cite[Theorem~1.5, arXiv version]{sharp} with
-factorial moment of order one. Both vanish. The same conclusion
-follows from \cite[Theorem~1]{hof}.
-On this event at $\sigma_j$, $M\le j\le M^3$, there are $2j$
-active vertices, and each added edge removes its endpoints from the
-active set. Of the at most $2M^3$ edges with both endpoints active
-at $\sigma_{M^3}$ consider one still active at $\sigma_j$.
-At least $2(2j-3)$ out of at most $\binom{2j}{2}$ choices touch an
-endpoint. Its chance to survive from $\sigma_{M^3}$ to $\sigma_M$
+\section{A discrete exposure variable}\label{sec:exposure}
+
+Consider the process on $m$ vertices. In this and the following
+sections $F_i$ counts eligible \emph{unordered} pairs at index $i$,
+where the total deficit is $2i+\varepsilon$ and
+$\varepsilon\in\{0,1\}$ is the parity of $dm$. Thus the index
+decreases by one per accepted edge. With $A_i$ active vertices,
+\begin{equation}\label{eq:counts}
+ 2i/d\le A_i\le2i+1,\qquad
+ A_i(A_i-d)/2\le F_i\le\binom{A_i}{2}.
+\end{equation}
+In particular all indices down to $M\ge100d^2$ are reached for
+$m$ large enough. Write
+\[
+ \delta_i=A_i/F_i,\qquad h_i=\delta_i+4\delta_i^2,\qquad
+ H_i=\sum_{j>i}h_j ,
+\]
+where all indices start at or below $\lfloor dm/2\rfloor$.
+The value $H_i$ is the accumulated \emph{exposure} upon reaching
+$i$. The interval of the next step has known length $h_i$ before
+the pair is chosen. The linear term approximates the probability
+that a given active vertex participates. The quadratic term makes
+a product inequality hold in the desired direction at every step.
+
+For an integer $r$ define
+\[
+ f_r(x)=\PP\{\Pois(x)<r\}
+       =\ee^{-x}\sum_{0\le i<r}\frac{x^i}{i!},\qquad f=f_d .
+\]
+An empty sum is zero.
+Fix a budget $T\ge0$. Starting from the empty graph, stop at index
+$M$ or just before the first step with $H_i+h_i>T$, whichever
+comes first. For $b\ge0$ an integer, use the random variable
+\[
+ Y_b=\sum_v f_{r_v-b}(T-H_i)
+\]
+at the stopping state, with residual degrees measured there. The
+following estimates hold for every $d\ge1$ and
+$100d^2\le M\le\lfloor dm/2\rfloor$.
+
+\begin{lemma}\label{lem:mean}
+The stopped mass has expectation
+\[
+ \E Y_b\le\exp(600d^4/M)\,m f_{d-b}(T).
+\]
+\end{lemma}
+\begin{proof}
+Suppress the index $i$ at a step taken before stopping, and put
+$x=T-H_i-h\ge0$. By \eqref{eq:counts},
+$2F\ge i^2/d^2$, $\delta\le6d^2/i\le1/10$,
+$h\le2\delta\le1/2$. Each active vertex is chosen with probability
+$q\in[\delta-d/F,\delta]$. For $r=r_v-b>0$ the conditional
+expectation of its next summand is
+\[
+ f_r(x)-q(f_r(x)-f_{r-1}(x)).
+\]
+For the present summand, allow zero or one arrival in a Poisson
+increment of mean $h$ to obtain
+\[
+ f_r(x+h)\ge (1-h)(f_r(x)+h f_{r-1}(x)).
+\]
+Subtracting, the possible increase is at most
+$(d/F+8\delta^2)f_r(x)$ since $h-q\le d/F+4\delta^2$
+and $h^2\le4\delta^2$. The present summand is at least $f_r(x)/2$.
+This bounds the expected multiplier by
+$1+2(d/F+8\delta^2)\le1+600d^4/i^2$. Terms with $r\le0$ remain
+zero. Sum over vertices, hold the mass fixed upon stopping, and
+iterate using $\sum_{i>M}i^{-2}\le1/M$.
+\end{proof}
+
+\begin{lemma}\label{lem:tailtest}
+For $0<c\le1/2$ and $z\in\mathbb R$,
+\begin{equation}\label{eq:exposuretail}
+ \PP(Y_0\le z)\le
+  \exp\left(\frac{cz}{2(1-c)}-\frac c2\,m f(T)\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $u_r(x)=1-c f_r(x)$. At remaining budget $x+h$, use the product
+$\prod_v \sqrt{u_{r_v}(x+h)}$. At the smaller budget $x$ write
+\[
+ s_v=u_{r_v-1}(x)/u_{r_v}(x)-1\in[0,1].
+\]
+At fixed $x$, adding $vw$ multiplies the product by
+$\sqrt{(1+s_v)(1+s_w)}\le1+(s_v+s_w)/2$. Its conditional mean
+multiplier is therefore at most $1+\frac\delta2\sum_v s_v$.
+
+On the other hand an initial Poisson count $r-1$ followed by a
+positive increment gives
+\[
+ u_r(x+h)\ge u_r(x)\left(1+(1-\ee^{-h})
+                 \left(\frac{u_{r-1}(x)}{u_r(x)}-1\right)\right).
+\]
+The same inequality holds trivially for $r=0$. Since
+$1-\ee^{-h}\ge h/(1+h)\ge\delta+\delta^2/4$, taking square
+roots gives a factor at least $1+\delta s_v/2$ at every vertex.
+Their product is at least $1+\frac\delta2\sum_v s_v$. Thus the
+stopped product is a supermartingale. Initially it is at most
+$\exp(-cm f(T)/2)$. At stopping it is at least
+$\exp(-cY_0/[2(1-c)])$ by $\log(1-u)\ge-u/(1-u)$ for $0\le u<1$.
+Markov's inequality proves the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:fast}
+For $100d^2\le i\le\lfloor dm/2\rfloor$, $T\ge0$ and $0<c\le1/2$,
+\begin{equation}\label{eq:fast}
+ \PP(H_i\le T)\le
+ \exp\left(\frac{c(2i+1)}{2(1-c)}-\frac c2\,m f(T)\right).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Use $M=i$ in Lemma~\ref{lem:tailtest}. On the indicated event the
+index is reached and $Y_0\le A_i\le2i+1$.
+\end{proof}
+
+\subsection{The population near saturation}
+Let $D=d-1$, $d\ge2$, and
+\[
+ b_r=\log m+D\log\log m-\log(2D!\,r).
+\]
+
+\begin{proposition}\label{prop:population}
+Let $M=M(m)\to\infty$ with $M^3=o(\log m)$. Then
+\begin{equation}\label{eq:clock}
+ H_M=b_M+o_{\PP}(1).
+\end{equation}
+Moreover, with probability tending to one, at index $M$ the
+$2M+\varepsilon$ active vertices all have residual degree one
+and form an independent set.
+\end{proposition}
+\begin{proof}
+Take $r\in\{M,M^3\}$. For each fixed $u$ put $T=b_r+u$. Then
+\[
+ m f(T)\sim2r\ee^{-u},\qquad
+ m f_{d-1}(T)=O_d(r/\log m)=o(1).
+\]
+For $u<0$, choose $0<c<1-\ee^u$ with $c\le1/2$.
+Corollary~\ref{cor:fast} gives $\PP(H_r\le T)=o(1)$.
+For either sign of $u$, the test stopped at $r$ or at the
+budget satisfies
+\begin{equation}\label{eq:ymass}
+ \frac{Y_0}{m f(T)}\longrightarrow1\ \text{in probability},
+ \qquad \E Y_1=o(1).
+\end{equation}
+Indeed Lemma~\ref{lem:tailtest} with small fixed $c$ bounds each
+fixed relative lower deviation by $\exp(-\Omega(r))$.
+The expected negative part of the normalized difference from one
+therefore vanishes, as it is bounded by one. Lemma~\ref{lem:mean}
+then makes the expected positive part vanish as well and gives
+the estimate for $Y_1$.
+
+If $H_r>T$, the test stops at a larger index with remaining
+budget less than $h_i=O_d(1/r)$. Any vertex then of residual
+degree at least two contributes at least $1-o(1)$ to $Y_1$, an
+event of probability $o(1)$. In the absence of such vertices,
+$Y_0\ge(1-o(1))\,2r$. For $u>0$ this contradicts concentration
+in \eqref{eq:ymass} except with probability $o(1)$, giving
+\eqref{eq:clock}. Taking $u=-1$ shows that all residuals are at
+most one with high probability before reaching $r$ and hence at
+$r$ itself.
+
+At index $M^3$, on this last event there are $O_d(M^3)$ edges
+with both endpoints active. Each subsequent step removes its
+endpoints from the active set. If an existing edge still has
+active endpoints at index $j$, the next step touches one of them
+with conditional probability at least
+\[
+ \frac{2(2j+\varepsilon-d)}{\binom{2j+\varepsilon}{2}}
+ =\frac2j+O_d(j^{-2}).
+\]
+There is no double counting since these endpoints are adjacent.
+An edge survives from $M^3$ to $M$ with probability
+$O_d((M/M^3)^2)$, by multiplying the complementary bounds. A
+union bound proves independence at $M$.
+\end{proof}
+
+\begin{corollary}\label{cor:saturation}
+For fixed $d\ge2$ and $dm$ even, $\PP(\mathcal R_m)\to1$.
+\end{corollary}
+\begin{proof}
+Take $M=\lfloor\log\log m\rfloor$ in
+Proposition~\ref{prop:population}. The remaining active
+vertices pair off until all are saturated.
+\end{proof}
+
+Finer information about the disappearance of low degrees appears in
+\cite{hof,sharp}.
+
+\section{Small cuts and exceptional exterior histories}\label{sec:small}
+
+Fix $d\ge3$. Partition the vertices into a prescribed $k$-set
+$S$ and an exterior of size $m=n-k$. Write $\mathcal B$ for the
+event that no edge of $G_n$ crosses this partition. Constants
+$K_d$ and $c_d$ in estimates may vary with the degree.
+
+\begin{proposition}\label{prop:cut}
+There is a constant $C=C(d)>0$ such that for $k\ge1$ and $m\ge Ck$,
+\begin{equation}\label{eq:small}
+ \PP(\mathcal B)\le
+ \left(\frac{Ck}{m\log^D(m/k)}\right)^k .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Until the first crossing, choose the class of the next pair
+(internal, exterior or crossing) in proportion to the eligible
+counts and then choose a pair uniformly within the class.
+The successive exterior edges follow the exterior process.
+We may therefore sample that process in advance and reveal
+the next exterior edge whenever the exterior class is chosen.
+
+\smallskip\noindent\emph{A penalty for fast exterior histories.}
+Use $i,A_i,F_i,h_i,H_i$ for the exterior chain, started at
+$i_0=\lfloor dm/2\rfloor$. Put
+\[
+ I=100d^2k,\qquad a_i=\tfrac54\log(i/I),\qquad
+ y=\log\frac{m\log^D(m/k)}{Bk}
+\]
+where $B=B(d)$ will be large. Assume $m/k$ sufficiently large,
+so $i_0\ge I$ and $y\ge \tfrac12\log(m/k)$. For the current
+exterior graph $J$ at index $i\ge I$ and a real variable $x$, let
+\[
+ W_i(J,x)=1+\sum_{j=I}^i \E_J\big[
+   \one_{\{U_j>0\}}\ee^{2k U_j}\big],\qquad
+ U_j=x-\sum_{l=j+1}^i h_l-a_j .
+\]
+The expectation concerns just the evolution of the exterior from
+$J$ to index $j$. Write $B_i=(2k)^{-1}\log W_i$, with its
+arguments understood. Then $B_i\ge\max(0,x-a_i)$. For $i>I$,
+the average of $W_{i-1}(J',x-h_i)$ over the exterior successors
+$J'$ is at most $W_i(J,x)$. This follows by dropping the $j=i$
+summand.
+
+At the empty exterior $J_0$ we have
+\begin{equation}\label{eq:uniform}
+ W_{i_0}(J_0,y)\le K_d .
+\end{equation}
+Indeed, for $0\le t\le y$,
+\[
+ \frac{f(t)}{f(y)}\ge c_d\exp\big(\tfrac45(y-t)\big).
+\]
+This follows by comparing the polynomials in the definition of
+$f$, since $(1+y)^D\le K_d(1+t)^D\exp((y-t)/5)$.
+Also $mf(y)\ge m\ee^{-y}y^D/D!\ge c_d B I$.
+If $U_j>0$ and $b\le U_j<b+1$ for an integer $b\ge0$, then
+$H_j\le T=y-a_j-b$. For $T\ge0$,
+\[
+ mf(T)\ge c_d B j\exp(4b/5).
+\]
+Corollary~\ref{cor:fast} with $c=1/2$ bounds the probability by
+$\exp(-c'_d B j\exp(4b/5))$ upon increasing $B$. For $T<0$
+it is zero. Even after multiplication by $\exp(2k(b+1))$ the
+bounds sum geometrically over $b\ge0$ and $j\ge I$, since
+$\exp(4b/5)\ge1+4b/5$ and $j\ge k$. This proves
+\eqref{eq:uniform}.
+
+\smallskip\noindent\emph{The cost of internal steps.}
+For the current graph on $S$ write $\kappa$ for its deficit
+divided by $d$. At least $\kappa$ vertices of $S$ are active.
+Set
+\[
+ w_i=\frac{k^2}{i^2}(i/I)^{5/6},\qquad
+ R_i=C'_d\frac{k^2}{I}\big(1-(I/i)^{1/6}\big),\qquad
+ \Phi_i=\exp\big(R_i+\kappa(B_i-x)\big).
+\]
+For $i>I$,
+$R_i-R_{i-1}\ge C'_d w_i/6$, by integration of the decreasing
+derivative. Decrease $x$ by $h_i$ on each exterior step and keep
+it fixed on internal steps.
+
+We claim that $\Phi_i$ bounds the probability of avoiding a
+crossing through index $I$, including all the intervening
+internal steps. At $I$ it is at least one. At index $i>I$ an
+internal step decreases $\kappa$ by $2/d$, so multiplies $\Phi_i$
+by at most
+\[
+ \exp(2a_i/d)\le(i/I)^{5/6}.
+\]
+Its probability is at most $d^2k^2/i^2$ by \eqref{eq:counts}.
+Thus the internal contribution to the next expected value is
+at most $d^2 w_i\Phi_i$. A crossing has value zero.
+An exterior step has probability at most
+\[
+ \frac{F_i}{F_i+\kappa A_i}
+ \le\exp\big(-\kappa h_i+C''_d k^2/i^2\big).
+\]
+Here $\log(1+u)\ge u-u^2/2$ for $u\ge0$, and the difference
+$h_i-\delta_i=4\delta_i^2$ is $O_d(i^{-2})$.
+By concavity of $w\mapsto w^{\kappa/(2k)}$ the exterior average
+of $\exp(\kappa B_{i-1})$ at $x-h_i$ is at most
+$\exp(\kappa B_i)$. The change in $x$ cancels the term
+$-\kappa h_i$. Choose $C'_d$ so $C'_d/6\ge C''_d+2d^2$.
+The exterior contribution is at most $\exp(-2d^2w_i)\Phi_i$.
+Since $d^2w_i\le d^2k^2/I^2\le1/2$, the sum is at most $\Phi_i$.
+Induction on the total remaining deficit proves the claim.
+
+Initially $\kappa=k$ and $x=y$. Since $R_i=O_d(k)$, our bound
+is $\exp(O_d(k)-ky)\sqrt{W_{i_0}(J_0,y)}$.
+Equation~\eqref{eq:uniform} gives \eqref{eq:small}.
+\end{proof}
+
+\subsection{Isolating the dominant histories}
+Fix $k$ and let $M\ge I$ tend to infinity. Requiring an internal
+step before the exterior reaches $M$ reduces the upper bound on
+$\PP(\mathcal B)$ to
+\begin{equation}\label{eq:weight}
+ (R_{i_0}-R_M)\Phi_{i_0}=O_{d,k}(M^{-1/6}Z_n^{-k}).
+\end{equation}
+In fact, before the first internal step use
+$(R_i-R_M)\Phi_i$ in the induction above. It is zero at $M$.
+At $i>M$ the exterior contribution is at most
+$(R_{i-1}-R_M)\Phi_i$, and the contribution of the first
+internal edge, followed by the original bound, is at most
+$d^2 w_i\Phi_i$. This proves \eqref{eq:weight}.
+
+Given the exterior chain through $M$, the probability of
+reaching this index with neither a crossing nor an internal step is
+\begin{equation}\label{eq:untouched}
+ \prod_{i>M}\frac{F_i}{F_i+k A_i+\binom k2}
+   =\exp\big(-kH_M+O_{d,k}(1/M)\big).
+\end{equation}
+The error follows from \eqref{eq:counts} by summing
+$O_{d,k}(i^{-2})$.
+The probability of keeping the cut empty thereafter
+is at most $\Phi_M$ with $x=y-H_M$ and $\kappa=k$. Thus the joint
+probability, for this exterior history, is bounded above by
+\[
+ K_{d,k} Z_n^{-k} \sqrt{W_M(J_M,y-H_M)} .
+\]
+The exterior expectation of $W_M$ is bounded by
+\eqref{eq:uniform}. Cauchy--Schwarz shows that any event of
+exterior probability $o(1)$ measurable through $M$ contributes
+$o(Z_n^{-k})$ to the empty cut probability. The qualification
+on measurability leaves the subsequent competition for partners
+unconditioned.
+
+\subsection{Summation over sizes}
+By $\binom nk\le(\ee n/k)^k$, the expected number of empty
+cuts with a designated side of size $k\le\eta n$ is at most
+$(K_d/\log^D(n/k))^k$, for $\eta>0$ sufficiently small.
+Choose $\eta$ so the base is at most $1/2$ throughout. For any
+fixed $r\ge1$ the expected number with $r\le k\le\eta n$ is
+\begin{equation}\label{eq:smallrange}
+ O_{d,r}((\log n)^{-rD}).
+\end{equation}
+For $k\le\sqrt n$ sum with base $2^D K_d/(\log n)^D$.
+Above $\sqrt n$ sum the geometric bound with base $1/2$.
+
+\section{Cuts with both sides of linear order}\label{sec:large}
+
+\begin{proposition}\label{prop:macro}
+Fix $d\ge3$ and $\eta>0$. There is $c>0$ such that for all
+sufficiently large $n$,
+\begin{equation}\label{eq:large}
+ \PP(\exists\text{ an empty cut with both sides of size at least }\eta n)
+ \le \ee^{-cn}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Suppose $\eta\le1/2$. We use both orders of each proposed edge.
+We first compare the endpoint sequence to a simpler sampling
+rule. Within a block of consecutive steps this rule allows the
+endpoints to be permuted arbitrarily.
+
+\smallskip\noindent\emph{Comparison of sampling rules.}
+Take a positive integer $b$ and an integer $W\ge100d^2$, both
+fixed as $n$ grows. Run
+\[
+ L=\lfloor dn/2\rfloor-dW
+\]
+steps. By \eqref{eq:counts} the process reaches this length.
+An empty cut in the terminal graph is empty in this prefix.
+The endpoint word has $2L$ positions grouped into consecutive
+pairs. Partition the pairs into blocks of $b$ pairs, with a
+possibly shorter final block.
+
+For a partially sampled word, call a vertex available if it
+has been used fewer than $d$ times. In each block the auxiliary
+rule samples all positions independently and uniformly from
+the vertices available at the start of that block. Discard
+any word as soon as some vertex appears more than $d$ times.
+This defines a measure of mass at most one. We call the discarded
+histories failures.
+
+For any fixed $\delta>0$, $W$ can be chosen after $b$ so the
+probability of any valid original word is at most $\ee^{\delta n}$
+times its auxiliary mass. Indeed, at the beginning of a pair let
+$A$ denote the number available. At least $2dW$ units of deficit
+remain, so $A\ge2W$. At most $A+2b$ vertices were available at
+block start, and the original process has at least $A(A-d)$
+ordered choices. The likelihood ratio for this pair is at most
+\[
+ \frac{(A+2b)^2}{A(A-d)}\le\ee^{\delta/d}
+\]
+for sufficiently large $W$. Multiply over the pairs.
+
+\smallskip\noindent\emph{A fixed binary word.}
+An assignment of vertices to the sides of a cut induces a
+binary word $\chi$ on the endpoint positions. All occurrences
+of each vertex must have the same color, a requirement we call
+consistency. Each side of a cut under consideration occupies at
+least $d\eta n-2dW-1\ge\eta n$ positions in a surviving word,
+since the unused capacity is at most $2dW+1$.
+
+For any fixed binary word with at least $\eta n$ positions of
+each color, we claim that consistency has auxiliary mass at most
+$\ee^{-c_0 n}$, with $c_0>0$ depending only on $d,\eta$.
+Test consistency through position
+$J=2L-\lfloor\eta n/4\rfloor$. Throughout this test the sampling
+set has size at least $n/\rho$ for $\rho=8d/\eta$, since each
+available vertex at block start accounts for at most $d$ units
+of remaining capacity. Put $Z=\exp(-2\rho d)$ and take
+\[
+ 0<\alpha\le\min(\eta/4,Z/(4\rho)),\qquad
+ r=\lfloor\alpha n\rfloor .
+\]
+Interchange colors if necessary so at least half of the first
+$r$ positions are red. A witness is a vertex that has occurred
+just once so far, at a red position among these first $r$.
+A witness remains available until its next occurrence.
+
+After the first $r$ positions use backward induction on the
+remaining positions through $J$. Given a consistent prefix with
+$h$ witnesses, the success probability is at most $z^h$,
+where $z=1$ at the end. From right to left update $z$ by
+\[
+ z\longmapsto
+ \begin{cases}
+ z+(\rho/n)(1-z), &\text{red},\\
+ z(1-1/n),&\text{blue}.
+ \end{cases}
+\]
+Indeed, a red draw hits a witness with probability at most
+$h\rho/n$ and can remove only one. Its expected contribution
 is at most
+$z^h(1+h(\rho/n)(1-z)/z)\le(z+(\rho/n)(1-z))^h$.
+A blue hit violates consistency and has probability at least
+$h/n$. Use $1-h/n\le(1-1/n)^h$. Failures due to overuse only
+decrease the expectations.
+
+The resulting $z$ at position $r$ satisfies
 \[
- \prod_{j=M+1}^{M^3}\left(1-\frac{2(2j-3)}{j(2j-1)}\right)
- \le C_9 (M/M^3)^2 ,
+ z\ge(1-\rho/n)^{dn}\ge Z,\qquad 1-z\ge(\eta/2)Z
 \]
-by summing $-2/j+O(j^{-2})$ in logarithms.
-A union bound shows that the event $G$ of $2M$ pairwise nonadjacent
-active vertices of degree two at $\sigma_M$ has probability tending
-to one.
+for large $n$. For the second bound, each of the at least
+$\eta n/2$ blue positions after $r$ through $J$ contributes
+$1/n$ to the affine recursion for $1-z$, subsequently multiplied
+by factors at least $1-\rho/n$.
 
-Put $b_m=\log m+2\log\log m-\log(4M)$. Then
-\begin{equation}\label{eq:time}
- H(\sigma_M)=b_m+o_{\PP}(1).
-\end{equation}
-For fixed $u$ we have $m f(b_m+u)\sim 2M\ee^{-u}$.
-For fixed $\epsilon>0$, \eqref{eq:low} and \eqref{eq:high}
-give $A_H(b_m-\epsilon)>2M$ and $A_Z(b_m+\epsilon)<2M$ with
-probability tending to one. On $G$ this implies
-$H(\sigma_M)\ge b_m-\epsilon$ and $Z(\sigma_M)\le b_m+\epsilon$
-by monotonicity. Since $H-Z\le3\sigma_M$ there,
-\eqref{eq:time} follows.
-
-Consider the remaining process on $G$ with four untouched vertices
-outside $B$. Write $U$ for the set of pairs still missing within
-these four vertices, $e=|U|$, and $a$ for the number of vertices incident to at
-least one missing pair. In the absence of crossings precisely these
-$a$ are active. Let $P_U(j)$ be the probability of finishing with
-no crossing from that state when $2j$ active vertices of degree two
-remain on side $B$, pairwise nonadjacent. On this event both sides
-finish cubic. Write $d_j=j(2j-1)$ for $j\ge1$.
-Counting eligible pairs gives
-\begin{equation}\label{eq:rec}
- \begin{split}
- P_U(0)&=1,\qquad P_{\varnothing}(j)=1,\\
- (d_j+2aj+e)P_U(j)&=d_jP_U(j-1)+
-             \sum_{u\in U}P_{U\setminus\{u\}}(j).
- \end{split}
-\end{equation}
-Let $g_0=1$ and $g_j/g_{j-1}=(d_j+2aj+e)/d_j$ for
-the fixed $U$. Then $g_j\sim c_U j^a$ with $0<c_U<\infty$,
-since the log increments are $a/j+O(j^{-2})$.
-
-\begin{lemma}\label{lem:tail}
-Let $p_0=g_0=1$, $g_j>0$, and for $j\ge1$ suppose
-$D_jp_j=d_jp_{j-1}+h_j$, $g_jd_j=g_{j-1}D_j$, $d_j>0$.
-If $j^4/g_j\to c$ and $\sum_{j\ge1}g_{j-1}h_j/d_j$ is summable,
-then
+Keep this $z$ fixed through the initial portion. On successful
+prefixes blue positions cannot remove a witness. At a red
+position a fresh vertex multiplies $z^h$ by $z$, while any
+repeat costs a factor at most $1/z$. There are at most $r$
+previously seen vertices, so the expected multiplier, counting
+failures as zero, is at most
 \[
- j^4p_j\longrightarrow c\left(1+\sum_{j\ge1}g_{j-1}h_j/d_j\right).
+ z+\alpha\rho(1/z-z)\le (1+z)/2\le 1-\eta Z/4 .
 \]
-\end{lemma}
-\begin{proof}
-Multiply the recurrence by $g_{j-1}/d_j$, telescope
-$g_jp_j-g_{j-1}p_{j-1}$, and pass to the limit.
+Multiplication over at least $r/2$ red positions proves the claim.
+
+\smallskip\noindent\emph{Counting binary words and cuts.}
+For a binary word $\chi$, let $\mathcal C(\chi)$ be the class
+of words with the same number of red positions in each block.
+There are at most $(2b+1)^{L/b+1}$ classes. Fix $0<\beta<c_0$.
+The total mass of consistency with any word in a class of size
+below $\ee^{\beta n}$, subject to the side size requirement, is
+at most
+\[
+ (2b+1)^{L/b+1}\exp\bigl(- (c_0-\beta)n\bigr).
+\]
+
+It remains to consider large classes. The auxiliary word law
+is invariant under permutations within each block. Indeed the
+completed block counts determine the sampling set for the next
+block, and the test for overuse is equivalent to a test of the
+total counts. Fix a surviving vertex word and apply independent
+uniform permutations within blocks. A fixed cut induces a word
+uniform in its class, of size $N$ say. At most $\sqrt N$ words
+in the class have each pair monochromatic. Given two such
+words, take the first position of each pair from the first
+word and the second from the second. The result remains in the
+class and recovers both words.
+
+To bound the number of cuts in a class, assign distinct visit
+numbers from $1,\ldots,d$ to the occurrences of each vertex
+in the fixed word. Within-block ties can be resolved arbitrarily.
+Refine the class by recording red counts in each block for
+each visit number. There are at most $(2b+1)^{d(L/b+1)}$
+possible records overall. If $a$ cuts give one record, then
+\[
+ a^d\le N\,2^{dn-2L}.
+\]
+Indeed, take an ordered list of $d$ such cuts, allowing repetitions.
+Use the $j$th cut to color every position with visit number $j$.
+The resulting word remains in the class since the record is
+common. For each missing visit record the color of the
+corresponding vertex under the corresponding cut. The combined
+word and these extra bits determine the entire list.
+
+For $N\ge\ee^{\beta n}$ the probability that some cut with the
+given record works is consequently at most
+\[
+ a/\sqrt N\le 2^{(2dW+1)/d}\exp(-\beta n/6),
+\]
+since $1/d-1/2\le-1/6$. Sum over records and average over the
+auxiliary word. Taking $b$ large gives exponential decay in
+both class ranges, with rates independent of $W$. Take $\delta$
+smaller than these rates and then choose $W$ for the likelihood
+comparison. This proves \eqref{eq:large}.
 \end{proof}
 
-For every $U$, induction on $e$ gives
-\[
- P_U(j)=O\bigl((1+j)^{-\lceil2e/3\rceil}\log^e(2+j)\bigr).
-\]
-The empty case is immediate. For $e>0$ put $r=\lceil2e/3\rceil$.
-Since $3a\ge 2e$ we have $a\ge r$, and each child has exponent
-at least $r-1$. The increments of $g_jP_U(j)$ in
-\eqref{eq:rec} are therefore
-$O(j^{a-r-1}\log^{e-1}(2+j))$. Summing and dividing by $g_j$
-proves the bound, including $a=r$. For the full edge set $U_*$ of
-$K_4$, $a=4$ and every child has exponent four. The increments are
-$O(j^{-2}\log^5(2+j))$, hence summable.
-Lemma~\ref{lem:tail} gives
-\[
- L=\lim_{j\to\infty}j^4P_{U_*}(j)\in(0,\infty)
-\]
-because the initial term is one and the increments are nonnegative.
+The block permutation argument uses only the counts of unused
+visits and the order of the endpoints. A matching switching
+argument for expansion and connectivity after vertex deletion
+appears in \cite{project}.
 
-Choose a deterministic $\epsilon_m\downarrow0$
-slowly enough that the event
-\[
- G'=G\cap\{|H(\sigma_M)-b_m|\le\epsilon_m,
-                         \sigma_M\le\epsilon_m\}
-\]
-has probability tending to one. On $G'$, impose that no internal pair
-of the four-set rings before $\sigma_M$. The contribution to the
-joint probability of cubicity and this empty cut is exactly
-\[
- \E\left[\one_{G'}\exp\{-4H(\sigma_M)-6\sigma_M\}\right]P_{U_*}(M).
-\]
-The exponential factor excludes early internal pairs and all early
-cross hits while their endpoints are active. The event $G'$
-uses only the history on $B$ up to that step, and the remaining
-eligible clocks are memoryless. The omitted contribution is bounded
-by $\E[W\one_E]$, where $E$ is the union of $(G')^c$ and the event
-of an internal ring before $\sigma_M$.
-Here $\PP(E)=o(1)$ since $\E\sigma_M=o(1)$, and $E$ depends
-only on interior clocks. By H\"older's inequality and \eqref{eq:small}
-this error is $o(m^{-4}\log^{-8}m)$. The probability for the fixed
-cut is therefore asymptotic to
-$\ee^{-4b_m}L/M^4=4^4L/(m^4\log^8 m)$.
+\section{A terminal recurrence and rational bounds}\label{sec:terminal}
 
-Finally distinct four-vertex components are disjoint. The sum of
-pairwise intersection probabilities, with cubicity imposed, is
-$O(\log^{-16} n)$ by \eqref{eq:small} for $k=8$ and the bounded
-number of ways to split an eight-set. Inclusion and exclusion, and the
-larger cut estimates above, yield
-\begin{equation}\label{eq:constant}
- \PP(D_n\cap\calR_n)\sim C(\log n)^{-8},
- \qquad C=\frac{4^4}{24}\lim_{j\to\infty}j^4P_{U_*}(j).
+Fix a labelled $d$-regular target $F$ on $k$ vertices with edge set
+$E$. For a set $U\subseteq E$ of edges still to be added, let $a(U)$
+count the vertices incident to $U$ and put $e=|U|$. Let $z(U)$ be the
+number of pairs in this support that are absent from $E\setminus U$.
+In addition to the $e$ required edges, this counts any nonedges of
+the target whose endpoints are still active. Put
+\[
+ b_j=j(2j-1),\qquad D_U(j)=b_j+2ja(U)+z(U).
+\]
+Define $P_\varnothing(j)=1$ for $j\ge0$. For $U\ne\varnothing$ use
+\begin{equation}\label{eq:rec}
+ D_U(j)P_U(j)=b_jP_U(j-1)+\sum_{p\in U}P_{U\setminus\{p\}}(j),
 \end{equation}
-A cubic component has even order at least four. If the complement of
-a four-vertex component is disconnected, it has a component of order
-at most $n/2$ besides the first four-set. These possibilities are
-covered by the same error bounds. Division by $\PP(\calR_n)\to1$
-finishes the proof.
+omitting the first term at $j=0$. These rational numbers are
+strictly positive by induction on $e+j$ since $z(U)\ge e$.
+In particular $P_U(0)=1$ for a clique target.
 
-\begin{thebibliography}{9}
+\begin{lemma}\label{lem:identity}
+Suppose a simple partial graph of maximum degree at most $d$
+has induced edge set $E\setminus U$ on the prescribed side,
+no crossing, and exactly $2j$ active vertices outside. Suppose
+the latter have residual degree one and are pairwise nonadjacent.
+The probability of realizing $[F]$ and regularity after $e+j$
+further steps is $P_U(j)$.
+\end{lemma}
+\begin{proof}
+The active vertices inside are exactly the support of $U$.
+There are $b_j$ exterior choices, each removing its endpoints
+from the active set, and $2ja(U)$ crossing choices, each fatal.
+Among the $z(U)$ internal choices, precisely those in $U$
+can succeed. After any such choice the state has $U$ replaced
+by $U\setminus\{p\}$. If $U=\varnothing$, the exterior vertices
+match among themselves. Induct on $e+j$.
+\end{proof}
+
+For the rest of the section take $d\ge3$ and $k\ge1$.
+For $j,r,h\ge0$ set
+\[
+ R_h(j,r)=\prod_{l=1}^r(2j+h+l),\qquad r_e=\lceil2e/d\rceil,
+ \qquad Q_U(j)=R_k(j,r_e)P_U(j).
+\]
+Write $G(j)=R_0(j,k)P_E(j)$. For a fixed integer $J\ge1$ and
+$e>0$ define
+\[
+ \lambda_e(J)=
+ \begin{cases}
+  1/(2J+1),&r_e=r_{e-1},\\
+  (2J+2+k+r_e)/(2J+1),&r_e=r_{e-1}+1 .
+ \end{cases}
+\]
+For $j\ge J$ define recursively
+\begin{align*}
+ A_U(j)&=\frac{Q_U(j)}{j}+
+             \lambda_e(J)\sum_{p\in U}A_{U\setminus\{p\}}(j),\\
+ B_J(j)&=\tfrac12\sum_{p\in E}A_{E\setminus\{p\}}(j).
+\end{align*}
+Here $A_\varnothing(j)=1/j$, and the dependence of $A_U$
+on $J$ is suppressed.
+
+\begin{proposition}\label{prop:tail}
+The limit $L_F=\lim_{j\to\infty}j^kP_E(j)$ exists and lies in
+$(0,\infty)$. For $J\ge1$,
+\[
+ G(J)<2^k L_F\le G(J)+B_J(J),\qquad \lim_{J\to\infty} B_J(J)=0 .
+\]
+\end{proposition}
+\begin{proof}
+Write $C(t)=t(t-1)/2$. By the degree bound on the missing edges,
+$r_e\le a(U)\le k$. For $j\ge1$ and $h\ge r$,
+\begin{equation}\label{eq:rise}
+ \frac{R_h(j,r)}{R_h(j-1,r)}
+  =\frac{C(2j+h+r)}{C(2j+h)}
+  =1+\frac{r(4j+2h+r-1)}{(2j+h)(2j+h-1)}
+  \le 1+\frac{2jr}{b_j}.
+\end{equation}
+The last inequality follows by multiplying out. With $h=k,r=r_e$
+the right side is at most $D_U(j)/b_j$. Since $r_e-r_{e-1}$ is
+zero or one,
+\[
+ \frac{R_k(j,r_e)}{b_jR_k(j,r_{e-1})}\le\frac{\lambda_e(J)}j
+ \qquad (j>J).
+\]
+Multiplying \eqref{eq:rec} by the normalizing factor gives
+\[
+ Q_U(j)-Q_U(j-1)\le
+ \frac{\lambda_e(J)}j\sum_{p\in U}Q_{U\setminus\{p\}}(j).
+\]
+Consequently
+\begin{equation}\label{eq:allow}
+ A_U(j-1)-A_U(j)\ge\frac{Q_U(j)}{j(j-1)}.
+\end{equation}
+Indeed, in the difference of the first terms defining $A_U$,
+the loss from $Q_U(j)-Q_U(j-1)$ is divided by $j-1$ and is covered
+by the differences for smaller sets, by induction from the empty set.
+
+At $U=E$ we have $D_E(j)=C(2j+k)$. Hence for $j\ge1$
+\begin{equation}\label{eq:gain}
+ G(j)-G(j-1)=\frac{S(j)}{D_E(j)}>0,\qquad
+ S(j)=R_0(j,k)\sum_{p\in E}P_{E\setminus\{p\}}(j).
+\end{equation}
+Every set $E\setminus\{p\}$ still has $r_{|E|-1}=k$, as $d\ge3$.
+Thus $S(j)$ is at most the sum of their $Q$ values. Since
+$D_E(j)\ge2j(j-1)$, inequality \eqref{eq:allow} makes
+$G(j)+B_J(j)$ nonincreasing for $j\ge J$. This proves the
+existence and the bounds, using $R_0(j,k)/j^k\to2^k$.
+
+Finally $Q_U(j)/j\to0$ by induction on $e$. For the empty set it
+is $1/j$. With $J=1$, the upper bound on successive increments is
+$o(1)$ by induction, which suffices by averaging and nonnegativity.
+The $\lambda_e(J)$ are bounded uniformly in $J$ for fixed $F$.
+Thus the finite recursion for $A$ gives $B_J(J)\to0$.
+\end{proof}
+
+\begin{corollary}\label{cor:clique}
+For $k=d+1$, $2^k L_{K_k}>k!$.
+\end{corollary}
+\begin{proof}
+For a clique target $G(0)=k!$, so use \eqref{eq:gain}.
+\end{proof}
+
+\begin{proposition}\label{prop:correction}
+For $J\ge0$,
+\[
+ G(J)+\frac{S(J)}{2J+k+1}<2^k L_F.
+\]
+\end{proposition}
+\begin{proof}
+For all $U$, $D_U(j)\le C(2j+k)$. Thus $R_0(j,k)P_U(j)$ is
+nondecreasing, by \eqref{eq:rec} and the first equality in
+\eqref{eq:rise}, which holds for any $h\ge0$. In particular
+$S(j)\ge S(J)$ for $j>J$. Sum \eqref{eq:gain} using
+\[
+ \frac{1}{D_E(j)}>
+ \frac1{2j+k-1}-\frac1{2j+k+1}.\qedhere
+\]
+\end{proof}
+
+\subsection{Computing the constants}
+For $s=d+1$ set $C_d=[2D!]^s L_{K_s}/s!$. The bounds give
+\[
+\begin{array}{rcrcl}
+74.310319 &<& C_3 &<& 74.310321,\\
+61654.2427 &<& C_4 &<& 61654.2434,\\
+2761926236 &<& C_5 &<& 2761926296 .
+\end{array}
+\]
+Here and for the cubic component ratios the following procedure
+uses only integer arithmetic. Group sets $U$ in increasing order
+of $e$ by the tuple consisting of $e,a(U),z(U)$ and the multiset
+of classes of $U\setminus\{p\}$, $p\in U$. The probabilities in
+\eqref{eq:rec} agree within classes by induction. At each
+$j=0,\ldots,100000$ evaluate \eqref{eq:rec} in this order. For
+lower bounds replace each division by a rounding down to a
+multiple of $2^{-256}$, and for upper bounds round up. The
+coefficients are nonnegative. Use the resulting bounds at
+$J=100000$ in Propositions~\ref{prop:tail} and~\ref{prop:correction}
+with exact rational operations. The accompanying
+\texttt{checks/bounds.py} implements this calculation.
+
+\section{The leading terms}\label{sec:assembly}
+
+\begin{lemma}\label{lem:tiny}
+Fix $d\ge1$ and $1\le k\le d$. In a simple partial graph of
+maximum degree $d$ or less, suppose a $k$-set has no edges to
+the exterior, where the active vertices are $2j$ pairwise
+nonadjacent vertices of residual degree one. For every horizon
+at least half the total deficit rounded down, the probability of
+finishing with this cut empty is
+\begin{equation}\label{eq:tinyproduct}
+ p_k(j)=\prod_{i=1}^j\frac{2i-1}{2i-1+2k}
+       =\prod_{l=1}^k\frac{2l-1}{2j+2l-1}.
+\end{equation}
+On success the set forms $K_k$ and the exterior is regular.
+\end{lemma}
+\begin{proof}
+Until a crossing, every vertex of the set stays active since
+$k-1<d$. Skip internal choices. At index $i>0$ the remaining
+choices comprise $i(2i-1)$ exterior pairs and $2ik$ crossings,
+unaffected by the skipped choices. At $i=0$ all missing
+internal edges are added. The second product follows by cancellation.
+\end{proof}
+
+\begin{corollary}\label{cor:smalllimit}
+For fixed $k$,
+$\lim_{j\to\infty}(2j)^k p_k(j)=(2k-1)!!$.
+\end{corollary}
+\begin{proof}
+Multiply every factor of the second product in \eqref{eq:tinyproduct}
+by $2j$ and take limits.
+\end{proof}
+
+\begin{corollary}\label{cor:smalllower}
+Fix $1\le k\le d$. For all sufficiently large $n$ with $d(n-k)$
+even, the probability of finishing with a $K_k$ component and
+a regular exterior is at least $c_{d,k}(\log n)^{-kD}$ for some
+$c_{d,k}>0$.
+\end{corollary}
+\begin{proof}
+Reserve a $k$-set by Lemma~\ref{lem:reservation}. On its reservation
+event the exterior has no active vertices. Apply Lemma~\ref{lem:tiny}
+with $j=0$ and sum the mutually exclusive reservation probabilities
+over locations.
+\end{proof}
+
+\subsection{From the exterior to the terminal recurrence}
+Suppose $d\ge3$, $k\ge1$ is fixed and $dm$ is even, with
+$m=n-k$. Consider a terminal event requiring that a prescribed
+$k$-set be separated from the exterior. Suppose its conditional
+probability is $q(j)$ whenever the prescribed set is untouched,
+there are $2j$ active exterior vertices, all of residual degree
+one, and these form an independent set. Suppose further
+$j^k q(j)\to L>0$. We show that the event has probability
+\begin{equation}\label{eq:transfer}
+ (1+o(1))[2D!]^k L Z_n^{-k}.
+\end{equation}
+
+Take $M=\lfloor\log\log m\rfloor$ in
+Proposition~\ref{prop:population}. Restrict the exterior history
+through index $M$ to $|H_M-b_M|\le\varepsilon_m$ and to the
+specified active set condition with $j=M$. One can take
+$\varepsilon_m\downarrow0$ slowly enough that the restrictions
+hold with probability tending to one. The estimates following
+Proposition~\ref{prop:cut} show that histories failing these
+restrictions, or with an internal edge before the exterior
+reaches $M$, contribute only $o(Z_n^{-k})$.
+
+Conditionally on a restricted exterior history through $M$, the
+probability of reaching $M$ with the $k$ vertices still
+untouched is asymptotic, uniformly, to
+\[
+ \ee^{-kb_M}\sim(2D!\,M/Z_n)^k
+\]
+by \eqref{eq:untouched}. Subsequent choices are fresh.
+Multiplying by $q(M)\sim L M^{-k}$ proves \eqref{eq:transfer}.
+
+\begin{proof}[Proof of Theorem~\ref{main:components}]
+For a regular target $F$, the parity of $dk$ is even, so $dn$
+even gives the required exterior parity. By Lemma~\ref{lem:identity}
+and Proposition~\ref{prop:tail}, $q(j)=P_{E(F)}(j)$ and $L=L_F$.
+In \eqref{eq:transfer} the upper estimate for rare histories
+uses Corollary~\ref{cor:fast} through \eqref{eq:uniform}, and
+Proposition~\ref{prop:population} gives the typical state needed
+for this recurrence.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:tiny}]
+By Lemma~\ref{lem:tiny} and Corollary~\ref{cor:smalllimit},
+$q(j)=p_k(j)$ and $L=(2k-1)!!/2^k$. Even when $dk$ is odd, $dm$ is
+even by hypothesis. Hence Corollary~\ref{cor:fast} and
+Proposition~\ref{prop:population} apply to the exterior through
+$M$, giving \eqref{eq:transfer}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:mixed}]
+By connectedness, two occurrences of the prescribed component
+types are disjoint unless they have the same vertex set. In
+the latter case they have the same type. Thus on a regular finish
+the number of injections of the labelled union $F$ realizing
+$[F]$ is exactly
+\[
+ \prod_i \fall{X_i}{r_i} |\Aut F_i|^{r_i}.
+\]
+Indeed choose the components in order within each type, then
+an isomorphism from each labelled copy onto its chosen component.
+Conversely, the restriction to each copy recovers these choices.
+Sum \eqref{eq:prescribed} from Theorem~\ref{main:components}
+over the $\fall nk\sim n^k$ injections and use
+Corollary~\ref{cor:saturation}.
+\end{proof}
+
+\subsection{The graph outside the largest component}
+For $k\ge1$, let $N_k$ be the number of $k$-sets whose cuts
+are empty. For sufficiently small fixed $\eta>0$, put
+\[
+ M_k=\sum_{k<j\le\eta n}N_j+
+  \one_{\{\text{an empty cut has both sides of size at least }\eta n\}} .
+\]
+By \eqref{eq:smallrange} and Proposition~\ref{prop:macro},
+\begin{equation}\label{eq:medium}
+ \E M_k=O_{d,k}((\log n)^{-(k+1)D}).
+\end{equation}
+The following deterministic observations will let us use this
+first moment even when a graph has many small components.
+
+First, if $J_n\ge k$ and $4k\le n$ then some empty cut has
+a side of size between $k$ and $n/2$. If the largest component
+exceeds $n/2$, take its complement. Otherwise take a component
+in the desired range, or, if all are smaller, accumulate
+components until reaching $k$. The result has size at most
+$2k-2$. The same argument applies with $k+1$ in place of $k$
+since $2k\le n/2$. Conversely, if a $k$-set is separated and
+$k\le n/2$ then $J_n\ge k$. On $J_n=k$ with $n\ge4k$ there is
+a unique such set, the complement of the largest component.
+
+Second, for $2k\le\eta n$,
+\begin{equation}\label{eq:multiplicity}
+ N_k\le 1+2^k M_k.
+\end{equation}
+If $N_k>0$, fix one separated $k$-set $S$. Every other such
+set $T$ gives a separated set $S\cup T$ of size between $k+1$
+and $2k$. The union and $T\cap S$ determine $T$.
+
+\begin{proof}[Proof of Theorem~\ref{main:outside}]
+For a fixed $F\in\mathcal F_{d,k}$ count all injections realizing
+$[F]$ on a regular finish and divide by $k!$. Denote this
+random variable by $U_F$, set to zero on failure of regularity.
+Theorem~\ref{main:components} gives
+\[
+ \E U_F\sim A_F(\log n)^{-kD}.
+\]
+Moreover $\sum_F U_F=\one_{\Rn} N_k$, since each separated set
+on a regular finish admits $k!$ labellings. On $J_n=k$ and
+$\Rn$, $U_F$ is the probability of the labelled outcome $F$
+given the graph. This proves the finite normalization. On
+$J_n<k$ it is zero. When $J_n>k$, we have $M_k\ge1$, so
+\eqref{eq:multiplicity} gives $U_F\le(1+2^k)M_k$. By the cut estimates of Propositions~\ref{prop:cut}
+and~\ref{prop:macro} combined in \eqref{eq:medium}, replacing
+$\E U_F$ by $\PP(J_n=k,Y_n=F,\Rn)$ costs $O((\log n)^{-(k+1)D})$. Sum over $F$ and use
+$\PP(J_n>k)\le\E M_k$. Division by $\PP(\Rn)$ using
+Corollary~\ref{cor:saturation} proves all the limits.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main:disconnection}]
+At a regular finish, every component has size at least $s=d+1$
+and the only possibility at size $s$ is $K_s$. By
+Theorem~\ref{main:components} and Corollary~\ref{cor:saturation}
+its expected count conditional on regularity is asymptotic to
+$C_d(\log n)^{-sD}$. The strict inequality follows from
+Corollary~\ref{cor:clique}. Each regular disconnection without
+a component of size $s$ forces $M_s\ge1$. If such a component
+has disconnected exterior we again have $M_s\ge1$, by taking
+a smaller component of the exterior, and adjoining the first
+clique if necessary. On this exceptional event \eqref{eq:multiplicity}
+bounds the entire count by $(1+2^s)M_s$. By Propositions~\ref{prop:cut}
+and~\ref{prop:macro}, the expectation of this upper bound is
+$O((\log n)^{-(s+1)D})$ as in \eqref{eq:medium}.
+This gives both the conditional probability and the description
+of the exceptional graph.
+
+Without conditioning, every component of size at most $d$ is
+a clique with a regular exterior by terminality. Thus the
+smallest possible order is at least $a$ by parity. Distinct
+locations for a $K_a$ component are mutually exclusive, since
+all active vertices are pairwise adjacent. Summing
+Proposition~\ref{prop:tiny} over these locations gives the leading
+term in \eqref{eq:unconditional}. A disconnection without
+$K_a$, or a $K_a$ with disconnected exterior, forces $M_a\ge1$.
+Its probability is negligible by \eqref{eq:medium}.
+\end{proof}
+
+\subsection{Cubic examples}
+For the examples in Section~\ref{sec:intro}, the limiting
+normalized second factorial moment is $L_{K_4\sqcup K_4}/L_{K_4}^2$
+by \eqref{eq:mixed}. A simple cubic graph of order six has
+complement a six-cycle or two triangles. Thus it is a triangular
+prism $P$ or $K_{3,3}$, with automorphism group of order $12$
+or $72$, respectively. By Corollary~\ref{cor:conditional}, conditional
+on regularity and $J_n\ge6$ the probability of a prism tends to
+\[
+ \frac{6 L_P}{6 L_P + L_{K_{3,3}}}.
+\]
+The same limit holds conditioning on regularity and the presence
+of a component of order six, since that event requires $J_n\ge6$
+for all sufficiently large $n$. Substitution of the rational
+bounds of Section~\ref{sec:terminal} gives the numerical intervals.
+
+\section*{Further questions}
+How fast can $k=k(n)$ grow while the relative error in
+\eqref{eq:prescribed} tends to zero uniformly over regular $F$?
+The estimate \eqref{eq:small} is uniform, but the transfer to
+the terminal recurrence uses a fixed $k$. Even at $k=d+1$, the
+next term in \eqref{eq:conditional} is open. A quantitative error
+bound there could help explain the apparent inverse-square law
+in simulations.
+
+\section*{Formal proofs and reproducibility}
+The accompanying package has directories \texttt{lean/} and
+\texttt{checks/} under the ancillary prefix \texttt{anc/} in
+the preprint archive. The Lean development defines the process by
+averaging over eligible ordered pairs, holding a stopped graph fixed.
+The main statements are \texttt{disconnectionLaw},
+\texttt{prescribedLaw}, \texttt{tinyLaw}, \texttt{componentMoments},
+\texttt{outsideLaw} and \texttt{conditionedOutside}. Their proofs start with the empty graph and
+include the saturation, cut and terminal estimates. The discussion of
+prior work and the numerical examples are separate from the
+formalization. The integer calculation in \texttt{checks/bounds.py}
+uses the error bounds of Section~\ref{sec:terminal}.
+
+\begin{thebibliography}{10}
+
+\bibitem{project} Formal Network Science,
+\emph{Vertex connectivity and expansion of the random $d$-process},
+\href{https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/wormald1999.20-connectivity/docs/paper.pdf}{companion manuscript} (2026).
+
 \bibitem{hm} V. Harangi and K. M\'arton,
 \emph{An excess of cycles in the random $d$-process},
 preprint (2026), \arx{2612.10804}.
+
 \bibitem{hof} J. Hofstad,
-\emph{Behavior of the minimum degree throughout the $d$-process},
-\arx{2308.16111}, \doi{10.1017/S0963548324000105}.
+\emph{Behaviour of the minimum degree throughout the $d$-process},
+Combin. Probab. Comput. \textbf{33} (2024), 564--582,
+\doi{10.1017/S0963548324000105}.
+
 \bibitem{msw} M. Molloy, E. Surya and L. Warnke,
 \emph{The degree-restricted random process is far from uniform},
-J. Combin. Theory Ser. B, \arx{2211.00835}, \doi{10.1016/j.jctb.2025.08.001}.
+J. Combin. Theory Ser. B \textbf{176} (2026), 111--162,
+\doi{10.1016/j.jctb.2025.08.001}.
+
+\bibitem{local} B. R\'ath, M. Sz\H oke and L. Warnke,
+\emph{Local limit of the random degree constrained process},
+Electron. J. Probab. \textbf{31} (2026), Paper No.~10, 1--65,
+\doi{10.1214/25-EJP1471}.
+
+\bibitem{orig} A. Ruci\'nski and N. C. Wormald,
+\emph{Random graph processes with degree restrictions},
+Combin. Probab. Comput. \textbf{1} (1992), 169--180,
+\doi{10.1017/S0963548300000183}.
+
 \bibitem{connected} A. Ruci\'nski and N. C. Wormald,
 \emph{Connectedness of graphs generated by a random $d$-process},
-J. Austral. Math. Soc. \textbf{72} (2002), 67--85,
+J. Aust. Math. Soc. \textbf{72} (2002), 67--85,
 \doi{10.1017/S1446788700003591}.
-\bibitem{sharp} A. Ruci\'nski and N. Wormald,
+
+\bibitem{sharp} A. Ruci\'nski and N. C. Wormald,
 \emph{Sharper analysis of the random graph $d$-process via a balls-in-bins model},
 Ann. Appl. Probab. \textbf{36} (2026), 2097--2131,
 \doi{10.1214/25-AAP2274}, \arx{2311.04743}.
-\bibitem{survey} N. C. Wormald, \emph{Models of random regular graphs},
-Surveys in Combinatorics, 1999, London Math. Soc. Lecture Note Ser.
+
+\bibitem{survey} N. C. Wormald,
+\emph{Models of random regular graphs},
+in Surveys in Combinatorics, 1999, London Math. Soc. Lecture Note Ser.
 \textbf{267}, Cambridge Univ. Press, 1999, pp.~239--298,
 \doi{10.1017/CBO9780511721335.010}.
 \end{thebibliography}

@@ -85,6 +85,8 @@ lemma terminal_identity (E : EdgeSet k) (he : Target d E) (t : ℕ)
     rw [hsec]
     ring
 
+/-- Identification of the terminal recurrence with the success probability from a specified state.
+See `lem:identity`. -/
 theorem tailProcess {m k d j : ℕ}
     (E U : EdgeSet k) (he : Target d E) (hu : U ⊆ E)
     (R : Finset (Fin m)) (hr : #R = 2*j) (G : Graph (Fin k ⊕ Fin m))

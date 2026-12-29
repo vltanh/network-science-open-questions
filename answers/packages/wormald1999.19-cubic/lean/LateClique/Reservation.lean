@@ -119,6 +119,7 @@ lemma price_upper {n : ℕ} {S : Finset (Fin n)} (hd : 1 ≤ d) (hi : 1 ≤ i)
       · linarith
     _ = _ := by rw [mul_pow]; ring
 
+/-- Probability of saturating an exterior set while leaving a fixed set untouched. See `lem:reservation`. -/
 theorem reservation (d k : ℕ) (hd : 1 ≤ d) :
     ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, ∀ U : Finset (Fin n), #Uᶜ = k →
       Even (d * #U) →

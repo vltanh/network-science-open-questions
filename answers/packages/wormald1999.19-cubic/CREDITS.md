@@ -1,11 +1,13 @@
 # Credits
 
-[Wormald](https://doi.org/10.1017/CBO9780511721335.010) states the conjecture. [Ruciński and Wormald](https://doi.org/10.1017/S1446788700003591) report the simulations, prove asymptotic connectedness and discuss the fixed four-set case. Their [degree estimates](https://doi.org/10.1214/25-AAP2274) supply inputs for the late stage. The [manuscript](docs/paper.pdf) gives the reservation argument, control of cuts and the asymptotic equivalent.
+The-Anh Vu-Le directs the project and is the author of the [manuscript](docs/paper.pdf). Codex (GPT-6) assisted with the literature search, proofs, Lean formalization, computational checks and writing. Independent automated review examined the mathematical statements, the reservation argument, exposure estimates, control of small and macroscopic cuts, the terminal recurrence and the passage to the limiting laws. Expert review remains open.
 
-The-Anh Vu-Le directs the project. Codex (GPT-6) assisted with research, proofs, formalization, computation and writing. Independent automated review considered the reservation lower bound, matching switchings and the tail recurrence. Expert review remains open.
+[Wormald](https://doi.org/10.1017/CBO9780511721335.010) states the cubic conjecture. [Ruciński and Wormald](https://doi.org/10.1017/S1446788700003591) report the simulations and prove asymptotic connectedness. Their [analysis of the saturation probability](https://doi.org/10.1214/25-AAP2274) identifies the leading obstruction to saturation in each parity class.
 
-The project follows the [formalize-math-paper skill](https://github.com/vltanh/formalize-math-paper), version 4.8.3. Verification uses Python, Lean, Mathlib, Nanoda and verified Con-Ron.
+The project follows [formalize-math-paper](https://github.com/vltanh/formalize-math-paper), version 4.8.3. The proofs use Lean and Mathlib. Verification uses Comparator, Nanoda, verified Con-Ron and Python. The [audit](lean/scripts/Audit.lean) identifies its source and license.
 
 ## Run log
 
-Source review began on 29 December 2026 at 04:55 UTC. The comparison statements were pinned at 05:01 UTC. The exact tests and route checks passed by 05:09 UTC. Token use and cost for this question were not measured.
+On 29 December 2026, source review began at 04:55 UTC. The initial comparison statements were pinned at 05:01 UTC and the analytic estimates and finite tests passed by 05:09 UTC.
+
+Review of the general degree process began at 07:49 UTC. The finite graph targets were pinned at 08:56 UTC. The direct proof of divergence on the inverse-square scale compiled at 09:10 UTC. The terminal error bounds and interval calculation passed by 09:23 UTC. Each group of probability statements was committed before its proof. The cut, disconnection, component and exterior laws passed kernel checks by 11:27 UTC. The conditioned shape statement was pinned at 11:38 UTC. By 11:40 UTC the proof audit, dependency comparison and replays with Lean, Nanoda and verified Con-Ron passed. Aggregate agent time, token use and cost for this question were not measured.

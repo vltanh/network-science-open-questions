@@ -11,7 +11,7 @@ namespace LateClique
 
 variable {V : Type}
 
-/-- Convert weighted forward and reverse switching counts into growth of a layer. See `lem:switch`. -/
+/-- Convert weighted forward and reverse switching counts into growth of a layer. -/
 theorem switchBound {I J : Type} (A : Finset I) (B : Finset J)
     (p : I → ℝ) (q : J → ℝ) (s : I → J → ℝ) (L R : ℝ)
     (hl : 0 < L) (hr : 2*R ≤ L) (hq : ∀ j ∈ B, 0 ≤ q j)
@@ -24,7 +24,7 @@ theorem switchBound {I J : Type} (A : Finset I) (B : Finset J)
   apply le_of_mul_le_mul_left _ hl
   linarith [mul_le_mul_of_nonneg_right hr (sum_nonneg hq)]
 
-/-- Evaluate a convergent tail recurrence by its integrating factor. See `lem:tail`. -/
+/-- Evaluate a convergent tail recurrence by its integrating factor. -/
 theorem tailLimit (p b d g h : ℕ → ℝ) (c : ℝ)
     (hb : ∀ j, 0 < b j) (hp : p 0 = 1) (h0 : g 0 = 1)
     (hd : ∀ j, d j * p (j+1) = b j * p j + h j)

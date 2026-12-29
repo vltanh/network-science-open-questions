@@ -107,6 +107,7 @@ lemma last_mass (s : Stage d M G) (hx : 0 ≤ x) :
   have h' := (active_bounds d univ G).1
   exact_mod_cast (by omega : #(active d univ G) ≤ 2*M+1)
 
+/-- Lower tail of the exposure at a fixed index. See `cor:fast`. -/
 theorem rapidExposure {V : Type} [Fintype V] (d M t : ℕ) (hd : 1 ≤ d)
     (hm : 100*d^2 ≤ M) (ht : t+M = d * Fintype.card V / 2)
     (T c : ℝ) (hT : 0 ≤ T) (hc : 0 < c) (hc' : c ≤ 1/2) :

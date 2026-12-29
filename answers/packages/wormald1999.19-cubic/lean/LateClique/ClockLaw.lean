@@ -71,6 +71,7 @@ lemma clock_upper (d m i : ℕ) (ε : ℝ) : clockSuccess d m i ε ≤ 1 := by
   intro G x
   split <;> simp
 
+/-- Joint concentration of exposure and the configuration of the active vertices. See `prop:population`. -/
 theorem clockLaw (d : ℕ) (hd : 2 ≤ d) (M : ℕ → ℕ)
     (hm : Filter.Tendsto M Filter.atTop Filter.atTop)
     (hs : Filter.Tendsto (fun m : ℕ => (M m:ℝ)^3 / Real.log m)

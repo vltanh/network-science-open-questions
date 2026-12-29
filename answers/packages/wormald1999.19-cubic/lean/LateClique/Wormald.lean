@@ -25,6 +25,7 @@ lemma regular_bounds (n d : ℕ) :
     0 ≤ joint n d ∧ joint n d ≤ finish n d ∧ finish n d ≤ 1 :=
   ⟨(prob_bounds _ _ _ _).1,process_mono _ (fun _ h => h.1),(prob_bounds _ _ _ _).2⟩
 
+/-- Joint and conditional lower bounds on the logarithmic scale. See `thm:lower`. -/
 theorem logarithmicLower (d : ℕ) (hd : 1 ≤ d) :
     ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, Even (d*n) →
       0 < finish n d ∧ c ≤ joint n d * (Real.log n)^(d^2-1) ∧
@@ -64,6 +65,7 @@ lemma polynomial_lower {r n : ℕ} {c p : ℝ} (hn : 1 ≤ n) (hc : 0 < c)
   have h' := h.trans <| mul_le_mul_of_nonneg_left (log_power_bound hn r) hp.le
   linarith [mul_le_mul_of_nonneg_right h' (Nat.cast_nonneg n : 0 ≤ (n:ℝ))]
 
+/-- Divergence of the rescaled probability in Wormald's cubic conjecture. See `cor:wormald`. -/
 theorem wormald :
     Filter.Tendsto (fun m : ℕ => ((2*m : ℕ) : ℝ)^2 * conditional (2*m) 3)
       Filter.atTop Filter.atTop := by

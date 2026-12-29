@@ -99,5 +99,7 @@ def test_tail():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled.")
     test_reservation()
     test_tail()

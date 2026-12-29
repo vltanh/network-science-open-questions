@@ -13,6 +13,8 @@ namespace LateClique
 
 open Filter Topology
 
+/-- Probability of a prescribed regular graph on a fixed isolated set with regular exterior.
+See `main:components`. -/
 theorem prescribedLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k)
     (he : Target d E) :
     ∃ L : ℝ, 0 < L ∧
@@ -32,6 +34,7 @@ theorem prescribedLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k)
   rw [← mul_assoc,← mul_pow,mul_comm _ (2:ℝ)] at hh
   exact hh
 
+/-- Probability of a prescribed deficient clique with regular exterior. See `prop:tiny`. -/
 theorem tinyLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (hkd : k ≤ d) :
     Filter.Tendsto (fun m : ℕ => costScale d (m+k)^k *
       process d (smallFinish d (leftSide k m))) (evenOrders d)

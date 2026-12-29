@@ -74,7 +74,7 @@ lemma macro_bounded (d : ℕ) (hd : 3 ≤ d) (η : ℝ) (hη : 0 < η) (hu : η 
   exact macro_cost h₅ (by positivity) (by positivity)
     (likelihood_cost hd₁ hε hL') hmass ((profile_cost hd₁ _ _).trans hmass)
 
-/-- Exponential exclusion of a cut with both sides of positive density. -/
+/-- Exponential exclusion of a cut with both sides of positive density. See `prop:macro`. -/
 theorem macroscopic (d : ℕ) (hd : 3 ≤ d) (η : ℝ) (hη : 0 < η) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in Filter.atTop,
       process (V := Fin n) d (emptyCut η) ≤ Real.exp (-c*n) := by

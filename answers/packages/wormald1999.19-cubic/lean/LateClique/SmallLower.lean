@@ -96,6 +96,7 @@ lemma small_cancel (hk : 1 ≤ k) (hn : 2*k ≤ n) {c P : ℝ} (hc : 0 < c)
   apply (mul_le_mul_iff_left₀ (by positivity : 0 < (n:ℝ)^k)).mp
   exact (mul_le_mul_of_nonneg_left (choose_lower hn) hc.le).trans (by linarith)
 
+/-- Lower bound for disconnection with a deficient clique. See `cor:smalllower`. -/
 theorem smallLower (d k : ℕ) (hk : 1 ≤ k) (hd : k ≤ d) :
     ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, Even (d*(n-k)) →
       c ≤ process (V := Fin n) d (fun G => disconnected G ∧

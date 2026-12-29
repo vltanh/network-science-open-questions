@@ -1,6 +1,7 @@
 module
 
 public import LateClique.Cut
+public import LateClique.OutsideConditional
 public import LateClique.OutsideDefs
 public import LateClique.OutsideGeometry
 public import LateClique.Records
@@ -350,5 +351,18 @@ theorem outsideLaw (d k : ℕ) (hd : 3 ≤ d) (hk : 1 ≤ k) :
       Filter.Tendsto (fun n => outsideTail n d k * (Real.log n)^(k*(d-1)))
         (evenOrders d) (nhds (∑ F ∈ shapes d k, A F)) := by
   exact LateClique.outsideLaw d k hd hk
+
+theorem conditionedOutside (d k : ℕ) (hd : 3 ≤ d) (hk : 1 ≤ k)
+    (hs : (shapes d k).Nonempty) :
+    (evenOrders d).NeBot ∧
+      (∀ᶠ n in evenOrders d, 0 < finish n d ∧ 0 < outsideTail n d k) ∧
+      Filter.Tendsto (fun n => outsideMass n d k / outsideTail n d k)
+        (evenOrders d) (nhds 1) ∧
+      ∃ L : EdgeSet k → ℝ, ∀ F ∈ shapes d k, 0 < L F ∧
+        Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb F F j)
+          Filter.atTop (nhds (L F)) ∧
+        Filter.Tendsto (fun n => outsideShape n d F / outsideTail n d k)
+          (evenOrders d) (nhds (L F / ∑ H ∈ shapes d k, L H)) := by
+  exact LateClique.conditionedOutside d k hd hk hs
 
 end LateCliqueChallenge

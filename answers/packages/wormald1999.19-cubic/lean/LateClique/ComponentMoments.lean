@@ -27,7 +27,7 @@ lemma target_even_exterior (hh : Target d F) (hd : 1 ≤ d) :
   rw [Nat.mul_sub,Nat.even_sub (Nat.mul_le_mul_left d hK)]
   exact iff_of_true hn he
 
-/-- Joint factorial moments of distinct connected regular component counts. -/
+/-- Joint factorial moments of distinct connected regular component counts. See `cor:mixed`. -/
 theorem componentMoments {s K d : ℕ} (hd : 3 ≤ d) (hk : 1 ≤ K)
     (m r : Fin s → ℕ) (E : ∀ i, EdgeSet (m i)) (F : EdgeSet K)
     (hf : Target d F) (hc : ∀ i, onePiece (adjacency (E i)) univ)

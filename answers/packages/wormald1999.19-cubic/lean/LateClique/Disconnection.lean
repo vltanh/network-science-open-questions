@@ -81,7 +81,8 @@ lemma raw_orders (hd : 3 ≤ d) (hk : 1 ≤ k) (hu : k ≤ 2) :
   filter_upwards [orders_eq d k] with n hn
   simp [conditionedEvent,conditionedShape,rareShape,raw,hn]
 
-/-- Parity-dependent unconditioned disconnection, and disconnection given a regular finish. -/
+/-- Disconnection probabilities and the typical disconnection in each parity class and under regularity.
+See `main:disconnection`. -/
 theorem disconnectionLaw (d : ℕ) (hd : 3 ≤ d) :
     ∃ L : ℝ, Filter.Tendsto (fun j : ℕ =>
       (j:ℝ)^(d+1) * tailProb (fullSet (d+1)) (fullSet (d+1)) j)

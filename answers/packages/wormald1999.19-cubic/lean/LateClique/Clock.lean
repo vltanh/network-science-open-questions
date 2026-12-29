@@ -13,7 +13,7 @@ variable {V : Type}
 
 open Real
 
-/-- Bound the holding time mean at a state with at least four active vertices. See `lem:eligible`. -/
+/-- Bound the holding time mean at a state with at least four active vertices. -/
 theorem eligible (i a f : ℝ) (hi : 0 < i) (ha : 4 ≤ a) (hd : 2*i ≤ 3*a)
     (hf : a*(a-3)/2 ≤ f) : 1/f ≤ 18/i^2 := by
   have ha0 : 0 < a := by linarith
@@ -44,7 +44,7 @@ private theorem compare (f f' p p' : ℝ → ℝ) (h0 : f 0 ≤ p 0)
   simp only [g, exp_zero, one_mul] at h
   linarith
 
-/-- Compare the killed degree distribution with a Poisson lower tail. See `lem:hazard`. -/
+/-- Compare the killed degree distribution with a Poisson lower tail. -/
 theorem hazard (a b c a' b' c' : ℝ → ℝ)
     (hi : a 0 ≤ 1 ∧ b 0 ≤ 1 ∧ c 0 ≤ 1)
     (ha : ∀ t, 0 ≤ t → HasDerivAt a (a' t) t ∧ a' t ≤ -a t)

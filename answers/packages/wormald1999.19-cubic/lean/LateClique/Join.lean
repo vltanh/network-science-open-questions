@@ -130,6 +130,7 @@ theorem family_lower (d k : ℕ) (hd : 1 ≤ d) :
   intro S hs
   exact hN n hn' Sᶜ (by rw [compl_compl,hcard S hs]) (outside_horizon he (hcard S hs) hk).1
 
+/-- Lower bound for a prescribed regular subgraph and regular finish. See `cor:fixed`. -/
 theorem fixedFinish (d k : ℕ) (hd : 1 ≤ d) :
     ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, Even (d*n) → ∀ S : Finset (Fin n), #S = k →
       Even (d*k) → ∀ F : Graph (Fin n), prepared d S F →

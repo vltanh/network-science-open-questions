@@ -12,7 +12,8 @@ namespace LateClique
 
 open Filter Topology
 
-/-- The labelled shape and tail at each fixed positive mass outside the largest component. -/
+/-- Labelled shape probabilities and both the point and tail probabilities of the mass outside the largest component.
+See `main:outside`. -/
 theorem outsideLaw (d k : ℕ) (hd : 3 ≤ d) (hk : 1 ≤ k) :
     (∀ n : ℕ, 4*k ≤ n → ∑ F ∈ shapes d k, outsideShape n d F = outsideMass n d k) ∧
     ∃ A : EdgeSet k → ℝ,

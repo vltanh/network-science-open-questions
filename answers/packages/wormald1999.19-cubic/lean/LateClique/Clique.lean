@@ -65,6 +65,7 @@ lemma cancel_choose (hd : 1 ≤ d) (hn : 2*(d+1) ≤ n) {c P : ℝ} (hc : 0 < c)
   apply (mul_le_mul_iff_left₀ (by positivity : 0 < (n:ℝ)^(d+1))).mp
   exact (mul_le_mul_of_nonneg_left (choose_lower hn) hc.le).trans (by linarith)
 
+/-- Lower bound for a regular finish with a clique component. See `prop:clique`. -/
 theorem cliqueLower (d : ℕ) (hd : 1 ≤ d) :
     ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, Even (d*n) →
       c ≤ process (V := Fin n) d (fun G => regular d G ∧ disconnected G ∧

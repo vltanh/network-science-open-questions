@@ -76,6 +76,7 @@ lemma lower_step (hk : 1 ≤ k) (hd : 1 ≤ d) (he : Target d E) (hj : J ≤ j) 
 
 open Filter Topology
 
+/-- A strict lower bound including the contribution from one internal transition. See `prop:correction`. -/
 theorem tailLower {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E)
     {L : ℝ} (hL : Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb E E j)
       Filter.atTop (nhds L)) (J : ℕ) :

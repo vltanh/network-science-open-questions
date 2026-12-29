@@ -131,25 +131,36 @@ def interval(lo, hi, places=8):
     return f"[{decimal(int(lo * q))}, {decimal(-((-hi * q) // 1))}]"
 
 
+def certify(name, lo, hi, left, right):
+    """Check the printed strict bracket using exact rational endpoints."""
+    assert Fraction(left) < lo <= hi < Fraction(right), name
+    print(name, "in", interval(lo, hi), flush=True)
+
+
 def main():
     bip = tuple((x, y) for x in range(3) for y in range(3, 6))
     prism = clique(3) + clique(3, 3) + ((0, 3), (1, 4), (2, 5))
     for edges in (clique(4), bip, prism):
         direct_check(edges)
+    brackets = {
+        3: ("74.310319", "74.310321"),
+        4: ("61654.2427", "61654.2434"),
+        5: ("2761926236", "2761926296"),
+    }
     for d in (3, 4, 5):
         k = d + 1
         lo, hi = enclose(clique(k))
         if d == 3:
             cubic = lo, hi
         prefactor = Fraction((2 * factorial(d - 1)) ** k, factorial(k))
-        print(f"C_{d} in", interval(prefactor * lo, prefactor * hi), flush=True)
+        certify(f"C_{d}", prefactor * lo, prefactor * hi, *brackets[d])
     x, y = enclose(clique(4) + clique(4, 4))
-    print("Cubic normalized second factorial moment in",
-          interval(x / cubic[1] ** 2, y / cubic[0] ** 2), flush=True)
+    certify("Cubic normalized second factorial moment", x / cubic[1] ** 2, y / cubic[0] ** 2,
+            "0.01826307", "0.01826309")
     b, c = enclose(bip)
     p, q = enclose(prism)
-    print("Conditional triangular prism probability in",
-          interval(6*p/(6*p+c), 6*q/(6*q+b)), flush=True)
+    certify("Conditional triangular prism probability", 6*p/(6*p+c), 6*q/(6*q+b),
+            "0.87027675", "0.87027677")
 
 
 if __name__ == "__main__":

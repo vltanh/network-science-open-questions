@@ -110,7 +110,7 @@ lemma terminal_of_deficit (f : Graph V → ℝ) (m t : ℕ) (hg : Valid d univ G
       omega
     rw [no_steps ho,no_steps ho]
 
-/-- The deterministic edge bound suffices to run the process to termination. -/
+/-- The deterministic edge bound suffices to run the process to termination. See `lem:terminal`. -/
 theorem terminal (V : Type) [Fintype V] (d : ℕ) (f : Graph V → ℝ) (t : ℕ) :
     run d f (d * Fintype.card V / 2 + t) emptyGraph =
       run d f (d * Fintype.card V / 2) emptyGraph := by

@@ -1,10 +1,14 @@
 version: v0.4
 project:
-  name: Disconnection in the cubic degree-restricted graph process
-  description: Clock inequalities and analytic estimates for disconnection conditioned on cubicity in
-    the random 3-process.
+  name: Disconnection and small components in the random d-process
+  description: For every fixed d at least three, the disconnection probability of the random d-process
+    given a regular finish is asymptotic to a positive constant times the natural logarithm of n to the
+    power 1 minus d squared. This disproves Wormald’s inverse-square prediction at degree three. The proof
+    determines the unconditioned law in both parity classes, the typical disconnections, mixed factorial
+    moments of component counts and the labelled distribution outside the largest component. Numerical
+    evaluations and comparisons with earlier work are separate from the Lean results.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -16,11 +20,12 @@ classification:
   msc2020:
   - 05C80
   - 60C05
+  - 60J10
 sources:
-- title: Disconnection in the cubic degree-restricted graph process
+- title: Disconnection and small components in the random d-process
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Accompanying manuscript, docs/paper.pdf
 - title: Models of random regular graphs
   authors:
   - Nicholas C. Wormald
@@ -35,7 +40,7 @@ sources:
   id: https://doi.org/10.1017/S1446788700003591
   location: Theorems 1 and 2, Section 2
   relationship: background
-  note: Saturation, connectedness and analysis of a fixed four-set.
+  note: Connectedness, numerical evidence and the proposed conditional cubic scale.
 - title: Sharper analysis of the random graph d-process via a balls-in-bins model
   authors:
   - Andrzej Ruciński
@@ -43,11 +48,14 @@ sources:
   id: https://arxiv.org/abs/2311.04743
   location: Theorems 1.2 and 1.5
   relationship: background
-  note: Failure probability and degree estimates near saturation.
+  note: Saturation failure probabilities and the odd cubic isolated-vertex contribution in the proof of
+    Theorem 1.2.
 related_formalizations: []
 status:
-  scope: Eligible pair bound, Poisson comparison, cutoff, reservation and divergence, product generator,
-    weighted switching and recurrence limit under explicit hypotheses.
+  scope: Numbered results of the manuscript from the finite graph process, including the sharp disconnection
+    laws, saturation, cut estimates, terminal recurrence, error bounds, labelled component asymptotics,
+    mixed factorial moments and exterior tail and conditional laws. Decimal examples and historical comparisons
+    are outside Lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -56,8 +64,8 @@ automation:
   - method: agent
     models: []
     framework: Automated proof development with Lean 4
-    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
-      review. See CREDITS.md in the answer package.
+    tool_setup: Statement design, independent review, mathematical arguments, proofs with Lean and Mathlib
+      and kernel replay. See CREDITS.md in the answer package.
     cost:
       wall_time: See CREDITS.md in the answer package.
       spend_usd: not tracked
@@ -65,56 +73,197 @@ automation:
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
       and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: The project maintainer directs the work. Automated assistance covers research, manuscript preparation,
+    proofs, tests and formalization. See CREDITS.md in the answer package for the dated run log.
 fidelity:
-  divergences: The probabilistic model, derivation of the reservation lower bound, moment inequalities,
-    switching construction and asymptotic equivalent are manuscript proofs.
+  divergences: Each eligible undirected edge appears in both orientations. The terminal law uses a deterministic
+    step horizon and holds a stopped graph fixed. Asymptotic equivalents are limits after multiplication
+    by the stated scale, restricted to the required parity. Conditioned laws use ratios and eventual positivity.
+    The exterior graph has a uniform labelling implemented by counting injections and dividing by a factorial.
+    The elementary lower bound and the full leading term both rule out the cubic conjecture.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated review examined the reservation estimate, weighted switchings and tail
-    recurrence. Expert review remains open.
+  notes: Independent automated review examined the transition rule, disconnection and component statements,
+    the discrete exposure proof, cut estimates, terminal recurrence and shape laws. The local audit checks
+    the implementation for nonstandard axioms. Kernel replay tests the Solution against the Challenge.
+    Mathematical peer review remains open.
 alignment:
   namespace: LateCliqueChallenge
   statements:
-  - source: Lemma 1
+  - source: Theorem A
+    lean: LateCliqueChallenge.disconnectionLaw
+    module: LateClique.Solution
+    status: proved
+    note: Disconnection probabilities and the typical disconnection in each parity class and under regularity.
+  - source: Theorem B
+    lean: LateCliqueChallenge.prescribedLaw
+    module: LateClique.Solution
+    status: proved
+    note: Probability of a prescribed regular graph on a fixed isolated set with regular exterior.
+  - source: Corollary 1
+    lean: LateCliqueChallenge.componentMoments
+    module: LateClique.Solution
+    status: proved
+    note: Joint factorial moments of distinct connected regular component counts.
+  - source: Proposition 2
+    lean: LateCliqueChallenge.tinyLaw
+    module: LateClique.Solution
+    status: proved
+    note: Probability of a prescribed deficient clique with regular exterior.
+  - source: Theorem C
+    lean: LateCliqueChallenge.outsideLaw
+    module: LateClique.Solution
+    status: proved
+    note: Labelled shape probabilities and both the point and tail probabilities of the mass outside the
+      largest component.
+  - source: Corollary 3
+    lean: LateCliqueChallenge.conditionedOutside
+    module: LateClique.Solution
+    status: proved
+    note: Labelled shape given a regular finish and at least k vertices outside the largest component.
+  - source: Lemma 4
+    lean: LateCliqueChallenge.terminal
+    module: LateClique.Solution
+    status: proved
+    note: The deterministic edge bound suffices to run the process to termination.
+  - source: Lemma 5
+    lean: LateCliqueChallenge.completion
+    module: LateClique.Solution
+    status: proved
+    note: A partial graph with large even deficit admits a regular completion.
+  - source: Lemma 6
+    lean: LateCliqueChallenge.reservation
+    module: LateClique.Solution
+    status: proved
+    note: Probability of saturating an exterior set while leaving a fixed set untouched.
+  - source: Corollary 7
+    lean: LateCliqueChallenge.fixedFinish
+    module: LateClique.Solution
+    status: proved
+    note: Lower bound for a prescribed regular subgraph and regular finish.
+  - source: Proposition 8
+    lean: LateCliqueChallenge.cliqueLower
+    module: LateClique.Solution
+    status: proved
+    note: Lower bound for a regular finish with a clique component.
+  - source: Proposition 9
+    lean: LateCliqueChallenge.logarithmicLower
+    module: LateClique.Solution
+    status: proved
+    note: Joint and conditional lower bounds on the logarithmic scale.
+  - source: Corollary 10
+    lean: LateCliqueChallenge.wormald
+    module: LateClique.Solution
+    status: proved
+    note: Divergence of the rescaled probability in Wormald's cubic conjecture.
+  - source: Lemma 11
+    lean: LateCliqueChallenge.exposureMean
+    module: LateClique.Solution
+    status: proved
+    note: Expected Poisson mass for the stopped discrete exposure.
+  - source: Lemma 12
+    lean: LateCliqueChallenge.exposureTail
+    module: LateClique.Solution
+    status: proved
+    note: Exponential lower deviation bound for the stopped mass.
+  - source: Corollary 13
+    lean: LateCliqueChallenge.rapidExposure
+    module: LateClique.Solution
+    status: proved
+    note: Lower tail of the exposure at a fixed index.
+  - source: Proposition 14
+    lean: LateCliqueChallenge.clockLaw
+    module: LateClique.Solution
+    status: proved
+    note: Joint concentration of exposure and the configuration of the active vertices.
+  - source: Corollary 15
+    lean: LateCliqueChallenge.finishLaw
+    module: LateClique.Solution
+    status: proved
+    note: A regular finish has probability tending to one for even total capacity.
+  - source: Proposition 16
+    lean: LateCliqueChallenge.cutBound
+    module: LateClique.Solution
+    status: proved
+    note: A uniform bound for a prescribed cut with a small side.
+  - source: Proposition 17
+    lean: LateCliqueChallenge.macroscopic
+    module: LateClique.Solution
+    status: proved
+    note: Exponential exclusion of a cut with both sides of positive density.
+  - source: Lemma 18
+    lean: LateCliqueChallenge.tailProcess
+    module: LateClique.Solution
+    status: proved
+    note: Identification of the terminal recurrence with the success probability from a specified state.
+  - source: Proposition 19
+    lean: LateCliqueChallenge.tailLaw
+    module: LateClique.Solution
+    status: proved
+    note: Convergence, positivity and rational error bounds for the terminal recurrence.
+  - source: Corollary 20
+    lean: LateCliqueChallenge.cliqueLimit
+    module: LateClique.Solution
+    status: proved
+    note: Strict factorial lower bound for the limiting clique constant.
+  - source: Proposition 21
+    lean: LateCliqueChallenge.tailLower
+    module: LateClique.Solution
+    status: proved
+    note: A strict lower bound including the contribution from one internal transition.
+  - source: Lemma 22
+    lean: LateCliqueChallenge.smallProcess
+    module: LateClique.Solution
+    status: proved
+    note: Exact product for a deficient clique and a regular exterior.
+  - source: Corollary 23
+    lean: LateCliqueChallenge.smallLimit
+    module: LateClique.Solution
+    status: proved
+    note: Scaled limit of the deficient clique product.
+  - source: Corollary 24
+    lean: LateCliqueChallenge.smallLower
+    module: LateClique.Solution
+    status: proved
+    note: Lower bound for disconnection with a deficient clique.
+  - source: Auxiliary estimate eligible
     lean: LateCliqueChallenge.eligible
     module: LateClique.Solution
     status: proved
     note: Bound the reciprocal of the eligible count by the inverse square of the remaining step count.
-  - source: Lemma 2
+  - source: Auxiliary estimate hazard
     lean: LateCliqueChallenge.hazard
     module: LateClique.Solution
     status: proved
     note: Solve the differential inequalities for the killed degree distribution by integrating factors.
-  - source: Lemma 3
+  - source: Auxiliary estimate cutoff
     lean: LateCliqueChallenge.cutoff
     module: LateClique.Solution
     status: proved
     note: Bound the union estimate at the specified logarithmic cutoff.
-  - source: Lemma 4
+  - source: Auxiliary estimate lower
     lean: LateCliqueChallenge.lower
     module: LateClique.Solution
     status: proved
     note: Bound the reservation expression from below on the logarithmic scale.
-  - source: Theorem 5
+  - source: Auxiliary estimate separation
     lean: LateCliqueChallenge.separation
     module: LateClique.Solution
     status: proved
     note: Prove divergence on the inverse-square scale for any sequence satisfying the eventual reservation
       lower bound.
-  - source: Lemma 6
+  - source: Auxiliary estimate generator
     lean: LateCliqueChallenge.generator
     module: LateClique.Solution
     status: proved
     note: Sum the product jump inequalities over a weighted incidence system.
-  - source: Lemma 7
+  - source: Auxiliary estimate switchBound
     lean: LateCliqueChallenge.switchBound
     module: LateClique.Solution
     status: proved
     note: Deduce growth of the layer weights from the forward and reverse bounds.
-  - source: Lemma 8
+  - source: Auxiliary estimate tailLimit
     lean: LateCliqueChallenge.tailLimit
     module: LateClique.Solution
     status: proved

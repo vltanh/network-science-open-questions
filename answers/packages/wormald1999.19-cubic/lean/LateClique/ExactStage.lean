@@ -95,6 +95,7 @@ lemma finish_bound (n : ℕ) (hd : 1 ≤ d) (hm : 100*d^2 ≤ M)
   rw [finish,process,Fintype.card_fin]
   exact sub_le_iff_le_add.mpr hh
 
+/-- A regular finish has probability tending to one for even total capacity. See `cor:saturation`. -/
 theorem finishLaw (d : ℕ) (hd : 2 ≤ d) :
     Filter.Tendsto (fun n => finish n d) (evenOrders d) (nhds 1) := by
   have hh := ((cutoff_ready hd).mono_left (evenOrders_le d)).const_sub 1

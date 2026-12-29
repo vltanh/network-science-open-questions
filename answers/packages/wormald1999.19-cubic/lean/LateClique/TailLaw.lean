@@ -51,6 +51,7 @@ lemma limit_scaled (hk : 1 ≤ k) (hd : 3 ≤ d) (he : Target d E) :
   simp only [Pi.div_apply,scaled]
   field_simp
 
+/-- Convergence, positivity and rational error bounds for the terminal recurrence. See `prop:tail`. -/
 theorem tailLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
     ∃ L : ℝ, 0 < L ∧
       Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb E E j) Filter.atTop (nhds L) ∧
@@ -64,6 +65,7 @@ theorem tailLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : 
   rw [mul_div_cancel₀ _ (by positivity : (2:ℝ)^k ≠ 0)]
   exact ⟨hr J,hJ J hj⟩
 
+/-- Strict factorial lower bound for the limiting clique constant. See `cor:clique`. -/
 theorem cliqueLimit (d : ℕ) (hd : 3 ≤ d) :
     ∃ L : ℝ, ((d+1).factorial:ℝ) < 2^(d+1) * L ∧
       Filter.Tendsto (fun j : ℕ =>

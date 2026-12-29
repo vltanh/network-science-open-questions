@@ -153,7 +153,7 @@ private lemma active_pair (hdef : 2 ≤ deficit d U G) :
   rw [active_sum,h',sum_singleton] at hdef
   exact ⟨x,x,hx,hx,fun _ => by omega⟩
 
-/-- With large even deficit the missing edges can be chosen to attain regularity. -/
+/-- A partial graph with large even deficit admits a regular completion. See `lem:completion`. -/
 theorem completion (V : Type) [Fintype V] (d : ℕ) (U : Finset V) (G : Graph V)
     (hd : 1 ≤ d) (hg : Valid d U G) (he : Even (deficit d U G))
     (ht : 4 * (d+1)^3 ≤ deficit d U G) :
