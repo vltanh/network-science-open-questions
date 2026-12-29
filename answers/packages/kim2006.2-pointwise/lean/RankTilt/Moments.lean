@@ -84,7 +84,7 @@ private theorem finite_barrier {J : Type} [Fintype J] (f : J → ℝ → ℝ)
   exact (ht x ⟨hx,hb'.trans hb.2⟩ (fun j => (hu j x).trans_eq he)).ne he
 
 /-- Sum a weight comparison over displacements whose images are distinct. -/
-private theorem displacement {Ω D : Type} [Fintype Ω] (A : Finset Ω)
+theorem displacement {Ω D : Type} [Fintype Ω] (A : Finset Ω)
     (w g : Ω → ℝ) (dest : Ω → Finset D) (move : Ω → D → Ω) (B : ℝ)
     (hw : ∀ x, 0 ≤ w x) (hg : ∀ x, 0 ≤ g x)
     (hd : ∀ x ∈ A, B ≤ ((dest x).card : ℝ))

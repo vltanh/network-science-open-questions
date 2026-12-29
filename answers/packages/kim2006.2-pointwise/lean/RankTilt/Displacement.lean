@@ -146,7 +146,7 @@ theorem prescribedRanks {I V : Type} [Fintype I] [Fintype V] [Nonempty I]
   rwa [hm] at hp
 
 omit [Fintype I] [Fintype V] in
-private theorem live_neighbors (R : ℕ → Finset I) (H : V → Finset V) (π : I ≃ V)
+theorem live_neighbors (R : ℕ → Finset I) (H : V → Finset V) (π : I ≃ V)
     (t : ℕ) (i : I) :
     (H (π i) ∩ (sites R π t).erase (π i)).card =
       ((R t).erase i |>.filter (fun j => π j ∈ H (π i))).card := by

@@ -18,6 +18,7 @@ public import RankTilt.RawMoment
 public import RankTilt.Weighted
 public import RankTilt.MomentTime
 public import RankTilt.SmoothLaw
+public import RankTilt.Exterior
 
 public section
 open Finset
@@ -471,5 +472,39 @@ theorem trimmedLower {Ω : Type} [Fintype Ω] [Nonempty Ω] {m k : ℕ} (hk : k 
       Real.log ((∑ π, Real.exp (∑ t ∈ Ioc k m, gain (v t π))) /
         Fintype.card Ω) := by
   exact RankTilt.trimmedLower hk v z hz
+
+theorem levelTail {V : Type} [Fintype V] {m D t : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ}
+    {F : (Fin m ≃ V) → ℝ} (hd : interactionModel D H Δ charge) (hp : pinned F)
+    (ht : t ∈ Ioc 0 m) {α : ℝ} (ha : 0 < α) :
+    mean F 1 (fun π => if α < level Δ π t then 1 else 0) ≤ levelCost m D t α := by
+  exact RankTilt.levelTail hd hp ht ha
+
+theorem shortOrders {V : Type} [Fintype V] {m D k j : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ}
+    (hd : terminalModel D H Δ charge) (hp : sparse m k D) (hm : 0 < m) (hj : j ≤ m)
+    {L α : ℝ} (hL : 1 ≤ L) (ha : α ∈ Set.Ioc (0:ℝ) (1/2)) :
+    (∑ π : Fin m ≃ V, if moderate Δ j L π then
+        Real.exp (∑ t ∈ Ioc 0 m, stepLog Δ π t) else 0) ≤
+      partition (orderGain m k (block m) Δ) 1 * shortCost m D k j L α := by
+  exact RankTilt.shortOrders hd hp hm hj hL ha
+
+theorem exteriorAssignment {V : Type} [Fintype V] {m D k q : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ}
+    {L α γ δ τ : ℝ} (hd : terminalModel D H Δ charge) (hs : moveRegime m D k q L α γ δ τ)
+    (a : Fin m → V) :
+    (∑ π ∈ assigned (fun σ : Fin m ≃ V => σ) (block m q) a, exteriorWeight Δ q L π) ≤
+      partition (orderGain m k (block m) Δ) 1 * moveCost m D k q L α γ δ τ := by
+  exact RankTilt.exteriorAssignment hd hs a
+
+theorem exteriorFiber {V : Type} [Fintype V] {m D k q : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ}
+    {L α γ δ τ : ℝ} (hd : terminalModel D H Δ charge) (hs : moveRegime m D k q L α γ δ τ)
+    (I : Finset V) (hi : I.card = q) :
+    (∑ π ∈ univ.filter (fun π : Fin m ≃ V => sites (block m) π q = I),
+        exteriorWeight Δ q L π) ≤
+      q.factorial * (partition (orderGain m k (block m) Δ) 1 *
+        moveCost m D k q L α γ δ τ) := by
+  exact RankTilt.exteriorFiber hd hs I hi
 
 end RankTiltChallenge

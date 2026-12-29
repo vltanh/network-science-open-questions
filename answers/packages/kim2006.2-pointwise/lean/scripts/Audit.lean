@@ -11,6 +11,7 @@ import all RankTilt.Bernoulli
 import all RankTilt.Blockers
 import all RankTilt.BulkError
 import all RankTilt.BulkLimit
+import all RankTilt.Cheap
 import all RankTilt.Comparison
 import all RankTilt.ComparisonLocal
 import all RankTilt.Components
@@ -20,6 +21,8 @@ import all RankTilt.Crossing
 import all RankTilt.Decoupling
 import all RankTilt.Defs
 import all RankTilt.Displacement
+import all RankTilt.Exposure
+import all RankTilt.Exterior
 import all RankTilt.FixedSize
 import all RankTilt.Gain
 import all RankTilt.GainControl
@@ -27,6 +30,7 @@ import all RankTilt.GainSum
 import all RankTilt.Gram
 import all RankTilt.Interactions
 import all RankTilt.Kernel
+import all RankTilt.Level
 import all RankTilt.Likelihood
 import all RankTilt.Linearization
 import all RankTilt.Live
@@ -36,6 +40,7 @@ import all RankTilt.LocalDrift
 import all RankTilt.Marginal
 import all RankTilt.MomentTime
 import all RankTilt.Moments
+import all RankTilt.Motion
 import all RankTilt.Normalizer
 import all RankTilt.Obstruction
 import all RankTilt.Occupancy
@@ -46,8 +51,10 @@ import all RankTilt.RankCost
 import all RankTilt.RawMoment
 import all RankTilt.Relocation
 import all RankTilt.Replacement
+import all RankTilt.Secant
 import all RankTilt.Sensitivity
 import all RankTilt.Series
+import all RankTilt.ShortRange
 import all RankTilt.SignedDrift
 import all RankTilt.SiteForms
 import all RankTilt.SmoothLaw
@@ -128,7 +135,11 @@ meta def paperResults : List (String × Name) :=
    ("Smooth partition, fixed time", ``RankTilt.oneMoment),
    ("Smooth partition, log moment", ``RankTilt.smoothUpper),
    ("Smooth partition, pair lower bound", ``RankTilt.truncatedPairLaw),
-   ("Smooth partition, Jensen lower bound", ``RankTilt.trimmedLower)]
+   ("Smooth partition, Jensen lower bound", ``RankTilt.trimmedLower),
+   ("Terminal ranks, visit probability", ``RankTilt.levelTail),
+   ("Terminal ranks, short tails", ``RankTilt.shortOrders),
+   ("Terminal ranks, displacement", ``RankTilt.exteriorAssignment),
+   ("Terminal ranks, exterior sum", ``RankTilt.exteriorFiber)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -191,7 +202,11 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.oneMoment,
    ``RankTiltChallenge.smoothUpper,
    ``RankTiltChallenge.truncatedPairLaw,
-   ``RankTiltChallenge.trimmedLower]
+   ``RankTiltChallenge.trimmedLower,
+   ``RankTiltChallenge.levelTail,
+   ``RankTiltChallenge.shortOrders,
+   ``RankTiltChallenge.exteriorAssignment,
+   ``RankTiltChallenge.exteriorFiber]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
