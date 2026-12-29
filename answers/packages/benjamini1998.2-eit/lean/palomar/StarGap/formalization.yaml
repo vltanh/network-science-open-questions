@@ -1,10 +1,12 @@
 version: v0.4
 project:
-  name: An intersection gap above the bond percolation threshold
-  description: Finite star perturbation, parameter comparison and second moment estimates for an obstruction
-    to exponential intersection tails just above the bond percolation threshold.
+  name: Exponential intersection tails above the bond percolation threshold
+  description: Conditional lattice threshold comparison for exponential intersection tails given a nontrivial
+    bond threshold. The explicit dimension-three comparison assumes the counting lower bound and the planar
+    upper bound. The signed, contact and cycle estimates specify finite hypotheses. High-dimensional asymptotics,
+    the transitive classification and background results are outside the formal proof.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -14,13 +16,14 @@ classification:
   - math.PR
   msc2020:
   - 60K35
+  - 60G50
   - 82B43
   - 05C80
 sources:
-- title: An intersection gap above the bond percolation threshold
+- title: Exponential intersection tails above the bond percolation threshold
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Accompanying manuscript, Sections 1 through 7
 - title: Unpredictable paths and percolation
   authors:
   - Itai Benjamini
@@ -48,8 +51,7 @@ sources:
   location: Section 2
   relationship: background
   note: Local modifications of pivotal configurations.
-- title: A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising
-    model
+- title: A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model
   authors:
   - Hugo Duminil-Copin
   - Vincent Tassion
@@ -57,10 +59,30 @@ sources:
   location: Theorem 1.1
   relationship: background
   note: Subcritical radius decay on transitive graphs.
+- title: A short proof of the Harris–Kesten theorem
+  authors:
+  - Béla Bollobás
+  - Oliver Riordan
+  id: https://arxiv.org/abs/math/0410359
+  relationship: background
+  location: Theorem 10
+  note: The planar bond critical value gives the dimension-three upper bound by inclusion.
+- title: 'Expansion in n⁻¹ for percolation critical values on the n-cube and Zⁿ: the first three terms'
+  authors:
+  - Remco van der Hofstad
+  - Gordon Slade
+  id: https://arxiv.org/abs/math/0401072
+  relationship: background
+  location: Theorem 1.1
+  note: Expansion of the bond threshold used for comparison in the manuscript.
 related_formalizations: []
 status:
-  scope: Star atom and marginal identities, local switching inequality, path pair comparison and finite
-    second moment inequality under the stated numerical hypotheses.
+  scope: Conditional on 0 < p_c < 1 for the strict comparison and 1/5 ≤ p_c ≤ 1/2 for the millionth bound in
+    dimension three. The proofs compare an infimum over measurable samplers with a bond threshold defined by
+    finite regions. The square criterion, finite signed comparison and numerical switch are unconditional estimates
+    at their stated parameters. The formalization includes finite perturbations and conditional moment estimates.
+    The high-dimensional asymptotics, transitive classification, detours on general graphs and quoted background
+    results are manuscript arguments.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -69,74 +91,226 @@ automation:
   - method: agent
     models: []
     framework: Automated proof development with Lean 4
-    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
-      review. See CREDITS.md in the answer package.
+    tool_setup: Lean with Mathlib, statement baselines, independent mathematical review, exact rational examples
+      and local independent kernels. Procedure at https://github.com/vltanh/formalize-math-paper, version 4.8.3.
+      See CREDITS.md.
     cost:
       wall_time: See CREDITS.md in the answer package.
       spend_usd: not tracked
       hardware: local machine
-    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
-      and check proofs.
+    prompting_notes: Study the optimal intersection rate, strengthen the signed obstruction and formalize the
+      threshold comparison.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: Automated research and formalization under the project maintainer's direction. See CREDITS.md in the
+    answer package.
 fidelity:
-  divergences: The graph interpretation of the star weights, detour construction, terminal comparison
-    and application to infinite paths are manuscript arguments.
+  divergences: The path class includes all paths of infinite range, so its lower bound covers the escaping
+    paths in the question. The threshold is defined by crossing all finite black regions of the bipartite cover.
+    The paper identifies it with the usual critical probability by exhaustion. Classical nontriviality and
+    the numerical bounds are explicit hypotheses. The signed transfer uses a positive quadratic expansion,
+    equivalent to auxiliary Bernoulli factors. The six-port estimate controls signed traces on each finite
+    region. The passage to the signed sphere threshold is textual. The mark estimates assume geometric and
+    row bounds. The isolated-cycle variation treats finite event systems.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated review considered the sign at degree four, the local exterior, boundary
-    detours, terminal ports and the finite energy bound. Expert review remains open.
+  notes: Independent automated review of the interpretation of the path laws, the two-port repair, the numerical
+    constants, conditional bridges and the block argument. No human referee report.
 alignment:
   namespace: StarGapChallenge
   statements:
-  - source: Lemma 1
+  - source: Thinning to pairs
+    lean: StarGapChallenge.thinTrace
+    module: StarGap.Solution
+    status: proved
+    note: Thin a crossing to a trace one star at a time.
+  - source: Infinite-range crossings
+    lean: StarGapChallenge.pathCrosses
+    module: StarGap.Solution
+    status: proved
+    note: Derive a crossing from every path of infinite range.
+  - source: Thresholds on bipartite abelian graphs
+    lean: StarGapChallenge.criticalGap
+    module: StarGap.Solution
+    status: proved
+    note: Compare the infima over finite-region tests and measurable path laws, assuming a nontrivial bond
+      threshold.
+  - source: Theorem 1, strict lower bound
+    lean: StarGapChallenge.latticeGap
+    module: StarGap.Solution
+    status: proved
+    note: Prove strict separation on the nearest-neighbor lattice in dimension at least two given a nontrivial
+      bond threshold.
+  - source: Lemma 6, product cost
+    lean: StarGapChallenge.pairIncrease
+    module: StarGap.Solution
+    status: proved
+    note: Compare the product laws by retaining a fraction of the open ports.
+  - source: Ordered repair cost
+    lean: StarGapChallenge.localRepair
+    module: StarGap.Solution
+    status: proved
+    note: Bound the mass of preimages when adding at most two prescribed ports.
+  - source: Six-port comparison
+    lean: StarGapChallenge.sixSwitch
+    module: StarGap.Solution
+    status: proved
+    note: Prove the signed comparison at the explicit parameter choices.
+  - source: Proposition 9, finite regions
+    lean: StarGapChallenge.threeSigned
+    module: StarGap.Solution
+    status: proved
+    note: Prove the signed finite-region estimate in dimension three.
+  - source: Proposition 9, EIT bound
+    lean: StarGapChallenge.threeGap
+    module: StarGap.Solution
+    status: proved
+    note: Exclude rates below the critical probability plus one millionth, given the classical bounds on the
+      bond threshold.
+  - source: Independent opening probability
+    lean: StarGapChallenge.atomCylinder
+    module: StarGap.Solution
+    status: proved
+    note: Compute cylinder probabilities of an independent star.
+  - source: Lemma 5
+    lean: StarGapChallenge.starGram
+    module: StarGap.Solution
+    status: proved
+    note: Prove exact first and mixed moments, allowing the empty traversal.
+  - source: Lemma 6, equation (5)
+    lean: StarGapChallenge.starDelta
+    module: StarGap.Solution
+    status: proved
+    note: Compute the change of any increasing event false at the empty set.
+  - source: Lemma 7
+    lean: StarGapChallenge.signedTransfer
+    module: StarGap.Solution
+    status: proved
+    note: Prove the signed energy bound by a finite expansion over shared pieces.
+  - source: Proposition 8
+    lean: StarGapChallenge.squareGap
+    module: StarGap.Solution
+    status: proved
+    note: Give the uniform finite signed comparison under the square condition.
+  - source: Source and exit sampling
+    lean: StarGapChallenge.restoreTerminals
+    module: StarGap.Solution
+    status: proved
+    note: Bound the cost of sampling endpoint bonds.
+  - source: Equation (11)
+    lean: StarGapChallenge.cayleyGap
+    module: StarGap.Solution
+    status: proved
+    note: Apply the signed comparison to abelian double covers.
+  - source: Finite-region tail test
+    lean: StarGapChallenge.cayleyTailGap
+    module: StarGap.Solution
+    status: proved
+    note: Exclude uniform rates under subcritical exhaustion.
+  - source: Lemma 6, equation (6)
+    lean: StarGapChallenge.starLoss
+    module: StarGap.Solution
+    status: proved
+    note: Bound the quadratic term by sums over triples for the stated multiplicities.
+  - source: Lemma 6, equation (7)
+    lean: StarGapChallenge.constantDelta
+    module: StarGap.Solution
+    status: proved
+    note: Evaluate the constant perturbation in terms of the number of double triples.
+  - source: Equation (15)
+    lean: StarGapChallenge.linkedDelta
+    module: StarGap.Solution
+    status: proved
+    note: Bound the change in terms of linked connecting triples.
+  - source: Lemma 10, counting step
+    lean: StarGapChallenge.squareMass
+    module: StarGap.Solution
+    status: proved
+    note: Sum the marked repairs given bounds on their preimage masses.
+  - source: Conditional path moments
+    lean: StarGapChallenge.conditionalProduct
+    module: StarGap.Solution
+    status: proved
+    note: Carry first-stage factors through the test-star averages.
+  - source: Block and bridge law
+    lean: StarGapChallenge.blockLaw_total
+    module: StarGap.Solution
+    status: proved
+    note: Normalize conditionally independent bridge samples given positive acceptance probabilities.
+  - source: Equation (20), finite horizon
+    lean: StarGapChallenge.contactExpansion
+    module: StarGap.Solution
+    status: proved
+    note: Expand the exponential moment into a sum over subsets of marks.
+  - source: Transition summation
+    lean: StarGapChallenge.rowSeries
+    module: StarGap.Solution
+    status: proved
+    note: Sum the transition weights assuming contraction.
+  - source: Theorem 3, finite moment estimate
+    lean: StarGapChallenge.blockMoment
+    module: StarGap.Solution
+    status: proved
+    note: Bound the intersection moment under the prescribed mark and row estimates.
+  - source: Transition contraction
+    lean: StarGapChallenge.rowContraction
+    module: StarGap.Solution
+    status: proved
+    note: Convert a cubic row error bound into contraction.
+  - source: Cycle cancellation
+    lean: StarGapChallenge.parityCover
+    module: StarGap.Solution
+    status: proved
+    note: Sum the alternating weights above a given set of edges.
+  - source: Isolated cycle variation
+    lean: StarGapChallenge.cycleVariation
+    module: StarGap.Solution
+    status: proved
+    note: Verify the finite variation under the arc and path witness conditions.
+  - source: Parity atom bound
     lean: StarGapChallenge.atoms
     module: StarGap.Solution
     status: proved
-    note: Give a positive lower bound on each star configuration weight.
-  - source: Lemma 2
+    note: Lower bound for parity masses on bounded stars.
+  - source: Parity cylinders
     lean: StarGapChallenge.cylinder
     module: StarGap.Solution
     status: proved
-    note: Sum the binomial weights over the unspecified ports.
-  - source: Lemma 3
+    note: Cancel the perturbation on proper cylinders.
+  - source: Parity connection
     lean: StarGapChallenge.ports
     module: StarGap.Solution
     status: proved
-    note: Compute the correction for a star with two nonempty color classes.
-  - source: Lemma 4
+    note: Compute the mass of meeting both colors.
+  - source: Parity comparison
     lean: StarGapChallenge.localBound
     module: StarGap.Solution
     status: proved
-    note: Bound the connection increment at a fixed active exterior.
-  - source: Lemma 5
+    note: Bound the change of the local connection mass.
+  - source: Parity averaging
     lean: StarGapChallenge.comparison
     module: StarGap.Solution
     status: proved
-    note: Compare the weighted sums of connection probabilities given a sufficiently heavy fully colored
-      exterior.
-  - source: Lemma 6
+    note: Average the change given a lower bound on a fully colored exterior.
+  - source: Parity pair estimate
     lean: StarGapChallenge.cylinders
     module: StarGap.Solution
     status: proved
-    note: Bound the product of opening probabilities for sets using at most four ports per star and give
-      equality below four.
-  - source: Lemma 7
+    note: Bound joint opening probabilities at degree at least four.
+  - source: Parity normalization
     lean: StarGapChallenge.overlap
     module: StarGap.Solution
     status: proved
-    note: Bound a normalized joint probability from the incidence count inequality.
-  - source: Lemma 8
+    note: Normalize the incidence estimate using the common edge count.
+  - source: Nonnegative mixture
     lean: StarGapChallenge.mixture
     module: StarGap.Solution
     status: proved
-    note: Expand the weighted first and second moments.
-  - source: Theorem 9
+    note: Bound the first and second moments of a nonnegative mixture.
+  - source: Nonnegative transfer
     lean: StarGapChallenge.threshold
     module: StarGap.Solution
     status: proved
-    note: Transfer the mixture bound along a nonincreasing sequence of event masses.
-acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
-  background results.
+    note: Deduce a probability bound from a sequence of switches and a bounded energy.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and background
+  results.

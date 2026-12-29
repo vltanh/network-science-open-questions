@@ -8,25 +8,25 @@ public meta import Lean.DocString
 import all StarGap.Atom
 import all StarGap.Bounds
 import all StarGap.Compare
-import all StarGap.ContactDefs
 import all StarGap.Contacts
 import all StarGap.Cycle
-import all StarGap.CycleDefs
 import all StarGap.Defs
 import all StarGap.Gap
-import all StarGap.IncidenceDefs
-import all StarGap.PathDefs
+import all StarGap.Marked
+import all StarGap.Pairs
 import all StarGap.PathLaw
 import all StarGap.Product
-import all StarGap.QuantDefs
 import all StarGap.Quantitative
 import all StarGap.Reach
 import all StarGap.Second
 import all StarGap.Signed
+import all StarGap.SixLocal
+import all StarGap.SixSwitch
 import all StarGap.Square
 import all StarGap.Stars
 import all StarGap.Terminals
 import all StarGap.Thinning
+import all StarGap.Three
 import all StarGap.Solution
 
 open Lean Elab Command
@@ -59,16 +59,21 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 1, strict lower bound", ``StarGap.latticeGap),
    ("Lemma 6, equation (6)", ``StarGap.starLoss),
    ("Lemma 6, equation (7)", ``StarGap.constantDelta),
-   ("Equation (14)", ``StarGap.linkedDelta),
-   ("Lemma 9, counting step", ``StarGap.squareMass),
+   ("Equation (15)", ``StarGap.linkedDelta),
+   ("Lemma 10, counting step", ``StarGap.squareMass),
    ("Conditional path moments", ``StarGap.conditionalProduct),
    ("Block and bridge law", ``StarGap.blockLaw_total),
-   ("Equation (19), finite horizon", ``StarGap.contactExpansion),
+   ("Equation (20), finite horizon", ``StarGap.contactExpansion),
    ("Transition summation", ``StarGap.rowSeries),
    ("Theorem 3, finite moment estimate", ``StarGap.blockMoment),
    ("Transition contraction", ``StarGap.rowContraction),
    ("Cycle cancellation", ``StarGap.parityCover),
-   ("Isolated cycle variation", ``StarGap.cycleVariation)]
+   ("Isolated cycle variation", ``StarGap.cycleVariation),
+   ("Lemma 6, product cost", ``StarGap.pairIncrease),
+   ("Ordered repair cost", ``StarGap.localRepair),
+   ("Six-port comparison", ``StarGap.sixSwitch),
+   ("Proposition 9, finite regions", ``StarGap.threeSigned),
+   ("Proposition 9, EIT bound", ``StarGap.threeGap)]
 
 meta def solutionResults : List Name :=
   [``StarGapChallenge.atoms,
@@ -103,7 +108,12 @@ meta def solutionResults : List Name :=
    ``StarGapChallenge.blockMoment,
    ``StarGapChallenge.rowContraction,
    ``StarGapChallenge.parityCover,
-   ``StarGapChallenge.cycleVariation]
+   ``StarGapChallenge.cycleVariation,
+   ``StarGapChallenge.pairIncrease,
+   ``StarGapChallenge.localRepair,
+   ``StarGapChallenge.sixSwitch,
+   ``StarGapChallenge.threeSigned,
+   ``StarGapChallenge.threeGap]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

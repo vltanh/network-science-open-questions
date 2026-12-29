@@ -1,6 +1,5 @@
 module
 
-public import StarGap.ContactDefs
 public import StarGap.Signed
 
 @[expose] public section

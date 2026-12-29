@@ -1,6 +1,5 @@
 module
 
-public import StarGap.PathDefs
 public import StarGap.Terminals
 
 @[expose] public section

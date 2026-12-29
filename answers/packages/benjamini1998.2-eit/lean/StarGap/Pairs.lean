@@ -1,6 +1,5 @@
 module
 
-public import StarGap.SixDefs
 public import StarGap.Quantitative
 
 @[expose] public section
@@ -101,7 +100,7 @@ theorem eventBound (U : Finset V) (P : Finset V → Prop)
       rw [sum_congr rfl h,sum_const,nsmul_eq_mul,mul_comm]
 
 /-- Thinning the t-product law to the r-product law bounds the cost of an
-increase in the independent parameter when pairs witness the event. -/
+increase in the independent parameter when pairs witness the event. See `lem:delta`. -/
 theorem pairIncrease {V : Type} (U : Finset V) (P : Finset V → Prop)
     (hp : increasing P)
     (he : ∀ F ∈ U.powerset, ¬ P ∅ → P F → ∃ e ∈ goodPairs U P, e ⊆ F)
@@ -146,7 +145,7 @@ theorem delete_atom (U S T : Finset V) (hS : S ⊆ T) (hT : T ⊆ U)
     show r^#T = r^#S * r^(#T-#S) by rw [← pow_add,Nat.add_sub_of_le h1]]
   field_simp
 
-/-- Bound the probability cost of forcing at most two prescribed ports. -/
+/-- Bound the probability cost of forcing at most two prescribed ports. See `eq:ordered`. -/
 theorem localRepair {V : Type} (U H : Finset V) (hH : #H ≤ 2)
     (w : Finset V → ℝ) (r c L : ℝ) (hr : 0 < r) (hr' : r < 1)
     (hc : 0 < c) (hl : 0 < L)

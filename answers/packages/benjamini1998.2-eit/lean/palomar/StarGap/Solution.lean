@@ -1,7 +1,7 @@
 module
 
 public import StarGap.Gap
-public import StarGap.PathLaw
+public import StarGap.Three
 public import StarGap.Quantitative
 public import StarGap.Contacts
 public import StarGap.Cycle
@@ -13,70 +13,75 @@ open scoped Classical
 
 namespace StarGapChallenge
 
-theorem atoms (a b d : ℕ) (r s h : ℝ) (ha : a+b ≤ d)
-    (hh : 0 < h) (hr : h ≤ r) (hr' : h ≤ 1-r) (hs : 0 ≤ s) (hs' : s ≤ h^d / 2) :
-    h^d / 2 ≤ weight a b r s := by
-  exact StarGap.atoms a b d r s h ha hh hr hr' hs hs'
+/-- Thin a crossing to a trace of pairs without adding an incidence. -/
+theorem thinTrace {B V : Type} [Fintype B] (U X : B → Finset V) (A Z : V → Prop)
+    (h : crosses A Z X) (hx : ∀ b, X b ⊆ U b) :
+    ∃ P, trace U A Z P ∧ ∀ b, P b ⊆ X b := by
+  exact @StarGap.thinTrace B V _ U X A Z h hx
 
-theorem cylinder (a b n : ℕ) (r s : ℝ) :
-    cyl a b n r s = r^a * (1-r)^b - if n = 0 then s * (-1)^a else 0 := by
-  exact StarGap.cylinder a b n r s
+/-- A path of infinite range from the root crosses every finite interior. -/
+theorem pathCrosses {G : Type} [AddCommGroup G] (N Λ : Finset G)
+    (hsym : ∀ d ∈ N, -d ∈ N)
+    (C : G → Prop) (hc : C 0) (hflip : ∀ u, ∀ d ∈ N, C (u+d) ↔ ¬ C u)
+    (x : ℕ → G) (hx : escapes N x) :
+    crosses (· ∈ N) (· ∈ (exits N Λ).image Prod.fst) (observed N Λ C x) := by
+  exact @StarGap.pathCrosses G _ N Λ hsym C hc hflip x hx
 
-theorem ports (a b c : ℕ) (r s : ℝ) (ha : 0 < a) (hb : 0 < b) :
-    joinMass a b c r s = (1-(1-r)^a) * (1-(1-r)^b) - if c = 0 then s else 0 := by
-  exact StarGap.ports a b c r s ha hb
+/-- The critical bond probability is strictly below every attainable intersection
+rate, with a uniform gap. The coloring identifies the root component of the cover. -/
+theorem criticalGap {G : Type} [AddCommGroup G] (N : Finset G)
+    (hN : 4 ≤ #N) (hsym : ∀ d ∈ N, -d ∈ N)
+    (C : G → Prop) (hc : C 0) (hflip : ∀ u, ∀ d ∈ N, C (u+d) ↔ ¬ C u)
+    (hp : 0 < pBond N) (hp' : pBond N < 1) :
+    pBond N < pEIT N := by
+  exact @StarGap.criticalGap G _ N hN hsym C hc hflip hp hp'
 
-theorem localBound (a b c : ℕ) (r t s : ℝ) (ha : 0 < a) (hb : 0 < b)
-    (hr : 0 ≤ r) (ht : r ≤ t) (ht' : t ≤ 1) :
-    joinMass a b c t s - joinMass a b c r 0 ≤
-      ((a:ℝ)+b) * (t-r) - if c = 0 then s else 0 := by
-  exact StarGap.localBound a b c r t s ha hb hr ht ht'
+/-- Strict separation on the nearest-neighbor integer lattice, given
+nontriviality of its bond threshold. -/
+theorem latticeGap (d : ℕ) (hd : 2 ≤ d)
+    (hp : 0 < pBond (latticeSteps d)) (hp' : pBond (latticeSteps d) < 1) :
+    pBond (latticeSteps d) < pEIT (latticeSteps d) := by
+  exact @StarGap.latticeGap d hd hp hp'
 
-theorem comparison {I : Type} (A : Finset I) (w : I → ℝ) (a b c : I → ℕ)
-    (r t s L D : ℝ) (hr : 0 ≤ r) (ht : r ≤ t) (ht' : t ≤ 1)
-    (hs : 0 ≤ s) (hd : 0 ≤ D)
-    (hw : ∀ i ∈ A, 0 ≤ w i) (hw' : ∑ i ∈ A, w i ≤ 1)
-    (ha : ∀ i ∈ A, 0 < a i) (hb : ∀ i ∈ A, 0 < b i)
-    (hD : ∀ i ∈ A, (a i : ℝ)+b i ≤ D)
-    (hf : A.Nonempty → ∃ i ∈ A, c i = 0 ∧ L ≤ w i)
-    (hl : D * (t-r) ≤ L * s) :
-    ∑ i ∈ A, w i * joinMass (a i) (b i) (c i) t s ≤
-      ∑ i ∈ A, w i * joinMass (a i) (b i) (c i) r 0 := by
-  exact StarGap.comparison A w a b c r t s L D hr ht ht' hs hd hw hw' ha hb hD hf hl
+/-- Thinning the t-product law to the r-product law bounds the cost of an
+increase in the independent parameter when pairs witness the event. -/
+theorem pairIncrease {V : Type} (U : Finset V) (P : Finset V → Prop)
+    (hp : increasing P)
+    (he : ∀ F ∈ U.powerset, ¬ P ∅ → P F → ∃ e ∈ goodPairs U P, e ⊆ F)
+    (r t : ℝ) (hr : 0 < r) (hrt : r ≤ t) (ht : t < 1) :
+    eventMass U.powerset (atom U t) P - eventMass U.powerset (atom U r) P ≤
+      2 * t * (t-r) * pairCount U P := by
+  exact @StarGap.pairIncrease V U P hp he r t hr hrt ht
 
-theorem cylinders {J : Type} (S : Finset J) (m n : J → ℕ) (r s : ℝ)
-    (hs : 0 ≤ s) (hk : ∀ j ∈ S, m j ≤ 4)
-    (hd : ∀ j ∈ S, 4 ≤ m j + n j)
-    (hp : ∀ j ∈ S, 0 ≤ cyl (m j) 0 (n j) r s) :
-    (∏ j ∈ S, cyl (m j) 0 (n j) r s) ≤ r^(∑ j ∈ S, m j) ∧
-    ((∀ j ∈ S, m j < 4) → (∏ j ∈ S, cyl (m j) 0 (n j) r s) = r^(∑ j ∈ S, m j)) := by
-  exact StarGap.cylinders S m n r s hs hk hd hp
+/-- Bound the probability cost of forcing at most two prescribed ports. -/
+theorem localRepair {V : Type} (U H : Finset V) (hH : #H ≤ 2)
+    (w : Finset V → ℝ) (r c L : ℝ) (hr : 0 < r) (hr' : r < 1)
+    (hc : 0 < c) (hl : 0 < L)
+    (hw : ∀ S ∈ U.powerset, c * L * atom U r S ≤ w S ∧ w S ≤ L * atom U r S)
+    (A Z : Finset V → Prop)
+    (ha : ∀ S ∈ U.powerset, A S → ∃ T ∈ U.powerset, Z T ∧ S ⊆ T ∧ T ⊆ S ∪ H) :
+    c * r^2 * eventMass U.powerset w A ≤ eventMass U.powerset w Z := by
+  exact @StarGap.localRepair V U H hH w r c L hr hr' hc hl hw A Z ha
 
-theorem overlap (r z : ℝ) (i j k e : ℕ) (hr : 0 < r) (hr' : r ≤ 1)
-    (hz : z ≤ r ^ k) (he : i+j ≤ k+2*e) :
-    z / (r^i * r^j) ≤ (1/(r^2))^e := by
-  exact StarGap.overlap r z i j k e hr hr' hz he
+/-- Numerical switch on six-port systems with at least three eligible squares. -/
+theorem sixSwitch (p : ℝ) (hp : 1/5 ≤ p) (hp' : p ≤ 1/2) :
+    sixBound (p-stepGap) (p+stepGap) := by
+  exact @StarGap.sixSwitch p hp hp'
 
-theorem mixture {I Ω : Type} [Fintype I] [Fintype Ω]
-    (w : Ω → ℝ) (μ : I → ℝ) (Y : I → Ω → ℝ) (K : I → I → ℝ)
-    (hμ : ∀ i, 0 ≤ μ i) (hn : ∑ i, μ i = 1)
-    (hy : ∀ i, ∑ x, w x * Y i x = 1)
-    (hk : ∀ i j, ∑ x, w x * (Y i x * Y j x) ≤ K i j) :
-    (∑ x, w x * mix μ Y x) = 1 ∧
-    (∑ x, w x * (mix μ Y x)^2) ≤ ∑ i, ∑ j, μ i * μ j * K i j := by
-  exact StarGap.mixture w μ Y K hμ hn hy hk
+/-- Explicit signed bound in dimension three, including source and exit bonds. -/
+theorem threeSigned (p : ℝ) (hp : 1/5 ≤ p) (hp' : p ≤ 1/2)
+    (Λ : Finset (Fin 3 → ℤ)) (hΛ : 0 ∉ Λ)
+    {I C : Type} [Fintype I] (P : I → Λ → Finset (Fin 3 → ℤ))
+    (extra : I → Finset C) (a : I → ℝ)
+    (hP : ∀ i, regionTrace (latticeSteps 3) Λ (P i)) (ha : ∑ i, a i = 1) :
+    (p-stepGap)^2 ≤ regionProb (latticeSteps 3) Λ (p-stepGap) *
+      energy a (p+stepGap) (contacts P extra) := by
+  exact @StarGap.threeSigned p hp hp' Λ hΛ I C _ P extra a hP ha
 
-theorem threshold {I Ω : Type} [Fintype I] [Fintype Ω]
-    (w : Ω → ℝ) (μ : I → ℝ) (Y : I → Ω → ℝ) (K : I → I → ℝ)
-    (A : Finset Ω) (C : ℝ) (P : ℕ → ℝ) (n : ℕ)
-    (hw : ∀ x, 0 ≤ w x) (hμ : ∀ i, 0 ≤ μ i) (hn : ∑ i, μ i = 1)
-    (hy : ∀ i, ∑ x, w x * Y i x = 1)
-    (hk : ∀ i j, ∑ x, w x * (Y i x * Y j x) ≤ K i j)
-    (ha : ∀ x ∉ A, ∀ i, Y i x = 0) (hc : 0 < C)
-    (hc' : ∑ i, ∑ j, μ i * μ j * K i j ≤ C)
-    (hp : ∑ x ∈ A, w x = P n) (hs : ∀ l < n, P (l+1) ≤ P l) :
-    1 ≤ C * P 0 := by
-  exact StarGap.threshold w μ Y K A C P n hw hμ hn hy hk ha hc hc' hp hs
+/-- Explicit gap given the counting lower bound and the planar upper bound. -/
+theorem threeGap (hp : 1/5 ≤ pBond (latticeSteps 3)) (hp' : pBond (latticeSteps 3) ≤ 1/2) :
+    pBond (latticeSteps 3) + 1/1000000 ≤ pEIT (latticeSteps 3) := by
+  exact @StarGap.threeGap hp hp'
 
 /-- Probability of opening a prescribed subset under the independent law. -/
 theorem atomCylinder {V : Type} (U e : Finset V) (t : ℝ) (he : e ⊆ U) :
@@ -155,36 +160,6 @@ theorem cayleyTailGap {G : Type} [AddCommGroup G] (N : Finset G)
         (a : I → ℝ), (∀ i, regionTrace N Λ (P i)) → (∀ i, 0 ≤ a i) → ∑ i, a i = 1 →
         ¬ tailControl a (contacts P extra) θ K := by
   exact @StarGap.cayleyTailGap G _ N hN hsym p hp hp' hsub
-
-/-- Thin a crossing to a trace of pairs without adding an incidence. -/
-theorem thinTrace {B V : Type} [Fintype B] (U X : B → Finset V) (A Z : V → Prop)
-    (h : crosses A Z X) (hx : ∀ b, X b ⊆ U b) :
-    ∃ P, trace U A Z P ∧ ∀ b, P b ⊆ X b := by
-  exact @StarGap.thinTrace B V _ U X A Z h hx
-
-/-- A path of infinite range from the root crosses every finite interior. -/
-theorem pathCrosses {G : Type} [AddCommGroup G] (N Λ : Finset G)
-    (hsym : ∀ d ∈ N, -d ∈ N)
-    (C : G → Prop) (hc : C 0) (hflip : ∀ u, ∀ d ∈ N, C (u+d) ↔ ¬ C u)
-    (x : ℕ → G) (hx : escapes N x) :
-    crosses (· ∈ N) (· ∈ (exits N Λ).image Prod.fst) (observed N Λ C x) := by
-  exact @StarGap.pathCrosses G _ N Λ hsym C hc hflip x hx
-
-/-- The critical bond probability is strictly below every attainable intersection
-rate, with a uniform gap. The coloring identifies the root component of the cover. -/
-theorem criticalGap {G : Type} [AddCommGroup G] (N : Finset G)
-    (hN : 4 ≤ #N) (hsym : ∀ d ∈ N, -d ∈ N)
-    (C : G → Prop) (hc : C 0) (hflip : ∀ u, ∀ d ∈ N, C (u+d) ↔ ¬ C u)
-    (hp : 0 < pBond N) (hp' : pBond N < 1) :
-    pBond N < pEIT N := by
-  exact @StarGap.criticalGap G _ N hN hsym C hc hflip hp hp'
-
-/-- Strict separation on the nearest-neighbor integer lattice, given
-nontriviality of its bond threshold. -/
-theorem latticeGap (d : ℕ) (hd : 2 ≤ d)
-    (hp : 0 < pBond (latticeSteps d)) (hp' : pBond (latticeSteps d) < 1) :
-    pBond (latticeSteps d) < pEIT (latticeSteps d) := by
-  exact @StarGap.latticeGap d hd hp hp'
 
 /-- Upper bound after summing the squares over all connecting pairs. -/
 theorem starLoss {V : Type} (U : Finset V) (t : ℝ) (h : Finset V → ℝ)
@@ -322,5 +297,70 @@ theorem cycleVariation {E Ω : Type} (C : Finset E) (S : Finset Ω) (w : Ω → 
       (∀ A : Ω → Prop, (∀ T ∈ C.powerset, ∀ x ∈ S, Q T x → ¬ A x) →
         eventMass S W A = eventMass S w A) := by
   exact @StarGap.cycleVariation E Ω C S w Q hC hw hn hq
+
+theorem atoms (a b d : ℕ) (r s h : ℝ) (ha : a+b ≤ d)
+    (hh : 0 < h) (hr : h ≤ r) (hr' : h ≤ 1-r) (hs : 0 ≤ s) (hs' : s ≤ h^d / 2) :
+    h^d / 2 ≤ weight a b r s := by
+  exact StarGap.atoms a b d r s h ha hh hr hr' hs hs'
+
+theorem cylinder (a b n : ℕ) (r s : ℝ) :
+    cyl a b n r s = r^a * (1-r)^b - if n = 0 then s * (-1)^a else 0 := by
+  exact StarGap.cylinder a b n r s
+
+theorem ports (a b c : ℕ) (r s : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    joinMass a b c r s = (1-(1-r)^a) * (1-(1-r)^b) - if c = 0 then s else 0 := by
+  exact StarGap.ports a b c r s ha hb
+
+theorem localBound (a b c : ℕ) (r t s : ℝ) (ha : 0 < a) (hb : 0 < b)
+    (hr : 0 ≤ r) (ht : r ≤ t) (ht' : t ≤ 1) :
+    joinMass a b c t s - joinMass a b c r 0 ≤
+      ((a:ℝ)+b) * (t-r) - if c = 0 then s else 0 := by
+  exact StarGap.localBound a b c r t s ha hb hr ht ht'
+
+theorem comparison {I : Type} (A : Finset I) (w : I → ℝ) (a b c : I → ℕ)
+    (r t s L D : ℝ) (hr : 0 ≤ r) (ht : r ≤ t) (ht' : t ≤ 1)
+    (hs : 0 ≤ s) (hd : 0 ≤ D)
+    (hw : ∀ i ∈ A, 0 ≤ w i) (hw' : ∑ i ∈ A, w i ≤ 1)
+    (ha : ∀ i ∈ A, 0 < a i) (hb : ∀ i ∈ A, 0 < b i)
+    (hD : ∀ i ∈ A, (a i : ℝ)+b i ≤ D)
+    (hf : A.Nonempty → ∃ i ∈ A, c i = 0 ∧ L ≤ w i)
+    (hl : D * (t-r) ≤ L * s) :
+    ∑ i ∈ A, w i * joinMass (a i) (b i) (c i) t s ≤
+      ∑ i ∈ A, w i * joinMass (a i) (b i) (c i) r 0 := by
+  exact StarGap.comparison A w a b c r t s L D hr ht ht' hs hd hw hw' ha hb hD hf hl
+
+theorem cylinders {J : Type} (S : Finset J) (m n : J → ℕ) (r s : ℝ)
+    (hs : 0 ≤ s) (hk : ∀ j ∈ S, m j ≤ 4)
+    (hd : ∀ j ∈ S, 4 ≤ m j + n j)
+    (hp : ∀ j ∈ S, 0 ≤ cyl (m j) 0 (n j) r s) :
+    (∏ j ∈ S, cyl (m j) 0 (n j) r s) ≤ r^(∑ j ∈ S, m j) ∧
+    ((∀ j ∈ S, m j < 4) → (∏ j ∈ S, cyl (m j) 0 (n j) r s) = r^(∑ j ∈ S, m j)) := by
+  exact StarGap.cylinders S m n r s hs hk hd hp
+
+theorem overlap (r z : ℝ) (i j k e : ℕ) (hr : 0 < r) (hr' : r ≤ 1)
+    (hz : z ≤ r ^ k) (he : i+j ≤ k+2*e) :
+    z / (r^i * r^j) ≤ (1/(r^2))^e := by
+  exact StarGap.overlap r z i j k e hr hr' hz he
+
+theorem mixture {I Ω : Type} [Fintype I] [Fintype Ω]
+    (w : Ω → ℝ) (μ : I → ℝ) (Y : I → Ω → ℝ) (K : I → I → ℝ)
+    (hμ : ∀ i, 0 ≤ μ i) (hn : ∑ i, μ i = 1)
+    (hy : ∀ i, ∑ x, w x * Y i x = 1)
+    (hk : ∀ i j, ∑ x, w x * (Y i x * Y j x) ≤ K i j) :
+    (∑ x, w x * mix μ Y x) = 1 ∧
+    (∑ x, w x * (mix μ Y x)^2) ≤ ∑ i, ∑ j, μ i * μ j * K i j := by
+  exact StarGap.mixture w μ Y K hμ hn hy hk
+
+theorem threshold {I Ω : Type} [Fintype I] [Fintype Ω]
+    (w : Ω → ℝ) (μ : I → ℝ) (Y : I → Ω → ℝ) (K : I → I → ℝ)
+    (A : Finset Ω) (C : ℝ) (P : ℕ → ℝ) (n : ℕ)
+    (hw : ∀ x, 0 ≤ w x) (hμ : ∀ i, 0 ≤ μ i) (hn : ∑ i, μ i = 1)
+    (hy : ∀ i, ∑ x, w x * Y i x = 1)
+    (hk : ∀ i j, ∑ x, w x * (Y i x * Y j x) ≤ K i j)
+    (ha : ∀ x ∉ A, ∀ i, Y i x = 0) (hc : 0 < C)
+    (hc' : ∑ i, ∑ j, μ i * μ j * K i j ≤ C)
+    (hp : ∑ x ∈ A, w x = P n) (hs : ∀ l < n, P (l+1) ≤ P l) :
+    1 ≤ C * P 0 := by
+  exact StarGap.threshold w μ Y K A C P n hw hμ hn hy hk ha hc hc' hp hs
 
 end StarGapChallenge

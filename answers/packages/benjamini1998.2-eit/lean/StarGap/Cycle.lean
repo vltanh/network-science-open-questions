@@ -1,6 +1,6 @@
 module
 
-public import StarGap.CycleDefs
+public import StarGap.Defs
 public import StarGap.Signed
 
 @[expose] public section

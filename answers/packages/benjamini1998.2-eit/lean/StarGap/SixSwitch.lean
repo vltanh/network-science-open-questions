@@ -99,7 +99,7 @@ theorem sixGlobal [Fintype B] (hr : 1/5-stepGap ≤ r) (hrt : t-r = 2*stepGap)
   rw [← he]
   exact bound univ
 
-/-- Numerical switch on six-port systems with at least three eligible squares. -/
+/-- Numerical switch on six-port systems with at least three eligible squares. See `sec:three`. -/
 theorem sixSwitch (p : ℝ) (hp : 1/5 ≤ p) (hp' : p ≤ 1/2) :
     sixBound (p-stepGap) (p+stepGap) := by
   intro V B I C _ _ U A Z hu hs P extra a hP ha

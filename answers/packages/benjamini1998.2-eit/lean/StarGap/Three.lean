@@ -33,7 +33,7 @@ theorem region_candidates {G : Type} [AddCommGroup G] (N Λ : Finset G)
   exact eligible_iff.mpr (square_candidate N Λ hsym x a b c ha (mem_sdiff.mp hc).1
     (mem_sdiff.mp hc).2)
 
-/-- Explicit signed bound in dimension three, including source and exit bonds. -/
+/-- Explicit signed bound in dimension three, including source and exit bonds. See `prop:three`. -/
 theorem threeSigned (p : ℝ) (hp : 1/5 ≤ p) (hp' : p ≤ 1/2)
     (Λ : Finset (Fin 3 → ℤ)) (_hΛ : 0 ∉ Λ)
     {I C : Type} [Fintype I] (P : I → Λ → Finset (Fin 3 → ℤ))
@@ -49,7 +49,7 @@ theorem threeSigned (p : ℝ) (hp : 1/5 ≤ p) (hp' : p ≤ 1/2)
   exact endpoint_estimate _ _ _ _ hr hr'
     (sixSwitch p hp hp' _ _ _ hdeg he P extra a hP ha)
 
-/-- Explicit gap given the counting lower bound and the planar upper bound. -/
+/-- Explicit gap given the counting lower bound and the planar upper bound. See `prop:three`. -/
 theorem threeGap (hp : 1/5 ≤ pBond (latticeSteps 3)) (hp' : pBond (latticeSteps 3) ≤ 1/2) :
     pBond (latticeSteps 3) + 1/1000000 ≤ pEIT (latticeSteps 3) := by
   let N := latticeSteps 3

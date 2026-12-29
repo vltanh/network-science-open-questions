@@ -1,6 +1,6 @@
 module
 
-public import StarGap.IncidenceDefs
+public import StarGap.Defs
 
 @[expose] public section
 open Finset

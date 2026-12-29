@@ -1,6 +1,5 @@
 module
 
-public import StarGap.QuantDefs
 public import StarGap.Product
 
 @[expose] public section
