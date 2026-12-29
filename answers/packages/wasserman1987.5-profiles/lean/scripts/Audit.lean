@@ -18,16 +18,16 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("lem:kl", ``DyadProfile.divergence),
-   ("thm:pool", ``DyadProfile.pooling),
-   ("thm:optimal", ``DyadProfile.optimal),
-   ("lem:triangle", ``DyadProfile.triangle),
-   ("lem:separated", ``DyadProfile.separated),
-   ("thm:minority", ``DyadProfile.minority),
-   ("thm:collision", ``DyadProfile.collision),
-   ("lem:affinity", ``DyadProfile.affinity),
-   ("thm:test", ``DyadProfile.competition),
-   ("thm:family", ``DyadProfile.family)]
+  [("Lemma 1", ``DyadProfile.divergence),
+   ("Theorem 2", ``DyadProfile.pooling),
+   ("Theorem 3", ``DyadProfile.optimal),
+   ("Lemma 4", ``DyadProfile.triangle),
+   ("Lemma 5", ``DyadProfile.separated),
+   ("Theorem 6", ``DyadProfile.minority),
+   ("Theorem 7", ``DyadProfile.collision),
+   ("Lemma 8", ``DyadProfile.affinity),
+   ("Theorem 9", ``DyadProfile.competition),
+   ("Theorem 10", ``DyadProfile.family)]
 
 meta def solutionResults : List Name :=
   [``DyadProfileChallenge.divergence,
