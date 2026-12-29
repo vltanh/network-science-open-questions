@@ -1,6 +1,7 @@
 module
 
 public import LateClique.HistoryDefs
+public import LateClique.ScheduleTests
 
 @[expose] public section
 open Finset
@@ -20,7 +21,8 @@ theorem scheduleLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (h
     (∀ σ, 0 < scheduleProb E σ ↔ admissible E (firstRank σ) σ) ∧
     ∀ j : ℕ, HasSum (fun σ => if firstRank σ ≤ j then scheduleProb E σ else 0)
       (scaled E j / normalizer E) := by
-  sorry
+  exact ⟨normalizer_pos hk hd he,normalizer_limit hk hd he,schedule_total hk hd he,
+    scheduleProb_nonneg hk hd he,scheduleProb_pos hk hd he,schedule_cdf hk (by omega) he⟩
 
 /-- The first insertion rank has a reciprocal tail with an explicit positive constant. -/
 theorem rankTail {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
