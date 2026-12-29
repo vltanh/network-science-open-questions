@@ -19,9 +19,9 @@ namespace BondClusters
 
 variable {E A D V : Type}
 
-def tie (e : V × V) := Relation.EqvGen.setoid (fun x y => x = e.1 ∧ y = e.2)
+@[instance_reducible] def tie (e : V × V) := Relation.EqvGen.setoid (fun x y => x = e.1 ∧ y = e.2)
 
-def clusters (e : E → V × V) (w : E → Bool) :=
+@[instance_reducible] def clusters (e : E → V × V) (w : E → Bool) :=
   Relation.EqvGen.setoid (fun x y => ∃ i, w i = true ∧ x = (e i).1 ∧ y = (e i).2)
 
 def cross [Fintype E] (e : E → V × V) (a : Setoid V) :=

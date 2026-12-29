@@ -6,6 +6,7 @@ module
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all BondClusters.Defs
+import all BondClusters.Graph
 import all BondClusters.Inversion
 import all BondClusters.RangeTwo
 import all BondClusters.Ring
@@ -29,7 +30,10 @@ meta def paperResults : List (String × Name) :=
    ("lem:equal", ``BondClusters.exactCut),
    ("thm:wrap", ``BondClusters.wrap),
    ("lem:det", ``BondClusters.cramer),
-   ("lem:pair", ``BondClusters.pairCoeff)]
+   ("lem:pair", ``BondClusters.pairCoeff),
+   ("lem:tie", ``BondClusters.tie_le),
+   ("lem:components", ``BondClusters.generated),
+   ("thm:graph", ``BondClusters.graph)]
 
 meta def solutionResults : List Name :=
   [``BondClustersChallenge.normalized,
@@ -42,7 +46,10 @@ meta def solutionResults : List Name :=
    ``BondClustersChallenge.exactCut,
    ``BondClustersChallenge.wrap,
    ``BondClustersChallenge.cramer,
-   ``BondClustersChallenge.pairCoeff]
+   ``BondClustersChallenge.pairCoeff,
+   ``BondClustersChallenge.tie_le,
+   ``BondClustersChallenge.generated,
+   ``BondClustersChallenge.graph]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -1,6 +1,6 @@
 module
 
-public import BondClusters.RangeTwo
+public import BondClusters.Graph
 
 public section
 open Finset
@@ -64,5 +64,20 @@ theorem cramer (p z : ℝ) :
 theorem pairCoeff (p : ℝ) :
     (1-p)^4 * ((-2*p+p^3) - (-4*p+4*p^2-p^3)) = 2*p*(1-p)^6 := by
   exact BondClusters.pairCoeff p
+
+theorem tie_le {V : Type} (e : V × V) (a : Setoid V) :
+    tie e ≤ a ↔ a e.1 e.2 := by
+  exact BondClusters.tie_le e a
+
+theorem generated {V E : Type} [Fintype E] (e : E → V × V) (w : E → Bool) :
+    joined (fun i => tie (e i)) w = clusters e w := by
+  exact BondClusters.generated e w
+
+theorem graph {E V : Type} [Fintype E] [Fintype V] [Fintype (Setoid V)]
+    [LocallyFiniteOrder (Setoid V)] (p : ℝ) (e : E → V × V) (r : V) (n : ℕ) :
+    (∑ w, if sizeAt r (clusters e w) = n then mass p w else 0) =
+      ∑ a : Setoid V, if sizeAt r a = n then
+        ∑ b ∈ Icc ⊥ a, IncidenceAlgebra.mu ℝ b a * (1-p)^cross e b else 0 := by
+  exact BondClusters.graph p e r n
 
 end BondClustersChallenge
