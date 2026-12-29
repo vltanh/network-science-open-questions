@@ -17,6 +17,7 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Positivity
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 @[expose] public section
 open Finset
@@ -82,6 +83,18 @@ theorem chord {n : ℕ} {c : ℝ} {w : Vec} (hw : Ground n c w)
 theorem aggregate {I : Type} [Fintype I] (n : I → ℕ) (x y w : I → Vec)
     {c : ℝ} (hc : 0 ≤ c) (hc' : c < 2) (hw : ∀ i, Ground (n i) c (w i))
     (h : ∀ i j, j ≤ n i → x i j = bd (n i) (y i) j) :
+    (2-c) * (∑ i, mass2 (n i+1) (x i)) ≤ ∑ i, mass2 (n i) (jump (x i)) ∧
+    (∑ i, mass2 (n i) (jump (x i))) ≤ (2+c) * (∑ i, mass2 (n i+1) (x i)) := by sorry
+
+theorem sine {m n : ℕ} (hm : 2 ≤ m) (hn : n+1 ≤ m) :
+    Ground n (2 * Real.cos (Real.pi / m))
+      (fun i => Real.sin (((i : ℝ)+1) * (Real.pi / m))) := by sorry
+
+theorem optimal {I : Type} [Fintype I] {m : ℕ} (hm : 2 ≤ m)
+    (n : I → ℕ) (x : I → Vec) (hn : ∀ i, n i+1 ≤ m)
+    (hz : ∀ i, ∑ j ∈ range (n i+1), x i j = 0) :
+    let c := 2 * Real.cos (Real.pi / m)
+    0 ≤ c ∧ c < 2 ∧
     (2-c) * (∑ i, mass2 (n i+1) (x i)) ≤ ∑ i, mass2 (n i) (jump (x i)) ∧
     (∑ i, mass2 (n i) (jump (x i))) ≤ (2+c) * (∑ i, mass2 (n i+1) (x i)) := by sorry
 
