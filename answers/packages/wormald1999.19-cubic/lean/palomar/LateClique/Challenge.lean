@@ -414,6 +414,111 @@ def outsideShape (n d : ℕ) (F : EdgeSet k) :=
 end LateClique
 -- END OUTSIDE MASS DEFINITIONS
 
+-- BEGIN HISTORY DEFINITIONS
+namespace LateClique
+
+open Sum
+
+variable {V : Type} {k m : ℕ}
+
+/-- The accepted edges, as unordered pairs in chronological order. -/
+abbrev EdgeHistory (V : Type) := List (Finset V)
+
+/-- Each internal edge carries the number of exterior edges still to come. -/
+abbrev Schedule (k : ℕ) := List (ℕ × Finset (Fin k))
+
+/-- Expectation of a test of the final graph and its accepted edge history.
+A step after stopping leaves no entry in the history. -/
+def history [Fintype V] (d : ℕ) :
+    ℕ → Graph V → (Graph V → EdgeHistory V → ℝ) → ℝ
+  | 0, G, f => f G []
+  | t+1, G, f =>
+    if (options d univ G).Nonempty then
+      (∑ p ∈ options d univ G, history d t (link G p.1 p.2)
+        (fun H w => f H ({p.1, p.2} :: w))) / #(options d univ G)
+    else history d t G f
+
+def historyMean [Fintype V] (d : ℕ) (f : Graph V → EdgeHistory V → ℝ) :=
+  history d (d * Fintype.card V / 2) emptyGraph f
+
+/-- Split a history along a prescribed cut. Only used on histories with no crossing. -/
+def readHistory : EdgeHistory (Fin k ⊕ Fin m) → Schedule k × EdgeHistory (Fin m)
+  | [] => ([], [])
+  | a :: w =>
+    let z := readHistory w
+    let b := univ.filter fun v => inr v ∈ a
+    if b = ∅ then ((z.2.length, univ.filter fun x => inl x ∈ a) :: z.1, z.2)
+    else (z.1, b :: z.2)
+
+/-- Insert the internal edges according to their ranks, preserving ties in list order.
+An oversized rank places the edge before the first exterior edge. -/
+def insertSchedule : Schedule k → EdgeHistory (Fin m) → EdgeHistory (Fin k ⊕ Fin m)
+  | [], w => w.map (fun a => a.image inr)
+  | (j,a) :: σ, w =>
+    ((w.take (w.length-j)).map fun b => b.image inr) ++
+      a.image inl :: insertSchedule σ (w.drop (w.length-j))
+
+def firstRank : Schedule k → ℕ
+  | [] => 0
+  | (j,_) :: _ => j
+
+/-- Every edge of U occurs once, in nonincreasing rank order, with largest rank at most j. -/
+def admissible (U : EdgeSet k) (j : ℕ) : Schedule k → Prop
+  | [] => U = ∅
+  | (r,a) :: σ => r ≤ j ∧ ∃ p ∈ U, a = {p.1, p.2} ∧ admissible (U.erase p) r σ
+
+/-- The terminal recurrence with a test on the successful schedule. -/
+def scheduleMean (E U : EdgeSet k) (j : ℕ) (f : Schedule k → ℝ) : ℝ :=
+  if _h : U.Nonempty then
+    ((if _ : j = 0 then 0 else outsidePairs j * scheduleMean E U (j-1) f) +
+      ∑ p ∈ U.attach, scheduleMean E (U.erase p.1) j
+        (fun σ => f ((j,{p.1.1, p.1.2}) :: σ))) / pairCount E U j
+  else f []
+termination_by #U+j
+decreasing_by
+  · omega
+  · rw [card_erase_of_mem p.2]
+    have := card_pos.mpr _h
+    omega
+
+def normalizer (E : EdgeSet k) : ℝ := ⨆ j, scaled E j
+
+/-- Probability of a specified schedule under the limiting law. -/
+def scheduleProb (E : EdgeSet k) (σ : Schedule k) : ℝ :=
+  rising 0 (firstRank σ) k *
+    scheduleMean E E (firstRank σ) (fun τ => if τ = σ then 1 else 0) / normalizer E
+
+def markedMean (d : ℕ) (E : EdgeSet k) (g : Schedule k → EdgeHistory (Fin m) → ℝ) : ℝ :=
+  historyMean d fun G w =>
+    indicator (realizes d E) G * g (readHistory w).1 (readHistory w).2
+
+def independentMean (d : ℕ) (E : EdgeSet k)
+    (g : Schedule k → EdgeHistory (Fin m) → ℝ) : ℝ :=
+  historyMean d fun _ w => ∑' σ, scheduleProb E σ * g σ w
+
+/-- Label the internal vertices by S and the exterior vertices by its complement. -/
+def siteLabels (k m : ℕ) (S : Finset (Fin (m+k))) (hs : #S = k) :
+    Fin k ⊕ Fin m ≃ Fin (m+k) :=
+  let e : Fin k ≃ ↥S := Fintype.equivOfCardEq (by simp [hs])
+  let f : Fin m ≃ {v : Fin (m+k) // v ∉ S} :=
+    Fintype.equivOfCardEq (by
+      rw [Fintype.card_fin,Fintype.card_subtype_compl,Fintype.card_coe,hs,Fintype.card_fin]
+      omega)
+  (e.sumCongr f).trans (Equiv.sumCompl (fun v => v ∈ S))
+
+def uniformSites (k m : ℕ) (f : EdgeHistory (Fin (m+k)) → ℝ)
+    (σ : Schedule k) (w : EdgeHistory (Fin m)) : ℝ :=
+  (∑ S ∈ (univ : Finset (Fin (m+k))).powersetCard k,
+    if h : #S = k then f ((insertSchedule σ w).map fun a => a.image (siteLabels k m S h))
+    else 0) / (m+k).choose k
+
+def disconnectedHistory (n d : ℕ) (f : EdgeHistory (Fin n) → ℝ) : ℝ :=
+  (historyMean d fun G w => indicator (fun H => regular d H ∧ disconnected H) G * f w)
+    / joint n d
+
+end LateClique
+-- END HISTORY DEFINITIONS
+
 open LateClique
 open scoped Classical
 
@@ -641,5 +746,54 @@ theorem conditionedOutside (d k : ℕ) (hd : 3 ≤ d) (hk : 1 ≤ k)
           Filter.atTop (nhds (L F)) ∧
         Filter.Tendsto (fun n => outsideShape n d F / outsideTail n d k)
           (evenOrders d) (nhds (L F / ∑ H ∈ shapes d k, L H)) := by sorry
+
+open Filter Topology in
+theorem cubicConstant :
+    ∃ L : ℝ, Tendsto (fun j : ℕ => (j:ℝ)^4 * tailProb (fullSet 4) (fullSet 4) j)
+      atTop (𝓝 L) ∧
+      74310320052973 / 10^12 < regularConstant 3 L ∧ regularConstant 3 L < 74310320052978 / 10^12 ∧
+      Tendsto (fun n => conditional n 3 * (Real.log n)^8) (evenOrders 3)
+        (𝓝 (regularConstant 3 L)) := by sorry
+
+theorem scheduleLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    0 < normalizer E ∧
+    Filter.Tendsto (scaled E) Filter.atTop (nhds (normalizer E)) ∧
+    HasSum (scheduleProb E) 1 ∧
+    (∀ σ, 0 ≤ scheduleProb E σ) ∧
+    (∀ σ, 0 < scheduleProb E σ ↔ admissible E (firstRank σ) σ) ∧
+    ∀ j : ℕ, HasSum (fun σ => if firstRank σ ≤ j then scheduleProb E σ else 0)
+      (scaled E j / normalizer E) := by sorry
+
+theorem rankTail {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    ∃ S : ℝ, 0 < S ∧
+      Filter.Tendsto (fun j : ℕ => rising 0 j k * ∑ p ∈ E, tailProb E (E.erase p) j)
+        Filter.atTop (nhds S) ∧
+      Filter.Tendsto (fun j : ℕ => (j:ℝ) * (1 - scaled E j / normalizer E))
+        Filter.atTop (nhds (S / (2 * normalizer E))) ∧
+      Filter.Tendsto (fun r : ℕ => ∑ j ∈ range r, (1 - scaled E j / normalizer E))
+        Filter.atTop Filter.atTop := by sorry
+
+theorem historyLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    (∀ᶠ m in evenOrders d, 0 < process (V := Fin k ⊕ Fin m) d (realizes d E)) ∧
+    ∀ g : ∀ m, Schedule k → EdgeHistory (Fin m) → ℝ,
+      (∀ m σ w, 0 ≤ g m σ w ∧ g m σ w ≤ 1) →
+      Filter.Tendsto (fun m : ℕ => markedMean d E (g m) /
+        process (V := Fin k ⊕ Fin m) d (realizes d E) - independentMean d E (g m))
+        (evenOrders d) (nhds 0) := by sorry
+
+theorem meanRank {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
+    Filter.Tendsto (fun m : ℕ =>
+      markedMean (m:=m) d E (fun σ _ => firstRank σ) /
+        process (V := Fin k ⊕ Fin m) d (realizes d E))
+      (evenOrders d) Filter.atTop := by sorry
+
+theorem disconnectedHistoryLaw (d : ℕ) (hd : 3 ≤ d) :
+    (∀ᶠ m in evenOrders d, 0 < joint (m+(d+1)) d) ∧
+    ∀ f : ∀ m, EdgeHistory (Fin (m+(d+1))) → ℝ,
+      (∀ m w, 0 ≤ f m w ∧ f m w ≤ 1) →
+      Filter.Tendsto (fun m : ℕ =>
+        disconnectedHistory (m+(d+1)) d (f m) -
+          independentMean d (fullSet (d+1)) (uniformSites (d+1) m (f m)))
+        (evenOrders d) (nhds 0) := by sorry
 
 end LateCliqueChallenge
