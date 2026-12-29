@@ -451,6 +451,72 @@ def smoothCorrection (m ℓ D k r h : ℕ) (ρ c u E : ℝ) : ℝ :=
     u*(c^2*((ℓ:ℝ)^3/m)*(1-1/(m:ℝ)^2)/24 + 32*((ℓ:ℝ)^2/m)*pairBudget m ℓ) +
     (1-u)*(Real.log (4*((m:ℝ)+1)) + E) - Real.log (1-exceptional m D h)
 
+/-- The fraction of forbidden pairs along a fixed order. -/
+def level {V : Type} {m : ℕ} (Δ : Finset V → ℝ) (π : Fin m ≃ V) (t : ℕ) : ℝ :=
+  fraction Δ (sites (block m) π t)
+
+/-- The logarithmic gain at one time. -/
+def stepLog {V : Type} {m : ℕ} (Δ : Finset V → ℝ) (π : Fin m ≃ V) (t : ℕ) : ℝ :=
+  -Real.log (1-level Δ π t)
+
+/-- Every step with more than q edges left has logarithmic gain at most L. -/
+def moderate {V : Type} {m : ℕ} (Δ : Finset V → ℝ) (q : ℕ) (L : ℝ) (π : Fin m ≃ V) : Prop :=
+  ∀ t ∈ Ioc q m, stepLog Δ π t ≤ L
+
+/-- Truncated weight of the steps preceding a prescribed terminal set. -/
+def exteriorWeight {V : Type} {m : ℕ} (Δ : Finset V → ℝ) (q : ℕ) (L : ℝ) (π : Fin m ≃ V) : ℝ :=
+  if moderate Δ q L π then Real.exp (∑ t ∈ Ioc q m, stepLog Δ π t) else 0
+
+/-- Terminal comparisons on subsets of the site space. -/
+structure terminalModel {V : Type} [Fintype V] (D : ℕ) (H : V → Finset V)
+    (Δ : Finset V → ℝ) (charge : Finset V → V → ℝ) : Prop where
+  model : interactionModel D H Δ charge
+  eligible : ∀ S, (S.card:ℝ) ≤ S.card*(2*(S.card:ℝ)-1)-Δ S
+  inside : ∀ S T I, I ⊆ S → S \ I ⊆ T → Δ S - Δ T ≤ I.card*(2*(I.card:ℝ)-1) +
+    4*(∑ e ∈ I, ((H e ∩ T).card:ℝ)) + ∑ i ∈ T \ S, charge S i
+
+/-- Uniform bound for the chance that the forbidden fraction exceeds α at time t. -/
+def levelCost (m D t : ℕ) (α : ℝ) : ℝ :=
+  t * (2:ℝ)^t * (m * pinFactor 200 m) *
+    (D * pinFactor 200 m)^⌈α*((t:ℝ)-1)⌉₊
+
+/-- Moment cost of the number of times with high forbidden fraction. -/
+def visitCost (m D : ℕ) (L α : ℝ) : ℝ :=
+  1 + ∑ t ∈ Ioc 1 m, Real.exp (2*L*t)*levelCost m D t α
+
+/-- Weight of all orders without an almost blocked step after rank j. -/
+def shortCost (m D k j : ℕ) (L α : ℝ) : ℝ :=
+  Real.exp (L*k) * Real.sqrt (visitCost m D L α) *
+    (1 + ∑ t ∈ Ioc 1 j, (2*(t:ℝ))^t * Real.sqrt (levelCost m D t (1/2)))
+
+/-- The singular product coming from the pairs inside the forced set. -/
+def innerProduct (m q : ℕ) : ℝ :=
+  ∏ t ∈ Ioc q m, (1-((q:ℝ)/t)^2)⁻¹
+
+/-- The numerical conditions for displacing terminal edges. -/
+structure moveRegime (m D k q : ℕ) (L α γ δ τ : ℝ) : Prop where
+  start : 0 < q
+  stop : q ≤ m
+  tail : sparse m k D
+  large : 1 ≤ L
+  alpha : α ∈ Set.Ioc (0:ℝ) (1/2)
+  gamma : γ ∈ Set.Ioc (0:ℝ) 1
+  cheap : 0 < δ
+  loss : τ ∈ Set.Ico (0:ℝ) 1
+  choice : 2*q*δ + 2*D*harmonicTail m k ≤ m*τ*δ
+
+/-- Cost of applying the logarithm to a perturbed product of two probabilities. -/
+def secantCost (L γ : ℝ) : ℝ := 8*(1+L)/γ
+
+/-- Uniform bound for the exterior weight of a single assignment, relative to
+the smooth partition. -/
+def moveCost (m D k q : ℕ) (L α γ δ τ : ℝ) : ℝ :=
+  let g := secantCost L γ
+  innerProduct m q * visitCost m D L α *
+    Real.exp (L*(k+γ*q)+g*q*(α+δ)+
+      8*g*Real.exp (8*g)*pinFactor 200 m*D*harmonicTail m k*q) /
+    (m*(1-τ))^q
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -844,5 +910,35 @@ theorem trimmedLower {Ω : Type} [Fintype Ω] [Nonempty Ω] {m k : ℕ} (hk : k 
     (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) - 4*k ≤
       Real.log ((∑ π, Real.exp (∑ t ∈ Ioc k m, gain (v t π))) /
         Fintype.card Ω) := by sorry
+
+theorem levelTail {V : Type} [Fintype V] {m D t : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ}
+    {F : (Fin m ≃ V) → ℝ} (hd : interactionModel D H Δ charge) (hp : pinned F)
+    (ht : t ∈ Ioc 0 m) {α : ℝ} (ha : 0 < α) :
+    mean F 1 (fun π => if α < level Δ π t then 1 else 0) ≤ levelCost m D t α := by sorry
+
+theorem shortOrders {V : Type} [Fintype V] {m D k j : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ}
+    (hd : terminalModel D H Δ charge) (hp : sparse m k D) (hm : 0 < m) (hj : j ≤ m)
+    {L α : ℝ} (hL : 1 ≤ L) (ha : α ∈ Set.Ioc (0:ℝ) (1/2)) :
+    (∑ π : Fin m ≃ V, if moderate Δ j L π then
+        Real.exp (∑ t ∈ Ioc 0 m, stepLog Δ π t) else 0) ≤
+      partition (orderGain m k (block m) Δ) 1 * shortCost m D k j L α := by sorry
+
+theorem exteriorAssignment {V : Type} [Fintype V] {m D k q : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ}
+    {L α γ δ τ : ℝ} (hd : terminalModel D H Δ charge) (hs : moveRegime m D k q L α γ δ τ)
+    (a : Fin m → V) :
+    (∑ π ∈ assigned (fun σ : Fin m ≃ V => σ) (block m q) a, exteriorWeight Δ q L π) ≤
+      partition (orderGain m k (block m) Δ) 1 * moveCost m D k q L α γ δ τ := by sorry
+
+theorem exteriorFiber {V : Type} [Fintype V] {m D k q : ℕ} [Nonempty (Fin m ≃ V)]
+    {H : V → Finset V} {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ}
+    {L α γ δ τ : ℝ} (hd : terminalModel D H Δ charge) (hs : moveRegime m D k q L α γ δ τ)
+    (I : Finset V) (hi : I.card = q) :
+    (∑ π ∈ univ.filter (fun π : Fin m ≃ V => sites (block m) π q = I),
+        exteriorWeight Δ q L π) ≤
+      q.factorial * (partition (orderGain m k (block m) Δ) 1 *
+        moveCost m D k q L α γ δ τ) := by sorry
 
 end RankTiltChallenge
