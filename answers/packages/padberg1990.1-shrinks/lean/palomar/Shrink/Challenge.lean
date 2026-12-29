@@ -43,7 +43,7 @@ open scoped Classical
 
 namespace ShrinkChallenge
 
-theorem witness (a b c x y : ℝ) :
+theorem witness (a b c x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
     triangle a b c x y ↔ a ≤ c ∨ b ≤ c ∨ (a - x ≤ c ∧ b - y ≤ c) := by sorry
 
 theorem shortfall (I : Type) (S : Finset I) (x y : I → ℝ) (c : ℝ) :
@@ -80,7 +80,8 @@ theorem permanent (I : Type) (B : Finset I) (d h k : I → ℝ) (e c : ℝ)
     (hh : ∀ i ∈ B, h i ≤ k i) (hp : gap B d h e ≤ c) : gap B d k e ≤ c := by sorry
 
 theorem outside (a b c x y z w : ℝ)
-    (ha : c+x < a) (hb : c+y < b) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    (ha : c+x < a) (hb : c+y < b) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hz : 0 ≤ z) (hw : 0 ≤ w) :
     ¬triangle a b c x y ∧ (triangle a b c z w ↔ a-z ≤ c ∧ b-w ≤ c) := by sorry
 
 theorem congestion (I : Type) [Fintype I] (f : I → I → ℝ) (r : I → I → I → ℝ)
