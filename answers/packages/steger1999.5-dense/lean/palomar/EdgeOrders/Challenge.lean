@@ -364,6 +364,17 @@ def constantRate (n d m q k : ℕ) : ℝ :=
   cliqueRate m q - cliqueLoss n d m q - coarseLoss m q (q*(k:ℝ)^2) -
     ((k:ℝ)+(k:ℝ)^2) - 2*d*Real.log (k.factorial:ℝ)
 
+/-- Moment bounds in the window for residual degrees around θ. -/
+def profileEnergy (d : ℕ) (θ z : ℝ) (j : V → ℕ) : ℝ :=
+  ((∑ v, (j v:ℝ)) - d*θ)^2 + (moment j 2-d*z)^2 + moment j 3
+
+/-- Logarithmic contribution at the prescribed residual degree and activity. -/
+def terminalSlope (c θ z : ℝ) : ℝ :=
+  θ/2 * (2*Real.log c + 3*Real.log θ + 2*Real.log 2 - 3 - 2*Real.log z)
+
+/-- Residual degree minimizing the activity bound at multiplier c. -/
+def windowMin (c z : ℝ) : ℝ := Real.exp ((2/3)*Real.log (z/(2*c)))
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
 
@@ -742,5 +753,20 @@ theorem constantProfile (G : Finset (V × V)) (D : Finset V) (n d m q k : ℕ)
     (hn : Fintype.card V = n) (hm : G.card = m) (hd : 2 ≤ d) (hh : 2*d ≤ n)
     (hk : 1 ≤ k) (hk' : 8*k ≤ d) (hq : d*k = 2*q) :
     Real.exp (constantRate n d m q k) ≤ regularCount n d m * finish G G := by sorry
+
+open Filter Topology in
+theorem rootProfiles (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (K θ z : ℝ) (hK : 0 < K) (hθ : 0 < θ) (hz : 0 < z) :
+    ∃ B : ℝ, ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ j : Fin (n i) → ℕ,
+      Even (∑ v, j v) → profileEnergy (d i) θ z j ≤ K*d i →
+      (∀ D, localized D j → profileOk (m i) D j) ∧
+      -3*(d i:ℝ)/2 * windowMin ((d i:ℝ)/Real.sqrt (n i)) z -
+        z^2/(4*θ^2)*Real.log (d i) - B ≤ profileRate (n i) (d i) (m i) j -
+        2*profileSize j*Real.log z ∧
+      d i*(terminalSlope c θ z - ε) ≤ profileRate (n i) (d i) (m i) j -
+        2*profileSize j*Real.log z := by sorry
 
 end EdgeOrdersChallenge

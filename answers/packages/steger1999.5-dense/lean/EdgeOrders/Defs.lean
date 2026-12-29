@@ -364,5 +364,16 @@ def constantRate (n d m q k : ℕ) : ℝ :=
   cliqueRate m q - cliqueLoss n d m q - coarseLoss m q (q*(k:ℝ)^2) -
     ((k:ℝ)+(k:ℝ)^2) - 2*d*Real.log (k.factorial:ℝ)
 
+/-- Moment bounds in the window for residual degrees around θ. -/
+def profileEnergy (d : ℕ) (θ z : ℝ) (j : V → ℕ) : ℝ :=
+  ((∑ v, (j v:ℝ)) - d*θ)^2 + (moment j 2-d*z)^2 + moment j 3
+
+/-- Logarithmic contribution at the prescribed residual degree and activity. -/
+def terminalSlope (c θ z : ℝ) : ℝ :=
+  θ/2 * (2*Real.log c + 3*Real.log θ + 2*Real.log 2 - 3 - 2*Real.log z)
+
+/-- Residual degree minimizing the activity bound at multiplier c. -/
+def windowMin (c z : ℝ) : ℝ := Real.exp ((2/3)*Real.log (z/(2*c)))
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
