@@ -56,6 +56,7 @@ lemma bound_all {f : ℕ → ℝ} (h : ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, f n
     exact (le_abs_self _).trans (he.trans (le_add_of_nonneg_left (by positivity)))
   exact (hN n h).trans ((le_abs_self _).trans (by linarith))
 
+/-- Uniformly bounded moments of all fixed orders for each fixed cycle length. See `thm:bounded`. -/
 theorem boundedMoments (d l r : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, finalMoment d l r n ≤ C := by
   exact bound_all (bound_eventual (by omega : 1 ≤ d) hl r)
@@ -74,6 +75,7 @@ lemma late_deterministic (hd : 1 ≤ d) (hl : 3 ≤ l)
   simp only [earlyMoment,pow_one,one_mul] at hh ⊢
   linarith
 
+/-- Upper bound on the mean number of terminal cycles after fixed discrete exposure. See `thm:late`. -/
 theorem lateMean (d l : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
     ∃ C : ℝ, 0 < C ∧ ∀ S : ℕ, ∀ᶠ n : ℕ in Filter.atTop,
       0 ≤ finalMoment d l 1 n - earlyMoment d l 1 n S ∧

@@ -99,6 +99,7 @@ lemma full_limit (hh : Horizon d k S) (hr : flow d R)
   simp only [Function.comp_apply]
   linarith [(abs_le.mp ha).2]
 
+/-- Uniform labelled pattern law at each fixed exposure, including degree reserves. See `thm:pattern`. -/
 theorem patternLimit (d : ℕ) (hd : 2 ≤ d)
     {A : Type} [Fintype A] (R : Profile A) (hR : flow d R)
     (E : Finset (A × A)) (he : oriented E) (q : A → ℕ) (S : ℝ) (hS : 0 ≤ S) :

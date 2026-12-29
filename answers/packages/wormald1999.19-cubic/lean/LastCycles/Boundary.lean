@@ -83,6 +83,7 @@ lemma edge_estimate (hl : 1 ≤ l)
   change edgePrice d l * (edgeScale d l * W) * 2^l + _ ≤ _ * W
   nlinarith
 
+/-- Mean bound uniform through exposures near the logarithm of the order. See `thm:boundary`. -/
 theorem boundaryMean (d l : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in Filter.atTop, ∀ S : ℝ, Real.log n / 2 ≤ S →
       0 ≤ finalMoment d l 1 n - earlyMoment d l 1 n S ∧

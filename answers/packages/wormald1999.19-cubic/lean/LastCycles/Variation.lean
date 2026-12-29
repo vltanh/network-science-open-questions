@@ -88,6 +88,7 @@ lemma variation_uniform [u.NeBot] (h : ∀ z, Tendsto (fun n => P n z) u (𝓝 (
     le_of_mul_le_mul_left (by linarith) ho
   linarith
 
+/-- Joint convergence in polynomially weighted variation, including regularity conditioning. See `thm:variation`. -/
 theorem poissonLaw (d : ℕ) (hd : 2 ≤ d) :
     ∃ μ : ℕ → ℝ,
       (∀ l : ℕ, 3 ≤ l → 0 < μ l ∧ ∀ R : Profile (Fin l), flow d R →

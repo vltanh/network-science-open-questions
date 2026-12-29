@@ -75,6 +75,7 @@ lemma regular_limit (hd : 2 ≤ d) (hl : validList L) :
   rw [div_one] at hh
   exact hh
 
+/-- Positive means and all mixed factorial moments, with and without regularity conditioning. See `thm:mixed`. -/
 theorem poissonMoments (d : ℕ) (hd : 2 ≤ d) :
     ∃ μ : ℕ → ℝ,
       (∀ l : ℕ, 3 ≤ l → 0 < μ l ∧ ∀ R : Profile (Fin l), flow d R →

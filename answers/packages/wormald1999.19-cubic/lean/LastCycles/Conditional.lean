@@ -79,6 +79,7 @@ lemma centered_joint (d l r : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
   exact ⟨by linarith [mul_nonneg h₃ h₁,mul_nonneg hC.le h₁],
     by linarith [joint_le d l r n,mul_nonneg (pow_nonneg hK.le r) h₁]⟩
 
+/-- Asymptotic equivalence in absolute error of conditional and unconditional moments. See `cor:condition`. -/
 theorem conditionedMoments (d l r : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
     Filter.Tendsto (fun n => regularMoment d l r n - finalMoment d l r n)
       (evenOrders d) (nhds 0) := by

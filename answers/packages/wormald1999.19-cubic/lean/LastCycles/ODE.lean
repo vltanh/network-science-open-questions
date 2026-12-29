@@ -81,6 +81,7 @@ lemma profile_flow (hd : 1 ≤ d) : flow d (profile d (A:=A)) := by
   rw [input_zero hq,mul_zero,add_zero]
   exact hasDerivAt_const _ _
 
+/-- Existence of the triangular differential system for all finite label sets. See `prop:flow`. -/
 theorem flowExists (d : ℕ) (hd : 2 ≤ d) (A : Type) [Fintype A] :
     ∃ R : Profile A, flow d R := by
   exact ⟨profile d,profile_flow (by omega)⟩

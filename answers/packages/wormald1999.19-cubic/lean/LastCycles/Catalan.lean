@@ -51,6 +51,7 @@ lemma catalan_area (hd : 2 ≤ d) (hl : 3 ≤ l) (hr : flow d R) :
   rw [div_div,Nat.cast_sub (by omega : 1 ≤ l),Nat.cast_one] at ht
   exact ht
 
+/-- Catalan limits for the fixed-exposure profile derivative and integrated tail. See `thm:catalan`. -/
 theorem catalanTail (d l : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
     ∃ μ : ℝ, 0 < μ ∧
       Filter.Tendsto (finalMoment d l 1) Filter.atTop (nhds μ) ∧

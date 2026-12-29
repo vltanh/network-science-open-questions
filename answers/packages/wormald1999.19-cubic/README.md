@@ -20,6 +20,20 @@ $$
 
 Given disconnection, the typical graph consists of $K_a$ and a connected regular remainder. For a regular finish, Theorems B and C and Corollaries 1 and 3 give asymptotics for every prescribed fixed regular graph isolated from the remaining vertices, joint factorial moments of component counts, and the tail and labelled shape of the graph outside the largest component. For example, given a regular finish with at least six vertices outside the largest component in the cubic process, the probability that those vertices form a triangular prism tends to a value between $0.87027675$ and $0.87027677$.
 
+## The last short cycles
+
+[Companion article](docs/cycles.pdf) · [TeX source](docs/cycles.tex) · [Proof map](docs/cycles-alignment.md) · [Challenge](lean/palomar/LastCycles/Challenge.lean) · [Solution](lean/palomar/LastCycles/Solution.lean)
+
+[Harangi and Márton, Section 6](https://arxiv.org/abs/2612.10804) ask whether the fixed-time mean and Poisson law for cycles pass to termination. For every fixed $d\ge2$ the terminal counts at any fixed finite set of lengths have an independent Poisson limit in polynomially weighted variation. This holds unconditionally and given a regular finish along $dn$ even. [Ruciński and Wormald](https://doi.org/10.1214/aoap/1034625259) proved the fixed-length degree-two Poisson law.
+
+Write $\rho_\ell(x)$ for the limiting mean at exposure $x$ and $\mu_\ell$ for its limit at infinity. Theorem 10 gives
+
+$$
+\mu_\ell-\rho_\ell(x)\sim\frac{(d-1)^\ell\mathrm{Cat}_{\ell-1}}{2(\ell-1)x^{\ell-1}}.
+$$
+
+The Lean proof starts from the finite chain and covers the numbered results using the differential system for $\rho_\ell$. Section 6 gives a separate analytic proof for the point process marked by transformed exponential offer times. It implies that the unconditional finite-size deficit $\mu_\ell-\mathbb E C_\ell$ is asymptotic to the displayed expression at $x=\log n$. The marked approximation, this finite-size estimate and the identification of the profile with an integral density are outside Lean.
+
 ## Verification
 
 The [proof map](docs/alignment.md) connects each numbered result to its Lean declaration. The development starts with the [uniform ordered-pair process](lean/LateClique/Process.lean). The comparison checks use the [pinned Lean toolchain](lean/lean-toolchain) and [Mathlib revision](lean/lakefile.toml). From the package directory, use Python 3.11 or later and run
@@ -28,11 +42,14 @@ The [proof map](docs/alignment.md) connects each numbered result to its Lean dec
 sha256sum -c MANIFEST.sha256
 python3 -B checks/tail.py
 python3 -B checks/bounds.py
+python3 -B checks/cycles.py
 (cd lean && lake build)
 python3 -B checks/replay.py
 ~~~
 
-The [audit](lean/scripts/Audit.lean) checks the axioms of the implementation and records which results are used in the proofs. [Replay](checks/replay.py) exports the Challenge and Solution independently and invokes Comparator with Lean, Nanoda and verified Con-Ron. The `sorry` markers in the Challenge specify the statements for comparison. The Solution and the proof library use only the standard Lean axioms. To check the [Lean archive](submission.zip), extract it in an empty directory, run `lake build` there and pass that directory as the argument to `checks/replay.py`.
+The [cycle tests](checks/cycles.py) compare the transition law with permutations of offers on small graphs, check the Catalan recursion and numerically integrate the degree-two triangle profile.
+
+The [audit](lean/scripts/Audit.lean) checks the axioms of the implementation and records which results are used in the proofs. [Replay](checks/replay.py) exports each Challenge and Solution independently and invokes Comparator with Lean, Nanoda and verified Con-Ron. The `sorry` markers in the Challenge specify the statements for comparison. The Solution and the proof library use only the standard Lean axioms. To check the [Lean archive](submission.zip), extract it in an empty directory, run `lake build` there and pass that directory as the argument to `checks/replay.py`.
 
 The [finite enumeration](checks/tail.py) tests cubic reservation and disconnection at order eight. The [interval calculation](checks/bounds.py) checks the terminal recurrence against direct pair enumeration and computes the displayed numerical bounds using integers and fractions. Lean proves the error inequalities for arbitrary targets. Evaluating the intervals and recognizing the cubic shapes in the numerical examples are separate calculations.
 

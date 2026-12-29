@@ -1,0 +1,898 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.23in,textheight=8.96in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Rn}{\mathcal R_n}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\cat}{\operatorname{Cat}}
+\newcommand{\fall}[2]{(#1)_{#2}}
+\title[The last short cycles]{The last short cycles in the random $d$-process}
+\author{The-Anh Vu-Le}
+\subjclass[2020]{Primary 05C80. Secondary 60C05, 60J10}
+\keywords{Random graph process, degree constraint, Poisson approximation,
+cycle counts, Catalan numbers}
+\date{}
+\begin{document}
+\begin{abstract}
+In the random $d$-process, missing pairs of vertices of degree below $d$
+are joined uniformly until no such pair remains. We prove that, for
+each fixed $d\ge2$, the terminal counts of cycles of fixed lengths
+converge jointly to independent Poisson variables in polynomially
+weighted total variation. This answers a question of Harangi and
+M\'arton. At length $\ell$ the limiting mean exceeds the terminal
+mean by an amount asymptotic to
+$\displaystyle\frac{(d-1)^\ell\mathrm{Cat}_{\ell-1}}{2(\ell-1)(\log n)^{\ell-1}}$.
+We give sharp total variation asymptotics both for the counts and
+for the point process recording the offer times around each cycle.
+\end{abstract}
+\maketitle
+
+\section{The terminal question}
+
+Start with $n$ labelled vertices and no edges. At each step choose a
+missing pair uniformly among those whose vertices both have degree
+below $d$ and add the corresponding edge. Call such vertices
+\emph{active}. Stop when no pair is eligible. Write $C_\ell$ for
+the number of unoriented simple cycles of length $\ell$ in the
+terminal graph. Chords are allowed. Throughout, $d\ge2$ and
+$\ell\ge3$ are fixed, and logarithms are natural.
+
+One can assign independent exponential offer times of rate $1/n$ to
+the pairs and accept an offer precisely when both endpoints are
+active. Eligibility only decreases, so the successive accepted edges
+have the required law. Put
+\[
+ f_j(x)=\ee^{-x}\sum_{0\le k<j}x^k/k!,\qquad
+ f=f_d,\qquad b'(t)=f(b(t)),\qquad b(0)=0.
+\]
+Here $f_j=0$ for $j\le0$. Write $x_i$ for the transformed offer
+time $b(t_i)$ of edge $i$ around a cycle, with cyclic subscripts.
+Consider the measure
+\begin{equation}\label{eq:measure}
+ \nu_\ell(\dd x)=\frac1{2\ell}
+ \prod_{i=1}^\ell\frac{f_{d-1}(\max(x_i,x_{i+1}))}{f(x_i)}
+ \,\dd x_1\cdots\dd x_\ell,\qquad x_i\ge0 .
+\end{equation}
+Denote its mass on $[0,S]^\ell$ by $\rho_\ell(S)$ and its total
+mass by $\mu_\ell$.
+
+Harangi and M\'arton \cite[Proposition~3.1 and (19)]{hm} obtained a
+Poisson limit for a fixed length at any fixed offer time $T$, with
+mean $\rho_\ell(b(T))$. They ask in \cite[Section~6]{hm} whether
+the mean and Poisson law pass to termination. The obstruction to
+taking the limits in either order is that a prescribed edge between
+surviving vertices can have substantial probability of selection
+near the end. In particular, counting paths which the next step can
+close gives a harmonic upper bound in the remaining number of steps.
+
+\subsection*{Answer}
+For every fixed finite set $\mathcal L$ of lengths,
+$(C_\ell:\ell\in\mathcal L)$ converges jointly to independent
+$\Pois(\mu_\ell)$ variables, in law and with all moments.
+This holds both unconditionally and given the event $\Rn$ of
+a regular finish, the latter along $dn$ even
+(Theorems~\ref{thm:mixed} and~\ref{thm:variation}).
+For the unconditional process the first correction is
+\begin{equation}\label{eq:correction}
+ \mu_\ell-\E C_\ell\sim c_\ell(\log n)^{1-\ell},
+ \qquad c_\ell=\frac{(d-1)^\ell\cat_{\ell-1}}{2(\ell-1)},
+ \qquad \cat_j=\frac1{j+1}\binom{2j}{j}.
+\end{equation}
+The same constant governs the tail $\mu_\ell-\rho_\ell(S)$ at large
+$S$. In particular the mean deficit for triangles is asymptotic to
+$(d-1)^3/(2(\log n)^2)$. Section~\ref{sec:marked} shows that the
+full vector of offer times around each terminal cycle admits a
+Poisson approximation with cutoff at transformed time
+$\log n$, and deduces \eqref{eq:correction}.
+
+For $d=2$, cycles are components and Ruci\'nski and Wormald
+\cite{two} proved the fixed-length Poisson limit. Their results
+on saturation \cite{orig,sharp} quantify the chance of finishing
+regular when $dn$ is even. The local limit for degree constraints
+is studied in \cite{local}. For $d\ge31$,
+Harangi and M\'arton \cite[Theorem~1.1]{hm} use cycle counts to
+distinguish the terminal law from the uniform regular graph.
+Our estimates concern fixed lengths.
+
+The proof begins with an exposure variable computed from the
+accepted chain. A product over the edges and vertices of prescribed
+cycles pays for an edge only in its scheduled time interval.
+A vertex has to retain capacity through the later of its incident
+times. Their difference supplies exponential decay, leaving a
+summable power of the largest time. A differential system for finite
+patterns identifies the limiting law and its tail. Removing the last
+edge turns a cycle into a path, and the choice of the last edge in a
+path gives the Catalan recursion.
+
+\section{Exposure and late cycles}\label{sec:exposure}
+
+Index states by $i$ when the remaining total degree deficit is
+$2i+\varepsilon$, where $\varepsilon$ is the parity of $dn$.
+Thus $i$ starts at $\lfloor dn/2\rfloor$ and falls by one at each
+step. Let $A_i$ count active vertices and $F_i$ count eligible
+unordered pairs. Each active vertex excludes itself and at most
+$d-1$ neighbors, so
+\begin{equation}\label{eq:counts}
+ 2i/d\le A_i\le2i+1,\qquad
+ A_i(A_i-d)/2\le F_i\le\binom{A_i}{2}.
+\end{equation}
+At a step set
+\[
+ \delta_i=A_i/F_i,\qquad h_i=\delta_i+4\delta_i^2,\qquad
+ H_i=\sum_{j>i}h_j.
+\]
+Call $H_i$ the exposure just before the step. Write $C_\ell(S)$
+for the cycle count using all edges with pre-step exposure less
+than $S$, stopping at termination if necessary. This notation
+always refers to discrete exposure. For $i\ge100d^2$, such states
+are reached whenever the initial index is at least $i$, and
+$1/F_i=O_d(i^{-2})$, $\delta_i\le6d^2/i\le1/10$, $h_i\le2\delta_i$.
+
+\begin{theorem}\label{thm:bounded}
+For every integer $r\ge0$, $\sup_n\E C_\ell^r<\infty$.
+\end{theorem}
+
+\begin{theorem}\label{thm:late}
+There is a constant $K=K(d,\ell)$ such that for each integer $S\ge0$
+and all sufficiently large $n$ depending on $S$,
+\[
+ 0\le \E[C_\ell-C_\ell(S)]\le K(1+S)^{1-\ell}.
+\]
+\end{theorem}
+
+\subsection{A population bound}
+We first show that
+\begin{equation}\label{eq:fast}
+ \PP(H_i\le T)\le
+ \exp\left((2i+1)/2-n f(T)/4\right),\qquad T\ge0,\quad i\ge100d^2.
+\end{equation}
+Stop at $i$ or just before a step would exceed $T$. For
+$r_v=d-\deg v$ and remaining budget $z$, put $u_r(z)=1-f_r(z)/2$.
+The stopped product $\prod_v\sqrt{u_{r_v}(z)}$ is a supermartingale.
+Indeed, suppress indices and write $z=x+h$ before a step. At fixed
+$x$ put $s_v=u_{r_v-1}(x)/u_{r_v}(x)-1\in[0,1]$. Selecting $vw$
+multiplies the product at $x$ by at most $1+(s_v+s_w)/2$. The
+conditional mean multiplier is at most $1+(\delta/2)\sum_v s_v$.
+On the other hand the Poisson increment of mean $h$ gives
+\[
+ u_{r_v}(x+h)\ge u_{r_v}(x)(1+(1-\ee^{-h})s_v).
+\]
+Since $1-\ee^{-h}\ge h/(1+h)\ge\delta+\delta^2/4$, the square root
+gives a factor at least $1+\delta s_v/2$. Multiplication proves
+the assertion. Initially the product is at most $\exp(-n f(T)/4)$.
+On reaching $i$ within budget only the active vertices can have
+factors below one, each at least $\ee^{-1/2}$. This proves
+\eqref{eq:fast}. In particular
+\begin{equation}\label{eq:floor}
+ \PP(n f(H_i)>40i)\le \ee^{-8i}
+\end{equation}
+by applying \eqref{eq:fast} at $n f(T)=40i$ when $n>40i$.
+
+\subsection{Freezing and scheduling}
+Choose an integer $I\ge100d^2$ sufficiently large in terms of
+$d,\ell,r$ and let $y$ be the greatest nonnegative integer with
+$n f(y)>40 I$. We consider $n>40 I$. Then
+$40 I<n f(y)\le40\ee I$. While the pre-step exposure $x$ is
+below $y$, freeze the graph permanently if $n f(x)>40i$.
+Upon reaching $x\ge y$ without freezing, continue normally.
+The test stops by index $I$. Give an accepted edge the stamp
+$\min(\lfloor x\rfloor,y)$.
+An extra edge creates at most $K_{d,\ell}$ cycles, by counting walks
+from an endpoint. If freezing occurs at $i$, at most $i$ steps
+remain. By \eqref{eq:floor} the $r$th moment of the number of
+lost cycles, $r\ge1$, is at most
+\begin{equation}\label{eq:freeze}
+ K_{d,\ell}^r\sum_{i\ge I}i^r\ee^{-8i}=O_{d,\ell,r}(\ee^{-I}).
+\end{equation}
+
+Fix $r\ge1$ disjoint rooted oriented $\ell$-cycles embedded in the
+vertex set and prescribe a stamp $t_w\in\{0,\ldots,y\}$ for each
+edge from position $w$ to its successor. Write $w^-$ for the
+predecessor, $z_w=\max(t_w,t_{w^-})$, and $u_w$ for the current
+number of neighbors of $w$ outside the embedding. Use the factors
+\[
+ V_w(G,x)=f_{d-1-u_w}((z_w-x)_+),\qquad
+ L(t)=\frac{40d\,\ee^{r\ell}}{n f(t+1)}.
+\]
+For a present edge let $Q_w$ be the indicator that the stamp is
+correct. For a missing edge of stamp $y$ put $Q_w=1$. For every
+other missing edge set
+\[
+ Q_w(G,x)=L(t_w)\max(0,\min(2,2+t_w-x)).
+\]
+The schedule probability in the graph so obtained is bounded by
+a constant times the initial value of $\prod_w V_w Q_w$.
+
+To see this, discard histories on which success is impossible. In
+particular, $u_w\le d-2$ and every vertex with $x<z_w$ is active,
+since it still needs an incident edge. At freezing, success requires
+all edges present. At the normal stop $x\ge y$, a missing edge
+can still succeed only if its stamp is $y$. In either case the
+product bounds the conditional chance of success, including any
+normal continuation. We verify the backward induction for $x<y$.
+
+At the post-step exposure $x+h$ put $P=\prod_w V_w(G,x+h)$,
+and let $P_w$ be this product with $u_w$ increased by one.
+For the $a$ vertices protected by $x<z_w$, an edge to the outside
+has probability at least
+$(A_i-d-r\ell)/F_i=h-O(i^{-2})$ per vertex. These events are
+disjoint and reduce $P$ to $P_w$. Other edges cannot increase $P$.
+Hence the conditional average of the vertex product is at most
+\[
+ (1-ah+O(i^{-2}))P+h\sum_{w:\,x<z_w}P_w .
+\]
+At a protected vertex, allowing zero or one Poisson arrival in
+time $h$ gives
+$V_w(G,x)\ge \ee^{-h}(V_w(G,x+h)+hV_w^{\rm down}(G,x+h))$,
+where the superscript means to increase $u_w$ by one. This remains
+true if the step overshoots $z_w$, by monotonicity of $f_j$.
+Multiplying shows that the pre-step vertex product is at least
+\[
+ \ee^{-ah}\Big(P+h\sum_{w:\,x<z_w}P_w\Big)\ge P/2
+\]
+for $I$ large. Thus the average is at most $1+O(i^{-2})$
+times the pre-step product.
+
+Hold the edge factors at $Q_w(G,x+h)$ in this average. To account
+for a required edge selected in the correct bin, its probability is
+\[
+ 1/F_i\le h/A_i\le h L(t_w)/2,
+\]
+since $A_i\ge2n f(x)/(40d)$ and $x<t_w+1$. Such an edge loses
+exactly $hL(t_w)$ in its factor if kept missing, since $h\le1$.
+All other factors are nonincreasing in exposure. The drop in the
+product of edge factors is at least the sum of these losses each
+multiplied by all other post-step factors. After multiplying by
+the pre-step vertex product, this pays for every possible success
+of a scheduled edge, whose post-step vertex product is at most
+$P$. An incorrect stamp gives zero. This proves the conditional
+bound with multiplier $1+O(i^{-2})$. Its product over $i>I$
+is bounded independently of $n,I$ and the schedule.
+
+\subsection{Summation over stamps}
+Sum over at most $n^{r\ell}$ embeddings and distribute one factor
+$n$ to each required edge. The bound factors over the cycles,
+with one cycle contributing at most
+\[
+ K^\ell I^{\#\{w:t_w=y\}}\prod_w
+ \frac{f_{d-1}(z_w)}{f(t_w)}.
+\]
+Here and below constants can depend on the fixed pattern.
+For $z\ge t\ge0$, comparison of the Poisson polynomials gives
+\[
+ f_{d-1}(z)/f(t)\le K_d\ee^{-(z-t)/2}/(1+z).
+\]
+Write $M=\max_w t_w$ and $g=M-\min_w t_w$. Traveling around the
+cycle from maximum to minimum gives $\sum_w(z_w-t_w)\ge g$.
+Also $1+M\le(1+z_w)(1+g)$. At most $(1+g)^\ell$ assignments have
+given $M,g$. Summing a polynomial times $\ee^{-g/2}$ leaves
+a bound $K(1+M)^{-\ell}$ for each $M<y$ and
+$K I^\ell(1+y)^{-\ell}$ for $M=y$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounded}]
+Keep $I$ fixed and sum over all maxima in each cycle. This bounds
+the expected number of disjoint ordered lists of $r$ cycles.
+If $P_j$ counts disjoint ordered lists of size $j$ and $C$ is
+the frozen count, $C P_j\le P_{j+1}+K_{d,\ell}jP_j$ because each
+cycle meets only boundedly many others. Thus $\E C^r$ is bounded
+by induction. Apply \eqref{eq:freeze} to recover the terminal count.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:late}]
+For real $0\le S\le y$, summing over maxima for one cycle gives
+\begin{equation}\label{eq:bins}
+ \E[C_\ell-C_\ell(S)]\le K\left(
+ \sum_{\lfloor S\rfloor\le j<y}(1+j)^{-\ell}
+ +I^\ell(1+y)^{-\ell}+\ee^{-I}\right).
+\end{equation}
+The constant is uniform in $I$ above its fixed lower bound. Take
+the limit superior in $n$ at fixed $I,S$, then let $I$ grow.
+Enlarging the constant gives the assertion.
+\end{proof}
+
+\begin{corollary}\label{cor:transfer}
+For every integer $r\ge0$,
+$\lim_{S\to\infty}\limsup_{n\to\infty}\E[C_\ell^r-C_\ell(S)^r]=0$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:late} the probability of unequal counts vanishes
+in this order. Use Cauchy--Schwarz and Theorem~\ref{thm:bounded}.
+\end{proof}
+
+\begin{corollary}\label{cor:condition}
+For every integer $r\ge0$, along $dn$ even,
+$\E[C_\ell^r\mid\Rn]-\E C_\ell^r\to0$.
+\end{corollary}
+\begin{proof}
+Use $\PP(\Rn)\to1$ from \cite{orig} and Theorem~\ref{thm:bounded}
+with exponent $2r$.
+\end{proof}
+
+\section{Finite patterns at fixed exposure}
+
+Let $U$ be a fixed finite label set and let $E$ consist of required
+edges, each represented in one orientation. For nonnegative integer
+reserves $q_v$ define $B(E,q)$ to require all these edges present
+and $\deg(v)+q_v\le d$ for all labels, using any fixed injection into
+the graph. Write $D(q)=\{v:q_v>0\}$, $q+v$ for increasing $q_v$ by
+one and $q+e$ for increasing both endpoint reserves. The functions
+$R_{E,q}(x)$ satisfy
+\begin{equation}\label{eq:flow}
+ R'_{E,q}=-|D(q)|R_{E,q}
+ +\sum_{v\in D(q)}R_{E,q+v}
+ +\frac1{f(x)}\sum_{e\in E}R_{E\setminus\{e\},q+e}.
+\end{equation}
+They start at $\one_{\{E=\varnothing,\,q\le d\}}$, with inequalities
+on vectors understood coordinatewise, and are identically zero
+for $q\not\le d$.
+
+\begin{proposition}\label{prop:flow}
+The system \eqref{eq:flow} has a solution, unique on $[0,\infty)$.
+\end{proposition}
+\begin{proof}
+Induct on $\sum_v(d+1-q_v)_+$. Outside $q\le d$ the prescribed
+zero values satisfy the equation. Otherwise the inhomogeneous
+terms have smaller rank and the integrating factor
+$\ee^{|D(q)|x}$ gives existence and uniqueness. Extension to $x<0$
+by the tangent at zero gives a two-sided derivative at zero.
+The construction even allows arbitrary sets of ordered pairs,
+increasing the same reserve twice for a loop.
+\end{proof}
+
+\begin{theorem}\label{thm:pattern}
+For each fixed $S\ge0$, in the graph at discrete exposure $S$,
+\[
+ n^{|E|}\PP(B(E,q))\longrightarrow R_{E,q}(S)
+\]
+uniformly over injections of $U$. Required edges are simple, with
+no pair used in both orientations.
+\end{theorem}
+\begin{proof}
+Stop when exposure reaches $S$ or at $I=\lfloor n/k\rfloor$ for a
+sufficiently large fixed $k=k(d,S)$. Missing $S$ costs probability
+$\exp(-\Omega(n))$ by \eqref{eq:fast}. Up to the stop, $A_i$ is
+of order $n$, $h=h_i$ of order $1/n$ and $1/F_i=O(h/n)$.
+Write $x=H_i$ and $\E_i$ for conditional expectation. Put
+\[
+ N_{E,q}=n^{|E|}\one_{B(E,q)},\qquad
+ P_E=n^{\#\{\text{present required edges}\}}.
+\]
+Then
+\begin{align}\label{eq:drift}
+ \E_i[\Delta N_{E,q}]/h
+ &=-|D(q)|N_{E,q}+\sum_{v\in D(q)} N_{E,q+v}\\
+ &\quad+\frac n{A_i}\sum_{e\in E}N_{E\setminus\{e\},q+e}
+       +O(P_E/n).\notag
+\end{align}
+Indeed, if all required edges are present, the possible losses
+come from vertices with $q_v>0$ and $\deg(v)+q_v=d$ when all
+reserve conditions hold. Each is hit with probability $h+O(h/n)$
+and simultaneous hits cost $O(h/n)$. The birth terms here are
+$O(P_E/n)$. With exactly one missing edge, its selection has
+probability $1/F_i=(h/A_i)(1+O(1/n))$, and the raised reserves
+are exactly the ones needed. With more missing edges all terms
+vanish.
+
+The replacement of $n/A_i$ by $1/f(x)$ requires control even
+under the weight $P_E$. Let $a_j$ be the fraction of vertices
+of degree below $j$, $e_j=a_j-f_j(x)$ and
+$V=\sum_{j=1}^d e_j^2$. Each $e_j$ changes by $O(h)$, with
+conditional mean increment $h(e_{j-1}-e_j+O(1/n))$, $e_0=0$,
+by the same endpoint calculation. Hence
+$\E_i\Delta V\le Ch(V+1/n)$. The weight $P_E$ increases by a
+factor $n$ on at most $|E|$ choices and otherwise stays fixed.
+Since $|\Delta V|\le Ch$, this gives
+\[
+ \E_i\Delta P_E\le ChP_E,\qquad
+ \E_i\Delta(P_E V)\le ChP_E(V+1/n).
+\]
+Thus $W=P_E(n^{-1/2}+n^{1/2}V)$ has expected next value at most
+$(1+Ch)W$. The total exposure is at most $S+O(1/n)$, so at the
+stop and in the sum with weights $h$ the expectations of $W$
+are $O(n^{-1/2})$. For example multiply by $\ee^{-(C+1)x}$ and
+telescope. The corresponding expectations of $P_E$ are bounded.
+As $P_E|n/A_i-1/f(x)|\le C W$, the accumulated replacement error
+vanishes.
+
+For a continuous function $g$ and scalar $z$, we prove convergence
+of
+\[
+ \E\left[z N_{E,q}(\text{stop})+\sum_{\text{steps}}h g(x)N_{E,q}\right]
+ \quad\text{to}\quad
+ zR_{E,q}(S)+\int_0^S g(x)R_{E,q}(x)\,\dd x .
+\]
+Extend $g$ continuously beyond $S$ and choose $w$ solving
+$w'-|D(q)|w=-g$, $w(S)=z$. Telescope $w(x)N_{E,q}$ by
+\eqref{eq:drift}. The first-order remainders contribute $o(1)$
+by uniform continuity of $w'$ and the bound on the weighted sum
+of $P_E$. The endpoint error is $o(1)$ by bounded expected
+$P_E$, the $O(1/n)$ overshoot and the exponentially small chance
+of missing $S$, on which $P_E\le n^{|E|}$. What remains is the
+initial term plus sums of the same form for lower ranks with costs
+$w$ or $w/f$. Induction as in Proposition~\ref{prop:flow} and
+integration of $(wR_{E,q})'$ prove convergence. Set $g=0,z=1$
+and remove the exceptional stop. All estimates were uniform.
+\end{proof}
+
+\subsection{Identification of the intensity}
+For a simple pattern with $r_v=\deg_E(v)$ the solution is
+\begin{equation}\label{eq:profile}
+ R_{E,q}(x)=\int_{[0,x]^E}
+ \prod_{v\in U} f_{d+1-q_v-r_v}(s_v)
+ \prod_{e\in E}\frac{\dd t_e}{f(t_e)},\qquad
+ s_v=\begin{cases}
+ x & q_v>0,\\
+ \max(\{0\}\cup\{t_e:e\ni v\})&q_v=0 .
+ \end{cases}
+\end{equation}
+Indeed $f_j'=f_{j-1}-f_j$, and a boundary term $t_e=x$ fixes both
+endpoint times at $x$ while removing $e$ and raising both reserves.
+Thus \eqref{eq:profile} solves \eqref{eq:flow}. In particular,
+profiles multiply on disjoint unions, and are positive at positive
+exposure if $q_v+r_v\le d$ everywhere. These properties also follow
+directly by the product rule and induction in the differential
+system. At $q=0$ on a cycle of length $\ell$, the profile divided by
+$2\ell$ is exactly $\rho_\ell(x)$ in \eqref{eq:measure}.
+
+\section{The joint law}
+
+Write $\fall kr=k(k-1)\cdots(k-r+1)$, with $\fall k0=1$.
+For each length in a fixed finite set $\mathcal L$ choose a
+nonnegative integer $r_\ell$.
+
+\begin{theorem}\label{thm:mixed}
+Each $\rho_\ell$ has a finite positive limit $\mu_\ell$. Moreover
+\[
+ \E\prod_{\ell\in\mathcal L}\fall{C_\ell}{r_\ell}
+ \longrightarrow\prod_{\ell\in\mathcal L}\mu_\ell^{r_\ell}.
+\]
+The same limit holds conditionally on $\Rn$ along $dn$ even.
+\end{theorem}
+\begin{proof}
+First replace $C_\ell$ by $C_\ell(S)$ at fixed $S$. The product
+counts ordered lists of distinct cycles at each length. Each
+cycle has $2\ell$ rooted oriented representations, one per initial
+directed edge, since continuation within its edge set is forced.
+For vertex-disjoint lists, Theorem~\ref{thm:pattern} gives the
+limit $\prod_\ell \rho_\ell(S)^{r_\ell}$ by multiplication of
+profiles and $\fall nv\sim n^v$ for $v=\sum_\ell\ell r_\ell$.
+Every other list has union with more edges than vertices. Indeed
+the minimum degree is two, and a connected component containing
+distinct cycles cannot be a cycle. Each fixed union type with
+$v'$ vertices and $e'$ edges therefore contributes $O(n^{v'-e'})$
+by Theorem~\ref{thm:pattern}, and there are finitely many types.
+
+The one-cycle case and Theorem~\ref{thm:bounded} bound
+$\rho_\ell(S)$ uniformly. It increases to a positive limit.
+By Theorem~\ref{thm:late}, the chance any count changes after $S$
+vanishes as $n\to\infty$ and then $S\to\infty$. Theorem~\ref{thm:bounded}
+and H\"older's inequality bound the second moment of every fixed
+product, so Cauchy--Schwarz transfers its expectation to the
+terminal law and to the conditional law as in
+Corollaries~\ref{cor:transfer} and~\ref{cor:condition}.
+\end{proof}
+
+\begin{theorem}\label{thm:variation}
+Let $p_n$ be the joint mass function of the terminal counts, and
+$p$ that of independent $\Pois(\mu_\ell)$ variables. For each
+integer $s\ge0$,
+\[
+ \sum_{z\in\mathbb N^{\mathcal L}}
+ (1+\textstyle\sum_\ell z_\ell)^s |p_n(z)-p(z)|\longrightarrow0 .
+\]
+This holds as well for the mass function conditional on $\Rn$,
+along $dn$ even.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:mixed} gives all mixed factorial moments.
+For nonnegative integers $a,k$ and $j\ge1$, truncated binomial
+inversion gives
+\[
+ \left|\one_{\{a=k\}}-
+ \sum_{i=0}^{j-1}\frac{(-1)^i\fall a{k+i}}{k!\,i!}\right|
+ \le \frac{\fall a{k+j}}{k!\,j!}.
+\]
+For $a>k$ this follows from the partial alternating sum of the
+binomial coefficients of order $a-k$, multiplied by $\binom ak$.
+Apply successively in each coordinate, allowing fixed factorial
+powers on the other untested coordinates. For each replacement the
+limiting error is bounded by a fixed factor times
+$\mu_\ell^{k+j}/(k!\,j!)$ and tends to zero. This gives pointwise
+convergence. Outside $\sum z_\ell\le M$ the weighted sum is
+$O(1/M)$ by the bounded moments of order $s+1$.
+\end{proof}
+
+\section{The terminal window and the Catalan constant}
+
+Write $L=\log n$ and $D=\log L$. These symbols henceforth denote
+scales depending on $n$.
+
+\begin{theorem}\label{thm:boundary}
+For all sufficiently large $n$ and all real $S\ge L/2$,
+\[
+ 0\le\E[C_\ell-C_\ell(S)]\le
+ K_{d,\ell}\frac{D^\ell+(L-S)_+}{L^\ell}.
+\]
+\end{theorem}
+\begin{proof}
+In \eqref{eq:bins} take $I=\lceil(\ell+1)D\rceil$ for large $n$.
+Since $f(y)\asymp_d \ee^{-y}(1+y)^{d-1}$ and $n f(y)\asymp I$,
+we have $y=L+O_{d,\ell}(D)$. Apply that estimate at $\min(S,y)$
+by monotonicity. The sum has $O(1+D+(L-S)_+)$ terms, each of
+order $L^{-\ell}$.
+\end{proof}
+
+\begin{theorem}\label{thm:catalan}
+The limits of $\E C_\ell(S)$ at fixed $S\ge0$ and of $\E C_\ell$
+are $\rho_\ell(S)$ and $\mu_\ell$, respectively. The latter holds
+conditionally on $\Rn$ along $dn$ even. As $x\to\infty$,
+\[
+ x^\ell \rho_\ell'(x)\longrightarrow
+ \tfrac12(d-1)^\ell\cat_{\ell-1},
+ \qquad x^{\ell-1}(\mu_\ell-\rho_\ell(x))\longrightarrow c_\ell.
+\]
+\end{theorem}
+\begin{proof}
+The assertions about expectations follow from the proof of
+Theorem~\ref{thm:mixed}. For a forest of paths on $U$, allowing
+isolates, take reserves satisfying $q_v+\deg_E(v)\ge2$. Call
+the reserves minimal when equality holds at every vertex. Put
+\[
+ Y_{E,q}(x)=\frac{f(x)^{|E|}}{f_{d-1}(x)^{|U|}}R_{E,q}(x).
+\]
+We claim that $Y_{E,q}$ tends to zero for nonminimal reserves,
+and for minimal reserves tends to the product of $\cat_a$ over
+paths of edge length $a$. If $E$ is empty, the unscaled profile
+is $\prod_v f_{d+1-q_v}(x)$, so this follows by comparing leading
+terms.
+
+For $E\ne\varnothing$, the derivative of $Y_{E,q}$ has the form
+\[
+ a(x)Y_{E,q}
+ +\sum_{v\in D(q)}Y_{E,q+v}
+ +\sum_{e\in E}Y_{E\setminus\{e\},q+e},
+ \quad
+ a(x)=-|D(q)|+|E|\frac{f'}f-|U|\frac{f_{d-1}'}{f_{d-1}}.
+\]
+Here $a(x)\to-k$ with $k=|D(q)|+|E|-|U|$. Each isolate and each
+endpoint has positive reserve. Thus $k$ is at least the number
+of nonempty paths, with equality at minimal reserves.
+Proceed by rank induction as in Proposition~\ref{prop:flow}.
+All raised vertex terms tend to zero. Deleting an edge with its
+reserve adjustment preserves all values $q_v+\deg_E(v)$, so in
+the nonminimal case all remaining inhomogeneous terms tend to
+zero too. In the minimal case deleting the $j$th edge of a path
+of length $a$ splits it into lengths $j-1$ and $a-j$. Since
+\[
+ \sum_{j=1}^a\cat_{j-1}\cat_{a-j}=\cat_a,
+\]
+the total forcing tends to $k$ times the claimed product. In
+either case, $y'=a(x)y+g(x)$ with $a(x)\to-k<0$ and $g(x)\to kc$
+implies $y(x)\to c$. Indeed the drift points strictly inward
+outside each fixed neighborhood of $c$ for all large $x$, with
+magnitude bounded away from zero. This proves the claim.
+
+For the perimeter with zero reserves, \eqref{eq:flow} gives
+$\rho_\ell'$ as $1/(2\ell f)$ times the sum of the profiles
+obtained by deleting one edge and raising both endpoint reserves.
+Each is a path of length $\ell-1$ at minimal reserves. Using
+$x f_{d-1}(x)/f(x)\to d-1$ proves the derivative limit.
+Integration from $x$ to infinity gives the tail.
+\end{proof}
+
+\section{Offer times and the first correction}\label{sec:marked}
+
+Here we use the exponential construction of the process. For each
+cycle choose one of its $2\ell$ rooted oriented representations
+uniformly, using independent randomness conditional on the whole
+timed graph. Record the vector of transformed times $x_i=b(t_i)$
+in this order. For a fixed nonempty finite set $\mathcal L$ of
+lengths put $m=\min\mathcal L$. Let $\Xi_n$ be the point measure
+of all these vectors, with the length as tag. Let $\Pi^u$ be a
+Poisson random measure with respective intensities $\nu_\ell$
+restricted to $[0,u]^\ell$, independently across the lengths.
+
+\subsection*{Marked approximation}
+For every $s\ge0$ and $\delta>0$ we will prove
+\begin{equation}\label{eq:sharp}
+ \int(1+|\xi|)^s\,
+ \big|\dd\operatorname{Law}(\Xi_n)-\dd\operatorname{Law}(\Pi^L)\big|(\xi)
+ =O_{d,\mathcal L,s,\delta}(L^{-m+\delta}),
+\end{equation}
+where $|\xi|$ denotes total point count and the absolute value
+of the signed measure denotes its variation measure. The total variation
+distance $d_{\rm TV}$ between
+probability laws is half the unweighted integral.
+
+In particular, for the unconditioned process,
+\begin{align}
+ d_{\rm TV}(\Xi_n,\Pi^\infty)&\sim c_m L^{1-m},
+ \label{eq:marktv}\\
+ d_{\rm TV}\left((C_\ell)_{\ell\in\mathcal L},
+         \bigotimes_{\ell\in\mathcal L}\Pois(\mu_\ell)\right)
+ &\sim c_m\,\PP(\Pois(\mu_m)=\lfloor\mu_m\rfloor)L^{1-m}.
+ \label{eq:counttv}
+\end{align}
+Indeed, the distance between the Poisson measures with cutoffs
+$L$ and $\infty$ equals the chance of any point beyond $L$,
+by restriction and the matching lower bound from this event.
+Apply Theorem~\ref{thm:catalan}. For counts, all longer lengths
+together cost $o(L^{1-m})$ by the same coupling. A Poisson
+probability $p_k(\lambda)$ has derivative $p_{k-1}(\lambda)-p_k(\lambda)$,
+where $p_{-1}=0$. These derivatives are summable locally uniformly
+in $\lambda>0$, and half their absolute sum is the maximum mass,
+by unimodality. This gives \eqref{eq:counttv}.
+
+Taking a single length and $s=1$ proves \eqref{eq:correction}
+from \eqref{eq:sharp}. More generally, if $U\to\infty$ with
+$U\le(1-\eta)L$ for fixed $0<\eta<1$, the expected number of
+terminal $\ell$-cycles with some $b(t_i)>U$ is asymptotic to
+$c_\ell(U^{1-\ell}-L^{1-\ell})$. At fixed offer time $T$, the
+limiting expected number still to come is $\mu_\ell-\rho_\ell(b(T))$,
+asymptotic to $c_\ell(\log T)^{1-\ell}$ as $T\to\infty$.
+Conditioning on $\Rn$ preserves convergence to $\Pi^\infty$
+in weighted variation by Theorem~\ref{thm:bounded} and saturation.
+The rates above concern the unconditional law.
+
+\subsection{The active population up to a growing time}
+Fix $J>1$ and take $B>10(d+J+1)$, to be chosen sufficiently large
+below. Put $T=n/L^B$, $X=b(T)+1$. The identity
+\[
+ t=\int_0^{b(t)}\frac{\dd x}{f(x)}
+ \sim \frac1{f(b(t))}\quad(t\to\infty)
+\]
+follows by differentiation of the two sides, since $f'/f\to-1$.
+Hence $X=L+O_{d,B}(D)$, $n f(X)\asymp L^B$ and
+$\ee^X=O_d(T L^{d-1})$.
+
+Run the process on $n-v$ vertices with $0\le v\le L$ and pair
+rates $1/n$. Write $A(t)$ for its active count and
+$H(t)=\int_0^t A(u)\,\dd u/n$. We claim
+\begin{equation}\label{eq:clock}
+ \PP\left(\sup_{0\le t\le T}|H(t)-b(t)|>L^{-J}\right)
+ \le\ee^{-L^3}.
+\end{equation}
+Work in the clock $x=H(t)$, writing $A_j$ for the count of vertices
+of degree below $j$ in this clock. Stop at $X$ or the first time
+$|A_d/(n f(x))-1|\ge L^{-J-3}$. Up to the stop, each active
+vertex is hit at rate $1+O(d/A_d)$, by \eqref{eq:counts}.
+The drift of $A_j$ is $A_{j-1}-A_j+O_d(1)$ for $1\le j\le d$,
+with $A_0=0$. Consequently $Y_j(x)=\ee^x(A_j-n f_j(x))$ satisfies
+\[
+ Y_j(x)=-v+\int_0^x (Y_{j-1}(u)+O_d(\ee^u))\,\dd u+M_j(x),
+\]
+where $Y_0=0$. The martingale $M_j$ has jumps of magnitude at most
+$2\ee^X$. Its predictable quadratic variation is bounded by
+\[
+ C\int_0^X n f(x)\ee^{2x}\,\dd x
+ \le C_d n\ee^X(1+X)^{d-1},
+\]
+since the total jump rate is at most $A_d/2$.
+
+For clarity, a compensated jump sum with jump bound $a$ and
+predictable quadratic variation at most $V$ has probability at
+most $2\exp(-c\min(z^2/V,z/a))$ of reaching absolute value $z$.
+For either sign, exponentiate $\lambda M-\lambda^2\langle M\rangle$
+with $0<\lambda\le1/a$. The drift is nonpositive by
+$\ee^u-1-u\le u^2$ for $|u|\le1$, so stopping at the first crossing
+and using $\lambda=\min(z/(2V),1/a)$ gives the bound.
+Here $z=nL^{-J-d-5}$ gives failure probability $o(\ee^{-L^3})$.
+Successive integration in $j$ gives $\sup_j|Y_j|=O(nL^{-J-5})$
+uniformly, including a possible crossing jump. As $\ee^x f(x)\ge1$,
+the relative error stop is impossible. Thus
+$\dd t/\dd x=(1+O(L^{-J-3}))/f(x)$ up to $X$.
+Integration and $t b'(t)\le b(t)$, by concavity, give
+\eqref{eq:clock}, since $b(T)=O(L)$ and $X-b(T)=1$.
+
+\subsection{A prescribed timetable}
+On $v\le L$ specified vertices take a simple graph with $e$ edges,
+no isolates and degrees $r_i\le d$. Prescribe the offer times
+$t_p\le T$ of its edges, and let $s_i$ be the latest prescribed
+time incident to vertex $i$. Uniformly in this data, the joint
+subprobability density for these times and acceptance of all
+prescribed edges is
+\begin{equation}\label{eq:forced}
+ (1+O(L^{1-J}))n^{-e}
+       \prod_i f_{d+1-r_i}(b(s_i)).
+\end{equation}
+It suffices to consider distinct times. Couple to an exterior
+process ignoring the specified vertices and using the identical
+single offers on all exterior pairs. At all times the sum of
+absolute differences in degrees over exterior vertices is at most
+$dv$. In fact, an exterior offer accepted in just one process
+meets an endpoint saturated in the other, decreasing the difference
+there by one, while increasing the difference at the other endpoint
+by at most one. Each contact from a specified vertex increases
+the sum by at most one.
+
+Conditional on the exterior clocks, let $A_0(t)$ denote the active
+count of the exterior process. The number of available outside
+partners of a specified vertex in the full process, ignoring the
+degree condition on that vertex itself, lies between
+$(A_0-dv-d)_+$ and $A_0+dv+d$. For pairs from a specified vertex
+to the exterior use repeated independent Poisson offers at rate
+$1/n$ per pair. This preserves the law, because an ineligible
+or already accepted edge cannot be accepted later. Equivalently,
+give each specified vertex an independent unit Poisson measure on
+the time-height plane. While active, at points below its current
+available partner count divided by $n$, select a uniform available
+partner using independent randomness. The hazard of each eligible
+pair is then exactly $1/n$.
+
+On success there are at most $d-r_i$ points for vertex $i$ through
+$s_i$ under the lower bound divided by $n$, since the vertex must
+stay active up to its last prescribed time. Conversely, with at
+most this many points under the upper bound divided by $n$ and no
+other offers inside the specified set through $T$, chronological
+induction gives success. Conditional on the exterior clocks, the
+bounds for different vertices use independent Poisson measures.
+Except on the event in \eqref{eq:clock}, their integrated intensities
+are within $L^{-J}+O_d(vT/n)$ of $b(s_i)$. For $j>0$,
+$-1\le(\log f_j)'\le0$. Thus both products of probabilities have
+relative error $O(L^{1-J})$ from the product in \eqref{eq:forced}.
+Even relative to this product the exceptional probability is
+negligible, since the product is at least $\ee^{-vX}$.
+The probability of excluding other internal offers and the
+exponential factors of the prescribed offer densities together
+cost $1-O(v^2 T/n)$. This proves \eqref{eq:forced}.
+
+\subsection{Factorial measures before the cutoff}
+Write $\Xi_n^T$ for the restriction to cycles completed by $T$.
+Fix $P>m+2$ and take $R=\lceil4PD/\log D\rceil$ for large $n$.
+For each $k\le R$ compare the expected counting measures on ordered
+lists of $k$ distinct occurrences in $\Xi_n^T$ and in $\Pi^{b(T)}$.
+The latter is the $k$-fold product of the truncated intensities
+on the tagged space. Its mass is at most $K^k$ by
+Theorem~\ref{thm:mixed}.
+
+For vertex-disjoint cycles, \eqref{eq:forced} and the substitution
+$x_p=b(t_p)$ give this product up to relative error
+$O(L^{1-J}+L^2/n)$. Indeed the $v$ slots have $\fall nv$
+injections, $v=e\le R\max\mathcal L\le L$, and the probability
+of selecting a particular rooted orientation is $1/(2\ell)$ for
+each cycle. For an overlapping list its union has $e>v$, by the
+same degree argument as before. Discard degrees above $d$.
+For one fixed identification of the slots, sum over injections,
+put $z_i=\max_{p\ni i} x_p$ and split $1/f(x_p)$ equally between
+the two endpoints. Using
+$f_{d+1-r}(z)\le K f(z)(1+z)^{1-r}$ and
+$f(z)/f(x)\le K\ee^{-(z-x)/2}$ for $z\ge x$ gives the density
+bound in the distinct edge variables
+\begin{equation}\label{eq:overlap}
+ K^v\prod_i\left[
+ (n f(z_i))^{1-r_i/2}(1+z_i)^{1-r_i}
+ \exp\left(-\tfrac14\sum_{p\ni i}(z_i-x_p)\right)\right].
+\end{equation}
+This counts the mass even when the image in mark space is singular.
+The first factors cost at most $(K L^{-B})^{e-v}$, since
+$r_i\ge2$ and $n f(b(T))\asymp L^B$.
+
+Each connected component with overlapping cycles contains a vertex
+of degree at least three. Anchor an incident edge $p$ there,
+retaining the integrable factor $(1+x_p)^{-2}$. Take a spanning
+tree of the line graph. The sum of absolute time differences
+across tree edges is at most $2d\sum_{i,p\ni i}(z_i-x_p)$, by
+charging each difference to the two incidences at their shared
+vertex. Integrating leaves first towards the anchor costs at most
+a constant per edge, by exponential integrability in the difference.
+For a component consisting of one cycle, keep its original factors
+in \eqref{eq:forced} and integrate by \eqref{eq:measure}.
+Thus the cost besides the power of $L^{-B}$ is at most $K^e$.
+Through order $R$ the choices of lengths and partitions of labelled
+slots number at most $(K R)^{K R}\le L^{K'P}$ with $K'$ depending
+only on $\mathcal L$. Choosing $J$ and then $B$ sufficiently large
+gives variation error $O(L^{-3P})$ for every factorial measure
+through this order. Constants in the product bounds may be taken
+independent of $J,B$ for sufficiently large $n$.
+
+For a measurable function $F$ of a point measure with $|F|\le1$
+put $\Delta_p F(\xi)=F(\xi+\delta_p)-F(\xi)$. At a measure of
+$N$ points, expand $F$ at zero through order $R-1$ by summing
+the iterated differences at zero over subsets of point indices.
+The remainder is at most $2^R\binom NR$. Indeed telescope the
+successive point additions, then telescope each first difference
+over its earlier points, stopping at order $R$. Each decreasing
+list contributes at most $2^R$ there. Taking expectations uses
+the factorial measures divided by the corresponding factorials.
+The difference between the laws in unweighted variation is at most
+\[
+ \ee^2 O(L^{-3P})+2^R(2K^R+O(L^{-3P}))/R!
+ =O(L^{-2P}).
+\]
+By Cauchy--Schwarz for the variation measure and the fixed moment
+bounds of Theorem~\ref{thm:bounded}, the error with weight
+$(1+|\xi|)^s$ is $O(L^{-P})$.
+
+\subsection{Removing the cutoff}
+To compare $\Xi_n^T$ with $\Xi_n$, use discrete exposure
+$S=L-(B+2)D$ and $I=\lceil D^2\rceil$. Except on an event of
+probability $O(\ee^{-I})$, \eqref{eq:floor} holds in the sense
+$n f(H_i)\le40i$ for all $i\ge I$, so $H_I\ge S$. Up to and
+including the step crossing $S$, we have $i\ge n f(S)/40$
+and $A_i\ge c_d n\ee^{-S}$. Conditional on the accepted chain
+the successive waiting times are independent exponentials of
+means $n/F_i$. Their total mean through the crossing is at most
+$K_d(S+1)\ee^S=o(T)$ since $n/F_i\le nh_i/A_i$.
+Their total variance is bounded by
+\[
+ K_d n^2\sum_{i\ge n f(S)/40}i^{-4}
+ \le K_d n^2(n\ee^{-S})^{-3}.
+\]
+The summation uses the decreasing deficit index, since the same
+active count may occur repeatedly. Chebyshev's inequality gives
+failure to reach exposure $S$ by time $T$ with probability
+$O(L^{-B})+O(\ee^{-I})$.
+
+By Theorem~\ref{thm:boundary} at this $S$, the probability that
+$\Xi_n^T\ne\Xi_n$ is $O(D^{m}L^{-m})$, summing over the fixed
+lengths. The restriction coupling of $\Pi^{b(T)}$ and $\Pi^L$
+has disagreement probability $O(D L^{-m})$ by
+Theorem~\ref{thm:catalan}, since $|b(T)-L|=O(D)$. In either
+coupling, weighted variation is at most the expectation of the
+sum of both weights on disagreement. By H\"older's inequality
+and the bounded moments of every fixed order this is
+$O_\delta(L^{-m+\delta})$ for any $\delta>0$. This finishes the
+proof of \eqref{eq:sharp}.
+
+\section*{Further questions}
+How fast can the maximum length in the joint approximation grow?
+A second question is whether conditioning on regularity changes
+the first correction. Saturation failure has probability of order
+$1/\log n$ along $dn$ even \cite{sharp}, larger than the correction
+at any fixed length.
+
+\section*{Formal proofs and reproducibility}
+The Lean library \texttt{lean/LastCycles/} proves the numbered
+results from the finite process, using the exposure and saturation
+estimates in \texttt{lean/LateClique/}. The profiles and means in
+these statements are defined by \eqref{eq:flow}. The integral
+identification \eqref{eq:profile}, the marked approximation in
+Section~\ref{sec:marked} and its consequences including
+\eqref{eq:correction} are separate mathematical arguments outside
+Lean. The comparison files are in \texttt{lean/palomar/LastCycles/}.
+The script \texttt{checks/cycles.py} gives finite tests. The
+directories \texttt{lean/} and \texttt{checks/} are relative to
+the package root or to \texttt{anc/} in a preprint archive.
+
+\begin{thebibliography}{10}
+
+\bibitem{hm} V. Harangi and K. M\'arton,
+\emph{An excess of cycles in the random $d$-process},
+preprint (2026), \arx{2612.10804}.
+
+\bibitem{local} B. R\'ath, M. Sz\H oke and L. Warnke,
+\emph{Local limit of the random degree constrained process},
+Electron. J. Probab. \textbf{31} (2026), Paper No.~10, 1--65,
+\doi{10.1214/25-EJP1471}.
+
+\bibitem{orig} A. Ruci\'nski and N. C. Wormald,
+\emph{Random graph processes with degree restrictions},
+Combin. Probab. Comput. \textbf{1} (1992), 169--180,
+\doi{10.1017/S0963548300000183}.
+
+\bibitem{two} A. Ruci\'nski and N. C. Wormald,
+\emph{Random graph processes with maximum degree 2},
+Ann. Appl. Probab. \textbf{7} (1997), 183--199,
+\doi{10.1214/aoap/1034625259}.
+
+\bibitem{sharp} A. Ruci\'nski and N. C. Wormald,
+\emph{Sharper analysis of the random graph $d$-process via a balls-in-bins model},
+Ann. Appl. Probab. \textbf{36} (2026), 2097--2131,
+\doi{10.1214/25-AAP2274}, \arx{2311.04743}.
+
+\end{thebibliography}
+\end{document}

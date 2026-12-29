@@ -71,6 +71,7 @@ lemma interpolate (hK : 0 < K) (d l r n : ℕ) (S : ℝ) :
   simp only [earlyMoment,finalMoment,pow_one] at he ⊢
   linarith
 
+/-- Transfer of moments from fixed exposure to the terminal graph. See `cor:transfer`. -/
 theorem lateMoments (d l r : ℕ) (hd : 2 ≤ d) (hl : 3 ≤ l) :
     ∀ ε : ℝ, 0 < ε → ∀ᶠ S : ℕ in Filter.atTop, ∀ᶠ n : ℕ in Filter.atTop,
       |finalMoment d l r n - earlyMoment d l r n S| ≤ ε := by
