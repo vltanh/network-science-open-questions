@@ -375,6 +375,14 @@ def terminalSlope (c θ z : ℝ) : ℝ :=
 /-- Residual degree minimizing the activity bound at multiplier c. -/
 def windowMin (c z : ℝ) : ℝ := Real.exp ((2/3)*Real.log (z/(2*c)))
 
+/-- Vertex connectivity at least d, expressed by the absence of a surviving cut.
+A Boolean colouring constant along the surviving edges is constant on all survivors. -/
+def robust (G : Finset (V × V)) (d : ℕ) : Prop :=
+  d < Fintype.card V ∧
+    ∀ S : Finset V, S.card < d → ∀ f : V → Bool,
+      (∀ e ∈ G, e.1 ∉ S → e.2 ∉ S → f e.1 = f e.2) →
+      ∀ u, u ∉ S → ∀ v, v ∉ S → f u = f v
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
 
@@ -783,5 +791,9 @@ theorem denseProfiles (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop) :
     ∀ᶠ i in atTop, ∃ q k : ℕ, 1 ≤ k ∧ 8*k ≤ d i ∧ d i*k = 2*q ∧
       Real.exp (-64) * ((d i:ℝ)^3/n i) ≤ constantRate (n i) (d i) (m i) q k := by sorry
+
+theorem connectedClique (n d : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : Even (n*d)) :
+    ∃ G : Finset (Fin n × Fin n), simple G ∧ regular G d ∧ robust G d ∧
+      ∃ D : Finset (Fin n), D.card = d ∧ cliqueOn G D := by sorry
 
 end EdgeOrdersChallenge

@@ -375,5 +375,13 @@ def terminalSlope (c θ z : ℝ) : ℝ :=
 /-- Residual degree minimizing the activity bound at multiplier c. -/
 def windowMin (c z : ℝ) : ℝ := Real.exp ((2/3)*Real.log (z/(2*c)))
 
+/-- Vertex connectivity at least d, expressed by the absence of a surviving cut.
+A Boolean colouring constant along the surviving edges is constant on all survivors. -/
+def robust (G : Finset (V × V)) (d : ℕ) : Prop :=
+  d < Fintype.card V ∧
+    ∀ S : Finset V, S.card < d → ∀ f : V → Bool,
+      (∀ e ∈ G, e.1 ∉ S → e.2 ∉ S → f e.1 = f e.2) →
+      ∀ u, u ∉ S → ∀ v, v ∉ S → f u = f v
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
