@@ -1,0 +1,265 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\bits}{\{0,1\}}
+\title[Random words for dense graph traversal]{A random-word threshold for dense universal traversal sequences}
+\subjclass[2020]{Primary 05C85. Secondary 60J10, 68Q17}
+\keywords{Universal traversal sequence, random walk, port labelling, finite field}
+\date{}
+\begin{document}
+\begin{abstract}
+Let $n=4q$ or $4q-1$ and $d=\lfloor n/2\rfloor-1$. A uniform random word of length $\lfloor 2^{-18}q^4\rfloor$ has probability $O(1/q)$ of traversing a certain fixed connected simple $d$-regular graph from a fixed start under every port labelling. At degrees at least $\lfloor n/2\rfloor$, a random word of length $O(n^3\log n)$ succeeds on all graphs with high probability. The lower bound uses a binary system for hiding an edge. Its rows record directed transitions between successive opportunities to traverse the edge. A signed excursion calculation controls dependencies among the rows. The minimum length over deliberately chosen words remains open.
+\end{abstract}
+\maketitle
+
+\section{Two measures of length}
+
+At each vertex of a connected simple undirected $d$-regular graph, label the incident edges bijectively with $\{0,\ldots,d-1\}$. The labels at opposite ends of an edge may differ \cite{AKLLR}. Each letter sends a walker along the edge with that label at its current vertex. A universal traversal sequence visits every vertex on every such graph of order $n$, under every labelling and from every starting point. Write $U(n,d)$ for its minimum length. Write $M(n,d)$ for the least length at which a word of independent uniform letters is universal with probability at least $1/2$. Restrict to admissible orders and degrees, in particular $dn$ even.
+
+Chandra et al.\ \cite[p.~325]{CRRST} ask whether $U(n,d)$ drops sharply at $d=\lfloor n/2\rfloor$. The same question appears in \cite[\S6]{BRTa}. For $d$ linear in $n$ up to $n/3-2$, Borodin, Ruzzo and Tompa \cite{BRTa,BRT} give $U(n,d)=\Omega(n^4)$. Their cubic lower bound reaches $d=n/2-1$ when $4\mid n$ \cite[Theorem~3]{BRTa}. The later reflecting-sequence bound of Dai \cite{Dai} treats $3\le d\le n/17+1$. The complete-graph lower bound of Alon, Azar and Ravid \cite{AAR} concerns visiting vertices. The following result deals with the random words used to obtain upper bounds.
+
+\begin{main}
+Let $q\to\infty$, $\delta\in\bits$ and
+\[
+ d=2q-2+\delta,\qquad n\ge 2q+d+1,\qquad dn\ \text{even}.
+\]
+There is a fixed connected simple $d$-regular graph on $n$ vertices and a fixed start for which the probability of traversal under every labelling is $O(1/q)$ at any length at most $\lfloor 2^{-18}q^4\rfloor$. In particular, for $n=4q$ or $4q-1$ and $d=\lfloor n/2\rfloor-1$,
+\[
+ \Omega(n^4)\le M(n,d)\le O(n^4\log n).
+\]
+For all admissible $d\ge\lfloor n/2\rfloor$, a length $O(n^3\log n)$ suffices with probability tending to one.
+\end{main}
+
+The same lower bound on $M$ applies at $(n,d)=(4q+2,2q-1)$, one degree below $(4q+2,2q)$, which this construction leaves open. For $n=4q+1$, degree $\lfloor n/2\rfloor-1$ is inadmissible. For $n=4q-1$ the first admissible degree above the lower bound case is $2q$.
+
+For the upper estimates, let $R_*$ bound all pairwise effective resistances with unit edge resistances and put $m=dn/2$. The commute identity and the epoch argument of \cite[Theorems~2.1 and~2.6]{CRRST} apply. Conditional on any past, the chance to miss a fixed target in $\lfloor4mR_*\rfloor+1$ fresh letters is at most $1/2$, since the mean hitting time is at most $2mR_*$. There are at most $n^{dn+2}$ port tables with starts and targets. Thus $\lceil 2(dn+2)\log_2 n\rceil$ epochs suffice with failure probability tending to zero. At half degree or higher take $R_*=4/d$ by \cite[Theorem~3.3]{CRRST}. If $3(d+1)>n$, a shortest path of length six would give disjoint closed neighbourhoods at positions $0,3,6$. Hence the diameter is at most five and $R_*=5$ suffices by the path bound. This proves the upper estimates.
+
+\section{Hiding an edge by changing the labels}
+
+The switching argument of \cite[Lemma~4]{BRTa} turns edge avoidance on a smaller graph into failure of vertex traversal. Their Lemmas~5 and~6 use binary choices between copies of vertices. Here the two copies of a vertex have \emph{both} available neighbours over each other vertex. This preserves a degree close to the full order of the smaller graph. The binary choices can be made separately at the two ends of a projected edge.
+
+Take $q\ge3$ and write $[q]=\{1,\dots,q\}$. Let $H$ on $[q]\times\F$ have all edges between distinct fibres. Include the edge inside each fibre precisely when $\delta=1$. At base vertex $i$ assign the $d$ letters in any order to the slots $(j,c)$ for $j\ne i$ and $c\in\F$, and to a vertical slot if $\delta=1$. Use this same order on both sheets. Choose bits $x_{ij}$ for ordered pairs $i\ne j$. At $(i,s)$ the slot $(j,c)$ leads to
+\[
+                  (j,s+x_{ij}+c).
+\]
+The vertical slot leads to $(i,s+1)$.
+
+\begin{lemma}\label{lem:ports}
+For all $s,x\in\F$ one has $s+x\ne s+(x+1)$.
+\end{lemma}
+\begin{proof}
+Cancellation would give $0=1$.
+\end{proof}
+
+By Lemma~\ref{lem:ports} the slots at each vertex label its incident edges bijectively for arbitrary bits. In particular $x_{ij}$ and $x_{ji}$ are independent choices. No choice changes the walk projected onto $[q]$.
+
+Fix the projected start $o$ and a candidate pair $T=\{a,b\}\subset [q]\setminus\{o\}$. Set $x_{ab}=x_{ba}=0$ and let $E$ index the remaining ordered pairs. Only steps across $T$ of colour $c=0$ can traverse the target edge $\{(a,0),(b,0)\}$. Call these steps hits, even if the walker is on sheet one. If there are no hits, avoidance holds. Otherwise number the hits $0,\ldots,t$. Immediately before hit $i$ the sheet is
+\[
+                s+A_i(x)+\Delta_i,
+\]
+where $s$ is the starting sheet, $A_i(x)$ sums the bits of free directed transitions before that hit with multiplicity, and $\Delta_i$ sums the colours and vertical flips. All sums are in $\F$. Write \emph{evasion} for existence of $s,x$ making every displayed sheet one. Define the linear map $L:\F^E\to\F^t$ and vector $b'\in\F^t$ by
+\[
+ (Lx)_i=A_{i+1}(x)-A_i(x),\qquad b'_i=\Delta_i-\Delta_{i+1}
+ \qquad (0\le i<t).
+\]
+
+\begin{lemma}\label{lem:consecutive}
+Evasion holds exactly when $Lx=b'$ has a solution.
+\end{lemma}
+\begin{proof}
+Subtract consecutive sheet conditions. Conversely, given a solution, take $s=1-A_0(x)-\Delta_0$. The consecutive differences vanish, so induction gives every sheet condition.
+\end{proof}
+
+\begin{theorem}\label{thm:witness}
+Evasion fails exactly when a linear functional $f$ on $\F^t$ satisfies $fL=0$ and $f(b')=1$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:consecutive} failure means that $b'$ is outside the image of $L$. A basis of the image then extends by $b'$ and further vectors to a basis of the codomain. Take the coordinate functional of $b'$. Conversely, applying such a functional rules out any solution.
+\end{proof}
+
+Write $X_i\in\F^E$ for row $i$ of $L$, the parity vector of free directed transitions between hits $i$ and $i+1$. The functional selects a subset of these intervals whose vectors sum to zero and whose offsets sum to one. This gives a necessary condition for every universal word, for every slot order and every candidate pair, as follows.
+
+Given evasion, delete the target edge of $H$. On $n-2q\ge d+1$ further vertices take the circulant with steps $\pm1,\ldots,\pm\lfloor d/2\rfloor$ and add the diameters when $d$ is odd (the order is then even). Delete one cycle edge. Join its endpoints to $(a,0)$ and $(b,0)$ respectively, using the vacated slots on the left. Both parts remain connected after their deletions, by a triangle in $H$ and the surviving cycle path on the right. The resulting graph is simple, connected and $d$-regular. Since the walker never attempted the deleted edge, it stays in $H$ throughout. Permuting fibres while fixing $o$ and interchanging the two vertices over $o$ if necessary transports the graph and start to a single prescribed pair and sheet. Transport all labels by this isomorphism. Thus the graph and start can be fixed before the word is drawn.
+
+\section{Dependencies and characters}
+
+Extend a finite random word by fresh independent letters forever. For a fixed $T$, a hit has uniformly positive probability in the next two steps from every vertex, for each fixed $q$. There are almost surely infinitely many hits. The calculation will use the first
+\[
+                        t=\lfloor q^2/4096\rfloor
+\]
+intervals between successive hits, without any condition on their completion time. Put $R=[q]\setminus T$ and $r=q-2$. Each step goes to any given different base vertex with probability $2/d$ and stays put with probability $\delta/d$.
+
+An excursion leaves $T$, runs in $R$ and ends on first return to $T$. Write $N_i$ for the number of excursions in interval $i$. At either vertex of $T$, ignoring steps internal to $T$ other than hits, a hit competes with a departure to $R$ in the ratio $1:2r$. The Markov property at hits and returns therefore gives independent counts with
+\[
+              \PP(N_i=k)=p(1-p)^k,\quad k\ge0,\qquad p=(1+2r)^{-1}.
+\]
+Call intervals with $N_i\ge1$ active. The aim is to bound the probability of a nonempty zero sum of active rows by $O(1/q)$.
+
+For $z\in\F$ write $\chi(z)=(-1)^z$. Vectors indexed by $E$ have the usual binary dot product.
+\begin{lemma}\label{lem:xor}
+$\chi(z+w)=\chi(z)\chi(w)$ for all $z,w\in\F$.
+\end{lemma}
+\begin{proof}
+If either bit is zero the identity follows from $\chi(0)=1$. Two ones sum to zero and their signs multiply to one.
+\end{proof}
+\begin{lemma}\label{lem:ortho}
+The sum of $\chi(x\cdot y)$ over $y\in\F^E$ is $2^{|E|}$ for $x=0$ and zero otherwise.
+\end{lemma}
+\begin{proof}
+At zero each term is one. At a nonzero coordinate of $x$, toggling that coordinate of $y$ negates each summand by Lemma~\ref{lem:xor} and permutes the summation set.
+\end{proof}
+\begin{lemma}\label{lem:product}
+For any finite set $S$ of interval indices,
+\[
+       \chi\Big(\Big(\sum_{i\in S} X_i\Big)\cdot y\Big)
+                 =\prod_{i\in S}\chi(X_i\cdot y).
+\]
+\end{lemma}
+\begin{proof}
+Induct on $S$, using distributivity and Lemma~\ref{lem:xor} at insertion. The empty product is one.
+\end{proof}
+\begin{theorem}\label{thm:transform}
+For every finite $S$,
+\[
+ \sum_{y\in\F^E}\prod_{i\in S}\chi(X_i\cdot y)
+      =2^{|E|}\,\mathbf 1\Big\{\sum_{i\in S}X_i=0\Big\}.
+\]
+\end{theorem}
+\begin{proof}
+Combine Lemma~\ref{lem:product} with Lemma~\ref{lem:ortho}.
+\end{proof}
+
+\section{A signed excursion estimate}
+
+Independently of the walk, take $y$ uniform and put $\sigma_{ij}=\chi(y_{ij})$ for $(i,j)\in E$. These auxiliary signs test a relation by Theorem~\ref{thm:transform}. Given the walk, the factor for a row is the product of signs along its excursions. Internal steps of $T$ and vertical steps contribute one.
+
+Record the vertex just after the initial hit, all internal $T$ steps and hits through the first $t$ intervals, and the ordered endpoints in $T$ of each excursion. Leave the excursion lengths and interiors unrecorded. Conditional on this record, excursions are independent with their respective endpoint laws. Indeed each specified path probability factors by the transition rule, and summing over the interior paths of each excursion normalizes these factors separately. The starting prefix up to the initial hit contributes only its terminal state by the strong Markov property.
+
+For endpoints $u,v\in T$, possibly equal, set $\alpha_i=\sigma_{ui}$ and $\beta_i=\sigma_{iv}$ for $i\in R$. Define the real matrix $B$ on $R$ by
+\[
+ B_{ij}=\frac{2}{d}\sigma_{ij}\quad (i\ne j),\qquad B_{ii}=\frac{\delta}{d}.
+\]
+The conditional expected sign product of that excursion is
+\[
+                 f_{uv}=\frac{4}{rd}\alpha^\top (I-B)^{-1}\beta .
+\]
+In fact the entry point of $R$ is uniform. A step to the specified exit $v$ has probability $2/d$ and either exit is equally likely. Conditioning on $v$ thus doubles the sum over the number of intermediate steps, with the term for $k$ such steps containing $B^k$. Absolute row sums are $1-4/d<1$, justifying the series.
+
+Put $\phi=\max_{u,v\in T}|f_{uv}|$ and $G=\{\|B\|_2\le1/2\}$, using the Euclidean operator norm. Always $\phi\le1$. On $G$ the inverse has norm at most two, so $\phi\le8/d$. Conditional on the internal signs, $\alpha$ and $\beta$ are independent vectors of independent uniform signs even when $u=v$, by the direction of the arcs. Thus
+\[
+ \EE_y[\mathbf 1_G\phi^2]\le
+ 4\left(\frac{4}{rd}\right)^2 4r=\frac{256}{rd^2}.
+\]
+Indeed each squared bilinear form averages to the squared Frobenius norm of the inverse, bounded by $4r$ on $G$.
+
+For large $q$,
+\[
+                    \PP_y(G^c)\le2\cdot81^r\exp(-d^2/288).
+\]
+To see this, put $W=(dB-\delta I)/2$. On $G^c$, $\|W\|_2>d/6$. A maximal $1/4$-separated set on the Euclidean unit sphere has size at most $9^r$ by packing balls of radius $1/8$ in the ball of radius $9/8$. It is a net. Approximating both maximizing vectors by net points loses at most $\|W\|_2/2$, so some net pair $z,w$ has $|z^\top Ww|>d/12$. For fixed vectors this is a signed sum with sum of squared coefficients at most one. Its exponential moment at $\theta$ is at most $\exp(\theta^2/2)$ by $\cosh x\le\exp(x^2/2)$. Use both tails at $\theta=d/12$ and sum over net pairs.
+
+\section{Summing over intervals}
+
+The following elementary estimates are stated for rational $h$. The signed matrix calculation uses rational entries throughout.
+\begin{lemma}\label{lem:subset}
+For a finite index set $J$ of size $m$,
+$\sum_{\varnothing\ne S\subseteq J}h^{|S|}=(1+h)^m-1$.
+\end{lemma}
+\begin{proof}
+Expand the product of $1+h$ over $J$ and remove the empty selection.
+\end{proof}
+\begin{lemma}\label{lem:small}
+For $h\ge0$ and $mh\le1/2$, $(1+h)^m-1\le2mh$.
+\end{lemma}
+\begin{proof}
+Start at $m=0$. If $(m+1)h\le1/2$, multiply the inductive upper bound $1+2mh$ by $1+h$ and use $2mh^2\le h$.
+\end{proof}
+\begin{lemma}\label{lem:moment}
+For $|J|=m$, $h\ge0$ and $mh\le1/2$, the sum of $h^{|S|}$ over nonempty subsets of $J$ is at most $2mh$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:subset} and Lemma~\ref{lem:small}.
+\end{proof}
+\begin{lemma}\label{lem:quad}
+If $h\ge0$ and $mh\le1/2$, then
+$(1+h)^m-1-mh\le2(mh)^2$.
+\end{lemma}
+\begin{proof}
+Induct from zero. The increment of the left side is $h((1+h)^m-1)\le 2mh^2$ by Lemma~\ref{lem:small}. The increment of the right side is $2(2m+1)h^2$.
+\end{proof}
+
+For a nonempty $S\subseteq\{0,\ldots,t-1\}$, multiply the normalized identity in Theorem~\ref{thm:transform} by the indicator that $N_i\ge1$ for all $i\in S$. Take expectation over the walk. For fixed signs, conditioning on the record bounds the absolute value of the conditional product expectation by $\prod_{i\in S}\phi^{N_i}$ on that event. Averaging over the record factors the bound by independence of the counts. For $y\in G$ the multiplier per index is
+\[
+        h=\sum_{k\ge1}p(1-p)^k\phi^k\le 2p\phi\le 16/q^2
+\]
+for large $q$, since $\phi\le1/2$, $p\le1/q$ and $d\ge q$. In particular $th\le1/2$. For $y\notin G$ use the bound one for each subset. In total the bad signs cost at most $2^t\PP_y(G^c)=\exp(-\Omega(q^2))$ since $(\log 2)/4096<1/288$.
+
+Lemma~\ref{lem:moment} and Cauchy--Schwarz already give $O(q^{-1/2})$ for the contribution from $G$. A singleton with exactly one excursion cannot be a zero row. Its departure arc from $T$ occurs exactly once. For singleton events, therefore, impose $N_i\ge2$ before the transform. This reduces the multiplier to at most $2p\phi^2$. For the larger subsets Lemmas~\ref{lem:subset} and~\ref{lem:quad} give the bound $2(th)^2$. Summing these estimates bounds the probability of any dependence among active rows by
+\[
+ 2^t\PP_y(G^c)+(2tp+8t^2p^2)\EE_y[\mathbf 1_G\phi^2]
+                      =O(q^{-1}).
+\]
+
+\section{Choosing a pair in the finite word}
+
+Use the prefix of length $\ell=\lfloor2^{-18}q^4\rfloor$. Consider all $\binom{q-1}{2}>q^2/4$ candidate pairs for large $q$, with a common choice of projected start and slot orders. Discard a pair if its first $t$ intervals in the infinite extension have dependent active rows. By the last estimate the expected number discarded is $O(q)$, so with probability $1-O(1/q)$ at most $q^2/16$ are discarded. Also discard pairs with more than $t$ hits in the prefix. Each step can hit at most one pair, so at most $\ell/t\le q^2/32$ pairs are lost for large $q$. Every remaining pair has all its complete prefix intervals among those tested.
+
+Consecutive hits with no intermediate step contribute a zero row and zero offset. Other intervals staying inside $T$ need care. For example a zero-colour step $a$ to $b$, a colour-one return and another zero-colour step $a$ to $b$ give a zero row with offset one. A vertical flip between zero-colour crossings has the same effect.
+
+Discard every pair for which the prefix contains three consecutive steps, the first crossing that pair and both subsequent steps remaining inside it. Such a window catches every interval between nonconsecutive hits with no excursion. Partition window starts by residue modulo three. For a single residue the windows are disjoint. Given the past through the first step of a window, a crossing determines its pair and each further step stays inside with probability $(2+\delta)/d$. A vertical first step cannot qualify. Thus for the number $Z$ of qualifying windows in one residue,
+\[
+ \EE[2^Z]\le(1+9/q^2)^\ell\le\exp(9\ell/q^2)
+\]
+by iterated conditioning. Markov's inequality gives $\PP(Z>q^2/48)\le\exp(-\Omega(q^2))$, since $9\cdot 2^{-18}<(\log 2)/48$. Except on an exponentially unlikely event these windows discard at most $q^2/16$ pairs in all.
+
+Consequently, a candidate remains with probability $1-O(1/q)$. Its active rows are independent and all other rows and offsets vanish. No functional in Theorem~\ref{thm:witness} exists, so the word admits evasion. The switch proves failure of traversal under some labelling at the fixed graph and start. Since extending a universal word preserves universality, the bound holds at all shorter lengths. This completes the proof of the main result.
+
+\section{Testing a word}
+
+For a finite word the affine system gives an algorithm to produce a counterexample to universality when the test succeeds. Fix the start $o$ and a slot order at each base vertex. Scan the projected word once, maintaining the prefix parity mask of all $q(q-1)$ directed transitions, the prefix offset and a separate bit position with coefficient one for the initial sheet. At each hit, before updating these quantities, save the augmented mask and one minus the offset in a list indexed by the hit pair. Ignore pairs containing $o$.
+
+For each candidate $T=\{a,b\}$ clear positions $ab$ and $ba$ from every mask in its list. Use binary elimination to test the resulting equations, including the starting bit. A solution yields the port table by the construction of Section~2. The lists together have at most $\ell$ rows. With dense bit arrays, reducing each row against at most $O(q^2)$ pivots takes $O(q^4)$ bit operations. Thus the test takes $O((\ell+1)q^4)$ bit operations for the equations, plus the cost of writing out a witness. An inconsistent system for every pair leaves the word undecided.
+
+The accompanying checks compare elimination against direct enumeration on $q=3$ for all words through length five with cyclic slot orders. They verify the signed exit equations over the rationals for $r=2$, and construct and traverse switched graphs on seeded longer words. These finite tests exercise the construction. The probability estimate follows from the preceding argument.
+
+\section{The deterministic gap}
+
+For $n=4q$ at degree $2q-1$, the estimates for $U$ still leave a cubic lower bound and an $O(n^4\log n)$ upper bound. A rare set of words could contain universal sequences. For a fixed word, one possible approach is to randomize the orders of slots separately at the base vertices and estimate the probability of a relation with odd offset. Repeated letters at a vertex then reuse the same slot, so the excursion counts need not be geometric. Controlling such repeats or exploiting them to find a missed edge is the remaining issue for this approach.
+
+\begin{thebibliography}{9}
+\bibitem{AKLLR}
+R.~Aleliunas, R.~M. Karp, R.~J. Lipton, L.~Lov\'asz and C.~Rackoff,
+\emph{Random walks, universal traversal sequences, and the complexity of maze problems},
+Proc. 20th Annual Symposium on Foundations of Computer Science, IEEE, 1979, 218--223. \doi{10.1109/SFCS.1979.34}.
+\bibitem{AAR}
+N.~Alon, Y.~Azar and Y.~Ravid,
+\emph{Universal sequences for complete graphs},
+Discrete Appl. Math. \textbf{27} (1990), 25--28. \doi{10.1016/0166-218X(90)90125-V}.
+\bibitem{BRTa}
+A.~Borodin, W.~L. Ruzzo and M.~Tompa,
+\href{https://www.cs.toronto.edu/~bor/Papers/lower-bounds-on-length-of-universal-traversal-sequences.pdf}{\emph{Lower bounds on the length of universal traversal sequences} (detailed abstract)}, Proc. 21st Annual ACM Symposium on Theory of Computing, 1989, \S\S2, 6, pp.~564--567 and 572.
+\bibitem{BRT}
+A.~Borodin, W.~L. Ruzzo and M.~Tompa,
+\emph{Lower bounds on the length of universal traversal sequences},
+J. Comput. System Sci. \textbf{45} (1992), 180--203. \doi{10.1016/0022-0000(92)90046-L}.
+\bibitem{CRRST}
+A.~K. Chandra, P.~Raghavan, W.~L. Ruzzo, R.~Smolensky and P.~Tiwari,
+\emph{The electrical resistance of a graph captures its commute and cover times},
+Comput. Complexity \textbf{6} (1996/1997), 312--340. \doi{10.1007/BF01270385}.
+\bibitem{Dai}
+H.~K. Dai,
+\emph{Length lower bounds for reflecting sequences and universal traversal sequences},
+Discrete Math. \textbf{338} (2015), 1042--1065. \doi{10.1016/j.disc.2015.01.018}.
+\end{thebibliography}
+\end{document}
