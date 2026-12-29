@@ -1,0 +1,142 @@
+version: v0.4
+project:
+  name: Raising vertex connectivity with short paths
+  description: A Hall matching on vertices and tight rectangles, followed by switching, constructs an
+    augmentation raising vertex connectivity by one. After inclusion-minimal pruning the new edges form
+    disjoint paths, each with at most the order minus the initial connectivity parameter in vertices.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05C40
+  - 05C70
+  - 05C38
+sources:
+- title: Raising vertex connectivity with short paths
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: Minimal edge-coverings of pairs of sets
+  authors:
+  - András Frank
+  - Tibor Jordán
+  id: https://doi.org/10.1006/jctb.1995.1044
+  location: Corollary 4.8 and p. 95
+  relationship: background
+  note: The path augmentation theorem and request for a direct proof.
+- title: An algorithm to increase the node-connectivity of a digraph by one
+  authors:
+  - András Frank
+  - László A. Végh
+  id: https://doi.org/10.1016/j.disopt.2008.03.002
+  location: Lemmas 2.4, 2.5 and 3.1
+  relationship: background
+  note: Restriction and improving switches.
+- title: Connectivity augmentation algorithms
+  authors:
+  - László Végh
+  id: https://www.laszlovegh.eu/papers/vegh-thesis.pdf
+  location: Chapter 2, Theorem 2.10 and Lemma 2.11
+  relationship: background
+  note: Ordered set pairs and the switching argument.
+- title: Independence free graphs and vertex connectivity augmentation
+  authors:
+  - Bill Jackson
+  - Tibor Jordán
+  id: https://doi.org/10.1016/j.jctb.2004.01.004
+  location: Discussion of optimal path augmentations in Section 5.1
+  relationship: background
+  note: The related minimum-cardinality question for large optimum.
+- title: Augmenting undirected node-connectivity by one
+  authors:
+  - László A. Végh
+  id: https://doi.org/10.1137/100787507
+  location: Theorem 1.3 and Section 5.1
+  relationship: background
+  note: Unrestricted optimum and degree questions.
+related_formalizations: []
+status:
+  scope: Finite undirected graphs, initial connectivity parameter k at least zero and order n at least
+    k+2. The conclusion gives disjoint new paths with at most n-k vertices each. The permutation lemma
+    applies to asymmetric relations too.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: See CREDITS.md in the answer package.
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences: Connectivity uses the separator characterization. A linear forest has maximum degree at
+    most two and a vertex of degree at most one in every nonempty induced subgraph. A positive length
+    walk without immediate reversals has fewer than n-k edges. The manuscript explains the definitions
+    and gives the sharpness example. Minimum cardinality is a separate problem.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: Independent automated review covered the Hall argument and critical cuts. A separate review compared
+    the pinned challenge with Corollary 4.8, checked the endpoint cases and examined the sharpness example.
+    Expert review is open.
+alignment:
+  namespace: PathCoverChallenge
+  statements:
+  - source: Lemma 1
+    lean: PathCoverChallenge.projections
+    module: PathCover.Solution
+    status: proved
+    note: The row and column projections of pairwise disjoint tight rectangles each have cardinality at
+      least the family size.
+  - source: Lemma 2
+    lean: PathCoverChallenge.matching
+    module: PathCover.Solution
+    status: proved
+    note: A cross-free family admits a permutation using the allowed steps. Inactive rectangle nodes are
+      fixed.
+  - source: Lemma 3
+    lean: PathCoverChallenge.splice
+    module: PathCover.Solution
+    status: proved
+    note: Suppressing the rectangle nodes gives a permutation hitting every active rectangle.
+  - source: Lemma 4
+    lean: PathCoverChallenge.switching
+    module: PathCover.Solution
+    status: proved
+    note: For a closed family, a permutation covering the pairs compatible with a pivot implies one covering
+      the family.
+  - source: Theorem 5
+    lean: PathCoverChallenge.permutation
+    module: PathCover.Solution
+    status: proved
+    note: A single permutation hits all tight ordered pairs.
+  - source: Lemma 6
+    lean: PathCoverChallenge.prune
+    module: PathCover.Solution
+    status: proved
+    note: A fresh covering graph of maximum degree at most two contains a linear subcover with a strict
+      walk length bound.
+  - source: Theorem 7
+    lean: PathCoverChallenge.paths
+    module: PathCover.Solution
+    status: proved
+    note: A fresh symmetric linear forest raises vertex connectivity by one and bounds path order by the
+      initial order minus the initial connectivity parameter.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.
