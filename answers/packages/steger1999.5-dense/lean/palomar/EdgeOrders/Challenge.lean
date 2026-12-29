@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Logic.Equiv.Fintype
 public import Mathlib.Data.Fintype.Pi
@@ -299,6 +300,33 @@ def cappedWeight (G : Finset (V × V)) (q : ℕ) (L : ℝ) (π : Fin G.card ≃ 
 /-- All simple graphs on the vertex set with a specified degree sequence. -/
 def realizations (j : V → ℕ) : Finset (Finset (V × V)) :=
   univ.filter (fun I => simple I ∧ degree I = j)
+
+/-- Leading log factor for the clique contribution at a fixed terminal size. -/
+def cliqueRate (m q : ℕ) : ℝ :=
+  q * (3*Real.log q + 4*Real.log 2 - 3 - Real.log m)
+
+/-- Cost from the enumeration scale, ranks through q and the singular product. -/
+def cliqueLoss (n d m q : ℕ) : ℝ :=
+  let ρ := (d:ℝ)/(n-1:ℝ)
+  1 + 4*(q:ℝ)^2/m + 2*q*((d:ℝ)/n) + (d:ℝ)^2/(12*n) +
+    200*ρ*(2+Real.log m) + 10*d*ρ^2
+
+/-- Rank-summed coefficient of the edge interaction in the root window. -/
+def cliqueTilt (n d q : ℕ) : ℝ :=
+  (1+2*((d:ℝ)/n))*(1+Real.log (4*q))/(4*q)
+
+/-- Loss in the bound conditioned on the first exterior edge. -/
+def boundaryLoss (n d m q : ℕ) (U : ℝ) : ℝ :=
+  cliqueTilt n d q * ((4*q+1)*((d:ℝ)/n)) +
+    (80*(q:ℝ)^2 + 4*d*(U+2*q))/m * (1+Real.log m)
+
+/-- Loss for a prescribed terminal set without a prescribed exterior edge. -/
+def coarseLoss (m q : ℕ) (W : ℝ) : ℝ :=
+  10*Real.sqrt W + 5 + 98*(q:ℝ)^4/(m*W)
+
+/-- Pairing multiplicity and normalization times the conditional likelihood gain. -/
+def cliqueValue (n d m q : ℕ) (P : ℝ) : ℝ :=
+  regularScale n d m * ((Nat.factorial (2*q):ℝ) * pairings q / (2^q * (m:ℝ)^q)) * P
 
 end EdgeOrders
 -- END SHARED DEFINITIONS
@@ -643,5 +671,27 @@ theorem weightedCount (j : V → ℕ) (q D : ℕ) (M η : ℝ)
     let A := ∑ v, ((j v:ℝ)^2 + (j v:ℝ)^3)
     pairings q / degreeWeight j * Real.exp (-A/(2*M) - η * (U^2/(2*M))) ≤
       ∑ I ∈ realizations j, Real.exp (-η * ∑ e ∈ I, ways I e) := by sorry
+
+theorem cliqueFactor (m q : ℕ) (hq : 1 ≤ q) (hm : 2*q ≤ m) :
+    Real.exp (cliqueRate m q - 4*(q:ℝ)^2/m) ≤
+      (Nat.factorial (2*q):ℝ) * pairings q / (2^q * (m:ℝ)^q) * singularProduct q m := by sorry
+
+theorem boundaryGain (G I : Finset (V × V)) (e : V × V) (n d m q : ℕ) (U : ℝ)
+    (hg : simple G) (hr : regular G d) (hi : I ⊆ G) (hs : saturated G I)
+    (he : e ∈ G \ I) (hz : ways I e = 0) (hn : Fintype.card V = n) (hm : G.card = m)
+    (hd : 2 ≤ d) (hh : 2*d ≤ n) (hq : I.card = q) (hp : 1 ≤ q)
+    (ht : 2*q ≤ m) (hc : q+4 ≤ m) (hu : ∑ v, (degree I v:ℝ)^2 ≤ U) :
+    Real.exp (cliqueRate m q - cliqueLoss n d m q - boundaryLoss n d m q U -
+      cliqueTilt n d q * ∑ e ∈ I, ways I e) ≤
+        cliqueValue n d m q (boundaryProduct G (insert e I) d) := by sorry
+
+theorem coarseGain (G I : Finset (V × V)) (n d m q : ℕ) (W : ℝ)
+    (hg : simple G) (hr : regular G d) (hi : I ⊆ G) (hs : saturated G I)
+    (hn : Fintype.card V = n) (hm : G.card = m)
+    (hd : 2 ≤ d) (hh : 2*d ≤ n) (hq : I.card = q) (hp : 1 ≤ q)
+    (ht : 2*q ≤ m) (hc : q+3 ≤ m) (hu : d * loopCount I ≤ 2*(q:ℝ)^2)
+    (hw : 0 < W) (hw' : ∑ e ∈ I, ways I e ≤ W) :
+    Real.exp (cliqueRate m q - cliqueLoss n d m q - coarseLoss m q W) ≤
+      cliqueValue n d m q (forcedProduct G I d) := by sorry
 
 end EdgeOrdersChallenge
