@@ -1,0 +1,630 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,microtype}
+\usepackage[letterpaper,textwidth=6.23in,textheight=8.70in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newtheorem*{result}{Main result}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\TV}{d_{\rm TV}}
+\title[Uniformity beyond the square-root scale]{Asymptotic uniformity beyond the square-root scale\\ in the Steger--Wormald algorithm}
+\date{}
+\raggedbottom
+\subjclass[2020]{Primary 05C80. Secondary 05C85, 60C05.}
+\keywords{Random regular graph, sequential sampling, edge order, total variation}
+\begin{document}
+\begin{abstract}
+The Steger--Wormald algorithm for labelled regular graphs succeeds
+in one run with probability tending to one and samples within
+vanishing total variation of the uniform law for $d=o(n^{2/3})$.
+This refutes the prediction of nonuniformity for $d\gg\sqrt n$
+in the total variation sense. The proof gives a uniform lower
+bound for the mass of every graph. The correction of order
+$d^2/n$ comes from changing the distribution of edge orders by
+a centred interaction on the line graph. Its entropy cost is
+computed by conditioning on the interacting pair, and two swaps
+control the ranks in the new distribution.
+\end{abstract}
+\maketitle
+
+\section{Result}
+
+Let $\calR(n,d)$ be the set of simple $d$-regular graphs on
+$[n]$, and write $N=|\calR(n,d)|$. Assume $1\le d<n$ and
+$nd$ even. The algorithm of Steger and Wormald \cite{SW} starts
+with $d$ points in each vertex group. At each step it pairs
+a uniform unordered pair among those unmatched points in
+distinct groups not already joined. If all points are paired,
+output the graph. Otherwise start another independent run.
+Let $A(G)$ be the probability of producing $G$ in a single
+run, counting a failed run as no output, and
+$s=\sum_{G\in\calR(n,d)}A(G)$. The output law is $A/s$.
+
+\begin{result}
+For $d=O(n^{2/3})$, uniformly over $G\in\calR(n,d)$,
+\begin{equation}\label{eq:main}
+ N A(G)\ge\exp\{-O(d^3/n^2)-o(1)\}.
+\end{equation}
+Consequently $s$ stays bounded away from zero in this range.
+For $d=o(n^{2/3})$,
+\[
+ s\longrightarrow1,\qquad \TV(A/s,\mathrm{Unif}(\calR(n,d)))
+ \longrightarrow0 .
+\]
+\end{result}
+
+For example, take $d=2\lfloor n^{3/5}/2\rfloor$. This is above
+the square-root scale and below $n/2$, and directly contradicts
+the prediction on the last page of \cite{SW} under the total
+variation criterion of their Theorem~2.2. The lower estimate
+does not assert a matching upper estimate at every graph.
+It leaves the total variation question at degrees of order
+$n^{2/3}$ and larger unresolved.
+
+Kim and Vu \cite[Theorem 2.2]{KV} proved a two-sided pointwise
+estimate for $d\le n^{1/3-\epsilon}$. Bayati, Kim and Saberi
+\cite[Theorem 2 and Section 4.1]{BKS} obtained total variation
+convergence for $d=O(n^{1/2-\epsilon})$, for fixed $\epsilon>0$.
+Their sampling weights are constant across suitable pairs in
+the regular case. In a preprint, Kryven, Versendaal and de Vries
+\cite[Definition 2.2 and Theorem 2.3]{KVV} give a pointwise
+estimate for general degree sequences. With no forbidden edges,
+their hypothesis in the regular case reads
+$d^2=O(\sqrt{nd}/\log^2(nd))$.
+
+We use the path probability comparison of
+\cite{SW}, the lower-bound approach and residual degree centering
+of \cite{BKS}, and the enumeration formula of Liebenau and
+Wormald \cite{LW}. The path comparison at the mean number of
+forbidden pairs gives a deficit of $d^2/(12n)$ in log probability.
+We recover this amount by averaging over orders using a different
+density. The change of density is used only in the proof.
+
+\section{The path likelihood}
+
+The case $d=1$ is uniform by symmetry, with no failures.
+Take $d\ge2$, fix $G$, and write
+\[
+ m=nd/2,\qquad l=d-1,\qquad W=ml,\qquad a=l/m,\qquad x=d/n.
+\]
+Here $W$ counts unordered adjacent pairs of edges of $G$.
+Two edges are adjacent when they share a vertex. Denote the
+corresponding line graph by $J$, of degree $2l$ on $m$ vertices.
+Use independent uniform marks $U_e\in[0,1]$ on the edges of $G$
+and insert edges in decreasing order of marks. At $t$ edges
+remaining, $1\le t\le m$, let $X_e$ indicate membership among
+the $t$ smallest marks and put $p=t/m$, $Y_e=X_e-p$. We usually
+suppress the dependence on $t$. Let
+$D_v=\sum_{e\ni v}X_e$ be the remaining degree. The number of
+unsuitable pairs among $B_t=\binom{2t}2$ pairs is
+\[
+ \Delta_t=\sum_v\binom{D_v}{2}+
+           \sum_{g=uv\in E(G)}(1-X_g)D_u D_v .
+\]
+Since the order completes $G$, $\Delta_t<B_t$. Under the
+independent marks, with expectation denoted by $\E_0$,
+\begin{equation}\label{eq:z}
+ B_t z_t:=\E_0\Delta_t=
+   \frac{l t(t-1)}{m-1}+
+   \frac{l^2 t(t-1)(m-t)}{(m-1)(m-2)} .
+\end{equation}
+For the first term, each adjacent pair has both members remaining
+with probability $(t)_2/(m)_2$, using falling factorials.
+For the second there are $ml^2$ choices of a middle edge $g$
+and one other edge at each end. The other edges are distinct
+by simplicity. The prescribed pattern has probability
+$(t)_2(m-t)/(m)_3$.
+
+In the unrestricted pairing model the probability of simplicity is
+$P_*=N(d!)^n/(2m-1)!!$. For any prescribed order of $G$ the
+product of the numerator factors in the transition probabilities
+equals $(d!)^n$. Comparing denominators with those for unrestricted
+pairing gives \cite[(1.5)]{SW}
+\begin{equation}\label{eq:ratio}
+ N A(G)=P_*\E_0\exp(\Xi),\qquad
+ \Xi=\sum_{t=1}^m-\log(1-\Delta_t/B_t).
+\end{equation}
+
+\begin{lemma}\label{lem:tangent}
+If $u,z<1$ then
+$-\log(1-u)\ge-\log(1-z)+(u-z)/(1-z)$.
+\end{lemma}
+\begin{proof}
+Use $\log v\le v-1$ at $v=(1-u)/(1-z)$.
+\end{proof}
+
+\begin{lemma}\label{lem:logAverage}
+For positive $v_i$ and nonnegative weights $r_i$ of sum one on
+a finite set, $\sum r_i\log v_i\le\log\sum r_i v_i$.
+\end{lemma}
+\begin{proof}
+With $M=\sum r_i v_i$ apply $\log(v_i/M)\le v_i/M-1$ and sum.
+\end{proof}
+
+For any strictly positive continuous density $w$ on the mark
+cube with expectation one under the uniform law, write $\E_w$
+for the tilted expectation. Applying Lemmas~\ref{lem:tangent}
+and~\ref{lem:logAverage} to \eqref{eq:ratio}, the latter with
+$v=\exp(\Xi)/w$, yields
+\begin{align}
+ \log(N A(G))&\ge H+\E_w F-\E_w\log w,\label{eq:lower}\\
+ H&=\log P_*-\sum_t\log(1-z_t),\notag\\
+ F&=\sum_t\frac{\Delta_t-\E_0\Delta_t}{B_t(1-z_t)}.\notag
+\end{align}
+For the integral version one can integrate the same scalar
+inequality, or pass from finite sums by approximation.
+Ties occur on a null set.
+
+\subsection*{The deterministic deficit}
+
+Put $I(u)=\int_0^1-\log(1-uy)\,\dd y
+=1+(1-u)\log(1-u)/u$ and $\lambda=d/(n-1)$.
+With $M=\binom n2$, the regular enumeration of \cite[p.~2]{LW}
+and Stirling's formula give
+\[
+ N=(1+o(1))\,\ee^{1/4}\binom{n-1}d^n
+       \frac{\binom M m}{\binom{2M}{2m}}
+  =(1+o(1))\sqrt2\,\ee^{1/4}
+      \binom{n-1}d^n\lambda^m(1-\lambda)^{M-m}.
+\]
+This includes bounded $d$ since $m\to\infty$.
+The trapezoidal rule on $[0,d]$ applied to $\log(1-y/(n-1))$
+has error $O(d/n^2)$. Thus
+\[
+ n\log(n-1)_d=2m\log(n-1)-2mI(\lambda)
+                   -\tfrac n2\log(1-\lambda)+O(d/n).
+\]
+Use $\log((2m-1)!!)=m\log(2m)-m+\tfrac12\log2+O(1/m)$
+to obtain
+\[
+ \log P_*=\tfrac14+m\log(1-1/n)-mI(\lambda)
+       -\tfrac n2\log(1-\lambda)+o(1)
+    =\tfrac14-mI(x)+O(d^3/n^2)+o(1).
+\]
+In the last step the two logarithms together contribute
+$d^2/(4n)+O(d^3/n^2+d/n)$, cancelled by
+$m(I(\lambda)-I(x))=d^2/(4n)+O(d^3/n^2+d/n)$
+using $I'(x)=1/2+O(x)$.
+
+By \eqref{eq:z}, $z_t=O(x)$ and, for $y=1-t/m$,
+\[
+ z_t=\frac{l+l^2y}{nd}+O(x/t)
+     =xy+\frac{1-2y}{n}-\frac{1-y}{nd}+O(x/t).
+\]
+The cumulative first error is $O(x\log m)=o(1)$.
+Expanding about $xy$ leaves quadratic error $O(m/n^2)=o(1)$.
+Replacing the sums by integrals costs $O(x+1/n)$ by the bounded
+derivatives of the summands. Hence
+\begin{align*}
+ \sum_t-\log(1-z_t)
+ &=m I(x)+\frac d2\int_0^1\frac{1-2y}{1-xy}\,\dd y
+    -\frac12\int_0^1\frac{1-y}{1-xy}\,\dd y+o(1)\\
+ &=m I(x)-\frac{d^2}{12n}-\frac14+O(d^3/n^2)+o(1),\\
+ H&=-\frac{d^2}{12n}+O(d^3/n^2)+o(1).
+\end{align*}
+The first integral uses $\int_0^1 y(1-2y)\,\dd y=-1/6$.
+
+\subsection*{The centred fluctuations}
+
+Write $P_t=\sum_{\{e,f\}\in E(J)}Y_eY_f$. For each edge
+$g=uv$ choose an order of its ends and form triples $(e,g,f)$
+by taking $e\ne g$ at $u$ and $f\ne g$ at $v$.
+Let $Q_t=\sum Y_eY_f$ and $C_t=\sum Y_eY_gY_f$ over these
+$ml^2$ triples. For any statistic $Z$ write
+$\bar Z=Z-\E_0 Z$.
+
+\begin{lemma}\label{lem:expansion}
+For scalars $p,z,u,v$,
+\[
+ (1-p-z)(p+u)(p+v)=(1-p)p^2+
+ ((1-p)p(u+v)-zp^2)+(1-p)uv-pz(u+v)-zuv .
+\]
+\end{lemma}
+\begin{proof}
+Expand the factors and group by degree in $u,v,z$.
+\end{proof}
+
+The loop count has centred part $\bar P_t$. Apply
+Lemma~\ref{lem:expansion} with $z=Y_g,u=Y_e,v=Y_f$.
+The linear terms sum to zero since $\sum_e Y_e=0$ and all
+edges occur equally often as middle and equally often as one
+of the other two edges. The term in $z(u+v)$ sums to $2l P_t$
+before multiplication by $-p$, by choosing the middle edge of
+an adjacent pair and the opposite outer edge. Therefore
+\begin{equation}\label{eq:central}
+ \bar\Delta_t=(1-2lp)\bar P_t+(1-p)\bar Q_t-\bar C_t .
+\end{equation}
+The term $-2lp\,\bar P_t/B_t$ has leading coefficient
+$-a/t$ on $\bar P_t$. This suggests the interaction used below.
+
+\section{A change of density for edge marks}
+
+On $[0,1]^2$ use the centred kernel
+\[
+ K_0(u,v)=\int_0^1
+  (\one_{u\le p}-p)(\one_{v\le p}-p)\,\frac{\dd p}{p}
+  =-\log\max(u,v)+u+v-\tfrac32 .
+\]
+Values at a null set may be ignored. It has zero integral in
+each coordinate. Moreover
+\begin{align}
+ h(p)&=\int_0^p\!\int_0^p K_0(u,v)\,\dd u\,\dd v
+       =p^2(p-1-\log p),\label{eq:h}\\
+ \|K_0\|_2^2&=\int_0^1 h(p)\frac{\dd p}{p}=\frac1{12}.
+ \label{eq:norm}
+\end{align}
+For the second identity integrate the defining representation
+against $K_0$. This exchange is justified, for instance, by
+Cauchy--Schwarz since the product of the two centred indicators
+has $L^2$ norm $p(1-p)$.
+
+Replace the maximum inside the logarithm by
+$\max(u,v,n^{-10})$. Subtract each one-coordinate marginal
+and add the grand mean to obtain a symmetric continuous kernel
+$K$ with zero marginal integrals. Then
+\begin{equation}\label{eq:kernel}
+ \|K-K_0\|_2=O(n^{-10}),\qquad
+ \sup_u\|K(u,\cdot)\|_2=O(1),\qquad \|K\|_\infty\le B=C\log n .
+\end{equation}
+The first bound follows by scaling the square of side $n^{-10}$,
+and the second from the square integrability of $\log v$.
+Let
+\[
+ V=\sum_{\{e,f\}\in E(J)}K(U_e,U_f),\quad
+ \psi(b)=\log\E_0\exp(-bV),\quad
+ w_b=\exp(-bV-\psi(b)),\qquad 0\le b\le a .
+\]
+Write $\E_b$ for expectation under this density, and $w=w_a$.
+All bounds below are uniform in $G$ and $b$.
+We have $a\le 2/n$ and $adB=o(1)$.
+Given the other marks, the conditional density of any bounded
+number of marks relative to independent uniforms is between
+$1/2$ and $2$ for large $n$. Indeed only $O(d)$ interaction
+terms can vary, and the logarithmic oscillation is $O(adB)$.
+The same bounds hold on conditioning on just some of the
+remaining marks by averaging.
+
+\subsection*{Local second moments}
+
+Let $R_j$ be the supremum of
+$\|\sum_{e\in S}g_e(U_e)\|_{L^2(w_b)}$ over sets of at most
+$j$ sites and functions with zero Lebesgue mean and Lebesgue
+$L^2$ norm at most one. This is finite by the density bound.
+
+\begin{lemma}\label{lem:absorb}
+If $R^2\le C L+C L a R^2$ and $C L a\le1/2$ then
+$R^2\le 2C L$.
+\end{lemma}
+\begin{proof}
+Move the final term to the left and bound its coefficient.
+\end{proof}
+
+For the neighbours of a site $e$ put
+$H_e(u)=\sum_{f\sim e}K(u,U_f)$. The conditional mean of
+$g_e(U_e)$ given all other marks is
+\[
+ \frac{\int g_e(u)(\exp(-bH_e(u))-1)\,\dd u}
+ {\int\exp(-bH_e(u))\,\dd u}.
+\]
+Its norm in $L^2(w_b)$ is $O(b R_{2d})$ by
+Cauchy--Schwarz, $b|H_e|\le 2adB$, and
+$\E_b H_e(u)^2\le C R_{2d}^2$ by \eqref{eq:kernel}.
+Expanding the second moment of a sum and conditioning each
+off-diagonal row at $e$ gives
+\[
+ R_j^2\le Cj+Cj b R_{2d}R_j .
+\]
+Lemma~\ref{lem:absorb} and the quadratic inequality give
+\begin{equation}\label{eq:R}
+ R_{2d}=O(\sqrt d),\qquad R_m/m=O(m^{-1/2}+a\sqrt d).
+\end{equation}
+In particular, if $N_p$ counts marks at most $p$,
+\begin{equation}\label{eq:threshold}
+ \E_b|N_p/m-p|\le C(m^{-1/2}+a\sqrt d)=:D_0 .
+\end{equation}
+
+\subsection*{Cost of the tilt}
+Fix a bounded set $S$ of marked sites. With their values denoted
+by $u$, let $H_S(u)$ be the sum of all kernel terms meeting $S$.
+Under the marginal law of the outside variables, uniformly in $u$,
+\begin{equation}\label{eq:local}
+ \E_b H_S(u)^2\le C(d+B^2)=:C D_1.
+\end{equation}
+Indeed each outside sum incident to one fixed value has norm
+$O(\sqrt d)$ by \eqref{eq:R} and \eqref{eq:kernel}, while the
+bounded number of internal terms cost $O(B)$ each.
+The conditional density $w_S(u)$ given the outside variables
+is proportional to $\exp(-b H_S(u))$. Since the uniform integral
+of $H_S$ over $u$ vanishes, Taylor's formula gives
+\begin{equation}\label{eq:localdensity}
+ w_S(u)=1-bH_S(u)+E_S(u),\qquad
+ \sup_u \E_b|E_S(u)|\le C b^2 D_1 .
+\end{equation}
+In detail the conditional normalizer differs from one by at most
+$C b^2\int H_S^2$ and stays bounded away from zero. The pointwise
+error costs at most $Cb^2(H_S(u)^2+\int H_S^2)$.
+In particular the unconditional marginal density on $S$ differs
+from one by $O(b\sqrt{D_1})$ uniformly.
+
+For a line-graph edge $\{e,f\}$ condition on the outside of
+$S=\{e,f\}$ and integrate $K(u_e,u_f)$ against
+\eqref{eq:localdensity}. By centering only the internal
+interaction contributes at first order. Hence
+\[
+ \E_b K(U_e,U_f)=-b\|K\|_2^2+O(b^2D_1).
+\]
+This uses the bounded $L^1$ norm in \eqref{eq:kernel} for the
+error. Since $\psi'(b)=-\E_b V$, integration gives
+\begin{equation}\label{eq:entropy}
+ \E_a\log w=a\psi'(a)-\psi(a)
+ =\tfrac12 W a^2\|K\|_2^2+O(W a^3 D_1)
+ =\frac{W a^2}{24}+O(d^3/n^2)+o(1).
+\end{equation}
+Here $W a^3 B^2=O(d^2\log^2 n/n^2)=o(1)$.
+
+\section{Two swaps for the ranks}
+
+We estimate $\E_a F$ using \eqref{eq:central}. Here all rank
+indicators refer to the full set of $m$ marks. The local expansion
+\eqref{eq:localdensity} remains useful even though changing one
+mark can change the rank of another.
+
+\begin{lemma}\label{lem:difference}
+Let $\sigma,\tau$ be permutations of a finite set, and suppose
+$F\circ\sigma=F\circ\tau=-F$. For any weights $w$,
+\[
+ 4\sum F w=\sum F\bigl(w-w\circ\sigma-w\circ\tau
+                                      +w\circ\sigma\circ\tau\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Change variables in each of the last three sums.
+\end{proof}
+
+\begin{lemma}\label{lem:cross}
+The alternating difference of
+$k_{11}+u+v+w$, $k_{21}+v+w$, $k_{12}+u+w$ and $k_{22}+w$
+is $k_{11}-k_{12}-k_{21}+k_{22}$.
+\end{lemma}
+\begin{proof}
+Subtract the middle terms and cancel.
+\end{proof}
+
+Set $T=\lceil C_0\log n\rceil$ with a sufficiently large absolute
+constant. We first work at $t\ge T$. For distinct $e,f$, and
+$Z=1$ or $Z=Y_g$ with $g$ distinct from $e,f$, use
+\begin{equation}\label{eq:aux}
+ Y_eY_f Z=\frac1{m^2}\sum_{h,j}(X_e-X_h)(X_f-X_j)Z .
+\end{equation}
+This is exact since the empirical average of $X$ is $p$.
+The cases where $e,h,f,j$ and the possible $g$ are not all
+distinct have proportion $O(1/m)$.
+
+For each fixed set $S$ of at most five sites, except on an
+outside event of probability at most $n^{-20}$, the $t$th mark
+among the outside sites is at most $4p$ whenever $4p<1$.
+Indeed expose the outside sites successively. The conditional
+probability of falling in $[0,4p]$ is at least $2p$ by the
+density bound. Thus the count dominates a binomial variable
+with $m-|S|$ trials and success probability $2p$, by coupling
+the conditional indicators to independent uniforms. Its lower
+tail below $t$ costs $\exp(-\Omega(t))$ by the Chernoff bound.
+Call the outside good also when $4p\ge1$. On good outsides,
+membership in the first $t$ requires the given mark to be
+at most $4p$. Hence the terms with coincidences in
+\eqref{eq:aux} cost $O(p/m)$ in expectation, since at least
+one mark among the tested sites must be selected. The same
+estimates hold under $\E_0$.
+
+For distinct sites let $S$ consist of the displayed indices,
+let $\sigma$ exchange $U_e,U_h$, and let $\tau$ exchange
+$U_f,U_j$. The test
+$L=(X_e-X_h)(X_f-X_j)Z$ changes sign under each exchange
+because the multiset of marks stays fixed. Its support on
+good outsides has volume $O(p^2)$ in the uniform measure on
+$S$. In fact at least one mark from each of the disjoint pairs
+must be at most $4p$. Apply \eqref{eq:localdensity} conditionally,
+with $b=a$. The constant term integrates to zero. The error
+term averaged over good outsides costs $O(a^2 D_1 p^2)$, by
+integrating the uniform expectation bound over the indicated
+region of volume $O(p^2)$. On the exceptional outside event
+the density, constant and linear terms are uniformly bounded,
+so the extra cost is $O(n^{-20})$.
+
+In the linear term only kernel edges of $J$ joining the two
+pairs can contribute. Indeed apply Lemma~\ref{lem:difference}
+on the orbit under the two swaps, or change variables in the
+uniform integral. Lemma~\ref{lem:cross} gives the cancellation
+of the terms depending on at most one pair. The possible mark
+at $g$ is unchanged by both swaps. Each surviving interaction
+is bounded by $B$, and its integral against $L$ on good outsides
+is $O(Bp^2)$. Apart from the interaction $\{e,f\}$ itself,
+a cross interaction occurs for only $O(d/m)$ of the choices
+of auxiliary indices, since $J$ has degree $2l$.
+In the uniform law all distinct-index terms in \eqref{eq:aux}
+vanish by the same antisymmetry. Put
+\begin{equation}\label{eq:error}
+ E_t=\frac p m+p^2\left(a^2 D_1+\frac{aBd}{m}\right)+n^{-18}.
+\end{equation}
+We have therefore proved
+\begin{equation}\label{eq:general}
+ |(\E_a-\E_0)(Y_eY_f Z)|
+ \le C\left(E_t+a B p^2\one_{\{e,f\}\in E(J)}\right).
+\end{equation}
+
+\subsection*{The main interaction}
+For $P_t$ retain the interaction $\{e,f\}$ rather than bounding
+it in absolute value. For the distinct indices in \eqref{eq:aux}
+with $Z=1$, its contribution is $-a$ times the integral of
+\[
+ K(U_e,U_f)(X_e-X_h)(X_f-X_j)
+\]
+against uniform marks on $S$ and the tilted outside law. Replace
+all four indicators in this integral by $\one_{U_i\le p}$.
+When averaged over the $W$ pairs and the $m^2$ auxiliary choices,
+the error before multiplication by $a$ is $O(B D_0)$.
+To see this, orient each pair uniformly for the averaging.
+The law used for each integral has density at most twice the
+full tilted law, since the conditional density is at least $1/2$.
+The product difference is bounded by the sum of the four
+indicator mismatches. Drop the distinctness restriction in
+this nonnegative upper bound. Each site index separately is
+then uniform by regularity of $J$. For a given array of marks
+the fraction of mismatches is exactly $|N_p/m-p|$, since the
+two selected sets are nested. Apply \eqref{eq:threshold}.
+
+With deterministic threshold $p$, integration of the two
+auxiliary marks and centering of $K$ give exactly
+$\int_{[0,p]^2}K=h(p)+O(n^{-10})$. The omitted fraction
+$O(1/m)$ of auxiliary choices changes this term by at most
+$O(Bp^2/m)$ before multiplication by $a$.
+Consequently
+\begin{equation}\label{eq:P}
+ \frac1W\E_a\bar P_t=-a h(p)+O(E_t+a B D_0).
+\end{equation}
+Of the triples contributing to $Q_t$ and $C_t$, at most $ml$
+have adjacent outer edges. For each middle edge these require a
+common neighbour of its endpoints, with at most $l$ choices.
+Thus \eqref{eq:general} gives
+\begin{equation}\label{eq:QC}
+ |\E_a\bar Q_t|+|\E_a\bar C_t|
+ \le C(ml^2 E_t+ml\,a Bp^2).
+\end{equation}
+
+\section{Summation and restarts}
+
+The estimates below hold uniformly for $d\le C_* n^{2/3}$
+with any fixed $C_*$. For $t<T$, use $\Delta_t\ge0$.
+These terms of $F$ are bounded below by
+$-\sum_{t<T}z_t/(1-z_t)=-O(xT)=o(1)$.
+For $t\ge T$, write $\beta_t=1/(B_t(1-z_t))$.
+Then $\beta_t=O(t^{-2})$ and
+\begin{equation}\label{eq:beta}
+ 2lp\beta_t=\frac{a}{t}\bigl(1+O(x+1/t)\bigr).
+\end{equation}
+For the terms $\bar P_t$, $(1-p)\bar Q_t$ and $-\bar C_t$
+of \eqref{eq:central}, bounds \eqref{eq:general} and
+\eqref{eq:QC} give total absolute expected contribution at most
+\begin{align*}
+ C\sum_{t\ge T}\frac{md^2 E_t+md\,a Bp^2}{t^2}
+ &\le C\left(\frac{d^2\log m}{m}
+    +d^2 a^2 D_1+\frac{d^3 aB}{m}+d a B\right)+o(1)\\
+ &=O(d^3/n^2)+o(1).
+\end{align*}
+Here and below the summations stop at $m$.
+This leaves the term $-2lp\bar P_t$. The errors in
+\eqref{eq:P} multiplied by $2lp\beta_t W$ cost at most
+\begin{align*}
+ C a W\sum_{t\ge T}\frac{E_t+aB D_0}{t}
+ &\le C a W\left(\frac1m+a^2D_1+\frac{aBd}{m}
+               +aB D_0\log m\right)+o(1)\\
+ &=O(d^3/n^2)+o(1).
+\end{align*}
+In particular
+$a^2 W B D_0\log m
+ =O((d^2/n)\log^2 n((nd)^{-1/2}+\sqrt d/n))=o(1)$.
+Also $a^2d^2 B^2=o(1)$, so the bounded-kernel truncation
+does not cost a logarithmic factor at the boundary.
+
+The main term by \eqref{eq:P} and \eqref{eq:beta} is
+\[
+ a^2 W\sum_{t\ge T}\frac{h(t/m)}{t}
+       \bigl(1+O(x+1/t)\bigr)
+   =\frac{a^2 W}{12}+O(d^3/n^2)+o(1).
+\]
+Indeed $h(p)/p=p(p-1-\log p)$ extends by zero at zero and has
+bounded variation. Its Riemann sum differs from \eqref{eq:norm}
+by $O(1/m)$, the discarded terms cost $O(T/m)$, and the $1/t$
+error inside parentheses costs $O(\log m/m)$ before multiplying
+by $a^2W$. The $x$ error contributes $O(d^3/n^2)$.
+This proves
+\[
+ \E_a F\ge\frac{a^2W}{12}-O(d^3/n^2)-o(1).
+\]
+
+\begin{lemma}\label{lem:constant}
+For $m=nd/2$, $a=(d-1)/m$, $W=m(d-1)$ and $n,d>0$,
+\[
+ \frac{d^2}{12n}-\frac{a^2 W}{24}
+   =\frac{3d^2-3d+1}{12nd}.
+\]
+\end{lemma}
+\begin{proof}
+Substitute and expand $(d-1)^3$.
+\end{proof}
+
+The lower bound \eqref{eq:lower}, the estimate for $H$,
+and \eqref{eq:entropy} give
+\[
+ \log(N A(G))\ge-\frac{d^2}{12n}
+       +\frac{a^2 W}{24}-O(d^3/n^2)-o(1).
+\]
+Lemma~\ref{lem:constant} shows that the displayed difference
+is $O(d/n)=o(1)$ in absolute value, proving \eqref{eq:main}.
+
+\begin{lemma}\label{lem:success}
+On a finite set suppose $\sum q=1$ and $p\ge c q$ pointwise.
+Then $\sum p\ge c$.
+\end{lemma}
+\begin{proof}
+Sum the inequalities and use $\sum q=1$.
+\end{proof}
+
+\begin{theorem}\label{thm:restart}
+If additionally $q\ge0$, $c>0$ and $s=\sum p\le1$, then for every
+event $B$,
+$\left|p(B)/s-q(B)\right|\le1-c$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:success}, $s\ge c>0$.
+Thus $p(B)/s\ge c q(B)$ and the same inequality holds on the
+complement. The two one-sided differences are bounded by
+$(1-c)q(B)$ and $(1-c)q(B^c)$, respectively.
+\end{proof}
+
+Apply Lemma~\ref{lem:success} and Theorem~\ref{thm:restart}
+with $p=A$, $q$ the uniform mass function and $c$ the lower
+bound in \eqref{eq:main}. At degrees $o(n^{2/3})$ this
+$c$ tends to one. This completes the proof.
+
+\begin{thebibliography}{9}
+\bibitem{BKS}
+M. Bayati, J. H. Kim and A. Saberi,
+\emph{A sequential algorithm for generating random graphs},
+Algorithmica \textbf{58} (2010), 860--910,
+\doi{10.1007/s00453-009-9340-1}, \arx{cs/0702124}.
+\bibitem{KV}
+J. H. Kim and V. H. Vu,
+\emph{Generating random regular graphs},
+Combinatorica \textbf{26} (2006), 683--708,
+\doi{10.1007/s00493-006-0037-7}.
+\bibitem{KVV}
+I. Kryven, R. Versendaal and M. de Vries,
+\emph{Unified framework for asymptotically uniform iterative
+construction of generalised random graphs with local constraints},
+preprint (2026), \arx{2608.07239}.
+\bibitem{LW}
+A. Liebenau and N. Wormald,
+\emph{Asymptotic enumeration of graphs by degree sequence, and
+the degree sequence of a random graph},
+J. Eur. Math. Soc. \textbf{26} (2024), 1--40,
+\doi{10.4171/JEMS/1355}, \arx{1702.08373}.
+Page reference to the preprint.
+\bibitem{SW}
+A. Steger and N. C. Wormald,
+\emph{Generating random regular graphs quickly},
+Combin. Probab. Comput. \textbf{8} (1999), 377--396,
+\doi{10.1017/S0963548399003867}.
+\end{thebibliography}
+\end{document}
