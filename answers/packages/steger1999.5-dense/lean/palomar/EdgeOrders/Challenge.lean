@@ -535,6 +535,7 @@ theorem singularFactor (q m : ℕ) (h : q ≤ m) :
       ((2*q).choose q : ℝ) * (m.factorial : ℝ)^2 /
         ((m-q).factorial * ((m+q).factorial : ℝ)) ∧
     singularProduct q m ≤ (4:ℝ)^q := by sorry
+omit [Fintype V] in
 theorem lineModel (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
     ((∀ u, (lineSites G u).card = 2*(d-1)) ∧ (∀ u, u ∉ lineSites G u) ∧
       (∀ u i, i ∈ lineSites G u ↔ u ∈ lineSites G i)) ∧
@@ -561,5 +562,23 @@ theorem gridDeficit (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*
 
 theorem matchingScale (n m : ℕ) (hn : 2 ≤ n) (he : n = 2*m) :
     -1/(4*(n-1:ℝ)) ≤ Real.log (regularScale n 1 m) := by sorry
+
+omit [Fintype V] in
+theorem siteMatrix (G : Finset (V × V)) :
+    (∀ i j, j ∈ siteH G i ↔ i ∈ siteH G j) ∧
+    ∀ i j, (univ.filter (fun g => i ∈ leftSites G g ∧ j ∈ rightSites G g)).card ≤
+      if j ∈ siteH G i then 4 else 0 := by sorry
+
+theorem subsetAverage {E : Type} [DecidableEq E] (G : Finset E) (t : ℕ) (ht : t ≤ G.card)
+    (g : Finset ↥G → ℝ) :
+    orderMean (fun π : Fin G.card ≃ ↥G => g ((ranks G.card t).map π.toEmbedding)) =
+      (∑ S ∈ powersetCard t univ, g S) / (G.card.choose t : ℝ) := by sorry
+
+theorem independentDeficit (n d m t : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m)
+    (ht : t ∈ Ioc 0 m) :
+    let p := (t:ℝ)/m
+    let ℓ := (d:ℝ)-1
+    |(m*ℓ*p^2 + m*(1-p)*ℓ^2*p^2)/pairCount t - meanRatio m d t| ≤
+      9*((d:ℝ)/(n-1:ℝ))/t := by sorry
 
 end EdgeOrdersChallenge
