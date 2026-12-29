@@ -10,6 +10,7 @@ public import EdgeOrders.Deficit
 public import EdgeOrders.Clique
 public import EdgeOrders.Maximal
 public import EdgeOrders.Prefix
+public import EdgeOrders.Lines
 
 public section
 open Finset
@@ -318,5 +319,19 @@ theorem singularFactor (q m : ℕ) (h : q ≤ m) :
         ((m-q).factorial * ((m+q).factorial : ℝ)) ∧
     singularProduct q m ≤ (4:ℝ)^q := by
   exact EdgeOrders.singularFactor q m h
+theorem lineModel (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    ((∀ u, (lineSites G u).card = 2*(d-1)) ∧ (∀ u, u ∉ lineSites G u) ∧
+      (∀ u i, i ∈ lineSites G u ↔ u ∈ lineSites G i)) ∧
+    ∀ u, (leftSites G u).card = d-1 ∧ (rightSites G u).card = d-1 ∧
+      Disjoint (leftSites G u) (rightSites G u) ∧ lineSites G u = leftSites G u ∪ rightSites G u ∧
+      ∀ i ∈ leftSites G u, (∑ j ∈ rightSites G u, if j ∈ lineSites G i then (1:ℝ) else 0) ≤ 1 := by
+  exact EdgeOrders.lineModel G d hg hr
+
+theorem lineDeficit (G : Finset (V × V)) (t : ℕ) (hg : simple G) (π : Fin G.card ≃ ↥G) :
+    let X (i : ↥G) := live π t i.val
+    (∑ i, X i * ∑ j ∈ lineSites G i, X j) / 2 +
+      (∑ u, (1-X u) * (∑ i ∈ leftSites G u, X i) * ∑ j ∈ rightSites G u, X j) =
+    blocked G (residualSet π t) := by
+  exact EdgeOrders.lineDeficit G t hg π
 
 end EdgeOrdersChallenge

@@ -17,6 +17,7 @@ import all EdgeOrders.Extremal
 import all EdgeOrders.Fiber
 import all EdgeOrders.Graph
 import all EdgeOrders.Growth
+import all EdgeOrders.Lines
 import all EdgeOrders.Maximal
 import all EdgeOrders.Model
 import all EdgeOrders.Neighborhood
@@ -85,7 +86,9 @@ meta def paperResults : List (String × Name) :=
    ("§9, mean proportions", ``EdgeOrders.ratioBounds),
    ("§9, earlier steps", ``EdgeOrders.prefixEstimate),
    ("§9, exterior edge", ``EdgeOrders.boundaryPairs),
-   ("§7, singular product", ``EdgeOrders.singularFactor)]
+   ("§7, singular product", ``EdgeOrders.singularFactor),
+   ("Pair tilt, line graph", ``EdgeOrders.lineModel),
+   ("Pair tilt, forbidden count", ``EdgeOrders.lineDeficit)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -136,7 +139,9 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.ratioBounds,
    ``EdgeOrdersChallenge.prefixEstimate,
    ``EdgeOrdersChallenge.boundaryPairs,
-   ``EdgeOrdersChallenge.singularFactor]
+   ``EdgeOrdersChallenge.singularFactor,
+   ``EdgeOrdersChallenge.lineModel,
+   ``EdgeOrdersChallenge.lineDeficit]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
