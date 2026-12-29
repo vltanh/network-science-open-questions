@@ -363,4 +363,8 @@ theorem typicalRatios (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     Tendsto (fun i => (∑ G ∈ exceptional (n i) (d i), finish G G) /
       successMass (n i) (d i)) atTop (𝓝 0) := by sorry
 
+theorem feasibleLaw (n d : ℕ) (hd : 1 ≤ d) (hn : d < n) (he : Even (n*d)) :
+    (targets n d).Nonempty ∧ 0 < successMass n d ∧ successMass n d ≤ 1 ∧
+      ∑ G ∈ targets n d, finish G G / successMass n d = 1 := by sorry
+
 end RegularOrders
