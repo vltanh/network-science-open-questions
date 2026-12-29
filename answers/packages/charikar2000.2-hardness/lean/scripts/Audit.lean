@@ -9,8 +9,10 @@ import all DisjointDensity.ArcRounding
 import all DisjointDensity.Arithmetic
 import all DisjointDensity.Blocks
 import all DisjointDensity.Bounds
+import all DisjointDensity.Capped
 import all DisjointDensity.Certificate
 import all DisjointDensity.Constants
+import all DisjointDensity.Core
 import all DisjointDensity.Darts
 import all DisjointDensity.Defs
 import all DisjointDensity.Hyperplane
@@ -27,11 +29,10 @@ import all DisjointDensity.Reduction
 import all DisjointDensity.Round
 import all DisjointDensity.Sampling
 import all DisjointDensity.Scaling
+import all DisjointDensity.Selection
 import all DisjointDensity.Solution
 import all DisjointDensity.Structure
 import all DisjointDensity.Threshold
-import all DisjointDensity.Capped
-import all DisjointDensity.Core
 import all DisjointDensity.Transference
 
 open Lean Elab Command
@@ -80,7 +81,10 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 7.2", ``DisjointDensity.oneLevel),
    ("Lemma 7.3", ``DisjointDensity.curve),
    ("Theorem 7.4", ``DisjointDensity.arcScore),
-   ("Lemma 7.5", ``DisjointDensity.certificate)]
+   ("Lemma 7.5", ``DisjointDensity.certificate),
+   ("Lemma 7.6", ``DisjointDensity.penalty),
+   ("Lemma 7.7", ``DisjointDensity.trial),
+   ("Lemma 7.8", ``DisjointDensity.conditional)]
 
 meta def solutionResults : List Name :=
   [``DisjointDensityChallenge.regular,
@@ -122,7 +126,10 @@ meta def solutionResults : List Name :=
    ``DisjointDensityChallenge.oneLevel,
    ``DisjointDensityChallenge.curve,
    ``DisjointDensityChallenge.arcScore,
-   ``DisjointDensityChallenge.certificate]
+   ``DisjointDensityChallenge.certificate,
+   ``DisjointDensityChallenge.penalty,
+   ``DisjointDensityChallenge.trial,
+   ``DisjointDensityChallenge.conditional]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
