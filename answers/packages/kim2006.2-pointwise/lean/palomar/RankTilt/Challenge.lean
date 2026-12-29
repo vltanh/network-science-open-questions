@@ -517,6 +517,41 @@ def moveCost (m D k q : ℕ) (L α γ δ τ : ℝ) : ℝ :=
       8*g*Real.exp (8*g)*pinFactor 200 m*D*harmonicTail m k*q) /
     (m*(1-τ))^q
 
+/-- Logarithmic scale for the time horizon. -/
+def sizeScale (n : ℕ) : ℝ := 8*(1+Real.log n)
+
+/-- Logarithmic scale for the inverse density. -/
+def sparsityScale (n d : ℕ) : ℝ := 8*(1+Real.log ((n:ℝ)/d))
+
+/-- Smooth cutoff ensuring a short harmonic tail. -/
+def initialCut (n d m : ℕ) : ℕ := ⌊m*((d:ℝ)/n)^6⌋₊
+
+/-- Cutoff between the small-time and generating function estimates. -/
+def terminalCut (n : ℕ) : ℕ := ⌈sizeScale n ^ 2⌉₊
+
+/-- Finite inequalities on the scales used to apply the pointwise estimates. -/
+structure pointData (n d m k j : ℕ) (s y b : ℝ) : Prop where
+  positive : 1 ≤ d
+  half : 2*d ≤ n
+  shape : n*d = 2*m
+  cut : k = initialCut n d m
+  split : j = terminalCut n
+  upper : b = sizeScale n
+  lower : y = sparsityScale n d
+  ratio : Real.exp s = y
+  large : 1000000 ≤ s
+  slow : s^100 ≤ y
+  horizon : b^100 ≤ (m:ℝ)
+  vertices : b^100 ≤ (n:ℝ)
+
+/-- Deterministic grid error for the regular enumeration expression. -/
+def gridError (n d m : ℕ) : ℝ :=
+  let ρ := (d:ℝ)/(n-1:ℝ)
+  200*ρ*(1+harmonicTail m 0)+10*d*ρ^2
+
+/-- Choice of generating parameter on the vertices outside a concentrating neighbourhood. -/
+def outerParameter (n d : ℕ) (z : ℝ) : ℝ := z*((d:ℝ)/n)^4
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -940,5 +975,55 @@ theorem exteriorFiber {V : Type} [Fintype V] {m D k q : ℕ} [Nonempty (Fin m �
         exteriorWeight Δ q L π) ≤
       q.factorial * (partition (orderGain m k (block m) Δ) 1 *
         moveCost m D k q L α γ δ τ) := by sorry
+
+open Filter Topology
+
+theorem pointScales (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0)) :
+    Tendsto (fun i => Real.log (sparsityScale (n i) (d i))) atTop atTop ∧
+    ∀ᶠ i in atTop,
+      let y := sparsityScale (n i) (d i)
+      pointData (n i) (d i) (m i) (initialCut (n i) (d i) (m i)) (terminalCut (n i))
+        (Real.log y) y (sizeScale (n i)) := by sorry
+
+theorem terminalScales {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b) :
+    let D := 2*d*(d+1)
+    j ≤ m ∧ sparse m k D ∧
+      ∀ q ∈ Ioc j (min (4*D) m),
+        moveRegime m D k q (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2) := by sorry
+
+theorem shortScale {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b) :
+    let A := shortCost m (2*d*(d+1)) k j (3*s) (1/s^5)
+    A ≤ Real.exp (3*s*k + b^6) ∧
+      ((d:ℝ)^2/n ≤ s → k = 0 ∧ A ≤ (1+1/s)^2) := by sorry
+
+theorem moveScale {n d m k j q : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hq : q ∈ Ioc j (min (4*(2*d*(d+1))) m))
+    (hi : innerProduct m q ≤ (4:ℝ)^q) :
+    let W := moveCost m (2*d*(d+1)) k q (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2)
+    0 < W ∧ Real.log W + q*Real.log m ≤ 3*s*k + q*(2*Real.log 2 + 10/s) := by sorry
+
+theorem terminalLoss {n d m k j q : ℕ} {s y b z : ℝ} (h : pointData n d m k j s y b)
+    (hq : q ∈ Ioc j (min (4*(2*d*(d+1))) m))
+    (hz : 0 < z) (hu : z ≤ (2*(q:ℝ)/d)*(2*(q:ℝ)/d+1)) :
+    let a := outerParameter n d z
+    let r := ⌈2*(q:ℝ)*Real.exp (-(3*s))⌉₊
+    0 < a ∧ a ≤ z ∧ 1 + 2*Real.log (2*q) + Real.log n + r*Real.log (z/a) +
+      Real.log (series 0 z) + n*Real.log (series 0 a) ≤ 90*q/s := by sorry
+
+theorem smoothRoot {n d m j : ℕ} {s y b : ℝ} (h : pointData n d m 0 j s y b)
+    (hd : 2 ≤ d) (hs : (d:ℝ)^2/n ≤ s) :
+    ∃ (r : ℕ) (c u : ℝ), smoothRegime m (d-1) (2*d*(d+1)) 0 r r c u 1 ∧
+      -(d:ℝ)^2/(12*n) + gridError n d m +
+        smoothCorrection m (d-1) (2*d*(d+1)) 0 r r ((d:ℝ)/(n-1:ℝ)) c u 1 ≤
+      10*bulkError n d m + 10/s := by sorry
+
+theorem smoothFar {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : n ≤ d^2) :
+    ∃ (r : ℕ) (E : ℝ), smoothRegime m (d-1) (2*d*(d+1)) k r 0 0 0 E ∧
+      -(d:ℝ)^2/(12*n) + gridError n d m +
+        smoothCorrection m (d-1) (2*d*(d+1)) k r 0 ((d:ℝ)/(n-1:ℝ)) 0 0 E ≤
+      b^20 + y^8*((d:ℝ)^2/n) := by sorry
 
 end RankTiltChallenge

@@ -517,5 +517,40 @@ def moveCost (m D k q : ℕ) (L α γ δ τ : ℝ) : ℝ :=
       8*g*Real.exp (8*g)*pinFactor 200 m*D*harmonicTail m k*q) /
     (m*(1-τ))^q
 
+/-- Logarithmic scale for the time horizon. -/
+def sizeScale (n : ℕ) : ℝ := 8*(1+Real.log n)
+
+/-- Logarithmic scale for the inverse density. -/
+def sparsityScale (n d : ℕ) : ℝ := 8*(1+Real.log ((n:ℝ)/d))
+
+/-- Smooth cutoff ensuring a short harmonic tail. -/
+def initialCut (n d m : ℕ) : ℕ := ⌊m*((d:ℝ)/n)^6⌋₊
+
+/-- Cutoff between the small-time and generating function estimates. -/
+def terminalCut (n : ℕ) : ℕ := ⌈sizeScale n ^ 2⌉₊
+
+/-- Finite inequalities on the scales used to apply the pointwise estimates. -/
+structure pointData (n d m k j : ℕ) (s y b : ℝ) : Prop where
+  positive : 1 ≤ d
+  half : 2*d ≤ n
+  shape : n*d = 2*m
+  cut : k = initialCut n d m
+  split : j = terminalCut n
+  upper : b = sizeScale n
+  lower : y = sparsityScale n d
+  ratio : Real.exp s = y
+  large : 1000000 ≤ s
+  slow : s^100 ≤ y
+  horizon : b^100 ≤ (m:ℝ)
+  vertices : b^100 ≤ (n:ℝ)
+
+/-- Deterministic grid error for the regular enumeration expression. -/
+def gridError (n d m : ℕ) : ℝ :=
+  let ρ := (d:ℝ)/(n-1:ℝ)
+  200*ρ*(1+harmonicTail m 0)+10*d*ρ^2
+
+/-- Choice of generating parameter on the vertices outside a concentrating neighbourhood. -/
+def outerParameter (n d : ℕ) (z : ℝ) : ℝ := z*((d:ℝ)/n)^4
+
 end RankTilt
 -- END SHARED DEFINITIONS
