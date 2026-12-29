@@ -1,0 +1,554 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\e}{\mathrm e}
+\title[Certified lattice series with shortcuts]{Certified generating functions for lattice\\
+percolation with uniform shortcuts}
+\date{}
+\subjclass[2020]{Primary 60K35; Secondary 05C80, 05A15}
+\keywords{Percolation, lattice animals, small worlds, generating functions}
+\begin{document}
+\begin{abstract}
+A local exploration stopped at a prescribed cluster size gives exact
+coefficients for site and bond percolation on finite-range lattices
+with uniform shortcuts. It gives polynomial brackets for the threshold
+and a computable error bound for the entire finite-size law.
+At fixed positive shortcut density the error from truncating local
+clusters decreases exponentially in the cap, uniformly in the
+occupation probability. The bounds hold at the shortcut transition
+and when the local lattice already percolates.
+\end{abstract}
+\maketitle
+
+\section{The question and the representation}
+
+Moore and Newman \cite[Sec.~V]{mn} ask about small-world percolation
+in higher dimensions.
+They identify the ordinary local series $H_0$ as the missing input.
+Here the exact representation consists of a finite rule for every
+coefficient and certified approximations on the closed unit disk for
+the small-world generating function. The lattice expansion leaves
+open an elementary formula for $H_0$ and the ordinary site threshold.
+
+Fix $d,k\ge1$. Use local edges on $\mathbb Z^d$ joining sites one
+through $k$ units apart along each coordinate axis. The degree is
+$\Delta=2dk$. On tori of side $L>2k$, write $M=L^d$ for the volume.
+Add independent uniform pairs of endpoints as undirected shortcuts,
+with replacement across pairs. Within a pair allow either independent
+endpoints or uniform distinct endpoints. For $\phi>0$ write
+$\rho=\Delta\phi$. The count may be fixed at $\rho M/2+O(1)$,
+binomial with $dkM$ trials of probability $\phi\le1$, or Poisson of
+mean $\rho M/2$. The first two conventions cover respectively
+the fixed number of ends in \cite[(4)]{mn} and a shortcut trial per
+local edge.
+
+Use independent occupation with probability $p$, independent of the
+graph. In site percolation test each site. In bond percolation test
+each local edge and each shortcut copy. Write $X$ for the local cluster
+size at the origin of the infinite lattice, allowing $X=\infty$ and
+setting $X=0$ for a vacant site. Put
+\[
+ a_j=\PP_p(X=j),\qquad
+ H_0(z)=\sum_{j\ge0} a_j z^j,\qquad
+ \lambda=\begin{cases}\rho&\text{sites},\\ \rho p&\text{bonds}.\end{cases}
+\]
+The sums over finite sizes omit infinite outcomes even at $z=1$, and
+$0^0=1$. Thus $a_0=1-p$ for sites and $0$ for bonds. The factor
+$\lambda$ for sites contains no further factor of $p$.
+
+Let $P(n)$ be the limiting probability of size $n$ at a uniform site,
+averaging over occupations and shortcut choices and sending $L$ to
+infinity at fixed $n$. Write $H(z)=\sum_{n\ge0}P(n)z^n$. The
+representation uses
+\begin{equation}\label{eq:full}
+ H(z)=H_0\!\left(z\exp(\lambda(H(z)-1))\right).
+\end{equation}
+For an integer cap $m\ge2$, compute
+\[
+ B_m(z)=\sum_{j<m}a_j z^j,\quad R_m=\PP_p(X\ge m)=1-B_m(1),
+ \quad C_m(z)=B_m(z)+R_m z^m.
+\]
+Let $H_m^-$ and $H_m^+$ solve \eqref{eq:full} with $B_m$ and $C_m$,
+respectively, in place of $H_0$. Use the unique formal solution in
+each case. At $z=1$ evaluate by summing the series or taking the
+\emph{least} fixed point. Set
+\[
+ g_m=1-H_m^+(1),\qquad u_m=1-H_m^-(1).
+\]
+
+\subsection*{Main bounds}
+All three small-world series agree below degree $m$. For every $p$,
+\begin{equation}\label{eq:certificate}
+ \begin{aligned}
+ g_m&\le 1-H(1)\le u_m,\\
+ \sum_{n\ge0}|P(n)-[z^n]H_m^-|&\le u_m-g_m
+ \le 2\sqrt{R_m\exp(-\lambda m u_m)} .
+ \end{aligned}
+\end{equation}
+At fixed $\rho>0$ the right side is $O(\e^{-c m})$ uniformly over
+$0\le p\le1$, for some $c>0$. This controls $H$ on $|z|\le1$.
+The threshold is the common limit of roots of explicit polynomials
+with an exponentially shrinking bracket. The constants in the
+asymptotic rates are unnecessary for certification.
+
+\subsection*{Relation to prior work}
+Newman, Jensen and Ziff \cite[(6), (11) and (13)--(18)]{njz}
+gave the bond equation and threshold and computed a square-lattice
+expansion by powers of $p$. Perimeter polynomials and lattice animal
+enumeration are developed in \cite{lm,mm}. An expansion for crossing
+probabilities on finite squares \cite{square} addresses a separate
+observable. Recent series for the ordinary square site threshold
+include \cite{zy,sun}. Turova and Vallier \cite[Theorem~1.1]{tv}
+proved bond threshold and giant laws in boxes with independent
+additional edges. The issue here is how to propagate a finite local
+calculation through the shortcut equation with a guaranteed error,
+including when $H_0(1)<1$.
+
+\section{Enumeration by local size}
+
+For each connected set $A$ of $j\ge1$ lattice vertices containing
+the origin, let $\partial A$ be its outside vertex boundary and
+$b(A)$ its number of outgoing local edges. Let $Q(A)$ be the
+probability that the local graph induced on $A$ is connected after
+independent bond occupation. Then
+\begin{equation}\label{eq:local}
+ a_j=\begin{cases}
+  \displaystyle\sum_A p^j(1-p)^{|\partial A|}&\text{sites},\\[4pt]
+  \displaystyle\sum_A Q(A)(1-p)^{b(A)}&\text{bonds}.
+ \end{cases}
+\end{equation}
+The support lies within graph distance $j-1$ of the origin.
+Each event specifies the exact local cluster. For any finite $A$
+containing the root, partitioning by the component of the root inside
+$A$ gives
+\[
+ Q(A)=1-\sum_{0\in U\subsetneq A}Q(U)(1-p)^{e(U,A\setminus U)},
+\]
+where $e$ counts edges across the cut. This recursion starts at
+$Q(\{0\})=1$. An enumeration up to translation would weight each
+shape by $j$.
+
+\subsection*{A decision tree}
+A second procedure computes the prefix at once. For sites first
+test the root, returning zero on failure. Maintain a set of discovered
+vertices and a stack of candidate edges from them. On discovering a
+vertex, append its incident edges in a fixed order. Stop on discovering
+$m$ vertices. Otherwise pop entries, skipping a target already
+discovered. For sites skip a previously rejected vertex as well. Test
+the new site or the candidate bond. A success discovers the target.
+A failed site test records a vacancy, whereas a failed bond leaves
+the target available via other edges. A depleted stack returns the
+discovered size.
+
+Each test queries a fresh independent variable. In particular the
+reverse of an already tested bond points into the discovered set if
+it ever reaches the stack. On depletion there is no open route
+out of the set. Thus the returned size is $\min(X,m)$ even when
+$X$ is infinite. Explore both answers to each test and group terminal
+histories of size $j<m$ by their number $b$ of failures. For $j\ge1$
+each contributes $p^j(1-p)^b$ for sites and $p^{j-1}(1-p)^b$ for
+bonds. Untested internal bonds have been summed over their possible
+states. There are at most $1+\Delta m$ tests along a branch, giving
+$\exp(O_\Delta(m))$ arithmetic operations and polynomial storage by
+depth-first search.
+
+For the ordinary lattice $|H_0(z)-B_m(z)|\le R_m|z|^m$ on the
+unit disk. If $X$ can be infinite, $R_m$ alone need not tend to zero.
+
+\section{Shortcuts and coefficients}
+
+Each seed samples an independent $X$. If it is finite, each of its
+sites produces independently a Poisson number of new seeds of mean
+$\lambda$. A seed with $X=\infty$ makes the total size infinite.
+A zero-size seed contributes nothing. For finite generations, kill
+any unresolved child at the depth cutoff. Letting the cutoff increase
+counts every finite tree. An infinite tree has infinitely many
+positive-size parents unless some seed is already infinite. Hence
+the finite total size law satisfies \eqref{eq:full}, and monotone
+iteration from zero at $z=1$ gives the least fixed point. The factor
+$z$ makes each new coefficient depend only on earlier ones. At $z=0$
+the value is $a_0$. Absolute convergence extends the equation to the
+closed disk.
+
+To identify the limiting law on tori, explore until the queue empties
+or $n+1$ occupied sites have been found. Local searches have bounded
+radius for fixed $n$, irrespective of the ordinary threshold. Each
+newly processed site has asymptotically $\operatorname{Poisson}(\lambda)$
+unexposed usable shortcut ends. Indeed, in the fixed or binomial
+model there are $O(M)$ potential slots. After a bounded exploration,
+each unused slot is conditioned only to avoid the processed sites
+when usable. Given its original usable probability $\eta$, its
+conditional probability of hitting the next site is
+$2\eta/M+O(M^{-2})$. The slots remain independent given the history
+including exposed slot indices. Their remaining number times $\eta$
+is $\lambda M/2+O(1)$, so the law of small numbers applies. In the
+Poisson model restrict the independent pair counts to unexposed
+pairs. In each model the opposite endpoints are asymptotically
+independent uniform sites.
+
+First bound the number of ends exposed at each step. With bounded
+exposures the probability of a collision of the bounded local
+neighborhoods is $O(1/M)$. On fresh neighborhoods use the same
+occupation tests as in the independent seed searches. Letting the
+bound on exposures increase makes its probability of being exceeded
+arbitrarily small by the Poisson limits at the finitely many steps.
+This proves fixed-size convergence even for supercritical local
+percolation.
+
+\subsection*{Direct coefficient algorithm}
+Set $F=H_0-a_0$, $c=\exp(-\lambda(1-a_0))$ and
+$R=c\exp(\lambda F)$. Then $H=a_0+F(T)$ for $T=zR(T)$.
+For $n\ge1$ Lagrange inversion \cite[(2.1.1)]{gessel} gives
+$nP(n)=[x^{n-1}]F'R^n$. Since $(R^n)'=n\lambda F'R^n$,
+\begin{equation}\label{eq:diag}
+ n\lambda P(n)=[x^n]R^n=c^n[x^n]\exp(n\lambda F(x)).
+\end{equation}
+For $\lambda=0$ use $H=H_0$ directly. The coefficient of degree
+$n$ only uses $a_0,\ldots,a_n$. Thus $H_m^-$ and $H_m^+$ both
+agree with $H$ through degree $m-1$.
+
+\begin{lemma}\label{lem:recurrence}
+If $F(0)=0$ and $D=\exp(sF)$, then for $l\ge0$,
+\[
+ (l+1)D_{l+1}=s\sum_{j=0}^l(j+1)F_{j+1}D_{l-j},
+ \qquad F_i=[x^i]F,\quad D_i=[x^i]D .
+\]
+\end{lemma}
+\begin{proof}
+Take the coefficient of degree $l$ in $D'=sF'D$.
+\end{proof}
+
+With $D_0=1$ and $s=n\lambda$ this computes \eqref{eq:diag}
+by triangular arithmetic. For rational $p,\rho$ the only
+transcendental factor for a positive size is $c^n$.
+
+\section{Certified thresholds}
+
+Write $p_0$ for the ordinary threshold and $\chi(p)=\EE_p X$,
+including any infinite mass. The local graph is connected, transitive
+and of finite degree. For both site and bond occupation, sharpness,
+exponential cluster tails below $p_0$ and divergence of $\chi$ as
+$p\uparrow p_0$ follow from \cite[Theorems~2 and 3, Proposition~5]{av}.
+Thus $\chi$ is continuous below $p_0$ by truncation at a nearby
+larger subcritical parameter. Truncated means are continuous by
+the decision tree.
+
+The transition to positive missing mass is the unique $p_*\in(0,p_0)$
+with $\lambda\chi(p_*)=1$. Indeed below $p_0$ the seed offspring
+mean is $\lambda\chi$. The survival equation
+$g=1-\EE_p\exp(-\lambda Xg)$ has a positive solution exactly when
+this mean exceeds one, by strict concavity for $0<p<p_0$. The
+product $\lambda\chi$ starts at zero and increases by at least
+$\rho$ times the increment in $p$. For sites, $\chi-p$ is
+nondecreasing by common uniform coupling. For bonds $\chi$ is
+nondecreasing and at least one. Monotonicity handles $p\ge p_0$.
+The mean below the transition is $\chi/(1-\lambda\chi)$ by summing
+the expected sizes of generations.
+
+\subsection*{A frontier estimate}
+Let
+\[
+ \begin{aligned}
+ A_m&=\sum_{j<m}j a_j+mR_m,& f_m&=\lambda A_m,\\
+ b_m&=(\Delta-2)m+2,& e_m&=b_m R_m\begin{cases}1&\text{sites},\\ p&\text{bonds}.\end{cases}
+ \end{aligned}
+\]
+
+\begin{lemma}\label{lem:frontier}
+Let a finite collection of histories have nonnegative weights $w_i$.
+Suppose $b=\sum_i w_i(s_i+y_i)$, $y_i\le h_i b$ and
+$\sum_i w_i h_i<1$. Then
+$b\le(\sum_i w_i s_i)/(1-\sum_i w_i h_i)$.
+\end{lemma}
+\begin{proof}
+Multiply each bound by its weight and sum. Rearrange the resulting
+linear inequality.
+\end{proof}
+
+Apply the lemma to $b=\EE_p\min(X,K)$ for $K\ge m$. The histories
+are terminal leaves of the stopped search, $s_i$ the returned
+size and $y_i$ the conditional expected additional size up to $K$.
+If the search stopped on depletion, $y_i=0$. At a cap leaf the $m$
+discovered vertices contain at least $m-1$ internal edges. At most
+$b_m$ edges leave that set. Any tested outgoing edge or tested
+exterior site must have failed its test.
+
+Every further vertex is reachable by a path whose last departure
+from the discovered set uses an untested boundary opportunity.
+For each such edge the remaining exterior search is stochastically
+bounded by a fresh local search, by independence on untested
+variables and deletion of the discovered vertices and known failures.
+In site percolation the fresh search includes the test of its root.
+In bond percolation the departing edge must first pass a separate
+independent test of probability $p$. Truncating each exterior search
+at $K$ gives an upper bound for the total additional size truncated
+at $K$, even if searches overlap. Thus $h_i$ at a cap leaf can be
+taken to be $b_m$ for sites and $pb_m$ for bonds. With zero on all
+other leaves the weighted average is $e_m$. Letting $K$ increase gives
+\begin{equation}\label{eq:frontier}
+ A_m\le\chi,\qquad
+ \chi\le A_m/(1-e_m)\quad\text{if }e_m<1 .
+\end{equation}
+Only the stopped history is conditioned on.
+
+\begin{theorem}\label{thm:bracket}
+Suppose $f,e$ on $[0,1]$ satisfy
+$f(y)-f(x)\ge d(y-x)$ for $y\ge x$, with $d>0$, and $e$ is
+nondecreasing. If $f(s)\le1\le f(s)+e(s)$ and
+$f(l)+e(l)=1=f(r)$, then
+\[
+ l\le s\le r,\qquad d(r-l)\le e(l).
+\]
+\end{theorem}
+\begin{proof}
+Strict increase of $f$ and $f+e$ orders the points. Use the lower
+slope bound from $l$ to $r$.
+\end{proof}
+
+Take $m$ large enough that $\rho m>1$. The polynomials $f_m$
+and $f_m+e_m$ vanish at zero and exceed one at one. The lower
+slope bound holds with $d=\rho$ by the same coupling used for $\chi$,
+since $A_m=\EE\min(X,m)$. The event $X\ge m$ is increasing.
+Equation~\eqref{eq:frontier} gives $f_m(p_*)\le1\le f_m(p_*)+e_m(p_*)$,
+the second inequality being automatic if $e_m(p_*)\ge1$. Therefore
+the roots $l_m$ of $f_m+e_m=1$ and $r_m$ of $f_m=1$ are unique and
+\[
+ l_m\le p_*\le r_m,\qquad
+ r_m-l_m\le e_m(l_m)/\rho\le e_m(p_*)/\rho .
+\]
+The last expression is exponentially small in $m$ since $p_*<p_0$.
+
+\section{A certificate for the whole distribution}
+
+Couple the exact seed process to two modified processes. The first
+kills a realization on meeting any seed of size at least $m$,
+including an infinite seed. The other uses $\min(X,m)$ on each seed,
+keeping the offspring from at most its first $m$ sites. They give
+$H_m^-$ and $H_m^+$ respectively. Killing discards finite outcomes
+without changing the sizes of retained ones. Capping preserves
+finiteness whenever the original outcome is finite. Consequently
+\[
+ [z^n]H_m^-\le P(n),\qquad H_m^-(1)\le H(1)\le H_m^+(1).
+\]
+There is no need for coefficientwise domination by $H_m^+$.
+
+For finite nonnegative weights $w_i$ summing to one and nonnegative
+rates $t_i$, define
+\[
+ b(z)=1-\e^{-z},\qquad h(x)=\sum_i w_i b(t_i x),\qquad
+ D(x)=\sum_i w_i t_i\e^{-t_i x}.
+\]
+
+\begin{lemma}\label{lem:scalar}
+For $z\ge0$, $b(z)^2\le 2(b(z)-z\e^{-z})$.
+\end{lemma}
+\begin{proof}
+The difference between the right and left sides equals
+$2\e^{-z}(\sinh z-z)$, which is nonnegative.
+\end{proof}
+
+\begin{lemma}\label{lem:dispersion}
+For real $y_i$, $(\sum_i w_i y_i)^2\le\sum_i w_i y_i^2$.
+\end{lemma}
+\begin{proof}
+Expand $\sum_i w_i(y_i-\sum_j w_j y_j)^2\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:curvature}
+For $x\ge0$, $h(x)^2\le2(h(x)-xD(x))$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:dispersion} with $y_i=b(t_i x)$ and sum the
+bounds of Lemma~\ref{lem:scalar}.
+\end{proof}
+
+\begin{lemma}\label{lem:diff}
+The derivative of $h$ is $D$.
+\end{lemma}
+\begin{proof}
+Differentiate the finite sum term by term.
+\end{proof}
+
+\begin{theorem}\label{thm:stability}
+Suppose $0\le g\le u\le1$, $h(g)=g$ and $h(x)\le x$ for
+$g<x\le1$. Then
+\[
+ u^2-g^2\le4(u-h(u)).
+\]
+\end{theorem}
+\begin{proof}
+On $(g,u)$ Lemmas~\ref{lem:diff} and~\ref{lem:curvature} give
+\[
+ 2x(1-h'(x))-x^2\ \ge\
+ (x-h(x))(2-x-h(x))\ \ge\ 0.
+\]
+Thus $x-h(x)-x^2/4$ is nondecreasing on $[g,u]$.
+\end{proof}
+
+\begin{theorem}\label{thm:error}
+Under the same hypotheses, if $u=h(u)+r\e^{-tu}$ then
+$(u-g)^2\le 4r\e^{-tu}$.
+\end{theorem}
+\begin{proof}
+Use $(u-g)^2\le u^2-g^2$ in Theorem~\ref{thm:stability}.
+\end{proof}
+
+For the capped law use $h(x)=1-C_m(\e^{-\lambda x})$. Its largest
+fixed point is $g_m$, so $h(x)\le x$ above $g_m$ by continuity and
+$h(1)\le1$. Killing gives
+\[
+ u_m=1-B_m(\e^{-\lambda u_m})
+     =h(u_m)+R_m\e^{-\lambda m u_m}.
+\]
+Since $g_m\le u_m$, the bound gives \eqref{eq:certificate}. In
+particular it remains valid at a double root.
+
+Choose $\bar p\in(p_*,p_0)$. For $p\le\bar p$ use
+$R_m(p)\le R_m(\bar p)$ and the exponential tail below $p_0$.
+For $p\ge\bar p$ monotone convergence gives a fixed cap $m_0$
+with $\lambda(\bar p)A_{m_0}(\bar p)>1$. Its capped survival
+probability is positive by the offspring mean criterion. For all
+$m\ge m_0$, $u_m(p)\ge g_m(p)\ge g_{m_0}(\bar p)>0$ by coupling.
+Thus the exponential in \eqref{eq:certificate} supplies a uniform
+rate on the remaining interval. This proves the exponential estimate
+for local truncation. The tail in \emph{total} size can decay much
+more slowly at criticality.
+
+\subsection*{Identification of the missing mass}
+For $\lambda>0$ the probability $1-H(1)$ is the limiting giant
+fraction. Here are details allowing infinite local components.
+For any fixed $J$, the fraction in components larger than $J$
+converges in probability to the tree tail. The second moment follows
+by the same stopped search from two independent uniform roots.
+With bounded exposures record all sampled endpoints, even those not
+processed at stopping. The probability of any overlap of the bounded
+neighborhoods tends to zero, so the size tests are asymptotically
+independent. Letting $J$ grow bounds the largest fraction from above
+by $1-H(1)$ in the limit.
+
+For a lower bound split off a small fixed proportion of shortcut
+trials in advance, or thin the Poisson process. The missing mass
+for the remaining intensity tends to the original one as the reserved
+proportion tends to zero. Indeed it is the largest root of
+$x=1-H_0(\e^{-\lambda x})$, with the right side continuous even
+at $x=0$ by summability of the finite probabilities. If the root is
+positive, the right side strictly exceeds $x$ at each intermediate
+positive point by strict concavity or a positive intercept. This
+persists at close intensities. The zero case follows by monotonicity.
+
+Given the retained graph, any two groups of its components each
+containing at least $\epsilon M$ sites in total and disjoint from
+the other group have probability at most $\exp(-c\epsilon^2M)$
+of receiving no reserved usable shortcut between them. Here $c>0$
+depends on the reserved intensity. The number of bipartitions of
+components larger than $J$ is at most $2^{M/J}$. Choose $J$ large
+enough for a union bound. If their total size exceeds $3\epsilon M$,
+one merged component then contains all but $\epsilon M$ of their
+mass with high probability. Otherwise one could form two groups
+of the required size, taking a large part or accumulating smaller
+ones up to $\epsilon M$. Let the reserved proportion and $\epsilon$
+decrease to zero. This gives convergence in probability of the
+largest fraction to the missing mass.
+
+\section{Effective evaluation and boundary cases}
+
+For rational inputs the threshold polynomials can be bisected
+exactly. The roots $g_m,u_m$ can be enclosed by sign tests
+on $1-D(\e^{-\lambda x})-x$ for $D=C_m,B_m$ respectively.
+For a normalized law use zero when the offspring mean is at most
+one. Otherwise there is a unique positive root, with positive
+sign below it on $(0,1]$ and negative sign above. The same holds
+for a deficient law, allowing a root at one. The constant case is
+linear after subtracting $x$. At $\lambda=0$ evaluation is direct.
+For each refinement test two distinct interior points in the middle
+half of the interval, increasing precision until one sign is strict.
+This always succeeds. For $y\ge0$, summing $\exp(y)$ through degree
+$l$ leaves a remainder at most
+\[
+ \frac{y^{l+1}}{(l+1)!}\frac{1}{1-y/(l+2)}\qquad(l+2>y).
+\]
+Reciprocals enclose $\exp(-y)$, and both polynomials have nonnegative
+coefficients.
+
+Given any tolerance, increase $m$ until rational enclosures certify
+$u_m-g_m$ below half the tolerance. For a finite vector take rational
+lower bounds $v_j$ on coefficients of $H_m^-$ up to a chosen order
+$J$, zero beyond. With $\underline g_m\le g_m$ a certified lower
+bound, one has
+\[
+ \sum_{j\ge0}|P(j)-v_j|
+ \le 1-\underline g_m-\sum_{j=0}^J v_j.
+\]
+Increase $J$ and precision together until the bound suffices. This
+terminates since the right side can be made arbitrarily close to
+$u_m-g_m$. The result certifies evaluation even at complex points
+of modulus one.
+
+For the nearest-neighbor square lattice with $\phi=1$, exact
+decision trees and rational enclosures give the following intervals.
+The last column bounds the giant fraction at $p=1/2$.
+\[
+\begin{array}{c|r|c|c}
+ &m&p_*&1-H(1)\\ \hline
+ \text{Site}&12&(0.1353879,0.1354504)&(0.49535051,0.49535052)\\
+ \text{Bond}&10&(0.1329404,0.1334866)&(0.99073784,0.99073786)
+\end{array}
+\]
+The coefficient vector through order $30$ at $p=1/2$ in the
+accompanying calculation has omitted finite mass at most $10^{-3}$
+in both cases.
+
+At $p=0$ the site and bond series are respectively $1$ and $z$.
+At $p=1$ all finite probabilities vanish. The coefficient
+representation also works without shortcuts, where $H=H_0$.
+The uniform exponential guarantee requires fixed positive shortcut
+density. In particular it gives no effective bound from the residual
+$R_m$ alone for $H_0(1)$ above the ordinary lattice threshold.
+
+\begin{thebibliography}{99}
+\bibitem{av}
+T. Antunovi\'c and I. Veseli\'c,
+\emph{Sharpness of the phase transition and exponential decay of the
+subcritical cluster size for percolation on quasi-transitive graphs},
+\href{https://arxiv.org/abs/0707.1089v3}{arXiv:0707.1089v3}.
+\bibitem{gessel}
+I. M. Gessel, \emph{Lagrange inversion},
+J. Combin. Theory Ser. A \textbf{144} (2016), 212--249.
+\bibitem{lm}
+S. Luther and S. Mertens, \emph{Counting lattice animals in high
+dimensions}, \href{https://arxiv.org/abs/1106.1078}{arXiv:1106.1078}.
+\bibitem{square}
+S. Mertens, \emph{Exact percolation probability on the square lattice},
+\href{https://arxiv.org/abs/2109.12102}{arXiv:2109.12102}.
+\bibitem{mm}
+S. Mertens and C. Moore, \emph{Series expansion of the percolation
+threshold on hypercubic lattices},
+\href{https://arxiv.org/abs/1805.02701}{arXiv:1805.02701}.
+\bibitem{mn}
+C. Moore and M. E. J. Newman,
+\emph{Exact solution of site and bond percolation on small-world networks},
+Phys. Rev. E \textbf{62} (2000), 7059--7064.
+\bibitem{njz}
+M. E. J. Newman, I. Jensen, and R. M. Ziff,
+\emph{Percolation and epidemics in a two-dimensional small world},
+Phys. Rev. E \textbf{65} (2002), 021904.
+\bibitem{sun}
+H. Sun, \emph{A new exact rational series for the square-lattice site
+percolation threshold: An independent random-walk approach},
+\href{https://zenodo.org/records/25653159}{Zenodo 25653159}, preprint.
+\bibitem{tv}
+T. S. Turova and T. Vallier,
+\emph{Merging percolation on $\mathbb Z^d$ and classical random graphs:
+Phase transition}, Random Structures Algorithms \textbf{36} (2010),
+185--217.
+\bibitem{zy}
+Y. Zhang and Y. Yang, \emph{An absolutely convergent animal expansion
+for the square-lattice site threshold},
+\href{https://hexagonmath.org/pdf/2612.02114v1}{Hexagon 2612.02114v1},
+preprint.
+\end{thebibliography}
+\end{document}
