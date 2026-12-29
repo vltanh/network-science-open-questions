@@ -106,4 +106,11 @@ theorem critical (m : ℕ → ℝ) (T f : ℕ → ℝ → ℝ) (I : ℝ → ℝ)
     (hc : Continuous I) (hl : Tendsto I atBot (𝓝 0)) (hr : Tendsto I atTop (𝓝 1)) :
     Shape I ∧ ¬ Monotone I := by sorry
 
+theorem certificate (m : ℕ → ℝ) (T : ℕ → ℝ → ℝ) (I : ℝ → ℝ)
+    (hm : Profile m) (hp : Mixture m T I) (x a b c d e : ℝ)
+    (hx : 15 ≤ x) (h₀ : mass T x 0 = a) (h₃ : mass T x 3 = 85085/82944 * e)
+    (hb : 2*a ≤ 3*b) (hc : 2*x*b ≤ 7*c) (hd : 2*x*c ≤ 11*d)
+    (he : 2*x*d ≤ 15*e) :
+    1 + 4097/66528 * mass T x 0 ≤ I x ∧ 1 < I x := by sorry
+
 end ExcessChallenge
