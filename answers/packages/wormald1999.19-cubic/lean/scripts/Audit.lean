@@ -126,35 +126,73 @@ import all LateClique.TailLaw
 import all LateClique.TailRecurrence
 import all LateClique.Wormald
 
+import all LastCycles.Average
 import all LastCycles.BinCost
 import all LastCycles.BinGeometry
 import all LastCycles.BinSum
+import all LastCycles.BirthRate
+import all LastCycles.Bulk
+import all LastCycles.Charges
 import all LastCycles.Conditional
 import all LastCycles.Contacts
 import all LastCycles.Defs
+import all LastCycles.Draw
+import all LastCycles.Dynamics
+import all LastCycles.EarlyError
 import all LastCycles.EdgeCost
 import all LastCycles.EdgeStep
+import all LastCycles.EmbeddingLaw
+import all LastCycles.Energy
 import all LastCycles.Envelope
+import all LastCycles.Fund
+import all LastCycles.Hits
+import all LastCycles.Intensities
 import all LastCycles.Interpolation
 import all LastCycles.LateFirst
+import all LastCycles.LateMixed
+import all LastCycles.LimitDefs
+import all LastCycles.LinearFlow
+import all LastCycles.Lists
+import all LastCycles.LossRate
+import all LastCycles.MixedLimit
+import all LastCycles.ODE
+import all LastCycles.Overlap
 import all LastCycles.PackingCount
 import all LastCycles.Packs
+import all LastCycles.PatSum
+import all LastCycles.PatternLimit
+import all LastCycles.PoissonMoments
 import all LastCycles.PoissonPrice
+import all LastCycles.PopulationDrift
+import all LastCycles.PositiveFlow
 import all LastCycles.Potential
 import all LastCycles.Prefix
 import all LastCycles.Presence
 import all LastCycles.Products
+import all LastCycles.ProfileIntegral
 import all LastCycles.RecordSum
 import all LastCycles.Records
 import all LastCycles.Roots
+import all LastCycles.Rotation
+import all LastCycles.RunPrefix
+import all LastCycles.Slices
+import all LastCycles.SmoothWeight
 import all LastCycles.SpanBound
+import all LastCycles.SquareError
 import all LastCycles.StoppingLevel
 import all LastCycles.Thaw
+import all LastCycles.TotalSize
 import all LastCycles.Trace
 import all LastCycles.TraceLaws
+import all LastCycles.Transport
+import all LastCycles.TupleCount
+import all LastCycles.Uniform
+import all LastCycles.UniqueFlow
 import all LastCycles.VertexCost
 import all LastCycles.VertexStep
 import all LastCycles.Violation
+import all LastCycles.WeightedTravel
+import all LastCycles.Witness
 import all LastCycles.Solution
 
 open Lean Elab Command
@@ -194,7 +232,10 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 1", ``LastCycles.boundedMoments),
    ("Theorem 2", ``LastCycles.lateMean),
    ("Corollary 3", ``LastCycles.lateMoments),
-   ("Corollary 4", ``LastCycles.conditionedMoments)]
+   ("Corollary 4", ``LastCycles.conditionedMoments),
+   ("Proposition 5", ``LastCycles.flowExists),
+   ("Theorem 6", ``LastCycles.patternLimit),
+   ("Theorem 7", ``LastCycles.poissonMoments)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -235,7 +276,10 @@ meta def solutionResults : List Name :=
    ``LastCyclesChallenge.boundedMoments,
    ``LastCyclesChallenge.lateMean,
    ``LastCyclesChallenge.lateMoments,
-   ``LastCyclesChallenge.conditionedMoments]
+   ``LastCyclesChallenge.conditionedMoments,
+   ``LastCyclesChallenge.flowExists,
+   ``LastCyclesChallenge.patternLimit,
+   ``LastCyclesChallenge.poissonMoments]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
