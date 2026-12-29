@@ -1,0 +1,208 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\ind}{\mathbf 1}
+\title[Communication trees on complete bipartite metrics]{Hardness of communication spanning trees\\ on complete bipartite metrics}
+\subjclass[2020]{Primary 68Q17, Secondary 68W25, 05C85}
+\keywords{Communication cost, spanning trees, approximation hardness, maximum cut}
+\date{}
+\begin{document}
+\begin{abstract}
+Minimum communication cost spanning tree is Max SNP-hard even for the shortest-path metric of a unit complete bipartite graph with three vertices on one side. All pair demands can be strictly positive. The same reduction works on the underlying unit graph, and even when feasible trees must have radius at most two about a prescribed vertex. For every fixed $0\le\delta<1/1139$, a $(1+\delta)$-approximation is NP-hard. The proof decodes arbitrary trees using terminal ancestors. Only parents of nonroot terminals can violate the intended distance bounds, giving a total error independent of the number of replicated cut instances.
+\end{abstract}
+\maketitle
+
+\section{The problem}
+
+Charikar, Chekuri, Goel and Guha \cite[\S\S5--6, p.~122]{ccgg} ask for approximation hardness of the minimum communication cost spanning tree problem, specifically mentioning Max SNP-hardness. For an undirected graph with edge lengths and a separate demand $w_{uv}$ on each unordered pair, the objective is
+\[
+ \cost(T)=\sum_{\{u,v\}}w_{uv}d_T(u,v).
+\]
+Here $T$ spans the input vertices, uses allowed edges only, and measures distance by the sum of their lengths. Symmetric ordered demands equal to half the displayed demands give the same objective. Using the displayed value in each direction doubles it. Diagonal demands can be any positive numbers since their distances vanish.
+
+Section~5 of \cite{ccgg} treats complete metrics and distinguishes arbitrary host graphs. The routing-cost approximation scheme of Wu et al.~\cite[\S1.1]{wu} concerns uniform requirements. The low-stretch approach of Abraham, Bartal and Neiman \cite[\S1.2]{abn} gives approximation guarantees with general pair requirements. Our demands vary independently of the lengths. The problem requires a spanning tree, so there are no freely chosen additional Steiner vertices.
+
+\subsection*{Results}
+Let the host be $K_{3,n-3}$ with unit lengths or the complete graph with its shortest-path metric, of lengths one and two. The reduction proves Max SNP-hardness on both hosts. For a cubic cut source the positive rational demands take values in
+\[
+ \{1/(2n^2),\,1,\,2,\,6\}.
+\]
+We give a numerical inapproximability bound using a separate unrestricted-degree cut source. Both arguments allow the additional constraint $d_T(o,x)\le2$ for all $x$ from a prescribed ordinary vertex $o$. The constant in the numerical bound is a lower bound on approximability. It need not be optimal.
+
+\section{Prices of labels}
+
+Call the vertices in the small part terminals $0,1,2$ and those in the other part ordinary. Reserve one ordinary vertex $o$ as a center. For labels $i,j\in\{0,1,2\}$ put
+\[
+ A(i,j)=1+2\ind_{i\ne j},\qquad B(i,j)=2+2\ind_{i\ne j}.
+\]
+Join $o$ to all terminals and attach every other ordinary vertex to its label. This gives a canonical spanning tree in either host. Distances from an ordinary leaf to a terminal are given by $A$, and between distinct ordinary leaves by $B$.
+
+For four distinct ordinary vertices $u,x,y,v$ other than $o$, use the demand pattern with cost
+\begin{align*}
+ P_{a,b}(u,x,y,v)={}& a(u,0)+a(u,1)+a(v,0)+a(v,1)\\
+ &+2\big(a(x,0)+a(x,2)+a(y,1)+a(y,2)\big)\\
+ &+b(u,x)+b(x,y)+b(y,v),
+\end{align*}
+where $a$ and $b$ are the distances to terminals and between ordinary vertices. We add repeated demands. Write $P_{A,B}$ for the corresponding price evaluated on labels, which may coincide. Define $\bit(i)=\ind_{i=1}$,
+\[
+ R(i,j)=\ind_{\bit(i)=0,\ \bit(j)=1},\qquad
+ X(i,j)=\ind_{\bit(i)\ne\bit(j)} .
+\]
+
+\begin{lemma}\label{lem:local}
+For all labels $u,x,y,v$,
+\[
+ 34\le P_{A,B}(u,x,y,v)+2R(u,v).
+\]
+\end{lemma}
+\begin{proof}
+Change each end label to its bit. A change saves two in terminal price and costs at most two on its single incident path edge. Likewise restrict $x$ to $\{0,2\}$ and $y$ to $\{1,2\}$, replacing a forbidden value by $2$. Each replacement saves four and can cost at most four on the path. The reward is unchanged.
+
+The terminal terms then cost $24$. The path costs $12$ minus twice the number of equalities along it. If the interior labels coincide, both are $2$ and neither end agrees with them. Otherwise at most two equalities occur, and achieving two requires the ordered ends $0,1$. This proves the bound.
+\end{proof}
+
+\begin{lemma}\label{lem:attain}
+Use end labels $\bit(u),\bit(v)$. Choose interior labels $(0,1)$ if $R(u,v)=1$, and $(2,2)$ otherwise. The resulting price plus $2R(u,v)$ equals $34$. Moreover $R(u,v)+R(v,u)=X(u,v)$.
+\end{lemma}
+\begin{proof}
+The specified path has two equalities in the first case and one in the second. The terminal price is $24$. A pair of distinct bits has exactly one orientation from zero to one.
+\end{proof}
+
+\section{Decoding an arbitrary tree}
+
+Root a feasible tree at terminal $0$ and denote parents by $p$, setting $p(0)=0$. Label each ordinary vertex $x$ by its first terminal ancestor $\ell(x)$. Let
+\[
+ h(x)=\ind_{p(1)=x}+\ind_{p(2)=x}.
+\]
+The next arguments require only the following local data, which we call a reading.
+\begin{itemize}
+\item An ordinary vertex inherits its ordinary parent's label or takes its terminal parent's label.
+\item The integer distances $a(x,i)$ are at least one. A value below three requires a parent edge between $x$ and $i$.
+\item For distinct ordinary vertices $x,y$, the integer distance $b(x,y)$ is at least two. A value below four requires a parent edge between them or a terminal $i$ with both $a(x,i),a(y,i)<3$.
+\end{itemize}
+These conditions hold in either host. Every path has length of the parity determined by its endpoints' parts. A path of length one is a cross edge, and a path of length two between ordinary vertices is a single length-two edge or two edges through one terminal. This accounts for the possible use of arbitrary ordinary vertices as internal vertices, including auxiliary vertices in other demand patterns.
+
+\begin{lemma}\label{lem:decode}
+In every reading,
+\begin{align*}
+ A(\ell(x),i)&\le a(x,i)+2h(x),\\
+ B(\ell(x),\ell(y))&\le b(x,y)+2(h(x)+h(y))\qquad(x\ne y).
+\end{align*}
+\end{lemma}
+\begin{proof}
+A positive charge at an ordinary endpoint suffices in either inequality by the minimum distances. Without a charge, a short terminal connection makes the terminal the parent, since the root is its own parent. This proves the first inequality. A short ordinary connection at uncharged endpoints gives equal labels by inheritance or by the common terminal, proving the second.
+\end{proof}
+
+\begin{lemma}\label{lem:charge}
+Over the finite set of ordinary vertices, $\sum_x h(x)\le2$.
+\end{lemma}
+\begin{proof}
+Each nonroot terminal has at most one ordinary parent.
+\end{proof}
+
+\section{The cut construction}
+
+Let a source instance be a loopless undirected graph with $m\ge1$ edges and maximum cut size $K$. Disjointly replicate it $r$ times, using a common set of terminals and the common center $o$. The copies specify demands on the same host. In each copy use one ordinary vertex per source vertex. For each edge $uv$ introduce four new ordinary vertices $x,y,x',y'$, private to that edge and copy. Put
+\[
+ z=(u,v,x,y,x',y'),\qquad
+ C_z=P_{a,b}(u,x,y,v)+P_{a,b}(v,x',y',u).
+\]
+Write $X_z=X(\ell(u),\ell(v))$. The tuple indices run from $0$ to $5$.
+
+\begin{lemma}\label{lem:edge}
+For any tuple of distinct ordinary vertices in a reading,
+\[
+ 68\le C_z+2X_z+12\sum_{j=0}^5h(z_j).
+\]
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:local} in both directions and combine rewards by Lemma~\ref{lem:attain}. Replace prices by distances using Lemma~\ref{lem:decode}. In one orientation the coefficient on each end charge is $2(1+1+1)=6$ and on each interior charge it is $2(2+2+1+1)=12$. Each end is used twice.
+\end{proof}
+
+\begin{theorem}\label{thm:aggregate}
+Let $E$ index a finite collection of tuples as above in a finite reading. If each ordinary vertex occurs at most $\Delta$ times across all tuples, then
+\[
+ 68|E|\le\sum_{z\in E} C_z+2\sum_{z\in E}X_z+24\Delta .
+\]
+\end{theorem}
+\begin{proof}
+Sum Lemma~\ref{lem:edge}. The charge sum before the coefficient $12$ is at most $\Delta\sum_x h(x)$ by counting occurrences. Apply Lemma~\ref{lem:charge}.
+\end{proof}
+
+\subsection*{From tuples to positive demands}
+The host order is $n=4+r(|V_{\rm source}|+4m)$. After adding the tuple demands give every unused pair demand $1/(2n^2)$. All demands are strictly positive. The degree bound on occurrences is $\Delta=\max\{1,\Delta_{\rm source}\}$ since each auxiliary vertex belongs to one tuple and source vertices are separate across copies.
+
+Let $O$ be the minimum cost and $C$ the cost of a returned tree. Compute the cut defined by $\bit\circ\ell$ in each copy and take the best size $c$. Theorem~\ref{thm:aggregate} and nonnegativity give
+\[
+ C\ge68rm-2rc-24\Delta .
+\]
+Conversely use a maximum cut in every copy to label the source vertices by bits. Choose the interior labels by Lemma~\ref{lem:attain} and form the canonical tree. It has radius at most two about $o$, so the background pairs contribute at most $4\binom n2/(2n^2)<1$. Hence
+\[
+ O\le68rm-2rK+1 .
+\]
+This use of the optimum only bounds $O$. Constructing the instance and decoding a returned tree use no cut oracle. An independent random choice of bits cuts half the edges in expectation, so $m\le2K$.
+
+\section{Hardness consequences}
+
+\begin{lemma}\label{lem:loss}
+Suppose real numbers $m,K,c,C,O$ satisfy $m\le2K$, $K\ge1$, $O\le C$ and either $K=c$ or $c+1\le K$. If
+\[
+ O\le68\cdot37m-2\cdot37K+1,\qquad
+ C\ge68\cdot37m-2\cdot37c-72,
+\]
+then $O\le5032K$ and $K-c\le C-O$.
+\end{lemma}
+\begin{proof}
+The first estimate follows from $68\cdot37\cdot2=5032$ and $74K\ge1$. If the loss is positive then $C-O\ge74(K-c)-73\ge K-c$. Otherwise $C\ge O$ suffices.
+\end{proof}
+
+\subsection*{Max SNP and APX}
+For maximum cut of bounded degree $D\ge1$ use $r=12D+1$. Then $O\le136rK$ and $C-O\ge2r(K-c)-24D-1$, which is at least $K-c$ when this integer loss is positive. These are the inequalities of an L-reduction. The bounded-degree maximum cut hardness of Papadimitriou and Yannakakis \cite{py}, also listed in \cite[Appendix B, item 1.23]{kann}, gives Max SNP-hardness. One may restrict the source to nonempty instances, since an empty edge set has a trivial optimum.
+
+For the APX-hardness of cubic maximum cut see Alimonti and Kann \cite[Theorem~4.2 and the subsequent cubic construction]{ak}. Lemma~\ref{lem:loss} gives L-reduction constants $5032,1$ with $r=37$. The weight to each of the two designated terminals at a source vertex is six, since every incident edge contributes twice. At an auxiliary vertex the corresponding weights are two. The ordinary path edges have weight one. All other pairs have the background weight. Thus the stated small demand alphabet suffices. These host classes admit a factor-four approximation by any canonical tree, since every distance between distinct vertices is at least one. Consequently the restricted problems are APX-complete under approximation-preserving reductions. The L-reduction uses the rational objective scale.
+
+\begin{theorem}\label{thm:gap}
+For real $m,r,K,c,C,O,\delta$ with $m\le2K$, $K\ge1$, $r\ge1$ and $0\le\delta\le1$, assume
+\[
+ O\le68rm-2rK+1,\quad C\ge68rm-2rc-24m,\quad C\le(1+\delta)O .
+\]
+Then $r(K-c)\le(67\delta r+25)K$.
+\end{theorem}
+\begin{proof}
+First $O\le134rK+1$. Subtracting the bounds gives
+\[
+ 2r(K-c)\le\delta O+24m+1\le134\delta rK+48K+2 .
+\]
+Use $2\le2K$ and divide by two.
+\end{proof}
+
+\subsection*{An explicit gap}
+H\aa stad \cite[Definition~2.6 and Theorem~8.2]{h} uses the ratio convention in which a maximization algorithm of factor $a$ returns at least $K/a$. For every fixed $\epsilon>0$ sufficiently small, achieving factor $17/16-\epsilon$ for maximum cut is NP-hard. Use the unrestricted-degree source here. Parallel edge occurrences, if present, receive separate private auxiliary vertices. Since $\Delta\le m$, Theorem~\ref{thm:gap} applies.
+
+Fix $0\le\delta<1/1139$ and choose a constant integer
+\[
+ r>25/(1/17-67\delta).
+\]
+A $(1+\delta)$-approximation for the communication problem returns a tree decoding to a cut of size at least $(1-67\delta-25/r)K$. The coefficient strictly exceeds $16/17$ by a constant, yielding a maximum cut factor strictly below $17/16$. This proves the claimed NP-hardness. The numerical threshold uses unrestricted demands generated by this source, whereas the small alphabet statement uses the cubic source.
+
+Multiplying all unordered demands by $2n^2$ gives positive integers bounded by a polynomial in $n$. This preserves every approximation ratio and hence the numerical hardness. The unscaled first L-reduction inequality need not persist under an instance-dependent rescaling. Both the lower estimate for arbitrary feasible trees and the upper construction work separately on the sparse host and on its metric completion. In particular the sparse result uses only unit edges on a graph of treewidth at most three, as witnessed by bags consisting of the terminals and one ordinary vertex each. The demand graph is complete.
+
+\section{Scope}
+
+The reduction addresses the Max SNP threshold asked for in \cite{ccgg}. It does not determine the optimal ratio on arbitrary metrics or general graphs. The numbered statements formalize the price inequalities, the local parent conditions, the charge count, their aggregation and the numerical transfers. The tree interpretation, instance construction, complexity conclusions and use of published hardness theorems are manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{abn} I. Abraham, Y. Bartal and O. Neiman, \href{https://doi.org/10.1109/FOCS.2008.62}{Nearly tight low stretch spanning trees}, Proc. 49th IEEE Sympos. Foundations of Computer Science, 2008. See also \href{https://arxiv.org/abs/0808.2017}{arXiv:0808.2017}.
+\bibitem{ak} P. Alimonti and V. Kann, \href{https://doi.org/10.1016/S0304-3975(98)00158-3}{Some APX-completeness results for cubic graphs}, Theoret. Comput. Sci. \textbf{237} (2000), 123--134.
+\bibitem{ccgg} M. Charikar, C. Chekuri, A. Goel and S. Guha, \href{https://doi.org/10.1145/276698.276719}{Rounding via trees: deterministic approximation algorithms for group Steiner trees and $k$-median}, Proc. 30th ACM Sympos. Theory of Computing, 1998, 114--123.
+\bibitem{h} J. H\aa stad, \href{https://doi.org/10.1145/502090.502098}{Some optimal inapproximability results}, J. ACM \textbf{48} (2001), 798--859.
+\bibitem{kann} V. Kann, \href{https://www.csc.kth.se/~viggo/papers/phdthesis.pdf}{On the Approximability of NP-complete Optimization Problems}, doctoral thesis, Royal Institute of Technology, Stockholm, 1992.
+\bibitem{py} C. H. Papadimitriou and M. Yannakakis, \href{https://doi.org/10.1016/0022-0000(91)90023-X}{Optimization, approximation, and complexity classes}, J. Comput. System Sci. \textbf{43} (1991), 425--440.
+\bibitem{wu} B. Y. Wu, G. Lancia, V. Bafna, K.-M. Chao, R. Ravi and C. Y. Tang, \href{https://doi.org/10.1137/S009753979732253X}{A polynomial-time approximation scheme for minimum routing cost spanning trees}, SIAM J. Comput. \textbf{29} (1999), 761--778.
+\end{thebibliography}
+\end{document}
