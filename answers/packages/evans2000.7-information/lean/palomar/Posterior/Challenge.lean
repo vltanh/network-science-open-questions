@@ -99,4 +99,9 @@ theorem decouple {Ω U : Type} [Fintype Ω] [Preorder U]
     (f : U → ℕ → ℝ) (hf : ∀ k < n, Antitone (fun u ↦ f u (k+1) - f u k)) :
     ∑ y, p y * f (u y) (v y) ≤ ∑ y, p y * ∑ z, p z * f (u y) (v z) := by sorry
 
+theorem exactCriterion {X Y : Type} [Fintype X] [Nonempty X] [Fintype Y] [Lattice Y]
+    (a : X → ℝ) (p : X → Y → ℝ) (ha : ∀ x, 0 < a x) (hp : ∀ x y, 0 < p x y) :
+    (∀ x, submodular (score a p x)) ↔
+    (∀ q : X → Y → ℝ, (∀ x y, 0 < q x y) → dominates p q → info a p ≤ info a q) := by sorry
+
 end PosteriorChallenge
