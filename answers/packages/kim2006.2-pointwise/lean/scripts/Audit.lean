@@ -8,8 +8,11 @@ public meta import Lean.DocString
 import all RankTilt.Comparison
 import all RankTilt.Critical
 import all RankTilt.Defs
+import all RankTilt.Gain
+import all RankTilt.Kernel
 import all RankTilt.Linearization
 import all RankTilt.Moments
+import all RankTilt.Normalizer
 import all RankTilt.Series
 import all RankTilt.Solution
 import all RankTilt.Stationary
@@ -40,10 +43,17 @@ meta def paperResults : List (String × Name) :=
    ("§8, stationary equation", ``RankTilt.seriesDerivative),
    ("§8, generating function", ``RankTilt.seriesBounds),
    ("§8, optimizing the rate", ``RankTilt.degreeMeanBounds),
-   ("§8, stationary equation", ``RankTilt.criticalPoint),
-   ("§8, optimizing the rate", ``RankTilt.variational),
+   ("Proposition 4, positive root", ``RankTilt.criticalPoint),
+   ("Proposition 4, rate", ``RankTilt.variational),
    ("§8, sign below the threshold", ``RankTilt.subcritical),
-   ("§9, sign above the threshold", ``RankTilt.supercritical)]
+   ("§9, sign above the threshold", ``RankTilt.supercritical),
+   ("§5, independent ranks", ``RankTilt.independentRanks),
+   ("Lemma 2", ``RankTilt.kernelSum),
+   ("§6, summing the drift", ``RankTilt.kernelRemainder),
+   ("§3, smooth gain", ``RankTilt.gainBounds),
+   ("§6, Taylor bound", ``RankTilt.gainRemainder),
+   ("§4, mixed variation", ``RankTilt.gainMixed),
+   ("§6, logarithmic normalizer", ``RankTilt.normalizer)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -65,7 +75,14 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.criticalPoint,
    ``RankTiltChallenge.variational,
    ``RankTiltChallenge.subcritical,
-   ``RankTiltChallenge.supercritical]
+   ``RankTiltChallenge.supercritical,
+   ``RankTiltChallenge.independentRanks,
+   ``RankTiltChallenge.kernelSum,
+   ``RankTiltChallenge.kernelRemainder,
+   ``RankTiltChallenge.gainBounds,
+   ``RankTiltChallenge.gainRemainder,
+   ``RankTiltChallenge.gainMixed,
+   ``RankTiltChallenge.normalizer]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

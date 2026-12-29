@@ -4,6 +4,7 @@ public import RankTilt.Comparison
 public import RankTilt.Moments
 public import RankTilt.Linearization
 public import RankTilt.Critical
+public import RankTilt.Normalizer
 
 public section
 open Finset
@@ -125,5 +126,50 @@ theorem supercritical (u c : ℝ) (hu : 0 < u) (hc : 0 < c)
     multiplier u < c ↔ ∃ θ : ℝ, 0 < θ ∧ ∃ ε : ℝ, 0 < ε ∧ ∀ z : ℝ, 0 < z →
       ε ≤ 2 * Real.log c + rate θ z := by
   exact RankTilt.supercritical u c hu hc h
+
+theorem independentRanks (m s t : ℕ) (hm : 1 ≤ m) (hs : s ≤ m) (ht : t ≤ m) :
+    (∑ i ∈ range m, ∑ j ∈ range m, ∑ k ∈ range m, ∑ l ∈ range m,
+      swapTest s i j k l * swapTest t i j k l) =
+    4 * (m : ℝ)^4 * covariance m s t ^ 2 := by
+  exact RankTilt.independentRanks m s t hm hs ht
+
+theorem kernelSum (m : ℕ) (hm : 1 ≤ m) :
+    (∑ t ∈ Icc 1 m, kernel m t / (t : ℝ)) = (1-1/(m : ℝ)^2)/12 := by
+  exact RankTilt.kernelSum m hm
+
+theorem kernelRemainder (m : ℕ) (hm : 1 ≤ m) :
+    (∑ t ∈ Icc 1 m, kernel m t / (t : ℝ)^2) ≤ 2 / (m : ℝ) := by
+  exact RankTilt.kernelRemainder m hm
+
+theorem gainBounds (x : ℝ) (h : 0 ≤ x) (hx : x < 1) :
+    0 ≤ gain x ∧ gain x ≤ -Real.log (1-x) ∧ gain x ≤ 4*x := by
+  exact RankTilt.gainBounds x h hx
+
+theorem gainRemainder (x z : ℝ) :
+    0 ≤ gain x - gain z - gainSlope z * (x-z) ∧
+      gain x - gain z - gainSlope z * (x-z) ≤ 16 * (x-z)^2 := by
+  exact RankTilt.gainRemainder x z
+
+theorem gainMixed (x y z w R : ℝ) (hx : 0 ≤ x)
+    (hy : |y-x| ≤ R) (hz : |z-x| ≤ R) (hw : |w-x| ≤ R) :
+    |gain x - gain y - gain z + gain w - (x-y-z+w)| ≤
+      4*x*|x-y-z+w| + 48*R^2 := by
+  exact RankTilt.gainMixed x y z w R hx hy hz hw
+
+theorem normalizer {Ω : Type} [Fintype Ω] [Nonempty Ω]
+    (m : ℕ) (hm : 1 ≤ m) (ℓ a W : ℝ) (v P Q C : ℕ → Ω → ℝ) (z V R S : ℕ → ℝ)
+    (hz : ∀ t ∈ Icc 1 m, z t ≤ 3/4)
+    (hdelta : ∀ t ∈ Icc 1 m, ∀ x, t * (2 * (t : ℝ) - 1) * (v t x - z t) =
+      (1-2*ℓ*(t/m))*P t x + (1-(t : ℝ)/m)*Q t x - C t x)
+    (hvar : ∀ b ∈ Set.Ioo (0:ℝ) 1, ∀ t ∈ Icc 1 m,
+      mean (smooth m v) b (fun x => (v t x - z t)^2) ≤ V t)
+    (hpair : ∀ b ∈ Set.Ioo (0:ℝ) 1, ∀ t ∈ Icc 1 m,
+      |mean (smooth m v) b (P t) + b*a*W*kernel m t| ≤ R t)
+    (hrest : ∀ b ∈ Set.Ioo (0:ℝ) 1, ∀ t ∈ Icc 1 m,
+      |mean (smooth m v) b (Q t)| + |mean (smooth m v) b (C t)| ≤ S t) :
+    |Real.log ((∑ x, Real.exp (smooth m v x)) / (Fintype.card Ω : ℝ))
+      - ((∑ t ∈ Icc 1 m, gain (z t)) + a^2 * W * (1-1/(m : ℝ)^2)/24)| ≤
+      ∑ t ∈ Icc 1 m, stepError m t ℓ a W (z t) (V t) (R t) (S t) := by
+  exact RankTilt.normalizer m hm ℓ a W v P Q C z V R S hz hdelta hvar hpair hrest
 
 end RankTiltChallenge
