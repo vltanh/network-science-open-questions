@@ -66,12 +66,18 @@ the first success. In particular the probability of choosing an
 eligible vertex pair is proportional to the product of its remaining
 point counts.
 
+The target family is nonempty. On a cycle of labels join each
+vertex to its $\lfloor d/2\rfloor$ nearest neighbours on each
+side, and to its antipode if $d$ is odd. Every target has positive
+probability since its edges can be formed in any order.
+
 Let $A(G)$ be the probability that a single run produces $G$,
 $s=\sum_G A(G)$ its success probability, and $P=A/s$ the output law.
 There are two natural ways to ask how well $P$ approximates $U$.
 The largest absolute error over events is $\TV(P,U)$.
 The largest relative error over nonempty events is
-$\max_G|NP(G)-1|$. These criteria lead to different answers even
+$\max_G|NP(G)-1|$, since $P(B)/U(B)$ averages $NP(G)$ over $G\in B$.
+These criteria lead to different answers even
 at degrees proportional to $\sqrt n$.
 
 \smallskip
@@ -675,6 +681,16 @@ for $d=O(n^{2/3})$ and some $\eta_n\downarrow0$.
 If $\gamma_n=\max_G|NA(G)-1|<1$, then $s\ge1-\gamma_n$ and
 $\max_G|NP(G)-1|\le2\gamma_n/(1-\gamma_n)$.
 
+For the exceptional-set question of \cite[\S9]{KV}, put
+$h=\sqrt{\TV(P,U)}+1/(n+1)$ and $B=\{G:|NP(G)-1|>h\}$.
+Summing separately over the positive and negative differences gives
+\[
+ hU(B)\le\sum_{G\in B}|P(G)-U(G)|\le 2\TV(P,U).
+\]
+Consequently $U(B)\le2h$ and $P(B)\le2h+\TV(P,U)$.
+Thus for $d=o(n^{2/3})$ the ratios converge uniformly to one
+outside a set of vanishing probability under both laws.
+
 \section{Prescribed ranks under a smooth tilt}\label{sec:tilt}
 
 Assume $d=o(n)$ until stated otherwise. Let $\phi$ agree with $f$
@@ -803,7 +819,7 @@ forms obtained by exposing a subset of the sites.
 Let $X_1,\ldots,X_m$ be independent Bernoulli variables of mean
 $p\in[0,1]$ and put $Y_i=X_i-p$. Suppose
 $|B_{ij}|\le M_{ij}\le A$, and that the row and column sums of
-$M$ are at most $D$. For $I\subseteq[m]$, put
+$M$ are at most $D$, with $A,D\ge0$. For $I\subseteq[m]$, put
 $Y^I_j=Y_j\one_{j\in I}$ and
 \[
  \mathcal W_I=\{\max_i\sum_j M_{ij}|Y^I_j|\le K\}.
@@ -1511,17 +1527,14 @@ and later we allow a growing average degree. A switching of the type
 illustrated by McKay \cite[Fig.~2]{McK} handles both tasks.
 
 \begin{lemma}\label{lem:weighted}
-Fix nonnegative integer degrees $j_v$ summing to $2q$. Put
-\[
- D_*=\max_v j_v,\qquad M=2q-2D_*(D_*+1),\qquad
- A_*=\sum_v(j_v^2+j_v^3).
-\]
-If $M>0$, then for $\eta\ge0$ the sum over all simple realizations
+Fix nonnegative integer degrees $j_v\le D_*$ summing to $2q$. Put
+$A_*=\sum_v(j_v^2+j_v^3)$ and take $0<M\le2q-2D_*(D_*+1)$.
+For $\eta\ge0$ the sum over all simple realizations
 of these degrees satisfies
 \[
- \sum_I\frac{\exp(-\eta W_I)}{\prod_v j_v!}
+ \sum_I\exp(-\eta W_I)
  \ \ge\
- \frac{(2q-1)!!}{\prod_v(j_v!)^2}
+ \frac{(2q-1)!!}{\prod_v j_v!}
  \exp\left(-\frac{A_*}{2M}-\eta\,\frac{(\sum_v j_v^2)^2}{2M}\right).
 \]
 \end{lemma}
@@ -1596,17 +1609,18 @@ probability. Hence the total weight
 $\sum z^{2q}/\prod_v(j_v!)^2$ over these even profiles is at least
 a positive constant times $Z(z)^d$.
 
-For each such profile $\sum_v j_v^3=O(q)$. Thus
-$D_*=O(q^{1/3})$, $M=2q(1-O(q^{-1/3}))$ and $A_*=O(q)$
-in Lemma~\ref{lem:weighted}. In particular
+For each such profile $\sum_v j_v^3=O(q)$. Thus in
+Lemma~\ref{lem:weighted} we may take $D_*=\max_v j_v=O(q^{1/3})$,
+$M=2q-2D_*(D_*+1)=2q(1-O(q^{-1/3}))$, and $A_*=O(q)$. In particular
 \[
  \eta\,\frac{U_I^2}{2M}
    =\frac{z^2}{4\theta^2}\log d+O(1).
 \]
 Use \eqref{eq:maximal} and \eqref{eq:precision}. Since
 $(m)_{q+1}\le m^{q+1}$ and there are at least $m/2$ choices of
-$e$, applying Lemma~\ref{lem:weighted} shows that all realizations
-of this profile together contribute at least
+$e$, we apply Lemma~\ref{lem:weighted}. With the additional
+factor $1/\prod_v j_v!$ in \eqref{eq:maximal}, the contribution
+of all realizations of this profile together is at least
 \[
  \frac{1}{\prod_v(j_v!)^2}
  \exp\left\{F_m(q)-\frac{z^2}{4\theta^2}\log d-O(1)\right\}
@@ -1658,8 +1672,8 @@ most $K^2\sum_{u>K}u^{-2}\le K$. Adding the contribution of the second factor gi
 \]
 After division by $q$, this is $O(\sqrt{j/d}+1/q+x)$.
 
-Lemma~\ref{lem:weighted} with $\eta=0$ has
-$M\ge q$ and $A_*/(2M)\le j+j^2$.
+In Lemma~\ref{lem:weighted} take $\eta=0$, $D_*=j$ and
+$M=q$, so $A_*/(2M)=j+j^2$.
 Proposition~\ref{prop:clique}, $(m)_q\le m^q$ and
 \eqref{eq:Hlower} consequently yield
 \[
@@ -1695,8 +1709,9 @@ and $d\le n/2$.
 
 \subsection*{Maximally connected targets}
 For every feasible $2\le d\le n/2$ a $d$-vertex-connected
-$d$-regular target containing $K_d$ exists. Start on $n-d+1$
-vertices in cyclic order. Join each vertex to its
+$d$-regular target containing $K_d$ exists. Use the construction
+of Bhasker, Samad and West \cite[proof of Theorem~3]{BSW} with
+a Harary graph \cite{H}. Start on $n-d+1$ vertices in cyclic order. Join each vertex to its
 $k=\lfloor d/2\rfloor$ nearest neighbours on each side and
 add antipodal pairs for odd $d$, when this order is even.
 A separating deletion requires two gaps of at least $k$ deleted
@@ -1733,54 +1748,42 @@ extend further. The one-run success question of
 up to $n/2$.
 
 \subsection*{Verification}
-The companion Lean projects in \texttt{anc/lean/} prove
-\eqref{eq:grid}, Proposition~\ref{prop:pairs}, and the finite
-sampler bounds from \eqref{eq:bulk}. The joint theorems
-\texttt{RegularOrders.bulkThroughScale} and
-\texttt{RegularOrders.totalVariation} give \eqref{eq:main}
-and the success and total variation conclusions.
-Apart from the size and degree conditions their hypothesis
-is $N/N_0\to1$, precisely the regular enumeration input in
-Section~\ref{sec:likelihood}. The graph recurrences, the split
-of the line graph and the deterministic comparison with $N_0$
-are in \texttt{EdgeOrders}. The pair tilt, including
-\eqref{eq:pairlocal}, and the convergence estimates for
-$B(n,d)$ are in \texttt{RankTilt}.
+The Lean sources in \texttt{anc/lean/} give a formal proof of the
+sampler results relative to one input, $N/N_0\to1$ from
+\cite[p.~2]{LW}. This hypothesis is explicit in the asymptotic
+theorems as \texttt{regularEnumeration}. The finite arguments
+include uniform selection of legal point pairs, the exact law
+after independent restarts, the case $d=1$, and the construction
+of maximally connected targets. The theorem
+\texttt{RankTilt.criticalBracket} verifies the numerical enclosures
+in Section~\ref{sec:upper} by testing the signs with rational
+bounds on the exponential.
 
-For the pointwise analysis, \texttt{RankTilt.smoothUpper}
-proves the finite smooth partition bound from explicit graph
-and size conditions. Its proof uses the prescribed-rank bound,
-the centred moment \eqref{eq:raw}, Lemma~\ref{lem:quad} and
-the fixed-size transfer. The finite bounds in
-\texttt{RegularOrders.graphSmooth} and \texttt{RegularOrders.graphUpper}
-apply to every regular target. The latter uses the displacement
-estimate, secant comparison and terminal enumeration, with $N_0$
-in place of $N$. The formal displacement bound permits an
+The main statements are in the namespace \texttt{RegularOrders}.
+For total variation see \texttt{bulkThroughScale},
+\texttt{totalVariation} and \texttt{typicalRatios}.
+The pointwise threshold follows from \texttt{relativeUniform},
+\texttt{supercriticalTargets} and \texttt{criticalTargets}.
+For the limits of the extreme likelihoods see
+\texttt{rootMaximum}, \texttt{growingMaximum},
+\texttt{rootClique} and \texttt{growingClique}.
+The flag \texttt{retry} selects $P$ when true and $A$ when false.
+
+The library \texttt{EdgeOrders} handles the graph counts,
+conditional means and comparison with $N_0$. The library
+\texttt{RankTilt} gives the pair tilt, the smooth moment bound,
+the variational formula and the asymptotic estimates for the
+upper bound. The finite theorem \texttt{graphUpper}
+controls $N_0 A(G)$. The formal displacement bound permits an
 independent fraction $\tau$ of unavailable sites, which can be
 taken equal to $\gamma$. The bound \texttt{spill} rounds the
 allowed number of outside points up, costing $O(\log n)=o(q)$
-in the logarithm for $q>q_0$. Choices of logarithmic powers
-differ between the proofs. For example, the formal estimates
-take $\alpha=\delta=(\log(8\lambda))^{-5}$ and
-$\gamma=(\log(8\lambda))^{-2}$.
-
-In the namespace \texttt{RegularOrders} the results
-\texttt{relativeUniform}, \texttt{rootExtremeUpper} and
-\texttt{growingExtremeUpper} give subcritical pointwise uniformity
-and both upper rates for $A$ and $P$, under the enumeration input
-above. The projects cover the variational characterization of
-$c_*$, the conditional means in \eqref{eq:conditional} and the
-fixed-size and maximal terminal set bounds in
-Section~\ref{sec:clique}. The theorem \texttt{EdgeOrders.weightedCount}
-proves Lemma~\ref{lem:weighted} by counting labelled point
-assignments. \texttt{RankTilt.typicalProfiles}
-controls the moments of even profiles. The theorems
-\texttt{windowLower}, \texttt{criticalLower},
-\texttt{rootExtremeLower}, \texttt{growingExtremeLower} and
-\texttt{denseExtremeLower} in \texttt{RegularOrders}
-give the matching lower bounds for every target containing
-the specified clique. The existence of maximally connected
-clique targets is a manuscript argument.
+in the logarithm for $q>q_0$. For the logarithmic parameters
+the formal proof takes $\alpha=\delta=(\log(8\lambda))^{-5}$
+and $\gamma=(\log(8\lambda))^{-2}$.
+The lower bound \texttt{windowLower} combines
+\texttt{EdgeOrders.weightedCount} from Lemma~\ref{lem:weighted}
+with the even degree profiles of \texttt{RankTilt.typicalProfiles}.
 
 \begin{thebibliography}{99}
 \bibitem{BKS}
@@ -1788,6 +1791,15 @@ M. Bayati, J. H. Kim and A. Saberi,
 \emph{A sequential algorithm for generating random graphs},
 Algorithmica \textbf{58} (2010), 860--910,
 \doi{10.1007/s00453-009-9340-1}, \arx{cs/0702124}.
+\bibitem{BSW}
+J. Bhasker, T. Samad and D. B. West,
+\emph{Size, chromatic number, and connectivity},
+Graphs Combin. \textbf{10} (1994), 209--213,
+\doi{10.1007/BF02986667}.
+\bibitem{H}
+F. Harary, \emph{The maximum connectivity of a graph},
+Proc. Natl. Acad. Sci. USA \textbf{48} (1962), 1142--1146,
+\doi{10.1073/pnas.48.7.1142}.
 \bibitem{J}
 S. Janson, \emph{The probability that a random multigraph is simple},
 Combin. Probab. Comput. \textbf{18} (2009), 205--225,
