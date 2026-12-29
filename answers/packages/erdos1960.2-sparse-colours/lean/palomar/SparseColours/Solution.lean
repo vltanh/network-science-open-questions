@@ -1,7 +1,7 @@
 module
 
 public import SparseColours.Predict
-public import SparseColours.LateSimple
+public import SparseColours.PaletteLimit
 
 public section
 
@@ -343,5 +343,68 @@ theorem late_simple (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R Γ : ℕ) :
         avg (fun ω => if avg H + z ≤ H ω then 1 else 0) ≤
           C * Real.exp (-c * z^2 / Fintype.card V) := by
   exact SparseColours.Occ.late_simple q hq R Γ
+
+theorem stage_second (q : ℕ) [NeZero q] {V : Type} [Fintype V]
+    (hn : 2 ≤ Fintype.card V) (j L : ℕ) :
+    (j+1:ℝ) * avg (fun ω : Fin (L+1) → Pair V =>
+      (total (feasible q (j+1)) 0 ω - total (feasible q j) 0 ω)^2) ≤
+    (L+1:ℝ) * avg (fun ω : Fin L → Pair V => total (activity q j) 0 ω ^ 2) := by
+  exact SparseColours.Occ.stage_second q hn j L
+
+theorem budget_stability (Γ : ℕ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r s L : ℕ, r ≤ s → L ≤ Γ * Fintype.card V →
+      avg (fun ω : Fin L → Pair V =>
+        total (feasible q s) 0 ω - total (feasible q r) 0 ω) ≤
+        K * Real.sqrt L * (Real.sqrt s - Real.sqrt r) := by
+  exact SparseColours.Occ.budget_stability Γ
+
+theorem threshold_location (q : ℕ) [NeZero q] (hq : 3 ≤ q) {s : ℝ} (hs : 0 ≤ s) :
+    1/2 < threshold q s ∧
+    (∀ r : ℕ → ℕ, Tendsto (fun n => (r n:ℝ) / n) atTop (𝓝 s) →
+      Tendsto (fun n => meanAt q n (r n) / n) atTop (𝓝 (threshold q s))) ∧
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
+      meanAt q n ⌊s*n⌋₊ ≤ threshold q s * n + C * Real.sqrt n + 1 := by
+  exact SparseColours.Occ.threshold_location q hq hs
+
+theorem budget_curve (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ x y : ℝ, 0 ≤ x → x ≤ y → y ≤ R →
+      y-x ≤ threshold q y - threshold q x ∧
+      threshold q y - threshold q x ≤ C * (Real.sqrt y - Real.sqrt x) := by
+  exact SparseColours.Occ.budget_curve q hq R
+
+theorem failure_sides (q : ℕ) [NeZero q] (hq : 3 ≤ q) {s c : ℝ} (hs : 0 ≤ s)
+    {m r : ℕ → ℕ} (hm : Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 c))
+    (hr : Tendsto (fun n => (r n:ℝ) / n) atTop (𝓝 s)) :
+    (c < threshold q s →
+      Tendsto (fun n => failureProb (Fin n) q (r n) (m n)) atTop (𝓝 0)) ∧
+    (threshold q s < c →
+      Tendsto (fun n => failureProb (Fin n) q (r n) (m n)) atTop (𝓝 1)) := by
+  exact SparseColours.Occ.failure_sides q hq hs hm hr
+
+theorem critical_probabilities (q : ℕ) [NeZero q] (hq : 3 ≤ q) {s u : ℝ}
+    (hs : 0 ≤ s) (hu : 0 ≤ u) (hu' : u ≤ 1)
+    {r : ℕ → ℕ} (hr : Tendsto (fun n => (r n:ℝ) / n) atTop (𝓝 s)) :
+    ∃ m : ℕ → ℕ, (∀ n, m n ≤ n.choose 2) ∧
+      Tendsto (fun n => (m n:ℝ) / n) atTop (𝓝 (threshold q s)) ∧
+      Tendsto (fun n => failureProb (Fin n) q (r n) (m n)) atTop (𝓝 u) := by
+  exact SparseColours.Occ.critical_probabilities q hq hs hu hu' hr
+
+theorem quadratic_onset (q : ℕ) [NeZero q] (hq : 3 ≤ q) :
+    ∃ b C c : ℝ, 0 < b ∧ 0 < C ∧ 0 < c ∧
+      ∀ n m r : ℕ, ∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 →
+      (threshold q 0 + δ) * n ≤ m → (r:ℝ) ≤ b*δ^2*n →
+      1 - failureProb (Fin n) q r m ≤ C * Real.exp (-c*δ^2*n) := by
+  exact SparseColours.Occ.quadratic_onset q hq
+
+theorem palette_separation :
+    (∀ (q : ℕ) [NeZero q], 3 ≤ q → threshold q 0 < threshold (q+1) 0) ∧
+    Tendsto (fun q : ℕ => threshold (q+1) 0) atTop atTop := by
+  exact SparseColours.Occ.palette_separation
+
+theorem palette_bound :
+    Real.sqrt 5 / 4 ≤ threshold 3 0 ∧ ∀ (q : ℕ) [NeZero q], 3 ≤ q →
+      Real.sqrt (threshold q 0 * (threshold q 0 + 1)) ≤ threshold (q+1) 0 := by
+  exact SparseColours.Occ.palette_bound
 
 end SparseColoursChallenge

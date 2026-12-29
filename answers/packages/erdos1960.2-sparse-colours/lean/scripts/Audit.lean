@@ -3,14 +3,22 @@ module
 public meta import Lean.Elab.Command
 import all SparseColours.AllTimes
 import all SparseColours.Arcs
+import all SparseColours.Bipartite
 import all SparseColours.Birthday
+import all SparseColours.BlockDraws
+import all SparseColours.BlockTail
+import all SparseColours.BudgetRates
+import all SparseColours.BudgetStability
 import all SparseColours.Capping
 import all SparseColours.Chain
 import all SparseColours.ClassGrowth
 import all SparseColours.Clock
+import all SparseColours.ColourBans
 import all SparseColours.Colours
 import all SparseColours.Continuation
+import all SparseColours.CriticalDefs
 import all SparseColours.Cross
+import all SparseColours.CrossLaw
 import all SparseColours.Crossing
 import all SparseColours.Definitions
 import all SparseColours.Degree
@@ -22,8 +30,10 @@ import all SparseColours.Experiments
 import all SparseColours.Exponential
 import all SparseColours.Extension
 import all SparseColours.Failure
+import all SparseColours.FiniteSplit
 import all SparseColours.Fresh
 import all SparseColours.Graph
+import all SparseColours.Greedy
 import all SparseColours.Herbst
 import all SparseColours.Hitting
 import all SparseColours.Identify
@@ -36,13 +46,17 @@ import all SparseColours.Local
 import all SparseColours.Locks
 import all SparseColours.Loss
 import all SparseColours.Mass
+import all SparseColours.MeanGaps
 import all SparseColours.Means
 import all SparseColours.Motifs
+import all SparseColours.NearCritical
 import all SparseColours.NoRepeatTail
 import all SparseColours.Occupation
 import all SparseColours.Order
 import all SparseColours.OrderSum
 import all SparseColours.Pairs
+import all SparseColours.PaletteLimit
+import all SparseColours.Partitions
 import all SparseColours.Paths
 import all SparseColours.PeelDefs
 import all SparseColours.Peeling
@@ -50,10 +64,14 @@ import all SparseColours.PhiDelay
 import all SparseColours.Potential
 import all SparseColours.Predict
 import all SparseColours.Pushforward
+import all SparseColours.Quadratic
 import all SparseColours.QuantileBounds
 import all SparseColours.Quantiles
 import all SparseColours.Ranks
+import all SparseColours.RateLimit
+import all SparseColours.Reach
 import all SparseColours.Relations
+import all SparseColours.Reserve
 import all SparseColours.RestartDefs
 import all SparseColours.ReverseWeight
 import all SparseColours.RootPairs
@@ -61,10 +79,15 @@ import all SparseColours.Selection
 import all SparseColours.Setup
 import all SparseColours.SimpleTest
 import all SparseColours.Slices
+import all SparseColours.SplitRate
+import all SparseColours.StagePair
+import all SparseColours.StageSquare
 import all SparseColours.Summation
 import all SparseColours.Tail
 import all SparseColours.Tests
+import all SparseColours.Tiling
 import all SparseColours.TiltedTimes
+import all SparseColours.TransferMean
 import all SparseColours.Triangle
 import all SparseColours.Uniform
 import all SparseColours.Variation
@@ -115,7 +138,16 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.restart_mean,
     `SparseColoursChallenge.increasing_occupation,
     `SparseColoursChallenge.late_independent,
-    `SparseColoursChallenge.late_simple]
+    `SparseColoursChallenge.late_simple,
+    `SparseColoursChallenge.stage_second,
+    `SparseColoursChallenge.budget_stability,
+    `SparseColoursChallenge.threshold_location,
+    `SparseColoursChallenge.budget_curve,
+    `SparseColoursChallenge.failure_sides,
+    `SparseColoursChallenge.critical_probabilities,
+    `SparseColoursChallenge.quadratic_onset,
+    `SparseColoursChallenge.palette_separation,
+    `SparseColoursChallenge.palette_bound]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
