@@ -208,6 +208,37 @@ def realizes (d : ℕ) (E : EdgeSet k) (G : Graph (Fin k ⊕ Fin m)) : Prop :=
 end LateClique
 -- END STATE DEFINITIONS
 
+-- BEGIN EXPOSURE DEFINITIONS
+namespace LateClique
+
+variable {V : Type} [Fintype V]
+
+/-- Probability that a Poisson variable of mean x is less than r, for x nonnegative. -/
+def poisson (r : ℕ) (x : ℝ) : ℝ :=
+  Real.exp (-x) * ∑ i ∈ range r, x^i / i.factorial
+
+def ratio (d : ℕ) (G : Graph V) : ℝ :=
+  (2:ℕ)*(#(active d univ G):ℝ) / #(options d univ G)
+
+def stepSize (d : ℕ) (G : Graph V) : ℝ :=
+  ratio d G + (4:ℕ)*(ratio d G)^2
+
+/-- Remaining Poisson mass for the vertices with residual degree greater than b. -/
+def mass (d b : ℕ) (G : Graph V) (x : ℝ) : ℝ :=
+  ∑ v, poisson (d - deg G v - b) x
+
+/-- Stopped expectation at a step horizon or before exceeding the remaining exposure. -/
+def observe (d : ℕ) (f : Graph V → ℝ → ℝ) : ℕ → Graph V → ℝ → ℝ
+  | 0, G, x => f G x
+  | t+1, G, x =>
+    if (options d univ G).Nonempty ∧ stepSize d G ≤ x then
+      (∑ p ∈ options d univ G,
+        observe d f t (link G p.1 p.2) (x-stepSize d G)) / #(options d univ G)
+    else f G x
+
+end LateClique
+-- END EXPOSURE DEFINITIONS
+
 open LateClique
 open scoped Classical
 
@@ -318,5 +349,17 @@ theorem tailProcess {m k d j : ℕ}
     (R : Finset (Fin m)) (hr : #R = 2*j) (G : Graph (Fin k ⊕ Fin m))
     (hg : LastState d E U R G) :
     run d (indicator (realizes d E)) (#U+j) G = tailProb E U j := by sorry
+
+theorem exposureMean {V : Type} [Fintype V] (d b M t : ℕ) (hd : 1 ≤ d)
+    (hm : 100*d^2 ≤ M) (ht : t+M = d * Fintype.card V / 2) (T : ℝ) (hT : 0 ≤ T) :
+    observe d (mass d b) t (emptyGraph : Graph V) T ≤
+      Real.exp (600*(d:ℝ)^4/M) * (Fintype.card V * poisson (d-b) T) := by sorry
+
+theorem exposureTail {V : Type} [Fintype V] (d M t : ℕ) (hd : 1 ≤ d)
+    (hm : 100*d^2 ≤ M) (ht : t+M = d * Fintype.card V / 2)
+    (T z c : ℝ) (hT : 0 ≤ T) (hc : 0 < c) (hc' : c ≤ 1/2) :
+    observe d (fun G x => if mass d 0 G x ≤ z then 1 else 0) t
+        (emptyGraph : Graph V) T ≤
+      Real.exp (c*z/(2*(1-c)) - c * (Fintype.card V * poisson d T)/2) := by sorry
 
 end LateCliqueChallenge
