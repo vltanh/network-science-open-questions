@@ -21,6 +21,7 @@ public import RankTilt.SmoothLaw
 public import RankTilt.Exterior
 public import RankTilt.FarMoments
 public import RankTilt.RateErrors
+public import RankTilt.DegreeSample
 
 public section
 open Finset
@@ -611,5 +612,14 @@ theorem rootApproach (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
       bulkError (n i) (d i) (m i) ≤ 1 ∧ sizeError (n i) (d i) s c ≤ 1 ∧
       degreeCut c*sizeError (n i) (d i) s c + 1/s ≤ ε := by
   exact RankTilt.rootApproach n d m hn hd c hc hx
+
+theorem typicalProfiles (z : ℝ) (hz : 0 < z) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
+      ∀ (V : Type) [Fintype V] [LinearOrder V] (D : Finset V) (d : ℕ),
+        D.card = d → 1 ≤ d →
+        ∃ T : Finset (V → ℕ),
+          (∀ j ∈ T, (∀ v, v ∉ D → j v = 0) ∧ Even (∑ v,j v) ∧ degreeEnergy z d j ≤ C*d) ∧
+          c*(series 0 z)^d ≤ ∑ j ∈ T, degreeMass z j := by
+  exact RankTilt.typicalProfiles z hz
 
 end RankTiltChallenge

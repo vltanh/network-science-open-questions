@@ -20,6 +20,7 @@ import all RankTilt.Critical
 import all RankTilt.Crossing
 import all RankTilt.Decoupling
 import all RankTilt.Defs
+import all RankTilt.DegreeSample
 import all RankTilt.Displacement
 import all RankTilt.Exposure
 import all RankTilt.Exterior
@@ -164,7 +165,8 @@ meta def paperResults : List (String × Name) :=
    ("Square-root scale, envelope", ``RankTilt.rootExponent),
    ("Large degrees, envelope", ``RankTilt.growingExponent),
    ("Large degrees, error bound", ``RankTilt.growingErrors),
-   ("Convergence at a fixed multiplier", ``RankTilt.rootApproach)]
+   ("Convergence at a fixed multiplier", ``RankTilt.rootApproach),
+   ("§9, even degree profiles", ``RankTilt.typicalProfiles)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -244,7 +246,8 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.rootExponent,
    ``RankTiltChallenge.growingExponent,
    ``RankTiltChallenge.growingErrors,
-   ``RankTiltChallenge.rootApproach]
+   ``RankTiltChallenge.rootApproach,
+   ``RankTiltChallenge.typicalProfiles]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
