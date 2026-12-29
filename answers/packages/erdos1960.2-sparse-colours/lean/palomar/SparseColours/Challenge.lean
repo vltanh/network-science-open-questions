@@ -283,4 +283,28 @@ theorem restart_mean (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
         restartPart V q r p.1 p.2)) s ∧
       Tendsto (fun m => restartPart V q r m m) atTop (𝓝 s) := by sorry
 
+theorem increasing_occupation (Γ : ℕ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      ∀ W : Multiset (Pair V) → ℝ, Monotone W → 0 ≤ W 0 →
+      (∑ m ∈ Finset.range (L+1), draws (fun x => activity q r x * W x) m 0) ≤
+        K * (W 0 + ∑ m ∈ Finset.range L, draws (fun x =>
+          avg fun e => if opt q (e ::ₘ x) ≤ r then W (e ::ₘ x) - W x else 0) m 0) := by sorry
+
+theorem late_independent (Γ : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      let H : (Fin L → Pair V) → ℝ := total (feasible q r) 0
+      ∀ t : ℝ, 0 ≤ t → t ≤ 1 →
+        avg (fun ω => Real.exp (t * (H ω - avg H))) ≤ Real.exp (C * L * t^2) := by sorry
+
+theorem late_simple (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R Γ : ℕ) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ r : ℕ, r ≤ R * Fintype.card V →
+      let H : Fresh V ((Fintype.card V).choose 2) → ℝ :=
+        fun ω => total (feasible q r) 0 ω.val
+      ∀ z : ℝ, 0 ≤ z → z ≤ Γ * (Fintype.card V : ℝ) →
+        avg (fun ω => if avg H + z ≤ H ω then 1 else 0) ≤
+          C * Real.exp (-c * z^2 / Fintype.card V) := by sorry
+
 end SparseColoursChallenge
