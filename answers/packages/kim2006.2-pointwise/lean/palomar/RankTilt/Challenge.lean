@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Topology.Algebra.Field
@@ -20,6 +23,36 @@ namespace RankTilt
 /-- Density difference for simultaneous swaps. -/
 def mixed {V : Type} (σ τ : Equiv.Perm V) (w : V → ℝ) (x : V) : ℝ :=
   w x - w (σ x) - w (τ x) + w (σ (τ x))
+
+/-- The finite exponential partition sum at inverse temperature b. -/
+def partition {Ω : Type} [Fintype Ω] (F : Ω → ℝ) (b : ℝ) : ℝ :=
+  ∑ x, Real.exp (b * F x)
+
+/-- Law obtained by exponential reweighting of uniform orders. -/
+def tilted {Ω : Type} [Fintype Ω] (F : Ω → ℝ) (b : ℝ) (x : Ω) : ℝ :=
+  Real.exp (b * F x) / partition F b
+
+/-- Mean of a statistic under the tilted law. -/
+def mean {Ω : Type} [Fintype Ω] (F : Ω → ℝ) (b : ℝ) (g : Ω → ℝ) : ℝ :=
+  ∑ x, tilted F b x * g x
+
+/-- Orders whose labels agree with an assignment on the specified ranks. -/
+def assigned {Ω I V : Type} [Fintype Ω] (label : Ω → I → V)
+    (U : Finset I) (a : I → V) : Finset Ω :=
+  univ.filter fun x => ∀ i ∈ U, label x i = a i
+
+/-- A choice of displacements for each assigned order. Distinct images allow the
+input to be recovered. The change of log likelihood is paid for by a constant and
+a sum of nonnegative local charges on the image. -/
+def exchanges {Ω I V : Type} [Fintype Ω] [Fintype I] [Fintype V]
+    (D : Type) (label : Ω → I → V) (F : Ω → ℝ) (K : ℝ) (A : Finset Ω) (q : ℕ) : Prop :=
+  ∃ (dest : Ω → Finset D) (move : Ω → D → Ω) (B C : ℝ) (y : I → V → ℝ),
+    0 < B ∧ 0 ≤ C ∧ (∀ i v, 0 ≤ y i v) ∧
+    (∀ x ∈ A, B ≤ ((dest x).card : ℝ)) ∧
+    Set.InjOn (fun p : (Σ _x : Ω, D) => move p.1 p.2) ↑(A.sigma dest) ∧
+    (∀ x ∈ A, ∀ d ∈ dest x, F x - F (move x d) ≤ C +
+      ∑ i, Real.log (1 + y i (label (move x d) i))) ∧
+    Real.exp (C + K * ∑ i, ∑ v, y i v) < B * K^q
 
 end RankTilt
 -- END SHARED DEFINITIONS
@@ -57,5 +90,43 @@ theorem cover {V : Type} (s : Finset V) (g : V → ℝ) (D R : ℝ)
 theorem normalize {V : Type} [Fintype V] [Nonempty V] (w : V → ℝ) (u C : ℝ)
     (hu : 0 < u) (hC : 0 < C) (h : ∀ v, u ≤ w v ∧ w v ≤ C*u) (x : V) :
     1/C ≤ Fintype.card V * w x / (∑ i, w i) ∧ Fintype.card V * w x / (∑ i, w i) ≤ C := by sorry
+
+
+theorem rankMoment {Ω I V : Type} [Fintype Ω] [Fintype I] [Fintype V] [Nonempty V]
+    (label : Ω → I → V) (w : Ω → ℝ) (y : I → V → ℝ) (K : ℝ)
+    (hk : 0 ≤ K) (hy : ∀ i v, 0 ≤ y i v)
+    (h : ∀ (U : Finset I) (a : I → V), (∑ x ∈ assigned label U a, w x) ≤ K^U.card) :
+    (∑ x, w x * ∏ i, (1 + y i (label x i))) ≤
+      Real.exp (K * ∑ i, ∑ v, y i v) := by sorry
+
+theorem assignmentBound {Ω I V : Type} [Fintype Ω] [Fintype I] [Fintype V]
+    [Nonempty Ω] [Nonempty V] (D : Type) (label : Ω → I → V) (F : Ω → ℝ) (K : ℝ)
+    (hk : 0 < K)
+    (h : ∀ (U : Finset I), U.Nonempty → ∀ a : I → V,
+      exchanges D label F K (assigned label U a) U.card)
+    (b : ℝ) (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset I) (a : I → V) :
+    (∑ x ∈ assigned label U a, tilted F b x) ≤ K^U.card := by sorry
+
+theorem centeredTests {I : Type} [Fintype I] (X : I → ℝ) (p : ℝ)
+    (h : ∑ i, X i = (Fintype.card I : ℝ) * p) (e f : I) (z : ℝ) :
+    (∑ i, ∑ j, (X e-X i)*(X f-X j)*z) =
+      (Fintype.card I : ℝ)^2 * (X e-p)*(X f-p)*z := by sorry
+
+theorem exponentialError (x y : ℝ) :
+    |Real.exp y - Real.exp x - (y-x)*Real.exp x| ≤
+      (y-x)^2 * (Real.exp y + Real.exp x) := by sorry
+
+theorem mixedEstimate {Ω : Type} [Fintype Ω] [Nonempty Ω] (σ τ : Equiv.Perm Ω)
+    (F B R : Ω → ℝ) (b : ℝ)
+    (hs : ∀ x, B (σ x) = -B x) (ht : ∀ x, B (τ x) = -B x)
+    (hr : ∀ x, R (σ x) = R x ∧ R (τ x) = R x)
+    (h : ∀ x, |F (σ x) - F x| ≤ R x ∧ |F (τ x) - F x| ≤ R x ∧
+      |F (σ (τ x)) - F x| ≤ R x) :
+    |4 * mean F b B - b * mean F b (fun x => B x * mixed σ τ F x)| ≤
+      6*b^2 * mean F b (fun x => |B x| * R x ^ 2) := by sorry
+
+theorem integrateDrift {Ω : Type} [Fintype Ω] [Nonempty Ω] (F : Ω → ℝ) (L V ε : ℝ)
+    (h : ∀ b ∈ Set.Ioo (0:ℝ) 1, |mean F b F - (L+b*V)| ≤ ε) :
+    |Real.log ((∑ x, Real.exp (F x)) / (Fintype.card Ω : ℝ)) - (L + V/2)| ≤ ε := by sorry
 
 end RankTiltChallenge
