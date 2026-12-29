@@ -19,6 +19,16 @@ noncomputable section
 namespace DyadScores
 
 variable {V : Type}
+def quad (i j k l : V) := i ≠ j ∧ k ≠ l ∧ i ≠ k ∧ i ≠ l ∧ j ≠ k ∧ j ≠ l
+
+def alt (Z : V → V → ℝ) (i j k l : V) :=
+  Z i k - Z j k - (Z i l - Z j l)
+
+def ideal (B : V → V → Prop) (i j : V) : ℝ := if B i j then 1 else 0
+
+def connectedScore (Z : V → V → ℝ) (i j : V) :=
+  ∀ k l, quad i j k l → |alt Z i j k l| ≤ 1
+
 
 def Legal (H L E : V → V → Prop) :=
   Equivalence E ∧ (∀ x y, H x y → E x y) ∧ (∀ x y, L x y → ¬ E x y)
