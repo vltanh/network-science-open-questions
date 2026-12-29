@@ -51,6 +51,11 @@ private theorem loop_add (hg : simple G) {e : V × V} (he : e ∈ G \ S) :
       ring
     _ = _ := by simp [sum_add_distrib,ends]
 
+/-- The loop increment counts points at the endpoints of the new edge. -/
+theorem loop_insert (hg : simple G) {e : V × V} (he : e ∈ G \ S) :
+    loopCount (insert e S) - loopCount S = degree S e.1 + (degree S e.2 : ℝ) :=
+  loop_add hg he
+
 private theorem ends_sum (hg : simple G) (hr : regular G d) (hs : S ⊆ G) :
     (∑ e ∈ G \ S, ends S e) = 2*S.card*((d:ℝ)-1) - 2*loopCount S := by
   have he := endpoint_sum (hg.sub (sdiff_subset : G \ S ⊆ G)) (fun v => (degree S v : ℝ))

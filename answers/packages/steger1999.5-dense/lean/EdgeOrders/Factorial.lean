@@ -56,7 +56,7 @@ theorem terminalCost_pos {n q : ℕ} (d : ℕ) (L : ℝ) {a z : ℝ} (hn : 0 < n
   unfold terminalCost
   positivity
 
-private theorem log_pairings (q : ℕ) :
+theorem log_pairings (q : ℕ) :
     Real.log (pairings q) =
       Real.log ((2*q).factorial : ℝ) - q*Real.log 2 - Real.log (q.factorial : ℝ) := by
   have hh := congrArg Real.log (pairing_factorial q)

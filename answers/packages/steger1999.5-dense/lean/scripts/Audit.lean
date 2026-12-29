@@ -8,6 +8,9 @@ public meta import Lean.DocString
 import all EdgeOrders.Boundary
 import all EdgeOrders.Centered
 import all EdgeOrders.Clique
+import all EdgeOrders.CliqueFactor
+import all EdgeOrders.CliqueGain
+import all EdgeOrders.CliqueSums
 import all EdgeOrders.Comparison
 import all EdgeOrders.Contact
 import all EdgeOrders.Defect
@@ -17,6 +20,7 @@ import all EdgeOrders.Enumeration
 import all EdgeOrders.Extremal
 import all EdgeOrders.Factorial
 import all EdgeOrders.Fiber
+import all EdgeOrders.GainCost
 import all EdgeOrders.Graph
 import all EdgeOrders.GridDeficit
 import all EdgeOrders.GridGain
@@ -113,7 +117,10 @@ meta def paperResults : List (String × Name) :=
    ("Terminal ranks, largest exceptional time", ``EdgeOrders.endContribution),
    ("Factorial estimate", ``EdgeOrders.factorialWindow),
    ("Generating function, exponential rate", ``EdgeOrders.terminalLog),
-   ("§9, weighted count on the clique", ``EdgeOrders.weightedCount)]
+   ("§9, weighted count on the clique", ``EdgeOrders.weightedCount),
+   ("§9, singular product", ``EdgeOrders.cliqueFactor),
+   ("§9, maximal prefixes", ``EdgeOrders.boundaryGain),
+   ("§9, growing residual degrees", ``EdgeOrders.coarseGain)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -177,7 +184,10 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.endContribution,
    ``EdgeOrdersChallenge.factorialWindow,
    ``EdgeOrdersChallenge.terminalLog,
-   ``EdgeOrdersChallenge.weightedCount]
+   ``EdgeOrdersChallenge.weightedCount,
+   ``EdgeOrdersChallenge.cliqueFactor,
+   ``EdgeOrdersChallenge.boundaryGain,
+   ``EdgeOrdersChallenge.coarseGain]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

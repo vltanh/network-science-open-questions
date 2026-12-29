@@ -17,6 +17,7 @@ public import EdgeOrders.InnerContact
 public import EdgeOrders.LastRank
 public import EdgeOrders.Factorial
 public import EdgeOrders.LayoutCount
+public import EdgeOrders.CliqueGain
 
 public section
 open Finset
@@ -421,5 +422,30 @@ theorem weightedCount (j : V → ℕ) (q D : ℕ) (M η : ℝ)
     pairings q / degreeWeight j * Real.exp (-A/(2*M) - η * (U^2/(2*M))) ≤
       ∑ I ∈ realizations j, Real.exp (-η * ∑ e ∈ I, ways I e) := by
   exact EdgeOrders.weightedCount j q D M η hj hd hm hb hη
+
+theorem cliqueFactor (m q : ℕ) (hq : 1 ≤ q) (hm : 2*q ≤ m) :
+    Real.exp (cliqueRate m q - 4*(q:ℝ)^2/m) ≤
+      (Nat.factorial (2*q):ℝ) * pairings q / (2^q * (m:ℝ)^q) * singularProduct q m := by
+  exact EdgeOrders.cliqueFactor m q hq hm
+
+theorem boundaryGain (G I : Finset (V × V)) (e : V × V) (n d m q : ℕ) (U : ℝ)
+    (hg : simple G) (hr : regular G d) (hi : I ⊆ G) (hs : saturated G I)
+    (he : e ∈ G \ I) (hz : ways I e = 0) (hn : Fintype.card V = n) (hm : G.card = m)
+    (hd : 2 ≤ d) (hh : 2*d ≤ n) (hq : I.card = q) (hp : 1 ≤ q)
+    (ht : 2*q ≤ m) (hc : q+4 ≤ m) (hu : ∑ v, (degree I v:ℝ)^2 ≤ U) :
+    Real.exp (cliqueRate m q - cliqueLoss n d m q - boundaryLoss n d m q U -
+      cliqueTilt n d q * ∑ e ∈ I, ways I e) ≤
+        cliqueValue n d m q (boundaryProduct G (insert e I) d) := by
+  exact EdgeOrders.boundaryGain G I e n d m q U hg hr hi hs he hz hn hm hd hh hq hp ht hc hu
+
+theorem coarseGain (G I : Finset (V × V)) (n d m q : ℕ) (W : ℝ)
+    (hg : simple G) (hr : regular G d) (hi : I ⊆ G) (hs : saturated G I)
+    (hn : Fintype.card V = n) (hm : G.card = m)
+    (hd : 2 ≤ d) (hh : 2*d ≤ n) (hq : I.card = q) (hp : 1 ≤ q)
+    (ht : 2*q ≤ m) (hc : q+3 ≤ m) (hu : d * loopCount I ≤ 2*(q:ℝ)^2)
+    (hw : 0 < W) (hw' : ∑ e ∈ I, ways I e ≤ W) :
+    Real.exp (cliqueRate m q - cliqueLoss n d m q - coarseLoss m q W) ≤
+      cliqueValue n d m q (forcedProduct G I d) := by
+  exact EdgeOrders.coarseGain G I n d m q W hg hr hi hs hn hm hd hh hq hp ht hc hu hw hw'
 
 end EdgeOrdersChallenge
