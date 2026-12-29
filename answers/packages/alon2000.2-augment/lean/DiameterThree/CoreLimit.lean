@@ -50,7 +50,7 @@ lemma ck_lower (ε : ℝ) (he : 0 < ε) :
   field_simp at t
   linarith
 
-
+/-- Sharp leading constant uniformly over positive orders as the degree bound grows. See `thm:uniform`. -/
 theorem uniformAsymptotic (ε : ℝ) (hε : 0 < ε) :
     ∃ D₀, ∀ D ≥ D₀, ∀ n : ℕ, 0 < n →
       (1 - ε) * (min n (D^3) : ℕ) ≤ (savings ConnectedWitness n D : ℝ) ∧
@@ -76,6 +76,7 @@ theorem uniformAsymptotic (ε : ℝ) (hε : 0 < ε) :
   exact (mul_le_mul_of_nonneg_left r (by linarith : 0 ≤ 1-ε)).trans
     ((hs d g).trans (by linarith))
 
+/-- Failure of every real quadratic bound at each sufficiently large actual degree and every order at least its cube. See `thm:impossible`. -/
 theorem quadraticImpossible (C : ℝ) :
     ∃ D₀, ∀ D ≥ D₀, ∀ n ≥ D^3, ∃ b, ExactWitness n D b ∧
       (b : ℝ) + C * (D:ℝ)^2 < n := by

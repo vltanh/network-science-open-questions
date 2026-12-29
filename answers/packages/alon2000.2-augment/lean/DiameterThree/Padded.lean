@@ -63,7 +63,6 @@ lemma pad_flat (G : SimpleGraph V) (D : ℕ) (hd : Bounded G D) :
   ext i
   simp [padded, add_mulVec, edge_row, mulVec_diagonal, Nat.cast_sub (hd i)]
 
-
 variable {A : Kernel V} {d : ℝ}
 
 lemma Flat.two (h : Flat A d) (hs : ∀ i j, A i j = 0 ∨ 1 ≤ A i j) (i j : V) :
@@ -94,7 +93,6 @@ lemma Flat.three (h : Flat A d) (hs : ∀ i j, A i j = 0 ∨ 1 ≤ A i j) (i j :
   linarith only [u, mul_le_mul_of_nonneg_right a (h.pos i j),
     mul_le_mul_of_nonneg_right b (h.pos i j), mul_nonneg (h.pos i j) (sq_nonneg (A i j-1))]
 
-
 def Near (A : Kernel V) (i j : V) :=
   i = j ∨ 1 ≤ A i j ∨ 1 ≤ (A*A) i j ∨ 1 ≤ (A*(A*A)) i j
 
@@ -124,7 +122,7 @@ lemma Flat.ballEntry (h : Flat A d) (hs : ∀ i j, A i j = 0 ∨ 1 ≤ A i j) (i
     · rw [t]; linarith
     · linarith
 
-structure Model (G : SimpleGraph V) (A : Kernel V) (d : ℝ)  : Prop extends Flat A d where
+structure Model (G : SimpleGraph V) (A : Kernel V) (d : ℝ) : Prop extends Flat A d where
   hit : ∀ {i j}, G.Adj i j → 1 ≤ A i j
   cover : ∀ i j, 0 ≤ ball A d i j ∧ (Near A i j → 1 ≤ ball A d i j)
 

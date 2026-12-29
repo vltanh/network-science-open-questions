@@ -83,7 +83,6 @@ lemma theta_eq (i : V) :
   · exact w_neighbor H t.symm ‹_›
   · simp [leafMass, *]
 
-
 lemma pc (i : V) : portCount H i ≤ H.degree i :=
   (card_filter_le _ _).trans (by simp)
 
@@ -128,7 +127,6 @@ lemma theta_range (i : V) :
   have j : (2:ℝ) ≤ H.degree i := by exact_mod_cast (show 2 ≤ H.degree i by omega)
   norm_num [p,leaves,incident,g,f,wt,leafMass]; omega
 
-
 lemma edge_total : total (edge H *ᵥ 1) = 2 * (#H.edgeFinset : ℝ) := by
   simp only [total,edge_row]
   exact_mod_cast H.sum_degrees_eq_twice_card_edges
@@ -168,7 +166,6 @@ lemma load_total : total (load H) = 2 * (#H.edgeFinset : ℝ) := by
   rw [load,total_add,mulVec_sub,total_sub,z,edge_total]
   ring
 
-
 def extra (H : SimpleGraph V) := load H + (2:ℝ) • theta H - (2:ℝ) • incident H
 
 lemma extra_pos : 0 ≤ extra H := by
@@ -199,7 +196,6 @@ lemma qt : total (leafMass H) ≤ 2 * (wt H ⬝ᵥ (1-wt H)) := by
   refine sum_le_sum (fun i _ => ?_)
   simp only [Pi.sub_apply,Pi.one_apply]
   linarith [(weights H i).2.2]
-
 
 lemma traffic_real (c : V → ℝ) (hc : 0 ≤ c) (b : ℝ) (hb : 0 ≤ b)
     (hu : c ≤ b • (1 : V → ℝ)) :

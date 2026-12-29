@@ -81,7 +81,6 @@ lemma extend_degree {G : SimpleGraph V} {D : ℕ} (hd : Bounded G D)
         exact mem_image.mpr ⟨w,(G.mem_neighborFinset _ _).mpr h.1,by simp [f]; tauto⟩
     exact (card_le_card sub).trans (card_image_le.trans ((G.card_neighborFinset_eq_degree v).trans_le (hd v)))
 
-
 omit [Fintype V] in
 lemma step_reach {G : SimpleGraph V} {i j : V} (a : Step G i j) : G.Reachable i j := by
   rcases a with rfl|e
@@ -160,7 +159,7 @@ private lemma grow (k D : ℕ) (hD : 2 ≤ D)
       (card_insert_le _ _).trans (Nat.add_le_add_right card_image_le _)
     exact ⟨W,inst,X,Y,a,b,c,d,by omega,g⟩
 
-
+/-- Subdivision at a core vertex and restoration by one spoke per new vertex. See `lem:spokes`. -/
 theorem spokesTransfer (V : Type) [Fintype V] (G : SimpleGraph V) (D : ℕ)
     (hD : 2 ≤ D) (hd : Bounded G D) (hr : Three G) (ho : 2 ≤ Fintype.card V)
     (o : V) (B : Finset V) (hb : Spokes G o B) (k : ℕ) :
@@ -193,6 +192,7 @@ theorem spokesTransfer (V : Type) [Fintype V] (G : SimpleGraph V) (D : ℕ)
     exact Or.inr (.inr ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨z,.inr ⟨rfl,b⟩⟩))
   · exact fun _ _ a => a.imp_right (fun z => ((SimpleGraph.fromRel_adj _ _ _).mp z).2)
 
+/-- The second layer supplies spokes at cost at most D(D−1). See `thm:connected`. -/
 theorem connectedTransfer (V : Type) [Fintype V] (G : SimpleGraph V) (D : ℕ)
     (hD : 2 ≤ D) (hd : Bounded G D) (hr : Three G) (ho : 2 ≤ Fintype.card V) (k : ℕ) :
     ConnectedWitness (Fintype.card V + k) D (D*(D-1) + k) := by

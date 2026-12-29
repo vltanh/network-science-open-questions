@@ -7,35 +7,63 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all DiameterThree.Charge
 import all DiameterThree.Core
+import all DiameterThree.CoreLimit
 import all DiameterThree.Cube
 import all DiameterThree.Defs
+import all DiameterThree.Envelope
+import all DiameterThree.Kernel
 import all DiameterThree.Lift
+import all DiameterThree.Mixed
+import all DiameterThree.Optimum
+import all DiameterThree.Padded
+import all DiameterThree.Paths
+import all DiameterThree.Product
 import all DiameterThree.Reach
 import all DiameterThree.Refute
 import all DiameterThree.Reps
+import all DiameterThree.Saturate
 import all DiameterThree.Solution
+import all DiameterThree.Subdivision
 import all DiameterThree.Transfer
 import all DiameterThree.Upper
+import all DiameterThree.Weights
 
 open Lean Elab Command
 
 namespace Audit
 
-meta def externalResults : List (String × Name) := []
+meta def externalResults : List (String × Name) :=
+  [("Cames van Batenburg and Korsky", ``MooreBound.DegreeDiameter.theorem_1_1_from_proposition_3_1)]
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``DiameterThree.select),
-   ("Lemma 2", ``DiameterThree.weighted),
-   ("Lemma 3", ``DiameterThree.coverage),
-   ("Theorem 4", ``DiameterThree.upper),
-   ("Lemma 5", ``DiameterThree.smallSet),
-   ("Lemma 6", ``DiameterThree.lift),
-   ("Theorem 7", ``DiameterThree.cube),
-   ("Theorem 8", ``DiameterThree.refutation),
-   ("Theorem 9", ``DiameterThree.transfer)]
+  [("Lemma 1", ``DiameterThree.spokesTransfer),
+   ("Theorem 2", ``DiameterThree.connectedTransfer),
+   ("Theorem 3", ``DiameterThree.connectedCube),
+   ("Theorem 4", ``DiameterThree.mooreBound),
+   ("Theorem 5", ``DiameterThree.excessBound),
+   ("Theorem 6", ``DiameterThree.extremal),
+   ("Theorem 7", ``DiameterThree.uniformAsymptotic),
+   ("Theorem 8", ``DiameterThree.quadraticImpossible),
+   ("Lemma 9", ``DiameterThree.select),
+   ("Lemma 10", ``DiameterThree.weighted),
+   ("Lemma 11", ``DiameterThree.coverage),
+   ("Theorem 12", ``DiameterThree.upper),
+   ("Lemma 13", ``DiameterThree.smallSet),
+   ("Lemma 14", ``DiameterThree.lift),
+   ("Theorem 15", ``DiameterThree.cube),
+   ("Theorem 16", ``DiameterThree.refutation),
+   ("Theorem 17", ``DiameterThree.transfer)]
 
 meta def solutionResults : List Name :=
-  [``DiameterThreeChallenge.select,
+  [``DiameterThreeChallenge.spokesTransfer,
+   ``DiameterThreeChallenge.connectedTransfer,
+   ``DiameterThreeChallenge.connectedCube,
+   ``DiameterThreeChallenge.mooreBound,
+   ``DiameterThreeChallenge.excessBound,
+   ``DiameterThreeChallenge.extremal,
+   ``DiameterThreeChallenge.uniformAsymptotic,
+   ``DiameterThreeChallenge.quadraticImpossible,
+   ``DiameterThreeChallenge.select,
    ``DiameterThreeChallenge.weighted,
    ``DiameterThreeChallenge.coverage,
    ``DiameterThreeChallenge.upper,
@@ -93,7 +121,7 @@ meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (A
         continue
       let ds := match deps.find? c with
         | some ds => ds
-        | none => (usedConstants env c).filter library.contains
+        | none => (usedConstants env c).filter fun n => library.contains n || externals.contains n
       deps := deps.insert c ds
       for d in ds do
         if !visited.contains d then stack := d :: stack

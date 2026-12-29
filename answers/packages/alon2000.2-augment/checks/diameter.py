@@ -69,6 +69,21 @@ def examples():
         vertices = list(product(range(q), repeat=3))
         original = {(i, j) for i, j in combinations(range(q**3), 2)
                     if sum(a != b for a, b in zip(vertices[i], vertices[j])) == 1}
+        if q >= 2:
+            for k in (0, 1, 8):
+                core = q**3
+                n = core + k
+                chain = [0, *range(core, n), 1]
+                start = original.difference({(0, 1)})
+                start.update(tuple(sorted(edge)) for edge in zip(chain, chain[1:]))
+                star = {(0, i) for i in range(1, q**2)}
+                star.update((0, i) for i in range(core, n))
+                extra = star - start
+                assert len(extra) == k + (q-1)**2
+                graph = adjacency(n, start)
+                assert max(map(len, graph)) == 3*(q-1)
+                assert reaches(graph, n-1)
+                assert check(n, start, extra)
         hub = q**3
         for k in [0, 1, 9]:
             n = hub + 1 + k

@@ -48,7 +48,6 @@ lemma Model.first (h : Model G A d) (hd : 7 ≤ d) (hr : Three (G ⊔ H)) :
   unfold slack at j
   linarith
 
-
 private lemma combine {d u p q b z r : ℝ} (hd : 12 ≤ d) (hb : 0 ≤ b)
     (hr : r ≤ 2*q) (hq : 0 ≤ q) (hz : 0 ≤ z)
     (hu : d^2/2*b + (volume d-d*(d^2/2))*q ≤ u)
@@ -84,7 +83,6 @@ lemma Model.second (h : Model G A d) (hd : 12 ≤ d) (hr : Three (G ⊔ H)) :
   dsimp only
   linarith only [h.master hr (wt H) (wtpos H), h.toFlat.mix_bound (by linarith) H, q]
 
-
 private lemma bound_excess {n m p d z : ℝ} (hd : 7 ≤ d) (hn : volume d ≤ n)
     (hm : 0 ≤ m) (h0 : n ≤ m + volume d) (he : 0 ≤ m + p - n)
     (hu : 12 ≤ d → p^2 ≤ (volume d - d^2 + 12*d)*p + d^2*z + 2*(d+1)^2*(m+p-n))
@@ -116,6 +114,7 @@ lemma volume_cast (D : ℕ) (h : 1 ≤ D) : (moore D : ℝ) = volume D := by
   simp [moore,volume,Nat.cast_sub h]
   ring
 
+/-- The saving is at most the ordinary Moore bound at degree bound at least seven. See `thm:moore`. -/
 theorem mooreBound (V : Type) [Fintype V] (G H : SimpleGraph V) (D : ℕ)
     (hD : 7 ≤ D) (hd : Bounded G D) (hr : Three (G ⊔ H)) :
     Fintype.card V ≤ #H.edgeFinset + moore D := by
@@ -123,6 +122,7 @@ theorem mooreBound (V : Type) [Fintype V] (G H : SimpleGraph V) (D : ℕ)
   rw [← volume_cast D (by omega)] at k
   exact_mod_cast k
 
+/-- Quantitative penalty for order above the Moore bound. See `thm:excess`. -/
 theorem excessBound (V : Type) [Fintype V] (G H : SimpleGraph V) (D : ℕ)
     (hD : 7 ≤ D) (hd : Bounded G D) (hr : Three (G ⊔ H)) :
     let t := Fintype.card V - moore D

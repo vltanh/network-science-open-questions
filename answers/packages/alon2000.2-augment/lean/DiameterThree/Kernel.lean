@@ -113,7 +113,6 @@ lemma Flat.ball_total (h : Flat A d) (x : V → ℝ) :
     DiameterThree.total (ball A d *ᵥ x) = volume d * DiameterThree.total x := by
   rw [← onesDot, flipDot h.sym_ball, h.row_ball, smul_dotProduct, smul_eq_mul, onesDot]
 
-
 lemma Flat.energy (h : Flat A d) (x : V → ℝ) :
     x ⬝ᵥ A *ᵥ x ≤ d * (x ⬝ᵥ x) := by
   have a : 2 * (x ⬝ᵥ A *ᵥ x) ≤

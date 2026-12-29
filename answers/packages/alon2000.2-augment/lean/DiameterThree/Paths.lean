@@ -53,7 +53,6 @@ lemma Model.split_path (h : Model G A d) {i u j : V}
     · have t : 1 ≤ (A + edge H) u j := (edge_hit f).trans (le_add_of_nonneg_left (a u j))
       right; linarith [across b (a.add b) (edge_hit g) t]
 
-
 lemma Model.cover_all (h : Model G A d) (hr : Three (G ⊔ H)) (i j : V) :
     1 ≤ (ball A d + mixed A (edge H)) i j := by
   obtain ⟨u,v,f,g,t⟩ := hr i j
@@ -112,7 +111,6 @@ lemma Model.cover_all (h : Model G A d) (hr : Three (G ⊔ H)) (i j : V) :
     · linarith only [p,z,y,k,across c b l E]
     · linarith only [p,q,y,k,across c (c.mul b) l (across c b r E)]
 
-
 lemma Model.master (h : Model G A d) (hr : Three (G ⊔ H)) (x : V → ℝ) (hx : 0 ≤ x) :
     total x ^ 2 + x ⬝ᵥ ball A d *ᵥ (1-x) ≤
       volume d * total x + x ⬝ᵥ mixed A (edge H) *ᵥ x := by
@@ -154,7 +152,6 @@ lemma Model.last (h : Model G A d) (hr : Three (G ⊔ H)) (i j : V)
       exact (hp (.inr (.inr (.inr p)))).elim
     · exact ⟨v,e,h.hit t⟩
   · have := t.degree_pos_right; omega
-
 
 def residual (H : SimpleGraph V) (A : Kernel V) (x : V → ℝ) (j : V) :=
   if H.degree j = 0 then max (1 - (A *ᵥ (1-x)) j) 0 else 0

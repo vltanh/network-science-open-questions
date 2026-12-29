@@ -93,12 +93,12 @@ lemma core_lower {n d D : ℕ} (hd : 7 ≤ d) (hle : d ≤ D) (hn : coreOrder d 
   · omega
   exact sav_lower (attain hd hle hn) (by omega)
 
+/-- Comparison with the largest diameter-three core of bounded degree. See `thm:extremal`. -/
 theorem extremal (n D : ℕ) (hD : 7 ≤ D) (hn : coreOrder D ≤ n) :
     coreOrder D - D*(D-1) ≤ savings ConnectedWitness n D ∧
     savings ConnectedWitness n D ≤ savings Witness n D ∧
     savings Witness n D ≤ min n (moore D) :=
   ⟨core_lower hD le_rfl hn,sandwich n D hD⟩
-
 
 lemma clique_savings {n D : ℕ} (hn : 0 < n) (hd : n ≤ D+1) :
     n ≤ savings ConnectedWitness n D := by

@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Combinatorics.SimpleGraph.Diam
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
@@ -49,7 +49,6 @@ def traffic (H : SimpleGraph V) (c : V → ℕ) :=
   ∑ u, ∑ v ∈ H.neighborFinset u, c u * c v
 
 def hits (G : SimpleGraph V) (X : Finset V) (v : V) := #(X.filter (G.Adj v))
-
 
 /-- Order of the breadth-first tree of depth three and degree bound D. -/
 def moore (D : ℕ) : ℕ := 1 + D + D*(D-1) + D*(D-1)^2

@@ -60,7 +60,6 @@ lemma Flat.charged (h : Flat A d) (hd : 7 ≤ d) (H : SimpleGraph V) :
   linarith only [local_charge d (wt H i) (leafMass H i) _ _ hd g
     (by linarith) (by linarith) b c (by linarith)]
 
-
 lemma Flat.cap (h : Flat A d) (H : SimpleGraph V) :
     A *ᵥ wt H + theta H ≤ (d+1) • (1 : V → ℝ) := by
   intro i
@@ -107,7 +106,6 @@ lemma Flat.mix_bound (h : Flat A d) (hd : 7 ≤ d) (H : SimpleGraph V) :
   linarith only [u, r, h.energy (theta H), (theta_cost H).1,
     mul_le_mul_of_nonneg_left (theta_cost H).2 (show 0 ≤ d by linarith),
     mul_le_mul_of_nonneg_left l (show 0 ≤ d+1 by linarith)]
-
 
 lemma Flat.begin_bound (h : Flat A d) (hd : 7 ≤ d) (H : SimpleGraph V) :
     DiameterThree.total (beginH A (edge H) *ᵥ wt H) ≤ 3*(d+1)*(#H.edgeFinset : ℝ) := by

@@ -9,6 +9,7 @@ noncomputable section
 
 namespace DiameterThree
 
+/-- A connected product construction at actual degree 3(q−1). See `thm:product`. -/
 theorem connectedCube (q k : ℕ) (hq : 2 ≤ q) :
     ExactWitness (q^3 + k) (3*(q-1)) ((q-1)^2 + k) := by
   let W := Fin q × Fin q × Fin q

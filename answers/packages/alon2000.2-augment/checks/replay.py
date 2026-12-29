@@ -15,7 +15,26 @@ def replay(project):
 
     name = tomllib.loads((project / "lakefile.toml").read_text())["name"]
     config = json.loads((project / "palomar" / name / "comparator.json").read_text())
+    def definitions(path):
+        return path.read_text().split("-- BEGIN SHARED DEFINITIONS")[1].split(
+            "-- END SHARED DEFINITIONS")[0]
+
+    if definitions(project / "palomar" / name / "Challenge.lean") != definitions(
+            project / name / "Defs.lean"):
+        raise ValueError("Challenge and library definitions differ")
     run("lake", "env", "lean", "scripts/Audit.lean")
+    rows = (project / ".lake/route_deps.tsv").read_text().splitlines()
+    labels = {row.split("\t")[1]: row.split("\t")[2] for row in rows}
+    routes = {}
+    for row in rows:
+        _, theorem, label, deps = row.split("\t")
+        routes[label] = {labels[d] for d in deps.split(",") if d}
+    article = {}
+    for row in (Path(__file__).resolve().parents[1] / "docs/paper_routes.tsv").read_text().splitlines()[1:]:
+        parts = row.split("\t")
+        article[parts[0]] = set(parts[3].split(",")) if len(parts) > 3 and parts[3] else set()
+    if routes != article:
+        raise ValueError("Proof dependencies differ from the manuscript")
     prefix = Path(run("lean", "--print-prefix", capture_output=True, text=True).stdout.strip())
     checker = (prefix / "src/lean/lake/Lake/CLI/Check.lean").read_text()
     primitives = checker.split("def primitiveTargets", 1)[1].split("def builtinTargets", 1)[0]

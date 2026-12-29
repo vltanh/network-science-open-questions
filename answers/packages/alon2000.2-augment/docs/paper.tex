@@ -1,34 +1,436 @@
-\documentclass[10pt,reqno]{amsart}
-\usepackage{amssymb}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.13in,textheight=8.65in,headheight=14pt,headsep=18pt]{geometry}
 \usepackage[unicode,hidelinks]{hyperref}
-\setlength{\emergencystretch}{1.5em}
+\hypersetup{pdftitle={A Moore bound for diameter-three augmentation},pdfauthor={The-Anh Vu-Le}}
+\setlength{\emergencystretch}{1em}
 \newtheorem{lemma}{Lemma}
 \newtheorem{theorem}[lemma]{Theorem}
 \newcommand{\dd}{\operatorname{diam}}
 \newcommand{\vv}{\lvert V\rvert}
-\title[Cubic savings in diameter-three augmentation]{Cubic savings in diameter-three augmentation}
-\subjclass[2020]{Primary 05C12, Secondary 05C35}
-\keywords{Graph diameter, augmentation, maximum degree, degree-diameter problem}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\SC}{S_{\mathrm c}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hexg}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\title{A Moore bound for diameter-three augmentation}
+\author{The-Anh Vu-Le}
+\subjclass[2020]{Primary 05C12. Secondary 05C35, 05C50}
+\keywords{Diameter, edge augmentation, Moore bound, degree-diameter problem}
 \date{}
+\raggedbottom
 \begin{document}
 \begin{abstract}
-Let $f_3(G)$ be the fewest edges needed to reduce the diameter of a graph to at most three. For a graph of order $n$ and maximum degree at most $D$ we prove $n-f_3(G)\le 1+(D+3)(D+1)^2$. Products of cliques with an auxiliary star give savings of cubic order for arbitrarily large $n$, refuting the quadratic bound proposed by Alon, Gy\'arf\'as and Ruszink\'o. The degree-diameter theorem of Cames van Batenburg and Korsky gives the asymptotic maximum $(1+o(1))\min(n,D^3)$ as $n,D\to\infty$, even for connected starting graphs.
+Alon, Gy\'arf\'as and Ruszink\'o suggested that reducing the diameter
+of an $n$-vertex graph of maximum degree $D$ to at most three
+requires at least $n-O(D^2)$ new edges. The answer is negative
+even for connected graphs and arbitrarily large orders at fixed degree.
+The maximum saving relative to $n$ edges is asymptotic to
+$\min(n,D^3)$ as $D\to\infty$, uniformly in the order.
+For $D\ge7$ the saving never exceeds the ordinary Moore bound
+$M=D^3-D^2+D+1$. If $n\ge M+D^2$, it is at most $M-D^2+O(D)$.
+The upper bounds follow by weighting leaves of the added graph
+and estimating a cubic polynomial of the original adjacency matrix.
+For the lower bound, subdividing an edge preserves the degree budget
+and allows a graph of diameter three to serve as the core at every
+larger order.
 \end{abstract}
 \maketitle
 
-\section{The question}
-Consider finite simple undirected graphs on a common vertex set $V$, where $n=\vv$. In an augmentation $G\cup H$, the maximum degree bound $D$ applies to $G$. The cost is the number $e(H)$ of edges added. A witness of budget $b$ at $(n,D)$ is an edge-disjoint pair $G,H$ with $\Delta(G)\le D$, $e(H)\le b$ and $\dd(G\cup H)\le3$. Put
+\section{The question and its answer}
+
+For a finite simple undirected graph $G$ of order $n$, write $f_3(G)$ for
+the fewest edges one must add to obtain diameter at most three. The
+added edges are unrestricted. The maximum degree bound applies to $G$
+alone. Completing a star costs at most $n-1$ edges, so it is natural to
+measure the saving $n-f_3(G)$. Put
 \[
- S(n,D)=\max_{\Delta(G)\le D,\ |V(G)|=n}\{n-f_3(G)\}.
+ S(n,D)=\max_{\substack{|V(G)|=n\\\Delta(G)\le D}}\{n-f_3(G)\}
 \]
-Adding the missing edges at one vertex already ensures diameter at most two. The issue is how many edges one can save by allowing diameter three.
+and write $\SC(n,D)$ for the same maximum over connected starting graphs.
 
-Alon, Gy\'arf\'as and Ruszink\'o~\cite[Theorem 2.3]{agr} prove
-$S(n,D)\le3(D+1)^3+2(D+1)^2+1$ for $D\ge2$. They suggest a quadratic bound and use a diameter-two subgraph to obtain quadratic savings. A diameter-three subgraph works as well if the centre of the added star is joined to a dominating set. The cost of reaching this set is lower order. This construction persists for arbitrarily large orders at each fixed degree bound.
+Alon, Gy\'arf\'as and Ruszink\'o \cite[Theorem 2.3]{agr} proved the upper
+bound $3(D+1)^3+2(D+1)^2+1$ on the saving for $D\ge2$.
+The paragraph following their proof suggests an improvement to quadratic
+order. Their example uses a diameter-two core on roughly $D^2$ vertices.
+In terms of the original degree the question is the following.
 
-The converse argument counts short paths, as in~\cite{agr}. A local allocation of the cost of each added edge permits the count to retain the leading constant. At $D=2$ it yields $f_3(G)\ge n-46$, which may be compared with Grigorescu's $n-59$ lower bound for cycles~\cite[Theorem 5]{grig}.
+\smallskip
+\noindent\emph{Is there an absolute constant $C$ such that
+$f_3(G)\ge n-CD^2$ for every graph of maximum degree $D\ge2$?}
 
-\section{Paying for the middle edge}
+\smallskip
+\noindent\textbf{No.} Take triples over an alphabet of size $q$ and change
+one coordinate per step. They form a diameter-three core.
+Attach a star centred at a core vertex, using a coordinate plane
+to put the whole core within two steps of the centre. This saves at least
+$q^3-(q-1)^2$ edges with $D=3(q-1)$ at \emph{every} order $n\ge q^3$,
+even under the connectivity requirement (Theorem~\ref{thm:product}).
+Theorem~\ref{thm:impossible} gives the refutation at every sufficiently
+large actual degree.
+
+The upper bound concerns the ordinary Moore count
+\[
+ M=M(D)=1+D+D(D-1)+D(D-1)^2=D^3-D^2+D+1 .
+\]
+A breadth-first search bounds the order of a graph of diameter at most
+three and maximum degree $D$ by $M$. After augmentation, even one
+vertex may have degree $n-1$. Nevertheless, if $D\ge7$, then
+\begin{equation}\label{eq:bounds}
+ S(n,D)\le\min(n,M),\qquad
+ S(M+t,D)\le M-\frac{t}{t+4D}(D^2-16D)\quad(t>0).
+\end{equation}
+Thus whenever $t/D\to\infty$ the loss below $M$ is at least
+$(1-o(1))D^2$. For $t\ge D^2$ the last bound is at most
+$M-D^2+20D$.
+
+Let $N_3(D)$ be the maximum order of a graph of diameter at most
+three and degree at most $D$. The connected construction gives
+$\SC(n,D)\ge N_3(D)-D(D-1)$ for $n\ge N_3(D)$ and $D\ge7$.
+Together with the asymptotic theorem of Cames van Batenburg and
+Korsky \cite{ck}, this yields
+\[
+ \SC(n,D)\sim S(n,D)\sim \min(n,D^3)
+\]
+uniformly for $n\ge1$ as $D\to\infty$. The finite estimates do not
+require that theorem.
+
+\subsection*{Related bounds}
+The difference $M(D)-N_3(D)$ is at least of order $\sqrt D$ by
+Garbe \cite{garbe} and Henriksson \cite{hen}. These results concern
+the unaugmented graph. At the other extreme, for a prescribed cycle
+as starting graph, Grigorescu \cite{grig} studied the constant term.
+Cheng, Zhan and Zhang \cite[Theorem 2]{czz} prove that a Hamiltonian
+graph of diameter three has minimum size $2n-9$ for $n\ge2905$.
+Equivalently, $n-9$ chords suffice and are necessary for diameter
+exactly three in this range. The question here allows the starting
+graph itself to vary.
+
+\section{A connected construction}
+
+A witness of budget $b$ at $(n,D)$ consists of edge-disjoint graphs
+$G,H$ on a common set of $n$ vertices, with $\Delta(G)\le D$,
+$e(H)\le b$ and $\dd(G\cup H)\le3$. It is connected if $G$ is connected.
+
+\begin{lemma}\label{lem:spokes}
+Let $G_0$ have order $N\ge2$, diameter at most three and maximum
+degree at most $D$, where $D\ge2$. Fix $o\in V(G_0)$ and a set $B$
+such that every vertex belongs to, or is adjacent to a vertex of,
+$B\cup\{o\}\cup N_{G_0}(o)$. For each $k\ge0$ there is a connected
+witness of budget $k+|B|$ at $(N+k,D)$.
+\end{lemma}
+\begin{proof}
+Choose an edge $ou$ and subdivide it by $k$ new vertices. This preserves
+connectivity and the degree bound. Add the missing edges from $o$ to
+$B$, to $u$ and to all the new vertices. If $k>0$ the first new vertex
+is already adjacent to $o$, paying for the restoration of $ou$. The core
+distances are at most three. All core vertices are within two of $o$,
+so every new vertex is within three of every other vertex.
+\end{proof}
+
+\begin{theorem}\label{thm:connected}
+From any core as in Lemma~\ref{lem:spokes}, for each $k\ge0$ one obtains
+a connected witness of budget $k+D(D-1)$ at $(N+k,D)$.
+\end{theorem}
+\begin{proof}
+In Lemma~\ref{lem:spokes} take the vertices at distance two from $o$.
+Each neighbour of $o$ contributes at most $D-1$ such vertices, and each
+vertex at distance three has a neighbour at distance two.
+\end{proof}
+
+\begin{theorem}\label{thm:product}
+For $q\ge2$ and $k\ge0$ there is a connected witness of budget
+$k+(q-1)^2$ at $(q^3+k,3(q-1))$ with actual maximum degree $3(q-1)$.
+\end{theorem}
+\begin{proof}
+Use the Cartesian product of three complete graphs on $\{0,\ldots,q-1\}$.
+The degree is $3(q-1)$ and the distance counts coordinates in which
+the endpoints differ. Take $o=(0,0,0)$ and $B=\{(0,i,j):i,j\ne0\}$.
+The plane through $o$ with first coordinate zero dominates and its
+points outside $B$ are within one step of $o$. Apply
+Lemma~\ref{lem:spokes}. The degrees of the original vertices are
+unchanged by subdivision.
+\end{proof}
+
+\section{A weighted count of short paths}
+
+Let $G,H$ be graphs on the same $n$ vertices with $\Delta(G)\le D$ and
+$\dd(G\cup H)\le3$. Overlap of their edge sets is harmless in this
+section. Write $m=e(H)$ and $R$ for the adjacency matrix of $H$. The
+vector $\one$ consists of ones. All vector inequalities are coordinatewise.
+
+\subsection*{Allocation of the added edges}
+Give each isolate of $H$ weight one. If $j$ is a leaf with neighbour $i$,
+give it weight $1/\max(2,p_i)$, where $p_i$ counts the leaf neighbours
+of $i$. All remaining vertices have weight zero. Write $x$ for these
+weights, $w$ for their restriction to leaves extended by zero, and
+$\delta$ for the indicator of positive degree in $H$. Set
+\[
+ y=\one-x,\quad \theta=Rx,\quad
+ p=\one\T x,\quad r=\one\T w,\quad Q=x\T y,\quad e=m+p-n.
+\]
+Then $\delta=y+w$ and $\theta_i=\min(p_i/2,1)$. In particular
+\begin{equation}\label{eq:leaf}
+ 0\le\theta\le y,\quad \one\T\theta=r\le m,\quad
+ Q\ge r/2,\quad x\T\theta\le\theta\T\theta,\quad
+ \theta\T\theta\ge r/2 .
+\end{equation}
+Indeed $\one\T Rx$ sums degree times weight, and each endpoint contributes
+at most $1/2$ per incident edge. On a leaf $x_i\le1/2$, while the
+positive entries of $\theta$ are at least $1/2$.
+
+Allocate two units per edge of $H$, one for each end. Keep the unit of
+a leaf at that leaf and send the unit of any other end to its partner.
+The load at $i$ is
+\[
+ L_i=\mathbf1_{\{d_H(i)=1\}}+d_H(i)-p_i .
+\]
+The vector $L+2\theta-2\delta$ is nonnegative. For $p_i\ge2$ this
+follows from $\theta_i=1$. For $p_i\le1$, $L_i+2\theta_i$ is the
+degree plus the indicator of degree one. The vector sums to $2e$,
+so $e\ge0$. Moreover, for $0\le c\le b\one$,
+\begin{equation}\label{eq:load}
+ c\T R c\le b L\T c
+ \le 2b(\delta-\theta)\T c+2b^2 e.
+\end{equation}
+For each unit on $ij$ bound $c_ic_j$ by $b$ times the value at its
+recipient. The second inequality uses $c_i\le b$ on the surplus.
+
+\subsection*{The original edges}
+Pad the adjacency matrix of $G$ with diagonal entries $D-d_G(i)$.
+The resulting symmetric matrix $A$ has row sum $D$. Define
+\[
+ P=A^3+A^2-2(D-1)A+(1-D)I,\qquad
+ B=x\T A y,\qquad U=x\T P y .
+\]
+The row sum of $P$ is $M$. Entrywise, $P$ dominates the indicator of
+distance at most three in $G$. To see this, put $a=A_{ij}$.
+Since $A$ has nonnegative integral entries,
+$(A^2)_{ii},(A^2)_{jj}\ge D+a^2-a$. In $(A^3)_{ij}$ count terms
+with first intermediate vertex $j$ or second intermediate vertex $i$.
+Their intersection contributes $a^3$. Thus
+\[
+ (A^3)_{ij}\ge 2a(D+a^2-a)-a^3
+     =(2D-1)a+a(a-1)^2.
+\]
+This proves the assertion on the diagonal and on edges. For the
+remaining entries only the nonnegative terms of degrees two and
+three contribute, and any path of the required length contributes
+at least one.
+
+The energy inequality to be used below is
+\begin{equation}\label{eq:energy}
+ U\ge \alpha B+(M-D\alpha)Q
+ \qquad\left(\alpha\le\frac{3D^2-6D+7}{4}\right).
+\end{equation}
+Indeed $D I-A$ is positive semidefinite by summing
+$A_{ij}(z_i-z_j)^2/2$ over all ordered pairs. The factorization
+\[
+ M I-P=(D I-A)
+ \left[\left(A+\frac{D+1}{2}I\right)^2+
+       \frac{3D^2-6D+7}{4}I\right]
+\]
+gives $x\T(M I-P)x\ge\alpha x\T(D I-A)x$. Subtracting $MQ$ from
+$U$ and $DQ$ from $B$ gives the two quadratic forms in this inequality.
+
+\subsection*{Paths using an added edge}
+Write $c=Ax+\theta$. Then $0\le c\le(D+1)\one$. In addition to
+$P$, use the matrix
+\[
+ T=R+R(A+R)+AR+RA^2+A^2R+RAR+(A+R)R(A+R).
+\]
+Its terms cover all walks of length at most three using at least
+one added edge. In particular $P+T$ is at least one in every entry,
+and therefore
+\begin{equation}\label{eq:master}
+ p^2+U\le Mp+x\T T x .
+\end{equation}
+The estimate that makes the Moore count possible is
+\begin{equation}\label{eq:mixed}
+ x\T T x\le 4DB+K r+2(D+1)^2e,\qquad K=D^2/4+5D+3,\quad D\ge7.
+\end{equation}
+Here the charge on the middle edge depends on whether either endpoint
+is adjacent to a leaf.
+
+For details put $q=A\theta$, $s=Ay$ and $\sigma=\one-x-w$.
+Then $0\le q\le s\le D\one$, $0\le\sigma\le\one$ and $w\le x$.
+Expansion by the position of the added edges gives
+\[
+ x\T T x=x\T\theta+\theta\T\theta+2\theta\T Ax+
+   2\theta\T A^2x+\theta\T A\theta+c\T R c .
+\]
+Apply \eqref{eq:load} with $b=D+1$. Use $\theta\T A\theta\le
+D\theta\T\theta$, $\delta\T\theta\le r$ and \eqref{eq:leaf}.
+The net coefficient on $\theta\T\theta$ is at most $-D$.
+Since $\theta\T A^2 x=D^2r-q\T s$, this yields
+\begin{align*}
+ x\T T x&\le4DB+(2D^2+2D+2-D/2)r-2F+2(D+1)^2e,\\
+ F&=(D-1)\sigma\T Ax-2w\T Ax+D x\T q+q\T s .
+\end{align*}
+
+Work at a single coordinate, suppress the index, and write $a=D-s$.
+First,
+\[
+ (D-1)\sigma a\ge q\sigma a-q/4 .
+\]
+When $q\le D-1$ this is immediate. Otherwise $a<1$ and
+$q-(D-1)\le1\le q/4$. Next,
+\[
+ \sigma a+Dx+s=D+xs-wa\ge D+w(2s-D).
+\]
+Combining these estimates bounds the contribution to $F$ below by
+\[
+ (D-1/4)q+w\{q(2s-D)-2(D-s)\}
+ \ge (D-1/4)q-\left(2D+\frac{(D-2)^2}{8}\right)w .
+\]
+For the last step replace $s$ by $q$ and minimize the quadratic in $q$.
+Sum over coordinates, using $\one\T q=Dr$, to obtain \eqref{eq:mixed}.
+
+\begin{theorem}\label{thm:moore}
+For $D\ge7$, if $\Delta(G)\le D$ and $\dd(G\cup H)\le3$, then
+$n-e(H)\le M(D)$.
+\end{theorem}
+\begin{proof}
+For $D\ge7$, $4D\le(3D^2-6D+7)/4$ and $2K\le M-4D^2$.
+Thus \eqref{eq:energy} with $\alpha=4D$ and $r\le2Q$ absorb the
+first two terms of \eqref{eq:mixed} in \eqref{eq:master}. Hence
+\[
+ p(p-M)\le2(D+1)^2e.
+\]
+If $n-m=p-e>M$, then $p>M>2(D+1)^2$ and $p-M>e\ge0$, a contradiction.
+\end{proof}
+
+\section{The cost of exceeding the Moore bound}
+
+\begin{theorem}\label{thm:excess}
+Under the hypotheses of Theorem~\ref{thm:moore}, put
+$t=\max(0,n-M)$ and $\lambda=M+m-n$. Then
+\[
+ (t+4D)\lambda\ge t(D^2-16D).
+\]
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:moore}, $\lambda\ge0$. Assume $D>16$ and $t>0$.
+For an isolate $i$ of $H$ put $z_i=(1-(Ay)_i)_+$ and set $z_i=0$
+elsewhere. Write $Z=\sum_i z_i$. We claim that
+\begin{equation}\label{eq:res}
+ tZ\le3D(D+1)m .
+\end{equation}
+For each $i$ with $z_i>0$ there are at least $t$ vertices $v$ at
+distance greater than three from $i$ in $G$, including vertices
+in other components. Any short path from such a $v$ to $i$ ends
+with an original edge $ji$ and must use an added edge before that.
+The prefix ending at $j$ is counted by
+$F_0=R+R(A+R)+AR$. Also $z_i\le x_j$ since $(Ay)_i\ge y_j$.
+Sum over these ordered pairs, bounding the number of final neighbours
+of each $j$ by $D$. This gives
+\[
+ tZ\le D\one\T F_0x
+ =D\bigl(r+\one\T Rc+Dr\bigr)
+ \le D\bigl((D+1)r+2m(D+1)\bigr).
+\]
+Use $r\le m$ for \eqref{eq:res}.
+
+By construction $x\le Ay+z+w$. Multiply by $x\T A^2$ and use
+$x\T A^2\le D^2\one\T$ to get
+\[
+ x\T A^3y\ge x\T A^2x-D^2(Z+r).
+\]
+As $x\T A^2y=D^2p-x\T A^2x$, it follows that
+\[
+ U\ge D^2(p-Z-r)-2DB-DQ.
+\]
+Mix this bound with \eqref{eq:energy} at $\alpha=D^2/2$,
+giving the latter weight $12/D$. The coefficients on $B$ and $Q$
+in the resulting lower bound are $4D+24$ and
+$6D^2-13D+12+12/D$, respectively. The latter is at least
+$2(K+D^2-12D)$. As $r\le2Q$, \eqref{eq:master} and
+\eqref{eq:mixed} give
+\begin{equation}\label{eq:strong}
+ p^2\le (M-D^2+12D)p+D^2 Z+2(D+1)^2e .
+\end{equation}
+If $p\le M-D^2$ then $\lambda=M-p+e\ge D^2$. Otherwise
+$p>M-D^2\ge 2(D+1)^2$. Dividing \eqref{eq:strong} by $p$ gives
+$\lambda\ge D^2-12D-D^2Z/p$. Since $3D^2(D+1)\le4(M-D^2)$,
+\eqref{eq:res} yields
+\[
+ t\lambda\ge t(D^2-12D)-4Dm .
+\]
+Substitute $m=t+\lambda$ to finish.
+\end{proof}
+
+\section{The extremal saving}
+
+\begin{theorem}\label{thm:extremal}
+If $D\ge7$ and $n\ge N_3(D)$, then
+\[
+ N_3(D)-D(D-1)\le\SC(n,D)\le S(n,D)\le\min(n,M(D)).
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:connected} to an extremal core of order $N_3(D)$
+and Theorem~\ref{thm:moore} to the upper bound.
+\end{proof}
+
+\begin{theorem}\label{thm:uniform}
+For every $\varepsilon>0$ and all sufficiently large $D$,
+simultaneously for all integers $n\ge1$,
+\[
+ (1-\varepsilon)\min(n,D^3)\le\SC(n,D)\le S(n,D)\le\min(n,M(D)).
+\]
+\end{theorem}
+\begin{proof}
+The upper bound is Theorem~\ref{thm:moore}. For $n\le D+1$ take a
+complete graph. Otherwise put $d=\min(D,\lfloor n^{1/3}\rfloor)$.
+Then $d\to\infty$ uniformly in the remaining range, and
+$N_3(d)\le M(d)\le d^3\le n$. By Theorem~\ref{thm:connected},
+\[
+ \SC(n,D)\ge N_3(d)-d(d-1).
+\]
+By \cite[Theorem 1.1]{ck}, $N_3(d)/d^3\to1$. The result follows
+since $\min(n,D^3)\le(d+1)^3$.
+\end{proof}
+
+\begin{theorem}\label{thm:impossible}
+For every real $C$, every sufficiently large integer $D$ and
+every $n\ge D^3$, there exists a connected graph $G$ of order $n$
+with $\Delta(G)=D$ and $f_3(G)<n-CD^2$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:moore}, $N_3(D)\le D^3$ for $D\ge7$. Use
+Theorem~\ref{thm:connected} with an extremal core. By \cite{ck},
+$N_3(D)-D(D-1)>CD^2$ for large $D$. If the resulting starting graph
+has maximum degree less than $D$, choose any vertex and add missing
+incident edges to bring its degree to $D$. Other degrees grow by
+at most one. Omit from the augmentation any edge already present.
+\end{proof}
+
+\subsection*{Further questions}
+For $n\ge N_3(D)$, can one always bound $S(n,D)$ by $N_3(D)$
+at large $D$? The Moore estimate leaves room for an augmentation
+to save more than the best core order. Another question is whether
+for $n/D^3\to\infty$ the saving differs from $N_3(D)$ by
+$(1+o(1))D^2$. Comparing the two sides of Theorem~\ref{thm:extremal}
+alone cannot settle this, since $M(D)-N_3(D)$ is not known here
+to be $o(D^2)$.
+
+\subsection*{Formal proofs}
+The Lean project \texttt{DiameterThree} gives proofs of the numbered
+results, including the uniform quantifier in Theorem~\ref{thm:uniform}.
+The proof uses the Lean Pool port \cite{lp} of the formalization of
+\cite{ck} for the asymptotic order of the core. The main finite upper
+bounds are \texttt{mooreBound} and \texttt{excessBound}. The exact
+degree in Theorem~\ref{thm:impossible} is part of \texttt{ExactWitness}.
+
+\appendix
+\section{Bounds without a degree restriction}
+
+An integral version of the allocation argument gives a bound for all
+$D$, including the small degrees. The proof and the auxiliary-star
+construction are from the project manuscript \cite{project}.
+
 Let $P$ consist of the isolated vertices of $H$ and all vertices with a neighbour of degree one in $H$. Put $t=|P|$. All neighbourhoods are open unless otherwise specified.
 
 \begin{lemma}\label{lem:select}
@@ -50,7 +452,7 @@ Write $m=e(H)$. Then $n\le m+t$ and for $0\le c_v\le M$,
 \]
 \end{lemma}
 \begin{proof}
-Allocate two units per edge. Give a unit to each leaf endpoint and give the other endpoint the unit of any endpoint that is not a leaf. Equivalently the units at $u$ from $uv$ are
+Allocate two units per edge. Keep the unit of a leaf at that leaf and pass the unit of a nonleaf to the opposite end. Equivalently the units at $u$ from $uv$ are
 \[
  a_{uv}=\mathbf 1_{\{d_H(u)=1\}}+\mathbf 1_{\{d_H(v)\ne1\}}.
 \]
@@ -92,7 +494,7 @@ Set $M=D+1$ and $B=1+(D+3)M^2$. Use Lemma~\ref{lem:select} in Lemma~\ref{lem:cov
 If $n>m+B$ then $t>B\ge2M^2$, yet $t(t-B)<2M^2(t-B)$, a contradiction.
 \end{proof}
 
-\section{A construction at every larger order}
+\subsection*{An auxiliary star}
 
 \begin{lemma}\label{lem:set}
 A graph of maximum degree at most $D$ and diameter at most three has a dominating set of size at most $(D+1)^2$.
@@ -122,8 +524,6 @@ For all nonnegative integers $C,D_0$ there is a $D\ge D_0$ such that for every $
 In Theorem~\ref{thm:cube} set $q=9C+D_0+2$, $D=3q$ and $k=N_0$. Then $n-b=q^3-q^2+1>C(3q)^2$.
 \end{proof}
 
-The same construction disproves a bound with $D$ equal to the actual maximum degree. Indeed that degree is $3(q-1)$ independently of $k$. Even a threshold depending on that degree can be exceeded by increasing $k$. Real constants can be rounded up.
-
 \begin{theorem}\label{thm:transfer}
 If a graph of order $N$, maximum degree at most $d\le D$ and diameter at most three exists, then for every $n>N$ there is a witness at $(n,D)$ with
 \[
@@ -134,32 +534,46 @@ If a graph of order $N$, maximum degree at most $d\le D$ and diameter at most th
 Take $A$ from Lemma~\ref{lem:set} and use Lemma~\ref{lem:lift} with $k=n-N-1$.
 \end{proof}
 
-\subsection*{The leading constant}
-Let $N_3(d)$ be the largest order of a graph of diameter at most three and maximum degree at most $d$. For $d\ge2$, counting vertices by distance gives
-\[
- N_3(d)\le1+d+d(d-1)+d(d-1)^2\le d^3.
-\]
-Cames van Batenburg and Korsky~\cite[Theorem 1.1]{ck} prove that $N_3(d)/d^3\to1$. Their construction uses compatible partial flags and alternating swaps in a common basis. This input is needed here only for the asymptotic constant.
 
-Let $r=\min(D,\lfloor n^{1/3}\rfloor)$ and take $d=r-1$. For $r\ge3$ we have $N_3(d)<n$, so Theorems~\ref{thm:transfer} and~\ref{thm:upper} give
-\[
- N_3(d)+1-r^2 \le S(n,D)\le \min\{n,1+(D+3)(D+1)^2\}.
-\]
-As $r\to\infty$ the lower bound is $(1+o(1))r^3$, and $r^3\sim\min(n,D^3)$. Hence
-\[
-                S(n,D)\sim\min(n,D^3).
-\]
-For connected starting graphs the same asymptotic holds. In the construction join the new vertices in a path attached at one end to a core vertex. This uses at most one more unit of degree in the core, and the added vertices have degree at most two before augmentation. Omit from the augmentation any edges already present. The same path argument works for the product construction within its stated degree budget.
-
-\begin{thebibliography}{9}
-\bibitem{agr} N. Alon, A. Gy\'arf\'as and M. Ruszink\'o,
+\begin{thebibliography}{99}
+\bibitem{agr}
+N. Alon, A. Gy\'arf\'as and M. Ruszink\'o,
 \href{https://web.math.princeton.edu/~nalon/PDFS/agr6.pdf}{\emph{Decreasing the diameter of bounded degree graphs}},
 J. Graph Theory \textbf{35} (2000), 161--172.
-\bibitem{ck} W. Cames van Batenburg and S. Korsky,
+
+\bibitem{ck}
+W. Cames van Batenburg and S. Korsky,
 \emph{Asymptotically attaining the Moore bound},
-\href{https://arxiv.org/abs/2608.03965v1}{arXiv:2608.03965v1} (2026).
-\bibitem{grig} E. Grigorescu,
+\arx{2608.03965v1} (2026).
+
+\bibitem{czz}
+K. Cheng, X. Zhan and L. Zhang,
+\emph{The minimum size of a Hamiltonian graph of prescribed diameter and order},
+\hexg{2612.09234v3} (2026).
+
+\bibitem{garbe}
+F. Garbe, \emph{An improved Moore bound for girths seven and eleven},
+\arx{2611.26037} (2026).
+
+\bibitem{grig}
+E. Grigorescu,
 \href{https://doi.org/10.1002/jgt.10122}{\emph{Decreasing the diameter of cycles}},
 J. Graph Theory \textbf{43} (2003), 299--303.
+
+\bibitem{hen}
+A. Henriksson (sponsor),
+\emph{Lowering the Moore bound for diameter three by order $\sqrt d$},
+\hexg{2612.07673v1} (2026).
+
+\bibitem{lp}
+Lean Pool, \href{https://github.com/LeanPool/lean-pool/tree/a3e4cc573623451cc675ac2a927dd881d8324e51/LeanPool/MooreBound}{\emph{MooreBound}},
+revision \texttt{a3e4cc57}, port of
+\href{https://github.com/woutercvb/wewantmoore/tree/d59bd80ea93fabb9faf769e790ab47692645e022}{\texttt{wewantmoore}}
+by W. Cames van Batenburg and S. Korsky.
+
+\bibitem{project}
+Network Science Open Questions,
+\href{https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/alon2000.2-augment/docs/paper.tex}{\emph{Cubic savings in diameter-three augmentation}},
+project manuscript, revision \texttt{3b81f168} (2026).
 \end{thebibliography}
 \end{document}
