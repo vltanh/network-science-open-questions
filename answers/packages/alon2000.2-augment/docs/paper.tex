@@ -1,0 +1,165 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\dd}{\operatorname{diam}}
+\newcommand{\vv}{\lvert V\rvert}
+\title[Cubic savings in diameter-three augmentation]{Cubic savings in diameter-three augmentation}
+\subjclass[2020]{Primary 05C12, Secondary 05C35}
+\keywords{Graph diameter, augmentation, maximum degree, degree-diameter problem}
+\date{}
+\begin{document}
+\begin{abstract}
+Let $f_3(G)$ be the fewest edges needed to reduce the diameter of a graph to at most three. For a graph of order $n$ and maximum degree at most $D$ we prove $n-f_3(G)\le 1+(D+3)(D+1)^2$. Products of cliques with an auxiliary star give savings of cubic order for arbitrarily large $n$, refuting the quadratic bound proposed by Alon, Gy\'arf\'as and Ruszink\'o. The degree-diameter theorem of Cames van Batenburg and Korsky gives the asymptotic maximum $(1+o(1))\min(n,D^3)$ as $n,D\to\infty$, even for connected starting graphs.
+\end{abstract}
+\maketitle
+
+\section{The question}
+Consider finite simple undirected graphs on a common vertex set $V$, where $n=\vv$. In an augmentation $G\cup H$, the maximum degree bound $D$ applies to $G$. The cost is the number $e(H)$ of edges added. A witness of budget $b$ at $(n,D)$ is an edge-disjoint pair $G,H$ with $\Delta(G)\le D$, $e(H)\le b$ and $\dd(G\cup H)\le3$. Put
+\[
+ S(n,D)=\max_{\Delta(G)\le D,\ |V(G)|=n}\{n-f_3(G)\}.
+\]
+Adding the missing edges at one vertex already ensures diameter at most two. The issue is how many edges one can save by allowing diameter three.
+
+Alon, Gy\'arf\'as and Ruszink\'o~\cite[Theorem 2.3]{agr} prove
+$S(n,D)\le3(D+1)^3+2(D+1)^2+1$ for $D\ge2$. They suggest a quadratic bound and use a diameter-two subgraph to obtain quadratic savings. A diameter-three subgraph works as well if the centre of the added star is joined to a dominating set. The cost of reaching this set is lower order. This construction persists for arbitrarily large orders at each fixed degree bound.
+
+The converse argument counts short paths, as in~\cite{agr}. A local allocation of the cost of each added edge permits the count to retain the leading constant. At $D=2$ it yields $f_3(G)\ge n-46$, which may be compared with Grigorescu's $n-59$ lower bound for cycles~\cite[Theorem 5]{grig}.
+
+\section{Paying for the middle edge}
+Let $P$ consist of the isolated vertices of $H$ and all vertices with a neighbour of degree one in $H$. Put $t=|P|$. All neighbourhoods are open unless otherwise specified.
+
+\begin{lemma}\label{lem:select}
+There exists $X$ of size $t$ such that $d_H(x)\le1$ for $x\in X$ and $|N_H(v)\cap X|\le1$ for every $v$.
+\end{lemma}
+\begin{proof}
+Select each isolate and, for each remaining $v\in P$, a leaf adjacent to $v$. A leaf determines its unique neighbour. Thus the choices are distinct and each vertex sees at most one chosen leaf. On an isolated edge both endpoints are selected.
+\end{proof}
+
+For a graph $J$ and nonnegative integer weights $c$ write
+\[
+ W_J(c)=\sum_{u\in V}\sum_{v\in N_J(u)} c_u c_v .
+\]
+
+\begin{lemma}\label{lem:weighted}
+Write $m=e(H)$. Then $n\le m+t$ and for $0\le c_v\le M$,
+\[
+ W_H(c)+2M^2 n\le 2M\sum_v c_v+2M^2(m+t).
+\]
+\end{lemma}
+\begin{proof}
+Allocate two units per edge. Give a unit to each leaf endpoint and give the other endpoint the unit of any endpoint that is not a leaf. Equivalently the units at $u$ from $uv$ are
+\[
+ a_{uv}=\mathbf 1_{\{d_H(u)=1\}}+\mathbf 1_{\{d_H(v)\ne1\}}.
+\]
+Put $L_u=\sum_{v\in N_H(u)}a_{uv}$. Then $\sum L_u=2m$.
+Every vertex outside $P$ receives at least two units. Indeed it has positive degree and no leaf neighbour, so it either receives both units of its only edge or receives one from each edge. This proves $n\le m+t$.
+
+For each edge, $2c_uc_v\le M(a_{uv}c_u+a_{vu}c_v)$, so $W_H(c)\le M\sum L_uc_u$. The inequality
+\[
+ L_u c_u+2M\le 2c_u+M L_u+2M\mathbf1_{\{u\in P\}}
+\]
+follows outside $P$ by $(L_u-2)(M-c_u)\ge0$ and inside $P$ by $c_u\le M$. Sum and multiply by $M$.
+\end{proof}
+
+\begin{lemma}\label{lem:coverage}
+Suppose $\Delta(G)\le D$, $\dd(G\cup H)\le3$ and $X$ satisfies the two neighbourhood bounds above. Put $r=|X|$, $M=D+1$, and $c_v=|N_{G\cup H}(v)\cap X|$. Then $c_v\le M$, $\sum c_v\le Mr$, and
+\[
+                  r^2\le r+M^3 r+W_H(c).
+\]
+\end{lemma}
+\begin{proof}
+The first bound follows by counting neighbours of $v$ in $X$. For the second, sum degrees in $G\cup H$ over $X$. Each ordered pair of distinct elements of $X$ admits a walk whose first and last steps are edges and whose middle step is stationary or an edge of $G$ or $H$. For adjacent endpoints traverse their edge three times. For middle step $(u,v)$ at most $c_uc_v$ pairs are covered. Thus
+\[
+ r^2\le r+\sum c_v^2+ W_G(c)+W_H(c).
+\]
+The square sum is at most $M\sum c_v$ and $W_G(c)\le DM\sum c_v$. Their sum is at most $M^3r$.
+\end{proof}
+
+\begin{theorem}\label{thm:upper}
+For $\Delta(G)\le D$ and $\dd(G\cup H)\le3$,
+\[
+                 n\le e(H)+1+(D+3)(D+1)^2 .
+\]
+\end{theorem}
+\begin{proof}
+Set $M=D+1$ and $B=1+(D+3)M^2$. Use Lemma~\ref{lem:select} in Lemma~\ref{lem:coverage} and apply Lemma~\ref{lem:weighted} to its weights. Since $M^3+2M^2=(D+3)M^2$, this gives
+\[
+ t(t-B)\le 2M^2(m+t-n),\qquad n\le m+t .
+\]
+If $n>m+B$ then $t>B\ge2M^2$, yet $t(t-B)<2M^2(t-B)$, a contradiction.
+\end{proof}
+
+\section{A construction at every larger order}
+
+\begin{lemma}\label{lem:set}
+A graph of maximum degree at most $D$ and diameter at most three has a dominating set of size at most $(D+1)^2$.
+\end{lemma}
+\begin{proof}
+In a nonempty graph take the closed ball of radius two about any vertex. It dominates, since every vertex at distance three has a neighbour in it. At most $D+1$ closed neighbourhoods of size at most $D+1$ cover it. For the empty graph take the empty set.
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+Let $G_0$ have $N$ vertices, maximum degree at most $D$, diameter at most three and a dominating set $A$. For every $k\ge0$ there is a witness of budget $|A|+k$ at $(N+k+1,D)$.
+\end{lemma}
+\begin{proof}
+Adjoin a vertex $o$ and $k$ further vertices, all isolated. Add the edges from $o$ to $A$ and to the $k$ further vertices. Each vertex of $G_0$ is within two steps of $o$. Thus every new vertex is within three steps of every old vertex, and each group satisfies the distance bound internally.
+\end{proof}
+
+\begin{theorem}\label{thm:cube}
+For $q\ge1$ and $k\ge0$ there is a witness of budget $q^2+k$ at $(q^3+k+1,3q)$.
+\end{theorem}
+\begin{proof}
+Use triples from $\{1,\ldots,q\}^3$ and join two triples if they differ in exactly one position. Changing one coordinate at a time gives diameter at most three, and the degree is $3(q-1)$. The plane of first coordinate one dominates. Apply Lemma~\ref{lem:lift}.
+\end{proof}
+
+\begin{theorem}\label{thm:refute}
+For all nonnegative integers $C,D_0$ there is a $D\ge D_0$ such that for every $N_0$ there are $n\ge N_0$ and a witness of budget $b$ at $(n,D)$ with $b+CD^2<n$.
+\end{theorem}
+\begin{proof}
+In Theorem~\ref{thm:cube} set $q=9C+D_0+2$, $D=3q$ and $k=N_0$. Then $n-b=q^3-q^2+1>C(3q)^2$.
+\end{proof}
+
+The same construction disproves a bound with $D$ equal to the actual maximum degree. Indeed that degree is $3(q-1)$ independently of $k$. Even a threshold depending on that degree can be exceeded by increasing $k$. Real constants can be rounded up.
+
+\begin{theorem}\label{thm:transfer}
+If a graph of order $N$, maximum degree at most $d\le D$ and diameter at most three exists, then for every $n>N$ there is a witness at $(n,D)$ with
+\[
+                b+N+1\le n+(d+1)^2 .
+\]
+\end{theorem}
+\begin{proof}
+Take $A$ from Lemma~\ref{lem:set} and use Lemma~\ref{lem:lift} with $k=n-N-1$.
+\end{proof}
+
+\subsection*{The leading constant}
+Let $N_3(d)$ be the largest order of a graph of diameter at most three and maximum degree at most $d$. For $d\ge2$, counting vertices by distance gives
+\[
+ N_3(d)\le1+d+d(d-1)+d(d-1)^2\le d^3.
+\]
+Cames van Batenburg and Korsky~\cite[Theorem 1.1]{ck} prove that $N_3(d)/d^3\to1$. Their construction uses compatible partial flags and alternating swaps in a common basis. This input is needed here only for the asymptotic constant.
+
+Let $r=\min(D,\lfloor n^{1/3}\rfloor)$ and take $d=r-1$. For $r\ge3$ we have $N_3(d)<n$, so Theorems~\ref{thm:transfer} and~\ref{thm:upper} give
+\[
+ N_3(d)+1-r^2 \le S(n,D)\le \min\{n,1+(D+3)(D+1)^2\}.
+\]
+As $r\to\infty$ the lower bound is $(1+o(1))r^3$, and $r^3\sim\min(n,D^3)$. Hence
+\[
+                S(n,D)\sim\min(n,D^3).
+\]
+For connected starting graphs the same asymptotic holds. In the construction join the new vertices in a path attached at one end to a core vertex. This uses at most one more unit of degree in the core, and the added vertices have degree at most two before augmentation. Omit from the augmentation any edges already present. The same path argument works for the product construction within its stated degree budget.
+
+\begin{thebibliography}{9}
+\bibitem{agr} N. Alon, A. Gy\'arf\'as and M. Ruszink\'o,
+\href{https://web.math.princeton.edu/~nalon/PDFS/agr6.pdf}{\emph{Decreasing the diameter of bounded degree graphs}},
+J. Graph Theory \textbf{35} (2000), 161--172.
+\bibitem{ck} W. Cames van Batenburg and S. Korsky,
+\emph{Asymptotically attaining the Moore bound},
+\href{https://arxiv.org/abs/2608.03965v1}{arXiv:2608.03965v1} (2026).
+\bibitem{grig} E. Grigorescu,
+\href{https://doi.org/10.1002/jgt.10122}{\emph{Decreasing the diameter of cycles}},
+J. Graph Theory \textbf{43} (2003), 299--303.
+\end{thebibliography}
+\end{document}
