@@ -7,6 +7,7 @@ public import EdgeOrders.Sampler
 public import EdgeOrders.Contact
 public import EdgeOrders.Model
 public import EdgeOrders.Deficit
+public import EdgeOrders.Clique
 
 public section
 open Finset
@@ -218,5 +219,50 @@ theorem centeredDeficit (G : Finset (V × V)) (d t : ℕ) (hg : simple G) (hr : 
       (1-2*((d:ℝ)-1)*((t:ℝ)/G.card))*fluctuation (pairStat G t) π +
       (1-(t:ℝ)/G.card)*fluctuation (outerStat G t) π - fluctuation (tripleStat G t) π := by
   exact EdgeOrders.centeredDeficit G d t hg hr hm ht π
+
+theorem fiberCard {E : Type} [DecidableEq E] (G I : Finset E) (hi : I ⊆ G) :
+    (fiber G I).card = I.card.factorial * (G.card-I.card).factorial := by
+  exact EdgeOrders.fiberCard G I hi
+
+theorem extendFiber {E : Type} [DecidableEq E] (G I : Finset E) (t : ℕ)
+    (hq : I.card ≤ t) (ht : t < G.card) (f : Finset E → ℝ) :
+    (G.card-t:ℝ) * conditioned G I (fun π => f (residualSet π (t+1))) =
+      conditioned G I (fun π => ∑ e ∈ G \ residualSet π t,
+        f (insert e (residualSet π t))) := by
+  exact EdgeOrders.extendFiber G I t hq ht f
+
+theorem loopStep (G S : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hs : S ⊆ G) :
+    (∑ e ∈ G \ S, (loopCount (insert e S) - loopCount S)) =
+      2*S.card*((d:ℝ)-1) - 2*loopCount S := by
+  exact EdgeOrders.loopStep G S d hg hr hs
+
+theorem deficitStep (G S : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d)
+    (hs : S ⊆ G) :
+    (∑ e ∈ G \ S, (blocked G (insert e S) - blocked G S)) =
+      d*(2*S.card*((d:ℝ)-1) - 2*loopCount S) - 3*(blocked G S - loopCount S) := by
+  exact EdgeOrders.deficitStep G S d hg hr hs
+
+theorem conditionalLoops (G I : Finset (V × V)) (d t : ℕ)
+    (hg : simple G) (hr : regular G d) (hi : I ⊆ G)
+    (hc : I.card+2 ≤ G.card) (hq : I.card ≤ t) (ht : t ≤ G.card) :
+    conditioned G I (fun π => loopCount (residualSet π t)) =
+      loopMean G.card d t + survival G.card I.card t 2 *
+        (loopCount I - loopMean G.card d I.card) := by
+  exact EdgeOrders.conditionalLoops G I d t hg hr hi hc hq ht
+
+theorem conditionalDeficit (G I : Finset (V × V)) (d t : ℕ)
+    (hg : simple G) (hr : regular G d) (hi : I ⊆ G)
+    (hc : I.card+3 ≤ G.card) (hq : I.card ≤ t) (ht : t ≤ G.card) :
+    conditioned G I (fun π => blocked G (residualSet π t)) = forcedMean G I d t := by
+  exact EdgeOrders.conditionalDeficit G I d t hg hr hi hc hq ht
+
+theorem cliqueLower (G : Finset (V × V)) (d q : ℕ) (hg : simple G) (hr : regular G d)
+    (hc : q+3 ≤ G.card) (A : Finset (Finset (V × V)))
+    (ha : ∀ I ∈ A, I ⊆ G ∧ I.card = q ∧ saturated G I) :
+    (d.factorial : ℝ)^Fintype.card V / pairings G.card *
+      ((Nat.factorial (2*q) : ℝ) / (2^q * G.card.descFactorial q)) *
+      (∑ I ∈ A, forcedProduct G I d / degreeWeight (degree I)) ≤ finish G G := by
+  exact EdgeOrders.cliqueLower G d q hg hr hc A ha
 
 end EdgeOrdersChallenge

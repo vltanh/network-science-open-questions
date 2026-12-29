@@ -6,15 +6,19 @@ module
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all EdgeOrders.Centered
+import all EdgeOrders.Clique
 import all EdgeOrders.Comparison
 import all EdgeOrders.Contact
 import all EdgeOrders.Deficit
 import all EdgeOrders.Defs
 import all EdgeOrders.Enumeration
 import all EdgeOrders.Extremal
+import all EdgeOrders.Fiber
 import all EdgeOrders.Graph
+import all EdgeOrders.Growth
 import all EdgeOrders.Model
 import all EdgeOrders.Neighborhood
+import all EdgeOrders.Propagation
 import all EdgeOrders.RankPaths
 import all EdgeOrders.Sampler
 import all EdgeOrders.Solution
@@ -64,7 +68,14 @@ meta def paperResults : List (String × Name) :=
    ("§2, uniform order", ``EdgeOrders.livePair),
    ("§2, uniform order", ``EdgeOrders.liveTriple),
    ("§2, mean forbidden count", ``EdgeOrders.uniformDeficit),
-   ("§2, fluctuation identity", ``EdgeOrders.centeredDeficit)]
+   ("§2, fluctuation identity", ``EdgeOrders.centeredDeficit),
+   ("§9, terminal sets", ``EdgeOrders.fiberCard),
+   ("§9, conditional evolution", ``EdgeOrders.extendFiber),
+   ("§9, loop propagation", ``EdgeOrders.loopStep),
+   ("§9, deficit propagation", ``EdgeOrders.deficitStep),
+   ("§9, conditional expectation", ``EdgeOrders.conditionalLoops),
+   ("§9, conditional expectation", ``EdgeOrders.conditionalDeficit),
+   ("§9, clique lower bound", ``EdgeOrders.cliqueLower)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -101,7 +112,14 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.livePair,
    ``EdgeOrdersChallenge.liveTriple,
    ``EdgeOrdersChallenge.uniformDeficit,
-   ``EdgeOrdersChallenge.centeredDeficit]
+   ``EdgeOrdersChallenge.centeredDeficit,
+   ``EdgeOrdersChallenge.fiberCard,
+   ``EdgeOrdersChallenge.extendFiber,
+   ``EdgeOrdersChallenge.loopStep,
+   ``EdgeOrdersChallenge.deficitStep,
+   ``EdgeOrdersChallenge.conditionalLoops,
+   ``EdgeOrdersChallenge.conditionalDeficit,
+   ``EdgeOrdersChallenge.cliqueLower]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
