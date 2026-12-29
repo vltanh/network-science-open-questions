@@ -3,6 +3,8 @@ module
 public meta import Lean.Elab.Command
 import all SparseColours.AllTimes
 import all SparseColours.Arcs
+import all SparseColours.Article
+import all SparseColours.ArticleDefs
 import all SparseColours.Bipartite
 import all SparseColours.Birthday
 import all SparseColours.BlockDraws
@@ -112,6 +114,8 @@ import all SparseColours.SplitRate
 import all SparseColours.StagePair
 import all SparseColours.StageSquare
 import all SparseColours.StatisticDefs
+import all SparseColours.Stopped
+import all SparseColours.StoppedDefs
 import all SparseColours.Summation
 import all SparseColours.Tail
 import all SparseColours.Tests
@@ -192,7 +196,14 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.sensitivity,
     `SparseColoursChallenge.hellinger,
     `SparseColoursChallenge.relative_mass,
-    `SparseColoursChallenge.late_mass]
+    `SparseColoursChallenge.late_mass,
+    `SparseColoursChallenge.uniform_location,
+    `SparseColoursChallenge.stopped_weight,
+    `SparseColoursChallenge.chromatic_law,
+    `SparseColoursChallenge.crossing_window,
+    `SparseColoursChallenge.defect_curve,
+    `SparseColoursChallenge.occupation_estimates,
+    `SparseColoursChallenge.leaf_comparison]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do

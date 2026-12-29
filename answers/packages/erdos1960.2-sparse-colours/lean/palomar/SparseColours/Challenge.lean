@@ -1,7 +1,7 @@
 module
 
 public import SparseColours.Paths
-public import SparseColours.StatisticDefs
+public import SparseColours.ArticleDefs
 
 public section
 
@@ -449,5 +449,26 @@ theorem late_mass (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
       let p := failureProb (Fin n) q r (m+1) - failureProb (Fin n) q r m
       let z := ((m:ℝ) - meanAt q n r)^2/n
       c * Real.exp (-C*z) ≤ Real.sqrt n * p ∧ Real.sqrt n * p ≤ C * Real.exp (-c*z) := by sorry
+
+theorem uniform_location (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ s : ℝ, 0 ≤ s → s ≤ R → ∀ n : ℕ,
+      meanAt q n ⌊s*n⌋₊ ≤ threshold q s * n + C * Real.sqrt n + 1 := by sorry
+
+theorem stopped_weight (Γ : ℕ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r L : ℕ, L ≤ Γ * Fintype.card V →
+      ∀ W : Multiset (Pair V) → ℝ, Monotone W → 0 ≤ W 0 →
+      avg (fun ω : Fin L → Pair V => total (fun x => activity q r x * W x) 0 ω) ≤
+        K * avg (fun ω : Fin L → Pair V => W (lastSuccess q r 0 ω)) := by sorry
+
+theorem chromatic_law : ChromaticLaw := by sorry
+
+theorem crossing_window : CrossingWindow := by sorry
+
+theorem defect_curve : DefectCurve := by sorry
+
+theorem occupation_estimates : OccupationEstimates := by sorry
+
+theorem leaf_comparison : LeafComparison := by sorry
 
 end SparseColoursChallenge

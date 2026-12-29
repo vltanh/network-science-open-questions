@@ -1,8 +1,28 @@
 # Statement correspondence
 
-The [draft](paper.pdf) and [source](paper.tex) develop the sparse graph argument. The [Challenge](../lean/palomar/SparseColours/Challenge.lean) and [Solution](../lean/palomar/SparseColours/Solution.lean) use `SparseColoursChallenge`. The [comparator](../lean/palomar/SparseColours/comparator.json) names the statements and the [metadata](../lean/palomar/SparseColours/formalization.yaml) gives their source locations. Only the challenge uses statement placeholders.
+The [main paper](paper.pdf) ([source](paper.tex)) treats the fixed-edge graph. Section references in the companion tables refer to [Peeling, prediction and extensions of the colouring window](extensions.pdf) ([source](extensions.tex)). The [Challenge](../lean/palomar/SparseColours/Challenge.lean) and [Solution](../lean/palomar/SparseColours/Solution.lean) use `SparseColoursChallenge`. The [comparator](../lean/palomar/SparseColours/comparator.json) names the statements and the [metadata](../lean/palomar/SparseColours/formalization.yaml) gives their source locations. Only the challenge uses statement placeholders.
 
-## Model and occupation
+## Theorems in the main paper
+
+[ArticleDefs.lean](../lean/SparseColours/ArticleDefs.lean) gives each numbered statement as a proposition with named fields. [Article.lean](../lean/SparseColours/Article.lean) proves the propositions. The [statement index](../lean/palomar/SparseColours/formalization.yaml) maps the individual estimates to the proofs.
+
+| Paper | Comparator target | Interpretation |
+| --- | --- | --- |
+| Theorem 1 | `chromatic_law` | Chromatic number at a limiting edge density in the uniform simple model. |
+| Theorem 2 | `crossing_window` | Uniform width, variance, point masses and tails at bounded linear budgets. |
+| Theorem 3 | `defect_curve` | Budget dependence, finite mean estimate and tests at and off the critical density. |
+| Theorem 4 | `occupation_estimates` | Active fraction integrated over the level of the last successful prefix. |
+| Theorem 5 | `leaf_comparison` | Effect of one insertion on the laws of statistics invariant under leaf insertion. |
+
+[Fresh.lean](../lean/SparseColours/Fresh.lean) defines a word of oriented pairs with distinct unordered keys. Each size-$m$ graph gives $m!2^m$ such words. The total of the feasible indicators counts successful prefixes starting at the empty graph, giving the first failure index or $\binom n2+1$ on exhaustion. The jump of the distribution function from $m$ to $m+1$ is the mass at $m+1$. The quantile in [Quantiles.lean](../lean/SparseColours/Quantiles.lean) uses the first weak crossing.
+
+[CriticalDefs.lean](../lean/SparseColours/CriticalDefs.lean) defines the density by a limsup. The convergence proof splits the vertex set, allocates independent draws to the parts and iterates the balanced comparison in [Tiling.lean](../lean/SparseColours/Tiling.lean). [PaletteLimit.lean](../lean/SparseColours/PaletteLimit.lean) gives quantitative separation. [OddLimit.lean](../lean/SparseColours/OddLimit.lean) treats the lower boundary for three colours. [ChromaticDefs.lean](../lean/SparseColours/ChromaticDefs.lean) tests existence of a $q$-colouring and failure of a $(q-1)$-colouring at a fixed size. All sequences with a finite limiting density have admissible sizes eventually.
+
+[StoppedDefs.lean](../lean/SparseColours/StoppedDefs.lean) stops the independent word just before its first infeasible insertion. [Stopped.lean](../lean/SparseColours/Stopped.lean) identifies the mean stopped weight with the mean successful increments plus its initial value. The summand in [RestartDefs.lean](../lean/SparseColours/RestartDefs.lean) is the conditional probability of crossing on the next draw times the mean feasible prefix count in an independent continuation. The empty continuation is feasible, so the count includes the new failing edge in the lifetime. [Continuation.lean](../lean/SparseColours/Continuation.lean) proves that survival probabilities tend to zero and the diagonal limit equals the supremum of the finite sums.
+
+[StatisticDefs.lean](../lean/SparseColours/StatisticDefs.lean) tests invariance when the first endpoint is isolated. The Hellinger sum has no factor $1/2$. [LocalLower.lean](../lean/SparseColours/LocalLower.lean) uses the crossing test on a word with a fresh edge, restricting to simple outcomes. Its expectation is the simple jump times the probability of simplicity at the larger size. [RelativeMass.lean](../lean/SparseColours/RelativeMass.lean) bounds the squared jump by a constant times the smaller adjoining probability divided by $n$.
+
+## Finite ingredients and the companion paper
 
 [Definitions](../lean/SparseColours/Definitions.lean) uses normalized finite averages. `draws` is the independent uniform occurrence process. `loss` sums the differences of the full and censored observables at the successive prefixes, multiplying each by feasibility at the terminal prefix. In [Setup](../lean/SparseColours/Setup.lean), `Pair V` is the set of ordered pairs of distinct vertices. The two orientations have identical cost, so this gives uniform unordered edges with replacement. Graphs are multisets. `opt` is the minimum number of monochromatic occurrences, `fatal` records a strict increase in `opt`, and `fraction` is the proportion of vertices incident to a possible fatal pair. The function `stage q r` is zero below budget $r$, the active fraction at $r$ and one above. Multiplication by `feasible q r` gives `activity q r`. The finite path `history` includes the starting multiset.
 
@@ -18,9 +38,9 @@ The [draft](paper.pdf) and [source](paper.tex) develop the sparse graph argument
 | `class_common` | For a root $u$, alternatives of this kind at both $a,b$ imply agreement of $u,v$ after insertion at unchanged minimum cost. |
 | [`weighted_wedges`](../lean/SparseColours/Wedges.lean) | Section 15's common-neighbour comparison for arbitrary symmetric relations with nonnegative nonincreasing weights $w$ for which $t w(t)$ is nondecreasing. |
 
-These are finite discrete results. The continuous-time deletion argument, the degree tilt with the deleted history, induction on occupation moments, resampling at higher arity, interpolation and entropy bounds are proved in the manuscript. The Lean variance statement does not by itself bound the second moment on its right uniformly.
+The companion uses a continuous-time argument with incidence labels and general arity. Its Poisson clock, higher-arity resampling and warning analysis use the written proof. The uniform moment estimates for ordinary graphs use the discrete proof in the main paper.
 
-## Cores, ranks and clocks
+### Cores, ranks and clocks
 
 The [pruning definitions](../lean/SparseColours/PeelDefs.lean) delete stars along a given list of vertices. Positions in [`rankSets`](../lean/SparseColours/Setup.lean) run from $0$ through $M-1$. The actual ranks used for the crossing run from $1$ through $M$.
 
@@ -31,12 +51,12 @@ The [pruning definitions](../lean/SparseColours/PeelDefs.lean) delete stars alon
 | [`rank_mass`](../lean/SparseColours/Order.lean) | Summing the counts gives $\binom M{\ell+r+1}$. |
 | `rank_first` and `rank_second` | Sum the counts with weights $m+1$ and $(m+1)(m+2)$. Normalizing gives the conditional moments in Sections 8 and 15. |
 | [`rank_cross`](../lean/SparseColours/Cross.lean) | The mixed rising moment for retained ranks $\ell+1$ and $\ell+k+2$ with $r$ positions still above. |
-| [`clock_moments`](../lean/SparseColours/Clock.lean) | Given first and mixed spacing-transform equalities on a uniform finite space, derive the conditional mean and covariance formulas of Section 9. The vector entries `X` and `Y` are the two ordered ranks, not the clock times. The path lengths are `u` and `v` with `v ≤ u`. |
+| [`clock_moments`](../lean/SparseColours/Clock.lean) | Given first and mixed spacing-transform equalities on a uniform finite space, derive the conditional mean and covariance formulas of Section 9. The vector entries `X` and `Y` are the ordered ranks. The path lengths are `u` and `v` with `v ≤ u`. |
 | [`chain_moments`](../lean/SparseColours/Chain.lean) | The full joint rising-moment identity of Section 15. A [path](../lean/SparseColours/Paths.lean) lists $(a_r,k_r)$, the decreasing active counts and arbitrary nonnegative marks. `chainMoment` directly uses the transition probability $\binom m{a_r-1}/\binom h{a_r}$ to $m$ remaining positions. The theorem evaluates this recursion by a product, including normalization at all marks zero. |
 
 The conditional uniformity of the rank kernel, memoryless clock representation, core profile limit, conditional local normal law, its error estimates and the smaller-graph histogram test use the manuscript. The chain recursion is an explicit finite probability calculation. The separate argument by spacing transforms uses the transform equalities as hypotheses.
 
-## Limits and prediction
+### Limits and prediction
 
 The [kernel definitions](../lean/SparseColours/WindowDefs.lean) specify a positive strictly increasing continuous symmetric distribution function with left limit zero and a global Lipschitz bound. `mix` averages translates over a uniform finite space. In Section 15 the application is to $F=\Phi_{v_j}$, $Z_n=(T-\mu_{n,q})/\sqrt n$ and $x_n=(m-\mu_{n,q})/\sqrt n$. Uniformity applies to the finite space of graph orders. The local approximation, the Gaussian properties and the second-moment estimate are external inputs to the Lean implications.
 
@@ -51,13 +71,14 @@ The [kernel definitions](../lean/SparseColours/WindowDefs.lean) specify a positi
 | [`sign_bound`](../lean/SparseColours/Predict.lean) | On a finite weighted space with an orthonormal family, if $Y-P$ is its tail above weighted degree $D$, then $D\eta^2$ times the excess of the mass of $YP\le0$ over the mass of $Y^2\le\eta^2$ is at most the weighted sum of squared coefficients. |
 | [`arc_density`](../lean/SparseColours/Arcs.lean) | Section 12's deterministic edge bound for a changed set $X$ with marked set $B$. The hypotheses give outgoing occurrences with a continuation on a different occurrence after a shared edge, multiplicity at most two and at least $R+1$ at marked vertices. The conclusion is $2\lvert X\rvert+(R-1)\lvert B\rvert\le2\lvert S\rvert$ for $R\ge1$. |
 
-The limits for the vertex and edge statistics and the tree counts use the manuscript. The finite sign estimate supplies the orthogonal truncation step. The Gaussian representation and existence of a finite set of predictors require the probabilistic argument. Section 12's cost asymptotic is conditional on the fixed-point, enumeration, overlap and pruning inputs specified there from [Chan](https://hexagonmath.org/2612.04810v1). The support inequality is independent of those inputs. The sparse graph classification and the unconditional cost bounds do not require the warning analysis.
+The limits for the vertex and edge statistics and the tree counts use the manuscript. The finite sign estimate supplies the orthogonal truncation step. The Gaussian representation and existence of a finite set of predictors require the probabilistic argument. Section 12's cost asymptotic is conditional on the fixed-point, enumeration, overlap and pruning inputs specified there from [Chan](https://hexagonmath.org/abs/2612.04810v1). The support inequality is independent of those inputs. The sparse graph classification and the unconditional cost bounds do not require the warning analysis.
 
 ## Reproduction
 
 Use the [commands](../README.md#verification) with assertions enabled. The finite experiments check models and identities at the parameters listed in each script. Their conclusions are separate from the asymptotic proofs.
 
 * [`histories.py`](../checks/histories.py) propagates path counts and moments through multiset histories. It checks deletion, activity, common tests, variance and class behaviour, including examples with signed and unsigned hyperedges.
+* [`leaf_crossings.py`](../checks/leaf_crossings.py) computes exact costs from all assignments on small simple graphs. It checks the crossing test across leaf insertion, balances the marked incidence counts and compares the jumps with exact distribution differences.
 * [`cores.py`](../checks/cores.py) compares the core histogram recursions and conditional probabilities with exhaustive enumeration. It tests cost retention for all subinstances in small examples and verifies the rank laws.
 * [`clock.py`](../checks/clock.py) propagates every edge deletion order with multiplicity, groups by active counts and stopping steps, and compares the resulting full crossing law and mixed rising moments with the finite kernel.
 * [`prediction.py`](../checks/prediction.py) verifies the moment support factorization for vertex and overlapping edge weights, the projection identities at rational edge probabilities, the list condition for extending a palette, and the inclusion and exclusion calculation for sampling distinct ranks.
