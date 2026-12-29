@@ -10,6 +10,7 @@ public import RankTilt.Displacement
 public import RankTilt.ComparisonLocal
 public import RankTilt.Sensitivity
 public import RankTilt.LocalDrift
+public import RankTilt.Likelihood
 
 public section
 open Finset
@@ -320,5 +321,30 @@ theorem tripleDrift {V : Type} [Fintype V] {m D : ℕ} [Nonempty (Fin m ≃ V)]
       (fun π => centredSite π t e * centredSite π t f * centredSite π t g)| ≤
         ((t:ℝ)/m)^3 * pairError m D t a := by
   exact RankTilt.tripleDrift h hr hb t ht e f g hef heg hfg
+
+theorem obstructionExpansion {V : Type} [Fintype V] {m ℓ t : ℕ} {H L R : V → Finset V}
+    (h : pairSplit ℓ H L R) (hm : 0 < m) (ht : t ≤ m) (π : Fin m ≃ V) :
+    let p := (t:ℝ)/m
+    obstruction H L R t π =
+      m*ℓ*p^2 + m*(1-p)*(ℓ:ℝ)^2*p^2 +
+        (1-2*ℓ*p)*pairComponent H t π +
+        (1-p)*outerComponent L R t π - tripleComponent L R t π := by
+  exact RankTilt.obstructionExpansion h hm ht π
+
+theorem pairErrorSum (m ℓ : ℕ) :
+    (∑ t ∈ Ioc 0 m, pairError m (2*ℓ) t ((ℓ:ℝ)/m)) ≤ pairBudget m ℓ := by
+  exact RankTilt.pairErrorSum m ℓ
+
+theorem pairLaw {V : Type} [Fintype V] {m ℓ : ℕ} [Nonempty (Fin m ≃ V)]
+    {H L R : V → Finset V} (h : pairSplit ℓ H L R)
+    (hr : pairRegime m (2*ℓ) ((ℓ:ℝ)/m)) (z : ℕ → ℝ)
+    (hz : ∀ t ∈ Ioc 0 m, z t ≤ 3/4 ∧
+      mean (pairExponent m H ((ℓ:ℝ)/m)) 0 (obstructionRatio H L R t) = z t)
+    (hv : ∀ t ∈ Ioc 0 m, ∀ π : Fin m ≃ V, obstructionRatio H L R t π < 1) :
+    (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) + pairCorrection m ℓ ≤
+      Real.log ((∑ π : Fin m ≃ V, Real.exp
+        (∑ t ∈ Ioc 0 m, -Real.log (1-obstructionRatio H L R t π))) /
+          Fintype.card (Fin m ≃ V)) := by
+  exact RankTilt.pairLaw h hr z hz hv
 
 end RankTiltChallenge

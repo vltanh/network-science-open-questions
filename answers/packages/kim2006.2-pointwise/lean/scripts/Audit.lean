@@ -9,6 +9,7 @@ import all RankTilt.Auxiliaries
 import all RankTilt.Blockers
 import all RankTilt.Comparison
 import all RankTilt.ComparisonLocal
+import all RankTilt.Components
 import all RankTilt.Correlation
 import all RankTilt.Critical
 import all RankTilt.Crossing
@@ -17,6 +18,7 @@ import all RankTilt.Displacement
 import all RankTilt.Gain
 import all RankTilt.Interactions
 import all RankTilt.Kernel
+import all RankTilt.Likelihood
 import all RankTilt.Linearization
 import all RankTilt.Live
 import all RankTilt.LiveMoments
@@ -25,6 +27,7 @@ import all RankTilt.LocalDrift
 import all RankTilt.Marginal
 import all RankTilt.Moments
 import all RankTilt.Normalizer
+import all RankTilt.Obstruction
 import all RankTilt.PairKernel
 import all RankTilt.RankCost
 import all RankTilt.Relocation
@@ -35,6 +38,7 @@ import all RankTilt.SignedDrift
 import all RankTilt.Solution
 import all RankTilt.Stationary
 import all RankTilt.Swaps
+import all RankTilt.Tangent
 import all RankTilt.Tilt
 import all RankTilt.TwoExchanges
 import all RankTilt.UniformRanks
@@ -90,7 +94,10 @@ meta def paperResults : List (String × Name) :=
    ("Pair tilt, second moment", ``RankTilt.pairSensitivityMoment),
    ("Pair tilt, uniform rank test", ``RankTilt.uniformKernel),
    ("Pair tilt, first-order drift", ``RankTilt.pairDrift),
-   ("Pair tilt, third moment", ``RankTilt.tripleDrift)]
+   ("Pair tilt, third moment", ``RankTilt.tripleDrift),
+   ("Pair tilt, centred blockers", ``RankTilt.obstructionExpansion),
+   ("Pair tilt, total error", ``RankTilt.pairErrorSum),
+   ("Pair tilt, finite likelihood", ``RankTilt.pairLaw)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -136,7 +143,10 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.pairSensitivityMoment,
    ``RankTiltChallenge.uniformKernel,
    ``RankTiltChallenge.pairDrift,
-   ``RankTiltChallenge.tripleDrift]
+   ``RankTiltChallenge.tripleDrift,
+   ``RankTiltChallenge.obstructionExpansion,
+   ``RankTiltChallenge.pairErrorSum,
+   ``RankTiltChallenge.pairLaw]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
