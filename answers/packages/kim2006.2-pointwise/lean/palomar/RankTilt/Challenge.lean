@@ -143,6 +143,42 @@ def star {I V : Type} [Fintype I] [Fintype V] (T : Finset I)
     (H : V → Finset V) (h : ℕ) : Finset (I ≃ V) :=
   univ.filter fun π => ∃ i ∈ T, h ≤ ((T.erase i).filter fun j => π j ∈ H (π i)).card
 
+/-- An initial segment of the ranks for each possible remaining size. -/
+def windows {I : Type} (m : ℕ) (R : ℕ → Finset I) : Prop :=
+  (∀ t ≤ m, (R t).card = t) ∧ Monotone R
+
+/-- Live sites of the order π at time t. -/
+def sites {I V : Type} (R : ℕ → Finset I) (π : I ≃ V) (t : ℕ) : Finset V :=
+  (R t).map π.toEmbedding
+
+/-- Maximum live interaction degree, individual blocker costs, and the change
+of the forbidden count on replacing one set of live sites by another. -/
+def interactionModel {V : Type} [Fintype V] (D : ℕ) (H : V → Finset V)
+    (Δ : Finset V → ℝ) (charge : Finset V → V → ℝ) : Prop :=
+  (∀ e, (H e).card ≤ D) ∧
+  (∀ S, 0 ≤ Δ S ∧ Δ S ≤ S.card * (2 * (S.card : ℝ) - 1) ∧
+    Δ S ≤ 2 * ∑ e ∈ S, ((H e ∩ S.erase e).card : ℝ) ∧
+    (∀ e, 0 ≤ charge S e ∧ charge S e ≤ D) ∧ (∑ e ∈ Sᶜ, charge S e) ≤ Δ S) ∧
+  ∀ S T, S.card = T.card → Δ S - Δ T ≤
+    4 * ∑ e ∈ S \ T, ((H e ∩ S).card : ℝ) + ∑ e ∈ T \ S, charge S e
+
+/-- Harmonic sum over the retained time steps. -/
+def harmonicTail (m r : ℕ) : ℝ := ∑ t ∈ Ioc r m, 1 / (t : ℝ)
+
+/-- The finite smallness conditions used in the relocation estimates. -/
+def sparse (m r D : ℕ) : Prop :=
+  D ≤ m ∧ 16 * D * harmonicTail m r ≤ (m:ℝ) ∧
+  16 * Real.exp 16 * D * harmonicTail m r * pinFactor 200 m ≤ 1
+
+/-- Proportion of forbidden endpoint pairs. -/
+def fraction {V : Type} (Δ : Finset V → ℝ) (S : Finset V) : ℝ :=
+  Δ S / (S.card * (2 * (S.card : ℝ) - 1))
+
+/-- The smooth exponent with a cutoff r. -/
+def orderGain {I V : Type} (m r : ℕ) (R : ℕ → Finset I)
+    (Δ : Finset V → ℝ) (π : I ≃ V) : ℝ :=
+  ∑ t ∈ Ioc r m, gain (fraction Δ (sites R π t))
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -305,5 +341,30 @@ theorem starBound {I V : Type} [Fintype I] [Fintype V] [Nonempty V]
     (T : Finset I) (H : V → Finset V) (D k : ℕ) (hD : ∀ v, (H v).card ≤ D) :
     (∑ π ∈ star T H k, w π) ≤
       T.card * (2:ℝ)^T.card * (Fintype.card V * K) * (D*K)^k := by sorry
+
+theorem displacementEstimate {I V : Type} [Fintype I] [Fintype V] [Nonempty I]
+    (m r D : ℕ) (hm : Fintype.card I = m) (R : ℕ → Finset I) (hr : windows m R)
+    (H : V → Finset V) (Δ : Finset V → ℝ) (charge : Finset V → V → ℝ)
+    (h : interactionModel D H Δ charge) (hs : sparse m r D) :
+    displacementCost (orderGain m r R Δ) 200 := by sorry
+
+theorem prescribedRanks {I V : Type} [Fintype I] [Fintype V] [Nonempty I]
+    [Nonempty V] [Nonempty (I ≃ V)]
+    (m r D : ℕ) (hm : Fintype.card I = m) (R : ℕ → Finset I) (hr : windows m R)
+    (H : V → Finset V) (Δ : Finset V → ℝ) (charge : Finset V → V → ℝ)
+    (h : interactionModel D H Δ charge) (hs : sparse m r D)
+    (b : ℝ) (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset I) (a : I → V) :
+    (∑ π ∈ assigned (fun σ : I ≃ V => σ) U a, tilted (orderGain m r R Δ) b π) ≤
+      pinFactor 200 m ^ U.card := by sorry
+
+theorem highDeficit {I V : Type} [Fintype I] [Fintype V] [Nonempty I]
+    [Nonempty V] [Nonempty (I ≃ V)]
+    (m r D : ℕ) (hm : Fintype.card I = m) (R : ℕ → Finset I) (hr : windows m R)
+    (H : V → Finset V) (Δ : Finset V → ℝ) (charge : Finset V → V → ℝ)
+    (h : interactionModel D H Δ charge) (hs : sparse m r D)
+    (b : ℝ) (hb : b ∈ Set.Icc (0:ℝ) 1) (t k : ℕ) (ht : t ≤ m) :
+    (∑ π ∈ univ.filter (fun π : I ≃ V => 2*(t:ℝ)*k < Δ (sites R π t)),
+        tilted (orderGain m r R Δ) b π) ≤
+      t * (2:ℝ)^t * (m * pinFactor 200 m) * (D * pinFactor 200 m)^k := by sorry
 
 end RankTiltChallenge
