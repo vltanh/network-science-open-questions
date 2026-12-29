@@ -1,5 +1,8 @@
 \documentclass[11pt,reqno]{amsart}
-\usepackage{amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.15in,textheight=8.8in,headheight=14pt,headsep=18pt]{geometry}
 \usepackage[unicode,hidelinks]{hyperref}
 \hypersetup{pdftitle={Aldous's range conjecture and Poisson bounds for local times},
   pdfauthor={The-Anh Vu-Le}}
@@ -7,6 +10,7 @@
 \allowdisplaybreaks[1]
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{mainanswer}{Main theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\Pp}{\mathbb P}
@@ -45,32 +49,53 @@ states in $n$ observations is $2^{2-n}$. Only simple random walk on a cycle atta
 
 \section{Introduction}
 
-How many states can a reversible walk discover in a given number of observations?
-Write $C_m$ for the number seen in $X_0,\ldots,X_{m-1}$, so the initial observation counts.
-Independent uniform sampling from $n$ states gives
-$\E C_m=n(1-(1-1/n)^m)$. In his work on uniform spanning trees,
-Aldous \cite[Conjecture~14, p.~460]{A} asked whether, for each fixed $\varepsilon>0$,
+\subsection{Aldous's conjecture and the answer}
+How many states can a walk discover in its first $m$ observations?
+Write $C_m$ for the number of distinct states among
+$X_0,\ldots,X_{m-1}$, including the initial state. Independent uniform
+sampling from $n$ states gives $\E C_m=n(1-(1-1/n)^m)$. At time
+$m=\lfloor an\rfloor$ the expected fraction seen tends to $1-e^{-a}$.
+Can a symmetric transition rule improve substantially on this curve
+at any time?
+
+In 1990 Aldous~\cite[Conjecture~14, p.~460]{A} conjectured that for
+every fixed $\varepsilon>0$ the probability
 \begin{equation}\label{eq:aldous}
  \Pp\big\{\exists\,m\ge1:\ C_m>(1+\varepsilon)n(1-e^{-m/n})\big\}
 \end{equation}
-tends to zero uniformly over symmetric transition matrices. The question arises on
-observing a walk on successive visits to the neighbours of a vertex in a regular graph.
-Reversing each excursion shows that the induced chain is symmetric. Aldous
-related its discoveries to the degree of that vertex in the spanning tree
+tends to zero uniformly over symmetric transition matrices. The
+question arose from observing a random walk on successive visits to
+the neighbours of a vertex in a regular graph. Reversing the excursions
+shows that this induced chain is symmetric. Aldous related its range
+to the degree of the vertex in a uniform spanning tree
 \cite[Corollary~6 and Section~5]{A}.
 
-The answer is yes. The probability in \eqref{eq:aldous} is at most $e^{-c_\varepsilon n}$
-for large $n$, uniformly over symmetric matrices and initial laws. The same bound holds
-for simple random walk on any simple graph, and for every reversible chain started in
-stationarity. In particular, after $\lfloor an\rfloor$ observations, at least
-$(e^{-a}-\eta)n$ states remain unseen except with exponentially small probability,
-for all fixed $a,\eta>0$. Independent uniform sampling attains this fraction to first order.
+\begin{mainanswer}[Aldous's Conjecture~14]
+For every $\varepsilon>0$ there exist $c_\varepsilon>0$ and
+$n_0(\varepsilon)$ such that for $n\ge n_0(\varepsilon)$ the
+probability in \eqref{eq:aldous} is at most $e^{-c_\varepsilon n}$,
+uniformly over symmetric stochastic matrices on $n$ states and
+all initial laws. The same bound holds for every reversible chain
+started in stationarity.
+\end{mainanswer}
 
+Theorem~\ref{thm:aldous} and Corollary~\ref{cor:symmetric} give
+these assertions. For simple random walk on any simple graph,
+Corollary~\ref{cor:graph} allows every start. For a general reversible
+chain, a rare initial state can invalidate the bound even at $m=n$
+(Proposition~\ref{prop:rare}). For the chains and starts in the main
+theorem, at least $(e^{-a}-\eta)n$ states remain unseen at
+$\lfloor an\rfloor$ except with exponentially small probability, for
+fixed $a,\eta>0$. Under independent uniform sampling the unseen
+fraction converges in probability to $e^{-a}$ by this bound and
+Proposition~\ref{prop:iid}.
+
+\subsection{Local times}
 Only first visits contribute to the range. Giving a diminishing reward for each
 successive visit leads to a more general extremal problem. Let
 $N_v(m)=\sum_{i<m}\one_{\{X_i=v\}}$ be the local time at $v$ and let $Z_s$ have the
-Poisson law of mean $s$. Outside one exceptional event of probability at most
-$e^{-c_\varepsilon n}$ we have
+Poisson law of mean $s$. For a stationary reversible chain, outside one
+exceptional event of probability at most $e^{-c_\varepsilon n}$ we have
 \begin{equation}\label{eq:intro}
  \sum_v f(N_v(m))\le (1+\varepsilon)n\,\E f\big(\min\{m,Z_{m/n}\}\big)
 \end{equation}
@@ -80,7 +105,7 @@ with $v$ we obtain a different result. Given a deterministic reward at each stat
 optimizes the Poisson means subject to a total budget of $m$. The resulting value
 is sharp up to $o(n)$ when $m=O(n)$ and unit reward increments are bounded by one.
 
-\subsection{Related work}
+\subsection{Prior work}
 Benjamini, Gurel-Gurevich and Morris \cite{BGM} proved that covering all vertices in
 linear time has exponentially small probability on graphs of bounded degree.
 Dubroff and Kahn \cite[Theorems~1.1 and~1.7]{DK} proved this on all simple graphs
@@ -105,7 +130,13 @@ partial coverage and local times. For any predetermined division of observations
 among independent stationary walks with the same kernel, the bounds below apply
 to their combined counts. Initial states cost one observation each.
 
-\subsection{Method}
+The project manuscript~\cite{RangeDraft} proves the exponential
+range bound by controlling first visits. For local times, the
+quantity to control at a state is the number of visits up to a
+cap. The same comparison must hold even if the cap is chosen
+after the walk.
+
+\subsection{Proof strategy}
 Even under stationarity the observations need not mix on any relevant time scale.
 Two difficulties arise when predicting an observation from an earlier state.
 A large entry of the prediction vector can account for a substantial fraction of
@@ -123,6 +154,13 @@ compares visits with predicted counts. A histogram of a small subset of the
 prediction vectors approximates their total. Its logarithmic cost is low enough
 to apply a tail bound simultaneously to all such approximations. The proof requires
 neither a spectral estimate nor a bound on the smallest positive stationary mass.
+
+For full coverage in the minimum time, Section~\ref{sec:fast} uses
+a separate reversal argument. On a covering path, a state that is
+still missing in one direction has already appeared in the other.
+Multiplying the resulting forward and backward bounds gives the sharp
+probability $2^{2-n}$ for $n\ge3$. Equality forces each state to
+have two equally likely neighbours.
 
 \section{Statements}\label{sec:statements}
 
@@ -233,10 +271,10 @@ strictly positive probability vector and an initial law such that
 
 \subsection{Changed laws and different rewards}
 
-Let $\nu$ be a probability law absolutely continuous with respect to $\mu$ on a finite
-observation space. Write $D(\nu\Vert\mu)=\sum_{\nu(\omega)>0}\nu(\omega)
-\log(\nu(\omega)/\mu(\omega))$. A useful feature of the tangent estimate is
-that one can center it at the local time means \emph{under the changed law}.
+On the finite observation space let $\nu\ll\mu$ be a probability law
+with relative entropy $D(\nu\Vert\mu)=\sum_{\nu(\omega)>0}\nu(\omega)
+\log(\nu(\omega)/\mu(\omega))$. The tangent estimate can be centered
+at the local time means \emph{under the changed law}.
 
 \begin{theorem}[Entropy comparison]\label{thm:entropy}
 For $A\ge1$ and $\varepsilon>0$ there are $c>0$ and $n_0$ such that if $n\ge n_0$,
@@ -959,31 +997,60 @@ on the exponential scale. Thus for every $m=n+o(n)$ with $m\ge n$, the
 supremum of the cover probability is $\exp\{-(\log 2+o(1))n\}$, both for
 stationary reversible chains and for simple graphs with arbitrary starts.
 The cycle supplies the lower bound in each case. This gives the endpoint
-rate in \cite[Question~1.8]{DK}. What is the optimal exponent when
-$m=\lfloor an\rfloor$ for fixed $a>1$? In particular, for which values of
-$a$, if any, is the complete graph extremal to exponential order?
+rate in \cite[Question~1.8]{DK}.
 
-\section*{Formal statements and verification}
+\section{Conclusion}
 
-The ancillary Lean project in \texttt{anc/lean/} proves the numbered results
-on finite probability spaces. The finite horizon in the time-uniform statements
-is arbitrary, and the reduction in Proposition~\ref{prop:relative} bounds the
-horizon needed to witness a violation. The formal transition law tests conditional
-probabilities against functions of each observed prefix. The declaration
-\texttt{RangeTail.wordWalk} derives that law for finite words weighted by the
-product of their initial and transition probabilities.
-The comparison in Theorem~\ref{thm:reward} is expressed by quantifying over
-feasible allocations. The declaration \texttt{RangeTail.concaveRange} uses the
-finite sum following Theorem~\ref{thm:concavity}.
-The source modules and \texttt{scripts/Audit.lean} give the correspondence with
-the numbered statements. For Corollary~\ref{cor:rigidity}, the formal conclusion
-is the description by connectivity, support and transition probabilities.
-The rate calculation and the identification of a connected simple graph
-of degree two as a cycle are elementary consequences in the text.
-The files in \texttt{palomar/RangeTail/} specify these
-statements for independent comparison with their proofs.
+Independent uniform sampling attains the sharp upper profile for
+the range at linear times. Full coverage in the minimum time has
+a different maximizer. Among stationary reversible walks on $n\ge3$
+states, simple random walk on the cycle is optimal. The covering
+probability $2^{2-n}$ comes from continuing in the direction of the first step
+on each of the remaining $n-2$ transitions.
 
-\begin{thebibliography}{9}
+\subsection*{Further questions}
+What is the optimal exponent in \cite[Question~1.8]{DK} when
+$m=\lfloor an\rfloor$ for fixed $a>1$? For which values of $a$,
+if any, does the complete graph attain it? For partial coverage,
+one can ask how the best exponential bound depends on a margin
+$\varepsilon$ that tends to zero with $n$. The fixed-margin proof
+chooses the prediction lags using $\varepsilon$.
+
+\subsection*{Lean formalization}
+The Lean~4 library \texttt{RangeTail} proves the numbered results on
+finite probability spaces. The declaration \texttt{wordWalk} derives
+the conditional transition law from the product weights on finite
+words. The declarations \texttt{aldous} and \texttt{symmetricRange}
+give the range bounds on an arbitrary finite horizon. The reduction
+in Proposition~\ref{prop:relative} bounds the time needed to witness
+a violation. The declaration \texttt{concaveRange} uses the finite
+sum following Theorem~\ref{thm:concavity}. The comparison in
+Theorem~\ref{thm:reward} quantifies over feasible allocations.
+
+For Corollary~\ref{cor:rigidity}, \texttt{coverRigidity} gives the
+support, connectivity and transition probabilities of an extremizer.
+The identification of a connected simple graph of degree two as a
+cycle and the asymptotic rate calculation are deductions in the text.
+
+The project repository contains a guide to the proofs.
+\begin{center}
+\small\href{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/aldous1990.4-range}{%
+  \texttt{https://github.com/vltanh/network-science-open-questions/}}\\
+\href{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/aldous1990.4-range}{%
+  \texttt{tree/main/answers/packages/aldous1990.4-range}}
+\end{center}
+The Hexagon source archive contains the library in \texttt{anc/lean/}.
+Run \mbox{\texttt{lake build}} there, then \mbox{\texttt{python3 -B checks/replay.py}}
+from \texttt{anc/} to audit the axioms and compare the statements in
+\texttt{palomar/RangeTail/} with their proofs.
+
+\subsection*{AI use}
+Generative AI was used extensively for literature searches,
+mathematical arguments, writing, Lean formalization and tests.
+Automated checks included exact path calculations and kernel replay
+of the formal proofs. No human verification is claimed.
+
+\begin{thebibliography}{99}
 
 \bibitem{A} D. J. Aldous,
 \emph{The random walk construction of uniform spanning trees and uniform labelled trees},
@@ -1010,6 +1077,10 @@ Ann. Probab. \textbf{53} (2025), 1--22.
 \emph{The Aldous--Fill (1994) cover-time conjecture holds asymptotically for all
 weighted chains and exactly for trees, cycles, and unicyclic graphs},
 preprint, 2026. \hexref{2612.00837v2}.
+
+\bibitem{RangeDraft} Network Science Open Questions,
+\href{https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/aldous1990.4-range/docs/paper.pdf}{\emph{An exponential upper tail for the range of a reversible Markov chain}},
+project manuscript (2026).
 
 \bibitem{Per} T. Peronvuo,
 \emph{A sharp lower bound in probability for the cover time of every graph},

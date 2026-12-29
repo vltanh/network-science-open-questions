@@ -34,7 +34,10 @@ def replay(project):
     routes = (project / ".lake/route_deps.tsv").read_text().splitlines()
     if recorded != [line.rstrip() for line in routes]:
         raise ValueError("The formal dependency map does not match the Lean audit")
-    labels = set(re.findall(r"\\label\{([^}]+)\}", (docs / "paper.tex").read_text()))
+    paper = docs / "paper.tex"
+    if not paper.is_file() and docs.parent.name == "anc":
+        paper = docs.parent.parent / "paper.tex"
+    labels = set(re.findall(r"\\label\{([^}]+)\}", paper.read_text()))
     entries = [line.split("\t") for line in routes]
     targets = {name + "Challenge." + row[1].split(".")[-1] for row in entries}
     if targets != set(config["theorem_names"]):

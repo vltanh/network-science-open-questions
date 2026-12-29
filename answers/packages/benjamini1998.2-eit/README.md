@@ -1,6 +1,6 @@
 # Exponential intersection tails above the bond percolation threshold
 
-[Manuscript](docs/paper.pdf) · [AMS source](docs/paper.tex) · [Formal scope](docs/alignment.md) · [Comparator](lean/palomar/StarGap/comparator.json) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.11101v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.11101v1) · [Manuscript](docs/paper.pdf) · [AMS source](docs/paper.tex) · [Formal scope](docs/alignment.md) · [Comparator](lean/palomar/StarGap/comparator.json) · [Credits](CREDITS.md)
 
 ## Question and answer
 
@@ -35,6 +35,8 @@ The [Lean proof](lean/StarGap/PathLaw.lean) establishes $p_c<p_{\mathrm{EIT}}$ o
 The [statement guide](docs/alignment.md) specifies the finite signed inequalities and the hypotheses of the cycle and block estimates. The high-dimensional asymptotics, transitive classification and passage from signed region estimates to the signed threshold have mathematical proofs in the manuscript. The classical bounds on the bond threshold are external inputs.
 
 ## Verification
+
+For the [Hexagon 2612.11101v1 source archive](https://hexagonmath.org/src/2612.11101v1), run `ln -s ../../paper.tex anc/docs/paper.tex` from the extracted root so that the included checker can read the manuscript labels. The package commands below use the repository layout.
 
 Use Python 3.11 or later and the [pinned Lean toolchain](lean/lean-toolchain). From this directory run
 

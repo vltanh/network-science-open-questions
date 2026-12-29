@@ -1,6 +1,6 @@
 # A pointwise threshold and total variation for the Steger–Wormald sampler
 
-[Paper](docs/paper.pdf) · [AMS source](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Joint results](../steger1999.5-dense/checks/Joint.lean) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.11281v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.11281v1) · [Paper](docs/paper.pdf) · [AMS source](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Joint results](../steger1999.5-dense/checks/Joint.lean) · [Credits](CREDITS.md)
 
 [Kim and Vu, §9](https://doi.org/10.1007/s00493-006-0037-7) ask how far one can extend pointwise uniformity beyond the cube root. The threshold for the Steger–Wormald sampler is $c_*\sqrt n$, with $0.95481750<c_*<0.95481752$. If one allows an exceptional set of vanishing uniform and output mass, uniform relative error tends to zero throughout $d=o(n^{2/3})$.
 

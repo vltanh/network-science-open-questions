@@ -1,6 +1,6 @@
 # A pointwise threshold and total variation for the Steger–Wormald sampler
 
-[Paper](docs/paper.pdf) · [AMS source](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Joint results](checks/Joint.lean) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.11281v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.11281v1) · [Paper](docs/paper.pdf) · [AMS source](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Joint results](checks/Joint.lean) · [Credits](CREDITS.md)
 
 [Steger and Wormald](https://doi.org/10.1017/S0963548399003867) predict that approximate uniformity fails above the square root. The answer depends on the error criterion. At even degrees $d\sim n^{3/5}$, for example, the largest absolute error over events after restarts tends to zero while the largest ratio to uniform probability grows as $\exp((2+o(1))n^{4/5})$.
 

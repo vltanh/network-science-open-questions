@@ -2,8 +2,10 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amssymb}
 \usepackage[expansion=false]{microtype}
-\usepackage[letterpaper,textwidth=6.15in,textheight=8.6in,headheight=14pt,headsep=17pt]{geometry}
+\usepackage[letterpaper,textwidth=6.15in,textheight=8.8in,headheight=14pt,headsep=17pt]{geometry}
 \usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Exponential intersection tails above the bond percolation threshold},
+  pdfauthor={The-Anh Vu-Le}}
 \setlength{\emergencystretch}{1em}
 \allowdisplaybreaks[2]
 \newtheorem{theorem}{Theorem}
@@ -45,7 +47,15 @@ holds precisely on trees.
 \end{abstract}
 \maketitle
 
-\section{The intersection threshold}
+\section{Introduction}
+
+\subsection{Durrett's question and the answer}
+Two independent paths from the origin can certify percolation if
+they rarely use the same edges. How close can
+this method get to the critical probability? In 1998 Benjamini, Pemantle and Peres
+\cite[Section~5, Question~2]{BPP} asked whether it reaches every
+supercritical parameter on $\Z^d$ for $d\ge3$. They attribute the
+question to Rick Durrett.
 
 Let $G$ be a connected infinite simple graph of bounded degree
 with root $o$. Write $I(P,Q)=|E(P)\cap E(Q)|$ for the number of
@@ -66,19 +76,11 @@ in one direction and summation for $p>\theta$ in the other.
 Write $\pc$ for the ordinary bond percolation threshold.
 Benjamini, Pemantle and Peres \cite[Proposition~1.2]{BPP} show
 that $\pc\le\pe$. Their Theorem~1.3 and the discussion preceding
-it give $\pe<1$ on $\Z^d$ for $d\ge3$. The issue is the best rate.
+it give $\pe<1$ on $\Z^d$ for $d\ge3$. Durrett's question is
+whether each $\theta\in(\pc,1)$ is admissible, or equivalently
+whether $\pe=\pc$. The answer is no for every $d\ge3$.
 
-\medskip
-\noindent\textbf{Question} \cite[Section~5, Question~2]{BPP},
-suggested by Rick Durrett.
-For $d\ge3$, does $\Z^d$ admit a path law with $\eit(\theta)$ for
-every $\theta\in(\pc,1)$?
-
-\smallskip
-\noindent\textbf{Answer.} No. A whole interval above $\pc$ is
-excluded. Its optimal length has order $d^{-3}$.
-
-\begin{theorem}\label{thm:lattice}
+\begin{theorem}[Lattice intersection gap]\label{thm:lattice}
 On the nearest-neighbor lattice $\Z^d$, $\pc<\pe<1$ for $d\ge3$.
 There are absolute constants $c,C>0$ such that for $D=2d$
 sufficiently large,
@@ -192,14 +194,7 @@ $\cE_p(a)\ge c\exp(Cn)$ for every $n\ge2$ and real $a$ of sum
 one on $\cP_n$.
 \end{theorem}
 
-The case with a cut vertex uses a different local perturbation.
-Expose the graph as a tree of blocks. Inside each cyclic block,
-isolate a cycle through the entrance vertex and change the mass
-of its configurations by parity. The change preserves the path
-inner products while decreasing the expected number of reachable
-vertices of the relevant types.
-
-\subsection{Prior work and the proofs}
+\subsection{Prior work}
 Cox and Durrett \cite{CD} used path intersections to bound the
 oriented percolation threshold. For unoriented paths a useful
 comparison is implicit in Kesten's proof of the high-dimensional
@@ -234,9 +229,21 @@ study transport in slightly supercritical percolation. A rate
 below one suffices there. Here we seek the optimal exponent for
 the original lattice edges.
 
+The project manuscript~\cite{PathDraft} obtains a strict lattice gap
+using the parity change in Section~\ref{sec:parity}. That comparison
+bounds individual entries of the matrix of path inner products.
+With signed weights the coefficient of an entry may be negative,
+so a one-sided bound on each entry does not suffice.
+
+\subsection{Proof strategy}
 The lower bound turns the usual second moment calculation around.
-We realize the same matrix of inner products by variables supported
-on a much rarer connection event. A change of density on pairs
+We construct variables of mean one with the prescribed inner products
+$p^{-I(P,Q)}$, all supported on a rare connection event. If this
+event has probability $\delta$, any linear combination with
+coefficients summing to one has second moment at least $1/\delta$.
+This is the source of the signed bound in Theorem~\ref{thm:signed}.
+
+A change of density on pairs
 and triples of ports at a vertex makes this possible. For a uniform
 perturbation the gain to first order requires a third port connected
 to the terminals, which a detour can supply. For a sharp estimate
@@ -255,6 +262,13 @@ apart in time. For nearby contacts, a single chord in a fixed path
 can spoil a pointwise estimate at second order. We charge the
 excess only where a chord occurs and bound the total charge on
 each piece.
+
+For Theorem~\ref{thm:transitive}, transitivity supplies bounded
+detours unless the graph has cut vertices. In that case we use the
+tree of blocks. Isolating a cycle through the entrance of a cyclic
+block and changing its configuration weights by parity preserves the
+path inner products but reduces the expected number of reachable
+vertices of the relevant types.
 
 \section{A local change preserving the path inner products}
 \label{sec:star}
@@ -1439,7 +1453,17 @@ moments $p^{-I(P,Q)}$. Applying Cauchy--Schwarz to the signed
 mixture as in Lemma~\ref{lem:transfer} proves
 Theorem~\ref{thm:transitive}.
 
-\section{Further questions}
+\section{Conclusion}
+
+On $\Z^d$ for $d\ge3$ there is an interval of supercritical
+parameters for which no path law has the requested intersection
+tail. Even a signed choice of weights on the stopped paths at
+each radius leaves a gap of order $d^{-3}$ in high dimensions.
+Among infinite connected vertex-transitive graphs of finite degree
+with $\pc<1$, the presence of a cycle is precisely what forces a
+strict gap.
+
+\subsection*{Further questions}
 
 The bounds leave open whether $D^3(\pe-\pc)$ has a limit, and
 whether signed coefficients can change it. An exact third-order
@@ -1460,8 +1484,8 @@ no role in paths to infinity. A classification in that setting
 would need to distinguish the cycles a path can traverse on its
 way to infinity.
 
-\subsection*{Formal scope}
-In the accompanying Lean sources in \texttt{anc/lean/},
+\subsection*{Lean formalization}
+In the Lean~4 library \texttt{StarGap},
 \texttt{StarGap.latticeGap} proves $\pc<\pe$ for $d\ge2$ given
 $0<\pc<1$. It uses Proposition~\ref{prop:square}, the finite-region
 definition of $\pc$ just after \eqref{eq:abelian}, and an infimum
@@ -1481,7 +1505,27 @@ a finite block and bridge law, the contact series bound given
 transition estimates, and the variation on an isolated cycle for
 finite laws. The high-dimensional estimates, the
 general detour argument and the classification on transitive
-graphs rely on the proofs in the text.
+graphs rely on the proofs in the text. The passage from the
+finite signed bounds to the threshold $\ps$ is a paper argument.
+
+The project repository contains a guide to the proofs.
+\begin{center}
+\small\href{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/benjamini1998.2-eit}{%
+  \texttt{https://github.com/vltanh/network-science-open-questions/}}\\
+\href{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/benjamini1998.2-eit}{%
+  \texttt{tree/main/answers/packages/benjamini1998.2-eit}}
+\end{center}
+The Hexagon source archive contains the library in \texttt{anc/lean/}.
+Run \mbox{\texttt{lake build}} there, then \mbox{\texttt{python3 -B checks/replay.py}}
+from \texttt{anc/} to audit the axioms and compare the statements in
+\texttt{palomar/StarGap/} with their proofs.
+
+\subsection*{AI use}
+Generative AI was used extensively for literature searches, the
+mathematical arguments, writing, Lean formalization and tests.
+Separate automated reviews examined the path comparisons and the
+principal Lean statements. Kernel checks apply to the formal proofs.
+No human verification is claimed.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -1558,6 +1602,11 @@ Welsh, eds.), Clarendon Press, Oxford, 1990, 219--240.
 I. Koz\'akov\'a, \emph{Critical percolation of free product of groups},
 Internat. J. Algebra Comput. \textbf{18} (2008), 683--704.
 \doi{10.1142/S0218196708004524}. \arx{math/0611668}.
+
+\bibitem{PathDraft}
+Network Science Open Questions,
+\href{https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/benjamini1998.2-eit/docs/paper.pdf}{\emph{An intersection gap above the bond percolation threshold}},
+project manuscript (2026).
 
 \bibitem{Lyons}
 R. Lyons, \emph{Random walks and percolation on trees},

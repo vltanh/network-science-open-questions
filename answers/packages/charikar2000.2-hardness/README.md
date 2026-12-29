@@ -1,6 +1,6 @@
 # Approximating directed density on disjoint vertex sets
 
-[AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/DisjointDensity/comparator.json) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.11080v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.11080v1) · [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/DisjointDensity/comparator.json) · [Credits](CREDITS.md)
 
 [Charikar's question](../../../questions/charikar2000.2.json) in [Section 6, page 94](https://doi.org/10.1007/3-540-44436-X_10) concerns the complexity of maximizing
 

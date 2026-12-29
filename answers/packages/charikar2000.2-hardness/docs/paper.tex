@@ -10,6 +10,7 @@
 \allowdisplaybreaks[2]
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{mainanswer}{Main theorem}
 \newcommand{\abs}[1]{\lvert#1\rvert}
 \newcommand{\comp}[1]{\overline{#1}}
 \newcommand{\opt}{d'}
@@ -48,7 +49,13 @@ rule with reciprocal thresholds for the two vertex sets.
 \end{abstract}
 \maketitle
 
-\section{The disjointness question}\label{sec:intro}
+\section{Introduction}\label{sec:intro}
+
+\subsection{Charikar's question and the answer}
+A vertex in a directed network may belong to both the source set
+and the destination set of a dense family of arcs. Charikar
+\cite[Section 6, p.~94]{C} asked in 2000 what happens to the
+complexity of finding the densest pair when the sets must be disjoint.
 
 Write $e_G(S,T)$ for the number of arcs from $S$ to $T$ in a finite
 directed graph without parallel arcs. For nonempty vertex sets define
@@ -61,26 +68,27 @@ An empty side has score zero by convention and an empty maximum
 is zero. A loop has no effect on $\opt$. A symmetric graph represents
 each undirected edge by a pair of opposite arcs.
 
-The geometric normalization, attributed to Kannan and Vinay by
-Charikar~\cite[Definition 2]{C}, treats a pair of sets as the sources
-and destinations of a family of arcs. With a separate copy of each
-vertex for each role, one can find $d(G)$ in polynomial time by
-linear programming~\cite{C} or flows~\cite{KS}. Both copies may be
-chosen. In the conclusion of his 2000 paper Charikar asks
-\cite[Section 6, p.~94]{C} for the complexity of computing
-$\opt(G)$, where at most one copy may be chosen. Ma et al.\
-\cite[Section 10]{Ma} ask about disjointness and more general
-bounds on $|S\cap T|$.
+For example, in the complete loopless symmetric graph of even order
+$N$, taking both sets equal to the vertex set gives score $N-1$.
+Under disjointness the score is $\sqrt{|S||T|}\le N/2$, with equality
+exactly for a bisection. Allowing some missing edges makes the choice
+of bisection significant. The complexity changes when the number of missing neighbors
+per vertex goes from two to three.
 
-\medskip
-\noindent\textbf{Answer to Charikar's question.}
-\emph{Deciding whether $\opt(G)\ge b$ for rational $b\ge0$ is
-NP-complete. This holds even on symmetric graphs whose complement
-is connected, bipartite and $k$-regular for any fixed $k\ge3$.
-The optimum is computable in polynomial time if the complement of
-a symmetric graph has maximum degree at most two.}
+\begin{mainanswer}[Disjoint directed density]
+Given a directed graph $G$ and a nonnegative rational $b$, deciding
+whether $\opt(G)\ge b$ is NP-complete. For each fixed $k\ge3$ this
+holds even for symmetric graphs obtained by deleting a connected
+$k$-regular bipartite graph from a complete graph. If the deleted
+graph has maximum degree at most two, the optimum is computable in
+polynomial time.
+\end{mainanswer}
 
-\medskip
+The reduction is Theorem~\ref{thm:fixedDegree}. The algorithm following
+it takes $O(N^3)$ operations. Thus computing $\opt(G)$ is NP-hard
+even for the case $k=3$.
+
+\subsection{Approximation and overlap}
 We use the convention that an $\alpha$-approximation to a maximum
 returns a feasible solution worth at least $\alpha$ times the
 optimum. There is a constant gap at fixed degree. Put
@@ -115,24 +123,51 @@ $|S\cap T|\ge\lfloor\theta N\rfloor$.
 $0.51\,\opt(G)$ or more on every directed graph, including graphs
 with nonnegative rational arc weights.}
 
-\medskip
-The block reductions in Section~\ref{sec:exact} identify
-every optimal pair. Encoding a bisection in missing edges makes the gap
-in the score small. A different reduction gives a constant gap.
-Suppose a multigraph has maximum cut fraction $\gamma$.
-Sections~\ref{sec:calibrate} and~\ref{sec:sparse} construct
-a simple regular graph on which the optimum, to arbitrarily small
-absolute error after scaling, is $\gamma+\off$. A balanced cut attains
-the lower bound, while the upper bound holds for \emph{all} disjoint
-pairs. A disjoint pair can omit vertices and need not be balanced.
-Small sets may have high internal density, and the geometric mean
-rewards unequal sizes for a fixed total size.
+\subsection{Prior work}
+Charikar~\cite[Definition 2]{C} attributes the geometric
+normalization to Kannan and Vinay. Charikar's linear program
+\cite{C} and the flow algorithm of Khuller and Saha~\cite{KS}
+compute $d(G)$ in polynomial time. They use separate copies of a
+vertex for the source and destination roles and may select both.
+Ma et al.~\cite[Section 10]{Ma} ask about restrictions on the
+overlap. In the related problem of Wang~\cite{Wang}, forbidding the
+selection of both copies gives the denominator $(|S|+|T|)/2$
+up to a constant factor. Charikar's geometric mean can be much
+smaller when the sets have unequal sizes.
 
-Section~\ref{sec:hardness} gives the hardness factors, distinguishing
-the published inputs from a sharper implication of recent Max Cut
-work. Section~\ref{sec:overlap} treats overlap. Section~\ref{sec:sdp}
-uses a distribution of relative thresholds to improve on the ratio
-$1/2$ attainable by separating the roles in an unrestricted optimum.
+The project manuscript~\cite{DD} gives a reduction on regular
+symmetric graphs, additive hardness and a $1/2$-approximation.
+The fixed bound on missing degrees requires control of the deleted
+graph itself. For multiplicative hardness a different issue arises.
+The score loss encoding a single crossing in the exact reduction
+is small compared with the optimum.
+
+\subsection{Proof strategy}
+On a graph of order $2M$ close to complete, the deficit from $M$
+charges for omitted vertices, unequal side sizes and missing arcs
+between the sides. In Section~\ref{sec:exact} the missing edges
+encode a bisection. Each row has at most one edge leaving its
+block. Splitting a row across the two sides costs at least two
+crossings inside the row. Rounding rows and blocks recovers a
+bisection of the input. At maximum missing degree two the deleted
+graph consists of
+paths and cycles, so it suffices to keep track of side sizes and
+endpoint labels.
+
+For a constant gap, let $\gamma$ be the maximum fraction of edges
+cut in a multigraph. Sections~\ref{sec:calibrate} and~\ref{sec:sparse}
+construct a simple regular graph whose optimum, after scaling, is
+arbitrarily close to $\gamma+\off$. A matching controls imbalance
+and a uniform weight penalizes omitted vertices. The resulting upper
+bound holds for every disjoint pair, and a bisection attains the
+lower bound. Section~\ref{sec:hardness} applies the cut gaps and
+Section~\ref{sec:overlap} accounts for vertices in both sets.
+
+The algorithm in Section~\ref{sec:sdp} rounds a semidefinite
+relaxation. When both roles of a vertex are eligible, their unit
+vectors are antipodal, so a hyperplane selects at most one role.
+A mixture of reciprocal thresholds for the roles gives the gain
+over $1/2$. Conditional expectations make the choices deterministic.
 
 \section{An exact reduction and uniform duplication}\label{sec:exact}
 
@@ -1728,8 +1763,15 @@ the rounded guess, which is at least the optimal arc weight. The
 comparison of final scores and all rational computations require
 only polynomial bit length.
 
-\section{Questions and proof scope}
+\section{Conclusion}
 
+Charikar's disjointness requirement changes the complexity of exact
+optimization. Even deleting a connected cubic bipartite graph from a
+complete graph suffices for NP-hardness. A separate reduction gives
+a constant approximation gap at fixed degree, while the rounding
+algorithm guarantees $0.51$ of the optimum on general directed graphs.
+
+\subsection*{Further questions}
 What is the best polynomial-time approximation ratio for
 $\opt(G)$? A natural question is whether one can
 exploit both negative terms in the signed inner product at once.
@@ -1747,18 +1789,40 @@ For overlap, the constant factor gap under a small cap and the
 additive obstruction at arbitrary fixed fractions leave open the
 dependence of the optimal ratio on that fraction.
 
-The accompanying Lean library proves the numbered statements.
-It includes the reductions from Simple Max Cut, the connected
-bipartite complement construction and the score
-and spectral bounds from dart data with local and global mixing
-hypotheses. The rounding estimates use real correlations satisfying
-\eqref{eq:correlation} and finite level sums. They include a
-rational certificate for the mixture and the inequalities for
-deterministic selection. The complexity deductions, dynamic program, cited hardness
-and expander inputs, construction of the semidefinite relaxation,
-Gaussian probability formula and numerical implementation are
-arguments in the text. The Lean proofs concern finite structures
-and inequalities, with no computational complexity model assumed.
+\subsection*{Lean formalization}
+The Lean~4 library \texttt{DisjointDensity} proves the numbered
+results. In particular, \texttt{fixedDegree} verifies the reduction
+from Simple Max Cut and the exact integer threshold test in
+Theorem~\ref{thm:fixedDegree}. The theorem \texttt{graphGap} gives
+the score and spectral bounds from the stated incidence and mixing
+hypotheses. The rounding proofs start from real correlations satisfying
+\eqref{eq:correlation} and finite level sums. They include a rational
+certificate for the threshold mixture and the inequalities used in
+deterministic selection.
+
+The complexity deductions, path and cycle algorithm, cited hardness
+and expander inputs, semidefinite relaxation, Gaussian probability
+formula and numerical implementation are arguments in the paper.
+The formalization has no model of computational complexity.
+
+The project repository contains a guide to the proofs.
+\begin{center}
+\small\href{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/charikar2000.2-hardness}{%
+  \texttt{https://github.com/vltanh/network-science-open-questions/}}\\
+\href{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/charikar2000.2-hardness}{%
+  \texttt{tree/main/answers/packages/charikar2000.2-hardness}}
+\end{center}
+The Hexagon source archive contains the library in \texttt{anc/lean/}.
+Run \mbox{\texttt{lake build}} there, then \mbox{\texttt{python3 -B checks/replay.py}}
+from \texttt{anc/} to audit the axioms and compare the statements in
+\texttt{palomar/DisjointDensity/} with their proofs.
+
+\subsection*{AI use}
+Generative AI was used extensively for literature searches, the
+reductions and rounding arguments, numerical certificates, writing,
+Lean proofs and tests. Separate automated reviews examined the
+reductions and the approximation analysis. The kernel checks cover
+the formal statements. No human verification is claimed.
 
 \begin{thebibliography}{99}
 
@@ -1777,6 +1841,10 @@ APPROX 2000, Lecture Notes in Comput. Sci. \textbf{1913}, Springer, 2000, 84--95
 \bibitem{GJS} M. R. Garey, D. S. Johnson and L. Stockmeyer,
 \href{https://doi.org/10.1016/0304-3975(76)90059-1}{Some simplified NP-complete graph problems},
 Theoret. Comput. Sci. \textbf{1} (1976), 237--267.
+
+\bibitem{DD} Network Science Open Questions,
+\href{https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/charikar2000.2-hardness/docs/paper.pdf}{The complexity of directed density with disjoint vertex sets},
+project manuscript (2026).
 
 \bibitem{GW} M. X. Goemans and D. P. Williamson,
 \href{https://doi.org/10.1145/227683.227684}{Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming},
