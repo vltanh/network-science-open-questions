@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Logic.Equiv.Fintype
@@ -382,6 +385,26 @@ def robust (G : Finset (V × V)) (d : ℕ) : Prop :=
     ∀ S : Finset V, S.card < d → ∀ f : V → Bool,
       (∀ e ∈ G, e.1 ∉ S → e.2 ∉ S → f e.1 = f e.2) →
       ∀ u, u ∉ S → ∀ v, v ∉ S → f u = f v
+
+/-- A legal unordered pair of unused points has a unique orientation
+from the smaller vertex to the larger. Point labels are local to a vertex. -/
+def choices {P : Type} (F : Finset (V × V)) (U : V → Finset P) :
+    Finset (Σ _ : V × V, P × P) :=
+  (eligible F).sigma fun e => U e.1 ×ˢ U e.2
+
+/-- Remove the selected points from their groups. -/
+def consume {P : Type} [DecidableEq P] (U : V → Finset P)
+    (a : Σ _ : V × V, P × P) (v : V) : Finset P :=
+  if a.1.1 = v then (U v).erase a.2.1
+  else if a.1.2 = v then (U v).erase a.2.2 else U v
+
+/-- Uniform selection of legal point pairs until the prescribed number of
+draws. Failure contributes zero through the sum over an empty choice set. -/
+def draw {P : Type} [DecidableEq P] (G : Finset (V × V)) :
+    ℕ → Finset (V × V) → (V → Finset P) → ℝ
+  | 0, F, U => if F = G ∧ ∀ v, U v = ∅ then 1 else 0
+  | t+1, F, U => ∑ a ∈ choices F U,
+      draw G t (insert a.1 F) (consume U a) / (choices F U).card
 
 end EdgeOrders
 -- END SHARED DEFINITIONS
@@ -795,5 +818,21 @@ theorem denseProfiles (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
 theorem connectedClique (n d : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : Even (n*d)) :
     ∃ G : Finset (Fin n × Fin n), simple G ∧ regular G d ∧ robust G d ∧
       ∃ D : Finset (Fin n), D.card = d ∧ cliqueOn G D := by sorry
+
+theorem targetDraw {P : Type} [DecidableEq P] (G S : Finset (V × V))
+    (hg : simple G) (hs : S ⊆ G) (U : V → Finset P)
+    (hu : ∀ v, (U v).card = degree S v) :
+    draw G S.card (G \ S) U = finish G S := by sorry
+
+theorem oneRun (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    draw G (Fintype.card V * d / 2) ∅ (fun _ => (univ : Finset (Fin d))) = finish G G := by sorry
+
+theorem restartBound {W : Type} [Fintype W] (p q : W → ℝ) (c : ℝ)
+    (hc : 0 < c) (hq : mass q univ = 1) (hp : mass p univ ≤ 1)
+    (hn : ∀ x, 0 ≤ q x) (h : ∀ x, c*q x ≤ p x) :
+    c ≤ mass p univ ∧ ∀ B : Finset W, |mass p B / mass p univ - mass q B| ≤ 1-c := by sorry
+
+theorem retryLaw (a s : ℝ) (hs : 0 < s) (hu : s ≤ 1) :
+    HasSum (fun k : ℕ => (1-s)^k * a) (a/s) := by sorry
 
 end EdgeOrdersChallenge
