@@ -324,4 +324,12 @@ theorem iidLowerTail (V : Type) [Fintype V] [Nonempty V] (T : ℕ) (hT : 0 < T)
         Fintype.card V * (1 - Real.exp (-(T : ℝ) / Fintype.card V)) - x) ≤
       Real.exp (-(x^2) / (2*T)) := by sorry
 
+theorem rareStart (n : ℕ) (hn : 1 < n) (δ : ℝ) (hδ : 0 < δ) [NeZero n] :
+    ∃ (ν π : Fin n → ℝ) (P : Fin n → Fin n → ℝ),
+      Law ν ∧ Law π ∧ (∀ x, 0 < π x) ∧ (∀ x, Law (P x)) ∧
+      (∀ x y, π x * P x y = π y * P y x) ∧
+      1 - δ ≤ prob (wordMass ν P (fun _ => False) n) (fun ω =>
+        (1 + 1/4) * n * (1 - Real.exp (-1)) <
+          (discovered (coord (Fin n) n) n ω : ℝ)) := by sorry
+
 end RangeTailChallenge
