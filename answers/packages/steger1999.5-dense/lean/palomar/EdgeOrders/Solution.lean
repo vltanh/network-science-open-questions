@@ -5,6 +5,7 @@ public import EdgeOrders.Centered
 public import EdgeOrders.Extremal
 public import EdgeOrders.Sampler
 public import EdgeOrders.Contact
+public import EdgeOrders.Model
 
 public section
 open Finset
@@ -167,5 +168,27 @@ theorem interactionCost (G S T : Finset (V × V)) (hg : simple G) (hs : S ⊆ G)
 theorem chargeBudget (G S : Finset (V × V)) (d : ℕ) (hr : regular G d) (hs : S ⊆ G) :
     (∑ e ∈ G \ S, ways S e) ≤ blocked G S ∧ ∀ e, ways S e ≤ (d : ℝ)^2 := by
   exact EdgeOrders.chargeBudget G S d hr hs
+
+theorem terminalAverage {E : Type} [DecidableEq E] (G : Finset E) (m q : ℕ) (hq : q ≤ m)
+    (w : Finset E → ℝ) (W : (Fin m ≃ ↥G) → ℝ) (he : exterior q W) :
+    (q.factorial : ℝ) * (∑ π, W π * ∏ t ∈ Ioc 0 q, w (residualSet π t)) =
+      ∑ π, W π * orderSum (fun S _ => w S) (residualSet π q) := by
+  exact EdgeOrders.terminalAverage G m q hq w W he
+
+theorem orderRanks {E : Type} [DecidableEq E] (G : Finset E) (m : ℕ)
+    (hm : G.card = m) (w : Finset E → ℝ) :
+    orderSum (fun S _ => w S) G =
+      ∑ π : Fin m ≃ ↥G, ∏ t ∈ Ioc 0 m, w (residualSet π t) := by
+  exact EdgeOrders.orderRanks G m hm w
+
+theorem likelihoodOrders (G : Finset (V × V)) (m : ℕ) (hg : simple G) (hm : G.card = m) :
+    likelihood G G =
+      ∑ π : Fin m ≃ ↥G, Real.exp (∑ t ∈ Ioc 0 m,
+        -Real.log (1 - siteDeficit G ((ranks m t).map π.toEmbedding) / pairCount t)) := by
+  exact EdgeOrders.likelihoodOrders G m hg hm
+
+theorem graphModel (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
+    controlled (2*d*(d+1)) (siteH G) (siteDeficit G) (siteCharge G) := by
+  exact EdgeOrders.graphModel G d hg hr
 
 end EdgeOrdersChallenge

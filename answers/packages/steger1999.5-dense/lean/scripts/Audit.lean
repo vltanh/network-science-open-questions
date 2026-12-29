@@ -12,7 +12,9 @@ import all EdgeOrders.Defs
 import all EdgeOrders.Enumeration
 import all EdgeOrders.Extremal
 import all EdgeOrders.Graph
+import all EdgeOrders.Model
 import all EdgeOrders.Neighborhood
+import all EdgeOrders.RankPaths
 import all EdgeOrders.Sampler
 import all EdgeOrders.Solution
 import all EdgeOrders.Swaps
@@ -52,7 +54,11 @@ meta def paperResults : List (String × Name) :=
    ("§3, endpoint representation", ``EdgeOrders.contactCount),
    ("§3, live interaction", ``EdgeOrders.interactionStar),
    ("§3, moving prescribed ranks", ``EdgeOrders.interactionCost),
-   ("§3, cheap blockers", ``EdgeOrders.chargeBudget)]
+   ("§3, cheap blockers", ``EdgeOrders.chargeBudget),
+   ("§7, conditioning outside a terminal set", ``EdgeOrders.terminalAverage),
+   ("§2, deletion order", ``EdgeOrders.orderRanks),
+   ("§2, logarithmic likelihood", ``EdgeOrders.likelihoodOrders),
+   ("§3, graph model", ``EdgeOrders.graphModel)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -81,7 +87,11 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.contactCount,
    ``EdgeOrdersChallenge.interactionStar,
    ``EdgeOrdersChallenge.interactionCost,
-   ``EdgeOrdersChallenge.chargeBudget]
+   ``EdgeOrdersChallenge.chargeBudget,
+   ``EdgeOrdersChallenge.terminalAverage,
+   ``EdgeOrdersChallenge.orderRanks,
+   ``EdgeOrdersChallenge.likelihoodOrders,
+   ``EdgeOrdersChallenge.graphModel]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
