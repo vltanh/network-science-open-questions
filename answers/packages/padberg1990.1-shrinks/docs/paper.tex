@@ -1,0 +1,671 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb,microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{result}{Main theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PR}{\textsc{Min\_Cut}}
+\newcommand{\testa}{\textsc{Test1}}
+\newcommand{\testb}{\textsc{Test2}}
+\newcommand{\one}{\mathbf 1}
+\title[Flow counts in minimum cut computations]{Flow counts and running time for the\\Padberg--Rinaldi minimum cut algorithm}
+\subjclass[2020]{Primary 05C85, Secondary 05C80, 68Q87, 90C35}
+\keywords{minimum cut, contraction, maximum flow, average-case analysis}
+\date{}
+\begin{document}
+\begin{abstract}
+In the first random graph experiment of Padberg and Rinaldi,
+with independent continuous draws and fixed positive edge density,
+an implementation of their minimum cut algorithm takes
+$O(n^2\log n)$ expected time. With high probability the number
+of flow calls is one of two consecutive integers given by a
+factorial average. The comparison with a cubic expected time for
+the Gomory--Hu algorithm uses the same flow routine. The proof
+certifies many failed edge tests at once and controls contractions
+forced by triangle tests halfway through the computation.
+\end{abstract}
+\maketitle
+\raggedbottom
+
+\section{Model and result}
+Write $p=1-\beta$ for a fixed number in $(0,1]$. On the vertices
+$1,\ldots,n$ give consecutive pairs independent uniform capacities
+in $[0,1]$. Independently on all other pairs use the law
+\[
+ X=B U,\qquad B\sim{\rm Bernoulli}(p),\quad U\sim{\rm Uniform}[0,1],
+ \qquad B\ \text{independent of } U .
+\]
+Zero denotes absence. This is the first scenario in
+\cite[Section~5]{pr} with independent draws in place of pseudorandom
+numbers and capacities divided by $100$. The endpoint $p=1$
+gives a complete graph.
+
+The algorithm \PR\ of \cite[Section~4]{pr} tries local contractions
+and calls a flow algorithm only if the tests fail. Padberg and
+Rinaldi asked \cite[p.~35]{pr} for a smaller expected bound than
+for the Gomory--Hu procedure. An implementation must specify the
+order of the trials, how failures are detected, and which terminals
+are chosen. Here the trials are exact, with the precedence of
+\testa\ over \testb\ in the displayed algorithm of Section~4.
+A certificate can reject many trials by a single comparison
+of stored bounds. The optional percentage cutoff and initial
+flow call in the experimental code are outside this model.
+
+Put $\mu=p/2$, $\sigma^2=p/3-\mu^2$, $\rho=1-2p/3$,
+$T=2\sqrt{2\sigma^2 n\log n}$ and
+\begin{equation}\label{eq:index}
+ F_h=p\,\E\frac1{(J_h+2)!},\quad J_h\sim{\rm Bin}(h,p),
+ \qquad s=\min\{h\ge1:n F_h\le T/\sqrt\rho\}.
+\end{equation}
+
+\begin{result}
+On a unit-cost real RAM, the implementation below takes
+$O_p(n^2\log n)$ time in expectation and with probability
+$1-O(n^{-10})$, where the subscript indicates dependence of the
+constant on $p$. Its number $N$ of maximum flow calls satisfies
+\[
+ \Pr(N\in\{s-1,s\})=1-O(n^{-\delta}),\qquad
+ s-1-o(1)\le \E N\le s+o(1)
+\]
+for some $\delta=\delta(p)>0$. The Gomory--Hu splitting procedure
+with the same fresh flow routine has expected time $\Theta(n^3)$.
+\end{result}
+
+For $0<p<1$, put $a=-\log(1-p)$, $b=p/(1-p)$, $\ell=\log n$. Then
+\begin{equation}\label{eq:index2}
+ s=\frac{\ell}{2a}+\frac{2}{a}\sqrt{\frac{b\ell}{2a}}
+       -\frac{7}{4a}\log\ell+O(1).
+\end{equation}
+At $p=1$ one has $s\sim\ell/(2\log\ell)$.
+The theorem concerns particular implementations. Even on these
+graphs, a loop that individually visits all failed triangle trials
+can be expensive. The comparison gives no lower bound for
+constructing a cut tree by other algorithms.
+
+Ono, Nagamochi and Ibaraki \cite{oni} compare contraction
+algorithms experimentally. Chekuri et al.\ \cite[Section~3]{cg}
+implement the Padberg--Rinaldi tests in passes. Henzinger et al.\
+\cite{vie} use local reductions in combination with label propagation.
+Here the object of study is the sequence of decisions in \PR\
+itself. Its behavior depends on how much capacity the local paths
+fail to transmit.
+
+\section{Exact tests}
+In a quotient graph write $c_{ij}$ for the sum of capacities
+between two disjoint blocks, $d_i$ for the star capacity at block $i$,
+and $q$ for the best cut value seen. Initially $q$ is the least star
+capacity. After a contraction update the star at the new node and
+record its cut if it improves $q$. Only positive edges are tested.
+
+\begin{lemma}\label{lem:witness}
+For $a=d_i/2$, $b=d_j/2$, $c=c_{ij}$ and nonnegative capacities
+$x=c_{ik}$, $y=c_{jk}$, the singleton test with witness $k$ is
+equivalent to
+\[
+ a\le c\quad\text{or}\quad b\le c\quad\text{or}\quad
+ (a-x\le c\ \text{and}\ b-y\le c).
+\]
+The empty test uses just the first two alternatives.
+\end{lemma}
+\begin{proof}
+Corollary~2.2 of \cite{pr} asks for
+$(a\le c+x\ \text{or}\ b\le c)$ and
+$(a\le c\ \text{or}\ b\le c+y)$.
+Separate out the cases $a\le c$ and $b\le c$.
+\end{proof}
+
+This is \testa. In \testb, write $x_v,y_v$ for the capacities
+from the respective endpoints to the other nodes $v\in S$.
+The edge passes if
+\[
+ P=c+\sum_{v\in S}\min(x_v,y_v)\ge q.
+\]
+If both searches fail, choose terminals, compute their maximum
+flow and record its minimum cut if better, then contract the
+terminals. These operations preserve the optimum or record it.
+Indeed the empty and singleton tests permit moving one endpoint
+across a separating cut without increasing its capacity, unless
+the cut is an endpoint star already considered. The bound $P$
+is realized by the direct edge and paths of length two. A flow
+step settles the best separating cut exactly.
+
+\begin{lemma}\label{lem:shortfall}
+For $d=c+\sum_S x_v$, one has $P=d-\sum_S(x_v-y_v)_+$.
+\end{lemma}
+\begin{proof}
+Subtract each minimum from $x_v$.
+\end{proof}
+
+\begin{lemma}\label{lem:reject}
+If $A\subseteq S$, $x_v-y_v\ge t$ on $A$ and $d-q<|A|t$,
+then $P<q$.
+\end{lemma}
+\begin{proof}
+The loss in Lemma~\ref{lem:shortfall} is at least $|A|t$.
+\end{proof}
+
+\begin{lemma}\label{lem:accept}
+Suppose $x_v\le1$, $y_v\ge0$ and $y_v\ge1$ off a set $B$.
+If $d\ge q+|B|$, then $P\ge q$.
+\end{lemma}
+\begin{proof}
+In Lemma~\ref{lem:shortfall} only $B$ can contribute and
+each contribution is at most one.
+\end{proof}
+
+\begin{lemma}\label{lem:dominated}
+If $y_v\ge x_v$ throughout $S$, then $P=d$.
+\end{lemma}
+\begin{proof}
+All minima equal $x_v$.
+\end{proof}
+
+\begin{theorem}\label{thm:screen}
+Let $S,H$ be disjoint and consider rows on $S\cup H$,
+with $x_v\le1$ and $y_v\ge0$ for $v\in H$.
+If $A\subseteq S\cup H$ satisfies
+\[
+ \sum_{v\in A}(x_v-y_v)>c+\sum_{S\cup H}x_v-q+|H|,
+\]
+then the path test fails after combining the columns of $H$.
+\end{theorem}
+\begin{proof}
+The left side is at most $|H|+\sum_S(x_v-y_v)_+$.
+By Lemma~\ref{lem:shortfall} on $S$, adding the contribution
+$\min(\sum_H x_v,\sum_H y_v)\le\sum_H x_v$ still gives a
+strict upper bound below $q$.
+\end{proof}
+
+\section{A distinguished block}
+
+Call the block containing vertex 1 the hub $H$ and put $h=|H|$.
+Until the middle stage all other vertices will be singletons.
+Here are deterministic facts for the stages where other blocks
+can form. For an original vertex $i$ outside $H$ use $d_i$ for
+its original degree in capacity and $h_i=c_{iH}$. For a block $B$
+outside $H$, let $e_B$ be the total weight internal to $B$.
+Define
+\[
+ D_B=d_B/2-c_{BH}=\sum_{i\in B}(d_i/2-h_i)-e_B.
+\]
+A nonpositive gap $D_B$ gives a direct contraction with $H$
+whenever $c_{BH}>0$.
+
+\begin{lemma}\label{lem:small}
+Let $g>0$ and suppose $d_i/2-h_i\le gR$ for $i\in B$,
+and $e_B\ge g|B|^2$ if $|B|\ge R$. Then $D_B>0$
+implies $|B|<R$.
+\end{lemma}
+\begin{proof}
+For $|B|\ge R$ the gap is at most $g|B|(R-|B|)$.
+\end{proof}
+
+\begin{lemma}\label{lem:merge}
+If $B,C$ are disjoint and $D_B,D_C\le c_{BC}$, then
+$D_{B\cup C}\le\min(D_B,D_C)$.
+\end{lemma}
+\begin{proof}
+The new gap is $D_B+D_C-c_{BC}$.
+\end{proof}
+
+\begin{lemma}\label{lem:permanent}
+While $B$ is unchanged, $D_B\le c$ persists for fixed $c$
+under increases of the $h_i$.
+\end{lemma}
+\begin{proof}
+Only the subtracted sum changes, and it increases weakly.
+\end{proof}
+
+\begin{lemma}\label{lem:outside}
+With the notation of the singleton test, if $c+x<a$, $c+y<b$
+then this witness fails. Any witness of nonnegative weights $z,w$
+passes precisely if $a-z\le c$ and $b-w\le c$.
+\end{lemma}
+\begin{proof}
+Both direct alternatives in Lemma~\ref{lem:witness} fail.
+\end{proof}
+
+\section{Implementation and typical inputs}
+
+Use a symmetric matrix, star totals and lists of original members.
+Each contraction, including any copy of the best cut, takes $O(n)$
+time. The implementation checks deterministic certificates on the
+observed input. The probability estimates justify the cost analysis. Whenever a specified check fails, continue by
+the full loops of \cite[Section~4]{pr}. The flow routine below has
+a cubic fallback, so the total worst bound is $O(n^4)$.
+For small $n$ for which the stage boundaries are out of order use
+the full loops throughout.
+
+\begin{enumerate}
+\item While the hub is small, rule out singleton pairs by a
+certificate computed at setup. Try all hub edges and prefer
+contractions that remove deficiencies.
+\item Once every outside column is dominated, absorb vertices
+in label order while the half-star checks permit it.
+\item Near the midpoint give direct contractions priority.
+Maintain a list of edges between outside blocks that qualify
+with the hub as witness. If the list is empty and direct tests
+fail, take a hub edge by \testb.
+\end{enumerate}
+Throughout this section a typical event has failure probability
+$O(n^{-12})$. Constants may depend on $p$. Stage boundaries
+involving $\log n$ can use the binary length times $\log 2$
+in its place, with integral rounding. They require only fixed
+constants and integer comparisons. The index $s$ in \eqref{eq:index}
+is used for analysis alone.
+
+\subsection*{Uniform estimates}
+With $M=\sqrt{n\log n}$, all degrees satisfy
+$|d_i-\mu n|\le C_0 M$ typically, by Hoeffding's inequality.
+Also every cut with smaller side $k\in[2,n/2]$ has capacity
+at least $3\mu k(n-k)/4$. Indeed the mandatory path can only
+increase the individual expectations, and the failure probabilities
+are bounded by $\exp(-c k(n-k))$ before summing over
+$\binom nk$ choices. Thus all such cuts exceed every original star,
+and $q=\min_i d_i$ throughout. Check constancy of $q$ after each update. On any change,
+continue with the full loops. The same concentration argument gives constants
+$g,\eta>0$ such that
+\begin{itemize}
+\item $e_B\ge g |B|^2$ for every $|B|\ge C_1\log n$, using
+$\exp(-c|B|^2)$ before the union bound,
+\item each pair has at least $2\eta n$ common neighbours with
+both weights at least $1/2$, since each indicator has mean at
+least $p^2/4$ and these indicators are independent for a fixed pair.
+\end{itemize}
+In particular every vertex has at least $2\eta n$ incident edges
+of weight at least $1/2$.
+
+Typically fewer than $\eta n/2$ vertices have $d_i<q+\sqrt n$.
+Here are details that avoid independence assumptions on the degrees.
+For any fixed large $K$, take $\lfloor n^{1/4}\rfloor$ vertices.
+Their degrees to the complement are independent and each has a
+probability bounded below of falling below $\mu n-(K+2)\sqrt n$,
+by the central limit theorem with at most two path exceptions.
+The internal contribution is at most $n^{1/4}$, giving
+$q\le\mu n-(K+1)\sqrt n$ except with exponentially small probability
+in $n^{1/4}$. For a fixed set of $\lceil\eta n/2\rceil$ vertices,
+the degree sum is a sum of independent edge terms bounded by two.
+Its probability of falling below $|S|(\mu n-K\sqrt n)$, writing
+$S$ for that set, is at most $\exp(-c_\eta K^2 n)$ for large $n$.
+Choose $K$ to cover the $2^n$ possible sets.
+
+\subsection*{Early contractions}
+Fix $L=\lceil C_2\log n\rceil$ and $m=3L$. Until $h=m$ always
+use the hub as a terminal of a flow call and choose the other
+terminal among the singletons, for instance the least index.
+First certify failure of \testa\ by checking that every star
+exceeds $4h$, since edge weights are at most $h$.
+This holds typically for the whole early stage.
+
+For \testb, partition the original columns once into
+$k=\lceil C_3\log n\rceil$ groups of nearly equal sizes.
+For each pair $i,j$ compute group sums of $c_{iv}-c_{jv}$,
+omitting the groups containing $i$ or $j$. Let $A$ be the union
+of groups with positive sums among these. Check once that
+\begin{equation}\label{eq:group}
+ \sum_{v\in A}(c_{iv}-c_{jv})>d_i-q+m .
+\end{equation}
+The row sums by group cost $O(n^2)$ to form and the checks cost
+$O(n^2\log n)$. By Theorem~\ref{thm:screen}, every surviving
+singleton pair fails throughout the stage, whatever the hub.
+The check in \eqref{eq:group} uses the initial $q$ and is
+discarded if $q$ changes.
+
+To see why the check succeeds, omit also the groups containing
+path neighbours of $i,j$ in the estimate. Only boundedly many
+groups are lost. The remaining sums for this pair are independent.
+Each exceeds $c_p\sqrt{n/k}$ with probability at least a fixed
+positive constant by the central limit theorem, since the variance
+per difference is $2\sigma^2>0$. Except with probability
+$\exp(-c'_p k)$, a positive fraction do so. Thus the left side
+is at least $c''_p\sqrt{nk}$. Taking $C_3$ large gives the
+inequality for every pair with typical probability.
+
+All remaining \testb\ trials involve the hub and can be evaluated
+explicitly in $O(n^2)$ per step. Until $h=L$ use any passing
+edge, if one exists. For $h\ge L$ call a remaining singleton
+$i$ deficient if $c_{iH}<1$. At $h=L$ typically fewer than $L$
+singletons are deficient, uniformly in the choice of hub.
+For fixed disjoint sets $H,D$ of size $L$, deficiency throughout
+$D$ would give total weight less than $L$ across $L^2$ pairs,
+an event of probability at most $\exp(-c_p L^2)$. Choose
+$C_2$ large enough for the union bound over at most $n^{2L}$
+choices. Increase it, if necessary, so that $s+2<L$ for large $n$,
+which follows from the geometric decay proved below.
+
+While there is a deficient $i$, prefer a passing hub edge to a
+singleton $j\ne i$ with $c_{ij}\ge1/2$. Such an edge exists on
+the typical event. Among the heavy neighbours of $i$ there is a
+nondeficient $j$ outside the hub with $d_j\ge q+\sqrt n$.
+Lemma~\ref{lem:accept} applies with the deficient set, whose size
+never increases. Selecting the same $i$ until it ceases to be
+deficient requires at most two such contractions.
+This preference costs at most a scan of the trial results.
+If it is unavailable use the full loops. With no deficiency,
+every hub edge passes by Lemma~\ref{lem:dominated} and any
+singleton can be chosen. Check that all deficiencies have gone at
+$h=m$. The early stage takes $O(n^2\log n)$ apart from flow calls.
+
+\subsection*{Growth to the midpoint}
+Take the least remaining index at each step until
+$h=h_0=\lfloor n/2-C_4 M\rfloor$. To certify failure of \testa,
+check that for each singleton $i$,
+\[
+ d_i/2>\max(2,c_{iH}+1),\qquad d_H/2>h .
+\]
+For a pair of singletons no witness can suffice. On a hub edge
+the singleton condition excludes a singleton witness unless a
+direct test succeeds, which the displayed checks preclude.
+The preferred \testb\ edge still passes by domination.
+Each step including all checks costs $O(n)$.
+
+At $h=h_0$ the hub obtained by these choices differs from
+$\{1,\ldots,h_0\}$ in at most $2m$ positions. For each original
+vertex outside this prefix, its weight to the prefix is
+$\mu h_0+O(M)$ typically and simultaneously, by Hoeffding's
+inequality. Remaining vertices are outside the prefix. For vertices
+removed earlier one can use the same estimate at every shorter
+prefix, uniformly over vertices and prefix lengths, omitting
+the vertex itself. The actual hub at each such step differs from
+the prefix in at most $2m$ positions. Consequently the checks
+hold for sufficiently large $C_4$, using the cut bound for $d_H$.
+At $h_0$ all remaining vertices satisfy, for fixed $\alpha,C_5>0$,
+\begin{equation}\label{eq:middle}
+ h_i\ge\alpha n,\qquad d_i/2-h_i\le C_5 M .
+\end{equation}
+These inequalities persist under arbitrary further growth.
+
+\subsection*{Forced mergers}
+Prefer a direct \testa\ contraction with $H$, first checking the
+outside endpoint. Scan all hub edges in linear time. By
+Lemma~\ref{lem:small} and \eqref{eq:middle}, every outside block
+of positive gap has size below $R=C_6 M$ for $gC_6>C_5$ and
+large $n$. In the absence of a direct contraction, every outside
+block has positive gap. In particular a merger of two such blocks
+creates a block of size less than $2R$. If it has nonpositive
+gap it can immediately be taken into the hub.
+
+Here are explicit checks when the scan fails. Check that all
+remaining $h_i\ge\alpha n$, all outside sizes are below $R$,
+and $d_H/2>2nR$. The last check holds typically since if
+$r$ original vertices remain outside, positive gap at $B$
+requires $r|B|\ge c(B,V\setminus(H\cup B))>c_{BH}\ge
+\alpha n|B|$. Hence $r>\alpha n$ and $d_H\ge r\alpha n$.
+Use $2R<\alpha n/2$. A hub edge cannot pass with any witness,
+by the half-star bound at $H$ and failure of direct contractions.
+For an outside edge $BC$ the combined weight from $B$ to $C$
+and any other outside block is at most $2R|B|<d_B/2$.
+The corresponding inequality holds at $C$. Thus, by
+Lemma~\ref{lem:outside}, the only possible successful witness is
+$H$, and it works exactly when
+\[
+ D_B\le c_{BC},\qquad D_C\le c_{BC}.
+\]
+Merge any such positive edge. The new gap satisfies
+Lemma~\ref{lem:merge}. If none exists, take a hub edge in
+\testb. Every such edge $HB$ passes, since for each other $C$
+we have $c_{HC}\ge\alpha n|C|\ge c_{BC}$, and $d_B\ge q$.
+
+For each outside block $B$ store the positive edges yet to meet
+its inequality, ordered by weight. At each step inspect the
+largest and remove and mark edges from this list as long as
+they qualify. While both ends survive the weight is fixed and
+a mark persists by Lemma~\ref{lem:permanent}. Maintain a list of
+edges marked at both ends. When a block disappears delete all
+its incident records and when a new block appears insert its
+records in the respective lists. Each block is created once and
+there are fewer than $2n$ block identities over the run.
+Each ordered pair of identities causes at most one insertion,
+one marking and one deletion. Balanced search trees and handles
+for the list of doubly marked edges give total cost
+$O(n^2\log n)$ including the linear scans each step.
+The procedure retains $O(n^2)$ words.
+
+\section{The flow routine and the comparison}
+Use a fresh explicit flow on the current graph at each call.
+For terminals $s',t'$ send the direct capacity. Orient the
+terminals with the lower star first. Write $a_i,b_i$ for
+their respective capacities to the internal nodes. Transport
+the supplies $a_i$ into spaces of sizes $b_i$ by matching the
+first nonempty supply and space until all supplies are assigned.
+The transport matrix $f$ has at most twice the number of internal
+nodes in nonzero entries, since each assignment exhausts a supply
+or a space. A diagonal assignment needs no internal edge.
+For each off-diagonal assignment split it equally among all
+internal common neighbours with both edge weights at least $1/2$,
+using the corresponding two-edge routes. If any required set
+is empty or any capacity is exceeded, use the FIFO algorithm
+of Goldberg and Tarjan \cite[Theorem~4.5]{gt}. Otherwise
+the lower star is saturated and gives a minimum terminal cut.
+
+\begin{lemma}\label{lem:routes}
+Write $r_{ijk}$ for volume assigned from $i$ to $j$ through $k$.
+Suppose $m'>0$, $m'r_{ijk}\le f_{ij}$, and
+$\sum_j(f_{ij}+f_{ji})\le D$ for each $i$. Then for every $u,v$,
+\[
+ \sum_j(r_{ujv}+r_{juv}+r_{vju}+r_{jvu})\le 2D/m'.
+\]
+\end{lemma}
+\begin{proof}
+Multiply by $m'$ and sum the row and column bounds at $u,v$.
+\end{proof}
+
+The sum bounds the load in both directions together on $uv$.
+During early calls there are at least $\eta n$ available
+intermediaries for every distinct pair of internal vertices,
+since only $O(\log n)$ original vertices are in the terminals.
+Take $m'=\eta n$, $D=h+1$. The bound is below $1/2$ for
+large $n$. Fresh matrix initialization, routing by scanning the
+internal nodes per nonzero assignment, and checking feasibility
+take $O(n^2)$ operations per call. There are at most $m$ such
+calls on typical inputs and no subsequent calls.
+
+In the splitting procedure of Gomory and Hu \cite[pp.~555--556]{gh},
+choose a nonsingleton bag, remove its incident tree edges,
+condense each outside component into one vertex, and separate
+two members of the bag. Every minimum terminal cut in the
+original network isolates one of the terminals on typical
+inputs, by the strict lower bound for all other cuts. Inductively
+the tree before each split has one nonsingleton bag with
+singleton leaves, starting with no leaves. Condensation therefore
+leaves the original network intact. The split detaches one
+singleton and all earlier leaves stay on the other side.
+This proves the induction up to the final split.
+The same quadratic flow routine works at every call with $D=2$.
+Thus the cost is $\Theta(n^3)$, including forming the explicit
+networks and flows and updating the tree.
+The lower bound here already follows from fresh flow initialization.
+
+\section{Locating the flow calls}
+
+\begin{lemma}\label{lem:window}
+If $F\subseteq\{0,\ldots,m-1\}$ contains all nonnegative
+integers below $l$ and none at least $u$, then
+$l\le|F|\le u$ for nonnegative integers $l,u$.
+\end{lemma}
+\begin{proof}
+Take cardinalities of the interval inclusions.
+\end{proof}
+
+\begin{lemma}\label{lem:average}
+For nonnegative weights $p_i$ on a finite set, $0\le x_i\le W$,
+and $a\le x_i\le b$ on $G$, put $p(S)=\sum_{i\in S}p_i$.
+Then
+\[
+ a p(G)\le\sum_i p_i x_i\le b p(G)+W p(G^c).
+\]
+\end{lemma}
+\begin{proof}
+Split the sum over $G$ and its complement.
+\end{proof}
+
+The same estimate holds for expectations by splitting the
+integral. Applied with $W=O(n^4)$ and the typical event of
+Section~4 it proves the asserted time bounds.
+
+\begin{lemma}\label{lem:decay}
+For integers $j_i\ge0$, $w_i\ge0$ and $p\ge0$,
+\[
+ \sum_i w_i\left(\frac{1-p}{(j_i+2)!}+\frac{p}{(j_i+3)!}\right)
+ \le(1-2p/3)\sum_i\frac{w_i}{(j_i+2)!}.
+\]
+\end{lemma}
+\begin{proof}
+Use $j_i+3\ge3$ term by term.
+\end{proof}
+
+For independent copies of $X$ put $Y_h=(X_0-X_1-\cdots-X_h)_+$.
+Condition on $B_0=1$ and $j$ active summands among the last $h$.
+For $X_0=x$, integrating the positive part over the simplex of
+their values gives $x^{j+1}/(j+1)!$.
+Integrating over $x$ gives $\E Y_h=F_h$. Adding a Bernoulli
+trial and applying Lemma~\ref{lem:decay} gives $F_{h+1}\le\rho F_h$.
+In particular $s=O(\log n)$.
+
+\begin{theorem}\label{thm:two}
+At indices $0\le t<m$, call a flow exactly when every candidate
+has path bound $P<q$. Write $d$ for the first star of a candidate
+and $\Delta$ for its sum of positive row differences.
+Let $1\le s\le m$.
+Suppose that for $t<s-1$ every candidate satisfies
+$d\le q+U$ and $\Delta>U$. Suppose that at each $t\ge s$
+some candidate satisfies $d\ge q+L'$ and $\Delta\le L'$.
+Then the total number of calls is $s-1$ or $s$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:shortfall} gives strict rejection at $t<s-1$
+and a pass at $t\ge s$. Apply Lemma~\ref{lem:window} with
+$l=s-1$ and $u=s$.
+\end{proof}
+
+Take $m$ as in Section~4 and $t=h-1$, including the
+automatic pass at $h=m$. Candidates are the singleton
+neighbours of $H$, taking the singleton as first endpoint.
+For fixed $H,i\notin H$ the loss
+\[
+ \Delta_{Hi}=\sum_{v\notin H\cup\{i\}}(c_{iv}-c_{Hv})_+
+\]
+is a sum of independent terms in $[0,1]$. Except for at most
+$2(h+1)$ terms touching the prescribed path, they have law $Y_h$.
+Thus the mean is $nF_h+O(h+1)$ and the variance is at most
+the mean. For fixed $\epsilon>0$, uniformly for $h\le m$ and
+all choices of $H,i$,
+\begin{equation}\label{eq:bern}
+ |\Delta_{Hi}-nF_h|\le\epsilon\max(T,nF_h)
+\end{equation}
+typically. Bernstein's inequality gives failure probability
+$\exp(-\Omega_\epsilon(T))$ before a union bound over
+$\exp(O(\log^2 n))$ choices. In particular the choice of $H$
+can use the entire input.
+
+Write $t_n=T/2$. With failure probability
+$O(n^{-\delta})$ for some $\delta>0$ the following hold
+simultaneously for any fixed $0<\epsilon<1$:
+\begin{align*}
+ |d_i-\mu n|&\le (1+\epsilon)t_n\qquad\text{for all }i,\\
+ q&\le\mu n-(1-\epsilon)t_n,\\
+ d_i&\ge\mu n+(1-\epsilon)t_n,\quad c_{1i}\ge1/2
+       \qquad\text{for more than }m\text{ vertices }i .
+\end{align*}
+To prove the estimates, a sum of $k\sim n$ independent copies
+of $X-\mu$ has either tail at distance $z t_n$, $z>0$ fixed,
+of size $n^{-z^2+o(1)}$. Indeed for either sign the log moment
+generating function is $\psi(\theta)=\sigma^2\theta^2/2+O(\theta^3)$.
+The exponential upper bound uses $\theta=zt_n/(k\sigma^2)$.
+For the lower bound tilt each variable by the exponential
+density with $\theta=(zt_n+2r)/(k\sigma^2)$,
+$r=\sqrt n(\log n)^{1/4}$. The tilted sum has mean
+$zt_n+2r+O(\log n)$ and variance $O(n)$ by differentiation.
+With probability tending to one it lies between $zt_n$ and
+$zt_n+4r$. Undoing the tilt there costs at most a factor
+$\exp(\theta(zt_n+4r)-k\psi(\theta))=n^{z^2+o(1)}$.
+
+A union bound gives the upper estimate on absolute deviations,
+allowing bounded errors for path edges. For the other estimates
+take a set of $\lfloor n/\log n\rfloor$ candidates excluding
+vertex 1. Their degrees to the complement with edges to vertex 1
+and prescribed edges omitted are independent. Apply the lower
+estimate with $z=1-\epsilon/2$. Requiring also $c_{1i}\ge1/2$
+costs at most a constant factor. For either sign the expected
+number qualifying grows as a positive power of $n$, and a
+Chernoff bound gives more than $m$ successes. The internal
+degrees, after centering at their means, are uniformly $O(\sqrt n)$
+typically by Hoeffding's inequality, which proves the claims.
+
+If $h<s$, then $nF_h>T/\sqrt\rho$. If $h\ge s+1$, then
+$nF_h\le T\sqrt\rho$. Choose $\epsilon$ so small that
+$(1-\epsilon)/\sqrt\rho>1+\epsilon$ and
+$\sqrt\rho+\epsilon<1-\epsilon$. The first regime has every
+loss above $(1+\epsilon)T$, while in the second every loss is
+below $(1-\epsilon)T$. In the second regime some high-degree
+neighbour of vertex 1 is still available. Thus
+Theorem~\ref{thm:two} applies with $U=(1+\epsilon)T$,
+$L'=(1-\epsilon)T$. No later flow is needed. This proves
+the probability assertion. On the exceptional set of probability
+$O(n^{-\delta})$ the typical bound $N\le m$ contributes only
+$o(1)$ to the mean, while outside the typical event use $N<n$.
+This proves the asserted expectation bounds.
+
+\subsection*{Evaluation of the index}
+For $0<p<1$, let $z=\sqrt{bh}$, and write $\pi_j$ for Poisson
+probabilities of mean $z$. Expanding the binomial average gives
+\[
+ \frac{F_h}{p(1-p)^h}
+ =e^{2z}\sum_{j=0}^h
+ \frac{\pi_j^2}{(j+1)(j+2)}
+ \prod_{i=0}^{j-1}(1-i/h).
+\]
+The sum has order $z^{-5/2}$. Indeed $\max\pi_j=O(z^{-1/2})$
+by Stirling's formula, and the mass below $z/2$ is exponentially
+small. For the lower bound use $|j-z|\le2\sqrt z$, which has
+mass at least $3/4$ by Chebyshev's inequality. Cauchy--Schwarz
+gives squared mass sum $\Omega(z^{-1/2})$ there, and the
+falling-factorial correction is bounded below by a positive
+constant since $j^2/h=O(1)$. Therefore
+\[
+ \log(nF_h/T)=\tfrac12\ell-\tfrac12\log\ell
+      -ah+2\sqrt{bh}-\tfrac54\log h+O(1).
+\]
+Substitution of the expression in \eqref{eq:index2} makes the
+right side bounded. Geometric decay puts the first crossing
+within $O(1)$ steps. For $p=1$, $F_h=1/(h+2)!$ and Stirling's
+formula gives the stated equivalent.
+
+\section{Scope}
+The numbered results specify the finite estimates checked in
+Lean. The algorithm, cost analysis, concentration arguments
+and asymptotics are manuscript proofs. The result leaves open
+the effect of the percentage cutoff, the second scenario with
+large within-group capacities and the behavior at vanishing
+densities.
+
+\begin{thebibliography}{9}
+\bibitem{cg}
+C.~S. Chekuri, A.~V. Goldberg, D.~R. Karger, M.~S. Levine and C.~Stein,
+\href{https://people.csail.mit.edu/karger/Papers/impcut-conf.pdf}{Experimental study of minimum cut algorithms},
+Proc. 8th ACM-SIAM Symposium on Discrete Algorithms,
+SIAM, Philadelphia, 1997, 324--333.
+\bibitem{gt}
+A.~V. Goldberg and R.~E. Tarjan,
+\href{https://doi.org/10.1145/48014.61051}{A new approach to the maximum-flow problem},
+J. ACM \textbf{35} (1988), 921--940.
+\bibitem{gh}
+R.~E. Gomory and T.~C. Hu,
+\href{https://doi.org/10.1137/0109047}{Multi-terminal network flows},
+J. Soc. Indust. Appl. Math. \textbf{9} (1961), 551--570.
+\bibitem{vie}
+M.~Henzinger, A.~Noe, C.~Schulz and D.~Strash,
+\href{https://doi.org/10.1145/3274662}{Practical minimum cut algorithms},
+ACM J. Exp. Algorithmics \textbf{23} (2018), 1--22.
+\bibitem{oni}
+T.~Ono, H.~Nagamochi and T.~Ibaraki,
+\href{https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/0833-13.pdf}{A faster algorithm for the minimum capacity cut problem of undirected networks},
+RIMS K\^oky\^uroku \textbf{833} (1993), 120--130.
+\bibitem{pr}
+M.~Padberg and G.~Rinaldi,
+\href{https://doi.org/10.1007/BF01580850}{An efficient algorithm for the minimum capacity cut problem},
+Math. Programming \textbf{47} (1990), 19--36.
+\end{thebibliography}
+\end{document}
