@@ -581,4 +581,10 @@ theorem independentDeficit (n d m t : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he :
     |(m*ℓ*p^2 + m*(1-p)*ℓ^2*p^2)/pairCount t - meanRatio m d t| ≤
       9*((d:ℝ)/(n-1:ℝ))/t := by sorry
 
+theorem innerCharge (G : Finset (V × V)) (hg : simple G)
+    (S T I : Finset ↥G) (hi : I ⊆ S) (hc : S.card = T.card) (ht : S \ I ⊆ T) :
+    siteDeficit G S - siteDeficit G T ≤ pairCount I.card +
+      4 * (∑ e ∈ I, ((siteH G e ∩ T).card : ℝ)) +
+        ∑ e ∈ T \ S, siteCharge G S e := by sorry
+
 end EdgeOrdersChallenge
