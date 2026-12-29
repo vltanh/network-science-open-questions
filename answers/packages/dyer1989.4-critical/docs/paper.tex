@@ -1,0 +1,731 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb,microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{main}{Main result}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\partalg}{\textsc{Part}}
+\newcommand{\tp}{\textsc{3-Partition}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\title[Quadratic targets in random 3-Partition]{Uniqueness and peeling in random 3-Partition\\ at quadratic targets}
+\subjclass[2020]{Primary 60C05, Secondary 05C80, 05C70, 68W40}
+\keywords{3-Partition, planted matching, peeling, flow polytope}
+\date{}
+\begin{document}
+\begin{abstract}
+For a random instance obtained from independent triples summing to
+$B\sim cm^2$, Dyer and Frieze asked for the probabilities of uniqueness
+and of success of a forced-triple algorithm. For $c$ above a constant
+near $0.83038$, the number of indexed solutions converges in law to
+$2^X$, with $X$ Poisson of mean $6/c$. For $c\ge1.155$ the algorithm
+leaves exactly the rows involved in equal-value exchanges with high
+probability. For $c$ below a constant near $0.54441$ there are
+exponentially many solutions with high probability. These bounds
+leave intermediate ranges open. The proof uses volumes of circulation
+polytopes, a branching calculation with value-dependent intensities
+and an entropy estimate on a truncated simplex.
+\end{abstract}
+\maketitle
+\raggedbottom
+
+\section{The model and the bounds}
+
+Partition $3m$ indices uniformly into triples, called \emph{rows}.
+Independently for each row choose an ordered triple uniformly from
+\[
+ \mathcal T_B=\{(x,y,z)\in\mathbb Z_{\ge0}^3:x+y+z=B\}.
+\]
+The order of positions within a row may be fixed arbitrarily.
+A solution partitions the indices into triples of sum $B$, ignoring
+the order within and among triples. Equal entries at different indices
+are distinguishable. By symmetry one may fix the planted rows in
+computing any of the probabilities below.
+
+Dyer and Frieze \cite[Section~6, Model~1]{DF} study the algorithm
+\partalg. Take all triples of sum $B$. Whenever an index belongs to
+only one remaining triple, remove that triple and its indices,
+discarding all triples meeting it. Stop when none is forced.
+Each removal takes a planted row, since the intact rows are always a
+solution on the remaining indices. The algorithm succeeds if it
+removes every row. Success implies uniqueness. Theorem~6.1 of
+\cite{DF} treats $B/m^2$ tending to zero or infinity. The question
+on p.~487 concerns the intervening scale.
+
+Let $Z$ be the number of solutions, $R$ the number of rows left by
+\partalg, and $X$ the number of pairs of equal entries in different
+planted rows. For the small-$c$ bound put
+\[
+ a=29/30,\quad P=1-3(1-a)^2,\qquad
+ J(t)=\tfrac14t^2(\log t-\tfrac12),
+\]
+\[
+ I=2J(2a)-J(4a-2)-J(2-2a),\qquad
+ c_-=\tfrac94\exp(-2+3I/P).
+\]
+For the uniqueness bound let $u\in(1/2,1)$ satisfy
+$\log(1-u)=-2u$ and set
+\[
+ c_+=\tfrac94\,3^{3/4}u(1-u).
+\]
+Such $u$ exists uniquely since $\log(1-u)+2u$ decreases from
+$1-\log 2$ to $-\infty$ on this interval.
+Numerically $c_-\approx0.544407$ and $c_+\approx0.830381$.
+
+\newpage
+\begin{main}
+Suppose $B/m^2\to c\in(0,\infty)$. Then $X$ converges in law to
+$\operatorname{Pois}(6/c)$. The following assertions hold with
+probability tending to one.
+\begin{enumerate}
+\item If $c<c_-$ then $Z\ge\exp(\delta m)$ for some $\delta>0$.
+\item If $c>c_+$ then $Z=2^X$.
+\item If $c\ge231/200$ then $R=2X$.
+\end{enumerate}
+\end{main}
+
+Thus both probabilities in the question tend to zero for $c<c_-$.
+Uniqueness has limit $\exp(-6/c)$ for $c>c_+$, as does success for
+$c\ge231/200$. The collision event precludes both outcomes for every
+$c$, by exchanging the equal entries. Its absence has limiting
+probability $\exp(-6/c)$, which is strictly positive even in the
+regime with exponentially many solutions. Hence collisions alone do
+not explain the entire window. A mere two-sided order bound
+$B=\Theta(m^2)$ does not guarantee convergence, as one can alternate
+between fixed ratios in the low and high regimes.
+
+The constants are sufficient bounds. There is no assertion of a
+transition at either endpoint. In particular the proof of uniqueness
+for $c_+<c<231/200$ gives no peeling guarantee. At target $22$ the
+distinct entries in
+\[
+ (1,5,16),\quad(2,6,14),\quad(3,7,12),\quad(4,8,10)
+\]
+have a unique solution but no forced first move, as direct enumeration
+shows. The accompanying code checks this example.
+
+\medskip
+\noindent\textit{Related work.}
+The pruning equations of Adomaityte, Toshniwal, Sicuro and
+Zdeborov\'a \cite[Section~III.A]{ATSZ} concern a planted matching with
+independently sampled extra hyperedges. Villani and Yang
+\cite[Sections~2 and~6.1]{VY} use a first moment estimate for
+competing matchings and prove a peeling guarantee in a multipartite
+model with independent noise. Here the extra triples are generated
+by arithmetic constraints. Even a complete alternative partition
+costs fewer independent equations than it has triples. Correlations
+are important both in this count and at repeated values.
+
+\section{Collisions and small targets}
+
+\begin{lemma}\label{lem:pair}
+For $B\ge0$ the collision probability of two prescribed positions
+in independent rows is
+\[
+ \sum_{i=0}^B\left(\frac{2(i+1)}{(B+1)(B+2)}\right)^2
+ =\frac{2(2B+3)}{3(B+1)(B+2)}.
+\]
+\end{lemma}
+\begin{proof}
+The value $B-i$ has $i+1$ completions among $\binom{B+2}2$.
+Use the sum of the squares of the first $B+1$ positive integers.
+\end{proof}
+
+There are $9\binom m2$ pairs, so $\E X\to6/c$.
+Consider a fixed factorial moment. Terms specifying disjoint pairs
+of rows give the corresponding power of $6/c$ in the limit.
+For any other term, form a graph on the rows with one edge for
+each specified equality. A component on $v\ge3$ rows costs
+$O(B^{1-v})$ by exposing a spanning tree, since a single position
+has maximum atom $2/(B+2)$. Including row choices gives
+$O(m^{2-v})$. A component on two rows with distinct parallel
+requirements costs $O(B^{-2})$. If the requirements use distinct
+positions in both rows, revealing one row prescribes two entries in
+the other. If they share a position in one row, reveal that row and
+prescribe both entries of the other to equal it. This proves the
+Poisson limit by factorial moments. The same estimates show that with
+high probability the collision pairs have disjoint rows, and no row
+has an internal repetition since the latter probability per row is
+$O(B^{-1})$.
+
+\begin{lemma}\label{lem:fibres}
+Let $g:\mathcal X\to\mathcal Y$ be a map of finite sets, $p$ real
+on $\mathcal X$, and $q\ge0$ of total at most one on $\mathcal Y$.
+If each fibre meets $S$ in at most $N$ elements and
+$p(x)\le r q(g(x))$ on $S$, where $r\ge0$, then
+$\sum_{x\in S}p(x)\le Nr$.
+\end{lemma}
+\begin{proof}
+Sum over the fibres, bounding each subtotal by $Nr q(y)$.
+\end{proof}
+
+Retain just the rows with entries at most $A=\lfloor aB\rfloor$.
+Let $N_B$ be the number of allowed ordered triples, so that
+$N_B\sim PB^2/2$ by cutting off the corners of the simplex.
+The retained row count $l$ satisfies $l/m\to P$ in probability.
+Shuffle the retained indices uniformly. Conditional on $l$ the
+hidden object is an equiprobable pair consisting of a partition and
+a word of values satisfying it. Its mass is $1/D$, where
+\[
+ D=\frac{(3l)!}{6^l l!}\,N_B^l .
+\]
+Write $p_B$ for a single retained position's law. Compare the word
+to the product measure $Q=p_B^{\otimes 3l}$.
+
+For $0\le j\le A$, uniformly,
+\[
+ B p_B(j)=\frac{f(j/B)}P+o(1),\qquad
+ f(x)=\begin{cases}
+  2(2a-1+x),&0\le x\le 1-a,\\
+  2(1-x),&1-a\le x\le a .
+ \end{cases}
+\]
+Indeed at value $j$ the second entry lies between
+$\max(0,B-j-A)$ and $\min(A,B-j)$. The function $f$ is bounded
+away from zero, $\int_0^a f=P$, and
+$\int_0^a f\log f=I$ by direct integration.
+The sum of log likelihoods is unaffected by the shuffle.
+Grouping by independent rows, the law of large numbers for the
+bounded terms $\log(Bp_B(j))$ gives
+\[
+ l^{-1}\log Q=-3\log B+3I/P-3\log P+o_{\PP}(1).
+\]
+This holds on the event $l\ge Pm/2$, whose probability tends to
+one. By Stirling's formula,
+\[
+ l^{-1}\log D=2\log l+\log(9/2)-2+2\log B+\log(P/2)+o(1).
+\]
+Consequently $l^{-1}\log(DQ)\to\log(c_-/c)$ in probability. If
+$c<c_-$, choose $\delta>0$ such that $DQ\ge\exp(2\delta m)$
+with high probability. For each $l$ apply Lemma~\ref{lem:fibres}
+to the map forgetting the hidden partition, taking $p=1/D$,
+$q=Q$, $r=\exp(-2\delta m)$, $N=\lfloor\exp(\delta m)\rfloor$
+and restricting to this likelihood event and words with at most
+$N$ partitions. The probability is at most $\exp(-\delta m)$.
+Every retained solution extends by the omitted rows. This proves
+the first assertion.
+
+\section{Stopping sets}
+
+Call a sum-$B$ triple other than a planted row an \emph{extra}
+triple. A \emph{transversal} is an extra triple meeting three rows.
+An extra triple meeting only two rows replaces one entry of a row
+by an equal entry from the other. Thus in the absence of collisions
+all extra triples are transversals.
+
+For each position $j$ of row $i$ let $F_{ij}$ consist of the sets
+of rows met by extra triples through that position. A set $S$ of
+rows is \emph{supported} if for each $i\in S$ and each $j$ there
+is an $e\in F_{ij}$ with $e\subseteq S$.
+
+\begin{lemma}\label{lem:survives}
+If $S\subseteq U$ is supported and some $F_{ij}$ has no member
+contained in $U$, then $S\subseteq U\setminus\{i\}$.
+\end{lemma}
+\begin{proof}
+Membership of $i$ in $S$ would give such a member.
+\end{proof}
+
+It follows that the final residual set is the largest supported
+set, independent of tie breaking. Each collision pair supports its
+two rows, by swapping the equal entries. The rows changed in any
+alternative solution are supported as well.
+
+\subsection*{The local calculation}
+Scale entries by $B$. A row converges to a uniform point of the
+unit simplex with density two in its first two coordinates. Each
+position has density $f_0(y)=2(1-y)$ on $[0,1]$. Consider the
+neighborhood of a uniform planted row, following transversals and
+keeping the position labels. At each fixed depth the limit is the
+following tree of rows.
+
+Given a position of value $x$, its outgoing transversals form a
+Poisson process of pairs of new rows, independently at the different
+positions conditional on the row. Order the new rows by a fair coin.
+The entries used to join them have values $y,1-x-y$, with intensity
+\begin{equation}\label{eq:intensity}
+ \frac{9}{2c} f_0(y) f_0(1-x-y)\dd y,\qquad 0\le y\le 1-x .
+\end{equation}
+The incoming position in each new row is uniform. The remaining
+positions split the remaining sum uniformly and independently
+between rows. Continue the construction at each new row, excluding
+the incoming edge from the offspring.
+
+Here are details establishing the local limit without assuming
+independence of the extra triples. Fix a finite rooted pattern
+grown by adding two fresh rows per transversal. For ordered offspring,
+count embeddings with distinct row names and with the two child
+rows in each pair ordered by the independent coin. At each growth
+step with a bounded number of rows used, there are $m^2(1+o(1))$
+choices of ordered new rows, a factor $1/2$ for the coin and
+nine choices of incoming positions. With the parent's value
+$h/B$, the probability of a prescribed sum at the two chosen
+positions, tested against a function $\phi$ of the first value,
+is given by
+\[
+ \sum_{j=0}^{B-h}\phi(j/B)
+       \frac{2(B-j+1)}{(B+1)(B+2)}
+       \frac{2(h+j+1)}{(B+1)(B+2)} .
+\]
+Multiplying by the choice factors and taking Riemann sums gives
+\eqref{eq:intensity}. The other coordinates are discrete uniform
+splits. For continuous tests their averages converge uniformly in
+the available sum, including when the scaled sum tends to zero.
+Iterating from the leaves therefore gives convergence of the
+expected embedding counts with bounded continuous tests on the
+row values.
+
+Consider the first edge in a fixed exploration that does not add two
+fresh rows. One fresh row costs $O(B^{-1})$ for $O(m)$ choices.
+With no fresh rows we use the incidence matrix of the constraints
+already imposed. Its rows are the planted rows and the tree
+transversals, and its columns are individual positions. Its bipartite
+incidence graph is a tree, as follows by adding the new transversal,
+its two planted rows and their positions at each step. In any nonempty
+selection of $t$ constraint rows, the incidence forest on these rows
+and the columns they meet has $3t$ edges and at least $2t+1$
+columns. At least $t+2$ columns have degree one. A linear combination
+supported on these $t$ rows therefore has at least $t+2$ nonzero
+coordinates. In particular, no other triple equation or equality
+between positions is implied.
+
+For a pattern of $v$ rows and $l$ tree transversals, an additional
+internal equation thus gives rank $v+l+1$ in the $3v$ entries.
+Specifying the free entries gives at most $(B+1)^{2v-l-1}$ assignments.
+Dividing by $\card{\mathcal T_B}^v$ and allowing $O(m^{2l})$
+choices away from the root gives $O(1/B)$ for the pattern.
+Subsequent insertions in a bounded diagram cost $O(1)$ in total
+per step, even if an internal equation is redundant. Likewise,
+collisions with any one fresh row cost $O(m/B)$ in aggregate.
+This controls defects and collision contacts in bounded explorations.
+
+To pass from embedded patterns to exact neighborhoods, give the
+outgoing edges at each position an independent uniform ordering.
+For a fixed ordered tree up to a fixed depth, require no additional
+incident edges at its interior rows. Use inclusion and exclusion on
+these additional edges, dividing the ordered embedding count by
+the product of the offspring factorials at interior positions.
+For each fixed truncation the preceding estimates apply. Indeed
+the term for $j$ further edges counts ordered distinct extensions
+divided by $j!$, and only the extensions with fresh row pairs
+contribute in the limit. Their integrated intensities, given the
+tree values, sum to a bounded $\Lambda$ over the tested positions.
+The limiting term inside the tree integral is $\Lambda^j/j!$.
+The even and odd bounds therefore meet at the factor
+$\exp(-\Lambda)$. This gives the exact probabilities of all finite
+ordered shapes, with their marks by the same argument for nonnegative
+continuous tests. At fixed depth the limiting tree is finite almost
+surely. Summing over a finite list of shapes of probability arbitrarily
+close to one establishes tightness. In particular a fixed-depth
+neighborhood meets a collision with probability tending to zero.
+
+\subsection*{A sufficient condition for peeling}
+Write $(v*v)(s)=\int_0^s v(t)v(s-t)\dd t$ for $0\le s\le1$.
+Start with $q_0=1$ and iterate
+\begin{equation}\label{eq:iterate}
+ g_t(y)=2(q_t*q_t)(1-y),\qquad
+ q_{t+1}(x)=1-\exp\left\{-\frac{9}{2c}(g_t*g_t)(1-x)\right\}.
+\end{equation}
+A position seeking support needs some incident extra triple.
+Each of its other two rows needs support at both positions outside
+that triple. With $t$ further levels, a row entered at $y<1$ meets
+this necessary requirement with probability $g_t(y)/f_0(y)$
+in the limiting tree. Independent thinning in
+\eqref{eq:intensity} gives \eqref{eq:iterate}. Consequently
+$\limsup_m \E[R/m]\le\sup_x q_t(x)$ for every $t$, by testing just
+one specified root position in a fixed-depth neighborhood.
+
+\begin{lemma}\label{lem:contraction}
+If $0\le u_{t+1}\le16u_t^4$ for $t\ge0$ and $0\le u_0\le1/4$,
+then $u_t\to0$.
+\end{lemma}
+\begin{proof}
+While $u_t\le1/4$, the next iterate is at most $u_t/4$.
+\end{proof}
+
+At $c=231/200$ an integer calculation gives
+\begin{equation}\label{eq:cert}
+ \sup q_{122}\le 641172437/2^{32}<1/4 .
+\end{equation}
+Here are reproducible details. Divide the unit interval into $N=2048$
+equal bins. Store upper bounds on each bin in units of $1/S$,
+$S=2^{32}$. For bounds $v_0,\ldots,v_{N-1}$ in these units, put
+\[
+ z_0=0,\quad z_j=\sum_{i=0}^{j-1}v_i v_{j-1-i}
+ \quad(1\le j\le N),\qquad
+ w_i=\max(z_{N-i},z_{N-i-1}).
+\]
+The convolution of the bounding step function with itself is linear
+between grid points and equals $z_j/(NS^2)$ at $j/N$.
+Thus $w_i/(NS^2)$ bounds the reflected convolution on bin $i$.
+Start with $v_i=S$. Use $\lceil 2w_i/(NS)\rceil$ for $g_t$,
+then recompute $w$ with these bounds. For $q_{t+1}$ we need an
+upper bound on $1-\exp(-b_i)$ with $b_i=300w_i/(77NS^2)$.
+Round $1-b_i/2^{32}$ down to a multiple of $2^{-72}$ and square
+$32$ times, rounding down at each step. Since $0\le b_i\le1200/77$,
+the result is nonnegative and at most $\exp(-b_i)$. Subtract
+from one and round up in units of $1/S$.
+The script \texttt{checks/critical.py} computes the $z_j$ as
+coefficients of a polynomial square by evaluating at $2^{80}$.
+There is no carry since $v_i\le2S$ and $4NS^2<2^{80}$.
+Repeating gives \eqref{eq:cert}. Monotonicity extends the bound
+to all larger $c$. As $\sup q_{t+1}\le(18/c)(\sup q_t)^4$,
+Lemma~\ref{lem:contraction} implies $\E[R/m]\to0$ in this range.
+
+\subsection*{Excluding small residual sets}
+We next give an estimate valid for every fixed $c>0$.
+Use the first two entries of each row as free variables, so that the
+coefficient pairs of its three positions are $(1,0),(0,1),(-1,-1)$.
+
+\begin{lemma}\label{lem:touches}
+Consider a family of $t$ vectors on $k$ pairs of coordinates.
+If each vector is nonzero on at most three pairs and the projection
+of their span onto each pair is surjective, then $3t\ge2k$.
+\end{lemma}
+\begin{proof}
+At each pair at least two vectors have nonzero projection, since a
+single vector cannot generate both coordinate directions. Count
+incidences.
+\end{proof}
+
+\begin{lemma}\label{lem:pivot}
+Suppose $d+t=2k$. Consider a set $S$ of assignments
+$(v,w)\in\{0,\ldots,B\}^d\times\{0,\ldots,B\}^t$ satisfying
+$A(w)=b(v)$, where $A$ is injective on $\R^t$.
+Then $\card S(B+1)^t\le(B+1)^{2k}$.
+\end{lemma}
+\begin{proof}
+The projection onto $v$ is injective on $S$.
+\end{proof}
+
+\begin{lemma}\label{lem:small}
+For $0<z\le1$, $C\ge1$ and integers $k,t\ge0$ with
+$2k\le3t$ and $t\le2k$,
+\[
+ \big((Cz^2)^t/z^k\big)^3\le(C^6z)^k .
+\]
+\end{lemma}
+\begin{proof}
+Use $3t\le6k$ in the power of $C$ and $6t\ge4k$ in the power of $z$.
+\end{proof}
+
+Fix a cap $L$ on the number of disjoint collision pairs. Reserve
+$s\le L$ disjoint pairs of rows, specifying a collision at chosen
+positions in each. Summing their probabilities over the choices
+costs $O_L(1)$ since $m^{2s}B^{-s}=O_L(1)$.
+Condition just on the values in these rows. The other rows are
+independent with their original laws.
+
+Consider $k\ge1$ additional rows in which every position belongs to
+a transversal contained in the union of the additional and reserved
+rows. Project the transversal equations onto the $2k$ free variables
+of the additional rows by moving the other terms to the right side.
+Their span projects onto each coordinate pair surjectively since
+each transversal uses only one position there when it meets the row.
+By Lemma~\ref{lem:touches}, a basis has size $2k/3\le t\le2k$.
+For each specified choice of independent equations, take $t$ pivot
+columns. By Lemma~\ref{lem:pivot} there are at most
+$(B+1)^{2k-t}$ assignments. The corresponding probability is at most
+$2^k(B+1)^{-t}$.
+
+There are at most $C_L k^3$ candidate equations. A union bound for
+fixed $k,t$ is thus at most
+\[
+ \binom mk \binom{C_L k^3}t 2^k(B+1)^{-t}
+ \le (2\mathrm e)^k z^{-k}(C z^2)^t,\qquad z=k/m,
+\]
+with $C\ge1$ depending on $L,c$. By Lemma~\ref{lem:small} this
+is at most $[C' z^{1/3}]^k$. The sum over $1\le k\le\eta m$
+and all possible $t$ tends to zero for small fixed $\eta>0$.
+Indeed make the base at most $1/2$ and use dominated convergence
+with majorant $(2k+1)2^{-k}$.
+
+For $c\ge231/200$, the probability of $R>\eta m$ tends to zero.
+On the event of at most $L$ collisions, all on disjoint pairs of
+rows, take these pairs as the reserved rows. Any additional residual
+row needs a transversal at each position, since an extra triple
+using two rows would involve a collision on those rows. The union
+bound just proved excludes this event with high probability. Sending
+$L\to\infty$ gives $R=2X$ with high probability. The same conclusion
+holds for any $c$ for which $\sup q_t\to0$.
+
+\section{Competing solutions}
+
+We treat all $c>c_+$, without requiring contraction in
+\eqref{eq:iterate}. In the orbit of a solution under permutations
+of equal entries choose a solution containing as many planted rows
+as possible. Any extra triple in it meeting a planted row twice
+could be turned into that row by exchanging equal entries, without
+breaking any already present planted row. Hence the changed triples
+are transversals.
+
+If any remain, form a bipartite graph with the changed planted rows
+on the left, the replacement triples on the right and one edge for
+each index joining its two blocks. Every connected component is a
+simple cubic bipartite graph with equally many vertices on its two
+sides. The small-set estimate with no reservations excludes components
+of order $2k$ with $1\le k\le\eta m$ with high probability. In this
+application every position in the component belongs to a transversal
+regardless of collisions elsewhere.
+
+\subsection*{Counting assignments on one component}
+Let $G$ be such a graph with $k$ vertices on each side. Orient edges
+from left to right, and let $H\subset\R^{3k}$ be the space of real
+circulations, of dimension $k+1$. Labels divided by $B$ and centered
+at $1/3$ belong to $H$. Conversely nonnegative integer edge labels
+with sum $B$ at each vertex are exactly the valid assignments.
+There are at most $(B+1)^{k+1}$ such assignments by specifying
+the labels off a spanning tree. We need an exponential improvement.
+
+Assume along a sequence of these connected graphs that for every
+fixed radius the proportion of vertices with a cycle in that
+neighborhood tends to zero. Write $\tau(G)$ for the number of
+spanning trees. By Lyons \cite[Theorem~3.2 and Example~1]{Lyons},
+\begin{equation}\label{eq:trees}
+ \sqrt{\tau(G)}=(4/\sqrt3)^k\exp(o(k)),
+\end{equation}
+since the random weak limit is the infinite cubic tree.
+
+The lattice $H\cap\mathbb Z^{3k}$ has covolume $\sqrt{\tau(G)}$.
+Indeed the signed fundamental cycles for a spanning tree give an
+integer basis, by restriction to the complementary edges.
+For any set of $k+1$ coordinates the corresponding maximal minor
+of the basis matrix is zero if the complementary edges contain a
+cycle, by the circulation on that cycle. Otherwise the complement is
+a spanning tree, and the minor is $\pm1$ by the same basis argument.
+The Cauchy--Binet formula proves the assertion.
+
+After scaling, distinct valid assignments give disjoint translates
+of a half-open fundamental cell of volume
+$B^{-(k+1)}\sqrt{\tau(G)}$. Take the cell from the indicated basis,
+with coefficients in $[0,1/B)$. Each coordinate changes by at most
+$\rho=(k+1)/B$. Thus the count times this volume is bounded by the
+volume in $H$ of
+\[
+ K=\{z\in H:z_e\ge-1/3-\rho\text{ for all }e\}.
+\]
+Here $k\ge\eta m$, so $\rho=o(1)$. On $K$ one has $\|z\|^2=O(k)$,
+since the three coordinates at each vertex sum to zero.
+
+\begin{lemma}\label{lem:tree}
+If $x_i=y_i+z_i$ for a finite list of real triples, then
+$\sum_i x_i^2\le2\sum_i(y_i^2+z_i^2)$.
+\end{lemma}
+\begin{proof}
+Sum the inequalities $(y_i-z_i)^2\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:trace}
+Suppose $p_i,q_i\le1$ on a set of size $k$, with
+$\sum_i(p_i+q_i)\ge k$. Off a set $E$ both numbers are at most
+$1/2+\epsilon$, where $\epsilon\ge0$. If $D$ is disjoint from $E$
+and $\min(p_i,q_i)\le1/2-s$ on $D$, then
+\[
+ s\card D\le2\epsilon k+\card E .
+\]
+\end{lemma}
+\begin{proof}
+Sum $p_i+q_i+s\one_D(i)\le1+2\epsilon+\one_E(i)$.
+\end{proof}
+
+For a left vertex $i$ let $A_i$ restrict an element of $H$ to the
+three incident edges, viewed in the plane of zero sum with the
+induced Euclidean metric. Then $\sum_i A_i^* A_i=I_H$.
+At a vertex with a tree neighborhood out to radius $r+1$,
+Lemma~\ref{lem:tree} shows that the squared norm on each successive
+edge level is at least half that on the preceding level, by
+conservation up to sign. Hence
+\[
+ \|z\|^2\ge(2-2^{-r})\|A_i z\|^2 .
+\]
+For the eigenvalues $p_i,q_i$ of $A_i A_i^*$ this gives upper bounds
+$1/2+o(1)$ off $o(k)$ vertices, by letting $r$ grow sufficiently
+slowly. All eigenvalues are at most one and their sum over $i$ is
+$k+1$. Lemma~\ref{lem:trace} implies that, off $o(k)$ vertices,
+both eigenvalues are at least $s_k=1/2-o(1)$. Indeed take $s$ tending
+to zero more slowly than $2\epsilon+\card E/k$. Call the remaining
+vertices good.
+
+For a good $i$ let $P_i$ project orthogonally onto
+$\operatorname{im} A_i^*$. Then $A_i^* A_i\ge s_k P_i$.
+Write the positive semidefinite remainder as
+\[
+ I_H-s_k\sum_{i\ {\rm good}}P_i=\sum_j b_j v_jv_j^*
+\]
+with orthonormal $v_j$ and $b_j\ge0$. Its trace is $o(k)$.
+The projection $P_i K$ lies in the inverse image under
+$A_i|_{\operatorname{im}A_i^*}$ of the triangle with coordinates
+at least $-1/3-\rho$ in the zero-sum plane. This triangle has area
+$\sqrt3(1+3\rho)^2/2$. The Jacobian of the restriction is at least
+$s_k$, so the inverse image has area at most
+$\sqrt3(1+3\rho)^2/(2s_k)$.
+
+Use the geometric Brascamp--Lieb inequality
+\cite[Proposition~2.8]{BCCT} with these inverse-image indicators
+at weight $s_k$, and on each line $v_j$ the function
+$\exp(-t^2/M)$ at weight $b_j$, for fixed $M>1$.
+The displayed decomposition is the required identity for the
+weighted projections. On $K$ the product of the weighted factors
+is at least $\exp(-Ck/M)$, since the remainder is bounded above by
+the identity. Thus, writing $g$ for the number of good left vertices,
+\[
+ \operatorname{vol}_H(K)
+ \le \exp(Ck/M)
+ \left(\frac{\sqrt3(1+3\rho)^2}{2s_k}\right)^{s_k g}
+ (\pi M)^{\sum_j b_j/2}.
+\]
+Take logarithms, divide by $k$ and let first $k$ and then $M$ tend
+to infinity. This gives the upper bound $3^{k/4}\exp(o(k))$ for
+the volume. By \eqref{eq:trees} and the lattice cell estimate, the
+probability that the prescribed alternative works, after dividing
+by $\card{\mathcal T_B}^k$, is at most
+\begin{equation}\label{eq:prob}
+ B\left(\frac{3^{3/4}}{2B}\right)^k\exp(o(k)).
+\end{equation}
+
+\subsection*{Summing over alternatives}
+For fixed $k$ and a specified set of rows there are
+$(3k)!/(6^k k!)$ partitions to test. A uniform partition is given by
+uniform matching of the $3k$ named positions to the stubs of $k$
+named cubic vertices, then forgetting the names and stub order on
+the right.
+
+For any fixed radius $r$ and $\epsilon>0$, the proportion of
+partitions with at least $\epsilon k$ vertices having a cycle in
+their radius-$r$ neighborhood is at most $\exp(-\Omega(k\log k))$.
+Indeed a greedy choice gives at least $\gamma k$ vertex-disjoint
+cycles of bounded length for some $\gamma>0$, since the degree and
+radius are bounded. Allow double edges as cycles of length two.
+Take $j=\lfloor\gamma k\rfloor$, reducing $\gamma$ so the selected
+cycles together have at most $k$ edges. For fixed ordered lengths
+of total $l$, there are at most $(Ck)^l$ choices of vertices and
+incident stubs and the specified pairs have probability at most
+$(2k)^{-l}$. Sum over the bounded choices of length for each cycle
+and divide by $j!$.
+
+For any fixed $\xi>0$, the bound \eqref{eq:prob} with $\exp(\xi k)$
+in place of $\exp(o(k))$ holds uniformly on the connected simple
+graphs outside such an exceptional class for suitable fixed
+$r,\epsilon$ and all sufficiently large $m$, $\eta m\le k\le m$.
+Otherwise take a contradicting sequence with $r\to\infty$ and
+$\epsilon\to0$, to which the volume proof applies.
+On the exceptional connected simple graphs use the crude count of
+$(B+1)^{k+1}$ assignments. Its ratio to the improved count is at most
+exponential in $k$, so the exceptional proportion absorbs the loss.
+
+\begin{lemma}\label{lem:peak}
+For $u$ as in the introduction and $0\le x\le1$,
+\[
+ F(x)=x\log x-(1-x)\log(1-x)-2x
+ \le x\log(u(1-u)),
+\]
+where $0\log0=0$.
+\end{lemma}
+\begin{proof}
+The difference of left and right sides vanishes at $0$ and $u$.
+Its derivative on $(0,1)$ is
+$\log(x(1-x))-\log(u(1-u))$. The difference decreases on $[0,1-u]$,
+increases from $1-u$ to $u$, and decreases thereafter.
+\end{proof}
+
+For $x=k/m\ge\eta$, Stirling's formula shows that
+\[
+ \frac1m\log\left[
+ \binom mk\frac{(3k)!}{6^k k!}\,B
+ \left(\frac{3^{3/4}}{2B}\right)^k\right]
+ =F(x)+x\log\left(\frac{9\cdot3^{3/4}}{4c}\right)+o(1),
+\]
+uniformly up to $x=1$. The main term is at most $x\log(c_+/c)$
+by Lemma~\ref{lem:peak}. For $c>c_+$ choose $\xi$ strictly between
+zero and $\log(c/c_+)$. The sum over $\eta m\le k\le m$ then tends
+to zero. Thus with high probability there is no nonempty component
+of a transversal replacement. Every solution is obtained by
+permuting equal entries. With disjoint collision pairs and no
+internal repetitions the independent swaps give exactly $2^X$
+distinct solutions. This proves the second assertion.
+
+\section{Uniform sampling of solvable words}
+
+Dyer and Frieze also define Model~$1'$ by giving every distinct
+solvable indexed word equal weight \cite[p.~488]{DF}. In Model~1 a
+word occurs once per solution among equally likely planted pairs.
+Thus for any bounded function $h$ of the word,
+\[
+ \E_{1'} h=\frac{\E_1[h/Z]}{\E_1[1/Z]} .
+\]
+For $c>c_+$ the denominator tends to
+$\E[2^{-Y}]=\exp(-3/c)$, where $Y\sim\operatorname{Pois}(6/c)$.
+Weighting $Y$ by $2^{-Y}$ and normalizing gives
+$\operatorname{Pois}(3/c)$. In particular under Model~$1'$ the
+number of solutions tends in law to $2^{Y'}$, where
+$Y'\sim\operatorname{Pois}(3/c)$, and uniqueness has limiting
+probability $\exp(-3/c)$. For $c\ge231/200$ the same calculation
+with the joint law gives $R\Rightarrow 2Y'$ and success probability
+tending to $\exp(-3/c)$.
+
+The conclusions for Model~1 carry over to Model~2 with target
+cap $\bar B\sim cm^2$. Indeed the latter chooses $B\le\bar B$
+with weights proportional to $\binom{B+2}2^m$. The mass below
+$(1-\gamma)\bar B$ is exponentially small for every fixed
+$0<\gamma<1$, by comparison with the term at $\bar B$. Thus
+$B/m^2\to c$ in probability. The conditional results apply because
+they hold along every deterministic sequence with that limit.
+For example, one can take an almost surely convergent further
+subsequence from every subsequence and use bounded convergence for
+event probabilities. Applying the same inverse weighting proves
+the Model~$1'$ conclusions above for Model~$2'$, uniform on the
+distinct solvable indexed words with $B\le\bar B$.
+
+\section{Scope}
+
+The probability of uniqueness is left undetermined here for
+$c_-\le c\le c_+$, and that of success for
+$c_-\le c<231/200$. Where the iteration has a nonzero fixed point,
+finite-depth convergence alone does not prove the existence of a
+linear residual set. One possible next step is to control cascades
+started by deleting the positions still deficient after a large
+fixed depth. For uniqueness the volume bound discards restrictions
+on the empirical types of the competing triples. Incorporating
+those types into the projection inequalities may improve $c_+$.
+
+The Lean files prove the numbered lemmas. The probabilistic
+arguments, the application of the geometric inequality and the
+passage to the asymptotic conclusions are manuscript arguments.
+The finite recursion certificate and enumeration checks use
+separate integer computations.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{ATSZ}
+U. Adomaityte, A. Toshniwal, G. Sicuro and L. Zdeborov\'a,
+\emph{Planted matching problems on random hypergraphs},
+Phys. Rev. E \textbf{106} (2022), 054302.
+\href{https://doi.org/10.1103/PhysRevE.106.054302}{doi:10.1103/PhysRevE.106.054302}.
+
+\bibitem{BCCT}
+J. Bennett, A. Carbery, M. Christ and T. Tao,
+\href{https://math.berkeley.edu/~mchrist/Papers/bcct11.pdf}{\emph{The Brascamp--Lieb inequalities:
+finiteness, structure and extremals}},
+Geom. Funct. Anal. \textbf{17} (2008), 1343--1415.
+
+\bibitem{DF}
+M.~E. Dyer and A.~M. Frieze,
+\emph{The solution of some random NP-hard problems in polynomial expected time},
+J. Algorithms \textbf{10} (1989), 451--489.
+\href{https://doi.org/10.1016/0196-6774(89)90001-1}{doi:10.1016/0196-6774(89)90001-1}.
+
+\bibitem{Lyons}
+R. Lyons, \emph{Asymptotic enumeration of spanning trees},
+Combin. Probab. Comput. \textbf{14} (2005), 491--522.
+\href{https://doi.org/10.1017/S096354830500684X}{doi:10.1017/S096354830500684X}.
+
+\bibitem{VY}
+L. Villani and D. Yang,
+\emph{Planted matchings in random hypergraphs},
+preprint (2026), \href{https://arxiv.org/abs/2612.05323v2}{arXiv:2612.05323v2}.
+\end{thebibliography}
+\end{document}
