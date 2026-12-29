@@ -6,6 +6,7 @@ public import RankTilt.Linearization
 public import RankTilt.Critical
 public import RankTilt.Normalizer
 public import RankTilt.Live
+public import RankTilt.Displacement
 
 public section
 open Finset
@@ -197,5 +198,33 @@ theorem starBound {I V : Type} [Fintype I] [Fintype V] [Nonempty V]
     (∑ π ∈ star T H k, w π) ≤
       T.card * (2:ℝ)^T.card * (Fintype.card V * K) * (D*K)^k := by
   exact RankTilt.starBound w K hw hk h T H D k hD
+
+theorem displacementEstimate {I V : Type} [Fintype I] [Fintype V] [Nonempty I]
+    (m r D : ℕ) (hm : Fintype.card I = m) (R : ℕ → Finset I) (hr : windows m R)
+    (H : V → Finset V) (Δ : Finset V → ℝ) (charge : Finset V → V → ℝ)
+    (h : interactionModel D H Δ charge) (hs : sparse m r D) :
+    displacementCost (orderGain m r R Δ) 200 := by
+  exact RankTilt.displacementEstimate m r D hm R hr H Δ charge h hs
+
+theorem prescribedRanks {I V : Type} [Fintype I] [Fintype V] [Nonempty I]
+    [Nonempty V] [Nonempty (I ≃ V)]
+    (m r D : ℕ) (hm : Fintype.card I = m) (R : ℕ → Finset I) (hr : windows m R)
+    (H : V → Finset V) (Δ : Finset V → ℝ) (charge : Finset V → V → ℝ)
+    (h : interactionModel D H Δ charge) (hs : sparse m r D)
+    (b : ℝ) (hb : b ∈ Set.Icc (0:ℝ) 1) (U : Finset I) (a : I → V) :
+    (∑ π ∈ assigned (fun σ : I ≃ V => σ) U a, tilted (orderGain m r R Δ) b π) ≤
+      pinFactor 200 m ^ U.card := by
+  exact RankTilt.prescribedRanks m r D hm R hr H Δ charge h hs b hb U a
+
+theorem highDeficit {I V : Type} [Fintype I] [Fintype V] [Nonempty I]
+    [Nonempty V] [Nonempty (I ≃ V)]
+    (m r D : ℕ) (hm : Fintype.card I = m) (R : ℕ → Finset I) (hr : windows m R)
+    (H : V → Finset V) (Δ : Finset V → ℝ) (charge : Finset V → V → ℝ)
+    (h : interactionModel D H Δ charge) (hs : sparse m r D)
+    (b : ℝ) (hb : b ∈ Set.Icc (0:ℝ) 1) (t k : ℕ) (ht : t ≤ m) :
+    (∑ π ∈ univ.filter (fun π : I ≃ V => 2*(t:ℝ)*k < Δ (sites R π t)),
+        tilted (orderGain m r R Δ) b π) ≤
+      t * (2:ℝ)^t * (m * pinFactor 200 m) * (D * pinFactor 200 m)^k := by
+  exact RankTilt.highDeficit m r D hm R hr H Δ charge h hs b hb t k ht
 
 end RankTiltChallenge

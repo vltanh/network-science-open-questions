@@ -5,16 +5,20 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all RankTilt.Blockers
 import all RankTilt.Comparison
 import all RankTilt.Critical
 import all RankTilt.Defs
+import all RankTilt.Displacement
 import all RankTilt.Gain
 import all RankTilt.Kernel
 import all RankTilt.Linearization
 import all RankTilt.Live
+import all RankTilt.Loads
 import all RankTilt.Moments
 import all RankTilt.Normalizer
 import all RankTilt.Relocation
+import all RankTilt.Replacement
 import all RankTilt.Series
 import all RankTilt.Solution
 import all RankTilt.Stationary
@@ -58,7 +62,10 @@ meta def paperResults : List (String × Name) :=
    ("§6, logarithmic normalizer", ``RankTilt.normalizer),
    ("§3, prescribed ranks", ``RankTilt.pinBound),
    ("§4, exterior sites", ``RankTilt.liveBound),
-   ("§3, star bound", ``RankTilt.starBound)]
+   ("§3, star bound", ``RankTilt.starBound),
+   ("§3, cost of moving a prescribed set", ``RankTilt.displacementEstimate),
+   ("§3, prescribed ranks under the smooth tilt", ``RankTilt.prescribedRanks),
+   ("§3, tail estimate", ``RankTilt.highDeficit)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -90,7 +97,10 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.normalizer,
    ``RankTiltChallenge.pinBound,
    ``RankTiltChallenge.liveBound,
-   ``RankTiltChallenge.starBound]
+   ``RankTiltChallenge.starBound,
+   ``RankTiltChallenge.displacementEstimate,
+   ``RankTiltChallenge.prescribedRanks,
+   ``RankTiltChallenge.highDeficit]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
