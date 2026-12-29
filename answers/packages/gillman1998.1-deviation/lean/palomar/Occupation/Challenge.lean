@@ -58,4 +58,17 @@ theorem meanShift {X : Type} [Fintype X] (π : X → ℝ) (P : X → X → ℝ) 
 theorem transient (z b : ℝ) (n : ℕ) (hz : -1 ≤ z) (hb : 0 < b) (hl : z ≤ 1 - b) :
     |∑ k ∈ range n, z ^ k| ≤ 2 / b := by sorry
 
+theorem rowDrift {X : Type} [Fintype X] (w h : X → ℝ) (a t c : ℝ)
+    (hw : ∀ i, 0 ≤ w i) (hone : ∑ i, w i = 1) (ha : ∑ i, w i * h i = a)
+    (hc : 0 < c) (hv : c ≤ 1 + t * a) (hu : ∀ i, 0 < 1 + t * h i) :
+    ∑ i, w i * (1 + t * h i) * Real.log ((1 + t * h i) / (1 + t * a)) ≤
+      t / c * ((∑ i, w i * (1 + t * h i) * h i) - (1 + t * a) * a) := by sorry
+
+theorem quadratic {X : Type} [Fintype X] (p q : X → ℝ) (E : Set X) (n t V ε δ N : ℝ)
+    (hn : 0 < n) (ht : t * V = 2 * δ) (hV : 0 < V) (hε : 0 < ε)
+    (hδ : 0 < δ) (hd : δ ≤ 1) (hN : 1 ≤ N) (hscale : 12 * N ^ 2 ≤ n * ε * δ ^ 2)
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, 0 < q i) (hP : ∑ i, p i = 1) (hQ : ∑ i, q i = 1)
+    (hE : 1 / 2 ≤ mass q E) (hK : cost p q ≤ 2 * t * (n * t * V + 6 * N / ε)) :
+    Real.exp (-20 * n * δ ^ 2 / V) / 4 ≤ mass p E := by sorry
+
 end OccupationChallenge
