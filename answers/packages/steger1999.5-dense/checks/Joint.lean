@@ -1,3 +1,4 @@
+import RankTilt.RateErrors
 import EdgeOrders.Factorial
 import RankTilt.FarMoments
 import EdgeOrders.InnerContact
@@ -1196,6 +1197,217 @@ theorem relativeUniform (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     hli.le hui.le (scaledFloor hi.1 hri.1 hi.2 hri.2 G hG)
       (upperRelative hpi hbi hci hu hc hgi.le G hG)
 
+theorem actualLower {n d m : ℕ} {A : ℝ} (hd : 1 ≤ d) (hs : 2*d ≤ n)
+    (he : n*d=2*m) (G : Finset (Fin n × Fin n))
+    (h : A ≤ regularCount n d m * finish G G) :
+    (targets n d).card / regularCount n d m * A ≤ (targets n d).card * finish G G := by
+  rw [div_mul_eq_mul_div,div_le_iff₀ (counting_pos hd hs he)]
+  linear_combination ((targets n d).card:ℝ) * h
+
+theorem transferUpper {n d m : ℕ} {A B : ℝ} (hd : 1 ≤ d) (hs : 2*d ≤ n)
+    (he : n*d=2*m) (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d)
+    (hw : (targets n d).card / regularCount n d m ≤ Real.exp 1)
+    (hl : ∀ H ∈ targets n d, Real.exp (-A) ≤ regularCount n d m * finish H H)
+    (hu : regularCount n d m * finish G G ≤ Real.exp B) :
+    let w := (targets n d).card * finish G G
+    w ≤ Real.exp (1+B) ∧ w/successMass n d ≤ Real.exp (A+B) := by
+  let R := (targets n d).card / regularCount n d m
+  have hw' : 0 < R := div_pos (Nat.cast_pos.mpr (card_pos.mpr ⟨G,hG⟩))
+    (counting_pos hd hs he)
+  have ht : R*Real.exp (-A) ≤ successMass n d := by
+    apply le_of_mul_le_mul_left _ (Nat.cast_pos (α:=ℝ) |>.mpr (card_pos.mpr
+      (show (targets n d).Nonempty from ⟨G,hG⟩)))
+    have hh := sum_le_sum fun H hH => actualLower hd hs he H (hl H hH)
+    rw [sum_const,nsmul_eq_mul,←mul_sum] at hh
+    exact hh
+  have hp := (mul_pos hw' (Real.exp_pos _)).trans_le ht
+  have hh := actualUpper hd hs he G hu
+  constructor
+  · rw [Real.exp_add]
+    exact hh.trans (mul_le_mul_of_nonneg_right hw (Real.exp_pos _).le)
+  rw [div_le_iff₀ hp]
+  refine hh.trans (le_trans ?_ (mul_le_mul_of_nonneg_left ht (Real.exp_pos _).le))
+  rw [mul_left_comm,←Real.exp_add,show A+B+ -A=B by ring]
+
+theorem uniformEnvelope {n d m k j : ℕ} {s y b T : ℝ} (h : pointData n d m k j s y b)
+    (f : ℕ → ℝ) (hT : 0 ≤ T)
+    (hf : ∀ q : ℕ, 0 < q →
+      q*(Real.log ((d:ℝ)^2/n)+rate (2*(q:ℝ)/d) (f q)+100/s) ≤ T) :
+    envelope n d m k j s f ≤ Real.exp (b+(3*s*k+b^6+T)) := by
+  let R := Ioc j (min (4*(2*d*(d+1))) m)
+  let U := 3*s*k+b^6+T
+  have hu : Real.exp (3*s*k + b^6) ≤ Real.exp U :=
+    Real.exp_le_exp.mpr (le_add_of_nonneg_right hT)
+  have hx (q : ℕ) (hq : q ∈ R) : Real.exp
+      (3*s*k+q*(Real.log ((d:ℝ)^2/n)+rate (2*(q:ℝ)/d) (f q)+100/s)) ≤ Real.exp U := by
+    refine Real.exp_le_exp.mpr ?_
+    unfold U
+    linarith [hf q (Nat.zero_lt_of_lt (mem_Ioc.mp hq).1),show 0 ≤ b^6 by positivity]
+  have hh := sum_le_sum hx
+  rw [sum_const,nsmul_eq_mul] at hh
+  have hv : R.card ≤ m := by unfold R; rw [Nat.card_Ioc]; omega
+  refine (add_le_add ((shortScale h).1.trans hu) hh).trans ?_
+  rw [←one_add_mul,Real.exp_add b]
+  refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+  have hi : (m+1:ℝ) ≤ Real.exp b := (Real.log_le_iff_le_exp (by positivity)).mp
+    (by linarith [h.logM])
+  linarith [Nat.cast_le (α:=ℝ) |>.mpr hv]
+
+theorem rootFiniteUpper {n d m j : ℕ} {s y b c : ℝ} (h : pointData n d m 0 j s y b)
+    (hd : 2 ≤ d) (hc : 0 < c) (hs : (d:ℝ)^2/n ≤ s) (hx : sizeError n d s c ≤ 1)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    regularCount n d m * finish G G ≤
+      Real.exp (10*bulkError n d m+10/s + (b+(b^6+
+        d*(extremeRate c + degreeCut c*sizeError n d s c)))) := by
+  have hh (q : ℕ) (hq : 0 < q) := rootExponent h.dp hq h.sp hc hx
+  let f (q : ℕ) := if hq : 0 < q then (hh q hq).choose else 1
+  have hf : admissible d f := by
+    intro q hq
+    unfold f
+    rw [dite_eq_left hq]
+    exact ⟨(hh q hq).choose_spec.1,(hh q hq).choose_spec.2.1⟩
+  have hT : 0 ≤ (d:ℝ)*(extremeRate c + degreeCut c*sizeError n d s c) := by
+    have := h.sp
+    have := rate_nonnegative hc
+    unfold sizeError degreeCut
+    positivity
+  have he := uniformEnvelope h f hT (by
+    intro q hq
+    unfold f
+    rw [dite_eq_left hq]
+    exact (hh q hq).choose_spec.2.2)
+  rw [Nat.cast_zero,mul_zero,zero_add] at he
+  rw [Real.exp_add]
+  exact (rootUpper h hd hs f hf G hG).trans
+    (mul_le_mul_of_nonneg_left he (Real.exp_pos _).le)
+
+theorem rootCompare {n d m j : ℕ} {s y b c ε : ℝ} (h : pointData n d m 0 j s y b)
+    (hd : 2 ≤ d) (hc : 0 < c) (hs : (d:ℝ)^2/n ≤ s) (hx : sizeError n d s c ≤ 1)
+    (hb : b^8 ≤ d) (he : bulkError n d m ≤ 1)
+    (hp : 200*((d:ℝ)-1)^2 * harmonicTail m 0 ≤ m)
+    (hw : (targets n d).card / regularCount n d m ≤ Real.exp 1)
+    (hε : degreeCut c*sizeError n d s c + 1/s ≤ ε)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    let w := (targets n d).card * finish G G
+    let B := Real.exp ((extremeRate c+ε)*d)
+    w ≤ B ∧ w/successMass n d ≤ B := by
+  have hu := rootFiniteUpper h hd hc hs hx G hG
+  obtain ⟨h₁,h₂⟩ := transferUpper h.positive h.half h.shape G hG hw
+    (numericalFloor h.positive h.half h.shape hp) hu
+  have ht := h.root_budget hb he
+  have hv := mul_le_mul_of_nonneg_left hε (Nat.cast_nonneg (α:=ℝ) d)
+  exact ⟨h₁.trans (Real.exp_le_exp.mpr (by linarith only [ht,hv])),
+    h₂.trans (Real.exp_le_exp.mpr (by linarith only [ht,hv,he]))⟩
+
+/-- Sharp asymptotic upper rate at any positive square-root multiplier. -/
+theorem rootExtremeUpper (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      let B := Real.exp ((extremeRate c + ε)*d i)
+      w ≤ B ∧ w/successMass (n i) (d i) ≤ B := by
+  intro ε hε
+  unfold regularEnumeration at hw
+  have ht := Real.one_lt_exp_iff.mpr (show (0:ℝ)<1 by norm_num)
+  filter_upwards [rootApproach n d m hn hd c hc hx ε hε,hw.eventually_lt_const ht]
+    with i hi hwi
+  obtain ⟨h,hd',hb,hs,hp,he,hx',hε'⟩ := hi
+  exact rootCompare h hd' hc hs hx' hb he hp hwi.le hε'
+
+theorem broadFloor {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : n ≤ d^2)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    Real.exp (-(b^20+y^8*((d:ℝ)^2/n)+4*k)) ≤ regularCount n d m * finish G G := by
+  obtain ⟨hg,hr⟩ := target_mem.mp hG
+  have hm := target_card h.shape hg hr
+  subst m
+  obtain ⟨r,E,hx,_⟩ := smoothFar h hd hs
+  obtain ⟨ht,hl,_⟩ := graphSmooth hd h.half hg hr hx
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have hp : 0 < smoothMass G d k := mul_pos
+    (gridScale n d G.card h.positive h.half h.shape).1
+    (div_pos (sum_pos (fun _ _ => Real.exp_pos _) univ_nonempty)
+      (Nat.cast_pos.mpr (Nat.factorial_pos _)))
+  refine le_trans ((Real.le_log_iff_exp_le hp).mp (le_trans ?_ hl)) ht
+  have hi := h.far_grid
+  have hu := h.width_gain
+  have hh : 0 ≤ 36*((d:ℝ)/(n-1:ℝ))*harmonicTail G.card 0 :=
+    mul_nonneg (mul_nonneg (by norm_num) h.rho_bound.1) (harmonic_nonneg _ _)
+  have hv : (d:ℝ)^2/(12*n) ≤ y^6*((d:ℝ)^2/n) := by
+    calc
+      _ ≤ (d:ℝ)^2/n := div_le_div_of_nonneg_left (by positivity) h.npos
+        (by linarith [h.npos])
+      _ ≤ _ := le_mul_of_one_le_left (by positivity) (one_le_pow₀ h.yo)
+  change _ ≤ -(d:ℝ)^2/(12*n)-gridError n d G.card-4*k
+  rw [neg_div]
+  linarith only [hi,hu,hh,hv,h.rough_short,h.bp,
+    Nat.cast_nonneg (α:=ℝ) (max k ⌈b^10⌉₊ - k)]
+
+theorem broadFiniteUpper {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : n ≤ d^2)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    regularCount n d m * finish G G ≤
+      Real.exp (b^20+y^8*((d:ℝ)^2/n) +
+        (b+(3*s*k+b^6+2*Real.exp (100/s)*largeRate n d))) := by
+  let f (q : ℕ) := (2*(q:ℝ)/d)^2
+  have hf : admissible d f := by
+    intro q hq
+    have hp : 0 < 2*(q:ℝ)/d := by positivity
+    exact ⟨sq_pos_of_pos hp,by unfold f; nlinarith⟩
+  have ht : 0 ≤ 2*Real.exp (100/s)*largeRate n d :=
+    mul_nonneg (by positivity) h.large_positive.le
+  rw [Real.exp_add]
+  exact (farUpper h hd hs f hf G hG).trans (mul_le_mul_of_nonneg_left
+    (uniformEnvelope h f ht (fun _ hq => growingExponent h.np h.dp hq s))
+      (Real.exp_pos _).le)
+
+theorem broadCompare {n d m k j : ℕ} {s y b ε : ℝ} (h : pointData n d m k j s y b)
+    (hs : n ≤ d^2) (hw : (targets n d).card / regularCount n d m ≤ Real.exp 1)
+    (hε : 2*Real.exp (100/s) + 1/s ≤ 2+ε)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    let w := (targets n d).card * finish G G
+    let B := Real.exp ((2+ε)*largeRate n d)
+    w ≤ B ∧ w/successMass n d ≤ B := by
+  have hd : 2 ≤ d := by
+    by_contra! hn
+    have hv : d=1 := by have := h.dp; omega
+    have hh := h.half
+    rw [hv] at hs hh
+    norm_num at hs hh
+    omega
+  obtain ⟨h₁,h₂⟩ := transferUpper h.positive h.half h.shape G hG hw
+    (broadFloor h hd hs) (broadFiniteUpper h hd hs G hG)
+  have ht := growingErrors h hs
+  have hv := mul_le_mul_of_nonneg_right hε h.large_positive.le
+  have hp : 0 ≤ b^20+y^8*((d:ℝ)^2/n) := by positivity
+  exact ⟨h₁.trans (Real.exp_le_exp.mpr (by linarith only [ht,hv,hp,Nat.cast_nonneg (α:=ℝ) k])),
+    h₂.trans (Real.exp_le_exp.mpr (by linarith only [ht,hv]))⟩
+
+/-- Uniform upper rate for sublinear degrees at least the square root of the vertex count. -/
+theorem growingExtremeUpper (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0))
+    (hs : ∀ᶠ i in atTop, n i ≤ d i ^ 2)
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      let B := Real.exp ((2+ε)*largeRate (n i) (d i))
+      w ≤ B ∧ w/successMass (n i) (d i) ≤ B := by
+  intro ε hε
+  obtain ⟨ht,hp⟩ := pointScales n d m hn hd hx
+  have hu := ((ht.inv_tendsto_atTop.const_mul 100).rexp.const_mul 2).add
+    ht.inv_tendsto_atTop
+  simp only [mul_zero,Real.exp_zero,mul_one,add_zero,Pi.inv_apply,←div_eq_mul_inv] at hu
+  unfold regularEnumeration at hw
+  have hv := Real.one_lt_exp_iff.mpr (show (0:ℝ)<1 by norm_num)
+  filter_upwards [hp,hs,hw.eventually_lt_const hv,hu.eventually_lt_const
+    (show (2:ℝ)<2+ε by linarith)] with i hi hsi hwi hui
+  exact broadCompare hi hsi hwi.le (by simpa only [one_div] using hui.le)
+
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
@@ -1217,3 +1429,5 @@ end RegularOrders
 #print axioms RegularOrders.farUpper
 #print axioms RegularOrders.finiteSubcritical
 #print axioms RegularOrders.relativeUniform
+#print axioms RegularOrders.rootExtremeUpper
+#print axioms RegularOrders.growingExtremeUpper
