@@ -95,7 +95,8 @@ meta def paperResults : List (String × Name) :=
    ("Pair tilt, line graph", ``EdgeOrders.lineModel),
    ("Pair tilt, forbidden count", ``EdgeOrders.lineDeficit),
    ("§2, enumeration ratio", ``EdgeOrders.gridScale),
-   ("§2, deterministic deficit", ``EdgeOrders.gridDeficit)]
+   ("§2, deterministic deficit", ``EdgeOrders.gridDeficit),
+   ("§2, matching case", ``EdgeOrders.matchingScale)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -150,7 +151,8 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.lineModel,
    ``EdgeOrdersChallenge.lineDeficit,
    ``EdgeOrdersChallenge.gridScale,
-   ``EdgeOrdersChallenge.gridDeficit]
+   ``EdgeOrdersChallenge.gridDeficit,
+   ``EdgeOrdersChallenge.matchingScale]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

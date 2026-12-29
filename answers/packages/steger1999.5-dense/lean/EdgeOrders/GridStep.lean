@@ -210,7 +210,7 @@ theorem scale_error (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
   obtain ⟨h₂,h₃⟩ := shift hd hs he
   have h₄ : (n:ℝ)*rho n d = d+rho n d := by unfold rho; field_simp; ring
   dsimp only at *
-  rw [(gridScale _ _ _ hd hs he).2,abs_le]
+  rw [(gridScale n d m (by omega) hs he).2,abs_le]
   rw [abs_le] at h₁
   constructor <;> linarith
 

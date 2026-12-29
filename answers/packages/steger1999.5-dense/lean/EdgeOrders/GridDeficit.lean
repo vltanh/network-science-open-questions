@@ -120,4 +120,41 @@ theorem gridDeficit (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*
   rw [abs_le]
   constructor <;> linarith
 
+/-- The enumeration expression for perfect matchings incurs at most a vanishing log loss. -/
+theorem matchingScale (n m : ℕ) (hn : 2 ≤ n) (he : n = 2*m) :
+    -1/(4*(n-1:ℝ)) ≤ Real.log (regularScale n 1 m) := by
+  have hn' : (2:ℝ) ≤ n := by exact_mod_cast hn
+  have hm : (n:ℝ) = 2*m := by exact_mod_cast he
+  have hp : 0 < (n:ℝ) := by linarith
+  have h₁ : 0 < (n:ℝ)-1 := by linarith
+  have h₂ : 0 < 1-1/(n:ℝ) := sub_pos.mpr ((div_lt_one hp).mpr (by linarith))
+  have ha : -1/(n-1:ℝ) ≤ Real.log (1-1/(n:ℝ)) := by
+    have h := Real.log_le_sub_one_of_pos (inv_pos.mpr h₂)
+    rw [Real.log_inv,show (1-1/(n:ℝ))⁻¹ = n/(n-1:ℝ) by field_simp,
+      show n/(n-1:ℝ)-1 = 1/(n-1:ℝ) by field_simp; ring] at h
+    rw [neg_div]
+    linarith
+  let g (j : ℕ) := (2*(j:ℝ)+1)/(n*(n-1:ℝ))
+  have hb (j : ℕ) (hj : j ∈ range m) : g j ≤ -Real.log (1-g j) := by
+    have ht : (j:ℝ)+1 ≤ m := by exact_mod_cast mem_range.mp hj
+    have hx : g j < 1 := by
+      unfold g
+      rw [div_lt_one (by positivity)]
+      nlinarith
+    linarith [Real.log_le_sub_one_of_pos (sub_pos.mpr hx)]
+  have hc : (∑ j ∈ range m, g j) = (m:ℝ)^2/(n*(n-1:ℝ)) := by
+    simp only [g,div_eq_mul_inv,←sum_mul,sum_add_distrib,←mul_sum,sum_index,
+      sum_const,card_range,nsmul_eq_mul]
+    ring
+  have hd := sum_le_sum hb
+  rw [hc] at hd
+  rw [(gridScale n 1 m le_rfl (by omega) (by omega)).2]
+  simp only [sum_range_one,Nat.cast_zero,zero_div,sub_zero,Real.log_one,neg_zero,mul_zero]
+  have he' : -1/(4*(n-1:ℝ)) =
+      1/4 + m*(-1/(n-1:ℝ)) + (m:ℝ)^2/(n*(n-1:ℝ)) := by
+    field_simp
+    nlinarith
+  rw [he']
+  exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left ha (Nat.cast_nonneg _))) hd
+
 end EdgeOrders

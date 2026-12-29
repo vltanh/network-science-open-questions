@@ -67,7 +67,7 @@ private theorem row_product {n d : ℕ} (h : d ≤ n-1) (hn : 1 ≤ n) :
   refine prod_congr rfl fun i hi => ?_
   rw [Nat.cast_sub ((mem_range.mp hi).le.trans h),Nat.cast_sub hn,Nat.cast_one]
 
-theorem regular_scale_ratio {n d m : ℕ} (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+theorem regular_scale_ratio {n d m : ℕ} (hd : 1 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
     regularScale n d m = Real.exp (1/4) *
       (∏ i ∈ range d, (n-1-(i:ℝ)))^n /
         (∏ j ∈ range m, (n*(n-1:ℝ)-2*j-1)) := by
@@ -103,7 +103,7 @@ private theorem scaled_product (k : ℕ) {c : ℝ} (hc : 0 < c) (g : ℕ → ℝ
     _ = _ := by rw [sum_sub_distrib,sum_const,card_range,nsmul_eq_mul]
 
 /-- Exact decomposition of the regular enumeration expression on the even and odd subgrids. -/
-theorem gridScale (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
+theorem gridScale (n d m : ℕ) (hd : 1 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m) :
     0 < regularScale n d m ∧
     Real.log (regularScale n d m) =
       1/4 + m * Real.log (1-1/(n:ℝ)) +
@@ -113,15 +113,15 @@ theorem gridScale (n d m : ℕ) (hd : 2 ≤ d) (hs : 2*d ≤ n) (he : n*d = 2*m)
   have hc : 0 < (n:ℝ)-1 := by
     have h : (2:ℝ) ≤ n := by exact_mod_cast (show 2 ≤ n by omega)
     linarith
-  have h₁ : (d:ℝ) < n-1 := by
-    have h : (d:ℝ)+1 < n := by exact_mod_cast (show d+1 < n by omega)
+  have h₁ : (d:ℝ) ≤ n-1 := by
+    have h : (d:ℝ)+1 ≤ n := by exact_mod_cast (show d+1 ≤ n by omega)
     linarith
   have he' : (n:ℝ)*d = 2*m := by exact_mod_cast he
   obtain ⟨hp,hp'⟩ := scaled_product d hc (fun i => i)
-    (fun i hi => (Nat.cast_lt.mpr (mem_range.mp hi)).trans h₁)
+    (fun i hi => (Nat.cast_lt.mpr (mem_range.mp hi)).trans_le h₁)
   obtain ⟨hq,hq'⟩ := scaled_product m (mul_pos hn hc) (fun j => 2*j+1) (by
     intro j hj
-    have h₀ := mul_lt_mul_of_pos_left h₁ hn
+    have h₀ := mul_le_mul_of_nonneg_left h₁ hn.le
     have h₂ : (j:ℝ)+1 ≤ (m:ℝ) := by exact_mod_cast mem_range.mp hj
     linarith)
   simp only [←sub_sub] at hq hq'
