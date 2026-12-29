@@ -769,4 +769,19 @@ theorem rootProfiles (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
       d i*(terminalSlope c θ z - ε) ≤ profileRate (n i) (d i) (m i) j -
         2*profileSize j*Real.log z := by sorry
 
+open Filter Topology in
+theorem growingProfiles (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ 2*d i ≤ n i ∧ n i*d i = 2*m i)
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0)) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∃ q k : ℕ, 1 ≤ k ∧ 8*k ≤ d i ∧ d i*k = 2*q ∧
+      (2-ε) * ((d i:ℝ)^3/n i) ≤ constantRate (n i) (d i) (m i) q k := by sorry
+
+open Filter Topology in
+theorem denseProfiles (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ 2*d i ≤ n i ∧ n i*d i = 2*m i)
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop) :
+    ∀ᶠ i in atTop, ∃ q k : ℕ, 1 ≤ k ∧ 8*k ≤ d i ∧ d i*k = 2*q ∧
+      Real.exp (-64) * ((d i:ℝ)^3/n i) ≤ constantRate (n i) (d i) (m i) q k := by sorry
+
 end EdgeOrdersChallenge
