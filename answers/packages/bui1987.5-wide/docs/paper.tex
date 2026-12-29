@@ -1,0 +1,330 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\D}{\mathbin{\triangle}}
+\title[Flow refinement at prescribed bisection width]{Flow refinement in regular graphs of prescribed bisection width}
+\subjclass[2020]{Primary 05C80. Secondary 05C21, 05C85}
+\keywords{Minimum bisection, random regular graph, network flow, random separation}
+\date{}
+\begin{document}
+\begin{abstract}
+Fix $d\ge3$ and choose a labelled simple $d$-regular graph on $2n$ vertices uniformly conditional on its minimum bisection width $b$. A deterministic polynomial algorithm finds a bisection of size $(1+o(1))b$ with high probability throughout $b=o(n)$. For each fixed $M$, it can attain the exact minimum up to $b=M n^{1-1/r}(\log n)^{2/r}$, where $r=\lceil d/2\rceil$. The method combines a vector relaxation, repeated minimum cuts with finite terminal capacities, and a computation on small components. A counting argument allows the law conditioned on width to differ substantially from the planted law.
+\end{abstract}
+\maketitle
+
+\section{The larger-width question}
+
+For a set $A$ of $n$ vertices write $\cut(A)$ for the number of edges between $A$ and its complement. The width of the graph is $b=\min_{|A|=n}\cut(A)$. Bui, Chaudhuri, Leighton and Sipser \cite[pp.~171--173, 183--185]{B} give a flow algorithm for fixed degree $d\ge3$ that certifies the exact minimum with high probability for $b=o(n^{1-1/r})$, with $r=\lceil d/2\rceil$. They ask about larger widths allowing approximation \cite[p.~190]{B}. Their distribution is uniform over labelled simple regular graphs of width exactly $b$. Sampling a graph together with a distinguished bisection of size $b$ can bias the distribution towards graphs of smaller width or with many bisections of that size.
+
+\begin{main}
+Fix an integer $d\ge3$ and $M>0$. There is a deterministic polynomial algorithm taking only the graph as input. Let $n$ tend to infinity along any sequence for which the stated width class is nonempty. There are positive constants $c_d<1$ and $C_d$ such that, for $1\le b\le c_dn$, with probability tending to one the output size is at most
+\[
+ b+C_d\frac{\mu}{L},\qquad
+ p=b/n,\quad L=\log(1/p),\qquad \mu=np^r .
+\]
+With probability tending to one the algorithm is exact for
+$b\le M n^{1-1/r}(\log n)^{2/r}$. At $b=0$ it is always exact.
+\end{main}
+
+In particular the relative error tends to zero in probability for every sublinear positive width. In degree three the exact range includes any fixed multiple of $\sqrt n\log n$. For $b>c_dn$ even the bound $dn$ on every cut gives a bounded ratio. No vanishing relative error at fixed positive width density or certificate of optimality is claimed. The algorithm uses a vector initialization and component optimization in addition to flow. Its polynomial degree can be large and depends on $d$ and $M$.
+
+In related models Brito et al.\ \cite[Definition~1 and Theorem~3]{R} use fixed within-class and cross-degrees and a majority refinement. Coja-Oghlan et al.\ \cite[Sections 1 and 2]{C} study independent edges, emphasizing the role of a core and small components in the minimum. Neither model conditions on minimum width in the regular ensemble. Here the geometry needed after flow is enforced by counting sets that are both dense in edges and rich in endpoints of the distinguished cut.
+
+\section{The cost of conditioning}
+
+Use the point-labelled construction of \cite[Section 2.1]{B}. Choose an ordered split $(A,\bar A)$ uniformly, put $d$ distinct ports at each vertex, and mark $b$ uniformly chosen ports in each half independently. Match the marked ports across by a uniform bijection. Pair unmarked ports uniformly within each half, independently. Necessarily $dn-b$ is even. Write $t(S)$ for the number of marks at vertices of $S$, and $e(S)$ for the number of edges with both endpoints in $S$, counted with multiplicity. A loop contributes two to degree.
+
+The probability, under this planted law, of simplicity and a unique minimum split of size $b$ (up to reversal) with the distinguished split minimizing is at least
+\begin{equation}\label{eq:lower}
+                         \exp[-C_0(1+\mu)]
+\end{equation}
+for $p$ sufficiently small. All constants in the probability estimates may depend on $d$. The proof follows.
+
+\subsection*{A completion of the internal pairings}
+When $dn$ is even, take a uniform full pairing in a half. For odd $dn$ add one auxiliary port, pair uniformly, erase the edge at the auxiliary port and mark its ordinary partner. In either case choose $\lfloor b/2\rfloor$ ordinary edges uniformly without replacement from the $\lfloor dn/2\rfloor$ ordinary pairs, erase them and mark their endpoints. The result in the half has exactly the required law by transitivity of permutations of the ordinary ports on partial pairings with $b$ unpaired ports.
+
+The ordinary edges before the uniform deletions satisfy the following properties simultaneously with probability bounded below by a positive constant. They have no cycles of length at most nine, counting loops and double edges as cycles. Every set $S$ with $s=|S|\le\eta n$ spans at most $1.1s$ edges for some small fixed $\eta>0$. Every set of size $\eta n\le s\le n/2$ has boundary at least $\gamma s$ for some $\gamma>0$. The failure probability of this last property alone is $\exp(-\Omega(n))$.
+
+Here are details for both parities. The expected count of cycles of fixed length $j$ tends to $(d-1)^j/(2j)$ by choosing cyclically ordered vertices and an ordered pair of ports at each, dividing by $2j$, and requiring the indicated pairs. This counts the two short-cycle conventions above. The same multiplication for disjoint cycles gives the products of means for each fixed joint factorial moment. Overlapping distinct cycles cost $O(n^{-1})$ since their union has more edges than vertices, and there are finitely many patterns for any fixed moment. Inclusion-exclusion truncated at even and odd orders, then taken to infinity, gives positive limiting probability of no such cycles. For small sets, requiring $m=\lceil1.1s\rceil$ prescribed pairs costs at most $(C/n)^m$. The choices of vertices and pairs are bounded by $\binom ns(ds)^{2m}/m!$, giving a summable bound $[C(s/n)^{0.1}]^s$ with sum $o(1)$ for small enough $\eta$.
+
+For the boundary bound let $D$ be the full even port count, $a=ds$, and $j$ the number of pairs crossing the port set including a possible pair to the auxiliary port. Its exact probability is
+\[
+ \binom aj\binom{D-a}j j!\,
+ \frac{(a-j-1)!!(D-a-j-1)!!}{(D-1)!!}
+\]
+when parities allow, with $(-1)!!=1$. By Stirling's formula the logarithm divided by $n$ at $j/n\to0$, $s/n\to x\in[\eta,1/2]$ tends to $-d h(x)/2$, where $h(x)=-x\log x-(1-x)\log(1-x)$. The rate from the factorials is continuous in $x,j/n$ up to $j/n=0$ by $0\log0=0$. Multiplication by $\binom ns$ thus still gives a uniformly negative rate for $j\le\gamma s+1$ and sufficiently small $\gamma$, since $d>2$. Summation gives the asserted exponential bound. The argument works at any fixed positive lower fraction in place of $\eta$.
+
+\subsection*{Avoiding nearby marks}
+Require every internal ball of radius four \emph{after} deletion to contain at most $r-1$ marks, counting ports. The endpoints of a single erased edge cannot both be in such a ball because the resulting path of length at most eight would give a short cycle in the completion. It therefore suffices to forbid deletion of any $r$ distinct ordinary edges each incident with a common radius-four ball of the completion. When the auxiliary mark occurs, forbid also deletion of $r-1$ such edges for any ball containing that mark. The first list has $O(n)$ entries and the second $O(1)$ by bounded degree.
+
+To bound the avoidance probability for $k=\lfloor b/2\rfloor$ deletions, first delete independently with probability $2k/\lfloor dn/2\rfloor$. The decreasing avoidance events have joint probability at least the product of their probabilities. Indeed, positive association for two decreasing functions follows by induction conditioning on the last bit, since the conditional means are decreasing in that bit. Iterate for products of indicators. Hence the probability is at least $\exp[-C(1+np^r)]$. The count of deletions is below $k$ with probability at most $\exp(-k/4)$ by the binomial lower tail bound. Conditional on the count the deleted set is uniform, and avoidance probability decreases with count. Subtracting this tail thus gives a lower bound at count $k$. For sufficiently small $p$ and sufficiently large $k$ the subtraction loses at most half since $np^r=bp^{r-1}$. For bounded $k$, the union bound at fixed count gives probability $1-o(1)$, even requiring all marked vertices distinct in each half.
+
+Conditional on mark locations, a uniform cross matching is simple with probability bounded below. For large $b$, classify bijections by excess $j$ of edges over distinct occupied vertex pairs. Choose an edge of multiplicity at least two (at least $j$ choices of matched port pair), and any second edge such that swapping right endpoints creates two previously unoccupied pairs. At most $2d^2$ choices are excluded for the second edge. Excess drops by one or two. For a reverse move the first left endpoint and second right endpoint must already be adjacent, giving at most $bd^2$ ordered choices. If $N_j$ counts bijections at excess $j$, then $jN_j\le 2d^2(N_{j-1}+N_{j-2})$, with negative indices zero. For $P(z)=\sum N_jz^j$, integrate $P'(z)\le2d^2(1+z)P(z)$ on $[0,1]$ to get $P(1)\le e^{3d^2}P(0)$. Bounded $b$ was covered by distinct marks.
+
+\subsection*{Strict cost on each side}
+For $S$ in a half the internal boundary minus $t(S)$ equals $ds-2e(S)-2t(S)$. Here and in the numbered statements the counting variables are integers.
+
+\begin{lemma}\label{lem:deficit}
+For $d\ge4$, $s\ge0$, $10e\le11s$ and $2t\le (r-1)s$ one has $2(ds-2e-2t)\ge s$.
+\end{lemma}
+\begin{proof}
+Use $r-1\le d-3$ and substitute both upper bounds.
+\end{proof}
+
+\begin{lemma}\label{lem:cubic}
+For $s\ge0$, $10e\le11s$ and $3t\le s$ one has $10(3s-2e-2t)\ge s$.
+\end{lemma}
+\begin{proof}
+Substitute $2e\le 11s/5$ and $2t\le 2s/3$.
+\end{proof}
+
+For $s\le\eta n$, split $S$ into its internal connected components. A singleton has positive margin since $t\le r-1$. For $d\ge4$ and larger components sum the bound on marks in radius-one balls over the component. Each mark is counted at least twice, so Lemma~\ref{lem:deficit} applies. For $d=3$ a pair has at most one mark and margin at least two. In a component of size at least three the radius-two balls within the component around marked vertices are disjoint, each of size at least three, since distinct marks are at distance greater than four. Apply Lemma~\ref{lem:cubic}. For $\eta n\le s\le n/2$, the completion boundary loses at most $b$ edges and $t(S)\le b$. Take $2p<\eta\gamma$. Every nonempty set of size at most $n/2$ then has positive margin. A competing split can be oriented to exchange equal sets of size at most $n/2$. The sum of their internal boundaries exceeds all potentially saved cross edges. This proves uniqueness and \eqref{eq:lower}.
+
+\begin{lemma}\label{lem:transfer}
+For real masses $P>0$, $0<G\le T$, $0\le B\le F$ one has
+\[
+                    \frac{B}{T}\le\frac{F/P}{G/P}.
+\]
+\end{lemma}
+\begin{proof}
+Cancel $P$ and use $BG\le FT$.
+\end{proof}
+
+Let $P$ count all ordered planted outcomes with port labels, $G$ the good unique outcomes above. Give each simple graph of width $b$ mass $2(d!)^{2n}$, counting port assignments and orientations of one minimizing split. Their total $T$ satisfies $T\ge G$. Declare a graph bad if no minimizing split has the structural properties to be specified. Its mass is accounted for among the planted outcomes failing those properties. Thus $B$, the total bad mass, is at most the planted failure count $F$. By Lemma~\ref{lem:transfer} it suffices to make the planted failure probability $o(\exp[-C_0(1+\mu)])$. This avoids an assumption of typical uniqueness under the width law.
+
+\section{Rare sets under the planted law}
+
+Fix
+\[
+ K=64(r+1),\quad B_*=1+d+\cdots+d^{2K},\qquad
+ K'=256(r+1)B_*^2,\qquad H=C_1\mu/L .
+\]
+The constant $C_1\ge1$ will be large. Reduce the permitted upper bound $c_d$ on $p$ as necessary. All sets in this section are in the full graph. With planted failure probability $o(\exp[-C_0(1+\mu)])$, the following hold simultaneously for sets $S$ of size $H\le s\le\eta n$ with $s\ge1$, after decreasing $\eta$ if needed.
+\begin{align}
+ e(S)&\le 1.1s, \label{eq:dense}\\
+ e(S)\ge(1-1/K)s &\ \Longrightarrow\ t(S)<s/4, \label{eq:many}\\
+ e(S)\ge(1-1/K')s &\ \Longrightarrow\ t(S)<s/(2B_*^2). \label{eq:few}
+\end{align}
+There is no lower bound on $H$ here.
+
+\begin{lemma}\label{lem:crossed}
+If $s\le4t$, then $s\le8(\max(t,2u)-u)$.
+\end{lemma}
+\begin{proof}
+The maximum is at least the average of $t$ and $2u$.
+\end{proof}
+
+To prove the probability bounds, fix $m=O(s)$ disjoint port pairs inside $S$, of which $u$ run across the distinguished split. For these pairs to occur with $t(S)\ge \tau s$, at least $\max(\lceil\tau s\rceil,2u)$ specified marks are needed after choosing a subset of the $ds$ ports. A prescribed set of $j$ marks costs at most $(b/(dn))^j$ by sampling without replacement separately in each half. Given all marks, the cross matches cost at most $(\mathrm e/b)^u$, by the geometric mean of the largest $u$ factors of $b!$, and the internal matches at most $(C/n)^{m-u}$ for small $\eta,p$. Infeasible prescriptions have probability zero. Including mark choices, this gives
+\[
+ C^s n^{-m} p^{\max(\tau s,2u)-u}\le C^s n^{-m}p^{\tau s/2}
+\]
+by the averaging in Lemma~\ref{lem:crossed}, valid at any threshold. In particular we can set $\tau=0$. Choosing $S$ and the pairs costs at most $\binom{2n}s(ds)^{2m}/m!$. For $s/2\le m\le 2s$ the probability of any such set is therefore at most
+\begin{equation}\label{eq:count}
+                 C^s(s/n)^{m-s}p^{\tau s/2}.
+\end{equation}
+
+For \eqref{eq:many} and \eqref{eq:few} take $m=\lceil(1-1/J)s\rceil$ with $(J,\tau)=(K,1/4)$ and $(K',1/(2B_*^2))$ respectively. Since $s\ge H$ implies $\log(n/s)\le rL+\log L\le(r+1)L$ for $L$ large, \eqref{eq:count} is at most $\exp(-c sL)$ for a constant $c>0$. For \eqref{eq:dense} use $m=\lceil1.1s\rceil$, $\tau=0$. This gives at most $\exp[-c s\log(n/s)]$ by choosing $\eta$ small. The latter sum is also a geometric tail bound starting at $s_0=\max(1,\lceil H\rceil)$ since $(s\log(n/s))'\ge \log(1/\eta)-1$ throughout the range. If $H<1$ then $\log(n/s_0)=\log n\ge L$. Otherwise $s_0\le 2H$ gives $\log(n/s_0)\ge rL+\log L-\log(2C_1)\ge L$ for sufficiently small $p$.
+
+Consequently total failure is at most $C\exp[-c\max(L,C_1\mu)]$ with $c$ independent of $C_1$. First choose $C_1$ large compared with $C_0/c$, then $c_d$ sufficiently small. The required little-oh follows since $\max(L,\mu)\to\infty$. Any additional event with failure at most $\exp(-c'n)$ at a fixed $c'>0$ can be included by further reducing $c_d$.
+
+One explicit choice for use in the algorithm is
+\[
+ C_0=100(dB_*)^{r+2},\quad c=1/(100B_*^2),\qquad
+ C_1=1000 B_*^2(C_0+1).
+\]
+Indeed the negative logarithm of the completion success probability per half is at most $1+\sum_{j=1}^9(d-1)^j/(2j)$ for large $n$. The first avoidance list has size at most $n(dB_*)^r$ and the second at most $B_*(dB_*)^{r-1}$. The independent deletion probability is at most $p$, so $-\log(1-x)\le2x$ for $x\le1/2$ bounds the product loss, with the auxiliary contribution at most two for small $p$. Including the factor of two per half for conditioning on count and the matching loss $3d^2$ gives the stated $C_0$. In \eqref{eq:count} the rate $\tau/2-(r+1)/J$ exceeds $2c$ in both cases, and $0.1>2c$ in the density estimate. Taking $p,\eta$ small absorbs exponential constants. Their thresholds need not be supplied to the algorithm.
+
+\section{A starting cut}
+
+It suffices for a trial starting cut to differ from the distinguished split on $O_d(b)$ vertices. This section gives a polynomial construction. The subsequent flow argument needs only this bound.
+
+\subsection*{Expanding cores}
+In the internal completion of each half require at least $\gamma s$ boundary edges for every $s$ between $\eta n$ and $n/2$, using the final small $\eta$ and a corresponding fixed $\gamma$. It suffices to require at least $\gamma s-b$ boundary edges in the actual internal graph. The latter property depends only on the split and graph. Failure is exponentially small by the completion argument. For smaller sets with $s\ge H$, \eqref{eq:dense} gives internal boundary at least $(d-2.2)s-b$. As $H/b=C_1p^{r-1}/L$ is small, for some constants $\alpha,D_0>0$ every set in a half with $D_0 b\le s\le n/2$ has internal boundary at least $\alpha s$. These are the last requirements for applying the mass comparison. Henceforth work with a simple graph and a minimizing split $A,\bar A$ having these properties and \eqref{eq:dense}--\eqref{eq:few}.
+
+Each half contains an induced graph on all but $O_d(b)$ vertices with edge expansion at least $\alpha/4$. Indeed repeatedly remove a nonempty set of size at most half the current order with fewer than $\alpha/4$ boundary edges per vertex in the remaining graph. The union removed has original internal boundary at most $\alpha/4$ times its size. At the first crossing of $D_0b$ its size would be at most $n/2+D_0b/2$, so its smaller side has size at least $D_0b$ and at least half the removed size, a contradiction for small $c_d$. These cores need not be known to the algorithm.
+
+\subsection*{Vector relaxation and precision}
+Put $N=2n$. Try every integer budget $w$ from zero to $dn$, keeping candidates from all successful trials. For $w=b$ the symmetric matrix constraints
+\begin{equation}\label{eq:SDP}
+ X\succeq0,\quad X_{ii}=1,\quad X\mathbf 1=0,\quad
+ \sum_{ij\in E}(X_{ii}+X_{jj}-2X_{ij})\le4w
+\end{equation}
+are feasible by taking the outer product of the signs of the split. Count each undirected edge once. Use tolerance $\epsilon=N^{-3}$ in each scalar constraint and allow $X+\epsilon I\succeq0$.
+
+For clarity, a polynomial bit algorithm for this tolerance starts at $X=0$. A scalar violation by more than $\epsilon$ gives a symmetric normal $U$ pointing outwards, divided by $N^3$ so that $\|U\|_F\le1$ and $\langle U,X-X_*\rangle\ge\rho=\epsilon/N^3$ for any exact solution $X_*$. If $X+\epsilon I$ fails the semidefinite test, take a rational vector $z$ with negative quadratic form and use $U=-zz^\top/(z^\top z)$. A symmetric elimination finds $z$ with polynomial bit size. Pivot on positive diagonal entries, using Schur complements. A negative diagonal gives a witness, and a zero diagonal with a nonzero off-diagonal gives one on the corresponding two coordinates by choosing the zero-diagonal coefficient sufficiently large with opposite sign. Lift by solving the eliminated positive block. The coefficients are ratios of minors and have polynomial bit size on the grid below.
+
+Replace $X$ by $X-\rho U$ and round symmetrically to a dyadic grid of step at most $\rho^2/(100N^2)$ with $O(\log N)$ bits after the point. Before rounding, squared distance to $X_*$ decreases by at least $\rho^2$. Initially the distance is at most $N$ by unit diagonal and positivity, so the rounding error in norm of at most $\rho^2/(100N)$ leaves a decrease of at least $\rho^2/2$ by induction. Cap the trial at $\lceil 2N^2/\rho^2\rceil+1$ steps and abandon it if still unsuccessful. Even infeasible trials have polynomial bit size by the step bound. A feasible trial succeeds.
+
+\subsection*{Reading a row}
+Represent $X+\epsilon I$ as a Gram matrix of vectors $v_i$. At $w=b$ their squared norms lie between $1$ and $1+2\epsilon$, their sum has squared norm $O(N\epsilon)$ by the row equations, and their squared edge differences sum to $O(b+1)$. On each core with mean vector $\bar v$,
+\[
+             \sum_i\|v_i-\bar v\|^2=O_d(b+1)
+\]
+where the sum is over that core. Indeed for a scalar function subtract a median and take the positive or negative part $g$. Integrate the boundaries of levels of $g^2$ to obtain
+\[
+ \tfrac{\alpha}{4}\sum g_i^2
+ \le\sum_{ij}|g_i^2-g_j^2|
+ \le\Big(\sum_{ij}(g_i-g_j)^2\Big)^{1/2}
+       \Big(2d\sum g_i^2\Big)^{1/2}.
+\]
+Use both parts, the minimizing property of the mean, and sum over coordinates.
+
+Thus the core means have norms $1+O_d(b/n)$ for $b\ge1$ and their sum has norm $O_d(b/n)$ since only $O_d(b)$ vectors were removed. In each core all but $O_d(b)$ vectors are within $1/10$ of their mean. For $c_d$ small, a row indexed by such a vector in the first core has positive inner product with all such vectors there and negative inner product with all such vectors in the other core. Try the signs of every row of $X+\epsilon I$, with any fixed rule at zero. One resulting cut $Y_0$ satisfies $|Y_0\D A|=O_d(b)$.
+\section{Flow and the remaining errors}
+
+From each seed $Y$ compute a minimizer $Z$ of
+\[
+                        4\cut(Z)+|Y\D Z|.
+\]
+Use capacity four on each graph edge, unit capacity from the source to each vertex of $Y$ and unit capacity from each vertex outside $Y$ to the sink. The source side realizes the displayed objective. If the minimum is strictly less than $4\cut(Y)$, replace $Y$ by $Z$ and repeat. Otherwise keep $Y$ and stop. Each replacement reduces the integer cut, so this is polynomial by integral augmenting paths.
+
+\begin{lemma}\label{lem:motion}
+Let $c_i,m_i$ be integer sequences with $4c_{i+1}+m_i\le4c_i$. Then $4c_k+\sum_{i<k}m_i\le4c_0$.
+\end{lemma}
+\begin{proof}
+Induct on $k$, adding the step inequality.
+\end{proof}
+
+Use the cut values and the successive numbers of moved vertices, extending constantly with zero movement after stopping. The good seed has cost at most $b+d|Y_0\D A|=O_d(b)$. By Lemma~\ref{lem:motion} the final error set $D=Y\D A$ has size $O_d(b)$, so by decreasing $c_d$ we have $|D|\le\eta n$. At termination,
+\begin{equation}\label{eq:stable}
+          4(\cut(Y)-\cut(Y\D C))\le |C|
+                    \qquad\text{for every vertex set }C.
+\end{equation}
+
+For an edge $z$ let $a_X(z)$ be the indicator that its endpoints have different $X$-labels. A set $C$ is a closed set of errors when $C\subseteq D$ and no edge goes from $C$ to $D\setminus C$. This says that it is a union of connected components of the graph induced by $D$.
+
+\begin{lemma}\label{lem:edge}
+Suppose on an edge $z$ every endpoint in $C$ is erroneous and any endpoint outside $C$ adjacent along $z$ to one in $C$ is correct. Then
+\[
+             a_Y(z)-a_{Y\D C}(z)=a_C(z)(1-2a_A(z)).
+\]
+\end{lemma}
+\begin{proof}
+When both endpoints or neither are flipped the difference is zero. Otherwise the labels disagree with the reference at exactly one endpoint before the flip and at neither after it. Thus the original indicator was $1-a_A(z)$.
+\end{proof}
+
+\begin{theorem}\label{thm:gain}
+For a closed set of errors $C$,
+\[
+     \cut(Y)-\cut(Y\D C)=\sum_{z\in E}a_C(z)(1-2a_A(z)).
+\]
+\end{theorem}
+\begin{proof}
+Subtract the edge sums and apply Lemma~\ref{lem:edge} term by term.
+\end{proof}
+
+\begin{theorem}\label{thm:mark}
+Assume \eqref{eq:stable}. For a closed set of errors $C$ with $s=|C|$, let $e,t$ satisfy $10e\le11s$ and
+\[
+          3s-2e-2t\le\sum_{z\in E}a_C(z)(1-2a_A(z)).
+\]
+Then $s\le4t$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:gain} and \eqref{eq:stable} bound the right side by $s/4$. Substitute $2e\le 11s/5$ and rearrange, using $s\ge0$.
+\end{proof}
+
+The hypotheses hold with $e=e(C)$ and $t=t(C)$ for $s\ge H$ by \eqref{eq:dense}. The ordinary boundary is $ds-2e(C)$ and at most $t(C)$ of its edges cross $A$. Here a marked vertex means any endpoint of an edge crossing $A$.
+
+\subsection*{Locating the errors}
+The union of components of $D$ larger than $K$ has size less than $H$. Indeed it spans at least $(1-1/K)s$ edges by taking spanning trees, so at size $s\ge H$ Theorem~\ref{thm:mark} contradicts \eqref{eq:many}. For the same reason the union of all cyclic components of $D$ has size less than $H$, as does the union of all components of $D$ without a mark, in the latter case directly by Theorem~\ref{thm:mark}. These statements include the case $0<H<1$, where the indicated unions must be empty.
+
+Let $P$ be the $K$-neighbourhood in the graph of all endpoints of edges crossing $Y$, including the endpoints. This is computable without knowing $A$. A component $C$ of $D$ with $s\le K$ and a vertex outside $P$ has no incident edge crossing $Y$. It is monochromatic in $Y$ and hence in $A$. Every edge leaving it crosses $A$ by closedness.
+
+\begin{lemma}\label{lem:tree}
+If the cost of another split satisfies
+\[
+              b'\le b-(ds-2(s-1))+(d-2)s,
+\]
+then $b'<b$.
+\end{lemma}
+\begin{proof}
+The right side equals $b-2$.
+\end{proof}
+
+If the indicated $C$ is a tree, exchanging it against $s$ marked vertices in the opposite half of $A$ away from its neighbours would save all $ds-2(s-1)$ edges leaving $C$. Each selected opposite vertex costs at most $d-2$, since it has a crossing edge and the shared edges among the selected vertices are internal to their original half. There are at least $b/d$ marked vertices on that side, and at most $ds$ are neighbours of $C$. For $b>d(d+1)K$ there are enough choices, contradicting minimality by Lemma~\ref{lem:tree}. For all smaller widths use the following additional polynomial trial. Enumerate edge subsets up to the fixed size $d(d+1)K$, delete them and check whether component sizes have a subset summing to $n$ by the usual subset-sum table. At the actual cut edges the answer is yes, so keeping the best balanced result gives exactness in this range.
+
+\subsection*{Dividing the search region}
+Let $F$ be the union of components of $P$ of order at most $K'$. We show that
+\begin{equation}\label{eq:residual}
+                    |D\setminus F|=O_d(H).
+\end{equation}
+First $|D\setminus P|<2H$ by the large-component and cyclic-component estimates and the tree argument. For the discarded part $S=P\setminus F$, put $s=|S|$. Every endpoint of a $Y$-cut edge either is marked or is within one step of $D$. In fact a $Y$-cut endpoint outside $D$ that is unmarked must have a neighbour in $D$. Every component of $D$ of order at most $K$ containing a mark has all its vertices within $K-1$ steps of a mark. Consequently, all but at most $2 B_*H$ vertices of $P$ are within $2K$ steps of a mark. The exceptional vertices are in the $(K+1)$-neighbourhood of the large or unmarked components of $D$.
+Also $|P|\le2 B_*\cut(Y)=O_d(b)$.
+
+If $s\ge4B_*H$, let $S'$ be its $2K$-neighbourhood and $s'=|S'|$. By reducing $c_d$ we have $H\le s\le s'\le B_*s\le\eta n$. At least $s/2$ vertices of $S$ are within $2K$ steps of marks, giving $t(S')\ge s/(2B_*)\ge s'/(2B_*^2)$. Every component of $S'$ contains a component of $S$, of order greater than $K'$. Hence $e(S')\ge(1-1/K')s'$ contrary to \eqref{eq:few}. This proves \eqref{eq:residual}, in fact with constant $2+4B_*$.
+
+\section{Balance and exact repair}
+
+When the labels outside disjoint blocks are frozen at $Y$ and there are no edges between blocks, the changes in cut and size add over blocks. Enumerate all assignments within each block and record the minimum cost change for each size change. Combine the tables by adding changes and minimizing at each total size, retaining choices to reconstruct a minimizer. This is polynomial for block sizes bounded by a constant times $\log n$.
+
+First take the components of $F$ as blocks and minimize $\cut(Z)+d\,\big||Z|-n\big|$. Move arbitrary vertices from the larger side to balance the result. Each move costs at most $d$, so the penalized value bounds the final cut.
+
+\begin{lemma}\label{lem:round}
+For integers $d\ge0$, $b,h,k,c,u$ with $c\le b+dh$, $-h\le k\le h$ and $u\le c+d|k|$, one has $u\le b+2dh$.
+\end{lemma}
+\begin{proof}
+Use $d|k|\le dh$.
+\end{proof}
+
+Compare with the assignment restoring $A$ on $F$. Its error count is $h=|D\setminus F|$, cost at most $b+dh$, and absolute imbalance in side size at most $h$. Lemma~\ref{lem:round} thus gives the desired additive bound by \eqref{eq:residual}.
+
+\subsection*{Isolating a logarithmic residual}
+For exact repair colour a subset $U$ of vertices outside $F$ red and the other outside vertices green. Write $X=D\setminus F$ and let $T$ be the union of components of $F$ adjacent to $X$. We will arrange that all of $X$ is red and every neighbour of $X\cup T$ outside $F\cup X$ is green.
+
+\begin{lemma}\label{lem:color}
+Let $R$ be an adjacency relation. Suppose every neighbour in $F$ of a vertex of $T$ or $X$ lies in $T$, and every neighbour in $U$ of a vertex of $X\cup T$ lies in $X$. Then every neighbour in $F\cup U$ of a vertex of $X\cup T$ lies in $X\cup T$.
+\end{lemma}
+\begin{proof}
+For a neighbour in $F$ apply the first hypothesis, and for a neighbour in $U$ apply the second.
+\end{proof}
+
+We have $|X\cup T|\le(1+dK')h$. By Lemma~\ref{lem:color}, under the required colouring every component of $F\cup U$ meeting $X$ is contained in $X\cup T$. For an integer budget $k$, allow every component of $F\cup U$ of size at most $k$ as a free block. Within larger components freeze the red vertices and allow each component of $F$ as a separate free block. There are no edges between the resulting blocks. If $k\ge (d+1)(1+dK')h$, the prescribed colour constraints involve at most $k$ vertices and the balanced assignments in the table include $A$. Use the minimum at size $n$, skipping infeasible trials.
+
+Use $k=\lceil C_2\log_2 N\rceil$ with a fixed integer $C_2$. A polynomial family realizes every pattern on any $k$ or fewer coordinates by the powering construction of Alon et al.\ \cite[Construction~3]{AGHP}. Explicitly use a field of size $Q$, the least power of two greater than $N2^k$. For each field element $x$ and each binary linear functional $y$ on the field, colour vertex $i$ by $y(x^i)$ for $0\le i<N$ and restrict to the outside vertices. For any nonempty subset the corresponding parity is unbiased over $y$ unless the polynomial sum of those powers vanishes at $x$, affecting at most $N-1$ choices. Expanding an indicator of a specified pattern on $j\le k$ bits in sign characters gives frequency at least $2^{-j}-N/Q>0$. A field representation is obtainable by testing monic binary polynomials of degree $\log_2 Q$ for irreducibility by trial division. This and enumeration of the family are polynomial for fixed $C_2$.
+
+If $b\le M n^{1-1/r}(\log n)^{2/r}$ and $b>0$, then $\mu\le M^r(\log n)^2$ and $L\ge(\log n)/(2r)$ for sufficiently large $n$. Hence $h\le (2+4B_*)2rC_1 M^r\log n$ on the good event. Take
+\[
+ C_2=\left\lceil 1+(d+1)(1+dK')(2+4B_*)2rC_1\lceil M\rceil^r\right\rceil .
+\] Neither $h$ nor $b$ is needed at execution. Across all budgets, seeds, and repair trials return the cheapest balanced output, including an arbitrary bisection as fallback. This finishes the proof.
+
+\section{Limits and checks}
+
+A narrower obstacle to exactness at larger widths is the possibility of an error set of order $\mu/L$ outside the bounded blocks. The loss in the counting argument arises because a planted probability must overcome the cost of conditioning. One approach would be to compare directly the numbers of width-$b$ graphs with and without large connected sets carrying many cross endpoints, by exchanges preserving optimality of a designated split.
+
+The accompanying program enumerates simple cubic graphs on eight labels and checks multiplicities against the port counts. It verifies integral terminal cuts against exhaustive objectives, the signed boundary formula on error components, and the block computations against exact widths on finite examples. These checks concern the finite steps of the argument. They do not estimate asymptotic success probabilities.
+
+\begin{thebibliography}{9}
+\bibitem{AGHP}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta,
+\emph{Simple constructions of almost $k$-wise independent random variables},
+Random Structures Algorithms \textbf{3} (1992), 289--304.
+\doi{10.1002/rsa.3240030308}.
+\bibitem{R}
+G.~Brito, I.~Dumitriu, S.~Ganguly, C.~Hoffman and L.~V.~Tran,
+\emph{Recovery and rigidity in a regular stochastic block model},
+\arxiv{1507.00930}.
+\bibitem{B}
+T.~N.~Bui, S.~Chaudhuri, F.~T.~Leighton and M.~Sipser,
+\emph{Graph bisection algorithms with good average case behavior},
+Combinatorica \textbf{7} (1987), 171--191.
+\doi{10.1007/BF02579448}.
+\bibitem{C}
+A.~Coja-Oghlan, O.~Cooley, M.~Kang and K.~Skubch,
+\emph{The minimum bisection in the planted bisection model},
+Theory Comput. \textbf{13} (2017), no.~8, 1--22.
+\doi{10.4086/toc.2017.v013a008}.
+\end{thebibliography}
+\end{document}
