@@ -6,6 +6,7 @@ public import EdgeOrders.Extremal
 public import EdgeOrders.Sampler
 public import EdgeOrders.Contact
 public import EdgeOrders.Model
+public import EdgeOrders.Deficit
 
 public section
 open Finset
@@ -190,5 +191,32 @@ theorem likelihoodOrders (G : Finset (V × V)) (m : ℕ) (hg : simple G) (hm : G
 theorem graphModel (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
     controlled (2*d*(d+1)) (siteH G) (siteDeficit G) (siteCharge G) := by
   exact EdgeOrders.graphModel G d hg hr
+
+theorem livePair {E : Type} [DecidableEq E] (G : Finset E) (t : ℕ) (ht : t ≤ G.card)
+    (e f : E) (he : e ∈ G) (hf : f ∈ G) (hne : e ≠ f) :
+    orderMean (fun π : Fin G.card ≃ ↥G => live π t e * live π t f) =
+      (t:ℝ) * ((t:ℝ)-1) / ((G.card:ℝ)*(G.card-1:ℝ)) := by
+  exact EdgeOrders.livePair G t ht e f he hf hne
+
+theorem liveTriple {E : Type} [DecidableEq E] (G : Finset E) (t : ℕ) (ht : t ≤ G.card)
+    (e f g : E) (he : e ∈ G) (hf : f ∈ G) (hg : g ∈ G) (hne : e ≠ f)
+    (heg : e ≠ g) (hfg : f ≠ g) :
+    orderMean (fun π : Fin G.card ≃ ↥G => live π t e * live π t f * (1-live π t g)) =
+      (t:ℝ) * ((t:ℝ)-1) * (G.card-t:ℝ) /
+        ((G.card:ℝ)*(G.card-1:ℝ)*(G.card-2:ℝ)) := by
+  exact EdgeOrders.liveTriple G t ht e f g he hf hg hne heg hfg
+
+theorem uniformDeficit (G : Finset (V × V)) (d t : ℕ) (hg : simple G) (hr : regular G d)
+    (hm : 3 ≤ G.card) (ht : t ≤ G.card) :
+    orderMean (fun π : Fin G.card ≃ ↥G => blocked G (residualSet π t)) =
+      deficitMean G.card d t := by
+  exact EdgeOrders.uniformDeficit G d t hg hr hm ht
+
+theorem centeredDeficit (G : Finset (V × V)) (d t : ℕ) (hg : simple G) (hr : regular G d)
+    (hm : 3 ≤ G.card) (ht : t ≤ G.card) (π : Fin G.card ≃ ↥G) :
+    blocked G (residualSet π t) - deficitMean G.card d t =
+      (1-2*((d:ℝ)-1)*((t:ℝ)/G.card))*fluctuation (pairStat G t) π +
+      (1-(t:ℝ)/G.card)*fluctuation (outerStat G t) π - fluctuation (tripleStat G t) π := by
+  exact EdgeOrders.centeredDeficit G d t hg hr hm ht π
 
 end EdgeOrdersChallenge

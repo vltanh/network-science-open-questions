@@ -8,6 +8,7 @@ public meta import Lean.DocString
 import all EdgeOrders.Centered
 import all EdgeOrders.Comparison
 import all EdgeOrders.Contact
+import all EdgeOrders.Deficit
 import all EdgeOrders.Defs
 import all EdgeOrders.Enumeration
 import all EdgeOrders.Extremal
@@ -19,6 +20,7 @@ import all EdgeOrders.Sampler
 import all EdgeOrders.Solution
 import all EdgeOrders.Swaps
 import all EdgeOrders.Terminal
+import all EdgeOrders.Uniform
 import all EdgeOrders.Weights
 
 open Lean Elab Command
@@ -58,7 +60,11 @@ meta def paperResults : List (String × Name) :=
    ("§7, conditioning outside a terminal set", ``EdgeOrders.terminalAverage),
    ("§2, deletion order", ``EdgeOrders.orderRanks),
    ("§2, logarithmic likelihood", ``EdgeOrders.likelihoodOrders),
-   ("§3, graph model", ``EdgeOrders.graphModel)]
+   ("§3, graph model", ``EdgeOrders.graphModel),
+   ("§2, uniform order", ``EdgeOrders.livePair),
+   ("§2, uniform order", ``EdgeOrders.liveTriple),
+   ("§2, mean forbidden count", ``EdgeOrders.uniformDeficit),
+   ("§2, fluctuation identity", ``EdgeOrders.centeredDeficit)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -91,7 +97,11 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.terminalAverage,
    ``EdgeOrdersChallenge.orderRanks,
    ``EdgeOrdersChallenge.likelihoodOrders,
-   ``EdgeOrdersChallenge.graphModel]
+   ``EdgeOrdersChallenge.graphModel,
+   ``EdgeOrdersChallenge.livePair,
+   ``EdgeOrdersChallenge.liveTriple,
+   ``EdgeOrdersChallenge.uniformDeficit,
+   ``EdgeOrdersChallenge.centeredDeficit]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
