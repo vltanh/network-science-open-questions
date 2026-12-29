@@ -1,0 +1,222 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Opt}{\operatorname{OPT}}
+\title[Exact stopping with local queries]{Exact stopping with local queries\\ and the cost of a hidden partition}
+\subjclass[2020]{Primary 60J10, Secondary 68Q25, 05C81}
+\keywords{Stationary distribution, stopping rule, oracle complexity, Bernoulli factory}
+\date{}
+\begin{document}
+\begin{abstract}
+How much does local access cost when a random walk must stop with its current state exactly stationary? Given a bound $H$ on the worst optimal mean time, a finite chain with polynomially bounded transition denominators and reciprocal stationary masses admits an exact rule in $O(H\log N)$ expected steps on $N$ states. Independent transition samples at specified states suffice. Conversely, on hidden regular graphs of degree $\Theta(\log N)$ every start has optimum $\Theta(\log N)$, yet any exact rule with polynomial expected work in the label length can require $\Omega(\log^2 N)$ steps, even with transition entries and stationary samples. The logarithmic loss is sharp under these access assumptions. An explicit small orbit chain permits the start-specific optimum.
+\end{abstract}
+\maketitle
+
+\section{Model and scope}
+
+The question of Lov\'asz in \cite[\S6, p.~33]{report} concerns efficient exact stopping on exponentially large graphs. The survey text in \cite[p.~42]{survey} discusses comparable times for \emph{approximate} mixing. Here a randomized stopping time $\tau$ must return $X_\tau$ with law $\pi$ for a given start $x$. The stopping time and endpoint may be dependent. The process is one finite irreducible Markov chain with transition matrix $P$ and stationary row $\pi$. External randomness is independent of future transitions. Write
+\[
+ \Opt_x=\inf_{\tau:\ X_\tau\sim\pi}\E_x\tau,\qquad
+ H_*=\max_x\Opt_x .
+\]
+For comparison, a perfect sampler need only output a variable with law $\pi$. Access to independent stationary samples would solve that task immediately.
+
+We count transitions of the designated walk separately from total work, which includes all oracle calls and arithmetic. The upper bound uses a supplied positive integer $H\ge H_*$ and an integer size parameter $B\ge2$ with the following promises.
+\begin{itemize}
+\item The state labels can be enumerated in time polynomial in $B$, and the number $N$ of states is at most $B$. Labels have length polynomial in $\log B$.
+\item Every $\pi(y)\ge1/B$. Every transition probability is rational with reduced denominator at most $B$.
+\item The algorithm may request independent transitions from arbitrary specified states, at cost polynomial in $\log B$. The designated walk can be paused during these calls.
+\end{itemize}
+Enumeration may use a list of candidate words with an efficient membership test. The expected work is polynomial in $H,\log B$ and expected walk length is $O(H\log B)$. Thus with $B=N^{O(1)}$ and a constant-factor bound on $H_*$ the overhead in steps relative to the worst optimum is $O(\log N)$. The algorithm allows rare computations polynomial in $B$. There is no such computation on the usual branch.
+
+The lower bound uses simple regular graphs with $B$ of order $N$, a known uniform stationary distribution and a public $H$ within a constant factor of \emph{each} start's optimum. Even exact entry queries, named neighbor ports, auxiliary transitions and stationary samples cannot guarantee smaller order in the worst case with expected work polynomial in $\log N$. The result concerns uniform oracle algorithms without an input-specific description of the graph's hidden structure.
+
+\subsection*{Prior results}
+With only the pattern of a single trajectory and the state count, a rule valid for every unknown chain needs to cover the state space by \cite[Proposition~1]{unknown}. Their Theorem~1 gives a polynomial bound in the maximum hitting time. Here auxiliary queries are available and the lower bound already holds for a promised family with uniform target. The rejection scheme below uses the rare evaluation idea of G\"obel, Liu, Manurangsi and Pappik \cite[Algorithm~2 and Theorem~7]{perfect}. Their Theorem~1 gives a perfect sampler using access to the transition matrix and mixing estimates. We track the changing start after rejection and implement exact correction from transition samples. Bounds on the time required by a particular rejection scheme alone would leave open faster adaptive stopping rules.
+
+\section{A current-state rejection scheme}
+
+Take a block of uniformly random length in $\{0,\ldots,4H-1\}$, independent of the walk, with endpoint matrix $A$. Then $\pi A=\pi$ and each row is within $1/4$ in total variation of $\pi$. Indeed, continue the walk past any exact stop $\tau$. For a set $S$, the expected number of visits in the $4H$ slots starting at $\tau$ equals $4H\pi(S)$ by the Markov property and stationarity. Pathwise its difference from the count in the initial slots has magnitude at most $\tau$. Divide by $4H$ and take the infimum over exact stops. This argument permits periodic chains.
+
+\begin{lemma}\label{lem:contract}
+For a finite matrix $A$ and vectors $\pi,u$ with $\sum_x u_x=0$ and $\sum_y|A_{xy}-\pi_y|\le1/2$ in every row, $\|uA\|_1\le\|u\|_1/2$.
+\end{lemma}
+\begin{proof}
+Replace $A_{xy}$ by $A_{xy}-\pi_y$ inside each coordinate and use the triangle inequality before summing the row bounds with weights $|u_x|$.
+\end{proof}
+
+Choose $\delta=B^{-C}$ for a sufficiently large fixed integer $C$. In each attempt starting at $x$ run
+\[
+ b=\lceil\log_2(16B/\delta)\rceil
+\]
+independent-length blocks in succession, keeping the walk at its endpoint $y$. By Lemma~\ref{lem:contract}, applied to the difference of the initial point mass and $\pi$, the proposal $q=A^b(x,y)$ differs from $p=\pi(y)$ by at most $2^{1-b}\le\delta p/8$.
+
+\begin{lemma}\label{lem:accept}
+Let $p,q>0$ and $0<\delta\le1$. If $(1-\delta/8)p\le q\le(1+\delta/8)p$, put
+\[
+ f=\frac{(1-\delta/2)p/q-(1-\delta)}{\delta}.
+\]
+Then $1/4\le f\le3/4$ and $q(1-\delta+\delta f)=(1-\delta/2)p$.
+\end{lemma}
+\begin{proof}
+Use $(1-3\delta/4)(1+\delta/8)\le 1-\delta/2\le(1-\delta/4)(1-\delta/8)$ and substitute in the formula.
+\end{proof}
+
+Stop immediately with probability $1-\delta$. Otherwise stop with conditional probability $f$ from Lemma~\ref{lem:accept}, using the attempt's start and endpoint. Upon rejection start the next attempt at $y$ without resetting the walk. Thus each attempt accepts at $y$ with mass $\alpha\pi(y)$, where $\alpha=1-\delta/2$, regardless of its starting state.
+
+\begin{lemma}\label{lem:renewal}
+For a finite matrix $R$ with row sums $1-\alpha$, let $F_0=0$ and
+\[
+ F_{n+1}(x)=\alpha p+\sum_z R(x,z)F_n(z).
+\]
+Then $F_n(x)=(1-(1-\alpha)^n)p$.
+\end{lemma}
+\begin{proof}
+Substitute the constant row value given by induction and use the row sum. The formula starts at zero.
+\end{proof}
+
+Use for $R(x,z)$ the mass rejected at $z$ starting at $x$, and for $F_n(x)$ the mass accepted at a specified $y$ through attempt $n$. Lemma~\ref{lem:renewal} proves exactness by passage to the limit. The number of attempts has mean $1/\alpha\le2$. All decisions depend on the observed walk and auxiliary randomness. Even a zero-length block is admissible.
+
+\section{Computing the rare coin}
+
+With exact transition entries one can enumerate the states and compute $p,q$ by rational linear algebra and matrix products when the rare branch occurs. If only independent state transitions are available, the following correction avoids treating estimates of entries as exact.
+
+\begin{theorem}\label{thm:channel}
+Let $M$ be a finite stochastic matrix with $M_{ii}\ge7/8$. For $1/4\le f_i\le3/4$ define $K=8M-7I$ and $c_i=(f_i-1/2)/(1-2/8)$. If
+\[
+ G_i=\tfrac67 c_i-\tfrac17\sum_j K_{ij}G_j ,
+\]
+then $K$ is stochastic, $|c_i|\le1/2$ and $\sum_j M_{ij}(1/2+G_j)=f_i$.
+\end{theorem}
+\begin{proof}
+The diagonal bound gives nonnegativity, the rows of $K$ sum to one and $|c_i|\le1/3$. Substitution gives $8MG=6c$ and hence the identity.
+\end{proof}
+
+\subsection*{The observation channel}
+Let $\mathcal D$ consist of the fractions in $[0,1]$ with denominator at most $B$. Distinct values are at least $B^{-2}$ apart. Use all $N$ by $N$ arrays from $\mathcal D$ as the index set, including invalid chains. Given an array $i$, estimate each entry independently with $s=8B^6$ Bernoulli trials of its parameter. Round the mean to the nearest member of $\mathcal D$, breaking ties downwards. Write $M_{ij}$ for the probability of the resulting array $j$. For the true array, each trial uses an independent transition from the row state and checks equality with the column state. The variance of the mean is at most $1/(4s)$, so the probability of an error is at most $B^4/s$ per entry by Chebyshev. The union bound gives $M_{ii}\ge7/8$ uniformly, including at invalid arrays.
+
+Only this initial observation uses the unknown parameters. At a known current array $i$, simulate a proposal $j$ from $M_{i\cdot}$ directly. Keep $j\ne i$ always and keep $j=i$ with probability $1-7/(8M_{ii})$. If discarded, repeat from $i$. The total retention probability is $1/8$, and the retained array has law $K_{i\cdot}$. Compute $M_{ii}$ as a product of binomial sums for the entries that round to themselves. At no stage need one enumerate the array space.
+
+\subsection*{Exact correction}
+For the fixed attempted endpoints $x,y$, define $f_i$ by the formula in Lemma~\ref{lem:accept} using the candidate chain $i$, clipped to $[1/4,3/4]$. Take $1/2$ for invalid or reducible chains or zero proposal mass. Clipping leaves the true value unchanged. Start from the observation. With probability $6/7$ finish at the current array, otherwise take a $K$ step, reverse a sign initially positive, and repeat. At the final array $i$ and sign $\sigma$ accept with probability $1/2+\sigma c_i$. This is a valid coin. The expected signed correction starting at a known $i$ with positive sign satisfies the recurrence of Theorem~\ref{thm:channel}, by conditioning on the first choice. Averaging over the observation gives the desired $f$ exactly.
+
+\subsection*{Bit costs}
+The rational computations here have expected cost polynomial in $B,H,b,C$. To see this, the binomial sums per entry have common denominator of bit length $O(s\log B)$, and diagonal products multiply that bound by at most $N^2$. Rounding can enumerate the fractions. For a candidate transition matrix, a product of all entry denominators gives a common denominator $D$ of bit length $O(N^2\log B)$. Use determinants or fraction-free elimination for the stationary equations with normalization. The minors have polynomial bit length by the determinant expansion. A common denominator for $A^b$ divides $(4H D^{4H})^b$, so the matrix computation by successive products also has polynomial bit cost. Rational coins can be generated by drawing binary words of the denominator's bit length and rejecting integers outside its range, with at most two draws in expectation. Both geometric loops have bounded mean.
+
+Here $b=O((1+C)\log B)$, and the polynomial degree in $B$ is independent of $C$. Choose $C$ larger than that degree, absorbing the logarithmic factors by a further fixed increase. The probability $\delta$ of requiring this work pays for it in expectation. On the main branch the costs are those of $O(Hb)$ walk steps, block lengths and a rational branch coin with $O(C\log B)$ bits. The same bounds apply after each rejection. This proves the asserted efficiency. Auxiliary transitions can outnumber the walk steps in rare executions. Counting them too gives $O(H\log B)$ expected transition calls since the observation costs at most $8B^8$ calls on the rare branch and subsequent simulations use known arrays.
+
+\subsection*{Use with a mixing estimate}
+If a bound $h$ to total variation $1/4$ from every state is supplied instead, simply use $A=P^h$ and the same contraction and correction. This gives $O(h\log B)$ expected steps with no estimate of $H_*$. In particular the regularized walk of \cite[\S6]{report} on perfect and near-perfect matchings has an enumerable state space and polynomial transition denominators. With a polynomial mixing bound in the graph input size and a singly exponential envelope $B$ (for example, from the edge subset encoding), the rule stops in expected polynomial work exactly uniformly over that \emph{enlarged} space. Asking only for perfect matchings entails a further conditioning step.
+
+\section{A family with a hidden side}
+
+Let $m$ grow, $d=\lceil 1024\log m\rceil$ and $N=2dm$, using natural logarithms. Each of two sides contains $d$ clouds of $m$ vertices. On each side join each unordered pair of distinct clouds by an independent uniform perfect matching. Between sides join each pair of corresponding clouds by one more independent uniform perfect matching. These are simple $d$-regular graphs. Give the vertices a uniform permutation of labels and each vertex an independent uniform numbering of its incident edges by $d$ ports.
+
+\subsection*{Internal expansion}
+With probability $1-O(m^{-6})$ every set $S$ of size $s$ between $1$ and $dm/2$ on either side has at least $ds/8$ internal-side edges leaving it. Indeed write $s_i$ for its cloud counts and $Y$ for its number of induced edges. The expected number is
+\[
+ \mu=\sum_{i<j}s_i s_j/m\le s^2/(2m)\le ds/4 .
+\]
+For one matching, the probability that $k$ specified vertices from $S$ in cloud $i$ all match into $S$ in cloud $j$ is at most $(s_j/m)^k$ by sampling without replacement. Expanding the product with a factor $1+(e^t-1)\mathbf1_{\rm success}$ for each such vertex, then multiplying over independent matchings, gives $\E e^{tY}\le\exp((e^t-1)\mu)$ for $t>0$. Take $t=\log(3/2)$. Then
+\[
+ \Pr(Y\ge 3ds/8)\le\exp\big((1-3\log(3/2))ds/8\big)\le e^{-ds/40}.
+\]
+Otherwise $(d-1)s-2Y\ge ds/8$ for $d\ge8$. Sum the failure probabilities over at most $2N^s$ sets for each $s$, using $N\le m^2$ for large $m$. Call graphs satisfying the expansion property good.
+
+\subsection*{Fast exact stops with global information}
+Use the half-lazy walk $P$ and let $s(x)\in\{-1,1\}$ indicate the side. On good graphs the nonlazy internal walks have bottleneck ratio at least $1/8$ and spectral gap at least $1/128$ by \cite[Theorem~13.10]{lp}. The side indicators span an invariant subspace. On its orthogonal complement the internal walk has top Rayleigh quotient at most $1-1/128$, and the crossing permutation has norm one. Since the two nonlazy contributions have weights $(d-1)/d$ and $1/d$, the lazy operator there is positive semidefinite of norm at most $1-1/512$. On the side sign the eigenvalue is $1-1/d$. Hence
+\[
+ P^t(x,y)=\frac{1+s(x)s(y)(1-1/d)^t}{N}+R_t(x,y),
+ \qquad |R_t(x,y)|\le (1-1/512)^t .
+\]
+
+\begin{lemma}\label{lem:modes}
+For $N>0$, $|a|\le1/4$ and $|r|\le1/(4N)$ we have $(1+a)/N+r\ge1/(2N)$.
+\end{lemma}
+\begin{proof}
+The main term is at least $3/(4N)$. Subtract $1/(4N)$.
+\end{proof}
+
+Taking $t=4d$ makes the sign term at most $e^{-4}$ in magnitude and the remainder at most $m^{-8}$. Lemma~\ref{lem:modes} yields a minorization by half the uniform law. In each such block started at $x$ accept its endpoint $y$ with probability $1/(2NP^{4d}(x,y))$, then continue from there on rejection. Exactness follows from Lemma~\ref{lem:renewal}. Thus $\Opt_x\le8d$ uniformly. Conversely the chance to finish across the partition must be $1/2$. The expected number of crossings up to any integrable stop is $\E_x\tau/(2d)$ by summing the conditional chances of a crossing whenever another step is taken. Thus $\Opt_x\ge d$.
+
+\section{Why local information cannot match the optimum}
+
+Allow arbitrary queries for a neighbor at a given port, including its reverse port. Each query or step costs at least one unit. This model can implement entries by reading all ports of one vertex and can simulate auxiliary transitions. Stationary samples are simply independent uniform labels. The state count, degree, construction parameters and $H=8d$ are public. Oracle access reveals neither the hidden labels nor the side signs. Fix the starting label. Suppose a rule is exact for each good input and its expected total work there is bounded by some polynomial in $\log N$. Simulating entry queries increases this polynomial by at most a factor $O(d)$. Truncate after $Q=\lfloor m^{1/4}\rfloor$ primitive operations, marking unfinished runs as failures.
+
+\subsection*{An ideal exploration}
+Answer each previously unexposed port with a fresh vertex label sampled uniformly without replacement from the unused labels, and an independent uniform reverse port. A new label named directly by the algorithm creates a fresh tree root. Store every paired port and honor all repeated queries in both directions. The visible result is a forest. Stationary samples may repeat labels. A lazy hold uses no new vertex. The walk remains in the tree of the starting label.
+
+Independently of visible answers, give each new tree root a uniform hidden cloud (including its side). At a vertex of type $i$ there is one port for each adjacent cloud in the base graph on clouds. Assign these types by a uniform permutation, subject at a nonroot to the known type of its parent at the reverse port. Each child has the prescribed type and a fresh permutation subject to this constraint. Thus even conditional on the visible exploration, the hidden process along a chosen simple path from the start is a nonbacktracking walk on the base graph. In particular adaptive queries of other branches do not reveal hidden types. This conditional description follows by first drawing the entire visible forest with the algorithm's randomness, then assigning types from its roots outward.
+
+The joint law of visible transcripts and visited types differs from that of the unconditioned random lift by a coupling failure probability $O(Q^2/m)$. To verify this, postpone the permutation of vertex labels until exposure. A new label named by the algorithm in the real graph receives a uniformly unused hidden vertex. Couple this to a uniform vertex from the full population, failing on a used one with probability $O(Q/N)$. At a fresh port choose its type by the common uniform remaining permutation. The applicable real matching leads to a uniform unmatched vertex in the destination cloud. Of at least $m-O(Q)$ candidates, at most $O(Q)$ are already exposed. On a new vertex the label is uniform among unused labels and the reverse port is independently uniform. Subsequent port permutations there are uniform subject only to this assignment. Pair them with the ideal choices, failing if an exposed vertex is hit. Each operation introduces at most a constant number of vertices, so summation proves the estimate. The argument couples unconditioned matchings. Passing to the law conditioned on goodness costs at most the bad probability in total variation, regardless of behavior on bad graphs.
+
+\subsection*{Positive bias in the forest}
+Let $a_j$ be the expected product of initial and final signs at simple path length $j$. The first edge crosses with probability $1/d$. After a crossing the next edge stays on the same side, and after an internal edge the next crosses with probability $1/(d-1)$. The signed masses classified by the last edge being internal or crossing thus evolve in a column by
+\[
+ \begin{pmatrix}(d-2)/(d-1)&1\\-1/(d-1)&0\end{pmatrix}.
+\]
+Their sum follows the characteristic recurrence
+\[
+ a_0=1,\quad a_1=1-2/d,\qquad
+ a_{j+2}=\frac{(d-2)a_{j+1}-a_j}{d-1}.
+\]
+The first update from the masses $(1-1/d,-1/d)$ agrees with this formula at $j=0$.
+
+\begin{lemma}\label{lem:path}
+For $d\ge8$ put $\rho=1-4/d$. For every $j\ge0$,
+$\rho^j\le a_j$ and $\rho a_j\le a_{j+1}$.
+\end{lemma}
+\begin{proof}
+Both hold at zero. Since $\rho\ge1/2$, the induction hypotheses give $a_j\le2a_{j+1}$ and $a_{j+1}\ge\rho^{j+1}>0$. Hence $a_{j+2}\ge(1-3/(d-1))a_{j+1}\ge\rho a_{j+1}$.
+\end{proof}
+
+\begin{theorem}\label{thm:budget}
+For $d\ge8$ take finite nonnegative weights $w_i$ and integer distances $k_i\ge0$. Suppose $L\ge0$ is an integer and
+\[
+ \sum_i w_i a_{k_i}\le\varepsilon,\qquad
+ 1-t-\varepsilon\le\sum_{k_i\le L}w_i,\qquad
+ 4\varepsilon\le(1-4/d)^L.
+\]
+Then $t\ge1/2$.
+\end{theorem}
+\begin{proof}
+Put $\rho=1-4/d$. Lemma~\ref{lem:path} bounds the first sum below by $\rho^L(1-t-\varepsilon)$, retaining the short paths and using nonnegativity elsewhere. Thus $t\ge1-\varepsilon-\varepsilon/\rho^L\ge1/2$.
+\end{proof}
+
+\subsection*{Application to a random stopping depth}
+Average over good inputs and all randomness. Put $T=\E\tau$ for the actual untruncated walk. Exactness on each good input makes the expected sign product zero. Truncation, scoring failures by zero, changes this by at most $\Pr(\text{work}>Q)$, bounded by $\operatorname{poly}(\log N)/Q$ by Markov's inequality. Let $\varepsilon$ be this bound plus twice the coupling and conditioning errors. In the ideal forest give mass $w_k$ to successful stops at tree distance $k$. The signed expectation is $\sum_k w_k a_k$ conditional first on visible transcripts, hence at most $\varepsilon$. This conditioning is in the ideal forest before any coupling success restriction.
+
+Take $L=\lfloor d\log m/80\rfloor$. With probability at least $1-T/L$ the real walk stops within $L$ steps. On coupled successful trials, distance is at most the number of walk steps, even if other ports have already been explored. Hence $\sum_{k\le L}w_k\ge1-T/L-\varepsilon$. Since $\log(1-4/d)\ge-8/d$, we have $\rho^L\ge m^{-1/10}$. The error is $o(m^{-1/10})$. Theorem~\ref{thm:budget} gives $T\ge L/2$ for large $m$. In particular some good input requires $\Omega(d\log N)$ expected walk steps despite $\Opt_x\le8d$. The same proof allows expected primitive work $O(m^{1/8})$, since even that truncation error is $o(m^{-1/10})$.
+
+\section{Exploiting a small quotient}
+
+A structural description can supply the exact optimum. Suppose automorphisms of the transition matrix fixing the starting state have a number of orbits polynomial in the input length, the orbit of a state is efficiently recognized, and the rational quotient transition matrix $U$ can be computed in polynomial time. Its rows are well defined by symmetry. Let $\nu$ be its stationary row and $\mu$ the starting point mass on the quotient.
+
+Use the exit-frequency balance of \cite[\S1]{exit}. Any exact rule of finite mean on the full chain gives expected departure counts $z_i$ by orbit before stopping, satisfying
+\[
+ z\ge0,\qquad z+\nu=\mu+zU,\qquad \E\tau=\sum_i z_i .
+\]
+Indeed, arrivals count the initial visit and transitions into the orbit, while visits count departures and the final state. Minimize the sum under these linear constraints. Feasibility follows, for instance, by hitting an independent stationary target. One can simply solve the equality system and shift its solution by a multiple of $\nu$ until the minimum ratio $z_i/\nu_i$ is zero, since differences are invariant rows. These rational computations have polynomial bit cost.
+
+At each visit to orbit $i$ stop with probability $\nu_i/(z_i+\nu_i)$. Each is positive. The substochastic continuation matrix has entries $z_i U_{ij}/(z_i+\nu_i)$ and maximum row sum below one. The expected visit vector is the unique solution of the arrival equations with this matrix, hence $z+\nu$. The stopped orbit law is $\nu$. Invariance under the group makes the stopped law uniform within each orbit, as is $\pi$, proving exactness with the minimum expected steps. This yields expected polynomial work if $\Opt_x$ is polynomial and steps are efficient. For a uniform coordinate-flip walk on binary words, translate the start to zero by bitwise addition modulo two and use Hamming distance from zero. For uniform exchanges of an element of a fixed-size subset with one outside, use intersection size with the initial subset. Coordinate permutations preserving the start give the respective orbits and the quotient probabilities follow by counting choices.
+
+\section{Limits of the answer}
+
+The lower bound rules out a uniform constant-factor implementation in the stated local model, even with a comparable bound on optimal time. The upper bound uses the worst start and depends on the promise supplied. It does not adapt to a much faster individual start. Neither bound decides which additional input structure suffices for efficient optimal stopping on the particular matching or linear-extension walks of \cite{report}. For those chains one could seek polynomial partitions on which conditional visitation remains proportional to stationary mass, permitting the quotient argument without a large symmetry group. The ball walk of \cite[p.~28]{report} has a continuum of states, with stationary density proportional to local conductance for resampled proposals and uniform for rejected proposals counted as holds. It is outside the finite enumeration and rational observation assumptions.
+
+The numbered statements are finite or scalar parts of the analysis. The implementation, complexity estimates, random graph construction, exploration coupling, probabilistic applications and quotient argument are manuscript proofs.
+
+\begin{thebibliography}{9}
+\bibitem{exit} A. Beveridge and L. Lov\'asz, \href{https://doi.org/10.1017/S0963548310000118}{Exit frequency matrices for finite Markov chains}, Combin. Probab. Comput. \textbf{19} (2010), 541--560.
+\bibitem{perfect} A. G\"obel, J. Liu, P. Manurangsi and M. Pappik, Perfect sampling from rapidly mixing Markov chains, preprint (2024), \href{https://arxiv.org/abs/2410.00882}{arXiv:2410.00882}.
+\bibitem{lp} D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, \href{https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf}{Markov Chains and Mixing Times}, 2nd ed., Amer. Math. Soc., Providence, RI, 2017.
+\bibitem{report} L. Lov\'asz, \href{https://www.cs.yale.edu/publications/techreports/tr1029.pdf}{Random Walks on Graphs: A Survey}, Yale University, Department of Computer Science, Technical Report YALEU/DCS/TR-1029, May 1994.
+\bibitem{survey} L. Lov\'asz, \href{https://www.cs.cmu.edu/~15859n/RelatedWork/random-walks-on-graphs.pdf}{Random Walks on Graphs: A Survey}, Combinatorics, Paul Erd\H os is Eighty, vol.~2, Bolyai Soc. Math. Stud. \textbf{2} (1996), 353--397. Page references use the linked typescript.
+\bibitem{unknown} L. Lov\'asz and P. Winkler, \href{https://doi.org/10.37236/1209}{Exact mixing in an unknown Markov chain}, Electron. J. Combin. \textbf{2} (1995), R15.
+\end{thebibliography}
+\end{document}
