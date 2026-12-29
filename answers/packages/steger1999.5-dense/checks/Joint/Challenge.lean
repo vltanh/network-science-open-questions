@@ -250,4 +250,73 @@ theorem denseExtremeLower (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
       Real.exp (Real.exp (-64)*largeRate (n i) (d i) - 1) ≤ w ∧
       w ≤ w/successMass (n i) (d i) := by sorry
 
+/-- Probability of a target divided by its uniform probability. The flag
+selects independent restarts, or the mass in a single run. -/
+def likelihood (n d : ℕ) (retry : Bool) (G : Finset (Fin n × Fin n)) : ℝ :=
+  let w := ((targets n d).card:ℝ)*finish G G
+  if retry then w/successMass n d else w
+
+/-- Largest likelihood over the family of regular graphs. -/
+def maximumLikelihood (n d : ℕ) (retry : Bool) : ℝ :=
+  sSup (likelihood n d retry '' (targets n d : Set (Finset (Fin n × Fin n))))
+
+theorem rootMaximum (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) (retry : Bool) :
+    Tendsto (fun i => Real.log (maximumLikelihood (n i) (d i) retry)/d i)
+      atTop (𝓝 (extremeRate c)) := by sorry
+
+theorem growingMaximum (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0))
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop)
+    (hw : regularEnumeration n d m) (retry : Bool) :
+    Tendsto (fun i => Real.log (maximumLikelihood (n i) (d i) retry)/largeRate (n i) (d i))
+      atTop (𝓝 2) := by sorry
+
+theorem rootClique (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (c : ℝ) (hc : 0 < c)
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 c))
+    (hw : regularEnumeration n d m) (retry : Bool)
+    (G : ∀ i, Finset (Fin (n i) × Fin (n i)))
+    (hG : ∀ᶠ i in atTop, G i ∈ targets (n i) (d i) ∧
+      ∃ D : Finset (Fin (n i)), D.card = d i ∧ cliqueOn (G i) D) :
+    Tendsto (fun i => Real.log (likelihood (n i) (d i) retry (G i))/d i)
+      atTop (𝓝 (extremeRate c)) := by sorry
+
+theorem growingClique (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (hx : Tendsto (fun i => (d i:ℝ)/n i) atTop (𝓝 0))
+    (hp : Tendsto (fun i => (d i:ℝ)^2/n i) atTop atTop)
+    (hw : regularEnumeration n d m) (retry : Bool)
+    (G : ∀ i, Finset (Fin (n i) × Fin (n i)))
+    (hG : ∀ᶠ i in atTop, G i ∈ targets (n i) (d i) ∧
+      ∃ D : Finset (Fin (n i)), D.card = d i ∧ cliqueOn (G i) D) :
+    Tendsto (fun i => Real.log (likelihood (n i) (d i) retry (G i))/largeRate (n i) (d i))
+      atTop (𝓝 2) := by sorry
+
+theorem criticalTargets (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (u : ℝ) (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u))
+    (hx : Tendsto (fun i => (d i:ℝ)/Real.sqrt (n i)) atTop (𝓝 (multiplier u)))
+    (hs : Tendsto (fun i => (d i:ℝ) - multiplier u * Real.sqrt (n i) -
+      multiplier u^2*Real.log (d i)) atTop atTop)
+    (hw : regularEnumeration n d m) :
+    ∀ B : ℝ, ∀ᶠ i in atTop, ∃ G ∈ targets (n i) (d i), robust G (d i) ∧
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      B ≤ w ∧ w ≤ w/successMass (n i) (d i) := by sorry
+
+theorem supercriticalTargets (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ 2*d i ≤ n i ∧ n i*d i = 2*m i)
+    (u c : ℝ) (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u))
+    (hlt : multiplier u < c)
+    (hs : ∀ᶠ i in atTop, c*Real.sqrt (n i) ≤ (d i:ℝ))
+    (hw : regularEnumeration n d m) :
+    ∃ δ > (0:ℝ), ∀ᶠ i in atTop, ∃ G ∈ targets (n i) (d i), robust G (d i) ∧
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      Real.exp (δ*d i) ≤ w ∧ w ≤ w/successMass (n i) (d i) := by sorry
+
 end RegularOrders
