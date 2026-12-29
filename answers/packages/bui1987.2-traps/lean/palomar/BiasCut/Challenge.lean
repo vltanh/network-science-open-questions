@@ -72,7 +72,7 @@ theorem scale (a e r : ℝ) (hr : 0 < r) :
     4*a*e ≤ (a+e*r)^2/r := by sorry
 
 theorem margin (d a t s u v : ℝ)
-    (ha : 0 ≤ a) (ht : 0 ≤ t) (hd : 0 ≤ d)
+    (ht : 0 ≤ t) (hd : 0 ≤ d)
     (hs : -a/2+t ≤ s) (hu : d*(s-(a+t)/16) ≤ u)
     (hv : d*(s-(a+t)/16) ≤ v) :
     -9*d*a/4 ≤ 2*(u+v) := by sorry
@@ -83,7 +83,7 @@ theorem dominate (d a x y u v : ℝ) (h : 8 ≤ d*a)
 
 theorem surplus {I : Type} (T G B E : Finset I) (p k z : ℕ)
     (hk : T.card = k) (hg : k+10*z < 2*G.card)
-    (hb : 2*B.card+10*z ≤ k) (he : E.card ≤ z)
+    (hb : 2*B.card+10*z < k) (he : E.card ≤ z)
     (hp : (G ∩ T).card ≤ p)
     (h : (G \ T).card > z → k ≤ p + (B ∪ E).card) :
     k + 2*z < 2*p := by sorry
