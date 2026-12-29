@@ -16,6 +16,7 @@ import all SparseColours.Definitions
 import all SparseColours.Degree
 import all SparseColours.Deletion
 import all SparseColours.Drift
+import all SparseColours.Entropy
 import all SparseColours.Erasure
 import all SparseColours.Experiments
 import all SparseColours.Exponential
@@ -23,9 +24,13 @@ import all SparseColours.Extension
 import all SparseColours.Failure
 import all SparseColours.Fresh
 import all SparseColours.Graph
+import all SparseColours.Herbst
 import all SparseColours.Hitting
 import all SparseColours.Identify
 import all SparseColours.Isolated
+import all SparseColours.LateCondition
+import all SparseColours.LateEntropy
+import all SparseColours.LateSimple
 import all SparseColours.LeafStep
 import all SparseColours.Local
 import all SparseColours.Locks
@@ -36,10 +41,12 @@ import all SparseColours.Motifs
 import all SparseColours.NoRepeatTail
 import all SparseColours.Occupation
 import all SparseColours.Order
+import all SparseColours.OrderSum
 import all SparseColours.Pairs
 import all SparseColours.Paths
 import all SparseColours.PeelDefs
 import all SparseColours.Peeling
+import all SparseColours.PhiDelay
 import all SparseColours.Potential
 import all SparseColours.Predict
 import all SparseColours.Pushforward
@@ -57,6 +64,8 @@ import all SparseColours.Slices
 import all SparseColours.Summation
 import all SparseColours.Tail
 import all SparseColours.Tests
+import all SparseColours.TiltedTimes
+import all SparseColours.Triangle
 import all SparseColours.Uniform
 import all SparseColours.Variation
 import all SparseColours.Wedges
@@ -103,7 +112,10 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.sharp_window,
     `SparseColoursChallenge.linear_lower,
     `SparseColoursChallenge.uniform_occupation,
-    `SparseColoursChallenge.restart_mean]
+    `SparseColoursChallenge.restart_mean,
+    `SparseColoursChallenge.increasing_occupation,
+    `SparseColoursChallenge.late_independent,
+    `SparseColoursChallenge.late_simple]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
