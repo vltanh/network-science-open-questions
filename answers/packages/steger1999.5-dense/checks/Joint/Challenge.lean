@@ -128,4 +128,50 @@ theorem graphUpper {n d k r h j : ℕ} {G : Finset (Fin n × Fin n)}
         smoothCorrection G.card (d-1) (2*d*(d+1)) k r h ((d:ℝ)/(n-1:ℝ)) c u E) *
       pointPenalty n d G.card k j L α γ δ τ a b := by sorry
 
+/-- Candidate generating parameters over all terminal sizes. -/
+def admissible (d : ℕ) (f : ℕ → ℝ) : Prop :=
+  ∀ q : ℕ, 0 < q → 0 < f q ∧ f q ≤ (2*(q:ℝ)/d)*(2*(q:ℝ)/d+1)
+
+/-- Finite envelope at a chosen generating parameter. -/
+def envelope (n d m k j : ℕ) (s : ℝ) (f : ℕ → ℝ) : ℝ :=
+  let D := 2*d*(d+1)
+  shortCost m D k j (3*s) (1/s^5) +
+    ∑ q ∈ Ioc j (min (4*D) m), Real.exp
+      (3*s*k+q*(Real.log ((d:ℝ)^2/n)+rate (2*(q:ℝ)/d) (f q)+100/s))
+
+theorem pointEnvelope {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (f : ℕ → ℝ) (hf : admissible d f) :
+    pointPenalty n d m k j (3*s) (1/s^5) (1/s^2) (1/s^5) (1/s^2)
+      (fun q => outerParameter n d (f q)) f ≤ envelope n d m k j s f := by sorry
+
+theorem rootUpper {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : (d:ℝ)^2/n ≤ s) (f : ℕ → ℝ) (hf : admissible d f)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    regularCount n d m * finish G G ≤
+      Real.exp (10*bulkError n d m+10/s) * envelope n d m k j s f := by sorry
+
+theorem farUpper {n d m k j : ℕ} {s y b : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : n ≤ d^2) (f : ℕ → ℝ) (hf : admissible d f)
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    regularCount n d m * finish G G ≤
+      Real.exp (b^20+y^8*((d:ℝ)^2/n)) * envelope n d m k j s f := by sorry
+
+theorem finiteSubcritical {n d m k j : ℕ} {s y b u : ℝ} (h : pointData n d m k j s y b)
+    (hd : 2 ≤ d) (hs : (d:ℝ)^2/n ≤ s)
+    (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u))
+    (hx : Real.log ((d:ℝ)^2/n) + 102/s ≤ 2*Real.log (multiplier u))
+    (G : Finset (Fin n × Fin n)) (hG : G ∈ targets n d) :
+    regularCount n d m * finish G G ≤
+      Real.exp (10*bulkError n d m+10/s) * (1+4/s) := by sorry
+
+theorem relativeUniform (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
+    (hd : ∀ᶠ i in atTop, 1 ≤ d i ∧ n i*d i = 2*m i)
+    (u c : ℝ) (hu : 0 < u) (hc : 3*degreeMean u = 2*Real.log (series 0 u))
+    (hpos : 0 < c) (hlt : c < multiplier u)
+    (hs : ∀ᶠ i in atTop, (d i:ℝ) ≤ c*Real.sqrt (n i))
+    (hw : regularEnumeration n d m) :
+    ∀ ε > (0:ℝ), ∀ᶠ i in atTop, ∀ G ∈ targets (n i) (d i),
+      let w := ((targets (n i) (d i)).card:ℝ)*finish G G
+      |w-1| ≤ ε ∧ |w/successMass (n i) (d i)-1| ≤ ε := by sorry
+
 end RegularOrders
