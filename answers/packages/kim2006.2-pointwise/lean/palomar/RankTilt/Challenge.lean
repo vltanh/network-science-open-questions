@@ -72,6 +72,41 @@ def rate (θ z : ℝ) : ℝ :=
 def multiplier (z : ℝ) : ℝ :=
   z / (2 * degreeMean z * Real.sqrt (degreeMean z))
 
+/-- The first t ranks are live. The index i runs from zero through m-1. -/
+def alive (t i : ℕ) : ℝ := if i < t then 1 else 0
+
+/-- Signed test of two disjoint rank exchanges at time t. -/
+def swapTest (t i j k l : ℕ) : ℝ :=
+  (alive t i - alive t j) * (alive t k - alive t l)
+
+/-- Covariance of one live indicator at two times under a uniform rank. -/
+def covariance (m s t : ℕ) : ℝ :=
+  (min s t : ℕ) / (m : ℝ) - (s : ℝ) * t / (m : ℝ)^2
+
+/-- Main term from a pair of adjacent edges in the drift. -/
+def kernel (m t : ℕ) : ℝ :=
+  ∑ s ∈ Icc 1 m, covariance m s t ^ 2 / (s : ℝ)
+
+/-- Truncated logarithmic gain, continued linearly at three quarters. -/
+def gain (x : ℝ) : ℝ :=
+  if x ≤ 3/4 then -Real.log (1-x) else -Real.log (1-3/4) + 4*(x-3/4)
+
+/-- Slope at the point of expansion for the truncated logarithm. -/
+def gainSlope (x : ℝ) : ℝ := 1 / (1 - min x (3/4))
+
+/-- Smooth exponent for a list of per-step forbidden proportions. -/
+def smooth {Ω : Type} (m : ℕ) (v : ℕ → Ω → ℝ) (x : Ω) : ℝ :=
+  ∑ t ∈ Icc 1 m, gain (v t x)
+
+/-- Denominator for the first-order expansion at z. -/
+def denominator (t : ℕ) (z : ℝ) : ℝ := t * (2 * (t : ℝ) - 1) * (1-z)
+
+/-- Error budget for step t from its variance, pair, outer-pair and triple estimates.
+The last term keeps the exact finite-size coefficient in the drift. -/
+def stepError (m t : ℕ) (ℓ a W z V R S : ℝ) : ℝ :=
+  16 * V + (|1-2*ℓ*(t/m)| * R + S) / denominator t z
+  + |a * W * kernel m t * ((2*ℓ*(t/m)-1)/denominator t z - a/t)|
+
 end RankTilt
 -- END SHARED DEFINITIONS
 
@@ -174,5 +209,43 @@ theorem supercritical (u c : ℝ) (hu : 0 < u) (hc : 0 < c)
     (h : 3 * degreeMean u = 2 * Real.log (series 0 u)) :
     multiplier u < c ↔ ∃ θ : ℝ, 0 < θ ∧ ∃ ε : ℝ, 0 < ε ∧ ∀ z : ℝ, 0 < z →
       ε ≤ 2 * Real.log c + rate θ z := by sorry
+
+theorem independentRanks (m s t : ℕ) (hm : 1 ≤ m) (hs : s ≤ m) (ht : t ≤ m) :
+    (∑ i ∈ range m, ∑ j ∈ range m, ∑ k ∈ range m, ∑ l ∈ range m,
+      swapTest s i j k l * swapTest t i j k l) =
+    4 * (m : ℝ)^4 * covariance m s t ^ 2 := by sorry
+
+theorem kernelSum (m : ℕ) (hm : 1 ≤ m) :
+    (∑ t ∈ Icc 1 m, kernel m t / (t : ℝ)) = (1-1/(m : ℝ)^2)/12 := by sorry
+
+theorem kernelRemainder (m : ℕ) (hm : 1 ≤ m) :
+    (∑ t ∈ Icc 1 m, kernel m t / (t : ℝ)^2) ≤ 2 / (m : ℝ) := by sorry
+
+theorem gainBounds (x : ℝ) (h : 0 ≤ x) (hx : x < 1) :
+    0 ≤ gain x ∧ gain x ≤ -Real.log (1-x) ∧ gain x ≤ 4*x := by sorry
+
+theorem gainRemainder (x z : ℝ) :
+    0 ≤ gain x - gain z - gainSlope z * (x-z) ∧
+      gain x - gain z - gainSlope z * (x-z) ≤ 16 * (x-z)^2 := by sorry
+
+theorem gainMixed (x y z w R : ℝ) (hx : 0 ≤ x)
+    (hy : |y-x| ≤ R) (hz : |z-x| ≤ R) (hw : |w-x| ≤ R) :
+    |gain x - gain y - gain z + gain w - (x-y-z+w)| ≤
+      4*x*|x-y-z+w| + 48*R^2 := by sorry
+
+theorem normalizer {Ω : Type} [Fintype Ω] [Nonempty Ω]
+    (m : ℕ) (hm : 1 ≤ m) (ℓ a W : ℝ) (v P Q C : ℕ → Ω → ℝ) (z V R S : ℕ → ℝ)
+    (hz : ∀ t ∈ Icc 1 m, z t ≤ 3/4)
+    (hdelta : ∀ t ∈ Icc 1 m, ∀ x, t * (2 * (t : ℝ) - 1) * (v t x - z t) =
+      (1-2*ℓ*(t/m))*P t x + (1-(t : ℝ)/m)*Q t x - C t x)
+    (hvar : ∀ b ∈ Set.Ioo (0:ℝ) 1, ∀ t ∈ Icc 1 m,
+      mean (smooth m v) b (fun x => (v t x - z t)^2) ≤ V t)
+    (hpair : ∀ b ∈ Set.Ioo (0:ℝ) 1, ∀ t ∈ Icc 1 m,
+      |mean (smooth m v) b (P t) + b*a*W*kernel m t| ≤ R t)
+    (hrest : ∀ b ∈ Set.Ioo (0:ℝ) 1, ∀ t ∈ Icc 1 m,
+      |mean (smooth m v) b (Q t)| + |mean (smooth m v) b (C t)| ≤ S t) :
+    |Real.log ((∑ x, Real.exp (smooth m v x)) / (Fintype.card Ω : ℝ))
+      - ((∑ t ∈ Icc 1 m, gain (z t)) + a^2 * W * (1-1/(m : ℝ)^2)/24)| ≤
+      ∑ t ∈ Icc 1 m, stepError m t ℓ a W (z t) (V t) (R t) (S t) := by sorry
 
 end RankTiltChallenge

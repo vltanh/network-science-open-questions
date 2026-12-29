@@ -72,5 +72,40 @@ def rate (θ z : ℝ) : ℝ :=
 def multiplier (z : ℝ) : ℝ :=
   z / (2 * degreeMean z * Real.sqrt (degreeMean z))
 
+/-- The first t ranks are live. The index i runs from zero through m-1. -/
+def alive (t i : ℕ) : ℝ := if i < t then 1 else 0
+
+/-- Signed test of two disjoint rank exchanges at time t. -/
+def swapTest (t i j k l : ℕ) : ℝ :=
+  (alive t i - alive t j) * (alive t k - alive t l)
+
+/-- Covariance of one live indicator at two times under a uniform rank. -/
+def covariance (m s t : ℕ) : ℝ :=
+  (min s t : ℕ) / (m : ℝ) - (s : ℝ) * t / (m : ℝ)^2
+
+/-- Main term from a pair of adjacent edges in the drift. -/
+def kernel (m t : ℕ) : ℝ :=
+  ∑ s ∈ Icc 1 m, covariance m s t ^ 2 / (s : ℝ)
+
+/-- Truncated logarithmic gain, continued linearly at three quarters. -/
+def gain (x : ℝ) : ℝ :=
+  if x ≤ 3/4 then -Real.log (1-x) else -Real.log (1-3/4) + 4*(x-3/4)
+
+/-- Slope at the point of expansion for the truncated logarithm. -/
+def gainSlope (x : ℝ) : ℝ := 1 / (1 - min x (3/4))
+
+/-- Smooth exponent for a list of per-step forbidden proportions. -/
+def smooth {Ω : Type} (m : ℕ) (v : ℕ → Ω → ℝ) (x : Ω) : ℝ :=
+  ∑ t ∈ Icc 1 m, gain (v t x)
+
+/-- Denominator for the first-order expansion at z. -/
+def denominator (t : ℕ) (z : ℝ) : ℝ := t * (2 * (t : ℝ) - 1) * (1-z)
+
+/-- Error budget for step t from its variance, pair, outer-pair and triple estimates.
+The last term keeps the exact finite-size coefficient in the drift. -/
+def stepError (m t : ℕ) (ℓ a W z V R S : ℝ) : ℝ :=
+  16 * V + (|1-2*ℓ*(t/m)| * R + S) / denominator t z
+  + |a * W * kernel m t * ((2*ℓ*(t/m)-1)/denominator t z - a/t)|
+
 end RankTilt
 -- END SHARED DEFINITIONS
