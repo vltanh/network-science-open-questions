@@ -7,8 +7,11 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all RankTilt.Comparison
 import all RankTilt.Defs
+import all RankTilt.Linearization
+import all RankTilt.Moments
 import all RankTilt.Solution
 import all RankTilt.Swaps
+import all RankTilt.Tilt
 import all RankTilt.Weights
 
 open Lean Elab Command
@@ -18,13 +21,19 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``RankTilt.product),
-   ("Lemma 2", ``RankTilt.difference),
-   ("Lemma 3", ``RankTilt.increment),
-   ("Lemma 4", ``RankTilt.corners),
-   ("Lemma 5", ``RankTilt.centered),
-   ("Lemma 6", ``RankTilt.cover),
-   ("Theorem 7", ``RankTilt.normalize)]
+  [("§3, expansion in subsets", ``RankTilt.product),
+   ("Lemma 1", ``RankTilt.difference),
+   ("§4, exponential increments", ``RankTilt.increment),
+   ("§4, mixed differences", ``RankTilt.corners),
+   ("§6, cubic products", ``RankTilt.centered),
+   ("Auxiliary inequality", ``RankTilt.cover),
+   ("§8, pointwise normalization", ``RankTilt.normalize),
+   ("§3, product estimate", ``RankTilt.rankMoment),
+   ("§3, rank criterion", ``RankTilt.assignmentBound),
+   ("§4, two auxiliary sites", ``RankTilt.centeredTests),
+   ("§4, exponential remainder", ``RankTilt.exponentialError),
+   ("§4, signed swap identity", ``RankTilt.mixedEstimate),
+   ("§6, logarithmic normalizer", ``RankTilt.integrateDrift)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -33,7 +42,13 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.corners,
    ``RankTiltChallenge.centered,
    ``RankTiltChallenge.cover,
-   ``RankTiltChallenge.normalize]
+   ``RankTiltChallenge.normalize,
+   ``RankTiltChallenge.rankMoment,
+   ``RankTiltChallenge.assignmentBound,
+   ``RankTiltChallenge.centeredTests,
+   ``RankTiltChallenge.exponentialError,
+   ``RankTiltChallenge.mixedEstimate,
+   ``RankTiltChallenge.integrateDrift]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
