@@ -27,7 +27,9 @@ import all RangeTail.Range
 import all RangeTail.Rare
 import all RangeTail.Relative
 import all RangeTail.Reverse
+import all RangeTail.Rigidity
 import all RangeTail.Rounding
+import all RangeTail.Stability
 import all RangeTail.Scales
 import all RangeTail.Sharp
 import all RangeTail.Solution
@@ -73,6 +75,8 @@ meta def paperResults : List (String × Name) :=
    ("Corollary 23", ``RangeTail.fastestCover),
    ("Corollary 24", ``RangeTail.graphCover),
    ("Proposition 25", ``RangeTail.cycleCover),
+   ("Theorem 26", ``RangeTail.coverStability),
+   ("Corollary 27", ``RangeTail.coverRigidity),
    ("Word probabilities", ``RangeTail.wordWalk),
    ("Initial state", ``RangeTail.aldousStart),
    ("Uniform stationary law", ``RangeTail.aldousSymmetric),
@@ -116,7 +120,9 @@ meta def solutionResults : List Name :=
    ``RangeTailChallenge.targetCover,
    ``RangeTailChallenge.fastestCover,
    ``RangeTailChallenge.graphCover,
-   ``RangeTailChallenge.cycleCover]
+   ``RangeTailChallenge.cycleCover,
+   ``RangeTailChallenge.coverStability,
+   ``RangeTailChallenge.coverRigidity]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

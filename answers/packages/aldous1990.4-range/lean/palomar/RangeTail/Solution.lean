@@ -3,6 +3,7 @@ module
 public import RangeTail.Certificate
 public import RangeTail.Concave
 public import RangeTail.Cycle
+public import RangeTail.Rigidity
 public import RangeTail.Entropy
 public import RangeTail.Rare
 public import RangeTail.Sharp
@@ -338,5 +339,23 @@ theorem cycleCover (n : ℕ) (hn : 3 ≤ n) [NeZero n] :
       prob (wordMass π (simpleWalk E) (fun _ => False) n)
         (fun ω => discovered (coord (ZMod n) n) n ω = n) = (1/2:ℝ)^(n-2) := by
   exact RangeTail.cycleCover n hn
+
+theorem coverStability {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X : ℕ → Ω → V}
+    {π : V → ℝ} {P : V → V → ℝ} (h : Walk μ X (Fintype.card V) π P (fun _ => False))
+    (hn : 3 ≤ Fintype.card V) :
+    (prob μ (fun ω => discovered X (Fintype.card V) ω = Fintype.card V))^2 ≤
+      ((1/2:ℝ)^(Fintype.card V-2))^2 *
+        ∑ ω, μ ω * (if X 0 ω = X 1 ω then 0 else
+          4 * P (X 1 ω) (X 0 ω) * (1 - P (X 1 ω) (X 0 ω))) := by
+  exact RangeTail.coverStability h hn
+
+theorem coverRigidity {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X : ℕ → Ω → V}
+    {π : V → ℝ} {P : V → V → ℝ} (h : Walk μ X (Fintype.card V) π P (fun _ => False))
+    (hn : 3 ≤ Fintype.card V)
+    (he : prob μ (fun ω => discovered X (Fintype.card V) ω = Fintype.card V) =
+      (1/2:ℝ)^(Fintype.card V-2)) :
+    (∀ v, 0 < π v) ∧ (∀ v w, 0 < P v w → v ≠ w ∧ P v w = 1/2) ∧
+    (∀ v w, π v = π w) ∧ ∀ v w, Relation.ReflTransGen (fun v w => 0 < P v w) v w := by
+  exact RangeTail.coverRigidity h hn he
 
 end RangeTailChallenge

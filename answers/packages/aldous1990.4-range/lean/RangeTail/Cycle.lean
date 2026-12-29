@@ -71,7 +71,6 @@ lemma tour_new (a : ZMod n × Bool) :
   rw [card_univ,ZMod.card] at hh
   exact hh
 
-
 omit [NeZero n] in
 lemma tour_step (a : ZMod n × Bool) {i : ℕ} (hi : i+1 < n) :
     adjacent (coord (ZMod n) n i (tour a)) (coord (ZMod n) n (i+1) (tour a)) := by

@@ -112,6 +112,42 @@ lemma reverseSteps (h : Walk μ X m π P (fun _ => False)) : Steps μ (rev X m) 
   rw [hj] at hh
   exact hh
 
+/-- A predictable multiplier can be tested against a single normalized step. -/
+lemma payoff_step (hs : Steps μ X m P) (hp : ∀ v, Law (P v))
+    (hl : l+1 < m) (B : Finset V) (hx : 0 < x) (hx' : x ≤ 1)
+    (a : Ω → ℝ) (ha : Known X (l+1) a) :
+    ∑ ω, μ ω * (a ω * payoff X B P x (l+1) ω) =
+      ∑ ω, μ ω * (a ω * payoff X B P x l ω) := by
+  let f (v : V) (ω : Ω) :=
+    (a ω * payoff X B P x l ω) * price X B x (l+1) ω v / row X B P x ω l
+  have hf (v : V) : Known X (l+1) (f v) := by
+    intro ω η he
+    exact congrArg₂ (· / ·) (congrArg₂ (· * ·) (congrArg₂ (· * ·) (ha ω η he)
+      (payoff_known (P := P) (B := B) (x := x) ω η he))
+      (price_known (B := B) (x := x) v ω η he))
+      (row_known (P := P) (B := B) (x := x) ω η he)
+  calc
+    _ = ∑ ω, ∑ v, μ ω * f v ω * (hit (X (l+1) ω) v : ℝ) := by
+      refine sum_congr rfl fun ω _ => ?_
+      rw [sum_eq_single_of_mem (X (l+1) ω) (mem_univ _) (by
+        intro v _ hv
+        simp [hit,Ne.symm hv])]
+      simp only [hit,ite_true,Nat.cast_one,mul_one,f,payoff,prod_range_succ]
+      ring
+    _ = ∑ ω, ∑ v, μ ω * f v ω * P (X l ω) v := by
+      rw [sum_comm, sum_comm (f := fun ω v => μ ω * f v ω * P (X l ω) v)]
+      exact sum_congr rfl (fun v _ => hs _ hl _ (hf v) v)
+    _ = ∑ ω, μ ω * (a ω * payoff X B P x l ω) := by
+      refine sum_congr rfl fun ω _ => ?_
+      have hr : 0 < row X B P x ω l := hx.trans_le (row_bounds hp hx').1
+      let c := μ ω * (a ω * payoff X B P x l ω) / row X B P x ω l
+      calc
+        _ = ∑ v, c * (P (X l ω) v * price X B x (l+1) ω v) := by
+          refine sum_congr rfl fun v _ => ?_
+          unfold c f
+          ring
+        _ = c * row X B P x ω l := by rw [← mul_sum]; rfl
+        _ = _ := div_mul_cancel₀ _ hr.ne'
 
 /-- With the discount strictly positive, the normalized product has mean one. -/
 lemma mean_payoff (h : Law μ) (hs : Steps μ X m P) (hp : ∀ v, Law (P v))
@@ -120,36 +156,9 @@ lemma mean_payoff (h : Law μ) (hs : Steps μ X m P) (hp : ∀ v, Law (P v))
   induction l with
   | zero => simpa [payoff] using h.total
   | succ l ih =>
-    let f (v : V) (ω : Ω) :=
-      payoff X B P x l ω * price X B x (l+1) ω v / row X B P x ω l
-    have hf (v : V) : Known X (l+1) (f v) := by
-      intro ω η he
-      exact congrArg₂ (· / ·) (congrArg₂ (· * ·) (payoff_known (P := P) (B := B) (x := x) ω η he)
-        (price_known (B := B) (x := x) v ω η he))
-        (row_known (P := P) (B := B) (x := x) ω η he)
-    calc
-      _ = ∑ ω, ∑ v, μ ω * f v ω * (hit (X (l+1) ω) v : ℝ) := by
-        refine sum_congr rfl fun ω _ => ?_
-        rw [sum_eq_single_of_mem (X (l+1) ω) (mem_univ _) (by
-          intro v _ hv
-          simp [hit,Ne.symm hv])]
-        simp only [hit,ite_true,Nat.cast_one,mul_one,f,payoff,prod_range_succ]
-        ring
-      _ = ∑ ω, ∑ v, μ ω * f v ω * P (X l ω) v := by
-        rw [sum_comm, sum_comm (f := fun ω v => μ ω * f v ω * P (X l ω) v)]
-        exact sum_congr rfl (fun v _ => hs _ hl _ (hf v) v)
-      _ = ∑ ω, μ ω * payoff X B P x l ω := by
-        refine sum_congr rfl fun ω _ => ?_
-        have hr : 0 < row X B P x ω l := hx.trans_le (row_bounds hp hx').1
-        let c := μ ω * payoff X B P x l ω / row X B P x ω l
-        calc
-          _ = ∑ v, c * (P (X l ω) v * price X B x (l+1) ω v) := by
-            refine sum_congr rfl fun v _ => ?_
-            unfold c f
-            ring
-          _ = c * row X B P x ω l := by rw [← mul_sum]; rfl
-          _ = _ := div_mul_cancel₀ _ hr.ne'
-      _ = 1 := ih (by omega)
+    have hh := payoff_step hs hp hl B hx hx' (fun _ => 1) (fun _ _ _ => rfl)
+    simp only [one_mul] at hh
+    exact hh.trans (ih (by omega))
 
 end Fast
 end RangeTail

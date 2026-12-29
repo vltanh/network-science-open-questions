@@ -37,7 +37,9 @@ The comparison is with a Poisson variable of mean $m/n$. For different rewards a
 states, the sharp linear-scale value is a deterministic allocation problem attained to first
 order by independent sampling. The estimates allow arbitrary deterministic restarts from
 stationarity. The proof uses time reversal to charge large predictions to marked returns
-and a short histogram of predictions to estimate a Poisson potential.
+and a short histogram of predictions to estimate a Poisson potential. For a single
+stationary reversible walk on $n\ge 3$ states, the maximum probability of visiting all
+states in $n$ observations is $2^{2-n}$. Only simple random walk on a cycle attains it.
 \end{abstract}
 \maketitle
 
@@ -85,8 +87,13 @@ Dubroff and Kahn \cite[Theorems~1.1 and~1.7]{DK} proved this on all simple graph
 and on reversible chains with comparable stationary masses on a positive fraction
 of the states, allowing arbitrary starts. Their general result permits initial laws
 that the range estimate need not cover. The estimates here identify the sharp
-fraction one can see. They leave open the size of the best exponent for full coverage
-\cite[Question~1.8]{DK}.
+fraction one can see. Dubroff and Kahn \cite[Question~1.8]{DK} ask for the size
+of the best exponent for full coverage. They point out that with a budget of $n$
+a path can outperform the complete graph. Section~\ref{sec:fast} gives the optimal
+exponent $\log 2$ for $n+o(n)$ observations and an explicit bound up to twice the
+minimum time. For a single stationary reversible walk on $n\ge3$ states, the probability
+of full coverage in $n$ observations is at most $2^{2-n}$. A quantitative stability
+estimate singles out the cycle as the unique maximizer.
 
 The expected time to full coverage from stationarity is the subject of a different
 problem of Aldous and Fill \cite[Open Problem~6.30]{AF}. Recent preprints of Goel
@@ -374,6 +381,7 @@ For $i\ge 2u$ define the retained prediction and observation
  p_i(v)=r_i(v)\one_{\{r_i(v)\le\beta\}},\qquad
  y_i(v)=\one_{\{X_i=v\}}\one_{\{r_i(v)\le\beta\}} .
 \]
+Set $p_i(v)=y_i(v)=0$ for $i<2u$.
 The total number of discarded marks is at most $2u+H_u$, where
 \[
  H_u=\sum_{2u\le i<m} L_i\one_{\{r_i(X_i)>\beta\}}.
@@ -795,6 +803,166 @@ bounds the conditional mean of $e^{tD}$ by $\cosh t\le e^{t^2/2}$.
 Iterate and apply Markov's inequality at $t=x/m$.
 \end{proof}
 
+\section{Fast coverage and its extremizers}\label{sec:fast}
+
+Here we work with a single stationary reversible walk, without restarts.
+Write $R_m=\{X_0,\ldots,X_{m-1}\}$. When $m$ is close to the size of a set
+we want to cover, there is a short argument which gives an explicit exponent.
+Time reversal plays a different role here. On a successful path, a target that is still unseen at an interior index
+in one direction has already been seen in the other direction.
+
+\begin{theorem}[Target sets]\label{thm:target}
+For $m\ge2$, $B\subseteq V$ of size $r\le m$, and $0\le x\le1$,
+\begin{equation}\label{eq:target}
+ \Pp(B\subseteq R_m)\,x^{m-r}\le \left(\frac{1+x}{2}\right)^{m-2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take $x>0$. At $X_i$ assign price $1$ to a possible successor $v$ in
+$B\setminus\{X_0,\ldots,X_i\}$, and price $x$ to every other $v$.
+Denote this price by $f_i(v)$ and its row mean by $a_i=\sum_vP(X_i,v)f_i(v)$.
+Define the corresponding backward price $g_i(v)$ using
+$B\setminus\{X_i,\ldots,X_{m-1}\}$ and let $b_i=\sum_vP(X_i,v)g_i(v)$.
+Put
+\[
+ U=\prod_{i=0}^{m-2}\frac{f_i(X_{i+1})}{a_i},
+ \qquad
+ W=\prod_{i=1}^{m-1}\frac{g_i(X_{i-1})}{b_i}.
+\]
+Each forward factor has mean one given the path up to and including $X_i$.
+By reversibility each backward factor has mean one given the path from $X_i$
+to the end. In particular $\E U=\E W=1$.
+
+On $\{B\subseteq R_m\}$ each numerator product is at least $x^{m-r}$.
+Indeed, every target except possibly the initial state in the relevant
+direction has a first arrival. Moreover no target is absent from both
+$\{X_0,\ldots,X_i\}$ and $\{X_i,\ldots,X_{m-1}\}$. Thus on this event
+$f_i(v)+g_i(v)\le1+x$ for all $v$ at each interior index, whence
+\[
+ a_i b_i\le \left(\frac{1+x}{2}\right)^2.
+\]
+The endpoint means $a_0,b_{m-1}$ are at most one. Multiplying and taking
+square roots gives
+\[
+ \one_{\{B\subseteq R_m\}}\,x^{m-r}
+ \le \left(\frac{1+x}{2}\right)^{m-2}\sqrt{UW}.
+\]
+Take expectations and use $\sqrt{UW}\le(U+W)/2$. Continuity gives $x=0$.
+\end{proof}
+
+For $r\le s\le\min\{m,n\}$, summing over the $r$-subsets of $V$ gives
+\[
+ \Pp(C_m\ge s)\binom{s}{r}x^{m-r}
+ \le \E\binom{C_m}{r}x^{m-r}
+ \le \binom{n}{r}\left(\frac{1+x}{2}\right)^{m-2}.
+\]
+Full coverage gives the following sharp estimate.
+
+\begin{corollary}\label{cor:fastest}
+For $n\ge2$ we have $\Pp(C_n=n)\le 2^{2-n}$.
+\end{corollary}
+\begin{proof}
+Take $m=n$, $B=V$ and $x=0$ in Theorem~\ref{thm:target}.
+\end{proof}
+
+\begin{corollary}\label{cor:graphfast}
+For simple random walk on an undirected graph from any initial distribution,
+$m\ge\max\{2,n\}$ and $0\le x\le1$,
+\[
+ \Pp(C_m=n)\, x^{m-n}\le n^2\left(\frac{1+x}{2}\right)^{m-2}.
+\]
+\end{corollary}
+\begin{proof}
+Give each vertex stationary weight proportional to its degree, assigning
+weight one before normalization at an isolated vertex, where the walk holds.
+Every normalized weight is at least $1/n^2$. The claim follows from
+Theorem~\ref{thm:target} with $B=V$ by changing the initial law.
+\end{proof}
+
+\begin{proposition}\label{prop:cycle}
+Simple random walk from the uniform law on the cycle of order $n\ge3$
+satisfies $\Pp(C_n=n)=2^{2-n}$.
+\end{proposition}
+\begin{proof}
+From each vertex the two orientations give distinct covering words, each
+of conditional probability $2^{1-n}$. Theorem~\ref{thm:target} with $m=n$,
+$B=V$ and $x=0$ gives the upper bound.
+\end{proof}
+
+At $n=2$ the alternating walk attains equality. For larger $n$ the following
+estimate quantifies the loss when a typical transition fails to have
+probability $1/2$ in reverse.
+
+\begin{theorem}[Stability]\label{thm:stable}
+Suppose $n\ge3$. Put $p=P(X_1,X_0)$ and
+$H=4p(1-p)\one_{\{X_0\ne X_1\}}$. Then
+\[
+ \Pp(C_n=n)^2\le (2^{2-n})^2\,\E H.
+\]
+\end{theorem}
+
+\begin{proof}
+Use the price products above with $m=n$, $B=V$ and $0<x\le1$.
+On $E=\{C_n=n\}$ all observations are distinct, so every realized price
+is one. At $X_1$ the only possible new target in reverse is $X_0$.
+Consequently, on $E$,
+\[
+ b_1=p+x(1-p),\qquad a_1\le 1-p+xp,\qquad
+ a_1 b_1\le p(1-p)+x=H/4+x.
+\]
+Keep the first forward mean $a_0$ in the product. Bounding the other
+interior pairs by $((1+x)/2)^2$ gives
+\[
+ \one_E\le
+ \left(\frac{1+x}{2}\right)^{2(n-3)}
+ \big[(H/4+x)a_0 U\big] W .
+\]
+After square roots, Cauchy--Schwarz and $\E W=1$ give
+\[
+ \Pp(E)^2\le \left(\frac{1+x}{2}\right)^{2(n-3)}
+ \E\big[(H/4+x)a_0 U\big].
+\]
+Conditional on $(X_0,X_1)$, the mean of $a_0 U$ is $f_0(X_1)\le1$.
+The expectation is therefore at most $\E H/4+x$. Let $x$ decrease to zero.
+\end{proof}
+
+\begin{corollary}\label{cor:rigidity}
+Suppose $n\ge3$ and $\Pp(C_n=n)=2^{2-n}$. Then $\pi$ is uniform, and the
+support of $P$ is connected and loopless with every positive entry equal to
+$1/2$. Thus the walk is simple random walk on a cycle up to relabelling.
+\end{corollary}
+\begin{proof}
+A covering word of positive probability visits every state. By stationarity
+all states have positive mass, so detailed balance makes the support
+symmetric. The same word shows connectivity. Theorem~\ref{thm:stable} and
+$H\le1$ give $H=1$ almost surely. By reversibility every positive transition
+occurs with positive probability as $(X_1,X_0)$. Hence loops are impossible
+and all positive entries equal $1/2$. Each vertex has degree two, and
+detailed balance makes the stationary masses equal across each edge.
+\end{proof}
+
+In fact if the probability of full coverage is at least $(1-\delta)2^{2-n}$
+for $0\le\delta\le1$, then the loop probability plus
+$\E[(2p-1)^2\one_{\{X_0\ne X_1\}}]$ is at most $2\delta$.
+
+\subsection{The exponent near the minimum time}
+For $n\ge3$ and $n\le m<2n-2$, take $x=(m-n)/(n-2)$ in
+\eqref{eq:target} with $B=V$. Writing
+$h(t)=-t\log t-(1-t)\log(1-t)$ with $0\log 0=0$ yields
+\[
+ \Pp(C_m=n)
+ \le \exp\left\{-(m-2)\left(\log 2-h\left(\frac{m-n}{m-2}\right)\right)\right\}.
+\]
+For arbitrary starts on simple graphs the factor $n^2$ has negligible cost
+on the exponential scale. Thus for every $m=n+o(n)$ with $m\ge n$, the
+supremum of the cover probability is $\exp\{-(\log 2+o(1))n\}$, both for
+stationary reversible chains and for simple graphs with arbitrary starts.
+The cycle supplies the lower bound in each case. This gives the endpoint
+rate in \cite[Question~1.8]{DK}. What is the optimal exponent when
+$m=\lfloor an\rfloor$ for fixed $a>1$? In particular, for which values of
+$a$, if any, is the complete graph extremal to exponential order?
+
 \section*{Formal statements and verification}
 
 The ancillary Lean project in \texttt{anc/lean/} proves the numbered results
@@ -808,7 +976,11 @@ The comparison in Theorem~\ref{thm:reward} is expressed by quantifying over
 feasible allocations. The declaration \texttt{RangeTail.concaveRange} uses the
 finite sum following Theorem~\ref{thm:concavity}.
 The source modules and \texttt{scripts/Audit.lean} give the correspondence with
-the numbered statements. The files in \texttt{palomar/RangeTail/} specify these
+the numbered statements. For Corollary~\ref{cor:rigidity}, the formal conclusion
+is the description by connectivity, support and transition probabilities.
+The rate calculation and the identification of a connected simple graph
+of degree two as a cycle are elementary consequences in the text.
+The files in \texttt{palomar/RangeTail/} specify these
 statements for independent comparison with their proofs.
 
 \begin{thebibliography}{9}

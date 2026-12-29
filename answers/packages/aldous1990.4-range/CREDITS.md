@@ -9,3 +9,5 @@ The project uses Lean and Mathlib. The audit derives from the [formalize-math-pa
 ## Dated run log
 
 The research draft of 28 December 2026 used a stopped survival product and sparse tests. On 29 December 2026 work on the local-time proof began at 07:31 UTC. The finite walk and comparison statements were pinned at 07:46 UTC. The canonical word and initial-law statements were checked before their proofs. The simultaneous concave comparison was specified at 08:35 UTC. At 08:48 UTC the expanded comparator, the axiom audit and the exact path checks passed locally. The manuscript was compiled with pdfLaTeX. Token usage and monetary cost were not measured.
+
+On 29 December 2026 the fast coverage estimates were specified in Challenge before their Lean proofs. At 10:09 UTC Lean, Nanoda and verified Con-Ron accepted the stability and equality conclusions. The comparison of proof dependencies with the manuscript ran at 10:11 UTC.

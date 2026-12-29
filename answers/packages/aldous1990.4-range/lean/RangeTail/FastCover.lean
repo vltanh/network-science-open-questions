@@ -94,7 +94,6 @@ lemma rows_pair (hp : ∀ v, Law (P v)) (hB : B ⊆ seen X m ω) (hi : i < m)
   generalize row (rev X m) B P x ω (m-1-i) = b at *
   nlinarith [sq_nonneg (a-b),pow_le_pow_left₀ (add_nonneg ha hb) hs 2]
 
-
 /-- Pair interior departures at the same state. The two endpoint factors cost at most one. -/
 lemma denominators (hp : ∀ v, Law (P v)) (hB : B ⊆ seen X (l+2) ω)
     (hx : 0 < x) (hx' : x ≤ 1) :
@@ -151,7 +150,6 @@ lemma pathwise (hp : ∀ v, Law (P v)) (hB : B ⊆ seen X (l+2) ω)
   exact compare (payoff_nonneg hp hx hx') (payoff_nonneg hp hx hx') (by positivity) (by positivity)
     (discount_payoff hp hB hc hx hx') (discount_payoff hp hb hc hx hx')
     (denominators hp hB hx hx')
-
 
 variable [Fintype Ω] {μ : Ω → ℝ} {π : V → ℝ}
 
@@ -211,7 +209,6 @@ theorem targetCover {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X 
   have h₁ : ∀ᶠ t : ℝ in 𝓝[>] (0:ℝ), t < 1 :=
     mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds zero_lt_one)
   exact (h₀.and h₁).mono fun t ht => positive_discount h B hb ht.1 ht.2.le
-
 
 lemma fullTarget {V Ω : Type} [Fintype V] [Fintype Ω] {μ : Ω → ℝ} {X : ℕ → Ω → V}
     {m : ℕ} {π : V → ℝ} {P : V → V → ℝ} (h : Walk μ X m π P (fun _ => False))

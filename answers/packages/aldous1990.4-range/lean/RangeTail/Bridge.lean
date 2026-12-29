@@ -152,7 +152,8 @@ lemma Walk.future_zero (h : Walk μ X m π P R) (hi : i < m) (A : Ω → ℝ)
       · simp [g, agree_eq, h']
     _ = 0 := by rw [h1, zero_mul]
 
-private lemma Walk.pair_mass (h : Walk μ X m π P R) (hi : i+1 < m) (x y : V) :
+/-- Joint mass at a pair of consecutive observations. -/
+lemma Walk.pair_mass (h : Walk μ X m π P R) (hi : i+1 < m) (x y : V) :
     ∑ ω, μ ω * (hit (X i ω) x : ℝ) * (hit (X (i+1) ω) y : ℝ) =
       π x * trans π P R (i+1) x y := by
   have hk : Known X (i+1) (fun ω => (hit (X i ω) x : ℝ)) :=
