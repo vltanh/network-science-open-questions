@@ -16,6 +16,7 @@ import all DisjointDensity.Constants
 import all DisjointDensity.Core
 import all DisjointDensity.Darts
 import all DisjointDensity.Defs
+import all DisjointDensity.FixedDegree
 import all DisjointDensity.Hyperplane
 import all DisjointDensity.Inflate
 import all DisjointDensity.Inherit
@@ -28,6 +29,9 @@ import all DisjointDensity.Projection
 import all DisjointDensity.Realization
 import all DisjointDensity.Reduction
 import all DisjointDensity.Round
+import all DisjointDensity.RowCycle
+import all DisjointDensity.RowMatch
+import all DisjointDensity.Rows
 import all DisjointDensity.Sampling
 import all DisjointDensity.Scaling
 import all DisjointDensity.Selection
@@ -56,6 +60,10 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 2.10", ``DisjointDensity.cliqueLoss),
    ("Theorem 2.11", ``DisjointDensity.cliqueThreshold),
    ("Theorem 2.12", ``DisjointDensity.subcubic),
+   ("Lemma 2.13", ``DisjointDensity.rowConstruction),
+   ("Lemma 2.14", ``DisjointDensity.rowRound),
+   ("Theorem 2.15", ``DisjointDensity.rowGap),
+   ("Theorem 2.16", ``DisjointDensity.fixedDegree),
    ("Lemma 3.1", ``DisjointDensity.roundCut),
    ("Lemma 3.2", ``DisjointDensity.completion),
    ("Lemma 3.3", ``DisjointDensity.coefficient),
@@ -104,6 +112,10 @@ meta def solutionResults : List Name :=
    ``DisjointDensityChallenge.cliqueLoss,
    ``DisjointDensityChallenge.cliqueThreshold,
    ``DisjointDensityChallenge.subcubic,
+   ``DisjointDensityChallenge.rowConstruction,
+   ``DisjointDensityChallenge.rowRound,
+   ``DisjointDensityChallenge.rowGap,
+   ``DisjointDensityChallenge.fixedDegree,
    ``DisjointDensityChallenge.roundCut,
    ``DisjointDensityChallenge.completion,
    ``DisjointDensityChallenge.coefficient,

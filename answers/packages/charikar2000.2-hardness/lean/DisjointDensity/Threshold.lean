@@ -33,7 +33,7 @@ theorem squared (V : Type) (G : Arc V) (p q : ℕ) (hq : 0 < q) :
   · rintro ⟨S,T,hs,ht,hd,h⟩
     exact ⟨S,T,hs,ht,hd,(square_iff G S T hs ht p q hq).mpr h⟩
 
-private theorem test_iff (G : Arc V) (M B : ℕ) (hm : 0 < M) (hb : 2*B ≤ M^2) :
+theorem test_iff (G : Arc V) (M B : ℕ) (hm : 0 < M) (hb : 2*B ≤ M^2) :
     AtLeast G (M^2 - 2*B) M ↔ Accepts G M B := by
   have he (d : ℝ) : ((M^2 - 2*B : ℕ) : ℝ) / M ≤ d ↔ Meets M B d := by
     rw [div_le_iff₀ (by positivity), Nat.cast_sub hb]
@@ -43,7 +43,7 @@ private theorem test_iff (G : Arc V) (M B : ℕ) (hm : 0 < M) (hb : 2*B ≤ M^2)
   rw [squared V G _ _ hm]
   simp only [he, Accepts]
 
-private theorem pad_simple {F : Arc V} (h : Simple F) : Simple (padCompl F) := by
+theorem pad_simple {F : Arc V} (h : Simple F) : Simple (padCompl F) := by
   exact ⟨fun p hp => hp.1 rfl, fun p q hp =>
     ⟨hp.1.symm, fun ⟨hu, hv, he⟩ => hp.2 ⟨hv, hu, h.2 _ _ he⟩⟩⟩
 
@@ -75,7 +75,7 @@ private theorem pad_cost (F : Arc V) (S : Finset (V × Bool)) :
   rw [card_filter_add_card_filter_not, card_product]
 
 
-private theorem pad_bisects (F : Arc V) (k : ℕ) (hk : k ≤ (Fintype.card V)^2) :
+theorem pad_bisects (F : Arc V) (k : ℕ) (hk : k ≤ (Fintype.card V)^2) :
     Bisects (padCompl F) ((Fintype.card V)^2-k) ↔ ∃ X : Finset V, k ≤ edges F X Xᶜ := by
   have hn : Fintype.card (V × Bool) = 2 * Fintype.card V := by
     simp [Nat.mul_comm]

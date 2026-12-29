@@ -2,7 +2,7 @@ module
 
 public import DisjointDensity.Scaling
 public import DisjointDensity.Threshold
-public import DisjointDensity.Subcubic
+public import DisjointDensity.FixedDegree
 public import DisjointDensity.Selection
 public import DisjointDensity.Capped
 public import DisjointDensity.Core
@@ -104,6 +104,51 @@ theorem subcubic (V : Type) [Fintype V] (H : Arc V) (hh : Simple H)
     let G : Arc V := fun x y => x ≠ y ∧ ¬ H x y
     AtLeast G (M^2 - B) M ↔ Bisects H B := by
   exact DisjointDensity.subcubic V H hh hc hd M B hn hm hb
+
+/-- Bipartite regular graphs with the prescribed row and port structure.
+See `lem:rowConstruction`. -/
+theorem rowConstruction (V : Type) [Fintype V] [Nonempty V] (H : Arc V) (hh : Simple H)
+    (w k : ℕ) (hk : 3 ≤ k) (hw : k ≤ w) (hv : Fintype.card V ≤ w) :
+    ∃ J : Arc (Grid V (Fin w × Bool)), RowData H J ∧ Regular J k ∧
+      Bipartite J ∧ (Connected H → Connected J) := by
+  exact DisjointDensity.rowConstruction V H hh w k hk hw hv
+
+/-- A high-scoring pair yields a bisection of cost at most the budget.
+At equality the pair consists of whole blocks. See `lem:rowRound`. -/
+theorem rowRound (V I : Type) [Fintype V] [Fintype I]
+    (H : Arc V) (J : Arc (Grid V I)) (hJ : RowData H J)
+    (a B m M : ℕ) (ha : 1 ≤ a) (hn : Fintype.card V = 2*a)
+    (hw : Fintype.card I = m) (hm : 5*B < m) (hM : M = a*m^2)
+    (S T : Finset (Grid V I)) (hs : S.Nonempty) (ht : T.Nonempty)
+    (hd : Disjoint S T) (h : Meets M B (density (nonedges J) S T)) :
+    ∃ X : Finset V, #X = a ∧ edges H X Xᶜ ≤ B ∧
+      (edges H X Xᶜ = B → S = whole I X ∧ T = whole I Xᶜ) := by
+  exact DisjointDensity.rowRound V I H J hJ a B m M ha hn hw hm hM S T hs ht hd h
+
+/-- Fixed complement degree and a bipartite graph of missing edges.
+See `thm:rowGap`. -/
+theorem rowGap (V I : Type) [Fintype V] [Fintype I]
+    (H : Arc V) (J : Arc (Grid V I)) (hJ : RowData H J)
+    (a B m M : ℕ) (ha : 1 ≤ a) (hn : Fintype.card V = 2*a)
+    (hw : Fintype.card I = m) (hm : 5*B < m) (hM : M = a*m^2)
+    (k : ℕ) (hr : Regular J k) (hp : Bipartite J) :
+    let G := nonedges J
+    Fintype.card (Grid V I) = 2*M ∧ Simple G ∧ Regular G (2*M-k-1) ∧
+      Bipartite (nonedges G) ∧ (AtLeast G (M^2 - 2*B) M ↔ Bisects H B) := by
+  exact DisjointDensity.rowGap V I H J hJ a B m M ha hn hw hm hM k hr hp
+
+/-- The Max Cut test with a connected bipartite regular complement.
+See `thm:fixedDegree`. -/
+theorem fixedDegree (V : Type) [Fintype V] [Nonempty V] (F : Arc V) (hh : Simple F)
+    (k b : ℕ) (hk : 3 ≤ k) (hb : b ≤ (Fintype.card V)^2) :
+    let a := Fintype.card V
+    let w := 3*a^2 + k
+    let M := a*(2*w)^2
+    let W := Grid (V × Bool) (Fin w × Bool)
+    ∃ G : Arc W, Fintype.card W = 2*M ∧ Simple G ∧ Regular G (2*M-k-1) ∧
+      Bipartite (nonedges G) ∧ Connected (nonedges G) ∧ Regular (nonedges G) k ∧
+      (AtLeast G (M^2 - 2*(a^2-b)) M ↔ ∃ X : Finset V, b ≤ edges F X Xᶜ) := by
+  exact DisjointDensity.fixedDegree V F hh k b hk hb
 
 /-- A loopless cut form attains its maximum on indicator vectors. See `lem:roundCut`. -/
 theorem roundCut (V : Type) [Fintype V] (H : Kernel V) (hH : ∀ i, H i i = 0)
