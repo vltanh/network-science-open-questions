@@ -14,6 +14,7 @@ public import EdgeOrders.Lines
 public import EdgeOrders.GridDeficit
 public import EdgeOrders.SiteMatrix
 public import EdgeOrders.InnerContact
+public import EdgeOrders.LastRank
 
 public section
 open Finset
@@ -382,5 +383,16 @@ theorem innerCharge (G : Finset (V × V)) (hg : simple G)
       4 * (∑ e ∈ I, ((siteH G e ∩ T).card : ℝ)) +
         ∑ e ∈ T \ S, siteCharge G S e := by
   exact EdgeOrders.innerCharge G hg S T I hi ht
+
+theorem endContribution (G : Finset (V × V)) (d q : ℕ) (L a z Z : ℝ)
+    (hg : simple G) (hr : regular G d) (hq : q ∈ Ioc 0 G.card)
+    (ha : 0 < a) (haz : a ≤ z) (hZ : 0 ≤ Z)
+    (h : ∀ I : Finset ↥G, I.card = q →
+      (∑ π ∈ univ.filter (fun π : Fin G.card ≃ ↥G => (ranks G.card q).map π.toEmbedding = I),
+        cappedWeight G q L π) ≤ q.factorial*Z) :
+    (∑ π : Fin G.card ≃ ↥G, if L < pathLog G π q ∧ capped G q L π then
+      Real.exp (∑ t ∈ Ioc 0 G.card, pathLog G π t) else 0) ≤
+      Z * terminalCost (Fintype.card V) d q L a z := by
+  exact EdgeOrders.endContribution G d q L a z Z hg hr hq ha haz hZ h
 
 end EdgeOrdersChallenge

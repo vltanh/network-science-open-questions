@@ -23,6 +23,7 @@ import all EdgeOrders.GridScale
 import all EdgeOrders.GridStep
 import all EdgeOrders.Growth
 import all EdgeOrders.InnerContact
+import all EdgeOrders.LastRank
 import all EdgeOrders.Lines
 import all EdgeOrders.Maximal
 import all EdgeOrders.Model
@@ -102,7 +103,8 @@ meta def paperResults : List (String × Name) :=
    ("Truncated exponential moments, contact graph", ``EdgeOrders.siteMatrix),
    ("Truncated exponential moments, fixed size", ``EdgeOrders.subsetAverage),
    ("Smooth upper bound, independent centering", ``EdgeOrders.independentDeficit),
-   ("§7, internal endpoint pairs", ``EdgeOrders.innerCharge)]
+   ("§7, internal endpoint pairs", ``EdgeOrders.innerCharge),
+   ("Terminal ranks, largest exceptional time", ``EdgeOrders.endContribution)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -162,7 +164,8 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.siteMatrix,
    ``EdgeOrdersChallenge.subsetAverage,
    ``EdgeOrdersChallenge.independentDeficit,
-   ``EdgeOrdersChallenge.innerCharge]
+   ``EdgeOrdersChallenge.innerCharge,
+   ``EdgeOrdersChallenge.endContribution]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
