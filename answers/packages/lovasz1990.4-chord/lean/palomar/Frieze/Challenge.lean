@@ -86,7 +86,7 @@ theorem aggregate {I : Type} [Fintype I] (n : I → ℕ) (x y w : I → Vec)
     (∑ i, mass2 (n i) (jump (x i))) ≤ (2+c) * (∑ i, mass2 (n i+1) (x i)) := by sorry
 
 theorem comparison {X : Type} {V A F : X → ℝ} {a b c : ℝ}
-    (ha : IsGap V A a) (hb : IsGap V F b) (hc : 0 ≤ c) (hc' : c < 2)
+    (ha : IsGap V A a) (hb : IsGap V F b) (hc' : c < 2)
     (h : ∀ f, (2-c) * F f ≤ 4 * A f ∧ 4 * A f ≤ (2+c) * F f) :
     (2-c) * b ≤ 4 * a ∧ 4 * a ≤ (2+c) * b := by sorry
 
@@ -99,7 +99,7 @@ theorem splitSquare {m : ℝ} (hm : 0 < m) (x y : ℝ) :
 
 theorem chamber {m k W C E S D V : ℝ} (hm : 2 ≤ m) (hk : 0 < k)
     (hw : 0 < W) (he : 0 ≤ E)
-    (hsize : 4*m*(m+1)*C ≤ k) (hmass : 2*(m-1)*(m+1)*C ≤ W)
+    (hsize : 4*m*(m+1)*C ≤ k) (hmass : 2*m*(m-1)*(m+1)*C ≤ W)
     (hs : k*S ≤ C*E)
     (hd : m*(m-1)*D ≤ (m+1)*E + 4*m*(m+1)*S)
     (hv : 2*m*V ≤ (m+1)*W*D + 2*m*(m+1)*C*E) :
