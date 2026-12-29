@@ -1,6 +1,7 @@
 module
 
 public import LateClique.Cut
+public import LateClique.Correction
 public import LateClique.Wormald
 public import LateClique.TailLaw
 
@@ -121,5 +122,12 @@ theorem cliqueLimit (d : ℕ) (hd : 3 ≤ d) :
         (j:ℝ)^(d+1) * tailProb (fullSet (d+1)) (fullSet (d+1)) j)
         Filter.atTop (nhds L) := by
   exact LateClique.cliqueLimit d hd
+
+theorem tailLower {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E)
+    {L : ℝ} (hL : Filter.Tendsto (fun j : ℕ => (j:ℝ)^k * tailProb E E j)
+      Filter.atTop (nhds L)) (J : ℕ) :
+    scaled E J + rising 0 J k * (∑ p ∈ E, tailProb E (E.erase p) J) /
+      (2*(J:ℝ)+k+1) < 2^k * L := by
+  exact LateClique.tailLower hk hd E he hL J
 
 end LateCliqueChallenge
