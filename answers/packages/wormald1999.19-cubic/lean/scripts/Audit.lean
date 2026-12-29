@@ -126,6 +126,37 @@ import all LateClique.TailLaw
 import all LateClique.TailRecurrence
 import all LateClique.Wormald
 
+import all LastCycles.BinCost
+import all LastCycles.BinGeometry
+import all LastCycles.BinSum
+import all LastCycles.Conditional
+import all LastCycles.Contacts
+import all LastCycles.Defs
+import all LastCycles.EdgeCost
+import all LastCycles.EdgeStep
+import all LastCycles.Envelope
+import all LastCycles.Interpolation
+import all LastCycles.LateFirst
+import all LastCycles.PackingCount
+import all LastCycles.Packs
+import all LastCycles.PoissonPrice
+import all LastCycles.Potential
+import all LastCycles.Prefix
+import all LastCycles.Presence
+import all LastCycles.Products
+import all LastCycles.RecordSum
+import all LastCycles.Records
+import all LastCycles.Roots
+import all LastCycles.SpanBound
+import all LastCycles.StoppingLevel
+import all LastCycles.Thaw
+import all LastCycles.Trace
+import all LastCycles.TraceLaws
+import all LastCycles.VertexCost
+import all LastCycles.VertexStep
+import all LastCycles.Violation
+import all LastCycles.Solution
+
 open Lean Elab Command
 
 namespace Audit
@@ -159,7 +190,11 @@ meta def paperResults : List (String × Name) :=
    ("Proposition 21", ``LateClique.tailLower),
    ("Lemma 22", ``LateClique.smallProcess),
    ("Corollary 23", ``LateClique.smallLimit),
-   ("Corollary 24", ``LateClique.smallLower)]
+   ("Corollary 24", ``LateClique.smallLower),
+   ("Theorem 1", ``LastCycles.boundedMoments),
+   ("Theorem 2", ``LastCycles.lateMean),
+   ("Corollary 3", ``LastCycles.lateMoments),
+   ("Corollary 4", ``LastCycles.conditionedMoments)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -196,13 +231,18 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.disconnectionLaw,
    ``LateCliqueChallenge.componentMoments,
    ``LateCliqueChallenge.outsideLaw,
-   ``LateCliqueChallenge.conditionedOutside]
+   ``LateCliqueChallenge.conditionedOutside,
+   ``LastCyclesChallenge.boundedMoments,
+   ``LastCyclesChallenge.lateMean,
+   ``LastCyclesChallenge.lateMoments,
+   ``LastCyclesChallenge.conditionedMoments]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 meta def isLibraryModule (m : Name) : Bool :=
-  (`LateClique).isPrefixOf m && m != `LateClique.Challenge
+  ((`LateClique).isPrefixOf m && m != `LateClique.Challenge) ||
+    ((`LastCycles).isPrefixOf m && m != `LastCycles.Challenge)
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
