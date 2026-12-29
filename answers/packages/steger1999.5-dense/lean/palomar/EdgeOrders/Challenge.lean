@@ -177,6 +177,36 @@ def controlled {A : Type} [Fintype A] (D : ℕ) (H : A → Finset A)
   ∀ S T, S.card = T.card → Δ S - Δ T ≤
     4 * ∑ e ∈ S \ T, ((H e ∩ S).card : ℝ) + ∑ e ∈ T \ S, charge S e
 
+/-- Average over all bijections of ranks onto a given set. -/
+def orderMean {E : Type} [DecidableEq E] {G : Finset E}
+    (f : (Fin G.card ≃ ↥G) → ℝ) : ℝ :=
+  (∑ π, f π) / G.card.factorial
+
+/-- The live indicator of an element at time t. -/
+def live {E : Type} [DecidableEq E] {G : Finset E} (π : Fin G.card ≃ ↥G) (t : ℕ) (e : E) : ℝ :=
+  if e ∈ residualSet π t then 1 else 0
+
+/-- Mean forbidden count at time t for degree d and m edges. -/
+def deficitMean (m d t : ℕ) : ℝ :=
+  ((d:ℝ)-1) * t * ((t:ℝ)-1) / ((m:ℝ)-1) +
+  ((d:ℝ)-1)^2 * t * ((t:ℝ)-1) * (m-t:ℝ) / (((m:ℝ)-1)*((m:ℝ)-2))
+
+/-- Sums for adjacent pairs, outer pairs and triples under a rank order. -/
+def pairStat (G : Finset (V × V)) (t : ℕ) (π : Fin G.card ≃ ↥G) : ℝ :=
+  adjacent G (residual (residualSet π t) ((t:ℝ)/G.card))
+
+def outerStat (G : Finset (V × V)) (t : ℕ) (π : Fin G.card ≃ ↥G) : ℝ :=
+  let y := residual (residualSet π t) ((t:ℝ)/G.card)
+  ∑ e ∈ G, outer G y e
+
+def tripleStat (G : Finset (V × V)) (t : ℕ) (π : Fin G.card ≃ ↥G) : ℝ :=
+  let y := residual (residualSet π t) ((t:ℝ)/G.card)
+  ∑ e ∈ G, y e * outer G y e
+
+/-- Subtract the uniform mean of an order statistic. -/
+def fluctuation {E : Type} [DecidableEq E] {G : Finset E}
+    (f : (Fin G.card ≃ ↥G) → ℝ) (π : Fin G.card ≃ ↥G) : ℝ := f π - orderMean f
+
 end EdgeOrders
 -- END SHARED DEFINITIONS
 
@@ -331,5 +361,28 @@ theorem likelihoodOrders (G : Finset (V × V)) (m : ℕ) (hg : simple G) (hm : G
 
 theorem graphModel (G : Finset (V × V)) (d : ℕ) (hg : simple G) (hr : regular G d) :
     controlled (2*d*(d+1)) (siteH G) (siteDeficit G) (siteCharge G) := by sorry
+
+theorem livePair {E : Type} [DecidableEq E] (G : Finset E) (t : ℕ) (ht : t ≤ G.card)
+    (e f : E) (he : e ∈ G) (hf : f ∈ G) (hne : e ≠ f) :
+    orderMean (fun π : Fin G.card ≃ ↥G => live π t e * live π t f) =
+      (t:ℝ) * ((t:ℝ)-1) / ((G.card:ℝ)*(G.card-1:ℝ)) := by sorry
+
+theorem liveTriple {E : Type} [DecidableEq E] (G : Finset E) (t : ℕ) (ht : t ≤ G.card)
+    (e f g : E) (he : e ∈ G) (hf : f ∈ G) (hg : g ∈ G) (hne : e ≠ f)
+    (heg : e ≠ g) (hfg : f ≠ g) :
+    orderMean (fun π : Fin G.card ≃ ↥G => live π t e * live π t f * (1-live π t g)) =
+      (t:ℝ) * ((t:ℝ)-1) * (G.card-t:ℝ) /
+        ((G.card:ℝ)*(G.card-1:ℝ)*(G.card-2:ℝ)) := by sorry
+
+theorem uniformDeficit (G : Finset (V × V)) (d t : ℕ) (hg : simple G) (hr : regular G d)
+    (hm : 3 ≤ G.card) (ht : t ≤ G.card) :
+    orderMean (fun π : Fin G.card ≃ ↥G => blocked G (residualSet π t)) =
+      deficitMean G.card d t := by sorry
+
+theorem centeredDeficit (G : Finset (V × V)) (d t : ℕ) (hg : simple G) (hr : regular G d)
+    (hm : 3 ≤ G.card) (ht : t ≤ G.card) (π : Fin G.card ≃ ↥G) :
+    blocked G (residualSet π t) - deficitMean G.card d t =
+      (1-2*((d:ℝ)-1)*((t:ℝ)/G.card))*fluctuation (pairStat G t) π +
+      (1-(t:ℝ)/G.card)*fluctuation (outerStat G t) π - fluctuation (tripleStat G t) π := by sorry
 
 end EdgeOrdersChallenge
