@@ -75,15 +75,15 @@ theorem initial (d : ℕ) (h : ℝ) (hd : 0 < d) (hh : 0 ≤ h) (hu : h ≤ d / 
     base d h - 4 ≤ (d : ℝ) * (1 - h / d)^(d-1) := by sorry
 
 theorem lowTilt (R w u : ℝ) (k : ℕ) (hr : 6 ≤ R) (hw : R^4 / 2 ≤ w)
-    (hu : 0 ≤ u) (he : u ≤ 1) (hk : k / w ≤ 1 - 2/R) :
+    (he : u ≤ 1) (hk : k / w ≤ 1 - 2/R) :
     1 ≤ exp (rad R - R^2/2) * negTilt R w u k := by sorry
 
 theorem highTilt (R w u : ℝ) (k : ℕ) (hr : 6 ≤ R) (hw : R^4 / 2 ≤ w)
-    (hu : 0 ≤ u) (he : u ≤ 1) (hk : 1 + 2/R ≤ k / w) :
+    (he : u ≤ 1) (hk : 1 + 2/R ≤ k / w) :
     k / w ≤ (2 * exp (-rad R - R^2/2)) * posTilt R w u k := by sorry
 
 theorem localCost (R j w u v : ℝ) (k : ℕ) (hr : 6 ≤ R) (hj : 0 ≤ j)
-    (hw : R^4/2 ≤ w) (hu : 0 ≤ u) (he : u ≤ 1) (hv : j ≤ v) (hm : v ≤ w) :
+    (hw : R^4/2 ≤ w) (he : u ≤ 1) (hv : j ≤ v) (hm : v ≤ w) :
     |1 - k / w| ≤ 2/R + pen R w u k ∧
     debit w v k ≤ exp (-j/3) * (k / w) + pen R w u k := by sorry
 
