@@ -6,10 +6,13 @@ module
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all RankTilt.Comparison
+import all RankTilt.Critical
 import all RankTilt.Defs
 import all RankTilt.Linearization
 import all RankTilt.Moments
+import all RankTilt.Series
 import all RankTilt.Solution
+import all RankTilt.Stationary
 import all RankTilt.Swaps
 import all RankTilt.Tilt
 import all RankTilt.Weights
@@ -33,7 +36,14 @@ meta def paperResults : List (String × Name) :=
    ("§4, two auxiliary sites", ``RankTilt.centeredTests),
    ("§4, exponential remainder", ``RankTilt.exponentialError),
    ("§4, signed swap identity", ``RankTilt.mixedEstimate),
-   ("§6, logarithmic normalizer", ``RankTilt.integrateDrift)]
+   ("§6, logarithmic normalizer", ``RankTilt.integrateDrift),
+   ("§8, stationary equation", ``RankTilt.seriesDerivative),
+   ("§8, generating function", ``RankTilt.seriesBounds),
+   ("§8, optimizing the rate", ``RankTilt.degreeMeanBounds),
+   ("§8, stationary equation", ``RankTilt.criticalPoint),
+   ("§8, optimizing the rate", ``RankTilt.variational),
+   ("§8, sign below the threshold", ``RankTilt.subcritical),
+   ("§9, sign above the threshold", ``RankTilt.supercritical)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -48,7 +58,14 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.centeredTests,
    ``RankTiltChallenge.exponentialError,
    ``RankTiltChallenge.mixedEstimate,
-   ``RankTiltChallenge.integrateDrift]
+   ``RankTiltChallenge.integrateDrift,
+   ``RankTiltChallenge.seriesDerivative,
+   ``RankTiltChallenge.seriesBounds,
+   ``RankTiltChallenge.degreeMeanBounds,
+   ``RankTiltChallenge.criticalPoint,
+   ``RankTiltChallenge.variational,
+   ``RankTiltChallenge.subcritical,
+   ``RankTiltChallenge.supercritical]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
