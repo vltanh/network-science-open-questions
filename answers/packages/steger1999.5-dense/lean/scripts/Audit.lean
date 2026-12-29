@@ -14,6 +14,7 @@ import all EdgeOrders.Deficit
 import all EdgeOrders.Defs
 import all EdgeOrders.Enumeration
 import all EdgeOrders.Extremal
+import all EdgeOrders.Factorial
 import all EdgeOrders.Fiber
 import all EdgeOrders.Graph
 import all EdgeOrders.GridDeficit
@@ -104,7 +105,9 @@ meta def paperResults : List (String × Name) :=
    ("Truncated exponential moments, fixed size", ``EdgeOrders.subsetAverage),
    ("Smooth upper bound, independent centering", ``EdgeOrders.independentDeficit),
    ("§7, internal endpoint pairs", ``EdgeOrders.innerCharge),
-   ("Terminal ranks, largest exceptional time", ``EdgeOrders.endContribution)]
+   ("Terminal ranks, largest exceptional time", ``EdgeOrders.endContribution),
+   ("Factorial estimate", ``EdgeOrders.factorialWindow),
+   ("Generating function, exponential rate", ``EdgeOrders.terminalLog)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -165,7 +168,9 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.subsetAverage,
    ``EdgeOrdersChallenge.independentDeficit,
    ``EdgeOrdersChallenge.innerCharge,
-   ``EdgeOrdersChallenge.endContribution]
+   ``EdgeOrdersChallenge.endContribution,
+   ``EdgeOrdersChallenge.factorialWindow,
+   ``EdgeOrdersChallenge.terminalLog]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
