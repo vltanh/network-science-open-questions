@@ -1,7 +1,7 @@
 module
 
 public import SparseColours.Paths
-public import SparseColours.Quantiles
+public import SparseColours.RestartDefs
 
 public section
 
@@ -266,5 +266,21 @@ theorem linear_lower (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
       c * (Fintype.card V : ℝ) ≤
         variance (fun ω : Fresh V ((Fintype.card V).choose 2) =>
           total (feasible q r) 0 ω.val) := by sorry
+
+theorem uniform_occupation (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ t B : ℝ, 0 < t ∧ 0 < B ∧ ∀ {V : Type} [Fintype V], 2*q ≤ Fintype.card V →
+      ∀ r : ℕ, r ≤ R * Fintype.card V →
+      (∀ L : ℕ, avg (fun ω : Fin L → Pair V =>
+        Real.exp (t * total (activity q r) 0 ω)) ≤ B) ∧
+      (∀ L : ℕ, L ≤ (Fintype.card V).choose 2 → avg (fun ω : Fresh V L =>
+        Real.exp (t * total (activity q r) 0 ω.val)) ≤ B) := by sorry
+
+theorem restart_mean (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2*q ≤ Fintype.card V →
+      ∀ r : ℕ, r ≤ R * Fintype.card V →
+      Tendsto (fun m => draws (feasible q r) m (0 : Multiset (Pair V))) atTop (𝓝 0) ∧
+      ∃ s : ℝ, s ≤ C ∧ IsLUB (Set.range (fun p : ℕ × ℕ =>
+        restartPart V q r p.1 p.2)) s ∧
+      Tendsto (fun m => restartPart V q r m m) atTop (𝓝 s) := by sorry
 
 end SparseColoursChallenge
