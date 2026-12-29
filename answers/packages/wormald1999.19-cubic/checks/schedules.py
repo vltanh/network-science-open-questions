@@ -5,7 +5,7 @@ from functools import cache
 from itertools import combinations
 from math import comb, prod
 
-from tail import FULL, PAIRS, direct
+from tail import FULL, PAIRS, bits, direct, endpoints, reserve_four, split_eight
 
 
 def split(word):
@@ -92,6 +92,33 @@ def test_words():
         (0, 1), (2, 3), (4, 5), (0, 2))
 
 
+def test_competing_cliques():
+    """At order eight test the minimum rank when both components are cliques."""
+    never = len(PAIRS) + 1
+
+    @cache
+    def ranks(u, v):
+        if not (u or v):
+            return {never: Fraction(1)}
+        n = u.bit_count() + v.bit_count() + len(endpoints(u)) * len(endpoints(v))
+        weights = {}
+        for a, b in ((u, v), (v, u)):
+            first = b.bit_count() if a == FULL else never
+            for bit in bits(a):
+                for r, mass in ranks(a ^ bit, b).items():
+                    j = min(first, r)
+                    weights[j] = weights.get(j, Fraction(0)) + mass / n
+        return weights
+
+    masses = ranks(FULL, FULL)
+    assert set(masses) == set(range(len(PAIRS)))
+    assert sum(masses.values()) == split_eight(FULL, FULL)
+    assert masses[0] == 2 * reserve_four(FULL)
+    sizes = {len(PAIRS) + j: mass for j, mass in masses.items()}
+    moment = sum(length * mass for length, mass in sizes.items())
+    assert moment == sum(mass for t in range(12) for length, mass in sizes.items() if t < length)
+
+
 def test_median():
     """Invert the certified interval for C_3 and use direct pair recursion for G(j)."""
     lo = Fraction("74.310320052973")
@@ -109,4 +136,5 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled.")
     test_words()
+    test_competing_cliques()
     test_median()

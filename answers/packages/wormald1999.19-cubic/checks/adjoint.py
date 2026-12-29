@@ -129,17 +129,26 @@ def direct():
     return p
 
 
-def endpoint(counts, parents, upper, probabilities):
-    polys = coefficients(parents, upper)
-    compare_lean(polys, upper)
-    w = {c: p[0] for c, p in polys.items()}
-    for j in range(CUTOFF, 0, -1):
+def backward(counts, parents, upper, w, horizon):
+    """Tally the terminal coefficients after rounding in the adjoint recursion."""
+    for j in range(horizon, 0, -1):
         for c in sorted(parents, reverse=True):
             if c == TOP:
                 continue
             numerator = count(TOP, j) * w[c] + sum(n * w[d] for d, n in parents[c].items())
             w[c] = numerator // count(c, j) + int(upper)
-    bound = Fraction(16 * sum(w[c] * counts[c] for c in w), w[TOP])
+    return sum(w[c] * counts[c] for c in w)
+
+
+def endpoint(counts, parents, upper, probabilities):
+    polys = coefficients(parents, upper)
+    compare_lean(polys, upper)
+    w = {c: p[0] for c, p in polys.items()}
+    total = backward(counts, parents, upper, w, CUTOFF)
+    assert w[TOP] == 21257100500638666378737460838400000
+    assert total == (98726371350047786344736346490576733 if upper else
+                     98726371350042031755682386207869427)
+    bound = Fraction(16 * total, w[TOP])
     weighted = sum(polys[shape(u)][0] * p for u, p in probabilities.items())
     exact = 2 * prod(2 * CUTOFF + i for i in range(1, 5)) * weighted / (3 * w[TOP])
     assert (exact <= bound if upper else bound <= exact)
@@ -153,6 +162,12 @@ def main():
     hi = endpoint(counts, parents, True, p)
     assert Fraction("74.310320052973") < lo <= hi < Fraction("74.310320052978")
     print(f"Cubic constant in [{lo}, {hi}]")
+    for j, a, b in [(0, 10**12, 10**12),
+                    (2, 2153259207912, 2153259208226),
+                    (3, 2496577408821, 2496577409472)]:
+        for up, expected in ((False, a), (True, b)):
+            w = {c: 10**12 if c == TOP else 0 for c in counts}
+            assert backward(counts, parents, up, w, j) == expected
 
 
 if __name__ == "__main__":
