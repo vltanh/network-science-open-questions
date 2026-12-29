@@ -1,12 +1,14 @@
 version: v0.4
 project:
-  name: Disconnection and small components in the random d-process
+  name: Disconnection in the random d-process and Wormald's cubic conjecture
   description: For every fixed d at least three, the disconnection probability of the random d-process
     given a regular finish is asymptotic to a positive constant times the natural logarithm of n to the
     power 1 minus d squared. This disproves Wormald’s inverse-square prediction at degree three. The proof
     determines the unconditioned law in both parity classes, the typical disconnections, mixed factorial
-    moments of component counts and the labelled distribution outside the largest component. Numerical
-    evaluations and comparisons with earlier work are separate from the Lean results.
+    moments of component counts and the labelled distribution outside the largest component. The conditional
+    edge order is represented in total variation by inserting an independent clique schedule into an
+    ordinary exterior process. The proof gives rational bounds on the cubic constant and on the first
+    clique edge probabilities that determine the median.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -22,10 +24,15 @@ classification:
   - 60C05
   - 60J10
 sources:
-- title: Disconnection and small components in the random d-process
+- title: Disconnection in the random d-process and Wormald's cubic conjecture
   type: original-proof
   relationship: other
   location: Accompanying manuscript, docs/paper.pdf
+- title: Disconnection in the cubic degree-restricted graph process
+  id: https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/wormald1999.19-cubic/docs/paper.pdf
+  location: Main result
+  relationship: background
+  note: Project manuscript on the conditional cubic equivalent and the terminal recurrence.
 - title: Models of random regular graphs
   authors:
   - Nicholas C. Wormald
@@ -48,14 +55,16 @@ sources:
   id: https://arxiv.org/abs/2311.04743
   location: Theorems 1.2 and 1.5
   relationship: background
-  note: Saturation failure probabilities and the odd cubic isolated-vertex contribution in the proof of
-    Theorem 1.2.
+  note: Saturation failure, the odd cubic isolated-vertex contribution and a factorial moment estimate
+    implying a lower bound after an elementary completion argument.
 related_formalizations: []
 status:
   scope: Numbered results of the manuscript from the finite graph process, including the sharp disconnection
     laws, saturation, cut estimates, terminal recurrence, error bounds, labelled component asymptotics,
-    mixed factorial moments and exterior tail and conditional laws. Decimal examples and historical comparisons
-    are outside Lean.
+    mixed factorial moments, the conditional order of accepted edges in total variation, the first rank
+    tail, the conditional mean and cubic median of the final segment length, and rational bounds
+    on the cubic constant and timing probabilities. The other numerical examples
+    and historical comparisons are outside Lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -80,12 +89,17 @@ fidelity:
     step horizon and holds a stopped graph fixed. Asymptotic equivalents are limits after multiplication
     by the stated scale, restricted to the required parity. Conditioned laws use ratios and eventual positivity.
     The exterior graph has a uniform labelling implemented by counting injections and dividing by a factorial.
-    The elementary lower bound and the full leading term both rule out the cubic conjecture.
+    The event of a prescribed isolated graph uses fixed labels. Total variation uses all families of
+    tests with values between zero and one, allowed to depend on exterior size. Ranks count strictly
+    later exterior edges. Timing tests for some clique, including on outcomes with several such components.
+    The length of the shortest final segment containing a clique is zero by convention on runs
+    without a clique.
 review:
   status: agent-reviewed
   reviewers: []
   notes: Independent automated review examined the transition rule, disconnection and component statements,
-    the discrete exposure proof, cut estimates, terminal recurrence and shape laws. The local audit checks
+    the discrete exposure proof, cut estimates, terminal recurrence, shape and schedule laws, the cubic
+    enclosure and the timing probabilities. The local audit checks
     the implementation for nonstandard axioms. Kernel replay tests the Solution against the Challenge.
     Mathematical peer review remains open.
 alignment:
@@ -122,6 +136,16 @@ alignment:
     module: LateClique.Solution
     status: proved
     note: Labelled shape given a regular finish and at least k vertices outside the largest component.
+  - source: Theorem D
+    lean: LateCliqueChallenge.historyLaw
+    module: LateClique.Solution
+    status: proved
+    note: Joint total variation law of the internal ranks and the entire exterior edge list for a prescribed isolated regular graph.
+  - source: Theorem E
+    lean: LateCliqueChallenge.disconnectedHistoryLaw
+    module: LateClique.Solution
+    status: proved
+    note: Total variation reconstruction of the full edge list conditional on disconnection and regularity.
   - source: Lemma 4
     lean: LateCliqueChallenge.terminal
     module: LateClique.Solution
@@ -227,6 +251,41 @@ alignment:
     module: LateClique.Solution
     status: proved
     note: Lower bound for disconnection with a deficient clique.
+  - source: Proposition 25
+    lean: LateCliqueChallenge.scheduleLaw
+    module: LateClique.Solution
+    status: proved
+    note: Positive masses, normalization and first-rank distribution of the insertion schedule.
+  - source: Proposition 26
+    lean: LateCliqueChallenge.rankTail
+    module: LateClique.Solution
+    status: proved
+    note: Reciprocal tail of the limiting first rank and divergence of its mean.
+  - source: Corollary 27
+    lean: LateCliqueChallenge.meanRank
+    module: LateClique.Solution
+    status: proved
+    note: Divergence of the first-rank expectation for a prescribed isolated regular graph.
+  - source: Corollary 28
+    lean: LateCliqueChallenge.cliqueTiming
+    module: LateClique.Solution
+    status: proved
+    note: Limiting distribution of the first rank of a clique given disconnection and regularity.
+  - source: Proposition 29
+    lean: LateCliqueChallenge.cubicConstant
+    module: LateClique.Solution
+    status: proved
+    note: A rational enclosure of the limiting cubic disconnection constant.
+  - source: Corollary 30
+    lean: LateCliqueChallenge.cubicMedian
+    module: LateClique.Solution
+    status: proved
+    note: Cubic first-rank probabilities on either side of the median and the probability of a final clique block.
+  - source: Corollary 31
+    lean: LateCliqueChallenge.finalSpanLaw
+    module: LateClique.Solution
+    status: proved
+    note: Divergent mean of the shortest final segment containing a clique and the eventual cubic median of nine.
   - source: Auxiliary estimate eligible
     lean: LateCliqueChallenge.eligible
     module: LateClique.Solution

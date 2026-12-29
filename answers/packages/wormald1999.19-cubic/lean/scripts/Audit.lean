@@ -159,6 +159,7 @@ import all LateClique.TimedSites
 import all LateClique.TimedTransfer
 import all LateClique.TimingDefs
 import all LateClique.TimingLaw
+import all LateClique.FinalSpan
 
 import all LastCycles.Average
 import all LastCycles.BinCost
@@ -297,6 +298,7 @@ meta def paperResults : List (String × Name) :=
    ("Corollary 28", ``LateClique.cliqueTiming),
    ("Proposition 29", ``LateClique.cubicConstant),
    ("Corollary 30", ``LateClique.cubicMedian),
+   ("Corollary 31", ``LateClique.finalSpanLaw),
    ("Theorem 1", ``LastCycles.boundedMoments),
    ("Theorem 2", ``LastCycles.lateMean),
    ("Corollary 3", ``LastCycles.lateMoments),
@@ -352,6 +354,7 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.disconnectedHistoryLaw,
    ``LateCliqueChallenge.cliqueTiming,
    ``LateCliqueChallenge.cubicMedian,
+   ``LateCliqueChallenge.finalSpanLaw,
    ``LastCyclesChallenge.boundedMoments,
    ``LastCyclesChallenge.lateMean,
    ``LastCyclesChallenge.lateMoments,

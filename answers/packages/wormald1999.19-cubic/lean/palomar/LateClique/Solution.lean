@@ -2,7 +2,7 @@ module
 
 public import LateClique.Cut
 public import LateClique.HistoryLaw
-public import LateClique.TimingLaw
+public import LateClique.FinalSpan
 public import LateClique.OutsideConditional
 public import LateClique.OutsideDefs
 public import LateClique.OutsideGeometry
@@ -435,5 +435,10 @@ theorem cubicMedian :
       46362 / 10^5 < rankCDF (fullSet 4) 2 ∧ rankCDF (fullSet 4) 2 < 46363 / 10^5 ∧
       53754 / 10^5 < rankCDF (fullSet 4) 3 ∧ rankCDF (fullSet 4) 3 < 53755 / 10^5 := by
   exact LateClique.cubicMedian
+
+theorem finalSpanLaw :
+    (∀ d : ℕ, 3 ≤ d → Filter.Tendsto (spanMean d) (evenOrders d) Filter.atTop) ∧
+    (∀ᶠ m in evenOrders 3, 1/2 < spanTail 3 m 8 ∧ spanTail 3 m 9 < 1/2) := by
+  exact LateClique.finalSpanLaw
 
 end LateCliqueChallenge
