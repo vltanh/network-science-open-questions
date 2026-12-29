@@ -101,4 +101,22 @@ theorem envelope (I : Type) [Fintype I] (p x : I → ℝ) (G : Finset I)
     (∑ i ∈ G, p i) * a ≤ (∑ i, p i * x i) ∧
     (∑ i, p i * x i) ≤ (∑ i ∈ G, p i) * b + (∑ i ∈ Gᶜ, p i) * M := by sorry
 
+theorem decay (I : Type) [Fintype I] (j : I → ℕ) (w : I → ℝ) (p : ℝ)
+    (hp : 0 ≤ p) (hw : ∀ i, 0 ≤ w i) :
+    ∑ i, w i * ((1-p) / ((j i+2).factorial : ℝ) + p / ((j i+3).factorial : ℝ))
+      ≤ (1-2*p/3) * ∑ i, w i / ((j i+2).factorial : ℝ) := by sorry
+
+theorem twoValues (I K : Type) (n s : ℕ) (F : Finset ℕ)
+    (A : ℕ → Finset I) (S : ℕ → I → Finset K)
+    (x y : ℕ → I → K → ℝ) (c : ℕ → I → ℝ) (q U L : ℝ)
+    (hf : F ⊆ range n) (hs : s ≤ n)
+    (hc : ∀ t < n, t ∈ F ↔ ∀ i ∈ A t, paths (c t i) (S t i) (x t i) (y t i) < q)
+    (hr : ∀ t < s-1, ∀ i ∈ A t,
+      star (c t i) (S t i) (x t i) ≤ q+U ∧
+      U < ∑ k ∈ S t i, max (x t i k - y t i k) 0)
+    (ha : ∀ t < n, s ≤ t → ∃ i ∈ A t,
+      q+L ≤ star (c t i) (S t i) (x t i) ∧
+      (∑ k ∈ S t i, max (x t i k - y t i k) 0) ≤ L) :
+    F.card = s-1 ∨ F.card = s := by sorry
+
 end ShrinkChallenge
