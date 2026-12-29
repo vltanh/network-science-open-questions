@@ -97,13 +97,14 @@ lemma fresh_variance (hn : 2 ≤ Fintype.card V) (hl : L ≤ Γ * Fintype.card V
   refine (fresh_avg hn hl hL (f:=fun ω => (avg f - f ω)^2) (fun _ => sq_nonneg _)).trans_eq ?_
   simp [centered]
 
-lemma tail_variance (hn : 2 ≤ Fintype.card V) (hl : m ≤ Γ * Fintype.card V)
+lemma tail_center (hn : 2 ≤ Fintype.card V) (hl : m ≤ Γ * Fintype.card V)
     (hm : m ≤ L) (hL : L ≤ lengthAll V) (r : ℕ) :
-    variance (fun ω : Fresh V L => total (feasible q r) 0 ω.val) ≤
+    avg (fun ω : Fresh V L =>
+        (avg (fun τ : Fin m → Pair V => total (feasible q r) 0 τ) -
+          total (feasible q r) 0 ω.val)^2) ≤
       penalty Γ * (2 * variance (fun ω : Fin m → Pair V => total (feasible q r) 0 ω) +
         (2 * (L:ℝ)^2) * draws (feasible q r) m (0 : Graph V)) := by
   have := pair_nonempty hn
-  have := Fintype.card_pos_iff.mp (fresh_pos hL)
   let f := fun ω : Fin m → Pair V => total (feasible q r) 0 ω
   let g := fun ω : Fin m → Pair V => 2 * (avg f - f ω)^2 +
     (2 * (L:ℝ)^2) * feasible q r (lastGraph 0 ω)
@@ -117,12 +118,20 @@ lemma tail_variance (hn : 2 ≤ Fintype.card V) (hl : m ≤ Γ * Fintype.card V)
       split <;> simp
     rw [mul_pow,hz,← mul_assoc (2:ℝ) ((L:ℝ)^2)]
     rfl
-  refine (center_le _ (avg f)).trans ((avg_le h).trans ?_)
+  refine (avg_le h).trans ?_
   rw [avg_initial hm hL (fun τ => g τ.val)]
   refine (fresh_avg hn hl (hm.trans hL) hg).trans_eq ?_
   unfold g
   rw [avg_add,mul_avg,mul_avg,centered,sub_self,last_avg]
   simp [f]
+
+lemma tail_variance (hn : 2 ≤ Fintype.card V) (hl : m ≤ Γ * Fintype.card V)
+    (hm : m ≤ L) (hL : L ≤ lengthAll V) (r : ℕ) :
+    variance (fun ω : Fresh V L => total (feasible q r) 0 ω.val) ≤
+      penalty Γ * (2 * variance (fun ω : Fin m → Pair V => total (feasible q r) 0 ω) +
+        (2 * (L:ℝ)^2) * draws (feasible q r) m (0 : Graph V)) := by
+  have := Fintype.card_pos_iff.mp (fresh_pos hL)
+  exact (center_le _ _).trans (tail_center q hn hl hm hL r)
 
 lemma ends_early {R : ℕ} (hq : 3 ≤ q)
     (hl : horizon q R * Fintype.card V < lengthAll V) {r : ℕ}
