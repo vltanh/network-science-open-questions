@@ -361,4 +361,36 @@ theorem palette_bound :
     Real.sqrt 5 / 4 ≤ threshold 3 0 ∧ ∀ (q : ℕ) [NeZero q], 3 ≤ q →
       Real.sqrt (threshold q 0 * (threshold q 0 + 1)) ≤ threshold (q+1) 0 := by sorry
 
+theorem local_mass (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ c C δ : ℝ, 0 < c ∧ 0 < C ∧ 0 < δ ∧ ∀ᶠ n : ℕ in atTop, ∀ r : ℕ, r ≤ R*n →
+      ∀ m : ℕ, |(m:ℝ) - meanAt q n r| ≤ δ*n →
+      let p := failureProb (Fin n) q r (m+1) - failureProb (Fin n) q r m
+      c * Real.exp (-C * ((m:ℝ) - meanAt q n r)^2 / n) / Real.sqrt n ≤ p ∧
+        p ≤ C / Real.sqrt n := by sorry
+
+theorem two_tails (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ c C δ : ℝ, 0 < c ∧ 0 < C ∧ 0 < δ ∧ ∀ᶠ n : ℕ in atTop, ∀ r : ℕ, r ≤ R*n →
+      ∀ m : ℕ, |(m:ℝ) - meanAt q n r| ≤ δ*n →
+      let p := failureProb (Fin n) q r m
+      let u := ((m:ℝ) - meanAt q n r)^2 / n
+      c * Real.exp (-C * u) ≤ min p (1-p) ∧
+        (meanAt q n r ≤ m → 1-p ≤ C * Real.exp (-c * u)) := by sorry
+
+theorem critical_extremes (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ)
+    {m r : ℕ → ℕ} (hr : ∀ᶠ n in atTop, r n ≤ R*n) :
+    (Tendsto (fun n => failureProb (Fin n) q (r n) (m n)) atTop (𝓝 0) ↔
+      Tendsto (fun n => ((m n:ℝ) - meanAt q n (r n)) / Real.sqrt n) atTop atBot) ∧
+    (Tendsto (fun n => failureProb (Fin n) q (r n) (m n)) atTop (𝓝 1) ↔
+      Tendsto (fun n => ((m n:ℝ) - meanAt q n (r n)) / Real.sqrt n) atTop atTop) := by sorry
+
+theorem critical_interior (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ)
+    {m r : ℕ → ℕ} (hr : ∀ᶠ n in atTop, r n ≤ R*n) {u : ℝ} (hu : 0 < u) (hu' : u < 1) :
+    Tendsto (fun n => failureProb (Fin n) q (r n) (m n)) atTop (𝓝 u) ↔
+      Tendsto (fun n => ((m n:ℝ) - crossingQuantile (Fin n) q (r n) u) /
+        Real.sqrt n) atTop (𝓝 0) := by sorry
+
+theorem floor_probability (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ s : ℝ, 0 ≤ s → s ≤ R →
+      c ≤ failureProb (Fin n) q ⌊s*n⌋₊ ⌊threshold q s*n⌋₊ := by sorry
+
 end SparseColoursChallenge
