@@ -1,0 +1,371 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\D}{\mathbin{\triangle}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bad}{\mathcal B}
+\title[Matching imbalance and local repair]{Matching imbalance and local repair in random cubic graph bisection}
+\subjclass[2020]{05C85, 05C80, 05C70}
+\keywords{Bisection, maximal matching, contraction, local search, annealing}
+\begin{document}
+\begin{abstract}
+For a uniform simple cubic graph on $2n$ vertices of minimum bisection width $b=o(\sqrt n)$, contract a random greedy maximal matching, leaving one edge out if needed for parity. The minimum unweighted bisection width of the quotient, retaining edge multiplicity, divided by $\sqrt n$ tends in law to $5|Z|/8$, where $Z$ is centered normal of variance $23/640$. Random balancing after lifting doubles the leading error count of any near optimum. A first pass of local exchanges provably reduces the excess cut, but exact repair for this matching scheme remains open. A different contraction by random breadth-first growth gives exact recovery by greedy exchange, Kernighan--Lin and a cold annealing scheme in a narrower range.
+\end{abstract}
+\maketitle
+
+\section{What is being contracted?}
+Bui, Chaudhuri, Leighton and Sipser~\cite[\S\S4 and 5]{paper} suggest that contracting random edges explains a striking improvement of bisection heuristics on small-degree graphs. The scheme bisects the quotient, lifts, makes a random balance correction and runs the heuristic again. The journal article leaves the law and extent of contraction unspecified. Bui's thesis~\cite[\S6.2, p.~59]{thesis} specifies a random maximal matching for contracted Kernighan--Lin, omitting one matched edge when necessary to leave an even order. It also mentions repeated contraction as a possibility. A subsequent empirical study~\cite{dac} considers compaction for Kernighan--Lin and annealing.
+
+Here a random maximal matching is formed by inspecting edges in uniform random order and accepting each edge with both ends available. This differs from sampling uniformly among maximal matchings. If its cardinality is odd, omit any one accepted edge. Count each resulting vertex once in the quotient bisection. Keep parallel edges, and discard loops, which contribute nothing to the cut. In particular a pair has $2d-2$ external incidences, four for $d=3$. The thesis gives $2d-1$ for the new degree. The accounting here follows the edges that can cross a cut. Using original vertex weights for balance would change the problem.
+
+Let the input be a uniform simple labelled cubic graph on $2n$ vertices conditional on minimum bisection width $b=o(\sqrt n)$, along nonempty classes. With high probability there is only one minimizing split $\{A,B\}$. Orient it by any rule on the graph. Write $\Delta$ for the number of internal matches in $B$ minus that in $A$ after the parity correction, $W$ for the optimal quotient width, and
+\[
+ t=5|\Delta|/8.
+\]
+The distance to the split is the number of incorrectly labelled original vertices, minimized over the two orientations. This applies even to an unbalanced labelling.
+
+\begin{main}
+For matching contraction,
+\[
+ \frac{\Delta}{\sqrt n}\ \Rightarrow\ N(0,23/640),
+ \qquad W=b+t+o_{\PP}(\sqrt n).
+\]
+Every quotient bisection has lift distance at least $|\Delta|/2$. If an arbitrary such output is balanced on the original vertices by moving a uniform subset of the required size from the larger side, the distance after correction is at least $|\Delta|/4$ with high probability.
+
+For any quotient bisection of cost $W+o_{\PP}(\sqrt n)$, the distance before correction is $t+o_{\PP}(\sqrt n)$ and after correction it is $2t+o_{\PP}(\sqrt n)$. Starting there, one greedy or Kernighan--Lin pass gives cost at most $b+12t/5+o_{\PP}(\sqrt n)$, compared with $b+4t+o_{\PP}(\sqrt n)$ immediately after balancing.
+\end{main}
+
+Here and below the quotient output precedes the fresh balancing randomness. The lower scale for distance is probabilistic. For every $\eta>0$ a positive constant times $\sqrt n$ is necessary with probability at least $1-\eta$ for all large $n$, since the limiting normal has no atom at zero. This persists for any bounded number of trials by the union bound. Even exact quotient optimization thus requires substantial local repair.
+
+A separate result in Section~\ref{sec:frontier} gives exact recovery for $b=o(\sqrt n/\log^2 n)$ with a different random contraction rule and explicit restarts. The original matching experiment remains open.
+
+\section{The random graph}
+The following details justify working with a distinguished split. Use three named ports per vertex. Start with an ordered equipartition and choose $b$ ports uniformly on each side, called marks. Match these across by a uniform bijection and pair the remaining ports uniformly within each half, independently. In particular $3n-b$ is even. With probability tending to one the marks have distinct vertices on each side by the bound $O(b^2/n)$.
+
+For an internal vertex set $U$ in one half write $u=|U|$, $m(U)$ for its marked ports, $e(U)$ for its internal edges and $\partial U$ for its edge boundary within the half. On simple outcomes, except for an event of vanishing probability,
+\begin{equation}\label{eq:margin}
+ \partial U-m(U)=3u-2e(U)-2m(U)\ge\varepsilon u
+ \quad(0<u\le n/2)
+\end{equation}
+for a fixed $\varepsilon>0$. We give a proof to record the uniformity used below.
+
+For any fixed $\delta>0$, with high probability $e(U)\le(1+\delta)u$ simultaneously up to size $\eta n$ for some $\eta>0$. Indeed, conditional on any marks, exposing partners of the remaining ports of a fixed set gives chance at most $Cu/n$ of an internal hit per exposure. Sum
+\[
+ \binom nu 2^{3u}(Cu/n)^{(1+\delta)u}\le
+ [C'(u/n)^\delta]^u
+\]
+over $u$, splitting at $\sqrt n$ and choosing $\eta$ small. In particular for each fixed $C_0$, $e(U)\le u+o_{\PP}(\sqrt n)$ uniformly for $u\le C_0\sqrt n$. Two marked vertices have internal distance greater than ten with high probability, since each of $O(b^2)$ pairs has chance $O(1/n)$ of a path of bounded length. In a connected $U$ of size at least five, disjoint internal radius-four balls in $U$ centered at marks have at least five vertices each. Thus $m(U)\le u/5$. Taking $\delta=1/10$ gives the margin for such small sets. For sizes below five use $e(U)\le u$ and $m(U)\le1$. The singleton and pair cases follow by simplicity. Sum over connected components.
+
+For $u\in[\eta n,n/2]$ put $D=3n-b$, $x=3u-m(U)$. Expose the $x$ slots in a uniform permutation into fixed pairs. With $a$ mixed pairs the number of choices is at most
+\[
+ \binom{D/2}a2^a\binom{D/2}{(x-a)/2}
+\]
+among $\binom Dx$, interpreting infeasible counts as zero. Include the $\binom nu$ choices of $U$. Along $u/n\to z\in[\eta,1/2]$ and $a/n\to0$ the logarithmic upper rate per vertex by Stirling's formula is $-H(z)/2$, with $H$ binary entropy in natural units. By continuity the bound remains exponentially small for $a\le\gamma n$ with some fixed $\gamma>0$. Since $b=o(n)$ this proves \eqref{eq:margin}.
+
+Simplicity has probability bounded below. Given distinct marks, the internal loop and double-edge pattern counts on either side have limiting joint factorial moments of independent Poisson variables with means one. Indeed single patterns have means asymptotic to $3n/(3n)$ and $2\binom n2 3^2/(3n)^2$, since $o(n)$ vertices lose a port. In fixed moments disjoint vertex choices give products by sequential pairing. Compatible distinct patterns sharing vertices have a component with more edges than vertices, costing $O(n^{v-e})$ for $v$ vertices and $e$ prescribed pairs in that component. Truncated inclusion-exclusion gives limiting internal simplicity probability $\exp(-2)$ per half. The marks preclude repeated crossing edges.
+
+By \eqref{eq:margin} any exchange of equal nonempty sets of size at most $n/2$ in the halves strictly increases the cut, since every saved crossing edge touches a moved mark. This proves uniqueness up to order. Each simple graph with a distinguished ordered split of cost $b$ has $(3!)^{2n}$ port assignments. Good graphs have just two such orientations, and every graph of minimum width $b$ has at least two. Counting therefore transfers events of probability tending to one to the uniform graph law. On the unique-split event the induced graph law is uniform over those graphs, so distributional conclusions with independent subsequent randomness transfer as well.
+
+\section{The matching discrepancy}
+Condition temporarily on the simple graph and its split. Before parity correction the discrepancy is exactly half the number of unmatched vertices in $A$ minus half the number in $B$, since each crossing match covers one vertex on either side. Use independent continuous uniform priorities on edges, accepted in increasing order. This is dimer random sequential adsorption at time one~\cite{ps}.
+
+\subsection*{Locality}
+Whether a vertex is unmatched is determined by exploring earlier neighboring edges from its incident edges. The probability that the answer differs from that computed in its radius-$r$ ball is at most $C4^r/r!$, by counting paths of distinct edges in decreasing priority order. This applies on the infinite cubic tree as well. Take
+\[
+ R=\left\lceil10\log n/\log\log n\right\rceil .
+\]
+Then the truncated field agrees everywhere except with probability $n^{-9+o(1)}$. With high probability $o(\sqrt n)$ vertices have nontree balls of radius $4R$. Indeed in the port construction with distinct marks, explorations entirely within halves hit an old vertex with probability $n^{-1+o(1)}$ per root. For roots near a crossing a little more care is necessary for the mean estimate.
+
+To see the latter estimate, first expose the internal graphs. The expected number of distinct pairs of marks in a half at distance at most $10R$ is at most $b^2 n^{-1+o(1)}=n^{o(1)}$ by bounded path exposure. Each such pair affects at most $n^{o(1)}$ roots. Internal cycles within radius $10R$ of any root likewise affect in expectation at most $n^{o(1)}$ roots, even after taking all their radius-$4R$ neighborhoods in the full graph, by bounded degree. Any cycle using crossing edges needs two distinct marks connected inside a half, and a nontree ball witnesses a cycle of length at most $8R+1$. This proves the required claim by Markov's inequality. Also at most $b\,n^{o(1)}=o(n)$ vertices are within $4R$ of crossing endpoints. In what follows take any sequence of graphs satisfying these estimates.
+
+By locality and equality of the half sizes, the conditional mean of the signed unmatched sum is $o(\sqrt n)$. Covariances at distance $l$ are bounded in absolute value by a summable majorant even after multiplication by $3\cdot2^{l-1}$, using disjoint truncations at radius $\lfloor(l-1)/2\rfloor$ for $l\ge1$. For each fixed distance almost all rooted neighborhoods are trees with constant side sign. Thus the conditional variance of the signed sum divided by $2n$ tends to the sum of the vacancy covariances from a fixed root over the infinite cubic tree. This follows by fixed-radius truncation, convergence at fixed distance and the summable bound.
+
+\subsection*{Variance on the tree}
+Use the dimer formulas of Penrose and Sudbury~\cite[\S4.2, (39)--(44)]{ps}. In their notation $k=2$, $\beta(t')=(1+t')^{-1}$ at time $t'$, and $v=2\log\beta(t')$. The vacancy probability is $\beta^3$, and the covariance at distance $l\ge1$ is
+\[
+ \beta^4(\beta_l(v)-e^v),\qquad
+ \beta_1(v)=2-e^{-v/2},\quad
+ \beta_l'=\beta_{l-1}\ (l\ge2),\quad\beta_l(0)=1.
+\]
+Hence $D(v)=\sum_{l\ge1}2^{l-1}(\beta_l(v)-e^v)$ satisfies
+\[
+ D'=\tfrac12e^{-v/2}-e^v+2D,\quad D(0)=0,\qquad
+ D=e^v-\tfrac45e^{2v}-\tfrac15e^{-v/2}.
+\]
+The recurrence bounds successive differences from $e^v$ on compact intervals by a constant times $|v|^{l-1}/(l-1)!$, justifying differentiation. At time one $\beta=1/2$, $D=-1/5$, so the variance density is
+\[
+ \tfrac18(1-\tfrac18)+3\cdot2^{-4}D=\tfrac{23}{320}.
+\]
+
+Here is a direct positivity check useful independently of the numerical constant.
+\begin{lemma}\label{lem:variance}
+For reals $a,b$ and $\mu=(a+2b)/3$,
+$\big((a-\mu)^2+2(b-\mu)^2\big)/3=2(a-b)^2/9$.
+\end{lemma}
+\begin{proof}
+Expand the squares.
+\end{proof}
+Choose linearly many separated paths of three edges in tree neighborhoods away from marks, possible by greedily discarding a fixed radius at each choice. For each neighbor outside a path force it to match to an outward neighbor by requiring this edge's priority below $1/4$ and every other edge incident to either endpoint above $1/4$. These simultaneously feasible events per path have probability bounded below. They leave the path's own priorities untouched. Reveal everything except the internal priorities of the successfully insulated paths, determining the insulation events first. Each such path contributes independently one match if its middle edge comes first, two otherwise, and affects nothing outside. Lemma~\ref{lem:variance} gives conditional variance $2/9$ per path for the discrepancy.
+
+\subsection*{Normal limit}
+For completeness a signed version follows directly by moments. The centered radius-$R$ vacancy variables, multiplied by side signs, have a dependency graph joining vertices at distance at most $2R$, of maximum degree $n^{o(1)}$. For each fixed $j$ the joint cumulant of $j$ bounded variables is bounded by a constant depending only on $j$ and vanishes if they split into independent groups. These facts follow by extracting the mixed coefficient in the log of the joint moment generating function, which adds under independent products. Thus only connected tuples, allowing repetitions, contribute to the cumulant of the sum. There are $n^{1+o(1)}$ such tuples by growing them along a spanning tree. After division of the sum by $\sqrt n$, cumulants of orders $j>2$ vanish in the limit. The truncation error is negligible in mean square on this scale. Exponentiating the cumulant series coefficientwise gives the Gaussian moments for the truncated sum, and the normal law is moment determinate. Restoring the factor $1/2$ for the discrepancy gives the variance $23/640$. Omitting a single edge affects the discrepancy by at most one. The argument works conditionally along every typical graph sequence, hence also under the law of Section~2.
+
+\section{Optimal quotient cuts}
+Call a quotient vertex pure if all its originals lie in one true half. Otherwise it is mixed. Interchange the names of the halves so that there are $q=|\Delta|$ more pure vertices in $A$ than in $B$. Write $m\le b$ for the number of mixed vertices. There are $n-m$ original vertices in pure clusters of each half. From each total subtract its internal match count to obtain the corresponding number of pure clusters.
+
+\begin{lemma}\label{lem:balance}
+If pure counts $A_0,B_0$ have difference $q$, and $x,y$ pure clusters respectively are misplaced, then assigning $0\le k\le m$ mixed clusters to the first side with
+\[
+ A_0-x+y+k=B_0-y+x+m-k
+\]
+implies $q-m\le2(x-y)\le q+m$.
+\end{lemma}
+\begin{proof}
+Use $2(x-y)=q+2k-m$.
+\end{proof}
+In either orientation the lift distance is at least $x+y+m\ge q/2$.
+
+\begin{lemma}\label{lem:incident}
+If a finite edge set $F$ is covered by an exceptional set $U$ together with sets of at most four edges indexed by $H$, then $|F|\le|U|+4|H|$.
+\end{lemma}
+\begin{proof}
+Sum the cardinalities of the covering sets.
+\end{proof}
+
+Put $r=x+y$ and let $p$ of these $r$ clusters be matched pairs. In the quotient restricted to the misplaced pure clusters count their induced edges separately in each true half, with total $e$. Except for the endpoints freed for parity, singleton clusters form an independent set by maximality. Thus $e\le4p+6$ by Lemma~\ref{lem:incident}. Uniformly for $r=O(\sqrt n)$ also $e\le r+o_{\PP}(\sqrt n)$, by small-set sparsity applied to the $r+p$ original vertices, subtracting $p$ matching edges. Put $D(r,p,e)=3r+p-2e$. Their boundary within the true halves is at least $D(r,p,e)-2b-6m$, allowing for crossing incidences and edges to mixed clusters. This lower bounds the quotient cost.
+
+\begin{lemma}\label{lem:bounds}
+For integers $e\le4p+z$ and $e\le r+z$ we have
+$r+p\le D(r,p,e)+2z$ and $3r-7p\le D(r,p,e)+2z$.
+\end{lemma}
+\begin{proof}
+Substitute the bounds separately.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+Let $x,y,q,p,c,z$ be integers with $y\ge0$ and $q-z\le2(x-y)$. If
+$x+y+p\le c+z$ and $3(x+y)-7p\le c+z$, then $5q\le8c+13z$.
+\end{theorem}
+\begin{proof}
+Seven times the first cost bound plus the second gives $10(x+y)\le8(c+z)$. Use $5(q-z)\le10(x-y)$.
+\end{proof}
+
+\begin{lemma}\label{lem:comb}
+For an integer $p$, $4D(4p+1,p,4p)=5(4p+1)+7$.
+\end{lemma}
+\begin{proof}
+The cost equals $5p+3$.
+\end{proof}
+
+For the upper bound, fix $p\ge1$. In an internal cubic tree neighborhood choose $p$ pair clusters arranged as a path with one singleton connector between each consecutive pair. Fill the free incidences of the pair clusters by singleton leaves. Each pair consists of two adjacent vertices with two outward edges each, so this embeds in the cubic tree. There are $p-1$ connectors and $2p+2$ leaves. Force the intended pairs to match, and force each outside neighbor of a singleton to match outward, by the same priority inequalities as for the insulated paths. Then every singleton remains unmatched. This event has fixed positive probability. In each half linearly many disjoint copies with disjoint priority neighborhoods are available before sampling. By independence linearly many succeed with high probability. Discard any copy affected by parity correction. Copies can be chosen away from all marks.
+
+Assign the mixed clusters to minimize the remaining count difference. This requires moving $(q-m)_+/2$ pure clusters from $A$ to the second side, using parity of the quotient order. Take whole copies to supply these moves and any pure clusters for a remainder smaller than $4p+1$. Only $O(m)$ edges touch mixed clusters. By Lemma~\ref{lem:comb} the cost is at most
+\[
+ b+O(m+p)+\left(\frac54+\frac7{4(4p+1)}\right)\frac q2 .
+\]
+Since $q/\sqrt n$ is tight, first taking $n$ large and then $p$ large gives the required upper bound up to $o_{\PP}(\sqrt n)$.
+
+For a quotient bisection of cost $O_{\PP}(\sqrt n)$, the lift has each side of size at least $n/2$, since there are at least $n$ clusters of weights one or two. In each true half the smaller piece has size $O_{\PP}(\sqrt n)$ by \eqref{eq:margin}. The majorities must therefore be opposite with high probability. Orient the lift to agree with them. Then $r=O_{\PP}(\sqrt n)$, so the preceding uniform estimates apply by first restricting to an arbitrarily large constant times $\sqrt n$. Lemmas~\ref{lem:balance} and~\ref{lem:bounds} supply the hypotheses of Theorem~\ref{thm:lower} for cost $c$ with an integer tolerance $z=o_{\PP}(\sqrt n)$ absorbing all exceptional counts. Thus $W=t+o_{\PP}(\sqrt n)$, equivalently $b+t+o_{\PP}(\sqrt n)$.
+
+\begin{theorem}\label{thm:stable}
+For integers $z,y\ge0$, $0\le a\le y$, $q-z\le2(x-y)$, put $r=x+y$. If $r+p,3r-7p\le c+z$ and $8c\le5q+8z$, then
+\[
+ |8(x+p-a)-5q|\le32z,\quad 8(y+a)\le32z,\quad |4p-r|\le16z.
+\]
+\end{theorem}
+\begin{proof}
+The weighted sum gives $10r\le5q+16z$, while $2r\ge q-z+4y$. Hence $20y\le21z$. The costs bound $p$ between $(3r-5q/8-2z)/7$ and $5q/8+2z-r$. Substitution gives the displayed inequalities.
+\end{proof}
+
+Apply Theorem~\ref{thm:stable} to a near optimum with $a$ the number of misplaced pairs from $B$, enlarging the tolerance if necessary. Thus all but $o_{\PP}(\sqrt n)$ lift errors are original vertices of $A$, their count is $t+o_{\PP}(\sqrt n)$, and $4p=r+o_{\PP}(\sqrt n)$.
+
+\section{Random balancing and a first pass}
+Suppose a lift has $x$ errors in its larger labelled side and $y$ in the smaller, with $E=x+y\le n$ after orientation. The larger side has size $n+j$, where $j=x-y$. A uniform correction moves $j$ vertices out of it, including $h$ errors. Write $F(E,j,h)=E+j-2h$ for the resulting oriented distance.
+
+\begin{lemma}\label{lem:mean}
+For $n>0$, $j\ge0$ and $E\le n$,
+\[
+ E\le E+j(n-E)/(n+j)\le n.
+\]
+\end{lemma}
+\begin{proof}
+The expression is a convex combination of $E$ and $n$.
+\end{proof}
+\begin{lemma}\label{lem:finish}
+For integers $x,y,h$, $F(x+y,x-y,h)=2x-2h$.
+\end{lemma}
+\begin{proof}
+Substitute the arguments.
+\end{proof}
+
+The conditional expectation of $h$ is $jx/(n+j)$, so that of $F$ lies between $E$ and $n$ by Lemma~\ref{lem:mean}. Its variance is at most $4j\le4E$ by sampling without replacement. Since $E\ge q/2$ diverges in probability, Chebyshev's inequality puts both $F$ and $2n-F$ above $E/2$ with high probability. This gives the general lower bound. At a near optimum $x=t+o_{\PP}(\sqrt n)$ and $y=o_{\PP}(\sqrt n)$, so $h=O_{\PP}(1)$. Lemma~\ref{lem:finish} gives the distance assertion.
+
+For the pass analysis write $o_*$ for $o_{\PP}(\sqrt n)$. A typical uniform correction puts $t+o_*$ vertices of $B$ in the side labelled $A$. Apart from $o_*$ exceptions, these errors are pairwise more than four apart, away by that distance from the old errors, marks and triangles, and isolated among errors of $B$. Indeed there are $O_{\PP}(\sqrt n)$ old errors and marks, and $o_{\PP}(\sqrt n)$ triangle vertices by Section~3. In a bounded degree graph the expected number of hits on a fixed-radius neighborhood of such a set, conditional on the graph and lift, is $O_{\PP}(1)$. The same estimate holds for close pairs in the correction by sampling without replacement. Discard all exceptions from the list of good isolated errors. These newly misplaced vertices each increase the cut by three, with only $o_*$ aggregate error. The balanced cost is therefore $b+4t+o_*$.
+
+Let $U$ be the erroneous vertices of $A$ after balancing. Its size is $v=t+o_*$. With $r,p$ as in Section~4, $v=r+p+o_*$, $4p=r+o_*$, and $U$ spans $v+o_*$ original edges. Indeed its internal boundary in $A$ before balancing differs from the coarse cost by only $o_*$, since the other true half has $o_*$ errors and $b=o(\sqrt n)$. Only $o_*$ vertices of $A$ change under balancing. Thus the internal edge count follows from cubic degrees. Moreover all but $o_*$ of the $2p$ originals in the misplaced pairs have all three neighbors in $U$. After subtracting the pair edges there are $r+o_*=4p+o_*$ edges left inside $U$. All but $o_*$ of these require at least one of the $4p+o_*$ available outward pair incidences by maximality. Finally $U$ has only $o_*$ isolated vertices by applying small-set sparsity after removing them.
+
+\begin{lemma}\label{lem:leaves}
+Suppose $r+p=v$, $2e\ge2v-l-i+h$, $2e\le2v+2z$, $h\ge2p-z$, $4p\ge r-z$, $i\le z$, $z\ge0$, all integers. Then $2v\le5l+22z$.
+\end{lemma}
+\begin{proof}
+Combine $2p\le l+4z$ and $v\le5p+z$.
+\end{proof}
+In $U$ let $l$ count vertices of internal degree at most one, $i$ the isolated vertices, and $h$ the vertices of degree three. The degree sum is $2e=2v-l-i+h$. Use Lemma~\ref{lem:leaves} with $p$ the actual number of full misplaced pairs in $U$ and $r=v-p$, absorbing $o_*$ discrepancies into $z$. This gives at least $2t/5-o_*$ candidates, even discarding marked ones.
+
+\subsection*{Protection during the pass}
+In a pass choose an unlocked vertex on each side, exchange and lock both. The gain of a vertex with $x$ incident cut edges is $g(x)=2x-3$. A pair has gain $G(x,y,e)=g(x)+g(y)-2e$ for adjacency indicator $e$. Allow maximization of $G$ or independent maximization of the two individual gains. Greedy takes positive moves. Kernighan--Lin~\cite[\S2.2]{kl} continues to exhaustion and takes the best improving prefix, keeping the incumbent if necessary. The shortcut of maximizing independently is used in~\cite[\S6.1, p.~50]{thesis}. No tie rule is needed below.
+
+\begin{lemma}\label{lem:growth}
+For integers $r-z+2a\le e\le r+a+z$ one has $a\le2z$.
+\end{lemma}
+\begin{proof}
+Compare the endpoints.
+\end{proof}
+During any prefix of $O_{\PP}(\sqrt n)$ moves in which both chosen vertices have positive individual gains, only $o_*$ initially correct vertices are chosen. For $A$, adjoin to $U$ all such vertices of $A$ in order, retaining even corrected vertices in the union. Except at marks each addition needs at least two earlier neighbors in this union, since a positive individual gain needs two incident cut edges. Marks cost $o_*$. Lemma~\ref{lem:growth} applies using the initial edge count and small-set sparsity on the union.
+
+For $B$ let $a$ be the number of such additions. Disregard $o_*$ incidences contributed by marks and exceptional initial errors. Let $a_1$ additions touch a good initial isolated error. Each touches at most one by separation. Among the additions alone there are at most $a+o_*$ edges by sparsity, so $2a\le a+a_1+o_*$. The $a_1$ vertices form an independent set by distance and the exclusion of triangles at good initial errors. Each needs another earlier neighbor except for $o_*$ incidences. Thus $a_1\le3(a-a_1)+o_*$, giving $a=o_*$. The estimates apply to every such prefix simultaneously by uniform sparsity.
+
+\begin{lemma}\label{lem:pass}
+For integers $T>0$, $z\ge0$ and $5k<2T-10z$, we have $T-z-2k>0$ and $5(k+z)<2T$.
+\end{lemma}
+\begin{proof}
+Both follow by direct comparison.
+\end{proof}
+\begin{lemma}\label{lem:gain}
+If $x\ge3$, $y\ge2$ and $e=0$, then $G(x,y,e)\ge4$.
+\end{lemma}
+\begin{proof}
+The individual gains are at least three and one.
+\end{proof}
+
+After $k$ moves, at least $t-o_*-2k$ good isolated errors of $B$ are still unlocked with gain three. Each step can take one such error and change at most one other by moving a neighbor, since the errors are separated and all neighbors lie in $B$. On the other side at least $2t/5-o_*-k$ of the original low-degree candidates in $U$ still have positive gain. Correcting another member of $U$ cannot lower their gain, and initially correct additions have affected only $o_*$ neighbors by the prefix argument. Use Lemma~\ref{lem:pass} with $T=\lfloor t\rfloor$ and $z=o_*$ chosen large enough to absorb all these errors and integer rounding.
+
+As long as these bounds apply an isolated error and a low-degree candidate are nonadjacent, since both are unmarked and in different true halves. A maximum pair gains at least four by Lemma~\ref{lem:gain}, so both chosen gains are positive. Independent maxima give individual gains at least three and one, hence positive pair gain even with adjacency. An adjacent choice in that case either uses a correct vertex or touches a mark. There are only $o_*$ such steps by the prefix argument and locking. Induction therefore guarantees a prefix of length at least $2t/5-o_*$ gaining at least $8t/5-o_*$ in total. Both rules return at least this improvement. This proves the main result.
+
+\section{Exact recovery with frontier contractions}\label{sec:frontier}
+The journal description admits other choices of random contraction. Choose four uniform distinct seeds. Grow their clusters in simultaneous breadth-first layers. In each layer process frontier edges to unclaimed vertices in uniform random order, contracting an edge into its seed cluster if its far endpoint is still unclaimed. Use new vertices only in the next layer. If a component has no seed abandon the trial. Bisect the four unweighted clusters by the chosen heuristic, retaining parallel edges. Lift, and if one side has $n+j$ vertices with $j>0$, move $j$ vertices out of it by a random path. Start uniformly on that side and take $j-1$ uniform nonbacktracking steps in the original graph. Abandon a repeated vertex or an exit from the side. Run the heuristic on the balanced assignment. Keep the best balanced result across $\lceil\log n\rceil$ independent trials.
+
+\begin{main}
+If $b=o(\sqrt n/\log^2 n)$, this implementation finds the true bisection with high probability for greedy, Kernighan--Lin or the annealing rule below, in polynomial time. For greedy and Kernighan--Lin one may instead use the uniform correction of Section~5.
+\end{main}
+
+\subsection*{Internal distances}
+Put $r_0=\lceil\log_2(C\sqrt{n\log n})\rceil$, $T=2r_0+1$ for a sufficiently large constant $C$. With high probability each half has internal diameter at most $T$, and every internal radius-$i$ ball with $i\le r_0$ has size at least $c2^i$ for an absolute $c>0$.
+
+To see this, condition on distinct mark vertices. In a breadth-first exposure count as defects newly discovered marked vertices (including a marked root) and pairings hitting previously discovered vertices. For a uniform root the conditional probability of a defect during each of the first $k$ steps is $O((b+k)/n)$ by uniform pairing, revealing the root first. Thus all roots have at most two defects in the first $\lfloor n^{1/10}\rfloor$ steps with high probability, by
+\[
+ n\left[O(n^{1/10}(b+n^{1/10})/n)\right]^3=o(1).
+\]
+Simultaneously for all roots and $n^{1/11}\le k\le n^{3/5}$ the cumulative count is at most $k/\log^2 n$ with high probability. Sum the binomial upper tails with conditional success bound $O(n^{-2/5})$, treating any unperformed steps as defect-free.
+
+On simple outcomes layer sizes obey $s_1=3$ minus the root mark and $s_{i+1}=2s_i-d_i$ for $i\ge1$. A nonroot mark loses one child slot and a nontree pairing loses at most two, charged to the respective endpoint levels. Thus losses through $i$ total at most twice the nonroot defects exposed through construction of layer $i+1$, in at most $C'2^i$ steps. In
+\[
+ s_j/2^{j-1}=s_1-\sum_{i=1}^{j-1}d_i/2^i
+\]
+the levels with $C'2^i\le n^{1/10}$ subtract at most two, or at most one for a marked root. Later levels subtract $O(r_0/\log^2 n)=o(1)$ through $r_0$. This proves growth, with at least $c2^{r_0}$ free ports on the last frontier before exposing its outward edges, decreasing $c$ as needed.
+
+For each pair of roots expose the first frontier, then grow from the second root until contact. On the growth event, if disjoint the latter performs at least $c'2^{r_0}$ pair exposures. The chance of that many exposures all missing the free frontier is at most $\exp(-c''4^{r_0}/n)$ by multiplying conditional bounds without conditioning on future growth. Take $C$ large and sum over root pairs to obtain the diameter bound.
+
+\subsection*{Invading trees}
+With probability bounded away from zero there are two seeds per true half. Condition on this choice pattern. For a crossing $yx$ entering $A$ at $x$ from $y\in B$, let $d_B(y)$ be the internal distance in $B$ to its nearest seed. Explore the internal ball in $A$ of radius
+\[
+ R_x=4+\max(0,T-d_B(y))
+\]
+around $x$, and similarly with halves exchanged. Conditional on the internal graph of $B$ and the marks, a uniform seed has probability at most $C'2^i/n$ of being within $i$ of $y$ by the cubic degree bound. Summing over distances up to $T$ gives $\EE 2^{R_x}=O(\log^2 n)$ since $2^T=O(n\log n)$. Infinite distances give radius four. Thus the sum over all these balls of the deterministic cubic size bounds is $o_{\PP}(\sqrt n)$.
+
+In either half the radii use only the opposite internal graph, the crossing assignment and the opposite seeds. Given these data, explore all balls of this half simultaneously, declaring every marked root discovered initially. Up to a deterministic cap $K=o(\sqrt n)$ covering the sum with high probability, any collision costs $O((K+b)^2/n)$ in total. One can include another layer at constant factor cost. Hence with high probability the balls are disjoint trees even after this enlargement. Apply the argument to both halves by a union bound.
+
+A parent path from a seed has length at most $T$ and is shortest. After its first crossing it cannot reach another marked root by the ball bound in the receiving half. Thus erroneous vertices arrive by exactly one crossing. At each invaded root they form a connected subtree, with at least three spare levels in the surrounding tree. At most one endpoint of a crossing is wrong because an invading path must pass the opposite endpoint with the same seed label. The total error count is $o_{\PP}(\sqrt n)$.
+
+The desired quotient grouping puts seeds of the same true half together. It costs at most $b$ plus three times the error count. To check optimality, take internal balls of radius $\lfloor\log_2\sqrt n\rfloor$ at the seeds. Each contains at least $c'\sqrt n$ vertices. Given one seed and its half, the expected number in its ball also within this radius of the rival native seed is $O(1)$ by uniform choice. A native assignment uses an internal path since it cannot cross twice. Discarding overlap and invaders leaves at least $c''\sqrt n$ native vertices per seed. By \eqref{eq:margin} the two native clusters in each half have $\Omega(\sqrt n)$ edges between them, allowing for all invaders. Thus the grouping uniquely minimizes the quotient cut and the average degree grows unboundedly, including for $b=0$.
+
+Start greedy or Kernighan--Lin from a uniform quotient bisection. It suffices that this is optimal with probability $1/3$, since neither heuristic worsens the incumbent. This avoids tie assumptions about the shortcut on a small quotient. With full pair maximization any other bisection can reach this optimum in one swap.
+
+\subsection*{Correcting the imbalance}
+If the two labelled sides have $x,y$ errors, $j=|x-y|=o_{\PP}(\sqrt n)$. With high probability the balancing path lies in a disjoint tree region of the correct half. To see this despite the dependence of $j$ on the graph, preselect a uniform start in each true half and plan up to a deterministic $K=o(\sqrt n)$ steps covering $j$ with high probability. In the preceding simultaneous ball exposure for each half include that extra path and its radius-four neighborhood. A start in the exposed region costs $O(K/n)$ and any pairing collision or contact costs $O((K+b)^2/n)$ in total, increasing $K$ by a constant factor if needed. Before revealing the exploration the choices use independent random coins. Given the graph and seed assignment the chosen start couples to a uniform vertex of the larger labelled side with disagreement at most the relative size of their symmetric difference, $o_{\PP}(1)$. Use the planned prefix. The same argument with $K$ uniform distinct starts and bounded neighborhoods works for the uniform correction, coupling the whole sample at cost $O(K^2/n)$. If $j=0$ there is no change.
+
+In each true half the errors now form disjoint trees. Each invaded tree touches a crossing at its root, which has one additional neighbor on its current side through the crossing. The path contributes one unmarked tree if used, and the uniform correction gives isolated unmarked vertices. For an erroneous vertex let its supports be its remaining erroneous internal neighbors plus the crossing at a marked root. Its gain is three minus twice the number of supports. Every correct vertex has at most one incident cut edge by the tree buffers and hence negative individual gain.
+
+\begin{lemma}\label{lem:swap}
+Let $x,y\ge2$, $e=0$, $u\le x$, $v\le y$, $f\ge0$ be integers. If $G(u,v,f)\ge G(x,y,e)$, then $u=x$, $v=y$, $f=0$ and $G(u,v,f)>0$.
+\end{lemma}
+\begin{proof}
+In $G(x,y,0)-G(u,v,f)=2(x-u)+2(y-v)+2f$ all terms are nonnegative.
+\end{proof}
+
+Whenever errors remain, each labelled side contains one with at most one support. Thus the best individual gains are positive. Maximizing errors on opposite sides cannot be adjacent since that would require both endpoints of a crossing to be wrong. By Lemma~\ref{lem:swap} either maximization rule exchanges two errors with at most one support each. These are leaves or singletons. A marked root cannot be corrected until it is the last in its tree. The buffers persist and no error is locked. Induction reaches the optimum within one pass. Kernighan--Lin retains it via the best prefix.
+
+\subsection*{Single-vertex annealing}
+Use uniform single-vertex proposals with Metropolis acceptance. For a cut of size $h$ and absolute excess $a$ over half size on the larger side use energy
+\[
+ H=h+\tfrac45a^2 .
+\]
+This is the Johnson quadratic form~\cite[\S3.1]{johnson} with coefficient $1/5$ on the squared difference of side sizes. Run $n^3$ steps at $1/(50\log n)$ and $n^3$ at half that temperature, keeping the best balanced state including the starting one. Use this schedule on the quotient as well, always taking $2n$ to be the original order. Start on the quotient with independent fair bits and discard the trial if no bisection is encountered. That starting state is optimal with probability $1/8$. On the fine graph start from the path-corrected bisection. Uphill acceptance probabilities are integer inverse powers of $n$. The chance of even one such acceptance in the fine epochs is $O(n^{-7})$ since positive energy increments are at least $1/5$.
+
+\begin{lemma}\label{lem:cold}
+For integer $0\le a\le2$ and cut gain $j\in\{-3,-1,1,3\}$, a step from $(a,h)$ to $(a+1,h-j)$ lowers $5H$ precisely for $a=0$, $j>0$ or $a=1$, $j=3$. A step to $(a-1,h-j)$ lowers it precisely for $a\le1$, $j>0$ or $a=2$, $j\ge-1$, using the square also at $-1$. There are no ties.
+\end{lemma}
+\begin{proof}
+Compare $5j$ with $4(1+2a)$ and $4(1-2a)$.
+\end{proof}
+
+Couple to the chain rejecting all uphill moves. At $a=0,1$ every accepted move corrects an error of at most one support by Lemma~\ref{lem:cold}. If $a=1$, the larger side has more errors and an inward leaf correction exists. Reaching $a=2$ requires the last isolated vertex of the unmarked path to be corrected. After this only rooted trees remain.
+
+At $a=2$ suppose the smaller side has $k$ errors, so the larger has $k+2$. The next accepted move is uniform among eligible inward moves. A positive-gain correction in the larger side is safe and there is at least one. Also safe is every move of a correct vertex of gain $-1$ in that side. Such a vertex either extends a tree of the smaller side by one leaf or starts a singleton at an unused crossing. Indeed its unique cut edge leads to an error of the same true half or across a crossing with both ends correct. The disjoint tree buffers prevent any second contact. Each smaller-side rooted tree of size $l$ has $3l-2(l-1)-1=l+1$ internal edges to distinct correct vertices in the larger side. These contribute at least $k$ safe choices. There are at most $k+2$ unsafe choices, all errors of the larger side. Thus with probability at least $1/3$ the next accepted move is safe. Thereafter only rooted trees remain, with enough buffer after one extension. No gain three is possible and excess two cannot recur.
+
+On the safe trajectory at most $2n+2$ accepted moves suffice to reach the optimum. Whenever an acceptable move exists a block of $n^2$ proposals misses all such moves with probability at most $\exp(-n/2)$. A union bound ensures enough time with high probability. Including the seed and quotient choices gives a constant positive success probability per trial on typical graphs. Indeed every structural failure estimate conditional on two seeds per half tends to zero on average, hence also in probability over graphs for the conditional failure chance. The trials are independent given the graph, so logarithmic repetition succeeds with high probability.
+
+\section{Scope}
+The matching theorem concerns the contraction and its cost even with an ideal optimizer. It does not show that a quotient heuristic reaches that cost. Nor does the first-pass estimate remove the last errors. A next step is to control cycles in the misplaced clusters selected by a coarse local optimum. Even a successful peeling analysis for a forest would have to address these cycles.
+
+The frontier theorem uses the freedom of the journal remark to choose a random contraction distribution and extent. It makes no prediction about the success probability of a fixed number of matching trials. The annealing parameters differ from those of~\cite[\S3.3]{thesis}, which starts at temperature one, multiplies it by $0.95$ and uses penalty coefficient $0.1$ on the squared size difference. Johnson et al.~\cite[\S6]{johnson} describe matching and random balance shifts for coalesced Kernighan--Lin. The parity rule here follows the thesis.
+
+The numbered results isolate finite inequalities for formal verification. The random graph arguments, normal limit, heuristic behavior and recovery theorems rely on the manuscript proofs.
+
+\begin{thebibliography}{9}
+\bibitem{thesis}
+T.~N. Bui, \emph{Graph bisection algorithms}, Ph.D. thesis, MIT, 1986.
+\href{https://hdl.handle.net/1721.1/7582}{MIT Libraries, 1721.1/7582}.
+
+\bibitem{paper}
+T.~N. Bui, S.~Chaudhuri, F.~T. Leighton and M.~Sipser,
+\emph{Graph bisection algorithms with good average case behavior},
+Combinatorica \textbf{7} (1987), 171--191.
+\doi{10.1007/BF02579448}.
+
+\bibitem{dac}
+T.~Bui, C.~Heigham, C.~Jones and T.~Leighton,
+\emph{Improving the performance of the Kernighan--Lin and simulated annealing graph bisection algorithms},
+Proc. Design Automation Conf. (1989).
+\doi{10.1145/74382.74527}.
+
+\bibitem{johnson}
+D.~S. Johnson, C.~R. Aragon, L.~A. McGeoch and C.~Schevon,
+\emph{Optimization by simulated annealing: an experimental evaluation, part I, graph partitioning},
+Oper. Res. \textbf{37} (1989), 865--892.
+\doi{10.1287/opre.37.6.865}.
+
+\bibitem{kl}
+B.~W. Kernighan and S.~Lin,
+\emph{An efficient heuristic procedure for partitioning graphs},
+Bell System Tech. J. \textbf{49} (1970), 291--307.
+\doi{10.1002/j.1538-7305.1970.tb01770.x}.
+
+\bibitem{ps}
+M.~D. Penrose and A.~Sudbury,
+\emph{Exact and approximate results for deposition and annihilation processes on graphs},
+Ann. Appl. Probab. \textbf{15} (2005), 853--889.
+\doi{10.1214/105051604000000765}.
+\end{thebibliography}
+\end{document}
