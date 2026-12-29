@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.Linarith
@@ -80,5 +81,11 @@ theorem refined (r w : ℕ → ℚ) (s : Finset ℕ) (i : ℕ)
 theorem telescope (w q : ℕ → ℚ) (n : ℕ)
     (hq : ∀ i ≤ n, q i ≠ 0) :
     chain w q n = (∏ i ∈ range n, w i) * q n / q 0 := by sorry
+
+theorem pathLaw (d m q : ℕ → ℚ) (n : ℕ)
+    (hq : ∀ i ≤ n, q i ≠ 0) (ht : q n = 1)
+    (hm : (∏ i ∈ range n, m i) ≠ 0) :
+    (∏ i ∈ range n, m i) * chain (fun i => 1 / (d i * m i)) q n =
+      1 / (q 0 * ∏ i ∈ range n, d i) := by sorry
 
 end CubicOrbitsChallenge
