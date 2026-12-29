@@ -519,6 +519,29 @@ def disconnectedHistory (n d : ℕ) (f : EdgeHistory (Fin n) → ℝ) : ℝ :=
 end LateClique
 -- END HISTORY DEFINITIONS
 
+namespace LateClique
+
+variable {k : ℕ}
+
+/-- The first internal rank for a specified set of labels. -/
+def siteRank (k m : ℕ) (S : Finset (Fin (m+k))) (h : #S = k)
+    (w : EdgeHistory (Fin (m+k))) : ℕ :=
+  firstRank (readHistory (w.map fun a => a.image (siteLabels k m S h).symm)).1
+
+/-- There is a clique component whose first edge has at most j exterior edges after it. -/
+def lateClique (d m j : ℕ) (G : Graph (Fin (m+(d+1)))) (w : EdgeHistory (Fin (m+(d+1)))) : Prop :=
+  ∃ S, ∃ h : #S = d+1, smallFinish d S G ∧ siteRank (d+1) m S h w ≤ j
+
+/-- Conditional probability of observing such a clique, given disconnection and regularity. -/
+def timing (d m j : ℕ) : ℝ :=
+  (historyMean d fun G w =>
+    indicator (fun H => regular d H ∧ disconnected H) G *
+      (if lateClique d m j G w then 1 else 0)) / joint (m+(d+1)) d
+
+def rankCDF (E : EdgeSet k) (j : ℕ) := scaled E j / normalizer E
+
+end LateClique
+
 open LateClique
 open scoped Classical
 
@@ -795,5 +818,17 @@ theorem disconnectedHistoryLaw (d : ℕ) (hd : 3 ≤ d) :
         disconnectedHistory (m+(d+1)) d (f m) -
           independentMean d (fullSet (d+1)) (uniformSites (d+1) m (f m)))
         (evenOrders d) (nhds 0) := by sorry
+
+theorem cliqueTiming (d : ℕ) (hd : 3 ≤ d) (j : ℕ) :
+    Filter.Tendsto (fun m => timing d m j) (evenOrders d)
+      (nhds (rankCDF (fullSet (d+1)) j)) := by sorry
+
+theorem cubicMedian :
+    ∃ C : ℝ, Filter.Tendsto (fun n => conditional n 3 * (Real.log n)^8)
+        (evenOrders 3) (nhds C) ∧
+      rankCDF (fullSet 4) 0 = 16 / C ∧
+      21531 / 10^5 < rankCDF (fullSet 4) 0 ∧ rankCDF (fullSet 4) 0 < 21532 / 10^5 ∧
+      46362 / 10^5 < rankCDF (fullSet 4) 2 ∧ rankCDF (fullSet 4) 2 < 46363 / 10^5 ∧
+      53754 / 10^5 < rankCDF (fullSet 4) 3 ∧ rankCDF (fullSet 4) 3 < 53755 / 10^5 := by sorry
 
 end LateCliqueChallenge
