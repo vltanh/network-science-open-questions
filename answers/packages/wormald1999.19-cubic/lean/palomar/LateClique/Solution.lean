@@ -1,6 +1,18 @@
 module
 
 public import LateClique.Cut
+public import LateClique.Stopped
+public import LateClique.Pullback
+public import LateClique.SmallCut
+public import LateClique.Sides
+public import LateClique.Counts
+public import LateClique.Leading
+public import LateClique.CutRate
+public import LateClique.Medium
+public import LateClique.RemainderLimit
+public import LateClique.SuccessLimit
+public import LateClique.RegularDisconnection
+public import LateClique.Disconnection
 public import LateClique.DisconnectionDefs
 public import LateClique.Slot
 public import LateClique.Occupancy
@@ -285,5 +297,18 @@ theorem macroscopic (d : ℕ) (hd : 3 ≤ d) (η : ℝ) (hη : 0 < η) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in Filter.atTop,
       process (V := Fin n) d (emptyCut η) ≤ Real.exp (-c*n) := by
   exact LateClique.macroscopic d hd η hη
+
+theorem disconnectionLaw (d : ℕ) (hd : 3 ≤ d) :
+    ∃ L : ℝ, Filter.Tendsto (fun j : ℕ =>
+      (j:ℝ)^(d+1) * tailProb (fullSet (d+1)) (fullSet (d+1)) j)
+        Filter.atTop (nhds L) ∧
+      ((d-1).factorial:ℝ)^(d+1) < regularConstant d L ∧
+      Filter.Tendsto (fun n => conditional n d * (Real.log n)^(d^2-1))
+        (evenOrders d) (nhds (regularConstant d L)) ∧
+      Filter.Tendsto (fun n => rareRegularShape n d) (evenOrders d) (nhds 1) ∧
+      Filter.Tendsto (fun n => raw n d * (Real.log n)^(minimumSize n d * (d-1)) /
+        smallConstant d (minimumSize n d)) Filter.atTop (nhds 1) ∧
+      Filter.Tendsto (fun n => rareShape n d) Filter.atTop (nhds 1) := by
+  exact LateClique.disconnectionLaw d hd
 
 end LateCliqueChallenge

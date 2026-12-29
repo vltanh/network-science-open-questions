@@ -95,6 +95,18 @@ import all LateClique.Mixing
 import all LateClique.LowPatterns
 import all LateClique.MacroCost
 import all LateClique.Macro
+import all LateClique.Stopped
+import all LateClique.Pullback
+import all LateClique.SmallCut
+import all LateClique.Sides
+import all LateClique.Counts
+import all LateClique.Leading
+import all LateClique.CutRate
+import all LateClique.Medium
+import all LateClique.RemainderLimit
+import all LateClique.SuccessLimit
+import all LateClique.RegularDisconnection
+import all LateClique.Disconnection
 import all LateClique.Solution
 import all LateClique.TailDefs
 import all LateClique.TailLaw
@@ -138,7 +150,8 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 28", ``LateClique.cutBound),
    ("Theorem 29", ``LateClique.prescribedLaw),
    ("Theorem 30", ``LateClique.tinyLaw),
-   ("Theorem 31", ``LateClique.macroscopic)]
+   ("Theorem 31", ``LateClique.macroscopic),
+   ("Theorem 32", ``LateClique.disconnectionLaw)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -171,7 +184,8 @@ meta def solutionResults : List Name :=
    ``LateCliqueChallenge.cutBound,
    ``LateCliqueChallenge.prescribedLaw,
    ``LateCliqueChallenge.tinyLaw,
-   ``LateCliqueChallenge.macroscopic]
+   ``LateCliqueChallenge.macroscopic,
+   ``LateCliqueChallenge.disconnectionLaw]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
