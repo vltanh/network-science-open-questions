@@ -1,7 +1,7 @@
 module
 
 public import SparseColours.Paths
-public import SparseColours.Fresh
+public import SparseColours.Quantiles
 
 public section
 
@@ -244,5 +244,27 @@ theorem simple_variance (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
       ∀ r : ℕ, r ≤ R * Fintype.card V →
       variance (fun ω : Fresh V ((Fintype.card V).choose 2) =>
         total (feasible q r) 0 ω.val) ≤ C * (Fintype.card V : ℝ) := by sorry
+
+theorem simple_atom (Γ : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 4 ≤ Fintype.card V →
+      ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ r m : ℕ, m ≤ Γ * Fintype.card V →
+      m < (Fintype.card V).choose 2 →
+      failureProb V q r (m+1) - failureProb V q r m ≤ C / Real.sqrt (Fintype.card V) := by sorry
+
+theorem sharp_window (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ)
+    {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b < 1) :
+    ∃ (c C : ℝ) (N : ℕ), 0 < c ∧ 0 < C ∧ ∀ {V : Type} [Fintype V],
+      N ≤ Fintype.card V → ∀ r : ℕ, r ≤ R * Fintype.card V →
+      c * Real.sqrt (Fintype.card V) ≤
+          (crossingQuantile V q r b : ℝ) - crossingQuantile V q r a ∧
+      (crossingQuantile V q r b : ℝ) - crossingQuantile V q r a ≤
+          C * Real.sqrt (Fintype.card V) := by sorry
+
+theorem linear_lower (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ (c : ℝ) (N : ℕ), 0 < c ∧ ∀ {V : Type} [Fintype V],
+      N ≤ Fintype.card V → ∀ r : ℕ, r ≤ R * Fintype.card V →
+      c * (Fintype.card V : ℝ) ≤
+        variance (fun ω : Fresh V ((Fintype.card V).choose 2) =>
+          total (feasible q r) 0 ω.val) := by sorry
 
 end SparseColoursChallenge
