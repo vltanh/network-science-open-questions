@@ -1,0 +1,266 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\dg}{\partial}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\whp}{with high probability}
+\title[Graph bisection at growing degree]{Network flow for graph bisection at growing degree}
+\subjclass[2020]{Primary 05C80. Secondary 05C85, 05C21}
+\keywords{Minimum bisection, random regular multigraph, configuration model, flow certificate}
+\date{}
+\begin{document}
+\begin{abstract}
+Can the bisection algorithm of Bui, Chaudhuri, Leighton and Sipser handle arbitrarily large degrees if loops and parallel edges are allowed? Its full metric balls encounter a radius obstruction. With half-size $m^{10}$, degree $m^4$ and width $m^9$, almost every graph has diameter at most four, while the capacity of every radius-one terminal is too small. This holds for both uniform multigraphs and uniform port pairings conditioned on width. For the pairing model, replacing the balls by finite capacities from short walks gives a certifying polynomial algorithm throughout the proposed growing-degree range.
+\end{abstract}
+\maketitle
+
+\section{Two readings of the extension}
+A bisection of a labelled $2n$-vertex multigraph is an unordered split into halves of size $n$. Its size is the number of crossing edges counted with multiplicity. Width is minimum size. Each loop contributes two to degree and zero to every cut. Put
+\[
+ r_*=\lceil d/2\rceil,\qquad b=o(n^{1-1/r_*}).
+ \tag{1}
+\]
+Bui, Chaudhuri, Leighton and Sipser \cite[Sections 2, 3]{B} treat fixed $d\ge3$ and simple regular graphs. Their closing question \cite[p.~190]{B} allows multigraphs of growing degree. One can ask about Algorithm 2 as printed or about extending its guarantee by modifying the algorithm. The distinction matters.
+
+For a regular multigraph $G$ on these vertices consider either uniform weight or pairing weight. The latter counts pairings of $d$ labelled ports per vertex realizing $G$. For edge counts $m_{ij}$ this weight is
+\[
+ \frac{(d!)^{2n}}{\prod_i 2^{m_{ii}}m_{ii}!\prod_{i<j} m_{ij}!}.
+\]
+Indeed, assigning ports to ordered edge ends overcounts by permutations of parallel edges and reversals of loops. Take the indicated weight conditioned on width $b$. Its planted counterpart samples a graph together with a distinguished split of size $b$, assigning each pair the graph weight. For pairing weight this is exactly the construction of \cite[Section 2.1]{B}, forgetting the order of the halves. Choose the split uniformly, choose $b$ ports uniformly on each side, match them across uniformly, and pair remaining ports uniformly within each side, all choices independent subject to these specifications. Assume $0\le b\le nd$ and $nd-b$ even. All probability limits are as $n\to\infty$ along admissible parameters.
+
+\begin{main}
+For even $m\to\infty$ let
+\[
+             n=m^{10},\qquad d=m^4,\qquad b=m^9. \tag{2}
+\]
+Under either weight, in the planted and width-conditioned laws, with probability tending to one the minimum bisection is unique, has size $b$, and no radius permits Algorithm 2 to return it using full balls and feasible separating cuts. Condition~(1) holds.
+
+For pairing weight a different deterministic polynomial flow algorithm, given just the graph, returns the unique minimum bisection \whp\ whenever $d\to\infty$ and \textup{(1)} holds, under either conditioning. On every regular input it returns a certified unique optimum or abstains. The same assertions hold under the weaker assumptions
+\[
+ b=o(n),\qquad \frac{b\log n}{nd}=o(1),\qquad
+ \frac{e b}{nr_*}\,n^{1/r_*}\le\frac12\quad\text{eventually}. \tag{3}
+\]
+\end{main}
+
+To see the implication, write $y=\log n/r_*$. The middle quantity in (3) is $o(1)$ times $(r_*/d)y e^{-y}$. For (2), $n^{1/r_*}=1+o(1)$, and $nd-b$ is even. The strengthening admits, for example, $d$ even of order $\sqrt{\log n}$ and $b$ rounded down to an even integer from $r_* n^{1-1/r_*}/(3e)$.
+
+Related recovery results have different hypotheses. Brito et al.\ \cite[Definition 1 and Theorem 3]{R} use regular graphs within the classes and a regular bipartite graph across them, with a majority procedure for refinement. Here the cross-degrees fluctuate and almost every vertex has cross-degree zero. Abbe, Bandeira and Hall \cite[Theorem 4]{A} refine an approximate solution for independent edges using a separate sample. Coja-Oghlan et al.\ \cite[Theorem 1.1]{C} study minimum width with independent edges at bounded expected degree. The procedure below reuses every edge in refinement and certifies global optimality by internal flows and a spectral test.
+
+\section{A deterministic obstruction}
+In \cite[pp.~183--184]{B}, Step 1 uses \emph{all} vertices within distance $\log_{d-1}q$, with $q$ running through powers of two. Step 2 requires a minimum cut separating a pair of such sets contracted to infinite terminals. Step 3 takes edges appearing in at least $n^2/2$ of these cuts. If they form a bisection $B$, Step 4 repeats the computation across $B$, restricting neighborhoods to their own sides and giving edges of $B$ capacity $1+1/d$. Step 5 requires flow $|B|(1+1/d)$ for every such pair. In particular it requires at least $b(1+1/d)$ at width $b$.
+
+No finite separating cut exists for intersecting terminals. The stated steps give no rule for clipping balls or assigning their intersection. Even omitting infeasible pairs from the votes will fail on (2). Taking only the first $q$ vertices, altering the two radii independently or manufacturing votes without separating cuts would change these steps.
+
+Write $D$ for a natural-valued distance with the geodesic property that for every $0\le i\le D(u,v)$ some $z$ has $D(u,z)=i$ and $D(v,z)=D(u,v)-i$. At any effective integer radius $r$ a successful pass on a graph of positive width $b$ requires both of the following.
+\begin{itemize}
+\item Some distinct $u,v$ admit a set containing the $r$-ball about $u$ and disjoint from the $r$-ball about $v$.
+\item Some nonnegative integers $a,F$ satisfy
+\[
+      (r\le1\ \Longrightarrow\ a\le d+1),\qquad
+      (d+1)b\le F\le(d+1)da .
+\]
+\end{itemize}
+Indeed one vote requires one feasible cut. In verification take any opposite pair, let $a$ count vertices of its source and let $F$ be its flow value after scaling capacities by $d$. The cut directly around the source has at most $da$ edges, each of scaled capacity at most $d+1$. Restricting growth to a side can only reduce the radius-one size bound.
+
+\begin{theorem}\label{thm:noRadius}
+If $D\le4$ is geodesic and $d(d+1)<b$, the requirements are incompatible at every radius.
+\end{theorem}
+\begin{proof}
+For $r\le1$ the upper bound on $F$ is strictly below the lower bound. For $r\ge2$ take $i=\min(r,D(u,v))$. The geodesic point lies in both balls.
+\end{proof}
+\begin{theorem}\label{thm:powers}
+For $m\ge2$ and $D\le4$ geodesic, the requirements at $d=m^4$, $b=m^9$ are incompatible at every radius.
+\end{theorem}
+\begin{proof}
+Since $m^4+1< m\cdot m^4$, apply Theorem~\ref{thm:noRadius}.
+\end{proof}
+
+Thus changing the schedule or rounding convention with a common effective radius cannot help. Nor can taking a sample of terminal pairs for the same tests. The small-radius obstruction applies to the verification itself regardless of which cuts enter the vote.
+
+\section{Counting tools}
+All comparisons of counts below are within one finite space at a time. We work with multigraphs for uniform weight and labelled port matchings for pairing weight.
+
+\begin{lemma}\label{lem:hist}
+Let $C_i$ be nonnegative integers. Suppose $A\ge2B$, $B>0$, and $A C_i\le B C_{i+1}$ for $0\le i<k$. Then $2^k C_0\le C_k$.
+\end{lemma}
+\begin{proof}
+Cancel $B$ to obtain $2C_i\le C_{i+1}$ and iterate.
+\end{proof}
+In particular, use the states reachable in exactly $i$ switchings as layer $i$. If each such state admits at least $A$ marked moves to the next layer and each target has at most $B$ incoming moves, the initial fraction is at most $2^{-k}$. No disjointness of layers is needed.
+
+\begin{lemma}\label{lem:proj}
+For nonnegative $G,T,\epsilon$ with $T\le B$ and $B\le\epsilon(G+B)$, one has $T\le\epsilon(G+T)$.
+\end{lemma}
+\begin{proof}
+For $\epsilon\le1$ use $(1-\epsilon)T\le(1-\epsilon)B$. Otherwise use $G\ge0$.
+\end{proof}
+Use $G$ for planted mass of good pairs where the marked split is the unique minimum and the desired property holds. Let $B$ be all other planted mass. On forgetting the split and conditioning on width $b$ by counting graphs, good mass stays $G$ and the remaining mass $T$ is at most $B$, since every remaining graph contributes at least one bad pair. Thus Lemma~\ref{lem:proj} transfers high probability without a simplicity estimate. In particular positive good mass ensures that the width conditioning exists.
+
+\section{Diameter and uniqueness for the counterexample}
+Fix the split in (2). Write $t(v)$ for cross-degree, $t(S)=\sum_{v\in S}t(v)$, and $\dg S$ for the number of edges from $S$ to its complement \emph{within its half}. Internal degree is $d-t(v)$. Conditional on cross-degrees the internal graphs and bipartite graph are independent and uniform in their respective spaces, specifying also the identities of crossing ports for matchings. For multigraphs this follows by the Cartesian product of the three sets of matrices with prescribed margins. For pairings it follows by the disjoint sets of ports. Upon exposing every edge incident to specified vertices and removing those vertices, the residual law is again uniform at its prescribed degrees.
+
+\subsection*{Multiplicity and cross-degree}
+With probability tending to one every internal multiplicity, including loops, is at most $K=30$, and every cross-degree is at most $J=40$. We first prove the multiplicity bound. For a fixed internal pair $u,v$, possibly equal, at multiplicity $j>0$ select one copy by a fixed rule. Remove it and an internal edge $xy$ in the same half disjoint from $\{u,v\}$, replacing them by $ux,vy$. Loops $x=y$ are allowed. There are $\Omega(nd)$ available donor copies since the internal count is $(nd-b)/2$ and at most $2d$ copies are incident to $u,v$. Thus there are $\Omega(n)$ donor types even without a multiplicity bound. Use one orientation and one representative per type. The multiplicity at $u,v$ falls by exactly one.
+
+For matrices, an inverse is specified by choosing neighbors $x,y$ of $u,v$ in order and undoing the change of counts. For matchings, choose the port at $u$ and the port at $v$ used in the new edges, thereby identifying their two partners and the previous pairing. Ordered distinct ports cover $u=v$. Both reverse counts are $O(d^2)$ even when parallel edges are created. Hence the ratio of counts at $j$ to counts at $j-1$ is at most $O(d^2/n)=O(m^{-2})$ whenever the numerator is positive. A geometric tail and a union bound over $O(n^2)$ pairs suffice.
+
+Work next in the space with all internal multiplicities at most $K$. At $t(u)=j>0$ choose a cross-edge $uz$ by a fixed rule. Remove it and an internal donor $xy$ on the side of $u$, inserting $xz$ across and $uy$ inside. Keep both $x,y$ outside $u$ and its internal neighbors. This excludes $O(d^2)$ edges and ensures that the new internal edge was absent. Thus every move stays in this space and reduces $t(u)$ by one. There are $\Omega(nd)$ donor types because multiplicities are bounded. Reverse choices are $O(bd)$, from a cross-edge and an internal incidence at $u$, specifying actual ports for matchings and endpoint types for matrices. Consequently the count ratio is $O(b/n)=O(m^{-1})$. Summing the geometric bound over all vertices proves the assertion.
+
+\subsection*{Contact estimates}
+For a uniformly random internal realization with residual degrees between $d/2$ and $d$ on at most $n$ vertices, take disjoint fixed sets of sizes $s,t$. Put $k=\lfloor\eta dst/n\rfloor$ with a sufficiently small constant $\eta>0$ depending only on $K$. The joint event of multiplicities at most $K$ and fewer than $k$ edges between the sets has probability at most $2^{-k}$. We give the details since applying a product estimate after conditioning on bounded multiplicities could bias the degrees.
+
+Start in this event. At first there are $\Omega(ds)$ distinct edge types $ux$ with $u$ in the first set, $x$ outside the second and $x\ne u$. Indeed discard at most $2Ks$ loop incidences and $k$ crossing incidences, then divide by $2K$. Likewise there are $\Omega(dt)$ choices $vy$ from the second set avoiding the first. At any of the first $k$ steps of the procedure at most $2k$ original types have disappeared. Both lower bounds persist for small $\eta$, whether or not multiplicities stay bounded. Choose such types and replace $ux,vy$ by $uv,xy$. The donor types are distinct, $x=y$ is allowed, and the contact count increases by one or two. We may use canonical orientations and port representatives. The number of choices is at least $c d^2st$ for a fixed $c>0$.
+
+The inverse chooses one of at most $3k$ contacts and any oriented companion edge. For matrices these endpoint data recover the donor types and predecessor matrix. For matchings the chosen ordered edge ends determine the old port pairs. Thus at most $Cknd$ marked moves enter each state, with an absolute constant $C$. For $k>0$ take $\eta$ sufficiently small to ensure the factor two in Lemma~\ref{lem:hist}, rounding the forward bound down and the reverse bound up. Later layers are unrestricted except for reachability, and the last layer lies in the original degree space. This proves the estimate.
+
+For uniform bipartite realizations with maximum degree $J$ and $b$ edges, use prescribed sets on opposite sides of degree sums $s,t$, and $k=\lfloor\eta st/b\rfloor$ with $\eta$ small depending on $J$. The probability of fewer than $k$ contacts is again at most $2^{-k}$. Indeed starting below $k$, each switch from $ux,yv$ to $uv,yx$ joins $u,v$ in the respective sets with $x,y$ both outside. Up to $k$ switches there are at most $2k$ contacts, giving at least $(s-2k)(t-2k)/J^2$ choices of donor types and at most $2kb$ reverse choices using $uv$ and $yx$. The same inverse descriptions apply.
+
+\subsection*{Using the estimates}
+Condition on cross-degrees bounded by $J$, specifying crossing ports as applicable. For internal estimates we always bound failure \emph{together with} the event of multiplicities at most $K$. When exposing incident edges at one or two vertices, incompatible exposures may be discarded. Otherwise every remaining internal degree is at least $d-J-2K\ge d/2$. There is no conditioning on yet unseen multiplicities.
+
+For every nonempty half-subset $S$ of size $s\le n/2$ we have $\dg S\ge c ds$ simultaneously \whp, by the internal estimate against its complement and summation of $n^s 2^{-\Omega(ds)}$. Thus $\dg S>t(S)$ for all such $S$. Orient any different bisection to exchange equal nonzero sets of size at most $n/2$ from the two halves. The gained internal edges exceed the sum of their cross-degrees, an upper bound on crossing edges lost. This proves uniqueness.
+
+For two vertices within a half, expose all incident internal edges. Unless distance at most two is already assured, their neighbor sets among remaining vertices are disjoint and have sizes $\Omega(d)$ each. The probability cost of finding no joining edge under the joint bound is $2^{-\Omega(d^3/n)}=2^{-\Omega(m^2)}$. A union bound gives distance at most three for every such pair.
+
+In each half let $U$ consist of vertices with positive cross-degree, so $|U|\ge b/J$. Apply the internal estimate from each singleton to $U$ minus that vertex. Its internal radius-one ball contains $\Omega(db/n)=\Omega(m^3)$ members of $U$ simultaneously \whp, using the bound $K$ for repeated edges. For radius two expose all internal edges incident to the center $v$ and let $S$ be its distinct neighbors other than itself, of size $\Omega(d)$. For each deletion set $D'$ of size
+\[
+       h=\left\lfloor m^7/(\log n)^2\right\rfloor
+\]
+the set $U\setminus(S\cup D'\cup\{v\})$ has size $\Omega(b)$. The internal estimate gives a contact from $S$ except at cost $2^{-\Omega(d^2b/n)}=2^{-\Omega(m^7)}$. Since $n^{h+1}=\exp(o(m^7))$, the assertion holds simultaneously for all centers and deletions. Thus radius two reaches more than $h$ distinct members of $U$.
+
+Finally condition on the internal graphs. For centers on opposite sides join the first internal radius-one ball to the second internal radius-two ball by a crossing edge. The bipartite estimate gives failure probability at most $2^{-\Omega(m^3 h/b)}=2^{-\Omega(m/(\log n)^2)}$ per pair, enough for every pair. This gives distance at most four. Removing the degree and multiplicity exceptions, applying Theorem~\ref{thm:powers}, and projecting by Lemma~\ref{lem:proj} proves the negative assertion.
+
+\section{A certifying algorithm for the pairing law}
+Assume $d\to\infty$ and (3). Work first with the planted pairing construction. Here are the properties of each planted half needed for recovery.
+
+\subsection*{High cross-degrees}
+Call a vertex high if $t(v)\ge d/3$ and low otherwise. For any prescribed $j$ crossing ports at one side the probability that all are selected is at most $(b/(nd))^j$ by sampling without replacement. Hence
+\[
+      \PP(t(v)\ge j)\le\left(\frac{e b}{nj}\right)^j.
+\]
+For distinct vertices the joint bound is the product of these upper bounds by selecting prescribed ports at each vertex. With $j=r_*$, (3) gives probability at most $2^{-r_*}/n$, so every $t(v)\le(d-1)/2$ \whp. For $j=\lceil d/3\rceil$ the bound is at most
+\[
+  \left(\frac{r_*}{2j}\right)^j n^{-j/r_*}\le n^{-0.62}
+\]
+eventually, since $j/r_*\to2/3$.
+
+If $d\ge\log n$, the direct estimate $(3e/d)^{d/3}$ already rules out any high vertex \whp. For $d<\log n$ condition on crossing ports. A specified vertex has an internal loop with probability $O(d/n)$, a specified pair an internal edge with probability $O(d/n)$ and a specified pair (allowing the same vertex twice) a two-edge path through a third vertex with probability $O(d^2/n)$. The last estimate requires distinct edges and follows by summing $O(nd^4)$ port choices with probability $O((nd)^{-2})$ each. The same endpoint covers parallel edges. Averaging over high vertices gives total exceptional probability
+\[
+ O\big((n^{1-0.62}+n^{2-1.24})d^2/n\big)=o(1).
+\]
+Consequently no internal edge has both ends high, including a loop, and each low vertex has at most one internal edge to high vertices counting multiplicity.
+
+\subsection*{Internal expansion}
+There is a fixed $\delta>0$ such that simultaneously \whp\ every set $S$ of size $x\le\delta n$ spans at most $dx/40$ internal edges, counting each loop once. Conditional on the crossing ports, put $M=nd-b$. For $x\ge1$ the chance of at least $k=\lceil dx/40\rceil$ such edges is at most
+\[
+ \frac{(dx)^{2k}}{2^k k! (M-2k)^k}\le(Cx/n)^k
+\]
+by selecting disjoint pairs of ports and specifying their partners. Here $M-2k\ge nd/2$ eventually. Choose $\delta$ so that $Cx/n\le(x/n)^{1/2}$ throughout this range. After multiplying by $\binom nx\le(en/x)^x$ the bound is at most $(x/n)^{dx/100}$ for all sufficiently large $d$. Summing below and above $\sqrt n$ gives $o(1)$.
+
+For $\delta n\le x\le n/2$, the $a$ remaining ports on $S$ satisfy $a\ge dx-b$ and $M-a\ge dn/2-b$. Thus $\EE\dg S=a(M-a)/(M-1)\ge dx/3$ eventually. Generate the matching by pairing consecutive entries of a uniform permutation. A transposition changes this boundary by at most two. Upon revealing entries in order, completions for any two choices are coupled by a transposition, so the conditional-expectation martingale has increments bounded by two. The bounded-difference inequality gives probability $\exp(-\Omega(dn))$ of falling below $dx/8$, enough for all subsets. For clarity, a centered increment in $[-2,2]$ has conditional exponential moment at most $\cosh(2z)\le e^{2z^2}$ by convexity, so iterating and optimizing gives $\exp(-u^2/(8M))$ for a downward deviation $u$.
+
+For smaller sets write $e(S)$ for their internal edge count. Then
+\[
+        \dg S=dx-t(S)-2e(S)\ge dx/8 .
+\]
+A stronger comparison with $t(S)$ will give a verification flow.
+
+\begin{lemma}\label{lem:small}
+Suppose $d\ge20$, $l,h\ge0$, $l+h>0$, $2E\le dl/20+2l$, and $t\le dl/3+(d-1)h/2$. Then
+\[
+             (d+1)t<d\big(d(l+h)-t-2E\big).
+\]
+\end{lemma}
+\begin{proof}
+Substitute the bounds. The right side minus the left is at least
+$d(17d/60-7/3)l+(d+1)h/2>0$.
+\end{proof}
+Take $l,h$ the low and high counts in $S$. The low subset spans at most $dl/40$ edges, the low to high count is at most $l$ and the high subset spans none. Thus Lemma~\ref{lem:small} applies with $E=e(S)$ and $t=t(S)$. For $x\ge\delta n$ and $x\le n/2$ the same conclusion follows from $t(S)\le b=o(n)$. We have simultaneously for $0<x\le n/2$
+\[
+        \dg S\ge dx/8,\qquad \dg S>(1+1/d)t(S). \tag{4}
+\]
+In particular the exchange argument gives unique optimality.
+
+\subsection*{Finite terminal capacities}
+Let $L$ be the unweighted graph Laplacian with quadratic form $\sum_{uv}(f(u)-f(v))^2$ over edge copies. Put
+\[
+ P=I-L/(2d),\qquad T=1024\lceil\log_2(2n)\rceil .
+\]
+For every ordered pair of distinct seeds $u,v$ run a minimum cut with unit capacities on original edges and additional arcs from an external source to each $i$ of capacity $ndP^T(u,i)$ and from $i$ to an external sink of capacity $ndP^T(v,i)$. Use any optimum as an initial division of the vertices. Repeatedly move any single vertex strictly reducing the ordinary cut, ignoring all terminal arcs and any balance constraint. Test the resulting division by the certificate below if it is balanced. Return the first certified bisection and otherwise abstain.
+
+To analyze the initial division, remove crossing edges and form $\bar P$ by the same Laplacian rule with denominator $2d$. This reflects attempted crossings by holding. On each half $H$, (4) implies
+\[
+ L_H\succeq\frac{d}{128}(I-\mathbf1\mathbf1^{\mathsf T}/n). \tag{5}
+\]
+Indeed for a nonnegative $g$ supported on at most half of $H$, integrating boundaries of upper level sets of $g^2$ gives
+\[
+ \frac d8\sum_i g_i^2\le\sum_{ij\in E(H)}|g_i^2-g_j^2|
+ \le\Big(\sum_{ij\in E(H)}(g_i-g_j)^2\Big)^{1/2}
+       \Big(2d\sum_i g_i^2\Big)^{1/2}.
+\]
+Apply this to the positive and negative parts after subtracting a median. Their energies sum to at most the original energy. The squared norm about the median dominates that about the mean. This proves (5).
+
+The Laplacian is bounded above by $2dI$ by the squared triangle inequality on edges. Each row of $\bar P^T$ therefore differs from the uniform law on its half in total variation by at most $\sqrt n(1-1/256)^T/2=o(1)$, using Euclidean contraction on mean-zero vectors. Start uniformly on a half and couple a reflected walk to the actual walk until an attempted crossing. The reflected law stays uniform, so the mean over seeds of the probability of separation is at most $Tb/(2nd)=o(1)$. There is a seed in each half for which the actual row is within $o(1)$ of uniform on that half.
+
+Use these opposite seeds. The planted division has augmented cost $b+o(nd)=o(nd)$. Any optimum therefore has ordinary cut $o(nd)$ and misplaces only $o(n)$ vertices of each half, since their corresponding terminal mass is $o(1)$ and the rows are close to uniform. During strict improvement the ordinary cut remains $o(nd)$. By (4) the smaller of the error count in a half and its complement stays $o(n)$. A single move changes that count by at most one, so the error count itself stays $o(n)$.
+
+\begin{lemma}\label{lem:flip}
+On a finite nonempty index set $S$, suppose $\sum_{i\in S}a_i\le |S|d/20$, $t_i\le d/3$, $u_i\le1$, and $d\ge20$. Then some $i$ has $a_i+t_i+u_i<d/2$.
+\end{lemma}
+\begin{proof}
+Otherwise each $a_i\ge d/6-1>d/20$, contradicting the sum bound.
+\end{proof}
+If any low vertices are wrong in one half, take them as $S$. Count incidences from $i$ to $S$ as $a_i$, including loops twice. The small-set bound gives the required sum. Count internal edges to high vertices as $u_i$ and all crossing edges there as $t_i$. Lemma~\ref{lem:flip} gives a vertex with fewer than $d/2$ incidences that can stay on its current side, including loops. Flipping it strictly improves the cut. If only high vertices are wrong, the same conclusion follows from the absence of internal high to high edges and $t_i<d/2$. Thus the indicated trial terminates at the planted bisection.
+
+\subsection*{Verification on arbitrary inputs}
+For any balanced candidate use $b,t,\dg$ for its own size, cross-degrees and internal boundaries. Require (5) on each half and $256(d+1)b<nd$. In each half add arcs from a source with capacities $(1+1/d)t(i)$ and to a sink with capacities $(1+1/d)b/n$. Require a flow saturating the source arcs through unit-capacity internal edges. By max-flow min-cut this is equivalent to
+\[
+       (d+1)(nt(S)-b|S|)\le nd\,\dg S \qquad(S\subseteq H). \tag{6}
+\]
+The planted candidate meets these tests \whp. Indeed (4) suffices for sets up to half size. For larger sets use $t(S)\le b$ to bound the required boundary by $(1+1/d)b|H\setminus S|/n$ and apply expansion to the complement.
+
+\begin{lemma}\label{lem:cert}
+If $n,d,x>0$, $256(d+1)b<nd$, $dx\le256c$ and $(d+1)(nt-bx)\le ndc$, then $t<c$.
+\end{lemma}
+\begin{proof}
+We have $(d+1)bx<ndx/256\le nc$. Consequently $(d+1)nt<ndc+nc$.
+\end{proof}
+\begin{lemma}\label{lem:exchange}
+If $t<c$, $u<e'$ and $b+c+e'\le B+t+u$, then $b<B$.
+\end{lemma}
+\begin{proof}
+Add the strict inequalities and cancel.
+\end{proof}
+On any accepted input, apply (5) to the indicator of each set with $0<x=|S|\le n/2$. It gives $c=\dg S\ge dx(1-x/n)/128\ge dx/256$. Lemma~\ref{lem:cert} and (6) give $\dg S>t(S)$. In a distinct bisection of size $B$ orient the halves to exchange equal nonempty sets of size at most $n/2$. Their internal boundaries $c,e'$ become cut edges. At most the sum of their cross-degrees $t,u$ is lost. Lemma~\ref{lem:exchange} proves unique optimality. This verification does not require a promise about the input width.
+
+With explicit edge copies, at most $nd$ strict moves occur per trial. The terminal capacities have rational representations with polynomial bit length using denominator $(2d)^T$. Rational minimum cut and positive semidefiniteness tests take polynomial time, the latter for example by exact symmetric elimination. Inputs of degree zero may be rejected. The planted success assertion now transfers by Lemma~\ref{lem:proj}.
+
+\section{Scope}
+The negative result concerns full metric balls in both phases. The positive result changes terminal construction, refinement and verification. Extending its success proof to uniform unweighted multigraphs at all degrees would require control of the cross-degree and internal expansion estimates without the uniform pairing law. The argument does not address approximation at larger widths.
+
+The accompanying Lean comparison concerns the numbered deterministic statements. The random graph estimates, the interpretation of the algorithm and the proof of recovery from its graph properties are manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{A} E. Abbe, A. S. Bandeira and G. Hall,
+\emph{Exact recovery in the stochastic block model}, \arxiv{1405.3267}.
+\bibitem{R} G. Brito, I. Dumitriu, S. Ganguly, C. Hoffman and L. V. Tran,
+\emph{Recovery and rigidity in a regular stochastic block model}, \arxiv{1507.00930}.
+\bibitem{B} T. N. Bui, S. Chaudhuri, F. T. Leighton and M. Sipser,
+\emph{Graph bisection algorithms with good average case behavior},
+Combinatorica \textbf{7} (1987), 171--191. \doi{10.1007/BF02579448}.
+\bibitem{C} A. Coja-Oghlan, O. Cooley, M. Kang and K. Skubch,
+\emph{The minimum bisection in the planted bisection model}, \arxiv{1505.02985}.
+\end{thebibliography}
+\end{document}
