@@ -3,6 +3,7 @@ module
 public import LateClique.HistoryDefs
 public import LateClique.ScheduleTests
 public import LateClique.RankAsymptotic
+public import LateClique.HistoryLimit
 
 @[expose] public section
 open Finset
@@ -46,7 +47,7 @@ theorem historyLaw {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he
       Filter.Tendsto (fun m : ℕ => markedMean d E (g m) /
         process (V := Fin k ⊕ Fin m) d (realizes d E) - independentMean d E (g m))
         (evenOrders d) (nhds 0) := by
-  sorry
+  exact ⟨marked_eventually_pos hk hd he,history_limit hk hd he⟩
 
 /-- The expected first insertion rank diverges under the same conditioning. -/
 theorem meanRank {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he : Target d E) :
@@ -54,7 +55,7 @@ theorem meanRank {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he :
       markedMean (m:=m) d E (fun σ _ => firstRank σ) /
         process (V := Fin k ⊕ Fin m) d (realizes d E))
       (evenOrders d) Filter.atTop := by
-  sorry
+  exact mean_rank_limit hk hd he
 
 /-- Conditional on disconnection and regularity, a uniform clique location,
 an independent schedule and an ordinary exterior run reproduce the entire
