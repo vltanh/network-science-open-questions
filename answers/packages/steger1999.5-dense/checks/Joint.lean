@@ -1,4 +1,6 @@
 import EdgeOrders.Model
+import EdgeOrders.SiteMatrix
+import RankTilt.SmoothLaw
 import EdgeOrders.Terminal
 import EdgeOrders.Lines
 import EdgeOrders.Sampler
@@ -552,6 +554,140 @@ theorem totalVariation (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
       (.of_forall fun _ => variation_nonnegative _ _) (hf.mono fun _ h => h.2)⟩
 
+/-- Reference-scale smooth mass of a regular target. -/
+def smoothMass {n : ℕ} (G : Finset (Fin n × Fin n)) (d k : ℕ) : ℝ :=
+  regularScale n d G.card * orderMean (fun π : Fin G.card ≃ ↥G =>
+    Real.exp (orderGain G.card k (ranks G.card) (siteDeficit G) π))
+
+def gridLoss (n d m : ℕ) : ℝ :=
+  let ρ := (d:ℝ)/(n-1:ℝ)
+  200*ρ*(1+harmonicTail m 0)+10*d*ρ^2
+
+theorem order_card {n d : ℕ} {G : Finset (Fin n × Fin n)} (hg : simple G)
+    (hr : regular G d) : n*d = 2*G.card := by
+  have he : Fintype.card (Fin n)*d = 2*G.card := by exact_mod_cast handshaking hg hr
+  rwa [Fintype.card_fin] at he
+
+theorem graphData {n d : ℕ} {G : Finset (Fin n × Fin n)} (hd : 2 ≤ d) (hs : 2*d ≤ n)
+    (hg : simple G) (hr : regular G d) :
+    smoothData G.card (d-1) (2*d*(d+1)) ((d:ℝ)/(n-1:ℝ)) (lineSites G) (siteH G)
+      (leftSites G) (rightSites G) (siteDeficit G) (siteCharge G) (z G.card d) := by
+  have dv : (fun a b : ↥G => Classical.propDecidable (a = b)) =
+      (inferInstance : DecidableEq ↥G) := Subsingleton.elim _ _
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  have he := order_card hg hr
+  have hm := Grid.shape hd hs
+  have hJ := siteMatrix G
+  refine ⟨?_,graphSplit G d hg hr,?_,graphInteraction G d hg hr,?_,hm.2.2.1.le,?_⟩
+  · unfold liveUniform
+    rw [dv]
+    intro t ht g
+    rw [Fintype.card_equiv e,Fintype.card_fin]
+    exact subsetAverage G t ht g
+  · unfold contactModel
+    rw [dv]
+    exact ⟨(graphInteraction G d hg hr).1,hJ.1,hJ.2⟩
+  · intro t _ π
+    have hx (i : ↥G) : present π t i = live π t i.val := by
+      simp only [present,alive,live,residual_mem]
+    unfold obstruction livePairs
+    simp only [hx]
+    exact (lineDeficit G t hg π).symm
+  · intro t ht
+    have hz := Grid.ratio_cap hd hs he ht
+    refine ⟨hz.1,hz.2.trans hm.2.2.2,?_⟩
+    rw [Nat.cast_sub (by omega : 1 ≤ d),Nat.cast_one]
+    exact independentDeficit n d G.card t hd hs he ht
+
+theorem smooth_log {n d : ℕ} {G : Finset (Fin n × Fin n)}
+    (hd : 1 ≤ d) (hs : 2*d ≤ n) (hg : simple G) (hr : regular G d) (k : ℕ) :
+    Real.log (smoothMass G d k) = Real.log (regularScale n d G.card) +
+      Real.log (orderMean (fun π => Real.exp (exponent G k π))) := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have hx : 0 < orderMean (fun π => Real.exp (exponent G k π)) :=
+    div_pos (sum_pos (fun _ _ => Real.exp_pos _) univ_nonempty)
+      (Nat.cast_pos.mpr (Nat.factorial_pos _))
+  exact Real.log_mul (gridScale n d G.card hd hs (order_card hg hr)).1.ne' hx.ne'
+
+theorem grid_log {n d : ℕ} {G : Finset (Fin n × Fin n)}
+    (hd : 2 ≤ d) (hs : 2*d ≤ n) (hg : simple G) (hr : regular G d) :
+    |Real.log (regularScale n d G.card) + meanLog G.card d +
+      (d:ℝ)^2/(12*n)| ≤ gridLoss n d G.card :=
+  gridDeficit n d _ hd hs (order_card hg hr)
+
+/-- Finite smooth partition estimates under degree and rank conditions. -/
+theorem graphSmooth {n d k r h : ℕ} {G : Finset (Fin n × Fin n)}
+    {c u E : ℝ} (hd : 2 ≤ d) (hs : 2*d ≤ n)
+    (hg : simple G) (hr : regular G d)
+    (hx : smoothRegime G.card (d-1) (2*d*(d+1)) k r h c u E) :
+    let S := smoothMass G d k
+    let δ := gridLoss n d G.card
+    S ≤ regularCount n d G.card * finish G G ∧
+      -(d:ℝ)^2/(12*n)-δ-4*k ≤ Real.log S ∧
+      Real.log S ≤ -(d:ℝ)^2/(12*n)+δ+
+        smoothCorrection G.card (d-1) (2*d*(d+1)) k r h ((d:ℝ)/(n-1:ℝ)) c u E := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have dv : (fun a b : ↥G => Classical.propDecidable (a = b)) =
+      (inferInstance : DecidableEq ↥G) := Subsingleton.elim _ _
+  have hG := graphData hd hs hg hr
+  have he := order_card hg hr
+  have hp := counting_pos (by omega) hs he
+  have hu := smoothUpper hG hx
+  rw [dv,Fintype.card_equiv e,Fintype.card_fin] at hu
+  change Real.log (orderMean (fun π => Real.exp (exponent G k π))) ≤
+    meanLog G.card d + _ at hu
+  have hm : 3 ≤ G.card := by have := hx.pair.1; omega
+  have hl := trimmedLower (hx.start.trans hx.tail.le) (ratio G) (z G.card d)
+    (fun t ht => ⟨(hG.curve _ ht).1,(hG.curve _ ht).2.1,graphMean G d hg hr hm t
+      (mem_Ioc.mp ht).2 _⟩)
+  have hf (π : Fin G.card ≃ ↥G) : (∑ t ∈ Ioc k G.card, gain (ratio G t π)) =
+      exponent G k π := (exponent_formula G k π).symm
+  simp only [hf,Fintype.card_equiv e,Fintype.card_fin] at hl
+  change meanLog G.card d - 4*k ≤
+    Real.log (orderMean (fun π => Real.exp (exponent G k π))) at hl
+  dsimp only
+  constructor
+  · have ht := graphFloor G d k hg hr
+    rw [Fintype.card_fin] at ht
+    have hh := mul_le_mul_of_nonneg_left ht hp.le
+    rw [←mul_assoc,←mul_div_assoc (regularCount n d G.card)] at hh
+    exact hh
+  rw [neg_div,smooth_log (by omega) hs hg hr]
+  have hw := abs_le.mp (grid_log hd hs hg hr)
+  constructor <;> linarith
+
+/-- Lower control of the smooth mass without an initial cutoff. -/
+theorem graphSmoothFloor {n d : ℕ} {G : Finset (Fin n × Fin n)}
+    (hd : 2 ≤ d) (hs : 2*d ≤ n) (hg : simple G) (hr : regular G d)
+    (hx : 200*((d:ℝ)-1)^2 * harmonicTail G.card 0 ≤ G.card) :
+    -bulkError n d G.card ≤ Real.log (smoothMass G d 0) := by
+  let e : Fin G.card ≃ ↥G := (Fintype.equivFinOfCardEq (by simp)).symm
+  let _ : Nonempty (Fin G.card ≃ ↥G) := ⟨e⟩
+  have dv : (fun a b : ↥G => Classical.propDecidable (a = b)) =
+      (inferInstance : DecidableEq ↥G) := Subsingleton.elim _ _
+  have hG := graphData hd hs hg hr
+  have he := order_card hg hr
+  have hm : 3 ≤ G.card := by have := (Grid.size_bounds hd hs he).1; omega
+  obtain ⟨_,hc⟩ := regime _ _ (by omega) hd hx
+  have hl := truncatedPairLaw hG.pairs hc (z G.card d)
+  rw [dv] at hl
+  specialize hl (fun t ht => by
+    rw [graphRatio G hg]
+    exact ⟨(hG.curve _ ht).2.1,graphMean G d hg hr hm t (mem_Ioc.mp ht).2 _⟩)
+  have hf (π : Fin G.card ≃ ↥G) : (∑ t ∈ Ioc 0 G.card, gain (ratio G t π)) =
+      exponent G 0 π := (exponent_formula G 0 π).symm
+  simp only [graphRatio G hg,hf,Fintype.card_equiv e,Fintype.card_fin] at hl
+  change meanLog G.card d + pairCorrection G.card (d-1) ≤
+    Real.log (orderMean (fun π => Real.exp (exponent G 0 π))) at hl
+  have h₁ := pairCorrectionBound n d _ hd hs he
+  have h₂ := (abs_le.mp (gridDeficit n d _ hd hs he)).1
+  unfold harmonicTail at h₁
+  dsimp only at h₁
+  rw [smooth_log (by omega) hs hg hr]
+  linarith only [hl,h₁,h₂]
+
 end RegularOrders
 
 #print axioms RegularOrders.graphPins
@@ -564,3 +700,5 @@ end RegularOrders
 #print axioms RegularOrders.finiteBulk
 #print axioms RegularOrders.bulkThroughScale
 #print axioms RegularOrders.totalVariation
+#print axioms RegularOrders.graphSmooth
+#print axioms RegularOrders.graphSmoothFloor
