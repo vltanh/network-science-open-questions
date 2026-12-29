@@ -1,0 +1,273 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\unit}{\mathbf e}
+\title[Uniform sampling of cubic graph classes]{Exact uniform sampling of unlabelled cubic graphs at order one hundred}
+\subjclass[2020]{Primary 05C30. Secondary 05C85, 68R10}
+\keywords{Cubic graph, unlabelled generation, Burnside's lemma, exact sampling}
+\date{}
+\begin{document}
+\begin{abstract}
+A permutation fixing a simple cubic graph can have edges between cycles of unequal lengths only at length ratios $2$, $3$ and $3/2$. Moreover, each cycle can meet at most one longer cycle, in a single edge orbit. This permits a sum over permutation types in which the shorter cycles need not be declared when the longer ones are processed. A table of outstanding degree requirements gives the exact number of unlabelled cubic graphs and supports uniform sampling including disconnected graphs. In a Python run the table through order $100$ took $22.05$ seconds to prepare, and $10\,000$ seeded samples at order $100$ with validity checks took under four seconds.
+\end{abstract}
+\maketitle
+
+\section{The sampling target}
+
+A cubic graph here is undirected, simple, and $3$-regular. Let $U_n$ count isomorphism classes on $n$ vertices, with $U_0=1$. All components are allowed. The output is a labelled edge list representing a class. The probability assigned to each \emph{class} must equal $1/U_n$. Returning a uniformly labelled cubic graph would weight the classes inversely by their automorphism orders.
+
+Wormald \cite[Section 5, pp.~724--726]{W} proves expected linear time for fixed degree, but the constants in his rejection estimates are problematic for cubic graphs. He asks for a practical algorithm around $n=100$, and discusses this limitation again in \cite[Section 5.1]{WS}. Here the computational resource is an exact integer table shared by successive samples.
+
+\begin{main}
+For even $n\ge4$ the algorithm below samples the cubic classes uniformly with no graph rejection. It computes the counts through $n$ in $\exp(O((1+\log n)^2))$ bit operations and space. With random access to the table a draw takes expected polynomial time under independent fair bits. In particular,
+\begin{align*}
+U_{100}={}&\mathtt{83710262550778379525517961562736133}\\[-2pt]
+           &\mathtt{31978677918009501286762191443905379},
+\end{align*}
+where the lines concatenate.
+\end{main}
+The handshaking identity forces even $n$, and at every even $n\ge4$ the cycle with opposite chords is a witness.
+
+\subsection*{Related algorithms}
+Dixon and Wilf's Random Orbit method, as given in \cite[Section 2]{W}, selects a conjugacy class and a fixed object. Goldberg and Jerrum \cite{G} address connected multigraphs with prescribed bounded degrees. Cheng and Xu \cite[Theorems 4.1 and 5.3]{X} aggregate residual degrees of permutation cycles for exact unrestricted regular counts, with an $\exp(O_d(\sqrt n))$ bound at fixed degree $d$. Zhu \cite[Sections 5 and 8, Appendix C]{Z} treats connected realizations of joint-degree matrices with quasipolynomial counting and exact sampling from stored counts. Zhu's Table~11 gives connected cubic counts through order $82$. Connected counts can be converted to unrestricted counts by the multiset generating function.
+
+The method here sums the unrestricted cubic problem directly. It uses the equal-length case of residual-degree aggregation. Across different lengths, it transfers counts of unassigned edge orbits, grouping contributions of many different permutation types without listing those types.
+
+\section{From fixed pairs to edge orbits}
+
+For a finite group $G$ acting on a finite set $X$, consider pairs $(g,y)$ with $gy=y$.
+\begin{lemma}\label{lem:mass}
+For every $x\in X$,
+$\sum_{y\in Gx} |\Stab(y)|=|G|$.
+\end{lemma}
+\begin{proof}
+The stabilizers on the orbit are conjugate. Multiply the common order by $|Gx|$ and use orbit-stabilizer.
+\end{proof}
+\begin{theorem}\label{thm:law}
+For any positive integer $q$ the mass of the fixed pairs above a given orbit, each pair having weight $1/(q|G|)$, is $1/q$.
+\end{theorem}
+\begin{proof}
+Divide the identity of Lemma~\ref{lem:mass} by $q|G|$.
+\end{proof}
+
+Apply this to all labelled cubic graphs under vertex permutations. There are $n!U_n$ pairs. If a type has $m_k$ cycles of length $k$, the conjugacy class has size $n!/\prod_k k^{m_k}m_k!$, by ordering vertices, then forgetting the starting points and the order of equal-length cycles. Fix one representative $\sigma$ per type with cycles on consecutive intervals. Conjugation relabels its fixed graphs bijectively, preserving each graph class. Thus it suffices to give each $(\sigma,H)$ with $H\in\Fix(\sigma)$ probability
+\begin{equation}
+        \frac{1}{U_n\prod_k k^{m_k}m_k!}. \label{eq:target}
+\end{equation}
+
+A fixed graph is a union of edge orbits. Between distinct cycles of lengths $k,l$ these are indexed by the coordinate difference modulo $g=\gcd(k,l)$. Advancing both coordinates by one gives $\lcm(k,l)$ different pairs before returning, accounting for all $kl$ pairs across the $g$ differences. Each orbit consumes $l/g$ units of degree per vertex of the first cycle and $k/g$ on the second.
+
+\begin{lemma}\label{lem:ratios}
+If $k=gy>l=gx$, $x\ge1$, and $y\le3$, then $(x,y)$ is $(1,2)$, $(1,3)$ or $(2,3)$, giving respectively $k=2l$, $k=3l$ or $2k=3l$.
+\end{lemma}
+\begin{proof}
+List the positive integer pairs with $x<y\le3$ and substitute.
+\end{proof}
+\begin{lemma}\label{lem:one}
+A finite set of demands, each costing at least two and together costing at most three, has size at most one.
+\end{lemma}
+\begin{proof}
+Twice the size is at most the total cost.
+\end{proof}
+
+Process lengths from long to short within each group having the same $\core(k)$, the part of $k$ coprime to six. Groups can be processed in any fixed order. By Lemma~\ref{lem:ratios} there is no interaction across groups. An orbit from a longer cycle may leave a demand for a shorter cycle that will be specified later. By Lemma~\ref{lem:one}, its eventual recipient must be distinct from every other recipient of the same length. This prevents repeated edges even when one longer cycle sends several demands to the same length. The three possible kinds sent from length $k$ are
+\[
+\begin{array}{c|c|cc|c}
+\text{number} &\text{destination length}&\text{cost here}&\text{cost there}&
+\text{shifts}\\ \hline
+ j&k/2&1&2&k/2\\
+ u&k/3&1&3&k/3\\
+ v&2k/3&2&3&k/3 .
+\end{array}
+\]
+A nonintegral destination forces that number to vanish.
+
+\section{The local count}
+
+For cycles of common length $k$, let $H_k(r)$ count ways to fill residual degrees using just those cycles. The row $r=(r_1,r_2,r_3)$ records the counts of cycles of each positive residual degree. These cycles have identities. Permuting identities within a row gives a bijection on completions. If $d_i$ denotes the residual degree on cycle $i$, then
+\[
+ H_k(r)=[\textstyle\prod_i x_i^{d_i}]
+     \prod_i (1+x_i)^{[2\mid k]}(1+x_i^2)^{\lfloor(k-1)/2\rfloor}
+     \prod_{i<h}(1+x_ix_h)^k.
+\]
+Indeed a cycle can contain the opposite matching when $k$ is even, and one degree-two orbit for each ordinary cyclic distance. Between two cycles a subset of the $k$ shifts specifies the edges.
+
+To evaluate, take $H_k(0)=1$. Otherwise select a cycle of least positive residual degree $d$ and remove it from the row, leaving $r'$. Choose the diagonal indicator $e$, a count $f$ of ordinary distances and numbers $h_{ib}$ of other cycles of residual $i$ to receive $b$ distinct shifts, $1\le b\le\min(i,k)$. Require
+\[
+ 0\le e\le[2\mid k],\qquad e+2f+\sum_{i,b}b h_{ib}=d,
+ \qquad h_i:=\sum_b h_{ib}\le r'_i.
+\]
+For each choice move $h_{ib}$ cycles from $i$ to $i-b$, dropping zeros. Multiply the child count by
+\begin{equation}
+ \binom{\lfloor(k-1)/2\rfloor}{f}
+ \prod_i\frac{r'_i!}{(r'_i-h_i)!\prod_b h_{ib}!}
+ \prod_{i,b}\binom{k}{b}^{h_{ib}}, \label{eq:inside}
+\end{equation}
+then sum. This partitions the completions by the orbits meeting the selected cycle. In particular it allows several different orbits between the same two cycles.
+
+Let $F_k(s,r)$ count fillings when $s$ named unit demands must first be sent from these cycles. Assign them in order. With $\unit_0=0$ and other $\unit_i$ standard basis vectors, use
+\begin{align*}
+ F_k(0,r)&=H_k(r),\\
+ F_k(s,r)&=\sum_{i:r_i>0} r_i F_k(s-1,r-\unit_i+\unit_{i-1})\qquad(s>0).
+\end{align*}
+The factor $r_i$ chooses an identity. Reusing the same cycle for later units is permitted. For example, assigning units with occupancies $c_1,\ldots,c_m$ counts $s!/\prod_i c_i!$ allocations, because each named unit chooses its source once.
+
+\section{An integer table over unspecified cycle types}
+
+At the current length $k$ let $t$ vertices remain to be assigned to cycles. For each unprocessed length $l$ retain a pair $(A_l,B_l)$ of outstanding counts of demands costing respectively two and three there. Write $P$ for this array, $a=A_k$ and $b=B_k$. In an actual sample the outstanding demands retain their identities and sources. In the count only the array matters.
+
+Choose $m$ cycles of length $k$, with $a+b\le m\le t/k$, together with outgoing counts $j,u,v$ from the table. Put $z=m-a-b-v\ge0$. Assign the named incoming demands injectively. Of the remaining cycles select an ordered list of $v$ distinct sources for named cost-two emissions, since two such emissions on a single cycle exceed its budget. This leaves $a+v$ cycles with one unit and $z$ with three. There are
+\[
+ M=\frac{m!}{z!}\ F_k(j+u,(a+v,0,z))\, S,\qquad
+ S=(k/2)^j(k/3)^{u+v}
+\]
+local options, including the shifts on outgoing orbits. A zero exponent contributes one. A shift can be sampled when its target becomes known since its range depends only on lengths. Demands arriving from the same source cycle still have distinct names.
+
+Erase the current entry and add the new counts at their destinations to obtain $P'$. Skip any state with $\sum_l l(A'_l+B'_l)>t-km$, since recipients must be distinct. Incoming identities have no further effect on completions. Each incoming orbit is the only one at its recipient from a longer cycle, and its shift can never collide with an edge from another step.
+
+\subsection*{Why the factorials cancel}
+In the raw recurrence name each batch of outgoing orbits independently. Every finished graph for the fixed type has exactly $\prod_k j_k!u_k!v_k!$ resulting namings. Indeed recipients distinguish the orbits, even if several have the same source. Thus the raw suffix sum $R$ obeys
+\[
+ R(t,P)=\sum_{m,j,u,v}\frac{M}{k^m m!\,j!u!v!}\ R(t-km,P'),
+\]
+where the length index advances in each term. The empty suffix contributes one at zero budget and no demands, zero otherwise. At the root $R=U_n$ by the conjugacy formula.
+
+Use the normalized suffix $D(t,P)=t!R(t,P)/\prod_l A_l!B_l!$. Only a new demand of cost three at $2k/3$ can join a nonempty batch of its own kind. A cost-two demand has a unique possible source length. For cost three at $k/3$ the other source length would be $k/2$, processed later. For cost three at $2k/3$ it is $2k$, processed earlier. Write $p$ for the previous cost-three count at $2k/3$, using zero for an absent length.
+
+\begin{lemma}\label{lem:positions}
+For nonnegative integers $a,b,v,z$ and $m=a+b+v+z$, put
+\[
+       L=\binom ma\binom{m-a}b\binom{v+z}v v!.
+\]
+Then $L\,a!b!z!=m!$.
+\end{lemma}
+\begin{proof}
+Cancel factorials in the successive binomial coefficients.
+\end{proof}
+\begin{lemma}\label{lem:merge}
+For any nonnegative $p,j,u$,
+\[
+ L\binom{v+p}v a!b!z!p!j!u!v!=m!(v+p)!j!u!.
+\]
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:positions} and $\binom{v+p}v v!p!=(v+p)!$.
+\end{proof}
+
+Substituting the suffix normalization in the raw recurrence and applying Lemma~\ref{lem:merge} gives
+\begin{align}
+ D(t,P)&=\sum_{m,j,u,v} W D(t-km,P'),\notag\\
+ W&=\frac{t!}{(t-km)!k^m m!}\ L\binom{v+p}v F_k(j+u,(a+v,0,z))\,S . \label{eq:outer}
+\end{align}
+The leading quotient counts sets of $m$ disjoint cycles of length $k$ from $t$ vertices, hence is integral. Formula~\eqref{eq:outer} uses only nonnegative integers. Divide the root by $n!$ to obtain $U_n$.
+
+\subsection*{Size of the table}
+Within one group, just before processing $k$, outstanding lengths $l$ satisfy $k/3\le l\le k$, because the sender length was at least $k$. Write $l=c\,3^i2^h$, where $c$ is the common core.
+\begin{lemma}\label{lem:column}
+If $q>0$ and $k\le3q2^a$, $q2^b\le k$ for nonnegative integer exponents, then $b\le a+1$.
+\end{lemma}
+\begin{proof}
+Otherwise $q2^b\ge4q2^a>3q2^a$.
+\end{proof}
+For fixed $i$, apply Lemma~\ref{lem:column} to the extreme exponents with $q=c3^i$. Hence $O(1+\log n)$ lengths can occur. Each count is at most $n$, and both position and remaining budget take polynomially many values. Group changes carry only the remaining budget. There are $\exp(O((1+\log n)^2))$ states, each with polynomially many transitions. Local rows have bounded dimension and polynomial ranges. Each local factor has polynomial bit length by the factorial formulas or multiplication of polynomially many bounded-degree choices. Every path has polynomial length, and branching is polynomial, so even accumulated sums have polynomial bit length. This proves the bit bounds including memoization, for example with balanced search trees. Computing every order through $n$ costs at most another polynomial factor.
+
+\subsection*{A variant for other fixed degrees}
+For fixed $d\ge2$ the same ordering gives an unrestricted counting bound $\exp(O_d((1+\log n)^{\pi(d)}))$, with $\pi(d)$ the number of primes at most $d$. Here a different table avoids the cubic injectivity requirement. Remove all primes up to $d$ to define the core. The two reduced length factors are at most $d$ by the degree test. Before processing length $k$ declare multiplicities for all undeclared lengths of its core in $[k/d,k]$, one length per step, paying the disjoint-cycle factor in~\eqref{eq:outer} and reserving their vertices immediately. Record a histogram of residual degrees at each declared length. A length which has already been declared stays declared until processed, even if its histogram is empty. The schedule of declarations is deterministic.
+
+Remove the cycles of length $k$ individually. For each, choose internal orbits and group other recipients by length, residual degree and number of shifts as in~\eqref{eq:inside}. For recipient length $l$ replace $k$ in the shift binomial by $\gcd(k,l)$ and charge the two respective degree costs per shift. Each selection touches at most $d$ recipients. All possible recipients have been declared, and no edges between remaining cycles have been decided. Thus these histograms suffice by the same permutation-of-identities argument. Active lengths lie in $[k/d,k]$. Fixing exponents of every allowed prime except $2$ leaves $O_d(1)$ possibilities for the exponent of two, so the number of lengths is $O_d((1+\log n)^{\pi(d)-1})$. Counting states as above proves the bound. The implementation and practical estimates below concern only degree three.
+
+\section{Drawing a class}
+
+At the outer step choose a term in~\eqref{eq:outer} with probability $WD'/D$. Use contiguous cycles of the prescribed length in the representative permutation. Assign the incoming demands and the $v$ named double emissions by uniform ordered choices without replacement. For each unit demand select a residual degree by the weights in $F_k$, then a uniform cycle of that degree. For the local completion choose by~\eqref{eq:inside} times the remaining count. Within each group choose recipient sets uniformly without replacement and use uniform shift subsets and distances. Each pending demand stores its source cycle. Draw its independent shift at delivery and realize an orbit by simultaneous cyclic increments. Return the resulting edge list when the budget reaches zero.
+
+Here are the elementary probability identities used in the draw. Use a finite index set $I$, rational weights, and $T=\sum_{i\in I}r_iw_i$.
+\begin{lemma}\label{lem:branch}
+For $T\ne0$, $\sum_{i\in I} r_iw_i/T=1$.
+\end{lemma}
+\begin{proof}
+Factor out the common divisor.
+\end{proof}
+\begin{lemma}\label{lem:refine}
+For nonzero $r_i,w_i$, dividing $r_iw_i/T$ successively by $r_i$ and $w_i$ gives $1/T$.
+\end{lemma}
+\begin{proof}
+Cancel both factors. With the totalized division convention $1/0=0$ the identity also holds at $T=0$.
+\end{proof}
+\begin{lemma}\label{lem:chain}
+For rational $w_i$ and nonzero rational $q_0,\ldots,q_N$,
+\[
+       \prod_{i=0}^{N-1}\frac{w_iq_{i+1}}{q_i}
+       =\left(\prod_{i=0}^{N-1}w_i\right)\frac{q_N}{q_0}.
+\]
+\end{lemma}
+\begin{proof}
+Cancel adjacent terms, starting from the empty product.
+\end{proof}
+
+Lemmas~\ref{lem:branch} and~\ref{lem:refine} give uniform local fillings by induction on remaining choices. In~\eqref{eq:outer} the conditional probability of a branch is unchanged by reverting to the raw recurrence because both numerator and denominator scale by $t!/\prod_l A_l!B_l!$. The $M$ local choices are equiprobable within that branch. Thus each particular local choice has conditional probability
+\[
+        \frac{1}{k^m m!j!u!v!}\frac{R'}{R}.
+\]
+The following identity sums all paths which differ only by their auxiliary names.
+
+\begin{theorem}\label{thm:path}
+Let $d_i,m_i,q_i$ be rational, $q_i\ne0$ along the path, $q_N=1$ and $\prod_{i<N}m_i\ne0$. With totalized division,
+\[
+ \left(\prod_{i<N}m_i\right)
+ \prod_{i<N}\left(\frac{1}{d_im_i}\frac{q_{i+1}}{q_i}\right)
+     =\frac{1}{q_0\prod_{i<N}d_i}.
+\]
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:chain} with $w_i=1/(d_im_i)$, use $q_N=1$ and cancel the product of the $m_i$. If any $d_i$ vanishes both sides are zero.
+\end{proof}
+For successive blocks use $q_i=R$ at their entrance, $d_i=k^m m!$ and $m_i=j!u!v!$ in Theorem~\ref{thm:path}. Each fixed graph for that representative determines the block data and permits exactly the indicated product of namings. Thus its probability is~\eqref{eq:target}. Theorem~\ref{thm:law} proves class uniformity.
+
+Each random choice with total integer weight $s$ can use a uniform integer in $[0,s)$ and cumulative weights. Drawing $\lceil\log_2 s\rceil$ fair bits and redrawing integers outside the range costs fewer than two attempts on average for $s>1$. For $s=1$ no bits are needed. There are polynomially many choices with polynomial-bit weights and each table access and branch enumeration costs polynomial time. No test for isomorphism or automorphisms enters the algorithm.
+
+\section{Finite checks and timing}
+
+The Python standard-library implementation in \texttt{checks/sampler.py} uses two base-$(n+1)$ digits per length to store the pending counts, with the required vertex total maintained separately. It orders the cores in decreasing order. By default it draws integers from the operating system through \texttt{SystemRandom}. Exact uniformity is a statement about ideal independent bits. An explicit seed instead requests a deterministic pseudorandom test run.
+
+The script \texttt{checks/verify.py} independently enumerates labelled cubic graphs through order eight by finishing one vertex at a time. It checks the fixed-graph count for each permutation type against the exact probability obtained from all outer branches. It relabels by all permutations to check the induced orbit probabilities, including the disconnected class at order eight. The full check expands every sampler decision with rational probabilities through order eight and compares the resulting representative pairs individually to~\eqref{eq:target}. Empty and impossible orders are tested separately.
+
+For comparison with connected counts $C_i$ use the identity
+$\sum_{n\ge0}U_n x^n=\prod_{i\ge1}(1-x^i)^{-C_i}$, by unique decomposition into a multiset of components. Logarithmic differentiation gives
+\[
+ b_n=nU_n-\sum_{j=1}^{n-1}b_j U_{n-j},\qquad
+ nC_n=b_n-\sum_{j\mid n,\ j<n} jC_j .
+\]
+The unrestricted results agree with \href{https://oeis.org/A005638}{OEIS A005638} through order $40$ and the connected results agree with \cite[Table 11]{Z} through order $82$. For example $U_8=6$, $C_8=5$. The same calculation at order $100$ gives
+\begin{align*}
+ C_{100}={}&\mathtt{83693975387105177371846777672754495}\\[-2pt]
+            &\mathtt{65640351397452382899084653555691759}.
+\end{align*}
+
+In one fresh process on Linux with CPython 3.14.10 and an AMD Ryzen 9 9955HX3D, preparation through order $100$ including inverse transformation took $22.045$ seconds of wall time. A batch of $10\,000$ samples at that order, seed $20261228$, took $3.974$ seconds including checking simplicity, degree and invariance under the auxiliary permutation on every draw. Peak resident memory for the process was $370\,644$ KiB. Times exclude interpreter startup and printing graphs. These figures describe the specified workload and machine. They give no asymptotic linear-time claim.
+
+The Lean comparison covers the numbered identities, including orbit uniformity for uniform fixed pairs. Sufficiency of the pending counts, graph reconstruction, running time and the numerical computations are manuscript and implementation results.
+
+\begin{thebibliography}{9}
+\bibitem{X} Y. Cheng and Z. Xu, \emph{Exact counting of unlabeled quartic graphs by permutation-cycle aggregation}, \arxiv{2609.31407}.
+\bibitem{G} L. A. Goldberg and M. Jerrum, \emph{Randomly sampling molecules}, SIAM J. Comput. \textbf{29} (1999), 834--853. \doi{10.1137/S0097539797318864}.
+\bibitem{W} N. C. Wormald, \emph{Generating random unlabelled graphs}, SIAM J. Comput. \textbf{16} (1987), 717--727. \doi{10.1137/0216048}.
+\bibitem{WS} N. C. Wormald, \emph{Models of random regular graphs}, Surveys in Combinatorics, 1999, Cambridge University Press, pp.~239--298. \doi{10.1017/CBO9780511721335.010}.
+\bibitem{Z} J. Zhu, \emph{Quasipolynomial-time counting of connected unlabeled graphs: Joint-degree matrices and beyond}, \arxiv{2612.23890}.
+\end{thebibliography}
+\end{document}
