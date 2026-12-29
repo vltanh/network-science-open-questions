@@ -72,4 +72,29 @@ theorem totalVariation (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     Tendsto (fun k => successMass (n k) (d k)) atTop (𝓝 1) ∧
       Tendsto (fun k => variation (n k) (d k)) atTop (𝓝 0) := by sorry
 
+/-- Reference-scale smooth mass of a regular target. -/
+def smoothMass {n : ℕ} (G : Finset (Fin n × Fin n)) (d k : ℕ) : ℝ :=
+  regularScale n d G.card * orderMean (fun π : Fin G.card ≃ ↥G =>
+    Real.exp (orderGain G.card k (ranks G.card) (siteDeficit G) π))
+
+def gridLoss (n d m : ℕ) : ℝ :=
+  let ρ := (d:ℝ)/(n-1:ℝ)
+  200*ρ*(1+harmonicTail m 0)+10*d*ρ^2
+
+theorem graphSmooth {n d k r h : ℕ} {G : Finset (Fin n × Fin n)}
+    {c u E : ℝ} (hd : 2 ≤ d) (hs : 2*d ≤ n)
+    (hg : simple G) (hr : regular G d)
+    (hx : smoothRegime G.card (d-1) (2*d*(d+1)) k r h c u E) :
+    let S := smoothMass G d k
+    let δ := gridLoss n d G.card
+    S ≤ regularCount n d G.card * finish G G ∧
+      -(d:ℝ)^2/(12*n)-δ-4*k ≤ Real.log S ∧
+      Real.log S ≤ -(d:ℝ)^2/(12*n)+δ+
+        smoothCorrection G.card (d-1) (2*d*(d+1)) k r h ((d:ℝ)/(n-1:ℝ)) c u E := by sorry
+
+theorem graphSmoothFloor {n d : ℕ} {G : Finset (Fin n × Fin n)}
+    (hd : 2 ≤ d) (hs : 2*d ≤ n) (hg : simple G) (hr : regular G d)
+    (hx : 200*((d:ℝ)-1)^2 * harmonicTail G.card 0 ≤ G.card) :
+    -bulkError n d G.card ≤ Real.log (smoothMass G d 0) := by sorry
+
 end RegularOrders
