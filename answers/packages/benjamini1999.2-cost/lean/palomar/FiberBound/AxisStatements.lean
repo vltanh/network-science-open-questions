@@ -69,7 +69,7 @@ theorem trackLower (n : ℕ) (hn : 0 < n) :
 
 theorem rankTwoExact :
     let A : Finset ℕ := {0,1,3}
-    cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧
+    cayley (adjacent A) frame (jumps A) ∧ (jumps A).card = 18 ∧ ¬ tiles A ∧
     IsGLB (boundaryRatios frame (jumps A)) 12 ∧ IsLUB (finiteScores (adjacent A)) 6 ∧
     IsLUB (Virtual.periodic (adjacent A) frame) (104/19) ∧
     IsLUB (bondScores (adjacent A) frame (jumps A)) (104/19) ∧
