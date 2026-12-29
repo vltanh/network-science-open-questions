@@ -1,0 +1,315 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\comp}[1]{\overline{#1}}
+\newcommand{\opt}{d'}
+\title[Disjoint directed density]{The complexity of directed density\\ with disjoint vertex sets}
+\subjclass[2020]{Primary 05C85, Secondary 05C35, 68Q17}
+\keywords{Directed density, disjoint sets, maximum cut, bisection}
+\date{}
+\begin{document}
+\begin{abstract}
+The maximum number of arcs from one vertex set to another, divided
+by the geometric mean of their sizes, is computable in polynomial
+time. Charikar asked what happens if the sets must be disjoint.
+The rational threshold problem is NP-complete even on regular
+graphs with both directions of every edge present. In the reduction,
+every optimal pair is a balanced partition into whole blocks, and
+the missing arcs encode a minimum bisection. Uniform duplication of loopless graphs
+multiplies the disjoint optimum exactly by the number of copies.
+Consequently additive error $O(N^{1-\varepsilon})$ on $N$ vertices
+is NP-hard for every fixed $\varepsilon>0$.
+\end{abstract}
+\maketitle
+
+\section{Disjoint density}
+
+For a finite directed graph $G$ with no parallel arcs let $e_G(S,T)$
+count the arcs from $S$ to $T$. Put
+\[
+ d_G(S,T)=\frac{e_G(S,T)}{\sqrt{\abs S\abs T}},\qquad
+ \opt(G)=\max_{S\cap T=\varnothing}d_G(S,T).
+\]
+Both sets must be nonempty. Write zero for the score of an empty
+side when convenient, and take the optimum to be zero on graphs of
+order less than two. A loop cannot contribute to a disjoint pair.
+
+Charikar \cite[Definition 2 and Section 6]{C} gives a linear programming
+algorithm for the maximum $d(G)$ allowing overlap and asks for the
+complexity of $\opt(G)$. Khuller and Saha \cite{KS} solve the unrestricted
+problem by flows, using separate copies of the vertex set for the two
+roles. A vertex may be selected in both roles. Ma et al.\
+\cite[Section 10]{Ma} list disjointness among questions for further
+study.
+
+\medskip
+\noindent\textbf{Main result.}
+\emph{Given a graph and a nonnegative rational $b$, deciding whether
+$\opt(G)\ge b$ is NP-complete, even for simple regular undirected
+graphs represented by pairs of opposite arcs.}
+
+\medskip
+The issue in reducing from a cut problem is that a disjoint pair
+need not cover all vertices, and the denominator depends on the
+choice of both sides. We start with equally sized independent blocks
+and put in all arcs between different blocks. A score close enough
+to half the order forces a bisection. To encode an instance in the
+missing arcs without disturbing degrees, we remove edges between
+pairs of blocks and insert edges inside them. A split block still
+has too many missing arcs to be competitive.
+
+\section{The construction}
+
+Let $H$ be a directed graph on $V$ with $n=2a$ vertices, $a\ge1$.
+Write $\comp X=V\setminus X$. For a bisection, so that $\abs X=a$,
+call $e_H(X,\comp X)$ its cost. In a symmetric graph this counts each
+crossing undirected edge once. Put
+\[
+ L=2n(n+1),\qquad M=aL,\qquad
+ D=V\times(V\cup\{*\})\times\{0,1\},\qquad *\notin V.
+\]
+The graph $G$ has vertex set $V\times D$. Its block at $u$ is
+$\{u\}\times D$, of size $L$. Write $[X]=X\times D$.
+
+Start with all arcs between different blocks. For every arc $uv$
+in $H$ and $i\in\{0,1\}$ call $x=(u,v,*,i)$ active. From $x$ omit
+the arc to $(v,u,*,i)$ and insert one to $(u,v,*,1-i)$, its mate.
+For a loop the omitted arc was absent to begin with. Every vertex
+has at most one out-neighbor and at most one in-neighbor in its own
+block. The undirected case has a useful extra property.
+
+\begin{lemma}\label{lem:regular}
+If $H$ is loopless and symmetric then $G$ is loopless, symmetric
+and regular of degree $(n-1)L$.
+\end{lemma}
+\begin{proof}
+For every edge $uv$ of the undirected graph, the two active vertices
+at $u$ indexed by $v$ and the two at $v$ indexed by $u$ lose the
+matching between like signs. Each pair in the same block gains its
+internal edge instead. The affected vertices are disjoint for
+different edges of $H$, so every degree is preserved.
+\end{proof}
+
+\section{Near the upper bound}
+
+A disjoint pair with side sizes $s,t$ has $s+t\le2M$ and at most
+$st$ arcs. Write $q$ for the number of missing ordered pairs from
+the first side to the second.
+
+\begin{lemma}\label{lem:deficit}
+Let $s,t$ be positive integers, $e+q=st$ with $e,q$ nonnegative
+integers, and $s+t\le2M$. For nonnegative integers $M,B$ suppose
+\[
+ 4B<M,\qquad M^2\le2B+M\frac{e}{\sqrt{st}}.
+\]
+Then $s+t=2M$, $q\le2B$ and $M^2\le st+4B$.
+\end{lemma}
+\begin{proof}
+Set $z=\sqrt{st}$ and $d=e/z$. Since $d\le z\le(s+t)/2\le M$,
+\[
+ 2B\ge M(M-d)=M(M-z)+M q/z\ge M(M-z)+q.
+\]
+Omitting a vertex would give $M-z\ge1/2$, a contradiction.
+Moreover $M^2-st=(M+z)(M-z)\le4B$.
+\end{proof}
+
+\begin{lemma}\label{lem:blocks}
+If $S,T$ partition $G$ and $2q+2<L$, then $S=[X]$ and
+$T=[\comp X]$ for some $X\subseteq V$.
+\end{lemma}
+\begin{proof}
+In a split block choose $x\in S$ and $y\in T$. The arcs from $x$
+miss all but at most one of the block's vertices in $T$, so there are
+at most $q+1$ such vertices. At most $q+1$ are in $S$, by counting
+arcs into $y$. This contradicts the block size.
+\end{proof}
+
+\begin{lemma}\label{lem:cost}
+For $S=[X]$, $T=[\comp X]$ one has $q=2e_H(X,\comp X)$.
+\end{lemma}
+\begin{proof}
+Every potential arc goes between different blocks. Each missing arc
+uniquely specifies an arc $uv$ from $X$ to $\comp X$ and a sign $i$
+through its tail $(u,v,*,i)$. Each such choice gives a missing arc
+to $(v,u,*,i)$.
+\end{proof}
+
+\begin{theorem}\label{thm:reduction}
+For any integral budget $0\le B\le a^2$,
+\[
+ \opt(G)\ge M-\frac{2B}{M}
+ \quad\Longleftrightarrow\quad
+ H\text{ has a bisection of cost at most } B.
+\]
+\end{theorem}
+\begin{proof}
+The choice of $L$ ensures $4B+2<L\le M$. Suppose a disjoint pair
+meets the threshold. By Lemma~\ref{lem:deficit} the pair is a
+partition, $q\le2B$, and $M^2-st\le4B$. As $2q+2<L$,
+Lemma~\ref{lem:blocks} gives $S=[X]$ and $T=[\comp X]$. If $\abs X\ne a$
+then $\abs{s-M}\ge L$, whereas
+\[
+ (s-M)^2=M^2-st\le4B<L^2.
+\]
+Thus $\abs X=a$. Lemma~\ref{lem:cost} gives the desired cost bound.
+Conversely a bisection of cost $c\le B$ yields a disjoint pair with
+$s=t=M$ and $e=M^2-2c$, as required.
+\end{proof}
+
+In particular, let $c_*$ be the minimum bisection cost. Since the
+cost of any bisection is at most $a^2$, the proof at $B=c_*$
+identifies every maximizer. The maximizing pairs are exactly the
+ordered sides of minimum bisections expanded into whole blocks, and
+\[
+ \opt(G)= M-2c_*/M.
+\]
+For $a=1$ one has $L=M=12$. On symmetric input the single possible
+edge changes the optimum from $12$ to $12-1/6$.
+
+\section{Computational complexity}
+
+For membership in NP, a pair of nonempty disjoint sets is a witness.
+For a threshold $p/q_0$ with $p\ge0$ and $q_0>0$, check
+$q_0^2 e_G(S,T)^2\ge p^2\abs S\abs T$ using integer arithmetic.
+Graphs of order less than two can be decided directly. Even the exact
+squared optimum on $N$ vertices belongs to a polynomial list, given
+by $e^2/(st)$ for $1\le s,t\le N$, $0\le e\le N^2$. Binary search on
+this list uses $O(\log N)$ calls to an NP oracle for squared
+thresholds, whose verification uses the same calculation.
+
+For hardness start with Simple Max Cut, NP-complete by Garey,
+Johnson and Stockmeyer \cite[Theorem 1.2]{GJS}. Let $F$ have $a\ge1$
+vertices and target $k$ between zero and its number of edges.
+Trivial targets outside this range can be decided directly.
+Add $a$ isolated vertices. Every cut of $F$ extends to a bisection
+by distributing the isolates, and every bisection restricts to a
+cut of the same size. Take the simple complement of the padded graph
+and represent it symmetrically as $H$. Across any bisection there
+are $a^2$ possible edges. Hence $F$ has a cut of size at least $k$
+if and only if $H$ has a bisection of cost at most $B=a^2-k$.
+
+By Theorem~\ref{thm:reduction} this gives the required rational
+threshold instance. The graph has $2M=O(a^3)$ vertices and its
+adjacency matrix can be written in polynomial time. Its degrees are
+as in Lemma~\ref{lem:regular}. This proves the main result. Even
+computing the optimum value alone determines the maximum cut size
+via $a^2-c_*$. An algorithm returning an optimal pair would give
+the same information.
+
+\section{Uniform duplication}
+
+For a graph $H$ on an arbitrary finite set $V$ and a finite set $C$
+of size $r\ge1$, form $H^{(r)}$ on $V\times C$ by replacing an arc
+$uv$ by all arcs from copies of $u$ to copies of $v$. For
+$f\colon V\to C$ put $S_f=\{u:(u,f(u))\in S\}$ and define $T_f$
+in the same way. Write $K=r^{\abs V}$.
+
+\begin{lemma}\label{lem:sample}
+If $H$ is loopless, then for $S,T\subseteq V\times C$
+\[
+ r\sum_f\abs{S_f}=K\abs S,\qquad
+ r^2\sum_f e_H(S_f,T_f)=K e_{H^{(r)}}(S,T).
+\]
+\end{lemma}
+\begin{proof}
+A uniform function selects a given copy with probability $1/r$.
+An arc uses distinct base vertices, so its specified pair of copies
+is selected with probability $1/r^2$. Sum these probabilities.
+\end{proof}
+
+\begin{theorem}\label{thm:scaling}
+For loopless $H$ and $d\ge0$, one has $\opt(H^{(r)})\le rd$
+if and only if $\opt(H)\le d$. In particular,
+$\opt(H^{(r)})=r\opt(H)$.
+\end{theorem}
+\begin{proof}
+Lifting disjoint sets to all their copies multiplies their sizes
+by $r$ and the arc count by $r^2$. This proves the forward implication.
+Conversely let $\opt(H)\le d$. A disjoint pair $S,T$ projects to
+disjoint sets $S_f,T_f$ for every $f$. By Lemma~\ref{lem:sample}
+and Cauchy's inequality,
+\[
+ \frac{K}{r^2}e_{H^{(r)}}(S,T)
+ \le d\sum_f\sqrt{\abs{S_f}\abs{T_f}}
+ \le d\sqrt{\sum_f\abs{S_f}\sum_f\abs{T_f}}
+ =\frac{Kd}{r}\sqrt{\abs S\abs T}.
+\]
+An empty projected side contributes zero.
+\end{proof}
+
+The loopless hypothesis matters. Duplicating a loop creates arcs
+between distinct copies of the same vertex. For the single loop on
+one vertex, duplication with $r=2$ changes the optimum from zero
+to one. The use of the same function for both roles is equally
+important, since two independent choices at a vertex might place it
+on both projected sides.
+
+\medskip
+\noindent\textbf{Additive approximation.}
+Fix $\varepsilon>0$. Duplicate the reduction graph uniformly
+$r=a^p$ times, with a fixed positive integer $p$ satisfying
+$(p+3)\varepsilon>6$. Regularity and symmetry persist. On the
+resulting $N=2Mr=\Theta(a^{p+3})$ vertices, distinct possible
+minimum costs give optimum values separated by at least
+\[
+ \frac{2r}{M}=\Theta(a^{p-3}),\qquad
+ \frac{2r/M}{N^{1-\varepsilon}}
+ =\Theta(a^{(p+3)\varepsilon-6}).
+\]
+Thus the separation exceeds twice any prescribed error bound
+$C_0N^{1-\varepsilon}$ for all sufficiently large $a$. A polynomial
+algorithm giving a value within that two-sided error would recover
+$c_*$ by rounding, with the bounded exceptional sizes handled by
+exhaustive search. A feasible pair of that quality would suffice
+as well, by comparing squared scores to squared midpoints.
+Unless $\mathrm{P}=\mathrm{NP}$ such algorithms cannot exist.
+A fully polynomial time approximation scheme is ruled out too,
+since relative loss $1/N$ gives absolute loss at most $1/2$.
+
+\medskip
+\noindent\textbf{Allowing overlap.}
+Charikar observes that an approximation for the unrestricted problem
+transfers within a constant factor. Here the loss can be taken to be
+two on loopless graphs. Indeed, given $S,T$ with $e=e_G(S,T)>0$,
+$s=\abs S$, $t=\abs T$, color each vertex independently red or blue
+with equal probabilities. Retain the red vertices of $S$ in $X$
+and the blue vertices of $T$ in $Y$. The expectation of
+\[
+ U=e_G(X,Y)-\frac e4\left(\frac{\abs X}{s}+
+                                      \frac{\abs Y}{t}\right)
+\]
+is zero. At each step choose a color maximizing the conditional
+expectation of $U$, breaking ties by maximizing that of
+$\abs X+\abs Y$. These quantities can be computed by summing over
+arcs and vertices in polynomial time. The pair of expectations
+never decreases lexicographically. At the end $U\ge0$ and if $U=0$
+then $\abs X+\abs Y\ge(s+t)/2$. Either way both sides are nonempty.
+By the arithmetic and geometric mean inequality the score is at
+least $d_G(S,T)/2$. Combining this with an unrestricted exact
+algorithm gives a deterministic factor two approximation.
+
+The comparison $\opt(G)\ge d(G)/2$ is asymptotically tight. In a
+complete symmetric loopless graph of even order $N$, using the whole
+vertex set twice gives $d(G)\ge N-1$, and $\opt(G)=N/2$. This
+comparison concerns the two optimum values. It gives no matching
+hardness of approximation by a constant factor.
+
+\begin{thebibliography}{99}
+\bibitem{C} M. Charikar,
+\href{https://doi.org/10.1007/3-540-44436-X_10}{Greedy approximation algorithms for finding dense components in a graph},
+APPROX 2000, Lecture Notes in Comput. Sci. \textbf{1913}, Springer, 2000, 84--95.
+\bibitem{GJS} M. R. Garey, D. S. Johnson and L. Stockmeyer,
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{Some simplified NP-complete graph problems},
+Theoret. Comput. Sci. \textbf{1} (1976), 237--267.
+\bibitem{KS} S. Khuller and B. Saha,
+\href{https://doi.org/10.1007/978-3-642-02927-1_50}{On finding dense subgraphs},
+ICALP 2009, Lecture Notes in Comput. Sci. \textbf{5555}, Springer, 2009, 597--608.
+\bibitem{Ma} C. Ma, Y. Fang, R. Cheng, L. V. S. Lakshmanan, W. Zhang and X. Lin,
+\href{https://doi.org/10.1145/3483940}{On directed densest subgraph discovery},
+ACM Trans. Database Syst. \textbf{46} (2021), no. 4, article 13, 1--45.
+\end{thebibliography}
+\end{document}
