@@ -186,6 +186,28 @@ def tailError (d J : ℕ) (E : EdgeSet k) (j : ℕ) : ℝ :=
 end LateClique
 -- END TERMINAL DEFINITIONS
 
+-- BEGIN STATE DEFINITIONS
+namespace LateClique
+
+variable {k m : ℕ}
+
+/-- A partial target on the first side and an independent active set on the other. -/
+structure LastState (d : ℕ) (E U : EdgeSet k) (R : Finset (Fin m))
+    (G : Graph (Fin k ⊕ Fin m)) : Prop where
+  valid : Valid d univ G
+  inside : ∀ x y : Fin k, x < y → (G (Sum.inl x) (Sum.inl y) ↔ (x,y) ∈ E \ U)
+  separated : ∀ x y, ¬ G (Sum.inl x) (Sum.inr y)
+  deficit : ∀ y, deg G (Sum.inr y) + (if y ∈ R then 1 else 0) = d
+  independent : ∀ x ∈ R, ∀ y ∈ R, ¬ G (Sum.inr x) (Sum.inr y)
+
+/-- Terminal regularity with the exact prescribed graph isolated on the first side. -/
+def realizes (d : ℕ) (E : EdgeSet k) (G : Graph (Fin k ⊕ Fin m)) : Prop :=
+  regular d G ∧ (∀ x y, ¬ G (Sum.inl x) (Sum.inr y)) ∧
+    (∀ x y : Fin k, x < y → (G (Sum.inl x) (Sum.inl y) ↔ (x,y) ∈ E))
+
+end LateClique
+-- END STATE DEFINITIONS
+
 open LateClique
 open scoped Classical
 
@@ -290,5 +312,11 @@ theorem tailLower {k d : ℕ} (hk : 1 ≤ k) (hd : 3 ≤ d) (E : EdgeSet k) (he 
       Filter.atTop (nhds L)) (J : ℕ) :
     scaled E J + rising 0 J k * (∑ p ∈ E, tailProb E (E.erase p) J) /
       (2*(J:ℝ)+k+1) < 2^k * L := by sorry
+
+theorem tailProcess {m k d j : ℕ} (hd : 1 ≤ d)
+    (E U : EdgeSet k) (he : Target d E) (hu : U ⊆ E)
+    (R : Finset (Fin m)) (hr : #R = 2*j) (G : Graph (Fin k ⊕ Fin m))
+    (hg : LastState d E U R G) :
+    run d (indicator (realizes d E)) (#U+j) G = tailProb E U j := by sorry
 
 end LateCliqueChallenge
