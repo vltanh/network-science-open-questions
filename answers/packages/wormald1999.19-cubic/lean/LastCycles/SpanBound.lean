@@ -46,14 +46,14 @@ lemma fixed_peak (hd : 1 ≤ d) (hn : 0 < n)
     (hy : n * poisson d ((y:ℝ)+1) ≤ 40 * (I:ℝ))
     (m M : ℕ) (A : Finset (Bins l y)) (hA : ∀ z ∈ A, peak z = M) :
     ∑ z ∈ A, binCost d m n z ≤ peakCost d m I y M^l * (2*spanConstant l) := by
-  let B := A.image variation
-  have h (z) (hz : z ∈ A) : variation z ∈ B := mem_image_of_mem _ hz
+  let B := A.image binVariation
+  have h (z) (hz : z ∈ A) : binVariation z ∈ B := mem_image_of_mem _ hz
   rw [← sum_fiberwise_of_maps_to h (binCost d m n)]
   have h₁ (g : ℕ) (_ : g ∈ B) :
-      ∑ z ∈ A with variation z = g, binCost d m n z ≤
+      ∑ z ∈ A with binVariation z = g, binCost d m n z ≤
         peakCost d m I y M^l * (spanConstant l * (1/2)^g) := by
-    let F := A.filter fun z => variation z = g
-    have hh (z) (hz : z ∈ F) : peak z = M ∧ variation z = g :=
+    let F := A.filter fun z => binVariation z = g
+    have hh (z) (hz : z ∈ F) : peak z = M ∧ binVariation z = g :=
       ⟨hA z (mem_filter.mp hz).1,(mem_filter.mp hz).2⟩
     have hm (z) (hz : z ∈ F) :
         binCost d m n z ≤ peakCost d m I y M^l * spanCost l g := by

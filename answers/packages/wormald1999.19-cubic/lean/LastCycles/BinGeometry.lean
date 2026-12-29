@@ -23,7 +23,7 @@ def high (z : Bins l y) (u : Fin l) := max (z u).val (z ((finRotate l).symm u)).
 
 def lengthUp (z : Bins l y) (u : Fin l) := high z u - (z u).val
 
-def variation (z : Bins l y) := ∑ u, lengthUp z u
+def binVariation (z : Bins l y) := ∑ u, lengthUp z u
 
 lemma peak_le (z : Bins l y) : peak z ≤ y := Finset.sup_le fun u _ => Nat.le_of_lt_succ (z u).isLt
 
@@ -50,7 +50,7 @@ lemma drop_exists (z : Bins l y) (u : Fin l) {s : ℕ} (hs : (z u).val ≤ s) (h
   exact (cycle_induction (fun w => s < (z w).val) v hv' h' u).not_ge hs
 
 lemma peak_variation (z : Bins l y) (u : Fin l) :
-    peak z ≤ (z u).val + variation z := by
+    peak z ≤ (z u).val + binVariation z := by
   let sets (w : Fin l) := Ico (z w).val (high z w)
   have h : Ico (z u).val (peak z) ⊆ univ.biUnion sets := by
     intro s hs
@@ -59,10 +59,10 @@ lemma peak_variation (z : Bins l y) (u : Fin l) :
     exact mem_biUnion.mpr ⟨w,mem_univ _,mem_Ico.mpr hw⟩
   have hb := (card_le_card h).trans card_biUnion_le
   simp only [sets,Nat.card_Ico] at hb
-  unfold variation lengthUp
+  unfold binVariation lengthUp
   omega
 
-lemma bin_multiplicity (A : Finset (Bins l y)) (h : ∀ z ∈ A, peak z = M ∧ variation z = g) :
+lemma bin_multiplicity (A : Finset (Bins l y)) (h : ∀ z ∈ A, peak z = M ∧ binVariation z = g) :
     #A ≤ (g+1)^l := by
   let D (z : ↥A) (u : Fin l) : Fin (g+1) :=
     ⟨M - (z.val u).val,by

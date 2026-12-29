@@ -48,7 +48,7 @@ lemma spanCost_nonneg (l g : ℕ) : 0 ≤ spanCost l g := by unfold spanCost; po
 lemma term_bound (hd : 1 ≤ d) (hn : 0 < n)
     (hy : n * poisson d ((y:ℝ)+1) ≤ 40 * (I:ℝ))
     (m : ℕ) (z : Bins l y) (u : Fin l) :
-    term d m n z u ≤ (peakCost d m I y (peak z) * (1+variation z)) *
+    term d m n z u ≤ (peakCost d m I y (peak z) * (1+binVariation z)) *
       exp (-(4/5*(lengthUp z u:ℝ))) := by
   have he := le_high z u
   have ht := ticket_bound hd hn hy m (le_peak z u) (peak_le z)
@@ -63,22 +63,22 @@ lemma term_bound (hd : 1 ≤ d) (hn : 0 < n)
       unitPrice d m * lateFactor I y (peak z) * exp (-(4/5*(lengthUp z u:ℝ))) := by
     rw [term,unitPrice,hdif]
     linarith only [hm,hu]
-  have h₂ : (1+(peak z:ℝ)) ≤ (1+(high z u:ℝ)) * (1+(variation z:ℝ)) := by
-    have ha : (peak z:ℝ) ≤ (high z u:ℝ)+variation z :=
+  have h₂ : (1+(peak z:ℝ)) ≤ (1+(high z u:ℝ)) * (1+(binVariation z:ℝ)) := by
+    have ha : (peak z:ℝ) ≤ (high z u:ℝ)+binVariation z :=
       by exact_mod_cast (peak_variation z u).trans (Nat.add_le_add_right he _)
-    nlinarith [Nat.cast_nonneg (α:=ℝ) (high z u * variation z)]
+    nlinarith [Nat.cast_nonneg (α:=ℝ) (high z u * binVariation z)]
   have h₃ := mul_le_mul_of_nonneg_left h₂ (term_nonneg d m n z u)
-  have h₄ := mul_le_mul_of_nonneg_right h₁ (show 0 ≤ 1+(variation z:ℝ) by positivity)
+  have h₄ := mul_le_mul_of_nonneg_right h₁ (show 0 ≤ 1+(binVariation z:ℝ) by positivity)
   rw [peakCost,div_mul_eq_mul_div,div_mul_eq_mul_div,le_div_iff₀ (by positivity)]
   linarith only [h₃,h₄]
 
 lemma bin_bound (hd : 1 ≤ d) (hn : 0 < n)
     (hy : n * poisson d ((y:ℝ)+1) ≤ 40 * (I:ℝ))
     (m : ℕ) (z : Bins l y) :
-    binCost d m n z ≤ peakCost d m I y (peak z)^l * spanCost l (variation z) := by
+    binCost d m n z ≤ peakCost d m I y (peak z)^l * spanCost l (binVariation z) := by
   have h := product_real univ (term_nonneg d m n z) (term_bound hd hn hy m z)
   rw [prod_mul_distrib,prod_const,card_univ,Fintype.card_fin,mul_pow,← Real.exp_sum,
     sum_neg_distrib,← mul_sum,← Nat.cast_sum] at h
-  simpa only [binCost,spanCost,variation,mul_assoc] using h
+  simpa only [binCost,spanCost,binVariation,mul_assoc] using h
 
 end LastCycles

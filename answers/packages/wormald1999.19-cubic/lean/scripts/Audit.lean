@@ -131,10 +131,13 @@ import all LastCycles.BinCost
 import all LastCycles.BinGeometry
 import all LastCycles.BinSum
 import all LastCycles.BirthRate
+import all LastCycles.Bonferroni
 import all LastCycles.Bulk
 import all LastCycles.Charges
 import all LastCycles.Conditional
+import all LastCycles.ConditionalMass
 import all LastCycles.Contacts
+import all LastCycles.CountDefs
 import all LastCycles.Defs
 import all LastCycles.Draw
 import all LastCycles.Dynamics
@@ -144,6 +147,7 @@ import all LastCycles.EdgeStep
 import all LastCycles.EmbeddingLaw
 import all LastCycles.Energy
 import all LastCycles.Envelope
+import all LastCycles.Falling
 import all LastCycles.Fund
 import all LastCycles.Hits
 import all LastCycles.Intensities
@@ -154,13 +158,16 @@ import all LastCycles.LimitDefs
 import all LastCycles.LinearFlow
 import all LastCycles.Lists
 import all LastCycles.LossRate
+import all LastCycles.MassMoment
 import all LastCycles.MixedLimit
 import all LastCycles.ODE
+import all LastCycles.Orbit
 import all LastCycles.Overlap
 import all LastCycles.PackingCount
 import all LastCycles.Packs
 import all LastCycles.PatSum
 import all LastCycles.PatternLimit
+import all LastCycles.PointMass
 import all LastCycles.PoissonMoments
 import all LastCycles.PoissonPrice
 import all LastCycles.PopulationDrift
@@ -175,6 +182,7 @@ import all LastCycles.Records
 import all LastCycles.Roots
 import all LastCycles.Rotation
 import all LastCycles.RunPrefix
+import all LastCycles.Sieve
 import all LastCycles.Slices
 import all LastCycles.SmoothWeight
 import all LastCycles.SpanBound
@@ -188,6 +196,7 @@ import all LastCycles.Transport
 import all LastCycles.TupleCount
 import all LastCycles.Uniform
 import all LastCycles.UniqueFlow
+import all LastCycles.Variation
 import all LastCycles.VertexCost
 import all LastCycles.VertexStep
 import all LastCycles.Violation
@@ -235,7 +244,8 @@ meta def paperResults : List (String × Name) :=
    ("Corollary 4", ``LastCycles.conditionedMoments),
    ("Proposition 5", ``LastCycles.flowExists),
    ("Theorem 6", ``LastCycles.patternLimit),
-   ("Theorem 7", ``LastCycles.poissonMoments)]
+   ("Theorem 7", ``LastCycles.poissonMoments),
+   ("Theorem 8", ``LastCycles.poissonLaw)]
 
 meta def solutionResults : List Name :=
   [``LateCliqueChallenge.eligible,
@@ -279,7 +289,8 @@ meta def solutionResults : List Name :=
    ``LastCyclesChallenge.conditionedMoments,
    ``LastCyclesChallenge.flowExists,
    ``LastCyclesChallenge.patternLimit,
-   ``LastCyclesChallenge.poissonMoments]
+   ``LastCyclesChallenge.poissonMoments,
+   ``LastCyclesChallenge.poissonLaw]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -5,10 +5,13 @@ public import LastCycles.BinCost
 public import LastCycles.BinGeometry
 public import LastCycles.BinSum
 public import LastCycles.BirthRate
+public import LastCycles.Bonferroni
 public import LastCycles.Bulk
 public import LastCycles.Charges
 public import LastCycles.Conditional
+public import LastCycles.ConditionalMass
 public import LastCycles.Contacts
+public import LastCycles.CountDefs
 public import LastCycles.Defs
 public import LastCycles.Draw
 public import LastCycles.Dynamics
@@ -18,6 +21,7 @@ public import LastCycles.EdgeStep
 public import LastCycles.EmbeddingLaw
 public import LastCycles.Energy
 public import LastCycles.Envelope
+public import LastCycles.Falling
 public import LastCycles.Fund
 public import LastCycles.Hits
 public import LastCycles.Intensities
@@ -28,13 +32,16 @@ public import LastCycles.LimitDefs
 public import LastCycles.LinearFlow
 public import LastCycles.Lists
 public import LastCycles.LossRate
+public import LastCycles.MassMoment
 public import LastCycles.MixedLimit
 public import LastCycles.ODE
+public import LastCycles.Orbit
 public import LastCycles.Overlap
 public import LastCycles.PackingCount
 public import LastCycles.Packs
 public import LastCycles.PatSum
 public import LastCycles.PatternLimit
+public import LastCycles.PointMass
 public import LastCycles.PoissonMoments
 public import LastCycles.PoissonPrice
 public import LastCycles.PopulationDrift
@@ -49,6 +56,7 @@ public import LastCycles.Records
 public import LastCycles.Roots
 public import LastCycles.Rotation
 public import LastCycles.RunPrefix
+public import LastCycles.Sieve
 public import LastCycles.Slices
 public import LastCycles.SmoothWeight
 public import LastCycles.SpanBound
@@ -62,6 +70,7 @@ public import LastCycles.Transport
 public import LastCycles.TupleCount
 public import LastCycles.Uniform
 public import LastCycles.UniqueFlow
+public import LastCycles.Variation
 public import LastCycles.VertexCost
 public import LastCycles.VertexStep
 public import LastCycles.Violation
@@ -116,5 +125,15 @@ theorem poissonMoments (d : ℕ) (hd : 2 ≤ d) :
         Filter.Tendsto (fun n => mixed d n L) Filter.atTop (nhds (L.map μ).prod) ∧
         Filter.Tendsto (fun n => mixedRegular d n L) (evenOrders d) (nhds (L.map μ).prod)) := by
   exact LastCycles.poissonMoments d hd
+
+theorem poissonLaw (d : ℕ) (hd : 2 ≤ d) :
+    ∃ μ : ℕ → ℝ,
+      (∀ l : ℕ, 3 ≤ l → 0 < μ l ∧ ∀ R : Profile (Fin l), flow d R →
+        Filter.Tendsto (cycleRate l R) Filter.atTop (nhds (μ l))) ∧
+      ∀ (r : ℕ) (a : Fin r ↪ ℕ), (∀ i, 3 ≤ a i) → ∀ s : ℕ, ∀ ε : ℝ, 0 < ε →
+        (∀ᶠ n in Filter.atTop, ∀ T, variation s T (countMass d n a) (independent μ a) ≤ ε) ∧
+        (∀ᶠ n in evenOrders d, ∀ T,
+          variation s T (countMassRegular d n a) (independent μ a) ≤ ε) := by
+  exact LastCycles.poissonLaw d hd
 
 end LastCyclesChallenge
