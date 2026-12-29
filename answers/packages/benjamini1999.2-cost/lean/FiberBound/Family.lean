@@ -23,6 +23,7 @@ theorem flagFamily (M Q : Type) [Group M] [Fintype M] [Fintype Q] (J : Finset Q)
     (hM : Fintype.card M = m) (hQ : Fintype.card Q = q) (hJ : J.card = r) :
     ∃ (G : Type) (_ : Group G) (e : G ≃ Flag M Q) (S : Finset G) (a b d : ℝ),
       cayley (joined J) e S ∧ d = S.card ∧ 0 < d ∧
+      d = r * (m-1:ℝ) * (Fintype.card (Equiv.Perm Q) * (r:ℝ) / q) ∧
       IsLUB (finiteScores (joined (M := M) J)) a ∧ IsLUB (lawScores (joined J) e) b ∧
       d / r ≤ a ∧ a ≤ d * ((m+1:ℝ) / (r*(m-1:ℝ))) ∧
       d / (2*r-1:ℝ) ≤ b ∧
@@ -48,7 +49,8 @@ theorem flagFamily (M Q : Type) [Group M] [Fintype M] [Fintype Q] (J : Finset Q)
     rw [hM] at h
     refine le_trans (le_of_eq ?_) h
     rw [hd]; field_simp
-  refine ⟨_,_,_,S,a,b,S.card,he,rfl,hd0,ha,hb,ha0,?_,from_star r a b _ hr' hd0 ha0 had hl,?_⟩
+  refine ⟨_,_,_,S,a,b,S.card,he,rfl,hd0,?_,ha,hb,ha0,?_,from_star r a b _ hr' hd0 ha0 had hl,?_⟩
+  · simpa only [Incidence.width,hJ,hQ] using hd
   · refine (ha.2 (Incidence.finite_bound J)).trans_eq ?_
     rw [hM,hd]
     field_simp
@@ -71,7 +73,7 @@ lemma approx_family (r : ℕ) (hr : 2 ≤ r) (δ : ℝ) (hδ : 0 < δ) :
   let J := (univ : Finset (Fin r)).map (Fin.castLEEmb hrq)
   have hM : Fintype.card M = q := by simp [M,ZMod.card]
   have hJ : J.card = r := by simp [J]
-  obtain ⟨G,g,e,S,a,b,d,he,rfl,hd,ha,hb,ha0,ha1,_,hb1⟩ :=
+  obtain ⟨G,g,e,S,a,b,d,he,rfl,hd,_,ha,hb,ha0,ha1,_,hb1⟩ :=
     flagFamily M (Fin q) J q q r (by omega) hr hM (Fintype.card_fin _) hJ
   have hq' : 4 ≤ (q:ℝ) := by exact_mod_cast hq
   have hq1 : 0 < (q-1:ℝ) := by linarith
