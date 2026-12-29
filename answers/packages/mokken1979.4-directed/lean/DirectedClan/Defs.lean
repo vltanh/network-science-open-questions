@@ -25,6 +25,12 @@ def Ambient (G : V → V → Prop) (S : Set V) (n : ℕ) :=
 def Inside (G : V → V → Prop) (S : Set V) (m : ℕ) :=
   ∀ x ∈ S, ∀ y ∈ S, Near G S x y m
 
+def Clique (G : V → V → Prop) (S : Set V) (n : ℕ) :=
+  Ambient G S n ∧ ∀ U, S ⊆ U → Ambient G U n → U ⊆ S
+
+def Club (G : V → V → Prop) (S : Set V) (n : ℕ) :=
+  Inside G S n ∧ ∀ U, S ⊆ U → Inside G U n → U ⊆ S
+
 def Clan (G : V → V → Prop) (S : Set V) (m n : ℕ) :=
   0 < n ∧ n ≤ m ∧ S.Nonempty ∧ Ambient G S n ∧ Inside G S m ∧
     (∀ U, S ⊆ U → Ambient G U n → U ⊆ S) ∧

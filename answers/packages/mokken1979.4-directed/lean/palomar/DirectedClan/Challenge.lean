@@ -25,6 +25,12 @@ def Ambient (G : V → V → Prop) (S : Set V) (n : ℕ) :=
 def Inside (G : V → V → Prop) (S : Set V) (m : ℕ) :=
   ∀ x ∈ S, ∀ y ∈ S, Near G S x y m
 
+def Clique (G : V → V → Prop) (S : Set V) (n : ℕ) :=
+  Ambient G S n ∧ ∀ U, S ⊆ U → Ambient G U n → U ⊆ S
+
+def Club (G : V → V → Prop) (S : Set V) (n : ℕ) :=
+  Inside G S n ∧ ∀ U, S ⊆ U → Inside G U n → U ⊆ S
+
 def Clan (G : V → V → Prop) (S : Set V) (m n : ℕ) :=
   0 < n ∧ n ≤ m ∧ S.Nonempty ∧ Ambient G S n ∧ Inside G S m ∧
     (∀ U, S ⊆ U → Ambient G U n → U ⊆ S) ∧
@@ -80,6 +86,15 @@ open DirectedClan
 open scoped Classical
 
 namespace DirectedClanChallenge
+
+theorem ordinary {V : Type} {G : V → V → Prop} {S : Set V} {n : ℕ}
+    (hn : 0 < n) (hs : S.Nonempty) :
+    (Clan G S n n ↔ Clique G S n ∧ Inside G S n) ∧
+    (Clan G S n n ↔ Clique G S n ∧ Club G S n) := by sorry
+
+theorem minimum {V : Type} {G : V → V → Prop} {S : Set V} {m n a D : ℕ}
+    (h : Profile G S m n a D) :
+    ∃ f : Core D → V, Function.Injective f ∧ ∀ i, f i ∈ S := by sorry
 
 theorem ceiling {V : Type} {G : V → V → Prop} {S : Set V} {m n a D : ℕ}
     (h : Profile G S m n a D) : Admissible m n a D := by sorry
