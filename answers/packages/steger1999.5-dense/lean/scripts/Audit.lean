@@ -13,6 +13,7 @@ import all EdgeOrders.CliqueGain
 import all EdgeOrders.CliqueProfiles
 import all EdgeOrders.CliqueSums
 import all EdgeOrders.Comparison
+import all EdgeOrders.ConstantCost
 import all EdgeOrders.Contact
 import all EdgeOrders.Defect
 import all EdgeOrders.Deficit
@@ -28,6 +29,7 @@ import all EdgeOrders.GridGain
 import all EdgeOrders.GridRatio
 import all EdgeOrders.GridScale
 import all EdgeOrders.GridStep
+import all EdgeOrders.Growing
 import all EdgeOrders.Growth
 import all EdgeOrders.InnerContact
 import all EdgeOrders.LastRank
@@ -128,7 +130,9 @@ meta def paperResults : List (String × Name) :=
    ("§9, growing residual degrees", ``EdgeOrders.coarseGain),
    ("§9, degree-profile sum", ``EdgeOrders.maximalProfiles),
    ("§9, regular residual graphs", ``EdgeOrders.constantProfile),
-   ("§9, logarithmic threshold window", ``EdgeOrders.rootProfiles)]
+   ("§9, logarithmic threshold window", ``EdgeOrders.rootProfiles),
+   ("§9, extreme likelihood at growing degrees", ``EdgeOrders.growingProfiles),
+   ("§9, exponential failure of pointwise uniformity", ``EdgeOrders.denseProfiles)]
 
 meta def solutionResults : List Name :=
   [``EdgeOrdersChallenge.tangent,
@@ -198,7 +202,9 @@ meta def solutionResults : List Name :=
    ``EdgeOrdersChallenge.coarseGain,
    ``EdgeOrdersChallenge.maximalProfiles,
    ``EdgeOrdersChallenge.constantProfile,
-   ``EdgeOrdersChallenge.rootProfiles]
+   ``EdgeOrdersChallenge.rootProfiles,
+   ``EdgeOrdersChallenge.growingProfiles,
+   ``EdgeOrdersChallenge.denseProfiles]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
