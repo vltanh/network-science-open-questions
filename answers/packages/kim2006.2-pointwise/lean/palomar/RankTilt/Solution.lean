@@ -17,6 +17,7 @@ public import RankTilt.FixedSize
 public import RankTilt.RawMoment
 public import RankTilt.Weighted
 public import RankTilt.MomentTime
+public import RankTilt.SmoothLaw
 
 public section
 open Finset
@@ -442,5 +443,14 @@ theorem oneMoment {V : Type} [Fintype V] {m ℓ D h t : ℕ} [Nonempty (Fin m �
       Real.exp (x*|pairComponent H t π| + y*|gated L R t π|) else 0) ≤
         4*((m:ℝ)+1)*Real.exp E := by
   exact RankTilt.oneMoment hm ht hH hJ hu hr F
+
+theorem smoothUpper {V : Type} [Fintype V] {m ℓ D k r h : ℕ} [Nonempty (Fin m ≃ V)]
+    {H J L R : V → Finset V} {Δ : Finset V → ℝ} {charge : Finset V → V → ℝ}
+    {z : ℕ → ℝ} {ρ c u E : ℝ} (hd : smoothData m ℓ D ρ H J L R Δ charge z)
+    (hs : smoothRegime m ℓ D k r h c u E) :
+    Real.log ((∑ π : Fin m ≃ V, Real.exp (orderGain m k (block m) Δ π)) /
+        Fintype.card (Fin m ≃ V)) ≤
+      (∑ t ∈ Ioc 0 m, -Real.log (1-z t)) + smoothCorrection m ℓ D k r h ρ c u E := by
+  exact RankTilt.smoothUpper hd hs
 
 end RankTiltChallenge

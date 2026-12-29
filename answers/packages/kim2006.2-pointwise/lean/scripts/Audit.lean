@@ -22,6 +22,8 @@ import all RankTilt.Defs
 import all RankTilt.Displacement
 import all RankTilt.FixedSize
 import all RankTilt.Gain
+import all RankTilt.GainControl
+import all RankTilt.GainSum
 import all RankTilt.Gram
 import all RankTilt.Interactions
 import all RankTilt.Kernel
@@ -48,6 +50,7 @@ import all RankTilt.Sensitivity
 import all RankTilt.Series
 import all RankTilt.SignedDrift
 import all RankTilt.SiteForms
+import all RankTilt.SmoothLaw
 import all RankTilt.Solution
 import all RankTilt.Stationary
 import all RankTilt.Swaps
@@ -122,7 +125,8 @@ meta def paperResults : List (String × Name) :=
    ("Pair tilt, centred exponent", ``RankTilt.rawPairMoment),
    ("Smooth partition, weighted exponential transfer", ``RankTilt.weightedTransfer),
    ("Smooth partition, typical orders", ``RankTilt.controlledMass),
-   ("Smooth partition, fixed time", ``RankTilt.oneMoment)]
+   ("Smooth partition, fixed time", ``RankTilt.oneMoment),
+   ("Smooth partition, log moment", ``RankTilt.smoothUpper)]
 
 meta def solutionResults : List Name :=
   [``RankTiltChallenge.product,
@@ -182,7 +186,8 @@ meta def solutionResults : List Name :=
    ``RankTiltChallenge.rawPairMoment,
    ``RankTiltChallenge.weightedTransfer,
    ``RankTiltChallenge.controlledMass,
-   ``RankTiltChallenge.oneMoment]
+   ``RankTiltChallenge.oneMoment,
+   ``RankTiltChallenge.smoothUpper]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
