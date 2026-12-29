@@ -1,0 +1,367 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem*{main}{Main result}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\one}{\mathbf1}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\title[Path tests for planted coloring]{Path tests for coloring sparse planted tripartite graphs}
+\subjclass[2020]{05C15, 05C80, 05C85}
+\keywords{Planted coloring, nonbacktracking walks, warning propagation, random graphs}
+\begin{document}
+\begin{abstract}
+We give a randomized polynomial-time algorithm that finds a proper three-coloring with high probability in the planted model with $n$ vertices per class and independent cross edges of probability at least $2.91/n$. The algorithm tests paths jointly. A spectral estimate on the exterior of a search forest initializes messages whose errors decay faster than every inverse polynomial. A path count controls the depth needed to complete the partial coloring. The proof applies to independent uniform planted colors as well. The question of all edge probabilities remains open.
+\end{abstract}
+\maketitle
+
+\section{The range}
+Let $\sigma$ assign colors from $\{1,2,3\}$ to $N$ vertices.
+Include each edge between unlike colors independently with probability $p$.
+Write $C_*=Np/3$. The algorithm sees only the graph.
+
+\begin{main}
+Suppose that each color occurs $N/3+O(N^{2/3})$ times. A randomized polynomial-time algorithm finds a proper three-coloring with probability $1-o(1)$ whenever $C_*\ge c=2.91$.
+The same algorithm succeeds for $2C_*\le d_0$ for any fixed
+\[
+ d_0<d_3=\inf_{z>0}\frac{z}{1-(1+z)e^{-z}}.
+\]
+In particular this covers equal classes ($N=3n$) and independent uniform colors, the latter by concentration. All outputs can be checked. Failure is allowed.
+\end{main}
+
+Alon and Kahale \cite[Section 5, remarks 4 and 5]{ak} pose the problem for all $p$ and give an algorithm at sufficiently large $C_*$. Blum and Spencer \cite[Sections 3 and 6]{bs} use independent colors.
+B\"ottcher \cite[Theorem 2]{bo} obtains polynomial expected time at sufficiently large density. The message analysis of Ben-Shimon and Vilenchik \cite[Theorem 1.1]{bv} also requires a sufficiently large constant. The regular planted model in \cite{cmv} has constraints on individual degrees. A weak correlation from the nonbacktracking method \cite{blm} alone leaves the problem of making every edge proper.
+
+Our upper range starts at nominal mean degree $5.82$. The argument gives no guarantee throughout the intervening region, in particular at degree $4$. The constants in the running time are large. The point of the path tests is to leave a graph of logarithmic search depth even when a positive fraction of vertices have no certified color. The algorithm need not recover $\sigma$ on these vertices.
+
+For the lower range, repeatedly delete vertices of degree at most two and try coloring in reverse. To see why this suffices, expose a neighborhood of any fixed radius. Up to probability $o(1)$ it is a tree coupled to Poisson offspring of mean $2C_*$ with uniform alternative colors. This follows by binomial to Poisson approximation at each exposure, first stopping at a large fixed population. The probability of sending a supporting message toward the parent, requiring at least two supporting children, is bounded at depth $t$ in the tree by $x_t$ with
+\[
+ x_0=1,\qquad x_{t+1}=1-(1+d_0 x_t)e^{-d_0 x_t}.
+\]
+The recursion decreases to zero by the definition of $d_3$. A surviving vertex of a minimum degree three subgraph satisfies these tests at every depth. Thus the expected fraction in the maximal such subgraph tends to zero. For $s\le\eta N$ the probability of any such set of size $s$ is bounded by
+\[
+ {N\choose s}{\binom{s}{2}\choose \lceil3s/2\rceil}
+ (3d_0/(2N))^{\lceil3s/2\rceil}
+ \le (K\sqrt{s/N})^s
+\]
+for a fixed $K$ and sufficiently small $\eta$. The sum tends to zero by geometric domination. Markov's inequality excludes larger sets.
+
+\section{The upper range algorithm}
+Put $D=50\lceil\log_2 N\rceil$. First treat a host graph $G$ of parameter $C=\min(C_*,D)$ and a common training graph $G_0$ thinned from it with retention $c/C$. For $C_*>D$ the host itself is obtained by thinning with retention $D/C_*$. The host then needs to yield the planted colors at \emph{every} vertex, since extra edges will be restored.
+
+\begin{lemma}\label{lem:thin}
+For $p,u>0$ one has $p(u/p)(q/u)=q$.
+\end{lemma}
+\begin{proof}
+Cancel the nonzero factors.
+\end{proof}
+
+Thus independent thinning per edge gives the training parameter $c$, with independence across pairs. For $c\le C<D$ put $T=2+\lceil C\rceil$ and let $k$ be the least positive integer with $T^k\ge N^{100000}$. For $C=D$ put $k=1$. A path always has distinct vertices and its size counts vertices.
+
+\begin{enumerate}
+\item Generate a polynomial list of global spectral references from $G_0$. Each prescribes how to orient color estimates on induced subgraphs.
+\item For each reference enumerate all ordered paths of size $k$ in $G$. For each path start a simultaneous breadth-first forest at its vertices. Use $G$ to find the children of roots, then use $G_0$. Always skip vertices already discovered, including all roots. Process vertices and break ties in a fixed order. Stop just before the last layer of edges, as specified below.
+\item On the training graph induced by the undiscovered vertices compute a predictor using the reference. Use fresh independent random bits per link from the frontier to this exterior in $G_0$ to sample reports from the predicted distributions. A vertex may supply reports to several frontier vertices.
+\item Propagate reports up the forest. Fix each root receiving a color to that color, accumulating these assignments across paths for this reference. Call these vertices anchors. Reject a reference with inconsistent anchors. Complete the rest by depth-first search and dynamic programming. For $C=D$ require every vertex to be anchored.
+\end{enumerate}
+Return any result passing an edge check on the input. The analysis proves that one reference works simultaneously for all paths. No test for statistical accuracy is needed.
+
+\section{Exterior estimates from a common reference}
+Let $d=2c$ and $\ell=\lfloor (\log_d N)/50\rfloor$. Work on all ordered pairs of distinct vertices. The matrix $B$ has
+$B_{(u,v),(v,w)}=1$ when both are oriented edges of $G_0$ and $w\ne u$, with all other entries zero. Write $\rev$ for edge reversal. For a function $g$ on the colors write $\chi_g(u,v)=g(\sigma_v)$ on edges and zero elsewhere.
+Let
+\[
+ H=\{\rev B^\ell\chi_g:g\in\R^3\}.
+\]
+We will approximate this hidden space uniformly under removal of at most $(\log N)^{1800}$ arbitrary vertices.
+
+\subsection{Separation}
+Use the numbering of \cite[arXiv version 2]{blm}. Their type law is uniform, with off-diagonal connection weights $3c$, zero diagonal, and type proportion error $O(N^{-1/3})$ ($\gamma=1/3$). The mean matrix is primitive with eigenvalues $d,-c,-c$, all in modulus above $\sqrt d$. Our exponent $1/50$ is below $\gamma/6$. By Propositions 19 and 20 there, with probability tending to one,
+\[
+ \inf_{x\in H,\ \|x\|=1}\|B^\ell x\|\gtrsim c^\ell,\qquad
+ \|B^\ell|_{H^\perp}\|\le (\log N)^{O(1)}d^{\ell/2}.
+\]
+Indeed, take their normalized reversed vectors for an orthogonal type eigenbasis. Part (iv) gives asymptotic orthogonality, (i) controls the norms of their images and (vi) gives asymptotic orthogonality of the normalized images. This uses the whole contrast space, so the repeated eigenvalue causes no choice of individual eigenvectors. Zero padding adds a null space. For each fixed contrast $g$ of mean zero the bound
+$\|B^\ell\chi_g\|=O(\sqrt N c^\ell)$ follows from Proposition 37(i) and Lemma 39 there, as in their (82), taking absolute values for the eigenvalue powers.
+
+By Lemma 29 there and a union bound the balls of radius $r\le\ell+1$ have size at most $(\log N)^{O(1)}d^r$ uniformly. With high probability each such induced ball has at most one cycle. Indeed stop at the size bound. A search reveals tree edges to unseen vertices, leaving at most the square of this size in tests for surplus edges, each with conditional probability at most $3c/N$. The union bound for two surpluses over all centers is $(\log N)^{O(1)}d^{4\ell}/N=o(1)$.
+In such a ball a nonbacktracking walk between two vertices has $O(\ell+1)$ possibilities for a prescribed length at most $\ell+1$. The parts off the unique cycle are simple and the direction and turn count on the cycle determine the rest.
+
+\begin{lemma}\label{lem:norm}
+If $\sum_i|a_i|\le K$, $|b_i|\le |a_i|\le L$ on a finite set and $L\ge0$, then $\sum_i b_i^2\le LK$.
+\end{lemma}
+\begin{proof}
+Each summand is at most $L|a_i|$.
+\end{proof}
+
+For $0\le j\le\ell$ a row of $B^j$ starting at an oriented edge only uses the ball of radius $j+1$ about its tail. The walk bound gives both entrywise polylogarithmic bounds and row mass $(\log N)^{O(1)}d^j$. Thus its Euclidean norm is at most $(\log N)^{O(1)}d^{j/2}$ by Lemma~\ref{lem:norm}. The column bound follows by reversal.
+Write $B_W$ for the padded matrix outside a deleted set $W$. Entrywise,
+\[
+ 0\le B^\ell-B_W^\ell
+ \le\sum_{f\ {\rm removed}}\sum_{j=0}^\ell
+ (B^j)_{\cdot f}(B^{\ell-j})_{f\cdot}.
+\]
+Each missing walk visits a removed oriented edge $f$, possibly at an endpoint. There are only polylogarithmically many such edges for the allowed sets, by the degree bound. The rank-one norm formula and entrywise domination for nonnegative matrices give
+\[
+ \|B^\ell-B_W^\ell\|\le (\log N)^{O(1)}d^{\ell/2}=o(c^\ell)
+\]
+simultaneously. The third singular value is $\gtrsim c^\ell$, the fourth at most $(\log N)^{O(1)}d^{\ell/2}$, by restriction to $H$ and $H^\perp$ respectively. The projection onto the leading right singular space differs by $o(1)$ from projection onto $H$. Indeed on $H^\perp$ the norm of the leading projection is bounded by the restricted operator norm divided by the third singular value. The spaces have equal dimension.
+
+\subsection{Computing the space}
+Form the integer matrix $M=((B_W^\ell)^t B_W^\ell)^{\lceil\log_2 N\rceil}$, with $t$ denoting transpose. Take a triple of columns maximizing volume by comparing Gram determinants. Reject a zero volume. The volume is at least the product of the leading three singular values of $M$ divided by $N^3$, by Cauchy--Binet applied to projection onto the leading space. The top two singular values of the selected matrix are at most the corresponding values for $M$. Hence its smallest singular value is at least $s_3(M)/N^3$. Its component off the leading space has norm at most $s_4(M)$. The ratio $s_4(M)/s_3(M)$ decays faster than every inverse polynomial by the power and the polynomial gap above. Thus the selected span suffices. Use a deterministic orthonormal basis $U_W$ of this span. Matrix entries have polynomial bit lengths by the power bound. Rational orthogonalization before normalization and square-root approximation permit entrywise errors at most $N^{-10}$ in polynomial time. All comparisons of volumes use integers.
+
+\subsection{Calibration}
+For $g(i)=e_i-\one/3$ with $e_i$ a coordinate vector, form the hidden matrix
+\[
+ L=(-c)^{-\ell-1}\rev B^\ell\chi_g
+\]
+columnwise. Its columns are in $H$, of norm $O(\sqrt N)$. Sum rows over incoming oriented edges at each vertex $v$ to obtain $Y_v$. This counts nonbacktracking walks of length $\ell+1$ \emph{from} $v$ weighted by the contrast at their endpoint and divided by $(-c)^{\ell+1}$.
+
+Conditionally on type $i$, the empirical law of $Y_v$ approaches the following limit in probability against bounded continuous tests. Start at type $i$ and give each particle independent $\Pois(c)$ children of each alternative type. Divide the generation-$t$ sum of contrasts by $(-c)^t$. This martingale has mean $g(i)$ and second moment
+$\frac23\sum_{j=0}^t(d/c^2)^j$ by the variance of independent Poisson sums. It converges in $L^2$ to $Y$ with $\EE\|Y\|^2<2.14$. To see the empirical assertion, couple the radius $\ell+1$ explorations at one or two distinct prescribed vertices to independent trees. Stop at $N^{1/10}$ discoveries, an event of probability $o(1)$ on the trees by expectation. Before stopping, collisions cost $O(N^{1/5}/N)$, and each offspring count can be coupled by Poisson approximation and mean adjustment at cost $O(N^{-1/3}+N^{1/10}/N)$. This proves the assertion by the second moment method.
+
+Project a score onto the zero-sum plane and then onto its radius-four ball, calling the result $Z$. For the tree limit, symmetry gives $\EE[Z\mid i]=m g(i)$.
+\begin{lemma}\label{lem:clip}
+For real $x$, $\max(x-4,0)\le x^2/16$.
+\end{lemma}
+\begin{proof}
+Use $(x-8)^2\ge0$ and $x^2\ge0$.
+\end{proof}
+\begin{lemma}\label{lem:calibrate}
+If $|m-1|\le 1/4$, then $0<3/(100m)\le1/20$.
+\end{lemma}
+\begin{proof}
+Use $m\ge3/4$.
+\end{proof}
+By Lemma~\ref{lem:clip}, $|m-1|\sqrt{2/3}\le 2.14/16$, so we can approximate $\theta=3/(100m)$ in the interval of Lemma~\ref{lem:calibrate}. The probabilities $\one/3+\theta Z$ then have conditional mean $\one/3+.03 g(i)$.
+
+Use grids with mesh $1/\lceil\log_2 N\rceil$ (include endpoints). Enumerate as references $\theta\in[0,.05]$ and matrices $\sqrt N U_\varnothing A$ for all three by three grid matrices $A$ with entries bounded by $\lceil\log_2 N\rceil$. Some reference approximates the required $\theta$ to $o(1)$ and $L$ to $o(\sqrt N)$ in Frobenius norm by the projection bounds. For each $W$ project this reference matrix onto $U_W$ and round its coefficients in the $\sqrt N U_W$ basis to the nearest grid values in the same box. The resulting columns still approximate $L$ to $o(\sqrt N)$ uniformly, since the true coefficients needed are bounded. These claims allow the stated basis errors. Sum over incoming exterior edges, project, and use the resulting probabilities. Round to probabilities with denominator $2^{\lceil\log_2 N\rceil}$ to within $O(1/N)$, using rational approximations of projections to that accuracy and preserving the sum.
+
+There are $O(N)$ training edges with high probability by concentration. Cauchy--Schwarz on the edge errors gives $o(N)$ total vertex error, including the omitted incoming edges since the exterior columns are padded by zeros. Projection is nonexpansive. Thus uniformly for all allowed $W$ the empirical rows of predicted probabilities by actual exterior class are within $o(1)$ of
+\[
+ P_{ii}=106/300,\qquad P_{ij}=97/300\quad (i\ne j).
+\]
+Crucially, every rounded exterior predictor comes from a list computable on that exterior alone, of polylogarithmic size. The reference chooses from the list, so the choice itself can be dependent on frontier edges.
+
+\section{Messages on independent trees}
+Use independent Poisson trees as above, except that each root has mean $C$ children per alternative type. Read upwards. The exterior supplies bottom reports sampled from a matrix of probabilities by true type. Initially take that matrix equal to $P$. Start each report at weight two. Erased reports are ignored. A weight of zero still counts as a report.
+
+\subsection{Score rounds}
+Perform 50 rounds. At each vertex erase if any label occurs more than 18 times. Sum weights by label and order the totals from low to high, writing $i,j$ for the successive gaps. Erase if both vanish. Otherwise use the following rule, indexing from one:
+\[
+\begin{array}{c|c|c|c}
+ \text{condition}&\text{report}&\text{index}&\text{weight table}\\ \hline
+ i\ge j&\text{low}&\min(i,8)&(1,1,2,3,3,4,5,7)\\
+ i<j&\text{high}&\min(j,8)&(0,-1,-1,-2,-2,-2,-2,-3).
+\end{array}
+\]
+Perform one further round with the same count cap, reporting the low label only if $i\ge4$, erasing otherwise. From here use only labels or erasures until the weighted blocks below.
+
+For symmetric inputs let $a,b$ be the probabilities at a particular weight of a correct and an incorrect report respectively, summing both errors. Independent Poisson splitting gives rate $cb$ for the parent's true label and $c(a+b/2)$ for each other label at that weight.
+\begin{lemma}\label{lem:rates}
+The total intensity satisfies $cb+2c(a+b/2)=2c(a+b)$.
+\end{lemma}
+\begin{proof}
+Distribute the factors.
+\end{proof}
+For one label with rates $\lambda_w$ at the available weights, the probability of total $s$ and count $h$ is obtained from
+\[
+ D_0(s)=\one_{\{s=0\}}\exp(-\sum_w\lambda_w),\qquad
+ D_h(s)=\sum_w\lambda_w D_{h-1}(s-w)/h .
+\]
+This follows by expanding the Poisson probabilities. Sum through $h=18$ to get the subprobability arrays for the true and either other label.
+
+For a low winner at $k$ and middle score $j>k$ the third score lies in $[j,2j-k]$. For a high winner negate scores and exclude the right endpoint. Write $x,y$ for the true-label and other-label masses at $k$, $u,v$ for those at $j$ and $r,s$ for those in the remaining interval strictly above $j$. At least one of the remaining scores must equal $j$.
+\begin{lemma}\label{lem:gap}
+The partition into correct and incorrect winner masses satisfies
+\[
+ x((v+s)^2-s^2)+2y((u+r)(v+s)-rs)
+ =xv(v+2s)+2y(u(v+s)+vr).
+\]
+\end{lemma}
+\begin{proof}
+Expand both products.
+\end{proof}
+The right side permits evaluation with nonnegative terms. For the last round simply multiply by the tail masses for scores at least $k+4$.
+
+\subsection{Warnings}
+In an ordinary warning round output the missing label if precisely two distinct labels occur, otherwise erase. With $a,b$ denoting the correct and total incorrect probabilities, put $X=e^{-cb}$, $Y=e^{-c(a+b/2)}$. The update by independence is
+\[
+ a'=X(1-Y)^2,\qquad b'=2Y(1-Y)(1-X).
+\]
+The finite calculations in \texttt{checks/tree.py} give $a\ge .47$, $b\le .07$ after the score rounds, and $a>.8286$, $b<10^{-7}$ after 40 ordinary rounds starting from the full score calculation. These are directed integer enclosures. The unit is $10^{-116}$ with products and divisions rounded outwards. For $0\le x\le7$ use the reciprocal of the sum for $e^x$ through degree 199 with directed rounding and an extra unit in the upper denominator, since $2\cdot 7^{200}/200!<10^{-116}$. The Poisson exponential uses the opposite rate bound from the factors in $D_h$. Interval sums are formed separately for each direction from nonnegative entries. The script asserts the exponential input range.
+
+Put $q=.8285$ and $F_C(t)=(1-e^{-Ct})^2$. The same arithmetic gives $F_c(q)>.828580$ and $e^{-cq}<.09$ (the latter follows also from the positive exponential series).
+\begin{lemma}\label{lem:warning}
+If $v\ge0$ and $1-u\le 2.91v$, then $2(.09)(1-u)\le .53v$.
+\end{lemma}
+\begin{proof}
+Multiply and use $.18\cdot 2.91<.53$.
+\end{proof}
+When $a\ge q$ and $b\le10^{-7}$ we have $Y<.09$ and $1-X\le cb$. Lemma~\ref{lem:warning} gives $b'\le.53b$, while $a'\ge F_c(q)-cb>.82855$. Run 230 more ordinary rounds. The error is below $10^{-55}$. All rounds so far have fixed depth, and probabilities of outputs vary continuously with the bottom matrix, by conditioning on the finite tree and bounded convergence. Thus for any matrix sufficiently close to $P$, even asymmetric, every type has correct mass at least $q$ and error at most $10^{-45}$.
+
+\subsection{Weighted blocks}
+Let $m_N=\lceil\log_2 N\rceil$. Perform $2\lceil\log_2 m_N\rceil$ blocks of 20 warning rounds each. Begin each block with unit weights. For a successful warning take as weight the smaller of the total weights supporting the two received labels, capped at two. At the top of the block retain only weight two, erasing all other outcomes.
+
+\begin{theorem}\label{thm:support}
+Write $w(a,b,r)=r\one_{\{a\ne b\}}$. For actual parent type $a$ let the children have true types $\sigma_i\ne a$, reports $b_i$ and nonnegative integer weights $r_i$, with $w(\sigma_i,b_i,r_i)\le h_i$. If a parent output $b$ of weight $r$ satisfies
+\[
+ b\ne a\ \Longrightarrow\ r\le\sum_{i:b_i=a} r_i,
+\]
+then $w(a,b,r)\le\sum_i h_i$ for nonnegative integer charges $h_i$.
+\end{theorem}
+\begin{proof}
+For an incorrect output every summand on the right of the implication is a wrong child weight, bounded by its charge. For a correct output the left side of the conclusion vanishes.
+\end{proof}
+Erasures have weight zero and an arbitrary dummy label. A wrong warning requires support for the true label, so the hypothesis holds. Induction charges any wrong retained output to at least two wrong inputs in distinct leaves.
+
+\begin{lemma}\label{lem:pairs}
+For nonnegative $f_i$ with $\sum_i f_i\le D$, one has $\sum_{i,j}f_if_j\le D^2$.
+\end{lemma}
+\begin{proof}
+The sum factors as the square of the total.
+\end{proof}
+Suppose every input type has correct probability at least $q$ and error at most $x$. Conditional on the block tree and types the input reports are independent. For population $Z$ at depth 20 the probability of at least two errors is at most $(Zx)^2$ by the pair union bound and Lemma~\ref{lem:pairs}. Poisson branching gives
+\[
+ \EE Z=d^{20}<2\cdot10^{15},\qquad
+ \EE Z^2=d^{40}\sum_{j=0}^{20} d^{-j}<10^{31},
+\]
+by conditioning at each generation.
+
+For a lower bound, thin correct reports independently to probability $q$ conditional on type, erasing all others. In the absence of any input error, adding back correct reports preserves successes and can only increase weights, since correct children never supply the parent's type. In the thinned process let $Q,R$ denote the correct mass and its portion having weight two. Start at $Q=q,R=0$ and iterate
+\[
+ Q'=F_c(Q),\qquad R'=[1-e^{-cQ}(1+c(Q-R))]^2 .
+\]
+Indeed for each of the two alternative types we need total weight at least two. Both expressions increase weakly in their arguments on $0\le R\le Q\le1$, by differentiation. The directed lower recursion in \texttt{checks/tree.py} gives $R_{20}>.8286$. Deduct the union bound for any input error.
+\begin{lemma}\label{lem:block}
+If $0\le x\le10^{-45}$, $y\le10^{31}x^2$ and $z\ge.8286-2\cdot10^{15}x$, then
+\[
+ 10^{31}y\le(10^{31}x)^2,\quad y\le10^{-45},\quad z\ge.8285 .
+\]
+\end{lemma}
+\begin{proof}
+Multiply the first output bound by $10^{31}$ and substitute the upper bound on $x$ into both output bounds.
+\end{proof}
+Applying this to output error $y$ and correct mass $z$ preserves the hypotheses. After the blocks the error is at most $10^{-31}(10^{-14})^{m_N^2}$.
+Finally use one ordinary warning at each root with parameter $C$. Thinning correct messages as before and bounding any child error by its expected count gives
+\[
+ \PP(\text{correct})\ge F_C(q)-\epsilon_N,\qquad
+ \PP(\text{wrong})\le\epsilon_N,\qquad
+ \epsilon_N=2D\,10^{-31}(10^{-14})^{m_N^2}.
+\]
+In the forest algorithm take exactly these layers, with the first score round performed at the frontier on its links to the exterior. Thus the breadth-first depth from root to frontier is the total number of rounds minus one.
+
+\section{Transfer to the graph}
+Take the high probability event of the preceding spectral, growth and calibration estimates, including the existence of the good global reference and uniform accuracy of its exterior matrices within the fixed tolerance for the warning calculation. Include a host degree cap $(\log N)^3$, valid by binomial tails. Every forest, counting its terminal links too, then has size at most $(\log N)^{1800}$ for large $N$. Indeed there are $O(\log N)$ roots with at most $(\log N)^3$ first children each. The remaining neighborhoods have radius at most $322+40\lceil\log_2 m_N\rceil$ in $G_0$. Lemma 29 of \cite{blm} bounds every generation to that radius by $O(\log N)d^r$ with high probability, since its growth parameter is $d+O(N^{-1/3})$, and the links may be charged an extra degree factor.
+
+Fix any proposed path and condition on its host edges, assuming successive types differ. We bound the probability of a bad test \emph{intersected} with the high probability event, without conditioning on this event. All root types are fixed. Ignore the path edges in the exploration. When finding children, tests to unseen vertices are fresh independent Bernoulli trials. A type with $s=N/3+O(N^{2/3}+(\log N)^{1800})$ available vertices of an alternative color uses edge probability $p_0=3A/N$, with $A=C$ at the roots and $A=c$ subsequently. Here and below $A$ denotes the relevant Poisson mean per type.
+
+After the forest is exposed the exterior graph uses no frontier links. Conditional on the forest and exterior graph, take any one predictor on the exterior list. If its empirical probabilities for a given alternative type are $\pi_j$, then for $m_j$ terminal links of that type with output $j$, $h=\sum_j m_j$, the probability is at most
+\[
+ (1-p_0)^s\left(\frac{p_0}{1-p_0}\right)^h
+ \prod_j\frac{(s\pi_j)^{m_j}}{m_j!}.
+\]
+Expand the product and allow repeated endpoints in the sum over choices. Distinct frontier vertices use independent links and independent report coins even if endpoints coincide. One may assign the coins in advance by path and potential link, shared across candidate predictors. The same estimate with one category bounds the child counts during exploration.
+
+Relative to independent Poisson counts with means $A\pi_j$ the upper factor is
+\[
+ (1-p_0)^s e^A\left(\frac{sp_0}{A(1-p_0)}\right)^h
+ \le \exp\{O((A+h)(N^{-1/3}+(\log N)^{1800}/N))\}.
+\]
+Zero categories can be omitted. On truncated histories the product is $e^{o(1)}$ uniformly.
+
+For clarity about dependence, first take a union over possible empirical matrices within the fixed tolerance. Each entry has numerator at most $2N^2$ over a denominator equal to the exterior type count times $2^{m_N}$. Counting the type counts as well costs $O(N^{21})$. For a fixed matrix and a fixed forest with exterior graph, take a union over all grid predictors giving that matrix. This costs only a polylogarithmic factor and leaves the same Poisson bound, independent of the exterior graph. We can therefore average out that graph and sum over forest histories for the \emph{fixed} matrix. The ordinary child-count bounds apply successively, uniformly in the identities of the discovered vertices. Formally, within each type the discovered identities can be drawn conditionally on the counts as in the actual exploration. The dominating process uses independent Poisson counts and the same identity kernels on feasible histories. Processing order within a generation is immaterial since the Poisson laws depend only on type, and one can extend the process arbitrarily with fresh abstract identities on infeasible histories. Forgetting identities and removing truncation yields the independent trees. This argument does not assume that a predictor selected using the full graph is independent of the terminal links.
+
+Consequently the probability on the good event of a wrong anchor for this path, conditional on its edges, is at most $N^{23}k\epsilon_N$. The corresponding bound for no reports at all is
+\[
+ N^{23}(1-F_C(q)+\epsilon_N)^k.
+\]
+These estimates cover the choice of any good reference because the union includes every possible rounded exterior choice.
+
+\subsection{Paying for paths}
+The expected number of ordered paths of size $j\le k$ is at most
+$N(2C(1+O(N^{-1/3})))^{j-1}$ by successive choices. Since $2C\le T^2$ in the nonsingleton case, the number of prefixes visited by enumeration is at most $N^{250000}$ with high probability by Markov's inequality. Thus summing the wrong-anchor bound times path probabilities costs $o(1)$. For $C=D$, all singletons report with high probability since $N^{24}(2e^{-qD}+\epsilon_N)=o(1)$.
+
+\begin{lemma}\label{lem:tail}
+If $t\ge2.91$ and $0\le u\le.09$, then
+\[
+ (2-u)(3+t)+(2-u)t/2000<2q(1-u)t(3+t).
+\]
+\end{lemma}
+\begin{proof}
+Divide by $3+t$. The left side is at most $2+2/2000$, while the right side is at least $2q(.91)(2.91)$.
+\end{proof}
+\begin{lemma}\label{lem:base}
+If $x\ge .82858$, then $2(2.91)(1-x)\le.998$.
+\end{lemma}
+\begin{proof}
+Substitute the lower bound.
+\end{proof}
+For $u=e^{-qt}$, Lemma~\ref{lem:tail} gives a negative logarithmic derivative for $2t(2u-u^2)(3+t)^{1/2000}$. At $t=c$ its value is bounded above by $.998\cdot6^{1/2000}<.999$ by Lemma~\ref{lem:base} and the bound on $F_c(q)$. Thus for all large $N$, uniformly up to $D$, we have $2C(1-F_C(q)+\epsilon_N)T^{1/2000}\le1$.
+\begin{lemma}\label{lem:charge}
+For $p_1,p_2\ge0$, $r>0$ with $p_1p_2r\le1$, and integers $k,N\ge0$,
+\[
+ N p_1^k p_2^k\le N/r^k .
+\]
+\end{lemma}
+\begin{proof}
+Raise the product inequality to power $k$.
+\end{proof}
+Apply Lemma~\ref{lem:charge} with $p_1=2C$, $p_2=1-F_C(q)+\epsilon_N$, $r=T^{1/2000}$. The sum over paths of the no-report probabilities on the good event is at most $O(N^{24})T^{-k/2000}=o(1)$. Thus a single reference fixes only correct colors and hits every path with high probability.
+
+\section{Completion and running time}
+\begin{lemma}\label{lem:residual}
+If each member of a finite family of vertex sets has a vertex in $A$, no member is disjoint from $A$.
+\end{lemma}
+\begin{proof}
+The specified vertex witnesses the intersection.
+\end{proof}
+For the good reference use Lemma~\ref{lem:residual} with $A$ the anchors. Undirected depth-first search on the remainder has fewer than $k$ vertices on each root-to-vertex path. Reject a reference if this fails. Every edge within the remainder joins comparable vertices in the search forest, since an unexplored neighbor must be visited before the active vertex finishes.
+
+\begin{theorem}\label{thm:combine}
+Suppose a fixed set has a proper assignment and the remaining vertices are partitioned into child regions with no edges between distinct regions. Suppose for each region one has a coloring proper on the region together with the fixed set, agreeing there with the fixed assignment. Using the prescribed values on the fixed set and the respective regional values elsewhere gives a proper coloring.
+\end{theorem}
+\begin{proof}
+An edge in the fixed set is proper by hypothesis. Every other edge has both endpoints in the union of one region and the fixed set, where the combined values equal that coloring.
+\end{proof}
+
+Use a table at each vertex indexed by colors on its strict ancestors. Try its colors, testing edges to anchors and ancestors and extending to each child subtree. Theorem~\ref{thm:combine} with anchors and the colored ancestor chain as boundary proves sufficiency inductively for proper boundary assignments, and restriction proves necessity. Store witnesses to reconstruct the result. The cost is polynomial in $N$ times $3^k$, hence polynomial. The planted assignment guarantees feasibility for the good reference. When $C=D$ use the anchors directly.
+
+Abort a trial on exceeding the degree, forest or enumeration caps. Ceilings and constant factors in the caps can use $m_N$ in place of $\log N$. The spectral power $\ell$ is computed by comparing rational powers with $N$. Use the algorithm for sufficiently large $N$ and brute force for bounded sizes. To dispense with knowledge of $p$, try the grid of mesh at most $N^{-4}$ on $[c,N/3]$ for $C_*$, including endpoints and $D$ when applicable. For the nearest guess, couple the original graph to a graph with that parameter, with mismatch probability $O(N^{-3})$ by summing the probability differences over edges. Thinning probabilities can be rounded to dyadic rationals within $N^{-5}$ at the same cost. It suffices for this one trial to work. Each trial checks its output on the original graph. Together with the initial degree peeling attempt this proves the main result.
+
+The gap concerns proper coloring at intermediate degrees. For example, the condition $2C(1-F_C(q))<1$ would fail at $C=2$ even with $q=1$. A possible direction is to use partially informative reports to restrict the lists of unanchored vertices and control the depth of the remaining three-choice decisions.
+
+\begin{thebibliography}{9}
+\bibitem{ak}
+N.~Alon and N.~Kahale, \emph{A spectral technique for coloring random 3-colorable graphs}, SIAM J. Comput. \textbf{26} (1997), 1733--1748.
+\doi{10.1137/S0097539794270248}.
+\href{https://web.math.princeton.edu/~nalon/PDFS/spectcol4.pdf}{Author manuscript}.
+
+\bibitem{bv}
+S.~Ben-Shimon and D.~Vilenchik, \emph{Message passing for the coloring problem: Gallager meets Alon and Kahale}, Discrete Math. Theor. Comput. Sci. Proc. AH (2007).
+\doi{10.46298/dmtcs.3546}.
+
+\bibitem{bs}
+A.~Blum and J.~Spencer, \href{https://www.sciencedirect.com/science/article/pii/S0196677485710346}{\emph{Coloring random and semi-random $k$-colorable graphs}}, J. Algorithms \textbf{19} (1995), 204--234. \doi{10.1006/jagm.1995.1034}.
+
+\bibitem{blm}
+C.~Bordenave, M.~Lelarge and L.~Massouli\'e, \emph{Nonbacktracking spectrum of random graphs: community detection and nonregular Ramanujan graphs}, Ann. Probab. \textbf{46} (2018), 1--71.
+\doi{10.1214/16-AOP1142}.
+\href{https://arxiv.org/abs/1501.06087v2}{arXiv:1501.06087v2}.
+
+\bibitem{bo}
+J.~B\"ottcher, \emph{Coloring sparse random $k$-colorable graphs in polynomial expected time}, Proc. MFCS (2005), 156--167.
+\doi{10.1007/11549345_15}.
+
+\bibitem{cmv}
+A.~Coja-Oghlan, E.~Mossel and D.~Vilenchik, \emph{A spectral approach to analysing belief propagation for 3-colouring}, Combin. Probab. Comput. \textbf{18} (2009), 881--912.
+\doi{10.1017/S096354830900981X}.
+\end{thebibliography}
+\end{document}
