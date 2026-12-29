@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Diam
+public import Mathlib.Data.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
@@ -48,6 +50,35 @@ def traffic (H : SimpleGraph V) (c : V → ℕ) :=
 
 def hits (G : SimpleGraph V) (X : Finset V) (v : V) := #(X.filter (G.Adj v))
 
+
+/-- Order of the breadth-first tree of depth three and degree bound D. -/
+def moore (D : ℕ) : ℕ := 1 + D + D*(D-1) + D*(D-1)^2
+
+/-- Maximum order with no added edges. -/
+def coreOrder (D : ℕ) : ℕ :=
+  sSup {n : ℕ | ∃ (W : Type) (_ : Fintype W) (G : SimpleGraph W),
+    Fintype.card W = n ∧ Bounded G D ∧ Three G}
+
+/-- The starting graph is connected. -/
+def ConnectedWitness (n D b : ℕ) : Prop :=
+  ∃ (W : Type) (_ : Fintype W) (G H : SimpleGraph W),
+    Fintype.card W = n ∧ Bounded G D ∧ G.Connected ∧
+    (∀ x y, H.Adj x y → ¬ G.Adj x y) ∧ #H.edgeFinset ≤ b ∧ Three (G ⊔ H)
+
+/-- A connected starting graph of actual maximum degree D. -/
+def ExactWitness (n D b : ℕ) : Prop :=
+  ∃ (W : Type) (_ : Fintype W) (G H : SimpleGraph W),
+    Fintype.card W = n ∧ Bounded G D ∧ (∃ v, G.degree v = D) ∧ G.Connected ∧
+    (∀ x y, H.Adj x y → ¬ G.Adj x y) ∧ #H.edgeFinset ≤ b ∧ Three (G ⊔ H)
+
+/-- The largest saving at a given order and degree bound. -/
+def savings (test : ℕ → ℕ → ℕ → Prop) (n D : ℕ) : ℕ :=
+  sSup {s : ℕ | ∃ b, b + s ≤ n ∧ test n D b}
+
+/-- With spokes to B, every vertex of the core is within two steps of o. -/
+def Spokes (G : SimpleGraph V) (o : V) (B : Finset V) : Prop :=
+  ∀ x, ∃ v, Step G x v ∧ (Step G v o ∨ v ∈ B)
+
 end DiameterThree
 -- END SHARED DEFINITIONS
 
@@ -91,5 +122,42 @@ theorem refutation (C d₀ : ℕ) :
 theorem transfer (V : Type) [Fintype V] (G : SimpleGraph V) (d D n : ℕ)
     (hd : Bounded G d) (hr : Three G) (hle : d ≤ D) (hn : Fintype.card V < n) :
     ∃ b, Witness n D b ∧ b + Fintype.card V + 1 ≤ n + (d+1)^2 := by sorry
+
+
+theorem mooreBound (V : Type) [Fintype V] (G H : SimpleGraph V) (D : ℕ)
+    (hD : 7 ≤ D) (hd : Bounded G D) (hr : Three (G ⊔ H)) :
+    Fintype.card V ≤ #H.edgeFinset + moore D := by sorry
+
+theorem excessBound (V : Type) [Fintype V] (G H : SimpleGraph V) (D : ℕ)
+    (hD : 7 ≤ D) (hd : Bounded G D) (hr : Three (G ⊔ H)) :
+    let t := Fintype.card V - moore D
+    t * D^2 ≤ (t + 4*D) * (#H.edgeFinset + moore D - Fintype.card V) + 16*D*t := by sorry
+
+theorem spokesTransfer (V : Type) [Fintype V] (G : SimpleGraph V) (D : ℕ)
+    (hD : 2 ≤ D) (hd : Bounded G D) (hr : Three G) (ho : 2 ≤ Fintype.card V)
+    (o : V) (B : Finset V) (hb : Spokes G o B) (k : ℕ) :
+    ConnectedWitness (Fintype.card V + k) D (B.card + k) := by sorry
+
+theorem connectedTransfer (V : Type) [Fintype V] (G : SimpleGraph V) (D : ℕ)
+    (hD : 2 ≤ D) (hd : Bounded G D) (hr : Three G) (ho : 2 ≤ Fintype.card V) (k : ℕ) :
+    ConnectedWitness (Fintype.card V + k) D (D*(D-1) + k) := by sorry
+
+theorem connectedCube (q k : ℕ) (hq : 2 ≤ q) :
+    ExactWitness (q^3 + k) (3*(q-1)) ((q-1)^2 + k) := by sorry
+
+theorem extremal (n D : ℕ) (hD : 7 ≤ D) (hn : coreOrder D ≤ n) :
+    coreOrder D - D*(D-1) ≤ savings ConnectedWitness n D ∧
+    savings ConnectedWitness n D ≤ savings Witness n D ∧
+    savings Witness n D ≤ min n (moore D) := by sorry
+
+theorem uniformAsymptotic (ε : ℝ) (hε : 0 < ε) :
+    ∃ D₀, ∀ D ≥ D₀, ∀ n : ℕ, 0 < n →
+      (1 - ε) * (min n (D^3) : ℕ) ≤ (savings ConnectedWitness n D : ℝ) ∧
+      savings ConnectedWitness n D ≤ savings Witness n D ∧
+      savings Witness n D ≤ min n (moore D) := by sorry
+
+theorem quadraticImpossible (C : ℝ) :
+    ∃ D₀, ∀ D ≥ D₀, ∀ n ≥ D^3, ∃ b, ExactWitness n D b ∧
+      (b : ℝ) + C * (D:ℝ)^2 < n := by sorry
 
 end DiameterThreeChallenge
