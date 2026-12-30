@@ -104,4 +104,20 @@ theorem rowBound [Fintype I] [Fintype S] [IsProbabilityMeasure ν]
     {m : ℕ} (hm : 0 < m) (hm' : 8*L*M^2 ≤ (m : ℝ)*g^3) :
     Fintype.card I ≤ 2 * Fintype.card S ^ m := by sorry
 
+theorem diagonal [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
+    {f : Y → H} (hf : AEMeasurable f μ)
+    (hp : ∀ᵐ x ∂μ, ∀ᵐ y ∂μ, inner ℝ (f x) (f y) ≤ c) :
+    ∀ᵐ x ∂μ, ‖f x‖^2 ≤ c := by sorry
+
+theorem equality [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
+    {f : Y → H} (hf : AEMeasurable f μ)
+    (hp : ∀ᵐ x ∂μ, ∀ᵐ y ∂μ, inner ℝ (f x) (f y) ≤ c) :
+    ∀ᵐ x ∂μ, ∀ᵐ y ∂μ, inner ℝ (f x) (f y) = c → f x = f y := by sorry
+
+theorem doubleStar {r : ℝ} (hr : 0 < r) :
+    let a := 2*r
+    let b := 2*r+3
+    let z := -(1/r)
+    (a+b+1)*z + (a*(a+1)+b*(b+1))/2*z^2 + a*b*z^3 = 0 := by sorry
+
 end BridgeRowsChallenge
