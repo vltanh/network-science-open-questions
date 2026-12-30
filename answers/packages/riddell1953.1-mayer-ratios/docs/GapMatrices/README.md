@@ -1,6 +1,6 @@
 # When do repulsive gases admit a real symmetric matrix representation?
 
-[Paper](paper.pdf) · [TeX](paper.tex) · [Statement guide](REPORT.md) · [Lean archive](formalization.zip) · [Challenge](../../lean/palomar/GapMatrices/Challenge.lean) · [Solution](../../lean/palomar/GapMatrices/Solution.lean) · [Comparator](../../lean/palomar/GapMatrices/comparator.json)
+[Hexagon Math](https://hexagonmath.org/abs/2612.12542v1) · [Paper](paper.pdf) · [TeX](paper.tex) · [Statement guide](REPORT.md) · [Lean archive](formalization.zip) · [Challenge](../../lean/palomar/GapMatrices/Challenge.lean) · [Solution](../../lean/palomar/GapMatrices/Solution.lean) · [Comparator](../../lean/palomar/GapMatrices/comparator.json)
 
 ## The question and the answer
 

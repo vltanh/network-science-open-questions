@@ -1,6 +1,6 @@
 # High-activity pressure and the order of limits for hard spheres
 
-[Paper](paper.pdf) · [TeX](paper.tex) · [Statement guide](REPORT.md) · [Lean archive](formalization.zip) · [Challenge](../../lean/palomar/SpherePressure/Challenge.lean) · [Solution](../../lean/palomar/SpherePressure/Solution.lean) · [Comparator](../../lean/palomar/SpherePressure/comparator.json)
+[Hexagon Math](https://hexagonmath.org/abs/2612.12544v1) · [Paper](paper.pdf) · [TeX](paper.tex) · [Statement guide](REPORT.md) · [Lean archive](formalization.zip) · [Challenge](../../lean/palomar/SpherePressure/Challenge.lean) · [Solution](../../lean/palomar/SpherePressure/Solution.lean) · [Comparator](../../lean/palomar/SpherePressure/comparator.json)
 
 ## The question and the answer
 

@@ -14,13 +14,13 @@ The only singularity on the convergence circle is at negative activity. The viri
 
 ## When do repulsive gases admit a real symmetric matrix representation?
 
-[Paper](docs/GapMatrices/paper.pdf) · [TeX](docs/GapMatrices/paper.tex) · [Statement guide](docs/GapMatrices/REPORT.md) · [Lean archive](docs/GapMatrices/formalization.zip) · [Challenge](lean/palomar/GapMatrices/Challenge.lean) · [Solution](lean/palomar/GapMatrices/Solution.lean) · [Comparator](lean/palomar/GapMatrices/comparator.json) · [Question](../../../questions/rotman2009.1.json)
+[Hexagon Math](https://hexagonmath.org/abs/2612.12542v1) · [Paper](docs/GapMatrices/paper.pdf) · [TeX](docs/GapMatrices/paper.tex) · [Statement guide](docs/GapMatrices/REPORT.md) · [Lean archive](docs/GapMatrices/formalization.zip) · [Challenge](lean/palomar/GapMatrices/Challenge.lean) · [Solution](lean/palomar/GapMatrices/Solution.lean) · [Comparator](lean/palomar/GapMatrices/comparator.json) · [Question](../../../questions/rotman2009.1.json)
 
 Can the density coefficients of a repulsive gas always be represented by powers of a real symmetric tridiagonal matrix? A hard core and a second forbidden shell on the line give a negative quadratic form. Monotone repulsion in the nearest-neighbour range admits a real matrix. Convex gap energy characterizes reality of the zeros in every external field.
 
 ## High-activity pressure and the order of limits for hard spheres
 
-[Paper](docs/SpherePressure/paper.pdf) · [TeX](docs/SpherePressure/paper.tex) · [Statement guide](docs/SpherePressure/REPORT.md) · [Lean archive](docs/SpherePressure/formalization.zip) · [Challenge](lean/palomar/SpherePressure/Challenge.lean) · [Solution](lean/palomar/SpherePressure/Solution.lean) · [Comparator](lean/palomar/SpherePressure/comparator.json) · [Question](../../../questions/stillinger1969.1.json)
+[Hexagon Math](https://hexagonmath.org/abs/2612.12544v1) · [Paper](docs/SpherePressure/paper.pdf) · [TeX](docs/SpherePressure/paper.tex) · [Statement guide](docs/SpherePressure/REPORT.md) · [Lean archive](docs/SpherePressure/formalization.zip) · [Challenge](lean/palomar/SpherePressure/Challenge.lean) · [Solution](lean/palomar/SpherePressure/Solution.lean) · [Comparator](lean/palomar/SpherePressure/comparator.json) · [Question](../../../questions/stillinger1969.1.json)
 
 Stillinger and Salsburg asked about interchanging compression and the thermodynamic limit. For the leading equilibrium pressure coefficient in three dimensions both orders give three in compatible periodic boxes. The proof includes the bulk pressure at interior densities. The Lean results use the geometric and ensemble estimates as hypotheses.
 
