@@ -243,6 +243,25 @@ def halfSeries {d : ℕ} (f : Space d → ℝ) (i : Fin d) := gated f (gateHalf 
 
 def stepSeries (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^n
 
+/-- Absolute density coefficients before normalizing the displacement measure. -/
+def raw {d : ℕ} (f : Space d → ℝ) (n : ℕ) := mass f ^ n * rooted f n
+
+/-- Magnitude of the negative density, evaluated at the physical activity magnitude. -/
+def densityAbs {d : ℕ} (f : Space d → ℝ) (y : ℝ) :=
+  ∑' n, raw f n * y^(n+1)
+
+/-- Linear interpolation of the pair interactions. -/
+def blend {d : ℕ} (f g : Space d → ℝ) (t : ℝ) (x : Space d) :=
+  f x + t * (g x - f x)
+
+/-- The characteristic map for an extra interaction of mass H. -/
+def shiftedPoint {d : ℕ} (f : Space d → ℝ) (H y : ℝ) :=
+  y * Real.exp (-H * densityAbs f y)
+
+/-- Supremum on the open activity interval. -/
+def limitingRadius {d : ℕ} (f : Space d → ℝ) (H : ℝ) :=
+  sSup (shiftedPoint f H '' Set.Ioo 0 (radius f))
+
 def edgePressure (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^(n+1) / (n+1:ℝ)
 
 /-- Coefficients of V' = L V. -/
@@ -625,6 +644,52 @@ theorem pressureSeries {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repuls
 /-- The hard-sphere interaction satisfies the assumptions. -/
 theorem sphereRepulsive : Repulsive hardCore := by sorry
 
+/-- Bond differentiation with a uniform bound for the error in the convolution. -/
+theorem bondVariation {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hfg : f ≤ g)
+    {ε : ℝ} (hε : ∀ x, g x - f x ≤ ε) (n : ℕ) :
+    ContinuousOn (fun t => raw (blend f g t) (n+1)) (Set.Icc 0 1) ∧
+    ∀ t ∈ Set.Ioo (0:ℝ) 1, ∃ a : ℝ,
+      HasDerivAt (fun s => raw (blend f g s) (n+1)) a t ∧ 0 ≤ a ∧
+      let u := raw (blend f g t)
+      let B := (mass g - mass f) * (n+2:ℝ) / 2 * convolution u u n
+      a ≤ B ∧ B - a ≤ ε * (n+1:ℝ)*(n+2:ℝ)/2 * u (n+1) := by sorry
+
+/-- Adding repulsion increases the absolute coefficients and decreases the radius. -/
+theorem orderedBonds {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hfg : f ≤ g) :
+    raw f ≤ raw g ∧ radius g ≤ radius f := by sorry
+
+/-- Radius comparison for extra interaction of prescribed total mass. -/
+theorem addedMass {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hfg : f ≤ g) :
+    limitingRadius f (mass g - mass f) ≤ radius g := by sorry
+
+/-- The characteristic map has an interior maximum at positive added mass. -/
+theorem criticalPoint {d : ℕ} (hd : 0 < d) {f : Space d → ℝ}
+    (hf : Repulsive f) {H : ℝ} (hH : 0 < H) :
+    ∃ y ∈ Set.Ioo 0 (radius f), shiftedPoint f H y = limitingRadius f H ∧
+      HasDerivAt (shiftedPoint f H) 0 y ∧ StrictMonoOn (shiftedPoint f H) (Set.Icc 0 y) := by sorry
+
+/-- Diffuse additions attain the lower bound in the limit. -/
+theorem diffuseLimit {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {H : ℝ} (hH : 0 < H) (g : ℕ → Space d → ℝ) (hg : ∀ j, Repulsive (g j))
+    (hle : ∀ j, f ≤ g j) (hm : ∀ j, mass (g j) - mass f = H)
+    (he : ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop, ∀ x, g j x - f x ≤ ε) :
+    Tendsto (fun j => radius (g j)) atTop (𝓝 (limitingRadius f H)) := by sorry
+
+/-- The infimum ranges over all repulsions above f with fixed extra mass. -/
+theorem infimumRadius {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {H : ℝ} (hH : 0 < H) :
+    IsGLB {R | ∃ g, Repulsive g ∧ f ≤ g ∧ mass g - mass f = H ∧ R = radius g}
+      (limitingRadius f H) := by sorry
+
+/-- Universal comparison with hard rods, including changes in both directions. -/
+theorem radiusChange {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (w : ℝ) (hw : w ∈ Set.Ioo (0:ℝ) 1) :
+    let H := ∫ x, max (g x - f x) 0
+    radius f * w * Real.exp (1-w-2*(H/mass f)*w/(1-w)) ≤ radius g := by sorry
+
 open Packing
 
 /-- The thermodynamic conclusion from the packing and contact volume inequalities. -/
@@ -696,6 +761,22 @@ theorem dimensionEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsi
 theorem dimensionDecay {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ,
       (rooted f n / growth f ^ n)^(2*(d+1)) * (n+1:ℝ)^d ≤ B := by sorry
+
+/-- Quantitative lower bound for the absolute pressure at the critical activity. -/
+theorem pressureFloor {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let r := (growth f)⁻¹
+    1/2 + 2/3 * (r - (Real.exp 1)⁻¹) ≤ edgePressure (rooted f) r := by sorry
+
+/-- Comparison with the unrooted Cayley series, followed by the radial tail. -/
+theorem pressureCeiling {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let u := rooted f
+    edgePressure u (Real.exp 1)⁻¹ ≤ 1/2 ∧
+      edgePressure u (growth f)⁻¹ ≤ 1/2 + 2 * Real.sqrt (2 * (1 - growth f / Real.exp 1)) := by sorry
+
+/-- The full interval of limiting absolute pressures occurs already on the line. -/
+theorem edgeRange :
+    {p : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ p = edgePressure (rooted f) (growth f)⁻¹} =
+      Set.Ioc (1/2) 2 := by sorry
 
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :

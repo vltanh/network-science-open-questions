@@ -243,6 +243,25 @@ def halfSeries {d : ℕ} (f : Space d → ℝ) (i : Fin d) := gated f (gateHalf 
 
 def stepSeries (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^n
 
+/-- Absolute density coefficients before normalizing the displacement measure. -/
+def raw {d : ℕ} (f : Space d → ℝ) (n : ℕ) := mass f ^ n * rooted f n
+
+/-- Magnitude of the negative density, evaluated at the physical activity magnitude. -/
+def densityAbs {d : ℕ} (f : Space d → ℝ) (y : ℝ) :=
+  ∑' n, raw f n * y^(n+1)
+
+/-- Linear interpolation of the pair interactions. -/
+def blend {d : ℕ} (f g : Space d → ℝ) (t : ℝ) (x : Space d) :=
+  f x + t * (g x - f x)
+
+/-- The characteristic map for an extra interaction of mass H. -/
+def shiftedPoint {d : ℕ} (f : Space d → ℝ) (H y : ℝ) :=
+  y * Real.exp (-H * densityAbs f y)
+
+/-- Supremum on the open activity interval. -/
+def limitingRadius {d : ℕ} (f : Space d → ℝ) (H : ℝ) :=
+  sSup (shiftedPoint f H '' Set.Ioo 0 (radius f))
+
 def edgePressure (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^(n+1) / (n+1:ℝ)
 
 /-- Coefficients of V' = L V. -/
