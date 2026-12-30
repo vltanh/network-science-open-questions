@@ -7,6 +7,9 @@ import all MayerRatios.Activity
 import all MayerRatios.Anchor
 import all MayerRatios.Averages
 import all MayerRatios.Averaging
+import all MayerRatios.Background
+import all MayerRatios.BackgroundMass
+import all MayerRatios.BackgroundSplit
 import all MayerRatios.Balanced
 import all MayerRatios.Bfs
 import all MayerRatios.BfsDistance
@@ -54,6 +57,7 @@ import all MayerRatios.Decay
 import all MayerRatios.DecayMass
 import all MayerRatios.DecayWindow
 import all MayerRatios.Defs
+import all MayerRatios.Dimension
 import all MayerRatios.Edge
 import all MayerRatios.Equal
 import all MayerRatios.EqualKernel
@@ -120,13 +124,23 @@ import all MayerRatios.RodEquality
 import all MayerRatios.RodRate
 import all MayerRatios.Rods
 import all MayerRatios.RootSymmetry
+import all MayerRatios.Screen
+import all MayerRatios.ScreenCompare
+import all MayerRatios.ScreenFar
+import all MayerRatios.ScreenGrowth
+import all MayerRatios.ScreenIntegral
+import all MayerRatios.ScreenNear
+import all MayerRatios.ScreenRate
 import all MayerRatios.Secants
 import all MayerRatios.SharpEdge
 import all MayerRatios.Shift
+import all MayerRatios.Shifted
 import all MayerRatios.Soften
 import all MayerRatios.SoftenCoefficient
 import all MayerRatios.SoftenLimit
 import all MayerRatios.SoftenWeight
+import all MayerRatios.Spatial
+import all MayerRatios.SpatialTail
 import all MayerRatios.Sphere
 import all MayerRatios.Strict
 import all MayerRatios.StrictLoss
@@ -141,6 +155,7 @@ import all MayerRatios.TestRates
 import all MayerRatios.Thermodynamics
 import all MayerRatios.Tilings
 import all MayerRatios.Tonks
+import all MayerRatios.TranslateLoss
 import all MayerRatios.Transport
 import all MayerRatios.TransportBase
 import all MayerRatios.TreeBase
@@ -205,6 +220,9 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.pairBranch,
     `MayerRatiosChallenge.markedMass,
     `MayerRatiosChallenge.markedEdge,
+    `MayerRatiosChallenge.dimensionODE,
+    `MayerRatiosChallenge.dimensionEdge,
+    `MayerRatiosChallenge.dimensionDecay,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
     `MayerRatiosChallenge.curvature,

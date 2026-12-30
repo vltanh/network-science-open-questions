@@ -2,7 +2,7 @@ module
 
 public import MayerRatios.Averages
 public import MayerRatios.BranchLaw
-public import MayerRatios.Decay
+public import MayerRatios.Dimension
 public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
 public import MayerRatios.HotSlope
@@ -391,6 +391,30 @@ theorem markedEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive 
     Tendsto χ (𝓝[<] r) atTop ∧
       ∀ δ : ℝ, 0 < δ → ∀ᶠ x in 𝓝[<] r, 1 ≤ (r-x)*χ x^2*(2*α*r+δ) := by
   exact MayerRatios.markedEdge hd hf
+
+/-- A dimension-dependent differential bound throughout the positive radial interval. -/
+theorem dimensionODE {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    ∃ c : ℝ, 0 < c ∧ ∀ x : ℝ, 0 ≤ x → x < (growth f)⁻¹ →
+      ∃ a : ℝ, HasDerivAt (stepSeries (rooted f)) a x ∧
+        c * (stepSeries (rooted f) x)^(d+2) ≤ a := by
+  exact MayerRatios.dimensionODE hd hf
+
+/-- Radial bound and critical tail at fixed dimension and interaction. -/
+theorem dimensionEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let r := (growth f)⁻¹
+    let u := rooted f
+    ∃ B : ℝ, 0 < B ∧
+      (∀ x : ℝ, 0 ≤ x → x < r → (r-x) * (stepSeries u x)^(d+1) ≤ B) ∧
+      ∀ N : ℕ, 1 ≤ N →
+        (edgePressure u r - ∑ n ∈ Finset.range N, u n * r^(n+1) / (n+1:ℝ))^(d+1) *
+          (N:ℝ)^d ≤ B := by
+  exact MayerRatios.dimensionEdge hd hf
+
+/-- Pointwise decay at the dimension-dependent exponent. -/
+theorem dimensionDecay {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ,
+      (rooted f n / growth f ^ n)^(2*(d+1)) * (n+1:ℝ)^d ≤ B := by
+  exact MayerRatios.dimensionDecay hd hf
 
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :

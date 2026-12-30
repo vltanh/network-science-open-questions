@@ -14,7 +14,7 @@ open Finset Filter Topology
 open scoped Classical
 noncomputable section
 
-private lemma cauchy {u v : ℕ → ℝ} {x a b : ℝ}
+lemma cauchy {u v : ℕ → ℝ} {x a b : ℝ}
     (hu : HasSum (fun n => u n * x^n) a) (hv : HasSum (fun n => v n * x^n) b) :
     HasSum (fun n => convolution u v n * x^n) (a*b) := by
   have h := hasSum_sum_range_mul_of_summable_norm hu.summable.norm hv.summable.norm
@@ -25,7 +25,7 @@ private lemma cauchy {u v : ℕ → ℝ} {x a b : ℝ}
   have k := Nat.le_of_lt_succ (mem_range.mp hi)
   rw [mul_mul_mul_comm (u i), ← pow_add, Nat.add_sub_of_le k]
 
-private lemma shift {u : ℕ → ℝ} {x a : ℝ} (h : HasSum (fun n => u n * x^n) a) :
+lemma shift {u : ℕ → ℝ} {x a : ℝ} (h : HasSum (fun n => u n * x^n) a) :
     HasSum (fun n => forward u n * x^n) (x*a) := by
   rw [← hasSum_nat_add_iff' 1]
   simp only [forward, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel, sum_range_one,
@@ -48,8 +48,9 @@ lemma series_sum {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
     exact mul_le_mul_of_nonneg_right (hu n).2 (pow_nonneg hx _)
   exact ⟨hs,hs.tsum_pos hp 0 (by simpa using zero_lt_one.trans_le (hu 0).1)⟩
 
-private lemma series_derivative {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
-    (hu : ∀ n, 1 ≤ u n ∧ u n ≤ g^n) (hx : 0 ≤ x) (hr : x < g⁻¹) :
+lemma bounded_series_derivative {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
+    (hu : ∀ n, 0 ≤ u n ∧ u n ≤ g^n) (hx : 0 ≤ x) (hr : x < g⁻¹)
+    (hsum : Summable fun n => u n * x^n) :
     ∃ a : ℝ, HasDerivAt (stepSeries u) a x ∧
       HasSum (fun n : ℕ => (n+1:ℝ)*u (n+1)*x^n) a := by
   obtain ⟨b,hxb,hb⟩ := exists_between hr
@@ -68,7 +69,7 @@ private lemma series_derivative {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
     | succ n =>
       have hby : ‖y‖ ≤ b := by rw [Real.norm_eq_abs]; exact (abs_lt.mpr hy).le
       simp only [d,Nat.add_sub_cancel,norm_mul,norm_pow,
-        Real.norm_of_nonneg (zero_le_one.trans (hu _).1),Real.norm_natCast]
+        Real.norm_of_nonneg ((hu _).1),Real.norm_natCast]
       calc
         _ ≤ g^(n+1) * ((n.succ:ℝ) * b^n) := by
           exact mul_le_mul (hu _).2 (mul_le_mul_of_nonneg_left
@@ -78,7 +79,7 @@ private lemma series_derivative {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
   have hx' : x ∈ Set.Ioo (-b) b := ⟨by linarith,hxb⟩
   have hd := hasDerivAt_tsum_of_isPreconnected (g := fun (n : ℕ) (y : ℝ) => u n * y^n)
     (g' := d) maj isOpen_Ioo isPreconnected_Ioo
-    (fun n y _ => (hasDerivAt_pow n y).const_mul (u n)) bd hx' (series_sum hg hu hx hr).1 hx'
+    (fun n y _ => (hasDerivAt_pow n y).const_mul (u n)) bd hx' hsum hx'
   have hs := Summable.of_norm_bounded (f := fun n => d n x) maj (fun n => bd n x hx')
   refine ⟨_,hd,?_⟩
   rw [hs.tsum_eq_zero_add]
@@ -88,6 +89,13 @@ private lemma series_derivative {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
   intro n
   simp only [d,Nat.add_sub_cancel,Nat.cast_add,Nat.cast_one]
   ring
+
+private lemma series_derivative {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
+    (hu : ∀ n, 1 ≤ u n ∧ u n ≤ g^n) (hx : 0 ≤ x) (hr : x < g⁻¹) :
+    ∃ a : ℝ, HasDerivAt (stepSeries u) a x ∧
+      HasSum (fun n : ℕ => (n+1:ℝ)*u (n+1)*x^n) a :=
+  bounded_series_derivative hg (fun n => ⟨zero_le_one.trans (hu n).1,(hu n).2⟩)
+    hx hr (series_sum hg hu hx hr).1
 
 /-- A coefficient surplus at order one gives a linear correction to the derivative. -/
 lemma ode_surplus {u : ℕ → ℝ} {g x δ : ℝ} (hg : 0 < g)
