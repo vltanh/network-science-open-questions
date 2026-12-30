@@ -411,10 +411,25 @@ import all MayerRatios.SlitExpansion
 import all MayerRatios.SlitIdentify
 import all MayerRatios.SlitPath
 import all MayerRatios.SlitReal
+import all MayerRatios.SmoothAverage
+import all MayerRatios.SmoothDefs
 import all MayerRatios.SmoothFailure
+import all MayerRatios.SmoothGeneric
+import all MayerRatios.SmoothLimit
 import all MayerRatios.SmoothOrder
+import all MayerRatios.SmoothPair
+import all MayerRatios.SmoothPairContract
+import all MayerRatios.SmoothPairDecay
+import all MayerRatios.SmoothPairMixture
+import all MayerRatios.SmoothPairScale
+import all MayerRatios.SmoothPeaks
+import all MayerRatios.SmoothSectors
 import all MayerRatios.SmoothShell
 import all MayerRatios.SmoothShellBasic
+import all MayerRatios.SmoothSpace
+import all MayerRatios.SmoothSpaceBump
+import all MayerRatios.SmoothSpaceClosed
+import all MayerRatios.SmoothTilt
 import all MayerRatios.Soften
 import all MayerRatios.SoftenCoefficient
 import all MayerRatios.SoftenLimit
@@ -560,6 +575,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.lowBarrier,
     `MayerRatiosChallenge.sectorFree,
     `MayerRatiosChallenge.atomSector,
+    `MayerRatiosChallenge.smoothSectors,
     `MayerRatiosChallenge.genericSectors,
     `MayerRatiosChallenge.bondVariation,
     `MayerRatiosChallenge.criticalPoint,

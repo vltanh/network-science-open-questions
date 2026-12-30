@@ -18,7 +18,7 @@ public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
 public import MayerRatios.ProfileHolomorphic
 public import MayerRatios.Sector
-public import MayerRatios.SectorGeneric
+public import MayerRatios.SmoothSectors
 public import MayerRatios.TreeEndpoint
 public import MayerRatios.WallThreshold
 public import MayerRatios.Zeros
@@ -434,6 +434,19 @@ theorem atomSector {τ : Measure ℝ} (ht : Thresholds 1 τ) (hm : 0 < τ {1}) :
       ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
         gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by
   exact MayerRatios.atomSector ht hm
+
+open scoped ContDiff
+
+/-- A fixed smooth monotone Mayer function with zeros in every positive sector. -/
+theorem smoothSectors :
+    ∃ f : Space 1 → ℝ, Repulsive f ∧ ContDiff ℝ ∞ f ∧
+      (∀ x, |x 0| ≤ 1 → f x = 1) ∧ (∀ x, 2 ≤ |x 0| → f x = 0) ∧
+      StrictAntiOn (fun r : ℝ => f (fun _ => r)) (Set.Icc 1 2) ∧
+      ∀ ε M : ℝ, 0 < ε → 0 < M →
+        ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, M < z.re ∧ 0 < z.im ∧ z.im < ε * z.re) ∧
+          ∃ c : ℝ, 0 < c ∧ ∀ᶠ L : ℝ in atTop,
+            zerosAtLeast (gasSum f (Set.Icc 0 (fun _ => L))) K (c*L) := by
+  exact MayerRatios.smoothSectors
 
 /-- In the weak topology a generic fixed law has zeros in every positive sector. -/
 theorem genericSectors :
