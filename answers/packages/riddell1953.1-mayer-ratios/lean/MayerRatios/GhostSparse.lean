@@ -11,7 +11,7 @@ open Filter Topology Finset MeasureTheory
 open scoped Classical
 noncomputable section
 
-variable {d : ℕ} {f : Space d → ℝ}
+variable {d : ℕ} {f g : Space d → ℝ}
 
 /-- Marker of the exceptional set in the leaf bound. -/
 def few (n l : ℕ) : ℝ := if (l:ℝ) < 1/400*n then 1 else 0
@@ -43,7 +43,7 @@ lemma small_choices {n j L : ℕ} {b : ℕ × ℕ}
   linarith
 
 namespace Family
-variable (F : Family f)
+variable (F : Family f g)
 
 lemma short_branch {n j : ℕ} (hj : 1024*j ≤ n) (T : Tree (Fin (j+n))) (b : ℕ × ℕ) :
     (if (b.2:ℝ) < 1/16384*n then F.A (j+n) T b * block b n else 0) ≤
@@ -63,7 +63,7 @@ lemma short_branch {n j : ℕ} (hj : 1024*j ≤ n) (T : Tree (Fin (j+n))) (b : �
 
 lemma short_bound {t : ℝ} (ht : 0 < t) {n j : ℕ} (hj : 1024*j ≤ n) :
     rare t (1/16384) (F.coeff t (j+n)) n ≤
-      prefactor (j+n) * t^n * ∑ T : Tree (Fin (j+n)), few n #T.leaves * face T f n := by
+      prefactor (j+n) * t^n * ∑ T : Tree (Fin (j+n)), few n #T.leaves * face T f g n := by
   rw [rare,tsum_eq_sum (s := box (j+n)) (fun b hb => by rw [F.outside _ _ _ b hb,ite_self])]
   simp only [degree,expand F (j+n),mul_sum]
   rw [sum_comm (s := univ)]

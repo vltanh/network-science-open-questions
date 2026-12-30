@@ -1,6 +1,7 @@
 module
 
 public import MayerRatios.Insertion
+public import MayerRatios.ProfileSites
 
 @[expose] public section
 
@@ -17,8 +18,8 @@ def occupied (t : Tree ι) (n : ℕ) : Finset (Finset ι) :=
   (univ.powersetCard n).filter (fun S => t.leavesᶜ ⊆ S)
 
 /-- Total integrated weight for a given retained size, before summing over the enlarged tree. -/
-def face (t : Tree ι) (f : Space d → ℝ) (n : ℕ) : ℝ :=
-  ∑ S ∈ occupied t n, ∫ z, ∏ i ∈ S, ∏ j ∈ S, t.pair f z i j ∂Tree.sample ι f
+def face (t : Tree ι) (f g : Space d → ℝ) (n : ℕ) : ℝ :=
+  ∑ S ∈ occupied t n, ∫ z, ∏ i ∈ S, ∏ j ∈ S, Profile.choice t f g z i j ∂Tree.sample ι f
 
 /-- A conflict is forbidden exactly when both its endpoints are retained. -/
 def clean (E : Finset (ι × ι)) (S : Finset ι) : Prop := ∀ i ∈ S, ∀ j ∈ S, (i,j) ∉ E

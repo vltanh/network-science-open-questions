@@ -12,16 +12,16 @@ open Filter Topology Finset MeasureTheory
 open scoped Classical
 noncomputable section
 
-variable {d : ℕ} {f : Space d → ℝ}
+variable {d : ℕ} {f g : Space d → ℝ}
 
-structure Family (f : Space d → ℝ) where
+structure Family (f g : Space d → ℝ) where
   A : ∀ N, Tree (Fin N) → ℕ × ℕ → ℝ
   nonneg : ∀ N t b, 0 ≤ A N t b
   support : ∀ N t b, ¬valid N #t.leaves b → A N t b = 0
-  expand : ∀ N t n, face t f n = ∑ b ∈ box N, A N t b * block b n
+  expand : ∀ N t n, face t f g n = ∑ b ∈ box N, A N t b * block b n
 
-lemma family_exists (hf : Repulsive f) : Nonempty (Family f) := by
-  choose p hp hp' using fun N (t : Tree (Fin N)) => pattern hf t
+lemma family_exists (hf : Repulsive f) (hg : Gate g) : Nonempty (Family f g) := by
+  choose p hp hp' using fun N (t : Tree (Fin N)) => pattern hf hg t
   choose F hF hs hex using fun N (t : Tree (Fin N)) (E : Finset (Fin N × Fin N)) => branch t E
   simp only [Fintype.card_fin] at hs hex
   refine ⟨fun N t b => ∑ E, p N t E * F N t E b,?_,?_,?_⟩
@@ -47,7 +47,7 @@ lemma term_exponent (t : ℝ) (b : ℕ × ℕ) (n : ℕ) :
 
 namespace Family
 
-variable (F : Family f)
+variable (F : Family f g)
 
 def coeff (t : ℝ) (N : ℕ) (b : ℕ × ℕ) :=
   prefactor N * t^b.1 * ∑ T, F.A N T b
@@ -75,7 +75,7 @@ lemma degree (t : ℝ) (N n : ℕ) (b : ℕ × ℕ) :
   linear_combination (prefactor N * ∑ T, F.A N T b) * term_exponent t b n
 
 lemma total (t : ℝ) (N n : ℕ) :
-    row t (F.coeff t N) n = prefactor N * t^n * ∑ T : Tree (Fin N), face T f n := by
+    row t (F.coeff t N) n = prefactor N * t^n * ∑ T : Tree (Fin N), face T f g n := by
   rw [row,tsum_eq_sum (F.outside t N n)]
   simp only [degree,expand F N,←mul_sum]
   rw [sum_comm]
