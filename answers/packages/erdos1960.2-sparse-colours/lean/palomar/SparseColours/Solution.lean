@@ -9,6 +9,9 @@ public import SparseColours.Profile
 public import SparseColours.VectorObstruction
 public import SparseColours.EarlyCriterion
 public import SparseColours.Deviation
+public import SparseColours.RepeatFinite
+public import SparseColours.RepeatCorrection
+public import SparseColours.RepeatMean
 
 public section
 
@@ -573,5 +576,18 @@ theorem surplus_witness {V : Type} [Fintype V] (q : ℕ) [NeZero q] (hq : 3 ≤ 
   SparseColours.surplus_witness q hq x hs
 
 theorem sparse_deviation : SparseDeviation := SparseColours.Deviation.sparse_deviation
+
+theorem repeat_step : RepeatStep := Repeated.repeat_step
+
+theorem sampling_law : SamplingLaw := Repeated.comparison
+
+theorem sampling_mean : SamplingMean := SparseColours.sampling_mean repeat_step sampling_law
+
+theorem repeat_correction : RepeatCorrection := SparseColours.repeat_correction repeat_step sharp_differences
+
+theorem repeat_correction_lower (q : ℕ) [NeZero q] (hq : 3 ≤ q) (B : ℝ) :
+    ∃ b : ℝ, 0 < b ∧ ∀ᶠ n : ℕ in atTop, ∀ m : ℕ,
+      |(m:ℝ) - meanAt q n 0| ≤ B * Real.sqrt n →
+      b / Real.sqrt n ≤ failureProb (Fin n) q 0 (m+1) - drawFailure q n 0 (m+1) := SparseColours.repeat_correction_lower repeat_correction q hq B
 
 end SparseColoursChallenge

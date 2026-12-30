@@ -139,11 +139,27 @@ import all SparseColours.RateLimit
 import all SparseColours.Reach
 import all SparseColours.Relations
 import all SparseColours.RelativeMass
+import all SparseColours.RepeatCorrection
+import all SparseColours.RepeatCorrectionTransfer
+import all SparseColours.RepeatEdges
+import all SparseColours.RepeatFinite
+import all SparseColours.RepeatInterpolate
+import all SparseColours.RepeatMass
+import all SparseColours.RepeatMean
+import all SparseColours.RepeatMeanBalance
+import all SparseColours.RepeatMeanBudget
+import all SparseColours.RepeatMeanMoment
+import all SparseColours.RepeatMeanScale
+import all SparseColours.RepeatMeanTails
+import all SparseColours.RepeatStep
+import all SparseColours.RepeatedLaw
+import all SparseColours.RepeatedLawGlobal
 import all SparseColours.Reserve
 import all SparseColours.ReservedSlots
 import all SparseColours.RestartDefs
 import all SparseColours.ReverseWeight
 import all SparseColours.RootPairs
+import all SparseColours.SamplingDefs
 import all SparseColours.Selection
 import all SparseColours.Sensitivity
 import all SparseColours.Setup
@@ -294,7 +310,12 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.early_law,
     `SparseColoursChallenge.profile_law,
     `SparseColoursChallenge.surplus_witness,
-    `SparseColoursChallenge.sparse_deviation]
+    `SparseColoursChallenge.sparse_deviation,
+    `SparseColoursChallenge.repeat_step,
+    `SparseColoursChallenge.sampling_law,
+    `SparseColoursChallenge.sampling_mean,
+    `SparseColoursChallenge.repeat_correction,
+    `SparseColoursChallenge.repeat_correction_lower]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
