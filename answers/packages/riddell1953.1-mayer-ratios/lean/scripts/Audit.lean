@@ -102,6 +102,7 @@ import all MayerRatios.Logarithm
 import all MayerRatios.Marked
 import all MayerRatios.Mass
 import all MayerRatios.Mixtures
+import all MayerRatios.Modulus
 import all MayerRatios.Moments
 import all MayerRatios.Nbc
 import all MayerRatios.NbcBernoulli
@@ -111,6 +112,7 @@ import all MayerRatios.NbcRising
 import all MayerRatios.NbcToggle
 import all MayerRatios.NbcWeights
 import all MayerRatios.Neighborhood
+import all MayerRatios.Optimum
 import all MayerRatios.Overlap
 import all MayerRatios.Physical
 import all MayerRatios.Pivot
@@ -255,6 +257,8 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.pressureFloor,
     `MayerRatiosChallenge.pressureCeiling,
     `MayerRatiosChallenge.edgeRange,
+    `MayerRatiosChallenge.holderRadius,
+    `MayerRatiosChallenge.sharpHolder,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
     `MayerRatiosChallenge.curvature,

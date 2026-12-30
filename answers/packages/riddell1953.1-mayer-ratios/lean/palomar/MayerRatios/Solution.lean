@@ -2,10 +2,11 @@ module
 
 public import MayerRatios.Averages
 public import MayerRatios.Dimension
-public import MayerRatios.FlowExtreme
 public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
 public import MayerRatios.HotSlope
+public import MayerRatios.Modulus
+public import MayerRatios.Optimum
 public import MayerRatios.Value
 
 public section
@@ -486,6 +487,20 @@ theorem edgeRange :
     {p : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ p = edgePressure (rooted f) (growth f)⁻¹} =
       Set.Ioc (1/2) 2 := by
   exact MayerRatios.edgeRange
+
+/-- Uniform modulus of the logarithmic activity radius on a fixed mass class. -/
+theorem holderRadius {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hm : mass g = mass f)
+    {q : ℝ} (hq : 0 ≤ q) (h : (∫ x, |g x - f x|) ≤ q^3 * mass f) :
+    |Real.log (radius g) - Real.log (radius f)| ≤ (3/2:ℝ)*q^2 := by
+  exact MayerRatios.holderRadius hd hf hg hm hq h
+
+/-- The constant and exponent are sharp already in one dimension and at arbitrarily short scales. -/
+theorem sharpHolder {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
+    ∃ f g : Space 1 → ℝ, Repulsive f ∧ Repulsive g ∧ mass f = 1 ∧ mass g = 1 ∧
+      ∃ q ∈ Set.Ioo (0:ℝ) b, (∫ x, |g x - f x|) ≤ q^3 ∧
+        a*q^2 < Real.log (radius f) - Real.log (radius g) := by
+  exact MayerRatios.sharpHolder ha hb
 
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
