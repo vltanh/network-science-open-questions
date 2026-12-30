@@ -10,6 +10,7 @@ public import MayerRatios.HotSlope
 public import MayerRatios.Modulus
 public import MayerRatios.Optimum
 public import MayerRatios.TreeEndpoint
+public import MayerRatios.WallThreshold
 
 public section
 
@@ -608,6 +609,69 @@ theorem treeEndpoint {d : ℕ → ℕ} (hd : ∀ j, 0 < d j)
     (Tendsto r atTop (𝓝 (Real.exp 1)⁻¹) ↔ Tendsto T₄ atTop (𝓝 0)) ∧
       (Tendsto Q atTop (𝓝 (1/2)) ↔ Tendsto T₄ atTop (𝓝 0)) := by
   exact MayerRatios.treeEndpoint hd hf
+
+/-- Separated copies of a free cube give the thermodynamic surface bound. -/
+theorem cubeSurface (L : ℕ) (hL : 0 < L) (t : ℝ) :
+    let p := physicalPressure hardCore t
+    p ≤ boxPressure hardCore L t ∧
+      boxPressure hardCore L t ≤ (1 + 1 / (L:ℝ))^3 * p := by
+  exact MayerRatios.cubeSurface L hL t
+
+/-- The pressure correction for growing free cubes when activity also varies. -/
+theorem cubeExcess {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
+    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
+    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    (hs : Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0)) :
+    Tendsto (fun j => logPartition hardCore (cube 3 (L j)) (t j) / Counts.speed (L j)
+      - t j + 3 * Real.log (t j) + 3) atTop (𝓝 γ) := by
+  exact MayerRatios.cubeExcess hp hL ht hs
+
+/-- Exponential tilting of fixed-count integrals gives the deficit large deviation
+principle whenever the pressure asymptotic holds at each positive multiple of t. -/
+theorem countDeviations {Q : ℕ → ℕ → ℝ} (hq : ∀ j n, 0 ≤ Q j n)
+    (hzero : ∀ j, 0 < Q j 0)
+    (hsum : ∀ j, ∀ s : ℝ, Summable fun n => Q j n * Real.exp s ^ n)
+    {a t : ℕ → ℝ} (ha : Tendsto a atTop atTop) (ht : Tendsto t atTop atTop)
+    {γ : ℝ} (hp : ∀ c : ℝ, 0 < c →
+      Tendsto (fun j => Real.log (Counts.grand (Q j) (c*t j)) / a j
+        - c*t j + 3 * Real.log (c*t j) + 3) atTop (𝓝 γ)) :
+    Counts.largeDeviations Q a t := by
+  exact MayerRatios.countDeviations hq hzero hsum ha ht hp
+
+/-- The free-cube count law for hard spheres, conditional on the bulk pressure limit. -/
+theorem sphereDeviations {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
+    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
+    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    (hs : Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0)) :
+    Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
+      (fun j => Counts.speed (L j)) t := by
+  exact MayerRatios.sphereDeviations hp hL ht hs
+
+/-- Independent displacements within mutually separated site regions, including
+all assignments of labels. -/
+theorem siteVolume {n : ℕ} {D : Set (Space 3)} (hD : MeasurableSet D)
+    (hV : volume D ≠ ⊤) (U : Fin n → Set (Space 3))
+    (hU : ∀ i, MeasurableSet (U i)) (hs : ∀ i, U i ⊆ D)
+    (hsep : ∀ i j, i ≠ j → ∀ x ∈ U i, ∀ y ∈ U j, 1 ≤ ∑ l, (x l - y l)^2) :
+    (∏ i, volume.real (U i)) ≤ gasCoeff hardCore D n := by
+  exact MayerRatios.siteVolume hD hV U hU hs hsep
+
+/-- The even or odd sublattice in a free cube provides an explicit trial volume. -/
+theorem freeTrial {L j : ℕ} (hL : 0 < L) {u : ℝ} (hu : 0 < u) (hu' : u ≤ 1)
+    (hroom : (j:ℝ) + u ≤ Real.sqrt 2 * L) :
+    let N := ((j+1)^3+1)/2
+    (u / (100 * L))^(3*N) ≤ gasCoeff hardCore (cube 3 L) N := by
+  exact MayerRatios.freeTrial hL hu hu' hroom
+
+/-- In free cubes the pressure asymptotic in the bulk implies an exact criterion
+for the deficit large deviation principle. -/
+theorem sphereThreshold {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
+    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
+    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) :
+    Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
+        (fun j => Counts.speed (L j)) t ↔
+      Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0) := by
+  exact MayerRatios.sphereThreshold hp hL ht
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}

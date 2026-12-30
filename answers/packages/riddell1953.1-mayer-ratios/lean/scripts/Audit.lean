@@ -56,6 +56,11 @@ import all MayerRatios.Compare
 import all MayerRatios.CompareSeries
 import all MayerRatios.Confined
 import all MayerRatios.Connected
+import all MayerRatios.CountClosed
+import all MayerRatios.CountDeviations
+import all MayerRatios.CountLimit
+import all MayerRatios.CountSphere
+import all MayerRatios.CountTilt
 import all MayerRatios.Curvature
 import all MayerRatios.Cycle
 import all MayerRatios.CycleGap
@@ -172,6 +177,7 @@ import all MayerRatios.Secants
 import all MayerRatios.SharpEdge
 import all MayerRatios.Shift
 import all MayerRatios.Shifted
+import all MayerRatios.SiteVolume
 import all MayerRatios.Soften
 import all MayerRatios.SoftenCoefficient
 import all MayerRatios.SoftenLimit
@@ -183,6 +189,9 @@ import all MayerRatios.Strict
 import all MayerRatios.StrictLoss
 import all MayerRatios.StrictRod
 import all MayerRatios.StrictSums
+import all MayerRatios.Surface
+import all MayerRatios.SurfacePair
+import all MayerRatios.SurfaceTiling
 import all MayerRatios.Suscept
 import all MayerRatios.TestBlock
 import all MayerRatios.TestIdentity
@@ -197,6 +206,9 @@ import all MayerRatios.Transport
 import all MayerRatios.TransportBase
 import all MayerRatios.TreeBase
 import all MayerRatios.TreeEndpoint
+import all MayerRatios.Trial
+import all MayerRatios.TrialLattice
+import all MayerRatios.TrialRegions
 import all MayerRatios.Upward
 import all MayerRatios.Value
 import all MayerRatios.ValueCeiling
@@ -207,6 +219,11 @@ import all MayerRatios.VaryBounds
 import all MayerRatios.VaryPeak
 import all MayerRatios.VarySlope
 import all MayerRatios.Virial
+import all MayerRatios.WallChoice
+import all MayerRatios.WallCount
+import all MayerRatios.WallGrid
+import all MayerRatios.WallPressure
+import all MayerRatios.WallThreshold
 import all MayerRatios.Solution
 
 open Lean Elab Command
@@ -294,6 +311,13 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.cycleGap,
     `MayerRatiosChallenge.cayleyLoss,
     `MayerRatiosChallenge.treeEndpoint,
+    `MayerRatiosChallenge.cubeSurface,
+    `MayerRatiosChallenge.cubeExcess,
+    `MayerRatiosChallenge.countDeviations,
+    `MayerRatiosChallenge.sphereDeviations,
+    `MayerRatiosChallenge.siteVolume,
+    `MayerRatiosChallenge.freeTrial,
+    `MayerRatiosChallenge.sphereThreshold,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
