@@ -637,11 +637,6 @@ theorem pressureSeries {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repuls
     (t : ℝ) (ht : Real.exp t ≤ radius f) :
     HasSum (fun n => graphMayer f n * Real.exp t ^ n) (physicalPressure f t) := by sorry
 
-/-- Dimension-free bounds on the growth rate and activity radius. -/
-theorem radiusInterval {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
-    Real.exp 1 / 2 ≤ growth f ∧ growth f ≤ Real.exp 1 ∧
-    (Real.exp 1)⁻¹ ≤ mass f * radius f ∧ mass f * radius f ≤ 2 / Real.exp 1 := by sorry
-
 /-- The exact range is realized in dimension one. -/
 theorem growthRange :
     {a : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ a = growth f} =
@@ -824,6 +819,15 @@ theorem lowBarrier {h : ℝ} (hh : 0 < h) (hw : h ≤ 1) :
       ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, z.im ≠ 0 ∨ -radius (barrier h p) < z.re) →
         ∀ᶠ L : ℝ in atTop, ∀ z ∈ K, gasSum (barrier h p) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by sorry
 
+/-- Log concavity of the threshold law excludes limiting zeros off the negative cut. -/
+theorem concaveZeros {τ : Measure ℝ} (ht : Thresholds 1 τ)
+    (hl : ∀ u v h : ℝ, u+h ≤ v → 0 < h →
+      τ.real (Set.Ico u (u+h)) * τ.real (Set.Ico (v+h) (v+2*h)) ≤
+      τ.real (Set.Ico (u+h) (u+2*h)) * τ.real (Set.Ico v (v+h))) :
+    ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, z.im ≠ 0 ∨ -radius (thresholdGas τ) < z.re) →
+      ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
+        gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by sorry
+
 /-- A uniformly bounded second moment about suitable centers under exponential tilts
 gives a sector without accumulation of partition zeros. -/
 theorem sectorFree {τ : Measure ℝ} (ht : Thresholds 1 τ)
@@ -895,12 +899,6 @@ theorem holderRadius {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
     (hf : Repulsive f) (hg : Repulsive g) (hm : mass g = mass f)
     {q : ℝ} (hq : 0 ≤ q) (h : (∫ x, |g x - f x|) ≤ q^3 * mass f) :
     |Real.log (radius g) - Real.log (radius f)| ≤ (3/2:ℝ)*q^2 := by sorry
-
-/-- The constant and exponent are sharp already in one dimension and at arbitrarily short scales. -/
-theorem sharpHolder {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
-    ∃ f g : Space 1 → ℝ, Repulsive f ∧ Repulsive g ∧ mass f = 1 ∧ mass g = 1 ∧
-      ∃ q ∈ Set.Ioo (0:ℝ) b, (∫ x, |g x - f x|) ≤ q^3 ∧
-        a*q^2 < Real.log (radius f) - Real.log (radius g) := by sorry
 
 /-- The unique maximizer is characterized by the stationarity equation. -/
 theorem maximumProfile {τ : ℝ} (ht : 0 < τ) :
