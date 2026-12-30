@@ -1,0 +1,770 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.28in,textheight=9.03in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\hypersetup{pdftitle={Network inhibition with terminal priorities},
+ pdfauthor={Formal Network Science},pdfsubject={Multiterminal flow interdiction}}
+\title[Network inhibition with terminal priorities]{Network inhibition with terminal priorities}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 90B10. Secondary 05C21, 05C10, 68Q25}
+\keywords{Network interdiction, lexicographic flow, surface graph, approximation scheme}
+\date{}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\lex}{\mathrm{lex}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\begin{document}
+\begin{abstract}
+Phillips asked how to allocate a budget to minimize maximum flow
+when sinks have different values or lexicographic priorities.
+We reduce the attack to pricing the vertices and paying for differences
+across edges. On a surface, a minimum with sparse price differences
+gives a dual circulation with few chains. Searching for the chains
+separately is exact even if their replacements overlap.
+For a fixed number of terminals and fixed orientable genus we obtain
+a pseudopolynomial algorithm and, for scalar values, a fully polynomial
+approximation scheme. The exact algorithm treats prescribed priorities
+and lexicographic sharing of normalized deliveries.
+\end{abstract}
+\maketitle
+
+\section{The attack and the result}
+
+A network has a source and several sinks. How should one spend
+a limited budget on edge damage if delivering a unit to one sink
+can be worth more than delivering it to another?
+Phillips \cite[\S7, p.~784]{ph} asks this question for linear
+objectives and in particular for lexicographic flows. Her model
+\cite[pp.~776--777]{ph} allows partial destruction at proportional
+cost. A single attack must work against every subsequent feasible
+routing of the commodity.
+
+We allow several sources. Flow is static, and the terminals admit
+optional nonnegative injections or deliveries with given upper bounds.
+Demand at a sink may be left unsatisfied. The value to be minimized is
+the maximum attainable after the attack, in one of the following orders.
+\begin{enumerate}
+\item For a price \(w_i\) at sink \(i\), use \(\sum_i w_i y_i\),
+where \(y_i\) is the net delivery.
+\item In a specified priority order, use the lexicographic order of
+\((y_1,\ldots,y_k)\).
+\item For positive normalizers \(\alpha_i\), sort the rates
+\(y_i/\alpha_i\) increasingly and compare the sorted vectors
+lexicographically. Equivalently, the supplier may first maximize total
+delivery and then optimize this sharing criterion, as proved below.
+The attacker compares the resulting vectors of rates.
+\end{enumerate}
+
+The budget is \(B\ge0\). An edge of capacity \(c_e\) and finite
+positive destruction cost \(d_e\) retains
+\(c_e(1-z_e/d_e)\) for spend \(0\le z_e\le d_e\).
+The spends sum to at most \(B\). Indestructible edges retain their
+original capacity and allow only spend zero. Free deletions may be
+made in advance. Data are rational. For exact time bounds, express
+the budget and finite costs in common integer units.
+The no-partial-damage variant restricts spend to zero or the full cost.
+
+\begin{mainanswer}
+There is an exact finite pricing algorithm on general directed or
+undirected networks for all the stated objectives. On a connected
+network with \(t\) terminals, given a cellular embedding in a closed
+orientable surface of genus \(g\), put \(h=t-1+2g\).
+With \(N\) the binary input length, an optimal attack can be computed in
+\[
+ N^{O(1+h^2)}(B+1)^2
+\]
+bit operations. The same bound holds with indivisible deletions.
+For the linear objective, an attack of value at most \(1+\epsilon\)
+times the minimum, within the original budget, can be computed in
+\(N^{O(1+h^2)}\operatorname{poly}(1/\epsilon)\) time.
+In particular the scalar problem admits an FPTAS for fixed \(t,g\).
+\end{mainanswer}
+
+Here the accuracy parameter is included in the encoding length when
+applicable. For a single source we may keep just its weak component.
+In other components deliveries must vanish. Fixed zeros can be
+reinserted in priority lists, or prefixed to sorted rates.
+The result includes the plane, with no requirement that terminals
+share a face. The approximation assertion concerns the scalar
+objective. The exact algorithms include both lexicographic orders.
+
+\subsection*{Related results}
+Phillips \cite[\S\S3--6]{ph} gives strong NP-completeness in
+general, planar algorithms and approximation schemes for a single
+source and sink. The lexicographic references in her question include
+Minieka \cite{mi} on network flows and schedules and Gallo, Grigoriadis
+and Tarjan \cite[\S4]{ggt} on parametric flow. In the latter's
+lexicographic sharing problem, priority depends on the ordering of the
+resulting rates. Bhandari and Khadka \cite[\S\S2--3]{bk} treat
+prescribed priorities with intermediate storage and the loss of
+one arc. Their interdictor can try each arc. Our budget allows
+simultaneous damage to different arcs in arbitrary proportions.
+
+Zenklusen \cite[\S\S3, 6--7 of the preprint]{ze} distinguishes
+reducing the flow to a specified level from preventing complete
+satisfaction of balanced demands. His multiterminal algorithm
+addresses the latter task. The result here gives the general threshold
+test for a bounded number of supply and demand terminals on a fixed
+orientable surface, including his Problem~1 with unit sink prices and
+indivisible deletions. The exponent depends on the terminal count.
+For a different objective, Colin de Verdi\`ere \cite[\S5, Lemma 5.1]{cd}
+bounds the complexity of a reduced multicut dual in terms of genus and
+terminals. In our problem it is the dimension of a space of signed
+circulations that bounds the number of chains. Their replacements
+need only preserve certain linear equations.
+
+\section{A price for every vertex}
+
+Represent each terminal by its own new leaf. At a source add a protected
+arc from the leaf to the original vertex, and at a sink add a protected
+arc to the leaf. Their capacities impose the upper bounds. A missing
+bound may be replaced by the sum of the original capacities, since the
+net injection or delivery at any original vertex is at most this sum.
+The original vertices conserve flow. This operation preserves the
+embedding and its genus. We assume there is at least one source and
+one sink, since otherwise the problem is trivial. For the linear
+criterion drop nonpositive prices by setting them to zero. Decomposing a
+flow into paths and cycles and discarding paths to those sinks proves
+that this leaves the maximum unchanged.
+
+Orient each edge for reference, from \(u_e\) to \(v_e\).
+After damage its signed flow satisfies \(-b_e\le f_e\le a_e\).
+A directed edge has \(b_e=0\) and an undirected one has
+\(a_e=b_e\), with the same spend affecting both directions.
+Write \(\partial f\) for net inflow. For the linear objective fix
+price zero at source leaves and \(w_i\) at sink leaves.
+Write \(x_e=p(v_e)-p(u_e)\) for the differences of any extension
+of these prices to the vertices. Define
+\[
+ \phi(a,b,x)=a\pos{x}+b\pos{-x},\qquad
+ \cost(a,b,x)=\sum_e\phi(a_e,b_e,x_e),\qquad
+ \pos{x}=\max(x,0).
+\]
+
+\begin{lemma}\label{lem:weak}
+For any vertex prices and signed flows within the bounds, with
+\(a_e,b_e\ge0\),
+\[
+ \sum_i p(i)\partial f(i)\le\cost(a,b,x).
+\]
+\end{lemma}
+\begin{proof}
+Each edge contributes \(x_e f_e\) on the left, at most its charge
+on the right by the endpoint bounds.
+\end{proof}
+
+At a maximum-value flow equality is possible. In its residual graph
+there is no directed path from a terminal of lower price to a terminal
+of higher price. Otherwise augmenting by a sufficiently small amount
+would improve the value. Leaves guarantee the injection and delivery
+conditions. Set \(p(v)\) to the greatest price of any terminal reachable
+from \(v\) in this graph, using zero if none is reachable and allowing
+paths of length zero. The prescribed prices hold. There is no price
+increase along a residual arc. Thus \(x_e>0\) forces \(f_e=a_e\)
+and \(x_e<0\) forces \(f_e=-b_e\). This proves equality edge by
+edge. The flow maximum exists by compactness.
+
+Consequently the optimum attack for linear prices minimizes \(\cost\)
+jointly over feasible spend and price extensions. An optimal extension
+uses only the terminal prices. Even on arbitrary graphs this removes
+the follower optimization from the search.
+
+\section{Two lexicographic objectives}
+
+For a given attack \(z\), let \(R_z(P)\) be the maximum total delivery
+to the subset \(P\) of sinks, ignoring other deliveries. It equals
+the minimum capacity entering a set containing \(P\) and excluding
+the sources, by adding an auxiliary source and sink for a flow
+calculation. These auxiliary vertices play no role in the embedding.
+It follows that \(R_z(P)\) is concave in divisible spends.
+
+\subsection{Tight prefixes}
+Take a flow maximizing the delivery vector in prescribed order, or
+one maximizing the increasingly sorted rates. Both exist by successive
+optimization of continuous functions over compact sets.
+In prescribed order let \(P\) be any prefix. For sorted rates take
+all sinks through any full block of equal rates. In either case,
+\[
+ \sum_{i\in P} y_i=R_z(P).
+\]
+Indeed a residual path from a source to \(P\) would increase a delivery.
+A path from a sink outside \(P\) to a sink in \(P\) would transfer
+delivery in the favorable direction. For sorted rates the donor
+has strictly larger rate. A sufficiently small transfer then
+strictly increases the sorted vector lexicographically, since it
+reduces the multiplicity of the recipient's rate without changing
+any lower rate. Thus no such path exists.
+The set of vertices from which \(P\) is reachable in the residual
+graph contains exactly \(P\) among terminals. Each crossing edge is
+at its bound for inflow to this set. Conservation gives the claimed
+equality. In particular the last prefix gives maximum total flow.
+
+In prescribed order the vector of optimal deliveries consists of
+differences of successive prefix ranks. Comparison of these vectors is
+equivalent to comparison of their cumulative sums. For any nonnegative
+nonincreasing prices in that order this flow maximizes scalar value
+as well. Indeed
+\[
+ \sum_{j=1}^k w_j y_j
+ =\sum_{j=1}^k(w_j-w_{j+1})\sum_{i\le j}y_i,\qquad w_{k+1}=0 .
+\]
+
+\subsection{Extreme attacks before scalarization}
+Divisible attacks form a box intersected with a budget half-space.
+Its vertices spend fully or zero on each edge except possibly one,
+and a partial spend there exhausts the remaining budget.
+Otherwise one can vary one coordinate in both directions, or transfer
+between two partial spends. In integer budget units all these vertices
+are integral. For indivisible deletions simply use the finite set of
+admissible attacks as candidates.
+
+\begin{lemma}\label{lem:mix}
+Let \(x,y^a\) be vectors indexed by a finite linear order, with
+positive weights \(\theta_a\) summing to one. If
+\[
+ y^a\ge_{\lex}x\quad\text{for every }a,\qquad
+ x\ge_{\lex}\sum_a\theta_a y^a,
+\]
+then every \(y^a=x\).
+\end{lemma}
+\begin{proof}
+At the earliest coordinate where any \(y^a\) differs, all are at
+least the corresponding coordinate of \(x\) and one is strictly
+greater. The average would exceed \(x\) lexicographically.
+\end{proof}
+
+\begin{lemma}\label{lem:priority}
+The same conclusion holds if the second inequality is required
+coordinatewise.
+\end{lemma}
+\begin{proof}
+The coordinatewise inequality implies the lexicographic one in
+Lemma~\ref{lem:mix}.
+\end{proof}
+
+Decompose an arbitrary attack into a convex combination of vertices
+with positive coefficients. For prescribed priorities, the vector of
+prefix ranks dominates the average of those at the vertices coordinatewise.
+Lemma~\ref{lem:priority} gives a vertex at least as good for the
+attacker. Namely, either some vertex has smaller vector or all tie.
+
+For sharing, mix optimal supplier flows at the vertices using the
+same coefficients. This is feasible under the mixed attack.
+The sum of the \(j\) smallest rates is concave in the delivered flow,
+being a minimum of subset sums. Thus the sorted rates of the mixed
+flow dominate the mean sorted vectors in every prefix sum. This
+implies lexicographic dominance by considering the first unequal
+coordinate. The supplier's optimum under the mixed attack can only
+improve this comparison. Applying Lemma~\ref{lem:mix} to the sorted
+vectors gives the same vertex conclusion. This step uses no assumption
+that the supplier's maximizing order stays fixed.
+
+\subsection{A finite radix}
+Normalize the \(\alpha_i\) to positive integers by a common factor,
+which preserves sorted comparisons. Put \(A=\sum_i\alpha_i\), using
+all ones for prescribed priorities. Let \(U\) be an integer larger
+than the sum of the undamaged capacities, including terminal arcs.
+Choose a common multiplier \(D\) given by the product of capacity
+denominators and all positive integer full destruction costs.
+For every candidate attack all residual capacities, and hence every
+\(R_z(P)\), belong to \(D^{-1}\mathbb Z\). At such attacks
+a sorted block's common rate is a difference of tight ranks divided
+by the sum of its normalizers. Each compared coordinate therefore has
+form \(l/(Db)\) with integral \(l\) and \(1\le b\le A\), in both
+orders. Distinct coordinates differ by at least \(1/(DA^2)\).
+
+Choose an integer \(R\) with \(R-1>DUA^2+A\) and let
+\(W_j=R^{k-j}\). Among candidate attacks the dot product with
+\(W\) induces the required lexicographic order. After division by
+the first differing place weight, the total possible tail discrepancy
+is at most \(U/(R-1)\). All numbers have polynomial bit length by
+taking the least such radix. For prescribed priorities, a linear
+attack with prices \(W_j\) therefore suffices if a candidate attack
+is returned. Section 4 ensures this even if the search finds a
+nonvertex optimum first.
+
+\subsection{Turning sharing into linear prices}
+Enumerate ordered partitions of the sinks into nonempty blocks.
+Give a block \(G\) the consecutive interval of positions \(J_G\)
+it occupies in this order. Give each sink in it the same price
+\[
+ p_G=\frac{\sum_{j\in J_G}W_j}{\sum_{i\in G}\alpha_i}.
+\]
+These prices decrease across blocks. In fact, if \(j\) is the first
+position in a block, then \(p_G\ge W_j/A\), greater than the entire
+weight after \(j\), since \(R-1>A\).
+
+\begin{lemma}\label{lem:block}
+Let \(r_i\) and \(r_j\) be the smallest and largest entries
+of a finite list \(r\). For nonnegative weights \(w,a\) with common
+sum \(S\), if \(S-w_i\le a_j\), then
+\[
+ \sum_k w_k r_k\le \sum_k a_k r_k .
+\]
+\end{lemma}
+\begin{proof}
+The left side is at most \(Sr_i+(S-w_i)(r_j-r_i)\), and the
+right side is at least \(Sr_i+a_j(r_j-r_i)\).
+\end{proof}
+
+Within each proposed block, sort the actual rates increasingly and
+apply Lemma~\ref{lem:block} with \(w\) the block's place weights
+and \(a\) the corresponding normalizers multiplied by \(p_G\).
+Every entry of \(a\) covers the weight after the first position.
+Thus the linear value dominates the dot product of \(W\) with
+the blockwise sorted list. Sorting the whole list increasingly only
+decreases this dot product, by swapping inversions.
+
+Write \(r^*(z)\) for the supplier's optimal sorted vector and
+\(M_z(p)\) for maximum linear value. We have proved one direction of
+\[
+ W\cdot r^*(z)=\min_{\text{ordered partitions}} M_z(p).
+\]
+For the other, take the actual tie blocks of the optimal sorted flow.
+It attains equality in the comparison, and it maximizes the linear
+value for these prices by tightness at each block boundary and
+summation by parts. The identity holds for every attack.
+Minimizing over candidate attacks commutes with the displayed finite
+minimum. Trying all ordered partitions and returning a minimizing
+candidate thus solves the sharing problem. At most \(k^k\) orders of
+blocks need be tried, since each sink can be assigned its block index.
+If the attacker compares maximum total first and uses sharing only
+as a tie-break, prepend that total to the sorted vector. The mixture
+inequality still holds by the same feasible flow argument. Use one
+more leading digit \(R^k\), adding this common price to each sink.
+The sorted optimum already maximizes total and so still witnesses
+the ordered-partition identity with this extra term.
+
+The radix is used to compare candidates. Arbitrarily close continuous
+delivery vectors need not be ordered by a fixed scalar weight.
+
+\section{Choosing the damage}
+
+Fix the prices at every vertex. On a destructible edge let \(L_e\)
+be the charge before damage. Its contribution becomes
+\(L_e(1-z_e/d_e)\), so the saving rate per unit spend is \(L_e/d_e\).
+Use decreasing order of these rates, spending up to the cap on each
+edge until the budget runs out or all edges are covered.
+
+\begin{lemma}\label{lem:greedy}
+Let \(r_e\) be rates, \(h\ge0\), and \(x_e=d_e\) when \(r_e>h\),
+\(x_e=0\) when \(r_e<h\). Suppose \(h=0\) or \(\sum x_e=B\).
+Then every \(0\le y_e\le d_e\) with \(\sum y_e\le B\) satisfies
+\(\sum r_e y_e\le\sum r_e x_e\).
+\end{lemma}
+\begin{proof}
+Compare the terms with rates \(r_e-h\) individually, then use
+\(h\sum y_e\le h\sum x_e\).
+\end{proof}
+
+The greedy rule gives a feasible vector satisfying this lemma
+at the last rate used, or at threshold zero when all edges are
+covered. For zero budget take the largest rate or zero for an empty
+list. Break ties sequentially. This returns a vertex of the attack
+polytope. For indivisible deletion solve the ordinary knapsack with
+values \(L_e\) and costs \(d_e\), for instance by a table over edges
+and remaining integer budget.
+
+On a general graph enumerate the extensions using terminal prices,
+solve this allocation problem, and select a minimum. Section 2 gives
+exactness. More generally, whenever a method returns a jointly optimal
+price and spend pair, this allocation step at its prices returns a
+candidate attaining the optimum. This applies even to extensions with
+other real prices. In particular the linear minimum over candidates
+equals the unrestricted linear minimum required for the lexicographic
+reductions.
+
+There is also a direct algorithm from a tree decomposition of width
+\(b\). Assign each edge to a bag containing its endpoints. Index a
+bag by its vertex prices in the terminal alphabet, with the prescribed
+values enforced, and by an integer budget. Store the least charge in
+the subtree. For each child first minimize over its prices outside
+the intersection, then combine by minimizing sums over budget splits.
+An assigned edge gives a local table of its charge at each integer
+spend up to its cap, or at the allowed endpoints only for indivisible
+damage. The connected bag set of each vertex gives agreement of all
+prices once parent and child agree on the intersection. Conversely any
+global assignment induces the indicated local choices. Thus induction
+on subtrees proves exactness, using the existence of integer optimal
+spends. This takes \((t+1)^{O(b+1)}(B+1)^2\) times a polynomial in
+the input and decomposition sizes per linear instance. For prescribed
+priorities it permits unboundedly many sinks at bounded width.
+The sharing reduction has the extra ordered-partition factor.
+
+\section{Sparse price differences on a surface}
+
+Fix an optimal attack for the linear objective. Let \(\mathcal F\)
+be the set of edge differences of extensions of the prescribed prices.
+Choose \(x\in\mathcal F\) minimizing the charge, with no minimizer
+of strictly smaller support contained in \(\supp x\). This is possible
+by the finite edge set and attainment in Section 2.
+
+\begin{theorem}\label{thm:rigid}
+For any finite edge set, any family \(\mathcal F\) of real edge
+vectors and any coefficients \(a,b\), let \(x\) have the preceding
+minimality properties. If \(q\) is supported in \(\supp x\) and
+\(x+\tau q\in\mathcal F\) for all real \(\tau\), then \(q=0\).
+\end{theorem}
+\begin{proof}
+Otherwise take \(i\) minimizing \(|x_i/q_i|\) over \(q_i\ne0\)
+and set \(\tau=x_i/q_i\). Then
+\(|\tau q_e|\le |x_e|\) on every edge. Since \(\phi\) is linear on
+each half-line, the charges of \(x+\tau q\) and \(x-\tau q\)
+sum to twice that of \(x\). Both therefore minimize charge. Neither
+has support outside \(\supp x\), and the second loses \(i\).
+\end{proof}
+
+A component of the spanning graph of zero differences must contain
+a terminal. Otherwise varying its common price gives a feasible
+line with direction supported on \(\supp x\), nonzero by connectivity,
+contradicting Theorem~\ref{thm:rigid}. In particular every vertex
+has a terminal price and every nonzero jump is a difference of
+distinct terminal prices.
+
+\begin{theorem}\label{thm:rank}
+In the setting of Theorem~\ref{thm:rigid}, let \(S\) be a linear
+space of fields supported in \(\supp x\), and \(T\) a linear map to
+\(\mathbb R^h\). If \(x+\tau q\in\mathcal F\) for every real \(\tau\)
+whenever \(q\in S\) and \(Tq=0\), then \(\dim S\le h\).
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:rigid}, the restriction of \(T\) to \(S\)
+is injective. Compare dimensions.
+\end{proof}
+
+\subsection{Linear tests}
+Let \(n,m,f\) be the numbers of vertices, edges and faces, including
+the protected leaf arcs. Use the supplied cellular embedding and choose
+an orientation of the surface. The dual edge crosses its reference
+primal edge from the right face to the left face. Let \(D^*\) be the
+dual incidence matrix, with positive sign at the head. A bridge can
+yield a dual loop, whose column is zero. Parallel edges and loops in
+the dual are allowed throughout. Each row of \(D^*\) reads the signed
+sum along a face boundary, so \(D^*x=0\) for every gradient by
+telescoping. The dual is connected, as witnessed by curves between
+interiors of faces avoiding vertices. Its incidence matrix has rank
+\(f-1\) by a spanning tree.
+
+A field is a gradient precisely when its signed sums vanish on the
+fundamental cycles of a primal spanning tree. Indeed integrating along
+the tree gives a price assignment, and every remaining edge is checked
+by its cycle. The cycle row space therefore has dimension \(m-n+1\)
+and contains the rows of \(D^*\). Extend a row basis of \(D^*\) by
+fundamental cycle rows. The number needed is
+\[
+ m-n+1-(f-1)=2g
+\]
+by Euler's formula. This can be done by rational elimination.
+Use these extra rows and the signed rows of the tree paths from one
+terminal to each other terminal as the map \(T\). Its entries are in
+\(\{-1,0,1\}\). A field belongs to \(\mathcal F\) exactly when
+\[
+ D^*x=0,\qquad Tx=\eta,
+\]
+where \(\eta\) prescribes zero on extra cycles and the known terminal
+price differences on the paths. A common additive constant fixes
+the reference price. Thus \(h=2g+t-1\).
+
+\subsection{Chains}
+View \(x\) as a dual circulation. By Theorem~\ref{thm:rank} the
+space \(S\) of dual circulations supported on \(\supp x\) has dimension
+at most \(h\), since its vectors in \(\ker T\) preserve all equations.
+This dimension equals the number of support edges minus the number
+of dual vertices plus the number of components of the support graph,
+including isolated vertices. This follows by the incidence rank
+formula on each component.
+
+Ignore isolated vertices and orient each surviving edge according
+to the sign of \(x_e\), carrying amount \(|x_e|\).
+Conservation excludes degree one. Follow chains through degree-two
+vertices. Each chain has a constant positive amount. A component
+entirely of degree two is a cycle, including the case of a single
+loop. In other components every chain runs between vertices of degree
+at least three, possibly the same vertex. These walks partition the
+support edges and have total length at most \(m\).
+
+\begin{lemma}\label{lem:chains}
+For nonnegative integers \(b,c,l,h\), if \(3b\le2l\) and
+\(l+c\le h+b\), then \(l+c\le3h\).
+\end{lemma}
+\begin{proof}
+Multiply the second inequality by three and use the first to
+eliminate \(3b\). This gives \(l+3c\le3h\).
+\end{proof}
+
+With \(b\) branching vertices, \(l\) chains between them and \(c\)
+all-degree-two components, the first inequality counts ends.
+The cycle rank is \(l-b+c\) plus the number of components containing
+branching vertices. The second inequality follows. By
+Lemma~\ref{lem:chains} we need at most \(3h\) walks, taking a cycle
+as a walk from a chosen vertex to itself.
+
+\section{Searching for the walks}
+
+A walk may traverse an edge in either direction. The sign
+\(\sigma_i\) of traversal \(i\) is \(+1\) along the reference dual
+orientation and \(-1\) against it. For a loop allow both signs.
+For a walk with amount \(a>0\) let its contribution on this
+traversal be \(z_i=\sigma_i a\). Its reading vector is
+\(\sum_i\sigma_i T_{\cdot,e_i}\), without the amount.
+It is integral and lies in \([-m,m]^h\) for length at most \(m\).
+
+Enumerate lists of at most \(3h\) walks by specifying for each the
+following data only.
+\begin{enumerate}
+\item The starting and ending dual vertices and a length from one
+to \(m\), with total length at most \(m\).
+\item A positive difference of terminal prices as its amount.
+\item A reading vector in the preceding box.
+\end{enumerate}
+Keep lists whose amounts balance at all endpoints and whose reading
+vectors weighted by the amounts sum to \(\eta\).
+The empty list is permitted. Individual walks are sought independently,
+subject to the common budget. We first justify why no compatibility
+test on their interiors is needed.
+
+For occurrences \(i\) of edges \(e_i\), write
+\((Az)_e=\sum_{i:e_i=e}z_i\). In this section \(s_i\) denotes spend
+on one occurrence, and \(z_i\) denotes its signed contribution.
+
+\begin{lemma}\label{lem:readings}
+For every row \(r\) on the edge set,
+\(\sum_e r_e(Az)_e=\sum_i r_{e_i}z_i\).
+\end{lemma}
+\begin{proof}
+Interchange the finite sums and retain the term at each \(e_i\).
+\end{proof}
+
+Apply this identity to the rows of \(D^*\) and \(T\).
+Internal visits to dual vertices cancel and the endpoints balance.
+Consequently \(Az\) has the required zero divergence and prescribed
+readings, even when walks meet or reverse.
+
+\begin{theorem}\label{thm:recovery}
+Let \(d_e\ge0\), and let \(a_e,b_e\) be nonnegative nonincreasing
+functions on \([0,d_e]\). For arbitrary signed contributions \(z_i\)
+and \(0\le s_i\le d_{e_i}\) there are expenditures \(y_e\in[0,d_e]\)
+such that
+\[
+ \sum_e y_e\le\sum_i s_i,\qquad
+ \cost(a(y),b(y),Az)\le
+ \sum_i \phi\big(a_{e_i}(s_i), b_{e_i}(s_i), z_i\big).
+\]
+Here \(a(y)_e=a_e(y_e)\), and similarly for \(b\).
+\end{theorem}
+\begin{proof}
+Take \(y_e=\min(d_e,(As)_e)\). The spending bound follows from
+Lemma~\ref{lem:readings} with the all-ones row.
+The charge at \(y_e\) is subadditive in the signed contribution
+because both positive parts are subadditive. On each occurrence
+\(y_{e_i}\ge s_i\), so using the latter spend can only increase
+its charge. Sum these inequalities over the edge fibers.
+\end{proof}
+
+For a protected edge take \(d_e=0\) and constant capacities.
+For indivisible damage use full capacity below the deletion cost
+and zero at that cost. Capped aggregation of zero or full spends
+again gives zero or full spends.
+
+\subsection{The exact tables}
+For a specified walk of amount \(a\), start a table at its starting
+vertex, time zero, zero readings and zero spend with cost zero.
+All other entries start at infinity. After \(j\) traversals the
+indices are the current dual vertex, current reading vector and
+integer spend so far. For an incident edge \(e\) traversed with
+sign \(\sigma\), append the step to its other end, add
+\(\sigma T_{\cdot,e}\) to the readings, and try each permitted
+integer spend \(s\) on this occurrence within budget.
+Increase the cost by
+\(\phi(a_e(s),b_e(s),\sigma a)\) and retain minima.
+Stop at the specified length and take the entries at the specified
+endpoint and readings. Induction by deleting the last step gives the
+minimum occurrence charge for every attainable spend. Prefix readings
+remain in the same box by length.
+
+Combine the resulting arrays by minimum over splits of each total
+spend. Take the least entry over feasible lists and spends at most
+\(B\), retaining predecessors. By Theorem~\ref{thm:recovery}, any
+finite entry yields a feasible joint price extension and attack of
+at most that charge. Conversely, take a candidate optimal attack and
+a support-minimal optimal field for it. Its chains occur in the
+enumeration. They use each nonzero edge once, so charging its actual
+spend exactly reproduces the optimum, with spends on edges of zero
+jump unnecessary. This proves equality. Integrating the field obtained
+by the table along the primal tree gives the prices for the final
+allocation step of Section 4.
+
+There are at most \(N^{O(1+h^2)}\) lists. Indeed each walk uses a
+pair of vertices, a length, a pair of terminals and \(h\) small signed
+integers. Each table has \(N^{O(1+h)}(B+1)\) entries, with polynomially
+many edge choices times \(B+1\) possible spends per transition.
+Combining arrays costs \(O((B+1)^2)\) per combination. The number
+of sharing orders is absorbed by the list bound.
+All charges are sums of at most \(m\) rational terms of polynomial bit
+length, including the radix prices and block prices. Products of their
+denominators still have polynomial bit length. The same holds for price
+recovery and the linear tests. This proves the exact time assertion.
+
+\section{A scalar approximation scheme}
+
+Use the walk search for one nonnegative linear objective. A zero
+optimum is detected exactly by asking on each walk for zero charge,
+keeping only the minimum total expenditure in each state without
+the budget index. Reject any transition on which zero charge is
+unattainable. Keep only lists whose total expenditure is within
+budget. The preceding two directions of correctness apply.
+
+For a positive optimum \(V\), let \(Q\) be the multiplier \(D\)
+from Section 3 times the product of denominators of the sink prices.
+The prefix representation at a candidate optimum gives \(V\ge1/Q\).
+Also \(V\le U\max_i w_i\). Try powers of two times \(1/Q\)
+starting at \(1/Q\) and not exceeding this upper bound. One guess
+\(L\) satisfies \(L\le V<2L\). Set
+\[
+ \delta=\epsilon L/m,\qquad K=\lceil 2m/\epsilon\rceil+m .
+\]
+We may suppose \(0<\epsilon\le1\) and \(m>0\).
+
+In place of spend, index each walk table by a total allowance of
+at most \(K\) charge units. Store the minimum exact expenditure.
+A traversal with undamaged charge \(x\) may use \(j\) units if its
+residual charge is at most \(j\delta\). For this option spend zero
+if \(x\le j\delta\). Otherwise reject protected edges, spend the
+full deletion cost for indivisible damage, and in the divisible case
+spend \(d_e(1-j\delta/x)\). These are the least possible spends.
+Combine walks by splits of allowance and take the smallest total
+allowance attainable within budget. Skip infeasible guesses.
+Across guesses return the attack with least certified upper bound
+in actual units.
+
+\begin{lemma}\label{lem:scale}
+For a finite set \(I\), suppose \(\sum_{i\in I} x_i=V\),
+\(L\le V,\ \epsilon\ge0,\ \delta |I|\le\epsilon L\).
+If nonnegative integers \(r_i\) satisfy
+\(r_i\delta\le x_i+\delta\) and \(C\le\sum_i r_i\delta\), then
+\(C\le(1+\epsilon)V\).
+\end{lemma}
+\begin{proof}
+Summing gives \(C\le V+\delta|I|\le V+\epsilon L\).
+\end{proof}
+
+For the good guess take the true optimal chains and let \(x_i\)
+be their residual charges. Rounding up to
+\(r_i=\lceil x_i/\delta\rceil\) uses at most \(K\) units, since
+there are at most \(m\) traversals. Their required spends can only
+decrease. The tables find an allowance no greater, and recovery bounds
+the actual value by its allowance times \(\delta\).
+Lemma~\ref{lem:scale} gives the ratio. The number of guesses is
+polynomial in the bit length. At most \(m\) expenditures are added
+in any choice and each is a rational of polynomial bit length.
+Replacing \(B\) by \(K\) in the table sizes proves the claimed FPTAS.
+The same change to the tree decomposition tables gives an FPTAS
+for linear prices at bounded width, with one charge per edge and
+no restriction on the terminal count.
+
+\section{Why the budget can matter even on trees}
+
+Phillips \cite[Theorem 2]{ph} attributes a subset sum reduction
+for series-parallel networks to Vavasis and gives a polynomial
+algorithm for a single source and sink in outerplanar graphs.
+With several sinks there is a direct weak hardness example on a tree.
+Take positive integers \(d_i\) and a positive subset sum target
+\(B\le\sum_i d_i\). Use separate two-edge paths from a common source
+to distinct sinks. On path \(i\) the first edge is protected with
+capacity \(d_i\), and the second has capacity \(2d_i\) and destruction
+cost \(d_i\). Use unit prices. The reduction in maximum total delivery
+on spending \(z_i\) is \(\max(2z_i-d_i,0)\).
+
+\begin{lemma}\label{lem:star}
+For \(d_i>0,\ 0\le z_i\le d_i,\ \sum_i z_i\le B\),
+\[
+ \sum_i\max(2z_i-d_i,0)\ge B
+ \quad\Longleftrightarrow\quad
+ \sum_i z_i=B\ \text{ and every }z_i\in\{0,d_i\}.
+\]
+\end{lemma}
+\begin{proof}
+The saving on path \(i\) is at most \(z_i\), strictly less at an
+interior spend. Sum and use the budget. Conversely each endpoint
+choice saves exactly its spend.
+\end{proof}
+
+Hence reducing total delivery by \(B\) is possible precisely for
+yes instances of subset sum. This works with either direction model
+and either spending rule. At bounded width the scalar threshold problem
+with integer budget data is thus weakly NP-complete, using the table of
+Section 4 and the polynomial-size attack and price witnesses there.
+The surface algorithm treats fixed terminal counts. It leaves open
+whether its dependence on the number of terminals can be avoided in
+general planar networks.
+
+\begin{thebibliography}{9}
+
+\bibitem{bk}
+Phanindra Prasad Bhandari and Shree Ram Khadka,
+\textit{Lexicographically maximum flows under an arc interdiction},
+J. Nepal Math. Soc. \textbf{4} (2021), no. 2, 8--14.
+\doi{10.3126/jnms.v4i2.41459}.
+
+\bibitem{cd}
+\'Eric Colin de Verdi\`ere,
+\textit{Multicuts in planar and bounded-genus graphs with bounded
+number of terminals},
+Algorithmica \textbf{78} (2017), 1206--1224.
+\doi{10.1007/s00453-016-0258-0}.
+See also the
+\href{https://monge.univ-eiffel.fr/~colinde/pub/12multicut-corr.pdf}{corrigendum}
+on the running-time exponent.
+
+\bibitem{ggt}
+Giorgio Gallo, Michael D. Grigoriadis and Robert E. Tarjan,
+\textit{A fast parametric maximum flow algorithm and applications},
+SIAM J. Comput. \textbf{18} (1989), 30--55.
+\doi{10.1137/0218003}.
+
+\bibitem{mi}
+Edward Minieka,
+\textit{Maximal, lexicographic, and dynamic network flows},
+Oper. Res. \textbf{21} (1973), 517--527.
+\doi{10.1287/opre.21.2.517}.
+
+\bibitem{ph}
+Cynthia A. Phillips,
+\textit{The network inhibition problem},
+Proc. 25th ACM Sympos. Theory Comput., ACM, 1993, pp. 776--785.
+\doi{10.1145/167088.167286}.
+
+\bibitem{ze}
+Rico Zenklusen,
+\textit{Network flow interdiction on planar graphs},
+Discrete Appl. Math. \textbf{158} (2010), 1441--1455.
+\doi{10.1016/j.dam.2010.04.008}.
+Preprint as \textit{Extensions to network flow interdiction on
+planar graphs}, \arx{0801.1737v1}.
+
+\end{thebibliography}
+\end{document}

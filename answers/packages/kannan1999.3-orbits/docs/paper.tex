@@ -1,0 +1,446 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \newline\url{#3}.}
+
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\one}{\mathbf1}
+\newcommand{\tv}{d_{\rm TV}}
+\newcommand{\dd}{\mathrm d}
+\hypersetup{
+  pdftitle={Sampling unlabelled tournaments by scores and automorphisms},
+  pdfauthor={Formal Network Science},
+  pdfsubject={The sampling question of Kannan, Tetali and Vempala},
+  pdfkeywords={Random tournaments, score sequence, triangle reversal, random orbits}
+}
+\title[Sampling unlabelled tournaments]{Sampling unlabelled tournaments by scores and automorphisms}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C20. Secondary 05C30, 05C80, 68W20}
+\keywords{Random tournaments, score sequence, triangle reversal, random orbits}
+\date{}
+\begin{document}
+\begin{abstract}
+Can one sample an unlabelled tournament almost uniformly by choosing scores and mixing the triangle reversal chain? For the conditioned binomial scores proposed by Kannan, Tetali and Vempala the total variation error after mixing is asymptotic to $1/(2\sqrt{\pi n})$. Even the best score law leaves an error asymptotic to $2\binom n3 2^{4-2n}$ when the tournament is conditionally uniform on the labelled score fibre. We prove this by counting reversals that break the symmetry of a cyclic triple while preserving all scores. A correction using permutations achieves exact uniformity in expected quadratic time on a word machine with $\binom n2+O(1)$ expected fair bits.
+\end{abstract}
+\maketitle
+
+\section{Which distribution is sampled?}
+A tournament orients each pair of distinct vertices exactly once. The score of a vertex is its outdegree. Put $M=\binom n2$. Write $U$ for the uniform law on isomorphism classes of tournaments on $n$ vertices, and $Q$ for the law on classes after orienting the $M$ pairs independently by fair coins. Output may be any representative of the sampled class.
+
+Kannan, Tetali and Vempala \cite[Sections 4 and 5]{ktv} suggest adapting a method of sampling labelled tournaments to the unlabelled problem. In the extended abstract, pp.~10--11, their score draw uses independent $\operatorname{Bin}(n-1,1/2)$ variables conditioned to sum to $M$, repeating if infeasible. They then run a chain on labelled tournaments with those scores. A step chooses a directed triangle uniformly and reverses its arcs with probability $1/2$. If there is no such triangle, the transitive tournament is already determined. Sorting the scores is harmless provided one retains the law induced by sorting. A uniform choice among feasible score sequences is a different law.
+
+For laws on a finite space write
+\[
+ \tv(p,q)=\sum_x(p_x-q_x)_+=\tfrac12\sum_x|p_x-q_x|.
+\]
+The suggestion in the conclusion of \cite{ktv} does not prescribe an error tolerance for classes. We distinguish error tending to zero with $n$ from an arbitrarily prescribed tolerance at a given order.
+
+\begin{mainanswer}
+Let $K$ be the class law from the proposed binomial draw with an exactly uniform conditional labelled sample. Let $\mathcal R$ allow any law of the score vector followed by such a conditional sample. As $n\to\infty$,
+\begin{align*}
+ \tv(K,U)&\sim \frac1{2\sqrt{\pi n}},\\
+ \inf_{R\in\mathcal R}\tv(R,U)&\sim \tv(Q,U)
+       \sim \lambda_n,\qquad \lambda_n=2\binom n3 2^{4-2n}.
+\end{align*}
+The first estimate is a lower bound to leading order for \emph{any} score-preserving continuation of the proposed score draw. Both estimates are attained to leading order with polynomially many steps of the lazy chain. There is an exact sampler for $U$ in expected $O(n^2)$ word operations, using $M+O(1)$ expected fair bits. A score draw and the lazy chain can supply its principal branch to any prescribed accuracy.
+\end{mainanswer}
+
+Throughout, the score vector gives the scores at specified labels, and a score fibre consists of all labelled tournaments with that vector. For a fixed sorted score list, permuting a prescribed assignment of scores simply relabels the fibre. Hence its uniform class projection is the conditional law of $Q$ given the sorted list. The class laws in $\mathcal R$ are exactly the reweightings of $Q$ by functions of that list. The proof of the first estimate uses an orientation count of Isaev, Iyer and McKay \cite{iim} and a normal limit for a statistic of balanced signs. The second estimate requires no asymptotic enumeration theorem.
+
+\section{The proposed score draw}
+Write $m=n-1$, $N=nm$, $a_i=2s_i-m$ for a score vector $s$, and
+\[
+ W=\sum_i a_i^2,\quad H=\sum_i a_i^4,\quad X=W/n^2 .
+\]
+Let $D$ be the conditional binomial law before checking feasibility and $T$ the score law of fair orientations. The $D$ law is obtained by distributing equally many plus and minus signs uniformly over $N$ slots in rows of size $m$, with $s_i$ the number of plus signs in row $i$. Choose a large absolute $C$. Outside
+\[
+ \mathcal B=\{s:\max_i|a_i|\le C\sqrt{n\log n}\}
+\]
+both probabilities are $O(n^{-5})$ by the binomial tail bound, allowing an $O(n)$ factor for conditioning on the central sum. Every vector there satisfying the sum constraint is feasible for large $n$. Indeed, if $k\le n/2$ the sum on any $k$ vertices exceeds $\binom k2$ by the minimum score bound. For $k>n/2$ use the maximum score on the complement and subtract from $M$. Apply Landau's criterion \cite[Theorem 5]{ktv}. The same argument with $\max|a_i|\le n/8$ shows that retries cost exponentially small probability.
+
+\subsection{The likelihood ratio}
+McKay and Wang \cite[Theorems 4.5 and 4.6]{mw} compare $T$ and $D$ directly. Their displayed remainder $O(n^{-1/4+\epsilon})$ on typical scores suffices for vanishing error. We need an error smaller than $n^{-1/2}$. In what follows $c_n$ denotes constants independent of $s$, possibly different at each use, and $e_n=(\log n)^3/n$.
+
+\begin{lemma}\label{lem:differences}
+For real $a_i$ of sum zero on a set of size $n$,
+\[
+ \sum_{i,j}(a_i-a_j)^2=2nW,\qquad
+ \sum_{i,j}(a_i-a_j)^4=2nH+6W^2 .
+\]
+\end{lemma}
+\begin{proof}
+Expand the powers. Each term having one factor of degree one in its own index sums to zero.
+\end{proof}
+
+Use \cite[Theorems 1 and 4, Lemma 2]{iim} for the complete graph of degree $m$ and edge expansion at least $n/2$. Let $\eta=C\sqrt{\log n/n}$. The imbalance bound is $O(n\eta)=o(n)$, so Theorem 4 gives positive radii $r_i=e^{2u_i}$ with $\sum_i u_i=0$, $\max|u_i|=O(\eta)$ and
+\[
+ a_i=\sum_j\tanh(u_i-u_j).
+\]
+Indeed the ratio parameter $R$ in that theorem is $O(\eta)$ since $\log(2n/m)=O(1)$. Thus the degree, expansion and radius hypotheses of Theorem 1 hold, including $R^2(n/m)\log(2n/m)=o(\log n)$. Taylor expansion gives
+$u_i=a_i/n+O(\eta^3)$ uniformly.
+
+Write $P=\prod_i r_i^{s_i}/\prod_{i<j}(r_i+r_j)$. If $L_*$ is the Laplacian with edge weights $\tanh^2(u_i-u_j)$ and $J$ the all-ones matrix, the matrix of \cite[(1.4)]{iim} is
+\[
+ A=(m/n)J+(nI-J-L_*)/2 .
+\]
+Equation (1.6) there, divided by $2^M$, gives
+\[
+ \log T(s)=c_n-\log P-M\log 2-\tfrac12\log\det A+O(e_n).
+\]
+Indeed the correction $\psi$ in (1.5) is constant up to $O(R^2+1/n)$ by Lemma 2 there. The remaining error in (1.6) is $O(R^3 n^{-1/2+\epsilon/2}+n^{-2+\epsilon})$ for small fixed $\epsilon>0$.
+
+The probability term is
+\begin{align*}
+ -\log P-M\log 2
+ &=\sum_{i<j}\log\cosh(u_i-u_j)-\sum_i a_i u_i\\
+ &=-\frac{W}{2n}-\frac{H}{12n^3}-\frac{W^2}{4n^4}+O(e_n).
+\end{align*}
+In the quadratic part complete the square at $a/n$. The cost of replacing $u$ by $a/n$ is $O(n^2\eta^6)$ there and in the fourth power sum. Use $\log\cosh z=z^2/2-z^4/12+O(z^6)$ and Lemma~\ref{lem:differences}. On the orthogonal complement of constants, $\|L_*/n\|=O(\eta^2)$ by the weighted degree bound. The constant direction has eigenvalue $m$ for $A$. Expanding the remaining log determinant gives
+\[
+ -\tfrac12\log\det A=c_n+\frac{\operatorname{tr}L_*}{2n}+O(n\eta^4)
+ = c_n+W/n^2+O(e_n),
+\]
+since $\operatorname{tr}L_*=2\sum_{i<j}\tanh^2(u_i-u_j)=2W/n+O(n^2\eta^4)$.
+
+On the same set Stirling's formula gives
+\begin{align*}
+ \log D(s)&=c_n-\frac{W}{2m}-\frac{H}{12m^3}+\frac{W}{2m^2}+O(e_n)\\
+ &=c_n-\frac{W}{2n}-\frac{H}{12n^3}+O(e_n).
+\end{align*}
+Here each row uses the entropy expansion through degree four in $a_i/m$ and the logarithmic prefactor through degree two. The $1/(12k)$ Stirling corrections have a score-independent part and variation $O(\eta^2/m)$ per row. The terms in $W/n^2$ cancel in the second line. It follows that for a scalar $b_n>0$,
+\begin{equation}\label{eq:ratio}
+ T(s)/D(s)=b_n \exp\{(X-1)/2-(X-1)^2/4+O(e_n)\},\qquad s\in\mathcal B.
+\end{equation}
+
+\subsection{Fluctuations of the score energy}
+For the balanced signs model, choose a plus slot and a minus slot independently and uniformly among their respective signs, then exchange them. This is a symmetric transition on sign arrays. If the slots lie in rows $i,j$ respectively, the conditional probability of this ordered pair of rows is $p_{ij}/N^2$ below, and $W'-W=d_{ij}$.
+
+\begin{lemma}\label{lem:jumps}
+Let $a_i$ be real numbers of sum zero on a set of size $n$, and put $N=nm$ for real $m$. Write
+\[
+ p_{ij}=(m+a_i)(m-a_j),\qquad
+ d_{ij}=\begin{cases}8-4(a_i-a_j)&i\ne j,\\0&i=j.\end{cases}
+\]
+Then, with both indices summed,
+\begin{align*}
+ \sum p_{ij}d_{ij}&=8(N^2-nm^2+W)-8NW,\\
+ \sum p_{ij}d_{ij}^2&=64(N^2-nm^2+W)-128NW+32NmW+32W^2 .
+\end{align*}
+\end{lemma}
+\begin{proof}
+The diagonal mass is $nm^2-W$. Expanding $p_{ij}=m^2+m(a_i-a_j)-a_ia_j$ gives the sums of $p_{ij}(a_i-a_j)$ and $p_{ij}(a_i-a_j)^2$ as $2NW$ and $2NmW+2W^2$. The odd powers of the difference alone cancel by interchanging indices, and all terms containing a separate sum of the $a_i$ vanish. Substitute.
+\end{proof}
+
+\begin{lemma}\label{lem:regression}
+For a symmetric real array $p$ and real vectors $q,z,f$ on a finite index set, if
+$\sum_j p_{ij}(z_j-z_i)=-\ell q_i z_i$, then
+\[
+ \sum_{i,j}p_{ij}(z_j-z_i)(f_j-f_i)=2\ell\sum_i q_i z_i f_i .
+\]
+\end{lemma}
+\begin{proof}
+Interchange the indices in the term with $f_j$, then apply the hypothesis.
+\end{proof}
+
+Return to $m=n-1$. Write $\Delta W=W'-W$ and use conditioning on the current array. Lemma~\ref{lem:jumps} gives
+\[
+ \EE[\Delta W\mid\text{array}]=-\ell(W-\mu),\qquad
+ \ell=\frac{8(N-1)}{N^2},\qquad \mu=\frac{mN^2}{n(N-1)}.
+\]
+In particular $\EE W=\mu=n^2+O(n)$. The conditional second moment is
+\[
+ V(W)=64(1-1/n+W/N^2)-128W/N+32W/n+32W^2/N^2 .
+\]
+Since $0\le W\le Nm$, it has expectation $O(n)$ and Lipschitz constant $O(1/n)$. Lemma~\ref{lem:regression} for the joint law of the array and the exchanged array with $z=f=W-\mu$ gives
+$2\ell\Var W=\EE V(W)$. Thus $\Var W=O(n^3)$, and substitution into the second moment formula yields $\EE V(W)=32n+O(1)$.
+
+Set $Z=(W-\mu)/n^{3/2}$ and $D'=Z'-Z$. Then $\Var Z\to2$,
+$|D'|=O(n^{-1/2})$ and
+\[
+ \EE\left|\frac{V(W)}{2\ell n^3}-\Var Z\right|=O(n^{-1/2})
+\]
+by the Lipschitz bound and Cauchy--Schwarz. For $\phi(t)=\EE e^{itZ}$ apply Lemma~\ref{lem:regression} to the real and imaginary parts of $e^{itZ}$. Taylor expansion gives, uniformly on bounded $t$ intervals,
+\[
+ \phi'(t)=\frac{i}{2\ell}\EE[D'(e^{itZ'}-e^{itZ})]
+ =-t\Var(Z)\phi(t)+O((|t|+t^2)n^{-1/2}).
+\]
+Indeed $\EE|D'|^3=O(n^{-1/2})\EE(D')^2=O(\ell n^{-1/2})$. Multiplying by $e^{t^2\Var(Z)/2}$ and integrating from zero yields $\phi(t)\to e^{-t^2}$. By the continuity theorem $Z$ converges to a centered normal of variance two. Bounded second moments give uniform integrability of $|Z|$. In particular
+\[
+ \EE_D |X-1|\sim \frac{2}{\sqrt{\pi n}},\qquad
+ \EE_D(X-1)=O(n^{-1}),\qquad \EE_D(X-1)^2=O(n^{-1}).
+\]
+
+The function $e^{x/2-x^2/4}$ and its second derivative are bounded. Its expansion at zero is $1+x/2+O(x^2)$ on the entire real line. Integrate \eqref{eq:ratio} on $\mathcal B$ against $D$, using the tail estimates for both laws and $X\le n$ for the omitted moments. This gives $b_n=1+O(e_n)$. Taking absolute differences next yields
+\[
+ \tv(T,D)=\tfrac14\EE_D|X-1|+O(e_n)\sim 1/(2\sqrt{\pi n}).
+\]
+Retrying infeasible vectors changes this by exponentially little. Both laws are exchangeable in the labels, so sorting preserves their distance. Mixing on each fibre gives the same conditional class law under either score prior. Distinct sorted lists have disjoint class supports. Consequently $\tv(K,Q)$ equals this score distance after retries, and every continuation preserving those scores has at least this distance from $Q$ by projection. The next section shows that $\tv(Q,U)$ is exponentially smaller.
+
+\section{The cost of forgetting labels}
+For a class $x$ write $a(x)=|\Aut(x)|$. Orbit-stabilizer gives
+\[
+ Q(x)=\frac{n!}{2^M a(x)},\qquad
+ U(x)=Q(x)\frac{a(x)}{1+\delta},\qquad \delta=\EE_Q(a-1).
+\]
+We compute $\delta$ by summing the fixing probabilities of nonidentity permutations of the vertex labels.
+
+A permutation with an even cycle fixes no tournament, since a power interchanges opposite vertices. For a permutation with only odd cycles its order is odd. Thus no pair orbit returns a pair with its ends transposed. There is one independent binary orientation per unordered pair orbit. If the support size is $t$ and the number of pair orbits is $b$, the fixing probability is $2^{b-M}$. The only fixed pairs are among the $n-t$ fixed vertices and all remaining pair orbits have size at least three. Hence
+\begin{equation}\label{eq:cost}
+ M-b\ge t(2n-t-1)/3.
+\end{equation}
+For a single $3$-cycle the loss is exactly $2+2(n-3)=2n-4$ bits, coming from the internal triangle and its relations with each outside vertex. All other nonidentity possibilities have $t\ge5$. There are at most $n^t$ permutations for each $t$. Use \eqref{eq:cost} for $t=5,6$ and the weaker bound $t(n-1)/3$ for $t\ge7$, summing a geometric series. Thus
+\[
+ \delta=\lambda_n+o(\lambda_n).
+\]
+This argument counts marked symmetries and requires no disjointness assumption on their events.
+
+For the finite inequalities below put $d(u,q)=\sum_i(u_i-q_i)_+$, also for unnormalized real vectors.
+\begin{lemma}\label{lem:excess}
+Suppose $\sum u_i=\sum q_i=1$, $u_i\ge0$, $\delta\ge0$ and $q_i\le(1+\delta)u_i$. Then $d(u,q)\le\delta$.
+\end{lemma}
+\begin{proof}
+Sum $(u_i-q_i)_+\le(1+\delta)u_i-q_i$.
+\end{proof}
+In particular $\tv(U,Q)\le\delta$. For the reverse inequality consider the event $E$ that some permutation consisting of a single $3$-cycle is an automorphism and all scores differ from $m/2$ by at most $n/16$. Conditional on any such fixed permutation, the triangle is cyclic and each outside vertex beats all or none of its vertices. The outside tournament is fair and independent of these other bits. Each triangle vertex has score $1+\operatorname{Bin}(n-3,1/2)$, while each outside score differs from its score on the outside by at most three. The binomial tail bound and a union bound thus show
+\[
+ \EE_Q[(a-1)\one_E]\ge(1-o(1))\lambda_n .
+\]
+Also $Q(E)\le\lambda_n$ by a union bound. Therefore
+\begin{equation}\label{eq:witness}
+ U(E)-Q(E)=\frac{\EE_Q[(a-1)\one_E]-\delta Q(E)}{1+\delta}
+ \sim\lambda_n.
+\end{equation}
+
+\section{What a different score law can achieve}
+The event $E$ remains rare within every score fibre. We prove this by a switching count. Fix a labelled triple with a distinguished vertex $c$. A single cyclic permutation of the triple is an automorphism precisely when its internal orientation is cyclic and the three outside rows agree. Then the three scores are equal. Fix these scores, one of the cyclic orientations, and the common outside row of the two vertices other than $c$. Write $A$ for the outside vertices beaten by this pair and $B$ for the others. The common score is $1+|A|$.
+
+\subsection{Breaking the symmetry}
+On the outside vertex set $V$ encode an orientation by a zero-one vector $r$ indicating that $c$ beats the vertex, and a zero-one array $L$ with $L_{xy}=1$ for $x\to y$. Thus $L_{xy}+L_{yx}=\one_{x\ne y}$. For prescribed exterior scores $s_x$ require
+\begin{equation}\label{eq:row}
+ \sum_{y\in A}L_{xy}+\sum_{y\in B}L_{xy}+1-r_x+2\one_{x\notin A}=s_x.
+\end{equation}
+Let $F_j$ consist of all such pairs with
+$\sum_{x\in A}(1-r_x)=\sum_{y\in B}r_y=j$.
+These equalities preserve $c$'s prescribed score, since $c$ beats exactly $|A|$ exterior vertices. The marked symmetry is exactly layer $F_0$ in this family. More generally take disjoint subsets $A,B$ of an arbitrary index set $V$ and finite layers given by all the stated row and disagreement conditions. The counts below hold in this generality.
+
+\begin{lemma}\label{lem:exchange}
+For disjoint $A,B$, in a member of $F_j$ take $x\in A$, $y\in B$ with $r_x=1$, $r_y=0$, $L_{xy}=1$. The update
+\[
+ r\gets r-e_x+e_y,\qquad
+ L\gets L-e_x e_y^\top+e_y e_x^\top
+\]
+produces a member of $F_{j+1}$ with $r_x=0,r_y=1$. Interchanging $x,y$ in the update recovers the original pair.
+\end{lemma}
+\begin{proof}
+The changes are the reversal of $c\to x\to y\to c$. They preserve the binary entries, the complementary off-diagonal entries and the scores in \eqref{eq:row}. The disagreement counts each increase by one. The reverse update adds the negatives of the displayed changes.
+\end{proof}
+
+Put $a=|A|$, $b=|B|$. Use the bounds
+\begin{equation}\label{eq:room}
+ 256\le n,\qquad n\le3a,\qquad 16a\le9n,\qquad b\le n,\qquad
+ 16s_x\ge7n-8\quad(x\in A).
+\end{equation}
+They hold for the scores in $E$ by $a=s_c-1$.
+\begin{lemma}\label{lem:forward}
+Under \eqref{eq:room}, if $256j\le n$, each member of $F_j$ has at least $n^2/64$ pairs in $A\times B$ with $r_x=1,r_y=0,L_{xy}=1$.
+\end{lemma}
+\begin{proof}
+Summing \eqref{eq:row} over $A$ yields
+\[
+ \sum_{x\in A,y\in B}L_{xy}=\sum_{x\in A}s_x-\tfrac12 a(a-1)-j .
+\]
+Indeed the sum on $A\times A$ is half the number of ordered distinct pairs. Subtracting $bj+aj$ covers all ineligible pairs, since the eligibility indicator is at least $L_{xy}-(1-r_x)-r_y$. The remaining count is at least
+$a(7n/16-a/2)-(1+a+b)j\ge5n^2/96-3n^2/256\ge n^2/64$.
+\end{proof}
+\begin{lemma}\label{lem:back}
+Each member of $F_j$ has exactly $j^2$ pairs in $A\times B$ with $r_x=0,r_y=1$.
+\end{lemma}
+\begin{proof}
+Sum $(1-r_x)r_y$ and factor the product.
+\end{proof}
+
+\begin{theorem}\label{thm:rare}
+For disjoint $A,B$ satisfying \eqref{eq:room}, and $256k\le n$, one has $1024^k|F_0|\le |F_k|$.
+\end{theorem}
+\begin{proof}
+For fixed $x,y$ the forward map of Lemma~\ref{lem:exchange} is injective into states allowing that reverse pair. Sum over $x,y$ and apply Lemmas~\ref{lem:forward} and~\ref{lem:back} to obtain
+\[
+ |F_j|n^2/64\le |F_{j+1}|(j+1)^2\quad(0\le j<k).
+\]
+Each successive size is at least $1024$ times the preceding one. Iterate.
+\end{proof}
+
+Take $k=\lfloor n/256\rfloor$. For the fixed triple, distinct choices of internal orientation and common exterior row give disjoint image families in the same score fibre. If the triple scores differ the initial family is empty. Summing and taking a union bound over triples gives, on every sorted score list $s$,
+\[
+ Q(E\mid s)\le \beta_n=\binom n3 1024^{-k}.
+\]
+For scores outside the permitted range the event is empty. The projection from a labelled fibre to classes preserves this conditional bound.
+
+\subsection{Changing the prior}
+\begin{theorem}\label{thm:lower}
+Let $f$ map a finite set into a finite set of scores, $q_i\ge0$, $r_i=w(f(i))q_i$ and $u_i$ be real weights. Suppose the $q$-mass of $E$ in each fibre is at most $\beta\ge0$ times the $q$-mass of that fibre. Then
+\[
+ \sum_{i\in E}(u_i-q_i)
+ \le d(u,r)+\beta d(r,u)+\beta d(u,q).
+\]
+\end{theorem}
+\begin{proof}
+On a fibre $f=s$, the increase from $q$ to $r$ on $E$ is at most $(w(s)-1)_+$ times its original $q$-mass there. Thus over all fibres the increase is at most $\beta d(r,q)$. Split the positive part through $u$ to bound $d(r,q)$ by $d(r,u)+d(u,q)$. The remaining increase from $r$ to $u$ on $E$ is at most $d(u,r)$.
+\end{proof}
+
+Apply Theorem~\ref{thm:lower} with $u=U$, $q=Q$, $r=R\in\mathcal R$ and $f$ the sorted list. By \eqref{eq:witness} and Lemma~\ref{lem:excess},
+\[
+ \tv(U,R)\ge\frac{U(E)-Q(E)-\beta_n\delta}{1+\beta_n}\sim\lambda_n .
+\]
+The right side is attained to first order by $Q$. In particular arbitrary precision at fixed sufficiently large $n$ is impossible by reweighting scores alone. For example, within a fibre the relative class weights are constrained by automorphism orders. On five vertices the exact optimum is $1/21$, as computed below.
+
+\subsection{How much mixing is required?}
+If the conditional sampling errors average at most $\epsilon$ in total variation, the projected class law changes by at most $\epsilon$. The optimal-prior obstruction consequently loses at most $\epsilon$. It does not apply to a deliberately biased conditional start without mixing. The lower bound from the proposed binomial draw uses only score preservation. McShine \cite[Theorem 4]{ms} bounds the lazy chain mixing time by $O(n^3(\log n+\log(1/\epsilon)))$ for every feasible score list. For the optimal prior, draw the scores of a fair tournament, discard its arcs, and construct any labelled realization. One can assign each pair to a winning endpoint by integral flow with the scores as endpoint capacities. Running to $\epsilon=o(\lambda_n)$ takes polynomial time, for instance with $\epsilon=2^{-3n}$. For the binomial draw use the balanced slot construction and retry if infeasible. These procedures have near-regular scores with high probability under the $o(n^{3/4})$ definition preceding Theorem~7 of the extended abstract \cite{ktv}.
+
+Pointwise relative error gives a stronger obstruction. Take a directed triangle beating $x$ and losing to $y$, with $x\to y$. Its three scores are two, and $x,y$ have scores one and three. Reversing $c\to x\to y\to c$ for a triangle vertex $c$ leaves the scores unchanged. The first tournament has automorphism order three. In the second, $c$ is distinguished by its relation to $x$ and the remaining pair cannot be swapped. Append any transitive tournament losing to all five vertices. The appended scores are distinct and smaller than the original scores, so the same orders occur at every $n\ge5$. The ratio of the two class masses for a positive fibre in $\mathcal R$ is three. Thus a relative tolerance smaller than $1/2$ on every class is impossible.
+
+\section{An exact correction}
+The preceding obstruction makes it useful to supplement the labelled law only on an exceptional branch. We implement the marked-orbit method of Dixon and Wilf as described by Wormald \cite[Section 2, Random Orbit I and II]{wo}. No isomorphism test or enumeration of integer partitions is needed.
+
+\subsection{The proposal}
+Orders zero and one are immediate. Put
+\[
+ c=\lceil\log_2 n\rceil,\quad k=\lfloor(n-1)/3\rfloor,\quad
+ h=\max(1,k-c),\quad z=h+c-k,\quad m_*=M+nz .
+\]
+Use independent fair bits. In a trial perform the following steps.
+\begin{enumerate}
+\item Start with $t=0$. While a fresh Bernoulli trial of probability $2^{-h}$ succeeds, increase $t$ by one. Restart if $t>n$. For $0\le t\le n$ the probability is $(1-2^{-h})2^{-ht}$.
+\item Draw $t$ independent $c$-bit words. Restart on a repeated word or one outside $\{0,\ldots,n-1\}$. Map the selected words in increasing order to the words in draw order, fixing the complement. Restart if a selected point is fixed or if any cycle has even length. Each permitted permutation $\pi$ has exactly one ordered encoding on its support.
+\item Count the $b$ orbits on pairs. Restart unless $m_*-(h+c)t-b$ fresh fair bits are all zero. Use $b$ fair bits to orient a representative of each pair orbit, propagate by $\pi$, and return this tournament as a class representative.
+\end{enumerate}
+\begin{lemma}\label{lem:budget}
+Let nonnegative integers $n,t,M,f,b,h,c,z$ satisfy
+\[
+ t\le n,\quad 2M+n=n^2,\quad 2f+n+2nt=n^2+t^2+t,\quad
+ 3b\le M+2f,\quad 3(h+c)+1\le n+3z .
+\]
+Then $(h+c)t+b\le M+nz$.
+\end{lemma}
+\begin{proof}
+We have $3(M-b)\ge2(M-f)=t(2n-t-1)\ge t(n-1)$. Also $3(h+c)t\le t(n-1)+3tz\le t(n-1)+3nz$. Combine.
+\end{proof}
+Take $f=\binom{n-t}2$. The pair orbit argument preceding \eqref{eq:cost} verifies $3b\le M+2f$, so Lemma~\ref{lem:budget} makes the last bit count nonnegative.
+
+\begin{lemma}\label{lem:cancel}
+If $(h+c)t+b\le m_*$, the probability assigned to a particular marked outcome in one trial satisfies
+\[
+ P(t,b)=(1-2^{-h})2^{-ht}2^{-ct}2^{-(m_*-(h+c)t-b)}2^{-b}
+ =(1-2^{-h})2^{-m_*}.
+\]
+\end{lemma}
+\begin{proof}
+Add the exponents, using the bound to justify ordinary integer subtraction.
+\end{proof}
+
+\begin{theorem}\label{thm:uniform}
+Let a finite group $G$ act on a finite set and let $O$ be an orbit. For nonnegative integer functions $t,b$ on $G$ satisfying $(h+c)t(g)+b(g)\le m_*$ whenever $g$ fixes a point of $O$,
+\[
+ \sum_{x\in O}\sum_{g\in G_x}P(t(g),b(g))
+   =|G|(1-2^{-h})2^{-m_*},
+\]
+where $G_x$ is the stabilizer.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:cancel} makes the summand constant. Each stabilizer has size $|G|/|O|$ by orbit-stabilizer.
+\end{proof}
+
+For the symmetric group acting on labelled tournaments, every stabilizing permutation passes the cycle test and each fixed orientation is determined by its orbit bits. Theorem~\ref{thm:uniform} therefore gives exact class uniformity upon success. Repeated independent trials preserve that law. Conditional on success the probability that the permutation is not the identity is precisely $\delta/(1+\delta)$, since the identity accounts for $2^M$ marks and all permutations together account for $2^M(1+\delta)$. Thus the correction has asymptotically minimal mass among mixtures supplementing a law in $\mathcal R$, since that mass bounds the resulting change in total variation.
+
+\subsection{Resources and variants}
+For all sufficiently large $n$, $z=0$ and the identity proposal succeeds with probability $1-2^{-h}=1-O(n2^{-n/3})$. The success probability is positive at every order. A trial costs $O(n^2)$ on a random access machine with words of $O(\log n)$ bits, by following pair orbits in a visited array and reading bits sequentially. This bound concerns the word algorithm. The reference Python code uses arbitrary-precision masks for the orientations. Each Bernoulli test stops on the first one, using at most two bits in expectation. The identity case requires $M$ orientation bits. All other trials use at most $O(n^2)$ bits each and have total probability $O(n2^{-n/3})$. Dividing expected trial cost by success probability gives the claimed time and bit bounds.
+
+For small orders the general proposal can have a large constant. In the accompanying implementation, when $n<32$ take $g_t=\lceil t(2n-t-1)/3\rceil$ and select $0\le t\le n$ by integer weights
+\[
+ (n)_t 2^{M-g_t},\qquad (n)_t=n!/(n-t)! .
+\]
+Draw a uniform ordered tuple without replacement and use the same permutation test. Require $M-g_t-b$ zero bits before orientation. This is nonnegative by \eqref{eq:cost}. The unnormalized probability of each marked outcome is one by cancellation. This bounded-order optimization leaves the asymptotic bounds unchanged.
+
+The identity branch may instead use the fair score prior and the lazy chain, after passing all rejection tests. Its conditional total variation error $\epsilon$ costs at most $\epsilon$ on classes. For pointwise relative tolerance $\epsilon$ use conditional TV at most $\epsilon 2^{-M}$, since every labelled fibre has size at most $2^M$. Each conditional point mass then has relative error at most $\epsilon$ and so do the mixtures and class sums. This gives expected time polynomial in $n$ and $\log(1/\epsilon)$ for any requested tolerance. Alternatively the exact sampler alone can be truncated after $O(M+\log(1/\epsilon))$ trials and replaced on failure by a fixed representative. A uniform positive lower bound for success ensures failure probability at most $\epsilon 2^{-M}$. Since each class has probability at least $2^{-M}$, this suffices for relative tolerance. Use the fixed bit budget proposal at all orders for this worst-case time bound.
+
+\section{Finite checks and formal scope}
+The script \texttt{checks/tournaments.py} enumerates classes through order six by adjacent label swaps, independently of the orbit sampler. It checks that each class receives $n!$ fixed pairs and verifies the per-pair proposal probabilities. It tests both conditional jump moments of the sign exchange through order five, and checks samples at larger orders.
+
+For exact finite optimization, a sorted score list $s$ with conditional class weights $q_i$ contributes $\sum_i\min(y_s q_i,U_i)$ to the overlap when assigned prior mass $y_s$. The slopes of this piecewise linear function decrease at $U_i/q_i$. Filling segments in decreasing order of slope maximizes the total overlap by exchanging mass from any smaller slope to any larger available one. Total variation is one minus overlap. The resulting values include
+\[
+ \begin{array}{c|ccc}
+ n&\tv(K,U)&\tv(Q,U)&\inf_{R\in\mathcal R}\tv(R,U)\\ \hline
+ 3&1/10&1/4&0\\
+ 4&19/68&1/4&0\\
+ 5&10517/40166&91/384&1/21\\
+ 6&319625/1523368&2419/14336&6/77
+ \end{array}
+\]
+
+The Lean library \texttt{ScoreOrbits}~\cite{lean} proves the numbered lemmas and theorems. The exchange argument uses the binary exterior representation \eqref{eq:row}. The final orbit calculation is for a general finite action with the indicated ticket bounds. The likelihood expansion, limit law, estimates on automorphism supports, translation between tournament laws and finite representations, sampling implementation and asymptotic guarantees are mathematical arguments in the text outside the formalization.
+
+\begin{thebibliography}{9}
+\bibitem{iim}
+M.~Isaev, T.~Iyer and B.~D.~McKay,
+\emph{Asymptotic enumeration of orientations of a graph as a function of the out-degree sequence},
+Electron. J. Combin. \textbf{27} (2020), P1.26.
+\doi{10.37236/8929}.
+
+\bibitem{ktv}
+R.~Kannan, P.~Tetali and S.~Vempala,
+\emph{Simple Markov-chain algorithms for generating bipartite graphs and tournaments},
+Random Structures Algorithms \textbf{14} (1999), 293--308.
+\doi{10.1002/(SICI)1098-2418(199907)14:4<293::AID-RSA1>3.0.CO;2-G}.
+The section and theorem numbers follow the extended abstract.
+
+\bibitem{mw}
+B.~D.~McKay and X.~Wang,
+\emph{Asymptotic enumeration of tournaments with a given score sequence},
+J. Combin. Theory Ser. A \textbf{73} (1996), 77--90.
+\doi{10.1006/jcta.1996.0003}.
+
+\bibitem{ms}
+L.~McShine,
+\emph{Random sampling of labeled tournaments},
+Electron. J. Combin. \textbf{7} (2000), R8.
+\doi{10.37236/1486}.
+
+\bibitem{wo}
+N.~C.~Wormald,
+\emph{Generating random unlabelled graphs},
+SIAM J. Comput. \textbf{16} (1987), 717--727.
+\doi{10.1137/0216048}.
+
+\bibitem{lean}
+\raggedright
+\leansource{ScoreOrbits}{finite score, exchange and orbit identities}
+  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/kannan1999.3-orbits/lean}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,217 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\ceil}[1]{\lceil #1\rceil_+}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cC}{\mathcal C}
+\hypersetup{
+ pdftitle={Budget multipliers for path inequalities in network interdiction},
+ pdfauthor={Formal Network Science},
+ pdfsubject={Wood's type I inequalities with general interdiction costs}}
+\title[Budget multipliers in network interdiction]{Budget multipliers for path inequalities\\ in network interdiction}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 90C10. Secondary 05C21, 90C27, 90C35}
+\keywords{Network interdiction, path inequalities, cut, Lagrangian relaxation}
+\date{}
+\begin{document}
+\begin{abstract}
+Wood asked how to weight the budget constraint in deriving type I inequalities with general interdiction costs. For arc-disjoint paths, sort the least costs on the paths and use the reciprocal of the first cost beyond the affordable prefix. Multipliers constant along individual paths then yield the exact residual count based on those costs. On a fixed arc support, allowing the multipliers to redistribute at shared vertices leads to the unit-capacity Lagrangian bound of Royset and Wood. If the exact residual count is $K>0$, the minimum cut size is $K+u$ and the integral budget is $R$, the best common multiplier gives at least $K^2/(K+R-u)$ before rounding. The bound is sharp even on unions of maximum path families for $1\le u\le R$.
+\end{abstract}
+\maketitle
+
+\section{The budget row}
+
+Wood's Model 1D \cite[\S\S5.1 and 6.1]{wood} has a directed network with source $s$, sink $t$, interdiction costs $r_e$ and budget $R$. The costs are positive integers. We allow a nonnegative integer budget. The binary variables satisfy
+\begin{equation}\label{eq:rows}
+ \alpha_s=0,\quad\alpha_t=1,\qquad
+ \alpha_v-\alpha_w+\beta_e+\gamma_e\ge0\quad(e=vw),\qquad
+ -\sum_e r_e\gamma_e\ge-R.
+\end{equation}
+The objective minimizes $\sum_e b_e\beta_e$ with $b_e$ the transportation capacity. A forward cut arc must be interdicted ($\gamma_e=1$) or charged ($\beta_e=1$). For $i\ne t$ and an arc set $H$ consider inequalities of the form
+\begin{equation}\label{eq:target}
+ \sum_{e\in H}\beta_e\ge q(1-\alpha_i).
+\end{equation}
+Strength on this support means the largest coefficient $q$. Changing the support can change both sides of a separation test.
+
+With unit costs Wood takes $H$ to be the union of a maximum family of $k>R$ arc-disjoint $i$-to-$t$ paths and obtains $q=k-R$. Altner \cite[\S2.3.1]{altner} and Altner, Ergun and Uhan \cite[\S3]{aeu} treat general eligible path families in the cardinality case. Wood \cite[p.~14, (15)]{wood} asks for a budget multiplier with general costs. We use his rounding and strengthening procedure, keeping coefficients on $\beta$ at most one and eliminating $\gamma$ by nonpositivity. We compare a common weight on all path rows, a separate weight per path and balanced weights on the whole support.
+
+\section{Choosing the multiplier for prescribed paths}
+
+Write $\ceil{z}=\max(0,\lceil z\rceil)$. For a finite set $C$ with costs $c_j$, let $c(A)=\sum_{j\in A}c_j$ and set
+\[
+ F_C(x)=\sum_{j\in C}\min(1,xc_j)-xR .
+\]
+Initially $C=\cP$ is a family of arc-disjoint paths from $i$ to $t$, and $c_P=\min_{e\in P}r_e$. To find the multiplier, sort these costs in nondecreasing order. Take the longest prefix $L$ with $c(L)\le R$. If it covers the family, take $x=0$. Otherwise take $x=1/d$ where $d$ is the next cost. The resulting $q$ is $|\cP|-|L|$.
+
+\begin{theorem}\label{thm:paths}
+For $x\ge0$ the budget multiplier $x$ and row weights $w_P=\min(1,xc_P)$ on the arcs of each $P$ give \eqref{eq:target} with $H=\bigcup_{P\in\cP}P$ and $q=\ceil{F_{\cP}(x)}$.
+\end{theorem}
+\begin{proof}
+Summing the arc rows along $P$ gives $\alpha_i+\sum_{e\in P}(\beta_e+\gamma_e)\ge1$. Multiply by $w_P$ and add over paths. Adding the budget row times $x$ leaves nonpositive coefficients on $\gamma$ since $w_P\le xr_e$ on $P$ and the paths are arc-disjoint. On $\alpha_i=0$ the result is
+\[
+ \sum_{e\in H}\beta_e\ \ge\ \sum_{P\in\cP} w_P\sum_{e\in P}\beta_e
+ \ \ge\ \sum_{P\in\cP}w_P-xR .
+\]
+Equivalently each path has an arc with $\beta_e+\gamma_e\ge1$, so its charge $\beta_e+xr_e\gamma_e$ covers $w_P$. The left side is a nonnegative integer. On $\alpha_i=1$ the strengthened row holds by nonnegativity.
+\end{proof}
+
+For this derivation any nonnegative row weight constant on $P$ is bounded by both $1$ and $xc_P$. Thus the displayed weights maximize the right side before rounding for fixed $x$. Coefficients equal to one are allowed. If strictly smaller weights are desired, multiply all weights and $x$ by the same factor sufficiently close to one from below. A positive rounded value is unchanged.
+
+\begin{proposition}\label{prop:uniform}
+If a single weight $a$ is used throughout a nonempty family of size $k$, put $d=\min_P c_P$. For $0\le a\le1$ and $a\le xd$ the unrounded value satisfies
+\[
+ ka-xR\le\max(0,k-R/d).
+\]
+\end{proposition}
+\begin{proof}
+Since $x\ge a/d$, the value is at most $a(k-R/d)$. Optimize over $[0,1]$.
+\end{proof}
+
+Both endpoints are available by taking $x=a/d$. In particular, for any given $a=1-\epsilon$ as in Wood's calculation, the smallest admissible budget multiplier is $a/d$. The loss from using a common row weight can be large.
+
+\begin{lemma}\label{lem:estimate}
+For $A\subseteq C$ one has
+\begin{equation}\label{eq:line}
+ F_C(x)\le |C\setminus A|+x(c(A)-R).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use $xc_j$ on $A$ and $1$ elsewhere as upper bounds for the summands.
+\end{proof}
+
+\begin{lemma}\label{lem:affordable}
+If $c(C)\le R$, then $\ceil{F_C(x)}=0$ for all $x\ge0$.
+\end{lemma}
+\begin{proof}
+Take $A=C$ in Lemma~\ref{lem:estimate}.
+\end{proof}
+
+\begin{theorem}\label{thm:optimum}
+Suppose $L\subset C$ is the affordable prefix with next cost $d$. The price $1/d$ maximizes $F_C$ and gives
+\[
+ \ceil{F_C(1/d)}=|C\setminus L|.
+\]
+Every deletion of cost at most $R$ leaves at least this many items.
+\end{theorem}
+\begin{proof}
+Put $m=|C\setminus L|$ and take an item $j\in C\setminus L$ of cost $d$. Lemma~\ref{lem:estimate} gives upper bounds
+\[
+ m+x(c(L)-R),\qquad m-1+x(c(L)+d-R)
+\]
+from $L$ and $L\cup\{j\}$. The first is nonincreasing and the second increasing. They agree at $1/d$, where sorting gives equality in both, including at ties. Their common value is $m-(R-c(L))/d\in(m-1,m]$. Any affordable deletion $A$ gives the upper bound $|C\setminus A|$ by \eqref{eq:line}.
+\end{proof}
+
+Deleting $L$ attains this count. For the path family the formula is best possible given only the individual least costs. In a network consisting of internally disjoint paths from $s=i$ to $t$, choose one cheapest arc on each as the forward cut and interdict those on paths in $L$. The other forward arcs incur exactly the stated charge. Unit costs give $(k-R)_+$.
+
+The prefix rule works even for positive real costs. For example, on parallel arcs of costs $1,R$ with $R\ge2$, a common row weight gives zero after rounding. Separate path weights give $q=1$. The fractional solution $\gamma=(1,1-1/R)$, $\beta=(0,1/R)$ satisfies \eqref{eq:rows} and violates this row.
+
+\section{Redistributing weight at shared vertices}
+
+Fix any arc set $H$, which may be a path union. On the face $\alpha_i=0$ identify $i$ with $s$. Let $\cC$ be the family of forward cut sets in $H$ separating this source from $t$. For $C\in\cC$ use costs $c_e=r_e$. Write
+\[
+ K=\min_{\substack{C\in\cC,\ A\subseteq C\\ c(A)\le R}} |C\setminus A|,
+ \qquad
+ B=\max_{x\ge0}\min_{C\in\cC}F_C(x).
+\]
+The exact strongest coefficient in \eqref{eq:target} is $K$. Every feasible integer point on the face has a crossing set $C$ and charges all its uninterdicted members. Conversely any such cut and deletion give a feasible point by choosing its cut labels, interdicting only $A$, and charging every remaining forward arc in the full network, including any outside $H$. The face $\alpha_i=1$ imposes no further restriction.
+
+Royset and Wood \cite[\S3, (17) and (18)]{rw} give the Lagrangian bound with modified capacities $\min(b_e,xr_e)$ and its polynomial optimization. With auxiliary capacities one on $H$, their bound is precisely $B$. This calculation uses the coefficients of the desired row as capacities, regardless of the transportation capacities in the original objective.
+
+\begin{proposition}\label{prop:valid}
+If $x\ge0$ and $z\le F_C(x)$ for every $C\in\cC$, then at least $\ceil{z}$ arcs of every such cut survive any affordable deletion.
+\end{proposition}
+\begin{proof}
+For each affordable $A\subseteq C$, Lemma~\ref{lem:estimate} gives $z\le |C\setminus A|$. The right side is a nonnegative integer.
+\end{proof}
+
+In particular $0\le \lceil B\rceil\le K$, using $x=0$ for the first inequality. To obtain an optimizing multiplier directly, solve the linear program
+\begin{equation}\label{eq:flow}
+ \max\{\operatorname{val}(f)-xR:
+  x\ge0,\ f\text{ a flow on }H,\ 0\le f_e\le1,\ f_e\le xr_e\}.
+\end{equation}
+The source is the identified vertex. Loops can be omitted. One may impose $x\le1$ since larger prices leave the capacities unchanged. For fixed $x$ use the directed form of the max-flow min-cut theorem \cite{ford,rw}. Indeed, take a maximum flow, which exists by compactness. The vertices reachable from the source by forward arcs of positive slack and backward arcs of positive flow exclude the sink, since a path to it would permit augmentation. Thus all outgoing arcs of this shore are saturated and all incoming arcs have zero flow, giving a cut of capacity equal to the flow value. No cut can have smaller capacity. Hence \eqref{eq:flow} attains $B$. In terms of Wood's derivation, $f$ gives the nonnegative multipliers on the arc rows. Balance cancels the free vertex labels. The bounds on $f_e$ are exactly the conditions for unit upper bounds on $\beta$ coefficients and nonpositive coefficients on $\gamma$. Conversely any such balanced multipliers satisfy those flow constraints. Rounding and lifting as in Theorem~\ref{thm:paths} give the optimal coefficient $\lceil B\rceil$ in this class. The individual path weights are feasible flows after identification, so redistribution can only help. This optimizes a fixed support. It does not choose a most violated support at an arbitrary fractional point.
+
+\section{Sharp loss from a common multiplier}
+
+Let $K>0$ and let $K+u$ be the minimum cardinality of a cut in $\cC$. Then $0\le u\le R$, since the deletion attaining $K$ removes at most $R$ arcs. If every arc costs at most $R$, then $u\ge1$ because any nonempty cut permits at least one deletion. The next bound uses integral costs even when the optimum multiplier is fractional.
+
+\begin{theorem}\label{thm:bound}
+Suppose $|C|\ge K+u$ and every affordable deletion from $C$ leaves at least $K$ arcs. For $0\le x\le1$,
+\[
+ F_C(x)\ge \min\{xK,\ K-x(R-u)\}.
+\]
+\end{theorem}
+\begin{proof}
+Take $A=\{e\in C:xc_e<1\}$ and put $b=|C\setminus A|$. Then $F_C(x)=b+x(c(A)-R)$. If $b\ge K$, then $b+c(A)\ge |C|\ge K+u$. Thus
+\[
+ b+xc(A)=(1-x)b+x(b+c(A))\ge K+xu.
+\]
+If $b<K$, choose $D\subseteq A$ of size $|C|-K+1$. Its deletion would leave only $K-1$ arcs, so $c(D)\ge R+1$. The $K-b-1$ remaining members of $A$ each cost at least one. Hence $c(A)\ge R+K-b$ and $F_C(x)\ge xK+(1-x)b$.
+\end{proof}
+
+\begin{theorem}\label{thm:common}
+At $x_*=K/(K+R-u)$ every cut satisfies
+\[
+ F_C(x_*)\ge \frac{K^2}{K+R-u}.
+\]
+\end{theorem}
+\begin{proof}
+The price lies in $[0,1]$ and equalizes the two terms in Theorem~\ref{thm:bound}.
+\end{proof}
+
+This is a performance guarantee in terms of the unknown optimum. The algorithm \eqref{eq:flow} needs neither $K$ nor $u$. If $K=0$, then $B=0$ by Proposition~\ref{prop:valid}. If $R=0$, price one gives the minimum cut size exactly.
+
+\begin{theorem}\label{thm:sharp}
+Suppose $\cC$ contains a cut $A$ with $c(A)=R+K$ and a cut $D$ containing $T$ with $c(T)=u$ and $|D\setminus T|=K$. Then
+\[
+ B\le \frac{K^2}{K+R-u}.
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:estimate} applied to $A$ with all its arcs selected gives the upper bound $xK$. Applied to $D$ with $T$ selected it gives $K-x(R-u)$. For $x\le x_*$ use the first bound, and for $x\ge x_*$ use the second.
+\end{proof}
+
+\subsection*{Extremal networks}
+For $u=0$ and $R\ge1$ take two bundles in series, one of $K+R$ arcs of cost one and the other of $K$ arcs of cost $R+1$. Each bundle has residual count $K$. Here the multiplier bound uses the printed budget without fixing unaffordable interdictions to zero in advance. For $u=R$ a single bundle of $K+R$ unit-cost arcs works, including at $R=0$.
+
+For $1\le u<R$, put $l=R-u$ and use distinct vertices
+\[
+ X_0=s,\ X_1,\ldots,X_l,\qquad Y_0,\ldots,Y_l,\qquad t .
+\]
+Set $i=s$. Use fresh arcs for every path in the following family.
+\begin{itemize}
+\item Take $K$ copies of the path $X_0,\ldots,X_l,Y_0,\ldots,Y_l,t$. The arc $X_lY_0$ costs one and all other arcs cost $R$.
+\item Take the path $X_0,Y_0,X_1,Y_1,\ldots,X_l,Y_l,t$. Each arc $X_jY_j$ costs one and all other arcs cost $R$.
+\item Add $u-1$ direct paths from $s$ to $t$ of cost one.
+\end{itemize}
+All arcs belong to this maximum family of $K+u$ disjoint paths, whose size equals the outdegree of $s$. The source cut has $K$ arcs of cost $R$ and $u$ of cost one. The shore consisting of all $X_j$ has $K+(l+1)+(u-1)=K+R$ forward arcs, each of cost one. Any different shore either omits an $X_j$ or contains a $Y_j$. Some link of the $X$ chain or of the $Y$ chain ending in $t$ then crosses forward with at least $K$ parallel arcs of cost $R$. If even one such arc is deleted, the whole budget is spent and the cut had at least $K+u$ arcs. Otherwise at least $K$ costly arcs survive. This proves the exact residual count and the cut hypotheses for equality in Theorems~\ref{thm:common} and~\ref{thm:sharp}.
+
+Parallel arcs can be replaced by separate paths of length two, each segment carrying the original cost. Any shore crosses at least one segment of each original forward arc and any original shore extends with exactly its original forward costs. The extrema and the disjoint path counts are preserved.
+
+The sharp lower bound on the rounded coefficient is therefore $\lceil K^2/(K+R-u)\rceil$. For example, take $(K,R,u)=(9,20,1)$. The prescribed paths all have least cost one, so their prefix bound is zero. On their union the optimal price $9/28$ gives $B=81/28$ and a coefficient of three. Testing only reciprocals of arc costs gives at most one by the two upper bounds in the proof of Theorem~\ref{thm:sharp}. Even optimal rounding can lose a large factor. With $u=1$ and $R=K^2-K+1$ the rounded coefficient is one for arbitrarily large $K$.
+
+\begin{thebibliography}{9}
+\bibitem{altner}
+D. S. Altner, \emph{Advancements on problems involving maximum flows}, Ph.D. thesis, Georgia Institute of Technology, 2008. \href{https://repository.gatech.edu/bitstreams/aec68666-e7ee-4602-ae78-1b81cb6780c6/download}{Georgia Tech repository}.
+\bibitem{aeu}
+D. S. Altner, \"O. Ergun and N. A. Uhan, \emph{The maximum flow network interdiction problem: valid inequalities, integrality gaps, and approximability}, Oper. Res. Lett. \textbf{38} (2010), 33--38. \doi{10.1016/j.orl.2009.09.013}.
+\bibitem{ford}
+L. R. Ford, Jr. and D. R. Fulkerson, \emph{Maximal flow through a network}, Canad. J. Math. \textbf{8} (1956), 399--404. \doi{10.4153/CJM-1956-045-5}.
+\bibitem{rw}
+J. O. Royset and R. K. Wood, \emph{Solving the bi-objective maximum-flow network-interdiction problem}, INFORMS J. Comput. \textbf{19} (2007), 175--184. \doi{10.1287/ijoc.1060.0191}.
+\bibitem{wood}
+R. K. Wood, \emph{Deterministic network interdiction}, Math. Comput. Modelling \textbf{17} (1993), no.~2, 1--18. \doi{10.1016/0895-7177(93)90236-R}.
+\end{thebibliography}
+\end{document}

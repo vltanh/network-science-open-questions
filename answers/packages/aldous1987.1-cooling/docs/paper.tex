@@ -1,0 +1,225 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\osc}{\operatorname{osc}}
+\hypersetup{
+ pdftitle={Cut bounds for simulated annealing under decreasing temperatures},
+ pdfauthor={Formal Network Science},
+ pdfsubject={Polynomial hitting times for combinatorial optimization}}
+\title[Cut bounds for simulated annealing]{Cut bounds for simulated annealing\\ under decreasing temperatures}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 60J10. Secondary 68W20, 90C27, 05C81}
+\keywords{Simulated annealing, conductance, hitting time, Metropolis algorithm}
+\date{}
+\begin{document}
+\begin{abstract}
+Aldous asked for conditions under which simulated annealing finds an exact minimum in polynomially many steps. Consider a sequence of nested sets ending at the minimum. At each stage, cuts in the difference between successive sets control the time to reach the smaller set, provided departures from the larger set and returns from the smaller one are rare. Unnormalized reversible weights give bounds for temperatures changing at every step. A converse bounds the probability of escaping a set from its initial conditional Gibbs law. On a Boolean cube the criterion gives polynomial time from every start, although every fixed temperature takes exponentially long from the same adverse start.
+\end{abstract}
+\maketitle
+
+\section{Conditions for polynomial time}
+
+On a connected undirected $d$-regular graph of minimal changes on $V=V_N$, let $h:V\to\mathbb R$ have unique minimizer $v_*$. Assume $d>0$. At inverse temperature $\beta=1/c>0$ propose a uniform neighbor $y$ of the current vertex $x$ and accept with probability
+\[
+ a_\beta(x,y)=\exp\{-\beta\max(0,h(y)-h(x))\}.
+\]
+A rejection leaves the state unchanged. Write $P_\beta$ for the transition matrix. Aldous \cite[\S\S1.2 and 2]{aldous} asks for polynomial step bounds as $N$ grows. His estimator (1.12) returns the best observation. For success it suffices to hit $v_*$ once.
+
+Choose a decreasing sequence of sets
+\[
+ V=U_0\supsetneq U_1\supsetneq\cdots\supsetneq U_k=\{v_*\}
+\]
+and give each inclusion $U\supsetneq T$ a stage of $L\ge1$ steps with band $B=U\setminus T$. Inverse temperatures are nondecreasing throughout. Subscripts $j=1,\ldots,L$ count steps within a stage. In the analysis make $v_*$ absorbing throughout, leaving every other row of $P_j=P_{\beta_j}$ unchanged. This preserves the law up to the first hit.
+
+Use $H=\max_B h$ and
+\[
+ w_j(x)=\ind_B(x)\exp\{\beta_j(H-h(x))\},\qquad
+ W_j(A)=\sum_{x\in A}w_j(x).
+\]
+Choose lower bounds $\phi_j\ge0$ and upper bounds $\epsilon_j\ge0$ satisfying
+\begin{align}
+ \sum_{x\in A}w_j(x)P_j(x,V\setminus A)&\ge\phi_j W_j(A)
+                  &&(\varnothing\ne A\subseteq B),\label{eq:cut}\\
+ P_j(x,V\setminus U)&\le\epsilon_j &&(x\in B),\label{eq:loss}\\
+ P_j(x,V\setminus T)&\le\epsilon_j &&(x\in T).\label{eq:back}
+\end{align}
+The cut test includes $A=B$. The other tests bound escape before reaching $T$ and loss of progress afterwards. The last stage has zero loss from its target.
+
+\subsection*{Step bound}
+For $0<\delta<1/2$, suppose the leakage $\sum\epsilon_j$ over the entire schedule is at most $\delta$, and in each stage
+\begin{equation}\label{eq:time}
+ \sum_{j=1}^L\phi_j^2
+ \ \ge\ \log |B|+\beta_L\osc_B h+2\log(k/\delta),
+ \qquad \osc_B h=\max_B h-\min_B h.
+\end{equation}
+Then from every start the probability of visiting $v_*$ by the end is at least $1-2\delta$. To count visits only from $X_1$ onward, precede the schedule with a single hotter step and apply the bound from $X_1$. The temperatures may decrease strictly at every step and the finite schedule can be continued to zero.
+
+For example, use polynomially many stages and an inverse polynomial $\delta$. Suppose each stage has a prescribed temperature interval where the right side of \eqref{eq:time} is bounded by a polynomial $D$ and every cut ratio is at least $\eta>0$ with $1/\eta$ polynomial. Use $\lceil D/\eta^2\rceil$ steps there, checking the total leakage at these lengths. This gives polynomially many steps when the intervals are ordered as required. Neither sampling from equilibrium nor knowing the sets during the run is required. The conditions are sufficient and may be proved by inequalities on families of cuts. Exhaustively testing them on an implicit graph could be expensive.
+
+The proof below gives finite bounds, including a restriction on how quickly a bad cut can be crossed. Section~\ref{sec:cube} verifies the conditions in a case where the chain at the final temperature mixes slowly.
+
+\section{A bound within one band}
+
+\begin{lemma}\label{lem:metropolis}
+Write $m_\beta(x)=\exp\{\beta(H-h(x))\}$. If $h(x)\le H$ and $\beta\le\gamma$, then $m_\beta(x)\le m_\gamma(x)$. Also
+$m_\beta(x)a_\beta(x,y)=m_\beta(y)a_\beta(y,x)$.
+\end{lemma}
+\begin{proof}
+Use monotonicity of the exponential. Both products equal
+$\exp\{\beta(H-\max(h(x),h(y)))\}$.
+\end{proof}
+
+For a nonnegative weight $w$ on a finite set write $w(f)=\sum_x w(x)f(x)$ and $\|f\|_w^2=w(f^2)$. The weight may vanish. Let $K$ be a nonnegative matrix with row sums at most one and symmetric flux $F(x,y)=w(x)K(x,y)$. Fix $a\in[0,1]$ and assume
+\begin{equation}\label{eq:stay}
+ \sum_{x,y\in A}F(x,y)\le (1-a) w(\ind_A)
+ \qquad\text{for every set }A.
+\end{equation}
+For a step in the previous section take $K(x,y)=\ind_B(x)P_j(x,y)\ind_B(y)$, $w=w_j$ and $a=\phi_j$. Symmetry follows from Lemma~\ref{lem:metropolis} and the uniform proposal. Condition \eqref{eq:stay} follows by applying \eqref{eq:cut} to $A\cap B$.
+
+\begin{lemma}\label{lem:layers}
+For $f\ge0$,
+$\sum_{x,y}F(x,y)\min(f(x),f(y))\le(1-a)w(f)$.
+\end{lemma}
+\begin{proof}
+If $f$ is nonzero subtract its least positive value times the indicator of its positive set. Each minimum decreases by that value precisely on pairs in the set. Apply \eqref{eq:stay} to the decrease and induct on the support size, with equality for zero.
+\end{proof}
+
+\begin{lemma}\label{lem:rayleigh}
+Let $q=1-a^2/2$ and $D(f,g)=\sum_{x,y}F(x,y)f(x)g(y)$. For real $f$,
+$|D(f,f)|\le q\|f\|_w^2$.
+\end{lemma}
+\begin{proof}
+By nonnegativity it suffices to bound $D(|f|,|f|)$. For $u,v\ge0$,
+\[
+ 2(1+a)uv\le u^2+v^2+(2a+a^2)\min(u^2,v^2)
+\]
+by squaring the difference of the larger number and $1+a$ times the smaller. Sum with weights $F$ at $u=|f(x)|,v=|f(y)|$. By symmetry and the row bound the square terms contribute at most $2\|f\|_w^2$. Lemma~\ref{lem:layers} bounds the contribution of the last term by $(2a+a^2)(1-a)\|f\|_w^2$. The coefficients sum to $2(1+a)q$.
+\end{proof}
+
+\begin{theorem}\label{thm:contraction}
+For real $f$, $\|Kf\|_w^2\le q^2\|f\|_w^2$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:rayleigh} at $u+v$ and $u-v$. Subtraction and symmetry give $2D(u,v)\le q(\|u\|_w^2+\|v\|_w^2)$. Set $u=Kf$, $v=qf$. Then $D(u,v)=q\|Kf\|_w^2$ and $q>0$.
+\end{proof}
+
+For a set $A$, take a list of transitions $P_1,\ldots,P_L$. Put $K_j(x,y)=\ind_A(x)P_j(x,y)\ind_A(y)$ and
+\[
+ f=K_1\cdots K_L\ind_V,\qquad Q=\prod_{j=1}^L(1-\phi_j^2/2).
+\]
+For $x\in A$, $f(x)$ is the probability of staying in $A$ throughout. Assume each $K_j$ satisfies the preceding matrix hypotheses with $w_j,\phi_j$ and
+$0\le w_0\le w_1\le\cdots\le w_L\le z$ pointwise. For an empty list use $f=\ind_V$, $Q=1$.
+
+\begin{theorem}\label{thm:survival}
+Under these hypotheses $\|f\|_{w_0}^2\le Q^2 z(\ind_V)$.
+\end{theorem}
+\begin{proof}
+Evaluate the product from the right. Theorem~\ref{thm:contraction} bounds the squared norm after applying $K_j$ in weight $w_j$ by the corresponding factor of $Q^2$ times the prior squared norm in that weight. Changing to $w_{j-1}$ can only decrease the result. The terminal function has squared norm at most $z(\ind_V)$ in the last weight.
+\end{proof}
+
+\begin{theorem}\label{thm:obstruction}
+Under the same hypotheses,
+\[
+ w_0(\ind_V-f)\le\sum_{j=1}^L w_j(\ind_V-K_j\ind_V).
+\]
+\end{theorem}
+\begin{proof}
+For the remaining survival function $g$ after step $j$ use
+$\ind_V-K_j g=(\ind_V-K_j\ind_V)+K_j(\ind_V-g)$.
+Both differences on the right are nonnegative. Increase $w_{j-1}$ to $w_j$ and use $w_j(K_j u)\le w_j(u)$ for $u\ge0$ by symmetry and the row bound. Iterate to the terminal function.
+\end{proof}
+
+In particular, inside a band take any $\varnothing\ne A\subseteq B$ and use weights supported on $A$ with $H=\max_A h$, $w_0=w_1$, $z=w_L$ and $\phi_j=0$. Starting from the initial Gibbs law conditioned on $A$, the probability of exiting by step $L$ is at most
+\[
+ \frac{\sum_{j=1}^L\sum_{x\in A} w_j(x)P_j(x,V\setminus A)}
+      {\sum_{x\in A}w_1(x)}.
+\]
+Thus at a fixed temperature, hitting $T$ from every start in $B$ with probability at least $p>0$ requires $L\phi\ge p$, where $\phi$ is the minimum cut ratio in \eqref{eq:cut}. For changing temperatures the weights in the numerator matter.
+
+\section{Passing between bands}
+
+Use general stochastic transitions again. Let $T\subseteq U$, $B=U\setminus T$, and denote survival in $B$ by $f_B$.
+
+\begin{lemma}\label{lem:leakage}
+Assume \eqref{eq:loss} and \eqref{eq:back}. If $g\le1$ everywhere and $g\le b$ on $T$ with $b\ge0$, then for $x\in U$,
+\[
+ (P_1\cdots P_Lg)(x)\le \ind_B(x)f_B(x)+\sum_{j=1}^L\epsilon_j+b.
+\]
+\end{lemma}
+\begin{proof}
+At step $j$ the probability of a transition from $B$ to $V\setminus U$ or from $T$ to $V\setminus T$ is at most $\epsilon_j$ by conditioning on its start. In the absence of all such transitions, finishing outside $T$ requires starting in $B$ and staying there. Apply a union bound and the stated bounds on $g$.
+\end{proof}
+
+\begin{theorem}\label{thm:cooling}
+Concatenate stages from an initial set to a final set $G$, each with the leakage bounds and the matrix hypotheses for survival in its band. In each stage choose $r\ge0$ so that for every $x\in B$,
+\[
+ w_0(x)>0,\qquad Q^2 z(\ind_V)\le w_0(x)r^2.
+\]
+From any point of the initial set the probability of ending outside $G$ is at most $\sum_{\rm stages}(r+\sum_j\epsilon_j)$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:survival} each $x\in B$ satisfies $w_0(x)f_B(x)^2\le w_0(x)r^2$. Work backwards from $\ind_{V\setminus G}$, starting with error zero on $G$. The remaining failure probability is everywhere at most one. If it is bounded by $b$ on $T$, Lemma~\ref{lem:leakage} gives a bound of $r+\sum_j\epsilon_j+b$ on $U$.
+\end{proof}
+
+To obtain \eqref{eq:time} as a sufficient condition take $w_0=w_1$, $z=w_L$. Lemma~\ref{lem:metropolis} gives the weight order, $w_0(x)\ge1$ in the band and $z(\ind_V)\le |B|e^{\beta_L\osc_B h}$. Since $Q^2\le\exp(-\sum_j\phi_j^2)$, one can take $r=\delta/k$ in Theorem~\ref{thm:cooling}. Absorption turns terminal success into the required hitting event. The bound is for a prescribed run length. It gives no bound on the mean hitting time under an arbitrary continuation.
+
+\section{A cube requiring a temperature change}\label{sec:cube}
+
+For $N\ge2$ use the cube of degree $d=N+2$ with single bit flips. Write states as $(g,z)$ with two initial bits $g$ and $N$ further bits $z$ of Hamming weight $|z|$. Set
+\[
+ h(00,z)=|z|,\qquad h(11,z)=5N,\qquad h(01,z)=h(10,z)=6N.
+\]
+The target sets in succession are the face $g=00$ and the unique minimum $(00,0^N)$. Use strictly increasing inverse temperatures equally spaced within each of the indicated half-open intervals, starting at the left endpoint.
+
+\subsection*{Reaching the face}
+Use $32N^{13}$ steps in $[4\log N/N,5\log N/N)$. For each fixed $z$ the band consists of the gates $11,01,10$ with weights at most $N^5,1,1$ respectively, the latter two equal to one. From $11$ there are two edge-disjoint paths to $00$ through the other gates, with forward flux $1/d$ along every edge. Any cut containing $11$ in this slice thus has flux at least $2/d$ for mass at most $N^5+2$. Otherwise each included gate has an edge of flux $1/d$ to $00$. Summing over $z$ gives a lower bound $\phi_j=1/(dN^5)\ge1/(2N^6)$. Hence $\sum\phi_j^2\ge8N$, and the survival contribution is at most $\sqrt{3\cdot2^N N^5}\,e^{-4N}$. The only leakage is by a gate flip out of the face, with probability at most $2N^{-20}/d$ per step.
+
+\subsection*{Reaching the minimum}
+Use $320N^3\lceil\log N\rceil$ steps in $[4\log N,5\log N)$. Each nonzero $z$ on the face has at least one downward edge. For any subset $A$ of this band the total downward flux is at least $W_j(A)/d$. Internal downward flux equals internal upward flux by reversibility and is at most $Ne^{-\beta_j}W_j(A)/d$. Thus one may take $\phi_j=1/(2d)\ge1/(4N)$. The squared bounds sum to at least $20N\log N$, giving survival contribution at most
+$\sqrt{2^N e^{5N\log N}}\,e^{-10N\log N}$.
+Leakage is at most $2N^{-20N}/d$ per step. The total error from every start is $O(N^{-8})$ by Theorem~\ref{thm:cooling}. At a fixed temperature in this second interval the original chain started at $11$ has exponentially slow mixing, since leaving that gate requires increasing energy by $N$ while its stationary mass is at most $2^N e^{-5N\beta}$.
+
+\subsection*{Every fixed temperature}
+Start at $(11,1^N)$ and run for $M=\lfloor e^{cN}\rfloor$ steps with $0<c<(\log 2)/8$. For $\beta\ge1$ the probability of leaving $11$ is at most $2Me^{-N}/d$. For $0\le\beta\le1$ put $s=\lfloor N/8\rfloor$. Whenever $1\le i=|z|\le s$, its down probability is at most $i/d$ and its up probability at least $(N-i)/(ed)>2i/d$, whatever the gate. Hence $2^{-i}$ is a supermartingale up to exit from this interval. From a visit to $s$, stopping at $0$, $s+1$ or the horizon, whichever comes first, bounds the conditional probability of reaching $0$ before $s+1$ by $2^{-s}$ within the horizon. For $s\ge1$ every success needs such a visit. A union bound over possible starting times gives $M2^{-s}$. Both estimates tend to zero exponentially, uniformly over fixed choices of temperature depending on $N$.
+
+\section{Related results and scope}
+
+The level-set proof of Goel, Montenegro and Tetali \cite[Lemma 2.4]{gmt} bounds the bottom Dirichlet eigenvalue for a fixed killed chain. The positive level sets in that proof lie in the domain, so the minimum conductance over its subsets suffices. Here absolute quadratic bounds allow discrete steps without any extra holding probability. The temperature comparison uses growing unnormalized weights within each band, with a separate accounting of departures between bands. For related uses of restricted conductance and optimization in continuous spaces see Zhang, Liang and Charikar \cite[Appendix B.1]{zlc} and Mangoubi and Vishnoi \cite{mv}. Sorkin \cite[\S4.4 and Theorem 7.2.5]{sorkin} discusses laziness for mixing and relative expected energy for product objectives. A separation between cooling and fixed temperatures was already known, including Wegener's spanning tree examples \cite{wegener}. The cube illustrates what can be certified by the cut test.
+
+\subsection*{Hitting and retention}
+These events differ even in the spanning tree model. For instance, in Doerr, Rajabi and Witt \cite[Algorithm 1 and Theorem 11, p.~81]{drw} the printed threshold for optimality of the current solution at all subsequent times is
+\[
+ t_*=(\ell/2)\log(aT_0/w_{\min}),\qquad a=\log(4(\ell-1)/\delta).
+\]
+Consider the complete graph on $n$ vertices with star edges of weight one and every other edge of weight two. Take $m=\binom n2$, $\delta=1/n$, separation parameter $\varepsilon=1$, $T_0=n^2$ and $\ell=(mn\log(m/\delta))^{2+o(1)}$. These weights are separated as in \cite[\S5]{drw}. At $t=\lceil t_*\rceil$ the temperature
+$T_t=T_0(1-1/\ell)^t\sim n/\sqrt a$ diverges. Conditional on being at the unique optimum, the probability of inserting an extra edge next is $(1-2/n)e^{-2/T_t}\to1$. Thus even simultaneous optimality at $t,t+1$ has vanishing probability. For the cooling calculation in the proof of \cite[Theorem 9]{drw}, the upper bound $\ell\log(aT_0/w_{\min})$ on the real cooling time follows from $\log(1-1/\ell)\le-1/\ell$. The factor $\ell/2$ gives a lower bound for $\ell\ge2$. This distinction concerns the printed threshold for retention and leaves the polynomial order of the cooling calculation unchanged.
+
+\begin{thebibliography}{9}
+\bibitem{aldous}
+D. Aldous, \emph{On the Markov chain simulation method for uniform combinatorial distributions and simulated annealing}, Probab. Engrg. Inform. Sci. \textbf{1} (1987), 33--46. \doi{10.1017/S0269964800000267}.
+\bibitem{drw}
+B. Doerr, A. Rajabi and C. Witt, \emph{Simulated annealing is a polynomial-time approximation scheme for the minimum spanning tree problem}, Algorithmica \textbf{86} (2024), 64--89. \doi{10.1007/s00453-023-01135-x}.
+\bibitem{gmt}
+S. Goel, R. Montenegro and P. Tetali, \emph{Mixing time bounds via the spectral profile}, Electron. J. Probab. \textbf{11} (2006), 1--26. \doi{10.1214/EJP.v11-300}.
+\bibitem{mv}
+O. Mangoubi and N. K. Vishnoi, \emph{Convex optimization with unbounded nonconvex oracles using simulated annealing}, Proc. Mach. Learn. Res. \textbf{75} (2018), 1086--1124. \url{https://proceedings.mlr.press/v75/mangoubi18a.html}.
+\bibitem{sorkin}
+G. B. Sorkin, \emph{Efficiency of simulated annealing: analysis by rapidly-mixing Markov chains and results for fractal landscapes}, Memorandum UCB/ERL M91/12, University of California, Berkeley, 1991. \url{https://www2.eecs.berkeley.edu/Pubs/TechRpts/1991/Archive/ERL-91-12.pdf}.
+\bibitem{wegener}
+I. Wegener, \emph{Simulated annealing beats Metropolis in combinatorial optimization}, Automata, Languages and Programming, Lecture Notes in Comput. Sci. \textbf{3580} (2005), 589--601. \doi{10.1007/11523468_48}.
+\bibitem{zlc}
+Y. Zhang, P. Liang and M. Charikar, \emph{A hitting time analysis of stochastic gradient Langevin dynamics}, Proc. Mach. Learn. Res. \textbf{65} (2017), 1980--2022. \url{https://proceedings.mlr.press/v65/zhang17b.html}.
+\end{thebibliography}
+\end{document}

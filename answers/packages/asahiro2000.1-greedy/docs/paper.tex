@@ -1,0 +1,398 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \newline\url{#3}.}
+
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\vol}{\operatorname{vol}}
+\hypersetup{
+  pdftitle={Minimum degree peeling with a fixed output size},
+  pdfauthor={Formal Network Science},
+  pdfsubject={The unweighted question of Asahiro, Iwama, Tamaki and Tokuyama},
+  pdfkeywords={Densest k-subgraph, minimum degree, greedy peeling}
+}
+\title{Minimum degree peeling with a fixed output size}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C85. Secondary 05C35, 68W25}
+\keywords{Densest $k$-subgraph, minimum degree, greedy peeling}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Is the weighted bound for minimum degree peeling tight on simple unweighted graphs when $\sqrt n\le k\le c n^{3/4}$? We determine the worst ratio up to additive $O_c(\sqrt n/k)$ throughout this range. At $n=k^2$ the ratio is exactly $k/2$ for $k\ge6$. When $k/\sqrt n$ tends to infinity the gap below $2(n/k-1)$ is asymptotic to $2\sqrt2\,n^{3/2}/k^2$. Thus the leading term agrees with the weighted one in this latter regime, while a positive additive gap persists even at the upper endpoint. The proof reverses deletion, bounds the accumulated rounding loss in the integer minimum degree and tracks the degree sum outside an optimal set. Powers of paths attain the resulting bound to the stated accuracy.
+\end{abstract}
+\maketitle
+
+\section{The question and the ratio}
+
+In a simple graph on $n$ vertices repeatedly delete a vertex of minimum degree until exactly $k$ remain. Write $A$ for the number of edges left and $\opt$ for the maximum number induced by any $k$ vertices. Let $R(n,k)$ be the maximum of $\opt/A$ over graphs with an edge and over all legal choices at ties. We take $2\le k\le n$. The algorithm cannot delete the last edge before stopping, since a graph of order greater than two with only one edge has an isolated vertex.
+
+Asahiro, Iwama, Tamaki and Tokuyama~\cite[pp.~204--208]{aitt} analyze weighted deletion. For $k<n/3$ their Theorem~1 bounds the ratio above by $2(n/k-1)+O(n/k^2)$ and below by $2(n/k-1)-O(1/k)$. The example is a clique of order $n-k$ with unit weights, disjoint from a $k$-vertex path with edge weights $n-k-1$. One can delete the path first. They ask whether the upper bound is tight for unweighted graphs between $\sqrt n$ and $c n^{3/4}$. On p.~205 they specify additive $o(1)$ accuracy when $k/\sqrt n\to\infty$. The remark on p.~208 about replacing the weighted example above a sufficiently large constant times $n^{3/4}$ makes the endpoint especially relevant.
+
+The same deletion rule gives an averaging bound in \cite[Proposition~5]{ahi}. For a different objective, Charikar~\cite[p.~88]{charikar} returns the stage of greatest average degree, allowing the cardinality to vary. See \cite[Section~3.1.1]{survey} for the fixed-cardinality problem and the $O(n/k)$ guarantee. Here the particular stage and the additive error both matter.
+
+Set
+\[
+ r=\frac nk,\qquad y=\frac{k^2}{n-k},\qquad
+ H_y(h)=\frac h{h+1}\left(1-\frac h{2y}\right),\qquad
+ M(y)=\max_{h=1,2,\ldots}H_y(h).
+\]
+We use these parameters for $n>k$.
+\begin{mainanswer}
+For each fixed $c>0$, uniformly in $\sqrt n\le k\le c n^{3/4}$ as $n\to\infty$,
+\begin{equation}\label{eq:main}
+ R(n,k)=2(r-1)M(y)+O_c(y^{-1/2}).
+\end{equation}
+The least maximizing integer is the least $h\ge1$ with $h^2+3h+1\ge2y$. In addition, $R(n,k)=k/2$ for $k\ge6$ and $n\ge k^2-2k+4$.
+\end{mainanswer}
+
+For $k/\sqrt n\to\alpha\in[1,\infty)$, the ratio divided by $2(r-1)$ tends to $M(\alpha^2)<1$. The first change of maximizing integer occurs at $\alpha^2=5/2$. When $k/\sqrt n\to\infty$ in the stated range, $h=\sqrt{2y}+O(1)$ gives
+\[
+ 1-M(y)=\sqrt{2/y}+O(1/y),\qquad
+ 2(r-1)-R(n,k)\sim 2\sqrt2\,\frac{n^{3/2}}{k^2}.
+\]
+Indeed $r\to\infty$ and $k=o(n)$. At $k\sim c n^{3/4}$ the gap tends to $2\sqrt2/c^2$. A sufficiently large fixed $c$ makes it small but does not make it tend to zero. In the interior $\sqrt n\ll k\ll n^{3/4}$, with both comparisons denoting little-oh separation, the additive gap diverges. These conclusions distinguish additive tightness from agreement of leading terms.
+
+\section{Reversing deletion}
+
+Write $S_i$ for the set of $i$ vertices in a run and $q_i$ for twice the number of edges in $S_i$. Starting with $S_k$, insert vertices in reverse order. The new vertex at size $i+1$ has degree $d_i$ into $S_i$ and is a minimum degree vertex after the insertion.
+
+\begin{lemma}\label{lem:insert}
+Let $v\notin S$, $W\subseteq S$ and $w=|W|$. For nonnegative symmetric weights, let $C(S,W)$ be the sum over $W$ of the degrees in $S$. Assume $v$ has no loop and its degree $d$ in $S'=S\cup\{v\}$ is minimum. If $p$ is the weight from $v$ into $W$, then
+\begin{align*}
+ (w-1)d &\le C(S,W), & C(S',W)&=C(S,W)+p,\\
+ C(S',W\cup\{v\})&\le C(S,W)+2d, &
+ C(S',S')&=C(S,S)+2d.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Each old degree increases by the weight to $v$. Summing over $W$ gives the second identity, with left side at least $wd$. Use $p\le d$ for the inequalities. Summing over all of $S$ and adding the new degree gives the last equality.
+\end{proof}
+
+In particular $(i-1)d_i\le q_i$ by Lemma~\ref{lem:insert}. With unit weights this suggests the maximal recurrence
+\begin{equation}\label{eq:max}
+ Q_k=2A,\qquad j_i=\left\lfloor\frac{Q_i}{i-1}\right\rfloor,\qquad
+ Q_{i+1}=Q_i+2j_i.
+\end{equation}
+
+\begin{lemma}\label{lem:step}
+Let $i\ge2$ and let $a,b$ be nonnegative integers less than $i$, with $b=0$ if $a=i-1$. Set $j=\lfloor(ai+b)/(i-1)\rfloor$. Either $j=a<i-b$ or $j=a+1$ and $i-b\le j\le i$.
+\end{lemma}
+\begin{proof}
+The quotient is $a+(a+b)/(i-1)$, where $a+b<2(i-1)$. The second case occurs precisely when $a+b\ge i-1$.
+\end{proof}
+
+Every $0\le A\le\binom k2$ admits a graph with $A$ edges and degrees differing by at most one. Minimize the sum of squared degrees. If two degrees differ by at least two, transfer a neighbor of the higher vertex, distinct from and nonadjacent to the lower one, to the lower vertex. This decreases the sum.
+
+Suppose the current graph has $b$ degrees $a+1$ and $i-b$ degrees $a$, with $a$ the minimum. Add a vertex adjacent to $j_i$ vertices of lowest degrees. In the first case of Lemma~\ref{lem:step} only vertices of degree $a$ receive edges. In the second all of them do. Thus the new graph again has degrees differing by at most one, with the new vertex of minimum degree. This realizes \eqref{eq:max} at every step. In particular $j_i\le i$.
+
+\begin{lemma}\label{lem:dom}
+Suppose $q_k\le Q_k$, $q_{i+1}=q_i+2d_i$ and $(i-1)d_i\le q_i$ with nonnegative integer $d_i$. Then $q_i\le Q_i$ and $d_i\le j_i$ at every applicable index.
+\end{lemma}
+\begin{proof}
+At an index with $q_i\le Q_i$, integrality gives $d_i\le j_i$, hence $q_{i+1}\le Q_{i+1}$. Induct from $k$.
+\end{proof}
+
+\begin{lemma}\label{lem:low}
+If $j_k\le1$, then $j_i\le j_k$ for $i\ge k$.
+\end{lemma}
+\begin{proof}
+For $j_i\le1$ we have $Q_{i+1}<(j_i+1)(i-1)+2j_i\le(j_i+1)i$. Thus $j_{i+1}\le j_i$.
+\end{proof}
+
+\subsection{Reciprocal growth}
+For $j_i\ge2$ define
+\[
+ T_i=\frac{2j_i(i-1)-Q_i}{j_i(j_i-1)}.
+\]
+The next bounds control all the rounding errors at once.
+\begin{theorem}\label{thm:env}
+If $j_k\ge2$, then $j_i\ge2$ and
+\[
+ 0<T_k\le T_i,\qquad T_i+\frac2{j_i}\le T_k+\frac2{j_k},\qquad
+ (j_i-1)T_k\le i-1\le j_i(T_k+2/j_k).
+\]
+\end{theorem}
+\begin{proof}
+Write $j=j_i$. From $j(i-1)\le Q_i<(j+1)(i-1)$ and $j\le i$ one obtains
+\[
+ ji\le Q_i+2j<(j+2)i.
+\]
+Thus $j_{i+1}$ equals $j$ or $j+1$. In the former case $T_{i+1}=T_i$. In the latter write $u=Q_i+2j-(j+1)i$. Then $0\le u<j-1$ and
+\[
+ T_{i+1}-T_i=\frac{2u}{j(j^2-1)}\le\frac2j-\frac2{j+1}.
+\]
+Summing proves the first comparisons since $T_k>0$. The definition gives $(j_i-1)T_i\le i-1\le j_i T_i$, yielding the last pair.
+\end{proof}
+
+For $z=2A/(k-1)\ge2$, $j=\lfloor z\rfloor$ and $\theta=z-j$, write
+\begin{equation}\label{eq:g}
+ g=g(z)=\frac{k-1}{T_k}=\frac{j(j-1)}{2j-z}
+       =z-1-\frac{\theta(1-\theta)}{j-\theta}.
+\end{equation}
+In particular $j-1\le g<j$. Theorem~\ref{thm:env} and Lemma~\ref{lem:dom} imply
+\begin{equation}\label{eq:bounds}
+ d_i\le j_i\le 1+(i-1)\beta,\qquad
+ q_i\le Q_i\le (i-1)(2+(i-1)\beta),\qquad
+ j_i\ge \frac{(i-1)g}{k-1+2g/j},\qquad \beta=\frac{g}{k-1}.
+\end{equation}
+The term $-1$ in \eqref{eq:g} will cost as much, to leading order at the optimum, as the loss from requiring distinct neighbors.
+
+\section{Counting degrees outside a set}
+
+The crude degree bound \eqref{eq:bounds} uses $n$. Replacing it by $n-k$ in the leading term requires a more selective count. At size $i$ let $W_i$ be the vertices outside a designated set, with $w_i=|W_i|$ and $C_i=C(S_i,W_i)$. When an insertion is outside, $w$ grows by one. Otherwise $w$ stays fixed and we charge the edges from the new vertex to $W_i$. Lemma~\ref{lem:insert} gives the following hypotheses with $p_i$ equal to this charge and zero on outside insertions.
+
+\begin{theorem}\label{thm:out}
+Suppose $w_m>1$, $C_m\ge0$ and for $m\le i<n$,
+\[
+ p_i\ge0,\quad (w_i-1)d_i\le C_i,\quad
+ \begin{cases}
+ w_{i+1}=w_i+1,\ C_{i+1}\le C_i+2d_i,\quad\text{or}\\
+ w_{i+1}=w_i,\ C_{i+1}\le C_i+p_i.
+ \end{cases}
+\]
+For $B=(C_m+\sum_{i=m}^{n-1}p_i)/(w_m(w_m-1))$, one has $C_n\le w_n(w_n-1)B$ and $d_i\le w_n B$ throughout this interval.
+\end{theorem}
+\begin{proof}
+Let $B_i$ denote the analogous bound up to size $i$. Induct on $i$ with $C_i\le w_i(w_i-1)B_i$, which implies $d_i\le w_i B_i$. If $w$ grows, adding $2w_i B_i$ suffices for the next bound. If $w$ is fixed the increment in $B_i$ covers $p_i$, since $w_i(w_i-1)\ge w_m(w_m-1)$. Both $w_i$ and $B_i$ are nonnegative and nondecreasing.
+\end{proof}
+
+\begin{lemma}\label{lem:restart}
+Suppose $m>0$, $s,\beta,p\ge0$, $w=m-s$, $m\le2w$, $m\le3(w-1)$ and $C\le m(m-1)\beta+2m$. Then
+\[
+ \frac{C+p}{w(w-1)}
+ \le\beta+\frac{12m+12ms\beta+6p}{m^2}.
+\]
+\end{lemma}
+\begin{proof}
+Use $m(m-1)-w(w-1)\le 2ms$ and $w(w-1)\ge m^2/6$.
+\end{proof}
+
+Order a $k$-set by insertion, breaking ties in $S_k$ arbitrarily. The vertex with $i$ predecessors in this order contributes at most $i$ edges to them. The following sum applies when there is a further cap $D$.
+\begin{lemma}\label{lem:cap}
+For integers $0\le D\le k$ and contributions $a_i\le\min(i,D)$,
+\[
+ \sum_{i=0}^{k-1}a_i\le \sum_{i=0}^{k-1}\min(i,D)
+ = kD-D(D+1)/2.
+\]
+\end{lemma}
+\begin{proof}
+Sum $0,\ldots,D-1$ followed by $k-D$ copies of $D$.
+\end{proof}
+
+For real $D\ge0$ let
+\[
+ L_k(D)=\int_0^k\min(t,D)\,dt
+ =\begin{cases}kD-D^2/2,&D\le k,\\k^2/2,&D\ge k.\end{cases}
+\]
+This function is nondecreasing and $k$-Lipschitz. The corresponding sum lies between $L_k(D)-k$ and $L_k(D)$ by endpoint sums. If the cap holds only for vertices inserted after the start of the reverse run, add the number of edges of the chosen set inside $S_k$ as a separate upper bound.
+
+\section{The integer maximization}
+
+Inserting the trial cap $D=(r-1)g$ gives the normalized score
+\begin{equation}\label{eq:score}
+ \frac{L_k((r-1)g)}A
+ =2(r-1)\frac{k}{k-1}F_y(z),\quad
+ F_y(z)=\frac1z
+ \begin{cases}
+ g(1-g/(2y)), & g\le y,\\
+ y/2,&g\ge y.
+ \end{cases}
+\end{equation}
+For integer $z=h+1$ and $h\le y$, this is governed by $H_y(h)$. Fractional initial values cannot improve the maximum.
+
+\begin{lemma}\label{lem:interval}
+For $h\ge1$, $0\le t\le1$, $b\in\mathbb R$ and $z=(h+1)(h+2t)/(h+t)$, put $P(u)=u(b-u)$. Then
+\[
+ \frac{P(h+t)}z\le
+ \max\left\{\frac{P(h)}{h+1},\,\frac{P(h+1)}{h+2}\right\}.
+\]
+\end{lemma}
+\begin{proof}
+Put $b_*=h^2+3h+1$, $E=t(1-t)(h^2-t)\ge0$. Multiply the left endpoint value minus the trial value by $(h+1)(h+2t)$. The result is
+\[
+ E+t^2(b_*-b).
+\]
+For the right endpoint multiply the corresponding difference by $(h+1)(h+2t)(h+2)$. The result is
+\[
+ (h+2)E+(1-t)(h+(h+2)t)(b-b_*).
+\]
+At least one is nonnegative.
+\end{proof}
+
+\begin{lemma}\label{lem:threshold}
+For $h\ge1$ and $P(u)=u(b-u)$,
+\[
+ \frac{P(h)}{h+1}\le\frac{P(h+1)}{h+2}
+ \quad\Longleftrightarrow\quad h^2+3h+1\le b .
+\]
+\end{lemma}
+\begin{proof}
+The right fraction minus the left has numerator $b-h^2-3h-1$ over $(h+1)(h+2)$.
+\end{proof}
+
+With $b=2y$, Lemma~\ref{lem:threshold} proves the rule in the main theorem. Its least maximizing integer $h$ satisfies $h\le y$ for $y\ge1$. Indeed if $h>1$, then $2y>(h-1)^2+3(h-1)+1=h^2+h-1\ge2h$.
+
+The function $g(z)$ of \eqref{eq:g} is continuous and strictly increasing on $[2,\infty)$, with $g(h+1)=h$. Write $g=h+t$ with $h=\lfloor g\rfloor$. Solving for $z$ gives the expression in Lemma~\ref{lem:interval}. For $g\le y$, apply that lemma with $b=2y$ and divide by $2y$. For $g\ge y$, $F_y$ decreases and so is bounded by its value at $g=y$. Consequently
+\begin{equation}\label{eq:opt}
+ \max_{z\ge2} F_y(z)=M(y)\qquad(y\ge1).
+\end{equation}
+
+\section{Proof of the main theorem}
+
+\subsection{Construction}
+Take the least maximizing $h$, and set
+\[
+ A=\left\lceil\frac{(h+1)(k-1)}2\right\rceil,\qquad m=n-k.
+\]
+Uniformly in our range $r\to\infty$, $y\ge1$, $h\asymp\sqrt y$ and $h=o(k)$. In particular $A\le\binom k2$ and $m\ge k$ for all sufficiently large $n$. Realize \eqref{eq:max} from $A$ up to $m$ vertices. The resulting graph has minimum degree $\lfloor Q_m/m\rfloor\ge j_m-1$, since $Q_m\ge(m-1)j_m$ and $j_m\le m$. Its initial $z$ is at least $h+1$, so $g\ge h$. By \eqref{eq:bounds},
+\[
+ j_m\ge\frac{(m-1)h}{k+1}
+ \ge (r-1)h-O(1+h/y).
+\]
+
+Take the disjoint union with the $D$th power of a path on $k$ vertices, where $D=\min(k-1,\lfloor Q_m/m\rfloor)$. Vertices at positive path distance at most $D$ are adjacent. Delete this component from one end. The endpoint always has minimum degree in its remaining component and degree at most $D$, so all choices are legal. Then reverse the construction of the other component until $k$ vertices remain. This run leaves exactly $A$ edges.
+
+Since $(r-1)h\le k$, clipping costs at most an additional unit in the degree lower bound. The path component has the edge count in Lemma~\ref{lem:cap}. Therefore
+\[
+ \opt\ge L_k((r-1)h)-O(k(1+h/y)).
+\]
+Dividing by $A\asymp kh$ gives error $O(y^{-1/2})$. Replacing $A$ in the main term by $(h+1)(k-1)/2$ costs $O(r/(kh))$, also $O(y^{-1/2})$. Formula~\eqref{eq:score} at $z=h+1$ proves the desired lower bound.
+
+\subsection{The exact endpoint}
+For every $k\ge6$, if $A\ge k-1$ then $\opt/A\le k/2$. If $z<1$ every insertion degree is zero by Lemmas~\ref{lem:dom} and~\ref{lem:low}, so $\opt=A$. For $1\le z<2$ at most one edge to earlier vertices is available at each insertion. In any $k$-set the number counted this way is at most $k-1$, since its first vertex contributes none. Thus $\opt/A\le1+(k-1)/A\le3\le k/2$.
+
+For equality take $A=k-1$. At $i-1=(j-1)(k-1)$ with $j\ge2$, recurrence~\eqref{eq:max} has $Q_i=j(i-1)$ and $j_i=j$. Indeed this holds at $j=2$. After $t$ steps of degree $j$ the excess over $j(i+t-1)$ is $jt$, which first reaches $i+t-1$ at $t=k-1$, proving the assertion by induction. Take $j=k-1$. After one step the graph has $(k-2)(k-1)+2$ vertices and average degree $k-1$. Its minimum degree is $k-1$ and cannot decrease in further steps, by the construction and the nondecreasing $j_i$. For $n\ge k^2-2k+4$ this permits a disjoint $k$-clique in the path construction, attaining $k/2$.
+
+\subsection{Upper bound when $y$ is bounded}
+Here and below constants may depend on $c$. The small values $z<2$ give ratio at most three. Otherwise let
+\[
+ D_0=1+(n-1)\beta.
+\]
+Every insertion degree is at most $D_0$ by \eqref{eq:bounds}. Consequently $\opt\le A+L_k(D_0)$. Since $D_0-(r-1)g=O(z)$ uniformly for $n\le k^2$, the Lipschitz bound and \eqref{eq:score}--\eqref{eq:opt} give
+\[
+ \frac{\opt}A\le 2(r-1)M(y)+O(1).
+\]
+Here $(r-1)/(k-1)=O(1/y)$ absorbs the factor $k/(k-1)$ in \eqref{eq:score}. This suffices up to any fixed upper limit on $y$.
+
+\subsection{A nearly worst run}
+It remains to treat $y$ above a sufficiently large constant depending on $c$. Write $\eta=y^{-1/2}$. In this window
+\[
+ 1/r=O_c(\eta),\qquad 1/k=O(\eta),
+\]
+since $\sqrt y/r=k^2/(n\sqrt{n-k})$. Choose a maximizing run and an optimal $k$-set $U$. The lower bound gives
+\begin{equation}\label{eq:near}
+ R(n,k)\ge2r(1-O_c(\eta)).
+\end{equation}
+Thus $z\ge2$. In fact $1/z=O_c(\eta)$, because $g\le z-1$ gives
+\[
+ \frac{\opt}{2r A}\le\frac{A+kD_0}{2r A}
+ \le 1-\frac1z+O(1/r+1/k).
+\]
+In particular $D_0\asymp rz$. The same estimate and \eqref{eq:near} imply
+\begin{equation}\label{eq:loss}
+ 0\le A+kD_0-\opt=O_c(kD_0\eta).
+\end{equation}
+
+Let $m=\lfloor n/2\rfloor$, $s=|U\cap S_m|$ and $u=|U\cap S_k|$. Write $A_U$ for the edges of $U$ inside $S_k$. An inserted vertex of $U$ contributes its degree $d_i$ less the cost $p_i$ of edges to $S_i\setminus U$. Set $p_i=0$ for insertions outside $U$. Hence the left side of \eqref{eq:loss} is
+\[
+ (A-A_U)+uD_0+
+ \sum_{i:\,S_{i+1}\setminus S_i\subseteq U}(D_0-d_i+p_i).
+\]
+All summands are nonnegative. For $i<m$ one has $d_i\le1+(m-1)\beta\le3D_0/4$ for sufficiently large $n$. We conclude
+\begin{equation}\label{eq:costs}
+ u\le s=O_c(k\eta),\qquad p=\sum_{i=m}^{n-1}p_i=O_c(kD_0\eta).
+\end{equation}
+
+\subsection{Two applications of the outside count}
+First exclude the fixed set $U\cap S_k$. Start at $k$ with $w_k=k-u$ and $C_k\le 2(A-A_U)$. All subsequent vertices are outside this fixed set, so the charges for this application vanish. By Theorem~\ref{thm:out} each insertion degree is at most
+\[
+ \frac{2n(A-A_U)}{(k-u)(k-u-1)}.
+\]
+For small enough $\eta$ the denominator is positive. Bounding $\opt$ by $A$ plus $k$ times this expression yields
+\[
+ \frac{\opt}{2r A}\le\frac1{2r}
+       +(1-A_U/A)(1+O_c(\eta)).
+\]
+Together with \eqref{eq:near} this gives $A_U=O_c(A\eta)$. Merely counting the retained vertices would leave open the possibility that they carry a large fraction of the retained edges.
+
+Next start at $m$, excluding all of $U$ as its vertices appear. Here $W_i=S_i\setminus U$, $w_m=m-s$, $w_n=n-k$ and the charges are exactly those in \eqref{eq:costs}. By \eqref{eq:bounds},
+$C_m\le q_m\le m(m-1)\beta+2m$.
+As $s=o(m)$, Theorem~\ref{thm:out} and Lemma~\ref{lem:restart} give for every $i\ge m$
+\begin{align*}
+ d_i &\le(n-k)\frac{C_m+p}{(m-s)(m-s-1)}\\
+ &\le(n-k)\beta+O(1+s\beta+p/n)\\
+ &\le(r-1)g+O_c(1+z\eta).
+\end{align*}
+Indeed $s\beta=O_c(z\eta)$, $p/n=O_c(z\eta)$ and the replacement of $k-1$ by $k$ costs $O(z/y)$. For $i<m$, the bound $1+(m-1)\beta$ already suffices.
+
+Finally count edges in $U$ in insertion order, separating $A_U$. The cap and Lipschitz estimates give
+\[
+ \opt\le A_U+L_k((r-1)g)+O_c(k(1+z\eta)).
+\]
+After division by $A$, the terms outside $L_k$ cost $O_c(\eta)$ because $1/z=O_c(\eta)$. Equations~\eqref{eq:score} and~\eqref{eq:opt} give the upper bound in \eqref{eq:main}, including the case $g>y$. This completes the proof.
+
+\section{Checks and scope}
+
+The program \texttt{checks/greedy.py} enumerates nonempty graphs through order six and follows the sets reachable under all tie choices. At order six the worst ratios for $k=2,3,4,5,6$ are respectively $1,2,3/2,1,1$. Separate tests construct the graphs by balancing degrees and adding vertices, verify legal deletion and compare direct recurrence steps with jumps to the next change of $j_i$. For example, for $n=4096$ the construction gives
+\[
+\begin{array}{c|rrrr|c}
+ k& h & A & D & 2(r-1) & \text{path edges}/A\\ \hline
+ 64 &1 & 63 &63&126&32\\
+ 512&11&3066&78&14&1755/146
+\end{array}
+\]
+Only the first example uses the exact endpoint result.
+
+The Lean library \texttt{GreedyPeel}~\cite{lean} proves the numbered lemmas and theorems. It treats vertex insertion on symmetric weight arrays and proves the cumulative bounds for the displayed recurrences. Existence of the graph constructions, application of the counts to a chosen optimal set, the exact endpoint and the asymptotic comparison in the main theorem are arguments in the text outside Lean.
+
+\begin{thebibliography}{9}
+\bibitem{ahi}
+Y.~Asahiro, R.~Hassin and K.~Iwama,
+\emph{Complexity of finding dense subgraphs},
+Discrete Appl. Math. \textbf{121} (2002), 15--26.
+\doi{10.1016/S0166-218X(01)00243-8}.
+
+\bibitem{aitt}
+Y.~Asahiro, K.~Iwama, H.~Tamaki and T.~Tokuyama,
+\emph{Greedily finding a dense subgraph},
+J. Algorithms \textbf{34} (2000), 203--221.
+\doi{10.1006/jagm.1999.1062}.
+
+\bibitem{charikar}
+M.~Charikar,
+\emph{Greedy approximation algorithms for finding dense components in a graph},
+APPROX 2000, Lecture Notes in Comput. Sci. \textbf{1913} (2000), 84--95.
+\doi{10.1007/3-540-44436-X_10}.
+
+\bibitem{survey}
+T.~Lanciano, A.~Miyauchi, A.~Fazzone and F.~Bonchi,
+\emph{A survey on the densest subgraph problem and its variants},
+ACM Comput. Surv. \textbf{56} (2024), article 208.
+\doi{10.1145/3653298}.
+
+\bibitem{lean}
+\raggedright
+\leansource{GreedyPeel}{incidence, integer growth and degree bounds}
+  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/asahiro2000.1-greedy/lean}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,684 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\hypersetup{pdftitle={Exploration tails for the algorithms of Angluin and Valiant},
+ pdfauthor={Formal Network Science},
+ pdfsubject={Hamiltonian paths and perfect matchings in random graphs}}
+\title[Exploration tails]{Exploration tails for the algorithms\\of Angluin and Valiant}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C80. Secondary 05C45, 05C70, 68W20}
+\keywords{Random graph, Hamiltonian path, perfect matching, exploration time}
+\date{}
+\newcommand{\sel}{\textsc{Select}}
+\newcommand{\PM}{\textsc{PM}}
+\newcommand{\UHC}{\textsc{UHC}}
+\newcommand{\DHC}{\textsc{DHC}}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\ee}{\mathrm e}
+
+\begin{document}
+\begin{abstract}
+How many edge explorations buy failure probability \(O(n^{-\alpha})\)
+in the original algorithms of Angluin and Valiant?
+Uniformly over sufficiently dense inputs in their fixed-size model,
+the optimal coefficient of \(n\log n\) is \(1+\alpha\) for either
+Hamiltonian search and \(1/2+\alpha\) for matching.
+The worst failure probabilities have explicit leading constants and
+limiting profiles in windows of width \(n\). The proof uses a bias
+toward untouched vertices, an odd-rate absorption chain for matching,
+and a separate estimate for closing the path through a previously
+deleted edge. The required density is determined up to constant
+factors. Experiments separate exhaustion from delay.
+\end{abstract}
+\maketitle
+
+\section{The exploration budget}
+
+Angluin and Valiant \cite[Theorems 4.1, 4.2, 4.4 and \S13(iii)]{av}
+asked how the constants in their guarantees interact. Write \(G_N\)
+for the uniform simple graph on \(n\) labelled vertices with \(N\)
+edges and \(D_N\) for its directed analogue with \(N\) arcs, no
+loops, and both orientations allowed. Use their randomized algorithms
+from Section 4, with deletion. A call of \sel\ takes a uniform remaining
+edge at the current vertex (an outgoing arc in \(D_N\)), deletes it
+and returns the other end. An empty choice fails immediately.
+
+Fix \(M>0\) and \(x\in\mathbb R\). The integer allowance for success
+strictly before \(n(M\log n+x)\) calls is
+\[
+ T=\lceil n(M\log n+x)\rceil-1 .
+\]
+All logarithms are natural. For each algorithm write \(F_n\) for the
+supremum of its failure probability, counting both exhaustion and
+timeout, over all feasible \(N\ge c n\log n\). The probability includes
+the graph and the algorithm's choices. For \DHC\ and \UHC\ fix the
+endpoints \(s,t\), allowing \(s=t\) for circuits. For \PM\ take even
+\(n\). Set
+\[
+ (b,L)=
+ \begin{cases}
+ (1,1)&\text{for \DHC\ or \UHC},\\
+ (1/2,\sqrt{2/\pi})&\text{for \PM}.
+ \end{cases}
+\]
+\begin{mainanswer}
+For every fixed \(c\ge25(1+M)\), uniformly in the endpoints,
+\[
+ F_n\sim
+ \begin{cases}
+ 1 & M<b,\\
+ 1-\exp(-\ee^{-x}) & M=b=1,\\
+ \PP(|Z|<\ee^{-x}) & M=b=1/2,\\
+ L\ee^{-x} n^{b-M} & M>b ,
+ \end{cases}
+\]
+where \(Z\) is standard normal. The same equivalents hold on the
+complete input, with both directions present in the directed case.
+\end{mainanswer}
+
+Thus for \(\alpha>0\) the smallest \(M\) admitting a constant \(c\)
+for the original \(O(n^{-\alpha})\) guarantee is \(b+\alpha\),
+including equality. Taking \(c=25(1+b+\alpha)\) suffices even if a
+larger budget is allowed, by using the shorter deadline in the bound.
+The least density is still open. The last section gives necessary
+bounds and data near the density transition.
+
+The time here measures \sel\ calls. For comparison, Nenadov, Steger
+and Su \cite[\S2]{nss} describe the rotation mechanism and obtain
+linear time with high probability in an independent-edge model
+using a different algorithm based on joining cycles of matchings.
+A different algorithm can construct the answer on complete inputs
+without sampling.
+
+\section{Progress and the history of deletions}
+
+In \PM\ the pivot is initially the least free vertex. If its random
+neighbor is free, the pair is matched and the rule restarts. Otherwise
+the pivot replaces the neighbor's mate, who becomes the new pivot.
+With \(2j\) vertices free the deficit is \(j\). Except for the pivot,
+every free vertex is untouched. Indeed only the former mate becomes
+free in a replacement, and it immediately takes the pivot. Thus
+\(2j-1\) untouched targets reduce the deficit.
+
+Hamiltonian search starts with the one-vertex path \(s\).
+In \UHC\ the last vertex \(u\) extends the path at a new vertex or,
+on reaching an old one, reverses the suffix strictly after it.
+In \DHC\ a path may have an accompanying disjoint directed cycle.
+From a path alone, a hit at a path vertex other than \(s\) cuts off
+the suffix starting there as a cycle if it has at least \(n/2\)
+vertices. The predecessor becomes the new end. With a cycle present,
+a hit on it appends the cycle starting at the hit vertex. A new vertex
+extends the path in either state. Other hits leave the state unchanged.
+For both searches hits at \(t\) always leave the state unchanged.
+Before a call in a path-only state covering every required vertex,
+the algorithm succeeds if the edge from its end to \(t\) has already
+been deleted. Required vertices exclude \(t\) when \(t\ne s\).
+The deficit counts required vertices still missing from the union
+of path and cycle. Each such vertex is untouched.
+
+\subsection{Conditional laws}
+In a directed graph, given the outdegrees, each row is an independent
+uniform list without replacement, cut off at its degree. For an
+undirected graph, conditioning on a history of nonempty calls
+weights compatible inputs by the product of reciprocal available
+degrees at the successive departures. Keep only the identities of
+the deleted edges in the history, in order. The following
+inequality isolates the likelihood comparison behind the perturbations
+in \cite[\S8]{av}.
+
+\begin{lemma}\label{lem:transfer}
+Let \(\sigma:A\to B\) inject finite sets with weights \(w\) nonnegative
+on \(B\). If each \(z\in A\) has positive numbers \(d_i\), indexed by
+a finite set depending on \(z\), with
+\[
+ \sum_i 1/d_i\le a,\qquad
+ w(z)\prod_i d_i\le w(\sigma z)\prod_i(d_i+1),
+\]
+then \(\sum_A w\le \ee^a\sum_B w\).
+\end{lemma}
+\begin{proof}
+Divide by the positive product and use \(1+1/d_i\le\exp(1/d_i)\).
+Summing over the image proves the claim.
+\end{proof}
+
+Suppose every vertex has at most \(r\) incident deletions.
+Call an input good if its minimum degree is at least \(2r\).
+At departure \(u\) a candidate is any other vertex whose pair with
+\(u\) has never been deleted. To compare candidates \(i,v\), take a
+good compatible graph containing \(ui\) and, if \(uv\) is absent,
+replace \(ui\) by \(uv\). Otherwise leave it alone. This is injective
+into compatible graphs with \(uv\), as the output tells whether \(ui\)
+was present alongside \(uv\). The row at \(u\) has unchanged degrees
+throughout. Decreasing degrees at \(i\) can only increase likelihood.
+Each earlier departure from \(v\) costs a factor at most \(1+1/d\)
+with the old available degree \(d\ge r\), and there are at most
+\(r\) such departures. Including the factor for the next choice at
+\(u\), Lemma~\ref{lem:transfer} gives
+\[
+ \PP(i\text{ next},\,\text{good}\mid h)
+ \le \ee\,\PP(v\text{ next}\mid h).
+\]
+This comparison requires goodness only on the left.
+
+For the sharp time constant one needs a comparison with no loss.
+Write \(\binom Rk\) for the family of \(k\)-subsets of \(R\).
+\begin{lemma}\label{lem:favorite}
+Let \(f_i\ge0\) on a finite set \(R\), with \(f_v\) maximal. Then
+\[
+ k\sum_{S\in\binom Rk}\prod_{i\in S}f_i
+ \ \le\ |R|\sum_{\substack{S\in\binom Rk\\v\in S}}\prod_{i\in S}f_i .
+\]
+\end{lemma}
+\begin{proof}
+The transposition of \(i,v\) carries the sets containing \(i\)
+to those containing \(v\), with no decrease in weight. Sum over \(i\).
+\end{proof}
+
+Fix the graph off the star at \(u\) and the deleted edges there.
+Among the candidates \(R\), the remaining star has fixed size \(k\).
+Every such star is compatible since all required past edges are present.
+Available degrees at departures from \(u\) are fixed. At each other
+vertex \(i\in R\) the extra edge \(ui\), when present, multiplies the
+history likelihood by \(f_i=\prod d/(d+1)\), where \(d\) runs over its
+available degrees at past departures in the absence of \(ui\).
+These are positive because the edges actually used remain prescribed.
+Thus the conditional star law has the product weights of
+Lemma~\ref{lem:favorite}. An untouched \(v\) has \(f_v=1\).
+For \(k>0\) a uniform edge of this star hits \(v\) with probability
+at least \(1/|R|\ge1/n\). This holds after mixing over the off-star
+data conditional on a nonempty choice. No minimum degree condition
+is used in this comparison.
+
+\section{Controlling exhaustion}
+
+Put \(a=1+M\), \(r=\lceil16a\log n\rceil\). The bounds here apply
+through \(T\) calls and have error \(o(n^{-M})\). They apply also
+to the auxiliary undirected path search below on \(n-1\) vertices
+with at least \(N-n\) edges, and to paths continued past coverage
+without the final success test. The estimates are uniform over
+the indicated input sizes.
+
+\subsection{Undirected searches}
+A degree is hypergeometric with mean \(\mu\ge49a\log n\) for large
+\(n\), including the auxiliary graph. The bound
+\(\PP(X\le u)\le\exp(-(\mu-u)^2/(2\mu))\) for \(0\le u\le\mu\)
+follows by the exponential moment method, since sampling without
+replacement bounds the moment by its with-replacement version
+(Lemma~\ref{lem:product} below). In detail, for \(z\ge0\) use
+\(\E\ee^{-zX}\le\exp(\mu(\ee^{-z}-1))\),
+\(\ee^{-z}\le 1-z+z^2/2\), and \(z=(\mu-u)/\mu\).
+Consequently the bad input event \(\bad\) of minimum degree below
+\(2r\) has probability at most \(n^{1-2.8a}\) for large \(n\).
+
+Stop for estimation if some vertex exceeds \(r\) incident deletions,
+or if \(\PP(\bad\mid h)>1/(10n)\).
+The latter crossing has probability at most \(10n\PP(\bad)\) by
+summing over disjoint first-crossing histories. Before stopping,
+sum the comparison in Section 2 over either candidate. There are
+between \(n-2-r\) and \(n\) candidates, and a good input permits
+a call. Each candidate therefore has conditional probability between
+\((1-1/(10n))/(\ee n)\) and
+\(\ee/(n-2-r)+1/(10n)\), hence between \(1/(4n)\) and \(3/n\).
+
+For a fixed vertex \(v\), charge its first departure separately.
+Each further departure in \PM\ follows a hit at its mate.
+In \UHC\ the next departure can be \(v\) by extension to \(v\),
+by hitting its predecessor, or by a hit at \(t\) while already
+at \(v\). At most one of these alternatives is possible given the
+state, since the edge from the end to its path neighbor has been
+deleted. The restart at a least free vertex in \PM\ can charge only
+a first departure, since that vertex has never been touched.
+Thus both the number of arrivals and the number of triggers for
+further departures have exponential moment at base 2 bounded by
+\((1+3/n)^T\), setting future indicators to zero after stopping.
+The stop for excess load has probability at most
+\[
+ 2n\,(1+3/n)^T\,2^{-(r-1)/2}=o(n^{-M}).
+\]
+An empty call before stopping requires a bad input. This proves
+the asserted error bound, including the bound on arrivals at \(t\).
+
+\subsection{Directed search}
+Use full independent random permutations for the outgoing rows,
+with no cutoff. The probability some actual outdegree falls below
+\(r\) is at most \(n^{1-1.5a}\) by the same degree estimate with
+mean at least \(25a\log n\). Stop the full lists if departures from
+any vertex exceed \(r\). Before this stop, the chance to hit a given
+target is at most \(2/n\), also when \(t\) is omitted from every list.
+For a fixed \(v\), entry into departure at \(v\) from elsewhere requires
+either a hit at the new vertex \(v\) or a hit at its successor in the
+path or cycle. These alternatives are exclusive. If already there,
+the chance to stay is at most \(3/5\) for large \(n\). In a path,
+only the last \(\lceil n/2\rceil\) positions and the exceptional
+targets \(s,t\) can cause a hold. With a cycle, at least \(n/2\)
+targets before deletions rejoin it.
+
+Let \(X_i\) indicate departure at \(v\) and put \(h(0)=1,h(1)=2\).
+Given the history through the choice of departure point for call \(i\),
+\[
+ \E[(5/4)^{X_i}h(X_{i+1})\mid h_i]\le(1+2/n)h(X_i).
+\]
+Indeed \((5/4)(1+3/5)=2\). Put the indicators to zero after
+stopping. The probability of excess load is at most
+\(2n(1+2/n)^T(5/4)^{-r}=o(n^{-M})\). Arrivals at \(t\) obey the
+simpler bound \(2^{-r}(1+2/n)^T\). Up to these errors, the original
+directed search agrees with the full lists through its deadline or success.
+
+\section{The deficit process}
+
+At deficit \(j>0\), let \(\ell_j=j\) for paths and \(\ell_j=2j-1\)
+for matching. Define \(w_0=0,\ w_1=1\) and
+\(w_j=w_{j-1}\ell_j/(\ell_j-1)\) for \(j\ge2\).
+For paths \(w_j=j\).
+
+\begin{lemma}\label{lem:weights}
+For \(j\ge1\),
+\[
+ 1\le w_j\le\ell_j,\qquad
+ \ell_j(w_j-w_{j-1})=w_j.
+\]
+For matching, \(j\le w_j^2\le2j-1\).
+\end{lemma}
+\begin{proof}
+The recurrence gives the identity, including \(j=1\) directly.
+For matching multiply the bounds on \(w_j^2\) by
+\((2j+1)^2/(2j)^2\). The lower product is
+\(j+1+1/(4j)\), and the upper is at most \(2j+1\). Induct from one.
+\end{proof}
+
+Consider a chain with zero absorbing. From \(j>0\) it drops by one
+with probability \(p_{h,j}\in[0,1]\) and otherwise stays put, where
+\(h\) is the remaining number of calls. Write \(S_p(h,j)\) for the
+probability it is still positive after these calls. Thus
+\[
+ S_p(h,j)=p_{h,j}S_p(h-1,j-1)+(1-p_{h,j})S_p(h-1,j),
+ \qquad S_p(0,j)=1\quad(j>0).
+\]
+This applies to one-time marginals of an adapted process, by taking
+the conditional probabilities given just the present deficit at
+each time. On null states choose any compatible probabilities.
+The recurrence is increasing in starting state and decreasing in
+each drop probability. For the former, transitions from adjacent
+states have ordered supports. For the latter, use the former and
+induct on the horizon.
+
+For \(D\ge1\) put \(q=1-1/D\), \(u(h,j)=q^h w_j\). In the following
+bounds compare to the kernel \(p^*_{h,i}=\min(1,\ell_i/D)\).
+
+\begin{theorem}\label{thm:upper}
+If \(p_{h,i}\ge\ell_i/D\) through state \(j\) at all times, then
+\(S_p(h,j)\le u(h,j)\).
+\end{theorem}
+\begin{proof}
+Here \(\ell_i\le D\) for \(1\le i\le j\). Under \(p^*\) the one-step
+mean of the weight from \(i\) is \(qw_i\) by
+Lemma~\ref{lem:weights}. The initial survival indicator is bounded by
+the weight, so induction and comparison give the result.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+Let \(k\le j\). If \(p_{h,i}\le\ell_i/D\le1\) through state \(k\)
+at all times, then
+\[
+ S_p(h,j)\ge\frac{u(h,k)}{1+u(h,k)} .
+\]
+\end{theorem}
+\begin{proof}
+By comparison start at \(k\) under \(p^*\). If \(W\) is the next
+weight from \(i>0\), Lemma~\ref{lem:weights} gives
+\[
+ \E W=qw_i,\qquad
+ \E(W^2-W)=(1-2/D)w_i^2-qw_i+w_i^2/(D\ell_i)
+ \le q^2(w_i^2-w_i).
+\]
+Indeed \(w_i^2/\ell_i\le w_i\) and \(w_i^2-w_i\ge0\).
+At time zero \(2zw_i-z^2w_i^2\) minorizes the survival indicator
+for every real \(z\). Propagation in the recurrence therefore gives
+\[
+ S_{p^*}(h,k)\ge(2z-z^2)q^h w_k-z^2q^{2h}(w_k^2-w_k).
+\]
+Use \(z=1/(1+u(h,k))\) and discard the nonnegative last correction.
+\end{proof}
+
+\subsection{Application to coverage}
+For the upper bound take \(D=n\). Until a stop, conditional on
+a nonempty choice the probability of a drop is at least \(\ell_j/n\)
+by Section 2. In case of an empty choice simulate that step by
+the comparison kernel instead. Do the same from any stop onward.
+This modification costs \(o(n^{-M})\) by Section 3, and gives the
+unconditional drop bound at every positive state. For a lower bound
+on the complete input use \(D=n-2-r\), and \(k\) the smaller of the
+initial deficit and the greatest index with \(\ell_k\le D\).
+There are at least \(D\) available targets up to the load stop,
+so the reverse inequality applies. Complete the chain after stopping
+by the same rule with this denominator. The original deficit starts
+at \(j=n-O(1)\) for the searches and \(n/2\) for matching.
+
+Both comparisons use \(D=n-O(\log n)\) and initial comparison index
+\(k=bn-O(\log n)\), with \(k=j\) for the upper bound. Thus
+\[
+ u(T,k)\sim L\ee^{-x} n^{b-M},
+\]
+since for matching
+\(w_k=(2k-1)\binom{2k-2}{k-1}4^{1-k}\sim2\sqrt{k/\pi}\)
+by Stirling's formula. Theorems~\ref{thm:upper} and~\ref{thm:lower}
+give the claimed equivalents for positive deficit if \(M\ne b\),
+using the trivial upper bound one when \(M<b\).
+
+At equality, use the same comparison chains themselves. Run their
+calls at times of a rate \(D\) Poisson process. The absorption time
+is a sum of independent exponentials of rates
+\(\ell_i=(i-1+b)/b\) for \(1\le i\le k\).
+It has law \(-b\log B\) for \(B\) of beta distribution with parameters
+\(b,k\), since both Laplace transforms at \(s\ge0\) equal
+\(\prod_{i=1}^k(i-1+b)/(i-1+b+bs)\) by the beta integral.
+Representing \(B\) as the ratio of a unit-rate gamma variable of
+shape \(b\) to its sum with an independent gamma variable of shape
+\(k\) gives \(kB\) converging to the former. At times
+\((T\pm n^{3/4})/D\), the corresponding survival threshold for \(kB\)
+tends to \(b\ee^{-x/b}\). The Poisson counts bracket \(T\) with
+probability tending to one by their variances, so monotonicity in
+time gives the same limit at the deterministic call count.
+For \(b=1\) the limiting variable is standard exponential, and
+for \(b=1/2\) it is \(Z^2/2\). This proves the profiles for coverage.
+For \PM\ coverage is success.
+
+\section{Keeping the terminal edges separate}
+
+We give the sampling inequality used both for degree estimates and
+for the hidden terminal neighbors. Let \(P_k(f,R)\) be the expected
+product of \(k\) uniform successive draws without replacement from
+the list \((f_i:i\in R)\), with \(P_0=1\).
+
+\begin{lemma}\label{lem:product}
+For \(0\le k\le |R|\) and \(f_i\ge0\),
+\(P_k(f,R)\le(\sum_{i\in R}f_i/|R|)^k\), taking the zeroth power
+as one also for the empty list.
+\end{lemma}
+\begin{proof}
+The cases \(k=0,1\) are immediate. For \(k+1\) draws with \(k\ge1\),
+write \(m=|R|-1\), \(A\) for the list mean and \(B_i\) for the mean
+after removing \(x=f_i\). Then \(x-A=m(A-B_i)\).
+For \(B=B_i\) and \(H=x-k(A-B)\) we have \(H\ge0\), since
+\(k\le m\), and
+\[
+ H(A+k(A-B))-xA=k(m-k)(A-B)^2\ge0.
+\]
+Also \((A+k(A-B))B^k\le A^{k+1}\). This follows by induction from
+\(k=0\), since the difference between the old left side times \(A\)
+and the next is \((k+1)(A-B)^2 B^k\).
+Thus \(xB^k\le H A^k\) by multiplication and cancellation if \(A>0\),
+with zero mean immediate. Condition on the first draw, apply induction
+to the remaining draws and average the inequality over \(i\).
+The average of \(B_i\) is \(A\), so the average of \(H\) is \(A\).
+\end{proof}
+
+\begin{lemma}\label{lem:nomarks}
+For \(q_i\le1\) and \(0\le k\le |R|\),
+\[
+ P_k(1-q,R)\le \exp\left(-k\sum_{i\in R}q_i/|R|\right)
+\]
+with exponent zero for the empty list.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:product} and \(1-y\le\ee^{-y}\) at the mean.
+\end{proof}
+
+\subsection{A search with hits at \(t\) suppressed}
+A hit at \(t\) consumes one call and leaves the state unchanged.
+Skip these hits and continue without testing for success. Call this
+the auxiliary path. Its endpoint at a path-only state means the last
+vertex of that path, never the end of a separate cycle.
+
+For \DHC\ use the full row permutations of Section 3 and omit \(t\).
+Conditional on these lists, the position of \(t\) in each eligible
+original row is uniform among \(n-1\) positions, independently.
+Exclude row \(t\) itself. For \UHC\ condition on \(D_t\), the degree
+of \(t\). In the circuit case \(s=t\) first expose the initial
+neighbor \(y\), delete that edge and retain the initial segment
+\(t,y\). The case \(D_t=0\) here is covered by Section 3.
+The path on the remaining vertices begins at \(y\), since subsequent
+rotations cannot use \(t\). In the distinct-terminal case it begins
+at \(s\). The base graph on \(n-1\) vertices is independently uniform
+with \(N-D_t\) edges. The eligible neighbors of \(t\) form a uniform
+subset of size \(D_t-1\) outside \(t,y\) in the circuit case, and of
+size \(D_t\) outside \(t\) otherwise.
+
+Give each base row an independent uniform order and take its first
+remaining edge, skipping edges deleted in reverse. This implements
+\sel\ since each unused order remains uniform on the available entries.
+Insert \(t\) independently into the selected neighbor rows, uniformly
+among \(d_i+1\) positions for base degree \(d_i\). This reconstructs
+the original process up to its stopping time. All base estimates in
+Sections 2 to 4 apply uniformly conditional on \(D_t\) and, where
+applicable, \(y\), since \(N-D_t\ge N-n\).
+
+Let \(H=T-r-2\). Up to error \(o(n^{-M})\), failure by \(T\)
+means the auxiliary path runs at least \(H\) calls without triggering
+a closing edge in the original search. Indeed there are at most \(r\)
+skipped target hits by Section 3 on the original process, besides the
+possible initial departure from \(t\). A path-only endpoint after
+coverage must therefore have missed \(t\) on all its earlier departures.
+We use this necessary condition on the first \(H\) auxiliary calls,
+ignoring possible additional ways to succeed.
+
+\subsection{Visits to sets of endpoints}
+Fix \(0<\eta<1/8\). Once fewer than \(\eta n/8\) required vertices
+are missing, every set of at least \(\eta n\) vertices has probability
+at least \(p_\eta>0\) of containing a path-only endpoint within the
+next three calls, counting an estimation stop or exhaustion as a hit.
+Constants are independent of the history. For \UHC\ target the
+predecessors of set members on the path, excluding its beginning
+and the fixed exceptional vertices. For \DHC\ first rejoin the cycle
+if present, then hit a vertex in positions 2 through
+\(\lfloor\eta n/4\rfloor\) on the path. The detached cycle has at
+least \(n/2\) vertices, including at least \(\eta n/2\) set members.
+Hit the successor of any such member on the cycle. The resulting
+path ends at that member. At each required step discarding the
+current vertex, \(s,t\), and at most \(r\) deleted choices still
+leaves a positive fraction of the targets. Use the conditional
+bounds of Section 3, with uniform rows in the directed case.
+
+The following consequences hold outside the stops of Section 3
+and events exponentially small in \(n\). Bounds on stopped histories
+below always credit the stop as success, so their error probabilities
+are charged once, before any union over sets.
+\begin{enumerate}
+\item In \(C_\eta n\) calls after coverage, path-only endpoints
+visit all but at most \(\eta n\) vertices. For a fixed missed set,
+the probability is at most
+\((1-p_\eta)^{\lfloor C_\eta n/3\rfloor}\). Choose \(C_\eta\)
+large before summing over at most \(2^n\) sets.
+\item For any \(\epsilon>0\), during \(\lfloor\epsilon n\rfloor\)
+calls after coverage the path-only endpoints include at least
+\(\gamma n\) distinct vertices for some \(\gamma>0\).
+Use successive disjoint blocks of three calls, each time targeting
+the unvisited complement until \(\gamma n\) have been seen.
+The bound with \(\eta=1/10\) gives this assertion for small enough
+\(\gamma\).
+\item In a prefix of \(T-O(n)\) calls, every set of size at least
+\(\eta n\) accounts for at least \(\kappa_\eta n\log n\) departures,
+where \(\kappa_\eta>0\). Indeed the near-coverage condition holds
+within \(C'_\eta n\) calls, since before it each step has a fixed
+positive probability of adding a vertex or stopping. Apply the block
+estimate for the rest of the prefix, leaving room for a departure
+at the next call. The error per set is \(\exp(-\Omega(n\log n))\).
+\end{enumerate}
+The counting bounds follow by iterating the conditional factor
+\(1-p+p\ee^{-1}\) for the exponential of minus a hit indicator
+of conditional mean at least \(p\). In \(m\) trials the chance of
+fewer than \(pm/2\) hits is at most \(\exp(-(1/2-1/\ee)pm)\).
+
+\subsection{Cost of missing every closing edge}
+Take a prefix and a later window after coverage, determined without
+the hidden insertions. Let \(q_i\) count prefix departures at eligible
+rows seen as path-only endpoints in the window, and put it equal
+to zero elsewhere. Write \(Q=\sum q_i\). In \DHC\ the conditional
+probability of missing all these closing edges is at most
+\(\exp(-Q/n)\) by the independent positions. In \UHC\ a marked row
+must have the insertion after at least \(q_i\) base positions, since
+reverse deletions can skip positions. Thus it contributes a factor
+at most \(1-q_i/(d_i+1)\).
+
+Write \(\mu=2N/n\). For fixed \(\eta>0\), except with probability
+\(\exp(-\Omega(n\log n))\), at most \(\eta n\) base rows have
+\(d_i+1>(1+\eta)\mu\), uniformly given \(D_t\).
+Indeed for a fixed set of \(\lceil\eta n\rceil\) rows, the sum
+of their degrees samples edge weights \(w\in\{0,1,2\}\) without
+replacement. Its mean \(m_0\) is at most
+\(\lceil\eta n\rceil\mu n/(n-1)\). Lemma~\ref{lem:product}
+and \(\ee^{zw}\le1+w(\ee^{2z}-1)/2\) bound its exponential
+moment by \(\exp(m_0(\ee^{2z}-1)/2)\). Use a sufficiently small
+fixed \(z>0\) and sum over sets.
+
+Discard those exceptional rows from \(Q\). If the remaining \(Q\)
+is at least \(A n\mu\) for a deterministic \(0<A<1/2\), the mean
+avoidance factor is at most \(1-A/(1+\eta)\).
+By Lemma~\ref{lem:product}, averaging over the uniform neighbors
+costs at most \((1-A/(1+\eta))^{D_t-1}\), allowing for \(y\).
+Since \(D_t\) itself is hypergeometric of mean \(\mu\), a second
+application, or Lemma~\ref{lem:nomarks}, gives at most
+\[
+ 2\exp(-A\mu/(1+\eta))
+\]
+after averaging. This bound can be multiplied by any uniform upper
+bound on the conditional probability of the auxiliary event being
+considered. Indeed one first multiplies at fixed \(D_t,y\), where
+the graph and orders of the auxiliary search are independent of
+the neighbor subset and insertions. In particular this procedure
+does not require \(D_t=O(\log n)\).
+
+\subsection{Completion of the proof}
+It remains to give the upper bound for Hamiltonian search at \(M\ge1\).
+Choose \(\eta\) so small that
+\[
+ (M-32a\eta)/(1+\eta)>M-1.
+\]
+If coverage occurs by \(H-\lceil C_\eta n\rceil\), use that entire
+prefix and the final \(\lceil C_\eta n\rceil\) calls as the window.
+By the first visit estimate and the load cap, even after discarding
+the high-degree rows and the exceptional vertices,
+\(Q\ge(M-32a\eta-o(1))n\log n\).
+The conditional miss estimate gives \(o(n^{1-M})\), taking
+\(A=\beta\log n/\mu\) for
+\((M-1)(1+\eta)<\beta<M-32a\eta\) in the undirected case.
+
+Fix \(0<\epsilon<C_\eta\). Suppose coverage is later but occurs
+by \(H-\lfloor\epsilon n\rfloor\). Its probability is
+\(O(n^{1-M})\) by Section 4 at the earlier deadline, uniformly
+given the terminal data used for the base graph. The second visit
+estimate gives \(\gamma n\) distinct endpoints in the final window
+of length \(\lfloor\epsilon n\rfloor\). Discarding high degrees
+at tolerance \(\gamma/4\) and exceptional vertices leaves at least
+\(\gamma n/2\) endpoints. Apply the third visit estimate with
+\(\gamma/2\) to the prefix preceding this window. Thus
+\(Q\ge\kappa n\log n\) for a fixed \(\kappa>0\). The extra
+miss factor is \(o(1)\), using \(A=\kappa\log n/\mu\) with
+\(\kappa\) reduced if necessary. The combined cost is \(o(n^{1-M})\).
+
+Finally the probability of missing coverage by
+\(H-\lfloor\epsilon n\rfloor\) is bounded by Section 4 with
+shift \(x-\epsilon+o(1)\). Let \(\epsilon\downarrow0\). The
+matching lower bound holds on complete inputs since failure to
+cover by \(T\) precludes success. This proves the main theorem.
+
+\section{Density and experiments}
+
+For \(N=\lceil cn\log n\rceil\), a specified vertex has zero
+outdegree with probability \((1+o(1))n^{-c}\) in \(D_N\), and
+is isolated with probability \((1+o(1))n^{-2c}\) in \(G_N\).
+For a pair the probabilities of the joint events are asymptotic
+to the respective squares. To see this, avoiding \(h=O(n)\) edges
+out of \(m=\Theta(n^2)\) costs
+\(\prod_{i<N}(1-h/(m-i))=\exp(-hN/m+o(1))\), where \(i\)
+starts at zero. Take \(h=n-1\) or \(2(n-1)-O(1)\).
+Counting vertices and applying the second moment inequality shows
+that the probability of at least one obstruction is of order the
+smaller of one and its expected count. Thus \(c\ge1+\alpha\) is
+necessary for \DHC\ and \(2c\ge1+\alpha\) for either undirected
+algorithm, using circuits for the path searches.
+
+For \UHC\ equality here is impossible. A specified degree-one vertex
+has probability asymptotic to \(2c\log n\,n^{-2c}\), by prescribing
+one edge and forbidding the others. The joint probability for a pair
+is \(O((\log n)^2 n^{-4c})\). Prescribe two distinct incident edges
+in \(O(n^2)\) ways at cost \(O((N/m)^2)\) each, or the single shared
+edge at cost \(N/m\), then forbid all remaining incident edges.
+At equality the expected count tends to zero and pair intersections
+are negligible, giving a logarithmic excess over \(n^{-\alpha}\).
+
+The table gives observed successes and exhaustions out of 1000 runs
+on \(n=1024\) vertices at \(M=b+1/4,\ x=0\). Each entry is
+\(\text{successes}/\text{exhaustions}\). The remaining runs were
+unfinished at the deadline. Each finite \(c\) means
+\(N=\lceil cn\log n\rceil\). The last column uses all possible edges.
+\[
+\begin{array}{lrrrrrr}
+\hline
+ &c=1&c=2&c=4&c=8&c=16&\text{complete}\\
+\hline
+\PM&16/984&923/12&889/0&887/0&870/0&879/0\\
+\UHC,\ s=t&0/1000&632/368&934/0&875/0&855/0&839/0\\
+\UHC,\ s\ne t&0/1000&646/354&934/0&874/0&861/0&839/0\\
+\DHC,\ s=t&0/1000&0/1000&171/826&770/1&763/0&778/0\\
+\DHC,\ s\ne t&0/1000&0/1000&176/817&766/1&756/0&783/0\\
+\hline
+\end{array}
+\]
+The companion C++ program draws uniformly from unused pairs
+by rejection, applies the Section 4 rules of \cite{av}, and checks
+each returned certificate against the deleted edges. Its fixed
+pseudorandom stream and full data include \(n=256\) and deadlines
+\(b,b+1/4,b+1/2\) in units of \(n\log n\).
+For independent trials the standard error of an observed fraction
+is at most \(1/(2\sqrt{1000})\). These finite samples cannot locate
+an asymptotic threshold. They show why exhaustion and delay merit
+separate estimates. For example, in the circuit runs of \UHC\ the
+observed exhaustion disappears by \(c=4\), while unfinished searches
+are more frequent on the complete input.
+
+A remaining question is the least \(c\) at the optimal time budget.
+One approach is to estimate directly the chance that the random
+departure count of a row overtakes its available degree. The load
+bound in Section 3 instead separates the two events at a deterministic
+cutoff and pays a union bound over rows.
+
+\begin{thebibliography}{9}
+\bibitem{av}
+D.~Angluin and L.~G.~Valiant,
+\emph{Fast probabilistic algorithms for Hamiltonian circuits and matchings},
+J. Comput. System Sci. \textbf{18} (1979), 155--193.
+\doi{10.1016/0022-0000(79)90045-X}.
+
+\bibitem{nss}
+R.~Nenadov, A.~Steger and P.~Su,
+\emph{An \(O(n)\) time algorithm for finding Hamilton cycles with high probability},
+12th Innovations in Theoretical Computer Science Conference,
+LIPIcs \textbf{185} (2021), 60:1--60:17.
+\doi{10.4230/LIPIcs.ITCS.2021.60}.
+\end{thebibliography}
+\end{document}
