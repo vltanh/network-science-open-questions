@@ -481,10 +481,8 @@ open MayerRatios
 
 namespace MayerRatiosChallenge
 
-open Filter Topology
+open Filter Topology Finset MeasureTheory
 open scoped BigOperators Classical
-
-open Finset MeasureTheory
 
 variable {d : ℕ} {ι : Type}
 
@@ -506,8 +504,7 @@ theorem freeBoundary {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsiv
     z^2 / 2 * Real.exp (-2*z*mass f) * crossing f A Aᶜ ≤ D ∧
       D ≤ z^2 * crossing f A Aᶜ := by sorry
 
-/-- Pressure convergence at a single activity is equivalent to translation invariance
-in the limit. The normalized logarithms then converge uniformly throughout the disk. -/
+/-- A single pressure value detects Følner convergence. -/
 theorem boundaryCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
     {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
     let p := fun n t => logPartition f (A n) t / volume.real (A n)
@@ -828,8 +825,15 @@ theorem realZeros {τ : Measure ℝ} (ht : Thresholds 1 τ) :
         ∂Measure.pi (fun _ => μ)) / n.factorial : ℝ) : ℂ) * z^n) = 0 →
       z.im = 0 ∧ z.re < 0 := by sorry
 
-/-- A uniformly bounded second moment about suitable centers under exponential tilts
-gives a sector without accumulation of partition zeros. -/
+/-- Uniform activity on unions of at most six intervals tests convexity of the gap cost. -/
+theorem intervals {τ : Measure ℝ} (ht : Thresholds 1 τ) :
+    (∀ x h : ℝ, 0 < h → τ.real (Set.Iic x) * τ.real (Set.Iic (x+2*h)) ≤
+      τ.real (Set.Iic (x+h))^2) ↔
+    ∀ (A : List (ℝ × ℝ)), A.length ≤ 6 → ∀ z : ℂ,
+      gasSum (thresholdGas τ) {x | ∃ p ∈ A, x 0 ∈ Set.Ico p.1 p.2} z = 0 →
+      z.im = 0 ∧ z.re < 0 := by sorry
+
+/-- Tilted second moments give a sector without accumulation of zeros. -/
 theorem sectorFree {τ : Measure ℝ} (ht : Thresholds 1 τ)
     (hv : ∃ C : ℝ, ∀ x : ℝ, 0 ≤ x → ∃ b : ℝ,
       (1+x^2) * (∫ t, (t-b)^2 * Real.exp (-x*t) ∂τ) ≤ C * ∫ t, Real.exp (-x*t) ∂τ) :
@@ -984,8 +988,7 @@ theorem entropyRate {A γ : ℝ} (hA : 0 < A)
       |entropyDual (physicalPressure hardCore) (x*closeDensity) / closeDensity -
         (3 * Real.log (1-x) + γ - 3*Real.log 3)| ≤ B * slopeError (3/(1-x)) ^ 2 := by sorry
 
-/-- In free cubes the pressure asymptotic in the bulk implies an exact criterion
-for the deficit large deviation principle. -/
+/-- Criterion for large deviations of the deficit in free cubes. -/
 theorem sphereThreshold {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
     {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
     {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) :
