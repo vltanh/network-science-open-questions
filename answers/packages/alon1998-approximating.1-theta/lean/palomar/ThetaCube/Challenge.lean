@@ -108,7 +108,7 @@ theorem cubic {V : Type} (S : Finset V) (M : V → V → ℝ) (a : V → ℝ)
          3*a i*(∑ j ∈ S, a j * (M i j)^2) + (3/2*a i)^2)) =
       (∑ i ∈ S, a i^3)/4 := by sorry
 
-theorem direction {V : Type} (S : Finset V) (a w b : V → ℝ) (d Y : ℝ)
+theorem direction {V : Type} (S : Finset V) (a w b : V → ℝ) (d Y : ℝ) (hD : 0 ≤ d)
     (ha : ∀ i ∈ S, 0 ≤ a i ∧ a i ≤ d)
     (hw : Y = ∑ i ∈ S, a i * (w i)^2)
     (hb : Y^2 ≤ ∑ i ∈ S, a i * w i * b i) :
