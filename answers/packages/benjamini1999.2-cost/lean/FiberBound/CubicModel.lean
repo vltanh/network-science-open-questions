@@ -163,7 +163,7 @@ end Symmetry
 
 open Symmetry
 
-/-- Companion Lemma 12 `lem:decagonModel`.
+/-- Lemma 5 `lem:decagonModel`.
 A dihedral permutation action realizes the decagon graph as a cubic Cayley graph. -/
 theorem decagonModel :
     ∃ (G : Type) (_ : Group G) (e : G ≃ Corner) (S : Finset G),

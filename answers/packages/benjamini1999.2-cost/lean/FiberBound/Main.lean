@@ -12,7 +12,7 @@ noncomputable section
 
 namespace FiberBound
 
-/-- Theorem 11 `thm:strictGap`.
+/-- Theorem 12 `thm:strictGap`.
 Complement ports give a strict gap and periodic partitions approach the threshold. -/
 theorem strictGap (H : Type) [Group H] [Fintype H] (k : ℕ)
     (hk : 2 ≤ k) (hH : Fintype.card H = k+1) :

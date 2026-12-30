@@ -17,7 +17,7 @@ lemma from_star (r a b d : ℝ) (hr : 1 < r) (hd : 0 < d)
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith [mul_le_mul_of_nonneg_left ha hd.le]
 
-/-- Theorem 18 `thm:flagFamily`.
+/-- Theorem 19 `thm:flagFamily`.
 The flag Cayley graph has the stated degree and bounds on both thresholds. -/
 theorem flagFamily (M Q : Type) [Group M] [Fintype M] [Fintype Q] (J : Finset Q)
     (m q r : ℕ) (hm : 2 ≤ m) (hr : 2 ≤ r)
@@ -101,7 +101,7 @@ lemma approx_family (r : ℕ) (hr : 2 ≤ r) (δ : ℝ) (hδ : 0 < δ) :
         ((r-1:ℝ)^2 / (r*(2*r-1:ℝ)*(q-1:ℝ)) + 2/(r*(q-1:ℝ))) := by ring
     _ < _ := by rw [mul_div_assoc]; gcongr
 
-/-- Corollary 5 `cor:sharpFactor`.
+/-- Corollary 21 `cor:sharpFactor`.
 Ratios approach one half along nonamenable Cayley graphs. -/
 theorem sharpFactor (ε : ℝ) (hε : 0 < ε) :
     ∃ (V G : Type) (_ : Group G) (R : V → V → Prop) (e : G ≃ V)
@@ -124,7 +124,7 @@ theorem sharpFactor (ε : ℝ) (hε : 0 < ε) :
     _ ≤ (1/2+ε/2+ε/2) * a := by gcongr
     _ = _ := by ring
 
-/-- Equation (12) `eq:additiveExamples`.
+/-- Equation (23) `eq:additiveExamples`.
 The single-label construction approaches discrepancy one sixth of the degree. -/
 theorem additiveExamples (ε : ℝ) (hε : 0 < ε) :
     ∃ (V G : Type) (_ : Group G) (R : V → V → Prop) (e : G ≃ V)

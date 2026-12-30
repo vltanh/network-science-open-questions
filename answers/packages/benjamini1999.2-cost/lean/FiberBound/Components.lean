@@ -117,7 +117,7 @@ lemma components_readable [Countable V] (h : ∀ ω, finiteBonds R (B ω))
   | succ n ih =>
     exact Measurable.exists fun u => (ih u).and (measurableSet_setOfPred.mp (hm u w))
 
-/-- Lemma 7 `lem:completion`.
+/-- Lemma 3 `lem:completion`.
 Completing cells and taking finite connected components preserve the supremum. -/
 theorem completion {G V : Type} [Group G] [Countable V] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) :

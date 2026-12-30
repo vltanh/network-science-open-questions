@@ -9,7 +9,8 @@ noncomputable section
 
 namespace FiberBound
 
-/-- At every sufficiently large exact degree the whole region is approximated uniformly. -/
+/-- Theorem G `thm:uniformRegion`.
+At every sufficiently large exact degree the whole region is approximated uniformly. -/
 theorem uniformRegion (ε : ℝ) (hε : 0 < ε) :
     ∃ N : ℕ, ∀ d : ℕ, N ≤ d → ∀ x y : ℝ,
       0 ≤ x → x ≤ 1 → x/(2-x) ≤ y → y ≤ x →
@@ -20,7 +21,8 @@ theorem uniformRegion (ε : ℝ) (hε : 0 < ε) :
   rw [Prod.dist_eq,Real.dist_eq,Real.dist_eq,max_lt_iff] at hdist
   exact ⟨a,b,h,hdist⟩
 
-/-- Limit region at all prescribed sufficiently large degrees. -/
+/-- Equation (8) `thm:exactDegreeRegion`.
+Limit region at all prescribed sufficiently large degrees. -/
 theorem exactDegreeRegion (x y : ℝ) :
     (0 ≤ x ∧ x ≤ 1 ∧ x/(2-x) ≤ y ∧ y ≤ x) ↔
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ d : ℕ, N ≤ d →

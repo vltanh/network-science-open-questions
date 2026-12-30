@@ -18,7 +18,7 @@ namespace Marginal
 open Label MeasureTheory
 open scoped ENNReal
 
-/-- Companion Lemma 6 `lem:queryWindow`.
+/-- Lemma 24 `lem:queryWindow`.
 A common window covers all translates of the query by the coset representatives. -/
 theorem queryWindow {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)

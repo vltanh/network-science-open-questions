@@ -116,7 +116,7 @@ lemma guarantee (n : ℕ) [NeZero n] :
 
 end Track
 
-/-- Companion Proposition 28 `prop:trackLower`.
+/-- Proposition 38 `prop:trackLower`.
 The explicit permutation action gives periodic laws approaching 104/19. -/
 theorem trackLower (n : ℕ) (hn : 0 < n) :
     let A : Finset ℕ := {0,1,3}

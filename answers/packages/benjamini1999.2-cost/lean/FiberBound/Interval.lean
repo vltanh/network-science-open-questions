@@ -9,7 +9,8 @@ noncomputable section
 
 namespace FiberBound
 
-/-- All possible mean degrees at a prescribed infinite-cluster probability. -/
+/-- Theorem A `thm:rootInterval`.
+All possible mean degrees at a prescribed infinite-cluster probability. -/
 theorem rootInterval {G V : Type} [Group G] [Countable V] [Infinite V]
     (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S)
     (b : ℝ) (hb : IsLUB (bondScores R e S) b) (θ : ℝ) (hθ : 0 ≤ θ) (hθ' : θ ≤ 1) (z : ℝ) :

@@ -15,7 +15,7 @@ namespace Axis
 
 open Triple
 
-/-- Companion Theorem 26 `thm:rankTwoExact`.
+/-- Theorem K `thm:rankTwoExact`.
 The degree-18 example has unattained invariant threshold 104/19 and finite bound 6. -/
 theorem rankTwoExact :
     let A : Finset ℕ := {0,1,3}

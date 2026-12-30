@@ -13,7 +13,7 @@ namespace FiberBound
 open MeasureTheory
 open scoped ENNReal
 
-/-- Equation (7) `eq:periodicInvariant`.
+/-- Equation (18) `eq:periodicInvariant`.
 Periodic means are invariant finite-cell means. -/
 theorem periodicInvariant {H : Type} {G : Type} [Group G] (e : G ≃ Vertex H) :
     periodicMeans e ⊆ invariantMeans e := by

@@ -95,7 +95,7 @@ lemma score (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) (r : Words) :
 
 end Capacity
 
-/-- Companion Lemma 20 `lem:gateEstimate`.
+/-- Lemma 31 `lem:gateEstimate`.
 A dense finite set contains a packing with explicitly bounded uncovered size. -/
 theorem gateEstimate (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) :
     ∃ Q : Finset Words, fits A K Q ∧

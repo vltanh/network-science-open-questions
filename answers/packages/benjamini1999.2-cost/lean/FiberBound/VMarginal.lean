@@ -14,7 +14,7 @@ namespace Virtual
 
 namespace Marginal
 
-/-- Companion Theorem 2 `thm:marginalExact`.
+/-- Theorem I `thm:marginalExact`.
 The compact projection of the balanced program equals the closures of both pattern sets. -/
 theorem marginalExact {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -28,7 +28,7 @@ theorem marginalExact {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Grou
   exact ⟨compact T,Set.Subset.antisymm (h₁.trans h₂) h₃,
     Set.Subset.antisymm h₂ (h₃.trans h₁)⟩
 
-/-- Companion Corollary 3 `cor:signedOptimum`.
+/-- Corollary 1 `cor:signedOptimum`.
 A signed rational test has a rational maximum on the projection and the same supremum for both law classes. -/
 theorem signedOptimum {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)

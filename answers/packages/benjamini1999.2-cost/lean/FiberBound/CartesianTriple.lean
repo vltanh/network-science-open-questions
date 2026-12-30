@@ -27,7 +27,23 @@ lemma realize [Countable V] (he : cayley R e S) {d : ℕ} {a b : ℝ}
 
 end Cartesian
 
-/-- Realizable threshold triples add by Cartesian products. -/
+/-- Equation (5) `thm:productThresholds`.
+Cartesian product degrees and suprema for the specified factors. -/
+theorem productThresholds {G V H W : Type} [Group G] [Group H] [Countable V] [Countable W]
+    (R : V → V → Prop) (U : W → W → Prop) (e : G ≃ V) (f : H ≃ W) (S : Finset G) (T : Finset H)
+    (he : cayley R e S) (hf : cayley U f T) (a b c d : ℝ)
+    (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
+    (hc : IsLUB (finiteScores U) c) (hd : IsLUB (bondScores U f T) d) :
+    let P := fun x y : V × W => (R x.1 y.1 ∧ x.2 = y.2) ∨ (x.1 = y.1 ∧ U x.2 y.2)
+    let J := (S ×ˢ ({1} : Finset H)) ∪ (({1} : Finset G) ×ˢ T)
+    cayley P (e.prodCongr f) J ∧ J.card = S.card + T.card ∧
+    IsLUB (finiteScores P) (a+c) ∧ IsLUB (bondScores P (e.prodCongr f) J) (b+d) := by
+  exact ⟨Cartesian.model he hf, Cartesian.card_generators he.1 T, Cartesian.finite_lub he hf ha hc,
+    bond_lub (Cartesian.model he hf) (Cartesian.law_lub he hf
+      (Cartesian.partition_lub he hb) (Cartesian.partition_lub hf hd))⟩
+
+/-- Theorem E `thm:addThresholds`.
+Realizable threshold triples add by Cartesian products. -/
 theorem addThresholds (d d' : ℕ) (a b a' b' : ℝ)
     (h : realized d a b) (h' : realized d' a' b') :
     realized (d+d') (a+a') (b+b') := by
@@ -72,7 +88,8 @@ lemma cubic : realized 3 (27/11) (12/5) := by
 
 end Cartesian
 
-/-- A uniform positive gap is possible at every degree starting at three. -/
+/-- Equation (6) `thm:everyDegreeGap`.
+A uniform positive gap is possible at every degree starting at three. -/
 theorem everyDegreeGap (d : ℕ) (hd : 3 ≤ d) :
     realized d ((d:ℝ)-6/11) ((d:ℝ)-3/5) := by
   have h := Cartesian.pad Cartesian.cubic (d-3)

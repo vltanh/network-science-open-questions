@@ -90,7 +90,7 @@ end Price
 
 open Price
 
-/-- Companion Lemma 13 `lem:portPrice`.
+/-- Lemma 6 `lem:portPrice`.
 The weight paid to a piece with a full port bounds its internal edges and full ports. -/
 theorem portPrice (M : Finset Seat) (h : (fullPorts M).Nonempty) :
     22 * cycleCount M + 2 * #(fullPorts M) + 40 ≤ 27 * M.card := by

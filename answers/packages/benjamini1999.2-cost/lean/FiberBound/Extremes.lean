@@ -11,7 +11,7 @@ namespace FiberBound
 
 variable {V : Type}
 
-/-- Equation (6) `eq:partition`.
+/-- Equation (17) `eq:partition`.
 Total piece budget for every partition of a fiber. -/
 theorem partition {I : Type} (S : Finset I) (k : ℕ) (m : I → ℕ)
     (hk : 2 ≤ k) (hm : ∀ i ∈ S, 0 < m i) (ht : ∑ i ∈ S, m i = k+1) :
@@ -49,7 +49,7 @@ theorem partition {I : Type} (S : Finset I) (k : ℕ) (m : I → ℕ)
         rw [← mul_div_assoc] at hv
         exact sub_le_sub le_rfl hv
 
-/-- Equation (2) `eq:transport`.
+/-- Equation (11) `eq:transport`.
 Inversion interchanges sent and received mass. -/
 theorem transport {G : Type} [Group G] (F : G → G → ℝ)
     (hi : ∀ a x y, F (a*x) (a*y) = F x y) :
@@ -59,7 +59,7 @@ theorem transport {G : Type} [Group G] (F : G → G → ℝ)
   intro x
   simpa using (hi x⁻¹ 1 x).symm
 
-/-- Equation (8) `eq:cuts`.
+/-- Equation (19) `eq:cuts`.
 The degree contribution for a general cut fraction. -/
 theorem cuts (k e : ℝ) (hk : 2 ≤ k) :
     2/(k+1) * (2/(k+1)*k^2*(1-e) + (1-2/(k+1))*k*(k+1)) =
@@ -69,7 +69,7 @@ theorem cuts (k e : ℝ) (hk : 2 ≤ k) :
   field_simp
   ring
 
-/-- Equation (9) `eq:separation`.
+/-- Equation (20) `eq:separation`.
 The threshold gap and the edge-isoperimetric constant are positive. -/
 theorem separation (k : ℝ) (hk : 2 ≤ k) :
     2*single k - 2*packed k/(k+1) =

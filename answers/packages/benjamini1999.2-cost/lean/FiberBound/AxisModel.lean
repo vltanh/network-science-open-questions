@@ -72,7 +72,7 @@ lemma frame_shift (x : Words) : move frame x⁻¹ = shift x := by
     change (x⁻¹ * v.1⁻¹)⁻¹ = v.1*x
     simp
 
-/-- Companion Lemma 19 `lem:axisGraph`.
+/-- Lemma 30 `lem:axisGraph`.
 Signed jumps for primitive offsets generate the free group and give degree 2k². -/
 theorem axisGraph (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     Virtual.treeChart (adjacent A) frame (jumps A) ∧

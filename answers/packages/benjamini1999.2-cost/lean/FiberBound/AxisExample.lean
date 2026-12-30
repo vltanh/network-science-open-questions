@@ -71,7 +71,7 @@ end Triple
 
 open Triple
 
-/-- Companion Corollary 25 `cor:rankTwo`.
+/-- Corollary 36 `cor:rankTwo`.
 The spacing obstruction for the triple gives bounds 5 and 57/10. -/
 theorem rankTwo :
     let A : Finset ℕ := {0,1,3}

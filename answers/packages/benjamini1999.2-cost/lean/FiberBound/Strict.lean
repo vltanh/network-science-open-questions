@@ -12,7 +12,7 @@ namespace FiberBound
 
 open Real MeasureTheory
 
-/-- Proposition 9 `prop:isolatedBound`.
+/-- Proposition 11 `prop:isolatedBound`.
 Independent marks reassign isolated vertices and yield a quantitative gain. -/
 theorem isolatedBound {G V : Type} [Group G] [Countable V] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
@@ -54,7 +54,7 @@ theorem isolatedBound {G V : Type} [Group G] [Countable V] (R : V → V → Prop
     div_div_div_cancel_right₀ hn.ne']
   exact retained e hK v
 
-/-- Theorem 4 `thm:strictBound`.
+/-- Theorem C `thm:strictBound`.
 The lower curve and discrepancy bound are strict at each nonamenable graph. -/
 theorem strictBound {G V : Type} [Group G] [Countable V] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)

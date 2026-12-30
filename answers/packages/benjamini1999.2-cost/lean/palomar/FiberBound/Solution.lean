@@ -2,9 +2,10 @@ module
 
 public import FiberBound.AxisDensity
 public import FiberBound.AxisExact
+public import FiberBound.Cartesian
 public import FiberBound.CubicSmall
-public import FiberBound.Threshold
-public import FiberBound.VInvariant
+public import FiberBound.Growth
+public import FiberBound.Interval
 public import FiberBound.VMarginal
 
 public section
@@ -20,7 +21,7 @@ theorem isoperimetry {G V : Type} [Group G] (R : V → V → Prop)
     IsLUB (finiteScores R) a ↔ IsGLB (boundaryRatios e S) (S.card-a) := by
   exact FiberBound.isoperimetry R e S he a
 
-/-- Theorem 1 `thm:degreeFour`.
+/-- Equation (7) `thm:degreeFour`.
 A Cayley graph of degree four has bond threshold 28/9 and finite-set threshold 16/5. -/
 theorem degreeFour :
     ∃ (V G : Type) (_ : Countable V) (_ : Infinite V) (_ : Group G)
@@ -30,7 +31,7 @@ theorem degreeFour :
       28/9 < (S.card:ℝ) - 4/5 := by
   exact FiberBound.degreeFour
 
-/-- Theorem 2 `thm:closedRegion`.
+/-- Theorem F `thm:closedRegion`.
 The normalized limit region for invariant open-bond laws with finite clusters. -/
 theorem bondRegion (x y : ℝ) :
     (0 ≤ x ∧ x ≤ 1 ∧ x/(2-x) ≤ y ∧ y ≤ x) ↔
@@ -42,7 +43,7 @@ theorem bondRegion (x y : ℝ) :
         |a/S.card-x| < ε ∧ |b/S.card-y| < ε := by
   exact FiberBound.bondRegion x y
 
-/-- Theorem 2, partition formulation `thm:closedRegion`.
+/-- Theorem F, partition formulation `thm:closedRegion`.
 The equivalent limit region using finite-cell laws. -/
 theorem closedRegion (x y : ℝ) :
     (0 ≤ x ∧ x ≤ 1 ∧ x/(2-x) ≤ y ∧ y ≤ x) ↔
@@ -53,7 +54,7 @@ theorem closedRegion (x y : ℝ) :
         |a/S.card-x| < ε ∧ |b/S.card-y| < ε := by
   exact FiberBound.closedRegion x y
 
-/-- Theorem 3 `thm:universal`.
+/-- Theorem B `thm:universal`.
 Universal comparison, ratio bound and normalized discrepancy bound. -/
 theorem universal {G V : Type} [Group G] [Countable V] (R : V → V → Prop) (e : G ≃ V)
     (S : Finset G) (he : cayley R e S) (hs : S.Nonempty) :
@@ -62,7 +63,7 @@ theorem universal {G V : Type} [Group G] [Countable V] (R : V → V → Prop) (e
       a/2 < b ∧ a-b ≤ (3-2*Real.sqrt 2)*S.card := by
   exact FiberBound.universal R e S he hs
 
-/-- Theorem 4 `thm:strictBound`.
+/-- Theorem C `thm:strictBound`.
 The lower curve and discrepancy bound are strict at each nonamenable graph. -/
 theorem strictBound {G V : Type} [Group G] [Countable V] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
@@ -72,7 +73,7 @@ theorem strictBound {G V : Type} [Group G] [Countable V] (R : V → V → Prop)
       S.card * a / (2*S.card-a) < b ∧ a-b < (3-2*Real.sqrt 2)*S.card := by
   exact FiberBound.strictBound R e S he hs a b ha hb had
 
-/-- Theorems 3 and 4, bond formulation `thm:strictBound`.
+/-- Theorem C, bond formulation `thm:strictBound`.
 The direct bond threshold, its nonattainment and its finite-degree improvement. -/
 theorem bondThreshold {G V : Type} [Group G] [Countable V] [Infinite V]
     (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty) :
@@ -84,7 +85,7 @@ theorem bondThreshold {G V : Type} [Group G] [Countable V] [Infinite V]
         Real.exp (-Real.log (2*S.card)/(1-a/S.card))/8 ≤ b) := by
   exact FiberBound.bondThreshold R e S he hs
 
-/-- Corollary 5 `cor:sharpFactor`.
+/-- Corollary 21 `cor:sharpFactor`.
 Ratios approach one half along nonamenable Cayley graphs. -/
 theorem sharpFactor (ε : ℝ) (hε : 0 < ε) :
     ∃ (V G : Type) (_ : Group G) (R : V → V → Prop) (e : G ≃ V)
@@ -92,7 +93,7 @@ theorem sharpFactor (ε : ℝ) (hε : 0 < ε) :
       IsLUB (lawScores R e) b ∧ 0 < a ∧ a < S.card ∧ b < (1/2+ε)*a := by
   exact FiberBound.sharpFactor ε hε
 
-/-- Corollary 6 `cor:sharpDiscrepancy`.
+/-- Corollary 22 `cor:sharpDiscrepancy`.
 The normalized discrepancy approaches its universal upper bound. -/
 theorem sharpDiscrepancy (ε : ℝ) (hε : 0 < ε) :
     ∃ (V G : Type) (_ : Countable V) (_ : Group G) (R : V → V → Prop)
@@ -101,7 +102,7 @@ theorem sharpDiscrepancy (ε : ℝ) (hε : 0 < ε) :
       (3-2*Real.sqrt 2-ε)*S.card < a-b := by
   exact FiberBound.sharpDiscrepancy ε hε
 
-/-- Lemma 7 `lem:completion`.
+/-- Lemma 3 `lem:completion`.
 Completing cells and taking finite connected components preserve the supremum. -/
 theorem completion {G V : Type} [Group G] [Countable V] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) :
@@ -109,14 +110,14 @@ theorem completion {G V : Type} [Group G] [Countable V] (R : V → V → Prop)
       ∀ b ∈ bondScores R e S, ∃ c ∈ lawScores R e, b ≤ c := by
   exact FiberBound.completion R e S he
 
-/-- Equation (2) `eq:transport`.
+/-- Equation (11) `eq:transport`.
 Inversion interchanges sent and received mass. -/
 theorem transport {G : Type} [Group G] (F : G → G → ℝ)
     (hi : ∀ a x y, F (a*x) (a*y) = F x y) :
     ∑' x, F 1 x = ∑' x, F x 1 := by
   exact FiberBound.transport F hi
 
-/-- Proposition 8 `prop:translateBound`.
+/-- Proposition 10 `prop:translateBound`.
 Minimum-priority translates give an invariant partition from a finite score. -/
 theorem translateBound {G V : Type} [Group G] (R : V → V → Prop) (e : G ≃ V)
     (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
@@ -124,7 +125,7 @@ theorem translateBound {G V : Type} [Group G] (R : V → V → Prop) (e : G ≃ 
     ∃ b ∈ lawScores R e, S.card * t / (2*S.card-t) ≤ b := by
   exact FiberBound.translateBound R e S he hs t ht
 
-/-- Proposition 9 `prop:isolatedBound`.
+/-- Proposition 11 `prop:isolatedBound`.
 Independent marks reassign isolated vertices and yield a quantitative gain. -/
 theorem isolatedBound {G V : Type} [Group G] [Countable V] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
@@ -133,14 +134,14 @@ theorem isolatedBound {G V : Type} [Group G] [Countable V] (R : V → V → Prop
       Real.exp (-u) * (1-S.card*Real.exp (-u*(1-t/S.card))) / 4 ≤ b := by
   exact FiberBound.isolatedBound R e S he hs t ht u hu
 
-/-- Proposition 10 `prop:nonattainment`.
+/-- Proposition 4 `prop:nonattainment`.
 Some invariant finite-cluster law strictly improves any given one on an infinite graph. -/
 theorem nonattainment {G V : Type} [Group G] [Countable V] [Infinite V] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (b : ℝ) (hb : b ∈ bondScores R e S) :
     ∃ c ∈ bondScores R e S, b < c := by
   exact FiberBound.nonattainment R e S he b hb
 
-/-- Theorem 11 `thm:strictGap`.
+/-- Theorem 12 `thm:strictGap`.
 Complement ports give a strict gap and periodic partitions approach the threshold. -/
 theorem strictGap (H : Type) [Group H] [Fintype H] (k : ℕ)
     (hk : 2 ≤ k) (hH : Fintype.card H = k+1) :
@@ -151,7 +152,7 @@ theorem strictGap (H : Type) [Group H] [Fintype H] (k : ℕ)
       a = 2*(k:ℝ)^3/(k^2+1) ∧ b = 2*(k:ℝ)*(1-2/(k+1)^2) := by
   exact FiberBound.strictGap H k hk hH
 
-/-- Lemma 12 `lem:cayleyModel`.
+/-- Lemma 13 `lem:cayleyModel`.
 The complement ports admit a Cayley presentation containing the tree shifts. -/
 theorem cayleyModel (H : Type) [Group H] [Fintype H]
     (k : ℕ) (hk : 2 ≤ k) (hH : Fintype.card H = k+1) :
@@ -159,14 +160,14 @@ theorem cayleyModel (H : Type) [Group H] [Fintype H]
       presentation e S ∧ S.card = k^2 := by
   exact FiberBound.cayleyModel H k hk hH
 
-/-- Lemma 13 `lem:piece`.
+/-- Lemma 14 `lem:piece`.
 Local edge charges are bounded by the piece budget and are strict at zero input. -/
 theorem piece (k m c x f : ℕ) (u : ℝ) (hk : 2 ≤ k)
     (hu : 0 ≤ u) (hu' : u < 1) (h : admissible k m c x f) :
     load k u c x f ≤ budget k u m ∧ (x = 0 → load k u c x f < budget k u m) := by
   exact FiberBound.piece k m c x f u hk hu hu' h
 
-/-- Equation (3) `eq:projected`.
+/-- Equation (14) `eq:projected`.
 Cancel outgoing and incoming charges over the occupied tree. -/
 theorem projected {I : Type} (S : Finset I) (k : ℕ) (u : ℝ)
     (m c x f : I → ℕ) (hk : 2 ≤ k) (hu : 0 ≤ u) (hu' : u < 1)
@@ -176,34 +177,34 @@ theorem projected {I : Type} (S : Finset I) (k : ℕ) (u : ℝ)
     ∑ i ∈ S, (x i : ℝ) * c i < ∑ i ∈ S, budget k u (m i) := by
   exact FiberBound.projected S k u m c x f hk hu hu' ha hr hf
 
-/-- Proposition 14 `prop:finiteThreshold`.
+/-- Proposition 15 `prop:finiteThreshold`.
 Fully branched balls with partial leaf fibers give the finite supremum. -/
 theorem finiteThreshold (H : Type) [Fintype H]
     (k : ℕ) (hk : 2 ≤ k) (hH : Fintype.card H = k+1) :
     IsLUB (finiteMeans H) (2 * single k) := by
   exact FiberBound.finiteThreshold H k hk hH
 
-/-- Equation (4) `eq:singleBudget`.
+/-- Equation (15) `eq:singleBudget`.
 The single-set budget is bounded by the target rate times the piece size. -/
 theorem singleBudget (k m : ℕ) (hk : 2 ≤ k) (hm : m ≤ k+1) :
     budget k ((k:ℝ)^2/(k^2+1)) m ≤ single k * m := by
   exact FiberBound.singleBudget k m hk hm
 
-/-- Equation (5) `eq:singleBall`.
+/-- Equation (16) `eq:singleBall`.
 The ball edge counts converge to the claimed density. -/
 theorem singleBall (k : ℝ) (hk : 2 ≤ k) :
     Filter.Tendsto (fun n : ℕ => k^2*(k*n+1)/((k^2+1)*n+2*k))
       Filter.atTop (nhds (single k)) := by
   exact FiberBound.singleBall k hk
 
-/-- Equation (6) `eq:partition`.
+/-- Equation (17) `eq:partition`.
 Total piece budget for every partition of a fiber. -/
 theorem partition {I : Type} (S : Finset I) (k : ℕ) (m : I → ℕ)
     (hk : 2 ≤ k) (hm : ∀ i ∈ S, 0 < m i) (ht : ∑ i ∈ S, m i = k+1) :
     ∑ i ∈ S, budget k ((k:ℝ)/(k+1)) (m i) ≤ packed k := by
   exact FiberBound.partition S k m hk hm ht
 
-/-- Proposition 15 `prop:invariantUpper`.
+/-- Proposition 16 `prop:invariantUpper`.
 Averaging the packed budget gives a strict bound on every invariant partition law. -/
 theorem invariantUpper {H : Type} [Fintype H] {G : Type} [Group G]
     (e : G ≃ Vertex H) (S : Finset G) (he : presentation e S)
@@ -212,13 +213,13 @@ theorem invariantUpper {H : Type} [Fintype H] {G : Type} [Group G]
     d < 2 * packed k / (k+1) := by
   exact FiberBound.invariantUpper e S he k hk hH d hd
 
-/-- Equation (7) `eq:periodicInvariant`.
+/-- Equation (18) `eq:periodicInvariant`.
 Periodic means are invariant finite-cell means. -/
 theorem periodicInvariant {H : Type} {G : Type} [Group G] (e : G ≃ Vertex H) :
     periodicMeans e ⊆ invariantMeans e := by
   exact FiberBound.periodicInvariant e
 
-/-- Proposition 16 `prop:periodicConstruction`.
+/-- Proposition 17 `prop:periodicConstruction`.
 Involutions on a finite state space orient and cut the active lines periodically. -/
 theorem periodicConstruction {H : Type} [Group H] [Fintype H] {G : Type} [Group G]
     (e : G ≃ Vertex H) (S : Finset G) (he : presentation e S)
@@ -227,14 +228,14 @@ theorem periodicConstruction {H : Type} [Group H] [Fintype H] {G : Type} [Group 
     ∃ d ∈ periodicMeans e, 2 * packed k / (k+1) - 4*(k:ℝ)^2/((k+1)^2*n) ≤ d := by
   exact FiberBound.periodicConstruction e S he k hk hH n hn
 
-/-- Equation (8) `eq:cuts`.
+/-- Equation (19) `eq:cuts`.
 The degree contribution for a general cut fraction. -/
 theorem cuts (k e : ℝ) (hk : 2 ≤ k) :
     2/(k+1) * (2/(k+1)*k^2*(1-e) + (1-2/(k+1))*k*(k+1)) =
       2*packed k/(k+1) - 4*k^2*e/(k+1)^2 := by
   exact FiberBound.cuts k e hk
 
-/-- Equation (9) `eq:separation`.
+/-- Equation (20) `eq:separation`.
 The threshold gap and the edge-isoperimetric constant are positive. -/
 theorem separation (k : ℝ) (hk : 2 ≤ k) :
     2*single k - 2*packed k/(k+1) =
@@ -242,7 +243,7 @@ theorem separation (k : ℝ) (hk : 2 ≤ k) :
     2*packed k/(k+1) < 2*single k ∧ 2*single k < k^2 := by
   exact FiberBound.separation k hk
 
-/-- Lemma 17 `lem:selector`.
+/-- Lemma 18 `lem:selector`.
 Selectors on independent uniform flags agree at most at the mean Jaccard rate. -/
 theorem selector {Q : Type} [Fintype Q] (J : Finset Q) (hJ : J.Nonempty)
     (f g : Equiv.Perm Q → Q) (hf : ∀ σ, f σ ∈ chosen J σ) (hg : ∀ τ, g τ ∈ chosen J τ) :
@@ -250,7 +251,7 @@ theorem selector {Q : Type} [Fintype Q] (J : Finset Q) (hJ : J.Nonempty)
       𝔼 σ, 𝔼 τ, ((chosen J σ ∩ chosen J τ).card:ℝ) / (chosen J σ ∪ chosen J τ).card := by
   exact FiberBound.selector J hJ f g hf hg
 
-/-- Theorem 18 `thm:flagFamily`.
+/-- Theorem 19 `thm:flagFamily`.
 The flag Cayley graph has the stated degree and bounds on both thresholds. -/
 theorem flagFamily (M Q : Type) [Group M] [Fintype M] [Fintype Q] (J : Finset Q)
     (m q r : ℕ) (hm : 2 ≤ m) (hr : 2 ≤ r)
@@ -264,7 +265,7 @@ theorem flagFamily (M Q : Type) [Group M] [Fintype M] [Fintype Q] (J : Finset Q)
       b ≤ d * (1 / (2*r-1:ℝ) + (r-1:ℝ)^2/(r*(2*r-1:ℝ)*(q-1:ℝ)) + 2/(r*(m-1:ℝ))) := by
   exact FiberBound.flagFamily M Q J m q r hm hr hM hQ hJ
 
-/-- Equation (12) `eq:additiveExamples`.
+/-- Equation (23) `eq:additiveExamples`.
 The single-label construction approaches discrepancy one sixth of the degree. -/
 theorem additiveExamples (ε : ℝ) (hε : 0 < ε) :
     ∃ (V G : Type) (_ : Group G) (R : V → V → Prop) (e : G ≃ V)
@@ -272,7 +273,7 @@ theorem additiveExamples (ε : ℝ) (hε : 0 < ε) :
       IsLUB (lawScores R e) b ∧ 0 < a ∧ a < S.card ∧ (1/6-ε)*S.card < a-b := by
   exact FiberBound.additiveExamples ε hε
 
-/-- Theorem 19 `thm:sharpEnvelope`.
+/-- Theorem 20 `thm:sharpEnvelope`.
 The mixed construction approaches the lower curve at any interior abscissa. -/
 theorem sharpEnvelope (x ε : ℝ) (hx : 0 < x) (hx' : x < 1) (hε : 0 < ε) (n : ℕ) :
     ∃ (V G : Type) (_ : Countable V) (_ : Group G) (R : V → V → Prop)
@@ -281,7 +282,7 @@ theorem sharpEnvelope (x ε : ℝ) (hx : 0 < x) (hx' : x < 1) (hε : 0 < ε) (n 
       |a/S.card-x| < ε ∧ |b/S.card-x/(2-x)| < ε := by
   exact FiberBound.sharpEnvelope x ε hx hx' hε n
 
-/-- Equation (17) `eq:envelopeEstimate`.
+/-- Equation (28) `eq:envelopeEstimate`.
 Finite parameters give explicit errors at arbitrarily large degrees. -/
 theorem envelopeEstimate (r N q : ℕ) (hr : 2 ≤ r) (hn : r < N) (hq : N ≤ q)
     (δ : ℝ) (hδ : 0 < δ) (n : ℕ) :
@@ -294,7 +295,7 @@ theorem envelopeEstimate (r N q : ℕ) (hr : 2 ≤ r) (hn : r < N) (hq : N ≤ q
 
 open FiberBound.Virtual FiberBound.Virtual.Marginal FiberBound.Cubic
 
-/-- Companion Theorem 1 `thm:virtuallyFree`.
+/-- Theorem H `thm:virtuallyFree`.
 Given a free subgroup and a transversal, finite programs determine both thresholds. -/
 theorem virtuallyFree {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (u : FreeGroup A →* G) (g : H → G)
@@ -308,7 +309,7 @@ theorem virtuallyFree {A H G : Type} [Fintype A] [Fintype H] [Group G]
       IsLUB (periodic R e) b ∧ IsLUB (bondScores R e S) b := by
   exact FiberBound.Virtual.virtuallyFree u g hg S hs hi ht
 
-/-- Companion Theorem 2 `thm:marginalExact`.
+/-- Theorem I `thm:marginalExact`.
 The compact projection of the balanced program equals the closures of both pattern sets. -/
 theorem marginalExact {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -318,7 +319,7 @@ theorem marginalExact {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Grou
       closure (laws e q) = program T := by
   exact FiberBound.Virtual.Marginal.marginalExact R e S he q B hb T hT
 
-/-- Companion Corollary 3 `cor:signedOptimum`.
+/-- Corollary 1 `cor:signedOptimum`.
 A signed rational test has a rational maximum on the projection and the same supremum for both law classes. -/
 theorem signedOptimum {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -331,7 +332,7 @@ theorem signedOptimum {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Grou
       IsLUB (payoffs c (laws e q)) b := by
   exact FiberBound.Virtual.Marginal.signedOptimum R e S he q B hb T hT c
 
-/-- Companion Theorem 4 `thm:degreeThree`.
+/-- Main theorem `thm:degreeThree`.
 The decagon graph is cubic with boundary infimum 6/11 and bond threshold 12/5. -/
 theorem degreeThree :
     Countable Corner ∧ Infinite Corner ∧
@@ -341,14 +342,14 @@ theorem degreeThree :
       12/5 ∉ bondScores joined e S ∧ 12/5 < (S.card:ℝ) - 6/11 := by
   exact FiberBound.Cubic.degreeThree
 
-/-- Companion Lemma 5 `lem:windowExists`.
+/-- Lemma 23 `lem:windowExists`.
 A connected finite window covers the edge table. -/
 theorem windowExists {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
     (he : treeChart R e S) : ∃ B : Window A, covers R B := by
   exact FiberBound.Virtual.windowExists R e S he
 
-/-- Companion Lemma 6 `lem:queryWindow`.
+/-- Lemma 24 `lem:queryWindow`.
 A common window covers all translates of the query by the coset representatives. -/
 theorem queryWindow {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -356,7 +357,7 @@ theorem queryWindow {A H I G : Type} [Fintype A] [Fintype H] [Fintype I] [Group 
     ∃ (B : Window A) (T : H → I → Slot B H), covers R B ∧ table e q T := by
   exact FiberBound.Virtual.Marginal.queryWindow R e S he q
 
-/-- Companion Lemma 7 `lem:coneCriterion`.
+/-- Lemma 25 `lem:coneCriterion`.
 Feasible potentials characterize the upper bounds on mean degrees of finite sets. -/
 theorem coneCriterion {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -364,7 +365,7 @@ theorem coneCriterion {A H G : Type} [Fintype A] [Fintype H] [Group G]
     t ∈ finiteProgram R B ↔ ∀ x ∈ finiteScores R, x ≤ t := by
   exact FiberBound.Virtual.coneCriterion R e S he B hb t
 
-/-- Companion Proposition 8 `prop:finiteExact`.
+/-- Proposition 26 `prop:finiteExact`.
 A rational minimizing potential certifies the finite threshold and the boundary infimum. -/
 theorem finiteExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -374,7 +375,7 @@ theorem finiteExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
       IsLUB (finiteScores R) (a:ℝ) ∧ IsGLB (boundaryRatios e S) (S.card-(a:ℝ)) := by
   exact FiberBound.Virtual.finiteExact R e S he B hb
 
-/-- Companion Lemma 9 `lem:tagFrequencies`.
+/-- Lemma 27 `lem:tagFrequencies`.
 An invariant finite-cell partition supplies balanced one-site and edge frequencies. -/
 theorem tagFrequencies {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -382,7 +383,7 @@ theorem tagFrequencies {A H G : Type} [Fintype A] [Fintype H] [Group G]
     lawScores R e ⊆ invariantProgram R B := by
   exact FiberBound.Virtual.tagFrequencies R e S he B hb
 
-/-- Companion Lemma 10 `lem:phaseCut`.
+/-- Lemma 28 `lem:phaseCut`.
 Rational frequencies give periodic finite-cell partitions with arbitrarily small loss in degree. -/
 theorem phaseCut {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -393,7 +394,7 @@ theorem phaseCut {A H G : Type} [Fintype A] [Fintype H] [Group G]
     ∃ z ∈ periodic R e, value R (B := B) (fun s => w s) - ε < z := by
   exact FiberBound.Virtual.phaseCut R e S he B hb w p hp ε hε
 
-/-- Companion Proposition 11 `prop:invariantExact`.
+/-- Proposition 29 `prop:invariantExact`.
 The rational maximum of the tag program equals the periodic, partition and bond suprema. -/
 theorem invariantExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -404,25 +405,25 @@ theorem invariantExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
       IsLUB (periodic R e) b ∧ IsLUB (lawScores R e) b ∧ IsLUB (bondScores R e S) b := by
   exact FiberBound.Virtual.invariantExact R e S he B hb
 
-/-- Companion Lemma 12 `lem:decagonModel`.
+/-- Lemma 5 `lem:decagonModel`.
 A dihedral permutation action realizes the decagon graph as a cubic Cayley graph. -/
 theorem decagonModel :
     ∃ (G : Type) (_ : Group G) (e : G ≃ Corner) (S : Finset G),
       decagonChart e S ∧ S.card = 3 := by
   exact FiberBound.Cubic.decagonModel
 
-/-- Companion Lemma 13 `lem:portPrice`.
+/-- Lemma 6 `lem:portPrice`.
 The weight paid to a piece with a full port bounds its internal edges and full ports. -/
 theorem portPrice (M : Finset Seat) (h : (fullPorts M).Nonempty) :
     22 * cycleCount M + 2 * #(fullPorts M) + 40 ≤ 27 * M.card := by
   exact FiberBound.Cubic.portPrice M h
 
-/-- Companion Proposition 14 `prop:decagonFinite`.
+/-- Proposition 7 `prop:decagonFinite`.
 Tree balls with partial leaf decagons approach the finite upper bound 27/11. -/
 theorem decagonFinite : IsLUB (finiteScores joined) (27/11) := by
   exact FiberBound.Cubic.decagonFinite
 
-/-- Companion Proposition 15 `prop:decagonInvariant`.
+/-- Proposition 8 `prop:decagonInvariant`.
 Packing the fiber costs and cutting periodic lines give the invariant threshold 12/5. -/
 theorem decagonInvariant {G : Type} [Group G] (e : G ≃ Corner) (S : Finset G)
     (he : decagonChart e S) :
@@ -430,7 +431,7 @@ theorem decagonInvariant {G : Type} [Group G] (e : G ≃ Corner) (S : Finset G)
     IsLUB (bondScores joined e S) (12/5) := by
   exact FiberBound.Cubic.decagonInvariant e S he
 
-/-- Companion Proposition 16 `prop:lowDegree`.
+/-- Proposition 9 `prop:lowDegree`.
 Cayley graphs of degree at most two have both suprema equal to their degree. -/
 theorem lowDegree {V G : Type} [Countable V] [Group G] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hd : S.card ≤ 2) :
@@ -439,7 +440,7 @@ theorem lowDegree {V G : Type} [Countable V] [Group G] (R : V → V → Prop)
 
 open FiberBound.Axis
 
-/-- Companion Theorem 17 `thm:tilingCriterion`.
+/-- Theorem J `thm:tilingCriterion`.
 The invariant supremum reaches the finite bound exactly for integer tiles. -/
 theorem tilingCriterion (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     ∃ b : ℚ, IsLUB (bondScores (adjacent A) frame (jumps A)) (b:ℝ) ∧
@@ -448,7 +449,7 @@ theorem tilingCriterion (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) 
       (b:ℝ) ≤ 2*A.card ∧ ((b:ℝ) = 2*A.card ↔ tiles A) := by
   exact FiberBound.Axis.tilingCriterion A h₀ h₁
 
-/-- Companion Corollary 18 `cor:packingBounds`.
+/-- Corollary 2 `cor:packingBounds`.
 The supremum of periodic coverage bounds the gap from both sides. -/
 theorem packingBounds (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
     (b : ℝ) (hb : IsLUB (bondScores (adjacent A) frame (jumps A)) b) :
@@ -460,14 +461,14 @@ theorem packingBounds (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
       (δ = 1 ↔ tiles A) := by
   exact FiberBound.Axis.packingBounds A h₀ h₁ b hb
 
-/-- Companion Lemma 19 `lem:axisGraph`.
+/-- Lemma 30 `lem:axisGraph`.
 Signed jumps for primitive offsets generate the free group and give degree 2k². -/
 theorem axisGraph (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     Virtual.treeChart (adjacent A) frame (jumps A) ∧
     (jumps A).card = 2*A.card^2 := by
   exact FiberBound.Axis.axisGraph A h₀ h₁
 
-/-- Companion Lemma 20 `lem:gateEstimate`.
+/-- Lemma 31 `lem:gateEstimate`.
 A dense finite set contains a packing with explicitly bounded uncovered size. -/
 theorem gateEstimate (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) :
     ∃ Q : Finset Words, fits A K Q ∧
@@ -475,14 +476,14 @@ theorem gateEstimate (A : Finset ℕ) (h₀ : 0 ∈ A) (K : Finset Point) :
         (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)*K.card - ∑ v ∈ K, induced (adjacent A) K v) := by
   exact FiberBound.Axis.gateEstimate A h₀ K
 
-/-- Companion Proposition 21 `prop:axisFinite`.
+/-- Proposition 32 `prop:axisFinite`.
 The finite degree supremum is 2k and the boundary infimum is 2k²−2k. -/
 theorem axisFinite (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧
     IsGLB (boundaryRatios frame (jumps A)) (2*(A.card:ℝ)^2-2*A.card) := by
   exact FiberBound.Axis.axisFinite A h₀ h₁
 
-/-- Companion Proposition 22 `prop:packingUpper`.
+/-- Proposition 33 `prop:packingUpper`.
 An interval packing bound controls every invariant finite-cluster law. -/
 theorem packingUpper (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
     (L : ℕ) (hL : 0 < L) (ρ : ℝ) (hr : ∀ T, packing A T → covered A T L ≤ ρ) :
@@ -490,7 +491,7 @@ theorem packingUpper (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1)
       2*(A.card:ℝ)*(1-ρ) ≤ (2*(A.card:ℝ)-1)*(2*(A.card:ℝ)-b) := by
   exact FiberBound.Axis.packingUpper A h₀ h₁ L hL ρ hr
 
-/-- Companion Proposition 23 `prop:packingLower`.
+/-- Proposition 34 `prop:packingLower`.
 A periodic packing gives periodic finite cells with an explicit degree guarantee. -/
 theorem packingLower (A : Finset ℕ) (h₀ : 0 ∈ A)
     (T : Set ℤ) (hp : packing A T) (P : ℕ) (hP : 0 < P) (ht : repeats T P)
@@ -499,14 +500,14 @@ theorem packingLower (A : Finset ℕ) (h₀ : 0 ∈ A)
       (2+(2*(A.card:ℝ)-2)*covered A T P)*(1-1/(n:ℝ)) ≤ b := by
   exact FiberBound.Axis.packingLower A h₀ T hp P hP ht n hn
 
-/-- Companion Lemma 24 `lem:tilePeriod`.
+/-- Lemma 35 `lem:tilePeriod`.
 Newman's integer tiling period bound follows by repeating a finite state. -/
 theorem tilePeriod (A : Finset ℕ) :
     tiles A ↔ ∃ (T : Set ℤ) (P : ℕ), packing A T ∧ (∀ x, hit A T x) ∧
       0 < P ∧ P ≤ 2^(A.sup id) ∧ repeats T P := by
   exact FiberBound.Axis.tilePeriod A
 
-/-- Companion Corollary 25 `cor:rankTwo`.
+/-- Corollary 36 `cor:rankTwo`.
 The spacing obstruction for the triple gives bounds 5 and 57/10. -/
 theorem rankTwo :
     let A : Finset ℕ := {0,1,3}
@@ -516,7 +517,7 @@ theorem rankTwo :
       5 ≤ (b:ℝ) ∧ (b:ℝ) ≤ 57/10 ∧ (b:ℝ) < 6 := by
   exact FiberBound.Axis.rankTwo
 
-/-- Companion Theorem 26 `thm:rankTwoExact`.
+/-- Theorem K `thm:rankTwoExact`.
 The degree-18 example has unattained invariant threshold 104/19 and finite bound 6. -/
 theorem rankTwoExact :
     let A : Finset ℕ := {0,1,3}
@@ -527,18 +528,119 @@ theorem rankTwoExact :
     104/19 ∉ bondScores (adjacent A) frame (jumps A) := by
   exact FiberBound.Axis.rankTwoExact
 
-/-- Companion Proposition 27 `prop:chargeUpper`.
+/-- Proposition 37 `prop:chargeUpper`.
 Balancing the charges on horizontal pieces gives the upper bound 104/19. -/
 theorem chargeUpper :
     let A : Finset ℕ := {0,1,3}
     ∀ b ∈ bondScores (adjacent A) frame (jumps A), b ≤ 104/19 := by
   exact FiberBound.Axis.chargeUpper
 
-/-- Companion Proposition 28 `prop:trackLower`.
+/-- Proposition 38 `prop:trackLower`.
 The explicit permutation action gives periodic laws approaching 104/19. -/
 theorem trackLower (n : ℕ) (hn : 0 < n) :
     let A : Finset ℕ := {0,1,3}
     ∃ b ∈ Virtual.periodic (adjacent A) frame, 104/19*(1-1/(n:ℝ)) ≤ b := by
   exact FiberBound.Axis.trackLower n hn
+
+/-- Equation (3) `thm:infiniteProfile`.
+The largest possible expected root degree at prescribed infinite-cluster probability. -/
+theorem infiniteProfile {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S)
+    (b : ℝ) (hb : IsLUB (bondScores R e S) b) (θ : ℝ) (hθ : 0 ≤ θ) (hθ' : θ ≤ 1) :
+    IsLUB (rootScores R e S θ) ((1-θ)*b + θ*S.card) ∧
+    ((1-θ)*b + θ*S.card ∈ rootScores R e S θ ↔ θ = 1) := by
+  exact FiberBound.infiniteProfile R e S he b hb θ hθ hθ'
+
+/-- Equation (2) `thm:zeroProfile`.
+The zero-density slice is the finite-cluster problem. -/
+theorem zeroProfile {G V : Type} [Group G] [Countable V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) :
+    rootScores R e S 0 = bondScores R e S := by
+  exact FiberBound.zeroProfile R e S
+
+/-- Equation (4) `thm:partialPriority`.
+Truncated priority assignments and growth into the unassigned vertices. -/
+theorem partialPriority {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
+    (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
+    (u : ℝ) (hu : 0 ≤ u) :
+    let L := S.card*a/(2*S.card-a)*(1 - Real.exp (-(2-a/S.card)*u)) + 2*Real.exp (-u)
+    L ≤ b ∧ (2 < a → L < b) := by
+  exact FiberBound.partialPriority R e S he hs a b ha hb u hu
+
+/-- Theorem D `thm:optimizedBound`.
+The optimized lower bound and its equality criterion. -/
+theorem optimizedBound {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
+    (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
+    (had : a < S.card) :
+    let β := 1-a/S.card
+    let L := S.card*a/(2*S.card-a) + 2*β/(1+β)*Real.exp (-Real.log (a/2) / β)
+    2 ≤ b ∧ L ≤ b ∧ (L = b ↔ a = 2) := by
+  exact FiberBound.optimizedBound R e S he hs a b ha hb had
+
+/-- Equation (5) `thm:productThresholds`.
+Cartesian product degrees and suprema for the specified factors. -/
+theorem productThresholds {G V H W : Type} [Group G] [Group H] [Countable V] [Countable W]
+    (R : V → V → Prop) (U : W → W → Prop) (e : G ≃ V) (f : H ≃ W) (S : Finset G) (T : Finset H)
+    (he : cayley R e S) (hf : cayley U f T) (a b c d : ℝ)
+    (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
+    (hc : IsLUB (finiteScores U) c) (hd : IsLUB (bondScores U f T) d) :
+    let P := fun x y : V × W => (R x.1 y.1 ∧ x.2 = y.2) ∨ (x.1 = y.1 ∧ U x.2 y.2)
+    let J := (S ×ˢ ({1} : Finset H)) ∪ (({1} : Finset G) ×ˢ T)
+    cayley P (e.prodCongr f) J ∧ J.card = S.card + T.card ∧
+    IsLUB (finiteScores P) (a+c) ∧ IsLUB (bondScores P (e.prodCongr f) J) (b+d) := by
+  exact FiberBound.productThresholds R U e f S T he hf a b c d ha hb hc hd
+
+/-- Theorem E `thm:addThresholds`.
+Realizable threshold triples add by Cartesian products. -/
+theorem addThresholds (d d' : ℕ) (a b a' b' : ℝ)
+    (h : realized d a b) (h' : realized d' a' b') :
+    realized (d+d') (a+a') (b+b') := by
+  exact FiberBound.addThresholds d d' a b a' b' h h'
+
+/-- Theorem G `thm:uniformRegion`.
+At every sufficiently large exact degree the whole region is approximated uniformly. -/
+theorem uniformRegion (ε : ℝ) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ d : ℕ, N ≤ d → ∀ x y : ℝ,
+      0 ≤ x → x ≤ 1 → x/(2-x) ≤ y → y ≤ x →
+      ∃ a b : ℝ, realized d a b ∧ |a/d-x| < ε ∧ |b/d-y| < ε := by
+  exact FiberBound.uniformRegion ε hε
+
+/-- Equation (8) `thm:exactDegreeRegion`.
+Limit region at all prescribed sufficiently large degrees. -/
+theorem exactDegreeRegion (x y : ℝ) :
+    (0 ≤ x ∧ x ≤ 1 ∧ x/(2-x) ≤ y ∧ y ≤ x) ↔
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ d : ℕ, N ≤ d →
+      ∃ a b : ℝ, realized d a b ∧ |a/d-x| < ε ∧ |b/d-y| < ε := by
+  exact FiberBound.exactDegreeRegion x y
+
+/-- Equation (6) `thm:everyDegreeGap`.
+A uniform positive gap is possible at every degree starting at three. -/
+theorem everyDegreeGap (d : ℕ) (hd : 3 ≤ d) :
+    realized d ((d:ℝ)-6/11) ((d:ℝ)-3/5) := by
+  exact FiberBound.everyDegreeGap d hd
+
+/-- Theorem A `thm:rootInterval`.
+All possible mean degrees at a prescribed infinite-cluster probability. -/
+theorem rootInterval {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S)
+    (b : ℝ) (hb : IsLUB (bondScores R e S) b) (θ : ℝ) (hθ : 0 ≤ θ) (hθ' : θ ≤ 1) (z : ℝ) :
+    z ∈ rootScores R e S θ ↔
+      2*θ ≤ z ∧ (z < (1-θ)*b + θ*S.card ∨ θ = 1 ∧ z = S.card) := by
+  exact FiberBound.rootInterval R e S he b hb θ hθ hθ' z
+
+/-- Equation (13) `thm:bonusBound`.
+The improvement from packing translates of an arbitrary finite witness. -/
+theorem bonusBound {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
+    (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
+    (F : Finset V) (hF : F.Nonempty) (u : ℝ) (hu : 0 ≤ u) :
+    let r := (∑ v ∈ F, induced R F v) / F.card
+    let C := F.biUnion fun v =>
+      F.map (e.symm.trans ((Equiv.inv G).trans (Equiv.mulLeft (e.symm v)))).toEmbedding
+    S.card*a/(2*S.card-a)*(1 - Real.exp (-(2-a/S.card)*u)) + 2*Real.exp (-u) +
+      max 0 (r-2)*(F.card*(Real.exp (-u*F.card)*(1/C.card))) ≤ b := by
+  exact FiberBound.bonusBound R e S he hs a b ha hb F hF u hu
 
 end FiberBoundChallenge

@@ -57,7 +57,8 @@ end Growth
 
 open Growth
 
-/-- Truncated priority assignments and growth into the unassigned vertices. -/
+/-- Equation (4) `thm:partialPriority`.
+Truncated priority assignments and growth into the unassigned vertices. -/
 theorem partialPriority {G V : Type} [Group G] [Countable V] [Infinite V]
     (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
     (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
@@ -73,7 +74,8 @@ theorem partialPriority {G V : Type} [Group G] [Countable V] [Infinite V]
     exact (lt_add_of_pos_right _ (bonus_pos e hF h' u)).trans_le
       (curve_bonus he hs ha hb hF u hu)
 
-/-- The optimized lower bound and its equality criterion. -/
+/-- Theorem D `thm:optimizedBound`.
+The optimized lower bound and its equality criterion. -/
 theorem optimizedBound {G V : Type} [Group G] [Countable V] [Infinite V]
     (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
     (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
@@ -102,7 +104,8 @@ theorem optimizedBound {G V : Type} [Group G] [Countable V] [Infinite V]
     simp only [curve,mul_zero,Real.exp_zero,sub_self,neg_zero,mul_one,zero_add]
     exact le_antisymm hb₂ (hba.trans_eq ha')
 
-/-- The improvement from packing translates of an arbitrary finite witness. -/
+/-- Equation (13) `thm:bonusBound`.
+The improvement from packing translates of an arbitrary finite witness. -/
 theorem bonusBound {G V : Type} [Group G] [Countable V] [Infinite V]
     (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
     (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)

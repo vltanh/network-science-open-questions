@@ -44,6 +44,12 @@ import all FiberBound.Bags
 import all FiberBound.Balls
 import all FiberBound.BondDefs
 import all FiberBound.Bounds
+import all FiberBound.Cartesian
+import all FiberBound.CartesianFinite
+import all FiberBound.CartesianGraph
+import all FiberBound.CartesianLaws
+import all FiberBound.CartesianTriple
+import all FiberBound.CartesianWindow
 import all FiberBound.Cayley
 import all FiberBound.Charges
 import all FiberBound.Clique
@@ -72,7 +78,23 @@ import all FiberBound.FlagDefs
 import all FiberBound.Four
 import all FiberBound.Frames
 import all FiberBound.General
+import all FiberBound.Growth
+import all FiberBound.GrowthBonus
+import all FiberBound.GrowthCurve
+import all FiberBound.GrowthFill
+import all FiberBound.GrowthPatch
+import all FiberBound.GrowthSample
+import all FiberBound.GrowthState
+import all FiberBound.GrowthStep
+import all FiberBound.GrowthWinners
 import all FiberBound.Ideal
+import all FiberBound.Interval
+import all FiberBound.IntervalArrow
+import all FiberBound.IntervalBalance
+import all FiberBound.IntervalCompact
+import all FiberBound.IntervalEndpoint
+import all FiberBound.IntervalLower
+import all FiberBound.IntervalMix
 import all FiberBound.InvBound
 import all FiberBound.Joint
 import all FiberBound.LayerGraph
@@ -90,11 +112,18 @@ import all FiberBound.ProductLaws
 import all FiberBound.Quiet
 import all FiberBound.Realize
 import all FiberBound.Region
+import all FiberBound.Renewal
+import all FiberBound.RenewalClusters
+import all FiberBound.RenewalGain
+import all FiberBound.RenewalJoin
+import all FiberBound.RenewalMix
+import all FiberBound.RenewalSeparation
+import all FiberBound.RenewalUpper
 import all FiberBound.Sampling
 import all FiberBound.Segments
 import all FiberBound.Selection
-import all FiberBound.Stars
 import all FiberBound.Solution
+import all FiberBound.Stars
 import all FiberBound.Strict
 import all FiberBound.Sum
 import all FiberBound.Symmetry
@@ -144,65 +173,76 @@ meta def externalResults : List (String × Name) :=
 
 meta def paperResults : List (String × Name) :=
   [("Equation (1)", ``FiberBound.isoperimetry),
-   ("Theorem 1", ``FiberBound.degreeFour),
-   ("Theorem 2", ``FiberBound.bondRegion),
-   ("Theorem 2, partition formulation", ``FiberBound.closedRegion),
-   ("Theorem 3", ``FiberBound.universal),
-   ("Theorem 4", ``FiberBound.strictBound),
-   ("Theorems 3 and 4, bond formulation", ``FiberBound.bondThreshold),
-   ("Corollary 5", ``FiberBound.sharpFactor),
-   ("Corollary 6", ``FiberBound.sharpDiscrepancy),
-   ("Lemma 7", ``FiberBound.completion),
-   ("Equation (2)", ``FiberBound.transport),
-   ("Proposition 8", ``FiberBound.translateBound),
-   ("Proposition 9", ``FiberBound.isolatedBound),
-   ("Proposition 10", ``FiberBound.nonattainment),
-   ("Theorem 11", ``FiberBound.strictGap),
-   ("Lemma 12", ``FiberBound.cayleyModel),
-   ("Lemma 13", ``FiberBound.piece),
-   ("Equation (3)", ``FiberBound.projected),
-   ("Proposition 14", ``FiberBound.finiteThreshold),
-   ("Equation (4)", ``FiberBound.singleBudget),
-   ("Equation (5)", ``FiberBound.singleBall),
-   ("Equation (6)", ``FiberBound.partition),
-   ("Proposition 15", ``FiberBound.invariantUpper),
-   ("Equation (7)", ``FiberBound.periodicInvariant),
-   ("Proposition 16", ``FiberBound.periodicConstruction),
-   ("Equation (8)", ``FiberBound.cuts),
-   ("Equation (9)", ``FiberBound.separation),
-   ("Lemma 17", ``FiberBound.selector),
-   ("Theorem 18", ``FiberBound.flagFamily),
-   ("Equation (12)", ``FiberBound.additiveExamples),
-   ("Theorem 19", ``FiberBound.sharpEnvelope),
-   ("Equation (17)", ``FiberBound.envelopeEstimate),
-   ("Companion Theorem 1", ``FiberBound.Virtual.virtuallyFree),
-   ("Companion Theorem 2", ``FiberBound.Virtual.Marginal.marginalExact),
-   ("Companion Corollary 3", ``FiberBound.Virtual.Marginal.signedOptimum),
-   ("Companion Theorem 4", ``FiberBound.Cubic.degreeThree),
-   ("Companion Lemma 5", ``FiberBound.Virtual.windowExists),
-   ("Companion Lemma 6", ``FiberBound.Virtual.Marginal.queryWindow),
-   ("Companion Lemma 7", ``FiberBound.Virtual.coneCriterion),
-   ("Companion Proposition 8", ``FiberBound.Virtual.finiteExact),
-   ("Companion Lemma 9", ``FiberBound.Virtual.tagFrequencies),
-   ("Companion Lemma 10", ``FiberBound.Virtual.phaseCut),
-   ("Companion Proposition 11", ``FiberBound.Virtual.invariantExact),
-   ("Companion Lemma 12", ``FiberBound.Cubic.decagonModel),
-   ("Companion Lemma 13", ``FiberBound.Cubic.portPrice),
-   ("Companion Proposition 14", ``FiberBound.Cubic.decagonFinite),
-   ("Companion Proposition 15", ``FiberBound.Cubic.decagonInvariant),
-   ("Companion Proposition 16", ``FiberBound.Cubic.lowDegree),
-   ("Companion Theorem 17", ``FiberBound.Axis.tilingCriterion),
-   ("Companion Corollary 18", ``FiberBound.Axis.packingBounds),
-   ("Companion Lemma 19", ``FiberBound.Axis.axisGraph),
-   ("Companion Lemma 20", ``FiberBound.Axis.gateEstimate),
-   ("Companion Proposition 21", ``FiberBound.Axis.axisFinite),
-   ("Companion Proposition 22", ``FiberBound.Axis.packingUpper),
-   ("Companion Proposition 23", ``FiberBound.Axis.packingLower),
-   ("Companion Lemma 24", ``FiberBound.Axis.tilePeriod),
-   ("Companion Corollary 25", ``FiberBound.Axis.rankTwo),
-   ("Companion Theorem 26", ``FiberBound.Axis.rankTwoExact),
-   ("Companion Proposition 27", ``FiberBound.Axis.chargeUpper),
-   ("Companion Proposition 28", ``FiberBound.Axis.trackLower)]
+   ("Equation (7)", ``FiberBound.degreeFour),
+   ("Theorem F", ``FiberBound.bondRegion),
+   ("Theorem F, partition formulation", ``FiberBound.closedRegion),
+   ("Theorem B", ``FiberBound.universal),
+   ("Theorem C", ``FiberBound.strictBound),
+   ("Theorem C, bond formulation", ``FiberBound.bondThreshold),
+   ("Corollary 21", ``FiberBound.sharpFactor),
+   ("Corollary 22", ``FiberBound.sharpDiscrepancy),
+   ("Lemma 3", ``FiberBound.completion),
+   ("Equation (11)", ``FiberBound.transport),
+   ("Proposition 10", ``FiberBound.translateBound),
+   ("Proposition 11", ``FiberBound.isolatedBound),
+   ("Proposition 4", ``FiberBound.nonattainment),
+   ("Theorem 12", ``FiberBound.strictGap),
+   ("Lemma 13", ``FiberBound.cayleyModel),
+   ("Lemma 14", ``FiberBound.piece),
+   ("Equation (14)", ``FiberBound.projected),
+   ("Proposition 15", ``FiberBound.finiteThreshold),
+   ("Equation (15)", ``FiberBound.singleBudget),
+   ("Equation (16)", ``FiberBound.singleBall),
+   ("Equation (17)", ``FiberBound.partition),
+   ("Proposition 16", ``FiberBound.invariantUpper),
+   ("Equation (18)", ``FiberBound.periodicInvariant),
+   ("Proposition 17", ``FiberBound.periodicConstruction),
+   ("Equation (19)", ``FiberBound.cuts),
+   ("Equation (20)", ``FiberBound.separation),
+   ("Lemma 18", ``FiberBound.selector),
+   ("Theorem 19", ``FiberBound.flagFamily),
+   ("Equation (23)", ``FiberBound.additiveExamples),
+   ("Theorem 20", ``FiberBound.sharpEnvelope),
+   ("Equation (28)", ``FiberBound.envelopeEstimate),
+   ("Theorem H", ``FiberBound.Virtual.virtuallyFree),
+   ("Theorem I", ``FiberBound.Virtual.Marginal.marginalExact),
+   ("Corollary 1", ``FiberBound.Virtual.Marginal.signedOptimum),
+   ("Main theorem", ``FiberBound.Cubic.degreeThree),
+   ("Lemma 23", ``FiberBound.Virtual.windowExists),
+   ("Lemma 24", ``FiberBound.Virtual.Marginal.queryWindow),
+   ("Lemma 25", ``FiberBound.Virtual.coneCriterion),
+   ("Proposition 26", ``FiberBound.Virtual.finiteExact),
+   ("Lemma 27", ``FiberBound.Virtual.tagFrequencies),
+   ("Lemma 28", ``FiberBound.Virtual.phaseCut),
+   ("Proposition 29", ``FiberBound.Virtual.invariantExact),
+   ("Lemma 5", ``FiberBound.Cubic.decagonModel),
+   ("Lemma 6", ``FiberBound.Cubic.portPrice),
+   ("Proposition 7", ``FiberBound.Cubic.decagonFinite),
+   ("Proposition 8", ``FiberBound.Cubic.decagonInvariant),
+   ("Proposition 9", ``FiberBound.Cubic.lowDegree),
+   ("Theorem J", ``FiberBound.Axis.tilingCriterion),
+   ("Corollary 2", ``FiberBound.Axis.packingBounds),
+   ("Lemma 30", ``FiberBound.Axis.axisGraph),
+   ("Lemma 31", ``FiberBound.Axis.gateEstimate),
+   ("Proposition 32", ``FiberBound.Axis.axisFinite),
+   ("Proposition 33", ``FiberBound.Axis.packingUpper),
+   ("Proposition 34", ``FiberBound.Axis.packingLower),
+   ("Lemma 35", ``FiberBound.Axis.tilePeriod),
+   ("Corollary 36", ``FiberBound.Axis.rankTwo),
+   ("Theorem K", ``FiberBound.Axis.rankTwoExact),
+   ("Proposition 37", ``FiberBound.Axis.chargeUpper),
+   ("Proposition 38", ``FiberBound.Axis.trackLower),
+   ("Equation (3)", ``FiberBound.infiniteProfile),
+   ("Equation (2)", ``FiberBound.zeroProfile),
+   ("Equation (4)", ``FiberBound.partialPriority),
+   ("Theorem D", ``FiberBound.optimizedBound),
+   ("Equation (5)", ``FiberBound.productThresholds),
+   ("Theorem E", ``FiberBound.addThresholds),
+   ("Theorem G", ``FiberBound.uniformRegion),
+   ("Equation (8)", ``FiberBound.exactDegreeRegion),
+   ("Equation (6)", ``FiberBound.everyDegreeGap),
+   ("Theorem A", ``FiberBound.rootInterval),
+   ("Equation (13)", ``FiberBound.bonusBound)]
 
 meta def solutionResults : List Name :=
   [``FiberBoundChallenge.isoperimetry,
@@ -264,7 +304,18 @@ meta def solutionResults : List Name :=
    ``FiberBoundChallenge.rankTwo,
    ``FiberBoundChallenge.rankTwoExact,
    ``FiberBoundChallenge.chargeUpper,
-   ``FiberBoundChallenge.trackLower]
+   ``FiberBoundChallenge.trackLower,
+   ``FiberBoundChallenge.infiniteProfile,
+   ``FiberBoundChallenge.zeroProfile,
+   ``FiberBoundChallenge.partialPriority,
+   ``FiberBoundChallenge.optimizedBound,
+   ``FiberBoundChallenge.productThresholds,
+   ``FiberBoundChallenge.addThresholds,
+   ``FiberBoundChallenge.uniformRegion,
+   ``FiberBoundChallenge.exactDegreeRegion,
+   ``FiberBoundChallenge.everyDegreeGap,
+   ``FiberBoundChallenge.rootInterval,
+   ``FiberBoundChallenge.bonusBound]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -67,7 +67,7 @@ end Tariff
 
 open Triple
 
-/-- Companion Proposition 27 `prop:chargeUpper`.
+/-- Proposition 37 `prop:chargeUpper`.
 Balancing the charges on horizontal pieces gives the upper bound 104/19. -/
 theorem chargeUpper :
     let A : Finset ℕ := {0,1,3}

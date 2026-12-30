@@ -11,7 +11,7 @@ namespace FiberBound
 
 variable {V : Type}
 
-/-- Lemma 13 `lem:piece`.
+/-- Lemma 14 `lem:piece`.
 Local edge charges are bounded by the piece budget and are strict at zero input. -/
 theorem piece (k m c x f : ℕ) (u : ℝ) (hk : 2 ≤ k)
     (hu : 0 ≤ u) (hu' : u < 1) (h : admissible k m c x f) :

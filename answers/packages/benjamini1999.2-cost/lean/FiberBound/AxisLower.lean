@@ -31,7 +31,7 @@ end Layer
 
 open Layer
 
-/-- Companion Proposition 23 `prop:packingLower`.
+/-- Proposition 34 `prop:packingLower`.
 A periodic packing gives periodic finite cells with an explicit degree guarantee. -/
 theorem packingLower (A : Finset ℕ) (h₀ : 0 ∈ A)
     (T : Set ℤ) (hp : packing A T) (P : ℕ) (hP : 0 < P) (ht : repeats T P)

@@ -110,7 +110,7 @@ end Phase
 
 open Phase
 
-/-- Companion Lemma 10 `lem:phaseCut`.
+/-- Lemma 28 `lem:phaseCut`.
 Rational frequencies give periodic finite-cell partitions with arbitrarily small loss in degree. -/
 theorem phaseCut {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)

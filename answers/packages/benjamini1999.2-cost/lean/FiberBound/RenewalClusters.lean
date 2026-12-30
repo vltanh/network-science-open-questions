@@ -129,7 +129,8 @@ end Renewal
 
 open Renewal
 
-/-- The zero-density slice is the finite-cluster problem. -/
+/-- Equation (2) `thm:zeroProfile`.
+The zero-density slice is the finite-cluster problem. -/
 theorem zeroProfile {G V : Type} [Group G] [Countable V]
     (R : V → V → Prop) (e : G ≃ V) (S : Finset G) :
     rootScores R e S 0 = bondScores R e S := by

@@ -108,7 +108,7 @@ lemma finite_case [Finite V] [Countable V] (he : cayley R e S) :
 
 end Small
 
-/-- Companion Proposition 16 `prop:lowDegree`.
+/-- Proposition 9 `prop:lowDegree`.
 Cayley graphs of degree at most two have both suprema equal to their degree. -/
 theorem lowDegree {V G : Type} [Countable V] [Group G] (R : V → V → Prop)
     (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hd : S.card ≤ 2) :

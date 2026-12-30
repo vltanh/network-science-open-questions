@@ -21,7 +21,7 @@ lemma periodic_nonempty {A H G : Type} [Group G] (R : Site A H → Site A H → 
     simp [cells,C]
   · exact fun _ => ⟨Equiv.refl _,by simp [C]⟩
 
-/-- Companion Proposition 11 `prop:invariantExact`.
+/-- Proposition 29 `prop:invariantExact`.
 The rational maximum of the tag program equals the periodic, partition and bond suprema. -/
 theorem invariantExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (R : Site A H → Site A H → Prop) (e : G ≃ Site A H) (S : Finset G)
@@ -46,7 +46,7 @@ theorem invariantExact {A H G : Type} [Fintype A] [Fintype H] [Group G]
   let _ : Countable (FreeGroup A) := Virtual.Tree.countable
   exact ⟨b,w,p,hp,hb',hg,hper,hcell,bond_lub he.1 hcell⟩
 
-/-- Companion Theorem 1 `thm:virtuallyFree`.
+/-- Theorem H `thm:virtuallyFree`.
 Given a free subgroup and a transversal, finite programs determine both thresholds. -/
 theorem virtuallyFree {A H G : Type} [Fintype A] [Fintype H] [Group G]
     (u : FreeGroup A →* G) (g : H → G)

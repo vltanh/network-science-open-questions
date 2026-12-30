@@ -24,7 +24,7 @@ lemma discrepancy (a b d : ℝ) (ha : 0 < a) (had : a ≤ d)
     have h : (Real.sqrt 2)^2 = 2 := Real.sq_sqrt (by norm_num)
     nlinarith only [sq_nonneg (a-(2-Real.sqrt 2)*d),congrArg (· * d^2) h]
 
-/-- Theorem 3 `thm:universal`.
+/-- Theorem B `thm:universal`.
 Universal comparison, ratio bound and normalized discrepancy bound. -/
 theorem universal {G V : Type} [Group G] [Countable V] (R : V → V → Prop) (e : G ≃ V)
     (S : Finset G) (he : cayley R e S) (hs : S.Nonempty) :

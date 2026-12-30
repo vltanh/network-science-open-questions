@@ -188,7 +188,7 @@ lemma total_sent {p : H} (hp : p ≠ 1) (n k : ℕ) (hn : 0 < n)
   push_cast
   ring
 
-/-- Proposition 16 `prop:periodicConstruction`.
+/-- Proposition 17 `prop:periodicConstruction`.
 Involutions on a finite state space orient and cut the active lines periodically. -/
 theorem periodicConstruction {H : Type} [Group H] [Fintype H] {G : Type} [Group G]
     (e : G ≃ Vertex H) (S : Finset G) (he : presentation e S)

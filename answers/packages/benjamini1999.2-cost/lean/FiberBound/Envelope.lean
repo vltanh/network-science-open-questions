@@ -9,7 +9,7 @@ noncomputable section
 
 namespace FiberBound
 
-/-- Theorem 19 `thm:sharpEnvelope`.
+/-- Theorem 20 `thm:sharpEnvelope`.
 The mixed construction approaches the lower curve at any interior abscissa. -/
 theorem sharpEnvelope (x ε : ℝ) (hx : 0 < x) (hx' : x < 1) (hε : 0 < ε) (n : ℕ) :
     ∃ (V G : Type) (_ : Countable V) (_ : Group G) (R : V → V → Prop)
@@ -38,7 +38,7 @@ theorem sharpEnvelope (x ε : ℝ) (hx : 0 < x) (hx' : x < 1) (hε : 0 < ε) (n 
   · rw [abs_lt]
     constructor <;> linarith
 
-/-- Corollary 6 `cor:sharpDiscrepancy`.
+/-- Corollary 22 `cor:sharpDiscrepancy`.
 The normalized discrepancy approaches its universal upper bound. -/
 theorem sharpDiscrepancy (ε : ℝ) (hε : 0 < ε) :
     ∃ (V G : Type) (_ : Countable V) (_ : Group G) (R : V → V → Prop)

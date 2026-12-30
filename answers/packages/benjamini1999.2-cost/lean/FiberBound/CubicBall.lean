@@ -114,7 +114,7 @@ end Count
 
 open Cubic.Count
 
-/-- Companion Proposition 14 `prop:decagonFinite`.
+/-- Proposition 7 `prop:decagonFinite`.
 Tree balls with partial leaf decagons approach the finite upper bound 27/11. -/
 theorem decagonFinite : IsLUB (finiteScores joined) (27/11) := by
   refine ⟨?_,?_⟩

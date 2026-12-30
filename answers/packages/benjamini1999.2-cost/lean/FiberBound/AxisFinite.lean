@@ -93,7 +93,7 @@ lemma to_limit (x y : ℝ) (h : ∀ n : ℕ, 0 < n → x*(1-1/(n:ℝ)) ≤ y) :
 
 end Rows
 
-/-- Companion Proposition 21 `prop:axisFinite`.
+/-- Proposition 32 `prop:axisFinite`.
 The finite degree supremum is 2k and the boundary infimum is 2k²−2k. -/
 theorem axisFinite (A : Finset ℕ) (h₀ : 0 ∈ A) (h₁ : A.gcd id = 1) :
     IsLUB (finiteScores (adjacent A)) (2*(A.card:ℝ)) ∧

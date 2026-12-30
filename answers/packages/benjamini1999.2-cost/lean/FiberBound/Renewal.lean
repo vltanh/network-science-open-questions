@@ -10,7 +10,8 @@ noncomputable section
 
 namespace FiberBound
 
-/-- The supremum of expected root degree at fixed infinite-cluster probability,
+/-- Equation (3) `thm:infiniteProfile`.
+The supremum of expected root degree at fixed infinite-cluster probability,
 with the criterion for attainment. -/
 theorem infiniteProfile {G V : Type} [Group G] [Countable V] [Infinite V]
     (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S)
