@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Contact
+public import MayerRatios.Defs
 public import MayerRatios.Thermodynamics
 
 @[expose] public section

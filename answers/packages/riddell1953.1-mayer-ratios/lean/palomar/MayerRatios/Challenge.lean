@@ -7,13 +7,13 @@ public import Mathlib.Analysis.Subadditive
 public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Tactic
 
 @[expose] public section
 
+-- BEGIN SHARED DEFINITIONS
 namespace MayerRatios
 
 open Filter Topology
@@ -76,7 +76,6 @@ def sectionSum (f : ℕ → ℝ) (x : ℝ) (n : ℕ) : ℝ :=
 
 open Finset MeasureTheory
 
--- BEGIN SHARED GAS DEFINITIONS
 abbrev Space (d : ℕ) := Fin d → ℝ
 
 /-- Absolute Mayer function of a translation-invariant repulsive pair interaction. -/
@@ -154,9 +153,7 @@ def growth {d : ℕ} (f : Space d → ℝ) : ℝ :=
 
 def radius {d : ℕ} (f : Space d → ℝ) : ℝ := (mass f * growth f)⁻¹
 
--- END SHARED GAS DEFINITIONS
 
--- BEGIN SHARED GRAPH DEFINITIONS
 variable {d : ℕ} {ι : Type}
 
 /-- The root has position zero. -/
@@ -216,9 +213,7 @@ def positioned [Fintype ι] (t : Tree ι) (f : Space d → ℝ)
 
 end Tree
 
--- END SHARED GRAPH DEFINITIONS
 
--- BEGIN SHARED CAVITY DEFINITIONS
 /-- A weight on possible bonds to a distinguished test particle. -/
 structure Gate {d : ℕ} (g : Space d → ℝ) : Prop where
   meas : Measurable g
@@ -257,9 +252,7 @@ def LogRates (V L : ℕ → ℝ) : Prop :=
 /-- Coefficients of V = 1 + x A U. -/
 def Renews (V A U : ℕ → ℝ) : Prop := V 0 = 1 ∧ ∀ n, V (n+1) = convolution A U n
 
--- END SHARED CAVITY DEFINITIONS
 
--- BEGIN SHARED VOLUME DEFINITIONS
 /-- All pairs of distinct particles carry the physical Boltzmann factor. -/
 def boltzmann [Fintype ι] (f : Space d → ℝ) (x : ι → Space d) :=
   ∏ e ∈ (⊤ : SimpleGraph ι).edgeFinset, (1 - f (x e.out.1 - x e.out.2))
@@ -286,9 +279,7 @@ def clusterSum (f : Space d → ℝ) (D : Set (Space d)) (z : ℂ) :=
 /-- Cubes with side length N, based at the origin. -/
 def cube (d N : ℕ) : Set (Space d) := Set.Icc 0 (fun _ => (N:ℝ))
 
--- END SHARED VOLUME DEFINITIONS
 
--- BEGIN SHARED PHYSICAL DEFINITIONS
 /-- The real grand partition function at activity exp(t). -/
 def realPartition (f : Space d → ℝ) (D : Set (Space d)) (t : ℝ) :=
   ∑' n, gasCoeff f D n * Real.exp t ^ n
@@ -313,9 +304,7 @@ def supportsLine (p : ℝ → ℝ) (t ρ : ℝ) := ∀ s : ℝ, p t + (s-t)*ρ �
 
 def entropyDual (p : ℝ → ℝ) (ρ : ℝ) := sInf {y | ∃ t : ℝ, y = p t - ρ*t}
 
--- END SHARED PHYSICAL DEFINITIONS
 
--- BEGIN SHARED CONTACT DEFINITIONS
 namespace Packing
 
 def basal : Space 3 := ![1,0,0]
@@ -352,10 +341,10 @@ def slopeError (t : ℝ) := Real.log t / t ^ (1/20:ℝ)
 def excess (t : ℝ) := physicalPressure hardCore t / closeDensity - t + 3*Real.log t + 3
 
 end Packing
--- END SHARED CONTACT DEFINITIONS
 
 end
 end MayerRatios
+-- END SHARED DEFINITIONS
 
 open MayerRatios
 

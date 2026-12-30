@@ -4,12 +4,16 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Analysis.Subadditive
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Tactic
-
-/-! Normalized tree growth and the independent choices of sites. -/
 
 @[expose] public section
 
+-- BEGIN SHARED DEFINITIONS
 namespace MayerRatios
 
 open Filter Topology
@@ -70,6 +74,274 @@ def forward (f : ℕ → ℝ) (n : ℕ) : ℝ := if n = 0 then 0 else f (n - 1)
 def sectionSum (f : ℕ → ℝ) (x : ℝ) (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (n + 1), f i * x ^ i
 
-end
+open Finset MeasureTheory
 
+abbrev Space (d : ℕ) := Fin d → ℝ
+
+/-- Absolute Mayer function of a translation-invariant repulsive pair interaction. -/
+structure Repulsive {d : ℕ} (f : Space d → ℝ) : Prop where
+  meas : Measurable f
+  integrable : Integrable f volume
+  nonneg : ∀ x, 0 ≤ f x
+  le_one : ∀ x, f x ≤ 1
+  even : ∀ x, f (-x) = f x
+  pos : 0 < ∫ x, f x ∂volume
+
+def mass {d : ℕ} (f : Space d → ℝ) : ℝ := ∫ x, f x ∂volume
+
+/-- A labelled rooted tree. The root is none. Each edge leads from a label to its parent. -/
+structure Tree (ι : Type) where
+  parent : ι → Option ι
+  depth : ι → ℕ
+  step : ∀ i, depth i = (parent i).elim 0 depth + 1
+
+namespace Tree
+
+variable {ι : Type} {d : ℕ}
+
+def level (t : Tree ι) (v : Option ι) := v.elim 0 t.depth
+
+abbrev Draw (d : ℕ) := Space d × ℝ
+
+/-- Displacement and independent continuous priority on a nonroot vertex. -/
+def draw (f : Space d → ℝ) : Measure (Draw d) :=
+  (volume.withDensity (fun u => ENNReal.ofReal (f u / mass f))).prod
+    (volume.restrict (Set.Icc (0:ℝ) 1))
+
+def sample (ι : Type) [Fintype ι] (f : Space d → ℝ) : Measure (ι → Draw d) :=
+  Measure.pi fun _ => draw f
+
+def climb (t : Tree ι) (z : ι → Draw d) : ℕ → Option ι → Space d
+  | 0, _ => 0
+  | _+1, none => 0
+  | n+1, some i => climb t z n (t.parent i) + (z i).1
+
+/-- Absolute positions determined by the edge displacements. -/
+def point (t : Tree ι) (z : ι → Draw d) (i : Option ι) :=
+  t.climb z (t.level i) i
+
+def tag (z : ι → Draw d) (i : Option ι) := i.elim 0 (fun j => (z j).2)
+
+/-- Same-level pairs and pairs whose shallower vertex outranks the parent.
+A priority tie in one level has measure zero. -/
+def pair (t : Tree ι) (f : Space d → ℝ) (z : ι → Draw d) (i j : ι) : ℝ :=
+  if i ≠ j ∧ t.depth i = t.depth j ∧ (z i).2 = (z j).2 then 0
+  else if (t.depth i = t.depth j ∧ (z i).2 < (z j).2) ∨
+    (t.depth i = t.depth j + 1 ∧ tag z (t.parent i) < (z j).2) then
+      1 - f (t.point z (some i) - t.point z (some j))
+  else 1
+
+def weight [Fintype ι] (t : Tree ι) (f : Space d → ℝ) (z : ι → Draw d) : ℝ :=
+  ∏ i, ∏ j, t.pair f z i j
+
+def integralWeight [Fintype ι] (t : Tree ι) (f : Space d → ℝ) : ℝ :=
+  ∫ z, t.weight f z ∂sample ι f
+
+end Tree
+
+/-- The positive rooted Penrose integral divided by the factorial of the nonroot count. -/
+def rooted {d : ℕ} (f : Space d → ℝ) (n : ℕ) : ℝ :=
+  (∑' t : Tree (Fin n), t.integralWeight f) / n.factorial
+
+/-- Mayer coefficient of the pressure series, in the rooted tree representation. -/
+def mayer {d : ℕ} (f : Space d → ℝ) : ℕ → ℝ
+  | 0 => 0
+  | n + 1 => (-mass f)^n * rooted f n / (n+1 : ℝ)
+
+def growth {d : ℕ} (f : Space d → ℝ) : ℝ :=
+  Real.exp (sSup {s : ℝ | ∃ n : ℕ, 0 < n ∧ s = Real.log (rooted f n) / n})
+
+def radius {d : ℕ} (f : Space d → ℝ) : ℝ := (mass f * growth f)⁻¹
+
+
+variable {d : ℕ} {ι : Type}
+
+/-- The root has position zero. -/
+def pinned (x : ι → Space d) (v : Option ι) : Space d := v.elim 0 x
+
+/-- The signed pair factor. Evenness makes the choice of endpoints immaterial. -/
+def bondFactor (f : Space d → ℝ) (x : ι → Space d) (e : Sym2 (Option ι)) : ℝ :=
+  -f (pinned x e.out.1 - pinned x e.out.2)
+
+/-- Connected labelled simple graphs with the root labelled by none. -/
+def connectedGraphs (ι : Type) [Fintype ι] : Finset (SimpleGraph (Option ι)) :=
+  univ.filter (fun G => G.Connected)
+
+/-- A product over undirected edges, each appearing once. -/
+def graphKernel [Fintype ι] (f : Space d → ℝ) (G : SimpleGraph (Option ι))
+    (x : ι → Space d) : ℝ := ∏ e ∈ G.edgeFinset, bondFactor f x e
+
+/-- The connected graph sum on a pinned configuration. -/
+def connectedKernel (ι : Type) [Fintype ι] (f : Space d → ℝ) (x : ι → Space d) : ℝ :=
+  ∑ G ∈ connectedGraphs ι, graphKernel f G x
+
+/-- Signed Mayer coefficients, normalized by the factorial of all labels. -/
+def graphMayer (f : Space d → ℝ) : ℕ → ℝ
+  | 0 => 0
+  | n+1 => (∫ x, connectedKernel (Fin n) f x ∂volume) / (n+1).factorial
+
+/-- Independent uniform priorities of the nonroot labels. -/
+def priorities (ι : Type) [Fintype ι] : Measure (ι → ℝ) :=
+  Measure.pi fun _ => volume.restrict (Set.Icc (0:ℝ) 1)
+
+namespace Tree
+
+/-- Displacements from the assigned parents of a pinned configuration. -/
+def increments (t : Tree ι) (x : ι → Space d) (i : ι) : Space d :=
+  x i - pinned x (t.parent i)
+
+/-- Each nonroot is joined to its parent. -/
+def mandatory [Fintype ι] (t : Tree ι) : Finset (Sym2 (Option ι)) :=
+  univ.image fun i => Sym2.mk (some i) (t.parent i)
+
+/-- Orient equal-level pairs by increasing priority and adjacent-level pairs
+toward the preceding level. Only a potential parent outranking the actual
+parent can give an optional adjacent-level edge. -/
+def optional [Fintype ι] (t : Tree ι) (p : ι → ℝ) : Finset (Sym2 (Option ι)) :=
+  ((univ : Finset (ι × ι)).filter (fun ij =>
+    (t.depth ij.1 = t.depth ij.2 ∧ p ij.1 < p ij.2) ∨
+    (t.depth ij.1 = t.depth ij.2 + 1 ∧ (t.parent ij.1).elim 0 p < p ij.2))).image
+      fun ij => Sym2.mk (some ij.1) (some ij.2)
+
+def inInterval [Fintype ι] (t : Tree ι) (p : ι → ℝ) (G : SimpleGraph (Option ι)) : Prop :=
+  t.mandatory ⊆ G.edgeFinset ∧ G.edgeFinset ⊆ t.mandatory ∪ t.optional p
+
+/-- Tree integrand in absolute positions and priorities. -/
+def positioned [Fintype ι] (t : Tree ι) (f : Space d → ℝ)
+    (z : (ι → Space d) × (ι → ℝ)) : ℝ :=
+  (∏ i, f (t.increments z.1 i)) * t.weight f (fun i => (t.increments z.1 i, z.2 i))
+
+end Tree
+
+
+/-- A weight on possible bonds to a distinguished test particle. -/
+structure Gate {d : ℕ} (g : Space d → ℝ) : Prop where
+  meas : Measurable g
+  nonneg : ∀ x, 0 ≤ g x
+  le_one : ∀ x, g x ≤ 1
+
+def gateHalf {d : ℕ} (i : Fin d) (x : Space d) : ℝ := if 0 < x i then 1 else 0
+
+namespace Tree
+
+variable {ι : Type} {d : ℕ}
+
+/-- Only the children of the root see the additional weight. -/
+def tested [Fintype ι] (t : Tree ι) (f g : Space d → ℝ) (z : ι → Draw d) : ℝ :=
+  t.weight f z * ∏ j, if t.parent j = none then g (z j).1 else 1
+
+def testedMass [Fintype ι] (t : Tree ι) (f g : Space d → ℝ) :=
+  ∫ z, t.tested f g z ∂sample ι f
+
+end Tree
+
+/-- Rooted activity coefficients with the root bonds multiplied by g. -/
+def gated {d : ℕ} (f g : Space d → ℝ) (n : ℕ) : ℝ :=
+  (∑' t : Tree (Fin n), t.testedMass f g) / n.factorial
+
+def halfSeries {d : ℕ} (f : Space d → ℝ) (i : Fin d) := gated f (gateHalf i)
+
+def stepSeries (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^n
+
+def edgePressure (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^(n+1) / (n+1:ℝ)
+
+/-- Coefficients of V' = L V. -/
+def LogRates (V L : ℕ → ℝ) : Prop :=
+  ∀ n : ℕ, (n+1:ℝ)*V (n+1) = convolution L V n
+
+/-- Coefficients of V = 1 + x A U. -/
+def Renews (V A U : ℕ → ℝ) : Prop := V 0 = 1 ∧ ∀ n, V (n+1) = convolution A U n
+
+
+/-- All pairs of distinct particles carry the physical Boltzmann factor. -/
+def boltzmann [Fintype ι] (f : Space d → ℝ) (x : ι → Space d) :=
+  ∏ e ∈ (⊤ : SimpleGraph ι).edgeFinset, (1 - f (x e.out.1 - x e.out.2))
+
+def inside [Fintype ι] (D : Set (Space d)) (x : ι → Space d) : ℝ :=
+  ∏ j, D.indicator (fun _ => (1:ℝ)) (x j)
+
+/-- The grand partition coefficients in a finite region. -/
+def gasCoeff (f : Space d → ℝ) (D : Set (Space d)) (n : ℕ) :=
+  (∫ x : Fin n → Space d, inside D x * boltzmann f x) / n.factorial
+
+def gasSum (f : Space d → ℝ) (D : Set (Space d)) (z : ℂ) :=
+  ∑' n, (gasCoeff f D n : ℂ) * z^n
+
+/-- Connected coefficient before dividing by the region volume. -/
+def clusterCoeff (f : Space d → ℝ) (D : Set (Space d)) : ℕ → ℝ
+  | 0 => 0
+  | n+1 => (∫ x : Option (Fin n) → Space d, inside D x *
+      connectedKernel (Fin n) f (fun j => x (some j) - x none)) / (n+1).factorial
+
+def clusterSum (f : Space d → ℝ) (D : Set (Space d)) (z : ℂ) :=
+  ∑' n, (clusterCoeff f D n : ℂ) * z^n
+
+/-- Cubes with side length N, based at the origin. -/
+def cube (d N : ℕ) : Set (Space d) := Set.Icc 0 (fun _ => (N:ℝ))
+
+
+/-- The real grand partition function at activity exp(t). -/
+def realPartition (f : Space d → ℝ) (D : Set (Space d)) (t : ℝ) :=
+  ∑' n, gasCoeff f D n * Real.exp t ^ n
+
+def logPartition (f : Space d → ℝ) (D : Set (Space d)) (t : ℝ) :=
+  Real.log (realPartition f D t)
+
+def boxPressure (f : Space d → ℝ) (N : ℕ) (t : ℝ) :=
+  logPartition f (cube d N) t / (N:ℝ)^d
+
+/-- Pressure as the infimum over cubes of positive integer side length. -/
+def physicalPressure (f : Space d → ℝ) (t : ℝ) :=
+  sInf {v | ∃ N : ℕ, 0 < N ∧ v = boxPressure f N t}
+
+/-- Exclusion of pairs at Euclidean distance less than one. -/
+def hardCore (x : Space 3) : ℝ := if (∑ j, (x j)^2) < 1 then 1 else 0
+
+/-- Number density at close packing of spheres of unit diameter. -/
+def closeDensity := Real.sqrt 2
+
+def supportsLine (p : ℝ → ℝ) (t ρ : ℝ) := ∀ s : ℝ, p t + (s-t)*ρ ≤ p s
+
+def entropyDual (p : ℝ → ℝ) (ρ : ℝ) := sInf {y | ∃ t : ℝ, y = p t - ρ*t}
+
+
+namespace Packing
+
+def basal : Space 3 := ![1,0,0]
+def second : Space 3 := ![1/2,Real.sqrt 3 / 2,0]
+def up : Space 3 := ![0,0,Real.sqrt (2/3)]
+
+abbrev Cell (k : ℕ) := Fin (k^2) × Fin (k^2) × Fin k
+def pin {k : ℕ} (j : Cell k) := j.1.val = 0 ∧ j.2.1.val = 0 ∧ j.2.2.val = 0
+abbrev Free (k : ℕ) := {i : Cell k // ¬pin i}
+
+/-- Cumulative horizontal shift for a word of layer signs. -/
+def point {k : ℕ} (w : Fin k → ℤ) (j : Cell k) : Space 3 :=
+  (j.1.val : ℝ) • basal + (j.2.1.val : ℝ) • second + (j.2.2.val : ℝ) • up +
+  ((∑ l : Fin k, if l < j.2.2 then (w l : ℝ) else 0)/3) • (basal + second)
+
+def vector {k : ℕ} (w : Fin k → ℤ) (i j : Cell k) (a b c : ℤ) :=
+  point w j - point w i + ((a:ℝ)*k^2) • basal + ((b:ℝ)*k^2) • second + ((c:ℝ)*k) • up
+
+def field {k : ℕ} (Y : Free k → Space 3) (j : Cell k) :=
+  if h : pin j then 0 else Y ⟨j,h⟩
+
+/-- Linearized contact constraints on the pinned torus. -/
+def poly {k : ℕ} (w : Fin k → ℤ) (u : ℝ) : Set (Free k → Space 3) :=
+  {Y | ∀ i j : Cell k, ∀ a b c : ℤ, let r := vector w i j a b c
+    (∑ l, (r l)^2) = 1 → 0 ≤ (if r 2 = 0 then u else 2-u) +
+      ∑ l, r l * (field Y j l - field Y i l)}
+
+def gain (k : ℕ) :=
+  Real.log (sSup {v : ℝ | ∃ w : Fin k → ℤ, (∀ i, |w i| = 1) ∧ 3 ∣ ∑ i, w i ∧
+    ∃ u ∈ Set.Icc (0:ℝ) 2, v = volume.real (poly w u)}) / (k:ℝ)^5
+
+def scale (t : ℝ) := ⌊t ^ (1/10:ℝ)⌋₊
+def slopeError (t : ℝ) := Real.log t / t ^ (1/20:ℝ)
+def excess (t : ℝ) := physicalPressure hardCore t / closeDensity - t + 3*Real.log t + 3
+
+end Packing
+
+end
 end MayerRatios
+-- END SHARED DEFINITIONS

@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.GraphGas
+public import MayerRatios.Defs
 public import MayerRatios.TreeBase
 
 @[expose] public section

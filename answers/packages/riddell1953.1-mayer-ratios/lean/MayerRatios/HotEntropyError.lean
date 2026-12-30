@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Contact
+public import MayerRatios.Defs
 public import MayerRatios.Positive
 
 @[expose] public section

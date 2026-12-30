@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Volume
+public import MayerRatios.Defs
 public import MayerRatios.TestBlock
 
 @[expose] public section

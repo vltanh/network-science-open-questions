@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Cavity
+public import MayerRatios.Defs
 
 @[expose] public section
 

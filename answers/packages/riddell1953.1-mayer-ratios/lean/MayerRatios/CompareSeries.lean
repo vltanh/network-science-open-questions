@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Cavity
+public import MayerRatios.Defs
 public import Mathlib.RingTheory.PowerSeries.Derivative
 
 @[expose] public section

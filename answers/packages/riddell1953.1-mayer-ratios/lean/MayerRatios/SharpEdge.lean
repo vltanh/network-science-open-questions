@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Cavity
+public import MayerRatios.Defs
 public import MayerRatios.Activity
 public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue

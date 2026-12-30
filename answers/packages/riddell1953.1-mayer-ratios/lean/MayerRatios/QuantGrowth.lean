@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Gas
+public import MayerRatios.Defs
 public import MayerRatios.Balanced
 
 /-! Finite enclosures for the growth rate from concatenation and balanced cuts. -/

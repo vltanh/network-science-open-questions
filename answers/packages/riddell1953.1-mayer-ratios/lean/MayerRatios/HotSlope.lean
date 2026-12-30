@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Contact
+public import MayerRatios.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 @[expose] public section

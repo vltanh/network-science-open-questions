@@ -1,18 +1,150 @@
 module
 
 public meta import Lean.Elab.Command
+import all MayerRatios.Abel
+import all MayerRatios.AbelIdentity
+import all MayerRatios.Activity
+import all MayerRatios.Anchor
 import all MayerRatios.Averages
+import all MayerRatios.Averaging
 import all MayerRatios.Balanced
+import all MayerRatios.Bfs
+import all MayerRatios.BfsDistance
+import all MayerRatios.BfsEdges
+import all MayerRatios.BfsPartition
+import all MayerRatios.BfsProducts
+import all MayerRatios.Block
+import all MayerRatios.BlockAssemble
+import all MayerRatios.BlockConnected
+import all MayerRatios.BlockFactors
+import all MayerRatios.BlockLabels
+import all MayerRatios.BlockProducts
+import all MayerRatios.Boundary
+import all MayerRatios.Branch
+import all MayerRatios.BranchAllocate
+import all MayerRatios.BranchBelow
+import all MayerRatios.BranchCodes
+import all MayerRatios.BranchCount
+import all MayerRatios.BranchCover
+import all MayerRatios.BranchLaw
+import all MayerRatios.BranchPrune
+import all MayerRatios.BranchShift
+import all MayerRatios.BranchWeight
+import all MayerRatios.Break
+import all MayerRatios.BreakCover
+import all MayerRatios.BreakFactor
+import all MayerRatios.BreakGlue
+import all MayerRatios.BreakLevel
+import all MayerRatios.BreakMass
+import all MayerRatios.BreakPlan
+import all MayerRatios.BreakSum
+import all MayerRatios.Bulk
+import all MayerRatios.Canon
+import all MayerRatios.CanonComponent
+import all MayerRatios.CanonGraph
+import all MayerRatios.CanonIntegral
+import all MayerRatios.Cayley
+import all MayerRatios.Compare
+import all MayerRatios.CompareSeries
+import all MayerRatios.Confined
+import all MayerRatios.Connected
+import all MayerRatios.Curvature
+import all MayerRatios.Cycle
+import all MayerRatios.Decay
+import all MayerRatios.DecayMass
+import all MayerRatios.DecayWindow
 import all MayerRatios.Defs
 import all MayerRatios.Edge
+import all MayerRatios.Equal
+import all MayerRatios.EqualKernel
+import all MayerRatios.EqualityTriangle
+import all MayerRatios.Finite
+import all MayerRatios.FiniteBulk
+import all MayerRatios.FiniteRates
+import all MayerRatios.FiniteRay
+import all MayerRatios.Graft
+import all MayerRatios.GraftBalanced
+import all MayerRatios.GraftCut
+import all MayerRatios.GraftJoin
+import all MayerRatios.GraftLabels
+import all MayerRatios.GraftPairs
+import all MayerRatios.GraftTree
+import all MayerRatios.GraftWeight
 import all MayerRatios.Growth
+import all MayerRatios.HotEntropy
+import all MayerRatios.HotEntropyError
+import all MayerRatios.HotLimit
+import all MayerRatios.HotSlope
+import all MayerRatios.Initial
+import all MayerRatios.InitialPair
+import all MayerRatios.InitialTriple
+import all MayerRatios.Insertion
+import all MayerRatios.Intensity
 import all MayerRatios.Layers
+import all MayerRatios.LeafSum
+import all MayerRatios.Leaves
 import all MayerRatios.Limit
+import all MayerRatios.LogConvex
+import all MayerRatios.Logarithm
+import all MayerRatios.Marked
 import all MayerRatios.Mass
 import all MayerRatios.Mixtures
+import all MayerRatios.Moments
+import all MayerRatios.Nbc
+import all MayerRatios.NbcBernoulli
+import all MayerRatios.NbcClique
+import all MayerRatios.NbcEdges
+import all MayerRatios.NbcRising
+import all MayerRatios.NbcToggle
+import all MayerRatios.NbcWeights
+import all MayerRatios.Neighborhood
+import all MayerRatios.Overlap
+import all MayerRatios.Physical
+import all MayerRatios.Positive
+import all MayerRatios.Profile
+import all MayerRatios.Quant
+import all MayerRatios.QuantGrowth
+import all MayerRatios.QuantRatio
+import all MayerRatios.QuantWindow
+import all MayerRatios.Range
+import all MayerRatios.Rare
+import all MayerRatios.RareCount
+import all MayerRatios.RareRate
+import all MayerRatios.RareTilt
+import all MayerRatios.Region
+import all MayerRatios.RegionPairs
+import all MayerRatios.Relabel
+import all MayerRatios.RenewInterval
+import all MayerRatios.Rigidity
+import all MayerRatios.RodEquality
+import all MayerRatios.RodRate
+import all MayerRatios.Rods
+import all MayerRatios.RootSymmetry
 import all MayerRatios.Secants
+import all MayerRatios.SharpEdge
 import all MayerRatios.Shift
+import all MayerRatios.Soften
+import all MayerRatios.SoftenCoefficient
+import all MayerRatios.SoftenLimit
+import all MayerRatios.SoftenWeight
+import all MayerRatios.Sphere
+import all MayerRatios.Strict
+import all MayerRatios.StrictLoss
+import all MayerRatios.StrictRod
+import all MayerRatios.StrictSums
+import all MayerRatios.Suscept
+import all MayerRatios.TestBlock
+import all MayerRatios.TestIdentity
+import all MayerRatios.TestKernel
+import all MayerRatios.TestLabels
+import all MayerRatios.TestRates
 import all MayerRatios.Thermodynamics
+import all MayerRatios.Tilings
+import all MayerRatios.Tonks
+import all MayerRatios.Transport
+import all MayerRatios.TransportBase
+import all MayerRatios.TreeBase
+import all MayerRatios.Upward
 import all MayerRatios.Virial
 import all MayerRatios.Solution
 
@@ -22,6 +154,63 @@ open Lean Elab Command
 elab "#audit_package" : command => do
   let env ← getEnv
   let targets : List Name := [
+    `MayerRatiosChallenge.bondFactor_mk,
+    `MayerRatiosChallenge.penrosePartition,
+    `MayerRatiosChallenge.penroseInterval,
+    `MayerRatiosChallenge.penroseIdentity,
+    `MayerRatiosChallenge.incrementsPreserve,
+    `MayerRatiosChallenge.prioritiesInjective,
+    `MayerRatiosChallenge.positionedIntegral,
+    `MayerRatiosChallenge.connectedIntegrable,
+    `MayerRatiosChallenge.connectedIntegral,
+    `MayerRatiosChallenge.graphMayer_eq_mayer,
+    `MayerRatiosChallenge.cayley,
+    `MayerRatiosChallenge.increasingBound,
+    `MayerRatiosChallenge.rodBound,
+    `MayerRatiosChallenge.radiusInterval,
+    `MayerRatiosChallenge.graphRatio,
+    `MayerRatiosChallenge.increasingEq_of_lowerClique,
+    `MayerRatiosChallenge.hardRods,
+    `MayerRatiosChallenge.gateRenewal,
+    `MayerRatiosChallenge.gateRates,
+    `MayerRatiosChallenge.universalODE,
+    `MayerRatiosChallenge.renewalIntervals,
+    `MayerRatiosChallenge.uniformEdge,
+    `MayerRatiosChallenge.edgeSum,
+    `MayerRatiosChallenge.radialProfile,
+    `MayerRatiosChallenge.pressureTail,
+    `MayerRatiosChallenge.localMass,
+    `MayerRatiosChallenge.densityDecay,
+    `MayerRatiosChallenge.volumeRecursion,
+    `MayerRatiosChallenge.volumeBound,
+    `MayerRatiosChallenge.volumeLimit,
+    `MayerRatiosChallenge.volumeExp,
+    `MayerRatiosChallenge.bulkPressure,
+    `MayerRatiosChallenge.logLoss,
+    `MayerRatiosChallenge.strictGrowth,
+    `MayerRatiosChallenge.soften,
+    `MayerRatiosChallenge.growthRange,
+    `MayerRatiosChallenge.strictRod,
+    `MayerRatiosChallenge.triangleRigidity,
+    `MayerRatiosChallenge.rodRecursion,
+    `MayerRatiosChallenge.rodPressure,
+    `MayerRatiosChallenge.rodEquality,
+    `MayerRatiosChallenge.domainUnion,
+    `MayerRatiosChallenge.thermodynamic,
+    `MayerRatiosChallenge.pressureSeries,
+    `MayerRatiosChallenge.sphereRepulsive,
+    `MayerRatiosChallenge.highPressure,
+    `MayerRatiosChallenge.densityRate,
+    `MayerRatiosChallenge.entropyRate,
+    `MayerRatiosChallenge.pairBranch,
+    `MayerRatiosChallenge.markedMass,
+    `MayerRatiosChallenge.markedEdge,
+    `MayerRatiosChallenge.initialGrowth,
+    `MayerRatiosChallenge.treeBounds,
+    `MayerRatiosChallenge.curvature,
+    `MayerRatiosChallenge.growthBounds,
+    `MayerRatiosChallenge.universalRatio,
+    `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.mixture_window,
     `MayerRatiosChallenge.mayer_ratio,
     `MayerRatiosChallenge.scale_bound,

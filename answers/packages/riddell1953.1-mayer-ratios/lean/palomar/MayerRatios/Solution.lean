@@ -1,6 +1,13 @@
 module
 
 public import MayerRatios.Averages
+public import MayerRatios.BranchLaw
+public import MayerRatios.Decay
+public import MayerRatios.HotEntropy
+public import MayerRatios.HotLimit
+public import MayerRatios.HotSlope
+public import MayerRatios.Range
+public import MayerRatios.RodEquality
 
 public section
 
@@ -10,6 +17,425 @@ namespace MayerRatiosChallenge
 
 open Filter Topology
 open scoped BigOperators Classical
+
+open Finset MeasureTheory
+
+variable {d : ℕ} {ι : Type}
+
+/-- The signed pair factor has the stated value under either orientation. -/
+theorem bondFactor_mk {f : Space d → ℝ} (he : ∀ y, f (-y) = f y)
+    (x : ι → Space d) (u v : Option ι) :
+    bondFactor f x (Sym2.mk u v) = -f (pinned x u - pinned x v) := by
+  exact MayerRatios.bondFactor_mk he x u v
+
+/-- Connected graphs partition into breadth-first intervals at distinct priorities. -/
+theorem penrosePartition [Fintype ι] {p : ι → ℝ} (hp : Function.Injective p)
+    (G : SimpleGraph (Option ι)) :
+    (G.Connected ↔ ∃! t : MayerRatios.Tree ι, t.inInterval p G) ∧
+    (∀ t : MayerRatios.Tree ι, t.inInterval p G →
+      G.Connected ∧ ∀ i, t.depth i = G.dist none (some i)) := by
+  exact MayerRatios.penrosePartition hp G
+
+/-- Summing signed graph weights inside a fixed interval. -/
+theorem penroseInterval [Fintype ι] {f : Space d → ℝ} (he : ∀ y, f (-y) = f y)
+    {p : ι → ℝ} (hp : Function.Injective p) (x : ι → Space d) (t : MayerRatios.Tree ι) :
+    (∑ G ∈ (connectedGraphs ι).filter (t.inInterval p), graphKernel f G x) =
+      (-1 : ℝ) ^ Fintype.card ι * t.positioned f (x,p) := by
+  exact MayerRatios.penroseInterval he hp x t
+
+/-- The fixed-position connected sum for any strict priority order. -/
+theorem penroseIdentity [Fintype ι] {f : Space d → ℝ} (he : ∀ y, f (-y) = f y)
+    {p : ι → ℝ} (hp : Function.Injective p) (x : ι → Space d) :
+    connectedKernel ι f x =
+      (-1 : ℝ) ^ Fintype.card ι * ∑' t : MayerRatios.Tree ι, t.positioned f (x,p) := by
+  exact MayerRatios.penroseIdentity he hp x
+
+/-- The triangular change of variables has unit Jacobian. -/
+theorem incrementsPreserve [Fintype ι] (t : MayerRatios.Tree ι) (d : ℕ) :
+    MeasurePreserving (t.increments (d := d)) volume volume := by
+  exact MayerRatios.incrementsPreserve t d
+
+/-- Distinct priorities have full measure. -/
+theorem prioritiesInjective (ι : Type) [Fintype ι] :
+    ∀ᵐ p ∂priorities ι, Function.Injective p := by
+  exact MayerRatios.prioritiesInjective ι
+
+/-- Normalization of the weighted displacement measure and priority average. -/
+theorem positionedIntegral [Fintype ι] {f : Space d → ℝ} (hf : Repulsive f) (t : MayerRatios.Tree ι) :
+    Integrable (t.positioned f) (volume.prod (priorities ι)) ∧
+    (∫ z, t.positioned f z ∂volume.prod (priorities ι)) =
+      mass f ^ Fintype.card ι * t.integralWeight f := by
+  exact MayerRatios.positionedIntegral hf t
+
+/-- Each connected graph and their finite signed sum have finite absolute integral. -/
+theorem connectedIntegrable (ι : Type) [Fintype ι] {f : Space d → ℝ} (hf : Repulsive f) :
+    (∀ G ∈ connectedGraphs ι, Integrable (graphKernel f G) volume) ∧
+      Integrable (connectedKernel ι f) volume := by
+  exact MayerRatios.connectedIntegrable ι hf
+
+/-- The pinned integral of the connected graph kernel equals the signed tree sum. -/
+theorem connectedIntegral (ι : Type) [Fintype ι] {f : Space d → ℝ} (hf : Repulsive f) :
+    (∫ x, connectedKernel ι f x ∂volume) =
+      (-mass f) ^ Fintype.card ι * ∑' t : MayerRatios.Tree ι, t.integralWeight f := by
+  exact MayerRatios.connectedIntegral ι hf
+
+/-- The signed connected graph definition equals the rooted tree definition at every order. -/
+theorem graphMayer_eq_mayer {f : Space d → ℝ} (hf : Repulsive f) :
+    graphMayer f = mayer f := by
+  exact MayerRatios.graphMayer_eq_mayer hf
+
+/-- Number of trees with prescribed root and n further labels, including the empty tree. -/
+theorem cayley (ι : Type) [Fintype ι] :
+    (∑' _t : MayerRatios.Tree ι, (1:ℝ)) * (Fintype.card ι+1:ℝ) =
+      (Fintype.card ι+1:ℝ)^Fintype.card ι := by
+  exact MayerRatios.cayley ι
+
+/-- Every increasing tree contributes its entire edge product. -/
+theorem increasingBound {ι : Type} [Fintype ι] {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    (i : Fin d) (x : ι → Space d) (hx : Function.Injective fun v => pinned x v i) :
+    (∑' t : MayerRatios.Tree ι, ∏ j, if 0 < t.increments x j i then f (t.increments x j) else 0) ≤
+      (-1:ℝ)^Fintype.card ι * connectedKernel ι f x := by
+  exact MayerRatios.increasingBound hf i x hx
+
+/-- Hard rods give a simultaneous lower bound on the normalized coefficients. -/
+theorem rodBound {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
+    (n+1:ℝ)^n / (2^n * n.factorial) ≤ rooted f n := by
+  exact MayerRatios.rodBound hd hf n
+
+/-- Dimension-free bounds on the growth rate and activity radius. -/
+theorem radiusInterval {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    Real.exp 1 / 2 ≤ growth f ∧ growth f ≤ Real.exp 1 ∧
+    (Real.exp 1)⁻¹ ≤ mass f * radius f ∧ mass f * radius f ≤ 2 / Real.exp 1 := by
+  exact MayerRatios.radiusInterval hd hf
+
+/-- Version of the uniform ratio theorem for the signed connected graph integral. -/
+theorem graphRatio :
+    ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ, N ≤ n →
+      |-(radius f) * (graphMayer f (n+2) / graphMayer f (n+1)) - 1| ≤
+        K * Real.log (n+2:ℝ) / Real.sqrt (n+1:ℝ) := by
+  exact MayerRatios.graphRatio
+
+/-- Lower-neighbour cliques force equality when the root is the least vertex. -/
+theorem increasingEq_of_lowerClique {ι : Type} [Fintype ι] {d : ℕ} {f : Space d → ℝ}
+    (hf : Repulsive f) (i : Fin d) (x : ι → Space d)
+    (hx : Function.Injective fun v => pinned x v i) (hroot : ∀ j, 0 < x j i)
+    (hclique : ∀ u v w : Option ι, u ≠ v → pinned x u i < pinned x w i →
+      pinned x v i < pinned x w i → 0 < f (pinned x u - pinned x w) →
+      0 < f (pinned x v - pinned x w) → f (pinned x u - pinned x v) = 1) :
+    (∑' t : MayerRatios.Tree ι, ∏ j, if 0 < t.increments x j i then f (t.increments x j) else 0) =
+      (-1:ℝ)^Fintype.card ι * connectedKernel ι f x := by
+  exact MayerRatios.increasingEq_of_lowerClique hf i x hx hroot hclique
+
+/-- The exact one-dimensional exclusion coefficient and growth rate. -/
+theorem hardRods {a : ℝ} (ha : 0 < a) :
+    let f := fun x : Space 1 => if |x 0| < a then (1:ℝ) else 0
+    Repulsive f ∧ mass f = 2*a ∧
+      (∀ n : ℕ, rooted f n = (n+1:ℝ)^n / (2^n * n.factorial)) ∧
+      growth f = Real.exp 1 / 2 := by
+  exact MayerRatios.hardRods ha
+
+/-- Cutting after the first splittable level gives a renewal with nonnegative coefficients. -/
+theorem gateRenewal {d : ℕ} {f g : Space d → ℝ} (hf : Repulsive f) (hg : Gate g) :
+    ∃ A : ℕ → ℝ, (∀ n, 0 ≤ A n) ∧ A 0 = (∫ x, f x * g x) / mass f ∧
+      Renews (gated f g) A (rooted f) := by
+  exact MayerRatios.gateRenewal hf hg
+
+/-- Deleting the test particle compares the logarithmic derivatives for the two gates. -/
+theorem gateRates {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) (i : Fin d) :
+    ∃ L M : ℕ → ℝ, LogRates (rooted f) L ∧ LogRates (halfSeries f i) M ∧
+      (∀ n, 0 ≤ M n) ∧ ∀ n, M n + rooted f n / 2 ≤ L n := by
+  exact MayerRatios.gateRates hf i
+
+/-- Coefficient form of U' ≥ U² + x U³/4. -/
+theorem universalODE {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
+    let u := rooted f
+    convolution u u n + forward (convolution (convolution u u) u) n / 4 ≤
+      (n+1:ℝ)*u (n+1) := by
+  exact MayerRatios.universalODE hd hf n
+
+/-- The renewal yields a comparison of every interval with the interval at the origin. -/
+theorem renewalIntervals {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (k m : ℕ) :
+    let v := fun n => rooted f n / growth f ^ n
+    ∑ j ∈ Finset.range m, v (k+j) ≤ ∑ j ∈ Finset.range m, v j := by
+  exact MayerRatios.renewalIntervals hd hf k m
+
+/-- Uniform control of the density series at the negative edge. -/
+theorem uniformEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (x : ℝ) (hx : 0 ≤ x) (hr : x < (growth f)⁻¹) :
+    let r := (growth f)⁻¹
+    let U := stepSeries (rooted f)
+    Summable (fun n => rooted f n * x^n) ∧
+    (∃ a : ℝ, HasDerivAt U a x ∧ (U x)^2 + x*(U x)^3/4 ≤ a) ∧
+      (r-x)*(5*r-3*x)*(U x)^2 ≤ 4 := by
+  exact MayerRatios.uniformEdge hd hf x hx hr
+
+/-- Absolute convergence of the pressure at its critical modulus, with a universal bound. -/
+theorem edgeSum {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let r := (growth f)⁻¹
+    Summable (fun n => rooted f n * r^(n+1) / (n+1:ℝ)) ∧
+      edgePressure (rooted f) r ≤ 2 := by
+  exact MayerRatios.edgeSum hd hf
+
+/-- The scaled radial profile is dominated by the hard-rod profile. -/
+theorem radialProfile {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (x : ℝ) (hx : 0 ≤ x) (hr : x < (growth f)⁻¹) :
+    let z := x * stepSeries (rooted f) x
+    let w := z / (2+z)
+    edgePressure (rooted f) x ≤ 2*w ∧ w * Real.exp (1-w) ≤ x * growth f := by
+  exact MayerRatios.radialProfile hd hf x hx hr
+
+/-- Absolute mass in the tail at the radius of convergence. -/
+theorem pressureTail {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (N : ℕ) (hN : 1 ≤ N) :
+    let r := (growth f)⁻¹
+    edgePressure (rooted f) r -
+      (∑ n ∈ Finset.range N, rooted f n * r^(n+1) / (n+1:ℝ)) ≤
+      6 / Real.sqrt N := by
+  exact MayerRatios.pressureTail hd hf N hN
+
+/-- An interval of density coefficients has at most square-root mass. -/
+theorem localMass {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (k m : ℕ) :
+    ∑ j ∈ Finset.range m, rooted f (k+j) / growth f ^ (k+j) ≤
+      20 * Real.sqrt m := by
+  exact MayerRatios.localMass hd hf k m
+
+/-- Pointwise decay at the radius, uniformly in the model. -/
+theorem densityDecay :
+    ∃ K : ℝ, 0 < K ∧ ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ,
+      rooted f n / growth f ^ n * Real.sqrt (Real.sqrt (n+1:ℝ)) ≤ K := by
+  exact MayerRatios.densityDecay
+
+/-- Group configurations by the component of a distinguished particle. -/
+theorem volumeRecursion {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    {D : Set (Space d)} (hD : MeasurableSet D) (hV : volume D ≠ ⊤) :
+    gasCoeff f D 0 = 1 ∧
+    (∀ n : ℕ, 0 ≤ gasCoeff f D n ∧
+      gasCoeff f D n ≤ (volume.real D)^n / n.factorial) ∧
+    LogRates (gasCoeff f D) (fun j => (j+1:ℝ)*clusterCoeff f D (j+1)) := by
+  exact MayerRatios.volumeRecursion hf hD hV
+
+/-- Finite-volume connected coefficients are dominated by the infinite-volume ones. -/
+theorem volumeBound {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    {D : Set (Space d)} (hD : MeasurableSet D) (hV : volume D ≠ ⊤) (n : ℕ) :
+    |clusterCoeff f D n| ≤ volume.real D * |mayer f n| := by
+  exact MayerRatios.volumeBound hf hD hV n
+
+/-- Coefficientwise pressure in growing boxes. -/
+theorem volumeLimit {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
+    Tendsto (fun N => clusterCoeff f (cube d N) n / (N:ℝ)^d) atTop
+      (𝓝 (graphMayer f n)) := by
+  exact MayerRatios.volumeLimit hf n
+
+/-- Finite regions have a zero-free closed disk, including the critical circle. -/
+theorem volumeExp {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {D : Set (Space d)} (hD : MeasurableSet D) (hV : volume D ≠ ⊤)
+    (z : ℂ) (hz : ‖z‖ ≤ radius f) :
+    Summable (fun n => (gasCoeff f D n : ℂ) * z^n) ∧
+    Summable (fun n => (clusterCoeff f D n : ℂ) * z^n) ∧
+    gasSum f D z = Complex.exp (clusterSum f D z) ∧ gasSum f D z ≠ 0 ∧
+    Real.exp (-(2*volume.real D / mass f)) ≤ ‖gasSum f D z‖ := by
+  exact MayerRatios.volumeExp hd hf hD hV z hz
+
+/-- Thermodynamic limit of the branch of the logarithm with value zero at the origin. -/
+theorem bulkPressure {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let P := fun z : ℂ => ∑' n, (mayer f n : ℂ) * z^n
+    (∀ z : ℂ, ‖z‖ ≤ radius f → Summable (fun n => (mayer f n : ℂ) * z^n)) ∧
+    TendstoUniformlyOn (fun N z => clusterSum f (cube d N) z / (N:ℂ)^d)
+      P atTop {z : ℂ | ‖z‖ ≤ radius f} := by
+  exact MayerRatios.bulkPressure hd hf
+
+/-- The loss in the logarithmic coefficients is strict at order three. -/
+theorem logLoss {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) :
+    ∃ L : ℕ → ℝ, LogRates (rooted f) L ∧
+    (∀ n, 0 ≤ L n ∧ L n ≤ (n+1:ℝ)*rooted f n) ∧ L 2 < 3*rooted f 2 := by
+  exact MayerRatios.logLoss hf
+
+/-- Quantitative strictness of the tree upper bound, including triangle-free supports. -/
+theorem strictGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let u := rooted f
+    let h := (3/2-u 2) / Real.exp 1^2 + (2*u 2-u 3-1/3) / Real.exp 1^3
+    0 < h ∧ growth f ≤ Real.exp (1-h) ∧ growth f < Real.exp 1 := by
+  exact MayerRatios.strictGrowth hd hf
+
+/-- Growth changes continuously when the interaction is softened. -/
+theorem soften {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let F := fun t : ℝ => growth (fun x => t * f x)
+    ContinuousOn F (Set.Ioc 0 1) ∧ Tendsto F (𝓝[>] 0) (𝓝 (Real.exp 1)) := by
+  exact MayerRatios.soften hd hf
+
+/-- The exact range is realized in dimension one. -/
+theorem growthRange :
+    {a : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ a = growth f} =
+      Set.Ico (Real.exp 1 / 2) (Real.exp 1) := by
+  exact MayerRatios.growthRange
+
+/-- A strict gap in the triangle comparison forces strict radial bounds. -/
+theorem strictRod {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (hu : 9/8 < rooted f 2) :
+    Real.exp 1 / 2 < growth f ∧ edgePressure (rooted f) (growth f)⁻¹ < 2 := by
+  exact MayerRatios.strictRod hd hf hu
+
+/-- Equality in the triangle bound forces an interval, up to null sets. -/
+theorem triangleRigidity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (hu : rooted f 2 = 9/8) :
+    d = 1 ∧ ∀ i : Fin d, ∀ᵐ x ∂volume,
+      f x = if |x i| < mass f / 2 then (1:ℝ) else 0 := by
+  exact MayerRatios.triangleRigidity hd hf hu
+
+/-- The rod equation in coefficients. -/
+theorem rodRecursion {a : ℝ} (ha : 0 < a) (n : ℕ) :
+    let u := rooted (fun x : Space 1 => if |x 0| < a then (1:ℝ) else 0)
+    let q := fun j : ℕ => u j / (j+1:ℝ)
+    u n = q n + forward (convolution q u) n / 2 := by
+  exact MayerRatios.rodRecursion ha n
+
+/-- The equation of state for rods at negative activity, including its endpoint. -/
+theorem rodPressure {a : ℝ} (ha : 0 < a) :
+    let u := rooted (fun x : Space 1 => if |x 0| < a then (1:ℝ) else 0)
+    let q := edgePressure u
+    (∀ x : ℝ, 0 ≤ x → x < 2 / Real.exp 1 →
+      q x = x * Real.exp (q x / 2) ∧ x * stepSeries u x * (1-q x/2) = q x) ∧
+    q (2 / Real.exp 1) = 2 := by
+  exact MayerRatios.rodPressure ha
+
+/-- Equivalent equality cases in the coefficient, growth and critical pressure bounds. -/
+theorem rodEquality {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let eq := d = 1 ∧ ∀ i : Fin d, ∀ᵐ x ∂volume,
+      f x = if |x i| < mass f / 2 then (1:ℝ) else 0
+    (rooted f 2 = 9/8 ↔ eq) ∧
+    (growth f = Real.exp 1 / 2 ↔ eq) ∧
+    (edgePressure (rooted f) (growth f)⁻¹ = 2 ↔ eq) := by
+  exact MayerRatios.rodEquality hd hf
+
+/-- The grand partition function on a union is at most the product. -/
+theorem domainUnion {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    {D E : Set (Space d)} (hD : MeasurableSet D) (hE : MeasurableSet E)
+    (hV : volume D ≠ ⊤) (hW : volume E ≠ ⊤) (t : ℝ) :
+    realPartition f (D ∪ E) t ≤ realPartition f D t * realPartition f E t := by
+  exact MayerRatios.domainUnion hf hD hE hV hW t
+
+/-- Positive activity, with no assumption of analyticity at high activity. -/
+theorem thermodynamic {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    (∀ t, Tendsto (fun N => boxPressure f N t) atTop (𝓝 (physicalPressure f t))) ∧
+    (∀ t, 0 ≤ physicalPressure f t ∧ physicalPressure f t ≤ Real.exp t) ∧
+    ConvexOn ℝ Set.univ (physicalPressure f) := by
+  exact MayerRatios.thermodynamic hd hf
+
+/-- The positive-activity pressure coincides with the signed Mayer series through its radius. -/
+theorem pressureSeries {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (t : ℝ) (ht : Real.exp t ≤ radius f) :
+    HasSum (fun n => graphMayer f n * Real.exp t ^ n) (physicalPressure f t) := by
+  exact MayerRatios.pressureSeries hd hf t ht
+
+/-- The hard-sphere interaction satisfies the assumptions. -/
+theorem sphereRepulsive : Repulsive hardCore := by
+  exact MayerRatios.sphereRepulsive
+
+open Packing
+
+/-- The thermodynamic conclusion from the packing and contact volume inequalities. -/
+theorem highPressure {C : ℝ} (hC : 0 < C) {K : ℕ}
+    (packing : ∀ k ≥ K, ∀ t : ℝ, (k:ℝ)^10 ≤ t →
+      gain k - C*Real.log k/k ≤ excess t)
+    (covering : ∀ᶠ t in atTop, excess t ≤ gain (scale t) +
+      C * (Real.log t)^2 / scale t)
+    (comparison : ∀ k ≥ K, ∀ δ : ℝ, 0 < δ → ∀ᶠ j in atTop,
+      gain j ≤ gain k + C*Real.log k/k + δ) :
+    ∃ γ : ℝ, Tendsto gain atTop (𝓝 γ) ∧ Tendsto excess atTop (𝓝 γ) ∧
+      (∀ᶠ k in atTop, |gain k - γ| ≤ C*Real.log k/k) ∧
+      ∃ A : ℝ, 0 < A ∧ ∀ᶠ t in atTop, |excess t - γ| ≤ A * slopeError t ^ 2 := by
+  exact MayerRatios.highPressure hC packing covering comparison
+
+/-- A uniform estimate over all supporting slopes, including corners. -/
+theorem densityRate {A γ : ℝ} (hA : 0 < A)
+    (hp : ∀ᶠ t in atTop, |excess t - γ| ≤ A * slopeError t ^ 2) :
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ t in atTop, ∀ ρ, supportsLine (physicalPressure hardCore) t ρ →
+      |t * (1 - ρ / closeDensity) - 3| ≤ B * slopeError t := by
+  exact MayerRatios.densityRate hA hp
+
+/-- The dual entropy with the same error order as the pressure. -/
+theorem entropyRate {A γ : ℝ} (hA : 0 < A)
+    (hp : ∀ᶠ t in atTop, |excess t - γ| ≤ A * slopeError t ^ 2) :
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ x in 𝓝[<] (1:ℝ),
+      BddBelow {y | ∃ t : ℝ, y = physicalPressure hardCore t - (x*closeDensity)*t} ∧
+      |entropyDual (physicalPressure hardCore) (x*closeDensity) / closeDensity -
+        (3 * Real.log (1-x) + γ - 3*Real.log 3)| ≤ B * slopeError (3/(1-x)) ^ 2 := by
+  exact MayerRatios.entropyRate hA hp
+
+/-- Keeping the exclusion between the first children at an ordered pair's branch point. -/
+theorem pairBranch {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
+    let c := fun j : ℕ => (j+1:ℝ) * rooted f j
+    let α := 2 * (rooted f 2 - 1)
+    (n+1:ℝ) * c (n+1) ≤ 2 * convolution c c n +
+      α * forward (convolution (convolution c c) c) n := by
+  exact MayerRatios.pairBranch hd hf n
+
+/-- A lower bound on the cumulative susceptibility at the critical radius. -/
+theorem markedMass {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (N : ℕ) (H : ℝ) (hH : 0 ≤ H) :
+    let r := (growth f)⁻¹
+    let α := 2 * (rooted f 2 - 1)
+    H - (2*r*H^2 + α*r^2*H^3)/(N+1:ℝ) ≤
+      ∑ j ∈ Finset.range (N+1), (j+1:ℝ) * rooted f j * r^j := by
+  exact MayerRatios.markedMass hd hf N H hH
+
+/-- Divergence and the lower radial exponent of the susceptibility. -/
+theorem markedEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let r := (growth f)⁻¹
+    let α := 2 * (rooted f 2 - 1)
+    let χ := stepSeries (fun j : ℕ => (j+1:ℝ) * rooted f j)
+    Tendsto χ (𝓝[<] r) atTop ∧
+      ∀ δ : ℝ, 0 < δ → ∀ᶠ x in 𝓝[<] r, 1 ≤ (r-x)*χ x^2*(2*α*r+δ) := by
+  exact MayerRatios.markedEdge hd hf
+
+/-- The first nontrivial coefficient has an absolute gap from one. -/
+theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    rooted f 0 = 1 ∧ rooted f 1 = 1 ∧ 9/8 ≤ rooted f 2 := by
+  exact MayerRatios.initialGrowth hd hf
+
+/-- Concatenation and a balanced cut for the rooted continuum integral. -/
+theorem treeBounds {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) :
+    (∀ i j, rooted f i * rooted f j ≤ rooted f (i+j)) ∧
+    (∀ n : ℕ, 2 ≤ n →
+      rooted f n ≤ ∑ i ∈ splitSizes n, ((n:ℝ)-i+1) * rooted f i * rooted f (n-i)) := by
+  exact MayerRatios.treeBounds hf
+
+/-- The downward curvature of log coefficients is uniformly bounded at scale 1/n. -/
+theorem curvature :
+    ∃ A : ℝ, 0 < A ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ, N ≤ n →
+      (rooted f (n+1))^2 ≤ Real.exp (A / (n+1:ℝ)) * rooted f n * rooted f (n+2) := by
+  exact MayerRatios.curvature
+
+/-- Finite enclosures of the exponential growth constant. -/
+theorem growthBounds {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    Real.sqrt (9/8) ≤ growth f ∧ growth f ≤ Real.exp 1 ∧
+    (∀ n : ℕ, 1 ≤ rooted f n ∧ rooted f n ≤ growth f ^ n) ∧
+    (∀ K : ℕ, 0 < K → ∃ j : ℕ, K < 3*j ∧ j ≤ K ∧
+      Real.log (growth f) ≤ Real.log (rooted f j) / j + allowance K) ∧
+    ∀ n : ℕ, 1 ≤ n → n * Real.log (growth f) - Real.log (rooted f n) ≤
+      (1 + Real.log n / Real.log (3/2)) * (6 * Real.log (n+1:ℝ) + 5) := by
+  exact MayerRatios.growthBounds hd hf
+
+/-- Uniform ratio theorem across all dimensions and all repulsive Mayer functions. -/
+theorem universalRatio :
+    ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ, N ≤ n →
+      |-(radius f) * (mayer f (n+2) / mayer f (n+1)) - 1| ≤
+        K * Real.log (n+2:ℝ) / Real.sqrt (n+1:ℝ) := by
+  exact MayerRatios.universalRatio
+
+/-- The activity radius and the limit of the consecutive coefficient ratio. -/
+theorem activityLaw {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    0 < radius f ∧
+    Tendsto (fun n => mayer f (n+2) / mayer f (n+1)) atTop (𝓝 (-(radius f)⁻¹)) ∧
+    (∀ z : ℂ, ‖z‖ < radius f → Summable (fun n => (mayer f n : ℂ) * z^n)) ∧
+    (∀ z : ℂ, radius f < ‖z‖ → ¬Summable (fun n => (mayer f n : ℂ) * z^n)) := by
+  exact MayerRatios.activityLaw hd hf
 
 theorem mixture_window {t c ε : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ} {n J : ℕ}
     (ht : 0 < t) (ht' : t ≤ 1) (he : 0 < ε) (he' : ε ≤ 1) (hc : 0 < c)

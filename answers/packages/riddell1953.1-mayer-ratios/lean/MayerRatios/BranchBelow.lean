@@ -65,11 +65,11 @@ lemma lower_branch (h : Cut t v U) (hi : i ∈ U) (hx : Below t (some i) x) :
   induction hx with
   | first hp =>
     refine ⟨h.child _ hi _ hp,.first ?_⟩
-    simp [Cut.branch,hp,inside,hi]
+    simp [Cut.branch,hp,Graft.inside,hi]
   | next _ hp ih =>
     obtain ⟨ha,hh⟩ := ih
     refine ⟨h.child _ ha _ hp,.next hh ?_⟩
-    simp [Cut.branch,hp,inside,ha]
+    simp [Cut.branch,hp,Graft.inside,ha]
 
 lemma branch_limb (h : Cut t v U) {i x : Branch U} (hx : x.val ∈ limb t i.val) :
     x ∈ limb h.branch i := by

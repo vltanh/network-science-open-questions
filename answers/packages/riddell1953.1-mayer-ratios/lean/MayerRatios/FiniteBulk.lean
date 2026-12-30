@@ -1,7 +1,7 @@
 module
 
 public import MayerRatios.Boundary
-public import MayerRatios.Volume
+public import MayerRatios.Defs
 
 @[expose] public section
 

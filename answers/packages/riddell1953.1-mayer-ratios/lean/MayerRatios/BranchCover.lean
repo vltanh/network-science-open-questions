@@ -46,7 +46,7 @@ lemma one_arm (hi : t.parent i = v) (hx : x ∈ limb t i) :
   let r : Branch U := ⟨i,mem_insert_self _ _⟩
   let a : Branch U := ⟨x,hx⟩
   have hr : h.branch.parent r = none := by
-    change inside U (t.parent i) = none
+    change Graft.inside U (t.parent i) = none
     rw [hi,h.inside_root]
   have hall (k : Branch U) : k ∈ limb h.branch r := branch_limb h k.property
   obtain ⟨p,hp,hm⟩ := single_cover hr hall a
@@ -66,10 +66,10 @@ lemma two_arms (hi : t.parent i = v) (hj : t.parent j = v) (hne : i ≠ j)
   let a : Branch U := ⟨x,mem_union_left _ hx⟩
   let b : Branch U := ⟨y,mem_union_right _ hy⟩
   have hr : h.branch.parent r = none := by
-    change inside U (t.parent i) = none
+    change Graft.inside U (t.parent i) = none
     rw [hi,h.inside_root]
   have hs : h.branch.parent s = none := by
-    change inside U (t.parent j) = none
+    change Graft.inside U (t.parent j) = none
     rw [hj,h.inside_root]
   have hr' : r ≠ s := fun e => hne (congrArg Subtype.val e)
   have ha : a ∈ limb h.branch r := branch_limb h hx

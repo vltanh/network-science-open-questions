@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Gas
+public import MayerRatios.Defs
 public import Mathlib.MeasureTheory.Integral.Prod
 
 @[expose] public section

@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.GraphGas
+public import MayerRatios.Defs
 public import MayerRatios.TreeBase
 public import Mathlib.LinearAlgebra.Eigenspace.Zero
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar

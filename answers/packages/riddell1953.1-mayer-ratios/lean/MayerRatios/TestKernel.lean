@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Cavity
+public import MayerRatios.Defs
 public import MayerRatios.Bfs
 public import MayerRatios.GraftTree
 

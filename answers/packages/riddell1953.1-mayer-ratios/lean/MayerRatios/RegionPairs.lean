@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.Pressure
+public import MayerRatios.Defs
 public import MayerRatios.Canon
 
 @[expose] public section

@@ -1,7 +1,7 @@
 module
 
 public import MayerRatios.Logarithm
-public import MayerRatios.Pressure
+public import MayerRatios.Defs
 
 @[expose] public section
 
