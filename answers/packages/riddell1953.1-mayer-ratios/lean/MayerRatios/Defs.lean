@@ -416,6 +416,16 @@ def moment {d : ℕ} (f : Space d → ℝ) (n : ℕ) :=
 def hankel (u : ℕ → ℝ) (n : ℕ) (c : Fin n → ℝ) : ℝ :=
   ∑ i, ∑ j, c i * c j * u (i.val + j.val)
 
+/-- Hard core of length one, with weight p up to the outer edge of the barrier. -/
+def barrier (h p : ℝ) (x : Space 1) : ℝ :=
+  if |x 0| < 1 then 1 else if |x 0| < 1+h then 1-p else 0
+
+/-- The number of zeros on a set is bounded below using entire divisibility. -/
+def zerosAtLeast (Z : ℂ → ℂ) (K : Set ℂ) (u : ℝ) : Prop :=
+  ∃ k : ℕ, u ≤ k ∧ ∃ ζ : Fin k → ℂ, (∀ i, ζ i ∈ K) ∧
+    ∃ G : ℂ → ℂ, Differentiable ℂ G ∧ ∀ z, Z z = G z * ∏ i, (z - ζ i)
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS

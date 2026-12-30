@@ -416,6 +416,16 @@ def moment {d : ℕ} (f : Space d → ℝ) (n : ℕ) :=
 def hankel (u : ℕ → ℝ) (n : ℕ) (c : Fin n → ℝ) : ℝ :=
   ∑ i, ∑ j, c i * c j * u (i.val + j.val)
 
+/-- Hard core of length one, with weight p up to the outer edge of the barrier. -/
+def barrier (h p : ℝ) (x : Space 1) : ℝ :=
+  if |x 0| < 1 then 1 else if |x 0| < 1+h then 1-p else 0
+
+/-- The number of zeros on a set is bounded below using entire divisibility. -/
+def zerosAtLeast (Z : ℂ → ℂ) (K : Set ℂ) (u : ℝ) : Prop :=
+  ∃ k : ℕ, u ≤ k ∧ ∃ ζ : Fin k → ℂ, (∀ i, ζ i ∈ K) ∧
+    ∃ G : ℂ → ℂ, Differentiable ℂ G ∧ ∀ z, Z z = G z * ∏ i, (z - ζ i)
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
@@ -1125,6 +1135,20 @@ theorem smoothShifted :
       (∀ x, 0 ≤ V x) ∧ (∀ x, V (-x) = V x) ∧
       let f := fun x => 1 - Real.exp (-V x)
       Repulsive f ∧ ∃ c : Fin 21 → ℝ, hankel (fun n => moment f (n+1)) 21 c < 0 := by sorry
+
+
+/-- Positive linear density of partition zeros in any prescribed narrow sector. -/
+theorem highBarrier {h ε : ℝ} (hh : 0 < h) (hw : h ≤ 1) (he : 0 < ε) :
+    ∀ᶠ p : ℝ in 𝓝[>] (0:ℝ), Repulsive (barrier h p) ∧
+    ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, 0 < z.im ∧ z.im < ε * z.re) ∧
+      ∃ c : ℝ, 0 < c ∧ ∀ᶠ L : ℝ in atTop,
+        zerosAtLeast (gasSum (barrier h p) (Set.Icc 0 (fun _ => L))) K (c*L) := by sorry
+
+/-- Low square barriers have no limiting zeros in the slit plane. -/
+theorem lowBarrier {h : ℝ} (hh : 0 < h) (hw : h ≤ 1) :
+    ∀ᶠ p : ℝ in 𝓝[≤] (1:ℝ), Repulsive (barrier h p) ∧
+      ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, z.im ≠ 0 ∨ -radius (barrier h p) < z.re) →
+        ∀ᶠ L : ℝ in atTop, ∀ z ∈ K, gasSum (barrier h p) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by sorry
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
