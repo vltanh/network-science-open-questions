@@ -426,6 +426,17 @@ def zerosAtLeast (Z : ℂ → ℂ) (K : Set ℂ) (u : ℝ) : Prop :=
     ∃ G : ℂ → ℂ, Differentiable ℂ G ∧ ∀ z, Z z = G z * ∏ i, (z - ζ i)
 
 
+/-- The complement of the radial distribution function at a pair displacement. -/
+def thresholdGas (τ : Measure ℝ) (x : Space 1) := 1 - τ.real (Set.Iic |x 0|)
+
+/-- A positive core radius a, with threshold distances at most twice the core. -/
+structure Thresholds (a : ℝ) (τ : Measure ℝ) : Prop where
+  pos : 0 < a
+  law : IsProbabilityMeasure τ
+  bounds : ∀ᵐ t ∂τ, t ∈ Set.Icc a (2*a)
+  support : ∀ b : ℝ, a < b → 0 < τ (Set.Iio b)
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
@@ -1149,6 +1160,30 @@ theorem lowBarrier {h : ℝ} (hh : 0 < h) (hw : h ≤ 1) :
     ∀ᶠ p : ℝ in 𝓝[≤] (1:ℝ), Repulsive (barrier h p) ∧
       ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, z.im ≠ 0 ∨ -radius (barrier h p) < z.re) →
         ∀ᶠ L : ℝ in atTop, ∀ z ∈ K, gasSum (barrier h p) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by sorry
+
+
+
+/-- The moment integral on a strictly decreasing curve for monotone gap weights. -/
+theorem monotoneMoments {a : ℝ} {τ : Measure ℝ} (ht : Thresholds a τ) :
+    Repulsive (thresholdGas τ) ∧
+    ∃ D : ℝ → ℝ, ContinuousOn D (Set.Icc 0 (Real.pi / a)) ∧
+      StrictAntiOn D (Set.Icc 0 (Real.pi / a)) ∧
+      D 0 = (radius (thresholdGas τ))⁻¹ ∧ D (Real.pi / a) = 0 ∧
+      ∀ n : ℕ, moment (thresholdGas τ) n =
+        (∫ y in Set.Icc 0 (Real.pi / a), D y ^ (n+1)) / Real.pi := by sorry
+
+/-- All the Hankel tests are strictly positive for nonzero polynomials. -/
+theorem monotoneHankel {a : ℝ} {τ : Measure ℝ} (ht : Thresholds a τ)
+    (m : ℕ) (c : Fin m → ℝ) (hc : c ≠ 0) :
+    0 < hankel (moment (thresholdGas τ)) m c := by sorry
+
+/-- Analytic continuation of the pressure to the plane cut at the negative activity edge. -/
+theorem monotonePressure {a : ℝ} {τ : Measure ℝ} (ht : Thresholds a τ) :
+    ∃ P : ℂ → ℂ,
+      AnalyticOnNhd ℂ P {z | z.im ≠ 0 ∨ -radius (thresholdGas τ) < z.re} ∧
+      (∀ t : ℝ, P (Real.exp t) = (physicalPressure (thresholdGas τ) t : ℂ)) ∧
+      ∀ z : ℂ, ‖z‖ < radius (thresholdGas τ) →
+        HasSum (fun n => (graphMayer (thresholdGas τ) n : ℂ)*z^n) (P z) := by sorry
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/

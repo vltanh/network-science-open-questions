@@ -426,6 +426,17 @@ def zerosAtLeast (Z : ℂ → ℂ) (K : Set ℂ) (u : ℝ) : Prop :=
     ∃ G : ℂ → ℂ, Differentiable ℂ G ∧ ∀ z, Z z = G z * ∏ i, (z - ζ i)
 
 
+/-- The complement of the radial distribution function at a pair displacement. -/
+def thresholdGas (τ : Measure ℝ) (x : Space 1) := 1 - τ.real (Set.Iic |x 0|)
+
+/-- A positive core radius a, with threshold distances at most twice the core. -/
+structure Thresholds (a : ℝ) (τ : Measure ℝ) : Prop where
+  pos : 0 < a
+  law : IsProbabilityMeasure τ
+  bounds : ∀ᵐ t ∂τ, t ∈ Set.Icc a (2*a)
+  support : ∀ b : ℝ, a < b → 0 < τ (Set.Iio b)
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
