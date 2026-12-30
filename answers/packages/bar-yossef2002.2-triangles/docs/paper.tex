@@ -1,0 +1,302 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\hit}{\operatorname{hit}}
+\hypersetup{
+ pdftitle={Induced triples and the space for counting triangles in a stream},
+ pdfauthor={Formal Network Science},
+ pdfsubject={One-pass lower bounds for relative error}}
+\title[Induced triples and streaming space]{Induced triples and the space\\ for counting triangles in a stream}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 68Q25. Secondary 68W20, 05C85, 05C30}
+\keywords{Triangle counting, streaming algorithm, communication complexity, induced triples}
+\date{}
+\begin{document}
+\begin{abstract}
+Bar-Yossef, Kumar and Sivakumar asked how the numbers $T_i$ of triples inducing $i$ edges constrain the space for counting triangles in an edge stream. On graphs with $T_3>0$ and $1+(T_1+T_2)/T_3\le B$, one pass in arbitrary order requires $\Omega(\min\{n^2,B/\varepsilon^2\})$ bits for relative error $\varepsilon\le 1/4$ and success probability $0.99$, for $B\ge112$. The hard graphs are dense and have a common degree multiset. Each stream suffix asks for a signed sum in a block of bits encoded by the prefix. A fourth moment estimate turns accurate answers into a Hamming covering bound. On dense graphs, pairwise independent sampling attains the space bound up to an additive logarithm.
+\end{abstract}
+\maketitle
+
+\section{A ratio promise}
+
+Let an undirected simple graph on $[n]$ arrive one edge at a time, each edge exactly once, in arbitrary order. Write $m$ for its edge count and $T_i$ for the number of unordered triples of distinct vertices spanning exactly $i$ edges. For $T_3>0$ put
+\[
+ \rho=\frac{T_1+T_2+T_3}{T_3}.
+\]
+In the adjacency stream of Bar-Yossef, Kumar and Sivakumar \cite[\S\S2.1 and 6]{bks}, an algorithm reads the stream once and estimates $T_3$. It must succeed on every input in the promised class, in every order. Space is the maximum number of bits of working memory over inputs, orders and random choices. In particular it covers the entire state needed to continue a computation. Theorem 6.3 of \cite{bks} states a quadratic lower bound on some graphs. The second question in \cite[\S7]{bks} asks for a lower bound in terms of the induced triple counts.
+
+\medskip
+\noindent\textbf{Space bound.}
+Fix $n\ge32$, $B\ge112$ and $0<\varepsilon\le1/4$. On the class $T_3>0$, $\rho\le B$, any randomized one-pass algorithm returning a value in
+$[(1-\varepsilon)T_3,(1+\varepsilon)T_3]$ with probability at least $99/100$ requires
+\[
+                   \Omega\bigl(\min\{n^2,B/\varepsilon^2\}\bigr)
+                    \qquad\text{bits}.
+\]
+The lower bound holds already on a family with $m\ge n^2/128$ and a common degree multiset, even if $n,m$ and this multiset are given. Throughout the family,
+\[
+ T_1,T_2=\Theta(n^3),\qquad
+ \rho=\Theta(\min\{B,n^2\}).
+\]
+Thus the space bound applies on some inputs at the scale of their own ratio. It is a worst-case bound for a class. Specifying all three counts exactly as a promise would reveal the answer.
+
+For comparison, Buriol et al.\ \cite[Theorem 2 and Lemma 2.3]{buriol} give an upper bound linear in the ratio in memory cells at fixed accuracy. Section~\ref{sec:sampling} gives the bit bounds
+\[
+ O\bigl(\min\{n^2,(B/\varepsilon^2)\log n\}\bigr)
+ \quad\text{and, for }m\ge n^2/128,\quad
+ O\bigl(\min\{n^2,B/\varepsilon^2\}+\log n\bigr).
+\]
+The parameters for choosing sample sizes may be given in advance. There is no accuracy obligation at $T_3=0$ here. Requiring an exact zero there preserves the lower bound, and the samplers give zero on such graphs.
+
+Braverman, Ostrovsky and Vilenchik \cite{bov} use a bipartite prefix and a suffix that tests an edge by completing triangles through common neighbors. The test distinguishes zero from a positive triangle count. Jayaram and Kallaugher \cite[Theorem 1.4 and \S4]{jk} treat the maximum numbers of triangles through an edge and through a vertex, and discuss the role of density. The construction below uses a baseline to ensure positive counts, pairs of lifted vertices to fix degrees, and a block of edges per test to obtain the quadratic dependence on inverse accuracy.
+
+\section{Encoding a table in a stream}
+
+Choose integers $g,w,s\ge1$ and put $p=gw$, $u=ps$. Suppose $8u\le n\le16u$ and $u\ge2$. First construct a graph before enlargement. Alice holds a $p$ by $p$ Boolean matrix $X$. Partition both index sets into $g$ groups of size $w$, giving $g^2$ blocks. In the prefix put two vertices $(i,0),(i,1)$ on the left for each row and two on the right for each column. Across cell $(i,j)$ put both edges with endpoint labels $b,c$ satisfying
+\[
+                            b\oplus c=X_{ij},
+\]
+where $\oplus$ denotes exclusive or. Every vertex so far has degree $p$. Alice adds a disjoint copy of $K_{w,w}$.
+
+Bob chooses one block $A$ and bit vectors $y,z$ on its row and column indices, identified with $I=[w]$. In his suffix, each of $p$ new mutually nonadjacent vertices joins all $2w$ vertices of $K_{w,w}$ and the $2w$ lifted vertices selected by $y,z$, one per row and column of the block. Write $q=(y,z)$ and
+\[
+ \hit(A,q)=\sum_{i,j\in I}\ind\{A_{ij}=y_i\oplus z_j\}.
+\]
+
+\begin{lemma}\label{lem:incidence}
+The sum over $i,j\in I$ and $b,c\in\{0,1\}$ of
+$\ind\{b=y_i,\ c=z_j,\ A_{ij}=b\oplus c\}$
+is $\hit(A,q)$, which lies between $0$ and $w^2$.
+\end{lemma}
+\begin{proof}
+At each cell only one label pair can contribute. It contributes precisely when the exclusive or has the specified value.
+\end{proof}
+
+Replace every vertex by $s$ independent twins and every edge by all $s^2$ edges between the corresponding sets. There are $(5p+2w)s\le7u$ vertices. Pad with isolates to $n$, leaving at least $u$ isolates. Each triangle before enlargement has one of Bob's vertices, with its other edge either in $K_{w,w}$ or among the selected vertices of Lemma~\ref{lem:incidence}. Each such triangle has exactly $s^3$ lifts, and a triangle must project to three different vertices. Consequently
+\begin{align*}
+ m&=s^2(2p^2+w^2+4wp),&
+ T_3&=s^3p\bigl(w^2+\hit(A,q)\bigr).
+\end{align*}
+Order edges lexicographically within the prefix and within the suffix. The split is always after $s^2(2p^2+w^2)$ edges. Before enlargement, the $2w$ selected vertices have degree $2p$, the other $4p-2w$ lifted vertices have degree $p$, the $2w$ baseline vertices have degree $w+p$, and Bob's $p$ vertices have degree $4w$. Enlargement multiplies degrees and their multiplicities by $s$. Hence the degree multiset is fixed. Also $m\ge 2u^2\ge n^2/128$.
+
+\begin{lemma}\label{lem:ratio}
+For nonnegative integers with $w\le p=gw$, $n\le16sp$,
+\[
+ T_1+2T_2+3T_3\le ns^2(2p^2+w^2+4wp),
+ \qquad T_3\ge s^3pw^2,
+\]
+one has $T_1+T_2+T_3\le112g^2T_3$.
+\end{lemma}
+\begin{proof}
+The sum on the left of the conclusion is at most $16sp\cdot s^2\cdot 7p^2=112g^2s^3pw^2$. Apply the lower bound on $T_3$.
+\end{proof}
+
+Counting edges inside triples gives
+\[
+                       T_1+2T_2+3T_3=m(n-2).
+\]
+Lemma~\ref{lem:ratio} therefore gives $\rho\le112g^2$. Every edge together with an isolate contributes to $T_1$, so $T_1\ge mu\ge2u^3$. Center a two-edge path at any of the $4u$ vertices from the lifted matrix and take two of its $u$ prefix neighbors on the opposite side. These neighbors are nonadjacent and the center is unique. Thus $T_2\ge 4u\binom u2\ge u^3$. As $T_3\le2u^3/g^2$, this yields $\rho\ge3g^2/2$.
+
+\begin{lemma}\label{lem:normalize}
+Let $w\ge1$, $0\le h\le w^2$ be integers, $\varepsilon\le1/4$, and suppose $w=1$ or $128\varepsilon w\le1$. Given $a$ with
+$|a-(w^2+h)|\le\varepsilon(w^2+h)$, set
+\[
+ d=\begin{cases}
+ \ind\{a\ge3/2\}& w=1,\\
+ a-w^2 & w>1 .
+ \end{cases}
+\]
+Then $|h-d|\le w/64$.
+\end{lemma}
+\begin{proof}
+For $w=1$ the upper endpoint for $h=0$ is at most $5/4$ and the lower endpoint for $h=1$ is at least $3/2$. Otherwise the error is at most $2\varepsilon w^2\le w/64$.
+\end{proof}
+
+Divide the triangle estimate by $s^3p$ to obtain $a$. Lemma~\ref{lem:normalize} decodes the block query with $h=\hit(A,q)$ whenever the estimate is accurate.
+
+\section{How well can one decoder fit two blocks?}
+
+All averages below are uniform. For $b\in\{0,1\}$ write $\sigma(b)=(-1)^b$. Take $y,z$ independently uniform on $\{0,1\}^I$. For a vector $v$, a subset $S\subseteq I$, and a real matrix $D$ define
+\[
+ L(v,S,y)=\sum_{i\in S}v_i\sigma(y_i),\quad
+ Z(D,q)=\sum_{i,j\in I}D_{ij}\sigma(y_i)\sigma(z_j),\quad
+ H(D)=\sum_{i,j\in I}D_{ij}^2.
+\]
+
+\begin{lemma}\label{lem:linear}
+For $L=L(v,S,y)$ one has $\E L^2=\sum_{i\in S}v_i^2$ and $\E L^4\le3(\sum_{i\in S}v_i^2)^2$.
+\end{lemma}
+\begin{proof}
+Induct on $S$, starting with zero. When adjoining $i\notin S$, pair each sign vector with its flip at $i$. Averaging the two powers of $L\pm v_i$ gives $L^2+v_i^2$ and $L^4+6v_i^2 L^2+v_i^4$, respectively. The claims follow by averaging over the remaining signs and using $v_i^4\le3v_i^4$.
+\end{proof}
+
+\begin{theorem}\label{thm:moments}
+For every $D$, $\E Z(D,q)^2=H(D)$ and $\E Z(D,q)^4\le9H(D)^2$.
+\end{theorem}
+\begin{proof}
+Let $U_i=L(D_{i,\cdot},I,z)$ and $H_i=\sum_jD_{ij}^2$. With $z$ fixed apply Lemma~\ref{lem:linear} to $\sum_i U_i\sigma(y_i)$. The second moment averages to $\sum_i \E U_i^2=\sum_i H_i$ by the same lemma on each row. The fourth moment is at most
+\[
+  3\sum_{i,j}\E(U_i^2U_j^2)
+  \le 3\sum_{i,j}\sqrt{\E U_i^4\,\E U_j^4}
+  \le9\sum_{i,j}H_iH_j.
+\]
+The middle inequality is Cauchy--Schwarz.
+\end{proof}
+
+\begin{lemma}\label{lem:identity}
+For blocks $A,C$ put $D_{ij}=(\sigma(A_{ij})-\sigma(C_{ij}))/2$. Then
+\[
+             Z(D,q)=\hit(A,q)-\hit(C,q),
+ \qquad H(D)=\operatorname{dist}(A,C),
+\]
+where $\operatorname{dist}$ is Hamming distance.
+\end{lemma}
+\begin{proof}
+The match indicator equals $(1+\sigma(A_{ij})\sigma(y_i)\sigma(z_j))/2$. Subtract cell by cell. Also $D_{ij}^2$ indicates disagreement.
+\end{proof}
+
+\begin{lemma}\label{lem:tail}
+On a finite nonempty probability space with uniform measure suppose $\E Z^2=h>0$ and $\E Z^4\le9h^2$. If $F\ge0$ and $F\ge1$ whenever $Z^2>h/64$, then $\E F\ge1/10$.
+\end{lemma}
+\begin{proof}
+Pointwise,
+\[
+                  18hZ^2\le Z^4+18h(h/64)+81h^2F.
+\]
+For $Z^2\le h/64$ the middle term suffices. Otherwise use $(Z^2-9h)^2\ge0$. Taking expectations gives $81\E F\ge18-9-18/64>81/10$.
+\end{proof}
+
+Write $R(A,f)=\Pr_q\{|\hit(A,q)-f(q)|>w/64\}$ for the risk of a real-valued decoder $f$.
+
+\begin{theorem}\label{thm:block}
+For any two blocks and the same decoder,
+\[
+ \operatorname{dist}(A,C)\le w^2\bigl(1/16+10(R(A,f)+R(C,f))\bigr).
+\]
+\end{theorem}
+\begin{proof}
+It suffices to consider $h=\operatorname{dist}(A,C)>w^2/16$. Lemma~\ref{lem:identity} and Theorem~\ref{thm:moments} give the moment hypotheses of Lemma~\ref{lem:tail} for the difference $Z$ of the two answers. If both estimates succeed then $|Z|\le w/32$, so $Z^2<h/64$. The sum of the two failure indicators qualifies as $F$. The risk sum is at least $1/10$, and the distance is at most $w^2$.
+\end{proof}
+
+\section{Counting messages}
+
+Let $\mathcal B$ be a nonempty finite block index set, $N=|\mathcal B|w^2$, and $X$ a uniform Boolean table on $\mathcal B\times I\times I$. A message $m_X\in M$ determines a decoder $f_{m_X,b}$ for each $b\in\mathcal B$. Use
+\[
+ \ell(X,m)=\E_b R(X_b,f_{m,b}),\qquad
+ d(X,Y)=\sum_{b\in\mathcal B}\operatorname{dist}(X_b,Y_b).
+\]
+
+\begin{theorem}\label{thm:representative}
+If $\E_X\ell(X,m_X)\le1/100$, there are tables $Y_m$ with
+$\E_X d(X,Y_{m_X})\le (21/80)N$.
+\end{theorem}
+\begin{proof}
+For each $m$ choose a table minimizing $\ell(Y,m)$ over all tables, whether or not it sends that message. Sum Theorem~\ref{thm:block} over blocks with $A=X_b$, $C=(Y_{m_X})_b$ and $f=f_{m_X,b}$. Minimality bounds the result by $N(1/16+20\ell(X,m_X))$. Take expectations.
+\end{proof}
+
+\begin{lemma}\label{lem:weight}
+For fixed $Y$ define
+$W(X,Y)=(5/4)^N(64/125)^{d(X,Y)}$.
+Then $\E_X W(X,Y)=(189/200)^N$.
+\end{lemma}
+\begin{proof}
+Each bit independently contributes mean $(5/4)(1+64/125)/2=189/200$.
+\end{proof}
+
+\begin{theorem}\label{thm:states}
+For a finite message set, if $\E_X\ell(X,m_X)\le1/100$, then
+\[
+                      17/80\le |M|(189/200)^N.
+\]
+\end{theorem}
+\begin{proof}
+Take the representatives of Theorem~\ref{thm:representative}. If $3d(X,Y)\le N$, then $W(X,Y)\ge1$, since $(5/4)^3(64/125)=1$. Otherwise $N-3d(X,Y)\le0$. Thus
+\[
+ N-3d(X,Y_{m_X})\le N W(X,Y_{m_X})\le N\sum_{m\in M} W(X,Y_m).
+\]
+The expectation on the left is at least $N(1-63/80)$. Apply Lemma~\ref{lem:weight} to the right and divide by $N$.
+\end{proof}
+
+\section{From memory states to the space bound}
+
+Choose
+\[
+ g=\left\lfloor\min\{\sqrt{B/112},n/8\}\right\rfloor,\quad
+ w=\max\bigl\{1,\left\lfloor\min\{1/(128\varepsilon),n/(8g)\}\right\rfloor\bigr\},
+ \quad s=\left\lfloor n/(8gw)\right\rfloor.
+\]
+All are positive. We have $p=gw\le n/8$, so $n/16\le u=ps\le n/8$ because $\lfloor x\rfloor\ge x/2$ for $x\ge1$. In particular $u\ge2$. The graph inequalities give $\rho\le112g^2\le B$ and the asserted orders of $T_1,T_2$ and $\rho$. Moreover $w=1$ or $128\varepsilon w\le1$. As $g=\Theta(\min\{\sqrt B,n\})$ and $w\ge\tfrac12\min\{1/(128\varepsilon),n/(8g)\}$,
+\[
+              N=g^2 w^2=\Omega(\min\{B/\varepsilon^2,n^2\}).
+\]
+
+Choose Alice's table, Bob's block and his signs independently uniformly. A one-pass algorithm with $S$ bits gives a protocol in which Alice transmits her state after the prefix. Bob can continue with the suffix since the edge positions at the split and all supplied parameters are fixed. Use fresh random tapes for each update and the final answer. Any persistent information needed from earlier private choices belongs to the state. Shared coins can be fixed with the tapes. Averaging over these coins and inputs gives a fixing with failure probability at most $1/100$ over inputs. By Lemma~\ref{lem:normalize}, Bob's normalized decoder has average loss at most $1/100$ for this fixing.
+
+Theorem~\ref{thm:states} with $|M|\le2^S$ gives
+\[
+                S\ge N\log_2(200/189)-\log_2(80/17).
+\]
+For bounded $N$ at least one bit is necessary. The all-zero and all-one tables with zero query vectors give counts in ratio two with disjoint accuracy intervals. With a single state the same suffix would have identical output laws on both. This proves the space bound with an absolute implicit constant. A fixed success probability strictly above $1/2$ suffices up to a change of constant by taking the median of a constant number of independent estimates.
+
+\section{Sampling upper bounds}\label{sec:sampling}
+
+For a general graph choose a uniform edge from the stream and, conditional on that edge, a uniform third vertex distinct from its endpoints. Test whether the two other edges of that triple both arrive later. Each triangle can be witnessed only at its earliest edge, so the success probability is
+\[
+                 \frac{T_3}{m(n-2)}\ge\frac1{3B}.
+\]
+As in \cite{buriol}, choose the edge by reservoir sampling, replacing the current edge at step $i$ with probability $1/i$. On replacement choose the third vertex afresh and clear the two flags. The final chosen edge is uniform since the probability of choosing and keeping edge $i$ is $(1/i)\prod_{j=i+1}^m(1-1/j)=1/m$. Exact uniform finite choices use rejection from a binary range with $O(\log n)$ working bits. Multiply the empirical success fraction by $m(n-2)$. With $k=\lceil 300B/\varepsilon^2\rceil$ independent samples the relative variance is at most $3B/k$, so Chebyshev's inequality suffices. Each sample uses $O(\log n)$ bits.
+
+Under the promise $m\ge n^2/128$ we store just a counter per sampled triple and reconstruct its identity on demand. Take $q=\lceil\log_2 n^3\rceil$. In a fixed enumeration of all triples assign them the first $\binom n3$ codes in $\{0,1\}^q$ and leave the others unused. A uniform code witnesses a triangle with probability $T_3/2^q$. Indeed
+\[
+        T_3\ge m(n-2)/(3B)\ge n^3/(768B),\qquad
+        T_3/2^q\ge1/(1536B).
+\]
+Use $k=\lceil153600B/\varepsilon^2\rceil$ pairwise independent codes. A two-bit counter per sample records how many of its edges have appeared. Multiply the fraction of counters reaching three by $2^q$. Pairwise independence suffices for the same variance argument with $1536B/k$.
+
+In either algorithm use an adjacency bit table and count exactly at the end if this saves space. In particular, the code sampler need only handle $k\le n^2$. Represent its indices $0,\ldots,k-1$ as $r=\lceil\log_2 k\rceil$ bits. Over $\mathbb F_2$, take
+\[
+                       c(j)=Tj+b,\qquad T_{ia}=t_{i-a},
+\]
+with independent fair diagonal bits $t_\ell$ and independent uniform $b\in\{0,1\}^q$. For any nonzero difference $d$, let $a_0$ be its first nonzero coordinate. Row $i$ of $Td$ uses the fresh bit $t_{i-a_0}$ plus a function of lower-indexed bits. Hence $Td$ is uniform. Conditional on $T$, the first code of a pair is uniform by $b$, independently of the code difference. This proves pairwise independence. Store the seed and enumerate the codes and triples anew on each arrival using $O(\log n)$ further bits. These bounds concern space, with no fast update guarantee.
+
+\medskip
+\noindent\textbf{Scope of verification.}
+The Lean statements cover the numbered finite lemmas and theorems, including the message bound for arbitrary finite tables. The stream construction, its degree and triple counts beyond the local incidence and ratio inequalities, the choice of sizes, fixing coins, the conversion to bits and the sampling algorithms are manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{bks}
+Z. Bar-Yossef, R. Kumar and D. Sivakumar,
+\emph{Reductions in streaming algorithms, with an application to counting triangles in graphs},
+Proc. 13th ACM--SIAM Symposium on Discrete Algorithms, SIAM, 2002, 623--632.
+\href{https://dl.acm.org/doi/10.5555/545381.545464}{ACM Digital Library}.
+
+\bibitem{bov}
+V. Braverman, R. Ostrovsky and D. Vilenchik,
+\emph{How hard is counting triangles in the streaming model?}
+Automata, Languages, and Programming, Part I, Lecture Notes in Comput. Sci. \textbf{7965}, Springer, 2013, 244--254. \doi{10.1007/978-3-642-39206-1_21}.
+See also \href{https://arxiv.org/abs/1304.1458}{arXiv:1304.1458}, Appendix A.
+
+\bibitem{buriol}
+L. S. Buriol, G. Frahling, S. Leonardi, A. Marchetti-Spaccamela and C. Sohler,
+\emph{Counting triangles in data streams},
+Proc. 25th ACM Symposium on Principles of Database Systems, ACM, 2006, 253--262. \doi{10.1145/1142351.1142388}.
+
+\bibitem{jk}
+R. Jayaram and J. Kallaugher,
+\emph{An optimal algorithm for triangle counting in the stream},
+Approximation, Randomization, and Combinatorial Optimization. Algorithms and Techniques, LIPIcs \textbf{207} (2021), Art. 11. \doi{10.4230/LIPIcs.APPROX/RANDOM.2021.11}.
+\end{thebibliography}
+\end{document}
