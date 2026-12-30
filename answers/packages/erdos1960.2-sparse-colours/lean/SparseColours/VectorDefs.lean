@@ -6,7 +6,6 @@ public import SparseColours.ShiftDefs
 
 @[expose] public section
 
-open Filter
 open scoped Classical
 noncomputable section
 
@@ -22,19 +21,5 @@ def hitTimes (Q R n : ℕ) (ω : Fresh (Fin n) (n.choose 2)) : HitIndex Q R n �
 
 /-- All signed differences, retaining the labels of the crossing times. -/
 def hitDiff {I : Type} (x : I → ℕ) (i j : I) : ℤ := (x i : ℤ) - x j
-
-/-- A uniform finite vector and an independent string of fair coins approximate
-the joint law. Every coordinate has nearly fair parity jointly with all the gaps. -/
-def JointShift : Prop :=
-  ∀ Q R : ℕ, 3 ≤ Q → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-    ∃ (b M : ℕ) (Z : Fin M → HitIndex Q R n → ℕ), c*n ≤ b ∧ 0 < M ∧
-    (∀ φ : (HitIndex Q R n → ℕ) → ℝ, (∀ x, |φ x| ≤ 1) →
-      |avg (fun ω => φ (hitTimes Q R n ω)) -
-        avg (fun s => fairMean b (fun j => φ (fun i => Z s i + j)))| ≤ C/n) ∧
-    ∀ (i : HitIndex Q R n) (ψ : (HitIndex Q R n → HitIndex Q R n → ℤ) → ℝ),
-      (∀ d, |ψ d| ≤ 1) →
-      |avg (fun ω =>
-        let h := hitTimes Q R n ω
-        (-1 : ℝ) ^ h i * ψ (hitDiff h))| ≤ C/n
 
 end SparseColours
