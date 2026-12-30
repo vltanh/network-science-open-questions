@@ -14,7 +14,7 @@ noncomputable section
 
 namespace Variation.Optimum
 
-private lemma rod_scale {c : ℝ} (hc : 0 < c) :
+lemma rod_scale {c : ℝ} (hc : 0 < c) :
     Repulsive (rods (c/2)) ∧ mass (rods (c/2)) = c ∧
       c * radius (rods (c/2)) = 2 / Real.exp 1 := by
   have h := hardRods (half_pos hc)
@@ -32,7 +32,7 @@ private lemma shorter {c : ℝ} (hc : c ≤ 1) : rods (c/2) ≤ rods (1/2) := by
   rw [rods,ite_eq_right hx]
   exact (rods_law (by norm_num : (0:ℝ) < 1/2)).1.nonneg x
 
-private lemma log_gap {v : ℝ} (hv : v ∈ Set.Ioo (0:ℝ) 1) :
+lemma log_gap {v : ℝ} (hv : v ∈ Set.Ioo (0:ℝ) 1) :
     v + v^2/2 ≤ -Real.log (1-v) := by
   have hp := hv.1
   have h := Real.hasSum_pow_div_log_of_abs_lt_one
@@ -50,14 +50,14 @@ private lemma log_cost {c : ℝ} (hc : 1/2 ≤ c) (hu : c ≤ 1) :
   field_simp
   linarith only [h]
 
-private lemma cubic {q v : ℝ} (hq : 0 < q) (hv : 0 < v) :
+lemma cubic {q v : ℝ} (hq : 0 < q) (hv : 0 < v) :
     3/2*q^2 ≤ v^2/2 + q^3/v := by
   have h := mul_nonneg (sq_nonneg (v-q)) (show 0 ≤ v+2*q by positivity)
   field_simp
   linarith only [h]
 
 /-- The parameter v is one minus half the normalized rod pressure. -/
-private lemma parameter {c y : ℝ} (hc : 0 < c) (hy : y ∈ Set.Ioo 0 (radius (rods (c/2)))) :
+lemma parameter {c y : ℝ} (hc : 0 < c) (hy : y ∈ Set.Ioo 0 (radius (rods (c/2)))) :
     ∃ v ∈ Set.Ioo (0:ℝ) 1,
       c * densityAbs (rods (c/2)) y * v = 2*(1-v) ∧
       Real.log (2 / Real.exp 1) - Real.log y = Real.log c - Real.log (1-v) - v := by

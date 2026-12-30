@@ -393,6 +393,13 @@ def speed (L : ℕ) := closeDensity * (L:ℝ)^3
 
 end Counts
 
+/-- The radius ratio evaluated at a prescribed rod pressure parameter. -/
+def responseFactor (τ w : ℝ) := w * Real.exp (1-w-2*τ*w/(1-w))
+
+/-- Optimal radius comparison for a given relative increase of mass. -/
+def responseProfile (τ : ℝ) := sSup (responseFactor τ '' Set.Ioo (0:ℝ) 1)
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
@@ -969,6 +976,37 @@ theorem sphereThreshold {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
     Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
         (fun j => Counts.speed (L j)) t ↔
       Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0) := by sorry
+
+/-- The unique maximizer is characterized by the stationarity equation. -/
+theorem maximumProfile {τ : ℝ} (ht : 0 < τ) :
+    ∃ w ∈ Set.Ioo (0:ℝ) 1, (1-w)^3 = 2*τ*w ∧
+      responseFactor τ w = responseProfile τ ∧
+      ∀ v ∈ Set.Ioo (0:ℝ) 1, v ≠ w → responseFactor τ v < responseFactor τ w := by sorry
+
+/-- Leading loss of radius as the relative change tends to zero from the right. -/
+theorem profileLimit :
+    Tendsto (fun q : ℝ => (1-responseProfile (q^3/2))/q^2) (𝓝[>] 0) (𝓝 (3/2)) := by sorry
+
+/-- Positive surplus beyond the third rod coefficient forces a strict radial inequality. -/
+theorem strictProfile {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (hu : 9/8 < rooted f 2) (x : ℝ) (hx : 0 < x) (hr : x < (growth f)⁻¹) :
+    let z := x * stepSeries (rooted f) x
+    let w := z / (2+z)
+    w * Real.exp (1-w) < x * growth f := by sorry
+
+/-- Rods are exactly the interactions for which the uniform comparison is optimal. -/
+theorem optimalProfile {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {H : ℝ} (hH : 0 < H) :
+    radius f * responseProfile (H/mass f) ≤ limitingRadius f H ∧
+    (radius f * responseProfile (H/mass f) = limitingRadius f H ↔
+      d = 1 ∧ ∀ i : Fin d, ∀ᵐ x ∂volume,
+        f x = if |x i| < mass f / 2 then (1:ℝ) else 0) := by sorry
+
+/-- Any individual increase of positive mass gives strict comparison, even for signed changes. -/
+theorem strictChange {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hH : 0 < ∫ x, max (g x - f x) 0) :
+    limitingRadius f (∫ x, max (g x - f x) 0) < radius g := by sorry
+
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}

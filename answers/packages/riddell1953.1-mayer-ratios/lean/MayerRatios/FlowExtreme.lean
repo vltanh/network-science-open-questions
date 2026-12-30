@@ -26,7 +26,7 @@ lemma maximum (hf : Repulsive f) (hg : Repulsive g) :
   dsimp only
   rw [← max_sub_sub_right,sub_self]
 
-private lemma profile_lt {w v : ℝ} (hw : 0 < w) (h : w < v) (hv : v ≤ 1) :
+lemma profile_lt {w v : ℝ} (hw : 0 < w) (h : w < v) (hv : v ≤ 1) :
     w * Real.exp (1-w) < v * Real.exp (1-v) := by
   have he := Real.add_one_lt_exp (sub_ne_zero.mpr h.ne)
   have h₁ : w < v * Real.exp (w-v) := by

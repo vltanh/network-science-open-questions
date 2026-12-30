@@ -12,7 +12,7 @@ noncomputable section
 
 namespace Negative
 
-private def scaledDensity (U : ℝ → ℝ) (t : ℝ) := U t / (2+t*U t)
+def scaledDensity (U : ℝ → ℝ) (t : ℝ) := U t / (2+t*U t)
 
 /-- Antiderivatives of the polynomial bounds for the radial profile and pressure gaps. -/
 private def growthGain (δ g t : ℝ) :=
@@ -41,7 +41,7 @@ private lemma loss_deriv (δ g t : ℝ) :
   norm_num
   ring
 
-private lemma geometric_denominator {u : ℕ → ℝ} {g t : ℝ}
+lemma geometric_denominator {u : ℕ → ℝ} {g t : ℝ}
     (hg : 0 < g) (hg₁ : 1 ≤ g) (hu : ∀ n, 1 ≤ u n ∧ u n ≤ g^n)
     (ht : 0 ≤ t) (hr : t < g⁻¹) :
     0 ≤ 1-g*t ∧ (1-g*t)*(2+t*stepSeries u t) ≤ 2 := by
@@ -60,7 +60,7 @@ private lemma geometric_denominator {u : ℕ → ℝ} {g t : ℝ}
 
 /-- The ODE surplus enters the radial derivative with a cubic denominator and the
 pressure derivative with a quadratic denominator. -/
-private lemma scaled_derivatives {U : ℝ → ℝ} {t a δ g : ℝ}
+lemma scaled_derivatives {U : ℝ → ℝ} {t a δ g : ℝ}
     (ht : 0 ≤ t) (hu : 0 < U t) (hδ : 0 ≤ δ)
     (hd : HasDerivAt U a t) (ha : (U t)^2 + t*(U t)^3/4 + δ*t ≤ a)
     (h0 : 0 ≤ 1-g*t) (h1 : (1-g*t)*(2+t*U t) ≤ 2) :

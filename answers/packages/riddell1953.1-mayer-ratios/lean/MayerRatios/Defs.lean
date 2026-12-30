@@ -393,6 +393,13 @@ def speed (L : ℕ) := closeDensity * (L:ℝ)^3
 
 end Counts
 
+/-- The radius ratio evaluated at a prescribed rod pressure parameter. -/
+def responseFactor (τ w : ℝ) := w * Real.exp (1-w-2*τ*w/(1-w))
+
+/-- Optimal radius comparison for a given relative increase of mass. -/
+def responseProfile (τ : ℝ) := sSup (responseFactor τ '' Set.Ioo (0:ℝ) 1)
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS

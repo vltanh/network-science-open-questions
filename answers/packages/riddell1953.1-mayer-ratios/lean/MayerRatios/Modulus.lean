@@ -12,7 +12,7 @@ noncomputable section
 
 namespace Variation.Modulus
 
-private lemma logarithm {q : ℝ} (hq : 0 ≤ q) :
+lemma logarithm {q : ℝ} (hq : 0 ≤ q) :
     Real.log (1+q) - q/(1+q) ≤ q^2/2 := by
   let F := fun x : ℝ => Real.log (1+x) - x/(1+x) - x^2/2
   have hm : AntitoneOn F (Set.Ico 0 (q+1)) := by
