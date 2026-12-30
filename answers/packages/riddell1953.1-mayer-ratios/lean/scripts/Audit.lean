@@ -1,6 +1,7 @@
 module
 
 public meta import Lean.Elab.Command
+import all MayerRatios.VolumeDerivative
 import all MayerRatios.Abel
 import all MayerRatios.AbelIdentity
 import all MayerRatios.Activity
@@ -704,6 +705,7 @@ elab "#audit_package" : command => do
     `SpherePressureChallenge.supportingLimit,
     `SpherePressureChallenge.pinnedLimit,
     `SpherePressureChallenge.canonicalPressureLimit,
+    `SpherePressureChallenge.canonicalVolumeDerivative,
     `SpherePressureChallenge.periodicLimits,
     `SpherePressureChallenge.cubicLimits]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
