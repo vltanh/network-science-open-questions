@@ -73,6 +73,11 @@ theorem transfer {X I : Type} (A B : Finset X) (σ : X → X) (w : X → ℝ)
       w (σ x) * ∏ i ∈ L x, (d x i + 1)) :
     ∑ x ∈ A, w x ≤ exp a * ∑ x ∈ B, w x := by sorry
 
+theorem favorite {V : Type} (R : Finset V) (f : V → ℝ) (k : ℕ)
+    (v : V) (hv : v ∈ R) (hf : ∀ i ∈ R, 0 ≤ f i) (hm : ∀ i ∈ R, f i ≤ f v) :
+    (k:ℝ) * (∑ s ∈ R.powersetCard k, ∏ j ∈ s, f j) ≤
+      R.card * ∑ s ∈ R.powersetCard k, if v ∈ s then (∏ j ∈ s, f j) else 0 := by sorry
+
 theorem weights (m : GoalKind) (j : ℕ) :
     1 ≤ weight m (j+1) ∧ weight m (j+1) ≤ rate m j ∧
     rate m j * (weight m (j+1) - weight m j) = weight m (j+1) ∧
