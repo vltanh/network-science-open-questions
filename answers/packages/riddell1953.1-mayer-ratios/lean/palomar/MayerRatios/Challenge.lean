@@ -574,6 +574,16 @@ theorem exactCounts {Q : ℕ → ℕ → ℝ} (hq : ∀ j n, 0 ≤ Q j n)
     Tendsto (fun j => Real.log (Q j (N j) * Real.exp (t j) ^ (N j) /
       Counts.grand (Q j) (t j)) / a j) atTop (𝓝 (-Counts.cost y)) := by sorry
 
+/-- Deletion and comparison for arbitrary walls acting on entire configurations. -/
+theorem wallWeights {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    {A D : Set (Space d)} (ha : MeasurableSet A) (hd : MeasurableSet D) (hv : volume D ≠ ⊤)
+    (hs : A ⊆ D) {W : (n : ℕ) → (Fin n → Space d) → ℝ} (hm : ∀ n, Measurable (W n))
+    (hw : ∀ n X, inside A X * boltzmann f X ≤ W n X ∧ W n X ≤ inside D X * boltzmann f X)
+    (hr : ∀ n x X, W (n+1) (Fin.cons x X) ≤ W n X) :
+    let Q := fun n => (∫ X, W n X) / n.factorial
+    (∀ n, gasCoeff f A n ≤ Q n ∧ Q n ≤ gasCoeff f D n) ∧
+      ∀ n : ℕ, (n+1:ℝ)*Q (n+1) ≤ volume.real D * Q n := by sorry
+
 /-- Count law and entropy between free inner and outer hard-sphere regions. -/
 theorem enclosedCounts {γ : ℝ} (hp : Tendsto Packing.excess atTop (𝓝 γ))
     {A D B : ℕ → Set (Space 3)} (ha : ∀ j, MeasurableSet (A j))
