@@ -102,4 +102,16 @@ theorem optimizedBound {G V : Type} [Group G] [Countable V] [Infinite V]
     simp only [curve,mul_zero,Real.exp_zero,sub_self,neg_zero,mul_one,zero_add]
     exact le_antisymm hb₂ (hba.trans_eq ha')
 
+/-- The improvement from packing translates of an arbitrary finite witness. -/
+theorem bonusBound {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
+    (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
+    (F : Finset V) (hF : F.Nonempty) (u : ℝ) (hu : 0 ≤ u) :
+    let r := (∑ v ∈ F, induced R F v) / F.card
+    let C := F.biUnion fun v =>
+      F.map (e.symm.trans ((Equiv.inv G).trans (Equiv.mulLeft (e.symm v)))).toEmbedding
+    S.card*a/(2*S.card-a)*(1 - Real.exp (-(2-a/S.card)*u)) + 2*Real.exp (-u) +
+      max 0 (r-2)*(F.card*(Real.exp (-u*F.card)*(1/C.card))) ≤ b := by
+  exact Growth.curve_bonus he hs ha hb hF u hu
+
 end FiberBound
