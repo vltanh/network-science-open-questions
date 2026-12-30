@@ -467,6 +467,14 @@ theorem stopped_weight (Γ : ℕ) :
       avg (fun ω : Fin L → Pair V => total (fun x => activity q r x * W x) 0 ω) ≤
         K * avg (fun ω : Fin L → Pair V => W (lastSuccess q r 0 ω)) := by sorry
 
+theorem main_answer : MainAnswer := by sorry
+
+theorem location_law : LocationLaw := by sorry
+
+theorem local_law : LocalLaw := by sorry
+
+theorem critical_tests : CriticalTests := by sorry
+
 theorem chromatic_law : ChromaticLaw := by sorry
 
 theorem crossing_window : CrossingWindow := by sorry

@@ -43,8 +43,8 @@ structure ChromaticLaw : Prop where
   floor_chromatic (q : ℕ) [NeZero q] (hq : 3 ≤ q) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, c ≤ chromaticProb n ⌊threshold q 0 * n⌋₊ (q+1)
 
-/-- Uniform width, variance, point masses and tails at bounded linear budgets. -/
-structure CrossingWindow : Prop where
+/-- Width and variance bounds in the coupled simple graph process. -/
+structure WidthLaw : Prop where
   simple_variance (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2 ≤ Fintype.card V →
       ∀ r : ℕ, r ≤ R * Fintype.card V →
@@ -64,6 +64,19 @@ structure CrossingWindow : Prop where
           (crossingQuantile V q r b : ℝ) - crossingQuantile V q r a ∧
       (crossingQuantile V q r b : ℝ) - crossingQuantile V q r a ≤
           C * Real.sqrt (Fintype.card V)
+
+/-- The width question and the mean lifetime of the independent continuation. -/
+structure MainAnswer : Prop extends WidthLaw where
+  restart_mean (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2*q ≤ Fintype.card V →
+      ∀ r : ℕ, r ≤ R * Fintype.card V →
+      Tendsto (fun m => draws (feasible q r) m (0 : Multiset (Pair V))) atTop (𝓝 0) ∧
+      ∃ s : ℝ, s ≤ C ∧ IsLUB (Set.range (fun p : ℕ × ℕ =>
+        restartPart V q r p.1 p.2)) s ∧
+      Tendsto (fun m => restartPart V q r m m) atTop (𝓝 s)
+
+/-- Adjacent jump bounds and tails in the centred window. -/
+structure LocalLaw : Prop where
   local_mass (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
     ∃ c C δ : ℝ, 0 < c ∧ 0 < C ∧ 0 < δ ∧ ∀ᶠ n : ℕ in atTop, ∀ r : ℕ, r ≤ R*n →
       ∀ m : ℕ, |(m:ℝ) - meanAt q n r| ≤ δ*n →
@@ -84,8 +97,11 @@ structure CrossingWindow : Prop where
       let z := ((m:ℝ) - meanAt q n r)^2/n
       c * Real.exp (-C*z) ≤ Real.sqrt n * p ∧ Real.sqrt n * p ≤ C * Real.exp (-c*z)
 
-/-- Budget dependence, finite mean estimate and tests at and off the critical density. -/
-structure DefectCurve : Prop where
+/-- Width, variance and local estimates at bounded defect density. -/
+structure CrossingWindow : Prop extends WidthLaw, LocalLaw
+
+/-- Limiting density, finite mean comparison and the onset of positive cost. -/
+structure LocationLaw : Prop where
   threshold_location (q : ℕ) [NeZero q] (hq : 3 ≤ q) {s : ℝ} (hs : 0 ≤ s) :
     1/2 < threshold q s ∧
     (∀ r : ℕ → ℕ, Tendsto (fun n => (r n:ℝ) / n) atTop (𝓝 s) →
@@ -106,6 +122,14 @@ structure DefectCurve : Prop where
       Tendsto (fun n => failureProb (Fin n) q (r n) (m n)) atTop (𝓝 0)) ∧
     (threshold q s < c →
       Tendsto (fun n => failureProb (Fin n) q (r n) (m n)) atTop (𝓝 1))
+  quadratic_onset (q : ℕ) [NeZero q] (hq : 3 ≤ q) :
+    ∃ b C c : ℝ, 0 < b ∧ 0 < C ∧ 0 < c ∧
+      ∀ n m r : ℕ, ∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 →
+      (threshold q 0 + δ) * n ≤ m → (r:ℝ) ≤ b*δ^2*n →
+      1 - failureProb (Fin n) q r m ≤ C * Real.exp (-c*δ^2*n)
+
+/-- Limiting probabilities at critical density and tests on edge counts. -/
+structure CriticalTests : Prop where
   critical_probabilities (q : ℕ) [NeZero q] (hq : 3 ≤ q) {s u : ℝ}
     (hs : 0 ≤ s) (hu : 0 ≤ u) (hu' : u ≤ 1)
     {r : ℕ → ℕ} (hr : Tendsto (fun n => (r n:ℝ) / n) atTop (𝓝 s)) :
@@ -126,11 +150,9 @@ structure DefectCurve : Prop where
   floor_probability (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ s : ℝ, 0 ≤ s → s ≤ R →
       c ≤ failureProb (Fin n) q ⌊s*n⌋₊ ⌊threshold q s*n⌋₊
-  quadratic_onset (q : ℕ) [NeZero q] (hq : 3 ≤ q) :
-    ∃ b C c : ℝ, 0 < b ∧ 0 < C ∧ 0 < c ∧
-      ∀ n m r : ℕ, ∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 →
-      (threshold q 0 + δ) * n ≤ m → (r:ℝ) ≤ b*δ^2*n →
-      1 - failureProb (Fin n) q r m ≤ C * Real.exp (-c*δ^2*n)
+
+/-- Threshold curve and critical probability tests. -/
+structure DefectCurve : Prop extends LocationLaw, CriticalTests
 
 /-- Active fraction integrated over the level of the last successful prefix. -/
 structure OccupationEstimates : Prop where
@@ -161,13 +183,6 @@ structure OccupationEstimates : Prop where
         Real.exp (t * total (activity q r) 0 ω)) ≤ B) ∧
       (∀ L : ℕ, L ≤ (Fintype.card V).choose 2 → avg (fun ω : Fresh V L =>
         Real.exp (t * total (activity q r) 0 ω.val)) ≤ B)
-  restart_mean (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V], 2*q ≤ Fintype.card V →
-      ∀ r : ℕ, r ≤ R * Fintype.card V →
-      Tendsto (fun m => draws (feasible q r) m (0 : Multiset (Pair V))) atTop (𝓝 0) ∧
-      ∃ s : ℝ, s ≤ C ∧ IsLUB (Set.range (fun p : ℕ × ℕ =>
-        restartPart V q r p.1 p.2)) s ∧
-      Tendsto (fun m => restartPart V q r m m) atTop (𝓝 s)
 
 /-- Effect of one insertion on the laws of statistics invariant under leaf insertion. -/
 structure LeafComparison : Prop where
