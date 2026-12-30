@@ -63,9 +63,9 @@ structure SamplingLaw : Prop where
 structure SamplingMean : Prop where
   estimate (q : ℕ) [NeZero q] (hq : 3 ≤ q) (R : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ r : ℕ, r ≤ R*n →
+      let δ := drawMean q n r - meanAt q n r - (meanAt q n r / n)^2
       HasSum (drawSurvival q n r) (drawMean q n r) ∧
-      |drawMean q n r - meanAt q n r - (meanAt q n r / n)^2| ≤
-        C * Real.sqrt (((r:ℝ)+1)/n)
+      -(C/n + C * Real.sqrt ((r:ℝ)/n)) ≤ δ ∧ δ ≤ C/n
   limit (q : ℕ) [NeZero q] (hq : 3 ≤ q) {r : ℕ → ℕ}
       (hr : Tendsto (fun n => (r n:ℝ)/n) atTop (𝓝 0)) :
     Tendsto (fun n => drawMean q n (r n) - meanAt q n (r n)) atTop (𝓝 (threshold q 0 ^ 2))
