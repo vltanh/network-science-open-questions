@@ -84,22 +84,26 @@ lemma open_activity (hb : B h p s ≠ 0) :
   have h0 : activity h p s = 0 := by simpa [H] using ht (mem_univ 0)
   simpa [H,h0] using ht (mem_univ 1)
 
+lemma persists {D : Set ℂ} (ho : IsOpen D) (ha : AnalyticOnNhd ℂ P D) (hz : z ∈ D)
+    (hs : H h p z s = 0) (hb : (P z).re < s.re) :
+    ∀ᶠ w in 𝓝 z, w ∈ D ∧ ∃ t : ℂ, H h p w t = 0 ∧ (P w).re < t.re := by
+  have he := activity_eq hs
+  have ht : Tendsto (activity h p) (𝓝 s) (𝓝 z) := he ▸ (analyticActivity (H_ne hs)).continuousAt
+  apply (show 𝓝 z ≤ map (activity h p) (𝓝 s) by rw [← he]; exact open_activity (H_ne hs))
+  rw [Filter.mem_map]
+  have hq := Complex.continuous_re.continuousAt.tendsto.comp ((ha z hz).continuousAt.tendsto.comp ht)
+  filter_upwards [ht.eventually (ho.eventually_mem hz),
+    (analyticB h p s).continuousAt.eventually_ne (H_ne hs),
+    hq.eventually_lt Complex.continuous_re.continuousAt.tendsto hb]
+    with t hD ht hlt
+  exact ⟨hD,t,H_activity ht,hlt⟩
+
 lemma choose_leader (hh : 0 < h) (hp : 0 < p) (hp' : p ≤ 1)
     {D : Set ℂ} (ho : IsOpen D) (hP : AnalyticOnNhd ℂ P D) (hz : z ∈ D)
     (hs : H h p z s = 0) (hb : (P z).re < s.re) :
     ∃ w ∈ D, ∃ u, Leads h p w u ∧ (P w).re < u.re := by
   let U := {w : ℂ | w ∈ D ∧ ∃ t : ℂ, H h p w t = 0 ∧ (P w).re < t.re}
-  have hu : U ∈ 𝓝 z := by
-    have he := activity_eq hs
-    have ha : Tendsto (activity h p) (𝓝 s) (𝓝 z) := he ▸ (analyticActivity (H_ne hs)).continuousAt
-    apply (show 𝓝 z ≤ map (activity h p) (𝓝 s) by rw [← he]; exact open_activity (H_ne hs))
-    rw [Filter.mem_map]
-    have hq := Complex.continuous_re.continuousAt.tendsto.comp ((hP z hz).continuousAt.tendsto.comp ha)
-    filter_upwards [ha.eventually (ho.eventually_mem hz),
-      (analyticB h p s).continuousAt.eventually_ne (H_ne hs),
-      hq.eventually_lt Complex.continuous_re.continuousAt.tendsto hb]
-      with t hD ht hlt
-    exact ⟨hD,t,H_activity ht,hlt⟩
+  have hu : U ∈ 𝓝 z := persists ho hP hz hs hb
   obtain ⟨w,hw,hwD,t,ht,hgt⟩ := (typical h p).inter_nhds_nonempty hu
   obtain ⟨u,hl,hlt⟩ := find_leader hh hp hp' hw ht
   exact ⟨w,hwD,u,hl,hgt.trans_le hlt⟩

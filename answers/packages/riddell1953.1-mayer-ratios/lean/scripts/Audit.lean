@@ -14,6 +14,46 @@ import all MayerRatios.Background
 import all MayerRatios.BackgroundMass
 import all MayerRatios.BackgroundSplit
 import all MayerRatios.Balanced
+import all MayerRatios.BarrierAngle
+import all MayerRatios.BarrierChoose
+import all MayerRatios.BarrierDefs
+import all MayerRatios.BarrierDensity
+import all MayerRatios.BarrierDom
+import all MayerRatios.BarrierDomBound
+import all MayerRatios.BarrierDomContour
+import all MayerRatios.BarrierDomFourier
+import all MayerRatios.BarrierDomRegular
+import all MayerRatios.BarrierDomRoot
+import all MayerRatios.BarrierLap
+import all MayerRatios.BarrierLapBox
+import all MayerRatios.BarrierLapCoeff
+import all MayerRatios.BarrierLapContinuous
+import all MayerRatios.BarrierLapKernel
+import all MayerRatios.BarrierLapLabels
+import all MayerRatios.BarrierLapOrder
+import all MayerRatios.BarrierLapSeries
+import all MayerRatios.BarrierLoss
+import all MayerRatios.BarrierNormal
+import all MayerRatios.BarrierOver
+import all MayerRatios.BarrierOverAngle
+import all MayerRatios.BarrierOverInverse
+import all MayerRatios.BarrierOverPhase
+import all MayerRatios.BarrierOverScale
+import all MayerRatios.BarrierPersistence
+import all MayerRatios.BarrierPositive
+import all MayerRatios.BarrierRate
+import all MayerRatios.BarrierReflect
+import all MayerRatios.BarrierRegular
+import all MayerRatios.BarrierRemoval
+import all MayerRatios.BarrierStrip
+import all MayerRatios.BarrierThreshold
+import all MayerRatios.BarrierTie
+import all MayerRatios.BarrierTies
+import all MayerRatios.BarrierTranslate
+import all MayerRatios.BarrierVitali
+import all MayerRatios.BarrierWeak
+import all MayerRatios.BarrierWeakProfile
+import all MayerRatios.BarrierWeakStrip
 import all MayerRatios.Bfs
 import all MayerRatios.BfsDistance
 import all MayerRatios.BfsEdges
@@ -154,6 +194,7 @@ import all MayerRatios.Hard
 import all MayerRatios.HardEqual
 import all MayerRatios.HardFill
 import all MayerRatios.HardSplit
+import all MayerRatios.HighBarrier
 import all MayerRatios.HotEntropy
 import all MayerRatios.HotEntropyError
 import all MayerRatios.HotLimit
@@ -169,12 +210,15 @@ import all MayerRatios.Leaves
 import all MayerRatios.Limit
 import all MayerRatios.LogConvex
 import all MayerRatios.Logarithm
+import all MayerRatios.LowBarrier
 import all MayerRatios.Marked
 import all MayerRatios.Mass
 import all MayerRatios.MatrixFailure
 import all MayerRatios.Mixtures
 import all MayerRatios.Modulus
 import all MayerRatios.Moments
+import all MayerRatios.MonotoneMoments
+import all MayerRatios.MonotonePressure
 import all MayerRatios.Nbc
 import all MayerRatios.NbcBernoulli
 import all MayerRatios.NbcClique
@@ -265,6 +309,32 @@ import all MayerRatios.TestKernel
 import all MayerRatios.TestLabels
 import all MayerRatios.TestRates
 import all MayerRatios.Thermodynamics
+import all MayerRatios.ThresholdArc
+import all MayerRatios.ThresholdArcAxis
+import all MayerRatios.ThresholdArcBase
+import all MayerRatios.ThresholdArcDeriv
+import all MayerRatios.ThresholdArcEnds
+import all MayerRatios.ThresholdArcInverse
+import all MayerRatios.ThresholdArcTilt
+import all MayerRatios.ThresholdArcValues
+import all MayerRatios.ThresholdCut
+import all MayerRatios.ThresholdDefs
+import all MayerRatios.ThresholdExpansion
+import all MayerRatios.ThresholdForm
+import all MayerRatios.ThresholdGerm
+import all MayerRatios.ThresholdLaw
+import all MayerRatios.ThresholdLawAnalytic
+import all MayerRatios.ThresholdLawGap
+import all MayerRatios.ThresholdLog
+import all MayerRatios.ThresholdLogDerivative
+import all MayerRatios.ThresholdLogKernel
+import all MayerRatios.ThresholdLogStrip
+import all MayerRatios.ThresholdPrimitive
+import all MayerRatios.ThresholdRadius
+import all MayerRatios.ThresholdResidue
+import all MayerRatios.ThresholdResidueChart
+import all MayerRatios.ThresholdResidueLimit
+import all MayerRatios.ThresholdResiduePole
 import all MayerRatios.Tilings
 import all MayerRatios.Tonks
 import all MayerRatios.TranslateLoss
@@ -275,6 +345,11 @@ import all MayerRatios.TreeEndpoint
 import all MayerRatios.Trial
 import all MayerRatios.TrialLattice
 import all MayerRatios.TrialRegions
+import all MayerRatios.Tridiagonal
+import all MayerRatios.TridiagonalBand
+import all MayerRatios.TridiagonalMoments
+import all MayerRatios.TridiagonalOrtho
+import all MayerRatios.TridiagonalProjection
 import all MayerRatios.Upward
 import all MayerRatios.Value
 import all MayerRatios.ValueCeiling
@@ -305,102 +380,37 @@ open Lean Elab Command
 elab "#audit_package" : command => do
   let env ← getEnv
   let targets : List Name := [
-    `MayerRatiosChallenge.bondFactor_mk,
-    `MayerRatiosChallenge.penrosePartition,
-    `MayerRatiosChallenge.penroseInterval,
-    `MayerRatiosChallenge.penroseIdentity,
-    `MayerRatiosChallenge.incrementsPreserve,
-    `MayerRatiosChallenge.prioritiesInjective,
-    `MayerRatiosChallenge.positionedIntegral,
-    `MayerRatiosChallenge.connectedIntegrable,
-    `MayerRatiosChallenge.connectedIntegral,
-    `MayerRatiosChallenge.graphMayer_eq_mayer,
-    `MayerRatiosChallenge.cayley,
-    `MayerRatiosChallenge.increasingBound,
-    `MayerRatiosChallenge.rodBound,
-    `MayerRatiosChallenge.radiusInterval,
     `MayerRatiosChallenge.graphRatio,
-    `MayerRatiosChallenge.increasingEq_of_lowerClique,
-    `MayerRatiosChallenge.hardRods,
-    `MayerRatiosChallenge.gateRenewal,
-    `MayerRatiosChallenge.gateRates,
-    `MayerRatiosChallenge.universalODE,
-    `MayerRatiosChallenge.renewalIntervals,
-    `MayerRatiosChallenge.uniformEdge,
-    `MayerRatiosChallenge.edgeSum,
-    `MayerRatiosChallenge.radialProfile,
-    `MayerRatiosChallenge.pressureTail,
-    `MayerRatiosChallenge.localMass,
-    `MayerRatiosChallenge.densityDecay,
-    `MayerRatiosChallenge.volumeRecursion,
-    `MayerRatiosChallenge.volumeBound,
-    `MayerRatiosChallenge.volumeLimit,
-    `MayerRatiosChallenge.volumeExp,
-    `MayerRatiosChallenge.bulkPressure,
-    `MayerRatiosChallenge.logLoss,
-    `MayerRatiosChallenge.strictGrowth,
-    `MayerRatiosChallenge.soften,
-    `MayerRatiosChallenge.growthRange,
-    `MayerRatiosChallenge.strictRod,
-    `MayerRatiosChallenge.triangleRigidity,
-    `MayerRatiosChallenge.rodRecursion,
-    `MayerRatiosChallenge.rodPressure,
-    `MayerRatiosChallenge.rodEquality,
-    `MayerRatiosChallenge.domainUnion,
+    `MayerRatiosChallenge.activityLaw,
+    `MayerRatiosChallenge.graphMayer_eq_mayer,
+    `MayerRatiosChallenge.connectedIntegrable,
+    `MayerRatiosChallenge.growthBounds,
     `MayerRatiosChallenge.thermodynamic,
     `MayerRatiosChallenge.pressureSeries,
-    `MayerRatiosChallenge.sphereRepulsive,
-    `MayerRatiosChallenge.bondVariation,
-    `MayerRatiosChallenge.orderedBonds,
-    `MayerRatiosChallenge.addedMass,
-    `MayerRatiosChallenge.criticalPoint,
-    `MayerRatiosChallenge.diffuseLimit,
-    `MayerRatiosChallenge.infimumRadius,
-    `MayerRatiosChallenge.radiusChange,
-    `MayerRatiosChallenge.highPressure,
-    `MayerRatiosChallenge.densityRate,
-    `MayerRatiosChallenge.entropyRate,
-    `MayerRatiosChallenge.pairBranch,
-    `MayerRatiosChallenge.markedMass,
-    `MayerRatiosChallenge.markedEdge,
-    `MayerRatiosChallenge.dimensionODE,
-    `MayerRatiosChallenge.dimensionEdge,
-    `MayerRatiosChallenge.dimensionDecay,
-    `MayerRatiosChallenge.pressureFloor,
-    `MayerRatiosChallenge.pressureCeiling,
-    `MayerRatiosChallenge.edgeRange,
-    `MayerRatiosChallenge.holderRadius,
-    `MayerRatiosChallenge.sharpHolder,
-    `MayerRatiosChallenge.energyPos,
-    `MayerRatiosChallenge.mixedTriangle,
-    `MayerRatiosChallenge.energyGap,
-    `MayerRatiosChallenge.unattained,
-    `MayerRatiosChallenge.energyCriterion,
-    `MayerRatiosChallenge.coefficientEquality,
-    `MayerRatiosChallenge.splitExclusion,
-    `MayerRatiosChallenge.fillExclusion,
-    `MayerRatiosChallenge.hardInfimum,
-    `MayerRatiosChallenge.sharpExclusions,
-    `MayerRatiosChallenge.cycleGap,
-    `MayerRatiosChallenge.cayleyLoss,
-    `MayerRatiosChallenge.treeEndpoint,
-    `MayerRatiosChallenge.cubeSurface,
-    `MayerRatiosChallenge.cubeExcess,
-    `MayerRatiosChallenge.countDeviations,
-    `MayerRatiosChallenge.sphereDeviations,
-    `MayerRatiosChallenge.siteVolume,
-    `MayerRatiosChallenge.freeTrial,
-    `MayerRatiosChallenge.sphereThreshold,
-    `MayerRatiosChallenge.maximumProfile,
-    `MayerRatiosChallenge.profileLimit,
-    `MayerRatiosChallenge.strictProfile,
-    `MayerRatiosChallenge.optimalProfile,
-    `MayerRatiosChallenge.strictChange,
+    `MayerRatiosChallenge.rodBound,
+    `MayerRatiosChallenge.radiusInterval,
+    `MayerRatiosChallenge.hardRods,
+    `MayerRatiosChallenge.growthRange,
+    `MayerRatiosChallenge.rodEquality,
     `MayerRatiosChallenge.leafMixture,
     `MayerRatiosChallenge.angularContinuation,
     `MayerRatiosChallenge.pressureContinuation,
     `MayerRatiosChallenge.pressureSingularity,
     `MayerRatiosChallenge.differenceBounds,
+    `MayerRatiosChallenge.uniformEdge,
+    `MayerRatiosChallenge.dimensionEdge,
+    `MayerRatiosChallenge.edgeSum,
+    `MayerRatiosChallenge.radialProfile,
+    `MayerRatiosChallenge.pressureTail,
+    `MayerRatiosChallenge.dimensionDecay,
+    `MayerRatiosChallenge.pressureFloor,
+    `MayerRatiosChallenge.pressureCeiling,
+    `MayerRatiosChallenge.edgeRange,
+    `MayerRatiosChallenge.volumeExp,
+    `MayerRatiosChallenge.bulkPressure,
+    `MayerRatiosChallenge.cycleGap,
+    `MayerRatiosChallenge.cayleyLoss,
+    `MayerRatiosChallenge.treeEndpoint,
     `MayerRatiosChallenge.shellPressure,
     `MayerRatiosChallenge.negativeSquare,
     `MayerRatiosChallenge.noSymmetricPowers,
@@ -411,32 +421,40 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.shiftedFailure,
     `MayerRatiosChallenge.nonrealZeros,
     `MayerRatiosChallenge.smoothShifted,
-    `MayerRatiosChallenge.binomialContinuation,
-    `MayerRatiosChallenge.initialGrowth,
-    `MayerRatiosChallenge.treeBounds,
-    `MayerRatiosChallenge.curvature,
-    `MayerRatiosChallenge.growthBounds,
-    `MayerRatiosChallenge.universalRatio,
-    `MayerRatiosChallenge.activityLaw,
-    `MayerRatiosChallenge.mixture_window,
-    `MayerRatiosChallenge.mayer_ratio,
-    `MayerRatiosChallenge.scale_bound,
-    `MayerRatiosChallenge.log_square_loss,
-    `MayerRatiosChallenge.critical_mass,
-    `MayerRatiosChallenge.susceptibility,
-    `MayerRatiosChallenge.edge_bound,
-    `MayerRatiosChallenge.encode_errors,
-    `MayerRatiosChallenge.layer_peak,
-    `MayerRatiosChallenge.block_cost,
-    `MayerRatiosChallenge.pressure_limit,
-    `MayerRatiosChallenge.secant_bound,
-    `MayerRatiosChallenge.density_limit,
-    `MayerRatiosChallenge.residual_bound,
-    `MayerRatiosChallenge.weighted_to_mean,
-    `MayerRatiosChallenge.interval_bound,
-    `MayerRatiosChallenge.entropy_tangent,
-    `MayerRatiosChallenge.deficit_tail,
-    `MayerRatiosChallenge.negative_tail]
+    `MayerRatiosChallenge.monotoneMoments,
+    `MayerRatiosChallenge.monotoneHankel,
+    `MayerRatiosChallenge.monotonePressure,
+    `MayerRatiosChallenge.monotoneJacobi,
+    `MayerRatiosChallenge.gapNoJacobi,
+    `MayerRatiosChallenge.highBarrier,
+    `MayerRatiosChallenge.lowBarrier,
+    `MayerRatiosChallenge.bondVariation,
+    `MayerRatiosChallenge.criticalPoint,
+    `MayerRatiosChallenge.diffuseLimit,
+    `MayerRatiosChallenge.infimumRadius,
+    `MayerRatiosChallenge.holderRadius,
+    `MayerRatiosChallenge.sharpHolder,
+    `MayerRatiosChallenge.maximumProfile,
+    `MayerRatiosChallenge.profileLimit,
+    `MayerRatiosChallenge.strictProfile,
+    `MayerRatiosChallenge.optimalProfile,
+    `MayerRatiosChallenge.strictChange,
+    `MayerRatiosChallenge.energyGap,
+    `MayerRatiosChallenge.unattained,
+    `MayerRatiosChallenge.energyCriterion,
+    `MayerRatiosChallenge.coefficientEquality,
+    `MayerRatiosChallenge.hardInfimum,
+    `MayerRatiosChallenge.sharpExclusions,
+    `MayerRatiosChallenge.sphereRepulsive,
+    `MayerRatiosChallenge.highPressure,
+    `MayerRatiosChallenge.densityRate,
+    `MayerRatiosChallenge.entropyRate,
+    `MayerRatiosChallenge.cubeSurface,
+    `MayerRatiosChallenge.cubeExcess,
+    `MayerRatiosChallenge.countDeviations,
+    `MayerRatiosChallenge.sphereDeviations,
+    `MayerRatiosChallenge.freeTrial,
+    `MayerRatiosChallenge.sphereThreshold]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do

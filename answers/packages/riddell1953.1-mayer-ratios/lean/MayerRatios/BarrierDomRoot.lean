@@ -107,7 +107,7 @@ lemma compact_transfer {X Y : Type} [TopologicalSpace Y] {l : Filter X}
     hk.mem_prod_nhdsSet_of_forall h
   exact ha.curry.mono fun x hx => hx.self_of_nhdsSet
 
-private lemma exclusion {P : ℂ → ℂ} (hd : Leads h p z s)
+lemma exclusion {P : ℂ → ℂ} (hd : Leads h p z s)
     (hu : ∀ᶠ t in 𝓝 s, ∀ w, H h p w t = 0 → t = P w) (M : ℝ) :
     ∀ᶠ a in 𝓝 (s.re,z), ∀ t ∈ Metric.closedBall (0:ℂ) M,
       a.1 ≤ t.re → H h p a.2 t = 0 → t = P a.2 := by
