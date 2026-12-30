@@ -496,6 +496,32 @@ theorem bulkPressure {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsiv
     TendstoUniformlyOn (fun N z => clusterSum f (cube d N) z / (N:ℂ)^d)
       P atTop {z : ℂ | ‖z‖ ≤ radius f} := by sorry
 
+/-- The loss in the logarithmic coefficients is strict at order three. -/
+theorem logLoss {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) :
+    ∃ L : ℕ → ℝ, LogRates (rooted f) L ∧
+    (∀ n, 0 ≤ L n ∧ L n ≤ (n+1:ℝ)*rooted f n) ∧ L 2 < 3*rooted f 2 := by sorry
+
+/-- Quantitative strictness of the tree upper bound, including triangle-free supports. -/
+theorem strictGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let u := rooted f
+    let h := (3/2-u 2) / Real.exp 1^2 + (2*u 2-u 3-1/3) / Real.exp 1^3
+    0 < h ∧ growth f ≤ Real.exp (1-h) ∧ growth f < Real.exp 1 := by sorry
+
+/-- Growth changes continuously when the interaction is softened. -/
+theorem soften {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let F := fun t : ℝ => growth (fun x => t * f x)
+    ContinuousOn F (Set.Ioc 0 1) ∧ Tendsto F (𝓝[>] 0) (𝓝 (Real.exp 1)) := by sorry
+
+/-- The exact range is realized in dimension one. -/
+theorem growthRange :
+    {a : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ a = growth f} =
+      Set.Ico (Real.exp 1 / 2) (Real.exp 1) := by sorry
+
+/-- A strict gap in the triangle comparison forces strict radial bounds. -/
+theorem strictRod {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (hu : 9/8 < rooted f 2) :
+    Real.exp 1 / 2 < growth f ∧ edgePressure (rooted f) (growth f)⁻¹ < 2 := by sorry
+
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     rooted f 0 = 1 ∧ rooted f 1 = 1 ∧ 9/8 ≤ rooted f 2 := by sorry
