@@ -1,0 +1,147 @@
+module
+
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Group.Fin.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Interval
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
+open Finset
+open scoped Classical BigOperators
+noncomputable section
+
+-- BEGIN SHARED DEFINITIONS
+namespace ScoreLift
+
+abbrev Arcs (V : Type) := V → V → Bool
+
+def Tournament {V : Type} (F : Arcs V) : Prop :=
+  (∀ x, F x x = false) ∧ (∀ x y, x ≠ y → F y x = !(F x y))
+
+def wins {V : Type} [Fintype V] (F : Arcs V) (x : V) : ℕ :=
+  ∑ y, (F x y).toNat
+
+abbrev Fiber {V : Type} [Fintype V] (s : V → ℕ) :=
+  {F : Arcs V // Tournament F ∧ wins F = s}
+
+def stable {V G : Type} (τ : G → V → V) (F : Arcs V) : Prop :=
+  ∀ g x y, F (τ g x) (τ g y) = F x y
+
+abbrev Fixed {V G : Type} [Fintype V] (s : V → ℕ) (τ : G → V → V) :=
+  {F : Fiber s // stable τ F.val}
+
+def half (n : ℕ) := (n-1)/2
+
+abbrev Cyclic (n : ℕ) [NeZero n] :=
+  {D : Fin n → Bool // D 0 = false ∧ ∀ d, d ≠ 0 → D (-d) = !(D d)}
+
+def regular (n : ℕ) : Fin n → ℕ := fun _ => half n
+
+def orderWins (m : ℕ) : Arcs (Fin m) := fun i j => decide (j < i)
+
+variable {m l p : ℕ}
+
+abbrev Sheet (m l : ℕ) := Fin m → Fin l → Bool
+
+def rows (X : Sheet m l) (i : Fin m) := ∑ j, (X i j).toNat
+
+def cols (X : Sheet m l) (j : Fin l) := ∑ i, (X i j).toNat
+
+abbrev Tables (r : Fin m → ℕ) (c : Fin l → ℕ) :=
+  {X : Sheet m l // rows X = r ∧ cols X = c}
+
+abbrev Players (m l p : ℕ) := Fin m ⊕ (Fin l × Fin p)
+
+def query (p : ℕ) (r : Fin m → ℕ) (c : Fin l → ℕ) : Players m l p → ℕ
+  | .inl i => i.val + p * r i
+  | .inr (j,_) => half p + p * half l + (m - c j)
+
+variable [NeZero p]
+
+def rotate (m : ℕ) (g : Fin l → Fin p) : Players m l p → Players m l p
+  | .inl i => .inl i
+  | .inr (j,a) => .inr (j,a + g j)
+
+def build (R : Arcs (Fin m)) (C : Arcs (Fin l)) (X : Sheet m l)
+    (D : Fin l → Cyclic p) : Arcs (Players m l p)
+  | .inl i, .inl k => R i k
+  | .inl i, .inr (j,_) => X i j
+  | .inr (j,_), .inl i => !(X i j)
+  | .inr (j,a), .inr (k,b) => if j = k then (D j).val (b-a) else C j k
+
+end ScoreLift
+-- END SHARED DEFINITIONS
+
+open ScoreLift
+open scoped Classical BigOperators
+
+namespace ScoreLiftChallenge
+
+theorem orbit {G V : Type} [AddGroup G] [Fintype V] {p a : ℕ} [Fact p.Prime]
+    (size : Nat.card G = p^a) (s : V → ℕ) (τ : G → V → V)
+    (zero : ∀ x, τ 0 x = x) (comp : ∀ g h x, τ (g+h) x = τ h (τ g x))
+    (preserve : ∀ g x, s (τ g x) = s x) :
+    Nat.card (Fiber s) ≡ Nat.card (Fixed s τ) [MOD p] := by sorry
+
+theorem cycleDegree {n : ℕ} [NeZero n] (D : Cyclic n) (a : Fin n) :
+    (∑ b, (D.val (b-a)).toNat) = half n := by sorry
+
+theorem cycleCount {n : ℕ} [NeZero n] (odd : Odd n) :
+    Nat.card (Cyclic n) = 2^half n := by sorry
+
+theorem regularCount {p n k : ℕ} [Fact p.Prime] [NeZero n]
+    (size : n = p^k) (odd : Odd n) :
+    Nat.card (Fiber (regular n)) ≡ 2^half n [MOD p] := by sorry
+
+theorem rowsForced {m : ℕ} (R : Arcs (Fin m)) (ok : Tournament R) :
+    wins R = Fin.val ↔ R = orderWins m := by sorry
+
+theorem blocks {m l p : ℕ} [NeZero p] (R : Arcs (Fin m)) (C : Arcs (Fin l))
+    (X : Sheet m l) (D : Fin l → Cyclic p) (hr : Tournament R) (hc : Tournament C) :
+    Tournament (build R C X D) ∧ stable (rotate m) (build R C X D) := by sorry
+
+theorem shape {m l p : ℕ} [NeZero p] (F : Arcs (Players m l p)) (ok : Tournament F)
+    (fix : stable (rotate m) F) :
+    ∃ (R : Arcs (Fin m)) (C : Arcs (Fin l)) (X : Sheet m l) (D : Fin l → Cyclic p),
+      Tournament R ∧ Tournament C ∧ F = build R C X D := by sorry
+
+theorem totals {m l p : ℕ} [NeZero p] (R : Arcs (Fin m)) (C : Arcs (Fin l))
+    (X : Sheet m l) (D : Fin l → Cyclic p) (hc : Tournament C) :
+    (∀ i, wins (build R C X D) (.inl i) = wins R i + p * rows X i) ∧
+    (∀ j a, wins (build R C X D) (.inr (j,a)) = half p + p * wins C j + (m - cols X j)) := by sorry
+
+theorem scores {m l p : ℕ} [NeZero p] (R : Arcs (Fin m)) (C : Arcs (Fin l))
+    (X : Sheet m l) (D : Fin l → Cyclic p) (hr : Tournament R) (hc : Tournament C)
+    (r : Fin m → ℕ) (c : Fin l → ℕ) (hp : m < p) (bounds : ∀ j, c j ≤ m) :
+    wins (build R C X D) = query p r c ↔
+      R = orderWins m ∧ wins C = regular l ∧ rows X = r ∧ cols X = c := by sorry
+
+theorem factor {m l p : ℕ} [NeZero p] [Fact p.Prime] (r : Fin m → ℕ) (c : Fin l → ℕ)
+    (hp : m < p) (odd : Odd p) (bounds : ∀ j, c j ≤ m) :
+    Nat.card (Fiber (query p r c)) ≡ Nat.card (Tables r c) *
+      Nat.card (Fiber (regular l)) * (2^half p)^l [MOD p] := by sorry
+
+theorem congruence {m l p k : ℕ} [NeZero p] [NeZero l] [Fact p.Prime]
+    (r : Fin m → ℕ) (c : Fin l → ℕ) (hp : m < p) (odd : Odd p)
+    (bounds : ∀ j, c j ≤ m) (size : l = p^k) :
+    Nat.card (Fiber (query p r c)) ≡ 2^half (p*l) * Nat.card (Tables r c) [MOD p] := by sorry
+
+theorem close {m l p : ℕ} (r : Fin m → ℕ) (c : Fin l → ℕ)
+    (hp : m < p) (odd : Odd p) (ol : Odd l)
+    (near : ∀ i, r i ≤ half l + p ∧ half l ≤ r i + p) (v : Players m l p) :
+    2 * query p r c v + 1 ≤ m + l*p + 4*p^2 ∧
+    m + l*p ≤ 2 * query p r c v + 1 + 4*p^2 := by sorry
+
+theorem recover {m l : ℕ} (r : Fin m → ℕ) (c : Fin l → ℕ)
+    (primes : Finset ℕ) (valid : ∀ p ∈ primes, Nat.Prime p ∧ 2 < p)
+    (big : 2^(m*l) < ∏ p ∈ primes, p) (e : ℕ → ℕ) (y : ℕ)
+    (small : y ≤ 2^(m*l))
+    (res : ∀ p ∈ primes, 2^(e p) * y ≡ 2^(e p) * Nat.card (Tables r c) [MOD p]) :
+    y = Nat.card (Tables r c) := by sorry
+
+end ScoreLiftChallenge
