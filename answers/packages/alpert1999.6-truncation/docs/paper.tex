@@ -1,0 +1,642 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\hypersetup{pdftitle={When do Laplacian coordinates suffice for graph partitioning?},
+ pdfauthor={Formal Network Science},pdfsubject={Vector partitioning and bisection}}
+\title[Laplacian coordinates for graph partitioning]{When do Laplacian coordinates suffice\\for graph partitioning?}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C50. Secondary 05C05, 90C27, 90C22}
+\keywords{Spectral partitioning, bisection, Laplacian, vector partitioning}
+\date{}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\begin{document}
+\begin{abstract}
+Alpert, Kahng and Yao asked how well an optimal vector partition
+using the first \(d\) Laplacian eigenvectors approximates an optimal
+graph partition. With the largest eigenvalue as shift, \(n-1\)
+coordinates suffice for exact max-sum optimization. At \(n-2\)
+coordinates the ratio is unbounded even at each fixed even order
+at least four on weighted graphs. On simple unweighted graphs
+it can grow as \(\sqrt n\), and on trees as \(n^{1/3}\).
+For min-sum the weighted obstruction persists at \(n-1\).
+Every vector optimum can be bad. We give nested bounds, a relative
+error certificate and a test for all graph completions consistent
+with retained spectral data.
+\end{abstract}
+\maketitle
+
+\section{Which objective is truncated?}
+
+Let \(Q\) be the ordinary Laplacian of a finite undirected graph with
+nonnegative edge weights. For a partition \(P\) of its \(n\) vertices
+into nonempty classes write \(X_P\) for the matrix of their indicators.
+Throughout, \(\mathcal P\) is a nonempty family of admissible partitions.
+It can in particular impose the lower and upper class sizes of
+Alpert, Kahng and Yao \cite[eq.~(1)]{aky}. Their objective is
+\[
+ f(P)=\tr(X_P^\top Q X_P),
+\]
+which counts each crossing edge twice. Write \(0=\lambda_1\le\cdots
+\le\lambda_n\) with orthonormal columns \(u_i\) and \(u_1=\one/\sqrt n\).
+Put \(z_i(P)=\|X_P^\top u_i\|^2\).
+The min-sum and max-sum versions of the vector instance
+\cite[Theorems 4 and 8]{aky} respectively minimize and maximize
+\[
+ \sum_{i\le d}\lambda_i z_i(P),\qquad
+ \sum_{i\le d}(H-\lambda_i)z_i(P).
+\]
+These sums use the squared lengths of the class sums of the vertex
+vectors. The scale on column \(i\) is the square root of its coefficient.
+The full max-sum reduction allows \(H\ge\lambda_n\).
+The dimension here includes the constant column. Its max-sum
+contribution \(H\sum_C |C|^2/n\) is constant for prescribed sizes,
+but may matter for size intervals.
+
+The question in \cite[\S6, p.~24]{aky} concerns a global optimizer
+of the vector problem. The results below concern that optimizer,
+independently of any ordering or refinement procedure.
+
+\begin{mainanswer}
+For each fixed even \(n\ge4\), the following statements hold for
+bisections of connected positively weighted graphs.
+\begin{enumerate}
+\item At the canonical shift \(H=\lambda_n\), max-sum is exact for
+\(d\ge n-1\). At every \(2\le d\le n-2\) the ratio of true cost to
+optimal cost is unbounded, even for the best vector optimum and even
+with simple spectrum. The same examples work for every \(H\ge\lambda_n\).
+\item For min-sum the ratio is unbounded in this sense for every
+\(2\le d<n\). At \(d=1\) both objectives tie all bisections.
+In particular an arbitrary vector optimum need have no bounded ratio.
+\end{enumerate}
+At \(d=n-2\) and \(H=\lambda_n\) there are simple unweighted graphs
+on which every optimum has ratio \(\Omega(\sqrt n)\).
+On a family of trees the ratio is exactly \(q+2\) for
+\(n=2(400q^3+1)\), \(q\ge100000\).
+\end{mainanswer}
+
+Sections 2 and 3 give instance bounds and stopping tests.
+The weighted examples in Section 4 show why the dimension alone
+cannot replace a test. Sections 5 and 6 give the unweighted examples.
+
+\subsection*{Other spectral questions}
+Guattery and Miller \cite[\S7]{gm} obtain lower bounds for methods
+that threshold a vertex function of a restricted list of eigenvectors.
+In particular their examples exploit vertices receiving identical
+coordinates, which such a threshold cannot separate. Our optimizer
+can split identical rows to meet size constraints.
+Gunluk and Oliveira \cite[Theorems 1.1 and 1.2]{go}
+study the best sweep over individual normalized Laplacian eigenvectors
+for conductance. Here the objective combines coordinates and fixes
+admissible sizes. Shewchuk \cite[Appendix~D.1]{sh}
+expresses a truncated score as a quadratic form on the projected
+shore indicator and discusses approximation of the vector score.
+Our comparison concerns the true cut of an exact vector optimum.
+The circuit procedure of Kucar and Vannelli
+\cite{kv} includes rounding numerical placements. Zhang and Newman
+\cite[eqs.~(7)--(9)]{zn} truncate a modularity expansion and use a
+multiway heuristic. Both the operator and the partition objective
+matter in transferring a guarantee.
+
+\section{Bounds from a filled spectrum}
+
+For a set of retained indices \(S\), write \(\lambda^{S,H}\)
+for the sequence equal to \(\lambda_i\) on \(S\) and \(H\) elsewhere.
+Put
+\[
+ E(l,z)=\sum_i l_i z_i,\qquad
+ F_S(H,P)=E(\lambda^{S,H},z(P)),\qquad
+ V_S(H)=\min_{P\in\mathcal P}F_S(H,P).
+\]
+A subscript \(d\) abbreviates \(S=\{1,\ldots,d\}\).
+
+\begin{lemma}\label{lem:trace}
+For any real matrix \(U\) with columns \(u_i\), any class assignment
+\(P\) and any \(l\),
+\[
+ E(l,z(P))=\sum_{v,w:\,P(v)=P(w)} (U\diag(l)U^\top)_{vw}.
+\]
+\end{lemma}
+\begin{proof}
+Expand each squared class sum into ordered pairs of entries and
+interchange the sums over classes, pairs and columns.
+\end{proof}
+
+\begin{lemma}\label{lem:shift}
+If \(UU^\top=I\), then
+\[
+ F_S(H,P)+\sum_{i\in S}(H-\lambda_i)z_i(P)=nH.
+\]
+\end{lemma}
+\begin{proof}
+The left side is \(H\sum_i z_i(P)\). Apply Lemma~\ref{lem:trace}
+with all \(l_i=1\). Exactly the diagonal contributes.
+\end{proof}
+
+Thus the max-sum optimizer minimizes \(F_d(H,\cdot)\).
+Min-sum minimizes \(F_d(0,\cdot)\). Both are exact at \(d=n\).
+Omitting a mode whose eigenvalue equals the fill changes no cost.
+
+\begin{theorem}\label{thm:bracket}
+Let \(S\subseteq T\), \(a\le b\), and \(z\ge0\). Suppose
+\(a\le\lambda_i\le H\) off \(S\) and \(b\le\lambda_i\) off \(T\).
+Then
+\[
+ E(\lambda^{S,a},z)\le E(\lambda^{T,b},z)\le E(\lambda,z)
+ \le E(\lambda^{T,H},z)\le E(\lambda^{S,H},z).
+\]
+\end{theorem}
+\begin{proof}
+Compare coefficients on \(S\), \(T\setminus S\) and the complement of
+\(T\) separately, then sum against \(z\).
+\end{proof}
+
+For a fixed upper bound \(H\ge\lambda_n\), the values
+\(L_d=V_d(\lambda_{d+1})\) increase weakly and \(U_d=V_d(H)\)
+decrease weakly to \(f_*=\min f\), taking \(L_n=U_n=f_*\).
+Theorem~\ref{thm:bracket} proves this by minimization.
+The values require only retained data, an omitted lower endpoint
+and the size constraints. Any certified nondecreasing lower endpoints
+valid on the respective tails also work. In particular \(\lambda_d\)
+suffices in place of \(\lambda_{d+1}\).
+Either fill is a max-sum instance at dimension \(d\), since its
+retained coefficients are nonnegative. Only the upper fill needs
+to dominate the whole spectrum.
+
+\begin{theorem}\label{thm:approximation}
+Suppose \(0<a\le b,\ H>0,\ \lambda\ge0\), and \(a\le\lambda_i\le b\)
+off \(S\). For \(x,y\ge0\) with
+\(E(\lambda^{S,H},x)\le E(\lambda^{S,H},y)\),
+\[
+ \min(a,H)E(\lambda,x)\le\max(b,H)E(\lambda,y).
+\]
+\end{theorem}
+\begin{proof}
+Set \(A=\min(a,H), B=\max(b,H)\). Coefficient comparison gives
+\(H E(\lambda,x)\le B E(\lambda^{S,H},x)\) and
+\(A E(\lambda^{S,H},y)\le H E(\lambda,y)\).
+Multiply by \(A\) and \(B\) respectively, combine and cancel \(H\).
+\end{proof}
+
+For a returned optimum \(P_d\) and a true optimum, apply
+Theorem~\ref{thm:approximation} to their mass vectors. Every shift
+in \([\lambda_{d+1},\lambda_n]\) gives the factor
+\(\lambda_n/\lambda_{d+1}\) when the denominator is positive.
+For \(H\ge\lambda_n\) the factor is \(H/\lambda_{d+1}\).
+For example \(H=\lambda_n+\lambda_2\), discussed in
+\cite[Appendix~D.1]{sh}, guarantees \(1+\lambda_2/\lambda_n\)
+at \(d=n-1\) if \(\lambda_n>0\).
+The weighted example below attains the order of the canonical
+factor at \(d=n-2\).
+
+\section{Choosing a dimension for an instance}
+
+For relative tolerance \(\epsilon\ge0\) the first dimension with
+\(U_d\le(1+\epsilon)L_d\) suffices for the upper-fill optimizer,
+and so does every larger dimension with the same fixed fill.
+At the canonical shift this test passes by \(n-1\).
+The monotonicity is for the certificate. It requires no monotonicity
+of the true cost of the returned partition. When the graph is available,
+one may replace \(U_d\) by the true cost of any given output, including
+a min-sum output. For edge weights in \(\gamma\mathbb Z\) with
+\(\gamma>0\), the strict inequality \(f(P)-L_d<2\gamma\)
+certifies exactness. These tests avoid division when \(L_d=0\) or
+\(\lambda_{d+1}=0\).
+
+If only a single vector instance is solved, define
+\(R_d(P)=n-\sum_{i\le d}z_i(P)\).
+For the canonical upper fill with optimum value \(v\),
+\[
+ f(P_d)-f_*\le (\lambda_n-\lambda_{d+1})
+       \max_{P\in\mathcal P} R_d(P)
+ \le(\lambda_n-\lambda_{d+1})n(1-1/k)
+\]
+for \(k\) classes. Indeed the omitted correction at the true optimum
+bounds \(v-f_*\), and \(z_1\ge n/k\).
+For min-sum, the retained optimum itself is a lower bound and the
+additive loss is at most \(\lambda_n R_d(P_d)\).
+
+\subsection{A test using common completions}
+One may ask for a guarantee using only the given coordinates, without
+varying the unknown matrix separately for each partition.
+Let \(Q_0=\sum_{i\le d}\lambda_i u_i u_i^\top\) and
+\(\Pi=I-\sum_{i\le d}u_i u_i^\top\). Suppose
+\(d\ge1\) and an interval \([a,b]\) containing the tail is known,
+\(a\ge\lambda_d\). For a proposed output \(P\), competitor \(P'\)
+and desired factor \(\rho\ge1\) put
+\[
+ D=X_PX_P^\top-\rho X_{P'}X_{P'}^\top,\qquad Z=\Pi D\Pi .
+\]
+For a symmetric matrix \(Z\), let \(\tr Z_+\) denote the sum
+of its positive eigenvalues.
+
+\begin{lemma}\label{lem:support}
+For arbitrary real numbers \(z_i\) and \(a\le b\),
+\[
+ \max_{a\le v_i\le b}\sum_i(v_i-a)z_i=(b-a)\sum_i\max(z_i,0).
+\]
+\end{lemma}
+\begin{proof}
+Each term is bounded by its corresponding right-hand term. Set
+\(v_i=b\) where \(z_i\ge0\), and \(a\) elsewhere.
+\end{proof}
+
+Over symmetric matrices \(Q_0+Y\) with
+\(a\Pi\preceq Y\preceq b\Pi\) the worst excess
+\(f(P)-\rho f(P')\) equals
+\[
+ \tr((Q_0+a\Pi)D)+(b-a)\tr Z_+ .
+\]
+Indeed \(Y\) is supported on the omitted space. In an eigenbasis of
+\(Z\) on that space its diagonal lies in \([a,b]\), and the trace
+depends only on this diagonal. The diagonal choice in
+Lemma~\ref{lem:support} is feasible. Nonpositive excess for all
+competitors suffices. To test exactly the class of graph completions,
+maximize \(\tr((Q_0+Y)D)\) under the same constraints and
+\((Q_0+Y)_{ij}\le0\) for all \(i\ne j\).
+This is a semidefinite program. The constant mode guarantees row
+sums zero, so each feasible matrix is precisely a graph Laplacian
+with the prescribed leading data and tail bounds. Conversely every
+such graph is feasible. Compactness gives the maximum.
+This test uses a fixed shift chosen for all completions, for example
+the supplied bound \(b\). It allows a true largest eigenvalue
+smaller than \(b\).
+
+For each \(d\), testing every vector optimum against every admissible
+competitor gives a necessary and sufficient guarantee for all such
+graphs and all choices of a vector optimum. Taking the least passing
+\(d\) answers the robust version of the dimension question.
+For a particular known graph one can instead use its actual \(Y\)
+in each comparison. The exact tests can require enumeration. The
+nested bounds above offer a stopping test without that universal
+comparison, assuming the relevant vector instances can be solved.
+
+\section{Weighted obstructions}
+
+For a bisection use signs \(s\in\{-1,1\}^n\) with sum zero. Count
+each crossing edge once, so the cost is \(C=s^\top Qs/4=f/2\).
+A nonconstant mode contributes \((u_i^\top s)^2/2\) to \(z_i\).
+We work with unnormalized squared sign projections when comparing
+scores, as the common factor does not affect optimization.
+
+\subsection{Max-sum}
+Take even \(n\ge4\). Start with all edges of weight \(1/n\).
+Distinguish two vertices called hubs and add weight one between each
+hub and each of the \(m=n-2\) other vertices, called leaves.
+Add weight \(W>1\) to the hub edge.
+Within the leaf contrast space (zero sum and zero at the hubs),
+choose as first unit vector \(r\) a balanced leaf sign vector
+divided by \(\sqrt m\). Complete it to an orthonormal basis there.
+On the remaining basis vectors add distinct positive spectral shifts
+less than \(1/(2n)\), by adding the corresponding multiples of
+their rank-one projectors to \(Q\).
+This matrix perturbation has row sums zero and operator norm
+less than \(1/(2n)\). All off-diagonal entries remain strictly
+negative.
+
+The constant gives eigenvalue zero, \(r\) gives \(3\), and the other
+leaf contrasts give \(3\) plus their individual shifts.
+The contrast between the hub and leaf groups gives \(n+1\), and the
+difference of the two hubs gives \(n-1+2W\).
+They are all distinct. For \(2\le d\le n-2\) every nonconstant
+retained vector is a leaf contrast.
+
+\begin{lemma}\label{lem:leaves}
+Suppose \(x,y_i\ge0,\ x+\sum_i y_i\le m,\ h>0,\ w_i<h\).
+If \(hx+\sum_i w_i y_i\ge hm\), then \(x=m\).
+\end{lemma}
+\begin{proof}
+Replacing the \(w_i\) by \(h\) gives at most \(hm\) and increases
+the sum strictly if any \(y_i>0\). The conclusion follows.
+\end{proof}
+
+Use \(x=(r^\top s)^2\), \(h=H-3\), and the other retained
+squares and weights as \(y_i,w_i\). Bessel's inequality on the
+leaves gives the budget \(m\). Matching the prescribed leaf signs
+and giving opposite signs to the hubs attains \(hm\).
+By Lemma~\ref{lem:leaves}, every optimizer agrees with the balanced
+leaf signs up to reversal, forcing the hubs apart. It pays at least
+\(W\). Keeping the hubs together costs at most
+\(n/4+n+1/8\), by the complete background, the two stars and the
+perturbation norm. This proves the asserted divergence at each
+fixed order. At \(d=n-2\), \(W\ge n\), it gives a constant times
+\(\lambda_n/\lambda_{n-1}\), uniformly in \(n,W\).
+
+The same obstruction works at \(2\le d\le n-2\) for any
+nonincreasing nonnegative retained weights with positive weight on
+\(r\), including equal weights or reciprocals on the nonconstant
+modes as in \cite[p.~16]{aky}. Indeed the score attains the maximal
+weight times \(m\), forcing equality in the leaf projection budget
+even when some weights tie. The leaf signs then sum to zero.
+This argument also covers finite shifts \(H\ge\lambda_d\)
+with \(H>3\) in place of a global upper bound.
+
+\subsection{A loose shift even with one omission}
+For a concrete distinction between the canonical shift and an
+arbitrary upper bound, take the path on four vertices with weights
+\(W,1,W\), \(W>1\). Reflection splits the spectrum into the even
+eigenvalues \(0,2W\) and the odd eigenvalues
+\(W+1\pm\sqrt{W^2+1}\), by diagonalizing the odd block with
+diagonal \(W,W+2\) and off-diagonal \(-W\).
+The top eigenvector is proportional to \((a,-b,b,-a)\) with
+\(0<a<b\). At \(d=3\), the completed cost of a shore is its true
+cut plus \(H-\lambda_4\) times its squared projection onto the
+unit top mode. Only the middle pair and its complement have
+zero projection. Taking \(H\) sufficiently large forces cost \(2W\)
+against optimum one. In this example \(H\) grows faster than
+\(\lambda_4\).
+
+\subsection{Min-sum}
+For every even \(n=2m\ge4\), start with disjoint unit cliques
+of order \(m\). Let \(x\) be their separating sign vector.
+Add weight \(\epsilon/n\) between every pair of vertices, with
+\(0<\epsilon<1/n\). The clique contrast has eigenvalue \(\epsilon\)
+and the space perpendicular to \(\one,x\) has eigenvalue
+\(m+\epsilon\).
+
+Choose balanced signs \(y\) summing to zero on the first clique
+when \(m\) is even and to one there when \(m\) is odd. Write
+\(\rho=x^\top y/n\), so \(\rho=0\) or \(1/m\).
+Choose an orthonormal basis of the latter space with last vector
+parallel to \(y-\rho x\). Add distinct increasing positive shifts
+below \(\epsilon/(2n)\) in this basis. As before this preserves
+positive edge weights and gives simple spectrum. For any
+\(2\le d<n\), the retained sign energy of \(y\) is
+\(n\epsilon\rho^2<n\epsilon\), the energy of \(x\).
+Thus every min-sum optimum splits a unit clique, paying at least
+one because the perturbation is positive semidefinite.
+The true optimum \(x\) costs \(n\epsilon/4\).
+For \(d=1\), the only column has eigenvalue zero and the constant
+projection is fixed on bisections. The same graph gives an
+arbitrarily bad tied optimum.
+
+\section{A tree with a forced cut size}
+
+Let \(q\ge100000\) be an integer, \(p=400q^3\), and take adjacent
+vertices \(u,v\). Attach \(p\) leaves at \(u\) and \(q\) at \(v\).
+Extend one of the latter, \(y\), by a path adding a further \(p-q\)
+vertices called the tail. The order is \(2(p+1)\).
+Cutting \(uv\) gives a balanced cut of cost one.
+
+\subsection{The omitted mode}
+Write \(l=\lambda_{n-1}\), \(H=\lambda_n\).
+The principal matrix on \(u,v\) has diagonal \(p+1,q+1\)
+and off-diagonal \(-1\), so \(l\ge q\) by interlacing.
+Deleting \(u\) gives a principal matrix with a unit diagonal block
+on its leaves. The other block is a star Laplacian of norm \(q+1\)
+extended by zeros, plus a unit diagonal entry at \(v\) and the path
+Laplacian starting at \(y\) of norm at most four.
+Thus \(l\le q+6\). Deleting both centers gives norm at most four by
+absolute row sums, so \(\lambda_{n-2}\le4\). The diagonal at \(u\)
+and twice the maximum degree give \(p+1\le H\le3p\).
+In particular \(l\) is simple.
+
+Normalize an \(l\)-eigenvector \(b\) by \(b_v=1\).
+The leaf equations and the equation at \(u\) give
+\[
+ b_u=\frac{1}{p+1-l+p/(l-1)}\in(0,2/p),
+ \qquad B=\frac1{l-1}.
+\]
+The leaves at \(u\) have value \(-b_u B\) and ordinary leaves at
+\(v\) have value \(-B\). On \(y\) and the tail the restriction \(w\)
+satisfies \(lw=Rw-e_y\), with principal matrix \(R\) of absolute
+column sums at most four and first coordinate vector \(e_y\).
+These equations justify the normalization. If \(b_v=0\) then the
+positive denominator forces \(b_u=0\), and \(l>4\) forces
+\(w=0\), giving the zero vector.
+
+\begin{lemma}\label{lem:path}
+Let \(l>4\), \(\|e\|_1=1\), and let every absolute column sum of
+\(R\) be at most four. If \(lw=Rw-e\), then
+\[
+ \|w+e/l\|_1\le\frac4{l(l-4)} .
+\]
+\end{lemma}
+\begin{proof}
+Since \(l\|w\|_1\le4\|w\|_1+1\), use
+\(\|w+e/l\|_1=\|Rw\|_1/l\le4\|w\|_1/l\).
+\end{proof}
+
+The equation at \(v\) yields
+\[
+ l=q+1-b_u+(q-1)B-w_y
+ \ge q+1-2/p+(q-1)/(q+5)-1/(q-4)
+ \ge q+7/4 .
+\]
+In addition \(1\le N=\|b\|_2^2\le4\), since
+\(N\le1+4(1+pB^2)/p^2+(q-1)B^2+1/(q-4)^2\).
+
+At \(d=n-2\) the fill equals the largest eigenvalue. Only the
+penultimate eigenvalue changes. For the shore \(S\) omitting \(u\),
+the vector optimizer minimizes
+\[
+ J=C+G\Big(\sum_{i\in S} b_i\Big)^2,
+ \qquad G=(H-l)/N ,
+\]
+since \(C=\one_S^\top Q\one_S\), and the complementary shore
+has the same completed cost.
+
+\begin{lemma}\label{lem:parameters}
+Given \(q\ge100000,\ q+7/4\le l\le q+6,\ 400q^3+1\le H\le1200q^3\)
+and \(1\le N\le4\), we have
+\[
+ 1/(2q)\le B\le1/(q+3/4),\qquad 80q^3\le G\le1200q^3.
+\]
+\end{lemma}
+\begin{proof}
+Use \(q+3/4\le l-1\le q+5\le2q\) and
+\(400q^3-q-5\ge320q^3\).
+\end{proof}
+
+\subsection{The optimization over balanced shores}
+Write \(h=\one_S(v)\). Let \(a\) be the number of selected leaves
+at \(u\), \(j\) the number of selected neighbors of \(v\) other than
+\(u\) (including \(y\) if selected), \(t\) the number of selected
+tail vertices, and \(c\) the number of crossings on the path from
+\(y\) along the tail. Call a profile \((h,a,j,t,c)\) feasible if
+\(h\in\{0,1\}\), the counts are nonnegative integers and
+\[
+ \begin{gathered}
+ a+j+t+h=p+1,\quad a\le p,\quad j\le q,\quad t\le p-q,\\
+ j=0,\ t>0\ \Longrightarrow\ c>0 .
+ \end{gathered}
+\]
+These are necessary conditions. In terms of a profile and a real
+error \(e\), write
+\[
+ C=a+c+\begin{cases}1+q-j& h=1,\\ j&h=0,\end{cases}
+ \qquad J=C+G(h-jB+e)^2.
+\]
+For a shore the equations are exact with
+\(e=\sum_{i\in S}b_i-h+jB\). When \(C\le q+2\), we have
+\(a\le q+2\) and by Lemma~\ref{lem:path}
+\[
+ |e|\le\frac{4}{l(l-4)}+\frac1{l(l-1)}
+            +\frac{2(q+2)B}{p}\le\frac8{q^2}.
+\]
+The middle term replaces \(1/l\) by \(B\) at \(y\).
+
+\begin{lemma}\label{lem:barrier}
+For a feasible profile, assume \(1/(2q)\le B\le1/(q+3/4)\),
+\(G\ge80q^3\), \(|e|\le8/q^2\) and \(C\le q+1\).
+Then \(J\ge5q\).
+\end{lemma}
+\begin{proof}
+If \(h=1\), then \(1-jB\ge1-q/(q+3/4)\ge1/(2q)\).
+For \(h=0\) we must have \(j\ge1\). Otherwise \(a\ge q+1\)
+by balance, forcing \(a=q+1,c=0,t=p-q>0\), against feasibility.
+Hence \(jB\ge1/(2q)\) in this case. In either case
+\(|h-jB+e|\ge1/(4q)\), giving the bound.
+\end{proof}
+
+Use the trial profile \((0,q+1,0,p-q,1)\) with error \(z\).
+The entire tail and \(q+1\) leaves at \(u\) realize this profile.
+Its cut is \(q+2\).
+
+\begin{theorem}\label{thm:tree}
+Let \(1/(2q)\le B\le1/(q+3/4)\), \(80q^3\le G\le1200q^3\)
+and \(|z|\le8/q^2\). For any feasible profile assume
+\(|e|\le8/q^2\) whenever \(C\le q+2\). If its \(J\) is at most
+the trial value then \(C=q+2\).
+\end{theorem}
+\begin{proof}
+The trial value is at most \(q+2+1200q^3(8/q^2)^2<q+3\),
+so \(C\le q+2\) by integrality. Lemma~\ref{lem:barrier} rules
+out \(C\le q+1\).
+\end{proof}
+
+Every vector optimizer meets the comparison hypothesis.
+The ratio on this tree is therefore exactly \(q+2\).
+
+\section{A square-root loss on simple graphs}
+
+Take \(q\ge100000\) divisible by \(100\), replace \(p\) by
+\((10q)^4\), and add edges among the \(p\) leaves at \(u\).
+For one factor take a cycle of length \(1000\), replace each vertex
+by \(q/100\) independent vertices and replace each edge by a complete
+bipartite graph between the corresponding cells. This gives \(10q\)
+vertices. On functions constant within each cell its Laplacian is
+\(q/100\) times the cycle Laplacian, whose Fourier modes have
+eigenvalues \(2-2\cos(2\pi j/1000)\). On the orthogonal complement
+the adjacency vanishes and the Laplacian equals \(2q/100\) times
+the identity. Use the Cartesian fourth power of the factor.
+Its Laplacian sums the individual operators acting on separate
+coordinates, so tensor products of the eigenbases give all
+eigenvalues by addition. Its degree is \(0.08q\), its largest
+eigenvalue is at most \(0.16q\), and its spectral gap is
+\[
+ \delta q,\qquad \delta=(2-2\cos(2\pi/1000))/100>0 .
+\]
+
+In the full graph, vectors supported on those leaves with sum zero
+form an invariant subspace carrying the product Laplacian plus
+the identity. Its largest eigenvalue is less than \(q\). On the
+orthogonal complement the added edges act as zero. Thus \(H,l,b\)
+are unchanged from the undecorated tree with this \(p\), since both
+high modes are constant on the leaves. The estimates in Section 5
+through the norm bound used only \(p\ge400q^3\).
+In particular \(p/5\le G\le3p\), the bounds on \(B\) persist, and
+the projection error satisfies \(|e|\le8/q^2\) when the selected
+number \(m\) of these leaves is at most \(q+2\).
+
+The true optimum remains one. The trial shore still exists and now
+gives
+\[
+ J\le q+2+0.08q(q+1)+3p(8/q^2)^2<q^2,
+\]
+because the last term is \(1920000\). For any shore \(C\ge m\).
+Projecting its indicator on the product off the constant mode gives
+squared norm \(m(1-m/p)\), hence
+\(C\ge\delta q m(1-m/p)\) by the spectral gap.
+If \(h=0\) then \(m+j\ge q+1\) by balance.
+
+\begin{theorem}\label{thm:expansion}
+Suppose \(q\ge100000,\ p=(10q)^4,\ \delta>0,\ 0\le m\le C\)
+and \(C\ge\delta q m(1-m/p)\). Let \(1/(2q)\le B\le1/(q+3/4)\),
+\(G\ge p/5,\ h\in\{0,1\},\ j\le q\). Assume
+\(m+j\ge q+1\) when \(h=0\) and \(|e|\le8/q^2\) when \(m<q/2\).
+Then
+\[
+ C+G(h-jB+e)^2\le q^2\quad\Longrightarrow\quad
+ C\ge\min(1,\delta/4)q^2 .
+\]
+\end{theorem}
+\begin{proof}
+We have \(m\le C\le q^2\le p/2\). Suppose \(m<q/2\).
+If \(h=0\) then \(j\ge1\), while for \(h=1\) we have
+\(1-jB\ge1-q/(q+3/4)\ge1/(2q)\).
+In either case \(|h-jB+e|\ge1/(4q)\), giving a penalty at least
+\(p/(80q^2)=125q^2\), a contradiction.
+Thus \(m\ge q/2\), giving \(C\ge\delta q^2/4\).
+\end{proof}
+
+Every optimum of the vector problem has \(J\) at most the trial
+value. The true cost of each such optimum is therefore of order
+\(q^2=\Theta(\sqrt n)\). This proves the unweighted assertion of
+the main theorem. The optimal worst-case growth rate restricted
+to simple graphs is a separate question.
+
+\begin{thebibliography}{9}
+
+\bibitem{aky}
+Charles J. Alpert, Andrew B. Kahng and So-Zen Yao,
+\textit{Spectral partitioning with multiple eigenvectors},
+Discrete Appl. Math. \textbf{90} (1999), 3--26.
+\doi{10.1016/S0166-218X(98)00083-3}.
+
+\bibitem{gm}
+Stephen Guattery and Gary L. Miller,
+\textit{On the quality of spectral separators},
+SIAM J. Matrix Anal. Appl. \textbf{19} (1998), 701--719.
+\doi{10.1137/S0895479896312262}.
+
+\bibitem{go}
+Kyra Gunluk and Thiago Oliveira,
+\textit{Polynomial lower bounds on eigenvector sweeps for sparsest cut},
+preprint (2026), \arx{2612.36995v1}.
+
+\bibitem{kv}
+Dorothy Kucar and Anthony Vannelli,
+\textit{Using eigenvectors to partition circuits},
+INFORMS J. Comput. \textbf{18} (2006), 197--208.
+\doi{10.1287/ijoc.1050.0154}.
+
+\bibitem{sh}
+Jonathan Richard Shewchuk,
+\textit{Allow me to introduce spectral and isoperimetric graph partitioning},
+\href{https://people.eecs.berkeley.edu/~jrs/papers/partnotes.pdf}{draft notes} (2020).
+
+\bibitem{zn}
+Xiao Zhang and M. E. J. Newman,
+\textit{Multiway spectral community detection in networks},
+Phys. Rev. E \textbf{92} (2015), 052808.
+\doi{10.1103/PhysRevE.92.052808}.
+
+\end{thebibliography}
+\end{document}
