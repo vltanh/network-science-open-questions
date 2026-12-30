@@ -947,6 +947,29 @@ theorem sphereDeviations {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
     Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
       (fun j => Counts.speed (L j)) t := by sorry
 
+/-- Independent displacements within mutually separated site regions, including
+all assignments of labels. -/
+theorem siteVolume {n : ℕ} {D : Set (Space 3)} (hD : MeasurableSet D)
+    (hV : volume D ≠ ⊤) (U : Fin n → Set (Space 3))
+    (hU : ∀ i, MeasurableSet (U i)) (hs : ∀ i, U i ⊆ D)
+    (hsep : ∀ i j, i ≠ j → ∀ x ∈ U i, ∀ y ∈ U j, 1 ≤ ∑ l, (x l - y l)^2) :
+    (∏ i, volume.real (U i)) ≤ gasCoeff hardCore D n := by sorry
+
+/-- The even or odd sublattice in a free cube provides an explicit trial volume. -/
+theorem freeTrial {L j : ℕ} (hL : 0 < L) {u : ℝ} (hu : 0 < u) (hu' : u ≤ 1)
+    (hroom : (j:ℝ) + u ≤ Real.sqrt 2 * L) :
+    let N := ((j+1)^3+1)/2
+    (u / (100 * L))^(3*N) ≤ gasCoeff hardCore (cube 3 L) N := by sorry
+
+/-- In free cubes the pressure asymptotic in the bulk implies an exact criterion
+for the deficit large deviation principle. -/
+theorem sphereThreshold {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
+    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
+    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) :
+    Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
+        (fun j => Counts.speed (L j)) t ↔
+      Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0) := by sorry
+
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}
     (ht : 0 < t) (hc : 0 < c) (hB : 0 ≤ B) (hq : 0 < q) (hq' : q < 1)
