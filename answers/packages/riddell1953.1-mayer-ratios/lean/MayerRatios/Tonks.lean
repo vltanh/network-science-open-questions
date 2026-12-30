@@ -70,7 +70,7 @@ private lemma product_identity {u : ℕ → ℝ} {x : ℝ}
   change x * U * (1-x*A/2) = x*A
   linarith only [congrArg (x * ·) h]
 
-private lemma pressure_derivative {r x : ℝ} {u : ℕ → ℝ} (hu : ∀ n, 0 ≤ u n)
+lemma pressure_derivative {r x : ℝ} {u : ℕ → ℝ} (hu : ∀ n, 0 ≤ u n)
     (hs : ∀ t ∈ Set.Ico 0 r, Summable (fun n => u n * t^n)) (hx : x ∈ Set.Ico 0 r) :
     HasDerivAt (edgePressure u) (stepSeries u x) x := by
   obtain ⟨b,hxb,hb⟩ := exists_between hx.2

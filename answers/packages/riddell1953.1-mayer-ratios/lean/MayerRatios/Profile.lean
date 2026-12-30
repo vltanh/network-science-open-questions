@@ -121,7 +121,7 @@ private lemma partial_increment {r x : ℝ} {u : ℕ → ℝ} (hu : ∀ n, 0 ≤
   apply le_trans _ (h hx hy' hxy.le)
   exact le_add_of_nonneg_right (by positivity)
 
-private lemma pressure_increment {r x : ℝ} {u : ℕ → ℝ} (hu : ∀ n, 0 ≤ u n)
+lemma pressure_increment {r x : ℝ} {u : ℕ → ℝ} (hu : ∀ n, 0 ≤ u n)
     (hs : ∀ t ∈ Set.Ico 0 r, Summable (fun n => u n * t^n))
     (hb : ∀ t ∈ Set.Ico 0 r, (r-t)*(5*r-3*t)*(stepSeries u t)^2 ≤ 4)
     (hr : Summable (fun n => u n * r^(n+1) / (n+1:ℝ))) (hx : x ∈ Set.Ico 0 r) :
