@@ -437,6 +437,20 @@ structure Thresholds (a : ℝ) (τ : Measure ℝ) : Prop where
   support : ∀ b : ℝ, a < b → 0 < τ (Set.Iio b)
 
 
+/-- Column zero of the n-th power of a tridiagonal matrix. -/
+def firstColumn (J : ℕ → ℕ → ℝ) : ℕ → ℕ → ℝ
+  | 0, j => if j = 0 then 1 else 0
+  | n+1, j => ∑ k ∈ Finset.range (j+2), J j k * firstColumn J n k
+
+/-- The operator bound is tested on finite principal blocks. -/
+structure JacobiModel (M : ℕ → ℝ) (B : ℝ) (J : ℕ → ℕ → ℝ) : Prop where
+  symm : ∀ i j, J i j = J j i
+  band : ∀ i j, i+1 < j → J i j = 0
+  bound : ∀ n (c : Fin n → ℝ),
+    ∑ i : Fin n, (∑ j : Fin n, J i j * c j)^2 ≤ B^2 * ∑ i : Fin n, c i ^ 2
+  powers : ∀ n, firstColumn J n 0 = M n
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
@@ -1184,6 +1198,16 @@ theorem monotonePressure {a : ℝ} {τ : Measure ℝ} (ht : Thresholds a τ) :
       (∀ t : ℝ, P (Real.exp t) = (physicalPressure (thresholdGas τ) t : ℂ)) ∧
       ∀ z : ℂ, ‖z‖ < radius (thresholdGas τ) →
         HasSum (fun n => (graphMayer (thresholdGas τ) n : ℂ)*z^n) (P z) := by sorry
+
+
+/-- Orthonormal polynomials give a bounded symmetric tridiagonal representation. -/
+theorem monotoneJacobi {a : ℝ} {τ : Measure ℝ} (ht : Thresholds a τ) :
+    ∃ J, JacobiModel (moment (thresholdGas τ)) (radius (thresholdGas τ))⁻¹ J := by sorry
+
+/-- Even without imposing a bound on the entries, the gap example fails. -/
+theorem gapNoJacobi (J : ℕ → ℕ → ℝ)
+    (hs : ∀ i j, J i j = J j i) (hb : ∀ i j, i+1 < j → J i j = 0) :
+    ¬ ∀ n, firstColumn J n 0 = moment (shell 4) n := by sorry
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/

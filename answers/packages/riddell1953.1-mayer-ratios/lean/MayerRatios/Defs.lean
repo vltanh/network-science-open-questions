@@ -437,6 +437,20 @@ structure Thresholds (a : ℝ) (τ : Measure ℝ) : Prop where
   support : ∀ b : ℝ, a < b → 0 < τ (Set.Iio b)
 
 
+/-- Column zero of the n-th power of a tridiagonal matrix. -/
+def firstColumn (J : ℕ → ℕ → ℝ) : ℕ → ℕ → ℝ
+  | 0, j => if j = 0 then 1 else 0
+  | n+1, j => ∑ k ∈ Finset.range (j+2), J j k * firstColumn J n k
+
+/-- The operator bound is tested on finite principal blocks. -/
+structure JacobiModel (M : ℕ → ℝ) (B : ℝ) (J : ℕ → ℕ → ℝ) : Prop where
+  symm : ∀ i j, J i j = J j i
+  band : ∀ i j, i+1 < j → J i j = 0
+  bound : ∀ n (c : Fin n → ℝ),
+    ∑ i : Fin n, (∑ j : Fin n, J i j * c j)^2 ≤ B^2 * ∑ i : Fin n, c i ^ 2
+  powers : ∀ n, firstColumn J n 0 = M n
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
