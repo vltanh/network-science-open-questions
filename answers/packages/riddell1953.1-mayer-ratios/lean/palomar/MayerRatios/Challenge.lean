@@ -9,6 +9,7 @@ public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import Mathlib.Tactic
 
 @[expose] public section
@@ -624,15 +625,6 @@ theorem activityLaw {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive
 theorem graphMayer_eq_mayer {f : Space d → ℝ} (hf : Repulsive f) :
     graphMayer f = mayer f := by sorry
 
-/-- Finite enclosures of the exponential growth constant. -/
-theorem growthBounds {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
-    Real.sqrt (9/8) ≤ growth f ∧ growth f ≤ Real.exp 1 ∧
-    (∀ n : ℕ, 1 ≤ rooted f n ∧ rooted f n ≤ growth f ^ n) ∧
-    (∀ K : ℕ, 0 < K → ∃ j : ℕ, K < 3*j ∧ j ≤ K ∧
-      Real.log (growth f) ≤ Real.log (rooted f j) / j + allowance K) ∧
-    ∀ n : ℕ, 1 ≤ n → n * Real.log (growth f) - Real.log (rooted f n) ≤
-      (1 + Real.log n / Real.log (3/2)) * (6 * Real.log (n+1:ℝ) + 5) := by sorry
-
 /-- Positive activity, with no assumption of analyticity at high activity. -/
 theorem thermodynamic {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     (∀ t, Tendsto (fun N => boxPressure f N t) atTop (𝓝 (physicalPressure f t))) ∧
@@ -644,21 +636,10 @@ theorem pressureSeries {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repuls
     (t : ℝ) (ht : Real.exp t ≤ radius f) :
     HasSum (fun n => graphMayer f n * Real.exp t ^ n) (physicalPressure f t) := by sorry
 
-/-- Hard rods give a simultaneous lower bound on the normalized coefficients. -/
-theorem rodBound {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
-    (n+1:ℝ)^n / (2^n * n.factorial) ≤ rooted f n := by sorry
-
 /-- Dimension-free bounds on the growth rate and activity radius. -/
 theorem radiusInterval {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     Real.exp 1 / 2 ≤ growth f ∧ growth f ≤ Real.exp 1 ∧
     (Real.exp 1)⁻¹ ≤ mass f * radius f ∧ mass f * radius f ≤ 2 / Real.exp 1 := by sorry
-
-/-- The exact one-dimensional exclusion coefficient and growth rate. -/
-theorem hardRods {a : ℝ} (ha : 0 < a) :
-    let f := fun x : Space 1 => if |x 0| < a then (1:ℝ) else 0
-    Repulsive f ∧ mass f = 2*a ∧
-      (∀ n : ℕ, rooted f n = (n+1:ℝ)^n / (2^n * n.factorial)) ∧
-      growth f = Real.exp 1 / 2 := by sorry
 
 /-- The exact range is realized in dimension one. -/
 theorem growthRange :
@@ -707,11 +688,6 @@ theorem edgeSum {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) 
     let r := (growth f)⁻¹
     Summable (fun n => rooted f n * r^(n+1) / (n+1:ℝ)) ∧
       edgePressure (rooted f) r ≤ 2 := by sorry
-
-/-- Pointwise decay at the dimension-dependent exponent. -/
-theorem dimensionDecay {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
-    ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ,
-      (rooted f n / growth f ^ n)^(2*(d+1)) * (n+1:ℝ)^d ≤ B := by sorry
 
 /-- Comparison with the unrooted Cayley series, followed by the radial tail. -/
 theorem pressureCeiling {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
@@ -834,11 +810,6 @@ theorem monotonePressure {a : ℝ} {τ : Measure ℝ} (ht : Thresholds a τ) :
 theorem monotoneJacobi {a : ℝ} {τ : Measure ℝ} (ht : Thresholds a τ) :
     ∃ J, JacobiModel (moment (thresholdGas τ)) (radius (thresholdGas τ))⁻¹ J := by sorry
 
-/-- Even without imposing a bound on the entries, the gap example fails. -/
-theorem gapNoJacobi (J : ℕ → ℕ → ℝ)
-    (hs : ∀ i j, J i j = J j i) (hb : ∀ i j, i+1 < j → J i j = 0) :
-    ¬ ∀ n, firstColumn J n 0 = moment (shell 4) n := by sorry
-
 /-- Positive linear density of partition zeros in any prescribed narrow sector. -/
 theorem highBarrier {h ε : ℝ} (hh : 0 < h) (hw : h ≤ 1) (he : 0 < ε) :
     ∀ᶠ p : ℝ in 𝓝[>] (0:ℝ), Repulsive (barrier h p) ∧
@@ -851,6 +822,30 @@ theorem lowBarrier {h : ℝ} (hh : 0 < h) (hw : h ≤ 1) :
     ∀ᶠ p : ℝ in 𝓝[≤] (1:ℝ), Repulsive (barrier h p) ∧
       ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, z.im ≠ 0 ∨ -radius (barrier h p) < z.re) →
         ∀ᶠ L : ℝ in atTop, ∀ z ∈ K, gasSum (barrier h p) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by sorry
+
+/-- A uniformly bounded second moment about suitable centers under exponential tilts
+gives a sector without accumulation of partition zeros. -/
+theorem sectorFree {τ : Measure ℝ} (ht : Thresholds 1 τ)
+    (hv : ∃ C : ℝ, ∀ x : ℝ, 0 ≤ x → ∃ b : ℝ,
+      (1+x^2) * (∫ t, (t-b)^2 * Real.exp (-x*t) ∂τ) ≤ C * ∫ t, Real.exp (-x*t) ∂τ) :
+    ∃ η : ℝ, 0 < η ∧ ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, |z.im| < η*z.re) →
+      ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
+        gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by sorry
+
+/-- A positive atom at the core suffices for a sector. -/
+theorem atomSector {τ : Measure ℝ} (ht : Thresholds 1 τ) (hm : 0 < τ {1}) :
+    ∃ η : ℝ, 0 < η ∧ ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, |z.im| < η*z.re) →
+      ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
+        gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by sorry
+
+/-- In the weak topology a generic fixed law has zeros in every positive sector. -/
+theorem genericSectors :
+    ∀ᶠ μ : ProbabilityMeasure (Set.Icc (1:ℝ) 2) in residual _,
+      let τ := Measure.map (fun x => x.val) (μ : Measure (Set.Icc (1:ℝ) 2))
+      Thresholds 1 τ ∧ ∀ ε M : ℝ, 0 < ε → 0 < M →
+        ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, M < z.re ∧ 0 < z.im ∧ z.im < ε * z.re) ∧
+          ∃ c : ℝ, 0 < c ∧ ∀ᶠ L : ℝ in atTop,
+            zerosAtLeast (gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L))) K (c*L) := by sorry
 
 /-- Bond differentiation with a uniform bound for the error in the convolution. -/
 theorem bondVariation {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
@@ -939,12 +934,6 @@ theorem energyCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repul
     (hle : ∀ j, f ≤ g j) (hm : ∀ j, mass (g j) - mass f = H) :
     Tendsto (fun j => radius (g j)) atTop (𝓝 (limitingRadius f H)) ↔
       Tendsto (fun j => energy (g j - f)) atTop (𝓝 0) := by sorry
-
-/-- The infimum is unchanged when adding only hard exclusions. -/
-theorem hardInfimum {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    {H : ℝ} (hH : 0 < H) :
-    IsGLB {R | ∃ g, Repulsive g ∧ f ≤ g ∧ mass g - mass f = H ∧
-      (∀ x, g x = f x ∨ g x = 1) ∧ R = radius g} (limitingRadius f H) := by sorry
 
 /-- Sharp fixed-mass modulus for pure exclusions. -/
 theorem sharpExclusions {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
