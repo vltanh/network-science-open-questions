@@ -315,6 +315,45 @@ def entropyDual (p : ℝ → ℝ) (ρ : ℝ) := sInf {y | ∃ t : ℝ, y = p t -
 
 -- END SHARED PHYSICAL DEFINITIONS
 
+-- BEGIN SHARED CONTACT DEFINITIONS
+namespace Packing
+
+def basal : Space 3 := ![1,0,0]
+def second : Space 3 := ![1/2,Real.sqrt 3 / 2,0]
+def up : Space 3 := ![0,0,Real.sqrt (2/3)]
+
+abbrev Cell (k : ℕ) := Fin (k^2) × Fin (k^2) × Fin k
+def pin {k : ℕ} (j : Cell k) := j.1.val = 0 ∧ j.2.1.val = 0 ∧ j.2.2.val = 0
+abbrev Free (k : ℕ) := {i : Cell k // ¬pin i}
+
+/-- Cumulative horizontal shift for a word of layer signs. -/
+def point {k : ℕ} (w : Fin k → ℤ) (j : Cell k) : Space 3 :=
+  (j.1.val : ℝ) • basal + (j.2.1.val : ℝ) • second + (j.2.2.val : ℝ) • up +
+  ((∑ l : Fin k, if l < j.2.2 then (w l : ℝ) else 0)/3) • (basal + second)
+
+def vector {k : ℕ} (w : Fin k → ℤ) (i j : Cell k) (a b c : ℤ) :=
+  point w j - point w i + ((a:ℝ)*k^2) • basal + ((b:ℝ)*k^2) • second + ((c:ℝ)*k) • up
+
+def field {k : ℕ} (Y : Free k → Space 3) (j : Cell k) :=
+  if h : pin j then 0 else Y ⟨j,h⟩
+
+/-- Linearized contact constraints on the pinned torus. -/
+def poly {k : ℕ} (w : Fin k → ℤ) (u : ℝ) : Set (Free k → Space 3) :=
+  {Y | ∀ i j : Cell k, ∀ a b c : ℤ, let r := vector w i j a b c
+    (∑ l, (r l)^2) = 1 → 0 ≤ (if r 2 = 0 then u else 2-u) +
+      ∑ l, r l * (field Y j l - field Y i l)}
+
+def gain (k : ℕ) :=
+  Real.log (sSup {v : ℝ | ∃ w : Fin k → ℤ, (∀ i, |w i| = 1) ∧ 3 ∣ ∑ i, w i ∧
+    ∃ u ∈ Set.Icc (0:ℝ) 2, v = volume.real (poly w u)}) / (k:ℝ)^5
+
+def scale (t : ℝ) := ⌊t ^ (1/10:ℝ)⌋₊
+def slopeError (t : ℝ) := Real.log t / t ^ (1/20:ℝ)
+def excess (t : ℝ) := physicalPressure hardCore t / closeDensity - t + 3*Real.log t + 3
+
+end Packing
+-- END SHARED CONTACT DEFINITIONS
+
 end
 end MayerRatios
 
@@ -596,6 +635,34 @@ theorem pressureSeries {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repuls
 
 /-- The hard-sphere interaction satisfies the assumptions. -/
 theorem sphereRepulsive : Repulsive hardCore := by sorry
+
+open Packing
+
+/-- The thermodynamic conclusion from the packing and contact volume inequalities. -/
+theorem highPressure {C : ℝ} (hC : 0 < C) {K : ℕ}
+    (packing : ∀ k ≥ K, ∀ t : ℝ, (k:ℝ)^10 ≤ t →
+      gain k - C*Real.log k/k ≤ excess t)
+    (covering : ∀ᶠ t in atTop, excess t ≤ gain (scale t) +
+      C * (Real.log t)^2 / scale t)
+    (comparison : ∀ k ≥ K, ∀ δ : ℝ, 0 < δ → ∀ᶠ j in atTop,
+      gain j ≤ gain k + C*Real.log k/k + δ) :
+    ∃ γ : ℝ, Tendsto gain atTop (𝓝 γ) ∧ Tendsto excess atTop (𝓝 γ) ∧
+      (∀ᶠ k in atTop, |gain k - γ| ≤ C*Real.log k/k) ∧
+      ∃ A : ℝ, 0 < A ∧ ∀ᶠ t in atTop, |excess t - γ| ≤ A * slopeError t ^ 2 := by sorry
+
+/-- A uniform estimate over all supporting slopes, including corners. -/
+theorem densityRate {A γ : ℝ} (hA : 0 < A)
+    (hp : ∀ᶠ t in atTop, |excess t - γ| ≤ A * slopeError t ^ 2) :
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ t in atTop, ∀ ρ, supportsLine (physicalPressure hardCore) t ρ →
+      |t * (1 - ρ / closeDensity) - 3| ≤ B * slopeError t := by sorry
+
+/-- The dual entropy with the same error order as the pressure. -/
+theorem entropyRate {A γ : ℝ} (hA : 0 < A)
+    (hp : ∀ᶠ t in atTop, |excess t - γ| ≤ A * slopeError t ^ 2) :
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ x in 𝓝[<] (1:ℝ),
+      BddBelow {y | ∃ t : ℝ, y = physicalPressure hardCore t - (x*closeDensity)*t} ∧
+      |entropyDual (physicalPressure hardCore) (x*closeDensity) / closeDensity -
+        (3 * Real.log (1-x) + γ - 3*Real.log 3)| ≤ B * slopeError (3/(1-x)) ^ 2 := by sorry
 
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
