@@ -186,6 +186,24 @@ def boundaryRatios (e : G ≃ V) (S : Finset G) : Set ℝ :=
   {c | ∃ K : Finset V, K.Nonempty ∧
     c = (∑ v ∈ K, ∑ s ∈ S, if e (e.symm v*s) ∉ K then (1:ℝ) else 0) / K.card}
 
+/-- Invariant bond laws with a prescribed probability that the root lies
+in an infinite open cluster. The score is the expected open degree. -/
+def rootScores (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (θ : ℝ) : Set ℝ :=
+  {z | ∃ (Ω : Type) (_m : MeasurableSpace Ω) (μ : Measure Ω) (B : Ω → V → V → Prop),
+    IsProbabilityMeasure μ ∧ (∀ ω v w, B ω v w → R v w ∧ B ω w v) ∧
+    (∀ v w, MeasurableSet {ω | B ω v w}) ∧
+    (∀ g : G, ∃ τ : Ω ≃ᵐ Ω, MeasurePreserving τ μ μ ∧
+      ∀ ω v w, B (τ ω) (move e g v) (move e g w) ↔ B ω v w) ∧
+    θ = μ.real {ω | {v | Relation.ReflTransGen (B ω) (e 1) v}.Infinite} ∧
+    z = ∫ ω, (∑ s ∈ S, if B ω (e 1) (e s) then (1:ℝ) else 0) ∂μ}
+
+/-- A nonamenable Cayley graph at exact degree d with finite-set and bond thresholds a and b. -/
+def realized (d : ℕ) (a b : ℝ) : Prop :=
+  ∃ (V G : Type) (_ : Countable V) (_ : Infinite V) (_ : Group G)
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G),
+    cayley R e S ∧ S.card = d ∧ a < d ∧ IsGLB (boundaryRatios e S) (d-a) ∧
+    IsLUB (finiteScores R) a ∧ IsLUB (bondScores R e S) b
+
 end FiberBound
 
 namespace FiberBound
@@ -932,5 +950,55 @@ The explicit permutation action gives periodic laws approaching 104/19. -/
 theorem trackLower (n : ℕ) (hn : 0 < n) :
     let A : Finset ℕ := {0,1,3}
     ∃ b ∈ Virtual.periodic (adjacent A) frame, 104/19*(1-1/(n:ℝ)) ≤ b := by sorry
+
+/-- The largest possible expected root degree at prescribed infinite-cluster probability. -/
+theorem infiniteProfile {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S)
+    (b : ℝ) (hb : IsLUB (bondScores R e S) b) (θ : ℝ) (hθ : 0 ≤ θ) (hθ' : θ ≤ 1) :
+    IsLUB (rootScores R e S θ) ((1-θ)*b + θ*S.card) ∧
+    ((1-θ)*b + θ*S.card ∈ rootScores R e S θ ↔ θ = 1) := by sorry
+
+/-- The zero-density slice is the finite-cluster problem. -/
+theorem zeroProfile {G V : Type} [Group G] [Countable V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) :
+    rootScores R e S 0 = bondScores R e S := by sorry
+
+/-- Truncated priority assignments and growth into the unassigned vertices. -/
+theorem partialPriority {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
+    (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
+    (u : ℝ) (hu : 0 ≤ u) :
+    let L := S.card*a/(2*S.card-a)*(1 - Real.exp (-(2-a/S.card)*u)) + 2*Real.exp (-u)
+    L ≤ b ∧ (2 < a → L < b) := by sorry
+
+/-- The optimized lower bound and its equality criterion. -/
+theorem optimizedBound {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
+    (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
+    (had : a < S.card) :
+    let β := 1-a/S.card
+    let L := S.card*a/(2*S.card-a) + 2*β/(1+β)*Real.exp (-Real.log (a/2) / β)
+    2 ≤ b ∧ L ≤ b ∧ (L = b ↔ a = 2) := by sorry
+
+/-- Realizable threshold triples add by Cartesian products. -/
+theorem addThresholds (d d' : ℕ) (a b a' b' : ℝ)
+    (h : realized d a b) (h' : realized d' a' b') :
+    realized (d+d') (a+a') (b+b') := by sorry
+
+/-- At every sufficiently large exact degree the whole region is approximated uniformly. -/
+theorem uniformRegion (ε : ℝ) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ d : ℕ, N ≤ d → ∀ x y : ℝ,
+      0 ≤ x → x ≤ 1 → x/(2-x) ≤ y → y ≤ x →
+      ∃ a b : ℝ, realized d a b ∧ |a/d-x| < ε ∧ |b/d-y| < ε := by sorry
+
+/-- Limit region at all prescribed sufficiently large degrees. -/
+theorem exactDegreeRegion (x y : ℝ) :
+    (0 ≤ x ∧ x ≤ 1 ∧ x/(2-x) ≤ y ∧ y ≤ x) ↔
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ d : ℕ, N ≤ d →
+      ∃ a b : ℝ, realized d a b ∧ |a/d-x| < ε ∧ |b/d-y| < ε := by sorry
+
+/-- A uniform positive gap is possible at every degree starting at three. -/
+theorem everyDegreeGap (d : ℕ) (hd : 3 ≤ d) :
+    realized d ((d:ℝ)-6/11) ((d:ℝ)-3/5) := by sorry
 
 end FiberBoundChallenge
