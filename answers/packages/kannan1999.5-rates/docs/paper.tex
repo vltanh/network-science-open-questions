@@ -1,0 +1,712 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\E}{\mathbf E}
+\newcommand{\Prob}{\mathbf P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\mix}{\operatorname{mix}}
+\hypersetup{
+ pdftitle={Mixing by triangle and four-cycle reversals in tournaments},
+ pdfauthor={Formal Network Science},
+ pdfsubject={Spectral and total variation comparisons on fixed score fibres}}
+\title[Mixing by cycle reversals]{Mixing by triangle and four-cycle\\ reversals in tournaments}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 60J10. Secondary 05C20, 60C05, 68W20}
+\keywords{Tournament, score sequence, interchange graph, mixing time, entropy, spectral gap}
+\date{}
+\begin{document}
+\begin{abstract}
+Kannan, Tetali and Vempala asked how allowing four-cycle reversals changes
+the mixing rate of the triangle walk on labelled tournaments of given scores.
+The answer depends on the move probabilities. We give a spectral test for
+strict improvement, an exact comparison procedure in total variation
+and an entropy upper bound for mixed walks. With equal reversal weights
+and a common normalizing bound, the added moves can reduce mixing time
+by a factor tending to $4/3$ or increase it by a factor of order $n$,
+even for strongly connected tournaments in the latter case. The worst
+mixing time at fixed accuracy is of order $n^4\log n$ for this mixed walk
+and $n^3\log n$ for the triangle walk.
+\end{abstract}
+\maketitle
+
+\section{The comparison requires a choice of clock}
+
+Fix a feasible vector of outdegrees $s=(s_1,\ldots,s_n)$.
+The states $\Omega$ are orientations of the complete graph on $[n]$ with
+outdegree $s_i$ at label $i$. Write $\pi$ for the uniform law and $M=|\Omega|$.
+Kannan, Tetali and Vempala \cite[pp.~303, 306]{KTV} choose a directed
+triangle uniformly and reverse it with probability $1/2$. They ask for
+a comparison of exact mixing rates upon allowing directed four-cycles
+as well. Their question leaves the proposal probabilities for the
+extension open. Throughout, a reversal flips only the cycle arcs.
+Every directed cycle is counted once, up to cyclic rotation.
+
+Let $L_3,L_4$ be the unweighted graph Laplacians on $\Omega$ for the
+respective moves. The number of triangles is
+\[
+ C=\binom n3-\sum_i\binom{s_i}2,
+\]
+by counting transitive triples at their sources. The number $d_4(x)$ of
+directed four-cycles depends on the state $x$. For example, start with
+every larger label beating each smaller label on $[5]$. Reverse the arc
+between 1 and 5, or instead reverse the arcs between 1 and 3 and between
+3 and 5. Both give scores $(1,1,2,3,3)$, with respectively three and two
+four-cycles. Uniform choice among all legal moves with a constant holding
+probability has stationary weights proportional to $C+d_4(x)$.
+This may give a persistent bias for the uniform target.
+
+The triangle graph is connected. Indeed the differing arcs between
+two states form a balanced digraph and split into directed cycles.
+A chord of a directed cycle of length at least four forms a shorter
+directed cycle with one of the two paths. Reverse that cycle and then
+the cycle on the reversed chord and the other path. Induction reduces
+to triangles. In particular $C=0$ means a singleton, for which all
+mixing times are zero. Henceforth $C>0$.
+
+For $D\ge D_*:=\max_x d_4(x)$ and $r\ge0$ put
+\[
+ B=C+rD,\qquad P_r=I-\frac{L_3+rL_4}{2B}.
+\]
+Each triangle gets probability $1/(2B)$ and each legal four-cycle
+$r/(2B)$. The remainder stays put. These symmetric walks are at least
+half lazy. They can be implemented by listing the available cycles given
+a bound $D$. The choice $D=D_*$ uses the smallest common clock for the
+stated weights and laziness requirement. Computing the maximum may
+require a search. An explicit choice is $D=C(n-3)/2$, justified below.
+We call $P_0$ the triangle walk. When $n=3$, $D=0$ gives that walk
+for every $r$.
+
+For a walk $P$ define
+\[
+ d_P(t)=\max_x\|P^t(x,\cdot)-\pi\|_{\TV},\qquad
+ t_{\mix}(P,\epsilon)=\min\{t\ge0:d_P(t)\le\epsilon\}.
+\]
+Here $t$ is integral and $0<\epsilon<1$. The distance is nonincreasing
+as required by \cite[p.~296]{KTV}. The gap $g(P)=1-\lambda_2(P)$
+determines both relaxation time $1/g(P)$ and the exact asymptotic factor
+$\lim_{t\to\infty}d_P(t)^{1/t}=1-g(P)$. Indeed laziness gives nonnegative
+spectrum, orthogonal expansion gives the upper bound on the factor, and
+testing a normalized eigenfunction from a point where its absolute value
+is largest gives $d_P(t)\ge\lambda_2(P)^t/2$. This includes immediate
+mixing if $\lambda_2=0$. Gap order alone need not give finite-time order.
+
+\subsection*{Results and related work}
+Section~2 gives a sharp local comparison and an exact test for whether
+additional moves improve the gap at a given weight. It also gives a
+finite procedure to order the full distance curves for algebraic
+transition probabilities. Section~3 bounds mixing by
+$O_\epsilon(B\log n)$ in discrete time. Section~4 gives the matching
+worst cases for the common clocks and explicit families with a constant
+speedup. Section~5 proves linear slowdown in a single strong component.
+
+McShine \cite[Theorem 4, Lemma 5]{McS} proved rapid mixing for every
+score vector by path coupling. Her $O(C(\log n+\log(1/\epsilon)))$
+bound concerns triangles. Sarkar \cite[Theorem 22]{Sar} obtained an
+$\Omega(n^3)$ lower bound using a small component with scores
+$(1,1,2,2)$. Buckland, Kolesnik, Mitchell and Przyby{\l}owski
+\cite[\S7, items 1 and 3 of the preprint]{BKMP} discuss sharpness and
+extensions to larger neutral moves. The entropy argument here uses
+McShine's coupling and the idea of transporting a convex edge functional
+as in Conforti \cite[Proposition 2.1 of the preprint]{Conf}. The cube in
+Section~5 is the triangle interchange graph of Chen, Chang and Wang
+\cite[Corollary 1]{CCW}. We identify the extra moves on this cube and analyze their
+effect on relaxation and mixing.
+
+\section{Local squares and exact comparisons}
+
+Fix a set of four labels and all arcs except those inside it. If a
+directed four-cycle is present, the residual outdegrees on these labels
+are $1,1,2,2$ in some order. Conversely, for these outdegrees, specify
+the orientation between the two high labels and that between the two
+low labels. The high winner needs one more win and the high loser needs
+two. The low winner needs none and the low loser needs one. This
+determines all cross arcs. Thus there are four states. Toggling either
+choice changes just three arcs, and toggling both changes four. The
+differences are balanced, so they are respectively a directed triangle
+and a directed four-cycle. The triangle graph on this local fibre is
+a square and the four-cycle moves are its diagonals.
+
+Call a label outside a directed triangle a witness if it both beats and
+loses to vertices of the triangle. Equivalently the quartet has the
+residual scores just considered. This follows by adding its incident
+wins to the three internal scores of one and inspecting its own score.
+The witness count $w_e$ is the same at either end of a triangle edge
+$e$ of the state graph. It counts local squares containing $e$.
+In particular $2d_4(x)=\sum_{e\ni x}w_e\le C(n-3)$.
+Put $W=\max_e w_e$.
+
+\begin{lemma}\label{lem:diagonal}
+For the values $a,b,c,d$ of any real function in order on a square,
+\[
+ (a-c)^2+(b-d)^2+(a-b+c-d)^2
+  =(a-b)^2+(b-c)^2+(c-d)^2+(d-a)^2 .
+\]
+\end{lemma}
+\begin{proof}
+Expanding both sides gives twice the sum of the squares minus twice
+the sum of the four adjacent products.
+\end{proof}
+
+Let $A(f)=f^\top L_3 f$ and $F(f)=f^\top L_4 f$. Each is the sum
+of squared differences over unordered edges. By Lemma~\ref{lem:diagonal},
+summing over all local squares gives
+\[
+ F(f)=\sum_e w_e(\Delta_e f)^2-
+    \sum_{\text{local squares}}(a-b+c-d)^2,\qquad
+ 0\le F(f)\le W A(f).
+\]
+Each diagonal determines its quartet and exterior uniquely. Both
+ends of the inequality are attained on a square, by the alternating
+function and by a nonconstant function with zero alternating sum,
+respectively. In particular $L_3\preceq L_3+rL_4\preceq(1+rW)L_3$ in the
+quadratic form order, so the same inequalities hold at each ordered
+eigenvalue by the min-max principle.
+
+Let $U$ be the unit sphere in the mean-zero space for counting measure.
+One useful test function is the normalized parity of the number of
+arcs oriented from a smaller to a larger label. It changes sign at
+each triangle move and is constant along each four-cycle move. The
+triangle graph is regular of positive degree and bipartite, so parity
+has mean zero. Its forms are $2C$ and zero.
+
+\begin{theorem}\label{thm:rates}
+Suppose $A,F$ on a set $U$ satisfy $0\le F\le W A$ and take the joint
+values $(2C,0)$ somewhere. Write $a=\min_U A$ and $b=\min_U(A+rF)$,
+assuming attainment. With $C>0$, $D,r\ge0$, $B=C+rD$, one has
+\[
+ \frac{a}{2B}\le\frac{b}{2B}\le
+ \frac{\min\{(1+rW)a,2C\}}{2B}.
+\]
+Moreover $b/(2B)>a/(2C)$ if and only if for every $f\in U$
+\[
+ r(Da-CF(f))<C(A(f)-a).
+\]
+\end{theorem}
+\begin{proof}
+Nonnegativity of $rF$ gives the lower bound. Evaluate the mixed form
+at a minimizer of $A$ and at the specified joint values for the upper
+bounds. Strict improvement is equivalent to $C(A(f)+rF(f))>Ba$ at
+every $f$, by attainment. Rearranging gives the test.
+\end{proof}
+
+On the specified sphere, $a/(2C)=g(P_0)$ and $b/(2B)=g(P_r)$.
+One can therefore decide strict improvement by positive definiteness of
+\[
+ C(L_3-aI)+r(CL_4-DaI)
+\]
+on the mean-zero space. Nonnegative definiteness with a zero eigenvalue
+gives equality, and a negative direction gives strict slowdown. For
+$D>0$, some positive weight improves the gap exactly when $CL_4-DaI$
+is positive definite on the bottom eigenspace of the restricted $L_3$.
+Necessity follows by restriction. For sufficiency its form is positive
+in a neighborhood of that eigensphere, and away from this neighborhood
+the first form is uniformly positive by compactness. Small positive
+$r$ thus work. In this case improvement holds precisely for
+\[
+ 0<r<\inf_{\substack{f\in U\\Da>CF(f)}}
+       \frac{C(A(f)-a)}{Da-CF(f)} .
+\]
+The infimum is finite by parity and is attained since near a vanishing
+denominator the numerator stays bounded away from zero. At the endpoint
+the gaps coincide. If $D=0$ then the walks coincide.
+
+For the explicit bound $D=C(n-3)/2$ and $n>3$, write
+$\theta=rD/B$. Equivalently, in the active half of a step propose a
+triangle with probability $1-\theta$. Otherwise choose a uniform
+triangle and a uniform outside label, reversing the four-cycle if
+the label is a witness and holding otherwise. Each available four-cycle
+arises twice. The gap ratio then lies in
+\[
+ 1-\theta\ \le\ \frac{g(P_r)}{g(P_0)}\ \le\ 1+\theta .
+\]
+The lower bound is attained in the presence of a separate triangle
+component, as proved in Section~4. The upper bound is attained on the
+four-label square for $0\le\theta\le1/3$.
+
+For near-regular scores with $\max_i|s_i-(n-1)/2|=o(n)$ one has
+$C\sim n^3/24$. If $m_e$ counts triangles through a tournament arc,
+then $\sum_e m_e=3C$ and $d_4(x)=\sum_e\binom{m_e}{2}$, since a pair
+sharing an arc specifies a local square and each square has precisely
+one such pair at $x$. Consequently
+\[
+ d_4(x)\ge\frac12\left(\frac{9C^2}{\binom n2}-3C\right)
+   \ge (1-o(1))\,n^4/64 .
+\]
+For $D=D_*$ the speedup in gap is at most $8/3+o(1)$ uniformly over
+$r\ge0$, by $W\le n-3$ and Theorem~\ref{thm:rates}. This upper bound
+does not decide the sign for large regular fibres.
+
+\subsection*{A regular example}
+With five labels of score two, $C=D_*=5$ and $M=24$. The characteristic
+polynomials of $L_3$ and $L_3+L_4$, respectively, are
+\begin{align*}
+ &z(z-10)(z-6)^5(z-4)^5(z^2-10z+20)^6,\\
+ &z(z-12)^5(z-10)^6(z^2-20z+90)^6 .
+\end{align*}
+For a finite verification, enumerate the $2^{10}$ arc masks, keep those
+with all outdegrees two, and join masks at Hamming distance three or
+four for the corresponding Laplacian. Balance makes every such
+difference a single cycle. The accompanying \texttt{checks/chains.py}
+checks these degree 24 identities by exact elimination at
+$z=0,\ldots,24$. The gap increases from $(5-\sqrt5)/10$ to
+$(10-\sqrt{10})/20$.
+
+\subsection*{Full distance curves}
+There is also an exact finite comparison procedure, potentially large,
+for all algebraic weights and clocks. For $t\ge1$ use orthogonal
+spectral projectors $E_\lambda$ of each walk to write
+\[
+ d_P(t)=\max_{x,\,H\subseteq\Omega}
+    \sum_{0<\lambda<1}\lambda^t
+      \sum_{y\in H} E_\lambda(x,y).
+\]
+The projectors are polynomials in $P$ by interpolation at distinct
+eigenvalues. Compare every pair of candidate expressions from the
+combined lists. After collecting like bases, a nonzero difference has
+the eventual sign of its leading coefficient, at the largest remaining
+base. Multiplying the sum of the absolute lower coefficients by the
+ratio of second to first base to the power $t$ gives a tail bound after
+division by the leading base to the power $t$. Increase $t$ until this
+bound is strictly below the absolute leading coefficient. A single term
+needs no tail bound. All tests are algebraic, and the largest resulting
+threshold leaves only a finite initial interval to check directly,
+including $d_P(0)=1-1/M$. Thus even crossings and eventual ties are
+decidable. For an algebraic tolerance the first crossing of that
+tolerance determines the mixing time.
+
+\section{A total variation upper bound}
+
+The plain gap bound followed by a factor $\log M$ can lose nearly
+$n^2$ in the time estimate. We use entropy to reduce this factor to
+order $\log n$. Enumerate each state's neighbors by a common label set
+$I$ of size $C$. Write $x_i$ for neighbor $i$ of $x$. For each $x,i$
+there is a permutation $\sigma_{x,i}$ of $I$ mapping labels at $x$ to
+labels at $x_i$ such that
+\begin{align*}
+ (x_i)_{\sigma_{x,i}(i)}&=x,\qquad
+ \sigma_{x_i,\sigma_{x,i}(i)}(\sigma_{x,i}(i))=i,\\
+ (x_i)_{\sigma_{x,i}(j)}&=(x_j)_{\sigma_{x,j}(i)}\qquad(i\ne j).
+\end{align*}
+To see this, map $i$ to the reverse move. A triangle sharing no arc
+with $i$ is still present and commutes with $i$, so retain that triangle.
+A triangle sharing an arc determines a witness quartet. Map this
+triangle to the unique other triangle in the same quartet after
+reversal of $i$. The two orders of these moves reach the same opposite
+corner. Each new triangle sharing an arc comes from exactly one such
+quartet, determined by its outside label. The rule is therefore
+bijective. This is the correspondence in McShine's path coupling.
+
+The following finite estimates hold for any system of these permutations
+on a finite set and $P f(x)=(C f(x)+\sum_i f(x_i))/(2C)$. Take
+$f>0$ and put
+\[
+ K(a,b)=a(\log a-\log b),\quad
+ H(f)=\sum_x f(x)\log f(x),\quad
+ J(f)=\sum_x\sum_i K(f(x),f(x_i)).
+\]
+The reverse map on directed edges is an involution. Thus $P$ preserves
+mass and $J$ sums the nonnegative quantities
+$(a-b)(\log a-\log b)$ over undirected edges.
+
+\begin{lemma}\label{lem:tangent}
+For $a,b,u,v>0$,
+\[
+ a(\log u-\log v+1)-(u/v)b\le K(a,b).
+\]
+\end{lemma}
+\begin{proof}
+Use $\log z\le z-1$ at $z=ub/(av)$ and multiply by $a$.
+\end{proof}
+
+\begin{lemma}\label{lem:coupling}
+For $y=x_i$,
+\[
+ 2C K(Pf(x),Pf(y))\le
+ \sum_{j\ne i}\big[K(f(x),f(y))+
+   K(f(x_j),f((x_j)_{\sigma_{x,j}(i)}))\big].
+\]
+\end{lemma}
+\begin{proof}
+Use the $2C$ equally weighted pairs of outcomes from the following
+coupling. For $j\ne i$ take $(x,y)$ and $(x_j,y_{\sigma_{x,i}(j)})$.
+For $j=i$ take $(x,x)$ and $(y,y)$. The marginals are the required
+lazy steps. Apply Lemma~\ref{lem:tangent} to each pair of function
+values with $u=Pf(x),v=Pf(y)$. The summed lower supports give exactly
+the left side. The coincident pairs contribute zero on the right,
+and the permutation identities identify the remaining pairs.
+\end{proof}
+
+\begin{theorem}\label{thm:decay}
+$C J(Pf)\le (C-1)J(f)$.
+\end{theorem}
+\begin{proof}
+Sum Lemma~\ref{lem:coupling} over $x,i$. The holding terms give
+$(C-1)J(f)$. For the other terms first fix $x,j$. As $i$ varies
+outside $j$, the label $\sigma_{x,j}(i)$ runs through all neighbors
+of $x_j$ except the return label. Reversing $(x,j)$ permutes directed
+edges. Thus each directed edge at the new center occurs $C-1$ times
+and these terms give another $(C-1)J(f)$.
+\end{proof}
+
+\begin{lemma}\label{lem:dissipation}
+$2C(H(f)-H(Pf))\le J(f)$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:tangent} with $a=Pf(x)$, $u=f(x)$ and $b=v=1$.
+After summing, mass conservation cancels the linear terms, yielding
+\[
+ 2C(H(f)-H(Pf))\le\sum_{x,i}(f(x)-f(x_i))\log f(x).
+\]
+Reverse the directed edges in the second term.
+\end{proof}
+
+\begin{theorem}\label{thm:budget}
+For every integer $t\ge0$,
+\[
+ 2\big(H(f)-H(P^t f)\big)\le J(f)-J(P^t f).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:dissipation} bounds twice the drop on one step by
+$J(f)/C$. Theorem~\ref{thm:decay} bounds this by the drop in $J$.
+Sum along the trajectory of positive functions.
+\end{proof}
+
+Return to $P=P_0$. For $f$ a positive density relative to $\pi$,
+write $\operatorname{Ent}(f)=H(f)/M$. Letting $t$ tend to infinity
+in Theorem~\ref{thm:budget} gives $2H(f)\le J(f)$.
+For the continuous evolution $f_s=\exp(s(P_r-I))f$, differentiation
+and reversal on each type of edge give
+\[
+ \frac{d}{ds}H(f_s)
+   =-\frac{J(f_s)+rJ_4(f_s)}{2B}\le-\frac{H(f_s)}{B},
+\]
+where $J_4$ is the analogous nonnegative sum over four-cycle edges.
+Thus the continuous time entropy is at most $e^{-s/B}$ times its initial
+value. This argument still works for any symmetric extra moves when the
+triangle probabilities are at least $1/(2B)$.
+
+\subsection*{A refinement in continuous time}
+The coalescence term gives the stronger bound $4H(f)\le J(f)$, in the
+spirit of \cite{Conf}. To check it, differentiate $J$ along the triangle
+flow with generator $P_0-I$, summing half the directed contributions of
+$\Psi(a,b)=(a-b)(\log a-\log b)$. For each edge, pair the nonreturn moves
+as above. Convexity of $\Psi$ follows by adding the two supporting
+inequalities in Lemma~\ref{lem:tangent}. For a paired move, the derivative
+in its displacement direction is at most the new value of $\Psi$ minus
+the old one. These upper bounds sum to zero by the same permutation
+count as for Theorem~\ref{thm:decay}. The remaining displacement
+$(b-a,a-b)$ at each pair has rate $1/(2C)$. Its directional derivative
+is
+\[
+ -2\Psi(a,b)-(a-b)^2(1/a+1/b)\le-4\Psi(a,b)
+\]
+since the average of $1/x$ on the segment is at most the mean of its
+endpoint values. Hence $J$ decays at rate at least $2/C$. Integrating
+$-H'=J/(2C)$ to equilibrium proves the refinement. For $P_r-I$ this
+gives entropy decay at rate at least $2/B$.
+
+\subsection*{Discrete steps}
+Continuity extends the entropy bound to point starts. Pinsker's inequality
+gives continuous time distance at most
+$\sqrt{(\log M)e^{-2s/B}/2}$. Since $\log M\le\binom n2\log 2$,
+at integer time $t\ge B\log(20n)$ this is at most $1/20$.
+
+For clarity, write $P_r=(I+R)/2$ with $R$ stochastic. The discrete
+and continuous rows at integer time $t$ are mixtures of rows of $R^k$
+with counts $\operatorname{Bin}(t,1/2)$ and $\operatorname{Pois}(t/2)$
+respectively. The ratio of count probabilities at $k$ has successive
+multiplier $2(t-k)/t$. The maximum, at $\lceil t/2\rceil$, tends to
+$\sqrt2$ by Stirling's formula. Thus for all sufficiently large $t$
+a discrete row is bounded pointwise by $3/2$ times its continuous
+counterpart. The sum of the pointwise maximum of any two discrete
+rows is at most $(3/2)(1+2/20)$, so their distance is at most $13/20$.
+By decomposing a signed difference into its positive and negative
+parts this bounds the contraction factor in total variation per
+block. Taking a block above both time thresholds and iterating proves
+\[
+ t_{\mix}(P_r,\epsilon)=O_\epsilon(B\log n)
+\]
+uniformly in the score vector, $r$ and $D$. A singleton was handled
+separately. Only the weaker entropy estimate is needed for this order.
+
+\section{Worst cases and exact product comparisons}
+
+An ordered list of tournament blocks gives a larger tournament by
+directing every cross arc from the later block to the earlier one.
+Every prefix has total score exactly the number of its internal pairs.
+Consequently its vertices cannot win against the complement in any
+realization. The full fibre is the product of the internal fibres, and
+a directed cycle stays in one block. In particular, each block with
+internal scores $(1,1,1)$ supplies an independent fair sign at
+stationarity. Sign flips within a step are mutually exclusive.
+
+\begin{lemma}\label{lem:moments}
+Consider a finite Markov chain with signs $h_i\in\{-1,1\}$,
+$1\le i\le m$, and $S=\sum_i h_i$. Suppose at each state $x$,
+for all real functions $G$ of the sum,
+\[
+ 2B\big(\E[G(S_{t+1})\mid X_t=x]-G(S(x))\big)
+  =\sum_i\big(G(S(x)-2h_i(x))-G(S(x))\big),
+\]
+where $B\ge2$. From a state with all signs positive,
+\[
+ u_t:=\E S_t=m(1-1/B)^t,\qquad \Var S_t\le m.
+\]
+\end{lemma}
+\begin{proof}
+Use $G(s)=s$ and $s^2$ to obtain the mean recurrence and
+$\E S_{t+1}^2=(1-2/B)\E S_t^2+2m/B$. Subtracting the squared
+mean gives
+\[
+ \Var S_{t+1}=(1-2/B)\Var S_t+2m/B-u_t^2/B^2 .
+\]
+The coefficient of the variance is nonnegative, so induction applies.
+\end{proof}
+
+\begin{theorem}\label{thm:obstruction}
+Under the hypotheses above, if $p_t$ is the resulting law and $q$ any
+law with $\E_q S^2\le m$, then
+\[
+ u_t^2(1-\|p_t-q\|_{\TV})\le4m .
+\]
+\end{theorem}
+\begin{proof}
+Integrate $u_t^2\le2(S-u_t)^2+2S^2$ against the pointwise minimum
+of $p_t,q$. Bound the first integral using $p_t$ and
+Lemma~\ref{lem:moments}, the second using $q$.
+\end{proof}
+
+\subsection*{Corollary for the triangle walk and its extension}
+For each fixed $0<\epsilon<1$ the maximum over feasible labelled score
+vectors of order $n$ satisfies
+\[
+ \max_s t_{\mix}(P_r,\epsilon)
+   =\Theta_\epsilon\big((n^3+r n^4)\log n\big)
+ \qquad\text{for }D=D_*\text{ or }D=C(n-3)/2 .
+\]
+This holds uniformly for $r\ge0$, including weights depending on $n$.
+In particular the triangle-only worst case has order $n^3\log n$,
+matching McShine's upper bound. This is a worst-case statement.
+It leaves room for faster mixing at particular scores.
+
+Indeed, by convexity in the score formula and the witness bound,
+\[
+ B\le B_n:=\frac{n(n^2-1)}{24}\left(1+\frac{r(n-3)}{2}\right).
+\]
+The preceding section gives the upper bound. For the lower bound, for
+large $n$ use $m=\lfloor n/\log n\rfloor$ separate triangle blocks followed by a
+regular block of the largest odd order $k\le n-3m$ and, if necessary,
+one singleton. A regular block has $k(k^2-1)/24$ directed triangles.
+Take as one realization the cyclic tournament on $\mathbb Z/k\mathbb Z$,
+each vertex beating the next $(k-1)/2$. Its in- and out-neighborhoods
+are transitive, so every outside label within the block witnesses each
+triangle. This realizes $(k-3)k(k^2-1)/48$ directed four-cycles in
+that block, saturating its incidence bound. Since $k\sim n$, one has
+$B\sim B_n$ under either clock, uniformly in $r$. Each distinguished sign flips with
+probability $1/(2B)$ and at most one flips. Uniform stationarity on the
+product gives the required second moment $m$. For every fixed
+$0<\delta<1/2$, at time $\lfloor(1/2-\delta)B\log m\rfloor$,
+$u_t^2/m=m^{2\delta+o(1)}$. By Theorem~\ref{thm:obstruction} the
+distance tends to one. As $\log m\sim\log n$, the worst mixing time
+is at least $(1/2-o(1))B_n\log n$. In particular at $r=0$ this gives
+$(1/48-o(1))n^3\log n$ for the stated half-lazy normalization.
+
+A single separate triangle already gives $g(P_r)=1/B$. Indeed the
+sign is an eigenfunction of eigenvalue $1-1/B$. Conversely
+$g(P_0)\ge1/C$ because the coupling in Section~3 contracts the maximum
+absolute neighbor difference by $1-1/C$. Apply this to an eigenfunction,
+using connectivity. The lower gap bound of Theorem~\ref{thm:rates}
+then applies to $P_r$.
+
+\subsection*{A speedup and an exact distance formula}
+Take $a$ triangle blocks and $b$ blocks with internal scores
+$(1,1,2,2)$, with $a+b>0$. Here $C=a+2b$ and $D_*=b$.
+Identify the states with bit strings of length $C$. Every bit can
+toggle by a triangle, and both bits of each designated pair can toggle
+together by a four-cycle. For a coordinate subset $U$ let $j(U)$
+be the number of designated pairs containing exactly one member of $U$.
+The character $\chi_U(x)=(-1)^{\sum_{i\in U}x_i}$ has eigenvalue
+\[
+ \lambda_U=1-\frac{|U|+rj(U)}{B}.
+\]
+This follows by counting moves that change its sign. Orthogonality and
+translation symmetry give the full distance curve from any state,
+\[
+ d_{P_r}(t)=2^{-C-1}\sum_x\left|\sum_{U\ne\varnothing}
+             \lambda_U^t \chi_U(x)\right|,
+\]
+where zeroth powers are one.
+
+In particular let $a=0$, $b\ge1$, $D=D_*$ and
+$\kappa=\min(1+r,2)$. The gap is $\kappa/B$, with $B=(2+r)b$.
+Strict acceleration occurs exactly for $0<r<2$, and $r=1$ maximizes
+the gap with speedup $4/3$. For $b=1$ this proves the claimed
+attainment at $\theta\le1/3$. For large $b$,
+\[
+ t_{\mix}(P_r,\epsilon)\sim\frac{B}{2\kappa}\log b .
+\]
+For the lower bound choose a character of minimum positive loss in
+each block, a single bit or the pair parity. These signs satisfy
+Theorem~\ref{thm:obstruction} with $m=b$ and clock $B/\kappa$ for
+$b$ sufficiently large. For the upper bound the squared $L^2(\pi)$
+distance of the density from one is
+\[
+ \sum_{U\ne\varnothing}\lambda_U^{2t}
+ \le (1+3e^{-2t\kappa/B})^b-1.
+\]
+Indeed each nonempty block contributes at least $\kappa$ to the loss
+numerator. This tends to zero at $(1/2+\delta)(B/\kappa)\log b$
+for every fixed $\delta>0$. Cauchy--Schwarz gives the total variation
+bound. Thus $r=1$ also reduces mixing time by a factor tending to
+$4/3$. For $b=0$ the identical argument with one nontrivial character
+per block gives mixing time asymptotic to $(a/2)\log a$ for $D=0$.
+
+\section{Linear slowdown in a single strong component}
+
+Use the scores
+\[
+ (1,1,2,\ldots,n-2,n-2)
+\]
+obtained from $s_i=i-1$ by adding one at label 1 and subtracting one
+at label $n$. We use $n\ge4$. Compared with the downward transitive
+orientation, the upward arcs carry a unit flow from 1 to $n$ with
+all internal imbalances zero. Since they increase in label, they form
+a single path. Every such path is feasible, so the internal path
+vertices encode $d=n-2$ free bits. There is a directed cycle through
+all labels along the path and back along the omitted labels in
+decreasing order when any are omitted. If none are omitted, the arc
+$n\to1$ closes the cycle. Thus every realization is strong.
+
+The triangle moves are precisely single bit flips, as in \cite{CCW}.
+A four-cycle move toggles two bits $i<j$ exactly when all bits strictly
+between them are zero. Indeed break two paths into segments between
+consecutive common vertices. A changed segment with $k$ internal
+vertices in the two paths combined contributes $k+2$ differing arcs,
+since its interiors are disjoint. Differences of size three or four
+therefore change one segment only and have the asserted form.
+Conversely a balanced difference of either size is a directed cycle.
+The all-zero string maximizes the square count, giving
+$C=d$, $D_*=\binom d2=C(n-3)/2$.
+
+Take $r=1$ and $D=D_*$, so $B=d(d+1)/2$. The triangle walk on this
+cube has gap $1/d$ and mixing time asymptotic to $(d/2)\log d$
+by the single-bit calculation. For the mixed walk, put
+$f_i(x)=(-1)^{x_i}$. In stationarity the expected number of available
+partners at $i$ is at most
+$2\sum_{k\ge1}2^{-(k-1)}=4$. Hence
+\[
+ \frac1B\le g(P_1)\le
+ \langle f_i,(I-P_1)f_i\rangle_\pi\le\frac5B .
+\]
+The lower bound uses the triangle comparison. The upper bound adds
+one single-bit move to the expected partner count. Relaxation therefore
+slows by order $n$, the largest possible order by Theorem~\ref{thm:rates}
+and $D_*\le C(n-3)/2$.
+
+\subsection*{Detecting memory at many separated sites}
+For the mixed walk, the mixing time has order $B\log d$, so the same order of
+slowdown occurs in total variation. Only the lower bound needs proof.
+Run the continuous time chain with generator $P_1-I$ in stationarity.
+Use independent rate $1/(2B)$ Poisson clocks for each site and pair.
+A pair mark applies only if its open interval is empty of ones.
+Fix $0<c<1/10$ and $t=cB\log d$. Orthogonal expansion and Jensen's
+inequality for the exponential, using $\|f_i\|_{L^2(\pi)}=1$, give
+\[
+ \E[f_i(X_0)f_i(X_t)]\ge
+ \exp\big(-t\langle f_i,(I-P_1)f_i\rangle_\pi\big)\ge d^{-5c}.
+\]
+
+Let $L=\lceil 10\log_2 d\rceil$. Ignore clocks on pairs at distance
+greater than $L$. The expected number of accepted such marks in the
+full stationary process before $t$ is at most
+\[
+ \frac{td}{2B}\sum_{k>L}2^{-(k-1)}
+       =O(d\log d\,2^{-L}).
+\]
+This uses the uniform law just before an independent clock rings,
+equivalently the integral of its stationary acceptance rate. Couple
+to the truncated process until the first such acceptance. Rejected
+long marks have no effect.
+
+For the truncated process, restrict further to the window of radius
+$kL$ around a chosen site, where $k=\lceil(\log d)^4\rceil$, keeping only
+marks whose whole closed intervals are in the window. Discrepancy at
+the site requires a chain of at least $k$ marks in decreasing time order,
+the first interval covering the site and consecutive intervals intersecting.
+Indeed, trace dependencies backwards, including all inspected bits even
+when a pair is rejected. Each interval increases the possible range by
+at most $L$. There are at most $(2L+1)(L+1)$ choices for an interval
+meeting a given one, including singleton marks. The probability of such
+a chain is at most
+\[
+ \frac{1}{k!}\left((2L+1)(L+1)\frac{t}{2B}\right)^k.
+\]
+For each prescribed sequence integrate the clock rates over the ordered
+time simplex, using distinct arrival times even for repeated clocks.
+The bound is smaller than every inverse power of $d$ for large $d$.
+
+Choose $m\asymp d/(kL)$ sites spaced $3kL$ apart. Their window versions
+of $f_i(X_0)f_i(X_t)$ are independent by disjoint initial bits and clocks.
+With probability $1-o(1)$ they agree simultaneously with the full
+overlaps by the two estimates. Their individual expectations are
+at least $d^{-5c}/2$ for large $d$, since the coupling failure bound
+is $o(d^{-5c})$. As $m d^{-10c}\to\infty$, Chebyshev's inequality
+shows that the sum of the full overlaps exceeds $m d^{-5c}/4$ with
+probability tending to one. For independent uniform configurations the
+same event has probability tending to zero.
+
+Thus the joint law of $(X_0,X_t)$ has distance tending to one from
+$\pi\otimes\pi$. This distance is the stationary average of the distances
+from individual starting states, hence bounds the worst case from below.
+The continuous row is a Poisson mixture of the discrete $P_1$ rows with
+mean step count $t$. For any fixed $0<\delta<1$, the mixture's worst
+distance is at most
+\[
+ d_{P_1}(\lfloor(1-\delta)t\rfloor)+
+ \Prob\{\operatorname{Pois}(t)<(1-\delta)t\}.
+\]
+The last term tends to zero. In particular the discrete mixing time
+has lower limit at least $1/10$ after division by $B\log d$.
+This proves the claimed order without assuming independent updates
+at separated sites in the full chain.
+
+\begin{thebibliography}{9}
+\bibitem{BKMP} M. Buckland, B. Kolesnik, R. Mitchell and
+T. Przyby{\l}owski, \emph{Random walks on Coxeter interchange graphs},
+Electron. J. Probab. \textbf{30} (2025), paper 24, 1--31.
+\doi{10.1214/25-EJP1283}. Preprint \url{https://arxiv.org/abs/2401.17210}.
+\bibitem{CCW} A.-H. Chen, J.-M. Chang and Y.-L. Wang,
+\emph{The interchange graphs of tournaments with minimum score vectors
+are exactly hypercubes}, Graphs Combin. \textbf{25} (2009), 27--34.
+\doi{10.1007/s00373-008-0818-4}.
+\bibitem{Conf} G. Conforti, \emph{A probabilistic approach to convex
+$(\phi)$-entropy decay for Markov chains}, Ann. Appl. Probab.
+\textbf{32} (2022), 932--973. \doi{10.1214/21-AAP1700}.
+Preprint \url{https://arxiv.org/abs/2004.10850v2}.
+\bibitem{KTV} R. Kannan, P. Tetali and S. Vempala, \emph{Simple
+Markov-chain algorithms for generating bipartite graphs and tournaments},
+Random Structures Algorithms \textbf{14} (1999), 293--308.
+\href{https://doi.org/10.1002/\%28SICI\%291098-2418\%28199907\%2914\%3A4\%3C293\%3A\%3AAID-RSA1\%3E3.0.CO\%3B2-G}{Publisher link}.
+\bibitem{McS} L. McShine, \emph{Random sampling of labeled tournaments},
+Electron. J. Combin. \textbf{7} (2000), Research Paper 8.
+\doi{10.37236/1486}.
+\bibitem{Sar} S. Sarkar, \emph{Mixing times of tournaments},
+undergraduate thesis, Georgia Institute of Technology, 2020.
+\href{https://repository.gatech.edu/bitstreams/f1e0dd45-9a75-4e04-a5ba-5889e2626d2f/download}{Repository copy}.
+\end{thebibliography}
+\end{document}
