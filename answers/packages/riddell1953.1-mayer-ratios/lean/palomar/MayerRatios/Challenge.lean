@@ -364,6 +364,35 @@ def excess (t : ℝ) := physicalPressure hardCore t / closeDensity - t + 3*Real.
 
 end Packing
 
+namespace Counts
+
+/-- A grand partition function from the fixed-count configuration integrals. -/
+def grand (Q : ℕ → ℝ) (t : ℝ) := ∑' n, Q n * Real.exp t ^ n
+
+/-- Deficit on the scale of the typical shortfall at large log activity.
+The normalization a is the product of close-packing density and volume. -/
+def shortfall (a t : ℝ) (n : ℕ) := t * (1 - n / a)
+
+/-- Probability under the grand canonical law that the shortfall belongs to A. -/
+def event (Q : ℕ → ℝ) (a t : ℝ) (A : Set ℝ) :=
+  (∑' n : ℕ, if shortfall a t n ∈ A then Q n * Real.exp t ^ n else 0) / grand Q t
+
+/-- Finite part of the rate function, used only at positive arguments. -/
+def cost (y : ℝ) := y - 3 - 3 * Real.log (y / 3)
+
+/-- Large deviations at speed a with infinite cost on the nonpositive half-line.
+The upper bound takes every real exponent strictly below the closed-set infimum.
+The lower bound tests exponents strictly above the cost of each positive point. -/
+def largeDeviations (Q : ℕ → ℕ → ℝ) (a t : ℕ → ℝ) : Prop :=
+  (∀ F : Set ℝ, IsClosed F → ∀ b : ℝ, (∀ y ∈ F, 0 < y → b < cost y) →
+    ∀ᶠ j in atTop, event (Q j) (a j) (t j) F ≤ Real.exp (-(a j) * b)) ∧
+  (∀ G : Set ℝ, IsOpen G → ∀ y ∈ G, 0 < y → ∀ b : ℝ, cost y < b →
+    ∀ᶠ j in atTop, Real.exp (-(a j) * b) ≤ event (Q j) (a j) (t j) G)
+
+def speed (L : ℕ) := closeDensity * (L:ℝ)^3
+
+end Counts
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
@@ -884,6 +913,39 @@ theorem treeEndpoint {d : ℕ → ℕ} (hd : ∀ j, 0 < d j)
     let T₄ := fun j => energy (f j) / mass (f j) ^ 3
     (Tendsto r atTop (𝓝 (Real.exp 1)⁻¹) ↔ Tendsto T₄ atTop (𝓝 0)) ∧
       (Tendsto Q atTop (𝓝 (1/2)) ↔ Tendsto T₄ atTop (𝓝 0)) := by sorry
+
+/-- Separated copies of a free cube give the thermodynamic surface bound. -/
+theorem cubeSurface (L : ℕ) (hL : 0 < L) (t : ℝ) :
+    let p := physicalPressure hardCore t
+    p ≤ boxPressure hardCore L t ∧
+      boxPressure hardCore L t ≤ (1 + 1 / (L:ℝ))^3 * p := by sorry
+
+/-- The pressure correction for growing free cubes when activity also varies. -/
+theorem cubeExcess {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
+    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
+    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    (hs : Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0)) :
+    Tendsto (fun j => logPartition hardCore (cube 3 (L j)) (t j) / Counts.speed (L j)
+      - t j + 3 * Real.log (t j) + 3) atTop (𝓝 γ) := by sorry
+
+/-- Exponential tilting of fixed-count integrals gives the deficit large deviation
+principle whenever the pressure asymptotic holds at each positive multiple of t. -/
+theorem countDeviations {Q : ℕ → ℕ → ℝ} (hq : ∀ j n, 0 ≤ Q j n)
+    (hzero : ∀ j, 0 < Q j 0)
+    (hsum : ∀ j, ∀ s : ℝ, Summable fun n => Q j n * Real.exp s ^ n)
+    {a t : ℕ → ℝ} (ha : Tendsto a atTop atTop) (ht : Tendsto t atTop atTop)
+    {γ : ℝ} (hp : ∀ c : ℝ, 0 < c →
+      Tendsto (fun j => Real.log (Counts.grand (Q j) (c*t j)) / a j
+        - c*t j + 3 * Real.log (c*t j) + 3) atTop (𝓝 γ)) :
+    Counts.largeDeviations Q a t := by sorry
+
+/-- The free-cube count law for hard spheres, conditional on the bulk pressure limit. -/
+theorem sphereDeviations {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
+    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
+    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    (hs : Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0)) :
+    Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
+      (fun j => Counts.speed (L j)) t := by sorry
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}

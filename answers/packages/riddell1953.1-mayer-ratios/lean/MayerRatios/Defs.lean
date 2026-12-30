@@ -364,6 +364,35 @@ def excess (t : ℝ) := physicalPressure hardCore t / closeDensity - t + 3*Real.
 
 end Packing
 
+namespace Counts
+
+/-- A grand partition function from the fixed-count configuration integrals. -/
+def grand (Q : ℕ → ℝ) (t : ℝ) := ∑' n, Q n * Real.exp t ^ n
+
+/-- Deficit on the scale of the typical shortfall at large log activity.
+The normalization a is the product of close-packing density and volume. -/
+def shortfall (a t : ℝ) (n : ℕ) := t * (1 - n / a)
+
+/-- Probability under the grand canonical law that the shortfall belongs to A. -/
+def event (Q : ℕ → ℝ) (a t : ℝ) (A : Set ℝ) :=
+  (∑' n : ℕ, if shortfall a t n ∈ A then Q n * Real.exp t ^ n else 0) / grand Q t
+
+/-- Finite part of the rate function, used only at positive arguments. -/
+def cost (y : ℝ) := y - 3 - 3 * Real.log (y / 3)
+
+/-- Large deviations at speed a with infinite cost on the nonpositive half-line.
+The upper bound takes every real exponent strictly below the closed-set infimum.
+The lower bound tests exponents strictly above the cost of each positive point. -/
+def largeDeviations (Q : ℕ → ℕ → ℝ) (a t : ℕ → ℝ) : Prop :=
+  (∀ F : Set ℝ, IsClosed F → ∀ b : ℝ, (∀ y ∈ F, 0 < y → b < cost y) →
+    ∀ᶠ j in atTop, event (Q j) (a j) (t j) F ≤ Real.exp (-(a j) * b)) ∧
+  (∀ G : Set ℝ, IsOpen G → ∀ y ∈ G, 0 < y → ∀ b : ℝ, cost y < b →
+    ∀ᶠ j in atTop, Real.exp (-(a j) * b) ≤ event (Q j) (a j) (t j) G)
+
+def speed (L : ℕ) := closeDensity * (L:ℝ)^3
+
+end Counts
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
