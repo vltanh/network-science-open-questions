@@ -515,7 +515,6 @@ theorem boundaryCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Rep
       TendstoUniformlyOn (fun n z => clusterSum f (A n) z / (volume.real (A n) : ℂ))
         P atTop {z : ℂ | ‖z‖ ≤ radius f})) := by sorry
 
-
 /-- Approaching the negative edge is equivalent to having arbitrarily full patches. -/
 theorem edgeApproach {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
     {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
@@ -538,6 +537,23 @@ theorem edgeFull {d : ℕ} (hd : 0 < d) {A : ℕ → Set (Space d)}
       Tendsto (fun n => volume.real (centres (A n) L h) / volume.real (A n)) atTop (𝓝 1)) ↔
       folner A := by sorry
 
+/-- A common zero-free region for all finite activity profiles. -/
+theorem fieldDomain {d : ℕ} (hd : 0 < d) {f v : Space d → ℝ} (hf : Repulsive f)
+    (hv : Gate v) (hi : Integrable v) {z : ℂ}
+    (hz : ‖z‖ < radius f * (1 + (1+z.re/‖z‖)/2^35)) :
+    (∑' n, (((∫ X : Fin n → Space d, (∏ i, v (X i)) * boltzmann f X) /
+      n.factorial : ℝ) : ℂ) * z^n) ≠ 0 := by sorry
+
+/-- Normalized holomorphic logarithms converge throughout the common zero-free region. -/
+theorem folnerDomain {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n))
+    (h : folner A) :
+    let Ω := {z : ℂ | ‖z‖ < radius f * (1 + (1+z.re/‖z‖)/2^35)}
+    ∃ (P : ℂ → ℂ) (p : ℕ → ℂ → ℂ), DifferentiableOn ℂ P Ω ∧
+      (∀ z : ℂ, ‖z‖ < radius f → P z = ∑' n, (graphMayer f n : ℂ) * z^n) ∧
+      (∀ j, DifferentiableOn ℂ (p j) Ω ∧ p j 0 = 0 ∧ ∀ z ∈ Ω,
+        gasSum f (A j) z = Complex.exp ((volume.real (A j) : ℂ) * p j z)) ∧
+      ∀ K ⊆ Ω, IsCompact K → TendstoUniformlyOn p P atTop K := by sorry
 
 /-- Version of the uniform ratio theorem for the signed connected graph integral. -/
 theorem graphRatio :
