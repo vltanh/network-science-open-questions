@@ -13,7 +13,7 @@ open scoped Classical NNReal
 noncomputable section
 
 /-- The pressure series with reversed sign and argument, evaluated near zero. -/
-private lemma germ {f : Space 1 → ℝ} (hf : Repulsive f) :
+lemma germ {f : Space 1 → ℝ} (hf : Repulsive f) :
     ∃ q : ℝ → ℝ, AnalyticAt ℝ q 0 ∧ q 0 = 0 ∧
       (∀ n : ℕ, iteratedDeriv (n+1) q 0 = (n.factorial : ℝ) * moment f n) ∧
       ∀ᶠ x in 𝓝[<] (0:ℝ), q x = -physicalPressure f (Real.log (-x)) := by

@@ -150,7 +150,7 @@ private lemma independent {v : ℕ → ℝ} (hp : ∀ n, 0 < v n)
         (hc (i+1) (by omega))
       rwa [hc i (by omega),zero_add] at h
 
-private lemma radius_moment {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
+lemma radius_moment {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
     rooted f n / growth f^n = radius f^n * moment f n := by
   have h : moment f n = mass f^n * rooted f n := by
     rw [moment,graphMayer_eq_mayer hf,mayer,mul_assoc,mul_div_cancel₀ _ (by positivity),
@@ -160,7 +160,7 @@ private lemma radius_moment {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) (
   rw [h,radius,inv_pow,mul_pow]
   field_simp
 
-private lemma ratio {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+lemma ratio {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     let v := fun n => rooted f n / growth f^n
     Tendsto (fun n => v (n+1) / v n) atTop (𝓝 1) := by
   intro v
