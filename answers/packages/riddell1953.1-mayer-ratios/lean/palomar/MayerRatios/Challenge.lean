@@ -218,6 +218,47 @@ end Tree
 
 -- END SHARED GRAPH DEFINITIONS
 
+-- BEGIN SHARED CAVITY DEFINITIONS
+/-- A weight on possible bonds to a distinguished test particle. -/
+structure Gate {d : ℕ} (g : Space d → ℝ) : Prop where
+  meas : Measurable g
+  nonneg : ∀ x, 0 ≤ g x
+  le_one : ∀ x, g x ≤ 1
+
+def gateHalf {d : ℕ} (i : Fin d) (x : Space d) : ℝ := if 0 < x i then 1 else 0
+
+namespace Tree
+
+variable {ι : Type} {d : ℕ}
+
+/-- Only the children of the root see the additional weight. -/
+def tested [Fintype ι] (t : Tree ι) (f g : Space d → ℝ) (z : ι → Draw d) : ℝ :=
+  t.weight f z * ∏ j, if t.parent j = none then g (z j).1 else 1
+
+def testedMass [Fintype ι] (t : Tree ι) (f g : Space d → ℝ) :=
+  ∫ z, t.tested f g z ∂sample ι f
+
+end Tree
+
+/-- Rooted activity coefficients with the root bonds multiplied by g. -/
+def gated {d : ℕ} (f g : Space d → ℝ) (n : ℕ) : ℝ :=
+  (∑' t : Tree (Fin n), t.testedMass f g) / n.factorial
+
+def halfSeries {d : ℕ} (f : Space d → ℝ) (i : Fin d) := gated f (gateHalf i)
+
+def stepSeries (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^n
+
+def edgePressure (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^(n+1) / (n+1:ℝ)
+
+/-- Coefficients of V' = L V. -/
+def LogRates (V L : ℕ → ℝ) : Prop :=
+  ∀ n : ℕ, (n+1:ℝ)*V (n+1) = convolution L V n
+
+/-- Coefficients of V = 1 + x A U. -/
+def Renews (V A U : ℕ → ℝ) : Prop := V 0 = 1 ∧ ∀ n, V (n+1) = convolution A U n
+
+-- END SHARED CAVITY DEFINITIONS
+
 end
 end MayerRatios
 
@@ -327,6 +368,43 @@ theorem hardRods {a : ℝ} (ha : 0 < a) :
     Repulsive f ∧ mass f = 2*a ∧
       (∀ n : ℕ, rooted f n = (n+1:ℝ)^n / (2^n * n.factorial)) ∧
       growth f = Real.exp 1 / 2 := by sorry
+
+/-- Cutting after the first splittable level gives a renewal with nonnegative coefficients. -/
+theorem gateRenewal {d : ℕ} {f g : Space d → ℝ} (hf : Repulsive f) (hg : Gate g) :
+    ∃ A : ℕ → ℝ, (∀ n, 0 ≤ A n) ∧ A 0 = (∫ x, f x * g x) / mass f ∧
+      Renews (gated f g) A (rooted f) := by sorry
+
+/-- Deleting the test particle compares the logarithmic derivatives for the two gates. -/
+theorem gateRates {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) (i : Fin d) :
+    ∃ L M : ℕ → ℝ, LogRates (rooted f) L ∧ LogRates (halfSeries f i) M ∧
+      (∀ n, 0 ≤ M n) ∧ ∀ n, M n + rooted f n / 2 ≤ L n := by sorry
+
+/-- Coefficient form of U' ≥ U² + x U³/4. -/
+theorem universalODE {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
+    let u := rooted f
+    convolution u u n + forward (convolution (convolution u u) u) n / 4 ≤
+      (n+1:ℝ)*u (n+1) := by sorry
+
+/-- The renewal yields a comparison of every interval with the interval at the origin. -/
+theorem renewalIntervals {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (k m : ℕ) :
+    let v := fun n => rooted f n / growth f ^ n
+    ∑ j ∈ Finset.range m, v (k+j) ≤ ∑ j ∈ Finset.range m, v j := by sorry
+
+/-- Uniform control of the density series at the negative edge. -/
+theorem uniformEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (x : ℝ) (hx : 0 ≤ x) (hr : x < (growth f)⁻¹) :
+    let r := (growth f)⁻¹
+    let U := stepSeries (rooted f)
+    Summable (fun n => rooted f n * x^n) ∧
+    (∃ a : ℝ, HasDerivAt U a x ∧ (U x)^2 + x*(U x)^3/4 ≤ a) ∧
+      (r-x)*(5*r-3*x)*(U x)^2 ≤ 4 := by sorry
+
+/-- Absolute convergence of the pressure at its critical modulus, with a universal bound. -/
+theorem edgeSum {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let r := (growth f)⁻¹
+    Summable (fun n => rooted f n * r^(n+1) / (n+1:ℝ)) ∧
+      edgePressure (rooted f) r ≤ 2 := by sorry
 
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
