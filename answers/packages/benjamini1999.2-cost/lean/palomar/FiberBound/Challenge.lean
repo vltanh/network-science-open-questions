@@ -1001,4 +1001,22 @@ theorem exactDegreeRegion (x y : ℝ) :
 theorem everyDegreeGap (d : ℕ) (hd : 3 ≤ d) :
     realized d ((d:ℝ)-6/11) ((d:ℝ)-3/5) := by sorry
 
+/-- All possible mean degrees at a prescribed infinite-cluster probability. -/
+theorem rootInterval {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S)
+    (b : ℝ) (hb : IsLUB (bondScores R e S) b) (θ : ℝ) (hθ : 0 ≤ θ) (hθ' : θ ≤ 1) (z : ℝ) :
+    z ∈ rootScores R e S θ ↔
+      2*θ ≤ z ∧ (z < (1-θ)*b + θ*S.card ∨ θ = 1 ∧ z = S.card) := by sorry
+
+/-- The improvement from packing translates of an arbitrary finite witness. -/
+theorem bonusBound {G V : Type} [Group G] [Countable V] [Infinite V]
+    (R : V → V → Prop) (e : G ≃ V) (S : Finset G) (he : cayley R e S) (hs : S.Nonempty)
+    (a b : ℝ) (ha : IsLUB (finiteScores R) a) (hb : IsLUB (bondScores R e S) b)
+    (F : Finset V) (hF : F.Nonempty) (u : ℝ) (hu : 0 ≤ u) :
+    let r := (∑ v ∈ F, induced R F v) / F.card
+    let C := F.biUnion fun v =>
+      F.map (e.symm.trans ((Equiv.inv G).trans (Equiv.mulLeft (e.symm v)))).toEmbedding
+    S.card*a/(2*S.card-a)*(1 - Real.exp (-(2-a/S.card)*u)) + 2*Real.exp (-u) +
+      max 0 (r-2)*(F.card*(Real.exp (-u*F.card)*(1/C.card))) ≤ b := by sorry
+
 end FiberBoundChallenge
