@@ -11,7 +11,7 @@ open scoped Classical
 noncomputable section
 
 open Packing
-variable {q : ℕ → ℝ} {a s t c γ : ℝ} {L : ℕ}
+variable {q : ℕ → ℝ} {a s t c γ : ℝ} {L : ℝ}
 
 /-- A bound for the pressure at higher activity when at least half the weight
 remains on counts strictly below the target. -/
@@ -36,27 +36,26 @@ lemma cut (h : Weights q) (ha : 1 ≤ a) (ht : 0 < t) (hst : s ≤ t)
   apply le_of_mul_le_mul_left _ ha'
   linarith
 
-lemma sized (hL : 0 < L) : 1 ≤ speed L := by
-  have h : (1:ℝ) ≤ L := by exact_mod_cast hL
+lemma sized (hL : 1 ≤ L) : 1 ≤ speed L := by
+  have h : (1:ℝ) ≤ L := by exact hL
   have hd : 1 ≤ closeDensity := Real.one_le_sqrt.mpr (by norm_num)
   exact one_le_mul_of_one_le_of_one_le hd (one_le_pow₀ h)
 
 /-- A uniform surface estimate at t ≥ cL under the closed-tail condition. -/
-lemma controlled {L : ℕ → ℕ} {t : ℕ → ℝ} (hL : Tendsto L atTop atTop)
+lemma controlled {L : ℕ → ℝ} {t : ℕ → ℝ} (hL : Tendsto L atTop atTop)
     (hp : Tendsto excess atTop (𝓝 γ)) (hc : 0 < c)
     (hprob : ∀ᶠ j in atTop, event (trials (L j)) (speed (L j)) (t j) (Set.Iic 0) ≤ 1/2) :
-    ∃ K, ∀ᶠ j in atTop, c ≤ t j / (L j:ℝ) →
+    ∃ K, ∀ᶠ j in atTop, c ≤ t j / L j →
       Real.log (grand (trials (L j)) (t j)) / speed (L j) ≤
       t j - 3 * Real.log (L j) + K := by
-  refine ⟨γ+1 + 7*(c+|γ+1|) - 3*Real.log c,?_⟩
-  have hcast : Tendsto (fun j => (L j:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hL
-  have hs := hcast.const_mul_atTop hc
-  filter_upwards [hL.eventually (eventually_gt_atTop 0),hs.eventually (eventually_ge_atTop 1),
+  refine ⟨γ+1 + 26*(c+|γ+1|) - 3*Real.log c,?_⟩
+  have hs := hL.const_mul_atTop hc
+  filter_upwards [hL.eventually (eventually_ge_atTop 1),hs.eventually (eventually_ge_atTop 1),
     (hp.comp hs).eventually (ge_mem_nhds (by linarith : γ < γ+1)),hprob]
     with j hj hjs hje hjp hr
   dsimp only [Function.comp_apply] at hje hjs
-  have hl : (1:ℝ) ≤ L j := by exact_mod_cast hj
-  have hl' : 0 < (L j:ℝ) := by positivity
+  have hl : (1:ℝ) ≤ L j := by exact hj
+  have hl' : 0 < L j := lt_of_lt_of_le zero_lt_one hj
   have hst := (le_div_iff₀ hl').mp hr
   have h₁ := cut (law (L j)) (sized hj) ((by positivity : 0 < c*L j).trans_le hst) hst hjp
   have h₂ := (Surface.excess_bounds (L j) hj (c*L j) γ hjs hje).2

@@ -735,10 +735,10 @@ theorem enclosedCounts {γ : ℝ} (hp : Tendsto Packing.excess atTop (𝓝 γ))
 
 /-- Criterion for large deviations of the deficit in free cubes. -/
 theorem sphereThreshold {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
-    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) :
-    Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
+    {L : ℕ → ℝ} (hL : Tendsto L atTop atTop) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) :
+    Counts.largeDeviations (fun j => gasCoeff hardCore (Counts.freeCube (L j)))
         (fun j => Counts.speed (L j)) t ↔
-      Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0) := by
+      Tendsto (fun j => t j / L j) atTop (𝓝 0) := by
   exact MayerRatios.sphereThreshold hp hL ht
 
 end MayerRatiosChallenge

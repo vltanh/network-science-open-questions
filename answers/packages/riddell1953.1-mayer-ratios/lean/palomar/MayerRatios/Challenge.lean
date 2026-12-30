@@ -288,7 +288,8 @@ def largeDeviations (Q : ℕ → ℕ → ℝ) (a t : ℕ → ℝ) : Prop :=
   (∀ G : Set ℝ, IsOpen G → ∀ y ∈ G, 0 < y → ∀ b : ℝ, cost y < b →
     ∀ᶠ j in atTop, Real.exp (-(a j) * b) ≤ event (Q j) (a j) (t j) G)
 
-def speed (L : ℕ) := closeDensity * (L:ℝ)^3
+def freeCube (L : ℝ) : Set (Space 3) := Set.Icc 0 (fun _ => L)
+def speed (L : ℝ) := closeDensity * L^3
 
 end Counts
 
@@ -989,9 +990,9 @@ theorem enclosedCounts {γ : ℝ} (hp : Tendsto Packing.excess atTop (𝓝 γ))
 
 /-- Criterion for large deviations of the deficit in free cubes. -/
 theorem sphereThreshold {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
-    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) :
-    Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
+    {L : ℕ → ℝ} (hL : Tendsto L atTop atTop) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) :
+    Counts.largeDeviations (fun j => gasCoeff hardCore (Counts.freeCube (L j)))
         (fun j => Counts.speed (L j)) t ↔
-      Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0) := by sorry
+      Tendsto (fun j => t j / L j) atTop (𝓝 0) := by sorry
 
 end MayerRatiosChallenge

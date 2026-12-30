@@ -12,15 +12,16 @@ noncomputable section
 
 def spacing (w : ℝ) := Real.sqrt 2 / 2 + 10*w
 
-lemma room {L j : ℕ} (hL : 0 < L) {u : ℝ} (hu : u ∈ Set.Ioc (0:ℝ) 1)
+lemma room {L : ℝ} {j : ℕ} (hL : 1 ≤ L) {u : ℝ} (hu : u ∈ Set.Ioc (0:ℝ) 1)
     (h : (j:ℝ) + u ≤ Real.sqrt 2 * L) :
     spacing (u / (100*L)) * j + u / (100*L) ≤ L := by
-  have hL' : (1:ℝ) ≤ L := by exact_mod_cast hL
+  have hpos : 0 < L := lt_of_lt_of_le zero_lt_one hL
+  have hL' : (1:ℝ) ≤ L := by exact hL
   have hs := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
   have hs₁ : 1 ≤ Real.sqrt 2 := by nlinarith [Real.sqrt_nonneg 2]
   have hs₂ : Real.sqrt 2 ≤ 2 := by nlinarith
   have hj : (j:ℝ) ≤ 2*L := by
-    linarith only [hu.1,h,mul_le_mul_of_nonneg_right hs₂ (Nat.cast_nonneg L)]
+    linarith only [hu.1,h,mul_le_mul_of_nonneg_right hs₂ ((show 0 ≤ L by linarith))]
   have hr : Real.sqrt 2 / 2 * (j:ℝ) + u/2 ≤ L := by
     have hi := mul_le_mul_of_nonneg_left h (Real.sqrt_nonneg 2)
     rw [← mul_assoc,← sq,hs] at hi
@@ -73,8 +74,8 @@ lemma region_volume (hw : 0 ≤ w) (z : Site j) :
     fun _ => le_add_of_nonneg_right hw
   simp [region,Measure.real,Real.volume_Icc_pi_toReal h]
 
-lemma region_inside (hw : 0 ≤ w) {L : ℕ} (hr : spacing w * j + w ≤ L) (z : Site j) :
-    region w z ⊆ cube 3 L := by
+lemma region_inside (hw : 0 ≤ w) {L : ℝ} (hr : spacing w * j + w ≤ L) (z : Site j) :
+    region w z ⊆ Counts.freeCube L := by
   have hs : 0 ≤ spacing w := by unfold spacing; positivity
   intro x hx
   refine ⟨fun l => le_trans ?_ (hx.1 l),fun l => le_trans (hx.2 l) ?_⟩

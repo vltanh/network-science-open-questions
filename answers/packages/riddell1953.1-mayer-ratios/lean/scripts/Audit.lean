@@ -552,6 +552,7 @@ import all MayerRatios.StrictRod
 import all MayerRatios.StrictSums
 import all MayerRatios.Surface
 import all MayerRatios.SurfacePair
+import all MayerRatios.SurfaceReal
 import all MayerRatios.SurfaceTiling
 import all MayerRatios.Suscept
 import all MayerRatios.SwitchBranch

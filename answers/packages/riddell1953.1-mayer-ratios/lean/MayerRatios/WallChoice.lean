@@ -11,15 +11,15 @@ open Filter Topology Finset MeasureTheory
 open scoped Classical
 noncomputable section
 
-variable {L j : ℕ} {b h K u t r x : ℝ}
+variable {L : ℝ} {j : ℕ} {b h K u t r x : ℝ}
 
-lemma trial_bound (hL : 0 < L)
+lemma trial_bound (hL : 1 ≤ L)
     (hz : Real.log (grand (trials L) t) / speed L ≤ t - 3 * Real.log L + K)
     (hu : 0 < u) (hu' : u ≤ 1) (hj : (j:ℝ)+u ≤ side L)
     (hn : shortfall (speed L) t (grid j) ≤ h)
     (he : event (trials L) (speed L) t (Set.Iic h) ≤ Real.exp (-speed L * b)) :
     b ≤ allowanceWall K + shortfall (speed L) t (grid j) - 39 * Real.log u :=
-  bound (law L) (speed_pos hL) (by exact_mod_cast hL) hz hu hu'
+  bound (law L) (speed_pos hL) hL hz hu hu'
     (freeTrial hL hu hu' hj) ((single (law L) (A := Set.Iic h) hn).trans he)
       (count_upper hL (by linarith))
 
@@ -40,12 +40,13 @@ lemma log_payment (hh : 0 < h) (hh' : h < 3) (hr : 0 < r) (hx : 0 < x) (hx' : x 
 
 def upperCost (K h : ℝ) := allowanceWall K + 39 * (Real.log 234 - Real.log h) + 1
 
-lemma trial_conflict (hL : 0 < L) (ht : 0 < t)
+lemma trial_conflict (hL : 1 ≤ L) (ht : 0 < t)
     (hz : Real.log (grand (trials L) t) / speed L ≤ t - 3 * Real.log L + K)
     (hh : 0 < h) (hh' : h < 3) (hb : allowanceWall K + 3 < b)
     (hprob : event (trials L) (speed L) t (Set.Iic h) ≤ Real.exp (-speed L * b))
     (hzero : event (trials L) (speed L) t (Set.Iic 0) ≤ Real.exp (-speed L * upperCost K h)) :
     False := by
+  have hpos : 0 < L := lt_of_lt_of_le zero_lt_one hL
   let m := ⌊side L⌋₊
   have hs := (side_bounds hL).2.2
   have hm : 1 ≤ m := Nat.le_floor (by simpa)

@@ -278,7 +278,8 @@ def largeDeviations (Q : ℕ → ℕ → ℝ) (a t : ℕ → ℝ) : Prop :=
   (∀ G : Set ℝ, IsOpen G → ∀ y ∈ G, 0 < y → ∀ b : ℝ, cost y < b →
     ∀ᶠ j in atTop, Real.exp (-(a j) * b) ≤ event (Q j) (a j) (t j) G)
 
-def speed (L : ℕ) := closeDensity * (L:ℝ)^3
+def freeCube (L : ℝ) : Set (Space 3) := Set.Icc 0 (fun _ => L)
+def speed (L : ℝ) := closeDensity * L^3
 
 end Counts
 
