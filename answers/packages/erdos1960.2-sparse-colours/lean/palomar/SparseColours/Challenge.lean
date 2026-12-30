@@ -4,6 +4,7 @@ public import SparseColours.Paths
 public import SparseColours.DifferenceDefs
 public import SparseColours.SlopeDefs
 public import SparseColours.VectorSharpDefs
+public import SparseColours.EarlyDefs
 
 public section
 
@@ -482,5 +483,7 @@ theorem budget_slope : BudgetSlope := by sorry
 theorem joint_shift : SharpJointShift := by sorry
 
 theorem shift_obstruction : ShiftObstruction := by sorry
+
+theorem early_law : EarlyLaw := by sorry
 
 end SparseColoursChallenge
