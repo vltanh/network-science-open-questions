@@ -311,6 +311,23 @@ theorem graphRatio :
       |-(radius f) * (graphMayer f (n+2) / graphMayer f (n+1)) - 1| ≤
         K * Real.log (n+2:ℝ) / Real.sqrt (n+1:ℝ) := by sorry
 
+/-- Lower-neighbour cliques force equality when the root is the least vertex. -/
+theorem increasingEq_of_lowerClique {ι : Type} [Fintype ι] {d : ℕ} {f : Space d → ℝ}
+    (hf : Repulsive f) (i : Fin d) (x : ι → Space d)
+    (hx : Function.Injective fun v => pinned x v i) (hroot : ∀ j, 0 < x j i)
+    (hclique : ∀ u v w : Option ι, u ≠ v → pinned x u i < pinned x w i →
+      pinned x v i < pinned x w i → 0 < f (pinned x u - pinned x w) →
+      0 < f (pinned x v - pinned x w) → f (pinned x u - pinned x v) = 1) :
+    (∑' t : MayerRatios.Tree ι, ∏ j, if 0 < t.increments x j i then f (t.increments x j) else 0) =
+      (-1:ℝ)^Fintype.card ι * connectedKernel ι f x := by sorry
+
+/-- The exact one-dimensional exclusion coefficient and growth rate. -/
+theorem hardRods {a : ℝ} (ha : 0 < a) :
+    let f := fun x : Space 1 => if |x 0| < a then (1:ℝ) else 0
+    Repulsive f ∧ mass f = 2*a ∧
+      (∀ n : ℕ, rooted f n = (n+1:ℝ)^n / (2^n * n.factorial)) ∧
+      growth f = Real.exp 1 / 2 := by sorry
+
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     rooted f 0 = 1 ∧ rooted f 1 = 1 ∧ 9/8 ≤ rooted f 2 := by sorry
