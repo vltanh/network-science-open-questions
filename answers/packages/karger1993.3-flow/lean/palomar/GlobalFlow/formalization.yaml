@@ -1,0 +1,130 @@
+version: v0.4
+project:
+  name: Exact parallel flows across global minimum cuts
+  description: Binary capacities reduce to polynomial capacities and an exact residual correction. The
+    quotient has width at most two. A constrained cut with minimum slack splits the remaining transshipment
+    into independent subproblems.
+  authors:
+  - Formal Network Science
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: The-Anh Vu-Le
+    github: vltanh
+classification:
+  arxiv:
+  - cs.DS
+  - math.CO
+  msc2020:
+  - 05C21
+  - 68W10
+  - 68Q17
+sources:
+- title: Exact parallel flows across global minimum cuts
+  type: original-proof
+  relationship: other
+  location: Accompanying research draft, docs/paper.pdf
+- title: Global min-cuts in RNC, and other ramifications of a simple min-cut algorithm
+  authors:
+  - David R. Karger
+  id: https://people.csail.mit.edu/karger/Papers/mincut.pdf
+  location: Sections 1 and 9
+  relationship: background
+  note: Problem statement and parallel complexity question.
+- title: An NC algorithm for minimum cuts
+  authors:
+  - David R. Karger
+  - Rajeev Motwani
+  id: https://doi.org/10.1137/S0097539794273083
+  location: Section 6.4, authors' version
+  relationship: background
+  note: Parallel computation of a weighted global minimum cut.
+- title: Constructing a perfect matching is in random NC
+  authors:
+  - Richard M. Karp
+  - Eli Upfal
+  - Avi Wigderson
+  id: https://doi.org/10.1007/BF02579407
+  location: Section 3, Theorem 3.2
+  relationship: background
+  note: The rounded flow algorithm.
+- title: Bipartite matching is in NC
+  authors:
+  - Abhranil Chatterjee
+  - Sumanta Ghosh
+  - Rohit Gurjar
+  - Roshan Raj
+  - Thomas Thierauf
+  id: https://image.informatik.htw-aalen.de/~thierauf/Papers/BPM_NC.pdf
+  location: Theorem 1.1, November 2026 preprint
+  relationship: background
+  note: Conditional deterministic matching subroutine.
+related_formalizations: []
+status:
+  scope: The integral finite inequalities, quotient width criterion, clipping invariant, pivot split,
+    routing composition and existence by recursion. The full parallel algorithm is in the manuscript.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: []
+    framework: Automated proof development with Lean 4
+    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
+      review. See CREDITS.md in the answer package.
+    cost:
+      wall_time: Research and local checks on 30 December 2026 UTC.
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
+      and check proofs.
+  spend_usd: not tracked
+  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
+    The project name denotes the collection.
+fidelity:
+  divergences:
+  - The choice of global cut and rounded maximum flow, the interpretation of the quotient hypotheses,
+    balanced parallel pivot selection, path lifting and circuit bounds are manuscript arguments. The Lean
+    induction uses any comparable pair.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: Independent automated review examined the antichain degree bound, signed slack updates and path
+    loads. Expert review remains open.
+alignment:
+  namespace: GlobalFlowChallenge
+  statements:
+  - source: Lemma 1
+    lean: GlobalFlowChallenge.bound
+    module: GlobalFlow.Solution
+    status: proved
+    note: Control the residual capacity outside the large arcs and bound the load in the lifted routing.
+  - source: Theorem 2
+    lean: GlobalFlowChallenge.width
+    module: GlobalFlow.Solution
+    status: proved
+    note: Small capacity outside reachability, the degree bound and net cut inequalities force width at
+      most two.
+  - source: Lemma 3
+    lean: GlobalFlowChallenge.clipped
+    module: GlobalFlow.Solution
+    status: proved
+    note: Clipping capacities preserves the closed cut inequalities and bounds all slacks.
+  - source: Theorem 4
+    lean: GlobalFlowChallenge.split
+    module: GlobalFlow.Solution
+    status: proved
+    note: An optimal constrained cut yields balanced child supplies and preserves the slack interval.
+  - source: Theorem 5
+    lean: GlobalFlowChallenge.combine
+    module: GlobalFlow.Solution
+    status: proved
+    note: The child routings and a bounded pivot transfer realize the parent supply within the specified
+      arc limits.
+  - source: Theorem 6
+    lean: GlobalFlowChallenge.construct
+    module: GlobalFlow.Solution
+    status: proved
+    note: At width at most two, the invariant suffices to construct an integral routing by recursive pivots.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.

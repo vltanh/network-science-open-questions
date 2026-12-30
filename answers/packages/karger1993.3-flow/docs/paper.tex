@@ -1,0 +1,375 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\NC}{\mathsf{NC}}
+\newcommand{\RNC}{\mathsf{RNC}}
+\newcommand{\one}{\mathbf 1}
+\hypersetup{pdftitle={Exact parallel flows across global minimum cuts},
+  pdfauthor={Formal Network Science}}
+\title[Flows across global minimum cuts]{Exact parallel flows across global minimum cuts}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C21. Secondary 68W10, 68Q17}
+\keywords{Maximum flow, global minimum cut, residual network, parallel computation}
+\date{}
+\begin{document}
+\begin{abstract}
+Karger asked whether a maximum flow corresponding to a global
+minimum cut can be found in randomized polylogarithmic parallel time.
+We give such an algorithm for undirected graphs with nonnegative
+binary capacities. The terminals may be prescribed anywhere on opposite
+sides of a global minimum cut. Rounding reduces the first flow to
+polynomial capacities. In the residual graph the reachability order
+of components linked by large residual capacities has width at most two.
+A recursion using minimum constrained cut slack routes the exact deficit.
+The only randomized step needs bipartite matching.
+\end{abstract}
+\maketitle
+
+\section{Which maximum flow?}
+Karger \cite[\S9]{k} asks for the parallel complexity of finding a
+maximum flow corresponding to a global minimum cut. In the terminology
+of \cite[\S1]{k}, a cut separates two terminals when they lie in opposite
+shores. We seek a pair $s,t$ and a flow of value equal to the global
+minimum cut value $\lambda$. This certifies optimality for that pair.
+Here is the result in a form allowing the choice of terminals.
+
+\medskip
+\noindent\textbf{Main result.}
+\emph{In a finite undirected graph with nonnegative integral capacities
+in binary, a global minimum cut and an integral maximum flow between
+any selected vertices on opposite shores can be found in $\RNC$.
+If a cut is supplied, every pair across it can be served in parallel
+by separate flows, provided it is a global minimum cut. The flow
+algorithm uses a single parallel reduction to polynomial-capacity
+maximum flow followed by deterministic $\NC$ computations.}
+\medskip
+
+The bounds are in the total input bit length. We use uniform parallel
+algorithms with polynomial work and polylogarithmic depth, allowing
+bounded error for $\RNC$. The outputs give a signed flow on each input
+edge. For rational data multiply through by the product of the
+denominators, then divide the flows back. The product has polynomial bit
+length. Throughout, integer arithmetic, including division, can use
+standard uniform circuits \cite{hab}.
+
+In contrast, for unrestricted terminals the binary threshold problem
+is P-complete \cite[\S6.5]{ks}. The directed threshold result
+\cite[Theorem 3.1]{lw} transfers to undirected graphs since an arc
+$ij$ of capacity $w$ can be replaced with undirected edges
+$ij,it,sj$ of capacity $w$ each. Their cut cost is $w$ plus twice
+the directed cost. P-completeness would rule out $\RNC$ only under
+a complexity assumption. Computing a global cut, or even knowing all
+global cuts, does not by itself put arbitrary terminals across such a cut.
+For general real capacities Karczmarz and Pilarski
+\cite[Theorem 1.1]{kp} give a parallel maximum flow algorithm with
+depth nearly linear in the number of arcs.
+
+\section{The first flow and its residual order}
+
+Let $n\ge2$ be the order and $m$ the number of edges, after
+discarding loops. We may use the deterministic global cut algorithm
+of Karger and Motwani \cite[\S6.4]{km}. Their extension to weighted
+graphs uses comparisons, a scale from a maximum spanning tree,
+rounding and inspection of nearly minimum cuts at their original weights.
+Disconnected positive support gives $\lambda=0$ and zero flow across
+a component cut. Assume henceforth $\lambda>0$, so $m\ge1$.
+Fix opposite terminals $s,t$. Their minimum separating cut has value
+$\lambda$. Cap every edge at $\lambda$. Each cut affected has at least
+one edge worth $\lambda$ after capping, so the global value and the
+chosen cut survive.
+
+Define
+\[
+ L=16m^2(n+4)(2m+1),\qquad q=\max(1,\lfloor\lambda/L\rfloor).
+\]
+Replace each capped capacity $w$ by $\lfloor w/q\rfloor\le 2L$.
+For these polynomially bounded capacities compute an integral maximum
+flow, and multiply by $q$ to give $f$. Each cut loses at most $mq$
+in these units. By the integral maximum flow minimum cut theorem,
+\[
+ |f|=\lambda-D,\qquad 0\le D\le mq.
+\]
+Here $|f|$ denotes the flow value. When $D=0$ the algorithm returns $f$.
+Otherwise $q>1$ and $Lq\le\lambda$. Set
+\[
+ M=(2m+1)D,\qquad H=(n+4)M .
+\]
+
+\begin{lemma}\label{lem:parameters}
+When $D>0$, we have $8(2mH)\le\lambda$ and
+$nM+4mD+2D<H$.
+\end{lemma}
+\begin{proof}
+Insert $D\le mq$ in $8(2mH)$ to obtain $Lq$ as an upper
+bound. The second left side equals $(n+2)M$.
+\end{proof}
+
+For an edge $ij$ put residual capacities $w-f_{ij}$ in direction
+$ij$ and $w+f_{ij}$ in direction $ji$, where positive $f_{ij}$
+denotes flow from $i$ to $j$. Use only arcs of residual capacity
+at least $H$ to define reachability. Contract the strongly connected
+components of these arcs. Write $x\R y$ when component $x$ can reach
+component $y$, including equality. This is a partial order, with the
+arrow directed toward smaller elements. Let $d_{xy}$ be the sum of
+\emph{all} residual capacities from component $x$ to component $y$ for
+distinct $x,y$, and set $d_{xx}=0$. For any matrix $a$, abbreviate
+$\sum_{x\in X,y\in Y}a_{xy}$ by $a(X,Y)$. Write $\bar X$ for the
+complement in the component set.
+
+\begin{theorem}\label{thm:width}
+Suppose $d$ is nonnegative with zero diagonal, $\R$ is a partial
+order and $k>0$. Assume that
+\[
+\begin{aligned}
+ \sum_y (d_{xy}+d_{yx})&\ge 2k &&\text{for each }x,\\
+ d(\bar X,X)-d(X,\bar X)&\le 2k &&\text{for each }X,\\
+ E=\sum_{x,y:\ x\not\R y}d_{xy}&\le k/8 .
+\end{aligned}
+\]
+Every antichain has size at most two.
+\end{theorem}
+\begin{proof}
+Let $A$ be an antichain, $C$ its strict lower closure and
+$F=C\cup A$. Both $C$ and $F$ are closed, meaning no arrow leaves.
+The outgoing capacity of each is at most $E$, hence the sum of the
+capacities in both directions across either cut is at most $2E+2k$.
+All edges between $A$ and its complement cross one of these cuts.
+The internal directed capacity $d(A,A)$ is at most $E$. Adding
+the degree bounds gives $2k|A|\le4k+6E<6k$.
+\end{proof}
+
+For the residual network take $k=\lambda$. If there is a single
+component the width bound is immediate. Otherwise every component
+has capped boundary at least $\lambda$ and each boundary edge
+contributes twice its capacity to the degree sum. The incoming residual
+minus outgoing residual across a cut is twice the net outgoing $f$,
+at most $2\lambda$. Finally $E\le2mH$ because every arc counted
+there is below $H$. Thus the parameter and width estimates apply.
+The degree bound uses the \emph{global} minimum. A bound for the
+terminal cuts alone would miss components containing neither terminal.
+
+\section{Routing the deficit}
+
+Let $S,T$ be the components containing $s,t$. Our signed supply on
+components is $b=D(\one_S-\one_T)$, where $\one_x$ is the unit
+vector at $x$. Supply equals outgoing minus incoming flow.
+For every $X$, $b(X)=\sum_{x\in X}b_x\le d(X,\bar X)$. Indeed,
+if $S\in X$, $T\notin X$, the residual leaving $X$ is the capacity
+of its original cut minus $\lambda-D$ and hence is at least $D$.
+In all other cases the supply is nonpositive.
+
+Set $c_{xy}=\min(D,d_{xy})$. In a current set $U$ with current
+supply $b$ call $X\subseteq U$ closed if $x\in X$, $y\in U$,
+$x\R y$ imply $y\in X$. The order always restricts the original
+reachability relation. Paths certifying it can leave $U$.
+Write
+\[
+   \sigma_U(X)=c(X,U\setminus X)-b(X).
+\]
+The invariant is that $b(U)=0$ and $0\le\sigma_U(X)\le M$
+for every closed $X$.
+
+\begin{lemma}\label{lem:clipping}
+The initial component problem satisfies the invariant.
+\end{lemma}
+\begin{proof}
+Clipping summands at $D$ leaves a sum at least the minimum of
+$D$ and the original sum. This proves the lower bound since
+$b(X)\le D$. At most $2m$ entries are positive, each at most $D$,
+and $b(X)\ge-D$. This gives the upper bound. Supply sums to zero.
+\end{proof}
+
+A routing on $U$ sends nonnegative amounts with the prescribed net
+supply. For $x\R y$ a transfer $x\to y$ is allowed up to $M$,
+called a free transfer. Other ordered pairs have bound $c_{xy}$.
+
+Choose distinct $u,v\in U$ with $v\R u$. Among closed sets
+$A$ containing $u$ and omitting $v$, minimize
+$r=\sigma_U(A)$. The lower closure of $u$ is a candidate.
+Put $B=U\setminus A$. Saturate all arcs from $A$ to $B$ at
+$c_{xy}$. In the reverse direction send only $r$ from $v$ to $u$.
+The supplies left in the children are
+\[
+\begin{aligned}
+ b^A_x&=b_x-\sum_{y\in B} c_{xy}+r\one_u(x) &&(x\in A),\\
+ b^B_y&=b_y+\sum_{x\in A} c_{xy}-r\one_v(y) &&(y\in B).
+\end{aligned}
+\]
+
+\begin{theorem}\label{thm:split}
+The pivot above preserves the invariant in each child with the same $M$.
+\end{theorem}
+\begin{proof}
+The choice $r=c(A,B)-b(A)$ balances both children.
+If $X$ is closed in $A$, then $X$ is closed in $U$.
+If $Y$ is closed in $B$, then $A\cup Y$ is closed in $U$.
+Expanding the supplies gives
+\[
+\begin{aligned}
+ \sigma_A(X)&=\sigma_U(X)-r\one_{\{u\in X\}},\\
+ \sigma_B(Y)&=\sigma_U(A\cup Y)-r\one_{\{v\notin Y\}} .
+\end{aligned}
+\]
+Whenever $r$ is subtracted, the parent set contains $u$ and
+omits $v$. Its slack is at least $r$ by the constrained minimum.
+Since $r\ge0$, the upper bound persists as well.
+\end{proof}
+
+\begin{theorem}\label{thm:combine}
+Given routings in both children, the prescribed crossing transfers
+and these routings form a routing on $U$.
+\end{theorem}
+\begin{proof}
+Closure of $A$ rules out free transfers from $A$ to $B$.
+The return transfer is free and uses at most $M$. Net supply at
+each vertex follows by adding the crossing contributions to its
+child supply.
+\end{proof}
+
+\begin{theorem}\label{thm:route}
+For a partial order of width at most two, nonnegative integral
+capacities, integral supplies and the invariant suffice to construct
+an integral routing.
+\end{theorem}
+\begin{proof}
+Induct on the size of $U$. For a comparable pair of distinct
+vertices, both children are smaller. Apply Theorem~\ref{thm:split},
+induction and Theorem~\ref{thm:combine}.
+Otherwise $|U|\le2$. Zero flow suffices if $|U|\le1$.
+For two incomparable vertices each singleton is closed. Route the
+positive part of each supply to the other vertex. The singleton
+inequalities bound these transfers, and balance gives the required
+divergences.
+\end{proof}
+
+\section{Lifting and parallel implementation}
+
+Choose one representative per component. A free transfer lifts
+to a simple path of large residual arcs between representatives.
+Every internal node of the recursion uses at most one nonzero free
+transfer, and the leaves require none. The binary recursion has
+fewer than $n$ internal nodes, so the load on any arc from such
+transfers is at most $nM$.
+
+For a remaining transfer $x\to y$, divide it over the residual
+arcs from $x$ to $y$ by filling in fixed order up to their
+capacities, using prefix sums. These arcs are below $H$, since
+$x\not\R y$. In the respective components use simple large-arc
+paths from the representative to the tail, and from the head to
+the representative. The total mass of these transfers is at most
+$2mD$, so these connecting paths contribute at most $4mD$ to
+any large arc. Finally send $D$ from $s$ to its representative
+and from the representative of $t$ to $t$ along large arcs, even
+if $S=T$. This costs at most $2D$ per large arc. The total is
+below $H$ by the parameter bound. Trivial paths have zero load.
+
+At each intermediate vertex the joined paths conserve flow. The
+representative balances give a net correction of $D$ from $s$ to
+$t$. Subtract opposite residual uses on each original edge to
+obtain a signed correction. If its forward and reverse uses are
+$a\le w-f_{ij}$ and $a'\le w+f_{ij}$, then
+$-w\le f_{ij}+a-a'\le w$. The resulting integral flow has value
+$\lambda$ and is maximum across the selected cut.
+
+For the recursion depth, partition the order into at most two
+chains. Dilworth's theorem ensures this is possible. To find such
+a partition, two-color the incomparability graph by parity of
+distances from a canonical vertex in each connected component.
+In each subproblem of size $h\ge3$, choose adjacent elements
+$u,v$ at the middle of the longer restricted chain, in the order
+$v\R u$. Both children contain at least $\lfloor\lceil h/2\rceil/2\rfloor$
+elements. At size two use any available comparable pair.
+Every closed set consists of a prefix of each restricted chain
+when smaller elements come first. Enumerate all prefix pairs in
+parallel, test closure, and select a minimum admissible slack with
+fixed tie breaking. Nodes on one level run in parallel. The depth
+is logarithmic in $n$ levels with polynomial work per level.
+Although signed child supplies can increase, at each step they
+change by at most $2mD+M$ in magnitude. All numbers have polynomial
+bit length. Reachability, distances and simple paths use standard
+matrix powering and pointer jumping, for instance by choosing the
+first neighbor that reduces distance to a fixed destination.
+
+For the rounded flow step use the unary-capacity reduction of
+Karp, Upfal and Wigderson \cite[\S3]{kuw}. Replace an edge by
+opposite arcs, cancel opposite uses at the end, and expand integer
+capacities into unit copies. Remove arcs entering $s$ or leaving
+$t$, and subdivide direct $st$ arcs. Each unit arc has a left
+and a right copy. Join the left copy of an arc to the right copy
+of each possible next arc. Add identity edges between copies of
+each internal arc. Matched transitions trace paths and cycles
+on the set of arcs. Relative to the internal identity matching
+each complete $s$-$t$ trail gains one edge and no other component
+gains an edge. Conversely a family of edge-disjoint $s$-$t$ paths
+gains its cardinality using identities on unused internal arcs.
+By integrality and path decomposition the complete trails of a
+maximum cardinality matching therefore suffice. Retain them by
+parallel reachability. The expansion is polynomial since the
+rounded capacities are at most $2L$.
+
+The published randomized matching algorithm gives $\RNC$.
+Independent repetitions allow simultaneous success on the selected
+pairs with high probability, using the cut and the flow equations
+to verify each output. A deterministic $\NC$ bipartite matching
+algorithm would give the same conclusion in $\NC$. In particular,
+this follows under the result of Chatterjee et al.\
+\cite[Theorem 1.1]{c} in their preprint. To use their weighted
+perfect matching formulation, add a dummy vertex on the opposite
+side for each vertex, complete the bipartite graph, and use weight
+one on original edges and zero elsewhere. Every original matching
+extends with zero weight edges. This deterministic consequence is
+independent of the randomized guarantee.
+
+\begin{thebibliography}{99}
+\bibitem{c}
+A.~Chatterjee, S.~Ghosh, R.~Gurjar, R.~Raj and T.~Thierauf,
+\href{https://image.informatik.htw-aalen.de/~thierauf/Papers/BPM_NC.pdf}
+{\emph{Bipartite matching is in NC}}, preprint, November 13, 2026.
+\bibitem{hab}
+W.~Hesse, E.~Allender and D.~A.~M.~Barrington,
+\emph{Uniform constant-depth threshold circuits for division and
+iterated multiplication}, J. Comput. System Sci. \textbf{65} (2002), 695--716.
+\bibitem{kp}
+A.~Karczmarz and P.~Pilarski,
+\href{https://doi.org/10.4230/LIPIcs.ESA.2026.147}
+{\emph{Strongly polynomial parallel maximum flow revisited}},
+Proc. ESA 2026, LIPIcs \textbf{388}, article 147.
+\bibitem{k}
+D.~R.~Karger,
+\href{https://people.csail.mit.edu/karger/Papers/mincut.pdf}
+{\emph{Global min-cuts in RNC, and other ramifications of a simple
+min-cut algorithm}}, Proc. SODA 1993, 21--30.
+\bibitem{km}
+D.~R.~Karger and R.~Motwani,
+\href{https://people.csail.mit.edu/karger/Papers/detcut-journal.pdf}
+{\emph{An NC algorithm for minimum cuts}},
+SIAM J. Comput. \textbf{26} (1997), 255--272.
+\bibitem{ks}
+D.~R.~Karger and C.~Stein,
+\href{https://people.csail.mit.edu/karger/Papers/contract.pdf}
+{\emph{A new approach to the minimum cut problem}},
+J. ACM \textbf{43} (1996), 601--640.
+\bibitem{kuw}
+R.~M.~Karp, E.~Upfal and A.~Wigderson,
+\href{https://doi.org/10.1007/BF02579407}
+{\emph{Constructing a perfect matching is in random NC}},
+Combinatorica \textbf{6} (1986), 35--48.
+\bibitem{lw}
+T.~Lengauer and K.~W.~Wagner,
+\href{https://doi.org/10.1016/0304-3975(90)90101-M}
+{\emph{The binary network flow problem is logspace complete for P}},
+Theoret. Comput. Sci. \textbf{75} (1990), 357--363.
+\end{thebibliography}
+\end{document}
