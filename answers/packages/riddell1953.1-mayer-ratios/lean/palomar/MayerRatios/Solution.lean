@@ -14,7 +14,6 @@ public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
 public import MayerRatios.HotSlope
 public import MayerRatios.IslandTest
-public import MayerRatios.LowBarrier
 public import MayerRatios.MonotonePressure
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
@@ -22,6 +21,7 @@ public import MayerRatios.ProfileHolomorphic
 public import MayerRatios.RodsWall
 public import MayerRatios.Sector
 public import MayerRatios.SmoothSectors
+public import MayerRatios.SwitchTheorem
 public import MayerRatios.TreeEndpoint
 public import MayerRatios.WallThreshold
 public import MayerRatios.Zeros
@@ -44,8 +44,7 @@ theorem everyShiftFails :
   exact MayerRatios.everyShiftFails
 
 /-- Every fixed test with a fixed shift passes in a sufficiently small right neighbourhood. -/
-theorem fixedShiftPasses (j m : ℕ) :
-    ∀ᶠ b : ℝ in 𝓝[>] 3, ∀ c : Fin m → ℝ, c ≠ 0 →
+theorem fixedShiftPasses (j m : ℕ) : ∀ᶠ b : ℝ in 𝓝[>] 3, ∀ c : Fin m → ℝ, c ≠ 0 →
       0 < hankel (fun n => moment (shell b) (n+j)) m c := by
   exact MayerRatios.fixedShiftPasses j m
 
@@ -124,8 +123,7 @@ theorem guardPressure {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsi
   exact MayerRatios.guardPressure hd hf ha hb hv hs t
 
 /-- Deletion turns an interval large deviation principle into an exact count limit. -/
-theorem exactCounts {Q : ℕ → ℕ → ℝ} (hq : ∀ j n, 0 ≤ Q j n)
-    (hzero : ∀ j, 0 < Q j 0)
+theorem exactCounts {Q : ℕ → ℕ → ℝ} (hq : ∀ j n, 0 ≤ Q j n) (hzero : ∀ j, 0 < Q j 0)
     {a t : ℕ → ℝ} (ha : Tendsto a atTop atTop) (ht : Tendsto t atTop atTop)
     {B : ℝ} (hb : 0 < B) (hd : ∀ᶠ j in atTop, ∀ n : ℕ, (n+1:ℝ)*Q j (n+1) ≤ B*a j*Q j n)
     (h : Counts.largeDeviations Q a t) {N : ℕ → ℕ} {y : ℝ} (hy : 0 < y)
@@ -150,8 +148,7 @@ theorem wallWeights {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
 theorem enclosedCounts {γ : ℝ} (hp : Tendsto Packing.excess atTop (𝓝 γ))
     {A D B : ℕ → Set (Space 3)} (ha : ∀ j, MeasurableSet (A j))
     (hd : ∀ j, MeasurableSet (D j)) (hb : ∀ j, MeasurableSet (B j)) (hv : ∀ j, volume (B j) ≠ ⊤)
-    (hs : ∀ j, A j ⊆ D j ∧ D j ⊆ B j)
-    (hn : ∀ j, ∀ x ∈ D j, ∀ y ∉ B j, hardCore (x-y) = 0)
+    (hs : ∀ j, A j ⊆ D j ∧ D j ⊆ B j) (hn : ∀ j, ∀ x ∈ D j, ∀ y ∉ B j, hardCore (x-y) = 0)
     {Q : ℕ → ℕ → ℝ} (hQ : ∀ j n, gasCoeff hardCore (A j) n ≤ Q j n ∧
       Q j n ≤ gasCoeff hardCore (D j) n)
     (hdel : ∀ j n : ℕ, (n+1:ℝ)*Q j (n+1) ≤ volume.real (D j) * Q j n)
@@ -170,8 +167,7 @@ theorem enclosedCounts {γ : ℝ} (hp : Tendsto Packing.excess atTop (𝓝 γ))
   exact MayerRatios.enclosedCounts hp ha hd hb hv hs hn hQ hdel ht hV hw
 
 /-- Version of the uniform ratio theorem for the signed connected graph integral. -/
-theorem graphRatio :
-    ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+theorem graphRatio : ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
       Repulsive f → ∀ n : ℕ, N ≤ n →
       |-(radius f) * (graphMayer f (n+2) / graphMayer f (n+1)) - 1| ≤
         K * Real.log (n+2:ℝ) / Real.sqrt (n+1:ℝ) := by
@@ -204,8 +200,7 @@ theorem pressureSeries {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repuls
   exact MayerRatios.pressureSeries hd hf t ht
 
 /-- The exact range is realized in dimension one. -/
-theorem growthRange :
-    {a : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ a = growth f} =
+theorem growthRange : {a : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ a = growth f} =
       Set.Ico (Real.exp 1 / 2) (Real.exp 1) := by
   exact MayerRatios.growthRange
 
@@ -213,8 +208,7 @@ theorem growthRange :
 theorem rodEquality {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     let eq := d = 1 ∧ ∀ i : Fin d, ∀ᵐ x ∂volume,
       f x = if |x i| < mass f / 2 then (1:ℝ) else 0
-    (rooted f 2 = 9/8 ↔ eq) ∧
-    (growth f = Real.exp 1 / 2 ↔ eq) ∧
+    (rooted f 2 = 9/8 ↔ eq) ∧ (growth f = Real.exp 1 / 2 ↔ eq) ∧
     (edgePressure (rooted f) (growth f)⁻¹ = 2 ↔ eq) := by
   exact MayerRatios.rodEquality hd hf
 
@@ -233,8 +227,7 @@ theorem pressureSingularity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : R
   exact MayerRatios.pressureSingularity hd hf
 
 /-- Higher differences on the exponential growth scale, uniformly over all interactions. -/
-theorem differenceBounds (l : ℕ) :
-    ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+theorem differenceBounds (l : ℕ) : ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
       Repulsive f → ∀ n : ℕ, N ≤ n →
       let v := fun i => (growth f)⁻¹ ^ i * rooted f i
       |difference l v n| ≤ K * v n * (Real.log (n+1:ℝ) / Real.sqrt (n+1:ℝ))^l := by
@@ -244,8 +237,7 @@ theorem differenceBounds (l : ℕ) :
 theorem dimensionEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     let r := (growth f)⁻¹
     let u := rooted f
-    ∃ B : ℝ, 0 < B ∧
-      (∀ x : ℝ, 0 ≤ x → x < r → (r-x) * (stepSeries u x)^(d+1) ≤ B) ∧
+    ∃ B : ℝ, 0 < B ∧ (∀ x : ℝ, 0 ≤ x → x < r → (r-x) * (stepSeries u x)^(d+1) ≤ B) ∧
       ∀ N : ℕ, 1 ≤ N →
         (edgePressure u r - ∑ n ∈ Finset.range N, u n * r^(n+1) / (n+1:ℝ))^(d+1) *
           (N:ℝ)^d ≤ B := by
@@ -325,15 +317,13 @@ theorem noSymmetricPowers {E : Type} [NormedAddCommGroup E] [InnerProductSpace �
   exact MayerRatios.noSymmetricPowers T hT v
 
 /-- No finite initial block certifies Hankel positivity, even within this family. -/
-theorem lateFailure (m : ℕ) :
-    ∃ b ∈ Set.Icc (4:ℝ) 6, Repulsive (shell b) ∧
+theorem lateFailure (m : ℕ) : ∃ b ∈ Set.Icc (4:ℝ) 6, Repulsive (shell b) ∧
       (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment (shell b)) m c) ∧
       ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment (shell b)) k c < 0 := by
   exact MayerRatios.lateFailure m
 
 /-- Arbitrarily late failure for smooth, even, compactly supported nonnegative potentials. -/
-theorem smoothFailure (m : ℕ) :
-    ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V) ∧ HasCompactSupport V ∧
+theorem smoothFailure (m : ℕ) : ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V) ∧ HasCompactSupport V ∧
       (∀ x, 0 ≤ V x) ∧ (∀ x, V (-x) = V x) ∧
       let f := fun x => 1 - Real.exp (-V x)
       Repulsive f ∧ (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment f) m c) ∧
@@ -344,8 +334,7 @@ theorem smoothFailure (m : ℕ) :
 theorem nonrealObstruction :
     ∀ᶠ L : ℝ in atTop,
       let b := 3 * (1 + Real.exp (-L) / L)
-      Repulsive (shell b) ∧
-      ¬ ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F {z | 0 < z.im ∨ 0 < z.re} ∧
+      Repulsive (shell b) ∧ ¬ ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F {z | 0 < z.im ∨ 0 < z.re} ∧
         ∀ t : ℝ, F (Real.exp t) = (physicalPressure (shell b) t : ℂ) := by
   exact MayerRatios.nonrealObstruction
 
@@ -360,8 +349,7 @@ theorem nonrealZeros {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsiv
   exact MayerRatios.nonrealZeros hd hf c h
 
 /-- Smooth finite potentials can have a shifted negative square. -/
-theorem smoothShifted :
-    ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V) ∧ HasCompactSupport V ∧
+theorem smoothShifted : ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V) ∧ HasCompactSupport V ∧
       (∀ x, 0 ≤ V x) ∧ (∀ x, V (-x) = V x) ∧
       let f := fun x => 1 - Real.exp (-V x)
       Repulsive f ∧ ∃ c : Fin 21 → ℝ, hankel (fun n => moment f (n+1)) 21 c < 0 := by
@@ -412,6 +400,21 @@ theorem lowBarrier {h : ℝ} (hh : 0 < h) (hw : h ≤ 1) :
         ∀ᶠ L : ℝ in atTop, ∀ z ∈ K, gasSum (barrier h p) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by
   exact MayerRatios.lowBarrier hh hw
 
+/-- At full width there is a sharp transition in the limiting location of partition zeros. -/
+theorem barrierTransition :
+    let K := sInf {r : ℝ | ∃ y b : ℝ, 0 < y ∧ y < Real.pi ∧
+      (0 < -Real.cos y ∧ 0 < b ∧ ∃ v : ℝ, Real.pi < v ∧ 1+2*b*Real.cos v = 0 ∧
+        Real.sinc y*v = 2*b*(-Real.cos y)*Real.sin v) ∧
+      r = b*Real.exp ((-Real.cos y+b)/Real.sinc y)/(1+2*b*(-Real.cos y))}
+    0 < K ∧ ∀ p : ℝ, 0 < p → p ≤ 1 →
+      ((1-p)/p ≤ K → ∀ A : Set ℂ, IsCompact A →
+        (∀ z ∈ A, z.im ≠ 0 ∨ -radius (barrier 1 p) < z.re) →
+        ∀ᶠ L : ℝ in atTop, ∀ z ∈ A, gasSum (barrier 1 p) (Set.Icc 0 (fun _ => L)) z ≠ 0) ∧
+      (K < (1-p)/p → ∃ A : Set ℂ, IsCompact A ∧ (∀ z ∈ A, 0 < z.im) ∧
+        ∃ η : ℝ, 0 < η ∧ ∀ᶠ L : ℝ in atTop,
+          zerosAtLeast (gasSum (barrier 1 p) (Set.Icc 0 (fun _ => L))) A (η*L)) := by
+  exact MayerRatios.barrierTransition
+
 /-- Universal real-rootedness is equivalent to log concavity of the gap probabilities. -/
 theorem realZeros {τ : Measure ℝ} (ht : Thresholds 1 τ) :
     (∀ x h : ℝ, 0 < h → τ.real (Set.Iic x) * τ.real (Set.Iic (x+2*h)) ≤
@@ -450,8 +453,7 @@ theorem atomSector {τ : Measure ℝ} (ht : Thresholds 1 τ) (hm : 0 < τ {1}) :
 open scoped ContDiff
 
 /-- A fixed smooth monotone Mayer function with zeros in every positive sector. -/
-theorem smoothSectors :
-    ∃ f : Space 1 → ℝ, Repulsive f ∧ ContDiff ℝ ∞ f ∧
+theorem smoothSectors : ∃ f : Space 1 → ℝ, Repulsive f ∧ ContDiff ℝ ∞ f ∧
       (∀ x, |x 0| ≤ 1 → f x = 1) ∧ (∀ x, 2 ≤ |x 0| → f x = 0) ∧
       StrictAntiOn (fun r : ℝ => f (fun _ => r)) (Set.Icc 1 2) ∧
       ∀ ε M : ℝ, 0 < ε → 0 < M →
@@ -461,8 +463,7 @@ theorem smoothSectors :
   exact MayerRatios.smoothSectors
 
 /-- In the weak topology a generic fixed law has zeros in every positive sector. -/
-theorem genericSectors :
-    ∀ᶠ μ : ProbabilityMeasure (Set.Icc (1:ℝ) 2) in residual _,
+theorem genericSectors : ∀ᶠ μ : ProbabilityMeasure (Set.Icc (1:ℝ) 2) in residual _,
       let τ := Measure.map (fun x => x.val) (μ : Measure (Set.Icc (1:ℝ) 2))
       Thresholds 1 τ ∧ ∀ ε M : ℝ, 0 < ε → 0 < M →
         ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, M < z.re ∧ 0 < z.im ∧ z.im < ε * z.re) ∧
@@ -512,8 +513,7 @@ theorem holderRadius {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
   exact MayerRatios.holderRadius hd hf hg hm hq h
 
 /-- The unique maximizer is characterized by the stationarity equation. -/
-theorem maximumProfile {τ : ℝ} (ht : 0 < τ) :
-    ∃ w ∈ Set.Ioo (0:ℝ) 1, (1-w)^3 = 2*τ*w ∧
+theorem maximumProfile {τ : ℝ} (ht : 0 < τ) : ∃ w ∈ Set.Ioo (0:ℝ) 1, (1-w)^3 = 2*τ*w ∧
       responseFactor τ w = responseProfile τ ∧
       ∀ v ∈ Set.Ioo (0:ℝ) 1, v ≠ w → responseFactor τ v < responseFactor τ w := by
   exact MayerRatios.maximumProfile ht
@@ -580,10 +580,8 @@ open Packing
 
 /-- The thermodynamic conclusion from the packing and contact volume inequalities. -/
 theorem highPressure {C : ℝ} (hC : 0 < C) {K : ℕ}
-    (packing : ∀ k ≥ K, ∀ t : ℝ, (k:ℝ)^10 ≤ t →
-      gain k - C*Real.log k/k ≤ excess t)
-    (covering : ∀ᶠ t in atTop, excess t ≤ gain (scale t) +
-      C * (Real.log t)^2 / scale t)
+    (packing : ∀ k ≥ K, ∀ t : ℝ, (k:ℝ)^10 ≤ t → gain k - C*Real.log k/k ≤ excess t)
+    (covering : ∀ᶠ t in atTop, excess t ≤ gain (scale t) + C * (Real.log t)^2 / scale t)
     (comparison : ∀ k ≥ K, ∀ δ : ℝ, 0 < δ → ∀ᶠ j in atTop,
       gain j ≤ gain k + C*Real.log k/k + δ) :
     ∃ γ : ℝ, Tendsto gain atTop (𝓝 γ) ∧ Tendsto excess atTop (𝓝 γ) ∧
@@ -609,8 +607,7 @@ theorem entropyRate {A γ : ℝ} (hA : 0 < A)
 
 /-- Criterion for large deviations of the deficit in free cubes. -/
 theorem sphereThreshold {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
-    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
-    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) :
+    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) :
     Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
         (fun j => Counts.speed (L j)) t ↔
       Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0) := by

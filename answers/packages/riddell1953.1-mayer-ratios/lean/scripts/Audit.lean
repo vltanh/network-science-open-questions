@@ -501,6 +501,33 @@ import all MayerRatios.Surface
 import all MayerRatios.SurfacePair
 import all MayerRatios.SurfaceTiling
 import all MayerRatios.Suscept
+import all MayerRatios.SwitchBranch
+import all MayerRatios.SwitchCompact
+import all MayerRatios.SwitchCompactNorm
+import all MayerRatios.SwitchCompactRegion
+import all MayerRatios.SwitchCount
+import all MayerRatios.SwitchCountLimit
+import all MayerRatios.SwitchCountMap
+import all MayerRatios.SwitchCrossing
+import all MayerRatios.SwitchDefs
+import all MayerRatios.SwitchDirection
+import all MayerRatios.SwitchDirectionAxis
+import all MayerRatios.SwitchDirectionFrequency
+import all MayerRatios.SwitchDom
+import all MayerRatios.SwitchFlow
+import all MayerRatios.SwitchInitial
+import all MayerRatios.SwitchInitialFrequency
+import all MayerRatios.SwitchInitialSinc
+import all MayerRatios.SwitchInverse
+import all MayerRatios.SwitchLoss
+import all MayerRatios.SwitchNear
+import all MayerRatios.SwitchOdds
+import all MayerRatios.SwitchPersistent
+import all MayerRatios.SwitchPhase
+import all MayerRatios.SwitchReal
+import all MayerRatios.SwitchTheorem
+import all MayerRatios.SwitchTranslate
+import all MayerRatios.SwitchTranslateScale
 import all MayerRatios.TailTests
 import all MayerRatios.TestBlock
 import all MayerRatios.TestIdentity
@@ -628,6 +655,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.monotoneJacobi,
     `MayerRatiosChallenge.highBarrier,
     `MayerRatiosChallenge.lowBarrier,
+    `MayerRatiosChallenge.barrierTransition,
     `MayerRatiosChallenge.realZeros,
     `MayerRatiosChallenge.intervals,
     `MayerRatiosChallenge.sectorFree,
