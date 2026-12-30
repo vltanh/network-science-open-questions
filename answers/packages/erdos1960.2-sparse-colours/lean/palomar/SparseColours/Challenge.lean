@@ -1,7 +1,8 @@
 module
 
 public import SparseColours.Paths
-public import SparseColours.ArticleDefs
+public import SparseColours.DifferenceDefs
+public import SparseColours.SlopeDefs
 
 public section
 
@@ -470,5 +471,11 @@ theorem defect_curve : DefectCurve := by sorry
 theorem occupation_estimates : OccupationEstimates := by sorry
 
 theorem leaf_comparison : LeafComparison := by sorry
+
+theorem binomial_shift : BinomialShift := by sorry
+
+theorem sharp_differences : SharpDifferences := by sorry
+
+theorem budget_slope : BudgetSlope := by sorry
 
 end SparseColoursChallenge
