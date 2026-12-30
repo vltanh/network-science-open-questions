@@ -1087,6 +1087,15 @@ theorem lateFailure (m : ℕ) :
       ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment (shell b)) k c < 0 := by sorry
 
 
+/-- Arbitrarily late failure for smooth, even, compactly supported nonnegative potentials. -/
+theorem smoothFailure (m : ℕ) :
+    ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V) ∧ HasCompactSupport V ∧
+      (∀ x, 0 ≤ V x) ∧ (∀ x, V (-x) = V x) ∧
+      let f := fun x => 1 - Real.exp (-V x)
+      Repulsive f ∧ (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment f) m c) ∧
+      ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment f) k c < 0 := by sorry
+
+
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}
     (ht : 0 < t) (hc : 0 < c) (hB : 0 ≤ B) (hq : 0 < q) (hq' : q < 1)
