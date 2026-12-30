@@ -12,7 +12,7 @@ public import SparseColours.Deviation
 public import SparseColours.RepeatFinite
 public import SparseColours.RepeatCorrection
 public import SparseColours.RepeatMean
-public import SparseColours.FixedResult
+public import SparseColours.FixedCoefficient
 
 public section
 
@@ -594,5 +594,7 @@ theorem repeat_correction_lower (q : ℕ) [NeZero q] (hq : 3 ≤ q) (B : ℝ) :
 theorem fixed_budget : Fixed.FixedBudget := Fixed.fixed_budget
 
 theorem fixed_core : Fixed.CoreLaw := Fixed.core_law
+
+theorem clique_coefficient : Fixed.CliqueCoefficient := Fixed.clique_coefficient
 
 end SparseColoursChallenge

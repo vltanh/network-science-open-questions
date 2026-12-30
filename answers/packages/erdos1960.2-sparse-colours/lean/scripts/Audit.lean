@@ -69,9 +69,12 @@ import all SparseColours.Exponential
 import all SparseColours.Extension
 import all SparseColours.Failure
 import all SparseColours.FiniteSplit
+import all SparseColours.FixedBlockDefs
+import all SparseColours.FixedBlocks
 import all SparseColours.FixedBudget
 import all SparseColours.FixedClique
 import all SparseColours.FixedCliqueDefs
+import all SparseColours.FixedCoefficient
 import all SparseColours.FixedCompare
 import all SparseColours.FixedConditional
 import all SparseColours.FixedCore
@@ -81,7 +84,11 @@ import all SparseColours.FixedCorePositions
 import all SparseColours.FixedCount
 import all SparseColours.FixedCountLabels
 import all SparseColours.FixedDefs
+import all SparseColours.FixedKeys
 import all SparseColours.FixedMinimum
+import all SparseColours.FixedPartition
+import all SparseColours.FixedPartitionEdges
+import all SparseColours.FixedPartitionWitness
 import all SparseColours.FixedPower
 import all SparseColours.FixedPowerBounds
 import all SparseColours.FixedResult
@@ -335,7 +342,8 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.repeat_correction,
     `SparseColoursChallenge.repeat_correction_lower,
     `SparseColoursChallenge.fixed_budget,
-    `SparseColoursChallenge.fixed_core]
+    `SparseColoursChallenge.fixed_core,
+    `SparseColoursChallenge.clique_coefficient]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
