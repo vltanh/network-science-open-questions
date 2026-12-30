@@ -9,6 +9,7 @@ import all SparseColours.Bipartite
 import all SparseColours.Birthday
 import all SparseColours.BlockDraws
 import all SparseColours.BlockTail
+import all SparseColours.BoundedExponential
 import all SparseColours.BudgetRates
 import all SparseColours.BudgetStability
 import all SparseColours.Capping
@@ -35,7 +36,31 @@ import all SparseColours.Crossing
 import all SparseColours.Definitions
 import all SparseColours.Degree
 import all SparseColours.Deletion
+import all SparseColours.Dense
+import all SparseColours.DenseCounts
+import all SparseColours.DenseInterleave
+import all SparseColours.DenseScales
+import all SparseColours.Deviation
+import all SparseColours.DeviationDefs
+import all SparseColours.DeviationFamily
+import all SparseColours.DeviationLayers
+import all SparseColours.DeviationLog
+import all SparseColours.DeviationSets
+import all SparseColours.DeviationUpper
+import all SparseColours.DeviationWeight
+import all SparseColours.Difference
+import all SparseColours.DifferenceCoins
+import all SparseColours.DifferenceDefs
+import all SparseColours.DifferenceError
+import all SparseColours.DifferenceLower
+import all SparseColours.DifferenceStride
+import all SparseColours.DifferenceUpper
 import all SparseColours.Drift
+import all SparseColours.EarlyBudget
+import all SparseColours.EarlyCost
+import all SparseColours.EarlyCriterion
+import all SparseColours.EarlyDefs
+import all SparseColours.EarlyPositive
 import all SparseColours.Endpoints
 import all SparseColours.Entropy
 import all SparseColours.Erasure
@@ -65,6 +90,7 @@ import all SparseColours.Local
 import all SparseColours.LocalLower
 import all SparseColours.Locks
 import all SparseColours.Loss
+import all SparseColours.ManyLeaves
 import all SparseColours.MarkedWindow
 import all SparseColours.Mass
 import all SparseColours.MeanGaps
@@ -72,6 +98,9 @@ import all SparseColours.Means
 import all SparseColours.Motifs
 import all SparseColours.NearCritical
 import all SparseColours.NoRepeatTail
+import all SparseColours.Obstruction
+import all SparseColours.ObstructionCounts
+import all SparseColours.ObstructionEmbedding
 import all SparseColours.Occupation
 import all SparseColours.OddCycle
 import all SparseColours.OddLimit
@@ -82,6 +111,7 @@ import all SparseColours.Pairs
 import all SparseColours.PaletteLimit
 import all SparseColours.PartialOverlap
 import all SparseColours.Partitions
+import all SparseColours.PathCoupling
 import all SparseColours.Paths
 import all SparseColours.PeelDefs
 import all SparseColours.Peeling
@@ -91,6 +121,15 @@ import all SparseColours.Polygon
 import all SparseColours.PolygonMoment
 import all SparseColours.Potential
 import all SparseColours.Predict
+import all SparseColours.Profile
+import all SparseColours.ProfileCompact
+import all SparseColours.ProfileConvergence
+import all SparseColours.ProfileDefs
+import all SparseColours.ProfileDistribution
+import all SparseColours.ProfileEntire
+import all SparseColours.ProfileEstimates
+import all SparseColours.ProfileGrid
+import all SparseColours.ProfileScale
 import all SparseColours.Pushforward
 import all SparseColours.Quadratic
 import all SparseColours.QuantileBounds
@@ -101,6 +140,7 @@ import all SparseColours.Reach
 import all SparseColours.Relations
 import all SparseColours.RelativeMass
 import all SparseColours.Reserve
+import all SparseColours.ReservedSlots
 import all SparseColours.RestartDefs
 import all SparseColours.ReverseWeight
 import all SparseColours.RootPairs
@@ -108,8 +148,24 @@ import all SparseColours.Selection
 import all SparseColours.Sensitivity
 import all SparseColours.Setup
 import all SparseColours.SharedEdges
+import all SparseColours.ShiftDefs
 import all SparseColours.SimpleTest
 import all SparseColours.Slices
+import all SparseColours.Slope
+import all SparseColours.SlopeChord
+import all SparseColours.SlopeChordDefs
+import all SparseColours.SlopeCompare
+import all SparseColours.SlopeDefs
+import all SparseColours.SlopeEndpoint
+import all SparseColours.SlopeFinite
+import all SparseColours.SlopeInside
+import all SparseColours.SlopeJoint
+import all SparseColours.SlopeLimit
+import all SparseColours.SlopeMix
+import all SparseColours.SlopeShift
+import all SparseColours.SlopeUpper
+import all SparseColours.SlotCoins
+import all SparseColours.SlotOrder
 import all SparseColours.SplitRate
 import all SparseColours.StagePair
 import all SparseColours.StageSquare
@@ -117,8 +173,19 @@ import all SparseColours.StatisticDefs
 import all SparseColours.Stopped
 import all SparseColours.StoppedDefs
 import all SparseColours.Summation
+import all SparseColours.Surplus
+import all SparseColours.SurplusBound
+import all SparseColours.SurplusConnect
+import all SparseColours.SurplusDefs
+import all SparseColours.SurplusGraph
+import all SparseColours.SurplusGreedy
+import all SparseColours.SurplusSplit
 import all SparseColours.Tail
 import all SparseColours.Tests
+import all SparseColours.Tetra
+import all SparseColours.TetraChance
+import all SparseColours.TetraPlant
+import all SparseColours.TetraWords
 import all SparseColours.Tiling
 import all SparseColours.TiltedTimes
 import all SparseColours.TransferMean
@@ -126,6 +193,16 @@ import all SparseColours.Triangle
 import all SparseColours.TwoTails
 import all SparseColours.Uniform
 import all SparseColours.Variation
+import all SparseColours.Vector
+import all SparseColours.VectorClique
+import all SparseColours.VectorCore
+import all SparseColours.VectorData
+import all SparseColours.VectorDefs
+import all SparseColours.VectorEarly
+import all SparseColours.VectorObstruction
+import all SparseColours.VectorPlant
+import all SparseColours.VectorSharpDefs
+import all SparseColours.VectorTransfer
 import all SparseColours.Wedges
 import all SparseColours.Window
 import all SparseColours.WindowDefs
@@ -203,7 +280,17 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.crossing_window,
     `SparseColoursChallenge.defect_curve,
     `SparseColoursChallenge.occupation_estimates,
-    `SparseColoursChallenge.leaf_comparison]
+    `SparseColoursChallenge.leaf_comparison,
+    `SparseColoursChallenge.binomial_shift,
+    `SparseColoursChallenge.sharp_differences,
+    `SparseColoursChallenge.budget_slope,
+    `SparseColoursChallenge.chord_limit,
+    `SparseColoursChallenge.joint_shift,
+    `SparseColoursChallenge.shift_obstruction,
+    `SparseColoursChallenge.early_law,
+    `SparseColoursChallenge.profile_law,
+    `SparseColoursChallenge.surplus_witness,
+    `SparseColoursChallenge.sparse_deviation]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do

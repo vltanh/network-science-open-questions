@@ -2,6 +2,13 @@ module
 
 public import SparseColours.Predict
 public import SparseColours.Article
+public import SparseColours.SlopeChord
+public import SparseColours.PathCoupling
+public import SparseColours.Difference
+public import SparseColours.Profile
+public import SparseColours.VectorObstruction
+public import SparseColours.EarlyCriterion
+public import SparseColours.Deviation
 
 public section
 
@@ -531,5 +538,32 @@ theorem defect_curve : DefectCurve := SparseColours.Occ.defect_curve
 theorem occupation_estimates : OccupationEstimates := SparseColours.Occ.occupation_estimates
 
 theorem leaf_comparison : LeafComparison := SparseColours.Occ.leaf_comparison
+
+theorem binomial_shift : BinomialShift := SparseColours.Shift.binomial_shift
+
+theorem sharp_differences : SharpDifferences := SparseColours.sharp_differences binomial_shift
+
+theorem budget_slope : BudgetSlope := SparseColours.Occ.budget_slope
+
+theorem chord_limit : ChordLimit := SparseColours.Occ.chord_limit
+
+theorem joint_shift : SharpJointShift := SparseColours.joint_shift binomial_shift
+
+theorem shift_obstruction : ShiftObstruction := SparseColours.shift_obstruction
+
+theorem early_law : EarlyLaw := SparseColours.Early.early_law
+
+theorem profile_law : ProfileLaw := SparseColours.profile_law sharp_differences
+
+theorem surplus_witness {V : Type} [Fintype V] (q : ℕ) [NeZero q] (hq : 3 ≤ q)
+    (x : Multiset (Pair V)) (hs : (x.map (fun e => ({e.val.1,e.val.2} : Finset V))).Nodup) :
+    ∃ F : Finset (Finset V), (∀ S ∈ F, S.Nonempty) ∧
+      (∀ S ∈ F, ∀ T ∈ F, S ≠ T → Disjoint S T) ∧
+      opt q x = ∑ S ∈ F, opt q (insideSet S x) ∧
+      ∀ S ∈ F, 1 ≤ opt q (insideSet S x) ∧
+        S.card + q * opt q (insideSet S x) ≤ (insideSet S x).card + (if q = 3 then 1 else 0) :=
+  SparseColours.surplus_witness q hq x hs
+
+theorem sparse_deviation : SparseDeviation := SparseColours.Deviation.sparse_deviation
 
 end SparseColoursChallenge
