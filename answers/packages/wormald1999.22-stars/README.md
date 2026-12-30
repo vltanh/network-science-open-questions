@@ -2,7 +2,7 @@
 
 [Manuscript](docs/paper.pdf) · [AMS source](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/StarPaths/comparator.json) · [Credits](CREDITS.md)
 
-For degree two, the draft answers [Wormald's Conjecture 6.4](../../../questions/wormald1999.22.json) affirmatively. Conditional on completion, the star process and the uniform simple regular model are mutually contiguous. Under the uniform model their likelihood ratio tends in law to a positive Poisson product of expectation one. Degree one is immediate from symmetry. The question remains open here for fixed $d\ge3$.
+For degree two, the draft answers [Wormald's Conjecture 6.4](../../../questions/wormald1999.22.json) affirmatively. Conditional on completion, the star process and the uniform simple regular model are mutually contiguous. Under the uniform model their likelihood ratio tends in law to a positive Poisson product of expectation one. Degree one is immediate from symmetry. [Zixuan He, Theorem 2](https://worldresearchstate.com/research/papers/WRS-P009400/v/1/paper.pdf#page=2) claims degree-two contiguity via a different argument and asymptotic singularity for every sufficiently large fixed degree. The independence number separates the graph laws in that range. The precise degree threshold remains open.
 
 During the first phase active components are paths of odd order. A uniform pairing joins their ends in the last phase. The likelihood contribution of an ordered cycle list can be expressed as a weighted probability of hitting the cumulative cycle lengths in a random permutation of the paths. A renewal estimate controls the long intervals. Four-cycles occur only before the last matching.
 
