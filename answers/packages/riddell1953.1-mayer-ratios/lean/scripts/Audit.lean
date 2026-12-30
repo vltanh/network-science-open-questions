@@ -202,10 +202,13 @@ import all MayerRatios.FocalAccess
 import all MayerRatios.FocalBranch
 import all MayerRatios.FocalDefs
 import all MayerRatios.FocalLocal
+import all MayerRatios.FocalLocalDisk
+import all MayerRatios.FocalLocalSquare
 import all MayerRatios.FocalPersist
 import all MayerRatios.FocalRoot
 import all MayerRatios.FocalRoute
 import all MayerRatios.FocalScale
+import all MayerRatios.FocalScaleFacts
 import all MayerRatios.FocalTop
 import all MayerRatios.Front
 import all MayerRatios.FrontAttach
