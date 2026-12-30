@@ -1,0 +1,542 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\hypersetup{pdftitle={Grid area from layouts of parts and the treewidth of their quotient},
+ pdfauthor={Formal Network Science}}
+\title[Grid area from layouts of parts]{Grid area from layouts of parts\\and the treewidth of their quotient}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C62. Secondary 05C10, 05C83, 68R10}
+\keywords{VLSI layout, planar graph, treewidth, tree of meshes, wiring area}
+\date{}
+
+\begin{document}
+\begin{abstract}
+How much grid area can a planar graph require when wires may cross?
+For a partition into $q$ parts with layouts of areas $a_i$, let $b_i$
+count the ends in part $i$ of edges between parts. If the quotient
+has treewidth less than $r$, a graph of maximum degree four has a layout
+of area $O(\sum a_i+r\log(2q)\sum b_i^2)$. The positions of the
+terminals in the given layouts are unrestricted. For planar graphs
+with bounded quotient treewidth and $\sum(a_i+b_i^2)=O(N)$ this gives
+the sharp worst-case order $N\log(2q)$, attained by trees of meshes
+even when the terminal meshes grow. The construction charges a
+separator for opening its connections once and uses a mixed term to
+move the exposed ends through subsequent cuts. The unrestricted
+planar question remains open.
+\end{abstract}
+\maketitle
+
+\section{Layout area}
+
+Bhatt and Leighton \cite[\S9, question 1]{BL} ask for the largest
+minimum layout area of an $N$-vertex planar graph. In their version
+of Thompson's model \cite[\S\S2.1--2.2]{BL}, vertices occupy distinct
+grid points, edges follow grid tracks and no unit segment is used
+twice. Horizontal and vertical wires may cross. A wire cannot pass
+through an unrelated vertex. The maximum degree is at most four.
+Area is the product of the track counts in the bounding rectangle.
+Empty tracks may be suppressed. Write $A(G)$ for the minimum area.
+
+The question concerns planarity of the input, even though the layout
+need not be a plane drawing. The bounds in \cite[\S9]{BL} are
+$O(N\log^2 N)$ by recursive separation and $\Omega(N\log N)$ by
+Leighton's tree of meshes \cite[\S2c and Theorem~6]{L}. The stronger
+lower bound from the \emph{mesh of trees} concerns a different
+graph. Its row and column trees with shared leaves model a complete
+bipartite minor by assigning each shared leaf to its row. In the
+related grid-embedding problem, Matsubayashi
+\cite[Corollaries~1 and~2]{M} obtains logarithmic edge congestion
+for planar graphs of bounded degree and constant congestion for
+graphs of bounded degree and bounded treewidth. The results below
+permit unbounded treewidth inside individual parts.
+
+Partition $V(G)$ into $q\ge1$ nonempty parts. The quotient is the
+simple graph on the parts with adjacency for at least one edge between
+them. Let $b_i$ be the number of ends in part $i$ of edges between
+parts, counting multiplicity, and let $a_i$ be the area of any
+layout of its induced subgraph.
+
+\begin{mainanswer}
+If the quotient has a tree decomposition with at most $r$ vertices
+per bag, then
+\[
+ A(G)=O\left(\sum_i a_i + r\log(2q)\sum_i b_i^2\right).
+\]
+The implied constant is absolute and the construction gives a square.
+This estimate holds without planarity. For a planar family with a
+tree quotient and $\sum_i (a_i+b_i^2)=O(N)$ the area can be
+$\Theta(N\log(2q))$, uniformly in the side of the smallest mesh.
+\end{mainanswer}
+
+For example, take disjoint square grids of different sizes, allow
+each to use at most a constant times its side in contacts and make
+their interaction graph series-parallel. The theorem gives
+$O(N\log(2q))$ even for an unbalanced tree of pieces, arbitrary
+permutations of wires and contacts at interior vertices of pieces
+where the degree permits. More generally the pieces may be any
+subgraphs of these grids, counting the areas of the full grids.
+The cost of their interiors is additive. Applying a general layout
+theorem just to the quotient would lose the multiplicities, terminal
+positions and room required for the interiors.
+
+\section{Balancing the pieces}
+
+\begin{lemma}\label{lem:signs}
+For finite real lists $(x_i),(y_i)$ there are signs $s_i$ with
+\[
+ \left(\sum_i s_i x_i\right)^2+\left(\sum_i s_i y_i\right)^2
+ \le \sum_i(x_i^2+y_i^2).
+\]
+\end{lemma}
+\begin{proof}
+Starting at zero, sign each vector so that its signed inner product
+with the running sum is nonpositive. Squaring and adding proves the
+claim.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+If each list is nonnegative with total at most one and maximum at
+most $1/32$, signs can be chosen so that, for either $e=\pm1$,
+both $\sum_i(1+es_i)x_i/2$ and $\sum_i(1+es_i)y_i/2$ are at most
+$5/8$.
+\end{lemma}
+\begin{proof}
+The right side in Lemma~\ref{lem:signs} is at most $1/16$.
+Each signed sum has absolute value at most $1/4$.
+\end{proof}
+
+Set $L=2+\lceil\log_{8/5}(2q)\rceil$, $H=10^{14}$ and
+\[
+ e_i=HLr b_i^2,\qquad u_i=a_i+16e_i,\qquad
+ w_i=u_i+q^{-1}\sum_j u_j .
+\]
+At a node of the recursion let $g^2$ be the sum of its weights $w_i$.
+Initially all parts are active. Some interpart edges will be opened,
+meaning their ends are passed to subproblems as separate contacts
+to be joined at the node that opens the edge. Once a part is
+deactivated it has no unopened interpart edges. It retains its weight
+but loses its reserve $e_i$. Let $E$ be the sum of reserves of active
+parts and $p$ the total of inherited open ends at this node, initially
+zero. At depth $j$ use $d=2-j/L$. The area budget before an absolute
+scaling is
+\[
+ Y=pg+p^2,\qquad X=dg^2+E+Y.
+\]
+Thus $16E\le g^2$. The cross term $pg$ matters when most of a small
+number of contacts follow the same child.
+
+\subsection*{A split}
+Stop only on an empty set. Treat the graph of unopened connections
+as a subgraph of the quotient, including isolated parts. Call parts
+of weight $>g^2/32$ heavy. Choose a separator $S$ including them,
+of size at most $1024r$, after whose removal each component has
+weight at most $g^2/32$. If $p\ge g$, require also that each
+component has at most $p/32$ inherited contacts.
+
+Here are details of this choice. Assign each part to a bag containing
+it. In the decomposition tree, a centroid bag for one weight function
+leaves at most half the weight in any branch. To find one, follow a
+branch of weight greater than half as long as possible. The reverse
+direction is then light, so this walk stops. Outside the selected bag,
+a connected component belongs to one branch by the connectedness
+condition on bags and the common bag of each adjacent pair. Repeat
+on the overweight components with restricted bags. At each of five
+rounds fewer than $32$ components exceed the target for that weight.
+Take the union of the bags for the two weights when applicable and
+include the heavy parts. This proves the size bound.
+
+Open all remaining interpart edges incident to $S$, including those
+whose ends will be in the same child. Deactivate the active members
+of $S$. Write $v^2$ for the total heavy weight, $z$ for the reserve
+released and $k$ for the sum of $b_i$ over the newly deactivated parts.
+By Cauchy's inequality,
+\[
+ k^2\le 1024 z/(HL).
+\]
+Draw the heavy parts at this node. Keep the other members of $S$
+as individual items, and use the remaining components as items.
+If $p\ge g$, each of these single parts, even one deactivated at
+an earlier node, has at most $b_i\le g/(4\sqrt{HLr})\le p/32$
+inherited ends. Apply Lemma~\ref{lem:split} to the weights divided by
+$g^2$ and inherited counts divided by $p$, taking the second list
+zero when $p<g$. The signs give the children. Both have at most
+$5/8$ of the mass $g^2$. Since each part weighs at least $1/(2q)$
+of the initial mass, the depth, including empty children, is at most
+$L$. In particular $1\le d\le2$.
+
+\section{A dissection estimate}
+
+The estimate is independent of the graph. A cell has data
+$g,p,E\ge0$, $16E\le g^2$ and $1\le d\le2$ and uses $Y,X$ as
+above. In a split, subscript $i=1,2$ denotes children. Assume $g>0$,
+$v,k,z,t\ge0$, and
+\begin{align*}
+ &v=0\ \text{or}\ g\le6v,\quad E_1+E_2+z\le E,\quad
+ 10^4 k^2\le z,\quad 10^4 kg\le t+z,\\
+ &g_1^2+g_2^2+v^2\le g^2,\quad g_i^2\le5g^2/8,\quad
+ d_1=d_2,\quad t=(d-d_1)g^2,\\
+ &p_1+p_2\le p+2k,\qquad
+ g\le p\ \Longrightarrow\ p_i\le5p/8+2k.
+\end{align*}
+The construction satisfies these conditions with $t=g^2/L$.
+Indeed $k\sqrt L\le\sqrt{1024z/H}$, giving the mixed inequality by
+$2\sqrt{zt}\le z+t$. At most $2k$ new contacts enter the children.
+An empty child has $g_i=p_i=E_i=0$.
+
+\begin{lemma}\label{lem:ports}
+At every split, $100(Y_1+Y_2)\le97Y+10(t+z)$.
+\end{lemma}
+\begin{proof}
+Since $g_i\le4g/5$, the mixed terms sum to at most $4g(p+2k)/5$.
+If $p\le g$, bound the sum of the squares by $(p+2k)^2$.
+If $p\ge g$, use $(5p/8+2k)(p+2k)$. In both cases
+\[
+ p_1^2+p_2^2\le 9p^2/10+pg/10+4kp+4k^2 .
+\]
+Use $4kp\le p^2/20+80k^2$ and the two bounds on $k$.
+\end{proof}
+
+Put $D=t+v^2+z+Y$ and $B=2g+p$.
+\begin{lemma}\label{lem:area}
+One has $X_1+X_2+3D/100\le X$ and $X_i\le98X/100$.
+\end{lemma}
+\begin{proof}
+The base terms $d_i g_i^2$ sum to at most $dg^2-t-v^2$.
+The reserves decrease by at least $z$. Apply Lemma~\ref{lem:ports}.
+Individually,
+\[
+ d_i g_i^2+E_i+(t+z)/10\le 98(dg^2+E)/100,
+\]
+since $d_i\le d$, $g_i^2\le5g^2/8$, $16E_i\le g_i^2$,
+$t\le dg^2$ and $z\le E$. Use nonnegativity of the other
+child's charge in the same port estimate.
+\end{proof}
+
+\begin{lemma}\label{lem:strip}
+The required width satisfies $(v+k+p)B\le20D$, and $X\le B^2$.
+\end{lemma}
+\begin{proof}
+Use $vg\le6v^2$, $2vp\le v^2+p^2$, $2kp\le k^2+p^2$ and
+the split conditions on $k$. The bound on $X$ follows from
+$d\le2$ and $16E\le g^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:allocation}
+There exist $0\le\delta<1$ and $1/100\le u\le99/100$ with
+\[
+ v+k+p\le20000\delta B,\qquad
+ X_1\le u(1-\delta)^2 X,\qquad X_2\le(1-u)(1-\delta)^2 X .
+\]
+\end{lemma}
+\begin{proof}
+Take $\delta=D/(1000X)$. Lemma~\ref{lem:area} gives
+$\delta\le1/30$, and Lemma~\ref{lem:strip} gives the width
+inequality. Write $R=(1-\delta)^2 X\ge X-D/500$.
+The sum of the budgets is at most $R$. Each is at most $99R/100$,
+by averaging the individual and sum bounds. Take $u=\max(1/100,X_1/R)$.
+\end{proof}
+
+A plan is a finite binary tree of cells obeying the split conditions
+at each internal node. A suitable rectangle has positive side lengths,
+aspect ratio at most $100$ and area at least $10^{12}X$. At a split
+trim both dimensions by a common fraction $\delta$, leaving margins
+of total thickness at least $v+k+p$ in each direction. Divide the
+remaining rectangle along its longer dimension in proportions
+$u,1-u$. Both children must again receive suitable rectangles.
+
+\begin{theorem}\label{thm:dissect}
+Every suitable rectangle for the root admits such a dissection for
+the entire plan.
+\end{theorem}
+\begin{proof}
+Orient the rectangle with width $x\ge y$ its height.
+Since $B^2\le8X$ and $100y^2\ge xy\ge10^{12}X$, its height is at
+least $20000B$. Apply Lemma~\ref{lem:allocation}. Each margin
+requirement follows, and the two child areas suffice. Each child
+has width between $1/100$ and $100$ times its height because the
+trim preserves aspect and both shares are at least $1/100$.
+This proves the assertion by induction, including a child with
+zero budget.
+\end{proof}
+
+\section{Drawing the graph}
+
+Apply Theorem~\ref{thm:dissect} to a square of area $10^{12}X$
+for the root. At the root $p=0$ and
+\[
+ X\le3\sum_i w_i=6\sum_i(a_i+16HLr b_i^2).
+\]
+It remains to justify that one absolute dilation of this dissection
+allows all the drawing and wiring operations. At every node the $p$
+inherited contacts must emerge as parallel ends on distinct tracks
+normal to any one requested side. Their order is free.
+
+\subsection*{Preparing one part}
+A rectangle with track counts $a\ge b$ can be folded into a square
+of side $O(\sqrt{ab})$. Cut it across the long direction into slabs
+of width $\lceil\sqrt{ab}\rceil$, padding the last. Stack these
+slabs with every other slab rotated through a half-turn. At a seam
+the severed horizontal wires are paired in reverse vertical order on
+one side of two consecutive slabs. Join them outside by nested
+U-shaped paths, giving the outermost path the farthest column.
+This uses at most $b$ extra columns per side. Consecutive seams
+alternate sides and those on the same side have disjoint row
+intervals. The height is at most $\sqrt{ab}+b$.
+
+In the resulting square, every interpart end can use a free compass
+direction at its vertex since the total degree is at most four.
+Allocate a distinct fresh column per end next to its vertex column,
+on the chosen side for horizontal departures. Give each vertical
+departure its own fresh row next to the vertex row on the designated
+side. Between consecutive old tracks place the two groups of
+fresh tracks next to their respective old tracks, including fresh
+tracks outside the old rectangle as needed. Stretch old wires
+across the insertions. A horizontal departure goes to its assigned
+column and turns toward the top. A vertical one turns on its fresh
+row and goes to its assigned column, then to the top. The original
+tracks are used only for the short free departures. Opposite ends
+of an old unit interval have separate bands. The new long segments
+have private tracks in their own direction and meet the old drawing
+only at permitted crossings. Erase loops of a path if necessary.
+Rotation gives any requested exit side. This uses a square of side
+$O(\sqrt{a_i}+b_i)$, including room beyond the last bends.
+
+\subsection*{The reserved strips}
+At a node draw the heavy parts in a horizontal row of squares.
+There are at most $32$, so their total side length is $O(v)$ by
+Cauchy's inequality and $w_i\ge a_i+b_i^2$. Together with the
+child rectangles they supply exactly $p$ inherited ends and at
+most $2k$ ends of newly opened edges. This counts both ends even
+when they come from the same child.
+
+Use half-open real rectangles on the common integer lattice.
+A strip of thickness $s$ contains at least $\lfloor s\rfloor$
+tracks. Enlarge the whole construction by a sufficiently large
+absolute constant. At each node with $v+k+p>0$ this quantity is
+at least one. Reserve from the trim a collar on all sides and
+additional strips above and to the right of the trimmed rectangle,
+each of thickness at least a fixed large multiple of $v+k+p$
+in grid units. This is possible by the margin bound in both
+directions. The trim of each dimension can be distributed unevenly
+between its ends. Place the heavy squares above the children with
+a horizontal routing band between the two groups. There is room
+for their total side length even if the child rectangle widths are
+small, since $\delta\le1/30$ in the construction. With zero required
+width there are no wires or parts to handle at this split.
+
+Take the children side by side with contacts up and the heavy
+squares with contacts down. Thus on each bank of the band all
+entrance columns are distinct. Give each end a distinct horizontal
+row in the band, using its lower portion for the children and its
+upper portion for the heavy parts. Extend each entrance to its
+assigned row and turn right. Even coincident columns on opposite
+banks have disjoint approaches. For each newly opened edge join
+its two rows in a private vertical column beyond both banks.
+Extend the other rows to the right. The bends on private tracks
+leave only transverse crossings elsewhere. To send the surviving
+ends to a different side, turn them on distinct columns of the
+right collar. For the opposite side, turn again onto distinct rows
+of the top collar. These turns lie beyond the drawing, with unused
+tracks at the corners. Thus the emerging ends are distinct normal
+segments, freely extendible by the parent. All extra track counts
+are $O(v+k+p)$ and no further dilation is required down the
+recursion. Paths can be shortened by erasing any cycles. This
+proves the upper bound of the main theorem.
+
+\section{Dependence on the number of parts}
+
+Let $h\ge0$ and $\ell\ge1$ be integers. Replace a node at depth $i$
+of the full binary tree of height $h$ by a mesh of width and height
+\[
+ w(i)=\ell\,2^{\lceil(h-i)/2\rceil},\qquad
+ s(i)=\ell\,2^{\lfloor(h-i)/2\rfloor}.
+\]
+For each nonleaf join the left and right columns respectively to
+the top rows of the two children by bijections. The sizes agree,
+since $s(i)=w(i+1)$. Taking the orders from the plane tree of
+meshes gives planar graphs. Indeed a child with its top side
+available can be placed outside the attaching side of its parent,
+with its descendants inside the child's region. The order along
+that side or its reflection is chosen for disjoint links.
+The area bounds below allow arbitrary bijections.
+Degree is at most four, including a single row or column where
+opposite boundary positions can coincide.
+
+Put $M=\ell^2 2^h$. The graph has $N=M(h+1)$ vertices and
+$q=2^{h+1}-1$ parts. Each part has contact count at most the
+width plus twice the height, so $\sum(a_i+b_i^2)=O(N)$.
+The upper bound is $O(M(h+1)^2)$. For the usual truncations,
+Bhatt and Leighton \cite[Theorem~9]{BL} give this upper bound by
+an H-layout. The full tree lower bound of Leighton
+\cite[Theorem~6]{L} uses an embedding of the mesh of trees.
+The next argument works directly with the rows and columns of
+the truncated object. It uses the central rectangle and geometric
+weighting ideas of \cite[Theorem~5]{L} and
+\cite[Theorem~23]{BL}. In particular, no assumption of small
+terminal meshes enters the constants.
+
+\begin{lemma}\label{lem:weights}
+For every integer $h\ge0$,
+$\sum_{i=0}^h(3/4)^i(i+1)\le16$.
+\end{lemma}
+\begin{proof}
+The sum through $n-1$ equals $16-(3/4)^n(16+4n)$ by induction.
+\end{proof}
+
+\begin{theorem}\label{thm:tails}
+Let $h\ge0$ be integral, $A>0$ and $W,W_i$ real. Suppose
+$W_i+A(h-i)^2\le W$ for $0\le i\le h$ and
+\[
+ 33A(h+1)\le \sum_{i=0}^h (3/4)^i W_i.
+\]
+Then $W\ge A(h+1)^2$.
+\end{theorem}
+\begin{proof}
+Otherwise $W_i\le2A(h+1)(i+1)$ by expanding the squares.
+Lemma~\ref{lem:weights} gives a sum of at most $32A(h+1)$.
+\end{proof}
+
+\subsection*{A uniform lower bound}
+For any layout let $W$ be the vertex count plus the total length
+of routed wires. This is at most three times the area since there
+are fewer than two unit track segments per grid point in the box
+on average. Let $W_i$ count the vertices and mesh wiring at
+depth $i$, plus the links from there to depth $i+1$. We prove
+\[
+ W\ge \alpha M(h+1)^2
+\]
+for a sufficiently small absolute $\alpha>0$, by induction on $h$
+simultaneously for all $\ell$ and all choices of bijections.
+For $h<64$ use just the vertices, with $\alpha\le1/64$.
+For $h\ge64$ the subtrees at depth $i+1$ are disjoint instances
+of height $h-i-1$, even when their roots are rectangular. Thus
+$W_i+\alpha M(h-i)^2\le W$, also trivially at $i=h$.
+
+There are $M$ leaf vertices. In each coordinate take the closed
+interval between the $(M/16)$th point from either end, counting
+ties with multiplicity. Their product $R$ contains at least
+$3M/4$ leaves. Write $d$ for the longer track count of $R$. We
+claim
+\[
+ d\ge 10^{-3}\sqrt{\alpha M}\,(h+1).
+\]
+Suppose this fails. Let $h'=\lfloor h/4\rfloor$ and consider the
+$J=2^{h-h'}$ subtrees of height $h'$. At least $J/2$ have at least
+half their leaves in $R$. At most $4d$ grid edges leave $R$, so
+fewer than $128d/\ell$ subtrees use at least $\ell/32$ exits.
+This is less than $J/4$, since $128\cdot10^{-3}(h+1)<2^{h/4}/4$
+for $h\ge64$, by checking the starting value and successive ratios.
+
+In each of the remaining good subtrees mark each mesh row whose
+horizontal wires cross the boundary, each column whose vertical
+wires cross it, and each crossing link. A wire crossing several
+times requires just one mark. The total number of marks in that
+subtree is less than $\ell/32$ and is zero for $\ell\le32$.
+Reject a row if marked or if either outgoing link or its matching
+child column is marked. At each mesh the rejected count is at
+most the total number of marks. Keep exactly the prescribed row
+count for $\ell'=\lceil3\ell/4\rceil$ among the other rows.
+This is possible since at most $\ell-\ell'$ rows are rejected.
+For the root mesh of this subtree keep the prescribed number of
+unmarked columns freely. In each other mesh keep the columns
+matched to the retained rows of its parent. These are unmarked
+and have exactly the required count.
+
+Follow the retained rows and columns between their intersections.
+Extend them to the original boundary to use the corresponding
+retained links. In particular the leftmost and rightmost retained
+intersections reach the two sides along their row, and the top
+retained intersection reaches its parent link along its column.
+The extensions beyond the retained grid meet one another only
+at retained endpoints. Suppression of intermediate vertices
+therefore gives a subdivision model for a tree of the same type
+with parameters $h',\ell'$ and induced bijections. The selected
+paths use no exit. The retained leaf fraction is at least $9/16$,
+so at least one retained leaf is in $R$. Connectivity puts the
+whole subdivision inside $R$. Suppressed wires can be shortened
+to paths and retain the grid rules.
+
+The subtrees use disjoint vertices and wire segments. Applying
+induction to the suppressed layouts gives
+\[
+ 3d^2\ge (J/4)\,\alpha(\ell')^2 2^{h'}(h'+1)^2
+ \ge (9/1024)\,\alpha M(h+1)^2,
+\]
+contradicting the assumed bound on $d$.
+
+Finally choose two independent uniform leaf vertices. Their
+expected distance is at least $(d-1)/256\ge d/512$ by the
+opposite tails in the longer coordinate. Route each up the tree.
+In each visited mesh go horizontally to a uniform top-pin column
+then vertically up that column, then use the corresponding parent
+link when present. Choose the top pins independently except that
+the two routes use the same uniform root pin. Conditional on the
+visited branch, each entry row is uniform, either by the starting
+choice or by a bijection from a uniform child pin. Each depth-$i$
+mesh is visited by a given route with probability $2^{-i}$.
+Consequently every mesh edge there has expected use at most
+$2\cdot2^{-i}/s(i)$ by the two routes. The same bound holds for
+a link to a child, by conditioning on that child. This is at most
+$3\cdot 2^{-i/2}/\sqrt M$. Measuring the resulting walk in the
+layout gives
+\[
+ \frac{d}{512}\le \frac{3}{\sqrt M}\sum_{i=0}^h(3/4)^i W_i .
+\]
+Take $\alpha$ small enough that
+$10^{-3}\sqrt{\alpha}/1536\ge33\alpha$.
+Theorem~\ref{thm:tails} with $A=\alpha M$ completes the induction
+and the proof of sharpness.
+
+\section{The remaining planar question}
+
+The result applies when the interiors can be drawn cheaply and
+the sum of the squared interface sizes is controlled. A separator
+of size $O(\sqrt n)$ on every $n$-vertex subproblem alone does not
+supply such a partition. A balanced hierarchy can spend order $N$
+in squared separator sizes at each depth. A route to a general
+upper bound would be to keep large regular grid regions intact
+while controlling the total cost of the interfaces surrounding
+the other regions. The unrestricted gap between $N\log N$ and
+$N\log^2 N$ remains.
+
+\begin{thebibliography}{9}
+\bibitem{BL}
+S.~N. Bhatt and F.~T. Leighton,
+\emph{A framework for solving VLSI graph layout problems},
+J. Comput. System Sci. \textbf{28} (1984), 300--343.
+\doi{10.1016/0022-0000(84)90071-0}.
+Section and theorem numbers refer to
+\href{https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-305.pdf}
+{MIT/LCS/TR-305}.
+\bibitem{L}
+F.~T. Leighton, \emph{New lower bound techniques for VLSI},
+\href{https://dspace.mit.edu/entities/publication/b0fb2340-0ac2-4f3d-9fe6-454e8a091156}
+{MIT/LCS/TM-227}, Massachusetts Institute of Technology, 1982.
+Journal version, \doi{10.1007/BF01744433}.
+\bibitem{M}
+A. Matsubayashi, \emph{Separator-based graph embedding into
+multidimensional grids with small edge-congestion},
+Discrete Appl. Math. \textbf{185} (2015), 119--137.
+\doi{10.1016/j.dam.2014.11.024}. \arx{1402.7293v1}.
+\end{thebibliography}
+\end{document}
