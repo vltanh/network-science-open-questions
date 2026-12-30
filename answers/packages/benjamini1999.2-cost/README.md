@@ -1,6 +1,6 @@
 # Invariant bond thresholds on Cayley graphs
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formalization guide](docs/REPORT.md) · [Challenge](lean/palomar/FiberBound/Challenge.lean) · [Solution](lean/palomar/FiberBound/Solution.lean) · [Comparator](lean/palomar/FiberBound/comparator.json)
+[Hexagon Math](https://hexagonmath.org/abs/2612.12438v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formalization guide](docs/REPORT.md) · [Challenge](lean/palomar/FiberBound/Challenge.lean) · [Solution](lean/palomar/FiberBound/Solution.lean) · [Comparator](lean/palomar/FiberBound/comparator.json)
 
 ## The question and the answer
 

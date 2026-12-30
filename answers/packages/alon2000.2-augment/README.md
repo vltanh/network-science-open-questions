@@ -1,6 +1,6 @@
 # Cubic savings in diameter-three augmentation
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formalization guide](docs/REPORT.md) · [Challenge](lean/palomar/DiameterThree/Challenge.lean) · [Solution](lean/palomar/DiameterThree/Solution.lean) · [Comparator](lean/palomar/DiameterThree/comparator.json)
+[Hexagon Math](https://hexagonmath.org/abs/2612.12436v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formalization guide](docs/REPORT.md) · [Challenge](lean/palomar/DiameterThree/Challenge.lean) · [Solution](lean/palomar/DiameterThree/Solution.lean) · [Comparator](lean/palomar/DiameterThree/comparator.json)
 
 ## The question and the answer
 
