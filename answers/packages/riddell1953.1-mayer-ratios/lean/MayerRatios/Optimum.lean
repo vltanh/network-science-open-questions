@@ -2,6 +2,7 @@ module
 
 public import MayerRatios.FlowExtreme
 public import MayerRatios.RodEquality
+public import MayerRatios.Hard
 
 @[expose] public section
 
@@ -121,6 +122,7 @@ private lemma distance {f g r : Space 1 → ℝ} (hf : Repulsive f) (hg : Repuls
 private lemma realize {a q : ℝ} (hq : 0 < q) (hu : q < 1/2)
     (ha : a*q^2 < 3/2*q^2 - 2*q^3) :
     ∃ f g : Space 1 → ℝ, Repulsive f ∧ Repulsive g ∧ mass f = 1 ∧ mass g = 1 ∧
+      (∀ x, f x = 0 ∨ f x = 1) ∧ (∀ x, g x = 0 ∨ g x = 1) ∧
       (∫ x, |g x - f x|) ≤ q^3 ∧ a*q^2 < Real.log (radius f) - Real.log (radius g) := by
   let c := 1-q^3/2
   have hH : 0 < q^3/2 := by positivity
@@ -137,12 +139,20 @@ private lemma realize {a q : ℝ} (hq : 0 < q) (hu : q < 1/2)
     apply (Real.log_lt_iff_lt_exp (show 0 < shiftedPoint (rods (c/2)) (q^3/2) y from
       mul_pos hy.1 (Real.exp_pos _))).mp
     linarith only [ha,point_drop hq hc rfl hy]
-  obtain ⟨_,⟨g,hg,hge,hgm,rfl⟩,_,hgr⟩ := (infimumRadius (by decide) hr hH).exists_between hR
+  obtain ⟨_,⟨g,hg,hge,hgm,hgi,rfl⟩,_,hgr⟩ := (hardInfimum (by decide) hr hH).exists_between hR
   have hmass : mass g = 1 := by
     rw [hrm] at hgm
     unfold c at hgm
     linarith
-  refine ⟨_,g,hf,hg,hfm,hmass,?_,?_⟩
+  have hind (b : ℝ) (x : Space 1) : rods b x = 0 ∨ rods b x = 1 := by
+    unfold rods
+    split <;> simp
+  refine ⟨_,g,hf,hg,hfm,hmass,hind _,?_,?_,?_⟩
+  · intro x
+    rcases hgi x with e|e
+    · rw [e]
+      exact hind _ _
+    exact .inr e
   · refine (distance hf hg hr (shorter (sub_le_self _ hH.le)) hge).trans ?_
     rw [hmass,hfm,hrm]
     unfold c
@@ -152,9 +162,10 @@ private lemma realize {a q : ℝ} (hq : 0 < q) (hu : q < 1/2)
 
 end Variation.Optimum
 
-/-- The constant and exponent are sharp already in one dimension and at arbitrarily short scales. -/
-theorem sharpHolder {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
+/-- Sharp fixed-mass modulus for pure exclusions. -/
+theorem sharpExclusions {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
     ∃ f g : Space 1 → ℝ, Repulsive f ∧ Repulsive g ∧ mass f = 1 ∧ mass g = 1 ∧
+      (∀ x, f x = 0 ∨ f x = 1) ∧ (∀ x, g x = 0 ∨ g x = 1) ∧
       ∃ q ∈ Set.Ioo (0:ℝ) b, (∫ x, |g x - f x|) ≤ q^3 ∧
         a*q^2 < Real.log (radius f) - Real.log (radius g) := by
   have h : 0 < min b (min (1/2) ((3/2-a)/2)) :=
@@ -164,8 +175,16 @@ theorem sharpHolder {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
   obtain ⟨hq₁,hq₂⟩ := lt_min_iff.mp hq'
   have ha' : a*q^2 < 3/2*q^2 - 2*q^3 := by
     linarith only [mul_lt_mul_of_pos_right hq₂ (pow_pos hq 2)]
-  obtain ⟨f,g,hf,hg,hm,hm',hd,hl⟩ := Variation.Optimum.realize hq hq₁ ha'
-  exact ⟨f,g,hf,hg,hm,hm',q,⟨hq,hqb⟩,hd,hl⟩
+  obtain ⟨f,g,hf,hg,hm,hm',hi,hj,hd,hl⟩ := Variation.Optimum.realize hq hq₁ ha'
+  exact ⟨f,g,hf,hg,hm,hm',hi,hj,q,⟨hq,hqb⟩,hd,hl⟩
+
+/-- The constant and exponent are sharp already in one dimension and at arbitrarily short scales. -/
+theorem sharpHolder {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
+    ∃ f g : Space 1 → ℝ, Repulsive f ∧ Repulsive g ∧ mass f = 1 ∧ mass g = 1 ∧
+      ∃ q ∈ Set.Ioo (0:ℝ) b, (∫ x, |g x - f x|) ≤ q^3 ∧
+        a*q^2 < Real.log (radius f) - Real.log (radius g) := by
+  obtain ⟨f,g,hf,hg,hm,hm',_,_,ht⟩ := sharpExclusions ha hb
+  exact ⟨f,g,hf,hg,hm,hm',ht⟩
 
 end
 end MayerRatios

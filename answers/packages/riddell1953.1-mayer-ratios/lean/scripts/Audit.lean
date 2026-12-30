@@ -98,6 +98,10 @@ import all MayerRatios.GraftPairs
 import all MayerRatios.GraftTree
 import all MayerRatios.GraftWeight
 import all MayerRatios.Growth
+import all MayerRatios.Hard
+import all MayerRatios.HardEqual
+import all MayerRatios.HardFill
+import all MayerRatios.HardSplit
 import all MayerRatios.HotEntropy
 import all MayerRatios.HotEntropyError
 import all MayerRatios.HotLimit
@@ -278,6 +282,11 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.energyGap,
     `MayerRatiosChallenge.unattained,
     `MayerRatiosChallenge.energyCriterion,
+    `MayerRatiosChallenge.coefficientEquality,
+    `MayerRatiosChallenge.splitExclusion,
+    `MayerRatiosChallenge.fillExclusion,
+    `MayerRatiosChallenge.hardInfimum,
+    `MayerRatiosChallenge.sharpExclusions,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
