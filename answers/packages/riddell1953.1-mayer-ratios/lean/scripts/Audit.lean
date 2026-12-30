@@ -281,6 +281,15 @@ import all MayerRatios.InitialPair
 import all MayerRatios.InitialTriple
 import all MayerRatios.Insertion
 import all MayerRatios.Intensity
+import all MayerRatios.IslandDefs
+import all MayerRatios.IslandImage
+import all MayerRatios.IslandImageChart
+import all MayerRatios.IslandImageSite
+import all MayerRatios.IslandImageWindows
+import all MayerRatios.IslandLimit
+import all MayerRatios.IslandSeries
+import all MayerRatios.IslandSum
+import all MayerRatios.IslandTest
 import all MayerRatios.Layers
 import all MayerRatios.LeafSum
 import all MayerRatios.Leaves
@@ -620,6 +629,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.highBarrier,
     `MayerRatiosChallenge.lowBarrier,
     `MayerRatiosChallenge.realZeros,
+    `MayerRatiosChallenge.intervals,
     `MayerRatiosChallenge.sectorFree,
     `MayerRatiosChallenge.atomSector,
     `MayerRatiosChallenge.smoothSectors,
