@@ -47,7 +47,7 @@ lemma gridTurn (ht : Thresholds 1 τ) (hl : LogGaps τ) {m : ℕ} (hm : 0 < m)
 
 lemma positive_imaginary (ht : Thresholds 1 τ) (hl : LogGaps τ) (s : Option ℝ)
     {z : ℂ} (hz : 0 < z.im) : grand μ τ s z ≠ 0 := by
-  apply isolated (F := stepSum μ τ s) (G := grand μ τ s) (U := {w : ℂ | 0 < w.im})
+  apply isolated (w₀ := 0) (F := stepSum μ τ s) (G := grand μ τ s) (U := {w : ℂ | 0 < w.im})
     (power_entire (power_bound ht s)) (by simp [grand_one])
     (isOpen_lt continuous_const Complex.continuous_im) _ (sumLimit ht s) hz
   filter_upwards [eventually_gt_atTop 0] with m hm

@@ -18,9 +18,6 @@ public import MayerRatios.MonotonePressure
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
 public import MayerRatios.ProfileHolomorphic
-public import MayerRatios.RodsAtom
-public import MayerRatios.RodsFacing
-public import MayerRatios.RodsFailure
 public import MayerRatios.RodsWall
 public import MayerRatios.RodsZeros
 public import MayerRatios.Sector
