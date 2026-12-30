@@ -7,6 +7,7 @@ public import SparseColours.VectorSharpDefs
 public import SparseColours.EarlyDefs
 public import SparseColours.ProfileDefs
 public import SparseColours.SurplusDefs
+public import SparseColours.DeviationDefs
 
 public section
 
@@ -499,5 +500,7 @@ theorem surplus_witness {V : Type} [Fintype V] (q : ℕ) [NeZero q] (hq : 3 ≤ 
       opt q x = ∑ S ∈ F, opt q (insideSet S x) ∧
       ∀ S ∈ F, 1 ≤ opt q (insideSet S x) ∧
         S.card + q * opt q (insideSet S x) ≤ (insideSet S x).card + (if q = 3 then 1 else 0) := by sorry
+
+theorem sparse_deviation : SparseDeviation := by sorry
 
 end SparseColoursChallenge
