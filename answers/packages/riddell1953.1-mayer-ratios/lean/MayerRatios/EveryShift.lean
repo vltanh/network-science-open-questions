@@ -16,20 +16,26 @@ noncomputable section
 
 open Jacobi Slit Variation
 
+/-- Positive squares on a single tail give a holomorphic pressure in the upper half-plane. -/
+lemma Slit.upperOfSquares {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) (j : ℕ)
+    (hs : ∀ k (c : Fin k → ℝ), 0 ≤ hankel (fun n => moment f (n+j)) k c) :
+    ∃ r : ℝ, 0 < r ∧ ∃ P : ℂ → ℂ, AnalyticOnNhd ℂ P {z | 0 < z.im ∨ ‖z‖ < r} ∧
+      ∀ᶠ x : ℝ in 𝓝[>] 0, P x = (physicalPressure f (Real.log x) : ℂ) := by
+  have hr := inv_pos.mpr (activityLaw hd hf).1
+  have hu (n : ℕ) : |moment f (n+j)| ≤ (radius f)⁻¹ ^ j *
+      (radius f)⁻¹ ^ n := by
+    rw [moment_eq_raw hf,abs_of_pos (raw_pos hd hf _),← pow_add,Nat.add_comm j n]
+    exact raw_upper hd hf _
+  obtain ⟨μ,hm,hx,hv⟩ := compactMoment (pow_pos hr j) hr hu hs
+  exact upperPressure hd hf j hm hr hx hv
+
 /-- If all squares in a single tail are positive, the pressure extends across the upper
 half-plane. Local inverse laws on the positive real axis give the right half-plane. -/
 lemma Slit.repair {b : ℝ} (hb : b ∈ Set.Icc (3:ℝ) 6) (j : ℕ)
     (hs : ∀ k (c : Fin k → ℝ), 0 ≤ hankel (fun n => moment (shell b) (n+j)) k c) :
     ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F {z | 0 < z.im ∨ 0 < z.re} ∧
       ∀ t : ℝ, F (Real.exp t) = (physicalPressure (shell b) t : ℂ) := by
-  have hf := gas_shell b
-  have hr := inv_pos.mpr (activityLaw (by decide) hf).1
-  have hu (n : ℕ) : |moment (shell b) (n+j)| ≤ (radius (shell b))⁻¹ ^ j *
-      (radius (shell b))⁻¹ ^ n := by
-    rw [moment_eq_raw hf,abs_of_pos (raw_pos (by decide) hf _),← pow_add,Nat.add_comm j n]
-    exact raw_upper (by decide) hf _
-  obtain ⟨μ,hm,hx,hv⟩ := compactMoment (pow_pos hr j) hr hu hs
-  obtain ⟨r,hr',P,ha,he⟩ := upperPressure (by decide) hf j hm hr hx hv
+  obtain ⟨r,hr',P,ha,he⟩ := Slit.upperOfSquares (by decide) (gas_shell b) j hs
   obtain ⟨F,hF,h⟩ := glueRay (physical_germ hb) hr' ha he
   exact ⟨F,hF,fun t => by simpa only [ray,Real.log_exp] using h _ (Real.exp_pos t)⟩
 

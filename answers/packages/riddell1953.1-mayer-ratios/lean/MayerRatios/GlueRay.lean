@@ -21,7 +21,7 @@ def Fits (p : ℝ → ℝ) (P : ℂ → ℂ) (x : ℝ) : Prop :=
   ∃ A : ℂ → ℂ, AnalyticAt ℂ A x ∧ (∀ᶠ y : ℝ in 𝓝 x, A y = (p y : ℂ)) ∧
     ∀ᶠ w : ℂ in 𝓝 (x:ℂ), 0 < w.im → A w = P w
 
-private lemma real_agreement (hA : AnalyticAt ℂ A x) (hB : AnalyticAt ℂ B x)
+lemma real_agreement (hA : AnalyticAt ℂ A x) (hB : AnalyticAt ℂ B x)
     (he : ∀ᶠ y : ℝ in 𝓝 x, A y = B y) : A =ᶠ[𝓝 (x:ℂ)] B := by
   have ht : Tendsto Complex.ofReal (𝓝[>] x) (𝓝[≠] (x:ℂ)) := by
     apply tendsto_nhdsWithin_iff.mpr
@@ -73,12 +73,12 @@ private lemma transfer (hP : ∀ w : ℂ, 0 < w.im → AnalyticAt ℂ P w)
   filter_upwards [isOpen_ball.mem_nhds hv] with w hw
   exact fun him => h ⟨hw,him⟩
 
-private lemma propagate
-    (hg : ∀ x : ℝ, 0 < x → ∃ A : ℂ → ℂ, AnalyticAt ℂ A x ∧
+private lemma propagate {S : Set ℝ} (hS : IsPreconnected S)
+    (hg : ∀ x ∈ S, ∃ A : ℂ → ℂ, AnalyticAt ℂ A x ∧
       ∀ᶠ y : ℝ in 𝓝 x, A y = (p y : ℂ))
     (hP : ∀ w : ℂ, 0 < w.im → AnalyticAt ℂ P w)
-    (hx : 0 < x) (hy : 0 < y) : Fits p P x → Fits p P y := by
-  refine (isPreconnected_Ioi (a := (0:ℝ))).induction₂'
+    (hx : x ∈ S) (hy : y ∈ S) : Fits p P x → Fits p P y := by
+  refine hS.induction₂'
     (fun u v => Fits p P u → Fits p P v) ?_ (fun _ _ _ _ _ _ h₁ h₂ => h₂ ∘ h₁) hx hy
   intro u hu
   obtain ⟨A,hA,he⟩ := hg u hu
@@ -90,23 +90,24 @@ private lemma propagate
   filter_upwards [he.eventually_nhds,hV] with v hev hv
   exact ⟨transfer hP ha hU hv he hev, transfer hP ha hv hU hev he⟩
 
-lemma along
-    (hg : ∀ x : ℝ, 0 < x → ∃ A : ℂ → ℂ, AnalyticAt ℂ A x ∧
+lemma along {S : Set ℝ} (hS : IsPreconnected S) (hs : S ∈ 𝓝[>] (0:ℝ))
+    (hg : ∀ x ∈ S, ∃ A : ℂ → ℂ, AnalyticAt ℂ A x ∧
       ∀ᶠ y : ℝ in 𝓝 x, A y = (p y : ℂ))
     (hr : 0 < r)
     (ha : AnalyticOnNhd ℂ P {z | 0 < z.im ∨ ‖z‖ < r})
     (he : ∀ᶠ x : ℝ in 𝓝[>] 0, P x = (p x : ℂ)) :
-    ∀ x : ℝ, 0 < x → Fits p P x := by
+    ∀ x ∈ S, Fits p P x := by
   have h₀ := (eventually_nhdsWithin_iff.mp he).eventually_nhds
   have h₁ : ∀ᶠ x : ℝ in 𝓝[>] 0, 0 < x := self_mem_nhdsWithin
-  obtain ⟨x,hx,hxr,hx'⟩ := (h₁.and
-    (((eventually_lt_nhds hr).and h₀).filter_mono nhdsWithin_le_nhds)).exists
+  have hs' : ∀ᶠ x : ℝ in 𝓝[>] 0, x ∈ S := hs
+  obtain ⟨x,hsx,hx,hxr,hx'⟩ := (hs'.and (h₁.and
+    (((eventually_lt_nhds hr).and h₀).filter_mono nhdsWithin_le_nhds))).exists
   have hfit : Fits p P x := by
     refine ⟨P,ha _ (.inr (by simpa [abs_of_pos hx] using hxr)),?_,
       Eventually.of_forall fun _ _ => rfl⟩
     filter_upwards [hx',eventually_gt_nhds hx] with y hy hy'
     exact hy hy'
-  exact fun _ hy => propagate hg (fun _ h => ha _ (.inl h)) hx hy hfit
+  exact fun _ hy => propagate hS hg (fun _ h => ha _ (.inl h)) hsx hy hfit
 
 def reflect (P : ℂ → ℂ) : ℂ → ℂ := conj ∘ P ∘ conj
 
@@ -143,9 +144,9 @@ private lemma analytic_real (hfit : Fits p P x) :
   have hreal : z = (z.re:ℂ) := Complex.ext rfl hze
   exact (congrArg A hreal).trans hz₀
 
-lemma analytic (hP : ∀ w : ℂ, 0 < w.im → AnalyticAt ℂ P w)
-    (hr : ∀ x : ℝ, 0 < x → Fits p P x) :
-    AnalyticOnNhd ℂ (extend p P) {z | 0 < z.im ∨ 0 < z.re} := by
+lemma analytic {S : Set ℝ} (hP : ∀ w : ℂ, 0 < w.im → AnalyticAt ℂ P w)
+    (hr : ∀ x ∈ S, Fits p P x) :
+    AnalyticOnNhd ℂ (extend p P) {z | 0 < z.im ∨ z.re ∈ S} := by
   intro z hz
   rcases lt_trichotomy 0 z.im with hp|he|hn
   · apply (hP _ hp).congr
@@ -166,6 +167,18 @@ namespace MayerRatios.Slit
 
 open Filter Topology Glue
 
+/-- Continue through a real interval carrying analytic germs. -/
+theorem glueThrough {p : ℝ → ℝ} {S : Set ℝ} (hS : IsPreconnected S) (hs : S ∈ 𝓝[>] (0:ℝ))
+    (hg : ∀ x ∈ S, ∃ A : ℂ → ℂ, AnalyticAt ℂ A x ∧
+      ∀ᶠ y : ℝ in 𝓝 x, A y = (p y : ℂ))
+    {r : ℝ} (hr : 0 < r) {P : ℂ → ℂ}
+    (ha : AnalyticOnNhd ℂ P {z | 0 < z.im ∨ ‖z‖ < r})
+    (he : ∀ᶠ x : ℝ in 𝓝[>] 0, P x = (p x : ℂ)) :
+    ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F {z | 0 < z.im ∨ z.re ∈ S} ∧
+      ∀ x ∈ S, F x = (p x : ℂ) := by
+  exact ⟨extend p P,analytic (fun _ h => ha _ (.inl h)) (along hS hs hg hr ha he),
+    fun _ _ => by simp [extend]⟩
+
 /-- An upper continuation of a germ analytic along the positive axis extends to the right. -/
 theorem glueRay {p : ℝ → ℝ}
     (hg : ∀ x : ℝ, 0 < x → ∃ A : ℂ → ℂ, AnalyticAt ℂ A x ∧
@@ -175,7 +188,6 @@ theorem glueRay {p : ℝ → ℝ}
     (he : ∀ᶠ x : ℝ in 𝓝[>] 0, P x = (p x : ℂ)) :
     ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F {z | 0 < z.im ∨ 0 < z.re} ∧
       ∀ x : ℝ, 0 < x → F x = (p x : ℂ) := by
-  exact ⟨extend p P,analytic (fun _ h => ha _ (.inl h)) (along hg hr ha he),
-    fun _ _ => by simp [extend]⟩
+  exact glueThrough isPreconnected_Ioi self_mem_nhdsWithin hg hr ha he
 
 end MayerRatios.Slit
