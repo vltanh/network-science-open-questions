@@ -1,49 +1,62 @@
-# Mayer ratios, partition zeros and close packing in repulsive gases
+# Repulsive gases and hard spheres
 
-[Hexagon Math](https://hexagonmath.org/abs/2612.12373v2) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Challenge](lean/palomar/MayerRatios/Challenge.lean) · [Solution](lean/palomar/MayerRatios/Solution.lean) · [Comparator](lean/palomar/MayerRatios/comparator.json)
+## Consecutive Mayer coefficient ratios for repulsive gases
 
-## The question and the answer
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement guide](docs/REPORT.md) · [Lean archive](docs/formalization.zip) · [Challenge](lean/palomar/MayerRatios/Challenge.lean) · [Solution](lean/palomar/MayerRatios/Solution.lean) · [Comparator](lean/palomar/MayerRatios/comparator.json) · [Question](../../../questions/riddell1953.1.json)
 
-[Riddell and Uhlenbeck](../../../questions/riddell1953.1.json) asked how the high orders of the pressure expansions of hard spheres behave and whether they can detect a transition. The expansion in activity has consecutive coefficient ratio
+Riddell and Uhlenbeck asked about the large orders of the pressure expansions and a possible transition for hard spheres. For the activity coefficients the answer includes a uniform rate,
 
 $$
--R_M\,\frac{b_{n+1}}{b_n}=1+O\!\left(\frac{\log n}{\sqrt n}\right).
+-R_M\,\frac{b_{n+1}}{b_n}=1+O\left(\frac{\log n}{\sqrt n}\right).
 $$
 
-The estimate is uniform in dimension and the integrable repulsive interaction. The only singularity on the convergence circle is at negative activity. The density expansion is a different series. Its unconditional large-order behaviour in three dimensions and the existence of freezing remain open.
+The only singularity on the convergence circle is at negative activity. The virial coefficients and the existence of freezing in three dimensions remain open.
 
-## How to read the paper
+## When do repulsive gases admit a real symmetric matrix representation?
 
-* Section 2 derives the ratio from connected graphs by cutting trees and varying local leaf choices. Sections 3 to 10 study the radius, critical pressure, boundary effects and the geometry of zeros.
-* Sections 11 to 27 separate positivity of moment matrices, continuation of pressure and reality of partition zeros. Smooth bounded repulsions on the line can pass any prescribed finite list of shifted moment tests while failing eventually for every shift.
-* Sections 28 and 29 optimize the radius under changes of the interaction. Sections 30 to 40 study close packing, the leading equation of state on compatible tori, boundary conditions and exact counts. Sections 41 to 43 treat conditional virial tests and local order.
+[Paper](docs/GapMatrices/paper.pdf) · [TeX](docs/GapMatrices/paper.tex) · [Statement guide](docs/GapMatrices/REPORT.md) · [Lean archive](docs/GapMatrices/formalization.zip) · [Challenge](lean/palomar/GapMatrices/Challenge.lean) · [Solution](lean/palomar/GapMatrices/Solution.lean) · [Comparator](lean/palomar/GapMatrices/comparator.json) · [Question](../../../questions/rotman2009.1.json)
 
-The [formalization guide](docs/REPORT.md) gives the scope of each checked statement. The ratio starts with the signed graph integral. The high-activity implications require geometric estimates proved in the paper. The order-of-limits arguments on tori are in the paper.
+Can the density coefficients of a repulsive gas always be represented by powers of a real symmetric tridiagonal matrix? A hard core and a second forbidden shell on the line give a negative quadratic form. Monotone repulsion in the nearest-neighbour range admits a real matrix. Convex gap energy characterizes reality of the zeros in every external field.
+
+## High-activity pressure and the order of limits for hard spheres
+
+[Paper](docs/SpherePressure/paper.pdf) · [TeX](docs/SpherePressure/paper.tex) · [Statement guide](docs/SpherePressure/REPORT.md) · [Lean archive](docs/SpherePressure/formalization.zip) · [Challenge](lean/palomar/SpherePressure/Challenge.lean) · [Solution](lean/palomar/SpherePressure/Solution.lean) · [Comparator](lean/palomar/SpherePressure/comparator.json) · [Question](../../../questions/stillinger1969.1.json)
+
+Stillinger and Salsburg asked about interchanging compression and the thermodynamic limit. For the leading equilibrium pressure coefficient in three dimensions both orders give three in compatible periodic boxes. The proof includes the bulk pressure at interior densities. The Lean results use the geometric and ensemble estimates as hypotheses.
+
+## Sources and formalization
+
+The papers share a Lean library. Each article links to its own statements, proofs and archive of imported modules. The [source of the results](https://hexagonmath.org/abs/2612.12373v2) includes further work on the activity radius, zeros, dense packings and conditional virial tests. Its [formalization guide](https://github.com/vltanh/network-science-open-questions/blob/70b6f8d02f4da17415ea0d3dbe2ca73c300bc000/answers/packages/riddell1953.1-mayer-ratios/docs/REPORT.md) documents that scope. See [credits](CREDITS.md) for attribution and AI use.
 
 ## Reproduction
 
-Use Python 3.11 or later. Lean and Mathlib are pinned by `lean/lean-toolchain` and `lean/lake-manifest.json`. Run from the package root.
+Use Python 3.11 or later with assertions enabled. Lean and Mathlib are pinned by `lean/lean-toolchain` and `lean/lake-manifest.json`. Run from the package root.
 
 ```sh
-python3 -B checks/challenge.py
+sha256sum -c MANIFEST.sha256
+sha256sum -c submission.zip.sha256
+python3 -B checks/focused.py
 (cd lean && lake exe cache get && lake build)
 (cd lean && lake env lean scripts/Audit.lean)
-(cd lean && lake env lake comparator --config=palomar/MayerRatios/comparator.json)
+for project in MayerRatios GapMatrices SpherePressure
+do
+  (cd lean && lake env lake comparator --config="palomar/$project/comparator.json")
+done
 python3 -B checks/replay.py
 ```
 
-The standard comparator uses bubblewrap. The replay script checks fresh exports of a trusted build using Lean, Nanoda and verified Con-Ron. The permitted axioms are propositional extensionality, classical choice and quotient soundness. The statement templates in Challenge are separate from the proofs in Solution.
+The [library archive](submission.zip) contains the shared project. The article archives use the same statement and solution sources and retain the corresponding imports. The comparison script checks each file against its source. Compile each `paper.tex` with pdfLaTeX until the cross-references settle.
 
-The finite examples use the Python standard library. Keep assertions enabled.
+The comparator uses bubblewrap. The replay script uses fresh exports from a trusted build, Lean, Nanoda and verified Con-Ron. The permitted axioms are propositional extensionality, classical choice and quotient soundness. Only the statement templates contain placeholders.
+
+## Finite checks
 
 ```sh
 python3 -B checks/trees.py
 python3 -B checks/jacobi.py
-python3 -B checks/projection.py
 python3 -B checks/geometry.py
+python3 -B checks/projection.py
 python3 -B checks/entropy.py
 ```
 
-The checks cover rooted trees and local choices, moment witnesses, the interval example and its real-root count, contact stars and periodic cells, and rational bounds used in the entropy and conditional virial tests.
-
-The [archive](submission.zip) contains the Lean project. Its [digest](submission.zip.sha256) and the [package manifest](MANIFEST.sha256) can be checked from this directory with `sha256sum -c submission.zip.sha256` and `sha256sum -c MANIFEST.sha256`. Compile `docs/paper.tex` with pdfLaTeX until the cross-references settle. See [credits](CREDITS.md) for sources and AI use.
+The tree check covers connected graphs and local leaf choices. The matrix check uses independent moment recursions. The geometry check covers contact stars and periodic cells. The projection and entropy checks concern the interval example, lattice trace moments and conditional virial tests of the cited source.

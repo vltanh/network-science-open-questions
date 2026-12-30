@@ -1,17 +1,20 @@
 """Exact arithmetic for the lattice entropy and finite virial tests."""
 
-import re
 from fractions import Fraction as F
 from itertools import combinations_with_replacement, product
 from math import factorial, gcd, isqrt, prod
-from pathlib import Path
 
 
 def printed_moments():
-    paper = (Path(__file__).resolve().parents[1] / "docs/paper.tex").read_text()
-    table = paper.split("In increasing order the values are", 1)[1]
-    table = table.split(r"\end{align*}", 1)[0]
-    return tuple(map(int, re.findall(r"-?\d+", table)))
+    """Trace moments in Hexagon 2612.12373v2, Section 42."""
+    return (
+        0, 48, -48, 1488,
+        -2400, 57024, -108192, 2447760,
+        -4935936, 113130048, -233090880, 5511962208,
+        -11420879808, 279372401664, -578622798528, 14596916671632,
+        -30163462156032, 781113866546304, -1610156213181312, 42605895999961728,
+        -87647831419572864,
+    )
 
 
 def spatial_moments(depth):

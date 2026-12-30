@@ -1,11 +1,25 @@
 # Credits
 
-R. J. Riddell Jr. and G. E. Uhlenbeck posed the questions about pressure coefficients and a possible transition. The [paper](docs/paper.pdf) distinguishes the chain bound of O. Penrose and the joining and root limits of G. I. Kalmykov from the consecutive ratio estimate. Work on tree decompositions by S. Ramawadh and S. J. Tate and on lattice ratios by H. Kesten, N. Madras and J. Peters informs the activity argument. H. Tasaki and T. Hara study branching inequalities. D. Brydges and J. Imbrie relate repulsive gases to continuum branched polymers.
+## Consecutive Mayer coefficient ratios for repulsive gases
 
-A. Baram introduced the tridiagonal approach. Z. Rotman and E. Eisenberg identify the unproved reality property. The paper tests it for nonnegative pair potentials, with separate results for decreasing interactions. The references in Sections 1 and 11 identify the relevant formulations.
+R. J. Riddell Jr. and G. E. Uhlenbeck posed the asymptotics and transition problem. The ratio proof uses O. Penrose’s tree partition and G. I. Kalmykov’s rooted joining argument. Lattice ratio and pattern methods of H. Kesten, N. Madras and J. Peters motivate the local comparisons.
 
-F. H. Stillinger Jr. and Z. W. Salsburg asked about the order of the high-density limits. The geometry uses the local estimates of T. C. Hales with the published corrections, the spoke and volume-transfer estimates in D. Goel's work, and the rigidity theorem of G. Friesecke, R. D. James and S. Müller. The pressure argument draws on the dimension-eight method in the work contributed by Q. He and the contact-volume and stacking methods of X. Sun. The entropy estimate uses the Gaussian strip inequality of Z. Šidák. The finite virial tests specify the required coefficient bounds as hypotheses.
+The mathematical source is [Mayer ratios, partition zeros and close packing in repulsive gases](https://hexagonmath.org/abs/2612.12373v2), Main theorem and Theorems A and B, Sections 2 to 4.
 
-The-Anh Vu-Le directs the project and maintains the repository. Generative AI (Codex, GPT-6) was used extensively for literature searches, mathematical development, writing, computation, formalization and automated review. No human verification is claimed.
+## When do repulsive gases admit a real symmetric matrix representation?
 
-The formalization uses Lean and Mathlib. The comparator checks exports using Lean, Nanoda and verified Con-Ron. Kernel checks concern the formal statements. The correspondence with the text is a separate mathematical assessment.
+A. Baram formulated the density normalization. E. Eisenberg and A. Baram used the matrix method for repulsive systems. Z. Rotman and E. Eisenberg identified the missing proof of reality. The field argument relates to the interlacing approach of J. Ahlberg and P. Alexandersson. The entry limits in the discussion use the theorem of Denisov and Rakhmanov.
+
+The mathematical source is [Mayer ratios, partition zeros and close packing in repulsive gases](https://hexagonmath.org/abs/2612.12373v2), Theorems I, O, V and X, Sections 11, 17, 24 and 26.
+
+## High-activity pressure and the order of limits for hard spheres
+
+F. H. Stillinger Jr. and Z. W. Salsburg posed the order-of-limits question. Z. W. Salsburg and W. W. Wood derived the stable finite-system coefficient. The geometry uses T. C. Hales’s proof of the Kepler conjecture with the published corrections and D. Goel’s spoke and transfer estimates. The pressure comparison draws on the dimension-eight work contributed by Q. He and X. Sun’s contact volumes, layer shifts and strip conditioning.
+
+The mathematical source is [Mayer ratios, partition zeros and close packing in repulsive gases](https://hexagonmath.org/abs/2612.12373v2), Theorems AB and AC, Sections 30 to 34.
+
+## Research and verification
+
+The-Anh Vu-Le directs the research and maintains the repository. Generative AI (OpenAI Codex, GPT-6) was used extensively for literature search, mathematical development, writing, computations, formalization and automated review. No human proof verification is claimed.
+
+The formalization uses Lean and Mathlib. The comparator and the kernel replays test the formal statements. Their mathematical scope is described in the statement guides.
