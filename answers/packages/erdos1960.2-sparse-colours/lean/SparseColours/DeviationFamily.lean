@@ -61,7 +61,8 @@ private lemma capped_cost (F : Finset (Finset V)) (a : Finset V → ℕ)
   exact h.trans (sum_le_sum fun S hs =>
     le_min (le_of_not_ge (fun he => hh ⟨S,hs,he⟩)) le_rfl)
 
-private lemma selected {F : Finset (Finset V)} (hf : admissible F) (u : ℕ) (x : Graph V) :
+/-- The sum over families dominates its summand at any admissible family. -/
+lemma selected_family {F : Finset (Finset V)} (hf : admissible F) (u : ℕ) (x : Graph V) :
     (∏ S ∈ F, price (Fintype.card V) u S.card) * tilt F x ≤ familyWeight u x := by
   have h : F ∈ univ.powerset.filter admissible :=
     mem_filter.mpr ⟨mem_powerset.mpr (subset_univ _),hf⟩
@@ -80,11 +81,11 @@ lemma family_large [NeZero q] (hn : 2 ≤ Fintype.card V) (hq : 3 ≤ q) (hu : 0
   have hg := gain_pos hq (by omega : 0 < Fintype.card V) hu
   rcases le_total (gain q (Fintype.card V) u) 1 with h|h
   · have h₀ : admissible (∅ : Finset (Finset V)) := by simp [admissible]
-    refine le_trans ?_ (selected h₀ u x)
+    refine le_trans ?_ (selected_family h₀ u x)
     simpa [tilt] using pow_le_pow_left₀ hg.le h u
   refine (pow_le_pow_right₀ h (capped_cost _ _ ht)).trans ?_
   rw [← prod_pow_eq_pow_sum]
-  refine le_trans ?_ (selected hf u x)
+  refine le_trans ?_ (selected_family hf u x)
   unfold tilt
   rw [← prod_mul_distrib]
   apply prod_le_prod₀ (fun _ _ => by positivity)
