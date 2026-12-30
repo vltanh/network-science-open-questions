@@ -1,0 +1,184 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\cP}{\mathcal{P}}
+\hypersetup{
+ pdftitle={Positive terms in violated path inequalities for network interdiction},
+ pdfauthor={Formal Network Science},
+ pdfsubject={Wood's separation question for type I inequalities}}
+\title[Positive terms in path inequalities]{Positive terms in violated path inequalities\\ for network interdiction}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 90C10. Secondary 05C38, 68Q17, 90C27}
+\keywords{Network interdiction, separation, disjoint paths, minimum cost flow}
+\date{}
+\begin{document}
+
+\begin{abstract}
+Wood asked how hard it is to find a violated type I path inequality when some unbroken-arc variables are positive. Ordinary separation is polynomial by the minimum cost flow method of Altner, Ergun and Uhan. If the returned inequality itself must use a positive term, even when a zero-cost violation exists, the decision problem is NP-complete. This holds for unit arc capacities, interdiction budget two and an optimal fractional vertex of the basic relaxation. It holds both for maximum-cardinality path families and for all families larger than the budget. The reduction makes the choice of a positive term equivalent to routing a simple directed path through a specified vertex.
+\end{abstract}
+\maketitle
+
+\section{The two separation questions}
+
+In Wood's cardinality model \cite[\S\S5.1 and 6.1]{wood}, an interdictor may break at most $R$ arcs of a directed network to minimize the maximum remaining flow from $s$ to $t$. The linear relaxation of Model 1DC minimizes $\sum_e c_e\beta_e$, with $c_e$ the capacity of arc $e$, subject to
+\begin{equation}\label{eq:lp}
+ \alpha_s=0,\quad\alpha_t=1,\quad
+ \alpha_j-\alpha_i\le\beta_{ij}+\gamma_{ij}\quad(ij\in A),\qquad
+ \sum_{e\in A}\gamma_e\le R.
+\end{equation}
+All variables lie in $[0,1]$. In the cut interpretation $\gamma$ marks broken arcs and $\beta$ marks surviving forward arcs.
+
+For a vertex $i\ne t$, let $\cP$ be a family of $k>R$ pairwise arc-disjoint simple directed paths from $i$ to $t$. Paths may share vertices. Let $A(\cP)$ be their arc union. In Wood's notation the inequality \cite[(11), p.~13]{wood} is violated exactly when
+\begin{equation}\label{eq:violation}
+ \cost(\cP):=\sum_{e\in A(\cP)}\beta_e
+      <(k-R)(1-\alpha_i).
+\end{equation}
+Wood introduces a family of maximum cardinality. The inequality remains valid for any $k>R$ because a vertex on the source side requires a crossing on every path, of which at most $R$ can be broken. We treat both conventions.
+
+\subsection*{Ordinary separation}
+The node-to-sink inequalities of Altner, Ergun and Uhan \cite[\S3]{aeu} have a polynomial separation algorithm. Altner \cite[\S2.3.1, Theorem 3]{thesis} details the method, using $\gamma$ for Wood's $\beta$. For each $i$ use unit arc capacities and costs $\beta_e$. To check a given size $k$, send $k$ units at minimum cost from $i$ to $t$. An integral optimum decomposes into paths and cycles. Deleting cycles leaves arc-disjoint simple paths at no greater cost. Conversely every such family gives a flow with its cost. For the maximum-cardinality convention take $k$ equal to the unit maximum flow, skipping $k\le R$. For arbitrary sizes one can minimize the difference in \eqref{eq:violation} by adding a return arc $ti$ with lower bound $R+1$, upper bound $|A|$ and cost $\alpha_i-1$, and comparing the optimum circulation cost with $R(\alpha_i-1)$. An infeasible circulation means there is no eligible family.
+
+These procedures allow arbitrary nonnegative rational $\beta$. If no zero-cost violation exists, any violation returned by ordinary separation has positive cost. When testing for zero cost alone with the maximum-cardinality rule, one must attain the original maximum flow value in the subgraph of zero-cost arcs. With the arbitrary-size rule, exceeding $R$ suffices. Both tests require $\alpha_i<1$.
+
+\subsection*{Requiring a positive term}
+Wood expressly mentions inequalities in which some $\beta_{ij}$ on the paths are nonzero. Consider the distinct decision problem of asking for a family satisfying
+\begin{equation}\label{eq:marked}
+ 0<\cost(\cP)<(k-R)(1-\alpha_i),
+\end{equation}
+without assuming that zero-cost violations are absent. A positive-cost circulation can put its entire cost on an extraneous cycle. Even an integral flow need not supply the requested paths. We prove NP-completeness of \eqref{eq:marked} at a given rational LP point, with hardness already at optimal fractional vertices. The examples always admit a zero-cost violation.
+
+\section{The construction}
+
+Let $H$ be a loopless simple digraph with distinct vertices $a,d,z,x$ and with $zx$ the only arc leaving $z$. Call these vertices and all others of $H$ the old vertices. The input question is whether $H$ has a simple directed $a$-to-$d$ path through $z$. This form follows from directed disjoint paths, as detailed below.
+
+Augment $H$ by the arc $ad$ and by $ya$ for every old $y\notin\{a,z\}$, ignoring duplicates. In particular $xa$ is present. Add fresh vertices $s,t,u,w,h$ and the arcs
+\[
+ su,\quad sh,\quad hu,\quad sz,\quad ua,\quad uw,\quad ut,\quad wt,\quad dt .
+\]
+Juxtaposition denotes an arc directed from left to right. Every capacity is one and $R=2$. Define
+\[
+ M=\{su,sh,zx\},\qquad D=\{ut,wt,dt\}.
+\]
+Use the point $p$ given by
+\[
+ \alpha_s=\alpha_z=0,\qquad \alpha_t=1,\qquad
+ \alpha_i=1/3\quad(i\ne s,z,t),\qquad
+ \beta_e=\tfrac13\ind_{e\in M},\quad \gamma_e=\tfrac23\ind_{e\in D}.
+\]
+
+\begin{lemma}\label{lem:point}
+The point $p$ satisfies \eqref{eq:lp}, has value one and has $\alpha_u=1/3$.
+\end{lemma}
+\begin{proof}
+The only arcs increasing the potential are those in $M$ and $D$, with increases $1/3$ and $2/3$, respectively. In particular the only departure from $z$ is $zx$. The sums of $\beta$ and $\gamma$ are one and two.
+\end{proof}
+
+\begin{lemma}\label{lem:minimum}
+Every feasible point has objective at least one.
+\end{lemma}
+\begin{proof}
+Sum the arc rows on the arc-disjoint paths
+\[
+ s,u,t\qquad s,h,u,w,t\qquad s,z,x,a,d,t .
+\]
+The left sides telescope to three. By nonnegativity the total on the right is at most $\sum_e\beta_e+2$.
+\end{proof}
+
+\begin{theorem}\label{thm:vertex}
+The point $p$ is an extreme point of the relaxation.
+\end{theorem}
+\begin{proof}
+Suppose $p$ is the midpoint of feasible points $p_1,p_2$. Every tight inequality at $p$ is tight at both points. Thus zeros stay zero, and the potentials at $s,z,t$ are fixed. Tight rows for $hu,uw,ua$ and all the return arcs $ya$ force every other potential at $p_i$ to equal a common $q_i$. Each arc entering $t$ requires $\gamma_e\ge1-q_i$, so $3(1-q_i)\le2$. Since $q_1$ and $q_2$ average to $1/3$, they both equal $1/3$. Tightness on $M$ and $D$ now fixes the remaining coordinates.
+\end{proof}
+
+\section{The path test}
+
+\begin{lemma}\label{lem:source}
+Any family satisfying \eqref{eq:marked} in the constructed instance starts at $u$ and has size three.
+\end{lemma}
+\begin{proof}
+All paths must use one of the three arcs entering $t$. Thus $k=3$. Old starts can exit only along $dt$. The vertices $w,h$ have outdegree one. At $s$, every path crosses from $\{s,z\}$ along an arc of $M$. Three arc-disjoint paths use all of $M$, giving cost one, equal to the right side of \eqref{eq:violation}.
+\end{proof}
+
+\begin{lemma}\label{lem:extract}
+A simple $u$-to-$t$ path meeting $M$ exists if and only if $H$ has a simple $a$-to-$d$ path through $z$.
+\end{lemma}
+\begin{proof}
+No arc enters $s$. A path meeting $M$ from $u$ must therefore use $zx$. It starts with $ua$, remains on old vertices until $d$ and ends with $dt$. Its old segment cannot use an arc returning to $a$ since that repeats $a$. It cannot use the added shortcut $ad$, since then $d$ would either terminate the segment before $z$ or occur twice. Thus the old segment gives the desired path. Conversely, prepend $ua$ and append $dt$ to a path in $H$ through $z$. Its departure from $z$ must be $zx$.
+\end{proof}
+
+\begin{lemma}\label{lem:assemble}
+There is always a zero-cost family of size three from $u$. A simple path in $H$ from $a$ to $d$ through $z$ gives a family satisfying \eqref{eq:marked} under either cardinality convention.
+\end{lemma}
+\begin{proof}
+Use $ut$, the path $u,w,t$, and the path $u,a,d,t$. These paths have cost zero and are of maximum cardinality by the sink indegree. Replace the third path's $a,d$ segment by the given path through $z$. Only $zx$ contributes, giving $1/3$ against a threshold of $2/3$.
+\end{proof}
+
+\begin{theorem}\label{thm:reduction}
+For either cardinality convention, some starting vertex has a family satisfying \eqref{eq:marked} if and only if $H$ has a simple directed $a$-to-$d$ path through $z$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:source} a qualifying family starts at $u$. Its positive cost forces some path to meet $M$, so Lemma~\ref{lem:extract} gives the desired path in $H$. The converse follows from Lemma~\ref{lem:assemble}.
+\end{proof}
+
+\subsection*{Complexity consequence}
+The directed two-pair vertex-disjoint paths problem is NP-complete by Fortune, Hopcroft and Wyllie \cite[Theorem 2]{fhw}, using the pattern of two disjoint arcs with specified node images. For pairs $(a,b)$ and $(x,d)$ with all four endpoints distinct, add a new $z$ with only $bz$ entering and $zx$ leaving. A simple path from $a$ to $d$ through $z$ is precisely a concatenation of the two vertex-disjoint paths with this connector, as in the useful-edge reduction of Biedl, Brejov\'a and Vina\v r \cite{bbv}. Loops and duplicate arcs may be discarded before this construction.
+
+The reduction is polynomial. Lemmas~\ref{lem:point} and~\ref{lem:minimum} and Theorem~\ref{thm:vertex} ensure an optimal fractional vertex. Theorem~\ref{thm:reduction} gives hardness. Membership in NP follows by checking the paths and their arc union, comparing rational numbers, and, if required, verifying maximum cardinality by unit maximum flow. Thus positive-term separation in the decision sense is NP-complete, even at fixed budget two with unit capacities and coordinates in $\{0,1/3,2/3,1\}$.
+
+\subsection*{Path conventions}
+Vertex simplicity matters for the construction. If $H$ has just $az,zx$ and an isolated $d$, then the augmented old segment $a,z,x,a,d$ is an arc-simple trail with a repeated vertex. It produces a positive term without solving the original path problem.
+
+For an arc-simple trail convention, split every old vertex $y$ into $y_{\rm in}$ and $y_{\rm out}$ with an arc from the former to the latter. Route every old arc from its tail's output to its head's input. In particular all returns go to $a_{\rm in}$. Use $ua_{\rm in},sz_{\rm in},d_{\rm out}t$ at the boundary. Give each copy the original potential, put zero on both arc variables of every split arc, and transfer the other entries to their corresponding arcs. The marked connector is $z_{\rm out}x_{\rm in}$. The same source paths give the lower bound, and the tight split rows identify both potentials in the midpoint argument. Every trail from $u$ entering an old vertex must traverse its split arc, so cannot visit that vertex again. Old starts still have only one exit to $t$. The same equivalence and hardness follow for arc-disjoint trails. We make no claim for unrestricted walks.
+
+\subsection*{Verification}
+The Lean library \texttt{MarkedPath} \cite{lean} proves the numbered results on the constructed graph for arbitrary finite cores. The disjoint-path hardness theorem, complexity deductions, ordinary separation algorithm and trail variant are manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{thesis}
+D. S. Altner, \emph{Advancements on problems involving maximum flows},
+Ph.D. thesis, Georgia Institute of Technology, 2008.
+\href{https://repository.gatech.edu/bitstreams/aec68666-e7ee-4602-ae78-1b81cb6780c6/download}{Full text}.
+
+\bibitem{aeu}
+D. S. Altner, \"O. Ergun and N. A. Uhan,
+\emph{The maximum flow network interdiction problem: valid inequalities, integrality gaps, and approximability},
+Oper. Res. Lett. \textbf{38} (2010), 33--38.
+\doi{10.1016/j.orl.2009.09.013}.
+
+\bibitem{bbv}
+T. C. Biedl, B. Brejov\'a and T. Vina\v r, \emph{Simplifying flow networks},
+Mathematical Foundations of Computer Science 2000, Lecture Notes in Comput. Sci.
+\textbf{1893}, Springer, 2000, 192--201. \doi{10.1007/3-540-44612-5_15}.
+\href{https://cs.uwaterloo.ca/research/tr/2000/07/art.pdf}{Technical report}.
+
+\bibitem{fhw}
+S. Fortune, J. Hopcroft and J. Wyllie,
+\emph{The directed subgraph homeomorphism problem},
+Theoret. Comput. Sci. \textbf{10} (1980), 111--121.
+\doi{10.1016/0304-3975(80)90009-2}.
+
+\bibitem{wood}
+R. K. Wood, \emph{Deterministic network interdiction},
+Math. Comput. Modelling \textbf{17} (1993), no.~2, 1--18.
+\doi{10.1016/0895-7177(93)90236-R}.
+
+\bibitem{lean}
+Formal Network Science, \emph{MarkedPath}, Lean~4 formalization of positive terms in path inequalities (2026).
+\par\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/wood1993.2-separate/lean}
+\end{thebibliography}
+\end{document}
