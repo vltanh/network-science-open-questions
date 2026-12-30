@@ -1,8 +1,161 @@
 module
 
-public import MayerRatios.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.Subadditive
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
-public section
+public import Mathlib.Tactic
+
+@[expose] public section
+
+namespace MayerRatios
+
+open Filter Topology
+open scoped BigOperators Classical
+
+noncomputable section
+
+/-- The coefficient of degree n in the product of a monomial with a binomial. -/
+def weight (t : ℝ) (k m n : ℕ) : ℝ :=
+  if k ≤ n then (m.choose (n - k) : ℝ) * t ^ (n - k) else 0
+
+/-- Component of the mixture at its positive radius.
+The pair indexes the size after deletion and the number of free sites. -/
+def term (t : ℝ) (a : ℕ × ℕ → ℝ) (n : ℕ) (i : ℕ × ℕ) : ℝ :=
+  a i * weight t i.1 i.2 n
+
+/-- Mass at a fixed degree from components with fewer than c n choices. -/
+def rare (t c : ℝ) (a : ℕ × ℕ → ℝ) (n : ℕ) : ℝ :=
+  ∑' i : ℕ × ℕ, if (i.2 : ℝ) < c * n then term t a n i else 0
+
+/-- The normalized derivative coefficient at the negative activity edge. -/
+def normalized (R : ℝ) (b : ℕ → ℝ) (n : ℕ) : ℝ :=
+  (-1) ^ n * ((n : ℝ) + 1) * R ^ n * b (n + 1)
+
+/-- The normalized loss per vertex. -/
+def rate (v : ℕ → ℝ) (n : ℕ) : ℝ := -Real.log (v n) / n
+
+/-- Balanced branch sizes in a rooted tree with n edges. -/
+def splitSizes (n : ℕ) : Finset ℕ := Finset.Icc ((n + 2) / 3) (2 * n / 3)
+
+/-- The per-edge allowance for descending to the next smaller scale. -/
+def allowance (n : ℕ) : ℝ :=
+  (6 * Real.log (n + 1 : ℝ) + 5) / n
+
+/-- Upper and lower estimates used on the horizontal and sloping mean offsets. -/
+def meanOffset (basal ψ : ℝ) : ℝ := (basal + ψ) / 2
+
+/-- Virial coefficient in the packing-fraction convention at close packing. -/
+def scaled (B : ℕ → ℝ) (j : ℕ) : ℝ :=
+  B (j + 1) * (Real.pi / (3 * Real.sqrt 2)) ^ j
+
+/-- Logarithmic virial correction at index j = i+1, in packing-fraction units. -/
+def correction (B : ℕ → ℝ) (i : ℕ) : ℝ :=
+  (scaled B (i + 1) - 3) / ((i : ℝ) + 1)
+
+/-- Term of the pressure integral at density fraction (36/37)³. -/
+def probe (B : ℕ → ℝ) (i : ℕ) : ℝ :=
+  scaled B (i + 1) * ((36 / 37 : ℝ) ^ 3) ^ (i + 1) / ((i : ℝ) + 1)
+
+/-- Cauchy product of ordinary coefficient sequences. -/
+def convolution (f g : ℕ → ℝ) (n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.range (n + 1), f i * g (n - i)
+
+/-- Coefficients after multiplying an ordinary series by the variable. -/
+def forward (f : ℕ → ℝ) (n : ℕ) : ℝ := if n = 0 then 0 else f (n - 1)
+
+/-- Partial sum through index n. -/
+def sectionSum (f : ℕ → ℝ) (x : ℝ) (n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.range (n + 1), f i * x ^ i
+
+open Finset MeasureTheory
+
+-- BEGIN SHARED GAS DEFINITIONS
+abbrev Space (d : ℕ) := Fin d → ℝ
+
+/-- Absolute Mayer function of a translation-invariant repulsive pair interaction. -/
+structure Repulsive {d : ℕ} (f : Space d → ℝ) : Prop where
+  meas : Measurable f
+  integrable : Integrable f volume
+  nonneg : ∀ x, 0 ≤ f x
+  le_one : ∀ x, f x ≤ 1
+  even : ∀ x, f (-x) = f x
+  pos : 0 < ∫ x, f x ∂volume
+
+def mass {d : ℕ} (f : Space d → ℝ) : ℝ := ∫ x, f x ∂volume
+
+/-- A labelled rooted tree. The root is none. Each edge leads from a label to its parent. -/
+structure Tree (ι : Type) where
+  parent : ι → Option ι
+  depth : ι → ℕ
+  step : ∀ i, depth i = (parent i).elim 0 depth + 1
+
+namespace Tree
+
+variable {ι : Type} {d : ℕ}
+
+def level (t : Tree ι) (v : Option ι) := v.elim 0 t.depth
+
+abbrev Draw (d : ℕ) := Space d × ℝ
+
+/-- Displacement and independent continuous priority on a nonroot vertex. -/
+def draw (f : Space d → ℝ) : Measure (Draw d) :=
+  (volume.withDensity (fun u => ENNReal.ofReal (f u / mass f))).prod
+    (volume.restrict (Set.Icc (0:ℝ) 1))
+
+def sample (ι : Type) [Fintype ι] (f : Space d → ℝ) : Measure (ι → Draw d) :=
+  Measure.pi fun _ => draw f
+
+def climb (t : Tree ι) (z : ι → Draw d) : ℕ → Option ι → Space d
+  | 0, _ => 0
+  | _+1, none => 0
+  | n+1, some i => climb t z n (t.parent i) + (z i).1
+
+/-- Absolute positions determined by the edge displacements. -/
+def point (t : Tree ι) (z : ι → Draw d) (i : Option ι) :=
+  t.climb z (t.level i) i
+
+def tag (z : ι → Draw d) (i : Option ι) := i.elim 0 (fun j => (z j).2)
+
+/-- Same-level pairs and pairs whose shallower vertex outranks the parent.
+A priority tie in one level has measure zero. -/
+def pair (t : Tree ι) (f : Space d → ℝ) (z : ι → Draw d) (i j : ι) : ℝ :=
+  if i ≠ j ∧ t.depth i = t.depth j ∧ (z i).2 = (z j).2 then 0
+  else if (t.depth i = t.depth j ∧ (z i).2 < (z j).2) ∨
+    (t.depth i = t.depth j + 1 ∧ tag z (t.parent i) < (z j).2) then
+      1 - f (t.point z (some i) - t.point z (some j))
+  else 1
+
+def weight [Fintype ι] (t : Tree ι) (f : Space d → ℝ) (z : ι → Draw d) : ℝ :=
+  ∏ i, ∏ j, t.pair f z i j
+
+def integralWeight [Fintype ι] (t : Tree ι) (f : Space d → ℝ) : ℝ :=
+  ∫ z, t.weight f z ∂sample ι f
+
+end Tree
+
+/-- The positive rooted Penrose integral divided by the factorial of the nonroot count. -/
+def rooted {d : ℕ} (f : Space d → ℝ) (n : ℕ) : ℝ :=
+  (∑' t : Tree (Fin n), t.integralWeight f) / n.factorial
+
+/-- Mayer coefficient of the pressure series, in the rooted tree representation. -/
+def mayer {d : ℕ} (f : Space d → ℝ) : ℕ → ℝ
+  | 0 => 0
+  | n + 1 => (-mass f)^n * rooted f n / (n+1 : ℝ)
+
+def growth {d : ℕ} (f : Space d → ℝ) : ℝ :=
+  Real.exp (sSup {s : ℝ | ∃ n : ℕ, 0 < n ∧ s = Real.log (rooted f n) / n})
+
+def radius {d : ℕ} (f : Space d → ℝ) : ℝ := (mass f * growth f)⁻¹
+
+-- END SHARED GAS DEFINITIONS
+
+end
+end MayerRatios
 
 open MayerRatios
 
@@ -10,6 +163,47 @@ namespace MayerRatiosChallenge
 
 open Filter Topology
 open scoped BigOperators Classical
+
+open Finset
+
+/-- The first nontrivial coefficient has an absolute gap from one. -/
+theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    rooted f 0 = 1 ∧ rooted f 1 = 1 ∧ 9/8 ≤ rooted f 2 := by sorry
+
+/-- Concatenation and a balanced cut for the rooted continuum integral. -/
+theorem treeBounds {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) :
+    (∀ i j, rooted f i * rooted f j ≤ rooted f (i+j)) ∧
+    (∀ n : ℕ, 2 ≤ n →
+      rooted f n ≤ ∑ i ∈ splitSizes n, ((n:ℝ)-i+1) * rooted f i * rooted f (n-i)) := by sorry
+
+/-- The downward curvature of log coefficients is uniformly bounded at scale 1/n. -/
+theorem curvature :
+    ∃ A : ℝ, 0 < A ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ, N ≤ n →
+      (rooted f (n+1))^2 ≤ Real.exp (A / (n+1:ℝ)) * rooted f n * rooted f (n+2) := by sorry
+
+/-- Finite enclosures of the exponential growth constant. -/
+theorem growthBounds {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    Real.sqrt (9/8) ≤ growth f ∧ growth f ≤ Real.exp 1 ∧
+    (∀ n : ℕ, 1 ≤ rooted f n ∧ rooted f n ≤ growth f ^ n) ∧
+    (∀ K : ℕ, 0 < K → ∃ j : ℕ, K < 3*j ∧ j ≤ K ∧
+      Real.log (growth f) ≤ Real.log (rooted f j) / j + allowance K) ∧
+    ∀ n : ℕ, 1 ≤ n → n * Real.log (growth f) - Real.log (rooted f n) ≤
+      (1 + Real.log n / Real.log (3/2)) * (6 * Real.log (n+1:ℝ) + 5) := by sorry
+
+/-- Uniform ratio theorem across all dimensions and all repulsive Mayer functions. -/
+theorem universalRatio :
+    ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ, N ≤ n →
+      |-(radius f) * (mayer f (n+2) / mayer f (n+1)) - 1| ≤
+        K * Real.log (n+2:ℝ) / Real.sqrt (n+1:ℝ) := by sorry
+
+/-- The activity radius and the limit of the consecutive coefficient ratio. -/
+theorem activityLaw {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    0 < radius f ∧
+    Tendsto (fun n => mayer f (n+2) / mayer f (n+1)) atTop (𝓝 (-(radius f)⁻¹)) ∧
+    (∀ z : ℂ, ‖z‖ < radius f → Summable (fun n => (mayer f n : ℂ) * z^n)) ∧
+    (∀ z : ℂ, radius f < ‖z‖ → ¬Summable (fun n => (mayer f n : ℂ) * z^n)) := by sorry
 
 theorem mixture_window {t c ε : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ} {n J : ℕ}
     (ht : 0 < t) (ht' : t ≤ 1) (he : 0 < ε) (he' : ε ≤ 1) (hc : 0 < c)
