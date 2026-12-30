@@ -1,0 +1,452 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\br}[1]{\mathbf{1}\{#1\}}
+\newcommand{\N}{\mathbb{N}}
+\hypersetup{
+ pdftitle={Power sums for exact table counts with fixed margins},
+ pdfauthor={Formal Network Science},
+ pdfsubject={Algorithms for evaluating Hall scalar products}}
+\title[Power sums for table counts]{Power sums for exact table counts\\ with fixed margins}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05A15. Secondary 05E05, 68W30, 62H17}
+\keywords{Contingency tables, symmetric functions, Hall scalar product, power sums}
+\date{}
+\begin{document}
+\begin{abstract}
+Diaconis and Gangolli asked how to evaluate the power sum expansion for fixed-margin table counts at totals well above one hundred. For few columns, summing out the column factors leads to a signed formula on degree layers. Each term omits a coordinate and needs only line sums. For bounded margins, a differential identity generates the matching power sum coefficients directly. With margins at most three, a quadratic number of integer operations and constant working registers suffice after reading the margins. Exact computations recover the published count for the hair and eye color table of total 592 and give a 9661-digit count for unequal margin profiles of total 3600.
+\end{abstract}
+\maketitle
+
+\section{What to store from a power sum expansion}
+
+Let $r,c$ be lists of nonnegative integers of lengths $m,q$ and equal sum $N$.
+Write $T(r,c)$ for the number of nonnegative integer matrices with these row
+and column sums. Positions are labelled, including those with equal sums.
+For a partition $\lambda$ let $a_k$ count its parts of size $k$ and put
+\[
+ p_\lambda=\prod_{k\ge1}p_k^{a_k},\qquad
+ z_\lambda=\prod_{k\ge1}k^{a_k}a_k!,\qquad
+ h_s=\sum_{\lambda\vdash s}\frac{p_\lambda}{z_\lambda}.
+\]
+The $p_k$ are power sums and the $h_s$ complete symmetric functions,
+with $h_0=1$. Diaconis and Gangolli \cite[\S4, Algorithm (4.1)]{DG}
+use the Hall scalar product
+\[
+ T(r,c)=\langle h_r,h_c\rangle,\qquad
+ h_r=\prod_i h_{r_i},\qquad
+ \langle p_\lambda,p_\mu\rangle=\br{\lambda=\mu}z_\lambda.
+\]
+They report difficulty beyond $N$ about $100$ and ask for practical
+improvements to this particular calculation. Explicit expansion can produce
+every partition of $N$ even for one factor $h_N$.
+
+The useful choice of coordinates depends on the margins. For few columns we
+contract the power sum pairing against all column factors at once. The result
+has a dynamic programming interpretation. A signed identity removes one axis
+from each array through which this program sums. For small entries of both
+margin lists we retain power sum coordinates throughout and generate just
+a bounded number of adjacent layers. This second calculation works even
+with many rows and columns and gives nonnegative contributions at each
+matched partition, as in Algorithm (4.1). A partial signed sweep in the first
+calculation need not give a lower bound.
+
+There is substantial prior work on both types of input.
+Goulden, Jackson and Reilly \cite[\S7, Table C]{GJR} derive differential
+equations and give counts for a common line sum of three.
+Gessel \cite[\S7]{G} gives the symmetric function pairing for prescribed
+margins and D-finiteness for each fixed common line sum. The algorithms
+below allow different profiles on the two sides. Miller and Harrison
+\cite[Theorems 3.1 and 3.3]{MH} give exact recursions exploiting equal
+remaining column sums, with polynomial time even under a bound on just the
+column sums. Their method and other exact counting algorithms supply useful
+benchmarks. The question here concerns a way to evaluate the power sum
+formula. There is no uniform efficiency claim for arbitrary margins.
+Panova's preprint \cite[Theorem 1.1]{P} gives a $\#\mathrm P$-completeness
+result even in unary.
+
+\section{Contraction against columns}
+
+Use indices $0,\ldots,q-1$ for columns. For an exponent vector $x$ write
+$|x|=\sum_j x_j$. Under the substitution
+$p_k\mapsto P_k(X)=\sum_j X_j^k$, one has
+\[
+ \langle p_\lambda,h_c\rangle
+   =[X^c]\prod_{k\ge1}P_k(X)^{a_k}.
+\]
+Indeed, if the power sum factor from column $j$ uses $a_{kj}$ parts of
+size $k$, an inner product term requires
+$\sum_j a_{kj}=a_k$ and $\sum_k k a_{kj}=c_j$. The factor $z_\lambda$
+cancels the powers of $k$ and leaves
+$\prod_k a_k!/\prod_{k,j}a_{kj}!$, exactly the number of assignments of
+distinguishable parts in the polynomial on the right. Thus we can substitute
+in each row expansion and multiply, discarding exponents beyond $c$.
+This contraction sums over the entire power sum expansion of $h_c$.
+
+Let $H_s(x)$ be the coefficient at $X^x$ in the substituted $h_s$.
+By the formula for $z_\lambda$, its generating series in $s$ before
+coefficient extraction is $\exp(\sum_{k\ge1}P_k(X)t^k/k)$.
+Differentiating in $t$ gives the following recurrence.
+
+\begin{lemma}\label{lem:newton}
+Suppose $H_s(x)$ are rational numbers with $H_0(x)=\br{|x|=0}$ and
+\[
+ (s+1)H_{s+1}(x)
+    =\sum_j\sum_{k=1}^{\min(x_j,s+1)}H_{s+1-k}(x-ke_j),
+\]
+where $e_j$ is the $j$th unit vector. Then $H_s(x)=\br{|x|=s}$.
+\end{lemma}
+\begin{proof}
+Induct on the degree, using all smaller degrees. A term on the right is
+one precisely when $|x|-k=s+1-k$. At $|x|=s+1$ there are $\sum_j x_j=s+1$
+such terms. At all other masses there are none.
+\end{proof}
+
+Consequently multiplying the factor for a row amounts to choosing its
+entries with the required sum. The product coefficient at $c$ counts
+the required matrices. A direct implementation would still visit many
+possible entries for each row and each possible partial total vector.
+
+\subsection*{A signed formula with a free coordinate}
+Take the coordinate order as given and compare vectors componentwise.
+For $x,y\in\N^q$ define
+\[
+ I_i(x,y)=\prod_{j<i}\br{x_j>y_j}\prod_{j>i}\br{x_j\le y_j}.
+\]
+Here and below $\N$ includes zero.
+
+\begin{lemma}\label{lem:pivot}
+If $q\ge1$ and $|x|\le |y|$, then
+\[
+ \br{x\le y}=\sum_{i=0}^{q-1}(-1)^i I_i(x,y).
+\]
+\end{lemma}
+\begin{proof}
+Put $B_i=(-1)^i\prod_{j<i}\br{x_j>y_j}\prod_{j\ge i}\br{x_j\le y_j}$.
+Then $B_i-B_{i+1}=(-1)^i I_i(x,y)$ by complementary comparisons at $i$.
+The initial term is $\br{x\le y}$. The final term $B_q$ vanishes since
+strict inequality at every coordinate would give $|x|>|y|$.
+\end{proof}
+
+\begin{lemma}\label{lem:inject}
+Deleting coordinate $i$ is injective on vectors of any one mass.
+\end{lemma}
+\begin{proof}
+The mass minus the sum of the retained coordinates determines $x_i$.
+\end{proof}
+
+For a finite set $A\subseteq\N^q$ and rational weights $f$, let $D_i(S,y)$
+be the sum of $f(x)$ over $x\in A$ with these tests for every $j\ne i$.
+For $j\notin S$ require $x_j=y_j$. For $j\in S$ require $x_j>y_j$ if
+$j<i$ and $x_j\le y_j$ if $j>i$. Write $J=\{0,\ldots,q-1\}$.
+
+\begin{lemma}\label{lem:sweep}
+Let $j\ne i$, $j\notin S$ and $x_j\le C$ on $A$. Then
+\[
+ D_i(S\cup\{j\},y)=
+  \sum_{\substack{0\le a\le C\\ a\in U}} D_i(S,y[j\gets a]),
+ \qquad U=\begin{cases}
+   (y_j,\infty)&j<i,\\
+   [0,y_j]&j>i .
+ \end{cases}
+\]
+Here $y[j\gets a]$ replaces coordinate $j$ by $a$.
+\end{lemma}
+\begin{proof}
+Interchange the finite sums. For each $x$ only $a=x_j$ can contribute,
+and its membership test in $U$ is precisely the required new comparison.
+\end{proof}
+
+\begin{theorem}\label{thm:transfer}
+For $q\ge1$ suppose $|x|+s=|y|$ for every $x\in A$. For $H$ satisfying
+the initial value and recurrence above, the row transfer is
+\[
+ \sum_{\substack{x\in A\\x\le y}} f(x)H_s(y-x)
+ =\sum_{i=0}^{q-1}(-1)^i D_i(J,y).
+\]
+\end{theorem}
+\begin{proof}
+For $x\le y$, Lemma~\ref{lem:newton} gives $H_s(y-x)=1$.
+Use Lemma~\ref{lem:pivot} for the remaining test $x\le y$ and collect the
+terms of each index $i$.
+\end{proof}
+
+\subsection*{Storage and cost}
+Remove zero margins. Unequal totals give zero, common total zero gives
+one, and for equal totals with $m=1$ or $q=1$ the answer is one. Take
+$m,q\ge2$. At degree $t$ use the layer $A_t=\{x\le c:|x|=t\}$, with
+weights the coefficients after processing rows of total $t$. For pivot $i$
+use the box of all retained coordinates $0\le x_j\le c_j$ for $j\ne i$,
+of size $P_i=\prod_{j\ne i}(1+c_j)$. Choose a reference pivot $i_*$ at a
+largest $c_j$ so $P_*:=P_{i_*}$ is minimal.
+
+Start by setting the valid entries of the reference array to one at the
+degree of the first row, leaving all other entries zero. For each interior
+row of sum $s$ initialize a zero output at degree $t+s$. In turn for each
+pivot $i$, scan its box. Recover $x_i=t-\sum_{j\ne i}x_j$ and copy from
+the reference array if $0\le x_i\le c_i$, writing zero otherwise.
+By Lemma~\ref{lem:inject} this initializes $D_i(\varnothing,\cdot)$.
+Use Lemma~\ref{lem:sweep} in all nonpivot directions, a strict suffix
+sum on each line before $i$ and an inclusive prefix sum after $i$.
+Intermediate arrays use the entire box, since intermediate coordinates
+can come from different degrees. Scan the box again, this time recovering
+$y_i$ at degree $t+s$, and add the signed result at valid positions of
+the output. Theorem~\ref{thm:transfer} gives exactly the next layer.
+After processing all but the last row, sum the valid weights. Every
+remaining vector $c-x$ uniquely fills the last row.
+
+With mixed radix indexing, each conversion to or from the reference
+array takes $O(q)$ operations per box position, including computing the
+missing coordinate. Each line pass takes linear time in its length.
+Including the first and last scans gives
+\[
+ O\left(q\left(P_*+(m-2)\sum_i P_i\right)\right)
+\]
+operations after $O(m+q)$ preprocessing. The working space beyond the
+input is $O(q+\max_i P_i)$ integer registers for this orientation,
+since only one pivot box needs to be active. The implementation compares
+the displayed expressions in both orientations. The comparison uses a
+product of all side lengths and its exact quotients and takes linear
+arithmetic work, even if the full product would exceed an array index.
+An individual layer has total weight at most $q^N$, by assigning labelled
+units to columns. Every unsigned partial line sum is a subcollection of
+that weight. Even signed partial outputs have absolute value at most
+$q^{N+1}$. Thus integers of $O(N\log(N+1))$ bits suffice, including
+indices since $\prod_j(1+c_j)\le 2^N$.
+
+\section{Streaming the matching power sum coefficients}
+
+Suppose all margins are at most three. Write $a,d$ for the numbers of
+twos and threes in $r$, and $a',d'$ for the corresponding counts in $c$.
+It is enough to store these and $N$. Since
+$2h_2=p_1^2+p_2$ and $6h_3=p_1^3+3p_1p_2+2p_3$, writing
+$u=p_2/p_1^2$ and $v=p_3/p_1^3$ gives
+\[
+ 2^a6^d h_r=p_1^N(1+u)^a(1+3u+2v)^d.
+\]
+This notation merely records the degree left for ones. Set
+$Q(a,h)=(1+u)^a(1+3u)^h$ and $Q_b(a,h)=[u^b]Q(a,h)$.
+
+\begin{lemma}\label{lem:profile}
+The coefficient of $u^b v^j$ in $(1+u)^a(1+3u+2v)^d$ is
+\[
+ 2^j\binom{d}{j}Q_b(a,d-j)
+\]
+for $0\le j\le d$, and zero for $j>d$.
+\end{lemma}
+\begin{proof}
+Choose the $j$ factors giving $2v$ and take degree $b$ in the remaining
+univariate product.
+\end{proof}
+
+\begin{lemma}\label{lem:differential}
+For $Q=Q(a,h)$,
+\[
+ (1+4u+3u^2)Q'=(a+3h+3(a+h)u)Q.
+\]
+\end{lemma}
+\begin{proof}
+Differentiate the factors and multiply by $(1+u)(1+3u)$, giving respectively
+$a(1+3u)Q$ and $3h(1+u)Q$. Each zero exponent gives a zero contribution.
+\end{proof}
+
+\begin{theorem}\label{thm:coefficients}
+With $Q_b=Q_b(a,h)$ one has $Q_0=1$, $Q_1=a+3h$ and for $b\ge0$
+\[
+ (b+2)Q_{b+2}=(a+3h-4(b+1))Q_{b+1}+3(a+h-b)Q_b.
+\]
+\end{theorem}
+\begin{proof}
+The constant term of the product gives $Q_0$. Take the constant term
+and the coefficient of $u^{b+1}$ in Lemma~\ref{lem:differential}.
+\end{proof}
+
+For each $j\le\min(d,d')$ put
+\[
+ n_j=N-3j,\qquad B_j=\min(a+d-j,a'+d'-j),\qquad
+ f_{j,b}=Q_b(a,d-j)Q_b(a',d'-j).
+\]
+By Lemma~\ref{lem:profile}, the required dot product is
+\begin{align*}
+ 2^{a+a'}6^{d+d'}T(r,c)
+   &=\sum_{j=0}^{\min(d,d')} 12^j j!\binom{d}{j}\binom{d'}{j}
+      \sum_{b=0}^{B_j}(n_j-2b)!\,2^b b!\, f_{j,b}.
+\end{align*}
+Indeed, $j$ threes and $b$ twos leave $n_j-2b$ ones. Their power sum
+norm gives the factorials and the factors $3^j2^b$. Each of the two profiles
+contributes a further $2^j$, explaining $12^j$. Here $2B_j\le n_j$ since
+$N\ge2a+3d$ and $j\le d$. Theorem~\ref{thm:coefficients} supplies both
+sequences as $b$ increases, by exact division. In the inner sum even
+the decreasing factorials can be eliminated from the loop.
+
+\begin{theorem}\label{thm:stream}
+For arbitrary integers $f_t$ and $n\in\N$, initialize $Y_0=f_0$ and set
+\[
+ Y_{b+1}=(n-2b)(n-2b-1)Y_b+2^{b+1}(b+1)!\, f_{b+1}
+ \qquad (2b+2\le n).
+\]
+Then for $2b\le n$,
+\[
+ (n-2b)!\,Y_b=\sum_{t=0}^b(n-2t)!\,2^t t!\, f_t .
+\]
+\end{theorem}
+\begin{proof}
+At zero both sides are $n! f_0$. Multiply the update by $(n-2b-2)!$.
+Its first term gives $(n-2b)!Y_b$, hence the preceding partial sum by
+induction. The second term supplies the next summand.
+\end{proof}
+
+Apply Theorem~\ref{thm:stream} with $n=n_j$ and $f_t=f_{j,t}$. The
+pair weight $2^b b!$ grows by the factor $2(b+1)$. The final factorial for
+each $j$ and the binomials take at most $O(N)$ additional operations
+per $j$ by consecutive products and exact divisions. Thus the calculation
+takes $O((N+1)^2)$ integer operations after reading the profiles.
+It needs a constant number of integer registers when scalar products and
+factorials are evaluated iteratively. A coefficient is bounded by
+$2^a6^d$ from evaluation at $u=v=1$. Factorials are at most $N!$, and
+the polynomial number of terms and the intermediate numerators in the
+recurrences still use $O(N\log(N+1))$ bits for $N\ge1$. Constant register
+space allows these registers to grow. Implementations of integer arithmetic
+and library routines such as factorial can use their own scratch space.
+
+\section{Any fixed bound on the margins}
+
+There is a related procedure when every margin is at most a fixed $D\ge4$.
+Use $u_1=1$ and $u_k=p_k/p_1^k$ for $2\le k\le D$. Define
+$F_s=s!h_s/p_1^s$. Differentiation of the power sum generating series gives
+\[
+ F_0=1,\qquad
+ F_s=\sum_{k=1}^s\frac{(s-1)!}{(s-k)!}u_k F_{s-k}.
+\]
+In particular $F_s$ has constant term one. Let $\mu_s,\nu_s$ be the margin
+multiplicities on the two sides and $S=\{s\ge2:\mu_s+\nu_s>0\}$. Put
+\[
+ A_\mu=\prod_{s\in S}F_s^{\mu_s},\quad R=\prod_{s\in S} F_s,\quad
+ B_\mu=\sum_{s\in S}\mu_s(\theta F_s)
+           \prod_{t\in S\setminus\{s\}}F_t,\qquad
+ \theta=\sum_{k=2}^D u_k\frac{\partial}{\partial u_k}.
+\]
+Thus $R\theta A_\mu=B_\mu A_\mu$ by the product rule. For a multi-index
+$\alpha=(\alpha_2,\ldots,\alpha_D)$ let $A_{\mu,\alpha}$ denote its coefficient
+and use the same convention for the other polynomials. Start at
+$A_{\mu,0}=1$. For $t=|\alpha|>0$ compare coefficients, using $R_0=1$
+and $B_{\mu,0}=0$, to obtain
+\[
+ t A_{\mu,\alpha}=
+ \sum_{0\ne\beta\le\alpha}
+ \big(B_{\mu,\beta}-(t-|\beta|)R_\beta\big) A_{\mu,\alpha-\beta}.
+\]
+Only shifts supported by $R$ occur, since all its factors have nonnegative
+coefficients and differentiation by $\theta$ creates no new monomials.
+Compute the sequence for $\nu$ on the same layers. With
+$w(\alpha)=\sum_{k=2}^D k\alpha_k$, orthogonality gives
+\[
+ T(r,c)=\frac{\displaystyle
+   \sum_{w(\alpha)\le N} A_{\mu,\alpha}A_{\nu,\alpha}
+       (N-w(\alpha))!\prod_{k=2}^D k^{\alpha_k}\alpha_k!}
+   {\displaystyle\prod_{s\in S}(s!)^{\mu_s+\nu_s}} .
+\]
+Every predecessor of an included index has weight at most $N$.
+No layer beyond $\lfloor N/2\rfloor$ is needed. Each layer has
+$O_D((N+1)^{D-2})$ indices by fixing the coordinates above two and
+recovering $\alpha_2$ from $t$. Dense boxes with these $D-2$ coordinates
+as indices suffice, with zeros at invalid positions. The program instead
+uses dictionaries and enumerates the valid indices by descending $k$,
+reserving two units of mass per unassigned part.
+
+The degree of $R$ bounds how far back a recurrence can read. Precompute
+the factors $k^i i!$ for $ki\le N$, including $k=1$, by consecutive
+multiplications. This takes linear space at fixed $D$. Thus using dense
+indexing gives $O_D((N+1)^{D-1})$ arithmetic and index operations after
+input, with $O_D((N+1)^{D-2})$ integer registers. The constants include
+the support size of $R$, which can become large. Coefficients of $A_\mu$
+are bounded by $\prod_s(s!)^{\mu_s}$ by evaluation at all ones.
+The shift multipliers grow at most linearly in $N$ for fixed $D$, so
+$O_D(N\log(N+1))$ bits per register suffice for positive $N$.
+
+\section{Exact checks and practical limits}
+
+The code in \texttt{checks/} accepts one record per line, with dimensions
+followed by the row list and column list. The verification program compares
+literal rational power sum expansion and direct enumeration with the
+signed sweeps in both automatic and supplied orientations and with the
+applicable profile calculation for every pair of partitions of each total
+through eight. It also checks unequal totals, zero margins, mixed profiles,
+and the line sum three count at order 15 from \cite[Table C]{GJR}.
+
+The following inputs specify the benchmarks. A repeated tuple means
+concatenation.
+\begin{itemize}
+\item A uses $(10,62,13,11,39)$ and $(65,25,45)$. H uses
+$(220,215,93,64)$ and $(108,286,71,127)$. These are Tables 2 and 1,
+respectively, of \cite{DG}. Their counts agree with both \cite{DG}
+and \cite{MH}. For $10\mathrm A$ multiply every margin of A by ten.
+\item C uses $(2419,1535,907,617,2897,1625)$ and $(3101,6899)$.
+Inclusion and exclusion on first-column entries gives the independent
+check $[z^{3101}]\prod_i (1-z^{r_i+1})/(1-z)^6$, with the denominator
+applied once to the whole product.
+\item M repeats $(1,2,3)$ 600 times against 1200 threes.
+F repeats $(2,3,3,4)$ 24 times against 72 fours.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lrlrr}
+\hline
+Case & $N$ & Count or length & Seconds & Peak KiB\\
+\hline
+A & 135 & 239382173 & 0.002 & 17844\\
+H & 592 & 1225914276768514 & 1.558 & 267628\\
+$10\mathrm A$ & 1350 & 11292997730099231 & 0.084 & 27704\\
+C & 10000 & 1138784537665736 & 0.003 & 17568\\
+M & 3600 & 9661 digits & 3.948 & 17700\\
+F & 288 & 410 digits & 1.395 & 18156\\
+\hline
+\end{tabular}
+\end{center}
+
+These are elapsed times from individual fresh processes on Linux with an
+AMD Ryzen 9 9955HX3D. The first group through C uses C++17, GCC 16.2.1
+with \texttt{-O3} and GMP 6.3.0. M and F use the univariate and general
+profile algorithms respectively in Python 3.14.10. Times include startup
+and decimal output. Peak child resident set sizes can reflect the launching
+interpreter. Digests of the long decimal answers are regression checks.
+The largest practical restriction for the signed method is array storage.
+For example, with ten columns all of sum 100, every pivot box already has
+$101^9$ positions. For the profile methods, large margin bounds lead to
+high-dimensional layers and very large totals make even a single integer
+multiplication expensive. The experiments address feasibility on specified
+families. They do not rank implementations across hardware or suggest an
+input-independent threshold on $N$.
+
+\begin{thebibliography}{9}
+\bibitem{DG} P. Diaconis and A. Gangolli, \emph{Rectangular arrays with
+fixed margins}, Discrete Probability and Algorithms, IMA Vol. Math. Appl.,
+vol. 72, Springer, New York, 1995, pp. 15--41.
+\doi{10.1007/978-1-4612-0801-3_3}.
+\bibitem{G} I. M. Gessel, \emph{Symmetric functions and $P$-recursiveness},
+J. Combin. Theory Ser. A \textbf{53} (1990), 257--285.
+\doi{10.1016/0097-3165(90)90060-A}.
+\bibitem{GJR} I. P. Goulden, D. M. Jackson and J. W. Reilly,
+\emph{The Hammond series of a symmetric function and its application to
+$P$-recursiveness}, SIAM J. Algebraic Discrete Methods \textbf{4}
+(1983), 179--193. \doi{10.1137/0604019}.
+\bibitem{MH} J. W. Miller and M. T. Harrison, \emph{Exact sampling and
+counting for fixed-margin matrices}, Ann. Statist. \textbf{41} (2013),
+1569--1592. \doi{10.1214/13-AOS1131}.
+\bibitem{P} G. Panova, \emph{Counting contingency tables, Kostka numbers,
+and Littlewood--Richardson coefficients with unary inputs is
+$\#\mathrm P$-complete}, preprint, 2026.
+\url{https://hexagonmath.org/pdf/2611.01117v1}.
+\end{thebibliography}
+\end{document}
