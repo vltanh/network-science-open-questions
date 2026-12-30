@@ -3,7 +3,7 @@ module
 public import SparseColours.Paths
 public import SparseColours.DifferenceDefs
 public import SparseColours.SlopeDefs
-public import SparseColours.VectorDefs
+public import SparseColours.VectorSharpDefs
 
 public section
 
@@ -479,6 +479,8 @@ theorem sharp_differences : SharpDifferences := by sorry
 
 theorem budget_slope : BudgetSlope := by sorry
 
-theorem joint_shift : JointShift := by sorry
+theorem joint_shift : SharpJointShift := by sorry
+
+theorem shift_obstruction : ShiftObstruction := by sorry
 
 end SparseColoursChallenge
