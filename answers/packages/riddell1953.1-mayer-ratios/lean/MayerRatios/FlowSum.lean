@@ -87,13 +87,13 @@ lemma derivative (hH : 0 ≤ H) (hA : 0 ≤ A)
   exact hd.differentiableAt.hasDerivAt
 
 
-include hu₂
-
-lemma lower_deriv (hH : 0 ≤ H) (hA : 0 ≤ A) (h₀ : HasSum (p 0) A) (he : 0 ≤ ε)
+lemma lower_total (hH : 0 ≤ H) (hA : 0 ≤ A) (h₀ : HasSum (p 0) A) {v : ℕ → ℝ}
+    (hv : Summable v) (hE : ∀ t ∈ Set.Ioo (0:ℝ) 1, ∀ i,
+      H * join (p t) i - (deriv (fun s => p s i) t + H*A * weighted (p t) i) ≤ v i)
     {t : ℝ} (ht : t ∈ Set.Ioo (0:ℝ) 1) :
     let K := H * ∑' i, weighted u i
-    let M := ∑' i : ℕ, i * weighted u i
-    ∃ b, HasDerivAt (fun s => A - ∑' i, p s i) b t ∧ b ≤ K * (A - ∑' i, p t i) + ε*M := by
+    let M := ∑' i, v i
+    ∃ b, HasDerivAt (fun s => A - ∑' i, p s i) b t ∧ b ≤ K * (A - ∑' i, p t i) + M := by
   intro K M
   obtain ⟨hder,hs⟩ := derivative hp hu hu₀ hu₁ hH hA ht
   refine ⟨_,hder.const_sub _,?_⟩
@@ -102,48 +102,67 @@ lemma lower_deriv (hH : 0 ≤ H) (hA : 0 ≤ A) (h₀ : HasSum (p 0) A) (he : 0 
     Summable.of_nonneg_of_le (fun i => (wbound hp hu ht' i).1)
       (fun i => (wbound hp hu ht' i).2) hu₁
   have hs' := join_sum (on_sum hp hu hu₀ ht').hasSum hwt.hasSum
-  have hE : ∀ i : ℕ,
-      H * join (p t) i - (deriv (fun s => p s i) t + H*A * weighted (p t) i) ≤
-        ε * (i * weighted u i) := by
-    intro i
-    obtain ⟨_,h,_,_,hb⟩ := hp.rate t ht i
-    rw [h.deriv,←mul_assoc]
-    exact hb.trans (mul_le_mul_of_nonneg_left (wbound hp hu ht' i).2 (by positivity))
-  have hmain := hasSum_le hE ((hs'.mul_left H).sub (hs.hasSum.add (hwt.hasSum.mul_left (H*A))))
-    (hu₂.hasSum.mul_left ε)
+  have hmain := hasSum_le (hE t ht) ((hs'.mul_left H).sub (hs.hasSum.add (hwt.hasSum.mul_left (H*A))))
+    hv.hasSum
   have haux := mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left (hasSum_le (fun i => (wbound hp hu ht' i).2)
       hwt.hasSum hu₁.hasSum) hH) (sub_nonneg.mpr (below hp hu hu₀ hH h₀ ht'))
   unfold K M
   linarith only [hmain,haux]
 
-lemma error_bound (hH : 0 ≤ H) (hA : 0 ≤ A) (h₀ : HasSum (p 0) A) (he : 0 ≤ ε) :
+lemma uniform_error (hH : 0 ≤ H) (hA : 0 ≤ A) (h₀ : HasSum (p 0) A) {v : ℕ → ℝ}
+    (hv : Summable v) (hE : ∀ t ∈ Set.Ioo (0:ℝ) 1, ∀ i,
+      H * join (p t) i - (deriv (fun s => p s i) t + H*A * weighted (p t) i) ≤ v i) :
     let K := H * ∑' i, weighted u i
-    let M := ∑' i : ℕ, i * weighted u i
-    0 ≤ A - ∑' i, p 1 i ∧ A - ∑' i, p 1 i ≤ ε * (M * Real.exp (K+1)) := by
+    let M := ∑' i, v i
+    0 ≤ A - ∑' i, p 1 i ∧ A - ∑' i, p 1 i ≤ M * Real.exp (K+1) := by
   intro K M
   let B := fun t => A - ∑' i, p t i
-  let F := fun t => B t + ε*M
+  let F := fun t => B t + M
   have hK : 0 ≤ K := mul_nonneg hH (tsum_nonneg (fun i =>
     mul_nonneg (by positivity) (cap_nonneg hp hu i)))
-  have hM : 0 ≤ M := tsum_nonneg fun i =>
-    mul_nonneg (by positivity) (mul_nonneg (by positivity) (cap_nonneg hp hu i))
+  have hM : 0 ≤ M := by
+    apply tsum_nonneg
+    intro i
+    have ht : (1/2:ℝ) ∈ Set.Ioo (0:ℝ) 1 := by norm_num
+    obtain ⟨_,hb,_,h,_⟩ := hp.rate _ ht i
+    refine le_trans ?_ (hE _ ht i)
+    rw [hb.deriv]
+    exact sub_nonneg.mpr h
   have hB (t) (ht : t ∈ Set.Icc (0:ℝ) 1) : 0 ≤ B t :=
     sub_nonneg.mpr (below hp hu hu₀ hH h₀ ht)
   have hdiff : ∀ t ∈ Set.Ioo (0:ℝ) 1,
       ∃ b, HasDerivAt F b t ∧ b ≤ (K+1) * F t := by
     intro t ht
-    obtain ⟨b,hb,h⟩ := lower_deriv hp hu hu₀ hu₁ hu₂ hH hA h₀ he ht
+    obtain ⟨b,hb,h⟩ := lower_total hp hu hu₀ hu₁ hH hA h₀ hv hE ht
     refine ⟨b,hb.add_const _,h.trans ?_⟩
-    change K * B t + ε*M ≤ (K+1)*(B t + ε*M)
-    linarith only [hB t (Set.Ioo_subset_Icc_self ht),mul_nonneg hK (mul_nonneg he hM)]
+    change K * B t + M ≤ (K+1)*(B t + M)
+    linarith only [hB t (Set.Ioo_subset_Icc_self ht),mul_nonneg hK hM]
   have hc : ContinuousOn F (Set.Icc 0 1) :=
     (continuousOn_const.sub (sum_cont hp hu hu₀)).add continuousOn_const
   have h := integrating_factor hc (S := fun _ => K+1) continuousOn_const hdiff 1 (by simp)
-  have hzero : F 0 = ε * M := by simp [F,B,h₀.tsum_eq]
+  have hzero : F 0 = M := by simp [F,B,h₀.tsum_eq]
   rw [intervalIntegral.integral_const,sub_zero,one_smul,Real.exp_neg,← div_eq_mul_inv,
-    div_le_iff₀ (Real.exp_pos _),hzero,mul_assoc] at h
-  exact ⟨hB 1 (by simp), (le_add_of_nonneg_right (mul_nonneg he hM)).trans h⟩
+    div_le_iff₀ (Real.exp_pos _),hzero] at h
+  exact ⟨hB 1 (by simp), (le_add_of_nonneg_right hM).trans h⟩
+
+include hu₂
+
+lemma error_bound (hH : 0 ≤ H) (hA : 0 ≤ A) (h₀ : HasSum (p 0) A) (he : 0 ≤ ε) :
+    let K := H * ∑' i, weighted u i
+    let M := ∑' i : ℕ, i * weighted u i
+    0 ≤ A - ∑' i, p 1 i ∧ A - ∑' i, p 1 i ≤ ε * (M * Real.exp (K+1)) := by
+  have hE (t : ℝ) (ht : t ∈ Set.Ioo (0:ℝ) 1) (i : ℕ) :
+      H * join (p t) i - (deriv (fun s => p s i) t + H*A * weighted (p t) i) ≤
+        ε * (i * weighted u i) := by
+    obtain ⟨_,h,_,_,hb⟩ := hp.rate t ht i
+    rw [h.deriv,←mul_assoc]
+    exact hb.trans (mul_le_mul_of_nonneg_left (wbound hp hu (Set.Ioo_subset_Icc_self ht) i).2
+      (by positivity))
+  have h := uniform_error hp hu hu₀ hu₁ hH hA h₀ (hu₂.mul_left ε) hE
+  dsimp only at h
+  rw [tsum_mul_left,mul_assoc] at h
+  exact h
 
 end Path
 

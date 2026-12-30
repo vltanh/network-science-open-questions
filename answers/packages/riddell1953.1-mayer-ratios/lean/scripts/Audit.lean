@@ -56,12 +56,23 @@ import all MayerRatios.Confined
 import all MayerRatios.Connected
 import all MayerRatios.Curvature
 import all MayerRatios.Cycle
+import all MayerRatios.CycleLower
+import all MayerRatios.CycleMixed
+import all MayerRatios.CycleUpper
+import all MayerRatios.CycleUpperBound
+import all MayerRatios.CycleUpperStep
 import all MayerRatios.Decay
 import all MayerRatios.DecayMass
 import all MayerRatios.DecayWindow
 import all MayerRatios.Defs
 import all MayerRatios.Dimension
 import all MayerRatios.Edge
+import all MayerRatios.EnergyCriterion
+import all MayerRatios.EnergyFall
+import all MayerRatios.EnergyGap
+import all MayerRatios.EnergyRadius
+import all MayerRatios.EnergyRate
+import all MayerRatios.EnergyStep
 import all MayerRatios.Equal
 import all MayerRatios.EqualKernel
 import all MayerRatios.EqualityTriangle
@@ -262,6 +273,11 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.edgeRange,
     `MayerRatiosChallenge.holderRadius,
     `MayerRatiosChallenge.sharpHolder,
+    `MayerRatiosChallenge.energyPos,
+    `MayerRatiosChallenge.mixedTriangle,
+    `MayerRatiosChallenge.energyGap,
+    `MayerRatiosChallenge.unattained,
+    `MayerRatiosChallenge.energyCriterion,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
