@@ -40,13 +40,15 @@ lemma arc_shift {L : ℝ} (hL : 2 < L) {w : ℂ} (hw : w ∈ arc) : (L:ℂ)+w �
   simp only [add_re,ofReal_re,zero_re] at he
   linarith [arc_bound hw]
 
-lemma analytic_tilt {L : ℝ} (hL : 2 < L) : AnalyticOnNhd ℂ (tilt L) arc := by
-  intro w hw
+lemma analytic_tilt_of_ne {L : ℝ} {w : ℂ} (hn : (L:ℂ)+w ≠ 0) : AnalyticAt ℂ (tilt L) w := by
   have ha : AnalyticAt ℂ (fun x : ℂ => (L:ℂ) + x) w := analyticAt_const.fun_add analyticAt_id
   unfold tilt
-  exact (analyticAt_const.fun_div ha (arc_shift hL hw)).fun_mul
+  exact (analyticAt_const.fun_div ha hn).fun_mul
     ((ha.fun_neg.cexp'.fun_add (analyticAt_const.fun_mul ha).cexp').fun_sub
       (analyticAt_const.fun_mul ha).cexp')
+
+lemma analytic_tilt {L : ℝ} (hL : 2 < L) : AnalyticOnNhd ℂ (tilt L) arc :=
+  fun _ hw => analytic_tilt_of_ne (arc_shift hL hw)
 
 lemma pos_scale {L : ℝ} (hL : 2 < L) : 0 < L*Real.exp (2*L)/3 :=
   div_pos (mul_pos (by linarith) (Real.exp_pos _)) (by norm_num)

@@ -198,6 +198,15 @@ import all MayerRatios.FlowLimit
 import all MayerRatios.FlowPath
 import all MayerRatios.FlowPoint
 import all MayerRatios.FlowSum
+import all MayerRatios.FocalAccess
+import all MayerRatios.FocalBranch
+import all MayerRatios.FocalDefs
+import all MayerRatios.FocalLocal
+import all MayerRatios.FocalPersist
+import all MayerRatios.FocalRoot
+import all MayerRatios.FocalRoute
+import all MayerRatios.FocalScale
+import all MayerRatios.FocalTop
 import all MayerRatios.Front
 import all MayerRatios.FrontAttach
 import all MayerRatios.FrontAttachAverage
@@ -689,6 +698,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.shiftedFailure,
     `MayerRatiosChallenge.smoothShifted,
     `MayerRatiosChallenge.softObstruction,
+    `MayerRatiosChallenge.squareBranch,
     `MayerRatiosChallenge.smoothTails,
     `MayerRatiosChallenge.monotoneMoments,
     `MayerRatiosChallenge.monotoneHankel,

@@ -59,18 +59,23 @@ lemma exact_tilt (L : ℝ) (w : ℂ) :
   have h₃ : -(opening L:ℂ)*point L w = -(opening L:ℂ)/3*(L+w) := by unfold point; ring
   rw [factor,h₁,h₂,h₃,tilt]
 
-lemma exact_activity (hL : 2 < L) (hw : w ∈ arc)
+lemma activity_of_ne (hL : 2 < L) (hx : (L:ℂ)+w ≠ 0)
     (hn : tilt L w ≠ 0) :
     factor (opening L) (point L w) ≠ 0 ∧
     change (opening L) (point L w) = inverseActivity L w := by
   rw [exact_tilt] at hn
   have h := right_ne_zero_of_mul hn
   have hl : (L:ℂ) ≠ 0 := ofReal_ne_zero.mpr (by linarith)
-  have hx := arc_shift hL hw
   refine ⟨h,?_⟩
   rw [change,inverseActivity,exact_tilt]
   change ((L:ℂ)+w)/3 / _ = _
   field_simp
+
+lemma exact_activity (hL : 2 < L) (hw : w ∈ arc)
+    (hn : tilt L w ≠ 0) :
+    factor (opening L) (point L w) ≠ 0 ∧
+    change (opening L) (point L w) = inverseActivity L w :=
+  activity_of_ne hL (arc_shift hL hw) hn
 
 lemma endpoints (hL : 2 < L)
     (hs : ∀ w ∈ arc, (tilt L w).im < 0 ∨ 0 < (tilt L w).re)

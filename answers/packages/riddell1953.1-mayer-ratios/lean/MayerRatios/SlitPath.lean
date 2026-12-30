@@ -17,21 +17,21 @@ private lemma leading_re (x y : ℝ) :
   rw [show -(2*x) = -x + -x by ring,Real.exp_add]
   ring
 
-private lemma leading_im (x y : ℝ) :
+lemma leading_im (x y : ℝ) :
     (leading (vertical x y)).im =
       -(Real.exp (-x) * Real.sin y) * (1 + 2 * Real.exp (-x) * Real.cos y) := by
   simp [leading,vertical,Complex.exp_im]
   rw [show -(2*x) = -x + -x by ring,Real.exp_add,Real.sin_two_mul]
   ring
 
-private lemma top_zero (x : ℝ) : (leading (horizontal x)).im = 0 := by
+lemma top_zero (x : ℝ) : (leading (horizontal x)).im = 0 := by
   simp [horizontal,leading_im]
 
-private lemma top_correction (x : ℝ) : (correction (horizontal x)).im < 0 := by
+lemma top_correction (x : ℝ) : (correction (horizontal x)).im < 0 := by
   simp [horizontal,vertical,correction,Complex.exp_re,Complex.exp_im]
   positivity
 
-private lemma right_factor (y : ℝ) : 0 < 1 + 2 * Real.exp (-2) * Real.cos y := by
+lemma right_factor (y : ℝ) : 0 < 1 + 2 * Real.exp (-2) * Real.cos y := by
   have h : Real.exp (-2) < 1/2 := by
     rw [Real.exp_neg,← one_div]
     exact one_div_lt_one_div_of_lt (by norm_num)
@@ -39,7 +39,7 @@ private lemma right_factor (y : ℝ) : 0 < 1 + 2 * Real.exp (-2) * Real.cos y :=
   linarith only [mul_le_mul_of_nonneg_left (Real.neg_one_le_cos y)
     (Real.exp_pos (-2)).le,h]
 
-private lemma right_nonpos {y : ℝ} (hy : y ∈ Set.Icc 0 Real.pi) :
+lemma right_nonpos {y : ℝ} (hy : y ∈ Set.Icc 0 Real.pi) :
     (leading (vertical 2 y)).im ≤ 0 := by
   rw [leading_im]
   exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (mul_nonneg (Real.exp_pos _).le
@@ -65,7 +65,7 @@ private lemma left_im : 0 < (leading (vertical (-2) (5*Real.pi/6))).im := by
   apply mul_pos_of_neg_of_neg (neg_neg_of_pos (mul_pos (Real.exp_pos _) hs))
   linarith only [mul_le_mul_of_nonneg_left h (Real.exp_pos 2).le,Real.add_one_le_exp 2]
 
-private lemma compact_path {K : Set ℂ} (hk : IsCompact K) {P : ℝ → ℂ → Prop}
+lemma compact_path {K : Set ℂ} (hk : IsCompact K) {P : ℝ → ℂ → Prop}
     (h : ∀ w ∈ K, ∀ᶠ p : ℝ × ℂ in atTop ×ˢ 𝓝 w, p.2 ∈ K → P p.1 p.2) :
     ∀ᶠ L in atTop, ∀ w ∈ K, P L w := by
   have ha : ∀ᶠ p : ℝ × ℂ in atTop ×ˢ 𝓝ˢ K, p.2 ∈ K → P p.1 p.2 :=
@@ -74,7 +74,7 @@ private lemma compact_path {K : Set ℂ} (hk : IsCompact K) {P : ℝ → ℂ →
 
 variable {T : ℝ → ℂ → ℂ}
 
-private lemma limit_leading
+lemma limit_leading
     (hT : ∀ w, Tendsto (fun p : ℝ × ℂ => (p.1:ℂ) * (T p.1 p.2 - leading p.2))
       ((atTop : Filter ℝ) ×ˢ 𝓝 w) (𝓝 (correction w))) (w : ℂ) :
     Tendsto (fun p : ℝ × ℂ => T p.1 p.2) (atTop ×ˢ 𝓝 w) (𝓝 (leading w)) := by
@@ -91,7 +91,7 @@ private lemma limit_leading
   simp only [Function.comp_apply,inv_mul_cancel_left₀
     (Complex.ofReal_ne_zero.mpr hp.ne'),sub_add_cancel]
 
-private lemma drop_im
+lemma drop_im
     (hT : ∀ w, Tendsto (fun p : ℝ × ℂ => (p.1:ℂ) * (T p.1 p.2 - leading p.2))
       ((atTop : Filter ℝ) ×ˢ 𝓝 w) (𝓝 (correction w))) {w : ℂ}
     (hw : (correction w).im < 0) :
