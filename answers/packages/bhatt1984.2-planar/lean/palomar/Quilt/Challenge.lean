@@ -127,4 +127,13 @@ theorem allocation (f : Fork) :
 theorem dissect {a : Cell} (t : Plan a) (x y : ℝ)
     (h : room a x y) : fits t x y := by sorry
 
+theorem weightedLevels (h : ℕ) :
+    ∑ i ∈ range (h+1), (3/4:ℝ)^i * ((i:ℝ)+1) ≤ 16 := by sorry
+
+theorem tailLower (h : ℕ) (w : ℕ → ℝ) (A W : ℝ)
+    (ha : 0 < A)
+    (ht : ∀ i ≤ h, w i + A * ((h:ℝ)-i)^2 ≤ W)
+    (hw : 33 * A * ((h:ℝ)+1) ≤ ∑ i ∈ range (h+1), (3/4:ℝ)^i * w i) :
+    A * ((h:ℝ)+1)^2 ≤ W := by sorry
+
 end QuiltChallenge
