@@ -69,7 +69,7 @@ theorem stable (r a b : ℝ) (hr : 1 < r) (ha : |r*a| ≤ 1)
 theorem absorb (u v a b t c g z : ℝ)
     (hu : 0 ≤ u) (hv : 0 ≤ v) (ht : 0 ≤ t)
     (hg : 0 ≤ g) (ha : a^2 ≤ g*u) (hb : b^2 ≤ g*v)
-    (hs : g*t ≤ 1) (hz : z ≤ -u-v+|a*b|*t-c*t^2) :
+    (hs : g*t ≤ 1) (hz : z ≤ -u-v+|a*b| * t-c*t^2) :
     z ≤ -(u+v)/2-c*t^2 := by sorry
 
 theorem logKernel {I J : Type} [Fintype I] [Fintype J]

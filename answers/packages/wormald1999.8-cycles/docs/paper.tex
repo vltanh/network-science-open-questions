@@ -1,0 +1,554 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \newline\url{#3}.}
+
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sym}{\mathcal S}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\calC}{\mathcal C}
+\hypersetup{
+ pdftitle={Why short cycles account for fluctuations of spanning structures},
+ pdfauthor={Formal Network Science},
+ pdfsubject={Small subgraph conditioning on regular graphs},
+ pdfkeywords={Regular graphs, cycle counts, edge colourings, partition functions}
+}
+\title[Short cycles and spanning structures]{Why short cycles account for fluctuations of spanning structures}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C80. Secondary 05C70, 60C05, 60F05}
+\keywords{Random regular graph, small subgraph conditioning, edge colouring, Gaussian integral, Hamilton cycle}
+\date{}
+\begin{document}
+\begin{abstract}
+Why can conditioning on short cycles remove almost the entire variance of a spanning structure count in a random regular graph? For a nonnegative symmetric local weight on edge colours, we derive the required second moment from an interiority condition on a polynomial at a single vertex. Every maximizing matrix for the second moment has rank one. The remaining Gaussian integral acts on products of the very modes that propagate around a cycle. Its logarithm is the cycle series, even for mixtures and degenerate maxima. This covers decompositions into prescribed regular factors. For Hamilton cycles, contraction of the paths shared by two factors identifies the extra term caused by connectivity. A marked matching count and an irregular degree sequence illustrate different failures of cycle conditioning.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+Let $G$ be a uniform labelled simple $d$-regular graph, for fixed $d\ge3$. Write $X_i$ for the number of cycles of length $i$, and $\calC_L$ for their counts through length $L$. Suppose $Y\ge0$ counts spanning structures and $Z=Y/\EE Y$ has bounded second moment. Wormald~\cite[Section~4, p.~30 of the author's version]{wor} asks for the reason behind
+\begin{equation}\label{eq:goal}
+ \lim_{L\to\infty}\limsup_{n\to\infty}\EE\Var(Z\mid\calC_L)=0
+\end{equation}
+in successful applications of small subgraph conditioning. This concerns average conditional variance. A rare value of the counts need not satisfy a uniform bound. Kahn, Lubetzky and Wormald~\cite{klw} emphasize the problem and point out the failure with degrees three and four in equal proportions.
+
+In the usual setting, fixed short-cycle counts are asymptotically independent Poisson variables of means $\lambda_i=(d-1)^i/(2i)$. Weighting the graph law by $Z$ changes their means to $\lambda_i(1+\delta_i)$. The squared norm of the resulting Poisson density is $\exp(\sum_i\lambda_i\delta_i^2)$. The classical method~\cite{jan,wor} assumes a matching upper bound on $\EE Z^2$. Orthogonal projection then gives \eqref{eq:goal}. It is the matching upper bound that needs an explanation.
+
+We derive it from a condition on the weight at one vertex. First, a symmetric multilinear norm inequality forces the dominant contributions for two copies to come from products of single-copy contributions. Second, one may integrate in the directions transverse to these products without evaluating the single-copy integrals. The determinant in these directions counts pairs of propagations around the same cycle. This gives a criterion even when the single-copy maxima are degenerate. Connectivity requires a further argument, given below for Hamilton cycles. Section~\ref{sec:failure} shows why bounded second moments alone cannot imply \eqref{eq:goal}.
+
+\subsection{Model and statement}
+
+Use $q\ge2$ colours and a nonzero nonnegative symmetric array $F=(F_{a_1\ldots a_d})$ on $[q]^d$, all fixed. We use $F$ also for its multilinear form. A colouring of the edges has weight equal to the product over vertices of $F$ on the incident colours. Let $Y$ be the sum of these weights. Put
+\[
+ U(x)=F(x,\ldots,x),\quad
+ M=\max_{s\in\sym_+} U(s),\quad
+ K=\{s\in\sym_+:U(s)=M\},
+\]
+where $\sym_+$ is the closed nonnegative part of the unit sphere in $\R^q$. Assume
+\begin{equation}\label{eq:interior}
+ s_i>0 \qquad(s\in K,\ 1\le i\le q).
+\end{equation}
+We take $n$ with $N=nd$ even and $\EE Y>0$ in the pairing model. This model pairs the $N$ distinguishable half-edges uniformly, $d$ per vertex. A loop contributes its colour twice. Count loops as $X_1$ and unordered parallel pairs as $X_2$. Conditioning on $X_1=X_2=0$ gives the simple model.
+
+Let $\mu_n$ have density proportional to $U(s)^n$ with respect to surface area on $\sym_+$. Every subsequential weak limit $\mu$ is supported on $K$. For $s\in K$ set
+\[
+ R_s(i,j)=\frac{F(e_i,e_j,s,\ldots,s)}{U(s)},\qquad
+ \delta_\ell(s)=\tr(R_s^\ell)-1 .
+\]
+Write $I_b=\{\ell\ge b\}$, with $b=1$ for pairings and $b=3$ for simple graphs. Use $\mu_1=\mu$ and
+\begin{equation}\label{eq:change}
+ \mu_3(\dd s)\ \propto\
+   e^{-\lambda_1\delta_1(s)-\lambda_2\delta_2(s)}\mu(\dd s)
+\end{equation}
+with total mass one. For $J\subseteq I_b$ define
+\[
+ B_b(J)=\iint \exp\left(\sum_{\ell\in J}\lambda_\ell
+          \delta_\ell(s)\delta_\ell(t)\right)\mu_b(\dd s)\mu_b(\dd t).
+\]
+
+\begin{mainanswer}
+Under \eqref{eq:interior}, along each subsequence with $\mu_n\Rightarrow\mu$, in either graph model,
+\begin{align}
+ \EE Z^2 &\longrightarrow B_b(I_b),\label{eq:second}\\
+ \EE\Var(Z\mid\calC_L)&\longrightarrow
+    B_b(I_b)-B_b(I_b\cap[1,L]).\label{eq:res}
+\end{align}
+Here $Z$ uses the mean in the chosen model. Under weighting by $Z$ the fixed cycle counts converge to a mixture of independent Poisson laws, obtained by drawing $s\sim\mu_b$ and using means $\lambda_\ell(1+\delta_\ell(s))$. The right side of \eqref{eq:res} is $O_{d,q}((d-1)^{-L}/L)$ uniformly over the possible limits. In particular \eqref{eq:goal} holds.
+\end{mainanswer}
+
+The result applies to any fixed ordered decomposition of degree $d$ into positive prescribed degrees, including perfect matchings and $2$-factors by marking a factor and its complement. The cycle shifts depend on the number of parts and the total degree. The following additional statement uses the same formulas with a single, constant profile.
+
+\begin{extension}\label{ext:ham}
+For $Y$ the number of Hamilton cycles, \eqref{eq:second} and \eqref{eq:res} hold with
+\[
+ \delta_\ell=\frac{(-1)^\ell-1}{(d-1)^\ell}.
+\]
+\end{extension}
+
+\subsection{Related results}
+The moments and limit laws of the classical examples appear in \cite{fj,jan,rob,wor}. Johnson and Paquette~\cite{jp} quantify the method for Hamilton cycles, including growing degrees. Galanis, \v{S}tefankovi\v{c}, Vigoda and Yang~\cite[Lemmas~30--32 of the preprint]{gsv} give the trace and determinant identity for a ferromagnetic spin model restricted to a Hessian dominant phase. The series calculation in Theorem~\ref{thm:log} is its bilinear form. Our model assigns colours to edges with a symmetric constraint at each vertex. Its one-vertex test requires neither nondegeneracy nor an overlap optimization.
+
+Adler and Haber~\cite{ahk,ahc} study fixed $k$-factors and cycle-weighted $2$-factors. Their overlap enumeration in \cite[Section~6]{ahc} includes contraction of common paths. Vine~\cite[Section~4]{vine} uses a Gaussian permanent moment for proper edge colourings, including fixed degree in Lemma~4.4. Frieze and P\'erez-Gim\'enez~\cite{fp} analyze perfect matching decompositions in uniform hypergraphs of edge size at least three. The purpose here is to derive the variance mechanism across local constraints and identify its change under the global connectivity restriction.
+
+\section{Gaussian moments and their maximizers}
+
+Let $G_p$ be a vector of $p$ independent standard normal variables. Regard $G_{q^2}$ as a matrix. With $\mathbf a,\mathbf b\in[q]^d$, write
+\[
+ V(X)=\sum_{\mathbf a,\mathbf b}F_{\mathbf a}F_{\mathbf b}
+     \prod_{j=1}^d X_{a_j b_j}.
+\]
+In the pairing model,
+\begin{equation}\label{eq:wick}
+ \EE Y=\frac{\EE U(G_q)^n}{(N-1)!!},\qquad
+ \EE Y^2=\frac{\EE V(G_{q^2})^n}{(N-1)!!}.
+\end{equation}
+Indeed the moment of a standard normal at integer order $k$ counts perfect pairings on $k$ objects, zero at odd order. An assignment to all half-edges contributes once per pairing compatible with its colours. In the second moment each pair must be compatible with both assignments, as expressed by the next identity.
+
+\begin{lemma}\label{lem:pair}
+For finite assignment and pairing sets, weights $w_a$ and compatibility values $c_{pa}$,
+\[
+ \sum_{a,b}w_aw_b\sum_p c_{pa}c_{pb}
+ =\sum_p\left(\sum_a w_a c_{pa}\right)^2 .
+\]
+\end{lemma}
+\begin{proof}
+Sum over $p$ first and distribute the product.
+\end{proof}
+
+\subsection{Products are forced}
+
+We rescale $F$ so $M=1$, which leaves $Z$ unchanged. Over complex unit vectors, $|F(u_1,\ldots,u_d)|\le1$ by Banach's symmetric norm theorem and $|U(u)|\le U(|u|)$. Equality requires collinear arguments by the complex part of Carando and Rodr\'iguez~\cite[Theorem~1.1]{car}. The complexification matters here. Nonnegativity makes the complex and real norms equal, and the complex equality condition applies even to tuples of real vectors.
+
+\begin{theorem}\label{thm:rows}
+Suppose $w_a\ge0$, $\sum w_a\le1$, $|v_a|\le1$. Each index $a$ specifies a word in row indices, and each row $x_i$ is nonzero. Assume that $|v_a|=1$ forces proportionality of the rows occurring in that word. Suppose the co-occurrence graph of the words with $w_a>0$ is connected. Then $|\sum w_av_a|\le1$, and equality forces $\sum w_a=1$ and proportionality of all rows.
+\end{theorem}
+\begin{proof}
+Equality leaves $\sum w_a(1-|v_a|)=0$. Each positive weight thus forces equality in its own word. Proportionality propagates along the graph since no row is zero.
+\end{proof}
+
+For $\|X\|_{\mathrm F}=1$ write its rows as $a_i x_i$ with $a_i\ge0$, $\|x_i\|=1$, choosing directions arbitrarily at zero. Then
+\[
+ |V(X)|=\left|\sum_{\mathbf i} F_{\mathbf i}\prod_j a_{i_j}
+               F(x_{i_1},\ldots,x_{i_d})\right|\le U(a)\le1.
+\]
+At equality $a\in K$, so all rows are nonzero by \eqref{eq:interior}. The support words of $F$ have connected co-occurrence graph. Otherwise splitting a positive maximizing vector among components gives $1=U(a)\le\sum_C\|a_C\|^d<1$ since $d>2$. Theorem~\ref{thm:rows} now shows that the complete set of maximizers of $|V|$ consists of $st^\top$ with $|U(s)|=|U(t)|=1$. The converse follows by substitution.
+
+Let $\Gamma$ consist of sign vectors $\sigma\in\{\pm1\}^q$ such that $\prod_j\sigma_{i_j}$ is a constant $\epsilon_\sigma$ on the support words. By equality in the triangle inequality and positivity on $K$, the maximizers of $|U|$ are the disjoint copies $\sigma K$, $\sigma\in\Gamma$. We have $U(\sigma x)=\epsilon_\sigma U(x)$ identically, with signs applied coordinatewise. Existence of a compatible assignment forces $\epsilon_\sigma^n=1$, by taking the product of signs over all half-edges. Thus no leading pieces cancel. For the matrix integral each pair of sign vectors acts by row and column signs, and simultaneous negation is the only redundancy. The number of copies near the positive products is $|\Gamma|^2/2$.
+
+\section{The transverse integral}
+
+Put $r=d-1$. For $s$ on the sphere near $K$, use the same formula for $R_s$ as above. Write $P_s$ for orthogonal projection onto $s^\perp$ and $A_s$ for the compression of $R_s$ to this space. At $s\in K$, stationarity gives $R_s s=s$. The second derivative test on the sphere gives
+\[
+ r\langle z,R_sz\rangle\le1\qquad (z\perp s,\ \|z\|=1).
+\]
+Indeed in $U(s\cos u+z\sin u)$ the second derivative at zero is $d(r\langle z,R_s z\rangle-1)$.
+
+\begin{lemma}\label{lem:lower}
+Suppose $r+1$ random variables on a finite space have second moments one and common cross moment $m$ for every distinct pair. For $r>1$ one has $rm\ge-1$.
+\end{lemma}
+\begin{proof}
+The expected square of their sum is $(r+1)(1+rm)\ge0$.
+\end{proof}
+
+Take a word $\mathbf i$ with probability $F_{\mathbf i}\prod_j s_{i_j}$ at a maximizer. Each letter has law $s_i^2$ by stationarity. The variables $z_{i_j}/s_{i_j}$ have second moments one and common cross moment $\langle z,R_s z\rangle$. Thus Lemma~\ref{lem:lower} gives
+\begin{equation}\label{eq:spec}
+ \|A_s\|_{\mathrm{op}}\le1/r,\qquad \delta_\ell(s)=\tr A_s^\ell\quad(s\in K).
+\end{equation}
+
+\begin{lemma}\label{lem:stable}
+For $r>1$, $|ra|,|rb|\le1$ imply $|rab|\le1/r$ and $1-rab>0$.
+\end{lemma}
+\begin{proof}
+Multiply the bounds and divide by $r$.
+\end{proof}
+In particular $I-rA_s\otimes A_t$ is uniformly positive definite at products of maximizers. This remains true in a fixed neighborhood. The Hessian along a single sphere may have a kernel.
+
+\subsection{Separating the radial factor}
+For any degree $d$ homogeneous polynomial $P$ in $p$ variables, radial integration gives
+\begin{align}
+ \frac{\EE P(G_p)^n}{(N-1)!!}
+ &=c_{p,N}\int_{\mathbb S^{p-1}} P(u)^n\,\dd u,\label{eq:rad}\\
+ c_{p,N}
+ &=\frac{\Gamma((N+p)/2)}{2\pi^{(p-1)/2}\Gamma((N+1)/2)}
+ \sim\frac12\left(\frac N{2\pi}\right)^{(p-1)/2}.\nonumber
+\end{align}
+Here $\dd u$ is surface area. Let $I_n=\int_{\sym_+} U(s)^n\,\dd s$. A ball of radius $n^{-1/2}$ around a maximizer gives $I_n\gg n^{-(q-1)/2}$ by Taylor's theorem. Thus exponentially small errors are negligible, and
+$\EE Y\sim c_{q,N}|\Gamma| I_n$.
+
+\subsection{Local coordinates without a nondegeneracy assumption}
+Near the positive products write
+\begin{equation}\label{eq:coords}
+ X=\sqrt{1-\|D\|^2}\,st^\top+D,\qquad
+ D t=0,\quad D^\top s=0 .
+\end{equation}
+Here $s,t$ are positive unit vectors and $D\in s^\perp\otimes t^\perp$ has small Frobenius norm. These coordinates are unique by the simple largest singular value, choosing positive singular vectors. They are smooth locally by the spectral gap. In local orthonormal frames the differential at $D=0$ is the orthogonal sum of the tangent directions $v t^\top$, $s w^\top$ and the transverse space. Hence the area element is $(1+O(\|D\|))\,\dd s\,\dd t\,\dd D$ uniformly, by compactness and finitely many smooth frames. One may integrate over fixed small neighborhoods of $K$ and a fixed small transverse ball, losing only exponentially small terms outside the signed copies.
+
+Set $\Delta_s=-\log U(s)$, $a_s=P_s R_s s$. Here $d a_s$ is the spherical gradient of $\log U$. Uniformly near $K$,
+\[
+ \|a_s\|^2\le C\Delta_s .
+\]
+To see this, follow the gradient by a sufficiently small fixed step times its magnitude on a geodesic. Bounded second derivatives imply an increase at least a fixed multiple of the squared magnitude, while $\log U\le0$. Near $K$ the step stays in the region where the logarithm is smooth.
+
+Expansion of $V$ at \eqref{eq:coords} gives, uniformly with $u=\|D\|$,
+\begin{align}
+ \frac{V(X)}{U(s)U(t)}
+ &=1+d\langle a_s\otimes a_t,D\rangle
+ -\frac d2\langle D,(I-rA_s\otimes A_t)D\rangle+O(u^3).
+ \label{eq:expand}
+\end{align}
+Indeed the degree zero term in the entries of $D$ before expanding the square root is $(1-u^2)^{d/2}$. Choosing one position for $D$ gives the normalized contractions $R_s s$ and $R_t t$. Choosing two gives $\binom d2$ copies of the product of the two compressed forms.
+
+\begin{lemma}\label{lem:absorb}
+If $x,y,g,u\ge0$, $a^2\le gx$, $b^2\le gy$ and $gu\le1$, then
+\[
+ z\le -x-y+|ab|u-cu^2\quad\Longrightarrow\quad
+ z\le -(x+y)/2-cu^2.
+\]
+\end{lemma}
+\begin{proof}
+Use $2|ab|\le a^2+b^2\le g(x+y)$.
+\end{proof}
+Applying $\log(1+v)\le v$ to \eqref{eq:expand}, absorbing the cubic error by positivity and using Lemma~\ref{lem:absorb} gives
+\[
+ \log V(X)\le-(\Delta_s+\Delta_t)/2-c_0\|D\|^2
+\]
+for some $c_0>0$ on a sufficiently small fixed neighborhood. We may discard $\Delta_s+\Delta_t>n^{-2/3}$ and $\|D\|>n^{-2/5}$ with error smaller than every inverse power of $n$. Inside this region the linear and cubic terms multiplied by $n$ are $O(n^{1-2/3-2/5}+n^{1-6/5})=o(1)$. The error of replacing the logarithm of the quotient by its increment is likewise $o(1)$ after multiplication by $n$.
+
+Writing $m=(q-1)^2$, Gaussian integration on the transverse space therefore gives
+\begin{align*}
+ \EE Y^2 &\sim c_{q^2,N}\frac{|\Gamma|^2}{2}
+ \left(\frac{2\pi}N\right)^{m/2} I_n^2
+ \iint \det(I-rA_s\otimes A_t)^{-1/2}\,\mu_n(\dd s)\mu_n(\dd t).
+\end{align*}
+In this integral the determinant factor need only be evaluated in the indicated neighborhood, taking zero outside. Truncation of the transverse Gaussian has uniformly negligible tails by the eigenvalue bound. Formula~\eqref{eq:rad} and $q^2-1=2(q-1)+m$ cancel all scalar factors after division by $(\EE Y)^2$. Hence the limit is the integral of the determinant factor against $\mu\otimes\mu$.
+
+\section{Identifying the determinant with cycles}
+
+\begin{theorem}\label{thm:log}
+For finite lists $a_i,b_j$ of real numbers with $|ra_i|,|rb_j|\le1$, $r>1$,
+\[
+ -\frac12\log\prod_{i,j}(1-ra_i b_j)=
+ \sum_{\ell\ge1}\frac{r^\ell}{2\ell}
+   \left(\sum_i a_i^\ell\right)\left(\sum_j b_j^\ell\right).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:stable} permits the absolutely convergent logarithm series for every pair. Sum the series over the pairs and factor each coefficient.
+\end{proof}
+
+With the spectra in \eqref{eq:spec}, this proves \eqref{eq:second} for pairings. It remains to see directly why these same traces determine the cycle laws.
+
+\subsection{Exposing the cycles}
+A prescribed collection of $e$ disjoint half-edge pairs on $v$ vertices can be exposed in \eqref{eq:wick}. Replace the $v$ affected factors of $U$ by a polynomial $P$ obtained by identifying the colours along prescribed pairs and summing them. Its degree is $dv-2e$. Thus its probability under weighting by $Y$ is
+\[
+ \frac{\EE[U(G_q)^{n-v}P(G_q)]}{\EE U(G_q)^n}.
+\]
+The radial factor is $\prod_{j=1}^e(N+q-2j)^{-1}\sim N^{-e}$ by the ratio of radial moments. The angular ratio tends to $\int P(s)/U(s)^v\,\mu(\dd s)$. Indeed the sign action on $P$ contributes $\epsilon_\sigma^v$, since the exposed colours occur twice, and all other regions are exponentially negligible. This reasoning gives $O(N^{-e})$ for every fixed pattern.
+
+At a cycle of length $\ell$, contracting the $d-2$ free slots at each vertex yields exactly $\tr R_s^\ell$ after division by $U(s)^\ell$. This holds also for a loop and a pair of parallel edges. Vertex-disjoint cycles give a product. For fixed ordered counts $j_\ell$ of cycles, distinct within each length and with total length $v=\sum\ell j_\ell$, the number of vertex-disjoint placements is
+\[
+ (n)_v [d(d-1)]^v \prod_\ell (2\ell)^{-j_\ell},
+\]
+where $(n)_v$ is the falling factorial. Any intersection among distinct cycles yields a union with $e>v'$ on its $v'$ vertices. Its $O(n^{v'})$ placements contribute $o(1)$ in total. Consequently
+\begin{equation}\label{eq:mixed}
+ \EE\left[Z\prod_\ell (X_\ell)_{j_\ell}\right]\longrightarrow
+ \int\prod_\ell \big[\lambda_\ell(1+\delta_\ell(s))\big]^{j_\ell}\,\mu(\dd s).
+\end{equation}
+The unweighted pairing law has the same count with trace factors one, using the direct probability $\prod_{j=1}^e(N+1-2j)^{-1}$. The method of moments applies because the limiting rates are bounded for fixed lengths, so the moment generating functions exist near zero. This proves the asserted finite-dimensional Poisson laws.
+
+\subsection{Projection and the simple graph restriction}
+For $P\sim\Poi(m)$ let $L_x(P)=e^{-mx}(1+x)^P$ with $0^0=1$. This is the likelihood ratio for the new mean $m(1+x)$ when $m>0$, $x\ge-1$.
+\begin{lemma}\label{lem:pois}
+For any real $m,x,y$,
+\[
+ \sum_{k\ge0}\frac{e^{-m}m^k}{k!} L_x(k)L_y(k)=e^{mxy}.
+\]
+\end{lemma}
+\begin{proof}
+Sum the exponential series at $m(1+x)(1+y)$ and multiply by $e^{-m(1+x+y)}$.
+\end{proof}
+
+Let $P_\ell$ be independent with $P_\ell\sim\Poi(\lambda_\ell)$. The mixture density through length $L$ for pairings is
+\[
+ D_L=\int\prod_{\ell\le L} e^{-\lambda_\ell\delta_\ell(s)}
+         (1+\delta_\ell(s))^{P_\ell}\,\mu(\dd s).
+\]
+This is a martingale of mean one. Lemma~\ref{lem:pois} gives $\EE D_L^2=B_1([1,L])$. By \eqref{eq:spec},
+\[
+ |\lambda_\ell\delta_\ell(s)\delta_\ell(t)|
+ \le\frac{(q-1)^2}{2\ell r^\ell}.
+\]
+Thus $D_L$ converges in $L^2$ to $D_\infty$ of squared norm $B_1(I_1)$, with the asserted uniform error for the squared norms.
+
+Here are details justifying transfer of second moments, which do not follow from convergence in law alone. For any bounded function $f$ of fixed cycle counts, \eqref{eq:second} for pairings and the two finite-dimensional laws give
+\begin{equation}\label{eq:approx}
+ \EE(Z-f(X))^2\longrightarrow\EE(D_\infty-f(P))^2.
+\end{equation}
+Indeed expand the square, using convergence of probabilities on a countable discrete space for the bounded tests under both laws. Truncations of $D_L$ show that the right side can be made arbitrarily small. For a fixed $L$, the distance from $Z$ to functions of $\calC_L$ therefore converges to the corresponding distance for $D_\infty$. To check this, replace both by such a bounded $f$ of possibly more coordinates. Distance to a subspace is $1$-Lipschitz. For bounded $f$, predictions may be clipped to its range, so the squared losses are uniformly bounded. Total variation convergence on the finite list of coordinates then controls the infimum of the losses. The optimal prediction is the conditional mean by completing the square.
+
+\begin{lemma}\label{lem:pred}
+For a finite law with weights $w_i$, response $Y_i$ and labels $h_i$, suppose $f_i$ depends only on the label and $\sum_i w_i(Y_i-f_i)a(h_i)=0$ for every real test $a$. Then for any forecast $g$,
+\[
+ \sum_i w_i(Y_i-g(h_i))^2=\sum_i w_i(Y_i-f_i)^2+
+                     \sum_i w_i(f_i-g(h_i))^2 .
+\]
+\end{lemma}
+\begin{proof}
+The mixed term vanishes by the hypothesis with $a(h_i)=f_i-g(h_i)$.
+\end{proof}
+The same identity on a countable partition follows by summing on each cell. In the limit the forecast is $D_L$, proving \eqref{eq:res} for pairings.
+
+Simplicity is the event $E=\{X_1=X_2=0\}$ of limiting probability $e^{-\lambda_1-\lambda_2}>0$. Restricting the $L^2$ approximations above to $E$ increases their squared errors by at most $1/\PP(E)$. The new normalization divides $Z$ by $\EE[Z\mid E]$, which by \eqref{eq:mixed} and the resulting laws tends to
+$\int e^{-\lambda_1\delta_1-\lambda_2\delta_2}\,\dd\mu>0$.
+On the Poisson side the normalized restriction of $D_\infty$ has likelihoods starting at length three and the mixing measure \eqref{eq:change}. Applying the bounded approximation argument there proves \eqref{eq:second} and \eqref{eq:res} for simple graphs. Compactness of the probability measures on $\sym_+$ and the uniform tail bound yield \eqref{eq:goal} on the full sequence.
+
+\section{Factors, colourings and a degenerate example}
+
+Let $k_1,\ldots,k_q$ be positive integers summing to $d$, with each $nk_i$ even. Take $F$ to indicate exactly $k_i$ occurrences of each colour. The unique nonnegative maximum of the monomial
+\[
+ U(x)=\binom{d}{k_1,\ldots,k_q}\prod_i x_i^{k_i}
+\]
+is at $s_i=\sqrt{k_i/d}$ by weighted arithmetic and geometric means. Drawing two slots without replacement gives $R_s=(dss^\top-I)/r$.
+\begin{lemma}\label{lem:fixed}
+For $\sum_j s_j z_j=0$, every coordinate satisfies
+\[
+ \sum_j\frac{(r+1)s_i s_j-\mathbf1_{i=j}}r\,z_j=-z_i/r .
+\]
+\end{lemma}
+\begin{proof}
+Distribute the sum and use orthogonality.
+\end{proof}
+Hence $\delta_\ell=(q-1)(-1/r)^\ell$. In the pairing model the normalized second moment tends to $(1-1/r)^{-(q-1)^2/2}$. In the simple model it tends to
+\begin{equation}\label{eq:factor}
+ C_{q,d}=(1-1/r)^{-(q-1)^2/2}
+   \exp\!\left[-(q-1)^2\left(\frac1{2r}+\frac1{4r^2}\right)\right].
+\end{equation}
+All normalized counts with a common $q$ on the same graph differ by $o(1)$ in $L^2$ by the common bounded approximants in \eqref{eq:approx}. The case $q=2$ includes all nontrivial regular spanning factors.
+
+For clarity, if $q=d$ all parts are one, and the count $T$ is the number of ordered one-factorizations, the specialization of \eqref{eq:wick} and the simplicity correction give
+\begin{align}
+ \EE_{\rm simple}T
+ &\sim \frac{(d!)^n ((n-1)!!)^d}{(dn-1)!!}\exp(r/4),\label{eq:mean}\\
+ \Var_{\rm simple}T &\sim (C_{d,d}-1)(\EE_{\rm simple}T)^2.\label{eq:var}
+\end{align}
+Indeed $\delta_1=-1$, $\delta_2=1/r$, giving $-\lambda_1\delta_1-\lambda_2\delta_2=r/4$. The positive series from length three shows $C_{d,d}>1$. For unordered decompositions divide the mean by $d!$ and variance by $(d!)^2$. These formulas recover the fixed-degree case of the permanent calculation in \cite[Lemma~4.4 and proof of Proposition~4.1]{vine}.
+
+For an example where ordinary Laplace expansion on the first sphere is singular, take $d=3$, $q=2$, and give a monochromatic word weight five and all others weight one. On the nonnegative unit circle put $c=(x+y)/\sqrt2$. The polynomial $5(x^3+y^3)+3xy(x+y)$ is proportional there to $3c-c^3$. It has a unique maximum at $c=1$, with a quartic decrease in angular distance. The transverse calculation still applies. At $s=(1,1)/\sqrt2$ the matrix $R_s$ has diagonal $3/4$ and off-diagonal $1/4$, so $\delta_\ell=2^{-\ell}$.
+
+\section{Connectivity and Hamilton cycles}
+
+Write $D$ for the number of $2$-factors and $H$ for the number of Hamilton cycles, counting distinct edge sets in a pairing. An oriented traversal and a starting point specify a cycle, with reversal and change of origin identified. In a uniform pairing of two half-edges at each of $m\ge1$ vertices, the probability of a single component is
+\begin{equation}\label{eq:h}
+ h(m)=\frac{2^{m-1}(m-1)!}{(2m-1)!!}\sim\frac{\sqrt\pi}{2\sqrt m}.
+\end{equation}
+The numerator counts cyclic orders with assignments of the half-edges to the two directions. The same formula gives one pairing for a loop and two for a double edge.
+
+\subsection{The trace correction}
+In a pairing marked by one $2$-factor, colour the factor red and the rest blue. The red slots are uniform independent two-subsets at the vertices, and pairings within colours are independent and uniform. Requiring the red pairing to be connected gives the Hamilton marking. Thus $\EE H=h(n)\EE D$.
+
+In a fixed collection of vertex-disjoint short cycles, an all-red cycle becomes impossible. The other red edges form paths. Given these edges, contracting the paths leaves two free red slots at each of $n-O(1)$ vertices, with a uniform remaining pairing. Hence the relative weight of such a prescription changes by $h(n-O(1))/h(n)\to1$. Intersecting cycles with consistent prescriptions have the same bounded correction, or are impossible. The removed contribution for each length $\ell$ is $1/(2\ell)$, the limiting mean in the red pairing. More explicitly, the red diagonal entry in $R_s$ is $1/r$, so deleting the red word subtracts $r^{-\ell}$ from the trace. Products for disjoint cycles follow by the same contraction. The mixed factorial moments therefore have the shift in Theorem~\ref{ext:ham}.
+
+\begin{lemma}\label{lem:ham}
+For $r>1$,
+\[
+ \sum_{\ell\ge1}\frac{r^\ell}{2\ell}
+   \left(\frac{(-1)^\ell-1}{r^\ell}\right)^2
+    =\log\frac{r+1}{r-1}.
+\]
+\end{lemma}
+\begin{proof}
+Since $(({-1})^\ell-1)^2=2(1-(-1)^\ell)$, subtract the logarithm series at $-1/r$ from the one at $1/r$ for $-\log(1-x)$.
+\end{proof}
+
+\subsection{The corresponding change of second moment}
+Mark the pairing by an ordered pair of $2$-factors, uniformly over marked objects, so the underlying pairing has weight $D^2$. Condition on all slot choices. The four types of slots (in both, only the first, only the second, neither) are paired independently and uniformly within their types, by compatibility.
+
+Let $p$ be the total number of slots in both and $b$ the number of vertices with two such slots. Under this marking,
+\begin{equation}\label{eq:density}
+ p/n\longrightarrow4/d,\qquad b/n\longrightarrow2/[d(d-1)]
+\end{equation}
+in probability with exponentially small tails at any fixed positive tolerance. Here is a direct verification. Multiply each term of the one-vertex polynomial $V$ by $e^{u j}$ where $j$ is the size of the intersection of the two marked pairs of slots, or its indicator of size two. Call the polynomial $V_u$. By \eqref{eq:wick} the exponential moment of the corresponding sum is the ratio of the Gaussian moments of $V_u$ and $V$. For fixed $u$ near zero, \eqref{eq:rad} gives the upper exponential rate $\log\max_{\|X\|=1}|V_u(X)|-\log\max |V|$. This bound has derivative at zero equal to the common logarithmic derivative at the maximizers of $|V|$. Indeed maximizers as $u\to0$ approach this compact set, so the upper and lower difference quotients agree by the mean value theorem. At $st^\top$ these derivatives are the expected statistics of independent uniform pairs of slots, since each has fixed composition. Row and column signs multiply all terms by the same sign. The resulting means give \eqref{eq:density} by exponential Markov bounds at both signs of $u$.
+
+The common pairing has degrees at most two. A cyclic component prevents both completions from being Hamiltonian unless that component spans all vertices. Full overlap has probability exponentially small by \eqref{eq:density}, even before asking for a spanning cycle. Otherwise, when the common pairing is a forest, its paths, including isolated vertices, contract to $m=n-p/2$ vertices. Each private pairing has two slots at every contracted vertex. The conditional probability of both Hamilton cycles is exactly $h(m)^2$.
+
+\begin{lemma}\label{lem:shared}
+For $0\le t\le b$ and $2b<p-1$,
+\[
+ 0\le \frac{2(b-t)}{p-1-2t}\le\frac{2b}{p-1}.
+\]
+\end{lemma}
+\begin{proof}
+Both denominators are positive and cross multiplication reduces the upper bound to $t(p-1-2b)\ge0$.
+\end{proof}
+
+Conditional on the slots, the expected number of cyclic components of length $\ell\le b$ in the common pairing is
+\[
+ \frac1{2\ell}\prod_{t=0}^{\ell-1}\frac{2(b-t)}{p-1-2t}.
+\]
+The numerator selects ordered degree-two vertices and their slot orientations. Distinct cycles cannot intersect. Thus their joint factorial moments use the same product up to the total length and a factor $1/(2\ell)$ for each cycle. Along the typical proportions \eqref{eq:density}, fixed counts converge to independent Poisson variables with means $r^{-\ell}/(2\ell)$. Lemma~\ref{lem:shared} bounds the tail by a geometric series with ratio bounded away from one in a fixed neighborhood of these proportions. Consequently the probability of no cycle tends to $\sqrt{1-1/r}$.
+
+On the same typical event $m/n$ stays bounded away from zero and tends in probability to $1-2/d$. The ratio $h(m)^2/h(n)^2$ tends to $d/(d-2)$ there and is bounded. Exceptional probabilities incur at most an $O(n)$ multiplier, by \eqref{eq:h}. Therefore
+\[
+ \frac{\EE H^2}{(\EE H)^2}
+ =\frac{\EE D^2}{(\EE D)^2}
+    \frac{\PP_{\rm marked}(\text{both Hamiltonian})}{h(n)^2}
+ \longrightarrow
+ (1-1/r)^{-1/2}\sqrt{1-1/r}\,\frac d{d-2}.
+\]
+Forbidding common cycles cancels the factor from unconstrained $2$-factors. Contraction supplies the remaining factor. This equals the exponential of Lemma~\ref{lem:ham}. The projection and simplicity arguments following \eqref{eq:approx} prove Theorem~\ref{ext:ham}.
+
+\section{Limits of the explanation}\label{sec:failure}
+
+\subsection{A marked structure on a regular graph}
+Equation~\eqref{eq:goal} cannot follow from regularity and a bounded second moment for an arbitrary count. A global restriction on the counted structures can leave a fluctuation invisible to the cycles.
+
+\begin{lemma}\label{lem:res}
+For nonnegative weights $w_i$, suppose $\sum w_i C_i f(h_i)=0$ for every function of a label $h_i$. Then for any response and forecast,
+\[
+ \left(\sum_i w_i C_iY_i\right)^2\le
+ \left(\sum_i w_i C_i^2\right)
+ \left(\sum_i w_i(Y_i-g(h_i))^2\right).
+\]
+\end{lemma}
+\begin{proof}
+Subtract the forecast in the left sum and apply Cauchy--Schwarz.
+\end{proof}
+
+Fix a bisection of the labels for even $n$. Let $Y$ count perfect matchings with more than $n/4$ crossing edges in a uniform simple $d$-regular graph. If $X$ is the total number of crossing edges of the graph, then $C=X-\EE X$ has conditional mean zero given even the entire unlabelled graph, by symmetry. Moreover $\Var X=dn/8+O_d(1)$. Indeed for balanced random signs on the vertices of a fixed graph,
+$X=dn/4-\frac12\sum_{uv\in E}\sigma_u\sigma_v$.
+The expected sign product at distinct vertices is $-1/(n-1)$ for two and $3/((n-1)(n-3))$ for four, by expanding the zero sign sum against products on one and three vertices. Covariances of terms sharing a vertex are $O(1/n)$ and of disjoint terms $O(1/n^2)$, giving the estimate.
+
+Under perfect matching marking, the matching is uniform by symmetry. Write $T$ for its crossing count. For $n/2-t$ even, $0\le t\le n/2$,
+\[
+ \PP(T=t)=\binom{n/2}t^2 t!\,
+          \frac{((n/2-t-1)!!)^2}{(n-1)!!},
+\]
+with $(-1)!!=1$, and the other probabilities vanish. Thus $(T-n/4)/\sqrt{n/8}$ converges to a standard normal and is uniformly integrable. For detail, the ratio of probabilities at $t+2$ and $t$ is $(n/2-t)^2/((t+1)(t+2))$. Its logarithm for $t=n/4+O(\sqrt n)$ is $-16(t-n/4)/n+O(1/n)$. Summing from the nearest admissible central value gives relative weights $\exp(-4(t-n/4)^2/n+o(1))$ uniformly on each such interval. Tightness and uniform integrability follow from the preceding sign calculation with degree one and $\EE T=n^2/(4(n-1))$. Normalization by Riemann sums proves the limit.
+
+The mean of $Y$ is therefore asymptotic to half the unrestricted matching mean, so its normalized second moment is bounded. Given the marked matching, each other possible edge is present with probability $(d-1)/(n-2)$ by symmetry among nonmatching pairs. Hence the conditional mean of $X$ is
+\[
+ T+\frac{d-1}{n-2}(n^2/4-T).
+\]
+Unconditionally under marking this expression has mean $\EE X$, again by relabelling. Restricting to $T>n/4$ shifts the mean by $(1+o(1))\sqrt{n/(4\pi)}$, using the normal limit. This shift equals $\EE[CZ]$ for $Z=Y/\EE Y$. Lemma~\ref{lem:res} now gives
+\[
+ \liminf_n \EE\Var(Z\mid\calC_L)\ \ge\ 2/(\pi d)
+\]
+even for a varying $L$. This example uses a fixed external mark.
+
+\subsection{A degree sequence with two classes}
+
+Take $n$ divisible by four, half the degrees three and half four. For Hamilton marking the proportions of edges between classes differ already at first order, giving the failure noted in \cite{klw}. Under the unweighted pairing law the cross count is $6n/7+O_{\PP}(\sqrt n)$, from pairing $3n/2$ slots with $2n$ slots. Under Hamilton marking the cyclic order is uniform, since the number of slot choices and remaining pairings is independent of that order. Its expected cross count is $n/2+O(1)$. The remaining independent pairing has $n/2$ and $n$ slots, so its expectation is $n/3+O(1)$. The total is concentrated near $5n/6$. In either model deviations of fixed positive linear size have exponentially small probability. Represent a pairing or cyclic order by a uniform permutation. A transposition changes the count by at most four, so successive exposure, coupling alternatives by a transposition, gives the bound by the bounded differences inequality.
+
+Fix $L\ge2$. In both laws the event $B$ of no cycle through length $L$ has probability bounded below. To verify this in the marked law, fix the Hamilton cycle and count short cycles according to the positions occupied by its edges. A pattern with $e$ random edges on $v$ vertices has $v-e$ prescribed cycle edges forming a forest of paths, including isolated vertices in the forest. Its placements are $O_L(n^e)$ and its pairing probability is $O_L(n^{-e})$. For any fixed factorial moment the disjoint placements give products of the corresponding means up to $O_L(1/n)$, with constants also depending on the moment. Indeed requiring an intersection of two placements in this product fixes at least one path position, and the joint probability for disjoint placements differs from the product by a relative $O_L(1/n)$. An intersecting union of distinct cycles in the actual moment has more edges than vertices, giving $O_L(1/n)$ by the same forest count. These estimates hold uniformly in the prescribed Hamilton cycle. Along any subsequence on which the bounded means converge, the counts thus have a limiting product Poisson law, giving the lower bound for $B$. For unmarked pairings the same argument has no prescribed edges.
+
+In particular simplicity has positive limiting lower probability in both laws. Condition both on simplicity and let $Z$ be the normalized Hamilton count on simple graphs. For $A$ the event of a cross count within $n/200$ of $5n/6$, the unweighted probability of $A$ is exponentially small but $\EE[Z\mathbf1_{A\cap B}]$ is bounded below. Cauchy--Schwarz gives exponentially large $\EE[Z^2\mathbf1_B]$. The contribution of the squared conditional mean on this single cycle-count cell is at most $1/\PP(B)$. Thus the expected conditional variance grows exponentially for every fixed $L$. The original normalized second moment diverges as well.
+
+\section{Verification}
+
+The program \texttt{checks/cycles.py} independently sums over pairings and integrates powers of the polynomials by integer moments. On four cubic vertices the sums of $Y$ and $Y^2$ over pairings are
+\[
+ \begin{array}{lrr}
+ &\sum Y&\sum Y^2\\\hline
+ \text{perfect matchings}&25515&89667\\
+ \text{proper edge colourings}&34992&466560\\
+ \text{binary weight five}&25548480&67929255936
+ \end{array}
+\]
+The program checks the Hamilton contraction separately. With $b$ degree-two and $c$ degree-one vertices in the shared part, the number of forest pairings is
+$(c-1)!!\prod_{j=0}^{b-1}(c+2j)$ for even $c$. Pair the endpoints, then insert each successive labelled degree-two vertex into a path edge in either orientation. This also gives zero when $c=0<b$. Full overlap is counted separately. On simple cubic graphs of order six the marked matching example gives mean $12/7$, variance $246/245$ and the projection lower bound $36/49$ before normalization.
+
+The Lean library \texttt{CycleVariance}~\cite{lean} proves the numbered finite identities and inequalities and the infinite series in Theorem~\ref{thm:log} and Lemmas~\ref{lem:pois} and~\ref{lem:ham}. In Theorem~\ref{thm:rows} the collinearity implication is an explicit hypothesis supplied in the application by \cite{car}. The main theorem and Theorem~\ref{ext:ham} rely on the analytic, combinatorial and probabilistic arguments in this manuscript, including Gaussian localization, convergence of moments, the passage to simple graphs and contraction of paths.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{ahc}
+K.~Adler and S.~Haber,
+\emph{The number of cycles in a random 2-factor of a random regular graph},
+preprint (2026). \arx{2611.24574}.
+
+\bibitem{ahk}
+K.~Adler and S.~Haber,
+\emph{The number of $k$-factors of a random regular graph},
+preprint (2026). \arx{2611.24593}.
+
+\bibitem{car}
+D.~Carando and J.~T.~Rodr\'iguez,
+\emph{Symmetric multilinear forms on Hilbert spaces: where do they attain their norm?}
+Linear Algebra Appl. \textbf{563} (2019), 178--192. \doi{10.1016/j.laa.2018.10.023}. \arx{1810.09373}.
+
+\bibitem{fj}
+A.~Frieze, M.~Jerrum, M.~Molloy, R.~W.~Robinson and N.~C.~Wormald,
+\emph{Generating and counting Hamilton cycles in random regular graphs},
+J. Algorithms \textbf{21} (1996), 176--198. \doi{10.1006/jagm.1996.0042}.
+
+\bibitem{fp}
+A.~Frieze and X.~P\'erez-Gim\'enez,
+\emph{Contiguity of unions of perfect matchings and random regular uniform hypergraphs},
+preprint (2026). \arx{2611.16160}.
+
+\bibitem{gsv}
+A.~Galanis, D.~\v{S}tefankovi\v{c}, E.~Vigoda and L.~Yang,
+\emph{Ferromagnetic Potts model: refined \#BIS-hardness and related results},
+SIAM J. Comput. \textbf{45} (2016), 2004--2065. \doi{10.1137/140997580}. \arx{1311.4839}.
+
+\bibitem{jan}
+S.~Janson,
+\emph{Random regular graphs: asymptotic distributions and contiguity},
+Combin. Probab. Comput. \textbf{4} (1995), 369--405. \doi{10.1017/S0963548300001735}.
+
+\bibitem{jp}
+T.~Johnson and E.~Paquette,
+\emph{Quantitative small subgraph conditioning}, preprint version (2015).
+\arx{1307.4858}.
+
+\bibitem{klw}
+J.~Kahn, E.~Lubetzky and N.~Wormald,
+\emph{Cycle factors and renewal theory},
+Comm. Pure Appl. Math. \textbf{70} (2017), 289--339. \arx{1401.2707}.
+
+\bibitem{rob}
+H.~D.~Robalewska, \emph{2-factors in random regular graphs},
+J. Graph Theory \textbf{23} (1996), 215--224.
+
+\bibitem{vine}
+E.~Vine, \emph{An asymptotic formula for the number of one-factorizations of the complete graph},
+preprint (2026). \doi{10.5281/zenodo.25650699}.
+
+\bibitem{wor}
+N.~C.~Wormald,
+\emph{Models of random regular graphs},
+Surveys in Combinatorics, London Math. Soc. Lecture Note Ser. \textbf{267} (1999), 239--298.
+\doi{10.1017/CBO9780511721335.010}.
+
+\bibitem{lean}
+\leansource{CycleVariance}{the spectral series and finite comparison inequalities}
+  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/wormald1999.8-cycles/lean}
+\end{thebibliography}
+\end{document}
