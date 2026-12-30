@@ -2,10 +2,12 @@ module
 
 public import MayerRatios.Connected
 public import MayerRatios.FacingTriples
+public import MayerRatios.IslandTest
 public import MayerRatios.MatrixFailure
 public import MayerRatios.MonotoneMoments
 public import MayerRatios.MonotonePressure
 public import MayerRatios.Positive
+public import MayerRatios.Tridiagonal
 
 @[expose] public section
 
@@ -92,6 +94,21 @@ theorem realZeros {τ : Measure ℝ} (ht : Thresholds 1 τ) :
         ∂Measure.pi (fun _ => μ)) / n.factorial : ℝ) : ℂ) * z^n) = 0 →
       z.im = 0 ∧ z.re < 0 := by
   exact MayerRatios.realZeros ht
+
+/-- Uniform activity on unions of at most six intervals tests convexity of the gap cost. -/
+theorem intervals {τ : Measure ℝ} (ht : Thresholds 1 τ) :
+    (∀ x h : ℝ, 0 < h → τ.real (Set.Iic x) * τ.real (Set.Iic (x+2*h)) ≤
+      τ.real (Set.Iic (x+h))^2) ↔
+    ∀ (A : List (ℝ × ℝ)), A.length ≤ 6 → ∀ z : ℂ,
+      gasSum (thresholdGas τ) {x | ∃ p ∈ A, x 0 ∈ Set.Ico p.1 p.2} z = 0 →
+      z.im = 0 ∧ z.re < 0 := by
+  exact MayerRatios.intervals ht
+
+/-- Even without imposing a bound on the entries, the gap example fails. -/
+theorem gapNoJacobi (J : ℕ → ℕ → ℝ)
+    (hs : ∀ i j, J i j = J j i) (hb : ∀ i j, i+1 < j → J i j = 0) :
+    ¬ ∀ n, firstColumn J n 0 = moment (shell 4) n := by
+  exact MayerRatios.gapNoJacobi J hs hb
 
 /-- An explicit pair of facing triples detects any failure of midpoint log concavity. -/
 theorem sixSiteObstruction {τ : Measure ℝ} (ht : Thresholds 1 τ)

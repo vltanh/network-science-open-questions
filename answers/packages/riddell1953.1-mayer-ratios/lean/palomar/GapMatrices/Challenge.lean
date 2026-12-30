@@ -142,6 +142,9 @@ def inside [Fintype ι] (D : Set (Space d)) (x : ι → Space d) : ℝ :=
 def gasCoeff (f : Space d → ℝ) (D : Set (Space d)) (n : ℕ) :=
   (∫ x : Fin n → Space d, inside D x * boltzmann f x) / n.factorial
 
+def gasSum (f : Space d → ℝ) (D : Set (Space d)) (z : ℂ) :=
+  ∑' n, (gasCoeff f D n : ℂ) * z^n
+
 /-- Cubes with side length N, based at the origin. -/
 def cube (d N : ℕ) : Set (Space d) := Set.Icc 0 (fun _ => (N:ℝ))
 
@@ -270,6 +273,19 @@ theorem realZeros {τ : Measure ℝ} (ht : Thresholds 1 τ) :
       (∑' n, (((∫ X : Fin n → Space 1, boltzmann (thresholdGas τ) X
         ∂Measure.pi (fun _ => μ)) / n.factorial : ℝ) : ℂ) * z^n) = 0 →
       z.im = 0 ∧ z.re < 0 := by sorry
+
+/-- Uniform activity on unions of at most six intervals tests convexity of the gap cost. -/
+theorem intervals {τ : Measure ℝ} (ht : Thresholds 1 τ) :
+    (∀ x h : ℝ, 0 < h → τ.real (Set.Iic x) * τ.real (Set.Iic (x+2*h)) ≤
+      τ.real (Set.Iic (x+h))^2) ↔
+    ∀ (A : List (ℝ × ℝ)), A.length ≤ 6 → ∀ z : ℂ,
+      gasSum (thresholdGas τ) {x | ∃ p ∈ A, x 0 ∈ Set.Ico p.1 p.2} z = 0 →
+      z.im = 0 ∧ z.re < 0 := by sorry
+
+/-- Even without imposing a bound on the entries, the gap example fails. -/
+theorem gapNoJacobi (J : ℕ → ℕ → ℝ)
+    (hs : ∀ i j, J i j = J j i) (hb : ∀ i j, i+1 < j → J i j = 0) :
+    ¬ ∀ n, firstColumn J n 0 = moment (shell 4) n := by sorry
 
 /-- An explicit pair of facing triples detects any failure of midpoint log concavity. -/
 theorem sixSiteObstruction {τ : Measure ℝ} (ht : Thresholds 1 τ)

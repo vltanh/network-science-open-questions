@@ -695,6 +695,8 @@ elab "#audit_package" : command => do
     `GapMatricesChallenge.monotoneJacobi,
     `GapMatricesChallenge.monotonePressure,
     `GapMatricesChallenge.realZeros,
+    `GapMatricesChallenge.intervals,
+    `GapMatricesChallenge.gapNoJacobi,
     `GapMatricesChallenge.sixSiteObstruction,
     `SpherePressureChallenge.sphereRepulsive,
     `SpherePressureChallenge.thermodynamic,
