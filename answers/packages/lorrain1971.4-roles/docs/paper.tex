@@ -1,0 +1,238 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\loss}{\operatorname{loss}}
+\newcommand{\obs}{\operatorname{err}}
+\hypersetup{
+ pdftitle={Stable reduction of roles and positions in finite social networks},
+ pdfauthor={Formal Network Science},
+ pdfsubject={Structural distance in the categories of Lorrain and White}}
+\title[Stable reduction of roles and positions]{Stable reduction of roles and positions\\ in finite social networks}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 91D30. Secondary 05C60, 08A30, 68Q45}
+\keywords{Structural equivalence, role algebra, blockmodeling, partition refinement}
+\date{}
+\begin{document}
+\begin{abstract}
+Lorrain and White asked how to find a simple functorial reduction of a network without letting a few exceptional ties destroy its structure. We charge both edits to the data and distinctions suppressed by the reduction. For a finite incidence tensor and partial multiplication table, suppose the smallest classes of actors and relation labels in the clean lossless reduction have sizes $b$ and $c$. With $t$ errors, $2t<\min\{b^2,c\}$ guarantees a unique simplest report, recoverable in polynomial time. If the reduced labels already have distinct supports, the bound improves to $2t<\min\{b^2,c^2\}$. Both thresholds are sharp for recovering the assignments and the quotient together. When only generating ties are observed, fitting them before forming compounds gives a separate guarantee.
+\end{abstract}
+\maketitle
+
+\section{A distance for functorial reduction}
+
+A single mistaken link can propagate through many compounds. Lorrain and White \cite[p.~78]{lw} ask for a numerical way to trade structural error against simplicity. Their categories allow two labels with identical ties to act differently in products. Consequently even a perfect clustering of all the tie matrices can lose information relevant to reduction.
+
+The criterion here combines counting errors against ideal blocks, as in generalized blockmodeling \cite{zib}, with explicit tests of composition. Boorman and White \cite[Definition~11]{bw} compare role semigroups using a joint reduction. Pattison et al.\ \cite{pw} measure fit to hypothesized path inclusions. Otter and Porter \cite[\S\S8--11]{op} link positional and role analysis and raise stability questions. Motamed, Otter and Roff \cite[Theorems~2.18 and~5.6, \S7]{mor} develop functoriality for positional reductions and discuss approximate equivalence. We seek a deterministic guarantee against arbitrary errors for a specified observation scheme. The operator tests use the state refinement principle of Moore \cite[Theorem~6]{moore}.
+
+\subsection{What is observed}
+Fix finite nonempty sets $V$ of actors and $M$ of relation labels. A table $X$ consists of
+\[
+ X_m(x,y)\in\{0,1\},\qquad X(m,n)\in M\cup\{\bot\}.
+\]
+These are individual directed incidences, including diagonal entries, and a partial multiplication table, with $\bot$ denoting an undefined product. The terms $m,n$ may themselves be compound labels. In this observation scheme both arrays are supplied. Section~\ref{sec:gen} treats observations of generators alone.
+
+Use the category laws of \cite[p.~55]{lw}. Every label occurs. A product $mn$ exists exactly when there is a chain $x\mathrel m y\mathrel n z$, and the product labels every such pair $(x,z)$. On every realized chain of length three require $(mn)p=m(np)$. In particular no arbitrary bracketing condition is imposed on unrealized chains. A product's support can strictly contain the relational composite \cite[p.~57]{lw}. There need be no distinguished identity or prescribed converse operation.
+
+\subsection{What a report means}
+A repair is a category $C$ on $V,M$. A reduction groups its labels into classes $R$ and its actors into classes $P$. We use the following structural version of \cite[pp.~61--64]{lw}.
+\begin{itemize}
+\item Form the graph of a label class by taking the union over its members. Actors in the same class must be structurally equivalent for these unions, that is, have equal incoming and outgoing profiles against every actor.
+\item On the class sets require a category $Q$ whose incidence bits are these common union bits. Every defined product of $C$ must map to the product of its images in $Q$.
+\end{itemize}
+The class maps are onto. Each reduced tie comes from an actual tie, and if a reduced product is defined, its witnessing chain lifts to a chain in $C$. Indeed the union bits hold for any chosen representatives of the actors, including a common middle representative. Thus $Q$ is fixed by the partitions and $C$ when it exists. The reduction is a functor in the sense of the source. We call $(P,R,Q)$ a report and compare reports up to renaming classes while retaining the assignments of the named actors and labels.
+
+Write $\widehat Q_m(x,y)$ for the quotient bit pulled back to $m,x,y$. Write $\widehat Q(m,n)$ for the quotient product at $[m],[n]$, with value a class or $\bot$. Extend the class map $r$ on $M$ by $r(\bot)=\bot$. For data $D$, possibly inconsistent, define
+\begin{align*}
+ H(C,D)&=\Ham(C_{\bullet},D_{\bullet})+\Ham(C(\cdot,\cdot),D(\cdot,\cdot)),\\
+ \loss(C,Q)&=\Ham(C_{\bullet},\widehat Q_{\bullet})+
+     \Ham(rC(\cdot,\cdot),\widehat Q(\cdot,\cdot)),\\
+ \cost_D(C,Q)&=H(C,D)+\loss(C,Q).
+\end{align*}
+Here $\Ham$ counts differing entries over the whole indicated array. Loss counts suppressed absences of ties and undefined products, allowing identification of output names within a class. A report's distance is the minimum cost over its repairs. This is a distortion criterion, with no symmetry requirement between data and a report.
+
+Minimize $|P|+|R|$ at distance at most $t$, returning every tie and reporting infeasibility if necessary. The same guarantees hold for any complexity strictly increasing in each class count. This is a finite prescription. Enumerate tables within $t$ raw edits, test the category laws, enumerate partition pairs and test the reduction and cost. The repaired category supplies the exact functor. A functor on the uncorrected data need not exist with those assignments.
+
+If the data change in $s$ entries, every fixed report's distance changes by at most $s$, by the triangle inequality before minimization. Thus all reports affordable at $t-s$ remain affordable at $t$, and all those affordable at $t$ after the change were affordable at $t+s$. For example, a unique simplest report affordable at $t-s$ persists if every other report of no greater complexity costs more than $t+s$. We next give intrinsic conditions ensuring recovery.
+
+\section{Lossless reductions}
+
+Call a map of tables with surjections on actors and labels a projection if it preserves and reflects every incidence bit and carries every product to the product of its images, including $\bot$.
+
+\begin{lemma}\label{lem:category}
+A projection from a category has a category as its target.
+\end{lemma}
+\begin{proof}
+Occurrences project. Any chain projects, and any target chain lifts by choosing arbitrary preimages for its actors and labels. The middle actors can be chosen consistently. Since the label map extended by $\bot$ reflects undefinedness, the domain condition follows. The endpoint inclusion and associativity follow by projecting the respective conclusions on lifted chains.
+\end{proof}
+
+Say $P,R$ are compatible with $X$ if all incidence bits are constant on the corresponding rectangles of labels and actors, and product classes, including $\bot$, are constant on rectangles of label classes.
+
+\begin{theorem}\label{thm:quotient}
+For compatible partitions of a category there is a projection to a category with these class maps.
+\end{theorem}
+\begin{proof}
+Choose representatives of the class names. Use their incidence bits and the images of their products. Compatibility makes both choices independent of representatives, yielding a projection. Apply Lemma~\ref{lem:category}.
+\end{proof}
+
+A projection gives a reduction of zero loss, and conversely zero loss makes both arrays compatible. We use \emph{position} for an actor class and \emph{role} for a label class.
+
+For any table $X$ let $P_X$ identify actors with equal rows and equal columns in every plane. Let $R_0$ identify labels with identical planes. To form $R_{k+1}$ retain a pair $m,n$ of $R_k$ precisely when, for every $i\in M$,
+\[
+ X(m,i)\equiv_k X(n,i),\qquad X(i,m)\equiv_k X(i,n),
+\]
+where $\equiv_k$ means $R_k$ extended by the separate singleton $\bot$. Write $R_X=\bigcap_k R_k$. Refinement stops at the first unchanged partition, in at most $|M|$ rounds.
+
+\begin{theorem}\label{thm:canonical}
+The pair $P_X,R_X$ is compatible and is coarser in each coordinate than every compatible pair for $X$.
+\end{theorem}
+\begin{proof}
+Each stage is an equivalence by induction. At the limit one can replace either operand by an equivalent label and preserve the output class. Replacing both follows by transitivity. Changing a label in a tie preserves the bit by stage zero. Changing each endpoint preserves the bit by the actor test. Conversely a compatible pair passes the actor and stage-zero tests. If its labels agree within classes at stage $k$, product compatibility makes them agree at the next stage.
+\end{proof}
+
+The canonical report takes these partitions and the induced category. When converses are specified by an involution transposing the planes and reversing products including definedness, the canonical partitions respect it. Indeed transposition preserves stage zero, and reversal interchanges the two context tests at each step. One may require such dual identifications for all competitors. An identity projects to an identity by surjectivity. An explicitly supplied diagonal plane forces singleton actor classes in a lossless report.
+
+\section{Recovery from errors}
+
+A report can be studied on the original index sets by a table $Y$ with compatible partitions $P,R$. Use $\widehat Q$ for its incidence and choose a representative of each defined product class for its product entries. The choices are immaterial for
+\[
+ \obs_R(Y,D)=\Ham(Y_{\bullet},D_{\bullet})
+        +\Ham(rY(\cdot,\cdot),rD(\cdot,\cdot)).
+\]
+The table $Y$ is used only to express the report on common coordinates.
+
+\begin{lemma}\label{lem:penalty}
+For any tables $Y,C,D$ and label partition $R$,
+$\obs_R(Y,D)\le H(C,D)+\obs_R(Y,C)$.
+\end{lemma}
+\begin{proof}
+Apply the triangle inequality on each array. Mapping outputs to their classes cannot increase the number of differences.
+\end{proof}
+For a report and its repair, $\obs_R(Y,C)=\loss(C,Q)$. Thus its observable discrepancy is at most its cost.
+
+\subsection{The decoder}
+At threshold $t$ use the following tests on $D$.
+\begin{itemize}
+\item Compare the outgoing profiles of two actors over $(m,z)$, then their incoming profiles over $(m,z)$. Require at most $t$ differing entries in each comparison separately.
+\item At stage zero compare the planes of two labels, allowing at most $t$ differences.
+\item To pass the next stage a pair must pass the previous one. Compare the product rows of the labels and then their columns, counting a discrepancy when the outputs fail the previous test, with $\bot$ matching only itself. Allow at most $t$ discrepancies in each direction.
+\end{itemize}
+These are pairwise tests. We assume no transitivity for arbitrary noisy inputs.
+
+\begin{lemma}\label{lem:sound}
+Suppose $P,R$ are compatible with $Y$ and $\obs_R(Y,D)\le t$. Then every within-class actor pair passes the actor test and every within-class label pair passes all the label tests.
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:canonical} each actor comparison agrees everywhere in $Y$. The same holds for within-class label planes. A changed coordinate affects at most one comparison index for a fixed pair and direction, giving at most $t$ discrepancies. For product comparisons the outputs in $Y$ agree modulo $R$. By induction these output pairs pass the preceding test. Each failure on $D$ therefore requires an output class error at one of the compared entries. Again the comparison index is recovered from either entry by dropping the fixed operand.
+\end{proof}
+
+Suppose $X$ is a clean table with position sizes at least $b\ge1$ and role sizes at least $c\ge1$ under its canonical partitions. Use the bounds
+\begin{equation}\label{eq:margin}
+ 2t<\min\{b^2,bc,c^2\},\qquad
+ 2t<c\quad\text{or}\quad R_0=R_X .
+\end{equation}
+Without restrictions on roles $2t<\min\{b^2,c\}$ suffices. With distinct supports in the quotient it suffices that $2t<\min\{b^2,c^2\}$.
+
+\begin{theorem}\label{thm:decoder}
+Under \eqref{eq:margin}, if $\obs_{R_X}(X,D)\le t$, the actor test returns $P_X$ and every label test returns the corresponding clean stage. Their limiting relation is $R_X$.
+\end{theorem}
+\begin{proof}
+The canonical pair is compatible by Theorem~\ref{thm:canonical}. Lemma~\ref{lem:sound} supplies all true actor pairs. An unequal outgoing or incoming profile differs on an entire role times a position, hence in at least $bc$ places. A pair of distinct planes differs on at least $b^2$ entries. In any such comparison at most $t$ indices are affected by errors, so these unequal pairs fail. Equal planes pass by the same bound on affected indices, even when their labels will separate later.
+
+Suppose the previous stage has been recovered. A product comparison uses the true preceding classes. At most $t$ output errors are visible because the final classes refine those classes. Thus pairs retained in the clean step pass. If $R_0=R_X$ there are no new exclusions to check. Otherwise a newly excluded pair has a distinguishing operand $i$ in one direction. Every member of its final role gives the same distinction by product compatibility. At least $c-t>t$ of those distinctions survive. This proves the induction.
+\end{proof}
+
+\begin{theorem}\label{thm:refine}
+Under the hypotheses of Theorem~\ref{thm:decoder}, if $P,R$ are compatible with $Y$ and $\obs_R(Y,D)\le t$, then $P$ refines $P_X$ and $R$ refines $R_X$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:sound} to $Y$. All within-class pairs pass the tests, whose results are given by Theorem~\ref{thm:decoder}.
+\end{proof}
+
+\begin{theorem}\label{thm:agreement}
+Under \eqref{eq:margin}, suppose $X$ and $Y$ both have observable discrepancy at most $t$ relative to $D$ with label partition $R_X$. If $Y$ is compatible with $P_X,R_X$, then all their incidence bits agree and all their product outputs agree modulo $R_X$.
+\end{theorem}
+\begin{proof}
+Both tables are compatible with the same partitions by hypothesis and Theorem~\ref{thm:canonical}. Their incidence arrays differ in at most $2t$ places. One unequal entry would give an unequal block of size at least $b^2$. Likewise the output classes differ in at most $2t$ places but one differing product class forces at least $c^2$ discrepancies.
+\end{proof}
+
+\subsection{The simplest report}
+If $X$ is a category and $H(X,D)\le t$, its lossless canonical report is affordable. Lemma~\ref{lem:penalty} and Theorem~\ref{thm:refine} force every affordable competitor to refine the canonical pair under \eqref{eq:margin}. Hence a simplest one has the same partitions. Theorem~\ref{thm:agreement} fixes its quotient. This proves uniqueness of the report, allowing several repairs. The tests and block majorities recover it in polynomial time in the explicit input size. Use a strict majority of each incidence block. For a product rectangle, map the observed outputs to their recovered classes, including $\bot$, \emph{before} taking the majority. The rectangle sizes exceed $2t$. The algorithm needs $t$ but need not know $b,c$ or the class counts. This polynomial guarantee uses the stated promise. Outside it the finite search still applies.
+
+\section{Sharpness and observation schemes}
+
+The thresholds apply to the whole report. For a lower bound give two clean categories on the same named coordinates with different reports. At Hamming distance $h$ one observation within $\lceil h/2\rceil$ of each is obtained by taking half of the differing entries from either table, rounding to adjacent integers. No method can recover both reports from that observation. In the examples a block relation is pulled back to all actors, and each product with a specified output class uses one fixed label of that class.
+
+\subsection*{A plane}
+Use two positions of size $b$. Let $A$ be universal and $B$ omit just the first position squared. Give them $c$ and $c+1$ labels. All products return $A$. Every pair is composable, and all triples associate. Switching one $B$ label to $A$ changes $b^2$ entries and its role assignment. Keep the output label of $A$ fixed.
+
+\subsection*{A rectangle of products}
+On two positions of size $b$ take $A$ universal and $B$ the diagonal on positions, with $c$ labels each. Compare constant output $A$ with the rule $BB=B$ and all other products $A$. The latter is associative with $A$ absorbing, and the diagonal is closed under composition. The reports differ on a product, at cost $c^2$.
+
+\subsection*{A context}
+Use the same $A,B$ and add roles $J,J',K$ all supported just on the first position squared. Give these additional roles $c+1,c,c$ labels respectively. Return $B$ on $JK$ and $A$ on every other pair. All labels occur and all pairs concatenate through the first position. The exceptional composite lies in $B$. Every triple has output $A$ in both bracketings because neither output class is an exceptional operand. The roles with common support separate by the right context $K$ and the left context $J$. Moving a single $J$ label to $J'$ changes exactly $c$ products. Both inputs retain the required minimum multiplicities. The assignment changes even though the abstract quotient can be unchanged.
+
+\subsection{When only generators are measured}\label{sec:gen}
+Suppose the data are just named binary tie planes, and the compounds are inferred by Boolean composition. In this scheme measure Hamming edits only on the planes. Minimize the sum of the numbers of positions and distinct generating planes of a repaired array, identifying actors by equal incoming and outgoing profiles and labels by equal planes. Empty planes can be recorded separately and omitted from the morphisms.
+
+If the clean multiplicities of positions and identical planes are at least $b,c$, then
+\[
+ 2t<\min\{b^2,bc\}
+\]
+suffices for recovery of the entire clean array. Indeed the actor and stage-zero parts of the proof of Theorem~\ref{thm:decoder} apply without the product tests. Every other feasible array refines the recovered partitions by the same one-error-per-index argument. A simplest one has the same partitions and the incidence block majorities force the same array. In particular one can tolerate errors even for $c=1$ when positions are large enough.
+
+For the repaired array, every generator is the pullback of its matrix on positions. Pullback along an onto actor map commutes with relational composition, since a middle position has a representative. Thus every positive word is a pullback. Pullback also reflects equality and emptiness. Taking all nonempty positive products gives a category in the sense of \cite[pp.~56--57]{lw} and an exact projection to the position category. The recovery guarantee extends to every word length, although listing the semigroup may cost exponential time.
+
+If a formal diagonal on actors is adjoined, map it to the diagonal on positions. The composition rule is preserved, but its incidence need not be constant within position blocks. When actors are merged, the union for the identity class becomes the required within-position equivalence precisely when some positive word realizes the position diagonal. Otherwise the generator procedure gives the structural reduction before adjoining this diagonal.
+
+For example, take two groups of size $b\ge3$ and one generator linking precisely the pairs in the same group. An exceptional directed cross-link prevents the original groups from being structurally equivalent within their blocks. Identifying the generator with a diagonal on positions would force its endpoints together and hence merge the groups. The one-error decoder instead restores the within-group relation. Here that relation itself realizes the position diagonal.
+
+\subsection*{Scope of verification}
+The Lean library \cite{lean} proves the numbered statements for the finite arrays, with category laws where indicated. The optimization consequence, complexity estimates, converse convention, sharp examples and generator interpretation are manuscript arguments. The accompanying exact checks exercise the bounds and boundary cases.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{bw}
+S. A. Boorman and H. C. White, \emph{Social structure from multiple networks. II. Role structures},
+Amer. J. Sociol. \textbf{81} (1976), 1384--1446. \doi{10.1086/226228}.
+
+\bibitem{lw}
+F. Lorrain and H. C. White, \emph{Structural equivalence of individuals in social networks},
+J. Math. Sociol. \textbf{1} (1971), 49--80. \doi{10.1080/0022250X.1971.9989788}.
+
+\bibitem{moore}
+E. F. Moore, \emph{Gedanken-experiments on sequential machines},
+Automata Studies, Ann. Math. Stud. \textbf{34}, Princeton University Press, 1956, 129--154.
+\doi{10.1515/9781400882618-006}.
+
+\bibitem{mor}
+N. Motamed, N. Otter and E. Roff, \emph{Coalgebraic analysis of social systems}, preprint, 2026. \arx{2602.23211v2}.
+
+\bibitem{op}
+N. Otter and M. A. Porter, \emph{A unified framework for equivalences in social networks}, preprint, 2020. \arx{2006.10733}.
+
+\bibitem{pw}
+P. Pattison, S. Wasserman, G. Robins and A. M. Kanfer, \emph{Statistical evaluation of algebraic constraints for social networks}, J. Math. Psych. \textbf{44} (2000), 536--568. \doi{10.1006/jmps.1999.1261}.
+
+\bibitem{zib}
+A. \v Ziberna, \emph{Generalized blockmodeling of valued networks}, Social Networks \textbf{29} (2007), 105--126. \doi{10.1016/j.socnet.2006.04.002}.
+
+\bibitem{lean}
+Formal Network Science, \emph{RoleRepair}, Lean~4 library for stable reduction of roles and positions (2026).
+\par\url{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/lorrain1971.4-roles/lean}
+\end{thebibliography}
+\end{document}
