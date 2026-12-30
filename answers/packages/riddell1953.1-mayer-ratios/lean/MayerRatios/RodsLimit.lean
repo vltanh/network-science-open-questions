@@ -19,7 +19,7 @@ theorem gridMass {τ : Measure ℝ} (ht : Thresholds 1 τ) {m : ℕ} (hm : 0 < m
 
 /-- Grid coefficients are bounded by ideal-gas coefficients and converge up to either wall. -/
 theorem coefficientLimit {μ : Measure Axis} [IsFiniteMeasure μ]
-    {τ : Measure ℝ} (ht : Thresholds 1 τ) (hl : Concave.IntervalLaw τ)
+    {τ : Measure ℝ} (ht : Thresholds 1 τ)
     (s : Option ℝ) (r : ℕ) :
     let A := fun m => discrete μ m (Concave.Mesh.weight τ 0 m) (point m) (cutoff m s) r
     Tendsto A atTop (𝓝 (coefficient μ τ s r)) ∧
@@ -32,14 +32,14 @@ theorem coefficientLimit {μ : Measure Axis} [IsFiniteMeasure μ]
         (Grid.measurable_prefix m _ (Approx.point_measurable m) _).aestronglyMeasurable
     · filter_upwards [eventually_gt_atTop 0] with m hm
       filter_upwards with X
-      have h := Grid.prefix_range (Concave.Mesh.weights hl 0 hm) (gridMass ht hm)
+      have h := Grid.prefix_range (Concave.Mesh.weight_nonneg τ 0 m) (gridMass ht hm)
         (cutoff m s) (point m ∘ X)
       exact (Real.norm_of_nonneg h.1).le.trans h.2
     · exact integrable_const _
     · filter_upwards with X
       by_cases h : ∀ i, before s (X i) <;> simpa only [h] using Approx.prefix_limit ht s X
   · intro m hm
-    exact Grid.discrete_range (Concave.Mesh.weights hl 0 hm) (gridMass ht hm)
+    exact Grid.discrete_range (Concave.Mesh.weight_nonneg τ 0 m) (gridMass ht hm)
       (Approx.point_measurable m) (cutoff m s) r
 
 end

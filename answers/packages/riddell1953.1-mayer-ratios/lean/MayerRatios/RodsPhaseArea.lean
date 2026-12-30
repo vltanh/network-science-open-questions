@@ -147,7 +147,7 @@ lemma lag_left (x : ℂ) :
   exact sum_congr rfl fun i _ => by rw [swap x, mul_neg, neg_neg]
 
 /-- A convex combination of nonzero vectors in a common sector stays nonzero. -/
-lemma mixture (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+lemma mixture (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     (hz : 0 < z.im) (hx : x ≠ 0)
     (ha : ∀ i ≤ m, Z (n-m-i) ≠ 0 ∧ Turn z x (Z (n-m-i))) :
     lag m w Z n ≠ 0 ∧ Turn z x (lag m w Z n) := by
@@ -157,16 +157,16 @@ lemma mixture (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 
       rw [lag_right]
       have h₁ (i : ℕ) (hi : i ∈ range (m+1)) :=
         side_pos hz hx (h i hi).1 (h i hi).2
-      refine sum_pos' (fun i hi => mul_nonneg (hw.pos i) (h₁ i hi).le) ?_
+      refine sum_pos' (fun i hi => mul_nonneg (hw i) (h₁ i hi).le) ?_
       obtain ⟨i,hi,hwi⟩ := exists_ne_zero_of_sum_ne_zero (ht.trans_ne one_ne_zero)
-      exact ⟨i,hi,mul_pos (lt_of_le_of_ne (hw.pos i) hwi.symm) (h₁ i hi)⟩
+      exact ⟨i,hi,mul_pos (lt_of_le_of_ne (hw i) hwi.symm) (h₁ i hi)⟩
     intro he
     rw [he] at hp
     simp [area] at hp
   · change 0 ≤ area x _ ∧ 0 ≤ area _ _
     rw [lag_right,lag_left]
-    exact ⟨sum_nonneg fun i hi => mul_nonneg (hw.pos i) (h i hi).2.1,
-      sum_nonneg fun i hi => mul_nonneg (hw.pos i) (h i hi).2.2⟩
+    exact ⟨sum_nonneg fun i hi => mul_nonneg (hw i) (h i hi).2.1,
+      sum_nonneg fun i hi => mul_nonneg (hw i) (h i hi).2.2⟩
 
 end Phase
 

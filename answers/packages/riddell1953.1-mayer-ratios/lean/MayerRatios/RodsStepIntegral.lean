@@ -25,7 +25,7 @@ lemma relabel [Fintype κ] (a : Axis → ℕ) (e : ι ≃ κ) (f : (ι → ℕ) 
   refine integral_congr_ae (.of_forall fun X => (h _ _ ?_).symm)
   exact fun i => congrArg a (Equiv.piCongrLeft_apply_apply (fun _ => Axis) e X i)
 
-lemma mark_integrable (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+lemma mark_integrable (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     (ha : Measurable a) (N : ℕ) (i : ι) :
     Integrable (fun X => marked m w N i (a ∘ X)) (sample μ ι) := by
   have hs : MeasurableSet {X : ι → Axis | a (X i) = N} :=
@@ -35,7 +35,7 @@ lemma mark_integrable (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1)
   simp only [marked,Set.indicator,Function.comp_apply,Set.mem_ofPred_eq]
 
 /-- Each label contributes the same integral at the added site. -/
-lemma total_increment (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+lemma total_increment (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     (ha : Measurable a) (N : ℕ) (i : ι) :
     (∫ X, prefixWeight m w (N+1) (a ∘ X) ∂sample μ ι) -
       (∫ X, prefixWeight m w N (a ∘ X) ∂sample μ ι) =
@@ -51,7 +51,7 @@ lemma total_increment (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1)
     sum_congr rfl (fun j _ => he j),sum_const,nsmul_eq_mul,card_univ]
 
 /-- Pinning the distinguished label gives the site mass times the averaged prefix integral. -/
-lemma pin (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+lemma pin (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     (ha : Measurable a) (N : ℕ) :
     (∫ X, marked m w N none (a ∘ X) ∂sample μ (Option ι)) =
       μ.real {x | a x = N} * ∑ k ∈ range (m+1), w k *
@@ -80,7 +80,7 @@ lemma pin (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
       simp_rw [integral_const_mul]
       rfl
 
-lemma step (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+lemma step (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     (ha : Measurable a) (N r : ℕ) :
     discrete μ m w a (N+1) (r+1) - discrete μ m w a N (r+1) =
       μ.real {x | a x = N} * ∑ k ∈ range (m+1), w k * discrete μ m w a (N-m-k) r := by

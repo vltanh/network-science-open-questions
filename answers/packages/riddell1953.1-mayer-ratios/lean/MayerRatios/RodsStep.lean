@@ -33,7 +33,7 @@ end Grid
 
 /-- The finite grid partition function satisfies the delayed recurrence for any site masses. -/
 theorem gridStep {μ : Measure Axis} [IsFiniteMeasure μ] {m : ℕ} {w : ℕ → ℝ}
-    (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+    (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     {a : Axis → ℕ} (ha : Measurable a) (z : ℂ) :
     Evolution m w (fun i => μ.real {x | a x = i}) z (partition μ m w a z) := by
   have hs (N : ℕ) : HasSum (fun r => (discrete μ m w a N r : ℂ) * z^r)

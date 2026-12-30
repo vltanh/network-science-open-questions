@@ -13,13 +13,13 @@ noncomputable section
 variable {m : ℕ} {w : ℕ → ℝ} {ι : Type} [Fintype ι]
 variable {μ : Measure Axis} [IsFiniteMeasure μ] {a : Axis → ℕ}
 
-lemma factor_range (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+lemma factor_range (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     (i j : ℕ) : 0 ≤ factor m w i j ∧ factor m w i j ≤ 1 := by
   constructor
-  · exact sum_nonneg fun k _ => by split <;> first | exact hw.pos k | exact le_rfl
-  exact le_trans (sum_le_sum fun k _ => by split <;> first | exact le_rfl | exact hw.pos k) ht.le
+  · exact sum_nonneg fun k _ => by split <;> first | exact hw k | exact le_rfl
+  exact le_trans (sum_le_sum fun k _ => by split <;> first | exact le_rfl | exact hw k) ht.le
 
-lemma prefix_range (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+lemma prefix_range (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     (N : ℕ) (u : ι → ℕ) : 0 ≤ prefixWeight m w N u ∧ prefixWeight m w N u ≤ 1 := by
   unfold prefixWeight
   split
@@ -34,7 +34,7 @@ lemma measurable_prefix (m : ℕ) (w : ℕ → ℝ) (ha : Measurable a) (N : ℕ
     Measurable.of_eval fun i => ha.comp (measurable_pi_apply i)
   exact (measurable_of_countable (prefixWeight m w N)).comp hx
 
-lemma prefix_integrable (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+lemma prefix_integrable (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     (ha : Measurable a) (N : ℕ) : Integrable (fun X : ι → Axis => prefixWeight m w N (a ∘ X))
       (Measure.pi (fun _ => μ)) := by
   refine (integrable_const (1:ℝ)).mono'
@@ -42,7 +42,7 @@ lemma prefix_integrable (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+
   rw [Real.norm_of_nonneg (prefix_range hw ht N _).1]
   exact (prefix_range hw ht N _).2
 
-lemma discrete_range (hw : Concave.Weights (m+1) w) (ht : ∑ i ∈ range (m+1), w i = 1)
+lemma discrete_range (hw : ∀ i, 0 ≤ w i) (ht : ∑ i ∈ range (m+1), w i = 1)
     (ha : Measurable a) (N r : ℕ) :
     0 ≤ discrete μ m w a N r ∧ discrete μ m w a N r ≤ μ.real Set.univ ^ r / r.factorial := by
   have hi := prefix_integrable (ι := Fin r) (μ := μ) hw ht ha N

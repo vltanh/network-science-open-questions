@@ -354,7 +354,11 @@ import all MayerRatios.RodGramIntegral
 import all MayerRatios.RodGramKernel
 import all MayerRatios.RodRate
 import all MayerRatios.Rods
+import all MayerRatios.RodsAtom
+import all MayerRatios.RodsConvexDefs
 import all MayerRatios.RodsDefs
+import all MayerRatios.RodsFacing
+import all MayerRatios.RodsFailure
 import all MayerRatios.RodsIsolate
 import all MayerRatios.RodsLimit
 import all MayerRatios.RodsLimitCells
@@ -364,6 +368,7 @@ import all MayerRatios.RodsOrientation
 import all MayerRatios.RodsPhase
 import all MayerRatios.RodsPhaseArea
 import all MayerRatios.RodsSeries
+import all MayerRatios.RodsSlope
 import all MayerRatios.RodsStep
 import all MayerRatios.RodsStepBounds
 import all MayerRatios.RodsStepIntegral

@@ -40,19 +40,19 @@ lemma power_entire {c : ℕ → ℝ} {V : ℝ} (hb : ∀ n, 0 ≤ c n ∧ c n �
 def stepSum (μ : Measure Axis) (τ : Measure ℝ) (s : Option ℝ) (m : ℕ) (z : ℂ) :=
   partition μ m (Mesh.weight τ 0 m) (point m) z (cutoff m s)
 
-lemma power_bound (ht : Thresholds 1 τ) (hl : IntervalLaw τ) (s : Option ℝ) (n : ℕ) :
+lemma power_bound (ht : Thresholds 1 τ) (s : Option ℝ) (n : ℕ) :
     0 ≤ coefficient μ τ s n ∧
       coefficient μ τ s n ≤ μ.real Set.univ ^ n / n.factorial := by
-  obtain ⟨h,hb⟩ := coefficientLimit (μ := μ) ht hl s n
+  obtain ⟨h,hb⟩ := coefficientLimit (μ := μ) ht s n
   refine isClosed_Icc.mem_of_tendsto h ?_
   exact (eventually_gt_atTop 0).mono fun m hm => hb m hm
 
-lemma step_entire (ht : Thresholds 1 τ) (hl : IntervalLaw τ) (s : Option ℝ)
+lemma step_entire (ht : Thresholds 1 τ) (s : Option ℝ)
     {m : ℕ} (hm : 0 < m) : Differentiable ℂ (stepSum μ τ s m) :=
-  power_entire (V := μ.real Set.univ) fun n => (coefficientLimit ht hl s n).2 m hm
+  power_entire (V := μ.real Set.univ) fun n => (coefficientLimit ht s n).2 m hm
 
 /-- Local uniform convergence follows from the same exponential majorant for every mesh. -/
-lemma sumLimit (ht : Thresholds 1 τ) (hl : IntervalLaw τ) (s : Option ℝ) (z : ℂ) :
+lemma sumLimit (ht : Thresholds 1 τ) (s : Option ℝ) (z : ℂ) :
     Tendsto (fun x : ℕ × ℂ => stepSum μ τ s x.1 x.2)
       (atTop ×ˢ 𝓝 z) (𝓝 (grand μ τ s z)) := by
   let A (m n : ℕ) := discrete μ m (Mesh.weight τ 0 m) (point m) (cutoff m s) n
@@ -63,18 +63,18 @@ lemma sumLimit (ht : Thresholds 1 τ) (hl : IntervalLaw τ) (s : Option ℝ) (z 
     (f := fun x : ℕ × ℂ => fun n => (A x.1 n : ℂ) * x.2^n)
     (Real.summable_pow_div_factorial (μ.real Set.univ * M)) (fun n => ?_) ?_
   · exact (Complex.continuous_ofReal.continuousAt.tendsto.comp
-      ((coefficientLimit (μ := μ) ht hl s n).1.comp tendsto_fst)).mul (tendsto_snd.pow n)
+      ((coefficientLimit (μ := μ) ht s n).1.comp tendsto_fst)).mul (tendsto_snd.pow n)
   filter_upwards [(eventually_gt_atTop (0:ℕ)).prod_mk hv] with x hx
   intro n
-  obtain ⟨ha,hb⟩ := (coefficientLimit (μ := μ) ht hl s n).2 x.1 hx.1
+  obtain ⟨ha,hb⟩ := (coefficientLimit (μ := μ) ht s n).2 x.1 hx.1
   rw [norm_mul,Complex.norm_real,Real.norm_of_nonneg ha,norm_pow,mul_pow,← div_mul_eq_mul_div]
   exact mul_le_mul hb (pow_le_pow_left₀ (norm_nonneg _) hx.2 n) (by positivity) (ha.trans hb)
 
-lemma sumValue (ht : Thresholds 1 τ) (hl : IntervalLaw τ) (s : Option ℝ) (z : ℂ) :
+lemma sumValue (ht : Thresholds 1 τ) (s : Option ℝ) (z : ℂ) :
     Tendsto (fun m => stepSum μ τ s m z) atTop (𝓝 (grand μ τ s z)) := by
     have h : Tendsto (fun n : ℕ => (n,z)) atTop (atTop ×ˢ 𝓝 z) :=
       tendsto_id.prodMk tendsto_const_nhds
-    have hx := (sumLimit (μ := μ) ht hl s z).comp h
+    have hx := (sumLimit (μ := μ) ht s z).comp h
     simpa only [Function.comp_def] using hx
 
 lemma firstCoeff (μ : Measure Axis) [IsFiniteMeasure μ] (τ : Measure ℝ) (s : Option ℝ) :
@@ -90,9 +90,9 @@ lemma grand_one (μ : Measure Axis) [IsFiniteMeasure μ] (τ : Measure ℝ) (s :
   · simp [firstCoeff]
   exact fun n hn => by simp [zero_pow hn]
 
-lemma grand_pos (ht : Thresholds 1 τ) (hl : IntervalLaw τ) (s : Option ℝ)
+lemma grand_pos (ht : Thresholds 1 τ) (s : Option ℝ)
     {z : ℂ} (hz : z.im = 0) (hp : 0 ≤ z.re) : 1 ≤ (grand μ τ s z).re := by
-  have h := Finite.gas_summable _ _ (power_bound (μ := μ) ht hl s) z
+  have h := Finite.gas_summable _ _ (power_bound (μ := μ) ht s) z
   rw [grand,Complex.re_tsum h]
   have he (n : ℕ) :
       ((coefficient μ τ s n : ℂ)*z^n).re = coefficient μ τ s n * z.re ^ n := by
@@ -100,7 +100,7 @@ lemma grand_pos (ht : Thresholds 1 τ) (hl : IntervalLaw τ) (s : Option ℝ)
     rw [← Complex.ofReal_pow,← Complex.ofReal_mul,Complex.ofReal_re]
   have ha (n : ℕ) : 0 ≤ ((coefficient μ τ s n : ℂ)*z^n).re := by
     rw [he]
-    exact mul_nonneg (power_bound ht hl s n).1 (pow_nonneg hp _)
+    exact mul_nonneg (power_bound ht s n).1 (pow_nonneg hp _)
   have h' := (Complex.reCLM.hasSum h.hasSum).summable
   have h₀ := h'.le_tsum 0 (fun i _ => ha i)
   simpa only [Complex.reCLM_apply,Function.comp_apply,he,firstCoeff,pow_zero,mul_one,Complex.ofReal_re] using h₀
