@@ -21,58 +21,13 @@ open scoped BigOperators Classical
 
 noncomputable section
 
-/-- The coefficient of degree n in the product of a monomial with a binomial. -/
-def weight (t : ℝ) (k m n : ℕ) : ℝ :=
-  if k ≤ n then (m.choose (n - k) : ℝ) * t ^ (n - k) else 0
-
-/-- Component of the mixture at its positive radius.
-The pair indexes the size after deletion and the number of free sites. -/
-def term (t : ℝ) (a : ℕ × ℕ → ℝ) (n : ℕ) (i : ℕ × ℕ) : ℝ :=
-  a i * weight t i.1 i.2 n
-
-/-- Mass at a fixed degree from components with fewer than c n choices. -/
-def rare (t c : ℝ) (a : ℕ × ℕ → ℝ) (n : ℕ) : ℝ :=
-  ∑' i : ℕ × ℕ, if (i.2 : ℝ) < c * n then term t a n i else 0
-
-/-- The normalized derivative coefficient at the negative activity edge. -/
-def normalized (R : ℝ) (b : ℕ → ℝ) (n : ℕ) : ℝ :=
-  (-1) ^ n * ((n : ℝ) + 1) * R ^ n * b (n + 1)
-
-/-- The normalized loss per vertex. -/
-def rate (v : ℕ → ℝ) (n : ℕ) : ℝ := -Real.log (v n) / n
-
-/-- Balanced branch sizes in a rooted tree with n edges. -/
-def splitSizes (n : ℕ) : Finset ℕ := Finset.Icc ((n + 2) / 3) (2 * n / 3)
-
 /-- The per-edge allowance for descending to the next smaller scale. -/
 def allowance (n : ℕ) : ℝ :=
   (6 * Real.log (n + 1 : ℝ) + 5) / n
 
-/-- Upper and lower estimates used on the horizontal and sloping mean offsets. -/
-def meanOffset (basal ψ : ℝ) : ℝ := (basal + ψ) / 2
-
-/-- Virial coefficient in the packing-fraction convention at close packing. -/
-def scaled (B : ℕ → ℝ) (j : ℕ) : ℝ :=
-  B (j + 1) * (Real.pi / (3 * Real.sqrt 2)) ^ j
-
-/-- Logarithmic virial correction at index j = i+1, in packing-fraction units. -/
-def correction (B : ℕ → ℝ) (i : ℕ) : ℝ :=
-  (scaled B (i + 1) - 3) / ((i : ℝ) + 1)
-
-/-- Term of the pressure integral at density fraction (36/37)³. -/
-def probe (B : ℕ → ℝ) (i : ℕ) : ℝ :=
-  scaled B (i + 1) * ((36 / 37 : ℝ) ^ 3) ^ (i + 1) / ((i : ℝ) + 1)
-
 /-- Cauchy product of ordinary coefficient sequences. -/
 def convolution (f g : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (n + 1), f i * g (n - i)
-
-/-- Coefficients after multiplying an ordinary series by the variable. -/
-def forward (f : ℕ → ℝ) (n : ℕ) : ℝ := if n = 0 then 0 else f (n - 1)
-
-/-- Partial sum through index n. -/
-def sectionSum (f : ℕ → ℝ) (x : ℝ) (n : ℕ) : ℝ :=
-  ∑ i ∈ Finset.range (n + 1), f i * x ^ i
 
 open Finset MeasureTheory
 
@@ -179,65 +134,11 @@ def graphMayer (f : Space d → ℝ) : ℕ → ℝ
   | 0 => 0
   | n+1 => (∫ x, connectedKernel (Fin n) f x ∂volume) / (n+1).factorial
 
-/-- Independent uniform priorities of the nonroot labels. -/
-def priorities (ι : Type) [Fintype ι] : Measure (ι → ℝ) :=
-  Measure.pi fun _ => volume.restrict (Set.Icc (0:ℝ) 1)
-
-namespace Tree
-
-/-- Displacements from the assigned parents of a pinned configuration. -/
-def increments (t : Tree ι) (x : ι → Space d) (i : ι) : Space d :=
-  x i - pinned x (t.parent i)
-
-/-- Each nonroot is joined to its parent. -/
-def mandatory [Fintype ι] (t : Tree ι) : Finset (Sym2 (Option ι)) :=
-  univ.image fun i => Sym2.mk (some i) (t.parent i)
-
-/-- Orient equal-level pairs by increasing priority and adjacent-level pairs
-toward the preceding level. Only a potential parent outranking the actual
-parent can give an optional adjacent-level edge. -/
-def optional [Fintype ι] (t : Tree ι) (p : ι → ℝ) : Finset (Sym2 (Option ι)) :=
-  ((univ : Finset (ι × ι)).filter (fun ij =>
-    (t.depth ij.1 = t.depth ij.2 ∧ p ij.1 < p ij.2) ∨
-    (t.depth ij.1 = t.depth ij.2 + 1 ∧ (t.parent ij.1).elim 0 p < p ij.2))).image
-      fun ij => Sym2.mk (some ij.1) (some ij.2)
-
-def inInterval [Fintype ι] (t : Tree ι) (p : ι → ℝ) (G : SimpleGraph (Option ι)) : Prop :=
-  t.mandatory ⊆ G.edgeFinset ∧ G.edgeFinset ⊆ t.mandatory ∪ t.optional p
-
-/-- Tree integrand in absolute positions and priorities. -/
-def positioned [Fintype ι] (t : Tree ι) (f : Space d → ℝ)
-    (z : (ι → Space d) × (ι → ℝ)) : ℝ :=
-  (∏ i, f (t.increments z.1 i)) * t.weight f (fun i => (t.increments z.1 i, z.2 i))
-
-end Tree
-
 /-- A weight on possible bonds to a distinguished test particle. -/
 structure Gate {d : ℕ} (g : Space d → ℝ) : Prop where
   meas : Measurable g
   nonneg : ∀ x, 0 ≤ g x
   le_one : ∀ x, g x ≤ 1
-
-def gateHalf {d : ℕ} (i : Fin d) (x : Space d) : ℝ := if 0 < x i then 1 else 0
-
-namespace Tree
-
-variable {ι : Type} {d : ℕ}
-
-/-- Only the children of the root see the additional weight. -/
-def tested [Fintype ι] (t : Tree ι) (f g : Space d → ℝ) (z : ι → Draw d) : ℝ :=
-  t.weight f z * ∏ j, if t.parent j = none then g (z j).1 else 1
-
-def testedMass [Fintype ι] (t : Tree ι) (f g : Space d → ℝ) :=
-  ∫ z, t.tested f g z ∂sample ι f
-
-end Tree
-
-/-- Rooted activity coefficients with the root bonds multiplied by g. -/
-def gated {d : ℕ} (f g : Space d → ℝ) (n : ℕ) : ℝ :=
-  (∑' t : Tree (Fin n), t.testedMass f g) / n.factorial
-
-def halfSeries {d : ℕ} (f : Space d → ℝ) (i : Fin d) := gated f (gateHalf i)
 
 def stepSeries (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^n
 
@@ -264,13 +165,6 @@ def limitingRadius {d : ℕ} (f : Space d → ℝ) (H : ℝ) :=
 def energy (h : Space d → ℝ) := ∫ x, (∫ y, h y * h (y + x))^2
 
 def edgePressure (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^(n+1) / (n+1:ℝ)
-
-/-- Coefficients of V' = L V. -/
-def LogRates (V L : ℕ → ℝ) : Prop :=
-  ∀ n : ℕ, (n+1:ℝ)*V (n+1) = convolution L V n
-
-/-- Coefficients of V = 1 + x A U. -/
-def Renews (V A U : ℕ → ℝ) : Prop := V 0 = 1 ∧ ∀ n, V (n+1) = convolution A U n
 
 /-- All pairs of distinct particles carry the physical Boltzmann factor. -/
 def boltzmann [Fintype ι] (f : Space d → ℝ) (x : ι → Space d) :=
@@ -459,3 +353,123 @@ def centres {d : ℕ} (A : Set (Space d)) (L h : ℝ) :=
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
+
+namespace MayerRatios
+
+open Filter Topology
+open scoped BigOperators Classical
+
+noncomputable section
+
+/-- The coefficient of degree n in the product of a monomial with a binomial. -/
+def weight (t : ℝ) (k m n : ℕ) : ℝ :=
+  if k ≤ n then (m.choose (n - k) : ℝ) * t ^ (n - k) else 0
+
+/-- Component of the mixture at its positive radius.
+The pair indexes the size after deletion and the number of free sites. -/
+def term (t : ℝ) (a : ℕ × ℕ → ℝ) (n : ℕ) (i : ℕ × ℕ) : ℝ :=
+  a i * weight t i.1 i.2 n
+
+/-- Mass at a fixed degree from components with fewer than c n choices. -/
+def rare (t c : ℝ) (a : ℕ × ℕ → ℝ) (n : ℕ) : ℝ :=
+  ∑' i : ℕ × ℕ, if (i.2 : ℝ) < c * n then term t a n i else 0
+
+/-- The normalized derivative coefficient at the negative activity edge. -/
+def normalized (R : ℝ) (b : ℕ → ℝ) (n : ℕ) : ℝ :=
+  (-1) ^ n * ((n : ℝ) + 1) * R ^ n * b (n + 1)
+
+/-- The normalized loss per vertex. -/
+def rate (v : ℕ → ℝ) (n : ℕ) : ℝ := -Real.log (v n) / n
+
+/-- Balanced branch sizes in a rooted tree with n edges. -/
+def splitSizes (n : ℕ) : Finset ℕ := Finset.Icc ((n + 2) / 3) (2 * n / 3)
+
+/-- Upper and lower estimates used on the horizontal and sloping mean offsets. -/
+def meanOffset (basal ψ : ℝ) : ℝ := (basal + ψ) / 2
+
+/-- Virial coefficient in the packing-fraction convention at close packing. -/
+def scaled (B : ℕ → ℝ) (j : ℕ) : ℝ :=
+  B (j + 1) * (Real.pi / (3 * Real.sqrt 2)) ^ j
+
+/-- Logarithmic virial correction at index j = i+1, in packing-fraction units. -/
+def correction (B : ℕ → ℝ) (i : ℕ) : ℝ :=
+  (scaled B (i + 1) - 3) / ((i : ℝ) + 1)
+
+/-- Term of the pressure integral at density fraction (36/37)³. -/
+def probe (B : ℕ → ℝ) (i : ℕ) : ℝ :=
+  scaled B (i + 1) * ((36 / 37 : ℝ) ^ 3) ^ (i + 1) / ((i : ℝ) + 1)
+
+/-- Coefficients after multiplying an ordinary series by the variable. -/
+def forward (f : ℕ → ℝ) (n : ℕ) : ℝ := if n = 0 then 0 else f (n - 1)
+
+/-- Partial sum through index n. -/
+def sectionSum (f : ℕ → ℝ) (x : ℝ) (n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.range (n + 1), f i * x ^ i
+
+open Finset MeasureTheory
+
+variable {d : ℕ} {ι : Type}
+
+/-- Independent uniform priorities of the nonroot labels. -/
+def priorities (ι : Type) [Fintype ι] : Measure (ι → ℝ) :=
+  Measure.pi fun _ => volume.restrict (Set.Icc (0:ℝ) 1)
+
+namespace Tree
+
+/-- Displacements from the assigned parents of a pinned configuration. -/
+def increments (t : Tree ι) (x : ι → Space d) (i : ι) : Space d :=
+  x i - pinned x (t.parent i)
+
+/-- Each nonroot is joined to its parent. -/
+def mandatory [Fintype ι] (t : Tree ι) : Finset (Sym2 (Option ι)) :=
+  univ.image fun i => Sym2.mk (some i) (t.parent i)
+
+/-- Orient equal-level pairs by increasing priority and adjacent-level pairs
+toward the preceding level. Only a potential parent outranking the actual
+parent can give an optional adjacent-level edge. -/
+def optional [Fintype ι] (t : Tree ι) (p : ι → ℝ) : Finset (Sym2 (Option ι)) :=
+  ((univ : Finset (ι × ι)).filter (fun ij =>
+    (t.depth ij.1 = t.depth ij.2 ∧ p ij.1 < p ij.2) ∨
+    (t.depth ij.1 = t.depth ij.2 + 1 ∧ (t.parent ij.1).elim 0 p < p ij.2))).image
+      fun ij => Sym2.mk (some ij.1) (some ij.2)
+
+def inInterval [Fintype ι] (t : Tree ι) (p : ι → ℝ) (G : SimpleGraph (Option ι)) : Prop :=
+  t.mandatory ⊆ G.edgeFinset ∧ G.edgeFinset ⊆ t.mandatory ∪ t.optional p
+
+/-- Tree integrand in absolute positions and priorities. -/
+def positioned [Fintype ι] (t : Tree ι) (f : Space d → ℝ)
+    (z : (ι → Space d) × (ι → ℝ)) : ℝ :=
+  (∏ i, f (t.increments z.1 i)) * t.weight f (fun i => (t.increments z.1 i, z.2 i))
+
+end Tree
+
+def gateHalf {d : ℕ} (i : Fin d) (x : Space d) : ℝ := if 0 < x i then 1 else 0
+
+namespace Tree
+
+variable {ι : Type} {d : ℕ}
+
+/-- Only the children of the root see the additional weight. -/
+def tested [Fintype ι] (t : Tree ι) (f g : Space d → ℝ) (z : ι → Draw d) : ℝ :=
+  t.weight f z * ∏ j, if t.parent j = none then g (z j).1 else 1
+
+def testedMass [Fintype ι] (t : Tree ι) (f g : Space d → ℝ) :=
+  ∫ z, t.tested f g z ∂sample ι f
+
+end Tree
+
+/-- Rooted activity coefficients with the root bonds multiplied by g. -/
+def gated {d : ℕ} (f g : Space d → ℝ) (n : ℕ) : ℝ :=
+  (∑' t : Tree (Fin n), t.testedMass f g) / n.factorial
+
+def halfSeries {d : ℕ} (f : Space d → ℝ) (i : Fin d) := gated f (gateHalf i)
+
+/-- Coefficients of V' = L V. -/
+def LogRates (V L : ℕ → ℝ) : Prop :=
+  ∀ n : ℕ, (n+1:ℝ)*V (n+1) = convolution L V n
+
+/-- Coefficients of V = 1 + x A U. -/
+def Renews (V A U : ℕ → ℝ) : Prop := V 0 = 1 ∧ ∀ n, V (n+1) = convolution A U n
+
+end
+end MayerRatios

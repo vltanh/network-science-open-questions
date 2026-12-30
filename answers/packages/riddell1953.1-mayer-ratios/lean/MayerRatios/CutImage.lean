@@ -1,7 +1,7 @@
 module
 
 public import MayerRatios.CutPhase
-public import MayerRatios.SwitchLoss
+public import MayerRatios.SwitchInverse
 
 @[expose] public section
 

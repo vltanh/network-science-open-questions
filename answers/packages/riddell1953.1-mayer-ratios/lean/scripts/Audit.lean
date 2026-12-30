@@ -132,6 +132,18 @@ import all MayerRatios.CountLimit
 import all MayerRatios.CountSphere
 import all MayerRatios.CountTilt
 import all MayerRatios.Curvature
+import all MayerRatios.CutCompact
+import all MayerRatios.CutCompactTilt
+import all MayerRatios.CutComparison
+import all MayerRatios.CutDefs
+import all MayerRatios.CutImage
+import all MayerRatios.CutInterior
+import all MayerRatios.CutLead
+import all MayerRatios.CutMax
+import all MayerRatios.CutMove
+import all MayerRatios.CutNear
+import all MayerRatios.CutPhase
+import all MayerRatios.CutTest
 import all MayerRatios.Cycle
 import all MayerRatios.CycleGap
 import all MayerRatios.CycleLower
@@ -502,9 +514,6 @@ import all MayerRatios.SurfacePair
 import all MayerRatios.SurfaceTiling
 import all MayerRatios.Suscept
 import all MayerRatios.SwitchBranch
-import all MayerRatios.SwitchCompact
-import all MayerRatios.SwitchCompactNorm
-import all MayerRatios.SwitchCompactRegion
 import all MayerRatios.SwitchCount
 import all MayerRatios.SwitchCountLimit
 import all MayerRatios.SwitchCountMap
@@ -513,18 +522,15 @@ import all MayerRatios.SwitchDefs
 import all MayerRatios.SwitchDirection
 import all MayerRatios.SwitchDirectionAxis
 import all MayerRatios.SwitchDirectionFrequency
-import all MayerRatios.SwitchDom
 import all MayerRatios.SwitchFlow
 import all MayerRatios.SwitchInitial
 import all MayerRatios.SwitchInitialFrequency
 import all MayerRatios.SwitchInitialSinc
 import all MayerRatios.SwitchInverse
-import all MayerRatios.SwitchLoss
 import all MayerRatios.SwitchNear
 import all MayerRatios.SwitchOdds
 import all MayerRatios.SwitchPersistent
 import all MayerRatios.SwitchPhase
-import all MayerRatios.SwitchReal
 import all MayerRatios.SwitchTheorem
 import all MayerRatios.SwitchTranslate
 import all MayerRatios.SwitchTranslateScale
@@ -610,44 +616,48 @@ open Lean Elab Command
 elab "#audit_package" : command => do
   let env ← getEnv
   let targets : List Name := [
-    `MayerRatiosChallenge.everyShiftFails,
-    `MayerRatiosChallenge.fixedShiftPasses,
-    `MayerRatiosChallenge.freeBoundary,
-    `MayerRatiosChallenge.boundaryCriterion,
-    `MayerRatiosChallenge.edgeApproach,
-    `MayerRatiosChallenge.edgeMultiplicity,
-    `MayerRatiosChallenge.edgeFull,
-    `MayerRatiosChallenge.fieldDomain,
-    `MayerRatiosChallenge.folnerDomain,
-    `MayerRatiosChallenge.guardPressure,
-    `MayerRatiosChallenge.exactCounts,
-    `MayerRatiosChallenge.wallWeights,
-    `MayerRatiosChallenge.enclosedCounts,
     `MayerRatiosChallenge.graphRatio,
     `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.graphMayer_eq_mayer,
     `MayerRatiosChallenge.thermodynamic,
     `MayerRatiosChallenge.pressureSeries,
+    `MayerRatiosChallenge.growthBounds,
     `MayerRatiosChallenge.growthRange,
     `MayerRatiosChallenge.rodEquality,
+    `MayerRatiosChallenge.coefficientEquality,
+    `MayerRatiosChallenge.differenceBounds,
     `MayerRatiosChallenge.pressureContinuation,
     `MayerRatiosChallenge.pressureSingularity,
-    `MayerRatiosChallenge.differenceBounds,
     `MayerRatiosChallenge.dimensionEdge,
+    `MayerRatiosChallenge.uniformEdge,
     `MayerRatiosChallenge.edgeSum,
     `MayerRatiosChallenge.pressureCeiling,
     `MayerRatiosChallenge.edgeRange,
+    `MayerRatiosChallenge.markedMass,
+    `MayerRatiosChallenge.markedEdge,
     `MayerRatiosChallenge.volumeExp,
     `MayerRatiosChallenge.cycleGap,
     `MayerRatiosChallenge.cayleyLoss,
     `MayerRatiosChallenge.treeEndpoint,
+    `MayerRatiosChallenge.fieldDomain,
+    `MayerRatiosChallenge.folnerDomain,
+    `MayerRatiosChallenge.freeBoundary,
+    `MayerRatiosChallenge.boundaryCriterion,
+    `MayerRatiosChallenge.guardPressure,
+    `MayerRatiosChallenge.clippedPressure,
+    `MayerRatiosChallenge.edgeApproach,
+    `MayerRatiosChallenge.edgeMultiplicity,
+    `MayerRatiosChallenge.edgeFull,
     `MayerRatiosChallenge.shellPressure,
     `MayerRatiosChallenge.negativeSquare,
     `MayerRatiosChallenge.noSymmetricPowers,
     `MayerRatiosChallenge.lateFailure,
     `MayerRatiosChallenge.smoothFailure,
     `MayerRatiosChallenge.nonrealObstruction,
+    `MayerRatiosChallenge.everyShiftFails,
+    `MayerRatiosChallenge.fixedShiftPasses,
     `MayerRatiosChallenge.nonrealZeros,
+    `MayerRatiosChallenge.shiftedFailure,
     `MayerRatiosChallenge.smoothShifted,
     `MayerRatiosChallenge.monotoneMoments,
     `MayerRatiosChallenge.monotoneHankel,
@@ -655,13 +665,15 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.monotoneJacobi,
     `MayerRatiosChallenge.highBarrier,
     `MayerRatiosChallenge.lowBarrier,
+    `MayerRatiosChallenge.cutTest,
     `MayerRatiosChallenge.barrierTransition,
-    `MayerRatiosChallenge.realZeros,
-    `MayerRatiosChallenge.intervals,
     `MayerRatiosChallenge.sectorFree,
     `MayerRatiosChallenge.atomSector,
-    `MayerRatiosChallenge.smoothSectors,
     `MayerRatiosChallenge.genericSectors,
+    `MayerRatiosChallenge.smoothSectors,
+    `MayerRatiosChallenge.realZeros,
+    `MayerRatiosChallenge.intervals,
+    `MayerRatiosChallenge.concaveZeros,
     `MayerRatiosChallenge.bondVariation,
     `MayerRatiosChallenge.criticalPoint,
     `MayerRatiosChallenge.diffuseLimit,
@@ -679,6 +691,9 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.highPressure,
     `MayerRatiosChallenge.densityRate,
     `MayerRatiosChallenge.entropyRate,
+    `MayerRatiosChallenge.exactCounts,
+    `MayerRatiosChallenge.wallWeights,
+    `MayerRatiosChallenge.enclosedCounts,
     `MayerRatiosChallenge.sphereThreshold]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}

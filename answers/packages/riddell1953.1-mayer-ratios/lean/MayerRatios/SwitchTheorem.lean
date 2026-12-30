@@ -1,8 +1,7 @@
 module
 
-public import MayerRatios.SwitchNear
-public import MayerRatios.SwitchLoss
-public import MayerRatios.LowBarrier
+public import MayerRatios.CutTest
+public import MayerRatios.SwitchTranslate
 
 @[expose] public section
 
@@ -14,18 +13,66 @@ noncomputable section
 
 open Switch Barrier Threshold
 
-lemma Switch.seed {κ : Fluid} {r : ℝ} {P : ℂ → ℂ} (hr : 0 < r)
-    (ha : AnalyticOnNhd ℂ P (cut r)) (he : ∀ z ∈ cut r, κ.H z (P z) = 0)
-    (hx : ∀ x : ℝ, 0 < x → (P x).im = 0 ∧ 0 < (P x).re) :
-    ∃ z ∈ upper, κ.Leads z (P z) := by
-  have h : ((1:ℝ):ℂ) ∈ cut r := Or.inr (by rw [Complex.ofReal_re]; linarith)
-  have hv := leader_local (open_cut _) ha he h (lead_real one_pos (hx 1 one_pos).1 (he _ h))
-  have ht : Tendsto (post 1) (𝓝[>] 0) (𝓝 ((1:ℝ):ℂ)) := by
-    simpa only [post_zero] using ((continuous_post 1).tendsto 0).mono_left
-      (show 𝓝[>] (0:ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds)
-  obtain ⟨u,⟨_,hu⟩,hp⟩ := ((ht.eventually hv).and self_mem_nhdsWithin).exists
-  exact ⟨_,by change 0 < (post 1 u).im; rwa [post_im],hu⟩
+namespace Switch
 
+variable {p : ℝ}
+
+lemma safe (hp : 0 < p) (hp' : p ≤ 1) (hk : ratio p ≤ threshold) :
+    ¬ Cut.across (square one_pos le_rfl hp hp') 0 := by
+  let κ := square one_pos le_rfl hp hp'
+  rintro ⟨z,hz,s,t,hy,hπ,hs,ht,h⟩
+  rw [add_zero] at h
+  have hact : g p s = (z:ℂ) := activity_eq (κ := κ) hs
+  obtain ⟨_,hsin,hg⟩ := phaseJ hp hp' hy.le hπ
+  have hj : J p s = 0 := by
+    rw [hact,Complex.ofReal_im] at hg
+    have hd : p * ‖Phase.R p s‖^2 ≠ 0 :=
+      mul_ne_zero hp.ne' (pow_ne_zero _ (norm_ne_zero_iff.mpr (Phase.R_ne hp hp' hy.le hπ)))
+    have h₁ := (div_eq_zero_iff.mp hg.symm).resolve_right hd
+    exact (mul_eq_zero.mp h₁).resolve_left (mul_pos (Real.exp_pos _) hy).ne'
+  have hT : 0 ≤ T s := by
+    have h₀ := (Phase.gfactor hp s).symm.trans hact
+    rw [div_eq_iff (Complex.ofReal_ne_zero.mpr hp.ne'),
+      div_eq_iff (Phase.R_ne hp hp' hy.le hπ)] at h₀
+    rw [h₀,← Complex.ofReal_mul,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,add_zero,(Phase.components p s).2] at hsin
+    refine nonneg_of_mul_nonneg_right ?_ (mul_pos (Real.exp_pos s.re) hy)
+    rw [← hsin]
+    exact mul_nonneg_of_nonpos_of_nonpos (mul_nonpos_of_nonpos_of_nonneg hz.le hp.le)
+      (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Phase.qpos hp hp' _))
+        (Real.sin_pos_of_pos_of_lt_pi hy hπ).le)
+  obtain ⟨hb,hx,ho⟩ := atBoundary hp hp' hy hπ hT hj
+  have hu := (translated hp hp' hy hπ hb ho).2
+  rw [← hx,s.re_add_im,hact] at hu
+  apply lowOdds hy hπ hb (ho.symm.trans_le hk)
+  refine ⟨t-(s.re:ℂ),?_,by simpa using h⟩
+  change H 1 p z t = 0 at ht
+  rw [← hu,add_sub_cancel,ht,mul_zero]
+
+lemma crosses (hp : 0 < p) (hp' : p ≤ 1) (hk : threshold < ratio p) :
+    Cut.across (square one_pos le_rfl hp hp') 0 := by
+  let κ := square one_pos le_rfl hp hp'
+  obtain ⟨y,b,hy,hπ,hc,hb,ho,w,hw,hw'⟩ := highOdds hk
+  let x := abscissa y b
+  have hb' : admissible y b := ⟨hb.le,by positivity⟩
+  let z := -((1+2*b*c y)*Real.exp x/(Real.sinc y*p))
+  have hz : z < 0 := neg_neg_of_pos (div_pos (mul_pos hb'.2 (Real.exp_pos _))
+    (mul_pos (sinc_gt hy hπ) hp))
+  have he : activity κ (post x y) = (z:ℂ) := by
+    rw [show z = -((1+2*b*c y)*Real.exp x/(Real.sinc y*p)) from rfl,Complex.ofReal_neg]
+    exact (translated hp hp' hy hπ hb' ho).1
+  have ht : κ.H (activity κ (post x y)) (x+w) = 0 := by
+    have h := ((translated hp hp' hy hπ hb' ho).2 w).trans hw
+    exact (mul_eq_zero.mp h).resolve_left (Complex.ofReal_ne_zero.mpr (sinc_gt hy hπ).ne')
+  have hn : κ.β (post x y) ≠ 0 :=
+    (phaseJ hp hp' (by simpa using hy.le) (by simpa using hπ)).1
+  refine ⟨z,hz,post x y,x+w,by simpa,by simpa,?_,?_,by simpa using hw'⟩
+  · rw [← he]
+    exact H_activity hn
+  · rwa [← he]
+
+end Switch
+
+set_option maxHeartbeats 800000 in
 /-- At full width there is a sharp transition in the limiting location of partition zeros. -/
 theorem barrierTransition :
     let K := sInf {r : ℝ | ∃ y b : ℝ, 0 < y ∧ y < Real.pi ∧
@@ -43,25 +90,13 @@ theorem barrierTransition :
   intro p hp hp'
   let κ := square one_pos le_rfl hp hp'
   obtain ⟨hf,hl⟩ := law_laplace κ
-  have hr := (activityLaw (by decide) hf).1
-  obtain ⟨P,ha,he,hi,hx⟩ := barrier_branch one_pos le_rfl hp hp'
+  obtain ⟨P,hb,_⟩ := Cut.principal κ
   constructor
   · intro hk A hA h
-    apply withoutZeros (κ := κ) (P := P) hf hl _ A hA (fun ⦃z⦄ hz => h z hz)
-    refine lead_cut hr ha he (fun z hz t => branch_no_tie one_pos le_rfl hp hp'
-      hr ha he hi hx ?_ hz)
-    intro z s t hz hs ht h₁ h₂ h₃ h₄
-    by_contra hn
-    exact (dominates hp hp' hk h₁ h₂ h₃ (by
-      rwa [show g p s = z from activity_eq (κ := κ) hs]) (shared hs ht) hn).ne h₄
+    exact withoutZeros hf hl (Cut.dominant hb (safe hp hp' hk)) A hA (fun ⦃z⦄ hz => h z hz)
   intro hk
-  have h₀ := Switch.seed (κ := κ) hr ha he hx
-  have h₁ := loss hp hp' hk ha he hx
-  have hU : ∀ z ∈ upper, κ.H z (P z) = 0 := fun z hz => he z (upper_cut _ hz)
-  have hA := ha.mono (upper_cut _)
-  obtain ⟨s,hs,t,ht,hd,h₀',v,h₁',hb⟩ := neighbours hp hp' hA hU h₀ h₁
-  obtain ⟨A,hA',hU',h⟩ := localCount hA hU hs ht hd h₀' h₁' hb
-  exact ⟨A,hA',fun _ hz => hU' hz,h⟩
+  have h := Cut.many hb (crosses hp hp' hk)
+  exact h
 
 end
 end MayerRatios

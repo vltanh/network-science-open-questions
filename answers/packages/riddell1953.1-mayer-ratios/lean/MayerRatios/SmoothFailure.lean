@@ -22,7 +22,7 @@ theorem smoothFailure (m : ℕ) :
       Repulsive f ∧ (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment f) m c) ∧
       ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment f) k c < 0 := by
   obtain ⟨b,hb,hf,h,k,hk,c,hc⟩ := lateFailure m
-  obtain ⟨V,hV,hm⟩ := shell_approximation b hb
+  obtain ⟨V,hV,hm⟩ := shell_approximation b ⟨by linarith [hb.1],hb.2⟩
   let g := fun i x => 1 - Real.exp (-V i x)
   have h₁ : ∀ i, Repulsive (g i) := fun i => (hV i).2.2.2.2.1
   have h₂ : ∀ i, g i ≤ shell b := fun i => (hV i).2.2.2.2.2

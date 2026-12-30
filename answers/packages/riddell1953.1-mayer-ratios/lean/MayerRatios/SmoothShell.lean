@@ -20,7 +20,7 @@ lemma saturated {u : ℝ} (hu : 0 < u) :
     fun _ h => smoothTransition.one_of_one_le h
 
 /-- The potential diverges in each open component of the excluded region. -/
-lemma diverges {b : ℝ} (hb : b ∈ Set.Icc (4:ℝ) 6) {x : Space 1}
+lemma diverges {b : ℝ} (hb : b ∈ Set.Icc (3:ℝ) 6) {x : Space 1}
     (hx : |x 0| < 3 ∨ b < |x 0| ∧ |x 0| < 6) :
     Tendsto (fun i => potential b i x) atTop atTop := by
   refine tendsto_atTop_mono' atTop ?_ height_top
@@ -37,7 +37,7 @@ lemma diverges {b : ℝ} (hb : b ∈ Set.Icc (4:ℝ) 6) {x : Space 1}
   exact le_mul_of_one_le_right (height_pos i).le
     (le_add_of_nonneg_left (smoothTransition.nonneg _))
 
-lemma pointwise {b : ℝ} (hb : b ∈ Set.Icc (4:ℝ) 6) {x : Space 1} (hx : |x 0| ≠ b) :
+lemma pointwise {b : ℝ} (hb : b ∈ Set.Icc (3:ℝ) 6) {x : Space 1} (hx : |x 0| ≠ b) :
     Tendsto (fun i => interaction b i x) atTop (𝓝 (shell b x)) := by
   unfold shell
   split
@@ -55,7 +55,7 @@ lemma off_point (b : ℝ) : ∀ᵐ x : Space 1 ∂volume, x 0 ≠ b :=
   compl_mem_ae_iff.mpr
     (Measure.pi_hyperplane (α := fun _ : Fin 1 => ℝ) (fun _ => volume) 0 b)
 
-lemma mass_limit {b : ℝ} (hb : b ∈ Set.Icc (4:ℝ) 6) :
+lemma mass_limit {b : ℝ} (hb : b ∈ Set.Icc (3:ℝ) 6) :
     Tendsto (fun i => mass (interaction b i)) atTop (𝓝 (mass (shell b))) := by
   refine tendsto_integral_of_dominated_convergence (shell b)
     (fun i => (repulsive b i).integrable.aestronglyMeasurable) (gas_shell b).integrable
@@ -72,7 +72,7 @@ end Smoothing
 open Smoothing
 
 /-- Approximate the hard interaction from below by smooth compactly supported potentials. -/
-theorem shell_approximation (b : ℝ) (hb : b ∈ Set.Icc (4:ℝ) 6) :
+theorem shell_approximation (b : ℝ) (hb : b ∈ Set.Icc (3:ℝ) 6) :
     ∃ V : ℕ → Space 1 → ℝ,
       let g := fun i x => 1 - Real.exp (-V i x)
       (∀ i, (∀ n : ℕ, ContDiff ℝ n (V i)) ∧ HasCompactSupport (V i) ∧

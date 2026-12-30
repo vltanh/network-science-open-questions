@@ -3,7 +3,6 @@ module
 public import MayerRatios.CutLead
 public import MayerRatios.SwitchNear
 public import MayerRatios.SwitchCount
-public import MayerRatios.SwitchLoss
 
 @[expose] public section
 

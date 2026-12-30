@@ -14,6 +14,7 @@ public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
 public import MayerRatios.HotSlope
 public import MayerRatios.IslandTest
+public import MayerRatios.LowBarrier
 public import MayerRatios.MonotonePressure
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
@@ -36,135 +37,6 @@ open Filter Topology Finset MeasureTheory
 open scoped BigOperators Classical
 
 variable {d : ℕ} {ι : Type}
-
-/-- Deleting any finite prefix still leaves a negative square for narrow gaps. -/
-theorem everyShiftFails :
-    ∀ᶠ b : ℝ in 𝓝[>] 3, Repulsive (shell b) ∧
-      ∀ j : ℕ, ∃ k : ℕ, ∃ c : Fin k → ℝ, hankel (fun n => moment (shell b) (n+j)) k c < 0 := by
-  exact MayerRatios.everyShiftFails
-
-/-- Every fixed test with a fixed shift passes in a sufficiently small right neighbourhood. -/
-theorem fixedShiftPasses (j m : ℕ) : ∀ᶠ b : ℝ in 𝓝[>] 3, ∀ c : Fin m → ℝ, c ≠ 0 →
-      0 < hankel (fun n => moment (shell b) (n+j)) m c := by
-  exact MayerRatios.fixedShiftPasses j m
-
-/-- All positive activities admit a two-sided estimate in terms of boundary interaction. -/
-theorem freeBoundary {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    {A : Set (Space d)} (ha : MeasurableSet A) (hv : volume A ≠ ⊤) (t : ℝ) :
-    let z := Real.exp t
-    let D := logPartition f A t - volume.real A * physicalPressure f t
-    z^2 / 2 * Real.exp (-2*z*mass f) * crossing f A Aᶜ ≤ D ∧
-      D ≤ z^2 * crossing f A Aᶜ := by
-  exact MayerRatios.freeBoundary hd hf ha hv t
-
-/-- A single pressure value detects Følner convergence. -/
-theorem boundaryCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
-    let p := fun n t => logPartition f (A n) t / volume.real (A n)
-    let P := fun z : ℂ => ∑' n, (graphMayer f n : ℂ) * z^n
-    ((∃ t : ℝ, Tendsto (fun n => p n t) atTop (𝓝 (physicalPressure f t))) ↔ folner A) ∧
-    (folner A ↔ ((∀ M : ℝ, TendstoUniformlyOn p (physicalPressure f) atTop (Set.Iic M)) ∧
-      TendstoUniformlyOn (fun n z => clusterSum f (A n) z / (volume.real (A n) : ℂ))
-        P atTop {z : ℂ | ‖z‖ ≤ radius f})) := by
-  exact MayerRatios.boundaryCriterion hd hf ha hv
-
-/-- Approaching the negative edge is equivalent to having arbitrarily full patches. -/
-theorem edgeApproach {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
-    (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
-      ∃ z ∈ Metric.ball (-(radius f : ℂ)) ε, gasSum f (A n) z = 0) ↔
-      ∀ L h : ℝ, 0 < L → 0 < h → ∀ᶠ n in atTop, (centres (A n) L h).Nonempty := by
-  exact MayerRatios.edgeApproach hd hf ha hv
-
-/-- Positive zero density requires a positive volume fraction at each fixed scale. -/
-theorem edgeMultiplicity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
-    (∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n in atTop,
-      zerosAtLeast (gasSum f (A n)) (Metric.ball (-(radius f : ℂ)) ε) (c*volume.real (A n))) ↔
-      ∀ L h : ℝ, 0 < L → 0 < h → ∃ b : ℝ, 0 < b ∧
-        ∀ᶠ n in atTop, b * volume.real (A n) ≤ volume.real (centres (A n) L h) := by
-  exact MayerRatios.edgeMultiplicity hd hf ha hv
-
-/-- Full volume fraction at every scale is the Følner condition. -/
-theorem edgeFull {d : ℕ} (hd : 0 < d) {A : ℕ → Set (Space d)}
-    (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
-    (∀ L h : ℝ, 0 < L → 0 < h →
-      Tendsto (fun n => volume.real (centres (A n) L h) / volume.real (A n)) atTop (𝓝 1)) ↔
-      folner A := by
-  exact MayerRatios.edgeFull hd ha hv
-
-/-- A common zero-free region for all finite activity profiles. -/
-theorem fieldDomain {d : ℕ} (hd : 0 < d) {f v : Space d → ℝ} (hf : Repulsive f)
-    (hv : Gate v) (hi : Integrable v) {z : ℂ}
-    (hz : ‖z‖ < radius f * (1 + (1+z.re/‖z‖)/2^35)) :
-    (∑' n, (((∫ X : Fin n → Space d, (∏ i, v (X i)) * boltzmann f X) /
-      n.factorial : ℝ) : ℂ) * z^n) ≠ 0 := by
-  exact MayerRatios.fieldDomain hd hf hv hi hz
-
-/-- Normalized holomorphic logarithms converge throughout the common zero-free region. -/
-theorem folnerDomain {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n))
-    (h : folner A) :
-    let Ω := {z : ℂ | ‖z‖ < radius f * (1 + (1+z.re/‖z‖)/2^35)}
-    ∃ (P : ℂ → ℂ) (p : ℕ → ℂ → ℂ), DifferentiableOn ℂ P Ω ∧
-      (∀ z : ℂ, ‖z‖ < radius f → P z = ∑' n, (graphMayer f n : ℂ) * z^n) ∧
-      (∀ j, DifferentiableOn ℂ (p j) Ω ∧ p j 0 = 0 ∧ ∀ z ∈ Ω,
-        gasSum f (A j) z = Complex.exp ((volume.real (A j) : ℂ) * p j z)) ∧
-      ∀ K ⊆ Ω, IsCompact K → TendstoUniformlyOn p P atTop K := by
-  exact MayerRatios.folnerDomain hd hf ha hv h
-
-/-- Enlarging the region trades volume against residual boundary interaction. -/
-theorem guardPressure {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    {A B : Set (Space d)} (ha : MeasurableSet A) (hb : MeasurableSet B)
-    (hv : volume B ≠ ⊤) (hs : A ⊆ B) (t : ℝ) :
-    let z := Real.exp t
-    logPartition f A t + z^2/2 * Real.exp (-2*z*mass f) * crossing f B Bᶜ ≤
-      volume.real B * physicalPressure f t + z^2 * crossing f A Bᶜ := by
-  exact MayerRatios.guardPressure hd hf ha hb hv hs t
-
-/-- Deletion turns an interval large deviation principle into an exact count limit. -/
-theorem exactCounts {Q : ℕ → ℕ → ℝ} (hq : ∀ j n, 0 ≤ Q j n) (hzero : ∀ j, 0 < Q j 0)
-    {a t : ℕ → ℝ} (ha : Tendsto a atTop atTop) (ht : Tendsto t atTop atTop)
-    {B : ℝ} (hb : 0 < B) (hd : ∀ᶠ j in atTop, ∀ n : ℕ, (n+1:ℝ)*Q j (n+1) ≤ B*a j*Q j n)
-    (h : Counts.largeDeviations Q a t) {N : ℕ → ℕ} {y : ℝ} (hy : 0 < y)
-    (hn : Tendsto (fun j => Counts.shortfall (a j) (t j) (N j)) atTop (𝓝 y)) :
-    (∀ᶠ j in atTop, 0 < Q j (N j)) ∧
-    Tendsto (fun j => Real.log (Q j (N j) * Real.exp (t j) ^ (N j) /
-      Counts.grand (Q j) (t j)) / a j) atTop (𝓝 (-Counts.cost y)) := by
-  exact MayerRatios.exactCounts hq hzero ha ht hb hd h hy hn
-
-/-- Deletion and comparison for arbitrary walls acting on entire configurations. -/
-theorem wallWeights {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
-    {A D : Set (Space d)} (ha : MeasurableSet A) (hd : MeasurableSet D) (hv : volume D ≠ ⊤)
-    (hs : A ⊆ D) {W : (n : ℕ) → (Fin n → Space d) → ℝ} (hm : ∀ n, Measurable (W n))
-    (hw : ∀ n X, inside A X * boltzmann f X ≤ W n X ∧ W n X ≤ inside D X * boltzmann f X)
-    (hr : ∀ n x X, W (n+1) (Fin.cons x X) ≤ W n X) :
-    let Q := fun n => (∫ X, W n X) / n.factorial
-    (∀ n, gasCoeff f A n ≤ Q n ∧ Q n ≤ gasCoeff f D n) ∧
-      ∀ n : ℕ, (n+1:ℝ)*Q (n+1) ≤ volume.real D * Q n := by
-  exact MayerRatios.wallWeights hf ha hd hv hs hm hw hr
-
-/-- Count law and entropy between free inner and outer hard-sphere regions. -/
-theorem enclosedCounts {γ : ℝ} (hp : Tendsto Packing.excess atTop (𝓝 γ))
-    {A D B : ℕ → Set (Space 3)} (ha : ∀ j, MeasurableSet (A j))
-    (hd : ∀ j, MeasurableSet (D j)) (hb : ∀ j, MeasurableSet (B j)) (hv : ∀ j, volume (B j) ≠ ⊤)
-    (hs : ∀ j, A j ⊆ D j ∧ D j ⊆ B j) (hn : ∀ j, ∀ x ∈ D j, ∀ y ∉ B j, hardCore (x-y) = 0)
-    {Q : ℕ → ℕ → ℝ} (hQ : ∀ j n, gasCoeff hardCore (A j) n ≤ Q j n ∧
-      Q j n ≤ gasCoeff hardCore (D j) n)
-    (hdel : ∀ j n : ℕ, (n+1:ℝ)*Q j (n+1) ≤ volume.real (D j) * Q j n)
-    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
-    (hV : Tendsto (fun j => volume.real (D j)) atTop atTop)
-    (hw : Tendsto (fun j => t j * (volume.real (B j)-volume.real (A j)) /
-      volume.real (D j)) atTop (𝓝 0)) :
-    let a := fun j => closeDensity * volume.real (D j)
-    Counts.largeDeviations Q a t ∧ ∀ (N : ℕ → ℕ) (y : ℝ), 0 < y →
-      Tendsto (fun j => Counts.shortfall (a j) (t j) (N j)) atTop (𝓝 y) →
-      (∀ᶠ j in atTop, 0 < Q j (N j)) ∧
-      Tendsto (fun j => Real.log (Q j (N j) * Real.exp (t j) ^ (N j) /
-        Counts.grand (Q j) (t j)) / a j) atTop (𝓝 (-Counts.cost y)) ∧
-      Tendsto (fun j => Real.log (Q j (N j)) / N j - 3 * Real.log (a j / N j - 1))
-        atTop (𝓝 (γ - 3*Real.log 3)) := by
-  exact MayerRatios.enclosedCounts hp ha hd hb hv hs hn hQ hdel ht hV hw
 
 /-- Version of the uniform ratio theorem for the signed connected graph integral. -/
 theorem graphRatio : ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
@@ -199,6 +71,16 @@ theorem pressureSeries {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repuls
     HasSum (fun n => graphMayer f n * Real.exp t ^ n) (physicalPressure f t) := by
   exact MayerRatios.pressureSeries hd hf t ht
 
+/-- Universal growth bounds and finite-order estimates. -/
+theorem growthBounds {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    Real.sqrt (9/8) ≤ growth f ∧ growth f ≤ Real.exp 1 ∧
+    (∀ n : ℕ, 1 ≤ rooted f n ∧ rooted f n ≤ growth f ^ n) ∧
+    (∀ K : ℕ, 0 < K → ∃ j : ℕ, K < 3*j ∧ j ≤ K ∧
+      Real.log (growth f) ≤ Real.log (rooted f j) / j + allowance K) ∧
+    ∀ n : ℕ, 1 ≤ n → n * Real.log (growth f) - Real.log (rooted f n) ≤
+      (1 + Real.log n / Real.log (3/2)) * (6 * Real.log (n+1:ℝ) + 5) := by
+  exact MayerRatios.growthBounds hd hf
+
 /-- The exact range is realized in dimension one. -/
 theorem growthRange : {a : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ a = growth f} =
       Set.Ico (Real.exp 1 / 2) (Real.exp 1) := by
@@ -211,6 +93,21 @@ theorem rodEquality {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive
     (rooted f 2 = 9/8 ↔ eq) ∧ (growth f = Real.exp 1 / 2 ↔ eq) ∧
     (edgePressure (rooted f) (growth f)⁻¹ = 2 ↔ eq) := by
   exact MayerRatios.rodEquality hd hf
+
+/-- Equality at a single rooted coefficient characterizes rods. -/
+theorem coefficientEquality {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {n : ℕ} (hn : 2 ≤ n) :
+    rooted f n = (n+1:ℝ)^n / (2^n * n.factorial) ↔
+      d = 1 ∧ ∀ i : Fin d, ∀ᵐ x ∂volume,
+        f x = if |x i| < mass f / 2 then (1:ℝ) else 0 := by
+  exact MayerRatios.coefficientEquality hd hf hn
+
+/-- Higher differences on the exponential growth scale, uniformly over all interactions. -/
+theorem differenceBounds (l : ℕ) : ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ, N ≤ n →
+      let v := fun i => (growth f)⁻¹ ^ i * rooted f i
+      |difference l v n| ≤ K * v n * (Real.log (n+1:ℝ) / Real.sqrt (n+1:ℝ))^l := by
+  exact MayerRatios.differenceBounds l
 
 /-- Holomorphic continuation of the pressure on the angular domain in physical units. -/
 theorem pressureContinuation {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
@@ -226,13 +123,6 @@ theorem pressureSingularity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : R
         P z = ∑' n, (mayer f n : ℂ) * z^n := by
   exact MayerRatios.pressureSingularity hd hf
 
-/-- Higher differences on the exponential growth scale, uniformly over all interactions. -/
-theorem differenceBounds (l : ℕ) : ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
-      Repulsive f → ∀ n : ℕ, N ≤ n →
-      let v := fun i => (growth f)⁻¹ ^ i * rooted f i
-      |difference l v n| ≤ K * v n * (Real.log (n+1:ℝ) / Real.sqrt (n+1:ℝ))^l := by
-  exact MayerRatios.differenceBounds l
-
 /-- Radial bound and critical tail at fixed dimension and interaction. -/
 theorem dimensionEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     let r := (growth f)⁻¹
@@ -242,6 +132,16 @@ theorem dimensionEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsi
         (edgePressure u r - ∑ n ∈ Finset.range N, u n * r^(n+1) / (n+1:ℝ))^(d+1) *
           (N:ℝ)^d ≤ B := by
   exact MayerRatios.dimensionEdge hd hf
+
+/-- Differential inequality and uniform control up to the edge. -/
+theorem uniformEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (x : ℝ) (hx : 0 ≤ x) (hr : x < (growth f)⁻¹) :
+    let r := (growth f)⁻¹
+    let U := stepSeries (rooted f)
+    Summable (fun n => rooted f n * x^n) ∧
+    (∃ a : ℝ, HasDerivAt U a x ∧ (U x)^2 + x*(U x)^3/4 ≤ a) ∧
+      (r-x)*(5*r-3*x)*(U x)^2 ≤ 4 := by
+  exact MayerRatios.uniformEdge hd hf x hx hr
 
 /-- Absolute convergence of the pressure at its critical modulus, with a universal bound. -/
 theorem edgeSum {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
@@ -262,6 +162,24 @@ theorem edgeRange :
     {p : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ p = edgePressure (rooted f) (growth f)⁻¹} =
       Set.Ioc (1/2) 2 := by
   exact MayerRatios.edgeRange
+
+/-- Cumulative susceptibility at the edge. -/
+theorem markedMass {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (N : ℕ) (H : ℝ) (hH : 0 ≤ H) :
+    let r := (growth f)⁻¹
+    let α := 2 * (rooted f 2 - 1)
+    H - (2*r*H^2 + α*r^2*H^3)/(N+1:ℝ) ≤
+      ∑ j ∈ Finset.range (N+1), (j+1:ℝ) * rooted f j * r^j := by
+  exact MayerRatios.markedMass hd hf N H hH
+
+/-- Divergence and lower growth of the susceptibility. -/
+theorem markedEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let r := (growth f)⁻¹
+    let α := 2 * (rooted f 2 - 1)
+    let χ := stepSeries (fun j : ℕ => (j+1:ℝ) * rooted f j)
+    Tendsto χ (𝓝[<] r) atTop ∧
+      ∀ δ : ℝ, 0 < δ → ∀ᶠ x in 𝓝[<] r, 1 ≤ (r-x)*χ x^2*(2*α*r+δ) := by
+  exact MayerRatios.markedEdge hd hf
 
 /-- Finite regions have a zero-free closed disk, including the critical circle. -/
 theorem volumeExp {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
@@ -298,6 +216,87 @@ theorem treeEndpoint {d : ℕ → ℕ} (hd : ∀ j, 0 < d j)
     (Tendsto r atTop (𝓝 (Real.exp 1)⁻¹) ↔ Tendsto T₄ atTop (𝓝 0)) ∧
       (Tendsto Q atTop (𝓝 (1/2)) ↔ Tendsto T₄ atTop (𝓝 0)) := by
   exact MayerRatios.treeEndpoint hd hf
+
+/-- A common zero-free region for all finite activity profiles. -/
+theorem fieldDomain {d : ℕ} (hd : 0 < d) {f v : Space d → ℝ} (hf : Repulsive f)
+    (hv : Gate v) (hi : Integrable v) {z : ℂ}
+    (hz : ‖z‖ < radius f * (1 + (1+z.re/‖z‖)/2^35)) :
+    (∑' n, (((∫ X : Fin n → Space d, (∏ i, v (X i)) * boltzmann f X) /
+      n.factorial : ℝ) : ℂ) * z^n) ≠ 0 := by
+  exact MayerRatios.fieldDomain hd hf hv hi hz
+
+/-- Normalized holomorphic logarithms converge throughout the common zero-free region. -/
+theorem folnerDomain {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n))
+    (h : folner A) :
+    let Ω := {z : ℂ | ‖z‖ < radius f * (1 + (1+z.re/‖z‖)/2^35)}
+    ∃ (P : ℂ → ℂ) (p : ℕ → ℂ → ℂ), DifferentiableOn ℂ P Ω ∧
+      (∀ z : ℂ, ‖z‖ < radius f → P z = ∑' n, (graphMayer f n : ℂ) * z^n) ∧
+      (∀ j, DifferentiableOn ℂ (p j) Ω ∧ p j 0 = 0 ∧ ∀ z ∈ Ω,
+        gasSum f (A j) z = Complex.exp ((volume.real (A j) : ℂ) * p j z)) ∧
+      ∀ K ⊆ Ω, IsCompact K → TendstoUniformlyOn p P atTop K := by
+  exact MayerRatios.folnerDomain hd hf ha hv h
+
+/-- All positive activities admit a two-sided estimate in terms of boundary interaction. -/
+theorem freeBoundary {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : Set (Space d)} (ha : MeasurableSet A) (hv : volume A ≠ ⊤) (t : ℝ) :
+    let z := Real.exp t
+    let D := logPartition f A t - volume.real A * physicalPressure f t
+    z^2 / 2 * Real.exp (-2*z*mass f) * crossing f A Aᶜ ≤ D ∧
+      D ≤ z^2 * crossing f A Aᶜ := by
+  exact MayerRatios.freeBoundary hd hf ha hv t
+
+/-- A single pressure value detects Følner convergence. -/
+theorem boundaryCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    let p := fun n t => logPartition f (A n) t / volume.real (A n)
+    let P := fun z : ℂ => ∑' n, (graphMayer f n : ℂ) * z^n
+    ((∃ t : ℝ, Tendsto (fun n => p n t) atTop (𝓝 (physicalPressure f t))) ↔ folner A) ∧
+    (folner A ↔ ((∀ M : ℝ, TendstoUniformlyOn p (physicalPressure f) atTop (Set.Iic M)) ∧
+      TendstoUniformlyOn (fun n z => clusterSum f (A n) z / (volume.real (A n) : ℂ))
+        P atTop {z : ℂ | ‖z‖ ≤ radius f})) := by
+  exact MayerRatios.boundaryCriterion hd hf ha hv
+
+/-- Enlarging the region trades volume against residual boundary interaction. -/
+theorem guardPressure {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A B : Set (Space d)} (ha : MeasurableSet A) (hb : MeasurableSet B)
+    (hv : volume B ≠ ⊤) (hs : A ⊆ B) (t : ℝ) :
+    let z := Real.exp t
+    logPartition f A t + z^2/2 * Real.exp (-2*z*mass f) * crossing f B Bᶜ ≤
+      volume.real B * physicalPressure f t + z^2 * crossing f A Bᶜ := by
+  exact MayerRatios.guardPressure hd hf ha hb hv hs t
+
+/-- A pointwise choice of costs on the exterior. -/
+theorem clippedPressure {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : Set (Space d)} (ha : MeasurableSet A) (hv : volume A ≠ ⊤) (t : ℝ) :
+    logPartition f A t - volume.real A * physicalPressure f t ≤
+      ∫ y in Aᶜ, min (physicalPressure f t) ((Real.exp t)^2 * ∫ x in A, f (x-y)) := by
+  exact MayerRatios.clippedPressure hd hf ha hv t
+
+/-- Approaching the negative edge is equivalent to having arbitrarily full patches. -/
+theorem edgeApproach {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      ∃ z ∈ Metric.ball (-(radius f : ℂ)) ε, gasSum f (A n) z = 0) ↔
+      ∀ L h : ℝ, 0 < L → 0 < h → ∀ᶠ n in atTop, (centres (A n) L h).Nonempty := by
+  exact MayerRatios.edgeApproach hd hf ha hv
+
+/-- Positive zero density requires a positive volume fraction at each fixed scale. -/
+theorem edgeMultiplicity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    (∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n in atTop,
+      zerosAtLeast (gasSum f (A n)) (Metric.ball (-(radius f : ℂ)) ε) (c*volume.real (A n))) ↔
+      ∀ L h : ℝ, 0 < L → 0 < h → ∃ b : ℝ, 0 < b ∧
+        ∀ᶠ n in atTop, b * volume.real (A n) ≤ volume.real (centres (A n) L h) := by
+  exact MayerRatios.edgeMultiplicity hd hf ha hv
+
+/-- Full volume fraction at every scale is the Følner condition. -/
+theorem edgeFull {d : ℕ} (hd : 0 < d) {A : ℕ → Set (Space d)}
+    (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    (∀ L h : ℝ, 0 < L → 0 < h →
+      Tendsto (fun n => volume.real (centres (A n) L h) / volume.real (A n)) atTop (𝓝 1)) ↔
+      folner A := by
+  exact MayerRatios.edgeFull hd ha hv
 
 /-- The exact pressure equation for a core of length three and an excluded shell. -/
 theorem shellPressure (b : ℝ) (hb : b ∈ Set.Icc (3:ℝ) 6) :
@@ -338,6 +337,17 @@ theorem nonrealObstruction :
         ∀ t : ℝ, F (Real.exp t) = (physicalPressure (shell b) t : ℂ) := by
   exact MayerRatios.nonrealObstruction
 
+/-- Deleting any finite prefix still leaves a negative square for narrow gaps. -/
+theorem everyShiftFails :
+    ∀ᶠ b : ℝ in 𝓝[>] 3, Repulsive (shell b) ∧
+      ∀ j : ℕ, ∃ k : ℕ, ∃ c : Fin k → ℝ, hankel (fun n => moment (shell b) (n+j)) k c < 0 := by
+  exact MayerRatios.everyShiftFails
+
+/-- Every fixed test with a fixed shift passes in a sufficiently small right neighbourhood. -/
+theorem fixedShiftPasses (j m : ℕ) : ∀ᶠ b : ℝ in 𝓝[>] 3, ∀ c : Fin m → ℝ, c ≠ 0 →
+      0 < hankel (fun n => moment (shell b) (n+j)) m c := by
+  exact MayerRatios.fixedShiftPasses j m
+
 /-- One activity for any probe gas certifies a positive density of nonreal zeros. -/
 theorem nonrealZeros {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
     {m : ℕ} (c : Fin m → ℝ) (h : hankel (fun n => moment f (n+1)) m c < 0) :
@@ -347,6 +357,11 @@ theorem nonrealZeros {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsiv
           logPartition g A t / volume.real A < physicalPressure g t + δ →
           zerosAtLeast (gasSum f A) K (a * volume.real A) := by
   exact MayerRatios.nonrealZeros hd hf c h
+
+/-- A shifted obstruction for a gap of width one. -/
+theorem shiftedFailure :
+    ∃ c : Fin 21 → ℝ, hankel (fun n => moment (shell 4) (n+1)) 21 c < 0 := by
+  exact MayerRatios.shiftedFailure
 
 /-- Smooth finite potentials can have a shifted negative square. -/
 theorem smoothShifted : ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V) ∧ HasCompactSupport V ∧
@@ -400,6 +415,26 @@ theorem lowBarrier {h : ℝ} (hh : 0 < h) (hw : h ≤ 1) :
         ∀ᶠ L : ℝ in atTop, ∀ z ∈ K, gasSum (barrier h p) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by
   exact MayerRatios.lowBarrier hh hw
 
+/-- Testing only negative activities determines the largest possible excess growth. -/
+theorem cutTest {τ : Measure ℝ} (ht : Thresholds 1 τ) :
+    let B : ℂ → ℂ := fun s => ∫ t : ℝ, Complex.exp ((t:ℂ)*(-s)) ∂τ
+    let ahead := fun d : ℝ => ∃ x : ℝ, x < 0 ∧ ∃ s t : ℂ,
+      0 < s.im ∧ s.im < Real.pi ∧ s = x * B s ∧ t = x * B t ∧ s.re + d < t.re
+    let D := {z : ℂ | z.im ≠ 0 ∨ -radius (thresholdGas τ) < z.re}
+    ∃ P : ℂ → ℂ, AnalyticOnNhd ℂ P D ∧
+      (∀ t : ℝ, P (Real.exp t) = (physicalPressure (thresholdGas τ) t : ℂ)) ∧
+      (∀ d : ℝ, 0 ≤ d → ((∃ z : ℂ, 0 < z.im ∧ ∃ t : ℂ, t = z * B t ∧
+        (P z).re + d < t.re) ↔ ahead d)) ∧
+      (¬ ahead 0 → (∀ z ∈ D, P z = z * B (P z) ∧
+        deriv (fun s => s - z * B s) (P z) ≠ 0 ∧
+        ∀ t : ℂ, t = z * B t → t ≠ P z → t.re < (P z).re) ∧
+        ∀ A : Set ℂ, IsCompact A → A ⊆ D → ∀ᶠ L : ℝ in atTop,
+          ∀ z ∈ A, gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0) ∧
+      (ahead 0 → ∃ A : Set ℂ, IsCompact A ∧ (∀ z ∈ A, 0 < z.im) ∧
+        ∃ η : ℝ, 0 < η ∧ ∀ᶠ L : ℝ in atTop,
+          zerosAtLeast (gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L))) A (η*L)) := by
+  exact MayerRatios.cutTest ht
+
 /-- At full width there is a sharp transition in the limiting location of partition zeros. -/
 theorem barrierTransition :
     let K := sInf {r : ℝ | ∃ y b : ℝ, 0 < y ∧ y < Real.pi ∧
@@ -414,6 +449,43 @@ theorem barrierTransition :
         ∃ η : ℝ, 0 < η ∧ ∀ᶠ L : ℝ in atTop,
           zerosAtLeast (gasSum (barrier 1 p) (Set.Icc 0 (fun _ => L))) A (η*L)) := by
   exact MayerRatios.barrierTransition
+
+/-- Tilted second moments give a sector without accumulation of zeros. -/
+theorem sectorFree {τ : Measure ℝ} (ht : Thresholds 1 τ)
+    (hv : ∃ C : ℝ, ∀ x : ℝ, 0 ≤ x → ∃ b : ℝ,
+      (1+x^2) * (∫ t, (t-b)^2 * Real.exp (-x*t) ∂τ) ≤ C * ∫ t, Real.exp (-x*t) ∂τ) :
+    ∃ η : ℝ, 0 < η ∧ ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, |z.im| < η*z.re) →
+      ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
+        gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by
+  exact MayerRatios.sectorFree ht hv
+
+/-- A positive atom at the core suffices for a sector. -/
+theorem atomSector {τ : Measure ℝ} (ht : Thresholds 1 τ) (hm : 0 < τ {1}) :
+    ∃ η : ℝ, 0 < η ∧ ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, |z.im| < η*z.re) →
+      ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
+        gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by
+  exact MayerRatios.atomSector ht hm
+
+/-- In the weak topology a generic fixed law has zeros in every positive sector. -/
+theorem genericSectors : ∀ᶠ μ : ProbabilityMeasure (Set.Icc (1:ℝ) 2) in residual _,
+      let τ := Measure.map (fun x => x.val) (μ : Measure (Set.Icc (1:ℝ) 2))
+      Thresholds 1 τ ∧ ∀ ε M : ℝ, 0 < ε → 0 < M →
+        ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, M < z.re ∧ 0 < z.im ∧ z.im < ε * z.re) ∧
+          ∃ c : ℝ, 0 < c ∧ ∀ᶠ L : ℝ in atTop,
+            zerosAtLeast (gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L))) K (c*L) := by
+  exact MayerRatios.genericSectors
+
+open scoped ContDiff
+
+/-- A fixed smooth monotone Mayer function with zeros in every positive sector. -/
+theorem smoothSectors : ∃ f : Space 1 → ℝ, Repulsive f ∧ ContDiff ℝ ∞ f ∧
+      (∀ x, |x 0| ≤ 1 → f x = 1) ∧ (∀ x, 2 ≤ |x 0| → f x = 0) ∧
+      StrictAntiOn (fun r : ℝ => f (fun _ => r)) (Set.Icc 1 2) ∧
+      ∀ ε M : ℝ, 0 < ε → 0 < M →
+        ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, M < z.re ∧ 0 < z.im ∧ z.im < ε * z.re) ∧
+          ∃ c : ℝ, 0 < c ∧ ∀ᶠ L : ℝ in atTop,
+            zerosAtLeast (gasSum f (Set.Icc 0 (fun _ => L))) K (c*L) := by
+  exact MayerRatios.smoothSectors
 
 /-- Universal real-rootedness is equivalent to log concavity of the gap probabilities. -/
 theorem realZeros {τ : Measure ℝ} (ht : Thresholds 1 τ) :
@@ -434,42 +506,15 @@ theorem intervals {τ : Measure ℝ} (ht : Thresholds 1 τ) :
       z.im = 0 ∧ z.re < 0 := by
   exact MayerRatios.intervals ht
 
-/-- Tilted second moments give a sector without accumulation of zeros. -/
-theorem sectorFree {τ : Measure ℝ} (ht : Thresholds 1 τ)
-    (hv : ∃ C : ℝ, ∀ x : ℝ, 0 ≤ x → ∃ b : ℝ,
-      (1+x^2) * (∫ t, (t-b)^2 * Real.exp (-x*t) ∂τ) ≤ C * ∫ t, Real.exp (-x*t) ∂τ) :
-    ∃ η : ℝ, 0 < η ∧ ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, |z.im| < η*z.re) →
+/-- Log concavity of cell masses excludes limiting zeros away from the cut. -/
+theorem concaveZeros {τ : Measure ℝ} (ht : Thresholds 1 τ)
+    (hl : ∀ u v h : ℝ, u+h ≤ v → 0 < h →
+      τ.real (Set.Ico u (u+h)) * τ.real (Set.Ico (v+h) (v+2*h)) ≤
+      τ.real (Set.Ico (u+h) (u+2*h)) * τ.real (Set.Ico v (v+h))) :
+    ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, z.im ≠ 0 ∨ -radius (thresholdGas τ) < z.re) →
       ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
         gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by
-  exact MayerRatios.sectorFree ht hv
-
-/-- A positive atom at the core suffices for a sector. -/
-theorem atomSector {τ : Measure ℝ} (ht : Thresholds 1 τ) (hm : 0 < τ {1}) :
-    ∃ η : ℝ, 0 < η ∧ ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, |z.im| < η*z.re) →
-      ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
-        gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by
-  exact MayerRatios.atomSector ht hm
-
-open scoped ContDiff
-
-/-- A fixed smooth monotone Mayer function with zeros in every positive sector. -/
-theorem smoothSectors : ∃ f : Space 1 → ℝ, Repulsive f ∧ ContDiff ℝ ∞ f ∧
-      (∀ x, |x 0| ≤ 1 → f x = 1) ∧ (∀ x, 2 ≤ |x 0| → f x = 0) ∧
-      StrictAntiOn (fun r : ℝ => f (fun _ => r)) (Set.Icc 1 2) ∧
-      ∀ ε M : ℝ, 0 < ε → 0 < M →
-        ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, M < z.re ∧ 0 < z.im ∧ z.im < ε * z.re) ∧
-          ∃ c : ℝ, 0 < c ∧ ∀ᶠ L : ℝ in atTop,
-            zerosAtLeast (gasSum f (Set.Icc 0 (fun _ => L))) K (c*L) := by
-  exact MayerRatios.smoothSectors
-
-/-- In the weak topology a generic fixed law has zeros in every positive sector. -/
-theorem genericSectors : ∀ᶠ μ : ProbabilityMeasure (Set.Icc (1:ℝ) 2) in residual _,
-      let τ := Measure.map (fun x => x.val) (μ : Measure (Set.Icc (1:ℝ) 2))
-      Thresholds 1 τ ∧ ∀ ε M : ℝ, 0 < ε → 0 < M →
-        ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, M < z.re ∧ 0 < z.im ∧ z.im < ε * z.re) ∧
-          ∃ c : ℝ, 0 < c ∧ ∀ᶠ L : ℝ in atTop,
-            zerosAtLeast (gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L))) K (c*L) := by
-  exact MayerRatios.genericSectors
+  exact MayerRatios.concaveZeros ht hl
 
 /-- Bond differentiation with a uniform bound for the error in the convolution. -/
 theorem bondVariation {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
@@ -604,6 +649,50 @@ theorem entropyRate {A γ : ℝ} (hA : 0 < A)
       |entropyDual (physicalPressure hardCore) (x*closeDensity) / closeDensity -
         (3 * Real.log (1-x) + γ - 3*Real.log 3)| ≤ B * slopeError (3/(1-x)) ^ 2 := by
   exact MayerRatios.entropyRate hA hp
+
+/-- Deletion turns an interval large deviation principle into an exact count limit. -/
+theorem exactCounts {Q : ℕ → ℕ → ℝ} (hq : ∀ j n, 0 ≤ Q j n) (hzero : ∀ j, 0 < Q j 0)
+    {a t : ℕ → ℝ} (ha : Tendsto a atTop atTop) (ht : Tendsto t atTop atTop)
+    {B : ℝ} (hb : 0 < B) (hd : ∀ᶠ j in atTop, ∀ n : ℕ, (n+1:ℝ)*Q j (n+1) ≤ B*a j*Q j n)
+    (h : Counts.largeDeviations Q a t) {N : ℕ → ℕ} {y : ℝ} (hy : 0 < y)
+    (hn : Tendsto (fun j => Counts.shortfall (a j) (t j) (N j)) atTop (𝓝 y)) :
+    (∀ᶠ j in atTop, 0 < Q j (N j)) ∧
+    Tendsto (fun j => Real.log (Q j (N j) * Real.exp (t j) ^ (N j) /
+      Counts.grand (Q j) (t j)) / a j) atTop (𝓝 (-Counts.cost y)) := by
+  exact MayerRatios.exactCounts hq hzero ha ht hb hd h hy hn
+
+/-- Deletion and comparison for arbitrary walls acting on entire configurations. -/
+theorem wallWeights {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    {A D : Set (Space d)} (ha : MeasurableSet A) (hd : MeasurableSet D) (hv : volume D ≠ ⊤)
+    (hs : A ⊆ D) {W : (n : ℕ) → (Fin n → Space d) → ℝ} (hm : ∀ n, Measurable (W n))
+    (hw : ∀ n X, inside A X * boltzmann f X ≤ W n X ∧ W n X ≤ inside D X * boltzmann f X)
+    (hr : ∀ n x X, W (n+1) (Fin.cons x X) ≤ W n X) :
+    let Q := fun n => (∫ X, W n X) / n.factorial
+    (∀ n, gasCoeff f A n ≤ Q n ∧ Q n ≤ gasCoeff f D n) ∧
+      ∀ n : ℕ, (n+1:ℝ)*Q (n+1) ≤ volume.real D * Q n := by
+  exact MayerRatios.wallWeights hf ha hd hv hs hm hw hr
+
+/-- Count law and entropy between free inner and outer hard-sphere regions. -/
+theorem enclosedCounts {γ : ℝ} (hp : Tendsto Packing.excess atTop (𝓝 γ))
+    {A D B : ℕ → Set (Space 3)} (ha : ∀ j, MeasurableSet (A j))
+    (hd : ∀ j, MeasurableSet (D j)) (hb : ∀ j, MeasurableSet (B j)) (hv : ∀ j, volume (B j) ≠ ⊤)
+    (hs : ∀ j, A j ⊆ D j ∧ D j ⊆ B j) (hn : ∀ j, ∀ x ∈ D j, ∀ y ∉ B j, hardCore (x-y) = 0)
+    {Q : ℕ → ℕ → ℝ} (hQ : ∀ j n, gasCoeff hardCore (A j) n ≤ Q j n ∧
+      Q j n ≤ gasCoeff hardCore (D j) n)
+    (hdel : ∀ j n : ℕ, (n+1:ℝ)*Q j (n+1) ≤ volume.real (D j) * Q j n)
+    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    (hV : Tendsto (fun j => volume.real (D j)) atTop atTop)
+    (hw : Tendsto (fun j => t j * (volume.real (B j)-volume.real (A j)) /
+      volume.real (D j)) atTop (𝓝 0)) :
+    let a := fun j => closeDensity * volume.real (D j)
+    Counts.largeDeviations Q a t ∧ ∀ (N : ℕ → ℕ) (y : ℝ), 0 < y →
+      Tendsto (fun j => Counts.shortfall (a j) (t j) (N j)) atTop (𝓝 y) →
+      (∀ᶠ j in atTop, 0 < Q j (N j)) ∧
+      Tendsto (fun j => Real.log (Q j (N j) * Real.exp (t j) ^ (N j) /
+        Counts.grand (Q j) (t j)) / a j) atTop (𝓝 (-Counts.cost y)) ∧
+      Tendsto (fun j => Real.log (Q j (N j)) / N j - 3 * Real.log (a j / N j - 1))
+        atTop (𝓝 (γ - 3*Real.log 3)) := by
+  exact MayerRatios.enclosedCounts hp ha hd hb hv hs hn hQ hdel ht hV hw
 
 /-- Criterion for large deviations of the deficit in free cubes. -/
 theorem sphereThreshold {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))

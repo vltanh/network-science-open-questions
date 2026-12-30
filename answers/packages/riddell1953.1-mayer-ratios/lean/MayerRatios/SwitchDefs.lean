@@ -46,13 +46,7 @@ def T (s : ℂ) := Real.sinc s.im * s.re - c s.im
 
 def J (p : ℝ) (s : ℂ) := (1-2*c s.im*q p s.re)*T s-q p s.re
 
-def region (p : ℝ) : Set ℂ := {s | 0 ≤ s.im ∧ s.im ≤ Real.pi ∧ 0 ≤ T s ∧ 0 ≤ J p s}
-
-def pair (p : ℝ) (s t : ℂ) := t*B 1 p s = s*B 1 p t
-
 def g (p : ℝ) (s : ℂ) := s / B 1 p s
-
-def noRight (p : ℝ) (s : ℂ) := ∀ t, pair p s t → t.re ≤ s.re
 
 def upper := {z : ℂ | 0 < z.im}
 

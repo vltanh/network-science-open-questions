@@ -98,34 +98,5 @@ theorem phaseJ (hp : 0 < p) (hp' : p ≤ 1) (hs : 0 ≤ s.im) (hy : s.im < Real.
   exact mul_ne_zero (mul_ne_zero (Complex.ofReal_ne_zero.mpr hp.ne') (Complex.exp_ne_zero _))
     (R_ne hp hp' hs hy)
 
-/-- The closed region stays inside the strip and to the right of the vertical line at −1. -/
-theorem strip (hp : 0 < p) (hp' : p ≤ 1) (hs : s ∈ region p) :
-    s.im < Real.pi ∧ -1 ≤ s.re ∧ B 1 p s ≠ 0 := by
-  obtain ⟨h₀,h₁,h₂,h₃⟩ := hs
-  have hy : s.im < Real.pi := by
-    apply h₁.lt_of_ne
-    intro h
-    rw [T,c,h,Real.sinc_of_ne_zero Real.pi_pos.ne',Real.sin_pi,Real.cos_pi] at h₂
-    norm_num at h₂
-  refine ⟨hy,?_,(phaseJ hp hp' h₀ hy).1⟩
-  rcases h₀.eq_or_lt with h|h
-  · rw [T,c,← h,Real.sinc_zero,Real.cos_zero] at h₂
-    linarith
-  have ha := sinc_gt h hy
-  have hc := (sincSlope h hy).1
-  apply le_of_mul_le_mul_left _ ha
-  unfold T at h₂
-  linarith
-
-/-- Positive imaginary activity on the pressure branch lies in the open region. -/
-theorem pressureInside (hp : 0 < p) (hp' : p ≤ 1)
-    (hs : 0 < s.im) (hy : s.im < Real.pi) (ht : 0 < (s * Complex.exp s).im)
-    (hz : 0 < (g p s).im) : 0 < T s ∧ 0 < J p s := by
-  rw [sine] at ht
-  rw [gimag hp] at hz
-  have hd := mul_pos hp (pow_pos (norm_pos_iff.mpr (R_ne hp hp' hs.le hy)) 2)
-  have hn := (div_pos_iff_of_pos_right hd).mp hz
-  exact ⟨pos_of_mul_pos_right ht (by positivity),pos_of_mul_pos_right hn (by positivity)⟩
-
 end
 end MayerRatios.Switch

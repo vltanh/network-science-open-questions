@@ -31,15 +31,19 @@ lemma localInverse (ho : IsOpen D) (ha : AnalyticOnNhd ℂ P D)
   rw [activity_eq (he _ hu),hh] at hu'
   exact ⟨hs,hu,hu'.symm⟩
 
-lemma pair_iff (hs : B 1 p s ≠ 0) :
-    pair p s t ↔ H 1 p (g p s) t = 0 := by
-  rw [pair,H,sub_eq_zero,g,div_mul_eq_mul_div,eq_div_iff hs]
+def post (x v : ℝ) := (x:ℂ) + v*Complex.I
 
-lemma shared (hs : H 1 p z s = 0) (ht : H 1 p z t = 0) :
-    pair p s t := by
-  unfold H at hs ht
-  unfold pair
-  linear_combination (B 1 p s)*ht - (B 1 p t)*hs
+lemma continuous_post (x : ℝ) : Continuous (post x) := by unfold post; fun_prop
+
+@[simp] lemma post_im (x v : ℝ) : (post x v).im = v := by simp [post]
+
+@[simp] lemma post_re (x v : ℝ) : (post x v).re = x := by simp [post]
+
+@[simp] lemma post_zero (x : ℝ) : post x 0 = x := by simp [post]
+
+lemma upperOpen : IsOpen upper := isOpen_lt continuous_const Complex.continuous_im
+
+lemma upper_cut (r : ℝ) : upper ⊆ cut r := fun _ hz => Or.inl (ne_of_gt hz)
 
 end
 end MayerRatios.Switch

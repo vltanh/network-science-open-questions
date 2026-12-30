@@ -1,8 +1,8 @@
 module
 
-public import MayerRatios.SwitchDom
 public import MayerRatios.SwitchCount
-public import MayerRatios.SwitchLoss
+public import MayerRatios.SwitchInverse
+public import MayerRatios.BarrierPositive
 
 @[expose] public section
 
@@ -14,7 +14,7 @@ noncomputable section
 
 open Barrier Threshold
 
-variable {y b p : ℝ} {s t : ℂ}
+variable {s t : ℂ}
 
 variable {P : ℂ → ℂ} {κ : Fluid} {z : ℂ}
 open Metric Set
@@ -44,30 +44,6 @@ lemma interface (ha : AnalyticOnNhd ℂ P upper)
     hdis hs ⟨x,hx,hx,hl⟩ ht).2
   exact hm.not_ge (ht'.2.2 w hw (fun hh => hm.ne (congrArg Complex.re hh.symm))).le
 
-lemma dominated_near {U : Set ℂ} (hp : 0 < p) (hp' : p ≤ 1)
-    (ha : AnalyticOnNhd ℂ P upper)
-    (he : ∀ z ∈ upper, H 1 p z (P z) = 0)
-    (hz : z ∈ upper) (hd : ¬(square one_pos le_rfl hp hp').Leads z (P z))
-    (ho : IsOpen U) (hs : U ⊆ upper) (hu : z ∈ U) :
-    ∃ t ∈ U, ∃ v, (square one_pos le_rfl hp hp').Leads t v ∧ (P t).re < v.re := by
-  let κ := square one_pos le_rfl hp hp'
-  have hP : ∀ z ∈ upper, κ.H z (P z) = 0 := he
-  have hcrit := regular_branch upperOpen ha hP hz
-  have hder : deriv (κ.H z) (P z) ≠ 0 := by
-    rw [derivH (hP z hz)]
-    exact div_ne_zero hcrit (H_ne (hP z hz))
-  have hv : ∃ t, H 1 p z t = 0 ∧ t ≠ P z ∧ (P z).re ≤ t.re := by
-    by_contra! hn
-    exact hd ⟨he z hz,hder,hn⟩
-  obtain ⟨t,ht,ht',h⟩ := hv
-  obtain ⟨V,hV,hvo,hvz⟩ := _root_.mem_nhds_iff.mp
-    (localInverse ho (ha.mono hs) (fun x hx => hP x (hs hx)) hu)
-  obtain ⟨s',hs',t',ht'',he'⟩ := separate hp hp' (shared (he z hz) ht) ht'.symm hvo hvz
-  obtain ⟨hn,ha',h'⟩ := hV hs'
-  refine choose_leader (κ := κ) ho (ha.mono hs) ha' (s := t') ((pair_iff hn).mp ht'') ?_
-  rw [h']
-  linarith
-
 lemma composed_disk {r : ℝ} (hr : 0 < r) (hs : s ∈ ball z (r/6))
     (ht : t ∈ ball z (r/6)) (w : ℂ) (hw : ‖w‖ ≤ 2) :
     s+(t-s)*w ∈ ball z r := by
@@ -79,23 +55,17 @@ lemma composed_disk {r : ℝ} (hr : 0 < r) (hs : s ∈ ball z (r/6))
   rw [norm_mul]
   linarith [mul_le_mul_of_nonneg_left hw (norm_nonneg (t-s))]
 
-/-- A change of dominance produces nearby simple dominant roots of different branches. -/
-theorem neighbours (hp : 0 < p) (hp' : p ≤ 1) {P : ℂ → ℂ}
-    (ha : AnalyticOnNhd ℂ P upper) (he : ∀ z ∈ upper, H 1 p z (P z) = 0)
-    (h₀ : ∃ z ∈ upper, (square one_pos le_rfl hp hp').Leads z (P z))
-    (h₁ : ∃ z ∈ upper, ∃ w, H 1 p z w = 0 ∧ (P z).re < w.re) :
-    ∃ s ∈ upper, ∃ t ∈ upper, (∀ w : ℂ, ‖w‖ ≤ 2 → s+(t-s)*w ∈ upper) ∧
-      (square one_pos le_rfl hp hp').Leads s (P s) ∧
-      ∃ v, (square one_pos le_rfl hp hp').Leads t v ∧ (P t).re < v.re := by
-  let κ := square one_pos le_rfl hp hp'
-  obtain ⟨z,hz,h₁',hcl⟩ := interface (κ := κ) ha he h₀ h₁
-  obtain ⟨r,hr,hsub⟩ := Metric.mem_nhds_iff.mp (upperOpen.mem_nhds hz)
-  have h : 0 < r/6 := by positivity
-  obtain ⟨s,hs,he'⟩ := Metric.mem_closure_iff.mp hcl (r/6) h
-  have hs' : s ∈ ball z (r/6) := by rw [mem_ball,dist_comm]; exact he'
-  have hsub' : ball z (r/6) ⊆ upper := (ball_subset_ball (by linarith)).trans hsub
-  obtain ⟨t,ht,hv⟩ := dominated_near hp hp' ha he hz h₁' isOpen_ball hsub' (mem_ball_self h)
-  exact ⟨s,hs.1,t,hsub' ht,fun w hw => hsub (composed_disk hr hs' ht w hw),hs.2,hv⟩
+lemma seed {κ : Fluid} {r : ℝ} {P : ℂ → ℂ} (hr : 0 < r)
+    (ha : AnalyticOnNhd ℂ P (cut r)) (he : ∀ z ∈ cut r, κ.H z (P z) = 0)
+    (hx : ∀ x : ℝ, 0 < x → (P x).im = 0 ∧ 0 < (P x).re) :
+    ∃ z ∈ upper, κ.Leads z (P z) := by
+  have h : ((1:ℝ):ℂ) ∈ cut r := Or.inr (by rw [Complex.ofReal_re]; linarith)
+  have hv := leader_local (open_cut _) ha he h (lead_real one_pos (hx 1 one_pos).1 (he _ h))
+  have ht : Tendsto (post 1) (𝓝[>] 0) (𝓝 ((1:ℝ):ℂ)) := by
+    simpa only [post_zero] using ((continuous_post 1).tendsto 0).mono_left
+      (show 𝓝[>] (0:ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds)
+  obtain ⟨u,⟨_,hu⟩,hp⟩ := ((ht.eventually hv).and self_mem_nhdsWithin).exists
+  exact ⟨_,by change 0 < (post 1 u).im; rwa [post_im],hu⟩
 
 end
 end MayerRatios.Switch

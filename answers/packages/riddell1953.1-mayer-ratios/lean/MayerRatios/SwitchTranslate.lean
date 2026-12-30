@@ -17,11 +17,10 @@ open Barrier
 variable {y b p : ℝ} {s t : ℂ}
 
 /-- Parameters of a nonreal boundary point. -/
-theorem atBoundary (hp : 0 < p) (hp' : p ≤ 1) (hs : s ∈ region p)
-    (hy : 0 < s.im) (hj : J p s = 0) :
+theorem atBoundary (hp : 0 < p) (hp' : p ≤ 1) (hy : 0 < s.im)
+    (hπ : s.im < Real.pi) (ht : 0 ≤ T s) (hj : J p s = 0) :
     admissible s.im (T s) ∧ s.re = abscissa s.im (T s) ∧ ratio p = odds s.im (T s) := by
-  have ha := sinc_gt hy (strip hp hp' hs).1
-  have ht := hs.2.2.1
+  have ha := sinc_gt hy hπ
   have hq : q p s.re * (1+2*T s*c s.im) = T s := by
     unfold J at hj
     linarith only [hj]
@@ -58,45 +57,6 @@ theorem translated (hp : 0 < p) (hp' : p ≤ 1) (hy : 0 < y) (hπ : y < Real.pi)
   refine ⟨hz,?_⟩
   rw [hz]
   exact hu
-
-namespace Boundary
-
-lemma below (hy : 0 < y) (hπ : y < Real.pi) (hc : 0 < c y) (hb : 0 < b)
-    (he : ratio p = odds y b) {v : ℝ} (hv : 0 < v) (hv' : v < y) :
-    0 < J p ((abscissa y b : ℂ) + v*Complex.I) := by
-  let x := abscissa y b
-  have ha := sinc_gt hy hπ
-  have hx : 0 < x := div_pos (add_pos hc hb) ha
-  have ht : admissible y b := ⟨hb.le,by positivity⟩
-  have hq : q p x * (1+2*b*c y) = b := (ratio_iff ht).mp he
-  have hq' : 0 < q p x := pos_of_mul_pos_left (hq.trans_gt hb) ht.2.le
-  have h₁ : (1-2*c y*q p x)*b = q p x := by linarith only [hq]
-  have h₂ := pos_of_mul_pos_left (h₁.trans_gt hq') hb.le
-  have hl : c v < c y := neg_lt_neg (Real.cos_lt_cos_of_nonneg_of_le_pi hv.le hπ.le hv')
-  have hg : 1-2*c y*q p x < 1-2*c v*q p x := by
-    linarith only [mul_lt_mul_of_pos_right hl hq']
-  have hr : b < Real.sinc v*x-c v := by
-    have hs := mul_lt_mul_of_pos_right ((sincSlope hy hπ).2 v hv.le hv') hx
-    have hp : Real.sinc y*x = c y+b := position ha
-    linarith only [hl,hs,hp]
-  simp only [J,T,Complex.add_im,Complex.mul_I_im,Complex.ofReal_im,Complex.ofReal_re,zero_add,
-    Complex.add_re,Complex.mul_I_re,neg_zero,add_zero]
-  exact sub_pos.mpr (h₁.symm.trans_lt (mul_lt_mul hg hr.le hb (h₂.trans hg).le))
-
-end Boundary
-
-/-- The vertical segment below a crossing maps to the upper half-plane. -/
-theorem vertical (hp : 0 < p) (hp' : p ≤ 1) (hy : 0 < y) (hπ : y < Real.pi)
-    (hc : 0 < c y) (hb : 0 < b) (he : ratio p = odds y b)
-    {v : ℝ} (hv : 0 < v) (hv' : v < y) :
-    0 < (g p ((abscissa y b : ℂ) + v*Complex.I)).im := by
-  let s := (abscissa y b : ℂ) + v*Complex.I
-  have hs : 0 < s.im := by simpa [s] using hv
-  have ht : s.im < Real.pi := by simpa [s] using hv'.trans hπ
-  have hd := norm_pos_iff.mpr (Phase.R_ne hp hp' hs.le ht)
-  have hj := Boundary.below hy hπ hc hb he hv hv'
-  rw [(phaseJ hp hp' hs.le ht).2.2]
-  exact div_pos (mul_pos (mul_pos (Real.exp_pos _) hs) hj) (mul_pos hp (pow_pos hd _))
 
 end
 end MayerRatios.Switch
