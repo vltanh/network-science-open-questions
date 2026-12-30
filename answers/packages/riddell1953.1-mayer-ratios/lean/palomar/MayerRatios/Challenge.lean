@@ -1105,6 +1105,28 @@ theorem nonrealObstruction :
         ∀ t : ℝ, F (Real.exp t) = (physicalPressure (shell b) t : ℂ) := by sorry
 
 
+/-- A shifted negative square for the gas with a gap of width one. -/
+theorem shiftedFailure :
+    ∃ c : Fin 21 → ℝ, hankel (fun n => moment (shell 4) (n+1)) 21 c < 0 := by sorry
+
+/-- A negative shifted square forces a positive density of nonreal zeros.
+The factorization records multiplicities. The indicated zeros are confined to a compact
+set disjoint from the real axis, in cubes of integer side length. -/
+theorem nonrealZeros {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {m : ℕ} (c : Fin m → ℝ) (h : hankel (fun n => moment f (n+1)) m c < 0) :
+    ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, z.im ≠ 0) ∧ ∃ a : ℝ, 0 < a ∧
+      ∀ᶠ N : ℕ in atTop, ∃ k : ℕ, ∃ ζ : Fin k → ℂ, ∃ G : ℂ → ℂ,
+        Differentiable ℂ G ∧ (∀ z, gasSum f (cube d N) z = G z * ∏ i, (1 - z / ζ i)) ∧
+        a * (N:ℝ)^d ≤ ((univ.filter (fun i => ζ i ∈ K)).card : ℝ) := by sorry
+
+/-- Smooth finite potentials can have a shifted negative square. -/
+theorem smoothShifted :
+    ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V) ∧ HasCompactSupport V ∧
+      (∀ x, 0 ≤ V x) ∧ (∀ x, V (-x) = V x) ∧
+      let f := fun x => 1 - Real.exp (-V x)
+      Repulsive f ∧ ∃ c : Fin 21 → ℝ, hankel (fun n => moment f (n+1)) 21 c < 0 := by sorry
+
+
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}
     (ht : 0 < t) (hc : 0 < c) (hB : 0 ≤ B) (hq : 0 < q) (hq' : q < 1)

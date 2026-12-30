@@ -5,6 +5,8 @@ from math import factorial
 
 ROOTS = (1, 3, 7, 12, 17, 24, 30, 37, 44, 51, 57, 62, 67, 70, 72, 72)
 
+SHIFTED = (2, 6, 12, 19, 27, 37, 47, 59, 70, 82, 94, 105, 116, 126, 135, 143, 149, 154, 157, 159)
+
 
 def moments(b, order):
     """Differentiate exp(r q) and use q = x (exp(3q) + exp(6q) - exp(bq))."""
@@ -31,10 +33,10 @@ def inverted(b, order):
     return result
 
 
-def witness():
+def witness(roots=ROOTS, scale=5):
     p = [1]
-    for r in ROOTS:
-        p = [5 * x - r * y for x, y in zip([0] + p, p + [0])]
+    for r in roots:
+        p = [scale * x - r * y for x, y in zip([0] + p, p + [0])]
     return p
 
 
@@ -54,7 +56,8 @@ def leading_signs(values, n):
 
 def main():
     p = witness()
-    order = 2 * (len(p) - 1)
+    q = witness(SHIFTED, 11)
+    order = 2 * (len(q) - 1) + 1
     a = moments(4, order)
     assert a == inverted(4, order)
     rods = moments(6, order)
@@ -64,7 +67,11 @@ def main():
     assert leading_signs(a, len(p)) == [1] * (len(p) - 1) + [-1]
     value = sum(x * y * a[i + j] for i, x in enumerate(p) for j, y in enumerate(p))
     print("Moment functional on the square of the witness polynomial", value)
-    assert value < 0
+    assert -(10**75) < factorial(32) * value < -(10**74)
+    assert leading_signs(a[1:], len(q)) == [1] * (len(q) - 1) + [-1]
+    shifted = sum(x * y * a[i + j + 1] for i, x in enumerate(q) for j, y in enumerate(q))
+    print("Shifted moment functional", shifted)
+    assert -(10**114) < factorial(41) * shifted < -(10**113)
 
 
 if __name__ == "__main__":
