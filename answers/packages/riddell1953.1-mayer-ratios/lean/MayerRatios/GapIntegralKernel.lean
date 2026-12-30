@@ -41,7 +41,7 @@ lemma free_gap (b s : ℝ) : gap b s false = tailExp s 0 := by
   simp [gap,gate,tail_value]
 
 /-- The allowed gap set on the positive half-line is [3,b) union [6,∞). -/
-lemma occupied_gap (hb : b ∈ Set.Icc (4:ℝ) 6) (s : ℝ) :
+lemma occupied_gap (hb : b ∈ Set.Icc (3:ℝ) 6) (s : ℝ) :
     gap b s true = fun y => tailExp s 3 y + tailExp s 6 y - tailExp s b y := by
   funext y
   simp only [gap,tail_value]
@@ -56,7 +56,7 @@ lemma occupied_gap (hb : b ∈ Set.Icc (4:ℝ) 6) (s : ℝ) :
     simp [h₁,h₂]
   simp [hy,show ¬3 ≤ y by linarith,show ¬6 ≤ y by linarith,show ¬b ≤ y by linarith only [hy,hb.1]]
 
-lemma occupied_transform (hb : b ∈ Set.Icc (4:ℝ) 6) (hs : 0 < s) :
+lemma occupied_transform (hb : b ∈ Set.Icc (3:ℝ) 6) (hs : 0 < s) :
     Integrable (gap b s true) volume ∧ (∫ y, gap b s true y) = omegaGap b s := by
   rw [occupied_gap hb]
   have hi : Integrable (fun y => tailExp s 3 y + tailExp s 6 y) volume :=

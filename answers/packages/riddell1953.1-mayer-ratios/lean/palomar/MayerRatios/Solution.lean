@@ -754,7 +754,7 @@ theorem differenceBounds (l : ℕ) :
 
 
 /-- The exact pressure equation for a core of length three and an excluded shell. -/
-theorem shellPressure (b : ℝ) (hb : b ∈ Set.Icc (4:ℝ) 6) :
+theorem shellPressure (b : ℝ) (hb : b ∈ Set.Icc (3:ℝ) 6) :
     Repulsive (shell b) ∧ ∀ t : ℝ, let P := physicalPressure (shell b) t
       P = Real.exp t * (Real.exp (-3*P) + Real.exp (-6*P) - Real.exp (-b*P)) := by
   exact MayerRatios.shellPressure b hb

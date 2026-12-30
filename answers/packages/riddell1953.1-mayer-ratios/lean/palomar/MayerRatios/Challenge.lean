@@ -1061,7 +1061,7 @@ theorem differenceBounds (l : ℕ) :
 
 
 /-- The exact pressure equation for a core of length three and an excluded shell. -/
-theorem shellPressure (b : ℝ) (hb : b ∈ Set.Icc (4:ℝ) 6) :
+theorem shellPressure (b : ℝ) (hb : b ∈ Set.Icc (3:ℝ) 6) :
     Repulsive (shell b) ∧ ∀ t : ℝ, let P := physicalPressure (shell b) t
       P = Real.exp t * (Real.exp (-3*P) + Real.exp (-6*P) - Real.exp (-b*P)) := by sorry
 
@@ -1094,6 +1094,15 @@ theorem smoothFailure (m : ℕ) :
       let f := fun x => 1 - Real.exp (-V x)
       Repulsive f ∧ (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment f) m c) ∧
       ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment f) k c < 0 := by sorry
+
+
+/-- No single analytic pressure on the upper and right half-planes extends the physical law. -/
+theorem nonrealObstruction :
+    ∀ᶠ L : ℝ in atTop,
+      let b := 3 * (1 + Real.exp (-L) / L)
+      Repulsive (shell b) ∧
+      ¬ ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F {z | 0 < z.im ∨ 0 < z.re} ∧
+        ∀ t : ℝ, F (Real.exp t) = (physicalPressure (shell b) t : ℂ) := by sorry
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/

@@ -147,7 +147,7 @@ lemma below_pressure (hf : Repulsive f) (t : ℝ) (hs : 0 < s) (hw : 0 < w)
 
 def numerator (b y : ℝ) := Real.exp (-3*y) + Real.exp (-6*y) - Real.exp (-b*y)
 
-lemma weight_pos {b : ℝ} (hb : b ∈ Set.Icc (4:ℝ) 6) (hs : 0 < s) :
+lemma weight_pos {b : ℝ} (hb : b ∈ Set.Icc (3:ℝ) 6) (hs : 0 < s) :
     0 < numerator b s / s := by
   refine div_pos ?_ hs
   have h : Real.exp (-b*s) ≤ Real.exp (-3*s) := Real.exp_le_exp.mpr
@@ -155,7 +155,7 @@ lemma weight_pos {b : ℝ} (hb : b ∈ Set.Icc (4:ℝ) 6) (hs : 0 < s) :
   unfold numerator
   linarith only [h,Real.exp_pos (-6*s)]
 
-lemma solve_gap {b : ℝ} (hb : b ∈ Set.Icc (4:ℝ) 6) (t : ℝ)
+lemma solve_gap {b : ℝ} (hb : b ∈ Set.Icc (3:ℝ) 6) (t : ℝ)
     (h : ∀ s, 0 < s → transform (shell b) s (numerator b s/s)) :
     physicalPressure (shell b) t = Real.exp t * numerator b (physicalPressure (shell b) t) := by
   let P := physicalPressure (shell b) t

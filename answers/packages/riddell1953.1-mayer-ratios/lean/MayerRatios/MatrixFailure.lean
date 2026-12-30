@@ -17,7 +17,7 @@ noncomputable section
 open Jacobi
 
 /-- The exact pressure equation for a core of length three and an excluded shell. -/
-theorem shellPressure (b : ℝ) (hb : b ∈ Set.Icc (4:ℝ) 6) :
+theorem shellPressure (b : ℝ) (hb : b ∈ Set.Icc (3:ℝ) 6) :
     Repulsive (shell b) ∧ ∀ t : ℝ, let P := physicalPressure (shell b) t
       P = Real.exp t * (Real.exp (-3*P) + Real.exp (-6*P) - Real.exp (-b*P)) := by
   refine ⟨gas_shell _,fun t => solve_gap hb t ?_⟩
@@ -46,7 +46,7 @@ theorem lateFailure (m : ℕ) :
       ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment (shell b)) k c < 0 := by
   let u := fun b : ShellRange => moment (shell b)
   have hc : ∀ n, Continuous fun b => u b n :=
-    continuous_shell fun b => (shellPressure b b.property).2
+    continuous_shell fun b => (shellPressure b ⟨le_trans (by norm_num : (3:ℝ) ≤ 4) b.property.1,b.property.2⟩).2
   have hp : ∃ b, allSquares (u b) :=
     ⟨⟨6,by norm_num⟩,endpoint_pos⟩
   have hn : ∃ b, ¬ allSquares (u b) := by
