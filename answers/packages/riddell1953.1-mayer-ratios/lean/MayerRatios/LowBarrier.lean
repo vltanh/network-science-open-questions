@@ -21,10 +21,11 @@ theorem lowBarrier {h : ℝ} (hh : 0 < h) (hw : h ≤ 1) :
   have hpos : ∀ᶠ p : ℝ in 𝓝[≤] 1, 0 < p :=
     (lt_mem_nhds zero_lt_one : ∀ᶠ p : ℝ in 𝓝 1, 0 < p).filter_mono nhdsWithin_le_nhds
   filter_upwards [noTie hh hw,hpos,self_mem_nhdsWithin] with p ht hp hp'
-  obtain ⟨hf,hl⟩ := barrierLaplace hh hw hp hp'
+  let κ := square hh hw hp hp'
+  obtain ⟨hf,hl⟩ := law_laplace κ
   have hr := (activityLaw (by decide) hf).1
   obtain ⟨P,ha,he,hi,hx⟩ := barrier_branch hh hw hp hp'
-  have hd := lead_cut hh hw hp hp' hr ha he
+  have hd := lead_cut (κ := κ) hr ha he
     (fun _ hz _ => branch_no_tie hh hw hp hp' hr ha he hi hx ht hz)
   refine ⟨hf,fun K hk hK => Dominance.compact_transfer hk ?_⟩
   intro z hz
@@ -34,7 +35,7 @@ theorem lowBarrier {h : ℝ} (hh : 0 < h) (hw : h ≤ 1) :
     intro a h
     exact (volumeExp (by decide) hf measurableSet_Icc isCompact_Icc.measure_ne_top a.2
       (mem_ball_zero_iff.mp h.2).le).2.2.2.1
-  obtain ⟨r,hr',hv⟩ := (dominant hh hw hp hp' hl hz₀ (hd _ (hK _ hz))).2
+  obtain ⟨r,hr',hv⟩ := (dominant hl hz₀ (hd _ (hK _ hz))).2
   obtain ⟨T,hT⟩ := eventually_atTop.1 hv
   refine mem_prod_iff.mpr ⟨Set.Ici T,Ici_mem_atTop T,ball z r,ball_mem_nhds z hr',?_⟩
   exact fun a h => hT _ h.1 _ h.2

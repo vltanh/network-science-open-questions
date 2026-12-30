@@ -15,16 +15,16 @@ open Threshold
 open scoped ComplexConjugate
 variable {h p r : ℝ} {z s t : ℂ} {P : ℂ → ℂ}
 
-lemma real_no_tie (hp : 0 < p) (hp' : p ≤ 1)
-    (hs : H h p z s = 0) (ht : H h p z t = 0)
+lemma real_no_tie {κ : Fluid}
+    (hs : κ.H z s = 0) (ht : κ.H z t = 0)
     (hi : s.im = 0) (he : t.re = s.re) : t = s := by
   have ha : ‖t‖ ≤ ‖s‖ := calc
-    ‖t‖ = ‖z‖ * ‖B h p t‖ := (congrArg norm (sub_eq_zero.mp ht)).trans (norm_mul _ _)
-    _ ≤ ‖z‖ * major h p t.re := mul_le_mul_of_nonneg_left (normB h hp hp' t) (norm_nonneg _)
-    _ = ‖z‖ * ‖B h p s‖ := by
+    ‖t‖ = ‖z‖ * ‖κ.β t‖ := (congrArg norm (sub_eq_zero.mp ht)).trans (norm_mul _ _)
+    _ ≤ ‖z‖ * κ.major t.re := mul_le_mul_of_nonneg_left (κ.norm t) (norm_nonneg _)
+    _ = ‖z‖ * ‖κ.β s‖ := by
       have h' : s = (s.re:ℂ) := Complex.ext rfl hi
-      rw [he,show B h p s = _ from (congrArg (B h p) h').trans (B_real h p s.re),
-        Complex.norm_of_nonneg (major_pos h hp hp' _).le]
+      rw [he,show κ.β s = _ from (congrArg κ.β h').trans (κ.real_value s.re),
+        Complex.norm_of_nonneg (κ.major_pos _).le]
     _ = ‖s‖ := ((congrArg norm (sub_eq_zero.mp hs)).trans (norm_mul _ _)).symm
   have h' := pow_le_pow_left₀ (norm_nonneg _) ha 2
   rw [Complex.sq_norm,Complex.sq_norm,Complex.normSq_apply,Complex.normSq_apply,hi,he] at h'
@@ -67,14 +67,14 @@ lemma branch_no_tie (hh : 0 < h) (hw : h ≤ 1) (hp : 0 < p) (hp' : p ≤ 1)
   rcases lt_trichotomy 0 z.im with hpos|hz₀|hneg
   · exact hb hpos hu ht'
   · rw [Complex.conj_eq_iff_im.mpr hz₀.symm] at hc
-    exact real_no_tie hp hp' (he z hz) hu (Complex.conj_eq_iff_im.mp hc) ht'
+    exact real_no_tie (κ := square hh hw hp hp') (he z hz) hu (Complex.conj_eq_iff_im.mp hc) ht'
   have hv := hb (show 0 < (conj z).im by simpa using hneg) (root_conj hu)
     (by rw [← hc]; exact ht')
   exact (starRingEnd ℂ).injective (hv.trans hc.symm)
 
-lemma regular_branch {D : Set ℂ} (ho : IsOpen D) (ha : AnalyticOnNhd ℂ P D)
-    (he : ∀ z ∈ D, H h p z (P z) = 0) (hz : z ∈ D) :
-    critical h p (P z) ≠ 0 := by
+lemma regular_branch {κ : Fluid} {D : Set ℂ} (ho : IsOpen D) (ha : AnalyticOnNhd ℂ P D)
+    (he : ∀ z ∈ D, κ.H z (P z) = 0) (hz : z ∈ D) :
+    critical κ (P z) ≠ 0 := by
   have hb := H_ne (he _ hz)
   have hv := (analyticActivity hb).differentiableAt.hasDerivAt.comp z
     (ha z hz).differentiableAt.hasDerivAt

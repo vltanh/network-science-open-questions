@@ -2,6 +2,7 @@ module
 
 public import MayerRatios.BarrierDensity
 public import MayerRatios.BarrierOver
+public import MayerRatios.BarrierThreshold
 
 @[expose] public section
 
@@ -24,21 +25,10 @@ theorem highBarrier {h ε : ℝ} (hh : 0 < h) (hw : h ≤ 1) (he : 0 < ε) :
     (gt_mem_nhds zero_lt_one : ∀ᶠ p : ℝ in 𝓝 0, p < 1).filter_mono nhdsWithin_le_nhds
   filter_upwards [competitor hh hw he,hpos,hlt] with p hP hp hp'
   obtain ⟨a,r,hr,ha,he',P,hA,h₀,z,hz,s,hs,hb⟩ := hP
-  obtain ⟨hf,hl⟩ := barrierLaplace hh hw hp hp'.le
-  obtain ⟨w,hw',u,hu,hm⟩ := choose_leader hh hp hp'.le isOpen_ball hA hz hs hb
-  have hw₀ : w ≠ 0 := by
-    intro h
-    rw [h,mem_ball,dist_zero_left,Complex.norm_of_nonneg (hr.trans ha).le] at hw'
-    exact ha.not_ge hw'.le
-  obtain ⟨ht,_,hd,hf'⟩ := dominant hh hw hp hp'.le hl hw₀ hu
-  rw [mem_ball,dist_eq_norm] at hw'
-  obtain ⟨R,hR,hR'⟩ := exists_between hw'
-  obtain ⟨δ,hδ,hg⟩ := strip hh hw hp hp'.le hl ha h₀ hR'
-  have heR := hR'.trans (he'.trans_le
-    (mul_le_mul_of_nonneg_left (sub_le_sub_left hR'.le a) he.le))
-  exact ⟨hf,upperSlice a R δ,compact_slice a R δ,slice_sector hδ he heR,
-    counts hh hw hp hp'.le hf hl ha h₀ hA hR' hR hm ht
-      (hf'.mono fun _ ht' => ht' _ (mem_ball_self hd)) hδ hg⟩
+  let κ := square hh hw hp hp'.le
+  obtain ⟨K,hK,hg,hw'⟩ := competitorZeros (κ := κ) he ha he' (M := 0)
+    (sub_pos.mpr ha) h₀ hA hz hs hb
+  exact ⟨(law_laplace κ).1,K,hK,fun w h => (hg w h).2,hw'⟩
 
 end
 end MayerRatios

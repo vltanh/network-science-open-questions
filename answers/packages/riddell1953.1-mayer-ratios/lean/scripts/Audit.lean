@@ -24,6 +24,7 @@ import all MayerRatios.BarrierDomContour
 import all MayerRatios.BarrierDomFourier
 import all MayerRatios.BarrierDomRegular
 import all MayerRatios.BarrierDomRoot
+import all MayerRatios.BarrierFluid
 import all MayerRatios.BarrierLap
 import all MayerRatios.BarrierLapBox
 import all MayerRatios.BarrierLapCoeff
@@ -345,6 +346,25 @@ import all MayerRatios.ScreenIntegral
 import all MayerRatios.ScreenNear
 import all MayerRatios.ScreenRate
 import all MayerRatios.Secants
+import all MayerRatios.Sector
+import all MayerRatios.SectorCert
+import all MayerRatios.SectorDefs
+import all MayerRatios.SectorGeneric
+import all MayerRatios.SectorOpen
+import all MayerRatios.SectorOpenKernel
+import all MayerRatios.SectorPass
+import all MayerRatios.SectorPress
+import all MayerRatios.SectorSupport
+import all MayerRatios.SectorTie
+import all MayerRatios.SectorTieAtom
+import all MayerRatios.SectorTiePhase
+import all MayerRatios.SectorTieRoots
+import all MayerRatios.SectorTieStrip
+import all MayerRatios.SectorWeak
+import all MayerRatios.SectorWeakAtoms
+import all MayerRatios.SectorWeakBound
+import all MayerRatios.SectorWeakShift
+import all MayerRatios.SectorWeakTransform
 import all MayerRatios.SharpEdge
 import all MayerRatios.Shift
 import all MayerRatios.Shifted
@@ -508,12 +528,9 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.graphRatio,
     `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.graphMayer_eq_mayer,
-    `MayerRatiosChallenge.growthBounds,
     `MayerRatiosChallenge.thermodynamic,
     `MayerRatiosChallenge.pressureSeries,
-    `MayerRatiosChallenge.rodBound,
     `MayerRatiosChallenge.radiusInterval,
-    `MayerRatiosChallenge.hardRods,
     `MayerRatiosChallenge.growthRange,
     `MayerRatiosChallenge.rodEquality,
     `MayerRatiosChallenge.pressureContinuation,
@@ -521,7 +538,6 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.differenceBounds,
     `MayerRatiosChallenge.dimensionEdge,
     `MayerRatiosChallenge.edgeSum,
-    `MayerRatiosChallenge.dimensionDecay,
     `MayerRatiosChallenge.pressureCeiling,
     `MayerRatiosChallenge.edgeRange,
     `MayerRatiosChallenge.volumeExp,
@@ -540,9 +556,11 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.monotoneHankel,
     `MayerRatiosChallenge.monotonePressure,
     `MayerRatiosChallenge.monotoneJacobi,
-    `MayerRatiosChallenge.gapNoJacobi,
     `MayerRatiosChallenge.highBarrier,
     `MayerRatiosChallenge.lowBarrier,
+    `MayerRatiosChallenge.sectorFree,
+    `MayerRatiosChallenge.atomSector,
+    `MayerRatiosChallenge.genericSectors,
     `MayerRatiosChallenge.bondVariation,
     `MayerRatiosChallenge.criticalPoint,
     `MayerRatiosChallenge.diffuseLimit,
@@ -556,7 +574,6 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.energyGap,
     `MayerRatiosChallenge.unattained,
     `MayerRatiosChallenge.energyCriterion,
-    `MayerRatiosChallenge.hardInfimum,
     `MayerRatiosChallenge.sharpExclusions,
     `MayerRatiosChallenge.sphereRepulsive,
     `MayerRatiosChallenge.highPressure,

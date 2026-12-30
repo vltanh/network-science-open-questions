@@ -12,56 +12,56 @@ open Filter Topology Finset MeasureTheory
 open scoped Classical
 noncomputable section
 
-variable {h p d : ℝ} {z s a q : ℂ}
+variable {κ : Fluid} {d : ℝ} {z s a q : ℂ}
 
-def removed (h p : ℝ) (z s q : ℂ) :=
-  dslope (H h p z) 0 q / dslope (H h p z) s q
+def removed (κ : Fluid) (z s q : ℂ) :=
+  dslope (κ.H z) 0 q / dslope (κ.H z) s q
 
 /-- The remainder after subtracting the leading exponential and a faster exponential
 whose coefficient makes the remainder vanish at length zero. -/
-def residual (h p : ℝ) (z s a : ℂ) (L : ℝ) :=
-  Z h p L z - amplitude h p z s * Complex.exp (s*L) -
-    (1-amplitude h p z s) * Complex.exp (a*L)
+def residual (κ : Fluid) (z s a : ℂ) (L : ℝ) :=
+  κ.Z L z - amplitude κ z s * Complex.exp (s*L) -
+    (1-amplitude κ z s) * Complex.exp (a*L)
 
 /-- Divided differences remove the possible poles at zero and at the dominant root. -/
-def regular (h p : ℝ) (z s a q : ℂ) :=
-  dslope (removed h p z s) s q - (1-amplitude h p z s) / (q-a)
+def regular (κ : Fluid) (z s a q : ℂ) :=
+  dslope (removed κ z s) s q - (1-amplitude κ z s) / (q-a)
 
-def rational (h p : ℝ) (z s a q : ℂ) :=
-  z / (q * H h p z q) - a / (q*(q-a)) -
-    amplitude h p z s * (s-a) / ((q-s)*(q-a))
+def rational (κ : Fluid) (z s a q : ℂ) :=
+  z / (q * κ.H z q) - a / (q*(q-a)) -
+    amplitude κ z s * (s-a) / ((q-s)*(q-a))
 
-lemma no_other (hd : Single h p z s d) (hq : d ≤ q.re) (hqs : q ≠ s) :
-    H h p z q ≠ 0 := fun e => hqs (hd.unique _ hq e)
+lemma no_other (hd : Single κ z s d) (hq : d ≤ q.re) (hqs : q ≠ s) :
+    κ.H z q ≠ 0 := fun e => hqs (hd.unique _ hq e)
 
-lemma regular_analytic (hd : Single h p z s d) (ha : a.re < d) (hq : d ≤ q.re) :
-    AnalyticAt ℂ (regular h p z s a) q := by
-  have hn : dslope (H h p z) s q ≠ 0 := by
+lemma regular_analytic (hd : Single κ z s d) (ha : a.re < d) (hq : d ≤ q.re) :
+    AnalyticAt ℂ (regular κ z s a) q := by
+  have hn : dslope (κ.H z) s q ≠ 0 := by
     rcases eq_or_ne q s with rfl|hne
     · rw [dslope_same]
       exact hd.simple
     rw [dslope_of_ne _ hne,slope_def_field,hd.root,sub_zero]
     exact div_ne_zero (no_other hd hq hne) (sub_ne_zero.mpr hne)
-  have hh := H_analytic h p z q
-  have hr : AnalyticAt ℂ (removed h p z s) q :=
+  have hh := H_analytic κ z q
+  have hr : AnalyticAt ℂ (removed κ z s) q :=
     (hh.dslope 0).fun_div (hh.dslope s) hn
   have hqa : q ≠ a := fun h => (ha.trans_le hq).ne (congrArg Complex.re h.symm)
-  exact (hr.dslope s).fun_sub ((analyticAt_const (v := 1-amplitude h p z s)).fun_div
+  exact (hr.dslope s).fun_sub ((analyticAt_const (v := 1-amplitude κ z s)).fun_div
     (analyticAt_id.fun_sub analyticAt_const) (sub_ne_zero.mpr hqa))
 
-private lemma removed_root (hd : Single h p z s d) :
-    removed h p z s s = amplitude h p z s := by
+private lemma removed_root (hd : Single κ z s d) :
+    removed κ z s s = amplitude κ z s := by
   rw [removed,dslope_same,dslope_of_ne _ (root_ne hd.nonzero hd.root),
     slope_def_field,hd.root,H_zero,zero_sub,neg_neg,sub_zero,amplitude,div_mul_eq_div_div]
 
-lemma regular_eq (hd : Single h p z s d) (ha : a.re < d) (hq : d ≤ q.re)
+lemma regular_eq (hd : Single κ z s d) (ha : a.re < d) (hq : d ≤ q.re)
     (hq₀ : q ≠ 0) (hqs : q ≠ s) :
-    regular h p z s a q = rational h p z s a q := by
+    regular κ z s a q = rational κ z s a q := by
   have hqa : q ≠ a := fun h => (ha.trans_le hq).ne (congrArg Complex.re h.symm)
   have hH := no_other hd hq hqs
   have h₁ := sub_ne_zero.mpr hqs
   have h₂ := sub_ne_zero.mpr hqa
-  have he : removed h p z s q = (1/q + z/(q*H h p z q)) * (q-s) := by
+  have he : removed κ z s q = (1/q + z/(q*κ.H z q)) * (q-s) := by
     rw [removed,dslope_of_ne _ hq₀,dslope_of_ne _ hqs,slope_def_field,
       slope_def_field,hd.root,H_zero,sub_neg_eq_add,sub_zero,sub_zero]
     field_simp
@@ -81,19 +81,19 @@ private lemma exponential {b : ℂ} (hb : b.re < q.re) :
   rw [integral_Ici_eq_integral_Ioi,integral_exp_mul_complex_Ioi h]
   rw [Complex.ofReal_zero,mul_zero,Complex.exp_zero,← neg_sub q b,neg_div_neg_eq]
 
-lemma residual_continuous (hl : Laplace h p) (z s a : ℂ) :
-    Continuous (residual h p z s a) := by
+lemma residual_continuous (hl : κ.Laplace) (z s a : ℂ) :
+    Continuous (residual κ z s a) := by
   have hc := (hl z).1
   unfold residual
   fun_prop
 
-lemma residual_transform (hl : Laplace h p) (hd : Single h p z s d) (ha : a.re < d)
+lemma residual_transform (hl : κ.Laplace) (hd : Single κ z s d) (ha : a.re < d)
     (hq : ‖z‖ < q.re) (hs : s.re < q.re) :
-    let f := fun L : ℝ => Complex.exp (-q*L) * residual h p z s a L
-    IntegrableOn f (Set.Ici 0) ∧ (∫ L in Set.Ici 0, f L) = regular h p z s a q := by
+    let f := fun L : ℝ => Complex.exp (-q*L) * residual κ z s a L
+    IntegrableOn f (Set.Ici 0) ∧ (∫ L in Set.Ici 0, f L) = regular κ z s a q := by
   intro f
-  let u := fun L : ℝ => Complex.exp (-q*L) * (Z h p L z - 1)
-  let A := amplitude h p z s
+  let u := fun L : ℝ => Complex.exp (-q*L) * (κ.Z L z - 1)
+  let A := amplitude κ z s
   have hq₀ : 0 < q.re := (norm_nonneg _).trans_lt hq
   have hqa := ha.trans (hd.inside.trans hs)
   obtain ⟨hu,hu'⟩ := (hl z).2 q hq

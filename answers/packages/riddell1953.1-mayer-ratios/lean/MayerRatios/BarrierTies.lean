@@ -12,9 +12,9 @@ noncomputable section
 
 open Set Metric
 
-variable {h p : ℝ} {z : ℂ} {f g : ℂ → ℂ}
+variable {κ : Fluid} {z : ℂ} {f g : ℂ → ℂ}
 
-lemma opening (hf : AnalyticAt ℂ f z) (he : ∀ᶠ w in 𝓝 z, H h p w (f w) = 0) :
+lemma opening (hf : AnalyticAt ℂ f z) (he : ∀ᶠ w in 𝓝 z, κ.H w (f w) = 0) :
     𝓝 (f z) ≤ map f (𝓝 z) := by
   refine hf.eventually_constant_or_nhds_le_map_nhds.resolve_left fun hc => ?_
   obtain ⟨w,⟨hw,he'⟩,hne⟩ := (((hc.and he).filter_mono nhdsWithin_le_nhds).and
@@ -23,28 +23,28 @@ lemma opening (hf : AnalyticAt ℂ f z) (he : ∀ᶠ w in 𝓝 z, H h p w (f w) 
   exact hne ((activity_eq he').symm.trans (activity_eq he.self_of_nhds))
 
 lemma no_translation (hf : AnalyticAt ℂ f z)
-    (he : ∀ᶠ w in 𝓝 z, H h p w (f w) = 0) (he' : ∀ᶠ w in 𝓝 z, H h p w (g w) = 0)
+    (he : ∀ᶠ w in 𝓝 z, κ.H w (f w) = 0) (he' : ∀ᶠ w in 𝓝 z, κ.H w (g w) = 0)
     (v : ℂ) (hv : ∀ᶠ w in 𝓝 z, f w - g w = v) : v = 0 := by
-  let T := fun s => (s-v) * B h p s - s * B h p (s-v)
+  let T := fun s => (s-v) * κ.β s - s * κ.β (s-v)
   have hA : AnalyticOnNhd ℂ T univ := fun w _ =>
-    ((analyticAt_id.sub analyticAt_const).mul (analyticB h p w)).sub
-      (analyticAt_id.mul ((analyticB h p (w-v)).comp (f := fun u => u-v) (analyticAt_id.sub analyticAt_const)))
+    ((analyticAt_id.sub analyticAt_const).mul (κ.analytic w)).sub
+      (analyticAt_id.mul ((κ.analytic (w-v)).comp (f := fun u => u-v) (analyticAt_id.sub analyticAt_const)))
   have h0 : T =ᶠ[𝓝 (f z)] fun _ => 0 := by
     apply Eventually.filter_mono (opening hf he)
     apply eventually_map.mpr
     filter_upwards [he,he',hv] with w hw hw' h'
-    change (f w-v) * B h p (f w) - f w * B h p (f w-v) = 0
+    change (f w-v) * κ.β (f w) - f w * κ.β (f w-v) = 0
     rw [show f w-v = g w by rw [← h']; ring]
     exact sub_eq_zero.mpr (calc
-      _ = w * B h p (g w) * B h p (f w) := congrArg (· * B h p (f w)) (sub_eq_zero.mp hw')
-      _ = w * B h p (f w) * B h p (g w) := by ring
-      _ = _ := congrArg (· * B h p (g w)) (sub_eq_zero.mp hw).symm)
+      _ = w * κ.β (g w) * κ.β (f w) := congrArg (· * κ.β (f w)) (sub_eq_zero.mp hw')
+      _ = w * κ.β (f w) * κ.β (g w) := by ring
+      _ = _ := congrArg (· * κ.β (g w)) (sub_eq_zero.mp hw).symm)
   have h := hA.eqOn_of_preconnected_of_eventuallyEq (fun _ _ => analyticAt_const)
     isPreconnected_univ (mem_univ _) h0 (mem_univ 0)
   simpa [T] using h
 
 lemma not_tied (hf : AnalyticAt ℂ f z) (hg : AnalyticAt ℂ g z)
-    (he : ∀ᶠ w in 𝓝 z, H h p w (f w) = 0) (he' : ∀ᶠ w in 𝓝 z, H h p w (g w) = 0)
+    (he : ∀ᶠ w in 𝓝 z, κ.H w (f w) = 0) (he' : ∀ᶠ w in 𝓝 z, κ.H w (g w) = 0)
     (hne : f z ≠ g z) : ¬ ∀ᶠ w in 𝓝 z, (f w).re = (g w).re := by
   intro hd
   rcases (hf.sub hg).eventually_constant_or_nhds_le_map_nhds with hc|ho
@@ -65,7 +65,7 @@ lemma not_tied (hf : AnalyticAt ℂ f z) (hg : AnalyticAt ℂ g z)
   linarith
 
 lemma tie_neighbourhood (hf : AnalyticAt ℂ f z) (hg : AnalyticAt ℂ g z)
-    (he : ∀ᶠ w in 𝓝 z, H h p w (f w) = 0) (he' : ∀ᶠ w in 𝓝 z, H h p w (g w) = 0)
+    (he : ∀ᶠ w in 𝓝 z, κ.H w (f w) = 0) (he' : ∀ᶠ w in 𝓝 z, κ.H w (g w) = 0)
     (hne : f z ≠ g z) :
     ∃ C : Set ℂ, IsNowhereDense C ∧ ∀ᶠ w in 𝓝 z, (f w).re = (g w).re → w ∈ C := by
   have hh := hf.eventually_analyticAt.and (hg.eventually_analyticAt.and
@@ -84,18 +84,18 @@ lemma tie_neighbourhood (hf : AnalyticAt ℂ f z) (hg : AnalyticAt ℂ g z)
   exact not_tied ha hb hc hd (sub_ne_zero.mp hn)
     ((eventually_mem_set.mpr (mem_interior_iff_mem_nhds.mp hw)).mono fun _ h' => h'.2)
 
-def ties (h p : ℝ) := {q : ℂ × ℂ | B h p q.1 ≠ 0 ∧ B h p q.2 ≠ 0 ∧
-  critical h p q.1 ≠ 0 ∧ critical h p q.2 ≠ 0 ∧
-  activity h p q.1 = activity h p q.2 ∧ q.1 ≠ q.2 ∧ q.1.re = q.2.re}
+def ties (κ : Fluid) := {q : ℂ × ℂ | κ.β q.1 ≠ 0 ∧ κ.β q.2 ≠ 0 ∧
+  critical κ q.1 ≠ 0 ∧ critical κ q.2 ≠ 0 ∧
+  activity κ q.1 = activity κ q.2 ∧ q.1 ≠ q.2 ∧ q.1.re = q.2.re}
 
-lemma ties_meagre (h p : ℝ) :
-    IsMeagre ((fun q : ℂ × ℂ => activity h p q.1) '' ties h p) := by
+lemma ties_meagre (κ : Fluid) :
+    IsMeagre ((fun q : ℂ × ℂ => activity κ q.1) '' ties κ) := by
   apply meagre_projection
   rintro ⟨s,t⟩ ⟨hbs,hbt,hcs,hct,he,hne,_⟩
-  change activity h p s = activity h p t at he
+  change activity κ s = activity κ t at he
   obtain ⟨f,ha,hf,hr⟩ := activity_branch hbs hcs
   obtain ⟨g,hb,hg,hs⟩ := activity_branch hbt hct
-  have eq : f (activity h p s) ≠ g (activity h p s) := by
+  have eq : f (activity κ s) ≠ g (activity κ s) := by
     rw [hf.self_of_nhds,he,hg.self_of_nhds]
     exact hne
   rw [← he] at hb hs

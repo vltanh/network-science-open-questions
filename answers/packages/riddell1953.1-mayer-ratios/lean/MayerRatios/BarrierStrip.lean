@@ -15,30 +15,30 @@ noncomputable section
 open Metric
 open scoped ComplexConjugate
 
-variable {h p r a R : ℝ} {P : ℂ → ℂ}
+variable {κ : Fluid} {r a R : ℝ} {P : ℂ → ℂ}
 
-def realRoot (h p a R : ℝ) (P : ℂ → ℂ) :=
+def realRoot (κ : Fluid) (a R : ℝ) (P : ℂ → ℂ) :=
   ∀ x : ℝ, (x:ℂ) ∈ ball (a:ℂ) R →
-    (P x).im = 0 ∧ 0 < (P x).re ∧ H h p x (P x) = 0
+    (P x).im = 0 ∧ 0 < (P x).re ∧ κ.H x (P x) = 0
 
 lemma disk_pos (ha : R < a) {x : ℝ} (hx : (x:ℂ) ∈ ball (a:ℂ) R) : 0 < x := by
   rw [mem_ball,dist_eq_norm,← Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs] at hx
   linarith only [ha,(abs_lt.mp hx).1]
 
-lemma diameter (hh : 0 < h) (hw : h ≤ 1) (hp : 0 < p) (hp' : p ≤ 1)
-    (hl : Laplace h p) (ha : R < a) (hP : realRoot h p a R P)
+lemma diameter
+    (hl : κ.Laplace) (ha : R < a) (hP : realRoot κ a R P)
     {x : ℝ} (hx : (x:ℂ) ∈ ball (a:ℂ) R) :
-    Tendsto (fun L : ℝ => Real.log ‖Z h p L x‖ / L) atTop (𝓝 (P x).re) ∧
-      ∃ r : ℝ, 0 < r ∧ ∀ᶠ L : ℝ in atTop, ∀ z ∈ ball (x:ℂ) r, Z h p L z ≠ 0 := by
+    Tendsto (fun L : ℝ => Real.log ‖κ.Z L x‖ / L) atTop (𝓝 (P x).re) ∧
+      ∃ r : ℝ, 0 < r ∧ ∀ᶠ L : ℝ in atTop, ∀ z ∈ ball (x:ℂ) r, κ.Z L z ≠ 0 := by
   have hu := disk_pos ha hx
-  exact dominant hh hw hp hp' hl (Complex.ofReal_ne_zero.mpr hu.ne')
-    (lead_real hh hp hp' hu (hP _ hx).1 (hP _ hx).2.2)
+  exact dominant hl (Complex.ofReal_ne_zero.mpr hu.ne')
+    (lead_real hu (hP _ hx).1 (hP _ hx).2.2)
 
-lemma strip (hh : 0 < h) (hw : h ≤ 1) (hp : 0 < p) (hp' : p ≤ 1)
-    (hl : Laplace h p) (ha : R < a) (hP : realRoot h p a R P) (hr : r < R) :
+lemma strip
+    (hl : κ.Laplace) (ha : R < a) (hP : realRoot κ a R P) (hr : r < R) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ L : ℝ in atTop, ∀ z : ℂ, ‖z‖ ≤ r → |z.im| < δ →
-      Z h p L (a+z) ≠ 0 := by
-  let Q := fun (x : ℝ × ℝ) (t : ℂ) => |t.im| < x.2 → Z h p x.1 (a+t) ≠ 0
+      κ.Z L (a+z) ≠ 0 := by
+  let Q := fun (x : ℝ × ℝ) (t : ℂ) => |t.im| < x.2 → κ.Z x.1 (a+t) ≠ 0
   let l := (atTop : Filter ℝ) ×ˢ 𝓝 (0:ℝ)
   have hu : ∀ᶠ x in l, ∀ t ∈ closedBall (0:ℂ) r, Q x t := by
     apply Dominance.compact_transfer (isCompact_closedBall _ _)
@@ -50,7 +50,7 @@ lemma strip (hh : 0 < h) (hw : h ≤ 1) (hp : 0 < p) (hp' : p ≤ 1)
       have hmem : (↑(a+t.re) : ℂ) ∈ ball (a:ℂ) R := by
         rw [he,mem_ball,dist_eq_norm,add_sub_cancel_left]
         exact (mem_closedBall_zero_iff.mp ht).trans_lt hr
-      obtain ⟨s,hs,he'⟩ := (diameter hh hw hp hp' hl ha hP hmem).2
+      obtain ⟨s,hs,he'⟩ := (diameter hl ha hP hmem).2
       have hc : Continuous (fun u : ℂ => (a:ℂ) + u) := by fun_prop
       have ht' := (hc.tendsto t).eventually (isOpen_ball.eventually_mem
         (show (a:ℂ) + t ∈ ball (↑(a+t.re)) s by rw [he]; exact mem_ball_self hs))
@@ -66,12 +66,12 @@ lemma strip (hh : 0 < h) (hw : h ≤ 1) (hp : 0 < p) (hp' : p ≤ 1)
     (hB.filter_mono nhdsWithin_le_nhds)).exists
   exact ⟨δ,hδ,hA.mono fun _ hx z hz => hAB hx hδ' z (mem_closedBall_zero_iff.mpr hz)⟩
 
-lemma reflectZ (h p L : ℝ) (z : ℂ) : Z h p L (conj z) = conj (Z h p L z) := by
-  simp [Z,gasSum,Complex.conj_tsum]
+lemma reflectZ (κ : Fluid) (L : ℝ) (z : ℂ) : κ.Z L (conj z) = conj (κ.Z L z) := by
+  simp [Fluid.Z,gasSum,Complex.conj_tsum]
 
-lemma reflectCentred (h p a L : ℝ) (z : ℂ) :
-    ‖centred (Z h p L) a (conj z)‖ = ‖centred (Z h p L) a z‖ := by
-  have ht := reflectZ h p L ((a:ℂ)+z)
+lemma reflectCentred (κ : Fluid) (a L : ℝ) (z : ℂ) :
+    ‖centred (κ.Z L) a (conj z)‖ = ‖centred (κ.Z L) a z‖ := by
+  have ht := reflectZ κ L ((a:ℂ)+z)
   rw [map_add,Complex.conj_ofReal] at ht
   rw [centred,centred,ht,norm_div,norm_div,Complex.norm_conj]
 

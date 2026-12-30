@@ -1,7 +1,7 @@
 module
 
 public import MayerRatios.ThresholdDefs
-public import MayerRatios.BarrierLap
+public import MayerRatios.BarrierLapSeries
 
 @[expose] public section
 

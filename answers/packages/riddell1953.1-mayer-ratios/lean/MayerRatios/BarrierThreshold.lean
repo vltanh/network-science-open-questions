@@ -2,6 +2,7 @@ module
 
 public import MayerRatios.ThresholdCut
 public import MayerRatios.BarrierLap
+public import MayerRatios.BarrierFluid
 
 @[expose] public section
 
@@ -53,6 +54,10 @@ lemma mixture_transform (h : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (s : ℂ) :
     congr 1
     ring
   all_goals exact (integrable_dirac (by finiteness)).smul_measure ENNReal.ofReal_ne_top
+
+def square (hh : 0 < h) (hw : h ≤ 1) (hp : 0 < p) (hp' : p ≤ 1) : Fluid :=
+  ⟨mixture h p,mixture_law hh hw hp hp',barrier h p,B h p,(mixture_gas hh hp hp').symm,
+    fun s => (mixture_transform h hp hp' s).symm⟩
 
 lemma barrier_branch (hh : 0 < h) (hw : h ≤ 1) (hp : 0 < p) (hp' : p ≤ 1) :
     ∃ P : ℂ → ℂ, AnalyticOnNhd ℂ P (cut (radius (barrier h p))) ∧
