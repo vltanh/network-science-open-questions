@@ -50,12 +50,15 @@ import all MayerRatios.CanonComponent
 import all MayerRatios.CanonGraph
 import all MayerRatios.CanonIntegral
 import all MayerRatios.Cayley
+import all MayerRatios.CayleyLoss
+import all MayerRatios.ChordTest
 import all MayerRatios.Compare
 import all MayerRatios.CompareSeries
 import all MayerRatios.Confined
 import all MayerRatios.Connected
 import all MayerRatios.Curvature
 import all MayerRatios.Cycle
+import all MayerRatios.CycleGap
 import all MayerRatios.CycleLower
 import all MayerRatios.CycleMixed
 import all MayerRatios.CycleUpper
@@ -193,6 +196,7 @@ import all MayerRatios.TranslateLoss
 import all MayerRatios.Transport
 import all MayerRatios.TransportBase
 import all MayerRatios.TreeBase
+import all MayerRatios.TreeEndpoint
 import all MayerRatios.Upward
 import all MayerRatios.Value
 import all MayerRatios.ValueCeiling
@@ -287,6 +291,9 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.fillExclusion,
     `MayerRatiosChallenge.hardInfimum,
     `MayerRatiosChallenge.sharpExclusions,
+    `MayerRatiosChallenge.cycleGap,
+    `MayerRatiosChallenge.cayleyLoss,
+    `MayerRatiosChallenge.treeEndpoint,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
