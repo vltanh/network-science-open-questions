@@ -1,0 +1,457 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \par\raggedright\url{#3}.}
+
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\hypersetup{
+ pdftitle={The Lovász number of graphs with small independence number},
+ pdfauthor={Formal Network Science},
+ pdfsubject={An extremal question of Alon and Kahale},
+ pdfkeywords={Lovász number, orthogonality, Ramsey theory, Boolean cube}
+}
+\title[The Lov\'asz number and independence]{The Lov\'asz number of graphs\\ with small independence number}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C69. Secondary 05C50, 05C55, 05D40}
+\keywords{Lov\'asz number, nearly orthogonal vectors, forbidden distance, Walsh expansion}
+\date{}
+\begin{document}
+\begin{abstract}
+How large can the Lov\'asz number of an $n$-vertex graph be if its independence number is less than $k$?
+Alon and Kahale asked which end of the known interval is closer to the answer.
+For large fixed $k$ we construct graphs with Lov\'asz number at least
+$n^{1-O((\log k)/\sqrt k)}$ for all sufficiently large $n$. The exponent lies within $o(1/\log k)$ of the upper bound $1-2/k$. For varying $k$ the construction gives a ratio of the Lov\'asz number to the independence number of order at least $n/(\log n)^3$.
+The key is a distance on a sign cube that is common in every large rectangle and yields exact orthogonality after adding a common coordinate.
+We give a bipartite version and an upper bound with leading coefficient $432^{-1/(3k)}$ for fixed $k\ge4$.
+\end{abstract}
+\maketitle
+
+\section{The extremal problem}
+
+Write $F_k(n)=\max\{\vartheta(G):|V(G)|=n,\ \alpha(G)<k\}$ for $n\ge1$ and $k\ge2$.
+Here $\alpha$ denotes independence number and $\vartheta$ the Lov\'asz number.
+Alon and Kahale~\cite[\S7, question 1]{ak} asked how close this maximum is to their upper bound or to the graph product lower bound of Feige~\cite{feige}. In the notation of Balla, Letzter and Sudakov~\cite[\S1.1]{bls}, $F_k(n)=\lambda(n,K_k)$, with the bounds
+\[
+ \Omega_k\big(n^{1-O(1/\log k)}\big)\le F_k(n)\le O(n^{1-2/k}).
+\]
+The upper bound has the right exponent for $k=3$. We use natural logarithms.
+
+\begin{mainanswer}
+There exist absolute $A,C>0$ such that for all sufficiently large $k$,
+\[
+ F_k(n)\ \ge\ A k^{-1/2} n^{1-C(\log k)/\sqrt{k}} .
+\]
+For $k\ge4$ one has, uniformly in $k$,
+\[
+ F_k(n)\ \le\ 432^{-1/(3k)} n^{1-2/k}+O(n^{1-3/k}).
+\]
+\end{mainanswer}
+
+In particular both the lower and upper limits of $\log F_k(n)/\log n$ as $n\to\infty$ are within $o(1/\log k)$ of $1-2/k$ as $k\to\infty$. In this exponent sense the answer is closer to the upper bound than to any benchmark $1-c/\log k$ with fixed $c>0$. The same holds for independence number exactly $k-1$. For $n\ge k$ one can join an independent set of size $k-1$ by all cross edges to a graph attaining $F_k(n-k+1)$, retaining at least its Lov\'asz number. The optimal exponent for fixed $k\ge4$ is still at issue.
+
+We use the following equivalent formulations~\cite[Definition~1]{bls}, \cite[Lemma~3.2]{bjs}.
+For a graph $G$, take real unit vectors $u_i$ indexed by its vertices with $\ip{u_i}{u_j}=0$ on edges. Then $\vartheta(G)$ is the maximum of $\sum_i\ip{h}{u_i}^2$ over these representations and unit vectors $h$ called handles. Equivalently it is the maximum of $\sum_{ij} X_{ij}$ over positive semidefinite $X$ of trace one vanishing on edges. These agree since the best handle gives the largest eigenvalue of the Gram matrix. Multiplying each $u_i$ by the corresponding entry of a unit eigenvector gives a feasible Gram matrix for the trace formulation. Conversely normalize vectors giving any feasible $X$, assigning fresh orthogonal unit vectors at zero entries of the diagonal, and use the vector of original lengths in the Rayleigh quotient.
+
+The lower bound will follow from the next statement. The nonorthogonality graph has an edge between distinct indices just when their inner product is nonzero.
+
+\begin{extension}\label{ext:lower}
+There are constants $D>2$ and $\eta>0$ such that for every sufficiently large multiple $w$ of four, every integer $D w^2\le k\le 2D w^2$, every positive integer $m$ and every $1\le n\le \exp(\eta wm)$, there are $n$ indexed unit vectors in $\R^{(w^2+1)^m}$ with a common projection $(w+1)^{-m/2}$ on a unit handle. Their nonorthogonality graph contains neither $K_k$ nor $K_{k,k}$.
+\end{extension}
+
+Taking the orthogonal pairs as edges gives $\alpha<k$ and $\vartheta\ge n/(w+1)^m$.
+For large $k$ take $w$ the largest multiple of four at most $\sqrt{k/D}$, so $w\asymp\sqrt k$ and $k\le 2D w^2$. Take $m=\max\{1,\lceil(\log n)/(\eta w)\rceil\}$ to get the stated lower bound.
+
+\section{One distance on a sign cube}
+
+Take $r=w^2$, $t=(r+w)/2$ and
+\[
+ \Omega=\{x\in\{-1,1\}^r:\textstyle\prod_i x_i=1\},\qquad
+ u_x=\frac{(x,\sqrt w)}{\sqrt{r+w}}.
+\]
+The vectors are unit with last coordinate $(w+1)^{-1/2}$. Their inner product vanishes precisely at Hamming distance $t$, an even integer. Denote this relation by $R$.
+
+\begin{lemma}\label{lem:freq}
+For $J\ge0$, $e\ge-a^2/4$ and real $z_j\ge-2a^2(1/16)^{j+1}$ for $0\le j<J$,
+\[
+ a^2+e+\sum_{j=0}^{J-1}z_j\ge a^2/2 .
+\]
+\end{lemma}
+\begin{proof}
+The negative contribution is at most $a^2(1/4+2/15)$ by a geometric sum.
+\end{proof}
+
+\begin{extension}\label{ext:density}
+Take $\epsilon=10^{-5}$. For sufficiently large $w$ as in Theorem~\ref{ext:lower}, every $A,B\subseteq\Omega$ of relative sizes at least $e^{-\epsilon w}$ satisfy
+\[
+ \frac{|R\cap(A\times B)|}{|A||B|}\ \ge\ \frac{\binom rt}{2^{r+1}}\ \ge\ \frac{\beta}{w}
+\]
+for an absolute $\beta>0$.
+\end{extension}
+
+\subsection*{Proof of Theorem~\ref{ext:density}}
+On the full sign cube with uniform measure let $T$ average over points at distance $t$. A Walsh character $\prod_{i\in I} x_i$ of degree $j=|I|$ is an eigenfunction. Averaging its sign change over a uniform set of $t$ flips, or equivalently averaging over $I$ with the flips fixed, gives eigenvalue
+\[
+ \lambda_j=\frac{[z^j](1-z^2)^{(r-w)/2}(1-z)^w}{\binom rj}.
+\]
+Since $t$ is even, $\lambda_{r-j}=\lambda_j$, and $\lambda_0=1$.
+For $1\le j\le J=\lfloor w/2048\rfloor$, the circle $|z|=\sqrt j/w$ gives
+\[
+ |\lambda_j|\le
+ e^{j/2+\sqrt j}(w/\sqrt j)^j (j/r)^j
+ \le (5\sqrt j/w)^j.
+\]
+The middle degrees satisfy
+\[
+ \sum_{j=0}^r\binom rj\lambda_j^2=\tr(T^2)=2^r/\binom rt=O(w)
+ \quad\Longrightarrow\quad
+ \max_{J<j<r-J}|\lambda_j|=O(\sqrt w\,2^{-J/2})=o(e^{-\epsilon w}).
+\]
+Here the diagonal entries of $T^2$ are return probabilities, the binomial estimate follows by Stirling's formula and the middle binomial coefficients are at least $2^J$.
+
+Let $f=\1_A$, $\alpha=\EE f\ge e^{-\epsilon w}/2$, and let $f_j$ be its degree $j$ Walsh projection. We give the elementary moment argument behind the level estimate. For any positive integer $s$, a degree $j$ homogeneous Walsh polynomial $P$ satisfies
+$\|P\|_{2s}\le(2s-1)^{j/2}\|P\|_2$.
+Indeed write $P=U+x_r V$ with $U,V$ homogeneous of degrees $j,j-1$ on the smaller cube. The inequality
+$\binom{2s}{2a}\le\binom{s}{a}(2s-1)^a$ follows by successive ratios. Averaging the binomial expansion over $x_r$ thus bounds the moment by $\EE (U^2+(2s-1)V^2)^s$. The triangle inequality in $L^s$ and induction on the number of variables give the result, starting with constants.
+For $1\le j\le J$ take $s=\lceil J/j\rceil$. By H\"older,
+\[
+ \|f_j\|_2^2=\EE(f f_j)\le \alpha^{1-1/(2s)}(2s-1)^{j/2}\|f_j\|_2,
+ \qquad
+ \|f_j\|_2^2\le\alpha^2(4eJ/j)^j ,
+\]
+using $\log(1/\alpha)\le J$ for large $w$.
+
+Write $g=\1_B$ and $\gamma=\EE g$. The same bounds hold for $g$. Dividing the degree $j$ term of $\EE(fTg)$ by $\alpha\gamma$, its absolute value for $1\le j\le J$ is at most
+$(20eJ/(w\sqrt j))^j\le (1/16)^j$. Multiplication by the parity character fixes $f,g$ and identifies their levels $j,r-j$. By Cauchy--Schwarz the whole middle contributes at most $\max|\lambda_j|/\sqrt{\alpha\gamma}=o(1)$ in absolute value after division, with the maximum over the middle degrees. The degree zero term before division is $\alpha\gamma$ and the top term is nonnegative. Lemma~\ref{lem:freq} with $a=\sqrt{\alpha\gamma}$, pairing the low and high degrees, gives $\EE(fTg)\ge\alpha\gamma/2$. Multiplication by $2^r\binom rt$ counts the ordered pairs. \qed
+
+\section{Counting and taking powers}
+
+Let $V$ be an alphabet of size $N$ and $R$ any relation on $V$. Write $W_k(S)$ for the number of ordered words in $S^k$ avoiding $R$ on every ordered pair of positions, including equal positions. In particular repeated letters are allowed unless the relation forbids them. Put
+\[
+ K(S,x)=\{y\in S:(x,y)\notin R\}.
+\]
+For a nonnegative integer $b$ and $q\ge0$ consider the condition
+\begin{equation}\label{eq:thin}
+ |S|>b\quad\Longrightarrow\quad
+   \exists x\in S\quad |K(S,x)|\le (2q-1)|S|
+ \qquad(S\subseteq V).
+\end{equation}
+
+\begin{lemma}\label{lem:low}
+Under \eqref{eq:thin}, any $S\subseteq V$ has $L\subseteq S$ of size at most $\max\{b,q|S|\}$ such that $|K(S,x)|\le q|S|$ for every $x\in S\setminus L$.
+\end{lemma}
+\begin{proof}
+Take $L$ to consist of the exceptions. If $|L|>b$, necessarily $1/2\le q<1$, and applying \eqref{eq:thin} inside $L$ gives
+$q|S|<|S|-|L|+(2q-1)|L|$. Hence $|L|<|S|/2$.
+\end{proof}
+
+\begin{theorem}\label{thm:word}
+Assume \eqref{eq:thin} with $0\le q\le1$ and $N\le bc$ for a nonnegative integer $c$. For nonnegative integers $t,k$ with $q^t|S|\le b$,
+\[
+ W_k(S)\le b^k(1+kc)^t .
+\]
+\end{theorem}
+\begin{proof}
+Induct on $t$. If $t=0$, use $|S|\le b$. The empty word satisfies the bound for all $t$. Otherwise take $L$ as in Lemma~\ref{lem:low}. Words lying in $L$ contribute at most $b^k(1+kc)^{t-1}$ by induction. For any other word choose a position outside $L$ and its letter $x$, in at most $kbc$ ways. The remaining positions in order give an avoiding word on $K(S,x)$, which has size at most $q|S|$. The original word is recovered by insertion. Thus this case contributes at most $kbc\,b^{k-1}(1+kc)^{t-1}$.
+\end{proof}
+
+On $V^m$ let $R_m$ relate words if $R$ holds in some coordinate.
+
+\begin{lemma}\label{lem:product}
+The number of avoiding $k$-words for $R_m$ is at most $W_k(V)^m$.
+\end{lemma}
+\begin{proof}
+Transpose the array of letters to obtain $m$ avoiding $k$-words. Transposition is injective.
+\end{proof}
+
+\begin{theorem}\label{thm:sample}
+If $n^k W_k(V)N^{(n-k)_+}<N^n$, where $x_+=\max\{x,0\}$, there is a list in $V^n$ for which every injection of $k$ positions into the list gives a word containing an $R$-pair.
+\end{theorem}
+\begin{proof}
+There are at most $n^k$ injections. For each, an avoiding word extends in at most $N^{(n-k)_+}$ ways by assigning the remaining positions. The union has size less than $N^n$.
+\end{proof}
+
+\begin{lemma}\label{lem:pair}
+For real vectors $u_v$ on a common finite index set and $x,y\in V^m$,
+\[
+ \Big\langle\bigotimes_i u_{x_i},\bigotimes_i u_{y_i}\Big\rangle
+   =\prod_i \ip{u_{x_i}}{u_{y_i}} .
+\]
+\end{lemma}
+\begin{proof}
+Expand the product of coordinate sums and group by the tuple of coordinate indices.
+\end{proof}
+
+\begin{theorem}\label{thm:construct}
+Suppose \eqref{eq:thin} holds with $0\le q\le1$, $N\le bc$, $q^t N\le b$, and
+\[
+ n^k\big(b^k(1+kc)^t\big)^m(N^m)^{(n-k)_+}<(N^m)^n
+\]
+for nonnegative integer parameters $b,c,t,m,n,k$.
+Suppose $u_v\in\R^d$ are unit vectors orthogonal on $R$, with common projection $a$ on a unit handle $h$.
+There exist $n$ indexed unit vectors in $\R^{d^m}$ with common projection $a^m$ on a unit handle, giving sum of squared projections $n(a^2)^m$, for which every $k$ distinct indices contain two distinct indices with orthogonal vectors.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:word} and Lemma~\ref{lem:product} bound the number of avoiding words in the product. Apply Theorem~\ref{thm:sample} there and take the corresponding tensors with handle $h^{\otimes m}$. Lemma~\ref{lem:pair} gives the asserted lengths, projections and orthogonality. Orthogonality of unit vectors forces distinct indices.
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{ext:lower}}
+Apply the counting results to $V=\Omega$, $N=2^{w^2-1}$ and the distance relation of the preceding section. Use $t$ from here on for the number of restrictions. Put
+\[
+ b=\lceil N e^{-\epsilon w}\rceil,\quad c=\lceil N/b\rceil,\quad
+ q=1-\frac{\beta}{2w},\qquad t=\lceil 2\epsilon w^2/\beta\rceil .
+\]
+Theorem~\ref{ext:density} with $A=B$ gives \eqref{eq:thin} by averaging. We have $q^tN\le b$.
+Fix $D$ large enough that $t\le k/10$ throughout the stated range.
+Since $\log(b/N)=-\epsilon w+o(1)$ and $\log(1+kc)\le\epsilon w+O(\log w)$, a uniform independent list of $k$ letters avoids $R$ with probability at most
+\[
+ (b/N)^k(1+kc)^t\le \exp(-\epsilon wk/2)
+\]
+by Theorem~\ref{thm:word}. With $\eta=\epsilon/16$ and $n\ge k$, this already verifies the criterion of Theorem~\ref{thm:construct} for the clique restriction.
+
+For the bipartite restriction draw independent uniform lists $X,Y\in\Omega^k$. We bound the probability of no $R$-pair across them. Begin with $S=\Omega$. While $|S|>b$, record a previously unrecorded index $i$ with $|K(S,X_i)|\le q|S|$ and replace $S$ by $K(S,X_i)$. Use the least eligible index and stop if there is none. Every recorded letter has no neighbors in the residual set, so it cannot qualify there again. After at most $t$ steps the procedure stops. If $|S|\le b$, every letter of $Y$ must lie in $S$ on the event under consideration. Otherwise every unrecorded letter of $X$ lies in
+\[
+ U=\{x\in\Omega: |K(S,x)|>q|S|\}.
+\]
+Here $|U|\le b$ by Theorem~\ref{ext:density} applied to $U,S$ if $U$ were larger.
+
+For each fixed sequence of $s\le t$ distinct recorded indices, expose only the values at those indices. They determine $S$ by the successive intersections, hence determine which size case to use. Discard the conditions that would cause these particular indices to be chosen or the process to stop. The required inclusion of $Y$ or the unrecorded $X$ letters thus has conditional probability at most $(b/N)^{k-s}$. Summing over sequences bounds the cross avoidance probability by
+\[
+ \sum_{s=0}^t k^s(b/N)^{k-s}\le \exp(-\epsilon wk/2),
+\]
+since $\log k=O(\log w)$ and $t\le k/10$.
+
+Finally sample $n$ independent uniform letters of $\Omega^m$. Both avoidance estimates multiply over coordinates. The union bound for $k$ distinct indices and for two disjoint lists of $k$ distinct indices each costs at most
+\[
+ (n^k+n^{2k})\exp(-\epsilon wkm/2)<1.
+\]
+Empty families of tests require no estimate. Taking tensors proves the theorem. \qed
+
+\section{Consequences for the ratio and for orthogonal pairs}
+
+The next bounds address questions 2 and 3 of Alon and Kahale~\cite[\S7]{ak}. For all sufficiently large $n$,
+\begin{equation}\label{eq:ratio}
+ \frac{n}{(\log n)^3}\ \ll\
+   \max_{|V(G)|=n}\frac{\vartheta(G)}{\alpha(G)}
+ \ \ll\ \frac{n}{(\log n)^2}.
+\end{equation}
+Indeed take $m=1$, $w$ the least multiple of four at least $(\log n)/\eta$ and $k=\lceil D w^2\rceil$ in Theorem~\ref{ext:lower}. This gives $\vartheta\gg n/\log n$ with $\alpha=O((\log n)^2)$. Compare Feige's $n/\exp(O(\sqrt{\log n}))$ lower bound~\cite[Theorem~1.2]{feige}.
+For the classical upper bound recalled in~\cite[\S7]{ak}, a subgraph on $s$ vertices with independence number at most $\alpha$ and clique number $\omega$ has
+$s\le\binom{\alpha+\omega}{\alpha}\le e^{2\sqrt{\alpha\omega}}$
+by the Ramsey recurrence and $\log(1+x)\le\sqrt x$ for $x\ge0$.
+Repeatedly remove cliques of size at least $(\log n)^2/(16\alpha)$ until fewer than $\sqrt n$ vertices remain. Each clique contributes at most one to any handle sum by Bessel's inequality, proving the upper bound.
+
+Write $L_k(n)$ for the largest length of the sum of $n$ unit vectors with an orthogonal pair among every $k$ distinct indices. The common projection in Theorem~\ref{ext:lower} and Cauchy--Schwarz give
+\[
+ n(w+1)^{-m/2}\le L_k(n)\le\sqrt{nF_k(n)}
+\]
+in its range. Indeed for the upper bound use the direction of the sum as handle when the sum is nonzero. For large fixed $k$ the exponent is therefore at least $1-O((\log k)/\sqrt k)$ and at most $1-1/k$. The construction uses positive common projections, so cancellation in the sum costs nothing.
+
+For the real bipartite version of nearly orthogonal sets define $\beta(d,s,\R)$ as in~\cite[\S1]{nv}. This is the maximum size of a set of nonzero vectors in $\R^d$ such that any two subsets of size $s+1$ have a cross orthogonal pair, even when the subsets overlap. For $d\ge s$ and $s$ sufficiently large,
+\[
+ \beta(d,s,\R)\ \ge\ d^{\,\Omega(\sqrt s/\log s)}.
+\]
+Choose $k=\lfloor(s+1)/2\rfloor$, $w\asymp\sqrt k$ as in the first section and
+$m=\lfloor\log d/\log(w^2+1)\rfloor\gg\log d/\log s$. Take $n=\lfloor\exp(\eta wm)\rfloor$. Each distinct vector occurs fewer than $k$ times. Retaining a single copy loses at most a factor $k$, absorbed by the exponent. Any two subsets of size $s+1$ contain disjoint $k$-subsets, one on either side, so the $K_{k,k}$ exclusion applies. This improves the dependence on $s$ in the $d^{\Omega(\log s/\log\log s)}$ constructions of Alon and Szegedy~\cite{as} for a single subset and Balla~\cite[Theorem~3]{ba} for the bipartite setting. Counting avoiding tuples in tensor powers has also proved useful in positive characteristic~\cite{hmmw,nv}. The cube argument here produces exact real inner products.
+
+\section{A weighted cubic identity}
+
+Let $M_{ij}=\ip{u_i}{u_j}$ for unit vectors indexed by a finite set $V$, and let adjacency mean nonzero off-diagonal entries. The estimates will use a fixed unit vector $x$, weights $a_i=|\ip{x}{u_i}|$ and the notation
+\[
+ S_l(T)=\sum_{i\in T} a_i^l,\qquad
+ T_l(T,y)=\sum_{i\in T}a_i^{l-1}|\ip{y}{u_i}|.
+\]
+The point of keeping a second direction $y$ is that within a neighborhood $T$, the parent vector plays this role even when its projection on $x$ is small.
+
+\begin{lemma}\label{lem:cube}
+For a symmetric matrix with diagonal one and triangle-free support on $T$, and arbitrary real weights,
+\[
+ \sum_{i\in T}a_i\left(
+ \sum_{j,l\in T}a_j a_l M_{ij}M_{il}M_{jl}
+ -3a_i\sum_{j\in T}a_j M_{ij}^2+\left(\frac{3a_i}2\right)^2\right)
+ =\frac14\sum_{i\in T}a_i^3 .
+\]
+\end{lemma}
+\begin{proof}
+In the triple sum only repeated indices contribute. Each possible equality gives $\sum_{ij}a_i^2a_j M_{ij}^2$ by symmetry. Subtract $2\sum_i a_i^3$ for the all-equal terms counted three times, and simplify.
+\end{proof}
+
+\begin{lemma}\label{lem:dir}
+Suppose $0\le a_i\le\delta$ for $i\in T$, $\delta\ge0$, $Y=\sum_{i\in T}a_i w_i^2$ and $Y^2\le\sum_{i\in T} a_i w_i b_i$. Then
+\[
+ (Y-3\delta/2)_+^3\le\sum_{i\in T}a_i(b_i-3a_iw_i/2)^2.
+\]
+\end{lemma}
+\begin{proof}
+If $z=Y-3\delta/2>0$, put $c_i=b_i-3a_i w_i/2$. Then $\sum_i a_i w_i c_i\ge Y z$. Expand the nonnegative sum $\sum_i a_i(c_i-z w_i)^2$ to bound $\sum_i a_i c_i^2$ below by $Yz^2\ge z^3$. For $z\le0$ the claim follows from nonnegativity.
+\end{proof}
+
+\begin{lemma}\label{lem:optimize}
+If $X,Y\ge0$ and $X^3+Y^3\le X/4$, then $432(XY)^3\le1$.
+\end{lemma}
+\begin{proof}
+One has $1-432(XY)^3\ge1-108X^4+432X^6=(12X^2+1)(6X^2-1)^2$.
+\end{proof}
+
+\begin{extension}\label{ext:mixed}
+Suppose $T$ is triangle-free and $a_i\le\delta\le1$ on $T$ with $\delta\ge0$. For every unit vector $y$ satisfying $|\ip{x}{y}|\le\delta$,
+\[
+ T_3(T,y)\le C_*+C_0\delta,\qquad C_*=432^{-1/6},
+\]
+where $C_0$ is absolute.
+\end{extension}
+
+\subsection*{Proof of Theorem~\ref{ext:mixed}}
+Put $W=\sum_{i\in T}a_i u_i u_i^{\mathsf T}$ and $X=x^{\mathsf T}Wx=S_3(T)$.
+Lemma~\ref{lem:cube} gives
+\[
+ \sum_{i\in T}a_i\|(W-3a_i I/2)u_i\|^2=X/4.
+\]
+For any unit direction $v$ use $Y_v=v^{\mathsf T}Wv$, $w_i=\ip{v}{u_i}$ and $b_i=\ip{v}{Wu_i}$ in Lemma~\ref{lem:dir}. Indeed $\sum a_i w_i b_i=\|Wv\|^2\ge Y_v^2$. Hence
+$(Y_v-3\delta/2)_+^3\le X/4$.
+In particular $X\le3$ by taking $v=x$, and then $Y_v\le3$. As $T_3(T,v)\le\sqrt{XY_v}$ by Cauchy--Schwarz, an absolute $C_0$ suffices when $\delta\ge1/100$.
+
+Otherwise decompose $y$ along $x$ and a unit vector $z$ perpendicular to $x$. With $Y=Y_z$, Bessel's inequality gives
+\[
+ (X-3\delta/2)_+^3+(Y-3\delta/2)_+^3\le X/4 .
+\]
+Both $X,Y$ are at most $2$. If either is at most $1/32$ then $\sqrt{XY}\le1/4<C_*$. Otherwise, with $p=1-48\delta$, one has $p^3(X^3+Y^3)\le X/4$. Thus $p^2X,p^2Y$ satisfy Lemma~\ref{lem:optimize}, giving $\sqrt{XY}\le p^{-2} C_*=C_*+O(\delta)$. Finally
+$T_3(T,y)\le\delta X+\sqrt{XY}$, as required. \qed
+
+With all weights one, Lemma~\ref{lem:cube} is Rudd's identity $\tr(M(2M-3I)^2)=|T|$ on a triangle-free support, restricting $M$ to $T$. His working notes~\cite{rudd} use this identity to give the triangle-free estimate $F_3(n)<t_0+1+1/(4t_0)$ for $t_0=(n/4)^{1/3}$ and $n\ge2$. Here the variable weights allow a bound on a mixed moment for the induction beyond triangles.
+
+\section{Induction through neighborhoods}
+
+For a real symmetric matrix $M$ with diagonal one, let $N_T(i)=\{j\in T:j\ne i,\ M_{ij}\ne0\}$. Define
+\[
+ D_p(T)=\sum_{i,j\in T} a_i^{p+1} a_j^{p+1}|M_{ij}|,\qquad
+ Q_l(T,v)=\sum_{i\in T} a_i^{l-1}|M_{vi}|.
+\]
+
+\begin{lemma}\label{lem:split}
+For nonnegative weights on $T$ and every integer $p\ge0$,
+\[
+ D_p(T)\le\sum_{i\in T}a_i^{p+2}\big(a_i^p+Q_{p+1}(N_T(i),i)\big).
+\]
+\end{lemma}
+\begin{proof}
+Use $2a_i a_j\le a_i^2+a_j^2$ after extracting $a_i^p a_j^p$. Symmetry identifies the resulting sums. Separate the diagonal.
+\end{proof}
+
+\begin{theorem}\label{thm:propagate}
+Fix $S\subseteq V$, $\delta,B\ge0$, $0\le a_i\le\delta$ on $S$. Suppose for every $T\subseteq S$, integer $p\ge0$ and $v\in V$ that
+\[
+ S_{p+2}(T)^2,\ Q_{p+2}(T,v)^2\ \le\ D_p(T).
+\]
+Suppose $Q_3(T,v)\le B$ whenever $v\in S$ and $T\subseteq S$ is triangle-free. If $S$ is $K_k$-free with $k\ge4$, then
+\[
+ S_k(S)\le B+\sum_{j=2}^{k-2}\delta^j.
+\]
+\end{theorem}
+\begin{proof}
+Write $B_l=B+\sum_{j=2}^{l-2}\delta^j$ for $l\ge3$. We prove $Q_l(T,v)\le B_l$ on $K_l$-free subsets for $v\in S$, starting at $l=3$. For $l\ge4$ each $N_T(i)$ is $K_{l-1}$-free. By Lemma~\ref{lem:split} and induction,
+\[
+ D_{l-2}(T)\le S_l(T)(\delta^{l-2}+B_{l-1})=S_l(T)B_l .
+\]
+The assumed inequalities yield first $S_l(T)\le B_l$, then $Q_l(T,v)\le B_l$, proving the induction and the claim.
+\end{proof}
+
+\subsection*{Proof of the upper bound in the main theorem}
+Use a Gram representation and handle $x$ as above. The nonorthogonality graph is a subgraph of the complement of $G$, hence is $K_k$-free. The quadratic inequalities in Theorem~\ref{thm:propagate} hold since each quantity before squaring is a projection of $\sum_{i\in T}\pm a_i^{p+1}u_i$ on $x$ or $u_v$, with signs chosen to match that direction. Its squared norm is at most $D_p(T)$. For $S=\{i:a_i\le t\}$, $0\le t\le1$, Theorem~\ref{ext:mixed} gives the triangle-free hypothesis with $B=C_*+C_0 t$ since $v\in S$. Thus
+\[
+ F(t)=\sum_{a_i\le t}a_i^k\le C_*+(C_0+k)t .
+\]
+
+To use the small-$t$ coefficient set $b=(C_*/n)^{1/k}$ and $z=(1-2/k)b^2$. The function $h(t)=(t^2-z)_+/t^k$ for $t>0$ attains its maximum at $b$ and is decreasing from there to $1$. Bound it above by $h_*(t)=h(\max\{t,b\})$, defined also at zero. Writing $h_*(t)$ as $h(1)$ plus the integral of $-h'$ from $\max\{t,b\}$ to $1$ gives
+\begin{align*}
+ \sum_i a_i^2
+ &\le nz+\sum_i a_i^k h_*(a_i)
+   =nz+h(1)F(1)+\int_b^1(-h'(t))F(t)\,\dd t\\
+ &\le nz+C_* h(b)+(C_0+k)\left(bh(b)+\int_b^1 h(t)\,\dd t\right).
+\end{align*}
+The first two terms total $nb^2$. Also $bh(b)=2b^{3-k}/k$ and the integral is at most $b^{3-k}/(k-3)$. The error is $O(n^{1-3/k})$ uniformly for $k\ge4$. Maximizing over representations and handles proves the bound. \qed
+
+\section{The split Cayley hexagon example}
+
+Han, Ihringer and Van Maldeghem~\cite[p.~2]{hiv} state a square-root order for $F_4(n)$ in connection with their vertex-transitive graph and Claim~2 of~\cite{bls}. That claim translates the vector sum problem for a vertex-transitive graph $H$ to $\sqrt{|V(H)|\vartheta(\overline H)}$. It is important to evaluate the latter parameter on the construction.
+
+\begin{lemma}\label{lem:cert}
+Let $X,E$ be real matrices on the same finite set with $\tr X=1$, $E_{ii}=1$ and $\sum_{ij}X_{ij}E_{ij}\ge0$. If $E_{ij}=-1/s$ whenever $i\ne j$ and $X_{ij}\ne0$, for some $s>0$, then $\sum_{ij}X_{ij}\le1+s$.
+\end{lemma}
+\begin{proof}
+Multiplication of the inner product by $s$ gives $s+1-\sum_{ij}X_{ij}$.
+\end{proof}
+
+\begin{extension}\label{ext:hex}
+For the graph $H=\Gamma_4^X$ in~\cite[Definition~2.3]{hiv} on $n=q^5$ vertices, one has
+\[
+ \vartheta(\overline H)\le1+q(q+1),\qquad
+ \vartheta(\overline H)=\Theta(q^2)=\Theta(n^{2/5}).
+\]
+\end{extension}
+
+\subsection*{Proof of Theorem~\ref{ext:hex}}
+The graph is a subgraph of the distance-four graph on the points of the dual split Cayley hexagon of order $(q,q)$, using incidence distances. The full distance-four adjacency matrix $A$ has valency $q^3(q+1)$ and eigenvalue $-q^2$ by~\cite[(4)]{hiv}. Its orthogonal projector onto that eigenspace is constant on each distance relation. Indeed, for the incidence graph the distance matrices are polynomials in adjacency and span its polynomial algebra. At distances $1$ through $5$ a vertex has one neighbor toward the base and $q$ away by girth twelve and bipartiteness. At distance six all $q+1$ neighbors are closer by the diameter bound. Thus multiplication of a distance matrix by adjacency stays in the span and has nonzero coefficient at the next distance if there is one. The even distance matrices preserve the point set, and their span there contains all powers of $A$, hence its projectors by interpolation.
+
+The projector has constant positive diagonal since its trace is positive. Rescale it to a positive semidefinite matrix $E$ with unit diagonal. By the diagonal of $AE=-q^2 E$, its common entry at distance four is $-q^2/[q^3(q+1)]$. Extend any feasible matrix for $\vartheta(\overline H)$ by zeros to all points. Its inner product with $E$ is nonnegative by positive semidefiniteness. The off-diagonal support is contained in distance four, so Lemma~\ref{lem:cert} applies with $s=q(q+1)$.
+
+For the lower bound the adjacency $A_H$ has valency $\Theta(q^4)$ and least eigenvalue at least $-Cq^2$ by~\cite[Proposition~3.1]{hiv}. Thus $(I+A_H/(Cq^2))/n$ is feasible with objective $\Omega(q^2)$. \qed
+
+The $K_4$ exclusion in~\cite[\S4]{hiv} holds for prime powers $q\equiv2\pmod3$. Taking odd powers of two and padding with isolated vertices in $H$ gives $F_4(n)\gg n^{2/5}$ for all large $n$. The construction itself cannot witness $F_4(n)\gg\sqrt n$. Whether a different graph can do so remains open in this analysis. One route for larger $k$ would be to seek a unit vector alphabet with the rectangle property of Theorem~\ref{ext:density} at density $\exp(-c w)$ but with a larger guaranteed fraction of orthogonal pairs. In the present argument the cost of shrinking the alphabet by that factor is of order $w^2$, which sets the scale of $k$.
+
+\subsection*{Verification scope}
+The Lean library~\cite{lean} proves the Arabic-numbered finite estimates, including the tensor sampling criterion and the induction through neighborhoods. The lettered theorems, the main theorem and the asymptotic deductions are manuscript arguments. In particular the spectral estimates on the cube, the bipartite sampling argument, the passage from Gram matrices to directional estimates, the integration and the hexagon geometry require mathematical review.
+
+\begin{thebibliography}{99}
+\bibitem{ak}
+N.~Alon and N.~Kahale, \emph{Approximating the independence number via the $\vartheta$-function}, Math. Programming \textbf{80} (1998), 253--264. \doi{10.1007/BF01581168}.
+\bibitem{as}
+N.~Alon and M.~Szegedy, \emph{Large sets of nearly orthogonal vectors}, Graphs Combin. \textbf{15} (1999), 1--4. \doi{10.1007/PL00021187}.
+\bibitem{ba}
+I.~Balla, \emph{Orthonormal representations, vector chromatic number, and extension complexity}, Bull. Lond. Math. Soc. \textbf{56} (2024), 2911--2921. \doi{10.1112/blms.13109}. \arx{2310.17482}.
+\bibitem{bjs}
+I.~Balla, O.~Janzer and B.~Sudakov, \emph{On MaxCut and the Lov\'asz theta function}, Proc. Amer. Math. Soc. \doi{10.1090/proc/16675}. \arx{2305.18252}.
+\bibitem{bls}
+I.~Balla, S.~Letzter and B.~Sudakov, \emph{Orthonormal representations of $H$-free graphs}, Discrete Comput. Geom. \textbf{64} (2020), 654--670. \doi{10.1007/s00454-020-00185-0}. \arx{1905.01539}.
+\bibitem{feige}
+U.~Feige, \emph{Randomized graph products, chromatic numbers, and the Lov\'asz $\vartheta$-function}, Combinatorica \textbf{17} (1997), 79--90. \doi{10.1007/BF01196133}.
+\bibitem{hiv}
+J.~Han, F.~Ihringer and H.~Van Maldeghem, \emph{Optimally pseudorandom $K_4$-free graphs}, preprint (2026). \arx{2609.32461v2}.
+\bibitem{hmmw}
+I.~Haviv, S.~Mattheus, A.~Milojevi\'c and Y.~Wigderson, \emph{Larger nearly orthogonal sets over finite fields}, Discrete Math. \textbf{348} (2025), 114373. \doi{10.1016/j.disc.2024.114373}. \arx{2404.01057}.
+\bibitem{nv}
+R.~Nenadov and L.~Verlinde, \emph{Multipartite nearly orthogonal sets over finite fields}, Discrete Comput. Geom. \textbf{76} (2026), 1971--1982. \doi{10.1007/s00454-026-00858-2}. \arx{2411.07549}.
+\bibitem{rudd}
+T.~Rudd, \emph{Sharp trace bounds and strongly regular extremals for the Lov\'asz number of triangle-free graphs}, in \emph{Working Notes in Mathematics and Statistics}, v0.150.1 (2026), section on the cubic trace identity and pointwise delocalization. \doi{10.5281/zenodo.25733630}.
+\bibitem{lean}
+\leansource{ThetaCube}{tensor sampling and finite moment inequalities}
+ {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/alon1998-approximating.1-theta/lean}
+\end{thebibliography}
+\end{document}
