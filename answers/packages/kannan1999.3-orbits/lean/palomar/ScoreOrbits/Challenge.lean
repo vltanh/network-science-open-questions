@@ -63,6 +63,27 @@ open scoped Classical
 
 namespace ScoreOrbitsChallenge
 
+theorem differences {I : Type} [Fintype I] (a : I → ℝ) (n w g : ℝ)
+    (hn : (Fintype.card I : ℝ) = n) (ha : ∑ i, a i = 0)
+    (hw : ∑ i, (a i)^2 = w) (hg : ∑ i, (a i)^4 = g) :
+    (∑ i, ∑ j, (a i - a j)^2) = 2*n*w ∧
+    (∑ i, ∑ j, (a i - a j)^4) = 2*n*g + 6*w^2 := by sorry
+
+theorem jumps {I : Type} [Fintype I] [DecidableEq I] (a : I → ℝ) (n m N w : ℝ)
+    (hn : (Fintype.card I : ℝ) = n) (hN : n*m = N)
+    (ha : ∑ i, a i = 0) (hw : ∑ i, (a i)^2 = w) :
+    let p := fun i j => (m+a i)*(m-a j)
+    let d := fun i j => if i = j then 0 else 8-4*(a i-a j)
+    (∑ i, ∑ j, p i j * d i j) = 8*(N^2 - n*m^2 + w) - 8*N*w ∧
+    (∑ i, ∑ j, p i j * (d i j)^2) =
+      64*(N^2 - n*m^2 + w) - 128*N*w + 32*N*m*w + 32*w^2 := by sorry
+
+theorem regression {I : Type} [Fintype I] (p : I → I → ℝ) (q z f : I → ℝ) (l : ℝ)
+    (hs : ∀ i j, p i j = p j i)
+    (hd : ∀ i, ∑ j, p i j * (z j - z i) = -l * q i * z i) :
+    (∑ i, ∑ j, p i j * (z j-z i) * (f j-f i)) =
+      2*l * ∑ i, q i * z i * f i := by sorry
+
 theorem flipPair {V : Type} [DecidableEq V] (A B : Finset V) (s : V → ℝ) (j : ℕ)
     (T : Board V) (x y : V) (hd : Disjoint A B) (hx : x ∈ A) (hy : y ∈ B)
     (hl : layer A B s j T) (hf : forward T x y) :
