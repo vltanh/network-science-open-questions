@@ -4,15 +4,40 @@ The [main paper](paper.pdf) ([source](paper.tex)) treats the fixed-edge graph. S
 
 ## Theorems in the main paper
 
-[ArticleDefs.lean](../lean/SparseColours/ArticleDefs.lean) gives each numbered statement as a proposition with named fields. [Article.lean](../lean/SparseColours/Article.lean) proves the propositions. The [statement index](../lean/palomar/SparseColours/formalization.yaml) maps the individual estimates to the proofs.
+[ArticleDefs.lean](../lean/SparseColours/ArticleDefs.lean) states the main answer as `MainAnswer`. It joins the variance and quantile bounds for simple graphs with the restart bound for independent sampling. All statements in the table refer to the main paper. Target names omit the namespace `SparseColoursChallenge`. The [statement index](../lean/palomar/SparseColours/formalization.yaml) includes individual estimates used in the proofs.
 
-| Paper | Comparator target | Interpretation |
-| --- | --- | --- |
-| Theorem 1 | `chromatic_law` | Chromatic number at a limiting edge density in the uniform simple model. |
-| Theorem 2 | `crossing_window` | Uniform width, variance, point masses and tails at bounded linear budgets. |
-| Theorem 3 | `defect_curve` | Budget dependence, finite mean estimate and tests at and off the critical density. |
-| Theorem 4 | `occupation_estimates` | Active fraction integrated over the level of the last successful prefix. |
-| Theorem 5 | `leaf_comparison` | Effect of one insertion on the laws of statistics invariant under leaf insertion. |
+| Paper | Proof | Comparator target | Content |
+| --- | --- | --- | --- |
+| Main theorem | §2 | `main_answer` | Linear variance and square-root separation of fixed quantiles for simple graphs. Uniform mean restart time for independent draws, averaged over the last feasible state. |
+| Theorem A | §3 | `location_law` | Convergence of the mean per vertex, strict sides of the threshold, dependence on the budget, a finite upper bound and quadratic onset of cost. |
+| Theorem B | §4 | `budget_slope` | Lower bound on the gain in threshold from increasing the budget, a first-moment upper bound and the limiting ratio at large budgets. |
+| Theorem C | §5 | `chord_limit` | Every chord ending at a large budget has slope close to the number of colours, uniformly in its starting point. |
+| Theorem D | §6 | `local_law` | Gaussian lower bounds for point probabilities and both tails near the mean, a uniform pointwise upper bound and Gaussian upper bounds on the late side. |
+| Theorem E | §7 | `critical_tests` | Necessary and sufficient tests for limiting probabilities, attainable mixtures and a positive lower bound at the rounded threshold. |
+| Theorem F | §8 | `chromatic_law` | The chromatic number at a limiting edge density, including the alternatives at a critical density and sequences realising each mixture. |
+| Theorem G | §9 | `binomial_shift` | One increasing path and an independent binomial variable approximate the observations of all statistics invariant under leaf insertion, with exponentially small error for bounded tests. |
+| Theorem H | §10 | `sharp_differences` | Bounds of every order for forward differences and a matching central lower bound somewhere in the window for each fixed order of the failure probability. |
+| Theorem I | §11 | `profile_law` | Subsequence existence, entire extension of each limit, locally uniform convergence of all scaled differences and derivative bounds. |
+| Theorem J | §12 | `joint_shift` | A common independent binomial delay for a vector of crossing times, and the parity test against every bounded function of their signed differences. |
+| Theorem K | §13 | `shift_obstruction` | An early clique gives a matching lower bound on the error for every independent binomial delay of linear size with a nonnegative starting vector. |
+| Theorem L | §14 | `early_law` | Gaussian upper bounds on the early side for positive budget density and the converse criterion for a linear interval about the mean. |
+| Theorem M | §15 | `sparse_deviation` | Upper and lower estimates for early failure and the logarithmic rate at small positive densities for growing sublinear budgets, including the change of regime for three colours. |
+| Theorem N | §16 | `fixed_budget` | A finite polynomial for the leading probability at fixed budget, uniform error one power of n smaller, and an exception bound for the excess of the core. |
+| Theorem O | §17 | `fixed_core` | Conditional core law and deterministic equality cases. The exponent and clique structure are explicit for proper colouring or three colours. |
+| Theorem O | §17 | `clique_coefficient` | Evaluation of the leading polynomial for proper colouring or three colours, by counting partitions and oriented edge orders. |
+| Theorem P | §18 | `sampling_law` | Comparison of mixed prefixes and simple graphs. Bounds for the supremum and sum of distribution differences and the displacement of fixed quantiles. |
+| Theorem Q | §19 | `sampling_mean` | Convergence of the survival series, signed bounds for the mean displacement and its limit at sublinear budgets. |
+| Theorem R | §20 | `repeat_correction` | First-order correction to the distribution function for proper colouring in terms of the simple crossing mass. |
+| Theorem R | §20 | `repeat_correction_lower` | Matching lower bound on the gap throughout the central window for proper colouring. |
+| Proposition 1 | §2 | `occupation_estimates` | Increasing weights, occupation moments and bounds for the independent process. |
+| Proposition 2 | §2 | `leaf_comparison` | Mean sensitivity and Hellinger bounds under leaf insertion. |
+| Lemma 3 | §15 | `surplus_witness` | Disjoint induced subgraphs carrying the cost, with an excess bound from a connected maximum cut inequality. |
+| Proposition 4 | §18 | `repeat_count` | Identity for the expected number of prefix edges whose repetition causes failure, counting each prefix position once. |
+| Proposition 4 | §18 | `repeat_step` | Bound on this quantity by a multiple of the probability of attaining the budget. |
+
+### Finite probability spaces
+
+A vertex type `V` has a `Fintype` instance. The limit statements use `Fin n`. The instance `NeZero q` lets the library take a minimum over colourings. For fixed $q\ge3$ it follows from the palette bound. Integer bounds $R$ on $r/n$ suffice by rounding any real upper bound up to the next integer. Averages over independent ordered pairs require at least two vertices. A simple prefix of length $m$ exists for $m\le\binom n2$. At bounded edge density this holds eventually.
 
 [Fresh.lean](../lean/SparseColours/Fresh.lean) defines a word of oriented pairs with distinct unordered keys. Each size-$m$ graph gives $m!2^m$ such words. The total of the feasible indicators counts successful prefixes starting at the empty graph, giving the first failure index or $\binom n2+1$ on exhaustion. The jump of the distribution function from $m$ to $m+1$ is the mass at $m+1$. The quantile in [Quantiles.lean](../lean/SparseColours/Quantiles.lean) uses the first weak crossing.
 
@@ -20,7 +45,21 @@ The [main paper](paper.pdf) ([source](paper.tex)) treats the fixed-edge graph. S
 
 [StoppedDefs.lean](../lean/SparseColours/StoppedDefs.lean) stops the independent word just before its first infeasible insertion. [Stopped.lean](../lean/SparseColours/Stopped.lean) identifies the mean stopped weight with the mean successful increments plus its initial value. The summand in [RestartDefs.lean](../lean/SparseColours/RestartDefs.lean) is the conditional probability of crossing on the next draw times the mean feasible prefix count in an independent continuation. The empty continuation is feasible, so the count includes the new failing edge in the lifetime. [Continuation.lean](../lean/SparseColours/Continuation.lean) proves that survival probabilities tend to zero and the diagonal limit equals the supremum of the finite sums.
 
-[StatisticDefs.lean](../lean/SparseColours/StatisticDefs.lean) tests invariance when the first endpoint is isolated. The Hellinger sum has no factor $1/2$. [LocalLower.lean](../lean/SparseColours/LocalLower.lean) uses the crossing test on a word with a fresh edge, restricting to simple outcomes. Its expectation is the simple jump times the probability of simplicity at the larger size. [RelativeMass.lean](../lean/SparseColours/RelativeMass.lean) bounds the squared jump by a constant times the smaller adjoining probability divided by $n$.
+[StatisticDefs.lean](../lean/SparseColours/StatisticDefs.lean) tests invariance when the first endpoint is isolated. The Hellinger sum has no factor $1/2$. [CrossMark.lean](../lean/SparseColours/CrossMark.lean) proves that the expectation of the crossing test restricted to simple outcomes equals the simple jump times the probability of simplicity at the larger size. [LocalLower.lean](../lean/SparseColours/LocalLower.lean) uses this identity to bound local crossing probabilities from below. [RelativeMass.lean](../lean/SparseColours/RelativeMass.lean) bounds the squared jump by a constant times $\min(P_{m+1},1-P_m)/n$.
+
+### Shifts and profile limits
+
+[ShiftDefs.lean](../lean/SparseColours/ShiftDefs.lean) encodes independence by nested averages. The path depends on a simple word and a first string of coins. A separate string supplies the binomial shift. Outside the interval of observation all coordinates are set to the statistic at the empty graph. [VectorSharpDefs.lean](../lean/SparseColours/VectorSharpDefs.lean) tests a translated vector against all bounded functions. The lower bound uses the earliest proper crossing for the smallest palette.
+
+[ProfileDefs.lean](../lean/SparseColours/ProfileDefs.lean) uses the natural floor, which clips negative indices to zero. `meshProfile` is the forward difference scaled by the appropriate power of $\sqrt n$. The complex extension is an analytic function on the whole plane agreeing with the limiting distribution on the real line. The assertion about derivatives assumes convergence along the chosen sequence. Existence of a convergent subsequence is a separate conclusion.
+
+### Rare failure and repeated draws
+
+[DeviationDefs.lean](../lean/SparseColours/DeviationDefs.lean) uses $u=r+1$ for the number of errors forced on failure. [FixedDefs.lean](../lean/SparseColours/FixedDefs.lean) defines the core by taking the union of the vertex sets of minimum induced degree at least $q$. Its excess is edges minus vertices. Witnesses use all their labels. `patterns` counts oriented words with distinct unordered edges, so a witness with $t$ edges has $2^t t!$ representations on its labels. [FixedCliqueDefs.lean](../lean/SparseColours/FixedCliqueDefs.lean) requires a partition into complete blocks and counts all induced edges to exclude any additional edges between blocks. The conditional estimate includes positivity of the failure probability.
+
+[SamplingDefs.lean](../lean/SparseColours/SamplingDefs.lean) uses a simple prefix followed by independent draws. It counts a repeated edge once per occurrence in the objective. The mean under independent sampling is a sum of survival probabilities, with summability in the range of the mean estimate. In [RepeatStep.lean](../lean/SparseColours/RepeatStep.lean) the sum over both orientations of each used pair is twice the sum over prefix positions. The identity in `repeat_count` uses the latter sum, and `repeat_step` bounds the resulting expression in survival probabilities. The correction for proper colouring uses the jump from $m$ to $m+1$.
+
+Historical claims, interpretations and open questions are outside the Lean statements. The main theorem and its extensions use the discrete proofs in the paper. Their arguments do not require a threshold formula, a limiting profile as input or the probabilistic assumptions of the companion.
 
 ## Finite ingredients and the companion paper
 
@@ -79,6 +118,9 @@ Use the [commands](../README.md#verification) with assertions enabled. The finit
 
 * [`histories.py`](../checks/histories.py) propagates path counts and moments through multiset histories. It checks deletion, activity, common tests, variance and class behaviour, including examples with signed and unsigned hyperedges.
 * [`leaf_crossings.py`](../checks/leaf_crossings.py) computes exact costs from all assignments on small simple graphs. It checks the crossing test across leaf insertion, balances the marked incidence counts and compares the jumps with exact distribution differences.
+* [`finite_extensions.py`](../checks/finite_extensions.py) checks the common path shift for marked leaves, the gain estimate for splitting the vertex set and the disjoint witness bound.
+* [`core_counts.py`](../checks/core_counts.py) enumerates simple graphs and labelled clique partitions. It tests cost preservation on pruning, the minimum-excess examples, the first moment and the polynomial coefficient.
+* [`sampling.py`](../checks/sampling.py) groups words by multiplicity and checks identities for simple prefixes followed by independent draws.
 * [`cores.py`](../checks/cores.py) compares the core histogram recursions and conditional probabilities with exhaustive enumeration. It tests cost retention for all subinstances in small examples and verifies the rank laws.
 * [`clock.py`](../checks/clock.py) propagates every edge deletion order with multiplicity, groups by active counts and stopping steps, and compares the resulting full crossing law and mixed rising moments with the finite kernel.
 * [`prediction.py`](../checks/prediction.py) verifies the moment support factorization for vertex and overlapping edge weights, the projection identities at rational edge probabilities, the list condition for extending a palette, and the inclusion and exclusion calculation for sampling distinct ranks.

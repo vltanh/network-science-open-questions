@@ -2,19 +2,34 @@
 
 [Main paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Challenge](lean/palomar/SparseColours/Challenge.lean) · [Comparator](lean/palomar/SparseColours/comparator.json)
 
-[Erdős and Rényi](../../../questions/erdos1960.2.json) use a uniform simple graph $G_{n,m}$ with exactly $m\sim cn$ edges. In a uniform order of all possible edges let $H_q$ be the first index where $q$ colours fail, $\mu_{n,q}=\mathbb E H_q$ and $c_q=\lim_n\mu_{n,q}/n$ for $q\ge3$. Set $c_2=1/2$. The fixed-edge chromatic law depends on the position relative to these thresholds.
+[Liu, Section 8](https://hexagonmath.org/pdf/2612.02289v1#page=20) asks how many random edges take a graph from probably colourable to probably uncolourable. A related question asks how soon the graph fails again if we remove the failing edge and resume independent sampling.
+
+## The answer
+
+Fix $q\ge3$ colours and allow a budget $0\le r\le Rn$ of monochromatic edges, for fixed $R$. The cost is the minimum number of such edges over all assignments of colours. At $r=0$ feasibility means proper colouring.
+
+* **Width.** Add the edges of the complete graph in uniform random order. The first time $H$ that cost exceeds $r$ has variance $\Theta(n)$. Any two distinct fixed probabilities strictly between zero and one are reached $\Theta(\sqrt n)$ edges apart. This matches [Wilson's lower bound](https://doi.org/10.1002/rsa.10050) at zero budget.
+* **Restart.** Draw independent uniform loopless pairs, counting repetitions. Discard the first edge that exceeds the budget. The expected number of fresh draws through the next failure is bounded uniformly for $n\ge2q$. The expectation includes the randomness of the graph at restart.
+
+The proof controls how long vertices are forced to agree in all optimal colourings. Random placement of leaves separates a binomial shift common to a whole interval of the process. The [proof in Lean](lean/palomar/SparseColours/Solution.lean) starts with the finite word models for both experiments.
+
+## Critical density
+
+[Erdős and Rényi](../../../questions/erdos1960.2.json) ask how many colours a uniform simple graph with $m\sim cn$ edges needs for $c>1/2$. Write $\mu=\mathbb E H$ at zero budget and $c_q=\lim_n\mu/n$, with $c_2=1/2$.
 
 * If $c_{q-1}<c<c_q$, the chromatic number is $q$ with probability tending to one.
-* At $c=c_q$ only $q$ and $q+1$ have asymptotically significant probability. **No value depending on $c$ alone works here.** The probability of $q+1$ tends to one exactly when $(m-\mu_{n,q})/\sqrt n\to+\infty$, and to zero exactly when this quantity tends to $-\infty$.
-* Every probability $u\in(0,1)$ occurs at this same density. It occurs exactly when $m$ differs by $o(\sqrt n)$ from the lower $u$-quantile of $H_q$. The variance of $H_q$ has order $n$ and fixed interior quantile gaps have order $\sqrt n$.
+* At $c=c_q$, it lies in $\{q,q+1\}$ with probability tending to one. The probability of $q+1$ tends to zero or one exactly when $(m-\mu)/\sqrt n$ tends to $-\infty$ or $+\infty$, respectively.
+* Every limit $u\in(0,1)$ occurs at that same density. It occurs precisely for $m$ within $o(\sqrt n)$ of the lower $u$-quantile of $H$.
 
-The mean satisfies $\mu_{n,q}\le c_qn+O_q(\sqrt n)$. At the particular rounding $m=\lfloor c_q n\rfloor$, the probability of $q+1$ has positive lower limit. **Its limit at that rounding remains undetermined**, as does a unique limiting law about the mean.
+At $m=\lfloor c_q n\rfloor$ the probability of $q+1$ has positive lower limit. Convergence at this rounding and uniqueness of the centred limit law remain open.
 
-## The width question
+## Extensions
 
-[Liu, Section 8](https://hexagonmath.org/pdf/2612.02289v1#page=20) asks whether the transition has width of order $\sqrt n$ and whether the mean lifetime from the last feasible graph is bounded after discarding the failing edge. The answer to both is yes. The lifetime uses independent loopless draws. A uniform estimate for increasing weights gives an exponential moment for occupation at the crossing level. It yields a variance bound and a Gaussian upper bound for late failures. Inserting an edge with an isolated endpoint moves the crossing test between successive sizes.
+The threshold gain per extra allowed error exceeds $q$ on bounded intervals and approaches $q$ uniformly over chords ending at a large budget. Each subsequential distribution function on the square-root scale extends to an entire function. The rescaled point masses converge locally uniformly to its strictly positive density along the same subsequence. For simultaneous crossing times over a range of palettes and budgets, a small clique gives the optimal error for approximation by an independent binomial delay.
 
-For every budget of at most $Rn$ monochromatic edges, the first failure index in the simple process has variance of order $n$. Each index a bounded multiple of $\sqrt n$ from its mean has mass of order $1/\sqrt n$. On the late side, out to a small linear distance, the mass at $m+1$ lies between $b e^{-Bz^2}/\sqrt n$ and $B e^{-bz^2}/\sqrt n$ with $z=(m-\mu)/\sqrt n$. The coefficients depend only on $q,R$. The failure density $c_q(s)$ at budget $\lfloor sn\rfloor$ satisfies $t-s\le c_q(t)-c_q(s)\le B(\sqrt t-\sqrt s)$ for $0\le s\le t\le R$.
+At small fixed positive densities up to $1/8$ edge per vertex, the paper gives a logarithmic rate for growing sublinear budgets and a leading term for fixed budgets. Conditional on failure at a fixed budget, the $q$-core has the least possible excess with probability $1-O(1/n)$. For three colours it typically consists of $r+1$ disjoint four-cliques.
+
+Drawing with replacement moves any fixed interior quantile by $O(1)$ steps. For $r=o(n)$ the mean delay tends to $c_q^2$.
 
 ## Companion paper
 
@@ -38,24 +53,28 @@ Section 14 represents each subsequential limit by independent Gaussian tree coun
 
 An estimate on deletion of a star bounds all fixed moments of the time integral of the active fraction studied by [Liu](https://hexagonmath.org/abs/2612.02289v1). The proof applies to fixed arity $k$ and palette $q$, both at least two except $(k,q)=(2,2)$, with independent uniform incidence marks from a fixed permutation subgroup. It covers arbitrary linear budgets of errors, both with and without replacement of the underlying vertex sets.
 
-For the limiting minimum cost $a(d)$ per vertex at average degree $d$ and the threshold $D$ in average degree, the draft gives $a(D+\delta)\ge C\delta^{k/(k-1)}$ for bounded $\delta>0$. The negative log probability of zero cost at a small fixed excess $\delta$ has order $n\delta^2$. In ordinary graph colouring $d_3<4.6865076268$ and $a(4.686508)>1.879\cdot10^{-9}$ for three colours. Section 12 separately derives a cost law of order $\delta/\log(1/\delta)$ for sufficiently large fixed palettes **conditional on the specified inputs** from [Chan](https://hexagonmath.org/abs/2612.04810v1).
+For the limiting minimum cost $a(d)$ per vertex at average degree $d$ and the threshold $D$ in average degree, the companion gives $a(D+\delta)\ge C\delta^{k/(k-1)}$ for bounded $\delta>0$. The negative log probability of zero cost at a small fixed excess $\delta$ has order $n\delta^2$. In ordinary graph colouring $d_3<4.6865076268$ and $a(4.686508)>1.879\cdot10^{-9}$ for three colours. Section 12 separately derives a cost law of order $\delta/\log(1/\delta)$ for sufficiently large fixed palettes **conditional on the specified inputs** from [Chan](https://hexagonmath.org/abs/2612.04810v1).
 
 ## Verification
 
-The [Lean project](lean) proves the [numbered statements](lean/SparseColours/ArticleDefs.lean) in the main paper, including the fixed-edge laws and limits. The companion has partial coverage of finite deletion, support, rank and moment inequalities, together with abstract limit criteria under explicit smoothing assumptions. The [statement correspondence](docs/REPORT.md) gives the assumptions and the scope of the checks.
+The [Lean project](lean) proves the main theorem and the extensions in the [statement index](lean/palomar/SparseColours/formalization.yaml). The companion has partial coverage of finite deletion, support, rank and moment inequalities, together with abstract limit criteria under explicit smoothing assumptions. The [statement correspondence](docs/REPORT.md) gives the assumptions and the scope of the checks.
 
 Use Python 3.11 or later, with `python-flint==0.9.0` for the interval certificate, and the [pinned Lean toolchain](lean/lean-toolchain). Keep assertions enabled.
 
 ```sh
 sha256sum -c MANIFEST.sha256
+sha256sum -c submission.zip.sha256
 python3 -B checks/histories.py
 python3 -B checks/leaf_crossings.py
+python3 -B checks/finite_extensions.py
+python3 -B checks/core_counts.py
+python3 -B checks/sampling.py
 python3 -B checks/cores.py
 python3 -B checks/clock.py
 python3 -B checks/prediction.py
 python3 -B checks/warning_assignments.py
 python3 -B checks/score.py
-(cd lean && lake build)
+(cd lean && lake build && lake env lake comparator --config=palomar/SparseColours/comparator.json)
 python3 -B checks/replay.py
 ```
 

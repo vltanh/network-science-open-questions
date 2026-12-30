@@ -1,81 +1,298 @@
 \documentclass[11pt,reqno]{amsart}
-\usepackage{amssymb,microtype}
-\usepackage[unicode,hidelinks]{hyperref}
-\hypersetup{pdftitle={The square-root window for colouring sparse random graphs},
-  pdfauthor={The-Anh Vu-Le}}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
 \setlength{\emergencystretch}{1.5em}
 \allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \newline\url{#3}.}
+
 \newcommand{\E}{\mathbb E}
 \newcommand{\Pp}{\mathbb P}
 \newcommand{\R}{\mathbb R}
-\newcommand{\N}{\mathbb N}
 \newcommand{\one}{\mathbf 1}
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\Ent}{\operatorname{Ent}}
-\newcommand{\G}{\mathcal G}
 \newcommand{\Lop}{\mathcal L}
-\newcommand{\Sop}{\mathcal S}
-\newcommand{\Iop}{\mathcal I}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\rd}{\mathrm d}
-\newcommand{\dd}{\Delta}
-\newcommand{\mb}{\bar m}
-\newcommand{\calF}{\mathcal F}
-\newcommand{\abs}[1]{\lvert#1\rvert}
-\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
-\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
-\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
-\title[The square-root window for colouring]{The square-root window for colouring sparse random graphs}
-\author{The-Anh Vu-Le}
-\date{}
+
+\hypersetup{
+  pdftitle={The square-root window for colouring sparse random graphs},
+  pdfauthor={Formal Network Science},
+  pdfsubject={The width of the colourability transition and the mean time to failure on restarting},
+  pdfkeywords={Random graph, chromatic number, threshold width, hitting time, frozen pair, large deviations}
+}
+
+\title[The square-root window for colouring]{The square-root window for colouring\\sparse random graphs}
+\author{Formal Network Science}
 \subjclass[2020]{Primary 05C80, 05C15. Secondary 60C05, 60F10}
-\keywords{Random graph, chromatic number, threshold width, hitting time, frozen pair, occupation}
+\keywords{Random graph, chromatic number, threshold width, hitting time, frozen pair, large deviations}
+\date{}
 
 \begin{document}
+
 \begin{abstract}
-How many edges separate two fixed levels of the probability of
-$q$-colourability? For every fixed $q\ge3$ the answer in the uniform
-simple graph process is $\Theta(\sqrt n)$. This answers Liu's
-width question and matches Wilson's lower bound. The first failure
-time has variance $\Theta(n)$, and each edge within $O(\sqrt n)$ of
-its mean has probability $\Theta(n^{-1/2})$ of being the first failure.
-On the late side we obtain matching Gaussian orders in the exponent
-out to distances of order $n$. These estimates hold uniformly with
-a linear budget of monochromatic edges. For the chromatic number
-question of Erd\H os and R\'enyi, every limiting mixture of $q$ and
-$q+1$ occurs at the same limiting edge density. The proof bounds
-exponential moments of the time integral of the active fraction.
-It gives a uniform bound on the mean lifetime of a fresh continuation
-from the graph just before the budget is exceeded.
+How many random edges take a graph from probably colourable to
+probably uncolourable? For each fixed $q\ge3$, Liu asked whether
+the transition for $q$ colours has width of order $\sqrt n$.
+In the uniform simple graph process, any two distinct fixed
+probabilities strictly between zero and one are reached
+$\Theta(\sqrt n)$ edges apart. This matches Wilson's lower bound.
+The first failure time has variance $\Theta(n)$ even when a linear
+number of monochromatic edges is allowed. For independent edge
+draws we answer Liu's restart question by proving a uniform bound
+on the mean time to fail again after discarding the failing edge.
+The proof controls how long vertices are forced to agree in every
+optimal colouring. Randomly placing leaves gives sharp bounds on
+differences of each fixed order and entire subsequential transition
+profiles. We describe the possible chromatic numbers at critical
+density, bound the gain from allowing more errors and determine
+the probability of early failure at small positive densities,
+to leading order for fixed budgets and on the logarithmic scale
+for growing sublinear budgets. Sampling with replacement changes each fixed interior
+quantile by a bounded number of draws. For sublinear budgets the
+mean delay tends to the square of the critical density in edges
+per vertex.
 \end{abstract}
+
 \maketitle
 
-\section{Two questions about the colouring transition}\label{intro}
+\section{Introduction}\label{intro}
 
-Let $G_{n,m}$ be uniform among simple labelled graphs with $n$ vertices
-and $m$ edges. Couple these graphs by taking the edges of the complete
-graph in uniform random order. In 1960 Erd\H os and R\'enyi
-\cite[Section~10, p.~59]{ER} asked how large $\chi(G_{n,m})$ is when
-$m\sim cn$ and $c>1/2$. There is a distinction between knowing the
-density $c$ and knowing the edge count $m$. At certain densities the
-sublinear term in $m$ determines which colours are needed.
+\subsection{The question}
+Suppose each of $n$ stations must use one of $q$ channels. Whenever
+two stations interfere, they must use different channels. Draw an
+edge for each interfering pair. A choice of channels that respects
+all the edges is a \emph{proper colouring} of the graph. We may
+reassign the channels from scratch whenever a new edge arrives.
 
-Fix an integer $q\ge3$. Let $H$ be the first $m$ for which
-$\chi(G_{n,m})>q$, with the convention $H=\binom n2+1$ if there is
-no such $m$. Put
+Start with no edges and add one uniformly chosen missing edge at a
+time. When does the problem become impossible? There are two scales
+to distinguish. The \emph{location} is the number of edges needed
+for failure to become likely. The \emph{width} measures the extra
+edges needed to take its probability from, say, $10\%$ to $90\%$.
+The location is linear in $n$ for fixed $q\ge3$. Wilson
+\cite[Corollary~6]{W} showed that the width is at least of order
+$\sqrt n$. Liu \cite[Sections~2.3 and~8]{L} asked whether this is
+the true order.
+
+Liu asked a related question in a process that draws edges
+independently and so permits repetitions. Stop on the first
+failure. Remove just the edge that caused it and start drawing
+again. The graph is feasible once more, but how much longer can
+it last on average?
+
+\subsection{The answer}
+Put $N=\binom n2$. For $0\le m\le N$, write $G_{n,m}$ for the
+graph after $m$ steps of the simple process. It is uniform over
+labelled simple graphs with $m$ edges. For a graph $x$ let
+$V(x)=V_q(x)$ be the least
+number of monochromatic edges over all assignments of the $q$
+colours. Repeated edges count with multiplicity when present.
+Equivalently, $V$ is the fewest edge deletions that permit a proper
+colouring. Allow an integer budget $r\ge0$ of such errors. Define
 \[
- \mu=\E H,\qquad P_m=\Pp(H\le m),\qquad
- K(u)=\min\{m:P_m\ge u\}\ (0<u<1).
+ H=\min\{m:V(G_{n,m})>r\},\qquad \mu=\mu_n(r)=\E H,\qquad
+ P_m=\Pp(H\le m).
 \]
-All three quantities depend on $n,q$. Set $c_2=1/2$ and
-$c_q=\lim_{n\to\infty}\mu/n$. Density here means edges per vertex,
-so the threshold in average degree is $2c_q$.
+Set $H=N+1$ if there is no failure by time $N$. Thus $H$ counts
+the successful prefixes, including the empty graph, and $P_m=1$
+for $m>N$. For $0<u<1$ put $K(u)=\min\{m:P_m\ge u\}$.
 
-\begin{theorem}[The question of Erd\H os and R\'enyi]\label{chromatic}
+In the independent process each draw is uniform over all $N$
+pairs, regardless of earlier draws. Write $R_r$ for the number of
+fresh draws up to and including the new failing draw in the restart
+experiment with budget $r$. The expectation averages over both the
+graph left by removing the first failing edge and the fresh draws.
+
+\begin{mainanswer}
+Fix an integer $q\ge3$ and $0\le R<\infty$. Uniformly for integer
+budgets $0\le r\le Rn$, the simple process satisfies
+\[
+ \Var H=\Theta(n),\qquad K(v)-K(u)=\Theta(\sqrt n)
+                   \quad(0<u<v<1\text{ fixed}).
+\]
+In the independent process failure occurs almost surely for $n\ge2q$,
+and
+\[
+ \sup_{n\ge2q}\ \max_{0\le r\le Rn}\E R_r<\infty.
+\]
+\end{mainanswer}
+
+At $r=0$ success means proper $q$-colourability. Taking $u=1/10$
+and $v=9/10$ gives both an upper and a lower bound proportional
+to $\sqrt n$ for the interval in the question. The constants may
+depend on $q,R,u,v$. For the restart, the bound is independent of
+$n$ even for the largest allowed budget. This includes the range
+$n\ge4q$ in \cite[Section~8]{L}. It gives no uniform bound
+conditional on an arbitrarily chosen last successful graph.
+
+\subsection{Extensions}
+Theorems~\ref{thm:location}--\ref{thm:chord} describe the
+threshold as the budget changes. Theorems~\ref{window}--\ref{chromatic}
+locate the possible chromatic numbers within the transition.
+Theorems~\ref{thm:path}--\ref{thm:shift-obstruction} explain why
+the transition is smooth, even when several crossing times are
+observed together. Theorems~\ref{thm:early}--\ref{thm:fixedcore}
+concern unusually early failure. Theorems~\ref{thm:sampling}--\ref{thm:correction}
+compare the sampling rules.
+Throughout, density means edges per vertex, half the average degree.
+Write
+\[
+ z_m=(m-\mu)/\sqrt n,\qquad \Delta_m=P_{m+1}-P_m=\Pp(H=m+1).
+\]
+Unless specified otherwise $q\ge3$ is fixed, $0\le r\le Rn$ with
+$R$ fixed, and estimates hold for all sufficiently large $n$.
+Positive constants $b,B,C$ may depend on $q,R$ and may change
+from line to line.
+
+\subsubsection{Location and the cost of excess edges}
+Let $s$ be the number of allowed errors per vertex. The threshold
+$c_q(s)$ is the limiting number of edges per vertex at failure.
+
+\begin{extension}[Location and onset, Section~\ref{rateproof}]\label{thm:location}
+For $s\ge0$ there is a $c_q(s)>1/2$ such that $r/n\to s$ implies
+$\mu_n(r)/n\to c_q(s)$. If in addition $m/n\to c$, then $P_m\to0$
+for $c<c_q(s)$ and $P_m\to1$ for $c>c_q(s)$. For $0\le s\le t\le R$,
+\begin{align}
+ t-s&\le c_q(t)-c_q(s)\le B(\sqrt t-\sqrt s),\label{curve}\\
+ \mu_n(\lfloor sn\rfloor)&\le n c_q(s)+B\sqrt n+1.\label{oneside}
+\end{align}
+Write $c_q=c_q(0)$. There are $a,b,B>0$ depending only on $q$ with
+\begin{equation}\label{onset}
+ \Pp\big(V(G_{n,m})\le r\big)\le B e^{-b\delta^2 n}
+ \quad\text{if}\quad
+ \begin{cases}
+ 0\le\delta\le1,\quad m\ge(c_q+\delta)n,\\
+ 0\le r\le a\delta^2 n .
+ \end{cases}
+\end{equation}
+\end{extension}
+
+Thus at $\delta n$ edges beyond $c_q n$, a typical graph needs at
+least order $\delta^2 n$ deletions when $\delta\sqrt n\to\infty$.
+The finite bound \eqref{oneside} controls the displacement of the
+mean in one direction.
+
+\subsubsection{The value of an extra error}
+How many extra edges per vertex can we afford if we allow one more
+error per vertex? A fixed balanced colouring makes an error on about
+one edge in $q$ under uniform sampling. This suggests a gain of $q$,
+but the best colouring can adapt to the graph. In particular an edge
+with an endpoint of degree less than $q$ need never cost an error.
+Define
+\[
+ \rho_q(d)=1-e^{-2d}\sum_{j=0}^{q-2}\frac{(2d)^j}{j!},
+\]
+the probability that a Poisson variable of mean $2d$ is at least $q-1$.
+
+\begin{extension}[Gain from extra errors, Section~\ref{sec:slope}]\label{thm:slope}
+Fix $q\ge3$. For $0\le s\le t\le R$,
+\begin{equation}\label{eq:slope}
+ q(t-s)\le \rho_q(c_q(R))^2\big(c_q(t)-c_q(s)\big).
+\end{equation}
+In particular $c_q(t)-c_q(s)>q(t-s)$ whenever $t>s$.
+For $t\ge0$ and $z>0$,
+\[
+ (1-e^{-z})c_q(t)\le q(\log q+zt),\qquad
+ \lim_{t\to\infty}\frac{c_q(t)}t=q .
+\]
+\end{extension}
+
+Since $\rho_q(c_q(R))<1$, the gain per extra error exceeds $q$
+uniformly over every bounded interval of budgets. No larger constant
+works on the entire half-line. The upper estimate is a first-moment
+bound. A stronger version follows from the annealed pressure bound
+in \cite[Theorem~3.4]{CDGS}. The large-budget limit follows as well
+from the finer large-degree estimates for the maximum $q$-cut
+\cite{COMS,Sen}. The gain in \eqref{eq:slope} compares the thresholds
+at arbitrary finite budgets.
+
+\subsubsection{Uniform gains at large budgets}
+At the threshold, $c_q(t)/t$ is the number of edges per allowed
+error. A limit for that ratio alone says little about the gain from
+a small change in budget. Thinning the edge set controls both scales.
+
+\begin{extension}[Uniform slopes at large budgets, Section~\ref{sec:chord}]\label{thm:chord}
+Fix $q\ge3$. For $0\le s<t$,
+\[
+ q<\frac{c_q(t)-c_q(s)}{t-s}\le\frac{c_q(t)}{t}.
+\]
+Consequently, for every $\varepsilon>0$ and all sufficiently large
+$t$, every chord ending at $t$ has slope strictly between $q$ and
+$q+\varepsilon$.
+\end{extension}
+
+In particular the gain per error approaches $q$ even if the change
+in budget shrinks to zero. The upper comparison is the inverse form
+of the thinning inequality of Kang and McDiarmid
+\cite[proof of Corollary~14]{KM}.
+
+\subsubsection{The probability of failing on a specified step}
+A width of order $\sqrt n$ alone allows gaps where the probability
+does not change. In fact every possible edge count in the central
+window carries a comparable share of the probability.
+
+\begin{extension}[Local probabilities, Section~\ref{locproof}]\label{window}
+There is $\eta>0$ such that for $|m-\mu|\le\eta n$,
+\begin{align}
+ b e^{-B z_m^2}&\le \sqrt n\,\Delta_m\le B,\label{atom}\\
+ b e^{-B z_m^2}&\le \min(P_m,1-P_m).\label{both}
+\end{align}
+In the same range, for $m\ge\mu$,
+\begin{equation}\label{late}
+  1-P_m+\sqrt n\,\Delta_m\le B e^{-b z_m^2}.
+\end{equation}
+\end{extension}
+
+\subsubsection{Which edge counts give a prescribed probability?}
+For example, moving the edge count by a fixed positive multiple of
+$\sqrt n$ away from the median changes the probability by an amount
+bounded away from zero.
+
+\begin{extension}[Critical probabilities, Section~\ref{limits}]\label{location}
+For any sequence $r=O(n)$,
+\begin{align*}
+ P_m\to0&\iff z_m\to-\infty,\\
+ P_m\to1&\iff z_m\to+\infty,\\
+ P_m\to u&\iff m=K(u)+o(\sqrt n)\qquad(0<u<1).
+\end{align*}
+For each sequence $r/n\to s$ and each $u\in[0,1]$ some sequence
+$m/n\to c_q(s)$ has $P_m\to u$. At $r=\lfloor sn\rfloor$ and
+$m=\lfloor n c_q(s)\rfloor$ we have $P_m\ge b$ uniformly for
+$0\le s\le R$.
+\end{extension}
+
+\subsubsection{The chromatic number}
+Erd\H os and R\'enyi \cite[Section~10, p.~59]{ER} asked how
+large the least number of colours $\chi(G_{n,m})$ is when
+$m\sim cn$ and $c>1/2$. At a critical density, the limiting value
+of $m/n$ alone cannot specify a typical number of colours. The
+next result gives the alternatives and distinguishes them using
+finite graph probabilities. Here $r=0$ and $\mu$ and $K(u)$ refer
+to the palette of size $q\ge3$. Set $c_2=1/2$ for the lower
+boundary of the range for three colours.
+
+\begin{extension}[Chromatic number, Section~\ref{sec:chromatic}]\label{chromatic}
 The limits $c_q$ exist, increase strictly and tend to infinity.
 If $m/n\to c$ with $c_{q-1}<c<c_q$, then
 $\Pp(\chi(G_{n,m})=q)\to1$. If $m/n\to c_q$, then
@@ -96,124 +313,469 @@ probabilities $1-u,u$ for $q,q+1$, respectively. Moreover
 \[
  \liminf_{n\to\infty}\Pp\big(\chi(G_{n,\lfloor c_q n\rfloor})=q+1\big)>0.
 \]
-\end{theorem}
+\end{extension}
 
-Thus a single typical value at every $c$ cannot describe the model
-specified in the question. The centres $\mu$ and $K(u)$ are finite
-quantities defined by graph counts. We do not determine $c_q$ numerically
-or settle convergence of the probability at $\lfloor c_qn\rfloor$.
-Our estimate for the displacement of the mean from $c_qn$ is one-sided.
+This does not determine the numerical values of $c_q$ or settle
+convergence at the rounded count $\lfloor c_qn\rfloor$.
 
-The scale in Theorem~\ref{chromatic} answers the width question in
-\cite[Section~8]{L}. In fact it applies to imperfect colourings as well.
-Write $V(x)$ for the fewest monochromatic edges in a map from the
-vertices of $x$ to $[q]$, counting multiplicities. This is the fewest
-edge deletions which make $x$ properly $q$-colourable. For an integer
-budget $r\ge0$ replace the failure condition by $V>r$ and use the same
-notation $H,\mu,P_m,K(u)$, writing $\mu_n(r)$ when needed. Put
-$\Delta_m=P_{m+1}-P_m$ and $z_m=(m-\mu)/\sqrt n$.
-In bounds below $b,B$ denote positive constants, which may differ
-between occurrences.
+\subsubsection{A random shift of the whole process}
+To see why the transition is smooth, orient each edge independently
+by a fair coin. Let $X_m^s$ be the multiset of oriented edges through
+time $m$ in the simple process, and write $\E_m^s U=\E U(X_m^s)$.
+A statistic $U$ of such multisets \emph{ignores leaves} if adding an
+edge whose first endpoint is isolated leaves $U$ unchanged. The cost
+$V$ has this property. We can choose the colour of the new endpoint
+last. An edge of this kind uses up a step without changing the cost.
 
-\begin{theorem}[Width and local probabilities]\label{window}
-Fix $q\ge3$ and $R<\infty$. Uniformly for $0\le r\le Rn$,
+\begin{extension}[A common shift, Section~\ref{sec:path}]\label{thm:path}
+Fix positive integers $D,\Gamma$ and set $L=\Gamma n$. There is
+$c>0$ such that for all sufficiently large $n$ and $n/D\le t\le L$
+with $t$ integral, there exist an integer $cn\le b\le t$, a random
+sequence of edge multisets $(Y_i)_{i\ge0}$ nondecreasing by inclusion,
+and an independent
+$J\sim\mathrm{Bin}(b,1/2)$ with the following property. For every
+statistic $U$ ignoring leaves and every real test $\varphi$ of the
+observed path with $|\varphi|\le1$,
 \[
- \Var H=\Theta(n),\qquad K(v)-K(u)=\Theta(\sqrt n)
-       \quad\text{for fixed }0<u<v<1 .
+ \left|\E\varphi\big((U(X_m^s))_{t\le m\le L}\big)
+       -\E\varphi\big((U(Y_{m-t+J}))_{t\le m\le L}\big)\right|
+ \le e^{-cn}.
 \]
-There is $\eta>0$ such that for all large $n$ and $|m-\mu|\le\eta n$,
-\begin{align}
- b e^{-B z_m^2}&\le \sqrt n\,\Delta_m\le B,\label{atom}\\
- b e^{-B z_m^2}&\le \min(P_m,1-P_m).\label{both}
-\end{align}
-In the same range, for $m\ge\mu$,
-\begin{equation}\label{late}
-  1-P_m+\sqrt n\,\Delta_m\le B e^{-b z_m^2}.
+\end{extension}
+
+The same process $Y$ works for every choice of $U$. The shift
+applies simultaneously to every observation in the interval.
+
+\subsubsection{What one more edge changes}
+Write $\nabla_h f(m)=f(m+h)-f(m)$ and $\nabla=\nabla_1$.
+The first difference of $P_m$ is the probability of a crossing at
+$m+1$. Its second difference measures how quickly this probability
+can change from one edge count to the next.
+
+\begin{extension}[Sharp bounds on differences, Section~\ref{sec:differences}]
+\label{thm:differences}
+Fix positive integers $D,\Gamma$. There is a constant $C>0$ such
+that for all sufficiently large $n$, all $m,k\ge1$ satisfying
+$n\le Dm$ and $m+k\le\Gamma n$, and every real statistic $U$
+ignoring leaves with $|U|\le1$,
+\[
+ \left|\nabla^k f(m)\right|\le \bigl(C\sqrt{k/n}\bigr)^k,
+ \qquad f(i)=\E_i^s U .
+\]
+This holds in particular for $f(i)=P_i$, uniformly over $q\ge3$
+and $r\ge0$. For each fixed $q\ge3$, $R\ge0$ and integer $k\ge1$
+there are $b,B>0$ such that for all large $n$ and $0\le r\le Rn$
+some $m\ge1$ with $m+k\le\binom n2$ satisfies
+\[
+ |m-\mu|\le B\sqrt n,\qquad
+ |\nabla^k P_m|\ge b\,n^{-k/2}.
+\]
+\end{extension}
+
+\subsubsection{The shape of the transition}
+Plot the failure probability against the number of edges from the
+mean in units of $\sqrt n$. Any limiting curve determines the limits
+of all its rescaled differences.
+
+\begin{extension}[Local limits of the transition, Section~\ref{sec:profiles}]
+\label{thm:profiles}
+Fix $q\ge3$ and $R\ge0$. Take any sequence of sizes $n\to\infty$
+and budgets $0\le r\le Rn$. Write
+\[
+ m_n(x)=\max\{0,\lfloor\mu+x\sqrt n\rfloor\},
+ \qquad F_n(x)=P_{m_n(x)} .
+\]
+Some subsequence converges pointwise on $\R$. Along every
+subsequence with pointwise limit $F$, the function $F$ is a
+distribution function that extends to an entire function on $\mathbb C$.
+For each integer $k\ge0$,
+\[
+ n^{k/2}\nabla^k P_{m_n(x)}\longrightarrow F^{(k)}(x)
+ \quad\text{locally uniformly in }x .
+\]
+There are $b,B,C>0$, depending only on $q,R$, such that
+\[
+ \begin{aligned}
+ |F^{(k)}(x)|&\le (C\sqrt k)^k &&(x\in\R,\ k\ge1),\\
+ b e^{-B x^2}&\le F'(x) &&(x\in\R),\\
+ F'(x)&\le B e^{-b x^2} &&(x\ge0).
+ \end{aligned}
+\]
+\end{extension}
+
+In particular $\sqrt n\,\Pp(H=m_n(x)+1)$ tends locally uniformly to
+the strictly positive density $F'(x)$ along the same subsequence.
+The theorem does not establish that all subsequences have the same limit.
+
+\subsubsection{One random delay for all the crossing times}
+
+Follow the same random ordering of the edges as we vary both the palette and
+the number of monochromatic edges allowed. Write $H_{q,r}$ for the first
+index at which every $q$-colouring has more than $r$ monochromatic edges,
+with value $\binom n2+1$ if no such index exists. Fix integers
+$3\le p\le Q$ and $R\ge0$, and set
+$I_n=\{p,\ldots,Q\}\times\{0,\ldots,Rn\}$. Write
+\[
+   H=(H_i)_{i\in I_n},\qquad D(H)=(H_i-H_k)_{i,k\in I_n}.
+\]
+Revealing every signed difference fixes the relative order and spacing of
+the crossings. How much randomness remains in their common location?
+The accuracy of the answer depends on the smallest palette through
+\[
+   a(p)=\binom{p+1}2-(p+1)=\frac{(p+1)(p-2)}2 .
+\]
+
+\begin{extension}[Joint translation, Section~\ref{sec:joint}]\label{thm:joint-shift}
+There are constants $c,C>0$ depending only on $p,Q,R$ such that for every
+sufficiently large $n$ there exist an integer $b\ge cn$, a random vector
+$Z\in\mathbb Z_{\ge0}^{I_n}$ and an independent $J\sim\mathrm{Bin}(b,1/2)$
+satisfying
+\[
+  \left|\E f(H)-\E f(Z+J\mathbf 1)\right|\le C n^{-a(p)}
+\]
+for every real function $f$ with $|f|\le1$. Moreover, for each $i\in I_n$
+and every real function $g$ with $|g|\le1$,
+\[
+  \left|\mathbb E\big[(-1)^{H_i}g(D(H))\big]\right|\le C n^{-a(p)} .
+\]
+\end{extension}
+
+The same binomial variable moves every coordinate. Even a rule that sees every
+signed difference can predict the parity of a specified crossing time with
+success probability at most $1/2+(C/2)n^{-a(p)}$.
+
+\begin{extension}[Obstruction to translation, Section~\ref{sec:obstruction}]\label{thm:shift-obstruction}
+For every $\lambda>0$ there are an integer $d\ge1$ and a constant $\eta>0$
+such that, for all sufficiently large $n$, all integers $b\ge\lambda n$ and
+all $z\in\mathbb Z_{\ge0}^{I_n}$, a variable $J\sim\mathrm{Bin}(b,1/2)$
+satisfies
+\[
+  \Pp\{H_{p,0}\le\lfloor n/d\rfloor\}
+   -\Pp\{z_{p,0}+J\le\lfloor n/d\rfloor\}\ge\eta n^{-a(p)} .
+\]
+\end{extension}
+
+Averaging over any independent nonnegative random vector $Z$ preserves
+this inequality. Thus the error order for bounded tests of the joint law is
+sharp. An early copy of $K_{p+1}$ prevents proper $p$-colouring long
+before the binomial delay usually expires.
+
+\subsubsection{When is the early tail Gaussian in order?}
+Late failure always has a Gaussian upper bound on a linear interval.
+Early failure can have a much larger probability. For example, a
+complete graph on $q+1$ prescribed vertices precludes a proper
+$q$-colouring. At any fixed positive density the probability of
+seeing this graph is only polynomially small.
+
+\begin{extension}[Early tail criterion, Section~\ref{sec:early}]\label{thm:early}
+Fix $q\ge3$, $R<\infty$. For all large $n$, $0\le r\le Rn$ and
+$m\le\mu$,
+\begin{equation}\label{eq:early-cost}
+ P_m\le B e^{-b x^2/n},\qquad
+ x=\min\{r,(\mu-m)\sqrt{r/n}\}.
 \end{equation}
-The constants in these estimates depend only on $q,R$ and, for the
-quantile gap, on $u,v$.
-\end{theorem}
+There is an integer $C>0$ depending only on $q$ such that
+\begin{equation}\label{eq:early-obstruction}
+ P_m\ge ((r+1)/n)^{C(r+1)}
+ \quad\text{if}\quad C(r+1)\le\min(m,n),\quad m\le\binom n2 .
+\end{equation}
+For every $\alpha>0$, uniformly in $\alpha n\le r\le Rn$ and
+$m\le\mu$,
+\begin{equation}\label{eq:early-positive}
+ P_m+\sqrt n\,\Delta_m\le B_\alpha e^{-b_\alpha z_m^2}.
+\end{equation}
+For any sequence $r=O(n)$, there are $b,B,\delta>0$ with
+$P_m\le B e^{-b z_m^2}$ throughout $\mu-\delta n\le m\le\mu$ for
+all large $n$ if and only if $\liminf r/n>0$.
+\end{extension}
 
-In particular the distribution has mass of order $n^{-1/2}$ at every
-integer in a fixed multiple of the central window. Neither a limit law
-nor a choice of subsequence enters these bounds. A Gaussian upper
-estimate on the entire early side is impossible. For example, at
-$r=0$ the complete graph on a prescribed $q+1$ vertices obstructs
-colourability. At any fixed positive density below $c_q$ its probability
-is of polynomial order in $1/n$.
+\subsubsection{What causes failure in a very sparse graph?}
+Far before the usual transition, a graph can fail because a few of its
+vertices carry unusually many edges. For three colours, disjoint copies of
+$K_4$ give a second mechanism. Each copy forces one monochromatic edge.
+The competition between these mechanisms can be quantified.
 
-\begin{theorem}[Location and defect budgets]\label{location}
-For $s\ge0$ there is a number $c_q(s)$, with $c_q(0)=c_q$, such that
-$r/n\to s$ implies $\mu_n(r)/n\to c_q(s)$. For $0\le s\le t\le R$,
-\begin{align}
- t-s&\le c_q(t)-c_q(s)\le B(\sqrt t-\sqrt s),\label{curve}\\
- \mu_n(\lfloor sn\rfloor)&\le n c_q(s)+B\sqrt n+1.\label{oneside}
-\end{align}
-For $r/n\to s$ and $m/n\to c$, $P_m\to0$ if $c<c_q(s)$
-and $P_m\to1$ if $c>c_q(s)$. For each such budget sequence and each
-$u\in[0,1]$, there is a sequence $m/n\to c_q(s)$ with $P_m\to u$.
-More generally, for any sequence $r=O(n)$,
-\begin{align*}
- P_m\to0&\iff z_m\to-\infty,\qquad
- P_m\to1\iff z_m\to+\infty,\\
- P_m\to u&\iff m=K(u)+o(\sqrt n)\qquad(0<u<1).
-\end{align*}
-At $r=\lfloor sn\rfloor$ and $m=\lfloor n c_q(s)\rfloor$,
-$P_m\ge b$ for all large $n$, uniformly for $0\le s\le R$.
-Finally there are constants $a,b,B>0$ depending on $q$ such that
-\begin{equation}\label{onset}
- \Pp\big(V(G_{n,m})\le r\big)\le B e^{-b\delta^2 n}
- \quad\text{if}\quad
+\begin{extension}[Early failure at small densities, Section~\ref{sec:deviation}]
+\label{thm:deviation}
+Fix $q\ge3$, put $u=r+1$, and set
+\[
+ A_q(n,u)=
  \begin{cases}
- 0\le\delta\le1,\quad m\ge(c_q+\delta)n,\\
- 0\le r\le a\delta^2 n .
+  \max\{(u/n)^3,\,1/(n^2 u)\},& q=3,\\
+  (u/n)^q,& q\ge4 .
+ \end{cases}
+\]
+For all sufficiently large $n$, $1\le u\le n$ and $m\le n/8$,
+\begin{equation}\label{eq:costupper}
+ P_m\le (C_q A_q(n,u))^u .
+\end{equation}
+Fix $a,\varepsilon>0$. For $an\le m\le\binom n2$ and large $n$, there are
+$c,\delta>0$ and $U$ depending only on $a,\varepsilon,q$ such that
+\begin{align}
+ P_m &\ge (c (u/n)^{q+\varepsilon})^u &&(U\le u\le\delta n),\label{eq:costdense}\\
+ P_m &\ge (c/(n^2 u))^u &&(q=3,\ 1\le u\le\delta n).\label{eq:costcliques}
+\end{align}
+In particular, for $an\le m\le n/8$ and $1\le u=o(n)$, assuming
+$u\to\infty$ if $q\ge4$,
+\begin{equation}\label{eq:rate}
+ -\log P_m \sim
+ \begin{cases}
+ u\min\{3\log(n/u),\,\log(n^2 u)\},&q=3,\\
+ qu\log(n/u),&q\ge4 .
  \end{cases}
 \end{equation}
-\end{theorem}
+\end{extension}
 
-\subsection*{Prior work}
-Achlioptas and Friedgut \cite{AF} proved sharpness around a sequence
-of densities. Achlioptas and Naor \cite{AN} gave two consecutive
-possibilities for the chromatic number at fixed average degree.
-Coja-Oghlan and Vilenchik \cite{CV} obtained a single value for most
-average degrees. The preprints of Aronow and Lopatto \cite{AL} and
-Carenini \cite{C} establish convergence of the threshold for every
-fixed palette. Their estimates for the independent pair process include,
-respectively, a fixed-confidence window of order at most
-$n/(\log n)^{3/2}$ and concentration about the mean within
-$n/(\log n)^2$ with probability tending to one. Chan \cite{TC} gives
-a proposed exact location for sufficiently large fixed palettes.
-The question of existence of the limiting threshold has a separate
-history from the question of the optimal width.
+For $q=3$ the two expressions agree when $u=n^{1/4}$. Below that
+scale the four-clique construction attains the logarithmic rate.
+Above it a single dense set does. The estimate concerns probabilities
+and leaves the conditional structure of a failing graph open.
 
-Wilson \cite[Corollary~6]{W} proved the lower bound $\Omega(\sqrt n)$
-by conditioning on edges irrelevant to the outcome. Liu
-\cite[Theorem~1.2]{L} obtained $O(n^{2/3})$ and identified a sufficient
-second moment estimate in \cite[(2.2)]{L}. He asked for the sharp
-order and for a uniform bound on the mean lifetime from the last
-successful graph. Theorem~\ref{occupation} answers both questions
-through an estimate valid with arbitrary increasing weights.
-The identification of vertices and the study of equality classes
-owe much to \cite{AL,L}. In particular we use Liu's comparison of class
-growth by common neighbours, his degree weighting, and his reduction
-by identifying the neighbours of a vertex. Related omission and
-lifetime arguments for satisfiability appear in \cite{SAT,KSAT,CSAT}.
-We control the weight by
-erasing incidences and summing the positive losses. This gives a closed
-inequality in discrete time, including weights that depend on the
-order of arrival through a conditional expectation.
+\subsubsection{Which small graphs account for failure?}
+Theorem~\ref{thm:deviation} concerns logarithms. When the budget
+is fixed we can determine the leading constant and describe the
+obstruction inside a typical failing graph.
 
-The location argument uses interpolation as in
-Bayati, Gamarnik and Tetali \cite{BGT} and \cite{C,L}.
-Liu \cite[Theorem~1.2 and Theorem~A.1]{L} proved a cubic lower bound
-on the limiting cost near onset and a fourth-power upper exponent
-for success there. Equation~\eqref{onset} gives a quadratic lower bound
-on the cost and a quadratic exponent for this probability. It leaves
-open the linear lower bound discussed in \cite{KM,L}. We give
-all probabilistic arguments for the stated results, including
-convergence, the odd-cycle boundary and the matching lower width.
+Fix $q\ge3$ and $u=r+1\ge1$. Call a finite simple graph a
+\emph{witness} if its minimum degree is at least $q$ and every
+$q$-colouring makes at least $u$ errors. The \emph{excess} is
+the number of edges minus the number of vertices. Let $A=A(q,u)$
+be the smallest excess of a witness. By the degree sum, a witness
+of excess $a$ has at most $2a$ vertices. Thus $A$ can be found
+by a finite search in order of increasing excess.
 
-\section{Occupation at the crossing}\label{weights}
+For $0\le k\le2A$ let $W_k$ count words of $k+A$ oriented edges
+on $k$ labels, using every label, with distinct unordered pairs,
+whose graph is a witness. Each labelled graph contributes
+$2^{k+A}(k+A)!$ words. Define
+\[
+ L_{q,u}(d)=\sum_{k=0}^{2A}\frac{W_k\,d^{k+A}}{k!\,(k+A)!}.
+\]
+For example, at $q=3$, $u=1$ the only minimum-excess witness
+is the complete graph on four vertices, giving
+$L_{3,1}(d)=(2d)^6/24$.
+
+The $q$-core is the largest induced subgraph of minimum degree
+at least $q$, possibly empty. Removing vertices of smaller degree
+one by one produces it. Each removed vertex can be coloured on
+its return without adding an error.
+
+\begin{extension}[Fixed budgets, Section~\ref{sec:fixed}]\label{thm:fixed}
+The minimum $A$ exists and $L_{q,u}(d)>0$ for $d>0$.
+Uniformly for $0\le m\le n/8$,
+\begin{equation}\label{eq:leading}
+ P_m=n^{-A}L_{q,u}(m/n)+O_{q,u}(n^{-A-1}).
+\end{equation}
+The probability of failure with a $q$-core of excess different
+from $A$ is $O_{q,u}(n^{-A-1})$.
+\end{extension}
+
+\begin{extension}[Core on failure, Section~\ref{sec:fixedcore}]\label{thm:fixedcore}
+Fix $d_0>0$. Uniformly for $d_0n\le m\le n/8$, conditional on failure,
+the $q$-core has excess $A$ with probability $1-O_{q,u,d_0}(1/n)$.
+If $u=1$ or $q=3$, then
+\[
+ A=u\,\frac{(q+1)(q-2)}{2}.
+\]
+In these cases every failing simple graph whose $q$-core has excess
+$A$ has a core consisting of $u$ disjoint copies of $K_{q+1}$,
+and for all real $d$ the leading polynomial is
+\begin{equation}\label{eq:clique-coefficient}
+ L_{q,u}(d)=\frac1{u!}
+   \left(\frac{(2d)^{\binom{q+1}2}}{(q+1)!}\right)^u .
+\end{equation}
+\end{extension}
+
+In particular a fixed budget for three colours leads to disjoint
+four-cliques with conditional probability tending to one. Edges
+outside the core may meet these cliques.
+
+\subsubsection{What changes when repetitions are allowed?}
+Write $\widehat P_m,\widehat\mu,\widehat K(u)$ for the distribution
+function, mean and quantiles of the first failure under independent
+draws with replacement. For integers $0\le k\le N$ and $d\ge0$ let $S_{k,d}$ be
+the probability of staying within budget after a simple prefix of
+length $k$ followed by $d$ independent draws from all $N$ pairs.
+All occurrences count towards the cost.
+
+\begin{extension}[Sampling comparison, Section~\ref{sec:sampling}]\label{thm:sampling}
+Fix a positive integer $\Gamma$. For all $q\ge3$, $r\ge0$ and
+$k+d\le\Gamma n$,
+\[
+ |S_{k,d}-(1-P_{k+d})|\le C_\Gamma/\sqrt n .
+\]
+For fixed $q\ge3$ and $r\le Rn$,
+\[
+ \sup_{m\ge0}|P_m-\widehat P_m|\le C/\sqrt n,\quad
+ \sum_{m\ge0}|P_m-\widehat P_m|\le C,\quad
+ |\widehat K(u)-K(u)|\le C_u\quad(0<u<1\text{ fixed}).
+\]
+\end{extension}
+
+In particular the independent model has the same square-root
+window. For sublinear budgets, the shift in the mean converges to
+a positive constant.
+
+\begin{extension}[Mean displacement, Section~\ref{sec:samplemean}]\label{thm:samplemean}
+For $r\le Rn$,
+\[
+ -C\big(n^{-1}+\sqrt{r/n}\big)
+ \le\widehat\mu-\mu-(\mu/n)^2\le C/n.
+\]
+Consequently $\widehat\mu-\mu\to c_q^2$ whenever $r=o(n)$.
+\end{extension}
+
+\begin{extension}[Correction for proper colourings, Section~\ref{sec:correction}]
+\label{thm:correction}
+Let $r=0$ and fix a positive integer $\Gamma$. For $m+1\le\Gamma n$,
+\[
+ 0\le P_{m+1}-\widehat P_{m+1}
+ =\frac{\binom{m+1}2}{N}\Delta_m+O_{q,\Gamma}(n^{-1}).
+\]
+\end{extension}
+
+The coefficient is the expected number of pairs of identical
+draws. The order $n^{-1/2}$ in Theorem~\ref{thm:sampling}
+is sharp throughout $|m-\mu|\le B\sqrt n$ for each fixed $B>0$
+when $r=0$.
+
+\subsection{Prior work}
+
+\subsubsection{Location and width}
+Achlioptas and Friedgut \cite{AF} proved sharpness around a
+sequence of densities. Achlioptas and Naor \cite{AN} identified two
+explicit consecutive candidates for the chromatic number at fixed
+average degree. Coja-Oghlan and Vilenchik \cite{CV} obtained a single value
+for most average degrees. The limiting location for every fixed
+palette is the subject of separate preprints of Aronow and
+Lopatto \cite{AL} and Carenini \cite{C}. Chan \cite{TC} proposes
+an exact location for sufficiently large fixed palettes.
+
+The gap between a sharp threshold and its optimal width is discussed
+by Perkins \cite[Section~4.5]{Perkins} and, in comparison with the
+triangle-free problem, by Mizgerd, Perkins and Wang \cite{MPW}.
+Wilson \cite{W} used edges irrelevant to the outcome to obtain
+the lower bound. For independent pairs, Aronow and Lopatto
+\cite{AL} obtained a fixed-confidence upper bound of order
+$n/(\log n)^{3/2}$. Carenini \cite[Theorem~1.3]{C} proved
+concentration within $n/(\log n)^2$ of the mean with probability
+tending to one. The estimates in \cite[(3.6) and (5.6)]{C} allow
+any fixed logarithmic power, as noted in \cite[Section~1.2]{L}.
+Liu \cite[Theorem~1.2]{L} obtained $O(n^{2/3})$ and identified
+a sufficient second moment estimate in \cite[(2.2)]{L} for the
+matching upper bound. Liu \cite[Sections~2.3, 6.2, 6.3 and~8]{L}
+gives the restart and variance reductions at zero budget and
+explains how a second moment bound would sharpen the sum over
+errors. We prove that bound through a weighted occupation
+estimate valid at every budget.
+
+\subsubsection{Forced agreement and deletion cost}
+The use of lifetimes and omitted constraints in this problem
+builds on methods for random satisfiability
+\cite[Section~1.3]{AL}, \cite[Section~1.1.2]{C}, \cite{CSAT}.
+Aronow and Lopatto \cite[Lemmas~5.3, 6.8 and~6.9]{AL} and
+Carenini \cite[Sections~4 and~5]{C} use common neighbours to
+control class growth and identify vertices to study proper
+colourings. Carenini also uses degree weights. Liu
+\cite[Sections~4 and~5]{L} treats agreement in all minimum-cost
+colourings and tracks successive cost levels. The estimate here
+controls occupation under \emph{arbitrary increasing weights}.
+This allows the weight to encode
+the past through an average over arrival orders.
+
+Bayati, Gamarnik and Tetali \cite{BGT} used interpolation to
+prove that the maximum $q$-cut size divided by $n$ converges at
+fixed density. Kang and
+McDiarmid \cite[Proposition~13 and Corollary~14]{KM} used the
+limiting deletion cost and thinning to describe the positive-budget
+thresholds. Their average-degree threshold $b_q(2s)$ equals
+$2c_q(s)$ for $s>0$. Liu \cite[Theorems~1.2 and~A.1]{L} related
+the onset of positive cost to the proper colouring threshold and
+gave a cubic lower bound on the cost and a fourth-power exponent
+for the probability of success. Equation~\eqref{onset} gives
+quadratic bounds for both. The lower bound in \eqref{eq:slope}
+comes from retaining some edges between the parts in interpolation.
+
+\subsubsection{Smoothing and early failure}
+Liu \cite[Appendix~A.5]{L} marks leaves and isolated vertices.
+On compact intervals of positive densities the relative bound
+\eqref{relative} for the failure probability follows already from
+\cite[(A.7)]{L}. Indeed, applying the Lipschitz map $x\mapsto e^{-x^2/2}$
+to the truncated square root of the negative log probability bounds
+the change in the square root of the probability by $O(n^{-1/2})$.
+The truncation costs exponentially little. Factor the difference
+of the probabilities and apply this to the event and its complement.
+Proposition~\ref{sense} controls arbitrary real statistics and
+the Hellinger distance between entire laws. For a lower bound on
+local probabilities, Section~\ref{locproof} transports the mass
+of a crossing to a prescribed time.
+
+For higher differences we extract a binomial variable independent
+of an entire path. Related uses of independent summands for local
+limits appear in R\"ollin and Ross \cite[Section~4.4]{RR} and
+Bollob\'as and Riordan \cite[Lemma~5.4]{BR}. Stronger estimates
+for differences of binomial averages alone follow from the
+discrete covariance identities of Afendras, Papadatos and
+Papathanasiou \cite[Theorem~4.1 and Example~4.2]{APP}.
+
+Liu \cite[Appendix~D.2]{L} used an isolated $K_{q+1}$, with probability
+of order $n^{-a(q)}$, to rule out high restart moments. Here this
+obstruction gives the optimal error for a common independent delay.
+Pittel, Spencer and Wormald \cite[Theorem~1]{PSW} gave the upper
+bound $O(n^{-a(q)})$ for a nonempty $q$-core when
+$2m/n\le\gamma_q-n^{-\delta}$, where $\gamma_q$ is the average
+degree threshold for a giant $q$-core and $0<\delta<1/2$ is fixed.
+Their proof identifies cores of size $q+1$ as the dominant
+contribution to the small-core expectation. Their estimate implies
+the same upper bound for failure at zero budget in a wider range
+than the small densities used here. Theorem~\ref{thm:fixed} counts
+the leading contribution to colouring failure at each fixed
+budget. For a growing number of errors we use a bound on maximum cuts due
+to Nguyen van Ngoc and Tuza \cite{NT} to compare families of small
+obstructions with one set containing many edges.
+
+\subsubsection{Sampling with replacement}
+Aronow and Lopatto \cite[Lemma~A.7(a)]{AL} condition on
+simplicity. Carenini \cite[proof of Theorem~2.1]{C} bounds
+the expected number of repetitions up to a linear horizon,
+and Liu \cite[Section~2.3]{L} bounds its second moment.
+Removing repeated edges preserves proper colourability. At
+positive budgets their multiplicities matter. Liu \cite[(6.5)]{L}
+compares expected costs at a fixed number of draws. To compare
+failure times we replace one draw at a time and estimate the
+contribution of a repeated edge that causes failure.
+
+\subsection{Proof strategy}
+At a graph of cost exactly $r$, a new edge causes failure precisely
+when its endpoints agree in every optimal colouring. Call a vertex
+active if it has a partner with this property. The more time the
+process spends with many active vertices, the more sensitive the
+failure time can be to a single edge. Our main estimate bounds the
+sum of the active fractions over time, even when later graphs
+receive larger weights.
+
+To see the role of the weight, delete the edges at a random vertex.
+If the vertex was active, forcing all its neighbours to have the
+same colour is too expensive. Identifying them produces a smaller
+test, but distorts both the edge law and the weight. A factorial
+bound in the degree controls the first effect. For the second we
+erase the incidences on which the test depends and sum the positive
+losses in the weight. They are paid for by its increase up to the
+last successful prefix.
+
+An exponential weight gives a second moment bound for occupation.
+Use one test edge at two different times to estimate the delay due
+to deleting it. Summing these delays in the variance inequality
+gives the upper bound on the width. The same occupation bound controls
+the restart mean. For the reverse inequality, adding a leaf leaves
+the optimum unchanged. Counting possible leaf insertions and
+deletions limits how much the failure probability can change in
+one step. Section~\ref{sec:main} carries out this argument. The
+subsequent sections prove the extensions in the order stated.
+
+\section{Proof of the main theorem}\label{sec:main}
+
+\subsection{Occupation at the crossing}\label{weights}
 
 Use independent uniform ordered pairs of distinct vertices, with
 replacement, on a fixed set of $n\ge2$ vertices. Let $X_m$ be the
@@ -239,7 +801,7 @@ $L$ let
 The latter two indices record the capped crossing and its last
 successful prefix. The empty prefix is included.
 
-\begin{theorem}[Increasing weights and occupation]\label{occupation}
+\begin{proposition}[Increasing weights and occupation]\label{occupation}
 For each integer $\Gamma\ge1$ there are $K,\lambda,B>0$ such that
 for all $q\ge3$, $n\ge2$, $r\ge0$, $L\le\Gamma n$ and every
 nonnegative function $W$ of the multiset, increasing under insertion,
@@ -257,12 +819,7 @@ For fixed $q,R$, $n\ge2q$ and $r\le Rn$ the occupation has a
 uniformly bounded exponential moment at some positive parameter for
 every horizon, both with and without replacement. In the simple
 process horizons run up to $\binom n2$.
-
-In the independent process consider the graph just before the first
-failure. Discard the failing edge and draw fresh independent edges
-until failure, counting the new failing edge. The mean of this count
-is bounded in terms of $q,R$ alone for $n\ge2q$ and $r\le Rn$.
-\end{theorem}
+\end{proposition}
 
 For example, \eqref{weighted} applies to the indicator of any
 increasing event. A bound on $\E A_{r,L}$ alone gives no proportional
@@ -272,7 +829,7 @@ exponential moments of occupation and of the crossing time. The
 distinction is important. The delay created by a single edge can be
 large, even when its contribution to the active fraction is small.
 
-\subsection*{A finite marking calculation}
+\subsubsection{A finite marking calculation}
 Fix $L$, write $d=2/n$, $A=2\Gamma+1$ and
 $T_j(y)=y^j/j!$. Thus $(L+1)d\le A$. For a multiset function $g$ write
 \[
@@ -314,7 +871,7 @@ of $b_i$ in $a_j$ is bounded by
 $((L+1)\rho)^{j-i}(i-1)!/j!$ for $1\le i\le j$.
 Summing gives \eqref{positive}.
 
-\subsection*{What a deletion costs}
+\subsubsection{What a deletion costs}
 In proving \eqref{weighted}, denote the specified budget by $r_*$.
 Use
 \begin{align*}
@@ -361,7 +918,7 @@ $2j/(n-1)\le 2jd$. Thus the second erasure costs at most
 Here we used $j\le e^j$. In particular the dependence of the original
 neighbours on the graph has disappeared before \eqref{erase} is applied.
 
-\section{A degree estimate with an erased star}\label{degree}
+\subsection{A degree estimate with an erased star}\label{degree}
 
 Let $u$ be uniform on the vertices, independently of the graph.
 Write $J_u(x)$ for the degree of $u$ counting multiplicity and put
@@ -379,7 +936,7 @@ The central point is to obtain factorial decay in $j$ with an error
 that can be absorbed into $M$. The erased weight $W_u$ is unchanged
 by any insertion at $u$.
 
-\subsection*{Incident insertion and ordinary insertion}
+\subsubsection{Incident insertion and ordinary insertion}
 For $0<\eps\le1$ let $h=(p_r-\eps)_+$ and $b_\eps=\log(1+1/\eps)$.
 For a fixed root define a potential
 \[
@@ -395,10 +952,11 @@ It increases from a nonnegative value up to at most $b_\eps$.
 Write $\partial P(x)=\E_e[P(x+e)-P(x)]$. If $e_u$ is instead
 conditioned to be incident to $u$, then
 \begin{equation}\label{inc}
- \E_{e_u}h(x+e_u,u)\le p_r(x,u)+p_{r-1}(x,u)+20\partial P(x)
+ \E_{e_u}h(x+e_u,u)\le p_r(x,u)+p_{r^-}(x,u)+20\partial P(x)
 \end{equation}
-where $p_{-1}=0$. From below level $r$ the only contribution is
-a fatal edge at level $r-1$. Above $r$ the left side is zero.
+where $r^-=\max(r-1,0)$. From below level $r$ the only possible
+contribution is a fatal edge at level $r-1$ if $r\ge1$. Above $r$
+the left side is zero.
 
 Here are the details at level $r$. Write $S=S_u(x)$, $s=|S|$.
 On the complement of $S$ join $i$ and $k$ if in every minimiser
@@ -443,7 +1001,7 @@ is at most $2(s+d_i)g(d_i)$. The sum of these upper numerators
 over $i$ is at most $2(D+4D)=10D$. Dividing by $(n-1)^2$ gives
 \eqref{inc}, since $D=n(n-1)\partial P$.
 
-\subsection*{Accumulated drift}
+\subsubsection{Accumulated drift}
 For fixed $u$,
 \begin{equation}\label{drift}
  \Lop^-\big[\one_{\{J_u=j\}}W_u\,\partial P\big]
@@ -472,7 +1030,7 @@ entrance cost is at most
 $d b_\eps T_{j-1}(A)(L+1)Q\le jT_j(A)b_\eps Q$.
 This proves \eqref{drift}.
 
-\subsection*{Factorial decay}
+\subsubsection{Factorial decay}
 For $0<\delta\le1$ put
 \[
  D_\delta=\delta M+(1+b_\delta)Q.
@@ -486,10 +1044,10 @@ $B_0(r)=0$. At degree $j+1$ replace $p_r$ by $h$. The error
 averaged over $u$ is at most $\eps M$, since $p_r>0$ requires
 an active root at level $r$ and $W_u\le W$. Mark one of the
 $j+1$ incident occurrences by \eqref{mark}, apply \eqref{inc}
-to the remaining graph and then \eqref{drift}. With $B_j(-1)=0$,
+to the remaining graph and then \eqref{drift}. This gives
 \begin{align*}
  (j+1)B_{j+1}(r)
- &\le (j+1)\eps M+A\big(B_j(r)+B_j(r-1)\big)\\
+ &\le (j+1)\eps M+A\big(B_j(r)+B_j(r^-)\big)\\
  &\hspace{12mm}+20 A(j+1)T_j(A)b_\eps Q .
 \end{align*}
 Here $W_u$ takes exactly the same value after removal of the mark.
@@ -503,7 +1061,7 @@ bounded in succession by $1,2A,20A$ times $T_j(23A)D_\delta$,
 using induction simultaneously in the budgets. Since $A\ge1$,
 this proves \eqref{factorial}.
 
-\section{Identifying the neighbours}\label{merge}
+\subsection{Identifying the neighbours}\label{merge}
 
 Suppose $V(x)=r$ and $u$ is active. Let $y=x-u$ and let $U$ be the
 distinct neighbours of $u$ in $x$. There cannot be a colouring of $y$
@@ -572,8 +1130,10 @@ After averaging, \eqref{quot} is therefore bounded by
                 (j+1)e^{23(j+1)A}D_\delta\right].
 \]
 Since $Q\le D_\delta$, multiplication by $T_j(A)$ and summation
-over $j$ cost at most
-$A(A+1)e^{23A}\exp(Ae^{24A+2})D_\delta$.
+over $j$ give a total of at most
+\[
+ A(A+1)e^{23A}\exp(Ae^{24A+2})D_\delta .
+\]
 
 This proves $M\le C D_\delta$, for instance with
 \[
@@ -586,9 +1146,9 @@ $M\le2C(1+b_\delta)Q$ and proves \eqref{weighted}. The large
 constant is immaterial. Its independence of the palette, budget
 and increasing weight at a fixed linear horizon is useful.
 
-\section{Occupation moments and the variance}\label{moments}
+\subsection{Occupation moments and the variance}\label{moments}
 
-\subsection*{Averaging over orders}
+\subsubsection{Averaging over orders}
 For a multiset $x$ take a uniform order of its occurrences, with
 prefixes $x_i$, and let
 \[
@@ -619,7 +1179,7 @@ of the order conditional on a stopping event is required.
 By \eqref{weighted}, $B_t\le K(1+t B_t)$. Choosing $t=1/(2K)$ gives
 the first inequality of \eqref{emom}.
 
-\subsection*{A common test}
+\subsubsection{A common test}
 Let $c(x,e)$ be the indicator that $V(x)=r$ and $e$ is fatal there.
 Both endpoints of such an edge are active. Therefore
 \begin{equation}\label{test}
@@ -650,7 +1210,7 @@ moment. The second bound uses \eqref{test}. Finally,
 $\lambda^2\E A_{r,L-1}^2\le4$ by the exponential bound. This proves
 \eqref{emom}, with $L=0$ immediate.
 
-\section{A one-sided exponential estimate}\label{entropy}
+\subsection{A one-sided exponential estimate}\label{entropy}
 
 Fix a horizon $L\le\Gamma n$ in the independent model. Write
 $H'=H_{r,L}$, $a_i=a_r(X_i)$ and $Z(t)=\E e^{tH'}$. We first show
@@ -712,7 +1272,7 @@ Finally the derivative of $t^{-1}\log Z(t)$ for $t>0$ is
 $\Ent(e^{tH'})/(t^2 Z(t))$. Integrate from zero, where the quotient
 $t^{-1}\log Z(t)$ has limit $\E H'$. This proves \eqref{mgf}.
 
-\section{Simple graphs and fresh continuations}\label{transfer}
+\subsection{Simple graphs and fresh continuations}\label{transfer}
 
 Put $N=\binom n2$ and write $S_m$ for the event that the independent
 word through $m$ contains no repeated unordered edge. Conditional
@@ -761,7 +1321,7 @@ Take $t=az/n$ with $a>0$ small in terms of $D,B$, using
 $Bz/\sqrt n\le B^2+z^2/(4n)$. Bounded $n$ can be included by
 enlarging the constants.
 
-\subsection*{Long horizons}
+\subsubsection{Long horizons}
 For $m\ge4\Gamma_0 n$ survival has probability at most
 $e^{-m/(16q)}$ in either model, whenever the length is defined.
 For the simple process keep for each colouring its exponential
@@ -778,9 +1338,10 @@ Up to $4\Gamma_0 n$ the occupation moment follows from
 $e^{tA_{r,m}}$ is at most $e^{tm}$ times the survival indicator
 at $m$, since the empty prefix has zero activity. Taking $t$ small
 enough that $t\le1/(32q)$ gives a summable bound for the remaining
-increments. This proves the assertion for arbitrary horizons.
+increments. This proves the assertion for arbitrary horizons and completes
+Proposition~\ref{occupation}.
 
-\subsection*{Continuing after a discarded edge}
+\subsubsection{Continuing after a discarded edge}
 The independent process fails almost surely by \eqref{survive}.
 Put $p(x)=\E_e c(x,e)$. At $X_i$ the probability of failing for
 the first time on the next draw is $p(X_i)$. For a fresh continuation
@@ -794,18 +1355,17 @@ Consequently the required mean, including the new failing edge, is
 \]
 Indeed $p(X_i)\le a_r(X_i)^2$ and $a_r$ cannot decrease through a
 successful extension. The right side is uniformly bounded by the
-occupation moment, by monotone convergence. This completes
-Theorem~\ref{occupation}.
+occupation moment, by monotone convergence. This proves the restart
+assertion of the main theorem.
 
-\section{Leaf insertion and the size of a jump}\label{transport}
+\subsection{Leaf insertion and the size of a jump}\label{transport}
 
-An oriented multiset statistic $U$ \emph{ignores leaves} if
-$U(x+e)=U(x)$ whenever the first endpoint of $e$ is isolated in $x$.
-There is no condition on the second endpoint. Use $\E_m^s,\Var_m^s$
-for expectation and variance in the simple model with $m$ edges
-and independent uniform orientations.
+Recall that $U$ ignores leaves if $U(x+e)=U(x)$ whenever the first
+endpoint of $e$ is isolated in $x$. Write $\E_m^s,\Var_m^s$ for
+expectation and variance in the simple model with $m$ edges and
+independent uniform orientations.
 
-\begin{theorem}[Statistics invariant under leaf insertion]\label{sense}
+\begin{proposition}[Statistics invariant under leaf insertion]\label{sense}
 For each fixed $\Gamma$ there is a constant $C$ such that for all
 large $n$ and $0\le m<\Gamma n$, every real statistic ignoring
 leaves satisfies
@@ -817,7 +1377,7 @@ laws at $m,m+1$. Then
 \[
  n\sum_z(\sqrt{p(z)}-\sqrt{p'(z)})^2\le C .
 \]
-\end{theorem}
+\end{proposition}
 
 \begin{proof}
 First work with independent draws and use $\E_m$ for expectation
@@ -884,7 +1444,7 @@ on $\Delta_m$ therefore gives $K(v)-K(u)\ge b\sqrt n$.
 Taking independent copies of $H$, one at most $K(u)$ and the
 other at least $K(v)$ with probability at least $u(1-v)$,
 gives the variance lower bound by the mean squared difference.
-This proves the width and variance assertions of Theorem~\ref{window}.
+Together with the restart estimate this proves the main theorem.
 
 \section{Location and its dependence on the budget}\label{rateproof}
 
@@ -893,7 +1453,7 @@ linear cap $\Gamma_0 n$ is used for every budget in $[0,Rn]$.
 We give the finite estimates behind both \eqref{curve} and
 \eqref{oneside}.
 
-\subsection*{An error in the common prefix}
+\subsection{An error in the common prefix}
 For $j\ge1$ let $N_j=H_{j,L}-H_{j-1,L}$ count times at which the
 optimum is exactly $j$. For $L\ge1$ we have
 \begin{equation}\label{stage}
@@ -907,7 +1467,9 @@ at both shortened prefixes. Bound $j$ times the indicator of the
 two level events by the number of such possible markings. Each
 location in the common prefix, on deletion, gives an independent
 word of length $L-1$ and an independent test edge. Its contribution
-is bounded by $\E[a_{j-1}(X_{i-1})a_{j-1}(X_{l-1})]$ by \eqref{test}.
+is bounded, after dropping all conditions except fatal reinsertion
+at level $j-1$ in both shortened prefixes, by
+$\E[a_{j-1}(X_{i-1})a_{j-1}(X_{l-1})]$ by \eqref{test}.
 Sum over $i,l\ge1$ using $\min(i,l)\le L$ to obtain \eqref{stage}.
 
 Take $n\ge2q$, $L=\Gamma_0n$ and integers $0\le r\le t\le Rn$.
@@ -920,7 +1482,7 @@ $j^{-1/2}\le2(\sqrt j-\sqrt{j-1})$ gives
 The lower bound holds because every intermediate level is visited
 by time $L$ on failure for the larger budget, by \eqref{survive}.
 
-\subsection*{Splitting the vertices}
+\subsection{Splitting the vertices}
 For $0\le s\le R$ set $r_n=\lfloor sn\rfloor$ and
 $X(n)=M_n(r_n)/n$. Write $p_n(m)$ for the independent success
 probability at budget $r_n$ after $m$ draws. Consider $n=a+b\ge12$
@@ -962,7 +1524,7 @@ of $s$,
 \end{align}
 Indeed take $d=\min(X(a),X(b))$ and
 $m=\lfloor dn-W\sqrt n\rfloor$ for a sufficiently large constant
-$W$. A negative value is trivial, and otherwise $m\le\Gamma_0 n$
+$W\ge2(\Gamma_0+1)$. A negative value is trivial, and otherwise $m\le\Gamma_0 n$
 since $dn\le\Gamma_0 n+6$. With probability at least $1/2$,
 $|J-ma/n|\le W\sqrt n/12$ by the binomial variance bound. On
 this event $J,m-J$ are each below their respective capped means by
@@ -995,7 +1557,7 @@ and \eqref{meancomp} gives the same limiting density. The variance
 bounds prove the strict-side limits in both models. For the independent
 model and $m$ beyond the cap, use \eqref{survive}.
 
-\subsection*{Onset of a positive cost}
+\subsection{Onset of a positive cost}
 In \eqref{curve} take $s=0$ and $t=r/n\le a\delta^2$, with $a$
 small enough that $B\sqrt a\le1/4$ for $R=1$. By \eqref{oneside},
 \[
@@ -1003,10 +1565,11 @@ small enough that $B\sqrt a\le1/4$ for $R=1$. By \eqref{oneside},
 \]
 If $\delta\sqrt n$ is sufficiently large, then
 $m\ge(c_q+\delta)n$ puts $m$ at least $\delta n/2$ above the mean.
-Apply \eqref{upper}. For bounded $\delta\sqrt n$ enlarge the constant.
+Apply \eqref{upper} at displacement $\delta n/2$ and use monotonicity.
+For bounded $\delta\sqrt n$ enlarge the constant.
 This proves \eqref{onset}.
 
-\section{Separating the palettes}\label{palettes}
+\subsection{Separating the palettes}\label{palettes}
 
 We prove the quantitative bounds
 \begin{equation}\label{palette}
@@ -1037,7 +1600,7 @@ Apply induction on $n$ and average using $\E m'=m(n-2)/n$.
 This gives exactly \eqref{price}.
 
 The hypothesis holds for all sufficiently large $a$ if $q\ge3$ and
-$0<c<c_q$, by Section~\ref{rateproof}. For $q=2$ it holds at
+$0<c<c_q$, by the strict-side limits. For $q=2$ it holds at
 $c=1/4$. Indeed, let $T_m$ be the largest over fixed vertices
 of their expected component size. Decomposing paths from a vertex
 by the first occurrence used and deleting that occurrence gives
@@ -1053,35 +1616,170 @@ the size condition holds and \eqref{price} stays positive.
 The strict-side limit for $q+1$ implies $d\le c_{q+1}$.
 Taking suprema proves \eqref{palette}.
 
-\subsection*{The lower boundary for three colours}
-For completeness, let $m/n\to c>1/2$. We give the odd-cycle argument
-in the same independent model. Fix an odd $\ell\ge3$. Count injections
-of a labelled $\ell$-cycle into the vertices, weighted by the product
-of the multiplicities of its sides. If $Y$ is the count and $(x)_j$
-denotes the falling factorial, then
+This completes the proof of Theorem~\ref{thm:location}.
+
+\section{Gain from allowing more errors}\label{sec:slope}
+
+\subsection{Leaving edges between the parts}
+We prove Theorem~\ref{thm:slope}. Throughout this section $V$ denotes the minimum number of errors
+over all $q$-colourings, counting multiplicity. An ordinary draw is a
+uniform pair of distinct vertices. We use the independent model so
+that a single draw can be replaced while all others stay fixed.
+
+Let $0<x\le y\le2x$. We compare density $y$ on $2n$ vertices
+with density $x$ on each of two equal parts. For each of
+$m=\lfloor2ny\rfloor$ independent draws, with probability
+$\theta=1-x/y$ take a uniform pair between the parts. Otherwise
+choose a part uniformly and make an ordinary draw within it.
+Write $Y$ for the resulting multigraph and $X$ for the graph of $m$
+ordinary independent draws on all $2n$ vertices.
+
+A partial block interpolation, following Bayati, Gamarnik and Tetali
+\cite[Proposition~2]{BGT}, gives
+\begin{equation}\label{eq:slope-compare}
+ \E V(X)\le \E V(Y)+m/n.
+\end{equation}
+Indeed, condition on all draws except the one being replaced. Put two
+vertices in the same class if they receive equal colours in every
+optimal colouring of the remaining draws. A new draw increases $V$
+by one precisely when its endpoints are in the same class. Write
+$\alpha,\beta$ for the vectors of class proportions in the two parts,
+using the same index for each class in both parts. The probabilities
+of separation for a uniform internal pair and a uniform pair between
+parts are
 \[
- M=\E Y=(n)_\ell(m)_\ell/N^\ell\ \longrightarrow\ (2c)^\ell .
+ I=\frac{n}{n-1}\left(1-\tfrac12\sum_i(\alpha_i^2+\beta_i^2)\right),
+ \qquad C=1-\sum_i\alpha_i\beta_i .
 \]
-Indeed each injection chooses different occurrences for its sides.
-Biasing the word by $Y/M$ therefore amounts to planting one uniformly
-labelled cycle at distinct uniform positions and leaving $m-\ell$
-independent draws. Its expected count equals $\E Y^2/M$.
+The inequality $2\alpha_i\beta_i\le\alpha_i^2+\beta_i^2$ gives
+$C\ge(1-1/n)I$. Passing from our draw to an ordinary one increases
+the weight of $C$ from $\theta\le1/2$ to $n/(2n-1)$. Thus the drop in
+separation probability is at most $I/n\le1/n$. Replacing the draws
+one at a time proves \eqref{eq:slope-compare}.
 
-Classify a counted cycle by which of its sides use the planted
-occurrences. Without any, the contribution is at most $M$.
-With all of them there are at most $\ell^2$ choices, since the
-first two vertices determine the traversal. A nonempty proper
-set of $k$ sides contains at least $k+1$ vertices. Once its planted
-occurrences and orientations have been chosen, at most
-$O_\ell(n^{\ell-k-1})$ embeddings remain. The other sides contribute
-at most $(m/N)^{\ell-k}$ in expectation. Thus
-$\Var Y\le M(\ell^2+O_{\ell,c}(1/n))$. A bipartite graph has $Y=0$.
-Taking the upper limit of its probability gives at most
-$\ell^2/(2c)^\ell$. Send $\ell$ to infinity through odd integers,
-then condition on simplicity using \eqref{birth}.
+Let $Y_1,Y_2$ be the internal graphs. Let $B$ count the occurrences
+between the parts for which both endpoints have degree at least $q$
+in $Y$. Then
+\begin{equation}\label{eq:slope-shift}
+ qV(Y)\le qV(Y_1)+qV(Y_2)+B .
+\end{equation}
+Remove every occurrence between the parts excluded from $B$.
+Each removal preserves $V$. In fact its low-degree endpoint still
+has degree less than $q$ when the occurrence is removed. Any optimal
+colouring after removal can be extended across the deleted edge by
+recolouring that endpoint to avoid all its neighbours. On the remaining
+graph, combine optimal internal colourings and shift the colours on
+the second part cyclically. Each of the $B$ occurrences between parts
+is monochromatic for exactly one of the $q$ shifts. Some shift therefore
+adds at most $B/q$ errors.
 
-\section{A lower bound at every edge}\label{locproof}
+\subsection{The endpoints of a marked edge}
+For one draw the chance of hitting any given vertex is $1/n$.
+For vertices $u,v$ in opposite parts their hit indicators $I_u,I_v$
+have joint mean $\theta/n^2\le1/n^2$. Consequently after $k$ independent
+draws their degrees $D_u,D_v$ satisfy
+\[
+ \E[f(D_u)g(D_v)]\le \E f(D_u)\,\E g(D_v)
+\]
+for increasing functions $f,g$. For one draw this is the covariance
+inequality multiplied by $(f(1)-f(0))(g(1)-g(0))$. For the induction,
+condition on the first draw and apply the inequality for the remaining
+draws. Their two conditional means are increasing functions of
+$I_u,I_v$, respectively, so the one-draw inequality applies.
 
+Mark one occurrence. Given that it joins the parts and given its
+endpoints, it contributes to $B$ if both endpoints have degree at
+least $q-1$ among the other draws. Apply the product bound with the
+two threshold indicators. Each marginal is binomial with $m-1$ trials
+and hit probability $1/n$. Summing over marks and increasing the
+number of trials gives, for fixed $D>y$ and $M=\lfloor2nD\rfloor$,
+\[
+ \E B\le m\theta\,\Pp\big(\operatorname{Bin}(M,1/n)\ge q-1\big)^2 .
+\]
+For $M\ge q$ the complementary probability is at least
+\[
+ e^{-M/(n-1)}\sum_{j=0}^{q-2}\frac{((M-q)/n)^j}{j!}.
+\]
+Indeed, use $1-1/n\ge e^{-1/(n-1)}$ and
+$j!\binom Mj\ge(M-q)^j$ in each binomial mass. This lower bound
+tends to $1-\rho_q(D)$, giving $\E B\le m\theta\,(\rho_q(D)^2+o(1))$.
+
+\subsection{From cost to threshold}
+Take $0\le s<t\le R$ with $c_q(t)<2c_q(s)$.
+Choose $x<c_q(s)$ and $c_q(t)<y<2x$, and take $D>c_q(R)$
+with $D>y$. Each internal edge count has mean $nx+O(1)$ and
+variance $O(n)$. Given its count the internal graph has the ordinary
+independent law. Since one extra draw changes $V$ by at most one,
+replacing the count by $\lfloor nx\rfloor$ costs $O(\sqrt n)$ in
+expectation. Below $c_q(s)$ the independent graph on $n$ vertices with
+$\lfloor nx\rfloor$ draws has cost at most $\lfloor ns\rfloor$
+with probability tending to one. Its cost is always at most the
+number of draws. Above $c_q(t)$ the graph $X$ exceeds cost
+$\lfloor2nt\rfloor$ with probability tending to one. Hence
+\[
+ \E V(Y_i)\le ns+o(n),\qquad \E V(X)\ge 2nt-o(n).
+\]
+Combining \eqref{eq:slope-compare} and \eqref{eq:slope-shift}, dividing
+by $2n$ and passing to the limit gives
+$q(t-s)\le(y-x)\rho_q(D)^2$. Let $x\uparrow c_q(s)$ and
+$y\downarrow c_q(t)$, then $D\downarrow c_q(R)$.
+
+For a general interval partition $[s,t]$ into pieces on each of which
+the threshold increases by less than $1/2$. This is possible by
+continuity, and $c_q(0)>1/2$ ensures the preceding argument applies
+to each piece. Sum using the same $R$ to obtain \eqref{eq:slope}.
+Since $\rho_q(c_q(R))<1$, the strict inequality follows.
+
+\subsection{Optimality of the global slope}
+For $0<d<c_q(t)$ the ordinary independent graph on $n$ vertices
+with $\lfloor dn\rfloor$ edges has cost at most $\lfloor tn\rfloor$
+with probability tending to one. For any fixed colouring, a draw
+is monochromatic with probability at least $(n/q-1)/(n-1)$ by
+Cauchy--Schwarz. If this probability is $p$ and $H$ is the cost of
+the given colouring, then $\E e^{-zH}=(1-(1-e^{-z})p)^{\lfloor dn\rfloor}$.
+Markov's inequality and $1-u\le e^{-u}$, summed over colourings,
+bound the success probability by
+\[
+ \exp\left(n\log q+ztn
+   -(1-e^{-z})\lfloor dn\rfloor\frac{n/q-1}{n-1}\right).
+\]
+The limiting exponent per vertex must be nonnegative. Thus
+$(1-e^{-z})d\le q(\log q+zt)$, and $d\uparrow c_q(t)$ gives the
+stated upper bound. For $t>0$ take $z=1/\sqrt t$. Since
+$1-e^{-z}\ge z/(1+z)$, the strict increment from zero and the
+upper bound give
+\[
+ q<\frac{c_q(t)}{t}
+ \le q\left(1+\frac{1}{\sqrt t}\right)
+       \left(1+\frac{\log q}{\sqrt t}\right).
+\]
+This proves the limit.
+
+\section{Uniform slopes at large budgets}\label{sec:chord}
+We prove Theorem~\ref{thm:chord}. Write $A_n(m)$ for the expected minimum cost after $m$ independent
+draws on $n$ vertices. For $m\ge1$ fix an optimal colouring, then
+discard one uniformly chosen occurrence. Conditional on the graph,
+the probability of discarding an error of this colouring is $V/m$.
+Optimising again can only decrease the cost. The retained graph has
+the law of $m-1$ independent draws, so
+$mA_n(m-1)\le (m-1)A_n(m)$. Iteration gives
+\[
+ mA_n(k)\le kA_n(m)\qquad(0\le k\le m).
+\]
+Fix $0\le s<t$. Choose positive densities $x,y$ with
+$c_q(s)<x<y<c_q(t)$, possible by Theorem~\ref{thm:slope}.
+Take $k=\lfloor nx\rfloor$ and $m=\lfloor ny\rfloor$. The
+strict-side limits give $A_n(k)\ge ns-o(n)$ and $A_n(m)\le nt+o(n)$.
+Divide the last display by $n^2$ and pass to the limit to get
+$ys\le xt$. Sending $x$ down to $c_q(s)$ and $y$ up to $c_q(t)$
+proves $s c_q(t)\le t c_q(s)$, the desired upper bound after
+rearrangement. The lower bound and $c_q(t)/t\to q$ follow from
+Theorem~\ref{thm:slope}. Both bounds hold independently of $s$,
+which gives the uniform conclusion.
+
+\section{The probability of a crossing at a specified step}\label{locproof}
+
+To prove Theorem~\ref{window}, it remains to give lower bounds.
 The lower bound on the jump $\Delta_m$ requires more than a variance
 bound. We show that the mass of a crossing can be moved from one
 size to either adjacent size at a controlled cost. Throughout this
@@ -1093,7 +1791,7 @@ and Section~\ref{rateproof}, we may fix $\Gamma$ so that
 uniformly for $r\le Rn$. As in Section~\ref{transport}, $\E_m$ refers
 to the independent model.
 
-\subsection*{A leaf-invariant crossing test}
+\subsection{A leaf-invariant crossing test}
 Put
 \[
  U(x)=\one_{\{x\ {\rm simple},\ V(x)\le r\}},\qquad
@@ -1130,7 +1828,7 @@ Since $T$ is unchanged across each marked insertion, this gives
 \end{equation}
 for either sign whenever both lengths lie in the range.
 
-\subsection*{Locating mass on words with typical leaf counts}
+\subsection{Locating mass on words with typical leaf counts}
 Fix $D_0$ large and put
 $l=\lfloor\mu-D_0\sqrt n\rfloor$, $u=\lfloor\mu+D_0\sqrt n\rfloor+1$.
 Then $P_u-P_l\ge1/2$ by \eqref{meancomp}. By \eqref{birth} and
@@ -1157,7 +1855,7 @@ Taking $A$ sufficiently large gives an index $h\in[l,u)$ with
  w_h(t_h)\ge b/\sqrt n,\qquad t_h\le C\sqrt n .
 \end{equation}
 
-\subsection*{Transport to a prescribed length}
+\subsection{Transport to a prescribed length}
 Let $k=|m-h|$ and $t'=t_h+L_0 k$. For $|m-\mu|\le\eta n$ with
 $\eta$ sufficiently small, $t'\le\beta/2$. Iterate \eqref{carry}
 $k$ times, using $t_h+i L_0$ at step $i$. The product of the
@@ -1175,7 +1873,7 @@ $2z_m^2+8$. This gives \eqref{both} and completes Theorem~\ref{window}.
 
 \section{Limiting probabilities}\label{limits}
 
-Chebyshev's inequality gives the extreme limits of $P_m$ when
+We prove Theorem~\ref{location}. Chebyshev's inequality gives the extreme limits of $P_m$ when
 $z_m\to\pm\infty$. Conversely, on a subsequence on which $z_m$
 is bounded below, monotonicity and \eqref{both} at a fixed multiple
 of $\sqrt n$ below $\mu$ bound $P_m$ away from zero.
@@ -1197,8 +1895,38 @@ sequences have limiting density $c_q(s)$. Finally \eqref{oneside}
 puts $\lfloor n c_q(s)\rfloor$ at least at $\mu-B\sqrt n-2$
 for $r=\lfloor sn\rfloor$. Monotonicity and \eqref{both} give the
 asserted positive lower bound uniformly in $s$. This completes
-Theorem~\ref{location}.
+the proof.
 
+\section{The chromatic number at fixed density}\label{sec:chromatic}
+
+\subsection{The lower boundary for three colours}
+For completeness, let $m/n\to c>1/2$. We give the odd-cycle argument
+in the same independent model. Fix an odd $\ell\ge3$. Count injections
+of a labelled $\ell$-cycle into the vertices, weighted by the product
+of the multiplicities of its sides. If $Y$ is the count and $(x)_j$
+denotes the falling factorial, then
+\[
+ M=\E Y=(n)_\ell(m)_\ell/N^\ell\ \longrightarrow\ (2c)^\ell .
+\]
+Indeed each injection chooses different occurrences for its sides.
+Biasing the word by $Y/M$ therefore amounts to planting one uniformly
+labelled cycle at distinct uniform positions and leaving $m-\ell$
+independent draws. Its expected count equals $\E Y^2/M$.
+
+Classify a counted cycle by which of its sides use the planted
+occurrences. Without any, the contribution is at most $M$.
+With all of them there are at most $\ell^2$ choices, since the
+first two vertices determine the traversal. A nonempty proper
+set of $k$ sides contains at least $k+1$ vertices. Once its planted
+occurrences and orientations have been chosen, at most
+$O_\ell(n^{\ell-k-1})$ embeddings remain. The other sides contribute
+at most $(m/N)^{\ell-k}$ in expectation. Thus
+$\Var Y\le M(\ell^2+O_{\ell,c}(1/n))$. A bipartite graph has $Y=0$.
+Taking the upper limit of its probability gives at most
+$\ell^2/(2c)^\ell$. Send $\ell$ to infinity through odd integers,
+then condition on simplicity using \eqref{birth}.
+
+\subsection{Distinguishing the possible values}
 Write $P_m^{(q)}$ for failure at budget zero and palette $q$.
 For valid lengths $m$,
 \[
@@ -1212,119 +1940,1362 @@ Thus the probabilities of $q$ and $q+1$ differ by $o(1)$ from
 $1-P_m^{(q)}$ and $P_m^{(q)}$, respectively. Theorem~\ref{chromatic}
 follows.
 
-\section{Further questions}
+\section{A common shift of the observed path}\label{sec:path}
 
-A first question is whether $\mu_n(0)\ge nc_q-O(\sqrt n)$.
-By \eqref{oneside}, \eqref{both} and the variance estimate, this is
-equivalent to the probability of $q$-colourability at
-$\lfloor c_qn\rfloor$ being bounded away from zero. The splitting
-argument gives a lower estimate on the rate in the larger graph.
-A reverse estimate would have to control the gain obtained from
-edges between the parts.
+We prove Theorem~\ref{thm:path}. The main point is to make room for
+independent coins while preserving the law of the entire edge ordering.
 
-A second question is whether $(H-\mu)/\sqrt n$ has a limiting law.
-The estimates here imply tightness and give upper and positive
-lower bounds for the density of every subsequential limit on compact
-intervals. They do not identify that density. The fixed-clique
-example in Section~\ref{intro} leaves open how far an early Gaussian
-estimate might extend before small obstructions dominate.
+\subsection{Finding leaves in reserved positions}
+Here is a useful bounded differences estimate. If $f$ is a function
+of $M$ independent draws and changing one coordinate changes $f$ by
+at most three, then
+\begin{equation}\label{eq:bd}
+ \E \exp\{\theta(\E f-f)\}\le \exp(18 M\theta^2)
+          \qquad (0\le\theta\le1/6).
+\end{equation}
+For one draw put $x=\theta(\E f-f)$. Then $|x|\le1/2$, so
+$e^x\le 1/(1-x)\le1+x+2x^2$. Take expectations. In general condition
+on the first draw, apply induction to the rest and use the one-draw
+bound for the conditional mean, whose range has length at most three.
 
-For positive defect budgets it remains to determine the order
-of $c_q(s)-c_q(0)$ as $s\downarrow0$. In \eqref{stage} the factor
-$j$ comes from one marked error. An improvement would need to
-distinguish errors whose removal changes the family of minimisers
-from errors that merely lower the optimum.
+Use $M=L+t$ oriented draws. Call one of the last $t$ positions
+eligible if the first endpoint of its edge occurs in no other
+position in the entire word. Write $B$ for the number eligible.
+In the independent model
+\[
+ \E B=t(1-2/n)^{M-1}\ge a n
+\]
+for some $a>0$ depending only on $D,\Gamma$ and all large $n$.
+Changing one draw can destroy eligibility at that position and at
+most one other position per new endpoint. Indeed, eligible positions
+have distinct first endpoints. Interchanging the words proves
+$|\Delta B|\le3$ for this change.
 
-\subsection*{Formal verification}
-The accompanying Lean development \texttt{SparseColours} uses finite
-averages over oriented pairs and over words with distinct unordered
-edges. The crossing time is the sum of the successful prefix
-indicators, including the empty prefix. For the fresh continuation
-it uses increasing finite sums for both time indices. The comparison
-statements in \texttt{palomar/SparseColours/Challenge.lean} specify
-the bounds, limits and graph laws independently of the proofs.
-The statement index in the source package gives the correspondence
-with the results above.
+By \eqref{eq:bd} and exponential Markov,
+\[
+ \Pp(B<an/2)\le \exp(18M\theta^2-\theta an/2)\le e^{-c_0 n}
+\]
+for sufficiently small fixed $\theta>0$ and some $c_0>0$.
+Since $M\le2\Gamma n$, conditioning on no repeated unordered edge
+costs a constant factor by \eqref{birth}. Thus we can choose $c>0$
+so that $b=\lceil cn\rceil\le\min(t,an/2)$ and
+$2\Pp(B<b)\le e^{-cn}$ in the simple model for all large $n$.
+
+\subsection{Reordering the word}
+Work henceforth with a uniform simple word of length $M$. Toss
+independent fair coins for the last $t$ positions. Place the tails
+before the first $L$ positions and the heads after them, preserving
+order within each group. For each coin string this is a fixed
+permutation of positions. The reordered word therefore has the
+original law.
+
+If $B\ge b$, mark $b$ eligible positions according to a fixed rule
+depending on the word alone. Reveal the word and the unmarked coins.
+Let $A$ be the number of unmarked heads. Define $Y_i$ to consist of
+the unmarked tails together with the first $\min(L,i+A)$ of the
+original $L$ positions. These multisets are nested.
+The number $J$ of marked heads has conditional law
+$\mathrm{Bin}(b,1/2)$. For $t\le m\le L$ the reordered prefix has
+$t-A-J$ tails and exactly $m-t+A+J$ of the original $L$ positions.
+Every marked tail can be deleted without changing $U$, since its
+first endpoint appears nowhere else. The resulting multiset is
+$Y_{m-t+J}$ for every $m$ simultaneously.
+
+On $B<b$ take a constant path and use fresh independent
+coins for $J$. Its conditional law is the same on both events, hence
+$J$ is independent of $Y$. The two tests agree on $B\ge b$ and differ
+by at most two otherwise. This gives the asserted error.
+
+\section{Sharp bounds on differences}\label{sec:differences}
+
+\subsection{One difference per block of coins}
+
+For a bounded sequence $g$ on the nonnegative integers, write
+\[
+ S_b g(i)=\E g(i+J_b),\qquad J_b\sim\operatorname{Bin}(b,1/2).
+\]
+Take $J_0=0$. These averages commute with forward differences and
+satisfy $S_aS_b=S_{a+b}$ by independence. The estimate we need is
+\begin{equation}\label{eq:coin-difference}
+ \|\nabla S_b g\|_\infty
+ \le \frac{2}{\sqrt{b+1}}\|g\|_\infty .
+\end{equation}
+Indeed, give each of $b+1$ fair flips a sign, $+1$ for heads and
+$-1$ for tails. Their sum is $Z=2J_{b+1}-(b+1)$. Averaging one
+sign times $g(i+J_{b+1})$ over that flip subtracts the two
+possible values of $g$ and divides the difference by two.
+Averaging over the other flips and summing over the choice of sign gives
+\[
+ \E[Zg(i+J_{b+1})]=\frac{b+1}{2}\,\nabla S_b g(i).
+\]
+Since $\E Z^2=b+1$, Cauchy--Schwarz proves
+\eqref{eq:coin-difference}.
+
+Apply Theorem~\ref{thm:path} with $t=m$ and $L=\Gamma n$.
+For $f(i)=\E_i^s U$ use the statistic $U$ with values in $[-1,1]$,
+and test its path by evaluation at each coordinate. The prefix of
+a uniform word has the uniform law at its own length, since every
+prefix has the same number of completions. Averaging $U$ on the
+random path before translation gives a single sequence $g$ with
+$\|g\|_\infty\le1$ and
+\[
+ |f(m+i)-S_b g(i)|\le e^{-cn}
+ \qquad(0\le i\le L-m),\qquad b\ge cn.
+\]
+Here $c>0$ depends only on $D,\Gamma$. The same $g$ works at all
+the displayed indices because the random path is common to the tests.
+
+Put $a=\lfloor b/k\rfloor$. Use $k$ blocks of $a$ flips each and
+average over any remaining flips. Apply \eqref{eq:coin-difference}
+to one block for each difference. Taking a difference at most doubles
+the error on the remaining interval. Since $m+k\le L$,
+\[
+ |\nabla^k f(m)|\le
+ \left(\frac{2}{\sqrt{a+1}}\right)^k+2^k e^{-cn}
+ \le \left(4\sqrt{\frac{k}{cn}}\right)^k .
+\]
+Indeed $k(a+1)>b\ge cn$ and $e^{-2x}\le1/x$ for $x=cn/k>0$.
+The argument includes $k>b$, when the blocks are empty.
+For the failure probability take $U=\one_{\{V>r\}}$, which ignores
+leaves because an isolated endpoint can be coloured last.
+
+\subsection{A matching difference in the central window}
+
+Fix $q,R,k$ as in Theorem~\ref{thm:differences}.
+Write $\Var H\le C_0n$ with $C_0>0$ uniform in the budget. Set
+$\varepsilon=2^{-k-1}$, $A=\sqrt{C_0/\varepsilon}$ and
+\[
+ l=\lfloor\mu-A\sqrt n\rfloor,\qquad s=\lfloor2A\sqrt n\rfloor+2.
+\]
+We have $l+s\ge\mu+A\sqrt n$. Since $\mu$ is bounded above and below
+by positive multiples of $n$, the indices from $l$ to $l+ks$ lie
+between $1$ and $\binom n2$ for large $n$. Chebyshev's inequality
+gives $P_l\le\varepsilon$ and $1-P_i\le\varepsilon$ for all
+$i\ge l+s$. On $l,l+s,\ldots,l+ks$ the sequence $P$ therefore
+differs by at most $\varepsilon$ from $0,1,\ldots,1$.
+The $k$th difference of the latter sequence has absolute value one,
+so
+\[
+ |\nabla_s^k P_l|\ge1-2^k\varepsilon=1/2 .
+\]
+Expanding each stride as a telescoping sum of $s$ unit differences
+gives
+\[
+ |\nabla_s^k P_l|
+ \le s^k \max_{l\le m\le l+k(s-1)} |\nabla^k P_m| .
+\]
+Every such index lies within $O_{q,R,k}(\sqrt n)$ of $\mu$, and
+$s\le (2A+2)\sqrt n$. This proves the lower bound in
+Theorem~\ref{thm:differences}.
+
+\section{Local limits of the transition}\label{sec:profiles}
+
+\subsection{A quadratic estimate on the mesh}
+
+Put $s=\sqrt n$ and
+\[
+ z_n(x)=\frac{m_n(x)-\mu}{s},
+ \qquad G_{n,k}(x)=s^k\nabla^k P_{m_n(x)} .
+\]
+In particular $G_{n,0}=F_n$. The mean bounds give
+$3n/8\le\mu\le(\Gamma-1)n$ for some integer $\Gamma$ depending
+only on $q,R$, once $n$ is large. On any fixed compact interval
+we thus have $|z_n(x)-x|\le 1/s$. For each fixed $k$ the rounded
+indices $m$ and all indices between them satisfy $n\le 4m$ and
+$m+k+2\le\Gamma n$ for large $n$. By
+Theorem~\ref{thm:differences}, with $D=4$,
+\[
+ |G_{n,k}(x)|\le M_k,\qquad
+ M_0=1,\qquad M_k=(C\sqrt k)^k\quad(k\ge1),
+\]
+where $C$ is independent of the order and the interval.
+
+Write $d=z_n(y)-z_n(x)$. A step of length $1/s$ on the mesh
+changes the value of order $k$ by $1/s$ times the value of
+order $k+1$ at the left endpoint. Summation gives
+\begin{align}
+ |G_{n,k}(y)-G_{n,k}(x)|&\le M_{k+1}|d|,
+ \label{eq:profile-increment}\\
+ |G_{n,k}(y)-G_{n,k}(x)-dG_{n,k+1}(x)|&\le M_{k+2}d^2 .
+ \label{eq:profile-remainder}
+\end{align}
+Indeed, there are $s|d|$ steps. In the sum for the first increment,
+replacing each value of order $k+1$ by its value at $x$ costs at
+most $M_{k+2}|d|$ per value by \eqref{eq:profile-increment}.
+The same estimate holds when the sum runs backwards.
+
+\subsection{Identifying the limits}
+
+Since $0\le F_n\le1$, a diagonal subsequence converges at every
+rational point. By \eqref{eq:profile-increment}, this subsequence
+is Cauchy at each real $x$. Indeed, at a fixed rational $y$ near
+$x$ the cost of replacing $F_n(x)$ by $F_n(y)$ is at most
+$M_1(|y-x|+2/s)$.
+
+Take any subsequence along which $F_n$ converges pointwise to $F$.
+Suppose $G_{n,k}$ converges pointwise to $g$. At each fixed $x$,
+the sequence $G_{n,k+1}(x)$ is bounded. For any limit point $a$
+of this sequence, take a further subsequence giving that limit.
+Passing to the limit in \eqref{eq:profile-remainder} gives
+\[
+ |g(y)-g(x)-(y-x)a|\le M_{k+2}(y-x)^2\qquad(y\in\R).
+\]
+Hence $g'(x)=a$. All limit points agree, so $G_{n,k+1}(x)$
+converges to $g'(x)$ along the given subsequence. Induction from
+$k=0$ gives convergence to $F^{(k)}$ and
+$|F^{(k)}|\le M_k$ at every order. Convergence is locally uniform.
+Indeed, if $x_n\to x$, then \eqref{eq:profile-increment} gives
+$G_{n,k}(x_n)-G_{n,k}(x)\to0$. Continuity of $F^{(k)}$ and
+compactness give the assertion.
+
+\subsection{The density and the entire extension}
+
+Chebyshev's inequality with $\Var H\le Vn$ gives, on passing to
+the limit, $x^2 F(x)\le V$ for $x<0$ and
+$x^2(1-F(x))\le V$ for $x>0$. Thus the nondecreasing limit $F$
+has endpoint values $0$ and $1$. At each fixed $x$ the local
+mass bound applies for large $n$ since $|m_n(x)-\mu|=O_x(\sqrt n)$.
+Multiplying by $s$ and using $z_n(x)\to x$ gives
+$F'(x)\ge b e^{-B x^2}$. For $x>0$ the index is eventually at
+least $\mu$, so the late mass bound gives $F'(x)\le B e^{-b x^2}$.
+At zero the upper estimate follows from the local mass bound.
+Decreasing $b$ and increasing $B$ if necessary gives common constants.
+
+Finally, $k^k/k!\le e^k$ by the exponential series. For $k\ge1$
+and any $t\ge0$,
+\[
+ \frac{M_k t^k}{k!}\le
+ \left(\frac{eCt}{\sqrt k}\right)^k.
+\]
+The Taylor series of $F$ at zero therefore converges absolutely
+on every complex disc. At a real $x$, Taylor's theorem bounds
+the remainder through order $k-1$ by $M_k |x|^k/k!$, which
+tends to zero. The series gives the required entire extension.
+This proves Theorem~\ref{thm:profiles}.
+
+\section{A common delay for the first failure times}\label{sec:joint}
+
+\subsection{Locating all crossings at once}
+
+The first failure time equals the number of feasible prefixes, including
+the empty one, since adding edges cannot restore feasibility. Enlarging
+the palette or the budget preserves every feasible colouring. Thus
+\[
+       H_{p,0}\le H_i\le H_{Q,Rn}\qquad(i\in I_n).
+\]
+Put $A=a(p)$, $t=\lfloor n/128\rfloor$, $\Gamma=4Q(Q+R+1)$ and
+$L=\Gamma n$. We show that
+\begin{equation}\label{eq:joint-window}
+       \Pp\{\text{some }H_i\notin(t,L]\}=O(n^{-A}).
+\end{equation}
+
+First sample edges independently and uniformly from the $N=\binom n2$
+possible pairs. Conditioning on no repetitions through
+$L$ costs a constant factor by \eqref{birth}.
+
+Suppose the graph at time $m\le t$ is not $p$-colourable. A smallest
+induced subgraph witnessing this has $k\ge p+1$ vertices and minimum
+degree at least $p$, since a colouring extends over a vertex of smaller
+degree. Even counting multiplicities, this forces at least
+$pk/2=k+(p-2)k/2\ge k+A$ edges.
+For a fixed $k$-set let $X$ count its internal edges. Each draw lands
+inside with probability $s\le(k/n)^2$. With $u=128n/k$,
+\[
+  \E u^X=(1+s(u-1))^m\le e^{msu}\le e^k .
+\]
+By Markov's inequality and a union bound, the probability of such a
+witness of size $k$ is at most
+\[
+  \binom nk e^k\left(\frac{k}{128n}\right)^{k+A}
+  \le \frac{e^{2k}k^A}{128^{k+A}n^A}
+  \le \frac{A!\,2^{-k}}{n^A}.
+\]
+Here $\binom nk(k/n)^k\le k^k/k!\le e^k$, $k^A\le A!e^k$ and
+$e\le4$. The failure probability under independent sampling is at most
+$2A!/n^A$.
+
+At time $L$, a fixed $Q$-colouring makes a random edge monochromatic
+with probability at least $1/(2Q)$ for $n\ge2Q$, by Cauchy--Schwarz
+on its colour class sizes. For its number $X$ of monochromatic draws,
+$\E e^{-X}\le e^{-L/(4Q)}$. The probability that some colouring
+has $X\le Rn$ is at most $Q^n e^{Rn-L/(4Q)}\le e^{-n}$.
+Conditioning at each endpoint proves \eqref{eq:joint-window}.
+
+\subsection{Reading the crossings from a translated path}
+
+\begin{proof}[Proof of Theorem~\ref{thm:joint-shift}]
+The vector of failure indicators is invariant under inserting a leaf, since
+the new vertex can avoid its neighbour's colour. For large $n$ we have
+$n\le256t$ and $L+t\le N$. The first $L+t$ edges of the full process,
+oriented independently, have the uniform simple word law.
+
+Apply Theorem~\ref{thm:path} to this vector on $[t,L]$. Write
+$U$ for the original path and $V$ for the approximating path. At time
+$m$, $V_m$ records failures in the hidden increasing graph process
+$Y$ at index $m-t+B$, where $B\sim\mathrm{Bin}(b,1/2)$ is independent
+of $Y$ and $cn\le b\le t$. Let $k_i$ be the first hidden failure
+index for coordinate $i$, using zero if it never fails. Set
+\[
+   Z_i=t-b+k_i,\qquad J=b-B .
+\]
+Then $Z$ is nonnegative and independent of $J$, which has the same law
+as $B$.
+
+Call a path good if every coordinate is feasible at $t$ and infeasible
+at $L$. On a good path let $T$ record the first failures.
+Then $T(U)=H$ whenever $U$ is good. Whenever $V$ is good, monotonicity
+gives $B<k_i\le L-t+B$, hence
+\[
+   T_i(V)=t+k_i-B=Z_i+J .
+\]
+For $|f|\le1$, test the path by $f(T)$ when good and by $-1$
+otherwise. Its value on $V$ is at most $f(Z+J\mathbf 1)$. Its value
+on $U$ is at least $f(H)-2\mathbf 1_{\{U\text{ is bad}\}}$. Thus
+\[
+   \E f(H)-\E f(Z+J\mathbf 1)
+      \le e^{-cn}+2\Pp\{U\text{ is bad}\}=O(n^{-A})
+\]
+by \eqref{eq:joint-window}. Apply the argument to $-f$ for the reverse
+inequality. Conditional on $Z$ and all but the first coin of $J$,
+reversing this coin preserves every difference and reverses every parity.
+The test $x\mapsto(-1)^{x_i}g(D(x))$ therefore has mean zero on the
+approximating experiment, proving the parity claim.
+\end{proof}
+
+\section{Why the approximation error is optimal}\label{sec:obstruction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:shift-obstruction}]
+Put $v=p+1$, $h=\binom v2$ and $A=a(p)=h-v$.
+Fix an integer $d\ge\max\{128,8ve^8,8/\lambda\}$ and put
+$m=\lfloor n/d\rfloor$. First draw the edges independently and uniformly.
+For a fixed $v$-set $S$, let $A_S$ be the event that the word is
+simple and its unique copy of $K_v$ is on $S$. Let $p_S$ be the
+probability of $A_S$ when the $h$ edges on $S$ are planted among
+$m-h$ independent draws. Then
+\[
+   \Pp(A_S)=\frac{(m)_h}{N^h}\,p_S ,
+\]
+where $(m)_h=m(m-1)\cdots(m-h+1)$. Indeed, assign the $h$ distinct
+edges injectively to positions. Each successful word has exactly one
+such assignment.
+
+The remaining draws have no repetitions with probability at least $e^{-8}$.
+Their expected total degree on $S$ is $2v(m-h)/n\le 2v/d$, and they fail
+to admit $p$ colours with probability at most $2A!/n^A$ by the early
+bound above. With probability at least $e^{-8}/2$ for large $n$, they
+are therefore simple, avoid $S$ and admit $p$ colours. Planting then
+makes the desired unique clique, since the remaining graph has no $K_v$
+and no edge joins it to $S$. In particular $p_S\ge e^{-8}/2$.
+
+The events for distinct $S$ are disjoint and imply failure of proper
+$p$-colourability. They already require simplicity, so conditioning on
+simplicity can only increase their total probability. Consequently, for
+some $\rho>0$ and all large $n$,
+\[
+   \Pp\{H_{p,0}\le m\}\ge \binom nv\frac{(m)_h}{N^h}\frac{e^{-8}}2
+      \ge \rho n^{v-h}=\rho n^{-A}.
+\]
+For $b\ge\lambda n$ and $z_{p,0}\ge0$, the binomial tail satisfies
+\[
+   \Pp\{z_{p,0}+J\le m\}
+     \le e^m\left(\frac{1+e^{-1}}2\right)^b
+     \le e^{m-b/4}\le e^{-\lambda n/8}.
+\]
+Subtracting proves the assertion with $\eta=\rho/2$.
+\end{proof}
+
+\section{A criterion for the early tail}\label{sec:early}
+
+\subsection{Comparing two budgets}
+Write $P_m(r)$ to display the budget. Choose an integer $\Gamma\ge R+1$
+such that $\mu_n(r)+1\le\Gamma n$ for all large $n$, uniformly for
+$r\le Rn$, by \eqref{meancomp}. For $s\le r$ and $m\le\mu_n(r)$,
+\begin{equation}\label{eq:twocost}
+ P_m(r)(1-P_m(s))\le B\exp\{-b(r-s)^2/n\}.
+\end{equation}
+Indeed, in the independent model changing one draw changes $V$ by
+at most one. Apply \eqref{eq:bd} to $V$ and $-V$. Bound the events
+$V>r$ and $V\le s$ by exponential Markov and condition each on
+simplicity using \eqref{birth}. In the product, the terms containing
+$\E V$ cancel, giving the upper bound
+\[
+ \exp\{16\Gamma^2+36m\theta^2-\theta(r-s)\}.
+\]
+Take $\theta=(r-s)/(72(\Gamma+1)n)$ to obtain \eqref{eq:twocost}.
+
+By \eqref{meancomp} and \eqref{bud},
+\[
+ \mu_n(r)-\mu_n(s)\le B\sqrt n(1+\sqrt r-\sqrt s).
+\]
+Hence for a large enough constant $W\ge1$, Chebyshev's inequality
+and \eqref{meancomp} give
+\[
+ 1-P_m(s)\ge1/2\quad\text{whenever}\quad
+ w:=\mu_n(r)-m\ge W\sqrt n(1+\sqrt r-\sqrt s).
+\]
+For $x$ as in \eqref{eq:early-cost}, suppose
+$x>4W(1+\sqrt R)\sqrt n$. Otherwise \eqref{eq:early-cost} follows
+by increasing $B$. Then $r>0$, $w\ge2W\sqrt n$, and we can take
+$j=\lfloor x/(2W)\rfloor$, $s=r-j$. We have $j\ge x/(4W)$ and
+\[
+ \sqrt r-\sqrt s\le j/\sqrt r\le w/(2W\sqrt n).
+\]
+This choice gives $1-P_m(s)\ge1/2$, so \eqref{eq:twocost} proves
+\eqref{eq:early-cost}.
+
+\subsection{A small set that forces early failure}
+
+Put $u=r+1$, $\Gamma=16q(q+2)$, $K=4\Gamma+4$ and $C=2\Gamma K$.
+Suppose $Cu\le\min(m,n)$ and $m\le\binom n2$. Fix a set of
+$k=Ku$ vertices and put $L=\Gamma k$, so $2L=Cu$.
+Consider the event that the first $L$ edges all lie in this set.
+Given that the first $j$ edges lie there, the probability that the
+next one does too is
+\[
+ \frac{k(k-1)-2j}{n(n-1)-2j}
+ \ge \frac{k^2}{2n^2}
+ \ge \left(\frac{2u}{n}\right)^2
+ \qquad(0\le j<L).
+\]
+Indeed $k\ge4\Gamma+4$ and $k\ge4u$.
+
+Conditional on this event the prefix is a uniform simple graph
+process on the chosen vertices. Since $k\ge2q$ and $r\le k$,
+the long-horizon survival bound with budget at most $k$ gives
+probability at most $e^{-L/(16q)}<1/2$ of staying within budget.
+Every colouring of the full graph restricts to a colouring of
+the prefix. Failure there forces failure by $m$, so
+\[
+ P_m\ge \frac12\left(\frac{2u}{n}\right)^{2L}
+       \ge \left(\frac{u}{n}\right)^{Cu}.
+\]
+
+\subsection{Necessity and sufficiency}
+For $r\ge\alpha n$ we have
+$x\ge\min(\alpha/\Gamma,\sqrt\alpha)(\mu-m)$.
+Thus \eqref{eq:early-cost} gives the assertion for $P_m$ in
+\eqref{eq:early-positive}. For the jump, use
+$n\Delta_m^2\le B P_{m+1}$ from \eqref{relative} and apply the
+same bound one step later if $\mu-m\ge2$. For $\mu-m<2$ use the
+uniform jump bound. This proves sufficiency.
+
+Conversely suppose the upper bound holds on an interval of length
+$\delta n$ and $r/n\to0$ along a subsequence. Let
+$\gamma=\min(\delta/2,1/8)$ and $m=\lfloor\mu-\gamma n\rfloor$.
+Since $\mu\ge\mu_n(0)\ge3n/8$ for large $n$ by
+Theorem~\ref{thm:location}, we have $m\ge n/8$. The hypothesised bound
+gives $P_m\le B e^{-b\gamma^2 n}$. But \eqref{eq:early-obstruction}
+gives $P_m\ge\exp(-o(n))$, since $y\log y\to0$ as $y=(r+1)/n\to0$.
+This contradiction proves Theorem~\ref{thm:early}.
+
+\section{Failure at small densities}\label{sec:deviation}
+
+The proof of Theorem~\ref{thm:deviation} counts disjoint sets of
+vertices that force errors. We charge the first error in each set
+separately. When $q=3$ it can cost one fewer edge than the estimate
+for the remaining errors would suggest.
+
+\subsection{Where the errors occur}
+For a finite simple graph $G$, write $V(G)$ for the least number of
+monochromatic edges in a $q$-colouring and $e(G)$ for its edge count.
+The following consequence of the maximum $q$-cut bound of
+Nguyen van Ngoc and Tuza \cite{NT} identifies the sets to be counted.
+
+\begin{lemma}\label{lem:surplus}
+For $q\ge3$ there is a family $\mathcal F$ of pairwise disjoint
+nonempty vertex sets such that
+\[
+ V(G)=\sum_{S\in\mathcal F} V(G[S])
+\]
+and, for every $S\in\mathcal F$,
+\[
+ V(G[S])\ge1,\qquad
+ |S|+qV(G[S])\le e(G[S])+\mathbf 1_{\{q=3\}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Take the vertex sets of the components of positive cost. Costs add
+over components, so it suffices to prove a connected graph bound.
+Set $b(H)=e(H)-qV(H)$. For a connected graph $H$ on $k$ vertices
+we prove by induction that $b(H)\ge k-1$, with $b(H)\ge k$ if
+$q\ge4$ and $V(H)>0$. A single vertex satisfies the assertion.
+
+At a cut vertex, split $H$ into smaller connected induced graphs
+meeting only at that vertex, with all edges in one piece or the other.
+The costs add, since a permutation of the colours on one piece lets
+optimal colourings agree at the common vertex. Hence the values of
+$b$ add. The vertex counts sum to $k+1$, and positive cost on $H$
+forces positive cost on some piece. The induction hypothesis gives
+both bounds.
+
+Assume henceforth that deleting any vertex leaves a connected graph.
+If $v$ has degree $d$, an optimal colouring of $H-v$ extends to $v$
+with at most $\lfloor d/q\rfloor$ extra errors by choosing a least
+frequent colour among its neighbours. Therefore
+\[
+ b(H)\ge b(H-v)+(d\bmod q).
+\]
+If $d<q$, deletion preserves the cost and $d\ge1$, so induction
+suffices. We may assume minimum degree at least $q$. If any degree
+has nonzero remainder, the displayed inequality gives $b(H)\ge k-1$.
+For $q\ge4$, if $V(H-v)>0$ then induction gives $b(H-v)\ge k-1$.
+If $V(H-v)=0$, the minimum degree of $H-v$ is at least $q-1$, so
+$b(H-v)=e(H-v)\ge k-1$. Either way $b(H)\ge k$.
+
+Suppose every degree is divisible by $q$. Fix $v$ and put $J=H-v$.
+There is a neighbour $u$ of $v$ for which $J-u$ is connected. To
+see this, choose a vertex $a$ of $J$ and a nonempty union $U$ of
+components of $J-a$ with $|U|$ minimal over all such choices. Since $H-a$ is
+connected, some $u\in U$ is adjacent to $v$. If $J-u$ is disconnected,
+take a component $D$ of $J-u$ avoiding $a$. The set $D\setminus U$
+has no edge in $J$ to $U$, by the definition of $U$, and none to
+the rest of $J$ outside $D\cup U$, by the definition of $D$.
+Connectivity of $J$ forces $D\subseteq U$. Since $u\in U\setminus D$,
+this contradicts minimality with $u$ in place of $a$.
+
+Simplicity gives $\deg_J(u)=\deg_H(u)-1$. Applying the extension
+inequality twice and then induction gives
+\[
+ b(H)\ge b(J-u)+q-1\ge k-3+q-1.
+\]
+This is at least $k-1$ for $q=3$ and at least $k$ for $q\ge4$.
+\end{proof}
+
+\subsection{An upper bound from disjoint sets}
+Put $A=A_q(n,u)$, $h=\one_{\{q=3\}}$ and
+\[
+ T=\frac1{(4q)^q A},\qquad w_k=\frac{k}{8n},\qquad
+ p_k=u e^{k/16}w_k^k \qquad(1\le k\le n).
+\]
+For a set of $k$ vertices spanning $e\ge k+qd-h$ edges with
+$1\le d\le u$, we claim
+\begin{equation}\label{eq:charge}
+ T^d\le p_k w_k^{-e}.
+\end{equation}
+Indeed, the first unit and the remaining units satisfy, respectively,
+\[
+ T w_k^{q-h}\le u\left(\frac{k}{32q}\right)^{q-h}
+                  \le u e^{k/32},\qquad
+ (T w_k^q)^{d-1}\le
+ \left(\frac{k}{32qu}\right)^{q(d-1)}\le e^{k/32}.
+\]
+For the first bound use $A\ge1/(n^2u)$ when $q=3$, and otherwise
+$A\ge(u/n)^q$. For the second use $A\ge(u/n)^q$ in every case.
+The exponential comparisons follow from $j!\le b^j$ for $0\le j\le b$
+and the exponential series. This proves \eqref{eq:charge} since
+$w_k\le1$.
+
+For a word $x$ write $e_x(S)$ for the number of draws inside $S$,
+counting multiplicity. Define
+\[
+ Z(x)=\sum_{\mathcal F}
+       \prod_{S\in\mathcal F}p_{|S|}\,w_{|S|}^{-e_x(S)},
+\]
+over all families of disjoint nonempty vertex sets, including the
+empty family. Whenever $x$ is simple and $V(x)\ge u$ we have
+$Z(x)\ge T^u$. This is immediate for $T\le1$. For $T>1$, take the
+family in Lemma~\ref{lem:surplus} and apply \eqref{eq:charge}
+with $d=\min(u,V(x[S]))$ on each set. The sum of these $d$'s is
+at least $u$.
+
+Take independent draws. For a fixed family one draw can be inside
+at most one set. Its probability of being inside a particular set
+of size $k$ is at most $(k/n)^2$. The expected factor contributed
+by a single draw is therefore at most
+\[
+ 1+\sum_{S\in\mathcal F}\frac{(|S|/n)^2}{w_{|S|}}
+ \le \exp\left(\frac8n\sum_{S\in\mathcal F}|S|\right).
+\]
+Independence and $8m\le n$ bound the expected product of the random
+factors by $\prod_{S\in\mathcal F}e^{|S|}$. We may then drop the
+disjointness condition to get
+\[
+ \E Z(X_m)
+ \le \prod_{\varnothing\ne S\subseteq[n]}(1+p_{|S|}e^{|S|})
+ \le \exp\left(\sum_{k=1}^n\binom nk p_k e^k\right)
+ \le e^{100u}.
+\]
+Indeed $\binom nk(k/n)^k\le(1+k/n)^n\le e^k$ and
+$e^{2+1/16}/8<99/100$. By \eqref{birth}, conditioning on simplicity
+costs at most $e^8$. Thus $P_m\le e^{8+100u}T^{-u}$, proving
+\eqref{eq:costupper}.
+
+\subsection{Failure on a small set of vertices}
+
+We prove \eqref{eq:costdense}. Fix $q\ge3$ and $a,\varepsilon>0$.
+The large-budget limit
+$c_q(t)/t\to q$ lets us choose integers $D\ge2$, $\Gamma\ge1$ with
+\[
+ c_q(D)<\Gamma\le(q+\varepsilon/2)D .
+\]
+Indeed, take $D$ sufficiently large and $\Gamma=\lfloor c_q(D)\rfloor+1$.
+For $k=\lfloor u/D\rfloor+1$ and $L=\Gamma k$ we have
+\[
+ u\le Dk,\qquad k\le u,\qquad L\le(q+\varepsilon)u
+\]
+for all sufficiently large $u$. A uniform simple graph with $k$
+vertices and $L$ edges exceeds budget $Dk$ with probability tending
+to one, by Theorem~\ref{thm:location} at density $\Gamma$. Take $u$ large
+enough that this probability is at least $1/2$ and $k\ge4\Gamma+4$.
+
+Set
+\[
+ \delta=\min\left\{\frac1{12},\frac{\min(a,1)}{4\Gamma D}\right\},
+ \qquad M=\min(m,n).
+\]
+Suppose $u\le\delta n$ and $m\ge an$. Then $12k\le n$ and
+$2L\le M$. Fix a set of $k$ vertices. Require that $L$ of the
+first $M$ edges lie within this set and that all other edges of
+the prefix lie within its complement. Each choice of the internal
+positions and the two simple edge sequences gives a distinct
+prefix. If the internal graph exceeds budget $Dk$, any colouring
+of the full graph already exceeds budget $u-1$ by time $M$.
+
+Count oriented edges, forbidding both orientations of each edge
+already drawn. Each internal choice has at least
+$k(k-1)-2L\ge k^2/2$ possibilities. Each external choice has at least
+\[
+ (n-k)(n-k-1)-2M\ge n^2(1-6k/n)\ge n^2 e^{-12k/n}
+\]
+possibilities. The last inequality follows from
+$(1-x)(1+2x)\ge1$ for $0\le x\le1/2$. There are at most $n^{2M}$
+unrestricted prefixes. Since $\binom ML\ge(M/(2L))^L$ and $M\le n$,
+\[
+ P_m\ge \frac12 e^{-12k}
+  \left(\frac{M}{2L}\frac{k^2}{2n^2}\right)^L
+ \ge \frac12 e^{-12k} \left(\delta\frac{u}{n}\right)^L .
+\]
+The second inequality uses $L=\Gamma k$, $Dk\ge u$ and
+$M\ge 4\delta\Gamma Dn$. Finally $L\le\Gamma u$ and
+$L\le(q+\varepsilon)u$ give
+\[
+ P_m\ge \left(c (u/n)^{q+\varepsilon}\right)^u,
+ \qquad c=\tfrac12 e^{-12}\delta^\Gamma .
+\]
+
+\subsection{Planting disjoint four-cliques}
+
+\begin{proof}[Proof of \eqref{eq:costcliques}]
+Choose an integer $B\ge\max\{256,2/a\}$ and put
+$\ell=\lfloor n/B\rfloor$, $\delta=1/(6B)$.
+For $1\le u\le\delta n$, we have
+$\ell+6u\le2n/B\le\min\{n/128,m\}$.
+
+Draw edges independently and uniformly from the $N=\binom n2$ possible
+pairs. Let $W_j(s)$ be the probability that the word of length $s$ is
+simple, contains at most $j$ copies of $K_4$, and forces at least
+$j$ monochromatic edges in every three-colouring. The independent
+sampling estimates used for \eqref{eq:joint-window} give
+\[
+   W_0(\ell)\ge e^{-8}-4/n^2\ge\theta,\qquad \theta=e^{-8}/2,
+\]
+for all large $n$, since a three-colourable graph contains no $K_4$.
+
+Take $0\le j<u$ and $s=\ell+6j$. Count all ways of marking one
+four-clique in a word satisfying the conditions for $W_{j+1}(s+6)$,
+giving zero to other words. The expected count is at most
+$(j+1)W_{j+1}(s+6)$. For a lower bound, start with a word counted
+by $W_j(s)$. At least $n-2s\ge n/2$ vertices are unused, giving at least
+$(n/4)^4/24$ choices of a four-set for large $n$.
+Insert the six edges on that set into distinct positions of the longer
+word. The planted clique is isolated, so it creates exactly one additional
+four-clique and forces at least one additional monochromatic edge.
+The marked output determines both the shorter word and the positions of
+the inserted edges, because each edge occurs only once. Thus
+\[
+  (j+1)W_{j+1}(s+6)
+  \ge \frac{(s+6)_6}{N^6}\frac{(n/4)^4}{24}\,W_j(s)
+  \ge \frac{c_B}{n^2} W_j(s),
+\]
+where $(s+6)_6=(s+6)\cdots(s+1)$ and $c_B=1/(24\cdot4^4 B^6)$.
+Here $s+1\ge n/B$ and $N\le n^2$.
+
+Since every $j+1\le u$, iteration gives
+\[
+  W_u(\ell+6u)\ge\theta\left(\frac{c_B}{n^2u}\right)^u
+      \ge\left(\frac{\theta c_B}{n^2u}\right)^u .
+\]
+The event requires simplicity, so conditioning on simplicity can only
+increase its probability. Failure persists when edges are added up to
+time $m$, proving the estimate.
+\end{proof}
+
+\subsection{Logarithmic asymptotics}
+Let $an\le m\le n/8$, $1\le u=o(n)$ and take $\eta>0$.
+In the range $A_q(n,u)=(u/n)^q$ use \eqref{eq:costdense} with
+$\varepsilon=q\eta$. Its condition $u\ge U$ holds eventually for
+$q\ge4$ by hypothesis. For $q=3$ in this range we have $u^4\ge n$,
+so the same is true. When $q=3$ and $A_q(n,u)=1/(n^2u)$ use
+\eqref{eq:costcliques}, which includes bounded $u$. In both cases
+\[
+ (c A_q(n,u)^{1+\eta})^u\le P_m\le(C_q A_q(n,u))^u
+\]
+for all large $n$. As $A_q(n,u)\to0$, taking logarithms and then
+letting $\eta$ decrease to zero proves \eqref{eq:rate}.
+
+\section{The leading term at a fixed budget}\label{sec:fixed}
+
+We prove Theorem~\ref{thm:fixed}. Keep $q,u$ fixed. Some finite
+simple graph has cost at least $u$, for example by
+\eqref{eq:early-obstruction}. The removal argument below then
+supplies a witness. Its excess is positive by the degree sum.
+Consequently the search defining $A=A(q,u)$ terminates.
+
+\subsection{When a witness is unique}
+
+Let $G$ be the simple graph exposed through time $m$ and $C$ its
+$q$-core, with $s$ vertices and $t$ edges. The union of all vertex
+sets inducing minimum degree at least $q$ has the same property,
+since every vertex retains its neighbours from any set containing
+it. Every strict superset of this union therefore contains a vertex
+of degree less than $q$ in the induced graph, necessarily outside
+the union. Deleting such a vertex preserves the minimum cost, since
+an optimal colouring of the remaining graph extends by a colour
+absent from its neighbourhood. Iteration gives $V(G)=V(C)$.
+
+On failure, $C$ is a nonempty witness. In particular $2t\ge 3s$,
+so $s\le 2(t-s)$ and $t-s\ge A$. Selecting the positions of all
+edges of $C$ gives a simple word on its vertices. Let $Z_A$ count
+sets of positions whose edges form a witness of excess $A$, with
+vertices taken to be the endpoints of the selected edges. Any
+such witness lies in $C$, since its vertices induce minimum degree
+at least $q$ in $G$. If it has $k$ vertices, the $s-k$ remaining
+vertices of $C$ have degree at least three, and each edge outside
+the witness contributes at most twice to their degree sum. Hence
+\[
+ 2t\ge 2(k+A)+3(s-k).
+\]
+When $t-s=A$ this forces $k=s$, and all $t$ edges must be selected.
+Thus $Z_A=1$ on failure at minimum core excess. On success $Z_A=0$
+by monotonicity of the cost.
+
+For $s>0$, there are at most $s^2$ positions occupied by core
+edges. For each $k\le 2A$ a witness uses $k+A\le 3A$ positions,
+so $Z_A\le (2A+1)s^{6A}$. Writing $F=\{V(G)\ge u\}$, we obtain
+the pointwise bound
+\begin{equation}\label{eq:fixed-core-error}
+ |Z_A-\one_F|+\one_{F\cap\{t-s\ne A\}}
+ \le (2A+3)s^{6A}\one_{\{s>0,\ t\ge s+A+1\}} .
+\end{equation}
+
+\subsection{The cost of extra marks}
+Use the family sum $Z$ of Section~\ref{sec:deviation} with the
+weight parameter there set to one. For any vertex set of size
+$s>0$ spanning $t\ge s+b$ edges, the singleton family consisting
+of this set contributes
+\[
+ e^{s/16}\left(\frac{8n}{s}\right)^{t-s}
+ \ge e^{s/16}\left(\frac{8n}{s}\right)^b.
+\]
+For fixed nonnegative integers $b,j$ this is at least
+$c_{b,j}n^b s^j$, since $s^{b+j}\le 16^{b+j}(b+j)!\, e^{s/16}$.
+The expectation of $Z$ in the simple model is at most $e^{108}$
+by \eqref{birth} and Section~\ref{sec:deviation}. Apply this
+bound to the core with $b=A+1$ and $j=6A$. By
+\eqref{eq:fixed-core-error},
+\[
+ |\E Z_A-P_m|+\Pp(F\cap\{t-s\ne A\})=O(n^{-A-1}).
+\]
+The power of $s$ matters here. A bound on the probability
+of excess above $A$ alone would not control the expected number
+of times a failing graph is counted.
+
+\subsection{Counting the witnesses}
+
+Take $n\ge2A$ and $t=k+A$ for $0\le k\le 2A$. For each $k$-set of vertices, fix a bijection from
+the labels onto that set. Relabelling a word preserves the degrees
+on its support and the minimum cost, since colourings restrict to
+the support and extend arbitrarily over isolated vertices. Reversing
+the bijection recovers the word. Each word has a unique support,
+so exactly $\binom nk W_k$ words on $n$ vertices qualify.
+
+Write $N=\binom n2$ and $(b)_t=b(b-1)\cdots(b-t+1)$. Suppose
+$m\le N$. For any set of $t\le m$ positions, permuting the positions to the front
+preserves the uniform law. The selected word is therefore uniform
+over $2^t(N)_t$ possibilities, since after $i$ edges there are
+$N-i$ unused pairs, each with two orientations. Summing over the
+choices of positions gives
+\begin{equation}\label{eq:fixed-count}
+ \E Z_A=\sum_{\substack{0\le k\le 2A\\k+A\le m}}
+    \binom m{k+A}\binom nk\frac{W_k}{2^{k+A}(N)_{k+A}}.
+\end{equation}
+For $k+A>m$ no position set contributes. For fixed $A$ and all
+large $n$, the denominators are positive for every $k\le2A$, so
+we may include these terms with $\binom m{k+A}=0$.
+
+\subsection{Evaluating the first moment}
+For $k\le2A$ put $t=k+A$ and $d=m/n$. Write
+\[
+ X=\frac{(m)_t}{n^t},\qquad Y=\frac{(n)_k}{n^k},\qquad
+ Z=\frac{2^t(N)_t}{n^{2t}}.
+\]
+The contribution from $k$ vertices to the first moment, multiplied
+by $n^A$, is
+\[
+ n^A\binom mt\binom nk\frac{W_k}{2^t(N)_t}
+ =\frac{W_k}{k!\,t!}\frac{XY}{Z}.
+\]
+
+For an integer $b\ge0$, suppose $0\le h\le 2/n$, $hb\le y\le1$
+and $y-hb\le1/n$. Then
+\[
+ 0\le y^j-h^j(b)_j\le j^2/n .
+\]
+Indeed, replace the factors of $y^j$ successively by
+$h\max\{b-i,0\}$ for $0\le i<j$. Each replacement decreases the
+product by at most $(1+2i)/n$. This applies even when $b<j$.
+For $X,Y,Z$ take $y=d,1,1$, respectively, using $2N/n^2=1-1/n$.
+Use $h=1/n$ for $X,Y$ and $h=2/n^2$ for $Z$.
+Thus $XY$ and $d^t Z$ both lie between $d^t-(t^2+k^2)/n$
+and $d^t$, and $Z\ge1/2$ for all large $n$. Hence
+\[
+ \left|\frac{XY}{Z}-d^t\right|\le\frac{2(t^2+k^2)}n .
+\]
+Summing gives an error of $O(n^{-1})$ in the scaled first moment,
+uniformly for $0\le m\le n/8$. This proves \eqref{eq:leading}.
+Some $W_k$ is positive by the definition of $A$, so
+$L_{q,u}(d)>0$ for $d>0$.
+
+\section{The core conditional on failure}\label{sec:fixedcore}
+
+\subsection{Identifying the exponent}
+Write $A$ for the minimum excess at fixed $q\ge3$ and $u\ge1$. The leading
+polynomial has nonnegative coefficients and is positive at every
+positive density. For $0<d_0\le m/n\le1/8$ its values at $d_0$ and
+$1$ bound its value at $m/n$ from below and above.
+The uniform expansion therefore gives a failure probability of order
+$n^{-A}$ uniformly for $d_0n\le m\le n/8$, for each fixed $d_0>0$.
+To identify $A$ it suffices to compare powers at
+$m=\lfloor n/D\rfloor$ for a sufficiently large fixed integer $D$,
+since then $m/n\ge 1/(2D)$ for all large $n$.
+
+For $u=1$ the early bound in Section~\ref{sec:joint} and the lower
+bound in Section~\ref{sec:obstruction} from planting
+$K_{q+1}$ give the order $n^{-(q+1)(q-2)/2}$. For $q=3$ and
+fixed $u$, the inequality $n\ge u^4$ gives
+$(u/n)^3\le 1/(n^2u)$. The sparse deviation upper bound and the
+lower bound from disjoint copies of $K_4$ therefore give the order
+$n^{-2u}$. Since distinct powers of $n$ cannot have the same
+order, $A=(q+1)(q-2)/2$ for $u=1$ and $A=2u$ for $q=3$.
+
+\subsection{Which cores attain the minimum excess?}
+
+Suppose that failure occurs and the $q$-core $C$ has the minimum
+excess $A$. Write $s$ and $t$ for its numbers of vertices and
+edges. For $u=1$, the core is nonempty and has minimum degree at
+least $q$, so $s\ge q+1$. The degree sum gives
+\[
+ (q-2)s\le 2(t-s)=2A=(q-2)(q+1).
+\]
+Since $q\ge3$, this forces $s=q+1$. Each vertex is adjacent to
+all the others, so $C$ is a copy of $K_{q+1}$.
+
+For $q=3$, consider a connected component $D$ of $C$ with $k$
+vertices, $e$ edges and minimum cost $j=V(D)$. We have $k\ge4$
+and $2e\ge3k$. The bound for the maximum
+$3$-cut of a connected graph in the proof of Lemma~\ref{lem:surplus}
+gives
+$e-k\ge3j-1$. Consequently
+\[
+ e-k\ge\max\{k/2,3j-1\}\ge2j.
+\]
+If $e-k=2j$, then $j\le1$ by the cut bound and $j\ge1$ by
+the degree sum. Thus $j=1$, $k=4$ and $e=6$, so $D$ is a copy
+of $K_4$.
+
+Excess adds over components. Minimum cost does too, since each
+component can be coloured independently. Hence
+\[
+ 2u=A=t-s\ge2V(C)\ge2u.
+\]
+Equality holds in every component, and $V(C)=u$. Thus the core
+consists of $u$ disjoint copies of $K_4$.
+
+\subsection{The explicit coefficient}
+Suppose $u=1$ or $q=3$, and write $b=q+1$, $h=\binom b2$.
+A witness using all its labels is its own $q$-core. At minimum
+excess it therefore consists of $u$ disjoint $b$-cliques.
+Conversely each such union has minimum degree $q$, forces
+at least one error per clique and has excess $u(h-b)=A$.
+
+Only $k=ub$ can contribute to $L_{q,u}$. On these labels the
+cliques determine their vertex partition uniquely, since the block
+of a vertex consists of that vertex and its neighbours.
+Ordering the labels and then forgetting the orders within and
+among the blocks gives $k!/((b!)^u u!)$ partitions. For each
+partition the $t=uh=k+A$ edges admit $t!$ orders and $2^t$
+orientations. Hence
+\[
+ W_k=\frac{k!\,2^t t!}{(b!)^u u!}.
+\]
+Substitution gives \eqref{eq:clique-coefficient}.
+
+\subsection{Conditioning on failure}
+For $d_0n\le m\le n/8$ the probability of failure is bounded
+below by $c n^{-A}$ for some $c>0$. Divide the joint exception
+bound in Theorem~\ref{thm:fixed} by this probability. The
+conditional probability of any other core excess is $O(1/n)$,
+which proves Theorem~\ref{thm:fixedcore}.
+
+\section{Comparing the sampling rules}\label{sec:sampling}
+
+\subsection{One more draw without replacement}
+To prove Theorem~\ref{thm:sampling}, we interpolate by increasing
+the length of the simple prefix one step at a time. Let $k<N$ and
+$d\ge0$. Write $Y$ for the graph after $k$ simple edges and $d$
+independent draws. Let $B_{k,d}$ be the expected number of edges
+of the simple prefix whose repetition in $Y$ would cross the
+budget, counting zero if $Y$ is already infeasible. Put
+$r^-=\max(r-1,0)$ and write $\widehat P_m(r)$ to show the budget.
+
+\begin{proposition}\label{prop:repeat}
+For $n\ge2$, $k<N$ and $k\le\Gamma n$, set $j=k+d$. Then
+\begin{align}
+ B_{k,d}
+ &= k(S_{k,d}-S_{k+1,d})-N(S_{k,d+1}-S_{k+1,d}),\notag\\
+ 0\le B_{k,d}
+ &\le e^{8\Gamma^2}r\big(\widehat P_j(r^-)-\widehat P_j(r)\big).
+ \label{eq:repeat-step}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Among the $N$ possible next edges, $k$ belong to the simple prefix.
+Conditional on avoiding those edges a uniform draw may be made just
+after the prefix, before the other $d$ independent draws. Thus
+\[
+ N S_{k,d+1}= k S_{k,d}-B_{k,d}+(N-k)S_{k+1,d}.
+\]
+If the cost of $Y$ equals $r$, every pair that causes a crossing is
+monochromatic in every optimal colouring. At most $r$ such pairs
+occur in the prefix. No pair can cause a crossing at another cost.
+For $r>0$ bound the probability of cost $r$ by conditioning $j$
+independent draws on simplicity of their first $k$ draws. Equation
+\eqref{birth} gives the claimed factor. For $r=0$ no used edge
+can cause a crossing.
+\end{proof}
+
+\subsection{Charging a change to a crossing}
+Let $\widehat\Delta_j(r)=\widehat P_{j+1}(r)-\widehat P_j(r)$,
+with $\widehat\Delta_{-1}(r)=0$. In an independent word of length
+$j$ and cost $r>0$, mark any error of an optimal colouring. Removing
+it reduces the optimum by exactly one. Counting all positions whose
+removal does this gives
+\[
+ r\big(\widehat P_j(r^-)-\widehat P_j(r)\big)
+ \le j\,\widehat\Delta_{j-1}(r^-).
+\]
+Indeed, after deletion of a specified position its edge is an
+independent draw tested against the remaining $j-1$ draws. This
+inequality includes $j=0$ and $r=0$.
+
+For $j+1\le\Gamma n$ we also have
+\[
+ 0\le S_{k,d}-S_{k,d+1}\le e^{8\Gamma^2}\widehat\Delta_j(r)
+\]
+by conditioning on a simple prefix. By \eqref{eq:repeat-step},
+\[
+ (N-k)(S_{k,d+1}-S_{k+1,d})=k(S_{k,d}-S_{k,d+1})-B_{k,d}.
+\]
+Take $n$ large enough that $\Gamma n<N/2$. With $m=j+1$, telescope
+over any part of the diagonal from $(k,d+1)$ to $(m,0)$. There
+are at most $m$ steps, and $m^2/N\le4\Gamma^2$. Since
+$S_{m,0}=1-P_m$, we obtain
+\begin{equation}\label{eq:sample-diagonal}
+ |S_{k,m-k}-(1-P_m)|\le
+  8\Gamma^2 e^{8\Gamma^2}
+  \big(\widehat\Delta_{m-1}(r)+\widehat\Delta_{m-2}(r^-)\big)
+\end{equation}
+for $1\le m\le\Gamma n$ and $0\le k\le m$. At $m=0$ the error is
+zero. With $k=0$, summing over $m$ gives a constant bound since
+each sequence of crossing probabilities sums to at most one.
+
+Each independent jump in \eqref{eq:sample-diagonal} is
+$O_\Gamma(n^{-1/2})$ uniformly over $r$ and $q\ge3$. Indeed,
+apply \eqref{leaf} in the independent model with the success
+indicator. By \eqref{isolates}, replacing the isolate fraction
+and the share of oriented leaves by their common mean costs
+$O(n^{-1/2})$ by Cauchy--Schwarz. Their mean is bounded away from
+zero for $m\le\Gamma n$. This proves the mixed comparison.
+
+\subsection{Summation and quantiles}
+
+To complete Theorem~\ref{thm:sampling}, fix $q$ and $R$ and set
+$\Gamma=4\Gamma_0$ as in Section~\ref{transfer}. For $m\le\Gamma n$,
+taking $k=0$ gives the pointwise comparison since
+$S_{0,m}=1-\widehat P_m$. For $m\ge\Gamma n$, the long-horizon
+bound of Section~\ref{transfer} gives survival probabilities at
+most $e^{-m/(16q)}$, taking simple survival to be zero past $N$.
+The geometric tail completes both global estimates.
+
+Fix $0<u<1$ and put $\epsilon=\sup_m|P_m-\widehat P_m|$.
+Since $P_{N+1}=1$ and $\epsilon<1-u$ for large $n$, the quantile
+$j=\widehat K(u)$ exists. Write $k=K(u)$. For $\ell\in\{j,k\}$,
+\[
+ P_\ell\ge u-\epsilon,\qquad P_{\ell-1}<u+\epsilon .
+\]
+Since $\epsilon=O(n^{-1/2})$, Chebyshev's inequality and
+\eqref{meancomp} give $|\ell-\mu|=O_u(\sqrt n)$.
+The upper bound in \eqref{atom} then gives
+$|P_\ell-u|=O_u(n^{-1/2})$. Summing the lower bound in
+\eqref{atom} between the quantiles yields
+\[
+ b_u |j-k|/\sqrt n\le |P_j-P_k|=O_u(n^{-1/2}),
+\]
+which proves the asserted bounded displacement.
+
+\section{The displacement of the mean}\label{sec:samplemean}
+
+\subsection{Summing over the lengths of the simple prefix}
+We prove Theorem~\ref{thm:samplemean}. Write $g_m=1-P_m$ and
+$\widehat g_m=1-\widehat P_m$. Choose a fixed integer
+$\Gamma\ge 4\Gamma_0$ as in Section~\ref{transfer}, and put
+$L=\Gamma n<N$ for large $n$. Define
+\[
+ T_m=\sum_{k=0}^m k S_{k,m-k}.
+\]
+For $1\le m\le L$, sum the identity in \eqref{eq:repeat-step}
+over $k+d=m-1$. The differences $S_{k,d+1}-S_{k+1,d}$
+telescope from $\widehat g_m$ to $g_m$. In the remaining terms
+an extended prefix of length $i=k+1$ has weight $i-1$.
+Consequently
+\[
+ N(\widehat g_m-g_m)
+ =T_{m-1}-T_m+\sum_{k=1}^m S_{k,m-k}
+   -\sum_{k+d=m-1} B_{k,d}.
+\]
+Here $T_0=0$. To sum over $m$, use \eqref{eq:sample-diagonal}
+and the fact that each sequence of crossing probabilities has
+total mass at most one. With $D=8\Gamma^2 e^{8\Gamma^2}$,
+\[
+ \sum_{m=1}^L\sum_{k=1}^m |S_{k,m-k}-g_m|
+ \le D\sum_{m=1}^L m\big(\widehat\Delta_{m-1}(r)
+                         +\widehat\Delta_{m-2}(r^-)\big)
+ \le 2DL.
+\]
+Conditioning on simplicity of the first $k$ draws and applying
+\eqref{birth} gives $S_{k,L-k}\le e^{8\Gamma^2}\widehat g_L$.
+For $m\ge L$, Section~\ref{transfer} gives
+$\max(g_m,\widehat g_m)\le e^{-m/(16q)}$, taking $g_m=0$ beyond
+$N$. Thus $0\le T_L\le L^2 e^{8\Gamma^2-L/(16q)}$, the survival
+series for $\widehat\mu$ converges and the tails of both mean
+sums beyond $L$ are exponentially small. Summing the identity
+and using $L/N=O(n^{-1})$ gives
+\begin{equation}\label{eq:mean-interpolation}
+ \widehat\mu-\mu
+ =\frac1N\sum_{m=1}^L m g_m
+  -\frac1N\sum_{k+d<L} B_{k,d}+O(n^{-1}).
+\end{equation}
+
+\subsection{The contribution of repeated pairs}
+The first sum in \eqref{eq:mean-interpolation} can be extended to
+$N$ at exponentially small cost. For each value of $H$, including
+$N+1$, the sum of the indices $m<H$ equals $H(H-1)/2$. Hence
+\[
+ \frac1N\sum_{m=1}^N m g_m
+ =\frac{\mu^2-\mu+\Var H}{n(n-1)}
+ =\left(\frac\mu n\right)^2+O(n^{-1}),
+\]
+using $\mu=O(n)$ and \eqref{meancomp}.
+
+When $r=0$, every $B_{k,d}$ vanishes. For $r\ge1$, let $N_r$
+count visits to cost $r$ through time $L$ in the independent
+process. By \eqref{stage} and \eqref{emom},
+\[
+ r\,\E N_r^2\le L\,\E A_{r-1,L-1}^2\le C L,
+ \qquad r\,\E N_r\le C\sqrt{Lr}.
+\]
+For each $j<L$ there are $j+1\le L$ choices of prefix length,
+and $\widehat P_j(r-1)-\widehat P_j(r)$ is the probability of
+cost exactly $r$ after $j$ independent draws. Thus
+\eqref{eq:repeat-step} gives
+\[
+ 0\le\frac1N\sum_{k+d<L} B_{k,d}
+ \le e^{8\Gamma^2}\frac LN r\,\E N_r
+ \le C\sqrt{r/n}.
+\]
+This term is subtracted in \eqref{eq:mean-interpolation}, so it
+affects only the lower bound. In particular the absolute error
+for proper colouring is $O(n^{-1})$. If $r=o(n)$,
+Theorem~\ref{thm:location} gives $\mu/n\to c_q$, so the limiting
+displacement is $c_q^2$.
+
+\section{The correction for proper colourings}\label{sec:correction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:correction}]
+A repeated edge imposes no further constraint on a proper colouring.
+Thus \eqref{eq:repeat-step} with $r=0$ gives the identity
+\[
+ N(S_{k,d+1}-S_{k+1,d})=kD_{k,d},\qquad
+ D_{k,d}=S_{k,d}-S_{k+1,d}.
+\]
+Subtracting at consecutive prefix lengths yields
+\[
+ ND_{k,d+1}=kD_{k,d}+(N-k-1)D_{k+1,d}.
+\]
+Since $D_{k,0}=\Delta_k$, induction gives $D_{k,d}\ge0$ for
+$k+d+1\le\Gamma n$ once $\Gamma n<N$.
+
+We first bound the variation of the simple crossing probabilities.
+For every $j\ge0$ with $j+2\le\Gamma n$,
+\[
+ |\Delta_{j+1}-\Delta_j|\le C/n.
+\]
+Indeed, if $256j\ge n$, apply Theorem~\ref{thm:differences} with
+$D=256$ and order two. Otherwise $j+2\le n/128$ for large $n$.
+Both masses are then at most $P_{j+2}=O_q(n^{-a(q)})$ by the
+early bound in the proof of \eqref{eq:joint-window}, and $a(q)>0$.
+
+Set $E_{k,d}=D_{k,d}-\Delta_{k+d}$. For $j=k+d$ the recursion gives
+\[
+ NE_{k,d+1}=kE_{k,d}+(N-k-1)E_{k+1,d}
+     +k(\Delta_j-\Delta_{j+1})-\Delta_{j+1}.
+\]
+The last two terms together have absolute value at most $1+\Gamma C$
+when $j+2\le\Gamma n$. The coefficients of the errors are nonnegative
+and sum to $N-1$. Starting from $E_{k,0}=0$, induction gives
+\[
+ |E_{k,d}|\le d(1+\Gamma C)/N=O_{q,\Gamma}(n^{-1})
+ \qquad(k+d+1\le\Gamma n).
+\]
+Telescoping at a fixed total number of draws gives
+\[
+ \begin{aligned}
+ P_{m+1}-\widehat P_{m+1}
+ &=S_{0,m+1}-S_{m+1,0}
+   =\frac1N\sum_{k=0}^m kD_{k,m-k}\\
+ &=\frac{\binom{m+1}2}{N}\Delta_m+O_{q,\Gamma}(n^{-1}).
+ \end{aligned}
+\]
+Every summand is nonnegative and the sum of the weights is
+$\binom{m+1}2/N=O_\Gamma(1)$.
+\end{proof}
+
+For any fixed $B>0$ and $|m-\mu|\le B\sqrt n$,
+Theorem~\ref{thm:location} places $m$ between $n/4$ and $\Gamma n-1$
+for some fixed $\Gamma$ and all large $n$. The coefficient of
+$\Delta_m$ is then bounded below by $1/16$, while \eqref{atom}
+gives $\Delta_m\ge b_B/\sqrt n$. Hence the correction is of order
+$n^{-1/2}$ throughout this window.
+
+\section{Discussion}
+
+\subsection{The location at the scale of the window}
+Is $\mu_n(0)\ge nc_q-O(\sqrt n)$? By \eqref{oneside},
+\eqref{both} and the variance estimate, this is equivalent to
+the probability of proper $q$-colourability at $\lfloor c_qn\rfloor$
+being bounded away from zero. The splitting argument bounds how
+much the normalised mean can decrease when blocks are joined.
+A reverse estimate would need to control the advantage of edges
+between the blocks at budgets close to zero.
+
+Even if the displacement stays bounded on the square-root scale,
+its limit and the shape of the window are separate problems.
+Does $(H-\mu)/\sqrt n$ have a unique limiting distribution at
+$r=0$? Theorem~\ref{thm:profiles} reduces identification of all
+local limits to identification of the distribution function.
+Since each candidate is entire, it would suffice to determine its
+values on a set with a finite accumulation point.
+
+\subsection{Positive cost and restart moments}
+For a fixed small palette, in particular $q=3$, does the limiting
+cost grow linearly just beyond the colouring threshold
+\cite{KM,L}? This would amount to
+$c_q(s)-c_q(0)=O(s)$ as $s\downarrow0$. Our upper bound is
+$O(\sqrt s)$. In \eqref{stage} the factor $j$ comes from marking
+an error. A possible approach is to distinguish errors whose
+removal changes the family of optimal colourings from errors
+that simply lower the optimum.
+
+For the restart, Liu's clique example \cite[Appendix~D.2]{L}
+precludes a uniform bound on $\E R_0^\theta$ for $\theta>2$ at
+$q=3$. Is the second moment bounded? The occupation bound controls
+the mean through two observation times. Higher moments would
+require information on how the forced classes at those times
+overlap.
+
+\subsection{The structure of early failure}
+The restriction $m\le n/8$ in Theorem~\ref{thm:deviation} enters
+through the summation over sizes of possible witnesses.
+Extending the rate towards $c_q n$ may require counting only sets
+minimal for their cost. For $q=3$, does the description by disjoint four-cliques
+in Theorem~\ref{thm:fixedcore} persist when $u$ grows with $n$
+but $u\ll n^{1/4}$?
+When $u\gg n^{1/4}$, how many vertices typically carry most of the
+errors? Matching logarithms alone cannot answer these questions.
+
+For a fixed budget, Theorem~\ref{thm:fixed} reduces the leading
+term to a finite extremal problem. Which graphs minimise excess
+when $q\ge4$ and $u\ge2$? A structural description would make
+the coefficient accessible without exhaustive enumeration.
+
+\subsection{AI use}
+Generative AI was used extensively for literature searches,
+mathematical arguments, writing, Lean proofs and tests. It helped
+develop the weighted occupation estimate, the common random shift
+and the bounds for early failure. Automated checks included exact
+enumerations on finite graphs. No human verification is claimed.
+
+\subsection{Lean formalization}
+The Lean~4 library \texttt{SparseColours}~\cite{leanSparseColours}
+proves the main theorem and the extension theorems. It represents
+the simple process by words of ordered pairs with distinct
+unordered edges. Forgetting orientations gives the graph process
+because every edge order has the same number of orientations.
+Probabilities and expectations use finite averages. For the restart,
+the bound is on the supremum of finite sums over the original
+failure time and the fresh duration, with convergence of the diagonal
+truncations. The uncapped mean with replacement is represented
+by a convergent survival series in the range of Theorem~\ref{thm:samplemean}.
+For the shift theorems, independence is expressed by
+averaging over a separate string of fair coins.
+
+The formal results concern these definitions and their stated
+bounds and limits. Historical attributions, interpretations and
+suggestions for further work lie outside the proofs. The source
+archive contains the Lean files and a guide to the correspondence
+between theorems and declarations. See \texttt{anc/README.md}
+for build and verification commands.
 
 \begin{thebibliography}{99}
 \raggedright
+
 \bibitem{AF}
-D. Achlioptas and E. Friedgut.
-A sharp threshold for $k$-colorability.
-\emph{Random Structures Algorithms} \textbf{14} (1999), 63–70.
+D. Achlioptas and E. Friedgut,
+\emph{A sharp threshold for $k$-colorability},
+Random Structures Algorithms \textbf{14} (1999), 63--70.
 \href{https://doi.org/10.1002/(SICI)1098-2418(1999010)14:1\%3C63::AID-RSA3\%3E3.0.CO;2-7}{Article}.
 
 \bibitem{AN}
-D. Achlioptas and A. Naor.
-The two possible values of the chromatic number of a random graph.
-\emph{Ann. of Math.} \textbf{162} (2005), 1335–1351.
-\href{https://doi.org/10.4007/annals.2005.162.1335}{Article}.
+D. Achlioptas and A. Naor,
+\emph{The two possible values of the chromatic number of a random graph},
+Ann. of Math. \textbf{162} (2005), 1335--1351.
+\doi{10.4007/annals.2005.162.1335}.
+
+\bibitem{APP}
+G. Afendras, N. Papadatos and V. Papathanasiou,
+\emph{An extended Stein-type covariance identity for the Pearson family
+with applications to lower variance bounds},
+Bernoulli \textbf{17} (2011), 507--529.
+\doi{10.3150/10-BEJ282}.
 
 \bibitem{AL}
-P. M. Aronow and P. Lopatto.
-Existence of the $q$-colorability threshold for sparse random graphs.
-\href{https://hexagonmath.org/abs/2610.00608v1}{Hexagon 2610.00608v1} (2026).
+P. M. Aronow and P. Lopatto,
+\emph{Existence of the $q$-colorability threshold for sparse random graphs},
+preprint (2026). \hexref{2610.00608v1}.
 
 \bibitem{BGT}
-M. Bayati, D. Gamarnik and P. Tetali.
-Combinatorial approach to the interpolation method and scaling limits
-in sparse random graphs.
-\emph{Ann. Probab.} \textbf{41} (2013), 4080–4115.
-\href{https://arxiv.org/abs/0912.2444v3}{arXiv:0912.2444v3}.
+M. Bayati, D. Gamarnik and P. Tetali,
+\emph{Combinatorial approach to the interpolation method and scaling limits
+in sparse random graphs},
+Ann. Probab. \textbf{41} (2013), 4080--4115.
+\doi{10.1214/12-AOP816}.
 
-\bibitem{CSAT}
-G. Carenini.
-The scaling window of random $k$-SAT.
-\href{https://arxiv.org/abs/2609.26222v1}{arXiv:2609.26222v1} (2026).
+\bibitem{BR}
+B. Bollob\'as and O. Riordan,
+\emph{Counting dense connected hypergraphs via the probabilistic method},
+Random Structures Algorithms \textbf{53} (2018), 185--220.
+\doi{10.1002/rsa.20762}.
 
 \bibitem{C}
-G. Carenini.
-A proof of the Achlioptas–Friedgut convergence conjecture.
-\href{https://arxiv.org/abs/2611.21665v1}{arXiv:2611.21665v1} (2026).
+G. Carenini,
+\emph{A proof of the Achlioptas--Friedgut convergence conjecture},
+preprint (2026). \arx{2611.21665v1}.
+
+\bibitem{CSAT}
+G. Carenini,
+\emph{A polynomial scaling window for random $k$-SAT and a proof
+of the satisfiability conjecture},
+Electron. Colloquium Comput. Complex. (2026).
+\href{https://eccc.weizmann.ac.il/report/2026/229/}{TR26-229}.
 
 \bibitem{TC}
-Chan Tin Ping.
-The exact Erd\H os–R\'enyi colourability threshold from a single
-fixed-point branch.
-\href{https://hexagonmath.org/abs/2612.04810v1}{Hexagon 2612.04810v1} (2026).
+Chan Tin Ping,
+\emph{The exact Erd\H os--R\'enyi colourability threshold from a single
+fixed-point branch},
+preprint (2026). \hexref{2612.04810v1}.
+
+\bibitem{COMS}
+A. Coja-Oghlan, C. Moore and V. Sanwalani,
+\emph{MAX $k$-CUT and approximating the chromatic number of random graphs},
+Random Structures Algorithms \textbf{28} (2006), 289--322.
+\doi{10.1002/rsa.20096}.
 
 \bibitem{CV}
-A. Coja-Oghlan and D. Vilenchik.
-The chromatic number of random graphs for most average degrees.
-\emph{Int. Math. Res. Not.} \textbf{2016}(19), 5801–5859.
-\href{https://doi.org/10.1093/imrn/rnv333}{Article}.
+A. Coja-Oghlan and D. Vilenchik,
+\emph{The chromatic number of random graphs for most average degrees},
+Int. Math. Res. Not. IMRN \textbf{2016} (2016), 5801--5859.
+\doi{10.1093/imrn/rnv333}.
+
+\bibitem{CDGS}
+P. Contucci, S. Dommers, C. Giardin\`a and S. Starr,
+\emph{Antiferromagnetic Potts model on the Erd\H os--R\'enyi random graph},
+Comm. Math. Phys. \textbf{323} (2013), 517--554.
+\doi{10.1007/s00220-013-1778-y}.
 
 \bibitem{ER}
-P. Erd\H os and A. R\'enyi.
-On the evolution of random graphs.
-\emph{Publ. Math. Inst. Hungar. Acad. Sci.} \textbf{5} (1960), 17–61.
+P. Erd\H os and A. R\'enyi,
+\emph{On the evolution of random graphs},
+Publ. Math. Inst. Hungar. Acad. Sci. \textbf{5} (1960), 17--61.
 \href{https://static.renyi.hu/~p_erdos/1960-10.pdf}{Article}.
 
 \bibitem{KM}
-R. J. Kang and C. McDiarmid.
-Impropriety and resilience of the chromatic number.
-\href{https://arxiv.org/abs/2611.11280v1}{arXiv:2611.11280v1} (2026).
-
-\bibitem{SAT}
-Linear variance of the random 3-SAT hitting time.
-\href{https://github.com/openai/math/tree/main/preprints/Linear-Variance-of-the-Random-3-SAT-Hitting-Time-October-5-2026}{Preprint and source} (5 October 2026).
+R. J. Kang and C. McDiarmid,
+\emph{Impropriety and resilience of the chromatic number},
+preprint (2026). \arx{2611.11280v1}.
 
 \bibitem{L}
-M. Liu.
-Sudden freezing and the cost of colouring sparse random graphs.
-\href{https://hexagonmath.org/abs/2612.02289v1}{Hexagon 2612.02289v1}
-(2026). \href{https://doi.org/10.5281/zenodo.25226868}{Zenodo}.
+M. Liu,
+\emph{Sudden freezing and the cost of colouring sparse random graphs},
+preprint (2026). \hexref{2612.02289v1}.
+\doi{10.5281/zenodo.25226868}.
 
-\bibitem{KSAT}
-Variance of the random $k$-SAT hitting time.
-\href{https://github.com/openai/math/tree/main/preprints/Variance-of-the-Random-k-SAT-Hitting-Time-September-27-2026}{Preprint and source} (27 September 2026).
+\bibitem{MPW}
+C. Mizgerd, W. Perkins and Y. Wang,
+\emph{On the chromatic number of random triangle-free graphs},
+Random Structures Algorithms \textbf{68} (2026), e70081.
+\doi{10.1002/rsa.70081}.
+
+\bibitem{NT}
+Nguyen van Ngoc and Z. Tuza,
+\emph{Linear-time approximation algorithms for the Max Cut problem},
+Combin. Probab. Comput. \textbf{2} (1993), 201--210.
+\doi{10.1017/S0963548300000596}.
+
+\bibitem{Perkins}
+W. Perkins,
+\emph{Searching for (sharp) thresholds in random structures:
+where are we now?},
+Bull. Amer. Math. Soc. \textbf{62} (2025), 113--143.
+\doi{10.1090/bull/1857}.
+
+\bibitem{PSW}
+B. Pittel, J. Spencer and N. Wormald,
+\emph{Sudden emergence of a giant $k$-core in a random graph},
+J. Combin. Theory Ser. B \textbf{67} (1996), 111--151.
+\doi{10.1006/jctb.1996.0036}.
+
+\bibitem{RR}
+A. R\"ollin and N. Ross,
+\emph{Local limit theorems via Landau--Kolmogorov inequalities},
+Bernoulli \textbf{21} (2015), 851--880.
+\doi{10.3150/13-BEJ590}.
+
+\bibitem{Sen}
+S. Sen,
+\emph{Optimization on sparse random hypergraphs and spin glasses},
+Random Structures Algorithms \textbf{53} (2018), 504--536.
+\doi{10.1002/rsa.20774}.
+
+\bibitem{leanSparseColours}
+\leansource{SparseColours}{the square-root window for colouring sparse random graphs}{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/erdos1960.2-sparse-colours/lean}
 
 \bibitem{W}
-D. B. Wilson.
-On the critical exponents of random $k$-SAT.
-\emph{Random Structures Algorithms} \textbf{21} (2002), 182–195.
-\href{https://doi.org/10.1002/rsa.10050}{Article}.
-\href{https://arxiv.org/abs/math/0005136v2}{arXiv:math/0005136v2}.
+D. B. Wilson,
+\emph{On the critical exponents of random $k$-SAT},
+Random Structures Algorithms \textbf{21} (2002), 182--195.
+\doi{10.1002/rsa.10050}. \arx{math/0005136v2}.
 
 \end{thebibliography}
 
