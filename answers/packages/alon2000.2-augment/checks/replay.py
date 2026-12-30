@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 import tomllib
 
+from challenge import check
+
 
 def replay(project):
     def run(*cmd, **kwargs):
@@ -15,26 +17,29 @@ def replay(project):
 
     name = tomllib.loads((project / "lakefile.toml").read_text())["name"]
     config = json.loads((project / "palomar" / name / "comparator.json").read_text())
-    def definitions(path):
-        return path.read_text().split("-- BEGIN SHARED DEFINITIONS")[1].split(
-            "-- END SHARED DEFINITIONS")[0]
-
-    if definitions(project / "palomar" / name / "Challenge.lean") != definitions(
-            project / name / "Defs.lean"):
-        raise ValueError("Challenge and library definitions differ")
+    check(project)
     run("lake", "env", "lean", "scripts/Audit.lean")
-    rows = (project / ".lake/route_deps.tsv").read_text().splitlines()
-    labels = {row.split("\t")[1]: row.split("\t")[2] for row in rows}
-    routes = {}
-    for row in rows:
-        _, theorem, label, deps = row.split("\t")
-        routes[label] = {labels[d] for d in deps.split(",") if d}
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    recorded = (docs / "lean_routes.tsv").read_text().splitlines()[1:]
+    routes = (project / ".lake/route_deps.tsv").read_text().splitlines()
+    if recorded != [line.rstrip() for line in routes]:
+        raise ValueError("The formal dependency map does not match the Lean audit")
+    paper = (docs / "paper.tex").read_text()
+    labels = set(re.findall(r"\\label\{([^}]+)\}", paper))
+    entries = [line.split("\t") for line in routes]
+    targets = {name + "Challenge." + row[1].split(".")[-1] for row in entries}
+    if targets != set(config["theorem_names"]):
+        raise ValueError("The audited declarations and comparator targets differ")
+    if any(row[2] not in labels for row in entries):
+        raise ValueError("Unrecognized paper label in the Lean audit")
+    by_name = {row[1]: row[2] for row in entries}
     article = {}
-    for row in (Path(__file__).resolve().parents[1] / "docs/paper_routes.tsv").read_text().splitlines()[1:]:
-        parts = row.split("\t")
-        article[parts[0]] = set(parts[3].split(",")) if len(parts) > 3 and parts[3] else set()
-    if routes != article:
-        raise ValueError("Proof dependencies differ from the manuscript")
+    for line in (docs / "paper_routes.tsv").read_text().splitlines()[1:]:
+        cols = line.split("\t")
+        article[cols[0]] = set(cols[3].split(",")) if len(cols) > 3 else set()
+    for _, _, label, uses in entries:
+        if {by_name[d] for d in uses.split(",") if d} != article[label]:
+            raise ValueError(f"Proof dependencies differ at {label}")
     prefix = Path(run("lean", "--print-prefix", capture_output=True, text=True).stdout.strip())
     checker = (prefix / "src/lean/lake/Lake/CLI/Check.lean").read_text()
     primitives = checker.split("def primitiveTargets", 1)[1].split("def builtinTargets", 1)[0]

@@ -5,24 +5,41 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all DiameterThree.Axes
 import all DiameterThree.Charge
 import all DiameterThree.Core
 import all DiameterThree.CoreLimit
 import all DiameterThree.Cube
+import all DiameterThree.Defect
 import all DiameterThree.Defs
 import all DiameterThree.Envelope
 import all DiameterThree.Kernel
+import all DiameterThree.Leverage
 import all DiameterThree.Lift
+import all DiameterThree.LocalTrace
+import all DiameterThree.LogBound
 import all DiameterThree.Mixed
 import all DiameterThree.Optimum
 import all DiameterThree.Padded
 import all DiameterThree.Paths
+import all DiameterThree.Prescribed
 import all DiameterThree.Product
+import all DiameterThree.Projection
 import all DiameterThree.Reach
 import all DiameterThree.Refute
 import all DiameterThree.Reps
+import all DiameterThree.Robust
+import all DiameterThree.RobustCost
+import all DiameterThree.RobustCover
+import all DiameterThree.RobustRetain
+import all DiameterThree.RobustSpectral
 import all DiameterThree.Saturate
+import all DiameterThree.Saving
+import all DiameterThree.SavingBounds
+import all DiameterThree.SavingCube
+import all DiameterThree.Shifted
 import all DiameterThree.Solution
+import all DiameterThree.SpectralWeights
 import all DiameterThree.Subdivision
 import all DiameterThree.Transfer
 import all DiameterThree.Upper
@@ -39,31 +56,29 @@ meta def paperResults : List (String × Name) :=
   [("Lemma 1", ``DiameterThree.spokesTransfer),
    ("Theorem 2", ``DiameterThree.connectedTransfer),
    ("Theorem 3", ``DiameterThree.connectedCube),
-   ("Theorem 4", ``DiameterThree.mooreBound),
-   ("Theorem 5", ``DiameterThree.excessBound),
-   ("Theorem 6", ``DiameterThree.extremal),
-   ("Theorem 7", ``DiameterThree.uniformAsymptotic),
-   ("Theorem 8", ``DiameterThree.quadraticImpossible),
-   ("Lemma 9", ``DiameterThree.select),
-   ("Lemma 10", ``DiameterThree.weighted),
-   ("Lemma 11", ``DiameterThree.coverage),
-   ("Theorem 12", ``DiameterThree.upper),
-   ("Lemma 13", ``DiameterThree.smallSet),
-   ("Lemma 14", ``DiameterThree.lift),
-   ("Theorem 15", ``DiameterThree.cube),
-   ("Theorem 16", ``DiameterThree.refutation),
-   ("Theorem 17", ``DiameterThree.transfer)]
+   ("Theorem A", ``DiameterThree.mooreBound),
+   ("Theorem E", ``DiameterThree.excessBound),
+   ("Equation (1)", ``DiameterThree.extremal),
+   ("Theorem B", ``DiameterThree.uniformAsymptotic),
+   ("Corollary 4", ``DiameterThree.quadraticImpossible),
+   ("Lemma 5", ``DiameterThree.select),
+   ("Lemma 6", ``DiameterThree.weighted),
+   ("Lemma 7", ``DiameterThree.coverage),
+   ("Theorem 8", ``DiameterThree.upper),
+   ("Lemma 9", ``DiameterThree.smallSet),
+   ("Lemma 10", ``DiameterThree.lift),
+   ("Theorem 11", ``DiameterThree.cube),
+   ("Theorem 12", ``DiameterThree.refutation),
+   ("Theorem 13", ``DiameterThree.transfer),
+   ("Main theorem", ``DiameterThree.cubicSaving),
+   ("Theorem F", ``DiameterThree.robustMoore),
+   ("Theorem G", ``DiameterThree.savingDefect),
+   ("Equation (2)", ``DiameterThree.mooreCost),
+   ("Theorem C", ``DiameterThree.prescribedOrder),
+   ("Theorem D", ``DiameterThree.exactCriterion)]
 
 meta def solutionResults : List Name :=
-  [``DiameterThreeChallenge.spokesTransfer,
-   ``DiameterThreeChallenge.connectedTransfer,
-   ``DiameterThreeChallenge.connectedCube,
-   ``DiameterThreeChallenge.mooreBound,
-   ``DiameterThreeChallenge.excessBound,
-   ``DiameterThreeChallenge.extremal,
-   ``DiameterThreeChallenge.uniformAsymptotic,
-   ``DiameterThreeChallenge.quadraticImpossible,
-   ``DiameterThreeChallenge.select,
+  [``DiameterThreeChallenge.select,
    ``DiameterThreeChallenge.weighted,
    ``DiameterThreeChallenge.coverage,
    ``DiameterThreeChallenge.upper,
@@ -71,7 +86,21 @@ meta def solutionResults : List Name :=
    ``DiameterThreeChallenge.lift,
    ``DiameterThreeChallenge.cube,
    ``DiameterThreeChallenge.refutation,
-   ``DiameterThreeChallenge.transfer]
+   ``DiameterThreeChallenge.transfer,
+   ``DiameterThreeChallenge.mooreBound,
+   ``DiameterThreeChallenge.excessBound,
+   ``DiameterThreeChallenge.spokesTransfer,
+   ``DiameterThreeChallenge.connectedTransfer,
+   ``DiameterThreeChallenge.connectedCube,
+   ``DiameterThreeChallenge.extremal,
+   ``DiameterThreeChallenge.uniformAsymptotic,
+   ``DiameterThreeChallenge.quadraticImpossible,
+   ``DiameterThreeChallenge.cubicSaving,
+   ``DiameterThreeChallenge.robustMoore,
+   ``DiameterThreeChallenge.savingDefect,
+   ``DiameterThreeChallenge.mooreCost,
+   ``DiameterThreeChallenge.prescribedOrder,
+   ``DiameterThreeChallenge.exactCriterion]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

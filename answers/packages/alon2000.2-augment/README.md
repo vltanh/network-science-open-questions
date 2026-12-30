@@ -1,30 +1,34 @@
-# A Moore bound for diameter-three augmentation
+# Cubic savings in diameter-three augmentation
 
-[AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/DiameterThree/comparator.json) · [Credits](CREDITS.md)
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formalization guide](docs/REPORT.md) · [Challenge](lean/palomar/DiameterThree/Challenge.lean) · [Solution](lean/palomar/DiameterThree/Solution.lean) · [Comparator](lean/palomar/DiameterThree/comparator.json)
 
-[Alon, Gyárfás and Ruszinkó](../../../questions/alon2000.2.json) suggested that reducing the diameter to at most three requires at least $n-O(D^2)$ new edges for a graph of order $n$ and maximum degree $D$.
+## The question and the answer
 
-The answer is **no**. Triples from an alphabet of size $q$ with edges changing one coordinate give a connected construction of actual degree $3(q-1)$. At every order at least $q^3$ it saves at least $q^3-(q-1)^2$ edges relative to $n$. For any real $C$, the quadratic inequality fails at every sufficiently large actual degree $D$ and every order $n\ge D^3$.
+[Alon, Gyárfás and Ruszinkó](../../../questions/alon2000.2.json) suggested that reducing a graph of order $n$ and maximum degree $D$ to diameter at most three costs at least $n-O(D^2)$ added edges. The answer is **no**. For every $D\ge3$ and $n\ge(\lfloor D/3\rfloor+1)^3$, a connected graph of maximum degree exactly $D$ admits an augmentation with at most $n-D^3/27$ edges.
 
-Write $S(n,D)$ for the maximum saving at degree bound $D$, and $M=D^3-D^2+D+1$. For $D\ge7$,
+The core consists of triples. A plane meets every closed neighbourhood. Joining this plane to a hub puts the whole core within two steps of that hub. Subdividing an edge of the core lets every larger order use the same construction. See [the elementary Lean proof](lean/DiameterThree/SavingCube.lean).
 
-$$
-S(n,D)\le\min(n,M),\qquad S(M+t,D)\le M-\frac{t}{t+4D}(D^2-16D)\quad(t>0).
-$$
+## How much can the starting graph save?
 
-The saving is asymptotic to $\min(n,D^3)$ uniformly in $n\ge1$ as $D$ grows, even with connected starting graphs. The [formal proof](lean/DiameterThree/CoreLimit.lean) uses the [degree-diameter theorem](https://arxiv.org/abs/2608.03965v1). Its Lean proof is included under [LeanPool](lean/LeanPool/MooreBound/). Expert review remains open.
+Let $S(n,D)$ be the maximum saving relative to $n$ edges at initial degree bound $D$. As $D\to\infty$, the saving is asymptotic to $\min(n,D^3)$ uniformly over positive orders, including when the starting graph must be connected. At every sufficiently large degree, each prescribed positive order up to a fixed fraction of $D^3$ permits zero cost. The paper characterizes when a prescribed saving in this range can be exceeded at actual degree $D$.
 
-## Checks
+For $D\ge7$, the ordinary Moore bound $M=D^3-D^2+D+1$ limits the saving. At order $M$ the [determinant argument](lean/DiameterThree/Robust.lean) gives a cost of at least $(1/(2\sqrt8)-o(1))D^{3/2}$. It remains open here whether the saving can exceed the largest order attainable without adding edges.
 
-Use Python 3.10 or later with assertions enabled and the pinned Lean toolchain.
+## Reproduction
+
+Use Python 3.11 or later with assertions enabled, the pinned Lean toolchain and a system supporting bubblewrap. Run from this directory.
 
 ~~~sh
 sha256sum -c MANIFEST.sha256
+sha256sum -c submission.zip.sha256
+python3 -B checks/challenge.py
 python3 -B checks/diameter.py
-(cd lean && lake build)
+(cd lean && lake exe cache get && lake build)
+(cd lean && lake env lean scripts/Audit.lean)
+(cd lean && lake env lake comparator --config=palomar/DiameterThree/comparator.json)
 python3 -B checks/replay.py
 ~~~
 
-The finite tests enumerate pairs of edge-disjoint graphs at small orders and test the product constructions with an auxiliary centre or a subdivided core edge.
+The [finite checks](checks/diameter.py) enumerate edge-disjoint graph pairs at small orders. They test the allocation and remote-row inequalities, the product construction, subdivision and degree saturation. The [replay script](checks/replay.py) checks proof dependencies and compares fresh exports of the trusted build using Lean, Nanoda and verified Con-Ron. Extract [the Lean archive](submission.zip) to an empty directory to use a separate checkout. Build it there and pass its path to the replay script from this directory.
 
-For a clean replay extract [the archive](submission.zip) into an empty directory and run `lake build` there. From this package run `python3 -B checks/replay.py /path/to/extracted/project` to audit the axioms and check the comparator using Lean, Nanoda and verified Con-Ron.
+For the PDF, run pdfLaTeX in [docs](docs) until the cross-references settle. See [credits](CREDITS.md) for sources, tool use and imported proofs.

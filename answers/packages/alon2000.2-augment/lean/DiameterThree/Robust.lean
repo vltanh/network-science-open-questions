@@ -33,7 +33,7 @@ namespace DiameterThree
 open Finset Robust Compress
 open scoped Classical
 
-/-- An augmentation cost near the Moore bound, uniform in the starting order. -/
+/-- An augmentation cost near the Moore bound, uniform in the starting order. See `thm:robustMoore`. -/
 theorem robustMoore (ε : ℝ) (hε : 0 < ε) :
     ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ (V : Type) [Fintype V] (G H : SimpleGraph V),
       Bounded G D → Three (G ⊔ H) →

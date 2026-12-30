@@ -76,23 +76,4 @@ theorem uniformAsymptotic (ε : ℝ) (hε : 0 < ε) :
   exact (mul_le_mul_of_nonneg_left r (by linarith : 0 ≤ 1-ε)).trans
     ((hs d g).trans (by linarith))
 
-/-- Failure of every real quadratic bound at each sufficiently large actual degree and every order at least its cube. See `thm:impossible`. -/
-theorem quadraticImpossible (C : ℝ) :
-    ∃ D₀, ∀ D ≥ D₀, ∀ n ≥ D^3, ∃ b, ExactWitness n D b ∧
-      (b : ℝ) + C * (D:ℝ)^2 < n := by
-  obtain ⟨m,hm,h⟩ := ck_lower (1/2) (by norm_num)
-  obtain ⟨v,hv⟩ := exists_nat_gt (2*C)
-  refine ⟨max m v,fun D hd n hn => ?_⟩
-  have a : 7 ≤ D := by omega
-  have b : coreOrder D ≤ n :=
-    ((core_exists a).2.2.trans (moore_cube a)).trans hn
-  have c : D < n := by
-    have : 1 < D^2 := by nlinarith
-    exact lt_of_lt_of_le (by nlinarith) hn
-  refine ⟨_,saturate (attain a le_rfl b) c,?_⟩
-  have u : (7:ℝ) ≤ D := by exact_mod_cast a
-  have t : 2*C < D := hv.trans_le (by exact_mod_cast (by omega : v ≤ D))
-  push_cast [Nat.cast_sub b, Nat.cast_sub (show 1 ≤ D by omega)]
-  nlinarith [h D (by omega),mul_lt_mul_of_pos_right t (show 0 < (D:ℝ)^2 by positivity)]
-
 end DiameterThree

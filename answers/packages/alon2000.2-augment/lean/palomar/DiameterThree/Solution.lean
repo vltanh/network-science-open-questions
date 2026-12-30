@@ -1,7 +1,8 @@
 module
 
+public import DiameterThree.Defect
+public import DiameterThree.Prescribed
 public import DiameterThree.Transfer
-public import DiameterThree.CoreLimit
 
 public section
 open Finset
@@ -98,5 +99,46 @@ theorem quadraticImpossible (C : ℝ) :
     ∃ D₀, ∀ D ≥ D₀, ∀ n ≥ D^3, ∃ b, ExactWitness n D b ∧
       (b : ℝ) + C * (D:ℝ)^2 < n := by
   exact DiameterThree.quadraticImpossible C
+
+/-- Connected graphs of actual maximum degree D can save at least D³/27 additions. See `thm:cubicSaving`. -/
+theorem cubicSaving (D n : ℕ) (hD : 3 ≤ D) (hn : (D/3+1)^3 ≤ n) :
+    ∃ b, ExactWitness n D b ∧ 27*b + D^3 ≤ 27*n := by
+  exact DiameterThree.cubicSaving D n hD hn
+
+/-- An augmentation cost near the Moore bound, uniform in the starting order. See `thm:robustMoore`. -/
+theorem robustMoore (ε : ℝ) (hε : 0 < ε) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ (V : Type) [Fintype V] (G H : SimpleGraph V),
+      Bounded G D → Three (G ⊔ H) →
+      let n : ℝ := Fintype.card V
+      let t : ℝ := n - moore D
+      n * (t + (1 / Real.sqrt 8 - ε) * Real.sqrt D) ≤
+        2 * (#H.edgeFinset : ℝ) * ((1+ε)*(D:ℝ)^2 + (D+1:ℝ)*max t 0) := by
+  exact DiameterThree.robustMoore ε hε
+
+/-- The saving has a uniform deficit of order at least the square root of the degree. See `thm:savingDefect`. -/
+theorem savingDefect (ε : ℝ) (hε : 0 < ε) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ n : ℕ,
+      (savings Witness n D : ℝ) + (1 / Real.sqrt 8 - ε) * Real.sqrt D ≤ moore D := by
+  exact DiameterThree.savingDefect ε hε
+
+/-- At Moore order the number of added edges grows at least as D to the power 3/2. See `thm:mooreCost`. -/
+theorem mooreCost (ε : ℝ) (hε : 0 < ε) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ (V : Type) [Fintype V] (G H : SimpleGraph V),
+      Fintype.card V = moore D → Bounded G D → Three (G ⊔ H) →
+      (1 / (2 * Real.sqrt 8) - ε) * D * Real.sqrt D ≤ (#H.edgeFinset : ℝ) := by
+  exact DiameterThree.mooreCost ε hε
+
+/-- Every positive order below any fixed fraction of D³ admits a diameter-three graph. See `thm:prescribedOrder`. -/
+theorem prescribedOrder (ε : ℝ) (hε : 0 < ε) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ n : ℕ, 0 < n → (n:ℝ) ≤ (1-ε)*(D:ℝ)^3 →
+      ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V),
+        Fintype.card V = n ∧ Bounded G D ∧ Three G := by
+  exact DiameterThree.prescribedOrder ε hε
+
+/-- Exact range of counterexamples to a proposed additive saving bound below any fixed fraction of D³. See `thm:exactCriterion`. -/
+theorem exactCriterion (c : ℝ) (hc : c < 1) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ n : ℕ, ∀ B : ℝ, B ≤ c*(D:ℝ)^3 →
+      ((∃ b, ExactWitness n D b ∧ (b:ℝ) + B < n) ↔ D < n ∧ B < n) := by
+  exact DiameterThree.exactCriterion c hc
 
 end DiameterThreeChallenge

@@ -2,114 +2,274 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amssymb}
 \usepackage[expansion=false]{microtype}
-\usepackage[letterpaper,textwidth=6.13in,textheight=8.65in,headheight=14pt,headsep=18pt]{geometry}
-\usepackage[unicode,hidelinks]{hyperref}
-\hypersetup{pdftitle={A Moore bound for diameter-three augmentation},pdfauthor={The-Anh Vu-Le}}
-\setlength{\emergencystretch}{1em}
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}[lemma]{Theorem}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \par{\raggedright\url{#3}.\par}}
+
 \newcommand{\dd}{\operatorname{diam}}
 \newcommand{\vv}{\lvert V\rvert}
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\T}{^{\mathsf T}}
 \newcommand{\SC}{S_{\mathrm c}}
-\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
-\newcommand{\hexg}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
-\title{A Moore bound for diameter-three augmentation}
-\author{The-Anh Vu-Le}
+
+\hypersetup{
+  pdftitle={Cubic savings in diameter-three augmentation},
+  pdfauthor={Formal Network Science},
+  pdfsubject={How many edges are needed to give a bounded-degree graph diameter at most three?},
+  pdfkeywords={Diameter, edge augmentation, Moore bound, degree-diameter problem}
+}
+
+\title[Cubic savings in diameter-three augmentation]{Cubic savings in diameter-three augmentation}
+\author{Formal Network Science}
 \subjclass[2020]{Primary 05C12. Secondary 05C35, 05C50}
 \keywords{Diameter, edge augmentation, Moore bound, degree-diameter problem}
 \date{}
-\raggedbottom
+
 \begin{document}
+
 \begin{abstract}
-Alon, Gy\'arf\'as and Ruszink\'o suggested that reducing the diameter
-of an $n$-vertex graph of maximum degree $D$ to at most three
-requires at least $n-O(D^2)$ new edges. The answer is negative
-even for connected graphs and arbitrarily large orders at fixed degree.
-The maximum saving relative to $n$ edges is asymptotic to
-$\min(n,D^3)$ as $D\to\infty$, uniformly in the order.
-For $D\ge7$ the saving never exceeds the ordinary Moore bound
-$M=D^3-D^2+D+1$. If $n\ge M+D^2$, it is at most $M-D^2+O(D)$.
-The upper bounds follow by weighting leaves of the added graph
-and estimating a cubic polynomial of the original adjacency matrix.
-For the lower bound, subdividing an edge preserves the degree budget
-and allows a graph of diameter three to serve as the core at every
-larger order.
+Alon, Gy\'arf\'as and Ruszink\'o suggested that reducing the
+diameter of an $n$-vertex graph of maximum degree $D$ to
+at most three requires $n-O(D^2)$ new edges. We disprove this
+even for connected graphs of each sufficiently large degree
+and arbitrarily large order. Triples over a finite alphabet give
+a core that saves at least $D^3/27$ edges relative to $n$.
+Subdividing an edge extends the construction to every larger
+order. We determine the maximum saving up to a factor tending
+to one as $D\to\infty$, uniformly in $n$. It is asymptotic to $\min(n,D^3)$.
+For $D\ge7$ a weighted count of short paths bounds the saving
+by the ordinary Moore bound despite unrestricted degrees after
+augmentation. We characterize the orders admitting a saving
+above any prescribed bound below a fixed fraction of $D^3$.
+At the Moore order we prove that at least a constant times
+$D^{3/2}$ new edges are necessary, by restricting a determinant
+argument to vertices far from the added edges.
 \end{abstract}
 \maketitle
 
-\section{The question and its answer}
+\section{Introduction}
 
-For a finite simple undirected graph $G$ of order $n$, write $f_3(G)$ for
-the fewest edges one must add to obtain diameter at most three. The
-added edges are unrestricted. The maximum degree bound applies to $G$
-alone. Completing a star costs at most $n-1$ edges, so it is natural to
-measure the saving $n-f_3(G)$. Put
-\[
- S(n,D)=\max_{\substack{|V(G)|=n\\\Delta(G)\le D}}\{n-f_3(G)\}
-\]
-and write $\SC(n,D)$ for the same maximum over connected starting graphs.
+\subsection{The question}
+Imagine a network in which each station has at most $D$ direct
+connections. How many new connections does it take to put
+every pair of stations within three steps of one another?
+One can choose a hub and connect it to every other station.
+This uses fewer than $n$ new connections for $n$ stations.
+The question is how much a well-designed starting network
+can save.
 
-Alon, Gy\'arf\'as and Ruszink\'o \cite[Theorem 2.3]{agr} proved the upper
-bound $3(D+1)^3+2(D+1)^2+1$ on the saving for $D\ge2$.
-The paragraph following their proof suggests an improvement to quadratic
-order. Their example uses a diameter-two core on roughly $D^2$ vertices.
-In terms of the original degree the question is the following.
+More precisely, let $G$ be a finite simple undirected graph of
+order $n\ge1$. Write $f_3(G)$ for the minimum number of edges
+to add to give diameter at most three. The degree bound applies
+only to $G$. The new edges can all meet at one vertex.
+Call $n-f_3(G)$ the \emph{saving}. Alon, Gy\'arf\'as and
+Ruszink\'o~\cite[Theorem~2.3]{agr} proved that for maximum
+degree $D\ge2$ the saving is at most
+$3(D+1)^3+2(D+1)^2+1$. Just after the proof they suggested
+that the cubic error could be made quadratic. Their example
+uses a subgraph of diameter two on about $D^2$ vertices.
+In their notation the proposed improvement asks the following.
 
 \smallskip
 \noindent\emph{Is there an absolute constant $C$ such that
 $f_3(G)\ge n-CD^2$ for every graph of maximum degree $D\ge2$?}
-
 \smallskip
-\noindent\textbf{No.} Take triples over an alphabet of size $q$ and change
-one coordinate per step. They form a diameter-three core.
-Attach a star centred at a core vertex, using a coordinate plane
-to put the whole core within two steps of the centre. This saves at least
-$q^3-(q-1)^2$ edges with $D=3(q-1)$ at \emph{every} order $n\ge q^3$,
-even under the connectivity requirement (Theorem~\ref{thm:product}).
-Theorem~\ref{thm:impossible} gives the refutation at every sufficiently
-large actual degree.
 
-The upper bound concerns the ordinary Moore count
+\subsection{The answer}
+The answer is negative. The saving can have cubic order even
+if the initial graph has to be connected.
+
+\begin{mainanswer}\label{thm:cubicSaving}
+For every integer $D\ge3$ and every
+$n\ge(\lfloor D/3\rfloor+1)^3$ there is a connected graph
+of order $n$ and maximum degree exactly $D$ such that
+\[
+                       f_3(G)\le n-D^3/27 .
+\]
+\end{mainanswer}
+
+For any proposed $C$, take $D>27C$. The saving in the theorem
+exceeds $CD^2$, and we may let $n$ grow without bound with
+this $D$ fixed. This also rules out allowing the claimed
+inequality only for $n$ above an arbitrary threshold depending
+on $D$. The example works because a diameter-three core needs
+only a small set of new connections to a hub. The core can
+therefore be much larger than a ball of radius two.
+
+\subsection{Extensions on the scale of the saving}
+Let
+\[
+ S(n,D)=\max_{\substack{|V(G)|=n\\\Delta(G)\le D}}\{n-f_3(G)\}
+\]
+and let $\SC(n,D)$ denote the same maximum with $G$ connected.
+We use $\SC$ only when that family is nonempty. Write
 \[
  M=M(D)=1+D+D(D-1)+D(D-1)^2=D^3-D^2+D+1 .
 \]
-A breadth-first search bounds the order of a graph of diameter at most
-three and maximum degree $D$ by $M$. After augmentation, even one
-vertex may have degree $n-1$. Nevertheless, if $D\ge7$, then
-\begin{equation}\label{eq:bounds}
- S(n,D)\le\min(n,M),\qquad
- S(M+t,D)\le M-\frac{t}{t+4D}(D^2-16D)\quad(t>0).
+This is the Moore bound obtained by counting the vertices
+within three steps of a vertex of a graph of maximum degree
+$D$. The degrees in the final network can be arbitrarily
+large, yet this very same count limits the saving.
+
+\begin{extension}[Moore bound for augmentation]\label{thm:moore}
+For $D\ge7$ one has $S(n,D)\le\min(n,M(D))$ for every $n\ge1$.
+\end{extension}
+
+Write $N_3(D)$ for the largest order of a graph of maximum
+degree at most $D$ and diameter at most three. A graph attaining
+this order can be used as a core at a cost of at most $D(D-1)$
+units of saving, independently of the number of vertices added.
+
+\begin{extension}[Uniform asymptotic]\label{thm:uniform}
+For $n\ge N_3(D)$ and $D\ge7$,
+\begin{equation}\label{thm:extremal}
+ N_3(D)-D(D-1)\le\SC(n,D)\le S(n,D)\le\min(n,M(D)).
 \end{equation}
-Thus whenever $t/D\to\infty$ the loss below $M$ is at least
-$(1-o(1))D^2$. For $t\ge D^2$ the last bound is at most
-$M-D^2+20D$.
-
-Let $N_3(D)$ be the maximum order of a graph of diameter at most
-three and degree at most $D$. The connected construction gives
-$\SC(n,D)\ge N_3(D)-D(D-1)$ for $n\ge N_3(D)$ and $D\ge7$.
-Together with the asymptotic theorem of Cames van Batenburg and
-Korsky \cite{ck}, this yields
+For every $\varepsilon>0$, all sufficiently large $D$ and
+simultaneously all $n\ge1$,
 \[
- \SC(n,D)\sim S(n,D)\sim \min(n,D^3)
+ (1-\varepsilon)\min(n,D^3)\le\SC(n,D)\le S(n,D)\le\min(n,M(D)).
 \]
-uniformly for $n\ge1$ as $D\to\infty$. The finite estimates do not
-require that theorem.
+\end{extension}
 
-\subsection*{Related bounds}
-The difference $M(D)-N_3(D)$ is at least of order $\sqrt D$ by
-Garbe \cite{garbe} and Henriksson \cite{hen}. These results concern
-the unaugmented graph. At the other extreme, for a prescribed cycle
-as starting graph, Grigorescu \cite{grig} studied the constant term.
-Cheng, Zhan and Zhang \cite[Theorem 2]{czz} prove that a Hamiltonian
-graph of diameter three has minimum size $2n-9$ for $n\ge2905$.
-Equivalently, $n-9$ chords suffice and are necessary for diameter
-exactly three in this range. The question here allows the starting
-graph itself to vary.
+The leading constant is thus one, even in the connected case.
+For orders below the cubic scale one can ask exactly when
+the whole saving $n$ is attainable. Having a large core does
+not immediately give all smaller orders, since deleting even
+one vertex can destroy short paths.
 
-\section{A connected construction}
+\begin{extension}[Prescribed order]\label{thm:prescribedOrder}
+For every $\varepsilon>0$, all sufficiently large $D$ and
+every positive integer $n\le(1-\varepsilon)D^3$, there exists
+a graph of order $n$, maximum degree at most $D$ and diameter
+at most three.
+\end{extension}
 
+The next statement specifies when one can beat a proposed
+upper bound $B$ on the saving. It allows $B$ to depend on $n$
+and $D$. The conditions on the right are forced by the
+maximum degree and the nonnegativity of the cost.
+
+\begin{extension}[Exact criterion]\label{thm:exactCriterion}
+Fix $c<1$. For all sufficiently large $D$, every $n\ge1$ and
+every real $B\le cD^3$, there exists a connected graph $G$ of
+order $n$ with $\Delta(G)=D$ and $f_3(G)<n-B$ if and only if
+$D<n$ and $B<n$.
+\end{extension}
+
+\subsection{Extensions at the Moore bound}
+How much must one pay for vertices beyond $M$? Theorem~\ref{thm:moore} requires at least one edge per extra vertex. The next theorem shows that
+these vertices also impose a cost on the rest of the graph.
+
+\begin{extension}[Excess order]\label{thm:excess}
+If $D\ge7$ and $t\ge0$ is an integer, then
+\[
+ S(M+t,D)\le M-\frac{t}{t+4D}(D^2-16D).
+\]
+\end{extension}
+
+In particular the loss below $M$ is at least $(1-o(1))D^2$
+as $D\to\infty$ and $t/D\to\infty$. At $t=0$ the estimate says nothing about
+the cost. Here the obstruction is spectral. Write $u_+=\max(u,0)$.
+
+\begin{extension}[Cost near the Moore bound]\label{thm:robustMoore}
+For every $\varepsilon>0$ and all sufficiently large $D$,
+if $G$ has $n$ vertices, $\Delta(G)\le D$ and $t=n-M$, then
+\[
+ n\left(t+(1/\sqrt8-\varepsilon)\sqrt D\right)
+   \le 2 f_3(G)\left((1+\varepsilon)D^2+(D+1)t_+\right).
+\]
+\end{extension}
+
+\begin{extension}[Deficit and cost]\label{thm:savingDefect}
+As $D\to\infty$,
+\[
+ \sup_{n\ge1}S(n,D)\le M-(1/\sqrt8-o(1))\sqrt D.
+\]
+In particular, the following stronger cost estimate holds at
+order $M$ for every starting graph of maximum degree at most $D$
+\begin{equation}\label{thm:mooreCost}
+ f_3(G)\ge\left(\frac{1}{2\sqrt8}-o(1)\right)D^{3/2}.
+\end{equation}
+\end{extension}
+
+\subsection{Prior work}
+Alon, Gy\'arf\'as and Ruszink\'o~\cite{agr} count paths
+between vertices chosen according to degrees in the graph of
+added edges. Their estimate already gives a cubic upper bound.
+For a prescribed starting graph, the saving can be much smaller.
+Grigorescu~\cite{grig} studied cycles. Cheng, Zhan and
+Zhang~\cite[Theorem~2 and Section~4]{czz} give $2n-9$ as the
+minimum size of a Hamiltonian graph of diameter at most three
+for $n\ge2905$. Their minimum is the same for diameter exactly
+three. Hence a cycle of this order requires $n-9$ chords.
+Here we may choose both the original graph and the additions.
+
+In the ordinary degree-diameter problem one adds no edges.
+Delorme~\cite{delorme} gave constructions asymptotically attaining
+the Moore bound along sequences of degrees. Bachrat\'y,
+\v Siagiov\'a and \v Sir\'a\v n~\cite{bss} obtained such
+a sequence with Cayley graphs at diameter three.
+We use the theorem of Cames van Batenburg and Korsky
+\cite[Theorem~1.1]{ck} that for every fixed diameter $k$ the
+maximum order is asymptotic to $D^k$ as $D$ ranges over
+\emph{all} integers. The main theorem is elementary and
+independent of this result.
+
+At diameter three, Garbe~\cite[Theorem~1.3]{garbe} proves
+$M(D)-N_3(D)>(\sqrt D-2)/\sqrt8$ for $D\ge3$.
+The determinant argument in~\cite[Theorem~1]{hen} gives
+the same leading constant on the square-root scale. A stronger bound of order $D^{6/7}$ for the ordinary
+problem appears in~\cite{seq}. These estimates apply when
+the initial graph already has small diameter. A graph after
+augmentation need not meet the degree hypothesis, and the
+initial graph can be disconnected. Theorem~\ref{thm:robustMoore}
+extends the determinant obstruction to this setting. It gives
+a cost even when the initial graph has as many vertices as the
+Moore count allows.
+
+\subsection{Proof strategy}
+For the main theorem we use triples of symbols. Each move
+changes one coordinate. A coordinate plane meets the
+neighbourhood of every vertex, so connecting the plane to
+one hub makes the hub close to the whole core. Subdividing an
+edge first allows any number of additional stations while
+preserving connectivity and the original maximum degree.
+
+For the upper bound we give isolated vertices and leaves of
+the added graph a total weight at least the saving. A cubic
+polynomial counts short paths in the starting graph. Its
+quadratic form pays for walks that use new edges. Near $M$
+we need more information. Away from the new edges, almost
+every destination must still be reached by old paths. We
+project the eigenspaces of the starting graph onto subspaces
+supported away from the exceptional vertices and apply the
+odd determinant of a shifted adjacency matrix. This yields
+a quantitative obstruction to repairing the diameter with
+too few edges.
+
+\section{Proof of the main theorem}
+\subsection{Extending a core by subdivision}
 A witness of budget $b$ at $(n,D)$ consists of edge-disjoint graphs
 $G,H$ on a common set of $n$ vertices, with $\Delta(G)\le D$,
 $e(H)\le b$ and $\dd(G\cup H)\le3$. It is connected if $G$ is connected.
@@ -140,6 +300,7 @@ Each neighbour of $o$ contributes at most $D-1$ such vertices, and each
 vertex at distance three has a neighbour at distance two.
 \end{proof}
 
+\subsection{A core of triples}
 \begin{theorem}\label{thm:product}
 For $q\ge2$ and $k\ge0$ there is a connected witness of budget
 $k+(q-1)^2$ at $(q^3+k,3(q-1))$ with actual maximum degree $3(q-1)$.
@@ -154,14 +315,40 @@ Lemma~\ref{lem:spokes}. The degrees of the original vertices are
 unchanged by subdivision.
 \end{proof}
 
-\section{A weighted count of short paths}
+\subsection{Realizing the exact degree}
 
+\begin{proof}[Proof of the main theorem]
+Put $m=\lfloor D/3\rfloor$ and $q=m+1$. Then $m\ge1$ and
+$3m\le D\le3m+2<q^3$. Apply Theorem~\ref{thm:product} with
+$k=n-q^3$. If the maximum degree is smaller than $D$, choose a
+vertex and add missing edges incident to it until its degree
+is $D$. There are enough vertices, and each other degree
+increases by at most one. Make these edges part of the starting
+graph, omitting them from the additions if necessary. The
+diameter bound survives, as does connectivity. The saving is
+at least
+\[
+ (m+1)^3-m^2=\frac{(3m+2)^3+45m+19}{27}\ge D^3/27 .\qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{thm:impossible}
+For every real $C$, every sufficiently large integer $D$ and
+every $n\ge D^3$, there exists a connected graph $G$ of order
+$n$ with $\Delta(G)=D$ and $f_3(G)<n-CD^2$.
+\end{corollary}
+\begin{proof}
+Take $D>\max(27C,2)$. Then $(\lfloor D/3\rfloor+1)^3\le D^3$
+and $D^3/27>CD^2$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:moore}}\label{sec:weight}
 Let $G,H$ be graphs on the same $n$ vertices with $\Delta(G)\le D$ and
 $\dd(G\cup H)\le3$. Overlap of their edge sets is harmless in this
 section. Write $m=e(H)$ and $R$ for the adjacency matrix of $H$. The
 vector $\one$ consists of ones. All vector inequalities are coordinatewise.
 
-\subsection*{Allocation of the added edges}
+\subsection{Allocation of the added edges}
 Give each isolate of $H$ weight one. If $j$ is a leaf with neighbour $i$,
 give it weight $1/\max(2,p_i)$, where $p_i$ counts the leaf neighbours
 of $i$. All remaining vertices have weight zero. Write $x$ for these
@@ -198,7 +385,7 @@ so $e\ge0$. Moreover, for $0\le c\le b\one$,
 For each unit on $ij$ bound $c_ic_j$ by $b$ times the value at its
 recipient. The second inequality uses $c_i\le b$ on the surplus.
 
-\subsection*{The original edges}
+\subsection{The original edges}
 Pad the adjacency matrix of $G$ with diagonal entries $D-d_G(i)$.
 The resulting symmetric matrix $A$ has row sum $D$. Define
 \[
@@ -235,7 +422,7 @@ $A_{ij}(z_i-z_j)^2/2$ over all ordered pairs. The factorization
 gives $x\T(M I-P)x\ge\alpha x\T(D I-A)x$. Subtracting $MQ$ from
 $U$ and $DQ$ from $B$ gives the two quadratic forms in this inequality.
 
-\subsection*{Paths using an added edge}
+\subsection{Paths using an added edge}
 Write $c=Ax+\theta$. Then $0\le c\le(D+1)\one$. In addition to
 $P$, use the matrix
 \[
@@ -288,11 +475,9 @@ Combining these estimates bounds the contribution to $F$ below by
 For the last step replace $s$ by $q$ and minimize the quadratic in $q$.
 Sum over coordinates, using $\one\T q=Dr$, to obtain \eqref{eq:mixed}.
 
-\begin{theorem}\label{thm:moore}
-For $D\ge7$, if $\Delta(G)\le D$ and $\dd(G\cup H)\le3$, then
-$n-e(H)\le M(D)$.
-\end{theorem}
-\begin{proof}
+\subsection{Absorbing the mixed walks}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:moore}]
 For $D\ge7$, $4D\le(3D^2-6D+7)/4$ and $2K\le M-4D^2$.
 Thus \eqref{eq:energy} with $\alpha=4D$ and $r\le2Q$ absorb the
 first two terms of \eqref{eq:mixed} in \eqref{eq:master}. Hence
@@ -302,16 +487,86 @@ first two terms of \eqref{eq:mixed} in \eqref{eq:master}. Hence
 If $n-m=p-e>M$, then $p>M>2(D+1)^2$ and $p-M>e\ge0$, a contradiction.
 \end{proof}
 
-\section{The cost of exceeding the Moore bound}
+\section{Proof of Theorem~\ref{thm:uniform}}
+\subsection{From the largest core}
+For $D\ge7$ and $n\ge N_3(D)$, inequality~\eqref{thm:extremal}
+follows by applying Theorem~\ref{thm:connected} to a core of
+order $N_3(D)$ and Theorem~\ref{thm:moore} to the upper bound.
 
-\begin{theorem}\label{thm:excess}
-Under the hypotheses of Theorem~\ref{thm:moore}, put
-$t=\max(0,n-M)$ and $\lambda=M+m-n$. Then
+\subsection{Choosing the degree of the core}
+The upper bound is Theorem~\ref{thm:moore}. For $n\le D+1$ take a
+complete graph. Otherwise put $d=\min(D,\lfloor n^{1/3}\rfloor)$.
+Then $d\to\infty$ uniformly in the remaining range, and
+$N_3(d)\le M(d)\le d^3\le n$. By Theorem~\ref{thm:connected},
 \[
- (t+4D)\lambda\ge t(D^2-16D).
+ \SC(n,D)\ge N_3(d)-d(d-1).
 \]
-\end{theorem}
-\begin{proof}
+By \cite[Theorem 1.1]{ck}, $N_3(d)/d^3\to1$. The result follows
+since $\min(n,D^3)\le(d+1)^3$.
+\section{Proof of Theorem~\ref{thm:prescribedOrder}}
+
+\subsection{Making room for a specified number of vertices}
+
+Take a graph of diameter at most three with maximum degree at
+most $d\le D$. Choose a subset $X$ of the vertices. Make a second
+copy of each member, join each pair of copies of the same vertex
+and put all possible edges between the sets of copies of adjacent
+vertices. Each path lifts to a path with arbitrary endpoint copies,
+so the diameter is at most three. The degree of each copy of $v$
+is exactly
+\[
+                 d_G(v)+|X\cap N_G[v]| ,
+\]
+where the brackets denote a closed neighbourhood. We must
+therefore spread $X$ so that no such neighbourhood contains
+more than $D-d$ members of $X$.
+
+\subsection{A choice by colouring}
+
+Suppose $0<\varepsilon<1$, since otherwise the range is empty.
+For $n\le D+1$ a complete graph suffices. For $D+1<n\le
+(1-\varepsilon)D^3$, take $d=\lfloor n^{1/3}\rfloor$. This
+tends to infinity uniformly in the indicated range. We have
+$D-d\ge\varepsilon d/3$ since
+$(1-\varepsilon)^{1/3}\le1-\varepsilon/3$. Let $N=N_3(d)$
+and $k=n-N$. As in Theorem~\ref{thm:uniform},
+$N\le d^3\le n$ and $N/d^3\to1$. Thus $k=o(N)$.
+
+Choose an integer $J>6/\varepsilon$ and put $L=2^J$.
+Colour the vertices of a graph attaining $N$ independently
+and uniformly with $L$ colours. In a specified closed
+neighbourhood, the probability that a specified colour occurs
+at least $s=D-d+1$ times is at most $2^{d+1}L^{-s}$, by a
+union bound over subsets of size $s$. Hence the probability
+that any such violation occurs is at most
+\[
+                NL\,2^{d+1-Js}\le NL\,2^{1-d}=o(1).
+\]
+Fix a colouring with no violation. A largest colour class
+contains at least $N/L\ge k$ vertices for sufficiently large $D$.
+Choose any $k$ of these as $X$ and apply the duplication
+construction. This proves Theorem~\ref{thm:prescribedOrder}.
+
+\section{Proof of Theorem~\ref{thm:exactCriterion}}
+
+Necessity follows from $\Delta(G)\le n-1$ and $f_3(G)\ge0$.
+For sufficiency set $\beta=(1+\max(c,0))/2$, so
+$0<\beta<1$ and $\beta^2>c$. Suppose $D<n$ and $B<n$.
+If $n\le\beta D^3$, use Theorem~\ref{thm:prescribedOrder}
+with $\varepsilon=1-\beta$. A graph of diameter at most
+three is connected, and its saving is $n$. If $n>\beta D^3$,
+the construction in the proof of Theorem~\ref{thm:uniform}
+with the same $\varepsilon$ gives
+a connected graph saving at least
+$\beta\min(n,D^3)\ge\beta^2D^3>B$. In either case we can
+raise the maximum degree to $D$ as in the main theorem.
+This can only decrease the cost.
+
+\section{Proof of Theorem~\ref{thm:excess}}
+\subsection{The cost of missing paths}
+Let $G,H$ be as in Section~\ref{sec:weight}, write $m=e(H)$
+and take $t=n-M\ge0$. Set $\lambda=M+m-n$. It suffices to
+show $(t+4D)\lambda\ge t(D^2-16D)$.
 By Theorem~\ref{thm:moore}, $\lambda\ge0$. Assume $D>16$ and $t>0$.
 For an isolate $i$ of $H$ put $z_i=(1-(Ay)_i)_+$ and set $z_i=0$
 elsewhere. Write $Z=\sum_i z_i$. We claim that
@@ -333,6 +588,8 @@ of each $j$ by $D$. This gives
 \]
 Use $r\le m$ for \eqref{eq:res}.
 
+\subsection{A second estimate on the original edges}
+
 By construction $x\le Ay+z+w$. Multiply by $x\T A^2$ and use
 $x\T A^2\le D^2\one\T$ to get
 \[
@@ -345,7 +602,7 @@ As $x\T A^2y=D^2p-x\T A^2x$, it follows that
 Mix this bound with \eqref{eq:energy} at $\alpha=D^2/2$,
 giving the latter weight $12/D$. The coefficients on $B$ and $Q$
 in the resulting lower bound are $4D+24$ and
-$6D^2-13D+12+12/D$, respectively. The latter is at least
+$6D^2-13D+24+12/D$, respectively. The latter is at least
 $2(K+D^2-12D)$. As $r\le2Q$, \eqref{eq:master} and
 \eqref{eq:mixed} give
 \begin{equation}\label{eq:strong}
@@ -359,78 +616,195 @@ $\lambda\ge D^2-12D-D^2Z/p$. Since $3D^2(D+1)\le4(M-D^2)$,
  t\lambda\ge t(D^2-12D)-4Dm .
 \]
 Substitute $m=t+\lambda$ to finish.
-\end{proof}
+\section{Proof of Theorem~\ref{thm:robustMoore}}
 
-\section{The extremal saving}
+\subsection{Rows away from the new edges}
 
-\begin{theorem}\label{thm:extremal}
-If $D\ge7$ and $n\ge N_3(D)$, then
+Write $t=n-M$, which can have either sign. Let $H$ be a set
+of $m=f_3(G)$ new edges giving diameter at most three. Use the
+padded adjacency matrix $A$ and the matrix $R$ of $H$ as in
+Section~\ref{sec:weight}. Put
 \[
- N_3(D)-D(D-1)\le\SC(n,D)\le S(n,D)\le\min(n,M(D)).
+ F(X)=X^3+X^2-2(D-1)X+1-D,\qquad P=F(A),\qquad
+ s_i=\sum_j(P_{ij}-1)_+ .
 \]
-\end{theorem}
-\begin{proof}
-Apply Theorem~\ref{thm:connected} to an extremal core of order $N_3(D)$
-and Theorem~\ref{thm:moore} to the upper bound.
-\end{proof}
+If $P$ covered every pair, the sum of each row of $P$ would
+force $s_i=M-n$. Here we need a substitute that holds even
+when some vertices have high degree in $H$.
 
-\begin{theorem}\label{thm:uniform}
-For every $\varepsilon>0$ and all sufficiently large $D$,
-simultaneously for all integers $n\ge1$,
+Let $U$ consist of vertices neither incident in $H$ nor adjacent
+in $G$ to an endpoint of $H$. Then $|U^c|\le2m(D+1)$.
+A path of length at most three from $i\in U$ using an edge
+of $H$ must use it as the last edge, after two edges of $G$.
+Hence $P_{ij}\ge1$ on $U\times U$, and for $i\in U$
 \[
- (1-\varepsilon)\min(n,D^3)\le\SC(n,D)\le S(n,D)\le\min(n,M(D)).
+ s_i+t=\sum_j(1-P_{ij})_+\le\sum_j(A^2R)_{ij}.
 \]
-\end{theorem}
-\begin{proof}
-The upper bound is Theorem~\ref{thm:moore}. For $n\le D+1$ take a
-complete graph. Otherwise put $d=\min(D,\lfloor n^{1/3}\rfloor)$.
-Then $d\to\infty$ uniformly in the remaining range, and
-$N_3(d)\le M(d)\le d^3\le n$. By Theorem~\ref{thm:connected},
+Summing, using the column sum of $A^2$ and bringing the
+missing copies of $t$ to the left, gives
+\begin{equation}\label{eq:rowbudget}
+ \sum_{i\in U}s_i+nt\le 2m\left(D^2+(D+1)t_+\right).
+\end{equation}
+
+Fix $\varepsilon>0$. Suppose the claimed inequality fails
+along a sequence with $D\to\infty$. Fix $c$ with
+$\max(0,1/\sqrt8-\varepsilon)<c<1/\sqrt8$. By
+\eqref{eq:rowbudget},
 \[
- \SC(n,D)\ge N_3(d)-d(d-1).
+ \sum_{i\in U}s_i+2m\varepsilon D^2\le c n\sqrt D .
 \]
-By \cite[Theorem 1.1]{ck}, $N_3(d)/d^3\to1$. The result follows
-since $\min(n,D^3)\le(d+1)^3$.
-\end{proof}
+Discard from $U$ the vertices with $s_i>D$, leaving $T$.
+We have $n>M-\sqrt D$ by the assumed failure, and
+\begin{equation}\label{eq:good}
+ |T^c|=O_\varepsilon(n/\sqrt D),\qquad
+ \sum_{i\in T}s_i\le cn\sqrt D,\qquad
+ P_{ij}\ge1\quad(i,j\in T).
+\end{equation}
+The bound on $|T^c|$ uses both terms on the left of the
+preceding inequality. In what follows the implicit constants
+may depend on $\varepsilon$.
 
-\begin{theorem}\label{thm:impossible}
-For every real $C$, every sufficiently large integer $D$ and
-every $n\ge D^3$, there exists a connected graph $G$ of order $n$
-with $\Delta(G)=D$ and $f_3(G)<n-CD^2$.
-\end{theorem}
-\begin{proof}
-By Theorem~\ref{thm:moore}, $N_3(D)\le D^3$ for $D\ge7$. Use
-Theorem~\ref{thm:connected} with an extremal core. By \cite{ck},
-$N_3(D)-D(D-1)>CD^2$ for large $D$. If the resulting starting graph
-has maximum degree less than $D$, choose any vertex and add missing
-incident edges to bring its degree to $D$. Other degrees grow by
-at most one. Omit from the augmentation any edge already present.
-\end{proof}
+\subsection{Local spectral mass}
 
-\subsection*{Further questions}
-For $n\ge N_3(D)$, can one always bound $S(n,D)$ by $N_3(D)$
-at large $D$? The Moore estimate leaves room for an augmentation
-to save more than the best core order. Another question is whether
-for $n/D^3\to\infty$ the saving differs from $N_3(D)$ by
-$(1+o(1))D^2$. Comparing the two sides of Theorem~\ref{thm:extremal}
-alone cannot settle this, since $M(D)-N_3(D)$ is not known here
-to be $o(D^2)$.
+Choose an orthonormal eigenbasis $u_j$ of $A$ with eigenvalues
+$x_j$. We have $|x_j|\le D$. For $i\in T$ set $a_i=(A^2)_{ii}$.
+The diagonal estimate for $A^3$ in Section~\ref{sec:weight}
+and the definition of $s_i$ give
+\[
+                    D\le a_i\le D+s_i\le2D.
+\]
+In particular, each $A_{ij}$ in such a row is at most $2\sqrt D$.
+Consequently
+\[
+ (AP)_{ii}\le D+2\sqrt D\,s_i .
+\]
+Expanding $AP$ gives
+$(A^4)_{ii}\le 2Da_i+D+4D^{3/2}$, since $A^3$ is entrywise
+nonnegative and $A_{ii}\le2\sqrt D$. It follows that
+\begin{align*}
+ (2D-1)^2\sum_{|x_j|\le1}u_j(i)^2
+ &\le \sum_j (2D-x_j^2)^2u_j(i)^2\\
+ &=4D^2-4Da_i+(A^4)_{ii}\le2D^2+D+4D^{3/2}.
+\end{align*}
+Thus the eigenspaces near the origin occupy at most
+$1/2+O(D^{-1/2})$ of each retained coordinate. A bound only
+on their total dimension would allow the surplus to be
+concentrated on atypical coordinates.
 
-\subsection*{Formal proofs}
-The Lean project \texttt{DiameterThree} gives proofs of the numbered
-results, including the uniform quantifier in Theorem~\ref{thm:uniform}.
-The proof uses the Lean Pool port \cite{lp} of the formalization of
-\cite{ck} for the asymptotic order of the core. The main finite upper
-bounds are \texttt{mooreBound} and \texttt{excessBound}. The exact
-degree in Theorem~\ref{thm:impossible} is part of \texttt{ExactWitness}.
+\subsection{Restricting the spectral estimates to good rows}
 
-\appendix
-\section{Bounds without a degree restriction}
+We construct weights $0\le w_j\le1$ satisfying
+\begin{align}
+ \sum_j(1-w_j)&=O(n/\sqrt D), &
+ \sum_jw_j x_j^2&\le n(D+\sqrt D),\label{eq:moment}\\
+ \sum_jw_j|F(x_j)|&\le cn\sqrt D, &
+ \sum_{|x_j|\le1}w_j|F(x_j)|&\le(1/2+O(D^{-1/2}))cn\sqrt D .
+ \label{eq:local}
+\end{align}
+Split the basis according to $|x_j|\le1$ or $|x_j|>1$,
+and within each class according to the sign of $F(x_j)$,
+assigning zero to the nonnegative class. For each resulting
+index set $I$, let $E_I$ be the span of the corresponding
+eigenvectors. Within $E_I$ impose on $v$ the linear constraints
+\[
+       v\perp\one,\qquad v_i=(Av)_i=0\quad(i\notin T).
+\]
+Let $Q_I$ be the orthogonal projection onto the resulting
+subspace. For $j\in I$ put $w_j=\langle Q_I u_j,u_j\rangle$.
+The loss of dimension in each class is at most $2|T^c|+1$,
+which proves the first estimate.
 
-An integral version of the allocation argument gives a bound for all
-$D$, including the small degrees. The proof and the auxiliary-star
-construction are from the project manuscript \cite{project}.
+For an orthonormal basis $v$ of the range of $Q_I$, the
+contribution to the second moment is $\sum_v\|Av\|^2$.
+All these vectors $Av$ vanish outside $T$. Summing over the
+classes and using Bessel's inequality on each retained row of
+$A$ gives an upper bound $\sum_{i\in T}a_i\le n(D+\sqrt D)$.
+For the polynomial term the common sign gives
+\[
+ \sum_{j\in I}w_j|F(x_j)|
+ =|\operatorname{tr}(PQ_I)|
+ =\left|\sum_{i,k\in T}(P_{ik}-1)(Q_I)_{ki}\right|
+ \le\sum_{i\in T}s_i(Q_I)_{ii}.
+\]
+Here $Q_I\one=0$ removes the matrix of ones, and
+$2|(Q_I)_{ki}|\le(Q_I)_{kk}+(Q_I)_{ii}$ by positivity.
+Sum over all classes for the first bound in \eqref{eq:local}.
+For the second, sum over the classes with $|x_j|\le1$ and
+use the local spectral mass estimate.
 
+\subsection{The determinant obstruction}
+
+As in the ordinary diameter problem~\cite{garbe,hen}, the
+integer $\det(I+2A)$ is odd, so
+\begin{equation}\label{eq:logdet}
+                   0\le\sum_j\log|1+2x_j|.
+\end{equation}
+The logarithm here includes every eigenvalue, even those with
+small weight. Put $r=\sqrt D$, $a=\sqrt8$ and $L=\log(ar)$.
+For $|x|\le D$ and $1+2x\ne0$, we claim
+\begin{align}
+ D\log |1+2x|
+ &\le -D(L+1)+(L+1/2)x^2+(4L+1)|F(x)|\notag\\
+ &\qquad{}+O(rL)+ar\,\one_{\{|x|\le1\}}|F(x)|.\label{eq:tangent}
+\end{align}
+For $|x|\le1$, $D|1+2x|\le|F(x)|+5$. Use
+$\log y\le y-1$ with $y=ar|1+2x|$. For $|x|>1$ the
+same inequality with $y=|1+2x|/(ar)$ gives
+\[
+ D\log|1+2x|\le D(L-1/2)+x^2/4+O(r),
+\]
+by completing the square. Also
+$2D-x^2\le4|F(x)|+O(r)$ in this range. Indeed, write
+$F(x)=x(x^2-2D)+x^2-D+2x+1$. If $1<|x|\le r$, then
+$|F(x)|\ge D-2r-1$. If $D<x^2<2D$, then
+$r(2D-x^2)\le |F(x)|+2D$ for large $D$. For $x^2\ge2D$
+the assertion is immediate. Multiplying the bound on $2D-x^2$
+by $L+1/4$ proves \eqref{eq:tangent}.
+
+Multiply \eqref{eq:tangent} by $w_j$ at $x=x_j$ and sum.
+For the remaining weights $1-w_j$ use
+$\log|1+2x_j|\le 2L$. By \eqref{eq:moment} and
+\eqref{eq:local}, division by $nD$ gives
+\[
+ 0\le\frac1n\sum_j\log |1+2x_j|
+ \le -L-1+L+1/2+ac/2+O(L/r).
+\]
+This contradicts $ac<1$ as $D\to\infty$ and proves
+Theorem~\ref{thm:robustMoore}.
+
+\section{Proof of Theorem~\ref{thm:savingDefect}}
+
+\subsection{All orders}
+Fix $0<\varepsilon<1/\sqrt8$ and let $c=1/\sqrt8-\varepsilon$.
+We need $m-t\ge c\sqrt D$. For $t\le-c\sqrt D$ this follows
+from $m\ge0$. For $-c\sqrt D<t\le\sqrt D$,
+\[
+              2\big((1+\varepsilon)D^2+(D+1)t_+\big)\le n
+\]
+for large $D$, since $n=M+t$. Theorem~\ref{thm:robustMoore}
+then gives $m\ge t+c\sqrt D$. For $t>\sqrt D$ use
+Theorem~\ref{thm:excess}, which gives
+\[
+ m-t\ge\frac{\sqrt D}{\sqrt D+4D}(D^2-16D)>c\sqrt D
+\]
+for all large $D$.
+
+\subsection{At order \texorpdfstring{$M$}{M}}
+Set $t=0$ in Theorem~\ref{thm:robustMoore}. This gives
+$m\ge Mc\sqrt D/(2(1+\varepsilon)D^2)$. Since $M/D^3\to1$
+and $\varepsilon$ can be arbitrarily small, this is
+\eqref{thm:mooreCost}.
+
+\section{A counting bound for every degree}
+
+There is a direct way to get a cubic bound with leading
+coefficient one for all $D$, including the small degrees
+outside Theorem~\ref{thm:moore}. In this section $M$ denotes
+a local bound on weights, independent of the Moore count.
+We also give a construction using an extra vertex as the hub
+when connectivity is not required.
+
+\subsection{Selecting leaves}
 Let $P$ consist of the isolated vertices of $H$ and all vertices with a neighbour of degree one in $H$. Put $t=|P|$. All neighbourhoods are open unless otherwise specified.
 
 \begin{lemma}\label{lem:select}
@@ -494,7 +868,7 @@ Set $M=D+1$ and $B=1+(D+3)M^2$. Use Lemma~\ref{lem:select} in Lemma~\ref{lem:cov
 If $n>m+B$ then $t>B\ge2M^2$, yet $t(t-B)<2M^2(t-B)$, a contradiction.
 \end{proof}
 
-\subsection*{An auxiliary star}
+\subsection{An auxiliary star}
 
 \begin{lemma}\label{lem:set}
 A graph of maximum degree at most $D$ and diameter at most three has a dominating set of size at most $(D+1)^2$.
@@ -525,7 +899,7 @@ In Theorem~\ref{thm:cube} set $q=9C+D_0+2$, $D=3q$ and $k=N_0$. Then $n-b=q^3-q^
 \end{proof}
 
 \begin{theorem}\label{thm:transfer}
-If a graph of order $N$, maximum degree at most $d\le D$ and diameter at most three exists, then for every $n>N$ there is a witness at $(n,D)$ with
+If a graph of order $N$, maximum degree at most $d\le D$ and diameter at most three exists, then for every $n>N$ there is a witness of budget $b$ at $(n,D)$ with
 \[
                 b+N+1\le n+(d+1)^2 .
 \]
@@ -534,12 +908,67 @@ If a graph of order $N$, maximum degree at most $d\le D$ and diameter at most th
 Take $A$ from Lemma~\ref{lem:set} and use Lemma~\ref{lem:lift} with $k=n-N-1$.
 \end{proof}
 
+\section{Discussion}
+
+\subsection{What sets the maximum saving?}
+Does $S(n,D)\le N_3(D)$ hold for every $n$ when $D$ is large?
+It holds trivially up to order $N_3(D)$. Beyond that order it
+would say that no placement of new edges beats the number
+of vertices that a network of diameter three can accommodate
+on its own. The proof of Theorem~\ref{thm:robustMoore} leaves
+a gap between the known obstructions with and without
+augmentation. A possible next step is to count repeated paths
+as in~\cite{seq}, but only where their intermediate vertices
+avoid the endpoints of added edges. The difficulty is that
+the row sums of the restricted matrix of repeats need not be
+constant.
+
+\subsection{The cost of attaching a large network}
+When $n/D^3\to\infty$, is the loss relative to $N_3(D)$
+asymptotic to $D^2$? Theorems~\ref{thm:uniform} and
+\ref{thm:excess} would give this if $M(D)-N_3(D)=o(D^2)$.
+Without that estimate, it would be useful to compare the
+starting graph directly with an extremal core. One approach
+would be to recover a large induced subgraph of small diameter
+from the distribution of the added edges. At the other end of
+the range, how close to $N_3(D)$ can one guarantee the
+prescribed-order property of Theorem~\ref{thm:prescribedOrder}?
+
+\subsection{AI use}
+Generative AI was used extensively for literature searches,
+mathematical development, proof checking, writing, Lean
+formalization and computational tests. This includes the
+constructions, the weighted path estimates and the spectral
+argument. No human verification is claimed.
+
+\subsection{Lean formalization}
+The Lean~4 library \texttt{DiameterThree}~\cite{leanDiameterThree}
+defines a witness by a starting graph, a disjoint set of new
+edges and an upper bound on their number. A path of length
+at most three is represented by three steps, any of which may
+stay in place. The main theorem and its quadratic consequence
+use the elementary construction. The proof of
+Theorem~\ref{thm:uniform} and the prescribed-order results use
+the Lean Pool port~\cite{lp} of the theorem of Cames van
+Batenburg and Korsky~\cite{ck}. The spectral proof uses the
+padded integral matrix of the starting graph and explicit
+projections. The asymptotic upper and lower estimates are
+formalized with quantifiers over $\varepsilon$ and $D$.
+The identification of a budget witness with a bound on the
+minimum cost, the historical interpretation and the questions
+above are in the text.
 
 \begin{thebibliography}{99}
 \bibitem{agr}
 N. Alon, A. Gy\'arf\'as and M. Ruszink\'o,
 \href{https://web.math.princeton.edu/~nalon/PDFS/agr6.pdf}{\emph{Decreasing the diameter of bounded degree graphs}},
 J. Graph Theory \textbf{35} (2000), 161--172.
+
+\bibitem{bss}
+M. Bachrat\'y, J. \v Siagiov\'a and J. \v Sir\'a\v n,
+\emph{Asymptotically approaching the Moore bound for diameter
+three by Cayley graphs}, J. Combin. Theory Ser. B \textbf{134}
+(2019), 203--217. \doi{10.1016/j.jctb.2018.06.003}.
 
 \bibitem{ck}
 W. Cames van Batenburg and S. Korsky,
@@ -549,7 +978,17 @@ W. Cames van Batenburg and S. Korsky,
 \bibitem{czz}
 K. Cheng, X. Zhan and L. Zhang,
 \emph{The minimum size of a Hamiltonian graph of prescribed diameter and order},
-\hexg{2612.09234v3} (2026).
+\hexref{2612.09234v3} (2026).
+
+\bibitem{seq}
+C. Davis (contributor),
+\href{https://github.com/1337isnot1337/solved-conjectures/blob/5b1601ddf9c2a678fc1e33853ee688c4e4812666/results/moore-fixed-radius/diameter-three/SEQUENCES.md}{\emph{A six-sevenths power saving at diameter three}},
+27 December 2026, revision \texttt{5b1601dd}.
+
+\bibitem{delorme}
+C. Delorme, \emph{Grands graphes de degr\'e et diam\`etre donn\'es},
+European J. Combin. \textbf{6} (1985), 291--302.
+\doi{10.1016/S0195-6698(85)80043-3}.
 
 \bibitem{garbe}
 F. Garbe, \emph{An improved Moore bound for girths seven and eleven},
@@ -561,9 +1000,9 @@ E. Grigorescu,
 J. Graph Theory \textbf{43} (2003), 299--303.
 
 \bibitem{hen}
-A. Henriksson (sponsor),
+A. Henriksson (contributor),
 \emph{Lowering the Moore bound for diameter three by order $\sqrt d$},
-\hexg{2612.07673v1} (2026).
+\hexref{2612.07673v1} (2026).
 
 \bibitem{lp}
 Lean Pool, \href{https://github.com/LeanPool/lean-pool/tree/a3e4cc573623451cc675ac2a927dd881d8324e51/LeanPool/MooreBound}{\emph{MooreBound}},
@@ -571,9 +1010,10 @@ revision \texttt{a3e4cc57}, port of
 \href{https://github.com/woutercvb/wewantmoore/tree/d59bd80ea93fabb9faf769e790ab47692645e022}{\texttt{wewantmoore}}
 by W. Cames van Batenburg and S. Korsky.
 
-\bibitem{project}
-Network Science Open Questions,
-\href{https://github.com/vltanh/network-science-open-questions/blob/3b81f168561fc13a4bc28c8000da3824d1925389/answers/packages/alon2000.2-augment/docs/paper.tex}{\emph{Cubic savings in diameter-three augmentation}},
-project manuscript, revision \texttt{3b81f168} (2026).
+\bibitem{leanDiameterThree}
+\leansource{DiameterThree}{cubic savings in diameter-three augmentation}
+  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/alon2000.2-augment/lean}
+
 \end{thebibliography}
+
 \end{document}

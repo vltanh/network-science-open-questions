@@ -1,12 +1,11 @@
 version: v0.4
 project:
-  name: A Moore bound for diameter-three augmentation
-  description: The saving in a diameter-three augmentation satisfies the Moore bound for degree at least seven.
-    A connected construction refutes the suggested quadratic estimate at each sufficiently large actual degree.
-    The extremal saving is asymptotic to the smaller of the order and the cube of the degree bound, uniformly
-    in the order.
+  name: Cubic savings in diameter-three augmentation
+  description: Connected graphs refute the quadratic saving proposed by Alon, Gyárfás and Ruszinkó.
+    Weighted counts and a determinant estimate bound the cost of shortening paths when the added edges
+    have no degree restriction.
   authors:
-  - The-Anh Vu-Le
+  - Formal Network Science
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -19,10 +18,10 @@ classification:
   - 05C35
   - 05C50
 sources:
-- title: A Moore bound for diameter-three augmentation
+- title: Cubic savings in diameter-three augmentation
   type: original-proof
   relationship: other
-  location: Main text and appendix of docs/paper.pdf
+  location: Main theorem and extensions, docs/paper.pdf
 - title: Decreasing the diameter of bounded degree graphs
   authors:
   - Noga Alon
@@ -46,7 +45,7 @@ sources:
   id: https://arxiv.org/abs/2608.03965v1
   location: Theorem 1.1 and Proposition 3.1
   relationship: background
-  note: The asymptotic estimate on core order is used for the uniform limit and actual degree refutation.
+  note: Asymptotic order of an unaugmented core for Theorems B, C and D.
 - title: The minimum size of a Hamiltonian graph of prescribed diameter and order
   authors:
   - Kun Cheng
@@ -55,20 +54,38 @@ sources:
   id: https://hexagonmath.org/abs/2612.09234v3
   location: Theorem 2
   relationship: background
-  note: Chord count at prescribed diameter three.
+  note: Theorem 2 and Section 4 determine the minimum cost for cycles of sufficiently large order.
+- title: An improved Moore bound for girths seven and eleven
+  authors:
+  - Frederik Garbe
+  id: https://arxiv.org/abs/2611.26037v1
+  relationship: background
+  location: Theorem 1.3 and Lemma 4.4
+  note: Square-root defect and shifted determinant for the ordinary diameter problem.
+- title: Lowering the Moore bound for diameter three by order √d
+  id: https://hexagonmath.org/abs/2612.07673v1
+  relationship: background
+  location: Theorem 1
+  note: A determinant estimate without added edges.
+- title: A six-sevenths power saving at diameter three
+  id: https://github.com/1337isnot1337/solved-conjectures/blob/5b1601ddf9c2a678fc1e33853ee688c4e4812666/results/moore-fixed-radius/diameter-three/SEQUENCES.md
+  relationship: background
+  location: Theorem
+  note: Defect for diameter three without added edges.
 related_formalizations:
 - id: https://github.com/LeanPool/lean-pool/tree/a3e4cc573623451cc675ac2a927dd881d8324e51/LeanPool/MooreBound
-  relationship: The Lean Pool port of the Cames van Batenburg and Korsky proof supplies the asymptotic core
-    order.
-  note: The transitive imports of Theorem11FromProposition31 are included under the Apache 2.0 license. The
-    Wiener module uses Set.ne_empty_iff_nonempty.
+  relationship: The Lean Pool port of the Cames van Batenburg and Korsky proof supplies the asymptotic
+    core order.
+  note: The transitive imports of Theorem11FromProposition31 are included under the Apache 2.0 license.
+    The Wiener module uses Set.ne_empty_iff_nonempty.
 - id: https://github.com/woutercvb/wewantmoore/tree/d59bd80ea93fabb9faf769e790ab47692645e022
   relationship: Author formalization on which the Lean Pool port is based.
 - id: PALOMAR-2026-12-24-000004
   relationship: The registered comparison is a defect estimate on the order of the unaugmented graph.
 status:
-  scope: The finite estimates, interpolation in the excess order, connected constructions, exact degree statement
-    and uniform asymptotic law. The auxiliary-star construction and the all-degree estimate are in the appendix.
+  scope: The main construction, the Moore bound and its refinements with unrestricted added edges, the
+    asymptotic saving, interpolation in the order, the exact criterion, and the auxiliary constructions
+    for all degrees.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -77,29 +94,85 @@ automation:
   - method: agent
     models: []
     framework: Automated proof development with Lean 4
-    tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source review.
-      See CREDITS.md in the answer package.
+    tool_setup: Lean 4 with Mathlib, comparator, fresh exports and independent kernel replay. See CREDITS.md
+      for the research and verification procedure.
     cost:
-      wall_time: See CREDITS.md in the answer package.
+      wall_time: Not metered across research sessions
       spend_usd: not tracked
       hardware: local machine
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
       and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers research and formalization. The
-    release includes the Lean Pool dependency and uses the pinned Mathlib revision.
+  notes: The maintainer directs the research. Generative AI was used extensively for mathematical development,
+    source review, writing, Lean proofs and tests. No human verification is claimed.
 fidelity:
-  divergences: The relation Three is a walk of length at most three with equality allowed at a step. The upper
-    bounds permit common edges. The construction uses edge-disjoint graphs. Theorem 5 is in polynomial form
-    with natural subtraction and Theorem 7 is uniform in every positive order.
+  divergences: Three allows equality at a step, so paths shorter than three are included. Witness uses
+    disjoint edges and a budget. Upper estimates allow overlapping edge sets. Theorem E uses natural
+    subtraction after the Moore bound. The asymptotic statements quantify over every positive error.
+    The extremal saving is defined directly via budgets.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated readings checked the weighted inequality, the excess bound, the connected transfer
-    and the degree and order quantifiers against the original question. Expert review remains open.
+  notes: Independent automated readings compared the arguments and formal statements to the TeX and
+    the original question. The statement correspondence and scope are in docs/REPORT.md.
 alignment:
   namespace: DiameterThreeChallenge
   statements:
+  - source: Lemma 5
+    lean: DiameterThreeChallenge.select
+    module: DiameterThree.Solution
+    status: proved
+    note: A representative for every isolate or vertex adjacent to a leaf.
+  - source: Lemma 6
+    lean: DiameterThreeChallenge.weighted
+    module: DiameterThree.Solution
+    status: proved
+    note: Edge count and weighted sum over directed incidences.
+  - source: Lemma 7
+    lean: DiameterThreeChallenge.coverage
+    module: DiameterThree.Solution
+    status: proved
+    note: Neighbourhood bounds and the cover of ordered pairs by rectangles.
+  - source: Theorem 8
+    lean: DiameterThreeChallenge.upper
+    module: DiameterThree.Solution
+    status: proved
+    note: Universal cubic bound on the saving.
+  - source: Lemma 9
+    lean: DiameterThreeChallenge.smallSet
+    module: DiameterThree.Solution
+    status: proved
+    note: Existence of a small dominating set by taking a closed ball.
+  - source: Lemma 10
+    lean: DiameterThreeChallenge.lift
+    module: DiameterThree.Solution
+    status: proved
+    note: Extension by a star for arbitrary additional order.
+  - source: Theorem 11
+    lean: DiameterThreeChallenge.cube
+    module: DiameterThree.Solution
+    status: proved
+    note: Finite graph construction for all positive alphabet sizes.
+  - source: Theorem 12
+    lean: DiameterThreeChallenge.refutation
+    module: DiameterThree.Solution
+    status: proved
+    note: Failure of every quadratic bound beyond every degree threshold at arbitrarily large orders.
+  - source: Theorem 13
+    lean: DiameterThreeChallenge.transfer
+    module: DiameterThree.Solution
+    status: proved
+    note: Savings at larger orders from any given diameter-three graph.
+  - source: Theorem A
+    lean: DiameterThreeChallenge.mooreBound
+    module: DiameterThree.Solution
+    status: proved
+    note: The saving is at most the ordinary Moore bound at degree bound at least seven.
+  - source: Theorem E
+    lean: DiameterThreeChallenge.excessBound
+    module: DiameterThree.Solution
+    status: proved
+    note: Quantitative penalty for order above the Moore bound.
   - source: Lemma 1
     lean: DiameterThreeChallenge.spokesTransfer
     module: DiameterThree.Solution
@@ -114,77 +187,54 @@ alignment:
     lean: DiameterThreeChallenge.connectedCube
     module: DiameterThree.Solution
     status: proved
-    note: A connected product construction at actual degree 3(q−1).
-  - source: Theorem 4
-    lean: DiameterThreeChallenge.mooreBound
-    module: DiameterThree.Solution
-    status: proved
-    note: The saving is at most the ordinary Moore bound at degree bound at least seven.
-  - source: Theorem 5
-    lean: DiameterThreeChallenge.excessBound
-    module: DiameterThree.Solution
-    status: proved
-    note: Quantitative penalty for order above the Moore bound.
-  - source: Theorem 6
+    note: Triples, subdivision and degree saturation give actual degree 3(q−1).
+  - source: Equation (1)
     lean: DiameterThreeChallenge.extremal
     module: DiameterThree.Solution
     status: proved
     note: Comparison with the largest diameter-three core of bounded degree.
-  - source: Theorem 7
+  - source: Theorem B
     lean: DiameterThreeChallenge.uniformAsymptotic
     module: DiameterThree.Solution
     status: proved
     note: Sharp leading constant uniformly over positive orders as the degree bound grows.
-  - source: Theorem 8
+  - source: Corollary 4
     lean: DiameterThreeChallenge.quadraticImpossible
     module: DiameterThree.Solution
     status: proved
-    note: Failure of every real quadratic bound at each sufficiently large actual degree and every order at
-      least its cube.
-  - source: Lemma 9
-    lean: DiameterThreeChallenge.select
+    note: The elementary cubic construction refutes every real quadratic saving bound at every sufficiently
+      large actual degree, for all orders at least D³.
+  - source: Main theorem
+    lean: DiameterThreeChallenge.cubicSaving
     module: DiameterThree.Solution
     status: proved
-    note: A representative for every isolate or vertex adjacent to a leaf.
-  - source: Lemma 10
-    lean: DiameterThreeChallenge.weighted
+    note: Connected construction at every actual degree D ≥ 3 and every order at least (⌊D/3⌋+1)³, saving
+      at least D³/27.
+  - source: Theorem F
+    lean: DiameterThreeChallenge.robustMoore
     module: DiameterThree.Solution
     status: proved
-    note: Edge count and weighted sum over directed incidences.
-  - source: Lemma 11
-    lean: DiameterThreeChallenge.coverage
+    note: Cost for an initial graph of order n near the Moore bound. All degrees after augmentation
+      are allowed.
+  - source: Theorem G
+    lean: DiameterThreeChallenge.savingDefect
     module: DiameterThree.Solution
     status: proved
-    note: Neighbourhood bounds and the cover of ordered pairs by rectangles.
-  - source: Theorem 12
-    lean: DiameterThreeChallenge.upper
+    note: The square-root loss in the saving holds uniformly in the order.
+  - source: Equation (2)
+    lean: DiameterThreeChallenge.mooreCost
     module: DiameterThree.Solution
     status: proved
-    note: Universal cubic bound on the saving.
-  - source: Lemma 13
-    lean: DiameterThreeChallenge.smallSet
+    note: At the Moore order the required budget grows at least as D to the power 3/2.
+  - source: Theorem C
+    lean: DiameterThreeChallenge.prescribedOrder
     module: DiameterThree.Solution
     status: proved
-    note: Existence of a small dominating set by taking a closed ball.
-  - source: Lemma 14
-    lean: DiameterThreeChallenge.lift
+    note: Existence at every positive order below any fixed fraction of D³, by duplicating vertices.
+  - source: Theorem D
+    lean: DiameterThreeChallenge.exactCriterion
     module: DiameterThree.Solution
     status: proved
-    note: Extension by a star for arbitrary additional order.
-  - source: Theorem 15
-    lean: DiameterThreeChallenge.cube
-    module: DiameterThree.Solution
-    status: proved
-    note: Finite graph construction for all positive alphabet sizes.
-  - source: Theorem 16
-    lean: DiameterThreeChallenge.refutation
-    module: DiameterThree.Solution
-    status: proved
-    note: Failure of every quadratic bound beyond every degree threshold at arbitrarily large orders.
-  - source: Theorem 17
-    lean: DiameterThreeChallenge.transfer
-    module: DiameterThree.Solution
-    status: proved
-    note: Savings at larger orders from any given diameter-three graph.
-acknowledgements: The library uses Lean, Mathlib and the Apache-licensed Lean Pool port of work by Wouter Cames
-  van Batenburg, Samuel Korsky and PrimeNumberTheoremAnd contributors.
+    note: Necessary and sufficient conditions on order and saving, with actual maximum degree D.
+acknowledgements: The library uses Lean, Mathlib and the Apache-licensed Lean Pool port of work by Wouter
+  Cames van Batenburg, Samuel Korsky and PrimeNumberTheoremAnd contributors.

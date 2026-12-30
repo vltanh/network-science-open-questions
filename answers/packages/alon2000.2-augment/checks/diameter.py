@@ -50,8 +50,33 @@ def check(n, g, h):
     if reaches(final, 3):
         assert t**2 <= t + cap**3*t + traffic
         assert n - len(h) <= 1 + (d+3)*cap**2
+        if n <= 5:
+            remote_surplus(old, added, d, len(h))
         return True
     return False
+
+
+def remote_surplus(graph, added, d, m):
+    """Check the surplus budget on rows outside closed neighbourhoods of new edges."""
+    n = len(graph)
+    t = n - (1 + d + d*(d-1) + d*(d-1)**2)
+    remote = {i for i in range(n) if not added[i] and not any(added[j] for j in graph[i])}
+    assert n - len(remote) <= 2*m*(d+1)
+
+    def step(z):
+        return [(d-len(xs))*z[i] + sum(z[j] for j in xs) for i, xs in enumerate(graph)]
+
+    total = 0
+    for i in remote:
+        e = [int(i == j) for j in range(n)]
+        a = step(e)
+        b = step(a)
+        c = step(b)
+        p = [c[j]+b[j]-(d-1)*(2*a[j]+e[j]) for j in range(n)]
+        assert min(p) >= 0 and sum(p) == n - t
+        assert all(p[j] >= 1 for j in remote)
+        total += sum(max(0, x-1) for x in p)
+    assert total+n*t <= 2*m*(d*d+(d+1)*max(0, t))
 
 
 def small():
@@ -84,6 +109,14 @@ def examples():
                 assert max(map(len, graph)) == 3*(q-1)
                 assert reaches(graph, n-1)
                 assert check(n, start, extra)
+                for degree in range(3*(q-1), 3*q):
+                    assert (degree//3+1)**3 == core
+                    choices = [v for v in range(1, n) if v not in graph[0]]
+                    changes = {(0, v) for v in choices[:degree-len(graph[0])]}
+                    saturated = start | changes
+                    assert max(map(len, adjacency(n, saturated))) == degree
+                    assert check(n, saturated, extra - changes)
+                    assert 27*(n-len(extra - changes)) >= degree**3
         hub = q**3
         for k in [0, 1, 9]:
             n = hub + 1 + k

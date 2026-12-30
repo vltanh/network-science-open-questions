@@ -223,7 +223,7 @@ private lemma clique_order {n D : ℕ} (hn : n ≤ D+1) : n ∈ orders D := by
   · exact fun i j =>
       ⟨i,j,.inl rfl,or_iff_not_imp_left.mpr (SimpleGraph.top_adj i j).mpr,.inl rfl⟩
 
-/-- Every positive order up to any fixed fraction of D³ admits a graph of diameter at most three. -/
+/-- Every positive order up to any fixed fraction of D³ admits a graph of diameter at most three. See `thm:prescribedOrder`. -/
 theorem prescribedOrder (ε : ℝ) (hε : 0 < ε) :
     ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ n : ℕ, 0 < n → (n:ℝ) ≤ (1-ε)*(D:ℝ)^3 →
       ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V),
@@ -257,7 +257,7 @@ private lemma exact_of_order {n D : ℕ} (hn : D < n) (h : n ∈ orders D) :
   · simp
   · simpa using t
 
-/-- Exact range of counterexamples to a proposed additive saving bound below any fixed fraction of D³. -/
+/-- Exact range of counterexamples to a proposed additive saving bound below any fixed fraction of D³. See `thm:exactCriterion`. -/
 theorem exactCriterion (c : ℝ) (hc : c < 1) :
     ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ n : ℕ, ∀ B : ℝ, B ≤ c*(D:ℝ)^3 →
       ((∃ b, ExactWitness n D b ∧ (b:ℝ) + B < n) ↔ D < n ∧ B < n) := by
