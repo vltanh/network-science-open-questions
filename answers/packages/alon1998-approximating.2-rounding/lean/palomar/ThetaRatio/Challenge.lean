@@ -80,4 +80,12 @@ theorem highScores {n : ℕ} (x : Fin n → ℝ) (c : ℝ)
     (hc : 0 ≤ c) (hu : ∀ i, x i ≤ 1) :
     ∑ i, x i ≤ n * c + ((univ.filter (fun i => c ≤ x i)).card : ℝ) := by sorry
 
+theorem handleBound {n : ℕ} (x : Fin n → ℝ) (F H : ℕ → ℝ) (L W : ℝ) (Q : ℕ)
+    (hx : ∀ i, x i ≤ 1) (hn : Real.exp L = n) (hl : 0 < L) (hw : 0 < W)
+    (hw2 : W^2 ≤ 3 * L) (hwlog : W * Real.log L ≤ 4 * L)
+    (hq : 2 ≤ Q) (hlow : 3 * L ≤ Q * W) (hupp : (Q : ℝ) * W ≤ 3 * L + W)
+    (hp : profile F H Q) (hh : H Q + 30 ≤ W - 20)
+    (hs : ((univ.filter (fun i => 1 / (Q : ℝ) ≤ x i)).card : ℝ) ≤ Real.exp (F Q)) :
+    3 * L * (∑ i, x i) ≤ n * (W + 3) := by sorry
+
 end ThetaRatioChallenge
