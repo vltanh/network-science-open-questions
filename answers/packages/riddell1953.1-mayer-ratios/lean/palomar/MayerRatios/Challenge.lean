@@ -1008,6 +1008,21 @@ theorem strictChange {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
     limitingRadius f (∫ x, max (g x - f x) 0) < radius g := by sorry
 
 
+/-- Positive binomial expansion of the rooted coefficients at their growth scale. -/
+theorem leafMixture {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let t := 65536 * Real.exp (-(1/65536)) * (growth f)⁻¹
+    ∃ a : ℕ × ℕ → ℝ, (∀ i, 0 ≤ a i) ∧ (∀ i, i.1 + 1 < i.2 → a i = 0) ∧
+      (∀ n, HasSum (term t a n) ((growth f)⁻¹ ^ n * rooted f n)) ∧
+      ∀ n, rare t (1/16384) a n ≤ 4 * Real.exp (-(1/524288))^n := by sorry
+
+/-- The rooted series extends across its circle except at positive normalized argument one. -/
+theorem angularContinuation {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    ∃ F : ℂ → ℂ,
+      (∀ z : ℂ, ‖z‖ < 1 →
+        HasSum (fun n => (((growth f)⁻¹ ^ n * rooted f n : ℝ) : ℂ) * z^n) (F z)) ∧
+      ∀ z : ℂ, ‖z‖ < 1 + (1-z.re/‖z‖)/2^35 → DifferentiableAt ℂ F z := by sorry
+
+
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}
     (ht : 0 < t) (hc : 0 < c) (hB : 0 ≤ B) (hq : 0 < q) (hq' : q < 1)
