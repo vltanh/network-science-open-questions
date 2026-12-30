@@ -1,0 +1,766 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{mainanswer}{Counterexample}
+\newtheorem*{criterion}{Square-law criterion}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\ind}{\mathbf{1}}
+\hypersetup{
+  pdftitle={Descendant sizes in growing random trees},
+  pdfauthor={Formal Network Science},
+  pdfsubject={Preferential attachment and branching processes},
+  pdfkeywords={Fringe trees, preferential attachment, renewal equation}}
+\title[Descendant sizes in growing trees]{Descendant sizes in growing random trees}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C80. Secondary 60J80, 60K05}
+\keywords{Preferential attachment, fringe subtree, in-component,
+branching process, defective renewal equation}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Krapivsky and Redner conjectured that the in-component frequencies
+of a growing network are proportional to $s^{-2}$ for any attachment
+kernel growing at most linearly. We give a strictly increasing kernel
+asymptotic to the degree for which the limiting size probability is
+asymptotic to $4/(9s^2\log^2 s)$. Its mean is $4/3$. More generally,
+for positive kernels whose ratio to the degree has a finite limit, we
+determine the limit of $s^2$ times the size probability. The logarithmic
+exponent is always $-2$ in this class. The distinction comes from the
+total mass and first moment of the discounted reproduction measure.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+A vertex arrives at each step and sends one edge to an older vertex.
+An older vertex of degree $j$ is chosen with probability proportional
+to $A_j>0$. Write $f(k)=A_{k+1}$ for the weight of a vertex with $k$
+children. Start with a root, giving it a parent edge for the degree
+count only. We also treat the original convention in which the first
+edge is forced and the root has no parent edge. The in-component of
+a vertex is its fringe subtree, consisting of the vertex and all its
+descendants. Write $I_s(n)$ for the number of these subtrees of size
+$s$ when the tree has $n$ vertices.
+
+For constant attachment, Krapivsky and Redner \cite[(59)]{KR} obtain
+the limiting frequency $1/(s(s+1))$. In their redirection model
+\cite[(61)]{KR} they obtain $(1-r)/((s-r)(s+1-r))$, including linear
+attachment at $r=1/2$. They ask in Section~VI.A whether the decay
+proportional to $s^{-2}$ persists for arbitrary kernels of at most
+linear growth. We take $n\to\infty$ first at each fixed $s$.
+
+\begin{mainanswer}
+Let $h_k=1+\sum_{j=1}^{k-1}1/j$ for $k\ge1$. Take
+\begin{equation}\label{eq:kernel}
+ f(0)=\tfrac17,\qquad
+ f(k)=\frac{k h_k}{h_k+2+1/k}\quad(k\ge1).
+\end{equation}
+Then $A_j$ is strictly increasing and $A_j/j\to1$. Almost surely,
+$I_s(n)/n\to\pi_s$ for every $s$, where
+\[
+ \sum_{s\ge1}s\pi_s=\frac43,\qquad
+ \pi_s\sim\frac{4}{9s^2(\log s)^2}\quad(s\to\infty).
+\]
+\end{mainanswer}
+
+In particular even a lower bound by a positive multiple of $s^{-2}$
+fails. A logarithmic definition of the exponent gives a different answer.
+
+\subsection{The criterion}
+Suppose throughout that $f(k)>0$ and $f(k)/k\to a$ for some
+$0\le a<\infty$. Define, for $z\ge0$,
+\[
+ q_k(z)=\prod_{j=0}^{k-1}\frac{f(j)}{z+f(j)},\qquad
+ M(z)=\sum_{k\ge1}q_k(z).
+\]
+If $M(a)>1$, let $\alpha>a$ solve $M(\alpha)=1$. Otherwise put
+$\alpha=a$. In either case $\alpha>0$. In fact for $a>0$ and $z>0$,
+summing $\log(1+z/f(j))$ gives $q_k(z)=k^{-z/a+o(1)}$.
+For $a=0$, comparison with $f(j)\le\epsilon j$ for large $j$ gives
+decay faster than every inverse power. Thus $M$ is finite, continuous
+and strictly decreasing to zero on $(a,\infty)$ with right limit
+$M(a)$ by monotone convergence.
+
+Let $S_k$ be the age of a vertex when it has its $k$th child, using
+independent successive waiting times with exponential distributions
+of rates $f(0), f(1),\ldots$. Thus $\E e^{-zS_k}=q_k(z)$. Write
+\[
+ \nu(\dd t)=e^{-\alpha t}\sum_{k\ge1}\PP(S_k\in\dd t),
+ \qquad m=M(\alpha),\qquad \beta=\int t\,\nu(\dd t).
+\]
+Here $m\le1$ is the mass of $\nu$. The case $m<1$ is called defective.
+
+\begin{criterion}
+Almost surely $I_s(n)/n\to\pi_s$ simultaneously for all $s\ge1$,
+where $(\pi_s)$ is a probability distribution. One has
+\begin{equation}\label{eq:criterion}
+ \lim_{s\to\infty}s^2\pi_s=
+ \begin{cases}
+ 1/(\alpha\beta),&m=1,\\
+ 0,&m<1,
+ \end{cases}
+ \qquad
+ \lim_{s\to\infty}\frac{\log\pi_s}{\log s}=-2 .
+\end{equation}
+Use $1/\infty=0$. The mean of $(\pi_s)$ is $1/(1-m)$, infinite at
+$m=1$.
+\end{criterion}
+
+If $\alpha>a$ then $\beta<\infty$ by comparison with $M(z)$ at
+$a<z<\alpha$. This covers all strictly sublinear kernels. A check
+is the affine family $f(k)=u+vk$, $u>0$, $v\ge0$. A single vertex
+has mean birth rate $u e^{vt}$ at age $t$ by the linear rate equation,
+so $\alpha=u+v$, $\beta=1/u$ and the constant is $u/(u+v)$.
+
+\subsection{Relation to earlier results}
+Rudas, T\'oth and Valk\'o \cite[condition (M) and Theorem~2]{RTV}
+give almost sure fringe frequencies in the regime $\alpha>a$.
+Holmgren and Janson \cite[Theorem~5.14]{HJ} treat fringe trees
+via general branching processes. Their conditions (A4) and (A5)
+require unit mass and a finite transform at a smaller parameter.
+In particular, equation (4) of \cite{KR} for the growth constant
+has no solution for \eqref{eq:kernel}.
+
+The total weight limit used here is Theorem~1.1 of the preprint
+of Shmalo \cite{S}, specialized to one edge per birth. Its proof
+allows a loss of first moment in the empirical degree law.
+Proposition~6.3 there uses harmonic differences for examples with
+outdegree two. Formula~\eqref{eq:kernel} uses a shifted version of
+that construction with a different initial weight. The questions here
+are the size distribution of the whole descendant tree and the local
+asymptotic of its probabilities, including in the regime where a
+locally finite neighbourhood limit fails.
+
+Section~\ref{sec:fringe} gives the limiting law and
+Section~\ref{sec:direct} proves the failure of proportionality by a
+finite recursion. Section~\ref{sec:square} proves the criterion.
+Section~\ref{sec:sharp} determines the logarithmic correction.
+
+\section{The limiting fringe law}\label{sec:fringe}
+
+Grow a continuous-time tree from a single vertex, with each vertex
+running an independent copy of the birth process with ages $(S_k)$.
+Write $N(t)$ for its size. The embedded discrete tree follows the
+rule with a parent edge at the root, by exponential competition.
+In any such tree of size $n$, with child counts $d_v$, the total rate
+$W_n=\sum_v f(d_v)$ satisfies
+\begin{equation}\label{eq:bounds}
+                    c n\le W_n\le C n
+\end{equation}
+for constants $0<c<C$. Indeed $\sum_v d_v=n-1$, at least half
+the vertices have at most one child and $f(j)=O(1+j)$. These
+estimates hold with adjusted constants for the other seed convention.
+In particular the process is nonexplosive, and its size has finite
+second moment at each fixed time by domination by a linear birth process.
+
+\subsection{Total weight}
+We use $W_n/n\to\alpha$ almost surely \cite[Theorem~1.1 and
+Remark~2.3]{S}. We give the argument of \cite[Section~3]{S} for
+trees to make explicit how the case $m<1$ enters.
+
+Let $x_k$ be the proportion with $k$ children and put
+\[
+ \lambda(x)=a+\sum_{k\ge0}(f(k)-ak)x_k .
+\]
+On probability vectors of mean at most one the tail of this series
+is uniformly small, since $f(k)-ak=o(k)$. The domain is compact
+for coordinatewise convergence by tightness and Fatou's lemma.
+Thus $\lambda$ is continuous, and $W_n/n=\lambda(x)+o(1)$, also
+for the alternative root since $\max_{1\le j\le n}|f(j)-f(j-1)|=o(n)$.
+For each fixed coordinate the change equals $1/(n+1)$ times
+\begin{equation}\label{eq:drift}
+ \ind_{\{k=0\}}-x_k+
+ \frac{f(k-1)x_{k-1}-f(k)x_k}{\lambda(x)}
+\end{equation}
+plus a bounded martingale difference and an $o(1)$ error inside
+the same factor. Omit the term with index $-1$. Indeed the chosen
+parent changes just one degree, and an exceptional root contributes
+$O(1/n)$ to selection at a fixed degree.
+
+Interpolate linearly with step $1/(n+1)$. Almost surely every sequence
+of translates with origins tending to infinity has a subsequence
+converging on compact time intervals in every coordinate to an entire
+solution of \eqref{eq:drift}, with the display as derivative. To see
+this, the increments give uniform Lipschitz bounds. The cumulative
+weighted martingale differences converge by square summability, so
+their increments on translated intervals vanish. The drift is continuous
+with rate bounded away from zero along these paths. Passing to limits
+in the sums gives the integrated equations. The family of these limits
+is closed by diagonal selection and invariant under translation. In
+particular the extrema of $\lambda$ on it are attained.
+
+On any limit path change time so that the old time has derivative
+$\lambda$ with respect to the new time $t$. Set $B(0)=1$,
+$B'=\lambda B$, $Y_k=B x_k$ and $D=B-\sum kY_k\ge0$. This
+time change spans the real line and $B(-\infty)=0$. In the new time
+\[
+ Y_k'=\ind_{\{k=0\}}B'+f(k-1)Y_{k-1}-f(k)Y_k,\qquad
+ B'=\sum f(k)Y_k+aD .
+\]
+Let $K(u)$ count children at age $u$ of a single vertex, and put
+$g(u)=\E f(K(u))$. The forward equations give
+\[
+ Y_k(t)=\int_0^\infty \PP(K(u)=k)\,B'(t-u)\,\dd u .
+\]
+Indeed, start at a finite past time and use the pure birth transition
+law for the initial mass and subsequent immigration. The equations
+are triangular and the initial contribution tends to zero with the
+initial mass.
+
+Since $\E K(u)=\int_0^u g(v)\,\dd v$, Tonelli's theorem gives
+\[
+ B(t)-D(t)=\int_0^\infty g(u)B(t-u)\,\dd u,\quad
+ B'(t)-aD(t)=\int_0^\infty g(u)B'(t-u)\,\dd u .
+\]
+Integrating the latter from $-\infty$ gives $D'=aD$ and $D=0$
+if $a=0$. In particular $D(t)=D(0)e^{at}$. The Laplace transform
+of $g$ is $M$ by the expected birth count formula.
+
+At each extremum choose a path attaining it at time zero. Subtraction
+gives
+\[
+ \int_0^\infty g(u)B(-u)(\lambda(0)-\lambda(-u))\,\dd u
+       =(a-\lambda(0))D(0).
+\]
+If $D(0)=0$, the integrand has one sign and $g>0$, forcing $\lambda$
+constant in the past. Hence $M(\lambda(0))=1$. If $M(a)<1$ this
+is impossible, since $M(z)=\infty$ for $0<z<a$. Consequently the
+maximum is at most $a$ and the minimum is at least $a$.
+If $M(a)\ge1$, then $D(0)>0$ is impossible on any path. Indeed
+iterate $B=D+g*B$ to obtain $B(0)\ge D(0)\sum_{i=0}^j M(a)^i$
+for all $j$ if $D(0)>0$. Both extrema therefore give the unique
+root $\alpha$. This proves the almost sure total weight limit in
+all cases.
+
+\subsection{Stopping at exponential time}
+For a finite rooted shape $T$ let $w(T)$ be its total rate with a
+parent edge. Order children by birth. Define $r(U,T)$ as the sum of
+the rates of vertices in $U$ where appending a child gives $T$.
+Only shapes $U$ one vertex smaller can contribute.
+
+Let $X_T(n)$ count occurrences of $T$ as a fringe subtree rooted
+away from the seed. Its increments are bounded. Indeed among ancestors
+of the chosen parent, subtree sizes strictly increase, so at most one
+tree of each size is lost or gained on that path. The conditional
+mean increment is
+\[
+ \ind_{\{|T|=1\}}+
+ \frac{\sum_U r(U,T)X_U(n)-w(T)X_T(n)}{W_n}.
+\]
+Inductively in the size, $X_T(n)/n$ tends almost surely to the unique
+solution of
+\begin{equation}\label{eq:shape}
+ (\alpha+w(T))p_T=\alpha\ind_{\{|T|=1\}}+\sum_U r(U,T)p_U .
+\end{equation}
+Indeed the recursion for the proportion has the form
+$z_{n+1}=z_n+(b_n-c_n z_n+\epsilon_{n+1})/(n+1)$ with
+$b_n\to b$, $c_n\to c>0$ and bounded martingale differences
+$\epsilon_{n+1}$. Add the vanishing tail
+$\sum_{j\ge n}\epsilon_{j+1}/(j+1)$ to $z_n$. The corrected variable
+takes steps of fraction $c_n/(n+1)$ towards targets tending to $b/c$.
+The fractions are eventually in $(0,1)$ and their sum diverges, so
+the variable converges to $b/c$.
+
+Stop the continuous-time tree at an independent time $E$ of law
+$\Exp(\alpha)$, with rate parameter $\alpha$. Its shape probabilities
+satisfy \eqref{eq:shape}. Indeed, on reaching $T$ the probability of
+stopping there is $\alpha/(\alpha+w(T))$, and the probability of
+moving from $U$ to $T$ is $r(U,T)/(\alpha+w(U))$.
+
+Summing over shapes of size $s$ gives the asserted convergence,
+also in mean by boundedness, with $\pi_s=\PP(N(E)=s)$. The seed
+changes these counts by at most one.
+
+Let $T_s$ be the first time that $N(t)=s$ and let $H_s=\E e^{-\alpha T_s}$.
+Competition with the next birth gives
+\begin{equation}\label{eq:local}
+ \pi_s=H_s-H_{s+1}
+      =\E\left[e^{-\alpha T_s}\frac{\alpha}{\alpha+W_s}\right].
+\end{equation}
+By independence of the reproduction processes the expected sum of
+$e^{-\alpha\sigma_v}$ over generation $j$, with birth times $\sigma_v$,
+is $m^j$. Therefore
+\begin{equation}\label{eq:mean}
+ \sum_{s\ge1}s\pi_s=\sum_{s\ge1}H_s
+ =\E\sum_v e^{-\alpha\sigma_v}=\sum_{j\ge0}m^j .
+\end{equation}
+If $m<1$, summability and monotonicity give $sH_s\to0$. Equations
+\eqref{eq:bounds} and \eqref{eq:local} imply $s^2\pi_s\to0$.
+
+\section{A direct proof for the harmonic kernel}\label{sec:direct}
+
+For \eqref{eq:kernel} we derive the failure of the square law
+directly from the stopped transition probabilities. The argument
+applies to arbitrary initial vectors of child counts. It uses no
+renewal asymptotic.
+
+\begin{lemma}\label{lem:bounds}
+For $k\ge0$ we have $f(k)\ge1/7$, and for $k>0$ we have $f(k)<k$.
+\end{lemma}
+\begin{proof}
+For $k\ge1$, the denominator in \eqref{eq:kernel} lies in
+$(h_k,4h_k]$ and $k/4>1/7$.
+\end{proof}
+
+
+\begin{lemma}\label{lem:monotone}
+The function $f$ is strictly increasing.
+\end{lemma}
+\begin{proof}
+We have $f(1)=1/4>1/7$. For $k\ge1$ write
+$f(k)=k/(1+(2+1/k)/h_k)$. The denominator decreases.
+\end{proof}
+
+\pagebreak[3]
+\begin{lemma}\label{lem:slope}
+We have $f(k+1)/(k+1)\to1$.
+\end{lemma}
+\begin{proof}
+The harmonic sum diverges, so $(2+1/(k+1))/h_{k+1}\to0$.
+\end{proof}
+
+Put $G_0=1/4$ and $G_k=k h_k$ for $k\ge1$.
+
+\begin{lemma}\label{lem:credit}
+For every $k\ge0$,
+$f(k)(1+G_{k+1}-G_k)=G_k$.
+\end{lemma}
+\begin{proof}
+At zero the left side is $(1+1-1/4)/7$. For $k\ge1$ use
+$G_{k+1}-G_k=h_k+1+1/k$.
+\end{proof}
+
+Write $q_k=q_k(1)$ in the rest of this section.
+
+\begin{lemma}\label{lem:discount}
+For $l\ge0$,
+$\sum_{k=1}^l q_k=1/4-1/(4 h_{l+1})$.
+\end{lemma}
+\begin{proof}
+Lemmas~\ref{lem:credit} and~\ref{lem:bounds} give
+$q_{k+1}(1+G_{k+1})=q_k G_k$.
+Since $1+G_{k+1}=(k+1)h_{k+2}$, induction gives
+$q_k G_k=1/(4h_{k+1})$ from $q_0G_0=1/4$.
+Sum $q_{k+1}=q_kG_k-q_{k+1}G_{k+1}$.
+\end{proof}
+
+
+\begin{theorem}\label{thm:defective}
+We have $\sum_{k\ge1}q_k=1/4$.
+\end{theorem}
+\begin{proof}
+The terms are nonnegative by Lemma~\ref{lem:bounds}. Take
+$l\to\infty$ in Lemma~\ref{lem:discount}.
+\end{proof}
+
+Thus $a=\alpha=1$ and $m=1/4$. In particular \eqref{eq:mean}
+gives the mean $4/3$. We shall also use
+\begin{equation}\label{eq:qk}
+ q_k=\frac{1}{4k h_k h_{k+1}}\sim\frac{1}{4k(\log k)^2}.
+\end{equation}
+
+For $x\in\mathbb N_0^n$ let $J_i x$ increment the $i$th coordinate
+and then prepend a zero. Define
+\[
+ W(x)=\sum_i f(x_i),\qquad P(x)=\sum_i G_{x_i},\qquad
+ Lg(x)=\frac{\sum_i f(x_i)g(J_i x)}{1+W(x)} .
+\]
+The function $b_k(x)=L^k1(x)$ is the probability of at least $k$
+births before the independent clock of rate one rings, by memorylessness.
+
+\begin{lemma}\label{lem:jump}
+We have $L(1+4P/3)=4P/3$.
+\end{lemma}
+\begin{proof}
+The denominator is positive by Lemma~\ref{lem:bounds}. Since
+$P(J_i x)-P(x)=1/4+G_{x_i+1}-G_{x_i}$, the numerator equals
+$(4/3)(W(x)P(x)+P(x))$ by Lemma~\ref{lem:credit}.
+\end{proof}
+
+
+\begin{theorem}\label{thm:horizon}
+For all $l\ge0$ and all $x$,
+$\sum_{k=0}^{l-1} b_k(x)\le1+4P(x)/3$.
+\end{theorem}
+\begin{proof}
+The case $l=0$ follows from $P\ge0$. For the induction step apply
+$1+L(\,\cdot\,)$ to the bound. This operation preserves order by
+Lemma~\ref{lem:bounds} and fixes the right side by Lemma~\ref{lem:jump}.
+\end{proof}
+
+\begin{theorem}\label{thm:hazard}
+For $x$ of length $n$ and $k\ge0$,
+\[
+ 0\le b_k(x)-b_{k+1}(x),\qquad
+ (n+k)(b_k(x)-b_{k+1}(x))\le7 b_k(x).
+\]
+\end{theorem}
+\begin{proof}
+For vectors of length $n+k$ the difference $1-L1$ equals
+$1/(1+W)$. Multiplying by $n+k$ gives at most seven by
+Lemma~\ref{lem:bounds}. Apply the positive operator $L^k$.
+\end{proof}
+
+Write $b_k=b_k((0))$ and $p_k=b_k-b_{k+1}$.
+
+\begin{theorem}\label{thm:mean}
+The series $\sum_{k\ge0}b_k$ converges and is at most $4/3$.
+\end{theorem}
+\begin{proof}
+All terms are nonnegative by Lemma~\ref{lem:bounds}. Apply
+Theorem~\ref{thm:horizon} with $P((0))=1/4$.
+\end{proof}
+
+
+\begin{theorem}\label{thm:law}
+The numbers $p_k$ are nonnegative and sum to one.
+\end{theorem}
+\begin{proof}
+Nonnegativity follows from Theorem~\ref{thm:hazard}.
+The sum telescopes since $b_0=1$ and $b_k\to0$ by
+Theorem~\ref{thm:mean}.
+\end{proof}
+
+\enlargethispage{1.25\baselineskip}
+\begin{lemma}\label{lem:decay}
+If $(u_k)_{k\ge0}$ is nonnegative, nonincreasing and summable,
+then $(k+1)u_k\to0$.
+\end{lemma}
+\begin{proof}
+The sum from $\lfloor k/2\rfloor$ through $k$ tends to zero and
+is at least $(k+1)u_k/2$.
+\end{proof}
+
+\begin{theorem}\label{thm:nosquare}
+We have $(k+1)^2p_k\to0$.
+\end{theorem}
+\begin{proof}
+The sequence $b_k$ is nonnegative by Lemma~\ref{lem:bounds},
+nonincreasing by Theorem~\ref{thm:law}, and summable by
+Theorem~\ref{thm:mean}. Thus $(k+1)b_k\to0$ by
+Lemma~\ref{lem:decay}. Theorem~\ref{thm:hazard} bounds
+$(k+1)^2p_k$ between zero and $7(k+1)b_k$.
+\end{proof}
+
+Here $b_k=H_{k+1}$ and $p_k=\pi_{k+1}$ by the stopped process
+construction, so this proves the failure of proportionality.
+
+\section{The square-law criterion}\label{sec:square}
+
+Return to general $f$ and first suppose that $m=1$. Let
+\[
+ X(t)=e^{-\alpha t}N(t),\qquad z(t)=\E X(t),\qquad
+ \xi=\sum_{k\ge1}e^{-\alpha S_k},\qquad r=M(2\alpha)<1 .
+\]
+
+Set $N(t)=0$ for $t<0$. In fact $\xi\in L^2$ whenever $m\le1$.
+Minkowski's inequality reduces this to summability of
+$\sqrt{q_k(2\alpha)}$. If $a=0$ use the power bounds above. If $a>0$,
+\[
+ \frac{q_k(2\alpha)}{q_k(\alpha)^2}
+ =\prod_{j<k}\left(1+\frac{\alpha^2}{f(j)(f(j)+2\alpha)}\right)
+\]
+is bounded since $\sum_{j\ge1}1/f(j)^2<\infty$.
+
+\subsection{Renewal and second moments}
+Summation over generations gives, for $t\ge0$,
+\[
+ z(t)=\int_{[0,t]}e^{-\alpha(t-u)}U(\dd u),\qquad
+ U=\sum_{j\ge0}\nu^{*j}.
+\]
+Here $\nu^{*0}$ is a point mass at zero. Blackwell's renewal theorem
+\cite[Theorem~1]{Blackwell} applies to the nonarithmetic probability
+measure $\nu$, even at infinite mean. Thus
+$U((t,t+\delta])\to\delta/\beta$ for every $\delta>0$.
+These interval masses are uniformly bounded, since $U$ is locally
+finite by $\int e^{-\alpha u}U(\dd u)=1/(1-r)$. Divide the lags
+$t-u$ into intervals $[j\delta,(j+1)\delta)$. Bounding the exponential
+at the endpoints and summing by geometric domination puts the lower
+and upper limits of $z(t)$ between
+\[
+ \frac{\delta e^{-\alpha\delta}}{\beta(1-e^{-\alpha\delta})}
+ \quad\text{and}\quad
+ \frac{\delta}{\beta(1-e^{-\alpha\delta})}.
+\]
+Consequently $z$ is bounded and tends to $c_* =1/(\alpha\beta)$.
+
+
+Let $V_j=\sum_{|v|=j}e^{-\alpha\sigma_v}$, indexed by generation.
+Revealing reproduction in successive generations makes $V_j$ a
+mean-one martingale. The expected squared increment to generation
+$j+1$ is $\Var(\xi)r^j$, by conditioning and independence. The sums
+over countably many siblings are justified by truncation, since
+the expected sum of squared weights is $r^j$. Thus $V_j$ has an
+$L^2$ limit $V$, with
+\[
+ V=\sum_{i\ge1} e^{-\alpha S_i} V^{(i)}
+\]
+using the limits in the independent child trees. Passage to this
+identity in $L^2$ follows by conditioning on root births and using
+$\xi\in L^2$.
+
+We claim $X(t)\to c_*V$ in $L^2$. Let
+$D(t)=\E(X(t)-c_*V)^2$ and $\nu_2(\dd u)=e^{-\alpha u}\nu(\dd u)$.
+For $t\ge0$ the conditional mean of the difference given the root
+birth ages is
+\[
+ e^{-\alpha t}+\sum_i e^{-\alpha S_i}\bigl(z(t-S_i)-c_*\bigr).
+\]
+This tends to zero in $L^2$ by domination by a constant times $1+\xi$.
+The expected conditional variance is at most
+$\int D(t-u)\nu_2(\dd u)$, by independence across children. Since
+$\nu_2$ has mass $r<1$, taking suprema up to any finite time bounds
+$D$ globally. Indeed these suprema are finite by the local second
+moment bound and $D$ is constant on negative times. Taking the
+upper limit as $t\to\infty$ gives $\limsup D\le r\limsup D$, proving
+the claim.
+
+
+\subsection{Inversion}
+For $0<x\le s$, set $t=\alpha^{-1}\log(s/x)$. Then
+\[
+ \PP(s e^{-\alpha T_s}\ge x)=\PP(X(t)\ge x).
+\]
+At continuity points this gives convergence in distribution of
+$s e^{-\alpha T_s}$ to $c_*V$. The probabilities are uniformly
+$O(x^{-2})$ by the second moment bound, and vanish for $x>s$.
+Thus the variables are uniformly integrable and $sH_s\to c_*$.
+The factor $s\alpha/(\alpha+W_s)$ is bounded by \eqref{eq:bounds}
+and tends almost surely to one by Section~\ref{sec:fringe}.
+Multiplying by this factor does not change the limiting expectation,
+which proves the first limit in \eqref{eq:criterion} by \eqref{eq:local}.
+
+It remains to check the exponent when the first limit is zero,
+including $m<1$. Then $\alpha=a>0$. Births of the first vertex
+alone give $T_s\le S_{s-1}$, whence
+$H_s\ge q_{s-1}(\alpha)=s^{-1+o(1)}$. The lower bound
+$\pi_s\ge c' H_s/s$ from \eqref{eq:bounds} and \eqref{eq:local},
+together with $\pi_s=o(s^{-2})$, proves the remaining assertion.
+
+\subsection{The boundary with infinite mean}
+The vanishing constant can also occur with $\sum_s s\pi_s=\infty$.
+Take $\widetilde h_k=3+\sum_{j=1}^{k-1}1/j$ for $k\ge1$, replace
+$h_k$ by $\widetilde h_k$ in \eqref{eq:kernel} and take $f(0)=1/3$.
+Here $f(1)=1/2$ and the weights increase strictly with $f(k)\sim k$. At $z=1$ the product gives
+\[
+ q_k(1)=\frac{3}{k\widetilde h_k\widetilde h_{k+1}}
+       =\frac{3}{\widetilde h_k}-\frac{3}{\widetilde h_{k+1}} .
+\]
+Indeed the first value is $1/4$ and successive ratios are
+$f(k)/(1+f(k))$. Thus $M(1)=1$ and $\alpha=1$.
+By differentiating each finite product,
+\[
+ \beta=\sum_{k\ge1}\E S_k e^{-S_k}
+      =\sum_{k\ge1}q_k(1)\sum_{j<k}\frac{1}{1+f(j)}=\infty ,
+\]
+since the inner sum is asymptotic to $\log k$. This gives an
+increasing example for the zero constant in the unit mass case.
+
+\section{The logarithmic correction}\label{sec:sharp}
+
+For the rest of the proof take \eqref{eq:kernel}. Then
+$\alpha=1$, $m=1/4$ and $r=M(2)<1$. We use $X,z,\xi,\nu_2$
+as above with this new law. Write
+$w(t)=(1+t)^2$ for $t\ge0$. The main step is an $L^2$ limit for
+$w(t)X(t)$. Births at ages close to $t$ contribute to this limit
+even though the discounted reproduction measure has mass less than one.
+
+
+\subsection{One individual's births}
+The ratios $A_k=e^{-S_k}/q_k(1)$ form a mean-one martingale
+by independence of the holding times. Its second moments are bounded
+by the product in Section~\ref{sec:square}, so $A_k$ converges almost
+surely and in $L^2$ to $A$, and $\sup_k A_k\in L^2$ by Doob's inequality.
+Also $S_k/\log k\to1$ almost surely. Indeed the centered waiting times
+have summable variances and $\E S_k\sim\log k$ since $f(k)\sim k$.
+
+Put $B_*=A/4$ and $b=\E B_*=1/4$. On $S_k\le t<S_{k+1}$ the
+quantity $e^{-t}K(t)$ lies between $k e^{-S_{k+1}}$ and $k e^{-S_k}$.
+Using \eqref{eq:qk} gives
+\begin{equation}\label{eq:births}
+ Y(t)=w(t)e^{-t}K(t)\longrightarrow B_*
+ \quad\text{almost surely},\qquad Y^*=\sup_{t\ge0}Y(t)\in L^2.
+\end{equation}
+For the bound, if $k\ge1$ and $t\ge2\log k$ use $w(t)e^{-t/2}$.
+Otherwise use $(1+2\log k)^2 k q_k(1)\sup_j A_j$.
+In particular the density $h(t)=e^{-t}\E f(K(t))$ of $\nu$ satisfies
+\[
+ \int_0^\infty h=m,\qquad w(t)h(t)\longrightarrow b .
+\]
+This follows by dominated convergence, since $K(t)\to\infty$ and
+$f(k)\sim k$.
+
+
+\subsection{The mean}
+Here $z=e^{-t}+h*z$ on $[0,\infty)$ by conditioning on the first
+generation, and $\int_0^\infty z=1/(1-m)$ by summing over generations.
+Write $Z=wz$. Splitting the convolution at $t/2$, the contribution
+to $Z$ of births at $u>t/2$ is
+\[
+ \int_0^{t/2} w(t) h(t-v)z(v)\,\dd v
+ \longrightarrow b\int_0^\infty z(v)\,\dd v=\frac{b}{1-m}.
+\]
+Indeed $w(t)/w(t-v)\le4$ there and $wh$ is bounded. The earlier
+births give
+\[
+ \int_0^{t/2} h(u)\frac{w(t)}{w(t-u)} Z(t-u)\,\dd u .
+\]
+The integral of the coefficient of $Z(t-u)$ tends to $m$ by the
+same bound and dominated convergence. In particular it is eventually
+bounded by a constant strictly below one. Taking suprema on bounded
+intervals $[0,T]$ therefore bounds $Z$ uniformly in $T$, since the
+other terms are bounded and $Z$ is locally bounded. Taking upper
+and lower limits and using $t-u\ge t/2$ now gives
+\begin{equation}\label{eq:z}
+ Z(t)\longrightarrow d=\frac{b}{(1-m)^2}=\frac49.
+\end{equation}
+
+\subsection{The random limit}
+On the branching tree define a square-integrable random variable $V$
+of mean $d$ by
+\begin{equation}\label{eq:fixed}
+ V=\frac{B_*}{1-m}+\sum_i e^{-S_i}V^{(i)} .
+\end{equation}
+
+Here $V^{(i)}$ is the same function of the $i$th child tree. Start
+with the constant $d$ on every subtree and iterate the right side.
+This preserves the mean since $b/(1-m)+md=d$. For inputs of equal
+mean the map contracts the $L^2$ distance by $\sqrt r$, by conditional
+independence of the centered differences. The sums exist in $L^2$
+since $\xi$ is square-integrable. Completeness gives \eqref{eq:fixed}.
+
+Write $F(t)=w(t)X(t)$ and condition on the root birth ages. The
+conditional mean of $F(t)$ has a vanishing term $w(t)e^{-t}$ from
+the root. The contribution from $S_i\le t/2$ converges in $L^2$ to
+$d\xi$, by \eqref{eq:z} and domination by $4\sup Z\cdot\xi$.
+For later births write the contribution as
+\[
+ \int_{[0,t/2)}\E N(v)\,\rho_t(\dd v),\qquad
+ \rho_t=w(t)e^{-t}\sum_{S_i\le t}\delta_{t-S_i}.
+\]
+For each fixed $v\ge0$, \eqref{eq:births} gives
+$\rho_t([v,\infty))=w(t)e^{-t}K(t-v)\to B_* e^{-v}$ almost surely
+as $t\to\infty$. Thus on compact intervals the integrals converge
+to those against $B_*e^{-v}\,\dd v$, since $\E N(v)$ is continuous
+by nonexplosion, the continuous birth time laws and local domination.
+For $0\le j<t/2$ the contribution from $[j,j+1)$ is at most
+\[
+ 4Y^* e^{-j}\E N(j+1)=4eY^* z(j+1).
+\]
+
+This bound is summable in $L^2$ by \eqref{eq:z}. Hence the later
+contribution tends in $L^2$ to $B_*\int z=B_* /(1-m)$.
+Together the conditional means tend to the conditional mean in
+\eqref{eq:fixed}.
+
+For clarity, let $D(t)=\E(F(t)-V)^2$ and $D^*(T)=\sup_{0\le v\le T}D(v)$.
+Each such supremum is finite. Subtract the conditional means in both
+recursions. For $S_i\le t/2$ first compare the centered variables
+in the child trees using the same factor $e^{-S_i}w(t)/w(t-S_i)$
+on each side. Conditional independence bounds the squared $L^2$
+norm of the resulting sum by
+\[
+ \int_0^{t/2}\left(\frac{w(t)}{w(t-u)}\right)^2
+              D(t-u)\,\nu_2(\dd u).
+\]
+Changing the factor on the $V^{(i)}$ side to $e^{-S_i}$ costs $o(1)$
+in $L^2$, by dominated convergence with respect to the finite measure
+$\nu_2$. The centered $V^{(i)}$ terms with $S_i>t/2$ likewise have
+vanishing total $L^2$ norm. Finally the squared norm from the
+centered $F$ terms for $t/2<S_i\le t$ is at most
+\[
+ w(t)^2 \nu_2((t/2,\infty))\sup_{0\le v\le t}\E F(v)^2
+ \le 2m w(t)^2 e^{-t/2}\bigl(D^*(t)+\E V^2\bigr).
+\]
+
+The coefficient integral in the earlier bound, with $D$ replaced by
+one, tends to $r$ by domination. The triangle inequality gives
+$\sqrt{D(t)}\le o(1)+(\sqrt r+o(1))\sqrt{D^*(t)}$.
+Since $\sqrt r<1$, taking suprema first bounds $D$ uniformly.
+Returning to the integral with $t-u\ge t/2$ gives
+$\limsup\sqrt D\le\sqrt r\limsup\sqrt D$. This proves
+$F(t)\to V$ in $L^2$.
+
+\subsection{Local probabilities}
+For $s\ge3$ put $R_s=s(\log s)^2 e^{-T_s}$. Given $x>0$, put
+$t=\log(s(\log s)^2/x)$. At $t\ge0$ we have
+\[
+ \PP(R_s\ge x)=\PP\left(F(t)\ge x\frac{w(t)}{(\log s)^2}\right).
+\]
+If $t<0$ the probability is zero. For fixed $x$ the threshold tends
+to $x$, giving $R_s\Rightarrow V$. For $x\le\sqrt{s}$ the probabilities
+are bounded by $C/x^2$ by the second moment bound, since
+$t\ge(\log s)/2$. Above $\sqrt s$ use $C(\log s)^4/x^2$, whose
+integral there tends to zero. Thus $R_s$ is uniformly integrable.
+Multiplying by $s/(1+W_s)$ as in Section~\ref{sec:square} gives
+\[
+ \lim_{s\to\infty}s^2(\log s)^2\pi_s=\E V=d=\frac49 .
+\]
+This proves the counterexample.
+
+
+\section{Scope}
+
+The criterion requires a limit for $A_j/j$. The counterexample
+suffices for the universal claim about proportionality, but the proof
+of the exponent does not address arbitrary oscillations of this ratio.
+All size asymptotics concern the limiting probabilities. They give no
+uniform approximation for sizes growing with the finite tree.
+
+The accompanying Lean development proves the numbered results in
+Section~\ref{sec:direct} for the explicit stopped recursion. The
+identification with empirical tree frequencies, equality in the mean
+bound, the general criterion and the logarithmic equivalent are
+analytic arguments in this paper. The exact rational checks in
+\texttt{checks/fringe.py} compare the recursion with the growth of
+finite ordered trees.
+
+\begin{thebibliography}{99}
+
+\bibitem{Blackwell}
+D. Blackwell, \emph{Extension of a renewal theorem}, Pacific J. Math.
+\textbf{3} (1953), 315--320. \doi{10.2140/pjm.1953.3.315}.
+
+\bibitem{HJ}
+C. Holmgren and S. Janson, \emph{Fringe trees, Crump--Mode--Jagers
+branching processes and $m$-ary search trees}, Probab. Surv.
+\textbf{14} (2017), 53--154. \doi{10.1214/16-PS272}.
+\arx{1601.03691}.
+
+\bibitem{KR}
+P. L. Krapivsky and S. Redner, \emph{Organization of growing random
+networks}, Phys. Rev. E \textbf{63} (2001), 066123.
+\doi{10.1103/PhysRevE.63.066123}. \arx{cond-mat/0011094}.
+
+\bibitem{RTV}
+A. Rudas, B. T\'oth and B. Valk\'o, \emph{Random trees and general
+branching processes}, Random Structures Algorithms \textbf{31}
+(2007), 186--202. \doi{10.1002/rsa.20137}. \arx{math/0503728}.
+
+
+\bibitem{S}
+Y. Shmalo, \emph{The local limit of preferential attachment graphs
+with fixed out-degree and an asymptotically linear attachment function},
+preprint, Zenodo, 2026. \doi{10.5281/zenodo.24860197}.
+
+\end{thebibliography}
+\end{document}
