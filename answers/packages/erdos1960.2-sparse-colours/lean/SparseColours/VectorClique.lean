@@ -3,7 +3,7 @@ module
 public import SparseColours.VectorEarly
 public import SparseColours.Planted
 
-/-! Planting a unique complete graph on four vertices. -/
+/-! Planting the unique complete graph of a prescribed size. -/
 
 @[expose] public section
 
@@ -20,16 +20,16 @@ variable {V : Type} {S T : Finset V} {z : Word V}
 def completeOn (S : Finset V) (z : Word V) : Prop :=
   ∀ a ∈ S.powersetCard 2, a ∈ z
 
-/-- Retain a word with no repeated edges on which every four-clique is S. -/
+/-- Retain a simple word where any clique as large as S must equal S. -/
 def uniqueAt (S : Finset V) (z : Word V) : ℝ :=
-  if z.Nodup ∧ ∀ T : Finset V, T.card = 4 → completeOn T z → T = S then 1 else 0
+  if z.Nodup ∧ ∀ T : Finset V, T.card = S.card → completeOn T z → T = S then 1 else 0
 
 private def tag (S : Finset V) (z : Word V) :=
   copyWeight (S.powersetCard 2) z * uniqueAt S z
 
 private theorem tag_spec (h : tag S z ≠ 0) :
     tag S z = 1 ∧ z.Nodup ∧ completeOn S z ∧
-      ∀ T : Finset V, T.card = 4 → completeOn T z → T = S := by
+      ∀ T : Finset V, T.card = S.card → completeOn T z → T = S := by
   unfold tag uniqueAt at h ⊢
   split at h
   · rename_i he
@@ -52,19 +52,19 @@ private theorem pair_mem {u v : V} (hu : u ∈ S) (hv : v ∈ S) (hne : u ≠ v)
   · exact h ▸ hu
   · exact (mem_singleton.mp h) ▸ hv
 
-variable [Fintype V]
+variable [Fintype V] {p : ℕ} [NeZero p]
 
 theorem valid_clique (S : Finset V) : validEdges (S.powersetCard 2) := by
   intro a ha
   obtain ⟨u,v,hne,rfl⟩ := card_eq_two.mp (mem_powersetCard.mp ha).2
   exact ⟨⟨(u,v),mem_offDiag.mpr ⟨mem_univ _,mem_univ _,hne⟩⟩,rfl⟩
 
-theorem clique_failure {x : Graph V} (hs : S.card = 4)
-    (hc : completeOn S (x.map key)) : 0 < opt 3 x := by
+theorem clique_failure {x : Graph V} (hs : S.card = p+1)
+    (hc : completeOn S (x.map key)) : 0 < opt p x := by
   by_contra! h
   obtain ⟨c,hc'⟩ := (feasible_iff _).mp h
   obtain ⟨u,hu,v,hv,hn,he⟩ := exists_ne_map_eq_of_card_lt_of_maps_to
-    (show (univ : Finset (Fin 3)).card < S.card by simp [hs])
+    (show (univ : Finset (Fin p)).card < S.card by simp [hs])
     (f:=c) (fun _ _ => mem_univ _)
   obtain ⟨e,he',hkey⟩ := Multiset.mem_map.mp (hc _ (pair_mem hu hv hn))
   have h₁ : e.val.1 ∈ ({u,v} : Finset V) := by rw [← hkey]; simp [key]
@@ -75,16 +75,17 @@ theorem clique_failure {x : Graph V} (hs : S.card = 4)
 
 /-- No word is counted for two different vertex sets. -/
 theorem unique_sum (x : Graph V) :
-    (∑ S ∈ univ.powersetCard 4, copyWeight (S.powersetCard 2) (x.map key) *
-      uniqueAt S (x.map key)) ≤ if (x.map key).Nodup then 1-feasible 3 0 x else 0 := by
-  change (∑ S ∈ univ.powersetCard 4, tag S (x.map key)) ≤ _
-  by_cases h : ∃ S ∈ univ.powersetCard 4, tag S (x.map key) ≠ 0
+    (∑ S ∈ univ.powersetCard (p+1), copyWeight (S.powersetCard 2) (x.map key) *
+      uniqueAt S (x.map key)) ≤ if (x.map key).Nodup then 1-feasible p 0 x else 0 := by
+  change (∑ S ∈ univ.powersetCard (p+1), tag S (x.map key)) ≤ _
+  by_cases h : ∃ S ∈ univ.powersetCard (p+1), tag S (x.map key) ≠ 0
   · obtain ⟨S,hs,ht⟩ := h
     obtain ⟨ho,hd,hc,hu⟩ := tag_spec ht
     have hf := clique_failure (mem_powersetCard.mp hs).2 hc
-    have hh (T) (hT : T ∈ univ.powersetCard 4) (hne : T ≠ S) : tag T (x.map key) = 0 := by
+    have hh (T) (hT : T ∈ univ.powersetCard (p+1)) (hne : T ≠ S) : tag T (x.map key) = 0 := by
       by_contra h'
-      exact hne (hu T (mem_powersetCard.mp hT).2 (tag_spec h').2.2.1)
+      exact hne (hu T ((mem_powersetCard.mp hT).2.trans (mem_powersetCard.mp hs).2.symm)
+        (tag_spec h').2.2.1)
     rw [sum_eq_single_of_mem S hs hh,ho,ite_eq_left hd,feasible,ite_eq_right hf.not_ge,sub_zero]
   · push Not at h
     rw [sum_eq_zero h]
@@ -125,8 +126,8 @@ private theorem complete_elsewhere {x : Graph V} (ha : ∀ v ∈ S, degree (inci
     exact (separate he (mem_powersetCard.mp ha').1 hd).elim
   · exact he
 
-private theorem planted_unique (hs : S.card = 4) {x : Graph V}
-    (ha : ∀ v ∈ S, degree (incident v) x = 0) (hd : (x.map key).Nodup) (hf : opt 3 x ≤ 0) :
+private theorem planted_unique (hs : S.card = p+1) {x : Graph V}
+    (ha : ∀ v ∈ S, degree (incident v) x = 0) (hd : (x.map key).Nodup) (hf : opt p x ≤ 0) :
     uniqueAt S ((S.powersetCard 2).val + x.map key) = 1 := by
   unfold uniqueAt
   apply ite_eq_left
@@ -138,22 +139,22 @@ private theorem planted_unique (hs : S.card = 4) {x : Graph V}
   · intro T hT hc
     by_cases ht : T ⊆ S
     · exact eq_of_subset_of_card_le ht (by omega)
-    exact ((clique_failure hT (complete_elsewhere ha hc ht)).not_ge hf).elim
+    exact ((clique_failure (hT.trans hs) (complete_elsewhere ha hc ht)).not_ge hf).elim
 
 def touches (S : Finset V) (x : Graph V) : ℝ :=
   ∑ v ∈ S, (degree (incident v) x : ℝ)
 
 /-- Losing a valid planted configuration requires a repetition, an edge at one
-of the planted vertices, or failure of the remaining word to admit three colours. -/
-theorem planted_bound (hs : S.card = 4) (x : Graph V) :
-    (if (x.map key).Nodup then (1:ℝ) else 0) - touches S x - (1-feasible 3 0 x) ≤
+of the planted vertices, or failure of the remaining word to admit p colours. -/
+theorem planted_bound (hs : S.card = p+1) (x : Graph V) :
+    (if (x.map key).Nodup then (1:ℝ) else 0) - touches S x - (1-feasible p 0 x) ≤
       uniqueAt S ((S.powersetCard 2).val + x.map key) := by
   have hp : 0 ≤ touches S x := sum_nonneg (fun _ _ => by positivity)
   have hu : 0 ≤ uniqueAt S ((S.powersetCard 2).val + x.map key) := by
     unfold uniqueAt; split <;> norm_num
   by_cases hd : (x.map key).Nodup
   · rw [ite_eq_left hd, feasible]
-    by_cases hf : opt 3 x ≤ 0
+    by_cases hf : opt p x ≤ 0
     · rw [ite_eq_left hf]
       by_cases ha : ∀ v ∈ S, degree (incident v) x = 0
       · rw [planted_unique hs ha hd hf]

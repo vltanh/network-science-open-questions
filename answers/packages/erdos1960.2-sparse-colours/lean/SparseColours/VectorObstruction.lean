@@ -18,12 +18,12 @@ open Occ
 
 variable {a c η : ℝ} {Q R n b D t : ℕ}
 
-theorem early_eq (Q R n t : ℕ) (hQ : 3 ≤ Q) :
-    avg (fun ω => earlyThree hQ t (hitTimes Q R n ω)) = failureProb (Fin n) 3 0 t := by
+theorem early_eq (p Q R n t : ℕ) [NeZero p] (hQ : p ≤ Q) :
+    avg (fun ω => earlyProper hQ t (hitTimes p Q R n ω)) = failureProb (Fin n) p 0 t := by
   have he (ω : Full n) :
-      earlyThree hQ t (hitTimes Q R n ω) =
-        if total (feasible 3 0) 0 ω.val ≤ (t:ℝ) then (1:ℝ) else 0 := by
-    simp only [earlyThree,← Nat.cast_le (α:=ℝ),cast_hitTimes]
+      earlyProper hQ t (hitTimes p Q R n ω) =
+        if total (feasible p 0) 0 ω.val ≤ (t:ℝ) then (1:ℝ) else 0 := by
+    simp only [earlyProper,← Nat.cast_le (α:=ℝ),cast_hitTimes,Nat.add_zero]
   simp only [he]
   rw [failureProb,Fintype.card_fin]
   congr 1
@@ -71,23 +71,22 @@ theorem binomial_early (z t b : ℕ) :
   rw [mul_avg,sub_eq_add_neg,Real.exp_add,← neg_div]
   exact mul_le_mul_of_nonneg_left (coin_laplace b) (Real.exp_pos _).le
 
-private theorem eventually_small (hc : 0 < c) (hη : 0 < η) :
-    ∀ᶠ n : ℕ in atTop, Real.exp (-(c*n)) ≤ (η/2)/(n:ℝ)^2 := by
-  obtain ⟨N,hN⟩ := exists_nat_gt (12 / (η*c^3))
+private theorem eventually_small (A : ℕ) (hc : 0 < c) (hη : 0 < η) :
+    ∀ᶠ n : ℕ in atTop, Real.exp (-(c*n)) ≤ (η/2)/(n:ℝ)^A := by
+  let C := (A+1).factorial/c^(A+1)
+  obtain ⟨N,hN⟩ := exists_nat_gt (C/(η/2))
   filter_upwards [eventually_ge_atTop N,eventually_ge_atTop 1] with n hn hn'
-  have ht : 12/(η*c^3) ≤ n := hN.le.trans (by exact_mod_cast hn)
+  have ht : C/(η/2) ≤ n := hN.le.trans (by exact_mod_cast hn)
   have hp : 0 < (n:ℝ) := by positivity
-  have h := Real.pow_div_factorial_le_exp (c*n) (by positivity) 3
-  norm_num [Nat.factorial] at h
-  rw [Real.exp_neg]
-  refine (inv_anti₀ (by positivity) h).trans ?_
-  rw [inv_div]
-  field_simp
-  linarith only [(div_le_iff₀ (by positivity)).mp ht]
+  refine (exp_power (A+1) hc hn').trans ?_
+  rw [pow_succ (n:ℝ) A,div_le_div_iff₀ (by positivity) (by positivity)]
+  have h := (div_le_iff₀ (by positivity)).mp ht
+  change C * _ ≤ _
+  linarith only [mul_le_mul_of_nonneg_right h (pow_nonneg hp.le A)]
 
-private theorem early_shift_bound (ha : 0 < a) (hD : 8/a ≤ D)
-    (hb : a*n ≤ b) (hQ : 3 ≤ Q) (z : HitIndex Q R n → ℕ) :
-    fairMean b (fun j => earlyThree hQ (n/D) (fun i => z i+j)) ≤
+private theorem early_shift_bound {p : ℕ} (ha : 0 < a) (hD : 8/a ≤ D)
+    (hb : a*n ≤ b) (hQ : p ≤ Q) (z : HitIndex p Q R n → ℕ) :
+    fairMean b (fun j => earlyProper hQ (n/D) (fun i => z i+j)) ≤
       Real.exp (-(a/8*n)) := by
   refine (binomial_early (z (⟨0,by omega⟩,⟨0,by omega⟩)) (n/D) b).trans ?_
   have h : 8 ≤ (D:ℝ)*a := (div_le_iff₀ ha).mp hD
@@ -100,24 +99,25 @@ end VectorLaw
 
 open VectorLaw Occ
 
-/-- Theorem `thm:shift-obstruction`. The early three-colourability test separates
+/-- Theorem `thm:shift-obstruction`. The early proper colouring test separates
 the law from arbitrary nonnegative translations with a linear number of fair trials. -/
 theorem shift_obstruction : ShiftObstruction := by
-  intro Q R hQ a ha
-  obtain ⟨D,hd⟩ := exists_nat_gt (max 128 (max (32 * penalty 1) (8/a)))
+  intro p Q R _ hp hQ a ha
+  obtain ⟨D,hd⟩ := exists_nat_gt (max 128 (max (8 * ((p:ℝ)+1) * penalty 1) (8/a)))
   have hD : 128 ≤ D := by exact_mod_cast (le_max_left _ _).trans hd.le
-  have hP : 32 * penalty 1 ≤ D := (le_max_left _ _).trans ((le_max_right _ _).trans hd.le)
+  have hP : 8 * ((p:ℝ)+1) * penalty 1 ≤ D :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans hd.le)
   have h₈ : 8/a ≤ D := (le_max_right _ _).trans ((le_max_right _ _).trans hd.le)
-  obtain ⟨η,hη,hclique⟩ := early_lower D hD hP
+  obtain ⟨η,hη,hclique⟩ := early_lower hp D hD hP
   refine ⟨D,η/2,by omega,by positivity,?_⟩
-  filter_upwards [eventually_ge_atTop (12*D),
-    eventually_small (by positivity : 0 < a/8) hη] with n hn hs
+  filter_upwards [hclique,eventually_small (paletteExcess p)
+    (by positivity : 0 < a/8) hη] with n hn hs
   intro b hb z
   rw [early_eq]
   have hh := (early_shift_bound ha h₈ hb hQ z).trans hs
   apply le_sub_iff_add_le.mpr
   refine (add_le_add le_rfl hh).trans ?_
   rw [← add_div,add_halves]
-  exact hclique n hn
+  exact hn
 
 end SparseColours

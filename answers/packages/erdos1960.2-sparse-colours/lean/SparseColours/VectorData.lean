@@ -15,7 +15,7 @@ noncomputable section
 namespace SparseColours
 open Occ
 
-variable {n Q R m L t : ℕ}
+variable {n P Q R m L t : ℕ} [NeZero P]
 
 /-- Counting successful prefixes includes the initial empty graph. -/
 theorem feasible_total_eq_count {V : Type} [Fintype V] (q : ℕ) [NeZero q] (r : ℕ)
@@ -25,8 +25,8 @@ theorem feasible_total_eq_count {V : Type} [Fintype V] (q : ℕ) [NeZero q] (r :
   simp only [total, feasible, sum_boole]
 
 /-- The natural crossing time and the real occupancy sum agree exactly. -/
-theorem cast_hitTimes (ω : Fresh (Fin n) (n.choose 2)) (i : HitIndex Q R n) :
-    (hitTimes Q R n ω i : ℝ) = total (feasible (i.1.val+3) i.2.val) 0 ω.val := by
+theorem cast_hitTimes (ω : Fresh (Fin n) (n.choose 2)) (i : HitIndex P Q R n) :
+    (hitTimes P Q R n ω i : ℝ) = total (feasible (P+i.1.val) i.2.val) 0 ω.val := by
   rw [hitTimes, feasible_total_eq_count, Nat.floor_natCast]
 
 namespace VectorLaw
@@ -56,15 +56,15 @@ theorem more_colours {V : Type} [Fintype V] {p q : ℕ} [NeZero p] [NeZero q]
   exact hc
 
 /-- Failure indicators for all the palette and budget pairs. -/
-def failures (Q R n : ℕ) (x : Graph (Fin n)) : HitIndex Q R n → Prop :=
-  fun i => i.2.val < opt (i.1.val+3) x
+def failures (P Q R n : ℕ) [NeZero P] (x : Graph (Fin n)) : HitIndex P Q R n → Prop :=
+  fun i => i.2.val < opt (P+i.1.val) x
 
-theorem invariant : ignoresLeaves (failures Q R n) := by
+theorem invariant (hp : 3 ≤ P) : ignoresLeaves (failures P Q R n) := by
   intro x e he
   have hd : degree (incident e.val.1) x = 0 :=
     Multiset.card_eq_zero.mpr (Multiset.filter_eq_nil.mpr he)
   funext i
-  simp only [failures, leaf_opt (show 3 ≤ i.1.val+3 by omega) x e hd]
+  simp only [failures, leaf_opt (show 3 ≤ P+i.1.val by omega) x e hd]
 
 theorem prefix_initial {V : Type} [Fintype V] {K : ℕ} (h : L ≤ K)
     (ω : Fresh V K) (hm : m ≤ L) :
@@ -77,28 +77,28 @@ theorem prefix_initial {V : Type} [Fintype V] {K : ℕ} (h : L ≤ K)
 def interior {I : Type} (t L : ℕ) (p : ℕ → I → Prop) : Prop :=
   ∀ i, ¬ p t i ∧ p L i
 
-def observed (Q R t L : ℕ) (ω : Full n) :=
-  onBand t L (failures Q R n) (prefixBag ω)
+def observed (P Q R t L : ℕ) [NeZero P] (ω : Full n) :=
+  onBand t L (failures P Q R n) (prefixBag ω)
 
-theorem observed_iff (ω : Full n) (i : HitIndex Q R n)
+theorem observed_iff (ω : Full n) (i : HitIndex P Q R n)
     (hL : L ≤ n.choose 2) (ht : t ≤ m) (hm : m ≤ L) :
-    observed Q R t L ω m i ↔ hitTimes Q R n ω i ≤ m := by
+    observed P Q R t L ω m i ↔ hitTimes P Q R n ω i ≤ m := by
   rw [observed, onBand, ite_eq_left ⟨ht,hm⟩, failures, crosses _ _ ω (hm.trans hL),
     ← cast_hitTimes ω i, Nat.cast_le]
 
 theorem interior_of_extremes [NeZero Q] (ht : t ≤ L) (hL : L ≤ n.choose 2)
-    (ω : Full n) (he : ¬ total (feasible 3 0) 0 ω.val ≤ t)
+    (ω : Full n) (he : ¬ total (feasible P 0) 0 ω.val ≤ t)
     (hl : total (feasible Q (R*n)) 0 ω.val ≤ L) :
-    interior t L (observed Q R t L ω) := by
+    interior t L (observed P Q R t L ω) := by
   intro i
-  have hq : i.1.val+3 ≤ Q := by have := i.1.isLt; omega
+  have hq : P+i.1.val ≤ Q := by have := i.1.isLt; omega
   have hr : i.2.val ≤ R*n := by have := i.2.isLt; omega
   simp only [observed, onBand, ite_eq_left (And.intro le_rfl ht),
     ite_eq_left (And.intro ht le_rfl), failures]
   constructor
   · intro h
-    have ho := more_colours (show 3 ≤ i.1.val+3 by omega) (prefixBag ω t)
-    exact he ((crosses 3 0 ω (ht.trans hL)).mp (by omega))
+    have ho := more_colours (show P ≤ P+i.1.val by omega) (prefixBag ω t)
+    exact he ((crosses P 0 ω (ht.trans hL)).mp (by omega))
   · have ho := more_colours hq (prefixBag ω L)
     have := (crosses Q (R*n) ω hL).mpr hl
     omega
@@ -111,12 +111,12 @@ theorem fresh_exists {V : Type} [Fintype V] (h : L ≤ lengthAll V) :
   Fintype.card_pos_iff.mp (fresh_pos h)
 
 theorem miss_avg [NeZero Q] (ht : t ≤ L) (hL : L ≤ n.choose 2) :
-    avg (fun ω : Full n => miss t L (observed Q R t L ω)) ≤
-      failureProb (Fin n) 3 0 t + (1 - failureProb (Fin n) Q (R*n) L) := by
+    avg (fun ω : Full n => miss t L (observed P Q R t L ω)) ≤
+      failureProb (Fin n) P 0 t + (1 - failureProb (Fin n) Q (R*n) L) := by
   have : Nonempty (Full n) := fresh_exists (by simp [lengthAll])
-  let early (ω : Full n) : ℝ := if total (feasible 3 0) 0 ω.val ≤ t then 1 else 0
+  let early (ω : Full n) : ℝ := if total (feasible P 0) 0 ω.val ≤ t then 1 else 0
   let late (ω : Full n) : ℝ := if total (feasible Q (R*n)) 0 ω.val ≤ L then 1 else 0
-  have he : failureProb (Fin n) 3 0 t = avg early := by
+  have he : failureProb (Fin n) P 0 t = avg early := by
     rw [failureProb, Fintype.card_fin]
     congr 1
     exact Subsingleton.elim _ _

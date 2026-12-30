@@ -1,9 +1,10 @@
 module
 
+public import SparseColours.VectorDefs
 public import SparseColours.Bipartite
 public import SparseColours.Peeling
 
-/-! A dense induced subgraph forced by failure of proper three-colourability. -/
+/-! A dense induced subgraph forced by failure of proper colouring. -/
 
 @[expose] public section
 
@@ -28,11 +29,11 @@ private theorem inside_erase (v : V) (S : Finset V) (x : Graph V) :
   simp only [mem_erase,incident]
   grind
 
-private theorem small_palette (S : Finset V) (x : Graph V) (hs : S.card ≤ 3) :
-    opt 3 (inside S x) ≤ 0 := by
+private theorem small_palette {p : ℕ} [NeZero p] (S : Finset V) (x : Graph V) (hs : S.card ≤ p) :
+    opt p (inside S x) ≤ 0 := by
   obtain ⟨f⟩ := Function.Embedding.nonempty_of_card_le
-    (show Fintype.card S ≤ Fintype.card (Fin 3) by simpa)
-  let c (v : V) : Fin 3 := if hv : v ∈ S then f ⟨v,hv⟩ else 0
+    (show Fintype.card S ≤ Fintype.card (Fin p) by simpa)
+  let c (v : V) : Fin p := if hv : v ∈ S then f ⟨v,hv⟩ else 0
   refine (feasible_iff _).mpr ⟨c,?_⟩
   intro e he
   have h := (Multiset.mem_filter.mp he).2
@@ -66,48 +67,71 @@ private theorem degree_sum (S : Finset V) (x : Graph V)
       ih (fun a ha => hx a (Multiset.mem_cons_of_mem ha)),Multiset.card_cons]
     omega
 
-/-- Minimality forces degree at least three. Together with the vertex count
-this gives two more internal edges than vertices, even for a multigraph. -/
-theorem dense_witness (x : Graph V) (hx : 0 < opt 3 x) :
-    ∃ S : Finset V, 4 ≤ S.card ∧ S.card+2 ≤ (inside S x).card := by
-  let bad := univ.filter (fun S : Finset V => 0 < opt 3 (inside S x))
+theorem excess_positive {p : ℕ} (hp : 3 ≤ p) : 0 < paletteExcess p := by
+  have h := Nat.mul_le_mul (show 4 ≤ p+1 by omega) (show 1 ≤ p-2 by omega)
+  unfold paletteExcess
+  omega
+
+theorem clique_size {p : ℕ} (hp : 3 ≤ p) :
+    (p+1).choose 2 = p+1 + paletteExcess p := by
+  have h : (p+1)*p = (p+1)*(p-2) + (p+1)*2 := by
+    rw [← Nat.mul_add, Nat.sub_add_cancel (show 2 ≤ p by omega)]
+  rw [Nat.choose_two_right,Nat.add_sub_cancel,h,Nat.add_mul_div_right _ _ (by decide)]
+  exact Nat.add_comm _ _
+
+private theorem degree_excess {p k e : ℕ} (hp : 3 ≤ p) (hk : p+1 ≤ k) (he : k*p ≤ 2*e) :
+    k + paletteExcess p ≤ e := by
+  have hh := Nat.mul_le_mul_right (p-2) hk
+  have hu : k*(p-2)+k*2 = k*p := by
+    rw [← Nat.mul_add,Nat.sub_add_cancel (show 2 ≤ p by omega)]
+  unfold paletteExcess
+  omega
+
+/-- Minimality forces degree at least p. Together with the vertex count this
+gives at least the edge excess of the complete graph on p+1 vertices. -/
+theorem dense_witness {p : ℕ} [NeZero p] (hp : 3 ≤ p) (x : Graph V) (hx : 0 < opt p x) :
+    ∃ S : Finset V, p+1 ≤ S.card ∧ S.card + paletteExcess p ≤ (inside S x).card := by
+  let bad := univ.filter (fun S : Finset V => 0 < opt p (inside S x))
   have hu : inside univ x = x := by simp [inside]
   have hne : bad.Nonempty := ⟨univ,mem_filter.mpr ⟨mem_univ _,by rwa [hu]⟩⟩
   obtain ⟨S,hS,hmin⟩ := exists_min_image bad Finset.card hne
   have hs := (mem_filter.mp hS).2
-  have hfour : 4 ≤ S.card := by
+  have hlarge : p+1 ≤ S.card := by
     by_contra! h
-    exact hs.not_ge (small_palette S x (by omega))
-  have hdeg (v : V) (hv : v ∈ S) : 3 ≤ (star (inside S x) v).card := by
+    exact hs.not_ge (small_palette (p:=p) S x (by omega))
+  have hdeg (v : V) (hv : v ∈ S) : p ≤ (star (inside S x) v).card := by
     by_contra! h
     have hh : S.erase v ∈ bad := by
       apply mem_filter.mpr
       refine ⟨mem_univ _,?_⟩
-      rwa [inside_erase,← peel_one 3 _ _ h]
+      rwa [inside_erase,← peel_one p _ _ h]
     have he := hmin _ hh
     rw [card_erase_of_mem hv] at he
     omega
   have h := sum_le_sum hdeg
   rw [degree_sum S (inside S x) (fun _ he => (Multiset.mem_filter.mp he).2),
     sum_const,smul_eq_mul] at h
-  exact ⟨S,hfour,by omega⟩
+  exact ⟨S,hlarge,degree_excess hp hlarge h⟩
 
-def excess (S : Finset V) (x : Graph V) : ℝ :=
-  if S.card+2 ≤ (inside S x).card then 1 else 0
+def excess (A : ℕ) (S : Finset V) (x : Graph V) : ℝ :=
+  if S.card+A ≤ (inside S x).card then 1 else 0
 
-theorem union_bound (x : Graph V) :
-    1 - feasible 3 0 x ≤
-      ∑ k ∈ Icc 4 (Fintype.card V), ∑ S ∈ univ.powersetCard k, excess S x := by
-  have hp (S : Finset V) : 0 ≤ excess S x := by unfold excess; split <;> norm_num
-  have hq (k : ℕ) : 0 ≤ ∑ S ∈ univ.powersetCard k, excess S x :=
-    sum_nonneg fun S _ => hp S
-  by_cases hx : opt 3 x ≤ 0
+theorem union_bound {p : ℕ} [NeZero p] (hp : 3 ≤ p) (x : Graph V) :
+    1 - feasible p 0 x ≤
+      ∑ k ∈ Icc (p+1) (Fintype.card V),
+        ∑ S ∈ univ.powersetCard k, excess (paletteExcess p) S x := by
+  have hpos (S : Finset V) : 0 ≤ excess (paletteExcess p) S x := by
+    unfold excess
+    split <;> norm_num
+  have hq (k : ℕ) : 0 ≤ ∑ S ∈ univ.powersetCard k, excess (paletteExcess p) S x :=
+    sum_nonneg fun S _ => hpos S
+  by_cases hx : opt p x ≤ 0
   · rw [feasible,ite_eq_left hx,sub_self]
     exact sum_nonneg fun k _ => hq k
-  obtain ⟨S,hs,hh⟩ := dense_witness x (lt_of_not_ge hx)
+  obtain ⟨S,hs,hh⟩ := dense_witness hp x (lt_of_not_ge hx)
   have hm : S ∈ univ.powersetCard S.card := mem_powersetCard.mpr ⟨subset_univ _,rfl⟩
-  have ht : S.card ∈ Icc 4 (Fintype.card V) := mem_Icc.mpr ⟨hs,S.card_le_univ⟩
-  refine le_trans ?_ ((single_le_sum (fun T _ => hp T) hm).trans
+  have ht : S.card ∈ Icc (p+1) (Fintype.card V) := mem_Icc.mpr ⟨hs,S.card_le_univ⟩
+  refine le_trans ?_ ((single_le_sum (fun T _ => hpos T) hm).trans
     (single_le_sum (fun k _ => hq k) ht))
   rw [feasible,ite_eq_right hx,sub_zero,excess,ite_eq_left hh]
 
@@ -149,10 +173,10 @@ private theorem moment_bound (hn : 2 ≤ Fintype.card V) (S : Finset V)
     congr 1
     ring
 
-theorem excess_bound (hn : 2 ≤ Fintype.card V) (hm : 128*m ≤ Fintype.card V)
-    (S : Finset V) (hs : 4 ≤ S.card) :
-    draws (excess S) m 0 ≤
-      Real.exp (S.card:ℝ) * ((S.card:ℝ)/(128*Fintype.card V))^(S.card+2) := by
+theorem excess_bound (A : ℕ) (hn : 2 ≤ Fintype.card V) (hm : 128*m ≤ Fintype.card V)
+    (S : Finset V) (hs : 1 ≤ S.card) :
+    draws (excess A S) m 0 ≤
+      Real.exp (S.card:ℝ) * ((S.card:ℝ)/(128*Fintype.card V))^(S.card+A) := by
   have hn' : 0 < (Fintype.card V : ℝ) := by exact_mod_cast (by omega : 0 < Fintype.card V)
   have hs' : 0 < (S.card:ℝ) := by exact_mod_cast (by omega : 0 < S.card)
   have hm' : 128*(m:ℝ) ≤ Fintype.card V := by exact_mod_cast hm
@@ -162,7 +186,7 @@ theorem excess_bound (hn : 2 ≤ Fintype.card V) (hm : 128*m ≤ Fintype.card V)
     rw [le_div_iff₀ hs']
     have h : (S.card:ℝ) ≤ Fintype.card V := by exact_mod_cast S.card_le_univ
     linarith only [h,hn']
-  have hp (x : Graph V) : u^(S.card+2) * excess S x ≤ moment S u x := by
+  have hp (x : Graph V) : u^(S.card+A) * excess A S x ≤ moment S u x := by
     unfold excess moment
     split
     · rename_i h
@@ -176,7 +200,7 @@ theorem excess_bound (hn : 2 ≤ Fintype.card V) (hm : 128*m ≤ Fintype.card V)
     unfold u
     field_simp
     linarith only [hm']
-  have hpow : ((S.card:ℝ)/(128*Fintype.card V))^(S.card+2) = (u^(S.card+2))⁻¹ := by
+  have hpow : ((S.card:ℝ)/(128*Fintype.card V))^(S.card+A) = (u^(S.card+A))⁻¹ := by
     rw [← inv_pow]
     unfold u
     rw [inv_div]

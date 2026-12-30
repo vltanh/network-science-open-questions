@@ -13,7 +13,7 @@ noncomputable section
 namespace SparseColours.VectorLaw
 open Occ
 
-variable {n Q R b j m L t : ℕ}
+variable {n P Q R b j m L t : ℕ} [NeZero P]
 variable {I A X Y : Type}
 
 /-- Read the first failure in the interval. The value off the crossing event is immaterial. -/
@@ -32,27 +32,27 @@ theorem decode_eq {p : ℕ → I → Prop} (ht : t ≤ L) (hg : interior t L p)
   exact (Nat.sInf_le hmem).antisymm ((hf i _ hs.1 hs.2.1).mp hs.2.2)
 
 /-- Crossing indices of the hidden process, translated back by the fixed offset. -/
-def base (Q R t b : ℕ) (x : ℕ → Graph (Fin n)) : HitIndex Q R n → ℕ :=
-  fun i => t-b + sInf {s | failures Q R n (x s) i}
+def base (P Q R t b : ℕ) [NeZero P] (x : ℕ → Graph (Fin n)) : HitIndex P Q R n → ℕ :=
+  fun i => t-b + sInf {s | failures P Q R n (x s) i}
 
-def shifted (Q R t L j : ℕ) (x : ℕ → Graph (Fin n)) :=
-  onBand t L (failures Q R n) (fun m => x (m-t+j))
+def shifted (P Q R t L j : ℕ) [NeZero P] (x : ℕ → Graph (Fin n)) :=
+  onBand t L (failures P Q R n) (fun m => x (m-t+j))
 
 theorem decode_shifted (ht : t ≤ L) (hb : b ≤ t) (hj : j ≤ b)
     {x : ℕ → Graph (Fin n)} (hx : Monotone x)
-    (hg : interior t L (shifted Q R t L j x)) :
-    decode t L (shifted Q R t L j x) = fun i => base Q R t b x i + (b-j) := by
+    (hg : interior t L (shifted P Q R t L j x)) :
+    decode t L (shifted P Q R t L j x) = fun i => base P Q R t b x i + (b-j) := by
   apply decode_eq ht hg
   intro i m htm hmL
-  have hm : ∀ {a d : ℕ}, a ≤ d → failures Q R n (x a) i → failures Q R n (x d) i :=
-    fun h e => lt_of_lt_of_le e (opt_mono (i.1.val+3) (hx h))
-  let S := {s | failures Q R n (x s) i}
+  have hm : ∀ {a d : ℕ}, a ≤ d → failures P Q R n (x a) i → failures P Q R n (x d) i :=
+    fun h e => lt_of_lt_of_le e (opt_mono (P+i.1.val) (hx h))
+  let S := {s | failures P Q R n (x s) i}
   have hi := hg i
   simp only [shifted, onBand, ite_eq_left (And.intro le_rfl ht),
     ite_eq_left (And.intro ht le_rfl), Nat.sub_self, zero_add] at hi
   have hs := Nat.sInf_mem (show S.Nonempty from ⟨L-t+j, hi.2⟩)
   have hj' : j < sInf S := lt_of_not_ge fun he => hi.1 (hm he hs)
-  have he : failures Q R n (x (m-t+j)) i ↔ sInf S ≤ m-t+j :=
+  have he : failures P Q R n (x (m-t+j)) i ↔ sInf S ≤ m-t+j :=
     ⟨fun h => Nat.sInf_le (s:=S) h,fun h => hm h hs⟩
   rw [shifted, onBand, ite_eq_left ⟨htm,hmL⟩, he]
   change _ ↔ t-b + sInf S + (b-j) ≤ m
@@ -119,9 +119,9 @@ theorem avg_initial_fin (h : m ≤ n.choose 2) (f : Fresh (Fin n) m → ℝ) :
   refine Eq.trans ?_ (he.trans ?_) <;> congr 1 <;> exact Subsingleton.elim _ _
 
 theorem avg_observed (h : L+t ≤ n.choose 2)
-    (f : (ℕ → HitIndex Q R n → Prop) → ℝ) :
-    avg (fun ω : Full n => f (observed Q R t L ω)) =
-      avg (fun ω : Fresh (Fin n) (L+t) => f (onBand t L (failures Q R n) (prefixBag ω))) := by
+    (f : (ℕ → HitIndex P Q R n → Prop) → ℝ) :
+    avg (fun ω : Full n => f (observed P Q R t L ω)) =
+      avg (fun ω : Fresh (Fin n) (L+t) => f (onBand t L (failures P Q R n) (prefixBag ω))) := by
   rw [← avg_initial_fin h]
   congr 1
   funext ω
@@ -134,19 +134,19 @@ theorem avg_observed (h : L+t ≤ n.choose 2)
 
 abbrev Experiment (n t L : ℕ) := Fresh (Fin n) (L+t) × (Fin t → Bool)
 
-def translated (Q R t L b : ℕ) (x : Experiment n t L → ℕ → Graph (Fin n))
+def translated (P Q R t L b : ℕ) [NeZero P] (x : Experiment n t L → ℕ → Graph (Fin n))
     (s : Experiment n t L × (Fin b → Bool)) :=
-  shifted Q R t L (heads s.2) (x s.1)
+  shifted P Q R t L (heads s.2) (x s.1)
 
-theorem shift_full (Q R : ℕ) {ε : ℝ} (h : PathShift n t L b ε)
+theorem shift_full (P Q R : ℕ) [NeZero P] (hp : 3 ≤ P) {ε : ℝ} (h : PathShift n t L b ε)
     (hL : L+t ≤ n.choose 2) :
     ∃ x : Experiment n t L → ℕ → Graph (Fin n), (∀ s, Monotone (x s)) ∧
-      close ε (observed (n:=n) Q R t L) (translated Q R t L b x) := by
+      close ε (observed (n:=n) P Q R t L) (translated P Q R t L b x) := by
   obtain ⟨x,hx,hs⟩ := h
   refine ⟨fun s => x s.1 s.2, fun s => hx s.1 s.2, ?_⟩
   intro f hf
   rw [avg_observed hL,avg_product,avg_product]
-  exact hs _ invariant f hf
+  exact hs _ (invariant hp) f hf
 
 theorem heads_le (σ : Fin b → Bool) : heads σ ≤ b := by
   simpa only [heads, card_univ, Fintype.card_fin] using
