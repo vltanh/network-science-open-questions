@@ -112,6 +112,19 @@ import all MayerRatios.FlowLimit
 import all MayerRatios.FlowPath
 import all MayerRatios.FlowPoint
 import all MayerRatios.FlowSum
+import all MayerRatios.GapBounds
+import all MayerRatios.GapCertified
+import all MayerRatios.GapContinuity
+import all MayerRatios.GapDeriv
+import all MayerRatios.GapHankel
+import all MayerRatios.GapIntegral
+import all MayerRatios.GapIntegralBox
+import all MayerRatios.GapIntegralKernel
+import all MayerRatios.GapIntegralLabels
+import all MayerRatios.GapIntegralOrder
+import all MayerRatios.GapSandwich
+import all MayerRatios.GapStrict
+import all MayerRatios.GapTable
 import all MayerRatios.Ghost
 import all MayerRatios.GhostBranch
 import all MayerRatios.GhostBranchCount
@@ -158,6 +171,7 @@ import all MayerRatios.LogConvex
 import all MayerRatios.Logarithm
 import all MayerRatios.Marked
 import all MayerRatios.Mass
+import all MayerRatios.MatrixFailure
 import all MayerRatios.Mixtures
 import all MayerRatios.Modulus
 import all MayerRatios.Moments
@@ -200,6 +214,9 @@ import all MayerRatios.Relabel
 import all MayerRatios.RenewInterval
 import all MayerRatios.Rigidity
 import all MayerRatios.RodEquality
+import all MayerRatios.RodGram
+import all MayerRatios.RodGramIntegral
+import all MayerRatios.RodGramKernel
 import all MayerRatios.RodRate
 import all MayerRatios.Rods
 import all MayerRatios.RootSymmetry
@@ -365,6 +382,11 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.pressureContinuation,
     `MayerRatiosChallenge.pressureSingularity,
     `MayerRatiosChallenge.differenceBounds,
+    `MayerRatiosChallenge.shellPressure,
+    `MayerRatiosChallenge.negativeSquare,
+    `MayerRatiosChallenge.noSymmetricPowers,
+    `MayerRatiosChallenge.strictHankel,
+    `MayerRatiosChallenge.lateFailure,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,

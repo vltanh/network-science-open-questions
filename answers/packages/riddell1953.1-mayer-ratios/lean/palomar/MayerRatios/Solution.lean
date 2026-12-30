@@ -9,6 +9,7 @@ public import MayerRatios.HardEqual
 public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
 public import MayerRatios.HotSlope
+public import MayerRatios.MatrixFailure
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
 public import MayerRatios.TreeEndpoint
@@ -750,6 +751,38 @@ theorem differenceBounds (l : ℕ) :
       let v := fun i => (growth f)⁻¹ ^ i * rooted f i
       |difference l v n| ≤ K * v n * (Real.log (n+1:ℝ) / Real.sqrt (n+1:ℝ))^l := by
   exact MayerRatios.differenceBounds l
+
+
+/-- The exact pressure equation for a core of length three and an excluded shell. -/
+theorem shellPressure (b : ℝ) (hb : b ∈ Set.Icc (4:ℝ) 6) :
+    Repulsive (shell b) ∧ ∀ t : ℝ, let P := physicalPressure (shell b) t
+      P = Real.exp t * (Real.exp (-3*P) + Real.exp (-6*P) - Real.exp (-b*P)) := by
+  exact MayerRatios.shellPressure b hb
+
+/-- A translation-invariant gas with a negative Hankel direction. -/
+theorem negativeSquare :
+    Repulsive (shell 4) ∧ ∃ c : Fin 17 → ℝ, hankel (moment (shell 4)) 17 c < 0 := by
+  exact MayerRatios.negativeSquare
+
+/-- Symmetric powers cannot represent these moments, even in a real pre-Hilbert space. -/
+theorem noSymmetricPowers {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (T : E →ₗ[ℝ] E) (hT : ∀ x y : E, inner ℝ (T x) y = inner ℝ x (T y)) (v : E) :
+    ¬ ∀ n : ℕ, moment (shell 4) n = inner ℝ v ((T ^ n) v) := by
+  exact MayerRatios.noSymmetricPowers T hT v
+
+/-- A positive Hankel functional from a repulsive gas is strictly positive on nonzero squares. -/
+theorem strictHankel {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (hs : ∀ k (c : Fin k → ℝ), 0 ≤ hankel (moment f) k c)
+    (m : ℕ) (a : Fin m → ℝ) (ha : a ≠ 0) :
+    0 < hankel (moment f) m a := by
+  exact MayerRatios.strictHankel hd hf hs m a ha
+
+/-- No finite initial block certifies Hankel positivity, even within this family. -/
+theorem lateFailure (m : ℕ) :
+    ∃ b ∈ Set.Icc (4:ℝ) 6, Repulsive (shell b) ∧
+      (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment (shell b)) m c) ∧
+      ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment (shell b)) k c < 0 := by
+  exact MayerRatios.lateFailure m
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
