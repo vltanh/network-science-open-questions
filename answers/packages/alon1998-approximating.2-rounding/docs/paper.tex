@@ -1,0 +1,372 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.37in,textheight=9.05in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\newtheorem*{main}{Main theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Gaussian rounding for the Lov\'asz number]{Gaussian rounding for the Lov\'asz number\\ at polylogarithmic independence}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C69. Secondary 05C55, 05C15, 05D40}
+\keywords{Lov\'asz number, Ramsey theory, vector coloring, independent set}
+\date{}
+\begin{document}
+\begin{abstract}
+How large can the Lov\'asz number of an $n$-vertex graph be when
+its independence number is at most $(\log n)^2$?
+We give an upper bound of $(1/3+o(1))n\log\log n/\log n$.
+More generally, if the independence number is at most $(\log n)^c$
+for fixed $c>1$, the coefficient is $(c-1)/3$.
+We apply the sparse Ramsey theorem inside a Gaussian sample
+of a vector coloring and iterate the resulting degree bound
+in neighborhoods. The argument uses the distribution of edges in
+the sample even when deleting one endpoint per edge would give
+no useful estimate.
+\end{abstract}
+\maketitle
+
+\section{The ratio and the coloring parameter}
+
+Alon and Kahale~\cite[\S7, question 2]{ak} ask whether the upper
+bound of order $n/(\log n)^2$ for the ratio $\vartheta(G)/\alpha(G)$
+is sharp. Here $\vartheta$ is the Lov\'asz number and $\alpha$ the
+independence number. All logarithms below are natural.
+Feige~\cite[Theorem~1.2]{feige} obtains a ratio at least
+$n/\exp(O(\sqrt{\log n}))$ along an infinite family.
+A construction in~\cite[\S4]{cube} gives order at least
+$n/(\log n)^3$ with $\alpha=O((\log n)^2)$ and
+$\vartheta=\Omega(n/\log n)$. We study the upper bound in this range.
+
+\begin{main}
+Let $G$ have $n$ vertices and $\alpha(G)\le a$. Put $L=\log n$.
+For $n$ sufficiently large and $L\le a\le\exp(\sqrt L)$, put
+$Y=\log(a/L)$. Then
+\begin{equation}\label{eq:main}
+ \frac{3L}{n}\vartheta(G)\le Y+2\log(1+Y)+67 .
+\end{equation}
+If a graph on $m$ vertices with independence number at most $a$
+admits a vector $q$-coloring, where $2\le q\le a$ is integral, then
+\begin{equation}\label{eq:vector}
+ m^{3/(q+1)}\le e^{30}\frac aq\left(1+\log\frac aq\right).
+\end{equation}
+\end{main}
+
+For $a=L^c$ with fixed $c>1$, the first bound gives
+$\vartheta(G)\le ((c-1)/3+o(1))n\log L/L$.
+In particular, if $\alpha(G)\asymp L^2$, then
+$\vartheta(G)/\alpha(G)=O(n\log L/L^3)$.
+The unrestricted ratio question remains open.
+
+A vector $q$-coloring assigns unit vectors $v_i$ to the vertices
+with $\ip{v_i}{v_j}\le-1/(q-1)$ on edges. A clique has size at
+most $q$, by squaring the sum of its vectors. The ordinary Ramsey
+recurrence thus gives $m\le\binom{\lfloor a\rfloor+q}{q}
+\le(e(1+a/q))^q$. Its leading coefficient in the bound for
+$\log m$ when $a/q\to\infty$ is $1$ in place of the $1/3$ from
+\eqref{eq:vector} for growing $q$.
+The Gaussian rounding and neighborhood argument of Karger, Motwani
+and Sudan~\cite[Lemmas~4.3 and 7.6]{kms} gives an independent set of
+order at least $m^{3/(q+1)}/\sqrt{\log m}$ up to an absolute factor.
+The distinction in \eqref{eq:vector} is the dependence on $a/q$.
+The bound has the exponent $3/(q+1)$ with a factor of order
+$q/(1+\log(a/q))$ multiplying $m^{3/(q+1)}$ in the lower bound
+for $a$. This factor diverges when $q$ grows faster than $\log a$.
+
+\section{A large Gaussian sample}
+
+Fix $a\ge q\ge3$, with $q$ integral, and write
+\[
+ T=\log(a/q),\quad E=\log(1+T),\quad H=T+E,\qquad M=a e^{4q}.
+\]
+Consider a graph of order $m>4M$ satisfying the assumptions
+of \eqref{eq:vector}. Choose a standard Gaussian vector $g$ in
+the Euclidean span of the coloring. Keep vertex $i$ if
+$\ip{g}{v_i}\ge t$, with $t>0$ chosen so that the single-vertex
+probability is $p=2M/m$. Let $S$ be the resulting vertex set.
+
+\begin{lemma}\label{lem:gaussian}
+If $x,y\ge t\ge0$ and $r\ge0$, then
+\[
+ r^2(x^2+y^2)+2rxy \ge 2rt^2(1+r).
+\]
+\end{lemma}
+\begin{proof}
+Use $x^2,y^2,xy\ge t^2$.
+\end{proof}
+
+For an edge the two Gaussian coordinates have correlation $-r$
+with $r\ge 1/(q-1)$. Conditional on the first coordinate $x\ge t$,
+the chance that the second exceeds $t$ decreases with $r$,
+since the threshold for a standard normal is
+$(t+rx)/\sqrt{1-r^2}$. At $r=1$ the chance is zero.
+For $r=1/(q-1)$ the bivariate normal density divided by the product
+density at $x,y\ge t$ is
+\[
+ (1-r^2)^{-1/2}
+ \exp\left(-\frac{r^2(x^2+y^2)+2rxy}{2(1-r^2)}\right)
+ \le 2e^{-t^2/(q-2)}
+\]
+by Lemma~\ref{lem:gaussian}. Consequently each edge survives
+with probability at most $2p^2e^{-t^2/(q-2)}$.
+
+For the lower bound we use the Erd\H{o}s--Szemer\'edi
+theorem~\cite{es} in the explicit form
+of~\cite[Theorem~8.1.4]{wi}. For $1/s\le\epsilon\le1/2$,
+a graph on $s$ vertices of edge density at most $\epsilon$
+has a clique or independent set of size at least
+$\log s/(30\epsilon\log(1/\epsilon))$. The logarithm bases cancel.
+
+\begin{lemma}\label{lem:density}
+For $q,a>0$, $T\ge0$, $E\le T$ and $z\le T+E+9$,
+\[
+ 30\frac{q}{4096a(1+T)} z a <4q .
+\]
+\end{lemma}
+\begin{proof}
+Cancel $a$ and use $z\le 2T+9$.
+\end{proof}
+
+Every induced subgraph of order $s\ge M$ has density greater than
+$\delta=q/(4096a(1+T))$. Otherwise apply the theorem with
+$\epsilon=\max(\delta,1/s)$. Both clique and independence numbers
+are at most $a$. When $\epsilon=1/s$ the asserted homogeneous
+size is at least $s/30>a$. When $\epsilon=\delta$, use
+$z=\log(1/\delta)=T+E+\log 4096$ in Lemma~\ref{lem:density}.
+Again the lower bound exceeds $a$ since $\log s\ge4q$.
+
+\begin{lemma}\label{lem:mass}
+On a finite probability space suppose $\EE s=2$, $e\ge0$ and
+$e\ge d s^2/2$ whenever $s\ge1$, for some $d\ge0$.
+Then $\EE e\ge d$.
+\end{lemma}
+\begin{proof}
+Pointwise $e\ge d(s-1)$, using $s^2/2\ge s-1$ for $s\ge1$.
+Take expectations.
+\end{proof}
+
+Use the finite law of $S$, with $s=|S|/M$ and $e$ the number of
+\emph{ordered} edges induced by $S$ divided by $M^2$. For $s\ge1$,
+$|S|(|S|-1)\ge |S|^2/2$. The density bound thus gives the
+hypothesis of Lemma~\ref{lem:mass} with $d=e^{-H-9}\le\delta$.
+Writing $F=\log m$ and taking any $B$ with maximum degree at most
+$\exp B$, the upper estimate on edge survival gives
+\begin{equation}\label{eq:edge}
+ \EE e\le \frac{m e^B}{M^2} 2 p^2 e^{-b}
+       \le \exp(B-F-b+3),\qquad b=t^2/(q-2).
+\end{equation}
+
+\section{The recurrence}
+
+The normal tail satisfies
+\[
+ \frac{e^{-t^2/2}}{16(1+t)}\le p\le e^{-t^2/2}.
+\]
+For the lower estimate integrate the density from $t$ to
+$t+1/(1+t)$, using $(2\pi)^{-1/2}e^{-3/2}>1/16$.
+The upper estimate follows from the exponential moment.
+Hence $t^2\le 2F$, and $(1+t)^2\le4(1+F)$.
+Substituting $p=2M/m$ in the lower bound gives
+\[
+ 2F\le(q-2)b+2(T+\log q+4q)+\log(1+F)+12 .
+\]
+
+\begin{lemma}\label{lem:tail}
+Suppose $q\ge3$, $y\le q$, $T\le H$, $Z\le H-T+2q$ and
+$2F\le(q-2)b+2(T+y+4q)+Z+12$. Then
+\[
+ 2F\le(q-2)b+2H+16q .
+\]
+\end{lemma}
+\begin{proof}
+Substitute the bounds on $y,Z$ and use $12\le4q$.
+\end{proof}
+
+The ordinary Ramsey estimate gives $F\le q(2+T)$, so
+$1+F\le 3q(1+T)$. Take $Z=\log(1+F)\le E+2q$ and
+$y=\log q$ in Lemma~\ref{lem:tail}.
+
+Call a finite law on $s,e$ with parameter $b$ admissible for
+$(q,F,B,H)$ if it satisfies the hypotheses of Lemma~\ref{lem:mass}
+with $d=\exp(-H-9)$, together with
+\begin{equation}\label{eq:input}
+ \EE e\le \exp(B-F-b+3),\qquad
+ 2F\le(q-2)b+2H+16q .
+\end{equation}
+Thus the Gaussian experiment supplies such a law whenever $m>4M$.
+
+\begin{lemma}\label{lem:step}
+If $q\ge3$ and an admissible law exists, then
+\[
+ q F\le(q-2)B+q(H+28).
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:mass} and the first inequality in \eqref{eq:input}
+give $F+b\le B+H+12$. Multiply by $q-2$ and add the second
+inequality in \eqref{eq:input}.
+\end{proof}
+
+Consider functions $F_q,H_q$ of integral $q$ up to $Q\ge2$.
+We impose $F_2\le H_2+10$ and, for $3\le q\le Q$,
+\begin{equation}\label{eq:profile}
+\begin{gathered}
+ H_q\ge0,\qquad (q-1)(H_{q-1}-H_q)\le2,\\
+ F_q\le H_q+6q\quad\text{or an admissible law exists for }
+ (q,F_q,F_{q-1},H_q).
+\end{gathered}
+\end{equation}
+Call these the recurrence hypotheses.
+
+\begin{theorem}\label{thm:order}
+Under the recurrence hypotheses,
+\[
+ 3F_Q\le(Q+1)(H_Q+30).
+\]
+\end{theorem}
+\begin{proof}
+Induct on the index, starting at $2$. The small-order alternative
+in \eqref{eq:profile} suffices since $H_q\ge0$ for $q\ge3$.
+Otherwise Lemma~\ref{lem:step} and induction give
+\[
+ 3F_q\le(q-2)(H_{q-1}+30)+3(H_q+28)
+       \le(q+1)(H_q+30),
+\]
+using $(q-2)(H_{q-1}-H_q)\le2$.
+\end{proof}
+
+Fix $a\ge Q$. For $2\le q\le Q$ let $F_q$ be the largest log order
+of a vector $q$-colorable graph with independence number at most $a$.
+This maximum exists by the ordinary Ramsey estimate.
+Use $H_q=T_q+\log(1+T_q)$ with $T_q=\log(a/q)$.
+At $q=2$, adjacent vectors must be antipodes, so the graph is
+bipartite and $F_2\le\log(2a)\le H_2+10$. The derivative of
+$T+\log(1+T)$ is at most two for $T\ge0$, and
+$\log(q/(q-1))\le1/(q-1)$.
+
+Every neighborhood of a vector $q$-colorable graph is vector
+$(q-1)$-colorable for $q\ge3$~\cite[Lemma~4.3]{kms}.
+Indeed, project orthogonally to the complement of the central vector.
+If two neighbors are adjacent, their projected inner product is at
+most $-1/(q-1)-1/(q-1)^2$, while the product of projected lengths
+is at most $1-1/(q-1)^2$. Normalizing gives at most $-1/(q-2)$.
+A zero projection can occur only at an isolated vertex in the
+neighborhood, so one may assign an arbitrary unit vector there.
+Consequently $\exp F_{q-1}$ bounds the maximum degree.
+For a maximizing graph, if $m\le4a e^{4q}$ then
+$F_q\le H_q+6q$. Otherwise \eqref{eq:edge} and the tail estimate
+give the admissible law in \eqref{eq:profile}.
+This verifies the recurrence hypotheses and proves
+\eqref{eq:vector} by Theorem~\ref{thm:order}.
+
+\section{From vector coloring to the Lov\'asz number}
+
+\begin{lemma}\label{lem:scores}
+For real $x_i\le1$ and $c\ge0$,
+$\sum_{i=1}^n x_i\le nc+|\{i:x_i\ge c\}|$.
+\end{lemma}
+\begin{proof}
+Bound each term by $c+\mathbf 1_{\{x_i\ge c\}}$.
+\end{proof}
+
+\begin{theorem}\label{thm:handle}
+Let $F_q,H_q$ satisfy the recurrence hypotheses, $n=e^L$, $L,W>0$,
+and suppose
+\[
+ W^2\le3L,\quad W\log L\le4L,\quad
+ 3L\le QW\le3L+W,\quad H_Q+30\le W-20 .
+\]
+For $n$ real scores $x_i\le1$ with at most $\exp F_Q$ scores
+at least $1/Q$, one has $3L\sum_i x_i\le n(W+3)$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:order} gives
+\[
+ 3F_Q\le(Q+1)(W-20)\le3L+2W-60L/W
+       \le3L-3\log L.
+\]
+For the last step multiply by $W$ and apply the first two hypotheses.
+Thus $\exp F_Q\le n/L$. Use Lemma~\ref{lem:scores}
+at $c=1/Q\le W/(3L)$.
+\end{proof}
+
+To prove \eqref{eq:main}, take
+\[
+ W=Y+2\log(1+Y)+64,\qquad Q=\lceil3L/W\rceil .
+\]
+As $0\le Y\le\sqrt L$, uniformly $W\le(1+o(1))\sqrt L$ and
+$W\log L=o(L)$. Hence the first three bounds of
+Theorem~\ref{thm:handle} hold and $2\le Q\le L\le a$ for large $n$.
+Also $W\le64(1+Y)$, so
+\[
+ T_Q\le Y+\log(W/3)\le Y+\log(1+Y)+4,\qquad
+ 1+T_Q\le5(1+Y).
+\]
+This gives $H_Q+30\le W-20$.
+
+Use the handle characterization~\cite[\S3]{ak} of $\vartheta(G)$.
+Take unit vectors $u_i$ with orthogonal pairs on edges and a unit
+vector $h$ maximizing $\sum_i x_i$ where $x_i=\ip{h}{u_i}^2$.
+Change signs so that $\ip{h}{u_i}\ge0$. On the vertices with
+$x_i\ge1/Q$, project away $h$ and normalize. Adjacent projected
+vectors before normalization have inner product at most $-1/Q$
+and product of lengths at most $1-1/Q$. A zero projection can only
+occur at an isolated vertex of the induced graph. This gives a
+vector $Q$-coloring on these vertices, which therefore number
+at most $\exp F_Q$. Applying Theorem~\ref{thm:handle} proves
+\eqref{eq:main}.
+
+For comparison, if $a=L^c$ with $c>1$, the Ramsey bound alone
+allows the same level-set argument with $Q$ the ceiling of
+$L/((c-1+\epsilon)\log L)$ for fixed $\epsilon>0$. Indeed
+$Q\log(e(1+a/Q))\le ((c-1)/(c-1+\epsilon)+o(1))L$,
+so the number above the threshold is $o(n/L)$. This gives the
+coefficient $c-1$ as $\epsilon$ decreases to zero.
+If $\alpha/L\to\infty$, \eqref{eq:main} gives
+$\vartheta/\alpha=o(n/L^2)$ up to $\alpha=\exp(\sqrt L)$,
+and $\vartheta\le n$ suffices beyond this range.
+For $\alpha=o(L)$ fix any $D>0$ and take $Q=\lceil DL^2/\alpha\rceil$.
+The Ramsey bound with the other binomial index gives at most
+$(e(1+Q/\alpha))^\alpha=\exp(o(L))$ scores at least $1/Q$.
+Lemma~\ref{lem:scores} gives $\vartheta/\alpha\le n/(DL^2)+\exp(o(L))$.
+Letting $D$ grow shows that a ratio of order $n/L^2$ requires
+$\alpha\asymp L$. This range remains unresolved.
+
+\begin{thebibliography}{9}
+\bibitem{ak}
+N.~Alon and N.~Kahale,
+\emph{Approximating the independence number via the $\vartheta$-function},
+Math. Programming \textbf{80} (1998), 253--264.
+\doi{10.1007/BF01581168}.
+\bibitem{es}
+P.~Erd\H{o}s and E.~Szemer\'edi,
+\emph{On a Ramsey type theorem},
+Period. Math. Hungar. \textbf{2} (1972), 295--299.
+\bibitem{feige}
+U.~Feige, \emph{Randomized graph products, chromatic numbers, and the
+Lov\'asz $\vartheta$-function}, Combinatorica \textbf{17} (1997), 79--90.
+\doi{10.1007/BF01196133}.
+\bibitem{cube}
+Formal Network Science, \emph{The Lov\'asz number of graphs with small
+independence number}, draft (2026), \S4.
+\href{https://github.com/vltanh/network-science-open-questions/blob/6264042130286cbe20db50aa5e96494de01cdd7b/answers/packages/alon1998-approximating.1-theta/docs/paper.pdf}{Archived manuscript}.
+\bibitem{kms}
+D.~Karger, R.~Motwani and M.~Sudan,
+\emph{Approximate graph coloring by semidefinite programming},
+J. ACM \textbf{45} (1998), 246--265.
+\doi{10.1145/274787.274791}. Numbering from \arx{cs/9812008}.
+\bibitem{wi}
+Y.~Wigderson, \emph{Ramsey theory}, ETH Z\"urich lecture notes,
+Spring 2024, revision of 30 April 2025, Theorem~8.1.4, pp.~72--74.
+\href{https://ywigderson.math.ethz.ch/math/static/RamseyTheory2024LectureNotes.pdf}{Lecture notes}.
+\end{thebibliography}
+\end{document}
