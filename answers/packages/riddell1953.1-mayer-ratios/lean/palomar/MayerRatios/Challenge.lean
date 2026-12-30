@@ -399,6 +399,10 @@ def responseFactor (τ w : ℝ) := w * Real.exp (1-w-2*τ*w/(1-w))
 /-- Optimal radius comparison for a given relative increase of mass. -/
 def responseProfile (τ : ℝ) := sSup (responseFactor τ '' Set.Ioo (0:ℝ) 1)
 
+/-- Iterated forward difference of a sequence. -/
+def difference : ℕ → (ℕ → ℝ) → ℕ → ℝ
+  | 0, p, i => p i
+  | l+1, p, i => difference l p (i+1) - difference l p i
 
 end
 end MayerRatios
@@ -1034,6 +1038,14 @@ theorem pressureSingularity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : R
     ¬∃ P : ℂ → ℂ, AnalyticAt ℂ P (-(radius f : ℂ)) ∧
       ∀ᶠ z in 𝓝[Metric.ball (0:ℂ) (radius f)] (-(radius f : ℂ)),
         P z = ∑' n, (mayer f n : ℂ) * z^n := by sorry
+
+
+/-- Higher differences on the exponential growth scale, uniformly over all interactions. -/
+theorem differenceBounds (l : ℕ) :
+    ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ, N ≤ n →
+      let v := fun i => (growth f)⁻¹ ^ i * rooted f i
+      |difference l v n| ≤ K * v n * (Real.log (n+1:ℝ) / Real.sqrt (n+1:ℝ))^l := by sorry
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/

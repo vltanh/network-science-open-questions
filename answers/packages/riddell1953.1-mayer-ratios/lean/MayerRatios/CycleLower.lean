@@ -78,7 +78,7 @@ private lemma square (hh : Repulsive h) :
     simp only [hh.even,sub_neg_eq_add,add_comm x]
   simp_rw [integral_const_mul,integral_mul_const,add_comm x,hs,sq]
 
-private lemma difference (hF : Repulsive F) (hh : Repulsive h) :
+private lemma impact_difference (hF : Repulsive F) (hh : Repulsive h) :
     (∫ z, full F h z - miss F h z ∂volume.prod volume) =
       2 * (mass h * raw F 2 - impact F h 2) := by
   have hp : (∫ z, full F h z ∂volume.prod volume) = 2 * (mass h * raw F 2) := by
@@ -124,7 +124,7 @@ open CycleLower
 theorem lossLower {d : ℕ} {F h : Space d → ℝ} (hF : Repulsive F) (hh : Repulsive h)
     {t : ℝ} (ht : 0 ≤ t) (htF : ∀ x, t * h x ≤ F x) :
     t^3 * energy h ≤ 2 * (mass h * raw F 2 - impact F h 2) := by
-  rw [← square hh,← integral_const_mul,← difference hF hh]
+  rw [← square hh,← integral_const_mul,← impact_difference hF hh]
   exact integral_mono ((ring_int hh).const_mul _) ((full_int hF hh).sub (miss_int hF hh))
     (retain_path hF hh ht htF)
 

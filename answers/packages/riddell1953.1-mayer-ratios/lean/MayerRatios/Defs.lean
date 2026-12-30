@@ -399,6 +399,10 @@ def responseFactor (τ w : ℝ) := w * Real.exp (1-w-2*τ*w/(1-w))
 /-- Optimal radius comparison for a given relative increase of mass. -/
 def responseProfile (τ : ℝ) := sSup (responseFactor τ '' Set.Ioo (0:ℝ) 1)
 
+/-- Iterated forward difference of a sequence. -/
+def difference : ℕ → (ℕ → ℝ) → ℕ → ℝ
+  | 0, p, i => p i
+  | l+1, p, i => difference l p (i+1) - difference l p i
 
 end
 end MayerRatios
