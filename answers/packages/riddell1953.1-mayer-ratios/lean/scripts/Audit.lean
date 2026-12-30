@@ -97,6 +97,22 @@ import all MayerRatios.FlowLimit
 import all MayerRatios.FlowPath
 import all MayerRatios.FlowPoint
 import all MayerRatios.FlowSum
+import all MayerRatios.Ghost
+import all MayerRatios.GhostBranch
+import all MayerRatios.GhostBranchCount
+import all MayerRatios.GhostBranches
+import all MayerRatios.GhostDefs
+import all MayerRatios.GhostDelete
+import all MayerRatios.GhostDeleteSum
+import all MayerRatios.GhostDeleteTree
+import all MayerRatios.GhostDeleteWeight
+import all MayerRatios.GhostPattern
+import all MayerRatios.GhostPoisson
+import all MayerRatios.GhostScaled
+import all MayerRatios.GhostSector
+import all MayerRatios.GhostSparse
+import all MayerRatios.GhostSum
+import all MayerRatios.GhostTranspose
 import all MayerRatios.Graft
 import all MayerRatios.GraftBalanced
 import all MayerRatios.GraftCut
@@ -329,6 +345,8 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.strictProfile,
     `MayerRatiosChallenge.optimalProfile,
     `MayerRatiosChallenge.strictChange,
+    `MayerRatiosChallenge.leafMixture,
+    `MayerRatiosChallenge.angularContinuation,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,

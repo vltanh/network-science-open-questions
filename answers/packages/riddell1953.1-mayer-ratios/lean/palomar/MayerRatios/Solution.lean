@@ -1,8 +1,8 @@
 module
 
-public import MayerRatios.Angular
 public import MayerRatios.Averages
 public import MayerRatios.Dimension
+public import MayerRatios.Ghost
 public import MayerRatios.HardEqual
 public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
@@ -707,6 +707,23 @@ theorem strictChange {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
     (hf : Repulsive f) (hg : Repulsive g) (hH : 0 < ∫ x, max (g x - f x) 0) :
     limitingRadius f (∫ x, max (g x - f x) 0) < radius g := by
   exact MayerRatios.strictChange hd hf hg hH
+
+
+/-- Positive binomial expansion of the rooted coefficients at their growth scale. -/
+theorem leafMixture {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let t := 65536 * Real.exp (-(1/65536)) * (growth f)⁻¹
+    ∃ a : ℕ × ℕ → ℝ, (∀ i, 0 ≤ a i) ∧ (∀ i, i.1 + 1 < i.2 → a i = 0) ∧
+      (∀ n, HasSum (term t a n) ((growth f)⁻¹ ^ n * rooted f n)) ∧
+      ∀ n, rare t (1/16384) a n ≤ 4 * Real.exp (-(1/524288))^n := by
+  exact MayerRatios.leafMixture hd hf
+
+/-- The rooted series extends across its circle except at positive normalized argument one. -/
+theorem angularContinuation {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    ∃ F : ℂ → ℂ,
+      (∀ z : ℂ, ‖z‖ < 1 →
+        HasSum (fun n => (((growth f)⁻¹ ^ n * rooted f n : ℝ) : ℂ) * z^n) (F z)) ∧
+      ∀ z : ℂ, ‖z‖ < 1 + (1-z.re/‖z‖)/2^35 → DifferentiableAt ℂ F z := by
+  exact MayerRatios.angularContinuation hd hf
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
