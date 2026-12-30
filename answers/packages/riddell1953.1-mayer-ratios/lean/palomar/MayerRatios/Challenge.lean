@@ -826,6 +826,42 @@ theorem energyCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repul
     Tendsto (fun j => radius (g j)) atTop (𝓝 (limitingRadius f H)) ↔
       Tendsto (fun j => energy (g j - f)) atTop (𝓝 0) := by sorry
 
+/-- A coefficient of any order beyond the rooted pair detects the rod extremizer. -/
+theorem coefficientEquality {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {n : ℕ} (hn : 2 ≤ n) :
+    rooted f n = (n+1:ℝ)^n / (2^n * n.factorial) ↔
+      d = 1 ∧ ∀ i : Fin d, ∀ᵐ x ∂volume,
+        f x = if |x i| < mass f / 2 then (1:ℝ) else 0 := by sorry
+
+/-- Replacing an exclusion by two separated translates of a contraction. -/
+theorem splitExclusion {d : ℕ} (i : Fin d) {b : Space d → ℝ} (hb : Repulsive b)
+    (he : ∀ x, b x = 0 ∨ b x = 1)
+    {R : ℝ} (hR : 0 < R) (hr : ∀ x : Space d, R < |x i| → b x = 0) :
+    ∃ c : Space d → ℝ, Repulsive c ∧ (∀ x, c x = 0 ∨ c x = 1) ∧
+      (∀ x : Space d, 5*R < |x i| → c x = 0) ∧
+      mass c = mass b ∧ energy c = 3/4 * energy b := by sorry
+
+/-- Filling an interaction to one inside an exclusion of sufficient volume. -/
+theorem fillExclusion {d : ℕ} (i : Fin d) {f b : Space d → ℝ}
+    (hf : Repulsive f) (hb : Repulsive b) (he : ∀ x, b x = 0 ∨ b x = 1)
+    {R : ℝ} (hR : 0 < R) (hr : ∀ x : Space d, R < |x i| → b x = 0)
+    {H : ℝ} (hH : 0 < H) (hm : mass f + H ≤ mass b) :
+    ∃ g : Space d → ℝ, Repulsive g ∧ f ≤ g ∧ mass g - mass f = H ∧
+      (∀ x, g x = f x ∨ g x = 1) ∧ energy (g-f) ≤ energy b := by sorry
+
+/-- The infimum is unchanged when adding only hard exclusions. -/
+theorem hardInfimum {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {H : ℝ} (hH : 0 < H) :
+    IsGLB {R | ∃ g, Repulsive g ∧ f ≤ g ∧ mass g - mass f = H ∧
+      (∀ x, g x = f x ∨ g x = 1) ∧ R = radius g} (limitingRadius f H) := by sorry
+
+/-- Sharp fixed-mass modulus for pure exclusions. -/
+theorem sharpExclusions {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
+    ∃ f g : Space 1 → ℝ, Repulsive f ∧ Repulsive g ∧ mass f = 1 ∧ mass g = 1 ∧
+      (∀ x, f x = 0 ∨ f x = 1) ∧ (∀ x, g x = 0 ∨ g x = 1) ∧
+      ∃ q ∈ Set.Ioo (0:ℝ) b, (∫ x, |g x - f x|) ≤ q^3 ∧
+        a*q^2 < Real.log (radius f) - Real.log (radius g) := by sorry
+
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}
     (ht : 0 < t) (hc : 0 < c) (hB : 0 ≤ B) (hq : 0 < q) (hq' : q < 1)
