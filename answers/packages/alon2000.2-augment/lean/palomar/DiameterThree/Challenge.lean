@@ -183,4 +183,15 @@ theorem mooreCost (ε : ℝ) (hε : 0 < ε) :
       Fintype.card V = moore D → Bounded G D → Three (G ⊔ H) →
       (1 / (2 * Real.sqrt 8) - ε) * D * Real.sqrt D ≤ (#H.edgeFinset : ℝ) := by sorry
 
+/-- Every positive order below any fixed fraction of D³ admits a diameter-three graph. -/
+theorem prescribedOrder (ε : ℝ) (hε : 0 < ε) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ n : ℕ, 0 < n → (n:ℝ) ≤ (1-ε)*(D:ℝ)^3 →
+      ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V),
+        Fintype.card V = n ∧ Bounded G D ∧ Three G := by sorry
+
+/-- Exact range of counterexamples to a proposed additive saving bound below any fixed fraction of D³. -/
+theorem exactCriterion (c : ℝ) (hc : c < 1) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ n : ℕ, ∀ B : ℝ, B ≤ c*(D:ℝ)^3 →
+      ((∃ b, ExactWitness n D b ∧ (b:ℝ) + B < n) ↔ D < n ∧ B < n) := by sorry
+
 end DiameterThreeChallenge
