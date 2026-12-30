@@ -232,6 +232,7 @@ import all MayerRatios.Secants
 import all MayerRatios.SharpEdge
 import all MayerRatios.Shift
 import all MayerRatios.Shifted
+import all MayerRatios.ShiftedFailure
 import all MayerRatios.SiteVolume
 import all MayerRatios.SlitArc
 import all MayerRatios.SlitDefs
@@ -289,6 +290,13 @@ import all MayerRatios.WallCount
 import all MayerRatios.WallGrid
 import all MayerRatios.WallPressure
 import all MayerRatios.WallThreshold
+import all MayerRatios.Zeros
+import all MayerRatios.ZerosError
+import all MayerRatios.ZerosFactor
+import all MayerRatios.ZerosGas
+import all MayerRatios.ZerosLog
+import all MayerRatios.ZerosPower
+import all MayerRatios.ZerosScore
 import all MayerRatios.Solution
 
 open Lean Elab Command
@@ -400,6 +408,9 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.lateFailure,
     `MayerRatiosChallenge.smoothFailure,
     `MayerRatiosChallenge.nonrealObstruction,
+    `MayerRatiosChallenge.shiftedFailure,
+    `MayerRatiosChallenge.nonrealZeros,
+    `MayerRatiosChallenge.smoothShifted,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
