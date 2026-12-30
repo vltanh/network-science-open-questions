@@ -294,6 +294,19 @@ import all MayerRatios.PivotDerivSymmetry
 import all MayerRatios.PivotDerivTerms
 import all MayerRatios.Positive
 import all MayerRatios.Profile
+import all MayerRatios.ProfileDefs
+import all MayerRatios.ProfileDomain
+import all MayerRatios.ProfileHolomorphic
+import all MayerRatios.ProfileInsertion
+import all MayerRatios.ProfileLimit
+import all MayerRatios.ProfileLimitBranch
+import all MayerRatios.ProfileLimitPropagate
+import all MayerRatios.ProfileProduct
+import all MayerRatios.ProfileProductComponent
+import all MayerRatios.ProfileRoot
+import all MayerRatios.ProfileRootLabels
+import all MayerRatios.ProfileSites
+import all MayerRatios.ProfileTransform
 import all MayerRatios.Quant
 import all MayerRatios.QuantGrowth
 import all MayerRatios.QuantRatio
@@ -476,6 +489,8 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.edgeApproach,
     `MayerRatiosChallenge.edgeMultiplicity,
     `MayerRatiosChallenge.edgeFull,
+    `MayerRatiosChallenge.fieldDomain,
+    `MayerRatiosChallenge.folnerDomain,
     `MayerRatiosChallenge.graphRatio,
     `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.graphMayer_eq_mayer,

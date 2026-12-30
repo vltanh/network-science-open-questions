@@ -1,7 +1,6 @@
 module
 
 public import MayerRatios.Averages
-public import MayerRatios.Circle
 public import MayerRatios.CircleSingular
 public import MayerRatios.Differences
 public import MayerRatios.Dimension
@@ -16,6 +15,7 @@ public import MayerRatios.LowBarrier
 public import MayerRatios.MonotonePressure
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
+public import MayerRatios.ProfileHolomorphic
 public import MayerRatios.TreeEndpoint
 public import MayerRatios.WallThreshold
 public import MayerRatios.Zeros
@@ -66,7 +66,6 @@ theorem boundaryCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Rep
         P atTop {z : ℂ | ‖z‖ ≤ radius f})) := by
   exact MayerRatios.boundaryCriterion hd hf ha hv
 
-
 /-- Approaching the negative edge is equivalent to having arbitrarily full patches. -/
 theorem edgeApproach {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
     {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
@@ -92,6 +91,25 @@ theorem edgeFull {d : ℕ} (hd : 0 < d) {A : ℕ → Set (Space d)}
       folner A := by
   exact MayerRatios.edgeFull hd ha hv
 
+/-- A common zero-free region for all finite activity profiles. -/
+theorem fieldDomain {d : ℕ} (hd : 0 < d) {f v : Space d → ℝ} (hf : Repulsive f)
+    (hv : Gate v) (hi : Integrable v) {z : ℂ}
+    (hz : ‖z‖ < radius f * (1 + (1+z.re/‖z‖)/2^35)) :
+    (∑' n, (((∫ X : Fin n → Space d, (∏ i, v (X i)) * boltzmann f X) /
+      n.factorial : ℝ) : ℂ) * z^n) ≠ 0 := by
+  exact MayerRatios.fieldDomain hd hf hv hi hz
+
+/-- Normalized holomorphic logarithms converge throughout the common zero-free region. -/
+theorem folnerDomain {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n))
+    (h : folner A) :
+    let Ω := {z : ℂ | ‖z‖ < radius f * (1 + (1+z.re/‖z‖)/2^35)}
+    ∃ (P : ℂ → ℂ) (p : ℕ → ℂ → ℂ), DifferentiableOn ℂ P Ω ∧
+      (∀ z : ℂ, ‖z‖ < radius f → P z = ∑' n, (graphMayer f n : ℂ) * z^n) ∧
+      (∀ j, DifferentiableOn ℂ (p j) Ω ∧ p j 0 = 0 ∧ ∀ z ∈ Ω,
+        gasSum f (A j) z = Complex.exp ((volume.real (A j) : ℂ) * p j z)) ∧
+      ∀ K ⊆ Ω, IsCompact K → TendstoUniformlyOn p P atTop K := by
+  exact MayerRatios.folnerDomain hd hf ha hv h
 
 /-- Version of the uniform ratio theorem for the signed connected graph integral. -/
 theorem graphRatio :
