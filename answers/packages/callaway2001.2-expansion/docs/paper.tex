@@ -1,0 +1,452 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\hypersetup{
+  pdftitle={A matrix product for component sizes in a growing random graph},
+  pdfauthor={Formal Network Science},
+  pdfsubject={The component equation of Callaway, Hopcroft, Kleinberg, Newman and Strogatz},
+  pdfkeywords={Random graph, generating function, component size, renewal sequence}
+}
+
+\title[Component sizes in a growing random graph]{A matrix product for component sizes\\in a growing random graph}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C80. Secondary 05A15, 60K05}
+\keywords{Growing random graph, generating function, component size, renewal sequence}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Callaway, Hopcroft, Kleinberg, Newman and Strogatz asked for an exact solution
+of their component equation and a closed formula for the size distribution.
+For a uniform vertex, the probability of size \(k\) is an entry of a product
+of \(k\) explicit rational matrices. The initial row of each product records the
+possible heights of a walk at a birth. The solution on the closed unit disk
+is an expectation at the walk's first visit to zero, with a uniform
+truncation bound. The tail probabilities form a renewal sequence, which
+gives a proof of the known jump in the finite susceptibility.
+\end{abstract}
+\maketitle
+
+\section{The formula}
+
+Start with a single vertex. At each step add a vertex and, independently
+with probability \(\delta\in[0,1]\), add an edge between uniformly chosen
+vertices. Write \(b_k\) for the limiting probability that a uniform vertex
+belongs to a component of size \(k\), and put \(\lambda=2\delta\).
+Callaway, Hopcroft, Kleinberg, Newman and Strogatz
+\cite[eqs.~(6)--(11) and \S VI]{callaway} derived a quadratic recursion
+for \(b_k\) and asked for an exact solution of
+\begin{equation}\label{eq:ode}
+ g(z)+\lambda z(1-g(z))g'(z)=z,\qquad g(z)=\sum_{k\ge1} b_k z^k.
+\end{equation}
+The initial point is singular when one solves for \(g'\).
+
+For positive integers \(k,j\) define
+\[
+ p_{kj}=\frac{j}{j+\lambda k},\qquad q_{kj}=\frac{\lambda k}{j+\lambda k}.
+\]
+For each \(n\ge0\), take matrices with row and column indices \(0,\ldots,n+1\),
+\[
+ M_k(i,j)=
+ \begin{cases}
+ p_{kj}\displaystyle\prod_{s=j+1}^{i+1}q_{ks},&1\le j\le i+1,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+An empty product of numbers is one and an empty product of matrices is the identity.
+The entry formula extends to all nonnegative indices, so every cutoff gives the same entries in the common range.
+
+\begin{mainanswer}
+For every \(n\ge1\) the closed formula for a finite size is
+\begin{equation}\label{eq:matrix}
+ \boxed{\displaystyle b_n=(M_1\cdots M_n)(0,1).}
+\end{equation}
+The series in \eqref{eq:ode} with these coefficients gives the unique
+generating function solution. For \(\lambda>0\) it has the representation
+\begin{equation}\label{eq:expectation}
+ g(z)=\int_{\{K<\infty\}}\frac{z^K}{\lambda K}\,d\PP,
+ \qquad |z|\le1,
+\end{equation}
+where \(K\) is defined below. For \(\lambda=0\), \(g(z)=z\).
+\end{mainanswer}
+
+Here a closed formula means a finite product or sum with explicit factors
+at each \(n\), independent of the preceding probabilities. For instance
+\[
+ b_1=\frac1{1+\lambda},\qquad
+ b_2=\frac{\lambda}{(1+\lambda)^2(1+2\lambda)},\qquad
+ b_3=\frac{3\lambda^2}{(1+\lambda)^3(1+2\lambda)(1+3\lambda)} .
+\]
+The question of an elementary expression or a fixed-length special
+function expression for \(g\) remains open.
+
+Start a walk at total population \(k=1\) and height \(j=1\).
+At positive height the moves are
+\[
+ (k,j)\longrightarrow
+ \begin{cases}
+ (k+1,j+1)&\text{with probability }p_{kj},\\
+ (k,j-1)&\text{with probability }q_{kj}.
+ \end{cases}
+\]
+Let \(K\) be the total at the first visit to height zero, or infinity
+if there is no such visit. When the walk enters level \(k\) at height \(i+1\),
+the probability of its next birth occurring at height \(j\) is \(M_k(i,j)\).
+The initial index \(i=0\) encodes the starting height one.
+Thus \eqref{eq:matrix} says \(b_n\) is the probability of a birth
+at height one at total \(n\). Substituting a final loss for that birth
+multiplies its probability by \(q_{n1}/p_{n1}=\lambda n\).
+This gives \eqref{eq:expectation} once \eqref{eq:matrix} is proved.
+Equivalently, for \(\lambda>0\), \(b_n\) is \(1/(\lambda n)\) times a finite
+sum over Dyck paths of semilength \(n-1\). Lift each path by one unit,
+append a last down step, and multiply its step weights \(p_{kj}\) for
+up and \(q_{kj}\) for down, with \(k\) one plus the number of preceding up steps.
+
+\section{From the graph to the equation}
+
+Durrett \cite[Theorem~1]{durrett} gives the finite component recursion.
+Janson and Riordan \cite[Theorem~6.5]{jr} prove it via a branching process
+for the kernel \(\lambda(1/\max(x,y)-1)\). They obtain rationality,
+the initial values above, and a recursion retaining vertex locations.
+The following short derivation fixes the sampling convention in the
+original model.
+
+Let \(Z_k(t)\) count size \(k\) components at time \(t\), when there are
+\(t\) vertices. The independent random choices at each time prescribe an
+edge or no edge on a fixed vertex set. Changing one choice deletes at most
+one edge and adds at most one, so the final count changes by at most four.
+The martingale revealing these choices has bounded increments and hence
+\(\Var Z_k(t)=O(t)\).
+
+Conditional on the graph at time \(t\), the expected increment in the
+count, with \(Z_i=Z_i(t)\), is
+\[
+ \one_{\{k=1\}}+\delta\sum_{i=1}^{k-1}
+ \frac{iZ_i}{t}\frac{(k-i)Z_{k-i}}{t}
+ -\frac{\lambda k Z_k}{t}+O_k(t^{-1}).
+\]
+Indeed the gain requires endpoints in distinct components whose sizes
+sum to \(k\), and the loss counts endpoints in size \(k\) components that
+merge. The probability of sampling twice from the same component of
+size at most \(k\) is \(O(k/t)\). The new vertex and the choice of whether
+endpoints must be distinct affect the estimate by \(O(1/t)\).
+This argument allows an arbitrarily large component.
+
+Taking expectations, the variance bound permits replacing products of
+proportions by products of their means with error \(O(1/t)\).
+Induct on \(k\). The sequence \(y_t=\E Z_k(t)/t\) satisfies
+\[
+ y_{t+1}=y_t+\frac{u_t-(1+\lambda k)y_t}{t+1},
+\]
+where \(u_t\) tends to the limit \(u\) of the expected gain by induction.
+Then \(y_t\to u/(1+\lambda k)\). Indeed, once \(u_t\) is within
+\(\varepsilon\) of \(u\), comparison with constant inputs \(u\pm\varepsilon\)
+suffices since the product of the subsequent contraction factors tends to
+zero. Denote the limit by \(a_k\). The variance bound gives convergence
+of \(Z_k(t)/t\) in mean square. Thus \(b_k=k a_k\) and
+\begin{equation}\label{eq:rec}
+ (1+\lambda k)b_k=\one_{\{k=1\}}+
+ \frac{\lambda k}{2}\sum_{i=1}^{k-1}b_i b_{k-i}.
+\end{equation}
+Symmetrizing the summands shows that this is exactly \eqref{eq:ode}
+with \(b_0=0\).
+
+The missing mass \(1-g(1)\) is the limiting giant fraction by
+\cite[\S16.3]{bjr} and \cite[eqs.~(6.38), (6.49)]{jr}. It is positive
+exactly for \(\lambda>1/4\). In particular, it differs from the survival
+probability of the auxiliary walk. If the choice is uniform over
+\emph{components}, the limiting law is instead
+\[
+ \frac{b_k/k}{\sum_{i\ge1}b_i/i},\qquad
+ \sum_{i\ge1}\frac{b_i}{i}=1-\lambda g(1)+\frac{\lambda}{2}g(1)^2.
+\]
+Indeed at most \(t/(m+1)\) components have size greater than \(m\),
+and \(a_1>0\). The displayed sum follows by dividing \eqref{eq:rec}
+by \(k\) and summing.
+
+\section{Linear equations for the powers}
+
+Here and below we allow every real \(\lambda\ge0\). Work first with
+formal power series \(f\) over the reals. Put \(D=z\,d/dz\) and write
+the equation as
+\begin{equation}\label{eq:formal}
+ f+\lambda Df=z+\lambda f Df.
+\end{equation}
+
+\begin{lemma}\label{lem:existence}
+Equation \eqref{eq:formal} has a formal solution.
+\end{lemma}
+\begin{proof}
+Take constant term zero. Define the coefficient in each positive degree
+by \eqref{eq:rec}, whose denominator is strictly positive. In the convolution
+replace \(k/2\) by \(i\) by symmetry to recover \eqref{eq:formal}.
+\end{proof}
+
+For any such solution let \(c_{kj}=[z^k]f^j\). Its constant term equation
+gives \(f(0)=0\), so \(c_{kj}=0\) for \(j>k\).
+Also \(c_{k0}=\one_{\{k=0\}}\).
+\begin{lemma}\label{lem:flux}
+For \(k,j\ge1\),
+\[
+ (1+\lambda k/j)c_{kj}=c_{k-1,j-1}+
+              \frac{\lambda k}{j+1}c_{k,j+1}.
+\]
+\end{lemma}
+\begin{proof}
+Multiply \eqref{eq:formal} by \(f^{j-1}\), use
+\(D(f^j)=jf^{j-1}Df\) on the left and its analogue for \(j+1\) on the
+right, and take the coefficient of \(z^k\).
+\end{proof}
+
+\begin{lemma}\label{lem:passage}
+For \(1\le k\le N\) and \(0\le j\le N\),
+\[
+ c_{kj}=\sum_{i=0}^{N-1} c_{k-1,i} M_k(i,j).
+\]
+\end{lemma}
+\begin{proof}
+For \(j=0\) both sides vanish. Set \(h_{kj}=\lambda k c_{kj}/j\)
+for \(j\ge1\). Lemma~\ref{lem:flux} gives
+\[
+ c_{kj}=p_{kj}(c_{k-1,j-1}+h_{k,j+1}),\qquad
+ h_{kj}=q_{kj}(c_{k-1,j-1}+h_{k,j+1}).
+\]
+Since \(h_{k,N+1}=0\), descending substitution gives the desired
+row, including the empty product for \(i=j-1\).
+\end{proof}
+
+\begin{theorem}\label{thm:product}
+For \(0\le k,j\le n+1\),
+\[
+ (M_1\cdots M_k)(0,j)=[z^k]f^j .
+\]
+\end{theorem}
+\begin{proof}
+At \(k=0\) the row is concentrated at zero. Apply
+Lemma~\ref{lem:passage} with \(N=n+1\) successively.
+The omitted term \(i=N\) is zero since \(k-1<N\).
+\end{proof}
+
+\begin{theorem}\label{thm:solution}
+The formal solution of \eqref{eq:formal} is unique and equals the
+series with coefficients \eqref{eq:matrix} and constant term zero.
+\end{theorem}
+\begin{proof}
+Take \(j=1\) and \(k=n\) in Theorem~\ref{thm:product}, including
+\(n=0\). The resulting coefficients are independent of the choice of
+solution. Lemma~\ref{lem:existence} supplies one.
+\end{proof}
+
+The descending substitutions compute the row at total \(k\) in \(O(k)\)
+arithmetic operations. Thus \(O(n^2)\) operations and \(O(n)\) working
+space suffice to compute the probabilities through size \(n\).
+
+\section{Absorption and convergence}
+
+\begin{proposition}\label{prop:absorbed}
+For \(k\ge1\),
+\[
+ \sum_{i=0}^k (M_1\cdots M_{k-1})(0,i)\prod_{s=1}^{i+1}q_{ks}
+ =\lambda k b_k .
+\]
+In particular \(\PP(K=k)=\lambda k b_k\).
+\end{proposition}
+\begin{proof}
+Use the solution of Lemma~\ref{lem:existence}.
+By Theorem~\ref{thm:product} the preceding row consists of the
+\(c_{k-1,i}\). The sum is the probability of losing all remaining
+height upon reaching total \(k\). Since \(q_{k1}=\lambda k p_{k1}\),
+Lemma~\ref{lem:passage} with \(j=1\) gives the identity.
+\end{proof}
+
+\begin{proposition}\label{prop:balance}
+For \(n\ge0\),
+\[
+ \sum_{k=1}^n\lambda k b_k+\sum_{j=0}^{n+1}(M_1\cdots M_n)(0,j)=1 .
+\]
+\end{proposition}
+\begin{proof}
+With Lemma~\ref{lem:existence} and Theorem~\ref{thm:product}, write
+the row as \(c_{nj}\). Sum Lemma~\ref{lem:flux} over \(1\le j\le k\).
+All terms involving \(h_{kj}\) cancel except \(h_{k1}=\lambda k b_k\).
+The row sum decreases by this amount from its initial value one.
+\end{proof}
+
+\begin{theorem}\label{thm:moment}
+For \(\lambda>0\), \(b_k\ge0\) and
+\(\chi=\sum_{k\ge1}k b_k\) converges with \(\lambda\chi\le1\).
+\end{theorem}
+\begin{proof}
+All matrix entries are nonnegative. Proposition~\ref{prop:balance}
+bounds the increasing partial sums.
+\end{proof}
+
+\begin{theorem}\label{thm:truncation}
+For \(N\ge1\), \(\lambda>0\) and \(|z|\le1\),
+\[
+ \left|g(z)-\sum_{k=1}^{N-1}b_k z^k\right|\le\frac1{\lambda N}.
+\]
+\end{theorem}
+\begin{proof}
+The product of length zero gives \(b_0=0\) by Lemma~\ref{lem:existence}
+and Theorem~\ref{thm:product}. The terms of positive degree are absolutely summable
+by Theorem~\ref{thm:moment}, and the omitted absolute sum is at most
+\(N^{-1}\sum_{k\ge N} k b_k\).
+\end{proof}
+
+\begin{theorem}\label{thm:differential}
+For \(\lambda>0\), the function \(g\) is complex differentiable on
+\(|z|<1\) and satisfies \eqref{eq:ode} there.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:moment} majorizes the differentiated series uniformly
+on the closed disk. The original series has zero constant term by
+Lemma~\ref{lem:existence} and Theorem~\ref{thm:product}, and converges
+absolutely there as well. Termwise differentiation in the open disk
+and the Cauchy product therefore turn the formal identity of
+Theorem~\ref{thm:solution} into the required differential identity.
+\end{proof}
+
+\begin{proposition}\label{prop:zero}
+For \(\lambda=0\), \(g(z)=z\) for all \(z\).
+\end{proposition}
+\begin{proof}
+The series \(f=z\) satisfies \eqref{eq:formal}. Apply
+Theorem~\ref{thm:product} with \(j=1\).
+\end{proof}
+
+\section{Renewal and the critical endpoint}
+
+Put \(e_k=\lambda k b_k\), \(e(z)=\sum e_k z^k\), and
+\(R_n=1-\sum_{k=0}^n b_k\). These definitions only use the matrices.
+The following argument obtains the endpoint behavior directly
+from the equation, without invoking the graph threshold.
+
+\begin{lemma}\label{lem:renewal}
+For \(n\ge0\), \(R_n=\one_{\{n=0\}}+\sum_{i=0}^n e_iR_{n-i}\).
+\end{lemma}
+\begin{proof}
+Theorem~\ref{thm:solution} gives
+\((1-g)(1-e)=1-z\). Since \((1-g)/(1-z)=\sum_{n\ge0}R_n z^n\),
+the claim follows by multiplying formal series.
+\end{proof}
+
+\begin{proposition}\label{prop:probability}
+For \(\lambda>0\), every \(R_n\) is nonnegative and
+\(\sum b_k\) converges to a number at most one.
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{thm:moment}, \(e_i\ge0\), and \(e_0=0\).
+Lemma~\ref{lem:renewal} gives nonnegativity by induction. Thus the partial
+sums of \(b_k\) are increasing and bounded by one.
+\end{proof}
+
+Consequently \(|g(z)|\le |z|\) for \(|z|<1\). The denominator \(1-g(z)\)
+in \cite[eq.~(11)]{callaway} does not vanish there, and \(g(z)/z\)
+has removable value \(1/(1+\lambda)\) at zero. Any generating function
+solving that equation has the same Taylor series by
+Theorem~\ref{thm:solution}. Together with Proposition~\ref{prop:absorbed},
+this proves the main theorem.
+
+\begin{theorem}\label{thm:extinction}
+For \(\lambda>0\),
+\[
+ \lambda\chi=
+ \begin{cases}
+ (1-\sqrt{1-4\lambda})/2,&\lambda\le1/4,\\
+ 1,&\lambda>1/4 .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Use the coefficients of Theorem~\ref{thm:solution}
+and put \(U_n=\sum_{i=0}^nR_i\), \(V_n=\sum_{k=0}^n k b_k\).
+Direct subtraction gives
+\[
+ U_n=V_n+(n+1)R_n.
+\]
+Thus \(V_n\le U_n\) and \(U_n\) increases by Proposition~\ref{prop:probability}.
+Summing Lemma~\ref{lem:renewal} gives, for \(n\ge1\),
+\[
+ U_n=1+\sum_{i=1}^n e_i U_{n-i}\le 1+\lambda V_n U_{n-1}.
+\]
+
+For \(\lambda\le1/4\) put \(p=(1-\sqrt{1-4\lambda})/2\).
+Then \(p(1-p)=\lambda\), \(p\le1/2\) and \(\lambda U_0=\lambda\le p\).
+If \(\lambda U_{n-1}\le p\), then
+\(\lambda U_n\le\lambda+p\lambda V_n\le\lambda+p\lambda U_n\).
+This proves \(\lambda U_n\le p\) by induction and hence \(\lambda\chi\le p\).
+
+For arbitrary \(\lambda>0\) write \(r=\lambda\chi\le1\)
+by Theorem~\ref{thm:moment}. Suppose \(r<1\).
+Since \(\lambda V_n\le r\), induction gives \(U_n\le1/(1-r)\).
+Thus \(\sum R_i<\infty\) and \(R_n\to0\).
+In fact \(\sum R_i=\chi\). One inequality follows from \(V_n\le U_n\).
+For the other, use that \(R_i\) decreases, so for \(m\le n\)
+\[
+ U_m-(m+1)R_n\le\sum_{i=0}^n(R_i-R_n)=V_n\le\chi .
+\]
+First let \(n\) and then \(m\) tend to infinity.
+Summing the renewal identity gives \(\chi=1+r\chi\), or \(r(1-r)=\lambda\).
+For \(\lambda\le1/4\) the bound \(r\le p\) forces \(r=p\).
+For \(\lambda>1/4\) the quadratic has no real root, forcing \(r=1\).
+\end{proof}
+
+Summing Proposition~\ref{prop:absorbed} gives \(\PP(K<\infty)=\lambda\chi\). The value of \(\chi\) recovers \cite[eq.~(6.51)]{jr}. It is the
+unconditional finite contribution \(\sum k b_k\), with no division by
+\(g(1)\). At \(\delta=1/8\) it is two, while its right limit is four.
+In particular \(\chi\le4\) for all parameters, so the error in
+Theorem~\ref{thm:truncation} is also at most \(4/N\).
+At criticality the walk survives with probability \(1/2\) even though
+the giant fraction is zero.
+
+\begin{thebibliography}{9}
+
+\bibitem{bjr}
+B.~Bollob\'as, S.~Janson and O.~Riordan,
+\emph{The phase transition in inhomogeneous random graphs},
+Random Structures Algorithms \textbf{31} (2007), 3--122.
+\doi{10.1002/rsa.20168}.
+
+\bibitem{callaway}
+D.~S.~Callaway, J.~E.~Hopcroft, J.~M.~Kleinberg, M.~E.~J.~Newman and
+S.~H.~Strogatz, \emph{Are randomly grown graphs really random?},
+Phys. Rev. E \textbf{64} (2001), 041902.
+\doi{10.1103/PhysRevE.64.041902}.
+
+\bibitem{durrett}
+R.~Durrett, \emph{Rigorous result for the CHKNS random graph model},
+Discrete Math. Theor. Comput. Sci. Proc. \textbf{AC} (2003), 95--104.
+\doi{10.46298/dmtcs.3345}.
+
+\bibitem{jr}
+S.~Janson and O.~Riordan, \emph{Susceptibility in inhomogeneous random graphs},
+Electron. J. Combin. \textbf{19} (2012), no.~1, P31.
+\doi{10.37236/2035}.
+
+\end{thebibliography}
+\end{document}
