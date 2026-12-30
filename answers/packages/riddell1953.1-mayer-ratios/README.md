@@ -1,6 +1,6 @@
 # Mayer ratios, partition zeros and close packing in repulsive gases
 
-[Hexagon Math](https://hexagonmath.org/abs/2612.12373v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Challenge](lean/palomar/MayerRatios/Challenge.lean) · [Solution](lean/palomar/MayerRatios/Solution.lean) · [Comparator](lean/palomar/MayerRatios/comparator.json)
+[Hexagon Math](https://hexagonmath.org/abs/2612.12373v2) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Challenge](lean/palomar/MayerRatios/Challenge.lean) · [Solution](lean/palomar/MayerRatios/Solution.lean) · [Comparator](lean/palomar/MayerRatios/comparator.json)
 
 ## The question and the answer
 
