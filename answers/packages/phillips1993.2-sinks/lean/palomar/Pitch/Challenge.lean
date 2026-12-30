@@ -66,12 +66,26 @@ theorem weakDual {V E : Type} [Fintype V] [Fintype E]
     (hf : ∀ e, -b e ≤ f e ∧ f e ≤ a e) :
     ∑ i, p i * delivery u v f i ≤ bill a b (fun e => p (v e) - p (u e)) := by sorry
 
+theorem mixCriterion {I A : Type} [LinearOrder I] [Fintype I] [Fintype A]
+    (x : I → ℝ) (y : A → I → ℝ) (w : A → ℝ)
+    (hw : ∀ a, 0 < w a) (hs : ∑ a, w a = 1)
+    (hc : ¬ earlier x (fun i => ∑ a, w a * y a i))
+    (hl : ∀ a, ¬ earlier (y a) x) :
+    ∀ a, y a = x := by sorry
+
 theorem lexSupport {I A : Type} [LinearOrder I] [Fintype I] [Fintype A]
     (x : I → ℝ) (y : A → I → ℝ) (w : A → ℝ)
     (hw : ∀ a, 0 < w a) (hs : ∑ a, w a = 1)
     (hc : ∀ i, ∑ a, w a * y a i ≤ x i)
     (hl : ∀ a, ¬ earlier (y a) x) :
     ∀ a, y a = x := by sorry
+
+theorem blockPrice {I : Type} [Fintype I] (r w a : I → ℝ) (i j : I)
+    (hw : ∀ k, 0 ≤ w k) (ha : ∀ k, 0 ≤ a k)
+    (hs : ∑ k, w k = ∑ k, a k)
+    (hl : ∀ k, r i ≤ r k) (hu : ∀ k, r k ≤ r j)
+    (h : (∑ k, w k) - w i ≤ a j) :
+    ∑ k, w k * r k ≤ ∑ k, a k * r k := by sorry
 
 theorem optimalSpend {E : Type} [Fintype E] (r d x y : E → ℝ) (B h : ℝ)
     (hh : 0 ≤ h)
