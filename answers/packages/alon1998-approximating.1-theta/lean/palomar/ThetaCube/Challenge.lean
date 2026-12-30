@@ -99,6 +99,21 @@ theorem construction {V I : Type} [Fintype V] [Fintype I]
         ∃ i j, i ≠ j ∧ pairing (U (g i)) (U (g j)) = 0) ∧
       ∑ i, pairing H (U i)^2 = (n : ℝ)*(a^2)^m := by sorry
 
+theorem cubic {V : Type} (S : Finset V) (M : V → V → ℝ) (a : V → ℝ)
+    (hs : ∀ i j, M i j = M j i) (hd : ∀ i, M i i = 1)
+    (ht : ∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, i ≠ j → i ≠ k → j ≠ k →
+      M i j * M i k * M j k = 0) :
+    (∑ i ∈ S, a i * ((∑ j ∈ S, ∑ k ∈ S,
+         a j * a k * M i j * M i k * M j k) -
+         3*a i*(∑ j ∈ S, a j * (M i j)^2) + (3/2*a i)^2)) =
+      (∑ i ∈ S, a i^3)/4 := by sorry
+
+theorem direction {V : Type} (S : Finset V) (a w b : V → ℝ) (d Y : ℝ)
+    (ha : ∀ i ∈ S, 0 ≤ a i ∧ a i ≤ d)
+    (hw : Y = ∑ i ∈ S, a i * (w i)^2)
+    (hb : Y^2 ≤ ∑ i ∈ S, a i * w i * b i) :
+    (max (Y-3/2*d) 0)^3 ≤ ∑ i ∈ S, a i * (b i - 3/2*a i*w i)^2 := by sorry
+
 theorem optimize (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h : x^3+y^3 ≤ x/4) :
     432*(x*y)^3 ≤ 1 := by sorry
