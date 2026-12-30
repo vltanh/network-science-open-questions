@@ -92,6 +92,7 @@ import all MayerRatios.CanonActivity
 import all MayerRatios.CanonComponent
 import all MayerRatios.CanonGraph
 import all MayerRatios.CanonIntegral
+import all MayerRatios.Canonical
 import all MayerRatios.Cayley
 import all MayerRatios.CayleyLoss
 import all MayerRatios.ChordTest
@@ -126,6 +127,8 @@ import all MayerRatios.ConcaveTie
 import all MayerRatios.ConcaveZeros
 import all MayerRatios.Confined
 import all MayerRatios.Connected
+import all MayerRatios.Consecutive
+import all MayerRatios.ContactLimit
 import all MayerRatios.CountClosed
 import all MayerRatios.CountDeviations
 import all MayerRatios.CountLimit
@@ -155,6 +158,7 @@ import all MayerRatios.Decay
 import all MayerRatios.DecayMass
 import all MayerRatios.DecayWindow
 import all MayerRatios.Defs
+import all MayerRatios.DiameterProfile
 import all MayerRatios.DiffCentral
 import all MayerRatios.DiffCentralBudget
 import all MayerRatios.DiffCentralStep
@@ -165,6 +169,8 @@ import all MayerRatios.DiffSchedule
 import all MayerRatios.DiffTails
 import all MayerRatios.Differences
 import all MayerRatios.Dimension
+import all MayerRatios.DualDerivative
+import all MayerRatios.DualPressure
 import all MayerRatios.Edge
 import all MayerRatios.Enclosure
 import all MayerRatios.EnclosureClip
@@ -185,6 +191,7 @@ import all MayerRatios.Equal
 import all MayerRatios.EqualKernel
 import all MayerRatios.EqualityTriangle
 import all MayerRatios.EveryShift
+import all MayerRatios.FacingTriples
 import all MayerRatios.Finite
 import all MayerRatios.FiniteBulk
 import all MayerRatios.FiniteRates
@@ -210,6 +217,7 @@ import all MayerRatios.FocalRoute
 import all MayerRatios.FocalScale
 import all MayerRatios.FocalScaleFacts
 import all MayerRatios.FocalTop
+import all MayerRatios.FreeVolume
 import all MayerRatios.Front
 import all MayerRatios.FrontAttach
 import all MayerRatios.FrontAttachAverage
@@ -262,9 +270,11 @@ import all MayerRatios.GapIntegralBox
 import all MayerRatios.GapIntegralKernel
 import all MayerRatios.GapIntegralLabels
 import all MayerRatios.GapIntegralOrder
+import all MayerRatios.GapModels
 import all MayerRatios.GapSandwich
 import all MayerRatios.GapStrict
 import all MayerRatios.GapTable
+import all MayerRatios.GasDefs
 import all MayerRatios.Ghost
 import all MayerRatios.GhostBranch
 import all MayerRatios.GhostBranchCount
@@ -340,6 +350,7 @@ import all MayerRatios.Neighborhood
 import all MayerRatios.Nonreal
 import all MayerRatios.Optimum
 import all MayerRatios.Overlap
+import all MayerRatios.PeriodicLimits
 import all MayerRatios.Phi
 import all MayerRatios.PhiCompare
 import all MayerRatios.PhiLimit
@@ -371,6 +382,7 @@ import all MayerRatios.Quant
 import all MayerRatios.QuantGrowth
 import all MayerRatios.QuantRatio
 import all MayerRatios.QuantWindow
+import all MayerRatios.Radial
 import all MayerRatios.Range
 import all MayerRatios.Rare
 import all MayerRatios.RareCount
@@ -446,6 +458,8 @@ import all MayerRatios.SectorWeakBound
 import all MayerRatios.SectorWeakShift
 import all MayerRatios.SectorWeakTransform
 import all MayerRatios.SharpEdge
+import all MayerRatios.ShellConvergence
+import all MayerRatios.ShellTangent
 import all MayerRatios.Shift
 import all MayerRatios.Shifted
 import all MayerRatios.ShiftedFailure
@@ -550,6 +564,7 @@ import all MayerRatios.Strict
 import all MayerRatios.StrictLoss
 import all MayerRatios.StrictRod
 import all MayerRatios.StrictSums
+import all MayerRatios.Supporting
 import all MayerRatios.Surface
 import all MayerRatios.SurfacePair
 import all MayerRatios.SurfaceReal
@@ -651,6 +666,8 @@ import all MayerRatios.ZerosLog
 import all MayerRatios.ZerosPower
 import all MayerRatios.ZerosScore
 import all MayerRatios.Solution
+import all GapMatrices.Solution
+import all SpherePressure.Solution
 
 open Lean Elab Command
 
@@ -658,92 +675,39 @@ open Lean Elab Command
 elab "#audit_package" : command => do
   let env ← getEnv
   let targets : List Name := [
-    `MayerRatiosChallenge.graphRatio,
-    `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.graphMayer_eq_mayer,
     `MayerRatiosChallenge.thermodynamic,
     `MayerRatiosChallenge.pressureSeries,
-    `MayerRatiosChallenge.growthBounds,
-    `MayerRatiosChallenge.growthRange,
-    `MayerRatiosChallenge.rodEquality,
-    `MayerRatiosChallenge.coefficientEquality,
-    `MayerRatiosChallenge.differenceBounds,
+    `MayerRatiosChallenge.graphRatio,
+    `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.pressureContinuation,
     `MayerRatiosChallenge.pressureSingularity,
-    `MayerRatiosChallenge.dimensionEdge,
-    `MayerRatiosChallenge.uniformEdge,
-    `MayerRatiosChallenge.edgeSum,
-    `MayerRatiosChallenge.pressureCeiling,
-    `MayerRatiosChallenge.edgeRange,
-    `MayerRatiosChallenge.markedMass,
-    `MayerRatiosChallenge.markedEdge,
-    `MayerRatiosChallenge.volumeExp,
-    `MayerRatiosChallenge.cycleGap,
-    `MayerRatiosChallenge.cayleyLoss,
-    `MayerRatiosChallenge.treeEndpoint,
-    `MayerRatiosChallenge.fieldDomain,
-    `MayerRatiosChallenge.folnerDomain,
-    `MayerRatiosChallenge.freeBoundary,
-    `MayerRatiosChallenge.boundaryCriterion,
-    `MayerRatiosChallenge.guardPressure,
-    `MayerRatiosChallenge.clippedPressure,
-    `MayerRatiosChallenge.edgeApproach,
-    `MayerRatiosChallenge.edgeMultiplicity,
-    `MayerRatiosChallenge.edgeFull,
-    `MayerRatiosChallenge.shellPressure,
-    `MayerRatiosChallenge.negativeSquare,
-    `MayerRatiosChallenge.noSymmetricPowers,
-    `MayerRatiosChallenge.lateFailure,
-    `MayerRatiosChallenge.smoothFailure,
-    `MayerRatiosChallenge.nonrealObstruction,
-    `MayerRatiosChallenge.everyShiftFails,
-    `MayerRatiosChallenge.fixedShiftPasses,
-    `MayerRatiosChallenge.nonrealZeros,
-    `MayerRatiosChallenge.shiftedFailure,
-    `MayerRatiosChallenge.smoothShifted,
-    `MayerRatiosChallenge.softObstruction,
-    `MayerRatiosChallenge.squareBranch,
-    `MayerRatiosChallenge.smoothTails,
-    `MayerRatiosChallenge.monotoneMoments,
-    `MayerRatiosChallenge.monotoneHankel,
-    `MayerRatiosChallenge.monotonePressure,
-    `MayerRatiosChallenge.monotoneJacobi,
-    `MayerRatiosChallenge.highBarrier,
-    `MayerRatiosChallenge.lowBarrier,
-    `MayerRatiosChallenge.cutTest,
-    `MayerRatiosChallenge.barrierTransition,
-    `MayerRatiosChallenge.sectorFree,
-    `MayerRatiosChallenge.atomSector,
-    `MayerRatiosChallenge.genericSectors,
-    `MayerRatiosChallenge.smoothSectors,
-    `MayerRatiosChallenge.realZeros,
-    `MayerRatiosChallenge.intervals,
-    `MayerRatiosChallenge.concaveZeros,
-    `MayerRatiosChallenge.bondVariation,
-    `MayerRatiosChallenge.criticalPoint,
-    `MayerRatiosChallenge.diffuseLimit,
-    `MayerRatiosChallenge.infimumRadius,
-    `MayerRatiosChallenge.holderRadius,
-    `MayerRatiosChallenge.maximumProfile,
-    `MayerRatiosChallenge.profileLimit,
-    `MayerRatiosChallenge.optimalProfile,
-    `MayerRatiosChallenge.strictChange,
-    `MayerRatiosChallenge.energyGap,
-    `MayerRatiosChallenge.unattained,
-    `MayerRatiosChallenge.energyCriterion,
-    `MayerRatiosChallenge.sharpExclusions,
-    `MayerRatiosChallenge.sphereRepulsive,
-    `MayerRatiosChallenge.highPressure,
-    `MayerRatiosChallenge.densityRate,
-    `MayerRatiosChallenge.entropyRate,
-    `MayerRatiosChallenge.exactCounts,
-    `MayerRatiosChallenge.wallWeights,
-    `MayerRatiosChallenge.enclosedCounts,
-    `MayerRatiosChallenge.sphereThreshold]
+    `MayerRatiosChallenge.consecutiveCoefficients,
+    `MayerRatiosChallenge.uniqueSingularity,
+    `GapMatricesChallenge.graphMayer_eq_mayer,
+    `GapMatricesChallenge.thermodynamic,
+    `GapMatricesChallenge.pressureSeries,
+    `GapMatricesChallenge.shellPressure,
+    `GapMatricesChallenge.negativeSquare,
+    `GapMatricesChallenge.noSymmetricPowers,
+    `GapMatricesChallenge.monotoneMoments,
+    `GapMatricesChallenge.monotoneHankel,
+    `GapMatricesChallenge.monotoneJacobi,
+    `GapMatricesChallenge.monotonePressure,
+    `GapMatricesChallenge.realZeros,
+    `GapMatricesChallenge.sixSiteObstruction,
+    `SpherePressureChallenge.sphereRepulsive,
+    `SpherePressureChallenge.thermodynamic,
+    `SpherePressureChallenge.pressureConstant,
+    `SpherePressureChallenge.supportingLimit,
+    `SpherePressureChallenge.pinnedLimit,
+    `SpherePressureChallenge.canonicalPressureLimit,
+    `SpherePressureChallenge.periodicLimits,
+    `SpherePressureChallenge.cubicLimits]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
-    if (`MayerRatios).isPrefixOf mod then
+    if (`MayerRatios).isPrefixOf mod || (`GapMatrices).isPrefixOf mod || (`SpherePressure).isPrefixOf mod then
       for decl in data.constNames do
         let deps ← liftCoreM <| collectAxioms decl
         unless deps.all allowed.contains do

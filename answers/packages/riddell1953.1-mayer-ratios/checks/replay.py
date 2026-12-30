@@ -5,17 +5,19 @@ import os
 import re
 import subprocess
 import tempfile
-import tomllib
 from pathlib import Path
 
+from challenge import check, targets
 
-def replay(project):
+
+def replay(project, target):
     def run(*cmd, **kwargs):
         return subprocess.run(cmd, cwd=project, check=True, **kwargs)
 
-    name = tomllib.loads((project / "lakefile.toml").read_text())["name"]
-    config = json.loads((project / "palomar" / name / "comparator.json").read_text())
-    run("lake", "env", "lean", "scripts/Audit.lean")
+    name = target.name
+    check(project, target)
+    config = json.loads((target / "comparator.json").read_text())
+    print("Kernel replay for", name, flush=True)
     prefix = Path(
         run("lean", "--print-prefix", capture_output=True, text=True).stdout.strip()
     )
@@ -59,4 +61,7 @@ def replay(project):
 
 
 if __name__ == "__main__":
-    replay(Path(__file__).resolve().parents[1] / "lean")
+    root = Path(__file__).resolve().parents[1] / "lean"
+    subprocess.run(["lake", "env", "lean", "scripts/Audit.lean"], cwd=root, check=True)
+    for item in targets(root):
+        replay(root, item)
