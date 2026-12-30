@@ -34,7 +34,7 @@ private lemma shift {u : ℕ → ℝ} {x a : ℝ} (h : HasSum (fun n => u n * x^
   rw [pow_succ]
   ring
 
-private lemma series_sum {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
+lemma series_sum {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
     (hu : ∀ n, 1 ≤ u n ∧ u n ≤ g^n) (hx : 0 ≤ x) (hr : x < g⁻¹) :
     Summable (fun n => u n * x^n) ∧ 0 < stepSeries u x := by
   have h : g*x < 1 := by
@@ -105,7 +105,7 @@ private lemma ode_at {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
   intro n
   linarith only [mul_le_mul_of_nonneg_right (ho n) (pow_nonneg hx n)]
 
-private lemma decreasing {r : ℝ} (f : ℝ → ℝ)
+lemma decreasing {r : ℝ} (f : ℝ → ℝ)
     (hf : ∀ t ∈ Set.Ico 0 r, ∃ D ≤ 0, HasDerivAt f D t) :
     AntitoneOn f (Set.Ico 0 r) := by
   refine antitoneOn_of_deriv_nonpos (convex_Ico _ _) ?_ ?_ ?_
@@ -161,10 +161,10 @@ private lemma distance_bound {r : ℝ} (U : ℝ → ℝ)
   field_simp at edge
   linarith
 
-private def partialPressure (u : ℕ → ℝ) (N : ℕ) (x : ℝ) : ℝ :=
+def partialPressure (u : ℕ → ℝ) (N : ℕ) (x : ℝ) : ℝ :=
   ∑ n ∈ range N, u n * x^(n+1) / (n+1:ℝ)
 
-private lemma partial_deriv (u : ℕ → ℝ) (N : ℕ) (x : ℝ) :
+lemma partial_deriv (u : ℕ → ℝ) (N : ℕ) (x : ℝ) :
     HasDerivAt (partialPressure u N) (∑ n ∈ range N, u n * x^n) x := by
   refine HasDerivAt.fun_sum (A := fun n : ℕ => fun y : ℝ => u n * y^(n+1) / (n+1:ℝ))
     (A' := fun n : ℕ => u n*x^n) fun n _ => ?_
@@ -174,11 +174,11 @@ private lemma partial_deriv (u : ℕ → ℝ) (N : ℕ) (x : ℝ) :
   field_simp
 
 /-- The derivative of 2xU/(2+xU) dominates every finite pressure derivative. -/
-private lemma partial_bound {u : ℕ → ℝ} {g : ℝ} (hg : 0 < g)
+lemma partial_bound {u : ℕ → ℝ} {g : ℝ} (hg : 0 < g)
     (hu : ∀ n, 1 ≤ u n ∧ u n ≤ g^n)
     (ho : ∀ n, convolution u u n + forward (convolution (convolution u u) u) n / 4 ≤
       (n+1:ℝ)*u (n+1)) (N : ℕ) {x : ℝ} (hx : 0 ≤ x) (hr : x < g⁻¹) :
-    partialPressure u N x ≤ 2 := by
+    partialPressure u N x ≤ 2*(x*stepSeries u x) / (2+x*stepSeries u x) := by
   let U := stepSeries u
   have hm : AntitoneOn (fun y => partialPressure u N y -
       2*(y*U y) / (2+y*U y)) (Set.Ico 0 g⁻¹) := by
@@ -201,8 +201,7 @@ private lemma partial_bound {u : ℕ → ℝ} {g : ℝ} (hg : 0 < g)
   have h := hm (show (0:ℝ) ∈ Set.Ico 0 g⁻¹ from ⟨le_rfl,inv_pos.mpr hg⟩) ⟨hx,hr⟩ hx
   have h0 : partialPressure u N 0 = 0 := by simp [partialPressure]
   simp only [h0,zero_mul,mul_zero,zero_div,sub_zero,sub_nonpos] at h
-  have hU : 0 < U x := (series_sum hg hu hx hr).2
-  exact h.trans ((div_le_iff₀ (show 0 < 2+x*U x by positivity)).mpr (by linarith))
+  exact h
 
 private lemma pressure_series {u : ℕ → ℝ} {g : ℝ} (hg : 0 < g)
     (hu : ∀ n, 1 ≤ u n ∧ u n ≤ g^n)
@@ -216,7 +215,10 @@ private lemma pressure_series {u : ℕ → ℝ} {g : ℝ} (hg : 0 < g)
     refine le_of_tendsto (x := 𝓝[<] g⁻¹) (hc.tendsto.mono_left nhdsWithin_le_nhds) ?_
     filter_upwards [(eventually_gt_nhds hr).filter_mono nhdsWithin_le_nhds,
       self_mem_nhdsWithin] with y hy hy'
-    exact partial_bound hg hu ho n hy.le hy'
+    have hU := (series_sum hg hu hy.le hy').2
+    refine (partial_bound hg hu ho n hy.le hy').trans ?_
+    rw [div_le_iff₀ (by positivity)]
+    linarith
   have hs : Summable (fun n => u n * (g⁻¹)^(n+1) / (n+1:ℝ)) := by
     refine summable_of_sum_range_le ?_ b
     intro n
