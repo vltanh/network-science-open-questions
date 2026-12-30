@@ -13,13 +13,13 @@ noncomputable section
 
 variable {d : ℕ} {f : Space d → ℝ}
 
-private abbrev PairVol (d : ℕ) : Measure (Space d × Space d) :=
+abbrev PairVol (d : ℕ) : Measure (Space d × Space d) :=
   volume.prod volume
 
-private def aligned (i : Fin d) (f : Space d → ℝ) (z : Space d × Space d) : ℝ :=
+def aligned (i : Fin d) (f : Space d → ℝ) (z : Space d × Space d) : ℝ :=
   if 0 ≤ z.1 i * z.2 i then f z.1 * f z.2 else 0
 
-private lemma aligned_int (i : Fin d) (hf : Repulsive f) :
+lemma aligned_int (i : Fin d) (hf : Repulsive f) :
     Integrable (aligned i f) (PairVol d) := by
   exact (hf.integrable.mul_prod hf.integrable).indicator (s := {z | 0 ≤ z.1 i * z.2 i})
     (measurableSet_le measurable_const (((measurable_pi_apply i).comp measurable_fst).mul
@@ -29,19 +29,19 @@ private lemma reflect_preserves :
     MeasurePreserving (fun z : Space d × Space d => (z.1,-z.2)) (PairVol d) (PairVol d) :=
   (MeasurePreserving.id _).prod (Measure.measurePreserving_neg _)
 
-private lemma shear_preserves :
+lemma shear_preserves :
     MeasurePreserving (fun z : Space d × Space d => (z.1,z.1-z.2)) (PairVol d) (PairVol d) := by
   simpa only [Function.comp_def, neg_sub] using
     (reflect_preserves (d := d)).comp (measurePreserving_prod_sub volume volume)
 
-private lemma transport_integral {g : Space d × Space d → ℝ}
+lemma transport_integral {g : Space d × Space d → ℝ}
     {p : Space d × Space d → Space d × Space d} (hg : Integrable g (PairVol d))
     (hp : MeasurePreserving p (PairVol d) (PairVol d)) :
     ∫ z, g (p z) ∂PairVol d = ∫ z, g z ∂PairVol d := by
   rw [← integral_map hp.measurable.aemeasurable (by rw [hp.map_eq]; exact hg.aestronglyMeasurable),
     hp.map_eq]
 
-private lemma aligned_integral (i : Fin d) (hf : Repulsive f) :
+lemma aligned_integral (i : Fin d) (hf : Repulsive f) :
     (∫ z, aligned i f z ∂PairVol d) = mass f ^ 2 / 2 := by
   have ha := aligned_int i hf
   have hb := reflect_preserves.integrable_comp_of_integrable ha
@@ -74,7 +74,7 @@ lemma triangleDensity_int (hf : Repulsive f) :
   rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg (hf.nonneg _) (hf.nonneg _)) (hf.nonneg _))]
   exact mul_le_of_le_one_right (mul_nonneg (hf.nonneg _) (hf.nonneg _)) (hf.le_one _)
 
-private lemma triangle_pair_bound (i : Fin d) (hf : Repulsive f) (z : Space d × Space d) :
+lemma triangle_pair_bound (i : Fin d) (hf : Repulsive f) (z : Space d × Space d) :
     2 * triangleDensity f z ≤
       aligned i f z + aligned i f (z.1,z.1-z.2) + aligned i f (z.2,z.2-z.1) := by
   obtain ⟨x,y⟩ := z
