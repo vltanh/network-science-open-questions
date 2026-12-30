@@ -1,6 +1,6 @@
 module
 
-public import MayerRatios.CutLead
+public import MayerRatios.CutNear
 public import MayerRatios.SwitchTheorem
 
 @[expose] public section
@@ -31,7 +31,30 @@ theorem cutTest {τ : Measure ℝ} (ht : Thresholds 1 τ) :
           ∀ z ∈ A, gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0) ∧
       (ahead 0 → ∃ A : Set ℂ, IsCompact A ∧ (∀ z ∈ A, 0 < z.im) ∧
         ∃ η : ℝ, 0 < η ∧ ∀ᶠ L : ℝ in atTop,
-          zerosAtLeast (gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L))) A (η*L)) := by sorry
+          zerosAtLeast (gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L))) A (η*L)) := by
+  let κ := Fluid.ofLaw ht
+  obtain ⟨P,hb,hx⟩ := Cut.principal κ
+  obtain ⟨hf,hl⟩ := law_laplace κ
+  refine ⟨P,hb.analytic,hx,?_,?_,?_⟩
+  · intro d hd
+    simpa only [Cut.overtakes,Cut.across,Fluid.H,sub_eq_zero] using! Cut.comparison hb hd
+  · intro hn
+    have h : ¬ Cut.across κ 0 := by simpa only [Cut.across,Fluid.H,sub_eq_zero] using! hn
+    have h₀ := Cut.dominant hb h
+    refine ⟨?_,withoutZeros hf hl h₀⟩
+    intro z hz
+    obtain ⟨he,hd,hs⟩ := h₀ z hz
+    exact ⟨sub_eq_zero.mp he,hd,fun t ht' => hs t (sub_eq_zero.mpr ht')⟩
+  intro h
+  have he : Cut.across κ 0 := by simpa only [Cut.across,Fluid.H,sub_eq_zero] using! h
+  obtain ⟨z,hz,w,hw,hw'⟩ := (Cut.comparison hb le_rfl).mpr he
+  rw [add_zero] at hw'
+  have h₀ := Switch.seed hb.pos hb.analytic hb.root hb.real
+  have h₁ : ∀ z ∈ Switch.upper, κ.H z (P z) = 0 := fun _ hu => hb.root _ (Switch.upper_cut _ hu)
+  have ha := hb.analytic.mono (Switch.upper_cut _)
+  obtain ⟨s,hs,t,hₜ,hd,h₀',v,h₁',hv⟩ := Cut.pairOfLeaders ha h₁ h₀ ⟨z,hz,w,hw,hw'⟩
+  obtain ⟨A,hA,hU,hg⟩ := Switch.localCount ha h₁ hs hₜ hd h₀' h₁' hv
+  exact ⟨A,hA,fun _ hu => hU hu,hg⟩
 
 end
 end MayerRatios
