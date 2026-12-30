@@ -1,0 +1,301 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\shp}{\mathord{\#}\mathrm P}
+\newcommand{\Tab}{\mathcal B}
+\newcommand{\Tor}{\mathcal T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\win}{\operatorname{win}}
+\newcommand{\reg}{\operatorname{Reg}}
+\hypersetup{
+ pdftitle={Counting labelled tournaments with prescribed scores is \#P-complete},
+ pdfauthor={Formal Network Science},
+ pdfsubject={Exact counting by modular reductions}}
+\title[Counting tournaments with prescribed scores]{Counting labelled tournaments with\\ prescribed scores is \texorpdfstring{$\shp$}{\#P}-complete}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 68Q17. Secondary 05C20, 05C30, 05E05}
+\keywords{Tournament, score sequence, exact counting, binary table, Kostka number}
+\date{}
+\begin{document}
+\begin{abstract}
+Kannan, Tetali and Vempala asked whether counting labelled tournaments with a prescribed score vector is $\shp$-hard. We prove completeness under deterministic polynomial-time Turing reductions. For every fixed $\alpha>0$, the reduction uses only realizable vectors on $N$ players with every score within $N^\alpha$ of the mean. Independent rotations of disjoint groups of players recover counts of binary tables with given margins modulo odd primes. A second rotation shows that the resulting regular tournament factor is invertible. The same result gives hardness for staircase Kostka numbers with nearly equal content. An appendix gives a group action proof of the binary case of Panova's repeated-margin congruence.
+\end{abstract}
+\maketitle
+
+\section{The counting problem}
+
+A tournament orients each edge of a complete graph. Write $F(x,y)=1$ if $x$ beats $y$ and zero otherwise, including $F(x,x)=0$. On a labelled set $V$ of size $N$, the score of $x$ is $\win_F(x)=\sum_yF(x,y)$. For $s:V\to\mathbb N$ let
+\[
+           \Tor(s)=\{F:\ F\text{ is a tournament and }\win_F=s\},
+           \qquad T(s)=|\Tor(s)|.
+\]
+Scores are assigned to labels. A permutation of the input vector preserves the count by relabelling. If only the multiset of scores is prescribed but tournaments remain labelled, the count is $T(s)N!/\prod_a m_a!$, where $m_a$ is the multiplicity of $a$. Exact conversion works in both directions. We make no claim about counting isomorphism classes.
+
+Kannan, Tetali and Vempala \cite[pp.~295, 306--307]{ktv} ask about exact counting after studying almost uniform generation. McShine \cite[\S1 and Theorem~4]{mcshine} proves rapid mixing for arbitrary realizable score vectors and notes the question of counting hardness.
+
+\medskip
+\noindent\textbf{Complexity result.}
+Computing $T(s)$ is $\shp$-complete under deterministic polynomial-time Turing reductions, even with scores in unary. For each fixed $\alpha>0$, hardness holds with queries restricted to realizable $s$ satisfying
+\begin{equation}\label{eq:band}
+               \max_{v\in V}\bigl|s(v)-(N-1)/2\bigr|\le N^\alpha.
+\end{equation}
+In fact the deviations are $o(N^\alpha)$ along the growing instances of the reduction.
+
+A witness consists of one bit for each unordered pair, so the unrestricted count is in $\shp$ and this same verifier works on the promise. The hardness proof starts with the binary table count in Panova's preprint \cite[Theorem~1.1]{panova}. Appendix~\ref{sec:binary} gives a proof of the needed case from Valiant's permanent theorem \cite{valiant}. The reductions from binary tables and from the permanent use nonadaptive queries.
+
+The central difficulty is that a tournament has games within each side of a proposed bipartition. We keep one player for each row of a table and make $p$ copies of each column. Modulo $p$ only tournaments invariant under independent rotations of the columns need be counted. The low digits of the scores distinguish the row games from wins earned in batches of $p$. The games between entire columns still contribute a factor. Choosing a prime power number of columns allows that factor to come from a regular tournament, keeping scores near the mean.
+
+\section{Rotations and regular tournaments}
+
+Write $h_d=\lfloor(d-1)/2\rfloor$ for $d\ge1$, with $h_0=0$. Let $\reg(d)$ count labelled tournaments of order $d$ in which every score is $h_d$. The following orbit calculation will be used with additive groups.
+
+\begin{lemma}\label{lem:orbit}
+Let $G$ be a finite group of order $p^a$ with $p$ prime. Suppose $\tau_0 x=x$, $\tau_{g+h}x=\tau_h(\tau_g x)$ and $s(\tau_g x)=s(x)$ for all $g,h,x$. Then $T(s)$ is congruent modulo $p$ to the number of members of $\Tor(s)$ satisfying
+\[
+                     F(\tau_g x,\tau_g y)=F(x,y)\qquad(g\in G,\ x,y\in V).
+\]
+\end{lemma}
+\begin{proof}
+Each $\tau_g$ is a permutation with inverse $\tau_{-g}$. Precomposing both arguments of $F$ with $\tau_g$ preserves scores and defines an action on $\Tor(s)$. Orbit sizes divide $p^a$. The nonsingleton orbits contribute zero modulo $p$.
+\end{proof}
+
+On $\Z/d\Z$ with $d\ge1$, write $\mathcal D_d$ for the functions $D:\Z/d\Z\to\{0,1\}$ satisfying $D(0)=0$ and $D(-x)=1-D(x)$ whenever $x\ne0$.
+
+\begin{lemma}\label{lem:degree}
+For $D\in\mathcal D_d$ and any $a$, one has $\sum_b D(b-a)=h_d$.
+\end{lemma}
+\begin{proof}
+Translation permutes the arguments. Summing $D(x)+D(-x)$ gives $d-1$ and also twice the required sum.
+\end{proof}
+
+\begin{lemma}\label{lem:cycles}
+If $d$ is odd, then $|\mathcal D_d|=2^{h_d}$.
+\end{lemma}
+\begin{proof}
+Represent residues by $0,\ldots,d-1$. In each opposite pair of nonzero residues take the smaller one. The indicator of the chosen set belongs to $\mathcal D_d$, since no nonzero residue is its own negative. Lemma~\ref{lem:degree} gives exactly $h_d$ chosen residues. Values there are arbitrary and determine the remaining values uniquely.
+\end{proof}
+
+\begin{theorem}\label{thm:regular}
+For prime $p$ and odd $d=p^k$, including $k=0$,
+\[
+                             \reg(d)\equiv 2^{h_d}\pmod p .
+\]
+\end{theorem}
+\begin{proof}
+Translate all labels by a common element of $\Z/d\Z$. Lemma~\ref{lem:orbit} reduces the count modulo $p$ to translation-invariant games. Such a tournament is determined by $D(x)=F(0,x)$ since $F(a,b)=D(b-a)$. Every $D\in\mathcal D_d$ gives such a tournament and it is regular by Lemma~\ref{lem:degree}. Apply Lemma~\ref{lem:cycles}.
+\end{proof}
+
+\section{Column rotations}
+
+Let $X$ be an $m$ by $l$ binary table with row sums $r_i(X)$ and column sums $c_j(X)$. Index rows and columns from zero. For prescribed lists $r,c$ write $\Tab(r,c)$ for the set of such tables with these margins and $B(r,c)=|\Tab(r,c)|$. The rows and columns are labelled, even at equal margins. Write $R_*(i,u)=\mathbf 1_{\{u<i\}}$.
+
+\begin{lemma}\label{lem:rows}
+A tournament $R$ on $0,\ldots,m-1$ has $\win_R(i)=i$ for every $i$ if and only if $R=R_*$.
+\end{lemma}
+\begin{proof}
+The displayed orientation has the indicated scores. Conversely, proceed in increasing order. All earlier players have used their wins against predecessors. Player $i$ must beat every earlier player and has no further wins.
+\end{proof}
+
+Take a positive $p$. The players are the $m$ rows and the $lp$ pairs $(j,a)$, where $a\in\Z/p\Z$. The group $(\Z/p\Z)^l$ fixes the rows and sends $(j,a)$ to $(j,a+g_j)$. For tournaments $R,C$ on the rows and columns, a binary table $X$, and $D_j\in\mathcal D_p$, form $F$ by the rules
+\begin{align}
+ F(i,u)&=R(i,u),&
+ F(i,(j,a))&=X_{ij},\nonumber\\
+ F((j,a),i)&=1-X_{ij},&
+ F((j,a),(v,b))&=
+  \begin{cases}D_j(b-a)&j=v,\\ C(j,v)&j\ne v.\end{cases}
+ \label{eq:games}
+\end{align}
+
+\begin{lemma}\label{lem:blocks}
+The rules \eqref{eq:games} give an invariant tournament.
+\end{lemma}
+\begin{proof}
+Within a column the difference of labels is preserved and changes sign when the endpoints are interchanged. All other games ignore the residue labels, with opposite results under interchange. The diagonal is zero.
+\end{proof}
+
+\begin{lemma}\label{lem:shape}
+Every invariant tournament has the form \eqref{eq:games}.
+\end{lemma}
+\begin{proof}
+Restrict to rows for $R$ and to the representatives $(j,0)$ for $C$. Read $X_{ij}$ from player $i$ against $(j,0)$ and $D_j(b)$ from $(j,0)$ against $(j,b)$. Rotating column $j$ alone makes each row comparison constant across it. Independent rotations of distinct columns make all games between them agree. In a single column translating by $-a$ gives the difference rule, and swapping the endpoints proves the condition on $D_j(-b)$.
+\end{proof}
+
+\begin{lemma}\label{lem:totals}
+In \eqref{eq:games} the scores are
+\[
+ \win_F(i)=\win_R(i)+p\,r_i(X),\qquad
+ \win_F(j,a)=h_p+p\win_C(j)+m-c_j(X).
+\]
+\end{lemma}
+\begin{proof}
+The row player receives $p$ wins per favorable column. The column player wins $h_p$ times within its column by Lemma~\ref{lem:degree}, earns $p$ wins per favorable other column, and beats precisely the rows with zero in that column.
+\end{proof}
+
+Use the target scores
+\begin{equation}\label{eq:target}
+          s_p(i)=i+p r_i,\qquad
+          s_p(j,a)=h_p+p h_l+m-c_j.
+\end{equation}
+
+\begin{theorem}\label{thm:scores}
+Suppose $p>m$ and $0\le c_j\le m$ for every $j$. A tournament of the form \eqref{eq:games} has scores \eqref{eq:target} if and only if $R=R_*$, all scores in $C$ equal $h_l$, and $X\in\Tab(r,c)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:totals}, the row scores modulo $p$ determine $\win_R(i)=i$ because both integers lie in $[0,m-1]$. Lemma~\ref{lem:rows} gives $R=R_*$. The quotients determine the row sums. Subtract $h_p$ from each column player's score. The remainder $m-c_j(X)$ lies in $[0,m]$, so it must equal $m-c_j$. The quotient determines $\win_C(j)=h_l$. Conversely the stated conditions give exactly the target scores.
+\end{proof}
+
+\begin{theorem}\label{thm:factor}
+For an odd prime $p>m$ and $0\le c_j\le m$,
+\[
+                  T(s_p)\equiv B(r,c)\,\reg(l)\,(2^{h_p})^l\pmod p .
+\]
+\end{theorem}
+\begin{proof}
+The rotation group has size $p^l$ and preserves $s_p$. By Lemma~\ref{lem:orbit} it suffices to count fixed tournaments. Lemmas~\ref{lem:blocks} and~\ref{lem:shape} give their description, and Theorem~\ref{thm:scores} fixes the row tournament and the required margins and column scores. Different choices of the remaining data give different tournaments since one can read them off at the representatives and within each column. There are $B(r,c)$ choices of $X$, $\reg(l)$ choices of $C$, and $2^{h_p}$ choices per column by Lemma~\ref{lem:cycles}.
+\end{proof}
+
+\newpage
+\begin{theorem}\label{thm:congruence}
+Under the same hypotheses, if $l=p^k$ for $k\ge0$, then
+\begin{equation}\label{eq:reduction}
+                    T(s_p)\equiv 2^{(pl-1)/2} B(r,c)\pmod p .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:regular} to the column factor in Theorem~\ref{thm:factor}. The exponent is $h_l+l h_p=(pl-1)/2$.
+\end{proof}
+
+For example, take $p=l=3$, $r=(1,1)$ and $c=(0,1,1)$. The table count is two. The target vector has entries $3,4$, six copies of $5$ and three copies of $6$. Its tournament count is $14\,118\,032\,288$, congruent to $2^4\cdot2$ modulo three. One can compute this count recursively by deleting the first vertex and decrementing the remaining scores at every possible labelled set of opponents that beat it.
+
+\section{Near-regular queries and reconstruction}
+
+\begin{lemma}\label{lem:close}
+Suppose $p,l$ are positive and odd, $m<p$ and $|r_i-h_l|\le p$ for all $i$. For the score vector \eqref{eq:target} on $N=m+lp$ players,
+\[
+                       |2s_p(v)+1-N|\le4p^2\qquad(v\in V).
+\]
+Here $m-c_j$ may be read as $\max\{m-c_j,0\}$ for an out-of-range nonnegative $c_j$.
+\end{lemma}
+\begin{proof}
+For a row the expression inside absolute values is
+$2p(r_i-h_l)+2i+1-m-p$. Its magnitude is at most $2p^2+m+p$. For a column player the expression reduces to $2\max\{m-c_j,0\}-m$, of magnitude at most $m$.
+\end{proof}
+
+\begin{theorem}\label{thm:recover}
+For $m$ rows and $n$ columns let $\mathcal P$ be a set of odd primes of product greater than $2^{mn}$. For any nonnegative integer exponents $e_p$, the residues
+$2^{e_p} B(r,c)\bmod p$ for $p\in\mathcal P$ determine $B(r,c)$ uniquely in $[0,2^{mn}]$.
+\end{theorem}
+\begin{proof}
+There are at most $2^{mn}$ binary arrays. Cancel the powers of two modulo each prime. Two candidates agreeing modulo each prime agree modulo the product by coprimality and therefore coincide in the indicated interval.
+\end{proof}
+
+\subsection*{Prime selection}
+For positive integers $A,t$ we can find $t$ distinct primes exceeding $A$ by trial division through $32(A+t)^2$. Indeed, with $x=16(A+t)^2$,
+\[
+             2^x\le\binom{2x}{x}\le (2x)^{\pi(2x)}.
+\]
+The lower bound follows from the product of $(x+i)/i$ for $1\le i\le x$. In the factorial formula, each prime power $\le2x$ contributes at most one to the exponent of its prime. Thus the factor from each prime is at most $2x$, giving the upper bound. Since $\log_2(2x)\le 16(A+t)$ there are at least $A+t$ primes in range. The running time is polynomial in the values $A,t$.
+
+\subsection*{The reduction}
+Start with $m$ row and $n$ column margins in unary. Unequal totals, negative entries or margins larger than the opposite dimension give zero. Empty dimensions with consistent margins give one. Append a zero column if necessary to make the width $n'$ odd. Choose $mn$ distinct primes $p>\max\{m,n',2\}$. Their product exceeds $2^{mn}$. Fix an integer $k\ge3$ with $(k+1)\alpha\ge3$.
+
+For each prime put $l=p^k$, $b=(l-n')/2$. Append $b$ columns of sum zero and $b$ columns of sum $m$, and add $b$ to every row target. The new columns have forced entries. Deleting all appended columns is a bijection to the original tables, including when no table exists. The shifted row targets satisfy
+\[
+                  |r_i+b-h_l|=|r_i-h_{n'}|\le n'<p .
+\]
+Form \eqref{eq:target} using these padded lists. By Lemma~\ref{lem:close} each deviation is at most $2p^2$, while $N^\alpha\ge p^3$. This implies \eqref{eq:band} and the little-oh assertion. The choice of $k$ depends only on the fixed exponent, so $N=m+p^{k+1}$ is polynomial in the input size.
+
+\subsection*{Realizability}
+Even an impossible table with consistent, bounded margins leads to a realizable tournament query. The scores sum to $\binom N2$. Indeed the row part contributes $\binom m2$ plus $p$ times the padded table total. The column part contributes $\binom{pl}2$ plus $mpl$ minus $p$ times that total. Also $N\ge p^4>8p^2$. For any $a\le N/2$ the sum over any $a$ players is at least
+\[
+                  a\big((N-1)/2-2p^2\big)\ge\binom a2.
+\]
+For $a>N/2$, use the same estimate on the complementary set with scores $N-1-s_p(v)$. Subtracting the resulting upper bound on its original scores from the full total gives
+\[
+               \binom N2-(N-a)(N-1)+\binom{N-a}2=\binom a2.
+\] These are Landau's inequalities \cite[Theorem~5.1]{ktv}. For sufficiency, give each player as many slots as its score. Match each unordered pair to a slot of one endpoint. Any collection of pairs on $a$ endpoints has at most $\binom a2$ pairs and at least that many neighboring slots, so Hall's theorem gives a matching. The total forces every slot to be used. Orient each game toward a win by the matched endpoint. This argument works for either parity of $N$.
+
+\subsection*{Cost and conclusion}
+Each oracle answer has at most $1+\binom N2$ bits. By Theorem~\ref{thm:congruence} it supplies the residue in Theorem~\ref{thm:recover} for the \emph{original} table count with $e_p=(p^{k+1}-1)/2$. Modular exponentiation, inversion and the Chinese remainder algorithm use integers of polynomial bit length, since all primes have polynomial size and there are $mn$ of them. All queries are specified in advance, and even their unary score lists have polynomial length. This proves the complexity result using \cite[Theorem~1.1]{panova} or the appendix.
+
+The exponent $\alpha$ can be arbitrarily small but positive. For a fixed constant radius only polynomially many sorted score lists occur at each order, since only the multiplicities of a bounded set of scores vary. Their exact counts would fit in polynomial advice. The reduction does not give hardness for a constant radius.
+
+\subsection*{Staircase Kostka numbers}
+Let $\delta_N=(N-1,N-2,\ldots,1,0)$. By the alternant definition of a Schur polynomial and the Vandermonde determinant,
+\[
+ s_{\delta_N}(x_1,\ldots,x_N)
+  =\frac{\det(x_i^{2(N-j)})_{i,j=1}^N}{\det(x_i^{N-j})_{i,j=1}^N}
+  =\prod_{i<j}(x_i+x_j).
+\]
+Choosing the winner in each factor gives $[x^s]s_{\delta_N}=T(s)$. By symmetry this is the Kostka number $K_{\delta_N,s^\downarrow}$, where the content is sorted in decreasing order. Thus the same hardness holds in unary for staircase shape and content satisfying \eqref{eq:band}. The tournament verifier proves membership for this restricted family. The rectangular shapes treated by Panova \cite[Theorem~5.2]{panova} give a different restriction.
+
+\newpage
+\appendix
+\section{A group action proof for binary tables}\label{sec:binary}
+
+Here is the binary case of the reduction of Panova \cite[Theorems~1.1 and 3.1, Propositions~4.1 and 4.2]{panova}. We give an orbit argument for the repeated-margin identity to make the hardness input directly checkable.
+
+\subsection*{Ordered assignments}
+Take positive item weights $a_1,\ldots,a_u$ and positive bin targets $b_1,\ldots,b_v$ of equal total $W$, in unary. Write $P(a,b)$ for the number of assignments of the labelled items to the labelled bins meeting the targets. Zero table margins may be dropped before this construction, and a zero table total is immediate.
+
+For a prime $q>W$, repeat each weight and each target $q$ times to form the row and column margins of a binary table. Write $B_q$ for the resulting count. In fact the following argument only needs $q$ larger than each individual margin. Partition rows into blocks $i$ and columns into blocks $j$ of size $q$, each indexed internally by $\F_q$. The row translation group $\F_q^u$ acts freely. If a nonzero translation preserves the table then some block consists of identical rows. Each such row has positive weight, so a column would have at least $q$ ones, which is impossible. Thus the number of row orbits is $B_q/q^u$.
+
+The column translations $\F_q^v$ act on the row orbits because the two actions commute. Modulo $q$ only fixed orbits contribute. For a representative of a fixed orbit and each column shift $g$ there is a unique row shift $\phi(g)$ such that the simultaneous shifts preserve the table. Existence follows from fixedness and uniqueness from freeness. Composition makes $\phi$ additive, hence $\F_q$-linear since $q$ is prime.
+
+If the $(i,j)$ block contains a one, then $\ker\phi_i\subseteq\ker\pi_j$, where $\pi_j(g)=g_j$. Otherwise some simultaneous shift fixes the rows of block $i$ while translating column block $j$ nontrivially. Iteration gives at least $q$ ones in one row. Thus $\phi_i$ is nonzero and is a scalar multiple $\lambda_i\pi_j$ with $\lambda_i\ne0$. Two different column projections cannot be proportional. Each row block therefore uses just one column block, defining an assignment. Within the nonempty block, invariance under $(\lambda_i t,t)$ means that a first row with $a_i$ ones determines the entire block. Each column in it receives $a_i$ ones as $t$ ranges over $\F_q$. Hence the assignment satisfies the bin targets.
+
+Conversely each valid assignment, each choice of nonzero $\lambda_i$, and each choice of the first row in every active block give a fixed row orbit representative. The preceding uniqueness of $\phi$ recovers the scalars from the table, so the choices count tables without duplication. Divide by $q^u$ to count orbits. This proves
+\[
+ \frac{B_q}{q^u}
+ \equiv P(a,b)\prod_{i=1}^u \frac{(q-1)\binom q{a_i}}q
+ \equiv P(a,b)(-1)^W\prod_{i=1}^u a_i^{-1}\pmod q .
+\]
+Each displayed quotient is integral before taking residues. The second congruence uses $a_i\binom q{a_i}/q=\binom{q-1}{a_i-1}\equiv(-1)^{a_i-1}$. Use $u$ distinct primes above $W$ as in the prime selection argument. Their product exceeds $v^u\ge P(a,b)$. The queries have unary size $O(qW)$, and $B_q\le 2^{q^2uv}$. Exact division and reconstruction take polynomial time.
+
+\newpage
+\subsection*{The permanent}
+Panova's radix construction \cite[Proposition~4.1]{panova} starts with a balanced bipartite graph on $d$ vertices per side and $e$ edges. The empty graph on zero vertices has one perfect matching. An isolated vertex gives zero. Otherwise make a bin for each edge, and at every vertex make as many labelled items as its degree, marking one. Use radix $H=2e(d+1)+2$ and read digits from least significant to most significant. With vertex indices from $1$ to $d$ and mark bit $t$, take
+\[
+\begin{array}{ll}
+ \text{left item at }i &(1,0,i,0,t),\\
+ \text{right item at }j &(0,1,0,j,1-t),\\
+ \text{bin for }(i,j)&(1,1,i,j,1).
+\end{array}
+\]
+The coordinate totals agree by incidence counting and because there are $d$ marked left items and $e-d$ unmarked right items. All totals are below $H$, so no digit can carry in any bin. Each bin receives one item from each of its endpoints with equal mark bits. The marked pairs give a perfect matching. For every matching the unmarked items at each vertex $x$ can be placed in $(\deg x-1)!$ ways independently. Dividing the assignment count by the product of these factorials gives the permanent of the binary adjacency matrix. The $2e$ items and $e$ bin totals are all below $H^5$, polynomial even in unary. Valiant's theorem \cite[Theorem~1]{valiant} gives the required hardness.
+
+\medskip
+\noindent\textbf{Scope of verification.}
+Lean proves the numbered lemmas and theorems, including the congruence for actual labelled tournament counts, the finite score bound and uniqueness of reconstruction. The choice of primes, padding, realizability, complexity conclusions, Schur identity and appendix are manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{ktv}
+R. Kannan, P. Tetali and S. Vempala,
+\emph{Simple Markov-chain algorithms for generating bipartite graphs and tournaments},
+Random Structures \& Algorithms \textbf{14} (1999), 293--308.
+
+\bibitem{mcshine}
+L. McShine, \emph{Random sampling of labeled tournaments},
+Electron. J. Combin. \textbf{7} (2000), Research Paper 8. \doi{10.37236/1486}.
+
+\bibitem{panova}
+G. Panova, \emph{Counting contingency tables, Kostka numbers, and Littlewood--Richardson coefficients with unary inputs is $\shp$-complete},
+preprint, 2026. \href{https://hexagonmath.org/pdf/2611.01117v1}{Hexagon 2611.01117v1}.
+
+\bibitem{valiant}
+L. G. Valiant, \emph{The complexity of computing the permanent},
+Theoret. Comput. Sci. \textbf{8} (1979), 189--201. \doi{10.1016/0304-3975(79)90044-6}.
+\end{thebibliography}
+\end{document}
