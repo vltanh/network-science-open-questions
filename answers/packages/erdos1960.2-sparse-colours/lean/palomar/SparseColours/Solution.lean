@@ -581,7 +581,7 @@ theorem repeat_step : RepeatStep := Repeated.repeat_step
 
 theorem sampling_law : SamplingLaw := Repeated.comparison
 
-theorem sampling_mean : SamplingMean := SparseColours.sampling_mean repeat_step sampling_law
+theorem sampling_mean : SamplingMean := SparseColours.sampling_mean
 
 theorem repeat_correction : RepeatCorrection := SparseColours.repeat_correction repeat_step sharp_differences
 

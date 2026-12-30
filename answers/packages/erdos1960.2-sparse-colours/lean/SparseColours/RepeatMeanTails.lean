@@ -57,7 +57,8 @@ lemma tails (q : ℕ) [NeZero q] :
       n ≤ L → longCap q R * n ≤ L → L ≤ n.choose 2 →
       HasSum (drawSurvival q n r) (drawMean q n r) ∧
       |drawMean q n r - ∑ m ∈ range (L+1), drawSurvival q n r m| ≤ A/n ∧
-      ((n.choose 2:ℝ)+1) * simpleSuccess q n r L ≤ A/n := by
+      ((n.choose 2:ℝ)+1) * simpleSuccess q n r L ≤ A/n ∧
+      drawSurvival q n r L ≤ A/n := by
   let s := Occ.slope q
   have hs : 0 < s := slope_pos q
   let a := 12/s^3
@@ -83,8 +84,9 @@ lemma tails (q : ℕ) [NeZero q] :
   have hy : exp (-s*L) ≤ a/n := (le_mul_of_one_le_left (Real.exp_pos _).le
     (le_add_of_nonneg_left (Nat.cast_nonneg _))).trans hx
   obtain ⟨hf, ht⟩ := remaining_draws hs (fun i => iid_good_nn q r n i) h
+  have ha' := div_le_div_of_nonneg_right (le_max_left a (a*b)) (Nat.cast_nonneg n)
   refine ⟨hf.hasSum, ht.trans ?_, (mul_le_mul_of_nonneg_left h' (by positivity)).trans
-    (hx.trans (div_le_div_of_nonneg_right (le_max_left _ _) (by positivity)))⟩
+    (hx.trans ha'),(h L le_rfl).trans (hy.trans ha')⟩
   refine (mul_le_mul_of_nonneg_right hy hb.le).trans ?_
   rw [div_mul_eq_mul_div]
   exact div_le_div_of_nonneg_right (le_max_right _ _) (by positivity)
