@@ -284,6 +284,33 @@ theorem connectedIntegral (ι : Type) [Fintype ι] {f : Space d → ℝ} (hf : R
 theorem graphMayer_eq_mayer {f : Space d → ℝ} (hf : Repulsive f) :
     graphMayer f = mayer f := by sorry
 
+/-- Number of trees with prescribed root and n further labels, including the empty tree. -/
+theorem cayley (ι : Type) [Fintype ι] :
+    (∑' _t : MayerRatios.Tree ι, (1:ℝ)) * (Fintype.card ι+1:ℝ) =
+      (Fintype.card ι+1:ℝ)^Fintype.card ι := by sorry
+
+/-- Every increasing tree contributes its entire edge product. -/
+theorem increasingBound {ι : Type} [Fintype ι] {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    (i : Fin d) (x : ι → Space d) (hx : Function.Injective fun v => pinned x v i) :
+    (∑' t : MayerRatios.Tree ι, ∏ j, if 0 < t.increments x j i then f (t.increments x j) else 0) ≤
+      (-1:ℝ)^Fintype.card ι * connectedKernel ι f x := by sorry
+
+/-- Hard rods give a simultaneous lower bound on the normalized coefficients. -/
+theorem rodBound {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
+    (n+1:ℝ)^n / (2^n * n.factorial) ≤ rooted f n := by sorry
+
+/-- Dimension-free bounds on the growth rate and activity radius. -/
+theorem radiusInterval {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    Real.exp 1 / 2 ≤ growth f ∧ growth f ≤ Real.exp 1 ∧
+    (Real.exp 1)⁻¹ ≤ mass f * radius f ∧ mass f * radius f ≤ 2 / Real.exp 1 := by sorry
+
+/-- Version of the uniform ratio theorem for the signed connected graph integral. -/
+theorem graphRatio :
+    ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ, N ≤ n →
+      |-(radius f) * (graphMayer f (n+2) / graphMayer f (n+1)) - 1| ≤
+        K * Real.log (n+2:ℝ) / Real.sqrt (n+1:ℝ) := by sorry
+
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     rooted f 0 = 1 ∧ rooted f 1 = 1 ∧ 9/8 ≤ rooted f 2 := by sorry
