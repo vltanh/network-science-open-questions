@@ -321,15 +321,14 @@ theorem shiftedFailure :
     ∃ c : Fin 21 → ℝ, hankel (fun n => moment (shell 4) (n+1)) 21 c < 0 := by
   exact MayerRatios.shiftedFailure
 
-/-- A negative shifted square forces a positive density of nonreal zeros.
-The factorization records multiplicities. The indicated zeros are confined to a compact
-set disjoint from the real axis, in cubes of integer side length. -/
+/-- One activity for any probe gas certifies a positive density of nonreal zeros. -/
 theorem nonrealZeros {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
     {m : ℕ} (c : Fin m → ℝ) (h : hankel (fun n => moment f (n+1)) m c < 0) :
     ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, z.im ≠ 0) ∧ ∃ a : ℝ, 0 < a ∧
-      ∀ᶠ N : ℕ in atTop, ∃ k : ℕ, ∃ ζ : Fin k → ℂ, ∃ G : ℂ → ℂ,
-        Differentiable ℂ G ∧ (∀ z, gasSum f (cube d N) z = G z * ∏ i, (1 - z / ζ i)) ∧
-        a * (N:ℝ)^d ≤ ((univ.filter (fun i => ζ i ∈ K)).card : ℝ) := by
+      ∀ g : Space d → ℝ, Repulsive g → ∀ t : ℝ, ∃ δ : ℝ, 0 < δ ∧
+        ∀ A : Set (Space d), MeasurableSet A → 0 < volume.real A →
+          logPartition g A t / volume.real A < physicalPressure g t + δ →
+          zerosAtLeast (gasSum f A) K (a * volume.real A) := by
   exact MayerRatios.nonrealZeros hd hf c h
 
 /-- Smooth finite potentials can have a shifted negative square. -/
