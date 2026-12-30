@@ -52,6 +52,12 @@ import all MayerRatios.CanonIntegral
 import all MayerRatios.Cayley
 import all MayerRatios.CayleyLoss
 import all MayerRatios.ChordTest
+import all MayerRatios.Circle
+import all MayerRatios.CircleDomain
+import all MayerRatios.CircleIntegral
+import all MayerRatios.CircleRadial
+import all MayerRatios.CircleSingular
+import all MayerRatios.CircleSingularScale
 import all MayerRatios.Compare
 import all MayerRatios.CompareSeries
 import all MayerRatios.Confined
@@ -347,6 +353,8 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.strictChange,
     `MayerRatiosChallenge.leafMixture,
     `MayerRatiosChallenge.angularContinuation,
+    `MayerRatiosChallenge.pressureContinuation,
+    `MayerRatiosChallenge.pressureSingularity,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,

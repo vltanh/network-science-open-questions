@@ -1,8 +1,9 @@
 module
 
 public import MayerRatios.Averages
+public import MayerRatios.Circle
+public import MayerRatios.CircleSingular
 public import MayerRatios.Dimension
-public import MayerRatios.Ghost
 public import MayerRatios.HardEqual
 public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
@@ -724,6 +725,21 @@ theorem angularContinuation {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : R
         HasSum (fun n => (((growth f)⁻¹ ^ n * rooted f n : ℝ) : ℂ) * z^n) (F z)) ∧
       ∀ z : ℂ, ‖z‖ < 1 + (1-z.re/‖z‖)/2^35 → DifferentiableAt ℂ F z := by
   exact MayerRatios.angularContinuation hd hf
+
+
+/-- Holomorphic continuation of the pressure on the angular domain in physical units. -/
+theorem pressureContinuation {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    ∃ P : ℂ → ℂ,
+      (∀ z : ℂ, ‖z‖ < radius f → HasSum (fun n => (mayer f n : ℂ) * z^n) (P z)) ∧
+      ∀ z : ℂ, ‖z‖ < radius f * (1 + (1+z.re/‖z‖)/2^35) → DifferentiableAt ℂ P z := by
+  exact MayerRatios.pressureContinuation hd hf
+
+/-- No analytic germ at the negative endpoint can continue the pressure from the disc. -/
+theorem pressureSingularity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    ¬∃ P : ℂ → ℂ, AnalyticAt ℂ P (-(radius f : ℂ)) ∧
+      ∀ᶠ z in 𝓝[Metric.ball (0:ℂ) (radius f)] (-(radius f : ℂ)),
+        P z = ∑' n, (mayer f n : ℂ) * z^n := by
+  exact MayerRatios.pressureSingularity hd hf
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
