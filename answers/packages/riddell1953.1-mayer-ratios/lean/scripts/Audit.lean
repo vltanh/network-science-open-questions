@@ -232,6 +232,10 @@ import all MayerRatios.SharpEdge
 import all MayerRatios.Shift
 import all MayerRatios.Shifted
 import all MayerRatios.SiteVolume
+import all MayerRatios.SmoothFailure
+import all MayerRatios.SmoothOrder
+import all MayerRatios.SmoothShell
+import all MayerRatios.SmoothShellBasic
 import all MayerRatios.Soften
 import all MayerRatios.SoftenCoefficient
 import all MayerRatios.SoftenLimit
@@ -387,6 +391,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.noSymmetricPowers,
     `MayerRatiosChallenge.strictHankel,
     `MayerRatiosChallenge.lateFailure,
+    `MayerRatiosChallenge.smoothFailure,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,

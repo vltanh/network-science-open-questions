@@ -9,9 +9,9 @@ public import MayerRatios.HardEqual
 public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
 public import MayerRatios.HotSlope
-public import MayerRatios.MatrixFailure
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
+public import MayerRatios.SmoothFailure
 public import MayerRatios.TreeEndpoint
 public import MayerRatios.WallThreshold
 
@@ -783,6 +783,16 @@ theorem lateFailure (m : ℕ) :
       (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment (shell b)) m c) ∧
       ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment (shell b)) k c < 0 := by
   exact MayerRatios.lateFailure m
+
+
+/-- Arbitrarily late failure for smooth, even, compactly supported nonnegative potentials. -/
+theorem smoothFailure (m : ℕ) :
+    ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V) ∧ HasCompactSupport V ∧
+      (∀ x, 0 ≤ V x) ∧ (∀ x, V (-x) = V x) ∧
+      let f := fun x => 1 - Real.exp (-V x)
+      Repulsive f ∧ (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment f) m c) ∧
+      ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment f) k c < 0 := by
+  exact MayerRatios.smoothFailure m
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
