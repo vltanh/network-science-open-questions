@@ -6,6 +6,7 @@ public import MayerRatios.CircleSingular
 public import MayerRatios.Differences
 public import MayerRatios.Dimension
 public import MayerRatios.EveryShift
+public import MayerRatios.Front
 public import MayerRatios.HardEqual
 public import MayerRatios.HighBarrier
 public import MayerRatios.HotEntropy
@@ -15,7 +16,6 @@ public import MayerRatios.LowBarrier
 public import MayerRatios.MonotonePressure
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
-public import MayerRatios.Shore
 public import MayerRatios.TreeEndpoint
 public import MayerRatios.WallThreshold
 public import MayerRatios.Zeros
@@ -33,7 +33,6 @@ open Finset MeasureTheory
 
 variable {d : ℕ} {ι : Type}
 
-
 /-- Deleting any finite prefix still leaves a negative square for narrow gaps. -/
 theorem everyShiftFails :
     ∀ᶠ b : ℝ in 𝓝[>] 3, Repulsive (shell b) ∧
@@ -45,8 +44,6 @@ theorem fixedShiftPasses (j m : ℕ) :
     ∀ᶠ b : ℝ in 𝓝[>] 3, ∀ c : Fin m → ℝ, c ≠ 0 →
       0 < hankel (fun n => moment (shell b) (n+j)) m c := by
   exact MayerRatios.fixedShiftPasses j m
-
-
 
 /-- All positive activities admit a two-sided estimate in terms of boundary interaction. -/
 theorem freeBoundary {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
@@ -68,6 +65,32 @@ theorem boundaryCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Rep
       TendstoUniformlyOn (fun n z => clusterSum f (A n) z / (volume.real (A n) : ℂ))
         P atTop {z : ℂ | ‖z‖ ≤ radius f})) := by
   exact MayerRatios.boundaryCriterion hd hf ha hv
+
+
+/-- Approaching the negative edge is equivalent to having arbitrarily full patches. -/
+theorem edgeApproach {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      ∃ z ∈ Metric.ball (-(radius f : ℂ)) ε, gasSum f (A n) z = 0) ↔
+      ∀ L h : ℝ, 0 < L → 0 < h → ∀ᶠ n in atTop, (centres (A n) L h).Nonempty := by
+  exact MayerRatios.edgeApproach hd hf ha hv
+
+/-- Positive zero density requires a positive volume fraction at each fixed scale. -/
+theorem edgeMultiplicity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    (∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n in atTop,
+      zerosAtLeast (gasSum f (A n)) (Metric.ball (-(radius f : ℂ)) ε) (c*volume.real (A n))) ↔
+      ∀ L h : ℝ, 0 < L → 0 < h → ∃ b : ℝ, 0 < b ∧
+        ∀ᶠ n in atTop, b * volume.real (A n) ≤ volume.real (centres (A n) L h) := by
+  exact MayerRatios.edgeMultiplicity hd hf ha hv
+
+/-- Full volume fraction at every scale is the Følner condition. -/
+theorem edgeFull {d : ℕ} (hd : 0 < d) {A : ℕ → Set (Space d)}
+    (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    (∀ L h : ℝ, 0 < L → 0 < h →
+      Tendsto (fun n => volume.real (centres (A n) L h) / volume.real (A n)) atTop (𝓝 1)) ↔
+      folner A := by
+  exact MayerRatios.edgeFull hd ha hv
 
 
 /-- Version of the uniform ratio theorem for the signed connected graph integral. -/

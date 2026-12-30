@@ -20,7 +20,7 @@ lemma cube_mass (x : Space d) (hr : 0 < r) :
   ENNReal.toReal_pos (Metric.measure_closedBall_pos volume x hr).ne'
     measure_closedBall_lt_top.ne
 
-private lemma cube_repulsive (d : ℕ) (hr : 0 < r) :
+lemma cube_repulsive (d : ℕ) (hr : 0 < r) :
     Repulsive (cubeKernel d r) := by
   unfold cubeKernel
   refine ⟨measurable_const.indicator measurableSet_closedBall,?_,

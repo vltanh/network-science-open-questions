@@ -16,9 +16,6 @@ variable {d : ℕ} {ι κ : Type} {f : Space d → ℝ} {D : Set (Space d)} [Fin
 def gas (f : Space d → ℝ) (D : Set (Space d)) (x : ι → Space d) :=
   inside D x * boltzmann f x
 
-def cluster (f : Space d → ℝ) (D : Set (Space d)) (x : Option ι → Space d) :=
-  inside D x * connectedKernel ι f (fun j => x (some j) - x none)
-
 lemma inside_nonneg (D : Set (Space d)) (x : ι → Space d) : 0 ≤ inside D x := by
   refine prod_nonneg fun j _ => ?_
   by_cases hj : x j ∈ D <;> simp [hj]
@@ -51,24 +48,6 @@ lemma gas_int (ι : Type) [Fintype ι] (hf : Repulsive f)
   rw [Real.norm_of_nonneg (boltzmann_range hf x).1]
   exact (boltzmann_range hf x).2
 
-lemma cluster_int (ι : Type) [Fintype ι] (hf : Repulsive f)
-    (hD : MeasurableSet D) (hV : volume D ≠ ⊤) :
-    Integrable (cluster (ι := ι) f D) volume := by
-  have he : cluster (ι := ι) f D =
-      fun x => ∑ G ∈ connectedGraphs ι, inside D x * contribution f x G := by
-    funext x
-    simp only [translated,cluster,connectedKernel,mul_sum]
-  rw [he]
-  refine integrable_finsetSum _ fun G _ => ?_
-  have hm : Measurable (fun x => contribution f x G) := Finset.measurable_prod _ fun e _ =>
-    (hf.meas.comp ((measurable_pi_apply e.out.1).sub (measurable_pi_apply e.out.2))).neg
-  apply (inside_int _ hD hV).mul_bdd (c := 1) hm.aestronglyMeasurable
-  refine Eventually.of_forall fun x => ?_
-  rw [Real.norm_eq_abs,contribution,abs_prod]
-  refine prod_le_one₀ (fun _ _ => abs_nonneg _) fun j _ => ?_
-  rw [pair,abs_neg,abs_of_nonneg (hf.nonneg _)]
-  exact hf.le_one _
-
 lemma vacuum [IsEmpty ι] (f : Space d → ℝ) (x : ι → Space d) : boltzmann f x = 1 :=
   prod_eq_one fun e _ => isEmptyElim e.out.1
 
@@ -95,16 +74,6 @@ lemma gas_equiv (e : ι ≃ κ) (x : ι → Space d) (y : κ → Space d)
     (he : ∀ i, y (e i) = x i) (hf : Repulsive f) (D : Set (Space d)) : gas f D y = gas f D x := by
   rw [gas,gas,inside_equiv e x y he D,boltzmann_equiv e x y he hf]
 
-lemma cluster_equiv (e : ι ≃ κ) (x : Option ι → Space d) (y : Option κ → Space d)
-    (he : ∀ i, y (Equiv.optionCongr e i) = x i) (hf : Repulsive f) (D : Set (Space d)) :
-    cluster f D y = cluster f D x := by
-  have hk := kernel_equiv e (fun j => x (some j) - x none) (fun j => y (some j) - y none)
-    (fun j => by rw [show y (some (e j)) = x (some j) from he (some j),
-      show y none = x none from he none]) hf (fun _ => 1)
-  rw [constant,constant,Fintype.card_congr e] at hk
-  rw [cluster,cluster,inside_equiv (Equiv.optionCongr e) x y he D,
-    mul_left_cancel₀ (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)) hk]
-
 lemma relabel (e : ι ≃ κ) (a : (ι → Space d) → ℝ) (b : (κ → Space d) → ℝ)
     (h : ∀ x y, (∀ i, y (e i) = x i) → b y = a x) :
     (∫ x, a x) = ∫ y, b y := by
@@ -121,15 +90,6 @@ lemma gas_norm (ι : Type) [Fintype ι] (hf : Repulsive f) (D : Set (Space d)) :
   let e := Fintype.equivFin ι
   rw [relabel e _ (gas f D) (fun x y h => gas_equiv e x y h hf D),gasCoeff,
     mul_div_cancel₀ _ (by positivity)]
-  rfl
-
-lemma cluster_norm (ι : Type) [Fintype ι] (hf : Repulsive f) (D : Set (Space d)) :
-    let n := Fintype.card ι
-    (∫ x : Option ι → Space d, cluster f D x) = (n+1).factorial * clusterCoeff f D (n+1) := by
-  intro n
-  let e := Fintype.equivFin ι
-  rw [relabel (Equiv.optionCongr e) _ (cluster f D) (fun x y h => cluster_equiv e x y h hf D),
-    clusterCoeff,mul_div_cancel₀ _ (by positivity)]
   rfl
 
 end

@@ -86,6 +86,7 @@ import all MayerRatios.BreakPlan
 import all MayerRatios.BreakSum
 import all MayerRatios.Bulk
 import all MayerRatios.Canon
+import all MayerRatios.CanonActivity
 import all MayerRatios.CanonComponent
 import all MayerRatios.CanonGraph
 import all MayerRatios.CanonIntegral
@@ -158,6 +159,48 @@ import all MayerRatios.FlowLimit
 import all MayerRatios.FlowPath
 import all MayerRatios.FlowPoint
 import all MayerRatios.FlowSum
+import all MayerRatios.Front
+import all MayerRatios.FrontAttach
+import all MayerRatios.FrontAttachAverage
+import all MayerRatios.FrontAttachEdges
+import all MayerRatios.FrontAttachPermute
+import all MayerRatios.FrontAttachSurvive
+import all MayerRatios.FrontBasic
+import all MayerRatios.FrontBound
+import all MayerRatios.FrontCap
+import all MayerRatios.FrontCapCluster
+import all MayerRatios.FrontCapLog
+import all MayerRatios.FrontCapShift
+import all MayerRatios.FrontCapSum
+import all MayerRatios.FrontCapVolume
+import all MayerRatios.FrontCover
+import all MayerRatios.FrontCoverMeasure
+import all MayerRatios.FrontCoverPatch
+import all MayerRatios.FrontDefs
+import all MayerRatios.FrontDonate
+import all MayerRatios.FrontDonateStep
+import all MayerRatios.FrontDonateTaylor
+import all MayerRatios.FrontDonateWeight
+import all MayerRatios.FrontExterior
+import all MayerRatios.FrontExteriorAnalytic
+import all MayerRatios.FrontExteriorAverage
+import all MayerRatios.FrontFull
+import all MayerRatios.FrontFullAnalytic
+import all MayerRatios.FrontFullBulk
+import all MayerRatios.FrontFullGeometry
+import all MayerRatios.FrontFullLimit
+import all MayerRatios.FrontFullPatch
+import all MayerRatios.FrontFullSchwarz
+import all MayerRatios.FrontGrand
+import all MayerRatios.FrontJensen
+import all MayerRatios.FrontLog
+import all MayerRatios.FrontLoss
+import all MayerRatios.FrontMark
+import all MayerRatios.FrontNeed
+import all MayerRatios.FrontSpread
+import all MayerRatios.FrontSpreadCube
+import all MayerRatios.FrontSpreadKernel
+import all MayerRatios.FrontSpreadWalk
 import all MayerRatios.GapBounds
 import all MayerRatios.GapCertified
 import all MayerRatios.GapContinuity
@@ -430,6 +473,9 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.fixedShiftPasses,
     `MayerRatiosChallenge.freeBoundary,
     `MayerRatiosChallenge.boundaryCriterion,
+    `MayerRatiosChallenge.edgeApproach,
+    `MayerRatiosChallenge.edgeMultiplicity,
+    `MayerRatiosChallenge.edgeFull,
     `MayerRatiosChallenge.graphRatio,
     `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.graphMayer_eq_mayer,
