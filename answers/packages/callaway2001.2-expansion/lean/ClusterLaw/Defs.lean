@@ -55,5 +55,8 @@ def weight (a : ℝ) (k : ℕ) : ℝ := transfer a k k 0 1
 /-- Generating function for finite components at a uniform vertex. -/
 def law (a : ℝ) (z : ℂ) : ℂ := ∑' k, (weight a k : ℂ) * z^k
 
+/-- Probability outside sizes one through n. -/
+def tail (a : ℝ) (n : ℕ) : ℝ := 1 - ∑ k ∈ range (n+1), weight a k
+
 end ClusterLaw
 -- END SHARED DEFINITIONS

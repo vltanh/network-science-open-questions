@@ -55,6 +55,9 @@ def weight (a : ℝ) (k : ℕ) : ℝ := transfer a k k 0 1
 /-- Generating function for finite components at a uniform vertex. -/
 def law (a : ℝ) (z : ℂ) : ℂ := ∑' k, (weight a k : ℂ) * z^k
 
+/-- Probability outside sizes one through n. -/
+def tail (a : ℝ) (n : ℕ) : ℝ := 1 - ∑ k ∈ range (n+1), weight a k
+
 end ClusterLaw
 -- END SHARED DEFINITIONS
 
@@ -99,5 +102,16 @@ theorem differential (a : ℝ) (ha : 0 < a) (z : ℂ) (hz : ‖z‖ < 1) :
       law a z + a*z*(1-law a z)*deriv (law a) z = z := by sorry
 
 theorem zeroParameter (z : ℂ) : law 0 z = z := by sorry
+
+theorem renewal (a : ℝ) (ha : 0 ≤ a) (n : ℕ) :
+    tail a n = (if n = 0 then 1 else 0) +
+      ∑ p ∈ antidiagonal n, (a*p.1*weight a p.1)*tail a p.2 := by sorry
+
+theorem probability (a : ℝ) (ha : 0 < a) :
+    (∀ n, 0 ≤ tail a n) ∧ Summable (weight a) ∧ (∑' n, weight a n) ≤ 1 := by sorry
+
+theorem extinction (a : ℝ) (ha : 0 < a) :
+    a * (∑' k : ℕ, (k:ℝ)*weight a k) =
+      if a ≤ 1/4 then (1 - Real.sqrt (1-4*a))/2 else 1 := by sorry
 
 end ClusterLawChallenge
