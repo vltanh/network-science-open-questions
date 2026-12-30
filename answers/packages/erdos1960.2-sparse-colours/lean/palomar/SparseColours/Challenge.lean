@@ -520,4 +520,9 @@ theorem sampling_mean : SamplingMean := by sorry
 
 theorem repeat_correction : RepeatCorrection := by sorry
 
+theorem repeat_correction_lower (q : ℕ) [NeZero q] (hq : 3 ≤ q) (B : ℝ) :
+    ∃ b : ℝ, 0 < b ∧ ∀ᶠ n : ℕ in atTop, ∀ m : ℕ,
+      |(m:ℝ) - meanAt q n 0| ≤ B * Real.sqrt n →
+      b / Real.sqrt n ≤ failureProb (Fin n) q 0 (m+1) - drawFailure q n 0 (m+1) := by sorry
+
 end SparseColoursChallenge
