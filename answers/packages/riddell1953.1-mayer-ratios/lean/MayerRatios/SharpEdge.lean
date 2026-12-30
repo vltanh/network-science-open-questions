@@ -89,21 +89,37 @@ private lemma series_derivative {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
   simp only [d,Nat.add_sub_cancel,Nat.cast_add,Nat.cast_one]
   ring
 
-private lemma ode_at {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
+/-- A coefficient surplus at order one gives a linear correction to the derivative. -/
+lemma ode_surplus {u : ℕ → ℝ} {g x δ : ℝ} (hg : 0 < g)
     (hu : ∀ n, 1 ≤ u n ∧ u n ≤ g^n)
-    (ho : ∀ n, convolution u u n + forward (convolution (convolution u u) u) n / 4 ≤
+    (ho : ∀ n, convolution u u n + forward (convolution (convolution u u) u) n / 4 +
+      (if n = 1 then δ else 0) ≤
       (n+1:ℝ)*u (n+1)) (hx : 0 ≤ x) (hr : x < g⁻¹) :
     ∃ a : ℝ, HasDerivAt (stepSeries u) a x ∧
-      (stepSeries u x)^2 + x*(stepSeries u x)^3/4 ≤ a := by
+      (stepSeries u x)^2 + x*(stepSeries u x)^3/4 + δ*x ≤ a := by
   have hs : HasSum (fun n => u n * x^n) (stepSeries u x) := (series_sum hg hu hx hr).1.hasSum
   have h₂ := cauchy hs hs
   have h₃ := shift (cauchy h₂ hs)
   obtain ⟨a,hd,ha⟩ := series_derivative hg hu hx hr
   refine ⟨a,hd,?_⟩
   rw [pow_succ _ 2,sq]
-  refine hasSum_le ?_ (h₂.add (h₃.div_const 4)) ha
+  refine hasSum_le ?_ ((h₂.add (h₃.div_const 4)).add (hasSum_ite_eq 1 (δ*x))) ha
   intro n
-  linarith only [mul_le_mul_of_nonneg_right (ho n) (pow_nonneg hx n)]
+  have hh := mul_le_mul_of_nonneg_right (ho n) (pow_nonneg hx n)
+  by_cases e : n = 1
+  · subst n
+    simp only [ite_true,pow_one] at hh ⊢
+    linarith only [hh]
+  · simp only [ite_eq_right e] at hh ⊢
+    linarith only [hh]
+
+private lemma ode_at {u : ℕ → ℝ} {g x : ℝ} (hg : 0 < g)
+    (hu : ∀ n, 1 ≤ u n ∧ u n ≤ g^n)
+    (ho : ∀ n, convolution u u n + forward (convolution (convolution u u) u) n / 4 ≤
+      (n+1:ℝ)*u (n+1)) (hx : 0 ≤ x) (hr : x < g⁻¹) :
+    ∃ a : ℝ, HasDerivAt (stepSeries u) a x ∧
+      (stepSeries u x)^2 + x*(stepSeries u x)^3/4 ≤ a := by
+  simpa using ode_surplus (δ := 0) hg hu (by simpa using ho) hx hr
 
 lemma decreasing {r : ℝ} (f : ℝ → ℝ)
     (hf : ∀ t ∈ Set.Ico 0 r, ∃ D ≤ 0, HasDerivAt f D t) :

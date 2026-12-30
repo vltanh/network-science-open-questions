@@ -522,6 +522,34 @@ theorem strictRod {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f
     (hu : 9/8 < rooted f 2) :
     Real.exp 1 / 2 < growth f ∧ edgePressure (rooted f) (growth f)⁻¹ < 2 := by sorry
 
+/-- Equality in the triangle bound forces an interval, up to null sets. -/
+theorem triangleRigidity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (hu : rooted f 2 = 9/8) :
+    d = 1 ∧ ∀ i : Fin d, ∀ᵐ x ∂volume,
+      f x = if |x i| < mass f / 2 then (1:ℝ) else 0 := by sorry
+
+/-- The rod equation in coefficients. -/
+theorem rodRecursion {a : ℝ} (ha : 0 < a) (n : ℕ) :
+    let u := rooted (fun x : Space 1 => if |x 0| < a then (1:ℝ) else 0)
+    let q := fun j : ℕ => u j / (j+1:ℝ)
+    u n = q n + forward (convolution q u) n / 2 := by sorry
+
+/-- The equation of state for rods at negative activity, including its endpoint. -/
+theorem rodPressure {a : ℝ} (ha : 0 < a) :
+    let u := rooted (fun x : Space 1 => if |x 0| < a then (1:ℝ) else 0)
+    let q := edgePressure u
+    (∀ x : ℝ, 0 ≤ x → x < 2 / Real.exp 1 →
+      q x = x * Real.exp (q x / 2) ∧ x * stepSeries u x * (1-q x/2) = q x) ∧
+    q (2 / Real.exp 1) = 2 := by sorry
+
+/-- Equivalent equality cases in the coefficient, growth and critical pressure bounds. -/
+theorem rodEquality {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let eq := d = 1 ∧ ∀ i : Fin d, ∀ᵐ x ∂volume,
+      f x = if |x i| < mass f / 2 then (1:ℝ) else 0
+    (rooted f 2 = 9/8 ↔ eq) ∧
+    (growth f = Real.exp 1 / 2 ↔ eq) ∧
+    (edgePressure (rooted f) (growth f)⁻¹ = 2 ↔ eq) := by sorry
+
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     rooted f 0 = 1 ∧ rooted f 1 = 1 ∧ 9/8 ≤ rooted f 2 := by sorry
