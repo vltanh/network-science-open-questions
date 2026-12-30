@@ -63,12 +63,12 @@ theorem frequencies (J : ℕ) (a e : ℝ) (z : ℕ → ℝ) (h : -(a^2)/4 ≤ e)
     a^2/2 ≤ a^2 + e + ∑ j ∈ range J, z j := by sorry
 
 theorem smallKeep {V : Type} (R : V → V → Prop) (b : ℕ) (q : ℝ)
-    (ht : thinning R b q) (hq : 0 ≤ q) (S : Finset V) :
+    (ht : thinning R b (2*q-1)) (hq : 0 ≤ q) (S : Finset V) :
     ∃ L ⊆ S, ((L.card : ℝ) ≤ q*S.card ∨ L.card ≤ b) ∧
       ∀ x ∈ S, x ∉ L → ((keep R S x).card : ℝ) ≤ q*S.card := by sorry
 
 theorem wordBound {V : Type} [Fintype V] (R : V → V → Prop)
-    (b c k t : ℕ) (q : ℝ) (ht : thinning R b q) (hq : 0 ≤ q) (hu : q ≤ 1)
+    (b c k t : ℕ) (q : ℝ) (ht : thinning R b (2*q-1)) (hq : 0 ≤ q) (hu : q ≤ 1)
     (hc : Fintype.card V ≤ b*c) (S : Finset V) (hs : q^t * S.card ≤ (b : ℝ)) :
     (words R S k).card ≤ b^k * (1+k*c)^t := by sorry
 
@@ -88,7 +88,7 @@ theorem construction {V I : Type} [Fintype V] [Fintype I]
     (R : V → V → Prop) (u : V → I → ℝ) (h : I → ℝ) (a : ℝ)
     (hn : ∀ v, pairing (u v) (u v) = 1) (hh : pairing h h = 1)
     (ha : ∀ v, pairing h (u v) = a) (he : ∀ v w, R v w → pairing (u v) (u w) = 0)
-    (b c k t m n : ℕ) (q : ℝ) (ht : thinning R b q) (hq : 0 ≤ q) (hu : q ≤ 1)
+    (b c k t m n : ℕ) (q : ℝ) (ht : thinning R b (2*q-1)) (hq : 0 ≤ q) (hu : q ≤ 1)
     (hc : Fintype.card V ≤ b*c) (hs : q^t * Fintype.card V ≤ (b : ℝ))
     (hw : n^k * ((b^k * (1+k*c)^t)^m * (Fintype.card V ^ m) ^ (n-k)) <
       (Fintype.card V ^ m)^n) :
