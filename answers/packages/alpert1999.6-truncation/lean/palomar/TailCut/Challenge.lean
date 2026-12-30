@@ -139,4 +139,13 @@ theorem treeOptimum (q : ℕ) (hq : 100000 ≤ q) (s : Profile) (hs : feasible q
     (opt : treeScore q s B G e ≤ treeScore q (trial q) B G z) :
     cut q s = q+2 := by sorry
 
+theorem expansion (q p m C B G e δ : ℝ) (hq : 100000 ≤ q) (hp : p = (10*q)^4)
+    (hδ : 0 < δ) (hm : 0 ≤ m) (hC : m ≤ C) (hex : C ≥ δ*q*m*(1-m/p))
+    (hb : 1/(2*q) ≤ B) (hu : B ≤ 1/(q+3/4)) (hg : p/5 ≤ G)
+    (h : Bool) (j : ℝ) (hj : j ≤ q)
+    (bal : h = false → q+1 ≤ m+j)
+    (he : m < q/2 → |e| ≤ 8/q^2)
+    (opt : C + G*((if h then 1 else 0) - j*B + e)^2 ≤ q^2) :
+    min 1 (δ/4) * q^2 ≤ C := by sorry
+
 end TailCutChallenge
