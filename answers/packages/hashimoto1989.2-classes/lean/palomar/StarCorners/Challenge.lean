@@ -113,4 +113,14 @@ theorem finiteTest {V : Type} [AddCommGroup V] [Module ℂ V]
     (∃ w ∈ U, v ∈ U ∧ P w = 0 ∧ Q v = c • v + (c * (1-c)) • w ∧
       Q w = v + (1-c) • w) := by sorry
 
+theorem scalarQuotient {A : Type} [Ring A] [Algebra ℂ A]
+    (h : Function.Surjective (algebraMap ℂ A)) :
+    Nonempty (A →ₐ[ℂ] ℂ) ↔ (1 : A) ≠ 0 := by sorry
+
+theorem polynomialTest {A : Type} [Ring A] [Algebra ℂ A] (p q : A)
+    (hp : p * p = p) (hq : q * q = q)
+    (hgen : Algebra.adjoin ℂ ({p,q} : Set A) = ⊤) :
+    ∃ g : Polynomial ℂ, (g = 0 ∨ g.Monic) ∧ corner p q g = 0 ∧
+      ∀ c : ℂ, c ≠ 0 → c ≠ 1 → (realizes p q c ↔ g.eval c = 0) := by sorry
+
 end StarCornersChallenge
