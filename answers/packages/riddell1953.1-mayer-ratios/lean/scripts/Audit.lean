@@ -79,6 +79,15 @@ import all MayerRatios.Decay
 import all MayerRatios.DecayMass
 import all MayerRatios.DecayWindow
 import all MayerRatios.Defs
+import all MayerRatios.DiffCentral
+import all MayerRatios.DiffCentralBudget
+import all MayerRatios.DiffCentralStep
+import all MayerRatios.DiffDefs
+import all MayerRatios.DiffOffsets
+import all MayerRatios.DiffPool
+import all MayerRatios.DiffSchedule
+import all MayerRatios.DiffTails
+import all MayerRatios.Differences
 import all MayerRatios.Dimension
 import all MayerRatios.Edge
 import all MayerRatios.EnergyCriterion
@@ -355,6 +364,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.angularContinuation,
     `MayerRatiosChallenge.pressureContinuation,
     `MayerRatiosChallenge.pressureSingularity,
+    `MayerRatiosChallenge.differenceBounds,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,

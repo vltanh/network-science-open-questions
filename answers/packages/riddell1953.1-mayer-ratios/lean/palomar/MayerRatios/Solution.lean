@@ -3,6 +3,7 @@ module
 public import MayerRatios.Averages
 public import MayerRatios.Circle
 public import MayerRatios.CircleSingular
+public import MayerRatios.Differences
 public import MayerRatios.Dimension
 public import MayerRatios.HardEqual
 public import MayerRatios.HotEntropy
@@ -740,6 +741,15 @@ theorem pressureSingularity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : R
       ∀ᶠ z in 𝓝[Metric.ball (0:ℂ) (radius f)] (-(radius f : ℂ)),
         P z = ∑' n, (mayer f n : ℂ) * z^n := by
   exact MayerRatios.pressureSingularity hd hf
+
+
+/-- Higher differences on the exponential growth scale, uniformly over all interactions. -/
+theorem differenceBounds (l : ℕ) :
+    ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ, N ≤ n →
+      let v := fun i => (growth f)⁻¹ ^ i * rooted f i
+      |difference l v n| ≤ K * v n * (Real.log (n+1:ℝ) / Real.sqrt (n+1:ℝ))^l := by
+  exact MayerRatios.differenceBounds l
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
