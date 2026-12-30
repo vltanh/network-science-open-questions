@@ -262,6 +262,9 @@ def shiftedPoint {d : ℕ} (f : Space d → ℝ) (H y : ℝ) :=
 def limitingRadius {d : ℕ} (f : Space d → ℝ) (H : ℝ) :=
   sSup (shiftedPoint f H '' Set.Ioo 0 (radius f))
 
+/-- Integral of the squared autocorrelation. For even h the autocorrelation is h convolved with h. -/
+def energy (h : Space d → ℝ) := ∫ x, (∫ y, h y * h (y + x))^2
+
 def edgePressure (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^(n+1) / (n+1:ℝ)
 
 /-- Coefficients of V' = L V. -/
@@ -789,6 +792,39 @@ theorem sharpHolder {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
     ∃ f g : Space 1 → ℝ, Repulsive f ∧ Repulsive g ∧ mass f = 1 ∧ mass g = 1 ∧
       ∃ q ∈ Set.Ioo (0:ℝ) b, (∫ x, |g x - f x|) ≤ q^3 ∧
         a*q^2 < Real.log (radius f) - Real.log (radius g) := by sorry
+
+/-- Additive energy is positive at positive mass. -/
+theorem energyPos {d : ℕ} {h : Space d → ℝ} (hh : Repulsive h) :
+    0 < energy h := by sorry
+
+/-- Uniform bound on a mixed triangle, also after translation of a vertex. -/
+theorem mixedTriangle {d : ℕ} {F h : Space d → ℝ} (hF : Repulsive F) (hh : Repulsive h)
+    {C : ℝ} (hc : mass F ≤ C) (v : Space d) :
+    (∫ u, F u * (∫ b, h b * F (u + v + b))) ≤
+      Real.sqrt (C * Real.sqrt (energy h * C^3)) := by sorry
+
+/-- Loss in the radius estimate from the closed path with four edges. -/
+theorem energyGap {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hfg : f ≤ g)
+    {H : ℝ} (hH : 0 < H) (hm : mass g - mass f = H)
+    {T : ℝ} (hT : T ∈ Set.Ioo (0:ℝ) 1) {y : ℝ} (hy : y ∈ Set.Ioo 0 (radius f))
+    (he : shiftedPoint f H y = limitingRadius f H) :
+    let z := shiftedPoint f (T*H) y
+    (1-T) * H * T^4 * z^4 * energy (g-f) / 4 ≤
+      Real.log (radius g / limitingRadius f H) := by sorry
+
+/-- No positive addition of a fixed mass attains the infimal radius. -/
+theorem unattained {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hfg : f ≤ g)
+    {H : ℝ} (hH : 0 < H) (hm : mass g - mass f = H) :
+    limitingRadius f H < radius g := by sorry
+
+/-- The radius converges to its infimum precisely for additions of vanishing additive energy. -/
+theorem energyCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {H : ℝ} (hH : 0 < H) (g : ℕ → Space d → ℝ) (hg : ∀ j, Repulsive (g j))
+    (hle : ∀ j, f ≤ g j) (hm : ∀ j, mass (g j) - mass f = H) :
+    Tendsto (fun j => radius (g j)) atTop (𝓝 (limitingRadius f H)) ↔
+      Tendsto (fun j => energy (g j - f)) atTop (𝓝 0) := by sorry
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}

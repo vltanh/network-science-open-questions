@@ -262,6 +262,9 @@ def shiftedPoint {d : ℕ} (f : Space d → ℝ) (H y : ℝ) :=
 def limitingRadius {d : ℕ} (f : Space d → ℝ) (H : ℝ) :=
   sSup (shiftedPoint f H '' Set.Ioo 0 (radius f))
 
+/-- Integral of the squared autocorrelation. For even h the autocorrelation is h convolved with h. -/
+def energy (h : Space d → ℝ) := ∫ x, (∫ y, h y * h (y + x))^2
+
 def edgePressure (u : ℕ → ℝ) (x : ℝ) := ∑' n, u n * x^(n+1) / (n+1:ℝ)
 
 /-- Coefficients of V' = L V. -/
