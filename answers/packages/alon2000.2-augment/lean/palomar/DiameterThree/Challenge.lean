@@ -7,6 +7,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.GCongr
+public import Mathlib.Analysis.Real.Sqrt
 
 @[expose] public section
 open Finset
@@ -157,5 +158,29 @@ theorem uniformAsymptotic (ε : ℝ) (hε : 0 < ε) :
 theorem quadraticImpossible (C : ℝ) :
     ∃ D₀, ∀ D ≥ D₀, ∀ n ≥ D^3, ∃ b, ExactWitness n D b ∧
       (b : ℝ) + C * (D:ℝ)^2 < n := by sorry
+
+/-- Connected graphs of actual maximum degree D can save at least D³/27 additions. -/
+theorem cubicSaving (D n : ℕ) (hD : 3 ≤ D) (hn : (D/3+1)^3 ≤ n) :
+    ∃ b, ExactWitness n D b ∧ 27*b + D^3 ≤ 27*n := by sorry
+
+/-- An augmentation cost near the Moore bound, uniform in the starting order. -/
+theorem robustMoore (ε : ℝ) (hε : 0 < ε) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ (V : Type) [Fintype V] (G H : SimpleGraph V),
+      Bounded G D → Three (G ⊔ H) →
+      let n : ℝ := Fintype.card V
+      let t : ℝ := n - moore D
+      n * (t + (1 / Real.sqrt 8 - ε) * Real.sqrt D) ≤
+        2 * (#H.edgeFinset : ℝ) * ((1+ε)*(D:ℝ)^2 + (D+1:ℝ)*max t 0) := by sorry
+
+/-- The saving has a uniform deficit of order at least the square root of the degree. -/
+theorem savingDefect (ε : ℝ) (hε : 0 < ε) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ n : ℕ,
+      (savings Witness n D : ℝ) + (1 / Real.sqrt 8 - ε) * Real.sqrt D ≤ moore D := by sorry
+
+/-- At Moore order the number of added edges grows at least as D to the power 3/2. -/
+theorem mooreCost (ε : ℝ) (hε : 0 < ε) :
+    ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ (V : Type) [Fintype V] (G H : SimpleGraph V),
+      Fintype.card V = moore D → Bounded G D → Three (G ⊔ H) →
+      (1 / (2 * Real.sqrt 8) - ε) * D * Real.sqrt D ≤ (#H.edgeFinset : ℝ) := by sorry
 
 end DiameterThreeChallenge
