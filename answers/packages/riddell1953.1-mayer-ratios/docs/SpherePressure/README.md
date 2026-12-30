@@ -8,7 +8,7 @@ Stillinger and Salsburg asked about interchanging compression and the thermodyna
 
 [Catalogue question](../../../../../questions/stillinger1969.1.json) · [Proof references](paper_routes.tsv) · [Credits](../../CREDITS.md)
 
-The mathematical source is [Mayer ratios, partition zeros and close packing in repulsive gases](https://hexagonmath.org/abs/2612.12373v2), Theorems AB and AC, Sections 30 to 34.
+The mathematical source is [Mayer ratios, partition zeros and close packing in repulsive gases](https://hexagonmath.org/pdf/2612.12373v2), Theorems AB and AC, Sections 30 to 34. See the [TeX and Lean sources for Hexagon 2612.12373v2](https://hexagonmath.org/src/2612.12373v2).
 
 ## Reproduction
 

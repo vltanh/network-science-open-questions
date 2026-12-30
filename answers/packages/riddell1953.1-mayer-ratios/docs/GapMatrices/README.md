@@ -8,7 +8,7 @@ Can the density coefficients of a repulsive gas always be represented by powers 
 
 [Catalogue question](../../../../../questions/rotman2009.1.json) · [Proof references](paper_routes.tsv) · [Credits](../../CREDITS.md)
 
-The mathematical source is [Mayer ratios, partition zeros and close packing in repulsive gases](https://hexagonmath.org/abs/2612.12373v2), Theorems I, O, V and X, Sections 11, 17, 24 and 26.
+The mathematical source is [Mayer ratios, partition zeros and close packing in repulsive gases](https://hexagonmath.org/pdf/2612.12373v2), Theorems I, O, V and X, Sections 11, 17, 24 and 26. See the [TeX and Lean sources for Hexagon 2612.12373v2](https://hexagonmath.org/src/2612.12373v2).
 
 ## Reproduction
 

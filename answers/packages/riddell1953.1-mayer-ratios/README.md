@@ -2,7 +2,7 @@
 
 ## Consecutive Mayer coefficient ratios for repulsive gases
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement guide](docs/REPORT.md) · [Lean archive](docs/formalization.zip) · [Challenge](lean/palomar/MayerRatios/Challenge.lean) · [Solution](lean/palomar/MayerRatios/Solution.lean) · [Comparator](lean/palomar/MayerRatios/comparator.json) · [Question](../../../questions/riddell1953.1.json)
+[Hexagon Math](https://hexagonmath.org/abs/2612.12373v3) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement guide](docs/REPORT.md) · [Lean archive](docs/formalization.zip) · [Challenge](lean/palomar/MayerRatios/Challenge.lean) · [Solution](lean/palomar/MayerRatios/Solution.lean) · [Comparator](lean/palomar/MayerRatios/comparator.json) · [Question](../../../questions/riddell1953.1.json)
 
 Riddell and Uhlenbeck asked about the large orders of the pressure expansions and a possible transition for hard spheres. For the activity coefficients the answer includes a uniform rate,
 
@@ -10,7 +10,7 @@ $$
 -R_M\,\frac{b_{n+1}}{b_n}=1+O\left(\frac{\log n}{\sqrt n}\right).
 $$
 
-The only singularity on the convergence circle is at negative activity. The virial coefficients and the existence of freezing in three dimensions remain open.
+The only singularity on the convergence circle is at negative activity. The large-order asymptotics of the virial coefficients and the existence of freezing remain open for hard spheres in three dimensions.
 
 ## When do repulsive gases admit a real symmetric matrix representation?
 
@@ -26,7 +26,7 @@ Stillinger and Salsburg asked about interchanging compression and the thermodyna
 
 ## Sources and formalization
 
-The papers share a Lean library. Each article links to its own statements, proofs and archive of imported modules. The [source of the results](https://hexagonmath.org/abs/2612.12373v2) includes further work on the activity radius, zeros, dense packings and conditional virial tests. Its [formalization guide](https://github.com/vltanh/network-science-open-questions/blob/70b6f8d02f4da17415ea0d3dbe2ca73c300bc000/answers/packages/riddell1953.1-mayer-ratios/docs/REPORT.md) documents that scope. See [credits](CREDITS.md) for attribution and AI use.
+The papers share a Lean library. Each article links to its own statements, proofs and archive of imported modules. The [combined article, Hexagon 2612.12373v2](https://hexagonmath.org/pdf/2612.12373v2) includes further work on the activity radius, zeros, dense packings and conditional virial tests. Its [source archive](https://hexagonmath.org/src/2612.12373v2) contains the TeX and Lean files. The [formalization guide](https://github.com/vltanh/network-science-open-questions/blob/70b6f8d02f4da17415ea0d3dbe2ca73c300bc000/answers/packages/riddell1953.1-mayer-ratios/docs/REPORT.md) documents that scope. See [credits](CREDITS.md) for attribution and AI use.
 
 ## Reproduction
 
