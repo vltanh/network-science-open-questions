@@ -555,6 +555,47 @@ theorem folnerDomain {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsiv
         gasSum f (A j) z = Complex.exp ((volume.real (A j) : ℂ) * p j z)) ∧
       ∀ K ⊆ Ω, IsCompact K → TendstoUniformlyOn p P atTop K := by sorry
 
+/-- Enlarging the region trades volume against residual boundary interaction. -/
+theorem guardPressure {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A B : Set (Space d)} (ha : MeasurableSet A) (hb : MeasurableSet B)
+    (hv : volume B ≠ ⊤) (hs : A ⊆ B) (t : ℝ) :
+    let z := Real.exp t
+    logPartition f A t + z^2/2 * Real.exp (-2*z*mass f) * crossing f B Bᶜ ≤
+      volume.real B * physicalPressure f t + z^2 * crossing f A Bᶜ := by sorry
+
+/-- Deletion turns an interval large deviation principle into an exact count limit. -/
+theorem exactCounts {Q : ℕ → ℕ → ℝ} (hq : ∀ j n, 0 ≤ Q j n)
+    (hzero : ∀ j, 0 < Q j 0)
+    {a t : ℕ → ℝ} (ha : Tendsto a atTop atTop) (ht : Tendsto t atTop atTop)
+    {B : ℝ} (hb : 0 < B) (hd : ∀ᶠ j in atTop, ∀ n : ℕ, (n+1:ℝ)*Q j (n+1) ≤ B*a j*Q j n)
+    (h : Counts.largeDeviations Q a t) {N : ℕ → ℕ} {y : ℝ} (hy : 0 < y)
+    (hn : Tendsto (fun j => Counts.shortfall (a j) (t j) (N j)) atTop (𝓝 y)) :
+    (∀ᶠ j in atTop, 0 < Q j (N j)) ∧
+    Tendsto (fun j => Real.log (Q j (N j) * Real.exp (t j) ^ (N j) /
+      Counts.grand (Q j) (t j)) / a j) atTop (𝓝 (-Counts.cost y)) := by sorry
+
+/-- Count law and entropy between free inner and outer hard-sphere regions. -/
+theorem enclosedCounts {γ : ℝ} (hp : Tendsto Packing.excess atTop (𝓝 γ))
+    {A D B : ℕ → Set (Space 3)} (ha : ∀ j, MeasurableSet (A j))
+    (hd : ∀ j, MeasurableSet (D j)) (hb : ∀ j, MeasurableSet (B j)) (hv : ∀ j, volume (B j) ≠ ⊤)
+    (hs : ∀ j, A j ⊆ D j ∧ D j ⊆ B j)
+    (hn : ∀ j, ∀ x ∈ D j, ∀ y ∉ B j, hardCore (x-y) = 0)
+    {Q : ℕ → ℕ → ℝ} (hQ : ∀ j n, gasCoeff hardCore (A j) n ≤ Q j n ∧
+      Q j n ≤ gasCoeff hardCore (D j) n)
+    (hdel : ∀ j n : ℕ, (n+1:ℝ)*Q j (n+1) ≤ volume.real (D j) * Q j n)
+    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    (hV : Tendsto (fun j => volume.real (D j)) atTop atTop)
+    (hw : Tendsto (fun j => t j * (volume.real (B j)-volume.real (A j)) /
+      volume.real (D j)) atTop (𝓝 0)) :
+    let a := fun j => closeDensity * volume.real (D j)
+    Counts.largeDeviations Q a t ∧ ∀ (N : ℕ → ℕ) (y : ℝ), 0 < y →
+      Tendsto (fun j => Counts.shortfall (a j) (t j) (N j)) atTop (𝓝 y) →
+      (∀ᶠ j in atTop, 0 < Q j (N j)) ∧
+      Tendsto (fun j => Real.log (Q j (N j) * Real.exp (t j) ^ (N j) /
+        Counts.grand (Q j) (t j)) / a j) atTop (𝓝 (-Counts.cost y)) ∧
+      Tendsto (fun j => Real.log (Q j (N j)) / N j - 3 * Real.log (a j / N j - 1))
+        atTop (𝓝 (γ - 3*Real.log 3)) := by sorry
+
 /-- Version of the uniform ratio theorem for the signed connected graph integral. -/
 theorem graphRatio :
     ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
@@ -622,20 +663,6 @@ theorem rodEquality {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive
     (growth f = Real.exp 1 / 2 ↔ eq) ∧
     (edgePressure (rooted f) (growth f)⁻¹ = 2 ↔ eq) := by sorry
 
-/-- Positive binomial expansion of the rooted coefficients at their growth scale. -/
-theorem leafMixture {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
-    let t := 65536 * Real.exp (-(1/65536)) * (growth f)⁻¹
-    ∃ a : ℕ × ℕ → ℝ, (∀ i, 0 ≤ a i) ∧ (∀ i, i.1 + 1 < i.2 → a i = 0) ∧
-      (∀ n, HasSum (term t a n) ((growth f)⁻¹ ^ n * rooted f n)) ∧
-      ∀ n, rare t (1/16384) a n ≤ 4 * Real.exp (-(1/524288))^n := by sorry
-
-/-- The rooted series extends across its circle except at positive normalized argument one. -/
-theorem angularContinuation {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
-    ∃ F : ℂ → ℂ,
-      (∀ z : ℂ, ‖z‖ < 1 →
-        HasSum (fun n => (((growth f)⁻¹ ^ n * rooted f n : ℝ) : ℂ) * z^n) (F z)) ∧
-      ∀ z : ℂ, ‖z‖ < 1 + (1-z.re/‖z‖)/2^35 → DifferentiableAt ℂ F z := by sorry
-
 /-- Holomorphic continuation of the pressure on the angular domain in physical units. -/
 theorem pressureContinuation {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     ∃ P : ℂ → ℂ,
@@ -696,13 +723,6 @@ theorem volumeExp {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f
     gasSum f D z = Complex.exp (clusterSum f D z) ∧ gasSum f D z ≠ 0 ∧
     Real.exp (-(2*volume.real D / mass f)) ≤ ‖gasSum f D z‖ := by sorry
 
-/-- Thermodynamic limit of the branch of the logarithm with value zero at the origin. -/
-theorem bulkPressure {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
-    let P := fun z : ℂ => ∑' n, (mayer f n : ℂ) * z^n
-    (∀ z : ℂ, ‖z‖ ≤ radius f → Summable (fun n => (mayer f n : ℂ) * z^n)) ∧
-    TendstoUniformlyOn (fun N z => clusterSum f (cube d N) z / (N:ℂ)^d)
-      P atTop {z : ℂ | ‖z‖ ≤ radius f} := by sorry
-
 /-- The triangle and four-cycle contributions force a logarithmic gap. -/
 theorem cycleGap {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     let T₃ := (∫ z : Space d × Space d,
@@ -740,12 +760,6 @@ theorem noSymmetricPowers {E : Type} [NormedAddCommGroup E] [InnerProductSpace �
     (T : E →ₗ[ℝ] E) (hT : ∀ x y : E, inner ℝ (T x) y = inner ℝ x (T y)) (v : E) :
     ¬ ∀ n : ℕ, moment (shell 4) n = inner ℝ v ((T ^ n) v) := by sorry
 
-/-- A positive Hankel functional from a repulsive gas is strictly positive on nonzero squares. -/
-theorem strictHankel {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    (hs : ∀ k (c : Fin k → ℝ), 0 ≤ hankel (moment f) k c)
-    (m : ℕ) (a : Fin m → ℝ) (ha : a ≠ 0) :
-    0 < hankel (moment f) m a := by sorry
-
 /-- No finite initial block certifies Hankel positivity, even within this family. -/
 theorem lateFailure (m : ℕ) :
     ∃ b ∈ Set.Icc (4:ℝ) 6, Repulsive (shell b) ∧
@@ -767,10 +781,6 @@ theorem nonrealObstruction :
       Repulsive (shell b) ∧
       ¬ ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F {z | 0 < z.im ∨ 0 < z.re} ∧
         ∀ t : ℝ, F (Real.exp t) = (physicalPressure (shell b) t : ℂ) := by sorry
-
-/-- A shifted negative square for the gas with a gap of width one. -/
-theorem shiftedFailure :
-    ∃ c : Fin 21 → ℝ, hankel (fun n => moment (shell 4) (n+1)) 21 c < 0 := by sorry
 
 /-- One activity for any probe gas certifies a positive density of nonreal zeros. -/
 theorem nonrealZeros {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
@@ -920,13 +930,6 @@ theorem energyCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repul
     Tendsto (fun j => radius (g j)) atTop (𝓝 (limitingRadius f H)) ↔
       Tendsto (fun j => energy (g j - f)) atTop (𝓝 0) := by sorry
 
-/-- A coefficient of any order beyond the rooted pair detects the rod extremizer. -/
-theorem coefficientEquality {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    {n : ℕ} (hn : 2 ≤ n) :
-    rooted f n = (n+1:ℝ)^n / (2^n * n.factorial) ↔
-      d = 1 ∧ ∀ i : Fin d, ∀ᵐ x ∂volume,
-        f x = if |x i| < mass f / 2 then (1:ℝ) else 0 := by sorry
-
 /-- The infimum is unchanged when adding only hard exclusions. -/
 theorem hardInfimum {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
     {H : ℝ} (hH : 0 < H) :
@@ -970,20 +973,6 @@ theorem entropyRate {A γ : ℝ} (hA : 0 < A)
       BddBelow {y | ∃ t : ℝ, y = physicalPressure hardCore t - (x*closeDensity)*t} ∧
       |entropyDual (physicalPressure hardCore) (x*closeDensity) / closeDensity -
         (3 * Real.log (1-x) + γ - 3*Real.log 3)| ≤ B * slopeError (3/(1-x)) ^ 2 := by sorry
-
-/-- Separated copies of a free cube give the thermodynamic surface bound. -/
-theorem cubeSurface (L : ℕ) (hL : 0 < L) (t : ℝ) :
-    let p := physicalPressure hardCore t
-    p ≤ boxPressure hardCore L t ∧
-      boxPressure hardCore L t ≤ (1 + 1 / (L:ℝ))^3 * p := by sorry
-
-/-- The free-cube count law for hard spheres, conditional on the bulk pressure limit. -/
-theorem sphereDeviations {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
-    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
-    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
-    (hs : Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0)) :
-    Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
-      (fun j => Counts.speed (L j)) t := by sorry
 
 /-- In free cubes the pressure asymptotic in the bulk implies an exact criterion
 for the deficit large deviation principle. -/
