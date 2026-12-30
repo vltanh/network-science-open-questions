@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Analysis.Subadditive
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -837,6 +838,18 @@ theorem atomSector {τ : Measure ℝ} (ht : Thresholds 1 τ) (hm : 0 < τ {1}) :
     ∃ η : ℝ, 0 < η ∧ ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, |z.im| < η*z.re) →
       ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
         gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by sorry
+
+open scoped ContDiff
+
+/-- A fixed smooth monotone Mayer function with zeros in every positive sector. -/
+theorem smoothSectors :
+    ∃ f : Space 1 → ℝ, Repulsive f ∧ ContDiff ℝ ∞ f ∧
+      (∀ x, |x 0| ≤ 1 → f x = 1) ∧ (∀ x, 2 ≤ |x 0| → f x = 0) ∧
+      StrictAntiOn (fun r : ℝ => f (fun _ => r)) (Set.Icc 1 2) ∧
+      ∀ ε M : ℝ, 0 < ε → 0 < M →
+        ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, M < z.re ∧ 0 < z.im ∧ z.im < ε * z.re) ∧
+          ∃ c : ℝ, 0 < c ∧ ∀ᶠ L : ℝ in atTop,
+            zerosAtLeast (gasSum f (Set.Icc 0 (fun _ => L))) K (c*L) := by sorry
 
 /-- In the weak topology a generic fixed law has zeros in every positive sector. -/
 theorem genericSectors :
