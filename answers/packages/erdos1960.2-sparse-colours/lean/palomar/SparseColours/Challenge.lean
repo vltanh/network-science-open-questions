@@ -9,7 +9,7 @@ public import SparseColours.ProfileDefs
 public import SparseColours.SurplusDefs
 public import SparseColours.DeviationDefs
 public import SparseColours.SamplingDefs
-public import SparseColours.FixedCliqueDefs
+public import SparseColours.FixedBlockDefs
 
 public section
 
@@ -529,5 +529,7 @@ theorem repeat_correction_lower (q : ℕ) [NeZero q] (hq : 3 ≤ q) (B : ℝ) :
 theorem fixed_budget : Fixed.FixedBudget := by sorry
 
 theorem fixed_core : Fixed.CoreLaw := by sorry
+
+theorem clique_coefficient : Fixed.CliqueCoefficient := by sorry
 
 end SparseColoursChallenge
