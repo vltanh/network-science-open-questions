@@ -1,0 +1,297 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \par\raggedright\url{#3}.}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb Z_{\ge 0}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\hypersetup{
+ pdftitle={Vector sums and the extremal Lovász number},
+ pdfauthor={Formal Network Science},
+ pdfsubject={The vector sum problem of Alon and Kahale},
+ pdfkeywords={Lovász number, orthogonality, integer allocation}
+}
+\title[Vector sums and the Lov\'asz number]{Vector sums and the extremal Lov\'asz number}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C69. Secondary 05C55, 52C10, 90C10}
+\keywords{Lov\'asz number, nearly orthogonal vectors, integer allocation}
+\date{}
+\begin{document}
+\begin{abstract}
+How large can the sum of $n$ unit vectors be if every $k$ contain an orthogonal pair?
+Alon and Kahale asked whether the upper bound of order $n^{1-1/k}$ is sharp.
+We show that this is equivalent to sharpness of the corresponding Lov\'asz number bound, even if the extremizing graphs have no symmetry.
+At each order $n$ the maximum length lies between $\sqrt{3nF/4}$ and $\sqrt{nF}$, where $F$ is the largest Lov\'asz number of a graph of order $n$ and independence number less than $k$. A construction by orthogonal copies converts squared projections to a sum of projections. We compute the exact worst loss of this allocation for arbitrary input scores. The optimal exponent for $k\ge4$ remains open.
+\end{abstract}
+\maketitle
+
+\section{The comparison}
+
+For $n\ge1$ and $k\ge2$ write
+\[
+ L_k(n)=\max\Big\|\sum_{i=1}^n u_i\Big\|,\qquad
+ F_k(n)=\max_{\substack{|V(G)|=n\\ \alpha(G)<k}}\vartheta(G).
+\]
+The vectors are real, have norm one and may lie in any Euclidean space. Among any $k$ distinct indices some two vectors must be orthogonal. We use indexed families, as in Alon and Kahale~\cite[Corollary 5.5]{ak}. All configurations fit in dimension $n$ by taking their span.
+
+In the handle formulation of the Lov\'asz number~\cite[Definition 1]{bls}, the vectors for $\vartheta(G)$ are unit vectors orthogonal on edges and the objective is $\sum_i\ip{u_i}{h}^2$ for a unit vector $h$. Taking $G$ to have exactly the orthogonal pairs as edges shows that $F_k(n)$ maximizes this objective under the same restriction as $L_k(n)$. The converse holds since adding edges only lowers the independence number. Compactness gives maxima, using dimension at most $n+1$ for vectors and handle together.
+
+\begin{mainanswer}
+For $n\ge1$ put $s_j=\sqrt{j(j+1)}$ for $j\in\N$ and
+\[
+ C_n=\min_{0\le j<n}\frac{n+s_j}{\sqrt{n(n+2j+2s_j)}} .
+\]
+Then $C_n\ge\sqrt{3}/2$ and
+\[
+ C_n\sqrt{nF_k(n)}\le L_k(n)\le\sqrt{nF_k(n)}.
+\]
+More generally $L_k(m)^2\ge(m-n/4)F_k(n)$ for positive integers $m,n$.
+\end{mainanswer}
+
+Thus the upper bound $L_k(n)=O(n^{1-1/k})$ discussed in~\cite[\S7, question 3]{ak} has the correct order exactly when $F_k(n)=O(n^{1-2/k})$ has the correct order. The pointwise comparison also applies to varying $k$ and to lower bounds along subsequences.
+
+For $k=3$ Alon~\cite[Theorem 3.1]{ram} obtained the matching order $n^{2/3}$. For larger $k$, Alon~\cite[Theorem 6.1]{survey} gave $L_k(n)\ge n^{1-O(1/\log k)}$ for $k$ sufficiently large and $n$ large in terms of $k$. Section~\ref{sec:scope} discusses bounds from related drafts.
+
+Write $H$ for the graph of nonorthogonal pairs and $L(H)$ for the largest sum length allowed when nonorthogonal pairs must be edges of $H$. Balla, Letzter and Sudakov~\cite[Claim 2]{bls} prove
+\[
+ \frac{n}{\sqrt{\vartheta(H)}}\le L(H)\le \sqrt{n\vartheta(\overline H)}
+\]
+with equality for vertex-transitive $H$. Our lower bound allows $H$ to change within the class of $K_k$-free graphs. For a fixed graph the distinction matters. If $H$ consists of a clique of size $r$ and $n-r$ isolated vertices then $L(H)^2=r^2+n-r$ and $\vartheta(\overline H)=r$, by orthogonality between components. At $r\asymp\sqrt n$ the ratio $L(H)/\sqrt{nr}$ tends to zero.
+
+\section{Allocating copies}
+
+Fix nonnegative scores $p_1,\ldots,p_n$, at least one positive. For $m\in\N$ set
+\[
+ A_m(p)=\max_{\substack{t_i\in\N\\\sum_i t_i=m}}\sum_i p_i\sqrt{t_i}.
+\]
+Say that a price $\lambda>0$ supports $t$ if for each $i$,
+\[
+ p_i\sqrt a-\lambda a\le p_i\sqrt{t_i}-\lambda t_i
+ \qquad(a\in\N).
+\]
+
+\begin{lemma}\label{lem:greedy}
+For every $m$ there is a supported allocation of total $m$.
+\end{lemma}
+\begin{proof}
+The gain from increasing $a$ by one in coordinate $i$ is $p_i/(\sqrt{a+1}+\sqrt a)$, decreasing weakly in $a$. Start with all entries zero and take a largest available gain at each step, breaking ties arbitrarily. The gains taken are positive and nonincreasing. At $m>0$ the last gain $\lambda$ dominates every available gain and is bounded above by every gain taken. At $m=0$ use the maximum initial gain. Summing the inequalities along each coordinate from $t_i$ in either direction gives support.
+\end{proof}
+
+\begin{lemma}\label{lem:opt}
+Any supported allocation maximizes the objective at its total.
+\end{lemma}
+\begin{proof}
+Sum the support inequalities with $a$ the coordinates of a competing allocation. The price terms cancel.
+\end{proof}
+
+\begin{lemma}\label{lem:grid}
+For every $x\ge0$ there exists $j\in\N$ with $(x-\sqrt j)^2\le1/4$.
+\end{lemma}
+\begin{proof}
+Take $j=\lfloor(x+1/2)^2\rfloor$. If $x\ge1/2$, then $(x+1/2)^2-1\ge(x-1/2)^2$. For $x<1/2$ take $j=0$.
+\end{proof}
+
+\begin{theorem}\label{thm:allocation}
+If $4m\ge n$, there exists an allocation $t$ of total $m$ with
+\[
+ \left(\sum_i p_i\sqrt{t_i}\right)^2\ge (m-n/4)\sum_i p_i^2.
+\]
+\end{theorem}
+\begin{proof}
+Take $t,\lambda$ from Lemma~\ref{lem:greedy}. By Lemma~\ref{lem:grid} there is a nonnegative integer $j$ with $|p_i-2\lambda\sqrt j|\le\lambda$ for each $i$. Expanding and using support yields
+\[
+ p_i^2\le4\lambda(p_i\sqrt{t_i}-\lambda t_i)+\lambda^2.
+\]
+Write $A=\sum_i p_i\sqrt{t_i}$ and $b=m-n/4$. Summing gives $\sum_i p_i^2\le4\lambda A-4b\lambda^2$. Multiply by $b$ and use $(A-2b\lambda)^2\ge0$.
+\end{proof}
+
+\section{The sharp constant for a list of scores}
+
+For $c\ge0$ define
+\[
+ H(c)=\min_{j\ge1}\frac{(c-j)^2}{4j},
+ \qquad j\text{ integral}.
+\]
+The minimum exists since the expression tends to infinity with $j$. For fixed $c$ a bound $e\le H(c)$ means that each of these quadratic inequalities holds.
+
+\begin{lemma}\label{lem:combine}
+If $x,y\ge0$ and $e\le H(x)$, $f\le H(y)$, then $e+f-1/4\le H(x+y)$.
+\end{lemma}
+\begin{proof}
+For $0\le z\le1$ the minimum defining $H(z)$ occurs at $j=1$, by comparing $j+z^2/j$ to $1+z^2$. For $z\ge1$ rounding $z$ to a nearest integer gives $H(z)\le1/16$.
+
+If $x,y\le1$ and $x+y\le1$, substitution gives the desired inequality with slack at least $xy/2$. If $x,y\le1$ and $x+y\ge1$, use $(1-x)^2+(1-y)^2\le 2-x-y\le1$. If $x,y\ge1$ the bound $1/16$ suffices.
+
+By symmetry the remaining case is $x\ge1\ge y$. Put $z=x+y$ and choose $j$ attaining the minimum for $z$. Then $j\le z+1$, since for $j>z+1$ decreasing $j$ by one would decrease $j+z^2/j$. Hence $x+z\ge j$ and
+\[
+ H(x)-H(z)\le\frac{(x-j)^2-(z-j)^2}{4j}
+ =\frac{y(2j-x-z)}{4j}\le\frac y4.
+\]
+Since $H(y)=(1-y)^2/4\le(1-y)/4$, this proves the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:envelope}
+Let $\lambda$ support $t$ of total $m$. There exists $c\ge0$ with
+\[
+ \sum_i p_i\sqrt{t_i}=\lambda(m+c),
+ \qquad
+ \sum_i\left(\frac{p_i}{2\lambda}\right)^2\le c+H(c)+(n-1)/4.
+\]
+\end{theorem}
+\begin{proof}
+Set $x_i=p_i/(2\lambda)$ and $c_i=2x_i\sqrt{t_i}-t_i$. By support $c_i\ge0$ and $2x_i\sqrt j\le c_i+j$ for every positive integer $j$. Thus
+\[
+ x_i^2-c_i\le (c_i+j)^2/(4j)-c_i=(c_i-j)^2/(4j).
+\]
+Apply Lemma~\ref{lem:combine} repeatedly with excesses $x_i^2-c_i$ to get the second inequality with $c=\sum_i c_i$. The first is the definition of $c$.
+\end{proof}
+
+\begin{extension}\label{ext:sharp}
+The least possible value of $A_n(p)/\sqrt{n\sum_i p_i^2}$ is $C_n$.
+Moreover $C_n\to\sqrt 3/2$.
+\end{extension}
+
+\subsection*{Proof of Theorem~\ref{ext:sharp}}
+Lemmas~\ref{lem:greedy} and~\ref{lem:opt} and Theorem~\ref{thm:envelope} bound the ratio below by
+\[
+ \frac{n+c}{\sqrt{n(n-1+4c+4H(c))}}.
+\]
+The minimizing integer for $H(c)$ is $j$ on $[s_{j-1},s_j]$. Indeed the successive differences of $j+c^2/j$ are $1-c^2/(j(j+1))$. On such an interval $4c+4H(c)=(c+j)^2/j$, so the denominator is the Euclidean norm of an affine function of $c$. It is convex. A positive affine numerator divided by this denominator is bounded below by the smaller endpoint ratio, by linear interpolation. For $c\ge s_{n-1}$ using the candidate $j=n$ bounds the ratio below by
+\[
+ \frac{n+c}{\sqrt{n(n-1)+(n+c)^2}},
+\]
+nondecreasing with equality to the original expression at $s_{n-1}$. This includes $n=1$. Evaluation at $s_0,\ldots,s_{n-1}$ gives the stated minimum.
+
+Conversely fix $0\le j<n$ and take the first score to be $\sqrt j+\sqrt{j+1}$ and all others one. Use $j+1$ copies at the first score and one copy at $n-j-1$ of the other scores. The price one supports this allocation, including the tie between zero and one copy at a unit score. The optimum is $n+s_j$ by Lemma~\ref{lem:opt}, and the squared score norm is $n+2j+2s_j$. Scaling the scores to lie in $[0,1]$ preserves the ratio. Taking $j=\lfloor n/2\rfloor$ and applying the lower bound from Theorem~\ref{thm:allocation} proves the limit. \qed
+
+This sharpness statement concerns arbitrary nonnegative scores. A score list at an extremal graph and handle can have additional structure.
+
+\section{Realizing the allocation}
+
+For a family of unit vectors $u_i$ and an allocation $t$, take fresh orthonormal coordinates $e_{ia}$, $1\le a\le t_i$, all orthogonal to the original space. Define
+\[
+ v_{ia}=\frac{u_i}{\sqrt{t_i}}+e_{ia}-\frac1{t_i}\sum_{b=1}^{t_i}e_{ib}.
+\]
+There are no vectors in a block with $t_i=0$.
+
+\begin{lemma}\label{lem:orthogonal}
+The $v_{ia}$ are orthonormal within each block. For $i\ne j$,
+\[
+ \ip{v_{ia}}{v_{jb}}=\frac{\ip{u_i}{u_j}}{\sqrt{t_i}\sqrt{t_j}}.
+\]
+\end{lemma}
+\begin{proof}
+The centered private coordinates in block $i$ sum to zero. Their Gram matrix has entries $\mathbf1_{a=b}-1/t_i$, and the common component adds $1/t_i$. Between blocks only the common space contributes.
+\end{proof}
+
+\begin{theorem}\label{thm:transfer}
+Suppose a unit handle $h$ has $p_i=\ip{u_i}{h}\ge0$ and at least one $p_i>0$. For $4m\ge n$ some allocation gives $m$ unit vectors $v_{ia}$ such that distinct copies of the same parent are orthogonal and orthogonal parents have orthogonal copies. Furthermore
+\[
+ \Big\|\sum_{i,a}v_{ia}\Big\|^2\ge(m-n/4)\sum_i p_i^2.
+\]
+\end{theorem}
+\begin{proof}
+Choose the allocation in Theorem~\ref{thm:allocation}. Lemma~\ref{lem:orthogonal} gives the orthogonality and unit lengths. Extend $h$ by zero in the fresh coordinates. Then
+\[
+ \ip{\sum_{i,a}v_{ia}}h=\sum_i p_i\sqrt{t_i}.
+\]
+The squared norm dominates the squared projection by Cauchy--Schwarz.
+\end{proof}
+
+\subsection*{Proof of the main theorem}
+For the upper bound project onto the direction of the sum if nonzero and apply Cauchy--Schwarz to the $n$ projections. For the lower bound take a maximizer of $F_k(n)$ and change signs to make the handle scores nonnegative. At least one is positive since $F_k(n)\ge1$. By Theorem~\ref{thm:transfer} a set of pairwise nonorthogonal copies has distinct, pairwise nonorthogonal parents. This proves the assertion for $m$ with $4m\ge n$ and the other cases are immediate. At $m=n$ choose an allocation maximizing the projection and apply Theorem~\ref{ext:sharp} and the same construction. \qed
+
+The argument works for any nonempty class of allowed nonorthogonality graphs closed under taking subgraphs and replacing each vertex by a nonempty independent set, with all edges between adjacent blocks. Delete the zero blocks before replacement. For families required to be distinct, the supremum is unchanged. Add an arbitrarily small private orthogonal component to each vector and renormalize.
+
+\section{Consequences and the remaining gap}\label{sec:scope}
+
+For fixed $k\ge3$ define
+\[
+ B=\limsup_{n\to\infty}\frac{L_k(n)}{n^{1-1/k}},
+ \qquad
+ D=\limsup_{n\to\infty}\frac{\sqrt{F_k(n)}}{n^{1/2-1/k}}.
+\]
+These are finite by~\cite[Theorem 5.4 and Corollary 5.5]{ak}. For these leading coefficients there is a stronger comparison,
+\[
+ \sqrt{1-\frac1{(k-1)^2}}\ D\le B\le D .
+\]
+Indeed put $a=1-1/k$ and order the nonnegative projections of an optimizer of $F_k(n)$ as $p_1\ge\cdots\ge p_n$. For any $\epsilon>0$ choose $M\ge0$ independent of $n$ so that
+\[
+ \sum_{i\le j}p_i\le L_k(j)\le M+(B+\epsilon)j^a
+ \quad(1\le j\le n).
+\]
+The first inequality holds by restriction to the first $j$ vectors. Put $d_i=M\mathbf1_{i=1}+(B+\epsilon)(i^a-(i-1)^a)$. Summing $p_i-d_i$ by parts against the nonnegative decreasing sequence $p_i+d_i$ yields
+\[
+ F_k(n)=\sum_i p_i^2\le\sum_i d_i^2
+ =\left(\frac{a^2(B+\epsilon)^2}{2a-1}+o(1)\right)n^{2a-1}.
+\]
+Here $i^a-(i-1)^a\sim a i^{a-1}$. Letting $\epsilon$ decrease to zero proves the lower comparison and the upper one follows pointwise.
+
+The following consequences use the bounds in related drafts. For each fixed $k\ge4$ the upper estimate in~\cite{cube} gives
+\[
+ L_k(n)\le \big(432^{-1/(6k)}+o(1)\big)n^{1-1/k}.
+\]
+For $k=4$, the distance-four construction in~\cite{hiv} gives $F_4(n)\gg n^{2/5}$ by~\cite[Theorem D and its application]{cube}, hence
+\[
+ n^{7/10}\ll L_4(n)\ll n^{3/4}.
+\]
+The graph in~\cite[Definition 2.3]{hiv} has order $q^5$ and the Lov\'asz number of its complement has order $q^2$ by~\cite{cube}. In particular the assertion of order $n^{1/2}$ for $F_4(n)$ on page 2 of~\cite{hiv} does not follow from this family by taking its complement and applying the upper bound in~\cite[Claim 2]{bls}.
+
+For large fixed $k$ the common projection in~\cite[Theorem A]{cube} already gives
+$L_k(n)\ge n^{1-O((\log k)/\sqrt k)}$ for all sufficiently large $n$. For varying $k$ the main theorem and the ratio bounds in~\cite{cube,round} give, with $k=\lceil C(\log n)^2\rceil$ and $C$ sufficiently large and fixed,
+\[
+ \frac{n}{\sqrt{\log n}}\ll L_k(n)\le
+ n\sqrt{\left(\frac13+o(1)\right)\frac{\log\log n}{\log n}}.
+\]
+Indeed the construction in~\cite[\S4]{cube} gives independence number $O((\log n)^2)$ and Lov\'asz number $\Omega(n/\log n)$. In the upper estimate in~\cite{round} the parameter $\log(k/\log n)$ is $\log\log n+O(1)$.
+
+For fixed $k\ge4$, obtaining the order $n^{1-1/k}$ or ruling it out remains open here. The comparison permits searching for large squared handle scores without requiring comparable projections on all vertices. For $k=4$ a concrete target is a $K_4$-free nonorthogonality graph carrying a positive semidefinite Gram matrix of diagonal one with largest eigenvalue of order $\sqrt n$. If the columns of $U$ are the representing vectors, a unit top eigenvector of $UU^\top$ realizes that eigenvalue of $U^\top U$ as the squared handle sum.
+
+\subsection*{Verification scope}
+The Lean library~\cite{lean} proves the Arabic-numbered finite statements, including the construction of the copied vectors. The endpoint minimization and examples for Theorem~\ref{ext:sharp}, the extremal graph interpretation, the leading coefficient comparison and the applications of other manuscripts are mathematical arguments outside the formal statements.
+
+\begin{thebibliography}{99}
+\bibitem{ram}
+N.~Alon, \emph{Explicit Ramsey graphs and orthonormal labelings}, Electron. J. Combin. \textbf{1} (1994), R12. \doi{10.37236/1192}.
+\bibitem{survey}
+N.~Alon, \emph{Lov\'asz, vectors, graphs and codes}, in \emph{Building Bridges II}, Bolyai Soc. Math. Stud., Springer, 2019, pp.~1--16. \doi{10.1007/978-3-662-59204-5_1}.
+\bibitem{ak}
+N.~Alon and N.~Kahale, \emph{Approximating the independence number via the $\vartheta$-function}, Math. Programming \textbf{80} (1998), 253--264. \doi{10.1007/BF01581168}.
+\bibitem{bls}
+I.~Balla, S.~Letzter and B.~Sudakov, \emph{Orthonormal representations of $H$-free graphs}, Discrete Comput. Geom. \textbf{64} (2020), 654--670. \doi{10.1007/s00454-020-00185-0}. \arx{1905.01539}.
+\bibitem{round}
+Formal Network Science, \emph{Gaussian rounding for the Lov\'asz number at polylogarithmic independence}, manuscript (2026).
+\href{https://github.com/vltanh/network-science-open-questions/blob/main/answers/packages/alon1998-approximating.2-rounding/docs/paper.pdf}{Catalogue draft}.
+\bibitem{cube}
+Formal Network Science, \emph{The Lov\'asz number of graphs with small independence number}, manuscript (2026).
+\href{https://github.com/vltanh/network-science-open-questions/blob/main/answers/packages/alon1998-approximating.1-theta/docs/paper.pdf}{Catalogue draft}.
+\bibitem{hiv}
+J.~Han, F.~Ihringer and H.~Van Maldeghem, \emph{Optimally pseudorandom $K_4$-free graphs}, preprint (2026). \arx{2609.32461v2}.
+\bibitem{lean}
+\leansource{ThetaSum}{integer allocation and orthogonal copies}
+ {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/alon1998-approximating.3-vectors/lean}
+\end{thebibliography}
+\end{document}
