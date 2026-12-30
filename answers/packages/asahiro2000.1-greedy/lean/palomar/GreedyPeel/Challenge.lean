@@ -17,6 +17,12 @@ noncomputable section
 -- BEGIN SHARED DEFINITIONS
 namespace GreedyPeel
 
+def degree {V : Type} (E : V → V → ℝ) (S : Finset V) (x : V) : ℝ :=
+  ∑ y ∈ S, E x y
+
+def volume {V : Type} (E : V → V → ℝ) (S W : Finset V) : ℝ :=
+  ∑ x ∈ W, degree E S x
+
 def phase (x q j : ℝ) : ℝ := (2*j*x-q)/(j*(j-1))
 
 def maximal (k : ℝ) (q : ℕ → ℝ) (j : ℕ → ℕ) (N : ℕ) : Prop :=
@@ -42,6 +48,18 @@ open GreedyPeel
 open scoped Classical
 
 namespace GreedyPeelChallenge
+
+theorem insertion {V : Type} [DecidableEq V] (E : V → V → ℝ) (S W : Finset V) (v : V)
+    (hn : ∀ x y, 0 ≤ E x y) (hs : ∀ x y, E x y = E y x)
+    (hz : E v v = 0) (hw : W ⊆ S) (hv : v ∉ S)
+    (hm : ∀ x ∈ S, degree E S v ≤ degree E (insert v S) x) :
+    let d := degree E S v
+    let p := degree E W v
+    let C := volume E S W
+    ((W.card : ℝ)-1)*d ≤ C ∧
+    volume E (insert v S) W = C + p ∧
+    volume E (insert v S) (insert v W) ≤ C + 2*d ∧
+    volume E (insert v S) (insert v S) = volume E S S + 2*d := by sorry
 
 theorem stepCounts (i a b j : ℕ) (hi : 1 < i) (ha : a < i) (hb : b < i) (hs : a+1 = i → b = 0)
     (hlo : j*(i-1) ≤ a*i+b) (hhi : a*i+b < (j+1)*(i-1)) :

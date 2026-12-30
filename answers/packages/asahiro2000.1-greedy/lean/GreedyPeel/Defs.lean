@@ -17,6 +17,12 @@ noncomputable section
 -- BEGIN SHARED DEFINITIONS
 namespace GreedyPeel
 
+def degree {V : Type} (E : V → V → ℝ) (S : Finset V) (x : V) : ℝ :=
+  ∑ y ∈ S, E x y
+
+def volume {V : Type} (E : V → V → ℝ) (S W : Finset V) : ℝ :=
+  ∑ x ∈ W, degree E S x
+
 def phase (x q j : ℝ) : ℝ := (2*j*x-q)/(j*(j-1))
 
 def maximal (k : ℝ) (q : ℕ → ℝ) (j : ℕ → ℕ) (N : ℕ) : Prop :=
