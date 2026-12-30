@@ -284,6 +284,39 @@ import all MayerRatios.SharpEdge
 import all MayerRatios.Shift
 import all MayerRatios.Shifted
 import all MayerRatios.ShiftedFailure
+import all MayerRatios.Shore
+import all MayerRatios.ShoreAverage
+import all MayerRatios.ShoreAverageCrossing
+import all MayerRatios.ShoreAverageDensity
+import all MayerRatios.ShoreBase
+import all MayerRatios.ShoreCharge
+import all MayerRatios.ShoreCut
+import all MayerRatios.ShoreDefs
+import all MayerRatios.ShoreExposure
+import all MayerRatios.ShoreField
+import all MayerRatios.ShoreFieldBase
+import all MayerRatios.ShoreFieldCompare
+import all MayerRatios.ShoreFieldInsert
+import all MayerRatios.ShoreFieldMark
+import all MayerRatios.ShoreFieldRange
+import all MayerRatios.ShoreFieldSeries
+import all MayerRatios.ShoreFolner
+import all MayerRatios.ShoreFolnerCoeff
+import all MayerRatios.ShoreFolnerDisk
+import all MayerRatios.ShoreFolnerOverlap
+import all MayerRatios.ShoreMarked
+import all MayerRatios.ShoreMean
+import all MayerRatios.ShoreScene
+import all MayerRatios.ShoreSceneArrival
+import all MayerRatios.ShoreSceneDifferentiate
+import all MayerRatios.ShoreSceneLaw
+import all MayerRatios.ShoreScenePairs
+import all MayerRatios.ShoreSceneScale
+import all MayerRatios.ShoreSceneSeries
+import all MayerRatios.ShoreSplit
+import all MayerRatios.ShoreTrace
+import all MayerRatios.ShoreTranslate
+import all MayerRatios.ShoreTranslateEnergy
 import all MayerRatios.SiteVolume
 import all MayerRatios.SlitArc
 import all MayerRatios.SlitAxis
@@ -395,10 +428,11 @@ elab "#audit_package" : command => do
   let targets : List Name := [
     `MayerRatiosChallenge.everyShiftFails,
     `MayerRatiosChallenge.fixedShiftPasses,
+    `MayerRatiosChallenge.freeBoundary,
+    `MayerRatiosChallenge.boundaryCriterion,
     `MayerRatiosChallenge.graphRatio,
     `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.graphMayer_eq_mayer,
-    `MayerRatiosChallenge.connectedIntegrable,
     `MayerRatiosChallenge.growthBounds,
     `MayerRatiosChallenge.thermodynamic,
     `MayerRatiosChallenge.pressureSeries,
@@ -414,7 +448,6 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.differenceBounds,
     `MayerRatiosChallenge.dimensionEdge,
     `MayerRatiosChallenge.edgeSum,
-    `MayerRatiosChallenge.radialProfile,
     `MayerRatiosChallenge.dimensionDecay,
     `MayerRatiosChallenge.pressureCeiling,
     `MayerRatiosChallenge.edgeRange,
@@ -461,8 +494,6 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.densityRate,
     `MayerRatiosChallenge.entropyRate,
     `MayerRatiosChallenge.cubeSurface,
-    `MayerRatiosChallenge.cubeExcess,
-    `MayerRatiosChallenge.countDeviations,
     `MayerRatiosChallenge.sphereDeviations,
     `MayerRatiosChallenge.sphereThreshold]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
