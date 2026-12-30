@@ -1,0 +1,588 @@
+\documentclass[11pt,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parskip}{0pt}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{mainanswer}{Main result}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\hypersetup{
+  pdftitle={Finite tests for higher-order fluctuations of graph counts},
+  pdfauthor={Formal Network Science},
+  pdfsubject={Degenerate graphon subgraph counts},
+  pdfkeywords={Graphon, principal degree, tree, bridge, multipartite graph}}
+\title[Finite tests for higher-order fluctuations]{Finite tests for higher-order\\fluctuations of graph counts}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C80. Secondary 05C05, 05C15, 60C05}
+\keywords{Graphon, principal degree, subgraph count, bridge, multipartite graph}
+\date{}
+\begin{document}
+\begin{abstract}
+Which graphs have a nontrivial count whose first and second
+fluctuation terms both vanish on some graphon? We give a finite
+decision procedure for bipartite graphs with a bridge and for complete
+multipartite graphs. In the bridge case a lower bound on the
+contribution from adjacent positions separates different rows.
+A common sample encodes these rows with bounded error, giving an
+explicit bound on their number. For complete multipartite graphs
+the contributions from nonadjacent positions form a Gram kernel.
+After deleting unused edges, every witness is itself complete
+multipartite with a bounded number of parts. For trees on a
+degree-regular graphon the test reduces to a root of the distance
+polynomial. This gives an infinite family of double stars.
+\end{abstract}
+\maketitle
+
+\section{The question and the finite tests}
+
+For a finite simple graph $H$, let $X_n(H,W)$ count its unlabelled,
+non-induced copies in the random graph with graphon $W$. Each vertex
+receives an independent uniform label in $[0,1]$. Conditional on the
+labels, each pair with labels $x,y$ forms an edge independently with
+probability $W(x,y)$, where $W$ is measurable, symmetric and takes
+values in $[0,1]$.
+
+Write $k=|V(H)|$, $e=|E(H)|$ and
+\[
+ t=t(H,W)=\int_{[0,1]^k}\prod_{ij\in E(H)}W(x_i,x_j)\,\dd\mathbf x .
+\]
+Call $W$ a witness if $0<t<1$ and the principal degree of the
+symmetrized count kernel is at least three. Thus its first
+nonconstant orthogonal projection uses at least three vertices.
+For principal degree $d$ the centered count has a nondegenerate
+limit on division by $n^{k-d/2}$ \cite[\S5.4]{bcj}.
+Bhattacharya, Chatterjee and Janson ask which $H$ have a witness
+\cite[Problem 5.10]{bcj}.
+
+Delete isolated vertices first. Adding $s$ isolated vertices multiplies
+the count on $n$ vertices by $\binom{n-k}{s}$, where $k$ is the size
+before addition. This preserves the principal degree, as is also clear
+by averaging the kernel over the choice of active vertices. An edgeless
+motif has density one. Henceforth $H$ has an edge and no isolates.
+
+\begin{mainanswer}
+Existence of a witness is decidable in each of the following cases.
+\begin{enumerate}
+\item If $H$ is bipartite with a bridge, every witness is a binary
+step graphon up to null sets. Put
+\[
+ \tau=\left(\frac{2e}{k(k-1)}\right)^{k^2},\qquad
+ m=\left\lceil 8 k^7 \tau^{-6k^2}\right\rceil.
+\]
+It suffices to test at most $2^{1+(k-2)m}$ classes.
+\item If $H$ is complete $r$-partite with all parts nonempty, every
+witness can be reduced to a complete multipartite graphon with at most
+$k^{4+(r-1)2^{k-r}}$ classes by deleting edges that occur in no
+copies almost surely.
+\end{enumerate}
+\end{mainanswer}
+
+The tests use real polynomial feasibility and have large size.
+Section~6 gives a shorter criterion for trees when the graphon has
+constant degree. The general classification is open.
+
+The original paper \cite[Example 4.6 and Theorems 4.8, 4.10]{bcj}
+exhibits a three-star witness and excludes the four-cycle and the
+two-star. Stone's manuscript \cite{stone} classifies all stars using
+a weighted Gram kernel. Section~5 extends that argument by recovering
+active edges through rooted cliques. The first-order regularity
+threshold of He \cite{threshold} concerns a different condition.
+For the related question of unbounded principal degree,
+He \cite{tripartite} constructs connected motifs on a fixed
+tripartite graphon.
+
+\section{Two-point densities}
+
+Write $t_i(x)$ and $t_{ij}(x,y)$ for the integral defining $t$ with
+the indicated labels fixed. A graph argument inside the parentheses,
+as in $t_j(z,H-i)$, specifies a different motif with the same graphon.
+Let $A$ be the sum of $t_{ij}(x,y,H-ij)$ over ordered edges,
+where $H-ij$ deletes just the edge. Let $B$ sum $t_{ij}(x,y)$ over
+ordered distinct nonadjacent positions. Write $c=k(k-1)t$.
+All kernel identities below are almost everywhere.
+
+The criterion in \cite[Theorem 2.9, Proposition 4.1 and (4.6)]{bcj} is
+\begin{equation}\label{eq:criterion}
+ WA+B=c,\qquad W(1-W)A^2=0.
+\end{equation}
+Indeed the first identity is constancy of the sum over all root
+pairs, using \cite[(4.5)]{bcj}. Integrating in $y$ gives
+$\sum_i t_i(x)=kt$, the first-order condition. The other identity
+is the vanishing of the nonnegative integrand for the edge noise.
+Together these remove the first and second projections.
+
+Replace $W$ by $W\mathbf1_{\{A>0\}}$. For each ordered edge, the
+integral of the copy product over assignments sending that edge into
+$\{A=0\}$ vanishes by conditioning on its endpoints. Thus the product,
+all its conditional expectations above and the sampled counts are
+unchanged almost surely. The resulting graphon is binary. Almost
+every retained edge supports copies with positive conditional density
+for at least one ordered edge of $H$, since all the $t_{ij}$ are
+preserved. We work with this representative.
+
+For $0<t<1$ there must be a nonconstant projection. Otherwise, on
+almost every sufficiently large sample every $k$-set would have
+the same count, strictly between zero and the number of copies in
+a clique. A clique or independent set of order $k$ exists by Ramsey's
+theorem and contradicts this. This also proves sufficiency of
+\eqref{eq:criterion} for the asserted higher order.
+
+\subsection*{Bounds on degree}
+Let $d(x)=\int W(x,y)\,\dd y$ and $p=\int d$. First,
+\[
+ d\ge t,\qquad p\ge\frac{2e}{k(k-1)},\qquad
+ 1-t\ge\frac{2e}{k(k-1)} .
+\]
+For the first inequality, $t_i(x)\le d(x)$ since every position has
+a neighbor. For the second, multiply the pair identity by $W$ and
+integrate. Every edge term still integrates to $t$ since $W$ is
+binary. For the last inequality evaluate on nonedges, a set of positive
+measure on which at most $k(k-1)-2e$ terms contribute. Also,
+$1-t\le e(1-p)$ by the union bound.
+
+We will need the uniform estimate
+\begin{equation}\label{eq:degree}
+ 1-d(x)\ge t/k^4 .
+\end{equation}
+Put $U=\sum_i t(H-i,W)$. The cost of restoring the incident edges
+at $x$ gives $U-kt\le 2e(1-d(x))$ by the union bound. Conversely,
+for each $i$ the cost, averaged in $x$, dominates the cost of
+restoring any one incident edge. Sum those lower bounds with weight
+$1/(k-1)$ per neighbor to obtain
+\[
+ U-kt\ \ge\ \frac1{k-1}\sum_{i\sim j}
+ \int (1-d(z))t_j(z,H-i)\,\dd z
+ \ \ge\ \frac{kt(1-p)}{k-1}.
+\]
+The sum is ordered. The second inequality uses
+$t_j(z,H-i)\ge t_j(z)$ and the fact that every $j$ occurs.
+Combining the bounds gives $1-d(x)\ge t/(e(k-1)^2)$, as required.
+
+\subsection*{The finite test}
+A binary step graphon is constant on products of cells of a finite
+measurable partition. For a proposed number $q$ of positive cells,
+enumerate symmetric binary matrices $D$ of order $q$, allowing either
+diagonal entry in each row. Let the cell masses $p_a$ be positive
+variables summing to one. Compute the density by the polynomial
+\[
+ t=\sum_{\phi:V(H)\to [q]}
+   \prod_{i\in V(H)}p_{\phi(i)}
+   \prod_{ij\in E(H)}D_{\phi(i)\phi(j)}.
+\]
+To compute $t_{ij}(a,b)$ restrict to assignments with the two prescribed
+colors and omit their two mass factors. Require $0<t<1$ and
+$\sum_{i\ne j} t_{ij}(a,b)=k(k-1)t$ for all $a,b$, including $a=b$.
+Real quantifier elimination \cite{tarski} decides feasibility. A
+solution realizes a graphon on intervals of the indicated masses.
+For complete multipartite hosts take $D_{ab}=\mathbf1_{\{a\ne b\}}$.
+It remains to justify the finite bounds.
+
+\section{Separation and a common sample}
+
+We give a quantitative lemma for binary rows $w_i$ on a probability
+space $(Y,\mu)$. Suppose $w_i A_i+B_i=c$, $A_i\ge g>0$, and
+$B_i$ belongs to the real space $L^2(\mu)$. Suppose also that
+\[
+ |B_i(y)-B_j(y)|\le L D_{ij}\quad\text{a.e.},\qquad
+ D_{ij}=\int |w_i-w_j|\,\dd\mu,\qquad L>0.
+\]
+
+\begin{lemma}\label{lem:gap}
+For $u,v\in\{0,1\}$, $a,b\ge g>0$ and $ua+x=vb+y=c$,
+\[
+ g|u-v|\le|x-y|,\qquad g^2|u-v|\le(x-y)^2 .
+\]
+\end{lemma}
+\begin{proof}
+If the bits agree, both left sides vanish. Otherwise $|x-y|$
+is one of $a,b$, which proves both inequalities.
+\end{proof}
+
+\begin{lemma}\label{lem:separation}
+If $w_i,w_j$ differ on a set of positive measure then
+$L\|B_i-B_j\|_2^2\ge g^3$.
+\end{lemma}
+\begin{proof}
+On the disagreement set Lemma~\ref{lem:gap} gives $L D_{ij}\ge g$.
+Its squared estimate integrated over $Y$ gives
+$\|B_i-B_j\|_2^2\ge g^2D_{ij}$. Multiply by $L$.
+\end{proof}
+
+Let $I$ be a finite index set of size $N$ and let $b_i$ be vectors
+in a real Hilbert space. A sample $z$ from a probability space $(Z,\nu)$ gives each
+$i$ a letter $\ell_z(i)$ in a finite alphabet $S$ and a vector
+$v_z(i)$ depending only on $z$ and this letter. Assume that the
+vectors are integrable with mean $b_i$, and that
+$\|v_z(i)-b_i\|\le M$. For a family $r$ put
+$E(r)=\sum_i\|r_i\|^2$.
+
+\begin{lemma}\label{lem:descent}
+For any family $r$ one can choose $z$ with
+$\sum_i\ip{r_i}{v_z(i)-b_i}\le0$.
+\end{lemma}
+\begin{proof}
+The sum is integrable with mean zero. Strict positivity everywhere
+would give a positive integral.
+\end{proof}
+
+\begin{lemma}\label{lem:update}
+If $\|h_i\|\le M$ and $\sum_i\ip{r_i}{h_i}\le0$, then
+$E(r+h)\le E(r)+NM^2$.
+\end{lemma}
+\begin{proof}
+Expand the squares. The cross terms have nonpositive sum and
+$\sum_i\|h_i\|^2\le NM^2$.
+\end{proof}
+
+\begin{theorem}\label{thm:compression}
+For every nonnegative integer $m$, there are words in $S^m$ and
+vectors $a_i$, identical for identical words, with
+$\sum_i\|a_i-mb_i\|^2\le mNM^2$.
+\end{theorem}
+\begin{proof}
+Start with zero vectors and empty words. After $j$ samples take
+$r_i=a_i-jb_i$. Choose a common sample by Lemma~\ref{lem:descent},
+append its letters, and add its $v_z(i)$ to $a_i$. Equal words
+still give equal vectors. Lemma~\ref{lem:update} bounds the increase
+in residual energy by $NM^2$. Induction gives the estimate.
+\end{proof}
+
+\begin{lemma}\label{lem:survivors}
+If $u>0$ and $2 E(r)\le Nu$, at least $N/2$ indices have
+$\|r_i\|^2<u$.
+\end{lemma}
+\begin{proof}
+Each excluded index contributes at least $u$ to $E(r)$.
+\end{proof}
+
+\begin{lemma}\label{lem:collision}
+Let $m$ be a positive integer. If $z$ is at squared distance less
+than $m^2D/4$ from both $mx$ and $my$, then $\|x-y\|^2<D$.
+\end{lemma}
+\begin{proof}
+The triangle inequality gives $m\|x-y\|\le\|z-mx\|+\|z-my\|$.
+Square and use $(a+b)^2\le2a^2+2b^2$.
+\end{proof}
+
+\begin{theorem}\label{thm:packing}
+Suppose the $b_i$ have pairwise squared distances at least $D>0$.
+If $m\ge1$ and $mD\ge8M^2$, then $N\le2|S|^m$.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:compression}. With $r_i=a_i-mb_i$ and
+$u=m^2D/4$ its bound gives $2E(r)\le Nu$.
+The indices from Lemma~\ref{lem:survivors} have distinct words
+by Lemma~\ref{lem:collision}. There are at most $|S|^m$ words.
+\end{proof}
+
+\begin{theorem}\label{thm:rowbound}
+Suppose the binary rows are pairwise distinct modulo null sets
+and the vectors $B_i$ have the sample representation above.
+For every positive integer $m$ with $mg^3\ge8LM^2$ we have
+$N\le2|S|^m$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:separation} supplies $D=g^3/L$. Apply
+Theorem~\ref{thm:packing} with $b_i=B_i$.
+\end{proof}
+
+\section{Bipartite motifs with a bridge}
+
+If $H$ is bipartite, then
+\[
+ t\ge t(K_{k,k},W)
+ =\int\left(\int\prod_{j=1}^kW(x,y_j)\,\dd x\right)^k
+                 \dd\mathbf y
+ \ge\left(\int d(x)^k\,\dd x\right)^k\ge p^{k^2}.
+\]
+The first inequality follows by embedding $H$ into $K_{k,k}$
+and discarding extra factors, and the others follow from Jensen's
+inequality. Thus $d(x)\ge t\ge\tau$.
+
+Fix one ordered bridge. After its removal, the two roots belong
+to disjoint components. Group any remaining components with the
+first one. A group with a fixed root $x$ has rooted density at
+least $\tau^{k^2}$. Indeed, embed it in $K_{k,k}$ with $x$ in
+the first side. Draw $Y_1,\ldots,Y_k$ independently with density
+$W(x,\cdot)/d(x)$. If
+$R=\int\prod_j W(u,Y_j)\,\dd u$, then
+\[
+ \mathbb E R=\int\big(\mathbb E W(u,Y_1)\big)^k\,\dd u
+ \ge \big(\mathbb E d(Y_1)\big)^k\ge\tau^k .
+\]
+The rooted complete bipartite density is
+$d(x)^k\mathbb E R^{k-1}\ge \tau^{k^2}$ by another application of
+Jensen's inequality. The two groups integrate independently. Their
+product occurs in $A$, whence $A\ge g=\tau^{2k^2}$. In particular
+the original witness is binary by \eqref{eq:criterion}, with no
+deletion needed.
+
+Take a measurable binary representative. On a common full measure
+set of $x$, the pair equation and the lower bound hold for almost
+all $y$. Use the integral formulas for $B(x,\cdot)$. In one term of
+$B$ changing $x$ to $x'$ changes at most $k-2$ factors. Telescope
+the products and integrate each difference. Since the second root is
+nonadjacent to the first, each changed factor uses an integrated
+label, so
+\[
+ |B(x,y)-B(x',y)|\le k^3\int |W(x,u)-W(x',u)|\,\dd u .
+\]
+This is the variation hypothesis with $L=k^3$.
+
+For a finite list $x_i$ of distinct rows, sample a single
+$z\in[0,1]^{k-2}$ with product measure. In each term of $B$ assign
+the remaining positions to these coordinates in a fixed order.
+The sum of the products before integration, as a function of $y$,
+is $v_z(i)$. Its only dependence on $i$ is through the letter
+$(W(x_i,z_j))_{j=1}^{k-2}$. Both $v_z(i)$ and its mean $B_i$
+take values in $[0,k^2]$, so $M=k^2$ suffices.
+
+Here and below a bounded measurable kernel on a product of unit
+cubes gives a measurable map to the separable space $L^2$ of the
+second variable, after a null modification. Indeed approximate in
+product $L^2$ by simple rectangle sums and pass to a subsequence
+converging in row norm almost everywhere. Fubini's theorem identifies
+the vector integral with the integral in the first variable.
+We may restrict the sample space to the common full measure set
+for the finite list.
+
+Apply Theorem~\ref{thm:rowbound} with $|S|=2^{k-2}$ and the stated
+$m$. Since the bound holds for every finite list, it bounds the
+number of distinct rows on the full measure set. Their fibers are
+measurable, for instance by testing zero $L^1$ distance to each
+representative. On a product of fibers the kernel depends only on
+the second coordinate by equality of rows, and only on the first
+by symmetry. Thus it is constant there almost everywhere. This
+proves the bridge assertion.
+
+\section{Complete multipartite motifs}
+
+Assume that $H$ is complete $r$-partite. We work after deletion of
+unused edges as in Section~2. If $H$ is a clique then $B=0$, so the
+pair equation with $c>0$ forces $W=1$, contrary to $t<1$. Thus some
+part is repeated, meaning that it contains at least two positions.
+
+\subsection*{A Gram kernel}
+Two distinct nonadjacent positions belong to the same part and have
+identical neighborhoods. In the term of $B$ for these positions,
+write $P(\mathbf z)$ for the product of the edges among the
+remaining positions and $N$ for the common neighbor set. The term
+is the inner product of the functions
+\[
+ f_x(\mathbf z)=\sqrt{P(\mathbf z)}\prod_{j\in N} W(x,z_j)
+\]
+and $f_y$. Take the orthogonal sum of these features over ordered
+nonedges, writing $F_x$ for the resulting vector. Then
+$\ip{F_x}{F_y}=B(x,y)\le c$, with equality when $W(x,y)=0$.
+We use the following diagonal observation from the argument of
+Stone \cite{stone}.
+
+\begin{lemma}\label{lem:diagonal}
+If $F$ is a measurable map to a separable real Hilbert space and
+$\ip{F_x}{F_y}\le c$ for almost every pair, then
+$\|F_x\|^2\le c$ for almost every $x$.
+\end{lemma}
+\begin{proof}
+The distribution of $F$ gives full measure to its support by second
+countability. For almost every $x$, the closed half-space
+$\{v:\ip{F_x}{v}\le c\}$ has full measure by Fubini, so it contains
+the support. Almost every $F_x$ belongs to that support.
+\end{proof}
+
+\begin{lemma}\label{lem:equality}
+Under the same hypotheses, for almost every pair with
+$\ip{F_x}{F_y}=c$ one has $F_x=F_y$.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:diagonal} in the identity
+$\|F_x-F_y\|^2=\|F_x\|^2+\|F_y\|^2-2\ip{F_x}{F_y}$.
+\end{proof}
+
+\subsection*{Recovering active edges}
+Fix positions $i,i'$ in the repeated part and a neighbor $j$ of $i$.
+We claim that almost every retained edge $(x,z)$ supports copies
+with $i$ pinned at $x$ and $j$ pinned at $z$. This point is needed
+because an edge may initially be known to occur in a different role.
+
+A retained edge occurs in a positive density of copies with some
+ordered edge pinned there. Keep one representative of each part,
+including both pinned vertices. Dropping the other factors gives
+a positive conditional density of $K_r$ through this edge.
+Relabel this clique so its pinned vertices represent the desired
+parts. Complete it to $H$ by repeatedly duplicating a representative,
+giving the duplicate precisely the original's neighbors and no
+edge to the original.
+
+At each duplication, for almost every successful label assignment
+the set of permissible labels for the duplicate has positive
+measure. Indeed, condition on all coordinates except the vertex
+being duplicated. Whenever its admissible section has measure zero,
+the successful assignments in that section have measure zero too.
+Fubini first gives the assertion for the full product and then for
+almost all pinned pairs. Consequently a positive conditional integral
+stays positive through the finite sequence, even when duplicating
+a pinned vertex. This proves the claim.
+
+Now $F_x=F_y$ on almost every nonedge by Lemma~\ref{lem:equality}.
+For almost all such pairs, if $W(x,z)=1$ we have
+$t_{ij}(x,z)>0$ for almost every such $z$. On the corresponding
+positive set of remaining labels, the feature for $i,i'$ at $x$ is
+positive. Equality of this feature with the one at $y$ holds on
+almost every section at $z$ by Fubini. Since the latter includes
+$W(y,z)$ as a factor, $W(y,z)=1$. Reverse the roles of $x,y$ to get
+\[
+ W(x,y)=0\quad\Longrightarrow\quad W(x,\cdot)=W(y,\cdot)
+                      \quad\text{in }L^2
+\]
+for almost every pair.
+
+\subsection*{Bounding the number of parts}
+By \eqref{eq:degree}, almost every row has a set of nonneighbors of
+measure at least $t/k^4$. Hence its fiber under the row map has at
+least this measure. The fibers of that size form a finite partition
+up to null sets. Distinct fibers are adjacent almost everywhere.
+Each fiber has a constant internal value by symmetry as in Section~4,
+and that value is zero by \eqref{eq:degree}. The resulting host is
+complete multipartite.
+
+To bound $t$ from below, condition the independent labels of $H$
+on a successful copy. The label at a uniformly chosen position
+is uniform on $[0,1]$ by $\sum_i t_i(x)=kt$. Every successful
+assignment uses at least $r$ colors, where colors are the host
+parts. For any $r-1$ parts at least one position lies outside them,
+so their combined mass is at most $1-1/k$. Thus independent labels
+at $r$ positions have distinct colors with probability at least
+$k^{1-r}$, by exposing them in order. This is a lower bound on
+$t(K_r,W)$.
+
+Each unpinned duplication squares the lower bound on density.
+Indeed, writing $P$ for the product on the other positions and
+$m$ for the conditional extension mass of the chosen vertex,
+the two densities are $\int Pm$ and $\int Pm^2$.
+Cauchy's inequality and $\int P\le1$ give the assertion.
+Consequently $t\ge k^{(1-r)2^{k-r}}$. With \eqref{eq:degree} this
+proves the stated bound on the host order.
+
+\section{Trees with a degree-regular witness}
+
+Suppose $H$ is a tree. Write $a_j$ for the number of unordered
+pairs of vertices at distance $j$ and put
+\[
+ D_H(z)=\sum_{j=1}^{\operatorname{diam}H}a_j z^j .
+\]
+There is a witness with constant degree if and only if
+$D_H(-1/r)=0$ for some integer $r\ge1$. Every such witness is a
+balanced complete $(r+1)$-partite graphon for one of these roots.
+By the rational root theorem it suffices to test divisors of the
+last coefficient. The finite test in Section~4 has no regularity
+restriction.
+
+Indeed, suppose $d=p$ is constant. Then $t=p^{k-1}$ by integrating
+leaves. Let $P$ denote the self-adjoint averaging operator with kernel
+$W/p$. For two positions at distance $j$, integrating all branches
+off the connecting path gives $t_{uv}(x,y)=tP^j(x,y)$, using the
+kernel of the operator power. Thus the pair identity is equivalent to
+\[
+ D_H(P)=\binom{k}{2}J,\qquad Jf=\int f .
+\]
+For a witness the bridge result gives a finite binary partition.
+On the space of mean-zero functions constant on each cell, $P$ has
+no positive eigenvalue since $D_H$ has positive coefficients. Thus
+its quadratic form is nonpositive there.
+
+Write $u_a$ for the indicator of a cell divided by its mass. If
+the diagonal value on cell $a$ were one, there would be a cell $b$
+with cross value zero by \eqref{eq:degree}. The form on $u_a-u_b$
+would then be positive. All diagonal values are therefore zero.
+For any pair of distinct cells with cross value zero the form on
+$u_a-u_b$ vanishes. The finite-dimensional spectral theorem on the
+invariant mean-zero space gives $P(u_a-u_b)=0$, making the two
+rows equal. Merging equal rows gives a complete multipartite graphon.
+Constant degree forces equal masses, so the number of cells is
+$r+1$ for some $r\ge1$. On their mean-zero contrasts the eigenvalue
+is $-1/r$, which proves necessity.
+
+Conversely, on that balanced graphon $P$ has eigenvalue one on the
+constants and $-1/r$ on the contrasts, and kills functions of mean
+zero on each cell. Thus the polynomial identity holds when
+$D_H(-1/r)=0$. The graphon is binary with degree $r/(r+1)$, giving
+$0<t<1$ and zero edge noise.
+
+\begin{lemma}\label{lem:double}
+Let $r>0$ be real, $a=2r$, $b=2r+3$ and $z=-1/r$. Then
+\[
+ (a+b+1)z+\frac{a(a+1)+b(b+1)}{2}z^2+abz^3=0.
+\]
+\end{lemma}
+\begin{proof}
+Multiply by $r^3$ and substitute. The left side becomes
+$-(4r+4)r^2+(4r^2+8r+6)r-(4r^2+6r)=0$.
+\end{proof}
+
+For integral $r\ge1$, join two centers and attach $a$ leaves to one
+and $b$ to the other. The coefficient of $z$ counts edges, that of
+$z^2$ counts pairs of neighbors at each center, and that of $z^3$
+counts pairs of leaves at opposite centers. Thus
+Lemma~\ref{lem:double} supplies a witness for each such double star.
+
+For a star with $s$ leaves the polynomial is $sz+\binom{s}{2}z^2$.
+The test gives $s=2r+1$, in agreement with \cite{stone}, which also
+rules out irregular witnesses for stars. For a path, the coefficients
+$k-j$ decrease strictly, and at $z=-1/r$ grouping successive negative
+and positive terms gives a strictly negative value. This excludes a
+regular witness for a path.
+
+\subsection*{Scope of the method}
+The bridge proof needs a uniform positive lower bound for the edge
+term at all pairs of labels. In a graph without a bridge, fixing
+the two ends of an edge may leave a path between them, and the
+rooted integrals need not factor. The Gram argument uses identical
+neighborhoods at nonadjacent positions. A possible next step for
+other motifs is to bound the separation of rows using only those
+portions of the edge term on which it is large.
+
+\begin{thebibliography}{9}
+
+\bibitem{bcj}
+B.~B. Bhattacharya, A. Chatterjee and S. Janson,
+\emph{Fluctuations of subgraph counts in graphon based random graphs},
+Combin. Probab. Comput. \textbf{32} (2023), 428--464.
+\doi{10.1017/S0963548322000335}. \arx{2104.07259v2}.
+
+\bibitem{tripartite}
+Z. He, \emph{Arbitrary principal degrees for connected graph counts on
+one tripartite graphon}, preprint,
+\href{https://worldresearchstate.com/research/papers/WRS-P012200/v/1/}{WRS-P012200-v1}
+(24 December 2026).
+
+\bibitem{threshold}
+Z. He, \emph{Star regularity forces degree regularity exactly
+through three leaves}, preprint,
+\href{https://worldresearchstate.com/research/papers/WRS-P012199/v/1/}{WRS-P012199-v1}
+(24 December 2026).
+
+\bibitem{stone}
+B. Stone, \emph{Complete classification of higher-order fluctuations
+of star counts in graphon random graphs},
+\href{https://github.com/blakestone-x/math/blob/08c656cac6ab8dc79624afbd2f86014161238054/Graph-Theory/BCJ-Problem5-10-Complete-Star-Higher-Order-Fluctuation-Classification-1101/paper.tex}{manuscript, revision 08c656c} (December 2026).
+
+\bibitem{tarski}
+A. Tarski, \emph{A decision method for elementary algebra and geometry},
+2nd ed., University of California Press, Berkeley and Los Angeles, 1951.
+
+\end{thebibliography}
+\end{document}
