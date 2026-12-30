@@ -1,6 +1,6 @@
 # Statement correspondence
 
-The [main paper](paper.pdf) ([source](paper.tex)) treats the fixed-edge graph. Section references in the companion tables refer to [Peeling, prediction and extensions of the colouring window](extensions.pdf) ([source](extensions.tex)). The [Challenge](../lean/palomar/SparseColours/Challenge.lean) and [Solution](../lean/palomar/SparseColours/Solution.lean) use `SparseColoursChallenge`. The [comparator](../lean/palomar/SparseColours/comparator.json) names the statements and the [metadata](../lean/palomar/SparseColours/formalization.yaml) gives their source locations. Only the challenge uses statement placeholders.
+The [main paper](paper.pdf) ([source](paper.tex)) treats the fixed-edge graph. Section references in the companion tables refer to [Peeling, prediction and extensions of the colouring window](extensions.pdf) ([source](extensions.tex)). The [Challenge](../lean/palomar/SparseColours/Challenge.lean) and [Solution](../lean/palomar/SparseColours/Solution.lean) use `SparseColoursChallenge`. The [comparator](../lean/palomar/SparseColours/comparator.json) names the statements and the [metadata](../lean/palomar/SparseColours/formalization.yaml) gives their source locations. The Challenge imports only Mathlib. Its definitions precede the statement placeholders. The [source check](../checks/challenge.py) follows the definition imports and compares the blocks in dependency order. It matches the theorem headers against the Solution. The comparator checks the elaborated statements and the proofs.
 
 ## Theorems in the main paper
 

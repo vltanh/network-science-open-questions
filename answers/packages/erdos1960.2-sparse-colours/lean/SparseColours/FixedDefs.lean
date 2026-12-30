@@ -58,7 +58,7 @@ def copies (a : ℕ) (ω : Fresh V m) : ℝ :=
 def firstMoment (a n m : ℕ) : ℝ :=
   ∑ k ∈ range (2*a+1),
     (m.choose (k+a):ℝ) * ((n.choose k:ℝ) * patterns q u a k) /
-      (2^(k+a) * (n.choose 2).descFactorial (k+a))
+      (((2:ℕ):ℝ)^(k+a) * (n.choose 2).descFactorial (k+a))
 
 /-- Failure whose core is not a graph of the minimum possible excess. -/
 def exceptional (a : ℕ) (x : Multiset (Pair V)) : ℝ :=

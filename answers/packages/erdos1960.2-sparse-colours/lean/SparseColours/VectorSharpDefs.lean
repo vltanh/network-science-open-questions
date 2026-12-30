@@ -29,7 +29,7 @@ def SharpJointShift : Prop :=
 
 /-- The event that proper p-colourability has already failed at t. -/
 def earlyProper {p Q R n : ℕ} (hQ : p ≤ Q) (t : ℕ) (x : HitIndex p Q R n → ℕ) : ℝ :=
-  if x (⟨0, by omega⟩, ⟨0, by omega⟩) ≤ t then 1 else 0
+  if x (⟨0, Nat.sub_pos_of_lt (Nat.lt_succ_of_le hQ)⟩, ⟨0, Nat.zero_lt_succ _⟩) ≤ t then 1 else 0
 
 /-- One test separates the law from every translation by a binomial with at
 least a*n trials. The pointwise estimate persists under all independent mixtures. -/

@@ -13,7 +13,7 @@ open Filter Topology
 /-- Probability that a Poisson variable of mean twice the edge density
 is at least q minus one. -/
 def endpointTail (q : ℕ) (d : ℝ) : ℝ :=
-  1 - Real.exp (-(2*d)) * ∑ j ∈ range (q-1), (2*d)^j / j.factorial
+  1 - Real.exp (-(((2:ℕ):ℝ)*d)) * ∑ j ∈ range (q-1), (((2:ℕ):ℝ)*d)^j / j.factorial
 
 /-- Chord bounds for the critical edge density as the defect budget varies. -/
 structure BudgetSlope : Prop where

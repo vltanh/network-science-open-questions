@@ -30,6 +30,6 @@ at zero budget for every fixed palette. -/
 def CliqueCoefficient : Prop :=
   ∀ (q : ℕ) [NeZero q], 3 ≤ q → ∀ u : ℕ, 1 ≤ u → (q = 3 ∨ u = 1) → ∀ d : ℝ,
     coefficient q u (leastExcess q u) d =
-      ((2*d)^(q+1).choose 2 / (q+1).factorial)^u / u.factorial
+      ((((2:ℕ):ℝ)*d)^(q+1).choose 2 / (q+1).factorial)^u / u.factorial
 
 end SparseColours.Fixed

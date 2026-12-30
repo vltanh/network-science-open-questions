@@ -19,7 +19,7 @@ def chromaticProb (n m q : ℕ) : ℝ := avg fun ω : Fresh (Fin n) m =>
 /-- Lower endpoint of the density interval for chromatic number q, for q ≥ 3. -/
 def lowerBoundary (q : ℕ) : ℝ :=
   if h : 3 < q then
-    have : NeZero (q-1) := ⟨by omega⟩
+    have : NeZero (q-1) := ⟨(Nat.sub_pos_of_lt (lt_trans (Nat.lt_succ_of_le (Nat.le_succ 1)) h)).ne'⟩
     threshold (q-1) 0
   else 1/2
 

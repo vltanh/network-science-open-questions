@@ -1,6 +1,6 @@
 # The square-root window for colouring sparse random graphs
 
-[Main paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Challenge](lean/palomar/SparseColours/Challenge.lean) · [Comparator](lean/palomar/SparseColours/comparator.json)
+[Hexagon Math](https://hexagonmath.org/abs/2612.11986v1) · [Main paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Challenge](lean/palomar/SparseColours/Challenge.lean) · [Comparator](lean/palomar/SparseColours/comparator.json)
 
 [Liu, Section 8](https://hexagonmath.org/pdf/2612.02289v1#page=20) asks how many random edges take a graph from probably colourable to probably uncolourable. A related question asks how soon the graph fails again if we remove the failing edge and resume independent sampling.
 
@@ -64,6 +64,7 @@ Use Python 3.11 or later, with `python-flint==0.9.0` for the interval certificat
 ```sh
 sha256sum -c MANIFEST.sha256
 sha256sum -c submission.zip.sha256
+python3 -B checks/challenge.py
 python3 -B checks/histories.py
 python3 -B checks/leaf_crossings.py
 python3 -B checks/finite_extensions.py
@@ -78,6 +79,6 @@ python3 -B checks/score.py
 python3 -B checks/replay.py
 ```
 
-The [archive](submission.zip) contains the Lean project at its root. The challenge uses statement placeholders. The [solution](lean/palomar/SparseColours/Solution.lean) imports the proofs independently. The replay takes a trusted local build, audits axiom dependencies and compares fresh exports with Lean, Nanoda and verified Con-Ron.
+The [archive](submission.zip) contains the Lean project at its root. The Challenge imports only Mathlib. It contains the definitions and uses placeholders for the theorems. The [source check](checks/challenge.py) compares the definitions with their separate modules and the theorem headers with the [Solution](lean/palomar/SparseColours/Solution.lean), which imports the proofs independently. The replay takes a trusted local build, audits axiom dependencies and compares fresh exports with Lean, Nanoda and verified Con-Ron.
 
 [Credits](CREDITS.md) identify the research and verification roles.

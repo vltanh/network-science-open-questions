@@ -142,7 +142,7 @@ theorem approximation :
   rw [mem_range] at hk
   have ht : 2*(k+a)^2 ≤ n :=
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega : k+a ≤ 3*a) 2)).trans (by omega)
-  rw [leading_term (by omega)]
+  rw [Nat.cast_ofNat, leading_term (by omega)]
   have hx := ratio_error (k:=k) (by omega) (by omega : m ≤ n) ht
   rw [show (patterns q u a k:ℝ) * (m/(n:ℝ))^(k+a) / ((k.factorial:ℝ) * (k+a).factorial) =
     D k * (m/(n:ℝ))^(k+a) by unfold D; ring]
