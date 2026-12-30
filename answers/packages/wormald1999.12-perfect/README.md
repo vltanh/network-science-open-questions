@@ -6,7 +6,7 @@
 
 The draft proposes mutual contiguity for even order and every fixed degree $d\ge3$. In particular, the uniform simple regular graph would have a perfect one-factorization with probability tending to one. Theorem A gives the sharp simultaneous probability for any fixed set of pairs among independent uniform matchings. Theorem C computes the correction when two decompositions share edges. It uses cyclic markings, projection onto short-cycle polynomials, and exposure of paths common to several Hamilton conditions.
 
-The graph argument uses [Vine, Lemma 4.4](https://doi.org/10.5281/zenodo.25650699) for ordinary one-factorizations and [Wormald, Theorem 4.1](https://doi.org/10.1017/CBO9780511721335.010) for small subgraph conditioning. It concerns fixed degree and leaves the sharp extension probability for arbitrary prescribed whole matchings open. Expert review of the draft remains open.
+The graph argument uses [Vine, Lemma 4.4](https://doi.org/10.5281/zenodo.25650699) for ordinary one-factorizations and [Wormald, Theorem 4.1](https://doi.org/10.1017/CBO9780511721335.010) for small subgraph conditioning. [Zixuan He's preprint](https://worldresearchstate.com/research/papers/WRS-P009447/v/1/) states the same contiguity and existence conclusions in Theorem 3. Its Theorem 1 gives a sharp extension estimate for arbitrary fixed families of prescribed disjoint perfect matchings, and its Corollary 2 treats independent matchings. The proof in this draft is independent and treats a fixed graph of constraints on random matchings with bounded edge prescriptions. Expert review of the draft remains open.
 
 ## Reproduction
 
