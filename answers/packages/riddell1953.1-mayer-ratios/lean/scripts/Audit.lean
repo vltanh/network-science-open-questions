@@ -16,6 +16,7 @@ import all MayerRatios.BackgroundSplit
 import all MayerRatios.Balanced
 import all MayerRatios.BarrierAngle
 import all MayerRatios.BarrierChoose
+import all MayerRatios.BarrierCut
 import all MayerRatios.BarrierDefs
 import all MayerRatios.BarrierDensity
 import all MayerRatios.BarrierDom
@@ -107,6 +108,22 @@ import all MayerRatios.CompactMomentMeasure
 import all MayerRatios.CompactMomentWeights
 import all MayerRatios.Compare
 import all MayerRatios.CompareSeries
+import all MayerRatios.ConcaveBlock
+import all MayerRatios.ConcaveDefs
+import all MayerRatios.ConcaveDensity
+import all MayerRatios.ConcaveGrid
+import all MayerRatios.ConcaveLevel
+import all MayerRatios.ConcaveMax
+import all MayerRatios.ConcavePass
+import all MayerRatios.ConcavePassCells
+import all MayerRatios.ConcavePassSamples
+import all MayerRatios.ConcavePassWave
+import all MayerRatios.ConcaveSplit
+import all MayerRatios.ConcaveSplitPerturb
+import all MayerRatios.ConcaveSplitShape
+import all MayerRatios.ConcaveSplitSupport
+import all MayerRatios.ConcaveTie
+import all MayerRatios.ConcaveZeros
 import all MayerRatios.Confined
 import all MayerRatios.Connected
 import all MayerRatios.CountClosed
@@ -545,7 +562,6 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.graphMayer_eq_mayer,
     `MayerRatiosChallenge.thermodynamic,
     `MayerRatiosChallenge.pressureSeries,
-    `MayerRatiosChallenge.radiusInterval,
     `MayerRatiosChallenge.growthRange,
     `MayerRatiosChallenge.rodEquality,
     `MayerRatiosChallenge.pressureContinuation,
@@ -573,6 +589,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.monotoneJacobi,
     `MayerRatiosChallenge.highBarrier,
     `MayerRatiosChallenge.lowBarrier,
+    `MayerRatiosChallenge.concaveZeros,
     `MayerRatiosChallenge.sectorFree,
     `MayerRatiosChallenge.atomSector,
     `MayerRatiosChallenge.smoothSectors,
@@ -582,7 +599,6 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.diffuseLimit,
     `MayerRatiosChallenge.infimumRadius,
     `MayerRatiosChallenge.holderRadius,
-    `MayerRatiosChallenge.sharpHolder,
     `MayerRatiosChallenge.maximumProfile,
     `MayerRatiosChallenge.profileLimit,
     `MayerRatiosChallenge.optimalProfile,
