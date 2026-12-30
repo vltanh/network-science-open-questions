@@ -15,20 +15,20 @@ noncomputable section
 
 abbrev ShellRange := Set.Icc (4:ℝ) 6
 
-def jet (b : ShellRange) (n : ℕ) := (n.factorial : ℝ) * moment (shell b) n
+def jet {S : Set ℝ} (b : S) (n : ℕ) := (n.factorial : ℝ) * moment (shell b) n
 
-lemma continuous_shell
-    (hp : ∀ b : ShellRange, ∀ t : ℝ, let P := physicalPressure (shell b) t
+lemma continuous_shell {S : Set ℝ}
+    (hp : ∀ b : S, ∀ t : ℝ, let P := physicalPressure (shell b) t
       P = Real.exp t * (Real.exp (-3*P) + Real.exp (-6*P) - Real.exp (-b.val*P)))
-    (n : ℕ) : Continuous (fun b : ShellRange => moment (shell b) n) := by
-  have h (b : ShellRange) := gap_derivatives b (gas_shell _) (hp b)
+    (n : ℕ) : Continuous (fun b : S => moment (shell b) n) := by
+  have h (b : S) := gap_derivatives b (gas_shell _) (hp b)
   dsimp only at h
   choose D h₀ hd hu using h
-  have hall (i : ℕ) : Continuous (fun b => jet b i) ∧
-      ∀ r : ShellRange → ℝ, Continuous r → Continuous (fun b => D b (r b) i) := by
+  have hall (i : ℕ) : Continuous (fun b : S => jet b i) ∧
+      ∀ r : S → ℝ, Continuous r → Continuous (fun b => D b (r b) i) := by
     induction i using Nat.strong_induction_on with
     | ind i ih =>
-      suffices hg : ∀ r : ShellRange → ℝ, Continuous r → Continuous (fun b => D b (r b) i) by
+      suffices hg : ∀ r : S → ℝ, Continuous r → Continuous (fun b => D b (r b) i) by
         refine ⟨?_,hg⟩
         unfold jet
         simp_rw [hu]
@@ -42,8 +42,8 @@ lemma continuous_shell
         refine hr.mul (continuous_finsetSum _ fun j hj => ?_)
         have hj' := mem_range.mp hj
         exact (continuous_const.mul (ih j hj').1).mul ((ih (i-j) (by omega)).2 r hr)
-  have he : (fun b : ShellRange => moment (shell b) n) =
-      fun b : ShellRange => jet b n / n.factorial := by
+  have he : (fun b : S => moment (shell b) n) =
+      fun b : S => jet b n / n.factorial := by
     funext b
     unfold jet
     field_simp

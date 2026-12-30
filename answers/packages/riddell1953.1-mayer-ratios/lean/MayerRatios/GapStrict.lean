@@ -200,13 +200,13 @@ end MayerRatios.Jacobi
 
 namespace MayerRatios
 
-open Finset Jacobi
+open Filter Topology Finset Jacobi
 
-/-- A positive Hankel functional from a repulsive gas is strictly positive on nonzero squares. -/
-theorem strictHankel {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    (hs : ∀ k (c : Fin k → ℝ), 0 ≤ hankel (moment f) k c)
+/-- A positive shifted Hankel functional from a repulsive gas is strictly positive on nonzero squares. -/
+theorem strictShift {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) (j : ℕ)
+    (hs : ∀ k (c : Fin k → ℝ), 0 ≤ hankel (fun n => moment f (n+j)) k c)
     (m : ℕ) (a : Fin m → ℝ) (ha : a ≠ 0) :
-    0 < hankel (moment f) m a := by
+    0 < hankel (fun n => moment f (n+j)) m a := by
   refine (hs m a).lt_of_ne ?_
   intro he
   let v := fun n => rooted f n / growth f^n
@@ -214,19 +214,30 @@ theorem strictHankel {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsiv
     (zero_lt_one.trans_le ((growthBounds hd hf).2.2.1 n).1) (pow_pos (Real.exp_pos _) n)
   have hr := (activityLaw hd hf).1
   let c := fun i => pad a i / radius f^i
-  have hc (n : ℕ) : ∑ i ∈ range m, c i * v (n+i) = 0 := by
+  have hc (n : ℕ) : ∑ i ∈ range m, c i * v (n+i+j) = 0 := by
     calc
-      _ = radius f^n * ∑ i ∈ range m, pad a i * moment f (n+i) := by
+      _ = radius f^(n+j) * ∑ i ∈ range m, pad a i * moment f (n+i+j) := by
         rw [mul_sum]
         refine sum_congr rfl fun i _ => ?_
         unfold c v
-        rw [radius_moment hf,pow_add]
+        rw [radius_moment hf,show n+i+j = (n+j)+i by omega,pow_add _ (n+j)]
         field_simp
       _ = 0 := by rw [orthogonal hs he.symm n,mul_zero]
-  have hz := independent hp (ratio hd hf) (vanishing hd hf) m c hc
+  have ht : Tendsto (fun n => v (n+1+j) / v (n+j)) atTop (𝓝 1) := by
+    refine ((ratio hd hf).comp (tendsto_add_atTop_nat j)).congr fun n => ?_
+    simp only [Function.comp_apply,show n+1+j = n+j+1 by omega,v]
+  have hz := independent (v := fun n => v (n+j)) (fun n => hp _) ht
+    ((vanishing hd hf).comp (tendsto_add_atTop_nat j)) m c hc
   apply ha
   funext i
   have h := hz i.val i.isLt
   simpa [c,pad,div_eq_zero_iff,pow_ne_zero _ hr.ne'] using h
+
+/-- A positive Hankel functional from a repulsive gas is strictly positive on nonzero squares. -/
+theorem strictHankel {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (hs : ∀ k (c : Fin k → ℝ), 0 ≤ hankel (moment f) k c)
+    (m : ℕ) (a : Fin m → ℝ) (ha : a ≠ 0) :
+    0 < hankel (moment f) m a := by
+  exact strictShift hd hf 0 hs m a ha
 
 end MayerRatios

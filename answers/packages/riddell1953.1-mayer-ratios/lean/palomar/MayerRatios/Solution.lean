@@ -5,6 +5,7 @@ public import MayerRatios.Circle
 public import MayerRatios.CircleSingular
 public import MayerRatios.Differences
 public import MayerRatios.Dimension
+public import MayerRatios.EveryShift
 public import MayerRatios.HardEqual
 public import MayerRatios.HighBarrier
 public import MayerRatios.HotEntropy
@@ -12,7 +13,6 @@ public import MayerRatios.HotLimit
 public import MayerRatios.HotSlope
 public import MayerRatios.LowBarrier
 public import MayerRatios.MonotonePressure
-public import MayerRatios.Nonreal
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
 public import MayerRatios.TreeEndpoint
@@ -31,6 +31,20 @@ open scoped BigOperators Classical
 open Finset MeasureTheory
 
 variable {d : ℕ} {ι : Type}
+
+
+/-- Deleting any finite prefix still leaves a negative square for narrow gaps. -/
+theorem everyShiftFails :
+    ∀ᶠ b : ℝ in 𝓝[>] 3, Repulsive (shell b) ∧
+      ∀ j : ℕ, ∃ k : ℕ, ∃ c : Fin k → ℝ, hankel (fun n => moment (shell b) (n+j)) k c < 0 := by
+  exact MayerRatios.everyShiftFails
+
+/-- Every fixed test with a fixed shift passes in a sufficiently small right neighbourhood. -/
+theorem fixedShiftPasses (j m : ℕ) :
+    ∀ᶠ b : ℝ in 𝓝[>] 3, ∀ c : Fin m → ℝ, c ≠ 0 →
+      0 < hankel (fun n => moment (shell b) (n+j)) m c := by
+  exact MayerRatios.fixedShiftPasses j m
+
 
 /-- Version of the uniform ratio theorem for the signed connected graph integral. -/
 theorem graphRatio :
@@ -154,16 +168,6 @@ theorem differenceBounds (l : ℕ) :
       |difference l v n| ≤ K * v n * (Real.log (n+1:ℝ) / Real.sqrt (n+1:ℝ))^l := by
   exact MayerRatios.differenceBounds l
 
-/-- Uniform control of the density series at the negative edge. -/
-theorem uniformEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    (x : ℝ) (hx : 0 ≤ x) (hr : x < (growth f)⁻¹) :
-    let r := (growth f)⁻¹
-    let U := stepSeries (rooted f)
-    Summable (fun n => rooted f n * x^n) ∧
-    (∃ a : ℝ, HasDerivAt U a x ∧ (U x)^2 + x*(U x)^3/4 ≤ a) ∧
-      (r-x)*(5*r-3*x)*(U x)^2 ≤ 4 := by
-  exact MayerRatios.uniformEdge hd hf x hx hr
-
 /-- Radial bound and critical tail at fixed dimension and interaction. -/
 theorem dimensionEdge {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     let r := (growth f)⁻¹
@@ -190,26 +194,11 @@ theorem radialProfile {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsi
     edgePressure (rooted f) x ≤ 2*w ∧ w * Real.exp (1-w) ≤ x * growth f := by
   exact MayerRatios.radialProfile hd hf x hx hr
 
-/-- Absolute mass in the tail at the radius of convergence. -/
-theorem pressureTail {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    (N : ℕ) (hN : 1 ≤ N) :
-    let r := (growth f)⁻¹
-    edgePressure (rooted f) r -
-      (∑ n ∈ Finset.range N, rooted f n * r^(n+1) / (n+1:ℝ)) ≤
-      6 / Real.sqrt N := by
-  exact MayerRatios.pressureTail hd hf N hN
-
 /-- Pointwise decay at the dimension-dependent exponent. -/
 theorem dimensionDecay {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ,
       (rooted f n / growth f ^ n)^(2*(d+1)) * (n+1:ℝ)^d ≤ B := by
   exact MayerRatios.dimensionDecay hd hf
-
-/-- Quantitative lower bound for the absolute pressure at the critical activity. -/
-theorem pressureFloor {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
-    let r := (growth f)⁻¹
-    1/2 + 2/3 * (r - (Real.exp 1)⁻¹) ≤ edgePressure (rooted f) r := by
-  exact MayerRatios.pressureFloor hd hf
 
 /-- Comparison with the unrooted Cayley series, followed by the radial tail. -/
 theorem pressureCeiling {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
@@ -452,14 +441,6 @@ theorem profileLimit :
     Tendsto (fun q : ℝ => (1-responseProfile (q^3/2))/q^2) (𝓝[>] 0) (𝓝 (3/2)) := by
   exact MayerRatios.profileLimit
 
-/-- Positive surplus beyond the third rod coefficient forces a strict radial inequality. -/
-theorem strictProfile {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    (hu : 9/8 < rooted f 2) (x : ℝ) (hx : 0 < x) (hr : x < (growth f)⁻¹) :
-    let z := x * stepSeries (rooted f) x
-    let w := z / (2+z)
-    w * Real.exp (1-w) < x * growth f := by
-  exact MayerRatios.strictProfile hd hf hu x hx hr
-
 /-- Rods are exactly the interactions for which the uniform comparison is optimal. -/
 theorem optimalProfile {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
     {H : ℝ} (hH : 0 < H) :
@@ -595,13 +576,6 @@ theorem sphereDeviations {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
     Counts.largeDeviations (fun j => gasCoeff hardCore (cube 3 (L j)))
       (fun j => Counts.speed (L j)) t := by
   exact MayerRatios.sphereDeviations hp hL ht hs
-
-/-- The even or odd sublattice in a free cube provides an explicit trial volume. -/
-theorem freeTrial {L j : ℕ} (hL : 0 < L) {u : ℝ} (hu : 0 < u) (hu' : u ≤ 1)
-    (hroom : (j:ℝ) + u ≤ Real.sqrt 2 * L) :
-    let N := ((j+1)^3+1)/2
-    (u / (100 * L))^(3*N) ≤ gasCoeff hardCore (cube 3 L) N := by
-  exact MayerRatios.freeTrial hL hu hu' hroom
 
 /-- In free cubes the pressure asymptotic in the bulk implies an exact criterion
 for the deficit large deviation principle. -/

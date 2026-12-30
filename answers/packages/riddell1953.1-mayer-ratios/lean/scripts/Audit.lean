@@ -98,6 +98,11 @@ import all MayerRatios.CircleIntegral
 import all MayerRatios.CircleRadial
 import all MayerRatios.CircleSingular
 import all MayerRatios.CircleSingularScale
+import all MayerRatios.CompactMoment
+import all MayerRatios.CompactMomentGrowth
+import all MayerRatios.CompactMomentLimit
+import all MayerRatios.CompactMomentMeasure
+import all MayerRatios.CompactMomentWeights
 import all MayerRatios.Compare
 import all MayerRatios.CompareSeries
 import all MayerRatios.Confined
@@ -139,6 +144,7 @@ import all MayerRatios.EnergyStep
 import all MayerRatios.Equal
 import all MayerRatios.EqualKernel
 import all MayerRatios.EqualityTriangle
+import all MayerRatios.EveryShift
 import all MayerRatios.Finite
 import all MayerRatios.FiniteBulk
 import all MayerRatios.FiniteRates
@@ -181,6 +187,7 @@ import all MayerRatios.GhostSector
 import all MayerRatios.GhostSparse
 import all MayerRatios.GhostSum
 import all MayerRatios.GhostTranspose
+import all MayerRatios.GlueRay
 import all MayerRatios.Graft
 import all MayerRatios.GraftBalanced
 import all MayerRatios.GraftCut
@@ -279,6 +286,7 @@ import all MayerRatios.Shifted
 import all MayerRatios.ShiftedFailure
 import all MayerRatios.SiteVolume
 import all MayerRatios.SlitArc
+import all MayerRatios.SlitAxis
 import all MayerRatios.SlitDefs
 import all MayerRatios.SlitExpansion
 import all MayerRatios.SlitIdentify
@@ -303,6 +311,7 @@ import all MayerRatios.Surface
 import all MayerRatios.SurfacePair
 import all MayerRatios.SurfaceTiling
 import all MayerRatios.Suscept
+import all MayerRatios.TailTests
 import all MayerRatios.TestBlock
 import all MayerRatios.TestIdentity
 import all MayerRatios.TestKernel
@@ -350,6 +359,10 @@ import all MayerRatios.TridiagonalBand
 import all MayerRatios.TridiagonalMoments
 import all MayerRatios.TridiagonalOrtho
 import all MayerRatios.TridiagonalProjection
+import all MayerRatios.UpperPressure
+import all MayerRatios.UpperPressureIntegral
+import all MayerRatios.UpperPressureRay
+import all MayerRatios.UpperPressureTransform
 import all MayerRatios.Upward
 import all MayerRatios.Value
 import all MayerRatios.ValueCeiling
@@ -380,6 +393,8 @@ open Lean Elab Command
 elab "#audit_package" : command => do
   let env ← getEnv
   let targets : List Name := [
+    `MayerRatiosChallenge.everyShiftFails,
+    `MayerRatiosChallenge.fixedShiftPasses,
     `MayerRatiosChallenge.graphRatio,
     `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.graphMayer_eq_mayer,
@@ -397,13 +412,10 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.pressureContinuation,
     `MayerRatiosChallenge.pressureSingularity,
     `MayerRatiosChallenge.differenceBounds,
-    `MayerRatiosChallenge.uniformEdge,
     `MayerRatiosChallenge.dimensionEdge,
     `MayerRatiosChallenge.edgeSum,
     `MayerRatiosChallenge.radialProfile,
-    `MayerRatiosChallenge.pressureTail,
     `MayerRatiosChallenge.dimensionDecay,
-    `MayerRatiosChallenge.pressureFloor,
     `MayerRatiosChallenge.pressureCeiling,
     `MayerRatiosChallenge.edgeRange,
     `MayerRatiosChallenge.volumeExp,
@@ -436,7 +448,6 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.sharpHolder,
     `MayerRatiosChallenge.maximumProfile,
     `MayerRatiosChallenge.profileLimit,
-    `MayerRatiosChallenge.strictProfile,
     `MayerRatiosChallenge.optimalProfile,
     `MayerRatiosChallenge.strictChange,
     `MayerRatiosChallenge.energyGap,
@@ -453,7 +464,6 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.cubeExcess,
     `MayerRatiosChallenge.countDeviations,
     `MayerRatiosChallenge.sphereDeviations,
-    `MayerRatiosChallenge.freeTrial,
     `MayerRatiosChallenge.sphereThreshold]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
