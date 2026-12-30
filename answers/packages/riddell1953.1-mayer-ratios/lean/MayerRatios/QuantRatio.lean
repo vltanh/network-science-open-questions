@@ -125,7 +125,7 @@ theorem universalRatio
   refine ⟨M, ?_⟩
   intro d hd f hf n hn
   obtain ⟨⟨⟨hnN, hL⟩, hsmall⟩, htiny⟩ := hM n hn
-  obtain ⟨_, _, hbound, _, hdef⟩ := growthBounds hInitial hTrees ⟨A,hA,N,hc⟩ hCap hd hf
+  obtain ⟨_, _, hbound, _, hdef⟩ := growthBounds hInitial hTrees hCap hd hf
   have pos (j : ℕ) : 0 < rooted f j := zero_lt_one.trans_le (hbound j).1
   let v := fun j : ℕ => j * Real.log (growth f) - Real.log (rooted f j)
   have hv (j : ℕ) : 0 ≤ v j := by

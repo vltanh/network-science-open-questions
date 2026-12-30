@@ -89,7 +89,7 @@ theorem activityLaw
       simp [zero_pow hn]
     refine summable_of_ratio_test_tendsto_lt_one ((div_lt_one hR).mpr hz) ?_
       (seriesRatio hR ht hz₀)
-    have hr := (growthBounds hInitial hTrees hCurvature hCap hd hf).2.2.1
+    have hr := (growthBounds hInitial hTrees hCap hd hf).2.2.1
     filter_upwards [eventually_ge_atTop 1] with n hn
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show n ≠ 0 by omega)
     have hp := zero_lt_one.trans_le (hr k).1

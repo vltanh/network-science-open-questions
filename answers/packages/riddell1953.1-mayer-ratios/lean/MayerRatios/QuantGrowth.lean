@@ -56,9 +56,6 @@ theorem growthBounds
       (∀ i j, rooted f i * rooted f j ≤ rooted f (i+j)) ∧
       (∀ n : ℕ, 2 ≤ n →
         rooted f n ≤ ∑ i ∈ splitSizes n, ((n:ℝ)-i+1) * rooted f i * rooted f (n-i)))
-    (_hCurvature : ∃ A : ℝ, 0 < A ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
-      Repulsive f → ∀ n : ℕ, N ≤ n →
-      (rooted f (n+1))^2 ≤ Real.exp (A / (n+1:ℝ)) * rooted f n * rooted f (n+2))
     (hCap : ∀ {d : ℕ} {f : Space d → ℝ}, Repulsive f → ∀ n : ℕ,
       rooted f n ≤ Real.exp (n+1:ℝ))
     {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
