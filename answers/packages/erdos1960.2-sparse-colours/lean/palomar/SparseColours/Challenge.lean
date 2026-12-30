@@ -2,7 +2,7 @@ module
 
 public import SparseColours.Paths
 public import SparseColours.DifferenceDefs
-public import SparseColours.SlopeDefs
+public import SparseColours.SlopeChordDefs
 public import SparseColours.VectorSharpDefs
 public import SparseColours.EarlyDefs
 public import SparseColours.ProfileDefs
@@ -480,6 +480,8 @@ theorem binomial_shift : BinomialShift := by sorry
 theorem sharp_differences : SharpDifferences := by sorry
 
 theorem budget_slope : BudgetSlope := by sorry
+
+theorem chord_limit : ChordLimit := by sorry
 
 theorem joint_shift : SharpJointShift := by sorry
 
