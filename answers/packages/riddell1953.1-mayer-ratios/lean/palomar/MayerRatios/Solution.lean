@@ -1,13 +1,12 @@
 module
 
 public import MayerRatios.Averages
-public import MayerRatios.BranchLaw
 public import MayerRatios.Dimension
+public import MayerRatios.FlowExtreme
 public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
 public import MayerRatios.HotSlope
-public import MayerRatios.Range
-public import MayerRatios.RodEquality
+public import MayerRatios.Value
 
 public section
 
@@ -335,6 +334,59 @@ theorem pressureSeries {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repuls
 theorem sphereRepulsive : Repulsive hardCore := by
   exact MayerRatios.sphereRepulsive
 
+/-- Bond differentiation with a uniform bound for the error in the convolution. -/
+theorem bondVariation {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hfg : f ≤ g)
+    {ε : ℝ} (hε : ∀ x, g x - f x ≤ ε) (n : ℕ) :
+    ContinuousOn (fun t => raw (blend f g t) (n+1)) (Set.Icc 0 1) ∧
+    ∀ t ∈ Set.Ioo (0:ℝ) 1, ∃ a : ℝ,
+      HasDerivAt (fun s => raw (blend f g s) (n+1)) a t ∧ 0 ≤ a ∧
+      let u := raw (blend f g t)
+      let B := (mass g - mass f) * (n+2:ℝ) / 2 * convolution u u n
+      a ≤ B ∧ B - a ≤ ε * (n+1:ℝ)*(n+2:ℝ)/2 * u (n+1) := by
+  exact MayerRatios.bondVariation hd hf hg hfg hε n
+
+/-- Adding repulsion increases the absolute coefficients and decreases the radius. -/
+theorem orderedBonds {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hfg : f ≤ g) :
+    raw f ≤ raw g ∧ radius g ≤ radius f := by
+  exact MayerRatios.orderedBonds hd hf hg hfg
+
+/-- Radius comparison for extra interaction of prescribed total mass. -/
+theorem addedMass {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (hfg : f ≤ g) :
+    limitingRadius f (mass g - mass f) ≤ radius g := by
+  exact MayerRatios.addedMass hd hf hg hfg
+
+/-- The characteristic map has an interior maximum at positive added mass. -/
+theorem criticalPoint {d : ℕ} (hd : 0 < d) {f : Space d → ℝ}
+    (hf : Repulsive f) {H : ℝ} (hH : 0 < H) :
+    ∃ y ∈ Set.Ioo 0 (radius f), shiftedPoint f H y = limitingRadius f H ∧
+      HasDerivAt (shiftedPoint f H) 0 y ∧ StrictMonoOn (shiftedPoint f H) (Set.Icc 0 y) := by
+  exact MayerRatios.criticalPoint hd hf hH
+
+/-- Diffuse additions attain the lower bound in the limit. -/
+theorem diffuseLimit {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {H : ℝ} (hH : 0 < H) (g : ℕ → Space d → ℝ) (hg : ∀ j, Repulsive (g j))
+    (hle : ∀ j, f ≤ g j) (hm : ∀ j, mass (g j) - mass f = H)
+    (he : ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop, ∀ x, g j x - f x ≤ ε) :
+    Tendsto (fun j => radius (g j)) atTop (𝓝 (limitingRadius f H)) := by
+  exact MayerRatios.diffuseLimit hd hf hH g hg hle hm he
+
+/-- The infimum ranges over all repulsions above f with fixed extra mass. -/
+theorem infimumRadius {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {H : ℝ} (hH : 0 < H) :
+    IsGLB {R | ∃ g, Repulsive g ∧ f ≤ g ∧ mass g - mass f = H ∧ R = radius g}
+      (limitingRadius f H) := by
+  exact MayerRatios.infimumRadius hd hf hH
+
+/-- Universal comparison with hard rods, including changes in both directions. -/
+theorem radiusChange {d : ℕ} (hd : 0 < d) {f g : Space d → ℝ}
+    (hf : Repulsive f) (hg : Repulsive g) (w : ℝ) (hw : w ∈ Set.Ioo (0:ℝ) 1) :
+    let H := ∫ x, max (g x - f x) 0
+    radius f * w * Real.exp (1-w-2*(H/mass f)*w/(1-w)) ≤ radius g := by
+  exact MayerRatios.radiusChange hd hf hg w hw
+
 open Packing
 
 /-- The thermodynamic conclusion from the packing and contact volume inequalities. -/
@@ -415,6 +467,25 @@ theorem dimensionDecay {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repuls
     ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ,
       (rooted f n / growth f ^ n)^(2*(d+1)) * (n+1:ℝ)^d ≤ B := by
   exact MayerRatios.dimensionDecay hd hf
+
+/-- Quantitative lower bound for the absolute pressure at the critical activity. -/
+theorem pressureFloor {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let r := (growth f)⁻¹
+    1/2 + 2/3 * (r - (Real.exp 1)⁻¹) ≤ edgePressure (rooted f) r := by
+  exact MayerRatios.pressureFloor hd hf
+
+/-- Comparison with the unrooted Cayley series, followed by the radial tail. -/
+theorem pressureCeiling {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let u := rooted f
+    edgePressure u (Real.exp 1)⁻¹ ≤ 1/2 ∧
+      edgePressure u (growth f)⁻¹ ≤ 1/2 + 2 * Real.sqrt (2 * (1 - growth f / Real.exp 1)) := by
+  exact MayerRatios.pressureCeiling hd hf
+
+/-- The full interval of limiting absolute pressures occurs already on the line. -/
+theorem edgeRange :
+    {p : ℝ | ∃ f : Space 1 → ℝ, Repulsive f ∧ p = edgePressure (rooted f) (growth f)⁻¹} =
+      Set.Ioc (1/2) 2 := by
+  exact MayerRatios.edgeRange
 
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :

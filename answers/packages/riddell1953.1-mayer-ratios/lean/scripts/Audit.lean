@@ -66,6 +66,15 @@ import all MayerRatios.Finite
 import all MayerRatios.FiniteBulk
 import all MayerRatios.FiniteRates
 import all MayerRatios.FiniteRay
+import all MayerRatios.FlowBond
+import all MayerRatios.FlowBound
+import all MayerRatios.FlowExtreme
+import all MayerRatios.FlowExtremeDiffuse
+import all MayerRatios.FlowFinite
+import all MayerRatios.FlowLimit
+import all MayerRatios.FlowPath
+import all MayerRatios.FlowPoint
+import all MayerRatios.FlowSum
 import all MayerRatios.Graft
 import all MayerRatios.GraftBalanced
 import all MayerRatios.GraftCut
@@ -104,6 +113,11 @@ import all MayerRatios.NbcWeights
 import all MayerRatios.Neighborhood
 import all MayerRatios.Overlap
 import all MayerRatios.Physical
+import all MayerRatios.Pivot
+import all MayerRatios.PivotBlock
+import all MayerRatios.PivotDeriv
+import all MayerRatios.PivotDerivSymmetry
+import all MayerRatios.PivotDerivTerms
 import all MayerRatios.Positive
 import all MayerRatios.Profile
 import all MayerRatios.Quant
@@ -160,6 +174,14 @@ import all MayerRatios.Transport
 import all MayerRatios.TransportBase
 import all MayerRatios.TreeBase
 import all MayerRatios.Upward
+import all MayerRatios.Value
+import all MayerRatios.ValueCeiling
+import all MayerRatios.ValueFloor
+import all MayerRatios.ValueSeries
+import all MayerRatios.Vary
+import all MayerRatios.VaryBounds
+import all MayerRatios.VaryPeak
+import all MayerRatios.VarySlope
 import all MayerRatios.Virial
 import all MayerRatios.Solution
 
@@ -214,6 +236,13 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.thermodynamic,
     `MayerRatiosChallenge.pressureSeries,
     `MayerRatiosChallenge.sphereRepulsive,
+    `MayerRatiosChallenge.bondVariation,
+    `MayerRatiosChallenge.orderedBonds,
+    `MayerRatiosChallenge.addedMass,
+    `MayerRatiosChallenge.criticalPoint,
+    `MayerRatiosChallenge.diffuseLimit,
+    `MayerRatiosChallenge.infimumRadius,
+    `MayerRatiosChallenge.radiusChange,
     `MayerRatiosChallenge.highPressure,
     `MayerRatiosChallenge.densityRate,
     `MayerRatiosChallenge.entropyRate,
@@ -223,6 +252,9 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.dimensionODE,
     `MayerRatiosChallenge.dimensionEdge,
     `MayerRatiosChallenge.dimensionDecay,
+    `MayerRatiosChallenge.pressureFloor,
+    `MayerRatiosChallenge.pressureCeiling,
+    `MayerRatiosChallenge.edgeRange,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
     `MayerRatiosChallenge.curvature,
