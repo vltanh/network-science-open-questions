@@ -288,6 +288,33 @@ def cube (d N : ℕ) : Set (Space d) := Set.Icc 0 (fun _ => (N:ℝ))
 
 -- END SHARED VOLUME DEFINITIONS
 
+-- BEGIN SHARED PHYSICAL DEFINITIONS
+/-- The real grand partition function at activity exp(t). -/
+def realPartition (f : Space d → ℝ) (D : Set (Space d)) (t : ℝ) :=
+  ∑' n, gasCoeff f D n * Real.exp t ^ n
+
+def logPartition (f : Space d → ℝ) (D : Set (Space d)) (t : ℝ) :=
+  Real.log (realPartition f D t)
+
+def boxPressure (f : Space d → ℝ) (N : ℕ) (t : ℝ) :=
+  logPartition f (cube d N) t / (N:ℝ)^d
+
+/-- Pressure as the infimum over cubes of positive integer side length. -/
+def physicalPressure (f : Space d → ℝ) (t : ℝ) :=
+  sInf {v | ∃ N : ℕ, 0 < N ∧ v = boxPressure f N t}
+
+/-- Exclusion of pairs at Euclidean distance less than one. -/
+def hardCore (x : Space 3) : ℝ := if (∑ j, (x j)^2) < 1 then 1 else 0
+
+/-- Number density at close packing of spheres of unit diameter. -/
+def closeDensity := Real.sqrt 2
+
+def supportsLine (p : ℝ → ℝ) (t ρ : ℝ) := ∀ s : ℝ, p t + (s-t)*ρ ≤ p s
+
+def entropyDual (p : ℝ → ℝ) (ρ : ℝ) := sInf {y | ∃ t : ℝ, y = p t - ρ*t}
+
+-- END SHARED PHYSICAL DEFINITIONS
+
 end
 end MayerRatios
 
@@ -549,6 +576,26 @@ theorem rodEquality {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive
     (rooted f 2 = 9/8 ↔ eq) ∧
     (growth f = Real.exp 1 / 2 ↔ eq) ∧
     (edgePressure (rooted f) (growth f)⁻¹ = 2 ↔ eq) := by sorry
+
+/-- The grand partition function on a union is at most the product. -/
+theorem domainUnion {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    {D E : Set (Space d)} (hD : MeasurableSet D) (hE : MeasurableSet E)
+    (hV : volume D ≠ ⊤) (hW : volume E ≠ ⊤) (t : ℝ) :
+    realPartition f (D ∪ E) t ≤ realPartition f D t * realPartition f E t := by sorry
+
+/-- Positive activity, with no assumption of analyticity at high activity. -/
+theorem thermodynamic {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    (∀ t, Tendsto (fun N => boxPressure f N t) atTop (𝓝 (physicalPressure f t))) ∧
+    (∀ t, 0 ≤ physicalPressure f t ∧ physicalPressure f t ≤ Real.exp t) ∧
+    ConvexOn ℝ Set.univ (physicalPressure f) := by sorry
+
+/-- The positive-activity pressure coincides with the signed Mayer series through its radius. -/
+theorem pressureSeries {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (t : ℝ) (ht : Real.exp t ≤ radius f) :
+    HasSum (fun n => graphMayer f n * Real.exp t ^ n) (physicalPressure f t) := by sorry
+
+/-- The hard-sphere interaction satisfies the assumptions. -/
+theorem sphereRepulsive : Repulsive hardCore := by sorry
 
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
