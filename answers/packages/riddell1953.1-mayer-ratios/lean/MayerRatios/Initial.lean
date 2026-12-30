@@ -47,7 +47,7 @@ lemma rooted_base (hf : Repulsive f) (n : ℕ) [Subsingleton (Fin n)] :
   rw [rooted,tsum_fintype,base_tree,sum_singleton,integralWeight,hw]
   simp
 
-private def twoPath (i : Fin 2) : Tree (Fin 2) where
+def twoPath (i : Fin 2) : Tree (Fin 2) where
   parent j := if j = i then none else some i
   depth j := if j = i then 1 else 2
   step j := by by_cases h : j = i <;> simp [h]
