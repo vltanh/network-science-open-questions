@@ -16,16 +16,15 @@ open scoped NNReal
 
 variable {m d N : ℕ} {f : Space d → ℝ} {D : Set (Space d)}
 
-lemma entire_gas (hf : Repulsive f) (N : ℕ) :
-    Differentiable ℂ (gasSum f (cube d N)) ∧ gasSum f (cube d N) 0 = 1 ∧
-      ∀ z, ‖gasSum f (cube d N) z‖ ≤ Real.exp ((N:ℝ)^d * ‖z‖) := by
-  obtain ⟨h₀,hg,_⟩ := volumeRecursion (D := cube d N) hf measurableSet_Icc (Box.cubeFinite d N)
-  rw [Box.cubeVolume] at hg
+lemma entire_region (hf : Repulsive f) (hD : MeasurableSet D) (hV : volume D ≠ ⊤) :
+    Differentiable ℂ (gasSum f D) ∧ gasSum f D 0 = 1 ∧
+      ∀ z, ‖gasSum f D z‖ ≤ Real.exp (volume.real D * ‖z‖) := by
+  obtain ⟨h₀,hg,_⟩ := volumeRecursion hf hD hV
   have hs := Finite.gas_summable _ _ hg
   refine ⟨?_,?_,?_⟩
-  · let a := fun n => (gasCoeff f (cube d N) n : ℂ)
+  · let a := fun n => (gasCoeff f D n : ℂ)
     let p := FormalMultilinearSeries.ofScalars ℂ a
-    have he : gasSum f (cube d N) = p.sum :=
+    have he : gasSum f D = p.sum :=
       funext fun x => (FormalMultilinearSeries.ofScalars_sum_eq a x).symm
     rw [he]
     intro z
@@ -50,6 +49,12 @@ lemma entire_gas (hf : Repulsive f) (N : ℕ) :
     rw [norm_mul,Complex.norm_real,Real.norm_of_nonneg (hg n).1,norm_pow,mul_pow,
       ← div_mul_eq_mul_div]
     exact mul_le_mul_of_nonneg_right (hg n).2 (by positivity)
+
+lemma entire_gas (hf : Repulsive f) (N : ℕ) :
+    Differentiable ℂ (gasSum f (cube d N)) ∧ gasSum f (cube d N) 0 = 1 ∧
+      ∀ z, ‖gasSum f (cube d N) z‖ ≤ Real.exp ((N:ℝ)^d * ‖z‖) := by
+  simpa only [Box.cubeVolume] using
+    entire_region (D := cube d N) hf measurableSet_Icc (Box.cubeFinite d N)
 
 def finiteShift (f : Space d → ℝ) (N n : ℕ) :=
   (-1:ℝ)^(n+1) * (n+2:ℝ) * clusterCoeff f (cube d N) (n+2)

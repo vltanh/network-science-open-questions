@@ -13,7 +13,7 @@ namespace MayerRatios.Zeros
 open Filter Topology Metric
 
 /-- Normalize a primitive of the logarithmic derivative at the centre. -/
-private lemma log_ball {G : ℂ → ℂ} (hG : Differentiable ℂ G) (h₀ : G 0 = 1)
+lemma log_ball {G : ℂ → ℂ} (hG : Differentiable ℂ G) (h₀ : G 0 = 1)
     {R : ℝ} (hR : 0 < R) (hne : ∀ z ∈ ball (0:ℂ) R, G z ≠ 0) :
     ∃ g : ℂ → ℂ, DifferentiableOn ℂ g (ball 0 R) ∧ g 0 = 0 ∧
       ∀ z ∈ ball (0:ℂ) R, G z = Complex.exp (g z) := by
