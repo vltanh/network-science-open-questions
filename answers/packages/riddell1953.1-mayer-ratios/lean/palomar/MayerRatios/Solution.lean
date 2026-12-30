@@ -18,6 +18,8 @@ public import MayerRatios.MonotonePressure
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
 public import MayerRatios.ProfileHolomorphic
+public import MayerRatios.RodsWall
+public import MayerRatios.RodsZeros
 public import MayerRatios.Sector
 public import MayerRatios.SmoothSectors
 public import MayerRatios.TreeEndpoint
@@ -413,15 +415,16 @@ theorem lowBarrier {h : ℝ} (hh : 0 < h) (hw : h ≤ 1) :
         ∀ᶠ L : ℝ in atTop, ∀ z ∈ K, gasSum (barrier h p) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by
   exact MayerRatios.lowBarrier hh hw
 
-/-- Log concavity of the threshold law excludes limiting zeros off the negative cut. -/
-theorem concaveZeros {τ : Measure ℝ} (ht : Thresholds 1 τ)
+/-- All partition zeros are real and strictly negative for any finite activity measure. -/
+theorem realZeros {τ : Measure ℝ} (ht : Thresholds 1 τ)
     (hl : ∀ u v h : ℝ, u+h ≤ v → 0 < h →
       τ.real (Set.Ico u (u+h)) * τ.real (Set.Ico (v+h) (v+2*h)) ≤
-      τ.real (Set.Ico (u+h) (u+2*h)) * τ.real (Set.Ico v (v+h))) :
-    ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, z.im ≠ 0 ∨ -radius (thresholdGas τ) < z.re) →
-      ∀ᶠ L : ℝ in atTop, ∀ z ∈ K,
-        gasSum (thresholdGas τ) (Set.Icc 0 (fun _ => L)) z ≠ 0 := by
-  exact MayerRatios.concaveZeros ht hl
+      τ.real (Set.Ico (u+h) (u+2*h)) * τ.real (Set.Ico v (v+h)))
+    (μ : Measure (Space 1)) [IsFiniteMeasure μ] (z : ℂ)
+    (hz : (∑' n, (((∫ X : Fin n → Space 1, boltzmann (thresholdGas τ) X
+      ∂Measure.pi (fun _ => μ)) / n.factorial : ℝ) : ℂ) * z^n) = 0) :
+    z.im = 0 ∧ z.re < 0 := by
+  exact MayerRatios.realZeros ht hl μ z hz
 
 /-- A uniformly bounded second moment about suitable centers under exponential tilts
 gives a sector without accumulation of partition zeros. -/

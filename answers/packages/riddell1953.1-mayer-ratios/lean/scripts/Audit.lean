@@ -354,6 +354,24 @@ import all MayerRatios.RodGramIntegral
 import all MayerRatios.RodGramKernel
 import all MayerRatios.RodRate
 import all MayerRatios.Rods
+import all MayerRatios.RodsDefs
+import all MayerRatios.RodsIsolate
+import all MayerRatios.RodsLimit
+import all MayerRatios.RodsLimitCells
+import all MayerRatios.RodsLimitGeometry
+import all MayerRatios.RodsLimitProducts
+import all MayerRatios.RodsOrientation
+import all MayerRatios.RodsPhase
+import all MayerRatios.RodsPhaseArea
+import all MayerRatios.RodsSeries
+import all MayerRatios.RodsStep
+import all MayerRatios.RodsStepBounds
+import all MayerRatios.RodsStepIntegral
+import all MayerRatios.RodsStepMark
+import all MayerRatios.RodsStepPairs
+import all MayerRatios.RodsTransfer
+import all MayerRatios.RodsWall
+import all MayerRatios.RodsZeros
 import all MayerRatios.RootSymmetry
 import all MayerRatios.Screen
 import all MayerRatios.ScreenCompare
@@ -589,7 +607,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.monotoneJacobi,
     `MayerRatiosChallenge.highBarrier,
     `MayerRatiosChallenge.lowBarrier,
-    `MayerRatiosChallenge.concaveZeros,
+    `MayerRatiosChallenge.realZeros,
     `MayerRatiosChallenge.sectorFree,
     `MayerRatiosChallenge.atomSector,
     `MayerRatiosChallenge.smoothSectors,
