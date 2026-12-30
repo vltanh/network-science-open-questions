@@ -578,6 +578,13 @@ theorem surplus_witness {V : Type} [Fintype V] (q : ℕ) [NeZero q] (hq : 3 ≤ 
 
 theorem sparse_deviation : SparseDeviation := SparseColours.Deviation.sparse_deviation
 
+theorem repeat_count (q : ℕ) [NeZero q] (n r k d : ℕ) (hk : k < n.choose 2) :
+    (avg fun ω : Fresh (Fin n) k =>
+      draws (fun x => ∑ i : Fin k, charged q r x (ω.val i)) d (edgeBag ω)) =
+      (k:ℝ) * (mixedSurvival q n r k d - mixedSurvival q n r (k+1) d) -
+      (n.choose 2:ℝ) * (mixedSurvival q n r k (d+1) - mixedSurvival q n r (k+1) d) :=
+  Repeated.repeat_count q n r k d hk
+
 theorem repeat_step : RepeatStep := Repeated.repeat_step
 
 theorem sampling_law : SamplingLaw := Repeated.comparison

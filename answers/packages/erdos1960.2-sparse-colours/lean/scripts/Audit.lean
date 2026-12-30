@@ -336,6 +336,7 @@ elab "#audit_package" : command => do
     `SparseColoursChallenge.profile_law,
     `SparseColoursChallenge.surplus_witness,
     `SparseColoursChallenge.sparse_deviation,
+    `SparseColoursChallenge.repeat_count,
     `SparseColoursChallenge.repeat_step,
     `SparseColoursChallenge.sampling_law,
     `SparseColoursChallenge.sampling_mean,

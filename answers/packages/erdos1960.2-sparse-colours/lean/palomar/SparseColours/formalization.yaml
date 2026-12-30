@@ -1,8 +1,9 @@
 version: v0.4
 project:
   name: The square-root window for colouring sparse random graphs
-  description: Sharp fixed-edge colouring window, limiting chromatic laws, occupation moments and critical
-    probabilities for bounded defect density. The companion treats pruning, ranks, prediction and cost.
+  description: The width of the colouring transition, restart lifetime, critical probabilities, profile
+    limits, rare failure and the effect of repeated edges. The companion treats pruning, prediction and
+    cost.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -23,7 +24,7 @@ sources:
 - title: The square-root window for colouring sparse random graphs
   type: original-proof
   relationship: other
-  location: Theorems 1 to 5 in docs/paper.pdf
+  location: Main theorem, extensions and supporting results in docs/paper.pdf
 - title: Peeling, prediction and extensions of the colouring window
   relationship: other
   location: Companion, docs/extensions.pdf
@@ -61,7 +62,7 @@ sources:
   authors:
   - Chan Tin Ping
   id: https://hexagonmath.org/abs/2612.04810v1
-  location: Proof supplement ER II to VI
+  location: Proof supplements ER I to VI
   relationship: background
   note: Warnings and overlap estimates used for the conditional cost calculation.
 - title: A proof of the Achlioptas–Friedgut convergence conjecture
@@ -78,6 +79,31 @@ sources:
   location: Memoirs of the American Mathematical Society, volume 111, no. 534
   relationship: background
   note: Orthogonal decomposition of random graph statistics.
+- title: Impropriety and resilience of the chromatic number
+  authors:
+  - Ross J. Kang
+  - Colin McDiarmid
+  id: https://arxiv.org/abs/2611.11280v1
+  location: Proposition 13 and Corollary 14
+  relationship: background
+  note: Positive-budget thresholds and the thinning comparison.
+- title: Linear-time approximation algorithms for the Max Cut problem
+  authors:
+  - Nguyen van Ngoc
+  - Zsolt Tuza
+  id: https://doi.org/10.1017/S0963548300000596
+  location: Connected maximum cut bound
+  relationship: background
+  note: The graph argument for the excess bound is proved within the library.
+- title: Sudden emergence of a giant k-core in a random graph
+  authors:
+  - Boris Pittel
+  - Joel Spencer
+  - Nicholas Wormald
+  id: https://doi.org/10.1006/jctb.1996.0036
+  location: Theorem 1
+  relationship: background
+  note: Upper bound for the probability of a nonempty core below its threshold.
 related_formalizations:
 - id: https://github.com/pmaronow/q-colorability-palomar/blob/f31c25fbba9ecf72305de746ec1b64c8be327f26/Challenge.lean
   relationship: Aronow and Lopatto on strict threshold sides and the window.
@@ -87,10 +113,9 @@ related_formalizations:
   note: Palomar record PALOMAR-2026-12-25-000220 v1. The manuscript states the inputs to its conditional
     cost result separately.
 status:
-  scope: The fixed-palette simple graph process, including the chromatic law, convergence of the critical
-    curve for linear defect budgets, sharp width and variance, local and tail bounds, uniform occupation
-    and lifetime estimates, and leaf insertion. The companion includes formal finite pruning, rank,
-    motif and support results as specified in the alignment.
+  scope: The main theorem and extensions in docs/paper.pdf for fixed palettes, including the independent
+    restart, joint delays, critical laws, early failure and sampling comparison. Companion results cover
+    the finite arguments and limit criteria specified in the alignment.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -110,19 +135,19 @@ automation:
   spend_usd: not tracked
   notes: The maintainer directs the project. Automated assistance covers the research and formalization.
 fidelity:
-  divergences: In the main paper, ordered loopless pairs give the unordered process after forgetting
-    orientation. Fresh words are conditioned on distinct unordered pairs. The crossing includes the
-    empty prefix and the lifetime uses increasing finite sums. The limiting threshold is defined by
-    a limsup and its convergence is a theorem. The companion has partial formal coverage. Its continuous-time
-    hypergraph argument, core process distribution, normal approximation, predictor limits, numerical
-    inequalities and conditional cost asymptotic use the manuscript. The kernel approximation, spacing
-    transform and support assumptions of the corresponding finite implications are explicit.
+  divergences: In the main paper, ordered loopless pairs give the unordered process after forgetting orientation.
+    Fresh words are conditioned on distinct unordered pairs. The crossing includes the empty prefix and
+    the lifetime uses increasing finite sums. The limiting threshold is defined by a limsup and its convergence
+    is a theorem. The companion has partial formal coverage. Its continuous-time hypergraph argument,
+    core process distribution, normal approximation, predictor limits, numerical inequalities and conditional
+    cost asymptotic use the manuscript. The kernel approximation, spacing transform and support assumptions
+    of the corresponding finite implications are explicit.
 review:
   status: self-assessed
   reviewers: []
-  notes: Source correspondence in docs/REPORT.md. Exact finite tests cover histories, edge crossings,
-    core orders, warning assignments, ranks and predictions. The interval calculations use Arb. Kernel
-    checks use separately exported challenge and solution statements.
+  notes: See docs/REPORT.md for statement correspondence. Exact tests cover histories, marked paths, early
+    cores, repeated draws, ranks and predictions. Interval calculations use Arb. The kernel checks use
+    separately exported challenge and solution statements.
 alignment:
   namespace: SparseColoursChallenge
   statements:
@@ -153,26 +178,26 @@ alignment:
     lean: SparseColoursChallenge.hit_variance
     module: SparseColours.Solution
     status: proved
-    note: Variance of the total feasible length through n+1 draws is bounded by n+1 times the second
-      moment of occupation through n draws.
+    note: Variance of the total feasible length through n+1 draws is bounded by n+1 times the second moment
+      of occupation through n draws.
   - source: Companion, Section 5, graph identification
     lean: SparseColoursChallenge.identify_fails
     module: SparseColours.Solution
     status: proved
-    note: When q is at least three, an active vertex precludes a budget-preserving identification of
-      all its neighbours after deleting the star.
+    note: When q is at least three, an active vertex precludes a budget-preserving identification of all
+      its neighbours after deleting the star.
   - source: Companion, Section 4, incident update
     lean: SparseColoursChallenge.class_after_incident
     module: SparseColours.Solution
     status: proved
-    note: At unchanged cost after an insertion, ties at the endpoint are equivalent to the branching
-      alternatives before insertion.
+    note: At unchanged cost after an insertion, ties at the endpoint are equivalent to the branching alternatives
+      before insertion.
   - source: Companion, Section 4, common update
     lean: SparseColoursChallenge.class_common
     module: SparseColours.Solution
     status: proved
-    note: Branching alternatives at both endpoints imply equality after the edge is imposed without
-      increasing the minimum.
+    note: Branching alternatives at both endpoints imply equality after the edge is imposed without increasing
+      the minimum.
   - source: Companion, Section 15, class growth
     lean: SparseColoursChallenge.weighted_wedges
     module: SparseColours.Solution
@@ -218,8 +243,8 @@ alignment:
     lean: SparseColoursChallenge.chain_moments
     module: SparseColours.Solution
     status: proved
-    note: All joint rising moments of the descending active-rank kernel, for any admissible path and
-      arbitrary nonnegative marks.
+    note: All joint rising moments of the descending active-rank kernel, for any admissible path and arbitrary
+      nonnegative marks.
   - source: Companion, Section 13, moment support
     lean: SparseColoursChallenge.low_moment
     module: SparseColours.Solution
@@ -230,26 +255,26 @@ alignment:
     lean: SparseColoursChallenge.block_moment
     module: SparseColours.Solution
     status: proved
-    note: Products of weights supported on peeling orders allow simultaneous deletion of all marked
-      blocks, including overlaps, in the feasibility test.
+    note: Products of weights supported on peeling orders allow simultaneous deletion of all marked blocks,
+      including overlaps, in the feasibility test.
   - source: Companion, Section 14, unicyclic projection
     lean: SparseColoursChallenge.lift_motif
     module: SparseColours.Solution
     status: proved
-    note: Lifts a colouring when each internal class sees at most one forbidden colour and no colour
-      is forbidden to every class.
+    note: Lifts a colouring when each internal class sees at most one forbidden colour and no colour is
+      forbidden to every class.
   - source: Companion, Section 14, polynomial truncation
     lean: SparseColoursChallenge.sign_bound
     module: SparseColours.Solution
     status: proved
-    note: Explicit finite bound on sign disagreements from the weighted energy of an orthogonal tail
-      and the mass near zero.
+    note: Explicit finite bound on sign disagreements from the weighted energy of an orthogonal tail and
+      the mass near zero.
   - source: Companion, Section 12, changed warnings
     lean: SparseColoursChallenge.arc_density
     module: SparseColours.Solution
     status: proved
-    note: A support-count inequality assuming nonempty outgoing sets, bounded overlap, continuation
-      after a shared edge and larger sets at marked vertices.
+    note: A support-count inequality assuming nonempty outgoing sets, bounded overlap, continuation after
+      a shared edge and larger sets at marked vertices.
   - source: Companion, Sections 1 and 15, extreme probabilities
     lean: SparseColoursChallenge.extreme_tests
     module: SparseColours.Solution
@@ -266,233 +291,368 @@ alignment:
     lean: SparseColoursChallenge.quantile_gap
     module: SparseColours.Solution
     status: proved
-    note: Two distinct interior probability levels imply a normalized location gap bounded above and
-      away from zero.
-  - source: Theorem 4, (8)
+    note: Two distinct interior probability levels imply a normalized location gap bounded above and away
+      from zero.
+  - source: Proposition 1 and its proof, Section 2
     lean: SparseColoursChallenge.exponential_occupation
     module: SparseColours.Solution
     status: proved
     note: An exponential moment bounded by two at a fixed linear horizon, uniformly in the palette and
       budget.
-  - source: Theorem 4, (8)
+  - source: Proposition 1 and its proof, Section 2
     lean: SparseColoursChallenge.capped_variance
     module: SparseColours.Solution
     status: proved
     note: Variance at most a constant times the horizon in the independent model.
-  - source: Section 7, conditioning on simplicity
+  - source: Section 2.6, transfer to simple graphs
     lean: SparseColoursChallenge.simple_occupation
     module: SparseColours.Solution
     status: proved
     note: Uniform exponential occupation at linear horizons with distinct unordered edges.
-  - source: Theorem 2, variance upper bound
+  - source: Main theorem, Section 2
     lean: SparseColoursChallenge.simple_variance
     module: SparseColours.Solution
     status: proved
     note: Linear variance bound in the full simple process for linear budgets.
-  - source: Section 8, maximum jump
+  - source: Section 2.7, leaf insertion
     lean: SparseColoursChallenge.simple_atom
     module: SparseColours.Solution
     status: proved
     note: An inverse square root bound on each jump at a linear length, for every budget.
-  - source: Theorem 2, width
+  - source: Main theorem, Section 2
     lean: SparseColoursChallenge.sharp_window
     module: SparseColours.Solution
     status: proved
     note: Matching upper and lower bounds for the difference between fixed interior quantiles.
-  - source: Theorem 2, variance lower bound
+  - source: Main theorem, Section 2
     lean: SparseColoursChallenge.linear_lower
     module: SparseColours.Solution
     status: proved
     note: Positive linear lower bound uniform in budgets at most R times the number of vertices.
-  - source: Theorem 4, long horizons
+  - source: Proposition 1 and its proof, Section 2
     lean: SparseColoursChallenge.uniform_occupation
     module: SparseColours.Solution
     status: proved
-    note: A common exponential moment bound for every independent horizon and every available simple
-      horizon.
-  - source: Theorem 4, fresh continuation
+    note: A common exponential moment bound for every independent horizon and every available simple horizon.
+  - source: Main theorem, Section 2
     lean: SparseColoursChallenge.restart_mean
     module: SparseColours.Solution
     status: proved
     note: Probability of survival tends to zero. The supremum over both truncations of the mean fresh
       lifetime is bounded and is attained as a diagonal limit.
-  - source: Theorem 4, (7)
+  - source: Proposition 1 and its proof, Section 2
     lean: SparseColoursChallenge.increasing_occupation
     module: SparseColours.Solution
     status: proved
-    note: A monotone weight evaluated at feasible increments telescopes to its expectation at the last
-      successful prefix.
-  - source: Theorem 4, (9)
+    note: Expected weighted occupation is bounded by a constant times the initial weight plus the expected
+      sum of increments on feasible steps.
+  - source: Proposition 1 and its proof, Section 2
     lean: SparseColoursChallenge.late_independent
     module: SparseColours.Solution
     status: proved
     note: Centred exponential moment for positive parameters at most one.
-  - source: Section 7, late failures
+  - source: Section 2.6, transfer to simple graphs
     lean: SparseColoursChallenge.late_simple
     module: SparseColours.Solution
     status: proved
     note: Gaussian upper bound about the full simple mean out to any fixed linear distance.
-  - source: Section 9, common prefix
+  - source: Section 3.1, mean increments
     lean: SparseColoursChallenge.stage_second
     module: SparseColours.Solution
     status: proved
     note: Second moment of the time spent at a positive cost, using occupation at the preceding cost.
-  - source: Section 9, budget changes
+  - source: Section 3.1, mean increments
     lean: SparseColoursChallenge.budget_stability
     module: SparseColours.Solution
     status: proved
-    note: Mean increments at independent linear horizons are bounded by the increment in square root
-      of budget times a constant times square root of horizon.
-  - source: Theorem 3, existence and convergence
+    note: Mean increments at independent linear horizons are bounded by the increment in square root of
+      budget times a constant times square root of horizon.
+  - source: Theorem A, Section 3
     lean: SparseColoursChallenge.threshold_location
     module: SparseColours.Solution
     status: proved
     note: Convergence of the full mean per vertex whenever the budget per vertex tends to a specified
       nonnegative real.
-  - source: Theorem 3, (4)
+  - source: Theorem A, Section 3
     lean: SparseColoursChallenge.budget_curve
     module: SparseColours.Solution
     status: proved
-    note: The increment of the limiting threshold is bounded below by the budget increment and above
-      by a multiple of the square root increment.
-  - source: Theorem 3, strict sides
+    note: The increment of the limiting threshold is bounded below by the budget increment and above by
+      a multiple of the square root increment.
+  - source: Theorem A, Section 3
     lean: SparseColoursChallenge.failure_sides
     module: SparseColours.Solution
     status: proved
     note: Both probability limits hold for all converging size and budget ratios strictly off the critical
       curve.
-  - source: Theorem 3, critical probabilities
+  - source: Theorem E, Section 7
     lean: SparseColoursChallenge.critical_probabilities
     module: SparseColours.Solution
     status: proved
     note: An admissible edge count sequence for each probability, including both endpoints.
-  - source: Theorem 3, quadratic onset
+  - source: Theorem A, Section 3
     lean: SparseColoursChallenge.quadratic_onset
     module: SparseColours.Solution
     status: proved
     note: Exponential upper bound on the probability of cost at most a small multiple of squared excess
       times order.
-  - source: Theorem 1, thresholds
+  - source: Section 3.4, palette separation
     lean: SparseColoursChallenge.palette_separation
     module: SparseColours.Solution
     status: proved
     note: Strictly ordered and unbounded thresholds for successively larger palettes.
-  - source: Section 10, quantitative separation
+  - source: Section 3.4, palette separation
     lean: SparseColoursChallenge.palette_bound
     module: SparseColours.Solution
     status: proved
     note: The lower bound for three colours and the geometric mean bound for the next palette.
-  - source: Theorem 2, (1)
+  - source: Theorem D, Section 6
     lean: SparseColoursChallenge.local_mass
     module: SparseColours.Solution
     status: proved
     note: Point probabilities in a linear neighbourhood of the mean with Gaussian lower bound.
-  - source: Theorem 2, (2) and (3)
+  - source: Theorem D, Section 6
     lean: SparseColoursChallenge.two_tails
     module: SparseColours.Solution
     status: proved
-    note: Both tails have Gaussian lower bounds in that neighbourhood. The late tail has a Gaussian
-      upper bound.
-  - source: Theorem 3, extreme limits
+    note: Both tails have Gaussian lower bounds in that neighbourhood. The late tail has a Gaussian upper
+      bound.
+  - source: Theorem E, Section 7
     lean: SparseColoursChallenge.critical_extremes
     module: SparseColours.Solution
     status: proved
-    note: Failure probabilities tend to zero or one precisely at the corresponding unbounded signed
-      displacements.
-  - source: Theorem 3, interior limits
+    note: Failure probabilities tend to zero or one precisely at the corresponding unbounded signed displacements.
+  - source: Theorem E, Section 7
     lean: SparseColoursChallenge.critical_interior
     module: SparseColours.Solution
     status: proved
     note: A fixed interior limit is equivalent to distance from its quantile of smaller order than the
       square root of the vertex count.
-  - source: Theorem 3, rounded count
+  - source: Theorem E, Section 7
     lean: SparseColoursChallenge.floor_probability
     module: SparseColours.Solution
     status: proved
     note: Positive lower bound on failure at the rounded limiting density, uniform in the linear budget
       parameter.
-  - source: Section 10, lower boundary
+  - source: Theorem F, Section 8
     lean: SparseColoursChallenge.odd_obstruction
     module: SparseColours.Solution
     status: proved
     note: Failure of bipartiteness tends to probability one above half an edge per vertex.
-  - source: Theorem 1, strict sides
+  - source: Theorem F, Section 8
     lean: SparseColoursChallenge.typical
     module: SparseColours.Solution
     status: proved
     note: The exact chromatic number between consecutive thresholds with probability tending to one.
-  - source: Theorem 1, critical tests
+  - source: Theorem F, Section 8
     lean: SparseColoursChallenge.critical_choices
     module: SparseColours.Solution
     status: proved
     note: Concentration on adjacent integers and the equivalences for the exact chromatic number probabilities.
-  - source: Theorem 1, critical mixtures
+  - source: Theorem F, Section 8
     lean: SparseColoursChallenge.critical_mixture
     module: SparseColours.Solution
     status: proved
     note: Simultaneous probability limits for both integers along a valid sequence of graph sizes.
-  - source: Theorem 1, rounded count
+  - source: Theorem F, Section 8
     lean: SparseColoursChallenge.floor_chromatic
     module: SparseColours.Solution
     status: proved
     note: The larger chromatic number has probability bounded below at the integer part of the limiting
       threshold times the order.
-  - source: Theorem 5, variance comparison
+  - source: Proposition 2, Section 2.7
     lean: SparseColoursChallenge.sensitivity
     module: SparseColours.Solution
     status: proved
     note: A bound on the change of a mean after adding one edge, in terms of both variances for statistics
       ignoring leaves.
-  - source: Theorem 5, Hellinger distance
+  - source: Proposition 2, Section 2.7
     lean: SparseColoursChallenge.hellinger
     module: SparseColours.Solution
     status: proved
     note: Squared root differences summed without the factor of one half.
-  - source: Section 8, relative jump bound
+  - source: Section 2.7, leaf insertion
     lean: SparseColoursChallenge.relative_mass
     module: SparseColours.Solution
     status: proved
-    note: The squared jump times the order is bounded by a constant times the smaller of the adjoining
-      tail probabilities.
-  - source: Theorem 2, (3)
+    note: Bound on the squared jump times n in terms of the smaller of the failure probability at the
+      next step and the current survival probability.
+  - source: Theorem D, Section 6
     lean: SparseColoursChallenge.late_mass
     module: SparseColours.Solution
     status: proved
     note: Upper and lower Gaussian orders for the individual late crossing probabilities.
-  - source: Theorem 3, (5)
+  - source: Theorem A, Section 3
     lean: SparseColoursChallenge.uniform_location
     module: SparseColours.Solution
     status: proved
     note: Upper bound on the finite mean uniform over a bounded interval of budget ratios.
-  - source: Theorem 4, (7)
+  - source: Proposition 1 and its proof, Section 2
     lean: SparseColoursChallenge.stopped_weight
     module: SparseColours.Solution
     status: proved
     note: Expectation over the path of the increasing weight evaluated at the last feasible state.
-  - source: Theorem 1
+  - source: Main theorem, Section 2
+    lean: SparseColoursChallenge.main_answer
+    module: SparseColours.Solution
+    status: proved
+    note: Linear variance and square-root separation of fixed quantiles for simple graphs. Uniform mean
+      restart time for independent draws, averaged over the last feasible state.
+  - source: Theorem A, Section 3
+    lean: SparseColoursChallenge.location_law
+    module: SparseColours.Solution
+    status: proved
+    note: Convergence of the mean per vertex, strict sides of the threshold, dependence on the budget,
+      a finite upper bound and quadratic onset of cost.
+  - source: Theorem D, Section 6
+    lean: SparseColoursChallenge.local_law
+    module: SparseColours.Solution
+    status: proved
+    note: Gaussian lower bounds for point probabilities and both tails near the mean, a uniform pointwise
+      upper bound and Gaussian upper bounds on the late side.
+  - source: Theorem E, Section 7
+    lean: SparseColoursChallenge.critical_tests
+    module: SparseColours.Solution
+    status: proved
+    note: Necessary and sufficient tests for limiting probabilities, attainable mixtures and a positive
+      lower bound at the rounded threshold.
+  - source: Theorem F, Section 8
     lean: SparseColoursChallenge.chromatic_law
     module: SparseColours.Solution
     status: proved
-    note: Chromatic number at a limiting edge density in the uniform simple model.
-  - source: Theorem 2
+    note: The chromatic number at a limiting edge density, including the alternatives at a critical density
+      and sequences realising each mixture.
+  - source: Main theorem and Theorem D, Sections 2 and 6
     lean: SparseColoursChallenge.crossing_window
     module: SparseColours.Solution
     status: proved
     note: Uniform width, variance, point masses and tails at bounded linear budgets.
-  - source: Theorem 3
+  - source: Theorems A and E, Sections 3 and 7
     lean: SparseColoursChallenge.defect_curve
     module: SparseColours.Solution
     status: proved
     note: Budget dependence, finite mean estimate and tests at and off the critical density.
-  - source: Theorem 4
+  - source: Proposition 1, Section 2
     lean: SparseColoursChallenge.occupation_estimates
     module: SparseColours.Solution
     status: proved
-    note: Active fraction integrated over the level of the last successful prefix.
-  - source: Theorem 5
+    note: Increasing weights, occupation moments and bounds for the independent process.
+  - source: Proposition 2, Section 2
     lean: SparseColoursChallenge.leaf_comparison
     module: SparseColours.Solution
     status: proved
-    note: Effect of one insertion on the laws of statistics invariant under leaf insertion.
-acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question
-  and background results.
+    note: Mean sensitivity and Hellinger bounds under leaf insertion.
+  - source: Theorem G, Section 9
+    lean: SparseColoursChallenge.binomial_shift
+    module: SparseColours.Solution
+    status: proved
+    note: One increasing path and an independent binomial variable approximate the observations of all
+      statistics invariant under leaf insertion, with exponentially small error for bounded tests.
+  - source: Theorem H, Section 10
+    lean: SparseColoursChallenge.sharp_differences
+    module: SparseColours.Solution
+    status: proved
+    note: Bounds of every order for forward differences and a matching central lower bound somewhere in
+      the window for each fixed order of the failure probability.
+  - source: Theorem B, Section 4
+    lean: SparseColoursChallenge.budget_slope
+    module: SparseColours.Solution
+    status: proved
+    note: Lower bound on the gain in threshold from increasing the budget, a first-moment upper bound
+      and the limiting ratio at large budgets.
+  - source: Theorem C, Section 5
+    lean: SparseColoursChallenge.chord_limit
+    module: SparseColours.Solution
+    status: proved
+    note: Every chord ending at a large budget has slope close to the number of colours, uniformly in
+      its starting point.
+  - source: Theorem J, Section 12
+    lean: SparseColoursChallenge.joint_shift
+    module: SparseColours.Solution
+    status: proved
+    note: A common independent binomial delay for a vector of crossing times, and the parity test against
+      every bounded function of their signed differences.
+  - source: Theorem K, Section 13
+    lean: SparseColoursChallenge.shift_obstruction
+    module: SparseColours.Solution
+    status: proved
+    note: An early clique gives a matching lower bound on the error for every independent binomial delay
+      of linear size with a nonnegative starting vector.
+  - source: Theorem L, Section 14
+    lean: SparseColoursChallenge.early_law
+    module: SparseColours.Solution
+    status: proved
+    note: Gaussian upper bounds on the early side for positive budget density and the converse criterion
+      for a linear interval about the mean.
+  - source: Theorem I, Section 11
+    lean: SparseColoursChallenge.profile_law
+    module: SparseColours.Solution
+    status: proved
+    note: Subsequence existence, entire extension of each limit, locally uniform convergence of all scaled
+      differences and derivative bounds.
+  - source: Lemma 3, Section 15
+    lean: SparseColoursChallenge.surplus_witness
+    module: SparseColours.Solution
+    status: proved
+    note: Disjoint induced subgraphs carrying the cost, with an excess bound from a connected maximum
+      cut inequality.
+  - source: Theorem M, Section 15
+    lean: SparseColoursChallenge.sparse_deviation
+    module: SparseColours.Solution
+    status: proved
+    note: Upper and lower estimates for early failure and the logarithmic rate at small positive densities
+      for growing sublinear budgets, including the change of regime for three colours.
+  - source: Proposition 4, Section 18
+    lean: SparseColoursChallenge.repeat_count
+    module: SparseColours.Solution
+    status: proved
+    note: Identity for the expected number of prefix edges whose repetition causes failure, counting each
+      prefix position once.
+  - source: Proposition 4, Section 18
+    lean: SparseColoursChallenge.repeat_step
+    module: SparseColours.Solution
+    status: proved
+    note: Bound on this quantity by a multiple of the probability of attaining the budget.
+  - source: Theorem P, Section 18
+    lean: SparseColoursChallenge.sampling_law
+    module: SparseColours.Solution
+    status: proved
+    note: Comparison of mixed prefixes and simple graphs. Bounds for the supremum and sum of distribution
+      differences and the displacement of fixed quantiles.
+  - source: Theorem Q, Section 19
+    lean: SparseColoursChallenge.sampling_mean
+    module: SparseColours.Solution
+    status: proved
+    note: Convergence of the survival series, signed bounds for the mean displacement and its limit at
+      sublinear budgets.
+  - source: Theorem R, Section 20
+    lean: SparseColoursChallenge.repeat_correction
+    module: SparseColours.Solution
+    status: proved
+    note: First-order correction to the distribution function for proper colouring in terms of the simple
+      crossing mass.
+  - source: Theorem R, Section 20
+    lean: SparseColoursChallenge.repeat_correction_lower
+    module: SparseColours.Solution
+    status: proved
+    note: Matching lower bound on the gap throughout the central window for proper colouring.
+  - source: Theorem N, Section 16
+    lean: SparseColoursChallenge.fixed_budget
+    module: SparseColours.Solution
+    status: proved
+    note: A finite polynomial for the leading probability at fixed budget, uniform error one power of
+      n smaller, and an exception bound for the excess of the core.
+  - source: Theorem O, Section 17
+    lean: SparseColoursChallenge.fixed_core
+    module: SparseColours.Solution
+    status: proved
+    note: Conditional core law and deterministic equality cases. The exponent and clique structure are
+      explicit for proper colouring or three colours.
+  - source: Theorem O, Section 17
+    lean: SparseColoursChallenge.clique_coefficient
+    module: SparseColours.Solution
+    status: proved
+    note: Evaluation of the leading polynomial for proper colouring or three colours, by counting partitions
+      and oriented edge orders.
+acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
+  background results.

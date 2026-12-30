@@ -74,6 +74,33 @@ lemma mass_identity (hk : k < n.choose 2) (d : ℕ) :
     lengthAll,Fintype.card_fin,avg_sub,mul_avg]
   ring
 
+/-- Each prefix position contributes two orientations to the unavailable set. -/
+private lemma charged_count (ω : Fresh V k) (x : Graph V) :
+    ∑ a ∈ unavailable ω, charged q r x a =
+      2 * ∑ i : Fin k, charged q r x (ω.val i) := by
+  unfold unavailable
+  rw [sum_biUnion]
+  · have h (e : Pair V) : charged q r x (flipPair e) = charged q r x e := by
+      simp only [charged,fatal_iff,flipPair]
+      simp only [eq_comm]
+    simp only [sum_pair (flip_ne _),h,← two_mul,← mul_sum]
+  · intro i _ j _ hij
+    refine disjoint_left.mpr ?_
+    intro e hi hj
+    simp only [mem_insert,mem_singleton,← same_key] at hi hj
+    exact hij (ω.property (hi.symm.trans hj))
+
+/-- The expected number of prefix edges whose repetition causes failure. -/
+theorem repeat_count (q : ℕ) [NeZero q] (n r k d : ℕ) (hk : k < n.choose 2) :
+    (avg fun ω : Fresh (Fin n) k =>
+      draws (fun x => ∑ i : Fin k, charged q r x (ω.val i)) d (edgeBag ω)) =
+      (k:ℝ) * (mixedSurvival q n r k d - mixedSurvival q n r (k+1) d) -
+      (n.choose 2:ℝ) * (mixedSurvival q n r k (d+1) - mixedSurvival q n r (k+1) d) := by
+  have h := mass_identity q r hk d
+  simp only [usedMass,charged_count,draws_mul,mul_avg,last_list,add_zero] at h
+  unfold edgeBag
+  exact mul_left_cancel₀ (by norm_num : (2:ℝ) ≠ 0) h
+
 theorem repeat_step : RepeatStep := by
   intro Γ n hn q _ r k d hk hΓ S B
   have hz : (avg fun ω : Fresh (Fin n) k => usedMass q r ω d) = 2 * B :=
