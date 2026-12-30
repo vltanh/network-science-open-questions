@@ -13,8 +13,7 @@ noncomputable section
 
 namespace SparseColours
 
-/-- The competing scales per required monochromatic edge.
-The budget u−1 permits u−1 monochromatic edges. -/
+/-- Competing probability scales when every colouring incurs at least u errors. -/
 def earlyRate (q n u : ℕ) : ℝ :=
   if q = 3 then max (((u:ℝ)/n)^q) (1/((n:ℝ)^2*u)) else ((u:ℝ)/n)^q
 
