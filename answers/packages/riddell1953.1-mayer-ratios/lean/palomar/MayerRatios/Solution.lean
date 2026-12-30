@@ -9,6 +9,7 @@ public import MayerRatios.HardEqual
 public import MayerRatios.HotEntropy
 public import MayerRatios.HotLimit
 public import MayerRatios.HotSlope
+public import MayerRatios.Nonreal
 public import MayerRatios.Phi
 public import MayerRatios.PhiLimit
 public import MayerRatios.SmoothFailure
@@ -793,6 +794,16 @@ theorem smoothFailure (m : ℕ) :
       Repulsive f ∧ (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment f) m c) ∧
       ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment f) k c < 0 := by
   exact MayerRatios.smoothFailure m
+
+
+/-- No single analytic pressure on the upper and right half-planes extends the physical law. -/
+theorem nonrealObstruction :
+    ∀ᶠ L : ℝ in atTop,
+      let b := 3 * (1 + Real.exp (-L) / L)
+      Repulsive (shell b) ∧
+      ¬ ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F {z | 0 < z.im ∨ 0 < z.re} ∧
+        ∀ t : ℝ, F (Real.exp t) = (physicalPressure (shell b) t : ℂ) := by
+  exact MayerRatios.nonrealObstruction
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/

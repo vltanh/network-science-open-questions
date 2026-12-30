@@ -183,6 +183,7 @@ import all MayerRatios.NbcRising
 import all MayerRatios.NbcToggle
 import all MayerRatios.NbcWeights
 import all MayerRatios.Neighborhood
+import all MayerRatios.Nonreal
 import all MayerRatios.Optimum
 import all MayerRatios.Overlap
 import all MayerRatios.Phi
@@ -232,6 +233,12 @@ import all MayerRatios.SharpEdge
 import all MayerRatios.Shift
 import all MayerRatios.Shifted
 import all MayerRatios.SiteVolume
+import all MayerRatios.SlitArc
+import all MayerRatios.SlitDefs
+import all MayerRatios.SlitExpansion
+import all MayerRatios.SlitIdentify
+import all MayerRatios.SlitPath
+import all MayerRatios.SlitReal
 import all MayerRatios.SmoothFailure
 import all MayerRatios.SmoothOrder
 import all MayerRatios.SmoothShell
@@ -392,6 +399,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.strictHankel,
     `MayerRatiosChallenge.lateFailure,
     `MayerRatiosChallenge.smoothFailure,
+    `MayerRatiosChallenge.nonrealObstruction,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
