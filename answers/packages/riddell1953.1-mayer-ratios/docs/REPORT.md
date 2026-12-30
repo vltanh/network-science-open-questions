@@ -1,55 +1,110 @@
-# Correspondence between the hard-sphere paper and its checks
+# Statement correspondence
 
-The [paper](paper.pdf) treats the continuum gas. The [Lean challenge](../lean/palomar/MayerRatios/Challenge.lean) isolates implications about sequences, differential inequalities, pressure bounds and finite virial tests. The [solution](../lean/palomar/MayerRatios/Solution.lean) imports these results from the [library](../lean/MayerRatios). The [shared definitions](../lean/MayerRatios/Defs.lean) fix signs and normalizations. Each implication has its own hypotheses. The geometric, statistical-mechanical and analytic arguments supplying those hypotheses belong to the paper.
+[Paper](paper.pdf) · [TeX](paper.tex) · [Challenge](../lean/palomar/MayerRatios/Challenge.lean) · [Solution](../lean/palomar/MayerRatios/Solution.lean) · [Comparator](../lean/palomar/MayerRatios/comparator.json)
 
-## Activity and the negative singularity
+## Reading the statements
 
-Set $C=|A|$, $r=CR_M$ and $v_n=(-1)^n(n+1)R_M^n b_{n+1}$. Lean uses `normalized R b` with $R=R_M$. The root-limit hypothesis `sharp` asks for an index $n>0$ with $v_n>e^{-\delta n}$ for each $\delta>0$. The joining inequality makes this sufficient for subexponential loss.
+`MayerRatiosChallenge.graphRatio` concerns the signed connected-graph integral with one particle fixed. `graphMayer_eq_mayer` identifies this coefficient with its rooted tree expression at every order. `pressureSeries` identifies the coefficients with the thermodynamic pressure. The uniform estimate uses an absolute constant and starting index, independent of dimension and of the interaction. The ratio is stated at orders `n+1` and `n+2`.
 
-| Lean declaration | Mathematical content |
-|---|---|
-| `scale_bound` | Under positivity, the unit cap, joining, sharpness and the cut inequality of Lemma 5, some $K/3<j\le K$ has $-\log(v_j)/j\le(6\log(K+1)+5)/K$. This is the upper estimate on the growth constant in (1.3) after normalization. |
-| `log_square_loss` | Under the same assumptions, $-\log v_n$ is at most $(1+\log n/\log(3/2))(6\log(n+1)+5)$. |
-| `mixture_window` | For a capped positive mixture of $x^k(1+t x)^m$ with $0<t\le1$, both inequalities between adjacent coefficients hold up to the small-$m$ mass and an explicit geometric error. The proof includes the support endpoints. |
-| `mayer_ratio` | For `t` equal to $\tau r$ and `a` equal to $h_{k,m}r^k$ in Lemma 7, the mixture, a geometric bound on the small-$m$ mass, positivity, the unit cap, joining and sharpness imply $b_{n+2}/b_{n+1}\to-1/R_M$. |
-| `critical_mass` | A nonnegative sequence with no positive radius beyond one and the quadratic and cubic coefficient bound satisfies (4.1) at every cutoff. Use $f_j=(j+1)v_j$, $a=2r$ and $b=\alpha r^2$. |
-| `susceptibility` | Given divergence and $\chi'\le 2\chi^2+\alpha x\chi^3$, the eventual inequality $1\le(r-x)\chi(x)^2(2\alpha r+\delta)$ holds for every $\delta>0$. With positive $\alpha,r$, this gives (1.5). |
-| `edge_bound` | Given $0<Q_0\le U$, $Q_0'=U$ and (4.6) on a left interval, $Q_0$ stays bounded and $(r-x)U(x)^{d+1}$ has an explicit bound in terms of the same constant. This is the unbounded-$U$ case in Section 4. |
+`Repulsive` requires a measurable even function between zero and one, integrable with positive integral. The pair weight is one minus this function. The code uses Borel spaces and Lebesgue volume. Changes on null sets do not affect the gas coefficients. Theorems on the line sometimes specify the distribution of a random exclusion distance instead of a decreasing interaction. Its distribution function gives the gap weight, including the right-hand value at a jump.
 
-Sections 2 and 3 derive the joining, cut and mixture hypotheses from labelled trees and continuum integrals. The rate of the ratio, estimates on higher differences and the domain of analytic continuation use further arguments there. Section 4 gives the marked branching count, the cavity and contact identities, the translation estimate, bounds on pressure tails and the implications for the inverse series.
+## Scope
 
-## High activity and local order
+The bounds for the cycle criterion and fixed-order comparisons cover part of Theorem D. The stronger stability estimates, polymer application and virial inverse argument are in the paper.
 
-| Lean declaration | Mathematical content |
-|---|---|
-| `encode_errors` | The integers $\lfloor k d_e\rfloor$ on recorded edges cost at most $k\sum d_e$. Adding $2/k$ to the rounded offsets leaves slack greater than $1/k$ in (8.7). |
-| `layer_peak` | If the outside strips have offsets at most $\epsilon$, every layer offset is at most the mean $v$ plus $8v/h+\epsilon$ and the variation on the inner layers. This is the estimate used in (8.10). |
-| `block_cost` | A total budget for the means of basal and sloping offsets and a bound on the increase from replacing the basal means by maxima control $\sum_D3(M-1)\log\alpha_D$ in the upper integral. |
-| `pressure_limit` | For $Q(t)=p(t)/\sqrt2-t+3\log t+3$, $g(k)=\gamma_k$ and $k(t)=\lfloor t^{1/12}\rfloor$, use the bounds at the current index, eventual lower comparisons at fixed index and the larger-block comparison. The conclusion gives a common limit and error bounds inherited from the comparisons. |
-| `secant_bound` | A supporting slope of $f=p/\sqrt2$ and the bounds on $f(s)-s+3\log s$ at $s=t,t(1\pm u)$ give a quantitative bound on $t(1-\rho/\sqrt2)-3$. |
-| `density_limit` | Convergence of $f(t)-t+3\log t$ suffices for the density limit for every eventual selection of supporting slopes. |
+Theorem N is expressed by a physical inverse with a path-connected regular approach and a local quadratic coordinate. The successive inverse germs, higher remainder estimates and openness of simultaneous strict moment tests are in the paper. Interlacing in Theorem W is deduced from a determinant inequality.
 
-Sections 5 to 8 prove the spatial and entropy estimates that the last comparisons require. The local Kepler inputs are specified in Lemma 9. The argument uses the geometric rigidity theorem of Friesecke, James and Müller. The contact polytopes allow varying stacking signs and distinct horizontal and sloping offsets. Section 11 proves the stationary and Gibbs fit estimates. The Lean library does not model continuum packings, Gibbs laws or the thermodynamic limit.
+Theorem AB takes the packing, covering and contact-volume inequalities as assumptions. The pressure, density and entropy implications use explicit hypotheses. Theorems AG and AI use the bulk asymptotic. Exact counts by deletion in Theorem AH are an abstract implication.
 
-## Virial coefficients
+The three-dimensional packing estimates, compatible tori, joint and iterated limits, sharp examples for free-wall entropy, local order and virial tests beyond supporting estimates are treated in the paper.
 
-| Lean declaration | Mathematical content |
-|---|---|
-| `residual_bound` | Finite summation by parts controls the cost of replacing increments by increments of the running maximum in Section 9. Lean uses indices starting at zero for weights attached to the first through last increments. |
-| `weighted_to_mean` | Convergence of $\sum_{j\ge1}(a_j-c)/j$ implies convergence of the Cesàro mean to $c$. Lean indexes the input as $a_{i+1}$ for $i\ge0$. |
-| `interval_bound` | A finite Cesàro limit gives uniform $o(N)$ error in all sums over intervals ending at $N$, after subtracting the interval length times that limit. |
-| `entropy_tangent` | In the proof of (10.8), if the tested density fraction $x$ exceeds the attained fraction $y$, a supporting line for $yK(y)$ and the pressure inequality imply $D\ge h+\log x+K(x)-1$. Use $h=3\log d+G$ and `T` equal to $t+\log\nu$. |
-| `deficit_tail` | The low-order inputs, convergence of the logarithmic correction and the entropy upper bound on its sum imply a tail deficit greater than $0.386$ in Corollary 16(a). |
-| `negative_tail` | At $x=(36/37)^3$ the finite lower bounds and the probe sum bound imply a negative tail greater than $0.020$, given convergence of that tail. |
+In the free cube criterion the variable `L` is a real side length. The collar estimate is `cubeSurfaceReal`. The closed-set upper bound in `Counts.largeDeviations` tests all finite exponents below the infimum of the rate. The rate is infinite on nonpositive shortfalls. The lower bound tests positive points in open sets. The bulk limit in `sphereThreshold` is the limit of the pressure after subtracting its leading linear and logarithmic terms.
 
-In `deficit_tail` and `negative_tail` the input `B` denotes $\widehat B_n=B_n/(\pi/6)^{n-1}$. The definitions multiply by the close-packing fraction to the required power. The order-five and order-six inputs in part (a) come from [Theorem 1 of the sign manuscript](https://github.com/vltanh/network-science-open-questions/blob/27dfe2dd311a3197395f08d3507269cf206ad0fa/answers/packages/riddell1953.3-virial-signs/docs/paper.pdf). Part (b) takes only the order-five input from that manuscript. Its lower bounds at orders six through eight are hypotheses. Section 9 supplies the analytic inversion and Tauberian estimates under real analyticity. Section 10 derives the entropy bound by a Gaussian strip inequality with a derivative estimate. The inversion argument for (10.8) handles the alternative of a positive pressure singularity. The numerical targets for a converging sum at the probe density concern the case where this density is reached.
+## Correspondence
 
-## Reproduction and independent checks
+Names in the middle column are in `MayerRatiosChallenge`. Each link opens the proof in the library. The comparator checks the statement in Solution against the self-contained template in Challenge. Statements grouped under a theorem can supply an ingredient of its proof.
 
-Run the [verification commands](../README.md#verification) from the package root. Python uses exact integers and rational arithmetic.
-
-* [Trees](../checks/trees.py) exhausts labelled graphs on up to five vertices, comparing signed connected sums to the tree and level descriptions. Cyclic exclusions check the partition ratios, cavity relations, level recursion, mixture counts and branching inequalities. Hard rods test the continuum normalization against exact coefficients through index 40.
-* [Projections](../checks/projection.py) tests the low-order identities by composition, checks the diameter gains by rational powers and bounds $CR_M$ by a rational comparison on a grid in $Q_0$. The geometric inequality in Section 4 and the order-five upper bound of the sign manuscript are inputs. The activity estimate $CR_M<3/5$ uses this computation outside Lean.
-* [Geometry](../checks/geometry.py) tests the cubic and hexagonal stars in integer coordinates, the ranks for the cells and sample periodic contact matrices, periodic balances and margins in the shell estimate. These finite checks do not establish the growing-patch estimates.
-* [Entropy](../checks/entropy.py) compares the trace moments printed in Proposition 15 to a spatial recurrence and modular Fourier averages on a torus of side 32. Pairwise coprime moduli with product above twice the absolute bound distinguish the signed values. Rational enclosures of Gaussian integrals, exponentials, logarithms, arctangents and square roots test the entropy, fourth coefficient and tail arithmetic. Inputs at orders five through eight have the same status as in the paper.
-* [Replay](../checks/replay.py) runs the [axiom audit](../lean/scripts/Audit.lean) and the [comparator](../lean/palomar/MayerRatios/comparator.json) on fresh exports from a trusted Lean build. The permitted proof axioms are `propext`, `Classical.choice` and `Quot.sound`. The challenge placeholders are confined to the statement side.
+| Paper | Lean declaration | Content |
+| --- | --- | --- |
+| Main theorem, Section 2 | [`graphRatio`](../lean/MayerRatios/Rods.lean#L56) | Uniform consecutive ratio bound for the signed sum over connected graphs. |
+| Main theorem, Section 2 | [`activityLaw`](../lean/MayerRatios/Activity.lean#L32) | The activity radius and the limit of the consecutive coefficient ratio. |
+| Main theorem, Section 2 | [`graphMayer_eq_mayer`](../lean/MayerRatios/Connected.lean#L56) | The signed connected graph definition equals the rooted tree definition at every order. |
+| Main theorem, Section 2 | [`thermodynamic`](../lean/MayerRatios/Positive.lean#L16) | Positive activity, with no assumption of analyticity at high activity. |
+| Main theorem, Section 2 | [`pressureSeries`](../lean/MayerRatios/Positive.lean#L27) | The positive-activity pressure coincides with the signed Mayer series through its radius. |
+| Theorem A, Section 3 | [`growthBounds`](../lean/MayerRatios/Activity.lean#L14) | Universal growth bounds and finite-order estimates. |
+| Theorem A, Section 3 | [`growthRange`](../lean/MayerRatios/Range.lean#L23) | The exact range is realized in dimension one. |
+| Theorem A, Section 3 | [`rodEquality`](../lean/MayerRatios/RodEquality.lean#L26) | Equivalent equality cases in the coefficient, growth and critical pressure bounds. |
+| Theorem A, Section 3 | [`coefficientEquality`](../lean/MayerRatios/HardEqual.lean#L82) | Equality at a single rooted coefficient characterizes rods. |
+| Theorem B, Section 4 | [`differenceBounds`](../lean/MayerRatios/Differences.lean#L20) | Higher differences on the exponential growth scale, uniformly over all interactions. |
+| Theorem B, Section 4 | [`pressureContinuation`](../lean/MayerRatios/Circle.lean#L17) | Holomorphic continuation of the pressure on the angular domain in physical units. |
+| Theorem B, Section 4 | [`pressureSingularity`](../lean/MayerRatios/CircleSingular.lean#L54) | No analytic germ at the negative endpoint can continue the pressure from the disc. |
+| Theorem C, Section 5 | [`dimensionEdge`](../lean/MayerRatios/Dimension.lean#L22) | Radial bound and critical tail at fixed dimension and interaction. |
+| Theorem C, Section 5 | [`uniformEdge`](../lean/MayerRatios/Boundary.lean#L32) | Differential inequality and uniform control up to the edge. |
+| Theorem C, Section 5 | [`edgeSum`](../lean/MayerRatios/Boundary.lean#L42) | Absolute convergence of the pressure at its critical modulus, with a universal bound. |
+| Theorem C, Section 5 | [`pressureCeiling`](../lean/MayerRatios/ValueCeiling.lean#L91) | Comparison with the unrooted Cayley series, followed by the radial tail. |
+| Theorem C, Section 5 | [`edgeRange`](../lean/MayerRatios/Value.lean#L70) | The full interval of limiting absolute pressures occurs already on the line. |
+| Theorem C, Section 5 | [`markedMass`](../lean/MayerRatios/BranchLaw.lean#L15) | Cumulative susceptibility at the edge. |
+| Theorem C, Section 5 | [`markedEdge`](../lean/MayerRatios/BranchLaw.lean#L24) | Divergence and lower growth of the susceptibility. |
+| Theorem C, Section 5 | [`volumeExp`](../lean/MayerRatios/Logarithm.lean#L16) | Finite regions have a zero-free closed disk, including the critical circle. |
+| Theorem D, Section 6 | [`cycleGap`](../lean/MayerRatios/CycleGap.lean#L76) | The triangle and four-cycle contributions force a logarithmic gap. |
+| Theorem D, Section 6 | [`cayleyLoss`](../lean/MayerRatios/CayleyLoss.lean#L50) | Loss relative to the Cayley value at each fixed order. |
+| Theorem D, Section 6 | [`treeEndpoint`](../lean/MayerRatios/TreeEndpoint.lean#L58) | A criterion for approach to the tree endpoint in varying dimension. |
+| Theorem E, Section 7 | [`fieldDomain`](../lean/MayerRatios/ProfileDomain.lean#L16) | A common zero-free region for all finite activity profiles. |
+| Theorem E, Section 7 | [`folnerDomain`](../lean/MayerRatios/ProfileHolomorphic.lean#L15) | Normalized holomorphic logarithms converge throughout the common zero-free region. |
+| Theorem F, Section 8 | [`freeBoundary`](../lean/MayerRatios/Shore.lean#L19) | All positive activities admit a two-sided estimate in terms of boundary interaction. |
+| Theorem F, Section 8 | [`boundaryCriterion`](../lean/MayerRatios/Shore.lean#L80) | A single pressure value detects Følner convergence. |
+| Theorem G, Section 9 | [`guardPressure`](../lean/MayerRatios/ShoreGuard.lean#L126) | Enlarging the region trades volume against residual boundary interaction. |
+| Theorem G, Section 9 | [`clippedPressure`](../lean/MayerRatios/Enclosure.lean#L18) | A pointwise choice of costs on the exterior. |
+| Theorem H, Section 10 | [`edgeApproach`](../lean/MayerRatios/Front.lean#L17) | Approaching the negative edge is equivalent to having arbitrarily full patches. |
+| Theorem H, Section 10 | [`edgeMultiplicity`](../lean/MayerRatios/Front.lean#L37) | Positive zero density requires a positive volume fraction at each fixed scale. |
+| Theorem H, Section 10 | [`edgeFull`](../lean/MayerRatios/FrontCover.lean#L114) | Full volume fraction at every scale is the Følner condition. |
+| Theorem I, Section 11 | [`shellPressure`](../lean/MayerRatios/MatrixFailure.lean#L20) | The exact pressure equation for a core of length three and an excluded shell. |
+| Theorem I, Section 11 | [`negativeSquare`](../lean/MayerRatios/MatrixFailure.lean#L28) | A translation-invariant gas with a negative Hankel direction. |
+| Theorem I, Section 11 | [`noSymmetricPowers`](../lean/MayerRatios/MatrixFailure.lean#L35) | Symmetric powers cannot represent these moments, even in a real pre-Hilbert space. |
+| Theorem J, Section 12 | [`lateFailure`](../lean/MayerRatios/MatrixFailure.lean#L43) | No finite initial block certifies Hankel positivity, even within this family. |
+| Theorem J, Section 12 | [`smoothFailure`](../lean/MayerRatios/SmoothFailure.lean#L18) | Arbitrarily late failure for smooth, even, compactly supported nonnegative potentials. |
+| Theorem K, Section 13 | [`nonrealObstruction`](../lean/MayerRatios/Nonreal.lean#L18) | No single analytic pressure on the upper and right half-planes extends the physical law. |
+| Theorem L, Section 14 | [`everyShiftFails`](../lean/MayerRatios/EveryShift.lean#L43) | Deleting any finite prefix still leaves a negative square for narrow gaps. |
+| Theorem L, Section 14 | [`fixedShiftPasses`](../lean/MayerRatios/TailTests.lean#L42) | Every fixed test with a fixed shift passes in a sufficiently small right neighbourhood. |
+| Theorem M, Section 15 | [`nonrealZeros`](../lean/MayerRatios/Zeros.lean#L61) | One activity for any probe gas certifies a positive density of nonreal zeros. |
+| Theorem M, Section 15 | [`shiftedFailure`](../lean/MayerRatios/ShiftedFailure.lean#L16) | A shifted obstruction for a gap of width one. |
+| Theorem M, Section 15 | [`smoothShifted`](../lean/MayerRatios/ShiftedFailure.lean#L24) | Smooth finite potentials can have a shifted negative square. |
+| Theorem N, Section 16 | [`softObstruction`](../lean/MayerRatios/SoftObstruction.lean#L17) | Theorem `th:robust`. No holomorphic upper continuation of the pressure germ exists and every shifted Hankel test eventually fails near each narrow gap. |
+| Theorem N, Section 16 | [`squareBranch`](../lean/MayerRatios/FocalBranch.lean#L18) | Regular continuation of the physical inverse to a punctured neighborhood of a simple branch point, with a holomorphic quadratic coordinate. |
+| Theorem N, Section 16 | [`smoothTails`](../lean/MayerRatios/SoftObstruction.lean#L37) | A smooth potential can pass a prescribed finite family of tests while having a negative square for every shift. |
+| Theorem O, Section 17 | [`monotoneMoments`](../lean/MayerRatios/MonotoneMoments.lean#L30) | The moment integral on a strictly decreasing curve for monotone gap weights. |
+| Theorem O, Section 17 | [`monotoneHankel`](../lean/MayerRatios/MonotoneMoments.lean#L41) | All the Hankel tests are strictly positive for nonzero polynomials. |
+| Theorem O, Section 17 | [`monotonePressure`](../lean/MayerRatios/MonotonePressure.lean#L55) | Analytic continuation of the pressure to the plane cut at the negative activity edge. |
+| Theorem O, Section 17 | [`monotoneJacobi`](../lean/MayerRatios/MonotoneMoments.lean#L48) | Orthonormal polynomials give a bounded symmetric tridiagonal representation. |
+| Theorem P, Section 18 | [`highBarrier`](../lean/MayerRatios/HighBarrier.lean#L18) | Positive linear density of partition zeros in any prescribed narrow sector. |
+| Theorem Q, Section 19 | [`lowBarrier`](../lean/MayerRatios/LowBarrier.lean#L16) | Low square barriers have no limiting zeros in the slit plane. |
+| Theorem R, Section 20 | [`cutTest`](../lean/MayerRatios/CutTest.lean#L31) | Testing only negative activities determines the largest possible excess growth. |
+| Theorem S, Section 21 | [`barrierTransition`](../lean/MayerRatios/SwitchTheorem.lean#L77) | At full width there is a sharp transition in the limiting location of partition zeros. |
+| Theorem T, Section 22 | [`sectorFree`](../lean/MayerRatios/Sector.lean#L19) | Tilted second moments give a sector without accumulation of zeros. |
+| Theorem T, Section 22 | [`atomSector`](../lean/MayerRatios/Sector.lean#L49) | A positive atom at the core suffices for a sector. |
+| Theorem U, Section 23 | [`genericSectors`](../lean/MayerRatios/SectorGeneric.lean#L57) | In the weak topology a generic fixed law has zeros in every positive sector. |
+| Theorem U, Section 23 | [`smoothSectors`](../lean/MayerRatios/SmoothSectors.lean#L17) | A fixed smooth monotone Mayer function with zeros in every positive sector. |
+| Theorem V, Section 24 | [`realZeros`](../lean/MayerRatios/RodsZeros.lean#L17) | Universal real-rootedness is equivalent to log concavity of the gap probabilities. |
+| Theorem X, Section 26 | [`intervals`](../lean/MayerRatios/IslandTest.lean#L29) | Uniform activity on unions of at most six intervals tests convexity of the gap cost. |
+| Theorem Y, Section 27 | [`concaveZeros`](../lean/MayerRatios/ConcaveZeros.lean#L18) | Log concavity of cell masses excludes limiting zeros away from the cut. |
+| Theorem Z, Section 28 | [`bondVariation`](../lean/MayerRatios/FlowBond.lean#L18) | Bond differentiation with a uniform bound for the error in the convolution. |
+| Theorem Z, Section 28 | [`criticalPoint`](../lean/MayerRatios/VaryPeak.lean#L16) | The characteristic map has an interior maximum at positive added mass. |
+| Theorem Z, Section 28 | [`diffuseLimit`](../lean/MayerRatios/FlowPoint.lean#L86) | Diffuse additions attain the lower bound in the limit. |
+| Theorem Z, Section 28 | [`infimumRadius`](../lean/MayerRatios/FlowExtremeDiffuse.lean#L104) | The infimum ranges over all repulsions above f with fixed extra mass. |
+| Theorem Z, Section 28 | [`holderRadius`](../lean/MayerRatios/Modulus.lean#L84) | Uniform modulus of the logarithmic activity radius on a fixed mass class. |
+| Theorem Z, Section 28 | [`maximumProfile`](../lean/MayerRatios/PhiMax.lean#L41) | The unique maximizer is characterized by the stationarity equation. |
+| Theorem Z, Section 28 | [`profileLimit`](../lean/MayerRatios/PhiLimit.lean#L74) | Leading loss of radius as the relative change tends to zero from the right. |
+| Theorem Z, Section 28 | [`optimalProfile`](../lean/MayerRatios/Phi.lean#L18) | Rods are exactly the interactions for which the uniform comparison is optimal. |
+| Theorem AA, Section 29 | [`strictChange`](../lean/MayerRatios/PhiRod.lean#L17) | Any individual increase of positive mass gives strict comparison, even for signed changes. |
+| Theorem AA, Section 29 | [`energyGap`](../lean/MayerRatios/EnergyGap.lean#L18) | Loss in the radius estimate from the closed path with four edges. |
+| Theorem AA, Section 29 | [`unattained`](../lean/MayerRatios/EnergyGap.lean#L45) | No positive addition of a fixed mass attains the infimal radius. |
+| Theorem AA, Section 29 | [`energyCriterion`](../lean/MayerRatios/EnergyCriterion.lean#L78) | The radius converges to its infimum precisely for additions of vanishing additive energy. |
+| Theorem AA, Section 29 | [`sharpExclusions`](../lean/MayerRatios/Optimum.lean#L166) | Sharp fixed-mass modulus for pure exclusions. |
+| Theorem AB, Sections 30 to 33 | [`sphereRepulsive`](../lean/MayerRatios/Sphere.lean#L15) | The hard-sphere interaction satisfies the assumptions. |
+| Theorem AB, Sections 30 to 33 | [`highPressure`](../lean/MayerRatios/HotLimit.lean#L79) | Convergence and error estimates from the packing, covering and volume comparison inequalities. |
+| Theorem AB, Sections 30 to 33 | [`densityRate`](../lean/MayerRatios/HotSlope.lean#L57) | A uniform estimate over all supporting slopes, including corners. |
+| Theorem AB, Sections 30 to 33 | [`entropyRate`](../lean/MayerRatios/HotEntropy.lean#L109) | The dual entropy with the same error order as the pressure. |
+| Theorem AH, Section 37 | [`exactCounts`](../lean/MayerRatios/EnclosureExact.lean#L14) | Deletion turns an interval large deviation principle into an exact count limit. |
+| Theorem AI, Section 38 | [`wallWeights`](../lean/MayerRatios/EnclosureWeights.lean#L36) | Deletion and comparison for arbitrary walls acting on entire configurations. |
+| Theorem AI, Section 38 | [`enclosedCounts`](../lean/MayerRatios/Enclosure.lean#L30) | From the bulk pressure limit to large deviations, exact counts and entropy under the enclosing hypotheses. |
+| Theorem AG, Section 40 | [`sphereThreshold`](../lean/MayerRatios/WallThreshold.lean#L17) | Necessary and sufficient scale for the free cube count law, given the bulk pressure limit. |

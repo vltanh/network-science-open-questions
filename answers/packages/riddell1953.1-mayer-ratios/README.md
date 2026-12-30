@@ -1,48 +1,49 @@
-# Mayer ratios and the high-activity pressure of hard spheres
+# Mayer ratios, partition zeros and close packing in repulsive gases
 
-[Research draft](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Lean statements](lean/palomar/MayerRatios/Challenge.lean) · [Comparator](lean/palomar/MayerRatios/comparator.json)
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Challenge](lean/palomar/MayerRatios/Challenge.lean) · [Solution](lean/palomar/MayerRatios/Solution.lean) · [Comparator](lean/palomar/MayerRatios/comparator.json)
 
-[Riddell and Uhlenbeck](../../../questions/riddell1953.1.json) ask how the coefficients of the activity and density series behave at high orders and whether hard spheres have a transition. The draft gives a **partial answer**. It leaves open the unconditional virial asymptotic in three dimensions and the existence of freezing.
+## The question and the answer
 
-## Activity coefficients
-
-For a bounded symmetric hard exclusion with a neighbourhood of the origin and null boundary, the Mayer coefficients satisfy
+[Riddell and Uhlenbeck](../../../questions/riddell1953.1.json) asked how the high orders of the pressure expansions of hard spheres behave and whether they can detect a transition. The expansion in activity has consecutive coefficient ratio
 
 $$
-\frac{b_{n+1}}{b_n}=-R_M^{-1}\left(1+O\left(\frac{\log n}{\sqrt n}\right)\right).
+-R_M\,\frac{b_{n+1}}{b_n}=1+O\!\left(\frac{\log n}{\sqrt n}\right).
 $$
 
-Theorem 1 gives finite upper and lower bounds on the radius $R_M$. The pressure has just one singularity on the circle, at $-R_M$. For three-dimensional balls of excluded volume $C$, Section 4 gives $CR_M<3/5$ using the upper bound on $B_5$ from the [virial sign draft](https://github.com/vltanh/network-science-open-questions/blob/27dfe2dd311a3197395f08d3507269cf206ad0fa/answers/packages/riddell1953.3-virial-signs/docs/paper.pdf). Theorem 2 bounds the absolute tail at the radius by $O(N^{-3/4})$. A two-sided power law $|b_n|R_M^n\asymp n^{-\theta}$ would require $7/4\le\theta\le5/2$.
+The estimate is uniform in dimension and the integrable repulsive interaction. The only singularity on the convergence circle is at negative activity. The density expansion is a different series. Its unconditional large-order behaviour in three dimensions and the existence of freezing remain open.
 
-## Physical pressure and density coefficients
+## How to read the paper
 
-For unit diameter in three dimensions write $p(t)=P(e^t)$, with pressure in thermal units. Theorem 3 gives
+* Section 2 derives the ratio from connected graphs by cutting trees and varying local leaf choices. Sections 3 to 10 study the radius, critical pressure, boundary effects and the geometry of zeros.
+* Sections 11 to 27 separate positivity of moment matrices, continuation of pressure and reality of partition zeros. Smooth bounded repulsions on the line can pass any prescribed finite list of shifted moment tests while failing eventually for every shift.
+* Sections 28 and 29 optimize the radius under changes of the interaction. Sections 30 to 40 study close packing, the leading equation of state on compatible tori, boundary conditions and exact counts. Sections 41 to 43 treat conditional virial tests and local order.
 
-$$
-\frac{p(t)}{\sqrt2}=t-3\log t+\gamma-3+O(t^{-1/12}\log^2t).
-$$
+The [formalization guide](docs/REPORT.md) gives the scope of each checked statement. The ratio starts with the signed graph integral. The high-activity implications require geometric estimates proved in the paper. The order-of-limits arguments on tori are in the paper.
 
-Here $\gamma$ is a limit of logarithmic volumes per site for periodic close packings. The thermodynamic limit comes first. Theorem 17 bounds the error of fitting a close packing to a stationary Gibbs configuration. On a fixed ball of radius at least two the error has scale $1/t$ in probability.
+## Reproduction
 
-Let $a_j=B_{j+1}(\sqrt2)^j$. If the physical pressure is real analytic at all positive activities, a one-sided bound on $a_j$ forces its Cesàro mean to tend to three and fixes the sum of $\sum_{j\ge1}(a_j-3)/j$. Theorem 4 allows a weaker condition on interval sums. Corollary 16 gives finite tests for a pressure singularity. It uses order-five and order-six inequalities from the [virial sign draft](https://github.com/vltanh/network-science-open-questions/blob/27dfe2dd311a3197395f08d3507269cf206ad0fa/answers/packages/riddell1953.3-virial-signs/docs/paper.pdf). If $P$ is real analytic on $0<z<e^{108}$, the weighted deficit $\sum_{j\ge6}(3-a_j)_+(84/85)^{3j}/j$ exceeds $0.030$. A test at activities below $e^{46}$ uses additional lower bounds at orders six through eight as hypotheses.
-
-## Verification
-
-Run the arithmetic and combinatorial checks from this directory with Python 3.11 or later and assertions enabled. They use the standard library. The [report](docs/REPORT.md) describes their scope, the mathematical inputs and the Lean implications.
+Use Python 3.11 or later. Lean and Mathlib are pinned by `lean/lean-toolchain` and `lean/lake-manifest.json`. Run from the package root.
 
 ```sh
-sha256sum -c MANIFEST.sha256
-python3 checks/trees.py
-python3 checks/projection.py
-python3 checks/geometry.py
-python3 checks/entropy.py
+python3 -B checks/challenge.py
+(cd lean && lake exe cache get && lake build)
+(cd lean && lake env lean scripts/Audit.lean)
+(cd lean && lake env lake comparator --config=palomar/MayerRatios/comparator.json)
+python3 -B checks/replay.py
 ```
 
-The [archive](submission.zip) contains the Lean project at its root. The challenge declares the target statements with placeholders. The [solution](lean/palomar/MayerRatios/Solution.lean) imports the proofs independently. Use the [pinned Lean toolchain](lean/lean-toolchain) and a trusted local build for the [axiom audit and comparator replay](checks/replay.py).
+The standard comparator uses bubblewrap. The replay script checks fresh exports of a trusted build using Lean, Nanoda and verified Con-Ron. The permitted axioms are propositional extensionality, classical choice and quotient soundness. The statement templates in Challenge are separate from the proofs in Solution.
+
+The finite examples use the Python standard library. Keep assertions enabled.
 
 ```sh
-(cd lean && lake build)
-python3 checks/replay.py
+python3 -B checks/trees.py
+python3 -B checks/jacobi.py
+python3 -B checks/projection.py
+python3 -B checks/geometry.py
+python3 -B checks/entropy.py
 ```
 
-[Credits](CREDITS.md) identify the research and verification roles.
+The checks cover rooted trees and local choices, moment witnesses, the interval example and its real-root count, contact stars and periodic cells, and rational bounds used in the entropy and conditional virial tests.
+
+The [archive](submission.zip) contains the Lean project. Its [digest](submission.zip.sha256) and the [package manifest](MANIFEST.sha256) can be checked from this directory with `sha256sum -c submission.zip.sha256` and `sha256sum -c MANIFEST.sha256`. Compile `docs/paper.tex` with pdfLaTeX until the cross-references settle. See [credits](CREDITS.md) for sources and AI use.

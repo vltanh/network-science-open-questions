@@ -192,51 +192,77 @@ def cyclic(size, excluded, order):
                 if n + len(nxt) <= order:
                     ways[n + len(nxt)][nxt] += cnt
 
-    # Exhaust occupied levels up to a fixed test size. A retained location
-    # is at an odd level, so its predecessors and children are unretained.
-    limit = 5
-    retained = (0, size // 2)
-    assert not close(*retained)
-    assert all(sum(close(x, v) for v in retained) <= 1 for x in group)
-    counts = Counter()
 
-    def visit(levels, n):
-        # Count a base only if every occupied retained site is mandatory.
-        ext = levels + [frozenset(), frozenset()]
-        free = 0
-        for l in range(1, len(levels) + 1, 2):
-            for x in retained:
-                others = ext[l] - {x}
-                if x in ext[l]:
-                    if all(cover(others, y) for y in ext[l + 1]):
-                        break
-                elif cover(ext[l - 1], x) and not cover(others, x):
-                    free += 1
-            else:
-                continue
-            break
-        else:
-            counts[n, free] += 1
-        for nxt in transitions[levels[-1]]:
-            if n + len(nxt) <= limit:
-                visit(levels + [nxt], n + len(nxt))
+def split_branches(included, available, conflicts):
+    for i, j in conflicts:
+        if i not in available or j not in available:
+            continue
+        if i in included and j in included:
+            return
+        if i in included:
+            i, j = j, i
+        yield from split_branches(included, available - {i}, conflicts)
+        if j not in included:
+            yield from split_branches(included | {i}, available - {j}, conflicts)
+        return
+    free = available - included
+    if len(free) > len(included) + 1:
+        i = min(free)
+        yield from split_branches(included, available - {i}, ())
+        yield from split_branches(included | {i}, available, ())
+    else:
+        yield len(included), len(free)
 
-    visit([starts], 0)
-    for j in range(limit + 1):
-        counted = sum(c * comb(m, j - k) for (k, m), c in counts.items() if k <= j)
-        assert counted == u[j] * C**j
+
+def temporary_leaves(limit):
+    """Check the marked-tree identity with an independent fair conflict on each optional pair."""
+    sums = [F(1)]
+    for size in range(1, limit + 1):
+        pairs = list(combinations(range(size + 1), 2))
+        vertices = set(range(1, size + 1))
+        totals = [F(0)] * (size + 1)
+        full = F(0)
+        for req, opt in rooted_trees(size):
+            degree = Counter()
+            tests = []
+            for idx, edge in enumerate(pairs):
+                if req >> idx & 1:
+                    degree.update(edge)
+                if opt >> idx & 1:
+                    tests.append(edge)
+            leaves = {v for v in vertices if degree[v] == 1}
+            fixed = vertices - leaves
+            prob = F(1, 1 << len(tests))
+            full += prob
+            for flags in product((False, True), repeat=len(tests)):
+                conflicts = [p for p, flag in zip(tests, flags) if flag]
+                branches = Counter(split_branches(fixed, vertices, conflicts))
+                for k, m in branches:
+                    assert m <= k + 1 and k + m <= size
+                    assert k <= m or len(leaves) + 2 * k + m <= 2 * size
+                for n in range(len(fixed), size + 1):
+                    direct = 0
+                    for extra in combinations(leaves, n - len(fixed)):
+                        kept = fixed.union(extra)
+                        direct += not any(i in kept and j in kept for i, j in conflicts)
+                    expanded = sum(c * comb(m, n-k) for (k, m), c in branches.items() if k <= n)
+                    assert direct == expanded
+                    totals[n] += direct * prob
+        sums.append(full)
+        assert totals == [comb(size,n)*(n+1)**(size-n)*sums[n] for n in range(size+1)]
 
 
 def verify():
     for n in range(1, 5):
         graph_test(n)
+    temporary_leaves(5)
     tonks(40)
     cyclic(7, {0, 1, 6}, 12)
     cyclic(11, {0, 2, 9}, 12)
     cyclic(12, {0, 1, 2, 10, 11}, 12)
     cyclic(13, {0, 1, 4, 9, 12}, 12)
     print(
-        "Tree partitions, cyclic cavity and mixture tests, and rod coefficients verified."
+        "Tree partitions, cyclic models, temporary leaves, and rod coefficients verified."
     )
 
 
