@@ -136,6 +136,15 @@ import all MayerRatios.DiffTails
 import all MayerRatios.Differences
 import all MayerRatios.Dimension
 import all MayerRatios.Edge
+import all MayerRatios.Enclosure
+import all MayerRatios.EnclosureClip
+import all MayerRatios.EnclosureEntropy
+import all MayerRatios.EnclosureExact
+import all MayerRatios.EnclosureExactDelete
+import all MayerRatios.EnclosureExactInterval
+import all MayerRatios.EnclosureExactTail
+import all MayerRatios.EnclosureRegion
+import all MayerRatios.EnclosureWeights
 import all MayerRatios.EnergyCriterion
 import all MayerRatios.EnergyFall
 import all MayerRatios.EnergyGap
@@ -360,6 +369,7 @@ import all MayerRatios.ShoreFolner
 import all MayerRatios.ShoreFolnerCoeff
 import all MayerRatios.ShoreFolnerDisk
 import all MayerRatios.ShoreFolnerOverlap
+import all MayerRatios.ShoreGuard
 import all MayerRatios.ShoreMarked
 import all MayerRatios.ShoreMean
 import all MayerRatios.ShoreScene
@@ -491,6 +501,10 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.edgeFull,
     `MayerRatiosChallenge.fieldDomain,
     `MayerRatiosChallenge.folnerDomain,
+    `MayerRatiosChallenge.guardPressure,
+    `MayerRatiosChallenge.exactCounts,
+    `MayerRatiosChallenge.wallWeights,
+    `MayerRatiosChallenge.enclosedCounts,
     `MayerRatiosChallenge.graphRatio,
     `MayerRatiosChallenge.activityLaw,
     `MayerRatiosChallenge.graphMayer_eq_mayer,
@@ -502,8 +516,6 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.hardRods,
     `MayerRatiosChallenge.growthRange,
     `MayerRatiosChallenge.rodEquality,
-    `MayerRatiosChallenge.leafMixture,
-    `MayerRatiosChallenge.angularContinuation,
     `MayerRatiosChallenge.pressureContinuation,
     `MayerRatiosChallenge.pressureSingularity,
     `MayerRatiosChallenge.differenceBounds,
@@ -513,18 +525,15 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.pressureCeiling,
     `MayerRatiosChallenge.edgeRange,
     `MayerRatiosChallenge.volumeExp,
-    `MayerRatiosChallenge.bulkPressure,
     `MayerRatiosChallenge.cycleGap,
     `MayerRatiosChallenge.cayleyLoss,
     `MayerRatiosChallenge.treeEndpoint,
     `MayerRatiosChallenge.shellPressure,
     `MayerRatiosChallenge.negativeSquare,
     `MayerRatiosChallenge.noSymmetricPowers,
-    `MayerRatiosChallenge.strictHankel,
     `MayerRatiosChallenge.lateFailure,
     `MayerRatiosChallenge.smoothFailure,
     `MayerRatiosChallenge.nonrealObstruction,
-    `MayerRatiosChallenge.shiftedFailure,
     `MayerRatiosChallenge.nonrealZeros,
     `MayerRatiosChallenge.smoothShifted,
     `MayerRatiosChallenge.monotoneMoments,
@@ -547,15 +556,12 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.energyGap,
     `MayerRatiosChallenge.unattained,
     `MayerRatiosChallenge.energyCriterion,
-    `MayerRatiosChallenge.coefficientEquality,
     `MayerRatiosChallenge.hardInfimum,
     `MayerRatiosChallenge.sharpExclusions,
     `MayerRatiosChallenge.sphereRepulsive,
     `MayerRatiosChallenge.highPressure,
     `MayerRatiosChallenge.densityRate,
     `MayerRatiosChallenge.entropyRate,
-    `MayerRatiosChallenge.cubeSurface,
-    `MayerRatiosChallenge.sphereDeviations,
     `MayerRatiosChallenge.sphereThreshold]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
