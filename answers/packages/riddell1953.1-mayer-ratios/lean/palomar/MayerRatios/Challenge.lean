@@ -259,6 +259,35 @@ def Renews (V A U : ℕ → ℝ) : Prop := V 0 = 1 ∧ ∀ n, V (n+1) = convolut
 
 -- END SHARED CAVITY DEFINITIONS
 
+-- BEGIN SHARED VOLUME DEFINITIONS
+/-- All pairs of distinct particles carry the physical Boltzmann factor. -/
+def boltzmann [Fintype ι] (f : Space d → ℝ) (x : ι → Space d) :=
+  ∏ e ∈ (⊤ : SimpleGraph ι).edgeFinset, (1 - f (x e.out.1 - x e.out.2))
+
+def inside [Fintype ι] (D : Set (Space d)) (x : ι → Space d) : ℝ :=
+  ∏ j, D.indicator (fun _ => (1:ℝ)) (x j)
+
+/-- The grand partition coefficients in a finite region. -/
+def gasCoeff (f : Space d → ℝ) (D : Set (Space d)) (n : ℕ) :=
+  (∫ x : Fin n → Space d, inside D x * boltzmann f x) / n.factorial
+
+def gasSum (f : Space d → ℝ) (D : Set (Space d)) (z : ℂ) :=
+  ∑' n, (gasCoeff f D n : ℂ) * z^n
+
+/-- Connected coefficient before dividing by the region volume. -/
+def clusterCoeff (f : Space d → ℝ) (D : Set (Space d)) : ℕ → ℝ
+  | 0 => 0
+  | n+1 => (∫ x : Option (Fin n) → Space d, inside D x *
+      connectedKernel (Fin n) f (fun j => x (some j) - x none)) / (n+1).factorial
+
+def clusterSum (f : Space d → ℝ) (D : Set (Space d)) (z : ℂ) :=
+  ∑' n, (clusterCoeff f D n : ℂ) * z^n
+
+/-- Cubes with side length N, based at the origin. -/
+def cube (d N : ℕ) : Set (Space d) := Set.Icc 0 (fun _ => (N:ℝ))
+
+-- END SHARED VOLUME DEFINITIONS
+
 end
 end MayerRatios
 
@@ -432,6 +461,40 @@ theorem densityDecay :
     ∃ K : ℝ, 0 < K ∧ ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
       Repulsive f → ∀ n : ℕ,
       rooted f n / growth f ^ n * Real.sqrt (Real.sqrt (n+1:ℝ)) ≤ K := by sorry
+
+/-- Group configurations by the component of a distinguished particle. -/
+theorem volumeRecursion {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    {D : Set (Space d)} (hD : MeasurableSet D) (hV : volume D ≠ ⊤) :
+    gasCoeff f D 0 = 1 ∧
+    (∀ n : ℕ, 0 ≤ gasCoeff f D n ∧
+      gasCoeff f D n ≤ (volume.real D)^n / n.factorial) ∧
+    LogRates (gasCoeff f D) (fun j => (j+1:ℝ)*clusterCoeff f D (j+1)) := by sorry
+
+/-- Finite-volume connected coefficients are dominated by the infinite-volume ones. -/
+theorem volumeBound {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f)
+    {D : Set (Space d)} (hD : MeasurableSet D) (hV : volume D ≠ ⊤) (n : ℕ) :
+    |clusterCoeff f D n| ≤ volume.real D * |mayer f n| := by sorry
+
+/-- Coefficientwise pressure in growing boxes. -/
+theorem volumeLimit {d : ℕ} {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
+    Tendsto (fun N => clusterCoeff f (cube d N) n / (N:ℝ)^d) atTop
+      (𝓝 (graphMayer f n)) := by sorry
+
+/-- Finite regions have a zero-free closed disk, including the critical circle. -/
+theorem volumeExp {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {D : Set (Space d)} (hD : MeasurableSet D) (hV : volume D ≠ ⊤)
+    (z : ℂ) (hz : ‖z‖ ≤ radius f) :
+    Summable (fun n => (gasCoeff f D n : ℂ) * z^n) ∧
+    Summable (fun n => (clusterCoeff f D n : ℂ) * z^n) ∧
+    gasSum f D z = Complex.exp (clusterSum f D z) ∧ gasSum f D z ≠ 0 ∧
+    Real.exp (-(2*volume.real D / mass f)) ≤ ‖gasSum f D z‖ := by sorry
+
+/-- Thermodynamic limit of the branch of the logarithm with value zero at the origin. -/
+theorem bulkPressure {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let P := fun z : ℂ => ∑' n, (mayer f n : ℂ) * z^n
+    (∀ z : ℂ, ‖z‖ ≤ radius f → Summable (fun n => (mayer f n : ℂ) * z^n)) ∧
+    TendstoUniformlyOn (fun N z => clusterSum f (cube d N) z / (N:ℂ)^d)
+      P atTop {z : ℂ | ‖z‖ ≤ radius f} := by sorry
 
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
