@@ -226,6 +226,15 @@ theorem canonicalPressureLimit {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
     (hw : ShellBounds N Q δ) {t : ℝ} (ht : supportsLine (physicalPressure hardCore) t (density δ)) :
     Tendsto (fun j => pressureAt (N j) (Q j) δ) atTop (𝓝 (physicalPressure hardCore t)) := by sorry
 
+/-- At fixed positive excess volume the limiting sequence eventually has a volume derivative. -/
+theorem canonicalVolumeDerivative {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
+    (hs : StrictConvexOn ℝ Set.univ (physicalPressure hardCore))
+    {N : ℕ → ℕ} {Q : ℕ → ℝ → ℝ} (hc : CanonicalLimit N Q) {δ : ℝ} (hd : 0 < δ)
+    (hw : ShellBounds N Q δ) {t : ℝ} (ht : supportsLine (physicalPressure hardCore) t (density δ)) :
+    ∀ᶠ j in atTop, HasDerivAt
+      (fun V : ℝ => Real.log (Q j (closeDensity / (N j:ℝ) * V - 1)))
+      (pressureAt (N j) (Q j) δ) ((N j:ℝ) * (1+δ) / closeDensity) := by sorry
+
 /-- Iterated limits for periodic cells under the geometric and ensemble estimates. -/
 theorem periodicLimits (hc : ContactBounds)
     (hs : StrictConvexOn ℝ Set.univ (physicalPressure hardCore))
