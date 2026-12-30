@@ -1,5 +1,6 @@
 module
 
+public import MayerRatios.Angular
 public import MayerRatios.Averages
 public import MayerRatios.Dimension
 public import MayerRatios.HotEntropy
@@ -501,6 +502,19 @@ theorem sharpHolder {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
       ∃ q ∈ Set.Ioo (0:ℝ) b, (∫ x, |g x - f x|) ≤ q^3 ∧
         a*q^2 < Real.log (radius f) - Real.log (radius g) := by
   exact MayerRatios.sharpHolder ha hb
+
+/-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
+theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}
+    (ht : 0 < t) (hc : 0 < c) (hB : 0 ≤ B) (hq : 0 < q) (hq' : q < 1)
+    (ha : ∀ i, 0 ≤ a i) (hv : ∀ n, HasSum (term t a n) (v n))
+    (cap : ∀ n, v n ≤ 1) (hr : ∀ n, rare t c a n ≤ B * q^n) :
+    ∃ F : ℂ → ℂ,
+      (∀ z : ℂ, ‖z‖ < 1 → HasSum (fun n => (v n : ℂ) * z^n) (F z)) ∧
+      (∀ z : ℂ, ‖z‖ ≤ 1 → z ≠ 1 → DifferentiableAt ℂ F z) ∧
+      ∀ z : ℂ, q * ‖z‖ < 1 →
+        (∃ α : ℝ, 0 < α ∧ ‖z‖ < Real.exp (α*c) ∧
+          ‖1 + t*z‖ < (1+t)*Real.exp (-α)) → DifferentiableAt ℂ F z := by
+  exact MayerRatios.binomialContinuation ht hc hB hq hq' ha hv cap hr
 
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :

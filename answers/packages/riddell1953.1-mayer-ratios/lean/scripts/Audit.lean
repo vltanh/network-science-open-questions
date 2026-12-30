@@ -5,6 +5,9 @@ import all MayerRatios.Abel
 import all MayerRatios.AbelIdentity
 import all MayerRatios.Activity
 import all MayerRatios.Anchor
+import all MayerRatios.Angular
+import all MayerRatios.AngularBound
+import all MayerRatios.AngularSeries
 import all MayerRatios.Averages
 import all MayerRatios.Averaging
 import all MayerRatios.Background
@@ -259,6 +262,7 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.edgeRange,
     `MayerRatiosChallenge.holderRadius,
     `MayerRatiosChallenge.sharpHolder,
+    `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
     `MayerRatiosChallenge.curvature,
