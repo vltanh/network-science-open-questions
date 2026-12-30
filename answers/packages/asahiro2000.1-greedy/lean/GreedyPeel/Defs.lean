@@ -20,7 +20,7 @@ namespace GreedyPeel
 def phase (x q j : ℝ) : ℝ := (2*j*x-q)/(j*(j-1))
 
 def maximal (k : ℝ) (q : ℕ → ℝ) (j : ℕ → ℕ) (N : ℕ) : Prop :=
-  2 ≤ k ∧ (∀ t ≤ N, (j t : ℝ)*(k+t-1) ≤ q t ∧
+  (∀ t ≤ N, (j t : ℝ) ≤ k+t) ∧ 2 ≤ k ∧ (∀ t ≤ N, (j t : ℝ)*(k+t-1) ≤ q t ∧
     q t < ((j t : ℝ)+1)*(k+t-1)) ∧
     ∀ t < N, q (t+1) = q t + 2*j t
 

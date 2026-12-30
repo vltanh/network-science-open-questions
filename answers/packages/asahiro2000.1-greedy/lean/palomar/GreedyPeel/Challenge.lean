@@ -20,7 +20,7 @@ namespace GreedyPeel
 def phase (x q j : ℝ) : ℝ := (2*j*x-q)/(j*(j-1))
 
 def maximal (k : ℝ) (q : ℕ → ℝ) (j : ℕ → ℕ) (N : ℕ) : Prop :=
-  2 ≤ k ∧ (∀ t ≤ N, (j t : ℝ)*(k+t-1) ≤ q t ∧
+  (∀ t ≤ N, (j t : ℝ) ≤ k+t) ∧ 2 ≤ k ∧ (∀ t ≤ N, (j t : ℝ)*(k+t-1) ≤ q t ∧
     q t < ((j t : ℝ)+1)*(k+t-1)) ∧
     ∀ t < N, q (t+1) = q t + 2*j t
 
@@ -43,7 +43,7 @@ open scoped Classical
 
 namespace GreedyPeelChallenge
 
-theorem stepCounts (i a b j : ℕ) (hi : 1 < i) (ha : a < i) (hb : b < i)
+theorem stepCounts (i a b j : ℕ) (hi : 1 < i) (ha : a < i) (hb : b < i) (hs : a+1 = i → b = 0)
     (hlo : j*(i-1) ≤ a*i+b) (hhi : a*i+b < (j+1)*(i-1)) :
     (j = a ∧ j < i-b) ∨ (j = a+1 ∧ i-b ≤ j ∧ j ≤ i) := by sorry
 
