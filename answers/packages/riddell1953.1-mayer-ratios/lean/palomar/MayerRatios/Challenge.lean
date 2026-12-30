@@ -406,6 +406,33 @@ theorem edgeSum {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) 
     Summable (fun n => rooted f n * r^(n+1) / (n+1:ℝ)) ∧
       edgePressure (rooted f) r ≤ 2 := by sorry
 
+/-- The scaled radial profile is dominated by the hard-rod profile. -/
+theorem radialProfile {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (x : ℝ) (hx : 0 ≤ x) (hr : x < (growth f)⁻¹) :
+    let z := x * stepSeries (rooted f) x
+    let w := z / (2+z)
+    edgePressure (rooted f) x ≤ 2*w ∧ w * Real.exp (1-w) ≤ x * growth f := by sorry
+
+/-- Absolute mass in the tail at the radius of convergence. -/
+theorem pressureTail {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (N : ℕ) (hN : 1 ≤ N) :
+    let r := (growth f)⁻¹
+    edgePressure (rooted f) r -
+      (∑ n ∈ Finset.range N, rooted f n * r^(n+1) / (n+1:ℝ)) ≤
+      6 / Real.sqrt N := by sorry
+
+/-- An interval of density coefficients has at most square-root mass. -/
+theorem localMass {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (k m : ℕ) :
+    ∑ j ∈ Finset.range m, rooted f (k+j) / growth f ^ (k+j) ≤
+      20 * Real.sqrt m := by sorry
+
+/-- Pointwise decay at the radius, uniformly in the model. -/
+theorem densityDecay :
+    ∃ K : ℝ, 0 < K ∧ ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
+      Repulsive f → ∀ n : ℕ,
+      rooted f n / growth f ^ n * Real.sqrt (Real.sqrt (n+1:ℝ)) ≤ K := by sorry
+
 /-- The first nontrivial coefficient has an absolute gap from one. -/
 theorem initialGrowth {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
     rooted f 0 = 1 ∧ rooted f 1 = 1 ∧ 9/8 ≤ rooted f 2 := by sorry
