@@ -529,6 +529,14 @@ theorem stopped_weight (Γ : ℕ) :
       avg (fun ω : Fin L → Pair V => total (fun x => activity q r x * W x) 0 ω) ≤
         K * avg (fun ω : Fin L → Pair V => W (lastSuccess q r 0 ω)) := SparseColours.Occ.stopped_weight Γ
 
+theorem main_answer : MainAnswer := SparseColours.Occ.main_answer
+
+theorem location_law : LocationLaw := SparseColours.Occ.location_law
+
+theorem local_law : LocalLaw := SparseColours.Occ.local_law
+
+theorem critical_tests : CriticalTests := SparseColours.Occ.critical_tests
+
 theorem chromatic_law : ChromaticLaw := SparseColours.Occ.chromatic_law
 
 theorem crossing_window : CrossingWindow := SparseColours.Occ.crossing_window

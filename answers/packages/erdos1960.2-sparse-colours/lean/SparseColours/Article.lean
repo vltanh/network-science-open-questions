@@ -42,13 +42,22 @@ theorem defect_curve : DefectCurve where
   floor_probability := @floor_probability
   quadratic_onset := @quadratic_onset
 
+theorem main_answer : MainAnswer where
+  toWidthLaw := crossing_window.toWidthLaw
+  restart_mean := @restart_mean
+
+theorem location_law : LocationLaw := defect_curve.toLocationLaw
+
+theorem critical_tests : CriticalTests := defect_curve.toCriticalTests
+
+theorem local_law : LocalLaw := crossing_window.toLocalLaw
+
 theorem occupation_estimates : OccupationEstimates where
   stopped_weight := @stopped_weight
   exponential_occupation := @exponential_occupation
   capped_variance := @capped_variance
   late_independent := @late_independent
   uniform_occupation := @uniform_occupation
-  restart_mean := @restart_mean
 
 theorem leaf_comparison : LeafComparison where
   sensitivity := @sensitivity
