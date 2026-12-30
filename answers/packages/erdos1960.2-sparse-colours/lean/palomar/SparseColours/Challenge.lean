@@ -6,6 +6,7 @@ public import SparseColours.SlopeChordDefs
 public import SparseColours.VectorSharpDefs
 public import SparseColours.EarlyDefs
 public import SparseColours.ProfileDefs
+public import SparseColours.SurplusDefs
 
 public section
 
@@ -490,5 +491,13 @@ theorem shift_obstruction : ShiftObstruction := by sorry
 theorem early_law : EarlyLaw := by sorry
 
 theorem profile_law : ProfileLaw := by sorry
+
+theorem surplus_witness {V : Type} [Fintype V] (q : ℕ) [NeZero q] (hq : 3 ≤ q)
+    (x : Multiset (Pair V)) (hs : (x.map (fun e => ({e.val.1,e.val.2} : Finset V))).Nodup) :
+    ∃ F : Finset (Finset V), (∀ S ∈ F, S.Nonempty) ∧
+      (∀ S ∈ F, ∀ T ∈ F, S ≠ T → Disjoint S T) ∧
+      opt q x = ∑ S ∈ F, opt q (insideSet S x) ∧
+      ∀ S ∈ F, 1 ≤ opt q (insideSet S x) ∧
+        S.card + q * opt q (insideSet S x) ≤ (insideSet S x).card + (if q = 3 then 1 else 0) := by sorry
 
 end SparseColoursChallenge
