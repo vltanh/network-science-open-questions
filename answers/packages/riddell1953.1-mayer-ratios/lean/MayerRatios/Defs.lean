@@ -451,6 +451,16 @@ structure JacobiModel (M : ℕ → ℝ) (B : ℝ) (J : ℕ → ℕ → ℝ) : Pr
   powers : ∀ n, firstColumn J n 0 = M n
 
 
+/-- Total interaction between points of two regions. -/
+def crossing {d : ℕ} (f : Space d → ℝ) (A E : Set (Space d)) : ℝ :=
+  ∫ x in A, ∫ y in E, f (x-y)
+
+/-- Translation criterion for finite positive volume regions. -/
+def folner {d : ℕ} (A : ℕ → Set (Space d)) :=
+  ∀ u : Space d, Tendsto (fun n =>
+    volume.real {x | x ∈ A n ∧ x+u ∉ A n} / volume.real (A n)) atTop (𝓝 0)
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS

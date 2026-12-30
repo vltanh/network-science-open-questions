@@ -466,6 +466,16 @@ structure JacobiModel (M : ℕ → ℝ) (B : ℝ) (J : ℕ → ℕ → ℝ) : Pr
   powers : ∀ n, firstColumn J n 0 = M n
 
 
+/-- Total interaction between points of two regions. -/
+def crossing {d : ℕ} (f : Space d → ℝ) (A E : Set (Space d)) : ℝ :=
+  ∫ x in A, ∫ y in E, f (x-y)
+
+/-- Translation criterion for finite positive volume regions. -/
+def folner {d : ℕ} (A : ℕ → Set (Space d)) :=
+  ∀ u : Space d, Tendsto (fun n =>
+    volume.real {x | x ∈ A n ∧ x+u ∉ A n} / volume.real (A n)) atTop (𝓝 0)
+
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
@@ -493,6 +503,27 @@ theorem fixedShiftPasses (j m : ℕ) :
       0 < hankel (fun n => moment (shell b) (n+j)) m c := by sorry
 
 
+
+/-- All positive activities admit a two-sided estimate in terms of boundary interaction. -/
+theorem freeBoundary {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : Set (Space d)} (ha : MeasurableSet A) (hv : volume A ≠ ⊤) (t : ℝ) :
+    let z := Real.exp t
+    let D := logPartition f A t - volume.real A * physicalPressure f t
+    z^2 / 2 * Real.exp (-2*z*mass f) * crossing f A Aᶜ ≤ D ∧
+      D ≤ z^2 * crossing f A Aᶜ := by sorry
+
+/-- Pressure convergence at a single activity is equivalent to translation invariance
+in the limit. The normalized logarithms then converge uniformly throughout the disk. -/
+theorem boundaryCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    let p := fun n t => logPartition f (A n) t / volume.real (A n)
+    let P := fun z : ℂ => ∑' n, (graphMayer f n : ℂ) * z^n
+    ((∃ t : ℝ, Tendsto (fun n => p n t) atTop (𝓝 (physicalPressure f t))) ↔ folner A) ∧
+    (folner A ↔ ((∀ M : ℝ, TendstoUniformlyOn p (physicalPressure f) atTop (Set.Iic M)) ∧
+      TendstoUniformlyOn (fun n z => clusterSum f (A n) z / (volume.real (A n) : ℂ))
+        P atTop {z : ℂ | ‖z‖ ≤ radius f})) := by sorry
+
+
 /-- Version of the uniform ratio theorem for the signed connected graph integral. -/
 theorem graphRatio :
     ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ d : ℕ, 0 < d → ∀ f : Space d → ℝ,
@@ -510,11 +541,6 @@ theorem activityLaw {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive
 /-- The signed connected graph definition equals the rooted tree definition at every order. -/
 theorem graphMayer_eq_mayer {f : Space d → ℝ} (hf : Repulsive f) :
     graphMayer f = mayer f := by sorry
-
-/-- Each connected graph and their finite signed sum have finite absolute integral. -/
-theorem connectedIntegrable (ι : Type) [Fintype ι] {f : Space d → ℝ} (hf : Repulsive f) :
-    (∀ G ∈ connectedGraphs ι, Integrable (graphKernel f G) volume) ∧
-      Integrable (connectedKernel ι f) volume := by sorry
 
 /-- Finite enclosures of the exponential growth constant. -/
 theorem growthBounds {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
@@ -613,13 +639,6 @@ theorem edgeSum {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) 
     let r := (growth f)⁻¹
     Summable (fun n => rooted f n * r^(n+1) / (n+1:ℝ)) ∧
       edgePressure (rooted f) r ≤ 2 := by sorry
-
-/-- The scaled radial profile is dominated by the hard-rod profile. -/
-theorem radialProfile {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
-    (x : ℝ) (hx : 0 ≤ x) (hr : x < (growth f)⁻¹) :
-    let z := x * stepSeries (rooted f) x
-    let w := z / (2+z)
-    edgePressure (rooted f) x ≤ 2*w ∧ w * Real.exp (1-w) ≤ x * growth f := by sorry
 
 /-- Pointwise decay at the dimension-dependent exponent. -/
 theorem dimensionDecay {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
@@ -927,25 +946,6 @@ theorem cubeSurface (L : ℕ) (hL : 0 < L) (t : ℝ) :
     let p := physicalPressure hardCore t
     p ≤ boxPressure hardCore L t ∧
       boxPressure hardCore L t ≤ (1 + 1 / (L:ℝ))^3 * p := by sorry
-
-/-- The pressure correction for growing free cubes when activity also varies. -/
-theorem cubeExcess {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
-    {L : ℕ → ℕ} (hL : Tendsto L atTop atTop)
-    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
-    (hs : Tendsto (fun j => t j / (L j:ℝ)) atTop (𝓝 0)) :
-    Tendsto (fun j => logPartition hardCore (cube 3 (L j)) (t j) / Counts.speed (L j)
-      - t j + 3 * Real.log (t j) + 3) atTop (𝓝 γ) := by sorry
-
-/-- Exponential tilting of fixed-count integrals gives the deficit large deviation
-principle whenever the pressure asymptotic holds at each positive multiple of t. -/
-theorem countDeviations {Q : ℕ → ℕ → ℝ} (hq : ∀ j n, 0 ≤ Q j n)
-    (hzero : ∀ j, 0 < Q j 0)
-    (hsum : ∀ j, ∀ s : ℝ, Summable fun n => Q j n * Real.exp s ^ n)
-    {a t : ℕ → ℝ} (ha : Tendsto a atTop atTop) (ht : Tendsto t atTop atTop)
-    {γ : ℝ} (hp : ∀ c : ℝ, 0 < c →
-      Tendsto (fun j => Real.log (Counts.grand (Q j) (c*t j)) / a j
-        - c*t j + 3 * Real.log (c*t j) + 3) atTop (𝓝 γ)) :
-    Counts.largeDeviations Q a t := by sorry
 
 /-- The free-cube count law for hard spheres, conditional on the bulk pressure limit. -/
 theorem sphereDeviations {γ : ℝ} (hp : Tendsto excess atTop (𝓝 γ))
