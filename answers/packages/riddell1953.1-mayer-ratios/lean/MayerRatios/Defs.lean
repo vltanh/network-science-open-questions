@@ -404,6 +404,18 @@ def difference : ℕ → (ℕ → ℝ) → ℕ → ℝ
   | 0, p, i => p i
   | l+1, p, i => difference l p (i+1) - difference l p i
 
+/-- A hard core together with a separated forbidden interval of distances. -/
+def shell (b : ℝ) (x : Space 1) : ℝ :=
+  if |x 0| < 3 ∨ b ≤ |x 0| ∧ |x 0| < 6 then 1 else 0
+
+/-- Signed rooted coefficients without a change of length scale. -/
+def moment {d : ℕ} (f : Space d → ℝ) (n : ℕ) :=
+  (-1:ℝ)^n * (n+1:ℝ) * graphMayer f (n+1)
+
+/-- The matrix on monomials of degree less than n, evaluated on a square. -/
+def hankel (u : ℕ → ℝ) (n : ℕ) (c : Fin n → ℝ) : ℝ :=
+  ∑ i, ∑ j, c i * c j * u (i.val + j.val)
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS

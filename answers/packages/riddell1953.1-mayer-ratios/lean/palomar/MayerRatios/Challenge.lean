@@ -404,6 +404,18 @@ def difference : ℕ → (ℕ → ℝ) → ℕ → ℝ
   | 0, p, i => p i
   | l+1, p, i => difference l p (i+1) - difference l p i
 
+/-- A hard core together with a separated forbidden interval of distances. -/
+def shell (b : ℝ) (x : Space 1) : ℝ :=
+  if |x 0| < 3 ∨ b ≤ |x 0| ∧ |x 0| < 6 then 1 else 0
+
+/-- Signed rooted coefficients without a change of length scale. -/
+def moment {d : ℕ} (f : Space d → ℝ) (n : ℕ) :=
+  (-1:ℝ)^n * (n+1:ℝ) * graphMayer f (n+1)
+
+/-- The matrix on monomials of degree less than n, evaluated on a square. -/
+def hankel (u : ℕ → ℝ) (n : ℕ) (c : Fin n → ℝ) : ℝ :=
+  ∑ i, ∑ j, c i * c j * u (i.val + j.val)
+
 end
 end MayerRatios
 -- END SHARED DEFINITIONS
@@ -1046,6 +1058,33 @@ theorem differenceBounds (l : ℕ) :
       Repulsive f → ∀ n : ℕ, N ≤ n →
       let v := fun i => (growth f)⁻¹ ^ i * rooted f i
       |difference l v n| ≤ K * v n * (Real.log (n+1:ℝ) / Real.sqrt (n+1:ℝ))^l := by sorry
+
+
+/-- The exact pressure equation for a core of length three and an excluded shell. -/
+theorem shellPressure (b : ℝ) (hb : b ∈ Set.Icc (4:ℝ) 6) :
+    Repulsive (shell b) ∧ ∀ t : ℝ, let P := physicalPressure (shell b) t
+      P = Real.exp t * (Real.exp (-3*P) + Real.exp (-6*P) - Real.exp (-b*P)) := by sorry
+
+/-- A translation-invariant gas with a negative Hankel direction. -/
+theorem negativeSquare :
+    Repulsive (shell 4) ∧ ∃ c : Fin 17 → ℝ, hankel (moment (shell 4)) 17 c < 0 := by sorry
+
+/-- Symmetric powers cannot represent these moments, even in a real pre-Hilbert space. -/
+theorem noSymmetricPowers {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (T : E →ₗ[ℝ] E) (hT : ∀ x y : E, inner ℝ (T x) y = inner ℝ x (T y)) (v : E) :
+    ¬ ∀ n : ℕ, moment (shell 4) n = inner ℝ v ((T ^ n) v) := by sorry
+
+/-- A positive Hankel functional from a repulsive gas is strictly positive on nonzero squares. -/
+theorem strictHankel {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    (hs : ∀ k (c : Fin k → ℝ), 0 ≤ hankel (moment f) k c)
+    (m : ℕ) (a : Fin m → ℝ) (ha : a ≠ 0) :
+    0 < hankel (moment f) m a := by sorry
+
+/-- No finite initial block certifies Hankel positivity, even within this family. -/
+theorem lateFailure (m : ℕ) :
+    ∃ b ∈ Set.Icc (4:ℝ) 6, Repulsive (shell b) ∧
+      (∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (moment (shell b)) m c) ∧
+      ∃ k > m, ∃ c : Fin k → ℝ, hankel (moment (shell b)) k c < 0 := by sorry
 
 
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
