@@ -862,6 +862,29 @@ theorem sharpExclusions {a b : ℝ} (ha : a < 3/2) (hb : 0 < b) :
       ∃ q ∈ Set.Ioo (0:ℝ) b, (∫ x, |g x - f x|) ≤ q^3 ∧
         a*q^2 < Real.log (radius f) - Real.log (radius g) := by sorry
 
+/-- The triangle and four-cycle contributions force a logarithmic gap. -/
+theorem cycleGap {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) :
+    let T₃ := (∫ z : Space d × Space d,
+      f z.1 * f z.2 * f (z.1-z.2) ∂volume.prod volume) / mass f ^ 2
+    let T₄ := energy f / mass f ^ 3
+    T₃ / (2*Real.exp 1^2) + T₄ / (6*Real.exp 1^3) ≤
+      Real.log (Real.exp 1 / growth f) := by sorry
+
+/-- Loss relative to the Cayley value at each fixed order. -/
+theorem cayleyLoss {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f) (n : ℕ) :
+    let A := (n+1:ℝ)^n / (n+1).factorial
+    let T₄ := energy f / mass f ^ 3
+    0 ≤ A - rooted f n ∧ A - rooted f n ≤ n^2 * Real.sqrt T₄ * A := by sorry
+
+/-- A criterion for approach to the tree endpoint in varying dimension. -/
+theorem treeEndpoint {d : ℕ → ℕ} (hd : ∀ j, 0 < d j)
+    {f : (j : ℕ) → Space (d j) → ℝ} (hf : ∀ j, Repulsive (f j)) :
+    let r := fun j => (growth (f j))⁻¹
+    let Q := fun j => edgePressure (rooted (f j)) (r j)
+    let T₄ := fun j => energy (f j) / mass (f j) ^ 3
+    (Tendsto r atTop (𝓝 (Real.exp 1)⁻¹) ↔ Tendsto T₄ atTop (𝓝 0)) ∧
+      (Tendsto Q atTop (𝓝 (1/2)) ↔ Tendsto T₄ atTop (𝓝 0)) := by sorry
+
 /-- Continuation of the normalized rooted series given a positive mixture and its exceptional tail. -/
 theorem binomialContinuation {t c B q : ℝ} {a : ℕ × ℕ → ℝ} {v : ℕ → ℝ}
     (ht : 0 < t) (hc : 0 < c) (hB : 0 ≤ B) (hq : 0 < q) (hq' : q < 1)
