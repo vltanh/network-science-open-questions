@@ -28,4 +28,11 @@ theorem packedLower (n d m : ℕ → ℕ) (hn : Tendsto n atTop atTop)
         w ≤ w/successMass (n i) (d i) := by
   sorry
 
+theorem connectedFamily (n d b : ℕ) (hd : 2 ≤ d) (he : Even (n*d))
+    (hm : d+b*(d-1) < n) (hb : b*d ≤ n) :
+    ∃ G ∈ targets n d, robust G d ∧ ∃ B : Finset (Finset (Fin n)),
+      B.card = b ∧ (∀ D ∈ B, D.card = d ∧ cliqueOn G D) ∧
+        (↑B : Set _).PairwiseDisjoint id ∧ (↑B : Set _).PairwiseDisjoint (inside G) := by
+  sorry
+
 end CliqueOrders
