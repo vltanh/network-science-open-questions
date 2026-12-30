@@ -498,6 +498,14 @@ import all MayerRatios.SmoothSpace
 import all MayerRatios.SmoothSpaceBump
 import all MayerRatios.SmoothSpaceClosed
 import all MayerRatios.SmoothTilt
+import all MayerRatios.SoftBounds
+import all MayerRatios.SoftControl
+import all MayerRatios.SoftDefs
+import all MayerRatios.SoftInverse
+import all MayerRatios.SoftObstruction
+import all MayerRatios.SoftPath
+import all MayerRatios.SoftPressure
+import all MayerRatios.SoftVolume
 import all MayerRatios.Soften
 import all MayerRatios.SoftenCoefficient
 import all MayerRatios.SoftenLimit
@@ -659,6 +667,8 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.nonrealZeros,
     `MayerRatiosChallenge.shiftedFailure,
     `MayerRatiosChallenge.smoothShifted,
+    `MayerRatiosChallenge.softObstruction,
+    `MayerRatiosChallenge.smoothTails,
     `MayerRatiosChallenge.monotoneMoments,
     `MayerRatiosChallenge.monotoneHankel,
     `MayerRatiosChallenge.monotonePressure,

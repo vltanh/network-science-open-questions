@@ -5,8 +5,6 @@ public import MayerRatios.CircleSingular
 public import MayerRatios.ConcaveZeros
 public import MayerRatios.Differences
 public import MayerRatios.Dimension
-public import MayerRatios.Enclosure
-public import MayerRatios.EveryShift
 public import MayerRatios.Front
 public import MayerRatios.HardEqual
 public import MayerRatios.HighBarrier
@@ -22,6 +20,7 @@ public import MayerRatios.ProfileHolomorphic
 public import MayerRatios.RodsWall
 public import MayerRatios.Sector
 public import MayerRatios.SmoothSectors
+public import MayerRatios.SoftObstruction
 public import MayerRatios.SwitchTheorem
 public import MayerRatios.TreeEndpoint
 public import MayerRatios.WallThreshold
@@ -369,6 +368,26 @@ theorem smoothShifted : ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V)
       let f := fun x => 1 - Real.exp (-V x)
       Repulsive f ∧ ∃ c : Fin 21 → ℝ, hankel (fun n => moment f (n+1)) 21 c < 0 := by
   exact MayerRatios.smoothShifted
+
+/-- Theorem `th:robust`. No holomorphic upper continuation of the pressure germ exists and every shifted Hankel test eventually fails near each narrow gap. -/
+theorem softObstruction :
+    ∀ᶠ b : ℝ in 𝓝[>] 3, ∃ δ : ℝ, 0 < δ ∧ ∀ f : Space 1 → ℝ, Repulsive f →
+      (∀ x : Space 1, 6 ≤ |x 0| → f x = 0) →
+      (∫ t : ℝ in Set.Icc 0 6, |f (fun _ => t) - shell b (fun _ => t)|) < δ →
+      (¬ ∃ r : ℝ, 0 < r ∧ ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F {z | 0 < z.im ∨ ‖z‖ < r} ∧
+        ∀ᶠ x : ℝ in 𝓝[>] 0, F x = (physicalPressure f (Real.log x) : ℂ)) ∧
+      ∀ j : ℕ, ∃ k : ℕ, ∃ c : Fin k → ℝ, hankel (fun n => moment f (n+j)) k c < 0 := by
+  exact MayerRatios.softObstruction
+
+/-- A smooth potential can pass a prescribed finite family of tests while having a negative square for every shift. -/
+theorem smoothTails (J m : ℕ) :
+    ∃ V : Space 1 → ℝ, (∀ n : ℕ, ContDiff ℝ n V) ∧ HasCompactSupport V ∧
+      (∀ x, 0 ≤ V x) ∧ (∀ x, V (-x) = V x) ∧
+      let f := fun x => 1 - Real.exp (-V x)
+      Repulsive f ∧
+      (∀ j ≤ J, ∀ c : Fin m → ℝ, c ≠ 0 → 0 < hankel (fun n => moment f (n+j)) m c) ∧
+      ∀ j : ℕ, ∃ k : ℕ, ∃ c : Fin k → ℝ, hankel (fun n => moment f (n+j)) k c < 0 := by
+  exact MayerRatios.smoothTails J m
 
 /-- The moment integral on a strictly decreasing curve for monotone gap weights. -/
 theorem monotoneMoments {a : ℝ} {τ : Measure ℝ} (ht : Thresholds a τ) :
