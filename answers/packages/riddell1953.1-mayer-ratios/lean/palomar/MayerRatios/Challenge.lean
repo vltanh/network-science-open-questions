@@ -168,7 +168,6 @@ def growth {d : ℕ} (f : Space d → ℝ) : ℝ :=
 
 def radius {d : ℕ} (f : Space d → ℝ) : ℝ := (mass f * growth f)⁻¹
 
-
 variable {d : ℕ} {ι : Type}
 
 /-- The root has position zero. -/
@@ -227,7 +226,6 @@ def positioned [Fintype ι] (t : Tree ι) (f : Space d → ℝ)
   (∏ i, f (t.increments z.1 i)) * t.weight f (fun i => (t.increments z.1 i, z.2 i))
 
 end Tree
-
 
 /-- A weight on possible bonds to a distinguished test particle. -/
 structure Gate {d : ℕ} (g : Space d → ℝ) : Prop where
@@ -289,7 +287,6 @@ def LogRates (V L : ℕ → ℝ) : Prop :=
 /-- Coefficients of V = 1 + x A U. -/
 def Renews (V A U : ℕ → ℝ) : Prop := V 0 = 1 ∧ ∀ n, V (n+1) = convolution A U n
 
-
 /-- All pairs of distinct particles carry the physical Boltzmann factor. -/
 def boltzmann [Fintype ι] (f : Space d → ℝ) (x : ι → Space d) :=
   ∏ e ∈ (⊤ : SimpleGraph ι).edgeFinset, (1 - f (x e.out.1 - x e.out.2))
@@ -316,7 +313,6 @@ def clusterSum (f : Space d → ℝ) (D : Set (Space d)) (z : ℂ) :=
 /-- Cubes with side length N, based at the origin. -/
 def cube (d N : ℕ) : Set (Space d) := Set.Icc 0 (fun _ => (N:ℝ))
 
-
 /-- The real grand partition function at activity exp(t). -/
 def realPartition (f : Space d → ℝ) (D : Set (Space d)) (t : ℝ) :=
   ∑' n, gasCoeff f D n * Real.exp t ^ n
@@ -340,7 +336,6 @@ def closeDensity := Real.sqrt 2
 def supportsLine (p : ℝ → ℝ) (t ρ : ℝ) := ∀ s : ℝ, p t + (s-t)*ρ ≤ p s
 
 def entropyDual (p : ℝ → ℝ) (ρ : ℝ) := sInf {y | ∃ t : ℝ, y = p t - ρ*t}
-
 
 namespace Packing
 
@@ -440,7 +435,6 @@ def zerosAtLeast (Z : ℂ → ℂ) (K : Set ℂ) (u : ℝ) : Prop :=
   ∃ k : ℕ, u ≤ k ∧ ∃ ζ : Fin k → ℂ, (∀ i, ζ i ∈ K) ∧
     ∃ G : ℂ → ℂ, Differentiable ℂ G ∧ ∀ z, Z z = G z * ∏ i, (z - ζ i)
 
-
 /-- The complement of the radial distribution function at a pair displacement. -/
 def thresholdGas (τ : Measure ℝ) (x : Space 1) := 1 - τ.real (Set.Iic |x 0|)
 
@@ -450,7 +444,6 @@ structure Thresholds (a : ℝ) (τ : Measure ℝ) : Prop where
   law : IsProbabilityMeasure τ
   bounds : ∀ᵐ t ∂τ, t ∈ Set.Icc a (2*a)
   support : ∀ b : ℝ, a < b → 0 < τ (Set.Iio b)
-
 
 /-- Column zero of the n-th power of a tridiagonal matrix. -/
 def firstColumn (J : ℕ → ℕ → ℝ) : ℕ → ℕ → ℝ
@@ -465,7 +458,6 @@ structure JacobiModel (M : ℕ → ℝ) (B : ℝ) (J : ℕ → ℕ → ℝ) : Pr
     ∑ i : Fin n, (∑ j : Fin n, J i j * c j)^2 ≤ B^2 * ∑ i : Fin n, c i ^ 2
   powers : ∀ n, firstColumn J n 0 = M n
 
-
 /-- Total interaction between points of two regions. -/
 def crossing {d : ℕ} (f : Space d → ℝ) (A E : Set (Space d)) : ℝ :=
   ∫ x in A, ∫ y in E, f (x-y)
@@ -475,6 +467,9 @@ def folner {d : ℕ} (A : ℕ → Set (Space d)) :=
   ∀ u : Space d, Tendsto (fun n =>
     volume.real {x | x ∈ A n ∧ x+u ∉ A n} / volume.real (A n)) atTop (𝓝 0)
 
+/-- Centres in A whose closed sup norm ball of radius L misses less than h units of volume. -/
+def centres {d : ℕ} (A : Set (Space d)) (L h : ℝ) :=
+  {x ∈ A | volume.real (Metric.closedBall x L \ A) < h}
 
 end
 end MayerRatios
@@ -491,7 +486,6 @@ open Finset MeasureTheory
 
 variable {d : ℕ} {ι : Type}
 
-
 /-- Deleting any finite prefix still leaves a negative square for narrow gaps. -/
 theorem everyShiftFails :
     ∀ᶠ b : ℝ in 𝓝[>] 3, Repulsive (shell b) ∧
@@ -501,8 +495,6 @@ theorem everyShiftFails :
 theorem fixedShiftPasses (j m : ℕ) :
     ∀ᶠ b : ℝ in 𝓝[>] 3, ∀ c : Fin m → ℝ, c ≠ 0 →
       0 < hankel (fun n => moment (shell b) (n+j)) m c := by sorry
-
-
 
 /-- All positive activities admit a two-sided estimate in terms of boundary interaction. -/
 theorem freeBoundary {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
@@ -522,6 +514,29 @@ theorem boundaryCriterion {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Rep
     (folner A ↔ ((∀ M : ℝ, TendstoUniformlyOn p (physicalPressure f) atTop (Set.Iic M)) ∧
       TendstoUniformlyOn (fun n z => clusterSum f (A n) z / (volume.real (A n) : ℂ))
         P atTop {z : ℂ | ‖z‖ ≤ radius f})) := by sorry
+
+
+/-- Approaching the negative edge is equivalent to having arbitrarily full patches. -/
+theorem edgeApproach {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      ∃ z ∈ Metric.ball (-(radius f : ℂ)) ε, gasSum f (A n) z = 0) ↔
+      ∀ L h : ℝ, 0 < L → 0 < h → ∀ᶠ n in atTop, (centres (A n) L h).Nonempty := by sorry
+
+/-- Positive zero density requires a positive volume fraction at each fixed scale. -/
+theorem edgeMultiplicity {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
+    {A : ℕ → Set (Space d)} (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    (∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n in atTop,
+      zerosAtLeast (gasSum f (A n)) (Metric.ball (-(radius f : ℂ)) ε) (c*volume.real (A n))) ↔
+      ∀ L h : ℝ, 0 < L → 0 < h → ∃ b : ℝ, 0 < b ∧
+        ∀ᶠ n in atTop, b * volume.real (A n) ≤ volume.real (centres (A n) L h) := by sorry
+
+/-- Full volume fraction at every scale is the Følner condition. -/
+theorem edgeFull {d : ℕ} (hd : 0 < d) {A : ℕ → Set (Space d)}
+    (ha : ∀ n, MeasurableSet (A n)) (hv : ∀ n, 0 < volume.real (A n)) :
+    (∀ L h : ℝ, 0 < L → 0 < h →
+      Tendsto (fun n => volume.real (centres (A n) L h) / volume.real (A n)) atTop (𝓝 1)) ↔
+      folner A := by sorry
 
 
 /-- Version of the uniform ratio theorem for the signed connected graph integral. -/
@@ -741,15 +756,14 @@ theorem nonrealObstruction :
 theorem shiftedFailure :
     ∃ c : Fin 21 → ℝ, hankel (fun n => moment (shell 4) (n+1)) 21 c < 0 := by sorry
 
-/-- A negative shifted square forces a positive density of nonreal zeros.
-The factorization records multiplicities. The indicated zeros are confined to a compact
-set disjoint from the real axis, in cubes of integer side length. -/
+/-- One activity for any probe gas certifies a positive density of nonreal zeros. -/
 theorem nonrealZeros {d : ℕ} (hd : 0 < d) {f : Space d → ℝ} (hf : Repulsive f)
     {m : ℕ} (c : Fin m → ℝ) (h : hankel (fun n => moment f (n+1)) m c < 0) :
     ∃ K : Set ℂ, IsCompact K ∧ (∀ z ∈ K, z.im ≠ 0) ∧ ∃ a : ℝ, 0 < a ∧
-      ∀ᶠ N : ℕ in atTop, ∃ k : ℕ, ∃ ζ : Fin k → ℂ, ∃ G : ℂ → ℂ,
-        Differentiable ℂ G ∧ (∀ z, gasSum f (cube d N) z = G z * ∏ i, (1 - z / ζ i)) ∧
-        a * (N:ℝ)^d ≤ ((univ.filter (fun i => ζ i ∈ K)).card : ℝ) := by sorry
+      ∀ g : Space d → ℝ, Repulsive g → ∀ t : ℝ, ∃ δ : ℝ, 0 < δ ∧
+        ∀ A : Set (Space d), MeasurableSet A → 0 < volume.real A →
+          logPartition g A t / volume.real A < physicalPressure g t + δ →
+          zerosAtLeast (gasSum f A) K (a * volume.real A) := by sorry
 
 /-- Smooth finite potentials can have a shifted negative square. -/
 theorem smoothShifted :
