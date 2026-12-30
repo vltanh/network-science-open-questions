@@ -1,0 +1,826 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem*{localresult}{Cycle comparison}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\calB}{\mathcal B}
+\hypersetup{
+  pdftitle={Exact probability ties in the Steger\textendash Wormald sampler},
+  pdfauthor={Formal Network Science},
+  pdfsubject={The question of Steger and Wormald on unequal probabilities},
+  pdfkeywords={Regular graphs, random generation, switching, anti-concentration}
+}
+\title[Exact probability ties]{Exact probability ties in the\\ Steger--Wormald sampler}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 05C80. Secondary 05C85, 60C05}
+\keywords{Regular graphs, sequential sampling, short cycles, switching, anti-concentration}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Steger and Wormald asked whether their nearly uniform sampler
+usually gives different regular graphs different probabilities.
+For every fixed degree at least two, the probability of an exact
+tie between independent uniformly chosen labeled graphs tends
+to zero. The same holds for independent outputs of the sampler.
+Closing an isolated cycle of length $2\ell$ increases the ratio
+of its graph's probability to uniform by order $n^{-\ell}\log n$.
+Distinct cycle lengths thus produce changes on separated scales.
+A coupling of graphs with prescribed short cycle counts transfers
+this local inequality to the distribution of output probabilities.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection{The question and the answer}
+Assign $d$ points to each of $n$ vertices. Pair unused points
+uniformly among pairs at distinct vertices that have yet to be
+joined. If the procedure gets stuck, start over. Write $P(G)$
+for the probability that the final graph is $G$. Let $\calR(n,d)$
+be the simple $d$-regular graphs on $[n]$, let $N=|\calR(n,d)|$,
+and put $R(G)=NP(G)$. This is the likelihood ratio with respect
+to the uniform law $U$.
+
+For fixed $d$, the largest deviation $|R(G)-1|$ tends to zero
+by Steger and Wormald~\cite[Theorem~2.1]{SW}. Nevertheless,
+a hexagon and a pair of triangles have different probabilities.
+Steger and Wormald~\cite[Section~3.6]{SW} asked whether such
+inequality is typical. Relabelings always tie, so a natural test
+is to compare independently chosen labeled graphs.
+
+\begin{mainanswer}
+Fix $d\ge2$ and let $n$ tend to infinity with $nd$ even. For
+any $\rho_n\ge0$ such that $n^a\rho_n\to0$ for every fixed $a>0$,
+\[
+ \sup_{x\in\mathbb R} U\{G:R(G)\in[x,x+\rho_n]\}\longrightarrow0.
+\]
+The same conclusion holds with $P$ in place of $U$. If $G,H$
+are independent with either law, then
+\[
+ \PP\{|R(G)-R(H)|\le\rho_n\}\longrightarrow0.
+\]
+In particular the probability of equality tends to zero.
+\end{mainanswer}
+
+The interval of width zero is allowed. The result also applies
+to a random pair conditioned to be distinct, since the probability
+of drawing the same graph is bounded by the probability of a tie.
+For degree zero or one the graphs on a fixed vertex set are
+all isomorphic. The same obstruction occurs at degrees $n-1$
+and $n-2$. We make no assertion for degrees growing with $n$ or
+for uniform sampling of isomorphism classes.
+
+\subsection{Why an even cycle matters}
+Consider two ways to join disjoint paths. One closes an even
+cycle of length $2\ell$, the other leaves one long path.
+Expand the likelihood as a sum with nonnegative terms indexed
+by edge orders and by marks on local configurations. Most terms
+agree after exchanging corresponding parts of the paths.
+For a term that survives, marks must occur at every other
+position along the paths or far out in the attached trees.
+
+The surviving marks on the open path give a forest on edge
+ranks. On the cycle they can themselves form a cycle by
+skipping alternate edges. The simultaneous contribution from
+ranks of size $s$ is then of order $n^{-\ell}$ for each dyadic
+scale $s$. Summing gives a factor $\log n$ that is absent for
+a forest. This difference determines the sign of the switch.
+
+The relative error bounds of Kim and Vu~\cite[Theorem~2.2]{KV}
+and the more general sequential estimates of Bayati, Kim and
+Saberi~\cite{BKS} and Kryven, Versendaal and de Vries~\cite{KVV}
+concern approximation by uniform probabilities. To distinguish
+exact values, we compare the weights directly, before summing
+over the graph. We use only fixed-degree estimates.
+
+\section{A positive expansion for edge orders}\label{sec:orders}
+
+\subsection{The order likelihood}
+Put $m=nd/2$. For a fixed target $G$ give its edges, called
+sites, distinct ranks $r_i$ uniformly from $1,\ldots,m$.
+Insert edges in decreasing order of rank. When $t$ remain,
+put $X_i=\one_{\{r_i\le t\}}$ and $B_t=\binom{2t}{2}$.
+The number of inadmissible point pairs is
+\begin{equation}\label{eq:bad}
+ \Delta_t=\sum_{i\sim j}X_iX_j+
+ \sum_{(i,g,j)\in\calL}X_i(1-X_g)X_j .
+\end{equation}
+The first sum runs over unordered pairs of incident edges.
+For each middle edge $g=uv$, order its endpoints once. In
+$\calL$, $i\ne g$ meets $u$ and $j\ne g$ meets $v$.
+Simplicity forces $i\ne j$. These sums count respectively loops
+and pairs at vertices already joined. Indeed the unused points
+at a vertex can be identified with the remaining incident edges.
+
+Write
+\[
+ W=\prod_{t=1}^m\frac{B_t}{B_t-\Delta_t},\qquad Z(G)=\E W .
+\]
+The transition numerator for a specified edge is the product
+of the remaining degrees at its ends. Multiplying over the
+order gives $(d!)^n$. Thus the mass in a single attempt and the
+relative probability after restarts are
+\begin{equation}\label{eq:normal}
+ A(G)=\frac{m!(d!)^n}{\prod_t B_t}\,Z(G),
+ \qquad R(G)=\frac{Z(G)}{\E_U Z}.
+\end{equation}
+This is the order comparison in~\cite[(1.3)--(1.5)]{SW}.
+
+\subsection{Uniform estimates for a fixed degree}
+Constants may depend on $d$ and any fixed local pattern,
+uniformly over the rest of the graph. We use two elementary
+inequalities.
+
+\begin{lemma}\label{lem:entropy}
+Let $W$ be positive on a finite set $\Omega$, with positive
+average $Z$. Then
+\[
+  \Big(\sum_{\omega} W(\omega)\Big)\log Z
+  \le \sum_{\omega} W(\omega)\log W(\omega).
+\]
+\end{lemma}
+\begin{proof}
+Apply $\log y\le y-1$ to $y=Z/W(\omega)$, multiply by
+$W(\omega)$ and sum. The terms $Z-W(\omega)$ sum to zero.
+\end{proof}
+
+\begin{lemma}\label{lem:pins}
+Let $p$ be a weight on a finite set $\Omega$ and $f:\Omega\to I$
+a statistic with finite range. Fix $i\in I$. Suppose for each
+$j\in I$ there is a permutation $\sigma$ of $\Omega$ carrying
+$f^{-1}(i)$ onto $f^{-1}(j)$ with $p(x)\le Kp(\sigma x)$ on
+$f^{-1}(i)$. Then
+\[
+ |I|\sum_{f(x)=i}p(x)\le K\sum_{x\in\Omega}p(x).
+\]
+\end{lemma}
+\begin{proof}
+Sum the comparison on the fiber for $i$ and then over $j$.
+The target fibers partition $\Omega$.
+\end{proof}
+
+Each site occurs in $O_d(1)$ terms in~\eqref{eq:bad}, so
+$\Delta_t\le C_dt$. Each remaining edge gives an admissible
+pair, hence $B_t-\Delta_t\ge t$. Combining the bounds for
+large and bounded $t$ gives
+\begin{equation}\label{eq:free}
+ B_t-\Delta_t\ge c_dt^2 \quad(1\le t\le m)
+\end{equation}
+for some $c_d>0$. Changing the ranks at a bounded number of
+sites changes each $\Delta_t$ by a bounded amount. By the mean
+value theorem the resulting change in $\log W$ is at most a
+constant times $\sum_{t\ge1}t^{-2}$.
+
+Let $\PP_W$ assign orders probabilities proportional to $W$.
+Two injections giving ranks to the same fixed set of sites are
+related by a permutation of their combined rank sets, extended
+by the identity. Acting on all ranks with this permutation moves
+at most twice as many sites as prescribed. Lemma~\ref{lem:pins}
+therefore bounds the $\PP_W$ probability of any assignment by
+a constant times its uniform probability.
+
+There are $O_d(m)$ terms in~\eqref{eq:bad}. Each needs distinct
+outer sites of ranks at most $t$, so
+$\E_W\Delta_t=O_d(t^2/m)$. Using Lemma~\ref{lem:entropy},
+$\log(1+x)\le x$ for $x\ge0$, and~\eqref{eq:free} gives
+\[
+ 0\le\log Z(G)\le\E_W\log W
+ \le\sum_{t=1}^m\frac{\E_W\Delta_t}{c_dt^2}=O_d(1).
+\]
+In particular $1\le Z(G)\le C_d$. The law $P$ has bounded
+density relative to $U$, without using an enumeration formula.
+
+\subsection{The words and their weights}
+A \emph{turn} consists of two distinct sites meeting at a
+specified vertex. An interaction in~\eqref{eq:bad} uses one turn
+or the two turns at opposite ends of the middle edge. Its outer
+sites are $i,j$. At each time $t$, allow as letters the interactions
+whose indicator equals one, in both orientations. Reversing the
+orientation exchanges the outer sites and reverses the order
+of the turns. Give each letter weight $1/(2B_t)$.
+The sum over all finite words at this time, including the empty
+word with weight one, is
+\[
+  \sum_{k\ge0}(2\Delta_t)^k(2B_t)^{-k}=\frac{B_t}{B_t-\Delta_t}.
+\]
+A configuration consists of the ranks and one word per time.
+Its weight is $1/m!$ times the product of its letter weights.
+All weights are nonnegative and their sum is $Z(G)$. A turn
+is marked if a letter in the configuration uses it.
+
+\begin{lemma}\label{lem:marks}
+Let $I,T$ be finite sets, $K\ge0$ and $c_{it}\ge0$ with
+$\sum_t c_{it}\le b_i$. If $h(a)\le K\prod_i c_{i,a(i)}$ for
+all assignments $a:I\to T$, then
+$\sum_a h(a)\le K\prod_i b_i$.
+\end{lemma}
+\begin{proof}
+Summing the products over $a$ gives $\prod_i\sum_t c_{it}$ by
+distributivity. Bound each nonnegative factor by $b_i$.
+\end{proof}
+
+Fix $h$ distinct oriented interactions, requiring each to occur
+at least once at some time. For fixed ranks, distinguish an
+occurrence of each and sum over its possible times. This can
+only increase the total. At time $t$ with $k$ distinguished
+letters, order them in $k!$ ways and insert arbitrary words
+in the $k+1$ gaps. Relative to the unrestricted word sum, the
+factor is
+\[
+ k!\,(2B_t)^{-k}
+     \left(\frac{B_t}{B_t-\Delta_t}\right)^k
+ =k!\,[2(B_t-\Delta_t)]^{-k}
+\]
+when all required letters are allowed, and zero otherwise.
+The product of the factorials is at most $h!$. A letter with
+outer pair $ij$ needs $t\ge\max(r_i,r_j)$. By~\eqref{eq:free}
+its time costs sum to at most $C_d/\max(r_i,r_j)$.
+Lemma~\ref{lem:marks} bounds the resulting mass, before
+averaging over ranks, by a constant times
+$W\prod_{ij}1/\max(r_i,r_j)$. By the assignment comparison and
+the boundedness of $Z$, the total mass is at most
+\begin{equation}\label{eq:kernel}
+ C_{d,h}\,\E\prod_{ij\in F}\frac1{\max(r_i,r_j)}.
+\end{equation}
+Here $F$ is the multigraph of the outer pairs on their distinct
+sites, and the expectation is for uniform ranks. Choosing the
+orientations freely costs at most another factor $2^h$.
+
+\section{Opening an even cycle}\label{sec:cycle}
+
+\subsection{The two graphs}
+Fix $\ell\ge2$ and put $q=2\ell$. In $G_c$ take an oriented
+cycle with vertices $A_0,\ldots,A_{q-1}$ and a distant oriented
+edge $uB_0$. Require their induced neighborhoods of radius
+$10q+10$ to be disjoint with no edges between them. The first
+contains just the indicated cycle, and the second is a tree.
+Extend the edge to a path
+$u,B_0,\ldots,B_{q-1},v$ without backtracking.
+Open the cycle by exchanging the heads of the sites
+\[
+ a=A_{q-1}A_0,\qquad b=uB_0.
+\]
+The resulting graph $G_o$ has $a=A_{q-1}B_0$ and $b=uA_0$.
+The rest of the graph is unchanged. The diagrams show the
+site names above the edges whose heads move.
+\[
+\begin{array}{c@{\quad}l}
+G_c& A_0\longrightarrow\cdots\longrightarrow A_{q-1}
+       \xrightarrow{\,a\,} A_0 \\[-2pt]
+   & u\xrightarrow{\,b\,} B_0\longrightarrow\cdots
+       \longrightarrow B_{q-1}\longrightarrow v\\[4pt]
+G_o& u\xrightarrow{\,b\,} A_0\longrightarrow\cdots
+       \longrightarrow A_{q-1}\xrightarrow{\,a\,}B_0
+       \longrightarrow\cdots\longrightarrow B_{q-1}
+       \longrightarrow v
+\end{array}
+\]
+
+\begin{localresult}
+Uniformly over these choices and for $n$ sufficiently large,
+\begin{equation}\label{eq:effect}
+ R(G_c)-R(G_o)=\Theta_{d,\ell}(n^{-\ell}\log n)
+\end{equation}
+with a positive lower constant.
+\end{localresult}
+
+Write $e_j^A,e_j^B$ for the outgoing sites at $A_j,B_j$.
+These names are retained across the exchange, so $e_{q-1}^A=a$.
+At each listed $A_j,B_j$ the $d-2$ remaining branches are
+rooted trees to depth $5\ell+2$. Fix isomorphisms pairing
+the branches at corresponding positions. The spine vertices
+have depth zero and the depth of a branch edge is that of
+its child. For $d=2$ all these branches are empty.
+
+\subsection{Matching terms by the first vacancies}
+An incidence is a vertex together with one incident site.
+A turn uses both incidences at its vertex. Thus an outer site
+uses only its indicated endpoint and a middle site uses both.
+
+\begin{lemma}\label{lem:transport}
+In two incidence systems let $s,p$ permute the vertex names
+and site names respectively. Give incidences tags. In each
+system exclude a set of incidences called the frontier.
+Suppose $(x,i)\mapsto(sx,pi)$ carries the allowed incidences
+bijectively to the allowed incidences and preserves their tags.
+Give site $pi$ the former rank of $i$. Applying these maps
+to every letter of a word avoiding the frontier gives a word
+of the same weight in the other system, preserving the ordered
+list of inspected tags. The inverse permutations recover the word.
+\end{lemma}
+\begin{proof}
+A letter with outer sites $i,j$ tests their distinctness and
+that their ranks do not exceed its time. For a single turn
+the two vertices coincide. For a pair of turns they differ
+and the common middle site has rank larger than the time.
+The permutations preserve these tests. The list of inspected
+incidences consists of the outer two followed, when present,
+by both ends of the middle site. Its image is exactly the
+list for the transported letter. The time determines the
+coefficient, and reversing both name changes recovers every
+entry.
+\end{proof}
+
+For each even $j=0,2,\ldots,q-2$ define a cut by the
+incidences
+\[
+ (A_{j+1},e_j^A),\qquad (B_{j+1},e_j^B).
+\]
+A cut is occupied if a marked turn uses one of its incidences.
+For $D=5,10,\ldots,5\ell$, a layer is occupied if a marked
+turn is centered at a vertex of depth $D$ in any of the
+paired branches. All these definitions apply to both graphs.
+
+Suppose some cut and some layer are vacant. Use the least
+vacant $j$ and the least vacant $D$. Interchange corresponding
+vertices on the two spines from position $0$ through $j$, and
+interchange their outgoing sites through $e_j$ inclusive. At
+these positions exchange the paired branch vertices of depths
+$1,\ldots,D-1$ and the branch sites of depths $1,\ldots,D$.
+Fix everything else, in particular the site names $a,b$.
+
+Take the frontier to be the selected cut and all incidences
+at depth $D$. At position zero, the exchange of vertices matches
+the switched heads of $a,b$. This holds even for $j=0$.
+At the other end the only unmatched spine incidences are the
+far ends of the outgoing sites at $j$. For $j=q-2$ the tails of
+$a$ and $e_{q-1}^B$ are still fixed. In the trees the only
+unmatched incidences are at the child ends of the exchanged
+sites of depth $D$. The edges leading from depth $D$ to
+depth $D+1$ stay fixed. Thus outside the frontier all incidences
+correspond in both directions.
+
+Tag each cut by its position, each layer by its depth, and
+all remaining incidences by a neutral tag. These tags agree
+on corresponding allowed incidences. Lemma~\ref{lem:transport}
+preserves the earlier occupancies, including a turn involving
+$e_j$ at its near endpoint. The chosen cut and layer remain
+vacant, so the inverse uses the same $j,D$. This gives a
+weight-preserving bijection of the configurations having both
+kinds of vacancy.
+
+\subsection{A summation over ranks}
+
+\begin{lemma}\label{lem:dyadic}
+Let $c_i,k_i,f_i$ and $b$ be nonnegative integers on a finite
+index set, with $b$ constant and $c_i\le k_i$. Whenever
+$c_i>b$ suppose there is a $j$ with $f_j>f_i$ and
+$k_j\ge c_i$. Then for every $r$,
+\[
+ k_r+\sum_i c_i\le\sum_i k_i+b .
+\]
+\end{lemma}
+\begin{proof}
+Starting from $r$, follow the prescribed successors until
+$c_i\le b$. The strictly increasing $f$ prevents repetition.
+At each step $k_i\le k_i-c_i+k_j$, and at the end
+$k_i\le k_i-c_i+b$. Summing along the path gives the claim
+because the unused differences are nonnegative.
+\end{proof}
+
+For a fixed forest $F$ with $h$ edges, the expectation in
+\eqref{eq:kernel} is $O(m^{-h})$. For a cycle with $h$ edges,
+including the doubled edge at $h=2$, it is $O(m^{-h}\log m)$.
+Indeed, group ranks by $k_i=\lfloor\log_2(m/r_i)\rfloor$.
+The probability of a depth vector is at most a constant
+times $2^{-\sum k_i}$, since the ranks at a fixed number of
+sites are independent uniform ranks conditioned to be distinct.
+Each factor in the product is at most
+$2^{1+\min(k_i,k_j)}/m$.
+
+Orient every tree toward a root and charge each arc $ij$
+to its tail by setting $c_i=\min(k_i,k_j)$, with zero charge
+at roots. Use a topological order for $f$.
+Lemma~\ref{lem:dyadic} with $b=0$ gives
+$\sum_i(k_i-c_i)\ge\max_i k_i$. At maximum $K$ there are
+at most $(K+1)^{|V(F)|}$ vectors, and the polynomial times
+$2^{-K}$ is summable. For a cycle orient cyclically, take
+$b=\min_i k_i$ and start the topological order immediately
+after a vertex attaining the minimum. The only backward arc
+has charge at most $b$. Hence the loss is at least
+$\max_i k_i-\min_i k_i$. After subtracting the minimum the
+same summation applies, with $O(\log m)$ choices of minimum.
+
+\subsection{Configurations with no vacancy of one kind}
+If every layer is occupied, choose a witnessing letter at
+each depth. A letter uses turns at a single vertex or at
+adjacent vertices. Its outer sites lie within two steps of the
+witnessed layer. The spacing five therefore gives disjoint
+outer pairs. The number of possible choices of interaction
+types is bounded in terms of $d,\ell$. By~\eqref{eq:kernel}
+the total mass in either graph is $O(m^{-\ell})$.
+
+If every cut is occupied, choose a witnessing letter at every
+even $j$. The cut vertices are distinct and pairwise nonadjacent,
+so the chosen interactions are distinct. For $\sigma=A,B$ let
+$L_j^\sigma$ be the set of sites at $\sigma_j$. These sets for
+even $j$ are disjoint. Orient the chosen outer pair from
+$L_j^\sigma$ when its witnessing turn is at $\sigma_{j+1}$.
+To justify this orientation write the turn as $\{e_j^\sigma,g\}$.
+There are three possibilities.
+\begin{itemize}
+\item For a single turn the outer sites are $e_j^\sigma$ and $g$.
+\item If $e_j^\sigma$ is the middle site, the other turn supplies
+an outer site at $\sigma_j$, and $g$ is the second outer site.
+\item If $g$ is the middle site, the outer sites are $e_j^\sigma$
+and a site at the far end of $g$.
+\end{itemize}
+In each case the second outer site lies outside all the indicated
+sets if $g$ goes down a branch. Otherwise it belongs to the
+next even star, with the following rule at the final cut.
+The $B$ path exits the listed stars. The $A$ path proceeds
+to $L_0^A$ in $G_c$ and to $L_0^B$ in $G_o$.
+
+Each site thus has outdegree at most one. An undirected
+cycle, including a doubled edge, would have to be directed,
+since all its edges need distinct tails on it. In $G_o$ the
+stars are traversed in increasing order along $A$ and then $B$,
+so the selected pairs form a forest. In $G_c$ any directed
+cycle must go all the way around $A$, using every selected
+pair. Summing~\eqref{eq:kernel} over the bounded number of
+choices gives upper bounds $O(m^{-\ell})$ in $G_o$ and
+$O(m^{-\ell}\log m)$ in $G_c$.
+
+For a lower bound in $G_c$, take the triples with outer sites
+$e_j^A,e_{j+2}^A$ and middle site $e_{j+1}^A$ for every even
+$j$, with subscripts modulo $q$. When $q=4$ the same outer
+pair occurs with different middle sites. For powers of two
+$2\ell\le s\le m/16$, put all the even sites in $[s,2s)$
+and all odd sites above $4s$. The rank event has probability
+at least $c_\ell(s/m)^\ell$ by exposing the even sites first
+and then the odd ones. The events are disjoint for distinct $s$.
+
+Choose a time in $[2s,3s)$ for each triple. Keep just these
+oriented letters, sorting ties by index and putting no other
+letters in the words. Each is allowed and has weight at least
+$1/(36s^2)$. Distinct assignments of times give distinct words
+with times. Every cut is occupied. The $s^\ell$ choices give a
+contribution of at least $c'_\ell m^{-\ell}$ per scale.
+Thus the mass outside the matched configurations of $G_c$
+is $\Omega(m^{-\ell}\log m)$.
+
+\begin{lemma}\label{lem:cancel}
+Suppose finite weighted sets $X,Y$ have subsets $A,B$ in
+weight-preserving bijection. If $X\setminus A$ has weight
+at least $l$ and $Y\setminus B$ has weight at most $h$, then
+the total weight of $X$ minus that of $Y$ is at least $l-h$.
+\end{lemma}
+\begin{proof}
+Reindex the sum over $A$ by the bijection and cancel the two
+equal sums. Subtract the bounds on the complementary sums.
+\end{proof}
+
+Apply Lemma~\ref{lem:cancel} with the total word length bounded
+by an integer $M\ge\ell$. The exchange preserves this length.
+The lower bound uses length exactly $\ell$, and all upper
+bounds hold for the full sums. Let $M\to\infty$ by positivity,
+using the upper bounds also in the reverse comparison.
+This gives
+\[
+ Z(G_c)-Z(G_o)=\Theta_{d,\ell}(m^{-\ell}\log m).
+\]
+Equation~\eqref{eq:normal} and $1\le\E_U Z\le C_d$ prove
+the cycle comparison.
+
+\section{Coupling graphs with prescribed cycle counts}\label{sec:counts}
+
+Fix $L\ge2$ and write $K=(K_\ell)_{2\le\ell\le L}$, where
+$K_\ell$ counts cycles of length $2\ell$. Under $U$ these counts
+converge jointly to independent Poisson variables with means
+\begin{equation}\label{eq:means}
+ \lambda_\ell=\frac{(d-1)^{2\ell}}{4\ell}
+\end{equation}
+by the short cycle theorem~\cite[Theorem~2.5]{W}. In particular,
+every fixed vector of nonnegative integers has a positive limiting
+probability. Denote the uniform law on the stratum $K=k$ by $U_k$.
+
+We recall two consequences of the pairing model. For any fixed
+radius, all but $o(n)$ vertices have tree neighborhoods with
+probability tending to one. Also every cycle of bounded length
+has a neighborhood containing just that cycle with probability
+tending to one, simultaneously for the cycles under consideration.
+Indeed, a fixed pattern with $v$ vertices and $e$ edges has expected
+copy count $O(n^{v-e})$ by choosing the vertex images and half-edges
+and requiring the indicated pairs. Simplicity has probability
+bounded below for fixed $d$~\cite[Lemma~2.1]{W}. A vertex with
+a nontree ball lies a bounded distance from a cycle of bounded
+length. A second cycle in a bounded neighborhood of a short cycle
+would give a connected pattern with more edges than vertices.
+These arguments involve only finitely many pattern types for
+a fixed radius. Both conclusions persist under conditioning
+on any fixed vector $k$.
+
+\subsection{Marked switches}
+For $k_\ell>0$ put $k'=k-\mathbf e_\ell$. Make a bipartite
+multigraph on the strata $k,k'$ by marking a directed $q$-cycle
+with distinguished start and a directed edge as in
+Section~\ref{sec:cycle}, where $q=2\ell$. Require the two
+neighborhoods there to have radius $D=40L+40$ and require
+the opened graph to have vector $k'$. The continuation of the
+directed edge along the $B$ path is auxiliary. Choose it by any
+fixed rule inside the tree. It contributes no multiplicity.
+
+Every admissible opening has a unique inverse mark, the oriented
+path
+\[
+  u,A_0,A_1,\ldots,A_{q-1},B_0
+\]
+of length $q+1$ in the opened graph. Removing its first and
+last edges and joining the two inner endpoints and the two
+outer endpoints recovers the closed graph and the marked start.
+Retain exactly the paths whose inverse is an admissible opening.
+
+The opening and closing degrees are bounded respectively by
+\begin{equation}\label{eq:degrees}
+ d_c=2qk_\ell nd,\qquad d_o=nd(d-1)^q .
+\end{equation}
+The second expression counts nonbacktracking walks of length
+$q+1$. Both bounds hold to relative error $o(1)$ with probability
+tending to one at a uniform vertex of the corresponding stratum.
+For the first, the indicated cycles are clean and all but $o(n)$
+directed edges are in tree neighborhoods far from them. Opening
+such a mark destroys exactly the indicated short cycle. In fact
+the two local pieces after the switch form a tree, and a cycle
+of length at most $2L$ using an exchanged edge would be contained
+in these pieces.
+
+For the inverse, take $u$ whose ball of radius $4D+4q+10$
+is a tree. Every marked walk starting there is a simple path.
+Cutting its first and last edges in the ball separates the
+interior path from the two outer components. Closing creates
+the required unicyclic piece and joins the other components
+by the remote edge. The $D$-neighborhoods of the new cycle
+and edge are contained in the original ball, with no connecting
+edge. Indeed any walk of at most $D+1$ steps from a marked
+vertex stays inside that ball, since both new edges have
+endpoints on the marked path. The same observation handles
+cycles of length at most $2L$. This proves the assertion for
+the inverse degree.
+
+\begin{lemma}\label{lem:fill}
+Let $p,q$ be probability vectors and $a_{ij}$ a nonnegative
+matrix with row sums $r_i\le p_i$, column sums $s_j\le q_j$
+and total $1-\delta$ with $\delta>0$. Then
+\[
+ b_{ij}=a_{ij}+(p_i-r_i)(q_j-s_j)/\delta
+\]
+dominates $a$ entrywise and has margins $p,q$.
+\end{lemma}
+\begin{proof}
+Each deficit is nonnegative. The row deficits and the column
+deficits each sum to $\delta$, which gives both margins.
+\end{proof}
+
+Give each mark mass
+\[
+ \frac{1}{(1+1/n)\max\{d_c|\calR_k|,d_o|\calR_{k'}|\}},
+ \qquad \calR_k=\{G\in\calR(n,d):K(G)=k\}.
+\]
+Summing over marks with the same endpoints gives a matrix
+with margins bounded by $U_k,U_{k'}$. Its total is $1-o(1)$,
+since the mean degree divided by its deterministic upper bound
+tends to one on each side. It is strictly below one. Complete
+the coupling by Lemma~\ref{lem:fill}, designating the added
+mass as failure. Thus a uniform graph of either stratum can be
+coupled to a uniform graph of the other, with a valid switch
+except on an event of probability $o(1)$.
+
+\subsection{A common experiment}
+Restrict the counts to a fixed box
+$\calB=\prod_{\ell=2}^{L}\{0,\ldots,b_\ell\}$.
+For each vector form the word consisting of its cycle lengths
+in increasing order with repetitions. Index a tree by all
+prefixes of these words, including the empty word. Every prefix
+is itself the word for a vector of the box.
+
+Start at a graph with law $U_0$. Along every edge of the tree,
+conditional on the parent graph, sample from the coupling just
+constructed in the closing direction. Use independent choices
+for distinct children given the parent. Each graph $G_i$ at
+the word for $i$ has law $U_i$ by induction. With probability
+$1-o(1)$ every edge succeeds, by the union bound on this
+fixed tree.
+
+On success let $Y_{i,\ell}$ be the total increase of $R$
+along the closures of length $2\ell$ on the path to $i$.
+For the root value $r$,
+\[
+ R(G_i)=r+\sum_{\ell=2}^L Y_{i,\ell}.
+\]
+Each individual increase lies between positive constant
+multiples of $n^{-\ell}\log n$ by~\eqref{eq:effect}. If the
+first different coordinate of $i,k$ is $j$ with $i_j<k_j$,
+the two paths share all earlier increments and the first
+$i_j$ closures at $j$. Consequently
+\[
+ Y_{k,j}-Y_{i,j}\ge c_j n^{-j}\log n,\qquad
+ \sum_{\ell>j}Y_{i,\ell}=O(n^{-j-1}\log n).
+\]
+In particular the first gap exceeds the smaller path's remaining
+increments plus $2\rho_n$, uniformly over this box for large $n$.
+
+\section{From the coupling to the distribution of probabilities}
+
+We give the finite inequalities and the limit criterion explicitly.
+Let $J$ be a finite linearly ordered set. Write $f\prec_w g$
+for functions on $J$ if for some $j$ they agree at every $k<j$
+and
+\[
+ f_j+\sum_{k>j} f_k+w<g_j.
+\]
+
+\begin{lemma}\label{lem:ordered}
+If $f\prec_w g$ and $g\ge0$, then $\sum_j f_j+w<\sum_j g_j$.
+\end{lemma}
+\begin{proof}
+Add the common earlier sum to the strict inequality and then
+add the nonnegative later sum on the right.
+\end{proof}
+
+\begin{lemma}\label{lem:box}
+Let $\mu$ be a probability on a finite set of outcomes $o$.
+For each successful outcome let $r(o)$ be a common base and
+$Y_i(o)$ nonnegative vectors on $J$ indexed by a finite set $I$.
+Suppose for every two distinct indices one vector precedes
+the other under $\prec_w$. Write $H_i$ for the event of success
+and $r(o)+\sum_jY_{i,j}(o)\in[x,x+w]$. If $p_i\le B$,
+$B\ge0$ and $F\le\varepsilon+\sum_i p_i\mu(H_i)$, then
+$F\le\varepsilon+B$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:ordered} makes the $H_i$ disjoint, including for
+$w=0$. Sum first over $i$ at each outcome. The contribution
+is at most $B\mu(o)$.
+\end{proof}
+
+On a finite set $\mathcal G$ with mass function $u$ and statistic
+$z$, write $M_u(x,w)=u\{g:z(g)\in[x,x+w]\}$.
+
+\begin{lemma}\label{lem:pair}
+Let $p$ be a probability with $p(g)\le C u(g)$, $C\ge0$.
+If $M_u(x,2w)\le b$ for all $x$, then
+$\sum_g p(g)M_p(z(g)-w,2w)\le Cb$.
+\end{lemma}
+\begin{proof}
+Sum the pointwise comparison over each interval, then average
+over $g$ with weights $p(g)$.
+\end{proof}
+
+Say that $(u,z)$ has a \emph{representation at width $w$}
+with bounds $B,\varepsilon$ when the experiment of
+Lemma~\ref{lem:box} gives draws $G_i(o)\in\mathcal G$ with
+$z(G_i(o))=r(o)+\sum_j Y_{i,j}(o)$ on success, and weights
+$0\le p_i\le B$ of sum at most one such that for every event $A$
+\begin{equation}\label{eq:represent}
+ u(A)\le\varepsilon+\sum_i p_i\mu\{\text{success and }G_i\in A\}.
+\end{equation}
+
+\begin{lemma}\label{lem:window}
+Such a representation with $B\ge0$ gives
+$M_u(x,w)\le\varepsilon+B$ for all $x$.
+\end{lemma}
+\begin{proof}
+In~\eqref{eq:represent} take $A=z^{-1}([x,x+w])$. On success
+the events in the sum are exactly those of Lemma~\ref{lem:box}.
+\end{proof}
+
+\begin{theorem}[Coupling criterion]\label{thm:limit}
+Let the finite spaces, statistics $z$ and reference probabilities
+$u$ vary with $n$. Suppose a probability $p$ is eventually
+bounded above by $C u$ pointwise for a fixed $C>0$.
+For every $\eta>0$ suppose $(u,z)$ eventually has a
+representation at width $2w_n$ with bounds $\eta,\eta$.
+Then
+\[
+ \sum_g p(g)M_p(z(g)-w_n,2w_n)\longrightarrow0 .
+\]
+\end{theorem}
+\begin{proof}
+For any $x>0$ take $\eta=x/(4C)$. By
+Lemmas~\ref{lem:window} and~\ref{lem:pair} the displayed
+quantity is eventually between zero and $2C\eta=x/2$.
+\end{proof}
+
+\subsection{Proof of the main theorem}
+For $d=2$ the largest atom of the limiting vector in
+\eqref{eq:means} has probability
+$\exp(-\sum_{\ell=2}^{L}1/(4\ell))$, which tends to zero
+as $L\to\infty$. For $d\ge3$, $\lambda_L\to\infty$.
+The largest point probability of a Poisson variable of mean
+$\lambda_L$ is $O(\lambda_L^{-1/2})$ by Stirling's formula.
+
+Given $\eta>0$, choose $L$ so that the largest limiting
+atom is below $\eta/2$. Then choose the box so the limiting
+probability of its complement is below $\eta/3$. For large
+$n$ the actual weights $p_i=U\{K=i\}$ in the box are each
+below $\eta$, and the outside mass plus the probability of
+any coupling failure is below $\eta$. For every event $A$,
+\[
+ U(A)\le U\{K\notin\calB\}+\sum_{i\in\calB}p_i\PP(G_i\in A).
+\]
+Discarding failed outcomes on the right costs at most their
+probability since $\sum_i p_i\le1$. The common experiment
+therefore supplies~\eqref{eq:represent} for $(U,R)$ at width
+$2\rho_n$. The increment comparison verifies $\prec_{2\rho_n}$.
+Lemmas~\ref{lem:window} and~\ref{lem:pair}, or equivalently the
+criterion for the pair statement, give the conclusions for $U$
+and $P$, using $P\le C_d U$. \qed
+
+\section{A finite check and formal scope}
+
+For a specified labeled $C_6$ and a specified labeled $2C_3$,
+respectively, direct evaluation gives
+\[
+\begin{array}{c|cc}
+ & C_6 & 2C_3\\ \hline
+ A & 1727/146250 & 298/24375\\
+ P & 1727/121500 & 149/10125
+\end{array}
+\]
+These fractions differ from those printed in
+\cite[Section~3.6]{SW}. The inequality of probabilities holds.
+For reproducibility, given a remaining set $S\subseteq E(G)$,
+let $r_x$ denote the degree at $x$ in $S$. Put $D(\varnothing)=1$
+and evaluate in order of increasing $|S|$,
+\[
+ D(S)=\frac{\sum_{xy\in S}r_xr_y D(S\setminus\{xy\})}
+ {\sum_{\{x,y\}\notin E(G)\setminus S}r_xr_y}.
+\]
+The denominator ranges over unordered pairs of distinct vertices.
+This recursion sums exactly the transitions consistent with $G$,
+so $D(E(G))=A(G)$. The $60$ labeled hexagons and $10$ labeled
+pairs of triangles give one-run success probability $54/65$.
+Direct enumeration of unused point pairs gives the same values.
+
+The Lean library~\cite{lean} proves the numbered statements.
+It treats oriented words with their incidence lists, finite
+weight comparisons, the ordering of increments, the completion
+of partial couplings and the limit under the representation
+hypothesis. The graph-specific likelihood expansion, construction
+of the frontier exchange, summation over scales, cycle counts and
+verification of the representation for regular graphs are
+mathematical arguments in this paper. The main theorem depends
+on those arguments as well as the formal results.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{BKS}
+M. Bayati, J. H. Kim and A. Saberi,
+\emph{A sequential algorithm for generating random graphs},
+Algorithmica \textbf{58} (2010), 860--910.
+\doi{10.1007/s00453-009-9340-1}. \arx{cs/0702124}.
+
+\bibitem{KV}
+J. H. Kim and V. H. Vu,
+\emph{Generating random regular graphs},
+Combinatorica \textbf{26} (2006), 683--708.
+\doi{10.1007/s00493-006-0037-7}.
+
+\bibitem{KVV}
+I. Kryven, R. Versendaal and M. de Vries,
+\emph{Unified framework for asymptotically uniform iterative
+construction of generalised random graphs with local constraints},
+preprint (2026). \arx{2608.07239v1}.
+
+\bibitem{SW}
+A. Steger and N. C. Wormald,
+\emph{Generating random regular graphs quickly},
+Combin. Probab. Comput. \textbf{8} (1999), 377--396.
+\doi{10.1017/S0963548399003867}.
+
+\bibitem{lean}
+Formal Network Science,
+\emph{OrderTies}, Lean~4 library for exact probability ties
+in the Steger--Wormald sampler (2026).
+\newline\url{https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/steger1999.2-ties/lean}.
+
+\bibitem{W}
+N. C. Wormald,
+\emph{Models of random regular graphs},
+in \emph{Surveys in Combinatorics, 1999}, London Math. Soc. Lecture
+Note Ser. \textbf{267}, Cambridge Univ. Press, 1999, 239--298.
+\doi{10.1017/CBO9780511721335.010}.
+
+\end{thebibliography}
+\end{document}
