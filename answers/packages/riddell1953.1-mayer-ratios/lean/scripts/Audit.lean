@@ -140,6 +140,12 @@ import all MayerRatios.NbcWeights
 import all MayerRatios.Neighborhood
 import all MayerRatios.Optimum
 import all MayerRatios.Overlap
+import all MayerRatios.Phi
+import all MayerRatios.PhiCompare
+import all MayerRatios.PhiLimit
+import all MayerRatios.PhiMax
+import all MayerRatios.PhiRod
+import all MayerRatios.PhiStrict
 import all MayerRatios.Physical
 import all MayerRatios.Pivot
 import all MayerRatios.PivotBlock
@@ -318,6 +324,11 @@ elab "#audit_package" : command => do
     `MayerRatiosChallenge.siteVolume,
     `MayerRatiosChallenge.freeTrial,
     `MayerRatiosChallenge.sphereThreshold,
+    `MayerRatiosChallenge.maximumProfile,
+    `MayerRatiosChallenge.profileLimit,
+    `MayerRatiosChallenge.strictProfile,
+    `MayerRatiosChallenge.optimalProfile,
+    `MayerRatiosChallenge.strictChange,
     `MayerRatiosChallenge.binomialContinuation,
     `MayerRatiosChallenge.initialGrowth,
     `MayerRatiosChallenge.treeBounds,
