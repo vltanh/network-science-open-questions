@@ -43,7 +43,7 @@ private lemma log_secant {h : ℝ} (hh : -(1/2:ℝ) ≤ h) :
   linarith
 
 /-- A single supporting line controls both signs of the relative step. -/
-private lemma supported_secant {t h ρ : ℝ} (ht : 0 < t) (hh : -(1/2:ℝ) ≤ h)
+lemma supported_secant {t h ρ : ℝ} (ht : 0 < t) (hh : -(1/2:ℝ) ≤ h)
     (line : supportsLine (physicalPressure hardCore) t ρ) :
     -6*h^2 + excess t - excess (t*(1+h)) ≤ h*(t*(1-ρ/closeDensity)-3) := by
   have hc : 0 < closeDensity := by unfold closeDensity; positivity
