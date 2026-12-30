@@ -1,0 +1,1792 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\newcommand{\leansource}[3]{%
+  T.-A. Vu-Le, \emph{#1}, Lean~4 formalization of #2 (2026).
+  \par{\raggedright\url{#3}.\par}}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\skw}{\operatorname{skew}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\op}{\operatorname}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\pt}{\mathrm{pt}}
+\newcommand{\oct}{\mathrm{oct}}
+\newcommand{\rhos}{\rho_*}
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={High-activity pressure and the order of limits for hard spheres},
+  pdfauthor={Formal Network Science},
+  pdfsubject={The leading pressure coefficient in the order-of-limits question of Stillinger and Salsburg},
+  pdfkeywords={Hard spheres, close packing, high activity, equation of state, thermodynamic limit, crystal geometry}
+}
+
+\title[Pressure near close packing]{High-activity pressure and the order of limits\\for hard spheres}
+\author{Formal Network Science}
+\subjclass[2020]{Primary 82B21. Secondary 52C17, 82B26}
+\keywords{Hard spheres, close packing, high activity, equation of state, thermodynamic limit, crystal geometry}
+\date{}
+
+\begin{document}
+
+\begin{abstract}
+Stillinger and Salsburg asked whether compression to close
+packing and passage to an infinite system commute. We prove
+that they give the same leading pressure coefficient for
+three-dimensional hard spheres in periodic cubes that admit
+close packing. In thermal units the pressure times the excess
+volume per particle tends to three in either order. The
+equilibrium integral includes all configurations. The proof
+determines the constant term of the pressure at high activity
+by comparing the space available to the spheres with volumes
+of linearized contact constraints. A thin shell around contact
+then gives convergence of the volume derivatives of the
+canonical free energies at every interior density. The result
+extends to compatible flat tori whose shortest period tends to
+infinity.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+
+Pack identical solid balls into a box with periodic boundary
+conditions. As the box shrinks to the smallest possible volume,
+the pressure diverges. A finite collection of balls near a
+rigid packing has a simple description. After one ball is held
+fixed, each remaining ball can move by a distance of the order
+of the extra space per particle, measured in units of the
+diameter. This suggests a pressure law obtained by counting
+degrees of freedom. But the range of volumes in which a single
+rigid packing describes the motion may shrink as the number
+of balls grows.
+
+Stillinger and Salsburg~\cite[Section~8, Question~A, p.~222]{ss}
+asked whether the high-compression limit and the infinite-system
+limit commute. We study the coefficient of the divergent term
+in the equation of state in three dimensions. We use the full
+equilibrium ensemble, with no restriction to a chosen crystal.
+
+Take the sphere diameter and the thermal energy to be one.
+The largest possible number density is $\rhos=\sqrt{2}$ by
+the Kepler theorem~\cite{hal,hrev}. Put $\nu=1/\rhos$. For
+a positive integer $m$ let
+\[
+ N=4m^3,\qquad V_0=N\nu,\qquad V=V_0(1+\delta),\quad\delta>0 .
+\]
+A cube of volume $V_0$ has side $m\sqrt2$. It accommodates $N$
+spheres on the face-centred cubic lattice, the integer triples
+with even coordinate sum divided by $\sqrt2$. Indeed the cube
+has $2m$ possible coordinates in each direction before imposing
+parity. Its periodic lift is a packing at density $\rhos$.
+
+On the cubic torus of volume $V$ write $d_V$ for periodic
+distance. Define the configurational integral and pressure by
+\[
+ Q_N(V)=\frac1{N!}\int \prod_{i<j}
+   \ind_{\{d_V(x_i,x_j)\ge1\}}\prod_{i=1}^N dx_i,\qquad
+ \Pi_N(V)=\partial_V\log Q_N(V).
+\]
+The integral is positive since a uniform dilation leaves room
+around each lattice site. The product of pressure and excess
+volume per particle is
+\begin{equation}\label{eq:coefficient}
+ E_m(\delta)=\frac{V-V_0}{N}\Pi_N(V)
+    =\nu\delta\,\Pi_N(V)
+    =\frac{\delta}{N}\frac{d}{d\delta}\log Q_N(V_0(1+\delta)).
+\end{equation}
+
+\subsection{The answer}
+
+\begin{mainanswer}
+For hard spheres in the periodic cubes above,
+\begin{equation}\label{eq:eos}
+ \lim_{\delta\downarrow0}\lim_{m\to\infty} E_m(\delta)
+ =\lim_{m\to\infty}\lim_{\delta\downarrow0} E_m(\delta)=3 .
+\end{equation}
+At fixed $m\ge1$ the limit as $\delta\downarrow0$ is
+$3(1-1/N)$. At fixed $\delta>0$ the limit as $m\to\infty$ is
+$\nu\delta\,p(t_\rho)$, where $\rho=\rhos/(1+\delta)$ and
+$t_\rho$ is the unique log activity at which the bulk pressure
+$p$ has supporting slope $\rho$.
+\end{mainanswer}
+
+Here activity is the weight per particle when the particle
+number can vary. A supporting slope means that
+$p(u)\ge p(t_\rho)+\rho(u-t_\rho)$ for all $u$. This lets us
+specify the pressure even if several densities share the same
+activity. The fixed-size answer loses the freedom of one sphere
+because the whole packing can translate. This loss disappears
+for large systems. Equation~\eqref{eq:eos} says that compressing
+a macroscopic system gives exactly the coefficient predicted
+by the finite calculation. It answers the leading pressure part
+of Question~A. The question also concerns other properties,
+including the shapes of peaks in distribution functions.
+
+\subsection{Extensions}
+
+The cubic shape plays different roles in the two limits. For
+the thermodynamic limit it supplies a large region with a
+negligible boundary. A flat torus is a quotient of $\R^3$ by
+a full-rank lattice of periods. The volume derivative always
+uses a uniform dilation at fixed shape.
+
+\begin{extension}[Bulk pressure at interior densities]\label{th:bulk}
+Suppose the shortest period tends to infinity and
+$N/V\to\rho\in(0,\rhos)$. Then the canonical pressure is
+eventually defined and
+$\Pi_N(V)\to p(t_\rho)$. The shape may vary along the sequence.
+\end{extension}
+
+In particular no packing at precisely the maximum density is
+required for this conclusion. To perform the compression first,
+call a torus of volume $N\nu$ \emph{compatible} if some set of
+$N$ points lifts to a unit-separated set, including all period
+images. Dilate it to volume $V=N\nu(1+\delta)$.
+
+\begin{extension}[Compatible tori]\label{th:tori}
+For each compatible torus,
+\[
+ \lim_{\delta\downarrow0}\nu\delta\,\Pi_N(V)=3(1-1/N).
+\]
+Along every sequence of compatible tori whose shortest reference
+period tends to infinity, both iterated limits in~\eqref{eq:eos}
+hold with the sequence index in place of $m$.
+\end{extension}
+
+\subsection{Prior work}
+
+Salsburg and Wood~\cite{sw} derived the finite-system coefficient
+for a stable limiting configuration. Stillinger and
+Salsburg~\cite{ss} developed the limiting polytope method, and
+Rudd et al.~\cite{rudd} studied the expansion for finite crystals.
+Here we verify the stability needed for the leading term at
+every maximizer and integrate over them all. For the relation
+between pressure and density see Ginibre~\cite{ginibre} and
+Ruelle~\cite[Proposition~4.1 and Theorem~4.3]{ruelle}.
+Fisher and Lebowitz~\cite{fl} established the periodic
+free-energy limit for rectangular boxes. To pass to an actual
+limit of volume derivatives we will need an additional estimate.
+
+Our geometric inputs are the local decomposition of
+Hales~\cite{hal,hrev,kiss} and Goel's bounds on near-optimal
+neighbourhoods and volume transfers~\cite{goel}. The use of
+linear contact volumes to bound the pressure in dimension eight
+appears in~\cite[Section~3]{e8}. In three dimensions
+Sun~\cite{sun,sunlayer} studies periodic stackings and strain,
+including a criterion for crystallization conditional on a
+strict stacking comparison. We use the distinction between
+horizontal and sloping contacts, layer shifts to equalize
+slacks, and conditioning at the mean on boundary strips. Our
+maximization allows all stacks without requiring a preferred
+crystal.
+
+The high-activity formula, the iterated limits and the argument
+for interior densities appear in
+\cite[Theorems~AB and~AC, Sections~30--34]{collection}.
+For the leading pressure law we give a direct comparison using
+a single frame on each well-packed region and an elementary
+rigidity estimate. The treatment of short periods in
+Theorem~\ref{th:tori} includes the smallest compatible cubes.
+The low-activity coefficient problem in~\cite{companionM} is
+independent of this argument.
+
+\subsection{Proof strategy}
+
+Write $t$ for log activity. For large $t$ the reward for adding
+particles competes with the small volume available to their
+centres. In Section~\ref{sec:proof} we prove
+\[
+ p(t)/\rhos=t-3\log t+\gamma-3+o(1)
+\]
+for a constant $\gamma$ given by contact volumes. The constant
+term matters. The convex function $t-3\log t+\sin(\log t)$ on
+$t>1$ has a bounded error after the first two terms, yet its
+slope deficit multiplied by $t$ oscillates. Convergence of the
+error gives the desired slope asymptotic by secants.
+
+For a lower bound we allow independent motion inside blocks
+of a layered packing with matched boundaries. For the upper
+bound we must recover such blocks from an arbitrary dense
+configuration. A local packing deficit controls both the number
+of discarded particles and the slack in the contact constraints.
+Averaging along the layers converts this slack into a bound
+by the same contact volumes.
+
+We then compare a change of sphere diameter with a soft
+interaction in a thin shell. Convexity in the strength of that
+interaction controls the derivative of the finite free energy.
+For compression at fixed size we integrate in radial coordinates
+around the isolated pinned packings. Theorems~\ref{th:bulk}
+and~\ref{th:tori} follow in Sections~\ref{sec:bulk}
+and~\ref{sec:tori}.
+
+\section{Proof of the main theorem}\label{sec:proof}
+
+\subsection{The pressure at high activity}\label{sec:stars}
+
+Let $Z_L(t)$ be the grand partition function with free
+boundaries in a cube $\Lambda_L=[0,L)^3$,
+\[
+ Z_L(t)=\sum_{n\ge0}\frac{e^{nt}}{n!}
+   \int_{\Lambda_L^n}\prod_{i<j}
+       \ind_{\{|x_i-x_j|\ge1\}}\prod_i dx_i .
+\]
+For each $L$ only finitely many terms contribute. The pressure
+\[
+ p(t)=\lim_{L\to\infty}L^{-3}\log Z_L(t)
+     =\inf_{b>0} b^{-3}\log Z_b(t)
+\]
+is convex, with $0\le p(t)\le e^t$. Indeed, ignoring interactions
+between disjoint pieces gives a product upper bound. Tile by
+cubes of side $b$ and bound the logarithm on the remainder by
+its volume times $e^t$. This gives the upper limit inequality
+for each $b$, and the lower one follows from the infimum.
+Convexity follows from the finite-volume logarithms.
+With any admissible fixed exterior, or with periodic boundary
+conditions for $L>2$, the grand partition function lies between
+$Z_{L-2}(t)$ and $Z_L(t)$ by leaving a margin of width one.
+Thus the pressure is the same. Derivatives of the periodic
+logarithm with respect to $t$ give the mean and variance of
+the number of particles.
+
+Write $\partial p(t)$ for the supporting slopes at $t$ and
+$s(\rho)=\inf_u(p(u)-\rho u)$. The geometric part of the proof
+has the following goal.
+
+\begin{proposition}[High activity]\label{th:pressure}
+The normalized logarithms $\gamma_k$ of the maximal contact
+volumes in~\eqref{eq:gamma} have a finite limit $\gamma$. As
+$t\to\infty$,
+\begin{align}
+ p(t)/\rhos &=t-3\log t+\gamma-3+o(1),\label{eq:p}\\
+ t(1-\rho/\rhos)&=3+o(1)
+       \qquad(\rho\in\partial p(t)),\label{eq:rho}
+\end{align}
+uniformly over the indicated slopes.
+\end{proposition}
+
+The lower bound uses a periodic packing with room assigned
+separately to contacts within and between layers. The upper
+bound requires a description of all packings near density
+$\rhos$. We begin with the exact geometry, then measure the
+volume lost locally when contact distances increase. The letter
+$K$ denotes a positive absolute constant that can change from
+line to line.
+
+\subsection{Local geometry of a dense packing}
+
+\subsubsection{The possible layers}
+
+Use basal basis vectors $a=(1,0,0)$, $b=(1/2,\sqrt3/2,0)$,
+vertical unit vector $e_3$, and set
+\[
+ d_0=(a+b)/3,\qquad c_0=\sqrt{2/3}.
+\]
+An ideal Barlow packing has points
+\begin{equation}\label{eq:barlow}
+ i a+j b+\zeta_l+l c_0 e_3,\qquad
+ \zeta_{l+1}-\zeta_l=\sigma_l d_0,\quad \sigma_l\in\{1,-1\},\quad
+ i,j,l\in\Z .
+\end{equation}
+The choice $\zeta_l=0$ at one fixed level just sets the origin.
+Congruences may include reflections. There are six unit contacts
+in a layer and three on each side. The triangles above and below
+a point have opposite horizontal projections in a cubic star
+(type F), and identical ones in a hexagonal star (type H). Every
+other distance between sites is at least $\sqrt2$. The unit
+neighbour vectors form a polyhedron with eight triangular and six
+quadrilateral faces in either star. The triangular face planes are
+at distance $\sqrt{2/3}$ and the quadrilateral ones at $1/\sqrt2$
+from the centre. These statements follow by inserting the two
+choices of consecutive signs in~\eqref{eq:barlow}. In particular,
+in each unit direction some neighbour has scalar product at least
+$1/\sqrt2$ with it.
+
+We detail the geometry used in the estimates, following
+\cite[Sec.~2]{goel}. Each triangular face in a basal layer capped
+by a contact from the adjacent layer gives a regular tetrahedron.
+Uncapped triangles that face one another give regular octahedra.
+The cells have empty circumballs apart from their own vertices.
+Indeed the mean squared distance to the vertices from a point in
+the closed circumball is at most twice the squared circumradius,
+hence at most one. A packing site there other than a vertex would
+have to be equidistant from every vertex at distance one, which
+is impossible. These are therefore Delaunay cells with disjoint
+interiors. Per basal period of a slab there are two tetrahedra
+and one octahedron, with
+\[
+ V_t=\sqrt2/12,\quad V_o=\sqrt2/3,\quad
+ 2V_t+V_o=\nu.
+\]
+This fills the slab. Counting the capped triangles and their
+complements gives eight tetrahedra and six octahedra at each
+site. Every contact edge lies in two cells of each type. For a
+basal edge there is one of each in each slab, and for a sloping
+edge its endpoints each cap one triangle, with two octahedra
+between. The covering radius is at most $1/\sqrt2$ by the cells.
+
+An infinite packing in which every star of contacts is F or H
+has the form~\eqref{eq:barlow}. See also Hales~\cite[Theorem~1]{kiss}
+for the conclusion from twelve contacts per site. We record
+the propagation rules needed for finite patches.
+An H star has exactly six contact directions with antipodes,
+forming the basal hexagon. For each of its basal edges there
+is a triangle through that edge with two common unit caps,
+one on each side. In the contact graph on the twelve neighbours
+this means that a corresponding edge of the basal hexagon lies in
+two triangles. In H, alternate hexagon edges have two such triangles,
+the rest have none, and each other edge has one. In F every edge
+has one. Thus the doubly capped triangle forces its other vertices
+to have H stars with the same basal plane. Propagation gives a
+complete triangular layer. A regular hexagon of contacts in an F
+star can serve as a basal hexagon as well. In the coordinates
+obtained by taking the signed permutations of $(1,1,0)/\sqrt2$,
+each such plane is perpendicular to a vector $(\pm1,\pm1,\pm1)$.
+The cap choices over adjacent sites in a layer must agree,
+since different choices across a common edge would put two sites at
+distance $1/\sqrt3$. This builds all layers in both directions.
+If there is no H star, the orientation of an F star propagates
+across an edge using the reverse edge and the four common neighbours.
+Their projections perpendicular to the edge form a nonsquare
+rectangle. For the direction $(1,1,0)/\sqrt2$ both reflections
+in its axes extend to the star, by swapping coordinates one and
+two or reversing coordinate three. Thus the neighbouring F star
+is fixed. Propagation gives the face-centred cubic lattice.
+In either case covering excludes additional points.
+
+\subsubsection{Rigid cells and their volume contributions}\label{sec:geometry}
+
+Call the edges of the ideal cells contacts also when their actual
+lengths in a matched patch are close to one. Write $g_e$ for actual
+length minus one. Near a regular cell, its edge lengths are smooth
+coordinates up to rigid motion. For a tetrahedron this follows
+from its Gram matrix. For an octahedron place its vertices at
+$\pm e_i$ up to scale and write their velocities as $u_i\pm v_i$.
+The zero length differentials require
+\[
+ (\alpha e_i-\beta e_j)\cdot
+ (u_i-u_j+\alpha v_i-\beta v_j)=0,\quad
+ i\ne j,\quad\alpha,\beta\in\{1,-1\}.
+\]
+The single-sign coefficients force all $u_i$ to coincide.
+The constant and mixed coefficients make the matrix with columns
+$v_i$ skew. After fixing a frame by a face there are twelve
+coordinates and twelve lengths. The inverse function theorem
+gives the assertion. On a fixed face-connected patch, the error
+from a single rigid motion is $O(\max g_e)$ after matching to
+the nearby reference. Adjacent motions agree to this accuracy
+on three noncollinear points and the occupied sides of the
+common face are prescribed. The same estimate for infinitesimal
+motions holds modulo translation and skew matrices, with absolute
+length differentials replacing the gaps.
+
+In such a patch the perturbed cells still tile the interior.
+One can triangulate the octahedra along diagonals and extend
+the small vertex displacements affinely, setting the displacements
+to zero outside a larger fixed patch. The Lipschitz constant of
+this displacement is small, so the resulting perturbation of the
+identity is a bijection by contraction. The octahedra remain convex
+with their triangular faces by strict supporting inequalities.
+Each site's ordinary Voronoi cell lies within its incident cells.
+In fact the twelve bisectors bound its radius by
+$1/\sqrt2+O(\max g_e)$, while each nonincident face of an
+incident cell has plane distance $\sqrt{2/3}$ at the ideal shape.
+
+Conversely, throughout each physical cell only its vertices
+contribute Voronoi volume. To see the strict margin at an ideal
+cell, write a point $x$ as a convex combination of the vertices
+with weighted variance $m$ around $x$. Then
+$m\le1/2$, by averaging squared distances to the circumcentre.
+Some vertex has squared distance at most $m$ from $x$. Any
+outside site has squared distance at least $1-m$ by averaging
+the separation inequalities. A tie could occur only at the centre
+of an octahedron, already excluded by its empty circumball.
+Compactness on a fixed collar gives the margin under perturbation.
+Consequently the share of a cell $S$ assigned to an incident
+vertex differs from $|S|/k_S$ by $O(\max_{e\subset S}g_e)$,
+where $k_S$ is its number of vertices. Indeed at the ideal shape
+the shares are equal, and moving the face planes and bisectors
+sweeps slabs of this order by the length coordinates.
+Finally with $m_S$ edges and ideal volume $V_S$,
+\begin{equation}\label{eq:linearvol}
+ |S|-V_S=\frac{3V_S}{m_S}\sum_{e\subset S}g_e
+    +O\left(\left(\max_{e\subset S}g_e\right)
+                       \sum_{e\subset S}g_e\right).
+\end{equation}
+Edge transitivity makes the partial derivatives equal, and
+dilation gives their sum. For an edge with all incidences counted
+the linear coefficient is $V_t+V_o/2=\nu/2$.
+
+\subsubsection{A local bound from the Kepler score}
+
+Use periodic packings in cubes of large side, with distances
+taken in their periodic extension. Complete any such packing to
+a saturated one by adding a maximum number of sites in the torus.
+This is possible by compactness and separation. For volume $V$,
+original count $N$ and set of added sites $J$ per period put
+$\Delta=\rhos V-N$. Ordinary Voronoi cells are denoted by $O_i$.
+
+The next lemma is the geometric estimate of
+Goel~\cite[Sec.~5.1, (5.3), and Lem.~5.2]{goel}. The spoke
+bound there controls excess contact lengths, and the transfer
+bound controls what is lost on cutting off a patch. Goel uses
+a rescaled configuration in an energy minimization problem.
+Here the input is directly a unit-separated periodic packing.
+We establish the required fixed collars from small local score
+deficits, with no choice of a stacking phase. For clarity we
+give the derivation from Hales's results.
+
+\begin{lemma}[Local Kepler estimates, after Goel]\label{lem:hales}
+On the completed packing there are periodic $w_i\ge0$ and
+antisymmetric $b_{ij}=-b_{ji}$ of bounded range and size with
+\begin{equation}\label{eq:hale}
+ |O_i|=\nu+w_i-\sum_j b_{ij},\qquad
+ \sum_i w_i=\nu(\Delta-|J|).
+\end{equation}
+Sums over sites in a periodic identity count one period.
+For any prescribed small tolerance, sufficiently small $w_i$
+forces the neighbours within distance $1.255$ to be a star of
+type F or H to this tolerance, with $\sum_{e\ni i}g_e\le K w_i$
+over its contacts. In particular on any fixed radius, if all
+weights on a sufficiently large collar are sufficiently small,
+there is a matching to~\eqref{eq:barlow} of arbitrarily prescribed
+accuracy. With a fixed sufficiently large $R$, on such patches
+\begin{equation}\label{eq:transfer}
+ \sum_j|b_{ij}|\le K\sum_{|z-i|\le R}w_z .
+\end{equation}
+Here and below a site in a distance formula denotes its position.
+\end{lemma}
+
+\begin{proof}
+Convert the decomposition stars of Hales~\cite{hal,hrev} to
+unit separation by dividing lengths by two and volumes by eight.
+Definitions 4.2 and 5.12, Lemmas 5.9 and 5.13 and Theorems 1.7
+and 1.9 of~\cite{hal} give on the compact star space a continuous
+score $\sigma$ with
+\[
+ w_i=\frac{8\pt-\sigma_i}{32\delta_{\oct}}
+     =|O_i|+A_{0,i}/8-\nu\ge0.
+\]
+The weights on this line refer initially to a choice of the
+decomposition. Equality requires an F or H star out to the
+stated cutoff. In the topology of the compact star space
+the positions in each fixed local list converge. Hence small
+deficit forces proximity to an ideal star. Near either star
+the standard regions are eight triangles and six quadrilaterals
+by the distance gaps. In the ideal star the hull of the unit
+neighbours contains the ball of radius $1/\sqrt2$ about the
+centre, by the distances of its triangular and square faces.
+Hence for any further site $r u$, $|u|=1$, there is a unit
+neighbour $v$ with $u\cdot v\ge1/\sqrt2$, forcing
+$r\ge2u\cdot v\ge\sqrt2$ by separation.
+Definition 2.8(1) in~\cite{hal} places each quasi-regular
+tetrahedron in the $Q$-system. The local sign estimates apply
+without a contravention hypothesis, as explained after
+Theorem 6.4 on p.~1117. Lemmas 5.17, 5.18 and 6.28 there split
+the score into tetrahedral contributions and nonpositive
+quadrilateral contributions. Each tetrahedron contributes at
+most $\pt$ by Lemma 6.10. Near regularity it contributes the
+smooth compression $\Gamma$ by Definition 5.8(1a). At the regular
+shape its six length derivatives are equal and strictly negative.
+Indeed under dilation the solid angles stay fixed and the term
+$-\delta_{\oct}\vol(S)$ strictly decreases. Integrating on the
+edge-length segment from the regular shape and using $g_e\ge0$
+bounds the sum of the spoke gaps by $K w_i$, since every spoke
+belongs to a tetrahedron.
+
+For each site take $c_i$ to be the infimum of this deficit over
+the decomposition choices and the translates of the site by
+periods. These costs are periodic. If $c_i$ tends to zero, choose
+decompositions with deficit tending to zero at the corresponding
+translates. The geometric stars are unchanged by translation.
+Compactness and the equality case thus force their errors from
+F or H to tend to zero. In a fixed small neighbourhood the
+spoke estimate holds with $c_i$ by taking the infimum.
+
+On any fixed patch small $c_i$ on a sufficiently large collar
+give a match to a Barlow packing to any prescribed accuracy.
+Otherwise let the collars grow and the cost bound tend to zero.
+A diagonal subsequence of the centred separated sets converges
+locally to an infinite packing with every star F or H. By the
+propagation argument above the limit is a Barlow packing.
+Matching inside a slightly enlarged radius avoiding sites on
+the boundary gives the contradiction. Distances below $1.1$
+then identify the contacts. The star types and cells agree
+on overlaps by the finite list of ideal patterns on fixed
+collars. Local rigidity bounds the matching error by a
+constant times the sum of the $c_i$ on this fixed enlargement.
+
+To see the transfer bound, let $t_{ij}$ be the volume in $O_i$
+assigned to the modified Voronoi cell (the V-cell) of $j$ in
+\cite[Defs.~3.5,~3.6 and Lem.~3.8]{hal}. For a simplex $S$ in
+the Q-system let $a(S,i)=A_1(S,i)/8$, with the context understood.
+Equations (5.2), (5.5) and Lemma 5.10 of~\cite{hal} give
+\[
+ \sum_{i\in S}a(S,i)=0,\qquad
+ b_{ij}=t_{ji}-t_{ij}
+       +\frac14\sum_{S\supset\{i,j\}}\bigl(a(S,i)-a(S,j)\bigr).
+\]
+Use the correction to the term Q-system in~\cite[Sec.~9.1]{hrev}
+for the corresponding Lemma 7.10 of the long version. Summing
+over $j$ gives~\eqref{eq:hale} locally. The quantities are bounded
+and of bounded range by the cell bounds, separation and compact
+simplex data in the construction.
+
+For~\eqref{eq:transfer} we use Goel's estimates
+\cite[Sec.~5.1, items (1) and (2)]{goel} on a fixed patch with
+maximum contact gap $E$. In (5.5) of~\cite{hal} the simplex terms
+are $O(E)$ by smoothness and symmetry at regular tetrahedra.
+For a quarter the length cutoffs leave five contacts and one
+octahedral diagonal. By local rigidity its vertices have $O(E)$
+errors after alignment. The nearest-vertex rule inside each such simplex is
+Lemma~3.28 of~\cite{hal}. The volume shares are Lipschitz
+by moving planes. At the ideal shape the first terms
+of (5.5) cancel because both the solid angle and volume share
+are reduced from the octahedral values by the same factor
+($1/4$ at a diagonal endpoint and $1/2$ elsewhere by reflection).
+Each remaining score is $O(E)$ because the scores are
+nonpositive by Lemma 6.12 and their sum by (5.4), (5.6) is four
+times the smooth compression, zero at the ideal shape.
+
+The volume of $O_i$ lost to other V-cells is $O(E)$ as well.
+Almost every lost point $x$ has its segment to $i$ obstructed
+by a barrier triangle, by Definitions 3.2 to 3.6 of~\cite{hal}
+and saturation. The triangle can be taken not incident to $i$.
+Its ideal shape is equilateral of side one or right isosceles
+with legs one. At the intersection point $y$ of the segment
+and triangle, use its barycentric weights. The weighted variance
+of the triangle vertices around $y$ is at most $1/2+O(E)$ by
+comparison with the centre of the circumcircle. The weighted
+squared distance to $i$ is at least one. Thus
+$|x-i|^2\ge |y-i|^2\ge1/2-O(E)$. The outer radius estimate for
+$O_i$ puts these points in a shell of thickness $O(E)$.
+All the estimates use a fixed collar and imply~\eqref{eq:transfer}
+via the costs $c_i$, including the bounds on incoming volume.
+
+If choices break periodicity, average over period translations
+with integer coefficients in $[-n,n]^3$ and take a common
+convergent subsequence at all sites and pairs. Boundedness and
+countability suffice. The limit is periodic since shifting the
+averages by one period changes them by $O(1/n)$. The $c_i$
+are periodic. In particular $c_i\le w_i$ for the averaged
+weights. The linear identities and inequalities
+survive averaging, as does the absolute bound by the triangle
+inequality. Summing over a period proves the second identity
+in~\eqref{eq:hale}.
+\end{proof}
+
+\subsection{Growing patches and the contact budget}\label{sec:grow}
+
+We pass from the preceding fixed-radius estimates to blocks of
+increasing size. Goel~\cite[Lem.~2.4]{goel} treats propagation
+through a pure region of a periodic crystal. Here the sign sequence
+can vary throughout a block. For development into triangular
+layers see also Sun~\cite[Section~6]{sun}. Our construction uses
+a single H star to identify the planar directions even across
+intervening cubic patches.
+
+\begin{lemma}\label{lem:growing}
+In a completed periodic packing take a ball of radius $K_0R$,
+$R\ge2$, containing no added sites. Let $W$ be the sum of
+its weights from~\eqref{eq:hale}. For a sufficiently large
+absolute $K_0$ and small enough $RW$, the sites in the
+concentric ball of radius $R$ match a rigid image
+of~\eqref{eq:barlow} with error at most $KRW$. The matching
+covers both sets in this ball, allowing partners just outside
+it.
+\end{lemma}
+\begin{proof}
+Represent the shifts in~\eqref{eq:barlow} modulo the basal lattice
+by $0,d_0,-d_0$, reindexing each layer. Write
+$H(i,j)=\max\{|i|,|j|,|i+j|\}$ and use the nested patches
+\[
+ P_m=\{(i,j,l):H(i,j)+20|l|\le m\}.
+\]
+The points they specify differ by a bounded change of cutoff
+from those in the dilates $mD$ of the fixed convex body
+\[
+ D=\{s a+t b+u c_0 e_3:H(s,t)+20|u|\le1\}.
+\]
+In particular there is a fixed $C_0$ such that $(m-C_0)D$
+is covered by ideal cells with all vertices in $P_m$. Every site
+of $P_m$ is within fixed distance of a site with its full contact
+star and all incident cells well inside $(m-C_0)D$, for $m$
+larger than a fixed constant. To see this, contract towards the
+origin by a factor $1-C_1/m$ for fixed sufficiently large $C_1$
+and use the covering radius. The contracted point is at a fixed
+positive distance from the boundary, as large as needed by choosing
+$C_1$.
+
+\emph{Realignment.}
+Suppose the sites of $P_m$ have distinct matches within some
+sufficiently small fixed $\xi$ of a rigid image. All sites and
+the fixed collars in the argument are assumed inside the large
+ball. We claim that in a suitable frame the error is at most
+$K_1mW$, with $K_1$ independent of $m$. Undo the initial
+isometry. For each ideal cell $S$ in the interior cover let
+$G_S$ be the sum of its matched edge gaps. The matched edges
+have length below $1.1$, so Lemma~\ref{lem:hales} and bounded
+incidence give $\sum_S G_S\le KW$. By the fixed-cell estimate
+there is a proper rigid motion $T_S$ fitting the matches on $S$
+to within $KG_S$. The small initial tolerance fixes the side of
+each face.
+
+If $S,S'$ share a triangular face, $T_S,T_{S'}$ agree at its
+vertices to within $K(G_S+G_{S'})$. Their rotation matrices
+therefore differ by at most a constant times the same error,
+using the two edge directions and their cross product. At any
+point of $mD$ their values differ by at most
+$Km(G_S+G_{S'})$. Fix a central cell. Join its interior to the
+interior of any cell meeting the inner region by a generic
+segment in $(m-C_0)D$. Use cells with interiors meeting this
+open set. The segment avoids edges and vertices. It passes
+through a chain of face neighbours and visits each cell only
+once by convexity. Telescoping the comparisons along the chain,
+at a single vertex of the target cell, gives error $O(mW)$
+in the central frame. This controls all sites a fixed distance
+inside $(m-C_0)D$.
+
+For a remaining site use one of the interior full stars just
+described as a frame. The star and site are in a fixed-radius
+chart with errors $O(W)$ by Lemma~\ref{lem:hales}. Given a
+spanning triple of labelled contact vectors, the relative
+coordinates of an ideal site within this radius belong to a
+finite list. The initial match with sufficiently small $\xi$
+selects the prescribed coordinates. Indeed the Gram matrix of
+the triple and the scalar products of the relative vector with
+it must belong, up to $O(\xi+W)$, to the prescribed entries
+of finite lists. Distinct entries are separated by a fixed
+gap, so the ideal entries agree. Comparing in the realigned
+frame gives $O(mW)$ error at the site. This proves the assertion
+up to the boundary with one fixed $K_1$.
+
+\emph{Extending the patch.}
+Begin with a fixed sufficiently large $m_0$, using the fixed
+chart lemma. If there is an H site suitably near the desired ball,
+choose it as origin and its basal plane as layer zero. Otherwise
+use a purely cubic reference near the centre. We specify the
+margins below. Suppose all of $P_m$ has been realigned with error
+$K_1mW$. We can lift $P_{m+1}$ in this frame with error
+$K_2mW$
+for a constant independent of $m$.
+
+In the purely cubic case, extend to each extra site from a nearby
+interior full star in a fixed chart. The F star propagation rule
+fixes the reference on the required bounded collar, so comparison
+on the common star gives the stated error.
+
+In the H case extend the central plane first. Every site of $P_m$
+in this plane is H and its matched planar edges are basal.
+This holds initially by the fixed chart. Each additional site adjoins
+a site of $P_m$. Even at a corner the latter has two noncollinear
+matched basal neighbours there, so the planar
+directions of its star are fixed to $O(mW)$. The H star supplies
+the new site, also of type H by the doubly capped triangle
+rule. To check its planar edges, take the same chart a few
+steps farther. The ideal H layer there contains the required
+neighbours. Their matches must be the ones obtained on any
+other extension, by separation. This preserves the assertion
+about the H stars and their planar edges.
+For a positive layer $l$ of $P_{m+1}$, the patch $P_m$ in layer
+$l-1$ has horizontal radius
+\[
+ m-20(l-1)= (m+1-20l)+19 .
+\]
+This extra margin covers all defining triangles and their local
+neighbourhoods. Indeed a capped triangle uses horizontal index
+offsets of norm $H$ at most two from the new site after the
+reindexing. In the connected inner part of this lower layer
+the six matched basal neighbours identify a hexagon in every
+fixed chart. The upward cap class is constant there by the
+separation test across an edge. If the upper layer already
+contains a site of $P_m$, that site identifies the prescribed
+class, since the defining triangle was present in $P_m$ one
+layer below. Otherwise this is a new extreme layer, and one uses the
+class supplied by the caps. Each additional site is obtained
+directly from the lower layer of $P_m$, using the triangle and the
+upward side. Its error is $O(mW)$ by the local chart bound and
+alignment of the triangular face. In negative layers use downward
+caps. These extensions depend only on $P_m$, so there
+is no accumulation over the height. All identifications in
+overlapping charts agree by the unit separation and the small
+errors. At every stage $m$ is at most a fixed multiple of $R$.
+For sufficiently small $RW$ we have $K_2mW<\xi$, so we can
+realign the whole patch after each extension.
+
+For the margins, with a site within one of the ball centre, a
+patch of size $m=\lceil C_2 R\rceil$ in any frame covers the
+reference ball of radius $R+2$ inside $(m-C_0)D$
+with a fixed collar to spare for an absolute $C_2$ by the
+fixed inner radius of $D$. If a sufficiently large fixed multiple
+of this patch radius has only F sites, use the cubic extension
+there. Otherwise an H seed lies within $C_3R$ for an absolute
+$C_3$. Use the H extension to size $\lceil C_4 R\rceil$, with
+$C_4$ large enough to cover radius $(C_3+2)R$ around that seed with the
+same collar.
+The fixed collars and all these patches fit by taking $K_0$
+last. Any additional site in the target ball would violate
+separation by the covering radius and the small matching error.
+
+\end{proof}
+
+\subsubsection{The sum of contact gaps}
+
+For a large parameter $B$ and small $E>0$, call a cube of side
+$B$ good if there are no added sites within $21K_0 B$ of its
+centre and the sum $W$ of the weights in this neighbourhood is
+at most $E$. We take $BE$ sufficiently small to apply
+Lemma~\ref{lem:growing} with $R=21B$.
+
+\begin{lemma}\label{lem:sharp}
+Let $\mathcal E$ be contacts in good cubes, distinct modulo
+the period lattice.
+Then
+\begin{equation}\label{eq:sharp}
+ \sum_{e\in\mathcal E}g_e\le 2\bigl(1+O(B^{-1}+E)\bigr)\Delta .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use a weight $0\le\lambda_i\le1$ equal to one within distance
+$B$ of the periodic extension of the selected edges, zero beyond distance $2B$, linear
+between the cutoffs. It has Lipschitz constant $1/B$ and its
+support has a collar of accurate local patches. If $\mathcal E$
+is empty there is nothing to prove. From~\eqref{eq:hale},
+antisymmetry and~\eqref{eq:transfer} give
+\[
+ \sum_i\lambda_i(|O_i|-\nu)
+ \le \sum_i w_i+ O(B^{-1})\sum_i w_i .
+\]
+Indeed the multiplier of each transfer is a weight difference,
+and the local sums on the right of~\eqref{eq:transfer} have
+bounded overlap by separation.
+
+Replace each site's share in an incident cell $S$ by the equal
+share. The share errors sum to zero on $S$, so the weighted
+error costs $O(B^{-1}\sum_{e\subset S}g_e)$. The total cost is
+$O(B^{-1}\sum_i w_i)$ by the spoke estimate. At each site the
+equal shares of the ideal volumes sum to $\nu$. Hence the left
+side after replacement is
+$\sum_S \bar\lambda_S (|S|-V_S)$, where $\bar\lambda_S$ is the
+mean weight of the vertices. These cells are unambiguous on
+overlaps since the ideal patterns identify the same contact
+cells on fixed collars. All summands are nonnegative by
+\eqref{eq:linearvol} for small $E$. Each selected edge has
+all incidences of weight one, contributing linear coefficient
+$\nu/2$. The relative error at a selected edge is $O(E)$,
+since the incident cells have gaps $O(E)$. Thus~\eqref{eq:hale}
+gives the claim.
+\end{proof}
+
+\subsection{Contact polytopes and the lower bound}\label{sec:linear}
+
+The pinned determinants, vertical shifts of layers and axial
+strain below use the contact-volume method of Sun~\cite[Section~2]{sun}.
+We need estimates uniform in the choice and length of the word
+of layer shifts. For an integer $k$ sufficiently large let
+\[
+ n=k^2,\qquad h=k,\qquad M=n^2h .
+\]
+Take a sign word $\sigma$ of period $h$ with
+$\sum_{l=0}^{h-1}\sigma_l\equiv0\bmod 3$. Repeat it in
+\eqref{eq:barlow}. Since $3d_0=a+b$, the vectors
+$na,nb,h c_0e_3$ are periods. Use the corresponding torus with
+$M$ sites. Representatives have indices
+$0\le i,j<n$, $0\le l<h$. At the vertical seam the horizontal
+indices include the lattice shift of the last layer to the next
+period. All edge directions are the actual unit steps in the
+periodic extension.
+
+For a contact $e=uv$ of step $r_e$ from $u$ to $v$, let
+\[
+ L_e Y=r_e\cdot(Y_v-Y_u),\qquad
+ K_\sigma[q]=\{Y:Y_0=0,\ q_e+L_eY\ge0\ \text{on every contact}\}.
+\]
+The pin is the first corner. Volume uses the ordinary coordinates
+at the other sites. There are $3M$ horizontal and $3M$ sloping
+edges. Vector balance gives
+\begin{equation}\label{eq:balance}
+ \sum_e L_eY=0,\qquad \sum_{e\ {\rm horizontal\ in\ layer}\ l} L_eY=0
+ \quad\text{for each }l .
+\end{equation}
+Write $q(\lambda,\psi)$ for constant horizontal offset $\lambda$
+and constant sloping offset $\psi$. Define
+\begin{equation}\label{eq:gamma}
+ \gamma_k=\frac1M\log\max_{\sigma,\,0\le\lambda\le2}
+    |K_\sigma[q(\lambda,2-\lambda)]|,
+ \qquad \gamma=\lim_{k\to\infty}\gamma_k .
+\end{equation}
+We prove existence of the limit in Section~\ref{sec:squeeze}.
+
+\begin{lemma}\label{lem:poly}
+The $\gamma_k$ are bounded. For arbitrary offsets $q$, let
+$\lambda_l$ be the mean offset on horizontal edges of layer $l$
+and $\psi$ the mean over all sloping edges. If
+$\alpha=(\max_l\lambda_l+\psi)/2>0$ and both
+$\max_l\lambda_l$ and $\psi$ are nonnegative, then
+\begin{equation}\label{eq:poly}
+ |K_\sigma[q]|\le \exp(M\gamma_k)\alpha^{3(M-1)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The only periodic displacement vanishing under all $L_e$ is a
+translation. Indeed infinitesimal rigidity on face-connected
+cells gives a common infinitesimal motion in the periodic
+extension, and a skew matrix vanishing on the two horizontal
+periods is zero. For the bounded offsets in~\eqref{eq:gamma},
+\eqref{eq:balance} gives $\sum_e|L_eY|\le12M$. There is also
+a polynomial bound $\max_i|Y_i|\le K M n^2$. To see it, use the
+linear estimate on each fixed neighbourhood with maximum error
+$12M$. A generic segment of length $O(n)$ meets $O(n)$
+cells, by their disjoint interiors and the volume of a fixed
+width tube. Along such face chains the local skew matrices
+change by $O(M)$ per step by comparing on adjacent cells.
+Relative to the initial motion the displacement errors accumulate
+to $O(Mn^2)$. Such paths cover the representatives and reach both
+horizontal period translates of the origin by~\eqref{eq:barlow}.
+At the latter two endpoints the displacement is zero. This bounds
+the initial skew matrix by $O(Mn)$, proving the claim. The same
+argument gives boundedness for any fixed offsets by using
+$2\sum_e|q_e|$ instead of $12M$.
+
+To bound the volume, choose $3(M-1)$ independent length rows in
+the pinned coordinates. Each entry is an integer multiple of
+$1/6,\sqrt3/6$ or $\sqrt6/6$ according to its coordinate column,
+by~\eqref{eq:barlow}. The absolute determinant is at least
+$6^{-3(M-1)}$. The image lies in the $\ell^1$ ball of radius
+$12M$, of volume $(24M)^{3(M-1)}/(3(M-1))!$. This gives a uniform
+upper bound on $\gamma_k$. Offset one permits independent small
+balls at all unpinned sites, giving a lower bound. A maximum is
+attained by compactness and upper semicontinuity of volume, using
+the uniform displacement bound.
+
+Volume is log concave in $q$ by Brunn--Minkowski, since convex
+combinations of displacements interpolate all slacks. Horizontal
+translations and rotations by $120$ degrees around the vertical
+through the origin preserve the torus and the contact system.
+In particular, the rotation preserves each shift modulo the basal
+lattice, and the vertical period has no horizontal component.
+To re-pin after a permutation, subtract the new value at the
+pin from every value. This volume-preserving integral linear
+coordinate change has an integral inverse, and the common
+rotation has absolute determinant one. Thus averaging $q$ over
+these symmetries can only increase volume. It gives a constant
+$\lambda_l$ on each basal layer and a constant $\psi_l$ on each
+crossing from layer $l$ to layer $l+1$. A vertical translation
+of the displacement variables by $s_l e_3$ on each layer changes
+the latter offsets by $c_0(s_{l+1}-s_l)$. These differences can
+make every crossing offset $\psi$ without changing volume, taking
+$s_0=0$. Increase each horizontal offset to $\max_l\lambda_l$,
+then scale all offsets by $1/\alpha$. This yields
+\eqref{eq:poly} by~\eqref{eq:gamma}.
+\end{proof}
+
+\subsubsection{Tiling by blocks with fixed boundary values}
+
+We use the mean-strip conditioning for fixed periods in
+Sun~\cite[Section~2]{sun}. See also the proof of
+\cite[Theorem~2]{sunlayer}. Here the period and its aspect
+ratio vary with activity.
+
+Call the sites within the first or last two index positions in
+any coordinate the strip of a block. The other sites are its
+interior. The strip has $O(M/k)$ sites. No edge joins different
+interiors of the periodic blocks. Take a maximizing word and
+offsets in~\eqref{eq:gamma}. Under the uniform law on the pinned
+polytope, fix the strip to its mean values. The volume available
+for the interior, denoted by $I$, satisfies
+\begin{equation}\label{eq:interior}
+ \log I\ge M\gamma_k-O(M\log k/k).
+\end{equation}
+Indeed the conditional section volume has concave logarithm by
+Brunn--Minkowski. Its expected logarithm is at most the logarithm
+at the mean. This expectation is the conditional differential
+entropy of the interior given the strip, since the conditional
+law is uniform. The entropy of the strip excluding the pin is
+at most $O(M\log k/k)$ by the polynomial displacement bound.
+The entropy identity follows directly by integrating the joint
+constant density in sections. The marginal density is bounded
+on a bounded set for each fixed $k$.
+
+Tile the ideal packing by translates of this block. Use independent
+interiors with the above fixed strips. The constraints of offset
+$q=q(\lambda,\psi)$ hold on the seams too, because every seam
+edge has both ends in strips with the same values as in the
+periodic mean field. Multiply the displacements by $1-1/k$,
+and set $q'=(1-1/k)q+1/k$, with offsets $\lambda',\psi'$.
+Vary all strip displacements independently in balls of radius
+$1/(4k)$ about their contracted values, including at the pin.
+The added slack ensures $q'_e+L_e Y\ge0$. By~\eqref{eq:interior}
+these displacements have log volume at least
+$M\gamma_k-O(M\log k/k)$ per block.
+
+For $t\ge k^{10}$ place the actual centres at
+\[
+ A_t x_i+Y_i/t,\qquad
+ A_t=\op{diag}\left(1+\frac{\lambda'}t,\,
+                    1+\frac{\lambda'}t,\,
+                    1+\frac{3\psi'-\lambda'}{2t}\right).
+\]
+Here $x_i$ denotes the ideal site. The step in the contact
+direction is at least one by the constraint, since a sloping
+step has squared vertical component $2/3$. Every noncontact has
+length at least $\sqrt2$ before perturbation and the displacements
+divided by $t$ are uniformly small. Assignments are unique because
+the allowed regions about the transformed sites are disjoint.
+Use complete blocks inside the physical cube with a fixed safety
+margin at the boundary. Permutations cancel $N!$ and the Jacobian
+per particle is $t^{-3}$. The uniform displacement bound
+$KMn^2=Kk^9$ ensures that the displacement divided by $t$ is
+$O(1/k)$. Letting the cube grow at fixed $t,k$ and
+using $\det A_t=1+3/t+O(t^{-2})$ gives
+\begin{equation}\label{eq:lower}
+ p(t)/\rhos\ge
+ \frac{t-3\log t+\gamma_k-O(\log k/k)}{1+3/t+O(t^{-2})}
+ \ge t-3\log t+\gamma_k-3-O(\log k/k).
+\end{equation}
+
+\subsection{Upper bound at high activity}\label{sec:upper}
+
+For large $t$ take
+\[
+ k=\lfloor t^{1/27}\rfloor,\qquad B=k^3,\qquad
+ E=\frac{1}{B\sqrt{kt}},\qquad \delta_0=K_3 BE .
+\]
+The choice balances the volume discarded in finding good cubes
+against the error from linearizing the contact constraints.
+Indeed $B^3/(tE)=k^{12}\sqrt{k/t}\le1/k$ and $t(BE)^2=1/k$.
+Take $K_3$ large enough for Lemma~\ref{lem:growing} at $R=21B$,
+including the rounding below.
+
+We use periodic cubes of volume $V$ with side a multiple of $B$,
+letting $V$ tend to infinity at fixed $t$. Restrict to counts with
+\begin{equation}\label{eq:Delta}
+ 0\le\Delta=\rhos V-N\le20\rhos V(\log t)/t .
+\end{equation}
+The lower bound follows from~\eqref{eq:hale}. Outside the upper
+bound, extracting the maximum activity weight and using the ideal
+gas at activity one bounds the log contribution by
+$\rhos V(t-20\log t)+V$, negligible by~\eqref{eq:lower}.
+
+Divide into cubes of side $B$. By bounded overlap of the enlarged
+balls in Section~\ref{sec:grow}, the number of cubes which are not
+good is $O(\Delta/E)$, counting both added sites and excess total
+weight by~\eqref{eq:hale}. Their total volume is
+$O(V B^3 \log t/(tE))=O(V\log t/k)$. On each good cube use
+Lemma~\ref{lem:growing}, rounding the frame and its origin to a
+$t^{-2}$ net. The origin can be taken within bounded distance
+of the cube centre. Rounding changes positions by
+$O(B/t^2)=o(BE)$, so on the enlarged patch the error is at most
+$\delta_0$ including rounding. Record the choice of cubes, the
+frames, origins and $O(B)$ signs per cube. The log number of
+choices is $O(V(B+\log t)/B^3)$. In a recorded patch write the
+matches as
+\begin{equation}\label{eq:match}
+ X_i=v+U(x_i+Y_i/t),\qquad |Y_i|\le t\delta_0 ,
+\end{equation}
+with $U$ orthogonal. Here $x_i$ is the ideal site. For a contact
+$e=ij$ in radius $20B$ define $d_e=|Y_j-Y_i|^2/(2t)$. The
+squared separation and projection along the ideal step give
+\begin{equation}\label{eq:strain}
+ -K_4/k\le -d_e\le L_eY\le t g_e .
+\end{equation}
+The first inequality holds with $K_4=2K_3^2$, since
+$t\delta_0^2=K_3^2/k$. In particular the sum of $|L_eY|$
+on all these patches is $O(V\log t)$, using bounded overlap,
+the spoke estimate of Lemma~\ref{lem:hales}
+and~\eqref{eq:Delta}.
+
+\subsubsection{Control of displacement differences}
+
+Only horizontal symmetries were available in Lemma~\ref{lem:poly}.
+We must control the changes of the mean horizontal offset from
+layer to layer. A bound on the full displacement in~\eqref{eq:match}
+would lose too much. We use the following finite-scale form of
+Korn's estimate.
+
+\begin{lemma}\label{lem:korn}
+For a displacement field on an ideal patch of radius $20B$
+there is a skew matrix $\Omega$ such that
+\[
+ \sum_{e=uv\ {\rm in\ radius}\ 2B}
+ |Y_v-Y_u-\Omega r_e|
+ \le K\log B\sum_{e\ {\rm in\ radius}\ 20B}|L_eY|.
+\]
+The radii have the same centre, and $B$ is sufficiently large.
+\end{lemma}
+\begin{proof}
+Interpolate $Y$ affinely on the tetrahedra of a triangulation
+using a diagonal in each octahedron. Put $H=\sym DY$ and
+$W=\skw DY$. On each cell the integral of $|H|$ is at most
+a constant times the sum of the absolute length differentials
+on its original edges. This is the linear cell estimate in
+Section~\ref{sec:geometry} after subtracting a rigid motion. The
+shapes in the triangulation form a finite list. In distributions
+the entries of $DW$ are linear combinations of entries of $DH$
+since
+\[
+ \partial_i\partial_jY_k=
+ \partial_i H_{kj}+\partial_j H_{ki}-\partial_k H_{ij}.
+\]
+
+Let $W_s$ be convolution with $\phi_s(x)=s^{-3}\phi(x/s)$
+for a fixed smooth unit-mass function supported in the unit
+ball. At interior centres $x$,
+\[
+ |D W_s(x)|+|\partial_s W_s(x)|
+ \le K s^{-4}\int_{B(x,s)} |H|.
+\]
+For spatial derivatives use the distribution identity and
+integrate by parts. For the scale derivative use
+$\partial_s\phi_s=-\op{div}((x/s)\phi_s)$ first, then the same
+identity. At each edge midpoint $x$ of the inner patch compare
+$W_1(x)$ with $W_B(x)$ by dyadic scales. At scale $s$ the error
+is bounded by $Ks^{-3}\int_{B(x,2s)}|H|$. Compare the last
+average with $W_B$ at the common centre by the spatial bound.
+The sum over edge midpoints at any scale costs at most a constant
+times the enlarged integral since a ball of radius $2s$ contains
+$O(s^3)$ midpoints. Finally
+$Y_v-Y_u-W_1(x)r_e$ is bounded by the local sum of absolute
+length differentials. Use a fixed face-connected collar containing
+the edge and the averaging ball, subtract its infinitesimal
+rigid motion and apply the fixed patch estimate also to the
+interpolant. Summing gives the assertion with $\Omega$ the
+common centre average.
+\end{proof}
+
+Summed over good cubes the right side of this lemma is
+$O(V\log^2 t)$, by~\eqref{eq:strain}, bounded overlap, the
+spoke estimate in Lemma~\ref{lem:hales} and~\eqref{eq:Delta}.
+Each cube may have its own $\Omega$.
+
+\subsubsection{Retaining whole blocks}
+
+Use the cumulative shifts
+$\zeta_{l+1}-\zeta_l=\sigma_l d_0$ in~\eqref{eq:barlow}.
+Then an upward step with unchanged planar indices is always a
+contact. Tile the ideal indices of a good cube by blocks of sizes $n,n,h$,
+allowing a common horizontal offset of the tiling on this cube.
+Retain blocks wholly inside the cube at distance at least three
+from its boundary. A block has diameter $O(n)$ even with the
+accumulated horizontal shifts. The number $m_*$ of retained sites
+over all good cubes satisfies
+\begin{equation}\label{eq:covered}
+ \rhos V-O(V\log t/k)\le m_*\le N .
+\end{equation}
+Indeed each ideal site can be assigned a prism of volume $\nu$
+and bounded diameter using a fundamental parallelogram of its
+layer and height $c_0$. The lost boundary volume per cube is
+$O(n B^2)$, and bad cubes lose $O(V\log t/k)$ in total.
+Matched particles in different retained blocks are
+distinct by separation and the margin.
+
+For each good cube choose the horizontal offset so that the sum of
+$|Y_v-Y_u-\Omega r_e|$ on sloping steps of unchanged planar indices
+within four index positions of a horizontal block seam is small.
+More precisely the sum over these steps in all retained blocks
+is at most
+\begin{equation}\label{eq:seams}
+ K V\log^2 t/n .
+\end{equation}
+Averaging over the $n^2$ offsets in each cube charges each edge
+with probability at most $K/n$, so Lemma~\ref{lem:korn} gives
+this choice. Recording the offsets adds $O(V\log k/B^3)$ to the
+log count.
+
+\subsubsection{Fixing offsets before integration}
+
+Use a torus for each block $D$, keeping the actual sequence of
+interlayer signs up to the last two increments. These two can
+always be chosen to close the word modulo three, since their sums
+attain all residues. For sum zero take first a positive
+step and then a negative one. Only edges with both ends in the strip are
+affected. In particular, all edges touching the interior have
+their original geometry. Define $a_i=Y_i$ on the strip and
+$a_i=0$ otherwise. Set $u=Y-a$ on this torus.
+
+Take $\eps=(K_4+2)/k$. With only the strip values fixed choose
+\begin{equation}\label{eq:offset}
+ q_e=
+ \begin{cases}
+  \eps+L_e a & \text{if an endpoint is in the interior},\\
+  \eps & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Since $u$ vanishes on the strip, \eqref{eq:strain} gives
+$q_e+L_eu\ge1/k$. Write $\lambda_l$
+and $\psi$ for the averages of Lemma~\ref{lem:poly}. In a sum
+marked by a prime keep just edges touching the interior. The
+balance identity~\eqref{eq:balance} applied to $u$, which is zero
+on the strip, gives
+\begin{align}
+ \lambda_l &=\eps+\frac{1}{3n^2}
+            \sum_{e\ {\rm horizontal\ in}\ l}' L_eY,
+ &\psi &=\eps+\frac{1}{3M}\sum_{e\ {\rm sloping}}' L_eY .
+ \label{eq:avg}
+\end{align}
+Both are at least $1/k$. Neither requires a periodic agreement
+of the physical displacements on opposite faces.
+
+\subsubsection{Layer variation}
+
+Put $\bar\lambda=h^{-1}\sum_l\lambda_l$ in each block.
+For two consecutive layers away from the top and bottom strips,
+the planar edge index set $T$ in~\eqref{eq:avg} is the same.
+Write $Y_{i,l}$ with $i$ a planar multi-index. For each planar
+index in the block set
+\[
+ D_i=Y_{i,l+1}-Y_{i,l}-\Omega(\sigma_l d_0+c_0e_3).
+\]
+These are the differences estimated at the seams
+in~\eqref{eq:seams}. The subtracted vector is independent of
+$i$. Subtraction gives
+\begin{equation}\label{eq:flux}
+ 3n^2(\lambda_{l+1}-\lambda_l)
+ =\sum_{ij\in T} r_{ij}\cdot(D_j-D_i).
+\end{equation}
+At a site with its full basal star the coefficient of $D_i$
+is zero. Every surviving coefficient has norm at most six and
+lies within the horizontal collar of~\eqref{eq:seams}. Thus,
+summing over blocks,
+\[
+ \sum_D n^2 \sum_{l\ {\rm consecutive\ inner}}
+    |\lambda_{l+1}-\lambda_l|
+ \le K V\log^2 t/n .
+\]
+There are four layers confined to the strips with
+$\lambda_l=\eps$. The largest inner value is at most the inner
+mean plus its total variation. Comparing this mean to
+$\bar\lambda$ and using nonnegativity yields
+\begin{equation}\label{eq:var}
+ \sum_D M(\max_l\lambda_l-\bar\lambda)
+ \le K\sum_D M(\bar\lambda/h+\eps)+K h V\log^2 t/n .
+\end{equation}
+For instance if the maximum is an inner value, the inner mean
+is at most $h\bar\lambda/(h-4)$. If the maximum is $\eps$,
+the difference is at most $\eps$ by nonnegativity. In this
+case we allow the cost $M\eps$ per block.
+
+By~\eqref{eq:avg},~\eqref{eq:strain} and~\eqref{eq:sharp},
+\[
+ \sum_D M(\bar\lambda+\psi)
+ \le 2m_*\eps+\frac{2t}3\bigl(1+O(B^{-1}+E)\bigr)\Delta
+ =O(V\log t).
+\]
+The contact edges used here are distinct modulo the periods. Thus~\eqref{eq:var}
+costs $O(V\log^2 t/k)$, since $n=k^2$ and $h=k$. For
+$\alpha_D=(\max_l\lambda_l+\psi)/2$ we have
+\begin{equation}\label{eq:budget}
+ \sum_D M\alpha_D\le t\Delta/3+O(V\log^2 t/k).
+\end{equation}
+
+\subsubsection{Integration and the limit}
+
+For fixed strip values, enlarge the admissible $u$ fields by
+independently varying the zero strip coordinates except the
+pin in balls of radius $1/(4k)$. The slack after~\eqref{eq:offset}
+ensures that the larger set lies in $K_\sigma[q]$. Dividing by
+the volume of these balls, Lemma~\ref{lem:poly} bounds the log
+volume of the interior in block $D$ by
+\[
+ M\gamma_k+3(M-1)\log\alpha_D+O(M\log k/k).
+\]
+For the integral retain only the matches in the surviving
+blocks. Take the union over the records of cubes, frames,
+origins, signs and tiling offsets, which determine the retained
+blocks. On the recorded coordinates require $|Y_i|\le t\delta_0$,
+\eqref{eq:covered}, \eqref{eq:budget}
+and $q_e+L_eu\ge1/k$ on each block. This Borel enlargement
+contains the required projections. All existence choices
+such as saturation and matching on the larger balls served
+to derive these necessary inequalities. They impose no
+measurability requirement in this integral. At fixed strip
+values and record, $\alpha_D$ and the left side
+of~\eqref{eq:budget} are fixed. We may therefore bound the
+volume by the product of the section bounds.
+
+There are $N!/(N-m_*)!$ ways of assigning the ordered matches to
+integration variables. Including the original factorial, the
+remaining particles cost at most $V^{N-m_*}/(N-m_*)!$, with
+logarithm $O(V\log^2 t/k)$ by~\eqref{eq:covered}. The strip volumes
+in $Y$ coordinates cost $O(V\log t/k)$ in the logarithm since
+$|Y_i|\le t\delta_0$. The Jacobian for the matched sites is
+$t^{-3m_*}$. Using
+$3(M-1)\log\alpha_D\le3M\alpha_D-3M+3$ with~\eqref{eq:budget}
+and summing all the log costs gives the upper bound
+\[
+\begin{aligned}
+ &tN-3m_*\log t+m_*(\gamma_k-3)+t\Delta+O(V\log^2 t/k)
+ \\ &\quad\le \rhos V(t-3\log t+\gamma_k-3)+O(V\log^2 t/k).
+\end{aligned}
+\]
+There are at most $\rhos V+1$ possible particle counts. Letting
+the volume grow gives
+\begin{equation}\label{eq:upper}
+ p(t)/\rhos-t+3\log t+3\le\gamma_k+O(\log^2 t/k).
+\end{equation}
+
+\subsection{The pressure constant and the supporting slopes}\label{sec:squeeze}
+
+Write $A(t)=p(t)/\rhos-t+3\log t+3$. Take
+$e_k=C(\log k)^2/k$ for a sufficiently large $C$.
+For every sufficiently large fixed $k$, \eqref{eq:lower}
+gives $A(t)\ge\gamma_k-e_k$ for all sufficiently large $t$.
+At $k=k(t)=\lfloor t^{1/27}\rfloor$, \eqref{eq:upper}
+gives $A(t)\le\gamma_k+e_k$, since $\log t=O(\log k)$.
+Let $\gamma$ be the supremum of $\gamma_k-e_k$ over $k$
+above a fixed sufficiently large cutoff. It is finite by
+Lemma~\ref{lem:poly}. The fixed-$k$ inequalities give
+$\liminf A(t)\ge\gamma$, while
+$A(t)\le\gamma+2e_{k(t)}$. Thus $A(t)\to\gamma$.
+Taking $t=k^{27}$ in the upper bound gives
+$\gamma\le\liminf\gamma_k$. Since $\gamma_k\le\gamma+e_k$,
+this proves the limit in~\eqref{eq:gamma} and~\eqref{eq:p}.
+
+For fixed $0<\eta<1$ compare a supporting slope at $t$ to
+the secants to $(1+\eta)t$ and $(1-\eta)t$. By~\eqref{eq:p},
+\[
+ \frac{3\log(1+\eta)}{\eta}+o(1)
+ \le t(1-\rho/\rhos)
+ \le \frac{-3\log(1-\eta)}{\eta}+o(1).
+\]
+Let $t\to\infty$ and then $\eta\downarrow0$.
+This proves~\eqref{eq:rho} and Proposition~\ref{th:pressure}.
+
+\subsection{The canonical free energy}\label{sec:commute}
+
+We turn to the first order of limits in~\eqref{eq:eos}.
+We allow $N/V$ to approach any fixed $\rho\in(0,\rhos)$ in
+large periodic cubes. The following proof of the periodic
+free-energy limit~\cite{fl} gives the estimates needed for
+volume derivatives and for changing the shape.
+
+On compact intervals of $t$ the pressure $p$ is strongly convex.
+Indeed in a large periodic cube place a number proportional
+to its volume of separated test cubes of side four, at pairwise
+distances greater than one. Condition on all particles outside
+these test cubes. The numbers inside are conditionally independent.
+In each cube both the empty configuration and a single particle
+in a central ball of radius $1/2$ have probability bounded below
+uniformly. The exterior cannot interfere there and the conditional
+partition function is at most $\exp(64e^t)$. Each conditional
+variance has a positive lower bound. By total variance the
+finite-volume second derivative per unit volume has one too.
+Passing the convexity inequality to the limit proves the claim.
+
+The limiting slopes at $-\infty$ and $+\infty$ are zero and
+$\rhos$ by $0\le p(t)\le e^t$ at the first end and
+Proposition~\ref{th:pressure} at the second. In particular
+$p(t)-t\rho$ tends to infinity at both ends and has a minimum.
+By strict convexity, $t_\rho$ with $\rho\in\partial p(t_\rho)$
+is unique for $0<\rho<\rhos$. Moreover $s'(\rho)=-t_\rho$.
+Indeed minimizers for nearby slopes stay in a compact interval
+by the secant bounds and converge by uniqueness. Comparing the
+minima using the two minimizers gives the derivative formula,
+including at densities sharing a common $t_\rho$.
+
+For $N/V\to\rho$ and $V\to\infty$,
+\begin{equation}\label{eq:canonical-limit}
+ V^{-1}\log Q_N(V)\longrightarrow s(\rho).
+\end{equation}
+The grand partition function gives the upper bound. For the lower
+bound use disjoint boxes of side $b$ within grid cells of side
+$b+2$. Put $p_b(t)=(b+2)^{-3}\log Z_b(t)$ with free boundaries
+as in Section~\ref{sec:stars}. For large $b$ choose $t_b$ with
+$p_b'(t_b)=\rho$. Secants to either side of $t_\rho$, using
+$p_b\to p$ and strict convexity of $p$, give existence and
+$t_b\to t_\rho$. Convexity gives uniform convergence on compact
+intervals, or one can use the uniform bound on slopes from
+separation. At fixed $b$ prescribe the numbers of boxes of each
+occupancy so their proportions tend to the occupancy probabilities
+of $Z_b(t_b)$, and their total particle count is exactly $N$.
+Rounding these proportions and correcting $o(V)$ particles by
+moving between occupancies zero and one suffices, since each has
+positive limiting proportion. Use all permutations of this list
+of occupancies, and put no particles outside the boxes.
+Interactions between boxes vanish. The multinomial formula
+and Stirling's estimate give a lower limit at least
+$p_b(t_b)-t_b\rho$. Letting $b\to\infty$
+proves~\eqref{eq:canonical-limit}.
+
+\subsection{Uniform bounds for a pair of inserted particles}\label{sec:pairs}
+
+For a radial pair weight $w$, denote the canonical integral by
+$Q_N[w]$, with the volume implicit. Write $w_d(r)=\ind_{\{r\ge d\}}$.
+For $0<h<1/10$ consider weights between zero and two that vanish
+for $r<1-h$, equal one for $r>1+h$, and are piecewise constant
+with at most three jumps. Define the pair insertion factor, omitting
+the interaction of the inserted pair, by
+\[
+ R_w(v)=\frac{Q_{N-2}[w]}{Q_N[w]}\,
+ \mathbb E_{N-2,w}
+ \prod_i w(|x_i|)w(|x_i-v|),
+\]
+where the expectation uses the normalized canonical weight
+and lengths are periodic distances from the origin. We use
+this formula for $N\ge2$.
+For fixed $0<\rho<\rhos$, sufficiently small $h$ and
+$N/V$ near $\rho$ in sufficiently large volumes, $R_w$ is
+uniformly bounded and Lipschitz.
+
+To prove this, choose a fixed cube of side $b$ admitting $q$
+points at mutual distances and boundary distances strictly greater
+than $1+h$, with $q/b^3>\rho$ uniformly for small $h$.
+A slightly dilated face-centred cubic packing gives such a cube
+with a fixed margin. The grid of such cubes with their
+buffered positions gives $Q_M[w]>0$ for all counts under
+consideration, by filling any required subset of the positions.
+In the grid of whole cubes at least $cV$ cubes
+have fewer than $q$ points, for particle counts $M=N-2,N-1$,
+since at most $M/q$ cubes can have $q$ or more.
+For fixed admissible exterior, the integral for $j<q$ particles
+in such a cube, including its $1/j!$, is bounded above by a
+constant. Indeed minimum separation bounds the number of
+interacting neighbours even near the boundary. The integral for $j+1$ particles is
+bounded below by a positive constant by using small balls around
+the prescribed sites. Integrate this comparison in the exterior
+and sum over $j$ and cubes. The left side is at least $cVQ_M[w]$
+and the right side at most $CVQ_{M+1}[w]$. This bounds the ratio
+in $R_w$. Only a bounded number of the insertion factors
+in the product can differ from one, by separation.
+Changing $v$ to $v'$ changes the product only if a site lies in
+one of the symmetric differences of balls determined by the jumps.
+The expected number of such sites is $O(|v-v'|)$ by translation
+invariance, since the intensity is $(N-2)/V$. This proves the
+asserted Lipschitz bound.
+
+\subsection{From a shell count to a volume derivative}\label{sec:derivative}
+
+For linear interpolation $\widetilde w_\lambda=(1-\lambda)w+\lambda u$,
+the derivative can act on any unordered pair. Integrate out
+the location of its first member by translation invariance.
+The factorials give $\binom N2(N-2)!/N!=1/2$. Thus
+\begin{equation}\label{eq:interpolate-pair}
+ \frac1V\frac{d}{d\lambda}\log Q_N[\widetilde w_\lambda]
+ =\frac12\int (u(|v|)-w(|v|))R_{\widetilde w_\lambda}(v)\,dv .
+\end{equation}
+
+Here $v$ ranges over the Voronoi cell $D_V$ of the period
+lattice about zero, so $|v|$ is the periodic distance. We
+first work at fixed $V$ and $N\ge2$ where $Q_N(V)>0$.
+Interpolate between $w_1$ and $w_d$ as $d\to1$. In rescaled
+coordinates each boundary at pair distance one is a null set.
+Dominated convergence gives continuity and positivity of the
+denominator near $d=1$. It also gives convergence of the pair
+insertion factors to $R_{w_1}(\omega)$ along any sequence of
+displacements tending to a unit vector $\omega$ and any
+interpolation parameters. The omitted interaction in $R$ is
+essential here. The other factors at contact involve at least
+one integrated position.
+
+The derivative at $d=1$ of $V^{-1}\log Q_N[w_d]$ is therefore
+$-\tfrac12\int_{\sph^2\cap D_V}R_{w_1}(\omega)\,d\omega$,
+by integrating~\eqref{eq:interpolate-pair} over the interpolation
+and taking the radial difference quotient. Each face plane of
+$D_V$ meets the sphere in a surface null set, so the same limit
+holds from either side even for short periods. The identity
+$Q_N[w_d]=d^{3N}Q_N(V/d^3)$ and the invertibility of the
+volume change give existence of the volume derivative and
+\begin{equation}\label{eq:pair-pressure}
+ \Pi_N(V)=\frac NV+
+ \frac16\int_{\sph^2\cap D_V}R_{w_1}(\omega)\,d\omega .
+\end{equation}
+Indeed the scaling identity gives $3N/V-3\Pi_N(V)$ for the
+diameter derivative above. The right side of~\eqref{eq:pair-pressure}
+is continuous wherever $Q_N>0$, by the same dominated convergence
+argument. For the thermodynamic limit, $D_V$ contains the
+whole shell for sufficiently large volumes. Put
+\[
+ I=\tfrac12\int_{\sph^2} R_{w_1}(\omega)\,d\omega,\qquad
+ F_\rho(d)=3\rho\log d+d^{-3}s(\rho d^3).
+\]
+For real $|z|<1/2$ take
+\[
+ w(r)=w_1(r)\exp\big(z\ind_{\{1\le r<1+h\}}\big),\qquad
+ d=1+(1-e^z)h,\qquad G(z)=V^{-1}\log Q_N[w].
+\]
+Then $w_d-w$ is supported on $[1-h,1+h]$ with zero integral in
+$dr$ and absolute integral at most $2|e^z-1|h$.
+In~\eqref{eq:interpolate-pair} use $u=w_d$.
+Replacing $r^2R_{\widetilde w_\lambda}(r\omega)$ by
+$R_{\widetilde w_\lambda}(\omega)$ costs $O_\rho(|z|h^2)$ after
+integration. Thus
+\begin{align}
+ G(z)&=3(N/V)\log d+V^{-1}\log Q_N(V/d^3)+O_\rho(|z|h^2),
+    \label{eq:G}\\
+ G'(0)&=h I+O_\rho(h^2).\label{eq:Gprime}
+\end{align}
+The derivative is the mean number of unordered pairs in the shell
+per volume, so the second formula follows by the same Lipschitz
+bound at $w_1$. As a logarithm of a moment generating function
+up to a constant factor and shift, $G$ is convex.
+
+Bound $G'(0)$ by secants at fixed negative and positive $z$.
+Keep $h$ small enough that $\rho d^3$ is interior. Divide by
+$h$ and use~\eqref{eq:canonical-limit} at fixed $h,z$.
+The secant quotients bounding $I$ have limiting comparison values
+$(F_\rho(d)-F_\rho(1))/(hz)$ up to $O_\rho(h)$. Since
+\begin{equation}\label{eq:dualderiv}
+ F_\rho'(d)=3\rho/d-3d^{-4}p(t_{\rho d^3}),
+\end{equation}
+as $h\downarrow0$ the lower and upper comparisons become
+$3(p(t_\rho)-\rho)(e^z-1)/z$ for negative and positive $z$.
+Send $z\to0$ and use~\eqref{eq:pair-pressure} to conclude
+$\Pi_N(V)\to p(t_\rho)$.
+
+For $\rho=\rhos/(1+\delta)$ this proves the asserted inner
+limit $\nu\delta\,p(t_\rho)$. As $\delta\downarrow0$ we have
+$t_\rho\to\infty$, since a supporting slope equal to $\rhos$
+at finite $t$ would contradict strict convexity and the limiting
+slope. By~\eqref{eq:rho},
+$t_\rho\delta/(1+\delta)\to3$. By~\eqref{eq:p},
+$p(t_\rho)/(\rhos t_\rho)\to1$, so $\nu\delta\,p(t_\rho)\to3$.
+
+\subsection{Compression at fixed particle number}\label{sec:fixed}
+
+We verify the finite-size coefficient of Salsburg and
+Wood~\cite{sw} for every limiting configuration. Take any
+packing in the reference cube at $V_0$. Its lift is saturated,
+as any additional site could be added with all its period
+translates, contrary to the Kepler bound. In a sufficiently
+large multiple of this cube the right side of the sum
+in~\eqref{eq:hale} is zero. Thus every star is ideal and the
+lift is a Barlow packing.
+
+Pin the first particle at the origin. Use one row $L_e$ for
+each orbit of unoriented contacts under period translations,
+retaining all contact images of a pair. A contact with a
+translate of the same label has zero row. Balance at each site
+in the lift gives $\sum_e L_e y=0$. A velocity in the common
+kernel extends periodically to the lift. On each cell it is
+a rigid infinitesimal motion by Section~\ref{sec:geometry}.
+Two such motions agreeing on a triangle coincide. Since the
+cells are face-connected, there is a single translation plus
+a skew linear map. Periodicity annihilates the skew part on
+three independent vectors, and the pin kills translation.
+Thus on the unit sphere of the pinned coordinates
+\[
+ \max_e(-L_e\theta)\ge c>0
+\]
+by compactness. This makes each pinned maximizing configuration
+isolated, since at fixed volume the contact inequalities for a
+small perturbation $y$ imply
+$c|y|\le C|y|^2$. Compactness therefore gives only finitely many
+pinned labelled maximizers.
+
+Scale the torus back to $V_0$ and put
+$a=(1-(1+\delta)^{-2/3})/2$. For small $\delta$ all configurations
+are near one of these maximizers by compactness. Write $y=r\theta$
+for the displacement there. The inequalities for its contacts are
+\[
+ a+rL_e\theta+\tfrac12 r^2|\theta_j-\theta_i|^2\ge0,
+\]
+and noncontacts impose no local restriction. In a sufficiently
+small fixed neighbourhood each admissible ray segment ends at
+the first root for one of the contacts with $-L_e\theta\ge c/2$.
+Indeed an edge with $-L_e\theta\ge c$ gives a root at most
+$(1+O(a))a/c$ and excludes all larger radii in that neighbourhood.
+Edges with $-L_e\theta<c/2$ cannot cut before that root.
+Write $b=-L_e\theta$ and $D=|\theta_j-\theta_i|^2$.
+For $b\ge c/2$ the first root is
+\[
+ \frac{2a}{b+\sqrt{b^2-2aD}} .
+\]
+After division by $a$ this is uniformly bounded above and
+away from zero, with uniformly bounded derivative for small
+$a$, since $D\le2$. The minimum of these normalized radii
+is uniformly Lipschitz in $a$.
+
+Polar integration in dimension $3(N-1)$, followed by restoration
+of translation and the dilation, gives
+\[
+ Q_N(V_0(1+\delta))=\delta^{3(N-1)}H(\delta).
+\]
+Indeed the angular integral of the normalized radius to power
+$3(N-1)$ divided by $3(N-1)$ has a positive lower bound and
+is Lipschitz in $a$. We sum over the finitely many pinned
+labelled packings and multiply by
+$V_0(1+\delta)^N(a/\delta)^{3(N-1)}/N!$. The factor $a/\delta$
+extends smoothly to $1/3$ at zero. Thus $H$ is Lipschitz and
+bounded away from zero, and~\eqref{eq:pair-pressure} gives its
+differentiability for small positive $\delta$. Consequently
+\[
+ E_m(\delta)=3(1-1/N)+\frac{\delta H'(\delta)}{NH(\delta)}
+      \longrightarrow 3(1-1/N).
+\]
+Taking $m\to\infty$ proves the other equality in~\eqref{eq:eos}
+and completes the main theorem.
+
+\section{Proof of Theorem~\ref{th:bulk}}\label{sec:bulk}
+
+The shape enters the pressure calculation through the space
+available for test cubes, the volume derivative and the limiting
+free energy.
+Use the Voronoi fundamental cell of the periods. It contains
+a ball of radius $r_0$ equal to half the shortest period.
+For fixed $D>0$ the fraction within $D$ of the boundary tends
+to zero, since by convexity the contraction of the cell by
+$1-D/r_0$ has boundary clearance at least $D$. Thus whole
+cubes of any fixed grid occupy asymptotically full volume.
+For an upper bound on the grand partition function, ignore all
+interactions between the grid cubes and bound the remainder
+by the ideal gas. For a lower bound, leave a margin of width
+one inside each whole cube and leave the remainder empty.
+The balls of radius one about the retained points stay in
+the fundamental cell, so period translates cause no loss.
+Sending the grid size to infinity gives the same pressure
+$p(t)$ as in Section~\ref{sec:stars}.
+
+The occupancy argument of Section~\ref{sec:commute} therefore
+gives~\eqref{eq:canonical-limit}. In fact at each fixed $b$
+the number of buffered boxes divided by $V$ still tends to
+$(b+2)^{-3}$, so the rounding and adjustment of the total
+count use $o(V)$ boxes. The insertion estimate in
+Section~\ref{sec:pairs} requires only a positive proportion
+of underfilled test cubes and translation invariance. The
+same grid supplies those cubes. A boundary margin strictly
+greater than $1+h$ in each cube protects the prescribed
+insertion sites against all periodic copies of exterior
+points. All local volume and Lipschitz bounds apply once the
+shortest period exceeds $2(1+h)$.
+
+Finally the sphere of radius $1+h$ and its interior lie in
+$D_V$ for all sufficiently large volumes. The diameter changes
+in Section~\ref{sec:derivative} preserve divergence of the
+shortest period and take the limiting density to $\rho d^3$.
+Thus~\eqref{eq:G} and~\eqref{eq:Gprime} apply, and the secants
+there give $\Pi_N(V)\to p(t_\rho)$.
+
+\section{Proof of Theorem~\ref{th:tori}}\label{sec:tori}
+
+Fix a compatible torus. Its shortest reference period is at
+least one, so any admissible configuration at $V_0$ lifts to
+a packing. Every such lift is saturated by the same translation
+argument as in Section~\ref{sec:fixed}. Work in a large integer
+multiple of the period lattice. The local bounds of
+Lemma~\ref{lem:hales} are independent of the lattice, and
+the averaging there uses integer combinations of a lattice
+basis. The Voronoi volumes sum to the volume of a period cell,
+so equality in~\eqref{eq:hale} forces every star to be ideal.
+
+Return to the original periods. The contact rows of
+Section~\ref{sec:fixed} use the entire lift even if several
+images are at distance one. At each vertex orbit the incident contact
+vectors, counted with all images, sum to zero. The periods span $\R^3$, as required for the rigidity argument.
+Only finitely many images occur within any bounded distance.
+Noncontacts therefore have a positive margin near each fixed
+maximizer. For $N\ge2$ the radial formula and the clipped
+sphere integral~\eqref{eq:pair-pressure} give the claimed
+fixed-size limit. For $N=1$, $Q_1(V)=V$ and the limit is zero.
+
+As the shortest period diverges, the inscribed ball in the
+Voronoi cell forces $V_0\to\infty$ and hence $N\to\infty$.
+This gives three in the compression-first order. In the other
+order Theorem~\ref{th:bulk} at $\rho=\rhos/(1+\delta)$ gives
+the inner limit $\nu\delta\,p(t_\rho)$. Its limit is three by
+Section~\ref{sec:derivative}.
+
+\section{Discussion}
+
+\subsection{Open questions}
+
+Do the limits agree along every simultaneous approach to
+close packing and infinite volume? For the cubes,
+\cite[Theorem~AC]{collection} gives the value three if
+$N^2\delta\to0$ or if $\delta^{-3}\log(1/\delta)=o(\log m)$.
+The fixed-size argument here depends on isolation of the
+maximizers, while the thin-shell comparison at an interior
+density depends on finding space for extra particles. A
+uniform estimate for the pressure derivative between these
+regimes would address the joint limit.
+
+Which layer sequences attain the largest contact entropy in
+the limit? The averaging in Lemma~\ref{lem:poly} leaves the
+sequence unchanged. Comparing distinct sequences could help
+determine the relative stability of crystal structures
+\cite{mh,els,cmpz,sunlayer}. The shapes of the distribution
+peaks in Question~A of~\cite{ss} require information on local
+displacements beyond the total volume of a contact polytope.
+
+\subsection{AI use}
+
+Generative AI (OpenAI Codex, GPT-6) was used for literature
+searches, mathematical development, writing, proof review,
+computations and Lean formalization. Its use included the
+contact estimates, the comparison of ensembles and the
+analysis of the order of limits. No human verification is claimed.
+
+\subsection{Lean formalization}
+
+The Lean~4 development~\cite{lean} defines the hard-sphere
+interaction, grand pressure, pinned contact volumes and
+periodic canonical integrals. The definition of the periodic
+integral uses fractional coordinates and tests every period
+image for distinct labels. The result \texttt{thermodynamic}
+proves existence and convexity of the grand pressure along
+integer cube sides.
+
+The formal proofs of the pressure laws are conditional.
+From the contact volume bounds \texttt{pressureConstant}
+proves convergence in~\eqref{eq:gamma} and~\eqref{eq:p}.
+The statement \texttt{supportingLimit} gives~\eqref{eq:rho}
+from the pressure expansion. At fixed positive $\delta$,
+\texttt{canonicalPressureLimit} uses the expansion, strict
+convexity, a supporting activity, convergence of canonical
+values and the shell estimates to prove convergence of
+\texttt{pressureAt}. Under these hypotheses
+\texttt{canonicalVolumeDerivative} proves that this expression
+is eventually the derivative with respect to physical volume.
+Indeed the limiting pressure is positive, so the total Lean
+derivative, which vanishes at points of nondifferentiability,
+is eventually nonzero.
+The statement \texttt{pinnedLimit} deduces the finite-size
+coefficient from the radial factorization and regularity
+of its positive factor. The conclusions of
+\texttt{cubicLimits} and \texttt{periodicLimits} combine
+these implications for growing systems.
+
+The geometric bounds, the deduction of the ensemble hypotheses
+from the integrals and the radial factorization are proved
+in the text. In particular the Lean implications assume the
+contact bounds, strict convexity, the canonical limit
+and the thin-shell estimates, including differentiability
+of the tilted free energy $G$ at zero and the comparison
+of $G'(0)$ with the pressure. The direct contact identity
+\eqref{eq:pair-pressure} is proved in the text.
+They take the radial hypothesis for all sufficiently large
+indices. Verifying these inputs for compatible period lattices,
+treating individual short periods and allowing arbitrary
+sequences of interior densities in Theorem~\ref{th:bulk} lie
+outside the formal proof.
+
+\begin{thebibliography}{99}
+
+\bibitem{cmpz}
+P. Charbonneau, P. K. Morse, W. Perkins and F. Zamponi,
+Three simple scenarios for high-dimensional sphere packings,
+\emph{Phys. Rev. E} \textbf{104} (2021), 064612.
+\doi{10.1103/PhysRevE.104.064612}.
+
+\bibitem{els}
+V. Elser, Phonon contribution to the entropy of hard-sphere
+crystals, \emph{Phys. Rev. E} \textbf{89} (2014), 052404.
+\doi{10.1103/PhysRevE.89.052404}.
+
+\bibitem{fl}
+M.~E. Fisher and J.~L. Lebowitz, Asymptotic free energy of
+a system with periodic boundary conditions, \emph{Commun.
+Math. Phys.} \textbf{19} (1970), 251--272.
+\doi{10.1007/BF01646633}.
+
+\bibitem{companionM}
+Formal Network Science, Consecutive Mayer coefficient ratios for repulsive gases, \hexref{2612.12373} (2026).
+
+\bibitem{collection}
+Formal Network Science, Mayer ratios, partition zeros and close
+packing in repulsive gases, \hexref{2612.12373v2} (2026).
+
+\bibitem{ginibre}
+J. Ginibre, Rigorous lower bound on the compressibility of a
+classical system, \emph{Phys. Lett. A} \textbf{24} (1967),
+223--224. \doi{10.1016/0375-9601(67)90575-0}.
+
+\bibitem{goel}
+D. Goel, 3D crystallization proved for steep Lennard-Jones
+potentials. Pressure flips hexagonal crystals to cubic,
+\hexref{2612.06405v1} (2026).
+\href{https://hexagonmath.org/pdf/2612.06405v1}{PDF},
+Lemmas 2.1 to 2.4, Section 5.1 and Lemma 5.2.
+
+\bibitem{hal}
+T. C. Hales, A proof of the Kepler conjecture, \emph{Ann. Math.}
+\textbf{162} (2005), 1065--1185. \doi{10.4007/annals.2005.162.1065}.
+\href{https://annals.math.princeton.edu/wp-content/uploads/annals-v162-n3-p01.pdf}
+{Journal PDF}, Sections 1 to 6.
+
+\bibitem{kiss}
+T.~C. Hales, A proof of Fejes T\'oth's conjecture on sphere
+packings with kissing number twelve, \arx{1209.6043} (2012).
+
+\bibitem{hrev}
+T. C. Hales, J. Harrison, S. McLaughlin, T. Nipkow, S. Obua and
+R. Zumkeller, A revision of the proof of the Kepler conjecture,
+\emph{Discrete Comput. Geom.} \textbf{44} (2010), 1--34.
+\doi{10.1007/s00454-009-9148-4}. See \arx{0902.0350v1},
+Section 9.1, entry for p.~63.
+
+\bibitem{e8}
+Q. He (contributor), Translation symmetry breaking in a gas of hard
+spheres in dimension 8, \hexref{2612.01897v1} (2026).
+\href{https://hexagonmath.org/pdf/2612.01897v1}{PDF},
+Section 3, pp.~13--18.
+
+\bibitem{mh}
+S.-C. Mau and D. A. Huse, Stacking entropy of hard-sphere crystals,
+\emph{Phys. Rev. E} \textbf{59} (1999), 4396.
+\doi{10.1103/PhysRevE.59.4396}.
+
+\bibitem{rudd}
+W.~G. Rudd, Z.~W. Salsburg, A.~P. Yu and F.~H. Stillinger,
+Rigid disks and spheres at high densities. III,
+\emph{J. Chem. Phys.} \textbf{49} (1968), 4857--4863.
+\doi{10.1063/1.1669971}.
+
+\bibitem{ruelle}
+D. Ruelle, Superstable interactions in classical statistical
+mechanics, \emph{Comm. Math. Phys.} \textbf{18} (1970),
+127--159. \doi{10.1007/BF01646091}.
+
+\bibitem{sw}
+Z. W. Salsburg and W. W. Wood, Equation of state of classical
+hard spheres at high density, \emph{J. Chem. Phys.} \textbf{37}
+(1962), 798--804. \doi{10.1063/1.1733163}.
+
+\bibitem{ss}
+F.~H. Stillinger, Jr. and Z.~W. Salsburg, Limiting polytope
+geometry for rigid rods, disks, and spheres, \emph{J. Stat.
+Phys.} \textbf{1} (1969), 179--225.
+\doi{10.1007/BF01007250}.
+
+\bibitem{sun}
+X.~Sun, Three-dimensional crystalline order in a hard-sphere
+gas with a step potential, Zenodo (2026).
+\doi{10.5281/zenodo.25737023}.
+
+\bibitem{sunlayer}
+X.~Sun, A one-layer formula for the stacking entropy of hard
+spheres, Zenodo (2026). \doi{10.5281/zenodo.25742687}.
+
+\bibitem{lean}
+\leansource{SpherePressure}{the pressure implications of the contact and ensemble bounds}
+  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/riddell1953.1-mayer-ratios/lean/palomar/SpherePressure}
+
+\end{thebibliography}
+
+\end{document}
