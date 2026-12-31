@@ -52,19 +52,24 @@
 \begin{document}
 
 \begin{abstract}
-Charikar asked whether one can find the densest pair of disjoint
-vertex sets in a directed graph in polynomial time. The density
-is the number of arcs from the first set to the second divided by
-the geometric mean of their sizes. Deciding whether the maximum
-reaches a given rational threshold is NP-complete. This holds
-even when every link is bidirectional and each vertex lacks
-exactly three neighbors. With at most two missing neighbors per
-vertex, the optimum is computable in polynomial time. The hardness
-proof encodes a minimum bisection in the missing links. On regular
-expanders of fixed degree, achieving any fixed approximation ratio
-above $0.964729\ldots$ is NP-hard. On arbitrary directed graphs
-with nonnegative rational weights, deterministic semidefinite
-rounding guarantees at least $51\%$ of the optimum.
+Charikar asked how hard it is to find the densest disjoint
+groups of senders and recipients in a directed graph. The score
+counts arcs from senders to recipients and divides by the
+geometric mean of the group sizes. Testing a rational threshold
+is NP-complete. In a symmetric network, three missing neighbors
+per vertex suffice for hardness, while at most two permit a
+polynomial-time algorithm.
+
+A balanced split maximizes the score in a complete symmetric
+network. Each missing link across that split costs the same
+amount. By grouping vertices into blocks we can recover a
+balanced cut from any pair meeting the threshold, even though
+the rules permit unequal groups and unused vertices.
+
+We further prove that a $97\%$ guarantee is NP-hard on
+regular symmetric expanders of fixed degree. A deterministic
+algorithm guarantees $51\%$ on every directed graph with
+nonnegative rational arc weights.
 \end{abstract}
 \maketitle
 
@@ -93,14 +98,18 @@ everyone twice gives $12/4=3$. With disjoint lists the best split
 has two people on each side and scores $4/2=2$.
 
 Charikar~\cite[Section~6, p.~94]{C} gave a polynomial-time
-algorithm for $d(G)$ and asked in 2000 whether one can compute
-$\opt(G)$ efficiently too. Can we still find the best score
-quickly if nobody may play both roles?
+algorithm for $d(G)$ and asked in 2000 about the complexity
+of maximizing the score when nobody may play both roles.
+The two lists may have different sizes and may leave out
+some people.
 
 \subsection{The answer}
 
-The disjointness rule makes the problem NP-hard even when
-nearly everyone is linked to everyone else.
+Disjointness makes the problem NP-hard even when nearly
+everyone is linked to everyone else. On a symmetric network
+the missing links across a proposed split measure its loss
+in score. As few as three missing neighbors per person can
+encode a hard partition problem.
 
 \begin{mainanswer}
 Given $G$ and a nonnegative rational $b$, deciding whether
@@ -115,8 +124,10 @@ An exact optimizer would settle the test by comparing its score
 with $b$. Since the test is NP-complete, an efficient optimizer
 would let us solve every decision problem whose yes answers have
 short, efficiently checkable proofs. In symbols, it would imply
-$\mathrm{P}=\mathrm{NP}$. Two missing neighbors per person still
-allow an efficient algorithm, but three suffice for hardness.
+$\mathrm{P}=\mathrm{NP}$. This answers Charikar's question.
+The boundary in the symmetric case comes from the structure
+of the missing links. At maximum degree two they form paths
+and cycles that one can scan in order.
 
 \subsection{Extensions}
 
@@ -136,6 +147,11 @@ For example, an error allowance of $\sqrt N$ grows with the
 network, yet a sufficiently large replication of each vertex
 still lets us read off the exact solution of a smaller instance.
 
+Duplication magnifies an additive gap, but it multiplies
+the optimum by the same factor. Can one guarantee a fraction
+close to one, even with only a fixed number of neighbors
+per person?
+
 \begin{extension}[Hardness at fixed degree, Section~\ref{sec:approx}]\label{ext:gap}
 For each fixed $\alpha$ with $\alpha_*<\alpha\le1$, where
 \[
@@ -154,6 +170,11 @@ same fixed number of neighbors. The eigenvalue condition says
 that the network is well connected. Hardness persists without
 a sparse cut separating large groups.
 
+Charikar's unrestricted problem is polynomial. How much
+overlap is needed before the obstruction disappears? One
+can limit the number of shared vertices, prescribe it, or
+require a minimum.
+
 \begin{extension}[Shared vertices, Section~\ref{sec:overlap}]\label{ext:overlap}
 For each $\alpha_*<\alpha\le1$ there is a $\beta>0$ such that the
 hardness in Theorem~\ref{ext:gap} persists under either
@@ -170,6 +191,10 @@ still hard to guarantee $97\%$ of the best score allowed by that
 rule. Requiring exactly half the population to play both roles
 can encode a hard problem for additive error.
 
+What fraction can we guarantee on every network? The
+algorithm below allows the arrows to have different weights,
+as when the score counts messages instead of correspondents.
+
 \begin{extension}[A guaranteed fraction, Section~\ref{sec:sdp}]\label{ext:round}
 A deterministic polynomial-time algorithm returns disjoint sets
 with score at least $0.51\opt(G)$ on every directed graph, including
@@ -177,9 +202,9 @@ graphs with nonnegative rational arc weights.
 \end{extension}
 
 Even with weights, this guarantees more than half the best possible
-score. Splitting an unrestricted solution at random gives a natural
-half-score comparison. To go further, the algorithm accounts for the
-conflict between a person's two roles from the start.
+score. On a loopless graph, randomly splitting an unrestricted
+solution gives a half-score comparison. To improve on that guarantee,
+the algorithm accounts for conflicts between the roles from the start.
 
 \subsection{Prior work}
 
@@ -193,6 +218,14 @@ overlap. In the related problem of Wang~\cite{Wang}, forbidding the
 selection of both copies gives the denominator $(|S|+|T|)/2$
 up to a constant factor. Charikar's geometric mean can be much
 smaller when the sets have unequal sizes.
+
+The passage from Max Cut to a bisection uses the padding
+and complementation of Garey, Johnson and
+Stockmeyer~\cite[Theorem~1.3]{GJS}. The next step here is
+to enforce that bisection inside an optimization which permits
+both unequal sets and unused vertices. The approximation
+lower bound uses a cut gap, with a separate implication
+from the preprint input in~\eqref{eq:optimalinput}.
 
 \subsection{Proof strategy}
 
@@ -348,6 +381,12 @@ pair of score at least $p/q_0$ if and only if such a pair satisfies
 \begin{proof}
 Clear denominators and square the nonnegative quantities.
 \end{proof}
+
+The first step uses the construction of Garey, Johnson and
+Stockmeyer~\cite[Theorem~1.3, pp.~242--243]{GJS}. They pad the
+graph with isolated vertices and take its complement for a
+bisection problem with two designated vertices on opposite
+sides. Here no vertices need to be designated.
 
 \begin{theorem}\label{thm:maxCut}
 Let $F$ be a simple undirected graph of order $a\ge1$ and
@@ -620,8 +659,8 @@ and this algorithm prove the main theorem.
 \section{Additive error by duplicating vertices}\label{sec:additive}
 To prove Theorem~\ref{ext:additive}, we need a way to enlarge the
 gap between successive scores without introducing better solutions.
-The key is to project both sides using the same random copy of
-each vertex.
+Using the same random copy of each vertex to project both sides
+keeps the projected sets disjoint.
 
 \subsection{Uniform duplication}
 
@@ -1140,7 +1179,7 @@ from published hardness results.
 
 \subsubsection{A sharper gap from optimal Max Cut hardness}
 
-The recent direct proof of optimal Max Cut hardness~\cite{Direct}
+The direct proof of optimal Max Cut hardness~\cite{Direct}
 and its exposition by Hadfield~\cite[Theorem~9.1 and Corollary~9.2]{Had}
 give a stronger input. We state the implication separately since
 this input is a preprint. For rational $0<t<1$ the gap in that
@@ -1156,7 +1195,7 @@ Consequently the direct hardness result implies hardness above
  \frac{1/2+\arcsin(t)/\pi+\off}{(1+t)/2+\off}.
 \end{equation}
 Continuity allows rational $t$ arbitrarily close to $1/\sqrt2$.
-This choice already gives a bound below $0.926$.
+This choice gives a bound below $0.926$.
 
 \begin{lemma}\label{lem:ratios}
 With $\off=1/2+\msc$ one has
@@ -1861,12 +1900,25 @@ This completes the proof of Theorem~\ref{ext:round}.
 
 \section{Discussion}\label{sec:discussion}
 
-Allowing the same person to send and receive gives a polynomial-time
-problem. Requiring distinct roles makes the threshold test
-NP-complete. For exact optimization on symmetric graphs, the distinction
-between two and three missing neighbors per vertex is decisive.
+\subsection{Mathematical implications and limitations}
 
-\subsection{Open questions}
+In a symmetric network the arrows themselves require no
+choice of direction. The difficulty comes from assigning
+roles. With disjoint roles a split of the wrong size loses
+score even if every arrow across it is present. The reduction
+uses this penalty to enforce balance. Forbidding only a few
+of the possible links at each vertex can then encode a cut.
+
+The degree boundary concerns missing links. In the ratio
+lower bound the degree of the network itself is fixed once
+the requested ratio is chosen. These statements measure
+different obstacles. Duplicating vertices can force a large
+absolute error without changing any approximation ratio.
+Hardness of relative error requires control of the loss
+from imbalance and unused vertices on the scale of the
+optimum.
+
+\subsection{Open questions and promising directions}
 
 What is the best fraction of $\opt(G)$ that a polynomial-time
 algorithm can guarantee? Theorems~\ref{ext:gap} and~\ref{ext:round}
@@ -1877,9 +1929,7 @@ How does the optimal fraction depend on a cap on $|S\cap T|$?
 Theorem~\ref{ext:overlap} gives a ratio obstruction for small caps
 and an additive obstruction for all fixed fractions.
 
-\subsection{Directions for further work}
-
-On the algorithmic side, the estimate in
+The rounding estimate in
 \eqref{eq:correlation} discards a nonnegative cross term and
 bounds one opposing role by its worst permitted value. A joint
 bound on both roles could improve the guarantee for arcs whose
@@ -1887,44 +1937,45 @@ diagonal entries are comparable. An example where the relaxation
 itself overestimates the optimum by a large factor would put a
 limit on this approach.
 
-For hardness, the triangle example limits how far the matching
+The triangle example limits how far the matching
 weight can be reduced in the present construction. A different
 way to control omitted vertices and unequal side sizes might
 lower the offset $\off$. Formula~\eqref{eq:gap} shows directly
 how much each reduction in that offset would improve the bound.
 
-\subsection{AI use}
+\subsection{AI usage}
 
-Generative AI was used extensively for literature searches,
-mathematical arguments, writing, Lean proofs and tests.
-It helped construct the reductions, design the rounding argument
-and compute numerical certificates. Separate automated reviews
-examined the reductions and the approximation analysis.
-Kernel checks apply to the formal statements under their stated
-hypotheses. No human verification is claimed.
+Generative AI (OpenAI Codex, GPT-6) assisted with literature
+searches, the reductions, the rounding algorithm, numerical
+certificates, writing, Lean proofs and tests. Separate AI
+reviews examined the reductions, the approximation analysis
+and the correspondence with Lean. No human verification
+is claimed.
 
 \subsection{Lean formalization}
 
 The Lean~4 library \texttt{DisjointDensity}~\cite{leanDisjointDensity}
-proves the numbered results in the proof sections. The declaration \texttt{fixedDegree}
-verifies the reduction from Simple Max Cut and the integer threshold
-test in Theorem~\ref{thm:fixedDegree}. The declaration
-\texttt{graphGap} gives the score and spectral bounds under the
-stated incidence and mixing hypotheses. The rounding proofs start
-from \eqref{eq:correlation} and finite level sums. They include the
-rational certificate for the threshold mixture and the inequalities
-used in deterministic selection.
+counts ordered arcs on finite vertex types. The declarations
+\texttt{squared} and \texttt{fixedDegree} give the integer
+certificate and the reduction from Simple Max Cut, including
+the connected regular bipartite complement. The identity
+\texttt{scaling} gives the exact effect of duplication on
+loopless inputs. The theorem \texttt{graphGap} proves the score
+and spectral inequalities under incidence and mixing hypotheses.
+The overlap proofs include the bounds for a shared core and
+for the edges leaving it.
 
-The complexity deductions for the main theorem and its
-extensions, the algorithm for paths and cycles,
+For rounding, Lean starts from~\eqref{eq:correlation} and
+finite level sums. It checks the rational certificate for the
+threshold mixture and the inequalities used for deterministic
+selection. The finite tests enumerate small graphs and check
+the mixture with rational arithmetic.
+
+The complexity deductions, the algorithm for paths and cycles,
 the hardness and expander inputs, the semidefinite relaxation,
 the Gaussian probability formula and the numerical implementation
 are arguments in the text. The formalization does not model
 computational complexity.
-
-The source archive includes the Lean proofs and a guide matching
-them to the paper. The file \texttt{anc/README.md} gives the build
-and verification commands.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -2038,7 +2089,7 @@ SIAM J. Comput. \textbf{29} (2000), 2074--2097.
 
 \bibitem{leanDisjointDensity}
 \leansource{DisjointDensity}{directed density on disjoint sets}
-  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/charikar2000.2-hardness/lean}
+  {https://github.com/vltanh/network-science-open-questions/tree/165fda8fb2b3d5d420c3cd04bdc25cf7be69ca85/answers/packages/charikar2000.2-hardness/lean}
 
 \bibitem{Wang}
 J. Wang,

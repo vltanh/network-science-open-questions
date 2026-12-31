@@ -1,6 +1,6 @@
 # Aldous's range conjecture and Poisson bounds for local times
 
-[Hexagon preprint](https://hexagonmath.org/abs/2612.11100v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.11100v1) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal statements](docs/alignment.md) · [Lean project](lean) · [Comparator](lean/palomar/RangeTail/comparator.json)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.11100v2) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.11100v2) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal statements](docs/alignment.md) · [Lean project](lean) · [Comparator](lean/palomar/RangeTail/comparator.json)
 
 For any stationary reversible chain on $n$ states, let $C_m$ be the number of distinct states in the first $m$ observations, including the initial one. For each $\varepsilon>0$, there is $c_\varepsilon>0$ such that for all sufficiently large $n$,
 

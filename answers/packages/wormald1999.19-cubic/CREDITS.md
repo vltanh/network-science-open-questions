@@ -4,6 +4,8 @@ The-Anh Vu-Le directs Formal Network Science and is the Hexagon contributor for 
 
 [Wormald](https://doi.org/10.1017/CBO9780511721335.010) states the cubic conjecture. [Ruciński and Wormald](https://doi.org/10.1017/S1446788700003591) report the simulations and prove asymptotic connectedness. Their [analysis of the saturation probability](https://doi.org/10.1214/25-AAP2274) identifies the leading obstruction to saturation in each parity class. Their factorial moment theorem gives an alternative route to the lower bound via a fixed cutoff and a completion.
 
+Zixuan He’s [Theorem 3](https://worldresearchstate.com/research/papers/WRS-P009476/v/1/paper.pdf#page=6) gives the conditional cubic asymptotic and identifies the isolated $K_4$ as the leading obstruction. Theorem 1, equation (6), with zero cross counts gives the deficient clique probabilities. The discrete recurrence here treats general fixed $d$ and the conditional edge history. He’s Theorem 2 and [Zhen Wang’s Theorem 1.1](https://doi.org/10.5281/zenodo.25777654) concern vertex connectivity.
+
 [Harangi and Márton](https://arxiv.org/abs/2612.10804) derive the fixed-time cycle intensity and ask about termination. [Ruciński and Wormald](https://doi.org/10.1214/aoap/1034625259) establish the degree-two marginal law and give the reference value for the numerical triangle test.
 
 The project follows [formalize-math-paper](https://github.com/vltanh/formalize-math-paper), version 4.8.3. The proofs use Lean and Mathlib. Verification uses Comparator, Nanoda, verified Con-Ron and Python. The [audit](lean/scripts/Audit.lean) identifies its source and license.

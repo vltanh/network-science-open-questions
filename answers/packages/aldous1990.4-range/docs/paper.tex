@@ -52,19 +52,24 @@
 \begin{document}
 
 \begin{abstract}
-Aldous conjectured that a symmetric Markov chain cannot visit
-substantially more distinct states than independent uniform
-sampling, even if the observation time is chosen in hindsight.
-For every fixed $\varepsilon>0$, the probability of visiting
-more than $(1+\varepsilon)n(1-e^{-m/n})$ distinct states in the
-first $m$ observations for some $m\ge1$ is exponentially small
-in $n$. This proves Conjecture~14 uniformly over all symmetric
-chains on $n$ states and all starting distributions. The proof
-uses time reversal to control predictable returns and a Poisson
-comparison for the remaining visits. The bound extends to
-stationary reversible chains. Among such chains on $n\ge3$
-states, only simple random walk on a cycle attains the maximum
-probability $2^{2-n}$ of seeing every state in $n$ observations.
+Aldous conjectured that a symmetric Markov chain cannot
+substantially outperform independent uniform draws in
+discovering new states. We prove this even when the observation
+time is chosen in hindsight. For every fixed $\varepsilon>0$,
+the probability that some initial segment of length $m\ge1$
+visits more than $(1+\varepsilon)n(1-e^{-m/n})$ distinct
+states is exponentially small in $n$, uniformly over
+symmetric chains on $n$ states and all initial laws.
+
+Reading the path backwards lets us bound the contribution
+of highly predictable visits by counting returns. The
+remaining visits admit a comparison with Poisson counts.
+
+The bound extends to stationary reversible walks and to
+rewards with diminishing returns. For complete coverage in
+exactly $n$ observations, the best stationary reversible
+walk on $n\ge3$ states is uniquely the simple random walk
+on a cycle, with success probability $2^{2-n}$.
 \end{abstract}
 \maketitle
 
@@ -92,18 +97,21 @@ with probability $(1-1/n)^m$. Hence
 \]
 The collector's percentage comes from $a=1$.
 
-Aldous~\cite[Conjecture~14, p.~460]{A} asked in 1990 whether,
-for every fixed $\varepsilon>0$, the probability
+In 1990 Aldous~\cite[Conjecture~14, p.~460]{A} asked whether,
+for each fixed $\varepsilon>0$, the probability
 \begin{equation}\label{eq:aldous}
  \Pp\big\{\exists\,m\ge1:\ C_m>(1+\varepsilon)n(1-e^{-m/n})\big\}
 \end{equation}
-tends to zero uniformly over symmetric rules and starting
-distributions. The collector may look back at the whole record
-and choose the most favorable time.
+tends to zero uniformly over symmetric rules. His first
+$m-1$ steps give our $m$ observations. The collector may look
+back at the whole record and choose the most favorable time.
 
 \subsection{The answer}
 
-We prove Aldous's conjecture with an exponential bound.
+Yes. Any fixed proportional advantage over the curve for
+independent draws has exponentially small probability. The
+bound holds even if the collector can choose the starting
+card as well as the rule.
 
 \begin{mainanswer}
 For each $\varepsilon>0$ there are $c_\varepsilon>0$ and
@@ -112,14 +120,19 @@ $n_0(\varepsilon)$ such that, for $n\ge n_0(\varepsilon)$,
 symmetric chain and every initial law.
 \end{mainanswer}
 
-The bound tends to zero for every choice of starting card,
-even if we look back to find the best time to stop. This proves
-the conjecture. For example, seeing $70\%$ of the states in $n$ observations beats
+The same $c_\varepsilon$ works for every transition matrix
+and initial law. The maximum in Aldous's conjecture is therefore
+bounded by a sequence tending to zero. For example, seeing $70\%$ of the states in $n$ observations beats
 $1-e^{-1}$ by more than a tenth in relative terms. Taking
 $\varepsilon=0.1$ makes the probability of that outcome exponentially
 small, even for the best choice of symmetric rule.
 
 \subsection{Extensions}
+
+Does the comparison require the same chance of moving between
+two states in either direction? We can allow different chances
+provided the probability flow balances and the walk starts in
+equilibrium.
 
 A chain is \emph{stationary} if its state has the same distribution
 $\pi$ at each step. It is \emph{reversible} under $\pi$ if the
@@ -141,6 +154,9 @@ card counts as an observation. Starting a reversible walk at an
 exceptionally rare state can send it through almost the entire
 state space in one direction.
 
+So far only the first copy of a card has counted. What if
+the next copy is worth something too?
+
 Write $N_v(m)$ for the number of visits to state $v$ in the first
 $m$ observations. A reward $f$ has diminishing returns if $f(0)=0$
 and its successive increments are nonnegative and nonincreasing.
@@ -161,6 +177,10 @@ first two copies uses $f(j)=\min\{2,j\}$. One may choose the reward
 after seeing the entire record. The Poisson variable describes the
 reference count for one card.
 
+What if a rare card pays more than a common one? The
+reference experiment should then be free to allocate more
+draws to the more valuable cards.
+
 \begin{extension}[Different rewards for different states, Section~\ref{sec:allocation}]\label{ext:allocation}
 Fix $A\ge1$, $\varepsilon>0$ and $1\le m\le An$. At each state
 fix a reward $f_v$ with diminishing returns and $f_v(1)\le1$. Put
@@ -179,6 +199,11 @@ valuable than others, the best allocation of expected visits
 $a_v$ tells us how often to draw each one. A distribution that
 draws $v$ with probability $a_v/m$ achieves the bound to this
 precision.
+
+Uniform sampling is optimal for the typical fraction seen on
+the linear time scale. Which walk offers the best chance of
+the exceptional outcome in which every observation is new
+and all cards are collected?
 
 \begin{extension}[Full coverage in the minimum time, Section~\ref{sec:fast}]\label{ext:cycle}
 For a single stationary reversible walk on $n\ge3$ states,
@@ -438,7 +463,7 @@ made using information already available in $\FF_j$.
 
 For one state, imagine spending a fixed budget $b$ according to the retained
 predictions. The expected shortage if the remaining budget were spent on Poisson
-samples will serve as a potential. At observation $i$ we use the budget after
+samples is our potential. At observation $i$ we use the budget after
 the current prediction but the unfilled cap from an earlier time.
 
 \begin{lemma}\label{lem:potential}
@@ -511,8 +536,9 @@ Multiplying \eqref{eq:potential} by $w_v$ and summing, using
  &+\sum_iD_i(b).
  \label{eq:key}
 \end{align}
-We cannot simply substitute $b=\ell$ in the probability estimate
-\eqref{eq:fwd}. The next step constructs a finite set of deterministic choices.
+The probability estimate~\eqref{eq:fwd} requires a deterministic
+$b$, while $\ell$ depends on the path. We approximate $\ell$ by
+one of a finite set of deterministic choices.
 
 \subsubsection{Approximating the prediction totals}
 Let $D$ be a finite index set for vectors $T_z\in\mathbb R^V$, $z\in D$.
@@ -965,8 +991,8 @@ In particular, for any maximizing allocation $a$ take $\pi_v=a_v/m$ and let each
 row of $P$ equal $\pi$. This kernel is reversible and every schedule gives independent
 samples. Thus for $1\le m\le An$, this choice attains $B(m)$ to within any fixed
 positive multiple of $n$, with exponentially high probability. For example, if a first
-visit to $v$ pays $w_v\in[0,1]$ and later visits pay zero, the minimum feasible total
-weight of unseen states, to this precision, is
+visit to $v$ pays $w_v\in[0,1]$ and later visits pay zero, the smallest total weight
+of unseen states attainable with high probability, to this precision, is
 \[
           \min_{\substack{a_v\ge0\\ \sum_v a_v=m}}\sum_v w_ve^{-a_v}.
 \]
@@ -997,8 +1023,9 @@ for full coverage.
 Here we work with a single stationary reversible walk, without restarts.
 Write $R_m=\{X_0,\ldots,X_{m-1}\}$. When $m$ is close to the size of a set
 we want to cover, there is a short argument which gives an explicit exponent.
-Time reversal plays a different role here. On a successful path, a target that is still unseen at an interior index
-in one direction has already been seen in the other direction.
+On a successful path, any target still unseen at an interior
+index in one direction has already appeared in the other.
+This couples the costs of the forward and backward steps.
 
 \begin{theorem}[Target sets]\label{thm:target}
 For $m\ge2$, $B\subseteq V$ of size $r\le m$, and $0\le x\le1$,
@@ -1158,70 +1185,77 @@ rate in \cite[Question~1.8]{DK}.
 
 \section{Discussion}\label{sec:discussion}
 
-On a linear time scale, independent uniform draws attain the
-largest typical fraction of states allowed by the main theorem.
-A different rule is best for the rare event of seeing every state
-in the minimum possible time. The cycle is the unique stationary
-reversible maximizer in that problem.
+\subsection{Mathematical implications and limitations}
 
-\subsection{Open questions}
+After $n$ draws the independent collector has typically seen
+about $63\%$ of the cards. For the much rarer event of seeing
+every card without a repeat, each forward step on the cycle
+costs only a factor of two after the direction is chosen.
+This makes the cycle optimal for that event. The exponent
+$\log 2$ persists when the walk has $o(n)$ additional
+observations.
+
+Reversibility is used under a stationary law. For a symmetric
+rule every state has mass $1/n$ under the uniform law, so
+specifying the start costs at most a factor of $n$ in
+probability. The exceptional start in
+Proposition~\ref{prop:rare} shows why this reasoning cannot
+extend to all reversible rules.
+
+\subsection{Open questions and promising directions}
 
 Among simple random walks on connected $n$-vertex graphs with
-an arbitrary start, what is the best exponential rate of full
-coverage in $\lfloor an\rfloor$ observations for fixed $a>1$?
-This asks for the sharp exponent in~\cite[Question~1.8]{DK}.
-For which $a$, if any, does the complete graph attain it?
-Does allowing all stationary reversible chains improve that rate?
+arbitrary start, what is the best exponent for full coverage
+in $\lfloor an\rfloor$ observations at fixed $a>1$? This is
+the sharp-rate problem in~\cite[Question~1.8]{DK}. For which
+$a$, if any, is the complete graph optimal? Does allowing
+all stationary reversible chains improve that rate?
 
-For partial coverage, how fast may the margin $\varepsilon$
-tend to zero before a symmetric walk can beat the reference curve
-with nonvanishing probability?
+Theorem~\ref{thm:target} gives an explicit bound when
+$n\le m<2n-2$. Repeats may then be worth their cost if they
+let the walk reach an unvisited region. The stability
+estimate of Theorem~\ref{thm:stable} suggests keeping the
+transition probabilities at several early steps in the
+forward and backward products to measure that tradeoff.
 
-\subsection{Directions for further work}
+For partial coverage, how fast may $\varepsilon$ tend to zero
+while the conclusion of the conjecture holds? The bounds
+lose information in the choice of prediction lags and the
+count of possible prediction totals. Using the distribution
+of the large entries of $P^u$ at lag $u$ could reduce both
+losses.
 
-Theorem~\ref{thm:target} gives an explicit bound
-when $n\le m<2n-2$. To test its sharpness one can compare the
-cost of revisiting a state on the cycle with that under uniform
-sampling. The stability estimate of Theorem~\ref{thm:stable}
-suggests keeping the transition probabilities at several early
-steps in the forward and backward products when repeats are allowed.
+\subsection{AI usage}
 
-For a shrinking margin, the present bounds lose information
-in the choice of prediction lags and the count of possible
-prediction totals. A quantitative estimate that uses the
-distribution of the large entries of $P^u$, instead of a single
-cutoff at each lag $u$, could reduce both losses.
-
-\subsection{AI use}
-
-Generative AI was used extensively for literature searches,
-mathematical arguments, writing, Lean proofs and tests.
-It helped develop the time reversal and Poisson comparison
-arguments. Automated checks included exact calculations on
-finite paths.
-Kernel checks apply to the formal statements under their stated
-hypotheses. No human verification is claimed.
+Generative AI (OpenAI Codex, GPT-6) assisted with literature
+searches, the time reversal and Poisson comparison arguments,
+writing, Lean proofs and tests on finite paths. Separate AI
+reviews examined the proof and the scope of the formal
+statements. No human verification is claimed.
 
 \subsection{Lean formalization}
 
-The Lean~4 library \texttt{RangeTail}~\cite{leanRangeTail} proves the
-numbered results of the proof sections on finite probability spaces. The declaration
-\texttt{wordWalk} derives the transition law from product weights on
-finite words. The declarations \texttt{aldous} and
-\texttt{symmetricRange} give the range bounds on an arbitrary
-finite horizon. Proposition~\ref{prop:relative} bounds the time
-needed to witness a violation. The declaration \texttt{concaveRange}
-uses the finite sum following Theorem~\ref{thm:concavity}.
-Theorem~\ref{thm:reward} quantifies over feasible allocations.
+The Lean~4 library \texttt{RangeTail}~\cite{leanRangeTail}
+works on finite probability spaces. The theorem \texttt{wordWalk}
+derives the transition law from product weights on finite
+words. The results \texttt{aldous} and \texttt{symmetricRange}
+give the bounds on every finite horizon. The cutoff in
+Proposition~\ref{prop:relative} reduces a violation to a
+bounded horizon. The proofs include prescribed restarts,
+the change of starting law for graph walks and the example
+of an exceptional start.
 
-For Corollary~\ref{cor:rigidity}, \texttt{coverRigidity} gives the
-support, connectivity and transition probabilities of an extremizer.
-The identification of a connected simple graph of degree two as a
-cycle and the asymptotic rate calculation are deductions in the text.
-
-The source archive includes the Lean proofs and a guide matching
-them to the paper. The file \texttt{anc/README.md} gives the build
-and verification commands.
+The theorem \texttt{concaveRange} uses the finite sum following
+Theorem~\ref{thm:concavity}. For state-dependent rewards,
+\texttt{rewardUpper} and \texttt{iidRewardLower} quantify
+over allocations. Taking a maximum on the compact simplex
+is a deduction in the text. For the minimum time, Lean
+proves the sharp bound and the cycle example. The result
+\texttt{coverRigidity} gives the support, connectivity and
+transition probabilities at equality. Identifying a
+connected simple graph of degree two as a cycle and
+computing the asymptotic rate are paper arguments. Exact
+finite tests check the prediction and coverage calculations.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -1280,7 +1314,7 @@ preprint (2026). \hexref{2612.08277v1}.
 
 \bibitem{leanRangeTail}
 \leansource{RangeTail}{range and local times of reversible chains}
-  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/aldous1990.4-range/lean}
+  {https://github.com/vltanh/network-science-open-questions/tree/165fda8fb2b3d5d420c3cd04bdc25cf7be69ca85/answers/packages/aldous1990.4-range/lean}
 
 \end{thebibliography}
 

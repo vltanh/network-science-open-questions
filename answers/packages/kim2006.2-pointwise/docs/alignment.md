@@ -19,7 +19,7 @@ A graph is a [finite set of pairs](../../steger1999.5-dense/lean/EdgeOrders/Defs
 
 [Rank orders](../lean/RankTilt/Defs.lean) are bijections from ranks to sites. For a fixed target a site is an edge, and rank zero is the final edge inserted. [`EdgeOrders.orderRanks`](../../steger1999.5-dense/lean/EdgeOrders/RankPaths.lean#L185) connects the recursive sum with this convention. The graph interaction bound includes the site itself in its contact set. [`EdgeOrders.lineModel`](../../steger1999.5-dense/lean/EdgeOrders/Lines.lean#L75) gives the line graph on distinct adjacent sites for the pair tilt.
 
-The sampler limits range over sequences with $n\to\infty$, $1\le d<n$ and $nd=2m$. Write $N$ for the cardinality of `targets n d` and $M=\binom n2$. The external hypothesis `regularEnumeration` is the regular case of the [Liebenau and Wormald enumeration formula, p. 2](https://arxiv.org/pdf/1702.08373v3#page=2),
+The sampler is defined for $1\le d<n$ and $nd=2m$. In every asymptotic use of the count below, $n\to\infty$ and $1\le d\le n-2$ eventually. Write $N$ for the cardinality of `targets n d` and $M=\binom n2$. The external hypothesis `regularEnumeration` is the regular case of the [Liebenau and Wormald enumeration formula, p. 2](https://arxiv.org/pdf/1702.08373v3#page=2),
 
 $$
 N/N_0\to1,\qquad

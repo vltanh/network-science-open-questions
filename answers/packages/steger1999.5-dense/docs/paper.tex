@@ -53,20 +53,23 @@
 \begin{document}
 
 \begin{abstract}
-Steger and Wormald predicted that their sampler for $d$-regular
-graphs on $n$ vertices would lose uniformity when $d$ grows faster
-than $\sqrt n$. Kim and Vu asked whether the relative error for
-every graph could remain small beyond degree $n^{1/3}$. For
-$d=o(n^{2/3})$, a run succeeds with probability tending to one
-and the largest absolute error over all events tends to zero.
-This disproves the prediction in total variation. The largest
-relative error over individual graphs tends to zero for
-$d=o(\sqrt n)$, answering Kim and Vu affirmatively. The proof
-averages over edge orders and isolates the bias from nearly
-forced final steps. For $d\sim c\sqrt n$, the relative error
-vanishes uniformly if $0<c<c_*$, where $c_*\approx0.95481751$.
-If $c>c_*$, some graphs are more likely than under uniform
-sampling by a factor exponential in $d$.
+Steger and Wormald predicted that their sampler for simple
+$d$-regular graphs on $n$ labeled vertices would lose uniformity
+when $d$ grows faster than $\sqrt n$. This prediction fails in
+total variation. For $d=o(n^{2/3})$, a run succeeds with probability
+tending to one and the largest absolute error over all events tends
+to zero. Kim and Vu asked whether the relative error for every graph
+could stay small beyond $n^{1/3}$. It vanishes uniformly for
+$d=o(\sqrt n)$.
+
+Averaging over edge orders bounds the total probability missing
+from any event. Rare orders that nearly force the last edges can
+still make an individual graph far too likely.
+
+We further determine where these notions of accuracy separate.
+For $d\sim c\sqrt n$ with $0<c<c_*$, relative errors vanish
+uniformly, where $c_*\approx0.9548$. For $c>c_*$, some graphs
+are overrepresented by a factor exponential in $d$.
 \end{abstract}
 \maketitle
 
@@ -94,15 +97,18 @@ relative error of $100\%$.
 
 Steger and Wormald~\cite[p.~396]{SW} predicted in 1999 that
 approximate uniformity would fail when $d$ grows faster than
-$\sqrt n$. Kim and Vu~\cite[Section~9]{KV} asked in 2006 whether
+$\sqrt n$. They did not specify a measure of error in this
+prediction. Kim and Vu~\cite[Section~9, p.~706]{KV} asked in 2006
+whether
 accurate probability ratios for \emph{every} graph could persist
 beyond $n^{1/3}$.
 
 \subsection{The answer}
 
-Both scales can be exceeded. We measure absolute error for
-the prediction and relative error for the question about individual
-graphs. Write $d=o(b_n)$ if $d/b_n\to0$ as $n\to\infty$.
+The sampler can stay accurate on events even when it gives a
+few schedules far too much weight. In total variation the prediction
+of Steger and Wormald fails. For individual graphs the answer to
+Kim and Vu is yes. Write $d=o(b_n)$ if $d/b_n\to0$ as $n\to\infty$.
 
 \begin{mainanswer}
 If $d=o(n^{2/3})$, a single run succeeds with probability tending
@@ -110,12 +116,10 @@ to one and $\TV(P,U)\to0$. If $d=o(\sqrt n)$, then
 $\max_G\lvert NP(G)-1\rvert\to0$.
 \end{mainanswer}
 
-Take $d$ close to $n^{3/5}$, rounding to an even integer. This
-exceeds the square-root scale, yet the absolute error on every
-event tends to zero. This disproves the prediction in total variation.
-Taking $d$ close to $n^{2/5}$ exceeds the cube-root scale while
-keeping every probability ratio close to one. This answers the
-question of Kim and Vu affirmatively.
+Round $n^{3/5}$ to a nearby even degree. It exceeds $\sqrt n$ by
+a growing factor, yet every event has small absolute error.
+Similarly, a degree near $n^{2/5}$ exceeds $n^{1/3}$ by a growing
+factor while keeping every probability ratio close to one.
 
 \subsection{Extensions}
 
@@ -142,6 +146,10 @@ are too likely by a factor exponential in $d$. Total variation
 still tends to zero in both examples. Even when the ratio is
 large, the list itself can be extremely rare.
 
+The fixed margin $\delta$ leaves open what happens when
+$d/\sqrt n$ approaches $c_*$. How small a surplus in the degree
+suffices to produce a large bias?
+
 \begin{extension}[Near the threshold, Section~\ref{sec:window}]\label{ext:window}
 If $d/\sqrt n\to c_*$ and
 \[
@@ -154,6 +162,10 @@ Even a surplus of order $\log d$ above $c_*\sqrt n$ can make a
 schedule far too likely. For example, a surplus of $2\log d$
 suffices. It remains open how close to the threshold all the
 ratios stay near one.
+
+How large can this bias be, and which schedules exhibit it?
+The decisive feature is a group of teams with almost all their
+matches inside the group.
 
 \begin{extension}[Largest probability ratio, Section~\ref{sec:rates}]\label{ext:rates}
 Put $M_P=\max_G NP(G)$. For fixed $c>0$,
@@ -190,7 +202,7 @@ Kim and Vu \cite[Theorem~4 and Corollary~5]{KV04} obtained a
 one-sided comparison yielding total variation convergence for
 $d=o(n^{1/3}/\log^2 n)$. Their two-sided pointwise theorem
 \cite[Theorem~2.2]{KV} holds up to $n^{1/3-\epsilon}$ for each
-fixed $\epsilon>0$. They also asked in \cite[Section~9]{KV} about bounded
+fixed $\epsilon>0$. They also asked in \cite[Section~9, p.~707]{KV} about bounded
 probability ratios outside an exceptional set of vanishing measure.
 The total variation bound gives ratios $1+o(1)$ outside such a set
 for $d=o(n^{2/3})$.
@@ -233,6 +245,12 @@ logarithmic correction. Section~\ref{sec:rates} matches the
 upper and lower estimates for the largest ratio.
 
 \section{Proof of the main theorem}\label{sec:proof}
+
+Our first task is to bound the probability of each graph from
+below in a single run. Summing these bounds controls both failure
+and total variation. For the relative error we need a matching
+upper bound, which requires an estimate for the rare edge orders
+that leave very few legal pairs at the end.
 
 \subsection{The sampler and the comparison law}\label{sec:sampler}
 Write $\calR(n,d)$ for the family of simple $d$-regular graphs
@@ -877,9 +895,9 @@ Apply \eqref{eq:forced}.
 
 \subsection{A truncated quadratic exponential moment}\label{sec:matrix}
 
-A single live set is uniform among all sets of size $t$. In this
-section we first work with independent Bernoulli variables and
-then condition on that size. The truncation will control the linear
+A single live set is uniform among sets of size $t$. We can
+generate it by choosing sites independently and conditioning on
+the size. Before conditioning, a truncation controls the linear
 forms obtained by exposing a subset of the sites.
 
 \begin{lemma}\label{lem:quad}
@@ -1000,7 +1018,7 @@ $J=\sum_{t>r}1/t=O(\lambda)$.
 Consider the event $\mathcal W$ that at every time $t$, every
 site has at most $C(dp+L)$ live neighbors in the line graph
 and at most $C(d^2p+L)$ live sites in its contact set $H(i)$.
-For $d=O(\sqrt n)$ additionally require no contacts between
+For $d=O(\sqrt n)$ we also require no contacts between
 distinct sites in $S_r$. Then
 \begin{equation}\label{eq:typical}
  \PP_1(\mathcal W)=1-o(1).
@@ -1865,8 +1883,10 @@ and $NP(G)\ge NA(G)$ gives Theorem~\ref{ext:window}.
 The inequality controls just one side of the transition.
 
 \section{The largest probability ratio}\label{sec:rates}
-We prove Theorem~\ref{ext:rates} together with its single-run
-version. Recall the rate function $J$ from \eqref{eq:J}.
+To prove Theorem~\ref{ext:rates} we must match the upper bound
+over all targets with a lower bound for each target containing
+a $d$-clique. We compare their logarithms before and after restarts.
+Recall the rate function $J$ from \eqref{eq:J}.
 
 \begin{theorem}[Extreme likelihoods]\label{thm:extreme}
 For $D=A$ or $P$, let $M_D=\max_G ND(G)$. Then
@@ -1931,53 +1951,59 @@ clique target.
 
 \section{Discussion}\label{sec:discussion}
 
-At $d\sim\sqrt n$, every event has small absolute error, yet
-some individual graphs occur exponentially more often than under
-uniform sampling. A rare schedule can be greatly overrepresented
-and still be rare enough to escape detection in total variation.
+\subsection{Mathematical implications and limitations}
 
-\subsection{Open questions}
+A schedule that contains a clique can receive an enormous
+relative advantage when the last few matches are nearly forced.
+At $d\sim\sqrt n$ this happens even for some schedules whose
+graph remains connected after the removal of any $d-1$ teams.
+Restricting attention to highly connected targets therefore
+cannot guarantee small relative errors. The affected schedules
+can still be so rare that their excess probability contributes
+very little to total variation.
+
+The bound for total variation depends on the total shortfall over
+all graphs. It can lose precision if a typical graph receives a
+small share in one run simply because the run often fails.
+Conditioning on success would cancel a loss common to all graphs.
+
+\subsection{Open questions and promising directions}
 
 Where does total variation first stay away from zero? Does a
 single run have a probability of success bounded away from zero
 for all $d\le n/2$, as asked in~\cite[Conjecture~5.1]{W}?
-When $d/\sqrt n\to c_*$, does
-$d-c_*\sqrt n-c_*^2\log d\to-\infty$ imply vanishing uniform
-relative error?
-
-\subsection{Directions for further work}
-
 At $d\asymp n^{2/3}$ the accumulated error in the pair
 estimate of Proposition~\ref{prop:pairs} may be of constant
 order. Computing the first such term and testing whether it
 depends on the target graph would help separate a change in
 success probability from a change in the output distribution.
 
-For the pointwise question, \eqref{eq:border} keeps the cost
-of the admissible pairs left inside a clique. An upper bound
-with the same precision must also handle sets that are nearly
-cliques. A useful first case is a terminal set for which only
-a bounded number of edges among vertices of positive residual
-degree are missing.
+When $d/\sqrt n\to c_*$, does
+$d-c_*\sqrt n-c_*^2\log d\to-\infty$ imply vanishing uniform
+relative error? The lower bound \eqref{eq:border} keeps the cost
+of the admissible pairs left inside a clique. A matching upper
+bound must handle sets that are nearly cliques. A useful first case
+is a terminal set for which only a bounded number of edges among
+vertices of positive residual degree are missing.
 
-\subsection{AI use}
+\subsection{AI usage}
 
-Generative AI was used extensively for literature searches,
-mathematical arguments, writing, Lean proofs and tests.
-It helped develop the likelihood estimates and extremal
-constructions. Separate automated reviews examined the sampler
-law, enumeration input, moment bounds and examples.
-Kernel checks apply to the formal statements under their stated
-hypotheses. No human verification is claimed.
+Generative AI (OpenAI Codex, GPT-6) supported the literature search and helped develop
+the likelihood estimates, extremal constructions, exposition,
+Lean proofs and computational tests. Separate AI reviews examined
+the sampler law, enumeration input, moment bounds and examples.
+No human verification is claimed.
 
 \subsection{Lean formalization}
 
 The Lean~4 libraries \texttt{EdgeOrders}~\cite{leanEdgeOrders}
 and \texttt{RankTilt}~\cite{leanRankTilt} supply the graph counts
 and the estimates on edge orders. The joint proof in
-\texttt{checks/Joint.lean} assumes \texttt{regularEnumeration}
-for the asymptotic results. This is the enumeration estimate
-$N/N_0\to1$ of Liebenau and Wormald~\cite[p.~2]{LW}.
+\texttt{checks/Joint.lean} uses \texttt{regularEnumeration} as a
+hypothesis for the asymptotic results. This is the estimate
+$N/N_0\to1$ of Liebenau and Wormald~\cite[p.~2]{LW}. Their
+enumeration theorem, used here with $1\le d\le n-2$ and $nd$
+even, lies outside the formalization.
 The finite proofs cover uniform choice of legal point pairs, the
 restart law, the case $d=1$ and the construction of maximally
 connected targets. The declaration \texttt{RankTilt.criticalBracket}
@@ -1987,17 +2013,14 @@ In the namespace \texttt{RegularOrders}, the declarations
 \texttt{bulkThroughScale} and \texttt{totalVariation} give
 Theorem~\ref{thm:bulk}. For Theorem~\ref{thm:threshold},
 \texttt{relativeUniform} treats degrees below the threshold.
-The results above and at the threshold are
-\texttt{supercriticalTargets} and \texttt{criticalTargets},
-respectively. For Theorem~\ref{thm:extreme} the proof uses
+The declaration \texttt{supercriticalTargets} treats the
+supercritical range. Near the threshold,
+\texttt{criticalTargets} uses the surplus condition of
+Theorem~\ref{ext:window}. For Theorem~\ref{thm:extreme} the proof uses
 \texttt{rootMaximum} and \texttt{growingMaximum} for the maximum,
 and \texttt{rootClique} and \texttt{growingClique} for clique
 targets. The flag \texttt{retry} selects $P$ when true and $A$
 when false.
-
-The source archive includes the Lean proofs and a guide matching
-them to the paper. The file \texttt{anc/README.md} gives the build
-and verification commands.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -2066,11 +2089,11 @@ Combin. Probab. Comput. \textbf{8} (1999), 377--396.
 
 \bibitem{leanEdgeOrders}
 \leansource{EdgeOrders}{Steger--Wormald edge orders}
-  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/steger1999.5-dense/lean}
+  {https://github.com/vltanh/network-science-open-questions/tree/165fda8fb2b3d5d420c3cd04bdc25cf7be69ca85/answers/packages/steger1999.5-dense/lean}
 
 \bibitem{leanRankTilt}
 \leansource{RankTilt}{the Steger--Wormald pointwise threshold}
-  {https://github.com/vltanh/network-science-open-questions/tree/main/answers/packages/kim2006.2-pointwise/lean}
+  {https://github.com/vltanh/network-science-open-questions/tree/165fda8fb2b3d5d420c3cd04bdc25cf7be69ca85/answers/packages/kim2006.2-pointwise/lean}
 
 \bibitem{W}
 N. C. Wormald,

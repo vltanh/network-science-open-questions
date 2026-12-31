@@ -11,9 +11,9 @@ and m edges, and their one-run masses sum to successMass. Independent restarts
 give the conditional law. The likelihood flag is true for that law, false for one run.
 
 The asymptotic input regularEnumeration is the regular case of the enumeration
-formula of Liebenau and Wormald, arXiv:1702.08373v3, page 2. For every sequence of
-legal degrees with n tending to infinity, the target count divided by regularCount
-tends to one. The finite comparisons with regularCount use no enumeration hypothesis.
+formula of Liebenau and Wormald, arXiv:1702.08373v3, page 2. For sequences with n
+tending to infinity, 1 ≤ d ≤ n - 2 and n*d even, the target count divided by
+regularCount tends to one. The finite comparisons with regularCount use no enumeration hypothesis.
 -/
 
 @[expose] public section

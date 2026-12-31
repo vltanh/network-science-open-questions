@@ -1,10 +1,10 @@
 # Disconnection in the random d-process and Wormald's cubic conjecture
 
-[Hexagon preprint](https://hexagonmath.org/abs/2612.11491v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.11491v1) · [Manuscript](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Proof map](docs/alignment.md) · [Challenge](lean/palomar/LateClique/Challenge.lean) · [Solution](lean/palomar/LateClique/Solution.lean) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.11491v2) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.11491v2) · [Manuscript](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Proof map](docs/alignment.md) · [Challenge](lean/palomar/LateClique/Challenge.lean) · [Solution](lean/palomar/LateClique/Solution.lean) · [Credits](CREDITS.md)
 
 Start with $n$ labelled vertices and no edges. Repeatedly add an edge chosen uniformly from the missing pairs whose endpoints both have degree below $d$. Stop when there is no such pair. Let $D_n$ denote disconnection of the terminal graph and $R_n$ a $d$-regular finish.
 
-[Wormald's Conjecture 6.1](https://doi.org/10.1017/CBO9780511721335.010) predicts an inverse-square disconnection probability given a cubic finish, with a constant near $0.25$. In fact, for each fixed $d\ge3$ and $dn$ even,
+[Wormald's Conjecture 6.1](https://doi.org/10.1017/CBO9780511721335.010) predicts an inverse-square disconnection probability given a cubic finish, with a constant near $0.25$. [Zixuan He’s Theorem 3](https://worldresearchstate.com/research/papers/WRS-P009476/v/1/paper.pdf#page=6) gives the logarithmic rate for $d=3$ and identifies the isolated clique. A discrete recurrence gives the law for every fixed degree limit and the history of the edges. For each fixed $d\ge3$ and $dn$ even,
 
 $$
 \Pr(D_n\mid R_n)\sim C_d(\log n)^{1-d^2},\qquad ((d-1)!)^{d+1}<C_d<\infty.
@@ -50,7 +50,7 @@ The Lean proof starts from the finite chain and covers the numbered results usin
 
 ## Verification
 
-The [Hexagon archive](https://hexagonmath.org/src/2612.11491v1) contains the disconnection paper and its Lean project. Run `python3 -B anc/unpack.py` at the extracted root and follow `anc/README.md`. The project in this package includes the companion on short cycles.
+The [Hexagon archive](https://hexagonmath.org/src/2612.11491v2) contains the disconnection paper and its Lean project. Run `python3 -B anc/unpack.py` at the extracted root and follow `anc/README.md`. The project in this package includes the companion on short cycles.
 
 The [proof map](docs/alignment.md) connects each numbered result to its Lean declaration. The development starts with the [uniform ordered-pair process](lean/LateClique/Process.lean). The comparison checks use the [pinned Lean toolchain](lean/lean-toolchain) and [Mathlib revision](lean/lakefile.toml). From the package directory, use Python 3.11 or later and run
 
@@ -75,4 +75,4 @@ The [finite enumeration](checks/tail.py) tests cubic reservation and disconnecti
 
 [Ruciński and Wormald](https://doi.org/10.1017/S0963548300000183) established saturation with high probability. Their [connectedness theorem and simulations](https://www.austms.org.au/Publ/JAustMS/V72P1/pdf/y11.pdf#page=2) concern this process, including the conditional cubic statistic. Their [sharp saturation analysis](https://arxiv.org/abs/2311.04743) gives the leading failure probabilities. Their Theorem 1.5 implies a lower bound that already refutes the inverse-square scale after a diagonal argument and a completion step, as explained in Section 2.4. In the odd cubic case, their Theorem 1.2, Claim 7.1 and equation (7.3) imply the isolated-vertex asymptotic. The cut estimates show that other disconnections have smaller order.
 
-[Harangi and Márton](https://arxiv.org/abs/2612.10804) use cycles to distinguish the process from the uniform regular model for $d\ge31$. The rates here concern events of vanishing probability in both models. The paper *Vertex connectivity and expansion of the random $d$-process* studies expansion and connectivity after vertex deletions.
+[Harangi and Márton](https://arxiv.org/abs/2612.10804) use cycles to distinguish the process from the uniform regular model for $d\ge31$. The rates here concern events of vanishing probability in both models. For deletion of vertices, see [He, Theorem 2](https://worldresearchstate.com/research/papers/WRS-P009476/v/1/paper.pdf#page=5), [Wang, Theorem 1.1](https://doi.org/10.5281/zenodo.25777654) and [Vertex connectivity and expansion of the random $d$-process](../wormald1999.20-connectivity/docs/paper.pdf).
