@@ -11,7 +11,7 @@ noncomputable section
 
 namespace Pendant
 
-private lemma extension_bound (r : ℕ) (hr : 2 ≤ r) :
+lemma extension_bound (r : ℕ) (hr : 2 ≤ r) :
     6 + extensionConstant r ≤ 22*((r:ℝ)-1)*r^3 := by
   have h : (2:ℝ) ≤ r := by exact_mod_cast hr
   have h₀ : (1:ℝ) ≤ r := by linarith only [h]
@@ -91,10 +91,11 @@ private lemma attachment_degree {V : Type} [Fintype V] [DecidableEq V] (H : Fins
         exact_mod_cast (card_lt_univ_of_notMem hi)
       linarith only [ht]
 
-private lemma attachment_bound (n s r : ℕ) (c t : ℝ) (hs : 1 ≤ s) (hsn : s < n)
+lemma attachmentTest (n s r : ℕ) (c t : ℝ) (hs : 1 ≤ s) (hsn : s < n)
     (hr : 2 ≤ r) (hrn : r < n) (ht : 1 ≤ t) (htn : t^2 ≤ (n:ℝ)-1)
-    (hc : 0 ≤ c) (hv : validFactor n s r c) :
-    c*t*((r:ℝ)-1)*((n:ℝ)-2) ≤ s*(t+2)*r := by
+    (hv : validFactor n s r c) :
+    ∃ H : Finset (Fin (n-1)), H.card = s ∧
+      Controls (sliceMass H (r-1)) (sliceEnergy H (r-1)) (c*(t/(t+2))/r) := by
   let V := Fin (n-1)
   have hm : Fintype.card V + 1 = n := by
     unfold V
@@ -108,16 +109,24 @@ private lemma attachment_bound (n s r : ℕ) (c t : ℝ) (hs : 1 ≤ s) (hsn : s
   have hdeg : ∀ i, s ≤ (attachment H).degree i := hH ▸ attachment_degree H
   let k := r-1
   have hk : k+1 = r := by unfold k; omega
-  have hk' : (k:ℝ)+1 = r := by exact_mod_cast hk
   have hγ : 0 < t/(t+2) := by positivity
   have hA := attachmentControls H hne k (t/(t+2))
   have hw := hA.2.1.mpr (fastWalk H t ht (htn.trans_eq (by linarith only [hm'])))
   have hg := hv (Option V) (attachment H) hsite hA.1 hdeg _ hγ hw
   have hu := attachmentControls H hne k (c*(t/(t+2))/r)
   have hex := hu.2.2.mp (by rw [hk]; exact hg)
-  have h := slowExclusion H k (by omega) _ (by positivity) hex
-  rw [hH, show (k:ℝ) = r-1 by linarith only [hk'],
-    show (Fintype.card V:ℝ)-1 = n-2 by linarith only [hm']] at h
+  exact ⟨H,hH,hex⟩
+
+private lemma attachment_bound (n s r : ℕ) (c t : ℝ) (hs : 1 ≤ s) (hsn : s < n)
+    (hr : 2 ≤ r) (hrn : r < n) (ht : 1 ≤ t) (htn : t^2 ≤ (n:ℝ)-1)
+    (hc : 0 ≤ c) (hv : validFactor n s r c) :
+    c*t*((r:ℝ)-1)*((n:ℝ)-2) ≤ s*(t+2)*r := by
+  obtain ⟨H,hH,hex⟩ := attachmentTest n s r c t hs hsn hr hrn ht htn hv
+  have hm : Fintype.card (Fin (n-1)) + 1 = n := by rw [Fintype.card_fin]; omega
+  have hm' : (Fintype.card (Fin (n-1)):ℝ) = n-1 := by
+    rw [Fintype.card_fin,Nat.cast_sub (by omega),Nat.cast_one]
+  have h := slowExclusion H (r-1) (by omega) _ (by positivity) hex
+  rw [hH, Nat.cast_sub (show 1 ≤ r by omega), Nat.cast_one,hm'] at h
   have htp : 0 < t + 2 := by linarith only [ht]
   have hrp : 0 < (r:ℝ) := by exact_mod_cast show 0 < r by omega
   field_simp at h

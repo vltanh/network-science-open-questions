@@ -36,7 +36,7 @@ private lemma counts (m k a b e c : ℝ) (hm : 1 ≤ m) (hb : 0 ≤ b)
 
 variable [DecidableEq V]
 
-private lemma constLayer (H : Finset V) (r : ℕ) (u d x c : ℝ) (hu : u ≤ d) :
+lemma constLayer (H : Finset V) (r : ℕ) (u d x c : ℝ) (hu : u ≤ d) :
     ((Fintype.card V).choose r:ℝ) * (u*(x-c)^2) ≤ layerMass H r d (fun _ => x) c := by
   calc
     _ = ∑ _A ∈ layer V r, u*(x-c)^2 := by

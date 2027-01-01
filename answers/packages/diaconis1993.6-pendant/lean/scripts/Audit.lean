@@ -5,7 +5,10 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all Pendant.AllDegrees
+import all Pendant.AllUpper
 import all Pendant.Attachment
+import all Pendant.Averaged
 import all Pendant.Blocked
 import all Pendant.Center
 import all Pendant.Comparison
@@ -13,6 +16,7 @@ import all Pendant.Concentration
 import all Pendant.Count
 import all Pendant.Cut
 import all Pendant.Defs
+import all Pendant.Dense
 import all Pendant.Failure
 import all Pendant.Fiber
 import all Pendant.Finite
@@ -27,18 +31,22 @@ import all Pendant.OctopusOverlap
 import all Pendant.OctopusPair
 import all Pendant.OctopusSum
 import all Pendant.OctopusSwap
+import all Pendant.OneBody
 import all Pendant.Projection
 import all Pendant.Refinement
 import all Pendant.Restriction
 import all Pendant.Scalar
 import all Pendant.Schur
 import all Pendant.Sharp
+import all Pendant.Slices
 import all Pendant.Solution
 import all Pendant.Tag
+import all Pendant.Tensor
 import all Pendant.Transfer
 import all Pendant.Vacancy
 import all Pendant.Walk
 import all Pendant.Weighted
+import all Pendant.WeightedCut
 
 open Lean Elab Command
 
@@ -79,7 +87,15 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 30", ``Pendant.octopus),
    ("Lemma 31", ``Pendant.additiveLift),
    ("Lemma 32", ``Pendant.reduction),
-   ("Theorem 33", ``Pendant.weightedComparison)]
+   ("Theorem 33", ``Pendant.weightedComparison),
+   ("Lemma 34", ``Pendant.oneBody),
+   ("Lemma 35", ``Pendant.tensor),
+   ("Lemma 36", ``Pendant.slices),
+   ("Lemma 37", ``Pendant.averaged),
+   ("Theorem 38", ``Pendant.denseComparison),
+   ("Lemma 39", ``Pendant.weightedCut),
+   ("Theorem 40", ``Pendant.sharpBounds),
+   ("Theorem 41", ``Pendant.sharpAll)]
 
 meta def solutionResults : List Name :=
   [``PendantChallenge.transfer,
@@ -114,7 +130,15 @@ meta def solutionResults : List Name :=
    ``PendantChallenge.octopus,
    ``PendantChallenge.additiveLift,
    ``PendantChallenge.reduction,
-   ``PendantChallenge.weightedComparison]
+   ``PendantChallenge.weightedComparison,
+   ``PendantChallenge.oneBody,
+   ``PendantChallenge.tensor,
+   ``PendantChallenge.slices,
+   ``PendantChallenge.averaged,
+   ``PendantChallenge.denseComparison,
+   ``PendantChallenge.weightedCut,
+   ``PendantChallenge.sharpBounds,
+   ``PendantChallenge.sharpAll]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
