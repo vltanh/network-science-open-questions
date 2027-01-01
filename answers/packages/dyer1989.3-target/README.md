@@ -2,11 +2,21 @@
 
 [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Triples/comparator.json) · [Credits](CREDITS.md)
 
-[Dyer and Frieze](../../../questions/dyer1989.3.json) ask whether 3-Partition is NP-hard with target at most $m^{2+\varepsilon}$ for $m$ triples. The draft gives NP-completeness at target $B'=84m$, even with distinct entries in $(B'/4,B'/2)$. The reduction preserves the solutions as unordered partitions of indices. The same target restriction gives $\#\mathrm P$-completeness for counting and ASP-completeness for search. With repetitions, decision is NP-complete under $m=(B')^d$ for any fixed integer $d\ge1$.
+[Dyer and Frieze](../../../questions/dyer1989.3.json) ask whether the target for $m$ triples can be bounded by $m^{2+\varepsilon}$ while retaining NP-hardness. With repetitions a linear decision bound follows from [Yu](https://doi.org/10.6100/IR461119). For distinct entries in $(T/4,T/2)$ the manuscript gives strong NP-completeness at every fixed rational ratio $T/m>18$. At $T=18m$ validity requires odd $m$ and forces a solvable consecutive interval.
 
-Residues separate the input from the padding. A padding triple has coordinates $x,y,z$ satisfying $x+y=2z$. Its charge $x^2+y^2-2z^2$ is nonnegative and vanishes only at $x=y=z$. Since the charges of all items sum to zero, every solution uses only equal-coordinate triples.
+## Target sizes
 
-Lean proves the bijection, the fixed-target equivalence with repetitions, and the size, sum and range calculations. The complexity deductions and the use of the [published source problem](https://doi.org/10.4230/LIPIcs.FUN.2024.24) are manuscript arguments. Expert review remains open.
+The list has length $3m$ and total $mT$. There exists a valid distinct list at $(m,T)$ exactly when $T+3(T\bmod 4)\ge18m+6$, and in that case a solvable example exists. This does not decide arbitrary inputs at that target.
+
+| Restriction | Counting unordered partitions of indices |
+| --- | --- |
+| $T=cm$ for fixed rational $c>18$ | The matching count is the quotient of the answers for lists with the same middle and different ends. This gives $\#\mathrm P$-completeness under nonadaptive polynomial-time Turing reductions. |
+| $T=cm$ for fixed rational $c>24$ | Consecutive low pairs force the middle partition. Counting is parsimoniously $\#\mathrm P$-complete and search is ASP-complete. |
+| $m=T^h$ for fixed positive integer $h$, with repetitions allowed | The auxiliary choices multiply every source count by $(p!)^2$ for a known padding size $p$. |
+
+The conclusions for distinct entries apply to polynomially bounded targets computable in polynomial time from unary $m$ and eventually at least $18m+m^\delta$ or $24m+m^\delta$, respectively, for a fixed $\delta>0$. The bijection statement leaves open ratios between $18$ and $24$, including $24$.
+
+The [Lean project](lean/) proves the finite packing, partition and matching statements, including the exact equivalences and count identities. [MIT Hardness Group, Demaine, Hall and Li](https://doi.org/10.4230/LIPIcs.FUN.2024.24) supply the source hardness. Input preprocessing, running time and the complexity classifications are manuscript arguments. Expert review is open.
 
 ## Checks
 
@@ -19,6 +29,6 @@ python3 -B checks/padding.py
 python3 -B checks/replay.py
 ~~~
 
-The script counts indexed partitions by choosing the block containing the least remaining index. It compares the counts before and after padding, checks the multiplicity with repeated entries, and tests the strict interval and residue conditions.
+[Exact tests](checks/padding.py) count partitions by choosing the block of the least unused index. They compare matching and partition counts, test the normalization divisor, check possible partners near the interval boundaries, and verify the target criterion and the multiplicity for repeated entries.
 
 For a clean replay, extract [the archive](submission.zip) into an empty directory and run `lake build` there. Run `python3 -B checks/replay.py /path/to/extracted/project` from this package for the axiom audit and comparison with Lean, Nanoda and verified Con-Ron.

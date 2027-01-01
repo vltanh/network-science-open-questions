@@ -1,70 +1,516 @@
-\documentclass[10pt,reqno]{amsart}
-\usepackage{amssymb,microtype}
-\usepackage[unicode,hidelinks]{hyperref}
-\setlength{\emergencystretch}{1em}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
 \newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
-\newcommand{\tp}{\textsc{3-Partition}}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+
+\newcommand{\tp}{\textnormal{\textsc{3-Partition}}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\tagset}{\{0,1,2,-3\}}
-\title[Linear targets for 3-Partition]{Linear targets for 3-Partition\\with distinct integers}
-\subjclass[2020]{Primary 68Q17, Secondary 05A17, 68R05}
-\keywords{3-Partition, NP-completeness, parsimonious reduction}
+\newcommand{\Part}{\mathcal P}
+\newcommand{\Match}{\mathcal M}
+
+\hypersetup{
+  pdftitle={Linear targets for 3-Partition with distinct integers},
+  pdfauthor={Formal Network Science},
+  pdfsubject={The least linear coefficient for hardness of 3-Partition with distinct entries},
+  pdfkeywords={3-Partition, NP-completeness, parsimonious reduction, numerical matching, counting partitions}
+}
+
+\title[Linear targets for 3-Partition]{Linear targets for 3-Partition with distinct integers}
+\author{Formal Network Science}
+\address{Formal Network Science. Correspondence to The-Anh Vu-Le at \url{https://vltanh.me/}}
+\subjclass[2020]{Primary 68Q17. Secondary 05A17, 68R05}
+\keywords{3-Partition, NP-completeness, parsimonious reduction, numerical matching,
+counting partitions}
 \date{}
+
 \begin{document}
+
 \begin{abstract}
-Dyer and Frieze asked whether \tp\ remains NP-hard with target
-at most $m^{2+\varepsilon}$ for $m$ triples. Even with distinct
-integers strictly between one quarter and one half of the target,
-the problem is NP-complete for target exactly $84m$. The reduction
-preserves the solution set. Although padding creates many admissible
-triples, a sum of squares forces every partition to use the prescribed
-ones. With repetitions the target can instead be $m^{1/d}$ for any
-fixed positive integer $d$.
+Dyer and Frieze asked whether 3-Partition remains NP-hard for targets at most
+$m^{2+\varepsilon}$, where $m$ is the number of triples. For repeated entries a linear
+bound follows from Yu's work. We prove NP-completeness for distinct integers strictly
+between one quarter and one half of the target at every fixed rational ratio of target
+to $m$ above $18$. At ratio $18$ every such list with the required total is solvable.
+At any fixed smaller ratio the order is bounded.
+
+A large entry near half the target needs two partners near a quarter. Residues force
+these triples to solve a numerical matching problem, leaving the middle entries free to
+realize the desired list length.
+
+We extend hardness to counting. A second query determines the number of partitions of
+the middle. Above ratio $24$ we can instead force a unique middle partition, preserving
+every solution.
 \end{abstract}
+
 \maketitle
-\raggedbottom
 
-\section{The target as a function of the number of triples}
+\section{Introduction}
 
-The input consists of $3m$ indexed nonnegative integers of total
-$mB'$. A solution partitions the indices into triples of sum $B'$.
-Both the blocks and their contents are unordered. Dyer and Frieze
-\cite[Section~6, p.~484]{DF} ask about worst-case hardness at
-$B'\le m^{2+\varepsilon}$ for every $\varepsilon>0$. Their question
-arises from the range in which a random input is easy to solve.
-The reductions here concern worst-case inputs.
+\subsection{The question}
+Given $3m$ indexed nonnegative integers of total $mT$, can one group the indices into
+triples, each of sum $T$? We call $T$ the target. Both the blocks of a partition and
+the indices in a block are unordered.
 
-\medskip
-\noindent\textbf{Result.}
-\emph{For $B'=84m$ and distinct integers in $(B'/4,B'/2)$,
-the decision problem is NP-complete, counting solutions is
-$\#\mathrm P$-complete, and the search problem is ASP-complete.
-With repetitions permitted and the same strict interval, decision
-is NP-complete under $m=(B')^d$ for each fixed integer $d\ge1$.}
+Dyer and Frieze~\cite[Section~6, p.~484]{DF} asked whether this problem remains NP-hard
+for targets as small as $m^{2+\varepsilon}$ for every $\varepsilon>0$. Their motivation
+was a random model for which they could usually find a partition. The question concerns
+the worst case. Repeated values are permitted.
 
-Here ASP refers to the another solution problem, with reductions
-giving efficiently computable bijections of solution sets. The
-order of the target in the distinct case is best possible.
-Indeed the mean of $3m$ distinct integers strictly above $B'/4$
-exceeds $B'/4+(3m-1)/2$. The mean must equal $B'/3$,
-so $B'>18m-6$.
+Distinctness puts a lower bound on the target because even the smallest possible
+entries must have room to fit. How close can hard instances come to that bound? We
+require distinct values and the strict inequalities
+\[
+                       T/4<a_i<T/2 .
+\]
+Every block summing to $T$ then has exactly three entries. Call a list \emph{valid} if
+it has these properties, length $3m$ and total $mT$. We take $m>0$.
 
-\section{The padding}
+\subsection{The answer}
+\begin{mainanswer}
+For every fixed rational $c>18$, \tp\ is strongly NP-complete on valid lists with
+$T=cm$. At $T=18m$ there is no valid list for even $m$. For odd $m$ the only valid list
+up to permutation consists of the $3m$ consecutive integers centered at $6m$, and it
+has a partition. For any fixed $c<18$ there are no valid lists with $T=cm$ for
+sufficiently large $m$.
+\end{mainanswer}
 
-Let $a_x$ for $x\in I$ be the source values, with target $B$.
-All parameters and values in this section are integers, and all
-sets are finite. Take an auxiliary set $D$, coordinates
-$z_i$ for $i\in D$, and a scale $T$. Retain each original index
-and add indices $A_i,C_i,E_i$ for each $i\in D$. The output target
-is $3T$. The table gives the value $v$ and an auxiliary charge $f$.
+For example, $T=19m$ suffices. The coefficient $18$ is the infimum at which there are
+valid instances of arbitrarily large order. At that coefficient the decision problem
+reduces to checking validity.
+
+\subsection{Extensions}
+The minimum target depends on parity. The amount of space above it determines which
+guarantees we can give about the solution count.
+\subsubsection*{Which targets occur?}
+For even $m$ one can have a solution at $18m-1$ although no valid list exists at $18m$.
+
+\begin{extension}[Attainable targets]\label{ext:attain}
+For $m>0$ and an integer $T$, there exists a valid list if and only if
+\[
+                   T+3(T\bmod 4)\ge18m+6.
+\]
+Whenever this holds there exists a valid list with a partition. The minimum target is
+$18m-3$ for odd $m$ and $18m-1$ for even $m$.
+\end{extension}
+
+The construction proving existence also supplies the extra entries we need to reach a
+prescribed order in the hardness reduction.
+
+\subsubsection*{Counting close to the packing limit}
+Write $\#\tp$ for the number of partitions of indices. A target function below is
+positive, integer-valued, polynomially bounded and computable in polynomial time given
+$m$ in unary. We give invalid inputs count zero.
+
+\begin{extension}[Prescribed targets]\label{ext:sharp}
+Let $T=T(m)\ge18m+m^\delta$ for some fixed $\delta>0$ and all sufficiently large $m$.
+On valid lists with this target, decision is strongly NP-complete and counting is
+$\#\mathrm P$-complete under deterministic polynomial-time nonadaptive Turing
+reductions. The same conclusions hold at $T=cm$ for every fixed rational $c>18$.
+\end{extension}
+
+In particular we may take $T=18m+\lceil m^{1/h}\rceil$ for any fixed positive integer
+$h$. The counting reduction divides the answer for the constructed list by the answer
+for a second list at the same order and target. Both lists are specified before either
+answer is known.
+
+\subsubsection*{Preserving each solution}
+The factor we divide out counts partitions of the extra entries. A larger target lets
+us force their partition. ASP-completeness means completeness for NP search problems
+under reductions that give polynomial-time bijections of solution sets with
+polynomial-time inverses~\cite{DHL}.
+
+\begin{extension}[Bijections]\label{ext:direct}
+Under the hypotheses of Theorem~\ref{ext:sharp} with $24$ in place of $18$, counting is
+$\#\mathrm P$-complete under parsimonious reductions and search is ASP-complete.
+\end{extension}
+
+\subsubsection*{Repeated entries}
+Dropping distinctness removes the packing constraint. When values coincide their
+indices still distinguish them.
+
+\begin{extension}[Repetitions]\label{ext:rep}
+For every fixed integer $h\ge1$, with repetitions allowed, $T/4<a_i<T/2$ and $m=T^h$,
+decision is strongly NP-complete and counting is $\#\mathrm P$-complete under a
+polynomial-time reduction using one oracle call and exact division.
+\end{extension}
+
+\subsection{Prior work}
+For repeated entries, a linear decision bound follows from Yu~\cite[Chapter~3,
+Corollary~3]{Yu}. In the restricted numerical matching problem, pairs drawn from two
+copies of $1,\ldots,m$ must realize given sums $d_j$ of total $m(m+1)$. We may take
+$2\le d_j\le 2m$. A violation makes the input infeasible, so replace it by $(2,2,8,8)$
+at $m=4$, which would require both pairs summing to two to use the same entries. Center
+the output at $28m$ and use the deviations
+\[
+ 7\left(i-\left\lfloor\frac{m+1}2\right\rfloor\right)+1,\qquad
+ 7\left(i-\left\lceil\frac{m+1}2\right\rceil\right)+2,\qquad
+ -7(d_j-m-1)-3 .
+\]
+They sum to zero, each has absolute value less than $7m$, and the residues force one of
+each kind in every triple of sum $84m$. The equation left over is the prescribed pair
+sum. This gives the linear bound with the strict interval. For $m\ge84$ this target is
+at most $m^2$.
+
+For distinct entries, Hulett, Will and Woeginger~\cite[Corollary~7]{HWW} prove strong
+NP-hardness with target $19q^6$ in their notation. MIT Hardness Group, Demaine, Hall
+and Li~\cite[Problem~2 and Theorem~3]{DHL} give a parsimonious reduction to numerical
+matching with all entries distinct. Their conversion from matching uses residues modulo
+eight. Liu and Meng~\cite[Lemma~4.1]{LM} enforce the strict interval by translation.
+Polynomial bounds on the integers in these reductions do not by themselves give a
+prescribed linear target.
+
+\subsection{Proof strategy}
+Take a matching instance with required sum $t$. Place its entries near the ends of the
+allowed interval. An entry just below $T/2$ needs two partners very close to $T/4$.
+Their residues distinguish the two matching classes. These forced choices exhaust all
+entries near the ends, leaving the middle free for a separate partition.
+
+To make $T/m$ small, we need to put many distinct entries in that middle. A
+construction using consecutive low entries and carefully paired complements works down
+to the packing limit for the middle itself. It may admit several partitions. We can
+measure the resulting factor by changing just the ends of the list, where we substitute
+a matching instance with a unique solution.
+
+For the bijection we put the low entries of the middle in adjacent pairs, and choose
+the high entries so that these pairs are forced in order. With repetitions, the extra
+blocks can instead have identical values throughout each class. This keeps the target
+fixed while we increase the number of indices.
+
+\section{Proof of the main theorem}
+
+\subsection{Packing and the equality case}
+Put $L=\lfloor T/4\rfloor$, $R=T-4L$ and
+\[
+                        P=T+3R=4(T-3L).
+\]
+Subtracting $L$ from every entry leaves positive integers with target $P/4$. The
+rounding in $P$ matters near the least possible target.
+
+\begin{lemma}\label{lem:mean}
+Every valid list satisfies $6(L+1)+9m-3\le 2T$, or equivalently $P\ge18m+6$.
+\end{lemma}
+\begin{proof}
+The entry of rank $i$ in increasing order is at least $L+i$. Thus
+\[
+                  mT\ge 3mL+\frac{3m(3m+1)}2 .
+\]
+Divide by $m$ and rearrange.
+\end{proof}
+
+\begin{lemma}\label{lem:filler}
+For odd $p>0$ the $3p$ consecutive integers centered at any integer $w$ are distinct,
+sum to $3pw$ and have a partition of target $3w$.
+\end{lemma}
+\begin{proof}
+The sum follows by reflection about $w$. Use the construction of Millikan~\cite{Mil}
+translated to this interval. Write $p=2k+1$ and let $u=w-(3p-1)/2$ be the first entry.
+In three successive runs of $p$ entries use the triples
+\[
+          u+i,\qquad u+p+j,\qquad u+2p+\ell,
+ \qquad j=(i+k)\bmod p,\quad \ell=3k-i-j.
+\]
+As $i$ ranges from zero to $p-1$, the index $j$ permutes the same range. For $i\le k$,
+the sums $i+j$ run from $k$ to $3k$ by twos. For $i>k$, they run from $k+1$ to $3k-1$
+by twos. Thus $\ell$ permutes the range as well. The row sum is $3u+3p+3k=3w$.
+\end{proof}
+
+\begin{proposition}\label{thm:endpoint}
+At $T=18m$ a valid list exists exactly for odd $m$. Every such list has a partition.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:mean}, $3R\ge6$, which rules out even $m$. For odd $m$ we have $R=2$
+and equality in the packing estimate. All entries must take their least possible values
+by rank. This gives the interval centered at $6m$, whose endpoints satisfy the strict
+bounds. Apply Lemma~\ref{lem:filler}.
+\end{proof}
+
+For fixed $c<18$ and $T=cm$ the condition $P\ge18m+6$ fails eventually since $P\le T+9$.
+
+\subsection{A solvable middle list}
+We want to reserve the low and high ends of the interval for a matching problem. For an
+integer margin $D\ge0$ a middle entry must satisfy
+\begin{equation}\label{eq:middle}
+                   L+D<f<T-2L-D.
+\end{equation}
+The upper limit comes from subtracting two low entries from $T$. In addition we require $T/4<f<T/2$.
+
+\begin{lemma}\label{lem:middle}
+Let $p\ge0$ be an integer. If $P\ge18p+6+12D$, there is a list of $3p$ distinct middle
+entries of sum $pT$ with a specified partition of target $T$.
+\end{lemma}
+\begin{proof}
+For $1\le i\le p$ set
+\[
+ j_i=
+ \begin{cases}
+ p+1-2i,&2i\le p,\\
+ 2p+2-(p\bmod 2)-2i,&2i>p .
+ \end{cases}
+\]
+The two runs lie in $1,\ldots,p$ and have opposite parities, so $j$ is a permutation.
+Within each run the sums $i+j_i$ strictly decrease. In the first run they are at most
+$p$, and in the second at least $p+1$. In both, $2(i+j_i)\le3p+2$.
+
+Use the rows
+\[
+             x_i=L+D+i,\qquad y_i=L+D+p+j_i,\qquad
+             z_i=T-x_i-y_i .
+\]
+Since $2(T-3L-3D)\ge9p+3$, we have
+\[
+                2(z_i-L-D-2p)
+           =2(T-3L-3D)-6p-2(i+j_i)\ge1 .
+\]
+Thus every $z_i$ exceeds every $y_i$, and distinct pair sums make the $z_i$ distinct.
+All entries exceed $L+D$. Subtracting the companions of each entry from $T$ gives both
+upper bounds, since each companion exceeds $T/4$ and $L+D$. For $p=0$ the empty
+partition suffices.
+\end{proof}
+
+\subsection{Keeping the matching separate}
+For a list $f$ write $\Part_T(f)$ for its partitions with target $T$. Given integer
+arrays $x,y,z$ indexed by $0,\ldots,r-1$, let $\Match(x,y,z)$ consist of the pairs of
+permutations $(\pi,\sigma)$ with
+\[
+                       x_{\pi(i)}+y_{\sigma(i)}=z_i
+                       \quad (0\le i<r).
+\]
+The third class indexes the blocks. Permuting the blocks is not an additional choice.
+
+Let $t$ be a positive integer and put $D=8t$. Suppose $T-3L\ge3D$, the coordinates of
+$x,y,z$ lie in $[0,t)$ and $f$ satisfies~\eqref{eq:middle}. Adjoin to $f$ the entries
+\begin{equation}\label{eq:shell}
+       A_i=L+8x_i+1,\qquad B_i=L+8y_i+2,\qquad
+       C_i=T-2L-(8z_i+3).
+\end{equation}
+Write $Q(f;x,y,z)$ for this list. The offsets of $A_i,B_i$ above $L$ and the deficits
+of $C_i$ below $T-2L$ are strictly between zero and $D$. Every $C_i$ exceeds $L+D$. It
+is below $T/2$ since $R\le3$ and its deficit is at least three. The low entries are
+below $T/2$ as well, since $L+R=T-3L\ge3D$ and $D\ge8$.
+
+\begin{lemma}\label{lem:separation}
+A triple containing $C_i$ has sum $T$ exactly when its other entries are $A_j,B_k$ in
+either order with $x_j+y_k=z_i$.
+\end{lemma}
+\begin{proof}
+The offsets above $L$ of the other entries must sum to $8z_i+3<D$. Both are positive,
+so only the low entries qualify. Their residues modulo eight after subtracting $L$ must
+sum to three, forcing one of each kind. Substitution gives the equation in both
+directions.
+\end{proof}
+
+\begin{proposition}\label{thm:factor}
+The partition set of $Q(f;x,y,z)$ is in bijection with
+\[
+                       \Match(x,y,z)\times\Part_T(f).
+\]
+In particular the counts multiply.
+\end{proposition}
+\begin{proof}
+Apply Lemma~\ref{lem:separation} at every $C_i$. These blocks use all the low entries,
+so the partner indices give permutations and the remaining blocks partition $f$.
+Conversely the permutations specify the blocks containing the $C_i$, and any partition
+of $f$ completes them. The constructions are inverse.
+\end{proof}
+
+\begin{lemma}\label{lem:normal}
+For $x_i=y_i=i$ and $z_i=2i$ there is exactly one pairing.
+\end{lemma}
+\begin{proof}
+Both permutations must fix zero. If both have fixed the indices below $i$, the partners
+of $i$ are at least $i$ and sum to $2i$. This forces both to equal $i$.
+\end{proof}
+
+\subsection{The input problem}
+Use Numerical 3-Dimensional Matching with Distinct Integers~\cite[Problem~2 and
+Theorem~3]{DHL}. The source has positive integer classes $a,b,c$ of size $r>0$, all
+entries distinct and of total $rt$. Its solutions are $\Match(a,b,d)$ with $d_i=t-c_i$.
+We use the strong ASP-completeness assertion for this matching problem. The reductions
+in~\cite[proof of Theorem~3, steps 1 to 3]{DHL} give polynomial-time solution
+bijections starting from \textsc{3-Sat}, with polynomially bounded numbers. The
+triangle partition encodes the assignment by the orientation chosen in each variable
+gadget. From the numerical matching one recovers the triangles by inverting the
+injective edge labels, then reads these orientations. In the other direction the
+assignment fixes the gadget choices and hence the matching. Thus one can use unary
+numbers with the solution convention above.
+
+We may assume $t$ is an integer and every entry is below $t$. If either fails the
+instance is impossible, and we can substitute the classes $(1,2),(3,4),(5,9)$ at
+$t=12$. The entry $9$ has no partners. If an empty source is allowed, the singleton
+classes $(1),(2),(3)$ have exactly one solution. We will use
+\begin{equation}\label{eq:source}
+         rt\ge\frac{3r(3r+1)}2,\qquad 2t\ge9r+3
+\end{equation}
+from the distinct positive entries.
+
+\begin{theorem}[Reduction at an integral target]\label{thm:sharp}
+Take a source as above. Put $D=8t$, choose $m>r$ and set $p=m-r$. Suppose
+$P\ge18p+6+12D$. For the middle list $f$ of Lemma~\ref{lem:middle} write
+\[
+       U=Q(f;a,b,d),\qquad V=Q(f;\iota,\iota,2\iota),
+                 \qquad \iota_i=i .
+\]
+Both lists are valid at order $m$ and target $T$. There is a bijection
+\[
+               \Part_T(U)\ \simeq\ \Match(a,b,d)\times\Part_T(V)
+\]
+and $|\Part_T(V)|>0$. Thus $U$ is solvable exactly when the source is, and the source
+count is $|\Part_T(U)|/|\Part_T(V)|$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:middle} provides a partition of $f$. The margin hypothesis gives
+$T-3L\ge3D$. Each of the arrays $a,b,d$ is injective with entries in $[0,t)$, as are
+the corresponding arrays for $V$ since $2(r-1)<t$ by~\eqref{eq:source}. The low classes
+are separated by residues and the middle separates them from the highs. The totals of
+the low offsets and high deficits agree in each list, since $\sum_i(a_i+b_i)=\sum_i
+d_i$ and $i+i=2i$. Thus the entries outside the middle sum to $rT$ in each case. This
+proves validity. Apply Proposition~\ref{thm:factor} to each list and
+Lemma~\ref{lem:normal} to $V$.
+\end{proof}
+
+\subsection{An exact linear target}
+For $c=u/v>18$ with positive integers $u,v$, choose $m=12vD$ and $T=12uD$. Then $m>r$
+and $T-18m=12(u-18v)D\ge12D$. Hence $P\ge18(m-r)+6+12D$. By Theorem~\ref{thm:sharp} the
+first list alone gives the decision reduction. Its length and its entries are
+polynomial in the unary source size. Membership in NP follows by listing and checking
+the blocks. This proves the main theorem.
+
+\section{Proof of Theorem~\ref{ext:attain}. Which targets occur?}
+
+\begin{proposition}\label{thm:attainable}
+Fix an index set of size $3m$ with $m>0$. The following conditions are equivalent.
+\begin{enumerate}
+\item a valid list of target $T$ exists on that set,
+\item a valid list of target $T$ with a partition exists there,
+\item $P\ge18m+6$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lem:mean} gives necessity. Conversely use Lemma~\ref{lem:middle} with $D=0$
+and $p=m$, assigning the entries to the given indices in any order.
+\end{proof}
+
+\begin{corollary}\label{thm:minimumTarget}
+The least possible target, attained by a solvable list, is $18m-3$ for odd $m$ and
+$18m-1$ for even $m$.
+\end{corollary}
+\begin{proof}
+Since $R\le3$, Proposition~\ref{thm:attainable} gives $T\ge18m-3$. For odd $m$ this
+lower bound has residue three and works. For even $m$ the values $18m-3,18m-2,18m-1$
+have residues one, two and three respectively. Only the last meets the criterion.
+\end{proof}
+
+Existence at a given order and target leaves room for different answers on individual
+lists. At $m=2,T=100$, the entries $26,27,28,38,40,41$ are valid. Any triple with at
+most one entry above $30$ has sum at most $96$, and any triple containing at least two
+entries above $30$ has sum at least $104$. At the same parameters, $(26,30,44)$ and
+$(27,31,42)$ give a solvable list.
+
+\section{Proof of Theorem~\ref{ext:sharp}. Counting at a prescribed target}
+
+The reduction in Theorem~\ref{thm:sharp} needs $m>r$ with $P\ge18(m-r)+6+12D$. For a
+fixed rational slope we used $m=12vD$. For a target function start at $m=r+1$ and
+double $m$ until
+\[
+                         T(m)-18m\ge12D.
+\]
+This suffices since $r\ge1$. Eventually $T(m)-18m\ge m^\delta$, so the first successful
+order is bounded by a polynomial in the unary input size. Computing the target at each
+trial and writing either output list in unary take polynomial time.
+
+For decision, ask whether $U$ has a partition. For counting, query $U,V$ and divide.
+Both answers have at most $1+\log_2((3m)!)$ bits since permutations of the indices
+suffice to describe all partitions. The division is therefore polynomial-time. Sorting
+each block and ordering blocks by least index gives a unique certificate verifiable in
+polynomial time. This proves membership in $\#\mathrm P$. The source reduction from
+\textsc{3-Sat} supplies hardness.
+
+\section{Proof of Theorem~\ref{ext:direct}. Forcing the extra blocks}
+
+\subsection{Adjacent pairs}
+The partition of the middle in Lemma~\ref{lem:middle} need not be unique. Uniqueness is
+easier if we can prescribe the pairs used by the largest entries.
+
+\begin{lemma}\label{lem:forced}
+For integers $p,D\ge0$ and $P\ge24p+12D$, define
+\[
+ x_i=L+D+2i+1,\qquad y_i=x_i+1,\qquad z_i=T-x_i-y_i
+ \qquad(0\le i<p).
+\]
+These rows give $3p$ distinct middle entries with a unique partition of target $T$.
+\end{lemma}
+\begin{proof}
+Take $p>0$, since the empty list has one partition. The smallest $z_i$ exceeds the largest $y_i$ by
+\[
+                   T-3L-3D-6p+1\ge1 .
+\]
+Thus all entries are distinct and exceed $L+D$. Each is below $T/2$ and $T-2L-D$ by
+subtracting the other members of its row.
+
+Consider the block containing $z_i$, in order of increasing $i$. Once the earlier rows
+have been forced, $x_i$ and $x_i+1$ are the smallest unused entries. The partners of
+$z_i$ must sum to $2x_i+1$, so both are forced. Induction prescribes all blocks.
+\end{proof}
+
+\begin{theorem}\label{thm:direct}
+For the matching source, take $m>r$, $p=m-r$, $D=8t$ and $P\ge24p+12D$. With the middle
+list of Lemma~\ref{lem:forced}, $Q(f;a,b,d)$ is valid and its partitions are in
+bijection with the source pairings.
+\end{theorem}
+\begin{proof}
+We have $T-3L\ge3D$. The boundary entries have the prescribed separation and total $rT$
+since the offsets and deficits balance. Lemma~\ref{lem:forced} gives the strict bounds,
+distinctness and unique partition in the middle. Proposition~\ref{thm:factor} therefore
+gives the bijection.
+\end{proof}
+
+For $T=(u/v)m$ with $u>24v$ take $m=12vD$ as before. For a target function double $m$
+until $T(m)-24m\ge12D$. Restriction reads off the permutations from the blocks
+containing the high boundary entries. The inverse writes those blocks and inserts the
+forced rows. Both operations take polynomial time. Composition with the parsimonious
+reductions in~\cite{DHL} gives the hardness assertions of Theorem~\ref{ext:direct}. The
+canonical certificates used for Theorem~\ref{ext:sharp} give membership.
+
+\subsection{Padding an arbitrary partition instance}
+There is another way to preserve every solution when the input itself is a list for
+\tp. The same construction will let us vary the number of triples at a fixed target
+when repetitions are permitted.
+
+Let $a_x$ for $x\in I$ be the input values with target $B$, let $J$ index the auxiliary
+blocks and choose integers $z_i$ for $i\in J$. For an integer scale $W$ the output has
+target $3W$. Retain the original indices and adjoin $A_i,C_i,E_i$ for $i\in J$. The
+table gives the value $v$ and an integer charge $f$.
 \[
 \begin{array}{c|rc}
  \text{index}&v& f\\ \hline
- x   & T+7(3a_x-B) & 0\\
- A_i & T+7z_i+1    & z_i^2\\
- C_i & T+7z_i+2    & z_i^2\\
- E_i & T-14z_i-3   & -2z_i^2
+ x   & W+7(3a_x-B) & 0\\
+ A_i & W+7z_i+1    & z_i^2\\
+ C_i & W+7z_i+2    & z_i^2\\
+ E_i & W-14z_i-3   & -2z_i^2
 \end{array}
 \]
 A solution can be specified by the relation $R$ of belonging to
@@ -73,15 +519,16 @@ containing $u$, and $w\in R(u)$ implies $R(w)=R(u)$. These
 requirements imply that intersecting rows are identical.
 
 \begin{lemma}\label{lem:zero}
-Suppose a charge on the indices sums to zero and is nonnegative in
-total on each target triple. In any solution each row has charge zero.
+Suppose a charge on the indices sums to zero. For all $i,j,k$, including repeated
+indices, assume $v_i+v_j+v_k=b$ implies $f_i+f_j+f_k\ge0$. In any solution with target
+$b$ each row has charge zero.
 \end{lemma}
 \begin{proof}
 Summing the charges of the rows counts each index exactly three times.
 The resulting sum is zero and each term is nonnegative.
 \end{proof}
 
-The residues of $v-T$ come from $\tagset$. The only multisets of
+The residues of $v-W$ come from $\tagset$. The only multisets of
 three of these residues summing to zero modulo $7$ are
 $\{0,0,0\}$ and $\{1,2,-3\}$. Indeed, with no negative term the
 sum is between zero and six. One negative term requires the other
@@ -89,8 +536,7 @@ two to sum to three, while two or three negative terms give no
 multiple of seven.
 
 \begin{lemma}\label{lem:charge}
-Every triple of output indices of value sum $3T$ has nonnegative
-total charge.
+Any three output indices of value sum $3W$, even with repetitions, have nonnegative total charge.
 \end{lemma}
 \begin{proof}
 An original triple has zero charge. In the other case write
@@ -102,7 +548,7 @@ the triple as $A_i,C_j,E_k$. Then $z_i+z_j=2z_k$, whence
 
 \begin{lemma}\label{lem:aligned}
 Suppose $i\mapsto z_i$ is injective. A triple containing $A_i$,
-with value sum $3T$ and zero charge, contains $C_i$ and $E_i$.
+with value sum $3W$ and zero charge, contains $C_i$ and $E_i$.
 \end{lemma}
 \begin{proof}
 The other indices are $C_j,E_k$ in some order.
@@ -116,7 +562,7 @@ index shares a block with a padding index.
 \end{lemma}
 \begin{proof}
 By the residue calculation any triple meeting $I$ lies in $I$.
-Its sum is $3T+21(a_x+a_y+a_w-B)$, which equals $3T$ exactly
+Its sum is $3W+21(a_x+a_y+a_w-B)$, which equals $3W$ exactly
 when $a_x+a_y+a_w=B$.
 \end{proof}
 
@@ -125,8 +571,8 @@ Adjoining the blocks $\{A_i,C_i,E_i\}$ to an input solution
 gives an output solution.
 \end{lemma}
 \begin{proof}
-Each input block has output sum $3T$ by substitution. Each
-adjoined block has sum $3T$ since both its coordinates and its
+Each input block has output sum $3W$ by substitution. Each
+adjoined block has sum $3W$ since both its coordinates and its
 residue shifts cancel with their indicated coefficients. These
 blocks partition the added indices.
 \end{proof}
@@ -146,22 +592,20 @@ $A_i$. This accounts for all padding indices, so restriction
 followed by extension recovers the output solution.
 \end{proof}
 
-\section{Choice of parameters}
-
 \begin{lemma}\label{lem:total}
-If $|I|=3r$, $\sum_{x\in I}a_x=rB$ and $|D|=p$, there are
-$3(r+p)$ output indices with value sum $(r+p)3T$.
+If $|I|=3r$, $\sum_{x\in I}a_x=rB$ and $|J|=p$, there are
+$3(r+p)$ output indices with value sum $(r+p)3W$.
 \end{lemma}
 \begin{proof}
-The summands $7(3a_x-B)$ sum to zero. Each $i\in D$ adds
-three indices of total value $3T$.
+The summands $7(3a_x-B)$ sum to zero. Each $i\in J$ adds
+three indices of total value $3W$.
 \end{proof}
 
 \begin{lemma}\label{lem:linear}
 Let $r\ge1$, $p\ge2B$ and let the $a_x$ be distinct in $[0,B]$.
 Set $m=r+p$ and take
 \[
-  T=28m,\qquad D=\{0,\ldots,p-1\},\qquad
+  W=28m,\qquad J=\{0,\ldots,p-1\},\qquad
   z_i=i-\lfloor p/2\rfloor.
 \]
 The coordinates are injective. All output values are distinct
@@ -171,14 +615,46 @@ and belong to $(21m,42m)$.
 The coordinates are distinct with $|z_i|\le p/2$.
 Distinct residues separate the rows of the table, and the value
 map within each row is injective. The original deviations from
-$T$ are between $-7B$ and $14B$. All deviations have absolute
+$W$ are between $-7B$ and $14B$. All deviations have absolute
 value at most $7p+3<7m$.
 \end{proof}
 
+Thus an arbitrary distinct input in $[0,B]$ of length $3r$ and total $rB$ embeds with
+its solution set unchanged at target $84m$ for every $m\ge r+2B$. Writing this list
+takes time polynomial in $m$ and the input length. We use the following tags in both
+the distinct and repeated cases.
+
+\begin{lemma}\label{lem:tags}
+For the matching source replace $a_i,b_i,c_i$ by $8a_i+1,8b_i+2,8c_i-3$, respectively,
+and put $B=8t$. The resulting $3r$ distinct entries lie in $[0,B]$ with total $rB$, and
+their partitions of target $B$ are in bijection with the matchings.
+\end{lemma}
+\begin{proof}
+The tags of~\cite[proof of Theorem~3]{DHL} separate the classes modulo eight and sum to
+zero. The only multiset of three tags with sum zero modulo eight is $\{1,2,-3\}$. Hence
+each block has one of each class and the residual equation is the matching equation.
+The bounds follow from $1\le a_i,b_i,c_i<t$.
+\end{proof}
+
+\begin{corollary}\label{thm:parsimonious}
+With $p=16t+84$ and $m=r+p$ the tagged construction gives a valid list at $84m\le m^2$
+in bijection with the matching solutions.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:tags} gives $B=8t$, so $p\ge2B$ and $m\ge84$. Lemmas~\ref{lem:total}
+and~\ref{lem:linear} give validity. Theorem~\ref{thm:bijection} preserves all the
+partitions.
+\end{proof}
+
+\section{Proof of Theorem~\ref{ext:rep}. Repeated values}
+
+Put all padding coordinates equal to zero. Each auxiliary class then has a common
+value. The interval bounds then hold for arbitrary padding size.
+
 \begin{theorem}\label{thm:repetition}
 Let $r\ge1$, $B\ge0$ and $0\le 2a_x\le B$.
-For $T=28(r+B)$ and all $z_i=0$, the output values lie in
-$(21(r+B),42(r+B))$ for every choice of $D$. The output has a
+For $W=28(r+B)$ and all $z_i=0$, the output values lie in
+$(21(r+B),42(r+B))$ for every choice of $J$. The output has a
 solution of target $84(r+B)$ if and only if the input has a
 solution of target $B$.
 \end{theorem}
@@ -188,91 +664,137 @@ deviation has absolute value at most three. The equivalence follows
 from Lemmas~\ref{lem:restriction} and~\ref{lem:extension}.
 \end{proof}
 
-\section{Complexity consequences}
+\begin{proposition}\label{thm:multiplicity}
+For any integer input, any scale and $|J|=p$ with all coordinates zero, the output
+solution set is in bijection with the product of the input solution set and a pair of
+permutations of $J$. Its size is $(p!)^2$ times the input count.
+\end{proposition}
+\begin{proof}
+The residue calculation gives only original blocks and blocks with one entry of each
+auxiliary type. In the latter every choice of indices has the required sum. Matching
+the indices of types $C,E$ independently to those of type $A$ specifies all such
+blocks, and reading the partners recovers both permutations.
+\end{proof}
 
-\noindent\textit{Source problem.}
-Use Numerical 3-Dimensional Matching with Distinct Integers,
-strongly ASP-complete by \cite[Problem~2 and Theorem~3]{DHL}.
-The theorem gives a chain of parsimonious reductions from
-\textsc{3-Sat}. Write $t$ for the required sum and $r\ge1$ for
-the common size of the three classes. All numbers are positive
-and have total $rt$. We may assume that $t$ is integral and
-every number is less than $t$. Failing either check gives an
-instance with no solution, for which one may use the fixed source
-list $26,27,28,38,40,41$ with $B=100$ and $r=2$ below. Indeed,
-a triple with at most one entry above $30$ sums to at most $96$,
-and one with at least two sums to at least $104$.
+\begin{theorem}\label{thm:repeatedSource}
+Take the matching source and an integer $h\ge1$. Set
+\[
+                    T=84(r+32t),\qquad p=T^h-r .
+\]
+There is a list of length $3T^h$ with total $T^{h+1}$ in the strict interval at target
+$T$. It is solvable exactly when the source is, and its count is $(p!)^2$ times the
+source count.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:tags} and translate the entries by $B=8t$. This preserves solutions
+at the translated target $4B=32t$, and every value is at most half that target. Apply
+Theorem~\ref{thm:repetition} at input target $4B$ with $|J|=p$. Lemma~\ref{lem:total}
+gives length and total. Proposition~\ref{thm:multiplicity} gives the count.
+\end{proof}
 
-For a valid instance use the tags of \cite[proof of Theorem~3]{DHL}.
-Replace an entry $a$ by $8a+1$, $8a+2$ or $8a-3$ according
-to its class, and set $B=8t$. These distinct values lie in
-$[0,B]$ and have total $rB$. The only permitted tag sum modulo
-eight is attained by one of each class. Thus restriction to
-triples of sum $B$ retains precisely the numerical matchings.
-This step requires no interval restriction beyond $[0,B]$.
+The output has polynomial unary size for fixed $h$. For counting, divide by the known
+integer $(p!)^2$ of polynomial bit length. Sorting the blocks by their indices still
+gives canonical certificates when values repeat. This proves Theorem~\ref{ext:rep}.
 
-\medskip
-\noindent\textit{Distinct values.}
-Take $p=2B+84$ and use Lemma~\ref{lem:linear}.
-By Lemma~\ref{lem:total} the output target is $B'=84m$
-with $m=r+p$. In particular $B'\le m^2$.
-Theorem~\ref{thm:bijection} gives maps in both directions by
-inserting and deleting prescribed blocks. They run in polynomial
-time, since the source uses unary integers. The output has
-$O(r+B)$ entries, each of magnitude $O(r+B)$.
+\section{Discussion}
 
-For membership in the corresponding classes, sort each block of
-indices and order the blocks by their least elements. Every solution
-has one such description and can be verified in polynomial time.
-The decision, counting and ASP conclusions follow by composition
-with the source reductions.
+\subsection{Mathematical implications and limitations}
+The least possible target need not be followed by another feasible target. Once the
+target exceeds $18m$ by a positive power of $m$, the worst-case complexity is stable
+even if the exact target is prescribed at each order. The Dyer and Frieze model
+concerns typical instances. The reductions select lists with a particular distribution
+of entries at both ends of the allowed interval, so they give no lower bound on typical
+running time.
 
-\newpage
-\noindent\textit{Repetitions.}
-Starting with the same list in $[0,B]$, translate every value by
-$B$ and put $\widehat B=4B$. Each translated value is at most
-$\widehat B/2$, and this translation preserves solutions.
-Put $B'=84(r+\widehat B)$ and $p=(B')^d-r$.
-Use Theorem~\ref{thm:repetition} with $\widehat B$ in place of
-$B$ and $|D|=p$. Lemma~\ref{lem:total} gives $m=(B')^d$.
-The size remains polynomial for fixed $d$. Here each original
-solution has $(p!)^2$ extensions, since the indices of types
-$C$ and $E$ can be matched independently to those of type $A$.
-This proves the decision assertion.
+At $m=3$ and $T=54$, each row below partitions the unique valid interval.
+\[
+ \begin{array}{lll}
+ (14,18,22)& (15,19,20)& (16,17,21)\\
+ (14,19,21)& (15,17,22)& (16,18,20).
+ \end{array}
+\]
+The normalization query removes the entire multiplicity of the middle at once. In the
+forced construction the low pair sums are four units apart, so their complements occupy
+a longer interval.
 
-\medskip
-\noindent\textit{Local choices.}
-For instance, at coordinates $-1,0,1$ the item $E$ at zero
-can join the $A$ at $-1$ and the $C$ at $1$. This valid
-triple has charge two and cannot occur in a partition.
-For injective coordinates there is a second way to see the
-obstruction. The item $E_k$ of least remaining coordinate must
-use both other types at that same coordinate, since the average
-of their coordinates is the minimum. Delete the resulting block
-and repeat. This argument explains why the reduction can leave
-many locally admissible triples while preserving the number of
-solutions.
+\subsection{Open questions and promising directions}
+What is the complexity at $T=18m+O(1)$? If the sorted entries are $L+i+e_i$ then $0\le
+e_1\le\cdots\le e_{3m}$ and
+\[
+                   \sum_i e_i=\frac m4(P-18m-6).
+\]
+With bounded excess, these nonnegative displacements have bounded average. In
+particular $e_{3m-k}$ is at most their sum divided by $k+1$ for $0\le k<3m$. A
+reduction would have to encode the instance under this constraint. Conversely an
+algorithm could try to exploit the long consecutive runs forced by the bound.
 
-\medskip
-\noindent\textit{Formal scope.}
-The Lean development proves the numbered statements, using
-integer-valued inputs and relations for partitions. The source
-hardness theorem, the encoding and running-time arguments, and
-the complexity classifications are outside the formalization.
+Can a parsimonious reduction work at every rational slope above $18$? Pairing the
+smallest unused values forces the complementary entries to be spread out. A different
+way of forcing a partition would have to fit a denser set into the middle, or couple
+the middle choices to the matching. Even at $T=18m$ the decision argument does not
+evaluate the number of partitions of the odd interval.
+
+\subsection{AI usage}
+AI systems searched the literature, developed the reductions and proofs, wrote the
+manuscript and Lean code, and performed independent mathematical reviews and finite
+checks. No human verification or understanding of the proofs is claimed.
+
+\subsection{Lean formalization}
+The Lean~4 development~\cite{lean} represents a partition by its same-block relation.
+Two indices in the same block have identical rows. Each row gives the index itself and
+distinct partners whose entries sum with its own to the target. This representation
+retains labels at repeated values without ordering the blocks.
+
+The proofs cover the packing estimate, the attainable targets, the endpoint and the
+finite constructions for arbitrary integral targets under their displayed inequalities.
+The factorization gives equivalences of solution sets, including the positive
+normalization count and its exact quotient. The forced construction gives a bijection.
+The tagged construction includes the exact factorial multiplier for repeated entries.
+
+The source hardness theorem, preprocessing of infeasible or empty sources, choice of
+the order as a function of the input, running times and complexity conclusions are
+manuscript arguments. A finite test program enumerates partitions independently by
+taking the block of the least unused index.
 
 \begin{thebibliography}{99}
-\raggedright
 \bibitem{DF}
-M.~E. Dyer and A.~M. Frieze,
-\emph{The solution of some random NP-hard problems in polynomial expected time},
-J. Algorithms \textbf{10} (1989), 451--489.
-\href{https://doi.org/10.1016/0196-6774(89)90001-1}{doi:10.1016/0196-6774(89)90001-1}.
+M. E. Dyer and A. M. Frieze.
+The solution of some random NP-hard problems in polynomial expected time.
+\emph{J. Algorithms} \textbf{10} (1989), 451–489.
+\doi{10.1016/0196-6774(89)90001-1}.
+
+\bibitem{HWW}
+H. Hulett, T. G. Will and G. J. Woeginger.
+Multigraph realizations of degree sequences: maximization is easy, minimization is hard.
+\emph{Oper. Res. Lett.} \textbf{36} (2008), 594–596.
+\doi{10.1016/j.orl.2008.05.004}.
+
+\bibitem{LM}
+C. Liu and B. Meng.
+A complexity dichotomy for counting matrices with prescribed margins.
+Preprint (2026). \arx{2612.34544v1}.
+
+\bibitem{Mil}
+R. Millikan.
+\href{https://math.stackexchange.com/a/1675855}{Answer to question 1675400 on equal-sum triples in a consecutive interval}.
+Mathematics Stack Exchange, 28 February 2016.
 
 \bibitem{DHL}
-MIT Hardness Group, E.~D. Demaine, H. Hall, and J. Li,
-\emph{Tetris with few piece types},
-12th International Conference on Fun with Algorithms,
-LIPIcs, Schloss Dagstuhl, 2024, Art.~24, 24:1--24:18.
-\href{https://doi.org/10.4230/LIPIcs.FUN.2024.24}{doi:10.4230/LIPIcs.FUN.2024.24}.
+MIT Hardness Group, E. D. Demaine, H. Hall and J. Li.
+Tetris with few piece types.
+\emph{12th International Conference on Fun with Algorithms},
+LIPIcs \textbf{291} (2024), Art.~24, 1–18.
+\doi{10.4230/LIPIcs.FUN.2024.24}.
+
+\bibitem{Yu}
+W. Yu.
+\emph{The two-machine flow shop problem with delays and the one-machine total tardiness problem}.
+Ph.D. thesis, Eindhoven University of Technology, 1996.
+\doi{10.6100/IR461119}.
+\bibitem{lean}
+T.-A. Vu-Le, \emph{Triples}, Lean~4 formalization of the finite partition constructions
+and count identities (2027).
+\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/4b181db72ba148cc9aab3acd2da45cd484b83c17/answers/packages/dyer1989.3-target/lean}.\par}
+
 \end{thebibliography}
 \end{document}
