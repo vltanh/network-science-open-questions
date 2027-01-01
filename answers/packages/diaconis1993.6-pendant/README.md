@@ -1,8 +1,18 @@
-# Degree dependence in the comparison of discrete exclusion with a single walk
+# A sharp comparison of discrete exclusion with a single walk
 
 [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Pendant/comparator.json) · [Credits](CREDITS.md)
 
-[Diaconis and Saloff-Coste](../../../questions/diaconis1993.6.json) ask whether the exclusion gap is always at least a constant times the single-walk gap divided by the particle count. For their degree-biased rule a clique with one pendant edge violates this at every filling above one particle as the clique grows. The draft gives a positive comparison controlled by the ratio of minimum to average degree.
+[Diaconis and Saloff-Coste](../../../questions/diaconis1993.6.json) asked whether a fixed positive multiple of the walk gap divided by the particle count bounds the discrete exclusion gap below. In their rule each directed edge out of an occupied site has the same proposal probability. Attaching a leaf to a large clique refutes the comparison at every filling above one particle.
+
+Write $R$ for the ratio of $r$ times the exclusion gap to the walk gap. A bound on the ratio of the average to the minimum degree keeps $R$ bounded away from zero. This covers all trees. Among connected simple graphs of order $n$ with minimum degree at least $s$, the least $R$ is asymptotic to
+
+$$
+\frac{rs}{s+(r-1)(n-1)}
+$$
+
+uniformly for $1\le s<n$ and $2\le r<n$. Attach a vertex to $s$ sites of a clique of order $n-1$ for the matching upper bound.
+
+The Lean proofs cover the transition operators, the spectral characterization, the counterexample, the mean-degree comparison and the uniform asymptotic. They include the unit-rate identity for exclusion on weighted graphs.
 
 ## Verification
 
@@ -15,6 +25,6 @@ python3 -B checks/degree.py
 python3 -B checks/replay.py
 ~~~
 
-The checks enumerate connected simple graphs through five vertices and test clique attachments through eight vertices. Integer elimination checks definiteness with one function value pinned. The average-degree test uses an upper bracket on the walk gap and rounds the square roots in the denominator down.
+The [finite tests](checks/degree.py) enumerate connected simple graphs through order five and test clique attachments through order eight. They bracket the gap by fraction-free elimination with one function value pinned and check the degree bounds with directed rounding. They also test the cut with the full degree cost, the boundary averages, the contraction with signed or vanishing coordinates and the star inequality for weighted edges.
 
 For a clean replay, extract [the archive](submission.zip) into an empty directory and run `lake build` there. From here run `python3 -B checks/replay.py /path/to/extracted/project` for the axiom audit and comparison with Lean, Nanoda and verified Con-Ron.

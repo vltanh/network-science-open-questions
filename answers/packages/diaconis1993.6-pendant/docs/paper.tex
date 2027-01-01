@@ -1,67 +1,216 @@
-\documentclass[10pt,reqno]{amsart}
-\usepackage{amssymb}
-\usepackage[unicode,hidelinks]{hyperref}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
 \setlength{\emergencystretch}{1.5em}
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}[lemma]{Theorem}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+
 \newcommand{\En}{\mathcal E}
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\W}{\mathcal W}
-\title[Degree dependence in exclusion]{Degree dependence in the comparison of discrete exclusion with a single walk}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\D}{\mathcal D}
+\newcommand{\cH}{\mathcal H}
+
+\hypersetup{
+  pdftitle={A sharp comparison of discrete exclusion with a single walk},
+  pdfauthor={Formal Network Science},
+  pdfsubject={The spectral comparison conjecture for degree-biased exclusion},
+  pdfkeywords={Exclusion process, spectral gap, discrete time, minimum degree}
+}
+
+\title[Discrete exclusion and a single walk]{A sharp comparison of discrete exclusion with a single walk}
+\author{Formal Network Science}
+\address{Formal Network Science. Correspondence to The-Anh Vu-Le at \url{https://vltanh.me/}}
+\subjclass[2020]{Primary 60K35, 60J10. Secondary 05C50}
+\keywords{Exclusion process, spectral gap, discrete time, minimum degree}
 \date{}
-\subjclass[2020]{Primary 60K35, 60J10, Secondary 05C50}
-\keywords{Exclusion process, comparison of spectral gaps, Poincar\'e inequality}
+
 \begin{document}
+
 \begin{abstract}
-Diaconis and Saloff-Coste conjectured a universal comparison between the spectral gap of degree-biased discrete exclusion and that of a single walk. A clique with a pendant edge violates it simultaneously at every particle count above one. For minimum degree $s$ and mean degree $b$, a comparison factor $s/[b(1+1/\sqrt r)^2]$ works with $r$ particles. Thus bounded mean degree suffices, even with unbounded maximum degree. For growing particle count the best factor at prescribed order $n$ and minimum degree $s$ is asymptotic to $s/(n-1)$ uniformly in $s$.
+Diaconis and Saloff-Coste conjectured that the relaxation time of discrete exclusion
+with $r$ particles is at most a constant times $r$ times the relaxation time of a
+single walk. In their chain a particle is selected with probability proportional to its
+site's degree. A clique with one pendant edge refutes the conjecture simultaneously for
+every particle count above one and below the graph order.
+
+A single walker leaves the pendant vertex immediately. In exclusion, proposals from the
+leaf compete with proposals from every occupied site in the clique. The occupancy
+indicator detects this delay.
+
+We prove a comparison using the mean degree. On connected simple graphs of order $n$
+and minimum degree at least $s$, the smallest ratio of $r$ times the exclusion gap to
+the walk gap is asymptotic to $rs/(s+(r-1)(n-1))$, uniformly for $1\le s<n$ and $2\le
+r<n$.
 \end{abstract}
+
 \maketitle
 
-\section{The comparison problem}
-On a connected simple graph $G$ with $n\ge2$ vertices and degrees $d_i$, let $\gamma$ be the spectral gap of the simple random walk. Write $\gamma_r$ for the gap of the following discrete chain on sets $A$ of $1\le r<n$ vertices. Choose an occupied site with probability proportional to its degree and propose a uniform neighbor. A proposal to an occupied site leaves the set unchanged. The gap is one minus the algebraically second largest eigenvalue.
+\section{Introduction}
 
-For this chain, defined in \cite[(3.2)]{DS}, Diaconis and Saloff-Coste ask in \cite[(6.6), p.~727]{DS} whether
+\subsection{The question}
+Place $r$ particles at distinct vertices of a connected graph. In one step choose a
+directed edge uniformly among those with occupied source. Move the particle if the
+destination is empty. Otherwise leave all particles in place. This rule selects each
+particle with probability proportional to the degree of its site. A single particle
+performs simple random walk.
+
+Does it take at most a constant times $r$ times as long to relax to equilibrium as for
+a single walk? Diaconis and Saloff-Coste~\cite[(3.2), (6.6)]{DS} proposed this
+comparison in 1993. We use their discrete chain and their algebraic ordering of
+eigenvalues. Write $\gamma$ for one minus the second largest eigenvalue of the walk and
+$\gamma_r$ for the corresponding gap on $r$-sets. Their conjecture asks whether
 \[
- R_r(G):=\frac{r\gamma_r}{\gamma}\ge c
+               R_r(G)=\frac{r\gamma_r}{\gamma}\ge c
 \]
-for a universal $c>0$. On regular graphs $R_r=1$ by \cite[(4.1)]{CLR}. On a clique with one pendant edge, $R_r$ tends to zero uniformly over $2\le r<n$. The exceptional vertex rarely changes occupancy once other particles compete for the choice of site.
+with an absolute $c>0$ for every connected graph and $1\le r<n$, where $n$ is the
+number of vertices. We work with finite undirected simple graphs. Failure in this class
+suffices to answer the question.
 
-There is a positive result with a loss governed by the \emph{mean} degree. Put
+\subsection{The answer}
+Attach a leaf to a clique. A walker at the leaf moves at the next step. With another
+particle in the clique, the edge from the leaf must compete with all the edges out of
+that particle's site.
+
+\begin{mainanswer}
+There is no such $c$. For each $c>0$, every sufficiently large clique with one pendant
+edge satisfies $R_r(G)<c$ simultaneously for all $2\le r<n$.
+\end{mainanswer}
+
+Thus the conjecture fails even for a pair of particles and even for a single vacancy.
+In the latter case a move can change the occupancy of the leaf only when the vacancy
+reaches one end of its edge. At $r=1$ the ratio equals one.
+
+\subsection{Extensions}
+Which degree bounds guarantee the comparison? Write $d_i$ for the vertex degrees, and put
 \[
- s=\min_i d_i,\quad b=\frac1n\sum_i d_i,\quad
- u=\left(\frac{s}{n}\sum_i\frac1{d_i}\right)^{1/2},\quad
- d_r=\max_{|A|=r}\frac1r\sum_{i\in A}d_i.
+ s=\min_i d_i,\qquad b=\frac1n\sum_i d_i,\qquad
+ u^2=\frac{s}{n}\sum_i\frac1{d_i},\qquad
+ d_r^*=\max_{|A|=r}\frac1r\sum_{i\in A}d_i,
 \]
-We prove
-\begin{equation}\label{eq:main}
- R_r(G)\ \ge\
- \max\left\{\frac{s}{d_r},\ \frac{s}{b(1+u/\sqrt r)^2}\right\}.
-\end{equation}
-Since $u\le1$, a bound on $b/s$ suffices for uniform comparison. The dependence on $s/b$ has sharp leading constant as $r$ grows. We give the counterexamples first and then derive the mean-degree estimate.
+with $u\ge0$. The bound in terms of $d_r^*$ is immediate from the unit-rate gap
+identity. The mean degree can be much smaller.
 
-\section{Mass and energy}
-For positive masses $w$ write
+\begin{extension}[Mean degree]\label{ext:mean}
+For every $1\le r<n$,
+\[
+ R_r(G)\ge \max\left\{\frac{s}{d_r^*},
+               \frac{s}{b(1+u/\sqrt r)^2}\right\}.
+\]
+\end{extension}
+
+Since $u\le1$, bounded $b/s$ suffices, even if the largest degree is unbounded. This
+covers all trees. On a regular graph the ratio is exactly one.
+
+What loss is unavoidable knowing only the order, the minimum degree and the particle
+count? For $1\le s<n$ and $2\le r<n$ let $L(n,s,r)$ be the infimum of $R_r(G)$ over
+connected simple graphs on $n$ vertices with minimum degree at least $s$.
+
+\begin{extension}[Sharp factor]\label{ext:sharp}
+As $n\to\infty$, uniformly in $s$ and $r$ in this range,
+\[
+      L(n,s,r)\sim \frac{rs}{s+(r-1)(n-1)} .
+\]
+A clique of order $n-1$ with one extra vertex joined to $s$ clique vertices attains this equivalent.
+\end{extension}
+
+For a fixed pair of particles and $s=o(n)$ the factor is asymptotic to $2s/n$. With a
+growing number of particles it is asymptotic to $s/(n-1)$ for every choice of $s$. The
+term $s$ in the denominator matters when $r$ is fixed and the degrees grow in
+proportion to $n$.
+
+\subsection{Prior work}
+Diaconis and Saloff-Coste~\cite[Theorem~3.1 and p.~727]{DS} give a gap bound using
+paths for the underlying walk and the largest occupied average degree. Their conjecture
+replaces the path estimate by the actual gap of the walk. They point out that the
+product model, moving a uniformly chosen coordinate, gives the factor one. Their later
+comparison~\cite[Theorem~4.5]{DS96} includes a logarithmic Sobolev bound. The uniform
+choice of a particle on an irregular graph, discussed in~\cite[pp.~727--728,
+item~5]{DS}, defines a different exclusion chain.
+
+For fixed symmetric edge rates the exclusion gap equals the walk gap by Caputo, Liggett
+and Richthammer~\cite[Section~4.1.1, (4.1)]{CLR}. The uniform law on sets is then
+reversible, as in the cutoff problem of Hermon, Kozma and Salez~\cite[(2)]{HKS}. In the
+discrete model the number of proposals depends on the set. This changes the reversible
+masses to the sums of the occupied degrees. We include a proof of the unit-rate
+identity for exclusion, using the network reduction of~\cite{CLR} and Cesi's approach
+to the octopus inequality~\cite[Section~4]{Cesi}.
+
+\subsection{Proof strategy}
+Test the occupancy of the extra vertex. Changes of this indicator cost only its
+incident edges, while its variance reflects the degrees of all the other particles. The
+clique keeps the walk gap close to one. Together these facts give the counterexample
+and the upper bound in Theorem~\ref{ext:sharp}.
+
+For Theorem~\ref{ext:mean} group the values of a test function by the sites present in
+the configuration. The Euclidean norms of these groups form a function on vertices
+whose energy is at most the exclusion energy. Comparing its uniform and degree-weighted
+means brings the average degree into the estimate.
+
+The direct bound using the maximum occupied degree can charge all $r$ particles at the
+largest degree. To obtain the sharp constant we have to save the cost of one such
+particle. When $s/n$ is small we separate configurations supported on high-degree
+sites. The test varies little there, and the part of it that is additive in the sites
+controls its mean there. For large $s$ we fix all but one particle and average across
+blocked components. A contraction on functions of subsets then gives the factor $r-1$
+in the denominator.
+
+\section{Proof of the main theorem}\label{sec:proof}
+We compare the energy needed to change a value at the extra vertex with the stationary
+mass of configurations containing it. We keep its degree arbitrary for use in the
+sharpness argument.
+
+\subsection{The reversible masses}
+For positive masses $w$ put
 \[
  \W_w(f,c)=\sum_x w_x(f_x-c)^2,\qquad
  \Var_w f=\min_{c\in\mathbb R}\W_w(f,c).
 \]
-Say that $a$ is admissible for a mass cost $v$ and energy $e$ if for every $f$ there exists $c$ with $a v(f,c)\le e(f)$. For $v=\W_w$ the largest admissible constant is the gap when $e$ is the Dirichlet form for the reversible masses $w$.
+Call $a$ admissible for a cost $v$ and energy $E$ if for every $f$ there is a real $c$
+with $a v(f,c)\le E(f)$. For a finite reversible chain with cost $\W_w$ and the
+corresponding Dirichlet form, the largest admissible number is its gap. We give the
+variational details in Appendix~\ref{ap:gap}.
 
-Use the vertex energy $\En(g)=\sum_{\{i,j\}\in E(G)}(g_i-g_j)^2$. The exclusion energy $\En_r(f)$ sums $(f(A)-f(B))^2$ once per unordered pair of sets differing by one move along an edge. The respective masses are $d_i$ and $D_A=\sum_{i\in A}d_i$. Indeed each allowed move has probability $1/D_A$, so that its unnormalized stationary flow is one. The same reasoning gives unit flow for the single walk. Both chains are irreducible since edge transpositions generate all permutations on a connected graph.
+The mass of a vertex is $d_i$ and that of an $r$-set $A$ is $D_A=\sum_{i\in A}d_i$.
+Indeed each allowed move from $A$ has probability $1/D_A$. The reverse move has the
+same stationary flow, equal to one with these masses. Blocked proposals still
+contribute to $D_A$. With $A-i+j=(A\setminus\{i\})\cup\{j\}$, the energies are
+\begin{align*}
+ \En(g)&=\sum_{\{i,j\}\in E(G)}(g_i-g_j)^2,\\
+ \En_r(f)&=\frac12\sum_{|A|=r}\sum_{i\in A}\sum_{\substack{j\notin A\\j\sim i}}
+                  \bigl(f(A)-f(A-i+j)\bigr)^2 .
+\end{align*}
+Throughout, sums over configurations use counting measure unless we display a weight.
+Edge transpositions on a connected graph generate all permutations, so the chain is
+irreducible.
 
-\begin{theorem}\label{thm:transfer}
-Suppose $v,u_0$ are mass costs for $e$ and $w,z$ are mass costs for $E$. Suppose $s u_0\le v$ and $w\le D z$ pointwise, with $s\ge0$ and $D>0$. If every admissible constant for $(u_0,e)$ is admissible for $(z,E)$, then $a\ge0$ admissible for $(v,e)$ gives $sa/D$ admissible for $(w,E)$.
-\end{theorem}
-\begin{proof}
-Use the center for $v$ to obtain $sa$ for $u_0$. Transfer $sa$ to $z$ and use the center for $z$ in $w$.
-\end{proof}
-
-Apply Theorem~\ref{thm:transfer} with $u_0,z$ the counting costs and $v,w$ the degree and occupied degree costs. For unit edge rates the unweighted exclusion and walk gaps coincide by Caputo, Liggett and Richthammer \cite[Theorem 1.1 and (4.1)]{CLR}. This supplies the transfer hypothesis. With $D=rd_r$ it yields the first term of \eqref{eq:main}. The fixed symmetric rates in \cite[Section 4.1.1]{CLR} and \cite[(2)]{HKS} leave the uniform law invariant. In the discrete chain the holding proposals and the factor $D_A$ enter the comparison through the masses.
-
-\section{One exceptional vertex}
-Let $V$ be a clique of size $m\ge2$. Join an extra vertex $o$ to a nonempty set $H\subseteq V$ of size $s$. This graph $G_{m,s}$ has $n=m+1$ vertices and minimum degree $s$.
-
+\subsection{A fast walk}
+Let $V$ be a clique of order $m\ge2$, and join $o$ to the members of $H\subseteq V$
+with $|H|=s\ge1$. The resulting graph $G_{m,s}$ has order $m+1$ and minimum degree $s$.
+The walk form on the clique plus the incident edges at $o$ gives a bound independent of
+$s$.
 \begin{lemma}\label{lem:clique}
 For $c$ the uniform mean of $g$ on $V$ and $U=\sum_{i\in V}(g_i-c)^2$,
 \[
@@ -76,7 +225,8 @@ Expand about $c$. The mixed term vanishes since $\sum_i(g_i-c)=0$.
 If $1\le t\le\sqrt m$, then $\gamma\ge t/(t+2)$ on $G_{m,s}$.
 \end{theorem}
 \begin{proof}
-With $a=g_o$ and $B=\sum_{i\in H}(a-g_i)^2$, the energy is $mU+B$ by Lemma~\ref{lem:clique}. For each $i\in H$,
+With $a=g_o$ and $B=\sum_{i\in H}(a-g_i)^2$, the energy is $mU+B$ by
+Lemma~\ref{lem:clique}. For each $i\in H$,
 \[
  t(a-c)^2\le(t+1)(a-g_i)^2+(t^2+t)(g_i-c)^2
 \]
@@ -88,17 +238,20 @@ by the square of $(a-g_i)-t(g_i-c)$. Summation yields
 since $t^2+t\le2m$.
 \end{proof}
 
-Set $k=r-1$, so $0\le k<m$. Define $I(A)={\bf1}_{o\in A}$. The layer with $I=0$ consists of $(k+1)$-sets of $V$. That with $I=1$ is indexed by $k$-sets of $V$. Put $P=\binom m{k+1}$, $Q=\binom m k$ and $C=\binom{m-1}k$.
+\subsection{The cost of occupying the extra vertex}
+Set $k=r-1$, so $0\le k<m$. Define $I(A)=\one_{\{o\in A\}}$. The layer with $I=0$
+consists of $(k+1)$-sets of $V$. That with $I=1$ is indexed by $k$-sets of $V$. Put
+$P=\binom m{k+1}$, $Q=\binom m k$ and $C=\binom{m-1}k$.
 
 \begin{lemma}\label{lem:layers}
-One has $(k+1)P=m C=(m-k)Q$.
+The layer sizes satisfy $(k+1)P=m C=(m-k)Q$.
 \end{lemma}
 \begin{proof}
 Count a $(k+1)$-set with a marked member by marking first or last, or by adding the mark to a $k$-set.
 \end{proof}
 
 \begin{lemma}\label{lem:mass}
-For every real $c$ one has $\W_D(I,c)\ge k(m-1) C$.
+For every real $c$, $\W_D(I,c)\ge k(m-1) C$.
 \end{lemma}
 \begin{proof}
 Each occupied clique site contributes at least $m-1$ to the mass. By Lemma~\ref{lem:layers},
@@ -109,10 +262,11 @@ Each occupied clique site contributes at least $m-1$ to the mass. By Lemma~\ref{
 \end{proof}
 
 \begin{lemma}\label{lem:cut}
-One has $\En_r(I)=sC$.
+The indicator has energy $\En_r(I)=sC$.
 \end{lemma}
 \begin{proof}
-Only moves involving $o$ contribute. Count them from the occupied side. Choose a neighbor in $H$ and then $k$ clique sites avoiding that neighbor.
+Only moves involving $o$ contribute. Count them from the occupied side. Choose a
+neighbour in $H$ and then $k$ clique sites avoiding that neighbour.
 \end{proof}
 
 \begin{theorem}\label{thm:slow}
@@ -123,7 +277,8 @@ Apply the inequality to $I$ and use Lemmas~\ref{lem:mass} and~\ref{lem:cut}. Can
 \end{proof}
 
 \begin{theorem}\label{thm:ratio}
-Suppose $1\le t\le\sqrt m$ and $c\ge0$. If every admissible single-walk constant $a$ gives an admissible exclusion constant $ca/(k+1)$, then
+Suppose $1\le t\le\sqrt m$ and $c\ge0$. If every admissible single-walk constant $a$
+gives an admissible exclusion constant $ca/(k+1)$, then
 \[
  c\,t k(m-1)\le s(t+2)(k+1).
 \]
@@ -133,21 +288,77 @@ Use $a=t/(t+2)$ from Theorem~\ref{thm:walk} in Theorem~\ref{thm:slow}.
 \end{proof}
 
 \begin{theorem}\label{thm:failure}
-For every $c>0$, on every sufficiently large clique with a single pendant edge, $1/3$ is admissible for the walk but $c/(3r)$ fails for exclusion simultaneously for all $2\le r\le m$.
+Let $s=1$. For each $c>0$ and all sufficiently large $m$, the walk admits $1/3$ and the
+occupation layers fail to admit $c/(3r)$ for every $2\le r\le m$.
 \end{theorem}
 \begin{proof}
-Take $m>1+6/c$. Theorem~\ref{thm:walk} applies at $t=1$. If $c/(3r)$ were admissible, Theorem~\ref{thm:slow} with $s=1$ would give $c(m-1)\le3(k+1)/k\le6$.
+Take $m>1+6/c$. Theorem~\ref{thm:walk} applies at $t=1$. If $c/(3r)$ were admissible,
+Theorem~\ref{thm:slow} with $s=1$ would give $c(m-1)\le3(k+1)/k\le6$.
 \end{proof}
 
-This refutes (6.6) even at $r=2$. For $r=1$ the comparison is an identity. For $2\le r\le m$, let $L(m,s,r)$ be the infimum of $R_r$ among connected simple graphs on $m+1$ vertices with minimum degree at least $s$. The first part of \eqref{eq:main} gives $L\ge s/m$. On $G_{m,s}$, $R_r$ itself satisfies the hypothesis of Theorem~\ref{thm:ratio}. Thus
-\[
- 1\le\frac{L(m,s,r)}{s/m}\le\frac{R_r(G_{m,s})}{s/m}
- \le \frac{m}{m-1}\frac r{r-1}\left(1+\frac2{\sqrt m}\right).
-\]
-The bounds coalesce uniformly in $s$ as $r$ grows. The example has mean degree $[m(m-1)+2s]/(m+1)$, asymptotic to $m$ uniformly in $s$.
+\subsection{The graph and the occupation layers}
+The same decomposition gives the exact forms that will be useful for the sharp bound.
+Take a function $f_0$ on the $(k+1)$-sets of the clique and $f_1$ on its $k$-sets. The
+internal energy of each function uses just the clique edges. Write $B+i=B\cup\{i\}$.
 
-\section{An estimate using average degree}
-We return to an arbitrary connected simple graph. The following estimates concern finite real vectors with counting measure.
+\begin{lemma}\label{lem:attachment}
+The graph $G_{m,s}$ is connected. Its exclusion inequality at any $a$ is equivalent to
+the inequality on pairs $(f_0,f_1)$ with masses
+\[
+  (k+1)(m-1)+|A\cap H|,\qquad s+k(m-1)+|B\cap H|
+\]
+on the respective layers. The energy is the sum of the internal energies and
+\[
+       \sum_{i\in H}\sum_{\substack{B\subseteq V\setminus\{i\}\\ |B|=k}}
+                  \bigl(f_1(B)-f_0(B+i)\bigr)^2 .
+\]
+The walk inequality is the corresponding one on the clique with the additional value at
+$o$, masses $m-1+\one_{\{i\in H\}}$ and $s$, and one edge square for each $i\in H$ in
+addition to the clique energy.
+\end{lemma}
+\begin{proof}
+The nonempty set $H$ connects $o$ to the clique. Split a configuration according to
+whether it contains $o$, deleting $o$ when present. This gives precisely the two layers
+and the indicated degree sums. The only moves between the layers exchange $o$ with an
+unoccupied $i\in H$. The vertex case follows by separating the edges incident to $o$.
+\end{proof}
+
+\begin{corollary}\label{cor:graph-failure}
+For each $c>0$ and all sufficiently large $m$, on $G_{m,1}$ the walk admits $1/3$ and
+exclusion fails to admit $c/(3r)$ simultaneously over $2\le r\le m$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:failure} under the identification of Lemma~\ref{lem:attachment}.
+\end{proof}
+
+In particular $\gamma\ge1/3$ and $\gamma_r<c/(3r)$ throughout this range, giving the
+main theorem. Only the walk estimate and the occupation test enter this argument.
+
+\section{Proof of Theorem A. A bound using the mean degree}
+The comparison with counting measure takes care of the largest occupied average
+$d_r^*$. To use $b$ instead we need to control the concentration of a test function on
+sets of large total degree.
+
+\subsection{Transfer of admissible constants}
+With counting masses and the same energies, the admissible constants on vertices and
+configurations agree. This is the unit-rate identity of~\cite[(4.1)]{CLR}, proved in
+the form we need in Theorem~\ref{thm:unit} below.
+
+\begin{theorem}\label{thm:transfer}
+Suppose $v,u_0$ are mass costs for $e$ and $w,z$ are mass costs for $E$. Suppose $s
+u_0\le v$ and $w\le D z$ pointwise, with $s\ge0$ and $D>0$. If every admissible
+constant for $(u_0,e)$ is admissible for $(z,E)$, then $a\ge0$ admissible for $(v,e)$
+gives $sa/D$ admissible for $(w,E)$.
+\end{theorem}
+\begin{proof}
+Use the centre for $v$ to obtain $sa$ for $u_0$. Transfer $sa$ to $z$ and use the
+centre for $z$ in $w$.
+\end{proof}
+
+\subsection{Two ways of centring}
+We first record the inequalities behind the comparison. The uniform centre is
+convenient for counting particles. The degree-weighted centre is the one that minimizes
+the cost of a walk test.
 
 \begin{lemma}\label{lem:fiber}
 If $f,g$ have Euclidean lengths $a,b$, then $(a-b)^2\le\sum_i(f_i-g_i)^2$.
@@ -157,13 +368,14 @@ Cauchy--Schwarz gives $\sum_i f_i g_i\le ab$. Expand.
 \end{proof}
 
 \begin{lemma}\label{lem:center}
-Let $d_i>0$ have mean $b$ over $n$ sites. Write $a$ for the uniform mean of $g$ and $c$ for its $d$-weighted mean. Then
+Let $d_i>0$ have mean $b$ over $n$ sites. Write $a$ for the uniform mean of $g$ and $c$
+for its $d$-weighted mean. Then
 \[
  n\sum_i d_i(g_i-a)^2\le b\left(\sum_i d_i^{-1}\right)\sum_i d_i(g_i-c)^2 .
 \]
 \end{lemma}
 \begin{proof}
-Set $Z=\sum_i d_i(g_i-c)^2$. By weighted centering and Cauchy--Schwarz,
+Set $Z=\sum_i d_i(g_i-c)^2$. By weighted centring and Cauchy--Schwarz,
 \[
  b^2 n^2(a-c)^2
  =\left(\sum_i (b-d_i)(g_i-c)\right)^2
@@ -191,32 +403,848 @@ Also $na^2\le\sum_i g_i^2$, so $s\gamma nba^2\le bt^2 E$. Expand the square of $
 Multiply by $s\gamma d_i$, sum and cancel $tu$.
 \end{proof}
 
-\subsection*{Proof of the mean-degree bound in \eqref{eq:main}}
-Center $f$ on the $r$-sets under counting measure and set $E=\En_r(f)$. By the vertex Poincar\'e inequality and $d_i\ge s$, the unit-rate vertex gap is at least $s\gamma$. Applying \cite[(4.1)]{CLR} with unit rates yields
-\[
- s\gamma\sum_A f(A)^2\le E.
-\]
-For each vertex $i$, take the Euclidean length of the vector of values on its occupation fiber,
-\[
- g_i=\left(\sum_{A\ni i} f(A)^2\right)^{1/2}.
-\]
-Then $\sum_i g_i^2=r\sum_A f(A)^2$. For an edge $\{i,j\}$ pair the sets containing $i$ with those containing $j$ by the transposition $(ij)$. The common sets are fixed. By Lemma~\ref{lem:fiber},
-\[
- (g_i-g_j)^2\le\sum_{A\ni i,\ A\not\ni j}\bigl(f(A)-f((ij)A)\bigr)^2.
-\]
-Summing over edges counts each unordered exclusion move once, so $\En(g)\le E$. Hence $\gamma\Var_d g\le E$.
-Apply Theorem~\ref{thm:moment} with $t=\sqrt r$. Since $\sum_i d_i g_i^2=\sum_A D_A f(A)^2$,
-\[
- s\gamma\Var_D f \le b(\sqrt r+u)^2\En_r(f).
-\]
-Subtracting the uniform mean leaves both energy and variance unchanged. This proves \eqref{eq:main} for arbitrary $f$. In particular every family of bounded mean degree admits a common $c>0$ in (6.6), including all trees.
+\subsection{A function on sites}
+Write $\|f\|^2=\sum_A f(A)^2$, with the analogous convention on vertices.
 
-\begin{thebibliography}{9}
+\begin{lemma}\label{lem:occupation}
+For any real function $f$ on the $r$-sets define $g_i=(\sum_{A\ni i} f(A)^2)^{1/2}$. Then
+\[
+       \En(g)\le\En_r(f),\qquad
+       \|g\|^2=r\|f\|^2,\qquad
+       \sum_i d_i g_i^2=\sum_A D_A f(A)^2.
+\]
+\end{lemma}
+\begin{proof}
+Pair the sets containing $i$ with those containing $j$ by the transposition $(ij)$.
+Common sets are fixed. For each edge $\{i,j\}$, Lemma~\ref{lem:fiber} gives
+\[
+ (g_i-g_j)^2\le\sum_{A\ni i,\ j\notin A}\bigl(f(A)-f(A-i+j)\bigr)^2.
+\]
+Summing over edges counts every unordered move once. Interchanging sums gives the two identities.
+\end{proof}
+
+The bound in Theorem~\ref{thm:moment} can be sharpened by retaining the variance term
+when estimating the mean. We include this refinement because it is exact on regular
+graphs.
+
+\begin{lemma}\label{lem:refined-moment}
+Use the means $a,b,c$ of Lemma~\ref{lem:center} and positive $s,\gamma$, with $0<d_i\le
+M$ and $s\le M$. Suppose $r\ge2$, $nu^2=s\sum_i d_i^{-1}$ and
+\[
+ s\gamma\sum_i g_i^2\le r E,\qquad \gamma\Var_d g\le E .
+\]
+Then
+\[
+ s\gamma\sum_i d_i g_i^2\le
+ \left[s+b\left(\sqrt{r-s/M}+\sqrt{u^2-s/b}\right)^2\right]E.
+\]
+\end{lemma}
+\begin{proof}
+Write $q=s/M$, $h=\gamma\Var_d g$, $x=ns\gamma$ and $w=\sqrt{u^2-s/b}$. Cauchy--Schwarz
+gives $u^2\ge s/b$. By Lemma~\ref{lem:center} and $\W_d(g,a)=\Var_d g+nb(a-c)^2$ we
+have $x(a-c)^2\le w^2h$. Also $\Var_d g\le M\sum_i(g_i-a)^2$, hence $xa^2\le rE-qh$.
+The product $(rE-qh)h$ is at most $(r-q)E^2$ since their difference in reverse order is
+$(E-h)(rE-q(E+h))\ge0$. Thus
+\[
+ xc^2\le rE-qh+2w\sqrt{r-q}\,E+w^2h .
+\]
+The left side of the claimed bound is $sh+bxc^2$. Its upper estimate has coefficient
+$s-bq+bw^2\ge0$ on $h$, so we may put $h=E$ there.
+\end{proof}
+
+\subsection{The comparison}
+In the remaining graph estimates $s$ may be any positive lower bound on the degrees.
+Each $\gamma>0$ admissible for the walk can be used in place of its gap.
+
+\begin{theorem}\label{thm:mean}
+If $D_A\le rD$ for all configurations then exclusion admits
+\[
+       \max\left\{\frac{s\gamma}{rD},\frac{s\gamma}{b(\sqrt r+u)^2}\right\}.
+\]
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:transfer} with the two counting costs, the weighted costs and
+upper bound $rD$. Theorem~\ref{thm:unit} supplies the transfer hypothesis. This proves
+the first bound.
+
+Subtract the uniform mean from $f$. The walk inequality gives the counting constant
+$s\gamma$, so the same transfer under counting measure yields $s\gamma\|f\|^2\le
+E=\En_r(f)$. For $g$ of Lemma~\ref{lem:occupation} we have $s\gamma\|g\|^2\le r E$ and
+$\gamma\Var_d g\le E$. Apply Theorem~\ref{thm:moment} at $t=\sqrt r$. The norm
+identities give $s\gamma\W_D(f,0)\le b(\sqrt r+u)^2 E$. The centring of $f$ changes
+neither its energy nor its minimum cost.
+\end{proof}
+
+Taking $D=d_r^*$ proves Theorem~\ref{ext:mean}. For later use the first bound with
+$D=n$ gives $\gamma_r\ge s\gamma/(rn)$.
+
+\begin{theorem}\label{thm:refined}
+For $2\le r<n$ and $d_i\le M$ put
+\[
+       P=s+b\left(\sqrt{r-s/M}+\sqrt{u^2-s/b}\right)^2 .
+\]
+Then exclusion admits $s\gamma/P$.
+\end{theorem}
+\begin{proof}
+For uniformly centred $f$, Theorem~\ref{thm:unit} gives $s\gamma\|f\|^2\le\En_r(f)$.
+Lemma~\ref{lem:occupation} gives both hypotheses of Lemma~\ref{lem:refined-moment}. Its
+conclusion bounds $s\gamma\W_D(f,0)$ by $P\En_r(f)$, as required.
+\end{proof}
+
+\begin{corollary}\label{cor:regular}
+For common degree $d$ we have $\gamma_r=\gamma/r$ for every $1\le r<n$, and $P=rd$ at $s=M=d$.
+\end{corollary}
+\begin{proof}
+The masses are $d$ and $rd$, so Theorem~\ref{thm:unit} gives the equivalence of
+admissibility at $a$ and $a/r$. Substitute $b=d$ and $u=1$.
+\end{proof}
+
+\section{Proof of Theorem B. Configurations on high-degree sites}\label{sec:sparse}
+We seek the cost of $r-1$ particles of degree $n-1$ and one of degree $s$. First
+suppose that $s$ is small compared with $n$. Charging $n$ for every particle loses the
+factor $r/(r-1)$, which matters even as $n$ grows when $r$ stays fixed.
+
+The difficulty lies in configurations on which \emph{all} particles have high degree.
+The walk inequality can control the variation of a test among such configurations once
+it is extended across occupied sites. A separate estimate is needed for its average
+there. We use the additive projection to keep track of this average.
+
+\subsection{Extending across occupied sites}
+Fix $k=r-1$. For each $k$-set $B$ we want a function $g_B$ on vertices such that
+$g_B(x)=f(B+x)$ for $x\notin B$. The challenge is to choose its values on $B$. Define
+\[
+ C_r=1+6k(2r+kr^2).
+\]
+
+\begin{lemma}\label{lem:blocked}
+For every test on $r$-sets one can choose these extensions so that
+\[
+                     \sum_B\En(g_B)\le C_r\En_r(f).
+\]
+\end{lemma}
+\begin{proof}
+On each connected component of $G[B]$ choose an outside neighbour $y$ and give the
+entire component the value $f(B+y)$. Give it zero if no such neighbour exists. Edges
+inside $B$ cost nothing. Edges outside $B$ give exactly $\En_r(f)$ after summing over
+$B$, since the intersection of the endpoints of a move recovers $B$.
+
+To charge the remaining edges to legal moves, write
+\[
+ I_y(A)=\sum_{\substack{w\in A\\w\sim y}}
+               (f(A)-f(A-w+y))^2,\qquad L_A=\sum_{y\notin A} I_y(A).
+\]
+Here $y\notin A$ and $\sum_A L_A=2\En_r(f)$. Consider an edge $ux$ with $u\in B$,
+$x\notin B$. Let $v$ be a vertex in the component of $u$ adjacent to its chosen $y$. If
+$x=y$ the cost vanishes. Otherwise put $A=B+x$ and $F(z)=f(A-z+y)$ for $z\in A$.
+Compare in order
+\[
+             f(B+x),\qquad F(v),\qquad F(u),\qquad f(B+y).
+\]
+The first and last squared differences are bounded by $I_y(B+x)$ and $I_x(B+y)$. To get
+from $v$ to $u$, move the vacancy along a simple path in $G[B]$. When the vacancy is at
+$z$, the next squared difference is charged to $I_z(A-z+y)$. Cauchy--Schwarz along the
+path and then across the three differences gives
+\begin{align}
+ (f(B+x)-f(B+y))^2&\le 3J(B,x,y),\label{eq:charge}\\
+ J(B,x,y)&=I_y(B+x)+I_x(B+y)+k\sum_{z\in A}I_z(A-z+y).\notag
+\end{align}
+Sum over $B$ and ordered distinct $x,y\notin B$. Each of the first two terms totals
+$r\sum_A L_A$, by marking one member in an $r$-set. In the last sum, first mark $x$ in
+$A$. Replacing $A$ by $A'=A-z+y$ leaves a mark $y\in A'$ and a vacancy $z$ outside
+$A'$. Thus
+\begin{equation}\label{eq:charges}
+      \sum_{B,x,y}J(B,x,y)=(2r+kr^2)\,2\En_r(f).
+\end{equation}
+For each $B,x$ we may have to pay for $k$ different $u$. Multiplying by $3k$ and adding
+the outside energy proves the bound.
+\end{proof}
+
+\subsection{Projection onto additive functions}
+Write $N=\binom nr$, $D=\binom{n-1}{r-1}$ and $\kappa=(n-r)/(n-1)$. The letter $D$
+without a subscript denotes the size of an occupation fibre. For a test with $\sum_A
+f(A)=0$, set
+\[
+ c_i=D^{-1}\sum_{A\ni i}f(A),\qquad
+ F(A)=\kappa^{-1}\sum_{i\in A} c_i,\qquad R=f-F.
+\]
+Here and below $1\le r<n$, and $r\ge2$ where specified.
+
+\begin{lemma}\label{lem:projection}
+The vector $c$ has sum zero. The residual $R$ has zero total and zero sum on every
+occupation fibre. Moreover,
+\begin{align*}
+ \|f\|^2&=\|F\|^2+\|R\|^2,&
+ \|F\|^2&=(D/\kappa)\|c\|^2,\\
+ \En_r(f)&=\En_r(F)+\En_r(R),&
+ \En_r(F)&=(D/\kappa)\En(c).
+\end{align*}
+\end{lemma}
+\begin{proof}
+Each set is counted $r$ times, so $\sum_i c_i=0$ and $\sum F=\sum R=0$. By
+Lemma~\ref{lem:layers}, $nD=rN$ and $\binom{n-2}{r-1}=\kappa D$. The difference of the
+fibre sums of $F$ at distinct $i,j$ equals the sum of the moving differences
+$F(A)-F(A-i+j)$ over $A$ containing $i$ and missing $j$. Each difference is
+$(c_i-c_j)/\kappa$, giving $D(c_i-c_j)$ in total. Hence the fibre sums of $R$ are
+constant and their total vanishes.
+
+Expanding $F$ in $\sum_A F(A)R(A)$ and $\sum_A F(A)^2$ gives the first line. On each
+edge the moving differences of $F$ are constant and those of $R$ sum to zero. The
+energy therefore splits, and each edge contributes $\kappa D$ copies of the squared
+moving difference to $\En_r(F)$. These calculations work with arbitrary symmetric edge
+weights.
+\end{proof}
+
+Let $H$ be a set of $m$ sites, let $h=m/n$ and put $X(A)=|A\cap H|$. Take $a$ with
+$ma=\sum_{i\in H}c_i$. Use the notation
+\[
+       S=\|f\|^2,\qquad E=\En_r(f),\qquad T=\frac{E}{s\gamma}.
+\]
+
+\begin{lemma}\label{lem:projection-bound}
+Suppose the degrees are at least $s>0$ everywhere and at least $e\ge s$ on $H$. For a
+uniformly centred $f$,
+\[
+   S+\frac{rN}{\kappa}\theta a^2\le T,\qquad
+   \theta=\frac{m(e-s)}{ns+m(e-s)}.
+\]
+\end{lemma}
+\begin{proof}
+For any $z$, the zero sum of $c$ and the definition of $a$ give
+\[
+ \sum_i d_i(c_i-z)^2
+ \ge s\|c\|^2+ns z^2+m(e-s)(a-z)^2
+ \ge s\|c\|^2+ns\theta a^2 .
+\]
+Apply the walk inequality to $c$. Theorem~\ref{thm:unit} gives the counting constant
+$s\gamma$ on the residual. Use Lemma~\ref{lem:projection} to add the energies and
+$nD=rN$ from Lemma~\ref{lem:layers}.
+\end{proof}
+
+\subsection{Saving the last particle}
+Only the configurations with $X=r$ have $X>r-1$. We estimate their contribution using a
+centre $z$ chosen just for them. Put $\Delta_z=\sum_{A\subseteq H,\,|A|=r}(f(A)-z)^2$.
+
+\begin{lemma}\label{lem:scalar}
+For $r\ge2$, every uniformly centred test and every $z$ satisfy
+\[
+       h\sum_A X(A) f(A)^2\le (r-1)S+rh^2Na^2+h\Delta_z.
+\]
+\end{lemma}
+\begin{proof}
+On $X=r$ write $P$ for the number of sets, $Q$ for the sum of $f$ and $Z$ for the sum
+of $f^2$. Minimizing over $z$ gives $PZ\le Q^2+P\Delta_z$. Pairing $f$ with the centred
+indicator of $X=r$ gives $Q^2\le P(N-P)S/N$ by Cauchy--Schwarz. Hence
+$NZ\le(N-P)S+N\Delta_z$, including $P=0$.
+
+Let $\ell(A)=(r-1-X(A))_+=r-1-X(A)+\one_{\{X(A)=r\}}$ and $U=\sum_A\ell(A)f(A)^2$.
+Lemma~\ref{lem:layers} gives $\sum X=rhN$ and $\sum Xf=rhNa$ by summing over the sites
+of $H$. Thus
+\[
+     Q=rhNa+\sum_A\ell(A)f(A),\qquad
+     rhN+\sum_A\ell(A)=P+(r-1)N=:B .
+\]
+Weighted Cauchy--Schwarz gives $Q^2\le B(U+rhNa^2)$. Adding $PZ\le Q^2+P\Delta_z$ to
+$r-1$ times the bound on $NZ$ yields
+\[
+ Z-U\le\frac{(r-1)(N-P)}{B}S+rhNa^2+\Delta_z .
+\]
+Since $B\ge rhN$, we have $h(N-P)\le(1-h)B$. Substitute into $\sum Xf^2=(r-1)S+Z-U$.
+\end{proof}
+
+\begin{lemma}\label{lem:concentration}
+If $1\le r<m$ and $d_i\ge e>0$ on $H$, there is a $z$ such that
+\[
+                  e\gamma\Delta_z\le C_r E.
+\]
+\end{lemma}
+\begin{proof}
+For each $(r-1)$-set $B\subseteq H$ choose a walk centre $c_B$ for the extension in
+Lemma~\ref{lem:blocked}. Keeping only the costs on $H\setminus B$ gives
+\[
+ e\gamma\sum_{B\subseteq H,\,|B|=r-1}
+                  \sum_{i\in H\setminus B}(f(B+i)-c_B)^2\le C_r E.
+\]
+On the complete graph on $H$ the exclusion energy of the restriction of $f$ is the sum
+over the same $B$ of the clique energies on $H\setminus B$. By Lemma~\ref{lem:clique}
+each such energy is at most $m$ times the corresponding inner sum. The counting gap on
+the full clique is $m$ by the same identity. Apply Theorem~\ref{thm:unit} and cancel
+$m$.
+\end{proof}
+
+\begin{lemma}\label{lem:high}
+Suppose $m>0$, $e>0$, $d_i\ge e$ on $H$ and $d_i\le e$ off $H$. Then
+\[
+ \frac1n\W_D(f,0)\le h\sum_A X(A)f(A)^2+
+        \frac{5re}{m}S+\left(2+\frac{4e}{m}\right)\frac E{e\gamma}.
+\]
+\end{lemma}
+\begin{proof}
+For the site norms $g$ of Lemma~\ref{lem:occupation}, choose $c$ by the walk inequality. Then
+\[
+ \sum_{i\in H}(g_i-c)^2\le\frac{E}{e\gamma},\qquad
+ mc^2\le 2rS+\frac{2E}{e\gamma}.
+\]
+For $i\in H$ let $q_i$ count its neighbours outside $H$. We have $d_i\le m+q_i$,
+$q_i\le n$, and $\sum_{i\in H}q_i\le ne$ by counting from outside. Separate $\sum_i
+d_ig_i^2$ into the part off $H$, the contribution at most $m\sum_{i\in H}g_i^2$ on $H$
+and the remainder. For the last part use
+\[
+ \sum_{i\in H}q_i g_i^2
+ \le 2n\sum_{i\in H}(g_i-c)^2+2ne c^2 .
+\]
+The part off $H$ is at most $erS$, and $\sum_{i\in H}g_i^2=\sum_A X(A)f(A)^2$. Divide
+by $n$ and use $m\le n$.
+\end{proof}
+
+\subsection{Choosing a degree threshold}
+We can balance the number of sites in $H$ against the variation of $f$ there by
+choosing a threshold $e$. The next estimate allows ties at $e$ on either side.
+
+\begin{theorem}\label{thm:finite}
+Let $d_i\ge s>0$ everywhere, $d_i\ge e>s$ on $H$ and $d_i\le e$ off $H$. If $2\le r<m$,
+exclusion admits $s\gamma/(nA)$, where
+\[
+ A=\max\{r-1,1/\theta\}+\frac{5re}m+
+                 \left(2+\frac{4e}m+C_r\right)\frac{s}{e}.
+\]
+\end{theorem}
+\begin{proof}
+Subtract the uniform mean. Lemma~\ref{lem:projection-bound} gives $S+rh^2N\theta a^2\le
+T$ since $h,\kappa\le1$. Choose $z$ by Lemma~\ref{lem:concentration}.
+Lemma~\ref{lem:scalar} then bounds $h\sum_A X(A)f(A)^2$ by
+\[
+             \max\{r-1,1/\theta\}T+C_r(s/e)T .
+\]
+Insert this and $S\le T$ into Lemma~\ref{lem:high}. The resulting upper bound $nAT$ on
+$\W_D(f,0)$ applies in particular to the minimum cost.
+\end{proof}
+
+\begin{corollary}\label{cor:quantitative}
+If $2\le r<n/16$ and $0<s\le n/256$, exclusion admits
+\[
+ \frac{s\gamma}{n\{r-1+(24+80r+C_r)\sqrt{s/n}\}}.
+\]
+\end{corollary}
+\begin{proof}
+Take $0<\rho\le1/16$ with $s\le n\rho^2$ and put $H=\{i:d_i\ge e\}$ for $e=n\rho$. If
+$m\le n/16$ then $b\le m+e\le n/8$. Hence $b(\sqrt r+u)^2\le nr/2\le n(r-1)$ and
+Theorem~\ref{thm:mean} suffices.
+
+Otherwise $m>r$, $e/m\le16\rho\le1$ and
+\[
+ \frac1\theta=1+\frac{ns}{m(e-s)}
+             \le1+\frac{16\rho}{1-\rho}\le1+18\rho .
+\]
+Thus Theorem~\ref{thm:finite} gives the bound with
+\begin{equation}\label{eq:tuned}
+       A\le r-1+(18+80r)\rho+(6+C_r)\frac{s}{n\rho}.
+\end{equation}
+Set $\rho=\sqrt{s/n}$.
+\end{proof}
+
+\begin{corollary}\label{cor:uniform}
+For $0<\rho\le1/16$, $1\le s\le n\rho^5$ and $2\le r<n$, exclusion admits
+\[
+               \frac{s\gamma}{n(r-1)(1+200\rho)}.
+\]
+\end{corollary}
+\begin{proof}
+When $r\rho>1$, Theorem~\ref{thm:mean} with $D=n$ suffices since
+$r\le(r-1)(1+200\rho)$. Otherwise $r\le n\rho^4<n/16$. Use Theorems~\ref{thm:mean}
+and~\ref{thm:finite} at $e=n\rho$ as in the derivation of~\eqref{eq:tuned}. The error
+terms there satisfy
+\[
+ 18+80r\le178(r-1),\qquad
+ 6+C_r\le22(r-1)r^3,\qquad
+ r^3s/(n\rho)\le\rho(r\rho)^3\le\rho .
+\]
+\end{proof}
+
+For fixed $r$, Corollary~\ref{cor:quantitative} loses only $O_r(\sqrt{s/n})$ in the
+relative lower bound. Choosing $\rho=(s/n)^{1/5}$ in Corollary~\ref{cor:uniform} gives
+a rate valid for all particle counts when $s/n$ is small enough.
+
+\begin{theorem}\label{thm:sharp}
+If $n\to\infty$ and $s=o(n)$ with $1\le s<n$ and $2\le r<n$, then
+\[
+             L(n,s,r)\sim \frac{r}{r-1}\frac{s}{n-1}.
+\]
+\end{theorem}
+\begin{proof}
+Write $m=n-1$. On $G_{m,s}$ use Lemma~\ref{lem:attachment}, Theorem~\ref{thm:walk} with
+$t=\sqrt m$ and Theorem~\ref{thm:slow} with $k=r-1$. Together with
+Corollary~\ref{cor:uniform} these yield, for any fixed $0<\rho\le1/16$ and all
+sufficiently large $n$,
+\[
+ \frac{1-1/n}{1+200\rho}
+ \le\frac{L(n,s,r)}{rs/((r-1)m)}
+ \le\frac{m}{m-1}\left(1+\frac2{\sqrt m}\right).
+\]
+Let $n$ grow and then let $\rho$ decrease to zero.
+\end{proof}
+
+\section{Proof of Theorem B. Large degrees and conclusion}\label{sec:dense}
+When $s$ is of order $n$, discarding the cost of the last particle would change the
+answer. Instead, subtract a multiple of the degree cost from the walk energy. The
+resulting form can be negative in one direction. We choose a centre for the exclusion
+test that limits the effect of this direction when we sum over the particles.
+
+\subsection{The shifted walk form}
+Here $a,b$ denote bounds for a quadratic form, and $u$ is a vector. Put $M=n-1$.
+
+\begin{lemma}\label{lem:onebody}
+For $0\le\tau\le1$ set
+\[
+        t=\tau\gamma,\qquad a=(1-\tau)s\gamma,\qquad b=tM .
+\]
+There is a Euclidean unit vector $u$ on vertices such that
+\begin{equation}\label{eq:shift}
+ \En(g)-t\W_d(g,0)\ge a\|g\|^2-(a+b)\langle u,g\rangle^2
+\end{equation}
+for every $g$.
+\end{lemma}
+\begin{proof}
+On $\sum_i d_i g_i=0$ the walk inequality bounds the left side below by
+$(\gamma-t)\W_d(g,0)\ge a\|g\|^2$. On the whole space the lower bound $-b\|g\|^2$
+follows from $d_i\le M$. A symmetric form with two eigenvalues strictly below $a$ would
+have a two-dimensional subspace on which the bound $a$ fails at every nonzero vector.
+This subspace would meet the indicated hyperplane in a nonzero vector. Take $u$ to be a
+unit eigenvector for the least eigenvalue.
+\end{proof}
+
+\subsection{Contraction on subsets}
+For an arbitrary unit vector $u$ let $P_r(A)=\prod_{i\in A}u_i$. For $|B|=r-1$ define
+\[
+          (T_r f)(B)=\sum_{i\notin B} u_i f(B+i).
+\]
+The following inequality accounts for the saving of one particle. Without the
+orthogonality condition Cauchy--Schwarz gives $r$ in place of $r-1$.
+
+\begin{lemma}\label{lem:tensor}
+If $r\ge1$ and $f\perp P_r$ under counting measure, then
+\[
+                      \|T_rf\|^2\le(r-1)\|f\|^2 .
+\]
+\end{lemma}
+\begin{proof}
+The adjoint is $(T_r^*h)(A)=\sum_{i\in A}u_i h(A-i)$, so $T_r^*P_{r-1}=rP_r$. Thus
+$h=T_r f$ is orthogonal to $P_{r-1}$. For $r=1$ this gives $h=0$.
+
+For $r\ge2$, the terms exchanging distinct sites agree in $T_rT_r^*$ and
+$T_{r-1}^*T_{r-1}$. The difference on the diagonal at $B$ is $1-2\sum_{i\in B}u_i^2$.
+By induction,
+\[
+         \|T_r^*h\|^2\le\|h\|^2+\|T_{r-1}h\|^2\le(r-1)\|h\|^2.
+\]
+Apply Cauchy--Schwarz to $\|h\|^2=\langle T_r^*h,f\rangle$.
+\end{proof}
+
+\begin{lemma}\label{lem:slices}
+Suppose~\eqref{eq:shift} holds with $a,b,t\ge0$ and a unit vector $u$. Let $f\perp P_r$
+and suppose $g_B(i)=f(B+i)$ for $i\notin B$, with
+\[
+                  \sum_B\sum_{i\in B}g_B(i)^2\le K\|f\|^2 .
+\]
+Here $B$ runs over all $(r-1)$-sets. Then for $\delta>0$,
+\begin{align*}
+ \sum_B\En(g_B)&\ge t\W_D(f,0)+
+                   [a-(r-1)b-(a+b)\eta]\|f\|^2,\\
+ \eta&=\delta(r-1)+(1+1/\delta)K.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Split $\langle u,g_B\rangle$ into its sums outside and inside $B$.
+Lemma~\ref{lem:tensor} and Cauchy--Schwarz give
+\[
+ \sum_B\langle u,g_B\rangle^2
+ \le (1+\delta)\|T_rf\|^2+(1+1/\delta)K\|f\|^2
+ \le (r-1+\eta)\|f\|^2.
+\]
+In $\sum_B\|g_B\|^2$ the terms outside $B$ sum to $r\|f\|^2$. With weights $d_i$ they
+sum to $\W_D(f,0)$. Drop the remaining nonnegative terms in these sums when
+adding~\eqref{eq:shift} over $B$.
+\end{proof}
+
+\subsection{Averaging over the boundary}
+The extensions used for small $s$ control the energy but may give large values on
+occupied sites. When there are many outside neighbours we can average over them.
+
+\begin{lemma}\label{lem:average}
+For $s\ge2r$ and $r\ge2$ one can choose extensions satisfying
+\begin{align*}
+ \sum_B\sum_{i\in B}g_B(i)^2&\le\frac{2(r-1)r}{s}\|f\|^2,\\
+ \sum_B\En(g_B)&\le\left(1+\frac{2(C_r-1)}s\right)\En_r(f).
+\end{align*}
+\end{lemma}
+\begin{proof}
+Assign each component of $G[B]$ the average of $f(B+y)$ over all distinct $y$ outside
+$B$ adjacent to the component. Even a single vertex there has at least $s-(r-2)\ge s/2$
+neighbours outside. By Jensen's inequality the square of the average is at most
+$(2/s)\sum_{y\notin B}f(B+y)^2$. Count the $r-1$ occupied sites in $B$ and the $r$
+possible marks $y$ in $B+y$.
+
+For a boundary edge $ux$ with $u\in B$ apply Jensen's inequality to the squared
+difference with this same average. By~\eqref{eq:charge} the cost is at most
+$(6/s)\sum_{y\notin B,\,y\ne x}J(B,x,y)$. Sum over at most $r-1$ choices of $u$ and
+use~\eqref{eq:charges}. The edges off $B$ still give exactly $\En_r(f)$ and those
+inside $B$ cost zero.
+\end{proof}
+
+\begin{theorem}\label{thm:dense}
+If $2\le r<n$, $0<\rho\le1/16$ and $s\rho^2\ge64r^4$, exclusion admits
+\[
+          \frac{1-4\rho}{1+\rho}\,\frac{s\gamma}{s+(r-1)M}.
+\]
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:onebody} with
+\[
+ \tau=\frac{(1-4\rho)s}{s+(r-1)M}.
+\]
+Then $a-(r-1)b=4\rho s\gamma$ and $a+b\le2s\gamma$. Take the extensions of
+Lemma~\ref{lem:average}, so $K=2(r-1)r/s$. For $\delta=\rho/r$,
+\[
+ \delta(r-1)+(1+1/\delta)K\le\rho+\frac{4r^3}{s\rho}\le2\rho,
+ \qquad
+ \frac{2(C_r-1)}s\le\frac{24r^4}{s}\le\rho .
+\]
+The coefficient of $\|f\|^2$ in Lemma~\ref{lem:slices} is nonnegative. Thus every
+$f\perp P_r$ satisfies
+\[
+                    t\W_D(f,0)\le(1+\rho)\En_r(f).
+\]
+If $\sum_A P_r(A)=0$, taking $f=1$ would contradict this inequality. We can therefore
+subtract a constant from any test to make it orthogonal to $P_r$. Its energy remains
+unchanged.
+\end{proof}
+
+\subsection{The matching upper bound}
+Return to $G_{m,s}$, $m=n-1$. The cost of the occupied extra vertex contributes to the
+term $s$ in the denominator.
+
+\begin{lemma}\label{lem:weighted-cut}
+For $k=r-1<m$ every nonnegative admissible exclusion constant $b_0$ on the occupation layers satisfies
+\[
+                  b_0(s+k(m-1))(m-1)\le sm.
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:layers} the test $I$ has cost at centre $c$ at least $A c^2+B(1-c)^2$ with
+\[
+     A=m(m-1)C,\qquad B=Q(s+k(m-1)).
+\]
+Here $A+B=Q(m(m-1)+s)\le Qm^2$, so the minimum is at least
+\[
+ \frac{AB}{A+B}\ge\frac{C(m-1)(s+k(m-1))}{m}.
+\]
+Use Lemma~\ref{lem:cut} and cancel $C$.
+\end{proof}
+
+\begin{theorem}\label{thm:all-bounds}
+For $1\le s<n$, $2\le r<n$, $0<\rho\le1/16$ and $n\rho^{11}\ge64$,
+\[
+ \frac{(1-4\rho)(1-1/n)}{1+200\rho}
+ \le \frac{L(n,s,r)}{rs/(s+(r-1)(n-1))}
+ \le\left(1+\frac1{n-2}\right)^2\left(1+\frac2{\sqrt{n-1}}\right).
+\]
+\end{theorem}
+\begin{proof}
+If $s\le n\rho^5$ use Corollary~\ref{cor:uniform}. Its bound gives at least
+$(1-1/n)/(1+200\rho)$ for the middle ratio. The same bound holds for $r\rho\ge1$ by
+Theorem~\ref{thm:mean} at $D=n$, since $r/(r-1)\le1+200\rho$ in that case. In the
+remaining range
+\[
+            s\rho^2>n\rho^7\ge64/\rho^4\ge64r^4 ,
+\]
+so Theorem~\ref{thm:dense} gives the lower bound.
+
+For the upper bound apply Lemma~\ref{lem:attachment} on $G_{m,s}$ with $m=n-1$. Use
+Theorem~\ref{thm:walk} at $t=\sqrt m$ and Lemma~\ref{lem:weighted-cut}. The ratio in
+the middle is at most
+\[
+       \frac{m}{m-1}\frac{s+(r-1)m}{s+(r-1)(m-1)}
+                         \left(1+\frac2{\sqrt m}\right).
+\]
+The second factor is at most $m/(m-1)$.
+\end{proof}
+
+\begin{theorem}\label{thm:all}
+Along every sequence with $1\le s<n$, $2\le r<n$ and $n\to\infty$,
+\[
+                 \frac{L(n,s,r)}{rs/(s+(r-1)(n-1))}\longrightarrow1 .
+\]
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:all-bounds} with $\rho=(64/n)^{1/11}$ for all sufficiently large
+$n$. Both bounds tend to one.
+\end{proof}
+
+The bounds do not depend on $s$ or $r$, and the upper estimate uses just the stated
+attachment graph. This proves Theorem~\ref{ext:sharp}.
+
+\section{Discussion}
+
+\subsection{Mathematical implications and limitations}
+The sharp factor answers a worst-case question. A degree floor proportional to the
+graph order guarantees a constant comparison, and a smaller floor alone cannot do so.
+In an individual graph the mean degree may explain more. For a tree we have $s=1$,
+$b<2$ and $u\le1$. Thus Theorem~\ref{ext:mean} gives $R_r(G)>1/8$ throughout the range,
+even on a star.
+
+Both phenomena depend on the clock. Multiplying the rate out of each configuration by
+$D_A$ restores rate one on each legal edge. The counting identity then applies. The
+discrete chain in (6.6) charges time for every proposal, even a blocked one. Our
+results concern the algebraic gap. On a bipartite graph the single walk is periodic, so
+a positive gap in this sense need not imply convergence in total variation.
+
+\subsection{Open questions and promising directions}
+Is the following finite estimate true with $M=\max_i d_i$?
+\[
+                      R_r(G)\ \ge\ \frac{rs}{s+(r-1)M}.
+\]
+The shifted walk estimate~\eqref{eq:shift} works with this $M$. The loss in passing to
+exclusion comes from filling the occupied sites of the one-particle tests. The
+contraction proof drops the diagonal term $2\sum_{i\in B}u_i^2$. Can this term pay the
+cost of filling those sites?
+
+The choice of a particle uniformly, followed by the choice of a neighbour uniformly,
+has reversible masses proportional to $\prod_{i\in A}d_i$. Indeed the mass divided by
+the degree of the moving particle is the same on both sides of a move. Which degree
+parameters give a sharp comparison in this model?
+
+\subsection{AI usage}
+AI systems searched the literature, developed the proofs, wrote the manuscript and Lean
+code, and performed independent reviews and finite checks. No human verification or
+understanding of the proofs is claimed.
+
+\subsection{Lean formalization}
+The Lean~4 development~\cite{lean} defines the proposal operators, proves reversibility
+and identifies the optimal constants with the gaps on the orthogonal complements of
+constants. It proves the counterexample, the comparison in terms of degree averages and
+the uniform equivalent for all sequences of orders, degree floors and particle counts
+in Theorem~\ref{thm:all}. The formal definition of the optimal factor takes the
+supremum of constants that transfer every positive admissible walk bound.
+Corollary~\ref{cor:spectral-factor} identifies this with the infimum of the gap ratios.
+
+The counting identity for weighted exclusion, including the star inequality, is proved
+for arbitrary finite site types. The code works with sums over unordered particle sets
+and directed proposals. The extension by boundary averages and the contraction estimate
+use the same normalizations as the proof above. The questions about a finite bound and
+a uniformly selected particle are outside the formal results.
+
+\appendix
+\section{The counting identity for exclusion}\label{ap:unit}
+The proof follows the reduction of Caputo, Liggett and Richthammer~\cite[Theorem~2.3
+and Sections 2 and 4]{CLR}. We give a calculation of the star inequality for occupation
+variables. The square of a signed sum of transposition differences is useful here, as
+in Cesi~\cite[Section~4]{Cesi}. Binary occupation lets us evaluate the overlapping
+terms directly.
+
+Let $w_{ij}=w_{ji}\ge0$ be rates. With counting masses the energies are
+\[
+ \D_w(g)=\tfrac12\sum_{i,j}w_{ij}(g_i-g_j)^2,\qquad
+ \D_{w,r}(f)=\tfrac12\sum_{i,j}w_{ij}M_{ij},
+\quad M_{ij}=\sum_{A\ni i,\,j\notin A}(f(A)-f(A-i+j))^2.
+\]
+Here $M_{ij}=M_{ji}$, and diagonal rates have no effect.
+
+\subsection{The star inequality}
+Write $T_{ij}A$ for exchange of the bits at $i,j$ and
+$\partial_{ij}f(A)=f(A)-f(T_{ij}A)$. This operator is self-adjoint and
+$\partial_{ij}^2=2\partial_{ij}$, so
+\[
+          M_{ij}=\langle f,\partial_{ij}f\rangle
+                      =\tfrac12\|\partial_{ij}f\|^2 .
+\]
+
+\begin{lemma}[Octopus inequality for exclusion]\label{lem:octopus}
+Take nonnegative $a_i$ with $a_x=0$ and $d=\sum_i a_i>0$. Then
+\[
+                \sum_{i,j} a_i a_j M_{ij}\le2d\sum_i a_i M_{xi}.
+\]
+\end{lemma}
+\begin{proof}
+For distinct $i,j,x$ we have
+\begin{equation}\label{eq:binary}
+ \partial_{ij}g(A)=\partial_{xj}g(T_{ix}A)+\partial_{ix}g(T_{xj}A).
+\end{equation}
+If the bits at $i,x$ agree, $T_{ix}A=A$ and $T_{ix}T_{xj}A=T_{ij}A$, giving the
+identity by cancellation. The case of agreement at $j,x$ is symmetric. Otherwise $i,j$
+agree and both terms on the right vanish.
+
+Put $B(i,j,k,l)=\langle\partial_{ij} f,\partial_{kl}f\rangle$. Replacing each
+transposition in~\eqref{eq:binary} by identity minus difference gives
+\[
+ \partial_{ix}\partial_{xj}+\partial_{xj}\partial_{ix}
+              =\partial_{ix}+\partial_{xj}-\partial_{ij},
+ \qquad 2B(x,i,x,j)=M_{xi}+M_{xj}-M_{ij}.
+\]
+For distinct $i,j,k,l$ put $P(i,j,k,l)=B(i,j,k,l)$, setting $P=0$ on repetitions.
+Disjoint exchanges commute, so on distinct indices $4P=\|\partial_{ij}\partial_{kl}
+f\|^2$. In particular $P\ge0$. We claim
+\begin{align}\label{eq:replace}
+ P(i,j,k,l)\le {}&P(x,j,k,l)+P(i,x,k,l)\notag\\
+                 &+P(i,j,x,l)+P(i,j,k,x).
+\end{align}
+Only distinct indices outside $x$ need proof. Use~\eqref{eq:binary} on the first pair
+in $\partial_{ij}\partial_{kl}f$, then on the second pair in a separate copy. Adding
+gives twice the mixed difference as a sum of four mixed differences with one index
+replaced by $x$, each evaluated at a transposed configuration. Square, use
+Cauchy--Schwarz, and sum over configurations. Each transposition permutes the layer,
+proving~\eqref{eq:replace}.
+
+To include the overlaps put $U(i,j,k,l)=\one_{\{i=k\}}(M_{ij}+M_{il}-M_{jl})$. Then
+\[
+ 2B(i,j,k,l)=2P(i,j,k,l)+U(i,j,k,l)+U(i,j,l,k)+U(j,i,k,l)+U(j,i,l,k).
+\]
+A single common endpoint gives the overlap identity above. For equal edges the two
+common endpoints each contribute $2M_{ij}$, and a loop gives zero throughout.
+
+For $\sum c_i=0$ let $Q_c$ denote summation over ordered quadruples with weight
+$c_ic_jc_kc_l$. Each $U$ term contributes $-(\sum_i c_i^2)\sum_{j,l}c_jc_lM_{jl}$,
+since the other terms have a free index. Thus
+\[
+ 0\le\Big\|\sum_{i,j}c_i c_j\partial_{ij}f\Big\|^2
+ = Q_c(B)=Q_c(P)-2\Big(\sum_i c_i^2\Big)\sum_{i,j}c_i c_j M_{ij}.
+\]
+Take $c=a-d\one_{\{x\}}$. In $Q_c(P)$ all terms with two or more replacements by $x$
+vanish. The rest sum to the left side of~\eqref{eq:replace} minus its right side,
+summed with weights $a_i a_j a_k a_l$, because $d=\sum_i a_i$. Hence $Q_c(P)\le0$ and
+$\sum_{i,j}c_i c_j M_{ij}\le0$. Expansion gives the result.
+\end{proof}
+
+\subsection{Eliminating a vertex}
+We use a linear test for one inequality. The residual after removing all such tests has
+mean zero on both layers at every site, which permits induction for the other
+inequality.
+
+\begin{lemma}\label{lem:linear}
+For $0<r<n$, $\sum_i g_i=0$ and $F(A)=\sum_{i\in A}g_i$, put $b_0=\binom{n-2}{r-1}$. Then
+\[
+     \sum_A F(A)=0,\quad
+     \|F\|^2=b_0\|g\|^2,\quad \D_{w,r}(F)=b_0\D_w(g).
+\]
+\end{lemma}
+\begin{proof}
+Each site contributes equally often, and $b_0=\kappa D$ by Lemma~\ref{lem:layers}. For
+$i\ne j$, pair sets in the two occupation fibres by exchanging $i$ and $j$. Their
+totals differ by $b_0(g_i-g_j)$ since exactly $b_0$ sets move. Thus the fibre totals
+are $b_0g_i$ up to a common constant. Pair them with $g_i$ for the norm identity. The
+same moving differences give the energy identity for any real rates.
+\end{proof}
+
+\begin{lemma}\label{lem:reduce}
+Delete $x$ and take $a_i=w_{xi}$ for $i\ne x$, $a_x=0$ and $d=\sum a_i$. On the remaining sites put
+\[
+                      w'_{ij}=w_{ij}+a_ia_j/d,
+\]
+omitting the added term for $d=0$. Every nonnegative walk constant for $w$ remains
+admissible for $w'$. For $r=k+1$ and the restrictions $f_0(A)=f(A)$, $f_1(B)=f(B+x)$ to
+the $r$- and $k$-sets of the remaining sites,
+\[
+        \D_{w',r}(f_0)+\D_{w',k}(f_1)\le\D_{w,r}(f).
+\]
+\end{lemma}
+\begin{proof}
+Extend a walk test $g$ by $g_x=\sum_i a_i g_i/d$, taking zero if $d=0$. When $d>0$,
+\[
+     \sum_i a_i(g_i-g_x)^2=\frac1{2d}\sum_{i,j}a_i a_j(g_i-g_j)^2 .
+\]
+Thus the extended energy equals the reduced energy, and the extra vertex only increases
+the counting cost at each fixed centre.
+
+For $i,j$ distinct from $x$, $M_{ij}$ splits as the sum for the two restrictions. The
+extra energy of the reduced rates is $(2d)^{-1}\sum_{i,j}a_i a_j M_{ij}$, bounded by
+the discarded energy $\sum_i a_iM_{xi}$ by Lemma~\ref{lem:octopus}. In the isolated
+case both energies in this comparison vanish.
+\end{proof}
+
+\begin{theorem}[Caputo, Liggett and Richthammer]\label{thm:unit}
+For symmetric nonnegative rates and $1\le r<n$, counting admissibility is equivalent on
+the walk and on exclusion, for every real constant.
+\end{theorem}
+\begin{proof}
+It suffices to consider a positive constant $\alpha$. Applying the exclusion inequality
+to Lemma~\ref{lem:linear} and cancelling $b_0>0$ gives the walk inequality.
+
+For the converse use induction on $n$. A layer of size at most one has zero variance.
+On a nontrivial layer take a centred $f$ and $c_i=D^{-1}\sum_{A\ni i}f(A)$. Write
+$F(A)=\kappa^{-1}\sum_{i\in A}c_i$ and $R=f-F$. We have $\sum c_i=0$. Since $b_0=\kappa
+D$ by Lemma~\ref{lem:layers}, the fibre totals of $F$ are $Dc_i$, with any common
+constant zero by centring. Thus $R$ has zero fibre totals and zero sum. The functions
+$F,R$ are orthogonal. Along each fixed pair $i,j$ the changes of $F$ are constant on
+the moving sets, and those of $R$ sum to zero. Hence their energies add.
+
+The walk bound on $c$ controls $F$ by the linear identities. At any site $x$ both
+restrictions of $R$ have zero sum. Lemma~\ref{lem:reduce} preserves $\alpha$ for the
+reduced walk. By induction the reduced exclusion energies bound $\alpha$ times the
+respective squared norms. Adding and using the reduction inequality gives
+$\alpha\|R\|^2\le\D_{w,r}(R)$, as required.
+\end{proof}
+
+\section{The discrete transition operators}\label{ap:gap}
+Write $P$ for the walk and $P_r$ for the exclusion step. Explicitly,
+\begin{align*}
+ Pg(i)&=\frac1{d_i}\sum_{j\sim i}g(j),\\
+ P_rf(A)&=\frac1{D_A}\sum_{i\in A}\sum_{j\sim i}
+     \left(\one_{\{j\in A\}}f(A)+\one_{\{j\notin A\}}f(A-i+j)\right).
+\end{align*}
+Here the term with $j\in A$ counts rejected proposals. The gap uses the largest
+eigenvalue on the subspace orthogonal to constants in the indicated masses.
+
+\begin{theorem}\label{thm:chains}
+For connected $G$ and $1\le r<n$, the displayed operators are reversible for masses
+$d,D$, respectively. Their gaps $\gamma,\gamma_r$ are positive. A real constant is
+admissible for either energy and its mass cost exactly when it is at most the
+corresponding gap.
+\end{theorem}
+\begin{proof}
+The masses are positive. Both averages preserve nonnegativity and constants, and
+reversing each legal move gives detailed balance. Hence the operators are self-adjoint.
+Pairing each move with its reverse gives
+\[
+   \langle g,(1-P)g\rangle_d=\En(g),\qquad
+   \langle f,(1-P_r)f\rangle_D=\En_r(f).
+\]
+On either space subtract the weighted mean and minimize the energy on the weighted unit
+sphere perpendicular to constants. The sphere is nonempty since each chain has at least
+two states. By the spectral theorem the minimum is one minus the largest eigenvalue on
+that subspace. This minimum is precisely the largest admissible constant since the
+weighted mean minimizes the cost and leaves the energy unchanged on subtraction.
+Nonpositive constants are always admissible. For the walk the minimum is positive by
+connectivity. Theorem~\ref{thm:mean} then gives positivity for exclusion.
+\end{proof}
+
+\begin{corollary}\label{cor:spectral-failure}
+For each $c>0$ and every sufficiently large $m$ the operator gaps on $G_{m,1}$ satisfy
+$r\gamma_r<c\gamma$ simultaneously for $2\le r\le m$.
+\end{corollary}
+\begin{proof}
+By Corollary~\ref{cor:graph-failure} and Theorem~\ref{thm:chains} we have $r\gamma_r<c/3\le c\gamma$.
+\end{proof}
+
+\begin{corollary}\label{cor:spectral-factor}
+For $1\le r<n$, the transfer from every positive admissible walk constant $\alpha$ to
+$c\alpha/r$ on every graph of order $n$ and minimum degree at least $s$ in our class
+holds exactly when $c\gamma\le r\gamma_r$ on all those graphs.
+\end{corollary}
+\begin{proof}
+Take $\alpha=\gamma$ by Theorem~\ref{thm:chains}. Conversely, for $c\ge0$ substitute
+$\alpha\le\gamma$ in the inequality. For $c<0$ admissibility is automatic.
+\end{proof}
+
+\begin{thebibliography}{99}
 \bibitem{CLR}
 P.~Caputo, T.~M. Liggett, and T.~Richthammer,
 \emph{Proof of Aldous' spectral gap conjecture},
 J. Amer. Math. Soc. \textbf{23} (2010), 831--851.
 \doi{10.1090/S0894-0347-10-00659-4}.
+
+\bibitem{Cesi}
+F.~Cesi,
+\emph{A few remarks on the octopus inequality and Aldous' spectral gap conjecture},
+Comm. Algebra \textbf{44} (2016), 279--302.
+\doi{10.1080/00927872.2014.975349}. See also \arx{1310.6156v2}.
 
 \bibitem{DS}
 P.~Diaconis and L.~Saloff-Coste,
@@ -224,9 +1252,20 @@ P.~Diaconis and L.~Saloff-Coste,
 Ann. Appl. Probab. \textbf{3} (1993), 696--730.
 \doi{10.1214/aoap/1177005359}.
 
+\bibitem{DS96}
+P.~Diaconis and L.~Saloff-Coste,
+\emph{Logarithmic Sobolev inequalities for finite Markov chains},
+Ann. Appl. Probab. \textbf{6} (1996), 695--750.
+\doi{10.1214/aoap/1034968224}.
+
 \bibitem{HKS}
 J.~Hermon, G.~Kozma, and J.~Salez,
 \emph{Universality of cutoff for the exclusion process}, preprint (2026),
-\href{https://arxiv.org/abs/2609.31187v2}{arXiv:2609.31187v2}.
+\arx{2609.31187v2}.
+
+\bibitem{lean}
+T.-A. Vu-Le, \emph{Pendant}, Lean~4 formalization of the sharp comparison for discrete
+exclusion (2027).
+\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/6091c0a3ad7cdf60fe2fe8ed96a40cb15b922459/answers/packages/diaconis1993.6-pendant/lean}.\par}
 \end{thebibliography}
 \end{document}
