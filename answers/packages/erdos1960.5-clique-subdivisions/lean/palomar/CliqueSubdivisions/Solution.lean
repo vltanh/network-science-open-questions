@@ -3,6 +3,7 @@ module
 public import CliqueSubdivisions.Surplus
 public import CliqueSubdivisions.Threshold
 public import CliqueSubdivisions.Family
+public import CliqueSubdivisions.Slice
 
 public section
 
@@ -265,5 +266,13 @@ theorem growing_limit (D : ℕ) (R : ℕ → ℕ) (I : ℕ → Finset ℕ) (l L 
     Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
       occurs (H n) (reveal π (m n)))) atTop (𝓝 z) := by
   exact CliqueSubdivisions.growing_limit D R I l L hp v H hH m z hc
+
+theorem slice_variance (F : Finset (Fin n) → ℝ) (m : ℕ) (hm : 1 ≤ m) (hn : m ≤ n)
+    (hF : Monotone F) (h1 : ∀ S e, F (insert e S) ≤ F S + 1) :
+    (∑ π : Equiv.Perm (Fin n), uniformOrder π * F (reveal π m) ^ 2) -
+      (∑ π : Equiv.Perm (Fin n), uniformOrder π * F (reveal π m)) ^ 2 ≤
+    (m : ℝ) * ∑ π : Equiv.Perm (Fin n), uniformOrder π *
+      (F (reveal π m) - F (reveal π (m-1))) := by
+  exact CliqueSubdivisions.slice_variance F m hm hn hF h1
 
 end CliqueSubdivisionsChallenge

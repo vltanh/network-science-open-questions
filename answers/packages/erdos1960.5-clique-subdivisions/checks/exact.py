@@ -85,6 +85,8 @@ def graph_counts(n):
     degrees = []
     subdivision = []
     support4 = []
+    surplus = []
+    moments = defaultdict(Counter)
     for mask in range(1 << len(space)):
         edges = frozenset(e for i, e in enumerate(space) if mask >> i & 1)
         graph = adjacency(n, edges)
@@ -100,6 +102,19 @@ def graph_counts(n):
         deg = tuple(len(neighbours & vertices) if v in vertices else 0
                     for v, neighbours in enumerate(graph))
         degrees.append(deg)
+        x = len(inside) - len(vertices)
+        surplus.append(x)
+        branch_reach = {v for v in vertices if deg[v] >= 3}
+        frontier = list(branch_reach)
+        while frontier:
+            for v in (graph[frontier.pop()] & vertices) - branch_reach:
+                branch_reach.add(v)
+                frontier.append(v)
+        complex_edges = {edge for edge in inside if edge[0] in branch_reach}
+        assert len(complex_edges) == x + len(branch_reach)
+        for limit in (1, 2, 4, n * n):
+            y = min(x, limit)
+            moments[limit, len(edges)][y] += 1
         has = topological_five(graph)
         subdivision.append(has)
         assert not has or sum(k >= 4 for k in deg) >= 5
@@ -108,10 +123,20 @@ def graph_counts(n):
             if edge not in edges:
                 continue
             prev = mask ^ (1 << i)
-            assert all(x <= y for x, y in zip(degrees[prev], deg))
+            assert x - surplus[prev] == int(edge in complex_edges)
+            assert all(a <= b for a, b in zip(degrees[prev], deg))
             assert not subdivision[prev] or has
             if support4[mask] is not None and sum(k >= 4 for k in degrees[prev]) < deg.count(4):
                 assert edge in support4[mask]
+
+    for (limit, m), freq in moments.items():
+        if not m:
+            continue
+        past = moments[limit, m - 1]
+        old_mean = Fraction(sum(x * f for x, f in past.items()), past.total())
+        mean = Fraction(sum(x * f for x, f in freq.items()), freq.total())
+        second = Fraction(sum(x**2 * f for x, f in freq.items()), freq.total())
+        assert second - mean**2 <= m * (mean - old_mean)
 
     for (key, _), freq in counts.items():
         assert set(freq) == eligible[key] and len(set(freq.values())) == 1
@@ -202,6 +227,8 @@ def pairing_check(deg, simple_counts):
     assert simple == simple_counts[deg] * prod(factorial(d) for d in deg)
     z = deg.count(2)
     q = len(branch) // 2
+    unused = sum((z - sum(parts)) * f for (_, parts), f in count.items())
+    assert (len(branch) + 1) * unused == z * count.total()
     # Count the labels, orientations and arbitrary pairing of unused cycle stubs.
     for (_, parts), multiplicity in count.items():
         j = sum(parts)
@@ -243,6 +270,41 @@ def degree_weights(s, cutoff):
                 assert moments[u, d, a] <= comb(s, a) * tail**a * weight[u]
 
 
+def conditioning(s, cutoff):
+    """Compare the degree law and Poisson weights after fixing both totals."""
+    theta, z = Fraction(7, 3), Fraction(2, 5)
+    values = range(cutoff + 1)
+    coeff = [Fraction(2, factorial(i + 2)) for i in values]
+    rates = [theta * c * z**i for i, c in enumerate(coeff)]
+    degree_mass = Counter()
+    for x in product(values, repeat=s):
+        u = sum(x)
+        if u <= s:
+            degree_mass[u, tuple(x.count(i) for i in values[2:])] += prod(coeff[i] for i in x)
+    poisson_mass = Counter()
+    for high in product(range(s + 1), repeat=cutoff - 1):
+        excess = sum(i * v for i, v in enumerate(high, start=2))
+        for u in range(s + 1):
+            low = (s - u + excess - sum(high), u - excess)
+            if min(low) < 0:
+                continue
+            y = low + high
+            weight = prod(a**v / factorial(v) for a, v in zip(rates, y))
+            poisson_mass[u, high] = factorial(s) * weight / (theta**s * z**u)
+    assert poisson_mass == degree_mass
+
+
+def poisson_modes():
+    for denominator in (1, 3, 7):
+        for numerator in range(1, 50):
+            a = Fraction(numerator, denominator)
+            j = int(a)
+            peak = a**j / factorial(j)
+            for k in range(-3, 70):
+                mass = 0 if k < 0 else a**k / factorial(k)
+                assert 0 <= 1 - mass / peak <= ((k - a)**2 + 1) / a
+
+
 def truncated_inversion():
     for n in range(45):
         for j in range(n+3):
@@ -280,9 +342,11 @@ def main():
     for s in range(1, 7):
         for cutoff in range(1, 5):
             degree_weights(s, cutoff)
+            conditioning(s, cutoff)
+    poisson_modes()
     truncated_inversion()
     marked_probability()
-    print("Finite core laws, pairings, first appearances, degree bounds and inversion passed.")
+    print("Core and surplus checks, pairings, degree laws, first appearances and inversion passed.")
 
 
 if __name__ == "__main__":
