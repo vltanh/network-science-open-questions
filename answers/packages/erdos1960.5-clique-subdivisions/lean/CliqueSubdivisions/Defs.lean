@@ -252,6 +252,45 @@ def ProfileControl (H : SimpleGraph (Fin k)) (D : ℕ) (L : ℕ → ℕ → ℕ)
         stepCost (hubs D (demand H D)) (good n m)
           (unready H D (L n (m.val+1))) m) atTop (𝓝 0)
 
+/-- Every path between distinct high-degree sites has length at least l. -/
+def Separated (D l : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ x ∈ core G, ∀ y ∈ core G, x ≠ y →
+    D ≤ (nbr G (core G) x).card → D ≤ (nbr G (core G) y).card →
+    ∀ (M : ℕ) (p : Route G x y M), l ≤ p.len
+
+def available (D R l L : ℕ) (S : EdgeSet n) : Prop :=
+  Nonempty (Router (host S) R L) ∧ R ≤ supply (host S) (D-1) ∧ Separated D l (host S)
+
+/-- The first step for each demand works for all targets with that demand. -/
+def familyHit (D R : ℕ) (I : Finset ℕ) (l L : ℕ → ℕ) (π : Ordering n) : Prop :=
+  ∀ b ∈ I, ∃ m, arrives (hubs D b) π m ∧ Separated D (l m) (host (reveal π m)) ∧
+    ∀ k ≤ R, ∀ H : SimpleGraph (Fin k), (∀ i, 2 ≤ deg H i) → Antitone (deg H) →
+      (∀ i, deg H i ≤ D) → demand H D = b → arrives (occurs H) π m ∧
+        Contains H (host (reveal π m)) (L m)
+
+def covered (D : ℕ) (I : Finset ℕ) (W : Finset (Fin (n.choose 2)))
+    (good : Fin (n.choose 2) → EdgeSet n → Prop) (π : Ordering n) : Prop :=
+  (∀ b ∈ I, ∃ m ∈ W, arrives (hubs D b) π (m.val+1)) ∧
+    ∀ m ∈ W, good m (through π m)
+
+/-- Uniform bounds on pivot counts and the chance of failure at a fixed step. -/
+def stepEstimates (D R : ℕ) (I : Finset ℕ) (l L : ℕ → ℕ) (W : Finset (Fin (n.choose 2)))
+    (good : Fin (n.choose 2) → EdgeSet n → Prop) (U δ : ℝ) : Prop :=
+  0 ≤ U ∧ ∀ m ∈ W, n ≤ 2 * (m.val+1) ∧
+    prob uniformOrder (fun π : Ordering n => good m (through π m) ∧
+      ¬ available D R (l (m.val+1)) (L (m.val+1)) (through π m)) ≤ δ ∧
+    ∀ b ∈ I, (∑ π : Ordering n, if good m (through π m) then uniformOrder π *
+      ((pivots (hubs D b) (through π m)).card : ℝ)^2 else 0) ≤ U^2
+
+def UniformProfiles (D : ℕ) (R : ℕ → ℕ) (I : ℕ → Finset ℕ) (l L : ℕ → ℕ → ℕ) : Prop :=
+  ∀ ε : ℝ, 0 < ε →
+    ∃ (W : ∀ n : ℕ, Finset (Fin (n.choose 2))) (good : ∀ n, Fin (n.choose 2) → EdgeSet n → Prop)
+      (U δ : ℕ → ℝ),
+      (∀ᶠ n in atTop, 1 - ε ≤ prob uniformOrder (covered D (I n) (W n) (good n)) ∧
+        stepEstimates D (R n) (I n) (l n) (L n) (W n) (good n) (U n) (δ n)) ∧
+      Tendsto (fun n => (I n).card * ((W n).card : ℝ) *
+        (U n * Real.sqrt (δ n) / ((n:ℝ)/2))) atTop (𝓝 0)
+
 end
 
 end CliqueSubdivisions
