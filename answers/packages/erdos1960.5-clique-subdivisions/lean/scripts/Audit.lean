@@ -38,6 +38,10 @@ import all CliqueSubdivisions.HistogramProduct
 import all CliqueSubdivisions.HistogramRare
 import all CliqueSubdivisions.HistogramRates
 import all CliqueSubdivisions.HistogramTransfer
+import all CliqueSubdivisions.Marginal
+import all CliqueSubdivisions.MarginalGraph
+import all CliqueSubdivisions.MarginalPositive
+import all CliqueSubdivisions.MarginalSupply
 import all CliqueSubdivisions.Solution
 
 open Lean Elab Command
@@ -46,6 +50,12 @@ open Lean Elab Command
 elab "#audit_package" : command => do
   let env ← getEnv
   let targets : List Name := [
+    `CliqueSubdivisionsChallenge.core_histogram_limit,
+    `CliqueSubdivisionsChallenge.supply_from_histogram,
+    `CliqueSubdivisionsChallenge.positive_count_limit,
+    `CliqueSubdivisionsChallenge.positive_clique_limit,
+    `CliqueSubdivisionsChallenge.fixed_marginal,
+    `CliqueSubdivisionsChallenge.independent_marginal,
     `CliqueSubdivisionsChallenge.core_replacement,
     `CliqueSubdivisionsChallenge.uniform_core,
     `CliqueSubdivisionsChallenge.necessary,

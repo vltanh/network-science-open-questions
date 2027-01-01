@@ -5,6 +5,7 @@ public import CliqueSubdivisions.Threshold
 public import CliqueSubdivisions.Family
 public import CliqueSubdivisions.Slice
 public import CliqueSubdivisions.Histogram
+public import CliqueSubdivisions.Marginal
 
 public section
 
@@ -355,5 +356,56 @@ theorem histogram_mixture {Ω : ℕ → Type} [∀ n, Fintype (Ω n)] (ζ : ℕ 
     Tendsto (fun n => variation (fun y => ∑ i, w n i * p n i y)
       (poissonSequence (degreeRates n (ζ n)))) atTop (𝓝 0) := by
   exact CliqueSubdivisions.histogram_mixture ζ w s u p hw hw₁ hp hp₁ hζ hzeta hlarge htight hsimple
+
+theorem core_histogram_limit (w : ∀ n, EdgeSet n → ℝ) (ζ : ℕ → ℝ)
+    (hw : ∀ n S, 0 ≤ w n S) (hw₁ : ∀ n, ∑ S, w n S = 1)
+    (hζ : ∀ᶠ n in atTop, 0 < ζ n) (hzeta : Tendsto ζ atTop (𝓝 0))
+    (hlarge : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 3) atTop atTop)
+    (htight : TightProfiles w ζ) (hsimple : SimplicityComparison w) :
+    Tendsto (fun n => variation (graphMass (w n)) (poissonSequence (degreeRates n (ζ n))))
+      atTop (𝓝 0) := by
+  exact CliqueSubdivisions.core_histogram_limit w ζ hw hw₁ hζ hzeta hlarge htight hsimple
+
+theorem supply_from_histogram (D b : ℕ) (hD : 4 ≤ D) (t : ℝ) (ht : 0 < t)
+    (w : ∀ n, EdgeSet n → ℝ) (ζ : ℕ → ℝ) (hw : ∀ n S, 0 ≤ w n S)
+    (hζ : ∀ᶠ n in atTop, 0 < ζ n) (hzeta : Tendsto ζ atTop (𝓝 0))
+    (hDmean : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ D) atTop (𝓝 ((2*t)^D)))
+    (hhist : Tendsto (fun n => variation (graphMass (w n))
+      (poissonSequence (degreeRates n (ζ n)))) atTop (𝓝 0)) :
+    Tendsto (fun n => prob (w n) (hubs D b)) atTop (𝓝 (tail (intensity D t) b)) := by
+  exact CliqueSubdivisions.supply_from_histogram D b hD t ht w ζ hw hζ hzeta hDmean hhist
+
+theorem positive_count_limit (D b : ℕ) (hD : 4 ≤ D) (t : ℝ) (ht : 0 < t)
+    (hp : PositiveProfiles D) (hs : PositiveSimplicity D) :
+    Tendsto (fun n => prob (independent (edgeProb n D t)) (hubs (n := n) D b))
+      atTop (𝓝 (tail (intensity D t) b)) := by
+  exact CliqueSubdivisions.positive_count_limit D b hD t ht hp hs
+
+theorem positive_clique_limit (D : ℕ) (hD : 4 ≤ D) (t : ℝ) (ht : 0 < t)
+    (hp : PositiveProfiles D) (hs : PositiveSimplicity D) (hr : PositiveRouting D) :
+    Tendsto (fun n => prob (independent (edgeProb n D t))
+      (occurs (n := n) (⊤ : SimpleGraph (Fin (D+1)))))
+      atTop (𝓝 (tail (intensity D t) (D+1))) := by
+  exact CliqueSubdivisions.positive_clique_limit D hD t ht hp hs hr
+
+theorem fixed_marginal (D : ℕ) (hD : 4 ≤ D) (hp : PositiveProfiles D)
+    (hs : PositiveSimplicity D) (hr : PositiveRouting D) (m : ℕ → ℕ) :
+    let scale := fun n => rescaled n D (m n)
+    let q := fun n => prob uniformOrder (fun π : Ordering n =>
+      occurs (⊤ : SimpleGraph (Fin (D+1))) (reveal π (m n)))
+    (∀ t : ℝ, Tendsto scale atTop (𝓝 t) → Tendsto q atTop (𝓝 (tail (intensity D t) (D+1)))) ∧
+    (Tendsto scale atTop atBot → Tendsto q atTop (𝓝 0)) ∧
+    (Tendsto scale atTop atTop → Tendsto q atTop (𝓝 1)) := by
+  exact CliqueSubdivisions.fixed_marginal D hD hp hs hr m
+
+theorem independent_marginal (D : ℕ) (hD : 4 ≤ D) (hp : PositiveProfiles D)
+    (hs : PositiveSimplicity D) (hr : PositiveRouting D)
+    (p : ℕ → ℝ) (hprob : ∀ n, p n ∈ Set.Icc (0:ℝ) 1) :
+    let scale := fun n : ℕ => ((n:ℝ)*p n-1) * (n:ℝ)^(1/(D:ℝ))
+    let q := fun n => prob (independent (p n)) (occurs (n := n) (⊤ : SimpleGraph (Fin (D+1))))
+    (∀ t : ℝ, Tendsto scale atTop (𝓝 t) → Tendsto q atTop (𝓝 (tail (intensity D t) (D+1)))) ∧
+    (Tendsto scale atTop atBot → Tendsto q atTop (𝓝 0)) ∧
+    (Tendsto scale atTop atTop → Tendsto q atTop (𝓝 1)) := by
+  exact CliqueSubdivisions.independent_marginal D hD hp hs hr p hprob
 
 end CliqueSubdivisionsChallenge
