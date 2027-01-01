@@ -1,5 +1,6 @@
 """Compare fresh Challenge and Solution exports from a trusted project build."""
 
+from argparse import ArgumentParser
 import json
 import os
 from pathlib import Path
@@ -46,4 +47,7 @@ def replay(project):
 
 
 if __name__ == "__main__":
-    replay(Path(__file__).resolve().parents[1] / "lean")
+    parser = ArgumentParser()
+    parser.add_argument("project", type=Path, nargs="?",
+                        default=Path(__file__).resolve().parents[1] / "lean")
+    replay(parser.parse_args().project.resolve())

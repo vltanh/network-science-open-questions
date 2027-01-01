@@ -121,18 +121,19 @@ lemma weight_pos (hw : 0 < w) (S : EdgeSet n) : 0 ≤ independent (w/(1+w)) S :=
   positivity
 
 /-- A simultaneous concentration estimate for core size and surplus. -/
-lemma finite_error (hn : 0 < n) (hz : Small z) (hw : 0 < w) (hc : parameter z = n*w)
-    (hg : 1 ≤ n*z^3) (hC : 0 < C) (ht : 2*C / √(n*z^3) ≤ 1/8) :
+lemma finite_error_of_remote (hn : 0 < n) (hz : Small z) (hw : 0 < w) (hc : parameter z = n*w)
+    (hg : 1 ≤ n*z^3) (hC : 0 < C) (ht : 2*C / √(n*z^3) ≤ 1/8)
+    {r : ℝ} (hr : prob (independent (w/(1+w))) (fun S : EdgeSet n => ¬centered w z S) ≤ r) :
     prob (independent (w/(1+w))) (fun S : EdgeSet n =>
       ¬ nearProfile (coreSize S) (coreSurplus S) n z (2*C / √(n*z^3))) ≤
-      remoteError n z + exp (-C)*(momentCap*12 + momentCap*12) := by
+      r + exp (-C)*(momentCap*12 + momentCap*12) := by
   let i := inverse n z
   have hh : |i| ≤ 1 := inverse_small hg
   have hu : n*z^3*i^2 = 1 := inverse_sq hn hz
   have hp := aggregate_moment hz hn hw hc hg hh hu.le
   have hm := aggregate_moment hz hn hw hc hg (h := -i)
     (by rwa [abs_neg]) (by rw [neg_sq,hu])
-  refine le_trans ?_ (add_le_add (remote_prob hz hn hw hc)
+  refine le_trans ?_ (add_le_add hr
     (mul_le_mul_of_nonneg_left (add_le_add hp hm) (exp_pos _).le))
   rw [prob,prob,← sum_add_distrib,mul_sum,← sum_add_distrib]
   apply sum_le_sum
@@ -159,6 +160,13 @@ lemma finite_error (hn : 0 < n) (hz : Small z) (hw : 0 < w) (hc : parameter z = 
   split
   · exact le_rfl
   exact h₀
+
+lemma finite_error (hn : 0 < n) (hz : Small z) (hw : 0 < w) (hc : parameter z = n*w)
+    (hg : 1 ≤ n*z^3) (hC : 0 < C) (ht : 2*C / √(n*z^3) ≤ 1/8) :
+    prob (independent (w/(1+w))) (fun S : EdgeSet n =>
+      ¬ nearProfile (coreSize S) (coreSurplus S) n z (2*C / √(n*z^3))) ≤
+      remoteError n z + exp (-C)*(momentCap*12 + momentCap*12) := by
+  exact finite_error_of_remote hn hz hw hc hg hC ht (remote_prob hz hn hw hc)
 
 end
 

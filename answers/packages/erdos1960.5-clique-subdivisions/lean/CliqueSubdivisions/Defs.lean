@@ -92,6 +92,10 @@ structure Router (G : SimpleGraph (Fin n)) (k L : ℕ) where
 /-- First index with the indicated property. -/
 def First (P : ℕ → Prop) (m : ℕ) : Prop := P m ∧ ∀ i < m, ¬ P i
 
+def width (n D : ℕ) : ℝ := (n : ℝ) ^ (1 - 1 / (D : ℝ))
+
+def rescaled (n D : ℕ) (m : ℝ) : ℝ := (2*m-n) / width n D
+
 /-- Relative degree weights at surplus j above two. -/
 def coeff (j : ℕ) : ℝ := 2 / ((j + 2).factorial : ℝ)
 
@@ -183,10 +187,6 @@ def uniformOrder (_π : Equiv.Perm (Fin n)) : ℝ :=
 /-- Mass of an individual edge set in the independent experiment. -/
 def independent (p : ℝ) (S : Finset (Fin n)) : ℝ :=
   p ^ S.card * (1-p) ^ (n-S.card)
-
-def width (n D : ℕ) : ℝ := (n : ℝ) ^ (1 - 1 / (D : ℝ))
-
-def rescaled (n D : ℕ) (m : ℝ) : ℝ := (2*m-n) / width n D
 
 /-- The positive-window edge probability clipped to the unit interval. -/
 def edgeProb (n D : ℕ) (t : ℝ) : ℝ :=
@@ -447,5 +447,66 @@ namespace CliqueSubdivisions
 def routeEligible {n : ℕ} (D k : ℕ) (S : EdgeSet n) : Prop :=
   k^7 ≤ coreSurplus S ∧ 32 ≤ coreSize S ∧ 160*(D+1)*coreSurplus S ≤ coreSize S ∧
     hubs D (D+1) S ∧ ¬ hubs (D+1) 1 S
+
+end CliqueSubdivisions
+
+namespace CliqueSubdivisions
+
+open Finset Filter Topology
+open scoped Classical BigOperators
+noncomputable section
+
+/-- The normalized excess at step m for a demand of b vertices of degree at least D. -/
+def growthScale (n D b : ℕ) (m : ℝ) : ℝ :=
+  D * Real.sqrt b * ((2*m/n - 1) / (((D.factorial:ℝ)*b/n)^(1/(D:ℝ))/2) - 1)
+
+namespace Bare
+
+/-- Uniform graph law after m edge arrivals. -/
+def prefixMass (n m : ℕ) (S : EdgeSet n) :=
+  prob uniformOrder (fun π : Ordering n => reveal π m = S)
+
+/-- Independent edges at mean parameter z/(1−exp(−z)), or the fixed step with
+twice its edge count equal to n times this parameter. -/
+def AtParameter (n : ℕ) (z : ℝ) (w : EdgeSet n → ℝ) : Prop :=
+  w = independent (z / ((n:ℝ)*(1 - Real.exp (-z)))) ∨
+    ∃ m : ℕ, 2*(m:ℝ) = n*(z/(1 - Real.exp (-z))) ∧ w = prefixMass n m
+
+def surplusScale (n : ℕ) (z : ℝ) := (n:ℝ)*z^3
+def reach (n : ℕ) (z : ℝ) := 2*Real.log (surplusScale n z)/z
+def roots (n : ℕ) (z δ : ℝ) := ⌊(surplusScale n z)^(δ/16)⌋₊
+
+end Bare
+
+namespace GrowingPivot.Bracket
+
+/-- Twice the normalized excess at the step with m edges. -/
+def stepZ (n m : ℕ) : ℝ := 2 * (2 * (m:ℝ) / n - 1)
+
+end GrowingPivot.Bracket
+
+namespace Arrival
+
+namespace Exponential
+
+/-- Independent streams indexed by degree and waiting time. -/
+abbrev Ω := ℕ × ℕ → ℝ
+
+/-- The first gap in stream d has index zero. -/
+def gap (d i : ℕ) (ω : Ω) := ω (d,i)
+
+/-- Time of arrival b on the unit intensity scale, with arrival zero at the origin. -/
+def Γ (d b : ℕ) (ω : Ω) := ∑ i ∈ range b, gap d i ω
+
+end Exponential
+
+open Exponential
+
+/-- Inverse integrated intensity applied to the arrival of rank b. -/
+def lag (d b : ℕ) (ω : Ω) := ((d.factorial:ℝ)*Γ d b ω)^((d:ℝ)⁻¹)/2
+
+end Arrival
+
+end
 
 end CliqueSubdivisions
