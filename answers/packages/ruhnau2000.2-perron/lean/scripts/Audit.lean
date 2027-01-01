@@ -5,11 +5,29 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all Broom.Attainment
+import all Broom.Comparisons
 import all Broom.Costs
 import all Broom.Defs
+import all Broom.DegreeSix
+import all Broom.Derivative
+import all Broom.GraphForest
+import all Broom.Handles
+import all Broom.Normalization
+import all Broom.Optimization
+import all Broom.Parent
+import all Broom.PathCosts
+import all Broom.Paths
+import all Broom.Peak
+import all Broom.Perron
+import all Broom.Rigidity
+import all Broom.RootBounds
 import all Broom.Slope
 import all Broom.Solution
+import all Broom.Spectral
+import all Broom.Tangents
 import all Broom.Tree
+import all Broom.Uniform
 
 open Lean Elab Command
 
@@ -18,18 +36,102 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``Broom.tree),
-   ("Lemma 2", ``Broom.merge),
-   ("Lemma 3", ``Broom.costs),
-   ("Lemma 4", ``Broom.slope),
-   ("Lemma 5", ``Broom.limitCost)]
+  [("Lemma 5", ``Broom.tree),
+   ("Lemma 3", ``Broom.merge),
+   ("Lemma 6", ``Broom.costs),
+   ("Lemma 8", ``Broom.slope),
+   ("Lemma 10", ``Broom.limitCost),
+   ("Path formulas", ``Broom.pathClosed),
+   ("Boundary values", ``Broom.pathBoundary),
+   ("Path increments", ``Broom.pathIncrements),
+   ("Strict subadditivity", ``Broom.strictMerge),
+   ("Path profile", ``Broom.pathProfile),
+   ("Determinant identity", ``Broom.pathDeterminant),
+   ("Deep mass difference", ``Broom.deepIncrement),
+   ("Subadditivity at the cutoff", ``Broom.tailSubadditive),
+   ("Canonical forest comparison", ``Broom.pathTree),
+   ("Root bounds", ``Broom.rootCosts),
+   ("Strong root bound", ``Broom.strongRootCosts),
+   ("Spectral monotonicity", ``Broom.pathAntitone),
+   ("Pointwise path limits", ``Broom.pathLimit),
+   ("Degree six root", ``Broom.degreeSixRoot),
+   ("Derivative estimate", ``Broom.pathDerivative),
+   ("Feasible monotonicity", ``Broom.feasibleIncreasing),
+   ("Degree six forest bound", ``Broom.degreeSixBound),
+   ("Endpoint comparison", ``Broom.degreeSixUpper),
+   ("Limit of the centrality", ``Broom.degreeSixLimit),
+   ("Order nine", ``Broom.upperAtNine),
+   ("Small spectral radius", ``Broom.smallRadius),
+   ("Large degrees", ``Broom.degreeSevenEight),
+   ("Uniform comparison", ``Broom.uniformComparison),
+   ("Low degrees", ``Broom.lowDegree),
+   ("Scalar star bound", ``Broom.starOptimum),
+   ("Scalar broom bound", ``Broom.broomOptimum),
+   ("Graph forest", ``Broom.peakForest),
+   ("Bounds at a peak", ``Broom.peakRadius),
+   ("Graph reduction", ``Broom.graphRootData),
+   ("Orders one and two", ``Broom.tinyOrders),
+   ("Star characterization", ``Broom.graphStar),
+   ("Broom characterization", ``Broom.graphBroom),
+   ("Star attainment", ``Broom.starAttainment),
+   ("Broom attainment", ``Broom.broomAttainment),
+   ("Positive eigenvector existence", ``Broom.perronExists),
+   ("Spectral dominance", ``Broom.perronDominates),
+   ("Uniqueness up to scale", ``Broom.perronUnique),
+   ("Normalizations", ``Broom.normalizePeak),
+   ("Star share", ``Broom.starShare),
+   ("Broom share", ``Broom.broomShare),
+   ("Star centralization", ``Broom.starDeficit),
+   ("Broom centralization", ``Broom.broomDeficit)]
 
 meta def solutionResults : List Name :=
   [``BroomChallenge.tree,
    ``BroomChallenge.merge,
    ``BroomChallenge.costs,
    ``BroomChallenge.slope,
-   ``BroomChallenge.limitCost]
+   ``BroomChallenge.limitCost,
+   ``BroomChallenge.pathClosed,
+   ``BroomChallenge.pathBoundary,
+   ``BroomChallenge.pathIncrements,
+   ``BroomChallenge.strictMerge,
+   ``BroomChallenge.pathProfile,
+   ``BroomChallenge.pathDeterminant,
+   ``BroomChallenge.deepIncrement,
+   ``BroomChallenge.tailSubadditive,
+   ``BroomChallenge.pathTree,
+   ``BroomChallenge.rootCosts,
+   ``BroomChallenge.strongRootCosts,
+   ``BroomChallenge.pathAntitone,
+   ``BroomChallenge.pathLimit,
+   ``BroomChallenge.degreeSixRoot,
+   ``BroomChallenge.pathDerivative,
+   ``BroomChallenge.feasibleIncreasing,
+   ``BroomChallenge.degreeSixBound,
+   ``BroomChallenge.degreeSixUpper,
+   ``BroomChallenge.degreeSixLimit,
+   ``BroomChallenge.upperAtNine,
+   ``BroomChallenge.smallRadius,
+   ``BroomChallenge.degreeSevenEight,
+   ``BroomChallenge.uniformComparison,
+   ``BroomChallenge.lowDegree,
+   ``BroomChallenge.starOptimum,
+   ``BroomChallenge.broomOptimum,
+   ``BroomChallenge.peakForest,
+   ``BroomChallenge.peakRadius,
+   ``BroomChallenge.graphRootData,
+   ``BroomChallenge.tinyOrders,
+   ``BroomChallenge.graphStar,
+   ``BroomChallenge.graphBroom,
+   ``BroomChallenge.starAttainment,
+   ``BroomChallenge.broomAttainment,
+   ``BroomChallenge.perronExists,
+   ``BroomChallenge.perronDominates,
+   ``BroomChallenge.perronUnique,
+   ``BroomChallenge.normalizePeak,
+   ``BroomChallenge.starShare,
+   ``BroomChallenge.broomShare,
+   ``BroomChallenge.starDeficit,
+   ``BroomChallenge.broomDeficit]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -1,11 +1,10 @@
 version: v0.4
 project:
   name: The largest share of eigenvector centrality
-  description: For connected simple graphs the maximum share of eigenvector centrality is attained by
-    the star through order eight and by a broom of root degree six thereafter. A forest comparison bounds
-    both the first layer and the deeper mass.
+  description: Among connected simple graphs, the maximum share of adjacency eigenvector centrality is
+    attained by the star through order eight and by the degree six broom thereafter.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -21,7 +20,7 @@ sources:
 - title: The largest share of eigenvector centrality
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Manuscript, docs/paper.pdf
 - title: Eigenvector-centrality, a node-centrality?
   authors:
   - Britta Ruhnau
@@ -31,8 +30,9 @@ sources:
   note: Presents the normalization problems and a counterexample to star optimality.
 related_formalizations: []
 status:
-  scope: Weighted forests satisfying local eigenvector inequalities, scalar profiles with specified recurrences
-    and subadditivity, a slope inequality and the infinite profile identity.
+  scope: Positive adjacency eigenvectors on connected finite simple graphs, their extremal coordinates
+    and centralization, equality cases, attainment and limiting share. The proof includes path comparisons,
+    differentiation and rational estimates.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -50,46 +50,261 @@ automation:
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
       and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: The project maintainer directs the research. Automated assistance covers mathematical arguments,
+    Lean proofs, independent review and exposition. See CREDITS.md for the tools and dated log.
 fidelity:
-  divergences: The path profile hypotheses, reduction from graphs, equality cases, walk expansions and
-    optimization are manuscript arguments. Finite comparisons use rational arithmetic separately. The
-    extremal theorem is outside Lean.
+  divergences: The formal equality predicates describe the complete neighbor sets and vertex partition
+    of the rooted graph. The spectral dominance comparison uses the coordinate eigenvalue equations over
+    a normed field.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated review checked branch induction, equality cases, derivatives, finite comparisons
-    and uniform bounds. Expert review remains open.
+  notes: Independent automated review checked the question, forest induction, equality cases, derivatives,
+    finite comparisons and uniform estimates. Expert review remains open.
 alignment:
   namespace: BroomChallenge
   statements:
-  - source: Lemma 1
+  - source: Lemma 5
     lean: BroomChallenge.tree
     module: Broom.Solution
     status: proved
     note: Both weight bounds by forest induction for a nonnegative subadditive profile satisfying the
       path recursions.
-  - source: Lemma 2
+  - source: Lemma 3
     lean: BroomChallenge.merge
     module: Broom.Solution
     status: proved
     note: Subadditivity from antitone increments and a zero initial value.
-  - source: Lemma 3
+  - source: Lemma 6
     lean: BroomChallenge.costs
     module: Broom.Solution
     status: proved
     note: First layer and deeper mass for antitone gain increments and a subadditive minorant of the path
       tail.
-  - source: Lemma 4
+  - source: Lemma 8
     lean: BroomChallenge.slope
     module: Broom.Solution
     status: proved
     note: Positive derivative from the displayed scalar inequalities with $z=q^j$ and $\ell=j+1$.
-  - source: Lemma 5
+  - source: Lemma 10
     lean: BroomChallenge.limitCost
     module: Broom.Solution
     status: proved
     note: Exact identity in the variable $q$.
+  - source: Lemma 4
+    lean: BroomChallenge.pathClosed
+    module: Broom.Solution
+    status: proved
+    note: The rational path formulas in the parameter q.
+  - source: Lemma 4
+    lean: BroomChallenge.pathBoundary
+    module: Broom.Solution
+    status: proved
+    note: The limiting path formulas at the spectral boundary.
+  - source: Lemma 4
+    lean: BroomChallenge.pathIncrements
+    module: Broom.Solution
+    status: proved
+    note: The path sequences increase with nonincreasing increments.
+  - source: Lemma 3
+    lean: BroomChallenge.strictMerge
+    module: Broom.Solution
+    status: proved
+    note: Strict decrease of the increments forces strict subadditivity for positive inputs.
+  - source: Lemma 4
+    lean: BroomChallenge.pathProfile
+    module: Broom.Solution
+    status: proved
+    note: The path recurrences supply the profile and the strict concavity of its gain.
+  - source: Lemma 6
+    lean: BroomChallenge.pathDeterminant
+    module: Broom.Solution
+    status: proved
+    note: The determinant identity for path polynomials, with both indices shifted by one.
+  - source: Lemma 6
+    lean: BroomChallenge.deepIncrement
+    module: Broom.Solution
+    status: proved
+    note: Consecutive differences of the deeper mass.
+  - source: Lemma 6
+    lean: BroomChallenge.tailSubadditive
+    module: Broom.Solution
+    status: proved
+    note: The deeper cost has decreasing increments and is subadditive above the spectral cutoff.
+  - source: Lemma 5
+    lean: BroomChallenge.pathTree
+    module: Broom.Solution
+    status: proved
+    note: Canonical path comparisons for the first layer and total mass.
+  - source: Lemma 6
+    lean: BroomChallenge.rootCosts
+    module: Broom.Solution
+    status: proved
+    note: A normalized root with degree k+1 and m deeper vertices.
+  - source: Lemma 6
+    lean: BroomChallenge.strongRootCosts
+    module: Broom.Solution
+    status: proved
+    note: The exact finite-path lower bound beyond the first layer.
+  - source: Lemma 7
+    lean: BroomChallenge.pathAntitone
+    module: Broom.Solution
+    status: proved
+    note: Each finite mass is nonincreasing in the spectral parameter.
+  - source: Lemma 11
+    lean: BroomChallenge.pathLimit
+    module: Broom.Solution
+    status: proved
+    note: Pointwise convergence of the path weights at every spectral parameter above two.
+  - source: Lemma 9
+    lean: BroomChallenge.degreeSixRoot
+    module: Broom.Solution
+    status: proved
+    note: The degree-six secular equation has a unique root in the indicated interval.
+  - source: Lemma 7
+    lean: BroomChallenge.pathDerivative
+    module: Broom.Solution
+    status: proved
+    note: The omitted depth gives the positive term in the derivative estimate for every nonempty path.
+  - source: Lemma 9
+    lean: BroomChallenge.feasibleIncreasing
+    module: Broom.Solution
+    status: proved
+    note: The finite cost is strictly increasing from the root onward.
+  - source: Lemma 9
+    lean: BroomChallenge.degreeSixBound
+    module: Broom.Solution
+    status: proved
+    note: Degree six in the normalized forest model, including the spectral parameter forced by equality.
+  - source: Lemma 11
+    lean: BroomChallenge.degreeSixUpper
+    module: Broom.Solution
+    status: proved
+    note: Comparison with the endpoint and the limiting profile.
+  - source: Lemma 11
+    lean: BroomChallenge.degreeSixLimit
+    module: Broom.Solution
+    status: proved
+    note: The degree-six roots and normalized centralities converge by comparison at the fixed endpoint.
+  - source: Lemma 12
+    lean: BroomChallenge.upperAtNine
+    module: Broom.Solution
+    status: proved
+    note: At order nine the broom beats the star.
+  - source: Lemma 12
+    lean: BroomChallenge.smallRadius
+    module: Broom.Solution
+    status: proved
+    note: The weak cost excludes a nonempty deeper layer at small spectral radius.
+  - source: Lemma 12
+    lean: BroomChallenge.degreeSevenEight
+    module: Broom.Solution
+    status: proved
+    note: Degree seven and eight cannot minimize the mass.
+  - source: Lemma 12
+    lean: BroomChallenge.uniformComparison
+    module: Broom.Solution
+    status: proved
+    note: Uniform comparison between consecutive path lengths, from length three.
+  - source: Lemma 12
+    lean: BroomChallenge.lowDegree
+    module: Broom.Solution
+    status: proved
+    note: The low-degree bound above the cutoff.
+  - source: Main theorem
+    lean: BroomChallenge.starOptimum
+    module: Broom.Solution
+    status: proved
+    note: For orders through eight the star bound forces a full first layer.
+  - source: Main theorem
+    lean: BroomChallenge.broomOptimum
+    module: Broom.Solution
+    status: proved
+    note: From order nine the degree-six cost is optimal, with both the degree and the spectral parameter
+      forced by equality.
+  - source: Lemma 2
+    lean: BroomChallenge.peakForest
+    module: Broom.Solution
+    status: proved
+    note: Shortest-path parents give a rooted forest containing every root edge.
+  - source: Lemma 2
+    lean: BroomChallenge.peakRadius
+    module: Broom.Solution
+    status: proved
+    note: Bounds at a peak and the equality graph for the degree inequality.
+  - source: Lemma 2
+    lean: BroomChallenge.graphRootData
+    module: Broom.Solution
+    status: proved
+    note: A connected graph at a normalized peak meets the scalar optimization hypotheses.
+  - source: Lemma 2
+    lean: BroomChallenge.tinyOrders
+    module: Broom.Solution
+    status: proved
+    note: A singleton and an edge have constant normalized weights.
+  - source: Main theorem
+    lean: BroomChallenge.graphStar
+    module: Broom.Solution
+    status: proved
+    note: The sharp mass inequality and the star equality case for orders through eight.
+  - source: Main theorem
+    lean: BroomChallenge.graphBroom
+    module: Broom.Solution
+    status: proved
+    note: The sharp mass inequality and equality characterization on connected graphs from order nine
+      onward.
+  - source: Main theorem
+    lean: BroomChallenge.starAttainment
+    module: Broom.Solution
+    status: proved
+    note: The star realizes the short-order extremum.
+  - source: Main theorem
+    lean: BroomChallenge.broomAttainment
+    module: Broom.Solution
+    status: proved
+    note: The explicit five-leaf broom is connected and realizes the claimed cost.
+  - source: Lemma 1
+    lean: BroomChallenge.perronExists
+    module: Broom.Solution
+    status: proved
+    note: The maximum of the adjacency quadratic form on the nonnegative unit sphere gives a positive
+      eigenvector of a finite connected graph.
+  - source: Lemma 1
+    lean: BroomChallenge.perronDominates
+    module: Broom.Solution
+    status: proved
+    note: The Perron eigenvalue dominates the norm of every adjacency eigenvalue, including the complex
+      ones.
+  - source: Lemma 1
+    lean: BroomChallenge.perronUnique
+    module: Broom.Solution
+    status: proved
+    note: On a connected graph all positive eigenvectors are positive multiples of each other with the
+      same eigenvalue.
+  - source: Main theorem
+    lean: BroomChallenge.normalizePeak
+    module: Broom.Solution
+    status: proved
+    note: Conversion between peak and sum normalization, including the sum of deficits.
+  - source: Main theorem
+    lean: BroomChallenge.starShare
+    module: Broom.Solution
+    status: proved
+    note: Sharp bound at every labelled vertex in sum normalization through order eight.
+  - source: Main theorem
+    lean: BroomChallenge.broomShare
+    module: Broom.Solution
+    status: proved
+    note: Sharp bound at every labelled vertex in sum normalization from order nine.
+  - source: Main theorem
+    lean: BroomChallenge.starDeficit
+    module: Broom.Solution
+    status: proved
+    note: Maximum sum of deficits under peak normalization through order eight.
+  - source: Main theorem
+    lean: BroomChallenge.broomDeficit
+    module: Broom.Solution
+    status: proved
+    note: Maximum sum of deficits under peak normalization from order nine.
 acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
   background results.

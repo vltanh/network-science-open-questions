@@ -11,7 +11,8 @@ namespace Broom
 
 variable {V : Type} [Fintype V]
 
-/-- Bounds for the first layer and for the deeper vertices with a subadditive cost. See `lem:costs`. -/
+/-- Bounds for the first layer and for the deeper vertices with a subadditive cost.
+See `lem:costs`. -/
 theorem costs (x : ℝ) (r h c : ℕ → ℝ) (H : Profile x r h)
     (hr : Antitone (fun i => gain r (i+1) - gain r i))
     (hc : SubAdd c) (hz : c 0 = 0) (he : ∀ i, c i ≤ tail r h i)

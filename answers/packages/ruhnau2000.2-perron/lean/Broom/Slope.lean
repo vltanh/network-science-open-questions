@@ -11,7 +11,8 @@ namespace Broom
 
 variable {V : Type} [Fintype V]
 
-/-- The missing tail dominates the possible negative derivative at a feasible root. See `lem:slope`. -/
+/-- The missing tail dominates the possible negative derivative at a feasible root.
+See `lem:slope`. -/
 theorem slope (q z l v : ℝ) (hq : 0 < q) (hu : q ≤ 51/100)
     (hz : 0 < z) (hb : z ≤ q^2) (hl : 3 ≤ l)
     (hroot : 2*q-1 ≤ z^2*q^2)
