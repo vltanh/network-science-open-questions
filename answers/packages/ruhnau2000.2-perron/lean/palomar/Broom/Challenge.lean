@@ -55,7 +55,7 @@ is a broom. In `peakStability`, the sum of the absolute errors on the leaves
 and along the path through depth R, the mass outside these vertices, and
 the geometric tail beyond R is less than the prescribed tolerance.
 `eventualBroom` characterizes mass at most four at sufficiently large order.
-`RootFork` describes the second extremizer for large orders. Its total weight
+`RootFork` describes the second extremizer from order 64. Its total weight
 lies strictly above four and below four plus 128 divided by two to the power
 of the order. `secondExtremum` characterizes that interval, `forkAttainment`
 realizes the shape and `forkLimit` gives the sharp asymptotic constant.
@@ -447,25 +447,25 @@ theorem firstForkGap {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 
 theorem forkStability (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
     ∃ (N : ℕ) (δ : ℝ), 0 < δ ∧ ∀ {V : Type} [Fintype V] [DecidableEq V]
-      (G : SimpleGraph V) [DecidableRel G.Adj] (C : G.Connected)
-      (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
-      (hn : N ≤ Fintype.card V) (hS : ∑ v, w v ≤ 4 + δ),
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w)
+      (_hn : N ≤ Fintype.card V) (_hS : ∑ v, w v ≤ 4 + δ),
       |x - 5/2| < ε ∧ (RootBroom G o (Fintype.card V - 6) ∨
         ∃ L p i, k ≤ i ∧ FirstFork G o L p i) := by sorry
 
 theorem peakStability (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
     ∃ (R N : ℕ) (δ : ℝ), k ≤ R ∧ 0 < δ ∧ ∀ {V : Type} [Fintype V] [DecidableEq V]
-      (G : SimpleGraph V) [DecidableRel G.Adj] (C : G.Connected)
-      (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
-      (hn : N ≤ Fintype.card V) (hS : ∑ v, w v ≤ 4 + δ),
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w)
+      (_hn : N ≤ Fintype.card V) (_hS : ∑ v, w v ≤ 4 + δ),
       |x - 5/2| < ε ∧ ∃ L p, BroomPrefix G o L p (R+1) ∧
         (∑ v ∈ L, |w v - 2/5|) + (∑ j ∈ range (R+1), |w (p j) - (1/2:ℝ)^j|) +
         (∑ v ∈ univ \ (L ∪ (range (R+1)).image p), w v) + (1/2:ℝ)^R < ε := by sorry
 
 theorem eventualBroom :
     ∃ N : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V]
-      (G : SimpleGraph V) [DecidableRel G.Adj] (C : G.Connected)
-      (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w) (hn : N ≤ Fintype.card V),
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w) (_hn : N ≤ Fintype.card V),
       (∑ v, w v ≤ 4 ↔ RootBroom G o (Fintype.card V - 6)) := by sorry
 
 theorem otherForkBound {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -488,13 +488,20 @@ theorem forkAttainment (i : ℕ) (hi : 2 ≤ i) :
 theorem forkLimit :
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V]
       (G : SimpleGraph V) [DecidableRel G.Adj] (o : V) (x : ℝ) (w : V → ℝ)
-      (E : Peak G o x w) (i : ℕ) (F : RootFork G o i) (hn : N ≤ Fintype.card V),
+      (_E : Peak G o x w) (i : ℕ) (_F : RootFork G o i) (_hn : N ≤ Fintype.card V),
       |2 ^ Fintype.card V * ((∑ v, w v) - 4) - 128| < ε := by sorry
+
+theorem forkInterval {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (C : G.Connected) (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+    (hn : 64 ≤ Fintype.card V) :
+    ((∑ j, w j) ≤ 4 ↔ RootBroom G o (Fintype.card V-6)) ∧
+    (4 < ∑ j, w j ∧ (∑ j, w j) ≤ 4 + 128 / 2 ^ Fintype.card V ↔
+      RootFork G o (Fintype.card V-8)) := by sorry
 
 theorem secondExtremum :
     ∃ N : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V]
-      (G : SimpleGraph V) [DecidableRel G.Adj] (C : G.Connected)
-      (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w) (hn : N ≤ Fintype.card V),
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w) (_hn : N ≤ Fintype.card V),
       (4 < ∑ v, w v ∧ (∑ v, w v) ≤ 4 + 128 / 2 ^ Fintype.card V ↔
         RootFork G o (Fintype.card V - 8)) := by sorry
 
