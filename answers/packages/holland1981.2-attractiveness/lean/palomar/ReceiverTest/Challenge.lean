@@ -584,6 +584,21 @@ theorem graphCritical (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabil
       (𝓝 (2*normalCDF (1/(12*Real.sqrt 2*a))-1)) := by sorry
 
 
+theorem cubicMoment {E S Ω : Type} [Fintype E] [Fintype S]
+    [MeasurableSpace S] [MeasurableSingletonClass S] [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : E → Ω → S)
+    (p : E → S → ℝ) (H : E × S → E × S → ℝ) (a : ℝ)
+    (hm : ∀ e, Measurable (X e)) (hi : iIndepFun X μ)
+    (hl : ∀ e s, μ.real {ω | X e ω = s} = p e s)
+    (hp : ∀ e s, 0 ≤ p e s) (h₁ : ∀ e, ∑ s, p e s = 1)
+    (hs : ∀ i j, H i j = H j i) (hc : ∀ i e, ∑ s, p e s * H i (e,s) = 0)
+    (hr : ∀ i k, (∑ j : E × S, p j.1 j.2 * H i j * H k j) = H i k)
+    (ha : 0 < a) (ha₁ : a ≤ 1) (hb : ∀ i j, |H i j| ≤ a) :
+    let F := fun (i : E × S) (ω : Ω) => ∑ e, H i (e,X e ω)
+    let V := fun ω => ∑ i : E × S, p i.1 i.2 * F i ω ^ 3
+    let T := ∑ i : E × S, p i.1 i.2 * H i i
+    (∫ ω, V ω ^ 2 ∂μ) ≤ 300 * (a*T) + (a*T)^2 := by sorry
+
 theorem scoreCharacteristic (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
     (hc : comparable x b) (hl : graphNull x b P) (t : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, Real.log n ^ 10 ≤ degree x n →
