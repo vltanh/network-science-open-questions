@@ -144,4 +144,27 @@ theorem recover {m l : ℕ} (r : Fin m → ℕ) (c : Fin l → ℕ)
     (res : ∀ p ∈ primes, 2^(e p) * y ≡ 2^(e p) * Nat.card (Tables r c) [MOD p]) :
     y = Nat.card (Tables r c) := by sorry
 
+theorem feasible {V : Type} [Fintype V] (s : V → ℕ) (d : ℕ)
+    (total : 2 * (∑ v, s v) + Fintype.card V = Fintype.card V ^ 2)
+    (width : 2 * d ≤ Fintype.card V)
+    (near : ∀ v, 2 * s v + 1 ≤ Fintype.card V + d ∧ Fintype.card V ≤ 2 * s v + 1 + d) :
+    Nonempty (Fiber s) := by sorry
+
+theorem padCount {m n : ℕ} (r : Fin m → ℕ) (c : Fin n → ℕ) (b z : ℕ) :
+    Nat.card (Tables (fun i => r i + b)
+      (Fin.append (Fin.append c (fun _ : Fin b => m)) (fun _ : Fin z => 0))) =
+      Nat.card (Tables r c) := by sorry
+
+theorem paddedQuery {m n p k : ℕ} (r : Fin m → ℕ) (c : Fin n → ℕ)
+    (hr : ∀ i, r i ≤ n) (hc : ∀ j, c j ≤ m) (total : ∑ i, r i = ∑ j, c j)
+    (prime : p.Prime) (odd : Odd p) (hp : m < p) (hn : n < p) (hk : 3 ≤ k) :
+    let b := (p ^ k - n) / 2
+    let z := p ^ k - n - b
+    let s := query p (fun i => r i + b)
+      (Fin.append (Fin.append c (fun _ : Fin b => m)) (fun _ : Fin z => 0))
+    let N := m + p ^ (k+1)
+    Fintype.card (Players m (n+b+z) p) = N ∧ Nonempty (Fiber s) ∧
+      (∀ v, 2 * s v + 1 ≤ N + 4*p^2 ∧ N ≤ 2 * s v + 1 + 4*p^2) ∧
+      Nat.card (Fiber s) ≡ 2^half (p^(k+1)) * Nat.card (Tables r c) [MOD p] := by sorry
+
 end ScoreLiftChallenge
