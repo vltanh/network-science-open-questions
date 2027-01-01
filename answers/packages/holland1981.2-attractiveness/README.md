@@ -8,7 +8,7 @@ For mutually comparable sender odds bounded above and bounded log reciprocity, t
 
 Write $d$ for the sum of the sender odds. Centering and scaling by Poisson deviance moments gives a normal limit precisely when $nd\to\infty$. Replacing $d$ by the observed mean degree requires a variance adjustment and $nd^2\to\infty$. At the lower boundary of this approximation receivers with two incoming arcs give a Poisson fluctuation, and the optimized network likelihood contributes an additive constant. The paper gives the limiting law for bounded expected total count as well.
 
-Lean proves deterministic comparisons, including bounds on both likelihood suprema through the explicit loopless margin law, Poisson series estimates and the normal comparison with stated approximation errors. The stochastic estimates, their application to the model and the limit laws are manuscript arguments. The threshold does not classify unbounded log reciprocity or arbitrary mixtures of sender scales. Expert review is open.
+Lean proves deterministic comparisons, including likelihood bounds at positive parameters through the explicit loopless margin law, Poisson series estimates and the normal comparison with stated approximation errors. Passage to likelihood suprema, the stochastic estimates and the limit laws are manuscript arguments. The threshold does not classify unbounded log reciprocity or arbitrary mixtures of sender scales. Expert review is open.
 
 ## Reproduction
 
