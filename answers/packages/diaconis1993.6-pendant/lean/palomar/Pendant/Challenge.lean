@@ -35,6 +35,9 @@ Averaging over each occupied component boundary controls both the error in energ
 and the squared norm on the blocked sites. The optimal factor compares the discrete
 exclusion gap times the particle count with the walk gap. Its asymptotic formula
 holds uniformly in the prescribed minimum degree and the particle count.
+
+The transition operators act by expectation. The gap uses the algebraic ordering of
+eigenvalues on the subspace perpendicular to constants in the stationary inner product.
 -/
 
 @[expose] public section
@@ -153,6 +156,32 @@ def includeRemaining (x : V) (A : Finset (remaining x)) : Finset V :=
   A.map (Function.Embedding.subtype (· ∈ remaining x))
 def reducedRates (w : V → V → ℝ) (x : V) (i j : remaining x) : ℝ :=
   w i j + w x i * w x j / (∑ u : remaining x, w x u)
+
+/-- The vertex transition averages over neighbors. -/
+def walkStep (G : SimpleGraph V) (g : V → ℝ) (i : V) :=
+  (∑ j, if G.Adj i j then g j else 0) / (G.degree i:ℝ)
+
+/-- Each proposal chooses a directed edge with occupied source, uniformly over
+such edges. An occupied destination leaves the configuration unchanged. -/
+def exclusionStep (G : SimpleGraph V) (f : Finset V → ℝ) (A : Finset V) :=
+  (∑ i ∈ A, ∑ j, if G.Adj i j then
+    f (if j ∈ A then A else insert j (A.erase i)) else 0) / occupiedDegree G A
+
+def reversible {X : Type} (S : Finset X) (w : X → ℝ) (P : (X → ℝ) → X → ℝ) : Prop :=
+  (∀ x ∈ S, 0 < w x ∧ P (fun _ => 1) x = 1) ∧
+  (∀ f, (∀ y ∈ S, 0 ≤ f y) → ∀ x ∈ S, 0 ≤ P f x) ∧
+  ∀ f g, ∑ x ∈ S, w x*g x*P f x = ∑ x ∈ S, w x*f x*P g x
+
+/-- The largest eigenvalue on the subspace perpendicular to constants. -/
+def second {X : Type} (S : Finset X) (w : X → ℝ) (P : (X → ℝ) → X → ℝ)
+    (β : ℝ) : Prop :=
+  IsGreatest {b : ℝ | ∃ f : X → ℝ,
+    (∑ x ∈ S, w x*f x) = 0 ∧ (∑ x ∈ S, w x*f x^2) = 1 ∧
+    ∀ x ∈ S, P f x = b*f x} β
+
+def gaps (G : SimpleGraph V) (r : ℕ) (γ δ : ℝ) : Prop :=
+  second univ (fun i => (G.degree i:ℝ)) (walkStep G) (1-γ) ∧
+  second (layer V r) (occupiedDegree G) (exclusionStep G) (1-δ)
 
 end Pendant
 -- END SHARED DEFINITIONS
@@ -460,5 +489,24 @@ theorem sharpAll (n s r : ℕ → ℕ)
     (hb : ∀ i, 1 ≤ s i ∧ s i < n i ∧ 2 ≤ r i ∧ r i < n i) :
     Filter.Tendsto (fun i => bestFactor (n i) (s i) (r i) /
       ((r i:ℝ)*s i/(s i+((r i:ℝ)-1)*(n i-1)))) Filter.atTop (nhds 1) := by sorry
+
+theorem chains {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (r : ℕ) (hG : G.Connected) (hr : 0 < r) (hn : r < Fintype.card V) :
+    reversible univ (fun i => (G.degree i:ℝ)) (walkStep G) ∧
+    reversible (layer V r) (occupiedDegree G) (exclusionStep G) ∧
+    ∃ γ δ : ℝ, 0 < γ ∧ 0 < δ ∧ gaps G r γ δ ∧
+      (∀ a : ℝ, Controls (vertexCost G) (vertexEnergy G) a ↔ a ≤ γ) ∧
+      (∀ a : ℝ, Controls (exclusionCost G r) (exclusionEnergy G r) a ↔ a ≤ δ) := by sorry
+
+theorem spectralFailure (c : ℝ) (hc : 0 < c) :
+    ∃ M : ℕ, ∀ (V : Type) [Fintype V] [DecidableEq V], M ≤ Fintype.card V →
+      ∀ (h : V) (r : ℕ), 2 ≤ r → r ≤ Fintype.card V →
+        let G := attachment {h}
+        G.Connected ∧ ∃ γ δ : ℝ, 0 < γ ∧ 0 < δ ∧ gaps G r γ δ ∧ r*δ < c*γ := by sorry
+
+theorem spectralFactor (n s r : ℕ) (c : ℝ) (hr : 0 < r) (hn : r < n) :
+    validFactor n s r c ↔
+      ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V), Fintype.card V = n →
+      G.Connected → (∀ i, s ≤ G.degree i) → ∀ γ δ : ℝ, gaps G r γ δ → c*γ ≤ r*δ := by sorry
 
 end PendantChallenge

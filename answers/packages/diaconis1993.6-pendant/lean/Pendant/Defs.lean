@@ -135,5 +135,31 @@ def includeRemaining (x : V) (A : Finset (remaining x)) : Finset V :=
 def reducedRates (w : V → V → ℝ) (x : V) (i j : remaining x) : ℝ :=
   w i j + w x i * w x j / (∑ u : remaining x, w x u)
 
+/-- The vertex transition averages over neighbors. -/
+def walkStep (G : SimpleGraph V) (g : V → ℝ) (i : V) :=
+  (∑ j, if G.Adj i j then g j else 0) / (G.degree i:ℝ)
+
+/-- Each proposal chooses a directed edge with occupied source, uniformly over
+such edges. An occupied destination leaves the configuration unchanged. -/
+def exclusionStep (G : SimpleGraph V) (f : Finset V → ℝ) (A : Finset V) :=
+  (∑ i ∈ A, ∑ j, if G.Adj i j then
+    f (if j ∈ A then A else insert j (A.erase i)) else 0) / occupiedDegree G A
+
+def reversible {X : Type} (S : Finset X) (w : X → ℝ) (P : (X → ℝ) → X → ℝ) : Prop :=
+  (∀ x ∈ S, 0 < w x ∧ P (fun _ => 1) x = 1) ∧
+  (∀ f, (∀ y ∈ S, 0 ≤ f y) → ∀ x ∈ S, 0 ≤ P f x) ∧
+  ∀ f g, ∑ x ∈ S, w x*g x*P f x = ∑ x ∈ S, w x*f x*P g x
+
+/-- The largest eigenvalue on the subspace perpendicular to constants. -/
+def second {X : Type} (S : Finset X) (w : X → ℝ) (P : (X → ℝ) → X → ℝ)
+    (β : ℝ) : Prop :=
+  IsGreatest {b : ℝ | ∃ f : X → ℝ,
+    (∑ x ∈ S, w x*f x) = 0 ∧ (∑ x ∈ S, w x*f x^2) = 1 ∧
+    ∀ x ∈ S, P f x = b*f x} β
+
+def gaps (G : SimpleGraph V) (r : ℕ) (γ δ : ℝ) : Prop :=
+  second univ (fun i => (G.degree i:ℝ)) (walkStep G) (1-γ) ∧
+  second (layer V r) (occupiedDegree G) (exclusionStep G) (1-δ)
+
 end Pendant
 -- END SHARED DEFINITIONS
