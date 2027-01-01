@@ -2,7 +2,7 @@
 
 from collections import Counter
 from functools import cache
-from itertools import product
+from itertools import permutations, product
 from math import comb, prod
 
 
@@ -116,20 +116,63 @@ def check_padding():
     assert tables((2, 0), (0, 2)) == 0
 
 
-def check_supply():
-    def primes(limit):
-        sieve = bytearray([1])*(limit+1)
-        sieve[:2] = b"\\x00\\x00"
-        for i in range(2, limit+1):
-            if sieve[i]:
-                yield i
-                for j in range(i*i, limit+1, i):
-                    sieve[j] = 0
+def primes(limit):
+    sieve = bytearray([1])*(limit+1)
+    sieve[:2] = bytes(2)
+    for i in range(2, limit+1):
+        if sieve[i]:
+            yield i
+            for j in range(i*i, limit+1, i):
+                sieve[j] = 0
 
+
+def check_supply():
+    assert tuple(primes(19)) == (2, 3, 5, 7, 11, 13, 17, 19)
     for a, t in product(range(9), repeat=2):
         ps = [p for p in primes(32*(a+t+2)**2) if p > a]
         assert len(ps) > t
         assert prod(ps) > 2**t
+
+
+def check_decoder():
+    """Test the decoder on synthetic answers having the required residues."""
+    for r, c in [((1,), (1,)), ((2, 0), (0, 2)), ((1, 1), (1, 1)),
+                 ((2, 1), (1, 1, 1)), ((2, 2, 2), (2, 2, 2))]:
+        m, n = len(r), len(c)
+        count = tables(r, tuple(sorted(c)))
+        a = m+n+2
+        ps = [p for p in primes(32*(a+m*n+2)**2) if p > a]
+        modulus = prod(ps)
+        assert modulus > 2**(m*n)
+        for k in (3, 5):
+            total = 0
+            for p in ps:
+                factor = pow(2, (p**(k+1)-1)//2, p)
+                answer = factor*count + p*(p**2+1)
+                other = modulus // p
+                inverse = pow(other*factor % p, p-2, p)
+                assert (other*factor*inverse) % p == 1
+                total += other*inverse*(answer % p)
+            assert total % modulus == count
+
+
+def check_alternants():
+    """Multiply the signed denominator by the enumerated score polynomial."""
+    for n in range(6):
+        pairs = [(i, j) for i in range(n) for j in range(i)]
+        coeff = Counter()
+        for choices in product(*pairs):
+            coeff[tuple(choices.count(i) for i in range(n))] += 1
+        lhs = Counter()
+        rhs = Counter()
+        for exps in permutations(range(n)):
+            sign = (-1)**sum(exps[i] < exps[j] for i, j in pairs)
+            lhs[tuple(2*i for i in exps)] = sign
+            for s, count in coeff.items():
+                rhs[tuple(i+j for i, j in zip(s, exps))] += sign*count
+        assert lhs == rhs
+        for s, count in coeff.items():
+            assert coeff[tuple(sorted(s, reverse=True))] == count
 
 
 def check_replication():
@@ -156,7 +199,9 @@ if __name__ == "__main__":
     check_padding()
     check_supply()
     check_replication()
+    check_decoder()
+    check_alternants()
     example = query((1, 1), (0, 1, 1), 3)
     assert tournaments(example) == 14_118_032_288
     print("Example", example, tournaments(example))
-    print("Tournament, table, prime power, padding and replicated margin checks passed.")
+    print("Tournament, table, padding, decoding, alternant and replicated margin checks passed.")

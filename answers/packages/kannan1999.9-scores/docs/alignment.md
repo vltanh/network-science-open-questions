@@ -28,6 +28,12 @@ The library namespace is `ScoreLift` and the comparison namespace is `ScoreLiftC
 | Theorem 20 | `split` | The padded columns supply disjoint sets of equal size at opposite deviations and an exact count of the other players. |
 | Theorem 21 | `coefficient` | The coefficient of the product over pairs is the number of tournaments with the specified scores. |
 | Theorem 22 | `staircase` | The integer polynomial quotient of the staircase alternants exists uniquely and has the tournament counts as its coefficients. |
+| Theorem 23 | `batchData` | For bounded equal-total margins of positive dimensions every prime gives a realizable score list, with the congruence, connectivity and equal groups. The prime product exceeds the number of binary arrays. |
+| Theorem 24 | `batchRecovery` | The explicit decoder recovers the binary table count for all lists, including empty dimensions and invalid margins, from any oracle correct on the queries. |
+| Theorem 25 | `batchSizes` | The prime list, unary queries, binary answers and integer expressions in the decoder have explicit size bounds. |
+| Theorem 26 | `batchBand` | For any positive real exponent, a single padding exponent works for all inputs and gives a uniform little-o bound as the order increases. The decoder needs only answers in the band. |
+| Theorem 27 | `contentCount` | Sorting into decreasing order preserves length and the band. The staircase coefficient there is the labelled count. |
+| Theorem 28 | `kostkaRecovery` | The decoder accepts a staircase oracle required to be exact only for decreasing contents with a positive coefficient and scores in the band. |
 
 A `Fiber` consists of all Boolean win matrices with zero diagonal, opposite results on reversed distinct pairs and the designated scores. `Players m l p` is the disjoint union of row indices and pairs of a column index and a residue modulo $p$. `Tables r c` consists of binary arrays with the stated row and column sums. The theorem `congruence` concerns the full finite counts on these sets. In `close`, natural number subtraction truncates a negative difference to zero.
 
@@ -37,4 +43,8 @@ Theorem 19 expresses strong connectivity by the reflexive transitive closure of 
 
 Theorem 21 counts labelled choices of winners over an arbitrary finite linear order. In Theorem 22 the variables are indexed from zero. The Vandermonde matrices use increasing powers, reversing the columns of both alternants. The signs cancel. The determinant relation in the integer polynomial ring includes a nonzero denominator and uniqueness of the quotient. Coefficients are taken at the given labelled scores.
 
-The main theorem uses the binary table hardness result of Liu and Meng for nonadaptive reductions. Complexity classes, the implementation and bit costs of Chinese remaindering, the asymptotic consequences of the explicit sizes, and the interpretation of sorted coefficients as Kostka numbers are manuscript arguments.
+The list `batch k r c` uses explicit player labels. A query has the row players first, then each block of column players in cyclic order. The terms for `decode` use modular exponentiation. `batchBand` quantifies over a single padding exponent chosen for each positive real $\alpha$ and controls all input lists. The length bounds count unary magnitudes with a delimiter and binary digits with length zero at the integer zero.
+
+The content list is sorted in decreasing order with its zeros retained. `stairSchur` specifies the quotient by its polynomial equation, and Theorem 22 gives its existence and uniqueness. `kostka` takes the natural number represented by an integer coefficient, which Theorem 22 shows is nonnegative. `kostkaRecovery` uses correctness of the coefficient oracle only at positive counts in the prescribed band.
+
+The binary table hardness result of Liu and Meng, the complexity model, the witness algorithm and running time analysis are in the manuscript.

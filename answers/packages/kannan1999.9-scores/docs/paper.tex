@@ -484,7 +484,8 @@ at most $1+\binom N2$ bits.
 Compute the power of two modulo each prime, invert it and multiply by the corresponding
 answer modulo that prime. The product of the primes has polynomial bit length. The
 Chinese remainder algorithm therefore recovers the unique count in polynomial time. No
-query depends on an earlier answer. The binary table hardness theorem of Liu and Meng
+query depends on an earlier answer. Appendix~\ref{sec:batch} gives the decoder and
+explicit size bounds. The binary table hardness theorem of Liu and Meng
 \cite[Corollary~1.2]{liu} gives the asserted reduction by composition.
 \end{proof}
 
@@ -603,18 +604,149 @@ reviews examined the proofs and the correspondence of the formal statements with
 counting problem. No human verification or understanding of the proofs is claimed.
 
 \subsection{Lean formalization}
-The Lean~4 project \cite{lean} defines labelled tournaments and binary tables by their
-entries. It proves the numbered lemmas and theorems, including realizability and unique
-recovery even for infeasible table margins of equal total within bounds. It expresses
-strong connectivity by reachability along wins and constructs the equal sets of players
-at the symmetric scores. The staircase identity uses the unique quotient in the integer
-polynomial ring.
+The Lean~4 project~\cite{lean} proves the counting congruences, realizability, strong
+connectivity and the equal split of the scores. It gives the list of queries and the
+decoder of Appendix~\ref{sec:batch} for all margin lists. It proves the bounds on query
+and answer lengths, the integer expressions used in decoding and the uniform
+$o(N^\alpha)$ estimates for every positive real $\alpha$. Sorting preserves the count
+by relabelling. The staircase Schur polynomial is defined by the alternant quotient,
+and the proof identifies its coefficients and verifies the reduction to positive
+staircase coefficients.
 
-The input hardness theorem, complexity model, implementation and bit costs of Chinese
-remaindering, and asymptotic deductions from the finite bounds are outside Lean.
-The manuscript argument in Theorem~\ref{ext:kostka} identifies the quotient with the
-Schur polynomial and uses symmetry to sort its content. Lean stops at the quotient
-and its coefficients.
+The input hardness theorem, the complexity classes, the witness verification and the
+running times of the elementary algorithms are manuscript arguments.
+
+\appendix
+\section{Explicit queries and decoding}\label{sec:batch}
+For a list $x$ of nonnegative integers, put
+$\ell(x)=|x|+\sum_i x_i$. This unary encoding writes one delimiter per entry.
+Let $m=|r|$, $n=|c|$, $A=m+n+2$ and fix an integer $k\ge3$.
+If either dimension vanishes, a margin exceeds its bound or the totals differ,
+let the prime list $P$ and query list $Q$ be empty. Otherwise
+take all primes in $(A,32(A+mn+2)^2]$ in increasing order for $P$,
+and list $s_{p,k}$ in the same order for $Q$. In each list of scores the
+row players come first, followed by the players of each column in turn.
+
+Write $\mathcal G_m(s,E)$ if the score list $s$ is realizable, every
+realization is strongly connected, and the following bounds hold for $N=|s|$.
+All scores lie within $E$ of $\mu_N$. Deleting at most $E$ entries leaves equal
+positive numbers of players at $\mu_N-m/2$ and $\mu_N+m/2$.
+
+\begin{theorem}\label{thm:batch-data}
+For bounded margins of equal total with $mn>0$, the list $P$ has length exceeding
+$mn$ and product $M>2^{mn}$. For each $p\in P$, put $e_p=(p^{k+1}-1)/2$.
+Then $|s_{p,k}|=m+p^{k+1}$, $\mathcal G_m(s_{p,k},2p^2)$ holds and
+\[
+                  T(s_{p,k})\equiv 2^{e_p} B(r,c)\pmod p.
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:supply} gives the length bound, and each prime is at least two.
+The labelling is a bijection, so Theorem~\ref{thm:padded} gives the order,
+realizability, deviations and residue. Apply Theorem~\ref{thm:connected}
+with $d=4p^2$, using $8p^2<p^4$, and Theorem~\ref{thm:split}, using
+$p^2+2p\le2p^2$.
+\end{proof}
+
+For arbitrary input let $M=\prod_{p\in P}p$ with empty product one.
+Write $[a]_p$ for the least nonnegative residue of $a$ modulo $p$, and define
+\[
+       M_p=M/p,\qquad u_p=\bigl[[M_p]_p[2^{e_p}]_p\bigr]_p,\qquad
+       S=\sum_{p\in P} M_p [u_p^{p-2}]_p [a_p]_p .
+\]
+Here the $a_p$ are the answers in query order. For lists of unequal lengths,
+pair the entries in order until one list ends.
+
+\begin{theorem}\label{thm:batch-recovery}
+If a margin exceeds its bound or the totals differ, return zero.
+Of the remaining cases, return one when $mn=0$ and $[S]_M$ otherwise.
+For any oracle giving the correct count at each member of $Q$, this rule returns
+$B(r,c)$ for all margin lists.
+\end{theorem}
+\begin{proof}
+The direct cases follow from the row and column sums and the uniqueness of the
+empty array. Otherwise the primes are distinct and odd, so $u_p$ is invertible
+modulo $p$. Fermat's little theorem gives inverse $[u_p^{p-2}]_p$.
+Only the term indexed by $p$ can contribute modulo $p$.
+Theorem~\ref{thm:batch-data} gives $S\equiv B(r,c)\pmod p$ for every prime in
+$P$. The product divides the difference, and $0\le B(r,c)\le2^{mn}<M$.
+\end{proof}
+
+\begin{theorem}\label{thm:batch-sizes}
+Put $t=\ell(r)+\ell(c)$, $U=32(t+2)^4$ and $N_*=t+U^{k+1}$.
+Write $L_2(x)$ for binary length with $L_2(0)=0$. The primes are distinct,
+$|P|=|Q|\le U$, and every $p\in P$ satisfies $A<p\le32(A+mn+2)^2\le U$.
+Each query $s$ has length at most $N_*$ and
+$L_2(T(s))\le1+\binom{|s|}2$. Moreover
+\[
+       \sum_{s\in Q}\ell(s)\le U N_*^2,\qquad
+       \sum_{s\in Q}L_2(T(s))\le U(N_*^2+1).
+\]
+For every answer list the product and sum satisfy the first row below. The second
+applies to each $p\in P$.
+\[
+ \begin{aligned}
+    L_2(M)&\le U^2+1,       & L_2(S)&\le4U^2+1,\\
+    L_2(2^{e_p})&\le N_*+1, & L_2(u_p^{p-2})&\le U^2+1 .
+ \end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+Since $m+n\le t$, we have $A+mn+2\le(t+2)^2$. The list consists of distinct positive
+integers at most $U$. Theorems~\ref{thm:padded}, \ref{thm:connected}
+and~\ref{thm:split} give the list of order $m+p^{k+1}$ with the stated promises. For
+the length we need only realizability, which gives $\ell(s)\le |s|^2$, and the outcomes
+inject into bit
+strings indexed by unordered pairs. Summation gives the list bounds.
+Both $M$ and $u_p^{p-2}$ are at most $(2^U)^U$. Also $e_p\le N_*$.
+Since the answer and inverse in each term are reduced modulo $p$, the sum
+is bounded by $U\cdot M U^2\le 2^{4U^2}$.
+\end{proof}
+
+\begin{theorem}\label{thm:batch-band}
+For each $\alpha>0$ there is a fixed $k\ge3$ with $(k+1)\alpha\ge3$ such that
+all queries satisfy $\mathcal G_m(s,|s|^\alpha)$. For each $\varepsilon>0$,
+all queries of sufficiently large order, uniformly over the margins, satisfy
+$\mathcal G_m(s,\varepsilon |s|^\alpha)$. Any oracle that is exact on realizable
+lists satisfying \eqref{eq:band} suffices to recover $B(r,c)$ on every input.
+\end{theorem}
+\begin{proof}
+Take $k=3+\lceil3/\alpha\rceil$. For a query of order $N=m+p^{k+1}$ we have
+$N^\alpha\ge p^3\ge2p^2$. Write $h=\lceil2/\varepsilon\rceil$.
+If $N\ge h+h^{k+1}$, then $p\ge h$ since $m<p$.
+Thus $2p^2\le\varepsilon N^\alpha$ in that range.
+Theorems~\ref{thm:padded}, \ref{thm:connected} and~\ref{thm:split} give realizability,
+strong connectivity and the equal split with at most $2p^2$ exceptions. Correct answers
+on the band therefore suffice in Theorem~\ref{thm:batch-recovery}.
+\end{proof}
+
+\begin{theorem}\label{thm:content}
+Write $s^\downarrow$ for the decreasing rearrangement of $s$, including zeros.
+It has the same length and unary size and satisfies every deviation bound satisfied by
+$s$. For $N=|s|$,
+\[
+              K_{\delta_N,s^\downarrow}=T(s).
+\]
+\end{theorem}
+\begin{proof}
+Sorting permutes the entries, so it preserves their sum and the deviations as a
+multiset. Transport every win along this permutation. This gives a bijection from the
+labelled realizations of $s$ to those of $s^\downarrow$. The coefficient in
+Theorem~\ref{thm:staircase} at that content is thus $T(s)$.
+\end{proof}
+
+\begin{theorem}\label{thm:kostka-decode}
+For each $\alpha>0$ there is a fixed $k\ge3$ such that the same decoder works on all
+margins with queries $s^\downarrow$ for $s\in Q$. It requires a staircase oracle
+correct only on decreasing contents in the band~\eqref{eq:band} with positive
+coefficient.
+\end{theorem}
+\begin{proof}
+Take $k$ from Theorem~\ref{thm:batch-band}. On every realizable list in the band the
+oracle at the sorted content must return the tournament count by
+Theorem~\ref{thm:content}. Compose it with the sorting operation to obtain the required
+oracle on labelled lists.
+\end{proof}
 
 \begin{thebibliography}{99}
 \bibitem{ktv}
@@ -642,6 +774,6 @@ partitions, Catalan objects, tournaments, and tableaux}, Adv. in Appl. Math.
 
 \bibitem{lean}
 T.-A. Vu-Le, \emph{ScoreLift}, Lean~4 formalization of the tournament reduction (2027).
-\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/09e7ce6c5672ffb4b22e0c0b0284c25b0c38db76/answers/packages/kannan1999.9-scores/lean}.\par}
+\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/dec3bf71aded3b9be412f344c2ebf05c9d5e9a76/answers/packages/kannan1999.9-scores/lean}.\par}
 \end{thebibliography}
 \end{document}
