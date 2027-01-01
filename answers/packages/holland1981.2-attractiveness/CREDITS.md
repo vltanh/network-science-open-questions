@@ -11,3 +11,5 @@ The project uses Lean, Mathlib and the [formalize-math-paper skill](https://gith
 Research began on 28 December 2026 at 06:01 UTC. The comparison statements were pinned at 15:57 UTC. The manuscript and proof routes were checked at 16:03 UTC and the finite tests at 16:04 UTC. The interval includes pauses. Token usage and monetary cost for this question were not measured.
 
 On 1 January 2027 UTC the mathematical checks covered the explicit law on loopless dyads, the size of the chi-square error and the lower boundaries of the normal approximations. The likelihood, Poisson series and normal comparison proofs in Lean passed independent replay from the archive at 07:14 UTC. The finite tests included exact transportation on margins with empty sites and high-precision likelihood comparisons.
+
+On 1 January 2027 UTC the series proof of the positive crossing and the explicit remainder estimates was checked against the Poisson probabilities. The theorem statements were pinned at 08:15 UTC. The derivative and bias estimates passed independent replay with the network likelihood and comparison bounds.

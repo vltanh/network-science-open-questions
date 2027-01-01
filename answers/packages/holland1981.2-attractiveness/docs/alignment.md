@@ -30,19 +30,23 @@ The table gives the declarations in `ReceiverTest` in order of use within each n
 | Lemma 10(b) | `projected` | The optimal linear correction to the variance. |
 | Lemma 11(a) | `endpoints` | Rational comparisons given bounds on the Poisson means. |
 | Lemma 11(b) | `poissonEndpoints` | Values of the mean deviance at 9/20 and 1/2 on opposite sides of one. |
-| Lemma 12(a) | `tangent` | Deviance bound from the logarithm tangent. |
-| Lemma 12(b) | `deviation` | Falling factorial calculation for the squared bound. |
-| Lemma 12(c) | `mismatch` | Variance exclusion using the factorial moment estimate. |
-| Lemma 12(d) | `poissonMismatch` | Convergence and a strict upper bound of two for the Poisson deviance variance on the bracketing interval. |
-| Theorem 13 | `transfer` | Distribution comparison for nonnegative weights with explicit tail and approximation errors. |
-| Theorem 14(a) | `normalDistance` | Midpoint lower bound and uniform upper bound for shifted normal approximations. |
-| Theorem 14(b) | `normalThreshold` | Equivalence of a vanishing shift and uniform convergence of the difference under the stated approximations. |
-| Lemma 15(a) | `logBracket` | Two-sided bounds on log(1+x) for nonnegative x. |
-| Lemma 15(b) | `correction` | Uniform second-order error for the loopless dyad log partition. |
-| Lemma 16 | `collisionGain` | Centered gain when receiver counts are at most two. |
+| Lemma 12(a) | `poissonSlope` | Differentiability and strict decrease of the weighted derivative of the normalized bias. |
+| Lemma 12(b) | `poissonUnique` | Unique crossing of level one, positive derivative there and strict signs on each side. |
+| Lemma 13(a) | `poissonVanish` | Reciprocal bound and decay of the normalized bias. |
+| Lemma 13(b) | `poissonExpansion` | For every positive d the errors of the leading bias and derivative terms are bounded by 2/d² and 8/d³. |
+| Lemma 14(a) | `tangent` | Deviance bound from the logarithm tangent. |
+| Lemma 14(b) | `deviation` | Falling factorial calculation for the squared bound. |
+| Lemma 14(c) | `mismatch` | Variance exclusion using the factorial moment estimate. |
+| Lemma 14(d) | `poissonMismatch` | Convergence and a strict upper bound of two for the Poisson deviance variance on the bracketing interval. |
+| Theorem 15 | `transfer` | Distribution comparison for nonnegative weights with explicit tail and approximation errors. |
+| Theorem 16(a) | `normalDistance` | Midpoint lower bound and uniform upper bound for shifted normal approximations. |
+| Theorem 16(b) | `normalThreshold` | Equivalence of a vanishing shift and uniform convergence of the difference under the stated approximations. |
+| Lemma 17(a) | `logBracket` | Two-sided bounds on log(1+x) for nonnegative x. |
+| Lemma 17(b) | `correction` | Uniform second-order error for the loopless dyad log partition. |
+| Lemma 18 | `collisionGain` | Centered gain when receiver counts are at most two. |
 
 ## Scope of the distribution results
 
-The paper establishes the likelihood-ratio limits. Lean verifies the deterministic statements above, including the bounds for the exact Poisson mean and variance at the exceptional scale, and the comparison of approximating normal laws. The profile calculation for the network, the interpolation and concentration estimates, the coupling and limit arguments, and the integral identity for the mean are manuscript proofs. In particular, the normal comparison requires bounds on the distribution functions, and the likelihood comparison requires feasibility of the trial dyads.
+The paper establishes the likelihood-ratio limits. Lean verifies the deterministic statements above, including the unique crossing of the Poisson deviance mean, explicit bounds on its bias and derivative, the variance bound at the exceptional scale and the comparison of approximating normal laws. The profile calculation for the network, the interpolation and concentration estimates, the coupling and limit arguments, and the integral identity for the mean are manuscript proofs. In particular, the normal comparison requires bounds on the distribution functions, and the likelihood comparison requires feasibility of the trial dyads.
 
 The paper cites the independent-arc degree test, sparse Poisson goodness-of-fit results and multinomial collision laws. The finite margin and distribution comparisons share arguments with the test of reciprocity listed in the [credits](../CREDITS.md).
