@@ -12,6 +12,14 @@ import all Triples.Pattern
 import all Triples.Range
 import all Triples.Solution
 import all Triples.Unique
+import all Triples.Interval
+import all Triples.Endpoint
+import all Triples.Factor
+import all Triples.Matching
+import all Triples.Sharp
+import all Triples.Reduction
+import all Triples.Direct
+import all Triples.Attainable
 
 open Lean Elab Command
 
@@ -28,7 +36,27 @@ meta def paperResults : List (String × Name) :=
    ("thm:bijection", ``Triples.bijection),
    ("lem:total", ``Triples.total),
    ("lem:linear", ``Triples.linear),
-   ("thm:repetition", ``Triples.repetition)]
+   ("thm:repetition", ``Triples.repetition),
+   ("lem:filler", ``Triples.filler),
+   ("thm:floor", ``Triples.targetFloor),
+   ("thm:endpoint", ``Triples.endpoint),
+   ("lem:separation", ``Triples.separation),
+   ("thm:factor", ``Triples.factor),
+   ("lem:normal", ``Triples.normal),
+   ("lem:adjunction", ``Triples.adjunction),
+   ("thm:sharp", ``Triples.sharp),
+   ("thm:power", ``Triples.power),
+   ("thm:slope", ``Triples.slope),
+   ("lem:tags", ``Triples.tags),
+   ("thm:multiplicity", ``Triples.multiplicity),
+   ("thm:parsimonious", ``Triples.parsimonious),
+   ("thm:repeatedSource", ``Triples.repeatedSource),
+   ("lem:forced", ``Triples.forced),
+   ("thm:direct", ``Triples.direct),
+   ("thm:directPower", ``Triples.directPower),
+   ("thm:directSlope", ``Triples.directSlope),
+   ("thm:attainable", ``Triples.attainable),
+   ("thm:minimumTarget", ``Triples.minimumTarget)]
 
 meta def solutionResults : List Name :=
   [``TriplesChallenge.zeroRows,
@@ -39,7 +67,27 @@ meta def solutionResults : List Name :=
    ``TriplesChallenge.bijection,
    ``TriplesChallenge.total,
    ``TriplesChallenge.linear,
-   ``TriplesChallenge.repetition]
+   ``TriplesChallenge.repetition,
+   ``TriplesChallenge.filler,
+   ``TriplesChallenge.targetFloor,
+   ``TriplesChallenge.endpoint,
+   ``TriplesChallenge.separation,
+   ``TriplesChallenge.factor,
+   ``TriplesChallenge.normal,
+   ``TriplesChallenge.adjunction,
+   ``TriplesChallenge.sharp,
+   ``TriplesChallenge.power,
+   ``TriplesChallenge.slope,
+   ``TriplesChallenge.tags,
+   ``TriplesChallenge.multiplicity,
+   ``TriplesChallenge.parsimonious,
+   ``TriplesChallenge.repeatedSource,
+   ``TriplesChallenge.forced,
+   ``TriplesChallenge.direct,
+   ``TriplesChallenge.directPower,
+   ``TriplesChallenge.directSlope,
+   ``TriplesChallenge.attainable,
+   ``TriplesChallenge.minimumTarget]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
