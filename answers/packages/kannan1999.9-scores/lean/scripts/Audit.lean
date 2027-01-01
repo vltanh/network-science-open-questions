@@ -15,6 +15,9 @@ import all ScoreLift.Scores
 import all ScoreLift.Feasible
 import all ScoreLift.Padding
 import all ScoreLift.Primes
+import all ScoreLift.Balance
+import all ScoreLift.Polynomial
+import all ScoreLift.Staircase
 import all ScoreLift.Solution
 
 open Lean Elab Command
@@ -41,7 +44,11 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 15", ``ScoreLift.padCount),
    ("Theorem 16", ``ScoreLift.paddedQuery),
    ("Theorem 17", ``ScoreLift.supply),
-   ("Theorem 18", ``ScoreLift.reconstruct)]
+   ("Theorem 18", ``ScoreLift.reconstruct),
+   ("Theorem 19", ``ScoreLift.connected),
+   ("Theorem 20", ``ScoreLift.split),
+   ("Theorem 21", ``ScoreLift.coefficient),
+   ("Theorem 22", ``ScoreLift.staircase)]
 
 meta def solutionResults : List Name :=
   [``ScoreLiftChallenge.orbit,
@@ -61,7 +68,11 @@ meta def solutionResults : List Name :=
    ``ScoreLiftChallenge.padCount,
    ``ScoreLiftChallenge.paddedQuery,
    ``ScoreLiftChallenge.supply,
-   ``ScoreLiftChallenge.reconstruct]
+   ``ScoreLiftChallenge.reconstruct,
+   ``ScoreLiftChallenge.connected,
+   ``ScoreLiftChallenge.split,
+   ``ScoreLiftChallenge.coefficient,
+   ``ScoreLiftChallenge.staircase]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -87,7 +87,7 @@ private theorem playRead (F : Arcs V) (h : Tournament F) : play (select F) = F :
   · simp [play, select, pairs, yx, yx.not_gt, h.2 _ _ yx.ne.symm]
 
 /-- Each term selects the winner in every game. The resulting exponent at a
-vertex is its score. See Theorem 21. -/
+vertex is its score. See `thm:coefficient`. -/
 theorem coefficient {V : Type} [Fintype V] [LinearOrder V] (s : V → ℕ) :
     (∏ e ∈ (univ : Finset (V × V)).filter (fun e => e.1 < e.2),
         (MvPolynomial.X e.1 + MvPolynomial.X e.2 : MvPolynomial V ℕ)).coeff

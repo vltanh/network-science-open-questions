@@ -33,7 +33,7 @@ private theorem cutWins {V : Type} [Fintype V] (s : V → ℕ) (F : Fiber s)
   simpa [two_mul, pow_two] using twice
 
 /-- A strict score bound gives a directed walk from each vertex to every other
-vertex. See Theorem 19. -/
+vertex. See `thm:connected`. -/
 theorem connected {V : Type} [Fintype V] (s : V → ℕ) (d : ℕ)
     (width : 2 * d < Fintype.card V)
     (near : ∀ v, 2 * s v + 1 ≤ Fintype.card V + d ∧ Fintype.card V ≤ 2 * s v + 1 + d)
@@ -69,7 +69,7 @@ theorem connected {V : Type} [Fintype V] (s : V → ℕ) (d : ℕ)
   omega
 
 /-- The forced columns give equal sets of players at symmetric scores, with a
-quadratic bound on the size of the complement. See Theorem 20. -/
+quadratic bound on the size of the complement. See `thm:split`. -/
 theorem split {m n p k : ℕ} (r : Fin m → ℕ) (c : Fin n → ℕ)
     (pm : 0 < m) (odd : Odd p) (hp : m < p) (hn : n < p) (hk : 3 ≤ k) :
     let b := (p ^ k - n) / 2

@@ -24,9 +24,17 @@ The library namespace is `ScoreLift` and the comparison namespace is `ScoreLiftC
 | Theorem 16 | `paddedQuery` | The padded tournament is realizable, has the stated order and deviations, and recovers the unpadded count modulo the prime. |
 | Theorem 17 | `supply` | The stated quadratic interval contains more than $t$ primes above $A$. |
 | Theorem 18 | `reconstruct` | The actual tournament counts over this prime interval determine the original table count, with the promise valid for every query. |
+| Theorem 19 | `connected` | A strict bound on doubled deviations gives a directed walk between any two players in each realization. |
+| Theorem 20 | `split` | The padded columns supply disjoint sets of equal size at opposite deviations and an exact count of the other players. |
+| Theorem 21 | `coefficient` | The coefficient of the product over pairs is the number of tournaments with the specified scores. |
+| Theorem 22 | `staircase` | The integer polynomial quotient of the staircase alternants exists uniquely and has the tournament counts as its coefficients. |
 
 A `Fiber` consists of all Boolean win matrices with zero diagonal, opposite results on reversed distinct pairs and the designated scores. `Players m l p` is the disjoint union of row indices and pairs of a column index and a residue modulo $p$. `Tables r c` consists of binary arrays with the stated row and column sums. The theorem `congruence` concerns the full finite counts on these sets. In `close`, natural number subtraction truncates a negative difference to zero.
 
 Theorem 16 uses $b=\lfloor(p^k-n)/2\rfloor$ full columns and $p^k-n-b$ empty columns. The number of players is $N=m+p^{k+1}$. Theorem 18 takes every prime in the specified interval, checks realizability and the doubled radius bound $4p^2$ for each query, and proves uniqueness of the original count among candidates at most $2^{mn}$. The original table count itself satisfies the congruences by Theorem 16. No hypothesis that the original margins are realizable occurs in these statements.
 
-The main theorem uses Panova’s binary table hardness result. The complexity model, running times for arithmetic and Chinese remaindering, the asymptotic and multiplicity conclusions from the explicit sizes, and the staircase Kostka interpretation are manuscript arguments.
+Theorem 19 expresses strong connectivity by the reflexive transitive closure of the win relation. In Theorem 20 a full column has score $(N-1-m)/2$ and an empty column has score $(N-1+m)/2$. Both sets contain $bp$ players. These facts require no realizability assumption.
+
+Theorem 21 counts labelled choices of winners over an arbitrary finite linear order. In Theorem 22 the variables are indexed from zero. The Vandermonde matrices use increasing powers, reversing the columns of both alternants. The signs cancel. The determinant relation in the integer polynomial ring includes a nonzero denominator and uniqueness of the quotient. Coefficients are taken at the given labelled scores.
+
+The main theorem uses the binary table hardness result of Liu and Meng for nonadaptive reductions. Complexity classes, the implementation and bit costs of Chinese remaindering, the asymptotic consequences of the explicit sizes, and the interpretation of sorted coefficients as Kostka numbers are manuscript arguments.

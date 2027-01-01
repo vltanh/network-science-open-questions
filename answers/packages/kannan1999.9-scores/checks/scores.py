@@ -78,34 +78,62 @@ def check_small():
 
 
 def check_padding():
-    for r, c in [((1, 1), (1, 1)), ((2, 2), (2, 2)), ((2, 0), (2, 0)),
-                 ((0, 1), (1,)), ((0, 0), (0, 0, 0))]:
-        m = len(r)
-        b = tables(r, tuple(sorted(c)))
-        c += (0,)*(1-len(c)%2)
-        for p, k in [(3, 1), (3, 2), (5, 1), (5, 3), (7, 4)]:
-            l = p**k
-            d = (l-len(c))//2
-            rp = tuple(a+d for a in r)
-            cp = c + (0, m)*d
-            s = query(rp, cp, p)
-            n = len(s)
-            assert n == m+p*l
-            assert sum(s) == comb(n, 2)
-            assert max(abs(2*t+1-n) for t in s) <= 4*p*p
-            if k >= 3:
-                assert 8*p*p < n
-                t = 0
-                for i, a in enumerate(s, 1):
-                    t += a
-                    assert t >= comb(i, 2)
-            if l <= 9:
-                assert tables(rp, tuple(sorted(cp))) == b
-            if n <= 12:
-                assert (tournaments(s)-b*2**((p*l-1)//2)) % p == 0
+    for m, n, p in [(0, 0, 3), (0, 2, 3), (1, 2, 3), (2, 1, 3),
+                    (2, 2, 3), (2, 3, 5), (3, 2, 5), (3, 3, 5)]:
+        for r in product(range(n+1), repeat=m):
+            for c in product(range(m+1), repeat=n):
+                if sum(r) != sum(c):
+                    continue
+                count = tables(r, tuple(sorted(c)))
+                for k in (1, 2, 3):
+                    l = p**k
+                    b = (l-n)//2
+                    z = l-n-b
+                    rp = tuple(a+b for a in r)
+                    cp = c + (m,)*b + (0,)*z
+                    s = query(rp, cp, p)
+                    order = m+p*l
+                    assert len(s) == order
+                    assert sum(s) == comb(order, 2)
+                    assert max(abs(2*t+1-order) for t in s) <= 4*p*p
+                    if l <= 9:
+                        assert tables(rp, tuple(sorted(cp))) == count
+                    if order <= 12:
+                        assert (tournaments(s)-count*2**((p*l-1)//2)) % p == 0
+                    if k < 3:
+                        continue
+                    assert 8*p*p < order
+                    t = 0
+                    for i, a in enumerate(s[:-1], 1):
+                        t += a
+                        assert t > comb(i, 2)
+                    forced = Counter({(p*l-1)//2: b*p})
+                    forced[(p*l-1)//2+m] += b*p
+                    remaining = Counter(s)
+                    remaining.subtract(forced)
+                    assert min(remaining.values()) >= 0
+                    assert remaining.total() == m+p*n+p*(z-b) < p*p+2*p
+    assert tables((2, 0), (0, 2)) == 0
+
+
+def check_supply():
+    def primes(limit):
+        sieve = bytearray([1])*(limit+1)
+        sieve[:2] = b"\\x00\\x00"
+        for i in range(2, limit+1):
+            if sieve[i]:
+                yield i
+                for j in range(i*i, limit+1, i):
+                    sieve[j] = 0
+
+    for a, t in product(range(9), repeat=2):
+        ps = [p for p in primes(32*(a+t+2)**2) if p > a]
+        assert len(ps) > t
+        assert prod(ps) > 2**t
 
 
 def check_replication():
+    """The repeated-margin identity of Panova and of Liu and Meng."""
     for a, b, p in [((1, 1), (1, 1), 3), ((1, 1, 2), (2, 2), 3),
                     ((2, 2), (1, 1, 2), 3), ((2, 1), (1, 2), 5),
                     ((1, 1, 1), (1, 2), 3)]:
@@ -126,7 +154,9 @@ if __name__ == "__main__":
         raise RuntimeError("Run with assertions enabled")
     check_small()
     check_padding()
+    check_supply()
     check_replication()
     example = query((1, 1), (0, 1, 1), 3)
+    assert tournaments(example) == 14_118_032_288
     print("Example", example, tournaments(example))
     print("Tournament, table, prime power, padding and replicated margin checks passed.")

@@ -1,5 +1,7 @@
 module
 
+public import ScoreLift.Balance
+public import ScoreLift.Staircase
 public import ScoreLift.Primes
 
 public section
@@ -130,5 +132,43 @@ theorem reconstruct {m n k : ℕ} (r : Fin m → ℕ) (c : Fin n → ℕ)
       (∀ p ∈ P, Nat.card (Fiber (ask p)) ≡ 2^half (p^(k+1)) * y [MOD p]) →
       y = Nat.card (Tables r c) := by
   exact ScoreLift.reconstruct r c hr hc total hk
+
+theorem connected {V : Type} [Fintype V] (s : V → ℕ) (d : ℕ)
+    (width : 2 * d < Fintype.card V)
+    (near : ∀ v, 2 * s v + 1 ≤ Fintype.card V + d ∧ Fintype.card V ≤ 2 * s v + 1 + d)
+    (F : Fiber s) (x y : V) :
+    Relation.ReflTransGen (fun i j => F.val i j = true) x y := by
+  exact ScoreLift.connected s d width near F x y
+
+theorem split {m n p k : ℕ} (r : Fin m → ℕ) (c : Fin n → ℕ)
+    (pm : 0 < m) (odd : Odd p) (hp : m < p) (hn : n < p) (hk : 3 ≤ k) :
+    let b := (p ^ k - n) / 2
+    let z := p ^ k - n - b
+    let s := query p (fun i => r i + b)
+      (Fin.append (Fin.append c (fun _ : Fin b => m)) (fun _ : Fin z => 0))
+    let N := m + p ^ (k+1)
+    ∃ L H : Finset (Players m (n+b+z) p),
+      Disjoint L H ∧ #L = b*p ∧ #H = b*p ∧ 0 < b ∧
+      #(L ∪ H)ᶜ = m + p*n + p*(z-b) ∧ #(L ∪ H)ᶜ < p^2 + 2*p ∧
+      (∀ v ∈ L, 2*s v + 1 + m = N) ∧ (∀ v ∈ H, 2*s v + 1 = N + m) := by
+  exact ScoreLift.split r c pm odd hp hn hk
+
+theorem coefficient {V : Type} [Fintype V] [LinearOrder V] (s : V → ℕ) :
+    (∏ e ∈ (univ : Finset (V × V)).filter (fun e => e.1 < e.2),
+        (MvPolynomial.X e.1 + MvPolynomial.X e.2 : MvPolynomial V ℕ)).coeff
+      (Finsupp.equivFunOnFinite.symm s) = Nat.card (Fiber s) := by
+  exact ScoreLift.coefficient s
+
+theorem staircase (n : ℕ) :
+    let X := (MvPolynomial.X : Fin n → MvPolynomial (Fin n) ℤ)
+    let U := (Matrix.vandermonde (fun i => X i ^ 2)).det
+    let V := (Matrix.vandermonde X).det
+    V ≠ 0 ∧ ∃ P : MvPolynomial (Fin n) ℤ,
+      U = V * P ∧ (∀ Q, U = V * Q → Q = P) ∧
+      P = (∏ e ∈ (univ : Finset (Fin n × Fin n)).filter (fun e => e.1 < e.2),
+        (X e.1 + X e.2)) ∧
+      ∀ s : Fin n → ℕ, P.coeff (Finsupp.equivFunOnFinite.symm s) =
+        (Nat.card (Fiber s) : ℤ) := by
+  exact ScoreLift.staircase n
 
 end ScoreLiftChallenge
