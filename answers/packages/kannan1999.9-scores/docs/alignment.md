@@ -19,7 +19,14 @@ The library namespace is `ScoreLift` and the comparison namespace is `ScoreLiftC
 | Theorem 11 | `congruence` | A prime power number of columns gives an explicit power of two times the table count modulo the prime. |
 | Lemma 12 | `close` | Almost central row margins bound the doubled score deviations by four times the square of the prime. |
 | Theorem 13 | `recover` | The scaled residues uniquely identify the binary table count when the prime product exceeds the size of the space of binary arrays. |
+| Theorem 14 | `feasible` | A score vector within a quarter of the order from the mean is realizable if its total is correct. |
+| Theorem 15 | `padCount` | Appending full and empty columns gives a bijection on binary tables. |
+| Theorem 16 | `paddedQuery` | The padded tournament is realizable, has the stated order and deviations, and recovers the unpadded count modulo the prime. |
+| Theorem 17 | `supply` | The stated quadratic interval contains more than $t$ primes above $A$. |
+| Theorem 18 | `reconstruct` | The actual tournament counts over this prime interval determine the original table count, with the promise valid for every query. |
 
 A `Fiber` consists of all Boolean win matrices with zero diagonal, opposite results on reversed distinct pairs and the designated scores. `Players m l p` is the disjoint union of row indices and pairs of a column index and a residue modulo $p$. `Tables r c` consists of binary arrays with the stated row and column sums. The theorem `congruence` concerns the full finite counts on these sets. In `close`, natural number subtraction truncates a negative difference to zero.
 
-In the application of `congruence`, `l` is the padded width $p^k$. For `recover` it is the original width. The padding bijection explains why these counts agree. Reconstruction in Lean is uniqueness from a set of residues. The manuscript supplies prime selection, the reconstruction algorithm, padding, realizability, the asymptotic score window, the complexity argument, the staircase Kostka identity and the appendix on binary table hardness.
+Theorem 16 uses $b=\lfloor(p^k-n)/2\rfloor$ full columns and $p^k-n-b$ empty columns. The number of players is $N=m+p^{k+1}$. Theorem 18 takes every prime in the specified interval, checks realizability and the doubled radius bound $4p^2$ for each query, and proves uniqueness of the original count among candidates at most $2^{mn}$. The original table count itself satisfies the congruences by Theorem 16. No hypothesis that the original margins are realizable occurs in these statements.
+
+The main theorem uses Panova’s binary table hardness result. The complexity model, running times for arithmetic and Chinese remaindering, the asymptotic and multiplicity conclusions from the explicit sizes, and the staircase Kostka interpretation are manuscript arguments.

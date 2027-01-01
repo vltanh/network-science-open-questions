@@ -10,6 +10,22 @@ public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
 
+/-!
+# Labelled tournament counts
+
+A Boolean matrix records wins, with the first argument denoting the winner.
+`Fiber s` keeps the tournament law and the prescribed labelled outdegrees.
+`Tables r c` fixes the row and column sums of a binary matrix. Column rotations
+leave outer tournaments and cyclic games within each column. The residue formula
+counts the fixed games. Natural subtraction in `query` is truncated.
+
+`paddedQuery` proves the size, realizability, doubled score bound and residue for
+the original margins. In `reconstruct` the data are bounded equal-total margins,
+even if no table realizes them. The exponent is fixed before the queries. The
+result gives uniqueness of the count using all primes in an explicit interval.
+Complexity classes and asymptotic notation belong to the manuscript.
+-/
+
 @[expose] public section
 open Finset
 open scoped Classical BigOperators

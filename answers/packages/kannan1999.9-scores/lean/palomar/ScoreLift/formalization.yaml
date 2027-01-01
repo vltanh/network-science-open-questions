@@ -1,11 +1,11 @@
 version: v0.4
 project:
   name: 'Counting labelled tournaments with prescribed scores is #P-complete'
-  description: Independent rotations recover a binary table count modulo a prime from a prescribed tournament
-    score vector. A second rotation gives an invertible factor from regular tournaments. Padding yields
-    hardness on realizable near-regular vectors.
+  description: For bounded, equal-total binary margins, a polynomially bounded list of realizable labelled
+    tournament score vectors determines the table count. Independent rotations give the modular formula.
+    The proofs include a matching argument for realizability and a prime interval for reconstruction.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -23,7 +23,7 @@ sources:
 - title: 'Counting labelled tournaments with prescribed scores is #P-complete'
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Manuscript, docs/paper.pdf
 - title: Simple Markov-chain algorithms for generating bipartite graphs and tournaments
   authors:
   - Ravi Kannan
@@ -38,13 +38,22 @@ sources:
   authors:
   - Greta Panova
   id: https://hexagonmath.org/pdf/2611.01117v1
-  location: Theorems 1.1 and 3.1 and Propositions 4.1 and 4.2
+  location: Theorems 1.1, 3.1 and 5.2
   relationship: background
-  note: Preprint on binary table hardness. The appendix proves the required case using group actions.
+  note: Binary table hardness under polynomial-time Turing reductions and comparison with rectangular
+    Kostka numbers.
+- title: A Complexity Dichotomy for Counting Matrices with Prescribed Margins
+  authors:
+  - Chenghua Liu
+  - Boning Meng
+  id: https://arxiv.org/abs/2612.34544v1
+  location: Corollaries 1.2 and 1.3, Theorem 3.1 and Appendix D
+  relationship: background
+  note: Replication congruences and a translation argument for arrays with fixed margins.
 related_formalizations: []
 status:
-  scope: Fixed tournament counts modulo primes, cyclic orientations, the exact rotation factor for prescribed
-    scores, the prime power specialization, score bounds and uniqueness of residue reconstruction.
+  scope: Fixed tournament counts, cyclic orientations, the rotation formula, Hall matching for realizability,
+    the padding bijection, prime supply and reconstruction from bounded near-regular queries.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -62,16 +71,16 @@ automation:
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
       and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: The project maintainer directs the research. Automated assistance covers mathematical arguments,
+    Lean proofs, independent review and exposition. See CREDITS.md for the tools and dated log.
 fidelity:
-  divergences: The prime range, algorithmic reconstruction, padding, feasibility, complexity result, staircase
-    Kostka application and appendix on binary tables are manuscript arguments.
+  divergences: The hardness of binary tables, the bit complexity of the reduction, the asymptotic interpretation
+    of its bounds and the Schur polynomial application are outside Lean.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated review considered the rotation groups, margins, regular factor, near-regular
-    reduction and correspondence. Expert review is open.
+  notes: Independent automated review covered the rotation argument, regular factor, near-regular promise
+    and correspondence. Human mathematical review remains open.
 alignment:
   namespace: ScoreLiftChallenge
   statements:
@@ -147,5 +156,32 @@ alignment:
     status: proved
     note: The scaled residues uniquely identify the binary table count when the prime product exceeds
       the size of the space of binary arrays.
+  - source: Theorem 14
+    lean: ScoreLiftChallenge.feasible
+    module: ScoreLift.Solution
+    status: proved
+    note: A score vector within a quarter of the order from the mean is realizable if its total is correct.
+  - source: Theorem 15
+    lean: ScoreLiftChallenge.padCount
+    module: ScoreLift.Solution
+    status: proved
+    note: Appending full and empty columns gives a bijection on binary tables.
+  - source: Theorem 16
+    lean: ScoreLiftChallenge.paddedQuery
+    module: ScoreLift.Solution
+    status: proved
+    note: The padded tournament is realizable, has the stated order and deviations, and recovers the unpadded
+      count modulo the prime.
+  - source: Theorem 17
+    lean: ScoreLiftChallenge.supply
+    module: ScoreLift.Solution
+    status: proved
+    note: The stated quadratic interval contains more than $t$ primes above $A$.
+  - source: Theorem 18
+    lean: ScoreLiftChallenge.reconstruct
+    module: ScoreLift.Solution
+    status: proved
+    note: The actual tournament counts over this prime interval determine the original table count, with
+      the promise valid for every query.
 acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
   background results.
