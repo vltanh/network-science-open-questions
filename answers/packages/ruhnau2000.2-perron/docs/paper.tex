@@ -1,173 +1,901 @@
-\documentclass[10pt,reqno]{amsart}
-\usepackage{amssymb}
-\usepackage[unicode,hidelinks]{hyperref}
-\addtolength{\textheight}{30pt}
-\addtolength{\topmargin}{-15pt}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
 \setlength{\emergencystretch}{1.5em}
-\newtheorem{lemma}{Lemma}
-\newtheorem*{main}{Theorem}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+
+
+
+\hypersetup{
+  pdftitle={The largest share of eigenvector centrality},
+  pdfauthor={Formal Network Science},
+  pdfsubject={The maximum share and the maximum sum of deficits of a Perron vector},
+  pdfkeywords={Eigenvector centrality, Perron vector, broom, extremal graph, stability}
+}
+
 \title[The largest share of eigenvector centrality]{The largest share of eigenvector centrality}
-\subjclass[2020]{Primary 05C50, Secondary 05C35}
-\keywords{Perron vector, eigenvector centrality, broom, extremal graph}
+\author{Formal Network Science}
+\address{Formal Network Science. Correspondence to The-Anh Vu-Le at \url{https://vltanh.me/}}
+\subjclass[2020]{Primary 05C50. Secondary 05C35, 91D30}
+\keywords{Eigenvector centrality, Perron vector, broom, extremal graph, stability}
 \date{}
+
 \begin{document}
+
 \begin{abstract}
-Among connected graphs of order $n$, a vertex can receive the largest share of adjacency eigenvector centrality at the centre of a star for $3\le n\le8$. For every $n\ge9$ the unique extremal rooted graph is a broom with five leaves attached directly to the root and one path of length $n-6$. The maximum share tends to $1/4$. The proof compares the mass beyond the neighbours of a vertex with a finite path and optimizes the resulting spectral bound.
+Ruhnau asked how large a share of the total eigenvector centrality one vertex can have
+in a connected simple graph of given order. The star is optimal through order eight.
+From order nine the unique maximizer is the root of a broom with five leaves attached
+directly to it and one path through all remaining vertices. The maximum share tends to
+$1/4$. The same graphs maximize the sum of deficits under maximum normalization.
+
+At a vertex of maximum weight, its neighbours together weigh the spectral radius times
+its own weight. Comparing each branch of a spanning tree with a path bounds both this
+first layer and the mass beyond it. The bounds favour concentrating all deeper vertices
+in one branch.
+
+We further show that near equality forces convergence to an infinite broom. From order
+$64$, the unique runner-up has a fork at the far end of the path.
 \end{abstract}
+
 \maketitle
 
-\section{The extremum}
-Let $G$ be a connected simple undirected graph of order $n\ge3$. Scale its positive adjacency eigenvector so that its largest entry is one, at a vertex $o$. Write $S$ for the sum of the entries and $\lambda$ for the spectral radius. The largest share of centrality is $1/S$. The centralization formed by summing the deficits from the largest entry is $n-S$. Thus both questions of Ruhnau \cite[Sections 4.1 and 4.2]{R} ask for the least $S$. Ruhnau gives an example beating the star at order eleven and discusses the bounds of Papendieck and Recht \cite{P}.
+\section{Introduction}
 
-For $x\ge2$ define $r_0=h_0=0$ and
+\subsection{The question}
+How much of a network's eigenvector centrality can belong to a single vertex?
+In a star with $n$ vertices the centre has share $1/(1+\sqrt{n-1})$.
+Each leaf receives $1/\sqrt{n-1}$ times the weight of the centre, and their combined
+share approaches one. Can a vertex keep a larger share by having fewer neighbours?
+
+Ruhnau~\cite[Sections~4.1 and~4.2]{R} asks for the maximum at each order and the vertex
+and graph attaining it. She also asks how large the sum of deficits below a peak can be
+when the largest entry is set to one. This determines the denominator of the
+centralization index in~\cite[equation~(2)]{R}. Throughout, graphs are finite,
+connected, simple and undirected. Let $w$ be the positive eigenvector of the adjacency
+matrix, scaled to have maximum one at $o$. Put $S=\sum_v w_v$. Then
 \[
- r_{j+1}=\frac1{x-r_j},\qquad h_{j+1}=r_{j+1}(1+h_j),
- \qquad g_j=h_j-r_j,\qquad F_j(x)=1+x+g_j(x).
+ \max_v \frac{w_v}{\sum_z w_z}=\frac1S,\qquad
+ \sum_v(1-w_v)=n-S.
 \]
-On a path of length $j$ attached to a parent of weight one, imposing the eigenvector equations with parameter $x$ away from the parent gives first weight $r_j$ and total weight $h_j$ off the parent. This follows by removing the first edge.
+Each problem therefore asks us to minimize $S$.
 
-\begin{main}
-The minimum of $S$ is $1+\sqrt{n-1}$ for $3\le n\le8$, attained only at the centre of the star. For $n\ge9$, put $m=n-6$. The minimum is $F_m(\mu_m)$, where
+\subsection{The answer}
+Let $B_m$ be the broom with five leaves attached to $o$ and a path of $m$ edges
+starting there, disjoint from the leaves. To compute the extremal value define, for
+$x\ge2$,
 \[
-             \mu_m=5/\mu_m+r_m(\mu_m),\qquad 2.48<\mu_m<2.5 .
+ r_0=h_0=0,\qquad r_{j+1}=\frac1{x-r_j},\qquad
+ h_{j+1}=r_{j+1}(1+h_j),\qquad F_j(x)=1+x+h_j-r_j.
 \]
-Up to rooted isomorphism the only extremizer consists of $o$, five leaves adjacent to $o$, and a path of length $m$ starting at $o$.
-\end{main}
+With a parent of weight one, $r_j$ and $h_j$ are the first weight and the total weight
+of the attached path of $j$ vertices when the eigenvector equations with parameter $x$
+hold along it.
 
-\section{A rooted comparison}
-Let $d$ be the degree of $o$. Its neighbours have total weight $\lambda$, and each has weight at least $1/\lambda$. Thus $\lambda^2\ge d$, strictly unless all neighbours are leaves. Also $d\ge\lambda>1$ since the graph contains a path of length two. Keep a spanning tree containing all edges at $o$. For $x\ge\max(2,\lambda)$, at each nonroot vertex of weight $y$ and parent weight $p$, the sum $b$ of the children's weights satisfies $p+b\le xy$.
-
-For $x=q+1/q$ with $0<q<1$ the recursions give
+\begin{mainanswer}
+For $3\le n\le8$ the minimum of $S$ is $1+\sqrt{n-1}$, attained only by a star rooted
+at its centre. For $n\ge9$ put $m=n-6$. The unique minimizing rooted graph is $B_m$, up
+to isomorphism. Its total weight is $F_m(\mu_m)$, where
 \[
- r_j=\frac{q(1-q^{2j})}{1-q^{2j+2}},\qquad
- h_j=\frac{q(1-q^j)}{(1-q)(1+q^{j+1})}.
+              \mu_m=5/\mu_m+r_m(\mu_m),\qquad 2.48<\mu_m<2.5.
 \]
-At $x=2$ the values are $j/(j+1)$ and $j/2$. Both sequences increase with nonincreasing increments, strictly decreasing for $r$. Indeed the successive increments of $r$ have ratio $q^2(1-q^{2j+2})/(1-q^{2j+6})$ and those of $h$ have ratio $q(1+q^{j+1})/(1+q^{j+3})$. They are subadditive by summing increments from zero.
+The maximum share tends to $1/4$ from above.
+\end{mainanswer}
 
-\begin{lemma}\label{lem:tree}
-In a forest of $N$ vertices attached to a common parent of weight $p$, the first layer weighs at least $r_Np$ and the forest weighs at least $h_Np$.
+The singleton and the edge have constant weights, hence share $1/n$ and zero total
+deficit. At the transition $n=9$, the advantage of the broom is small. Its total weight
+is below $3.828$ and the star's is above that number. As $n$ increases, the broom keeps
+the degree of its root fixed at six.
+
+\subsection{Extensions}
+Does the limiting share constrain the shape of a graph even when it misses the exact
+maximum? The infinite broom has root weight one, five leaves of weight $2/5$ and a ray
+of weights $2^{-j}$ at depths $j\ge1$.
+
+\begin{extension}[Stability]\label{ext:stability}
+For connected graphs of increasing order with $S\to4$, the spectral radius tends to
+$5/2$. For any fixed radius the ball about a peak eventually agrees with the
+corresponding ball of the infinite broom. Identifying such balls with radii tending to
+infinity gives convergence of the weights in $\ell^1$, with unmatched vertices counted
+at their full weight. For all sufficiently large orders, $S\le4$ holds exactly on the
+rooted broom.
+\end{extension}
+
+Which graph has the largest share once the optimal broom is excluded? Detach the last
+vertex of the handle and reattach it one step earlier. Write $T_i$ for the resulting
+tree, with a path of $i$ edges from $o$ to the fork and two leaf children there
+(Figure~\ref{fig:brooms}).
+
+\begin{extension}[Second place]\label{ext:second}
+For every $n\ge64$ the rooted broom $B_{n-6}$ is the only graph with $S\le4$. The next
+smallest value of $S$ occurs only on $T_{n-8}$. More precisely,
+\[
+ 4<S\le4+128\,2^{-n}
+ \quad\Longleftrightarrow\quad (G,o)\cong T_{n-8},
+ \qquad
+ 2^n\bigl(S(T_{n-8})-4\bigr)\longrightarrow128.
+\]
+\end{extension}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(173,70)
+\put(6,34){\line(1,0){78}}
+\put(36,4){\line(0,1){60}}
+\put(36,34){\line(-3,4){18}}
+\put(36,34){\line(-3,-4){18}}
+\put(6,34){\circle*{4}}
+\put(36,4){\circle*{4}}
+\put(36,64){\circle*{4}}
+\put(18,58){\circle*{4}}
+\put(18,10){\circle*{4}}
+\put(36,34){\circle*{7}}
+\put(60,34){\circle*{4}}
+\put(84,34){\circle*{4}}
+\put(88,34){\makebox(16,0){$\cdots$}}
+\put(108,34){\line(1,0){24}}
+\put(108,34){\circle*{4}}
+\put(132,34){\circle*{4}}
+\put(44,45){\makebox(0,0){$o$}}
+\put(132,34){\line(1,0){24}}
+\put(156,34){\circle*{4}}
+\put(109,11){\makebox(0,0){$B_m$}}
+\end{picture}
+\quad
+\begin{picture}(173,70)
+\put(6,34){\line(1,0){78}}
+\put(36,4){\line(0,1){60}}
+\put(36,34){\line(-3,4){18}}
+\put(36,34){\line(-3,-4){18}}
+\put(6,34){\circle*{4}}
+\put(36,4){\circle*{4}}
+\put(36,64){\circle*{4}}
+\put(18,58){\circle*{4}}
+\put(18,10){\circle*{4}}
+\put(36,34){\circle*{7}}
+\put(60,34){\circle*{4}}
+\put(84,34){\circle*{4}}
+\put(88,34){\makebox(16,0){$\cdots$}}
+\put(108,34){\circle*{4}}
+\put(44,45){\makebox(0,0){$o$}}
+\put(108,34){\line(1,1){18}}
+\put(108,34){\line(1,-1){18}}
+\put(126,52){\circle*{4}}
+\put(126,16){\circle*{4}}
+\put(87,11){\makebox(0,0){$T_i$}}
+\end{picture}
+\caption{The broom has a path of $m$ edges from the root $o$.
+In the forked broom the path reaches a fork after $i$ edges.
+At equal order, $i=m-2$.}\label{fig:brooms}
+\end{figure}
+
+\subsection{Prior work}
+Ruhnau's Counterexample~2~\cite[p.~362]{R} gives a tree of order eleven whose sum of
+deficits exceeds the star's. Section~4.2 of~\cite{R} attributes to Papendieck and
+Recht~\cite{P} a bound on the largest sum-normalized entry, with equality only for the
+edge. The main theorem identifies the maximum and all equality cases at each order.
+
+For a different measure of concentration, Csikv\'ari and Harangi~\cite[Theorems~1.3
+and~1.4]{CH} minimize the effective order $\|w\|_1^2/\|w\|_2^2$. Among connected graphs
+of order at least six the minimum occurs on $K_4$ with a path attached. Among trees of
+order at least eight they obtain a star on five vertices with a path at its centre.
+They compare the finite path to a ray and analyze the first branch of a competing
+tail~\cite[Sections~7 and~8]{CH}. Here the ratio is $\|w\|_1/\|w\|_\infty$. Its minimum
+is the same over graphs and trees, and we use a conservation identity on the path to
+distinguish the best competing tail.
+
+\subsection{Proof strategy}
+Let $\lambda$ be the spectral radius. The neighbours of $o$ weigh exactly $\lambda$ in
+total. Branching can force the neighbours to be heavier and can raise the total weight
+beyond them. We keep a spanning tree containing every root edge and compare each branch
+to a path. Above a spectral cutoff the additional weight forced by the next vertex
+decreases with path length. Concentrating the deeper vertices in one branch then bounds
+both costs from below.
+
+The lower bound for a long path has a minimum at $\lambda=5/2$. The first-layer
+equation for five leaves and a ray attains that value. For finite paths the minimum
+shifts, and the equation for the first layer restricts which spectral parameters are
+possible. A derivative estimate on the feasible interval gives the exact answer for
+degree six. To handle lower degrees we show that adding even one step to the comparison
+path costs more than one can save by varying the spectral parameter.
+
+For stability, near equality forces the shape close to the root. Along the handle a
+linear combination of the remaining mass and two successive weights is constant. A
+second combination decays geometrically on the way back to the root. Together they
+measure the effect of a branch even at the far end of a long path.
+
+\section{Proof of the main theorem}
+
+\subsection{Positive weights and a spanning tree}
+We want a lower bound for the mass away from a peak. Removing edges can change the
+eigenvector, so we keep the weights and use inequalities at vertices where an edge has
+been removed.
+
+\begin{lemma}\label{lem:perron}
+A connected graph has a positive adjacency eigenvector. Its eigenvalue dominates the
+modulus of every eigenvalue, and all positive eigenvectors are proportional.
 \end{lemma}
 \begin{proof}
-Induct on the size, starting with the empty forest. In a branch of size $i+1$, induction gives $b\ge r_i y$, hence $y\ge r_{i+1}p$. The branch weighs at least $(1+h_i)y\ge h_{i+1}p$. Sum over branches and use subadditivity. Equality in the first bound for positive weights requires a single branch when $N>0$, by strict subadditivity for positive arguments. Recursing gives a path and tight vertex inequalities along it.
+Let $A$ be the adjacency matrix. Maximize $w^tAw$ on the compact nonnegative unit
+sphere and denote the maximum by $x$. Substitution of $w+t e_i$ in the bound for the
+Rayleigh quotient gives
+$2t((Aw)_i-xw_i)\le xt^2$ for $t>0$. Thus $Aw\le xw$.
+There is equality at every positive coordinate by the value of the quotient, and at a
+zero coordinate by nonnegativity. A zero would propagate to all vertices by
+connectivity.
+
+For another eigenvector $z$ with eigenvalue $y$, take $i$ maximizing $|z_i|/w_i$.
+Summing the coordinate bounds over its neighbours gives $|y||z_i|\le x|z_i|$. If $z$ is
+positive, comparison in both directions gives $x=y$. Equality forces the largest ratio
+at every neighbour and hence everywhere.
 \end{proof}
+
+Take $w_o=1=\max_v w_v$, write $\lambda$ for the eigenvalue and $d$ for the degree at $o$.
+
+\begin{lemma}\label{lem:root}
+For $n\ge3$ we have $1<\lambda\le d\le\lambda^2$, with $d=\lambda^2$ only for the star
+centred at $o$. There is a rooted spanning tree whose first layer consists of all
+neighbours of $o$, of total weight $\lambda$. For any $x\ge\lambda$ each nonroot vertex
+of weight $y$, parent weight $p$ and total child weight $b$ satisfies
+\begin{equation}\label{eq:vertex}
+                 p+b\le xy.
+\end{equation}
+At $x=\lambda$ all these inequalities are equalities precisely when the tree contains every edge.
+\end{lemma}
+\begin{proof}
+Choose a parent one step nearer to $o$ in graph distance. This retains all root edges.
+The original equation at $o$ gives the first-layer weight and $\lambda\le d$. Every
+neighbour weighs at least $1/\lambda$, with equality only for a leaf. Thus
+$d\le\lambda^2$, and equality forces the stated star by connectivity. If $\lambda\le1$,
+then $d=1=\lambda^2$ and the graph is an edge. In~\eqref{eq:vertex} we sum over a
+subset of the neighbours. Each missing edge makes the inequality strict at its
+endpoints.
+\end{proof}
+
+\subsection{Comparing branches with paths}
+All path quantities use the same parameter $x\ge2$. Write $g_j=h_j-r_j$ for the mass
+beyond the first vertex of the path.
 
 \begin{lemma}\label{lem:merge}
-A sequence $f$ starting at zero with nonincreasing increments is subadditive.
+If $f(0)=0$ and the increments of $f$ are nonincreasing then $f(i+j)\le f(i)+f(j)$.
+Strict decrease gives strict inequality for $i,j>0$.
 \end{lemma}
 \begin{proof}
-Sum $f(i+j+1)-f(i+j)\le f(j+1)-f(j)$ over an initial segment of $j$. Strict decrease gives strict subadditivity for positive arguments.
+Compare the $j$ increments starting at $i$ to the first $j$ increments.
 \end{proof}
+
+\begin{lemma}\label{lem:paths}
+At $x=q+1/q$ with $0<q<1$ we have
+\begin{equation}\label{eq:closed}
+ r_j=\frac{q(1-q^{2j})}{1-q^{2j+2}},\qquad
+ h_j=\frac{q(1-q^j)}{(1-q)(1+q^{j+1})}.
+\end{equation}
+At $x=2$ the values are $j/(j+1)$ and $j/2$. Both sequences increase strictly and are
+subadditive. The sequence $r_{i+1}-r_1$, indexed by $i\ge0$, and the sequence $r_j$ are
+strictly subadditive on positive arguments.
+\end{lemma}
+\begin{proof}
+Substitute in the recursions. The successive increments of $r_j$ have ratio
+$r_{j+1}r_{j+2}<1$. Those of $h_j$ have ratio
+$q(1+q^{j+1})/(1+q^{j+3})<1$ for $x>2$ and ratio one at $x=2$. Apply
+Lemma~\ref{lem:merge}, including to the shifted differences of $r$.
+\end{proof}
+
+\begin{lemma}\label{lem:tree}
+In a forest of $N$ vertices attached to a parent of weight $p$, suppose the weights are
+nonnegative and satisfy~\eqref{eq:vertex}. The first layer weighs at least $r_N p$ and
+the forest at least $h_N p$. For positive weights and $N>0$, equality in the first
+bound requires a single path with tight vertex inequalities.
+\end{lemma}
+\begin{proof}
+Induct on $N$, starting with the empty forest. If a branch has size $j+1$ and first
+weight $y$, its children have total weight at least $r_j y$. Hence $p\le(x-r_j)y$,
+giving $y\ge r_{j+1}p$. The whole branch weighs at least $(1+h_j)y\ge h_{j+1}p$. Sum
+over branches and use Lemma~\ref{lem:paths}. By strict subadditivity of $r$, equality
+in the first bound permits only one branch. Equality propagates down it.
+\end{proof}
+
+An extra vertex on a branch of size $j$ contributes $g_{j+1}-g_j$ to the comparison
+beyond the first layer. We need these increments to decrease once $j\ge1$. The
+restriction $x\ge\sqrt5$ below ensures this property.
 
 \begin{lemma}\label{lem:costs}
-For $L=n-d$ one has
-\[
- \lambda\ge(d-1)/x+r_L,\qquad S\ge1+\lambda+r_2h_{L-1}.
-\]
-For $x\ge\sqrt5$ the second bound strengthens to $S\ge1+\lambda+g_L$. Equality in the first bound at $x=\lambda$ requires a broom with $d-1$ leaves and a path of length $L$ at $o$.
+Let $L=n-d$, and take $x\ge\max(2,\lambda)$. Then
+\begin{equation}\label{eq:costs}
+ \lambda\ge (d-1)/x+r_L,\qquad S\ge1+\lambda+r_2 h_{L-1}.
+\end{equation}
+For $x\ge\sqrt5$ the second bound strengthens to $S\ge1+\lambda+g_L$. At $x=\lambda$,
+equality in the first bound requires a root with $d-1$ leaves and a path of length $L$.
 \end{lemma}
 \begin{proof}
-If the branch sizes are $1+i_j$, then $\sum i_j=L-1$. By Lemma~\ref{lem:tree}, branch $j$ contributes at least $r_{1+i_j}$ to the first layer and at least $r_{1+i_j}h_{i_j}$ beyond it. Use Lemma~\ref{lem:merge} on $r_{1+i}-r_1$ and on $r_2h_i$, the latter a lower bound on the deeper contribution even at $i=0$. Equality for the first layer permits at most one positive $i_j$ and requires tight paths. An omitted edge makes a vertex inequality strict.
+If the branches in the spanning tree have sizes $1+i_j$, then $\sum_j i_j=L-1$. By
+Lemma~\ref{lem:tree}, branch $j$ contributes at least $r_{1+i_j}$ to the first layer
+and at least $r_{1+i_j}h_{i_j}$ beyond it. The latter is at least $r_2h_{i_j}$ even
+when $i_j=0$. Apply Lemma~\ref{lem:paths} to $r_{1+i}-r_1$ and to $h_i$. Equality in
+the first layer permits at most one positive $i_j$, and each branch must be a tight
+path. Every edge belongs to the tree by~\eqref{eq:vertex} and positivity.
 
-For the stronger bound apply the same summation to $g_{i+1}=r_{i+1}h_i$. To see that its increments decrease, put $P_0=1$, $P_1=x$, $P_{j+1}=xP_j-P_{j-1}$. Then $r_j=P_{j-1}/P_j$ and $g_j=(\sum_{k=0}^{j-2}P_k)/P_j$ for $j\ge1$. For $j\ge1$,
+For the stronger bound we apply Lemma~\ref{lem:merge} to $g_{i+1}=r_{i+1}h_i$. Set
+$P_0=1$, $P_1=x$ and $P_{j+2}=xP_{j+1}-P_j$. Substitution gives
 \[
- g_{j+1}-g_j=\frac{A_j}{P_jP_{j+1}},\qquad A_j=\sum_{k=1}^jP_k.
+ r_j=P_{j-1}/P_j,\qquad g_j=\frac{\sum_{k=0}^{j-2}P_k}{P_j}\qquad(j\ge1).
 \]
-Indeed $P_k P_j-P_{k-1}P_{j+1}=P_{j-k}$ for $1\le k\le j$, by lowering both indices in the recurrence. Sum for $1\le k\le j-1$ and include $P_j$. Comparing successive fractions reduces to $P_j\le (x-2r_{j+1})A_j$, since $P_{j+2}=xP_{j+1}-P_j$. This holds as $x-2r_{j+1}\ge x-2q=\sqrt{x^2-4}\ge1$.
+All $P_j$ are positive by induction. The identity
+$P_{k+1}P_{j+1}-P_kP_{j+2}=P_{j-k}$ for $0\le k\le j$ follows by lowering both indices
+until $k=0$. Sum it for $0\le k<j$ to get
+\[
+ g_{j+2}-g_{j+1}=\frac{A_{j+1}}{P_{j+1}P_{j+2}},\qquad
+ A_j=\sum_{k=1}^j P_k,
+\]
+where the remaining numerator term is $P_{j+1}$. Comparing with the preceding increment
+for $j\ge1$ reduces to $P_j\le(x-2r_{j+1})A_j$. This holds because
+$x-2r_{j+1}\ge x-2q=\sqrt{x^2-4}\ge1$.
 \end{proof}
 
-\section{The degree six profile}
-For $x>2$ the weight at depth $i$ on the path is the sum of $x^{-k}$ over walks of length $k$ from that vertex first hitting the parent at the last step. First-step decomposition gives the path equations. On the infinite ray the sum is $q^i$, the unique bounded solution with boundary value one. The series and their derivatives summed over depths converge locally uniformly since at most $k$ starting depths contribute at most $2^k$ walks each. Thus $r_j,h_j,g_j$ are nonincreasing in $x$, and $F_j$ is convex. In particular $g_j$ increases with length to $g_\infty=q^2/(1-q)$. The infinite series contains all the finite walks and those starting at depths beyond $j$. Since $q'=-q^2/(1-q^2)$,
-\[
+\subsection{The spectral parameter at degree six}
+When $x=\lambda\ge\sqrt5$, the stronger estimate compares $S$ to $F_L(x)=1+x+g_L(x)$.
+Its increasing linear term competes with the decreasing path mass. We first bound the
+slope without fixing the degree.
+
+\begin{lemma}\label{lem:derivative}
+The functions $r_j,h_j,g_j$ are nonincreasing for $x\ge2$. For $j\ge1$, $x=q+1/q$ and $0<q<1$,
+\begin{equation}\label{eq:slope}
  (1-q^2)F'_j(x)\ge (j+1)q^{j+2}-\frac{2q-1}{(1-q)^2}.
+\end{equation}
+In particular $F'_j(x)>0$ for $x\ge5/2$.
+\end{lemma}
+\begin{proof}
+The recursions give $0\le r_j<1$ and monotonicity of $r_j$ and $h_j$ by induction. Use
+$g_{j+1}=r_{j+1}h_j$ for the last function. The denominators are positive and the
+functions are differentiable for $x>2$.
+
+Write $H_j=\sum_{a=1}^j q^a$. View the path functions as functions of $q$ in this
+paragraph. They are nondecreasing, as are the nonnegative differences $q-r_j$ and
+$H_j-h_j$. Indeed,
+\[
+ q-r_{j+1}=qr_{j+1}(q-r_j),\quad
+ H_{j+1}-h_{j+1}=(q-r_{j+1})(1+H_j)+r_{j+1}(H_j-h_j).
 \]
-Here the positive term uses just the missing depth $j+1$. Consequently $F'_j(x)>0$ for $x\ge5/2$.
+Starting with $q-r_0=q$, induction proves both assertions. For $g_\infty=q^2/(1-q)$,
+\[
+ g_\infty-g_j-q^{j+1}
+ =\frac{q^{j+2}}{1-q}+(q-r_j)H_{j-1}+r_j(H_{j-1}-h_{j-1}).
+\]
+The right side is nondecreasing in $q$. Differentiate and use $dq/dx=-q^2/(1-q^2)$ to
+obtain~\eqref{eq:slope}.
+\end{proof}
 
 \begin{lemma}\label{lem:slope}
-Suppose $0<q\le0.51$, $0<z\le q^2$, $\ell\ge3$ and $2q-1\le z^2q^2$. If $(1-q^2)v\ge\ell zq^2-(2q-1)/(1-q)^2$, then $v>0$.
+Suppose $0<q\le0.51$, $0<z\le q^2$, $\ell\ge3$ and $2q-1\le z^2q^2$. Then
+$\ell z q^2>(2q-1)/(1-q)^2$.
 \end{lemma}
 \begin{proof}
-One has $z\le0.51^2<3(0.49)^2\le\ell(1-q)^2$. Multiply by $zq^2$ and use the bound on $2q-1$.
+We have $z\le0.51^2<3(0.49)^2\le\ell(1-q)^2$. Multiply by $zq^2$ and use the assumed bound on $2q-1$.
 \end{proof}
 
-For $j\ge2$ the function $x-5/x-r_j(x)$ increases strictly and changes sign between $2.48$ and $2.5$, by $r_j\ge r_2=x/(x^2-1)$ and $r_j<q$ at the upper endpoint. Its root $\mu_j$ gives the positive eigenvector of the degree six broom, with every other entry smaller than one. If $\mu_j\le x<2.5$, then $1/2<q<0.51$ and
+\begin{lemma}\label{lem:six}
+For $j\ge2$, the equation $x=5/x+r_j(x)$ has a unique root $\mu_j$ on $[2,\infty)$, in
+$(2.48,2.5)$. The function $F_j$ increases strictly on $[\mu_j,\infty)$. Thus a peak of
+degree six with $L=j$ has $S\ge F_j(\mu_j)$, and equality forces $\lambda=\mu_j$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:derivative}, $x-5/x-r_j(x)$ increases strictly. It changes sign
+between $2.48$ and $2.5$ since $r_j\ge r_2=x/(x^2-1)$ and $r_j<q$ at the upper endpoint
+by Lemma~\ref{lem:paths}.
+
+It remains to check the slope for $\mu_j\le x<2.5$. Here $1/2<q<0.51$ and
 \[
- \frac{4q^2-1}{q(1+q^2)}=5/x+q-x
- \le q-r_j=\frac{q^{2j+1}(1-q^2)}{1-q^{2j+2}} .
+ \frac{4q^2-1}{q(1+q^2)}
+   =5/x+q-x\le q-r_j=\frac{q^{2j+1}(1-q^2)}{1-q^{2j+2}}.
 \]
-Since $(1-q^4)/(1-q^{2j+2})\le1$, one obtains $2q-1\le q^{2j+2}$. Lemma~\ref{lem:slope} with $z=q^j$, $\ell=j+1$ proves $F'_j(x)>0$. Thus for $d=6$, $L\ge2$, Lemma~\ref{lem:costs} at $x=\lambda$ yields
-\[
-             S\ge F_L(\lambda)\ge F_L(\mu_L),
-\]
-with equality only for the indicated broom.
+Since $(1-q^4)/(1-q^{2j+2})\le1$, this gives $2q-1\le q^{2j+2}$. Apply
+Lemma~\ref{lem:slope} with $z=q^j$ and $\ell=j+1$ in~\eqref{eq:slope}.
+
+For $d=6$, we have $\lambda\ge\sqrt6$. Lemma~\ref{lem:costs} at $x=\lambda$ gives
+$\lambda\ge\mu_j$ and $S\ge F_j(\lambda)$. The strict increase gives the equality
+condition.
+\end{proof}
 
 \begin{lemma}\label{lem:limit}
-The limiting profile satisfies
+The cost of an infinite ray is
 \[
- F_\infty(x)=1+q+1/q+q^2/(1-q)=4+\frac{(2q-1)^2}{q(1-q)}.
+ F_\infty(x)=1+q+1/q+q^2/(1-q)
+           =4+\frac{(2q-1)^2}{q(1-q)}.
 \]
 \end{lemma}
 \begin{proof}
 Multiply by $q(1-q)$ and expand.
 \end{proof}
 
-In particular $F_m(\mu_m)<F_m(5/2)<4$. The roots $\mu_m$ increase to $5/2$ since $r_m$ increases to $q$ uniformly on $[2.48,2.5]$ and $x=5/x+q$ there forces $q=1/2$. Uniform convergence of $g_m$ there gives the asserted limit of the maximum share.
-
-\section{Excluding the other degrees}
-Write $b=5/2$. A full first layer gives $S\ge1+\sqrt{n-1}$, with equality only for a star. For $n=9$ direct substitution gives
+\begin{lemma}\label{lem:convergence}
+For $j\ge2$ and $b=5/2$,
 \[
- \mu_3<2.4975,\qquad F_3(2.4975)<3.828<1+\sqrt8.
+ F_j(\mu_j)<F_j(b)<4,\qquad \mu_j\longrightarrow b,\qquad F_j(\mu_j)\longrightarrow4.
 \]
-For $n\ge10$ the star has $S\ge4$. It remains to consider $L\ge2$. At $n=8$ the degree six broom has $S>1+2.48+1/(b^2-1)>3.646>1+\sqrt7$. Degrees at least nine give $S\ge4$.
-
-\subsection*{Small spectral radius}
-For orders $3$ through $10$ use the respective comparison thresholds
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:paths}, $r_j(b)\to1/2$ and $g_j(b)=r_j(b)h_{j-1}(b)$ increases to
+$1/2$. This gives $F_j(b)<F_\infty(b)=4$ by Lemma~\ref{lem:limit}. The first strict
+inequality follows from Lemma~\ref{lem:six}. By the root equation and
+Lemma~\ref{lem:derivative},
 \[
- U_n=2.415,\ 2.733,\ 3.001,\ 3.237,\ 3.450,\ 3.646,\ 3.828,\ 4,
+ 2+r_j(b)\le\mu_j<b,\qquad
+ 1+\mu_j+g_j(b)\le F_j(\mu_j)<4.
 \]
-and put $U_n=4$ thereafter. Each exceeds the candidate minimum. If $\lambda\le2$, then $2\le d\le3$ and Lemma~\ref{lem:costs} at $x=2$ gives $S\ge1+\sqrt d+(n-d-1)/3>U_n$ for $n\ge d+2$. If $2<\lambda\le\sqrt5$, then $d\le4$. For each integer $2000\le i\le2236$ set $a=i/1000$, $t=a+1/1000$. On $[a,t]$ the bound at $x=\lambda$ gives
+Taking limits proves the assertions.
+\end{proof}
+
+\subsection{Excluding the other degrees}
+For a smaller degree, $L=n-d$ is larger. The main comparison below shows that for
+$m\ge3$ even the best cost at length $m+1$ above the spectral cutoff exceeds the cost
+at length $m$ evaluated at $b=5/2$.
+
+\begin{lemma}\label{lem:exclude}
+Suppose $L\ge2$ and $d\ne6$. At $n\le8$ one has $S>1+\sqrt{n-1}$. At $n\ge9$ one has
+$S>F_{n-6}(\mu_{n-6})$.
+\end{lemma}
+\begin{proof}
+We use the bounds of Lemma~\ref{lem:costs}. The comparisons needed with the star at
+$n\ge9$ follow from Lemmas~\ref{lem:six} and~\ref{lem:convergence}. Indeed, for
+$c=2.4975$ direct substitution gives
 \[
- S\ge 1+a+r_2(t)h_{\max(1,n-5)}(t)>U_n .
+ c>5/c+r_3(c),\qquad F_3(\mu_3)<F_3(c)<3.828<1+\sqrt8.
 \]
-The final rational comparisons use $4\le n\le10$ and then monotonicity in $n$. The accompanying \texttt{checks/compare.py} performs these and the remaining finite comparisons using fractions.
+From order ten the star's total is at least four.
 
-\subsection*{Large degrees}
-For $d=7,8$ take respectively $a=2.676,2.85$. Direct substitution gives $a<(d-1)/a+r_2(a)$, so $\lambda>a$. Hence $S\ge F_{n-d}(\lambda)>F_{n-d}(a)$. The last quantity exceeds $F_{n-6}(b)$ for $d+2\le n\le11$ and exceeds $4$ at $n=12$ and thereafter by monotonicity in length.
-
-\subsection*{Small degrees above the spectral cutoff}
-Let $d\le5$ and $\lambda>\sqrt5$. For $n\le6$ use $S\ge1+\lambda$. Otherwise $S\ge F_{n-5}(\lambda)$. For $n=7,8$ this profile at $2.23$ exceeds $U_n$ and has positive derivative there. For $9\le n\le29$ put $J=n-5$ and take $a$ from the table.
+\smallskip
+\noindent\emph{Small spectral radius.}
+If $\lambda\le2$, set $x=2$ to obtain
 \[
-\begin{array}{c|cccccc}
- n&9&10&11&12&13&14\le n\le29\\ \hline
- a&2.33&2.41&2.45&2.47&2.48&2.49
+ S\ge1+\sqrt d+(n-d-1)/3>1+\sqrt{n-1}.
+\]
+Each unit step of the square root from $d\ge2$ costs at most $\sqrt3-\sqrt2<1/3$.
+
+If $2<\lambda\le\sqrt5$, then $d\le4$, since the deeper layer is nonempty. Put
+$G_j(x)=1+x+r_2(x)h_j(x)$. For $j\le L-1$ we have $S\ge G_j(\lambda)$. We use tangent
+lines for $1+x+r_i(x)h_j(x)$. They are lower bounds on $[2,\infty)$. Indeed
+$1/z\ge2a-a^2 z$ for $z>0$. With $a=r_{i+1}(x_0)$ and $z=x-r_i(x)$ this propagates a
+tangent lower bound from $r_i$ to $r_{i+1}$. For nonnegative nonincreasing factors
+$u,v$ use
+\[
+ u(x)v(x)\ge u(x_0)v(x)+v(x_0)u(x)-u(x_0)v(x_0).
+\]
+Thus the property propagates to $h_j$ and then to the product by Lemma~\ref{lem:derivative}.
+
+Let $T_j$ be the tangent to $G_j$ at $a=9/4$. The table gives strict lower bounds on
+$\min(T_j(2),T_j(a))$, enough since $\sqrt5<a$.
+\[
+\begin{array}{c|cccc}
+ n&4\le n\le6&7&8\le n\le9&n\ge10\\ \hline
+ j&1&2&3&5\\
+ \text{lower bound}&3.31&3.60&3.83&4
 \end{array}
 \]
-The rational tests are
-\[
- F'_J(a)<0<F'_J(b),\qquad F_J(b)-(b-a)F'_J(b)>F_{J-1}(b).
-\]
-Convexity places the minimum in $[a,b]$, where the tangent at $b$ gives the required bound. The derivatives follow by updating $r'_{i+1}=(r'_i-1)r_{i+1}^2$ and differentiating $h_{i+1}=r_{i+1}(1+h_i)$.
+The entries follow by updating
+$r'_{i+1}=(r'_i-1)r_{i+1}^2$ and
+$h'_{i+1}=r'_{i+1}(1+h_i)+r_{i+1}h'_i$
+from zero at $a$. For example $T_1(2)=14003/4225$.
+In each column $j\le n-d-1$ and the bound exceeds the proposed minimum or equals four.
 
-\subsection*{Uniform comparison for $m=n-6\ge24$}
-Subtracting the path formulas gives
+\smallskip
+\noindent\emph{Higher degrees.}
+For $d\ge9$, $S\ge1+\lambda\ge4$. For $d=7,8$ take $a=2.676,2.85$, respectively. In
+each case $a<(d-1)/a+r_2(a)$, so $\lambda>a$ by monotonicity. Thus $S\ge
+F_{n-d}(\lambda)>F_{n-d}(a)$ by~\eqref{eq:slope}. Substitution in the recursions gives
 \[
- D_j=F_\infty-F_j
+ F_{n-d}(a)>F_{n-6}(b)\quad(d+2\le n\le11),\qquad F_{12-d}(a)>4.
+\]
+The last bound persists since $g_j=r_j h_{j-1}$ increases in $j$.
+
+\smallskip
+\noindent\emph{Lower degrees above the cutoff.}
+Take $d\le5$, $\lambda>\sqrt5$. For $n\le6$ use $S\ge1+\lambda$. Otherwise $S\ge
+F_{n-5}(\lambda)$. At $x_0=2.23<\sqrt5$, the tangents for $F_2,F_3$ have positive slope
+and take values greater than $3.45,3.646$, respectively. These cover $n=7,8$.
+
+It remains to prove
+\begin{equation}\label{eq:step}
+      F_{m+1}(x)>F_m(b)\qquad(m\ge3,\ x\ge\sqrt5),
+\end{equation}
+which applies with $m=n-6$. For $x\ge b$ use~\eqref{eq:slope} and the strict increase
+in length. Otherwise write $t=2q-1$, so $0<t<1/4$. By Lemmas~\ref{lem:paths}
+and~\ref{lem:limit},
+\[
+ D_j=F_\infty(x)-F_j(x)
  =\frac{(1+q)q^{j+1}}{(1-q)(1+q^{j+1})}
    -\frac{(1-q^2)q^{2j+1}}{1-q^{2j+2}} .
 \]
-At $b$ we have $q=1/2$, so $D_m(b)>1.4\cdot2^{-m}$ by substituting $2^{-m}\le1/16$ in $2^mD_m(b)$. For $x=\lambda$ we have $q<5/8$. If $2q\le1+1/(4m)$, then
+Putting $y=2^{-m}\le1/8$ at $b$ gives
 \[
- 2^m D_{m+1}(x)<\frac{3.2}{4}\left(1+\frac{1}{4m}\right)^{m+2}
- \le\frac{0.8}{1-(m+2)/(4m)}<1.3.
+ 2^m(4-F_m(b))-\frac43=\frac{4-27y+8y^2}{24(1-y^2/4)}>0.
 \]
-The middle bound follows by majorizing the binomial expansion by a geometric series. Otherwise Lemma~\ref{lem:limit} gives
+At $x$ use $q(1-q)\le1/4$ and $D_{m+1}\le(1+q)q^{m+2}/(1-q)$. Then
 \[
- F_\infty(x)-4>\frac1{4m^2}>
- \frac{13}3(5/8)^{m+2}>D_{m+1}(x).
+ 2^m(4-F_{m+1}(x))\le
+ \mathcal B_m(t):=\frac{(3+t)(1+t)^{m+2}}{4(1-t)}-4\cdot2^mt^2.
 \]
-The middle inequality holds at $m=24$ and persists since $(5/8)(1+1/m)^2<1$. In either case $S\ge F_{m+1}(x)>F_m(b)$. This exhausts the degrees and proves the theorem.
+We show $\mathcal B_m(t)<4/3$ by induction. At $m=3$,
+\begin{align*}
+ 12(1-t)(4/3-\mathcal B_3(t))
+ &=7-64t+279t^2-504t^3-75t^4-24t^5-3t^6\\
+ &\ge 7-64t+279t^2-525t^3\ge15/64 .
+\end{align*}
+For the last inequality substitute $u=1/4-t$. The cubic becomes
+$15/64+u(525u^2-459u/4+367/16)$ with a positive quadratic.
 
-\begin{thebibliography}{9}
-\bibitem{P} B. Papendieck and P. Recht, \href{https://doi.org/10.1016/S0024-3795(00)00063-X}{\emph{On maximal entries in the principal eigenvector of graphs}}, Linear Algebra Appl. \textbf{310} (2000), 129--138.
-\bibitem{R} B. Ruhnau, \href{https://doi.org/10.1016/S0378-8733(00)00031-9}{\emph{Eigenvector-centrality, a node-centrality?}}, Social Networks \textbf{22} (2000), 357--365.
+Only a step with $\mathcal B_{m+1}(t)\ge \mathcal B_m(t)$ needs attention. Subtracting gives
+\[
+ t\le\frac{(3+t)(1+t)^2}{16(1-t)}\left(\frac{1+t}2\right)^m .
+\]
+Substitution of $1/4$ on the right gives $t<1/9$. Substitution of $1/9$ then yields
+$t\le(175/648)(5/9)^m$. Hence $(m+3)t<1/3$, since the resulting bound decreases from
+$m=3$. By $(1+t)^k\le1/(1-kt)$ when $kt<1$,
+\[
+ \mathcal B_{m+1}(t)\le \frac{7/8}{1-(m+3)t}<21/16<4/3.
+\]
+This proves~\eqref{eq:step}.
+\end{proof}
+
+\subsection{Attainment and uniqueness}
+\begin{theorem}\label{thm:main}
+The bounds on $S$ in the main theorem are sharp, with the stated equality cases.
+\end{theorem}
+\begin{proof}
+A full first layer gives $S\ge1+\sqrt{n-1}$, with equality only on a star by
+Lemma~\ref{lem:root}. The star achieves equality with leaf weights $1/\sqrt{n-1}$.
+Lemma~\ref{lem:exclude} and its comparison at order nine leave only $d=6$ and $L\ge2$.
+Here Lemmas~\ref{lem:costs} and~\ref{lem:six} give $S\ge F_L(\mu_L)$. When $n=8$ this
+exceeds the star bound, since Lemma~\ref{lem:derivative} gives
+\[
+ F_2(\mu_2)>1+2.48+\frac{1}{b^2-1}>3.646>1+\sqrt7.
+\]
+
+For $n\ge9$ equality forces $\lambda=\mu_L$, hence equality in the first-layer
+estimate. Strict merging in Lemmas~\ref{lem:merge} and~\ref{lem:paths} permits only one
+nontrivial branch. By Lemma~\ref{lem:tree} it is a path, and~\eqref{eq:vertex} excludes
+every extra edge. Conversely give each leaf at the root weight $1/\mu_L$. Starting at
+the root, multiply successively by $r_L,r_{L-1},\ldots,r_1$ at $\mu_L$ along the
+handle. These ratios are in $(0,1)$ and the root equation holds by definition. The
+resulting positive eigenvector has a unique peak at $o$ and total weight $F_L(\mu_L)$.
+Lemma~\ref{lem:perron} ensures uniqueness up to scale. Lemma~\ref{lem:convergence}
+gives the limiting share.
+\end{proof}
+
+\section{Proof of Theorem~\ref{ext:stability}. Near equality}
+
+The optimization at a fixed order does not tell us where a competitor can differ from a
+broom. We first locate the spectral radius. We then show that a long path must start at
+the peak and that a fork on this path would force a positive excess over four.
+
+\subsection{The spectral radius}
+\begin{lemma}\label{lem:radius}
+If $S\le4.001$ and $n-d-1\ge10$ then
+\begin{equation}\label{eq:square}
+  (\lambda-5/2)^2\le16\bigl(S-4+4(2/3)^{n-d}\bigr).
+\end{equation}
+In particular, along any sequence with $n\to\infty$ and $S\to4$ one has $\lambda\to5/2$.
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:costs} and~\ref{lem:derivative}, if $\max(2,\lambda)\le a$ then
+$S\ge1+\lambda+r_2(a)h_{10}(a)$. Apply this to $\lambda$ in the successive intervals
+$(0,2]$, $(2,11/5]$, $(11/5,9/4]$, using each right endpoint as $a$. Substitution of
+the left endpoint for $\lambda$ in the bound gives respectively $13/3$,
+$6777373/1691616$ and $2000288/493285$, all above $4.001$. Thus $\lambda>9/4>\sqrt5$.
+
+At $\lambda=q+1/q$ we have $1/4\le q\le2/3$ since $1+\lambda\le S\le4.001$. Use the
+strong bound and Lemmas~\ref{lem:paths} and~\ref{lem:limit}. The deficit from the ray
+is bounded by
+\[
+ g_\infty-g_L\le \frac{q}{1-q}-h_L
+   \le \frac{(1+q)q^{L+1}}{1-q}\le4(2/3)^L.
+\]
+Since $\lambda-5/2=(2q-1)(q-2)/(2q)$, its square is at most $16(F_\infty-4)$. This
+gives~\eqref{eq:square}. For the limit, $d\le\lambda^2$ stays bounded.
+\end{proof}
+
+\subsection{What passes along a path}
+Call $o=p_0,p_1,\ldots,p_i$ a \emph{prefix} if $o$ has just $p_1$ and five leaves as
+neighbours, the vertices are distinct and each internal $p_j$ has just its predecessor
+and successor as neighbours. We take $i\ge2$. Let $v_j=w_{p_j}$ and let $H_j$ be the
+mass left after removing the five leaves and $p_0,\ldots,p_{j-1}$. Thus $H_j$ includes
+$v_j$. Set $x=\lambda=q+1/q>2$, $0<q<1$, and put
+\[
+ E_j=(x-2)H_j+v_j-v_{j-1},\qquad D_j=v_j-qv_{j-1}.
+\]
+For $1\le j<i$ we have $v_{j-1}+v_{j+1}=xv_j$ and $H_{j+1}=H_j-v_j$. Consequently $E_j$
+stays constant and $D_j=qD_{j+1}$. In particular,
+\begin{align}
+ D_1&=x-5/x-q=q^{i-1}D_i,\label{eq:decay}\\
+ (x-2)(S-F_\infty(x))&=E_i-(x-1)D_1.\label{eq:conserve}
+\end{align}
+For the second identity, substitute $v_0=1$, $v_1=x-5/x$ and $H_1=S-1-5/x$.
+Equivalently, subtract the contribution of a ray with successive weights $q^j$.
+
+\begin{lemma}\label{lem:fork}
+Suppose $|x-5/2|<0.001$ and $p_i$ has at least two neighbours besides $p_{i-1}$. Then $S>4+v_i/16$.
+\end{lemma}
+\begin{proof}
+Write $y=v_i$ and $z=v_{i-1}$. The additional neighbours lie outside the prefix and the
+five leaves. Each weighs at least $y/x>0.399y$, giving $H_i\ge1.798y$ and $z\le1.703y$.
+Also $0.49<q<0.51$, so $D_i>0$ and $(x-1)q^{i-1}<0.77$. By~\eqref{eq:decay},
+\eqref{eq:conserve} and Lemma~\ref{lem:limit},
+\begin{align*}
+ (x-2)(S-4)
+ &\ge 0.499(1.798)y+y-z-0.77(y-0.49z)\\
+ &\ge 0.0667439y>(x-2)y/16.
+\end{align*}
+\end{proof}
+
+\subsection{The neighbours of the peak}
+\begin{theorem}\label{thm:stability}
+For $n\ge12$, $S\le4.001$ and $|\lambda-5/2|<0.001$, a prefix of length two starts at
+$o$. If $n\to\infty$ and $S\to4$, the prefix extends to every fixed length and the
+weights converge in absolute sum as in Theorem~\ref{ext:stability}.
+\end{theorem}
+\begin{proof}
+Set $x=\lambda$. Lemma~\ref{lem:root} gives $d\le6$. Hence at least five vertices lie
+at distance two or more from $o$ and together weigh $S-1-x\le0.502$. Call this set $U$.
+
+Every vertex of weight $y$ at distance two has $xy\ge(1+y)/x$, so
+$y\ge1/(x^2-1)>0.189$. Some vertex therefore has distance at least three. Take a
+shortest path $o,u,v,t$ to distance three. Writing $y=w_v$, we have $w_u\ge(1+y)/x$,
+$w_t\ge y/x$ and $xy\ge w_u+w_t$. Thus $y\ge1/(x^2-2)>0.233$. Another vertex at
+distance two would force mass greater than $0.233(1+0.399)+0.189>0.502$ in $U$. A
+second neighbour of $v$ in the first layer would force $xy\ge2(1+y)/x$, again too much
+even counting just $v,t$. Thus $uv$ is the sole edge from the first layer into $U$.
+
+We have $w_u>0.49$. In the rooted spanning tree every vertex of $U$ descends from $u$.
+Lemmas~\ref{lem:tree} and~\ref{lem:derivative} give
+\[
+ 0.502\ge w_u h_{|U|}(x)\ge w_u h_5(2.501)>0.95 w_u.
+\]
+So $w_u<0.53$. A first-layer neighbour of $u$ would force $w_u\ge(1+0.399)/x>0.53$.
+
+The other root neighbours have total weight in $[1.96,2.02]$. They induce a matching
+and isolated vertices. Indeed, if one of weight $a$ has two neighbours among them then
+$x^2a\ge x+2(1+a)$, impossible for $a\le1$. A matched pair weighs
+$2/(x-1)\in[1.33,1.34]$. This would leave mass in $[0.62,0.69]$ for the remaining
+neighbours. Each weighs at least $0.399$, so there could be only one, necessarily a
+leaf of weight $1/x<0.401$. Thus all these neighbours are leaves, and the mass interval
+forces exactly five. This proves the prefix assertion.
+
+For the limit apply Lemma~\ref{lem:radius}. Continue the prefix as long as the last
+vertex has a unique neighbour besides its predecessor. Such a neighbour is new because
+all earlier neighbour sets are prescribed. By connectivity the path ends at a leaf only
+if the graph is a broom. Otherwise it reaches a first fork at some $i$, where
+Lemma~\ref{lem:fork} gives $S-4>v_i/16\ge0.399^i/16$. Along the sequence any such $i$
+must tend to infinity.
+
+For fixed $R$, eventually the prefix extends through $R+1$. Each leaf weight tends to
+$2/5$. The equations $v_0=1$, $v_1=x-5/x$, $v_{j+2}=xv_{j+1}-v_j$ give $v_j\to2^{-j}$
+at each fixed depth. The mass beyond depth $R$ tends to
+$4-2-\sum_{j=0}^R 2^{-j}=2^{-R}$.
+Including the tail of the infinite broom, the limiting error at this truncation is
+$2^{1-R}$. Take $R$ arbitrarily large.
+\end{proof}
+
+\begin{theorem}\label{thm:rigidity}
+For every sufficiently large order, $S\le4$ forces $B_{n-6}$ rooted at $o$, and conversely.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:main} and Lemmas~\ref{lem:six} and~\ref{lem:convergence}, the broom
+has mass below four and its mass tends to four. Thus on any sequence with $S\le4$ and
+$n\to\infty$ we have $S\to4$. Theorem~\ref{thm:stability} gives the prefix, and
+Lemma~\ref{lem:fork} rules out a first fork. This proves Theorem~\ref{ext:stability}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{ext:second}. The best competing branch}
+
+A late fork can have very little weight. We must distinguish the cost of ending a path
+in two leaves from the cost of branching even one step earlier.
+
+\begin{lemma}\label{lem:forkshape}
+For each $i\ge2$, the tree $T_i$ has order $i+8$ and its unique peak is $o$.
+\end{lemma}
+\begin{proof}
+Take $p_0,\ldots,p_i$ in order and attach five leaves at $p_0$ and two at $p_i$. By
+Lemma~\ref{lem:perron} it has a positive eigenvector. At $p_0$ each neighbour weighs at
+least $w_{p_0}/\lambda$, so $\lambda^2\ge6$. No vertex of degree at most two can
+maximize the weights since $\lambda>2$. At $p_i$ the equation gives
+$w_{p_{i-1}}=(\lambda-2/\lambda)w_{p_i}>w_{p_i}$.
+\end{proof}
+
+\subsection{The terminal pair}
+Let $y=v_i$ and $z=v_{i-1}$ at any first fork. The notation of~\eqref{eq:decay} gives
+\begin{equation}\label{eq:terminal}
+ (1-q^2)(y-q^i)=(1-q^{2i})D_i.
+\end{equation}
+Indeed $y=q^i+\sum_{j=1}^i q^{i-j}D_j$ and $D_j=q^{i-j}D_i$. At a fork $z+2y/x\le xy$, whence
+\[
+ D_i\ge (1-q(x-2/x))y=\frac{q^2(1-q^2)}{1+q^2}y>0.
+\]
+It follows from~\eqref{eq:decay} that
+\begin{equation}\label{eq:small}
+ D_1=\frac{(1-2q)(1+2q)}{q(1+q^2)}>0,\qquad
+ 0<1-2q\le D_1\le 2^{1-i}y.
+\end{equation}
+In particular $q<1/2$, $x>5/2$ and $y\ge q^i$. We use these facts only for prefixes
+with $x>2$, which holds since the root has degree six.
+
+\begin{lemma}\label{lem:forkcost}
+For $i\ge2$ the forked broom satisfies
+\[
+ \tfrac12-(i+6)2^{1-i}\le 2^i\bigl(S(T_i)-4\bigr)<\tfrac12.
+\]
+\end{lemma}
+\begin{proof}
+On $T_i$ the relations $z+2y/x=xy$ and $H_i=y+2y/x$ give
+\[
+ E_i=(x-2)y/x,\qquad
+ y=\frac{(1+q^2)q^i}{1+q^{2i+2}},\qquad
+ \frac yx=\frac{q^{i+1}}{1+q^{2i+2}}.
+\]
+The formula for $y$ follows from~\eqref{eq:terminal}. By Lemma~\ref{lem:limit} and~\eqref{eq:small},
+\[
+ 0\le F_\infty(x)-4\le D_1,
+\]
+since $(1-2q)(1+q^2)\le(1+2q)(1-q)$. Thus~\eqref{eq:conserve} and $1<(x-1)/(x-2)<3$ give
+\[
+ y/x-3\cdot2^{1-i}y\le S(T_i)-4<y/x.
+\]
+Here $2^iy\le5/4$ and $2^iy/x\le1/2$. For the lower estimate put $a=2^{1-i}$.
+By~\eqref{eq:small} and $y\le1$,
+\[
+ 2^i y/x=\frac{(2q)^{i+1}}{2(1+q^{2i+2})}
+ \ge \tfrac12-\tfrac12(i+1)a-\tfrac12a .
+\]
+Indeed $(2q)^{i+1}\ge1-(i+1)a$ and division by $1+q^{2i+2}$ reduces a number in $[0,1]$
+by at most $a$. The lower estimate follows.
+\end{proof}
+
+\subsection{All other forks}
+\begin{lemma}\label{lem:otherfork}
+Suppose the first fork is at $i\ge12$ and $|x-5/2|<0.001$. Unless the graph is the
+rooted $T_{n-8}$, we have $2^n(S-4)>128$.
+\end{lemma}
+\begin{proof}
+Select two forward neighbours at the fork and let $u$ be their combined weight.
+By~\eqref{eq:terminal} and~\eqref{eq:small},
+\[
+ 2^iy\ge(2q)^i\ge1-i2^{1-i}\ge0.99.
+\]
+We have $H_i\ge y+u$ and $z+u\le xy$. Substituting in~\eqref{eq:conserve}, using
+Lemma~\ref{lem:limit} and $(x-1)D_1\le1.501\cdot 2^{1-i}y<0.001y$, gives
+\[
+ (x-2)(S-4)\ge (x-1)u-1.001y.
+\]
+Each selected neighbour weighs at least $0.399y$. As $2.5<x<2.501$, this yields
+$S-4>3y/8$. If $n\ge i+9$ then
+$2^n(S-4)>512(0.99)3/8>128$.
+
+The prefix, the root leaves and the selected neighbours already occupy $i+8$ vertices.
+At equality in this count, a different graph requires at least one selected neighbour
+to have an additional neighbour. If its weight is $a$, then $xa\ge y+0.399a$, so
+$a>0.47y$. Hence $u\ge0.869y$ and $S-4>9y/16$. This gives $2^n(S-4)>256(0.99)9/16>128$.
+\end{proof}
+
+\begin{theorem}\label{thm:second}
+For $n\ge64$, among all graphs other than the optimal broom, $T_{n-8}$ uniquely
+minimizes $S$. Its cost lies in the interval of Theorem~\ref{ext:second}, which
+contains no other shape.
+\end{theorem}
+\begin{proof}
+Consider any graph with $S\le4+128\cdot2^{-n}$. By Lemma~\ref{lem:root},
+$d\le\lambda^2\le16$. To see explicitly that we are in the stability range,
+use~\eqref{eq:square}, obtained from the path estimates of Lemmas~\ref{lem:paths},
+\ref{lem:costs} and~\ref{lem:derivative} and the ray identity of Lemma~\ref{lem:limit}.
+It gives
+\[
+ |\lambda-5/2|^2\le16\bigl(128\cdot2^{-64}+4(2/3)^{48}\bigr)<10^{-6}.
+\]
+The first-layer argument using Lemma~\ref{lem:tree} therefore gives a prefix through
+depth two. If the path continues to a leaf, the graph is the optimal broom, of mass
+below four by Theorem~\ref{thm:main} and Lemmas~\ref{lem:six}
+and~\ref{lem:convergence}. Otherwise a fork occurs. Its depth $i$ is at least twelve
+since Lemma~\ref{lem:fork} gives
+$S-4>0.399^i/16$ and $0.399^{12}/16>128\cdot2^{-64}$. Lemma~\ref{lem:otherfork} forces
+the rooted graph to be $T_{n-8}$.
+
+Conversely Lemma~\ref{lem:forkcost} puts the forked broom strictly between the two
+endpoints. Since the graph exists at each such order and the cost depends only on its
+rooted isomorphism type, it realizes the second smallest value. Multiplying the bounds
+of that lemma by $2^8$ gives the limiting constant $128$.
+\end{proof}
+
+\section{Discussion}
+
+\subsection{Mathematical implications and limitations}
+For a peak of weight one, the largest sum of deficits is $n-4+o(1)$. This is the
+denominator in Ruhnau's centralization index. The optimal vertex keeps just over a
+quarter of the total centrality for arbitrarily large networks, even though its degree
+stays six. In the limit the root receives a quarter of the total and its five leaf
+neighbours receive half between them. The remaining quarter lies on the ray beyond the
+root, with weights halving at each step.
+
+The runner-up approaches the same limiting share from below. Its maximum entry after
+sum normalization is $1/4-8\cdot 2^{-n}+o(2^{-n})$ by Theorem~\ref{ext:second}.
+Connectivity matters. With nonnegative weights on disconnected graphs an isolated edge
+together with isolated vertices gives share $1/2$ at either endpoint.
+
+\subsection{Open questions and promising directions}
+What is the least $n_0$ such that $T_{n-8}$ takes second place for every $n\ge n_0$?
+The proof at $n\ge64$ uses coarse estimates to force the first neighbourhood. Sharper
+tests on that neighbourhood could reduce the remaining finite search. Even the
+candidate list can change at small orders. At order ten the star has total weight four,
+while the broom lies below four.
+
+The effective order in~\cite{CH} and the reciprocal share here involve opposite ends of
+the family $\|w\|_1/\|w\|_p$, $2\le p\le\infty$. For which $p$ does a tree minimize
+this ratio among connected graphs of every sufficiently large order? The comparison for
+an infinite path suggests testing a fixed rooted graph with a ray attached, but the
+finite-order problem requires control of the cost of branching far from the root.
+
+\subsection{AI usage}
+AI systems searched the literature, developed the proofs, wrote the manuscript and Lean
+code, and performed independent reviews and finite checks. No human verification or
+understanding of the proofs is claimed.
+
+\subsection{Lean formalization}
+The Lean~4 development~\cite{lean} starts with adjacency eigenvector equations on
+finite simple graphs. It proves existence, spectral dominance and uniqueness, the
+bounds in both normalizations, their equality cases and attainment. The description of
+a broom specifies the full neighbour sets and a partition of the vertices. The proofs
+of the comparisons use exact arithmetic, including the tangents and the induction
+for~\eqref{eq:step}.
+
+The stability theorem controls absolute errors on a prefix and the mass outside it,
+including the missing tail of the infinite broom. The interval test has the explicit
+hypothesis $n\ge64$. The comparison between graphs permits different vertex sets of the
+same order. To check equality of the costs on two copies of the forked broom, the
+formal proof compares successive cross products of the handle weights. Unequal spectral
+radii give a strict ordering at one end that the terminal equations reverse. Equal
+radii give identical weights by the path recurrence.
+
+\begin{thebibliography}{99}
+
+\bibitem{CH}
+P. Csikv\'ari and V. Harangi,
+\emph{The least balanced graphs and trees},
+\arx{2502.13939v3} (2026).
+
+\bibitem{P}
+B. Papendieck and P. Recht,
+\emph{On maximal entries in the principal eigenvector of graphs},
+Linear Algebra Appl. \textbf{310} (2000), 129--138.
+\doi{10.1016/S0024-3795(00)00063-X}.
+
+\bibitem{R}
+B. Ruhnau, \emph{Eigenvector-centrality, a node-centrality?},
+Social Networks \textbf{22} (2000), 357--365.
+\doi{10.1016/S0378-8733(00)00031-9}.
+
+\bibitem{lean}
+T.-A. Vu-Le, \emph{Broom}, Lean~4 formalization of the extremal share of eigenvector
+centrality (2027).
+\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/25fc7b2165008e4a3e9e5067cef877a7c0c9fce6/answers/packages/ruhnau2000.2-perron/lean}.\par}
+
 \end{thebibliography}
 \end{document}
