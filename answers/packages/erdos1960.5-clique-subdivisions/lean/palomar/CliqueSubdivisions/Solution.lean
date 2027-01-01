@@ -2,6 +2,7 @@ module
 
 public import CliqueSubdivisions.Surplus
 public import CliqueSubdivisions.Threshold
+public import CliqueSubdivisions.Family
 
 public section
 
@@ -239,5 +240,30 @@ theorem independent_edge_endpoints (D : ℕ) (hD : 4 ≤ D)
       Tendsto (fun n => prob (independent (p n))
         (occurs (n := n) (⊤ : SimpleGraph (Fin (D+1))))) atTop (𝓝 1)) := by
   exact CliqueSubdivisions.independent_edge_endpoints D hD B hm L hp p hprob
+
+theorem family_window (D R : ℕ) (I : Finset ℕ) (l L : ℕ → ℕ)
+    (W : Finset (Fin (n.choose 2))) (good : Fin (n.choose 2) → EdgeSet n → Prop)
+    (U δ : ℝ) (hn : 0 < n) (h : stepEstimates D R I l L W good U δ) :
+    prob uniformOrder (covered D I W good) ≤
+      prob uniformOrder (familyHit (n := n) D R I l L) +
+      I.card * (W.card : ℝ) * (U * Real.sqrt δ / ((n:ℝ)/2)) := by
+  exact CliqueSubdivisions.family_window D R I l L W good U δ hn h
+
+theorem family_limit (D : ℕ) (R : ℕ → ℕ) (I : ℕ → Finset ℕ) (l L : ℕ → ℕ → ℕ)
+    (hp : UniformProfiles D R I l L) :
+    Tendsto (fun n => prob uniformOrder (familyHit (n := n) D (R n) (I n) (l n) (L n)))
+      atTop (𝓝 1) := by
+  exact CliqueSubdivisions.family_limit D R I l L hp
+
+theorem growing_limit (D : ℕ) (R : ℕ → ℕ) (I : ℕ → Finset ℕ) (l L : ℕ → ℕ → ℕ)
+    (hp : UniformProfiles D R I l L) (v : ℕ → ℕ) (H : ∀ n, SimpleGraph (Fin (v n)))
+    (hH : ∀ᶠ n in atTop, v n ≤ R n ∧ (∀ i, 2 ≤ deg (H n) i) ∧ Antitone (deg (H n)) ∧
+      (∀ i, deg (H n) i ≤ D) ∧ demand (H n) D ∈ I n)
+    (m : ℕ → ℕ) (z : ℝ)
+    (hc : Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+      hubs D (demand (H n) D) (reveal π (m n)))) atTop (𝓝 z)) :
+    Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+      occurs (H n) (reveal π (m n)))) atTop (𝓝 z) := by
+  exact CliqueSubdivisions.growing_limit D R I l L hp v H hH m z hc
 
 end CliqueSubdivisionsChallenge

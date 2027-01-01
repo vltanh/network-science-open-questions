@@ -66,7 +66,7 @@ private theorem window_size {D : ℕ} (hD : 4 ≤ D) {a b : ℝ} (hn : 0 < n)
   push_cast at hu hc'
   nlinarith [mul_nonneg hb.le (width_pos hn D).le]
 
-private theorem step_estimate (P good bad : Finset (Fin n) → Prop) (m : Fin n)
+theorem step_estimate (P good bad : Finset (Fin n) → Prop) (m : Fin n)
     {U δ : ℝ} (hU : 0 ≤ U)
     (hp : (∑ π : Equiv.Perm (Fin n), if good (through π m) then uniformOrder π *
       ((pivots P (through π m)).card : ℝ)^2 else 0) ≤ U^2)

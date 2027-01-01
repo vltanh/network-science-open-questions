@@ -21,6 +21,7 @@ import all CliqueSubdivisions.GoodStep
 import all CliqueSubdivisions.Hit
 import all CliqueSubdivisions.Profile
 import all CliqueSubdivisions.Threshold
+import all CliqueSubdivisions.Family
 import all CliqueSubdivisions.Solution
 
 open Lean Elab Command
@@ -56,7 +57,10 @@ elab "#audit_package" : command => do
     `CliqueSubdivisionsChallenge.profile_control,
     `CliqueSubdivisionsChallenge.fixed_edge_endpoints,
     `CliqueSubdivisionsChallenge.independent_edge_limit,
-    `CliqueSubdivisionsChallenge.independent_edge_endpoints]
+    `CliqueSubdivisionsChallenge.independent_edge_endpoints,
+    `CliqueSubdivisionsChallenge.family_window,
+    `CliqueSubdivisionsChallenge.family_limit,
+    `CliqueSubdivisionsChallenge.growing_limit]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
