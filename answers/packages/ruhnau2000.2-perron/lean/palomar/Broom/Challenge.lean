@@ -498,4 +498,14 @@ theorem secondExtremum :
       (4 < ∑ v, w v ∧ (∑ v, w v) ≤ 4 + 128 / 2 ^ Fintype.card V ↔
         RootFork G o (Fintype.card V - 8)) := by sorry
 
+theorem runnerUp :
+    ∃ N : ℕ, ∀ {V W : Type} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w)
+      (H : SimpleGraph W) [DecidableRel H.Adj] (a : W) (y : ℝ) (v : W → ℝ)
+      (_P : Peak H a y v) (_n : Fintype.card W = Fintype.card V)
+      (_hn : N ≤ Fintype.card V) (_F : RootFork H a (Fintype.card W - 8)),
+      ((∑ j, v j) ≤ (∑ j, w j) ↔ ¬ RootBroom G o (Fintype.card V - 6)) ∧
+      ((∑ j, v j) = (∑ j, w j) ↔ RootFork G o (Fintype.card V - 8)) := by sorry
+
 end BroomChallenge
