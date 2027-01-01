@@ -94,6 +94,23 @@ import all CliqueSubdivisions.ForestStirling
 import all CliqueSubdivisions.ForestTailSum
 import all CliqueSubdivisions.ForestTight
 import all CliqueSubdivisions.ForestTilt
+import all CliqueSubdivisions.Pivot
+import all CliqueSubdivisions.PivotActive
+import all CliqueSubdivisions.PivotBracket
+import all CliqueSubdivisions.PivotCapture
+import all CliqueSubdivisions.PivotDeletion
+import all CliqueSubdivisions.PivotGraph
+import all CliqueSubdivisions.PivotKernel
+import all CliqueSubdivisions.PivotLabels
+import all CliqueSubdivisions.PivotLaw
+import all CliqueSubdivisions.PivotLower
+import all CliqueSubdivisions.PivotRating
+import all CliqueSubdivisions.PivotRetain
+import all CliqueSubdivisions.PivotRoots
+import all CliqueSubdivisions.PivotScales
+import all CliqueSubdivisions.PivotStep
+import all CliqueSubdivisions.PivotVolume
+import all CliqueSubdivisions.PivotWindow
 import all CliqueSubdivisions.Solution
 
 open Lean Elab Command
@@ -121,6 +138,8 @@ elab "#audit_package" : command => do
     `CliqueSubdivisionsChallenge.unconditional_profiles,
     `CliqueSubdivisionsChallenge.fixed_clique_limit,
     `CliqueSubdivisionsChallenge.independent_clique_limit,
+    `CliqueSubdivisionsChallenge.first_family_steps,
+    `CliqueSubdivisionsChallenge.first_clique_step,
     `CliqueSubdivisionsChallenge.core_replacement,
     `CliqueSubdivisionsChallenge.uniform_core,
     `CliqueSubdivisionsChallenge.necessary,

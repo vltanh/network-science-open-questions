@@ -9,6 +9,7 @@ public import CliqueSubdivisions.Marginal
 public import CliqueSubdivisions.Simplicity
 public import CliqueSubdivisions.Arms
 public import CliqueSubdivisions.Forest
+public import CliqueSubdivisions.Pivot
 
 public section
 
@@ -504,5 +505,20 @@ theorem independent_clique_limit (D : ℕ) (hD : 4 ≤ D)
     (Tendsto scale atTop atBot → Tendsto q atTop (𝓝 0)) ∧
     (Tendsto scale atTop atTop → Tendsto q atTop (𝓝 1)) := by
   exact CliqueSubdivisions.independent_clique_limit D hD p hprob
+
+theorem first_family_steps {ι : Type} [Fintype ι] {v : ι → ℕ}
+    (H : ∀ i, SimpleGraph (Fin (v i))) (D : ι → ℕ)
+    (hH : ∀ i j, 2 ≤ deg (H i) j) (hd : ∀ i j, deg (H i) j ≤ D i)
+    (hD : ∀ i, 4 ≤ D i) (hb : ∀ i, 0 < demand (H i) (D i)) :
+    Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+      ∀ i, ∃ m, arrives (hubs (D i) (demand (H i) (D i))) π m ∧
+        arrives (occurs (H i)) π m)) atTop (𝓝 1) := by
+  exact CliqueSubdivisions.first_family_steps H D hH hd hD hb
+
+theorem first_clique_step (D : ℕ) (hD : 4 ≤ D) :
+    Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+      ∃ m, arrives (hubs D (D+1)) π m ∧
+        arrives (occurs (⊤ : SimpleGraph (Fin (D+1)))) π m)) atTop (𝓝 1) := by
+  exact CliqueSubdivisions.first_clique_step D hD
 
 end CliqueSubdivisionsChallenge
