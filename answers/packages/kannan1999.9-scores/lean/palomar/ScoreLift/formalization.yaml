@@ -1,9 +1,9 @@
 version: v0.4
 project:
   name: 'Counting labelled tournaments with prescribed scores is #P-complete'
-  description: For bounded, equal-total binary margins, a polynomially bounded list of realizable labelled
-    tournament score vectors determines the table count. Independent rotations give the modular formula.
-    The proofs include a matching argument for realizability and a prime interval for reconstruction.
+  description: Independent rotations encode counts of binary tables as residues of labelled tournament
+    counts. Explicit nonadaptive queries are realizable, close to regular and strongly connected in every
+    realization. The same reduction works for staircase Kostka numbers.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -53,9 +53,10 @@ sources:
     for arrays with fixed margins.
 related_formalizations: []
 status:
-  scope: The modular reduction from binary table counts to scores, padding, prime supply and reconstruction,
-    reachability and equal multiplicities on the forced columns, and the coefficients of the staircase
-    alternant quotient.
+  scope: List-valued queries, an executable decoder for arbitrary binary margins, encoded size bounds,
+    uniform near-regularity at any positive real exponent, reachability and symmetric scores. The coefficient
+    calculation, sorting of the content and recovery from positive staircase coefficients use the alternant
+    definition.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -76,9 +77,10 @@ automation:
   notes: The project maintainer directs the research. Automated assistance covers mathematical arguments,
     Lean proofs, independent review and exposition. See CREDITS.md for the tools and dated log.
 fidelity:
-  divergences: The input hardness theorem, complexity classes, bit costs and asymptotic deductions from
-    the finite estimates are manuscript arguments. The staircase polynomial uses the alternant definition.
-    The terminology of Schur polynomials and Kostka numbers and sorting by symmetry are outside Lean.
+  divergences: The input hardness theorem, complexity classes, witness verification and the running times
+    of the elementary algorithms are in the manuscript. The staircase Schur polynomial is defined by its
+    alternant quotient, with increasing exponents in both determinants. The proof of nonnegativity of
+    the coefficients uses their equality to tournament counts.
 review:
   status: agent-reviewed
   reviewers: []
@@ -208,5 +210,42 @@ alignment:
     status: proved
     note: The integer polynomial quotient of the staircase alternants exists uniquely and has the tournament
       counts as its coefficients.
+  - source: Theorem 23
+    lean: ScoreLiftChallenge.batchData
+    module: ScoreLift.Solution
+    status: proved
+    note: For bounded equal-total margins of positive dimensions every prime gives a realizable score
+      list, with the congruence, connectivity and equal groups. The prime product exceeds the number of
+      binary arrays.
+  - source: Theorem 24
+    lean: ScoreLiftChallenge.batchRecovery
+    module: ScoreLift.Solution
+    status: proved
+    note: The explicit decoder recovers the binary table count for all lists, including empty dimensions
+      and invalid margins, from any oracle correct on the queries.
+  - source: Theorem 25
+    lean: ScoreLiftChallenge.batchSizes
+    module: ScoreLift.Solution
+    status: proved
+    note: The prime list, unary queries, binary answers and integer expressions in the decoder have explicit
+      size bounds.
+  - source: Theorem 26
+    lean: ScoreLiftChallenge.batchBand
+    module: ScoreLift.Solution
+    status: proved
+    note: For any positive real exponent, a single padding exponent works for all inputs and gives a uniform
+      little-o bound as the order increases. The decoder needs only answers in the band.
+  - source: Theorem 27
+    lean: ScoreLiftChallenge.contentCount
+    module: ScoreLift.Solution
+    status: proved
+    note: Sorting into decreasing order preserves length and the band. The staircase coefficient there
+      is the labelled count.
+  - source: Theorem 28
+    lean: ScoreLiftChallenge.kostkaRecovery
+    module: ScoreLift.Solution
+    status: proved
+    note: The decoder accepts a staircase oracle required to be exact only for decreasing contents with
+      a positive coefficient and scores in the band.
 acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
   background results.

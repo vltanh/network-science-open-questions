@@ -3,7 +3,7 @@ module
 public import ScoreLift.Balance
 public import ScoreLift.Staircase
 public import ScoreLift.Primes
-public import ScoreLift.Recovery
+public import ScoreLift.Content
 
 public section
 open Finset
@@ -213,5 +213,21 @@ theorem batchBand (α : ℝ) (hα : 0 < α) :
         (∀ s, Nonempty (Fiber s.get) → band s ((s.length:ℝ)^α) → oracle s = queryCount s) →
         ∀ r c, decode k r c ((batch k r c).map oracle) = Nat.card (Tables r.get c.get) := by
   exact ScoreLift.batchBand α hα
+
+theorem contentCount (s : List ℕ) :
+    Antitone (content s).get ∧ (content s).length = s.length ∧
+    unaryLength (content s) = unaryLength s ∧
+    (∀ E : ℝ, band s E → band (content s) E) ∧
+    kostka (content s) = queryCount s := by
+  exact ScoreLift.contentCount s
+
+
+theorem kostkaRecovery (α : ℝ) (hα : 0 < α) :
+    ∃ k : ℕ, 3 ≤ k ∧ ∀ (oracle : List ℕ → ℕ),
+      (∀ z : List ℕ, Antitone z.get → 0 < kostka z → band z ((z.length:ℝ)^α) →
+          oracle z = kostka z) →
+        ∀ r c, decode k r c (((batch k r c).map content).map oracle) =
+          Nat.card (Tables r.get c.get) := by
+  exact ScoreLift.kostkaRecovery α hα
 
 end ScoreLiftChallenge

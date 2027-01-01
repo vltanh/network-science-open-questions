@@ -19,6 +19,7 @@ import all ScoreLift.Balance
 import all ScoreLift.Polynomial
 import all ScoreLift.Staircase
 import all ScoreLift.Recovery
+import all ScoreLift.Content
 import all ScoreLift.RecoveryBand
 import all ScoreLift.RecoveryBatch
 import all ScoreLift.RecoveryBits
@@ -61,7 +62,9 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 23", ``ScoreLift.batchData),
    ("Theorem 24", ``ScoreLift.batchRecovery),
    ("Theorem 25", ``ScoreLift.batchSizes),
-   ("Theorem 26", ``ScoreLift.batchBand)]
+   ("Theorem 26", ``ScoreLift.batchBand),
+   ("Theorem 27", ``ScoreLift.contentCount),
+   ("Theorem 28", ``ScoreLift.kostkaRecovery)]
 
 meta def solutionResults : List Name :=
   [``ScoreLiftChallenge.orbit,
@@ -89,7 +92,9 @@ meta def solutionResults : List Name :=
    ``ScoreLiftChallenge.batchData,
    ``ScoreLiftChallenge.batchRecovery,
    ``ScoreLiftChallenge.batchSizes,
-   ``ScoreLiftChallenge.batchBand]
+   ``ScoreLiftChallenge.batchBand,
+   ``ScoreLiftChallenge.contentCount,
+   ``ScoreLiftChallenge.kostkaRecovery]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
