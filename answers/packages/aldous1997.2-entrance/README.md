@@ -4,7 +4,7 @@
 
 [Aldous's question](../../../questions/aldous1997.2.json) concerns deterministic positive vertex weights $x_i$ and independent edges with probabilities $1-\exp(-q x_i x_j)$. Each component has mass equal to the sum of its vertex weights. Write $\sigma_r=\sum_i x_i^r$.
 
-The draft proposes that convergence in distribution of the ranked masses in $\ell^2$ to the standard multiplicative coalescent at time $t$ is equivalent to
+The ranked component masses converge in distribution in $\ell^2$ to the excursion lengths of reflected Brownian motion with parabolic drift at time $t$ if and only if
 
 $$
 \frac{\sigma_3}{\sigma_2^3}\to 1,\qquad
@@ -12,9 +12,11 @@ q-\frac{1}{\sigma_2}\to t,\qquad
 \frac{\max_i x_i}{\sigma_2}\to 0.
 $$
 
-[Aldous, Proposition 4](https://doi.org/10.1214/aop/1024404421) proves sufficiency. For necessity, mark components with probability $1-\exp(-s\,\mathrm{mass})$ independently given their masses. Their total marked mass recovers first-passage probabilities of an exploration walk. A second difference bounds its parameters. The short-time minimum identifies its Brownian variance and the long-time minimum bounds the compensation for jumps. Equality of mean minima then excludes any persistent positive weight.
+[Aldous, Proposition 4](https://doi.org/10.1214/aop/1024404421) gives sufficiency. For necessity, mark components independently with probabilities $1-e^{-s z}$ given their masses $z$. The total mass of the marked components has a first-passage representation. For a single fixed $s>0$, convergence to the time when $B(u)+tu-u^2/2$ first reaches $-s$ is equivalent to the displayed conditions.
 
-Lean verifies the queue identity, deterministic estimates on the input weights, a comparison of integrable random suprema and conversion of the parameters. The graph interpretation and stochastic limit proofs remain manuscript arguments. Expert review is open.
+The short-time crossing probability identifies the Brownian variance and the drift. A persistent weight would then prevent a crossing with positive probability. In the other direction, the increments of nested marked masses approximate the individual component masses after sorting.
+
+Lean proves the ranked and marked criteria from the graph model and constructs the limiting excursion vector. The general unequal-grid characteristic function calculation and the rescaled example concerning deletion are in the manuscript. Human expert review remains open.
 
 ## Checks
 
@@ -27,6 +29,6 @@ python3 -B checks/marks.py
 python3 -B checks/replay.py
 ~~~
 
-The finite check enumerates bond and mark configurations, then computes the law independently using discretized exponential clocks. Integer weights, $q=\log 2$ and integer $s/q$ make every probability rational and every possible end of service integral. The script checks the scale inequalities at high precision and the persistent-weight example over the rationals.
+The finite check enumerates bond and mark configurations, then computes the law independently using discretized exponential clocks. Integer weights, $q=\log 2$ and integer $s/q$ make every probability rational and every possible end of service integral. Comparing the joint laws at nested levels tests the dependence between readings. The script checks the sorting error, the scale inequalities at high precision and the persistent-weight example over the rationals.
 
 For a clean replay, extract [the archive](submission.zip) into an empty directory and run `lake build` there. Run `python3 -B checks/replay.py /path/to/extracted/project` from this package for the axiom audit and comparison with Lean, Nanoda and verified Con-Ron.

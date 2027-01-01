@@ -37,14 +37,8 @@ def clock_law(x, m):
     """The ceil of each arrival time suffices for every possible service end."""
     end = m + sum(x)
 
-    def buckets(weight):
-        a = Fraction(1, 2**weight)
-        return [(j, (1 - a) * a**(j-1)) for j in range(1, end+1)] + [
-            (end+1, a**end)
-        ]
-
     mass = defaultdict(Fraction)
-    for outcome in product(*(buckets(w) for w in x)):
+    for outcome in product(*(arrival_bins(w, end) for w in x)):
         a, weights = zip(*outcome)
         prob = prod(weights)
         horizon = m
@@ -60,6 +54,67 @@ def clock_law(x, m):
             assert m + sum(w for w, t in zip(x, a) if t <= u) > u
         mass[horizon - m] += prob
     return dict(mass)
+
+
+def nested_graph(x, levels):
+    """Reveal each component through its earliest vertex mark."""
+    pairs = tuple(combinations(range(len(x)), 2))
+    absent = [Fraction(1, 2 ** (x[i] * x[j])) for i, j in pairs]
+    mass = defaultdict(Fraction)
+    for bits in product((0, 1), repeat=len(pairs)):
+        prob = prod(1 - a if b else a for a, b in zip(absent, bits))
+        part = [{i} for i in range(len(x))]
+        for (i, j), b in zip(pairs, bits):
+            if b and part[i] != part[j]:
+                component = part[i] | part[j]
+                for t in component:
+                    part[t] = component
+        z = [sum(x[i] for i in c) for j, c in enumerate(part) if j == min(c)]
+        for marks in product(*(arrival_bins(w, max(levels)) for w in x)):
+            times, weights = zip(*marks)
+            readings = tuple(sum(x[i] for i, c in enumerate(part)
+                                 if min(times[j] for j in c) <= m) for m in levels)
+            mass[readings] += prob * prod(weights)
+            check_sort(z, [min(times[i] for i in c)
+                           for j, c in enumerate(part) if j == min(c)], max(levels))
+    return dict(mass)
+
+
+def arrival_bins(w, end):
+    a = Fraction(1, 2**w)
+    return [(j, (1 - a) * a**(j-1)) for j in range(1, end+1)] + [(end+1, a**end)]
+
+
+def check_sort(z, times, end):
+    """Bound the squared distance by missed squares and ordered collisions."""
+    bins = [sum(v for v, a in zip(z, times) if a == j) for j in range(1, end+1)]
+    lost = sum(v*v for v, a in zip(z, times) if a > end)
+    collisions = sum(z[i] * z[j] for i, j in product(range(len(z)), repeat=2)
+                     if i != j and times[i] == times[j] <= end)
+    a = sorted(z + [0]*end, reverse=True)
+    b = sorted(bins + [0]*len(z), reverse=True)
+    assert sum((u-v)**2 for u, v in zip(a, b)) <= lost + collisions
+
+
+def nested_clocks(x, levels):
+    """Use the first crossing at each level of one clock path."""
+    end = max(levels) + sum(x)
+    mass = defaultdict(Fraction)
+    for sample in product(*(arrival_bins(w, end) for w in x)):
+        times, weights = zip(*sample)
+        path = [j - sum(w for w, a in zip(x, times) if a <= j) for j in range(end+1)]
+        readings = tuple(next(j for j, value in enumerate(path) if value >= m) - m
+                         for m in levels)
+        mass[readings] += prod(weights)
+    return dict(mass)
+
+
+def nested():
+    for x in [(1,), (1, 1), (1, 3, 2), (1, 2, 1, 2)]:
+        levels = (3, 0, 1, 2, 1)
+        direct = nested_graph(x, levels)
+        assert sum(direct.values()) == 1
+        assert direct == nested_clocks(x, levels)
 
 
 def curvature():
@@ -93,6 +148,8 @@ if __name__ == "__main__":
                 assert sum(direct.values()) == 1
                 assert direct == clock_law(x, m), (x, m)
     print("Exact laws of marked component mass agree.")
+    nested()
+    print("Nested marking laws and the sorted increment bound passed.")
     curvature()
     hub()
     print("Scale bounds and persistent-weight formulas passed.")

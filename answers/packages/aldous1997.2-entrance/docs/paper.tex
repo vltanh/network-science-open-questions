@@ -1,502 +1,1098 @@
-\documentclass[10pt,reqno]{amsart}
-\usepackage{amssymb,microtype}
-\usepackage[unicode,hidelinks]{hyperref}
-\setlength{\emergencystretch}{1em}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
 \newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+
 \newcommand{\R}{\mathbb R}
-\newcommand{\E}{\mathbb E}
 \newcommand{\PP}{\mathbb P}
+\newcommand{\E}{\mathbb E}
 \newcommand{\ind}{\mathbf 1}
-\newcommand{\abs}[1]{\lvert#1\rvert}
-\newcommand{\law}{\mathcal L}
 \newcommand{\conv}{\Rightarrow}
-\newcommand{\dd}{\,\mathrm d}
-\title[One-time convergence of component masses]{A converse to Aldous's criterion for\\ Brownian component masses}
-\subjclass[2020]{Primary 60C05, Secondary 05C80, 60G51, 60F17}
-\keywords{Multiplicative coalescent, component mass, Brownian excursion, first passage}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\ii}{\mathrm i}
+
+\hypersetup{
+  pdftitle={A converse to Aldous's criterion for Brownian component masses},
+  pdfauthor={Formal Network Science},
+  pdfsubject={Recovering entrance conditions from the component law at one time},
+  pdfkeywords={multiplicative coalescent, component masses, Brownian excursions, first passage}
+}
+
+\title[Brownian component masses]{A converse to Aldous's criterion for Brownian component masses}
+\author{Formal Network Science}
+\address{Formal Network Science. Correspondence to The-Anh Vu-Le at \url{https://vltanh.me/}}
+\subjclass[2020]{Primary 60C05, 05C80. Secondary 60G51, 60F17}
+\keywords{multiplicative coalescent, component masses, Brownian excursions, first passage}
 \date{}
+
 \begin{document}
+
 \begin{abstract}
-Consider a finite graph with deterministic positive vertex weights
-and independent edge probabilities $1-\exp(-q x_i x_j)$.
-We prove that Aldous's sufficient conditions for convergence of the
-ranked component masses to the Brownian excursion law are necessary.
-Convergence at a single time in $\ell^2$ suffices.
-Random marks recover the marginal distributions of running minima of
-an exploration process. A second difference of the mean bounds the
-scaled weights. Short times then determine the Brownian variance,
-and long times bound the total compensation of any residual jumps.
-A strict comparison of running minima rules out those jumps.
+In a random graph with deterministic positive vertex weights $x_i$, join distinct
+vertices independently with probabilities $1-\exp(-q x_i x_j)$, where $q>0$.
+Aldous asked when the ranked component masses converge in distribution in
+$\ell^2$ to the excursion lengths of reflected Brownian motion with parabolic
+drift. His sufficient conditions are necessary. The limit at one fixed time
+determines the normalized third moment, the critical shift and the
+negligibility of the largest weight.
+
+Independent marks turn total marked mass into a first-passage time up to a
+deterministic shift. The decay rate of the early crossing probability
+determines the Brownian variance. Its leading coefficient identifies the drift.
+A persistent weight produces an upward jump that prevents some later crossings.
+
+As an extension, fix a marking rate $s>0$. If total marked mass converges in
+law to the time the unreflected path first hits $-s$, the entire ranked
+vector converges to the Brownian limit.
 \end{abstract}
 \maketitle
 
-\section{The criterion}
+\section{Introduction}
+\subsection{The question}
+Suppose that the only data left from a random graph are the masses of its connected
+components, in decreasing order. How much of the input can their distribution reveal?
+In the multiplicative random graph, a vertex of small mass can join large components.
+The effect of such a vertex may survive even when its own mass tends to zero.
 
-For a finite vector $x$ of positive reals write
+For each $n$ take a deterministic nonempty finite row $x=x^{(n)}$ of positive weights,
+of arbitrary length, and a deterministic parameter $q=q_n>0$. Join distinct vertices
+$i,j$ independently with probabilities
+\[
+  1-\exp(-q x_i x_j).
+\]
+The mass of a component is the sum of its vertex weights. Write $Z_n=Z(x,q)$ for
+the decreasing list of component masses, padded with zeros. Put
 $\sigma_j=\sum_i x_i^j$ and $x_*=\max_i x_i$.
-Given $q>0$, join each unordered pair $i,j$ of distinct vertices
-independently with probability $1-\exp(-q x_i x_j)$.
-A component has mass equal to the sum of its weights.
-Write $Z(x,q)$ for the sequence of component masses in decreasing
-order, padded with zeros. For standard Brownian motion $B$, put
+
+Fix $t\in\R$. For standard Brownian motion $B$ on $[0,\infty)$, set
 \[
  W_t(u)=B(u)+tu-u^2/2,\qquad
  D_t(u)=\sup_{0\le w\le u}(-W_t(w)).
 \]
-Write $X(t)$ for the ranked lengths of the excursions of $W_t+D_t$
-away from zero.
+The reflected path $W_t+D_t$ records height above the running minimum. Let $X(t)$
+list the lengths of its excursions away from zero in decreasing order, with
+multiplicities. Aldous \cite[Proposition~4, p.~817]{A} gave conditions for
+$Z_n\conv X(t)$ in $\ell^2$. In 1997 he asked \cite[\S6.5(2), p.~851]{A},
+``Find exact necessary and sufficient conditions in Proposition 4.''
 
-\subsection*{Main result}
-Let $x=x^{(n)}$ and $q=q_n$ be deterministic and let $t\in\R$ be fixed.
-Then $Z(x,q)\conv X(t)$ in $\ell^2$ if and only if
+\subsection{The answer}
+All the conditions in the proposition are necessary. In particular, observing the limit
+at one fixed $t$ detects a single input weight on the scale of $\sigma_2$.
+
+\begin{mainanswer}
+For the graphs above, $Z_n\conv X(t)$ in $\ell^2$ if and only if
 \begin{equation}\label{eq:target}
  \frac{\sigma_3}{\sigma_2^3}\longrightarrow 1,\qquad
  q-\frac{1}{\sigma_2}\longrightarrow t,\qquad
  \frac{x_*}{\sigma_2}\longrightarrow 0 .
 \end{equation}
-The forward construction from \eqref{eq:target} is
-Aldous's Proposition~4 \cite{A}. The converse answers the question
-in \cite[\S6.5(2)]{A}. The result concerns the entire mass sequence
-of the graph on the supplied vertices.
+\end{mainanswer}
 
-The distinction between observations is important. Aldous and
-Limic \cite[Theorems~2 through 4]{AL} describe extreme eternal
-multiplicative coalescents. The parameters can be read from the
-remote past of the process. Their Proposition~7 starts with
-hypotheses on the weights. The equivalences of
-\cite[Proposition~2.1]{BDW} use a branching process or its driving
-L\'evy process. Here the only observed law is that of the final mass
-sequence. We first recover information about paths from that law.
+These are exactly (8), (9) and (10) of \cite{A}, in the order given there.
+They fix the mass scale, the position in the critical window and the negligibility
+of individual vertices. The conclusion concerns the graph on the supplied row.
+Aldous raised the possibility of discarding large entries. Deleting them before
+forming the graph can change the limiting law, as the example in the discussion
+shows.
 
-\section{A mark and a first passage}
+\subsection{Extensions}
+Can a scalar observation detect the same conditions? Fix $s>0$. Independently
+of the edges, mark each vertex $i$ with probability $1-e^{-s x_i}$, independently
+across vertices. Let $Y_n(s)$ be the total mass of all components containing a
+mark, counting each component once. Write
+\[
+ T_t(s)=\inf\{u\ge0:W_t(u)\le-s\}.
+\]
+\begin{extension}[A single marking rate]\label{ext:mark}
+For any one fixed $s>0$,
+\[
+       Y_n(s)\conv T_t(s) \quad\Longleftrightarrow\quad \eqref{eq:target}.
+\]
+\end{extension}
 
-For $z\in\ell^2$ nonnegative and $s>0$, put
+The law on the left averages over the graph and the marks. Convergence to this
+particular first-passage law forces the entire ranked vector to converge
+to $X(t)$. At $s=0$ the marked mass is always zero and carries no information.
+
+\subsection{Prior work}
+Aldous's exploration \cite[\S3]{A} gives the implication from \eqref{eq:target}
+to the Brownian mass limit. The discussion on p.~817 of \cite{A} singles out the
+necessity of the maximum-weight condition. Aldous and Limic
+\cite[Theorems~2--4]{AL} characterize the extreme eternal multiplicative
+coalescents by their behavior in the remote past and represent their marginals by
+excursions of paths with Brownian and jump parts. Their Proposition~7 gives
+convergence from assumptions on a sequence of inputs. The marking operation here
+retains the mass of one color in the construction of \cite[\S1.4]{AL}.
+
+Limic \cite[\S2]{L} uses simultaneous exponential explorations to couple graphs
+at different times. Broutin, Duquesne and Wang \cite[Proposition~2.1]{BDW}
+obtain convergence criteria involving a single marginal of a driving L\'evy
+process. Our observation is made after the exploration has grouped the
+vertices into components and lost their order. Even the exploration time at
+which a given component started is unavailable.
+
+\subsection{Proof strategy}
+A component of mass $z$ avoids a mark with probability $e^{-sz}$.
+The same exponential appears when a queue spends time $s/q$ looking for
+vertices. Serving every vertex it finds, and then every vertex discovered
+during service, turns the marked mass into a first-passage time.
+
+How can crossings of just one level $s$ reveal the input?
+First the two tails of the passage time force $q$ to diverge. Comparing the
+chances of an early and a late crossing then bounds the drift and the cubic
+sum of the scaled weights $qx_i$. On subsequences, small weights give a Brownian
+part and persistent weights give upward jumps. Fast crossings recover the
+Brownian variance from their exponential rate. Their leading coefficient bounds
+the total compensation of the jumps and identifies the remaining drift. At that
+drift even one upward jump prevents some crossings that Brownian motion would make.
+
+For sufficiency, nested marks give a direct way to recover the
+ranked masses. As the marking rate increases, each component is counted at its
+first mark. Sorting the mass increments approximates the list of component
+masses and, on the Brownian side, the list of excursion lengths.
+
+\section{Proof of the main theorem}
+
+Sufficiency is \cite[Proposition~4]{A}. Section~\ref{sec:reconstruct} gives a proof
+by sampling first passages. For necessity we use an array satisfying
+\eqref{eq:target} as a reference. If another array has the same limiting mass
+law, their marked masses have the same limit. We identify this limit and
+recover the input from it.
+
+\subsection{Marking and first passage}
+For a nonnegative $z\in\ell^2$ define
 \[
  Y_s(z)=\sum_i z_i\ind_{\{E_i\le s z_i\}},
 \]
-using independent rate-one exponentials independent of the input.
-Its law is continuous as a function of $z$. Indeed, finite sums
-converge almost surely under the common clocks for a deterministic
-convergent sequence, and the mean of the tail past $k$ is at most
-$s\sum_{i>k} z_i^2$, uniformly small as $k$ grows. Applying
-bounded continuous test functions proves the corresponding weak
-convergence for random inputs. For $Z=Z(x,q)$ this operation gives
-the total mass reached by marking vertices independently with
-probabilities $1-\exp(-s x_i)$ and taking all components with a
-mark. This is the one-color operation of \cite[\S1.4]{AL} with
-only the mass of that color retained.
+where the $E_i$ are independent exponential variables of mean one, independent
+of $z$. The sum is finite almost surely since its conditional mean is at most
+$s\|z\|_2^2$.
 
-Here is the deterministic queue calculation. For a finite index
-set $I$, $y_i\ge0$, $a_i\in\R$, $s\ge0$ and $q>0$, let
+\begin{lemma}\label{lem:mass-transfer}
+The law of $Y_s(z)$ is weakly continuous in $z$. For random $z$,
+weak convergence of the input laws in $\ell^2$ implies weak convergence
+of the marked laws. In particular $Y_n(s)$ has the law of $Y_s(Z_n)$.
+\end{lemma}
+\begin{proof}
+For deterministic $z^{(k)}\to z$, finite initial sums converge almost surely
+under common clocks. The expected tail beyond index $m$ is at most
+$s\sum_{i>m}(z^{(k)}_i)^2$, uniformly small for large $m$ by norm convergence.
+Taking expectations of a bounded continuous test therefore gives a bounded
+continuous function of the input. Apply this function to the random inputs.
+Conditional on the graph, the events of avoiding marks in distinct components
+are independent, with probabilities $e^{-sz_i}$ for component masses $z_i$.
+\end{proof}
+
+Use the scaled weights $y_i=q x_i$ and independent clocks $a_i$ of rates $y_i$.
+Set
 \[
- H(u)=\sum_{a_i\le u}y_i,\qquad
- w_0=s/q,\qquad w_{j+1}=(s+H(w_j))/q.
+ A_n(w)=\sum_i y_i\ind_{\{a_i\le w\}}-qw,\;
+ D^{(n)}(u)=\sup_{0\le w\le u}(-A_n(w)),\;
+ R_n(s)=\inf\{w\ge0:A_n(w)\le-s\}.
 \]
+
 \begin{lemma}\label{lem:queue}
-For some $n\le |I|+1$, $H(w_n)-qw_n=-s$ and $w_n$ is the least
-$u\ge0$ such that $H(u)-qu\le-s$.
+Start with $w_0=s/q$ and set
+$w_{j+1}=s/q+\sum_{a_i\le w_j}x_i$. This iteration stabilizes at $R_n(s)$,
+where $A_n(R_n(s))=-s$. Almost surely, for all $u\ge0$,
+$R_n(s)\le u$ if and only if $D^{(n)}(u)\ge s$.
 \end{lemma}
 \begin{proof}
-The horizons increase weakly by monotonicity, so the sets
-$\{i:a_i\le w_j\}$ increase. A pair of consecutive sets agrees
-by index $|I|+1$, giving $w_n=w_{n+1}$ at the later index.
-Every $u$ in the indicated set dominates $w_0$ and then, by
-induction, every $w_j$.
+The sets of arrivals increase. Each strict enlargement adds a vertex, and the
+first equality forces stationarity. Any crossing time bounds $w_0$ from above
+and hence bounds every iterate, by induction. The fixed point gives equality
+in the crossing condition. The argument allows nonnegative weights and arbitrary
+real arrival times. In the random model a left limit of $-A_n$ at an arrival
+can equal $s$ only at a time $s/q+\sum_{i\in I}x_i$ for a subset $I$.
+Almost surely all arrivals avoid these finitely many times. Between arrivals
+the path $-A_n$ increases linearly, which proves the last assertion even if
+a supremum is unattained.
 \end{proof}
 
-Take $y_i=qx_i$ and independent $a_i$ of rates $y_i$.
-Use the exponential exploration of \cite[\S2]{L} and define
+\begin{lemma}\label{lem:graph-queue}
+With $F_n(u)=\PP\{Y_n(s)\le u\}$ we have
 \[
- A_n(w)=\sum_i y_i\ind_{\{a_i\le w\}}-qw,\qquad
- D_n(u)=\sup_{0\le w\le u}(-A_n(w)).
+ Y_n(s)\ \stackrel{\rm law}{=}\ R_n(s)-s/q,\qquad
+ \PP\{D^{(n)}(u)\ge s\}=F_n(u-s/q)\quad (u\ge0).
 \]
-The initial interval of length $s/q$ discovers exactly an independent
-sample of marked vertices. Process the discovered vertices in order,
-giving vertex $j$ an interval of length $x_j$. During this interval
-each undiscovered vertex $i$ arrives independently with probability
-$1-\exp(-y_i x_j)$ by memorylessness. This exposes precisely the
-edges needed to find the marked components. Grouping the intervals
-by generations gives the recursion above. Each discovered vertex
-is served once. Lemma~\ref{lem:queue} gives
-\begin{equation}\label{eq:ghost}
- \inf\{w\ge0:A_n(w)\le-s\}
- \ \stackrel{\rm law}{=}\ s/q+Y_s(Z(x,q)).
+\end{lemma}
+\begin{proof}
+Give vertices independent mark times of rates $x_i$. In a set $S$ of vertices,
+consider the vertices reached by marks by time $s$ in the induced graph.
+Compare this set with the final set of arrivals in Lemma~\ref{lem:queue}
+for the queue restricted to $S$. Write $x(B)=\sum_{i\in B}x_i$.
+
+In either experiment, for a specified proper subset $B\subset S$ to be the final
+set, the experiment restricted to $B$ must reach all of $B$. In the graph there
+must be no mark outside $B$ in $S$ and no edge across the cut. In the queue every
+outside clock in $S$ must exceed $s/q+x(B)$. These exterior conditions suffice
+and are independent of the experiment on $B$. Both have probability
+\[
+                 \exp\{-x(S\setminus B)(s+q x(B))\}.
+\]
+Induction on $|S|$ gives agreement on every proper subset and subtraction
+gives agreement on $S$. Apply Lemma~\ref{lem:queue} to the whole row.
+\end{proof}
+
+\subsection{Crossing probabilities for the reference path}
+Write $p(u)=\PP\{T_t(s)\le u\}$ and let $\bar\Phi$ denote the upper tail of the
+standard normal distribution. We will use both the exponential rate and the
+leading constant in a small-time estimate. The distinction matters when
+identifying the linear drift.
+
+\begin{lemma}\label{lem:wiener}
+For $s>0$, the time $T_t(s)$ is positive, finite and atomless. For every $u>0$,
+\[
+ p(u)=\PP\{D_t(u)\ge s\}=\PP\{D_t(u)>s\},\qquad
+ 0<p(1/2)<p(1)<p(2)<1.
+\]
+For some $C,K>0$,
+\begin{equation}\label{eq:tails}
+ p(1/v)\ge e^{-Cv}\quad(v\ge1),\qquad
+ 1-p(u)\ge e^{-Ku^3}\quad(u\text{ sufficiently large}).
 \end{equation}
-For each fixed $s>0$ a jump almost surely never occurs at a possible
-end of service $s/q+\sum_{i\in J}x_i$, by finiteness. Thus even
-with the supremum convention the probability of first passage by
-$u$ is $\PP(D_n(u)\ge s)$.
-
-\subsection*{Why the time scale diverges}
-Suppose throughout the converse proof that $Z(x,q)\conv X(t)$.
-For each $h>0$ the largest Brownian excursion is at most $h$
-with positive probability. Indeed,
-$W_t(r+h)-W_t(r)\to-\infty$ almost surely by the Brownian strong
-law. For some deterministic $R,K>0$ there is positive probability
-that these increments are negative for $r\ge R$ and bounded
-above by $K$ on $[0,R]$. Subtract $(K+1)\min(r,R+h)/h$ from
-the path. All length-$h$ increments are then negative on this event.
-The new path law is equivalent by the Brownian drift change up to
-$R+h$ and independent increments thereafter. An excursion of
-length greater than $h$ would violate the inequality starting at
-its left endpoint. Consequently $x_*\to0$, since the largest
-component dominates $x_*$ deterministically.
-
-In the largest $k$ components the sum of squared vertex weights is
-at most $x_*\sum_{i\le k}Z_i$. Elsewhere it is at most
-$\sum_{i>k}Z_i^2$. Tightness in $\ell^2$ makes the latter uniformly
-small in probability as $k$ grows, by uniform tail control on
-compact sets. Thus $\sigma_2\to0$. If $q$ stayed bounded along a
-subsequence then on that subsequence
-\[
- \E\sum_i Z_i^2\le\sum_{j\ge0}q^j\sigma_2^{j+1}
- =\frac{\sigma_2}{1-q\sigma_2}\to0.
-\]
-Indeed sum over ordered pairs of connected vertices weighted by
-their masses, bound by a union over simple paths, use
-$1-e^{-a}\le a$ and then allow repeats in the resulting sums.
-This contradicts the nonzero Brownian limit, so $q\to\infty$.
-
-\section{Recovering the running minima}
-
-We give the small-weight limit explicitly for later use.
-Suppose a triangular array of weights $y_i\ge0$ satisfies
-$\max_i y_i\to0$ and $\sum_i y_i^3\to b<\infty$.
-For independent Poisson processes $P_i$ of rates $y_i$,
-write $a_i$ for their first arrivals, infinite at rate zero.
-On every compact time interval,
-\begin{equation}\label{eq:dust}
- \sum_i y_i(\ind_{\{a_i\le w\}}-y_iw)
- \conv \sqrt b\,B(w)-bw^2/2
+For fixed $a,\delta\in\R$, as $u\downarrow0$,
+\begin{equation}\label{eq:reflection}
+ \PP\{D_a(u)\ge s+\delta u\}
+ \sim \frac{2\sqrt u}{s\sqrt{2\pi}}
+       \exp\left(-\frac{s^2}{2u}-s(a+\delta)\right).
 \end{equation}
-in the Skorokhod $J_1$ topology.
+The same asymptotic holds for strict crossing.
+\end{lemma}
+\begin{proof}
+Continuity and $B(u)/u\to0$ almost surely give positivity and finiteness.
+A hit at a deterministic positive time requires a Gaussian variable to take a
+prescribed value. For the maximum, split the interval at a rational $v\in(0,u)$.
+The maximum on $[v,u]$ is a sum of $-B(v)$ and an independent variable,
+so has no atom. Every positive maximum on $[0,u]$ is such a maximum for some $v$.
+Strict increase of $p$ and positive survival follow from positive probability
+of uniform neighborhoods of prescribed continuous Brownian paths starting at zero
+on compact intervals. For this support fact, approximate the path by a polygon,
+require the Gaussian increments to follow its vertices within a small tolerance,
+and bound the fluctuations around each chord. The bridges are independent of
+the endpoints. On a fine enough partition each has positive probability to stay
+within the tolerance by Brownian scaling and continuity.
 
-Indeed, replace the indicators by $P_i(w)$. The result is a
-martingale with independent increments and unit-time characteristic
-exponent
+At positive time $u$, the terminal tail
+$\bar\Phi((s+tu-u^2/2)/\sqrt u)$ is a lower bound for $p(u)$.
+This gives the first part of \eqref{eq:tails} by the Gaussian tail estimate.
+For the second, shift Brownian motion by $mw$, $m=u+|t|$, on $[0,u]$.
+The shifted path with drift $tw-w^2/2$ stays above $-s$ if
+$\inf_{w\le u} B(w)>-s/2$ and $0<B(u)\le1$. By reflection the probability
+of this event is
 \[
- \sum_i y_i(e^{\mathrm i\theta y_i}-1-\mathrm i\theta y_i)
- \longrightarrow -b\theta^2/2.
+ \frac1{\sqrt{2\pi u}}\int_0^1
+       (e^{-y^2/(2u)}-e^{-(y+s)^2/(2u)})\,dy\asymp u^{-3/2}.
 \]
-The fourth moment of an increment of length $h$ is
-$3h^2(\sum_i y_i^3)^2+h\sum_i y_i^5$, by differentiation.
-On a fixed horizon $U$ apply Doob's fourth moment inequality to
-increments within each block of a mesh of width $h$. A union bound
-shows that the chance of a deviation above any fixed tolerance
-from a block's starting value is $O_U(h+\sum_i y_i^5)$,
-with constant depending on the tolerance. Adjacent blocks control
-the whole modulus on distances at most $h$. This proves convergence
-to the continuous Gaussian limit, including $b=0$.
+The density for changing back is $e^{-m B(u)-m^2u/2}$ on the unshifted
+coordinates, at least $e^{-m-m^2u/2}$ there. This proves the lower bound.
 
-The excess $L(w)=\sum_i y_i(P_i(w)-1)_+$ is nondecreasing.
-Its mean is
-$\sum_i y_i(y_iw-1+e^{-y_iw})\to bw^2/2$, by Taylor expansion.
-Its variance is at most $w^2\sum_i y_i^4\to0$ since
-$(k-1)_+^2\le k(k-1)$ for integers $k\ge0$. Pointwise convergence
-in probability on a finite mesh, monotonicity and continuity of
-the limit give uniform convergence in probability.
-Subtracting $L$ proves \eqref{eq:dust}.
-
-Take the reference input of \cite[(11)]{A}, with $n$ vertices of
-weight $n^{-2/3}$ and $q=n^{1/3}+t$ for large $n$.
-Here $\sum_i y_i^3\to1$, $\max_i y_i\to0$ and
-$\sum_i y_i^2-q\to t$, so $A_n\conv W_t$ by \eqref{eq:dust}.
-By \cite[Proposition~4]{A}, the right side of \eqref{eq:ghost}
-converges in law to $Y_s(X(t))$. For $u>0$ the variable $D_t(u)$
-has no atoms, by absolute continuity of Brownian motion with
-deterministic drift $t-w$ on $[0,u]$ and the reflection principle.
-For fixed $s>0$ its hitting time distribution
-$u\mapsto\PP(D_t(u)\ge s)$ is continuous, since hitting exactly
-at $u$ would require $W_t(u)=-s$. It tends to one as $u\to\infty$.
-Taking limits in the first-passage probabilities for this reference
-input therefore gives
+For Brownian motion with constant drift $-a$ the crossing probability at
+height $h>0$ by time $u$ is
 \[
- \PP\big(Y_s(X(t))\le u\big)=\PP(D_t(u)\ge s).
+ \bar\Phi((h+au)/\sqrt u)+e^{-2ah}\bar\Phi((h-au)/\sqrt u).
 \]
-For our arbitrary converging input, the right side of
-\eqref{eq:ghost} has the same limit since $q\to\infty$.
-Taking all $s>0$ proves
-\begin{equation}\label{eq:minimum}
- D_n(u)\conv D_t(u)\quad\text{for every fixed }u>0 .
+Indeed, weight paths by $e^{-a B(u)-a^2u/2}$ and reflect the part after first
+hitting $h$ for paths ending below $h$. The quadratic term bounds the desired
+probability between this expression at $h=s+\delta u$ and at
+$h=s+\delta u-u^2/2$. For either height the terms have the same equivalent,
+by $\bar\Phi(x)\sim e^{-x^2/2}/(x\sqrt{2\pi})$ as $x\to\infty$.
+This proves \eqref{eq:reflection}.
+\end{proof}
+
+\subsection{Why the time parameter diverges}
+The observed distribution controls the input even before the size of the
+service shift $s/q$ is known. Put
+\[
+ U_r=\sum_i x_i\ind_{\{a_i\le r/q\}},\qquad
+ L(v)=\sum_i x_i\min(v^2 x_i,1).
+\]
+The summands in $U_r$ are independent, with inclusion probabilities $1-e^{-r x_i}$.
+
+\begin{lemma}\label{lem:clock-test}
+For $u>0$,
+\[
+ F_n(u)\le\PP\{U_s\le u\},\qquad 1-F_n(u)\le\PP\{U_{s+qu}>u\}.
+\]
+For $v\ge1$, $r,\theta\ge0$ and $x_*\le M$,
+\begin{align}
+ \E e^{-v^2 U_s}&\le \exp\left\{-\frac{sL(v)}{2(1+sM)}\right\},\label{eq:negative}\\
+ \E e^{\theta U_r}&\le
+ \exp\left\{\left(\theta+\frac{r\theta e^{\theta/v^2}}{v^2}\right)L(v)\right\}.
+ \label{eq:positive}
+\end{align}
+\end{lemma}
+\begin{proof}
+In Lemma~\ref{lem:graph-queue}, the first iterate already adds $U_s$ to the
+initial time. If $U_{s+qu}\le u$, the path has crossed by $s/q+u$.
+The transform at any real $b$ is
+\[
+ \E e^{bU_r}=\prod_i\left(1+(1-e^{-rx_i})(e^{b x_i}-1)\right).
+\]
+For $b=-v^2$ and $r=s$, use $1-e^{-sx_i}\ge sx_i/(1+sM)$,
+$1-e^{-v^2x_i}\ge\min(v^2x_i,1)/2$ and $1-z\le e^{-z}$.
+For $b=\theta$, the log factor is at most $\theta x_i$ if $v^2x_i\ge1$.
+Otherwise it is at most $r\theta e^{\theta/v^2} x_i^2$, proving \eqref{eq:positive}.
+\end{proof}
+
+\begin{proposition}\label{prop:escape}
+If $F_n(u)\to p(u)$ for every $u>0$, then $q\to\infty$ and
+\begin{equation}\label{eq:shift}
+          \PP\{D^{(n)}(u)\ge s\}\longrightarrow p(u)\qquad(u>0).
 \end{equation}
-The argument only uses marginal distributions.
-
-\section{A bound on the input scale}
-
-For a finite nonnegative array $y$ and real $q$ put
+\end{proposition}
+\begin{proof}
+The weights are bounded. Indeed, for $x_*>1$ the bound in
+Lemma~\ref{lem:clock-test} gives $F_n(1)\le e^{-s x_*}$, while $p(1)>0$.
+For each fixed $v\ge1$, by Lemma~\ref{lem:wiener},
 \[
- d(u)=\sum_i y_i(1-e^{-uy_i})-qu,\qquad
- S=\sum_i y_i\min(y_i,1)^2.
+ \E e^{-v^2U_s}\ge e^{-v}F_n(1/v)\ge \tfrac12 e^{-(C+1)v}
 \]
-In the exploration $d=\E A_n$.
+eventually. Thus \eqref{eq:negative} gives $\limsup_n L(v)\le C_1 v$,
+with $C_1$ independent of $v$.
+
+Suppose $q\le Q$ along a subsequence. Fix $b>0$, $R\ge1$ and $u\ge\sqrt R$.
+Use the exponential Markov inequality in Lemma~\ref{lem:clock-test} with
+$v=u/\sqrt R$, $\theta=b u^2$ and $r=s+qu$. Passing to the limit along
+the subsequence gives
+\[
+ \log(1-p(u))\le -bu^3+C_1bu^3/\sqrt R
+                   +C_1(s+Qu)b e^{bR}u\sqrt R.
+\]
+Divide by $u^3$ and send $u\to\infty$, then $R\to\infty$.
+The lower bound in \eqref{eq:tails} would give $b\le K$ for every $b$.
+Hence $q\to\infty$. Monotonicity of $F_n$ and continuity of $p$ give
+$F_n(u-s/q)\to p(u)$, proving \eqref{eq:shift} by Lemma~\ref{lem:graph-queue}.
+\end{proof}
+
+\subsection{Compactness from a single level}
+We need bounds on the scaled cubic sum and the residual drift
+\[
+ b_n=\sum_i y_i^3,\qquad \tau_n=\sum_i y_i^2-q .
+\]
+A second difference of the mean removes its linear term. Write
+\[
+ d(u)=\E A_n(u)=\sum_i y_i(1-e^{-uy_i})-qu,\qquad
+ S=\sum_i y_i\min(y_i,1)^2 .
+\]
+
 \begin{lemma}\label{lem:curvature}
-$S\le4(2d(1)-d(2))$.
-\end{lemma}
-\begin{proof}
-The second difference equals $\sum_i y_i(1-e^{-y_i})^2$.
-For $z\ge0$, $1-e^{-z}\ge z/(1+z)\ge\min(z,1)/2$.
-\end{proof}
-\begin{lemma}\label{lem:test}
-If $e,K\ge0$, $d(2)\ge-K-e$ and $d(u)\le e$ for some
-$1/2\le u\le1$, then $\abs{d(1)}+S\le5K+22e$.
-\end{lemma}
-\begin{proof}
-Concavity gives $ud(1)\le d(u)$, hence $d(1)\le 2e$.
-By Lemma~\ref{lem:curvature}, $d(1)\ge d(2)/2$ and
-$S\le 4(4e+K+e)$. Use $\abs{d(1)}\le K+2e$.
-\end{proof}
-
-\begin{lemma}\label{lem:scale}
-For $S\le M$,
+We have $S\le4(2d(1)-d(2))$. If $K,e\ge0$, $d(2)\ge-K-e$ and $d(u)\le e$
+at some $u\in[1/2,1]$, then $|d(1)|+S\le5K+22e$. Moreover,
 \[
- \sum_i y_i^3\le(1+M)^2M,\qquad
- 0\le\sum_i y_i^2-q-d(1)\le\sum_i y_i^3.
+         b_n\le (1+S)^2 S,\qquad 0\le \tau_n-d(1)\le b_n.
 \]
 \end{lemma}
 \begin{proof}
-Every $y_i$ exceeds one only if it contributes its full size to $S$.
-Thus $y_i\le(1+M)\min(y_i,1)$, giving the first bound.
-For $z\ge0$, $0\le z-1+e^{-z}\le z^2$ by $e^a\ge1+a$
-applied at both signs of $z$. Multiply by $z$ and sum.
+The second difference is $\sum_i y_i(1-e^{-y_i})^2$. Use
+$1-e^{-z}\ge\min(z,1)/2$ for $z\ge0$. Concavity gives
+$d(2)/2\le d(1)\le d(u)/u\le2e$. Consequently
+$S\le4(K+5e)$ and $|d(1)|\le K+2e$.
+Each $y_i$ above one contributes its full value to $S$, so
+$y_i\le(1+S)\min(y_i,1)$. The last estimate follows by summing
+$0\le y_i(y_i-1+e^{-y_i})\le y_i^3$.
 \end{proof}
 
-Let $e=\sup_{1/2\le u\le2}|A_n(u)-d(u)|$. We claim
-$\E e^2\le C S$ for a universal constant $C$.
-For $y_i\le1$, use the arrival indicators. For $y_i>1$, write the
-centered terms instead using the negatives of the centered survival
-indicators. For either family $F_i(u)$ of indicators, Jensen's
-inequality with an independent copy and symmetrization give
+\begin{lemma}\label{lem:clock-estimate}
+For an absolute constant $C$,
 \[
- \E\sup_u\Big|\sum_i y_i(F_i(u)-\E F_i(u))\Big|^2
- \le4\E\sup_u\Big|\sum_i\epsilon_i y_i F_i(u)\Big|^2 ,
+              \E\sup_{1/2\le u\le2}|A_n(u)-d(u)|^2\le C S.
 \]
-where the $\epsilon_i$ are independent fair signs. Indeed the
-differences with the copy can be signed independently, then split
-by the squared triangle inequality. Conditional on the clocks the
-signed sums are partial sums in time order for arrivals and reverse
-time order for survivals. Doob's inequality bounds the right side
-by $16\sum_i y_i^2\PP(F_i\text{ ever equals }1)$.
-The probabilities are bounded by $2y_i$ for the small weights and
-$e^{-y_i/2}$ for the large ones. This proves the claim since
-$z e^{-z/2}$ is bounded.
-
-By \eqref{eq:minimum}, the probability that $D_n(1)>D_n(1/2)$
-is bounded away from zero. To see this, the law of $D_t(1)$
-strictly dominates that of $D_t(1/2)$ at any positive threshold,
-by the Brownian independent increments and the positive probability
-of staying above a fixed negative level up to time $1/2$.
-Subtract the marginal tail probabilities at that threshold.
-On the strict increase event some $u\in[1/2,1]$ has $A_n(u)<0$.
-Also $A_n(2)\ge-D_n(2)$. Lemma~\ref{lem:test} thus gives
-\[
- \abs{d(1)}+S\le5D_n(2)+22e
-\]
-on an event of probability bounded away from zero.
-If the deterministic left side diverged along any subsequence, the
-right side divided by it would tend to zero in probability, by
-tightness and $\E e^2\le CS$. This contradiction proves boundedness.
-Lemma~\ref{lem:scale} yields
-\begin{equation}\label{eq:tight}
- \sup_n\left(\abs{\sum_i y_i^2-q}+\sum_i y_i^3\right)<\infty .
-\end{equation}
-
-\section{Limits with persistent weights}
-
-From any subsequence, use \eqref{eq:tight} to extract a further one
-with the weights ordered and padded by zeros such that
-\[
- \sum_i y_i^2-q\to\tau,\qquad \sum_i y_i^3\to b,\qquad
- y_i\to c_i\quad(i\ge0).
-\]
-We index from zero, so $c_0$ is the largest limit weight.
-Put $\kappa=b-\sum_i c_i^3\ge0$. For independent exponentials
-$T_i$ of rates $c_i$ (infinite for zero), independent of $B$, set
-\begin{equation}\label{eq:limit}
- A(w)=\sqrt{\kappa}\,B(w)+\tau w-\kappa w^2/2
-       +\sum_i c_i(\ind_{\{T_i\le w\}}-c_iw).
-\end{equation}
-
-Along this subsequence $A_n\conv A$ on compact time intervals.
-Here are details allowing also $\kappa=0$ and divergent
-$\sum_i c_i^2$. For any finite group of weights with cubic sum
-$J$, its contribution after subtracting its linear compensation
-has expected supremum in absolute value on $[0,U]$ at most
-\begin{equation}\label{eq:tail}
- 2\sqrt{UJ}+U^2J/2.
-\end{equation}
-In the Poisson decomposition proving \eqref{eq:dust}, use Doob's
-second moment inequality on the martingale, and
-$0\le a-1+e^{-a}\le a^2/2$ for $a\ge0$ on the increasing loss.
-This proves \eqref{eq:tail}. The series in \eqref{eq:limit}
-therefore converges in mean for the uniform norm, with a
-c\`adl\`ag version obtained by an almost surely uniformly convergent
-subsequence of sums on compact intervals.
-
-Choose $m_n\uparrow\infty$ sufficiently slowly that
-$\sum_{i<m_n}|y_i^3-c_i^3|\to0$, by diagonal selection.
-Within this block the terms at any fixed finite set of indices
-converge jointly in $J_1$, using the same rate-one exponentials
-and linear time changes between corresponding jumps. Positive-rate
-clocks have distinct times and avoid fixed endpoints almost surely.
-Zero-rate limiting terms vanish. The remaining tail within the block
-is uniformly negligible as the fixed cutoff grows by \eqref{eq:tail}.
-Thus this block converges to the series. Outside the block the
-maximum weight tends to zero by ordering and \eqref{eq:tight},
-and the cubic sum tends to $\kappa$. Apply \eqref{eq:dust} there.
-The blocks are independent, and addition of a continuous limiting
-term is continuous in $J_1$. Adding the residual linear term
-$(\sum_i y_i^2-q)w$ proves the asserted convergence.
-The supremum of the negative path on $[0,u]$ is invariant under
-the time changes and Lipschitz in the uniform norm. Thus \eqref{eq:minimum} implies
-\begin{equation}\label{eq:same}
- \law\left(\sup_{0\le w\le u}(-A(w))\right)=\law(D_t(u))
- \qquad (u>0).
-\end{equation}
-
-\section{Identification from the minima}
-
-First let $u\downarrow0$ and divide the maxima in
-\eqref{eq:same} by $\sqrt u$. On $[0,u]$ each fixed finite
-block of jumps contributes $o_{\PP}(\sqrt u)$ including compensation,
-since with probability tending to one none has arrived. The expected
-supremum of the normalized tail is at most
-$2\sqrt J+u^{3/2}J/2$ by \eqref{eq:tail}, with $J$ arbitrarily
-small. Brownian scaling and \eqref{eq:same} imply
-\[
- \sqrt\kappa\,\sup_{w\le1}(-B(w))
- \ \stackrel{\rm law}{=}\ \sup_{w\le1}(-B(w)).
-\]
-This gives $\kappa=1$, since the maximum has a finite positive mean.
-
-Next let $u$ grow. The expectation of the maximum on the left of
-\eqref{eq:same} dominates $-\E A(u)$, so
-\[
- u^2/2-\tau u+\sum_i c_i(c_i u-1+e^{-c_i u})
- \le \E D_t(u)\le u^2/2-tu+K\sqrt u\qquad (u\ge1).
-\]
-The upper bound holds for a finite $K=K(t)$ by maximizing the
-convex quadratic on the interval and using
-$\E\sup_{w\le u}|B(w)|=O(\sqrt u)$. Each series term is
-nonnegative. Retain a finite prefix, omit its positive exponential
-parts, set $u=v^2$ and divide by $v$. This gives the hypothesis
-of the following estimate for $P_n=\sum_{i<n}c_i^2$.
-\begin{lemma}\label{lem:budget}
-For real $c_i,\tau,t,K$, if
-$v(P_n-(\tau-t))\le K+\sum_{i<n}c_i$ for every $n$ and $v\ge1$,
-then the $P_n$ have a finite supremum $C\le\tau-t$.
 \end{lemma}
 \begin{proof}
-For any fixed $n$ a positive coefficient of $v$ would contradict
-the bound as $v$ grows. Take the supremum over $n$.
+For $y_i\le1$ use the arrival indicators and for $y_i>1$ the negatives of
+the survival indicators. For either family $I_i(u)$ of unsigned indicators,
+an independent copy and independent fair signs $\epsilon_i$ give
+\[
+ \E\sup_u\Big|\sum_i y_i(I_i(u)-\E I_i(u))\Big|^2
+ \le4\E\sup_u\Big|\sum_i\epsilon_i y_i I_i(u)\Big|^2 .
+\]
+Indeed Jensen's inequality permits replacing expectations by the copy.
+The differences can be signed independently, then split by the squared
+triangle inequality. Given the clocks, the signed sums are partial sums in
+time order for arrivals and reverse time order for survivals. Doob's inequality
+bounds the right side by $16\sum_i y_i^2\PP\{I_i\text{ ever equals }1\}$.
+Use $2y_i$ for the small-weight probabilities and $e^{-y_i/2}$ for the large
+ones. Since $z e^{-z/2}$ is bounded, adding the two estimates with the squared
+triangle inequality proves the assertion.
 \end{proof}
 
-By Lemma~\ref{lem:budget}, $C=\sum_i c_i^2\le\tau-t$.
-With the same Brownian motion in both paths, we may write
+\begin{proposition}\label{prop:compact}
+If $F_n(u)\to p(u)$ for all $u>0$, then $\sup_n (|\tau_n|+b_n)<\infty$.
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:escape} and Lemma~\ref{lem:wiener}, each of
 \[
- A(w)=W_t(w)+R(w),\qquad
- R(w)=(\tau-t-C)w+\sum_i c_i\ind_{\{T_i\le w\}}.
+           D^{(n)}(2)<s,\qquad D^{(n)}(1/2)<s\le D^{(n)}(1)
 \]
-The increasing series is finite uniformly on compact intervals
-almost surely, since its expected value at $u$ is at most $uC$.
-The following comparison uses only the coordinate of largest weight.
+has probability bounded below by some $\rho>0$ eventually. Choose $L$ with
+$C/L^2<\rho$ in Lemma~\ref{lem:clock-estimate}. Each event separately intersects
+the event of uniform error at most $e=L\sqrt S$. The first gives
+$d(2)\ge-s-e$. The second gives $d(u)\le e$ for some $u\in[1/2,1]$ since
+$-A_n$ takes a positive value there. These statements about $d$ are deterministic.
+Lemma~\ref{lem:curvature} gives
+\[
+            |d(1)|+S\le5s+22L\sqrt S,
+\]
+which bounds $S$, $|d(1)|$ and hence $b_n$ and $|\tau_n|$.
+\end{proof}
 
-\begin{theorem}\label{thm:identify}
-Let $\mu$ be a measure on $\Omega$. Let $F,R$ be real paths on
-$[0,1]$ indexed by $\omega\in\Omega$, and $M,N,T$ real functions
-of $\omega$. Let $(c_i)_{i\ge0}$ be nonnegative nonincreasing with
-$\sup_n P_n=C\le\tau-t$. Suppose pointwise
+\subsection{What can remain in a subsequential limit?}
+Order the $y_i$ decreasingly, starting at $i=0$, and pad by zeros.
+Under Proposition~\ref{prop:compact} every subsequence has a further subsequence
+on which
+\begin{equation}\label{eq:profile}
+      \tau_n\to\tau,\qquad b_n\to b,\qquad y_i\to c_i\quad(i\ge0).
+\end{equation}
+Indeed, each coordinate is bounded by $b_n^{1/3}$ and we can extract diagonally.
+Passing first to finite sums gives
 \[
- F(u)\le M,\qquad
- R(u)\ge(\tau-t-C)u+c_0\ind_{\{T\le u\}},\qquad
- N=\sup_{0\le u\le1}(F(u)-R(u)).
+              K=\sum_i c_i^3\le b,\qquad \kappa=b-K\ge0 .
 \]
-Suppose the set
-$\{T\le1/2,\ \sup_{0\le u\le1/2}F(u)<M\}$
-has positive outer measure. If $M,N$ are integrable and their
-integrals agree, then $\tau=t$ and all $c_i=0$.
+The limiting profile retains every persistent weight. The difference $\kappa$
+is the cubic mass carried by weights that vanish individually.
+
+Let $\xi_i$ be independent exponential clocks of rates $c_i$, independent of
+$B$, and ignore zero weights. Put
+\begin{equation}\label{eq:driver}
+ J_m(w)=\sum_{i<m}c_i(\ind_{\{\xi_i\le w\}}-c_i w),\qquad
+ A(w)=\sqrt\kappa B(w)+\tau w-\kappa w^2/2+J(w)
+\end{equation}
+where $J$ is the limit of $J_m$ described next. Write
+$D_A(u)=\sup_{0\le w\le u}(-A(w))$.
+
+\begin{lemma}\label{lem:driver-paths}
+The sums $J_m$ converge in probability uniformly on compact intervals to a
+right-continuous process with left limits. For $Z=J(u)-J_m(u)$ and
+$K_m=\sum_{i\ge m}c_i^3$,
+\[
+       -u^2K_m/2\le\E Z\le0,\qquad \Var Z\le uK_m.
+\]
+The residual is independent of $B$ and of the clocks with $i<m$.
+\end{lemma}
+\begin{proof}
+For a finite group of clocks the stated bounds follow by independence and
+$0\le z-1+e^{-z}\le z^2/2$ for $z\ge0$. They imply convergence in $L^2$ at
+each fixed time. The negative of each compensated sum is a submartingale for
+the filtration of observed arrivals, since the conditional probability of
+a new arrival in an interval of length $h$ is at most $c_i h$.
+For a right-continuous submartingale $M$ starting at zero,
+\[
+               \PP\{\sup_{w\le u}|M(w)|>a\}\le 2\E|M(u)|/a
+               \quad(a>0).
+\]
+On a finite grid, stop at the first value above $a$, or at the end if there
+is none, and compare with the final value on the crossing event.
+For values below $-a$, nonnegative mean at the stopped time bounds
+$a$ times the crossing probability by the terminal integral over no crossing.
+Take dense grids including $u$. Applying this to differences of prefixes gives
+the uniform Cauchy bound in probability. Choose a subsequence with summable
+probabilities of successive uniform errors greater than $2^{-j}$ on $[0,j]$.
+Its almost sure locally uniform limit defines $J$. At each time the $L^2$
+bounds pass to this limit. The residual uses only the remaining clocks.
+\end{proof}
+
+\begin{theorem}\label{thm:profile-supremum}
+Under \eqref{eq:profile} the finite-dimensional distributions of $-A_n$ converge
+to those of $-A$. For every $u>0$, $D^{(n)}(u)\conv D_A(u)$.
 \end{theorem}
 \begin{proof}
-Since $R\ge0$, $N\le M$. The equality of integrals gives equality
-almost everywhere. Choose a point of equality in the specified
-set. For some $e>0$ all the early values of $F$ are at most $M-e$.
-On the second half $R\ge(\tau-t-C)/2+c_0$. Hence
+\emph{Finite observations.}
+For a grid $0=v_0<\cdots<v_l$ let $h_j=v_{j+1}-v_j$ and use real Fourier
+variables $r_j$ for the increments. Define
 \[
- M=N\le M-\min\{e,(\tau-t-C)/2+c_0\}.
+ P=\ii\sum_{j<l}r_j h_j,\qquad
+ Q=\sum_{j<l}\left(\ii r_j h_j(v_j+h_j/2)-r_j^2h_j/2\right).
 \]
-Both nonnegative terms in the second argument must vanish.
-By ordering, $c_0=0$ implies $C=0$ and every $c_i=0$.
-Thus $\tau=t$.
+The linear drift of $-A_n$ contributes $e^{-\tau_n P}$.
+The negative compensated contribution from a single clock of rate $y$ has
+characteristic function
+\[
+ f(y)=e^{P y^2}\left(1+\sum_{j<l}(e^{-v_j y}-e^{-v_{j+1} y})
+                                  (e^{-\ii r_j y}-1)\right).
+\]
+The clock can ring in at most one interval. Expanding its interval
+probability as $h_jy-h_j(v_j+h_j/2)y^2+O(y^3)$, the quadratic term inside
+the parentheses is $-P y^2$. It cancels, leaving
+\[
+                   f(y)=e^{Qy^3}+o(y^3)\qquad(y\downarrow0).
+\]
+Both factors have modulus at most one. For any $\epsilon>0$ the error in
+replacing every factor beyond a sufficiently long prefix by $e^{Qy_i^3}$
+is at most $\epsilon b_n$ for all large $n$, by telescoping and the ordering.
+For a fixed prefix of length $m$, the resulting product including the drift
+tends to
+\[
+      e^{-\tau P}\prod_{i<m} f(c_i)\,
+        \exp\left(Q\left(b-\sum_{i<m}c_i^3\right)\right).
+\]
+As $m\to\infty$, Lemma~\ref{lem:driver-paths} identifies the product of
+the clock factors. The remaining factor $e^{\kappa Q}$ is the characteristic
+function of the increments of $-\sqrt\kappa B(w)+\kappa w^2/2$.
+The continuity theorem gives the asserted convergence.
+
+\emph{Between observations.}
+A large downward jump of $-A_n$ may occur just after a high point.
+It suffices to bound upward increments from the left endpoint of each cell.
+For $v\ge0$ and $h,\theta>0$,
+\begin{align}
+ &\PP\left\{\sup_{0\le w\le h}\big(-A_n(v+w)+A_n(v)\big)>\epsilon\right\}
+ \notag\\
+ &\qquad\le
+ \exp\left\{-\theta(\epsilon-|\tau_n|h)
+   +h b_n\big(\theta^2/2+\theta(v+h/2)\big)\right\}.
+ \label{eq:mesh}
+\end{align}
+Indeed, subtract the linear drift. The remaining increment is a
+submartingale in $w$ by the same conditional arrival estimate as in
+Lemma~\ref{lem:driver-paths}. Apply the exponential maximal inequality.
+For a single clock the arrival probability $p_y=e^{-vy}(1-e^{-hy})$
+satisfies $hy-h(v+h/2)y^2\le p_y\le hy$. Its terminal log moment is at most
+\[
+ \theta h y^2-p_y(1-e^{-\theta y})
+        \le h\big(\theta^2/2+\theta(v+h/2)\big)y^3 .
+\]
+Here one uses the lower estimate on $p_y$ in the linear term and the upper
+one in the quadratic term. Summing gives \eqref{eq:mesh}.
+
+Take $k^2$ equal cells in $[0,u]$ and $\theta=k$.
+The probability that the supremum exceeds the grid maximum by more than
+$\epsilon$ is at most $k^2\exp(-k\epsilon+O_u(1))$ uniformly in the row.
+For the limiting path the grid maxima converge almost surely to the supremum,
+by right continuity and inclusion of $u$. Apply finite-dimensional convergence
+on each grid and then let $k\to\infty$, for instance on bounded Lipschitz tests.
 \end{proof}
 
-Apply Theorem~\ref{thm:identify} with $F=-W_t$, $M=D_t(1)$
-and $N$ the maximum in \eqref{eq:same} at time one, using
-suprema throughout. Take $T=T_0$ if $c_0>0$ and $T=0$ otherwise.
-The event $D_t(1)>D_t(1/2)$ has positive probability and is
-independent of $T$. Equality of the integrals and integrability
-follow from \eqref{eq:same}. The paths can be restricted to a
-common set of full probability. We obtain $\tau=t$, $c_i=0$
-for all $i$, and hence $b=1$.
+\begin{corollary}\label{cor:reference}
+Under \eqref{eq:target} we have $q\to\infty$, $\tau_n\to t$, $b_n\to1$,
+$y_0\to0$ and $Y_n(s)\conv T_t(s)$ for each fixed $s>0$.
+In particular $Y_s(X(t))$ has the law of $T_t(s)$.
+\end{corollary}
+\begin{proof}
+The inequality $\sigma_3\le x_*\sigma_2$ implies
+$\sigma_2\le(x_*/\sigma_2)/(\sigma_3/\sigma_2^3)\to0$.
+Hence $q\to\infty$ and $q\sigma_2\to1$. Use
+$\tau_n=q\sigma_2(q-1/\sigma_2)$, $b_n=(q\sigma_2)^3\sigma_3/\sigma_2^3$
+and $y_0=q\sigma_2(x_*/\sigma_2)$. The profile in
+Theorem~\ref{thm:profile-supremum} has $\kappa=1$ and $c_i=0$.
+Lemma~\ref{lem:wiener} removes any distinction between strict and weak
+crossing at $s$. Thus $R_n(s)\conv T_t(s)$ by Lemma~\ref{lem:queue},
+and the shift in Lemma~\ref{lem:graph-queue} tends to zero.
 
-Every subsequence therefore has a further one along which
+For existence of a reference array take $j^3$ weights $j^{-2}$,
+$q=j+t$ for large $j$, with arbitrary positive parameters in the initial rows.
+Here $\sigma_2=1/j$, $\sigma_3=1/j^3$ and $x_*/\sigma_2=1/j$.
+By sufficiency and Lemma~\ref{lem:mass-transfer} the same marked laws converge
+to the law of $Y_s(X(t))$.
+\end{proof}
+
+\subsection{The exponential rate determines the Brownian variance}
+Suppose $F_n(u)\to p(u)$ for every $u>0$. Take a subsequential profile
+as in \eqref{eq:profile} using Proposition~\ref{prop:compact}.
+By Proposition~\ref{prop:escape}, Theorem~\ref{thm:profile-supremum} and the
+open and closed set bounds for weak convergence,
+\begin{equation}\label{eq:sandwich}
+  \PP\{D_A(u)>s\}\ \le\ p(u)\ \le\ \PP\{D_A(u)\ge s\}\qquad(u>0).
+\end{equation}
+This leaves room for atoms in the limiting supremum law.
+
+\begin{lemma}\label{lem:prefix-upper}
+For $\theta,u>0$ let
 \[
- q^2\sigma_2-q\to t,\qquad q^3\sigma_3\to1,\qquad q x_*\to0 .
+ f_*(\theta)=\sum_i c_i(\theta c_i-1+e^{-\theta c_i}).
 \]
-The limits hold for the whole sequence. The conversion to
-\eqref{eq:target} is elementary.
-\begin{lemma}\label{lem:return}
-For real sequences with $q,s>0$, if $q\to\infty$,
-$q^2s-q\to t$, $q^3z\to1$ and $qm\to0$, then
-$z/s^3\to1$, $q-1/s\to t$ and $m/s\to0$.
+Then $f_*(\theta)=o(\theta^2)$ as $\theta\to\infty$, and
+\begin{equation}\label{eq:upper}
+ \PP\{D_A(u)\ge s\}\le
+ \exp\left\{-\theta(s-|\tau|u-\kappa u^2/2)
+       +\kappa\theta^2u/2+u f_*(\theta)+u^2\theta K/2\right\}.
+\end{equation}
 \end{lemma}
 \begin{proof}
-Since $qs=1+(q^2s-q)/q\to1$, divide the last three converging
-expressions by $qs,(qs)^3,qs$ respectively.
+After division by $\theta^2$, each summand tends to zero and lies between
+zero and $c_i^3/2$. The summable bound proves the first assertion.
+For a finite prefix, $-\sqrt\kappa B-J_m$ is a submartingale as in
+Lemma~\ref{lem:driver-paths}. Exponentiate and apply the maximal inequality.
+The Gaussian log moment is $\kappa\theta^2u/2$. The contribution of a clock of
+rate $c$ to the log moment of $-J_m$ is
+\[
+ \theta u c^2+\log\big(1-(1-e^{-uc})(1-e^{-\theta c})\big)
+ \le uc(\theta c-1+e^{-\theta c})+u^2\theta c^3/2,
+\]
+using $1-e^{-uc}\ge uc-u^2c^2/2$ and $1-e^{-\theta c}\le\theta c$.
+Apply this estimate at level $s-\delta$ with $\delta>0$. Uniform convergence in
+probability of the prefixes on $[0,u]$ gives the bound for the weak crossing at
+$s$ with slack $\delta$. Send $\delta$ to zero.
 \end{proof}
-Use Lemma~\ref{lem:return} with $(s,z,m)=(\sigma_2,\sigma_3,x_*)$.
-This finishes the converse.
 
-\subsection*{Truncation and a boundary example}
-The suggestion in \cite[\S6.5(2)]{A} about deleting large input
-clusters warrants care. Take $n$ weights $n^{-2/3}$ and add one
-weight $a n^{-1/3}$ with $a>0$, at $q=n^{1/3}+t$.
-Deleting that vertex gives the desired convergence. Retaining it
-gives $q x_*\to a$ and precludes this limit. The vertex's own
-mass vanishes, yet it can link macroscopic components. Even imposing
-the first two limits in \eqref{eq:target} cannot eliminate this
-obstruction. Multiply all these weights by
-$\lambda=(1+a^3)^{1/3}$ and take $q=1/\sigma_2+t$ with the
-rescaled $\sigma_2$. Then
-$\sigma_3/\sigma_2^3\to(1+a^3)/\lambda^3=1$ and
-$x_*/\sigma_2\to a/\lambda>0$.
+\begin{lemma}\label{lem:variance}
+Every profile satisfying \eqref{eq:sandwich} has $\kappa=1$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:wiener} gives $u\log p(u)\to-s^2/2$ as $u\downarrow0$.
+Use $\theta=s/u$ in Lemma~\ref{lem:prefix-upper} and take the same limit in the
+upper bound from \eqref{eq:sandwich}. We obtain
+\[
+                    -s^2/2\le-s^2+\kappa s^2/2 .
+\]
+In particular $\kappa\ge1$. Conversely, at the terminal time $u$,
+$J(u)\to0$ in probability by Lemma~\ref{lem:driver-paths} and is independent
+of $B$. For $\epsilon>0$,
+\[
+ p(u)\ge\PP\{A(u)<-s\}
+ \ge\PP\{J(u)\le\epsilon\}
+     \bar\Phi\left(\frac{s+\epsilon+\tau u-\kappa u^2/2}{\sqrt{\kappa u}}\right).
+\]
+Hence $-s^2/2\ge-(s+\epsilon)^2/(2\kappa)$. Let $\epsilon\downarrow0$.
+\end{proof}
 
-\subsection*{Scope of verification}
-Lean covers the numbered results, including the deterministic
-queue and the comparison on a measure space. The interpretation
-of the clocks, stochastic convergence, Brownian arguments and the
-application to the graph are proofs in this manuscript.
-The accompanying finite check compares the marked graph and
-queue distributions by exact enumeration.
+\subsection{The coefficient determines the drift}
+Compensation in \eqref{eq:driver} conceals a possible infinite sum of squares.
+We first bound each partial sum by excluding arrivals of that prefix before a
+very early crossing.
+
+\begin{lemma}\label{lem:short-budget}
+Under \eqref{eq:sandwich}, $C=\sum_i c_i^2$ is finite.
+\end{lemma}
+\begin{proof}
+Write $C_m=\sum_{i<m} c_i^2$, $Z=J(u)-J_m(u)$ and
+$h=s+(\tau-C_m)u-u^2/2$. By Lemma~\ref{lem:variance} the Brownian variance
+rate is one. On the event of no prefix arrival the compensation of the prefix
+is $-C_m u$. The strict terminal crossing on this event gives
+\begin{equation}\label{eq:terminal}
+ p(u)\ge e^{-u\sum_{i<m}c_i}\,\E\bar\Phi((h+Z)/\sqrt u),
+\end{equation}
+using independence in Lemma~\ref{lem:driver-paths}.
+
+For $0<u\le1$ we have $\E Z\le0$ and $\E Z^2\le u(K+K^2/4)$.
+Put $Z'=\max(Z,-s/2)$. Since $Z'-Z\le 2 Z^2/s$,
+$\E Z'\le Lu$ for $L=2(K+K^2/4)/s$, uniformly in $m$.
+For fixed $m$ and small $u$, $h>s/2$. Increasing $Z$ to $Z'$ lowers
+the tail and places its argument on the convex half-line. Jensen's inequality
+therefore bounds the expectation in \eqref{eq:terminal} below by
+$\bar\Phi((h+Lu)/\sqrt u)$. Compare \eqref{eq:terminal} with
+\eqref{eq:reflection} at $a=t,\delta=0$. The terminal Gaussian tail
+has half the prefactor of the crossing probability. Letting $u\downarrow0$
+at fixed $m$ yields
+\[
+                    e^{s(C_m-\tau-L+t)}\le 2.
+\]
+The increasing partial sums are bounded independently of $m$.
+\end{proof}
+
+\begin{proposition}\label{prop:identify}
+The only profile satisfying \eqref{eq:sandwich} has
+$\tau=t$, $b=1$ and $c_i=0$ for every $i$.
+\end{proposition}
+\begin{proof}
+By Lemmas~\ref{lem:variance} and~\ref{lem:short-budget},
+\[
+ A(w)=W_a(w)+V(w),\qquad a=\tau-C,\qquad
+ V(w)=\sum_i c_i\ind_{\{\xi_i\le w\}}.
+\]
+The sum is nondecreasing and finite on compact intervals since
+$\E V(u)\le u C$. Moreover $V(u)/u\to0$ in probability as $u\downarrow0$.
+Each fixed prefix vanishes with probability tending to one and the expected
+normalized remainder is at most $\sum_{i\ge m}c_i^2$.
+Independence yields, for every $\epsilon>0$,
+\[
+ \PP\{V(u)\le\epsilon u\}\PP\{D_a(u)>s+\epsilon u\}
+       \le p(u)\le\PP\{D_a(u)\ge s\}.
+\]
+Divide by $2\sqrt u\,e^{-s^2/(2u)}/(s\sqrt{2\pi})$ and use
+Lemma~\ref{lem:wiener}. We get
+$e^{-s(a+\epsilon)}\le e^{-st}\le e^{-sa}$, so $a=t$.
+
+In this coupling $D_A\le D_t$. If $c_0>0$, consider the event
+\[
+    \xi_0\le1/2,\qquad D_t(1/2)<s<D_t(1)<s+c_0/2 .
+\]
+Its probability is positive by independence and Brownian support.
+For example, prescribe $-W_t$ near a straight line starting at zero and
+ending strictly between $s$ and $\min(2s,s+c_0/2)$.
+On this event the early values of $-A$ stay uniformly below $s$, and from
+half time onward the jump removes at least $c_0$. Thus $D_A(1)<s$ even
+though $D_t(1)>s$. This contradicts $p(1)\le\PP\{D_A(1)\ge s\}$.
+Ordering gives $c_i=0$ for all $i$, and the formulas for $a,\kappa$ give
+$\tau=t$ and $b=1$.
+\end{proof}
+
+\subsection{Return to the original weights}
+\begin{proposition}\label{prop:converse}
+If the observed probabilities $F_n(u)$ tend to $p(u)$ for every $u>0$
+at one fixed $s>0$, then \eqref{eq:target} holds.
+\end{proposition}
+\begin{proof}
+Propositions~\ref{prop:escape} and~\ref{prop:compact} give $q\to\infty$
+and a convergent profile along a further subsequence of every subsequence.
+By Theorem~\ref{thm:profile-supremum}, each such profile satisfies
+\eqref{eq:sandwich}. Proposition~\ref{prop:identify} therefore gives
+\[
+       q^2\sigma_2-q\to t,\qquad q^3\sigma_3\to1,\qquad q x_*\to0
+\]
+along the full sequence. Since $q\sigma_2=1+\tau_n/q\to1$, divide the
+expressions by $q\sigma_2$, $(q\sigma_2)^3$ and $q\sigma_2$, respectively.
+\end{proof}
+
+\begin{corollary}\label{cor:common}
+If two arrays have the same weak limit of ranked masses in $\ell^2$ and one
+satisfies \eqref{eq:target}, so does the other.
+\end{corollary}
+\begin{proof}
+Their marked laws have the same limit by Lemma~\ref{lem:mass-transfer}.
+Corollary~\ref{cor:reference} identifies it as the law of $T_t(s)$, which is
+atomless by Lemma~\ref{lem:wiener}. Apply Proposition~\ref{prop:converse}.
+\end{proof}
+
+For $Z_n\conv X(t)$, take the equal-weight reference array of
+Corollary~\ref{cor:reference}. Its limit is $X(t)$ by Aldous's proposition.
+Corollary~\ref{cor:common} proves necessity and hence the main theorem.
+
+\section{A single marking rate and the recovery of ranked masses}\label{sec:reconstruct}
+Convergence of $Y_n(s)$ to $T_t(s)$ in law at one fixed positive rate
+gives all the hypotheses of Proposition~\ref{prop:converse}, since $T_t(s)$ is atomless. Conversely,
+Corollary~\ref{cor:reference} derives this convergence from \eqref{eq:target}.
+This proves Theorem~\ref{ext:mark}.
+
+We give a direct derivation of the ranked limit from this criterion. Once
+the input satisfies \eqref{eq:target}, one can introduce marks at every
+rate on the same graph. The dependence across rates reveals the individual
+component masses. For this argument we use only the first assertion of
+Corollary~\ref{cor:reference}, proved from the profile limit alone.
+
+\subsection{Nested marks}
+Use the same mark times as the rate $s$ varies. Conditional on the graph, a
+component of mass $z_i$ receives its first mark at an exponential time of rate
+$z_i$, independently across components. Write $M_n(s)$ for the total marked
+mass under this coupling. Set \mbox{$M_n(0)=0$}.
+
+\begin{lemma}\label{lem:joint}
+For any finite list of positive rates $s_i$,
+\[
+                 (M_n(s_i))_i\ \stackrel{\rm law}{=}\ (R_n(s_i)-s_i/q)_i,
+\]
+where the same clocks are used at all levels on the right.
+\end{lemma}
+\begin{proof}
+Compare the entire lists of reached sets in the graph and the queue of
+Lemma~\ref{lem:graph-queue}. Induct on the number of vertices and for each
+vertex set on the number of observations. An empty list needs no comparison.
+Choose a largest observed level $r$, and condition by splitting according to
+the reached set $B$ at $r$ in a vertex set $S$. If $B$ is proper, the exterior
+conditions in that lemma have probability $e^{-x(S\setminus B)(r+q x(B))}$
+in either experiment. They keep all observations through $r$ inside $B$,
+since the iterations at earlier levels are bounded by those at $r$. Inside $B$
+the prescribed observations, including reaching all of $B$ at $r$, agree in
+law by induction on the vertices. For $B=S$ subtract these proper cases from
+the probability of the prescribed observations with the chosen one omitted.
+This probability agrees by induction on the list length. The argument includes
+ties. The mass identity follows from Lemma~\ref{lem:queue}.
+\end{proof}
+
+\begin{lemma}\label{lem:jointpassage}
+Under \eqref{eq:target}, $M_n$ converges in finite-dimensional distributions
+to $s\mapsto T_t(s)$ on positive levels.
+\end{lemma}
+\begin{proof}
+Fix a finite list of levels $s_i$ and positive times $u_i$.
+On each interval $[0,u_i]$ use the grid of $k^2$ equal cells from
+Theorem~\ref{thm:profile-supremum}. The grid maxima converge jointly for
+fixed $k$, since their union is finite. The probability of any approximation
+error above $\epsilon$ tends to zero uniformly in $n$ as $k\to\infty$ by
+\eqref{eq:mesh} and a union bound. The Brownian maxima converge by continuity.
+Thus $(D^{(n)}(u_i))_i\conv(D_t(u_i))_i$. Each coordinate avoids its threshold
+$s_i$ almost surely by Lemma~\ref{lem:wiener}. Testing the joint upper orthant
+gives joint convergence of the first-passage times by Lemma~\ref{lem:queue}.
+The shifts vanish by Corollary~\ref{cor:reference}. Apply Lemma~\ref{lem:joint}.
+\end{proof}
+
+\subsection{Reconstructing a list from the mass increments}
+For $T>0$, $k\ge1$ and a nondecreasing function $M$ with $M(0)=0$ denote by
+$S_{T,k}(M)$ the sorted increments on the grid $0,T/k,\ldots,T$, padded by
+zeros. Denote decreasing rearrangement by a down arrow. We use the bounded
+metric $d(z,w)=\min(1,\|z-w\|_2)$.
+
+\begin{lemma}\label{lem:sorting}
+Let $z$ be a finite list of positive masses, with mark times $a_i>0$ and
+$M(u)=\sum_{a_i\le u}z_i$. Put
+\[
+ U=\sum_{a_i>T} z_i^2,\qquad
+ V=\sum_{i\ne l}z_i z_l\,
+     \ind_{\{a_i,a_l\ \text{in the same grid interval}\}},
+\]
+using intervals open on the left and closed on the right in $[0,T]$.
+Then
+\[
+                    \|z^\downarrow-S_{T,k}(M)\|_2^2\le U+V .
+\]
+\end{lemma}
+\begin{proof}
+Let $w_j$ be the sum in interval $j$ and $p_j$ its largest mass, or zero if empty.
+Choose an index attaining the maximum in each nonempty interval. The intervals
+are disjoint, so these indices are distinct and $p_i^\downarrow\le z_i^\downarrow$. By rearrangement,
+\[
+ H:=\sum_{a_i\le T}z_i^2
+    \le\sum_j p_j w_j\le\sum_j p_j^\downarrow w_j^\downarrow
+    \le\langle z^\downarrow,w^\downarrow\rangle .
+\]
+The squared norms of $z$ and $w$ are $H+U$ and $H+V$.
+Expanding the distance proves the claim. The same rearrangement inequality
+shows that sorting is a contraction for Euclidean distance on equal-length
+lists, so a fixed sample depends continuously on the readings.
+\end{proof}
+
+The total squared mass of the input need not have a known expectation. A large
+missed tail would force a visible amount of marked mass by the terminal level.
+This allows a bound using a bounded continuous test of that reading alone.
+Write $\clip_\eta(u)=\min(1,\max(0,2u/\eta))$ for $\eta>0$.
+
+\begin{lemma}\label{lem:risk}
+Let the times in Lemma~\ref{lem:sorting} be independent exponentials of
+rates $z_i$. Choose $h,T>0$ and an integer $k\ge1$ with
+\[
+ \eta=h^2,\qquad T^2\eta\ge8,\qquad
+       \frac{T^2}{k}\left(2\eta+(T\eta/2)^2\right)^2\le\eta .
+\]
+Then uniformly over finite lists,
+\[
+ \E d\big(z^\downarrow,S_{T,k}(M)\big)
+   \le 3h+2\E\clip_\eta(M(T)/T).
+\]
+\end{lemma}
+\begin{proof}
+Set $H=\E U=\sum_i z_i^2 e^{-Tz_i}$ and $G=\sum_i z_i^2$.
+By independence and $1-e^{-a}\ge ae^{-a}$,
+\[
+ \E M(T)\ge TH,\qquad \Var M(T)\le H,\qquad
+ \E V\le T^2G^2/k .
+\]
+For the last bound each interval has chance at most $T z_i/k$ of containing
+$a_i$. If $H\ge\eta$, Chebyshev gives
+$\PP\{M(T)<T\eta/2\}\le4/(T^2 H)\le1/2$.
+If $H\le\eta$ and $G\ge2\eta+(T\eta/2)^2$, use
+$G\le U+M(T)^2$. By Markov's inequality $U\le2\eta$ with probability at
+least $1/2$, again giving $M(T)\ge T\eta/2$ with probability at least $1/2$.
+In either case twice the expected clipped reading bounds one.
+In the remaining case $\E(U+V)\le2\eta$. Lemma~\ref{lem:sorting}
+and $h d\le h^2+d^2$ give the bound $3h$.
+\end{proof}
+
+\begin{lemma}\label{lem:regular}
+Almost surely $f=-W_t$ starts at zero, is continuous, tends to infinity and
+satisfies
+\[
+ f(u+r)-f(u)\longrightarrow\infty\quad(u\to\infty,\ r>0),\qquad
+ T_t(s)/s\longrightarrow0\quad(s\to\infty).
+\]
+On every nondegenerate flat interval of $D_t$ the path $f$ lies strictly
+below the maximum in the interior.
+\end{lemma}
+\begin{proof}
+The growth assertions follow from $B(u)=o(u)$ almost surely, by the strong
+law for Brownian motion or by time inversion and continuity at zero.
+For the last assertion a contact at an interior point $w$ would give
+rational $c<d<w<e$ inside the interval with $D_t(c)=\max_{[d,e]}f$.
+But $D_t(c)+B(c)$ depends on the path through $c$ and $\max_{[d,e]} f+B(d)$
+only on increments after $d$. Their difference would determine the independent
+diffuse increment $B(d)-B(c)$. This event is null for each rational triple.
+\end{proof}
+
+\begin{lemma}\label{lem:samplelimit}
+There are deterministic $T_j\to\infty$, $k_j\ge1$ with $T_j/k_j\to0$
+such that $S_{T_j,k_j}(T_t)$ converges almost surely in $\ell^2$ to a
+measurable random vector $Z$. For every array satisfying \eqref{eq:target},
+$Z_n\conv Z$ in $\ell^2$.
+\end{lemma}
+\begin{proof}
+Put $h_j=2^{-j}$. For each $j$, Lemma~\ref{lem:regular} and dominated
+convergence allow $T_j\ge j+1$ so large that $T_j^2h_j^2\ge8$ and
+\[
+      \E\clip_{h_j^2}(T_t(T_j)/T_j)<h_j.
+\]
+Take $k_j$ large enough for Lemma~\ref{lem:risk} and $T_j/k_j\le h_j$.
+Abbreviate the sampling map by $S_j$. Apply Lemma~\ref{lem:risk} given the
+graph. By Lemma~\ref{lem:jointpassage}, for each fixed $j$,
+\begin{equation}\label{eq:risk}
+               \E d(Z_n,S_j(M_n))\le 5h_j
+                    \qquad\text{for all sufficiently large }n .
+\end{equation}
+
+Use the equal-weight array of Corollary~\ref{cor:reference} to compare two
+successive samples. Their expected distance is at most $5(h_j+h_{j+1})$
+for large $n$, by \eqref{eq:risk} and the triangle inequality.
+Lemma~\ref{lem:jointpassage} on the union of their grids transfers this bound
+to the expected distance between $S_j(T_t)$ and $S_{j+1}(T_t)$, by continuity
+of sorting. The sum of these distances is finite almost surely. Completeness
+gives the limit. Each reading $T_t(s)$ is measurable by the running maximum
+test in Lemma~\ref{lem:wiener}, so the limit is measurable when set to zero
+off the convergence event.
+
+For any array satisfying \eqref{eq:target}, test by a bounded Lipschitz
+function for $d$. Replace $Z_n$ by $S_j(M_n)$ using \eqref{eq:risk},
+take $n\to\infty$ for fixed $j$ and then let $j\to\infty$.
+Bounded convergence gives the test expectation at $Z$.
+These tests determine weak convergence.
+\end{proof}
+
+\subsection{Identifying every excursion length}
+\begin{lemma}\label{lem:excursions}
+On the event of Lemmas~\ref{lem:regular} and~\ref{lem:samplelimit}, the coordinates
+of $Z$ are the excursion lengths of $W_t+D_t$ in decreasing order with
+multiplicities.
+\end{lemma}
+\begin{proof}
+Write $P(s)=T_t(s)$, including $P(0)=0$. Continuity gives
+$f(P(s))=s$ and $f(u)<s$ for $0\le u<P(s)$.
+An excursion $(a,b)$ has a level $l=f(a)=D_t(a)=f(b)$.
+Different excursions have different levels by strict interior inequality in
+Lemma~\ref{lem:regular}. For $x\le l<y$ we have $P(x)\le a$ and $P(y)\ge b$.
+Thus in level space we use grid intervals closed on the left and open on the
+right. Every finite family of excursions longer than $r>0$ is eventually
+covered by distinct increments of the sampled inverse, each at least as long
+as the corresponding excursion. A threshold strictly between $r$ and the
+shortest of these lengths shows that $Z$ has at least as many coordinates
+above $r$.
+
+Conversely, if $Z$ has at least $m$ coordinates above $r$, choose $r'>r$
+so that these coordinates still exceed $r'$. For each large $j$ there are
+$m$ distinct inverse intervals $[a,b]$ longer than $r'$.
+Their interiors are disjoint and
+$f(b)-f(a)=T_j/k_j\to0$. They lie in a common compact interval.
+Indeed, for large $a$ the difference $f(a+r')-f(a)$ exceeds one, impossible
+before $b$ once the mesh is at most one. Bounded starts give bounded ends
+since $f$ tends to infinity and $b$ is a first passage.
+
+Extract a common convergent subsequence of endpoints. Starts stay separated
+by at least $r'$ and the limiting intervals have lengths at least $r'$.
+On each limit interval $[a,b]$, continuity gives $f(a)=f(b)$ and every
+value before $b$ is at most $f(b)$ by the first-passage property.
+The running maximum is constant on $[a,b]$, and strict interior inequality
+makes $(a,b)$ an excursion. Thus the threshold counts agree for every
+$r>0$, which determines the nonnegative ranked list.
+\end{proof}
+
+Lemmas~\ref{lem:samplelimit} and~\ref{lem:excursions} construct $X(t)$ as a
+measurable $\ell^2$ vector and prove sufficiency in the main theorem.
+They require no prior tightness assertion for the ranked lists.
+
+\section{Discussion}
+\subsection{Mathematical implications and limitations}
+The mass sequence forgets the names and the membership of the components.
+The converse explains why it still detects an individual input of order
+$\sigma_2$. In exploration units that input results in a jump of positive
+height. Its compensating drift might move early passage times back toward
+their reference values. Once the early probabilities match to leading order,
+however, the jump itself can only delay a crossing.
+
+For a concrete boundary case, take $n$ weights $n^{-2/3}$ and one extra weight
+$a n^{-1/3}$ with $a>0$ at $q=n^{1/3}+t$ for large $n$. Deleting the extra
+vertex gives the Brownian limit. Keeping it gives $q x_*\to a$, which precludes
+that limit by the main theorem and Corollary~\ref{cor:reference}. Even imposing
+the first two conditions in \eqref{eq:target} allows a persistent weight.
+Multiply the entire row by $\lambda=(1+a^3)^{1/3}$ and use $q=1/\sigma_2+t$
+with the rescaled $\sigma_2$. Then
+\[
+ \sigma_3/\sigma_2^3\to (1+a^3)/\lambda^3=1,\qquad
+                 x_*/\sigma_2\to a/\lambda>0 .
+\]
+Thus a criterion involving deletion must say which graph is observed.
+
+\subsection{Open questions and promising directions}
+Does one marked law distinguish two general entrance profiles with jumps?
+The comparison in Proposition~\ref{prop:identify} uses the absence of jumps
+in the reference path. Even when both jump profiles are square summable,
+their increasing parts need not be ordered. Observations at several marking rates might
+first recover the large clocks through their no-arrival probabilities.
+
+A quantitative converse would ask which errors in the marked distribution
+allow a given value of $x_*/\sigma_2$. The passage probabilities near zero
+are exponentially small, so a uniform absolute error can hide the prefactor
+used in Lemma~\ref{lem:short-budget}. A useful initial case is a single exceptional
+vertex above a uniform row. For matched drifts, how often does the exceptional clock
+prevent a crossing?
+The proof of Proposition~\ref{prop:identify} gives an event on which this happens.
+Its probability depends on the width of a Brownian tube.
+
+\subsection{AI usage}
+The-Anh Vu-Le directed the research. AI systems developed and checked the
+mathematical arguments, prepared the manuscript, wrote the Lean proofs and
+performed finite computations. Independent automated review examined the
+exploration law, compactness, the passage estimates and the correspondence
+between the mathematical and formal statements. Human expert review remains open.
+
+\subsection{Lean formalization}
+The formalization~\cite{lean} proves the main theorem in both directions
+and Theorem~\ref{ext:mark}. The input graph law is specified by the probability
+that any given set of edges is absent. On a finite set these probabilities
+determine the independent-edge law by inclusion and exclusion.
+The ranked conclusion uses bounded continuous tests on $\ell^2$.
+The marked criterion uses convergence of distribution functions at every
+positive time, equivalent here by Lemma~\ref{lem:wiener} and nonnegativity.
+
+The proofs construct a continuous Brownian motion and work on any space
+carrying such a motion. They include the fluctuation estimates, convergence
+of the running supremum, identification at a single level and construction
+of a measurable ranked sequence by nested marks. For an infinite sequence
+the marking kernel acts on bounded Lipschitz tests by taking limits over
+finite prefixes. The finite-dimensional calculation uses uniform grids. The joint
+passage argument approximates
+the readings on a common grid and uses their marginal limits to control the
+error. The general unequal-grid calculation in the text and the rescaled
+boundary example are outside the formal statements. The proof of sufficiency
+in Lean uses Section~\ref{sec:reconstruct}.
 
 \begin{thebibliography}{99}
+
 \bibitem{A}
 D. Aldous, \emph{Brownian excursions, critical random graphs and the
 multiplicative coalescent}, Ann. Probab. \textbf{25} (1997), 812--854.
-\href{https://doi.org/10.1214/aop/1024404421}{doi:10.1214/aop/1024404421}.
+\doi{10.1214/aop/1024404421}.
+
 \bibitem{AL}
 D. Aldous and V. Limic, \emph{The entrance boundary of the
 multiplicative coalescent}, Electron. J. Probab. \textbf{3} (1998),
 paper 3, 1--59.
-\href{https://doi.org/10.1214/EJP.v3-25}{doi:10.1214/EJP.v3-25}.
+\doi{10.1214/EJP.v3-25}.
+
 \bibitem{BDW}
 N. Broutin, T. Duquesne and M. Wang,
 \emph{Limits of multiplicative inhomogeneous random graphs and
 L\'evy trees: limit theorems}, Probab. Theory Related Fields
 \textbf{181} (2021), 865--973.
-\href{https://doi.org/10.1007/s00440-021-01075-z}{doi:10.1007/s00440-021-01075-z}.
+\doi{10.1007/s00440-021-01075-z}.
+
 \bibitem{L}
 V. Limic, \emph{The eternal multiplicative coalescent encoding via
 excursions of L\'evy-type processes}, Bernoulli \textbf{25} (2019),
-2479--2507. \href{https://doi.org/10.3150/18-BEJ1060}{doi:10.3150/18-BEJ1060}.
+2479--2507. \doi{10.3150/18-BEJ1060}.
+
+\bibitem{lean}
+T.-A. Vu-Le, \emph{Entrance}, Lean~4 formalization of the entrance criterion for
+Brownian component masses (2027).
+\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/93226861d65a122d10a356447428da906bc721e3/answers/packages/aldous1997.2-entrance/lean}.\par}
 \end{thebibliography}
 \end{document}
