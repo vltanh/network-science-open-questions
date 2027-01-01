@@ -26,6 +26,12 @@ The full-square objective has row factors r and column factors t normalized to
 sum to the order. Zero margins allow zero factors. The dyad correction uses
 ordered pairs off the diagonal, with a factor of one half in the log partition.
 
+The likelihood uses arc odds r i times t j and a common reciprocity factor a.
+Row and column totals u and v, together with the mutual count M, are the
+sufficient statistics. The transport formula matches the prescribed margins
+without loops. Trial dyad probabilities with these means give the likelihood
+bound for every positive choice of the fitted parameters.
+
 The normal comparison specifies both approximation errors. Applying it to
 the fitted likelihood requires the probabilistic estimates in the paper.
 -/
@@ -78,6 +84,24 @@ def dyadGap {V : Type} [Fintype V] (w : V → V → ℝ) (a : ℝ) :=
     off (fun i j => Real.log (1 + w i j + w j i + a * w i j * w j i)) / 2
 
 def cdfError (F G : ℝ → ℝ) (ε : ℝ) : Prop := ∀ x, |F x - G x| ≤ ε
+
+def diagonalCost {V : Type} [Fintype V] (t s : V → ℝ) :=
+  ∑ i, t i * s i / (1 - t i - s i)
+
+def redistribute {V : Type} [Fintype V] (t s : V → ℝ) (i j : V) :=
+  (1 + s i / (1-t i-s i) + t j / (1-t j-s j)) / (1 + diagonalCost t s)
+
+def transport {V : Type} [Fintype V] (N : ℝ) (t s : V → ℝ) (i j : V) :=
+  if i = j then 0 else N * t i * s j * redistribute t s i j
+
+def likelihood {V : Type} [Fintype V] (u v : V → ℝ) (M : ℝ) (r t : V → ℝ) (a : ℝ) :=
+  (∑ i, u i * Real.log (r i)) + (∑ j, v j * Real.log (t j)) + M * Real.log a -
+  off (fun i j => Real.log (1 + r i*t j + r j*t i + a*(r i*t j)*(r j*t i))) / 2
+
+def penalty (z w h k b : ℝ) :=
+  let u := z*h
+  let v := w*k
+  z*(h-1)^2 + w*(k-1)^2 + b*u*v * (1 + Real.log b) + (u+v)^2/2 + (u+v)^3
 
 end ReceiverTest
 -- END SHARED DEFINITIONS
@@ -237,5 +261,43 @@ theorem collisionGain {V : Type} [Fintype V] (v : V → ℕ) (μ : ℝ)
     let m := (∑ i, (v i : ℝ)) / n
     (∑ j, D m (v j)) - n * (2 * (μ - m * Real.log m)) =
       4 * Real.log 2 * (#{j | v j = 2} : ℝ) - 2 * n * μ := by sorry
+
+theorem loopless {V : Type} [Fintype V] (N q : ℝ) (t s : V → ℝ)
+    (hq : 0 ≤ q) (hu : q ≤ 1/4) (ht : ∀ i, 0 ≤ t i ∧ t i ≤ q)
+    (hs : ∀ i, 0 ≤ s i ∧ s i ≤ q) (nt : ∑ i, t i = 1) (ns : ∑ i, s i = 1) :
+    (∀ i, transport N t s i i = 0) ∧
+    (∀ i, (∑ j, transport N t s i j) = N*t i) ∧
+    (∀ j, (∑ i, transport N t s i j) = N*s j) ∧
+    (∀ i j, 1 - 2*q ≤ redistribute t s i j ∧ redistribute t s i j ≤ 1 + 4*q) := by sorry
+
+theorem compareFit {V : Type} [Fintype V] (u v : V → ℝ) (M : ℝ) (r t : V → ℝ) (a : ℝ) :
+    likelihood u v M r t a =
+      objective u v r t + M*Real.log a + dyadGap (fun i j => r i*t j) a ∧
+    ((∀ i, 0 ≤ r i) → (∀ j, 0 ≤ t j) →
+      objective u v r t ≤ likelihood u v M r t 1) := by sorry
+
+theorem entropy (z w h k b x y a : ℝ)
+    (hz : 0 ≤ z) (hw : 0 ≤ w) (hh : 0 ≤ h) (hk : 0 ≤ k)
+    (hb : 0 ≤ b) (hu : z*h+w*k ≤ 1/2) (hm : b*(z*h) ≤ 1) (hn : b*(w*k) ≤ 1)
+    (hx : 0 < x) (hy : 0 < y) (ha : 0 < a) :
+    let u := z*h
+    let v := w*k
+    u*Real.log x + v*Real.log y + b*u*v*Real.log a - Real.log (1+x+y+a*x*y) ≤
+      u*Real.log z + v*Real.log w - z - w + penalty z w h k b := by sorry
+
+theorem likelihoodUpper {V : Type} [Fintype V]
+    (u v R S : V → ℝ) (H : V → V → ℝ) (b M : ℝ)
+    (hr : ∀ i, 0 ≤ R i) (hs : ∀ i, 0 ≤ S i) (hh : ∀ i j, 0 ≤ H i j)
+    (hb : 0 ≤ b)
+    (r t : V → ℝ) (a : ℝ) (hp : ∀ i, 0 < r i) (ht : ∀ i, 0 < t i) (ha : 0 < a) :
+    let z := fun i j => R i*S j
+    let y := fun i j => z i j * H i j
+    (∀ i, (∑ j, if i = j then 0 else y i j) = u i) →
+    (∀ j, (∑ i, if i = j then 0 else y i j) = v j) →
+    off (fun i j => b*y i j*y j i)/2 = M →
+    (∀ i j, i ≠ j → y i j + y j i ≤ 1/2) →
+    (∀ i j, i ≠ j → b*y i j ≤ 1) →
+    likelihood u v M r t a ≤ objective u v R S + (∑ i, z i i) +
+      off (fun i j => penalty (z i j) (z j i) (H i j) (H j i) b)/2 := by sorry
 
 end ReceiverTestChallenge

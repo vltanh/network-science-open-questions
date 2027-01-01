@@ -65,5 +65,23 @@ def dyadGap {V : Type} [Fintype V] (w : V → V → ℝ) (a : ℝ) :=
 
 def cdfError (F G : ℝ → ℝ) (ε : ℝ) : Prop := ∀ x, |F x - G x| ≤ ε
 
+def diagonalCost {V : Type} [Fintype V] (t s : V → ℝ) :=
+  ∑ i, t i * s i / (1 - t i - s i)
+
+def redistribute {V : Type} [Fintype V] (t s : V → ℝ) (i j : V) :=
+  (1 + s i / (1-t i-s i) + t j / (1-t j-s j)) / (1 + diagonalCost t s)
+
+def transport {V : Type} [Fintype V] (N : ℝ) (t s : V → ℝ) (i j : V) :=
+  if i = j then 0 else N * t i * s j * redistribute t s i j
+
+def likelihood {V : Type} [Fintype V] (u v : V → ℝ) (M : ℝ) (r t : V → ℝ) (a : ℝ) :=
+  (∑ i, u i * Real.log (r i)) + (∑ j, v j * Real.log (t j)) + M * Real.log a -
+  off (fun i j => Real.log (1 + r i*t j + r j*t i + a*(r i*t j)*(r j*t i))) / 2
+
+def penalty (z w h k b : ℝ) :=
+  let u := z*h
+  let v := w*k
+  z*(h-1)^2 + w*(k-1)^2 + b*u*v * (1 + Real.log b) + (u+v)^2/2 + (u+v)^3
+
 end ReceiverTest
 -- END SHARED DEFINITIONS
