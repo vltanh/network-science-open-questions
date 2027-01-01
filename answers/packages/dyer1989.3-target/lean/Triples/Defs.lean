@@ -70,20 +70,36 @@ abbrev Pairings (x y z : D → ℤ) :=
 
 def bounded (t : ℤ) (x : D → ℤ) := ∀ i, 0 ≤ x i ∧ x i < t
 
-def shell (f : I → ℤ) (q : ℤ) (x y z : D → ℤ) : Item I D → ℤ
+/-- A row consists of two entries and their complement at target T. -/
+def triples (T : ℤ) (x y : D → ℤ) : Item Empty D → ℤ
+  | .inl e => e.elim
+  | .inr (.inl i) => x i
+  | .inr (.inr (.inl i)) => y i
+  | .inr (.inr (.inr i)) => T - x i - y i
+
+/-- One-based partner of i.val+1 in a row of the middle list. -/
+def partner {p : ℕ} (i : Fin p) : ℤ :=
+  if 2*(i.val+1) ≤ p then (p : ℤ)+1 - 2*(i.val+1)
+  else 2*(p : ℤ)+2 - ↑(p%2) - 2*(i.val+1)
+
+def bands (p : ℕ) (T D : ℤ) :=
+  triples T (fun i : Fin p => T/4 + D + i.val + 1)
+    (fun i => T/4 + D + p + partner i)
+
+/-- Consecutive low pairs, with the high entries in decreasing order. -/
+def padding (p : ℕ) (T D : ℤ) :=
+  triples T (fun i : Fin p => T/4 + D + 2*i.val + 1)
+    (fun i => T/4 + D + 2*i.val + 2)
+
+def shell (f : I → ℤ) (T : ℤ) (x y z : D → ℤ) : Item I D → ℤ
   | .inl i => f i
-  | .inr (.inl j) => 3*q + 8*x j + 1
-  | .inr (.inr (.inl j)) => 3*q + 8*y j + 2
-  | .inr (.inr (.inr j)) => 6*q - (8*z j + 3)
+  | .inr (.inl j) => T/4 + 8*x j + 1
+  | .inr (.inr (.inl j)) => T/4 + 8*y j + 2
+  | .inr (.inr (.inr j)) => T - 2*(T/4) - (8*z j + 3)
 
-def Separated (f : I → ℤ) (q t : ℤ) (x y z : D → ℤ) :=
-  8*t ≤ q ∧ bounded t x ∧ bounded t y ∧ bounded t z ∧
-  ∀ i, 3*q + 8*t < f i ∧ f i < 6*q - 8*t
-
-def oddSize (r : ℕ) := if r % 2 = 0 then r+1 else r
-
-def slot {r s : ℕ} (a : Fin r → ℤ) (i : Fin s) : ℤ :=
-  if hi : i.val < r then a ⟨i.val, hi⟩ else 0
+def Separated (f : I → ℤ) (T t : ℤ) (x y z : D → ℤ) :=
+  0 < t ∧ 24*t ≤ T - 3*(T/4) ∧ bounded t x ∧ bounded t y ∧ bounded t z ∧
+  ∀ i, T/4 + 8*t < f i ∧ f i < T - 2*(T/4) - 8*t
 
 def index (s : ℕ) (i : Fin s) : ℤ := i.val
 
@@ -98,13 +114,11 @@ def tagged {r : ℕ} (a b c : Fin r → ℤ) : Item Empty (Fin r) → ℤ
   | .inr (.inr (.inl i)) => 8*b i + 2
   | .inr (.inr (.inr i)) => 8*c i - 3
 
-def Sharp {r : ℕ} (a b c : Fin r → ℤ) (t m q : ℕ) :=
-  let s := oddSize r
-  let f := centred (m-s) (4*q)
+def Sharp {r : ℕ} (a b c : Fin r → ℤ) (t m : ℕ) (T : ℤ) :=
+  let f := bands (m-r) T (8*t)
   let d := fun i => (t : ℤ) - c i
-  let A := shell f q (slot (s := s) a) (slot b) (slot d)
-  let B := shell f q (index s) (index s) (fun i => 2*index s i)
-  let T := 12*(q : ℤ)
+  let A := shell f T a b d
+  let B := shell f T (index r) (index r) (fun i => 2*index r i)
   ValidList A m T ∧ ValidList B m T ∧
     Nonempty (Parts A T ≃ Pairings a b d × Parts B T) ∧
     0 < Nat.card (Parts B T) ∧
@@ -112,18 +126,10 @@ def Sharp {r : ℕ} (a b c : Fin r → ℤ) (t m q : ℕ) :=
     Nat.card (Parts A T) / Nat.card (Parts B T) = Nat.card (Pairings a b d) ∧
     (Nonempty (Parts A T) ↔ Nonempty (Pairings a b d))
 
-/-- Padding in which the high entries force the low pairs in increasing index order. -/
-def padding (p q D : ℕ) : Item Empty (Fin p) → ℤ
-  | .inl e => e.elim
-  | .inr (.inl i) => 3*(q : ℤ) + D + 2*i.val + 1
-  | .inr (.inr (.inl i)) => 3*(q : ℤ) + D + 2*i.val + 2
-  | .inr (.inr (.inr i)) => 6*(q : ℤ) - (2*(D : ℤ) + 4*i.val + 3)
-
-def Direct {r : ℕ} (a b c : Fin r → ℤ) (t m q : ℕ) :=
+def Direct {r : ℕ} (a b c : Fin r → ℤ) (t m : ℕ) (T : ℤ) :=
+  let f := padding (m-r) T (8*t)
   let d := fun i => (t : ℤ) - c i
-  let f := padding (m-r) q (8*t)
-  let A := shell f q a b d
-  let T := 12*(q : ℤ)
+  let A := shell f T a b d
   ValidList A m T ∧ Nonempty (Parts A T ≃ Pairings a b d) ∧
     Nat.card (Parts A T) = Nat.card (Pairings a b d) ∧
     (Nonempty (Parts A T) ↔ Nonempty (Pairings a b d))
