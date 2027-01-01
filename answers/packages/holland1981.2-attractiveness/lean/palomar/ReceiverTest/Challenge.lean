@@ -26,12 +26,15 @@ The full-square objective has row factors r and column factors t normalized to
 sum to the order. Zero margins allow zero factors. The dyad correction uses
 ordered pairs off the diagonal, with a factor of one half in the log partition.
 
-The likelihood uses arc odds r i times t j and a common reciprocity factor a.
+The odds of arc ij given no reverse arc are r i times t j. The common
+reciprocity factor is a.
 Row and column totals u and v, together with the mutual count M, are the
 sufficient statistics. The transport formula matches the prescribed margins
 without loops. Trial dyad probabilities with these means give the likelihood
 bound for every positive choice of the fitted parameters.
 
+The Poisson series determines the unique positive crossing of level one and
+gives explicit error bounds on the bias and its derivative.
 The normal comparison specifies both approximation errors. Applying it to
 the fitted likelihood requires the probabilistic estimates in the paper.
 -/
@@ -215,6 +218,25 @@ theorem poissonMean (d : ℝ) (hd : 0 < d) :
     phi d = 2*d*((∑' k : ℕ, prob d k * Real.log (k+1)) - Real.log d) := by sorry
 
 theorem poissonEndpoints : phi (9/20) < 1 ∧ 1 < phi (1/2) := by sorry
+
+theorem poissonSlope :
+    DifferentiableOn ℝ phi (Set.Ioi 0) ∧
+    StrictAntiOn (fun d => d^2 * Real.exp d * deriv (fun t => (phi t - 1)/(2*t)) d)
+      (Set.Ioi 0) := by sorry
+
+theorem poissonUnique :
+    ∃ d : ℝ, 9/20 < d ∧ d < 1/2 ∧ phi d = 1 ∧ 0 < deriv phi d ∧
+      (∀ x : ℝ, 0 < x → (phi x = 1 ↔ x = d)) ∧
+      (∀ x : ℝ, 0 < x → x < d → phi x < 1) ∧
+      (∀ x : ℝ, d < x → 1 < phi x) := by sorry
+
+theorem poissonVanish :
+    (∀ d : ℝ, 0 < d → |(phi d - 1)/(2*d)| ≤ 1/(2*d)) ∧
+    Filter.Tendsto (fun d => (phi d - 1)/(2*d)) Filter.atTop (nhds 0) := by sorry
+
+theorem poissonExpansion (d : ℝ) (hd : 0 < d) :
+    |phi d - 1 - 1/(6*d)| ≤ 2/d^2 ∧
+    |deriv phi d + 1/(6*d^2)| ≤ 8/d^3 := by sorry
 
 theorem poissonMismatch (d : ℝ) (hl : 9/20 ≤ d) (hu : d ≤ 1/2) :
     Summable (fun k : ℕ => prob d k * (D d k - 1)^2) ∧
