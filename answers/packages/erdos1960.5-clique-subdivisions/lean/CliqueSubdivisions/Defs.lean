@@ -294,3 +294,91 @@ def UniformProfiles (D : ℕ) (R : ℕ → ℕ) (I : ℕ → Finset ℕ) (l L : 
 end
 
 end CliqueSubdivisions
+
+namespace CliqueSubdivisions
+
+open Finset Filter Topology
+open scoped BigOperators Classical
+
+noncomputable section
+
+/-- The Poisson mass at a nonnegative integer. -/
+def poissonAtom (a : ℝ) (k : ℕ) := Real.exp (-a) * a^k / k.factorial
+
+/-- A vector of independent counts, with no bound on their sum. -/
+def poissonVector {R : ℕ} (a : Fin R → ℝ) (y : Fin R → ℕ) :=
+  ∏ i, poissonAtom (a i) (y i)
+
+def variation {Ω : Type} (p q : Ω → ℝ) := (∑' y, |p y - q y|) / 2
+
+/-- In coordinate i record exactly the surplus i+2, hence degree i+4. -/
+def highCounts {s R : ℕ} (x : Fin s → Fin (R+2)) (i : Fin R) :=
+  (univ.filter fun j => x j = i.succ.succ).card
+
+/-- Histogram of the coefficient law at total surplus u. -/
+def conditionedMass (s R u : ℕ) (y : Fin R → ℕ) :=
+  (∑ x : Fin s → Fin (R+2), if (∑ j, (x j).val) = u ∧ highCounts x = y
+    then ∏ j, coeff (x j).val else 0) / weight s R u
+
+/-- Histogram of independent categories, discarding category zero. -/
+def rareMass (s : ℕ) {R : ℕ} (p : Fin (R+1) → ℝ) (y : Fin R → ℕ) :=
+  ∑ x : Fin s → Fin (R+1), if (∀ i : Fin R, (univ.filter fun j => x j = i.succ).card = y i)
+    then ∏ j, p (x j) else 0
+
+def tiltRates (R : ℕ) (α z : ℝ) (i : Fin R) :=
+  α * coeff (i.val+2) * z^(i.val+2)
+
+def exactRates (R n : ℕ) (ζ : ℝ) (i : Fin R) :=
+  (n : ℝ) * poissonAtom ζ (i.val+4)
+
+/-- Second moment about the required count, plus one unit for rounding. -/
+def shiftCost {R : ℕ} (a t : Fin R → ℝ) (d l : ℝ) :=
+  ((d + (∑ i, t i * a i) - l)^2 + (∑ i, t i^2 * a i) + 1) / l
+
+def tiltCost (s R u : ℕ) (α z : ℝ) :=
+  shiftCost (tiltRates R α z) (fun i => (i.val:ℝ)+1) ((s:ℝ)-u) α +
+  shiftCost (tiltRates R α z) (fun i => -((i.val:ℝ)+2)) u (α*z/3)
+
+/-- Low count means obtained by centering the high counts at the reference rates. -/
+def histogramProfile (s R u n : ℕ) (ζ δ : ℝ) : Prop :=
+  |(s:ℝ) - u + (∑ i, ((i.val:ℝ)+1) * exactRates R n ζ i) - n * poissonAtom ζ 2| ≤
+    δ * (n * poissonAtom ζ 2) ∧
+  |(u:ℝ) - (∑ i, ((i.val:ℝ)+2) * exactRates R n ζ i) - n * poissonAtom ζ 3| ≤
+    δ * (n * poissonAtom ζ 3)
+
+end
+
+end CliqueSubdivisions
+
+namespace CliqueSubdivisions
+
+open Finset Filter Topology
+open scoped BigOperators Classical
+
+noncomputable section
+
+/-- The Poisson product assigns mass only to finitely supported histograms. -/
+def poissonSequence (a : ℕ → ℝ) (y : ℕ → ℕ) : ℝ :=
+  if h : ∃ R, ∀ i ≥ R, y i = 0 then
+    Real.exp (-(∑' i, a i)) * ∏ i ∈ range (Nat.find h), a i ^ y i / (y i).factorial
+  else 0
+
+def degreeRates (n : ℕ) (ζ : ℝ) (i : ℕ) := (n:ℝ) * poissonAtom ζ (i+4)
+
+/-- Coefficient histogram with zero counts above the cutoff R+3 in degree. -/
+def completeMass (s R u : ℕ) (y : ℕ → ℕ) :=
+  (∑ x : Fin s → Fin (R+2), if (∑ j, (x j).val) = u ∧
+    (fun i : ℕ => (univ.filter fun j => (x j).val = i+2).card) = y
+    then ∏ j, coeff (x j).val else 0) / weight s R u
+
+def meanSize (n : ℕ) (ζ : ℝ) := n * (1 - (1+ζ) * Real.exp (-ζ))
+
+def meanSurplus (n : ℕ) (ζ : ℝ) := n * (ζ-2 + (2+ζ) * Real.exp (-ζ))
+
+def nearProfile (s u n : ℕ) (ζ η : ℝ) : Prop :=
+  u ≤ s ∧ s ≤ n ∧ 0 ≤ η ∧
+  |(s:ℝ) - meanSize n ζ| ≤ η * n * ζ^2 ∧ |(u:ℝ) - meanSurplus n ζ| ≤ η * n * ζ^3
+
+end
+
+end CliqueSubdivisions

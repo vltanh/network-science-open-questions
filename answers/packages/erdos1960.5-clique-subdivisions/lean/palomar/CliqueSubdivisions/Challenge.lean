@@ -12,8 +12,25 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Logic.Equiv.Fintype
 
-/-! Finite graphs, the full minimum-degree-two core and a supply of
-disjoint arms for routing subdivisions. -/
+/-!
+# Threshold distributions and first steps for subdivisions
+
+The full core supplies branch degrees. A router certifies paths with disjoint
+interiors for disjoint pairs of incident arms. The finite claims include
+necessity, sufficiency given a router, core multiplicities and weighted profiles.
+
+The experiment reveals edges in a uniform order. Position i is step i+1.
+The marginal threshold and joint hitting statements specify the required
+core moments, joint positive-time laws and estimates on routing failures
+and pivotal deletion counts. The variable family statements allow a
+separate length function at each step. The variance estimate concerns
+arbitrary monotone functions with increments bounded by one.
+
+The histogram records counts of exact degree i+4 in coordinate i.
+The conditional comparison uses degree weights at fixed size and surplus.
+The mixture hypothesis supplies tightness of these totals and the error
+from conditioning the pairing on simplicity.
+-/
 
 @[expose] public section
 
@@ -295,6 +312,94 @@ end
 
 end CliqueSubdivisions
 
+namespace CliqueSubdivisions
+
+open Finset Filter Topology
+open scoped BigOperators Classical
+
+noncomputable section
+
+/-- The Poisson mass at a nonnegative integer. -/
+def poissonAtom (a : ℝ) (k : ℕ) := Real.exp (-a) * a^k / k.factorial
+
+/-- A vector of independent counts, with no bound on their sum. -/
+def poissonVector {R : ℕ} (a : Fin R → ℝ) (y : Fin R → ℕ) :=
+  ∏ i, poissonAtom (a i) (y i)
+
+def variation {Ω : Type} (p q : Ω → ℝ) := (∑' y, |p y - q y|) / 2
+
+/-- In coordinate i record exactly the surplus i+2, hence degree i+4. -/
+def highCounts {s R : ℕ} (x : Fin s → Fin (R+2)) (i : Fin R) :=
+  (univ.filter fun j => x j = i.succ.succ).card
+
+/-- Histogram of the coefficient law at total surplus u. -/
+def conditionedMass (s R u : ℕ) (y : Fin R → ℕ) :=
+  (∑ x : Fin s → Fin (R+2), if (∑ j, (x j).val) = u ∧ highCounts x = y
+    then ∏ j, coeff (x j).val else 0) / weight s R u
+
+/-- Histogram of independent categories, discarding category zero. -/
+def rareMass (s : ℕ) {R : ℕ} (p : Fin (R+1) → ℝ) (y : Fin R → ℕ) :=
+  ∑ x : Fin s → Fin (R+1), if (∀ i : Fin R, (univ.filter fun j => x j = i.succ).card = y i)
+    then ∏ j, p (x j) else 0
+
+def tiltRates (R : ℕ) (α z : ℝ) (i : Fin R) :=
+  α * coeff (i.val+2) * z^(i.val+2)
+
+def exactRates (R n : ℕ) (ζ : ℝ) (i : Fin R) :=
+  (n : ℝ) * poissonAtom ζ (i.val+4)
+
+/-- Second moment about the required count, plus one unit for rounding. -/
+def shiftCost {R : ℕ} (a t : Fin R → ℝ) (d l : ℝ) :=
+  ((d + (∑ i, t i * a i) - l)^2 + (∑ i, t i^2 * a i) + 1) / l
+
+def tiltCost (s R u : ℕ) (α z : ℝ) :=
+  shiftCost (tiltRates R α z) (fun i => (i.val:ℝ)+1) ((s:ℝ)-u) α +
+  shiftCost (tiltRates R α z) (fun i => -((i.val:ℝ)+2)) u (α*z/3)
+
+/-- Low count means obtained by centering the high counts at the reference rates. -/
+def histogramProfile (s R u n : ℕ) (ζ δ : ℝ) : Prop :=
+  |(s:ℝ) - u + (∑ i, ((i.val:ℝ)+1) * exactRates R n ζ i) - n * poissonAtom ζ 2| ≤
+    δ * (n * poissonAtom ζ 2) ∧
+  |(u:ℝ) - (∑ i, ((i.val:ℝ)+2) * exactRates R n ζ i) - n * poissonAtom ζ 3| ≤
+    δ * (n * poissonAtom ζ 3)
+
+end
+
+end CliqueSubdivisions
+
+namespace CliqueSubdivisions
+
+open Finset Filter Topology
+open scoped BigOperators Classical
+
+noncomputable section
+
+/-- The Poisson product assigns mass only to finitely supported histograms. -/
+def poissonSequence (a : ℕ → ℝ) (y : ℕ → ℕ) : ℝ :=
+  if h : ∃ R, ∀ i ≥ R, y i = 0 then
+    Real.exp (-(∑' i, a i)) * ∏ i ∈ range (Nat.find h), a i ^ y i / (y i).factorial
+  else 0
+
+def degreeRates (n : ℕ) (ζ : ℝ) (i : ℕ) := (n:ℝ) * poissonAtom ζ (i+4)
+
+/-- Coefficient histogram with zero counts above the cutoff R+3 in degree. -/
+def completeMass (s R u : ℕ) (y : ℕ → ℕ) :=
+  (∑ x : Fin s → Fin (R+2), if (∑ j, (x j).val) = u ∧
+    (fun i : ℕ => (univ.filter fun j => (x j).val = i+2).card) = y
+    then ∏ j, coeff (x j).val else 0) / weight s R u
+
+def meanSize (n : ℕ) (ζ : ℝ) := n * (1 - (1+ζ) * Real.exp (-ζ))
+
+def meanSurplus (n : ℕ) (ζ : ℝ) := n * (ζ-2 + (2+ζ) * Real.exp (-ζ))
+
+def nearProfile (s u n : ℕ) (ζ η : ℝ) : Prop :=
+  u ≤ s ∧ s ≤ n ∧ 0 ≤ η ∧
+  |(s:ℝ) - meanSize n ζ| ≤ η * n * ζ^2 ∧ |(u:ℝ) - meanSurplus n ζ| ≤ η * n * ζ^3
+
+end
+
+end CliqueSubdivisions
+
 namespace CliqueSubdivisionsChallenge
 
 open CliqueSubdivisions Finset Filter Topology
@@ -544,5 +649,75 @@ theorem slice_variance (F : Finset (Fin n) → ℝ) (m : ℕ) (hm : 1 ≤ m) (hn
     (m : ℝ) * ∑ π : Equiv.Perm (Fin n), uniformOrder π *
       (F (reveal π m) - F (reveal π (m-1))) := by
   sorry
+
+theorem conditioned_histogram (s R u : ℕ) (α z : ℝ) (hu : u ≤ s) (hα : 0 < α) (hz : 0 < z) :
+    HasSum (conditionedMass s R u) 1 ∧
+      variation (conditionedMass s R u) (poissonVector (tiltRates R α z)) ≤
+        tiltCost s R u α z := by sorry
+
+theorem rare_histogram (s R : ℕ) (p : Fin (R+1) → ℝ) (hs : 0 < s)
+    (hp : ∀ i, 0 ≤ p i) (hp₀ : 0 < p 0) (hsum : ∑ i, p i = 1) :
+    HasSum (rareMass s p) 1 ∧
+      variation (rareMass s p) (poissonVector (fun i : Fin R => s * p i.succ)) ≤
+        (1 + s * (1 - p 0)) / (s * p 0) := by sorry
+
+theorem poisson_affinity (R : ℕ) (a b : Fin R → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) :
+    let d := ∑ i, (Real.sqrt (a i) - Real.sqrt (b i))^2
+    HasSum (fun y => Real.sqrt (poissonVector a y * poissonVector b y)) (Real.exp (-d/2)) ∧
+      variation (poissonVector a) (poissonVector b) ≤ Real.sqrt d := by sorry
+
+theorem rate_comparison (n R : ℕ) (α z ζ δ : ℝ) (hα : 0 < α) (hz : 0 < z)
+    (hζ : 0 < ζ) (hζ' : ζ ≤ 1/32) (hδ : 0 ≤ δ) (hδ' : δ ≤ 1)
+    (hbase : |α - n * poissonAtom ζ 2| ≤ δ * (n * poissonAtom ζ 2))
+    (htilt : |z - ζ| ≤ δ * ζ) :
+    (∑ i, (Real.sqrt (tiltRates R α z i) - Real.sqrt (exactRates R n ζ i))^2) ≤
+      512 * n * ζ^4 * δ^2 := by sorry
+
+theorem histogram_profile (n s R u : ℕ) (ζ δ : ℝ) (hn : 0 < n) (hu : u ≤ s)
+    (hζ : 0 < ζ) (hζ' : ζ ≤ 1/32) (hδ : 0 ≤ δ) (hδ' : δ ≤ 1/4)
+    (hfit : histogramProfile s R u n ζ δ) :
+    variation (conditionedMass s R u) (poissonVector (exactRates R n ζ)) ≤
+      32 / (n * ζ^3) + 64 * ζ + 32 * 256^2 * (n * ζ^4 * δ^2) +
+        Real.sqrt (8192 * (n * ζ^4 * δ^2)) := by sorry
+
+theorem histogram_limit (s R u : ℕ → ℕ) (ζ δ : ℕ → ℝ)
+    (hprof : ∀ᶠ n in atTop, u n ≤ s n ∧ 0 < ζ n ∧ 0 ≤ δ n ∧ δ n ≤ 1/4 ∧
+      histogramProfile (s n) (R n) (u n) n (ζ n) (δ n))
+    (hzeta : Tendsto ζ atTop (𝓝 0))
+    (hlarge : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 3) atTop atTop)
+    (hsmall : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 4 * δ n ^ 2) atTop (𝓝 0)) :
+    Tendsto (fun n => variation (conditionedMass (s n) (R n) (u n))
+      (poissonVector (exactRates (R n) n (ζ n)))) atTop (𝓝 0) := by sorry
+
+theorem full_poisson (a : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i) (hs : Summable a) :
+    HasSum (poissonSequence a) 1 ∧
+    ∀ (R : ℕ) (x : Fin R → ℕ),
+      HasSum (fun y : ℕ → ℕ => if (fun i : Fin R => y i.val) = x then poissonSequence a y else 0)
+        (poissonVector (fun i : Fin R => a i.val) x) := by sorry
+
+theorem histogram_cutoff (s R u : ℕ) (hu : u ≤ s) (hR : u ≤ R) :
+    HasSum (completeMass s R u) 1 ∧ completeMass s R u = completeMass s u u := by sorry
+
+theorem full_histogram (s u : ℕ → ℕ) (ζ η : ℕ → ℝ)
+    (hprof : ∀ᶠ n in atTop, 0 < ζ n ∧ nearProfile (s n) (u n) n (ζ n) (η n))
+    (hzeta : Tendsto ζ atTop (𝓝 0)) (heta : Tendsto η atTop (𝓝 0))
+    (hlarge : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 3) atTop atTop)
+    (hsmall : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 4 * η n ^ 2) atTop (𝓝 0)) :
+    Tendsto (fun n => variation (completeMass (s n) (u n) (u n))
+      (poissonSequence (degreeRates n (ζ n)))) atTop (𝓝 0) := by sorry
+
+theorem histogram_mixture {Ω : ℕ → Type} [∀ n, Fintype (Ω n)] (ζ : ℕ → ℝ)
+    (w : ∀ n, Ω n → ℝ) (s u : ∀ n, Ω n → ℕ) (p : ∀ n, Ω n → (ℕ → ℕ) → ℝ)
+    (hw : ∀ n i, 0 ≤ w n i) (hw₁ : ∀ n, ∑ i, w n i = 1)
+    (hp : ∀ n i y, 0 ≤ p n i y) (hp₁ : ∀ n i, HasSum (p n i) 1)
+    (hζ : ∀ᶠ n in atTop, 0 < ζ n) (hzeta : Tendsto ζ atTop (𝓝 0))
+    (hlarge : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 3) atTop atTop)
+    (htight : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop,
+      prob (w n) (fun i => ¬ nearProfile (s n i) (u n i) n (ζ n)
+        (C / Real.sqrt (n * ζ n ^ 3))) ≤ ε)
+    (hsimple : Tendsto (fun n => ∑ i, w n i * variation (p n i)
+      (completeMass (s n i) (u n i) (u n i))) atTop (𝓝 0)) :
+    Tendsto (fun n => variation (fun y => ∑ i, w n i * p n i y)
+      (poissonSequence (degreeRates n (ζ n)))) atTop (𝓝 0) := by sorry
 
 end CliqueSubdivisionsChallenge
