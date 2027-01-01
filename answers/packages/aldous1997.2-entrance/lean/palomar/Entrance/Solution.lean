@@ -1,6 +1,6 @@
 module
 
-public import Entrance.Driver
+public import Entrance.Universal
 
 public section
 open Finset
@@ -470,5 +470,20 @@ theorem driverComponentConverse (A B : GraphArray) (μ : @Measure MassSpace (bor
     Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
     Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by
   exact Entrance.driverComponentConverse A B μ s t p hs hp h hA hB hr
+
+theorem profileSupremum (A : GraphArray) (ρ : ℕ → ℕ) (τ b : ℝ) (c : ℕ → ℝ)
+    (hp : Profile A.N A.x A.q ρ τ b c) (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (T : Ω → ℕ → ℝ) (h : DriverLaw μ B T c)
+    (u : ℝ) (hu : 0 < u) :
+    WeakReal (fun k => A.supremumLaw (ρ k) u)
+      (μ.map (peak (height B (jumpSum c T) τ (b-jumpCubic c)) u)) := by
+  exact Entrance.profileSupremum A ρ τ b c hp Ω μ B T h u hu
+
+theorem universalProfiles (A : GraphArray) (s t p₁ : ℝ) (Ω : Type) [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ)
+    (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
+    (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
+    (hw : WienerCrossings μ B s t p₁) : DriverLimits A s t p₁ := by
+  exact Entrance.universalProfiles A s t p₁ Ω μ B hm hc hb hw
 
 end EntranceChallenge

@@ -52,6 +52,16 @@ import all Entrance.ClockMoments
 import all Entrance.Series
 import all Entrance.Conditioning
 import all Entrance.Driver
+import all Entrance.Rows
+import all Entrance.Oscillation
+import all Entrance.Mesh
+import all Entrance.ClockFactor
+import all Entrance.FactorLimit
+import all Entrance.Increments
+import all Entrance.Characteristic
+import all Entrance.GridLaw
+import all Entrance.Suprema
+import all Entrance.Universal
 import all Entrance.Solution
 
 open Lean Elab Command
@@ -117,7 +127,9 @@ meta def paperResults : List (String × Name) :=
    ("lem:prefix-maximum", ``Entrance.prefixMaximum),
    ("lem:driver-paths", ``Entrance.driverPaths),
    ("thm:driver-mark", ``Entrance.driverMarkConverse),
-   ("thm:driver-component", ``Entrance.driverComponentConverse)]
+   ("thm:driver-component", ``Entrance.driverComponentConverse),
+   ("thm:profile-supremum", ``Entrance.profileSupremum),
+   ("thm:universal-profiles", ``Entrance.universalProfiles)]
 
 meta def solutionResults : List Name :=
   [``EntranceChallenge.queueIdentity,
@@ -176,7 +188,9 @@ meta def solutionResults : List Name :=
    ``EntranceChallenge.prefixMaximum,
    ``EntranceChallenge.driverPaths,
    ``EntranceChallenge.driverMarkConverse,
-   ``EntranceChallenge.driverComponentConverse]
+   ``EntranceChallenge.driverComponentConverse,
+   ``EntranceChallenge.profileSupremum,
+   ``EntranceChallenge.universalProfiles]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
