@@ -23,6 +23,21 @@ import all CliqueSubdivisions.Profile
 import all CliqueSubdivisions.Threshold
 import all CliqueSubdivisions.Family
 import all CliqueSubdivisions.Slice
+import all CliqueSubdivisions.Histogram
+import all CliqueSubdivisions.HistogramAffinity
+import all CliqueSubdivisions.HistogramConditional
+import all CliqueSubdivisions.HistogramConvergence
+import all CliqueSubdivisions.HistogramCount
+import all CliqueSubdivisions.HistogramCutoff
+import all CliqueSubdivisions.HistogramFit
+import all CliqueSubdivisions.HistogramInfinite
+import all CliqueSubdivisions.HistogramLaw
+import all CliqueSubdivisions.HistogramMeans
+import all CliqueSubdivisions.HistogramMode
+import all CliqueSubdivisions.HistogramProduct
+import all CliqueSubdivisions.HistogramRare
+import all CliqueSubdivisions.HistogramRates
+import all CliqueSubdivisions.HistogramTransfer
 import all CliqueSubdivisions.Solution
 
 open Lean Elab Command
@@ -62,7 +77,17 @@ elab "#audit_package" : command => do
     `CliqueSubdivisionsChallenge.family_window,
     `CliqueSubdivisionsChallenge.family_limit,
     `CliqueSubdivisionsChallenge.growing_limit,
-    `CliqueSubdivisionsChallenge.slice_variance]
+    `CliqueSubdivisionsChallenge.slice_variance,
+    `CliqueSubdivisionsChallenge.conditioned_histogram,
+    `CliqueSubdivisionsChallenge.rare_histogram,
+    `CliqueSubdivisionsChallenge.poisson_affinity,
+    `CliqueSubdivisionsChallenge.rate_comparison,
+    `CliqueSubdivisionsChallenge.histogram_profile,
+    `CliqueSubdivisionsChallenge.histogram_limit,
+    `CliqueSubdivisionsChallenge.full_poisson,
+    `CliqueSubdivisionsChallenge.histogram_cutoff,
+    `CliqueSubdivisionsChallenge.full_histogram,
+    `CliqueSubdivisionsChallenge.histogram_mixture]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do

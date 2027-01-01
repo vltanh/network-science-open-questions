@@ -1,11 +1,11 @@
 version: v0.4
 project:
   name: Clique subdivisions just above the random graph transition
-  description: In barely supercritical random graphs the core degree tail controls clique subdivisions.
-    The formal proofs give finite graph tests, conditional uniformity, weighted counts, Poisson transfer
-    from binomial moments and the reverse-step bias identity.
+  description: The degree counts of the 2-core control clique subdivisions near the emergence of the giant.
+    A conditional comparison gives the whole histogram above degree three. The first sufficient count
+    identifies a subdivision arrival under uniform estimates on routing and pivotal edges.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -23,7 +23,7 @@ sources:
 - title: Clique subdivisions just above the random graph transition
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Manuscript, docs/paper.pdf
 - title: On the evolution of random graphs
   authors:
   - Paul Erdős
@@ -63,10 +63,10 @@ sources:
   note: One-sided contiguity for the profile estimates and typical distances of random branch vertices.
 related_formalizations: []
 status:
-  scope: The Lean proofs cover the deterministic routing implication and necessary degree tests, first-hit
-    reductions, the exact multiplicity of fixed-edge core realizations, the weighted binomial-moment upper
-    bound, a conditional Poisson transfer and the first-hit bias inequalities. The probabilistic inputs
-    are proved in the manuscript.
+  scope: Finite subdivision criteria, core extension counts and weight bounds, conditional degree histograms
+    in total variation and transfer through random profiles, variance under uniform subset sampling, first-step
+    comparisons, and clique distributions for fixed and independent edges under explicit random graph
+    estimates.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -78,113 +78,255 @@ automation:
     tool_setup: Statement design, mathematical arguments, computational examples, Lean tactics and source
       review. See CREDITS.md in the answer package.
     cost:
-      wall_time: about 45 minutes
+      wall_time: See CREDITS.md in the answer package.
       spend_usd: not tracked
       hardware: local machine
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
       and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: The project maintainer directs the research. Automated assistance covers mathematical arguments,
+    Lean proofs, independent review and exposition. See CREDITS.md for the tools and dated log.
 fidelity:
-  divergences: Target vertices are ordered by decreasing degree for the sufficiency implication. A router
-    is a certificate assumed in that implication. Finite profiles have a coordinate cutoff that may exceed
-    every feasible surplus. The clique limit assumes the convergence of restricted binomial moments and
-    availability of the router. The external contiguity input, local limit estimates, random construction
-    of the router, arrival process, sharp path lengths and pivotal second-moment estimates are outside
-    the Lean proofs.
+  divergences: The graph targets have vertices ordered by decreasing degree. A router is a supplied certificate.
+    The histogram transfer uses tightness of the core size and surplus and a vanishing average error from
+    simplicity. The arrival results use restricted moment or positive-time count laws, good profile coverage
+    and estimates for exceptional routing and pivotal deletions. The growing case takes windows and length
+    functions as parameters. The random graph estimates, path construction, process convergence, gamma
+    representation and evaluation of the normal limit are in the manuscript.
 review:
   status: self-assessed
   reviewers: []
-  notes: The statement correspondence identifies the hypotheses and the role of each result in the manuscript.
-    The finite checks enumerate labelled simple graphs and pairings, test weighted counts and compare
-    forward and reverse hitting probabilities.
+  notes: The statement correspondence describes the graph representations, probability laws and hypotheses.
+    Finite tests enumerate labelled graphs and pairings, evaluate variance bounds and check forward and
+    reverse hitting probabilities. Human assessment remains open.
 alignment:
   namespace: CliqueSubdivisionsChallenge
   statements:
-  - source: Section 3, Lemma 5
+  - source: Lemma 2
     lean: CliqueSubdivisionsChallenge.core_replacement
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Replacing internal edges subject to minimum degree two preserves the core vertex set.
-  - source: Section 3, Lemma 5
+    note: Replacement of the edges internal to the core preserves its vertex set when the replacement
+      has minimum degree two.
+  - source: Lemma 2
     lean: CliqueSubdivisionsChallenge.uniform_core
     module: CliqueSubdivisions.Solution
     status: proved
-    note: For a fixed edge count all eligible core graphs on the same vertex set have equal multiplicities
-      at fixed internal edge count.
-  - source: Theorem 1, necessity
+    note: Each eligible internal graph has the same extension count at fixed core set, host size and internal
+      edge count.
+  - source: Proposition 9
     lean: CliqueSubdivisionsChallenge.necessary
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Tail inequalities forced by path disjointness and minimum target degree two.
-  - source: Theorem 1, degree test
+    note: The union of representing paths witnesses all the required degree inequalities.
+  - source: Proposition 9, Theorem A
     lean: CliqueSubdivisionsChallenge.degree_test
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Necessary and sufficient inequalities for an ordered target under the routing certificate.
-  - source: Theorem 1, clique law
+    note: A labelling of disjoint arms with short connections suffices for every eligible target ordered
+      by degree.
+  - source: Main theorem, Theorem A
     lean: CliqueSubdivisionsChallenge.clique_test
     module: CliqueSubdivisions.Solution
     status: proved
-    note: For a clique the certificate reduces the test to its branch degree.
-  - source: Theorem 2, target hit
+    note: For a clique the tail at its maximum degree decides the test under the routing hypothesis.
+  - source: Theorem B
     lean: CliqueSubdivisionsChallenge.first_target
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Lower degree supplies and routing at the first sufficient top-degree count give the exact first
-      occurrence.
-  - source: Theorem 2, clique hit
+    note: Lower degree supply and routing at the first sufficient count imply first occurrence at that
+      step.
+  - source: Theorem B
     lean: CliqueSubdivisionsChallenge.first_clique
     module: CliqueSubdivisions.Solution
     status: proved
-    note: For a clique it suffices to have routing at the first sufficient count.
-  - source: Lemma 5, degree weights
+    note: For cliques it suffices to have the routing certificate at the first sufficient count.
+  - source: Lemma 2, equation (11)
     lean: CliqueSubdivisionsChallenge.weight_ratio
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Count increments from surplus zero to one across a degree profile.
-  - source: Lemma 5, iteration
+    note: Swapping zero and one at a coordinate bounds the ratio of consecutive coefficients.
+  - source: Lemma 2, equation (12)
     lean: CliqueSubdivisionsChallenge.weight_iteration
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Iterate the comparison for a difference in total surplus.
-  - source: Lemma 10, restricted degrees
+    note: Iterating the ratio bound controls a decrease by any feasible surplus.
+  - source: Lemma 11, equation (17)
     lean: CliqueSubdivisionsChallenge.restriction_bound
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Upper bound on the weight with specified coordinates above a cutoff.
-  - source: Lemma 10, factorial moment upper bound
+    note: A common lower bound on specified surplus coordinates restricts their total weight.
+  - source: Lemma 11, equation (17)
     lean: CliqueSubdivisionsChallenge.weighted_moment
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Unnormalized binomial moments of the high-degree count before conditioning on simplicity.
-  - source: Lemma 10, univariate moment inversion
+    note: Summing over coordinate sets bounds the unnormalized binomial moment of the tail.
+  - source: Lemma 11, moment inversion
     lean: CliqueSubdivisionsChallenge.moment_error
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Truncated inclusion-exclusion for binomial moments on an event, with the first omitted term
-      as error.
-  - source: Lemma 10, marginal Poisson limit
+    note: Truncated inclusion and exclusion with the first omitted term as error.
+  - source: Lemma 11, marginal inversion
     lean: CliqueSubdivisionsChallenge.restricted_tail
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Poisson limits of upper tails from convergence of restricted binomial moments.
-  - source: Corollary 3, conditional transfer
+    note: Limits of binomial moments on a high-probability event give the Poisson upper tail.
+  - source: Main theorem, marginal consequence of Lemma 11
     lean: CliqueSubdivisionsChallenge.clique_limit
     module: CliqueSubdivisions.Solution
     status: proved
-    note: A Poisson clique law for any sequence of finite graph experiments with the indicated moments
-      and high-probability routing.
-  - source: Section 6, last-edge identity
+    note: For arbitrary finite experiments use restricted moment limits and high-probability routing.
+  - source: Theorem B, last-edge identity
     lean: CliqueSubdivisionsChallenge.reverse_sum
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Exact first-hit counts weighted by the revealed set in a uniformly ordered ground set.
-  - source: Section 6, Cauchy–Schwarz bound
+    note: Sum the weight of a first success by counting deletions that destroy success.
+  - source: Theorem B, equation (20)
     lean: CliqueSubdivisionsChallenge.reverse_bound
     module: CliqueSubdivisions.Solution
     status: proved
-    note: Second-moment estimate for restricted first-hit counts under pivotal bias.
+    note: Cauchy–Schwarz gives the bound for failure on a good profile at a first step.
+  - source: Main theorem, edge count mixture
+    lean: CliqueSubdivisionsChallenge.random_prefix
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: The independent-edge experiment is a mixture of uniform prefixes.
+  - source: Lemma 11, transfer to fixed edge counts
+    lean: CliqueSubdivisionsChallenge.clock_concentration
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: The rescaled edge count has vanishing mean square error at positive times.
+  - source: Lemma 11
+    lean: CliqueSubdivisionsChallenge.joint_count_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Transfer a continuous positive-time joint count law under common labels to uniform edge order.
+  - source: Lemma 11
+    lean: CliqueSubdivisionsChallenge.count_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: The count threshold has the stated distribution under restricted binomial moment convergence.
+  - source: Theorem B
+    lean: CliqueSubdivisionsChallenge.first_success
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Profile control and moment convergence give coincidence of first steps with a length bound.
+  - source: Theorem B
+    lean: CliqueSubdivisionsChallenge.joint_hit_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Transfer a joint count distribution to first occurrences for a fixed family under the marginal
+      and profile assumptions.
+  - source: Theorem B
+    lean: CliqueSubdivisionsChallenge.clique_hit_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: The marginal hypotheses give the clique hitting distribution.
+  - source: Main theorem, equation (1)
+    lean: CliqueSubdivisionsChallenge.fixed_edge_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Evaluate the hitting law at a deterministic sequence of edge counts under the hypotheses of
+      Theorem B.
+  - source: Lemma 12 and Theorem B
+    lean: CliqueSubdivisionsChallenge.profile_control
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Uniform second moment and failure bounds on a good event imply a vanishing sum of reverse-step
+      errors.
+  - source: Main theorem, infinite endpoints
+    lean: CliqueSubdivisionsChallenge.fixed_edge_endpoints
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Take the rescaled fixed edge count to either infinity under the same moment and profile assumptions.
+  - source: Main theorem, independent edges
+    lean: CliqueSubdivisionsChallenge.independent_edge_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Mix the deterministic count law and use concentration of the random edge count.
+  - source: Main theorem, independent edges
+    lean: CliqueSubdivisionsChallenge.independent_edge_endpoints
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Monotonicity gives the limits at infinity for independent edge probabilities.
+  - source: Theorem C
+    lean: CliqueSubdivisionsChallenge.family_window
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: A finite window bounds the simultaneous failure probability using the number of demands, the
+      length of the window and the pivotal and routing estimates.
+  - source: Theorem C
+    lean: CliqueSubdivisionsChallenge.family_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Coverage with vanishing error gives simultaneous equal first steps, separation and the prescribed
+      path bounds.
+  - source: Theorem C, equation (7)
+    lean: CliqueSubdivisionsChallenge.growing_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: At a deterministic step transfer a given tail limit to occurrence for a sequence of growing
+      targets.
+  - source: Lemma 13
+    lean: CliqueSubdivisionsChallenge.slice_variance
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: For a monotone function with increments at most one, the last mean increment times the prefix
+      size bounds the variance.
+  - source: Lemma 3
+    lean: CliqueSubdivisionsChallenge.conditioned_histogram
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: A rejection estimate bounds the distance between the coefficient histogram and an independent
+      Poisson vector.
+  - source: Corollary 4
+    lean: CliqueSubdivisionsChallenge.rare_histogram
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: The omitted category absorbs the trial count constraint.
+  - source: Lemma 5
+    lean: CliqueSubdivisionsChallenge.poisson_affinity
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Product affinity and the square-root estimate for total variation.
+  - source: Proposition 6
+    lean: CliqueSubdivisionsChallenge.rate_comparison
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Relative errors in the base mean and tilt give a squared root-mean error bound uniform in the
+      cutoff.
+  - source: Proposition 6
+    lean: CliqueSubdivisionsChallenge.histogram_profile
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: The finite profile estimate combines the rejection and rate errors with explicit constants.
+  - source: Proposition 6
+    lean: CliqueSubdivisionsChallenge.histogram_limit
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: The distance in the finite comparison tends to zero along any cutoffs with the stated error
+      conditions.
+  - source: Proposition 6
+    lean: CliqueSubdivisionsChallenge.full_poisson
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: A summable mean sequence gives a probability law with the required finite projections.
+  - source: Proposition 6
+    lean: CliqueSubdivisionsChallenge.histogram_cutoff
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: The whole coefficient histogram is independent of the cutoff once it covers the surplus.
+  - source: Proposition 6
+    lean: CliqueSubdivisionsChallenge.full_histogram
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: At deterministic size and surplus in the stated range the full sequence has a Poisson product
+      approximation in total variation.
+  - source: Proposition 6, Theorem A
+    lean: CliqueSubdivisionsChallenge.histogram_mixture
+    module: CliqueSubdivisions.Solution
+    status: proved
+    note: Tight profile errors and vanishing average conditional error give the same approximation in
+      a finite mixture.
 acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
   background results.

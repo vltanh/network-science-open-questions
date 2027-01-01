@@ -4,6 +4,7 @@ public import CliqueSubdivisions.Surplus
 public import CliqueSubdivisions.Threshold
 public import CliqueSubdivisions.Family
 public import CliqueSubdivisions.Slice
+public import CliqueSubdivisions.Histogram
 
 public section
 
@@ -274,5 +275,85 @@ theorem slice_variance (F : Finset (Fin n) → ℝ) (m : ℕ) (hm : 1 ≤ m) (hn
     (m : ℝ) * ∑ π : Equiv.Perm (Fin n), uniformOrder π *
       (F (reveal π m) - F (reveal π (m-1))) := by
   exact CliqueSubdivisions.slice_variance F m hm hn hF h1
+
+theorem conditioned_histogram (s R u : ℕ) (α z : ℝ) (hu : u ≤ s) (hα : 0 < α) (hz : 0 < z) :
+    HasSum (conditionedMass s R u) 1 ∧
+      variation (conditionedMass s R u) (poissonVector (tiltRates R α z)) ≤
+        tiltCost s R u α z := by
+  exact CliqueSubdivisions.conditioned_histogram s R u α z hu hα hz
+
+theorem rare_histogram (s R : ℕ) (p : Fin (R+1) → ℝ) (hs : 0 < s)
+    (hp : ∀ i, 0 ≤ p i) (hp₀ : 0 < p 0) (hsum : ∑ i, p i = 1) :
+    HasSum (rareMass s p) 1 ∧
+      variation (rareMass s p) (poissonVector (fun i : Fin R => s * p i.succ)) ≤
+        (1 + s * (1 - p 0)) / (s * p 0) := by
+  exact CliqueSubdivisions.rare_histogram s R p hs hp hp₀ hsum
+
+theorem poisson_affinity (R : ℕ) (a b : Fin R → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) :
+    let d := ∑ i, (Real.sqrt (a i) - Real.sqrt (b i))^2
+    HasSum (fun y => Real.sqrt (poissonVector a y * poissonVector b y)) (Real.exp (-d/2)) ∧
+      variation (poissonVector a) (poissonVector b) ≤ Real.sqrt d := by
+  exact CliqueSubdivisions.poisson_affinity R a b ha hb
+
+theorem rate_comparison (n R : ℕ) (α z ζ δ : ℝ) (hα : 0 < α) (hz : 0 < z)
+    (hζ : 0 < ζ) (hζ' : ζ ≤ 1/32) (hδ : 0 ≤ δ) (hδ' : δ ≤ 1)
+    (hbase : |α - n * poissonAtom ζ 2| ≤ δ * (n * poissonAtom ζ 2))
+    (htilt : |z - ζ| ≤ δ * ζ) :
+    (∑ i, (Real.sqrt (tiltRates R α z i) - Real.sqrt (exactRates R n ζ i))^2) ≤
+      512 * n * ζ^4 * δ^2 := by
+  exact CliqueSubdivisions.rate_comparison n R α z ζ δ hα hz hζ hζ' hδ hδ' hbase htilt
+
+theorem histogram_profile (n s R u : ℕ) (ζ δ : ℝ) (hn : 0 < n) (hu : u ≤ s)
+    (hζ : 0 < ζ) (hζ' : ζ ≤ 1/32) (hδ : 0 ≤ δ) (hδ' : δ ≤ 1/4)
+    (hfit : histogramProfile s R u n ζ δ) :
+    variation (conditionedMass s R u) (poissonVector (exactRates R n ζ)) ≤
+      32 / (n * ζ^3) + 64 * ζ + 32 * 256^2 * (n * ζ^4 * δ^2) +
+        Real.sqrt (8192 * (n * ζ^4 * δ^2)) := by
+  exact CliqueSubdivisions.histogram_profile n s R u ζ δ hn hu hζ hζ' hδ hδ' hfit
+
+theorem histogram_limit (s R u : ℕ → ℕ) (ζ δ : ℕ → ℝ)
+    (hprof : ∀ᶠ n in atTop, u n ≤ s n ∧ 0 < ζ n ∧ 0 ≤ δ n ∧ δ n ≤ 1/4 ∧
+      histogramProfile (s n) (R n) (u n) n (ζ n) (δ n))
+    (hzeta : Tendsto ζ atTop (𝓝 0))
+    (hlarge : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 3) atTop atTop)
+    (hsmall : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 4 * δ n ^ 2) atTop (𝓝 0)) :
+    Tendsto (fun n => variation (conditionedMass (s n) (R n) (u n))
+      (poissonVector (exactRates (R n) n (ζ n)))) atTop (𝓝 0) := by
+  exact CliqueSubdivisions.histogram_limit s R u ζ δ hprof hzeta hlarge hsmall
+
+theorem full_poisson (a : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i) (hs : Summable a) :
+    HasSum (poissonSequence a) 1 ∧
+    ∀ (R : ℕ) (x : Fin R → ℕ),
+      HasSum (fun y : ℕ → ℕ => if (fun i : Fin R => y i.val) = x then poissonSequence a y else 0)
+        (poissonVector (fun i : Fin R => a i.val) x) := by
+  exact CliqueSubdivisions.full_poisson a ha hs
+
+theorem histogram_cutoff (s R u : ℕ) (hu : u ≤ s) (hR : u ≤ R) :
+    HasSum (completeMass s R u) 1 ∧ completeMass s R u = completeMass s u u := by
+  exact CliqueSubdivisions.histogram_cutoff s R u hu hR
+
+theorem full_histogram (s u : ℕ → ℕ) (ζ η : ℕ → ℝ)
+    (hprof : ∀ᶠ n in atTop, 0 < ζ n ∧ nearProfile (s n) (u n) n (ζ n) (η n))
+    (hzeta : Tendsto ζ atTop (𝓝 0)) (heta : Tendsto η atTop (𝓝 0))
+    (hlarge : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 3) atTop atTop)
+    (hsmall : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 4 * η n ^ 2) atTop (𝓝 0)) :
+    Tendsto (fun n => variation (completeMass (s n) (u n) (u n))
+      (poissonSequence (degreeRates n (ζ n)))) atTop (𝓝 0) := by
+  exact CliqueSubdivisions.full_histogram s u ζ η hprof hzeta heta hlarge hsmall
+
+theorem histogram_mixture {Ω : ℕ → Type} [∀ n, Fintype (Ω n)] (ζ : ℕ → ℝ)
+    (w : ∀ n, Ω n → ℝ) (s u : ∀ n, Ω n → ℕ) (p : ∀ n, Ω n → (ℕ → ℕ) → ℝ)
+    (hw : ∀ n i, 0 ≤ w n i) (hw₁ : ∀ n, ∑ i, w n i = 1)
+    (hp : ∀ n i y, 0 ≤ p n i y) (hp₁ : ∀ n i, HasSum (p n i) 1)
+    (hζ : ∀ᶠ n in atTop, 0 < ζ n) (hzeta : Tendsto ζ atTop (𝓝 0))
+    (hlarge : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 3) atTop atTop)
+    (htight : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop,
+      prob (w n) (fun i => ¬ nearProfile (s n i) (u n i) n (ζ n)
+        (C / Real.sqrt (n * ζ n ^ 3))) ≤ ε)
+    (hsimple : Tendsto (fun n => ∑ i, w n i * variation (p n i)
+      (completeMass (s n i) (u n i) (u n i))) atTop (𝓝 0)) :
+    Tendsto (fun n => variation (fun y => ∑ i, w n i * p n i y)
+      (poissonSequence (degreeRates n (ζ n)))) atTop (𝓝 0) := by
+  exact CliqueSubdivisions.histogram_mixture ζ w s u p hw hw₁ hp hp₁ hζ hzeta hlarge htight hsimple
 
 end CliqueSubdivisionsChallenge
