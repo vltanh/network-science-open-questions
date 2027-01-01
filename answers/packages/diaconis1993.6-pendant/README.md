@@ -10,7 +10,7 @@ $$
 \frac{rs}{s+(r-1)(n-1)}
 $$
 
-uniformly for $1\le s<n$ and $2\le r<n$. Attach a vertex to $s$ sites of a clique of order $n-1$ for the matching upper bound.
+uniformly for integers $1\le s<n$ and $2\le r<n$. Attach a vertex to $s$ sites of a clique of order $n-1$ for the matching upper bound.
 
 The Lean proofs cover the transition operators, the spectral characterization, the counterexample, the mean-degree comparison and the uniform asymptotic. They include the unit-rate identity for exclusion on weighted graphs.
 
