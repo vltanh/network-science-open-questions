@@ -23,6 +23,18 @@ Free-center Poincaré inequalities for degree-biased exclusion. The graph energy
 orientations with factor one half. Configurations are finite subsets of cardinality r.
 The clique has vertices of type V, with none as the additional site in its graph realization.
 The weighted unit-rate comparison follows by eliminating one vertex at a time.
+
+`oneBody` bounds the shifted walk form below by a scalar quadratic form
+with a correction in one direction u. In `tensor` the function on r-sets
+is orthogonal to the products of the entries of u. The squared norm after summing
+over vacant sites with coefficients u is at most r minus one times its original value.
+`slices` sums a walk bound over configurations with one site removed.
+The constant K controls the squared norm of the values on occupied sites.
+
+Averaging over each occupied component boundary controls both the error in energy
+and the squared norm on the blocked sites. The optimal factor compares the discrete
+exclusion gap times the particle count with the walk gap. Its asymptotic formula
+holds uniformly in the prescribed minimum degree and the particle count.
 -/
 
 @[expose] public section
@@ -383,5 +395,70 @@ theorem weightedComparison {V : Type} [Fintype V] [DecidableEq V] (w : V → V �
     (hr : 0 < r) (hn : r < Fintype.card V) (γ : ℝ) :
     Controls vertexCounting (weightedVertex w) γ ↔
       Controls (exclusionCounting r) (weightedExclusion w r) γ := by sorry
+
+theorem oneBody {V : Type} [Fintype V] (G : SimpleGraph V)
+    (s γ τ : ℝ) (hn : 0 < Fintype.card V) (hs : 0 ≤ s)
+    (hd : ∀ i, s ≤ (G.degree i : ℝ)) (hγ : 0 ≤ γ)
+    (hw : Controls (vertexCost G) (vertexEnergy G) γ) (ht : 0 ≤ τ) (ht' : τ ≤ 1) :
+    let a := (1-τ)*s*γ
+    let b := τ*γ*(Fintype.card V - 1 : ℝ)
+    ∃ u : V → ℝ, (∑ i, u i^2) = 1 ∧ ∀ g : V → ℝ,
+      a*(∑ i, g i^2) - (a+b)*(∑ i, u i*g i)^2 ≤
+        vertexEnergy G g - τ*γ*vertexCost G g 0 := by sorry
+
+theorem tensor {V : Type} [Fintype V] [DecidableEq V] (r : ℕ)
+    (u : V → ℝ) (f : Finset V → ℝ) (hr : 0 < r) (hu : ∑ i, u i^2 = 1)
+    (hc : ∑ A ∈ layer V r, (∏ i ∈ A, u i) * f A = 0) :
+    (∑ B ∈ layer V (r-1), (∑ i ∈ Bᶜ, u i * f (insert i B))^2) ≤
+      ((r:ℝ)-1) * ∑ A ∈ layer V r, f A^2 := by sorry
+
+theorem slices {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (r : ℕ) (a b t δ K : ℝ) (u : V → ℝ) (f : Finset V → ℝ) (g : Finset V → V → ℝ)
+    (hr : 0 < r) (ha : 0 ≤ a) (hb : 0 ≤ b) (ht : 0 ≤ t) (hδ : 0 < δ)
+    (hu : ∑ i, u i^2 = 1)
+    (h : ∀ v : V → ℝ, a*(∑ i, v i^2) - (a+b)*(∑ i, u i*v i)^2 ≤
+      vertexEnergy G v - t*vertexCost G v 0)
+    (hc : ∑ A ∈ layer V r, (∏ i ∈ A, u i) * f A = 0)
+    (hg : ∀ B ∈ layer V (r-1), ∀ i ∉ B, g B i = f (insert i B))
+    (hK : (∑ B ∈ layer V (r-1), ∑ i ∈ B, (g B i)^2) ≤ K*∑ A ∈ layer V r, f A^2) :
+    t*exclusionCost G r f 0 +
+      (a-((r:ℝ)-1)*b-(a+b)*(δ*((r:ℝ)-1)+(1+1/δ)*K))*(∑ A ∈ layer V r, f A^2) ≤
+      ∑ B ∈ layer V (r-1), vertexEnergy G (g B) := by sorry
+
+theorem averaged {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (r : ℕ) (f : Finset V → ℝ) (s : ℝ) (hr : 2 ≤ r) (hs : 2*(r:ℝ) ≤ s)
+    (hd : ∀ i, s ≤ (G.degree i : ℝ)) :
+    ∃ g : Finset V → V → ℝ, (∀ B i, i ∉ B → g B i = f (insert i B)) ∧
+      (∑ B ∈ layer V (r-1), ∑ i ∈ B, (g B i)^2) ≤
+        (2*((r:ℝ)-1)*r/s) * ∑ A ∈ layer V r, f A^2 ∧
+      (∑ B ∈ layer V (r-1), vertexEnergy G (g B)) ≤
+        (1+2*(extensionConstant r-1)/s) * exclusionEnergy G r f := by sorry
+
+theorem denseComparison {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (r : ℕ) (s γ ρ : ℝ) (hr : 2 ≤ r) (hn : r < Fintype.card V)
+    (hρ : 0 < ρ) (hρ' : ρ ≤ 1/16) (hs : 64*(r:ℝ)^4 ≤ s*ρ^2)
+    (hd : ∀ i, s ≤ (G.degree i : ℝ))
+    (hγ : 0 < γ) (hw : Controls (vertexCost G) (vertexEnergy G) γ) :
+    Controls (exclusionCost G r) (exclusionEnergy G r)
+      ((1-4*ρ)/(1+ρ) * (s*γ/(s+((r:ℝ)-1)*(Fintype.card V-1:ℝ)))) := by sorry
+
+theorem weightedCut {V : Type} [Fintype V] [DecidableEq V] (H : Finset V) (k : ℕ)
+    (hk : k < Fintype.card V) (b : ℝ) (hb : 0 ≤ b)
+    (hg : Controls (sliceMass H k) (sliceEnergy H k) b) :
+    let m := (Fintype.card V:ℝ)
+    b * (H.card + k*(m-1)) * (m-1) ≤ H.card * m := by sorry
+
+theorem sharpBounds (n s r : ℕ) (ρ : ℝ)
+    (hb : 1 ≤ s ∧ s < n ∧ 2 ≤ r ∧ r < n)
+    (hρ : 0 < ρ) (hρ' : ρ ≤ 1/16) (hn : 64 ≤ n*ρ^11) :
+    let R := bestFactor n s r / ((r:ℝ)*s/(s+((r:ℝ)-1)*(n-1)))
+    (1-4*ρ)*(1-1/(n:ℝ))/(1+200*ρ) ≤ R ∧
+      R ≤ (1+1/((n:ℝ)-2))^2*(1+2/Real.sqrt ((n:ℝ)-1)) := by sorry
+
+theorem sharpAll (n s r : ℕ → ℕ)
+    (hn : Filter.Tendsto n Filter.atTop Filter.atTop)
+    (hb : ∀ i, 1 ≤ s i ∧ s i < n i ∧ 2 ≤ r i ∧ r i < n i) :
+    Filter.Tendsto (fun i => bestFactor (n i) (s i) (r i) /
+      ((r i:ℝ)*s i/(s i+((r i:ℝ)-1)*(n i-1)))) Filter.atTop (nhds 1) := by sorry
 
 end PendantChallenge
