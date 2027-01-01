@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -142,6 +145,14 @@ def Direct {r : ℕ} (a b c : Fin r → ℤ) (t m : ℕ) (T : ℤ) :=
   ValidList A m T ∧ Nonempty (Parts A T ≃ Pairings a b d) ∧
     Nat.card (Parts A T) = Nat.card (Pairings a b d) ∧
     (Nonempty (Parts A T) ↔ Nonempty (Pairings a b d))
+
+/-- Trial j of the doubling search from r+1. -/
+def trial (r j : ℕ) := (r+1)*2^j
+
+/-- The least successful exponent for a target evaluated at successive trials. -/
+def firstTrial (T : ℕ → ℤ) (B : ℤ) (r t : ℕ)
+    (hit : ∃ j : ℕ, 12*(8*(t:ℤ)) ≤ T (trial r j) - B*trial r j) : ℕ :=
+  Nat.find hit
 
 end Triples
 -- END SHARED DEFINITIONS
@@ -316,6 +327,44 @@ theorem repeatedSource (r t h : ℕ) (a b c : Fin r → ℤ) (hs : Source a b c 
       (∀ i, (T : ℤ) < 4*A i ∧ 2*A i < T) ∧ (∑ i, A i) = ((T^h : ℕ) : ℤ)*T ∧
       Nat.card (Parts A T) = p.factorial ^ 2 * Nat.card M ∧
       (Nonempty (Parts A T) ↔ Nonempty M) := by
+  sorry
+
+theorem sourceFallback :
+    let a := fun i : Fin 2 => if i = 0 then (1:ℤ) else 2
+    let b := fun i : Fin 2 => if i = 0 then (3:ℤ) else 4
+    let c := fun i : Fin 2 => if i = 0 then (5:ℤ) else 9
+    let p := fun _ : Fin 1 => (1:ℤ)
+    let q := fun _ : Fin 1 => (2:ℤ)
+    let s := fun _ : Fin 1 => (3:ℤ)
+    Source a b c 12 ∧ IsEmpty (Pairings a b (fun i => 12-c i)) ∧
+      Source p q s 6 ∧ Nonempty (Unique (Pairings p q (fun i => 6-s i))) := by
+  sorry
+
+theorem rationalOrder (r t u v : ℕ) (a b c : Fin r → ℤ) (hs : Source a b c t)
+    (hv : 0 < v) (hu : 18*v < u) :
+    let m := 12*v*(8*t)
+    let T : ℤ := 12*(u:ℤ)*(8*t)
+    r < m ∧ (v:ℤ)*T = (u:ℤ)*m ∧ Sharp a b c t m T ∧
+      (24*v < u → Direct a b c t m T) := by
+  sorry
+
+theorem prescribedOrder (T : ℕ → ℤ) (B : ℤ) (δ : ℝ) (hδ : 0 < δ)
+    (hT : ∃ M : ℕ, ∀ m : ℕ, M ≤ m → (B:ℝ)*m + (m:ℝ)^δ ≤ (T m:ℝ)) :
+    (∀ r t : ℕ, ∃ j : ℕ, 12*(8*(t:ℤ)) ≤ T (trial r j) - B*trial r j) ∧
+    ∃ K h : ℕ, 0 < K ∧ 0 < h ∧ ∀ (r t : ℕ) (a b c : Fin r → ℤ), Source a b c t →
+      ∀ hit : ∃ j : ℕ, 12*(8*(t:ℤ)) ≤ T (trial r j) - B*trial r j,
+      let j := firstTrial T B r t hit
+      let m := trial r j
+      r < m ∧ m ≤ K*(1+t)^h ∧ j ≤ Nat.log 2 m ∧
+        12*(8*(t:ℤ)) ≤ T m - B*m ∧
+        (∀ i : ℕ, i < j → T (trial r i) - B*trial r i < 12*(8*(t:ℤ))) ∧
+        (B = 18 → Sharp a b c t m (T m)) ∧
+        (B = 24 → Direct a b c t m (T m)) := by
+  sorry
+
+theorem subcriticalOrder (V : Type) [Fintype V] (a : V → ℤ) (m : ℕ) (T : ℤ)
+    (hm : 0 < m) (hv : ValidList a m T) (c : ℝ) (hc : c < 18) (hT : (T:ℝ) = c*m) :
+    (m:ℝ) ≤ 3/(18-c) := by
   sorry
 
 end TriplesChallenge

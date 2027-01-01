@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.Nat.Find
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -133,6 +134,14 @@ def Direct {r : ℕ} (a b c : Fin r → ℤ) (t m : ℕ) (T : ℤ) :=
   ValidList A m T ∧ Nonempty (Parts A T ≃ Pairings a b d) ∧
     Nat.card (Parts A T) = Nat.card (Pairings a b d) ∧
     (Nonempty (Parts A T) ↔ Nonempty (Pairings a b d))
+
+/-- Trial j of the doubling search from r+1. -/
+def trial (r j : ℕ) := (r+1)*2^j
+
+/-- The least successful exponent for a target evaluated at successive trials. -/
+def firstTrial (T : ℕ → ℤ) (B : ℤ) (r t : ℕ)
+    (hit : ∃ j : ℕ, 12*(8*(t:ℤ)) ≤ T (trial r j) - B*trial r j) : ℕ :=
+  Nat.find hit
 
 end Triples
 -- END SHARED DEFINITIONS

@@ -20,6 +20,8 @@ import all Triples.Sharp
 import all Triples.Reduction
 import all Triples.Direct
 import all Triples.Attainable
+import all Triples.Orders
+import all Triples.Subcritical
 
 open Lean Elab Command
 
@@ -52,7 +54,11 @@ meta def paperResults : List (String × Name) :=
    ("lem:tags", ``Triples.tags),
    ("thm:multiplicity", ``Triples.multiplicity),
    ("thm:parsimonious", ``Triples.parsimonious),
-   ("thm:repeatedSource", ``Triples.repeatedSource)]
+   ("thm:repeatedSource", ``Triples.repeatedSource),
+   ("lem:sourceFallback", ``Triples.sourceFallback),
+   ("thm:rational", ``Triples.rationalOrder),
+   ("thm:prescribed", ``Triples.prescribedOrder),
+   ("thm:subcritical", ``Triples.subcriticalOrder)]
 
 meta def solutionResults : List Name :=
   [``TriplesChallenge.zeroRows,
@@ -79,7 +85,11 @@ meta def solutionResults : List Name :=
    ``TriplesChallenge.tags,
    ``TriplesChallenge.multiplicity,
    ``TriplesChallenge.parsimonious,
-   ``TriplesChallenge.repeatedSource]
+   ``TriplesChallenge.repeatedSource,
+   ``TriplesChallenge.sourceFallback,
+   ``TriplesChallenge.rationalOrder,
+   ``TriplesChallenge.prescribedOrder,
+   ``TriplesChallenge.subcriticalOrder]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
