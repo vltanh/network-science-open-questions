@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Group.Fin.Basic
@@ -26,7 +27,9 @@ even if no table realizes them. The exponent is fixed before the queries. The
 result gives uniqueness of the count using all primes in an explicit interval.
 The relations in §3 use reachability along wins and disjoint sets of players
 at symmetric scores. In §4 the coefficient of a product over unordered pairs
-counts the tournaments at a prescribed score vector.
+counts the tournaments at a prescribed score vector. The staircase alternant
+uses increasing exponents in both determinants, reversing the columns in the
+usual quotient without changing it.
 Complexity classes and asymptotic notation belong to the manuscript.
 -/
 
@@ -228,5 +231,16 @@ theorem coefficient {V : Type} [Fintype V] [LinearOrder V] (s : V → ℕ) :
     (∏ e ∈ (univ : Finset (V × V)).filter (fun e => e.1 < e.2),
         (MvPolynomial.X e.1 + MvPolynomial.X e.2 : MvPolynomial V ℕ)).coeff
       (Finsupp.equivFunOnFinite.symm s) = Nat.card (Fiber s) := by sorry
+
+theorem staircase (n : ℕ) :
+    let X := (MvPolynomial.X : Fin n → MvPolynomial (Fin n) ℤ)
+    let U := (Matrix.vandermonde (fun i => X i ^ 2)).det
+    let V := (Matrix.vandermonde X).det
+    V ≠ 0 ∧ ∃ P : MvPolynomial (Fin n) ℤ,
+      U = V * P ∧ (∀ Q, U = V * Q → Q = P) ∧
+      P = (∏ e ∈ (univ : Finset (Fin n × Fin n)).filter (fun e => e.1 < e.2),
+        (X e.1 + X e.2)) ∧
+      ∀ s : Fin n → ℕ, P.coeff (Finsupp.equivFunOnFinite.symm s) =
+        (Nat.card (Fiber s) : ℤ) := by sorry
 
 end ScoreLiftChallenge
