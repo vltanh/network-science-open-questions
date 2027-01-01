@@ -1,6 +1,6 @@
 # A converse to Aldous's criterion for Brownian component masses
 
-[AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Entrance/comparator.json) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00629v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00629v1) · [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Entrance/comparator.json) · [Credits](CREDITS.md)
 
 [Aldous's question](../../../questions/aldous1997.2.json) concerns deterministic positive vertex weights $x_i$ and independent edges with probabilities $1-\exp(-q x_i x_j)$. Each component has mass equal to the sum of its vertex weights. Write $\sigma_r=\sum_i x_i^r$.
 

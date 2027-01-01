@@ -1,6 +1,6 @@
 # Clique subdivisions just above the random graph transition
 
-[AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Challenge](lean/palomar/CliqueSubdivisions/Challenge.lean) · [Comparator](lean/palomar/CliqueSubdivisions/comparator.json)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00622v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00622v1) · [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement correspondence](docs/REPORT.md) · [Challenge](lean/palomar/CliqueSubdivisions/Challenge.lean) · [Comparator](lean/palomar/CliqueSubdivisions/comparator.json)
 
 [Erdős and Rényi (1960), p. 60](../../../questions/erdos1960.5.json) ask for the threshold for a subdivision of $K_k$ at fixed $k>4$. Their subcritical theorem and the supercritical result of [Ajtai, Komlós and Szemerédi](https://doi.org/10.7282/t3-wpp4-ww63) give the leading threshold of $n/2$ edges. The degree count in the full 2-core gives the limit in the transition window and identifies the very step of first appearance with high probability.
 

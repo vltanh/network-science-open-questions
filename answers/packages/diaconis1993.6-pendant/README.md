@@ -1,6 +1,6 @@
 # A sharp comparison of discrete exclusion with a single walk
 
-[AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Pendant/comparator.json) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00628v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00628v1) · [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Pendant/comparator.json) · [Credits](CREDITS.md)
 
 [Diaconis and Saloff-Coste](../../../questions/diaconis1993.6.json) asked whether a fixed positive multiple of the walk gap divided by the particle count bounds the discrete exclusion gap below. In their rule each directed edge out of an occupied site has the same proposal probability. Attaching a leaf to a large clique refutes the comparison at every filling above one particle.
 

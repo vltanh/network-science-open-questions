@@ -1,6 +1,6 @@
 # The largest share of eigenvector centrality
 
-[AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Broom/comparator.json) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00627v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00627v1) · [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Broom/comparator.json) · [Credits](CREDITS.md)
 
 For a connected simple graph, scale the largest entry of the principal adjacency eigenvector to one. Write $S$ for the sum of the entries. The largest share is $1/S$ and the sum of the deficits is $n-S$. Both [the share](../../../questions/ruhnau2000.2.json) and [the centralization](../../../questions/ruhnau2000.1.json) are maximized by minimizing $S$.
 

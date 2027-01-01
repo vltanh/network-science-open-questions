@@ -1,6 +1,6 @@
 # Counting labelled tournaments with prescribed scores is #P-complete
 
-[AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/ScoreLift/comparator.json) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00619v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00619v1) · [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/ScoreLift/comparator.json) · [Credits](CREDITS.md)
 
 [Kannan, Tetali and Vempala](../../../questions/kannan1999.9.json) ask about the complexity of counting labelled tournaments when the outdegree of each player is given. The count is #P-complete under deterministic polynomial-time nonadaptive Turing reductions. For every fixed $\alpha>0$, the queries are realizable, every score is within $N^\alpha$ of the mean, and apart from $o(N^\alpha)$ players the scores split equally between symmetric values. Every realizing tournament is strongly connected.
 

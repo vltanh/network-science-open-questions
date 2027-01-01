@@ -1,6 +1,6 @@
 # Linear targets for 3-Partition with distinct integers
 
-[AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Triples/comparator.json) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00626v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00626v1) · [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/Triples/comparator.json) · [Credits](CREDITS.md)
 
 [Dyer and Frieze](../../../questions/dyer1989.3.json) ask whether the target for $m$ triples can be bounded by $m^{2+\varepsilon}$ while retaining NP-hardness. With repetitions a linear decision bound follows from [Yu](https://doi.org/10.6100/IR461119). For distinct entries in $(T/4,T/2)$ the manuscript gives strong NP-completeness at every fixed rational ratio $T/m>18$. At $T=18m$ validity requires odd $m$ and forces a solvable consecutive interval.
 

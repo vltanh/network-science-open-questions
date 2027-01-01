@@ -1,6 +1,6 @@
 # When does the chi-square approximation hold for receiver effects in a directed network?
 
-[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof coverage](docs/alignment.md) · [Comparator](lean/palomar/ReceiverTest/comparator.json) · [Credits](CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00621v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00621v1) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof coverage](docs/alignment.md) · [Comparator](lean/palomar/ReceiverTest/comparator.json) · [Credits](CREDITS.md)
 
 [Holland and Leinhardt](../../../questions/holland1981.2.json) ask how to calibrate the likelihood ratio test for equal attractiveness in a directed network when both models fit sender effects and reciprocity. The statistic uses suprema to cover empty margins.
 
