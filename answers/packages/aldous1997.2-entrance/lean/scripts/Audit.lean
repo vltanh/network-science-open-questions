@@ -11,6 +11,47 @@ import all Entrance.Queue
 import all Entrance.Return
 import all Entrance.Rigidity
 import all Entrance.Scale
+import all Entrance.Trials
+import all Entrance.Escape
+import all Entrance.FixedScale
+import all Entrance.JumpRate
+import all Entrance.Variance
+import all Entrance.Budget
+import all Entrance.OneLevel
+import all Entrance.Gaussian
+import all Entrance.Tails
+import all Entrance.Clock
+import all Entrance.Observed
+import all Entrance.Profiles
+import all Entrance.ProfileTest
+import all Entrance.Converse
+import all Entrance.Graph
+import all Entrance.Avoidance
+import all Entrance.GraphLaw
+import all Entrance.Marking
+import all Entrance.Kernel
+import all Entrance.Components
+import all Entrance.Transfer
+import all Entrance.Marked
+import all Entrance.Signs
+import all Entrance.Copies
+import all Entrance.Swap
+import all Entrance.ExpLaw
+import all Entrance.Symmetrize
+import all Entrance.Maximal
+import all Entrance.Port
+import all Entrance.Observations
+import all Entrance.Residual
+import all Entrance.JumpMass
+import all Entrance.Comparisons
+import all Entrance.Passage
+import all Entrance.First
+import all Entrance.Filtration
+import all Entrance.Prefixes
+import all Entrance.ClockMoments
+import all Entrance.Series
+import all Entrance.Conditioning
+import all Entrance.Driver
 import all Entrance.Solution
 
 open Lean Elab Command
@@ -26,7 +67,57 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 4", ``Entrance.scaleBound),
    ("Lemma 5", ``Entrance.squareBudget),
    ("Theorem 6", ``Entrance.identify),
-   ("Lemma 7", ``Entrance.inputLimits)]
+   ("Lemma 7", ``Entrance.inputLimits),
+   ("lem:clock-test", ``Entrance.queueBounds),
+   ("lem:draw-product", ``Entrance.trialIdentity),
+   ("lem:truncation", ``Entrance.truncationBound),
+   ("lem:split", ``Entrance.splitMoment),
+   ("thm:escape", ``Entrance.escapeTime),
+   ("lem:level-scale", ``Entrance.levelScale),
+   ("lem:jump-transform", ``Entrance.jumpTransform),
+   ("lem:subquadratic", ``Entrance.subquadratic),
+   ("thm:variance-rate", ``Entrance.varianceRate),
+   ("lem:clipped-jensen", ``Entrance.clippedJensen),
+   ("lem:short-budget", ``Entrance.shortBudget),
+   ("lem:fixed-drift", ``Entrance.driftAtLevel),
+   ("thm:fixed-identify", ``Entrance.identifyAtLevel),
+   ("lem:normal-shape", ``Entrance.normalTailShape),
+   ("lem:normal-tail", ``Entrance.millsLimit),
+   ("lem:normal-shift", ``Entrance.normalShift),
+   ("lem:reflection", ``Entrance.reflectionLimit),
+   ("lem:gaussian-lower", ``Entrance.gaussianLower),
+   ("lem:terminal-test", ``Entrance.terminalTest),
+   ("lem:survival-test", ``Entrance.survivalTestBound),
+   ("thm:observed-escape", ``Entrance.escapeFromObservation),
+   ("lem:queue-crossing", ``Entrance.queueCrossing),
+   ("lem:shift-cdf", ``Entrance.shiftedCDF),
+   ("thm:compact-bounds", ``Entrance.compactBounds),
+   ("lem:extract-weights", ``Entrance.extractWeights),
+   ("lem:prefix-upper", ``Entrance.prefixUpper),
+   ("thm:profile-identification", ``Entrance.identifyProfile),
+   ("thm:array-converse", ``Entrance.arrayConverse),
+   ("lem:marked-subset", ``Entrance.markedSubsetLaw),
+   ("lem:graph-queue", ``Entrance.graphQueue),
+   ("lem:mark-continuity", ``Entrance.markContinuity),
+   ("lem:mark-components", ``Entrance.markComponents),
+   ("lem:mass-transfer", ``Entrance.massTransfer),
+   ("thm:graph-converse", ``Entrance.graphConverse),
+   ("thm:mass-converse", ``Entrance.massConverse),
+   ("lem:sign-maximum", ``Entrance.signMaximum),
+   ("lem:clock-estimate", ``Entrance.clockEstimate),
+   ("thm:graph-necessity", ``Entrance.graphNecessity),
+   ("thm:mass-necessity", ``Entrance.massNecessity),
+   ("lem:weak-crossing", ``Entrance.weakCrossing),
+   ("lem:supremum-cdf", ``Entrance.supremumCDF),
+   ("lem:reference-observation", ``Entrance.referenceObservation),
+   ("lem:process-comparisons", ``Entrance.processComparisons),
+   ("lem:profile-passage", ``Entrance.profilePassage),
+   ("thm:single-mark", ``Entrance.singleMarkConverse),
+   ("thm:component-converse", ``Entrance.componentConverse),
+   ("lem:prefix-maximum", ``Entrance.prefixMaximum),
+   ("lem:driver-paths", ``Entrance.driverPaths),
+   ("thm:driver-mark", ``Entrance.driverMarkConverse),
+   ("thm:driver-component", ``Entrance.driverComponentConverse)]
 
 meta def solutionResults : List Name :=
   [``EntranceChallenge.queueIdentity,
@@ -35,7 +126,57 @@ meta def solutionResults : List Name :=
    ``EntranceChallenge.scaleBound,
    ``EntranceChallenge.squareBudget,
    ``EntranceChallenge.identify,
-   ``EntranceChallenge.inputLimits]
+   ``EntranceChallenge.inputLimits,
+   ``EntranceChallenge.queueBounds,
+   ``EntranceChallenge.trialIdentity,
+   ``EntranceChallenge.truncationBound,
+   ``EntranceChallenge.splitMoment,
+   ``EntranceChallenge.escapeTime,
+   ``EntranceChallenge.levelScale,
+   ``EntranceChallenge.jumpTransform,
+   ``EntranceChallenge.subquadratic,
+   ``EntranceChallenge.varianceRate,
+   ``EntranceChallenge.clippedJensen,
+   ``EntranceChallenge.shortBudget,
+   ``EntranceChallenge.driftAtLevel,
+   ``EntranceChallenge.identifyAtLevel,
+   ``EntranceChallenge.normalTailShape,
+   ``EntranceChallenge.millsLimit,
+   ``EntranceChallenge.normalShift,
+   ``EntranceChallenge.reflectionLimit,
+   ``EntranceChallenge.gaussianLower,
+   ``EntranceChallenge.terminalTest,
+   ``EntranceChallenge.survivalTestBound,
+   ``EntranceChallenge.escapeFromObservation,
+   ``EntranceChallenge.queueCrossing,
+   ``EntranceChallenge.shiftedCDF,
+   ``EntranceChallenge.compactBounds,
+   ``EntranceChallenge.extractWeights,
+   ``EntranceChallenge.prefixUpper,
+   ``EntranceChallenge.identifyProfile,
+   ``EntranceChallenge.arrayConverse,
+   ``EntranceChallenge.markedSubsetLaw,
+   ``EntranceChallenge.graphQueue,
+   ``EntranceChallenge.markContinuity,
+   ``EntranceChallenge.markComponents,
+   ``EntranceChallenge.massTransfer,
+   ``EntranceChallenge.graphConverse,
+   ``EntranceChallenge.massConverse,
+   ``EntranceChallenge.signMaximum,
+   ``EntranceChallenge.clockEstimate,
+   ``EntranceChallenge.graphNecessity,
+   ``EntranceChallenge.massNecessity,
+   ``EntranceChallenge.weakCrossing,
+   ``EntranceChallenge.supremumCDF,
+   ``EntranceChallenge.referenceObservation,
+   ``EntranceChallenge.processComparisons,
+   ``EntranceChallenge.profilePassage,
+   ``EntranceChallenge.singleMarkConverse,
+   ``EntranceChallenge.componentConverse,
+   ``EntranceChallenge.prefixMaximum,
+   ``EntranceChallenge.driverPaths,
+   ``EntranceChallenge.driverMarkConverse,
+   ``EntranceChallenge.driverComponentConverse]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
