@@ -967,6 +967,13 @@ theorem markedCriterion (A : GraphArray) (Ω : Type) [MeasurableSpace Ω] (μ : 
     (∀ u : ℝ, 0 < u → Tendsto (fun n => A.observation s n u) atTop
       (𝓝 (μ.real {ω | s ≤ peak (basePath B t) u ω}))) ↔ Scaling A t := by sorry
 
+theorem commonLimit (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
+    (hG : Scaling G t) (ha : MassLimit A ν) (hg : MassLimit G ν)
+    (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (B : Ω → ℝ → ℝ) (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
+    (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ) :
+    Scaling A t := by sorry
+
 theorem componentCriterion (A : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
     (hforward : ∀ G : GraphArray, Scaling G t → MassLimit G ν)
     (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
