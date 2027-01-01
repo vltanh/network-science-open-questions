@@ -55,6 +55,22 @@ import all CliqueSubdivisions.SimplicityMatching
 import all CliqueSubdivisions.SimplicityProfile
 import all CliqueSubdivisions.SimplicityWordLaw
 import all CliqueSubdivisions.SimplicityWords
+import all CliqueSubdivisions.Arms
+import all CliqueSubdivisions.ArmsBudget
+import all CliqueSubdivisions.ArmsChain
+import all CliqueSubdivisions.ArmsColor
+import all CliqueSubdivisions.ArmsCount
+import all CliqueSubdivisions.ArmsFront
+import all CliqueSubdivisions.ArmsGaps
+import all CliqueSubdivisions.ArmsGraph
+import all CliqueSubdivisions.ArmsInitial
+import all CliqueSubdivisions.ArmsLaw
+import all CliqueSubdivisions.ArmsLimits
+import all CliqueSubdivisions.ArmsRoot
+import all CliqueSubdivisions.ArmsRoutes
+import all CliqueSubdivisions.ArmsRun
+import all CliqueSubdivisions.ArmsSchedule
+import all CliqueSubdivisions.ArmsSuppress
 import all CliqueSubdivisions.Solution
 
 open Lean Elab Command
@@ -74,6 +90,10 @@ elab "#audit_package" : command => do
     `CliqueSubdivisionsChallenge.positive_simplicity,
     `CliqueSubdivisionsChallenge.fixed_threshold,
     `CliqueSubdivisionsChallenge.independent_threshold,
+    `CliqueSubdivisionsChallenge.arm_bound,
+    `CliqueSubdivisionsChallenge.positive_routing,
+    `CliqueSubdivisionsChallenge.fixed_clique_threshold,
+    `CliqueSubdivisionsChallenge.independent_clique_threshold,
     `CliqueSubdivisionsChallenge.core_replacement,
     `CliqueSubdivisionsChallenge.uniform_core,
     `CliqueSubdivisionsChallenge.necessary,
