@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -258,6 +259,33 @@ def cellBounds (x : Odds) (b : ℕ → ℝ) (R : CellRows) : Prop :=
     Measure.pi fun ij : Fin n × Fin n => poissonMeasure (x n ij.1).toNNReal) ∧
   ∃ C : ℝ, 0 < C ∧ ∀ n, Integrable cellError (R n) ∧
     (∫ ω, cellError ω ∂R n) ≤ C * (degree x n + degree x n ^ 2)
+
+def countMoment (d : ℝ) := phi d / 2 + d * Real.log d
+
+def projectedVariance (d : ℝ) := devianceVariance d - d * (deriv phi d)^2
+
+def poissonResidual {n : ℕ} (d : ℝ) (Y : Fin n → ℕ) :=
+  poissonSum d Y - n * phi d - deriv phi d * ((∑ j, (Y j : ℝ)) - n*d)
+
+def sampleDegree {n : ℕ} (A : Digraph n) := arcCount A / n
+
+def pluginDiff {n : ℕ} (A : Digraph n) := receiverGain A - n * phi (sampleDegree A)
+
+def pluginZ {n : ℕ} (A : Digraph n) :=
+  if arcCount A = 0 then 0 else pluginDiff A / (Real.sqrt n * Real.sqrt (projectedVariance (sampleDegree A)))
+
+def knownZ {n : ℕ} (d : ℝ) (A : Digraph n) :=
+  (receiverGain A - n * phi d) / (Real.sqrt n * Real.sqrt (devianceVariance d))
+
+def matchingShift (k : ℕ) :=
+  2*(k:ℝ) + 2*k*((k:ℝ)-1)*Real.log (1-1/(k:ℝ))
+
+def collisionShift (a : ℝ) (k : ℕ) :=
+  1 + 4*Real.log 2*((k:ℝ)-a/2)
+
+def incidenceExcess {n : ℕ} (A : Digraph n) :=
+  ∑ i, let d := ∑ j, (arc A i j + arc A j i)
+       d * (d-1)
 
 end ReceiverTest
 -- END SHARED DEFINITIONS
@@ -583,7 +611,6 @@ theorem graphCritical (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabil
     Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop
       (𝓝 (2*normalCDF (1/(12*Real.sqrt 2*a))-1)) := by sorry
 
-
 theorem cubicMoment {E S Ω : Type} [Fintype E] [Fintype S]
     [MeasurableSpace S] [MeasurableSingletonClass S] [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (X : E → Ω → S)
@@ -635,5 +662,73 @@ theorem criticalWindow (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabi
       (fun t => normalCDF (t-1/(6*Real.sqrt 2*a)))) atTop (𝓝 0) ∧
     Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop
       (𝓝 (2*normalCDF (1/(12*Real.sqrt 2*a))-1)) := by sorry
+
+theorem projectedMoments (d : ℝ) (hd : 0 < d) :
+    HasSum (fun k : ℕ => prob d k * (k * Real.log (k:ℝ))) (countMoment d) ∧
+    HasSum (fun k : ℕ => prob d k * (D d k - phi d) * ((k:ℝ)-d)) (d*deriv phi d) ∧
+    HasSum (fun k : ℕ => prob d k * (D d k - phi d - deriv phi d*((k:ℝ)-d))^2)
+      (projectedVariance d) ∧ 0 < projectedVariance d := by sorry
+
+theorem projectedLimits :
+    ContinuousOn (deriv phi) (Set.Ioi 0) ∧
+    ContinuousOn projectedVariance (Set.Ioi 0) ∧
+    Tendsto projectedVariance atTop (𝓝 2) ∧
+    Tendsto (fun d => projectedVariance d / d^2) (𝓝[>] (0:ℝ)) (𝓝 (8*(Real.log 2)^2)) ∧
+    Tendsto (fun d => devianceVariance d / (d*(Real.log d)^2)) (𝓝[>] (0:ℝ)) (𝓝 4) ∧
+    Tendsto (fun d => countMoment d / d^2) (𝓝[>] (0:ℝ)) (𝓝 (Real.log 2)) ∧
+    Tendsto (fun d => deriv countMoment d / d) (𝓝[>] (0:ℝ)) (𝓝 (2*Real.log 2)) := by sorry
+
+theorem poissonKnownNormal (m : ℕ → ℕ) (d : ℕ → ℝ)
+    (hm : Tendsto m atTop atTop) (hd : ∀ᶠ i in atTop, 0 < d i)
+    (hlim : Tendsto d atTop (𝓝 0))
+    (hg : Tendsto (fun i => (m i:ℝ)*d i) atTop atTop) :
+    Tendsto (fun i => kolmogorov (fun t =>
+      (poissonRow (m i) (d i)).real {Y | poissonSum (d i) Y - m i * phi (d i) ≤
+        Real.sqrt (m i) * Real.sqrt (devianceVariance (d i)) * t})
+      normalCDF) atTop (𝓝 0) := by sorry
+
+theorem poissonProjectedNormal (m : ℕ → ℕ) (d : ℕ → ℝ)
+    (hm : Tendsto m atTop atTop) (hd : ∀ᶠ i in atTop, 0 < d i)
+    (a : ℝ) (ha : 0 ≤ a) (hlim : Tendsto d atTop (𝓝 a))
+    (hg : Tendsto (fun i => (m i:ℝ)*d i^2) atTop atTop) :
+    Tendsto (fun i => kolmogorov (fun t =>
+      (poissonRow (m i) (d i)).real {Y | poissonResidual (d i) Y ≤
+        Real.sqrt (m i) * Real.sqrt (projectedVariance (d i)) * t})
+      normalCDF) atTop (𝓝 0) := by sorry
+
+theorem isolateCorrection (ε : ℝ) (hε : 0 < ε) :
+    ∃ η : ℝ, 0 < η ∧ ∀ (n : ℕ) (A : Digraph n),
+      1 ≤ η * arcCount A → arcCount A ≤ η * n → mutualCount A = 0 →
+      incidenceExcess A ≤ η * arcCount A →
+      ∀ d : ℝ, 0 < d → |receiverGain A - poissonGain d (columnTotals A) - 1| ≤ ε := by sorry
+
+theorem matchingLimit (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, ∀ A : Digraph n, arcCount A = k → incidenceExcess A = 0 →
+      |pluginDiff A - matchingShift k| ≤ ε := by sorry
+
+theorem knownCriterion (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) :
+    Tendsto (fun n => kolmogorov (fun t => (P n).real {ω | knownZ (degree x n) ω.1 ≤ t})
+      normalCDF) atTop (𝓝 0) ↔ Tendsto (fun n : ℕ => n * degree x n) atTop atTop := by sorry
+
+theorem pluginCriterion (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) :
+    Tendsto (fun n => kolmogorov (fun t => (P n).real {ω | pluginZ ω.1 ≤ t}) normalCDF)
+      atTop (𝓝 0) ↔ Tendsto (fun n : ℕ => n * degree x n ^ 2) atTop atTop := by sorry
+
+theorem collisionLaw (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) (a : ℝ) (ha : 0 ≤ a)
+    (hN : Tendsto (fun n : ℕ => n * degree x n) atTop atTop)
+    (hh : Tendsto (fun n : ℕ => n * degree x n ^ 2) atTop (𝓝 a)) :
+    Tendsto (fun n => (⟨(P n).map (fun ω => pluginDiff ω.1), inferInstance⟩ :
+      ProbabilityMeasure ℝ)) atTop
+      (@nhds (ProbabilityMeasure ℝ) _ (⟨(poissonMeasure (a/2).toNNReal).map (collisionShift a), inferInstance⟩ : ProbabilityMeasure ℝ)) := by sorry
+
+theorem matchingLaw (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) (a : ℝ) (ha : 0 ≤ a)
+    (hh : Tendsto (fun n : ℕ => n * degree x n) atTop (𝓝 a)) :
+    Tendsto (fun n => (⟨(P n).map (fun ω => pluginDiff ω.1), inferInstance⟩ :
+      ProbabilityMeasure ℝ)) atTop
+      (@nhds (ProbabilityMeasure ℝ) _ (⟨(poissonMeasure a.toNNReal).map matchingShift, inferInstance⟩ : ProbabilityMeasure ℝ)) := by sorry
 
 end ReceiverTestChallenge

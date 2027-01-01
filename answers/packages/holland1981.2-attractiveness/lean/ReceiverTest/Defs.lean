@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -221,6 +222,33 @@ def cellBounds (x : Odds) (b : ℕ → ℝ) (R : CellRows) : Prop :=
     Measure.pi fun ij : Fin n × Fin n => poissonMeasure (x n ij.1).toNNReal) ∧
   ∃ C : ℝ, 0 < C ∧ ∀ n, Integrable cellError (R n) ∧
     (∫ ω, cellError ω ∂R n) ≤ C * (degree x n + degree x n ^ 2)
+
+def countMoment (d : ℝ) := phi d / 2 + d * Real.log d
+
+def projectedVariance (d : ℝ) := devianceVariance d - d * (deriv phi d)^2
+
+def poissonResidual {n : ℕ} (d : ℝ) (Y : Fin n → ℕ) :=
+  poissonSum d Y - n * phi d - deriv phi d * ((∑ j, (Y j : ℝ)) - n*d)
+
+def sampleDegree {n : ℕ} (A : Digraph n) := arcCount A / n
+
+def pluginDiff {n : ℕ} (A : Digraph n) := receiverGain A - n * phi (sampleDegree A)
+
+def pluginZ {n : ℕ} (A : Digraph n) :=
+  if arcCount A = 0 then 0 else pluginDiff A / (Real.sqrt n * Real.sqrt (projectedVariance (sampleDegree A)))
+
+def knownZ {n : ℕ} (d : ℝ) (A : Digraph n) :=
+  (receiverGain A - n * phi d) / (Real.sqrt n * Real.sqrt (devianceVariance d))
+
+def matchingShift (k : ℕ) :=
+  2*(k:ℝ) + 2*k*((k:ℝ)-1)*Real.log (1-1/(k:ℝ))
+
+def collisionShift (a : ℝ) (k : ℕ) :=
+  1 + 4*Real.log 2*((k:ℝ)-a/2)
+
+def incidenceExcess {n : ℕ} (A : Digraph n) :=
+  ∑ i, let d := ∑ j, (arc A i j + arc A j i)
+       d * (d-1)
 
 end ReceiverTest
 -- END SHARED DEFINITIONS
