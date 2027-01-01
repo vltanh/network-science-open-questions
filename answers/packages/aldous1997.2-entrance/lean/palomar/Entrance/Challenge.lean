@@ -25,6 +25,12 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.SplitIfs
 
+/-!
+Aldous's entrance conditions characterize the law of ranked Brownian excursion lengths.
+One positive marking rate suffices to recover the conditions. The terminal statements use
+positive finite rows and the independent-edge law in `GraphArray`.
+-/
+
 @[expose] public section
 open Finset
 open scoped Classical
@@ -469,6 +475,24 @@ def Scaling (A : GraphArray) (t : ℝ) : Prop :=
   Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
   Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0)
 
+namespace Forward
+
+def running (f : ℝ → ℝ) (u : ℝ) := sSup (f '' Set.Icc 0 u)
+
+def passage (f : ℝ → ℝ) (s : ℝ) := sInf {u : ℝ | 0 ≤ u ∧ s ≤ running f u}
+
+def Excursion (f : ℝ → ℝ) (a b : ℝ) :=
+  0 ≤ a ∧ a < b ∧ f a = running f a ∧ f b = f a ∧
+    ∀ u ∈ Set.Ioo a b, f u < f a
+
+/-- The coordinates are the excursion lengths in decreasing order, with multiplicities. -/
+def Excursions (f : ℝ → ℝ) (z : MassSpace) :=
+  (∀ i, 0 ≤ z i) ∧ ∀ (i : ℕ) (r : ℝ), 0 < r →
+    (r < z i ↔ ∃ a b : Fin (i+1) → ℝ, Function.Injective a ∧
+      ∀ j, Excursion f (a j) (b j) ∧ r < b j - a j)
+
+end Forward
+
 end Entrance
 -- END SHARED DEFINITIONS
 
@@ -537,23 +561,19 @@ theorem queueBounds (I : Type) [Fintype I] (x : I → ℝ) (Ω : Type) [Measurab
     (hclock : ∀ w : ℝ, 0 ≤ w → ∀ S, μ.real {ω | marked (a ω) w = S} = draw x (q*w) S)
     (u : ℝ) (hu : 0 < u) :
     μ.real {ω | Y ω ≤ u} ≤ massEvent x s (fun z => z ≤ u) ∧
-    1 - μ.real {ω | Y ω ≤ u} ≤ massEvent x (s+q*u) (fun z => u < z) := by
-  sorry
+    1 - μ.real {ω | Y ω ≤ u} ≤ massEvent x (s+q*u) (fun z => u < z) := by sorry
 
 theorem trialIdentity (I : Type) [Fintype I] (x : I → ℝ) (r θ : ℝ) :
-    (∑ S : Finset I, draw x r S * Real.exp (θ * ∑ i ∈ S, x i)) = trial x r θ := by
-  sorry
+    (∑ S : Finset I, draw x r S * Real.exp (θ * ∑ i ∈ S, x i)) = trial x r θ := by sorry
 
 theorem truncationBound (I : Type) [Fintype I] (x : I → ℝ) (s M C v : ℝ)
     (hx : ∀ i, 0 ≤ x i) (hm : 0 ≤ M) (hM : ∀ i, x i ≤ M) (hs : 0 < s) (hv : 1 ≤ v)
     (h : Real.exp (-(C*v)) ≤ massEvent x s (fun z => z ≤ 1/v)) :
-    s * truncation x v ≤ 2 * (1+s*M) * ((C+1)*v) := by
-  sorry
+    s * truncation x v ≤ 2 * (1+s*M) * ((C+1)*v) := by sorry
 
 theorem splitMoment (I : Type) [Fintype I] (x : I → ℝ) (r θ v : ℝ)
     (hx : ∀ i, 0 ≤ x i) (hr : 0 ≤ r) (hθ : 0 ≤ θ) (hv : 0 < v) :
-    trial x r θ ≤ Real.exp ((θ + r*θ*Real.exp (θ/v^2)/v^2) * truncation x v) := by
-  sorry
+    trial x r θ ≤ Real.exp ((θ + r*θ*Real.exp (θ/v^2)/v^2) * truncation x v) := by sorry
 
 theorem escapeTime (I : ℕ → Type) [∀ n, Fintype (I n)] (x : ∀ n, I n → ℝ)
     (s : ℝ) (q : ℕ → ℝ) (F : ℕ → ℝ → ℝ) (f : ℝ → ℝ) (C K : ℝ)
@@ -564,8 +584,7 @@ theorem escapeTime (I : ℕ → Type) [∀ n, Fintype (I n)] (x : ∀ n, I n →
     (hlim : ∀ u, 0 < u → Tendsto (fun n => F n u) atTop (𝓝 (f u)))
     (hsmall : ∀ v : ℝ, 1 ≤ v → Real.exp (-(C*v)) ≤ f (1/v))
     (hlarge : ∀ᶠ u : ℝ in atTop, Real.exp (-(K*u^3)) ≤ 1 - f u) :
-    Tendsto q atTop atTop := by
-  sorry
+    Tendsto q atTop atTop := by sorry
 
 theorem levelScale (I : Type) [Fintype I] (y : I → ℝ) (q s p C L : ℝ)
     (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -577,18 +596,15 @@ theorem levelScale (I : Type) [Fintype I] (y : I → ℝ) (q s p C L : ℝ)
     (he : (∫ ω, e ω ^ 2 ∂μ) ≤ C * size y ∧ C < L^2*p)
     (h2 : p ≤ μ.real {ω | D ω 2 < s})
     (h1 : p ≤ μ.real {ω | s ≤ D ω 1 ∧ D ω (1/2) < s}) :
-    |drift y q 1| + size y ≤ 10*s + (22*L)^2 := by
-  sorry
+    |drift y q 1| + size y ≤ 10*s + (22*L)^2 := by sorry
 
 theorem jumpTransform (I : Type) [Fintype I] (c : I → ℝ) (u θ : ℝ)
     (hc : ∀ i, 0 ≤ c i) (hu : 0 ≤ u) (hθ : 0 ≤ θ) :
     Real.exp (θ*u * ∑ i, (c i)^2) * trial c u (-θ) ≤
-      Real.exp (u * (∑ i, penalty (c i) θ) + u^2*θ/2 * ∑ i, (c i)^3) := by
-  sorry
+      Real.exp (u * (∑ i, penalty (c i) θ) + u^2*θ/2 * ∑ i, (c i)^3) := by sorry
 
 theorem subquadratic (c : ℕ → ℝ) (hc : ∀ i, 0 ≤ c i) (h3 : Summable (fun i => c i ^ 3)) :
-    Tendsto (fun θ : ℝ => jumpRate c θ / θ^2) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun θ : ℝ => jumpRate c θ / θ^2) atTop (𝓝 0) := by sorry
 
 theorem varianceRate (s τ κ K L : ℝ) (p : ℝ → ℝ) (c : ℕ → ℝ)
     (hs : 0 < s) (hk : 0 ≤ κ) (hL : 0 < L) (hc : ∀ i, 0 ≤ c i)
@@ -598,8 +614,7 @@ theorem varianceRate (s τ κ K L : ℝ) (p : ℝ → ℝ) (c : ℕ → ℝ)
         κ*θ^2*u/2 + u*jumpRate c θ + u^2*θ*K/2))
     (hl : 0 < κ → ∀ ε : ℝ, 0 < ε → ∃ (g : ℝ → ℝ) (l : ℝ), 0 < l ∧
       normalizes g ((s+ε)^2/κ) l ∧ ∀ᶠ u in 𝓝[>] 0, g u ≤ p u) :
-    κ = 1 := by
-  sorry
+    κ = 1 := by sorry
 
 theorem clippedJensen (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (Z : Ω → ℝ) (G : ℝ → ℝ) (s h K u : ℝ) (hs : 0 < s) (hh : s/2 ≤ h)
@@ -607,8 +622,7 @@ theorem clippedJensen (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProb
     (he : (∫ ω, Z ω ∂μ) ≤ 0) (h2 : (∫ ω, Z ω ^ 2 ∂μ) ≤ K*u)
     (ha : Antitone G) (hc : Continuous G) (hv : ConvexOn ℝ (Set.Ici 0) G)
     (hb : ∀ z, G z ∈ Set.Icc (0:ℝ) 1) :
-    G (h + 2*K/s*u) ≤ ∫ ω, G (h + Z ω) ∂μ := by
-  sorry
+    G (h + 2*K/s*u) ≤ ∫ ω, G (h + Z ω) ∂μ := by sorry
 
 theorem shortBudget (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (Z : ℕ → ℝ → Ω → ℝ) (G : ℝ → ℝ → ℝ) (p : ℝ → ℝ) (c : ℕ → ℝ)
@@ -622,8 +636,7 @@ theorem shortBudget (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbab
       (∫ ω, Z m u ω ∂μ) ≤ 0 ∧ (∫ ω, Z m u ω ^ 2 ∂μ) ≤ K*u ∧
       Real.exp (-(u * ∑ i ∈ range m, c i)) *
         (∫ ω, G u (s + (τ-squareSum c m)*u - u^2/2 + Z m u ω) ∂μ) ≤ p u) :
-    ∃ C, IsLUB (Set.range (squareSum c)) C ∧ C ≤ τ + 2*K/s - t + Real.log 2 / s := by
-  sorry
+    ∃ C, IsLUB (Set.range (squareSum c)) C ∧ C ≤ τ + 2*K/s - t + Real.log 2 / s := by sorry
 
 theorem driftAtLevel (c : ℕ → ℝ) (s t τ C d : ℝ) (p R : ℝ → ℝ)
     (H W : ℝ → ℝ → ℝ) (hs : 0 < s) (hd : 0 < d)
@@ -635,8 +648,7 @@ theorem driftAtLevel (c : ℕ → ℝ) (s t τ C d : ℝ) (p R : ℝ → ℝ)
       Real.exp (-(u * ∑ i ∈ range m, c i)) - (C-squareSum c m)/ε ≤ W ε u ∧ W ε u ≤ 1)
     (hlo : ∀ ε : ℝ, 0 < ε → ∀ᶠ u : ℝ in 𝓝[>] 0, W ε u * H ε u ≤ p u)
     (hhi : ∀ᶠ u : ℝ in 𝓝[>] 0, p u ≤ R u) :
-    τ - C = t := by
-  sorry
+    τ - C = t := by sorry
 
 theorem identifyAtLevel (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (B R : Ω → ℝ → ℝ) (M N T : Ω → ℝ) (c : ℕ → ℝ) (τ t C s : ℝ)
@@ -647,49 +659,41 @@ theorem identifyAtLevel (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsPr
     (hn : ∀ ω, IsLUB ((fun u => B ω u - R ω u) '' Set.Icc 0 1) (N ω))
     (hp : 0 < c 0 → 0 < μ.real (lateCrossing B M T s (c 0))) (hN : Measurable N)
     (hhit : μ.real {ω | s ≤ M ω} ≤ μ.real {ω | s ≤ N ω}) :
-    τ = t ∧ ∀ i, c i = 0 := by
-  sorry
+    τ = t ∧ ∀ i, c i = 0 := by sorry
 
 theorem normalTailShape (u : ℝ) (hu : 0 < u) :
     Antitone (fun z => normalTail (z / Real.sqrt u)) ∧
     Continuous (fun z => normalTail (z / Real.sqrt u)) ∧
     ConvexOn ℝ (Set.Ici 0) (fun z => normalTail (z / Real.sqrt u)) ∧
-    ∀ z, normalTail (z / Real.sqrt u) ∈ Set.Icc (0:ℝ) 1 := by
-  sorry
+    ∀ z, normalTail (z / Real.sqrt u) ∈ Set.Icc (0:ℝ) 1 := by sorry
 
 theorem millsLimit :
     Tendsto (fun x => x * normalTail x * Real.exp (x^2/2)) atTop
-      (𝓝 (Real.sqrt (2 * Real.pi))⁻¹) := by
-  sorry
+      (𝓝 (Real.sqrt (2 * Real.pi))⁻¹) := by sorry
 
 theorem normalShift (s v b : ℝ) (hs : 0 < s) :
     normalizes (fun u => normalTail ((s+v*u+b*u^2)/Real.sqrt u)) (s^2)
-      ((Real.sqrt (2 * Real.pi))⁻¹ / s * Real.exp (-(s*v))) := by
-  sorry
+      ((Real.sqrt (2 * Real.pi))⁻¹ / s * Real.exp (-(s*v))) := by sorry
 
 theorem reflectionLimit (s a δ : ℝ) (F : ℝ → ℝ) (hs : 0 < s)
     (hF : ∀ᶠ u : ℝ in 𝓝[>] 0,
       reflected a (s+δ*u) u ≤ F u ∧ F u ≤ reflected a (s+δ*u-u^2/2) u) :
-    normalizes F (s^2) (2*((Real.sqrt (2 * Real.pi))⁻¹ / s) * Real.exp (-(s*(a+δ)))) := by
-  sorry
+    normalizes F (s^2) (2*((Real.sqrt (2 * Real.pi))⁻¹ / s) * Real.exp (-(s*(a+δ)))) := by sorry
 
 theorem gaussianLower (s ε τ κ : ℝ) (η p : ℝ → ℝ) (hs : 0 < s)
     (hε : 0 < ε) (hk : 0 < κ) (hη : Tendsto η (𝓝[>] 0) (𝓝 1))
     (h : ∀ᶠ u : ℝ in 𝓝[>] 0, η u *
       normalTail ((s+ε+τ*u-κ*u^2/2) / Real.sqrt (κ*u)) ≤ p u) :
     ∃ (g : ℝ → ℝ) (l : ℝ), 0 < l ∧ normalizes g ((s+ε)^2/κ) l ∧
-      ∀ᶠ u in 𝓝[>] 0, g u ≤ p u := by
-  sorry
+      ∀ᶠ u in 𝓝[>] 0, g u ≤ p u := by sorry
 
 theorem terminalTest (s t : ℝ) (hs : 0 < s) :
     ∃ C : ℝ, 0 < C ∧ ∀ v : ℝ, 1 ≤ v →
-      Real.exp (-(C*v)) ≤ normalTail ((s+t*(1/v)-(1/v)^2/2) / Real.sqrt (1/v)) := by
-  sorry
+      Real.exp (-(C*v)) ≤ normalTail ((s+t*(1/v)-(1/v)^2/2) / Real.sqrt (1/v)) := by sorry
 
 theorem survivalTestBound (s t : ℝ) (hs : 0 < s) :
     ∃ K : ℝ, 0 < K ∧ ∀ u : ℝ, 1 ≤ u →
-      Real.exp (-(K*u^3)) ≤ survivalTest s t u := by
-  sorry
+      Real.exp (-(K*u^3)) ≤ survivalTest s t u := by sorry
 
 theorem escapeFromObservation (I : ℕ → Type) [∀ n, Fintype (I n)] (x : ∀ n, I n → ℝ)
     (s t : ℝ) (q : ℕ → ℝ) (F : ℕ → ℝ → ℝ) (f : ℝ → ℝ)
@@ -700,21 +704,18 @@ theorem escapeFromObservation (I : ℕ → Type) [∀ n, Fintype (I n)] (x : ∀
     (hterminal : ∀ u ∈ Set.Ioc (0:ℝ) 1,
       normalTail ((s+t*u-u^2/2) / Real.sqrt u) ≤ f u)
     (hstrip : ∀ᶠ u : ℝ in atTop, survivalTest s t u ≤ 1 - f u) :
-    Tendsto q atTop atTop := by
-  sorry
+    Tendsto q atTop atTop := by sorry
 
 theorem queueCrossing (n : ℕ) (x : Fin n → ℝ) (q s : ℝ) (a : Fin n → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hq : 0 < q) (hs : 0 < s) (htie : avoidsEnds x q s a) :
     IsLeast {w : ℝ | 0 ≤ w ∧ exploration x q a w ≤ -s} (stopTime x q s a) ∧
-      ∀ u : ℝ, 0 < u → (s ≤ crossing x q a u ↔ stopTime x q s a ≤ u) := by
-  sorry
+      ∀ u : ℝ, 0 < u → (s ≤ crossing x q a u ↔ stopTime x q s a ≤ u) := by sorry
 
 theorem shiftedCDF (s : ℝ) (q : ℕ → ℝ) (F : ℕ → ℝ → ℝ) (p : ℝ → ℝ)
     (hs : 0 < s) (hq : ∀ n, 0 < q n) (hdiv : Tendsto q atTop atTop)
     (hmono : ∀ n, Monotone (F n)) (hc : ∀ u : ℝ, 0 < u → ContinuousAt p u)
     (hobs : ∀ u : ℝ, 0 < u → Tendsto (fun n => F n u) atTop (𝓝 (p u))) :
-    ∀ u : ℝ, 0 < u → Tendsto (fun n => F n (u - s / q n)) atTop (𝓝 (p u)) := by
-  sorry
+    ∀ u : ℝ, 0 < u → Tendsto (fun n => F n (u - s / q n)) atTop (𝓝 (p u)) := by sorry
 
 theorem compactBounds (N : ℕ → ℕ) (x : ∀ n, Fin (N n) → ℝ) (q : ℕ → ℝ)
     (s t K : ℝ) (F : ℕ → ℝ → ℝ) (p : ℝ → ℝ)
@@ -723,30 +724,26 @@ theorem compactBounds (N : ℕ → ℕ) (x : ∀ n, Fin (N n) → ℝ) (q : ℕ 
     (hobs : ∀ u : ℝ, 0 < u → Tendsto (fun n => F n u) atTop (𝓝 (p u))) :
     Tendsto q atTop atTop ∧
       (∀ u : ℝ, 0 < u → Tendsto (fun n => F n (u - s / q n)) atTop (𝓝 (p u))) ∧
-      ScaleBounded N x q := by
-  sorry
+      ScaleBounded N x q := by sorry
 
 theorem extractWeights (N : ℕ → ℕ) (x : ∀ n, Fin (N n) → ℝ) (q : ℕ → ℝ)
     (hx : ∀ n i, 0 < x n i) (hq : ∀ n, 0 < q n) (hb : ScaleBounded N x q)
     (φ : ℕ → ℕ) (hφ : StrictMono φ) :
-    ∃ (ψ : ℕ → ℕ) (τ b : ℝ) (c : ℕ → ℝ), StrictMono ψ ∧ Profile N x q (φ ∘ ψ) τ b c := by
-  sorry
+    ∃ (ψ : ℕ → ℕ) (τ b : ℝ) (c : ℕ → ℝ), StrictMono ψ ∧ Profile N x q (φ ∘ ψ) τ b c := by sorry
 
 theorem prefixUpper (s τ κ : ℝ) (c : ℕ → ℝ) (hi : ℝ → ℝ)
     (hc : ∀ i, 0 ≤ c i) (h3 : Summable (fun i => c i ^ 3))
     (h : PrefixFacts s τ κ c hi) :
     ∀ᶠ u : ℝ in 𝓝[>] 0, ∀ θ : ℝ, 0 < θ →
       hi u ≤ Real.exp (-θ * (s - |τ| * u - κ*u^2/2) +
-        κ*θ^2*u/2 + u*jumpRate c θ + u^2*θ*jumpCubic c/2) := by
-  sorry
+        κ*θ^2*u/2 + u*jumpRate c θ + u^2*θ*jumpCubic c/2) := by sorry
 
 theorem identifyProfile (s t τ b : ℝ) (p : ℝ → ℝ) (c : ℕ → ℝ) (lo hi : ℝ → ℝ)
     (hs : 0 < s) (hp : BrownianFacts s t p)
     (hc : ∀ i, 0 ≤ c i) (ha : Antitone c) (h3 : Summable (fun i => c i ^ 3))
     (hb : jumpCubic c ≤ b) (h : PathFacts s t (p 1) τ (b-jumpCubic c) c lo hi)
     (hsand : ∀ u : ℝ, 0 < u → lo u ≤ p u ∧ p u ≤ hi u) :
-    τ = t ∧ b = 1 ∧ ∀ i, c i = 0 := by
-  sorry
+    τ = t ∧ b = 1 ∧ ∀ i, c i = 0 := by sorry
 
 theorem arrayConverse (N : ℕ → ℕ) (x : ∀ n, Fin (N n) → ℝ) (q : ℕ → ℝ)
     (s t K : ℝ) (F : ℕ → ℝ → ℝ) (p : ℝ → ℝ)
@@ -757,8 +754,7 @@ theorem arrayConverse (N : ℕ → ℕ) (x : ∀ n, Fin (N n) → ℝ) (q : ℕ 
     Tendsto q atTop atTop ∧
     Tendsto (fun n => moment 3 (x n) / (moment 2 (x n))^3) atTop (𝓝 1) ∧
     Tendsto (fun n => q n - 1 / moment 2 (x n)) atTop (𝓝 t) ∧
-    Tendsto (fun n => largest (x n) / moment 2 (x n)) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun n => largest (x n) / moment 2 (x n)) atTop (𝓝 0) := by sorry
 
 theorem markedSubsetLaw (n : ℕ) (x : Fin n → ℝ) (q s : ℝ)
     (ν : SimpleGraph (Fin n) → ℝ) (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
@@ -766,36 +762,31 @@ theorem markedSubsetLaw (n : ℕ) (x : Fin n → ℝ) (q s : ℝ)
     (hq : 0 < q) (hs : 0 < s) (hν : EdgeLaw x q ν) (ha : ClockLaw x q μ a)
     (htie : ∀ ω, avoidsEnds x q s (a ω)) (S : Finset (Fin n)) :
     markedLaw x s ν (fun z => reached z.1 z.2 = S) =
-      μ.real {ω | marked (a ω) (stopTime x q s (a ω)) = S} := by
-  sorry
+      μ.real {ω | marked (a ω) (stopTime x q s (a ω)) = S} := by sorry
 
 theorem graphQueue (n : ℕ) (x : Fin n → ℝ) (q s : ℝ)
     (ν : SimpleGraph (Fin n) → ℝ) (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (a : Ω → Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hq : 0 < q) (hs : 0 < s) (hν : EdgeLaw x q ν) (ha : ClockLaw x q μ a)
     (htie : ∀ ω, avoidsEnds x q s (a ω)) :
-    ∀ u, μ.real {ω | stopTime x q s (a ω) - s/q ≤ u} = graphCDF x s ν u := by
-  sorry
+    ∀ u, μ.real {ω | stopTime x q s (a ω) - s/q ≤ u} = graphCDF x s ν u := by sorry
 
 theorem markContinuity (s L : ℝ) (f : ℝ → ℝ) (hs : 0 < s) (hL : 0 ≤ L)
     (hf : ∀ a b, |f a - f b| ≤ L * |a-b|) :
     (∀ z : MassSpace, Tendsto (fun m => finiteMark s f (fun i => |z i|) (range m))
       atTop (𝓝 (markKernel s f z))) ∧
     (∀ z w : MassSpace, |markKernel s f z - markKernel s f w| ≤
-      s * L * ‖z-w‖ * (‖z‖ + ‖w‖)) ∧ Continuous (markKernel s f) := by
-  sorry
+      s * L * ‖z-w‖ * (‖z‖ + ‖w‖)) ∧ Continuous (markKernel s f) := by sorry
 
 theorem markComponents (n : ℕ) (x : Fin n → ℝ) (s : ℝ) (G : SimpleGraph (Fin n))
     (f : ℝ → ℝ) (hx : ∀ i, 0 ≤ x i) :
-    (∑ M, draw x s M * f (∑ i ∈ reached G M, x i)) = markKernel s f (masses x G) := by
-  sorry
+    (∑ M, draw x s M * f (∑ i ∈ reached G M, x i)) = markKernel s f (masses x G) := by sorry
 
 theorem massTransfer (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpace))
     (s : ℝ) (p : ℝ → ℝ) (hs : 0 < s) (hA : MassLimit A μ) (hB : MassLimit B μ)
     (hp : ∀ u, 0 < u → ContinuousAt p u)
     (href : ∀ u, 0 < u → Tendsto (fun n => B.observation s n u) atTop (𝓝 (p u))) :
-    ∀ u, 0 < u → Tendsto (fun n => A.observation s n u) atTop (𝓝 (p u)) := by
-  sorry
+    ∀ u, 0 < u → Tendsto (fun n => A.observation s n u) atTop (𝓝 (p u)) := by sorry
 
 theorem graphConverse (A : GraphArray) (s t K : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hclock : ∀ n, ClockEstimate (A.x n) (A.q n) s K) (hp : BrownianFacts s t p)
@@ -804,8 +795,7 @@ theorem graphConverse (A : GraphArray) (s t K : ℝ) (p : ℝ → ℝ) (hs : 0 <
     Tendsto A.q atTop atTop ∧
     Tendsto (fun n => moment 3 (A.x n) / (moment 2 (A.x n))^3) atTop (𝓝 1) ∧
     Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
-    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by sorry
 
 theorem massConverse (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpace))
     (s t K : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
@@ -816,19 +806,16 @@ theorem massConverse (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpac
     Tendsto A.q atTop atTop ∧
     Tendsto (fun n => moment 3 (A.x n) / (moment 2 (A.x n))^3) atTop (𝓝 1) ∧
     Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
-    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by sorry
 
 theorem signMaximum (n : ℕ) (w rank : Fin n → ℝ)
     (U : (Fin n → Bool) → Finset (Fin n))
     (hU : ∀ σ, ∀ i ∈ U σ, ∀ j, rank j ≤ rank i → j ∈ U σ) :
     (∑ σ : Fin n → Bool, (∑ i ∈ U σ, if σ i then w i else -w i)^2) ≤
-      8 * (Fintype.card (Fin n → Bool) : ℝ) * ∑ i, (w i)^2 := by
-  sorry
+      8 * (Fintype.card (Fin n → Bool) : ℝ) * ∑ i, (w i)^2 := by sorry
 
 theorem clockEstimate (n : ℕ) (x : Fin n → ℝ) (q s : ℝ)
-    (hx : ∀ i, 0 < x i) (hq : 0 < q) (hs : 0 < s) : ClockEstimate x q s 128 := by
-  sorry
+    (hx : ∀ i, 0 < x i) (hq : 0 < q) (hs : 0 < s) : ClockEstimate x q s 128 := by sorry
 
 theorem graphNecessity (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hp : BrownianFacts s t p) (hpath : LimitFacts A.N A.x A.q s t (p 1) (A.observation s))
@@ -836,8 +823,7 @@ theorem graphNecessity (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < 
     Tendsto A.q atTop atTop ∧
     Tendsto (fun n => moment 3 (A.x n) / (moment 2 (A.x n))^3) atTop (𝓝 1) ∧
     Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
-    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by sorry
 
 theorem massNecessity (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpace))
     (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s) (hp : BrownianFacts s t p)
@@ -847,37 +833,31 @@ theorem massNecessity (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpa
     Tendsto A.q atTop atTop ∧
     Tendsto (fun n => moment 3 (A.x n) / (moment 2 (A.x n))^3) atTop (𝓝 1) ∧
     Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
-    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by sorry
 
 theorem weakCrossing (M : ℕ → Measure ℝ) (L : Measure ℝ) (s : ℝ)
     (hM : ∀ n, IsProbabilityMeasure (M n)) (hL : IsProbabilityMeasure L) (hw : WeakReal M L) :
     (∀ v < L.real (Set.Ioi s), ∀ᶠ n in atTop, v ≤ (M n).real (Set.Ioi s)) ∧
-    (∀ v > L.real (Set.Ici s), ∀ᶠ n in atTop, (M n).real (Set.Ici s) ≤ v) := by
-  sorry
+    (∀ v > L.real (Set.Ici s), ∀ᶠ n in atTop, (M n).real (Set.Ici s) ≤ v) := by sorry
 
 theorem supremumCDF (A : GraphArray) (n : ℕ) (s u : ℝ) (hs : 0 < s) (hu : 0 < u) :
     IsProbabilityMeasure (A.supremumLaw n u) ∧
-      (A.supremumLaw n u).real (Set.Ici s) = A.observation s n (u-s/A.q n) := by
-  sorry
+      (A.supremumLaw n u).real (Set.Ici s) = A.observation s n (u-s/A.q n) := by sorry
 
 theorem referenceObservation (A : GraphArray) (s : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hc : ∀ u, 0 < u → ContinuousAt p u) (hr : ReferenceSuprema A s p) :
-    ∀ u, 0 < u → Tendsto (fun n => A.observation s n u) atTop (𝓝 (p u)) := by
-  sorry
+    ∀ u, 0 < u → Tendsto (fun n => A.observation s n u) atTop (𝓝 (p u)) := by sorry
 
 theorem processComparisons (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (B J : Ω → ℝ → ℝ) (T : Ω → ℕ → ℝ) (s t p₁ τ κ : ℝ)
     (c : ℕ → ℝ) (hs : 0 < s) (hc : ∀ i, 0 ≤ c i)
     (h : ProcessFacts μ B J T s t p₁ τ κ c) :
     PathFacts s t p₁ τ κ c (fun u => μ.real {ω | s < peak (height B J τ κ) u ω})
-      (fun u => μ.real {ω | s ≤ peak (height B J τ κ) u ω}) := by
-  sorry
+      (fun u => μ.real {ω | s ≤ peak (height B J τ κ) u ω}) := by sorry
 
 theorem profilePassage (A : GraphArray) (s t p₁ : ℝ) (hs : 0 < s)
     (h : ProfileLimits A s t p₁) :
-    LimitFacts A.N A.x A.q s t p₁ (A.observation s) := by
-  sorry
+    LimitFacts A.N A.x A.q s t p₁ (A.observation s) := by sorry
 
 theorem singleMarkConverse (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hp : BrownianFacts s t p) (h : ProfileLimits A s t (p 1))
@@ -885,8 +865,7 @@ theorem singleMarkConverse (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 
     Tendsto A.q atTop atTop ∧
     Tendsto (fun n => moment 3 (A.x n) / (moment 2 (A.x n))^3) atTop (𝓝 1) ∧
     Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
-    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by sorry
 
 theorem componentConverse (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpace))
     (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s) (hp : BrownianFacts s t p)
@@ -895,23 +874,20 @@ theorem componentConverse (A B : GraphArray) (μ : @Measure MassSpace (borel Mas
     Tendsto A.q atTop atTop ∧
     Tendsto (fun n => moment 3 (A.x n) / (moment 2 (A.x n))^3) atTop (𝓝 1) ∧
     Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
-    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by sorry
 
 theorem prefixMaximum (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (T : Ω → ℕ → ℝ) (c : ℕ → ℝ)
     (h : DriverLaw μ B T c) (hc : ∀ i, 0 ≤ c i) (s τ κ u : ℝ) (hk : 0 ≤ κ) (hu : 0 < u)
     (m : ℕ) (θ δ : ℝ) (hθ : 0 < θ) (hδ : 0 < δ) :
     μ.real {ω | s-δ < peak (height B (jumpPrefix c T m) τ κ) u ω} ≤
-      prefixTest s τ κ c u θ δ m := by
-  sorry
+      prefixTest s τ κ c u θ δ m := by sorry
 
 theorem driverPaths (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (T : Ω → ℕ → ℝ) (c : ℕ → ℝ)
     (h : DriverLaw μ B T c) (hc : ∀ i, 0 ≤ c i) (hsum : Summable (fun i => c i ^ 3))
     (s t p₁ τ κ : ℝ) (hk : 0 ≤ κ) (hw : WienerCrossings μ B s t p₁) :
-    ∃ T' : Ω → ℕ → ℝ, T' =ᵐ[μ] T ∧ ProcessFacts μ B (jumpSum c T') T' s t p₁ τ κ c := by
-  sorry
+    ∃ T' : Ω → ℕ → ℝ, T' =ᵐ[μ] T ∧ ProcessFacts μ B (jumpSum c T') T' s t p₁ τ κ c := by sorry
 
 theorem driverMarkConverse (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hp : BrownianFacts s t p) (h : DriverLimits A s t (p 1))
@@ -919,8 +895,7 @@ theorem driverMarkConverse (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 
     Tendsto A.q atTop atTop ∧
     Tendsto (fun n => moment 3 (A.x n) / (moment 2 (A.x n))^3) atTop (𝓝 1) ∧
     Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
-    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by sorry
 
 theorem driverComponentConverse (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpace))
     (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s) (hp : BrownianFacts s t p)
@@ -929,23 +904,20 @@ theorem driverComponentConverse (A B : GraphArray) (μ : @Measure MassSpace (bor
     Tendsto A.q atTop atTop ∧
     Tendsto (fun n => moment 3 (A.x n) / (moment 2 (A.x n))^3) atTop (𝓝 1) ∧
     Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
-    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0) := by sorry
 
 theorem profileSupremum (A : GraphArray) (ρ : ℕ → ℕ) (τ b : ℝ) (c : ℕ → ℝ)
     (hp : Profile A.N A.x A.q ρ τ b c) (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (T : Ω → ℕ → ℝ) (h : DriverLaw μ B T c)
     (u : ℝ) (hu : 0 < u) :
     WeakReal (fun k => A.supremumLaw (ρ k) u)
-      (μ.map (peak (height B (jumpSum c T) τ (b-jumpCubic c)) u)) := by
-  sorry
+      (μ.map (peak (height B (jumpSum c T) τ (b-jumpCubic c)) u)) := by sorry
 
 theorem universalProfiles (A : GraphArray) (s t p₁ : ℝ) (Ω : Type) [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ)
     (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
     (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
-    (hw : WienerCrossings μ B s t p₁) : DriverLimits A s t p₁ := by
-  sorry
+    (hw : WienerCrossings μ B s t p₁) : DriverLimits A s t p₁ := by sorry
 
 theorem scaledProfile (A : GraphArray) (t : ℝ) (ha : Scaling A t) :
     Tendsto A.q atTop atTop ∧ Profile A.N A.x A.q id t 1 (fun _ => 0) := by sorry
@@ -974,11 +946,31 @@ theorem commonLimit (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel
     (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ) :
     Scaling A t := by sorry
 
-theorem componentCriterion (A : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
-    (hforward : ∀ G : GraphArray, Scaling G t → MassLimit G ν)
-    (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (B : Ω → ℝ → ℝ) (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
-    (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ) :
+theorem existsWiener :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
+      (B : Ω → ℝ → ℝ), Measurable B ∧ (∀ ω, Continuous (B ω)) ∧
+      ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ := by sorry
+
+theorem entranceCriterion (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
+    (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
+    (t : ℝ) :
+    letI := borel MassSpace
+    ∃ Z : Ω → MassSpace, Measurable Z ∧
+      (∀ᵐ ω ∂μ, Forward.Excursions (basePath B t ω) (Z ω)) ∧
+      ∀ A : GraphArray, MassLimit A (μ.map Z) ↔ Scaling A t := by sorry
+
+theorem rankedCriterion (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
+    (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
+    (t : ℝ)
+    (Z : Ω → MassSpace) (hZ : @Measurable Ω MassSpace _ (borel MassSpace) Z)
+    (he : ∀ᵐ ω ∂μ, Forward.Excursions (basePath B t ω) (Z ω)) (A : GraphArray) :
+    letI := borel MassSpace
+    MassLimit A (μ.map Z) ↔ Scaling A t := by sorry
+
+theorem sharedCriterion (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
+    (hG : Scaling G t) (hg : MassLimit G ν) :
     MassLimit A ν ↔ Scaling A t := by sorry
 
 end EntranceChallenge

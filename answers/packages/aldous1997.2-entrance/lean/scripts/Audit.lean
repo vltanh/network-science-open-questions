@@ -5,78 +5,117 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all Entrance.Avoidance
+import all Entrance.BrownianShift
+import all Entrance.Budget
+import all Entrance.Characteristic
+import all Entrance.Clock
+import all Entrance.ClockFactor
+import all Entrance.ClockMoments
+import all Entrance.Comparisons
+import all Entrance.Components
+import all Entrance.Conditioning
+import all Entrance.Converse
+import all Entrance.Copies
+import all Entrance.Criteria
+import all Entrance.Curve
 import all Entrance.Defs
 import all Entrance.Drift
+import all Entrance.DriftedNormal
+import all Entrance.Driver
+import all Entrance.DyadicPaths
+import all Entrance.DyadicTail
+import all Entrance.Escape
+import all Entrance.ExpLaw
+import all Entrance.FactorLimit
+import all Entrance.Filtration
+import all Entrance.First
+import all Entrance.FixedScale
+import all Entrance.ForwardBase
+import all Entrance.ForwardBins
+import all Entrance.ForwardBound
+import all Entrance.ForwardCollision
+import all Entrance.ForwardCompact
+import all Entrance.ForwardCover
+import all Entrance.ForwardExcursions
+import all Entrance.ForwardIntervals
+import all Entrance.ForwardLimit
+import all Entrance.ForwardMoment
+import all Entrance.ForwardPairs
+import all Entrance.ForwardPassage
+import all Entrance.ForwardRank
+import all Entrance.ForwardScheme
+import all Entrance.ForwardSort
+import all Entrance.ForwardTail
+import all Entrance.ForwardTransfer
+import all Entrance.ForwardWeak
+import all Entrance.Gaussian
+import all Entrance.Graph
+import all Entrance.GraphLaw
+import all Entrance.GridLaw
+import all Entrance.GridReflection
+import all Entrance.Increments
+import all Entrance.InverseFDD
+import all Entrance.InverseGrid
+import all Entrance.InverseGrowth
+import all Entrance.InverseInterior
+import all Entrance.InverseLevel
+import all Entrance.InverseMonitor
+import all Entrance.InverseQuantize
+import all Entrance.InverseReadings
+import all Entrance.InverseTests
+import all Entrance.JointPassage
+import all Entrance.JumpMass
+import all Entrance.JumpRate
+import all Entrance.Kernel
+import all Entrance.LineMaximum
+import all Entrance.Marked
+import all Entrance.Marking
+import all Entrance.Maximal
+import all Entrance.Mesh
+import all Entrance.NestedBoundary
+import all Entrance.NestedComponents
+import all Entrance.NestedFibers
+import all Entrance.NestedGroups
+import all Entrance.NestedInduction
+import all Entrance.NestedJoint
+import all Entrance.NestedTrace
+import all Entrance.Observations
+import all Entrance.Observed
+import all Entrance.OneLevel
+import all Entrance.Oscillation
+import all Entrance.Overshoot
+import all Entrance.Passage
+import all Entrance.Port
+import all Entrance.Prefixes
+import all Entrance.ProfileTest
+import all Entrance.Profiles
 import all Entrance.Queue
+import all Entrance.Ranked
+import all Entrance.ReflectedLaw
+import all Entrance.Residual
 import all Entrance.Return
 import all Entrance.Rigidity
-import all Entrance.Scale
-import all Entrance.Trials
-import all Entrance.Escape
-import all Entrance.FixedScale
-import all Entrance.JumpRate
-import all Entrance.Variance
-import all Entrance.Budget
-import all Entrance.OneLevel
-import all Entrance.Gaussian
-import all Entrance.Tails
-import all Entrance.Clock
-import all Entrance.Observed
-import all Entrance.Profiles
-import all Entrance.ProfileTest
-import all Entrance.Converse
-import all Entrance.Graph
-import all Entrance.Avoidance
-import all Entrance.GraphLaw
-import all Entrance.Marking
-import all Entrance.Kernel
-import all Entrance.Components
-import all Entrance.Transfer
-import all Entrance.Marked
-import all Entrance.Signs
-import all Entrance.Copies
-import all Entrance.Swap
-import all Entrance.ExpLaw
-import all Entrance.Symmetrize
-import all Entrance.Maximal
-import all Entrance.Port
-import all Entrance.Observations
-import all Entrance.Residual
-import all Entrance.JumpMass
-import all Entrance.Comparisons
-import all Entrance.Passage
-import all Entrance.First
-import all Entrance.Filtration
-import all Entrance.Prefixes
-import all Entrance.ClockMoments
-import all Entrance.Series
-import all Entrance.Conditioning
-import all Entrance.Driver
 import all Entrance.Rows
-import all Entrance.Oscillation
-import all Entrance.Mesh
-import all Entrance.ClockFactor
-import all Entrance.FactorLimit
-import all Entrance.Increments
-import all Entrance.Characteristic
-import all Entrance.GridLaw
-import all Entrance.Suprema
-import all Entrance.Universal
+import all Entrance.Scale
 import all Entrance.Scaling
-import all Entrance.UniformRows
-import all Entrance.DriftedNormal
-import all Entrance.GridReflection
-import all Entrance.Overshoot
-import all Entrance.ReflectedLaw
-import all Entrance.LineMaximum
-import all Entrance.TerminalStrip
-import all Entrance.BrownianShift
-import all Entrance.Curve
+import all Entrance.Series
+import all Entrance.Signs
 import all Entrance.SmallSteps
-import all Entrance.Support
-import all Entrance.WienerFacts
-import all Entrance.Criteria
 import all Entrance.Solution
+import all Entrance.Support
+import all Entrance.Suprema
+import all Entrance.Swap
+import all Entrance.Symmetrize
+import all Entrance.Tails
+import all Entrance.TerminalStrip
+import all Entrance.Transfer
+import all Entrance.Trials
+import all Entrance.UniformRows
+import all Entrance.Universal
+import all Entrance.Variance
+import all Entrance.WienerExistence
+import all Entrance.WienerFacts
 
 open Lean Elab Command
 
@@ -85,13 +124,13 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``Entrance.queueIdentity),
-   ("Lemma 2", ``Entrance.curvature),
-   ("Lemma 3", ``Entrance.driftTest),
-   ("Lemma 4", ``Entrance.scaleBound),
-   ("Lemma 5", ``Entrance.squareBudget),
-   ("Theorem 6", ``Entrance.identify),
-   ("Lemma 7", ``Entrance.inputLimits),
+  [("lem:queue", ``Entrance.queueIdentity),
+   ("lem:curvature", ``Entrance.curvature),
+   ("lem:test", ``Entrance.driftTest),
+   ("lem:scale", ``Entrance.scaleBound),
+   ("lem:budget", ``Entrance.squareBudget),
+   ("thm:identify", ``Entrance.identify),
+   ("lem:return", ``Entrance.inputLimits),
    ("lem:clock-test", ``Entrance.queueBounds),
    ("lem:draw-product", ``Entrance.trialIdentity),
    ("lem:truncation", ``Entrance.truncationBound),
@@ -149,7 +188,18 @@ meta def paperResults : List (String × Name) :=
    ("lem:wiener", ``Entrance.wienerLaw),
    ("thm:marked", ``Entrance.markedCriterion),
    ("thm:common", ``Entrance.commonLimit),
-   ("thm:component", ``Entrance.componentCriterion)]
+   ("lem:sorting", ``Entrance.Forward.sortCost),
+   ("lem:joint", ``Entrance.Forward.jointMark),
+   ("lem:jointpassage", ``Entrance.Forward.jointPassage),
+   ("lem:regular", ``Entrance.Forward.regularBase),
+   ("lem:samplelimit", ``Entrance.Forward.sampleLimit),
+   ("lem:risk", ``Entrance.Forward.Estimates.sampleRisk),
+   ("lem:excursions", ``Entrance.Forward.sampleExcursions),
+   ("thm:forward", ``Entrance.Forward.recover),
+   ("lem:exists", ``Entrance.Wiener.existsWiener),
+   ("thm:component", ``Entrance.entranceCriterion),
+   ("thm:ranked", ``Entrance.rankedCriterion),
+   ("thm:shared", ``Entrance.sharedCriterion)]
 
 meta def solutionResults : List Name :=
   [``EntranceChallenge.queueIdentity,
@@ -216,7 +266,10 @@ meta def solutionResults : List Name :=
    ``EntranceChallenge.wienerLaw,
    ``EntranceChallenge.markedCriterion,
    ``EntranceChallenge.commonLimit,
-   ``EntranceChallenge.componentCriterion]
+   ``EntranceChallenge.existsWiener,
+   ``EntranceChallenge.entranceCriterion,
+   ``EntranceChallenge.rankedCriterion,
+   ``EntranceChallenge.sharedCriterion]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

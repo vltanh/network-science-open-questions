@@ -469,5 +469,23 @@ def Scaling (A : GraphArray) (t : ℝ) : Prop :=
   Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
   Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0)
 
+namespace Forward
+
+def running (f : ℝ → ℝ) (u : ℝ) := sSup (f '' Set.Icc 0 u)
+
+def passage (f : ℝ → ℝ) (s : ℝ) := sInf {u : ℝ | 0 ≤ u ∧ s ≤ running f u}
+
+def Excursion (f : ℝ → ℝ) (a b : ℝ) :=
+  0 ≤ a ∧ a < b ∧ f a = running f a ∧ f b = f a ∧
+    ∀ u ∈ Set.Ioo a b, f u < f a
+
+/-- The coordinates are the excursion lengths in decreasing order, with multiplicities. -/
+def Excursions (f : ℝ → ℝ) (z : MassSpace) :=
+  (∀ i, 0 ≤ z i) ∧ ∀ (i : ℕ) (r : ℝ), 0 < r →
+    (r < z i ↔ ∃ a b : Fin (i+1) → ℝ, Function.Injective a ∧
+      ∀ j, Excursion f (a j) (b j) ∧ r < b j - a j)
+
+end Forward
+
 end Entrance
 -- END SHARED DEFINITIONS

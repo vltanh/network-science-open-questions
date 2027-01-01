@@ -1,6 +1,6 @@
 module
 
-public import Entrance.Criteria
+public import Entrance.Ranked
 
 public section
 open Finset
@@ -518,12 +518,35 @@ theorem commonLimit (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel
     Scaling A t := by
   exact Entrance.commonLimit A G t ν hG ha hg Ω μ B hm hc hb
 
-theorem componentCriterion (A : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
-    (hforward : ∀ G : GraphArray, Scaling G t → MassLimit G ν)
-    (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (B : Ω → ℝ → ℝ) (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
-    (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ) :
+theorem existsWiener :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
+      (B : Ω → ℝ → ℝ), Measurable B ∧ (∀ ω, Continuous (B ω)) ∧
+      ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ := by
+  exact Entrance.Wiener.existsWiener
+
+theorem entranceCriterion (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
+    (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
+    (t : ℝ) :
+    letI := borel MassSpace
+    ∃ Z : Ω → MassSpace, Measurable Z ∧
+      (∀ᵐ ω ∂μ, Forward.Excursions (basePath B t ω) (Z ω)) ∧
+      ∀ A : GraphArray, MassLimit A (μ.map Z) ↔ Scaling A t := by
+  exact Entrance.entranceCriterion Ω μ B hm hc hb t
+
+theorem rankedCriterion (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
+    (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
+    (t : ℝ)
+    (Z : Ω → MassSpace) (hZ : @Measurable Ω MassSpace _ (borel MassSpace) Z)
+    (he : ∀ᵐ ω ∂μ, Forward.Excursions (basePath B t ω) (Z ω)) (A : GraphArray) :
+    letI := borel MassSpace
+    MassLimit A (μ.map Z) ↔ Scaling A t := by
+  exact Entrance.rankedCriterion Ω μ B hm hc hb t Z hZ he A
+
+theorem sharedCriterion (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
+    (hG : Scaling G t) (hg : MassLimit G ν) :
     MassLimit A ν ↔ Scaling A t := by
-  exact Entrance.componentCriterion A t ν hforward Ω μ B hm hc hb
+  exact Entrance.sharedCriterion A G t ν hG hg
 
 end EntranceChallenge
