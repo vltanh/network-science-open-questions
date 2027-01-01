@@ -2,15 +2,17 @@
 
 [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof coverage](docs/alignment.md) · [Comparator](lean/palomar/ReceiverTest/comparator.json) · [Credits](CREDITS.md)
 
-[Holland and Leinhardt](../../../questions/holland1981.2.json) ask about testing equal attractiveness while estimating sender effects and reciprocity. The draft defines the statistic by likelihood suprema to include empty margins.
+[Holland and Leinhardt](../../../questions/holland1981.2.json) ask how to calibrate the likelihood ratio test for equal attractiveness in a directed network when both models fit sender effects and reciprocity. The statistic uses suprema to cover empty margins.
 
-Suppose the sender odds are mutually comparable and bounded above and the log reciprocity parameter stays bounded. The proposed chi-square approximation with $n-1$ degrees of freedom is valid in Kolmogorov distance exactly when the expected mean out-degree grows faster than $\sqrt n$. If the sum of sender odds divided by $\sqrt n$ tends to $a>0$, the limiting displacement in chi-square standard deviations is $1/(6\sqrt 2\,a)$.
+For mutually comparable sender odds bounded above and bounded log reciprocity, the $\chi^2_{n-1}$ approximation holds in Kolmogorov distance exactly when the expected mean out-degree grows faster than $\sqrt n$. If that mean divided by $\sqrt n$ tends to $a\in(0,\infty)$, the limiting displacement is $1/(6\sqrt2\,a)$ in chi-square standard deviations.
 
-For mean degrees bounded below, the draft gives a normal calibration using the observed mean degree and moments of a Poisson deviance. Its variance accounts for fitting the mean. Arbitrarily mixed sender scales and diverging reciprocity are outside the classification.
+Write $d$ for the sum of the sender odds. Centering and scaling by Poisson deviance moments gives a normal limit precisely when $nd\to\infty$. Replacing $d$ by the observed mean degree requires a variance adjustment and $nd^2\to\infty$. At the lower boundary of this approximation receivers with two incoming arcs give a Poisson fluctuation, and the optimized network likelihood contributes an additive constant. The paper gives the limiting law for bounded expected total count as well.
 
-## Verification
+Lean proves deterministic comparisons, including bounds on both likelihood suprema through the explicit loopless margin law, Poisson series estimates and the normal comparison with stated approximation errors. The stochastic estimates, their application to the model and the limit laws are manuscript arguments. The threshold does not classify unbounded log reciprocity or arbitrary mixtures of sender scales. Expert review is open.
 
-Run from this directory with Python 3.11 or later and the pinned Lean toolchain.
+## Reproduction
+
+Use Python 3.11 or later with assertions enabled and the pinned Lean toolchain.
 
 ~~~sh
 sha256sum -c MANIFEST.sha256
@@ -19,6 +21,6 @@ python3 -B checks/receiver.py
 python3 -B checks/replay.py
 ~~~
 
-For a clean replay extract [the archive](submission.zip) in an empty directory. Run `lake build` there and `python3 -B checks/replay.py /path/to/extracted/project` here. The replay audits axioms and compares fresh exports with Lean, Nanoda and verified Con-Ron.
+The [finite checks](checks/receiver.py) test projections, information and margin identities in rational arithmetic. They compare Poisson fits with column deviances and check moment bounds, sparse trial laws and the limiting corrections on directed matchings. The likelihood calculations use decimal arithmetic.
 
-The [finite checks](checks/receiver.py) verify dyad projections, profile information and expected quadratic gains using rational arithmetic. They compare the full-square Poisson fit with the deviance reduction on small tables including empty margins, certify rational bounds on logarithms and evaluate moments in decimal arithmetic. The [Lean statements](lean/palomar/ReceiverTest/Challenge.lean) cover the numbered finite results. The limiting laws and model-specific estimates are manuscript arguments.
+For a clean replay, extract [the archive](submission.zip) into an empty directory and run `lake build` there. From this package run `python3 -B checks/replay.py /path/to/extracted/project` to audit axioms and compare fresh exports with Lean, Nanoda and verified Con-Ron.
