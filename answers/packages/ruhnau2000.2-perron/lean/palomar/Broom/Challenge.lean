@@ -14,8 +14,7 @@ public import Mathlib.Tactic.GCongr
 # The largest share of eigenvector centrality
 
 The optimization ranges over finite connected simple undirected graphs.
-A positive weight vector
-satisfies the adjacency eigenvector equations when the weights of the neighbors of
+A positive weight vector satisfies the adjacency eigenvector equations when the weights of the neighbors of
 each vertex sum to its own weight times a common number x. The Perron results prove
 existence, uniqueness up to scale and dominance over all eigenvalue norms.
 
@@ -56,6 +55,10 @@ is a broom. In `peakStability`, the sum of the absolute errors on the leaves
 and along the path through depth R, the mass outside these vertices, and
 the geometric tail beyond R is less than the prescribed tolerance.
 `eventualBroom` characterizes mass at most four at sufficiently large order.
+`RootFork` describes the second extremizer for large orders. Its total weight
+lies strictly above four and below four plus 128 divided by two to the power
+of the order. `secondExtremum` characterizes that interval, `forkAttainment`
+realizes the shape and `forkLimit` gives the sharp asymptotic constant.
 -/
 
 @[expose] public section
@@ -182,6 +185,24 @@ structure FirstFork {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     extends BroomPrefix G o L p i where
   fork : ∃ a b : V, a ≠ b ∧ a ∉ L ∧ b ∉ L ∧
     (∀ j, j ≤ i → a ≠ p j ∧ b ≠ p j) ∧ G.Adj (p i) a ∧ G.Adj (p i) b
+
+/-- A path of length i with five leaves attached to the initial vertex
+and two leaves attached to the final vertex. The size excludes extra vertices. -/
+def RootFork {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (i : ℕ) : Prop :=
+  Fintype.card V = i + 8 ∧ ∃ (L : Finset V) (p : ℕ → V) (a b : V),
+    BroomPrefix G o L p i ∧ a ≠ b ∧ a ∉ L ∧ b ∉ L ∧
+    (∀ j, j ≤ i → a ≠ p j ∧ b ≠ p j) ∧
+    G.neighborFinset a = {p i} ∧ G.neighborFinset b = {p i} ∧
+    G.neighborFinset (p i) = {p (i-1), a, b}
+
+/-- An explicit forked broom. The left summand consists of the leaves. -/
+def forkGraph (i : ℕ) : SimpleGraph (Fin 7 ⊕ Fin (i+1)) :=
+  SimpleGraph.fromRel fun u v =>
+    match u, v with
+    | .inl k, .inr j => j.val = if k.val < 5 then 0 else i
+    | .inr a, .inr b => a.val + 1 = b.val
+    | _, _ => False
 
 end Broom
 -- END SHARED DEFINITIONS
@@ -446,5 +467,35 @@ theorem eventualBroom :
       (G : SimpleGraph V) [DecidableRel G.Adj] (C : G.Connected)
       (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w) (hn : N ≤ Fintype.card V),
       (∑ v, w v ≤ 4 ↔ RootBroom G o (Fintype.card V - 6)) := by sorry
+
+theorem otherForkBound {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+    (L : Finset V) (p : ℕ → V) (i : ℕ) (F : FirstFork G o L p i)
+    (hi : 12 ≤ i) (hx : |x - 5/2| < 1/1000)
+    (h : ¬ RootFork G o (Fintype.card V - 8)) :
+    4 + 128 / 2 ^ Fintype.card V < ∑ v, w v := by sorry
+
+theorem forkCost {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+    (i : ℕ) (F : RootFork G o i) :
+    5/2 < x ∧ (∑ v, w v) < 4 + 128 / 2 ^ Fintype.card V := by sorry
+
+theorem forkAttainment (i : ℕ) (hi : 2 ≤ i) :
+    Fintype.card (Fin 7 ⊕ Fin (i+1)) = i+8 ∧ (forkGraph i).Connected ∧
+    RootFork (forkGraph i) (.inr 0) i ∧
+    ∃ (x : ℝ) (w : Fin 7 ⊕ Fin (i+1) → ℝ), Peak (forkGraph i) (.inr 0) x w := by sorry
+
+theorem forkLimit :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (o : V) (x : ℝ) (w : V → ℝ)
+      (E : Peak G o x w) (i : ℕ) (F : RootFork G o i) (hn : N ≤ Fintype.card V),
+      |2 ^ Fintype.card V * ((∑ v, w v) - 4) - 128| < ε := by sorry
+
+theorem secondExtremum :
+    ∃ N : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w) (hn : N ≤ Fintype.card V),
+      (4 < ∑ v, w v ∧ (∑ v, w v) ≤ 4 + 128 / 2 ^ Fintype.card V ↔
+        RootFork G o (Fintype.card V - 8)) := by sorry
 
 end BroomChallenge

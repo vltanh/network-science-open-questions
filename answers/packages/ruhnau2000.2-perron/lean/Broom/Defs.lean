@@ -135,5 +135,23 @@ structure FirstFork {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   fork : ∃ a b : V, a ≠ b ∧ a ∉ L ∧ b ∉ L ∧
     (∀ j, j ≤ i → a ≠ p j ∧ b ≠ p j) ∧ G.Adj (p i) a ∧ G.Adj (p i) b
 
+/-- A path of length i with five leaves attached to the initial vertex
+and two leaves attached to the final vertex. The size excludes extra vertices. -/
+def RootFork {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (i : ℕ) : Prop :=
+  Fintype.card V = i + 8 ∧ ∃ (L : Finset V) (p : ℕ → V) (a b : V),
+    BroomPrefix G o L p i ∧ a ≠ b ∧ a ∉ L ∧ b ∉ L ∧
+    (∀ j, j ≤ i → a ≠ p j ∧ b ≠ p j) ∧
+    G.neighborFinset a = {p i} ∧ G.neighborFinset b = {p i} ∧
+    G.neighborFinset (p i) = {p (i-1), a, b}
+
+/-- An explicit forked broom. The left summand consists of the leaves. -/
+def forkGraph (i : ℕ) : SimpleGraph (Fin 7 ⊕ Fin (i+1)) :=
+  SimpleGraph.fromRel fun u v =>
+    match u, v with
+    | .inl k, .inr j => j.val = if k.val < 5 then 0 else i
+    | .inr a, .inr b => a.val + 1 = b.val
+    | _, _ => False
+
 end Broom
 -- END SHARED DEFINITIONS
