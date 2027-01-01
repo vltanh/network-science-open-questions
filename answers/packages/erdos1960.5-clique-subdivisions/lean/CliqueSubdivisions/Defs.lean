@@ -8,6 +8,10 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Logic.Equiv.Fintype
+
 /-! Finite graphs, the full minimum-degree-two core and a supply of
 disjoint arms for routing subdivisions. -/
 
@@ -140,6 +144,113 @@ def pivots (P : Finset (Fin n) → Prop) (S : Finset (Fin n)) : Finset (Fin n) :
 /-- The first success at zero-based position m, assuming failure initially. -/
 def atStep (P : Finset (Fin n) → Prop) (π : Equiv.Perm (Fin n)) (m : Fin n) : Prop :=
   P (through π m) ∧ ¬ P ((Iio m).image π) ∧ ∀ i < m, ¬ P (through π i)
+
+end
+
+end CliqueSubdivisions
+
+namespace CliqueSubdivisions
+
+open Finset Filter Topology
+open scoped BigOperators Classical
+
+noncomputable section
+
+variable {n k : ℕ}
+
+/-- An edge index records an unordered pair of distinct vertices. -/
+def edgeLabels (n : ℕ) :
+    Fin (n.choose 2) ≃ ↥((univ : Finset (Fin n)).powersetCard 2) :=
+  Fintype.equivOfCardEq (by simp)
+
+abbrev EdgeSet (n : ℕ) := Finset (Fin (n.choose 2))
+abbrev Ordering (n : ℕ) := Equiv.Perm (Fin (n.choose 2))
+
+def host (S : EdgeSet n) : SimpleGraph (Fin n) where
+  Adj x y := x ≠ y ∧ ∃ e ∈ S, (edgeLabels n e).val = {x,y}
+  symm := ⟨by
+    rintro x y ⟨h,e,he,heq⟩
+    exact ⟨h.symm,e,he,heq.trans (pair_comm x y)⟩⟩
+  loopless := ⟨fun x h => h.1 rfl⟩
+
+/-- The edge set after exactly m steps, constant beyond exhaustion. -/
+def reveal (π : Equiv.Perm (Fin n)) (m : ℕ) : Finset (Fin n) :=
+  (univ.filter fun i : Fin n => i.val < m).image π
+
+def uniformOrder (_π : Equiv.Perm (Fin n)) : ℝ :=
+  (Fintype.card (Equiv.Perm (Fin n)) : ℝ)⁻¹
+
+/-- Mass of an individual edge set in the independent experiment. -/
+def independent (p : ℝ) (S : Finset (Fin n)) : ℝ :=
+  p ^ S.card * (1-p) ^ (n-S.card)
+
+def width (n D : ℕ) : ℝ := (n : ℝ) ^ (1 - 1 / (D : ℝ))
+
+def rescaled (n D : ℕ) (m : ℝ) : ℝ := (2*m-n) / width n D
+
+/-- The positive-window edge probability clipped to the unit interval. -/
+def edgeProb (n D : ℕ) (t : ℝ) : ℝ :=
+  max 0 (min 1 (((n : ℝ) + t * width n D) / (n : ℝ)^2))
+
+def intensity (D : ℕ) (t : ℝ) : ℝ := (2 * max t 0)^D / D.factorial
+
+def hubs (D b : ℕ) (S : EdgeSet n) : Prop := b ≤ supply (host S) D
+
+def occurs (H : SimpleGraph (Fin k)) (S : EdgeSet n) : Prop :=
+  ∃ l, Contains H (host S) l
+
+def arrives (P : EdgeSet n → Prop) (π : Ordering n) (m : ℕ) : Prop :=
+  First (fun i => P (reveal π i)) m
+
+def byTime (D : ℕ) (P : EdgeSet n → Prop) (π : Ordering n) (t : ℝ) : Prop :=
+  ∃ m, arrives P π m ∧ rescaled n D m ≤ t
+
+/-- Restricted binomial moments at each fixed positive time. -/
+def CoreMoments (D : ℕ) (B : ∀ n, ℝ → EdgeSet n → Prop) : Prop :=
+  ∀ t : ℝ, 0 < t → ∀ j : ℕ, Tendsto (fun n =>
+    moment (independent (edgeProb n D t)) (B n t) (fun S => supply (host S) D) j)
+    atTop (𝓝 (intensity D t ^ j / j.factorial))
+
+/-- Edge sets under common labels at finitely many positive times. The law
+is invariant under simultaneous relabelling and has binomial size marginals. -/
+def LabelLaw {ι : Type} [Fintype ι] (D : ι → ℕ) (u : ι → ℝ)
+    (w : (ι → EdgeSet n) → ℝ) : Prop :=
+  (∀ x, 0 ≤ w x) ∧ (∑ x, w x = 1) ∧
+  (∀ x, w x ≠ 0 → ∃ π : Ordering n, ∀ i, reveal π (x i).card = x i) ∧
+  (∀ (π : Ordering n) x, w (fun i => (x i).image π) = w x) ∧
+  ∀ (i : ι) (f : ℕ → ℝ), (∑ x, w x * f (x i).card) =
+    ∑ S : EdgeSet n, independent (edgeProb n (D i) (u i)) S * f S.card
+
+/-- Positive-time upper orthants of the supply counts. -/
+def PositiveLaw {ι : Type} [Fintype ι] (D b : ι → ℕ) (F : (ι → ℝ) → ℝ) : Prop :=
+  ∀ u : ι → ℝ, (∀ i, 0 < u i) → ∃ w : ∀ n, (ι → EdgeSet n) → ℝ,
+    (∀ n, LabelLaw D u (w n)) ∧
+    Tendsto (fun n => prob (w n) (fun x => ∀ i, hubs (D i) (b i) (x i))) atTop (𝓝 (F u))
+
+/-- Summand in the reverse-process bound at the step m.val + 1. -/
+def stepCost (P good bad : Finset (Fin n) → Prop) (m : Fin n) : ℝ :=
+  Real.sqrt ((∑ π : Equiv.Perm (Fin n), if good (through π m) then
+    ((pivots P (through π m)).card : ℝ)^2 else 0) *
+    ∑ π : Equiv.Perm (Fin n), if good (through π m) ∧ bad (through π m)
+    then (1:ℝ) else 0) / (((m.val : ℝ)+1) * Fintype.card (Equiv.Perm (Fin n)))
+
+def steps (n D : ℕ) (a b : ℝ) : Finset (Fin (n.choose 2)) :=
+  univ.filter fun m => rescaled n D (m.val + 1 : ℕ) ∈ Set.Ioc a b
+
+def unready (H : SimpleGraph (Fin k)) (D L : ℕ) (S : EdgeSet n) : Prop :=
+  hubs D (demand H D) S ∧
+    ¬ (Nonempty (Router (host S) k L) ∧ ∀ d < D, demand H d ≤ supply (host S) d)
+
+/-- On each compact positive window, good profiles cover all steps with
+arbitrarily high probability. The sum of their pivotal bounds vanishes. -/
+def ProfileControl (H : SimpleGraph (Fin k)) (D : ℕ) (L : ℕ → ℕ → ℕ) : Prop :=
+  ∀ a b ε : ℝ, 0 < a → a < b → 0 < ε →
+    ∃ good : ∀ n, Fin (n.choose 2) → EdgeSet n → Prop,
+      (∀ᶠ n in atTop, 1 - ε ≤ prob uniformOrder (fun π : Ordering n =>
+        ∀ m ∈ steps n D a b, good n m (through π m))) ∧
+      Tendsto (fun n => ∑ m ∈ steps n D a b,
+        stepCost (hubs D (demand H D)) (good n m)
+          (unready H D (L n (m.val+1))) m) atTop (𝓝 0)
 
 end
 
