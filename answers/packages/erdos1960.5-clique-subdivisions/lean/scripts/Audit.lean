@@ -12,6 +12,15 @@ import all CliqueSubdivisions.Poisson
 import all CliqueSubdivisions.Routing
 import all CliqueSubdivisions.Surplus
 import all CliqueSubdivisions.Weights
+import all CliqueSubdivisions.Process
+import all CliqueSubdivisions.Sampling
+import all CliqueSubdivisions.Concentration
+import all CliqueSubdivisions.Orthants
+import all CliqueSubdivisions.Arrival
+import all CliqueSubdivisions.GoodStep
+import all CliqueSubdivisions.Hit
+import all CliqueSubdivisions.Profile
+import all CliqueSubdivisions.Threshold
 import all CliqueSubdivisions.Solution
 
 open Lean Elab Command
@@ -35,7 +44,19 @@ elab "#audit_package" : command => do
     `CliqueSubdivisionsChallenge.restricted_tail,
     `CliqueSubdivisionsChallenge.clique_limit,
     `CliqueSubdivisionsChallenge.reverse_sum,
-    `CliqueSubdivisionsChallenge.reverse_bound]
+    `CliqueSubdivisionsChallenge.reverse_bound,
+    `CliqueSubdivisionsChallenge.random_prefix,
+    `CliqueSubdivisionsChallenge.clock_concentration,
+    `CliqueSubdivisionsChallenge.joint_count_limit,
+    `CliqueSubdivisionsChallenge.count_limit,
+    `CliqueSubdivisionsChallenge.first_success,
+    `CliqueSubdivisionsChallenge.joint_hit_limit,
+    `CliqueSubdivisionsChallenge.clique_hit_limit,
+    `CliqueSubdivisionsChallenge.fixed_edge_limit,
+    `CliqueSubdivisionsChallenge.profile_control,
+    `CliqueSubdivisionsChallenge.fixed_edge_endpoints,
+    `CliqueSubdivisionsChallenge.independent_edge_limit,
+    `CliqueSubdivisionsChallenge.independent_edge_endpoints]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do

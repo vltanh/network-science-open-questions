@@ -1,6 +1,7 @@
 module
 
 public import CliqueSubdivisions.Surplus
+public import CliqueSubdivisions.Threshold
 
 public section
 
@@ -119,5 +120,124 @@ theorem reverse_bound (P : Finset (Fin n) → Prop) (hP : Monotone P)
     (∑ π : Equiv.Perm (Fin n), if good (through π m) ∧ bad (through π m)
        then (1:ℝ) else 0) := by
   exact CliqueSubdivisions.reverse_bound P hP m good bad
+
+theorem random_prefix (p : ℝ) (E : Finset (Fin n) → Prop) :
+    prob (independent p) E =
+      ∑ S : Finset (Fin n), independent p S *
+        prob uniformOrder (fun π => E (reveal π S.card)) := by
+  exact CliqueSubdivisions.random_prefix p E
+
+theorem clock_concentration (D : ℕ) (hD : 4 ≤ D) (u : ℝ) (hu : 0 < u) :
+    Tendsto (fun n => ∑ S : EdgeSet n, independent (edgeProb n D u) S *
+      (rescaled n D S.card - u)^2) atTop (𝓝 0) := by
+  exact CliqueSubdivisions.clock_concentration D hD u hu
+
+theorem joint_count_limit {ι : Type} [Fintype ι] (D b : ι → ℕ) (hD : ∀ i, 4 ≤ D i)
+    (F : (ι → ℝ) → ℝ) (hc : Continuous F)
+    (hz : ∀ x, (∃ i, x i ≤ 0) → F x = 0) (hpos : PositiveLaw D b F)
+    (t : ℕ → ι → ℝ) (x : ι → ℝ) (ht : ∀ i, Tendsto (fun n => t n i) atTop (𝓝 (x i))) :
+    Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+      ∀ i, byTime (D i) (hubs (D i) (b i)) π (t n i))) atTop (𝓝 (F x)) := by
+  exact CliqueSubdivisions.joint_count_limit D b hD F hc hz hpos t x ht
+
+theorem count_limit (D b : ℕ) (hD : 4 ≤ D) (hb : 0 < b)
+    (B : ∀ n, ℝ → EdgeSet n → Prop) (hm : CoreMoments D B)
+    (t : ℕ → ℝ) (x : ℝ) (ht : Tendsto t atTop (𝓝 x)) :
+    Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+      byTime D (hubs D b) π (t n))) atTop (𝓝 (tail (intensity D x) b)) := by
+  exact CliqueSubdivisions.count_limit D b hD hb B hm t x ht
+
+theorem first_success (H : SimpleGraph (Fin k)) (D : ℕ)
+    (hH : ∀ i, 2 ≤ deg H i) (ha : Antitone (deg H)) (hd : ∀ i, deg H i ≤ D)
+    (hD : 4 ≤ D) (hb : 0 < demand H D)
+    (B : ∀ n, ℝ → EdgeSet n → Prop) (hm : CoreMoments D B)
+    (L : ℕ → ℕ → ℕ) (hp : ProfileControl H D L) :
+    Tendsto (fun n => prob uniformOrder (fun π : Ordering n => ∃ m,
+      arrives (hubs D (demand H D)) π m ∧ arrives (occurs H) π m ∧
+      Nonempty (Router (host (reveal π m)) k (L n m)) ∧
+      Contains H (host (reveal π m)) (L n m))) atTop (𝓝 1) := by
+  exact CliqueSubdivisions.first_success H D hH ha hd hD hb B hm L hp
+
+theorem joint_hit_limit {ι : Type} [Fintype ι] {v : ι → ℕ}
+    (H : ∀ i, SimpleGraph (Fin (v i))) (D : ι → ℕ)
+    (hH : ∀ i j, 2 ≤ deg (H i) j) (ha : ∀ i, Antitone (deg (H i)))
+    (hd : ∀ i j, deg (H i) j ≤ D i) (hD : ∀ i, 4 ≤ D i)
+    (hb : ∀ i, 0 < demand (H i) (D i))
+    (B : ∀ (_ : ι) n, ℝ → EdgeSet n → Prop) (hm : ∀ i, CoreMoments (D i) (B i))
+    (L : ι → ℕ → ℕ → ℕ) (hp : ∀ i, ProfileControl (H i) (D i) (L i))
+    (F : (ι → ℝ) → ℝ) (hc : Continuous F)
+    (hz : ∀ x, (∃ i, x i ≤ 0) → F x = 0)
+    (hpos : PositiveLaw D (fun i => demand (H i) (D i)) F)
+    (t : ℕ → ι → ℝ) (x : ι → ℝ) (ht : ∀ i, Tendsto (fun n => t n i) atTop (𝓝 (x i))) :
+    Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+      ∀ i, byTime (D i) (occurs (H i)) π (t n i))) atTop (𝓝 (F x)) := by
+  exact CliqueSubdivisions.joint_hit_limit H D hH ha hd hD hb B hm L hp F hc hz hpos t x ht
+
+theorem clique_hit_limit (D : ℕ) (hD : 4 ≤ D)
+    (B : ∀ n, ℝ → EdgeSet n → Prop) (hm : CoreMoments D B)
+    (L : ℕ → ℕ → ℕ) (hp : ProfileControl (⊤ : SimpleGraph (Fin (D+1))) D L)
+    (t : ℕ → ℝ) (x : ℝ) (ht : Tendsto t atTop (𝓝 x)) :
+    Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+      byTime D (occurs (⊤ : SimpleGraph (Fin (D+1)))) π (t n)))
+      atTop (𝓝 (tail (intensity D x) (D+1))) := by
+  exact CliqueSubdivisions.clique_hit_limit D hD B hm L hp t x ht
+
+theorem fixed_edge_limit (D : ℕ) (hD : 4 ≤ D)
+    (B : ∀ n, ℝ → EdgeSet n → Prop) (hm : CoreMoments D B)
+    (L : ℕ → ℕ → ℕ) (hp : ProfileControl (⊤ : SimpleGraph (Fin (D+1))) D L)
+    (m : ℕ → ℕ) (x : ℝ) (ht : Tendsto (fun n => rescaled n D (m n)) atTop (𝓝 x)) :
+    Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+      occurs (⊤ : SimpleGraph (Fin (D+1))) (reveal π (m n))))
+      atTop (𝓝 (tail (intensity D x) (D+1))) := by
+  exact CliqueSubdivisions.fixed_edge_limit D hD B hm L hp m x ht
+
+theorem profile_control (H : SimpleGraph (Fin k)) (D : ℕ) (hD : 4 ≤ D) (L : ℕ → ℕ → ℕ)
+    (hg : ∀ a b ε : ℝ, 0 < a → a < b → 0 < ε →
+      ∃ (good : ∀ n, Fin (n.choose 2) → EdgeSet n → Prop) (C : ℝ) (δ : ℕ → ℝ),
+        0 < C ∧ (∀ n, 0 ≤ δ n) ∧ Tendsto δ atTop (𝓝 0) ∧
+        (∀ᶠ n in atTop, 1 - ε ≤ prob uniformOrder (fun π : Ordering n =>
+          ∀ m ∈ steps n D a b, good n m (through π m))) ∧
+        ∀ᶠ n in atTop, ∀ m ∈ steps n D a b,
+          (∑ π : Ordering n, if good n m (through π m) then uniformOrder π *
+            ((pivots (hubs D (demand H D)) (through π m)).card : ℝ)^2 else 0) ≤
+            (C * (n:ℝ)^(1/(D:ℝ)))^2 ∧
+          prob uniformOrder (fun π : Ordering n => good n m (through π m) ∧
+            unready H D (L n (m.val+1)) (through π m)) ≤ δ n) :
+    ProfileControl H D L := by
+  exact CliqueSubdivisions.profile_control H D hD L hg
+
+theorem fixed_edge_endpoints (D : ℕ) (hD : 4 ≤ D)
+    (B : ∀ n, ℝ → EdgeSet n → Prop) (hm : CoreMoments D B)
+    (L : ℕ → ℕ → ℕ) (hp : ProfileControl (⊤ : SimpleGraph (Fin (D+1))) D L)
+    (m : ℕ → ℕ) :
+    (Tendsto (fun n => rescaled n D (m n)) atTop atBot →
+      Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+        occurs (⊤ : SimpleGraph (Fin (D+1))) (reveal π (m n)))) atTop (𝓝 0)) ∧
+    (Tendsto (fun n => rescaled n D (m n)) atTop atTop →
+      Tendsto (fun n => prob uniformOrder (fun π : Ordering n =>
+        occurs (⊤ : SimpleGraph (Fin (D+1))) (reveal π (m n)))) atTop (𝓝 1)) := by
+  exact CliqueSubdivisions.fixed_edge_endpoints D hD B hm L hp m
+
+theorem independent_edge_limit (D : ℕ) (hD : 4 ≤ D)
+    (B : ∀ n, ℝ → EdgeSet n → Prop) (hm : CoreMoments D B)
+    (L : ℕ → ℕ → ℕ) (hp : ProfileControl (⊤ : SimpleGraph (Fin (D+1))) D L)
+    (p : ℕ → ℝ) (hprob : ∀ n, p n ∈ Set.Icc (0:ℝ) 1) (x : ℝ)
+    (ht : Tendsto (fun n : ℕ => ((n:ℝ)*p n-1) * (n:ℝ)^(1/(D:ℝ))) atTop (𝓝 x)) :
+    Tendsto (fun n => prob (independent (p n))
+        (occurs (n := n) (⊤ : SimpleGraph (Fin (D+1)))))
+      atTop (𝓝 (tail (intensity D x) (D+1))) := by
+  exact CliqueSubdivisions.independent_edge_limit D hD B hm L hp p hprob x ht
+
+theorem independent_edge_endpoints (D : ℕ) (hD : 4 ≤ D)
+    (B : ∀ n, ℝ → EdgeSet n → Prop) (hm : CoreMoments D B)
+    (L : ℕ → ℕ → ℕ) (hp : ProfileControl (⊤ : SimpleGraph (Fin (D+1))) D L)
+    (p : ℕ → ℝ) (hprob : ∀ n, p n ∈ Set.Icc (0:ℝ) 1) :
+    (Tendsto (fun n : ℕ => ((n:ℝ)*p n-1) * (n:ℝ)^(1/(D:ℝ))) atTop atBot →
+      Tendsto (fun n => prob (independent (p n))
+        (occurs (n := n) (⊤ : SimpleGraph (Fin (D+1))))) atTop (𝓝 0)) ∧
+    (Tendsto (fun n : ℕ => ((n:ℝ)*p n-1) * (n:ℝ)^(1/(D:ℝ))) atTop atTop →
+      Tendsto (fun n => prob (independent (p n))
+        (occurs (n := n) (⊤ : SimpleGraph (Fin (D+1))))) atTop (𝓝 1)) := by
+  exact CliqueSubdivisions.independent_edge_endpoints D hD B hm L hp p hprob
 
 end CliqueSubdivisionsChallenge
