@@ -537,4 +537,12 @@ theorem growing_limit (D : ℕ) (R : ℕ → ℕ) (I : ℕ → Finset ℕ) (l L 
       occurs (H n) (reveal π (m n)))) atTop (𝓝 z) := by
   sorry
 
+theorem slice_variance (F : Finset (Fin n) → ℝ) (m : ℕ) (hm : 1 ≤ m) (hn : m ≤ n)
+    (hF : Monotone F) (h1 : ∀ S e, F (insert e S) ≤ F S + 1) :
+    (∑ π : Equiv.Perm (Fin n), uniformOrder π * F (reveal π m) ^ 2) -
+      (∑ π : Equiv.Perm (Fin n), uniformOrder π * F (reveal π m)) ^ 2 ≤
+    (m : ℝ) * ∑ π : Equiv.Perm (Fin n), uniformOrder π *
+      (F (reveal π m) - F (reveal π (m-1))) := by
+  sorry
+
 end CliqueSubdivisionsChallenge
