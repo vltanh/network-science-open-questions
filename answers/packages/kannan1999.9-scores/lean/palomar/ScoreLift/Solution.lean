@@ -3,6 +3,7 @@ module
 public import ScoreLift.Balance
 public import ScoreLift.Staircase
 public import ScoreLift.Primes
+public import ScoreLift.Recovery
 
 public section
 open Finset
@@ -170,5 +171,47 @@ theorem staircase (n : ℕ) :
       ∀ s : Fin n → ℕ, P.coeff (Finsupp.equivFunOnFinite.symm s) =
         (Nat.card (Fiber s) : ℤ) := by
   exact ScoreLift.staircase n
+
+theorem batchData (k : ℕ) (hk : 3 ≤ k) (r c : List ℕ)
+    (hr : 0 < r.length) (hc : 0 < c.length) (hb : balanced r c = true) :
+    let m := r.length
+    let n := c.length
+    let P := chosen r c
+    m*n < P.length ∧ 2^(m*n) < P.prod ∧
+      ∀ p ∈ P, let s := scoresAt k r c p
+        s.length = m+p^(k+1) ∧ promised m s (2*(p:ℝ)^2) ∧
+        queryCount s ≡ 2^half (p^(k+1)) * Nat.card (Tables r.get c.get) [MOD p] := by
+  exact ScoreLift.batchData k hk r c hr hc hb
+
+theorem batchRecovery (k : ℕ) (hk : 3 ≤ k) (r c : List ℕ) (oracle : List ℕ → ℕ)
+    (ho : ∀ s ∈ batch k r c, oracle s = queryCount s) :
+    decode k r c ((batch k r c).map oracle) = Nat.card (Tables r.get c.get) := by
+  exact ScoreLift.batchRecovery k hk r c oracle ho
+
+theorem batchSizes (k : ℕ) (hk : 3 ≤ k) (r c answers : List ℕ) :
+    let t := unaryLength r + unaryLength c
+    let U := 32 * (t+2)^4
+    let N := t + U^(k+1)
+    let P := chosen r c
+    let B := batch k r c
+    P.Nodup ∧ B.length = P.length ∧ P.length ≤ U ∧
+      (B.map unaryLength).sum ≤ U*N^2 ∧
+      (B.map (fun s => (queryCount s).size)).sum ≤ U*(N^2+1) ∧
+      (∀ s ∈ B, s.length ≤ N ∧ (queryCount s).size ≤ s.length.choose 2 + 1) ∧
+      P.prod.size ≤ U^2+1 ∧ (crtTerms k P answers).sum.size ≤ 4*U^2+1 ∧
+      ∀ p ∈ P, p.Prime ∧ r.length+c.length+2 < p ∧ p ≤ primeLimit r.length c.length ∧
+        p ≤ U ∧ (2^half (p^(k+1)) : ℕ).size ≤ N+1 ∧
+        ((inverseBase k P.prod p)^(p-2)).size ≤ U^2+1 := by
+  exact ScoreLift.batchSizes k hk r c answers
+
+theorem batchBand (α : ℝ) (hα : 0 < α) :
+    ∃ k : ℕ, 3 ≤ k ∧ ((k:ℝ)+1)*α ≥ 3 ∧
+      (∀ r c, ∀ s ∈ batch k r c, promised r.length s ((s.length:ℝ)^α)) ∧
+      (∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ r c, ∀ s ∈ batch k r c, M ≤ s.length →
+        promised r.length s (ε*(s.length:ℝ)^α)) ∧
+      ∀ (oracle : List ℕ → ℕ),
+        (∀ s, Nonempty (Fiber s.get) → band s ((s.length:ℝ)^α) → oracle s = queryCount s) →
+        ∀ r c, decode k r c ((batch k r c).map oracle) = Nat.card (Tables r.get c.get) := by
+  exact ScoreLift.batchBand α hα
 
 end ScoreLiftChallenge

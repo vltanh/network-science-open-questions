@@ -1,5 +1,10 @@
 module
 
+public import Mathlib.Data.Fin.Tuple.Sort
+
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.LinearAlgebra.Vandermonde
+
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Data.Nat.Size
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -144,6 +149,20 @@ def promised (m : ℕ) (s : List ℕ) (E : ℝ) : Prop :=
   Nonempty (Fiber s.get) ∧ band s E ∧ symmetricGroups m s E ∧
     ∀ (F : Fiber s.get) (i j : Fin s.length),
       Relation.ReflTransGen (fun x y => F.val x y = true) i j
+
+/-- Decreasing content, padded with all the zeros in the labelled input. -/
+def content (s : List ℕ) : List ℕ :=
+  List.ofFn (s.get ∘ Tuple.sortDesc s.get)
+
+/-- Schur polynomial of staircase shape in n variables by the alternant formula.
+Both determinants have their columns in increasing exponent order. -/
+def stairSchur (n : ℕ) : MvPolynomial (Fin n) ℤ :=
+  let X := (MvPolynomial.X : Fin n → MvPolynomial (Fin n) ℤ)
+  Classical.epsilon fun P => (Matrix.vandermonde (fun i => X i ^ 2)).det =
+    (Matrix.vandermonde X).det * P
+
+def kostka (s : List ℕ) : ℕ :=
+  ((stairSchur s.length).coeff (Finsupp.equivFunOnFinite.symm s.get)).toNat
 
 end ScoreLift
 -- END SHARED DEFINITIONS

@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Data.Fin.Tuple.Sort
+
 public import Mathlib.Algebra.MvPolynomial.CommRing
 public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.Logic.Equiv.Fin.Basic
@@ -33,7 +35,11 @@ at symmetric scores. In §4 the coefficient of a product over unordered pairs
 counts the tournaments at a prescribed score vector. The staircase alternant
 uses increasing exponents in both determinants, reversing the columns in the
 usual quotient without changing it.
-Complexity classes and asymptotic notation belong to the manuscript.
+The list reduction generates labelled queries, recovers the count by a
+finite sum and bounds the data sizes. The exponent of the band can be any
+positive real. Sorted content gives the same count as a coefficient of the
+staircase Schur polynomial. The complexity classes and input hardness theorem
+belong to the manuscript.
 -/
 
 @[expose] public section
@@ -167,6 +173,20 @@ def promised (m : ℕ) (s : List ℕ) (E : ℝ) : Prop :=
   Nonempty (Fiber s.get) ∧ band s E ∧ symmetricGroups m s E ∧
     ∀ (F : Fiber s.get) (i j : Fin s.length),
       Relation.ReflTransGen (fun x y => F.val x y = true) i j
+
+/-- Decreasing content, padded with all the zeros in the labelled input. -/
+def content (s : List ℕ) : List ℕ :=
+  List.ofFn (s.get ∘ Tuple.sortDesc s.get)
+
+/-- Schur polynomial of staircase shape in n variables by the alternant formula.
+Both determinants have their columns in increasing exponent order. -/
+def stairSchur (n : ℕ) : MvPolynomial (Fin n) ℤ :=
+  let X := (MvPolynomial.X : Fin n → MvPolynomial (Fin n) ℤ)
+  Classical.epsilon fun P => (Matrix.vandermonde (fun i => X i ^ 2)).det =
+    (Matrix.vandermonde X).det * P
+
+def kostka (s : List ℕ) : ℕ :=
+  ((stairSchur s.length).coeff (Finsupp.equivFunOnFinite.symm s.get)).toNat
 
 end ScoreLift
 -- END SHARED DEFINITIONS
@@ -351,5 +371,18 @@ theorem batchBand (α : ℝ) (hα : 0 < α) :
       ∀ (oracle : List ℕ → ℕ),
         (∀ s, Nonempty (Fiber s.get) → band s ((s.length:ℝ)^α) → oracle s = queryCount s) →
         ∀ r c, decode k r c ((batch k r c).map oracle) = Nat.card (Tables r.get c.get) := by sorry
+
+theorem contentCount (s : List ℕ) :
+    Antitone (content s).get ∧ (content s).length = s.length ∧
+    unaryLength (content s) = unaryLength s ∧
+    (∀ E : ℝ, band s E → band (content s) E) ∧
+    kostka (content s) = queryCount s := by sorry
+
+theorem kostkaRecovery (α : ℝ) (hα : 0 < α) :
+    ∃ k : ℕ, 3 ≤ k ∧ ∀ (oracle : List ℕ → ℕ),
+      (∀ z : List ℕ, Antitone z.get → 0 < kostka z → band z ((z.length:ℝ)^α) →
+          oracle z = kostka z) →
+        ∀ r c, decode k r c (((batch k r c).map content).map oracle) =
+          Nat.card (Tables r.get c.get) := by sorry
 
 end ScoreLiftChallenge

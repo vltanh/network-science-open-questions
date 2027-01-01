@@ -18,6 +18,15 @@ import all ScoreLift.Primes
 import all ScoreLift.Balance
 import all ScoreLift.Polynomial
 import all ScoreLift.Staircase
+import all ScoreLift.Recovery
+import all ScoreLift.RecoveryBand
+import all ScoreLift.RecoveryBatch
+import all ScoreLift.RecoveryBits
+import all ScoreLift.RecoveryCRT
+import all ScoreLift.RecoveryLabels
+import all ScoreLift.RecoveryMargins
+import all ScoreLift.RecoveryPrimes
+import all ScoreLift.RecoverySizes
 import all ScoreLift.Solution
 
 open Lean Elab Command
@@ -48,7 +57,11 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 19", ``ScoreLift.connected),
    ("Theorem 20", ``ScoreLift.split),
    ("Theorem 21", ``ScoreLift.coefficient),
-   ("Theorem 22", ``ScoreLift.staircase)]
+   ("Theorem 22", ``ScoreLift.staircase),
+   ("Theorem 23", ``ScoreLift.batchData),
+   ("Theorem 24", ``ScoreLift.batchRecovery),
+   ("Theorem 25", ``ScoreLift.batchSizes),
+   ("Theorem 26", ``ScoreLift.batchBand)]
 
 meta def solutionResults : List Name :=
   [``ScoreLiftChallenge.orbit,
@@ -72,7 +85,11 @@ meta def solutionResults : List Name :=
    ``ScoreLiftChallenge.connected,
    ``ScoreLiftChallenge.split,
    ``ScoreLiftChallenge.coefficient,
-   ``ScoreLiftChallenge.staircase]
+   ``ScoreLiftChallenge.staircase,
+   ``ScoreLiftChallenge.batchData,
+   ``ScoreLiftChallenge.batchRecovery,
+   ``ScoreLiftChallenge.batchSizes,
+   ``ScoreLiftChallenge.batchBand]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
