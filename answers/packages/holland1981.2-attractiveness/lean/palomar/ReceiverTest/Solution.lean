@@ -1,5 +1,11 @@
 module
 
+public import ReceiverTest.Balance
+public import ReceiverTest.FixedMutual
+public import ReceiverTest.CellCoupling
+public import ReceiverTest.SparseEstimate
+public import ReceiverTest.GraphThreshold
+
 public import ReceiverTest.DyadGain
 public import ReceiverTest.DyadMean
 public import ReceiverTest.DevianceBound
@@ -350,5 +356,49 @@ theorem criticalLaw (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilit
     Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop
       (𝓝 (2*normalCDF (1/(12*Real.sqrt 2*a))-1)) := by
   exact ReceiverTest.criticalLaw x b P hc hl hq hs a ha hlim
+
+theorem balanceForbidden {n : ℕ} (F : Fin n → Fin n → Prop)
+    (u v : Fin n → ℝ) (T h : ℝ) (hh : 0 < h) (ht : 12*h ≤ T)
+    (hu : ∀ i, 0 ≤ u i) (hv : ∀ j, 0 ≤ v j) (su : ∑ i, u i = T) (sv : ∑ j, v j = T)
+    (hf : ∀ i, (∑ j, if F i j then v j else 0) ≤ h)
+    (hg : ∀ j, (∑ i, if F i j then u i else 0) ≤ h) :
+    ∃ y : Fin n → Fin n → ℝ,
+      (∀ i, ∑ j, y i j = u i) ∧ (∀ j, ∑ i, y i j = v j) ∧
+      (∀ i j, 0 ≤ y i j) ∧ (∀ i j, F i j → y i j = 0) ∧
+      ∀ i j, ¬ F i j →
+        |y i j - u i*v j/T| ≤ 4*h/T * (u i*v j/T) := by
+  exact ReceiverTest.balanceForbidden F u v T h hh ht hu hv su sv hf hg
+
+theorem fixedMutual {n : ℕ} (A : Digraph n) (hn : 0 < n) (Δ d : ℝ)
+    (hΔ : validMargin A Δ) (hd : 0 < d) :
+    |receiverGain A - poissonGain d (columnTotals A)| ≤
+      48*((1+Δ)^2 + mutualCount A)*(1+Real.log n) := by
+  exact ReceiverTest.fixedMutual A hn Δ d hΔ hd
+
+theorem poissonCoupling (x : Odds) (b : ℕ → ℝ) (hc : comparable x b) :
+    ∃ R : CellRows, (∀ n, IsProbabilityMeasure (R n)) ∧ cellBounds x b R := by
+  exact ReceiverTest.poissonCoupling x b hc
+
+theorem sparseEstimate (x : Odds) (b : ℕ → ℝ) (R : CellRows) [∀ n, IsProbabilityMeasure (R n)]
+    (hc : comparable x b) (hr : cellBounds x b R) :
+    couplingEstimate x (aggregate R) := by
+  exact ReceiverTest.sparseEstimate x b R hc hr
+
+theorem graphThreshold (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) (hq : scoreEstimates x b P) :
+    Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop (𝓝 0) ↔
+      Tendsto (fun n => expectedDegree (P n)/Real.sqrt n) atTop atTop := by
+  exact ReceiverTest.graphThreshold x b P hc hl hq
+
+theorem graphCritical (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) (hq : scoreEstimates x b P)
+    (a : ℝ) (ha : 0 < a)
+    (hlim : Tendsto (fun n => expectedDegree (P n)/Real.sqrt n) atTop (𝓝 a)) :
+    Tendsto (fun n : ℕ => kolmogorov
+      (fun t => receiverCDF (P n) ((n:ℝ)-1 + Real.sqrt (2*((n:ℝ)-1))*t))
+      (fun t => normalCDF (t-1/(6*Real.sqrt 2*a)))) atTop (𝓝 0) ∧
+    Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop
+      (𝓝 (2*normalCDF (1/(12*Real.sqrt 2*a))-1)) := by
+  exact ReceiverTest.graphCritical x b P hc hl hq a ha hlim
 
 end ReceiverTestChallenge

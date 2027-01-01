@@ -192,5 +192,35 @@ def couplingEstimate (x : Odds) (P : Rows) : Prop :=
     degree x n < Real.log n ^ 10 → M ≤ n * degree x n →
     (P n).real {ω | δ*Real.sqrt n < |receiverGain ω.1 - poissonGain (degree x n) ω.2|} < ε
 
+def mutualCount {n : ℕ} (A : Digraph n) := (∑ i, ∑ j, arc A i j * arc A j i)/2
+
+def columnTotals {n : ℕ} (A : Digraph n) (j : Fin n) : ℕ :=
+  ∑ i, if i = j then 0 else if A i j then 1 else 0
+
+def validMargin {n : ℕ} (A : Digraph n) (Δ : ℝ) : Prop :=
+  ∀ i, (∑ j, arc A i j) ≤ Δ ∧ (∑ j, arc A j i) ≤ Δ
+
+def graphNull (x : Odds) (b : ℕ → ℝ) (P : Rows) : Prop :=
+  ∀ n, iIndepFun (fun e : {p : Fin n × Fin n // p.1 < p.2} => fun ω : Row n =>
+    (ω.1 e.val.1 e.val.2, ω.1 e.val.2 e.val.1)) (P n) ∧
+    ∀ i j, i ≠ j → ∀ u v : Bool,
+      (P n).real {ω | ω.1 i j = u ∧ ω.1 j i = v} = dyadWeight (x n i) (x n j) (b n) u v
+
+abbrev CellRow (n : ℕ) := Digraph n × (Fin n × Fin n → ℕ)
+abbrev CellRows := (n : ℕ) → Measure (CellRow n)
+
+def aggregate (R : CellRows) : Rows := fun n =>
+  (R n).map fun ω => (ω.1, fun j => ∑ i, ω.2 (i,j))
+
+def cellError {n : ℕ} (ω : CellRow n) :=
+  ∑ i, ∑ j, |arc ω.1 i j - ω.2 (i,j)|
+
+def cellBounds (x : Odds) (b : ℕ → ℝ) (R : CellRows) : Prop :=
+  coupled x b (aggregate R) ∧
+  (∀ n, (R n).map Prod.snd =
+    Measure.pi fun ij : Fin n × Fin n => poissonMeasure (x n ij.1).toNNReal) ∧
+  ∃ C : ℝ, 0 < C ∧ ∀ n, Integrable cellError (R n) ∧
+    (∫ ω, cellError ω ∂R n) ≤ C * (degree x n + degree x n ^ 2)
+
 end ReceiverTest
 -- END SHARED DEFINITIONS

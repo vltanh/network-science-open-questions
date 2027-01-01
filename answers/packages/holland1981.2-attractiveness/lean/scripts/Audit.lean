@@ -5,45 +5,75 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all ReceiverTest.Balance
 import all ReceiverTest.Calibration
+import all ReceiverTest.CellCoupling
 import all ReceiverTest.CenteredMoments
 import all ReceiverTest.CharTaylor
 import all ReceiverTest.Column
 import all ReceiverTest.Comparison
 import all ReceiverTest.Correction
+import all ReceiverTest.CountChange
+import all ReceiverTest.CoupledLaw
 import all ReceiverTest.Critical
 import all ReceiverTest.Defs
 import all ReceiverTest.DenseLimit
 import all ReceiverTest.DevianceBound
+import all ReceiverTest.DirectedDraw
 import all ReceiverTest.DyadGain
+import all ReceiverTest.DyadLaw
 import all ReceiverTest.DyadMean
 import all ReceiverTest.Entropy
 import all ReceiverTest.Exclusion
 import all ReceiverTest.Expansion
 import all ReceiverTest.Fit
+import all ReceiverTest.FixedMutual
+import all ReceiverTest.FluctuationMean
 import all ReceiverTest.GaussianCDF
 import all ReceiverTest.Geometry
+import all ReceiverTest.GraphMargins
+import all ReceiverTest.GraphThreshold
+import all ReceiverTest.IntegerLog
 import all ReceiverTest.Kolmogorov
+import all ReceiverTest.LockedFit
 import all ReceiverTest.LogError
 import all ReceiverTest.LogSeries
+import all ReceiverTest.MassSwap
+import all ReceiverTest.MatrixPoisson
+import all ReceiverTest.Mismatch
+import all ReceiverTest.MismatchBound
 import all ReceiverTest.MomentSums
+import all ReceiverTest.MutualMean
 import all ReceiverTest.Network
 import all ReceiverTest.Normal
 import all ReceiverTest.NormalAgreement
 import all ReceiverTest.NormalMoments
 import all ReceiverTest.NormalWeak
+import all ReceiverTest.Pointwise
 import all ReceiverTest.Poisson
+import all ReceiverTest.PoissonGate
 import all ReceiverTest.PoissonNormal
 import all ReceiverTest.PoissonTotal
 import all ReceiverTest.PoissonVariance
+import all ReceiverTest.ProductBlocks
 import all ReceiverTest.Profile
+import all ReceiverTest.ProfileLower
+import all ReceiverTest.ProfileSum
+import all ReceiverTest.ProfileUpper
+import all ReceiverTest.ProfileValue
 import all ReceiverTest.Reference
+import all ReceiverTest.SameGraph
 import all ReceiverTest.Scale
+import all ReceiverTest.ScoreTransfer
 import all ReceiverTest.Slope
 import all ReceiverTest.Solution
 import all ReceiverTest.Sparse
+import all ReceiverTest.SparseEstimate
 import all ReceiverTest.SparseLimit
+import all ReceiverTest.SparseScale
 import all ReceiverTest.Stochastic
+import all ReceiverTest.SwapEstimate
+import all ReceiverTest.TailControl
 import all ReceiverTest.Threshold
 import all ReceiverTest.ThresholdNormal
 import all ReceiverTest.ThresholdSmall
@@ -106,7 +136,13 @@ meta def paperResults : List (String × Name) :=
    ("Positive degree limit", ``ReceiverTest.receiverNormal),
    ("Vanishing degree limit", ``ReceiverTest.vanishingDegree),
    ("Main theorem under the array estimates", ``ReceiverTest.receiverThreshold),
-   ("Theorem A under the array estimates", ``ReceiverTest.criticalLaw)]
+   ("Theorem A under the array estimates", ``ReceiverTest.criticalLaw),
+   ("Forbidden positions", ``ReceiverTest.balanceForbidden),
+   ("Fixed mutual pairs", ``ReceiverTest.fixedMutual),
+   ("Poisson coupling", ``ReceiverTest.poissonCoupling),
+   ("Coupled likelihood estimate", ``ReceiverTest.sparseEstimate),
+   ("Main theorem under the score estimates", ``ReceiverTest.graphThreshold),
+   ("Theorem A under the score estimates", ``ReceiverTest.graphCritical)]
 
 meta def solutionResults : List Name :=
   [``ReceiverTestChallenge.full,
@@ -157,7 +193,13 @@ meta def solutionResults : List Name :=
    ``ReceiverTestChallenge.receiverNormal,
    ``ReceiverTestChallenge.vanishingDegree,
    ``ReceiverTestChallenge.receiverThreshold,
-   ``ReceiverTestChallenge.criticalLaw]
+   ``ReceiverTestChallenge.criticalLaw,
+   ``ReceiverTestChallenge.balanceForbidden,
+   ``ReceiverTestChallenge.fixedMutual,
+   ``ReceiverTestChallenge.poissonCoupling,
+   ``ReceiverTestChallenge.sparseEstimate,
+   ``ReceiverTestChallenge.graphThreshold,
+   ``ReceiverTestChallenge.graphCritical]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
