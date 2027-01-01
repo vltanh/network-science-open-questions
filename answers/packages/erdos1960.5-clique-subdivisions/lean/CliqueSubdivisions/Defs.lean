@@ -434,3 +434,10 @@ def PositiveRouting (D : ℕ) : Prop :=
 end
 
 end CliqueSubdivisions
+
+namespace CliqueSubdivisions
+
+noncomputable def simplicityCost (s u : ℕ) : ℝ :=
+  if 32 ≤ s ∧ 2*u ≤ s then min 1 (4096*(u:ℝ)/s) else 1
+
+end CliqueSubdivisions
