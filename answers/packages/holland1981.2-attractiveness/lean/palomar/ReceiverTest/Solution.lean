@@ -1,6 +1,10 @@
 module
 
-public import ReceiverTest.Calibration
+public import ReceiverTest.Fit
+public import ReceiverTest.Network
+public import ReceiverTest.Normal
+public import ReceiverTest.Poisson
+public import ReceiverTest.Transport
 
 public section
 open Finset
@@ -106,5 +110,133 @@ theorem transfer {V : Type} [Fintype V] (μ Y X : V → ℝ) (F : ℝ → ℝ)
     (hl : ∀ a b, F a - F b ≤ |a-b|) :
     |mass μ Y r - F r| ≤ |d| + ε + η := by
   exact ReceiverTest.transfer μ Y X F d ε η r hp hb hF hl
+
+theorem poissonFit {V : Type} [Fintype V] (u v : V → ℝ)
+    (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
+    (ht : ∑ i, u i = ∑ i, v i) (hp : 0 < ∑ i, u i) :
+    let n : ℝ := Fintype.card V
+    let N := ∑ i, u i
+    let R := fun i => u i / n
+    let S := fun j => v j / (N/n)
+    let O := fun _ : V => (1 : ℝ)
+    available u R ∧ available v S ∧ ∑ j, S j = n ∧
+    (∀ r, available u r → objective u v r O ≤ objective u v R O) ∧
+    (∀ r t, available u r → available v t → (∑ j, t j) = n →
+      objective u v r t ≤ objective u v R S) ∧
+    2 * (objective u v R S - objective u v R O) = ∑ j, D (N/n) (v j) := by
+  exact ReceiverTest.poissonFit u v hu hv ht hp
+
+theorem strictKernel (t : ℝ) (ht : 0 < t) :
+    (t < 2 → 1/2 < crossing t) ∧ (2 < t → crossing t < 1/2) := by
+  exact ReceiverTest.strictKernel t ht
+
+theorem poissonMean (d : ℝ) (hd : 0 < d) :
+    HasSum (fun k : ℕ => prob d k) 1 ∧
+    HasSum (fun k : ℕ => prob d k * D d k) (phi d) ∧
+    Summable (fun k : ℕ => prob d k * Real.log (k+1)) ∧
+    phi d = 2*d*((∑' k : ℕ, prob d k * Real.log (k+1)) - Real.log d) := by
+  exact ReceiverTest.poissonMean d hd
+
+theorem poissonEndpoints : phi (9/20) < 1 ∧ 1 < phi (1/2) := by
+  exact ReceiverTest.poissonEndpoints
+
+theorem poissonMismatch (d : ℝ) (hl : 9/20 ≤ d) (hu : d ≤ 1/2) :
+    Summable (fun k : ℕ => prob d k * (D d k - 1)^2) ∧
+    Summable (fun k : ℕ => prob d k * (D d k - phi d)^2) ∧
+    (∑' k : ℕ, prob d k * (D d k - phi d)^2) ≤
+      (∑' k : ℕ, prob d k * (D d k - 1)^2) ∧
+    (∑' k : ℕ, prob d k * (D d k - 1)^2) < 2 := by
+  exact ReceiverTest.poissonMismatch d hl hu
+
+theorem normalDistance (P F G : ℝ → ℝ) (c a ε η : ℝ)
+    (hc : 0 < c) (ha : 0 ≤ a) (hs : ∀ x, P (-x) = 1 - P x)
+    (hp : ∀ x, HasDerivAt P (c * Real.exp (-(x^2)/2)) x)
+    (hf : cdfError F (fun x => P (x-a)) ε) (hg : cdfError G P η) :
+    cdfError F G (2*P (a/2)-1 + ε + η) ∧
+    2*P (a/2)-1 - ε - η ≤ |F (a/2) - G (a/2)| := by
+  exact ReceiverTest.normalDistance P F G c a ε η hc ha hs hp hf hg
+
+theorem normalThreshold (P : ℝ → ℝ) (F G : ℕ → ℝ → ℝ) (c : ℝ)
+    (a ε η : ℕ → ℝ) (hc : 0 < c) (ha : ∀ n, 0 ≤ a n)
+    (hs : ∀ x, P (-x) = 1 - P x)
+    (hp : ∀ x, HasDerivAt P (c * Real.exp (-(x^2)/2)) x)
+    (hf : ∀ n, cdfError (F n) (fun x => P (x-a n)) (ε n))
+    (hg : ∀ n, cdfError (G n) P (η n))
+    (he : Filter.Tendsto ε Filter.atTop (nhds 0))
+    (hn : Filter.Tendsto η Filter.atTop (nhds 0)) :
+    (∀ δ > 0, ∀ᶠ n in Filter.atTop, cdfError (F n) (G n) δ) ↔
+      Filter.Tendsto a Filter.atTop (nhds 0) := by
+  exact ReceiverTest.normalThreshold P F G c a ε η hc ha hs hp hf hg he hn
+
+theorem logBracket (x : ℝ) (hx : 0 ≤ x) :
+    x - x^2/2 ≤ Real.log (1+x) ∧ Real.log (1+x) ≤ x - x^2/2 + x^3/3 := by
+  exact ReceiverTest.logBracket x hx
+
+theorem correction {V : Type} [Fintype V] (w : V → V → ℝ) (a δ : ℝ)
+    (ha : 0 ≤ a) (hua : a ≤ 1) (hδ : 0 ≤ δ) (hδ' : δ ≤ 1/2)
+    (hw : ∀ i j, 0 ≤ w i j ∧ w i j ≤ δ) :
+    |dyadGap w a - (∑ i, w i i) - off (fun i j => w i j ^ 2)/2 -
+        (1-a) * off (fun i j => w i j * w j i) / 2| ≤
+      12 * δ * off (fun i j => w i j ^ 2) := by
+  exact ReceiverTest.correction w a δ ha hua hδ hδ' hw
+
+theorem productSquares {V : Type} [Fintype V] (u v : V → ℝ) (m : ℝ) :
+    (∑ i, ∑ j, (u i * v j / m)^2) =
+      ((∑ i, (u i)^2)/m) * ((∑ j, (v j)^2)/m) := by
+  exact ReceiverTest.productSquares u v m
+
+theorem collisionGain {V : Type} [Fintype V] (v : V → ℕ) (μ : ℝ)
+    (hn : 0 < Fintype.card V) (hp : 0 < ∑ i, v i) (hs : ∀ j, v j ≤ 2) :
+    let n : ℝ := Fintype.card V
+    let m := (∑ i, (v i : ℝ)) / n
+    (∑ j, D m (v j)) - n * (2 * (μ - m * Real.log m)) =
+      4 * Real.log 2 * (#{j | v j = 2} : ℝ) - 2 * n * μ := by
+  exact ReceiverTest.collisionGain v μ hn hp hs
+
+theorem loopless {V : Type} [Fintype V] (N q : ℝ) (t s : V → ℝ)
+    (hq : 0 ≤ q) (hu : q ≤ 1/4) (ht : ∀ i, 0 ≤ t i ∧ t i ≤ q)
+    (hs : ∀ i, 0 ≤ s i ∧ s i ≤ q) (nt : ∑ i, t i = 1) (ns : ∑ i, s i = 1) :
+    (∀ i, transport N t s i i = 0) ∧
+    (∀ i, (∑ j, transport N t s i j) = N*t i) ∧
+    (∀ j, (∑ i, transport N t s i j) = N*s j) ∧
+    (∀ i j, 1 - 2*q ≤ redistribute t s i j ∧ redistribute t s i j ≤ 1 + 4*q) := by
+  exact ReceiverTest.loopless N q t s hq hu ht hs nt ns
+
+theorem compareFit {V : Type} [Fintype V] (u v : V → ℝ) (M : ℝ) (r t : V → ℝ) (a : ℝ) :
+    likelihood u v M r t a =
+      objective u v r t + M*Real.log a + dyadGap (fun i j => r i*t j) a ∧
+    ((∀ i, 0 ≤ r i) → (∀ j, 0 ≤ t j) →
+      objective u v r t ≤ likelihood u v M r t 1) := by
+  exact ReceiverTest.compareFit u v M r t a
+
+theorem entropy (z w h k b x y a : ℝ)
+    (hz : 0 ≤ z) (hw : 0 ≤ w) (hh : 0 ≤ h) (hk : 0 ≤ k)
+    (hb : 0 ≤ b) (hu : z*h+w*k ≤ 1/2) (hm : b*(z*h) ≤ 1) (hn : b*(w*k) ≤ 1)
+    (hx : 0 < x) (hy : 0 < y) (ha : 0 < a) :
+    let u := z*h
+    let v := w*k
+    u*Real.log x + v*Real.log y + b*u*v*Real.log a - Real.log (1+x+y+a*x*y) ≤
+      u*Real.log z + v*Real.log w - z - w + penalty z w h k b := by
+  exact ReceiverTest.entropy z w h k b x y a hz hw hh hk hb hu hm hn hx hy ha
+
+theorem likelihoodUpper {V : Type} [Fintype V]
+    (u v R S : V → ℝ) (H : V → V → ℝ) (b M : ℝ)
+    (hr : ∀ i, 0 ≤ R i) (hs : ∀ i, 0 ≤ S i) (hh : ∀ i j, 0 ≤ H i j)
+    (hb : 0 ≤ b)
+    (r t : V → ℝ) (a : ℝ) (hp : ∀ i, 0 < r i) (ht : ∀ i, 0 < t i) (ha : 0 < a) :
+    let z := fun i j => R i*S j
+    let y := fun i j => z i j * H i j
+    (∀ i, (∑ j, if i = j then 0 else y i j) = u i) →
+    (∀ j, (∑ i, if i = j then 0 else y i j) = v j) →
+    off (fun i j => b*y i j*y j i)/2 = M →
+    (∀ i j, i ≠ j → y i j + y j i ≤ 1/2) →
+    (∀ i j, i ≠ j → b*y i j ≤ 1) →
+    likelihood u v M r t a ≤ objective u v R S + (∑ i, z i i) +
+      off (fun i j => penalty (z i j) (z j i) (H i j) (H j i) b)/2 := by
+  exact ReceiverTest.likelihoodUpper u v R S H b M hr hs hh hb r t a hp ht ha
+
+theorem logDifference (x : ℝ) (hx : 0 < x) (hu : x < 1) :
+    2*x/(2-x) < -Real.log (1-x) := by
+  exact ReceiverTest.logDifference x hx hu
 
 end ReceiverTestChallenge

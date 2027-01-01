@@ -300,4 +300,7 @@ theorem likelihoodUpper {V : Type} [Fintype V]
     likelihood u v M r t a ≤ objective u v R S + (∑ i, z i i) +
       off (fun i j => penalty (z i j) (z j i) (H i j) (H j i) b)/2 := by sorry
 
+theorem logDifference (x : ℝ) (hx : 0 < x) (hu : x < 1) :
+    2*x/(2-x) < -Real.log (1-x) := by sorry
+
 end ReceiverTestChallenge

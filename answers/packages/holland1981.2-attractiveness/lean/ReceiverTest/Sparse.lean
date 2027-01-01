@@ -32,7 +32,7 @@ theorem marginProxy {V : Type} [Fintype V] (u v : V → ℝ) (m : ℝ) :
   · simp only [ite_eq_right h', sub_zero, f]
     ring
 
-/-- Equal totals remove the fixed point normalization. See `lem:balance`. -/
+/-- Equal totals force proportional columns to match. See `lem:loopless`. -/
 theorem fixedMargins {V : Type} [Fintype V] (u v : V → ℝ) (x : V → V → ℝ)
     (k : ℝ) (hm : ∑ i, u i = ∑ j, v j) (hp : 0 < ∑ i, u i)
     (hr : ∀ i, ∑ j, x i j = u i) (hc : ∀ j, ∑ i, x i j = k * v j) :

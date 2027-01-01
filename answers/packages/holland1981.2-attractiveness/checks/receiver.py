@@ -1,4 +1,4 @@
-"""Independent finite checks of projections, deviance reduction and calibration."""
+"""Finite checks of projections, likelihood bounds and calibration."""
 
 from decimal import Decimal as R, getcontext
 from fractions import Fraction as F
@@ -139,6 +139,83 @@ def calibration():
         print(f"d={d}  mean={mean:.9f}  variance={var:.9f}  adjusted={adjusted:.9f}")
 
 
+def decimal(x):
+    return R(x.numerator)/x.denominator
+
+
+def xlog(x, y):
+    return decimal(x)*decimal(y).ln() if x else R(0)
+
+
+def transport(n, edges, full):
+    pairs = list(combinations(range(n), 2))
+    assert all(i != j for i, j in edges)
+    total = len(edges)
+    mutual = sum((i, j) in edges and (j, i) in edges for i, j in pairs)
+    t = [F(sum(i == k for i, j in edges), total) for k in range(n)]
+    s = ([F(sum(j == k for i, j in edges), total) for k in range(n)]
+         if full else [F(1, n)]*n)
+    gamma = max(t+s)
+    assert gamma <= F(1, 4)
+    g = [1-a-b for a, b in zip(t, s)]
+    cost = sum(a*b/c for a, b, c in zip(t, s, g))
+    z = [[total*a*b for b in s] for a in t]
+    h = [[(1+s[i]/g[i]+t[j]/g[j])/(1+cost) for j in range(n)] for i in range(n)]
+    assert all(1-2*gamma <= a <= 1+4*gamma for row in h for a in row)
+    y = [[z[i][j]*h[i][j] if i != j else F(0) for j in range(n)] for i in range(n)]
+    assert list(map(sum, y)) == [a*total for a in t]
+    assert list(map(sum, zip(*y))) == [b*total for b in s]
+    b = F(mutual)/sum(y[i][j]*y[j][i] for i, j in pairs) if mutual else F(0)
+    trials = []
+    entropy = R(0)
+    bound = R(0)
+    for i, j in pairs:
+        u, v = y[i][j], y[j][i]
+        assert u+v <= F(1, 2) and max(b*u, b*v) <= 1
+        m = b*u*v
+        cells = [1-u-v+m, u-m, v-m, m]
+        assert min(cells) >= 0 and sum(cells) == 1
+        trials.append(cells)
+        entropy += sum(xlog(p, p) for p in cells)
+        for a, c in ((i, j), (j, i)):
+            w = z[a][c]
+            bound += xlog(y[a][c], w)+decimal(w*((h[a][c]-1)**2-1))
+        bound += xlog(m, b)+decimal(m+(u+v)**2/2+(u+v)**3)
+    assert sum(p[3] for p in trials) == mutual
+    assert entropy <= bound+R('1e-49')
+    for a in (F(1, 1000), F(1), F(47)):
+        rows = [F(i+1, n) for i in range(n)]
+        cols = [F(n-j, 2*n) if full else F(1) for j in range(n)]
+        observed = sum(xlog(1, rows[i]*cols[j]) for i, j in edges)+xlog(mutual, a)
+        expected = R(0)
+        for (i, j), p in zip(pairs, trials):
+            x, w = rows[i]*cols[j], rows[j]*cols[i]
+            weights = [F(1), x, w, a*x*w]
+            den = sum(weights)
+            observed -= decimal(den).ln()
+            expected += sum(xlog(q, w0/den) for q, w0 in zip(p, weights))
+        assert abs(observed-expected) < R('1e-49') and expected <= entropy+R('1e-49')
+
+
+def sparse():
+    for n in (19, 31):
+        k = n//2
+        matching = {(i, k+i) for i in range(k)}
+        cycle = {(i, (i+1) % n) for i in range(n)}
+        for edges in (matching, cycle, cycle | {(1, 0)}, cycle | {(1, 0), (3, 2)}):
+            for full in (False, True):
+                transport(n, edges, full)
+    for k in (1, 2, 5, 12, 200, 10000):
+        m = R(k)
+        alt = -m*m.ln()
+        if k > 1:
+            alt += m*(m-1)*(1-1/m).ln()
+        correction = 2*(alt+m*m.ln()+m)
+        assert 1 < correction <= 2
+        if k > 1:
+            assert correction-1 < 1/m
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions.")
@@ -148,4 +225,5 @@ if __name__ == "__main__":
             dyads(odds, b)
     gain()
     calibration()
-    print("Dyad geometry, column gains and calibration checks passed.")
+    sparse()
+    print("Projection, transport, likelihood and calibration checks passed.")

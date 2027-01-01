@@ -8,11 +8,18 @@ public meta import Lean.DocString
 import all ReceiverTest.Calibration
 import all ReceiverTest.Column
 import all ReceiverTest.Comparison
+import all ReceiverTest.Correction
 import all ReceiverTest.Defs
+import all ReceiverTest.Entropy
+import all ReceiverTest.Fit
 import all ReceiverTest.Geometry
+import all ReceiverTest.Network
+import all ReceiverTest.Normal
+import all ReceiverTest.Poisson
 import all ReceiverTest.Profile
 import all ReceiverTest.Solution
 import all ReceiverTest.Sparse
+import all ReceiverTest.Transport
 
 open Lean Elab Command
 
@@ -21,44 +28,76 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1", ``ReceiverTest.full),
-   ("Lemma 2", ``ReceiverTest.loops),
-   ("Lemma 3", ``ReceiverTest.interaction),
-   ("Lemma 4", ``ReceiverTest.profile),
-   ("Theorem 5", ``ReceiverTest.equalityGain),
-   ("Lemma 6", ``ReceiverTest.quadratic),
-   ("Lemma 7", ``ReceiverTest.residual),
-   ("Lemma 8", ``ReceiverTest.envelope),
-   ("Lemma 9", ``ReceiverTest.jump),
-   ("Lemma 10", ``ReceiverTest.marginProxy),
-   ("Lemma 11", ``ReceiverTest.fixedMargins),
-   ("Lemma 12", ``ReceiverTest.projected),
-   ("Lemma 13", ``ReceiverTest.kernel),
-   ("Lemma 14", ``ReceiverTest.endpoints),
-   ("Lemma 15", ``ReceiverTest.tangent),
-   ("Lemma 16", ``ReceiverTest.deviation),
-   ("Lemma 17", ``ReceiverTest.mismatch),
-   ("Theorem 18", ``ReceiverTest.transfer)]
+  [("Lemma 1(a)", ``ReceiverTest.full),
+   ("Lemma 1(b)", ``ReceiverTest.loops),
+   ("Lemma 2(a)", ``ReceiverTest.interaction),
+   ("Lemma 2(b)", ``ReceiverTest.profile),
+   ("Theorem 3(a)", ``ReceiverTest.poissonFit),
+   ("Theorem 3(b)", ``ReceiverTest.equalityGain),
+   ("Lemma 4(a)", ``ReceiverTest.quadratic),
+   ("Lemma 4(b)", ``ReceiverTest.residual),
+   ("Lemma 5(a)", ``ReceiverTest.envelope),
+   ("Lemma 5(b)", ``ReceiverTest.jump),
+   ("Lemma 6(a)", ``ReceiverTest.marginProxy),
+   ("Lemma 6(b)", ``ReceiverTest.productSquares),
+   ("Lemma 7(a)", ``ReceiverTest.loopless),
+   ("Lemma 7(b)", ``ReceiverTest.fixedMargins),
+   ("Lemma 8(a)", ``ReceiverTest.logDifference),
+   ("Lemma 8(b)", ``ReceiverTest.kernel),
+   ("Lemma 8(c)", ``ReceiverTest.strictKernel),
+   ("Theorem 9(a)", ``ReceiverTest.compareFit),
+   ("Theorem 9(b)", ``ReceiverTest.entropy),
+   ("Theorem 9(c)", ``ReceiverTest.likelihoodUpper),
+   ("Lemma 10(a)", ``ReceiverTest.poissonMean),
+   ("Lemma 10(b)", ``ReceiverTest.projected),
+   ("Lemma 11(a)", ``ReceiverTest.endpoints),
+   ("Lemma 11(b)", ``ReceiverTest.poissonEndpoints),
+   ("Lemma 12(a)", ``ReceiverTest.tangent),
+   ("Lemma 12(b)", ``ReceiverTest.deviation),
+   ("Lemma 12(c)", ``ReceiverTest.mismatch),
+   ("Lemma 12(d)", ``ReceiverTest.poissonMismatch),
+   ("Theorem 13", ``ReceiverTest.transfer),
+   ("Theorem 14(a)", ``ReceiverTest.normalDistance),
+   ("Theorem 14(b)", ``ReceiverTest.normalThreshold),
+   ("Lemma 15(a)", ``ReceiverTest.logBracket),
+   ("Lemma 15(b)", ``ReceiverTest.correction),
+   ("Lemma 16", ``ReceiverTest.collisionGain)]
 
 meta def solutionResults : List Name :=
   [``ReceiverTestChallenge.full,
    ``ReceiverTestChallenge.loops,
    ``ReceiverTestChallenge.interaction,
    ``ReceiverTestChallenge.profile,
+   ``ReceiverTestChallenge.poissonFit,
    ``ReceiverTestChallenge.equalityGain,
    ``ReceiverTestChallenge.quadratic,
    ``ReceiverTestChallenge.residual,
    ``ReceiverTestChallenge.envelope,
    ``ReceiverTestChallenge.jump,
    ``ReceiverTestChallenge.marginProxy,
+   ``ReceiverTestChallenge.productSquares,
+   ``ReceiverTestChallenge.loopless,
    ``ReceiverTestChallenge.fixedMargins,
-   ``ReceiverTestChallenge.projected,
+   ``ReceiverTestChallenge.logDifference,
    ``ReceiverTestChallenge.kernel,
+   ``ReceiverTestChallenge.strictKernel,
+   ``ReceiverTestChallenge.compareFit,
+   ``ReceiverTestChallenge.entropy,
+   ``ReceiverTestChallenge.likelihoodUpper,
+   ``ReceiverTestChallenge.poissonMean,
+   ``ReceiverTestChallenge.projected,
    ``ReceiverTestChallenge.endpoints,
+   ``ReceiverTestChallenge.poissonEndpoints,
    ``ReceiverTestChallenge.tangent,
    ``ReceiverTestChallenge.deviation,
    ``ReceiverTestChallenge.mismatch,
-   ``ReceiverTestChallenge.transfer]
+   ``ReceiverTestChallenge.poissonMismatch,
+   ``ReceiverTestChallenge.transfer,
+   ``ReceiverTestChallenge.normalDistance,
+   ``ReceiverTestChallenge.normalThreshold,
+   ``ReceiverTestChallenge.logBracket,
+   ``ReceiverTestChallenge.correction,
+   ``ReceiverTestChallenge.collisionGain]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

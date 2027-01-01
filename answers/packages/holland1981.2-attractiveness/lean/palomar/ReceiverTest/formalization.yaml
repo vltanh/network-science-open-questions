@@ -1,11 +1,10 @@
 version: v0.4
 project:
   name: When does the chi-square approximation hold for receiver effects in a directed network?
-  description: Finite design, likelihood and calibration calculations for the p1 test of equal attractiveness
-    with fitted sender and reciprocity parameters. The manuscript gives a chi-square threshold and a corrected
-    normal approximation using Poisson moments.
+  description: Likelihood bounds and Poisson calibration for testing equal receiver effects in a directed
+    network with fitted sender and reciprocity parameters.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -23,7 +22,7 @@ sources:
 - title: When does the chi-square approximation hold for receiver effects in a directed network?
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Manuscript, docs/paper.pdf
 - title: An Exponential Family of Probability Distributions for Directed Graphs
   authors:
   - Paul W. Holland
@@ -49,14 +48,20 @@ sources:
   location: Theorem 1
   relationship: background
   note: Standardization of sparse Poisson statistics with fitted parameters.
+- title: Poisson and Gaussian approximations of the power divergence family of statistics
+  authors:
+  - Fraser Daly
+  id: https://doi.org/10.30757/alea.v21-02
+  location: Corollaries 2.1 and 2.2
+  relationship: background
+  note: Poisson approximation of the multinomial deviance through double occupancy.
 related_formalizations:
 - id: https://github.com/vltanh/network-science-open-questions/tree/280bd63d25a29515902933448e7bf2bc42c19593/answers/packages/holland1981.1-reciprocity/lean
   relationship: Reuses finite margin and distribution comparison lemmas.
   note: The companion test varies reciprocity. The present test varies the receiver effects.
 status:
-  scope: Finite energy and residual bounds, Poisson gain identities, optimization, changes of remainders,
-    fitted margins, variance adjustment, kernel sign given a log bound, rational inequalities and distribution
-    comparison. All numbered statements have comparison targets.
+  scope: Design and profile inequalities, Poisson optimization and deviance, loopless transport, likelihood
+    bounds for every positive fit, estimates on Poisson series, normal comparison and collision corrections.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -74,110 +79,192 @@ automation:
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
       and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: The project maintainer directs the research. Automated assistance covers mathematical arguments,
+    Lean proofs, independent review and exposition. See CREDITS.md for the tools and dated log.
 fidelity:
-  divergences: The main distribution results, model-specific applications, analytic and probability estimates,
-    fixed point, likelihood interpolation, Poisson coupling and the integral representation are manuscript
-    arguments. The Lean inequalities use explicit finite hypotheses.
+  divergences: The distribution limits are manuscript results. They require the profile and interpolation
+    arguments, stochastic bounds, couplings, Poisson integral representation, asymptotics and verification
+    of the comparison hypotheses under the network model.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated reviews checked the projection, unknown reciprocity profile, concentration
-    and replacement steps, empty margins, Poisson centering and tuned variance obstruction. Expert review
-    remains open.
+  notes: Independent automated reviews examined the two likelihoods, the projection and replacement arguments,
+    the loopless probability law, the Poisson series, the critical shift and collision regimes. Human
+    expert review remains open.
 alignment:
   namespace: ReceiverTestChallenge
   statements:
-  - source: Lemma 1
+  - source: Lemma 1(a)
     lean: ReceiverTestChallenge.full
     module: ReceiverTest.Solution
     status: proved
     note: Energy identity for a centered column effect on the full square.
-  - source: Lemma 2
+  - source: Lemma 1(b)
     lean: ReceiverTestChallenge.loops
     module: ReceiverTest.Solution
     status: proved
     note: Diagonal contribution to the squared norm.
-  - source: Lemma 3
+  - source: Lemma 2(a)
     lean: ReceiverTestChallenge.interaction
     module: ReceiverTest.Solution
     status: proved
     note: Lower bound for the residual second moment of a mutual indicator.
-  - source: Lemma 4
+  - source: Lemma 2(b)
     lean: ReceiverTestChallenge.profile
     module: ReceiverTest.Solution
     status: proved
     note: Quadratic optimization at a profile score.
-  - source: Theorem 5
+  - source: Theorem 3(a)
+    lean: ReceiverTestChallenge.poissonFit
+    module: ReceiverTest.Solution
+    status: proved
+    note: Maximization of the full-square Poisson criterion in both designs with boundary factors.
+  - source: Theorem 3(b)
     lean: ReceiverTestChallenge.equalityGain
     module: ReceiverTest.Solution
     status: proved
     note: Poisson deviance centered at the sample mean, allowing empty columns.
-  - source: Lemma 6
+  - source: Lemma 4(a)
     lean: ReceiverTestChallenge.quadratic
     module: ReceiverTest.Solution
     status: proved
     note: Identity for centered quadratic column sums.
-  - source: Lemma 7
+  - source: Lemma 4(b)
     lean: ReceiverTestChallenge.residual
     module: ReceiverTest.Solution
     status: proved
     note: Separation of the total deviance remainder.
-  - source: Lemma 8
+  - source: Lemma 5(a)
     lean: ReceiverTestChallenge.envelope
     module: ReceiverTest.Solution
     status: proved
     note: Cancellation inequality applied to the derivative of the optimized remainder.
-  - source: Lemma 9
+  - source: Lemma 5(b)
     lean: ReceiverTestChallenge.jump
     module: ReceiverTest.Solution
     status: proved
     note: Weighted Taylor error bound for a count of one.
-  - source: Lemma 10
+  - source: Lemma 6(a)
     lean: ReceiverTestChallenge.marginProxy
     module: ReceiverTest.Solution
     status: proved
     note: Mutual product formula with the diagonal removed.
-  - source: Lemma 11
+  - source: Lemma 6(b)
+    lean: ReceiverTestChallenge.productSquares
+    module: ReceiverTest.Solution
+    status: proved
+    note: Factorization of the squared norm of a product matrix.
+  - source: Lemma 7(a)
+    lean: ReceiverTestChallenge.loopless
+    module: ReceiverTest.Solution
+    status: proved
+    note: Explicit margin-preserving transport off the diagonal with relative error bounds.
+  - source: Lemma 7(b)
     lean: ReceiverTestChallenge.fixedMargins
     module: ReceiverTest.Solution
     status: proved
-    note: Equality of proportional and prescribed column sums at a fixed point.
-  - source: Lemma 12
-    lean: ReceiverTestChallenge.projected
+    note: Normalization for proportional columns and equal positive totals.
+  - source: Lemma 8(a)
+    lean: ReceiverTestChallenge.logDifference
     module: ReceiverTest.Solution
     status: proved
-    note: The optimal linear correction to the variance.
-  - source: Lemma 13
+    note: Strict rational lower bound on the negative logarithm.
+  - source: Lemma 8(b)
     lean: ReceiverTestChallenge.kernel
     module: ReceiverTest.Solution
     status: proved
     note: Sign of the Laplace kernel given the scalar logarithmic bound.
-  - source: Lemma 14
+  - source: Lemma 8(c)
+    lean: ReceiverTestChallenge.strictKernel
+    module: ReceiverTest.Solution
+    status: proved
+    note: Strict sign on either side of the crossing at two.
+  - source: Theorem 9(a)
+    lean: ReceiverTestChallenge.compareFit
+    module: ReceiverTest.Solution
+    status: proved
+    note: Exact dyad correction and a lower bound at unit reciprocity.
+  - source: Theorem 9(b)
+    lean: ReceiverTestChallenge.entropy
+    module: ReceiverTest.Solution
+    status: proved
+    note: Upper bound on a dyad log likelihood by comparison with a trial probability vector.
+  - source: Theorem 9(c)
+    lean: ReceiverTestChallenge.likelihoodUpper
+    module: ReceiverTest.Solution
+    status: proved
+    note: Bound for arbitrary positive fitted parameters given a feasible margin law.
+  - source: Lemma 10(a)
+    lean: ReceiverTestChallenge.poissonMean
+    module: ReceiverTest.Solution
+    status: proved
+    note: Convergence, normalization and the logarithmic size-bias formula for the Poisson series.
+  - source: Lemma 10(b)
+    lean: ReceiverTestChallenge.projected
+    module: ReceiverTest.Solution
+    status: proved
+    note: The optimal linear correction to the variance.
+  - source: Lemma 11(a)
     lean: ReceiverTestChallenge.endpoints
     module: ReceiverTest.Solution
     status: proved
     note: Rational comparisons given bounds on the Poisson means.
-  - source: Lemma 15
+  - source: Lemma 11(b)
+    lean: ReceiverTestChallenge.poissonEndpoints
+    module: ReceiverTest.Solution
+    status: proved
+    note: Values of the mean deviance at 9/20 and 1/2 on opposite sides of one.
+  - source: Lemma 12(a)
     lean: ReceiverTestChallenge.tangent
     module: ReceiverTest.Solution
     status: proved
     note: Deviance bound from the logarithm tangent.
-  - source: Lemma 16
+  - source: Lemma 12(b)
     lean: ReceiverTestChallenge.deviation
     module: ReceiverTest.Solution
     status: proved
     note: Falling factorial calculation for the squared bound.
-  - source: Lemma 17
+  - source: Lemma 12(c)
     lean: ReceiverTestChallenge.mismatch
     module: ReceiverTest.Solution
     status: proved
     note: Variance exclusion using the factorial moment estimate.
-  - source: Theorem 18
+  - source: Lemma 12(d)
+    lean: ReceiverTestChallenge.poissonMismatch
+    module: ReceiverTest.Solution
+    status: proved
+    note: Convergence and a strict upper bound of two for the Poisson deviance variance on the bracketing
+      interval.
+  - source: Theorem 13
     lean: ReceiverTestChallenge.transfer
     module: ReceiverTest.Solution
     status: proved
     note: Distribution comparison for nonnegative weights with explicit tail and approximation errors.
+  - source: Theorem 14(a)
+    lean: ReceiverTestChallenge.normalDistance
+    module: ReceiverTest.Solution
+    status: proved
+    note: Midpoint lower bound and uniform upper bound for shifted normal approximations.
+  - source: Theorem 14(b)
+    lean: ReceiverTestChallenge.normalThreshold
+    module: ReceiverTest.Solution
+    status: proved
+    note: Equivalence of a vanishing shift and uniform convergence of the difference under the stated
+      approximations.
+  - source: Lemma 15(a)
+    lean: ReceiverTestChallenge.logBracket
+    module: ReceiverTest.Solution
+    status: proved
+    note: Two-sided bounds on log(1+x) for nonnegative x.
+  - source: Lemma 15(b)
+    lean: ReceiverTestChallenge.correction
+    module: ReceiverTest.Solution
+    status: proved
+    note: Uniform second-order error for the loopless dyad log partition.
+  - source: Lemma 16
+    lean: ReceiverTestChallenge.collisionGain
+    module: ReceiverTest.Solution
+    status: proved
+    note: Centered gain when receiver counts are at most two.
 acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
   background results.

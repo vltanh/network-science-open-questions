@@ -11,7 +11,7 @@ namespace ReceiverTest
 
 variable {V : Type} [Fintype V]
 
-/-- Cancellation of the interpolated quadratic derivative. See `lem:envelope`. -/
+/-- Cancellation of the interpolated quadratic derivative. See `lem:remainder`. -/
 theorem envelope (b u v w M R : ℝ) (h₁ : |2*b-u| ≤ R)
     (h₂ : |u-v| ≤ M) (h₃ : w = -2*b + v) :
     |w| ≤ M + R := by
@@ -19,7 +19,7 @@ theorem envelope (b u v w M R : ℝ) (h₁ : |2*b-u| ≤ R)
   constructor <;> linarith [(abs_le.mp h₁).1,(abs_le.mp h₁).2,
     (abs_le.mp h₂).1,(abs_le.mp h₂).2]
 
-/-- Comparison of the Taylor remainders on a single jump. See `lem:jump`. -/
+/-- Comparison of the Taylor remainders on a single jump. See `lem:remainder`. -/
 theorem jump (p q a b x L E : ℝ) (hp : 0 ≤ p) (hq : |p-q| ≤ x)
     (ha : |a-b| ≤ E) (hb : |b| ≤ L) :
     |p*a-q*b| ≤ p*E+x*L := by

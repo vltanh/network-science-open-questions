@@ -11,7 +11,7 @@ namespace ReceiverTest
 
 variable {V : Type} [Fintype V]
 
-/-- Energy on the entire square with centered receiver effects. See `lem:full`. -/
+/-- Energy on the entire square with centered receiver effects. See `lem:geometry`. -/
 theorem full {V : Type} [Fintype V] (a b : V → ℝ) (hb : ∑ j, b j = 0) :
     energy a b = Fintype.card V * (totalSq a + totalSq b) := by
   unfold energy totalSq
@@ -19,7 +19,7 @@ theorem full {V : Type} [Fintype V] (a b : V → ℝ) (hb : ∑ j, b j = 0) :
     nsmul_eq_mul]
   ring
 
-/-- Diagonal loss for an additive array. See `lem:loops`. -/
+/-- Diagonal loss for an additive array. See `lem:geometry`. -/
 theorem loops {V : Type} [Fintype V] (a b : V → ℝ) :
     totalSq (fun i => a i + b i) ≤ 2 * (totalSq a + totalSq b) := by
   unfold totalSq

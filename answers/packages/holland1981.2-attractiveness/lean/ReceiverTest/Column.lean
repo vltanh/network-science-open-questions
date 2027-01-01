@@ -11,7 +11,7 @@ namespace ReceiverTest
 
 variable {V : Type} [Fintype V]
 
-/-- Poisson gain for uniform columns including empty margins. See `thm:gain`. -/
+/-- Poisson gain for uniform columns including empty margins. See `thm:fit`. -/
 theorem equalityGain {V : Type} [Fintype V] (d m : ℝ) (v : V → ℝ)
     (hd : 0 < d) (hm : 0 < m) (hv : ∑ j, v j = Fintype.card V*m)
     (hn : 0 < Fintype.card V) :
@@ -47,7 +47,7 @@ theorem quadratic {V : Type} [Fintype V] (z : V → ℝ) (d : ℝ)
   field_simp
   ring
 
-/-- Difference between deviance and the score statistic. See `lem:residual`. -/
+/-- Difference between deviance and the score statistic. See `lem:quadratic`. -/
 theorem residual {V : Type} [Fintype V] (d : ℝ) (z : V → ℝ) :
     let n : ℝ := Fintype.card V
     let t := ∑ i, z i

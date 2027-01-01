@@ -92,7 +92,7 @@ private theorem jointScore (u v b x y a : ℝ) (hu : 0 ≤ u) (hv : 0 ≤ v)
   linarith only [e,f,g,j,l,h1,h2,h3,h4,h5,h6,eq,eq']
 
 /-- A feasible law on the outcomes of a dyad bounds the fitted log likelihood
-by the Poisson criterion and the indicated penalty. See `lem:entropy`. -/
+by the Poisson criterion and the indicated penalty. See `thm:likelihood`. -/
 theorem entropy (z w h k b x y a : ℝ)
     (hz : 0 ≤ z) (hw : 0 ≤ w) (hh : 0 ≤ h) (hk : 0 ≤ k)
     (hb : 0 ≤ b) (hu : z*h+w*k ≤ 1/2) (hm : b*(z*h) ≤ 1) (hn : b*(w*k) ≤ 1)

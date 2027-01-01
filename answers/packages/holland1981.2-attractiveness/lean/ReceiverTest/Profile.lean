@@ -11,7 +11,7 @@ namespace ReceiverTest
 
 variable {V : Type} [Fintype V]
 
-/-- Least weighted error of fitting a mutual indicator by an affine function. See `lem:interaction`. -/
+/-- Least weighted error of fitting a mutual indicator by an affine function. See `lem:profile`. -/
 theorem interaction (p q r s m a b c : ℝ) (hm : 0 ≤ m)
     (hp : m ≤ p) (hq : m ≤ q) (hr : m ≤ r) (hs : m ≤ s) :
     m / 4 ≤ loss p q r s a b c := by

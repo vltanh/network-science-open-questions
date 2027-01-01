@@ -43,7 +43,7 @@ private theorem logWeight (d : ℝ) (hd : 0 < d) :
       simpa using Real.log_le_sub_one_of_pos (show (0:ℝ) < k+1 by positivity)) (weight d hd k)
 
 /-- Poisson size bias gives an absolutely convergent representation of the
-mean deviance. See `thm:poisson-mean`. -/
+mean deviance. See `lem:mean`. -/
 theorem poissonMean (d : ℝ) (hd : 0 < d) :
     HasSum (fun k : ℕ => prob d k) 1 ∧
     HasSum (fun k : ℕ => prob d k * D d k) (phi d) ∧
@@ -77,7 +77,7 @@ private theorem exponential : 606/1000 < Real.exp (-(1/2)) := by
   rw [show (-1:ℝ) = -(1/2) + -(1/2) by ring, Real.exp_add] at h
   nlinarith [Real.exp_pos (-(1/2))]
 
-/-- The actual Poisson mean is below one at 9/20 and above one at 1/2. See `thm:poisson-ends`. -/
+/-- The actual Poisson mean is below one at 9/20 and above one at 1/2. See `lem:ends`. -/
 theorem poissonEndpoints : phi (9/20) < 1 ∧ 1 < phi (1/2) := by
   apply endpoints
   · rw [(poissonMean (9/20) (by norm_num)).2.2.2]
@@ -170,7 +170,7 @@ private theorem factorials (d : ℝ) :
   ring
 
 /-- The deviance variance of a Poisson count stays strictly below two on the
-whole interval containing the exceptional mean. See `thm:poisson-variance`. -/
+whole interval containing the exceptional mean. See `lem:mismatch`. -/
 theorem poissonMismatch (d : ℝ) (hl : 9/20 ≤ d) (hu : d ≤ 1/2) :
     Summable (fun k : ℕ => prob d k * (D d k - 1)^2) ∧
     Summable (fun k : ℕ => prob d k * (D d k - phi d)^2) ∧

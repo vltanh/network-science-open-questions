@@ -63,7 +63,7 @@ theorem normalDistance (P F G : ℝ → ℝ) (c a ε η : ℝ)
     linarith [(abs_le.mp (hg (a/2))).1, neg_le_abs (F (a/2)-G (a/2))]
 
 /-- Under uniform normal approximations the Kolmogorov distance tends to zero
-if and only if the nonnegative shift does. See `thm:threshold`. -/
+if and only if the nonnegative shift does. See `thm:distance`. -/
 theorem normalThreshold (P : ℝ → ℝ) (F G : ℕ → ℝ → ℝ) (c : ℝ)
     (a ε η : ℕ → ℝ) (hc : 0 < c) (ha : ∀ n, 0 ≤ a n)
     (hs : ∀ x, P (-x) = 1 - P x)

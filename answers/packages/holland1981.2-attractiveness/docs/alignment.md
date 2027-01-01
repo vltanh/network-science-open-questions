@@ -2,31 +2,47 @@
 
 [Manuscript](paper.pdf) · [Challenge](../lean/palomar/ReceiverTest/Challenge.lean) · [Solution](../lean/palomar/ReceiverTest/Solution.lean) · [Proof dependencies](paper_routes.tsv)
 
-Each row links the numbered statement to the declaration in `ReceiverTest`. In the Poisson gain formula the summand at zero uses Lean's real logarithm at zero multiplied by zero. The calibration inequalities take explicit bounds on the input moments and logarithms. The distribution comparison uses finite sums of nonnegative weights and includes probability measures as a special case.
+The table gives the declarations in `ReceiverTest` in order of use within each numbered result. The suffixes distinguish parts of a single argument. The comparator checks the matching declarations in `ReceiverTestChallenge`. In a product with a zero margin the corresponding logarithm has coefficient zero. The trial dyad distribution in the likelihood bound includes vanishing cell probabilities. All fitted parameters in that upper bound are positive.
 
 | Manuscript | Lean | Scope |
 | --- | --- | --- |
-| Lemma 1 | `full` | Energy identity for a centered column effect on the full square. |
-| Lemma 2 | `loops` | Diagonal contribution to the squared norm. |
-| Lemma 3 | `interaction` | Lower bound for the residual second moment of a mutual indicator. |
-| Lemma 4 | `profile` | Quadratic optimization at a profile score. |
-| Theorem 5 | `equalityGain` | Poisson deviance centered at the sample mean, allowing empty columns. |
-| Lemma 6 | `quadratic` | Identity for centered quadratic column sums. |
-| Lemma 7 | `residual` | Separation of the total deviance remainder. |
-| Lemma 8 | `envelope` | Cancellation inequality applied to the derivative of the optimized remainder. |
-| Lemma 9 | `jump` | Weighted Taylor error bound for a count of one. |
-| Lemma 10 | `marginProxy` | Mutual product formula with the diagonal removed. |
-| Lemma 11 | `fixedMargins` | Equality of proportional and prescribed column sums at a fixed point. |
-| Lemma 12 | `projected` | The optimal linear correction to the variance. |
-| Lemma 13 | `kernel` | Sign of the Laplace kernel given the scalar logarithmic bound. |
-| Lemma 14 | `endpoints` | Rational comparisons given bounds on the Poisson means. |
-| Lemma 15 | `tangent` | Deviance bound from the logarithm tangent. |
-| Lemma 16 | `deviation` | Falling factorial calculation for the squared bound. |
-| Lemma 17 | `mismatch` | Variance exclusion using the factorial moment estimate. |
-| Theorem 18 | `transfer` | Distribution comparison for nonnegative weights with explicit tail and approximation errors. |
+| Lemma 1(a) | `full` | Energy identity for a centered column effect on the full square. |
+| Lemma 1(b) | `loops` | Diagonal contribution to the squared norm. |
+| Lemma 2(a) | `interaction` | Lower bound for the residual second moment of a mutual indicator. |
+| Lemma 2(b) | `profile` | Quadratic optimization at a profile score. |
+| Theorem 3(a) | `poissonFit` | Maximization of the full-square Poisson criterion in both designs with boundary factors. |
+| Theorem 3(b) | `equalityGain` | Poisson deviance centered at the sample mean, allowing empty columns. |
+| Lemma 4(a) | `quadratic` | Identity for centered quadratic column sums. |
+| Lemma 4(b) | `residual` | Separation of the total deviance remainder. |
+| Lemma 5(a) | `envelope` | Cancellation inequality applied to the derivative of the optimized remainder. |
+| Lemma 5(b) | `jump` | Weighted Taylor error bound for a count of one. |
+| Lemma 6(a) | `marginProxy` | Mutual product formula with the diagonal removed. |
+| Lemma 6(b) | `productSquares` | Factorization of the squared norm of a product matrix. |
+| Lemma 7(a) | `loopless` | Explicit margin-preserving transport off the diagonal with relative error bounds. |
+| Lemma 7(b) | `fixedMargins` | Normalization for proportional columns and equal positive totals. |
+| Lemma 8(a) | `logDifference` | Strict rational lower bound on the negative logarithm. |
+| Lemma 8(b) | `kernel` | Sign of the Laplace kernel given the scalar logarithmic bound. |
+| Lemma 8(c) | `strictKernel` | Strict sign on either side of the crossing at two. |
+| Theorem 9(a) | `compareFit` | Exact dyad correction and a lower bound at unit reciprocity. |
+| Theorem 9(b) | `entropy` | Upper bound on a dyad log likelihood by comparison with a trial probability vector. |
+| Theorem 9(c) | `likelihoodUpper` | Bound for arbitrary positive fitted parameters given a feasible margin law. |
+| Lemma 10(a) | `poissonMean` | Convergence, normalization and the logarithmic size-bias formula for the Poisson series. |
+| Lemma 10(b) | `projected` | The optimal linear correction to the variance. |
+| Lemma 11(a) | `endpoints` | Rational comparisons given bounds on the Poisson means. |
+| Lemma 11(b) | `poissonEndpoints` | Values of the mean deviance at 9/20 and 1/2 on opposite sides of one. |
+| Lemma 12(a) | `tangent` | Deviance bound from the logarithm tangent. |
+| Lemma 12(b) | `deviation` | Falling factorial calculation for the squared bound. |
+| Lemma 12(c) | `mismatch` | Variance exclusion using the factorial moment estimate. |
+| Lemma 12(d) | `poissonMismatch` | Convergence and a strict upper bound of two for the Poisson deviance variance on the bracketing interval. |
+| Theorem 13 | `transfer` | Distribution comparison for nonnegative weights with explicit tail and approximation errors. |
+| Theorem 14(a) | `normalDistance` | Midpoint lower bound and uniform upper bound for shifted normal approximations. |
+| Theorem 14(b) | `normalThreshold` | Equivalence of a vanishing shift and uniform convergence of the difference under the stated approximations. |
+| Lemma 15(a) | `logBracket` | Two-sided bounds on log(1+x) for nonnegative x. |
+| Lemma 15(b) | `correction` | Uniform second-order error for the loopless dyad log partition. |
+| Lemma 16 | `collisionGain` | Centered gain when receiver counts are at most two. |
 
-## Scope of the distribution result
+## Scope of the distribution results
 
-The main theorem is a manuscript result. Its proof uses the normal equations for both designs, a contraction estimate, the profile Hessian, replacement of independent blocks in a characteristic function, interpolation of the likelihood, a fixed point on the observed margins and a Poisson coupling. The probabilistic estimates, asymptotic implications, distribution theory, integral identities and verification of the hypotheses for the directed model are outside Lean. The rational and decimal checks exercise specific finite cases.
+The paper establishes the likelihood-ratio limits. Lean verifies the deterministic statements above, including the bounds for the exact Poisson mean and variance at the exceptional scale, and the comparison of approximating normal laws. The profile calculation for the network, the interpolation and concentration estimates, the coupling and limit arguments, and the integral identity for the mean are manuscript proofs. In particular, the normal comparison requires bounds on the distribution functions, and the likelihood comparison requires feasibility of the trial dyads.
 
-[Related work](paper.pdf) includes the degree test with zero reciprocity and sparse Poisson goodness-of-fit tests. The independent-arc reciprocity problem shares the product-margin identities. Identifying the transition when sender odds have no uniform comparability remains open here.
+The paper cites the independent-arc degree test, sparse Poisson goodness-of-fit results and multinomial collision laws. The finite margin and distribution comparisons share arguments with the test of reciprocity listed in the [credits](../CREDITS.md).

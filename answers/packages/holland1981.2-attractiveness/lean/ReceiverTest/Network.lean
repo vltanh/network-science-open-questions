@@ -25,7 +25,7 @@ private theorem fullProduct (r t : V → ℝ) :
   exact sum_comm
 
 /-- At fixed factors the correction is exactly the difference of normalizers.
-At unit reciprocity the Poisson criterion is a lower bound. See `thm:comparison`. -/
+At unit reciprocity the Poisson criterion is a lower bound. See `thm:likelihood`. -/
 theorem compareFit {V : Type} [Fintype V] (u v : V → ℝ) (M : ℝ) (r t : V → ℝ) (a : ℝ) :
     likelihood u v M r t a =
       objective u v r t + M*Real.log a + dyadGap (fun i j => r i*t j) a ∧

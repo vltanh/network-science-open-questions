@@ -8,7 +8,7 @@ open scoped Classical
 noncomputable section
 namespace ReceiverTest
 
-/-- The rational lower bound on the logarithm used in the kernel and entropy estimates. -/
+/-- The rational lower bound on the logarithm used in the kernel and entropy estimates. See `lem:kernel`. -/
 theorem logDifference (x : ℝ) (hx : 0 < x) (hu : x < 1) :
     2*x/(2-x) < -Real.log (1-x) := by
   let f (t : ℝ) := -Real.log (1-t) - 2*t/(2-t)
@@ -38,12 +38,12 @@ theorem logDifference (x : ℝ) (hx : 0 < x) (hu : x < 1) :
   have H := sm (Set.left_mem_Icc.mpr hx.le) (Set.right_mem_Icc.mpr hx.le) hx
   simpa [f, sub_pos] using H
 
-/-- The logarithmic lower bound gives the strict sign change of the kernel. See `lem:strict`. -/
+/-- The logarithmic lower bound gives the strict sign change of the kernel. See `lem:kernel`. -/
 theorem strictKernel (t : ℝ) (ht : 0 < t) :
     (t < 2 → 1/2 < crossing t) ∧ (2 < t → crossing t < 1/2) := by
   exact kernel t ht (logDifference t ht)
 
-/-- The alternating quadratic and cubic bounds hold on the entire positive ray. See `lem:bracket`. -/
+/-- The alternating quadratic and cubic bounds hold on the entire positive ray. See `lem:correction`. -/
 theorem logBracket (x : ℝ) (hx : 0 ≤ x) :
     x - x^2/2 ≤ Real.log (1+x) ∧ Real.log (1+x) ≤ x - x^2/2 + x^3/3 := by
   let f (t : ℝ) := Real.log (1+t) - (t - t^2/2)
@@ -152,7 +152,7 @@ private theorem offScale (a : ℝ) (f : V → V → ℝ) :
   simp [off, mul_sum]
 
 /-- Second order comparison of the loopless dyad log partition with the full
-Poisson square, uniformly for trial reciprocity factors up to one. See `thm:correction`. -/
+Poisson square, uniformly for trial reciprocity factors up to one. See `lem:correction`. -/
 theorem correction {V : Type} [Fintype V] (w : V → V → ℝ) (a δ : ℝ)
     (ha : 0 ≤ a) (hua : a ≤ 1) (hδ : 0 ≤ δ) (hδ' : δ ≤ 1/2)
     (hw : ∀ i j, 0 ≤ w i j ∧ w i j ≤ δ) :

@@ -90,7 +90,7 @@ theorem poissonFit {V : Type} [Fintype V] (u v : V → ℝ)
     rw [mul_div_cancel₀ _ nn.ne']
     ring
 
-/-- The squared norm of the product fit separates into the marginal second moments. See `lem:product`. -/
+/-- The squared norm of the product fit separates into the marginal second moments. See `lem:margin`. -/
 theorem productSquares {V : Type} [Fintype V] (u v : V → ℝ) (m : ℝ) :
     (∑ i, ∑ j, (u i * v j / m)^2) =
       ((∑ i, (u i)^2)/m) * ((∑ j, (v j)^2)/m) := by

@@ -56,7 +56,7 @@ private theorem cost (q : ℝ) (t s : V → ℝ) (hu : q ≤ 1/4)
       _ = _ := by rw [← sum_mul, nt, one_mul]
 
 /-- A diagonal-free correction of the product law preserves both margins and
-changes the off-diagonal entries only by a small relative factor. See `thm:loopless`. -/
+changes the off-diagonal entries only by a small relative factor. See `lem:loopless`. -/
 theorem loopless {V : Type} [Fintype V] (N q : ℝ) (t s : V → ℝ)
     (hq : 0 ≤ q) (hu : q ≤ 1/4) (ht : ∀ i, 0 ≤ t i ∧ t i ≤ q)
     (hs : ∀ i, 0 ≤ s i ∧ s i ≤ q) (nt : ∑ i, t i = 1) (ns : ∑ i, s i = 1) :

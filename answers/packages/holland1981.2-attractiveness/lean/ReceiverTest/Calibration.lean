@@ -11,7 +11,7 @@ namespace ReceiverTest
 
 variable {V : Type} [Fintype V]
 
-/-- Variance after projecting the deviance on the count. See `lem:projected`. -/
+/-- Variance after projecting the deviance on the count. See `lem:mean`. -/
 theorem projected (s c d a : ℝ) (hd : 0 < d) :
     s - c^2/d ≤ s - 2*a*c + a^2*d ∧
     s - 2*(c/d)*c + (c/d)^2*d = s - c^2/d := by
@@ -48,7 +48,7 @@ theorem endpoints (u v : ℝ)
     u < 1 ∧ 1 < v := by
   constructor <;> linarith
 
-/-- Factorial bound on large counts. See `lem:tangent`. -/
+/-- Factorial bound on large counts. See `lem:mismatch`. -/
 theorem tangent (d y : ℝ) (hd : 0 < d) (hd' : d ≤ 1/2)
     (hy : 2 ≤ y) (hl : Real.log (2/d) ≤ 3/2) :
     D d y - 1 ≤ y*(y-1) := by
@@ -61,7 +61,7 @@ theorem tangent (d y : ℝ) (hd : 0 < d) (hd' : d ≤ 1/2)
   nlinarith only [mul_le_mul_of_nonneg_left h hy'.le,
     mul_le_mul_of_nonneg_left hl hy'.le, hd']
 
-/-- Squared factorial moment in the falling factorial basis. See `lem:deviation`. -/
+/-- Squared factorial moment in the falling factorial basis. See `lem:mismatch`. -/
 theorem deviation (y : ℝ) :
     (y*(y-1))^2 =
       y*(y-1)*(y-2)*(y-3)+4*y*(y-1)*(y-2)+2*y*(y-1) := by
