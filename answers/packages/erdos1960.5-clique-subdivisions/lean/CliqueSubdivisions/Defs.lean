@@ -382,3 +382,55 @@ def nearProfile (s u n : ℕ) (ζ η : ℝ) : Prop :=
 end
 
 end CliqueSubdivisions
+
+namespace CliqueSubdivisions
+
+open Finset Filter Topology
+open scoped BigOperators Classical
+
+noncomputable section
+
+variable {n : ℕ}
+
+def coreSize (S : EdgeSet n) := (core (host S)).card
+
+def coreSurplus (S : EdgeSet n) :=
+  ∑ v ∈ core (host S), ((nbr (host S) (core (host S)) v).card - 2)
+
+/-- Core degree exactly i+4. -/
+def coreCounts (S : EdgeSet n) (i : ℕ) :=
+  ((core (host S)).filter fun v => (nbr (host S) (core (host S)) v).card = i+4).card
+
+def graphMass (w : EdgeSet n → ℝ) (y : ℕ → ℕ) := prob w (fun S => coreCounts S = y)
+
+/-- Draw the graph's size and surplus, then the coefficient histogram before pairing. -/
+def coefficientMixture (w : EdgeSet n → ℝ) (y : ℕ → ℕ) :=
+  ∑ S, w S * completeMass (coreSize S) (coreSurplus S) (coreSurplus S) y
+
+def TightProfiles (w : ∀ n, EdgeSet n → ℝ) (ζ : ℕ → ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop,
+    prob (w n) (fun S => ¬ nearProfile (coreSize S) (coreSurplus S) n (ζ n)
+      (C / Real.sqrt (n * ζ n ^ 3))) ≤ ε
+
+def SimplicityComparison (w : ∀ n, EdgeSet n → ℝ) : Prop :=
+  Tendsto (fun n => variation (graphMass (w n)) (coefficientMixture (w n))) atTop (𝓝 0)
+
+/-- Size and surplus estimates in the independent graph at each fixed positive time. -/
+def PositiveProfiles (D : ℕ) : Prop :=
+  ∀ t : ℝ, 0 < t → ∃ ζ : ℕ → ℝ, (∀ᶠ n in atTop, 0 < ζ n) ∧
+    Tendsto ζ atTop (𝓝 0) ∧ Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 3) atTop atTop ∧
+    Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ D) atTop (𝓝 ((2*t)^D)) ∧
+    TightProfiles (fun n => independent (edgeProb n D t)) ζ
+
+def PositiveSimplicity (D : ℕ) : Prop :=
+  ∀ t : ℝ, 0 < t → SimplicityComparison (fun n => independent (edgeProb n D t))
+
+/-- Routing failure matters only when the supply suffices. -/
+def PositiveRouting (D : ℕ) : Prop :=
+  ∀ t : ℝ, 0 < t → Tendsto (fun n => prob (independent (edgeProb n D t))
+    (fun S : EdgeSet n => hubs D (D+1) S ∧ ¬ ∃ L, Nonempty (Router (host S) (D+1) L)))
+      atTop (𝓝 0)
+
+end
+
+end CliqueSubdivisions
