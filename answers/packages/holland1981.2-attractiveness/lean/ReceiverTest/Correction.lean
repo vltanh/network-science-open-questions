@@ -8,7 +8,8 @@ open scoped Classical
 noncomputable section
 namespace ReceiverTest
 
-private theorem logDifference (x : ℝ) (hx : 0 < x) (hu : x < 1) :
+/-- The rational lower bound on the logarithm used in the kernel and entropy estimates. -/
+theorem logDifference (x : ℝ) (hx : 0 < x) (hu : x < 1) :
     2*x/(2-x) < -Real.log (1-x) := by
   let f (t : ℝ) := -Real.log (1-t) - 2*t/(2-t)
   let g (t : ℝ) := t^2 / ((1-t)*(2-t)^2)
@@ -111,12 +112,14 @@ private theorem pairError (x y a δ : ℝ) (hx : 0 ≤ x ∧ x ≤ δ) (hy : 0 �
 
 variable {V : Type} [Fintype V]
 
-private theorem reverse (f : V → V → ℝ) : off (fun i j => f j i) = off f := by
+/-- Swapping the endpoints preserves the sum over distinct ordered pairs. -/
+theorem reverse (f : V → V → ℝ) : off (fun i j => f j i) = off f := by
   unfold off
   rw [sum_comm]
   simp_rw [@eq_comm V _ _]
 
-private theorem mainDiagonal (w : V → V → ℝ) :
+/-- The omitted diagonal accounts for the difference from the full square. -/
+theorem mainDiagonal (w : V → V → ℝ) :
     (∑ i, ∑ j, w i j) = off w + ∑ i, w i i := by
   unfold off
   rw [← sum_add_distrib]
@@ -126,7 +129,8 @@ private theorem mainDiagonal (w : V → V → ℝ) :
   rw [← sum_add_distrib]
   exact sum_congr rfl fun j _ => by split <;> simp
 
-private theorem offAdd (f g : V → V → ℝ) :
+/-- Addition under the sum over distinct ordered pairs. -/
+theorem offAdd (f g : V → V → ℝ) :
     off (fun i j => f i j + g i j) = off f + off g := by
   unfold off
   rw [← sum_add_distrib]
@@ -134,7 +138,8 @@ private theorem offAdd (f g : V → V → ℝ) :
   rw [← sum_add_distrib]
   exact sum_congr rfl fun j _ => by split <;> simp
 
-private theorem offSub (f g : V → V → ℝ) :
+/-- Subtraction under the sum over distinct ordered pairs. -/
+theorem offSub (f g : V → V → ℝ) :
     off (fun i j => f i j - g i j) = off f - off g := by
   unfold off
   rw [← sum_sub_distrib]
