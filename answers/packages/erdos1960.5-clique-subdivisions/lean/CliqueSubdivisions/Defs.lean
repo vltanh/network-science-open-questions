@@ -441,3 +441,11 @@ noncomputable def simplicityCost (s u : ℕ) : ℝ :=
   if 32 ≤ s ∧ 2*u ≤ s then min 1 (4096*(u:ℝ)/s) else 1
 
 end CliqueSubdivisions
+
+namespace CliqueSubdivisions
+
+def routeEligible {n : ℕ} (D k : ℕ) (S : EdgeSet n) : Prop :=
+  k^7 ≤ coreSurplus S ∧ 32 ≤ coreSize S ∧ 160*(D+1)*coreSurplus S ≤ coreSize S ∧
+    hubs D (D+1) S ∧ ¬ hubs (D+1) 1 S
+
+end CliqueSubdivisions
