@@ -45,6 +45,17 @@ root. The endpoint comparison and convergence give limiting share one quarter.
 The remaining comparisons treat small spectral radii and the other degrees.
 The uniform comparison applies from path length three. The scalar optimizations
 identify the necessary degree and parameter for each equality case.
+
+`radiusStability` puts the spectral parameter close to 5/2 at large order
+and mass at most a little above four. In a `BroomPrefix`, p lists the handle
+starting with the root, and L consists of the leaves attached to the root.
+At a `FirstFork`, the terminal vertex has at least two further neighbors.
+`firstForkGap` bounds the excess over four in terms of the weight there.
+`forkStability` puts this fork arbitrarily far from the root unless the graph
+is a broom. In `peakStability`, the sum of the absolute errors on the leaves
+and along the path through depth R, the mass outside these vertices, and
+the geometric tail beyond R is less than the prescribed tolerance.
+`eventualBroom` characterizes mass at most four at sufficiently large order.
 -/
 
 @[expose] public section
@@ -151,6 +162,26 @@ structure UnitMass {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Ad
   pos : ∀ v, 0 < w v
   total : ∑ v, w v = 1
   equation : ∀ v, (∑ u ∈ G.neighborFinset v, w u) = x * w v
+
+/-- The path p is prescribed from its root at index zero through index i.
+Every internal vertex has just its predecessor and successor as neighbors. -/
+structure BroomPrefix {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (L : Finset V) (p : ℕ → V) (i : ℕ) : Prop where
+  len : 2 ≤ i
+  leaves : #L = 5
+  root : p 0 = o
+  neighbors : G.neighborFinset o = insert (p 1) L
+  leaf : ∀ v ∈ L, G.neighborFinset v = {o}
+  inj : Set.InjOn p (Set.Iic i)
+  off : ∀ j, j ≤ i → p j ∉ L
+  path : ∀ j, j+2 ≤ i → G.neighborFinset (p (j+1)) = {p j, p (j+2)}
+
+/-- The endpoint p i has distinct neighbors outside the prescribed prefix. -/
+structure FirstFork {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (L : Finset V) (p : ℕ → V) (i : ℕ) : Prop
+    extends BroomPrefix G o L p i where
+  fork : ∃ a b : V, a ≠ b ∧ a ∉ L ∧ b ∉ L ∧
+    (∀ j, j ≤ i → a ≠ p j ∧ b ≠ p j) ∧ G.Adj (p i) a ∧ G.Adj (p i) b
 
 end Broom
 -- END SHARED DEFINITIONS
@@ -383,5 +414,37 @@ theorem broomDeficit {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (∑ v, (1-w v)) ≤ (Fintype.card V:ℝ) - pathCost (Fintype.card V-6) μ ∧
     ((∑ v, (1-w v)) = (Fintype.card V:ℝ) - pathCost (Fintype.card V-6) μ ↔
       RootBroom G o (Fintype.card V-6)) := by sorry
+
+theorem radiusStability (ε : ℝ) (hε : 0 < ε) :
+    ∃ (N : ℕ) (δ : ℝ), 0 < δ ∧ ∀ (n d : ℕ) (x S : ℝ), RootData n d x S →
+      N ≤ n → S ≤ 4 + δ → |x - 5/2| < ε := by sorry
+
+theorem firstForkGap {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+    (L : Finset V) (p : ℕ → V) (i : ℕ) (F : FirstFork G o L p i)
+    (hx : |x - 5/2| < 1/1000) : 4 + w (p i)/16 < ∑ v, w v := by sorry
+
+theorem forkStability (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ (N : ℕ) (δ : ℝ), 0 < δ ∧ ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+      (hn : N ≤ Fintype.card V) (hS : ∑ v, w v ≤ 4 + δ),
+      |x - 5/2| < ε ∧ (RootBroom G o (Fintype.card V - 6) ∨
+        ∃ L p i, k ≤ i ∧ FirstFork G o L p i) := by sorry
+
+theorem peakStability (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ (R N : ℕ) (δ : ℝ), k ≤ R ∧ 0 < δ ∧ ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+      (hn : N ≤ Fintype.card V) (hS : ∑ v, w v ≤ 4 + δ),
+      |x - 5/2| < ε ∧ ∃ L p, BroomPrefix G o L p (R+1) ∧
+        (∑ v ∈ L, |w v - 2/5|) + (∑ j ∈ range (R+1), |w (p j) - (1/2:ℝ)^j|) +
+        (∑ v ∈ univ \ (L ∪ (range (R+1)).image p), w v) + (1/2:ℝ)^R < ε := by sorry
+
+theorem eventualBroom :
+    ∃ N : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w) (hn : N ≤ Fintype.card V),
+      (∑ v, w v ≤ 4 ↔ RootBroom G o (Fintype.card V - 6)) := by sorry
 
 end BroomChallenge

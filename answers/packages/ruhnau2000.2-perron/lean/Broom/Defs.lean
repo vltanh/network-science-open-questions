@@ -115,5 +115,25 @@ structure UnitMass {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Ad
   total : ∑ v, w v = 1
   equation : ∀ v, (∑ u ∈ G.neighborFinset v, w u) = x * w v
 
+/-- The path p is prescribed from its root at index zero through index i.
+Every internal vertex has just its predecessor and successor as neighbors. -/
+structure BroomPrefix {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (L : Finset V) (p : ℕ → V) (i : ℕ) : Prop where
+  len : 2 ≤ i
+  leaves : #L = 5
+  root : p 0 = o
+  neighbors : G.neighborFinset o = insert (p 1) L
+  leaf : ∀ v ∈ L, G.neighborFinset v = {o}
+  inj : Set.InjOn p (Set.Iic i)
+  off : ∀ j, j ≤ i → p j ∉ L
+  path : ∀ j, j+2 ≤ i → G.neighborFinset (p (j+1)) = {p j, p (j+2)}
+
+/-- The endpoint p i has distinct neighbors outside the prescribed prefix. -/
+structure FirstFork {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (L : Finset V) (p : ℕ → V) (i : ℕ) : Prop
+    extends BroomPrefix G o L p i where
+  fork : ∃ a b : V, a ≠ b ∧ a ∉ L ∧ b ∉ L ∧
+    (∀ j, j ≤ i → a ≠ p j ∧ b ≠ p j) ∧ G.Adj (p i) a ∧ G.Adj (p i) b
+
 end Broom
 -- END SHARED DEFINITIONS
