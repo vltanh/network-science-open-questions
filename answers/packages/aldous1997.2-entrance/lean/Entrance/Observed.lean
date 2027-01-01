@@ -10,7 +10,7 @@ noncomputable section
 namespace Entrance
 
 /-- The service shift preserves convergence at every positive continuity point.
-See `lem:shift-cdf`. -/
+See `prop:escape`. -/
 theorem shiftedCDF (s : ℝ) (q : ℕ → ℝ) (F : ℕ → ℝ → ℝ) (p : ℝ → ℝ)
     (hs : 0 < s) (hq : ∀ n, 0 < q n) (hdiv : Tendsto q atTop atTop)
     (hmono : ∀ n, Monotone (F n)) (hc : ∀ u : ℝ, 0 < u → ContinuousAt p u)
@@ -103,7 +103,7 @@ private theorem parameterBound (hx : ∀ i, 0 ≤ x i) (hq : 0 < q) {M : ℝ}
   constructor <;> linarith
 
 /-- The marking CDF yields escape, shifted crossing limits and bounded exploration parameters.
-See `thm:compact-bounds`. -/
+See `prop:compact`. -/
 theorem compactBounds (N : ℕ → ℕ) (x : ∀ n, Fin (N n) → ℝ) (q : ℕ → ℝ)
     (s t K : ℝ) (F : ℕ → ℝ → ℝ) (p : ℝ → ℝ)
     (hN : ∀ n, 0 < N n) (hx : ∀ n i, 0 < x n i) (hq : ∀ n, 0 < q n) (hs : 0 < s)

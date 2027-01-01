@@ -1,12 +1,11 @@
 version: v0.4
 project:
   name: A converse to Aldous's criterion for Brownian component masses
-  description: Convergence of ranked component masses at one time determines the normalized input moments
-    for multiplicative random graphs. A marked component recovers first passage. The formal results cover
-    the queue, the curvature bound, the comparison identifying jump weights and drift, and the conversion
-    of limits.
+  description: For independent edges with connection probabilities determined by products of positive
+    vertex masses, the ordered Brownian excursion limit at a fixed time is equivalent to the entrance
+    conditions. One positive marking intensity suffices for the same characterization.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -24,12 +23,12 @@ sources:
 - title: A converse to Aldous's criterion for Brownian component masses
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Manuscript, docs/paper.pdf
 - title: Brownian excursions, critical random graphs and the multiplicative coalescent
   authors:
   - David Aldous
   id: https://doi.org/10.1214/aop/1024404421
-  location: Proposition 4 and Section 6.5(2)
+  location: Proposition 4 on p. 817 and Section 6.5(2) on p. 851
   relationship: background
   note: Sufficient convergence conditions and the converse question.
 - title: The entrance boundary of the multiplicative coalescent
@@ -58,8 +57,9 @@ sources:
   note: Related convergence criteria for the driving processes.
 related_formalizations: []
 status:
-  scope: Finite weighted queues, estimates for truncated and full moments, an integral comparison on a
-    measure space with a positive event of late suprema, and convergence of real sequences.
+  scope: Both directions for ranked masses in the norm topology of ℓ² and for the scalar marked law. The
+    construction of a measurable sequence of all Brownian excursion lengths uses nested markings, passage-time
+    estimates and control of sorting errors.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -77,57 +77,391 @@ automation:
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
       and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: The project maintainer directs the research. Automated assistance covers mathematical arguments,
+    Lean proofs, independent review and exposition. See CREDITS.md for the tools and dated log.
 fidelity:
-  divergences: The formalization proves the numbered results in the manuscript. The marking law, stochastic
-    convergence, estimates on fluctuations, Brownian path properties and the application to component
-    masses remain manuscript arguments.
+  divergences: The marked criterion uses distribution functions at positive times. The limit is nonnegative
+    and atomless. Uniform grids suffice for the formal supremum and joint passage proofs. The general
+    unequal-grid characteristic function calculation, the boundary example and the interpretation of deletion
+    are in the manuscript. The auxiliary comparisons of means are separate from the proof at one level.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated review checked the statements against the manuscript, the first-passage
-    interpretation, triangular array and jump tail limits, and the identification argument. Expert review
-    remains open.
+  notes: Independent automated review examined the finite clock laws, the stochastic bounds and passage
+    probabilities, the profile argument and the translation to the graph. Expert review remains open.
 alignment:
   namespace: EntranceChallenge
   statements:
-  - source: Lemma 1
+  - source: Lemma 2
     lean: EntranceChallenge.queueIdentity
     module: Entrance.Solution
     status: proved
-    note: The service recursion reaches its specified level for the first time at its stationary horizon,
-      for arbitrary real clock times.
-  - source: Lemma 2
+    note: The fixed horizon is the least time the path reaches the specified level. This part works for
+      arbitrary real clock times.
+  - source: Lemma 7
     lean: EntranceChallenge.curvature
     module: Entrance.Solution
     status: proved
-    note: The truncated sum of cubes is bounded by a second difference of the mean.
-  - source: Lemma 3
+    note: The second difference dominates the truncated sum of cubes.
+  - source: Lemma 7
     lean: EntranceChallenge.driftTest
     module: Entrance.Solution
     status: proved
-    note: A low point and an endpoint bound control the truncated sum and the absolute mean at unit time.
-  - source: Lemma 4
+    note: A low point in the middle interval and a lower bound at the right endpoint control the truncated
+      sum and the drift.
+  - source: Lemma 7
     lean: EntranceChallenge.scaleBound
     module: Entrance.Solution
     status: proved
-    note: The truncated sum controls the full cubic moment and the drift error.
-  - source: Lemma 5
+    note: The truncated sum bounds the full cubic sum and the residual drift error.
+  - source: Auxiliary comparison of mean suprema
     lean: EntranceChallenge.squareBudget
     module: Entrance.Solution
     status: proved
-    note: A bound for every prefix at every large time implies a finite square sum with its drift bound.
-  - source: Theorem 6
+    note: A bound at all late times on the contribution of each finite prefix implies a square summability
+      bound. Independent of the fixed-level proof.
+  - source: Auxiliary comparison of mean suprema
     lean: EntranceChallenge.identify
     module: Entrance.Solution
     status: proved
-    note: On an arbitrary measure space, integral equality under the stated path bounds and positive event
-      identifies the drift and eliminates all jumps.
-  - source: Lemma 7
+    note: An integral comparison of running suprema on a measure space. Equality of their means and a
+      positive event of late maxima exclude residual slope and jumps. Independent of the fixed-level proof.
+  - source: Proposition 17
     lean: EntranceChallenge.inputLimits
     module: Entrance.Solution
     status: proved
-    note: Conversion of the exploration limits into the moment, time and maximum-weight limits.
+    note: Algebraic conversion from residual drift, scaled cubic and maximum weight when the parameter
+      diverges.
+  - source: Lemma 5
+    lean: EntranceChallenge.queueBounds
+    module: Entrance.Solution
+    status: proved
+    note: Bounds on either tail of the observed CDF from clock subset laws.
+  - source: Lemma 5
+    lean: EntranceChallenge.trialIdentity
+    module: Entrance.Solution
+    status: proved
+    note: Product formula for the moment generating function of a finite Bernoulli sum.
+  - source: Lemma 5
+    lean: EntranceChallenge.truncationBound
+    module: Entrance.Solution
+    status: proved
+    note: A lower bound for the small-mass probability gives an upper bound on the input truncated at
+      the inverse square of the observation parameter.
+  - source: Lemma 5
+    lean: EntranceChallenge.splitMoment
+    module: Entrance.Solution
+    status: proved
+    note: Exponential moment bound by splitting the input weights at that cutoff.
+  - source: Proposition 6
+    lean: EntranceChallenge.escapeTime
+    module: Entrance.Solution
+    status: proved
+    note: The early and late tail tests imply divergence of the graph parameter.
+  - source: Proposition 9
+    lean: EntranceChallenge.levelScale
+    module: Entrance.Solution
+    status: proved
+    note: Positive probabilities of the two crossing events and a uniform second moment bound control
+      the truncated cubic sum and the mean.
+  - source: Lemma 13
+    lean: EntranceChallenge.jumpTransform
+    module: Entrance.Solution
+    status: proved
+    note: One-sided exponential moment estimate for a finite compensated clock sum.
+  - source: Lemma 13
+    lean: EntranceChallenge.subquadratic
+    module: Entrance.Solution
+    status: proved
+    note: The exponential penalty for cube-summable clocks is subquadratic.
+  - source: Lemma 14
+    lean: EntranceChallenge.varianceRate
+    module: Entrance.Solution
+    status: proved
+    note: Upper and lower exponential rates identify the Brownian variance.
+  - source: Lemma 15
+    lean: EntranceChallenge.clippedJensen
+    module: Entrance.Solution
+    status: proved
+    note: Jensen bound after clipping the lower tail of a centered error with specified moment bounds.
+  - source: Lemma 15
+    lean: EntranceChallenge.shortBudget
+    module: Entrance.Solution
+    status: proved
+    note: The terminal comparison on no early prefix arrivals bounds all prefix square sums.
+  - source: Proposition 16
+    lean: EntranceChallenge.driftAtLevel
+    module: Entrance.Solution
+    status: proved
+    note: The leading coefficient at the fixed level identifies the remaining drift.
+  - source: Proposition 16
+    lean: EntranceChallenge.identifyAtLevel
+    module: Entrance.Solution
+    status: proved
+    note: A positive probability of a strict late crossing rules out a persistent jump.
+  - source: Lemma 4
+    lean: EntranceChallenge.normalTailShape
+    module: Entrance.Solution
+    status: proved
+    note: Gaussian tail monotonicity and convexity on the nonnegative half-line.
+  - source: Lemma 4
+    lean: EntranceChallenge.millsLimit
+    module: Entrance.Solution
+    status: proved
+    note: Equivalent for the upper tail of a standard normal variable.
+  - source: Lemma 4
+    lean: EntranceChallenge.normalShift
+    module: Entrance.Solution
+    status: proved
+    note: Small-time equivalent for a Gaussian terminal probability at a moving boundary.
+  - source: Lemma 4
+    lean: EntranceChallenge.reflectionLimit
+    module: Entrance.Solution
+    status: proved
+    note: The reflection bounds give the crossing equivalent, including its prefactor.
+  - source: Lemma 14
+    lean: EntranceChallenge.gaussianLower
+    module: Entrance.Solution
+    status: proved
+    note: The terminal lower bound gives the exponential rate needed in the variance comparison.
+  - source: Lemma 4
+    lean: EntranceChallenge.terminalTest
+    module: Entrance.Solution
+    status: proved
+    note: The terminal Gaussian probability gives the early crossing lower bound.
+  - source: Lemma 4
+    lean: EntranceChallenge.survivalTestBound
+    module: Entrance.Solution
+    status: proved
+    note: A drift shift on the terminal strip gives the cubic survival lower bound.
+  - source: Proposition 6
+    lean: EntranceChallenge.escapeFromObservation
+    module: Entrance.Solution
+    status: proved
+    note: Tail bounds derived from the observed CDF and Brownian estimates imply divergence of the graph
+      parameter.
+  - source: Lemma 2
+    lean: EntranceChallenge.queueCrossing
+    module: Entrance.Solution
+    status: proved
+    note: The stationary horizon tests the running supremum when arrivals avoid service endpoints.
+  - source: Proposition 6
+    lean: EntranceChallenge.shiftedCDF
+    module: Entrance.Solution
+    status: proved
+    note: Convergence of monotone distribution functions at times shifted by the vanishing service time.
+  - source: Proposition 9
+    lean: EntranceChallenge.compactBounds
+    module: Entrance.Solution
+    status: proved
+    note: The uniform clock bound and passage estimates give a bound on the residual drift and the scaled
+      cubic sum.
+  - source: Proposition 9
+    lean: EntranceChallenge.extractWeights
+    module: Entrance.Solution
+    status: proved
+    note: Every bounded sequence of scaled inputs has a subsequence with a profile including all ordered
+      weight limits and the cubic budget.
+  - source: Lemma 13
+    lean: EntranceChallenge.prefixUpper
+    module: Entrance.Solution
+    status: proved
+    note: Upper bound on the limiting crossing probability from the exponential tests on prefixes.
+  - source: Proposition 16
+    lean: EntranceChallenge.identifyProfile
+    module: Entrance.Solution
+    status: proved
+    note: Strict and weak passage comparisons force unit Brownian variance, no persistent weights and
+      the specified drift.
+  - source: Proposition 17
+    lean: EntranceChallenge.arrayConverse
+    module: Entrance.Solution
+    status: proved
+    note: Reduction to the clock, reference and limiting path estimates, for arbitrary positive finite
+      rows.
+  - source: Lemma 3
+    lean: EntranceChallenge.markedSubsetLaw
+    module: Entrance.Solution
+    status: proved
+    note: The reached set and the queue subset have identical finite probabilities.
+  - source: Lemma 3
+    lean: EntranceChallenge.graphQueue
+    module: Entrance.Solution
+    status: proved
+    note: The marked mass distribution is the distribution of the queue horizon less the initial service
+      time.
+  - source: Lemma 1
+    lean: EntranceChallenge.markContinuity
+    module: Entrance.Solution
+    status: proved
+    note: The conditional expectation of a bounded Lipschitz test is continuous in the square-summable
+      input.
+  - source: Lemma 1
+    lean: EntranceChallenge.markComponents
+    module: Entrance.Solution
+    status: proved
+    note: Independent vertex marking induces the component marking kernel given the graph.
+  - source: Lemma 1
+    lean: EntranceChallenge.massTransfer
+    module: Entrance.Solution
+    status: proved
+    note: A common weak limit of ranked masses transfers convergence of marked distribution functions
+      at continuity points.
+  - source: Proposition 17
+    lean: EntranceChallenge.graphConverse
+    module: Entrance.Solution
+    status: proved
+    note: Reduction using the independent edge law and clock estimates.
+  - source: Corollary 18
+    lean: EntranceChallenge.massConverse
+    module: Entrance.Solution
+    status: proved
+    note: Conditional common-limit implication using a reference observation and the clock and path estimates.
+  - source: Lemma 8
+    lean: EntranceChallenge.signMaximum
+    module: Entrance.Solution
+    status: proved
+    note: Signed partial sums over initial segments in a fixed order satisfy the second moment bound.
+  - source: Lemma 8
+    lean: EntranceChallenge.clockEstimate
+    module: Entrance.Solution
+    status: proved
+    note: Independent exponential clocks with no service ties admit the fluctuation constant 128.
+  - source: Proposition 17
+    lean: EntranceChallenge.graphNecessity
+    module: Entrance.Solution
+    status: proved
+    note: The graph converse with the clock fluctuation estimate supplied by the finite construction.
+  - source: Corollary 18
+    lean: EntranceChallenge.massNecessity
+    module: Entrance.Solution
+    status: proved
+    note: Common-limit transfer with the clock estimate supplied by the finite construction.
+  - source: Proposition 17
+    lean: EntranceChallenge.weakCrossing
+    module: Entrance.Solution
+    status: proved
+    note: Weak convergence gives lower bounds for strict crossings and upper bounds for weak crossings.
+  - source: Lemma 3
+    lean: EntranceChallenge.supremumCDF
+    module: Entrance.Solution
+    status: proved
+    note: Exact shifted marked CDF from the product of the exponential distributions.
+  - source: Corollary 12
+    lean: EntranceChallenge.referenceObservation
+    module: Entrance.Solution
+    status: proved
+    note: Weak convergence of the suprema at a continuity level gives the marked CDF limit.
+  - source: Proposition 16
+    lean: EntranceChallenge.processComparisons
+    module: Entrance.Solution
+    status: proved
+    note: From the moment, independence, support and maximal estimates to the passage comparisons used
+      for identification.
+  - source: Proposition 17
+    lean: EntranceChallenge.profilePassage
+    module: Entrance.Solution
+    status: proved
+    note: Transfer from convergent profile suprema to the strict and weak crossing inequalities.
+  - source: Proposition 17
+    lean: EntranceChallenge.singleMarkConverse
+    module: Entrance.Solution
+    status: proved
+    note: The fixed-intensity converse under the Brownian estimates and convergence of the profile suprema
+      with the required process estimates.
+  - source: Corollary 18
+    lean: EntranceChallenge.componentConverse
+    module: Entrance.Solution
+    status: proved
+    note: Common-limit implication under reference and profile supremum hypotheses.
+  - source: Lemma 13
+    lean: EntranceChallenge.prefixMaximum
+    module: Entrance.Solution
+    status: proved
+    note: Upper bound on the crossing probability for the finite compensated prefix with independent Brownian
+      motion.
+  - source: Lemma 10
+    lean: EntranceChallenge.driverPaths
+    module: Entrance.Solution
+    status: proved
+    note: A version of the clock process with the path, moment, independence and comparison properties.
+  - source: Proposition 17
+    lean: EntranceChallenge.driverMarkConverse
+    module: Entrance.Solution
+    status: proved
+    note: The marked converse given convergence to Brownian and clock processes with the reference crossing
+      law.
+  - source: Corollary 18
+    lean: EntranceChallenge.driverComponentConverse
+    module: Entrance.Solution
+    status: proved
+    note: Common-limit implication given convergence to the Brownian and clock processes.
+  - source: Theorem 11
+    lean: EntranceChallenge.profileSupremum
+    module: Entrance.Solution
+    status: proved
+    note: Weak convergence of each compact-interval supremum under a convergent profile, including zero
+      limiting variance.
+  - source: Theorem 11
+    lean: EntranceChallenge.universalProfiles
+    module: Entrance.Solution
+    status: proved
+    note: Realization of every profile on a space with independent clocks and Brownian motion and proof
+      of supremum convergence there.
+  - source: Corollary 12
+    lean: EntranceChallenge.scaledProfile
+    module: Entrance.Solution
+    status: proved
+    note: The entrance conditions give diverging graph parameters and the pure Brownian profile.
+  - source: Corollary 12
+    lean: EntranceChallenge.uniformExample
+    module: Entrance.Solution
+    status: proved
+    note: A deterministic reference array with cubic row size and equal weights, valid at every real critical
+      shift.
+  - source: Lemma 4
+    lean: EntranceChallenge.wienerLaw
+    module: Entrance.Solution
+    status: proved
+    note: Gaussian, reflection, survival, support and continuity properties of the reference path.
+  - source: Theorem A
+    lean: EntranceChallenge.markedCriterion
+    module: Entrance.Solution
+    status: proved
+    note: Equivalence of the entrance conditions and convergence of marked distribution functions at a
+      single positive intensity on the graph model.
+  - source: Corollary 18
+    lean: EntranceChallenge.commonLimit
+    module: Entrance.Solution
+    status: proved
+    note: Transfer of the entrance conditions across a common ranked mass limit by observing at intensity
+      one.
+  - source: Brownian motion in Section 1.1
+    lean: EntranceChallenge.existsWiener
+    module: Entrance.Solution
+    status: proved
+    note: Construction of a measurable continuous Brownian motion by dyadic approximation.
+  - source: Main theorem
+    lean: EntranceChallenge.entranceCriterion
+    module: Entrance.Solution
+    status: proved
+    note: Existence of the measurable ranked excursion vector on every Brownian space and the equivalence
+      for every input array.
+  - source: Main theorem
+    lean: EntranceChallenge.rankedCriterion
+    module: Entrance.Solution
+    status: proved
+    note: The same equivalence for any measurable realization of the ordered excursion lengths with multiplicity.
+  - source: Corollary 18
+    lean: EntranceChallenge.sharedCriterion
+    module: Entrance.Solution
+    status: proved
+    note: Two-sided characterization using any limiting law of a reference array satisfying the conditions.
+  - source: Corollary 12
+    lean: EntranceChallenge.markedExcursions
+    module: Entrance.Solution
+    status: proved
+    note: The marking kernel on the ranked Brownian excursion lengths gives the first passage law on bounded
+      Lipschitz tests.
 acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
   background results.

@@ -24,7 +24,7 @@ private theorem log_slack {d v : ℝ} (hv : 1 ≤ v) : -(|Real.log d| * v) ≤ R
   have h := le_mul_of_one_le_right (abs_nonneg (Real.log d)) hv
   exact (neg_le_neg h).trans (neg_abs_le _)
 
-/-- The Gaussian at time 1/v yields an exponential lower bound in v. See `lem:terminal-test`. -/
+/-- The Gaussian at time 1/v yields an exponential lower bound in v. See `lem:wiener`. -/
 theorem terminalTest (s t : ℝ) (hs : 0 < s) :
     ∃ C : ℝ, 0 < C ∧ ∀ v : ℝ, 1 ≤ v →
       Real.exp (-(C*v)) ≤ normalTail ((s+t*(1/v)-(1/v)^2/2) / Real.sqrt (1/v)) := by
@@ -119,7 +119,7 @@ private theorem cost_bound {u : ℝ} (hu : 1 ≤ u) (t : ℝ) :
   have h2 := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hm 2) hu'
   linarith
 
-/-- The reflected strip and drift cost give the cubic survival exponent. See `lem:survival-test`. -/
+/-- The reflected strip and drift cost give the cubic survival exponent. See `lem:wiener`. -/
 theorem survivalTestBound (s t : ℝ) (hs : 0 < s) :
     ∃ K : ℝ, 0 < K ∧ ∀ u : ℝ, 1 ≤ u →
       Real.exp (-(K*u^3)) ≤ survivalTest s t u := by
@@ -146,7 +146,7 @@ theorem survivalTestBound (s t : ℝ) (hs : 0 < s) :
   have ht : (u+|t|) + (u+|t|)^2*u/2 ≤ M*u^3 := cost_bound hu t
   linarith [log_slack (d := A) (hu.trans hu3)]
 
-/-- The CDF sandwich and Brownian comparison events imply escape of the graph time. See `thm:observed-escape`. -/
+/-- The CDF sandwich and Brownian comparison events imply escape of the graph time. See `prop:escape`. -/
 theorem escapeFromObservation (I : ℕ → Type) [∀ n, Fintype (I n)] (x : ∀ n, I n → ℝ)
     (s t : ℝ) (q : ℕ → ℝ) (F : ℕ → ℝ → ℝ) (f : ℝ → ℝ)
     (hx : ∀ n i, 0 ≤ x n i) (hs : 0 < s) (hq : ∀ n, 0 < q n)

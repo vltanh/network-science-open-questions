@@ -151,7 +151,7 @@ end Marking
 open Marking
 
 /-- Marking vertices and aggregating their components evaluates the mass kernel.
-See `lem:mark-components`. -/
+See `lem:mass-transfer`. -/
 theorem markComponents (n : ℕ) (x : Fin n → ℝ) (s : ℝ) (G : SimpleGraph (Fin n))
     (f : ℝ → ℝ) (hx : ∀ i, 0 ≤ x i) :
     (∑ M, draw x s M * f (∑ i ∈ reached G M, x i)) = markKernel s f (masses x G) := by

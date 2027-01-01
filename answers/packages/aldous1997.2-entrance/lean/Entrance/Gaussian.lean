@@ -52,7 +52,7 @@ private theorem tail_mem (x : ℝ) : normalTail x ∈ Set.Icc (0:ℝ) 1 := by
   exact (mul_le_mul_of_nonneg_left ha d_pos.le).trans_eq
     (inv_mul_cancel₀ (by positivity))
 
-/-- The rescaled Gaussian tail is decreasing and convex on nonnegative levels. See `lem:normal-shape`. -/
+/-- The rescaled Gaussian tail is decreasing and convex on nonnegative levels. See `lem:wiener`. -/
 theorem normalTailShape (u : ℝ) (hu : 0 < u) :
     Antitone (fun z => normalTail (z / Real.sqrt u)) ∧
     Continuous (fun z => normalTail (z / Real.sqrt u)) ∧
@@ -136,7 +136,7 @@ private theorem normalized_area {x : ℝ} (hx : 0 < x) :
     exact le_of_eq (by field_simp)
   · exact (mul_le_mul_of_nonneg_right (area_bounds hx).1 (Real.exp_pos _).le).trans_eq h1
 
-/-- Gaussian tail asymptotics from integration on a half-line. See `lem:normal-tail`. -/
+/-- Gaussian tail asymptotics from integration on a half-line. See `lem:wiener`. -/
 theorem millsLimit :
     Tendsto (fun x => x * normalTail x * Real.exp (x^2/2)) atTop
       (𝓝 (Real.sqrt (2 * Real.pi))⁻¹) := by
@@ -168,7 +168,7 @@ private theorem level_limit (s v b : ℝ) :
     Tendsto (fun u => s+v*u+b*u^2) (𝓝[>] 0) (𝓝 s) := by
   simpa using ((atZero.const_mul v).const_add s).add ((atZero.pow 2).const_mul b)
 
-/-- Linear shifts of the Gaussian level contribute a constant factor. See `lem:normal-shift`. -/
+/-- Linear shifts of the Gaussian level contribute a constant factor. See `lem:wiener`. -/
 theorem normalShift (s v b : ℝ) (hs : 0 < s) :
     normalizes (fun u => normalTail ((s+v*u+b*u^2)/Real.sqrt u)) (s^2)
       ((Real.sqrt (2 * Real.pi))⁻¹ / s * Real.exp (-(s*v))) := by
@@ -226,7 +226,7 @@ private theorem reflected_shift (s a δ b : ℝ) (hs : 0 < s) :
     show s+δ*u+b*u^2-a*u = s+(δ-a)*u+b*u^2 by ring,
     ← mul_div_assoc (Real.exp _) _ (gaussianScale _ _),← add_div]
 
-/-- Reflection at neighboring levels gives the quadratic-boundary coefficient. See `lem:reflection`. -/
+/-- Reflection at neighboring levels gives the quadratic-boundary coefficient. See `lem:wiener`. -/
 theorem reflectionLimit (s a δ : ℝ) (F : ℝ → ℝ) (hs : 0 < s)
     (hF : ∀ᶠ u : ℝ in 𝓝[>] 0,
       reflected a (s+δ*u) u ≤ F u ∧ F u ≤ reflected a (s+δ*u-u^2/2) u) :
@@ -248,7 +248,7 @@ theorem reflectionLimit (s a δ : ℝ) (F : ℝ → ℝ) (hs : 0 < s)
   · filter_upwards [hF,positiveTime] with u h hu
     exact div_le_div_of_nonneg_right h.2 (gaussianScale_pos hu _).le
 
-/-- An independent residual vanishing in probability preserves the lower Gaussian rate. See `lem:gaussian-lower`. -/
+/-- An independent residual vanishing in probability preserves the lower Gaussian rate. See `lem:variance`. -/
 theorem gaussianLower (s ε τ κ : ℝ) (η p : ℝ → ℝ) (hs : 0 < s)
     (hε : 0 < ε) (hk : 0 < κ) (hη : Tendsto η (𝓝[>] 0) (𝓝 1))
     (h : ∀ᶠ u : ℝ in 𝓝[>] 0, η u *

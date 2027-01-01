@@ -134,7 +134,7 @@ private theorem profileDrift {t C : ℝ}
     exact (hsand u hu).2.trans hu'
 
 /-- Strict and weak comparisons at the observed level identify all profile parameters.
-See `thm:profile-identification`. -/
+See `prop:identify`. -/
 theorem identifyProfile (s t τ b : ℝ) (p : ℝ → ℝ) (c : ℕ → ℝ) (lo hi : ℝ → ℝ)
     (hs : 0 < s) (hp : BrownianFacts s t p)
     (hc : ∀ i, 0 ≤ c i) (ha : Antitone c) (h3 : Summable (fun i => c i ^ 3))

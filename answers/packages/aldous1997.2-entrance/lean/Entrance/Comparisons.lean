@@ -34,7 +34,7 @@ private theorem finite_prefix {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω}
 end Passage
 
 /-- Open and closed crossing estimates for a single limiting process.
-See `lem:process-comparisons`. -/
+See `prop:identify`. -/
 theorem processComparisons (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (B J : Ω → ℝ → ℝ) (T : Ω → ℕ → ℝ) (s t p₁ τ κ : ℝ)
     (c : ℕ → ℝ) (hs : 0 < s) (hc : ∀ i, 0 ≤ c i)

@@ -93,7 +93,7 @@ private theorem high_tail {x : I → ℝ} {s q Q A K L v : ℝ}
     _ ≤ -(θ*u) + θ*(u/2) := by gcongr
     _ = -((K+2)*(L*v)^3) := by unfold θ r u; ring
 
-/-- The fixed-level CDF forces the graph parameter to diverge. See `thm:escape`. -/
+/-- The fixed-level CDF forces the graph parameter to diverge. See `prop:escape`. -/
 theorem escapeTime (I : ℕ → Type) [∀ n, Fintype (I n)] (x : ∀ n, I n → ℝ)
     (s : ℝ) (q : ℕ → ℝ) (F : ℕ → ℝ → ℝ) (f : ℝ → ℝ) (C K : ℝ)
     (hx : ∀ n i, 0 ≤ x n i) (hs : 0 < s) (hq : ∀ n, 0 < q n)

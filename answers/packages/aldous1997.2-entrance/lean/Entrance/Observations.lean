@@ -95,7 +95,7 @@ private theorem product_crossing {n : ℕ} {x : Row n} {q s u : ℝ}
   rfl
 
 /-- The supremum law from the product of exponential clocks gives the observed CDF.
-See `lem:supremum-cdf`. -/
+See `lem:graph-queue`. -/
 theorem supremumCDF (A : GraphArray) (n : ℕ) (s u : ℝ) (hs : 0 < s) (hu : 0 < u) :
     IsProbabilityMeasure (A.supremumLaw n u) ∧
       (A.supremumLaw n u).real (Set.Ici s) = A.observation s n (u-s/A.q n) := by
@@ -141,7 +141,7 @@ private theorem obs_mono (A : GraphArray) {s : ℝ} (hs : 0 < s) (n : ℕ) :
   · exact le_rfl
 
 /-- Reference supremum convergence at a continuity level gives convergence of the marked mass.
-See `lem:reference-observation`. -/
+See `cor:reference`. -/
 theorem referenceObservation (A : GraphArray) (s : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hc : ∀ u, 0 < u → ContinuousAt p u) (hr : ReferenceSuprema A s p) :
     ∀ u, 0 < u → Tendsto (fun n => A.observation s n u) atTop (𝓝 (p u)) := by

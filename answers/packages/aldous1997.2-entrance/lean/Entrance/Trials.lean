@@ -74,7 +74,7 @@ theorem queueBounds (I : Type) [Fintype I] (x : I → ℝ) (Ω : Type) [Measurab
       linarith [mul_nonpos_of_nonneg_of_nonpos hq.le (sub_nonpos.mpr h)]⟩
     exact le_of_add_le_add_left hi
 
-/-- The transform of a selected mass factors over the vertices. See `lem:draw-product`. -/
+/-- The transform of a selected mass factors over the vertices. See `lem:clock-test`. -/
 theorem trialIdentity (I : Type) [Fintype I] (x : I → ℝ) (r θ : ℝ) :
     (∑ S : Finset I, draw x r S * Real.exp (θ * ∑ i ∈ S, x i)) = trial x r θ := by
   rw [trial,Fintype.prod_add]
@@ -137,7 +137,7 @@ private theorem laplace_factor {s M x : ℝ} (v : ℝ) (hx : 0 ≤ x) (hm : 0 �
   refine le_trans ?_ (Real.one_sub_le_exp_neg _)
   linarith
 
-/-- The small-time CDF lower bound controls a truncated sum of the vertex masses. See `lem:truncation`. -/
+/-- The small-time CDF lower bound controls a truncated sum of the vertex masses. See `lem:clock-test`. -/
 theorem truncationBound (I : Type) [Fintype I] (x : I → ℝ) (s M C v : ℝ)
     (hx : ∀ i, 0 ≤ x i) (hm : 0 ≤ M) (hM : ∀ i, x i ≤ M) (hs : 0 < s) (hv : 1 ≤ v)
     (h : Real.exp (-(C*v)) ≤ massEvent x s (fun z => z ≤ 1/v)) :
@@ -187,7 +187,7 @@ private theorem positive_factor {x r θ v : ℝ} (hx : 0 ≤ x) (hr : 0 ≤ r)
       r*x * (θ*x*Real.exp (θ/v^2)) by field_simp]
     linarith [show 0 ≤ θ * (x * (v^2*x)) by positivity]
 
-/-- The large and small mass estimates combine at cutoff 1/v². See `lem:split`. -/
+/-- The large and small mass estimates combine at cutoff 1/v². See `lem:clock-test`. -/
 theorem splitMoment (I : Type) [Fintype I] (x : I → ℝ) (r θ v : ℝ)
     (hx : ∀ i, 0 ≤ x i) (hr : 0 ≤ r) (hθ : 0 ≤ θ) (hv : 0 < v) :
     trial x r θ ≤ Real.exp ((θ + r*θ*Real.exp (θ/v^2)/v^2) * truncation x v) := by

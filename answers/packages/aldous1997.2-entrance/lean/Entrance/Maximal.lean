@@ -59,7 +59,7 @@ theorem clockEstimate (n : ℕ) (x : Fin n → ℝ) (q s : ℝ)
   exact error_controls hy (a ω) hu
 
 /-- The marked graph converse with Brownian and limiting path inputs.
-See `thm:graph-necessity`. -/
+See `prop:converse`. -/
 theorem graphNecessity (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hp : BrownianFacts s t p) (hpath : LimitFacts A.N A.x A.q s t (p 1) (A.observation s))
     (hobs : ∀ u, 0 < u → Tendsto (fun n => A.observation s n u) atTop (𝓝 (p u))) :
@@ -71,7 +71,7 @@ theorem graphNecessity (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < 
     (fun n => clockEstimate _ _ _ _ (A.pos n) (A.rate n) hs) hp hpath hobs
 
 /-- The mass law converse with a reference graph array and limiting path inputs.
-See `thm:mass-necessity`. -/
+See `cor:common`. -/
 theorem massNecessity (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpace))
     (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s) (hp : BrownianFacts s t p)
     (hpath : LimitFacts A.N A.x A.q s t (p 1) (A.observation s))

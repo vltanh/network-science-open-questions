@@ -150,7 +150,7 @@ end Signs
 open Signs
 
 /-- Uniform second moment of a signed prefix chosen after seeing the signs.
-See `lem:sign-maximum`. -/
+See `lem:clock-estimate`. -/
 theorem signMaximum (n : ℕ) (w rank : Fin n → ℝ)
     (U : (Fin n → Bool) → Finset (Fin n))
     (hU : ∀ σ, ∀ i ∈ U σ, ∀ j, rank j ≤ rank i → j ∈ U σ) :

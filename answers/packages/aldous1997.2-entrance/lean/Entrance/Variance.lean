@@ -69,7 +69,7 @@ private theorem scaled_exponent {s : ℝ} (τ κ K : ℝ) {c : ℕ → ℝ} (hs 
   field_simp
   ring
 
-/-- The upper exponential rate and lower Gaussian rate fix the Brownian coefficient. See `thm:variance-rate`. -/
+/-- The upper exponential rate and lower Gaussian rate fix the Brownian coefficient. See `lem:variance`. -/
 theorem varianceRate (s τ κ K L : ℝ) (p : ℝ → ℝ) (c : ℕ → ℝ)
     (hs : 0 < s) (hk : 0 ≤ κ) (hL : 0 < L) (hc : ∀ i, 0 ≤ c i)
     (h3 : Summable (fun i => c i ^ 3)) (hn : normalizes p (s^2) L)

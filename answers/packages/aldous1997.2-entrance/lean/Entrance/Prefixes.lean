@@ -143,7 +143,7 @@ theorem prefix_measurable (h : DriverLaw μ B T c) (hc : ∀ i, 0 ≤ c i) (hu :
 end Driver
 
 /-- The exponential maximal estimate for finite prefixes of the limiting process.
-See `lem:prefix-maximum`. -/
+See `lem:prefix-upper`. -/
 theorem prefixMaximum (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (T : Ω → ℕ → ℝ) (c : ℕ → ℝ)
     (h : DriverLaw μ B T c) (hc : ∀ i, 0 ≤ c i) (s τ κ u : ℝ) (hk : 0 ≤ κ) (hu : 0 < u)

@@ -20,7 +20,7 @@ private lemma costPoint {z : ℝ} (h : 0 ≤ z) :
       linarith [expBound z, pow_nonneg h 3]
     linarith [mul_le_mul_of_nonneg_left p h]
 
-/-- The truncated size controls the cubic sum and the linear drift coefficient. See `lem:scale`. -/
+/-- The truncated size controls the cubic sum and the linear drift coefficient. See `lem:curvature`. -/
 theorem scaleBound (I : Type) [Fintype I] (y : I → ℝ) (q M : ℝ)
     (hy : ∀ i, 0 ≤ y i) (hs : size y ≤ M) :
     (∑ i, (y i)^3) ≤ (1+M)^2*M ∧

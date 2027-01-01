@@ -36,7 +36,7 @@ theorem extension_measurable {Ω : Type} [MeasurableSpace Ω]
   exact measurable_of_tendsto_metrizable hs ht
 
 /-- A standard Brownian motion on nonnegative times with a measurable continuous
-extension to the real line. See `lem:exists`. -/
+extension to the real line. -/
 theorem existsWiener :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
       (B : Ω → ℝ → ℝ), Measurable B ∧ (∀ ω, Continuous (B ω)) ∧

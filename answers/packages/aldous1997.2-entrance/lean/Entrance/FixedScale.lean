@@ -11,7 +11,7 @@ noncomputable section
 
 namespace Entrance
 
-/-- Separate positive-probability level tests give a common deterministic scale bound. See `lem:level-scale`. -/
+/-- Separate positive-probability level tests give a common deterministic scale bound. See `prop:compact`. -/
 theorem levelScale (I : Type) [Fintype I] (y : I → ℝ) (q s p C L : ℝ)
     (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (A D : Ω → ℝ → ℝ) (e : Ω → ℝ) (hy : ∀ i, 0 ≤ y i)

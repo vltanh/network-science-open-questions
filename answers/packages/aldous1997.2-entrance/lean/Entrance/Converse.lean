@@ -40,7 +40,7 @@ private theorem passageSandwich {q : ℕ → ℝ} {s : ℝ} {F : ℕ → ℝ →
     exact hv'.not_ge (le_of_tendsto hlim (hhi v hv))
 
 /-- The observed marking CDF at one intensity determines the normalized input moments and maximum.
-See `thm:array-converse`. -/
+See `prop:converse`. -/
 theorem arrayConverse (N : ℕ → ℕ) (x : ∀ n, Fin (N n) → ℝ) (q : ℕ → ℝ)
     (s t K : ℝ) (F : ℕ → ℝ → ℝ) (p : ℝ → ℝ)
     (hN : ∀ n, 0 < N n) (hx : ∀ n i, 0 < x n i) (hq : ∀ n, 0 < q n) (hs : 0 < s)

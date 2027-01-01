@@ -11,7 +11,7 @@ noncomputable section
 namespace Entrance
 
 /-- Convergence of marked graph mass at one intensity determines the input normalization.
-See `thm:graph-converse`. -/
+See `prop:converse`. -/
 theorem graphConverse (A : GraphArray) (s t K : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hclock : ∀ n, ClockEstimate (A.x n) (A.q n) s K) (hp : BrownianFacts s t p)
     (hpath : LimitFacts A.N A.x A.q s t (p 1) (A.observation s))
@@ -25,7 +25,7 @@ theorem graphConverse (A : GraphArray) (s t K : ℝ) (p : ℝ → ℝ) (hs : 0 <
     hp hpath hobs
 
 /-- The mass law of a reference array determines the normalization of a converging array.
-See `thm:mass-converse`. -/
+See `cor:common`. -/
 theorem massConverse (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpace))
     (s t K : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hclock : ∀ n, ClockEstimate (A.x n) (A.q n) s K) (hp : BrownianFacts s t p)

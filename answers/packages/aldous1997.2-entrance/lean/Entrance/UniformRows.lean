@@ -54,7 +54,7 @@ theorem law (n : ℕ) (a q : ℝ) (hq : 0 < q) :
 
 end Homogeneous
 
-/-- A homogeneous reference sequence with a cube number of vertices in each row. See `lem:uniform`. -/
+/-- A homogeneous reference sequence with a cube number of vertices in each row. See `cor:reference`. -/
 theorem uniformExample (t : ℝ) : ∃ A : GraphArray, Scaling A t ∧
     ∀ n, A.N n = (n+1)^3 ∧ ∀ i, A.x n i = 1 / ((n:ℝ)+1)^2 := by
   let q := fun n : ℕ => max 1 ((n:ℝ)+1+t)

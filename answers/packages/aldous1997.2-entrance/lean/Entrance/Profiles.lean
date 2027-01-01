@@ -88,7 +88,7 @@ private theorem pack_mem (hx : ∀ i, 0 < x i) (hq : 0 < q) {M : ℝ}
       (ranked_bound hx hq i).trans (add_le_add_right hM 1)⟩⟩
 
 /-- Every subsequence has a convergent profile with the limiting cubic budget.
-See `lem:extract-weights`. -/
+See `prop:compact`. -/
 theorem extractWeights (N : ℕ → ℕ) (x : ∀ n, Fin (N n) → ℝ) (q : ℕ → ℝ)
     (hx : ∀ n i, 0 < x n i) (hq : ∀ n, 0 < q n) (hb : ScaleBounded N x q)
     (φ : ℕ → ℕ) (hφ : StrictMono φ) :

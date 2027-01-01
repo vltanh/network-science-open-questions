@@ -1,6 +1,6 @@
 module
 
-public import Entrance.Ranked
+public import Entrance.MarkedExcursions
 
 public section
 open Finset
@@ -548,5 +548,16 @@ theorem sharedCriterion (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (b
     (hG : Scaling G t) (hg : MassLimit G ν) :
     MassLimit A ν ↔ Scaling A t := by
   exact Entrance.sharedCriterion A G t ν hG hg
+
+theorem markedExcursions (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
+    (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
+    (s t : ℝ) (hs : 0 < s)
+    (Z : Ω → MassSpace) (hZ : @Measurable Ω MassSpace _ (borel MassSpace) Z)
+    (he : ∀ᵐ ω ∂μ, Forward.Excursions (basePath B t ω) (Z ω))
+    (L : ℝ) (f : ℝ → ℝ) (hL : 0 ≤ L) (hB : ∃ C : ℝ, ∀ u, |f u| ≤ C)
+    (hf : ∀ u v, |f u - f v| ≤ L * |u-v|) :
+    (∫ ω, markKernel s f (Z ω) ∂μ) = ∫ ω, f (Forward.passage (basePath B t ω) s) ∂μ := by
+  exact Entrance.markedExcursions Ω μ B hm hc hb s t hs Z hZ he L f hL hB hf
 
 end EntranceChallenge

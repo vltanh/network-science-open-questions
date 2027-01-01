@@ -177,7 +177,7 @@ end Avoidance
 open Avoidance
 
 /-- The reached vertex set has the law of the arrivals by the stopping time.
-See `lem:marked-subset`. -/
+See `lem:graph-queue`. -/
 theorem markedSubsetLaw (n : ℕ) (x : Fin n → ℝ) (q s : ℝ)
     (ν : SimpleGraph (Fin n) → ℝ) (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (a : Ω → Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)

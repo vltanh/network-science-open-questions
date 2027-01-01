@@ -34,7 +34,7 @@ private theorem scale_shrinks (A : GraphArray) (t : ℝ) (ha : Scaling A t) :
   apply le_of_mul_le_mul_right _ hm
   linarith
 
-/-- The entrance conditions imply a pure Brownian exploration profile. See `lem:scaled`. -/
+/-- The entrance conditions imply a pure Brownian exploration profile. See `cor:reference`. -/
 theorem scaledProfile (A : GraphArray) (t : ℝ) (ha : Scaling A t) :
     Tendsto A.q atTop atTop ∧ Profile A.N A.x A.q id t 1 (fun _ => 0) := by
   have hs := scale_shrinks A t ha

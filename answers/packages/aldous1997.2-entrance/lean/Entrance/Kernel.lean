@@ -78,7 +78,7 @@ private theorem kernel_diff (hs : 0 < s) (hL : 0 ≤ L)
 end Marking
 
 /-- A Lipschitz test of marked mass gives a continuous kernel on ℓ².
-See `lem:mark-continuity`. -/
+See `lem:mass-transfer`. -/
 theorem markContinuity (s L : ℝ) (f : ℝ → ℝ) (hs : 0 < s) (hL : 0 ≤ L)
     (hf : ∀ a b, |f a - f b| ≤ L * |a-b|) :
     (∀ z : MassSpace, Tendsto (fun m => finiteMark s f (fun i => |z i|) (range m))

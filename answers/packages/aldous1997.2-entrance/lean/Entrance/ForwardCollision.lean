@@ -110,6 +110,7 @@ lemma collision_nonneg (hz : ∀ i, 0 < z i) (a : Fin n → ℝ) (T : ℝ) (k : 
   · exact (mul_pos (hz i) (hz j)).le
   exact le_rfl
 
+/-- The squared error of sorting is at most the missed squares plus ordered collisions. See `lem:sorting`. -/
 lemma sort_cost_strong (hz : ∀ i, 0 < z i) (ha : ∀ i, 0 < a i) (hT : 0 < T) (hk : 0 < k) :
     dist (sorted z) (sample T k (work z a)) ^ 2 ≤ missed z a T + collisions z a T k := by
   rw [sample_work z a ha hT,dist_ranked _ _ (Nat.le_add_right n k) (Nat.le_add_left k n),

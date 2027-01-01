@@ -10,7 +10,7 @@ noncomputable section
 namespace Entrance
 
 /-- One Brownian motion with the reference crossing properties supplies the driver limits for every array.
-See `thm:universal-profiles`. -/
+See `thm:profile-supremum`. -/
 theorem universalProfiles (A : GraphArray) (s t p₁ : ℝ) (Ω : Type) [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ)
     (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))

@@ -151,7 +151,7 @@ theorem driver_profiles {A : GraphArray} {s t p₁ : ℝ} (h : DriverLimits A s 
   exact hlim u hu
 
 /-- The law at one marking intensity determines the input scaling under driver convergence.
-See `thm:driver-mark`. -/
+See `prop:converse`. -/
 theorem driverMarkConverse (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hp : BrownianFacts s t p) (h : DriverLimits A s t (p 1))
     (hobs : ∀ u, 0 < u → Tendsto (fun n => A.observation s n u) atTop (𝓝 (p u))) :
@@ -162,7 +162,7 @@ theorem driverMarkConverse (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 
   exact singleMarkConverse A s t p hs hp (driver_profiles h) hobs
 
 /-- A common weak component mass limit determines the input scaling under driver convergence.
-See `thm:driver-component`. -/
+See `cor:common`. -/
 theorem driverComponentConverse (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpace))
     (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s) (hp : BrownianFacts s t p)
     (h : DriverLimits A s t (p 1)) (hA : MassLimit A μ) (hB : MassLimit B μ)

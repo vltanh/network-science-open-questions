@@ -11,7 +11,7 @@ namespace Entrance
 
 variable {V : Type} [Fintype V]
 
-/-- Prefix bounds at arbitrarily long times control the sum of squares. See `lem:budget`. -/
+/-- Prefix bounds at arbitrarily long times control the sum of squares. -/
 theorem squareBudget (c : ℕ → ℝ) (τ t K : ℝ)
     (h : ∀ n (v : ℝ), 1 ≤ v →
       v * (squareSum c n - (τ-t)) ≤ K + ∑ i ∈ range n, c i) :
@@ -27,7 +27,7 @@ theorem squareBudget (c : ℕ → ℝ) (τ t K : ℝ)
   have lub := isLUB_csSup (Set.range_nonempty (squareSum c)) ⟨τ-t, ub⟩
   exact ⟨_,lub,lub.2 ub⟩
 
-/-- A positive late-maximum event forces vanishing jump mass and equality of drifts. See `thm:identify`. -/
+/-- A positive late-maximum event forces vanishing jump mass and equality of drifts. -/
 theorem identify (Ω : Type) [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
     (B R : Ω → ℝ → ℝ) (M N T : Ω → ℝ) (c : ℕ → ℝ) (τ t C : ℝ)
     (hc : ∀ i, 0 ≤ c i) (hm : Antitone c)

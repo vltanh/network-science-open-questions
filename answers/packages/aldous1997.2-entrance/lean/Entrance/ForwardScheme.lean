@@ -92,6 +92,7 @@ structure Scheme (t : ℝ) where
   estimate : ∀ A : GraphArray, Scaling A t → ∀ j,
     ∀ᶠ r in atTop, risk A r (T j) (k j) ≤ 5 * tol j
 
+/-- Sublinear terminal readings give a sequence of horizons and meshes with summable errors. See `lem:samplelimit`. -/
 lemma scheme_exists (H : SamplingLaw μ M t) : Nonempty (Scheme t) := by
   choose T hT ht he using choose_horizon H
   have hp (j) : 0 < T j := lt_of_lt_of_le (by positivity) (hT j)

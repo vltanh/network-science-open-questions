@@ -78,6 +78,7 @@ lemma limit_test [IsProbabilityMeasure μ] (H : SamplingLaw μ M t) (S : Scheme 
     exact hC _
   exact hz.mono fun ω hω => (hf.tendsto _).comp hω
 
+/-- Approximate each bounded Lipschitz integral by a fixed grid of marks. See `lem:samplelimit`. -/
 lemma mass_from_samples [IsProbabilityMeasure μ] (H : SamplingLaw μ M t) (S : Scheme t)
     (Z : Ω → MassSpace) (hZ : @Measurable Ω MassSpace _ (borel MassSpace) Z)
     (hz : ∀ᵐ ω ∂μ, Tendsto (fun j => S.approx j (M ω)) atTop (𝓝 (Z ω)))
@@ -109,8 +110,7 @@ lemma mass_from_samples [IsProbabilityMeasure μ] (H : SamplingLaw μ M t) (S : 
   exact (dist_triangle _ y _).trans_lt ((add_lt_add h₄
     ((dist_triangle y z _).trans_lt (add_lt_add h₃ h₂))).trans_eq (by ring))
 
-/-- The ranked excursion law from marked observations at finite sets of levels.
-See `thm:forward`. -/
+/-- The ranked excursion law from marked observations at finite sets of levels. -/
 theorem recover [IsProbabilityMeasure μ] {X : Ω → ℝ → ℝ}
     (H : SamplingLaw μ (fun ω => passage (X ω)) t)
     (hp : ∀ᵐ ω ∂μ, RegularPath (X ω)) :

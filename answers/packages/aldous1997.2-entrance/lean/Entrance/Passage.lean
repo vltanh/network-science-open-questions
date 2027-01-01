@@ -11,7 +11,7 @@ noncomputable section
 namespace Entrance
 
 /-- Convergence of clock supremum laws along profiles gives the passage comparisons.
-See `lem:profile-passage`. -/
+See `prop:converse`. -/
 theorem profilePassage (A : GraphArray) (s t p₁ : ℝ) (hs : 0 < s)
     (h : ProfileLimits A s t p₁) :
     LimitFacts A.N A.x A.q s t p₁ (A.observation s) := by
@@ -25,7 +25,7 @@ theorem profilePassage (A : GraphArray) (s t p₁ : ℝ) (hs : 0 < s)
   exact hb
 
 /-- The marked mass law at one intensity determines the input scaling.
-See `thm:single-mark`. -/
+See `prop:converse`. -/
 theorem singleMarkConverse (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s)
     (hp : BrownianFacts s t p) (h : ProfileLimits A s t (p 1))
     (hobs : ∀ u, 0 < u → Tendsto (fun n => A.observation s n u) atTop (𝓝 (p u))) :
@@ -36,7 +36,7 @@ theorem singleMarkConverse (A : GraphArray) (s t : ℝ) (p : ℝ → ℝ) (hs : 
   exact graphNecessity A s t p hs hp (profilePassage A s t (p 1) hs h) hobs
 
 /-- The weak component mass limit and the reference path law determine the input scaling.
-See `thm:component-converse`. -/
+See `cor:common`. -/
 theorem componentConverse (A B : GraphArray) (μ : @Measure MassSpace (borel MassSpace))
     (s t : ℝ) (p : ℝ → ℝ) (hs : 0 < s) (hp : BrownianFacts s t p)
     (h : ProfileLimits A s t (p 1)) (hA : MassLimit A μ) (hB : MassLimit B μ)

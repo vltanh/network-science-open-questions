@@ -52,7 +52,7 @@ private theorem jump_factor {u θ c : ℝ} (hc : 0 ≤ c) (hu : 0 ≤ u) (hθ : 
   unfold penalty A B
   linarith
 
-/-- Exponential bound for a finite family of compensated clocks. See `lem:jump-transform`. -/
+/-- Exponential bound for a finite family of compensated clocks. See `lem:prefix-upper`. -/
 theorem jumpTransform (I : Type) [Fintype I] (c : I → ℝ) (u θ : ℝ)
     (hc : ∀ i, 0 ≤ c i) (hu : 0 ≤ u) (hθ : 0 ≤ θ) :
     Real.exp (θ*u * ∑ i, (c i)^2) * trial c u (-θ) ≤
@@ -88,7 +88,7 @@ private theorem penalty_limit {c : ℝ} (hc : 0 ≤ c) :
     nlinarith
   exact (div_le_div_of_nonneg_right h2 (sq_nonneg θ)).trans_eq (by simp; field_simp)
 
-/-- The compensated jump exponent is subquadratic under cubic summability. See `lem:subquadratic`. -/
+/-- The compensated jump exponent is subquadratic under cubic summability. See `lem:prefix-upper`. -/
 theorem subquadratic (c : ℕ → ℝ) (hc : ∀ i, 0 ≤ c i) (h3 : Summable (fun i => c i ^ 3)) :
     Tendsto (fun θ : ℝ => jumpRate c θ / θ^2) atTop (𝓝 0) := by
   have ht := tendsto_tsum_of_dominated_convergence

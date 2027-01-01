@@ -95,7 +95,7 @@ private theorem strict_before (hx : ∀ i, 0 ≤ x i) (hq : 0 < q)
   exact hw'.trans (H.le_max' b hb')
 
 /-- The finite supremum test agrees with the stopping time when clocks avoid service ends.
-See `lem:queue-crossing`. -/
+See `lem:queue`. -/
 theorem queueCrossing (n : ℕ) (x : Fin n → ℝ) (q s : ℝ) (a : Fin n → ℝ)
     (hx : ∀ i, 0 ≤ x i) (hq : 0 < q) (hs : 0 < s) (htie : avoidsEnds x q s a) :
     IsLeast {w : ℝ | 0 ≤ w ∧ exploration x q a w ≤ -s} (stopTime x q s a) ∧

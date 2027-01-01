@@ -13,7 +13,7 @@ variable {V : Type} [Fintype V]
 
 open Filter Topology
 
-/-- The exploration parameters recover the original normalized moments. See `lem:return`. -/
+/-- The exploration parameters recover the original normalized moments. See `prop:converse`. -/
 theorem inputLimits (q s z m : ℕ → ℝ) (t : ℝ)
     (hq : ∀ n, 0 < q n) (hs : ∀ n, 0 < s n)
     (hu : Filter.Tendsto q Filter.atTop Filter.atTop)

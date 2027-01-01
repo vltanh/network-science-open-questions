@@ -31,7 +31,7 @@ private theorem fewJumps {c : ℕ → ℝ} {C ε : ℝ} {W : ℝ → ℝ}
   · intro z hz
     exact (hw 0).mono fun _ h => h.2.trans_lt hz
 
-/-- The normalized crossing bounds determine the compensated drift. See `lem:fixed-drift`. -/
+/-- The normalized crossing bounds determine the compensated drift. See `prop:identify`. -/
 theorem driftAtLevel (c : ℕ → ℝ) (s t τ C d : ℝ) (p R : ℝ → ℝ)
     (H W : ℝ → ℝ → ℝ) (hs : 0 < s) (hd : 0 < d)
     (hC : IsLUB (Set.range (squareSum c)) C)
@@ -63,7 +63,7 @@ theorem driftAtLevel (c : ℕ → ℝ) (s t τ C d : ℝ) (p R : ℝ → ℝ)
       exact le_of_mul_le_mul_left (neg_le_neg_iff.mp he) hs
     simpa only [add_zero] using ge_of_tendsto (atZero.const_add (τ-C)) (positiveTime.mono h)
 
-/-- A late crossing at the observed level excludes every persistent jump. See `thm:fixed-identify`. -/
+/-- A late crossing at the observed level excludes every persistent jump. See `prop:identify`. -/
 theorem identifyAtLevel (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (B R : Ω → ℝ → ℝ) (M N T : Ω → ℝ) (c : ℕ → ℝ) (τ t C s : ℝ)
     (hc : ∀ i, 0 ≤ c i) (hm : Antitone c)

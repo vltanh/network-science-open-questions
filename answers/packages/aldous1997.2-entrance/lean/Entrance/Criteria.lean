@@ -14,6 +14,7 @@ namespace Entrance
 
 open Wiener
 
+/-- Scaled inputs give convergence of each running supremum. See `cor:reference`. -/
 theorem scaledReference (A : GraphArray) (Ω : Type) [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
     (hc : ∀ ω, Continuous (B ω)) (hb : IsPreBrownianReal (fun u ω => B ω u) μ)
@@ -38,7 +39,7 @@ theorem scaledReference (A : GraphArray) (Ω : Type) [MeasurableSpace Ω]
     rfl
 
 /-- Convergence of the marked mass law at one fixed positive intensity characterizes the
-entrance conditions. See `thm:marked`. -/
+entrance conditions. See `ext:mark`. -/
 theorem markedCriterion (A : GraphArray) (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
     (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
@@ -54,7 +55,7 @@ theorem markedCriterion (A : GraphArray) (Ω : Type) [MeasurableSpace Ω] (μ : 
     exact referenceObservation A s _ hs hp.continuousAt
       (scaledReference A Ω μ B hm hc hb s t hs ha)
 
-/-- The entrance conditions transfer across a common ranked mass limit. See `thm:common`. -/
+/-- The entrance conditions transfer across a common ranked mass limit. See `cor:common`. -/
 theorem commonLimit (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
     (hG : Scaling G t) (ha : MassLimit A ν) (hg : MassLimit G ν)
     (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -66,7 +67,7 @@ theorem commonLimit (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel
   exact massTransfer A G ν 1 _ one_pos ha hg hp.continuousAt
     ((markedCriterion G Ω μ B hm hc hb 1 t one_pos).mpr hG)
 
-/-- Use the forward entrance theorem to identify a given limit law. See `thm:component`. -/
+/-- Use the forward entrance theorem to identify a given limit law. -/
 theorem componentCriterion (A : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
     (hforward : ∀ G : GraphArray, Scaling G t → MassLimit G ν)
     (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]

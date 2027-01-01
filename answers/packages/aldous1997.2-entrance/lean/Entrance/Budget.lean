@@ -17,7 +17,7 @@ private theorem clipping {s : ℝ} (hs : 0 < s) (z : ℝ) :
   rw [← sub_le_iff_le_add',div_mul_eq_mul_div,le_div_iff₀ hs]
   nlinarith [sq_nonneg (2*z+s/2)]
 
-/-- Truncating a residual at negative half level permits Jensen on the positive half-line. See `lem:clipped-jensen`. -/
+/-- Truncating a residual at negative half level permits Jensen on the positive half-line. See `lem:short-budget`. -/
 theorem clippedJensen (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (Z : Ω → ℝ) (G : ℝ → ℝ) (s h K u : ℝ) (hs : 0 < s) (hh : s/2 ≤ h)
     (hZ : Integrable Z μ) (hZ2 : Integrable (fun ω => Z ω ^ 2) μ)

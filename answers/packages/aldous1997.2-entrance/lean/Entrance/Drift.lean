@@ -54,7 +54,7 @@ private lemma driftLine (y : V → ℝ) (q u : ℝ) (hy : ∀ i, 0 ≤ y i)
   simp only [smul_eq_mul,mul_zero,add_zero, Real.exp_zero,mul_one, mul_neg] at h
   linarith [mul_le_mul_of_nonneg_left h (hy i)]
 
-/-- A low point in the middle interval controls the scale through the endpoint test. See `lem:test`. -/
+/-- A low point in the middle interval controls the scale through the endpoint test. See `lem:curvature`. -/
 theorem driftTest (I : Type) [Fintype I] (y : I → ℝ) (q u e K : ℝ)
     (hy : ∀ i, 0 ≤ y i) (he : 0 ≤ e) (hk : 0 ≤ K)
     (hu : 1/2 ≤ u) (hv : u ≤ 1)

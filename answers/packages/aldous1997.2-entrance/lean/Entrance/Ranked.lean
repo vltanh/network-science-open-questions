@@ -14,7 +14,7 @@ namespace Entrance
 open Forward
 
 /-- The ranked lengths exist as a measurable sequence and give the limiting law
-exactly under the entrance conditions. See `thm:component`. -/
+exactly under the entrance conditions. -/
 theorem entranceCriterion (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
     (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
@@ -33,7 +33,7 @@ theorem entranceCriterion (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
   exact ⟨Z,hZ,hz,fun A => componentCriterion A t _ hf Ω μ B hm hc hb⟩
 
 /-- The criterion holds for any measurable enumeration in decreasing order
-with multiplicity. See `thm:ranked`. -/
+with multiplicity. -/
 theorem rankedCriterion (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
     (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
@@ -50,7 +50,7 @@ theorem rankedCriterion (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
   exact hy A
 
 /-- The limit law of any array satisfying the conditions can serve as reference.
-See `thm:shared`. -/
+See `cor:common`. -/
 theorem sharedCriterion (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
     (hG : Scaling G t) (hg : MassLimit G ν) :
     MassLimit A ν ↔ Scaling A t := by

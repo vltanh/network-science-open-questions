@@ -21,7 +21,7 @@ theorem real_map {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω}
   rfl
 
 /-- Portmanteau for strict and weak scalar crossings at a fixed level.
-See `lem:weak-crossing`. -/
+See `prop:converse`. -/
 theorem weakCrossing (M : ℕ → Measure ℝ) (L : Measure ℝ) (s : ℝ)
     (hM : ∀ n, IsProbabilityMeasure (M n)) (hL : IsProbabilityMeasure L) (hw : WeakReal M L) :
     (∀ v < L.real (Set.Ioi s), ∀ᶠ n in atTop, v ≤ (M n).real (Set.Ioi s)) ∧
