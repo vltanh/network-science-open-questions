@@ -5,16 +5,40 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all Pendant.Attachment
+import all Pendant.Blocked
 import all Pendant.Center
+import all Pendant.Comparison
+import all Pendant.Concentration
 import all Pendant.Count
 import all Pendant.Cut
 import all Pendant.Defs
 import all Pendant.Failure
 import all Pendant.Fiber
+import all Pendant.Finite
+import all Pendant.High
+import all Pendant.Incidence
+import all Pendant.Lift
+import all Pendant.Linear
 import all Pendant.Moment
+import all Pendant.MoveSums
+import all Pendant.Octopus
+import all Pendant.OctopusOverlap
+import all Pendant.OctopusPair
+import all Pendant.OctopusSum
+import all Pendant.OctopusSwap
+import all Pendant.Projection
+import all Pendant.Refinement
+import all Pendant.Restriction
+import all Pendant.Scalar
+import all Pendant.Schur
+import all Pendant.Sharp
 import all Pendant.Solution
+import all Pendant.Tag
 import all Pendant.Transfer
+import all Pendant.Vacancy
 import all Pendant.Walk
+import all Pendant.Weighted
 
 open Lean Elab Command
 
@@ -34,7 +58,28 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 9", ``Pendant.noUniversal),
    ("Lemma 10", ``Pendant.fiber),
    ("Lemma 11", ``Pendant.recenter),
-   ("Theorem 12", ``Pendant.moment)]
+   ("Theorem 12", ``Pendant.moment),
+   ("Lemma 13", ``Pendant.attachmentControls),
+   ("Corollary 14", ``Pendant.graphFailure),
+   ("Lemma 15", ``Pendant.occupation),
+   ("Lemma 16", ``Pendant.refinedMoment),
+   ("Theorem 17", ``Pendant.meanComparison),
+   ("Theorem 18", ``Pendant.refinedComparison),
+   ("Corollary 19", ``Pendant.regularComparison),
+   ("Lemma 20", ``Pendant.blocked),
+   ("Lemma 21", ``Pendant.projection),
+   ("Lemma 22", ``Pendant.projectionBound),
+   ("Lemma 23", ``Pendant.scalar),
+   ("Lemma 24", ``Pendant.concentration),
+   ("Lemma 25", ``Pendant.highMass),
+   ("Theorem 26", ``Pendant.finiteComparison),
+   ("Corollary 27", ``Pendant.quantitative),
+   ("Corollary 28", ``Pendant.uniformComparison),
+   ("Theorem 29", ``Pendant.sharp),
+   ("Lemma 30", ``Pendant.octopus),
+   ("Lemma 31", ``Pendant.additiveLift),
+   ("Lemma 32", ``Pendant.reduction),
+   ("Theorem 33", ``Pendant.weightedComparison)]
 
 meta def solutionResults : List Name :=
   [``PendantChallenge.transfer,
@@ -48,7 +93,28 @@ meta def solutionResults : List Name :=
    ``PendantChallenge.noUniversal,
    ``PendantChallenge.fiber,
    ``PendantChallenge.recenter,
-   ``PendantChallenge.moment]
+   ``PendantChallenge.moment,
+   ``PendantChallenge.attachmentControls,
+   ``PendantChallenge.graphFailure,
+   ``PendantChallenge.occupation,
+   ``PendantChallenge.refinedMoment,
+   ``PendantChallenge.meanComparison,
+   ``PendantChallenge.refinedComparison,
+   ``PendantChallenge.regularComparison,
+   ``PendantChallenge.blocked,
+   ``PendantChallenge.projection,
+   ``PendantChallenge.projectionBound,
+   ``PendantChallenge.scalar,
+   ``PendantChallenge.concentration,
+   ``PendantChallenge.highMass,
+   ``PendantChallenge.finiteComparison,
+   ``PendantChallenge.quantitative,
+   ``PendantChallenge.uniformComparison,
+   ``PendantChallenge.sharp,
+   ``PendantChallenge.octopus,
+   ``PendantChallenge.additiveLift,
+   ``PendantChallenge.reduction,
+   ``PendantChallenge.weightedComparison]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
