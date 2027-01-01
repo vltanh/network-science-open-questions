@@ -42,6 +42,19 @@ import all CliqueSubdivisions.Marginal
 import all CliqueSubdivisions.MarginalGraph
 import all CliqueSubdivisions.MarginalPositive
 import all CliqueSubdivisions.MarginalSupply
+import all CliqueSubdivisions.Simplicity
+import all CliqueSubdivisions.SimplicityAssignment
+import all CliqueSubdivisions.SimplicityCollisions
+import all CliqueSubdivisions.SimplicityComparison
+import all CliqueSubdivisions.SimplicityCore
+import all CliqueSubdivisions.SimplicityCost
+import all CliqueSubdivisions.SimplicityEdges
+import all CliqueSubdivisions.SimplicityGraph
+import all CliqueSubdivisions.SimplicityLists
+import all CliqueSubdivisions.SimplicityMatching
+import all CliqueSubdivisions.SimplicityProfile
+import all CliqueSubdivisions.SimplicityWordLaw
+import all CliqueSubdivisions.SimplicityWords
 import all CliqueSubdivisions.Solution
 
 open Lean Elab Command
@@ -56,6 +69,11 @@ elab "#audit_package" : command => do
     `CliqueSubdivisionsChallenge.positive_clique_limit,
     `CliqueSubdivisionsChallenge.fixed_marginal,
     `CliqueSubdivisionsChallenge.independent_marginal,
+    `CliqueSubdivisionsChallenge.simplicity_bound,
+    `CliqueSubdivisionsChallenge.simplicity_of_tightness,
+    `CliqueSubdivisionsChallenge.positive_simplicity,
+    `CliqueSubdivisionsChallenge.fixed_threshold,
+    `CliqueSubdivisionsChallenge.independent_threshold,
     `CliqueSubdivisionsChallenge.core_replacement,
     `CliqueSubdivisionsChallenge.uniform_core,
     `CliqueSubdivisionsChallenge.necessary,

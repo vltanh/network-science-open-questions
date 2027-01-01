@@ -6,6 +6,7 @@ public import CliqueSubdivisions.Family
 public import CliqueSubdivisions.Slice
 public import CliqueSubdivisions.Histogram
 public import CliqueSubdivisions.Marginal
+public import CliqueSubdivisions.Simplicity
 
 public section
 
@@ -407,5 +408,42 @@ theorem independent_marginal (D : ℕ) (hD : 4 ≤ D) (hp : PositiveProfiles D)
     (Tendsto scale atTop atBot → Tendsto q atTop (𝓝 0)) ∧
     (Tendsto scale atTop atTop → Tendsto q atTop (𝓝 1)) := by
   exact CliqueSubdivisions.independent_marginal D hD hp hs hr p hprob
+
+theorem simplicity_bound (n : ℕ) (w : EdgeSet n → ℝ) (hw : ∀ S, 0 ≤ w S)
+    (hc : ∀ S T, S.card = T.card → w S = w T) :
+    variation (graphMass w) (coefficientMixture w) ≤
+      ∑ S, w S * simplicityCost (coreSize S) (coreSurplus S) := by
+  exact CliqueSubdivisions.simplicity_bound n w hw hc
+
+theorem simplicity_of_tightness (w : ∀ n, EdgeSet n → ℝ) (ζ : ℕ → ℝ)
+    (hw : ∀ n S, 0 ≤ w n S) (hw₁ : ∀ n, ∑ S, w n S = 1)
+    (hc : ∀ n S T, S.card = T.card → w n S = w n T)
+    (hζ : ∀ᶠ n in atTop, 0 < ζ n) (hzeta : Tendsto ζ atTop (𝓝 0))
+    (hlarge : Tendsto (fun n : ℕ => (n:ℝ) * ζ n ^ 3) atTop atTop)
+    (htight : TightProfiles w ζ) : SimplicityComparison w := by
+  exact CliqueSubdivisions.simplicity_of_tightness w ζ hw hw₁ hc hζ hzeta hlarge htight
+
+theorem positive_simplicity (D : ℕ) (hp : PositiveProfiles D) : PositiveSimplicity D := by
+  exact CliqueSubdivisions.positive_simplicity D hp
+
+theorem fixed_threshold (D : ℕ) (hD : 4 ≤ D) (hp : PositiveProfiles D)
+    (hr : PositiveRouting D) (m : ℕ → ℕ) :
+    let scale := fun n => rescaled n D (m n)
+    let q := fun n => prob uniformOrder (fun π : Ordering n =>
+      occurs (⊤ : SimpleGraph (Fin (D+1))) (reveal π (m n)))
+    (∀ t : ℝ, Tendsto scale atTop (𝓝 t) → Tendsto q atTop (𝓝 (tail (intensity D t) (D+1)))) ∧
+    (Tendsto scale atTop atBot → Tendsto q atTop (𝓝 0)) ∧
+    (Tendsto scale atTop atTop → Tendsto q atTop (𝓝 1)) := by
+  exact CliqueSubdivisions.fixed_threshold D hD hp hr m
+
+theorem independent_threshold (D : ℕ) (hD : 4 ≤ D) (hp : PositiveProfiles D)
+    (hr : PositiveRouting D)
+    (p : ℕ → ℝ) (hprob : ∀ n, p n ∈ Set.Icc (0:ℝ) 1) :
+    let scale := fun n : ℕ => ((n:ℝ)*p n-1) * (n:ℝ)^(1/(D:ℝ))
+    let q := fun n => prob (independent (p n)) (occurs (n := n) (⊤ : SimpleGraph (Fin (D+1))))
+    (∀ t : ℝ, Tendsto scale atTop (𝓝 t) → Tendsto q atTop (𝓝 (tail (intensity D t) (D+1)))) ∧
+    (Tendsto scale atTop atBot → Tendsto q atTop (𝓝 0)) ∧
+    (Tendsto scale atTop atTop → Tendsto q atTop (𝓝 1)) := by
+  exact CliqueSubdivisions.independent_threshold D hD hp hr p hprob
 
 end CliqueSubdivisionsChallenge
