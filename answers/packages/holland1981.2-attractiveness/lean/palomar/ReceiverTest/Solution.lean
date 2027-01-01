@@ -3,7 +3,7 @@ module
 public import ReceiverTest.Fit
 public import ReceiverTest.Network
 public import ReceiverTest.Normal
-public import ReceiverTest.Poisson
+public import ReceiverTest.Expansion
 public import ReceiverTest.Transport
 
 public section
@@ -139,6 +139,29 @@ theorem poissonMean (d : ℝ) (hd : 0 < d) :
 
 theorem poissonEndpoints : phi (9/20) < 1 ∧ 1 < phi (1/2) := by
   exact ReceiverTest.poissonEndpoints
+
+theorem poissonSlope :
+    DifferentiableOn ℝ phi (Set.Ioi 0) ∧
+    StrictAntiOn (fun d => d^2 * Real.exp d * deriv (fun t => (phi t - 1)/(2*t)) d)
+      (Set.Ioi 0) := by
+  exact ReceiverTest.poissonSlope
+
+theorem poissonUnique :
+    ∃ d : ℝ, 9/20 < d ∧ d < 1/2 ∧ phi d = 1 ∧ 0 < deriv phi d ∧
+      (∀ x : ℝ, 0 < x → (phi x = 1 ↔ x = d)) ∧
+      (∀ x : ℝ, 0 < x → x < d → phi x < 1) ∧
+      (∀ x : ℝ, d < x → 1 < phi x) := by
+  exact ReceiverTest.poissonUnique
+
+theorem poissonVanish :
+    (∀ d : ℝ, 0 < d → |(phi d - 1)/(2*d)| ≤ 1/(2*d)) ∧
+    Filter.Tendsto (fun d => (phi d - 1)/(2*d)) Filter.atTop (nhds 0) := by
+  exact ReceiverTest.poissonVanish
+
+theorem poissonExpansion (d : ℝ) (hd : 0 < d) :
+    |phi d - 1 - 1/(6*d)| ≤ 2/d^2 ∧
+    |deriv phi d + 1/(6*d^2)| ≤ 8/d^3 := by
+  exact ReceiverTest.poissonExpansion d hd
 
 theorem poissonMismatch (d : ℝ) (hl : 9/20 ≤ d) (hu : d ≤ 1/2) :
     Summable (fun k : ℕ => prob d k * (D d k - 1)^2) ∧

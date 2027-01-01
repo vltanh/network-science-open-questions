@@ -114,6 +114,12 @@ def calibration():
     assert sum(F(-1, 2)**k/factorial(k) for k in range(6)) > F(606, 1000)
     for x, bound in [(F(1, 3), F(693, 1000)), (F(1, 2), F(109, 100))]:
         assert 2*sum(x**k/k for k in (1, 3, 5, 7)) > bound
+    for k in map(R, range(1, 201)):
+        u = 1/k
+        error = (u+u/(1+u))/2-(1+u).ln()
+        assert u**3/(6*(1+u)**2) <= error <= u**3/(6*(1+u))
+        remainder = k*(k+1)*(k+2)*(k+3)*error-(k+3)/6
+        assert 0 <= remainder <= R(4)/3
     for d in map(R, ('0.45', '0.5', '3', '25', '100', '1000')):
         mass = (-d).exp()
         mean = second = cross = size = norm = R(0)
@@ -127,6 +133,8 @@ def calibration():
             mass *= d/(y+1)
         assert abs(norm-1) < R('1e-48')
         assert abs(mean-2*d*(size-d.ln())) < R('1e-45')
+        assert abs(mean-1-1/(6*d)) <= 2/d**2
+        assert abs(cross/d+1/(6*d**2)) <= 8/d**3
         var = second-mean**2
         adjusted = var-cross**2/d
         assert 0 < adjusted <= var

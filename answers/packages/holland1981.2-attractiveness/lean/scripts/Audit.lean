@@ -11,15 +11,20 @@ import all ReceiverTest.Comparison
 import all ReceiverTest.Correction
 import all ReceiverTest.Defs
 import all ReceiverTest.Entropy
+import all ReceiverTest.Expansion
 import all ReceiverTest.Fit
 import all ReceiverTest.Geometry
+import all ReceiverTest.LogError
+import all ReceiverTest.LogSeries
 import all ReceiverTest.Network
 import all ReceiverTest.Normal
 import all ReceiverTest.Poisson
 import all ReceiverTest.Profile
+import all ReceiverTest.Slope
 import all ReceiverTest.Solution
 import all ReceiverTest.Sparse
 import all ReceiverTest.Transport
+import all ReceiverTest.Unique
 
 open Lean Elab Command
 
@@ -52,16 +57,20 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 10(b)", ``ReceiverTest.projected),
    ("Lemma 11(a)", ``ReceiverTest.endpoints),
    ("Lemma 11(b)", ``ReceiverTest.poissonEndpoints),
-   ("Lemma 12(a)", ``ReceiverTest.tangent),
-   ("Lemma 12(b)", ``ReceiverTest.deviation),
-   ("Lemma 12(c)", ``ReceiverTest.mismatch),
-   ("Lemma 12(d)", ``ReceiverTest.poissonMismatch),
-   ("Theorem 13", ``ReceiverTest.transfer),
-   ("Theorem 14(a)", ``ReceiverTest.normalDistance),
-   ("Theorem 14(b)", ``ReceiverTest.normalThreshold),
-   ("Lemma 15(a)", ``ReceiverTest.logBracket),
-   ("Lemma 15(b)", ``ReceiverTest.correction),
-   ("Lemma 16", ``ReceiverTest.collisionGain)]
+   ("Lemma 12(a)", ``ReceiverTest.poissonSlope),
+   ("Lemma 12(b)", ``ReceiverTest.poissonUnique),
+   ("Lemma 13(a)", ``ReceiverTest.poissonVanish),
+   ("Lemma 13(b)", ``ReceiverTest.poissonExpansion),
+   ("Lemma 14(a)", ``ReceiverTest.tangent),
+   ("Lemma 14(b)", ``ReceiverTest.deviation),
+   ("Lemma 14(c)", ``ReceiverTest.mismatch),
+   ("Lemma 14(d)", ``ReceiverTest.poissonMismatch),
+   ("Theorem 15", ``ReceiverTest.transfer),
+   ("Theorem 16(a)", ``ReceiverTest.normalDistance),
+   ("Theorem 16(b)", ``ReceiverTest.normalThreshold),
+   ("Lemma 17(a)", ``ReceiverTest.logBracket),
+   ("Lemma 17(b)", ``ReceiverTest.correction),
+   ("Lemma 18", ``ReceiverTest.collisionGain)]
 
 meta def solutionResults : List Name :=
   [``ReceiverTestChallenge.full,
@@ -88,6 +97,10 @@ meta def solutionResults : List Name :=
    ``ReceiverTestChallenge.projected,
    ``ReceiverTestChallenge.endpoints,
    ``ReceiverTestChallenge.poissonEndpoints,
+   ``ReceiverTestChallenge.poissonSlope,
+   ``ReceiverTestChallenge.poissonUnique,
+   ``ReceiverTestChallenge.poissonVanish,
+   ``ReceiverTestChallenge.poissonExpansion,
    ``ReceiverTestChallenge.tangent,
    ``ReceiverTestChallenge.deviation,
    ``ReceiverTestChallenge.mismatch,
