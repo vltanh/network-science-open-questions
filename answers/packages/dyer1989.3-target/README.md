@@ -16,7 +16,7 @@ The list has length $3m$ and total $mT$. There exists a valid distinct list at $
 
 The conclusions for distinct entries apply to polynomially bounded targets computable in polynomial time from unary $m$ and eventually at least $18m+m^\delta$ or $24m+m^\delta$, respectively, for a fixed $\delta>0$. The bijection statement leaves open ratios between $18$ and $24$, including $24$.
 
-The [Lean project](lean/) proves the finite packing, partition and matching statements, including the exact equivalences and count identities. [MIT Hardness Group, Demaine, Hall and Li](https://doi.org/10.4230/LIPIcs.FUN.2024.24) supply the source hardness. Input preprocessing, running time and the complexity classifications are manuscript arguments. Expert review is open.
+The [Lean project](lean/) proves the finite packing, partition and matching statements, including the exact equivalences and count identities. The [doubling search](lean/Triples/Orders.lean) finds the first successful order and the proof bounds it by a polynomial in the source target. [MIT Hardness Group, Demaine, Hall and Li](https://doi.org/10.4230/LIPIcs.FUN.2024.24) supply the source hardness. Input preprocessing, running time and the complexity classifications are manuscript arguments. Expert review is open.
 
 ## Checks
 

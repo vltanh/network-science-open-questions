@@ -13,3 +13,5 @@ The project uses Lean, Mathlib and the [formalize-math-paper skill](https://gith
 On 29 December 2026 UTC the formal statements were pinned at 04:51. The Lean build and axiom audit passed at 04:58. Manuscript dependency checks and indexed enumeration passed at 05:02. Cost and token usage for this question were not measured.
 
 On 1 January 2027 UTC the source and proof review covered the matching input, attainment criterion, the normalization query, forced middle partitions and the distinction between decision and counting. The universal target statements were pinned at 08:29 UTC. Exact enumeration tested boundary partners and partition counts at the limiting inequalities for each residue modulo four. Clean builds, route checks and isolated comparator replay passed.
+
+On 1 January 2027 UTC the order calculations, computable search, polynomial output bound, preprocessing examples and explicit subcritical cutoff were checked in Lean. The order proof was pinned at 12:07 UTC.

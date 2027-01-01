@@ -221,6 +221,13 @@ The entry of rank $i$ in increasing order is at least $L+i$. Thus
 Divide by $m$ and rearrange.
 \end{proof}
 
+\begin{corollary}\label{thm:subcritical}
+For $c<18$ and $T=cm$ every valid list has $m\le 3/(18-c)$.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:mean} gives $18m+6\le P\le cm+9$.
+\end{proof}
+
 \begin{lemma}\label{lem:filler}
 For odd $p>0$ the $3p$ consecutive integers centered at any integer $w$ are distinct,
 sum to $3pw$ and have a partition of target $3w$.
@@ -247,8 +254,6 @@ and equality in the packing estimate. All entries must take their least possible
 by rank. This gives the interval centered at $6m$, whose endpoints satisfy the strict
 bounds. Apply Lemma~\ref{lem:filler}.
 \end{proof}
-
-For fixed $c<18$ and $T=cm$ the condition $P\ge18m+6$ fails eventually since $P\le T+9$.
 
 \subsection{A solvable middle list}
 We want to reserve the low and high ends of the interval for a matching problem. For an
@@ -358,10 +363,22 @@ injective edge labels, then reads these orientations. In the other direction the
 assignment fixes the gadget choices and hence the matching. Thus one can use unary
 numbers with the solution convention above.
 
-We may assume $t$ is an integer and every entry is below $t$. If either fails the
-instance is impossible, and we can substitute the classes $(1,2),(3,4),(5,9)$ at
-$t=12$. The entry $9$ has no partners. If an empty source is allowed, the singleton
-classes $(1),(2),(3)$ have exactly one solution. We will use
+A nonintegral target or an entry at least $t$ makes a nonempty instance impossible.
+The following fixed sources allow us to work throughout with $r>0$, an integer $t$
+and entries strictly below $t$.
+
+\begin{lemma}\label{lem:sourceFallback}
+The classes $(1,2),(3,4),(5,9)$ at $t=12$ have no solution. The singleton classes
+$(1),(2),(3)$ at $t=6$ have one solution.
+\end{lemma}
+\begin{proof}
+In the first instance the entry $9$ needs partners of sum $3$, but the least possible
+sum is $4$. In the second the only triple has sum $6$.
+\end{proof}
+
+Use the first instance for an impossible input and the second if the input is empty.
+The distinct positive entries give
+
 \begin{equation}\label{eq:source}
          rt\ge\frac{3r(3r+1)}2,\qquad 2t\ge9r+3
 \end{equation}
@@ -393,9 +410,22 @@ Lemma~\ref{lem:normal} to $V$.
 \end{proof}
 
 \subsection{An exact linear target}
-For $c=u/v>18$ with positive integers $u,v$, choose $m=12vD$ and $T=12uD$. Then $m>r$
-and $T-18m=12(u-18v)D\ge12D$. Hence $P\ge18(m-r)+6+12D$. By Theorem~\ref{thm:sharp} the
-first list alone gives the decision reduction. Its length and its entries are
+\begin{corollary}\label{thm:rational}
+For positive integers $u>18v$ and $v\ge1$, take $m=12vD$ and $T=12uD$. Then $m>r$,
+$T/m=u/v$ and the count quotient holds. If $u>24v$, the same choice of $m,T$
+permits a bijection with the source solutions.
+\end{corollary}
+\begin{proof}
+Inequality~\eqref{eq:source} gives $r<D$. For $B=18$ or $24$ with $u>Bv$ we have
+\[
+                 T-Bm=12(u-Bv)D\ge12D.
+\]
+At $B=18$, this implies $P\ge18(m-r)+6+12D$ since $r\ge1$.
+Apply Theorem~\ref{thm:sharp}. At $B=24$, use $P\ge24(m-r)+12D$ and the
+forced construction in Theorem~\ref{thm:direct} below.
+\end{proof}
+
+The first list alone gives the decision reduction. Its length and its entries are
 polynomial in the unary source size. Membership in NP follows by listing and checking
 the blocks. This proves the main theorem.
 
@@ -432,15 +462,32 @@ $(27,31,42)$ give a solvable list.
 
 \section{Proof of Theorem~\ref{ext:sharp}. Counting at a prescribed target}
 
-The reduction in Theorem~\ref{thm:sharp} needs $m>r$ with $P\ge18(m-r)+6+12D$. For a
-fixed rational slope we used $m=12vD$. For a target function start at $m=r+1$ and
-double $m$ until
+The target function can oscillate. It suffices to evaluate it along a geometric
+progression.
+
+\begin{proposition}\label{thm:prescribed}
+Let $B$ be an integer and $T(m)$ an integer target satisfying $T(m)\ge Bm+m^\delta$
+eventually, for a fixed $\delta>0$. Starting at $r+1$, double the order until
 \[
-                         T(m)-18m\ge12D.
+                      T(m)-Bm\ge12D.
 \]
-This suffices since $r\ge1$. Eventually $T(m)-18m\ge m^\delta$, so the first successful
-order is bounded by a polynomial in the unary input size. Computing the target at each
-trial and writing either output list in unary take polynomial time.
+The first successful order is polynomially bounded in $t$. For $B=18$ the construction
+gives the count quotient, and for $B=24$ it gives the bijection.
+\end{proposition}
+\begin{proof}
+Choose $M$ from which the growth bound holds and a positive integer $h$ with
+$h\delta\ge1$. Every order at least $M+(96(1+t))^h$ succeeds, since $12D=96t$.
+The starting order is below this cutoff by~\eqref{eq:source}. Thus the first
+successful trial $m=(r+1)2^j$ satisfies
+\[
+                m\le 2(M+96^h)(1+t)^h,\qquad j\le\lfloor\log_2 m\rfloor .
+\]
+For the two choices of $B$ apply Theorems~\ref{thm:sharp} and~\ref{thm:direct},
+respectively, using $P\ge T(m)$ and $r\ge1$.
+\end{proof}
+
+Under the computational hypotheses of Theorem~\ref{ext:sharp}, evaluating the target
+at each trial and writing either output list in unary take polynomial time.
 
 For decision, ask whether $U$ has a partition. For counting, query $U,V$ and divide.
 Both answers have at most $1+\log_2((3m)!)$ bits since permutations of the indices
@@ -488,8 +535,8 @@ distinctness and unique partition in the middle. Proposition~\ref{thm:factor} th
 gives the bijection.
 \end{proof}
 
-For $T=(u/v)m$ with $u>24v$ take $m=12vD$ as before. For a target function double $m$
-until $T(m)-24m\ge12D$. Restriction reads off the permutations from the blocks
+Corollary~\ref{thm:rational} and Proposition~\ref{thm:prescribed} give the required
+orders. Restriction reads off the permutations from the blocks
 containing the high boundary entries. The inverse writes those blocks and inserts the
 forced rows. Both operations take polynomial time. Composition with the parsimonious
 reductions in~\cite{DHL} gives the hardness assertions of Theorem~\ref{ext:direct}. The
@@ -751,9 +798,11 @@ The factorization gives equivalences of solution sets, including the positive
 normalization count and its exact quotient. The forced construction gives a bijection.
 The tagged construction includes the exact factorial multiplier for repeated entries.
 
-The source hardness theorem, preprocessing of infeasible or empty sources, choice of
-the order as a function of the input, running times and complexity conclusions are
-manuscript arguments. A finite test program enumerates partitions independently by
+For fixed ratios the formalization verifies the order and target. For prescribed
+targets it proves termination and a polynomial bound on the first successful doubling
+trial. It checks the fixed instances used for preprocessing. The source hardness
+theorem, the preprocessing algorithm, bit complexity and complexity conclusions
+are manuscript arguments. A finite test program enumerates partitions independently by
 taking the block of the least unused index.
 
 \begin{thebibliography}{99}
@@ -794,7 +843,7 @@ Ph.D. thesis, Eindhoven University of Technology, 1996.
 \bibitem{lean}
 T.-A. Vu-Le, \emph{Triples}, Lean~4 formalization of the finite partition constructions
 and count identities (2027).
-\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/4b181db72ba148cc9aab3acd2da45cd484b83c17/answers/packages/dyer1989.3-target/lean}.\par}
+\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/1a95047bb22a8fc84862660d8f240454f91ce0cd/answers/packages/dyer1989.3-target/lean}.\par}
 
 \end{thebibliography}
 \end{document}
