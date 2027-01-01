@@ -11,6 +11,7 @@ import all Pendant.Attachment
 import all Pendant.Averaged
 import all Pendant.Blocked
 import all Pendant.Center
+import all Pendant.Chains
 import all Pendant.Comparison
 import all Pendant.Concentration
 import all Pendant.Count
@@ -33,6 +34,8 @@ import all Pendant.OctopusSum
 import all Pendant.OctopusSwap
 import all Pendant.OneBody
 import all Pendant.Projection
+import all Pendant.Proposal
+import all Pendant.RayleighGap
 import all Pendant.Refinement
 import all Pendant.Restriction
 import all Pendant.Scalar
@@ -43,6 +46,7 @@ import all Pendant.Solution
 import all Pendant.Tag
 import all Pendant.Tensor
 import all Pendant.Transfer
+import all Pendant.Transition
 import all Pendant.Vacancy
 import all Pendant.Walk
 import all Pendant.Weighted
@@ -55,20 +59,20 @@ namespace Audit
 meta def externalResults : List (String × Name) := []
 
 meta def paperResults : List (String × Name) :=
-  [("Theorem 1", ``Pendant.transfer),
-   ("Lemma 2", ``Pendant.cliqueIdentity),
-   ("Theorem 3", ``Pendant.fastWalk),
-   ("Lemma 4", ``Pendant.layers),
-   ("Lemma 5", ``Pendant.massBound),
-   ("Lemma 6", ``Pendant.cutValue),
-   ("Theorem 7", ``Pendant.slowExclusion),
-   ("Theorem 8", ``Pendant.obstruction),
-   ("Theorem 9", ``Pendant.noUniversal),
-   ("Lemma 10", ``Pendant.fiber),
-   ("Lemma 11", ``Pendant.recenter),
-   ("Theorem 12", ``Pendant.moment),
-   ("Lemma 13", ``Pendant.attachmentControls),
-   ("Corollary 14", ``Pendant.graphFailure),
+  [("Theorem 11", ``Pendant.transfer),
+   ("Lemma 1", ``Pendant.cliqueIdentity),
+   ("Theorem 2", ``Pendant.fastWalk),
+   ("Lemma 3", ``Pendant.layers),
+   ("Lemma 4", ``Pendant.massBound),
+   ("Lemma 5", ``Pendant.cutValue),
+   ("Theorem 6", ``Pendant.slowExclusion),
+   ("Theorem 7", ``Pendant.obstruction),
+   ("Theorem 8", ``Pendant.noUniversal),
+   ("Lemma 12", ``Pendant.fiber),
+   ("Lemma 13", ``Pendant.recenter),
+   ("Theorem 14", ``Pendant.moment),
+   ("Lemma 9", ``Pendant.attachmentControls),
+   ("Corollary 10", ``Pendant.graphFailure),
    ("Lemma 15", ``Pendant.occupation),
    ("Lemma 16", ``Pendant.refinedMoment),
    ("Theorem 17", ``Pendant.meanComparison),
@@ -84,18 +88,21 @@ meta def paperResults : List (String × Name) :=
    ("Corollary 27", ``Pendant.quantitative),
    ("Corollary 28", ``Pendant.uniformComparison),
    ("Theorem 29", ``Pendant.sharp),
-   ("Lemma 30", ``Pendant.octopus),
-   ("Lemma 31", ``Pendant.additiveLift),
-   ("Lemma 32", ``Pendant.reduction),
-   ("Theorem 33", ``Pendant.weightedComparison),
-   ("Lemma 34", ``Pendant.oneBody),
-   ("Lemma 35", ``Pendant.tensor),
-   ("Lemma 36", ``Pendant.slices),
-   ("Lemma 37", ``Pendant.averaged),
-   ("Theorem 38", ``Pendant.denseComparison),
-   ("Lemma 39", ``Pendant.weightedCut),
-   ("Theorem 40", ``Pendant.sharpBounds),
-   ("Theorem 41", ``Pendant.sharpAll)]
+   ("Lemma 38", ``Pendant.octopus),
+   ("Lemma 39", ``Pendant.additiveLift),
+   ("Lemma 40", ``Pendant.reduction),
+   ("Theorem 41", ``Pendant.weightedComparison),
+   ("Lemma 30", ``Pendant.oneBody),
+   ("Lemma 31", ``Pendant.tensor),
+   ("Lemma 32", ``Pendant.slices),
+   ("Lemma 33", ``Pendant.averaged),
+   ("Theorem 34", ``Pendant.denseComparison),
+   ("Lemma 35", ``Pendant.weightedCut),
+   ("Theorem 36", ``Pendant.sharpBounds),
+   ("Theorem 37", ``Pendant.sharpAll),
+   ("Theorem 42", ``Pendant.chains),
+   ("Corollary 43", ``Pendant.spectralFailure),
+   ("Corollary 44", ``Pendant.spectralFactor)]
 
 meta def solutionResults : List Name :=
   [``PendantChallenge.transfer,
@@ -138,7 +145,10 @@ meta def solutionResults : List Name :=
    ``PendantChallenge.denseComparison,
    ``PendantChallenge.weightedCut,
    ``PendantChallenge.sharpBounds,
-   ``PendantChallenge.sharpAll]
+   ``PendantChallenge.sharpAll,
+   ``PendantChallenge.chains,
+   ``PendantChallenge.spectralFailure,
+   ``PendantChallenge.spectralFactor]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

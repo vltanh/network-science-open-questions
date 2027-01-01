@@ -15,11 +15,11 @@ omit [DecidableEq V] in
 lemma mem_layer {A : Finset V} {r : ℕ} : A ∈ layer V r ↔ A.card = r := by
   simp [layer]
 
-private def exchange (i j : V) (A : Finset V) :=
+def exchange (i j : V) (A : Finset V) :=
   if j ∈ A then A else insert j (A.erase i)
 
 omit [Fintype V] in
-private lemma exchange_mem (i j : V) (A : Finset V) (h : i ∈ A) :
+lemma exchange_mem (i j : V) (A : Finset V) (h : i ∈ A) :
     j ∈ exchange i j A ∧ (exchange i j A).card = A.card ∧
       exchange j i (exchange i j A) = A := by
   by_cases hj : j ∈ A

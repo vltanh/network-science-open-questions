@@ -1,5 +1,9 @@
 module
 
+public import Pendant.RayleighGap
+public import Pendant.Proposal
+public import Pendant.Transition
+public import Pendant.Chains
 public import Pendant.OneBody
 public import Pendant.Tensor
 public import Pendant.Slices
@@ -356,5 +360,27 @@ theorem sharpAll (n s r : ℕ → ℕ)
     Filter.Tendsto (fun i => bestFactor (n i) (s i) (r i) /
       ((r i:ℝ)*s i/(s i+((r i:ℝ)-1)*(n i-1)))) Filter.atTop (nhds 1) := by
   exact Pendant.sharpAll n s r hn hb
+
+theorem chains {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (r : ℕ) (hG : G.Connected) (hr : 0 < r) (hn : r < Fintype.card V) :
+    reversible univ (fun i => (G.degree i:ℝ)) (walkStep G) ∧
+    reversible (layer V r) (occupiedDegree G) (exclusionStep G) ∧
+    ∃ γ δ : ℝ, 0 < γ ∧ 0 < δ ∧ gaps G r γ δ ∧
+      (∀ a : ℝ, Controls (vertexCost G) (vertexEnergy G) a ↔ a ≤ γ) ∧
+      (∀ a : ℝ, Controls (exclusionCost G r) (exclusionEnergy G r) a ↔ a ≤ δ) := by
+  exact Pendant.chains G r hG hr hn
+
+theorem spectralFailure (c : ℝ) (hc : 0 < c) :
+    ∃ M : ℕ, ∀ (V : Type) [Fintype V] [DecidableEq V], M ≤ Fintype.card V →
+      ∀ (h : V) (r : ℕ), 2 ≤ r → r ≤ Fintype.card V →
+        let G := attachment {h}
+        G.Connected ∧ ∃ γ δ : ℝ, 0 < γ ∧ 0 < δ ∧ gaps G r γ δ ∧ r*δ < c*γ := by
+  exact Pendant.spectralFailure c hc
+
+theorem spectralFactor (n s r : ℕ) (c : ℝ) (hr : 0 < r) (hn : r < n) :
+    validFactor n s r c ↔
+      ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V), Fintype.card V = n →
+      G.Connected → (∀ i, s ≤ G.degree i) → ∀ γ δ : ℝ, gaps G r γ δ → c*γ ≤ r*δ := by
+  exact Pendant.spectralFactor n s r c hr hn
 
 end PendantChallenge
