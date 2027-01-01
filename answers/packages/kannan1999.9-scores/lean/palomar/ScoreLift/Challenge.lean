@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Group.Fin.Basic
@@ -23,6 +24,9 @@ counts the fixed games. Natural subtraction in `query` is truncated.
 the original margins. In `reconstruct` the data are bounded equal-total margins,
 even if no table realizes them. The exponent is fixed before the queries. The
 result gives uniqueness of the count using all primes in an explicit interval.
+The relations in §3 use reachability along wins and disjoint sets of players
+at symmetric scores. In §4 the coefficient of a product over unordered pairs
+counts the tournaments at a prescribed score vector.
 Complexity classes and asymptotic notation belong to the manuscript.
 -/
 
@@ -201,5 +205,28 @@ theorem reconstruct {m n k : ℕ} (r : Fin m → ℕ) (c : Fin n → ℕ)
     ∀ y : ℕ, y ≤ 2^(m*n) →
       (∀ p ∈ P, Nat.card (Fiber (ask p)) ≡ 2^half (p^(k+1)) * y [MOD p]) →
       y = Nat.card (Tables r c) := by sorry
+
+theorem connected {V : Type} [Fintype V] (s : V → ℕ) (d : ℕ)
+    (width : 2 * d < Fintype.card V)
+    (near : ∀ v, 2 * s v + 1 ≤ Fintype.card V + d ∧ Fintype.card V ≤ 2 * s v + 1 + d)
+    (F : Fiber s) (x y : V) :
+    Relation.ReflTransGen (fun i j => F.val i j = true) x y := by sorry
+
+theorem split {m n p k : ℕ} (r : Fin m → ℕ) (c : Fin n → ℕ)
+    (pm : 0 < m) (odd : Odd p) (hp : m < p) (hn : n < p) (hk : 3 ≤ k) :
+    let b := (p ^ k - n) / 2
+    let z := p ^ k - n - b
+    let s := query p (fun i => r i + b)
+      (Fin.append (Fin.append c (fun _ : Fin b => m)) (fun _ : Fin z => 0))
+    let N := m + p ^ (k+1)
+    ∃ L H : Finset (Players m (n+b+z) p),
+      Disjoint L H ∧ #L = b*p ∧ #H = b*p ∧ 0 < b ∧
+      #(L ∪ H)ᶜ = m + p*n + p*(z-b) ∧ #(L ∪ H)ᶜ < p^2 + 2*p ∧
+      (∀ v ∈ L, 2*s v + 1 + m = N) ∧ (∀ v ∈ H, 2*s v + 1 = N + m) := by sorry
+
+theorem coefficient {V : Type} [Fintype V] [LinearOrder V] (s : V → ℕ) :
+    (∏ e ∈ (univ : Finset (V × V)).filter (fun e => e.1 < e.2),
+        (MvPolynomial.X e.1 + MvPolynomial.X e.2 : MvPolynomial V ℕ)).coeff
+      (Finsupp.equivFunOnFinite.symm s) = Nat.card (Fiber s) := by sorry
 
 end ScoreLiftChallenge
