@@ -46,14 +46,13 @@ each dyad. The reference chiLaw k is the law of a sum of k independent
 standard normal squares. The Kolmogorov distance is the supremum over real
 cutoffs of the absolute difference between the distribution functions.
 
-The threshold and critical limit require the array estimates of the paper.
-Above the logarithmic cutoff scoreEstimates assumes a characteristic function
-comparison of the quadratic score, a second moment bound for the sum of
-extended remainders about its Poisson center and a negligible residual in
-the likelihood expansion. Below the cutoff couplingEstimate assumes the
-likelihood approximation by the coupled Poisson deviance when the expected
-total count diverges. The independent Poisson limit, the reference limit and
-the Poisson variance limits concern the indicated laws without network inputs.
+Above the logarithmic cutoff scoreEstimates requires a characteristic
+function comparison of the quadratic score, a second moment bound for the
+sum of extended remainders about its Poisson center and a negligible
+residual in the likelihood expansion. The small-degree comparison uses a
+coupling to the full square of Poisson cells. The conclusions graphThreshold
+and graphCritical require the graph law and the dense score estimates.
+The second component of their sample row may have any law.
 -/
 
 @[expose] public section
@@ -229,6 +228,36 @@ def couplingEstimate (x : Odds) (P : Rows) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∀ ε : ℝ, 0 < ε → ∃ M : ℝ, 0 < M ∧ ∀ᶠ n : ℕ in atTop,
     degree x n < Real.log n ^ 10 → M ≤ n * degree x n →
     (P n).real {ω | δ*Real.sqrt n < |receiverGain ω.1 - poissonGain (degree x n) ω.2|} < ε
+
+def mutualCount {n : ℕ} (A : Digraph n) := (∑ i, ∑ j, arc A i j * arc A j i)/2
+
+def columnTotals {n : ℕ} (A : Digraph n) (j : Fin n) : ℕ :=
+  ∑ i, if i = j then 0 else if A i j then 1 else 0
+
+def validMargin {n : ℕ} (A : Digraph n) (Δ : ℝ) : Prop :=
+  ∀ i, (∑ j, arc A i j) ≤ Δ ∧ (∑ j, arc A j i) ≤ Δ
+
+def graphNull (x : Odds) (b : ℕ → ℝ) (P : Rows) : Prop :=
+  ∀ n, iIndepFun (fun e : {p : Fin n × Fin n // p.1 < p.2} => fun ω : Row n =>
+    (ω.1 e.val.1 e.val.2, ω.1 e.val.2 e.val.1)) (P n) ∧
+    ∀ i j, i ≠ j → ∀ u v : Bool,
+      (P n).real {ω | ω.1 i j = u ∧ ω.1 j i = v} = dyadWeight (x n i) (x n j) (b n) u v
+
+abbrev CellRow (n : ℕ) := Digraph n × (Fin n × Fin n → ℕ)
+abbrev CellRows := (n : ℕ) → Measure (CellRow n)
+
+def aggregate (R : CellRows) : Rows := fun n =>
+  (R n).map fun ω => (ω.1, fun j => ∑ i, ω.2 (i,j))
+
+def cellError {n : ℕ} (ω : CellRow n) :=
+  ∑ i, ∑ j, |arc ω.1 i j - ω.2 (i,j)|
+
+def cellBounds (x : Odds) (b : ℕ → ℝ) (R : CellRows) : Prop :=
+  coupled x b (aggregate R) ∧
+  (∀ n, (R n).map Prod.snd =
+    Measure.pi fun ij : Fin n × Fin n => poissonMeasure (x n ij.1).toNNReal) ∧
+  ∃ C : ℝ, 0 < C ∧ ∀ n, Integrable cellError (R n) ∧
+    (∫ ω, cellError ω ∂R n) ≤ C * (degree x n + degree x n ^ 2)
 
 end ReceiverTest
 -- END SHARED DEFINITIONS
@@ -508,6 +537,44 @@ theorem receiverThreshold (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProb
 theorem criticalLaw (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
     (hc : comparable x b) (hl : coupled x b P)
     (hq : scoreEstimates x b P) (hs : couplingEstimate x P)
+    (a : ℝ) (ha : 0 < a)
+    (hlim : Tendsto (fun n => expectedDegree (P n)/Real.sqrt n) atTop (𝓝 a)) :
+    Tendsto (fun n : ℕ => kolmogorov
+      (fun t => receiverCDF (P n) ((n:ℝ)-1 + Real.sqrt (2*((n:ℝ)-1))*t))
+      (fun t => normalCDF (t-1/(6*Real.sqrt 2*a)))) atTop (𝓝 0) ∧
+    Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop
+      (𝓝 (2*normalCDF (1/(12*Real.sqrt 2*a))-1)) := by sorry
+
+theorem balanceForbidden {n : ℕ} (F : Fin n → Fin n → Prop)
+    (u v : Fin n → ℝ) (T h : ℝ) (hh : 0 < h) (ht : 12*h ≤ T)
+    (hu : ∀ i, 0 ≤ u i) (hv : ∀ j, 0 ≤ v j) (su : ∑ i, u i = T) (sv : ∑ j, v j = T)
+    (hf : ∀ i, (∑ j, if F i j then v j else 0) ≤ h)
+    (hg : ∀ j, (∑ i, if F i j then u i else 0) ≤ h) :
+    ∃ y : Fin n → Fin n → ℝ,
+      (∀ i, ∑ j, y i j = u i) ∧ (∀ j, ∑ i, y i j = v j) ∧
+      (∀ i j, 0 ≤ y i j) ∧ (∀ i j, F i j → y i j = 0) ∧
+      ∀ i j, ¬ F i j →
+        |y i j - u i*v j/T| ≤ 4*h/T * (u i*v j/T) := by sorry
+
+theorem fixedMutual {n : ℕ} (A : Digraph n) (hn : 0 < n) (Δ d : ℝ)
+    (hΔ : validMargin A Δ) (hd : 0 < d) :
+    |receiverGain A - poissonGain d (columnTotals A)| ≤
+      48*((1+Δ)^2 + mutualCount A)*(1+Real.log n) := by sorry
+
+theorem poissonCoupling (x : Odds) (b : ℕ → ℝ) (hc : comparable x b) :
+    ∃ R : CellRows, (∀ n, IsProbabilityMeasure (R n)) ∧ cellBounds x b R := by sorry
+
+theorem sparseEstimate (x : Odds) (b : ℕ → ℝ) (R : CellRows) [∀ n, IsProbabilityMeasure (R n)]
+    (hc : comparable x b) (hr : cellBounds x b R) :
+    couplingEstimate x (aggregate R) := by sorry
+
+theorem graphThreshold (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) (hq : scoreEstimates x b P) :
+    Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop (𝓝 0) ↔
+      Tendsto (fun n => expectedDegree (P n)/Real.sqrt n) atTop atTop := by sorry
+
+theorem graphCritical (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) (hq : scoreEstimates x b P)
     (a : ℝ) (ha : 0 < a)
     (hlim : Tendsto (fun n => expectedDegree (P n)/Real.sqrt n) atTop (𝓝 a)) :
     Tendsto (fun n : ℕ => kolmogorov
