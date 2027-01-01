@@ -205,6 +205,106 @@ def transport(n, edges, full):
         assert abs(observed-expected) < R('1e-49') and expected <= entropy+R('1e-49')
 
 
+def redistribute(u, v, forbidden, h):
+    """Simultaneous donor moves for margins with forbidden positions."""
+    t = F(sum(u))
+    assert t == sum(v) and t >= 12*h > 0
+    n = len(u)
+    assert all(sum(v[j] for j in range(n) if (i, j) in forbidden) <= h
+               for i in range(n))
+    assert all(sum(u[i] for i in range(n) if (i, j) in forbidden) <= h
+               for j in range(n))
+    z = [[a*b/t for b in v] for a in u]
+    y = [row.copy() for row in z]
+    allowed = [(a, b) for a, b in product(range(n), repeat=2)
+               if z[a][b] and (a, b) not in forbidden]
+    for i, j in sorted(forbidden):
+        if not z[i][j]:
+            continue
+        donors = [(a, b) for a, b in allowed
+                  if (i, b) not in forbidden and (a, j) not in forbidden]
+        weight = sum(z[a][b] for a, b in donors)
+        assert weight >= t-3*h
+        for a, b in donors:
+            move = z[i][j]*z[a][b]/weight
+            y[i][j] -= move
+            y[a][b] -= move
+            y[i][b] += move
+            y[a][j] += move
+    assert [sum(row) for row in y] == u
+    assert [sum(col) for col in zip(*y)] == v
+    for i, j in product(range(n), repeat=2):
+        w = y[i][j]
+        assert w >= 0
+        if (i, j) in forbidden:
+            assert w == 0
+        else:
+            assert abs(w-z[i][j])*t <= 4*h*z[i][j]
+    return y
+
+
+def locked_dyads():
+    n = 41
+    arcs = {(i, (i+1) % 36) for i in range(36)}
+    mutual = {(0, 8), (2, 15), (22, 39)}
+    pairs = mutual | {(j, i) for i, j in mutual}
+    forbidden = {(i, i) for i in range(n)} | pairs
+    u = [sum(a == i for a, b in arcs) for i in range(n)]
+    v = [sum(b == i for a, b in arcs) for i in range(n)]
+    assert not arcs & forbidden
+    for cols in (v, [F(len(arcs), n)]*n):
+        y = redistribute(u, cols, forbidden, F(2))
+        for i, j in combinations(range(n), 2):
+            assert y[i][j]+y[j][i] <= F(1, 2)
+        for i, j in pairs:
+            y[i][j] = F(1)
+        assert sum(y[i][j]*y[j][i] for i, j in mutual) == len(mutual)
+        assert [sum(row) for row in y] == [
+            sum(a == i for a, b in arcs | pairs) for i in range(n)]
+        if cols == v:
+            assert [sum(col) for col in zip(*y)] == [
+                sum(b == i for a, b in arcs | pairs) for i in range(n)]
+    u = [2, 0, 1]*12
+    v = [0, 2, 1]*12
+    redistribute(u, v, {(i, i) for i in range(len(u))}, F(2))
+
+
+def conditional_law():
+    for x, y, b in product((F(1, 10000), F(2, 9), F(7, 4)), repeat=3):
+        weights = (F(1), x, y, b*x*y)
+        total = sum(weights)
+        p = x*(1+b*y)/total
+        q0, q1 = y/(1+y), b*y/(1+b*y)
+        assert ((1-p)*(1-q0), p*(1-q1), (1-p)*q0, p*q1) == tuple(
+            w/total for w in weights)
+        for bit, mean in ((p, x), (q0, y), (q1, y)):
+            s = 1-(-decimal(mean)).exp()
+            a = decimal(bit)
+            keep = min(a/s, R(1))
+            add = max((a-s)/(1-s), R(0))
+            assert 0 <= keep <= 1 and 0 <= add <= 1
+            assert abs(keep*s+add*(1-s)-a) < R('1e-50')
+            assert abs(s-a) <= decimal(mean)-a+2*add*(1-s)
+
+
+def sparse_scales():
+    log2 = R(2).ln()
+    for d in map(R, ('0.001', '1e-6', '1e-10')):
+        p = (-d).exp()
+        second = cross = mu = R(0)
+        for y in map(R, range(32)):
+            f = y*y.ln() if y else R(0)
+            mu += p*f
+            second += p*f*f
+            cross += p*f*(y-d)
+            p *= d/(y+1)
+        adjusted = 4*(second-mu*mu-cross*cross/d)
+        assert abs(mu/d**2-log2) < d
+        assert abs(cross/d**2-2*log2) < 2*d
+        assert abs(adjusted/d**2-8*log2**2) < 8*d
+        assert abs(2*(mu-d*d.ln())/(-2*d*d.ln())-1) < d
+
+
 def sparse():
     for n in (19, 31):
         k = n//2
@@ -233,5 +333,8 @@ if __name__ == "__main__":
             dyads(odds, b)
     gain()
     calibration()
+    locked_dyads()
+    conditional_law()
+    sparse_scales()
     sparse()
     print("Projection, transport, likelihood and calibration checks passed.")

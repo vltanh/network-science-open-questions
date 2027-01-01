@@ -65,11 +65,11 @@ holds in Kolmogorov distance exactly when the expected mean out-degree grows fas
 than the square root of the number of vertices.
 
 At the threshold the displacement per receiver is of order $1/\sqrt n$. The accumulated
-displacement is comparable to a chi-square standard deviation. Interpolating the
-nonlinear part of the likelihood gain identifies this correction through a single
-Poisson count.
+displacement is comparable to a chi-square standard deviation. Approximating the
+likelihood and its quadratic part at separate fits makes the
+difference depend, to first order, on the deviance of a single Poisson count.
 
-We further determine the error at the transition and give a normal calibration using
+We determine the error at the transition and give a normal calibration using
 the observed mean degree. In very sparse networks its range depends on how often
 distinct arcs reach the same receiver.
 \end{abstract}
@@ -127,7 +127,7 @@ The true $x_i$ and $b$ may vary with $n$. Restrictions \eqref{eq:class} apply on
 the data law. Let $\bar d=\Ex N/n$ be the expected mean out-degree. Write $d_{\rm K}$
 for Kolmogorov distance and $\Phi$ for the standard normal distribution function.
 
-\begin{mainanswer}
+\begin{mainanswer}\label{thm:main}
 Under \eqref{eq:class},
 \[
  d_{\rm K}(L,\chi^2_{n-1})\longrightarrow0
@@ -136,8 +136,11 @@ Under \eqref{eq:class},
 \]
 \end{mainanswer}
 
-Each arc has probability $x_i(1+b x_j)/(1+x_i+x_j+b x_ix_j)$ for $i\ne j$. Hence $\bar
-d\asymp d$, and $\bar d=d+O((d+d^2)/n)$. The threshold is the same for $d$. The
+Summing the probabilities of the singleton and mutual outcomes gives
+\begin{equation}\label{eq:arc}
+ \Prb(X_{ij}=1)=\frac{x_i(1+b x_j)}{1+x_i+x_j+b x_ix_j}\qquad(i\ne j).
+\end{equation}
+Hence $\bar d\asymp d$, and $\bar d=d+O((d+d^2)/n)$. The threshold is the same for $d$. The
 approximation holds for uniformly bounded sender logits and log reciprocity. For a
 counterexample let $x_i=n^{-1/2}$ for every sender and $b=2$. Both fits are finite with
 probability tending to one, yet the likelihood gain has a displacement of order $\sqrt
@@ -167,9 +170,9 @@ $Y\sim\Pois(d)$ put
 Set $\phi(0)=0$ and let $\widehat d=N/n$ be the observed mean out-degree. Its
 expectation is $\bar d$, which can differ from the sum $d$ of sender odds by a constant
 factor in dense networks. The statistic using $d$ is a benchmark. Fitting the mean
-removes a linear term
-and gives a smaller variance $s^2$ whenever $\phi'(d)\ne0$.
+removes a linear term and gives a smaller variance $s^2$ whenever $\phi'(d)\ne0$.
 
+\begin{samepage}
 \begin{extension}\label{ext:normal}
 Under \eqref{eq:class}, define
 \begin{equation}\label{eq:cal}
@@ -183,6 +186,7 @@ with $\widehat Z=0$ if $N=0$. Then
  \widehat Z\Rightarrow\mathcal N(0,1)\quad\Longleftrightarrow\quad nd^2\to\infty .
 \]
 \end{extension}
+\end{samepage}
 
 The difference between the conditions comes from receivers with two incoming arcs.
 Fitting the mean cancels the leading variation of the total count, leaving these
@@ -223,111 +227,241 @@ dyad likelihoods to accuracy $o_{\mathsf P}(1)$. The correction of one in
 Theorem~\ref{ext:collision} comes from this comparison.
 
 \subsection{Proof strategy}
-The quadratic score uses the covariance of an entire dyad. It has the reference
-fluctuations, but the likelihood gain also contains higher powers of the fitting error.
-Near $\sqrt n$ their absolute bounds are too large. We subtract the quadratic gain
-before interpolating to independent Poisson cells. This cancels the second derivative
-term in the comparison and turns the remaining bias into $n(\phi(d)-1)$. The expansion
-$\phi(d)=1+1/(6d)+O(d^{-2})$ explains the threshold. At one positive, bounded value of
-$d$ the leading center agrees with the reference, but the variance in the limiting law
-is too small.
+At the true reciprocity parameter, the quadratic score statistic $Q$ is a squared
+norm. The contribution of any one dyad to the projected score has norm
+$O(d^{-1/2})$. Replacing the independent contributions one at a time by Gaussian
+vectors gives the chi-square fluctuations as soon as $d$ grows. The bias comes from
+the difference $L-Q$.
 
-Empty columns prevent this local expansion in the sparse range. Instead we distribute
-the observed margins over the off-diagonal cells and assign a mutual probability to
-each dyad. The resulting probability law has the sufficient statistics of the data in
-expectation. Its negative entropy bounds the likelihood for every choice of the fitted
-parameters. Comparing this bound with the value at the Poisson fit resolves the
-likelihood difference even at the scale of a single coincidence.
+Near the threshold even a good approximation to each of $L$ and $Q$ can miss that
+difference. We evaluate the likelihood at a fit to independent Poisson cells, and the
+quadratic at the corresponding linear fit. Both fits nearly match the required
+sufficient statistics. An entropy inequality bounds the cost of the residual errors,
+including that for reciprocity. The quadratic terms in the comparison cancel because
+the two fits agree to first order. The resulting bias is $n(\phi(d)-1)$, with
+$\phi(d)=1+1/(6d)+O(d^{-2})$. At a single positive, bounded value of $d$ the mean is
+right but the limiting variance is too small.
+
+Empty columns make such local fits inappropriate at small $d$. There we use the
+observed mutual pairs and move forbidden diagonal mass by exchanging partners.
+When mutual pairs and repeated endpoints are rare, a more precise calculation gives
+the additive constant in Theorem~\ref{ext:collision}.
 
 \section{Proof of the main theorem}\label{sec:proof}
-For $d$ bounded away from zero the objective is a normal approximation centered at
-$n\phi(d)$. The projection argument below gives the fluctuations at growing degrees. A
-separate comparison of the nonlinear terms locates their mean. At small degrees we
-compare the full optimized likelihoods.
 
-\subsection{The design and its inverse}
-First let $d\ge\log^{10} n$. We extend all arrays to the full square, using zero
-diagonal for $Z=X-\Ex X$ and the additive formula on the diagonal for both parameter
-spaces. Let $B(h)$ be the centered log partition function for a perturbation $h$ of the
-arc logits at the true $\rho$, that is
-$B(h)=\log\Ex\exp\langle Z,h\rangle$.
-Introduce
+We will show that for $d$ bounded away from zero, the statistic has center
+$n\phi(d)$, variance scale $n\sigma^2(d)$ and asymptotically normal fluctuations.
+When $d\to0$ it is $o_{\mathsf P}(n)$. We start with $d\ge\log^{10}n$.
+Unless stated otherwise constants depend only on \eqref{eq:class}.
+
+\subsection{A projection on dyad outcomes}
+Write $Z=X-\Ex X$, with zero diagonal. We extend $h_{ij}=u_i+v_j$ to the
+diagonal, taking $\sum v_j=0$ and setting $v=0$ in the sender model. For an
+unordered dyad $e=(i,j)$, $i<j$, let $s_e$ be its observed state and $p_e(s)$
+the true state probabilities. Let $f_{e,h}$ be the centered value of
+$s_1h_{ij}+s_2h_{ji}$ under $p_e$. Put
 \[
- B_0(h)=\sum_{i,j}x_i(e^{h_{ij}}-1-h_{ij}),\qquad
- B_t=(1-t)B_0+tB,\qquad K_t=B_t''(0),\quad 0\le t\le1.
+ (Rh)_{e,s}=\sqrt{p_e(s)}f_{e,h}(s),\qquad
+ \xi=\sum_e\frac{\mathbf e_{e,s_e}}{\sqrt{p_e(s_e)}} .
 \]
-The subscript one refers to the true model. Write $K=K_1$.
-For either design space with basis matrix $R$ put
+Here $\mathbf e_{e,s}$ is a coordinate unit vector. Then
+$\langle\xi,Rh\rangle=\langle Z,h\rangle$. For either design $\mathcal D$
+write $P_{\mathcal D}$ for orthogonal projection onto $R\mathcal D$. Twice the
+maximized quadratic gain at true reciprocity is
 \[
- H_t=R(R^\top K_t R)^{-1}R^\top,\qquad \Delta_t=H_t Z.
+ Q_{\mathcal D}
+ =\max_{h\in\mathcal D}\{2\langle Z,h\rangle-\|Rh\|^2\}
+ =\|P_{\mathcal D}\xi\|^2 .
 \]
-Constants in the bounds may depend on \eqref{eq:class}.
+We use $Q=Q_{\F}-Q_{\A}$. The same projection bounds the entries of each fit.
 
 \begin{lemma}\label{lem:geometry}
-If $\sum_j v_j=0$, then
+On the full square $\sum_{ij}h_{ij}^2=n\sum_i(u_i^2+v_i^2)$, and the diagonal
+contributes at most $2\sum_i(u_i^2+v_i^2)$. For $n\ge4$,
 \[
- \sum_{ij}(u_i+v_j)^2=n\sum_i(u_i^2+v_i^2).
+ d\sum_i(u_i^2+v_i^2)\lesssim\|Rh\|^2\lesssim q\sum_{ij}h_{ij}^2,\qquad
+ d\max\{\max_{ij} h_{ij}^2,\max_{e,s} f_{e,h}(s)^2\}\lesssim\|Rh\|^2.
 \]
-For all $u,v$ the diagonal contributes at most $2\sum_i(u_i^2+v_i^2)$.
 \end{lemma}
 \begin{proof}
-The cross term vanishes on the square. For the diagonal use $(u_i-v_i)^2\ge0$.
+The cross term vanishes in the full sum. For the diagonal use
+$(u_i-v_i)^2\ge0$. On a dyad, the differences between the singleton values
+and the empty value are $h_{ij},h_{ji}$. All three states have probability
+at least a constant times $q$, so the variance dominates $q(h_{ij}^2+h_{ji}^2)$.
+For the upper bound use the second moment before centering and the $O(q)$
+probability of a nonempty dyad. Sum and use
+$h_{ij}^2\le2(u_i^2+v_j^2)$.
 \end{proof}
 
-The true dyad covariance has both eigenvalues comparable to $q$. In the variance
-formula using two independent copies, compare the empty outcome to each singleton for
-the lower bound. The second moments give the upper bound. Since $K_0$ has diagonal
-entries $x_i$, Lemma~\ref{lem:geometry} gives coercivity $c' q I$ on either space for
-all large $n$, uniformly in $t$. Hence
+\begin{lemma}\label{lem:score}
+For fixed $t$ and $d\ge1$, $n\ge4$, the characteristic functions of
+$(Q-n)/\sqrt n$ and $(\chi^2_{n-1}-n)/\sqrt n$ at $t$ differ by $O_t(d^{-1/2})$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:geometry}, $P=P_{\F}-P_{\A}$ is a projection of rank
+$k=n-1$. On its range put $V_e(s)=P\mathbf e_{e,s}/\sqrt{p_e(s)}$ and
+$V_e=V_e(s_e)$. Thus $Q=\|\sum_e V_e\|^2$. Each $V_e$ has mean zero since
+each design vector is centered separately on every dyad. Summing the covariances
+gives the identity on the range. Moreover
 \[
- H_t K_t H_t=H_t,\qquad \|H_t\|_{2\to2}=O(1/q),\qquad
- \max_{ef}|(H_t)_{ef}|=O(1/d).
+ \max_{e,s}\|V_e(s)\|^2=O(1/d),\qquad
+ \sum_e m_e=k,\qquad m_e=\Ex\|V_e\|^2 ,
 \]
-For the last assertion use an orthonormal basis. The squared norm of coordinate
-evaluation on the space is at most $2/n$ by Lemma~\ref{lem:geometry}.
+by the evaluation bound and the trace identity.
 
-For an arbitrary array $y$, let $J$ be its largest absolute row or column sum, taking
-absolute values after summing. We claim
-\begin{equation}\label{eq:marg}
- \|H_ty\|_\infty\le C' J/d,\qquad \|H_t\|_{\infty\to\infty}\le C'/q .
-\end{equation}
-Write $h=H_ty$ with $h_{ij}=u_i+v_j$, taking $v=0$ for $\A$. The normal equations say
-$y-K_th$ has zero row sums and, for $\F$, equal column sums. Their total is zero by the
-row equations, so the individual column sums vanish. Therefore
+Replace the vectors successively by independent centered Gaussians with matching
+covariances. For either type $Y_e$ the fourth moment in any direction is at most
+three times the original fourth moment in that direction. For a Gaussian with
+covariance $\Sigma$ the fourth moment of its norm is
+$(\tr\Sigma)^2+2\tr(\Sigma^2)$. Consequently in every mixture
+$\Var\sum_e\|Y_e\|^2=O(k/d)$. Removing this diagonal and inserting $k$ in its
+place at the two ends costs $O_t(\sqrt{k/(nd)})$ in the comparison.
+
+In a replacement at $e$, let $S$ sum the other vectors. By independence,
+for fixed $w$,
 \[
- c'd\sum_i(u_i^2+v_i^2)\le\langle h,K_t h\rangle=\langle h,y\rangle
- \le J\sum_i(|u_i|+|v_i|).
+ \Ex\langle w,S\rangle^2\le\|w\|^2,\quad
+ \Ex\langle w,S\rangle^4\le3\|w\|^4+3\sum_i\Ex\langle w,V_i\rangle^4
+ =O(\|w\|^4).
 \]
-The root mean square of the coefficients is $O(J/d)$. In the row and column equations
-at $i$, the block on $(u_i,v_i)$ sums the $n-1$ incident covariance blocks and a
-positive semidefinite diagonal-cell contribution. Its smallest eigenvalue is at least
-$c''d$. Every other vertex contributes at most $C'q(|u_j|+|v_j|)$, with sum $O(J)$. For
-$\A$ retain just the row equation and its scalar diagonal block. This proves
-\eqref{eq:marg}. By symmetry the absolute column sums of $H_t$ are also $O(1/q)$.
+For the last bound use $\langle w,V_i\rangle^2\lesssim\|w\|^2/d$ in one
+factor. Conditional on the other vectors the varying term is
+$2\langle Y_e,S\rangle$. The Taylor terms through degree two agree. The
+expected absolute third-order error is $O_t(n^{-3/2}m_e)$ since
+$|x|^3\le x^2+x^4$ and the moment bounds apply conditionally on $Y_e$.
+Summing gives $O_t(n^{-1/2})$. The Gaussian sum has squared norm of law
+$\chi^2_k$, and $d\le Cn$.
+\end{proof}
 
-\subsection{Fitting reciprocity}
-Put $\xi=\sqrt{(\log n)/d}$. Bernstein's inequality on the margins gives $J(Z)=O(d\xi)$
-with probability tending to one. On this event $\|\Delta_t\|_\infty=O(\xi)$
-simultaneously in $t$. Each derivative of fixed order at least two of a dyad log
-partition is $O(q)$ on a fixed small box. Derivatives involving the mutual parameter
-are $O(q^2)$, by differentiation of the explicit normalizer. Thus $r_t(h)=\nabla
-B_t(h)-K_th$ is $O(q\|h\|_\infty^2)$ in maximum norm with Lipschitz constant $O(q a)$
-on a ball of radius $a$. The map $h\mapsto H_t(Z-r_t(h))$ contracts a ball of radius
-$C'\xi$ into itself for a large fixed $C'$. Its fixed point maximizes $\langle
-Z,h\rangle-B_t(h)$ by concavity, with
-\begin{equation}\label{eq:fitdense}
-  \widehat h_t=\Delta_t+O(\xi^2)
-\end{equation}
-entrywise. Positive restricted Hessians give smooth dependence on $t$.
+\subsection{The event for the likelihood expansion}
+Put $r=\log^2 n/\sqrt d$, $z_j=\sum_i Z_{ij}$ and $t_*=\sum_j z_j$.
+For design $\mathcal D$ define $\Delta\in\mathcal D$ by
+$R\Delta=P_{\mathcal D}\xi$. Write
+\[
+ B(h)=\log\Ex\exp\langle Z,h\rangle,\qquad
+ U(h)=\Cov(M,\langle Z,h\rangle),\qquad
+ V(h)=\sum_e\Ex f_{e,h}(s_e)^3 .
+\]
+The cubic at the quadratic fit admits a useful estimate independently of the
+network model.
 
-At $t=1$ this argument gives finite fits even when $\rho$ varies from its true value by
-at most $\log^2 n/d$. The extra gradient at zero is $O(q^2\log^2 n/d)$ and the extra
-gradient Lipschitz constant is of that same order. After applying $H_1$ the extra
-displacement is $O(q\log^2 n/d)=o(\xi)$. Write $g$ for the log likelihood optimized in
-either design at fixed $\rho$. Its derivative at truth has order $\Op(d\log n)$. Indeed
-the centered mutual count has variance $O(d^2)$. The change of fitted mutual mean has
-linear term $c^\top\Delta_1$ with $c_e=O(q^2)$ and remainder $O(d^2\xi^2)$ by
-\eqref{eq:fitdense}. The linear term has variance $c^\top H_1 c=O(n^2 q^3)$.
+\begin{lemma}\label{lem:cubic}
+Let $X_e$, $e\in E$, be independent, taking values in $S$, with $E,S$ finite.
+Write $p_{es}=\Prb(X_e=s)$ and $\pi_i=p_{es}$ for $i=(e,s)$.
+Suppose a real symmetric matrix $H$ on $E\times S$ satisfies
+\[
+  \sum_s p_{es}H_{i,(e,s)}=0,\qquad
+  \sum_j\pi_jH_{ij}H_{kj}=H_{ik},\qquad
+  |H_{ij}|\le a,\qquad 0<a\le1 .
+\]
+For $F_i=\sum_e H_{i,(e,X_e)}$, $T=\sum_i\pi_iH_{ii}$ and
+$V=\sum_i\pi_i F_i^3$, we have
+\[
+                     \Ex V^2\le 300aT+(aT)^2 .
+\]
+\end{lemma}
+\begin{proof}
+Use $\langle f,g\rangle=\sum_i\pi_if_ig_i$ and
+$(Pf)_j=\sum_i\pi_if_iH_{ij}$. The reproducing identity gives
+$\|Pf\|^2=\langle f,Pf\rangle\le\|f\|^2$ by Cauchy's inequality.
+Also $v_i=H_{ii}=\sum_j\pi_jH_{ij}^2\in[0,a]$.
+For independent centered summands bounded by $a$, expansion gives
+\[
+ \Ex F_i^2=v_i,\quad |\Ex F_i^3|\le a v_i,\quad
+ \Ex F_i^4\le a^2v_i+3v_i^2\le4a v_i .
+\]
+Indeed in the fourth moment only an individual fourth power or a pair of squares
+survives. In particular $|\Ex V|\le aT$.
+
+Use the product variance inequality
+$\Var V\le\sum_e\Ex(V-G_e)^2$ for any $G_e$ depending only on the other coordinates.
+To see it, average over one coordinate. The conditional variance costs at most
+the corresponding squared residual. Apply induction to the average with all
+remaining centers averaged over that coordinate too. Jensen's inequality bounds
+the new squared residuals by the original ones in expectation.
+
+For each $e$, put $k_i=H_{i,(e,X_e)}$, $Z=F-k$,
+$q_e(i)=\Ex k_i^2$ and $G_e=\sum_i\pi_iZ_i^3$.
+We have $0\le q_e(i)\le a^2$, $\sum_e q_e(i)=v_i$ and
+$\|k\|^2=v_{(e,X_e)}$. Pointwise powers give
+\[
+ V-G_e=3A_e+3B_e+C_e,\quad
+ A_e=\langle Z^2,k\rangle,\quad B_e=\langle Z,k^2\rangle,\quad
+ C_e=\sum_i\pi_i k_i^3 .
+\]
+Cauchy's inequality gives $B_e^2\le a\sum_i\pi_iZ_i^2k_i^2$.
+Independence of $Z$ and $k$ and $\Ex Z_i^2\le v_i$ yield
+$\sum_e\Ex B_e^2\le a\sum_i\pi_iv_i^2\le aT$.
+Also $|C_e|\le a v_{(e,X_e)}$, hence $\sum_e\Ex C_e^2\le aT$.
+
+For $j=(e,s)$, averaging $F^2$ over $X_e$ gives $Z^2+q_e$.
+Thus $(PZ^2)_j$ is the corresponding average of $(PF^2)_j$ less $(Pq_e)_j$.
+Since $A_e=(PZ^2)_{(e,X_e)}$ and $Z$ omits $X_e$, Jensen's inequality gives
+\[
+ \sum_e\Ex A_e^2
+ \le 2\Ex\|PF^2\|^2+2\sum_e\|Pq_e\|^2
+ \le 2\sum_i\pi_i\Ex F_i^4+2\sum_i\pi_i\sum_e q_e(i)^2
+ \le 10aT .
+\]
+The squared residual is at most $27A_e^2+27B_e^2+3C_e^2$.
+Together with the mean bound this gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:probability}
+For $d\ge\log^{10}n$ the following bounds hold together with probability tending
+to one.
+\begin{align*}
+ |\textstyle\sum_j Z_{ij}|&\le nx_i r,\qquad |z_j|\le dr,\qquad
+ |t_*|\le\sqrt n\,d r,\\
+ |M-\Ex M|&\le d^2 r^2,\qquad
+ |\textstyle\sum_j x_j z_j|\le d^2r^2,\qquad q|t_*|\le d^2r^2 .
+\end{align*}
+If $d^3>n^2$, then on the same event in both designs
+\[
+ \|\Delta\|_\infty\le r,\qquad |U(\Delta)|\le d^2r^2,\qquad
+ |V(\Delta)|\le\sqrt n/\log n .
+\]
+\end{lemma}
+\begin{proof}
+A sum of independent centered terms bounded in absolute value by $a$ with
+total variance $O(a^2)$ exceeds $a\log^2 n$ in absolute value with
+probability at most $2\exp(O(1)-\log^2 n)$. Apply $e^x\le1+x+x^2$ for
+$|x|\le1$ at both signs of $1/a$. For the rows, columns, total, mutual count
+and weighted column sum use respectively
+\[
+ nx_i/\sqrt d,\quad \sqrt d,\quad \sqrt{nd},\quad d,\quad d
+\]
+as $a$. Indeed singleton and mutual probabilities are $O(q)$ and $O(q^2)$,
+and the weighted column sum has variance $O(q^2nd)=O(d^2)$. These bounds
+and $q\le C$ suffice, since $dr^2=\log^4 n$.
+
+For a vector $w$ in the full design range,
+$\langle\xi,w\rangle$ has variance $\|w\|^2$ and independent centered
+summands of size $O(\|w\|/\sqrt d)$ by Lemma~\ref{lem:geometry}.
+The Riesz vectors of $\Delta_{ij}$ have norm $O(1/\sqrt d)$ by that lemma.
+For $U(\Delta)$ the vector is the projection of the centered mutual indicator
+in each block weighted by $\sqrt{p_e(s)}$. Its norm is $O(d)$. The same
+exponential bound with $a=1/\sqrt d$ and $a=d$, followed by a union bound,
+gives the desired inequalities.
+
+In Lemma~\ref{lem:cubic} use the Gram matrix of
+$P_{\mathcal D}\mathbf e_{e,s}/\sqrt{p_e(s)}$.
+Its rows are centered on every block. The reproducing identity follows
+by squaring the projection, the trace $T$ is at most $2n$, and the evaluation
+bound gives $a=O(1/d)$. Here $F_{e,s}=f_{e,\Delta}(s)$.
+Thus $\Ex V(\Delta)^2=O(n/d+n^2/d^2)$. For $d^3>n^2$ this is
+$o(n/\log^2 n)$. Apply Markov's inequality.
+\end{proof}
+
+\subsection{Controlling the likelihood by feasible probabilities}
+Let $G_{\mathcal D}$ be twice the supremum of the gain over the truth,
+including a free change of reciprocity. At the true reciprocity write
+\[
+ G(h)=2\{\langle Z,h\rangle-B(h)\},\qquad
+ Q(h)=2\langle Z,h\rangle-\|Rh\|^2 .
+\]
+Thus $L=G_{\F}-G_{\A}$. The arc and mutual statistics in a single dyad are
+not collinear. This gives information even after fitting the arcs.
 
 \begin{lemma}\label{lem:profile}
 If $p,q',r,s\ge m\ge0$, then
@@ -341,81 +475,131 @@ The signed sum $-c+(a+c)+(b'+c)+(1-a-b'-c)$ equals one. Apply Cauchy's inequalit
 the profile subtract $(u-At)^2/A$ from $u^2/A$.
 \end{proof}
 
-Differentiating the nuisance score gives the Schur complement $-g''$, the minimum
-variance of the mutual count minus a linear combination of arc statistics in the
-design. Even allowing arbitrary coefficients and a separate constant per dyad gives at
-least $c'd^2$ in total by Lemma~\ref{lem:profile}, since every outcome has probability
-at least $c''q^2$ throughout the interval. Thus the endpoint slopes bracket zero with
-probability tending to one. The profile is concave globally by joint concavity.
-Lemma~\ref{lem:profile} with $A=c'd^2$ bounds the increase from fitting reciprocity by
-$\Op(\log^2 n)$ in either space.
+The first inequality gives an order $q^2$ lower bound on the dyad variance of
+the mutual indicator after any linear fit to the two arcs, since each state
+has probability at least a constant times $q^2$. We will control the cost
+of fitting the mutual parameter directly by changing the dyad probabilities.
 
-\subsection{Normal approximation to the score}
-Omit the dummy cells in products with $K$ and $Z$. For
+\begin{lemma}\label{lem:residual}
+Suppose $\|h\|_\infty=o(1)$, $h\in\mathcal D$, and at the tilt $h$ with true
+reciprocity the following conditions hold.
+\begin{itemize}
+\item The arc means can be brought to the observed margins required by
+$\mathcal D$ by adding $a_{ij}=O(q\alpha)$, $i\ne j$.
+\item The expected mutual count is within $O(d^2\beta)$ of the observed count.
+\end{itemize}
+If $\alpha,\beta=o(1)$ are nonnegative, then
 \[
- Q=Z^\top(H_{1,\F}-H_{1,\A})Z,\qquad
- P=K^{1/2}(H_{1,\F}-H_{1,\A})K^{1/2}
+ 0\le G_{\mathcal D}-G(h)=O(nd\alpha^2+d^2\beta^2).
 \]
-the matrix $P$ is a difference of nested orthogonal projections, hence a projection of
-rank $n-1$. All its entries are $O(1/n)$. The whitened dyad blocks $W_i$ of
-$K^{-1/2}Z$, indexed here by unordered pairs, are independent with identity covariance
-and fourth moments $O(1/q)$. The block diagonal part of $W^\top P W$ has mean $n-1$ and
-variance $O(1/q)=o(n)$.
-
-Replace blocks successively by standard normal vectors in the off-diagonal part. With
-any mixture of independent original and Gaussian blocks put $Y_i=\sum_{j\ne
-i}P_{ij}W_j$. Then
+The likelihood maximum is attained at finite parameters for all sufficiently large $n$.
+For the quadratic gain, suppose the linearized arc means at $l\in\mathcal D$
+can be corrected in the same manner by $O(q\alpha)$ per arc. Then
+$0\le Q_{\mathcal D}-Q(l)=O(nd\alpha^2)$.
+\end{lemma}
+\begin{proof}
+Spread the residual mutual count equally over the dyads, assigning $m=O(q^2\beta)$
+per dyad. Add to the tilted probabilities $p$ the vector
 \[
- \Ex\|Y_i\|^4\le C'\left[
-  \left(\sum_{j\ne i}\|P_{ij}\|^2\right)^2+
-             q^{-1}\sum_{j\ne i}\|P_{ij}\|^4\right]
- =O(n^{-2}+q^{-1}n^{-3}) .
+ \delta=(-a_{ij}-a_{ji}+m,\ a_{ij}-m,\ a_{ji}-m,\ m).
 \]
-Indeed only paired or equal indices survive, and the sum of squared Frobenius norms
-over the whole block row, including its diagonal block, is $\tr P_{ii}=O(n^{-1})$.
-Conditional on the remaining blocks the changing term is $2W_i^\top Y_i$. In the
-characteristic function at fixed frequency after division by $\sqrt{2(n-1)}$, Taylor
-terms through order two agree. The absolute third remainders sum to
-$O(n^2 n^{-3/2}q^{-1/2}n^{-3/2})=o(1)$
-by independence and the moment bounds. The Gaussian diagonal has mean $n-1$ and
-variance $O(1)$. Restoring it gives a chi-square variable with $n-1$ degrees of
-freedom. Consequently
-\begin{equation}\label{eq:score}
- (Q-(n-1))/\sqrt{2(n-1)}\Rightarrow\mathcal N(0,1).
-\end{equation}
-
-\subsection{The nonlinear gain at large degrees}
-
-Write $G_t=2\max_h(\langle Z,h\rangle-B_t(h))$ and $Q_t=Z^\top H_t Z$ in either space.
-At fixed true $\rho$ the quantity $G_1$ is twice the likelihood gain from the true
-logits. The fits in the expansion below are on the margin event of \eqref{eq:fitdense}.
-
-For $d\ge n^{2/3}$, Taylor expansion and \eqref{eq:fitdense} give
+This preserves the total and makes all required statistics correct in
+expectation. The tilted probabilities are bounded below by constants times
+$1,q,q,q^2$, respectively. Hence $p+\delta$ is strictly positive. For any
+other fit $p'$ the increase in log likelihood on the data is the increase
+in expectation under the corrected product law. Per dyad it is at most
 \[
- G_1-Q_1=-\tfrac13 B_1'''(0)[\Delta_1,\Delta_1,\Delta_1]+O(nd\xi^4).
+ \sum_s(p_s+\delta_s)\log\frac{p_s+\delta_s}{p_s}
+ \le\sum_s\frac{\delta_s^2}{p_s}
+ =O(q\alpha^2+q^2\beta^2)
 \]
-The linear error about the quadratic maximizer vanishes on the design. The cubic
-replacement costs $O(nd\xi^4)$ by the derivative bounds, and $nd\xi^4=o(\sqrt n)$.
+by nonnegativity of relative entropy and $\log x\le x-1$.
+This proves the bound.
 
-The absolute value of the expectation of the cubic is $O(n/d)$. For each triple of
-entries of $\Delta_1$, expansion leaves only terms from one common dyad. Its centered
-third moments are $O(q)$. Bound two weights by $O(1/d)$ and sum the third absolutely by
-\eqref{eq:marg}, giving $O(1/d^2)$ per triple before the third derivative is applied.
-Each dyad contributes a bounded number of such triples, with derivative $O(q)$, so the
-total bound is $O(n^2q/d^2)$. For the variance resample a single dyad. Delete its
-contribution first to obtain $\Delta^-$ independent of both draws. Bernstein's
-inequality applied to the remaining margins and \eqref{eq:marg} imply
-$\Ex\|\Delta^-\|_\infty^4=O(\xi^4)$, by integrating the union bound
-$C'n\exp(-c'd\min(t^2,t))$ capped at one. Each draw contributes at most $C'/d$ per
-entry and $C'/q$ in absolute sum by the column bound. Thus the change in the cubic is
-bounded by
-$C'(\|\Delta^-\|_\infty+1/d)^2$ and vanishes if both draws are empty. The probability
-of a nonempty draw is $O(q)$. Efron--Stein gives variance $O(nd\xi^4)=o(n)$. Hence
-$L=Q+\op(\sqrt n)$ in this range.
+For attainment, a nonzero parameter direction in the centered design cannot
+make the sufficient statistic constant on all graphs. Comparing singleton
+graphs with the empty graph forces every off-diagonal arc change to vanish.
+Lemma~\ref{lem:geometry} then forces all arc coefficients to vanish. A mutual
+pair determines the remaining coefficient. Since the corrected law has full
+support, the observed linear statistic lies strictly below the maximum in
+each unit direction. The minimum gap is positive by compactness at fixed $n$.
+The log likelihood therefore tends to minus infinity at infinity.
+
+For the quadratic consider an additional shift $w\in\mathcal D$. By
+Lemma~\ref{lem:geometry} the improvement is bounded by
+\[
+ 2\sum_{i\ne j}a_{ij}w_{ij}-\|Rw\|^2
+ \le O(\sqrt{nd}\,\alpha)\|Rw\|-\|Rw\|^2 .
+\]
+Use the scalar quadratic inequality in Lemma~\ref{lem:profile}.
+\end{proof}
+
+\subsection{Two expansions of one dyad}\label{sec:dyad}
+We need a cubic expansion at the true covariance and a comparison in which
+the entire Poisson contribution cancels. Here the notation is local to a dyad.
+Fix a dyad with odds $x,y$ and mutual factor $b$.
+Write $A,B,M$ for the probabilities of the first singleton, the second singleton
+and the mutual state. For $x,y\in[cq,Cq]$, $c\le b\le C$, $0<q\le C$,
+\[
+ S=A+B+M=O(q),\quad M=O(q^2),\quad
+ A-x=-xS,\quad B-y=-yS,\quad M-bxy=-bxyS .
+\]
+For $|u|,|v|\le r\le1$, the logit perturbation $h$ takes values $u,v,u+v,0$.
+Put $m=\Ex h$, $Z=\Ex e^h=1+W$, $P=\log Z-m$, $Q=\Var h$ and
+$R_j(z)=e^z-\sum_{\ell<j}z^\ell/\ell!$.
+We have $Z\ge1/9$, $|m|+|W|=O(qr)$ and $W-m=O(qr^2)$.
+Use $\exp(1)<3$ and the mean value bound $|R_j(z)|\le81|z|^j$ for $|z|\le4$
+and $1\le j\le4$. The tilted singleton probabilities are bounded below by a constant
+times $q$, the mutual probability by a constant times $q^2$, and the empty
+probability by a positive constant.
+
+For an indicator $I$ of an arc or the mutual event put $p=\Ex I$,
+$G=\Ex(Ie^h)/Z-p$ and $D=\Cov(I,h)$. The identity
+\[
+             Z(G-D)=\Ex[I R_2(h)]-p(W-m)-D W
+\]
+gives $G-D=O(pr^2)$ since $|D|\le4pr$ and $W=O(r)$.
+For the first arc,
+\[
+ \begin{aligned}
+ D-xu&=(A-x)u+M(u+v)-pm,\\
+ Z(G-xR_1(u))&=(A-x)R_1(u)+MR_1(u+v)-pW-xR_1(u)W .
+ \end{aligned}
+\]
+Both differences are $O(q^2r)$. For the mutual indicator,
+$D-bxy(u+v)=(M-bxy)(u+v)-Mm=O(q^3r)$.
+
+To expand at the true covariance, center $h$ first.
+For $t=h-m$ and $w=\Ex R_2(t)$ we have $0\le w=O(Q)$ and
+$P=\log(1+w)$. Also $Q\le4Sr^2$ and $\Ex|R_4(t)|=O(r^2Q)$.
+Since $|\log(1+w)-w|\le w^2$,
+\[
+                   2P-Q-\tfrac13\Ex t^3=O(qr^4).
+\]
+For comparison with independent Poisson cells, use the uncentered expansion
+\[
+\begin{aligned}
+ &2\{P-xR_2(u)-yR_2(v)\}-(Q-xu^2-yv^2)\\
+   &\qquad=2\{\log(1+W)-W+W^2/2\}-(W-m)(W+m)\\
+   &\qquad\quad+2\{(A-x)R_3(u)+(B-y)R_3(v)+MR_3(u+v)\}.
+\end{aligned}
+\]
+The expression in the first braces on the right is at most $9|W|^3$ in
+absolute value, by bounding its derivative $W^2/(1+W)$ along the segment
+from zero. The entire difference is $O(q^2r^3)$.
+
+These estimates apply also at any fixed multiple of $r$ when $n$ is large.
+In particular there is no small-odds assumption in the cubic expansion.
 
 \subsection{The independent Poisson calculation}
-The interpolating endpoint $t=0$ has a simple expression even though its data are
-centered under the dyad model.
+For the comparison define
+\[
+ B_0(h)=\sum_{ij}x_i(e^{h_{ij}}-1-h_{ij}),\qquad
+ G_0(h)=2\langle Z,h\rangle-2B_0(h),\qquad
+ Q_0(h)=2\langle Z,h\rangle-\sum_{ij}x_i h_{ij}^2 .
+\]
+These expressions include the diagonal. The Poisson calculation applies to
+nonnegative margins even when some individual cells are negative.
 
 For nonnegative row and column margins $u_i,v_j$ of equal total $S>0$, write
 \[
@@ -456,22 +640,39 @@ and for $z_j\ge-d$,
 Expand the first square and substitute the definition of $r_d$.
 \end{proof}
 
-Take pseudo-observations $x_i+Z_{ij}$ on the full square. For $h_{ij}=\log(r_i
-t_j/x_i)$ one has $\langle Z,h\rangle-B_0(h)=\obj(r,t)-\obj(x,\mathbf1)$ with the
-margins of these observations. Although entries can be negative, row totals $u_i$ and
-column totals $v_j=d+z_j$, $z_j=\sum_i Z_{ij}$, are positive on the margin event. Put
-$S=\sum_jv_j$. By Theorem~\ref{thm:fit} the maximizing intensities for the Poisson
-criterion are $u_i/n$ and $u_iv_j/S$, in $\A$ and $\F$, respectively. The difference of
-twice the maximized values is $\sum_j D_{S/n}(v_j)$ since the total intensities agree.
-In the quadratic problem the extra centered column space is orthogonal to rows for
-$K_0$, with squared norm $d\sum_j\beta_j^2$. Hence
-$Q_{0,\F}-Q_{0,\A}=\sum_j(z_j-t_*/n)^2/d$. Hence by Lemma~\ref{lem:quadratic} the
-difference between $G_0-Q_0$ in the two designs is $\sum_j r_d(z_j)-r_{nd}(t_*)$.
+Take the array $x_i+Z_{ij}$ on the full square. Write
+\[
+ a_i=\frac{\sum_j Z_{ij}}{nx_i},\qquad c_j=\frac{z_j}{d},\qquad t=\frac{t_*}{nd}.
+\]
+On the event of Lemma~\ref{lem:probability} these numbers are at most $r$ in
+absolute value. In the full model use
+\[
+ h_{ij}=\log(1+a_i)+\log(1+c_j)-\log(1+t),\qquad
+ l_{ij}=a_i+c_j-t .
+\]
+In the sender model keep just the first term in each expression. These
+are shifts of the arc logits, independent of how their coefficients are centered.
+Then $h$ maximizes $G_0$ and $l$ maximizes $Q_0$. Indeed
+$x_i(e^{h_{ij}}-1)$ and $x_i l_{ij}$ have the required margins of $Z$
+in their respective designs. Moreover
+\begin{equation}\label{eq:proxy}
+ \|h\|_\infty+\|l\|_\infty=O(r),\qquad \|h-l\|_\infty=O(r^2).
+\end{equation}
 
-\subsection{Transport to the dyad model}
-Suppose $\log^{10} n\le d\le n^{2/3}$.
-The comparisons of the interpolated gain and of single-count remainders use the
-following inequalities.
+By Theorem~\ref{thm:fit} the difference of the maximized Poisson values
+is the sum of the column deviances less the total deviance. In the
+quadratic problem the centered column space is orthogonal to rows for
+the weights $x_i$, so the gain from adding columns is
+$\sum_j(z_j-t_*/n)^2/d$. Thus Lemma~\ref{lem:quadratic} gives
+\begin{equation}\label{eq:reduction}
+ [G_0(h)-Q_0(l)]_{\F}-[G_0(h)-Q_0(l)]_{\A}
+       =\sum_j r_d(z_j)-r_{nd}(t_*).
+\end{equation}
+Here $|r_{nd}(t_*)|\le t_*^2/(nd)\le d r^2$ by
+$0\le D_s(y)\le 2(y-s)^2/s$ for $y\ge0$, which follows from $\log x\le x-1$.
+
+\subsection{From the quadratic gain to the likelihood ratio}
+The following scalar bounds separate the errors at two fits.
 
 \begin{lemma}\label{lem:remainder}
 If $|2b'-u|\le R$ and $|u-v|\le M'$, then $|-2b'+v|\le M'+R$.
@@ -481,70 +682,165 @@ For $p\ge0$, $|p-p'|\le x$, $|a-b'|\le E$ and $|b'|\le L'$ one has $|pa-p'b'|\le
 Apply the triangle inequality to $(v-u)+(u-2b')$ and $p(a-b')+(p-p')b'$.
 \end{proof}
 
-Let $B_*=B_1-B_0$, $K_*=K_1-K_0$. Differentiating the optimized objective and the
-restricted inverse gives
+Extend $r_d$ outside $[-d/2,d/2]$ by the quadratic Taylor polynomial at the
+nearer endpoint and denote the extension by $g_d$. Put
 \[
- (G_t-Q_t)'=-2 B_*(\widehat h_t)+\Delta_t^\top K_*\Delta_t .
+ \mathcal R=\begin{cases}\sum_j g_d(z_j),&d^3\le n^2,\\0,&d^3>n^2.\end{cases}
 \]
-In each dyad the derivatives of $B_*$ of orders two and three are $O(q^2)$ in the small
-box. Indeed $\log(1+x_i e^h+x_j e^k+b x_i x_j e^{h+k})$ has first-order terms in the
-odds exactly equal to $x_i e^h+x_j e^k$, also after these derivatives. On a dummy
-diagonal the error is $O(q)$. Taylor expansion at zero therefore gives
-\[
- |2B_*(\widehat h_t)-\widehat h_t^\top K_*\widehat h_t|
- \le C'(d^2+d)\xi^3 .
-\]
-Changing the quadratic arguments to $\Delta_t$ obeys the same bound by
-\eqref{eq:fitdense}. Lemma~\ref{lem:remainder} and integration give
-$|(G_1-Q_1)-(G_0-Q_0)|=O((d^2+d)\xi^3)=o(\sqrt n)$.
-Since $t_*=\Op(\sqrt{nd})$ by independence of dyads, $r_{nd}(t_*)=\op(1)$. Including
-the profile estimate yields
+
+\begin{lemma}\label{lem:expansion}
+For $d\ge\log^{10} n$ the likelihood ratio has the expansion
 \begin{equation}\label{eq:transfer}
- L=Q+\sum_j r_d(z_j)+\op(\sqrt n).
+                  L=Q+\mathcal R+\op(\sqrt n).
 \end{equation}
+Both model fits are finite with probability tending to one.
+\end{lemma}
+\begin{proof}
+Work on the event of Lemma~\ref{lem:probability}. If $d^3>n^2$, use
+$h=\Delta$ in each design. The linearized arc means satisfy the margin
+equations exactly by projection. The estimates of Section~\ref{sec:dyad}
+give errors $O(qr^2)$ per arc relative to those means and
+$O(d^2r^2)$ for the mutual sum relative to $\Ex M+U(\Delta)$. Thus
+Lemma~\ref{lem:residual} gives a finite maximizer and, by the cubic expansion,
+\[
+ G_{\mathcal D}-Q_{\mathcal D}
+  =G(\Delta)-Q(\Delta)+O(ndr^4)
+  =-\tfrac13 V(\Delta)+O(ndr^4).
+\]
+Since $ndr^4\le n^{1/3}\log^8 n$, this is $o(\sqrt n)$.
 
-\subsection{Centering the remainder}
-Extend $r_d$ beyond $|z|\le d/2$ by matching Taylor quadratics at the endpoints. On the
-original interval $r_d''(z)=2/(d+z)-2/d$. Thus globally
+Suppose $d^3\le n^2$, so $q\le r$. Take $h,l$ from \eqref{eq:proxy}.
+The true arc mean change at $h$ differs from $x_i(e^{h_{ij}}-1)$ by
+$O(q^2r)$ on each off-diagonal cell. The same bound compares the linearized
+change at $l$ with $x_i l_{ij}$. The missing diagonal terms $b_i$ in either
+grid are $O(qr)$. To restore their row and column sums, add
 \[
- |r_d'(z)|\le C'z^2/d^2,\qquad |r_d''(z)|\le C'|z|/d^2,\qquad
- \operatorname{Lip}(r_d'')\le C'/d^2 .
+        \frac{b_i+b_j-\sum_k b_k/(n-1)}{n-2}\qquad(i\ne j).
 \]
-The extension preserves \eqref{eq:transfer} with probability tending to one. Resampling
-a dyad changes at most two columns, by at most one each. Deleting that dyad leaves sums
-$z_j^-$ independent of the draws with $\Ex|z_j^-|^4=O(d^2)$ by expansion. On a change
-the cost per column is $O((1+|z_j^-|^2)/d^2)$. As the draws differ with probability
-$O(q)$, Efron--Stein bounds the variance of the sum by $O(n/d)=o(n)$.
+Summing verifies the margins and the entries are $O(qr/n)=O(q^2r)$.
 
-Within a column, replace each centered observation successively by a centered
-independent $\Pois(x_i)$ variable. Off the diagonal the original success probability
-$p$ is $x_i+O(q^2)$, so the variances differ by $O(q^2)$. Taylor expand to order two
-about the remaining sum $S'$, independent of the summand. The linear expectations
-vanish and $\Ex|r_d''(S')|=O(d^{-3/2})$ since $\Var S'=O(d)$. For the remainder $R(z)$
-in an increment $z$ the bounds are
+For the mutual mean, Section~\ref{sec:dyad} and \eqref{eq:proxy} give
+the change on one dyad as
+$b x_i x_j(l_{ij}+l_{ji})+O(q^3r+q^2r^2)$.
+The full-square sum $\sum_{ij} b x_i x_j l_{ij}$ equals
+$b\sum_j x_j z_j$ in the full model and $bq t_*$ in the sender model,
+by the fitted margins. The diagonal costs $O(nq^2r)$. Thus the error in
+the mutual count is $O(d^2r^2)$ by Lemma~\ref{lem:probability}.
+Apply Lemma~\ref{lem:residual} with $\alpha=qr$, $\beta=r^2$ up to constants.
+The fits are finite and
 \[
- |R(z)|\le C'|z|^3/d^2,\qquad |R'(z)|\le C'z^2/d^2
+ G_{\mathcal D}-Q_{\mathcal D}=G(h)-Q(l)+O(nd q^2r^2+d^2r^4).
 \]
-uniformly in $S'$. On a count of zero the cost is $O(q^3/d^2)$. At one, the
-probabilities and centered increments differ by $O(q^2)$, so Lemma~\ref{lem:remainder}
-bounds the difference of the weighted remainders by $O(q^2/d^2)$. Poisson counts at
-least two contribute $O(q^2/d^2)$ by their restricted third moment. On the diagonal
-replace the variance and third moment bounds by $O(q)$.
-The resulting error in the mean per column is
+
+It remains to replace $G(h)-Q(l)$ by $G_0(h)-Q_0(l)$. The linear terms
+cancel. On each dyad the difference between the centered log partitions,
+doubled, agrees with the difference of the quadratic penalties at $h$ up
+to $O(q^2r^3)$ by Section~\ref{sec:dyad}. The latter quadratic difference
+has coefficients $O(q^2)$ by the covariance comparison there. Changing
+its argument from $h$ to $l$ costs $O(q^2r^3)$ by \eqref{eq:proxy} and
+Lemma~\ref{lem:remainder}. Each missing diagonal costs $O(qr^2)$.
+After summation and subtraction of the two designs, \eqref{eq:reduction}
+gives
 \[
- O((nq^2+q)(d^{-3/2}+d^{-2}))=O(\sqrt d/n).
+ L-Q=\sum_j r_d(z_j)+O(nd q^2r^2+d^2r^3+dr^2).
 \]
-For the resulting $\Pois(d)$ sum the extension can be undone at exponentially small
-cost by the Poisson tail bound and polynomial moments, using $D_d(y)\le 2(y-d)^2/d$ for
-$y\ge0$. Thus the sum in \eqref{eq:transfer} equals $n(\phi(d)-1)+\op(\sqrt n)$. Here
-$\Ex (Y-d)^2/d=1$ gives the subtraction of one per column, while $Q$ still uses the
-actual dyad covariance.
+The error is $O(n^{1/3}\log^8 n)$ and $g_d(z_j)=r_d(z_j)$ here.
+\end{proof}
+
+\subsection{Coupling to a Poisson square}\label{sec:couple}
+The same coupling will center the column remainder at large degrees and give
+the entire likelihood gain up to a negligible error at small degrees.
+
+\begin{lemma}\label{lem:couple}
+There is a coupling with independent $Y_{ij}\sim\Pois(x_i)$ on the full square,
+independent across distinct unordered dyads and diagonal cells, with
+\[
+ \Ex|X_{ij}-Y_{ij}|=O(q^2)\quad(i\ne j),\qquad
+ \Ex\sum_{ij}|X_{ij}-Y_{ij}|=O(d+d^2).
+\]
+The column sums $Y_j=\sum_iY_{ij}$ are independent with law $\Pois(d)$.
+\end{lemma}
+\begin{proof}
+In a cell of mean $x$ couple a default bit of probability $p$ to
+$\mathbf1_{\{Y>0\}}$ of probability $s=1-e^{-x}$. If $p\le s$, retain
+a positive bit with probability $p/s$. Otherwise turn a zero into one with
+probability $(p-s)/(1-s)$. Use independent inputs in all cells.
+In dyad $i<j$ use the default bit with success probability given
+by \eqref{eq:arc} for $X_{ij}$. When it vanishes use the default bit of probability
+$x_j/(1+x_j)$ for $X_{ji}$. When it is one, use a fresh independent bit
+of probability $bx_j/(1+bx_j)$ for $X_{ji}$. These are the required
+conditional probabilities.
+
+Off the diagonal the default probability is $x+O(q^2)$, so the probability
+of a bit at a zero count is $O(q^2)$. The exceptional draw has probability
+$O(q)$ of being used and then $O(q)$ of being one. Thus
+$\Ex|Y-X|=x-\Ex X+2\Prb(Y=0,X=1)=O(q^2)$ off the diagonal. Loops cost
+$d$ in total. The column assertion follows by summing independent Poisson counts.
+\end{proof}
+
+\begin{lemma}\label{lem:centering}
+For $d\ge\log^{10}n$,
+\[
+          \Ex\{\mathcal R-n(\phi(d)-1)\}^2=O(n/\sqrt d).
+\]
+\end{lemma}
+\begin{proof}
+For $d^3>n^2$ use $|\phi(d)-1|=O(1/d)$ from Lemma~\ref{lem:bias}
+below. Otherwise put $g=g_d$, $w=\sqrt d$. For any partial sum $S$ of
+centered entries in one column, taking one of the coupled variables per
+cell, $\Ex\exp(|S|/w)=O(1)$. Indeed each log moment generating function
+at $|t|\le1$ is bounded by $\lambda(e^t-1-t)\le\lambda t^2$ for the
+corresponding mean $\lambda$. The cells are independent within a column and
+the means sum to $O(d)$. Use both signs of $1/w$. In particular
+$\Ex|S|^k=O_k(w^k)$ for every fixed positive integer $k$.
+
+With $u$ the projection of $z$ on $[-d/2,d/2]$,
+\[
+ g''(z)=2/(d+u)-2/d,\qquad |g''(z)|\le4|z|/d^2.
+\]
+Both $g$ and $g'$ vanish at zero, so
+$|g'(z)|\le4z^2/d^2$, $|g(z)|\le4|z|^3/d^2$.
+Consequently $F_j=g(z_j)$ satisfies $\Ex F_j^2=O(1/d)$.
+For $j\ne k$ replace $X_{kj}$ by zero without changing its centering,
+obtaining $F_j^0$, and define $F_k^0$ similarly. The only shared dyad
+gives
+\[
+ \Cov(F_j,F_k)=\Cov(F_j-F_j^0,F_k-F_k^0).
+\]
+If $S$ omits that entry then
+$(F_j-F_j^0)^2\lesssim d^{-4}(1+|S|^4)X_{kj}$. Its expectation is
+$O(q/d^2)$ by independence. Hence $\Var\mathcal R=O(n/d)$.
+
+For the mean replace centered column entries successively by the
+centered Poisson cells of Lemma~\ref{lem:couple}. In one replacement write
+$u=X-\Ex X$ and $v=Y-\Ex Y$. The pair is independent of the remaining sum $S$.
+Subtract $g'(S)(u-v)$, of expectation zero. Twice applying the mean value
+theorem gives
+\[
+ |g(S+u)-g(S+v)-g'(S)(u-v)|
+ \le 4d^{-2}(1+|S|)(1+|u|+|v|)^2|u-v|.
+\]
+For $Y\le1$ the last two factors cost $O(|X-Y|+|\Ex X-\Ex Y|)$.
+For $Y\ge2$ they cost $O(Y^2(Y-1))$, whose expectation is
+$O(x^2(x+2))$ at mean $x$. The total error per column is
+$O((nq^2+q)(1+w)/d^2)=O(w/n)$.
+
+For the resulting $z=Y_j-d$, the error from extending the remainder is
+$O(|z|^3/d^2)$ on $|z|\ge d/2$ and zero elsewhere. On this tail
+$|z|/(2w)\ge w/4\ge\log n$ eventually. Thus the error is bounded by
+$O(e^{|z|/w}/(nw))$. The unextended Poisson remainder has expectation
+$\phi(d)-1$ by Lemma~\ref{lem:mean} and the Poisson variance.
+The bias in the sum is $O(w)$, giving the second moment
+$O(n/d+d)=O(n/\sqrt d)$.
+\end{proof}
 
 \subsection{A trial law with the prescribed margins}\label{sec:trial}
 The local expansion used positive margins. In sparse networks we instead bound the
 likelihood at every parameter by matching its sufficient statistics in a probability
-law on the dyads. The full-square Poisson fit suggests the arc probabilities. We first
-move its diagonal mass to allowed positions.
+law on the dyads. The full-square Poisson fit suggests the arc probabilities. When
+mutual pairs are absent, it suffices to
+redistribute the diagonal mass. For prescribed mutual pairs we will
+exclude further positions.
 
 Write $u_i$ for observed row sums and $v_j$ for observed column sums in $\F$. For $\A$
 use $v_j=N/n$ throughout the comparison at fixed margins. This is permissible because
@@ -670,80 +966,110 @@ In particular the supremum is at least $\obj(R,T)$ for the Poisson factors, even
 some vanish. Approximate zero factors by positive factors at fixed $a=1$. Their
 logarithms have coefficient zero.
 
-\subsection{Coupling at small degrees}\label{sec:couple}
-Suppose $d\le\log^{10}n$. Let $\Delta$ be the largest observed row or column count. A
-polylogarithmic bound here means $\Op((\log n)^K)$ for some fixed $K$. Independence
-between dyads gives
-\[
- \Var N=O(nd),\qquad \Delta=\Op(d+\log n),\qquad \Ex M=O(d^2),
-\]
-using Bernstein's inequality for the margins. When $nd\to\infty$, $N/(nd)\to1$ in
-probability. On $N>0$ write $\gamma=\Delta/N$ and $\delta=\Delta^2/N$. All margin
-fractions in either design are at most $\gamma$, and $z_{ij}\le\delta$.
+\subsection{Fixing mutual pairs}
+At small degrees we can pay for every observed mutual pair outright.
+The remaining arcs must avoid both orientations of those pairs as well as
+the diagonal. We give a bound that works also for very small totals.
 
-Couple to independent counts $Y_{ij}\sim\Pois(x_i)$ on the full square. For each dyad
-match the common masses at zero and the two singleton configurations. The unmatched
-expected total count is $O(q^2)$ per dyad by the probabilities and the Poisson tail
-starting at two. Add loops independently. Thus
-$\Ex\sum_{ij}|X_{ij}-Y_{ij}|=O(d^2+d)$,
-counting $X_{ii}=0$. For the Poisson array both maximum margins are polylogarithmic.
-The inner product $S_0$ in $\F$ therefore changes by at most a polylogarithmic amount.
-Its Poisson counterpart has expectation $nd^2+d$ since the common loop contributes
-covariance $x_i$ at $i$. Its variance is $O(nd^2+nd^3)$ for $d$ bounded below. Indeed,
-replacing cell $(i,j)$ by an independent copy changes the sum by
-$h(v_i+u_j)+\mathbf1_{\{i=j\}}h^2$ where $h$ is the increment and the margins are taken
-before replacement. Deleting that cell first gives a second moment bound $O(q(1+d^2))$
-per replacement by the Poisson moments through order four. Efron--Stein proves the
-assertion. Thus $S_0/N=d(1+\op(1))$ for $d$ bounded below. In $\A$ this follows
-directly from $S_0/N=N/n$.
-
-Assume first that $d$ is bounded below by a positive constant. Then $\delta=\op(1)$, so
-Lemma~\ref{lem:loopless} applies with probability tending to one and
-$y_{ij}=z_{ij}(1+O(\gamma))$ off the diagonal. Since $\sum_i z_{ii}^2\le\delta S_0/N$,
-Lemma~\ref{lem:margin} yields
+\begin{lemma}\label{lem:balance}
+Let $u,v$ be nonnegative margins of total $T\ge12h$ with $h>0$.
+Let $F$ be forbidden positions with
+$\sum_{j:(i,j)\in F}v_j\le h$ in every row and
+$\sum_{i:(i,j)\in F}u_i\le h$ in every column.
+There is a nonnegative array $y$ of margins $u,v$ vanishing on $F$ with
 \[
- 2\sum_{i<j}y_{ij}y_{ji}=d^2(1+\op(1)).
+   |y_{ij}-z_{ij}|\le (4h/T)z_{ij}\qquad((i,j)\notin F),
+   \qquad z_{ij}=u_iv_j/T.
 \]
-Use $B=M/\sum_{i<j}y_{ij}y_{ji}$ if $M>0$, and $B=0$ otherwise. Thus $B=\Op(1)$ and the
-probability conditions of Theorem~\ref{thm:likelihood} hold with probability tending to
-one. The sum of the terms $m(1+\log B)$ is bounded above by $M(1+\log^+ B)$,
-interpreting $\log^+0=0$. The other terms in \eqref{eq:upper} cost
-$O(\Delta+N\gamma^2+\Delta^2)$ since $\sum z_{ii}\le\Delta$, $\sum z_{ij}=N$ and $\sum
-z_{ij}^2\le\delta N$. Each likelihood supremum therefore differs from the corresponding
-Poisson maximum by at most a polylogarithmic error.
+\end{lemma}
+\begin{proof}
+The total forbidden mass is at most $h$. For $(i,j)\in F$ choose as donors
+all $(a,b)$ for which $(a,b),(i,b),(a,j)$ are allowed. Each restriction
+loses at most $h$ of mass, so the donor mass $W_{ij}$ is at least $T/2$.
+For every donor move $z_{ij}z_{ab}/W_{ij}$ from each of $(i,j),(a,b)$
+to each of $(i,b),(a,j)$. Use the original array throughout and add the
+changes. Margins are preserved and all forbidden entries become zero.
 
-For $d\to0$ and $nd\to\infty$ the same bounds apply with $B=0$, since $M=0$ with high
-probability. To check $\delta=\op(1)$ even for slowly growing $nd$, the coupling error
-is integer valued and has expectation $O(d+d^2)=o(1)$. On the independent Poisson array
-with row and column totals $u_i,v_i$,
+An allowed donor loses at most $(2h/T)z_{ab}$. The credits to an allowed
+$(i,b)$ from its row are at most
 \[
- \Ex\sum_i\{u_i(u_i-1)+v_i(v_i-1)\}=n^2\sum_i x_i^2+nd^2=O(nd^2).
+ (2/T)\Big(\sum_{j:(i,j)\in F} z_{ij}\Big)\Big(\sum_a z_{ab}\Big)
+ \le (2h/T)z_{ib}.
 \]
-Since $k^2\le1+2k(k-1)$ for nonnegative integers, $\Delta^2/N\to0$ in probability. For
-later use, Markov's inequality and $\Ex S_0=nd^2+d$ also give in $\F$
-\begin{equation}\label{eq:sparse}
- \sum_i u_i^2/N\to 1,\qquad \sum_jv_j^2/N\to1,\qquad S_0/N\to0
-\end{equation}
-in probability. In $\A$ the second ratio and $S_0/N$ both equal $N/n$.
+The column credits obey the same bound. This proves both assertions.
+\end{proof}
 
-In both ranges the difference of twice the Poisson maxima is
+\begin{lemma}\label{lem:fixed}
+For every observed graph, if $\Delta$ bounds all row and column counts, then
+for every $d>0$,
 \[
-  2\left(\sum_j v_j\log v_j-N\log N+N\log n\right).
+ \left| L-\left(\sum_jD_d(v_j)-D_{nd}(N)\right)\right|
+ \le 48((1+\Delta)^2+M)(1+\log n).
 \]
-Changing a count by one costs $O(\log n)$ if the total is at most $n^3$, by finite
-differences. Both totals obey this bound with probability tending to one. The variables
-$Y_j=\sum_i Y_{ij}$ are independent with law $\Pois(d)$. The coupling and
-Theorem~\ref{thm:fit} give
+Here $v_j$ are the observed column counts.
+\end{lemma}
+\begin{proof}
+For the empty graph both likelihood suprema are zero by letting the odds
+tend to zero at unit reciprocity, and the Poisson difference is zero.
+Suppose $N>0$. Let $f(x)=x\log x$, $f(0)=0$, and $h=(1+\Delta)^2$. In either design
+the Poisson optimum $\Pi$ from Theorem~\ref{thm:fit} satisfies
+\[
+ \Pi_{\F}=\sum_i f(u_i)+\sum_j f(v_j)-f(N)-N,\qquad
+ \Pi_{\A}=\sum_i f(u_i)-N\log n-N .
+\]
+We prove $0\le\sup\ell-\Pi\le24(h+M)(1+\log n)$.
+The lower bound follows from Theorem~\ref{thm:likelihood}.
+If $T=N-2M<12h$, use $\ell\le0$ and $\Pi\ge-N(1+2\log n)$,
+since $f$ is nonnegative on integers and $N\le n^2$.
+
+Otherwise remove both arcs of each mutual pair. The resulting margins
+$u',v'$ are at most $\Delta$. For the sender fit use $v'_j=T/n$.
+Forbid the diagonal and both orientations of every removed pair.
+Each row and column forbids at most $1+\Delta$ positions.
+Apply Lemma~\ref{lem:balance} to $z_{ij}=u'_iv'_j/T$. On allowed
+cells $y_{ij}=z_{ij}H_{ij}$ with $|H_{ij}-1|\le4h/T$, and on every
+remaining dyad $U+V=y_{ij}+y_{ji}\le 8h/(3T)\le1/2$.
+
+The observed mutual pairs have nonpositive log probabilities. On each
+remaining dyad use the entropy inequality in the proof of
+Theorem~\ref{thm:likelihood} with $B=0$. The trial law reproduces the
+residual linear terms. The missing Poisson penalty costs at most $h$,
+the squared relative errors cost at most $16h^2/T$, and
+$\sum_{i<j}(U+V)^2\le8h/3$. Since $(U+V)^2/2+(U+V)^3\le(U+V)^2$,
+the log likelihood is at most the residual Poisson optimum plus $5h$.
+
+The change in the full Poisson optimum is at most $f(N)-f(T)+2M$
+since $f$ is nondecreasing on the nonnegative integers. This is at most
+$2M(2+\log N)\le4M(1+\log n)$. In the sender design the change is at
+most $2M(1+\log n)$. Taking twice the difference proves the claim.
+\end{proof}
+
+For $d<\log^{10} n$ use the Poisson square of Lemma~\ref{lem:couple}.
+Let $E=\sum|X_{ij}-Y_{ij}|$, $u_i^Y=\sum_j Y_{ij}$ and put
+\[
+ H=E+M+n^{-1}\sum_i\{(u_i^Y-nx_i)^6+(Y_i-d)^6\}.
+\]
+The sixth centered moment of a Poisson variable of mean $x$ is
+$15x^3+25x^2+x$, by differentiating its moment generating function.
+Thus $\Ex H=O(d+d^2+d^3)$. With probability tending to one $H\le n^{1/5}$.
+On this event each Poisson margin differs from its mean by at most $n^{1/5}$,
+so all observed margins are at most $3n^{1/5}$ eventually. Both totals are at most
+$n^3$. By the finite differences of $f$ on this range, changing the column
+vector from $v$ to $Y$ changes the Poisson gain $2(\sum_j f(v_j)-f(N)+N\log n)$
+by at most $14(1+\log n)E$. Lemma~\ref{lem:fixed} gives
 \begin{equation}\label{eq:independent}
- L=\sum_j D_d(Y_j)-D_{nd}\left(\sum_j Y_j\right)+\op(\sqrt n).
+ L=\sum_j D_d(Y_j)-D_{nd}\Big(\sum_jY_j\Big)+\op(\sqrt n).
 \end{equation}
-Here the total deviance is $\Op(1)$ by the quadratic upper bound. This approximation
-permits empty margins without an assumption of existence of a finite estimate.
+Indeed the error on the event is $O(n^{2/5}(1+\log n))$. The total
+deviance has expectation at most two by the quadratic bound. Thus $L/n\to0$
+in probability for $d\to0$, since $\phi(d)\to0$ as shown below.
 
-If $nd$ stays bounded, $0\le L\le-2\ell(\eta,\rho)$ at truth. The expectation on the
-right is $O(nd(1+\log(n/d)))=o(n)$ by the dyad probabilities. When $d\to0$ and
-$nd\to\infty$, use \eqref{eq:independent}, Markov's inequality and $\phi(d)\to0$ from
-the next lemma. Thus $L/n\to0$ in probability whenever $d\to0$, by subsequences.
+There is also a direct estimate for bounded $nd$. In the sender model use
+odds $1/n^2$ and reciprocity factor one, giving
+\begin{equation}\label{eq:tiny}
+                  0\le L\le 4N\log n+2 .
+\end{equation}
+Here $\log(1+1/n^2)\le1/n^2$, and $N$ is tight by \eqref{eq:arc}.
 
 \subsection{The Poisson mean and variance}
 To exclude a chi-square limit at bounded positive degrees one must allow the leading
@@ -861,10 +1187,49 @@ $|g(d)-1/(12d^2)|\le1/d^3$. Substitution in $\phi=1+2dg$ and $\phi'=2g+2dg'$
 proves~\eqref{eq:phi}.
 \end{proof}
 
-As $d\to\infty$, $\sigma^2(d)\to2$ and $s^2(d)\to2$. Indeed $D_d(Y)$ converges to a squared normal by
-Taylor expansion and the Poisson central limit theorem. Its fourth moment is bounded
-for $d$ bounded below, by $D_d(Y)\le2(Y-d)^2/d$ and the eighth centered Poisson moment,
-a polynomial in $d$ of degree four by the moment generating function.
+For later use, the global Taylor bounds are
+\begin{equation}\label{eq:taylor}
+ 0\le D_d(y)\le 2(y-d)^2/d,\qquad
+ |D_d(y)-(y-d)^2/d|\le 2|y-d|^3/d^2 \qquad (y\ge0).
+\end{equation}
+The first follows by convexity and $\log x\le x-1$. For $y\le d/2$ it gives
+the second directly. Otherwise Taylor's theorem gives the second since
+the third derivative in $y$ has magnitude $2/y^2$.
+
+\begin{lemma}\label{lem:scales}
+The functions $\sigma^2,s^2$ are continuous and positive on $(0,\infty)$,
+and
+\begin{equation}\label{eq:variance}
+             \sigma^2(d)\to2,\quad s^2(d)\to2\qquad(d\to\infty).
+\end{equation}
+Put $f(y)=y\log y$, $f(0)=0$, and $\mu(d)=\Ex f(Y)$.
+As $d\downarrow0$,
+\begin{align}
+ \mu(d)&=d^2\log2+O(d^3),\qquad \mu'(d)=2d\log2+O(d^2),\nonumber\\
+ s^2(d)&\sim8(\log 2)^2d^2,\qquad \sigma^2(d)\sim4d(\log d)^2.\label{eq:scales}
+\end{align}
+\end{lemma}
+\begin{proof}
+Continuity follows from local uniform convergence of the moment series.
+The projection identity following Lemma~\ref{lem:mean} gives positivity
+since the second difference of $D_d$ at $0,1,2$ is $4\log 2$.
+For $Y\sim\Pois(d)$, the fourth and sixth centered moments are
+$3d^2+d$ and $15d^3+25d^2+d$. Hence the quadratic term in
+\eqref{eq:taylor} has variance tending to two and the error tends to
+zero in mean square as $d\to\infty$. Use Lemma~\ref{lem:bias} for the
+projection term.
+
+At zero the series for $\mu$ and $\Ex f(Y)^2$ start at $Y=2$, with
+leading coefficients $\log 2$ and $2(\log2)^2$ respectively.
+Differentiation gives the expansion for $\mu'$ and
+$\Cov(f(Y),Y)=d\mu'(d)$. Since $\phi(d)=2(\mu(d)-d\log d)$,
+\[
+ D_d(Y)-\phi(d)-\phi'(d)(Y-d)=
+         2\{f(Y)-\mu(d)-\mu'(d)(Y-d)\}.
+\]
+Thus $s^2(d)=4(\Var f(Y)-d\mu'(d)^2)$ and
+$\sigma^2(d)=s^2(d)+d\phi'(d)^2$, giving \eqref{eq:scales}.
+\end{proof}
 
 \begin{lemma}\label{lem:mismatch}
 For $9/20\le d\le1/2$,
@@ -886,18 +1251,42 @@ the mean minimizes squared error, and substituting $d=1/2$ gives the upper bound
 $4/9+17/16<2$.
 \end{proof}
 
+\begin{theorem}\label{thm:poissonlimits}
+Let $Y_j$ be independent $\Pois(d)$ variables in a row of length $n$,
+where $d>0$ can depend on $n$. If $nd\to\infty$ the sum of
+$D_d(Y_j)-\phi(d)$ divided by $\sqrt n\,\sigma(d)$ converges in law to
+a standard normal. If $d$ is bounded and $nd^2\to\infty$ the sum of
+$D_d(Y_j)-\phi(d)-\phi'(d)(Y_j-d)$ divided by $\sqrt n\,s(d)$ does too.
+\end{theorem}
+\begin{proof}
+Use Lyapunov's condition with third absolute moments. For $d$ bounded
+below, \eqref{eq:taylor} and the sixth Poisson moment bound the third
+absolute moment of $D_d(Y)$. Centering by the mean in Lemma~\ref{lem:mean}
+costs a bounded term by Lemma~\ref{lem:bias}. Its variance stays positive
+uniformly by Lemma~\ref{lem:scales}. For the projected statistic on any
+compact subinterval of $(0,\infty)$ use the continuous moment series
+and positivity.
+
+As $d\to0$ the series for $\Ex|f(Y)|^3$ starts at order $d^2$, and
+$\Ex|Y-d|^3\le2d+3d^2$ by the second and fourth moments. Thus the third
+absolute moments of the centered and projected summands are respectively
+$O(d|\log d|^3)$ and $O(d^2)$. By Lemma~\ref{lem:scales} the Lyapunov
+ratios are $O((nd)^{-1/2})$ and $O((nd^2)^{-1/2})$. Apply these arguments
+along subsequences to cover arbitrary rows.
+\end{proof}
+
 \subsection{Comparison with the reference distribution}
 \begin{theorem}\label{thm:transfer}
-On a finite probability space let $\Prb(|Y-X|>a)\le\epsilon$. If $X$ has distribution
+Let $a\ge0$ and $\Prb(|Y-X|>a)\le\epsilon$. If $X$ has distribution
 function within $\eta$ uniformly of a $1$-Lipschitz distribution function $F$, then
-$|\Prb(Y\le t)-F(t)|\le |a|+\epsilon+\eta$.
+$|\Prb(Y\le t)-F(t)|\le a+\epsilon+\eta$.
 \end{theorem}
 \begin{proof}
 Off the exceptional event sandwich $\{Y\le t\}$ between $\{X\le t-a\}$ and $\{X\le
 t+a\}$. Apply the bounds to both endpoints.
 \end{proof}
 
-The same proof works on any probability space. In particular, a remainder tending to
+In particular, a remainder tending to
 zero in probability does not affect a uniform approximation by a normal law of unit
 variance.
 
@@ -915,17 +1304,37 @@ thereafter, by comparing the squares $x^2$ and $(x-a)^2$. Symmetry gives the max
 Use both triangle inequalities, continuity and strict increase of $\Phi$.
 \end{proof}
 
-For $d$ tending to a finite positive value, \eqref{eq:independent} and the triangular
-array central limit theorem give $Z_d\Rightarrow\mathcal N(0,1)$. Indeed the fourth
-moments are bounded and the variance stays positive. For $d\to\infty$ the same argument
-works up to $\log^{10}n$. In the intermediate range use \eqref{eq:score} and
-\eqref{eq:transfer} with the evaluated remainder. For $d\ge n^{2/3}$ the quadratic
-approximation suffices since $n|\phi(d)-1|=o(\sqrt n)$ by \eqref{eq:phi}. In all
-growing ranges $\sigma^2(d)\to2$. Taking subsequences, the normal approximation holds
-whenever $\liminf d>0$. Convergence of distribution functions is uniform by continuity
-of the limit.
+\begin{corollary}\label{cor:large}
+For $d\ge\log^{10} n$,
+\[
+     L-n\phi(d)=Q-n+\op(\sqrt n),\qquad
+     (L-n\phi(d))/\sqrt n\Rightarrow\mathcal N(0,2).
+\]
+\end{corollary}
+\begin{proof}
+The first assertion follows from Lemmas~\ref{lem:expansion}
+and~\ref{lem:centering} by Chebyshev's inequality. For the second apply
+Lemma~\ref{lem:score} and the continuity theorem for characteristic
+functions. The central limit theorem for Gaussian squares gives
+$(Q-n)/\sqrt n\Rightarrow\mathcal N(0,2)$, so the first assertion
+gives the same limit for the centered likelihood.
+\end{proof}
 
-The standardized $\chi^2_{n-1}$ also converges uniformly to a standard normal. For
+For $\liminf d>0$ we claim
+\begin{equation}\label{eq:reference}
+ Z_d\Rightarrow\mathcal N(0,1),\qquad
+ \frac{\chi^2_{n-1}-(n-1)}{\sqrt{2(n-1)}}\Rightarrow\mathcal N(0,1).
+\end{equation}
+The second assertion is the central limit theorem for Gaussian squares.
+Below the cutoff $\log^{10} n$ the first follows from \eqref{eq:independent}
+and Theorem~\ref{thm:poissonlimits}, since $\sigma(d)$ stays bounded away
+from zero and the total deviance is tight. Above the cutoff, apply Corollary~\ref{cor:large} and
+\eqref{eq:variance}.
+These bounds apply on the corresponding subsequences, and convergence to a continuous
+distribution function is uniform by monotonicity and compact approximation.
+Theorem~\ref{thm:transfer} therefore applies also after adding a vanishing error.
+
+For
 $d\to\infty$, use the same centering and scaling on $L$. Its distribution function is
 within $o(1)$ uniformly of $\Phi(\cdot-a_n)$ where
 \begin{equation}\label{eq:shift}
@@ -945,7 +1354,7 @@ $\phi(d_0)=1$ and then Lemmas~\ref{lem:unique} and~\ref{lem:mismatch} give limit
 variance $\sigma^2(d_0)/2<1$ in chi-square units. No translation of that normal law can
 give the reference limit. This proves the main theorem.
 
-\section{The error at the threshold}\label{sec:critical}
+\section{Proof of Theorem~\ref{ext:critical}. The error at the threshold}\label{sec:critical}
 Theorem~\ref{ext:critical} requires the size of the displacement on the reference
 scale. Since $\bar d\asymp d$, the hypothesis implies $d=O(\sqrt n)$, so $\bar
 d-d=O(1)$ and $d/\sqrt n\to a$. Equation~\eqref{eq:shift} gives $a_n\to1/(6\sqrt2\,a)$.
@@ -953,31 +1362,11 @@ The uniform normal comparison proves the asserted weak limit. Substitution in
 Theorem~\ref{thm:distance} gives the distance, since a common increasing affine map
 leaves Kolmogorov distance unchanged.
 
-\section{When the normal calibrations work}\label{sec:extension}
-For Theorem~\ref{ext:normal} it remains to justify estimating $d$ and to find the lower
-boundaries. Estimating the mean removes a projection on the total count. As degrees
-tend to zero the residual variance becomes so small that the error in
-\eqref{eq:independent} needs to be reduced to $\op(1)$.
-
-\subsection{Degrees bounded away from zero}
-When $d$ tends to a finite positive value, the coupling in Section~\ref{sec:couple} gives
-\[
- n(\widehat d-d)=\sum_j(Y_j-d)+\op(\sqrt n).
-\]
-Expand $\phi(\widehat d)$ at $d$. Up to $\op(\sqrt n)$, the numerator of $\widehat Z$
-is a sum of independent variables $D_d(Y_j)-\phi(d)-\phi'(d)(Y_j-d)$. Their variance is
-$s^2(d)$ by Lemma~\ref{lem:mean}. Their bounded fourth moments and continuity and
-positivity of the variance give the normal limit, since $s(\widehat d)/s(d)\to1$ in
-probability.
-
-When $d\to\infty$, $\widehat d/d$ is bounded above and away from zero with probability
-tending to one. The arc probabilities and the bound on $\Var N$ give
-\[
- \widehat d-d=\Op((d^2+d)/n+\sqrt{d/n}).
-\]
-Thus $\sqrt n\,|\phi(\widehat d)-\phi(d)|=\Op(n^{-1/2}+d^{-3/2})$ by \eqref{eq:phi},
-even when $\widehat d/d$ does not approach one. Both variances tend to two in
-probability. Thus $\widehat Z-Z_d=\op(1)$.
+\section{Proof of Theorem~\ref{ext:normal}. Normal calibrations}
+We first determine the approximation error when $d\to0$.
+On this scale the full design gains a constant from the exclusion of multiple
+arcs. That constant is negligible for the normal limits and decisive at their
+lower boundaries.
 
 \subsection{The effect of excluding loops and multiple arcs}
 \begin{lemma}\label{lem:correction}
@@ -1001,78 +1390,133 @@ $t-\log(1+t+v)$ by $t^2/2-v$ lies between $-(t+v)^3/3$ and $tv+v^2/2$. Its absol
 value is at most $3t^3\le12\delta(w_{ij}^2+w_{ji}^2)$. Sum over pairs.
 \end{proof}
 
-Suppose $d\to0$, $nd\to\infty$. With probability tending to one $M=0$ and the Poisson
-array agrees with the data. In $\F$, by \eqref{eq:sparse} and Lemma~\ref{lem:margin},
+\begin{lemma}\label{lem:isolate}
+Let $I=\sum_i(u_i+v_i)(u_i+v_i-1)$ for the observed margins.
+For every $\varepsilon>0$ there is an $\eta>0$ such that
+$1\le\eta N$, $N\le\eta n$, $M=0$ and $I\le\eta N$ imply
 \[
- \sum_i z_{ii}=\op(1),\qquad \sum_{i\ne j}z_{ij}^2=1+\op(1),\qquad
- \sum_{i<j}z_{ij}z_{ji}=\op(1).
+ \left|L-\left(\sum_jD_d(v_j)-D_{nd}(N)\right)-1\right|\le\varepsilon
+ \qquad(d>0).
 \]
-In $\A$ all three sums tend to zero in probability. The likelihood at the Poisson
-factors and $a=1$ is thus $\obj(R,T)+1/2+\op(1)$ in $\F$ and $\obj(R,T)+\op(1)$ in
-$\A$, by Lemma~\ref{lem:correction}.
+\end{lemma}
+\begin{proof}
+Take $\eta=\min(1/1000,\varepsilon/512)$. Expanding $I$ bounds
+$\sum u_i(u_i-1)$, $\sum v_i(v_i-1)$ and $\sum u_iv_i$ by $\eta N$.
+Since $r^2\le2r(r-1)+1$, each squared margin is at most $3\eta N$.
+In the sender model replace the column margins by $N/n$, which preserves
+the upper bounds on the squares and the overlap.
+In either model let $\gamma=\sqrt{3\eta N}/N\le3\eta$,
+$z_{ij}=u_iv_j/N$ and $Q=\sum_{ij}z_{ij}^2$.
+Then $z_{ij}\le3\eta$ and $\sum_i z_{ii}\le\eta$.
+Lemma~\ref{lem:margin} gives $1\le Q\le1+3\eta$ in $\F$ and
+$Q\le2\eta$ in $\A$.
 
-These lower bounds on the suprema are sharp to this precision. In
-Theorem~\ref{thm:likelihood} take $B=0$. The first two terms of the penalty sum to
-$O(N\gamma^2)=O(\delta)=\op(1)$. The quadratic part sums to
+Write $P$ for the corresponding Poisson maximum.
+Apply Lemma~\ref{lem:loopless} and Theorem~\ref{thm:likelihood} with $B=0$.
+For $x=z_{ij}+z_{ji}$ one has $U+V\le(1+12\eta)x\le12\eta$.
+Thus the penalty on this pair is at most
 \[
- \tfrac12\sum_{i\ne j}y_{ij}^2+\sum_{i<j}y_{ij}y_{ji},
+ 16\gamma^2x+(1/2+66\eta)x^2.
 \]
-which has the same limit as for $z$ by Lemma~\ref{lem:loopless}. The cubic part is
-negligible since $\max y_{ij}=\op(1)$. Hence, for $f(y)=y\log y$, $f(0)=0$, and
-$\mu(d)=\Ex f(Y)$, we have
+Indeed $(1+12\eta)^2\le1+36\eta$ and
+$(U+V)^3\le48\eta x^2$. Summing over unordered pairs uses
+$\sum x\le N$ and $\sum x^2\le Q+(\sum_i z_{ii})^2$.
+Since $\gamma^2 N=3\eta$, the log likelihood is at most
+$P+Q/2+182\eta$.
+
+For lower bounds use the product factors and $a=1$, taking limits at
+zero factors. This gives at least $P$ in $\A$. In $\F$ the
+off-diagonal square sum lies between $1-\eta$ and $2$, so
+Lemma~\ref{lem:correction} gives at least $P+1/2-73\eta$.
+Twice the difference of the suprema therefore differs from twice the
+difference of the Poisson maxima plus one by at most $512\eta$.
+Theorem~\ref{thm:fit} identifies the latter Poisson difference.
+\end{proof}
+
+When $d\to0$, Lemma~\ref{lem:couple} gives agreement of the whole Poisson
+array and the graph with probability tending to one, since the discrepancy
+is integer valued. For the independent Poisson cells let $Z_i$ count the entries in the
+union of row $i$ and column $i$, counting $(i,i)$ once.
+The Poisson mean of $Z_i$ is at most $nx_i+d\le(C+1)d$.
+Thus $\Ex\sum_i Z_i(Z_i-1)\le(C+1)^2nd^2$. On successful coupling
+this sum equals $I$, since the diagonal vanishes. Consequently
+$I=0$ with probability tending to one if $nd^2\to0$, and
+$I/N\to0$ in probability if $d\to0$ and $nd\to\infty$.
+In the latter regime the Poisson total gives $N/(nd)\to1$ in
+probability. The expected mutual count is $O(d^2)$.
+
+Consequently for $d\to0$, $nd\to\infty$, Lemma~\ref{lem:isolate} and
+Theorem~\ref{thm:fit} give
 \begin{align}
  L&=1+2\left(\sum_j f(Y_j)-N\log(N/n)\right)+\op(1),\label{eq:one}\\
  L-n\phi(\widehat d)&=1+2\left(\sum_j f(Y_j)-n\mu(\widehat d)\right)+\op(1).
  \label{eq:two}
 \end{align}
-Here $\phi(d)=2(\mu(d)-d\log d)$ and $N=\sum_jY_j$ on the successful coupling. The
-constant comes from the full model's quadratic correction.
+Here $N=\sum_j Y_j$ on agreement. Set $\mu(0)=0$.
 
-\subsection{The lower boundaries}
-The Poisson series at zero gives
-\[
- \mu(d)=d^2\log2+O(d^3),\quad
- \mu'(d)=2d\log2+O(d^2),\quad
- \Var f(Y)=2d^2(\log2)^2+O(d^3).
-\]
-Since $\Cov(f(Y),Y)=d\mu'(d)$, projecting out the count yields
-\begin{equation}\label{eq:scales}
- s^2(d)=4\{\Var f(Y)-d\mu'(d)^2\}\sim 8(\log2)^2d^2,\qquad
- \sigma^2(d)\sim4d(\log d)^2 .
+\subsection{Sufficiency}
+If $d\to0$ and $nd\to\infty$, then $L-n\phi(d)$ equals the sum of the
+centered Poisson deviances plus $1-D_{nd}(N)+\op(1)$ by \eqref{eq:one}.
+The latter term is tight, and $\sqrt n\,\sigma(d)\to\infty$ by
+\eqref{eq:scales}. Theorem~\ref{thm:poissonlimits} gives the standard
+normal limit. Together with \eqref{eq:reference} this proves sufficiency
+for $Z_d$ by subsequences.
+
+For the estimated mean suppose first that $d$ tends to a finite limit,
+possibly zero, with $nd^2\to\infty$. Write $T=\sum_j Y_j$. By
+Lemma~\ref{lem:couple}, $|N-T|=\Op(d)$ and $T-nd=\Op(\sqrt{nd})$.
+Thus $\widehat d/d\to1$ in probability. The center and scale satisfy
+\begin{equation}\label{eq:plugin}
+ n\{\phi(\widehat d)-\phi(d)\}=\phi'(d)(T-nd)+\Op(1),\qquad
+ s(\widehat d)/s(d)=1+\op(1).
 \end{equation}
-For the last equivalence the dominant centered term is $-2(1+\log d)(Y-d)$. The fourth
-centered moments of $f(Y)$ and $D_d(Y)$ are $O(d^2)$ and $O(d|\log d|^4)$ respectively,
-since $f$ vanishes at zero and one.
+Interpret the scale as zero when $N=0$.
+Indeed $d|\phi'(d)|$ is bounded on bounded intervals. With
+$J(d)=\Ex\log(Y+1)$ we have $\mu(d)=dJ(d)$.
+The derivatives $J'$ and $J''$ are expectations of the first and second
+forward differences of $\log(Y+1)$, each bounded by one in absolute value.
+Consequently $|\phi''(v)|=O(1/d)$ on $d/2\le v\le2d$.
+The Taylor error after multiplication by $n$ is
+$O(n(\widehat d-d)^2/d)=\Op(1)$. Lemma~\ref{lem:scales} gives the scale
+assertion and $\sqrt n\,s(d)\to\infty$.
 
-Equation~\eqref{eq:one} and Theorem~\ref{thm:fit} give the numerator of $Z_d$ as the
-sum of the independent centered deviances plus $1-D_{nd}(N)+\op(1)$. The latter error
-is $\Op(1)$, and the Lyapunov ratio of the sum is $O(1/(nd))$. This proves the normal
-limit for $Z_d$.
-
-For $\widehat Z$ we have $\widehat d/d\to1$ in probability and $\widehat d-d=\Op(\sqrt{d/n})$. Thus
+For a positive limiting $d$, combine \eqref{eq:plugin} with
+\eqref{eq:independent}. For limit zero, use \eqref{eq:one} and the tight
+total deviance. In each case the numerator of $\widehat Z$ equals
 \[
- n|\mu(\widehat d)-\mu(d)|=\Op(\sqrt n\,d^{3/2})=\op(\sqrt n\,d).
+ \sum_j\{D_d(Y_j)-\phi(d)-\phi'(d)(Y_j-d)\}
+       +\op(\sqrt n\,s(d)).
 \]
-When $nd^2\to\infty$ the constant in \eqref{eq:two} is negligible on this scale. The
-sum of the centered $f(Y_j)$ has Lyapunov ratio $O(1/(nd^2))$.
-Equation~\eqref{eq:scales} matches the random denominator with the standard deviation
-of twice that sum. This proves sufficiency.
+Apply Theorem~\ref{thm:poissonlimits}.
 
-If $nd$ has a bounded subsequence, pass to $nd\to\tau<\infty$. Then $\Prb(N=0)\to
-e^{-\tau}>0$. On this event $L=0$, so both standardized laws have atoms of nonvanishing
-size, incompatible with a continuous limit. Finally suppose $nd\to\infty$ but
-$nd^2\to\lambda<\infty$ along a subsequence. With probability tending to
-$e^{-\lambda/2}$ all $Y_j$ are at most one, by independence. On this event the
-numerator of $\widehat Z$ tends in probability to $1-2\lambda\log2$ by \eqref{eq:two},
-and the denominator tends to $\sqrt{8\lambda}\log2$. This forces concentration of
-positive probability near a single point if $\lambda>0$, or escape to infinity if
-$\lambda=0$. Taking subsequences proves both equivalences.
+For $d\to\infty$ each dyad count $W$ satisfies $W^2\le2W$, so
+$\Var N\le2\Ex N$. Hence $\widehat d/d$ is bounded above and away from
+zero with probability tending to one and
+\[
+ \widehat d-d=\Op((d^2+d)/n+\sqrt{d/n}).
+\]
+By \eqref{eq:phi}, $\sqrt n\,|\phi(\widehat d)-\phi(d)|=\Op(n^{-1/2}+d^{-3/2})$
+even if $\widehat d/d$ does not approach one. Both variances tend to two
+in probability by \eqref{eq:variance}. Therefore $\widehat Z-Z_d=\op(1)$.
+This proves sufficiency for $\widehat Z$.
 
-\section{The collision and matching laws}\label{sec:collision}
-When the expected number of double arrivals stays bounded, Theorem~\ref{ext:collision}
-specifies the entire limiting distribution. The correction in \eqref{eq:two} matters on
-this scale. A bounded total number of arcs requires a separate maximization.
+\subsection{Necessity}
+If $nd$ has a bounded subsequence, pass to $nd\to\tau<\infty$. By the
+coupling $\Prb(N=0)\to e^{-\tau}>0$. On this event $L=0$ so each statistic
+has an atom of nonvanishing size, incompatible with uniform convergence to a
+continuous distribution function. This applies even if the location of
+the atom varies.
 
+Suppose $nd\to\infty$ but $nd^2\to\lambda<\infty$ along a subsequence.
+By \eqref{eq:scales}, $\sqrt n\,s(\widehat d)\to\sqrt{8\lambda}\log2$
+in probability. The first limit of Theorem~\ref{ext:collision}, proved
+below directly from \eqref{eq:two}, gives a discrete limit for the
+numerator with lower endpoint $1-2\lambda\log2$. If $\lambda>0$ the
+standardized limit is discrete. If $\lambda=0$ the numerator tends to
+one and $\widehat Z$ diverges to positive infinity in probability.
+This proves necessity by subsequences.
+
+\section{Proof of Theorem~\ref{ext:collision}. Discrete limits}\label{sec:collision}
 \begin{lemma}\label{lem:collision}
 For integers $0\le v_j\le2$ of positive total, with $m=\sum_jv_j/n$ and any $u\in\RR$,
 \[
@@ -1089,28 +1533,49 @@ with parameters $n$ and $e^{-d}d^2/2$, so it converges to $J\sim\Pois(\lambda/2)
 $n\mu(\widehat d)\to\lambda\log2$ in probability. Lemma~\ref{lem:collision} with
 $u=\mu(\widehat d)$ and \eqref{eq:one} give the first limit.
 
-Suppose instead that $nd\to\tau<\infty$. The coupling gives $N\Rightarrow\Pois(\tau)$.
-With probability tending to one the arcs have pairwise disjoint endpoints. Indeed the
-Poisson row and column factorial sums have expectation $O(nd^2)$, and the expected
-row-column inner product is $nd^2+d$.
+Suppose instead $nd\to\tau<\infty$. Lemma~\ref{lem:couple} gives
+$N\Rightarrow\Pois(\tau)$. The incident count estimate following
+Lemma~\ref{lem:isolate} shows that with probability tending to one no two
+arcs share an endpoint.
 
-For such a directed matching of fixed size $k\ge1$ there are no mutual pairs. In $\F$
-remove the empty rows and columns by taking their factors to zero. This can only
-improve the objective. The active senders and receivers are disjoint, leaving a
-complete $k$ by $k$ array of independent Bernoulli cells. The uniform probability $1/k$
-fits the margins and maximizes by concavity, in the limit for $k=1$. Hence the supremum
-is
+\begin{lemma}\label{lem:matching}
+For each fixed $k\ge0$ and every $\varepsilon>0$, for all sufficiently
+large $n$ every directed matching of $k$ arcs satisfies
+$|L-n\phi(k/n)-c_k|\le\varepsilon$.
+\end{lemma}
+\begin{proof}
+The empty graph has zero gain and $\phi(0)=0$.
+Suppose $k\ge1$ and $n\ge2(k+1)$.
+For $m>1$ put $b_m=-\log m+(m-1)\log(1-1/m)$ and set $b_1=0$.
+The supremum of $\log z-m\log(1+z)$ for $z>0$ is $b_m$, attained at
+$1/(m-1)$ if $m>1$ and approached as $z\to\infty$ if $m=1$.
+In $\F$ retain only the active $k$ by $k$ rectangle in the normalizer
+and omit the reverse arc on each retained dyad. Since each active margin
+is one and $\log z_{ij}=\log r_i+\log t_j$, the sum of log odds on the
+matching equals the sum on the rectangle divided by $k$. The resulting upper
+bound is the sum of $\log z-k\log(1+z)$ over the rectangle divided by
+$k$. Taking $a=1$ and letting inactive factors tend to zero realizes
+this bound in the limit at a common optimal $z$. Thus
+$\sup_{\F}\ell=k b_k$.
+
+In $\A$ retain the $k$ active rows against the $n-k$ inactive senders
+and omit reverse arcs. The resulting upper bound is $k b_{n-k}$.
+Theorem~\ref{thm:likelihood} at the Poisson fit with $a=1$ gives
+the lower bound $-k\log n-k$.
+Using $\log x\le x-1$ on $n/(n-k)$ and $1-1/(n-k)$ yields
 \[
- -k\log k+k(k-1)\log(1-1/k)
+ 0\le \sup_{\A}\ell+k\log n+k\le \frac{2k(k+1)}n.
 \]
-with the product term zero at one. In $\A$ take $a=1$ for a lower bound. For an upper
-bound drop the dyads between active senders and let the inactive sender factors tend to
-zero. Those dropped dyads have no observed arcs and have nonpositive log likelihood.
-The resulting independent row problems have one success in $n-1$ trials for the lower
-bound and in $n-k$ trials for the upper bound. Both give $-k\log n-k+o(1)$ in total.
-Since $n\phi(k/n)=-2k\log(k/n)+o(1)$, subtraction gives $c_k$. At $k=0$ the difference
-is zero. Tightness of $N$ allows restriction to bounded $k$ with arbitrarily high
-probability, proving the second limit.
+For $Y\sim\Pois(k/n)$, Lemma~\ref{lem:mean} and
+$0\le\Ex\log(Y+1)\le k/n$ give
+$0\le n\phi(k/n)+2k\log(k/n)\le2k^2/n$.
+Combining the bounds gives
+$|L-n\phi(k/n)-c_k|\le(4k(k+1)+2k^2)/n$.
+\end{proof}
+
+The bound is uniform for $k$ in any fixed finite interval.
+Tightness of $N$ therefore gives $L-n\phi(\widehat d)-c_N\to0$ in
+probability and yields the claimed law.
 
 \section{Discussion}\label{sec:discussion}
 
@@ -1118,27 +1583,31 @@ probability, proving the second limit.
 At the critical scale the chi-square test rejects too often under the null. For a fixed
 nominal upper-tail probability $\alpha\in(0,1)$, its rejection probability tends to
 $1-\Phi(\Phi^{-1}(1-\alpha)-1/(6\sqrt2\,a))$. The bias accumulates across receivers
-even with identical senders. At this scale, fitting common reciprocity increases either
-maximized log likelihood by only $\Op(\log^2 n)$.
+even with identical senders.
 
 The estimated center and scale give a normal calibration when $nd^2$ diverges. As $d$
 tends to zero and $nd^2$ stays bounded, the centered statistic instead has discrete
-subsequential limits. The scale $nd^2$ reflects those coincidences, whereas $nd$
-measures the total supply of arcs. Both interpretations rely on comparable sender odds
+subsequential limits. The scale $nd^2$ measures how often arcs reach the same receiver, whereas
+$nd$ measures the total supply of arcs. Both interpretations rely on comparable sender odds
 and bounded log reciprocity.
 
 \subsection{Open questions and promising directions}
-Can a few high-activity senders change the threshold even at a fixed expected mean
-degree sequence? In the interpolation the accumulated second-order error involves
-$\sum_i x_i^2$, and the inverse estimate uses lower bounds at every sender. Separating
-rows by size might allow a criterion in terms of the concentration of the sender odds.
+Can a few active senders change the threshold at a given expected mean
+degree? The replacement error in a column involves $\sum_i x_i^2$, and
+Lemma~\ref{lem:geometry} uses a lower bound on the odds of every sender.
+An analysis that groups senders by odds might express the answer in terms of
+the concentration of their activity.
 
-What replaces the critical law if reciprocity grows with $n$? Mutual dyads can then
-contribute at the same order as single arcs. The trial law in the proof of
-Theorem~\ref{thm:likelihood} uses the margins from Section~\ref{sec:trial}. Its
-feasibility depends on the number of mutual dyads. Understanding the case in
-which this law becomes infeasible would help distinguish a change in calibration from a
-failure of the comparison method.
+What explicit error bound holds for the normal approximation near the
+threshold, uniformly in the sender odds satisfying \eqref{eq:class} for
+fixed $c,C$? Such a bound would distinguish
+the bias of the chi-square reference from the error of the fitted calibration
+at finite $n$.
+
+What replaces the critical law when reciprocity grows with $n$? Mutual
+dyads can then contribute at the same order as single arcs. The proof of
+Lemma~\ref{lem:fixed} pays for each such dyad separately. An estimate
+matching their total in expectation might work when there are many.
 
 \subsection{AI usage}
 AI systems developed the arguments and computations, searched the literature, wrote the
@@ -1147,19 +1616,21 @@ comparisons, probability estimates and formal statements. No human verification 
 understanding of the proofs is claimed.
 
 \subsection{Lean formalization}
-The Lean~4 project \cite{lean} proves the numbered inequalities and identities for
-designs, the Poisson maximum, the redistribution of the diagonal and the likelihood
-bounds for all positive fitted parameters. It proves the unique crossing of the Poisson
-deviance mean, the bias and derivative bounds in~\eqref{eq:phi}, the exceptional
-variance estimate of Lemma~\ref{lem:mismatch}, the comparison of
-translated normal laws given uniform errors, and the finite corrections in
-Lemmas~\ref{lem:correction} and~\ref{lem:collision}.
+The Lean~4 project \cite{lean} proves the main theorem and
+Theorems~\ref{ext:critical}, \ref{ext:normal} and~\ref{ext:collision}
+for comparable odds and independent dyads of the given law.
+The likelihood ratio is a difference of suprema. The proof uses the
+projection comparison, the cubic moment estimate and the entropy bound
+at near fits. The Poisson series gives both the unique crossing and the
+estimates of the bias. The sparse estimates include the coupling,
+redistribution at fixed mutual pairs and the constant-order correction.
 
-The profile and projection estimates for the network, the interpolation and coupling
-arguments, the integral representation, verification of the asymptotic hypotheses and
-the distribution limits are manuscript proofs. Finite checks on projections, sparse
-margins and Poisson moments are separate from the formal proofs.
+The finite attainment argument, the integral interpretation of the sign
+of the bias and the implication for rejection probabilities are manuscript
+arguments. Finite checks on projections, margins and Poisson moments are
+separate from the formal proofs.
 
+\clearpage
 \begin{thebibliography}{99}
 \bibitem{Daly}
 F. Daly, \emph{Poisson and Gaussian approximations of the power divergence family of statistics},
@@ -1202,9 +1673,9 @@ A.~Rinaldo, S.~Petrovi\'c and S.~E. Fienberg,
 \arx{1010.0745v1} (2010).
 
 \bibitem{lean}
-T.-A. Vu-Le, \emph{ReceiverTest}, Lean~4 formalization of receiver likelihood bounds
-and Poisson calibration (2027).
-\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/8f242022534f94c5a14a9c2b298e16eee278bca5/answers/packages/holland1981.2-attractiveness/lean}.\par}
+T.-A. Vu-Le, \emph{ReceiverTest}, Lean~4 formalization of receiver effects in the
+directed dyad model (2027).
+\par{\raggedright\url{https://github.com/vltanh/network-science-open-questions/tree/2062061e64ea662417fff706054e4359d02b79bd/answers/packages/holland1981.2-attractiveness/lean}.\par}
 
 \bibitem{YLiZ}
 Z.~Yan, J.~Li and Y.~Zhang,
