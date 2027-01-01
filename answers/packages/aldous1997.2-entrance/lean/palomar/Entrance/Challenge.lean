@@ -463,6 +463,12 @@ def DriverLimits (A : GraphArray) (s t p₁ : ℝ) :=
       ∀ u : ℝ, 0 < u → WeakReal (fun k => A.supremumLaw (ρ k) u)
         (μ.map (peak (height B (jumpSum c T) τ (b-jumpCubic c)) u))
 
+/-- The deterministic conditions in Aldous, Proposition 4, equations (8) to (10). -/
+def Scaling (A : GraphArray) (t : ℝ) : Prop :=
+  Tendsto (fun n => moment 3 (A.x n) / (moment 2 (A.x n))^3) atTop (𝓝 1) ∧
+  Tendsto (fun n => A.q n - 1 / moment 2 (A.x n)) atTop (𝓝 t) ∧
+  Tendsto (fun n => largest (A.x n) / moment 2 (A.x n)) atTop (𝓝 0)
+
 end Entrance
 -- END SHARED DEFINITIONS
 
@@ -940,5 +946,32 @@ theorem universalProfiles (A : GraphArray) (s t p₁ : ℝ) (Ω : Type) [Measura
     (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
     (hw : WienerCrossings μ B s t p₁) : DriverLimits A s t p₁ := by
   sorry
+
+theorem scaledProfile (A : GraphArray) (t : ℝ) (ha : Scaling A t) :
+    Tendsto A.q atTop atTop ∧ Profile A.N A.x A.q id t 1 (fun _ => 0) := by sorry
+
+theorem uniformExample (t : ℝ) : ∃ A : GraphArray, Scaling A t ∧
+    ∀ n, A.N n = (n+1)^3 ∧ ∀ i, A.x n i = 1 / ((n:ℝ)+1)^2 := by sorry
+
+theorem wienerLaw (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (B : Ω → ℝ → ℝ) (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
+    (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ) (s t : ℝ) (hs : 0 < s) :
+    let p := fun u => μ.real {ω | s ≤ peak (basePath B t) u ω}
+    BrownianFacts s t p ∧ WienerCrossings μ B s t (p 1) ∧
+    ∀ u : ℝ, 0 < u → μ.real {ω | s < peak (basePath B t) u ω} = p u := by sorry
+
+theorem markedCriterion (A : GraphArray) (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
+    (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
+    (s t : ℝ) (hs : 0 < s) :
+    (∀ u : ℝ, 0 < u → Tendsto (fun n => A.observation s n u) atTop
+      (𝓝 (μ.real {ω | s ≤ peak (basePath B t) u ω}))) ↔ Scaling A t := by sorry
+
+theorem componentCriterion (A : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
+    (hforward : ∀ G : GraphArray, Scaling G t → MassLimit G ν)
+    (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (B : Ω → ℝ → ℝ) (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
+    (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ) :
+    MassLimit A ν ↔ Scaling A t := by sorry
 
 end EntranceChallenge
