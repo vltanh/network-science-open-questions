@@ -23,6 +23,19 @@ import all Broom.Perron
 import all Broom.Rigidity
 import all Broom.RootBounds
 import all Broom.Slope
+import all Broom.DeepLayer
+import all Broom.FirstLayer
+import all Broom.Fork
+import all Broom.ForkAttainment
+import all Broom.ForkEstimates
+import all Broom.ForkGap
+import all Broom.ForkOrder
+import all Broom.ForkTopology
+import all Broom.Prefix
+import all Broom.RadiusStability
+import all Broom.RunnerUp
+import all Broom.Stability
+import all Broom.WeightStability
 import all Broom.Solution
 import all Broom.Spectral
 import all Broom.Tangents
@@ -82,7 +95,19 @@ meta def paperResults : List (String × Name) :=
    ("Star share", ``Broom.starShare),
    ("Broom share", ``Broom.broomShare),
    ("Star centralization", ``Broom.starDeficit),
-   ("Broom centralization", ``Broom.broomDeficit)]
+   ("Broom centralization", ``Broom.broomDeficit),
+   ("Lemma 14", ``Broom.radiusStability),
+   ("Lemma 15", ``Broom.firstForkGap),
+   ("Theorem 16, Theorem A", ``Broom.forkStability),
+   ("Theorem 16, Theorem A", ``Broom.peakStability),
+   ("Theorem 17, Theorem A", ``Broom.eventualBroom),
+   ("Lemma 20", ``Broom.otherForkBound),
+   ("Lemma 19", ``Broom.forkCost),
+   ("Lemma 18", ``Broom.forkAttainment),
+   ("Lemma 19", ``Broom.forkLimit),
+   ("Theorem 21, Theorem B", ``Broom.forkInterval),
+   ("Theorem 21, Theorem B", ``Broom.secondExtremum),
+   ("Theorem 21, Theorem B", ``Broom.runnerUp)]
 
 meta def solutionResults : List Name :=
   [``BroomChallenge.tree,
@@ -131,7 +156,19 @@ meta def solutionResults : List Name :=
    ``BroomChallenge.starShare,
    ``BroomChallenge.broomShare,
    ``BroomChallenge.starDeficit,
-   ``BroomChallenge.broomDeficit]
+   ``BroomChallenge.broomDeficit,
+   ``BroomChallenge.radiusStability,
+   ``BroomChallenge.firstForkGap,
+   ``BroomChallenge.forkStability,
+   ``BroomChallenge.peakStability,
+   ``BroomChallenge.eventualBroom,
+   ``BroomChallenge.otherForkBound,
+   ``BroomChallenge.forkCost,
+   ``BroomChallenge.forkAttainment,
+   ``BroomChallenge.forkLimit,
+   ``BroomChallenge.forkInterval,
+   ``BroomChallenge.secondExtremum,
+   ``BroomChallenge.runnerUp]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -1,5 +1,19 @@
 module
 
+public import Broom.DeepLayer
+public import Broom.FirstLayer
+public import Broom.Fork
+public import Broom.ForkAttainment
+public import Broom.ForkEstimates
+public import Broom.ForkGap
+public import Broom.ForkOrder
+public import Broom.ForkTopology
+public import Broom.Prefix
+public import Broom.RadiusStability
+public import Broom.RunnerUp
+public import Broom.Stability
+public import Broom.WeightStability
+
 public import Broom.Normalization
 
 public section
@@ -279,5 +293,96 @@ theorem broomDeficit {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     ((∑ v, (1-w v)) = (Fintype.card V:ℝ) - pathCost (Fintype.card V-6) μ ↔
       RootBroom G o (Fintype.card V-6)) := by
   exact Broom.broomDeficit G C o x w E hn μ hm he
+
+theorem radiusStability (ε : ℝ) (hε : 0 < ε) :
+    ∃ (N : ℕ) (δ : ℝ), 0 < δ ∧ ∀ (n d : ℕ) (x S : ℝ), RootData n d x S →
+      N ≤ n → S ≤ 4 + δ → |x - 5/2| < ε := by
+  exact Broom.radiusStability ε hε
+
+theorem firstForkGap {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+    (L : Finset V) (p : ℕ → V) (i : ℕ) (F : FirstFork G o L p i)
+    (hx : |x - 5/2| < 1/1000) : 4 + w (p i)/16 < ∑ v, w v := by
+  exact Broom.firstForkGap G o x w E L p i F hx
+
+theorem forkStability (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ (N : ℕ) (δ : ℝ), 0 < δ ∧ ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w)
+      (_hn : N ≤ Fintype.card V) (_hS : ∑ v, w v ≤ 4 + δ),
+      |x - 5/2| < ε ∧ (RootBroom G o (Fintype.card V - 6) ∨
+        ∃ L p i, k ≤ i ∧ FirstFork G o L p i) := by
+  exact Broom.forkStability k ε hε
+
+theorem peakStability (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ (R N : ℕ) (δ : ℝ), k ≤ R ∧ 0 < δ ∧ ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w)
+      (_hn : N ≤ Fintype.card V) (_hS : ∑ v, w v ≤ 4 + δ),
+      |x - 5/2| < ε ∧ ∃ L p, BroomPrefix G o L p (R+1) ∧
+        (∑ v ∈ L, |w v - 2/5|) + (∑ j ∈ range (R+1), |w (p j) - (1/2:ℝ)^j|) +
+        (∑ v ∈ univ \ (L ∪ (range (R+1)).image p), w v) + (1/2:ℝ)^R < ε := by
+  exact Broom.peakStability k ε hε
+
+theorem eventualBroom :
+    ∃ N : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w) (_hn : N ≤ Fintype.card V),
+      (∑ v, w v ≤ 4 ↔ RootBroom G o (Fintype.card V - 6)) := by
+  exact Broom.eventualBroom
+
+theorem otherForkBound {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+    (L : Finset V) (p : ℕ → V) (i : ℕ) (F : FirstFork G o L p i)
+    (hi : 12 ≤ i) (hx : |x - 5/2| < 1/1000)
+    (h : ¬ RootFork G o (Fintype.card V - 8)) :
+    4 + 128 / 2 ^ Fintype.card V < ∑ v, w v := by
+  exact Broom.otherForkBound G o x w E L p i F hi hx h
+
+theorem forkCost {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+    (i : ℕ) (F : RootFork G o i) :
+    5/2 < x ∧ (∑ v, w v) < 4 + 128 / 2 ^ Fintype.card V := by
+  exact Broom.forkCost G o x w E i F
+
+theorem forkAttainment (i : ℕ) (hi : 2 ≤ i) :
+    Fintype.card (Fin 7 ⊕ Fin (i+1)) = i+8 ∧ (forkGraph i).Connected ∧
+    RootFork (forkGraph i) (.inr 0) i ∧
+    ∃ (x : ℝ) (w : Fin 7 ⊕ Fin (i+1) → ℝ), Peak (forkGraph i) (.inr 0) x w := by
+  exact Broom.forkAttainment i hi
+
+theorem forkLimit :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (o : V) (x : ℝ) (w : V → ℝ)
+      (_E : Peak G o x w) (i : ℕ) (_F : RootFork G o i) (_hn : N ≤ Fintype.card V),
+      |2 ^ Fintype.card V * ((∑ v, w v) - 4) - 128| < ε := by
+  exact Broom.forkLimit
+
+theorem forkInterval {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (C : G.Connected) (o : V) (x : ℝ) (w : V → ℝ) (E : Peak G o x w)
+    (hn : 64 ≤ Fintype.card V) :
+    ((∑ j, w j) ≤ 4 ↔ RootBroom G o (Fintype.card V-6)) ∧
+    (4 < ∑ j, w j ∧ (∑ j, w j) ≤ 4 + 128 / 2 ^ Fintype.card V ↔
+      RootFork G o (Fintype.card V-8)) := by
+  exact Broom.forkInterval G C o x w E hn
+
+theorem secondExtremum :
+    ∃ N : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w) (_hn : N ≤ Fintype.card V),
+      (4 < ∑ v, w v ∧ (∑ v, w v) ≤ 4 + 128 / 2 ^ Fintype.card V ↔
+        RootFork G o (Fintype.card V - 8)) := by
+  exact Broom.secondExtremum
+
+theorem runnerUp :
+    ∃ N : ℕ, ∀ {V W : Type} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (_C : G.Connected)
+      (o : V) (x : ℝ) (w : V → ℝ) (_E : Peak G o x w)
+      (H : SimpleGraph W) [DecidableRel H.Adj] (a : W) (y : ℝ) (v : W → ℝ)
+      (_P : Peak H a y v) (_n : Fintype.card W = Fintype.card V)
+      (_hn : N ≤ Fintype.card V) (_F : RootFork H a (Fintype.card W - 8)),
+      ((∑ j, v j) ≤ (∑ j, w j) ↔ ¬ RootBroom G o (Fintype.card V - 6)) ∧
+      ((∑ j, v j) = (∑ j, w j) ↔ RootFork G o (Fintype.card V - 8)) := by
+  exact Broom.runnerUp
 
 end BroomChallenge

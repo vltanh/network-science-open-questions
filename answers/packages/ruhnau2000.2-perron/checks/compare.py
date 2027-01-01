@@ -88,6 +88,49 @@ def envelope():
     assert 4-27*Q(1, 8) > 0
 
 
+def fork_bounds():
+    low, high = Q("2.499"), Q("2.501")
+    assert Q("0.399")*high < 1
+    assert Q("0.47")*(high-Q(".399")) < 1
+    assert 1 + path(2, Q(2))[0]*path(10, Q(2))[1] > Q("4.001")
+    for left, right in [(Q(2), Q(11, 5)), (Q(11, 5), Q(9, 4))]:
+        assert 1+left+path(2, right)[0]*path(10, right)[1] > Q("4.001")
+    assert path(5, high)[1] > Q(".95")
+    assert Q(".502")/Q(".95") < Q(".53")
+    assert 1/(high**2-1) > Q(".189")
+    assert 1/(high**2-2) > Q(".233")
+    assert Q(".233")*(1+Q(".399")) + Q(".189") > Q(".502")
+    assert Q(".399")*(1+Q(".233")) > Q(".49")
+    assert 2/(high-1) > Q("1.33") and 2/(low-1) < Q("1.34")
+    assert high**2 - 2 < low + 2
+    assert (high-1)*Q(".51") < Q(".77")
+    gap = (low-2)*Q("1.798")+1-Q("1.703")-Q(".77")*(1-Q(".49")*Q("1.703"))
+    assert gap > (high-2)/16
+    for extra, floor in [(".798", Q(3, 8)), (".869", Q(9, 16))]:
+        assert (low-1)*Q(extra) - 1 - Q(".001") > (high-2)*floor
+    assert 16*(Q(128, 2**64)+4*Q(2, 3)**48) < Q(".001")**2
+    assert Q(128, 2**64) < Q(".399")**12/16
+
+
+def terminal_formula(m, q):
+    """Evaluate a forked arm independently by following its path toward the root."""
+    x = q + 1/q
+    r = 1/(x-2/x)
+    h = (1+2/x)*r
+    y = r
+    for _ in range(m-1):
+        r = 1/(x-r)
+        h = (1+h)*r
+        y *= r
+    assert y == (1+q*q)*q**m / (1+q**(2*m+2))
+    assert (x-2)*h + r - 1 == (x-2)*y/x
+    assert r-q == q**(m-1)*(1-q*(x-2/x))*y
+
+
+fork_bounds()
+for length in (2, 3, 12, 56, 100):
+    for parameter in (Q(1, 3), Q(49, 100), Q(1, 2), Q(51, 100)):
+        terminal_formula(length, parameter)
 low_radius()
 high_degree()
 envelope()
