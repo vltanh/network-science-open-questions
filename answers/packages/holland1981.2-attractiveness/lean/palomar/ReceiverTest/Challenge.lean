@@ -583,4 +583,42 @@ theorem graphCritical (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabil
     Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop
       (𝓝 (2*normalCDF (1/(12*Real.sqrt 2*a))-1)) := by sorry
 
+
+theorem scoreCharacteristic (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) (t : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, Real.log n ^ 10 ≤ degree x n →
+      ‖charFun ((P n).map (fun ω => (quadraticScore (x n) (b n) ω.1 - n)/Real.sqrt n)) t -
+        charFun ((chiLaw (n-1)).map (fun y => (y-n)/Real.sqrt n)) t‖ ≤ C/Real.sqrt (degree x n) := by sorry
+
+theorem columnCentering (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, Real.log n ^ 10 ≤ degree x n →
+      (∫ ω, (columnRemainder (x n) (b n) ω.1 - n*(phi (degree x n)-1))^2 ∂P n)
+        ≤ C*n/Real.sqrt (degree x n) := by sorry
+
+theorem likelihoodExpansion (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) :
+    ∀ δ : ℝ, 0 < δ → ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, Real.log n ^ 10 ≤ degree x n →
+      (P n).real {ω | δ*Real.sqrt n < |receiverGain ω.1 - quadraticScore (x n) (b n) ω.1 -
+        columnRemainder (x n) (b n) ω.1|} < ε := by sorry
+
+theorem scoreBounds (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) :
+    scoreEstimates x b P := by sorry
+
+theorem wilksCriterion (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P) :
+    Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop (𝓝 0) ↔
+      Tendsto (fun n => expectedDegree (P n)/Real.sqrt n) atTop atTop := by sorry
+
+theorem criticalWindow (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : graphNull x b P)
+    (a : ℝ) (ha : 0 < a)
+    (hlim : Tendsto (fun n => expectedDegree (P n)/Real.sqrt n) atTop (𝓝 a)) :
+    Tendsto (fun n : ℕ => kolmogorov
+      (fun t => receiverCDF (P n) ((n:ℝ)-1 + Real.sqrt (2*((n:ℝ)-1))*t))
+      (fun t => normalCDF (t-1/(6*Real.sqrt 2*a)))) atTop (𝓝 0) ∧
+    Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop
+      (𝓝 (2*normalCDF (1/(12*Real.sqrt 2*a))-1)) := by sorry
+
 end ReceiverTestChallenge
