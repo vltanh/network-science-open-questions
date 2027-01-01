@@ -19,17 +19,16 @@ The full core supplies branch degrees. A router certifies paths with disjoint
 interiors for disjoint pairs of incident arms. The finite claims include
 necessity, sufficiency given a router, core multiplicities and weighted profiles.
 
-The experiment reveals edges in a uniform order. Position i is step i+1.
-The marginal threshold and joint hitting statements specify the required
-core moments, joint positive-time laws and estimates on routing failures
-and pivotal deletion counts. The variable family statements allow a
-separate length function at each step. The variance estimate concerns
-arbitrary monotone functions with increments bounded by one.
+The edges appear in uniform order. Position i is step i+1. The marginal
+clique law and the equality of first steps for fixed families use the actual
+graph experiments. Direct enumeration gives concentration of core size
+and surplus, and a search in the kernel gives paths without a short length
+requirement. The conditional transfer results for joint laws and growing
+demands specify the required moments, routing and pivotal estimates.
 
 The histogram records counts of exact degree i+4 in coordinate i.
-The conditional comparison uses degree weights at fixed size and surplus.
-The mixture hypothesis supplies tightness of these totals and the error
-from conditioning the pairing on simplicity.
+The coefficient law at fixed size and surplus is compared with a Poisson
+product. Simplicity is controlled by exposing distinguished half-edges.
 -/
 
 @[expose] public section
