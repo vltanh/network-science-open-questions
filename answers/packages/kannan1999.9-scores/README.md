@@ -2,9 +2,11 @@
 
 [AMS manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal correspondence](docs/alignment.md) · [Comparator](lean/palomar/ScoreLift/comparator.json) · [Credits](CREDITS.md)
 
-[Kannan, Tetali and Vempala](../../../questions/kannan1999.9.json) ask about exact counting given the outdegree of each labelled player. The draft gives a deterministic polynomial-time Turing reduction from counting binary tables with prescribed margins. The queries are realizable and, for any fixed $\alpha>0$, can be confined to scores within $N^\alpha$ of the mean on $N$ players. The result yields hardness for Kostka numbers of staircase shape.
+[Kannan, Tetali and Vempala](../../../questions/kannan1999.9.json) ask about the complexity of counting labelled tournaments when the outdegree of each player is given. The count is #P-complete under deterministic polynomial-time nonadaptive Turing reductions. For every fixed $\alpha>0$, the queries are realizable, every score is within $N^\alpha$ of the mean, and apart from $o(N^\alpha)$ players the scores split equally between symmetric values. Every realizing tournament is strongly connected.
 
-The binary table result is due to [Panova](https://hexagonmath.org/pdf/2611.01117v1). The manuscript gives a group action proof of the required congruence and the reduction from the permanent. The result for labelled tournaments concerns the exact count. It leaves counting isomorphism classes and hardness for a constant deviation bound open. Expert review is open.
+Independent rotations encode a binary table count modulo a prime. [Panova](https://hexagonmath.org/abs/2611.01117v1) and [Liu and Meng](https://arxiv.org/abs/2612.34544v1) establish the input hardness results. The staircase Schur polynomial has the tournament counts as coefficients. This gives the same hardness for staircase Kostka numbers. The reduction leaves the constant-radius case open.
+
+Lean proves the modular formula, realizability, reconstruction, the symmetric score groups, reachability and the polynomial identities. The complexity and asymptotic conclusions use the manuscript arguments. Expert review is open.
 
 ## Reproduction
 
@@ -17,6 +19,6 @@ python3 -B checks/scores.py
 python3 -B checks/replay.py
 ~~~
 
-The [finite checks](checks/scores.py) compare direct enumeration with a recurrence on sorted scores. They test equal and unequal margins, zero and full columns, the rotational factors, regular tournament counts, padding, Landau inequalities and the repeated-margin congruence in the appendix.
+The [finite checks](checks/scores.py) compare direct enumeration with a recurrence on sorted scores. They test the rotational factors, regular tournament counts, the prime interval, padding, strict Landau inequalities, multiplicities and the repeated-margin formula of Panova and of Liu and Meng. The margin cases include infeasible tables with equal totals.
 
 For a clean replay, extract [the archive](submission.zip) into an empty directory and run `lake build` there. From this package run `python3 -B checks/replay.py /path/to/extracted/project` to audit axioms and compare fresh exports with Lean, Nanoda and verified Con-Ron.
