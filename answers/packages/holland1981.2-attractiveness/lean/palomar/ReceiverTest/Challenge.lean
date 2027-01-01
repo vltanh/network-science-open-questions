@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -12,6 +15,20 @@ public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
+
+/-!
+# Testing receiver effects under fitted reciprocity
+
+The array energy uses a complete square. The loop correction removes the
+diagonal. The function D is the Poisson deviance with zero contribution from
+the term y log y at y = 0. The Poisson weights define the exact center phi.
+The full-square objective has row factors r and column factors t normalized to
+sum to the order. Zero margins allow zero factors. The dyad correction uses
+ordered pairs off the diagonal, with a factor of one half in the log partition.
+
+The normal comparison specifies both approximation errors. Applying it to
+the fitted likelihood requires the probabilistic estimates in the paper.
+-/
 
 @[expose] public section
 open Finset
@@ -41,6 +58,26 @@ def mass {V : Type} [Fintype V] (p X : V → ℝ) (t : ℝ) :=
 
 def crossing (t : ℝ) :=
   if t < 1 then 1/t - 1/(-Real.log (1-t)) else 1/t
+
+def available {V : Type} (u r : V → ℝ) : Prop :=
+  ∀ i, 0 ≤ r i ∧ (0 < u i → 0 < r i)
+
+def objective {V : Type} [Fintype V] (u v r t : V → ℝ) : ℝ :=
+  (∑ i, u i * Real.log (r i)) + (∑ j, v j * Real.log (t j)) - (∑ i, r i) * (∑ j, t j)
+
+def prob (d : ℝ) (k : ℕ) : ℝ :=
+  Real.exp (-d) * d^k / (Nat.factorial k : ℝ)
+
+def phi (d : ℝ) := ∑' k : ℕ, prob d k * D d k
+
+def off {V : Type} [Fintype V] (f : V → V → ℝ) : ℝ :=
+  ∑ i, ∑ j, if i = j then 0 else f i j
+
+def dyadGap {V : Type} [Fintype V] (w : V → V → ℝ) (a : ℝ) :=
+  (∑ i, ∑ j, w i j) -
+    off (fun i j => Real.log (1 + w i j + w j i + a * w i j * w j i)) / 2
+
+def cdfError (F G : ℝ → ℝ) (ε : ℝ) : Prop := ∀ x, |F x - G x| ≤ ε
 
 end ReceiverTest
 -- END SHARED DEFINITIONS
@@ -129,5 +166,76 @@ theorem transfer {V : Type} [Fintype V] (μ Y X : V → ℝ) (F : ℝ → ℝ)
     (hF : ∀ t, |mass μ X t - F t| ≤ η)
     (hl : ∀ a b, F a - F b ≤ |a-b|) :
     |mass μ Y r - F r| ≤ |d| + ε + η := by sorry
+
+theorem poissonFit {V : Type} [Fintype V] (u v : V → ℝ)
+    (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
+    (ht : ∑ i, u i = ∑ i, v i) (hp : 0 < ∑ i, u i) :
+    let n : ℝ := Fintype.card V
+    let N := ∑ i, u i
+    let R := fun i => u i / n
+    let S := fun j => v j / (N/n)
+    let O := fun _ : V => (1 : ℝ)
+    available u R ∧ available v S ∧ ∑ j, S j = n ∧
+    (∀ r, available u r → objective u v r O ≤ objective u v R O) ∧
+    (∀ r t, available u r → available v t → (∑ j, t j) = n →
+      objective u v r t ≤ objective u v R S) ∧
+    2 * (objective u v R S - objective u v R O) = ∑ j, D (N/n) (v j) := by sorry
+
+theorem strictKernel (t : ℝ) (ht : 0 < t) :
+    (t < 2 → 1/2 < crossing t) ∧ (2 < t → crossing t < 1/2) := by sorry
+
+theorem poissonMean (d : ℝ) (hd : 0 < d) :
+    HasSum (fun k : ℕ => prob d k) 1 ∧
+    HasSum (fun k : ℕ => prob d k * D d k) (phi d) ∧
+    Summable (fun k : ℕ => prob d k * Real.log (k+1)) ∧
+    phi d = 2*d*((∑' k : ℕ, prob d k * Real.log (k+1)) - Real.log d) := by sorry
+
+theorem poissonEndpoints : phi (9/20) < 1 ∧ 1 < phi (1/2) := by sorry
+
+theorem poissonMismatch (d : ℝ) (hl : 9/20 ≤ d) (hu : d ≤ 1/2) :
+    Summable (fun k : ℕ => prob d k * (D d k - 1)^2) ∧
+    Summable (fun k : ℕ => prob d k * (D d k - phi d)^2) ∧
+    (∑' k : ℕ, prob d k * (D d k - phi d)^2) ≤
+      (∑' k : ℕ, prob d k * (D d k - 1)^2) ∧
+    (∑' k : ℕ, prob d k * (D d k - 1)^2) < 2 := by sorry
+
+theorem normalDistance (P F G : ℝ → ℝ) (c a ε η : ℝ)
+    (hc : 0 < c) (ha : 0 ≤ a) (hs : ∀ x, P (-x) = 1 - P x)
+    (hp : ∀ x, HasDerivAt P (c * Real.exp (-(x^2)/2)) x)
+    (hf : cdfError F (fun x => P (x-a)) ε) (hg : cdfError G P η) :
+    cdfError F G (2*P (a/2)-1 + ε + η) ∧
+    2*P (a/2)-1 - ε - η ≤ |F (a/2) - G (a/2)| := by sorry
+
+theorem normalThreshold (P : ℝ → ℝ) (F G : ℕ → ℝ → ℝ) (c : ℝ)
+    (a ε η : ℕ → ℝ) (hc : 0 < c) (ha : ∀ n, 0 ≤ a n)
+    (hs : ∀ x, P (-x) = 1 - P x)
+    (hp : ∀ x, HasDerivAt P (c * Real.exp (-(x^2)/2)) x)
+    (hf : ∀ n, cdfError (F n) (fun x => P (x-a n)) (ε n))
+    (hg : ∀ n, cdfError (G n) P (η n))
+    (he : Filter.Tendsto ε Filter.atTop (nhds 0))
+    (hn : Filter.Tendsto η Filter.atTop (nhds 0)) :
+    (∀ δ > 0, ∀ᶠ n in Filter.atTop, cdfError (F n) (G n) δ) ↔
+      Filter.Tendsto a Filter.atTop (nhds 0) := by sorry
+
+theorem logBracket (x : ℝ) (hx : 0 ≤ x) :
+    x - x^2/2 ≤ Real.log (1+x) ∧ Real.log (1+x) ≤ x - x^2/2 + x^3/3 := by sorry
+
+theorem correction {V : Type} [Fintype V] (w : V → V → ℝ) (a δ : ℝ)
+    (ha : 0 ≤ a) (hua : a ≤ 1) (hδ : 0 ≤ δ) (hδ' : δ ≤ 1/2)
+    (hw : ∀ i j, 0 ≤ w i j ∧ w i j ≤ δ) :
+    |dyadGap w a - (∑ i, w i i) - off (fun i j => w i j ^ 2)/2 -
+        (1-a) * off (fun i j => w i j * w j i) / 2| ≤
+      12 * δ * off (fun i j => w i j ^ 2) := by sorry
+
+theorem productSquares {V : Type} [Fintype V] (u v : V → ℝ) (m : ℝ) :
+    (∑ i, ∑ j, (u i * v j / m)^2) =
+      ((∑ i, (u i)^2)/m) * ((∑ j, (v j)^2)/m) := by sorry
+
+theorem collisionGain {V : Type} [Fintype V] (v : V → ℕ) (μ : ℝ)
+    (hn : 0 < Fintype.card V) (hp : 0 < ∑ i, v i) (hs : ∀ j, v j ≤ 2) :
+    let n : ℝ := Fintype.card V
+    let m := (∑ i, (v i : ℝ)) / n
+    (∑ j, D m (v j)) - n * (2 * (μ - m * Real.log m)) =
+      4 * Real.log 2 * (#{j | v j = 2} : ℝ) - 2 * n * μ := by sorry
 
 end ReceiverTestChallenge

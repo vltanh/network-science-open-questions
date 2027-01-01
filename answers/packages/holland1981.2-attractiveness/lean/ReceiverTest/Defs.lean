@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -41,6 +44,26 @@ def mass {V : Type} [Fintype V] (p X : V → ℝ) (t : ℝ) :=
 
 def crossing (t : ℝ) :=
   if t < 1 then 1/t - 1/(-Real.log (1-t)) else 1/t
+
+def available {V : Type} (u r : V → ℝ) : Prop :=
+  ∀ i, 0 ≤ r i ∧ (0 < u i → 0 < r i)
+
+def objective {V : Type} [Fintype V] (u v r t : V → ℝ) : ℝ :=
+  (∑ i, u i * Real.log (r i)) + (∑ j, v j * Real.log (t j)) - (∑ i, r i) * (∑ j, t j)
+
+def prob (d : ℝ) (k : ℕ) : ℝ :=
+  Real.exp (-d) * d^k / (Nat.factorial k : ℝ)
+
+def phi (d : ℝ) := ∑' k : ℕ, prob d k * D d k
+
+def off {V : Type} [Fintype V] (f : V → V → ℝ) : ℝ :=
+  ∑ i, ∑ j, if i = j then 0 else f i j
+
+def dyadGap {V : Type} [Fintype V] (w : V → V → ℝ) (a : ℝ) :=
+  (∑ i, ∑ j, w i j) -
+    off (fun i j => Real.log (1 + w i j + w j i + a * w i j * w j i)) / 2
+
+def cdfError (F G : ℝ → ℝ) (ε : ℝ) : Prop := ∀ x, |F x - G x| ≤ ε
 
 end ReceiverTest
 -- END SHARED DEFINITIONS
