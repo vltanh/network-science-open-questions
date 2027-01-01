@@ -71,6 +71,29 @@ import all CliqueSubdivisions.ArmsRoutes
 import all CliqueSubdivisions.ArmsRun
 import all CliqueSubdivisions.ArmsSchedule
 import all CliqueSubdivisions.ArmsSuppress
+import all CliqueSubdivisions.Forest
+import all CliqueSubdivisions.ForestAggregate
+import all CliqueSubdivisions.ForestAtom
+import all CliqueSubdivisions.ForestBorel
+import all CliqueSubdivisions.ForestBoundary
+import all CliqueSubdivisions.ForestBranching
+import all CliqueSubdivisions.ForestClean
+import all CliqueSubdivisions.ForestEGF
+import all CliqueSubdivisions.ForestEnvelope
+import all CliqueSubdivisions.ForestExterior
+import all CliqueSubdivisions.ForestFit
+import all CliqueSubdivisions.ForestLocal
+import all CliqueSubdivisions.ForestMoment
+import all CliqueSubdivisions.ForestNormalizer
+import all CliqueSubdivisions.ForestParameter
+import all CliqueSubdivisions.ForestPeel
+import all CliqueSubdivisions.ForestRenewal
+import all CliqueSubdivisions.ForestSaddle
+import all CliqueSubdivisions.ForestScale
+import all CliqueSubdivisions.ForestStirling
+import all CliqueSubdivisions.ForestTailSum
+import all CliqueSubdivisions.ForestTight
+import all CliqueSubdivisions.ForestTilt
 import all CliqueSubdivisions.Solution
 
 open Lean Elab Command
@@ -94,6 +117,10 @@ elab "#audit_package" : command => do
     `CliqueSubdivisionsChallenge.positive_routing,
     `CliqueSubdivisionsChallenge.fixed_clique_threshold,
     `CliqueSubdivisionsChallenge.independent_clique_threshold,
+    `CliqueSubdivisionsChallenge.core_concentration,
+    `CliqueSubdivisionsChallenge.unconditional_profiles,
+    `CliqueSubdivisionsChallenge.fixed_clique_limit,
+    `CliqueSubdivisionsChallenge.independent_clique_limit,
     `CliqueSubdivisionsChallenge.core_replacement,
     `CliqueSubdivisionsChallenge.uniform_core,
     `CliqueSubdivisionsChallenge.necessary,
