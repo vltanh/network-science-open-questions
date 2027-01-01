@@ -1,11 +1,12 @@
 version: v0.4
 project:
   name: Linear targets for 3-Partition with distinct integers
-  description: A padding construction with distinct integers and target 84m induces a bijection of the
-    solution sets. A quadratic charge forces all padding blocks. With repeated values, feasibility is
-    preserved for arbitrary padding size at a fixed target.
+  description: The least attainable target for distinct entries is determined by a packing inequality.
+    For prescribed integer targets, matching solutions are recovered by exact division or preserved by
+    a bijection. With repetitions a factorial multiplier permits padding to a prescribed power of the
+    target.
   authors:
-  - Formal Network Science
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - name: The-Anh Vu-Le
@@ -22,7 +23,7 @@ sources:
 - title: Linear targets for 3-Partition with distinct integers
   type: original-proof
   relationship: other
-  location: Accompanying research draft, docs/paper.pdf
+  location: Manuscript, docs/paper.pdf
 - title: The solution of some random NP-hard problems in polynomial expected time
   authors:
   - M. E. Dyer
@@ -41,10 +42,42 @@ sources:
   location: Section 3, Problem 2 and Theorem 3
   relationship: background
   note: Strong ASP-completeness of numerical matching with distinct entries and the residue conversion.
+- title: The two-machine flow shop problem with delays and the one-machine total tardiness problem
+  authors:
+  - Wenci Yu
+  id: https://doi.org/10.6100/IR461119
+  location: Chapter 3, Corollary 3, pp. 31–32
+  relationship: background
+  note: The restricted numerical matching input gives a linear decision bound with repetitions.
+- title: 'Multigraph realizations of degree sequences: Maximization is easy, minimization is hard'
+  authors:
+  - Heather Hulett
+  - Todd G. Will
+  - Gerhard J. Woeginger
+  id: https://doi.org/10.1016/j.orl.2008.05.004
+  location: Corollary 7
+  relationship: background
+  note: Strong decision hardness for distinct entries.
+- title: A Complexity Dichotomy for Counting Matrices with Prescribed Margins
+  authors:
+  - Chenghua Liu
+  - Boning Meng
+  id: https://arxiv.org/abs/2612.34544v1
+  location: Lemma 4.1
+  relationship: background
+  note: A translation to enforce the strict interval.
+- title: Equal-sum triples in a consecutive interval
+  authors:
+  - Ross Millikan
+  id: https://math.stackexchange.com/a/1675855
+  location: Answer to Mathematics Stack Exchange question 1675400
+  relationship: background
+  note: The partner shift in the odd interval.
 related_formalizations: []
 status:
-  scope: Finite indexed integer lists, unordered solutions as same-block relations, padding by triples,
-    sums, strict bounds and injectivity.
+  scope: Finite numerical matching, indexed partitions, the attainable target criterion and endpoint,
+    the integral constructions under explicit margin inequalities, exact count quotients, bijections and
+    repeated-entry multiplicity.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -62,66 +95,153 @@ automation:
     prompting_notes: Investigate open questions from the network science catalogue, test stronger statements
       and check proofs.
   spend_usd: not tracked
-  notes: The project maintainer directs the work. Automated assistance covers the research and formalization.
-    The project name denotes the collection.
+  notes: The project maintainer directs the research. Automated assistance covers mathematical arguments,
+    Lean proofs, independent review and exposition. See CREDITS.md for the tools and dated log.
 fidelity:
-  divergences: Lean verifies the numbered statements. Source hardness, complexity deductions, the lower
-    bound from the mean, the alternate peeling proof and multiplicities in the repeated case remain manuscript
-    arguments.
+  divergences: Lean represents partitions as same-block relations, with the indices distinguished even
+    at equal values. The source hardness theorem, input preprocessing, asymptotic choices of parameters,
+    running times and complexity classifications are manuscript arguments.
 review:
   status: agent-reviewed
   reviewers: []
-  notes: Independent automated review examined the target promise, padding construction, exact statements
-    and use of source hardness. Expert review remains open.
+  notes: Independent automated review covered the numerical source, role tags, interval bounds, partition
+    conventions, packing, count normalization and forced padding. Expert review remains open.
 alignment:
   namespace: TriplesChallenge
   statements:
-  - source: Lemma 1
+  - source: Lemma 13
     lean: TriplesChallenge.zeroRows
     module: Triples.Solution
     status: proved
     note: Nonnegative row charges and zero total force every row charge to vanish.
-  - source: Lemma 2
+  - source: Lemma 14
     lean: TriplesChallenge.localCharge
     module: Triples.Solution
     status: proved
     note: Every triple of target sum has nonnegative charge.
-  - source: Lemma 3
+  - source: Lemma 15
     lean: TriplesChallenge.aligned
     module: Triples.Solution
     status: proved
     note: Injectivity and zero charge prescribe the other indices in the block of a first item.
-  - source: Lemma 4
+  - source: Lemma 16
     lean: TriplesChallenge.restriction
     module: Triples.Solution
     status: proved
     note: Restriction gives an input solution and no original row contains a padding item.
-  - source: Lemma 5
+  - source: Lemma 17
     lean: TriplesChallenge.extension
     module: Triples.Solution
     status: proved
     note: The prescribed extension gives a solution for arbitrary coordinates.
-  - source: Theorem 6
+  - source: Theorem 18
     lean: TriplesChallenge.bijection
     module: Triples.Solution
     status: proved
     note: Extension is bijective on the solution sets for injective coordinates.
-  - source: Lemma 7
+  - source: Lemma 19
     lean: TriplesChallenge.total
     module: Triples.Solution
     status: proved
     note: The cardinality and value sum have the prescribed relation with the target.
-  - source: Lemma 8
+  - source: Lemma 20
     lean: TriplesChallenge.linear
     module: Triples.Solution
     status: proved
-    note: The coordinates on $\mathrm{Fin}(p)$ are injective, and distinct inputs give distinct outputs
-      in the strict interval.
-  - source: Theorem 9
+    note: The centered coordinates are injective and give distinct values in the strict interval for distinct
+      inputs in the indicated range.
+  - source: Theorem 23
     lean: TriplesChallenge.repetition
     module: Triples.Solution
     status: proved
     note: Constant zero coordinates give the strict interval and preserve feasibility for every padding
       size.
+  - source: Lemma 2
+    lean: TriplesChallenge.filler
+    module: Triples.Solution
+    status: proved
+    note: The odd interval centered at an integer admits an equal-sum partition.
+  - source: Lemma 1
+    lean: TriplesChallenge.meanBound
+    module: Triples.Solution
+    status: proved
+    note: The mean is at least that of the lightest list above the strict lower bound.
+  - source: Proposition 3
+    lean: TriplesChallenge.endpoint
+    module: Triples.Solution
+    status: proved
+    note: A valid list at 18m has odd order, is the centered interval up to relabelling, and is solvable.
+      Conversely the odd centered list is valid.
+  - source: Lemma 4
+    lean: TriplesChallenge.middle
+    module: Triples.Solution
+    status: proved
+    note: The partner permutation places a partition of distinct entries inside the prescribed margins.
+  - source: Proposition 9
+    lean: TriplesChallenge.attainable
+    module: Triples.Solution
+    status: proved
+    note: Existence of a valid list and existence of a valid solvable list are both equivalent to the
+      integer packing criterion.
+  - source: Corollary 10
+    lean: TriplesChallenge.minimumTarget
+    module: Triples.Solution
+    status: proved
+    note: The minimum is attained by a solvable list for each parity.
+  - source: Lemma 5
+    lean: TriplesChallenge.separation
+    module: Triples.Solution
+    status: proved
+    note: A high entry forces one partner of each low type satisfying the numerical matching equation.
+  - source: Proposition 6
+    lean: TriplesChallenge.factor
+    module: Triples.Solution
+    status: proved
+    note: Partitions correspond to a pair of matching permutations together with an arbitrary partition
+      of the middle list.
+  - source: Lemma 7
+    lean: TriplesChallenge.normal
+    module: Triples.Solution
+    status: proved
+    note: The identity permutations are the sole solution of the normalization problem.
+  - source: Theorem 8
+    lean: TriplesChallenge.sharp
+    module: Triples.Solution
+    status: proved
+    note: The primary and normalization lists are valid. The normalization count is positive. The product
+      equivalence gives the count quotient and the decision criterion.
+  - source: Lemma 11
+    lean: TriplesChallenge.forced
+    module: Triples.Solution
+    status: proved
+    note: The consecutive pairs and their complements give a valid middle list with a unique partition.
+  - source: Theorem 12
+    lean: TriplesChallenge.direct
+    module: Triples.Solution
+    status: proved
+    note: The reduction with a uniquely partitioned middle gives an equivalence of solution sets, equality
+      of counts and equivalence of feasibility.
+  - source: Lemma 21
+    lean: TriplesChallenge.tags
+    module: Triples.Solution
+    status: proved
+    note: The matching tags give distinct entries with the prescribed total, bounds and solution set.
+  - source: Proposition 24
+    lean: TriplesChallenge.multiplicity
+    module: Triples.Solution
+    status: proved
+    note: Matching the auxiliary types gives the square of a factorial as the exact multiplier.
+  - source: Corollary 22
+    lean: TriplesChallenge.parsimonious
+    module: Triples.Solution
+    status: proved
+    note: The construction from a matching instance at target 84m is valid and bijective with that target
+      at most the square of the order.
+  - source: Theorem 25
+    lean: TriplesChallenge.repeatedSource
+    module: Triples.Solution
+    status: proved
+    note: For any positive integer exponent the translated matching instance with repetitions has the
+      required length, total, strict bounds and exact count.
 acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
   background results.

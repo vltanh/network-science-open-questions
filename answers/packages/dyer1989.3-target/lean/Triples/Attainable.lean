@@ -9,47 +9,45 @@ noncomputable section
 
 namespace Triples
 
-variable {m : ℕ} {V : Type} [Fintype V]
+variable {m : ℕ}
 
-private theorem triples (hc : Fintype.card V = 3*m) (T : ℤ)
-    (x y z : Fin m → ℤ)
-    (hi : Function.Injective (Sum.elim x (Sum.elim y z)))
-    (hb : ∀ i, T < 4*x i ∧ T < 4*y i ∧ T < 4*z i)
-    (ht : ∀ i, x i + y i + z i = T) :
-    ∃ a : V → ℤ, ValidList a m T ∧ Nonempty (Parts a T) := by
-  let a := Sum.elim x (Sum.elim y z)
-  let e : V ≃ Fin m ⊕ Fin m ⊕ Fin m := Fintype.equivOfCardEq (by
-    simp only [hc, Fintype.card_sum, Fintype.card_fin]
-    omega)
-  have hsol : Nonempty (Parts a T) := by
-    refine ⟨fun i j => key i = key j, ?_, ?_⟩
-    · intro i j h
-      funext u
-      simp only [h]
-    · rintro (i|i|i)
-      · refine ⟨.inr (.inl i), .inr (.inr i), by simp, by simp, by simp, ht i, ?_⟩
-        rintro (u|u|u) <;> simp [key, eq_comm]
-      · refine ⟨.inl i, .inr (.inr i), by simp, by simp, by simp, ?_, ?_⟩
-        · change y i + x i + z i = T
-          rw [add_comm (y i), ht]
-        · rintro (u|u|u) <;> simp [key, eq_comm]
-      · refine ⟨.inl i, .inr (.inl i), by simp, by simp, by simp, ?_, ?_⟩
-        · change z i + x i + y i = T
-          rw [add_assoc, add_comm, ht]
-        · rintro (u|u|u) <;> simp [key, eq_comm]
-  refine ⟨a ∘ e, ⟨hc, hi.comp e.injective, ?_, ?_⟩, relabel e _ _ T (fun _ => rfl) hsol⟩
-  · intro j
-    change T < 4*a (e j) ∧ 2*a (e j) < T
-    rcases e j with i|i|i <;> have := hb i <;> have := ht i <;> simp [a] <;> omega
-  · simp only [Function.comp_apply, e.sum_comp a]
-    have h := Fintype.sum_congr _ _ ht
-    simpa only [a, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, sum_add_distrib,
-      add_assoc, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] using h
+private theorem rowsSolution (T : ℤ) (x y : Fin m → ℤ) :
+    Solution (triples T x y) T (extend (fun _ _ : Empty => False)) := by
+  constructor
+  · rintro (i|i) (j|j) h <;> try contradiction
+    change key i = key j at h
+    funext u
+    cases u <;> simp only [extend, h]
+  · rintro (i|i|i|i)
+    · exact i.elim
+    · refine ⟨second i, third i, by simp, by simp, by simp, by simp only [triples]; omega, ?_⟩
+      rintro (u|u|u|u) <;> simp [extend, key, second, third, eq_comm]
+    · refine ⟨first i, third i, by simp, by simp, by simp, by simp only [triples]; omega, ?_⟩
+      rintro (u|u|u|u) <;> simp [extend, key, first, third, eq_comm]
+    · refine ⟨first i, second i, by simp, by simp, by simp, by simp only [triples]; omega, ?_⟩
+      rintro (u|u|u|u) <;> simp [extend, key, first, second, eq_comm]
 
-/-- One-based index of the second partner in each row. -/
-private def partner (i : Fin m) : ℤ :=
-  if 2*(i.val+1) ≤ m then (m : ℤ)+1 - 2*(i.val+1)
-  else 2*(m : ℤ)+2 - ↑(m%2) - 2*(i.val+1)
+/-- Lower margins for each row imply both upper bounds by summing the companions. -/
+lemma rowList (T D : ℤ) (x y : Fin m → ℤ) (hD : 0 ≤ D)
+    (hi : Function.Injective (triples T x y))
+    (hl : ∀ i, T/4 + D < triples T x y i) :
+    let f := triples T x y
+    ValidList f m T ∧ (∀ i, T/4 + D < f i ∧ f i < T - 2*(T/4) - D) ∧
+      Solution f T (extend (fun _ _ : Empty => False)) := by
+  have sol := rowsSolution T x y
+  have high (i) : triples T x y i < T - 2*(T/4) - D ∧ 2*triples T x y i < T := by
+    obtain ⟨j,k,_,_,_,hs,_⟩ := sol.2 i
+    have hj := hl j
+    have hk := hl k
+    omega
+  refine ⟨⟨?_, hi, ?_, ?_⟩, fun i => ⟨hl i, (high i).1⟩, sol⟩
+  · simp [Item]
+    omega
+  · intro i
+    exact ⟨by have := hl i; omega, (high i).2⟩
+  · simp only [Fintype.sum_sum_type, triples, sum_of_isEmpty, sum_sub_distrib,
+      sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+    ring
 
 private theorem partner_bounds (i : Fin m) :
     1 ≤ partner i ∧ partner i ≤ m ∧ 2*((i.val : ℤ)+1 + partner i) ≤ 3*m+2 := by
@@ -69,37 +67,45 @@ private theorem pair_injective (m : ℕ) :
   dsimp [partner] at h
   split_ifs at h <;> omega
 
-private theorem witness (hc : Fintype.card V = 3*m) (T : ℤ)
-    (h : 18*(m : ℤ)+6 ≤ T+3*(T%4)) :
-    ∃ a : V → ℤ, ValidList a m T ∧ Nonempty (Parts a T) := by
-  let L := T/4
-  let x (i : Fin m) := L + (i.val : ℤ) + 1
-  let y (i : Fin m) := L + m + partner i
-  let z (i : Fin m) := T - x i - y i
-  have bands (i : Fin m) :
-      L < x i ∧ x i ≤ L + m ∧ L + m < y i ∧ y i ≤ L + 2*m ∧ L + 2*m < z i := by
+/-- The middle list has a partition by row and is separated from both ends. See `lem:middle`. -/
+theorem middle (p : ℕ) (T D : ℤ) (hD : 0 ≤ D)
+    (hT : 18*(p : ℤ) + 6 + 12*D ≤ T + 3*(T%4)) :
+    let f := bands p T D
+    ValidList f p T ∧ (∀ i, T/4 + D < f i ∧ f i < T - 2*(T/4) - D) ∧
+      Solution f T (extend (fun _ _ : Empty => False)) := by
+  let L := T/4 + D
+  let x (i : Fin p) := L + (i.val : ℤ) + 1
+  let y (i : Fin p) := L + p + partner i
+  let z (i : Fin p) := T - x i - y i
+  have bounds (i : Fin p) :
+      L < x i ∧ x i ≤ L + p ∧ L + p < y i ∧ y i ≤ L + 2*p ∧ L + 2*p < z i := by
     have := partner_bounds i
     unfold z y x L
     omega
-  refine triples hc T x y z ?_ ?_ (fun i => by unfold z; omega)
-  · rintro (i|i|i) (j|j|j) e
+  refine rowList T D x y hD ?_ ?_
+  · rintro (i|i|i|i) (j|j|j|j) e <;> try contradiction
     all_goals
-      have hi := bands i
-      have hj := bands j
-      simp only [Sum.elim_inl, Sum.elim_inr] at e
+      have hi := bounds i
+      have hj := bounds j
+      unfold z at hi hj
+      simp only [triples] at e
       try omega
     · have e' : i = j := Fin.ext (by unfold x at e; omega)
       rw [e']
-    · have e' := partner_injective m (a₁ := i) (a₂ := j) (by unfold y at e; omega)
+    · have e' := partner_injective p (a₁ := i) (a₂ := j) (by unfold y at e; omega)
       rw [e']
-    · have e' := pair_injective m (a₁ := i) (a₂ := j) (by dsimp; unfold z x y at e; omega)
+    · have e' := pair_injective p (a₁ := i) (a₂ := j) (by dsimp; unfold x y at e; omega)
       rw [e']
-  · intro i
-    have := bands i
-    have hL : T < 4*(L+1) := by unfold L; omega
-    omega
+  · rintro (i|i|i|i)
+    · exact i.elim
+    all_goals
+      have hi := bounds i
+      unfold z L at hi
+      simp only [triples]
+      omega
 
-/-- The same arithmetic criterion characterizes attainable targets with or without a partition. See `thm:attainable`. -/
+/-- A residue test characterizes existence of valid lists and of valid solvable lists.
+See `thm:attainable`. -/
 theorem attainable (V : Type) [Fintype V] (m : ℕ) (T : ℤ)
     (hm : 0 < m) (hc : Fintype.card V = 3*m) :
     ((∃ a : V → ℤ, ValidList a m T) ↔ 18*(m : ℤ)+6 ≤ T+3*(T%4)) ∧
@@ -107,11 +113,18 @@ theorem attainable (V : Type) [Fintype V] (m : ℕ) (T : ℤ)
       18*(m : ℤ)+6 ≤ T+3*(T%4)) := by
   have lower : (∃ a : V → ℤ, ValidList a m T) → 18*(m : ℤ)+6 ≤ T+3*(T%4) := by
     rintro ⟨a, ha⟩
-    have := meanBound a m T hm ha
+    have := meanBound V a m T hm ha
     omega
-  refine ⟨⟨lower, ?_⟩, ⟨?_, witness hc T⟩⟩
+  have witness (h : 18*(m : ℤ)+6 ≤ T+3*(T%4)) :
+      ∃ a : V → ℤ, ValidList a m T ∧ Nonempty (Parts a T) := by
+    obtain ⟨⟨hcard, hi, hb, hs⟩, _, hsol⟩ := middle m T 0 le_rfl (by omega)
+    let e := Fintype.equivOfCardEq (hc.trans hcard.symm)
+    refine ⟨bands m T 0 ∘ e, ⟨hc, hi.comp e.injective, fun i => hb (e i), ?_⟩,
+      relabel e _ _ _ (fun _ => rfl) ⟨_, hsol⟩⟩
+    exact (e.sum_comp (bands m T 0)).trans hs
+  refine ⟨⟨lower, ?_⟩, ⟨?_, witness⟩⟩
   · intro h
-    obtain ⟨a, ha, _⟩ := witness hc T h
+    obtain ⟨a, ha, _⟩ := witness h
     exact ⟨a, ha⟩
   · rintro ⟨a, ha, _⟩
     exact lower ⟨a, ha⟩

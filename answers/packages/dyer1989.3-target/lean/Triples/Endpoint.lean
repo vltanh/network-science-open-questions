@@ -58,7 +58,8 @@ lemma packing (a : V → ℤ) (n : ℕ) (L : ℤ) (hc : Fintype.card V = n)
     e.sum_comp (fun i => (i.val : ℤ))] at h
   linarith [sumIndex n]
 
-lemma meanBound (a : V → ℤ) (m : ℕ) (T : ℤ)
+/-- The first possible entry bounds the mean of a distinct list. See `lem:mean`. -/
+theorem meanBound (V : Type) [Fintype V] (a : V → ℤ) (m : ℕ) (T : ℤ)
     (hm : 0 < m) (h : ValidList a m T) :
     6*(T/4+1) + 9*(m : ℤ) - 3 ≤ 2*T := by
   obtain ⟨hc, hi, hb, hs⟩ := h
@@ -68,12 +69,6 @@ lemma meanBound (a : V → ℤ) (m : ℕ) (T : ℤ)
   push_cast at hsum
   apply (mul_le_mul_iff_of_pos_left (show 0 < (m : ℤ) by omega)).mp
   linarith
-
-/-- Lower bound on the target under distinctness and the strict interval. See `thm:floor`. -/
-theorem targetFloor (V : Type) [Fintype V] (a : V → ℤ) (m : ℕ) (T : ℤ)
-    (hm : 0 < m) (h : ValidList a m T) : 18*(m : ℤ)-6 < T := by
-  have := meanBound a m T hm h
-  omega
 
 /-- The endpoint admits exactly the centered odd intervals up to relabelling. See `thm:endpoint`. -/
 theorem endpoint (m : ℕ) (hm : 0 < m) :
@@ -92,7 +87,7 @@ theorem endpoint (m : ℕ) (hm : 0 < m) :
     omega
   refine ⟨?_, canonical⟩
   intro V _ a h
-  have hm' := meanBound a m _ hm h
+  have hm' := meanBound V a m _ hm h
   have ho : m % 2 = 1 := by omega
   obtain ⟨⟨_, _, _, hsum⟩, hsol⟩ := canonical ho
   obtain ⟨hc, hi, hb, hs⟩ := h

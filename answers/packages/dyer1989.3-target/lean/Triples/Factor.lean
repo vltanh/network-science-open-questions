@@ -10,11 +10,11 @@ noncomputable section
 
 namespace Triples
 
-variable {I D : Type} {x y z : D → ℤ} {f : I → ℤ} {q t : ℤ}
+variable {I D : Type} {x y z : D → ℤ} {f : I → ℤ} {t : ℤ}
 
-lemma shellBounds (ht : 0 ≤ t) (h : Separated f q t x y z) (u : Item I D) :
-    3*q < shell f q x y z u ∧ shell f q x y z u < 6*q := by
-  obtain ⟨hq, hx, hy, hz, hf⟩ := h
+lemma shellBounds {T : ℤ} (h : Separated f T t x y z) (u : Item I D) :
+    T < 4*shell f T x y z u ∧ 2*shell f T x y z u < T := by
+  obtain ⟨ht, hT, hx, hy, hz, hf⟩ := h
   rcases u with i | i | i | i <;> simp only [shell]
   · have := hf i
     omega
@@ -25,10 +25,10 @@ lemma shellBounds (ht : 0 ≤ t) (h : Separated f q t x y z) (u : Item I D) :
   · have := hz i
     omega
 
-private lemma lowEntry (h : Separated f q t x y z) (u : Item I D)
-    (hu : shell f q x y z u < 3*q + 8*t) :
+private lemma lowEntry {T : ℤ} (h : Separated f T t x y z) (u : Item I D)
+    (hu : shell f T x y z u < T/4 + 8*t) :
     (∃ i, u = first i) ∨ (∃ i, u = second i) := by
-  obtain ⟨hq, _, _, hz, hf⟩ := h
+  obtain ⟨ht, hT, _, _, hz, hf⟩ := h
   rcases u with i | i | i | i <;> simp only [shell] at hu
   · have := hf i
     omega
@@ -37,18 +37,18 @@ private lemma lowEntry (h : Separated f q t x y z) (u : Item I D)
   · have := hz i
     omega
 
-/-- A target triple through a high entry uses exactly the indicated low types. See `lem:separation`. -/
-theorem separation (I D : Type) (f : I → ℤ) (q t : ℤ) (x y z : D → ℤ)
-    (h : Separated f q t x y z) (i : D) (v w : Item I D) :
-    shell f q x y z (third i) + shell f q x y z v + shell f q x y z w = 12*q ↔
+/-- The companions of a high entry are the specified low types. See `lem:separation`. -/
+theorem separation (I D : Type) (f : I → ℤ) (T t : ℤ) (x y z : D → ℤ)
+    (h : Separated f T t x y z) (i : D) (v w : Item I D) :
+    shell f T x y z (third i) + shell f T x y z v + shell f T x y z w = T ↔
       ∃ j k, x j + y k = z i ∧
         ((v = first j ∧ w = second k) ∨ (w = first j ∧ v = second k)) := by
   constructor
   · intro he
-    have hz := h.2.2.2.1 i
-    have hv := (shellBounds (by omega) h v).1
-    have hw := (shellBounds (by omega) h w).1
-    change 6*q - (8*z i + 3) + shell f q x y z v + shell f q x y z w = 12*q at he
+    have hz := h.2.2.2.2.1 i
+    have hv := (shellBounds h v).1
+    have hw := (shellBounds h w).1
+    change T - 2*(T/4) - (8*z i + 3) + shell f T x y z v + shell f T x y z w = T at he
     have hv' := lowEntry h v (by omega)
     have hw' := lowEntry h w (by omega)
     rcases hv' with ⟨j, rfl⟩ | ⟨j, rfl⟩ <;> rcases hw' with ⟨k, rfl⟩ | ⟨k, rfl⟩ <;>
@@ -226,14 +226,14 @@ lemma factorByRule [Fintype D] (h : HighRule v T x y z) :
     Nonempty (Parts v T ≃ Pairings x y z × Parts (fun i => v (base i)) T) :=
   ⟨(Equiv.ofBijective (assemble h) ⟨assembleInj h, assembleSurj h⟩).symm⟩
 
-/-- A partition splits into a boundary matching and a middle partition. See `thm:factor`. -/
-theorem factor (I D : Type) [Fintype I] [Fintype D] (f : I → ℤ) (q t : ℤ)
-    (x y z : D → ℤ) (h : Separated f q t x y z) :
-    Nonempty (Parts (shell f q x y z) (12*q) ≃ Pairings x y z × Parts f (12*q)) ∧
-    Nat.card (Parts (shell f q x y z) (12*q)) =
-      Nat.card (Pairings x y z) * Nat.card (Parts f (12*q)) := by
-  obtain ⟨e⟩ := factorByRule (v := shell f q x y z) (x := x) (y := y) (z := z)
-    (T := 12*q) (separation I D f q t x y z h)
+/-- The partition splits into a boundary matching and a middle partition. See `thm:factor`. -/
+theorem factor (I D : Type) [Fintype I] [Fintype D] (f : I → ℤ) (T t : ℤ)
+    (x y z : D → ℤ) (h : Separated f T t x y z) :
+    Nonempty (Parts (shell f T x y z) T ≃ Pairings x y z × Parts f T) ∧
+    Nat.card (Parts (shell f T x y z) T) =
+      Nat.card (Pairings x y z) * Nat.card (Parts f T) := by
+  obtain ⟨e⟩ := factorByRule (v := shell f T x y z) (x := x) (y := y) (z := z)
+    (T := T) (separation I D f T t x y z h)
   exact ⟨⟨e⟩, (Nat.card_congr e).trans (Nat.card_prod _ _)⟩
 
 end Triples

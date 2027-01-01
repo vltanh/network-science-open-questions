@@ -1,6 +1,6 @@
 module
 
-public import Triples.Endpoint
+public import Triples.Attainable
 public import Triples.Factor
 public import Triples.Matching
 
@@ -11,7 +11,7 @@ noncomputable section
 
 namespace Triples
 
-variable {r s p t m q : ℕ} {a b c : Fin r → ℤ}
+variable {r p t m : ℕ} {a b c : Fin r → ℤ}
 
 /-- A distinct numerical matching source has room for the normalization offsets. -/
 lemma sourceBound (h : Source a b c t) : 9*r + 3 ≤ 2*t := by
@@ -29,30 +29,11 @@ lemma sourceBound (h : Source a b c t) : 9*r + 3 ≤ 2*t := by
   apply (mul_le_mul_iff_of_pos_left (show 0 < (r : ℤ) by omega)).mp
   linarith
 
-private lemma slotBounds (h : Function.Injective a) (ht : 0 < t)
-    (hb : ∀ i, 0 < a i ∧ a i < t) :
-    Function.Injective (slot (s := oddSize r) a) ∧ bounded t (slot (s := oddSize r) a) := by
-  constructor
-  · intro i j he
-    have hs := oddSizeCases r
-    unfold slot at he
-    split_ifs at he with hi hj hj
-    · exact Fin.ext (congrArg (@Fin.val r) (h he))
-    · exact False.elim ((hb ⟨i.val, hi⟩).1.ne' he)
-    · exact False.elim ((hb ⟨j.val, hj⟩).1.ne he)
-    · apply Fin.ext
-      omega
-  · intro i
-    unfold slot
-    split
-    · exact ⟨(hb _).1.le, (hb _).2⟩
-    · omega
-
-lemma shellInjective {I D : Type} {f : I → ℤ} {x y z : D → ℤ} {Q t : ℤ}
-    (h : Separated f Q t x y z) (hf : Function.Injective f)
+private lemma shellInjective {I D : Type} {f : I → ℤ} {x y z : D → ℤ} {T t : ℤ}
+    (h : Separated f T t x y z) (hf : Function.Injective f)
     (hx : Function.Injective x) (hy : Function.Injective y) (hz : Function.Injective z) :
-    Function.Injective (shell f Q x y z) := by
-  obtain ⟨hq, h₁, h₂, h₃, h₄⟩ := h
+    Function.Injective (shell f T x y z) := by
+  obtain ⟨ht, hT, h₁, h₂, h₃, h₄⟩ := h
   have hb (i : D) := And.intro (h₁ i) (And.intro (h₂ i) (h₃ i))
   rintro (i | i | i | i) (j | j | j | j) he
   all_goals
@@ -65,23 +46,76 @@ lemma shellInjective {I D : Type} {f : I → ℤ} {x y z : D → ℤ} {Q t : ℤ
   · rw [hy (by omega : y i = y j)]
   · rw [hz (by omega : z i = z j)]
 
-private lemma shellValid {f : Fin (3*p) → ℤ} {x y z : Fin s → ℤ} {Q t : ℤ}
-    (hm : p+s = m) (ht : 0 ≤ t) (h : Separated f Q t x y z)
-    (hf : Function.Injective f) (hx : Function.Injective x) (hy : Function.Injective y)
-    (hz : Function.Injective z) (hF : ∑ i, f i = (p : ℤ)*(12*Q))
-    (hB : (∑ i, x i) + (∑ i, y i) = ∑ i, z i) :
-    ValidList (shell f Q x y z) m (12*Q) := by
-  refine ⟨?_, shellInjective h hf hx hy hz, ?_, ?_⟩
-  · simp only [Item, Fintype.card_sum, Fintype.card_fin]
-    omega
-  · intro i
-    have := shellBounds ht h i
+variable {I : Type} [Fintype I] {f : I → ℤ} {T : ℤ}
+
+private lemma shellValid {x y z : Fin r → ℤ} {t : ℤ}
+    (hm : p+r = m) (h : Separated f T t x y z)
+    (hv : ValidList f p T) (hx : Function.Injective x) (hy : Function.Injective y)
+    (hz : Function.Injective z) (hB : (∑ i, x i) + (∑ i, y i) = ∑ i, z i) :
+    ValidList (shell f T x y z) m T := by
+  obtain ⟨hc, hf, _, hF⟩ := hv
+  refine ⟨?_, shellInjective h hf hx hy hz, shellBounds h, ?_⟩
+  · simp only [Item, Fintype.card_sum, hc, Fintype.card_fin]
     omega
   · subst m
     simp only [Fintype.sum_sum_type, shell, sum_add_distrib, sum_sub_distrib,
       ← mul_sum, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, hF, ← hB]
     push_cast
     ring
+
+lemma sourceShell (h : Source a b c t) (hm : p+r = m)
+    (hT : 24*(t : ℤ) ≤ T - 3*(T/4))
+    (hv : ValidList f p T) (hb : ∀ i, T/4 + 8*t < f i ∧ f i < T - 2*(T/4) - 8*t) :
+    let d := fun i => (t : ℤ) - c i
+    Separated f T t a b d ∧ ValidList (shell f T a b d) m T := by
+  let d := fun i => (t : ℤ) - c i
+  have ht := sourceBound h
+  obtain ⟨_, hi, hbounds, htotal⟩ := h
+  have ha : Function.Injective a := by
+    intro i j e
+    exact Sum.inl.inj (hi (a₁ := .inl i) (a₂ := .inl j) e)
+  have hbi : Function.Injective b := by
+    intro i j e
+    exact Sum.inl.inj (Sum.inr.inj (hi (a₁ := .inr (.inl i)) (a₂ := .inr (.inl j)) e))
+  have hd : Function.Injective d := by
+    intro i j e
+    have heq : c i = c j := by unfold d at e; omega
+    exact Sum.inr.inj (Sum.inr.inj (hi (a₁ := .inr (.inr i)) (a₂ := .inr (.inr j)) heq))
+  have hsep : Separated f T t a b d := by
+    refine ⟨by omega, hT, ?_, ?_, ?_, hb⟩
+    · intro i; have := hbounds i; omega
+    · intro i; have := hbounds i; omega
+    · intro i; have := hbounds i; unfold d; omega
+  refine ⟨hsep, shellValid hm hsep hv ha hbi hd ?_⟩
+  simp only [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+  linarith
+
+private lemma normalShell (h : Source a b c t) (hm : p+r = m)
+    (hT : 24*(t : ℤ) ≤ T - 3*(T/4))
+    (hv : ValidList f p T) (hb : ∀ i, T/4 + 8*t < f i ∧ f i < T - 2*(T/4) - 8*t) :
+    let z := fun i => 2*index r i
+    Separated f T t (index r) (index r) z ∧
+      ValidList (shell f T (index r) (index r) z) m T := by
+  have hsize := sourceBound h
+  have hi : Function.Injective (index r) := by
+    intro i j e
+    apply Fin.ext
+    unfold index at e
+    omega
+  have hi₂ : Function.Injective (fun i => 2*index r i) := by
+    intro i j e
+    apply hi
+    change 2 * index r i = 2 * index r j at e
+    omega
+  have hb₀ : bounded t (index r) := fun i => by unfold index; omega
+  have hb₂ : bounded t (fun i => 2*index r i) := by
+    intro i
+    dsimp [index]
+    omega
+  have hsep : Separated f T t (index r) (index r) (fun i => 2*index r i) :=
+    ⟨by omega, hT, hb₀, hb₀, hb₂, hb⟩
+  refine ⟨hsep, shellValid hm hsep hv hi hi hi₂ ?_⟩
+  rw [← mul_sum, two_mul]
 
 private lemma uniqueFactor {A B C : Type} (he : Nonempty (A ≃ B × C)) (hb : Nat.card B = 1) :
     Nonempty (A ≃ C) := by
@@ -100,109 +134,19 @@ private lemma countRatio {A B C : Type} [Finite B] (e : A ≃ C × B) (hb : None
   · rw [e.nonempty_congr, nonempty_prod]
     exact and_iff_left hb
 
-/-- Explicit normalized counting and decision reduction in the separated interval. See `thm:sharp`. -/
-theorem sharp (r t m q : ℕ) (a b c : Fin r → ℤ) (h : Source a b c t)
-    (hm : 8*t ≤ m) (he : m % 2 = 0) (hq : 3*m + 16*t ≤ 2*q) :
-    Sharp a b c t m q := by
-  have hsize := sourceBound h
-  obtain ⟨hr, hi, hb, hs⟩ := h
-  have ht : 0 < t := by omega
-  let s := oddSize r
-  let p := m-s
-  let f := centred p (4*(q : ℤ))
-  let d := fun i => (t : ℤ) - c i
-  have hcases : s = r+1 ∨ s = r := oddSizeCases r
-  have hsodd : s % 2 = 1 := by unfold s oddSize; split <;> omega
-  have hp : p % 2 = 1 := by unfold p; omega
-  have hps : p+s = m := by unfold p; omega
-  have ha : Function.Injective a := by
-    intro i j e
-    exact Sum.inl.inj (hi (a₁ := .inl i) (a₂ := .inl j) e)
-  have hbi : Function.Injective b := by
-    intro i j e
-    exact Sum.inl.inj (Sum.inr.inj (hi (a₁ := .inr (.inl i)) (a₂ := .inr (.inl j)) e))
-  have hd : Function.Injective d := by
-    intro i j e
-    have heq : c i = c j := by unfold d at e; omega
-    exact Sum.inr.inj (Sum.inr.inj (hi (a₁ := .inr (.inr i)) (a₂ := .inr (.inr j)) heq))
-  obtain ⟨hia, hba⟩ := slotBounds ha ht (fun i => by have := hb i; omega)
-  obtain ⟨hib, hbb⟩ := slotBounds hbi ht (fun i => by have := hb i; omega)
-  obtain ⟨hid, hbd⟩ := slotBounds hd ht (fun i => by have := hb i; unfold d; omega)
-  have sumSlots :
-      (∑ i : Fin s, slot a i) + (∑ i : Fin s, slot b i) = ∑ i : Fin s, slot d i := by
-    unfold s
-    rw [slotTotal, slotTotal, slotTotal]
-    simp only [d, sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-    linarith
-  have hmid (i : Fin (3*p)) :
-      3*(q : ℤ) + 8*t < f i ∧ f i < 6*(q : ℤ) - 8*t := by
-    unfold f centred
-    omega
-  have sepA : Separated f q t (slot (s := s) a) (slot b) (slot d) :=
-    ⟨by omega, hba, hbb, hbd, hmid⟩
-  have hi₀ : Function.Injective (index s) := by
-    intro i j e
-    apply Fin.ext
-    unfold index at e
-    omega
-  have hi₂ : Function.Injective (fun i => 2*index s i) := by
-    intro i j e
-    apply hi₀
-    change 2 * index s i = 2 * index s j at e
-    omega
-  have hb₀ : bounded t (index s) := fun i => by unfold index; omega
-  have hb₂ : bounded t (fun i => 2*index s i) := by
-    intro i
-    dsimp [index]
-    omega
-  have sepB : Separated f q t (index s) (index s) (fun i => 2*index s i) :=
-    ⟨by omega, hb₀, hb₀, hb₂, hmid⟩
-  obtain ⟨hfi, hsum, hsol⟩ := filler p (4*q) hp
-  rw [show 3*(4*(q : ℤ)) = 12*q by ring] at hsum hsol
-  refine ⟨shellValid hps (by omega) sepA hfi hia hib hid hsum sumSlots,
-    shellValid hps (by omega) sepB hfi hi₀ hi₀ hi₂ hsum ?_, ?_⟩
-  · rw [← mul_sum, two_mul]
-  · obtain ⟨eA⟩ := (factor _ _ _ _ _ _ _ _ sepA).1
-    obtain ⟨eB⟩ := uniqueFactor (factor _ _ _ _ _ _ _ _ sepB).1 (normal s)
-    obtain ⟨eP⟩ := adjunction r a b d (fun i => (hb i).1) (fun i => (hb i).2.2.1)
-    let e := eA.trans (Equiv.prodCongr eP eB.symm)
-    exact ⟨⟨e⟩, countRatio e (eB.nonempty_congr.mpr hsol)⟩
-
-/-- Taking an arbitrary positive integer power gives a sublinear excess for powers above one. See `thm:power`. -/
-theorem power (r t h : ℕ) (a b c : Fin r → ℤ) (hs : Source a b c t) (hh : 1 ≤ h) :
-    let D := 8*t
-    let m := D^h
-    let q := 3*m/2 + D
-    0 < D ∧ D % 2 = 0 ∧ 12*q = 18*m + 12*D ∧ Sharp a b c t m q := by
-  let D := 8*t
-  have ht := sourceBound hs
-  have hd : 0 < D := by unfold D; omega
-  have he : D % 2 = 0 := by unfold D; omega
-  have hm : D^h % 2 = 0 := by rw [Nat.pow_mod, he, zero_pow (by omega : h ≠ 0)]; rfl
-  refine ⟨hd, he, ?_, sharp r t _ _ a b c hs (Nat.le_self_pow (by omega) D) hm ?_⟩
-  · change 12*(3*D^h/2+D) = 18*D^h+12*D
-    omega
-  · change 3*D^h + 16*t ≤ 2*(3*D^h/2+D)
-    omega
-
-/-- Every rational slope above eighteen has an exact integer specialization. See `thm:slope`. -/
-theorem slope (r t u v : ℕ) (a b c : Fin r → ℤ) (hs : Source a b c t)
-    (hv : 0 < v) (hu : 18*v < u) :
-    let D := 8*t
-    let m := 12*v*D
-    let q := u*D
-    0 < m ∧ v*(12*q) = u*m ∧ Sharp a b c t m q := by
-  let D := 8*t
-  have ht := sourceBound hs
-  have hd : 0 < D := by unfold D; omega
-  have hvd : D ≤ 12*v*D := by simpa using Nat.mul_le_mul_right D (by omega : 1 ≤ 12*v)
-  have hu' := Nat.mul_le_mul_right D (show 18*v+1 ≤ u by omega)
-  have hm : (12*v*D) % 2 = 0 := by rw [Nat.mul_mod, show 12*v % 2 = 0 by omega]; simp
-  refine ⟨lt_of_lt_of_le hd hvd, ?_, sharp r t _ _ a b c hs hvd hm ?_⟩
-  · ring
-  · change 3*(12*v*D) + 16*t ≤ 2*(u*D)
-    have : 16*t = 2*D := by unfold D; omega
-    rw [this]
-    linarith
+/-- A common middle list gives the matching count by exact division. See `thm:sharp`. -/
+theorem sharp (r t m : ℕ) (T : ℤ) (a b c : Fin r → ℤ) (h : Source a b c t)
+    (hm : r < m) (hT : 18*((m-r : ℕ) : ℤ) + 6 + 12*(8*t) ≤ T + 3*(T%4)) :
+    Sharp a b c t m T := by
+  let p := m-r
+  have hm' : p+r = m := Nat.sub_add_cancel hm.le
+  have ht : 24*(t : ℤ) ≤ T - 3*(T/4) := by omega
+  obtain ⟨hv, hb, sol⟩ := middle p T (8*t) (by omega) hT
+  obtain ⟨sa, va⟩ := sourceShell h hm' ht hv hb
+  obtain ⟨sb, vb⟩ := normalShell h hm' ht hv hb
+  obtain ⟨eA⟩ := (factor _ _ _ _ _ _ _ _ sa).1
+  obtain ⟨eB⟩ := uniqueFactor (factor _ _ _ _ _ _ _ _ sb).1 (normal r)
+  let e := eA.trans (Equiv.prodCongr (Equiv.refl _) eB.symm)
+  exact ⟨va, vb, ⟨e⟩, countRatio e (eB.nonempty_congr.mpr ⟨_, sol⟩)⟩
 
 end Triples
