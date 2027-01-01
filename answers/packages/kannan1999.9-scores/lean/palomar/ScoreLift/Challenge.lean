@@ -167,4 +167,23 @@ theorem paddedQuery {m n p k : ℕ} (r : Fin m → ℕ) (c : Fin n → ℕ)
       (∀ v, 2 * s v + 1 ≤ N + 4*p^2 ∧ N ≤ 2 * s v + 1 + 4*p^2) ∧
       Nat.card (Fiber s) ≡ 2^half (p^(k+1)) * Nat.card (Tables r c) [MOD p] := by sorry
 
+theorem supply (A t : ℕ) :
+    t < #((Ioc A (32 * (A + t + 2)^2)).filter Nat.Prime) := by sorry
+
+theorem reconstruct {m n k : ℕ} (r : Fin m → ℕ) (c : Fin n → ℕ)
+    (hr : ∀ i, r i ≤ n) (hc : ∀ j, c j ≤ m) (total : ∑ i, r i = ∑ j, c j) (hk : 3 ≤ k) :
+    let A := m + n + 2
+    let P := (Ioc A (32 * (A + m*n + 2)^2)).filter Nat.Prime
+    let ask := fun p : ℕ =>
+      let b := (p ^ k - n) / 2
+      let z := p ^ k - n - b
+      query p (fun i => r i + b)
+        (Fin.append (Fin.append c (fun _ : Fin b => m)) (fun _ : Fin z => 0))
+    (∀ p ∈ P, Nonempty (Fiber (ask p)) ∧
+      ∀ v, 2 * ask p v + 1 ≤ m + p^(k+1) + 4*p^2 ∧
+        m + p^(k+1) ≤ 2 * ask p v + 1 + 4*p^2) ∧
+    ∀ y : ℕ, y ≤ 2^(m*n) →
+      (∀ p ∈ P, Nat.card (Fiber (ask p)) ≡ 2^half (p^(k+1)) * y [MOD p]) →
+      y = Nat.card (Tables r c) := by sorry
+
 end ScoreLiftChallenge
