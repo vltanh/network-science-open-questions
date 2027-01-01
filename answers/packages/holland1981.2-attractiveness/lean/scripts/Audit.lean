@@ -7,22 +7,74 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all ReceiverTest.Balance
 import all ReceiverTest.Calibration
+import all ReceiverTest.CalibrationCoupling
+import all ReceiverTest.CalibrationPositive
+import all ReceiverTest.CalibrationScales
+import all ReceiverTest.CellBox
+import all ReceiverTest.CellBridge
+import all ReceiverTest.CellCentered
 import all ReceiverTest.CellCoupling
+import all ReceiverTest.CellEstimates
+import all ReceiverTest.CellGrad
+import all ReceiverTest.CellScalar
+import all ReceiverTest.CellTilt
+import all ReceiverTest.CellTransport
+import all ReceiverTest.CellWeights
 import all ReceiverTest.CenteredMoments
 import all ReceiverTest.CharTaylor
 import all ReceiverTest.Column
+import all ReceiverTest.ColumnBlocks
+import all ReceiverTest.ColumnCentering
+import all ReceiverTest.ColumnCharge
+import all ReceiverTest.ColumnCutoff
+import all ReceiverTest.ColumnExchange
+import all ReceiverTest.ColumnExperiment
+import all ReceiverTest.ColumnIncrement
+import all ReceiverTest.ColumnIntegrals
+import all ReceiverTest.ColumnMGF
+import all ReceiverTest.ColumnMoments
+import all ReceiverTest.ColumnPoissonTail
+import all ReceiverTest.ColumnSmooth
+import all ReceiverTest.ColumnTaylor
+import all ReceiverTest.ColumnTelescope
+import all ReceiverTest.ColumnTransfer
+import all ReceiverTest.ColumnVariance
 import all ReceiverTest.Comparison
 import all ReceiverTest.Correction
 import all ReceiverTest.CountChange
 import all ReceiverTest.CoupledLaw
 import all ReceiverTest.Critical
+import all ReceiverTest.Cubic
+import all ReceiverTest.CubicField
+import all ReceiverTest.CubicHigher
+import all ReceiverTest.CubicKernel
+import all ReceiverTest.CubicLaw
+import all ReceiverTest.CubicLinear
+import all ReceiverTest.CubicMean
+import all ReceiverTest.CubicMoments
+import all ReceiverTest.CubicProduct
+import all ReceiverTest.CubicResample
+import all ReceiverTest.CubicShift
+import all ReceiverTest.CubicVariance
 import all ReceiverTest.Defs
+import all ReceiverTest.DenseCell
+import all ReceiverTest.DenseDefs
+import all ReceiverTest.DenseEntropy
+import all ReceiverTest.DenseFit
+import all ReceiverTest.DenseGrid
+import all ReceiverTest.DenseHigh
 import all ReceiverTest.DenseLimit
+import all ReceiverTest.DenseProxy
+import all ReceiverTest.DenseQuadratic
+import all ReceiverTest.DenseScales
+import all ReceiverTest.DenseSetup
+import all ReceiverTest.DenseTransport
 import all ReceiverTest.DevianceBound
 import all ReceiverTest.DirectedDraw
 import all ReceiverTest.DyadGain
 import all ReceiverTest.DyadLaw
 import all ReceiverTest.DyadMean
+import all ReceiverTest.EmptyEvent
 import all ReceiverTest.Entropy
 import all ReceiverTest.Exclusion
 import all ReceiverTest.Expansion
@@ -31,9 +83,30 @@ import all ReceiverTest.FixedMutual
 import all ReceiverTest.FluctuationMean
 import all ReceiverTest.GaussianCDF
 import all ReceiverTest.Geometry
+import all ReceiverTest.GoodDirection
+import all ReceiverTest.GoodEnergy
+import all ReceiverTest.GoodExponential
+import all ReceiverTest.GoodFit
+import all ReceiverTest.GoodKernel
+import all ReceiverTest.GoodMargins
+import all ReceiverTest.GoodMutual
+import all ReceiverTest.GoodProbability
+import all ReceiverTest.GoodSetting
 import all ReceiverTest.GraphMargins
 import all ReceiverTest.GraphThreshold
 import all ReceiverTest.IntegerLog
+import all ReceiverTest.IsolateBernoulli
+import all ReceiverTest.IsolateComparison
+import all ReceiverTest.IsolateCorrection
+import all ReceiverTest.IsolateEmpty
+import all ReceiverTest.IsolateLower
+import all ReceiverTest.IsolateMargins
+import all ReceiverTest.IsolateMatching
+import all ReceiverTest.IsolateMatchingLimit
+import all ReceiverTest.IsolatePenalty
+import all ReceiverTest.IsolateProduct
+import all ReceiverTest.IsolateRectangle
+import all ReceiverTest.KnownCriterion
 import all ReceiverTest.Kolmogorov
 import all ReceiverTest.LockedFit
 import all ReceiverTest.LogError
@@ -45,10 +118,21 @@ import all ReceiverTest.MismatchBound
 import all ReceiverTest.MomentSums
 import all ReceiverTest.MutualMean
 import all ReceiverTest.Network
+import all ReceiverTest.NoCollision
 import all ReceiverTest.Normal
 import all ReceiverTest.NormalAgreement
 import all ReceiverTest.NormalMoments
+import all ReceiverTest.NormalScale
 import all ReceiverTest.NormalWeak
+import all ReceiverTest.PluginBounds
+import all ReceiverTest.PluginCriterion
+import all ReceiverTest.PluginDegree
+import all ReceiverTest.PluginDerivative
+import all ReceiverTest.PluginLarge
+import all ReceiverTest.PluginResidual
+import all ReceiverTest.PluginScale
+import all ReceiverTest.PluginTails
+import all ReceiverTest.PluginTaylor
 import all ReceiverTest.Pointwise
 import all ReceiverTest.Poisson
 import all ReceiverTest.PoissonGate
@@ -61,10 +145,43 @@ import all ReceiverTest.ProfileLower
 import all ReceiverTest.ProfileSum
 import all ReceiverTest.ProfileUpper
 import all ReceiverTest.ProfileValue
+import all ReceiverTest.ProjectedChar
+import all ReceiverTest.ProjectedLimits
+import all ReceiverTest.ProjectedMoments
+import all ReceiverTest.ProjectedNormal
+import all ReceiverTest.ProjectedSeries
+import all ReceiverTest.ProjectedThird
+import all ReceiverTest.ProxyFits
+import all ReceiverTest.RareChar
+import all ReceiverTest.RareCollision
+import all ReceiverTest.RareDoubles
+import all ReceiverTest.RareEvents
+import all ReceiverTest.RareFactorial
+import all ReceiverTest.RareFilter
+import all ReceiverTest.RareMatching
+import all ReceiverTest.RarePoisson
+import all ReceiverTest.RareProjection
+import all ReceiverTest.RareSamples
+import all ReceiverTest.RareScale
+import all ReceiverTest.RareTotal
+import all ReceiverTest.RareTransfer
 import all ReceiverTest.Reference
 import all ReceiverTest.SameGraph
 import all ReceiverTest.Scale
+import all ReceiverTest.ScoreBlocks
+import all ReceiverTest.ScoreCLT
+import all ReceiverTest.ScoreCoercivity
+import all ReceiverTest.ScoreCoordinates
+import all ReceiverTest.ScoreDesign
+import all ReceiverTest.ScoreDiagonal
+import all ReceiverTest.ScoreExchange
+import all ReceiverTest.ScoreExperiment
+import all ReceiverTest.ScoreFrame
+import all ReceiverTest.ScoreGaussian
+import all ReceiverTest.ScoreMixture
+import all ReceiverTest.ScoreMoments
 import all ReceiverTest.ScoreTransfer
+import all ReceiverTest.ScoreWaves
 import all ReceiverTest.Slope
 import all ReceiverTest.Solution
 import all ReceiverTest.Sparse
@@ -80,6 +197,7 @@ import all ReceiverTest.ThresholdSmall
 import all ReceiverTest.Transport
 import all ReceiverTest.Unique
 import all ReceiverTest.VarianceContinuous
+import all ReceiverTest.Wilks
 
 open Lean Elab Command
 
@@ -90,42 +208,42 @@ meta def externalResults : List (String × Name) := []
 meta def paperResults : List (String × Name) :=
   [("Lemma 1(a)", ``ReceiverTest.full),
    ("Lemma 1(b)", ``ReceiverTest.loops),
-   ("Lemma 2(a)", ``ReceiverTest.interaction),
-   ("Lemma 2(b)", ``ReceiverTest.profile),
-   ("Theorem 3(a)", ``ReceiverTest.poissonFit),
-   ("Theorem 3(b)", ``ReceiverTest.equalityGain),
-   ("Lemma 4(a)", ``ReceiverTest.quadratic),
-   ("Lemma 4(b)", ``ReceiverTest.residual),
-   ("Lemma 5(a)", ``ReceiverTest.envelope),
-   ("Lemma 5(b)", ``ReceiverTest.jump),
-   ("Lemma 6(a)", ``ReceiverTest.marginProxy),
-   ("Lemma 6(b)", ``ReceiverTest.productSquares),
-   ("Lemma 7(a)", ``ReceiverTest.loopless),
-   ("Lemma 7(b)", ``ReceiverTest.fixedMargins),
-   ("Lemma 8(a)", ``ReceiverTest.logDifference),
-   ("Lemma 8(b)", ``ReceiverTest.kernel),
-   ("Lemma 8(c)", ``ReceiverTest.strictKernel),
-   ("Theorem 9(a)", ``ReceiverTest.compareFit),
-   ("Theorem 9(b)", ``ReceiverTest.entropy),
-   ("Theorem 9(c)", ``ReceiverTest.likelihoodUpper),
-   ("Lemma 10(a)", ``ReceiverTest.poissonMean),
-   ("Lemma 10(b)", ``ReceiverTest.projected),
-   ("Lemma 11(a)", ``ReceiverTest.endpoints),
-   ("Lemma 11(b)", ``ReceiverTest.poissonEndpoints),
-   ("Lemma 12(a)", ``ReceiverTest.poissonSlope),
-   ("Lemma 12(b)", ``ReceiverTest.poissonUnique),
-   ("Lemma 13(a)", ``ReceiverTest.poissonVanish),
-   ("Lemma 13(b)", ``ReceiverTest.poissonExpansion),
-   ("Lemma 14(a)", ``ReceiverTest.tangent),
-   ("Lemma 14(b)", ``ReceiverTest.deviation),
-   ("Lemma 14(c)", ``ReceiverTest.mismatch),
-   ("Lemma 14(d)", ``ReceiverTest.poissonMismatch),
-   ("Theorem 15", ``ReceiverTest.transfer),
-   ("Theorem 16(a)", ``ReceiverTest.normalDistance),
-   ("Theorem 16(b)", ``ReceiverTest.normalThreshold),
-   ("Lemma 17(a)", ``ReceiverTest.logBracket),
-   ("Lemma 17(b)", ``ReceiverTest.correction),
-   ("Lemma 18", ``ReceiverTest.collisionGain),
+   ("Lemma 5(a)", ``ReceiverTest.interaction),
+   ("Lemma 5(b)", ``ReceiverTest.profile),
+   ("Theorem 7(a)", ``ReceiverTest.poissonFit),
+   ("Theorem 7(b)", ``ReceiverTest.equalityGain),
+   ("Lemma 8(a)", ``ReceiverTest.quadratic),
+   ("Lemma 8(b)", ``ReceiverTest.residual),
+   ("Lemma 9(a)", ``ReceiverTest.envelope),
+   ("Lemma 9(b)", ``ReceiverTest.jump),
+   ("Lemma 13(a)", ``ReceiverTest.marginProxy),
+   ("Lemma 13(b)", ``ReceiverTest.productSquares),
+   ("Lemma 14(a)", ``ReceiverTest.loopless),
+   ("Lemma 14(b)", ``ReceiverTest.fixedMargins),
+   ("Lemma 15(a)", ``ReceiverTest.logDifference),
+   ("Lemma 15(b)", ``ReceiverTest.kernel),
+   ("Lemma 15(c)", ``ReceiverTest.strictKernel),
+   ("Theorem 16(a)", ``ReceiverTest.compareFit),
+   ("Theorem 16(b)", ``ReceiverTest.entropy),
+   ("Theorem 16(c)", ``ReceiverTest.likelihoodUpper),
+   ("Lemma 19(a)", ``ReceiverTest.poissonMean),
+   ("Lemma 19(b)", ``ReceiverTest.projected),
+   ("Lemma 20(a)", ``ReceiverTest.endpoints),
+   ("Lemma 20(b)", ``ReceiverTest.poissonEndpoints),
+   ("Lemma 21(a)", ``ReceiverTest.poissonSlope),
+   ("Lemma 21(b)", ``ReceiverTest.poissonUnique),
+   ("Lemma 22(a)", ``ReceiverTest.poissonVanish),
+   ("Lemma 22(b)", ``ReceiverTest.poissonExpansion),
+   ("Lemma 24(a)", ``ReceiverTest.tangent),
+   ("Lemma 24(b)", ``ReceiverTest.deviation),
+   ("Lemma 24(c)", ``ReceiverTest.mismatch),
+   ("Lemma 24(d)", ``ReceiverTest.poissonMismatch),
+   ("Theorem 26", ``ReceiverTest.transfer),
+   ("Theorem 27(a)", ``ReceiverTest.normalDistance),
+   ("Theorem 27(b)", ``ReceiverTest.normalThreshold),
+   ("Lemma 29(a)", ``ReceiverTest.logBracket),
+   ("Lemma 29(b)", ``ReceiverTest.correction),
+   ("Lemma 31", ``ReceiverTest.collisionGain),
    ("Finite likelihood bound", ``ReceiverTest.finiteGain),
    ("Mean degree formula", ``ReceiverTest.degreeFormula),
    ("Mean degree comparison", ``ReceiverTest.degreeComparison),
@@ -137,12 +255,34 @@ meta def paperResults : List (String × Name) :=
    ("Vanishing degree limit", ``ReceiverTest.vanishingDegree),
    ("Main theorem under the array estimates", ``ReceiverTest.receiverThreshold),
    ("Theorem A under the array estimates", ``ReceiverTest.criticalLaw),
-   ("Forbidden positions", ``ReceiverTest.balanceForbidden),
-   ("Fixed mutual pairs", ``ReceiverTest.fixedMutual),
-   ("Poisson coupling", ``ReceiverTest.poissonCoupling),
+   ("Lemma 17", ``ReceiverTest.balanceForbidden),
+   ("Lemma 18", ``ReceiverTest.fixedMutual),
+   ("Lemma 11", ``ReceiverTest.poissonCoupling),
    ("Coupled likelihood estimate", ``ReceiverTest.sparseEstimate),
    ("Main theorem under the score estimates", ``ReceiverTest.graphThreshold),
-   ("Theorem A under the score estimates", ``ReceiverTest.graphCritical)]
+   ("Theorem A under the score estimates", ``ReceiverTest.graphCritical),
+   ("Lemma 3", ``ReceiverTest.Cubic.cubicMoment),
+   ("Lemma 2", ``ReceiverTest.scoreCharacteristic),
+   ("Lemma 12", ``ReceiverTest.columnCentering),
+   ("Lemma 10", ``ReceiverTest.likelihoodExpansion),
+   ("Corollary 28", ``ReceiverTest.scoreBounds),
+   ("Main theorem", ``ReceiverTest.wilksCriterion),
+   ("Theorem A", ``ReceiverTest.criticalWindow),
+   ("Lemma 19", ``ReceiverTest.projectedMoments),
+   ("Lemma 23", ``ReceiverTest.projectedLimits),
+   ("Theorem 25", ``ReceiverTest.poissonKnownNormal),
+   ("Theorem 25", ``ReceiverTest.poissonProjectedNormal),
+   ("Lemma 30", ``ReceiverTest.isolateCorrection),
+   ("Lemma 32", ``ReceiverTest.matchingLimit),
+   ("Theorem B", ``ReceiverTest.knownCriterion),
+   ("Theorem B", ``ReceiverTest.pluginCriterion),
+   ("Theorem C", ``ReceiverTest.collisionLaw),
+   ("Theorem C", ``ReceiverTest.matchingLaw),
+   ("Lemma 4", ``ReceiverTest.Dense.goodProbability),
+   ("Lemma 6", ``ReceiverTest.Dense.profile_bound),
+   ("Lemma 6", ``ReceiverTest.Dense.quadratic_bound),
+   ("Corollary 28", ``ReceiverTest.dense_reduction),
+   ("Corollary 28", ``ReceiverTest.dense_normal)]
 
 meta def solutionResults : List Name :=
   [``ReceiverTestChallenge.full,
@@ -199,7 +339,24 @@ meta def solutionResults : List Name :=
    ``ReceiverTestChallenge.poissonCoupling,
    ``ReceiverTestChallenge.sparseEstimate,
    ``ReceiverTestChallenge.graphThreshold,
-   ``ReceiverTestChallenge.graphCritical]
+   ``ReceiverTestChallenge.graphCritical,
+   ``ReceiverTestChallenge.cubicMoment,
+   ``ReceiverTestChallenge.scoreCharacteristic,
+   ``ReceiverTestChallenge.columnCentering,
+   ``ReceiverTestChallenge.likelihoodExpansion,
+   ``ReceiverTestChallenge.scoreBounds,
+   ``ReceiverTestChallenge.wilksCriterion,
+   ``ReceiverTestChallenge.criticalWindow,
+   ``ReceiverTestChallenge.projectedMoments,
+   ``ReceiverTestChallenge.projectedLimits,
+   ``ReceiverTestChallenge.poissonKnownNormal,
+   ``ReceiverTestChallenge.poissonProjectedNormal,
+   ``ReceiverTestChallenge.isolateCorrection,
+   ``ReceiverTestChallenge.matchingLimit,
+   ``ReceiverTestChallenge.knownCriterion,
+   ``ReceiverTestChallenge.pluginCriterion,
+   ``ReceiverTestChallenge.collisionLaw,
+   ``ReceiverTestChallenge.matchingLaw]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

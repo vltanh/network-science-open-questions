@@ -18,6 +18,7 @@ lemma dense_growth {x : Odds} {k : ℕ → ℕ} (hk : Tendsto k atTop atTop)
   exact (tendsto_pow_atTop (by norm_num : 10 ≠ 0)).comp
     (Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.comp hk))
 
+/-- The score estimates imply the likelihood reduction above the cutoff. See `cor:large`. -/
 lemma dense_reduction {x : Odds} {b : ℕ → ℝ} {P : Rows} [∀ n, IsProbabilityMeasure (P n)]
     (hq : scoreEstimates x b P) {k : ℕ → ℕ} (hk : Tendsto k atTop atTop)
     (hh : ∀ᶠ i in atTop, Real.log (k i) ^ 10 ≤ degree x (k i)) :
@@ -56,6 +57,7 @@ lemma dense_reduction {x : Odds} {b : ℕ → ℝ} {P : Rows} [∀ n, IsProbabil
     (columnRemainder (x (k i)) (b (k i)) ω.1 - k i*(phi (degree x (k i))-1)) by ring]
   exact abs_add_le _ _
 
+/-- Uniform normal approximation to the likelihood above the cutoff. See `cor:large`. -/
 lemma dense_normal {x : Odds} {b : ℕ → ℝ} {P : Rows} [∀ n, IsProbabilityMeasure (P n)]
     (hq : scoreEstimates x b P) {k : ℕ → ℕ} (hk : Tendsto k atTop atTop)
     (hh : ∀ᶠ i in atTop, Real.log (k i) ^ 10 ≤ degree x (k i)) :
