@@ -136,10 +136,10 @@ def batch (k : ℕ) (r c : List ℕ) : List (List ℕ) :=
 
 /-- The inverse base includes the power of two and the complementary modulus. -/
 def inverseBase (k M p : ℕ) : ℕ :=
-  ((M / p % p) * (2 ^ half (p^(k+1)) % p)) % p
+  ((M / p % p) * Nat.powMod 2 (half (p^(k+1))) p) % p
 
 def contribution (k M p a : ℕ) : ℕ :=
-  (M / p) * ((inverseBase k M p)^(p-2) % p) * (a % p)
+  (M / p) * Nat.powMod (inverseBase k M p) (p-2) p * (a % p)
 
 def crtTerms (k : ℕ) (P answers : List ℕ) : List ℕ :=
   List.zipWith (contribution k P.prod) P answers
