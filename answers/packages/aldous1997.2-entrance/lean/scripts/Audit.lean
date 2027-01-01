@@ -62,6 +62,20 @@ import all Entrance.Characteristic
 import all Entrance.GridLaw
 import all Entrance.Suprema
 import all Entrance.Universal
+import all Entrance.Scaling
+import all Entrance.UniformRows
+import all Entrance.DriftedNormal
+import all Entrance.GridReflection
+import all Entrance.Overshoot
+import all Entrance.ReflectedLaw
+import all Entrance.LineMaximum
+import all Entrance.TerminalStrip
+import all Entrance.BrownianShift
+import all Entrance.Curve
+import all Entrance.SmallSteps
+import all Entrance.Support
+import all Entrance.WienerFacts
+import all Entrance.Criteria
 import all Entrance.Solution
 
 open Lean Elab Command
@@ -129,7 +143,13 @@ meta def paperResults : List (String × Name) :=
    ("thm:driver-mark", ``Entrance.driverMarkConverse),
    ("thm:driver-component", ``Entrance.driverComponentConverse),
    ("thm:profile-supremum", ``Entrance.profileSupremum),
-   ("thm:universal-profiles", ``Entrance.universalProfiles)]
+   ("thm:universal-profiles", ``Entrance.universalProfiles),
+   ("lem:scaled", ``Entrance.scaledProfile),
+   ("lem:uniform", ``Entrance.uniformExample),
+   ("lem:wiener", ``Entrance.wienerLaw),
+   ("thm:marked", ``Entrance.markedCriterion),
+   ("thm:common", ``Entrance.commonLimit),
+   ("thm:component", ``Entrance.componentCriterion)]
 
 meta def solutionResults : List Name :=
   [``EntranceChallenge.queueIdentity,
@@ -190,7 +210,13 @@ meta def solutionResults : List Name :=
    ``EntranceChallenge.driverMarkConverse,
    ``EntranceChallenge.driverComponentConverse,
    ``EntranceChallenge.profileSupremum,
-   ``EntranceChallenge.universalProfiles]
+   ``EntranceChallenge.universalProfiles,
+   ``EntranceChallenge.scaledProfile,
+   ``EntranceChallenge.uniformExample,
+   ``EntranceChallenge.wienerLaw,
+   ``EntranceChallenge.markedCriterion,
+   ``EntranceChallenge.commonLimit,
+   ``EntranceChallenge.componentCriterion]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

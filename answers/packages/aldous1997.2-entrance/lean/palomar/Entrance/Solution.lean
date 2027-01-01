@@ -1,6 +1,6 @@
 module
 
-public import Entrance.Universal
+public import Entrance.Criteria
 
 public section
 open Finset
@@ -485,5 +485,45 @@ theorem universalProfiles (A : GraphArray) (s t p₁ : ℝ) (Ω : Type) [Measura
     (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
     (hw : WienerCrossings μ B s t p₁) : DriverLimits A s t p₁ := by
   exact Entrance.universalProfiles A s t p₁ Ω μ B hm hc hb hw
+
+theorem scaledProfile (A : GraphArray) (t : ℝ) (ha : Scaling A t) :
+    Tendsto A.q atTop atTop ∧ Profile A.N A.x A.q id t 1 (fun _ => 0) := by
+  exact Entrance.scaledProfile A t ha
+
+theorem uniformExample (t : ℝ) : ∃ A : GraphArray, Scaling A t ∧
+    ∀ n, A.N n = (n+1)^3 ∧ ∀ i, A.x n i = 1 / ((n:ℝ)+1)^2 := by
+  exact Entrance.uniformExample t
+
+theorem wienerLaw (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (B : Ω → ℝ → ℝ) (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
+    (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ) (s t : ℝ) (hs : 0 < s) :
+    let p := fun u => μ.real {ω | s ≤ peak (basePath B t) u ω}
+    BrownianFacts s t p ∧ WienerCrossings μ B s t (p 1) ∧
+    ∀ u : ℝ, 0 < u → μ.real {ω | s < peak (basePath B t) u ω} = p u := by
+  exact Entrance.wienerLaw Ω μ B hm hc hb s t hs
+
+theorem markedCriterion (A : GraphArray) (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (B : Ω → ℝ → ℝ) (hm : Measurable B)
+    (hc : ∀ ω, Continuous (B ω)) (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ)
+    (s t : ℝ) (hs : 0 < s) :
+    (∀ u : ℝ, 0 < u → Tendsto (fun n => A.observation s n u) atTop
+      (𝓝 (μ.real {ω | s ≤ peak (basePath B t) u ω}))) ↔ Scaling A t := by
+  exact Entrance.markedCriterion A Ω μ B hm hc hb s t hs
+
+theorem commonLimit (A G : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
+    (hG : Scaling G t) (ha : MassLimit A ν) (hg : MassLimit G ν)
+    (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (B : Ω → ℝ → ℝ) (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
+    (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ) :
+    Scaling A t := by
+  exact Entrance.commonLimit A G t ν hG ha hg Ω μ B hm hc hb
+
+theorem componentCriterion (A : GraphArray) (t : ℝ) (ν : @Measure MassSpace (borel MassSpace))
+    (hforward : ∀ G : GraphArray, Scaling G t → MassLimit G ν)
+    (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (B : Ω → ℝ → ℝ) (hm : Measurable B) (hc : ∀ ω, Continuous (B ω))
+    (hb : ProbabilityTheory.IsPreBrownianReal (fun u ω => B ω u) μ) :
+    MassLimit A ν ↔ Scaling A t := by
+  exact Entrance.componentCriterion A t ν hforward Ω μ B hm hc hb
 
 end EntranceChallenge
