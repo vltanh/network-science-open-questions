@@ -6,25 +6,50 @@ module
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all ReceiverTest.Calibration
+import all ReceiverTest.CenteredMoments
+import all ReceiverTest.CharTaylor
 import all ReceiverTest.Column
 import all ReceiverTest.Comparison
 import all ReceiverTest.Correction
+import all ReceiverTest.Critical
 import all ReceiverTest.Defs
+import all ReceiverTest.DenseLimit
+import all ReceiverTest.DevianceBound
+import all ReceiverTest.DyadGain
+import all ReceiverTest.DyadMean
 import all ReceiverTest.Entropy
+import all ReceiverTest.Exclusion
 import all ReceiverTest.Expansion
 import all ReceiverTest.Fit
+import all ReceiverTest.GaussianCDF
 import all ReceiverTest.Geometry
+import all ReceiverTest.Kolmogorov
 import all ReceiverTest.LogError
 import all ReceiverTest.LogSeries
+import all ReceiverTest.MomentSums
 import all ReceiverTest.Network
 import all ReceiverTest.Normal
+import all ReceiverTest.NormalAgreement
+import all ReceiverTest.NormalMoments
+import all ReceiverTest.NormalWeak
 import all ReceiverTest.Poisson
+import all ReceiverTest.PoissonNormal
+import all ReceiverTest.PoissonTotal
+import all ReceiverTest.PoissonVariance
 import all ReceiverTest.Profile
+import all ReceiverTest.Reference
+import all ReceiverTest.Scale
 import all ReceiverTest.Slope
 import all ReceiverTest.Solution
 import all ReceiverTest.Sparse
+import all ReceiverTest.SparseLimit
+import all ReceiverTest.Stochastic
+import all ReceiverTest.Threshold
+import all ReceiverTest.ThresholdNormal
+import all ReceiverTest.ThresholdSmall
 import all ReceiverTest.Transport
 import all ReceiverTest.Unique
+import all ReceiverTest.VarianceContinuous
 
 open Lean Elab Command
 
@@ -70,7 +95,18 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 16(b)", ``ReceiverTest.normalThreshold),
    ("Lemma 17(a)", ``ReceiverTest.logBracket),
    ("Lemma 17(b)", ``ReceiverTest.correction),
-   ("Lemma 18", ``ReceiverTest.collisionGain)]
+   ("Lemma 18", ``ReceiverTest.collisionGain),
+   ("Finite likelihood bound", ``ReceiverTest.finiteGain),
+   ("Mean degree formula", ``ReceiverTest.degreeFormula),
+   ("Mean degree comparison", ``ReceiverTest.degreeComparison),
+   ("Deviance remainder", ``ReceiverTest.devianceTaylor),
+   ("Variance limits", ``ReceiverTest.varianceLimits),
+   ("Reference limit", ``ReceiverTest.chiNormal),
+   ("Independent column limit", ``ReceiverTest.independentNormal),
+   ("Positive degree limit", ``ReceiverTest.receiverNormal),
+   ("Vanishing degree limit", ``ReceiverTest.vanishingDegree),
+   ("Main theorem under the array estimates", ``ReceiverTest.receiverThreshold),
+   ("Theorem A under the array estimates", ``ReceiverTest.criticalLaw)]
 
 meta def solutionResults : List Name :=
   [``ReceiverTestChallenge.full,
@@ -110,7 +146,18 @@ meta def solutionResults : List Name :=
    ``ReceiverTestChallenge.normalThreshold,
    ``ReceiverTestChallenge.logBracket,
    ``ReceiverTestChallenge.correction,
-   ``ReceiverTestChallenge.collisionGain]
+   ``ReceiverTestChallenge.collisionGain,
+   ``ReceiverTestChallenge.finiteGain,
+   ``ReceiverTestChallenge.degreeFormula,
+   ``ReceiverTestChallenge.degreeComparison,
+   ``ReceiverTestChallenge.devianceTaylor,
+   ``ReceiverTestChallenge.varianceLimits,
+   ``ReceiverTestChallenge.chiNormal,
+   ``ReceiverTestChallenge.independentNormal,
+   ``ReceiverTestChallenge.receiverNormal,
+   ``ReceiverTestChallenge.vanishingDegree,
+   ``ReceiverTestChallenge.receiverThreshold,
+   ``ReceiverTestChallenge.criticalLaw]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

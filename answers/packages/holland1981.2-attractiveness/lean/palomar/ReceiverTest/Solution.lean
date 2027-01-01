@@ -1,5 +1,16 @@
 module
 
+public import ReceiverTest.DyadGain
+public import ReceiverTest.DyadMean
+public import ReceiverTest.DevianceBound
+public import ReceiverTest.PoissonVariance
+public import ReceiverTest.Reference
+public import ReceiverTest.PoissonNormal
+public import ReceiverTest.ThresholdNormal
+public import ReceiverTest.ThresholdSmall
+public import ReceiverTest.Threshold
+public import ReceiverTest.Critical
+
 public import ReceiverTest.Fit
 public import ReceiverTest.Network
 public import ReceiverTest.Normal
@@ -261,5 +272,83 @@ theorem likelihoodUpper {V : Type} [Fintype V]
 theorem logDifference (x : ℝ) (hx : 0 < x) (hu : x < 1) :
     2*x/(2-x) < -Real.log (1-x) := by
   exact ReceiverTest.logDifference x hx hu
+
+open MeasureTheory ProbabilityTheory Filter Topology
+
+theorem finiteGain {n : ℕ} (A : Digraph n) (hn : 0 < n) :
+    0 ≤ receiverGain A ∧ receiverGain A ≤ 4*arcCount A*Real.log n + 2 := by
+  exact ReceiverTest.finiteGain A hn
+
+theorem degreeFormula (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hl : coupled x b P) (n : ℕ) :
+    expectedDegree (P n) = off (fun i j => arcProb (x n i) (x n j) (b n)) / n := by
+  exact ReceiverTest.degreeFormula x b P hl n
+
+theorem degreeComparison (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : coupled x b P) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop,
+      degree x n ≤ C * expectedDegree (P n) ∧ expectedDegree (P n) ≤ C * degree x n ∧
+      |expectedDegree (P n) - degree x n| ≤ C * (degree x n + degree x n ^ 2) / n := by
+  exact ReceiverTest.degreeComparison x b P hc hl
+
+theorem devianceTaylor (y d : ℝ) (hy : 0 ≤ y) (hd : 0 < d) :
+    0 ≤ D d y ∧ D d y ≤ 2*(y-d)^2/d ∧ |D d y - (y-d)^2/d| ≤ 2*|y-d|^3/d^2 := by
+  exact ReceiverTest.devianceTaylor y d hy hd
+
+theorem varianceLimits :
+    (∀ d, 0 < d → 0 < devianceVariance d) ∧ ContinuousOn devianceVariance (Set.Ioi 0) ∧
+      Tendsto devianceVariance atTop (𝓝 2) := by
+  exact ReceiverTest.varianceLimits
+
+theorem chiNormal :
+    Tendsto (fun n : ℕ => kolmogorov (fun t => chiCDF (n-1) (n + Real.sqrt n*t))
+      (fun t => normalCDF (t/Real.sqrt 2))) atTop (𝓝 0) := by
+  exact ReceiverTest.chiNormal
+
+theorem independentNormal (m : ℕ → ℕ) (d : ℕ → ℝ) (v : ℝ)
+    (hm : Tendsto m atTop atTop) (hd : ∃ a : ℝ, 0 < a ∧ ∀ᶠ i in atTop, a ≤ d i)
+    (hv : 0 < v) (hl : Tendsto (fun i => devianceVariance (d i)) atTop (𝓝 v)) :
+    Tendsto (fun i => kolmogorov (fun t =>
+      (poissonRow (m i) (d i)).real {Y | poissonSum (d i) Y ≤ m i * phi (d i) + Real.sqrt (m i)*t})
+      (fun t => normalCDF (t/Real.sqrt v))) atTop (𝓝 0) := by
+  exact ReceiverTest.independentNormal m d v hm hd hv hl
+
+theorem receiverNormal (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : coupled x b P)
+    (hq : scoreEstimates x b P) (hs : couplingEstimate x P)
+    (k : ℕ → ℕ) (hk : Tendsto k atTop atTop)
+    (hpos : ∃ a : ℝ, 0 < a ∧ ∀ᶠ i in atTop, a ≤ degree x (k i))
+    (v : ℝ) (hv : 0 < v)
+    (hvar : Tendsto (fun i => devianceVariance (degree x (k i))) atTop (𝓝 v)) :
+    Tendsto (fun i => kolmogorov
+      (fun t => receiverCDF (P (k i)) (k i * phi (degree x (k i)) + Real.sqrt (k i)*t))
+      (fun t => normalCDF (t/Real.sqrt v))) atTop (𝓝 0) := by
+  exact ReceiverTest.receiverNormal x b P hc hl hq hs k hk hpos v hv hvar
+
+theorem vanishingDegree (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : coupled x b P) (hs : couplingEstimate x P)
+    (k : ℕ → ℕ) (hk : Tendsto k atTop atTop)
+    (hd : Tendsto (fun i => degree x (k i)) atTop (𝓝 0)) (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun i => (P (k i)).real {ω | ε*k i < |receiverGain ω.1|}) atTop (𝓝 0) := by
+  exact ReceiverTest.vanishingDegree x b P hc hl hs k hk hd ε hε
+
+theorem receiverThreshold (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : coupled x b P)
+    (hq : scoreEstimates x b P) (hs : couplingEstimate x P) :
+    Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop (𝓝 0) ↔
+      Tendsto (fun n => expectedDegree (P n)/Real.sqrt n) atTop atTop := by
+  exact ReceiverTest.receiverThreshold x b P hc hl hq hs
+
+theorem criticalLaw (x : Odds) (b : ℕ → ℝ) (P : Rows) [∀ n, IsProbabilityMeasure (P n)]
+    (hc : comparable x b) (hl : coupled x b P)
+    (hq : scoreEstimates x b P) (hs : couplingEstimate x P)
+    (a : ℝ) (ha : 0 < a)
+    (hlim : Tendsto (fun n => expectedDegree (P n)/Real.sqrt n) atTop (𝓝 a)) :
+    Tendsto (fun n : ℕ => kolmogorov
+      (fun t => receiverCDF (P n) ((n:ℝ)-1 + Real.sqrt (2*((n:ℝ)-1))*t))
+      (fun t => normalCDF (t-1/(6*Real.sqrt 2*a)))) atTop (𝓝 0) ∧
+    Tendsto (fun n => kolmogorov (receiverCDF (P n)) (chiCDF (n-1))) atTop
+      (𝓝 (2*normalCDF (1/(12*Real.sqrt 2*a))-1)) := by
+  exact ReceiverTest.criticalLaw x b P hc hl hq hs a ha hlim
 
 end ReceiverTestChallenge

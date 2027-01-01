@@ -1,8 +1,8 @@
 version: v0.4
 project:
   name: When does the chi-square approximation hold for receiver effects in a directed network?
-  description: Likelihood bounds and Poisson calibration for testing equal receiver effects in a directed
-    network with fitted sender and reciprocity parameters.
+  description: The null model with comparable sender odds has a sharp square-root threshold for the chi-square
+    calibration of receiver effects. A Poisson deviance gives the displacement and sparse alternatives.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -60,9 +60,10 @@ related_formalizations:
   relationship: Reuses finite margin and distribution comparison lemmas.
   note: The companion test varies reciprocity. The present test varies the receiver effects.
 status:
-  scope: Design and profile inequalities, Poisson optimization and deviance, loopless transport, likelihood
-    bounds for every positive fit, the unique crossing of the Poisson deviance mean, bias bounds with
-    explicit constants, normal comparison and collision corrections.
+  scope: The true dyad distribution and unrestricted log likelihoods, the finite margin identities and
+    suprema, the Poisson mean and variance, the triangular column limit and the chi-square reference limit.
+    Score and coupling estimates imply the threshold equivalence and the critical normal and Kolmogorov
+    limits for the likelihood gain.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -83,9 +84,9 @@ automation:
   notes: The project maintainer directs the research. Automated assistance covers mathematical arguments,
     Lean proofs, independent review and exposition. See CREDITS.md for the tools and dated log.
 fidelity:
-  divergences: The distribution limits are manuscript results. They require the profile and interpolation
-    arguments, stochastic bounds, couplings, the Poisson integral representation, moment limits and verification
-    of the comparison hypotheses under the network model.
+  divergences: The threshold and critical law use the large-degree score estimates and a sparse approximation
+    on a coupling with independent Poisson counts. The manuscript proves the estimates, fitted-mean calibration,
+    lower normal boundaries, collision and matching limits.
 review:
   status: agent-reviewed
   reviewers: []
@@ -288,5 +289,64 @@ alignment:
     module: ReceiverTest.Solution
     status: proved
     note: Centered gain when receiver counts are at most two.
+  - source: Finite likelihood bound
+    lean: ReceiverTestChallenge.finiteGain
+    module: ReceiverTest.Solution
+    status: proved
+    note: A constant sender fit controls the gain uniformly over all observed graphs.
+  - source: Mean degree formula
+    lean: ReceiverTestChallenge.degreeFormula
+    module: ReceiverTest.Solution
+    status: proved
+    note: Each off-diagonal marginal follows by summing the dyad masses.
+  - source: Mean degree comparison
+    lean: ReceiverTestChallenge.degreeComparison
+    module: ReceiverTest.Solution
+    status: proved
+    note: Expected degree is comparable to the odds sum and admits a second-order error bound.
+  - source: Deviance remainder
+    lean: ReceiverTestChallenge.devianceTaylor
+    module: ReceiverTest.Solution
+    status: proved
+    note: Global remainder and quadratic bounds apply to every nonnegative count.
+  - source: Variance limits
+    lean: ReceiverTestChallenge.varianceLimits
+    module: ReceiverTest.Solution
+    status: proved
+    note: Poisson deviance has positive, continuous variance tending to two.
+  - source: Reference limit
+    lean: ReceiverTestChallenge.chiNormal
+    module: ReceiverTest.Solution
+    status: proved
+    note: The centered sum of independent Gaussian squares converges uniformly to its normal reference.
+  - source: Independent column limit
+    lean: ReceiverTestChallenge.independentNormal
+    module: ReceiverTest.Solution
+    status: proved
+    note: The centered independent column deviances obey a triangular central limit theorem.
+  - source: Positive degree limit
+    lean: ReceiverTestChallenge.receiverNormal
+    module: ReceiverTest.Solution
+    status: proved
+    note: On subsequences bounded away from zero the array estimates imply the normal comparison with
+      the Poisson center and limiting variance.
+  - source: Vanishing degree limit
+    lean: ReceiverTestChallenge.vanishingDegree
+    module: ReceiverTest.Solution
+    status: proved
+    note: The likelihood gain divided by network size vanishes in probability along subsequences of vanishing
+      degree.
+  - source: Main theorem under the array estimates
+    lean: ReceiverTestChallenge.receiverThreshold
+    module: ReceiverTest.Solution
+    status: proved
+    note: The chi-square approximation is valid precisely beyond square root mean degree, given the score
+      and coupling estimates.
+  - source: Theorem A under the array estimates
+    lean: ReceiverTestChallenge.criticalLaw
+    module: ReceiverTest.Solution
+    status: proved
+    note: At every positive critical scale the score and coupling estimates give the displaced normal
+      limit and the exact limiting Kolmogorov distance.
 acknowledgements: The proofs use Lean and Mathlib. The sources identify the authors of the question and
   background results.

@@ -52,6 +52,14 @@ private lemma trap_bounds (u : ℝ) (hu : 0 ≤ u) :
   have hz : trap 0 = 0 := by simp [trap]
   simpa [f,g,hz,sub_nonneg] using And.intro h₁ h₂
 
+lemma trapezoidError (u : ℝ) (hu : 0 ≤ u) :
+    |(u + u/(1+u))/2 - Real.log (1+u)| ≤ u^3/(6*(1+u)) := by
+  have ht := trap_bounds u hu
+  have hn : 0 ≤ trap u := le_trans (by positivity) ht.1
+  change |trap u| ≤ _
+  rw [abs_of_nonneg hn]
+  exact ht.2
+
 def logStep (k : ℕ) := Real.log ((k:ℝ)+2) - Real.log ((k:ℝ)+1)
 def trapError (k : ℕ) :=
   (1/((k:ℝ)+1) + 1/((k:ℝ)+2))/2 - logStep k
